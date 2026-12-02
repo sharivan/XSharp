@@ -12,9 +12,15 @@ public readonly record struct EnemyDecision(Vector Velocity, bool Fire, bool Att
 [XSharp.Serialization.Serializable]
 public sealed class EnemyBrain
 {
-    public int Age { get; private set; }
+    public int Age
+    {
+        get; private set;
+    }
     public int Facing { get; private set; } = -1;
-    public Vector Anchor { get; private set; }
+    public Vector Anchor
+    {
+        get; private set;
+    }
     private int lastHop = -1000;
     private int crawlSide;
     private bool diving;
@@ -23,12 +29,21 @@ public sealed class EnemyBrain
 
     public void Reset(Vector origin, int facing)
     {
-        Age = 0; Facing = facing < 0 ? -1 : 1; Anchor = origin;
-        lastHop = -1000; crawlSide = 0; cornerFrames = 0; diving = false; attackAge = -1000;
+        Age = 0;
+        Facing = facing < 0 ? -1 : 1;
+        Anchor = origin;
+        lastHop = -1000;
+        crawlSide = 0;
+        cornerFrames = 0;
+        diving = false;
+        attackAge = -1000;
     }
 
     /// <summary>Keep lifecycle age without evaluating any generic AI decisions.</summary>
-    public void AdvanceIdle() => Age++;
+    public void AdvanceIdle()
+    {
+        Age++;
+    }
 
     public EnemyDecision Step(EnemyProfile p, EnemySenses s)
     {
@@ -44,27 +59,33 @@ public sealed class EnemyBrain
         switch (p.Motion)
         {
             case EnemyMotion.Patrol:
-                if (hitWall || (s.Origin.X - Anchor.X).Abs > p.Range / 2) Facing = -Facing;
+                if (hitWall || (s.Origin.X - Anchor.X).Abs > p.Range / 2)
+                    Facing = -Facing;
                 velocity = (speed * Facing, velocity.Y);
                 break;
             case EnemyMotion.Charge:
-                if (near && phase == 1) Facing = targetFacing;
+                if (near && phase == 1)
+                    Facing = targetFacing;
                 attacking = near && phase < p.Active;
-                if (hitWall) Facing = -Facing;
+                if (hitWall)
+                    Facing = -Facing;
                 velocity = (attacking ? speed * Facing : 0, velocity.Y);
                 break;
             case EnemyMotion.Hop:
                 if (near && s.Grounded && Age - lastHop >= p.Period)
                 {
-                    Facing = targetFacing; lastHop = Age;
+                    Facing = targetFacing;
+                    lastHop = Age;
                     velocity = (speed * Facing, -p.JumpSpeed);
                 }
-                else velocity = (s.Grounded ? 0 : speed * Facing, velocity.Y);
+                else
+                    velocity = (s.Grounded ? 0 : speed * Facing, velocity.Y);
                 attacking = !s.Grounded;
                 break;
             case EnemyMotion.Fly:
             case EnemyMotion.Wave:
-                if (hitWall || (s.Origin.X - Anchor.X).Abs > p.Range) Facing = -Facing;
+                if (hitWall || (s.Origin.X - Anchor.X).Abs > p.Range)
+                    Facing = -Facing;
                 // A bounded triangular wave avoids accumulating sine-table rounding drift.
                 velocity = (speed * Facing, p.Motion == EnemyMotion.Wave ? (phase < p.Period / 2 ? 0.5 : -0.5) : 0);
                 break;
@@ -73,38 +94,63 @@ public sealed class EnemyBrain
                 {
                     Facing = targetFacing;
                     velocity = delta == Vector.NULL_VECTOR ? Vector.NULL_VECTOR : delta.Versor() * speed;
-                    if (hitWall) velocity = (0, -speed);
+                    if (hitWall)
+                        velocity = (0, -speed);
                 }
                 break;
             case EnemyMotion.Dive:
-                if (!diving && near && Age > 20 && Age - attackAge >= p.Period) { diving = true; attackAge = Age; }
+                if (!diving && near && Age > 20 && Age - attackAge >= p.Period)
+                {
+                    diving = true;
+                    attackAge = Age;
+                }
                 if (diving)
                 {
-                    attacking = true; Facing = targetFacing;
-                    if (delta != Vector.NULL_VECTOR) velocity = delta.Versor() * speed;
-                    if (Age - attackAge >= p.Active && attackAge >= 0 || s.Grounded) { diving = false; attackAge = Age; }
+                    attacking = true;
+                    Facing = targetFacing;
+                    if (delta != Vector.NULL_VECTOR)
+                        velocity = delta.Versor() * speed;
+                    if (Age - attackAge >= p.Active && attackAge >= 0 || s.Grounded)
+                    {
+                        diving = false;
+                        attackAge = Age;
+                    }
                 }
                 if (!diving && s.Origin != Anchor)
                 {
                     var home = Anchor - s.Origin;
                     velocity = home.Length <= speed ? home : home.Versor() * speed;
-                    if (Age - attackAge < p.Period - p.Active) near = false;
+                    if (Age - attackAge < p.Period - p.Active)
+                        near = false;
                 }
                 break;
             case EnemyMotion.Crawl:
-                if (cornerFrames > 0) cornerFrames--;
-                if (crawlSide == 0 && hitWall) crawlSide = 1;
-                else if (crawlSide == 1 && s.Ceiling) crawlSide = 2;
+                if (cornerFrames > 0)
+                    cornerFrames--;
+                if (crawlSide == 0 && hitWall)
+                    crawlSide = 1;
+                else if (crawlSide == 1 && s.Ceiling)
+                    crawlSide = 2;
                 else if (crawlSide == 1 && !hitWall)
                 {
                     // Bridge the body width over an outside corner, then probe down
                     // again. Continuing upward after losing wall support climbs air.
-                    crawlSide = 0; cornerFrames = System.Math.Max(1,(int)(24 / System.Math.Max(p.Speed,0.125)));
+                    crawlSide = 0;
+                    cornerFrames = System.Math.Max(1, (int) (24 / System.Math.Max(p.Speed, 0.125)));
                 }
-                else if (crawlSide == 0 && !s.Grounded && cornerFrames == 0 && Age > 1) crawlSide = 3;
-                else if (crawlSide == 2 && ((Facing < 0 ? s.Right : s.Left) || !s.Ceiling)) crawlSide = 3;
-                else if (crawlSide == 3 && s.Grounded) crawlSide = 0;
-                velocity = crawlSide switch { 0 => (speed * Facing, 0), 1 => (0, -speed), 2 => (-speed * Facing, 0), _ => (0, speed) };
+                else if (crawlSide == 0 && !s.Grounded && cornerFrames == 0 && Age > 1)
+                    crawlSide = 3;
+                else if (crawlSide == 2 && ((Facing < 0 ? s.Right : s.Left) || !s.Ceiling))
+                    crawlSide = 3;
+                else if (crawlSide == 3 && s.Grounded)
+                    crawlSide = 0;
+                velocity = crawlSide switch
+                {
+                    0 => (speed * Facing, 0),
+                    1 => (0, -speed),
+                    2 => (-speed * Facing, 0),
+                    _ => (0, speed)
+                };
                 break;
             case EnemyMotion.Slide:
                 attacking = near && phase < p.Active;
@@ -121,7 +167,13 @@ public sealed class EnemyBrain
                 break;
             case EnemyMotion.Orbit:
                 int quarter = phase * 4 / p.Period;
-                velocity = quarter switch { 0 => (speed, 0), 1 => (0, speed), 2 => (-speed, 0), _ => (0, -speed) };
+                velocity = quarter switch
+                {
+                    0 => (speed, 0),
+                    1 => (0, speed),
+                    2 => (-speed, 0),
+                    _ => (0, -speed)
+                };
                 break;
             case EnemyMotion.Leech:
                 if (near)
@@ -134,7 +186,8 @@ public sealed class EnemyBrain
                 velocity = (0, phase < p.Period / 2 ? -speed : speed);
                 break;
         }
-        if (p.Motion is EnemyMotion.Stationary or EnemyMotion.Lift && near) Facing = targetFacing;
+        if (p.Motion is EnemyMotion.Stationary or EnemyMotion.Lift && near)
+            Facing = targetFacing;
         bool fire = near && p.Attack != EnemyAttack.None && Age >= 24 &&
             phase >= 24 && phase < 24 + p.Burst * 8 && (phase - 24) % 8 == 0;
         attacking |= fire || (near && phase is >= 18 and < 40 && p.Attack != EnemyAttack.None);
@@ -144,5 +197,8 @@ public sealed class EnemyBrain
         return new(velocity, fire, attacking, reflect, Facing);
     }
 
-    public static bool UsesGravity(EnemyMotion motion) => motion is EnemyMotion.Patrol or EnemyMotion.Charge or EnemyMotion.Hop;
+    public static bool UsesGravity(EnemyMotion motion)
+    {
+        return motion is EnemyMotion.Patrol or EnemyMotion.Charge or EnemyMotion.Hop;
+    }
 }

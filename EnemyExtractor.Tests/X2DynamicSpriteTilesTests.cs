@@ -13,7 +13,11 @@ public sealed class X2DynamicSpriteTilesTests
         void Write(int address, params byte[] values) => values.CopyTo(bytes, Offset(address));
         Write(0x86FA01, 0, 0x80, 0x1D, 64, 0);
         var raw = new byte[64];
-        for (int y = 0; y < 8; y++) { raw[y * 2] = 255; raw[32 + y * 2 + 1] = 255; }
+        for (int y = 0; y < 8; y++)
+        {
+            raw[y * 2] = 255;
+            raw[32 + y * 2 + 1] = 255;
+        }
         var compressed = raw.Chunk(8).SelectMany(chunk => new byte[] { 0 }.Concat(chunk)).ToArray();
         Write(0x1D8000, compressed);
         Write(0x05A800, 8, 0, 14, 0, 15, 0, 21, 0);

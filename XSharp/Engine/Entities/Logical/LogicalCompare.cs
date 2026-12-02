@@ -1,10 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-
-namespace XSharp.Engine.Entities.Logical;
+﻿namespace XSharp.Engine.Entities.Logical;
 
 public delegate void LogicalCompareEvent(LogicalCompare source);
 
@@ -26,18 +20,21 @@ public class LogicalCompare : LogicalEntity
     [Output]
     public event LogicalCompareEvent OnGreaterThan;
 
+    [Property]
     public float InitialValue
     {
         get;
         set;
     } = 0;
 
+    [Property]
     public float Value
     {
         get => value;
         set => SetValue(value);
     }
 
+    [Property]
     public float CompareValue
     {
         get => compareValue;

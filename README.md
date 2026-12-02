@@ -4,6 +4,8 @@
 
 This project aims to recreate an engine very similar to the SNES Mega Man X trilogy. Published builds are available from [GitHub releases](https://github.com/sharivan/XSharp/releases). The current source targets .NET 9; older published builds use the runtime required by their particular release.
 
+Since November 2026, this project has utilized GPT/Codex to accelerate its development, a resource that proved indispensable, particularly in analyzing the original games, such as by accurately replicating the behavior of enemies and bosses, as well as reproducing various nuances of the games' physics.
+
 Current production entry points load **imported level assets without a ROM**.
 `XSharpDemo` remains the authored Penguin demo; `XSharp.LevelSandbox` loads stages
 from X1/X2/X3 using `--game=X2 --stage=8 --checkpoint=1` or `--level=<asset>`.

@@ -8,7 +8,10 @@ public static class X1EnemyFactories
 {
     public static EntityReference<SineFaller> AddSineFaller(this BaseEngine engine, Vector origin)
     {
-        SineFaller entity = engine.Entities.Create<SineFaller>(new { Origin = origin });
+        SineFaller entity = engine.Entities.Create<SineFaller>(new
+        {
+            Origin = origin
+        });
         entity.Place();
         return engine.Entities.GetReferenceTo(entity);
     }

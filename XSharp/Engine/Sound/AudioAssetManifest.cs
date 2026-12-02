@@ -30,13 +30,14 @@ public sealed record AudioAssetMetadata(int Id, string FilePath, int SampleRate,
     }
 
     /// <summary>Validate once when caching, never on an audio callback or at a loop boundary.</summary>
-    public void ValidateContent(IWaveStream stream, Func<string,Stream> openRead = null)
+    public void ValidateContent(IWaveStream stream, Func<string, Stream> openRead = null)
     {
         Validate(stream);
         using (var file = (openRead ?? File.OpenRead)(FilePath))
             if (!string.Equals(Convert.ToHexString(SHA256.HashData(file)), Sha256, StringComparison.OrdinalIgnoreCase))
                 throw new InvalidDataException("Audio file checksum differs from its manifest.");
-        if (!Lossless) return;
+        if (!Lossless)
+            return;
         lock (stream)
         {
             long saved = stream.Position;
@@ -46,7 +47,8 @@ public sealed record AudioAssetMetadata(int Id, string FilePath, int SampleRate,
                 using var hash = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
                 byte[] buffer = new byte[65536 - 65536 % stream.BlockAlign];
                 int n;
-                while ((n = stream.Read(buffer, 0, buffer.Length)) > 0) hash.AppendData(buffer, 0, n);
+                while ((n = stream.Read(buffer, 0, buffer.Length)) > 0)
+                    hash.AppendData(buffer, 0, n);
                 if (!string.Equals(Convert.ToHexString(hash.GetHashAndReset()), PcmSha256, StringComparison.OrdinalIgnoreCase))
                     throw new InvalidDataException("Lossless decoded PCM differs from its manifest.");
             }
@@ -63,10 +65,13 @@ public sealed class AudioAssetManifest
 
     private AudioAssetManifest(Dictionary<int, AudioAssetMetadata> entries) => this.entries = entries;
 
-    public AudioAssetMetadata GetEntry(int id) => entries.TryGetValue(id, out var entry) ? entry
+    public AudioAssetMetadata GetEntry(int id)
+    {
+        return entries.TryGetValue(id, out var entry) ? entry
         : throw new KeyNotFoundException($"Manifest has no audible entry with ID {id}.");
+    }
 
-    public static AudioAssetManifest Load(string path, Func<string,Stream> openRead = null)
+    public static AudioAssetManifest Load(string path, Func<string, Stream> openRead = null)
     {
         path = Path.GetFullPath(path);
         using var input = (openRead ?? File.OpenRead)(path);
@@ -79,8 +84,10 @@ public sealed class AudioAssetManifest
         foreach (var entry in root.GetProperty("entries").EnumerateArray())
         {
             int id = entry.GetProperty("id").GetInt32();
-            if (!ids.Add(id)) throw new InvalidDataException("Duplicate native audio ID.");
-            if (entry.GetProperty("file").ValueKind == JsonValueKind.Null) continue;
+            if (!ids.Add(id))
+                throw new InvalidDataException("Duplicate native audio ID.");
+            if (entry.GetProperty("file").ValueKind == JsonValueKind.Null)
+                continue;
             string relative = entry.GetProperty("file").GetString();
             if (string.IsNullOrWhiteSpace(relative) || Path.IsPathRooted(relative))
                 throw new InvalidDataException("Audio manifest filenames must be relative.");
@@ -90,7 +97,8 @@ public sealed class AudioAssetManifest
                 throw new InvalidDataException("Unsupported manifest audio format.");
             int rate = entry.GetProperty("sampleRate").GetInt32();
             long frames = entry.GetProperty("audioFrames").GetInt64();
-            if (rate <= 0 || frames <= 0) throw new InvalidDataException("Invalid audio rate or length.");
+            if (rate <= 0 || frames <= 0)
+                throw new InvalidDataException("Invalid audio rate or length.");
             SoundLoop loop = null;
             if (entry.TryGetProperty("loop", out var l) && l.ValueKind != JsonValueKind.Null)
             {
@@ -104,18 +112,21 @@ public sealed class AudioAssetManifest
                 entry.GetProperty("lossless").GetBoolean(), entry.GetProperty("pcmSha256").GetString(),
                 entry.GetProperty("sha256").GetString());
             var alias = result.Values.FirstOrDefault(e => string.Equals(e.FilePath, file, StringComparison.OrdinalIgnoreCase));
-            if (alias != null && alias with { Id = id } != metadata)
+            if (alias != null && alias with
+            {
+                Id = id
+            } != metadata)
                 throw new InvalidDataException("Conflicting metadata for an audio alias.");
             result.Add(id, metadata);
         }
         return new(result);
     }
 
-    public static AudioAssetMetadata FindForFile(string file, Func<string,Stream> openRead = null, Func<string,bool> exists = null)
+    public static AudioAssetMetadata FindForFile(string file, Func<string, Stream> openRead = null, Func<string, bool> exists = null)
     {
         file = Path.GetFullPath(file);
         string manifest = Path.Combine(Path.GetDirectoryName(file), "manifest.json");
-        return (exists ?? File.Exists)(manifest) ? Load(manifest,openRead).entries.Values.FirstOrDefault(e =>
+        return (exists ?? File.Exists)(manifest) ? Load(manifest, openRead).entries.Values.FirstOrDefault(e =>
             string.Equals(e.FilePath, file, StringComparison.OrdinalIgnoreCase)) : null;
     }
 }

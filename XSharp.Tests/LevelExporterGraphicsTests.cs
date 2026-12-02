@@ -37,7 +37,7 @@ public class LevelExporterGraphicsTests
             var tile = tiles[cell.GetProperty("tile").GetInt32()];
             for (int y = 0; y < 8; y++)
                 for (int x = 0; x < 8; x++)
-                    Assert.Equal((byte)((pixel + x + 2 * y) & 15), tile.Data[y, x]);
+                    Assert.Equal((byte) ((pixel + x + 2 * y) & 15), tile.Data[y, x]);
         }
     }
 
@@ -45,15 +45,19 @@ public class LevelExporterGraphicsTests
     {
         public SyntheticMapLoader(LevelWriter writer) : base(writer)
         {
-            pMaps = 0; pCollisions = 0x2000; rom = new byte[0x2400];
-            ms = new MemoryStream(rom); reader = new BinaryReader(ms); writter = new BinaryWriter(ms);
+            pMaps = 0;
+            pCollisions = 0x2000;
+            rom = new byte[0x2400];
+            ms = new MemoryStream(rom);
+            reader = new BinaryReader(ms);
+            writter = new BinaryWriter(ms);
             ushort[] words = [0x0401, 0xA802, 0x4C03, 0xF004];
             for (int i = 0; i < words.Length; i++)
             {
                 BinaryPrimitives.WriteUInt16LittleEndian(rom.AsSpan(i * 2), words[i]);
                 for (int y = 0; y < 8; y++)
                     for (int x = 0; x < 8; x++)
-                        vramCache[(i + 1) * 64 + y * 8 + x] = (byte)((i + 1 + x + 2 * y) & 15);
+                        vramCache[(i + 1) * 64 + y * 8 + x] = (byte) ((i + 1 + x + 2 * y) & 15);
             }
         }
     }

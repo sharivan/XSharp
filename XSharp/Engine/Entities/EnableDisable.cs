@@ -15,5 +15,5 @@ public interface IEnableDisable
     public void Toggle()
     {
         Enabled = !Enabled;
-    }      
+    }
 }

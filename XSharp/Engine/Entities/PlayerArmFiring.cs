@@ -9,14 +9,23 @@ public partial class Player
     [XSharp.Serialization.NotSerializable] private SnesArmFiringControl nativeArmFiring;
     [XSharp.Serialization.NotSerializable] private bool nativeArmMotionPrepared;
     [XSharp.Serialization.NotSerializable] private Vector nativeArmMotion;
-    [XSharp.Serialization.NotSerializable] private bool nativeArmFallRemainder;
-    private bool PreservingNativeArmFall => nativeArmFallRemainder && (Falling || GoingUp) && !jumping &&
+
+    private bool PreservingNativeArmFall => NativeArmFallRemainder && (Falling || GoingUp) && !jumping &&
         !TakingDamage && !Dying && !NoClip && !spawning && !teleporting && !CrossingBossDoor && MountedVehicle == null;
-    internal bool NativeArmFallRemainder => nativeArmFallRemainder;
-    internal void RestoreNativeArmFallRemainder(bool value) => nativeArmFallRemainder = value;
+    [field: XSharp.Serialization.NotSerializable]
+    internal bool NativeArmFallRemainder
+    {
+        get; private set;
+    }
+    internal void RestoreNativeArmFallRemainder(bool value)
+    {
+        NativeArmFallRemainder = value;
+    }
+
     private void PrepareNativeArmFallMotion()
     {
-        if (!PreservingNativeArmFall) return;
+        if (!PreservingNativeArmFall)
+            return;
         // Native fall reads this update's input, including the release after the
         // firing script has ended. The legacy profile may otherwise delay it.
         var horizontal = InputLocked ? 0 : Keys.HasLeft() ? -baseHSpeed : Keys.HasRight() ? baseHSpeed : 0;
@@ -29,23 +38,36 @@ public partial class Player
     {
         get
         {
-            if (nativeArmFiring?.Active == true) return nativeArmFiring.Image;
-            if (!HasNativeArmUpgrade || !WallSliding || !Shooting) return null;
-            return (byte)(44 + NativeWallShotPhase);
+            if (nativeArmFiring?.Active == true)
+                return nativeArmFiring.Image;
+            if (!HasNativeArmUpgrade || !WallSliding || !Shooting)
+                return null;
+            return (byte) (44 + NativeWallShotPhase);
         }
     }
     internal void RestoreNativeArmFiring(SnesArmFiringControl.State state)
-    { NativeArmFiring.Restore(state); nativeArmMotionPrepared = false; }
+    {
+        NativeArmFiring.Restore(state);
+        nativeArmMotionPrepared = false;
+    }
 
     private bool UpdateNativeArmFiringControl()
     {
-        if (nativeArmFiring?.Active != true && (!PreservingNativeArmFall || Landed)) nativeArmFallRemainder = false;
-        if (nativeArmFiring?.Active != true) return false;
+        if (nativeArmFiring?.Active != true && (!PreservingNativeArmFall || Landed))
+            NativeArmFallRemainder = false;
+        if (nativeArmFiring?.Active != true)
+            return false;
         if (!HasNativeArmUpgrade || NoClip || TakingDamage || Dying || spawning || teleporting || CrossingBossDoor || MountedVehicle != null)
-        { nativeArmFiring.Cancel(); return false; }
-        if (Engine.Paused) return false;
-        UpdateNativeBusterInput(); UpdateNativeChargeEffects();
-        if (PressedStart) Engine.PauseGame();
+        {
+            nativeArmFiring.Cancel();
+            return false;
+        }
+        if (Engine.Paused)
+            return false;
+        UpdateNativeBusterInput();
+        UpdateNativeChargeEffects();
+        if (PressedStart)
+            Engine.PauseGame();
         return true;
     }
 
@@ -53,15 +75,21 @@ public partial class Player
     {
         var action = NativeArmFiring.Step(!InputLocked && PressedShot, !InputLocked && PressedJump, Landed,
             HasX2ArmUpgrade ? Engine.CanAllocateX2ArmPart(this) : Engine.CanAllocateX3ArmPart(this));
-        if (action.Emit != 0) EmitNativeArmShot(action.Emit == 2, NativeArmFiring.Image);
+        if (action.Emit != 0)
+            EmitNativeArmShot(action.Emit == 2, NativeArmFiring.Image);
         if (action.JumpImpulse)
         {
-            Velocity = (Velocity.X, FixedSingle.FromSubpixels(-0x553)); jumping = false; WallJumping = false;
+            Velocity = (Velocity.X, FixedSingle.FromSubpixels(-0x553));
+            jumping = false;
+            WallJumping = false;
             baseHSpeed = FixedSingle.FromSubpixels(0x178);
             Engine.TryPlayPlayerJumpSound(false);
         }
         else if (action.ClearVertical)
-        { Velocity = Velocity.XVector; baseHSpeed = FixedSingle.FromSubpixels(0x178); }
+        {
+            Velocity = Velocity.XVector;
+            baseHSpeed = FixedSingle.FromSubpixels(0x178);
+        }
         nativeArmMotionPrepared = true;
         if (action.DeferredMotion)
         {
@@ -77,23 +105,36 @@ public partial class Player
         }
         Shooting = true;
         if (!NativeArmFiring.Air)
-        { Velocity = nativeArmMotion = Vector.NULL_VECTOR; SetState(PlayerState.STAND, Direction, -1); }
+        {
+            Velocity = nativeArmMotion = Vector.NULL_VECTOR;
+            SetState(PlayerState.STAND, Direction, -1);
+        }
         else
         {
-            nativeArmFallRemainder = true;
-            if (!PressingJump && Velocity.Y < 0) Velocity = Velocity.XVector;
+            NativeArmFallRemainder = true;
+            if (!PressingJump && Velocity.Y < 0)
+                Velocity = Velocity.XVector;
             // $04:AFA6 reads horizontal input and reapplies the retained +5C speed
             // after $04:98EE clears VX. The jump/support-loss helper $04:986B
             // separately resets +5C to $0178 through $04:B905.
             FixedSingle horizontal = 0;
             if (!InputLocked)
             {
-                if (PressingLeft) { horizontal = -baseHSpeed; Direction = Direction.LEFT; }
-                else if (PressingRight) { horizontal = baseHSpeed; Direction = Direction.RIGHT; }
+                if (PressingLeft)
+                {
+                    horizontal = -baseHSpeed;
+                    Direction = Direction.LEFT;
+                }
+                else if (PressingRight)
+                {
+                    horizontal = baseHSpeed;
+                    Direction = Direction.RIGHT;
+                }
             }
             var step = XSharp.Physics.VerticalPhysics.Step(Velocity.Y, Underwater ? Physics.WaterGravity : Physics.Gravity,
-                Underwater ? Physics.WaterMaximumFallSpeed : Physics.MaximumFallSpeed, false, BlockedUp,false);
-            Velocity = (horizontal, step.Velocity); nativeArmMotion = Velocity;
+                Underwater ? Physics.WaterMaximumFallSpeed : Physics.MaximumFallSpeed, false, BlockedUp, false);
+            Velocity = (horizontal, step.Velocity);
+            nativeArmMotion = Velocity;
             SetState(PlayerState.FALL, Direction, -1);
         }
     }
@@ -101,26 +142,35 @@ public partial class Player
     private void EmitNativeArmShot(bool second, byte image)
     {
         byte level = second ? NativeBusterChargeState.SecondStored : NativeBusterChargeState.FirstStored;
-        if (level == 0 || !Engine.CanEmitHyperShot) return;
-        byte x2Pose = WallSliding ? (byte)(48 + 2 * NativeWallShotPhase) :
-            OnLadderOnly ? (byte)62 : (byte)(second ? NativeArmFiring.Air ? 132 : 94 : NativeArmFiring.Air ? 120 : 82);
+        if (level == 0 || !Engine.CanEmitHyperShot)
+            return;
+        byte x2Pose = WallSliding ? (byte) (48 + 2 * NativeWallShotPhase) :
+            OnLadderOnly ? (byte) 62 : (byte) (second ? NativeArmFiring.Air ? 132 : 94 : NativeArmFiring.Air ? 120 : 82);
         bool emitted = HasX2ArmUpgrade
-            ? Engine.FireX2StoredArmShot(this,second,level,x2Pose)
-            : Engine.FireX3StoredArmShot(this,second,level,image);
+            ? Engine.FireX2StoredArmShot(this, second, level, x2Pose)
+            : Engine.FireX3StoredArmShot(this, second, level, image);
         if (emitted)
         {
-            var palette=NativeCharge.Snapshot;
+            var palette = NativeCharge.Snapshot;
             NativeCharge.ConsumeStored(second);
-            if(Engine.NativeHyperChargeSelected)
+            if (Engine.NativeHyperChargeSelected)
             {
                 Engine.SpendHyperShot();
-                NativeCharge.Restore(NativeCharge.Snapshot with{PaletteLevel=palette.PaletteLevel,PaletteTimer=palette.PaletteTimer,PaletteIndex=palette.PaletteIndex});
+                NativeCharge.Restore(NativeCharge.Snapshot with
+                {
+                    PaletteLevel = palette.PaletteLevel,
+                    PaletteTimer = palette.PaletteTimer,
+                    PaletteIndex = palette.PaletteIndex
+                });
             }
         }
     }
 
     // Called before changing equipment, while the old charge/audio policy is still selected.
-    internal void OnArmorEquipmentChanging() => CancelBusterCharge();
+    internal void OnArmorEquipmentChanging()
+    {
+        CancelBusterCharge();
+    }
 
     // Native wall-slide flag41 turns X after the initial pose. A request made
     // before that turn can still travel toward the wall; do not erase this nuance.

@@ -19,11 +19,16 @@ public sealed class CameraBoundsController : Entity, IPlayerUpdateObserver, ICam
     public override int ControllerPriority => int.MaxValue;
     public X2CameraLimits EffectiveBounds => control.Effective;
     public X2CameraLimits RequestedBounds => control.Requested;
-    protected override Box GetHitbox() => Box.EMPTY_BOX;
+    protected override Box GetHitbox()
+    {
+        return Box.EMPTY_BOX;
+    }
 
     protected override void OnSpawn()
     {
-        base.OnSpawn(); KillOnOffscreen = false; CheckTouchingEntities = false;
+        base.OnSpawn();
+        KillOnOffscreen = false;
+        CheckTouchingEntities = false;
     }
 
     public void BeforePlayerUpdate(Player player)
@@ -32,7 +37,9 @@ public sealed class CameraBoundsController : Entity, IPlayerUpdateObserver, ICam
         observedFrame = Engine.FrameCounter;
     }
 
-    public void AfterPlayerMotion(Player player) { }
+    public void AfterPlayerMotion(Player player)
+    {
+    }
 
     public void OnCameraConstraintsRequested(Box bounds)
     {
@@ -40,7 +47,8 @@ public sealed class CameraBoundsController : Entity, IPlayerUpdateObserver, ICam
         // an older transition. Comparing boxes alone would lose that request.
         pendingRequest = bounds;
         hasPendingRequest = true;
-        if (initialized && CanFollow) Publish();
+        if (initialized && CanFollow)
+            Publish();
     }
 
     public void OnCameraConstraintsRequested(CameraConstraintRequest request)
@@ -59,10 +67,12 @@ public sealed class CameraBoundsController : Entity, IPlayerUpdateObserver, ICam
     protected override void OnThink()
     {
         base.OnThink();
-        if (!CanFollow) return;
+        if (!CanFollow)
+            return;
         var camera = Engine.Camera;
         Box incoming = Engine.CameraConstraintsBox;
-        if (incoming.Width < camera.Width || incoming.Height < camera.Height) return;
+        if (incoming.Width < camera.Width || incoming.Height < camera.Height)
+            return;
         if (!initialized)
         {
             var limits = ToLimits(incoming, camera);
@@ -84,7 +94,8 @@ public sealed class CameraBoundsController : Entity, IPlayerUpdateObserver, ICam
 
     public void OnCameraUpdated()
     {
-        if (!initialized || !CanFollow) return;
+        if (!initialized || !CanFollow)
+            return;
         var camera = Engine.Camera;
         var position = camera.LeftTop;
         var clamped = control.Clamp(position.X.Floor(), position.Y.Floor());
@@ -108,7 +119,8 @@ public sealed class CameraBoundsController : Entity, IPlayerUpdateObserver, ICam
     /// <summary>Import pending limits once alongside the movie's other explicit initial state.</summary>
     public void ImportInitialState(ReadOnlySpan<byte> memory)
     {
-        if (nativeInitialImported) throw new InvalidOperationException("Native camera state was already imported.");
+        if (nativeInitialImported)
+            throw new InvalidOperationException("Native camera state was already imported.");
         control.ImportInitialState(memory);
         nativeInitialImported = true;
         initialized = true;
@@ -129,10 +141,14 @@ public sealed class CameraBoundsController : Entity, IPlayerUpdateObserver, ICam
         Engine.CameraConstraintsBox = published;
     }
 
-    private static Box ToWorldBox(X2CameraLimits limits, Camera camera) =>
-        new(limits.MinX, limits.MinY, limits.MaxX - limits.MinX + camera.Width,
+    private static Box ToWorldBox(X2CameraLimits limits, Camera camera)
+    {
+        return new(limits.MinX, limits.MinY, limits.MaxX - limits.MinX + camera.Width,
             limits.MaxY - limits.MinY + camera.Height);
+    }
 
-    private static X2CameraLimits ToLimits(Box box, Camera camera) =>
-        new(box.Left.Floor(), (box.Right - camera.Width).Floor(), box.Top.Floor(), (box.Bottom - camera.Height).Floor());
+    private static X2CameraLimits ToLimits(Box box, Camera camera)
+    {
+        return new(box.Left.Floor(), (box.Right - camera.Width).Floor(), box.Top.Floor(), (box.Bottom - camera.Height).Floor());
+    }
 }

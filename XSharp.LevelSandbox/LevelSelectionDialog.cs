@@ -31,7 +31,8 @@ internal partial class LevelSelectionDialog : Form
     private void GameChanged(object? sender, EventArgs e)
     {
         levelBox.Items.Clear();
-        if (catalog == null || gameBox.SelectedItem is not OriginalGame game) return;
+        if (catalog == null || gameBox.SelectedItem is not OriginalGame game)
+            return;
         levelBox.Items.AddRange(catalog.Levels.Where(level => level.Game == game)
             .OrderBy(level => level.Stage).ThenBy(level => level.Label, StringComparer.Ordinal)
             .Cast<object>().ToArray());
@@ -41,9 +42,15 @@ internal partial class LevelSelectionDialog : Form
             UpdateCheckpoints();
     }
 
-    private void LevelChanged(object? sender, EventArgs e) => UpdateCheckpoints();
+    private void LevelChanged(object? sender, EventArgs e)
+    {
+        UpdateCheckpoints();
+    }
 
-    internal void ShowStatus(string message) => statusLabel.Text = message;
+    internal void ShowStatus(string message)
+    {
+        statusLabel.Text = message;
+    }
 
     private void UpdateCheckpoints()
     {
@@ -57,13 +64,14 @@ internal partial class LevelSelectionDialog : Form
             return;
         }
         for (int point = 0; point < level.CheckpointCount; point++)
-            checkpointBox.Items.Add((ushort)point);
+            checkpointBox.Items.Add((ushort) point);
         checkpointBox.SelectedIndex = 0;
     }
 
     private void BrowseLevel(object? sender, EventArgs e)
     {
-        if (catalog == null) return;
+        if (catalog == null)
+            return;
         using var browse = new OpenFileDialog
         {
             Title = "Open level package",
@@ -76,7 +84,8 @@ internal partial class LevelSelectionDialog : Form
 
     internal void OpenPackage(string path)
     {
-        if (catalog == null) return;
+        if (catalog == null)
+            return;
         try
         {
             var level = catalog.AddFile(path);

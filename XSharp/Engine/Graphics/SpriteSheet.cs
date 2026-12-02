@@ -153,7 +153,10 @@ public abstract class SpriteSheet(bool disposeTexture = false, bool precache = f
 
         /// <summary>Original sheet coordinates and pivot, retained after a backend crops
         /// the frame texture and normalizes its drawing box.</summary>
-        public Box SourceBox { get; internal set; }
+        public Box SourceBox
+        {
+            get; internal set;
+        }
 
         public Box Hitbox
         {

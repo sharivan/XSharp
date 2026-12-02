@@ -1,10 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-
-namespace XSharp.Engine.Entities.Logical;
+﻿namespace XSharp.Engine.Entities.Logical;
 
 public delegate void LogicalRandomEvent(LogicalRandom source);
 
@@ -61,6 +55,7 @@ public class LogicalRandom : LogicalEntity
     [Output]
     public event LogicalRandomEvent OnTrigger16;
 
+    [Property]
     public bool Once
     {
         get;

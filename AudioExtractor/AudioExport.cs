@@ -29,9 +29,9 @@ public static class AudioExport
         int exportedRate = format == "mp3" ? 44100 : rate;
         AudioLoop? exportedLoop = loop == null ? null : loop with
         {
-            StartFrame = (long)Math.Round(loop.StartFrame * (double)exportedRate / rate),
-            EndFrameExclusive = (long)Math.Round(loop.EndFrameExclusive * (double)exportedRate / rate),
-            PrecisionFrames = (int)Math.Ceiling(loop.PrecisionFrames * (double)exportedRate / rate)
+            StartFrame = (long) Math.Round(loop.StartFrame * (double) exportedRate / rate),
+            EndFrameExclusive = (long) Math.Round(loop.EndFrameExclusive * (double) exportedRate / rate),
+            PrecisionFrames = (int) Math.Ceiling(loop.PrecisionFrames * (double) exportedRate / rate)
         };
         string key = Convert.ToHexString(SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(
             $"audio-v3|{pcmHash}|{rate}|{format}|{quality}|{(format == "wav" ? "" : EncoderHash(ffmpeg!))}|{exportedLoop?.StartFrame}|{exportedLoop?.EndFrameExclusive}"))).ToLowerInvariant();
@@ -48,9 +48,11 @@ public static class AudioExport
                 if (names.RootElement.TryGetProperty(Path.GetFileName(file), out var entry))
                 {
                     string indexed = entry.GetString()!;
-                    if (indexed != Path.GetFileName(indexed)) throw new InvalidDataException("Invalid cache manifest filename.");
+                    if (indexed != Path.GetFileName(indexed))
+                        throw new InvalidDataException("Invalid cache manifest filename.");
                     sidecar = Path.Combine(directory, indexed);
-                    if (!File.Exists(sidecar)) throw new InvalidDataException("Missing named cache manifest.");
+                    if (!File.Exists(sidecar))
+                        throw new InvalidDataException("Missing named cache manifest.");
                 }
             }
         }
@@ -60,7 +62,8 @@ public static class AudioExport
             if (stored.RootElement.TryGetProperty("StoredFileName", out var named))
             {
                 string filename = named.GetString()!;
-                if (filename != Path.GetFileName(filename)) throw new InvalidDataException("Invalid cached sound filename.");
+                if (filename != Path.GetFileName(filename))
+                    throw new InvalidDataException("Invalid cached sound filename.");
                 file = Path.Combine(directory, filename);
             }
             var cached = JsonSerializer.Deserialize<ExportedAudio>(File.ReadAllText(sidecar))!;

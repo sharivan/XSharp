@@ -27,8 +27,10 @@ public sealed class X3ArmOrbWeapon : BusterWeapon
     // must not be mistaken for a visible ring or a lingering drained orbiter.
     internal static int? NativePresentationImage(X3ArmOrbState state)
     {
-        if (state.Routine == 10 || state.Variant == 0 && state.State == 0 && state.Routine is 2 or 6) return -1;
-        if (state.Variant == 0 && state.Sheet == 84 && state.AnimationFrame < 6) return state.AnimationFrame;
+        if (state.Routine == 10 || state.Variant == 0 && state.State == 0 && state.Routine is 2 or 6)
+            return -1;
+        if (state.Variant == 0 && state.Sheet == 84 && state.AnimationFrame < 6)
+            return state.AnimationFrame;
         if (state.Variant is >= 1 and <= 3 && state.Sheet == 58 && state.AnimationFrame == 7 && state.Routine is 2 or 6)
             return 5 + state.Variant;
         return null;
@@ -36,9 +38,10 @@ public sealed class X3ArmOrbWeapon : BusterWeapon
 
     protected override void RenderAnimation(IRenderTarget target, Animation animation)
     {
-        if (NativePresentationImage(OriginalState) is {} image)
+        if (NativePresentationImage(OriginalState) is { } image)
         {
-            if (image >= 0) animation.Render(target, Engine.GetSpriteSheetByName("X3 Native Arm Buster").GetFrame(image));
+            if (image >= 0)
+                animation.Render(target, Engine.GetSpriteSheetByName("X3 Native Arm Buster").GetFrame(image));
             return;
         }
         base.RenderAnimation(target, animation);
@@ -46,35 +49,68 @@ public sealed class X3ArmOrbWeapon : BusterWeapon
 
     private X3ArmOrbControl control = new();
     private EntityReference<X3ArmOrbWeapon> coreReference;
-    public Player PlayerOwner { get => (Player)Shooter; set => Shooter = value; }
-    public X3ArmOrbWeapon Core { get => coreReference; set => coreReference = Engine.Entities.GetReferenceTo(value); }
-    public byte Variant { get; set; }
+    public Player PlayerOwner
+    {
+        get => (Player) Shooter; set => Shooter = value;
+    }
+    public X3ArmOrbWeapon Core
+    {
+        get => coreReference; set => coreReference = Engine.Entities.GetReferenceTo(value);
+    }
+    public byte Variant
+    {
+        get; set;
+    }
     public override BusterProfile Profile => BusterProfile.X3;
     protected override PlayerWeaponKind Kind => PlayerWeaponKind.Charged;
     public override byte NativeWeaponIndex => 29;
     public X3ArmOrbState OriginalState => control.OriginalState;
-    protected override FixedSingle GetBaseDamage() => X3BusterDamageData.Common(NativeWeaponIndex);
-    protected override void OnCreate() { base.OnCreate(); SpriteSheetName = "X Weapons"; }
+    protected override FixedSingle GetBaseDamage()
+    {
+        return X3BusterDamageData.Common(NativeWeaponIndex);
+    }
+
+    protected override void OnCreate()
+    {
+        base.OnCreate();
+        SpriteSheetName = "X Weapons";
+    }
     protected override void OnSpawn()
     {
-        base.OnSpawn(); Direction = InitialDirection ?? PlayerOwner.NativeArmShotDirection;
+        base.OnSpawn();
+        Direction = InitialDirection ?? PlayerOwner.NativeArmShotDirection;
         ReflectionSoundGame = OriginalGame.X3;
-        DefaultDirection = Direction.RIGHT; CheckCollisionWithWorld = CheckCollisionWithSolidSprites = false; KillOnOffscreen = false;
+        DefaultDirection = Direction.RIGHT;
+        CheckCollisionWithWorld = CheckCollisionWithSolidSprites = false;
+        KillOnOffscreen = false;
         if (Variant == 0)
         {
             control.InitializeCore(Direction == Direction.RIGHT, Origin, Engine.Camera.Left.Floor(), Engine.Camera.Top.Floor());
             for (byte variant = 3; variant > 0; variant--)
             {
-                if (!Engine.CanAllocateX3ArmPart(PlayerOwner)) break;
+                if (!Engine.CanAllocateX3ArmPart(PlayerOwner))
+                    break;
                 X3ArmOrbWeapon child = Engine.Entities.Create<X3ArmOrbWeapon>(new
-                { PlayerOwner, Core = this, Variant = variant, Origin = control.Origin.RoundToFloor(), InitialDirection = Direction }); child.Spawn();
+                {
+                    PlayerOwner,
+                    Core = this,
+                    Variant = variant,
+                    Origin = control.Origin.RoundToFloor(),
+                    InitialDirection = Direction
+                });
+                child.Spawn();
             }
             Engine.PlayNativeSound(OriginalGame.X3, 5, "Upgraded arm shot", GetType().FullName, channelIndex: 1);
         }
-        else control.InitializeOrbiter(Variant, Direction == Direction.RIGHT, Origin, Engine.Camera.Left.Floor(), Engine.Camera.Top.Floor());
+        else
+            control.InitializeOrbiter(Variant, Direction == Direction.RIGHT, Origin, Engine.Camera.Left.Floor(), Engine.Camera.Top.Floor());
         Sync();
     }
-    protected override void OnPostSpawn() { base.OnPostSpawn(); Sync(); }
+    protected override void OnPostSpawn()
+    {
+        base.OnPostSpawn();
+        Sync();
+    }
     protected override void OnThink()
     {
         base.OnThink();
@@ -86,34 +122,69 @@ public sealed class X3ArmOrbWeapon : BusterWeapon
                     !shot.MarkedToRemove && control.CanFuse(shot.OriginalState, shot.Origin, shot.Hitbox - shot.Origin));
             control.Step(Engine.Camera.Left.Floor(), Engine.Camera.Top.Floor(), Core?.control,
                 full?.OriginalState, full?.Origin ?? default, full == null ? default : full.Hitbox - full.Origin);
-            if (control.ConsumedFullShot) full?.ConsumeForArmFusion();
+            if (control.ConsumedFullShot)
+                full?.ConsumeForArmFusion();
             if (control.EmittedCrossParts)
                 for (int variant = 4; variant >= 0; variant--)
                 {
-                    if (!Engine.CanAllocateX3ArmPart(PlayerOwner)) break;
+                    if (!Engine.CanAllocateX3ArmPart(PlayerOwner))
+                        break;
                     X3CrossShotWeapon part = Engine.Entities.Create<X3CrossShotWeapon>(new
-                    { PlayerOwner, Variant = (byte)variant, Origin = Origin.RoundToFloor(), FacingRight = Direction == Direction.RIGHT });
+                    {
+                        PlayerOwner,
+                        Variant = (byte) variant,
+                        Origin = Origin.RoundToFloor(),
+                        FacingRight = Direction == Direction.RIGHT
+                    });
                     part.Spawn();
                 }
         }
-        Sync(); if (!control.Alive) Kill();
+        Sync();
+        if (!control.Alive)
+            Kill();
     }
     private void Sync()
     {
-        Origin = control.Origin; Velocity = control.Velocity; Damage = control.CanDamage ? BaseDamage : 0;
+        Origin = control.Origin;
+        Velocity = control.Velocity;
+        Damage = control.CanDamage ? BaseDamage : 0;
         string name = Variant != 0 ? "ArmOrb" : OriginalState.State == 0 ? "ArmCore" : "ArmFusion";
-        if (CurrentAnimation?.Name != "X3/" + name) SetCurrentAnimationByName("X3/" + name, 0);
+        if (CurrentAnimation?.Name != "X3/" + name)
+            SetCurrentAnimationByName("X3/" + name, 0);
         Animating = false;
     }
-    protected override Box GetHitbox() => Direction == Direction.LEFT ? control.Hitbox.Mirror(Vector.NULL_VECTOR) : control.Hitbox;
-    public override bool CanHit(Enemies.Enemy enemy) => Damage > 0 && X3BusterControl.Intersects(Hitbox, enemy.Hitbox);
-    protected override void DoPhysics() { }
-    public override void Reflect() { control.Reflect(); Damage = 0; PlayReflectionSound(); }
+    protected override Box GetHitbox()
+    {
+        return Direction == Direction.LEFT ? control.Hitbox.Mirror(Vector.NULL_VECTOR) : control.Hitbox;
+    }
+
+    public override bool CanHit(Enemies.Enemy enemy)
+    {
+        return Damage > 0 && X3BusterControl.Intersects(Hitbox, enemy.Hitbox);
+    }
+
+    protected override void DoPhysics()
+    {
+    }
+    public override void Reflect()
+    {
+        control.Reflect();
+        Damage = 0;
+        PlayReflectionSound();
+    }
     protected override void OnHit(Enemies.Enemy enemy, FixedSingle damage)
-    { if (!control.CanDamage) return; base.OnHit(enemy, damage); control.Hit(enemy.Health <= damage); Damage = 0; }
+    {
+        if (!control.CanDamage)
+            return;
+        base.OnHit(enemy, damage);
+        control.Hit(enemy.Health <= damage);
+        Damage = 0;
+    }
     protected override void OnDeath()
     {
-        if (Variant == 0) PlayerOwner.NotifyShotEnded(false);
-        Engine.RefreshChargedBusterOwnership(PlayerOwner, this); base.OnDeath();
+        if (Variant == 0)
+            PlayerOwner.NotifyShotEnded(false);
+        Engine.RefreshChargedBusterOwnership(PlayerOwner, this);
+        base.OnDeath();
     }
 }

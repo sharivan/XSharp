@@ -11,7 +11,10 @@ namespace XSharp.Tests;
 
 public sealed class AclandaBodyTests
 {
-    private static string Fixture(string name) => Path.Combine(AppContext.BaseDirectory, "Fixtures", "X2", name);
+    private static string Fixture(string name)
+    {
+        return Path.Combine(AppContext.BaseDirectory, "Fixtures", "X2", name);
+    }
 
     [Fact]
     public void BodyAiAndAnimationMatch726OriginalMovieFrames()
@@ -45,7 +48,7 @@ public sealed class AclandaBodyTests
                 $"Original Aclanda frame {frame}: expected {string.Join(',', row[4..])}, got {string.Join(',', actual)}.");
         }
         Assert.Equal(new[] { 635 }, draws);
-        Assert.Equal((ushort)16852, rng.Value);
+        Assert.Equal((ushort) 16852, rng.Value);
         Assert.Equal(new[] { (704, new AclandaBodyShot(2, -22, -12)), (764, new AclandaBodyShot(2, -10, -12)) }, shots);
     }
 
@@ -137,8 +140,15 @@ public sealed class AclandaBodyTests
     }
 
     [Theory]
-    [InlineData(0)] [InlineData(1)] [InlineData(62)] [InlineData(63)]
-    [InlineData(68)] [InlineData(69)] [InlineData(128)] [InlineData(129)] [InlineData(158)]
+    [InlineData(0)]
+    [InlineData(1)]
+    [InlineData(62)]
+    [InlineData(63)]
+    [InlineData(68)]
+    [InlineData(69)]
+    [InlineData(128)]
+    [InlineData(129)]
+    [InlineData(158)]
     public void SaveStateRestoresAttackCursorTimersAndShotRequests(int captureTick)
     {
         var body = Choose(4);
@@ -148,7 +158,7 @@ public sealed class AclandaBodyTests
         using var serializer = new BinarySerializer(stream);
         serializer.WriteObject(body);
         stream.Position = 0;
-        var restored = (AclandaBody)serializer.ReadObject();
+        var restored = (AclandaBody) serializer.ReadObject();
         for (int tick = 0; tick < 600; tick++)
         {
             Assert.Equal(body.Step(1000, 800, false, () => 4), restored.Step(1000, 800, false, () => 4));

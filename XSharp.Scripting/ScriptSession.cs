@@ -25,7 +25,10 @@ public sealed class ScriptSession : IDisposable
     private int replayCursor;
     private bool replayDiverged;
     private bool executing;
-    public bool Faulted { get; private set; }
+    public bool Faulted
+    {
+        get; private set;
+    }
     public int EventCount => events.Count;
 
     public ScriptSession(IScriptLanguage language, ScriptApi api, ScriptLimits? limits = null)
@@ -44,27 +47,41 @@ public sealed class ScriptSession : IDisposable
     public void Execute(string source, string name = "script")
     {
         ArgumentNullException.ThrowIfNull(source);
-        if (source.Length > limits.SourceCharacters) throw new ScriptException("Script source limit exceeded.");
+        if (source.Length > limits.SourceCharacters)
+            throw new ScriptException("Script source limit exceeded.");
         Run(source, name, []);
     }
 
-    public bool HasFunction(string name) => runtime.HasFunction(name);
-    public ScriptValue Call(string name, params ScriptValue[] arguments) => Run(null, name, arguments);
+    public bool HasFunction(string name)
+    {
+        return runtime.HasFunction(name);
+    }
+
+    public ScriptValue Call(string name, params ScriptValue[] arguments)
+    {
+        return Run(null, name, arguments);
+    }
 
     private ScriptValue Run(string? source, string name, ScriptValue[] arguments)
     {
-        if (Faulted) throw new ScriptException("The script session is faulted.");
-        if (executing) throw new ScriptException("Reentrant script calls are not allowed.");
-        if (events.Count >= limits.JournalEvents) throw new ScriptException("Script journal limit exceeded.");
-        foreach (var arg in arguments) Validate(arg);
+        if (Faulted)
+            throw new ScriptException("The script session is faulted.");
+        if (executing)
+            throw new ScriptException("Reentrant script calls are not allowed.");
+        if (events.Count >= limits.JournalEvents)
+            throw new ScriptException("Script journal limit exceeded.");
+        foreach (var arg in arguments)
+            Validate(arg);
         executing = true;
         currentCalls = [];
         ScriptValue result = ScriptValue.Nil;
         string? error = null;
         try
         {
-            if (source != null) runtime.Execute(source, name);
-            else result = runtime.Call(name, arguments);
+            if (source != null)
+                runtime.Execute(source, name);
+            else
+                result = runtime.Call(name, arguments);
             Validate(result);
             return result;
         }
@@ -84,13 +101,15 @@ public sealed class ScriptSession : IDisposable
 
     private ScriptValue CallApi(string name, IReadOnlyList<ScriptValue> arguments)
     {
-        foreach (var arg in arguments) Validate(arg);
+        foreach (var arg in arguments)
+            Validate(arg);
         if (replay != null)
         {
             if (replayCursor >= replay.Calls.Count)
             {
                 // A recorded API budget failure has no extra transcript entry.
-                if (replay.Calls.Count >= limits.ApiCallsPerEvent) throw new ScriptException("Script API call limit exceeded.");
+                if (replay.Calls.Count >= limits.ApiCallsPerEvent)
+                    throw new ScriptException("Script API call limit exceeded.");
                 replayDiverged = true;
                 throw new ScriptException("Script restore made an unexpected API call.");
             }
@@ -100,14 +119,22 @@ public sealed class ScriptSession : IDisposable
                 replayDiverged = true;
                 throw new ScriptException("Script restore API trace diverged.");
             }
-            if (call.Error != null) throw new ScriptException(call.Error);
+            if (call.Error != null)
+                throw new ScriptException(call.Error);
             return call.Result;
         }
-        if (currentCalls == null) throw new ScriptException("API call outside a script invocation.");
-        if (currentCalls.Count >= limits.ApiCallsPerEvent) throw new ScriptException("Script API call limit exceeded.");
+        if (currentCalls == null)
+            throw new ScriptException("API call outside a script invocation.");
+        if (currentCalls.Count >= limits.ApiCallsPerEvent)
+            throw new ScriptException("Script API call limit exceeded.");
         ScriptValue result = ScriptValue.Nil;
         string? error = null;
-        try { result = api.Call(name, arguments); Validate(result); return result; }
+        try
+        {
+            result = api.Call(name, arguments);
+            Validate(result);
+            return result;
+        }
         catch (Exception ex) { error = ex.Message; throw new ScriptException(error, ex); }
         finally { currentCalls.Add(new(name, [.. arguments], result, error)); }
     }
@@ -121,7 +148,8 @@ public sealed class ScriptSession : IDisposable
 
     public string CaptureSnapshot()
     {
-        if (executing) throw new ScriptException("Save states require a script callback boundary.");
+        if (executing)
+            throw new ScriptException("Save states require a script callback boundary.");
         return JsonSerializer.Serialize(new Snapshot(1, language.Id, language.CompatibilityId, limits, events, Faulted));
     }
 
@@ -142,8 +170,10 @@ public sealed class ScriptSession : IDisposable
                 ScriptValue result = ScriptValue.Nil;
                 try
                 {
-                    if (entry.Source != null) session.runtime.Execute(entry.Source, entry.Name);
-                    else result = session.runtime.Call(entry.Name, entry.Arguments);
+                    if (entry.Source != null)
+                        session.runtime.Execute(entry.Source, entry.Name);
+                    else
+                        result = session.runtime.Call(entry.Name, entry.Arguments);
                 }
                 catch (Exception ex) { failure = ex; }
                 if (session.replayDiverged || (failure == null) != (entry.Error == null) || session.replayCursor != entry.Calls.Count
@@ -159,5 +189,8 @@ public sealed class ScriptSession : IDisposable
         catch { session.Dispose(); throw; }
     }
 
-    public void Dispose() => runtime.Dispose();
+    public void Dispose()
+    {
+        runtime.Dispose();
+    }
 }

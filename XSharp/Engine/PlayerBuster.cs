@@ -8,35 +8,40 @@ public abstract partial class BaseEngine
 {
     internal void StartNativeChargeSound(OriginalGame game)
     {
-        if (!PlayNativeSound(game, game == OriginalGame.X1 ? (byte)3 : (byte)2, "Buster charge", "Player", channelIndex: 2) && WaveStreamUtil != null)
-            PlaySound(2,"X Charge",3.350,1.585);
+        if (!PlayNativeSound(game, game == OriginalGame.X1 ? (byte) 3 : (byte) 2, "Buster charge", "Player", channelIndex: 2) && WaveStreamUtil != null)
+            PlaySound(2, "X Charge", 3.350, 1.585);
     }
 
     internal void StopNativeChargeSound(OriginalGame game)
     {
-        StopNativeSound(2,game,game == OriginalGame.X1 ? (byte)3 : (byte)2);
-        if (WaveStreamUtil != null) StopSound(2,"X Charge");
+        StopNativeSound(2, game, game == OriginalGame.X1 ? (byte) 3 : (byte) 2);
+        if (WaveStreamUtil != null)
+            StopSound(2, "X Charge");
     }
 
-    private BusterProfile playerBuster = BusterProfile.FromName(Environment.GetEnvironmentVariable("XSHARP_BUSTER"));
     /// <summary>Choose before loading a level; shots never load assets or change profile in flight.</summary>
     public BusterProfile PlayerBuster
     {
-        get => playerBuster;
+        get;
         set
         {
-            ArgumentNullException.ThrowIfNull(value); value.Validate();
+            ArgumentNullException.ThrowIfNull(value);
+            value.Validate();
             if (LevelAssetsPrecached && !loadingLevel && assetPrecacheScopes == 0)
                 throw new InvalidOperationException("Select the buster profile before loading the level.");
-            playerBuster = value;
+            field = value;
         }
+    } = BusterProfile.FromName(Environment.GetEnvironmentVariable("XSHARP_BUSTER"));
+    public bool PlayBusterShot(PlayerWeaponKind kind, string source)
+    {
+        return PlayBusterShot(PlayerBuster, kind, source);
     }
-    public bool PlayBusterShot(PlayerWeaponKind kind, string source) => PlayBusterShot(PlayerBuster, kind, source);
 
     internal bool PlayBusterShot(BusterProfile profile, PlayerWeaponKind kind, string source)
     {
-        if (!Enum.IsDefined(kind)) throw new ArgumentOutOfRangeException(nameof(kind));
-        bool played = profile.SourceGame is {} game &&
+        if (!Enum.IsDefined(kind))
+            throw new ArgumentOutOfRangeException(nameof(kind));
+        bool played = profile.SourceGame is { } game &&
             PlayNativeSound(game, profile.ShotCommand(kind), "Buster " + kind, source, channelIndex: 1);
         if (!played && WaveStreamUtil != null)
             PlaySound(1, kind switch

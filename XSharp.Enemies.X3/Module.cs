@@ -1,4 +1,3 @@
-using XSharp.Engine;
 using XSharp.Engine.Content;
 
 namespace XSharp.Enemies.X3;

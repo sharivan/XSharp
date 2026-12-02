@@ -10,16 +10,23 @@ public static class NativeAim32
         Func<int, byte> readOctantCode)
     {
         ArgumentNullException.ThrowIfNull(readOctantCode);
-        short signedX = unchecked((short)(targetX - sourceX));
-        short signedY = unchecked((short)(sourceY - targetY));
-        ushort minor = unchecked((ushort)(signedX < 0 ? -signedX : signedX));
-        ushort major = unchecked((ushort)(signedY < 0 ? -signedY : signedY));
+        short signedX = unchecked((short) (targetX - sourceX));
+        short signedY = unchecked((short) (sourceY - targetY));
+        ushort minor = unchecked((ushort) (signedX < 0 ? -signedX : signedX));
+        ushort major = unchecked((ushort) (signedY < 0 ? -signedY : signedY));
         int index = (signedX < 0 ? 32 : 0) + (signedY < 0 ? 16 : 0);
-        if (major < minor) { (minor, major) = (major, minor); index += 8; }
-        minor = unchecked((ushort)(minor << 3));
-        ushort increment = unchecked((ushort)(major << 1));
+        if (major < minor)
+        {
+            (minor, major) = (major, minor);
+            index += 8;
+        }
+        minor = unchecked((ushort) (minor << 3));
+        ushort increment = unchecked((ushort) (major << 1));
         for (int remaining = 4; remaining != 0 && major < minor; remaining--)
-        { major = unchecked((ushort)(major + increment)); index++; }
+        {
+            major = unchecked((ushort) (major + increment));
+            index++;
+        }
         return readOctantCode(index);
     }
 }

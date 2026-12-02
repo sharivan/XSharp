@@ -33,7 +33,8 @@ try
         if (record.TryGetProperty("palettes", out var variants))
             foreach (var palette in variants.EnumerateArray())
             {
-                if (palette.GetProperty("diagnostic").GetBoolean()) continue;
+                if (palette.GetProperty("diagnostic").GetBoolean())
+                    continue;
                 int address = palette.GetProperty("address").GetInt32();
                 int position = ((address & 0x7F0000) >> 1) | (address & 0x7FFF);
                 int index = palette.GetProperty("index").GetInt32();
@@ -63,5 +64,6 @@ catch (Exception error) { Console.Error.WriteLine(error); return 1; }
 
 static void Require(bool valid, string message)
 {
-    if (!valid) throw new InvalidDataException(message);
+    if (!valid)
+        throw new InvalidDataException(message);
 }

@@ -1,6 +1,4 @@
-using XSharp.Engine.Content;
 using XSharp.Engine.Players;
-using XSharp.Math.Fixed.Geometry;
 
 namespace XSharp.Engine.Entities;
 
@@ -24,8 +22,10 @@ public partial class Player
     private bool UpdateArmorAirDash()
     {
         armorAirDashMotionPrepared = false;
-        if (Engine.Paused) return false;
-        if (Landed || WallJumping || WallSliding) armorAirDashControl?.ResetUsage();
+        if (Engine.Paused)
+            return false;
+        if (Landed || WallJumping || WallSliding)
+            armorAirDashControl?.ResetUsage();
         if (NoClip || spawning || teleporting || TakingDamage || Dying || OnLadder || WallJumping || WallSliding ||
             CrossingBossDoor || ScriptedWalking || ForcedState != PlayerState.NONE || Landed ||
             MountedVehicle != null || IsCaptured)
@@ -36,13 +36,16 @@ public partial class Player
         bool started = commandDashStarted && armorAirDashControl?.Active == true;
         if (armorAirDashControl?.Active != true)
         {
-            if (InputLocked || !PressedDash || !(Jumping || GoingUp || Falling)) return false;
+            if (InputLocked || !PressedDash || !(Jumping || GoingUp || Falling))
+                return false;
             started = ArmorAirDash.TryBegin(Engine.PlayerArmorEquipment.Legs, baseHSpeed, Direction == Direction.RIGHT, Velocity,
                 Keys.HasFlag(Keys.UP), Direction == Direction.LEFT ? BlockedLeft : BlockedRight);
-            if (!started) return false;
+            if (!started)
+                return false;
             commandDashActive = false;
             commandDashUpward = false;
-            jumping = false; WallJumping = false;
+            jumping = false;
+            WallJumping = false;
             baseHSpeed = ArmorAirDashControl.Speed;
         }
         bool right = ArmorAirDash.Snapshot.Right;
@@ -60,7 +63,8 @@ public partial class Player
         SetState(PlayerState.FALL, right ? Direction.RIGHT : Direction.LEFT, started ? 0 : -1);
         UpdateWeaponInput();
         UpdateBusterChargeEffects();
-        if (PressedStart) Engine.PauseGame();
+        if (PressedStart)
+            Engine.PauseGame();
         return true;
     }
 }

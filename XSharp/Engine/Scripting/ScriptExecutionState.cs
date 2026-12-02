@@ -1,7 +1,7 @@
-using XSharp.Scripting;
-using XSharp.Serialization;
 using System.Collections.Generic;
 using System.Text.Json;
+using XSharp.Scripting;
+using XSharp.Serialization;
 
 namespace XSharp.Engine.Scripting;
 
@@ -19,9 +19,16 @@ internal sealed class ScriptExecutionState : ISerializable
     }
     public void Deserialize(ISerializer serializer)
     {
-        saved = serializer.ReadString(); library = serializer.ReadString(); Session = null; sources = null;
+        saved = serializer.ReadString();
+        library = serializer.ReadString();
+        Session = null;
+        sources = null;
     }
-    internal void CaptureLibrary(EngineScriptService service) => library ??= service.CaptureLibrary();
+    internal void CaptureLibrary(EngineScriptService service)
+    {
+        library ??= service.CaptureLibrary();
+    }
+
     internal EngineScriptService.Asset GetAsset(string id)
     {
         sources ??= JsonSerializer.Deserialize<Dictionary<string, EngineScriptService.Asset>>(library);

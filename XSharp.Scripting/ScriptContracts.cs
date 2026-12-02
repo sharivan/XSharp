@@ -1,20 +1,50 @@
 namespace XSharp.Scripting;
 
-public enum ScriptValueKind { Nil, Number, String, Boolean }
+public enum ScriptValueKind
+{
+    Nil, Number, String, Boolean
+}
 
 /// <summary>Only explicit, portable values cross the script boundary. Never a CLR object or delegate.</summary>
 public sealed record ScriptValue(ScriptValueKind Kind, double Number = 0, string? Text = null, bool Boolean = false)
 {
     public static readonly ScriptValue Nil = new(ScriptValueKind.Nil);
-    public static ScriptValue From(double value) => double.IsFinite(value)
+    public static ScriptValue From(double value)
+    {
+        return double.IsFinite(value)
         ? new(ScriptValueKind.Number, Number: value) : throw new ArgumentOutOfRangeException(nameof(value));
-    public static ScriptValue From(string value) => new(ScriptValueKind.String, Text: value ?? throw new ArgumentNullException(nameof(value)));
-    public static ScriptValue From(bool value) => new(ScriptValueKind.Boolean, Boolean: value);
-    public double AsNumber() => Kind == ScriptValueKind.Number ? Number : throw new ScriptException("Expected a number.");
-    public string AsString() => Kind == ScriptValueKind.String ? Text! : throw new ScriptException("Expected a string.");
-    public bool AsBoolean() => Kind == ScriptValueKind.Boolean ? Boolean : throw new ScriptException("Expected a boolean.");
-    public int AsInt() => AsNumber() is var n && n == System.Math.Truncate(n) && n >= int.MinValue && n <= int.MaxValue
-        ? (int)n : throw new ScriptException("Expected a 32-bit integer.");
+    }
+
+    public static ScriptValue From(string value)
+    {
+        return new(ScriptValueKind.String, Text: value ?? throw new ArgumentNullException(nameof(value)));
+    }
+
+    public static ScriptValue From(bool value)
+    {
+        return new(ScriptValueKind.Boolean, Boolean: value);
+    }
+
+    public double AsNumber()
+    {
+        return Kind == ScriptValueKind.Number ? Number : throw new ScriptException("Expected a number.");
+    }
+
+    public string AsString()
+    {
+        return Kind == ScriptValueKind.String ? Text! : throw new ScriptException("Expected a string.");
+    }
+
+    public bool AsBoolean()
+    {
+        return Kind == ScriptValueKind.Boolean ? Boolean : throw new ScriptException("Expected a boolean.");
+    }
+
+    public int AsInt()
+    {
+        return AsNumber() is var n && n == System.Math.Truncate(n) && n >= int.MinValue && n <= int.MaxValue
+            ? (int) n : throw new ScriptException("Expected a 32-bit integer.");
+    }
 }
 
 public sealed class ScriptException(string message, Exception? inner = null) : Exception(message, inner);
@@ -22,12 +52,20 @@ public sealed class ScriptException(string message, Exception? inner = null) : E
 /// <summary>Trusted language adapters own their VM. All external interaction must use the supplied callback.</summary>
 public interface IScriptLanguage
 {
-    string Id { get; }
+    string Id
+    {
+        get;
+    }
     /// <summary>Change this identifier when VM semantics or sandbox policy change.</summary>
-    string CompatibilityId { get; }
+    string CompatibilityId
+    {
+        get;
+    }
     IScriptRuntime Create(Func<string, IReadOnlyList<ScriptValue>, ScriptValue> callApi, ScriptLimits limits);
     IScriptRuntime Create(Func<string, IReadOnlyList<ScriptValue>, ScriptValue> callApi, ScriptLimits limits, IReadOnlyCollection<string> functions)
-        => Create(callApi, limits);
+    {
+        return Create(callApi, limits);
+    }
 }
 
 public interface IScriptRuntime : IDisposable
@@ -56,11 +94,15 @@ public sealed class ScriptApi
     internal ScriptApi Freeze()
     {
         var copy = new ScriptApi();
-        foreach (var pair in functions) copy.functions.Add(pair.Key, pair.Value);
+        foreach (var pair in functions)
+            copy.functions.Add(pair.Key, pair.Value);
         return copy;
     }
-    internal ScriptValue Call(string name, IReadOnlyList<ScriptValue> args) => functions.TryGetValue(name, out var function)
+    internal ScriptValue Call(string name, IReadOnlyList<ScriptValue> args)
+    {
+        return functions.TryGetValue(name, out var function)
         ? function(args) : throw new ScriptException($"Script API '{name}' is not exposed.");
+    }
 }
 
 /// <summary>Several language adapters can coexist, including in the same level.</summary>
@@ -72,6 +114,9 @@ public sealed class ScriptLanguages
         ArgumentNullException.ThrowIfNull(language);
         languages.Add(language.Id, language);
     }
-    public IScriptLanguage Get(string id) => languages.TryGetValue(id, out var language) ? language
+    public IScriptLanguage Get(string id)
+    {
+        return languages.TryGetValue(id, out var language) ? language
         : throw new ScriptException($"Script language '{id}' is not registered.");
+    }
 }

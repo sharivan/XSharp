@@ -7,15 +7,24 @@ namespace XSharp.Editor;
 /// <summary>The property ellipsis and menu use the same asset picker and undoable command.</summary>
 internal sealed class MusicAssetEditor(MapDocument document) : UITypeEditor
 {
-    public override UITypeEditorEditStyle GetEditStyle(ITypeDescriptorContext? context) => UITypeEditorEditStyle.Modal;
+    public override UITypeEditorEditStyle GetEditStyle(ITypeDescriptorContext? context)
+    {
+        return UITypeEditorEditStyle.Modal;
+    }
+
     public override object? EditValue(ITypeDescriptorContext? context, IServiceProvider provider, object? value)
-        => Choose(document, Form.ActiveForm) ? document.Project.Metadata["music"]!["file"]!.GetValue<string>() : value;
+    {
+        return Choose(document, Form.ActiveForm) ? document.Project.Metadata["music"]!["file"]!.GetValue<string>() : value;
+    }
+
     internal static bool Choose(MapDocument document, IWin32Window? owner)
     {
         string current = document.Project.Metadata["music"]?["file"]?.GetValue<string>() ?? "";
         var selected = AudioAssetPicker.Choose(document, current, owner, "Choose level music");
-        if (selected == null) return false;
-        AudioLibrary.ApplyMusic(document, selected); return true;
+        if (selected == null)
+            return false;
+        AudioLibrary.ApplyMusic(document, selected);
+        return true;
     }
 }
 
@@ -30,7 +39,13 @@ internal static class AudioAssetPicker
 
 internal sealed class EntityAudioAssetEditor(MapDocument document) : UITypeEditor
 {
-    public override UITypeEditorEditStyle GetEditStyle(ITypeDescriptorContext? context) => UITypeEditorEditStyle.Modal;
+    public override UITypeEditorEditStyle GetEditStyle(ITypeDescriptorContext? context)
+    {
+        return UITypeEditorEditStyle.Modal;
+    }
+
     public override object? EditValue(ITypeDescriptorContext? context, IServiceProvider provider, object? value)
-        => AudioAssetPicker.Choose(document, value?.ToString() ?? "", Form.ActiveForm, "Choose entity audio asset", "All audio")?.RelativePath ?? value;
+    {
+        return AudioAssetPicker.Choose(document, value?.ToString() ?? "", Form.ActiveForm, "Choose entity audio asset", "All audio")?.RelativePath ?? value;
+    }
 }

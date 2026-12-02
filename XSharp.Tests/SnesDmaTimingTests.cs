@@ -6,24 +6,38 @@ namespace XSharp.Tests;
 public sealed class SnesDmaTimingTests
 {
     [Theory]
-    [InlineData(0x008000, false, 8)] [InlineData(0x008000, true, 8)]
-    [InlineData(0x808000, false, 8)] [InlineData(0x808000, true, 6)]
-    [InlineData(0xC00000, true, 6)] [InlineData(0x7E2000, true, 8)]
-    [InlineData(0x000000, false, 8)] [InlineData(0x007F5E, false, 8)]
-    [InlineData(0x002100, false, 6)] [InlineData(0x004218, false, 6)]
-    [InlineData(0x004300, false, 6)] [InlineData(0x004016, false, 12)]
-    [InlineData(0x804016, true, 12)] [InlineData(0x802100, true, 6)]
-    public void BusAddressAndFastRomSelectTheNominalCpuAccessTime(int address, bool fast, int expected) =>
+    [InlineData(0x008000, false, 8)]
+    [InlineData(0x008000, true, 8)]
+    [InlineData(0x808000, false, 8)]
+    [InlineData(0x808000, true, 6)]
+    [InlineData(0xC00000, true, 6)]
+    [InlineData(0x7E2000, true, 8)]
+    [InlineData(0x000000, false, 8)]
+    [InlineData(0x007F5E, false, 8)]
+    [InlineData(0x002100, false, 6)]
+    [InlineData(0x004218, false, 6)]
+    [InlineData(0x004300, false, 6)]
+    [InlineData(0x004016, false, 12)]
+    [InlineData(0x804016, true, 12)]
+    [InlineData(0x802100, true, 6)]
+    public void BusAddressAndFastRomSelectTheNominalCpuAccessTime(int address, bool fast, int expected)
+    {
         Assert.Equal(expected, SnesCpuBusTiming.GetAccessMasterCycles(address, fast));
+    }
 
     [Theory]
-    [InlineData(-1)] [InlineData(0x1000000)]
-    public void InvalidBusAddressesAreRejected(int address) =>
+    [InlineData(-1)]
+    [InlineData(0x1000000)]
+    public void InvalidBusAddressesAreRejected(int address)
+    {
         Assert.Throws<ArgumentOutOfRangeException>(() => SnesCpuBusTiming.GetAccessMasterCycles(address));
+    }
 
     [Fact]
-    public void EmptyDmaMaskHasNoSetupOrResumeWork() =>
+    public void EmptyDmaMaskHasNoSetupOrResumeWork()
+    {
         Assert.Equal(new SnesDmaWork(0, 0, 0), SnesDmaTiming.GetWork(0, 8, []));
+    }
 
     [Fact]
     public void OamTransferSeparatesSetupDataAndResumeAlignment()
@@ -57,12 +71,20 @@ public sealed class SnesDmaTimingTests
     }
 
     [Theory]
-    [InlineData(-1, 8)] [InlineData(1, 8)] [InlineData(8, 8)]
-    [InlineData(0, 0)] [InlineData(0, 7)] [InlineData(0, 16)]
-    public void InvalidCpuClockContextsAreRejected(int phase, int cycle) =>
+    [InlineData(-1, 8)]
+    [InlineData(1, 8)]
+    [InlineData(8, 8)]
+    [InlineData(0, 0)]
+    [InlineData(0, 7)]
+    [InlineData(0, 16)]
+    public void InvalidCpuClockContextsAreRejected(int phase, int cycle)
+    {
         Assert.Throws<ArgumentOutOfRangeException>(() => SnesDmaTiming.GetWork(phase, cycle, [1]));
+    }
 
     [Fact]
-    public void MoreThanEightDmaChannelsAreRejected() =>
+    public void MoreThanEightDmaChannelsAreRejected()
+    {
         Assert.Throws<ArgumentOutOfRangeException>(() => SnesDmaTiming.GetWork(0, 8, new ushort[9]));
+    }
 }

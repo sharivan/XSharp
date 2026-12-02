@@ -1,6 +1,6 @@
+using XSharp.Enemies.Common;
 using XSharp.Engine;
 using XSharp.Engine.Graphics;
-using XSharp.Enemies.Common;
 using XSharp.Math.Fixed;
 using XSharp.Math.Fixed.Geometry;
 
@@ -10,7 +10,10 @@ namespace XSharp.Enemies.X2;
 /// The original stage encounter's linked actors and scripted phase changes are separate.</summary>
 public sealed class Beetron : ContentEnemy
 {
-    private enum FlightPhase { Align, Windup, Charge, Recover }
+    private enum FlightPhase
+    {
+        Align, Windup, Charge, Recover
+    }
 
     private const int WindupUpdates = 12;
     private const int ChargeUpdates = 120;
@@ -19,7 +22,10 @@ public sealed class Beetron : ContentEnemy
     private static readonly FixedSingle MaximumChargeSpeed = 4;
     private static readonly FixedSingle AlignmentSpeed = 1.5;
 
-    public static EnemyDefinition Data { get; } = new(typeof(Beetron),
+    public static EnemyDefinition Data
+    {
+        get;
+    } = new(typeof(Beetron),
         new(EnemyMotion.Fly, EnemyAttack.None, EnemyDefense.Normal,
             Health: 12, Damage: 3, Speed: 1.25, Range: 192, Period: 90, Active: 40, JumpSpeed: 4, ShotSpeed: 3));
     public override EnemyDefinition Definition => Data;
@@ -30,7 +36,11 @@ public sealed class Beetron : ContentEnemy
     private int phaseUpdatesRemaining;
     private int controllerAge;
 
-    [Precache] internal static void Precache() => EnemyDefinition.Precache(Data);
+    [Precache]
+    internal static void Precache()
+    {
+        EnemyDefinition.Precache(Data);
+    }
 
     protected override void OnSpawn()
     {
@@ -78,15 +88,18 @@ public sealed class Beetron : ContentEnemy
 
         string animation = flightPhase is FlightPhase.Windup or FlightPhase.Charge ? "Attack"
             : Velocity == Vector.NULL_VECTOR ? "Idle" : "Move";
-        if (CurrentAnimationName != animation) CurrentAnimationName = animation;
+        if (CurrentAnimationName != animation)
+            CurrentAnimationName = animation;
     }
 
     private void AlignWithPlayer()
     {
         Velocity = Vector.NULL_VECTOR;
-        if (Engine.Player is not { Alive: true, Dying: false } player) return;
+        if (Engine.Player is not { Alive: true, Dying: false } player)
+            return;
         Vector offset = player.Origin - Origin;
-        if (offset.X < 0 || offset.X > SimulationProfile.Range || offset.Y.Abs > SimulationProfile.Range) return;
+        if (offset.X < 0 || offset.X > SimulationProfile.Range || offset.Y.Abs > SimulationProfile.Range)
+            return;
 
         if (offset.Y.Abs >= 8)
         {
@@ -110,8 +123,9 @@ public sealed class Beetron : ContentEnemy
     {
         flightPhase = FlightPhase.Recover;
         phaseUpdatesRemaining = RecoveryUpdates;
-        Velocity = impact ? (-(FixedSingle)2, 0) : Vector.NULL_VECTOR;
+        Velocity = impact ? (-(FixedSingle) 2, 0) : Vector.NULL_VECTOR;
         // $07:D3A4 is reached on the charge collision branch, after the terrain sweep.
-        if (impact) PlayNativeSound(0x22, "Beetron terrain impact");
+        if (impact)
+            PlayNativeSound(0x22, "Beetron terrain impact");
     }
 }

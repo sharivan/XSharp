@@ -12,8 +12,14 @@ public sealed class NativeBuster : Weapon, INativeWeaponAttack
 {
     private X2BusterControl control = new();
     private SnesObjectSlot slot;
-    public Player PlayerOwner { get => (Player)Shooter; set => Shooter = value; }
-    public byte WeaponId { get; set; }
+    public Player PlayerOwner
+    {
+        get => (Player) Shooter; set => Shooter = value;
+    }
+    public byte WeaponId
+    {
+        get; set;
+    }
     public XSharp.Engine.Content.OriginalGame WeaponGame => XSharp.Engine.Content.OriginalGame.X2;
     public byte NativeWeaponIndex => WeaponId;
     public bool UsesOriginalWeaponDamage => Engine.PlayerBuster.SourceGame == WeaponGame;
@@ -25,60 +31,109 @@ public sealed class NativeBuster : Weapon, INativeWeaponAttack
         _ => throw new InvalidOperationException("Unsupported X2 buster weapon index.")
     };
     public bool IsDashBuster => WeaponId == 6;
-    public bool FacingRight { get; set; }
-    public byte PoseIndex { get; set; }
+    public bool FacingRight
+    {
+        get; set;
+    }
+    public byte PoseIndex
+    {
+        get; set;
+    }
     public ushort NativeSlotAddress => slot.Address;
     public X2BusterState OriginalState => control.OriginalState;
-    internal void AssignSlot(SnesObjectSlot value) => slot = value;
-    protected override void OnCreate() { base.OnCreate(); SpriteSheetName = "X Weapons"; }
+    internal void AssignSlot(SnesObjectSlot value)
+    {
+        slot = value;
+    }
+
+    protected override void OnCreate()
+    {
+        base.OnCreate();
+        SpriteSheetName = "X Weapons";
+    }
     protected override void OnSpawn()
     {
         base.OnSpawn();
         Direction = FacingRight ? XSharp.Engine.Direction.RIGHT : XSharp.Engine.Direction.LEFT;
         DefaultDirection = Direction; // The model hitbox is already oriented for the native facing bit.
-        CheckCollisionWithWorld = false; CheckCollisionWithSolidSprites = false; CheckTouchingEntities = false; KillOnOffscreen = false;
+        CheckCollisionWithWorld = false;
+        CheckCollisionWithSolidSprites = false;
+        CheckTouchingEntities = false;
+        KillOnOffscreen = false;
         control.Initialize(WeaponId, PoseIndex, Direction == Direction.RIGHT,
             slot.ApplyFractions(X2BusterControl.GunOrigin(PlayerOwner.RequestedPhysicsOrigin, PoseIndex, Direction == Direction.RIGHT)));
         Sync();
         Engine.PlayNativeSound(XSharp.Engine.Content.OriginalGame.X2,
-            WeaponId is 0 or 6 ? (byte)1 : WeaponId == 1 ? (byte)4 : (byte)5,
+            WeaponId is 0 or 6 ? (byte) 1 : WeaponId == 1 ? (byte) 4 : (byte) 5,
             "Buster " + (WeaponId is 0 or 6 ? "Lemon" : WeaponId == 1 ? "SemiCharged" : "Charged"), GetType().FullName, channelIndex: 1);
     }
-    protected override void OnPostSpawn() { base.OnPostSpawn(); Sync(); }
+    protected override void OnPostSpawn()
+    {
+        base.OnPostSpawn();
+        Sync();
+    }
     protected override void OnThink()
     {
         base.OnThink();
-        bool contactEffect=FrameCounter!=0 && WeaponId is 0 or 6 && control.OriginalState.Routine is 6 or 8;
-        if (FrameCounter != 0) control.Step(PlayerOwner.RequestedPhysicsOrigin, Engine.Camera.Left.Floor(), Engine.Camera.Top.Floor());
+        bool contactEffect = FrameCounter != 0 && WeaponId is 0 or 6 && control.OriginalState.Routine is 6 or 8;
+        if (FrameCounter != 0)
+            control.Step(PlayerOwner.RequestedPhysicsOrigin, Engine.Camera.Left.Floor(), Engine.Camera.Top.Floor());
         Sync();
         if (!control.Alive)
         {
-            if(contactEffect) Engine.Entities.OfType<PlayerWeaponController>().Single().SpawnImpact(this,control.ImpactPoint);
+            if (contactEffect)
+                Engine.Entities.OfType<PlayerWeaponController>().Single().SpawnImpact(this, control.ImpactPoint);
             Kill();
         }
     }
     private void Sync()
     {
-        Origin = control.Origin; Velocity = control.Velocity;
+        Origin = control.Origin;
+        Velocity = control.Velocity;
         Damage = control.CanDamage ? Engine.PlayerBuster.GetDamage(BusterKind, IsDashBuster) : 0;
-        string name = WeaponId switch { 0 or 6 => "LemonShot", 1 => control.OriginalState.State == 0 ? "SemiChargedShotFiring" : "SemiChargedShot", _ => control.OriginalState.State == 0 ? "ChargedShotFiring" : "ChargedShot" };
-        SetCurrentAnimationByName(Engine.PlayerBuster.Sequence(name)); Animating = false;
+        string name = WeaponId switch
+        {
+            0 or 6 => "LemonShot",
+            1 => control.OriginalState.State == 0 ? "SemiChargedShotFiring" : "SemiChargedShot",
+            _ => control.OriginalState.State == 0 ? "ChargedShotFiring" : "ChargedShot"
+        };
+        SetCurrentAnimationByName(Engine.PlayerBuster.Sequence(name));
+        Animating = false;
     }
-    public override bool CanHit(Enemy enemy) => Damage > 0 && X2BusterControl.Intersects(Hitbox, enemy.Hitbox);
+    public override bool CanHit(Enemy enemy)
+    {
+        return Damage > 0 && X2BusterControl.Intersects(Hitbox, enemy.Hitbox);
+    }
+
     public override void Reflect()
-    {if(control.Reflect()){Damage=0;PlayReflectionSound();}}
-    protected override Box GetHitbox() => control.Hitbox;
-    protected override void DoPhysics() { }
+    {
+        if (control.Reflect())
+        {
+            Damage = 0;
+            PlayReflectionSound();
+        }
+    }
+    protected override Box GetHitbox()
+    {
+        return control.Hitbox;
+    }
+
+    protected override void DoPhysics()
+    {
+    }
     protected override void OnHit(Enemy enemy, FixedSingle damage)
     {
-        if (!control.CanDamage) return;
+        if (!control.CanDamage)
+            return;
         base.OnHit(enemy, damage);
         Vector contact = X2BusterControl.ContactPoint(enemy.Hitbox, Hitbox, Origin);
-        control.Hit(enemy.Health <= damage, contact); Damage = 0;
+        control.Hit(enemy.Health <= damage, contact);
+        Damage = 0;
     }
     protected override void OnDeath()
     {
         Engine.Entities.OfType<PlayerWeaponController>().Single().Release(this);
-        PlayerOwner.NotifyShotEnded(WeaponId is 1 or 3); base.OnDeath();
+        PlayerOwner.NotifyShotEnded(WeaponId is 1 or 3);
+        base.OnDeath();
     }
 }

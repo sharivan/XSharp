@@ -14,11 +14,26 @@ namespace XSharp.Enemies.X1;
 internal sealed class AmenhopperSplashMotion
 {
     internal static OriginalAnimationMetadata Data => AmenhopperSplash.Data.Art.OriginalAnimation;
-    internal Vector Origin { get; }
-    internal byte Mode { get; private set; }
-    internal byte Offset { get; private set; }
-    internal bool RequestsDraw { get; private set; }
-    internal bool Finished { get; private set; }
+    internal Vector Origin
+    {
+        get;
+    }
+    internal byte Mode
+    {
+        get; private set;
+    }
+    internal byte Offset
+    {
+        get; private set;
+    }
+    internal bool RequestsDraw
+    {
+        get; private set;
+    }
+    internal bool Finished
+    {
+        get; private set;
+    }
     internal NativeSpriteAnimation Animation { get; } = new();
 
     internal AmenhopperSplashMotion(Vector origin) => Origin = origin;
@@ -26,7 +41,8 @@ internal sealed class AmenhopperSplashMotion
     internal void Advance(byte waterOffset, Func<bool> drawWindow)
     {
         RequestsDraw = false;
-        if (Finished) return;
+        if (Finished)
+            return;
         if (Mode == 0)
         {
             Mode = 1;
@@ -42,7 +58,8 @@ internal sealed class AmenhopperSplashMotion
             return;
         }
         RequestsDraw = drawWindow();
-        if (!RequestsDraw) Finished = true;
+        if (!RequestsDraw)
+            Finished = true;
     }
 
 }

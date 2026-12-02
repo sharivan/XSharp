@@ -37,7 +37,7 @@ public sealed partial record AudioRom
                 throw new InvalidDataException("Unterminated native song preset.");
             foreach (byte bank in banks)
                 ReadBank(bank);
-            songs.Add(new(id, sequence, banks.Select(b => (int)b).ToArray()));
+            songs.Add(new(id, sequence, banks.Select(b => (int) b).ToArray()));
         }
 
         var common = ReadBank(1).First();
@@ -52,7 +52,10 @@ public sealed partial record AudioRom
             string key = Convert.ToHexString(banks);
             if (seen.TryGetValue(key, out int canonical))
             {
-                contexts[canonical] = contexts[canonical] with { Aliases = [.. contexts[canonical].Aliases, name] };
+                contexts[canonical] = contexts[canonical] with
+                {
+                    Aliases = [.. contexts[canonical].Aliases, name]
+                };
                 return;
             }
             seen.Add(key, contexts.Count);
@@ -62,12 +65,12 @@ public sealed partial record AudioRom
                     block.Data.CopyTo(ram, block.Target);
             var ids = Enumerable.Range(1, limit - 1).Where(id =>
                 ram[effectDirectory + 2 + id * 2] != 0 || ram[effectDirectory + 3 + id * 2] != 0)
-                .Select(id => (byte)id).ToArray();
-            contexts.Add(new(name, banks.Select(b => (int)b).ToArray(), ids.Select(id => (int)id).ToArray()));
+                .Select(id => (byte) id).ToArray();
+            contexts.Add(new(name, banks.Select(b => (int) b).ToArray(), ids.Select(id => (int) id).ToArray()));
         }
         AddContext("Common", []);
         foreach (var song in songs)
-            AddContext($"Song-{song.Id:X2}", song.Banks.Select(b => (byte)b).ToArray());
+            AddContext($"Song-{song.Id:X2}", song.Banks.Select(b => (byte) b).ToArray());
 
         // X2/X3 also load stage-specific effect scripts independently of music.
         // These banks replace the tail of the common pointer table and upload
@@ -75,7 +78,7 @@ public sealed partial record AudioRom
         // overlays absent from the song presets (e.g. X2 $61..$63).
         if (Game != "x1")
         {
-            byte[] instruments = songs.First(s => s.Id == 0x12).Banks.Where(b => b < 0x57).Select(b => (byte)b).ToArray();
+            byte[] instruments = songs.First(s => s.Id == 0x12).Banks.Where(b => b < 0x57).Select(b => (byte) b).ToArray();
             int last = Game == "x2" ? 0x63 : 0x61;
             for (byte bank = 0x57; bank <= last; bank++)
                 AddContext($"Overlay-{bank:X2}", instruments.Append(bank).ToArray());

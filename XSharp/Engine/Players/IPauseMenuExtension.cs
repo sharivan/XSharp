@@ -7,12 +7,19 @@ namespace XSharp.Engine.Players;
 /// The engine owns navigation, clipping, input isolation and the X3 slide clock.</summary>
 public interface IPauseMenuExtension
 {
-    void Precache(BaseEngine engine) { }
+    void Precache(BaseEngine engine)
+    {
+    }
     void Update(BaseEngine engine, Keys held, Keys pressed);
     void Render(Span<uint> pixels, int width, int height);
-    string CaptureState() => "";
+    string CaptureState()
+    {
+        return "";
+    }
+
     void RestoreState(string state)
     {
-        if (state != "") throw new ArgumentException("This pause page has no persisted state.");
+        if (state != "")
+            throw new ArgumentException("This pause page has no persisted state.");
     }
 }

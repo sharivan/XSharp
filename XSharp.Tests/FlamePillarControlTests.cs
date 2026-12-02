@@ -1,5 +1,5 @@
-using XSharp.Engine;
 using XSharp.Enemies.Common.Native;
+using XSharp.Engine;
 using XSharp.Math.Fixed;
 using XSharp.Math.Fixed.Geometry;
 using Xunit;
@@ -25,83 +25,138 @@ public sealed class FlamePillarControlTests
 
     private static FlamePillarControl Ready()
     {
-        var control = new FlamePillarControl(); control.Initialize((100, 933), 126); return control;
+        var control = new FlamePillarControl();
+        control.Initialize((100, 933), 126);
+        return control;
     }
 
     [Fact]
     public void FirstEmergenceQueuesOnceAfter48UpdatesBeforeMovementAndReturnsBefore90UpdateWait()
     {
-        var c = Ready(); Assert.Equal((FixedSingle)1059, c.Origin.Y);
-        for (int i = 0; i < 47; i++) { Assert.Null(c.Step(_ => 0).SoundCommand); Assert.Equal(FlamePillarPhase.Waiting, c.Phase); }
+        var c = Ready();
+        Assert.Equal((FixedSingle) 1059, c.Origin.Y);
+        for (int i = 0; i < 47; i++)
+        {
+            Assert.Null(c.Step(_ => 0).SoundCommand);
+            Assert.Equal(FlamePillarPhase.Waiting, c.Phase);
+        }
         var first = c.Step(_ => 0);
-        Assert.Equal((byte)0x3F, first.SoundCommand); Assert.True(first.ResetAnimation); Assert.False(first.AdvanceAnimation);
-        Assert.Equal((FixedSingle)1059, c.Origin.Y); Assert.Equal(0x100, c.UpwardSpeed);
+        Assert.Equal((byte) 0x3F, first.SoundCommand);
+        Assert.True(first.ResetAnimation);
+        Assert.False(first.AdvanceAnimation);
+        Assert.Equal((FixedSingle) 1059, c.Origin.Y);
+        Assert.Equal(0x100, c.UpwardSpeed);
         Assert.Null(c.Step(_ => 0).SoundCommand);
-        Assert.Equal((FixedSingle)1057.5, c.Origin.Y); Assert.Equal(0x180, c.UpwardSpeed);
+        Assert.Equal((FixedSingle) 1057.5, c.Origin.Y);
+        Assert.Equal(0x180, c.UpwardSpeed);
         int rising = 1;
-        while (c.Phase == FlamePillarPhase.Rising && rising < 100) { Assert.Null(c.Step(_ => 0).SoundCommand); rising++; }
-        Assert.Equal(64, rising); Assert.Equal(FlamePillarPhase.Returning, c.Phase); Assert.Equal(-0x200, c.UpwardSpeed);
+        while (c.Phase == FlamePillarPhase.Rising && rising < 100)
+        {
+            Assert.Null(c.Step(_ => 0).SoundCommand);
+            rising++;
+        }
+        Assert.Equal(64, rising);
+        Assert.Equal(FlamePillarPhase.Returning, c.Phase);
+        Assert.Equal(-0x200, c.UpwardSpeed);
         int returning = 0;
-        while (c.Phase == FlamePillarPhase.Returning && returning < 100) { Assert.Null(c.Step(_ => 0).SoundCommand); returning++; }
-        Assert.Equal(65, returning); Assert.Equal((FixedSingle)1059, c.Origin.Y);
-        Assert.Equal(90, c.Wait); Assert.Equal(FlamePillarPhase.Waiting, c.Phase);
-        for (int i = 0; i < 89; i++) Assert.Null(c.Step(_ => 0).SoundCommand);
-        Assert.Equal((byte)0x3F, c.Step(_ => 0).SoundCommand);
+        while (c.Phase == FlamePillarPhase.Returning && returning < 100)
+        {
+            Assert.Null(c.Step(_ => 0).SoundCommand);
+            returning++;
+        }
+        Assert.Equal(65, returning);
+        Assert.Equal((FixedSingle) 1059, c.Origin.Y);
+        Assert.Equal(90, c.Wait);
+        Assert.Equal(FlamePillarPhase.Waiting, c.Phase);
+        for (int i = 0; i < 89; i++)
+            Assert.Null(c.Step(_ => 0).SoundCommand);
+        Assert.Equal((byte) 0x3F, c.Step(_ => 0).SoundCommand);
     }
 
     [Fact]
     public void FirstBlockingTilePausesTwoUpdatesThenRequestsItsPatchWithoutRepeatingEmergenceAudio()
     {
-        var c = Ready(); for (int i = 0; i < 48; i++) c.Step(_ => 0);
+        var c = Ready();
+        for (int i = 0; i < 48; i++)
+            c.Step(_ => 0);
         Vector probe = default;
         var hit = c.Step(point => { probe = point; return 1; });
         Assert.Equal(c.Origin + (0, -37), probe);
-        Assert.Null(hit.TerrainPatch); Assert.Null(hit.SoundCommand); Assert.Equal(2, c.TerrainPause);
+        Assert.Null(hit.TerrainPatch);
+        Assert.Null(hit.SoundCommand);
+        Assert.Equal(2, c.TerrainPause);
         var stopped = c.Origin;
         Assert.Null(c.Step(_ => throw new Exception("A paused update must not probe or move.")).TerrainPatch);
         Assert.Equal(stopped, c.Origin);
         var patch = c.Step(_ => throw new Exception("The patch update must not probe or move."));
-        Assert.Equal((byte)0, patch.TerrainPatch); Assert.Null(patch.SoundCommand); Assert.Equal(stopped, c.Origin);
+        Assert.Equal((byte) 0, patch.TerrainPatch);
+        Assert.Null(patch.SoundCommand);
+        Assert.Equal(stopped, c.Origin);
         var second = c.Step(_ => 1);
-        Assert.Equal((byte)1, second.TerrainPatch); Assert.Null(second.SoundCommand);
-        Assert.True(c.Origin.Y < stopped.Y); Assert.Equal(0, c.TerrainPause);
+        Assert.Equal((byte) 1, second.TerrainPatch);
+        Assert.Null(second.SoundCommand);
+        Assert.True(c.Origin.Y < stopped.Y);
+        Assert.Equal(0, c.TerrainPause);
     }
 
     [Theory]
-    [InlineData((byte)0)] [InlineData((byte)0x33)] [InlineData((byte)0x3E)] [InlineData((byte)0x3F)]
+    [InlineData((byte) 0)]
+    [InlineData((byte) 0x33)]
+    [InlineData((byte) 0x3E)]
+    [InlineData((byte) 0x3F)]
     public void NativePassThroughCollisionTypesDoNotRequestTerrainMutation(byte collision)
     {
-        var c = Ready(); for (int i = 0; i < 48; i++) c.Step(_ => 0);
-        for (int i = 0; i < 20; i++) { Assert.Null(c.Step(_ => collision).TerrainPatch); Assert.Equal(0, c.TerrainPause); }
+        var c = Ready();
+        for (int i = 0; i < 48; i++)
+            c.Step(_ => 0);
+        for (int i = 0; i < 20; i++)
+        {
+            Assert.Null(c.Step(_ => collision).TerrainPatch);
+            Assert.Equal(0, c.TerrainPause);
+        }
     }
 
     [Fact]
     public void SavingDuringTheTerrainPausePreservesItsPendingPatchAndNextSoundPhase()
     {
-        var c = Ready(); for (int i = 0; i < 48; i++) c.Step(_ => 0);
-        c.Step(_ => 1); Assert.Equal(2, c.TerrainPause);
-        using var bytes = new MemoryStream(); using var serializer = new EngineBinarySerializer(bytes);
-        serializer.WriteObject(c); bytes.Position = 0;
+        var c = Ready();
+        for (int i = 0; i < 48; i++)
+            c.Step(_ => 0);
+        c.Step(_ => 1);
+        Assert.Equal(2, c.TerrainPause);
+        using var bytes = new MemoryStream();
+        using var serializer = new EngineBinarySerializer(bytes);
+        serializer.WriteObject(c);
+        bytes.Position = 0;
         var restored = Assert.IsType<FlamePillarControl>(serializer.ReadObject());
         for (int i = 0; i < 300; i++)
         {
             Assert.Equal(c.Step(_ => 0), restored.Step(_ => 0));
-            Assert.Equal(c.Origin, restored.Origin); Assert.Equal(c.NextTerrainPatch, restored.NextTerrainPatch);
+            Assert.Equal(c.Origin, restored.Origin);
+            Assert.Equal(c.NextTerrainPatch, restored.NextTerrainPatch);
         }
     }
 
     [Theory]
-    [InlineData(25)] [InlineData(49)] [InlineData(120)]
+    [InlineData(25)]
+    [InlineData(49)]
+    [InlineData(120)]
     public void GenericEngineStateSerializationPreservesTheNextSoundAndMovement(int updates)
     {
-        var c = Ready(); for (int i = 0; i < updates; i++) c.Step(_ => 0);
-        using var bytes = new MemoryStream(); using var serializer = new EngineBinarySerializer(bytes);
-        serializer.WriteObject(c); bytes.Position = 0;
+        var c = Ready();
+        for (int i = 0; i < updates; i++)
+            c.Step(_ => 0);
+        using var bytes = new MemoryStream();
+        using var serializer = new EngineBinarySerializer(bytes);
+        serializer.WriteObject(c);
+        bytes.Position = 0;
         var restored = Assert.IsType<FlamePillarControl>(serializer.ReadObject());
         for (int i = 0; i < 300; i++)
         {
             Assert.Equal(c.Step(_ => 0), restored.Step(_ => 0));
-            Assert.Equal(c.Origin, restored.Origin); Assert.Equal(c.Phase, restored.Phase); Assert.Equal(c.Wait, restored.Wait);
+            Assert.Equal(c.Origin, restored.Origin);
+            Assert.Equal(c.Phase, restored.Phase);
+            Assert.Equal(c.Wait, restored.Wait);
         }
     }
 }

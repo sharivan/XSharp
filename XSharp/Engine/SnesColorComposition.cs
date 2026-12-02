@@ -15,13 +15,23 @@ public abstract partial class BaseEngine
 
     /// <summary>Backend capability; hosts without target readback keep their ordinary renderer.</summary>
     protected virtual bool SupportsSnesColorComposition => false;
-    protected virtual void PrepareSnesColorReadback(int width, int height) { }
-    protected virtual void ReadSnesColorPixels(ITexture texture, int[] pixels) => throw new NotSupportedException();
-    protected virtual void DrawSnesComposedTexture(ITexture texture) => throw new NotSupportedException();
+    protected virtual void PrepareSnesColorReadback(int width, int height)
+    {
+    }
+    protected virtual void ReadSnesColorPixels(ITexture texture, int[] pixels)
+    {
+        throw new NotSupportedException();
+    }
+
+    protected virtual void DrawSnesComposedTexture(ITexture texture)
+    {
+        throw new NotSupportedException();
+    }
 
     private void PrepareSnesColorComposition()
     {
-        if (!SupportsSnesColorComposition) return;
+        if (!SupportsSnesColorComposition)
+            return;
         int width = stageTexture.Width, height = stageTexture.Height;
         snesPass = CreateStageTexture();
         snesUpload = CreateEmptyTexture(width, height, Format.A8R8G8B8);
@@ -32,14 +42,16 @@ public abstract partial class BaseEngine
 
     private void DisposeSnesColorComposition()
     {
-        DisposeResource(snesPass); DisposeResource(snesUpload);
-        snesPass = snesUpload = null; snesPixels = null;
+        DisposeResource(snesPass);
+        DisposeResource(snesUpload);
+        snesPass = snesUpload = null;
+        snesPixels = null;
     }
 
     private void UploadSnesPass(SnesColorLayer layer)
     {
         int width = snesUpload.Width, height = snesUpload.Height;
-        snesColor.Apply(snesPixels, width, height, layer, viewWidth:Camera.Width.Floor(), viewHeight:Camera.Height.Floor());
+        snesColor.Apply(snesPixels, width, height, layer, viewWidth: Camera.Width.Floor(), viewHeight: Camera.Height.Floor());
         var locked = snesUpload.LockRectangle();
         try
         {
@@ -53,45 +65,77 @@ public abstract partial class BaseEngine
     }
 
     private void BeginSnesPass()
-    { SetRenderTarget(0, snesPass.RenderTarget); Clear(Color.Transparent); }
+    {
+        SetRenderTarget(0, snesPass.RenderTarget);
+        Clear(Color.Transparent);
+    }
 
     private void FinishSnesPass(SnesColorLayer layer)
-    { ReadSnesColorPixels(snesPass, snesPixels); UploadSnesPass(layer); }
+    {
+        ReadSnesColorPixels(snesPass, snesPixels);
+        UploadSnesPass(layer);
+    }
 
     private void RenderSnesSprites(int layer)
     {
         bool pending = false;
         foreach (var sprite in sprites[layer])
         {
-            if (!sprite.Alive || !sprite.Visible || sprite == Player && !drawX) continue;
+            if (!sprite.Alive || !sprite.Visible || sprite == Player && !drawX)
+                continue;
             // SNES palettes0..3 bypass color math. Unknown/custom palettes keep
             // ordinary rendering until their original OAM allocation is reviewed.
             bool math = sprite.OriginalObjectPalette is >= 4 and <= 7;
-            if (pending && !math) { FinishSnesPass(SnesColorLayer.ObjectHigh); pending = false; }
-            if (math && !pending) { BeginSnesPass(); pending = true; }
+            if (pending && !math)
+            {
+                FinishSnesPass(SnesColorLayer.ObjectHigh);
+                pending = false;
+            }
+            if (math && !pending)
+            {
+                BeginSnesPass();
+                pending = true;
+            }
             sprite.Render(this);
         }
-        if (pending) FinishSnesPass(SnesColorLayer.ObjectHigh);
+        if (pending)
+            FinishSnesPass(SnesColorLayer.ObjectHigh);
     }
 
     private bool RenderGigaColorWorld()
     {
         var window = Player?.GigaWindow;
-        if (Editing || snesPass == null || window?.Active != true) return false;
+        if (Editing || snesPass == null || window?.Active != true)
+            return false;
         window.CopyWindowRows(snesWindowOne, snesWindowTwo);
         var r = window.Registers;
         snesColor.Configure(r[0], window.MainWindowMask, r[4], r[5], r[7], 0, window.ObjectWindowLogic,
             r[8], r[9], r[10], r[11], r[12], snesWindowOne, snesWindowTwo);
-        Array.Fill(snesPixels, unchecked((int)0xFF000000));
+        Array.Fill(snesPixels, unchecked((int) 0xFF000000));
         UploadSnesPass(SnesColorLayer.Backdrop);
         if (drawBackground)
-        { BeginSnesPass(); World.RenderBackground(0); World.RenderBackground(1); FinishSnesPass(SnesColorLayer.Bg2); }
+        {
+            BeginSnesPass();
+            World.RenderBackground(0);
+            World.RenderBackground(1);
+            FinishSnesPass(SnesColorLayer.Bg2);
+        }
         if (drawDownLayer)
-        { BeginSnesPass(); World.RenderForeground(0); FinishSnesPass(SnesColorLayer.Bg1); }
-        if (drawSprites) RenderSnesSprites(0);
+        {
+            BeginSnesPass();
+            World.RenderForeground(0);
+            FinishSnesPass(SnesColorLayer.Bg1);
+        }
+        if (drawSprites)
+            RenderSnesSprites(0);
         if (drawUpLayer)
-        { BeginSnesPass(); World.RenderForeground(1); FinishSnesPass(SnesColorLayer.Bg1); }
-        if (drawSprites) RenderSnesSprites(1);
+        {
+            BeginSnesPass();
+            World.RenderForeground(1);
+            FinishSnesPass(SnesColorLayer.Bg1);
+        }
+        if (drawSprites)
+            RenderSnesSprites(1);
         return true;
     }
 }

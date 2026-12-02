@@ -1,8 +1,8 @@
 using System.Text;
+using XSharp.Enemies.X2;
 using XSharp.Engine;
 using XSharp.Engine.Content;
 using XSharp.Engine.Sound;
-using XSharp.Enemies.X2;
 
 internal static class PararoidS38Smoke
 {
@@ -25,37 +25,43 @@ internal static class PararoidS38Smoke
             if (request.Source == typeof(PararoidS38).FullName || request.Source?.EndsWith(".PararoidS38Armor") == true)
                 requests.Add(request);
         };
-        for (int i = 0; i < 20; i++) BaseEngine.RunSingleFrame();
+        for (int i = 0; i < 20; i++)
+            BaseEngine.RunSingleFrame();
         Require(requests.Count == 0 && engine.Player.InputLocked && engine.CameraConstraintsBox.LeftTop == (2816, 256) &&
             engine.CameraConstraintsBox.Width == engine.Camera.Width && engine.CameraConstraintsBox.Height == engine.Camera.Height,
             "The activation gate did not reserve the arena while waiting for the camera.");
         engine.NoCameraConstraints = false;
         engine.Camera.NoConstraints = false;
         engine.Camera.FocusOn = engine.Player;
-        for (int i = 0; i < 50 && requests.Count == 0; i++) BaseEngine.RunSingleFrame();
+        for (int i = 0; i < 50 && requests.Count == 0; i++)
+            BaseEngine.RunSingleFrame();
         Require(requests is [{ Command: 0x75, Context: "Song-12" }] && IsCachedVoicePlaying(0x75),
             "The first pulse did not start a cached Song-12 voice.");
         Require(engine.Camera.LeftTop == (2816, 256), "Normal camera following did not reach the arena anchor.");
 
         using var state = new MemoryStream();
-        using (var writer = new BinaryWriter(state, Encoding.UTF8, leaveOpen: true)) engine.Serialize(writer);
+        using (var writer = new BinaryWriter(state, Encoding.UTF8, leaveOpen: true))
+            engine.Serialize(writer);
         var expected = Finish();
         Require(expected.Select(r => r.Command).SequenceEqual(new byte[] { 0x75, 0x75, 0x2C }) &&
             expected.Select(r => r.Frame - requests[0].Frame).SequenceEqual(new long[] { 72, 145, 218 }) &&
             expected.All(r => r.Context == "Song-12"), "The three remaining cues did not follow the opening timeline.");
 
         state.Position = 0;
-        using (var reader = new BinaryReader(state, Encoding.UTF8, leaveOpen: true)) engine.Deserialize(reader);
+        using (var reader = new BinaryReader(state, Encoding.UTF8, leaveOpen: true))
+            engine.Deserialize(reader);
         Require(Finish().SequenceEqual(expected), "The opening cues diverged after restoring the assembly.");
 
-        for (int i = 0; i < 60; i++) BaseEngine.RunSingleFrame();
+        for (int i = 0; i < 60; i++)
+            BaseEngine.RunSingleFrame();
         Require(!engine.Player.InputLocked && engine.CameraConstraintsBox.LeftTop == (2816, 256),
             "The handoff must release the player while retaining the arena.");
         var attached = Body();
         BaseEngine.RunSingleFrame();
         Require(attached.Invincible && attached.Origin == (3022.75, 444.25) &&
             attached.CurrentAnimation.CurrentFrame == 71, "The body did not attach at the linked actor's coordinates.");
-        for (int i = 0; i < 11; i++) BaseEngine.RunSingleFrame();
+        for (int i = 0; i < 11; i++)
+            BaseEngine.RunSingleFrame();
         Require(attached.Invincible && attached.CurrentAnimation.CurrentFrame == 72,
             "The assembly pose finished before its script's last marker.");
         BaseEngine.RunSingleFrame();
@@ -78,16 +84,19 @@ internal static class PararoidS38Smoke
 
         attached.Health = 0;
         int firstBlast = requests.Count;
-        for (int i = 0; i < 100; i++) BaseEngine.RunSingleFrame();
+        for (int i = 0; i < 100; i++)
+            BaseEngine.RunSingleFrame();
         using var defeatState = new MemoryStream();
-        using (var writer = new BinaryWriter(defeatState, Encoding.UTF8, leaveOpen: true)) engine.Serialize(writer);
+        using (var writer = new BinaryWriter(defeatState, Encoding.UTF8, leaveOpen: true))
+            engine.Serialize(writer);
         var expectedEnding = EndDefeat();
         var blasts = requests.Skip(firstBlast).ToArray();
         Require(blasts.Length is 11 or 12 && blasts.All(r => r.Context == "Common" && r.Command is 0x23 or 0x26) &&
             blasts.Zip(blasts.Skip(1)).All(pair => pair.Second.Frame - pair.First.Frame == 16),
             "The defeat cues did not follow the native 16-update gate.");
         defeatState.Position = 0;
-        using (var reader = new BinaryReader(defeatState, Encoding.UTF8, leaveOpen: true)) engine.Deserialize(reader);
+        using (var reader = new BinaryReader(defeatState, Encoding.UTF8, leaveOpen: true))
+            engine.Deserialize(reader);
         Require(EndDefeat().SequenceEqual(expectedEnding), "The remaining defeat cues diverged after restoration.");
         CheckSecondEncounter();
         Console.WriteLine("Pararoid S-38 opening, arena, armor damage, audio, native jumps, reassembly and replay passed.");
@@ -103,23 +112,27 @@ internal static class PararoidS38Smoke
             engine.Camera.LeftTop = (3830, 1792);
             engine.Player.Origin = (3873, 1967);
             int previousRequests = requests.Count;
-            for (int i = 0; i < 20; i++) BaseEngine.RunSingleFrame();
+            for (int i = 0; i < 20; i++)
+                BaseEngine.RunSingleFrame();
             Require(Body().Subtype == 1 && Body().Health == 36 && engine.Player.InputLocked,
                 "The second placement did not reserve its arena while waiting for the camera.");
             engine.Camera.NoConstraints = false;
             engine.Camera.FocusOn = engine.Player;
-            for (int i = 0; i < 100 && engine.Player.InputLocked; i++) BaseEngine.RunSingleFrame();
+            for (int i = 0; i < 100 && engine.Player.InputLocked; i++)
+                BaseEngine.RunSingleFrame();
             Require(!engine.Player.InputLocked && Body().Origin == (4032, 2032) && Body().Invincible,
                 "The second opening did not release X at its native underground attachment position.");
             Require(requests.Count == previousRequests, "The second opening reused subtype-0 transformation sounds.");
 
             using var secondState = new MemoryStream();
-            using (var writer = new BinaryWriter(secondState, Encoding.UTF8, leaveOpen: true)) engine.Serialize(writer);
+            using (var writer = new BinaryWriter(secondState, Encoding.UTF8, leaveOpen: true))
+                engine.Serialize(writer);
             var positions = ObserveSecondEncounter();
             Require(positions.Positions.Any(p => p.X != 4032 || p.Y != 2032) && Body().Invincible,
                 "The second linked chassis did not emerge and expose the body.");
             secondState.Position = 0;
-            using (var reader = new BinaryReader(secondState, Encoding.UTF8, leaveOpen: true)) engine.Deserialize(reader);
+            using (var reader = new BinaryReader(secondState, Encoding.UTF8, leaveOpen: true))
+                engine.Deserialize(reader);
             var replay = ObserveSecondEncounter();
             Require(replay.Positions.SequenceEqual(positions.Positions) && replay.Components.SequenceEqual(positions.Components),
                 "The second encounter motion diverged after restoring its sidecar.");
@@ -128,7 +141,8 @@ internal static class PararoidS38Smoke
             oldReceiver.Kill();
             typeof(PararoidS38).GetField("armor", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)!
                 .SetValue(Body(), null);
-            for (int i = 0; i < 2; i++) BaseEngine.RunSingleFrame(); // Finish the deferred spawn.
+            for (int i = 0; i < 2; i++)
+                BaseEngine.RunSingleFrame(); // Finish the deferred spawn.
             Require(engine.Entities.Any(actor => actor.Alive && !actor.MarkedToRemove &&
                 actor.GetType().Name == "PararoidS38Armor"), "A legacy fighting chassis did not acquire its missing damage receiver.");
             CheckArmorDamage();
@@ -161,10 +175,12 @@ internal static class PararoidS38Smoke
                 .SequenceEqual(new byte[] { 0x20, 0x23, 0x24 }),
                 "Damage and destruction did not use the native 20,23,24 sound ordering.");
             using var armorState = new MemoryStream();
-            using (var writer = new BinaryWriter(armorState, Encoding.UTF8, leaveOpen: true)) engine.Serialize(writer);
+            using (var writer = new BinaryWriter(armorState, Encoding.UTF8, leaveOpen: true))
+                engine.Serialize(writer);
             CheckDetachment();
             armorState.Position = 0;
-            using (var reader = new BinaryReader(armorState, Encoding.UTF8, leaveOpen: true)) engine.Deserialize(reader);
+            using (var reader = new BinaryReader(armorState, Encoding.UTF8, leaveOpen: true))
+                engine.Deserialize(reader);
             CheckDetachment();
             CheckReassembly();
         }
@@ -182,20 +198,24 @@ internal static class PararoidS38Smoke
                 {
                     sawDebris = true;
                     using var debrisState = new MemoryStream();
-                    using (var writer = new BinaryWriter(debrisState, Encoding.UTF8, leaveOpen: true)) engine.Serialize(writer);
+                    using (var writer = new BinaryWriter(debrisState, Encoding.UTF8, leaveOpen: true))
+                        engine.Serialize(writer);
                     var expectedDebris = ObserveDebris();
                     debrisState.Position = 0;
-                    using (var reader = new BinaryReader(debrisState, Encoding.UTF8, leaveOpen: true)) engine.Deserialize(reader);
+                    using (var reader = new BinaryReader(debrisState, Encoding.UTF8, leaveOpen: true))
+                        engine.Deserialize(reader);
                     Require(ObserveDebris().SequenceEqual(expectedDebris), "Exit debris diverged after state restoration.");
                 }
             }
             Require(sawJump && sawDebris && Body().Invincible && Body().PixelOrigin.Y > engine.Camera.Top + 256,
                 "The free body did not jump and descend into its native reassembly path.");
             using var rebuildState = new MemoryStream();
-            using (var writer = new BinaryWriter(rebuildState, Encoding.UTF8, leaveOpen: true)) engine.Serialize(writer);
+            using (var writer = new BinaryWriter(rebuildState, Encoding.UTF8, leaveOpen: true))
+                engine.Serialize(writer);
             var expected = FinishReassembly();
             rebuildState.Position = 0;
-            using (var reader = new BinaryReader(rebuildState, Encoding.UTF8, leaveOpen: true)) engine.Deserialize(reader);
+            using (var reader = new BinaryReader(rebuildState, Encoding.UTF8, leaveOpen: true))
+                engine.Deserialize(reader);
             Require(FinishReassembly().SequenceEqual(expected), "The new linked chassis diverged after restoring reassembly.");
         }
 
@@ -215,7 +235,7 @@ internal static class PararoidS38Smoke
                     if (capturePath != null && fragment.Visible && !captured)
                     {
                         Directory.CreateDirectory(Path.GetDirectoryName(capturePath)!);
-                        using var surface = ((DX9Engine)engine).Device.GetRenderTarget(0);
+                        using var surface = ((DX9Engine) engine).Device.GetRenderTarget(0);
                         SharpDX.Direct3D9.Surface.ToFile(surface, capturePath, SharpDX.Direct3D9.ImageFileFormat.Png);
                         captured = true;
                     }
@@ -241,7 +261,8 @@ internal static class PararoidS38Smoke
 
         void CheckDetachment()
         {
-            for (int i = 0; i < 224; i++) BaseEngine.RunSingleFrame();
+            for (int i = 0; i < 224; i++)
+                BaseEngine.RunSingleFrame();
             Require(Body().Invincible, "Gate E0 must dispatch the release for the next update.");
             BaseEngine.RunSingleFrame();
             Require(!Body().Invincible && Body().Health == 36 &&
@@ -261,7 +282,8 @@ internal static class PararoidS38Smoke
                     .Where(actor => actor.Alive && !actor.MarkedToRemove &&
                         actor.GetType().Name is "PararoidS38Part" or "PararoidS38CenterVisual" or "PararoidS38Limb")
                     .OrderBy(actor => actor.Index).ToArray();
-                if (i > 2) Require(pieces.Length == 5, "The decorative, contact and central chassis pieces were not created.");
+                if (i > 2)
+                    Require(pieces.Length == 5, "The decorative, contact and central chassis pieces were not created.");
                 foreach (var piece in pieces)
                 {
                     bool limb = piece.GetType().Name == "PararoidS38Limb";
@@ -272,7 +294,7 @@ internal static class PararoidS38Smoke
                 }
                 if (capturePath != null && i == 500)
                 {
-                    using var surface = ((DX9Engine)engine).Device.GetRenderTarget(0);
+                    using var surface = ((DX9Engine) engine).Device.GetRenderTarget(0);
                     SharpDX.Direct3D9.Surface.ToFile(surface, capturePath + ".components.png", SharpDX.Direct3D9.ImageFileFormat.Png);
                 }
             }
@@ -282,7 +304,8 @@ internal static class PararoidS38Smoke
         NativeSoundRequest[] EndDefeat()
         {
             int first = requests.Count;
-            for (int i = 0; i < 79; i++) BaseEngine.RunSingleFrame();
+            for (int i = 0; i < 79; i++)
+                BaseEngine.RunSingleFrame();
             Require(Body().Health == 0 && engine.CameraConstraintsBox.Width == engine.Camera.Width,
                 "The arena opened before the 180th defeat update.");
             BaseEngine.RunSingleFrame();
@@ -297,9 +320,11 @@ internal static class PararoidS38Smoke
         NativeSoundRequest[] Finish()
         {
             int first = requests.Count;
-            for (int i = 0; i < 218; i++) BaseEngine.RunSingleFrame();
+            for (int i = 0; i < 218; i++)
+                BaseEngine.RunSingleFrame();
             Require(IsCachedVoicePlaying(0x2C), "The transformation burst did not use its cached voice.");
-            for (int i = 0; i < 59; i++) BaseEngine.RunSingleFrame();
+            for (int i = 0; i < 59; i++)
+                BaseEngine.RunSingleFrame();
             var body = Body();
             Require(body.Origin == (3017.75, 443.25),
                 $"The imported solid map did not stop the body at the recorded position: {body.Origin}.");
@@ -312,6 +337,7 @@ internal static class PararoidS38Smoke
 
     private static void Require(bool condition, string message)
     {
-        if (!condition) throw new InvalidOperationException(message);
+        if (!condition)
+            throw new InvalidOperationException(message);
     }
 }

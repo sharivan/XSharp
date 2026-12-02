@@ -1,6 +1,6 @@
 using System.IO.Compression;
-using System.Text.Json;
 using System.Security.Cryptography;
+using System.Text.Json;
 using XSharp.Engine.Parity;
 using XSharp.Gameplay.X2;
 using XSharp.Serialization;
@@ -11,7 +11,8 @@ namespace XSharp.Tests;
 public sealed class X2CameraBoundsTests
 {
     [Theory]
-    [InlineData(false)] [InlineData(true)]
+    [InlineData(false)]
+    [InlineData(true)]
     public void RecordedStagBoundaryTransitionsMatchEveryNativeLogicUpdate(bool restoreBeforeCrossing)
     {
         using var file = File.OpenRead(Path.Combine(AppContext.BaseDirectory, "Fixtures", "X2", "stag-camera-bounds.json.gz"));
@@ -33,10 +34,12 @@ public sealed class X2CameraBoundsTests
             {
                 using var saved = new MemoryStream();
                 using var serializer = new BinarySerializer(saved);
-                serializer.WriteObject(control); saved.Position = 0;
-                control = (X2CameraBoundsControl)serializer.ReadObject();
+                serializer.WriteObject(control);
+                saved.Position = 0;
+                control = (X2CameraBoundsControl) serializer.ReadObject();
             }
-            var previous = rows[index - 1]; var row = rows[index];
+            var previous = rows[index - 1];
+            var row = rows[index];
             if (row[1].GetInt32() != previous[1].GetInt32())
             {
                 // Independent native camera/player coordinates isolate the boundary
@@ -51,36 +54,66 @@ public sealed class X2CameraBoundsTests
     }
 
     [Theory]
-    [InlineData(0, -3, false)] [InlineData(0, -2, true)] [InlineData(0, -1, true)]
-    [InlineData(0, 0, true)] [InlineData(0, 1, false)] [InlineData(0, 2, false)]
-    [InlineData(1, -3, false)] [InlineData(1, -2, true)] [InlineData(1, -1, true)]
-    [InlineData(1, 0, true)] [InlineData(1, 1, false)] [InlineData(1, 2, false)]
-    [InlineData(2, -3, false)] [InlineData(2, -2, true)] [InlineData(2, -1, true)]
-    [InlineData(2, 0, true)] [InlineData(2, 1, false)] [InlineData(2, 2, false)]
-    [InlineData(3, -3, false)] [InlineData(3, -2, true)] [InlineData(3, -1, true)]
-    [InlineData(3, 0, true)] [InlineData(3, 1, false)] [InlineData(3, 2, false)]
+    [InlineData(0, -3, false)]
+    [InlineData(0, -2, true)]
+    [InlineData(0, -1, true)]
+    [InlineData(0, 0, true)]
+    [InlineData(0, 1, false)]
+    [InlineData(0, 2, false)]
+    [InlineData(1, -3, false)]
+    [InlineData(1, -2, true)]
+    [InlineData(1, -1, true)]
+    [InlineData(1, 0, true)]
+    [InlineData(1, 1, false)]
+    [InlineData(1, 2, false)]
+    [InlineData(2, -3, false)]
+    [InlineData(2, -2, true)]
+    [InlineData(2, -1, true)]
+    [InlineData(2, 0, true)]
+    [InlineData(2, 1, false)]
+    [InlineData(2, 2, false)]
+    [InlineData(3, -3, false)]
+    [InlineData(3, -2, true)]
+    [InlineData(3, -1, true)]
+    [InlineData(3, 0, true)]
+    [InlineData(3, 1, false)]
+    [InlineData(3, 2, false)]
     public void NativeCarryMakesTheBoundaryReleaseWindowAsymmetric(int axis, int delta, bool releases)
     {
         var limits = new X2CameraLimits(100, 800, 100, 800);
         var requested = axis switch
         {
-            0 => limits with { MinX = 0 }, 1 => limits with { MaxX = 1000 },
-            2 => limits with { MinY = 0 }, _ => limits with { MaxY = 1000 }
+            0 => limits with { MinX = 0 },
+            1 => limits with { MaxX = 1000 },
+            2 => limits with { MinY = 0 },
+            _ => limits with { MaxY = 1000 }
         };
-        var control = new X2CameraBoundsControl(); control.Initialize(limits, requested);
+        var control = new X2CameraBoundsControl();
+        control.Initialize(limits, requested);
         int playerX = 400 + 128 + (axis < 2 ? delta : 0);
         int playerY = 400 + (axis == 2 ? 96 : 128) + (axis >= 2 ? delta : 0);
         control.CompleteUpdate(400, 400, playerX, playerY, playerX, playerY);
-        int actual = axis switch { 0 => control.Effective.MinX, 1 => control.Effective.MaxX,
-            2 => control.Effective.MinY, _ => control.Effective.MaxY };
+        int actual = axis switch
+        {
+            0 => control.Effective.MinX,
+            1 => control.Effective.MaxX,
+            2 => control.Effective.MinY,
+            _ => control.Effective.MaxY
+        };
         Assert.Equal(releases ? axis % 2 == 0 ? 0 : 1000 : axis % 2 == 0 ? 398 : 402, actual);
     }
 
     [Theory]
-    [InlineData(0)] [InlineData(8191)] [InlineData(8193)]
-    public void NativeInitializationRejectsIncompleteRecords(int length) =>
+    [InlineData(0)]
+    [InlineData(8191)]
+    [InlineData(8193)]
+    public void NativeInitializationRejectsIncompleteRecords(int length)
+    {
         Assert.Throws<ArgumentException>(() => new X2CameraBoundsControl().ImportInitialState(new byte[length]));
+    }
 
-    private static X2CameraLimits Limits(JsonElement row, int first) =>
-        new(row[first].GetInt32(), row[first + 1].GetInt32(), row[first + 2].GetInt32(), row[first + 3].GetInt32());
+    private static X2CameraLimits Limits(JsonElement row, int first)
+    {
+        return new(row[first].GetInt32(), row[first + 1].GetInt32(), row[first + 2].GetInt32(), row[first + 3].GetInt32());
+    }
 }

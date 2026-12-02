@@ -7,13 +7,26 @@ namespace XSharp.Engine.Entities.Logical;
 public class AmbientGeneric : LogicalEntity
 {
     private bool startPending;
-    [Property] public string SoundName { get; set; }
+    [Property]
+    public string SoundName
+    {
+        get; set;
+    }
     [Property] public int Channel { get; set; } = 3;
-    [Property] public bool StartSilent { get; set; }
+    [Property]
+    public bool StartSilent
+    {
+        get; set;
+    }
     [Property] public double StopTime { get; set; } = -1;
     [Property] public double LoopTime { get; set; } = -1;
+
     /// <summary>Last play/stop intent. A replacement track on the shared channel is never stopped by this entity.</summary>
-    public bool Active { get; private set; }
+    [Property]
+    public bool Active
+    {
+        get; private set;
+    }
 
     public override void Spawn()
     {
@@ -24,39 +37,54 @@ public class AmbientGeneric : LogicalEntity
 
     protected override void OnSpawn()
     {
-        base.OnSpawn(); KillOnOffscreen = false; CheckTouchingEntities = false;
+        base.OnSpawn();
+        KillOnOffscreen = false;
+        CheckTouchingEntities = false;
     }
 
     protected override void OnThink()
     {
         base.OnThink();
-        if (!Enabled || !startPending) return;
+        if (!Enabled || !startPending)
+            return;
         startPending = false;
-        if (!StartSilent) PlaySound();
+        if (!StartSilent)
+            PlaySound();
     }
 
-    [Input] public void PlaySound()
+    [Input]
+    public void PlaySound()
     {
-        if (!Enabled) return;
-        if (Channel < 0 || Engine.GetSoundChannelByIndex(Channel) == null) throw new InvalidOperationException("Invalid ambient sound channel.");
+        if (!Enabled)
+            return;
+        if (Channel < 0 || Engine.GetSoundChannelByIndex(Channel) == null)
+            throw new InvalidOperationException("Invalid ambient sound channel.");
         Engine.PlaySound(Channel, SoundName, StopTime, LoopTime);
-        startPending = false; Active = true;
+        startPending = false;
+        Active = true;
     }
 
-    [Input] public void StopSound()
+    [Input]
+    public void StopSound()
     {
         startPending = false;
-        if (Active) Engine.StopSound(Channel, SoundName);
+        if (Active)
+            Engine.StopSound(Channel, SoundName);
         Active = false;
     }
 
-    [Input] public void ToggleSound()
+    [Input]
+    public void ToggleSound()
     {
-        if (Active) StopSound(); else PlaySound();
+        if (Active)
+            StopSound();
+        else
+            PlaySound();
     }
 
     protected override void OnDeath()
     {
-        StopSound(); base.OnDeath();
+        StopSound();
+        base.OnDeath();
     }
 }

@@ -2,7 +2,6 @@ using XSharp.Engine.Entities.Enemies;
 using XSharp.Engine.Graphics;
 using XSharp.Math.Fixed;
 using XSharp.Math.Fixed.Geometry;
-using static XSharp.Engine.Consts;
 
 namespace XSharp.Engine.Entities.Weapons;
 
@@ -160,5 +159,7 @@ public class BusterCharged : BusterWeapon, IFSMEntity<ChargedState>
 
     // Compatibility for the old, incorrectly registered firing end callback.
     // Restoring an in-flight shot must not replay its launch sound when it leaves FIRING.
-    private void OnStartFiring(EntityState state) { }
+    private void OnStartFiring(EntityState state)
+    {
+    }
 }

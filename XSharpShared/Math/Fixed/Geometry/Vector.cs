@@ -2,7 +2,6 @@
 using System.ComponentModel;
 using System.Globalization;
 using System.Runtime.CompilerServices;
-using XSharp.Math.Fixed;
 using XSharp.Util;
 
 using TupleExtensions = XSharp.Util.TupleExtensions;
@@ -18,7 +17,7 @@ public class VectorTypeConverter : TypeConverter
             || sourceType.IsGenericType && (
                 (genericSourceType = sourceType.GetGenericTypeDefinition()) == typeof(ValueTuple<,>)
                 || genericSourceType == typeof(Tuple<,>)
-            
+
             ? TupleExtensions.CanConvertTupleToArray<FixedSingle>(sourceType)
             : base.CanConvertFrom(context, sourceType));
     }

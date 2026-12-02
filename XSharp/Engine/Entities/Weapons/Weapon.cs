@@ -242,20 +242,28 @@ public abstract class Weapon : Sprite
 
     protected virtual void OnHit(Enemy enemy, FixedSingle damage)
     {
-        if (!enemy.PlayNativeDamageSound(this, damage)) Engine.PlaySound(2, "Small Hit");
+        if (!enemy.PlayNativeDamageSound(this, damage))
+            Engine.PlaySound(2, "Small Hit");
     }
 
-    public XSharp.Engine.Content.OriginalGame? ReflectionSoundGame { get; set; }
+    public XSharp.Engine.Content.OriginalGame? ReflectionSoundGame
+    {
+        get; set;
+    }
     protected void PlayReflectionSound()
     {
         var game = ReflectionSoundGame ?? Engine.CurrentGame;
         if (!Engine.PlayCommonSound(XSharp.Engine.Players.CommonAudioAction.ShotReflection, game,
-            "Weapon ricochet", GetType().FullName)) Engine.PlaySound(1, "Enemy Helmet Hit");
+            "Weapon ricochet", GetType().FullName))
+            Engine.PlaySound(1, "Enemy Helmet Hit");
     }
 
     /// <summary>Geometry and eligibility for an actor's explicit weapon-collision pass.</summary>
-    public virtual bool CanHit(Enemy enemy) => Damage > 0 &&
+    public virtual bool CanHit(Enemy enemy)
+    {
+        return Damage > 0 &&
         Hitbox.RoundOriginToFloor().IsOverlaping(enemy.Hitbox.RoundOriginToFloor());
+    }
 
     public void Hit(Enemy enemy)
     {

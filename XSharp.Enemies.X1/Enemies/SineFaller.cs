@@ -112,7 +112,13 @@ public class SineFaller : Enemy
             motion.HurtPlayer();
     }
 
-    protected override Box GetHitbox() => HITBOX;
+    protected override Box GetHitbox()
+    {
+        return HITBOX;
+    }
 
-    public override FixedSingle GetGravity() => 0;
+    public override FixedSingle GetGravity()
+    {
+        return 0;
+    }
 }

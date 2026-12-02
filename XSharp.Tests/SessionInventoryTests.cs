@@ -20,24 +20,30 @@ public partial class LadderGapPhysicsTests
     }
 
     [Theory]
-    [InlineData(true, OriginalGame.X1)] [InlineData(false, OriginalGame.X1)]
-    [InlineData(true, OriginalGame.X2)] [InlineData(false, OriginalGame.X2)]
-    [InlineData(true, OriginalGame.X3)] [InlineData(false, OriginalGame.X3)]
+    [InlineData(true, OriginalGame.X1)]
+    [InlineData(false, OriginalGame.X1)]
+    [InlineData(true, OriginalGame.X2)]
+    [InlineData(false, OriginalGame.X2)]
+    [InlineData(true, OriginalGame.X3)]
+    [InlineData(false, OriginalGame.X3)]
     public void SessionInventoryFillsDisplaysAndUsesReservesWithoutCampaignProgress(bool demo, OriginalGame game)
     {
-        var manager = InventoryManager(demo); var player = CapturePlayer();
+        var manager = InventoryManager(demo);
+        var player = CapturePlayer();
         Set("player", engine.Entities.GetReferenceTo<XSharp.Engine.Entities.Player>(player));
         engine.HealthCapacity = player.Health = 16;
         engine.PauseMenu = PauseMenuProfile.FromName(game.ToString());
         Set("nativePauseController", game switch
         {
-            OriginalGame.X1 => (INativePauseMenuController)new X1PauseMenuController(),
-            OriginalGame.X2 => new X2PauseMenuController(), _ => new X3PauseMenuController()
+            OriginalGame.X1 => (INativePauseMenuController) new X1PauseMenuController(),
+            OriginalGame.X2 => new X2PauseMenuController(),
+            _ => new X3PauseMenuController()
         });
         Assert.True(manager.TryCollect(PersistentItemKind.SubTank, "tank"));
-        Assert.True(engine.TryStoreSubTankHealth(3, out bool full)); Assert.False(full);
+        Assert.True(engine.TryStoreSubTankHealth(3, out bool full));
+        Assert.False(full);
         Assert.Equal(3, manager.Context.GetSubTankEnergy("tank"));
-        var view = (NativePauseMenuView)typeof(BaseEngine).GetMethod("GetNativePauseView", BindingFlags.Instance | BindingFlags.NonPublic)!.Invoke(engine, null)!;
+        var view = (NativePauseMenuView) typeof(BaseEngine).GetMethod("GetNativePauseView", BindingFlags.Instance | BindingFlags.NonPublic)!.Invoke(engine, null)!;
         Assert.Equal(new[] { 3, -1, -1, -1 }, view.TankEnergy);
         player.Health = 10;
         Assert.False(engine.TryStoreSubTankHealth(1, out _));
@@ -45,14 +51,17 @@ public partial class LadderGapPhysicsTests
         Set("paused", true);
         Assert.True(engine.TryUseSubTank("tank"));
         Assert.False(engine.TryUseSubTank("tank"));
-        for (int tick = 0; tick < 80; tick++) engine.UpdatePauseMenu(Keys.NONE);
-        Assert.Equal(13, player.Health.Floor()); Assert.Equal(0, manager.Context.GetSubTankEnergy("tank"));
+        for (int tick = 0; tick < 80; tick++)
+            engine.UpdatePauseMenu(Keys.NONE);
+        Assert.Equal(13, player.Health.Floor());
+        Assert.Equal(0, manager.Context.GetSubTankEnergy("tank"));
         Assert.Null(manager.Context.ActiveSubTank);
         Assert.IsNotType<CampaignContext>(manager.Context);
     }
 
     [Theory]
-    [InlineData(true)] [InlineData(false)]
+    [InlineData(true)]
+    [InlineData(false)]
     public void SessionInventoryRoundTripsAndHeartsRestoreCapacityAfterReload(bool demo)
     {
         var manager = InventoryManager(demo);
@@ -61,9 +70,11 @@ public partial class LadderGapPhysicsTests
         Assert.False(manager.TryCollect(PersistentItemKind.HeartTank, "heart"));
         manager.Context.SubTankEnergy["tank"] = 7;
         manager.Context.ActiveSubTank = new("tank", OriginalGame.X2, false, 7, 2);
-        string saved = manager.CaptureState(); manager.Context.SubTankEnergy["tank"] = 0;
+        string saved = manager.CaptureState();
+        manager.Context.SubTankEnergy["tank"] = 0;
         manager.RestoreState(saved);
-        Assert.Single(manager.Context.HeartTanks); Assert.Equal(7, manager.Context.GetSubTankEnergy("tank"));
+        Assert.Single(manager.Context.HeartTanks);
+        Assert.Equal(7, manager.Context.GetSubTankEnergy("tank"));
         Assert.Equal("tank", manager.Context.ActiveSubTank!.TankId);
         manager.OnLevelLoaded(engine, manager.InitialLevel);
         Assert.Equal(18, engine.HealthCapacity.Floor());
@@ -73,10 +84,12 @@ public partial class LadderGapPhysicsTests
     }
 
     [Theory]
-    [InlineData(true)] [InlineData(false)]
+    [InlineData(true)]
+    [InlineData(false)]
     public void InvalidSessionReserveInventoryCannotReplaceTheActiveContext(bool demo)
     {
-        var manager = InventoryManager(demo); var original = manager.Context;
+        var manager = InventoryManager(demo);
+        var original = manager.Context;
         manager.Context.SubTankEnergy["unowned"] = 4;
         Assert.Throws<InvalidDataException>(() => manager.RestoreState(manager.CaptureState()));
         Assert.Same(original, manager.Context);

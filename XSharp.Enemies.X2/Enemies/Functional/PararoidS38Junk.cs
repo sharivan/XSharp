@@ -1,7 +1,7 @@
+using XSharp.Enemies.Common.Native;
 using XSharp.Engine;
 using XSharp.Engine.Collision;
 using XSharp.Engine.Entities;
-using XSharp.Enemies.Common.Native;
 using XSharp.Math.Fixed.Geometry;
 
 namespace XSharp.Enemies.X2;
@@ -30,7 +30,10 @@ internal sealed class PararoidS38Junk : Entity
         KillOnOffscreen = false;
     }
 
-    protected override Box GetHitbox() => Box.EMPTY_BOX;
+    protected override Box GetHitbox()
+    {
+        return Box.EMPTY_BOX;
+    }
 
     internal void Advance(PararoidS38 body, bool presentAssembledBody)
     {
@@ -48,9 +51,11 @@ internal sealed class PararoidS38Junk : Entity
         int playerX = Engine.Player?.PixelOrigin.X.Floor() ?? Motion.Origin.X.Floor();
         byte cue = Motion.Advance(playerX, Engine.Camera.Top.Floor(), dispatcher.CurrentLogicCounter,
             Engine.RNG.NextValue, CollisionAt, () => dispatcher.SpawnPararoidScrap(Motion.Origin, Motion.Facing));
-        if (cue != 0) body.PlayJunkCue(cue);
-        components?.Advance(Motion.Origin, Motion.Facing, (byte)Motion.Pose);
-        if (!presentAssembledBody) return;
+        if (cue != 0)
+            body.PlayJunkCue(cue);
+        components?.Advance(Motion.Origin, Motion.Facing, (byte) Motion.Pose);
+        if (!presentAssembledBody)
+            return;
 
         // While emerging, the parent samples the chassis before it updates.
         // In combat, the chassis writes the new integer coordinates back.
@@ -75,12 +80,15 @@ internal sealed class PararoidS38Junk : Entity
                 10 => 0x1F,
                 _ => 0
             };
-            if (selector != 0) animation.Set(scripts.Table, selector, scripts.Read);
+            if (selector != 0)
+                animation.Set(scripts.Table, selector, scripts.Read);
         }
         animation.Advance(scripts.Table & 0xFF0000, scripts.Read);
         body.SetCurrentAnimationByName("Original", animation.Frame);
     }
 
-    private static CollisionData CollisionAt(Vector point) =>
-        Engine.World.ForegroundLayout.GetMapFrom(point + Consts.WORLD_OFFSET)?.CollisionData ?? CollisionData.NONE;
+    private static CollisionData CollisionAt(Vector point)
+    {
+        return Engine.World.ForegroundLayout.GetMapFrom(point + Consts.WORLD_OFFSET)?.CollisionData ?? CollisionData.NONE;
+    }
 }

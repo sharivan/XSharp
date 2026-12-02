@@ -14,7 +14,11 @@ public partial class Player
     internal void RestoreX1BusterCharge(X1BusterChargeControl.State state)
     {
         X1Charge.Restore(state);
-        if (UsesX1Charge) { charging = X1Charge.Charging; chargingFrameCounter = 180 - state.Countdown; }
+        if (UsesX1Charge)
+        {
+            charging = X1Charge.Charging;
+            chargingFrameCounter = 180 - state.Countdown;
+        }
     }
 
     private void UpdateX1BusterInput()
@@ -24,31 +28,52 @@ public partial class Player
         var result = X1Charge.Step(PressingShot || PressedShot, true, canFire && Engine.CanAllocateX1ArmPart(this),
             frozen: shootingCharged || TakingDamage || Dying,
             cancelled: spawning || teleporting || CrossingBossDoor, controlLocked: InputLocked, visible: Visible);
-        charging = X1Charge.Charging; chargingFrameCounter = 180 - X1BusterChargeState.Countdown;
-        if (result.StartSound) Engine.StartNativeChargeSound(OriginalGame.X1);
-        if (result.StopSound) Engine.StopNativeChargeSound(OriginalGame.X1);
+        charging = X1Charge.Charging;
+        chargingFrameCounter = 180 - X1BusterChargeState.Countdown;
+        if (result.StartSound)
+            Engine.StartNativeChargeSound(OriginalGame.X1);
+        if (result.StopSound)
+            Engine.StopNativeChargeSound(OriginalGame.X1);
         if (result.WeaponRequest != 0 || PressedShot && canFire)
         {
-            Shooting = true; shotFrameCounter = 0;
+            Shooting = true;
+            shotFrameCounter = 0;
             if (OnLadderOnly)
             {
                 Velocity = Vector.NULL_VECTOR;
-                if (PressingLeft) Direction = Direction.LEFT;
-                else if (PressingRight) Direction = Direction.RIGHT;
+                if (PressingLeft)
+                    Direction = Direction.LEFT;
+                else if (PressingRight)
+                    Direction = Direction.RIGHT;
                 RefreshAnimation();
             }
-            else if (Standing || PreWalking) RefreshStandingShotAnimation();
-            else RefreshAnimation();
+            else if (Standing || PreWalking)
+                RefreshStandingShotAnimation();
+            else
+                RefreshAnimation();
             switch (result.WeaponRequest)
             {
-                case 4: Engine.FireX1ArmShot(this, X1ArmGunPose); break;
-                case 8: shootingCharged = true; ShootCharged(); break;
-                case 2: shootingCharged = true; ShootSemiCharged(); break;
-                default: ShootLemon(); break;
+                case 4:
+                    Engine.FireX1ArmShot(this, X1ArmGunPose);
+                    break;
+                case 8:
+                    shootingCharged = true;
+                    ShootCharged();
+                    break;
+                case 2:
+                    shootingCharged = true;
+                    ShootSemiCharged();
+                    break;
+                default:
+                    ShootLemon();
+                    break;
             }
         }
         if (Shooting && ++shotFrameCounter > Consts.SHOT_DURATION)
-        { Shooting = false; RefreshAnimation(); }
+        {
+            Shooting = false;
+            RefreshAnimation();
+        }
     }
 
     private void UpdateX1ChargeEffects()
@@ -57,11 +82,14 @@ public partial class Player
         if (state.PaletteLevel == 0)
         {
             PaletteName = Engine.NormalPlayerPalette;
-            ChargingEffect?.KillOnNextFrame(); chargingEffect = null; return;
+            ChargingEffect?.KillOnNextFrame();
+            chargingEffect = null;
+            return;
         }
         PaletteName = (state.PaletteIndex & 2) != 0 ? Engine.NormalPlayerPalette :
             (state.PaletteIndex & 4) != 0 ? "chargeLevel2Palette" : "chargeLevel1Palette";
-        if (ChargingEffect == null) chargingEffect = Engine.StartChargingEffect(this);
+        if (ChargingEffect == null)
+            chargingEffect = Engine.StartChargingEffect(this);
         ChargingEffect?.UpdateNativePresentation();
     }
 }

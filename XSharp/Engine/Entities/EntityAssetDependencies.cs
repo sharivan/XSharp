@@ -14,28 +14,42 @@ internal static class EntityAssetDependencies
 {
     private static readonly ConcurrentDictionary<Type, Type[]> cache = new();
     private static readonly Dictionary<short, OpCode> opcodes = typeof(OpCodes).GetFields(BindingFlags.Public | BindingFlags.Static)
-        .Where(field => field.FieldType == typeof(OpCode)).Select(field => (OpCode)field.GetValue(null))
+        .Where(field => field.FieldType == typeof(OpCode)).Select(field => (OpCode) field.GetValue(null))
         .ToDictionary(opcode => opcode.Value);
 
-    internal static Type[] For(Type entityType) => cache.GetOrAdd(entityType, Discover);
+    internal static Type[] For(Type entityType)
+    {
+        return cache.GetOrAdd(entityType, Discover);
+    }
 
     private static Type[] Discover(Type entityType)
     {
         var dependencies = new HashSet<Type>();
         void Add(Type type)
         {
-            if (type == null || type.ContainsGenericParameters) return;
-            if (type.HasElementType) { Add(type.GetElementType()); return; }
+            if (type == null || type.ContainsGenericParameters)
+                return;
+            if (type.HasElementType)
+            {
+                Add(type.GetElementType());
+                return;
+            }
             if (typeof(Entity).IsAssignableFrom(type) && !type.IsAbstract && type != entityType)
                 dependencies.Add(type);
-            if (type.IsGenericType) foreach (var argument in type.GetGenericArguments()) Add(argument);
+            if (type.IsGenericType)
+                foreach (var argument in type.GetGenericArguments())
+                    Add(argument);
         }
         void Member(MemberInfo member)
         {
             switch (member)
             {
-                case Type type: Add(type); break;
-                case FieldInfo field: Add(field.FieldType); break;
+                case Type type:
+                    Add(type);
+                    break;
+                case FieldInfo field:
+                    Add(field.FieldType);
+                    break;
                 case MethodInfo method:
                     // Factory helpers can return a concrete actor or EntityReference<T>, regardless
                     // of their name (e.g. DropSmallAmmoRecover). A property getter or conversion
@@ -43,7 +57,8 @@ internal static class EntityAssetDependencies
                     if (!method.IsSpecialName || method.ReturnType.IsGenericType)
                         Add(method.ReturnType);
                     if (method.DeclaringType == typeof(EntityFactory) || method.Name is "CallPrecacheAction" or "PrecacheEntityAssets")
-                        foreach (var argument in method.GetGenericArguments()) Add(argument);
+                        foreach (var argument in method.GetGenericArguments())
+                            Add(argument);
                     break;
                 case ConstructorInfo constructor:
                     Add(constructor.DeclaringType);
@@ -53,16 +68,19 @@ internal static class EntityAssetDependencies
         void Scan(Type type)
         {
             const BindingFlags flags = BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance | BindingFlags.Static | BindingFlags.DeclaredOnly;
-            foreach (var field in type.GetFields(flags)) Add(field.FieldType);
+            foreach (var field in type.GetFields(flags))
+                Add(field.FieldType);
             foreach (var method in type.GetMethods(flags).Cast<MethodBase>().Concat(type.GetConstructors(flags)))
             {
                 var body = method.GetMethodBody();
-                if (body == null) continue;
+                if (body == null)
+                    continue;
                 byte[] il = body.GetILAsByteArray();
                 for (int offset = 0; offset < il.Length;)
                 {
                     short code = il[offset++];
-                    if (code == 0xFE) code = (short)(0xFE00 | il[offset++]);
+                    if (code == 0xFE)
+                        code = (short) (0xFE00 | il[offset++]);
                     var operand = opcodes[code].OperandType;
                     switch (operand)
                     {
@@ -79,24 +97,35 @@ internal static class EntityAssetDependencies
                             offset += 4 + 4 * BitConverter.ToInt32(il, offset);
                             break;
                         case OperandType.InlineI8:
-                        case OperandType.InlineR: offset += 8; break;
+                        case OperandType.InlineR:
+                            offset += 8;
+                            break;
                         case OperandType.InlineBrTarget:
                         case OperandType.InlineI:
                         case OperandType.InlineSig:
                         case OperandType.InlineString:
-                        case OperandType.ShortInlineR: offset += 4; break;
-                        case OperandType.InlineVar: offset += 2; break;
+                        case OperandType.ShortInlineR:
+                            offset += 4;
+                            break;
+                        case OperandType.InlineVar:
+                            offset += 2;
+                            break;
                         case OperandType.ShortInlineBrTarget:
                         case OperandType.ShortInlineI:
-                        case OperandType.ShortInlineVar: offset++; break;
-                        case OperandType.InlineNone: break;
-                        default: throw new InvalidOperationException($"Unsupported IL operand in {method}: {operand}.");
+                        case OperandType.ShortInlineVar:
+                            offset++;
+                            break;
+                        case OperandType.InlineNone:
+                            break;
+                        default:
+                            throw new InvalidOperationException($"Unsupported IL operand in {method}: {operand}.");
                     }
                 }
             }
             // Lambdas and async/iterator bodies can contain the actual child factory calls.
             foreach (var nested in type.GetNestedTypes(flags))
-                if (nested.IsDefined(typeof(CompilerGeneratedAttribute), false) && !nested.ContainsGenericParameters) Scan(nested);
+                if (nested.IsDefined(typeof(CompilerGeneratedAttribute), false) && !nested.ContainsGenericParameters)
+                    Scan(nested);
         }
         for (var type = entityType; type != null && typeof(Entity).IsAssignableFrom(type); type = type.BaseType)
             Scan(type);

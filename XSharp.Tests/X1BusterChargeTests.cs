@@ -8,14 +8,19 @@ namespace XSharp.Tests;
 public sealed class X1BusterChargeTests
 {
     [Theory]
-    [InlineData(30, false, 0)] [InlineData(31, false, 2)]
-    [InlineData(100, false, 2)] [InlineData(101, false, 8)]
-    [InlineData(178, true, 8)] [InlineData(179, true, 4)] [InlineData(300, true, 4)]
+    [InlineData(30, false, 0)]
+    [InlineData(31, false, 2)]
+    [InlineData(100, false, 2)]
+    [InlineData(101, false, 8)]
+    [InlineData(178, true, 8)]
+    [InlineData(179, true, 4)]
+    [InlineData(300, true, 4)]
     [InlineData(300, false, 8)]
     public void CountdownBoundariesSelectX1RequestsRatherThanX2StoredShots(int held, bool arms, byte request)
     {
         var control = new X1BusterChargeControl();
-        for (int i = 0; i < held; i++) control.Step(true, arms);
+        for (int i = 0; i < held; i++)
+            control.Step(true, arms);
         var result = control.Step(false, arms);
         Assert.Equal(request, result.WeaponRequest);
         Assert.Equal(held >= 31, result.StopSound);
@@ -28,7 +33,9 @@ public sealed class X1BusterChargeTests
     {
         var control = new X1BusterChargeControl();
         int starts = 0;
-        for (int i = 0; i < 31; i++) if (control.Step(true, true).StartSound) starts++;
+        for (int i = 0; i < 31; i++)
+            if (control.Step(true, true).StartSound)
+                starts++;
         Assert.Equal(1, starts);
         Assert.Equal(new X1BusterChargeControl.State(149, 4, 3, 3, 0, true), control.Snapshot);
         Assert.False(control.Step(true, true).StartSound);
@@ -44,7 +51,11 @@ public sealed class X1BusterChargeTests
         control.Step(true, true, frozen: true);
         Assert.Equal(initial, control.Snapshot);
         control.Step(true, true, controlLocked: true);
-        Assert.Equal(initial with { PaletteTimer = 2, PaletteIndex = 2 }, control.Snapshot);
+        Assert.Equal(initial with
+        {
+            PaletteTimer = 2,
+            PaletteIndex = 2
+        }, control.Snapshot);
         control.Restore(initial);
         control.Step(true, true, controlLocked: true, visible: false);
         Assert.Equal(initial, control.Snapshot);
@@ -56,11 +67,13 @@ public sealed class X1BusterChargeTests
         var control = new X1BusterChargeControl();
         control.Restore(new(1, 4, 1, 1, 4, true));
         var result = control.Step(false, true, canEmit: false);
-        Assert.Equal(0, result.WeaponRequest); Assert.True(result.StopSound);
+        Assert.Equal(0, result.WeaponRequest);
+        Assert.True(result.StopSound);
         Assert.False(control.Charging);
         control.Restore(new(17, 4, 2, 2, 0, true));
         result = control.Step(true, true, cancelled: true);
-        Assert.True(result.StopSound); Assert.False(result.RestorePalette);
+        Assert.True(result.StopSound);
+        Assert.False(result.RestorePalette);
         Assert.Equal(new X1BusterChargeControl.State(17, 0, 0, 0, 0, false), control.Snapshot);
     }
 
@@ -68,10 +81,13 @@ public sealed class X1BusterChargeTests
     public void IndependentControllerSerializesWithoutAHostOrDevice()
     {
         var control = new X1BusterChargeControl();
-        for (int i = 0; i < 112; i++) control.Step(true, true);
-        using var stream = new MemoryStream(); using var serializer = new BinarySerializer(stream);
-        serializer.WriteObject(control); stream.Position = 0;
-        var restored = (X1BusterChargeControl)serializer.ReadObject();
+        for (int i = 0; i < 112; i++)
+            control.Step(true, true);
+        using var stream = new MemoryStream();
+        using var serializer = new BinarySerializer(stream);
+        serializer.WriteObject(control);
+        stream.Position = 0;
+        var restored = (X1BusterChargeControl) serializer.ReadObject();
         for (int i = 0; i < 90; i++)
         {
             Assert.Equal(control.Step(true, true), restored.Step(true, true));

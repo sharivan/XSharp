@@ -332,7 +332,7 @@ public class MMXCore : SNESCore
     /// world-collision suppression counter, not as a flag or a Y coordinate.
     /// X3 uses the same gate at $04:9216/$04:B58A. X2 interpretation is unreviewed.</summary>
     public byte TeleportCollisionDelay => checkpointInfoTable.Count == 0
-        ? (byte)0 : ReadByte(checkpointInfoTable[Point].telDwn);
+        ? (byte) 0 : ReadByte(checkpointInfoTable[Point].telDwn);
 
     public Point MinCharacterPos
     {

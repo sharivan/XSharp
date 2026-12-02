@@ -21,9 +21,9 @@ public sealed class CollectionAudioProfileTests
         Assert.Equal(new(game, life), audio.ResolveCollection(CollectionAudioAction.ExtraLife, stage));
         Assert.Equal(new(game, upgrade), audio.ResolveCollection(CollectionAudioAction.HeartTank, stage));
         Assert.Equal(new(game, upgrade), audio.ResolveCollection(CollectionAudioAction.SubTank, stage));
-        Assert.Equal(new(game, game == OriginalGame.X1 ? (byte)0x0D : (byte)0x16),
+        Assert.Equal(new(game, game == OriginalGame.X1 ? (byte) 0x0D : (byte) 0x16),
             audio.ResolveCollection(CollectionAudioAction.SubTankFill, stage));
-        Assert.Equal(new(game, game == OriginalGame.X1 ? (byte)0x2B : (byte)0x17),
+        Assert.Equal(new(game, game == OriginalGame.X1 ? (byte) 0x2B : (byte) 0x17),
             audio.ResolveCollection(CollectionAudioAction.SubTankFull, stage));
     }
 

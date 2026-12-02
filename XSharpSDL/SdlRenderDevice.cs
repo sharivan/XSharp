@@ -1,11 +1,9 @@
-using Color = XSharp.Graphics.Color;
 using System.Runtime.InteropServices;
-using SDL2;
 using XSharp.Engine;
 using XSharp.Engine.Graphics;
 using XSharp.Graphics;
-using XSharp.Math.Geometry;
 using static SDL2.SDL;
+using Color = XSharp.Graphics.Color;
 
 namespace XSharp.Rendering;
 
@@ -15,8 +13,14 @@ public sealed class SdlRenderDevice : IDisposable
     private IntPtr window;
     private bool videoInitialized;
     private readonly HashSet<SdlTexture> textures = [];
-    public IntPtr Renderer { get; private set; }
-    public string Driver { get; }
+    public IntPtr Renderer
+    {
+        get; private set;
+    }
+    public string Driver
+    {
+        get;
+    }
 
     public SdlRenderDevice(IntPtr windowHandle, string driver, bool vsync = true)
     {
@@ -62,7 +66,10 @@ public sealed class SdlRenderDevice : IDisposable
         return texture;
     }
 
-    internal void Release(SdlTexture texture) => textures.Remove(texture);
+    internal void Release(SdlTexture texture)
+    {
+        textures.Remove(texture);
+    }
 
     public void SetTarget(SdlTexture target)
     {
@@ -90,7 +97,8 @@ public sealed class SdlRenderDevice : IDisposable
 
     internal void DrawSnesBrightness(SdlTexture texture, SDL_Vertex[] vertices, int brightness)
     {
-        if (texture.Device != this) throw new ArgumentException("The texture belongs to another renderer.", nameof(texture));
+        if (texture.Device != this)
+            throw new ArgumentException("The texture belongs to another renderer.", nameof(texture));
         var handle = texture.GetSnesBrightnessHandle(brightness);
         Check(SDL_SetTextureScaleMode(handle, SDL_ScaleMode.SDL_ScaleModeNearest));
         Check(SDL_RenderGeometry(Renderer, handle, vertices, vertices.Length, null, 0));
@@ -103,12 +111,15 @@ public sealed class SdlRenderDevice : IDisposable
         unsafe
         {
             fixed (int* ptr = pixels)
-                Check(SDL_RenderReadPixels(Renderer, ref rect, SDL_PIXELFORMAT_ARGB8888, (IntPtr)ptr, width * 4));
+                Check(SDL_RenderReadPixels(Renderer, ref rect, SDL_PIXELFORMAT_ARGB8888, (IntPtr) ptr, width * 4));
         }
         return pixels;
     }
 
-    public void Present() => SDL_RenderPresent(Renderer);
+    public void Present()
+    {
+        SDL_RenderPresent(Renderer);
+    }
 
     internal static void Check(int result)
     {
@@ -138,12 +149,15 @@ public sealed class SdlRenderDevice : IDisposable
         }
     }
 
-    internal static SDL_Vertex Vertex(float x, float y, float u, float v, Color color) => new()
+    internal static SDL_Vertex Vertex(float x, float y, float u, float v, Color color)
     {
-        position = new SDL_FPoint { x = x, y = y },
-        tex_coord = new SDL_FPoint { x = u, y = v },
-        color = new SDL_Color { r = color.R, g = color.G, b = color.B, a = color.A }
-    };
+        return new()
+        {
+            position = new SDL_FPoint { x = x, y = y },
+            tex_coord = new SDL_FPoint { x = u, y = v },
+            color = new SDL_Color { r = color.R, g = color.G, b = color.B, a = color.A }
+        };
+    }
 
     internal static Color Fade(Color color, FadingControl fading)
     {
@@ -155,6 +169,9 @@ public sealed class SdlRenderDevice : IDisposable
             Blend(color.B, target.B, levels.Z), Blend(color.A, target.A, levels.W));
     }
 
-    private static byte Blend(byte source, byte target, float level) => (byte)System.Math.Clamp(
-        (int)System.Math.Round(source + (target - source) * System.Math.Clamp(level, 0, 1)), 0, 255);
+    private static byte Blend(byte source, byte target, float level)
+    {
+        return (byte) System.Math.Clamp(
+        (int) System.Math.Round(source + (target - source) * System.Math.Clamp(level, 0, 1)), 0, 255);
+    }
 }

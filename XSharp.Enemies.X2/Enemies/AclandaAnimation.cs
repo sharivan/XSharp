@@ -9,5 +9,8 @@ namespace XSharp.Engine.Entities.Enemies;
 [Serializable]
 internal sealed class AclandaAnimation : X2AnimationCursor
 {
-    protected override X2AnimationScript Script(byte id) => AclandaAnimationData.Get(id);
+    protected override X2AnimationScript Script(byte id)
+    {
+        return AclandaAnimationData.Get(id);
+    }
 }

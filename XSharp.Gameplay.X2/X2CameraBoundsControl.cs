@@ -24,7 +24,8 @@ public sealed class X2CameraBoundsControl
 
     public void Initialize(X2CameraLimits effective, X2CameraLimits requested)
     {
-        Validate(effective); Validate(requested);
+        Validate(effective);
+        Validate(requested);
         (minX, maxX, minY, maxY) = (effective.MinX, effective.MaxX, effective.MinY, effective.MaxY);
         Request(requested);
     }
@@ -44,12 +45,16 @@ public sealed class X2CameraBoundsControl
         Initialize(X2SceneMemory.DecodeCameraLimits(memory), X2SceneMemory.DecodeRequestedCameraLimits(memory));
         TransitionStep = Read(memory, 0x1E62);
         FollowSpeed = Read(memory, 0x1E64);
-        TopTarget = Read(memory, 0x1E80); BottomTarget = Read(memory, 0x1E82);
-        LeftTarget = Read(memory, 0x1E84); RightTarget = Read(memory, 0x1E86);
+        TopTarget = Read(memory, 0x1E80);
+        BottomTarget = Read(memory, 0x1E82);
+        LeftTarget = Read(memory, 0x1E84);
+        RightTarget = Read(memory, 0x1E86);
     }
 
-    public (int X, int Y) Clamp(int x, int y) =>
-        (System.Math.Clamp(x, minX, maxX), System.Math.Clamp(y, minY, maxY));
+    public (int X, int Y) Clamp(int x, int y)
+    {
+        return (System.Math.Clamp(x, minX, maxX), System.Math.Clamp(y, minY, maxY));
+    }
 
     /// <summary>Consume this update's completed/clamped camera and integer player motion.</summary>
     public void CompleteUpdate(int cameraX, int cameraY, int playerX, int playerY, int previousPlayerX, int previousPlayerY)
@@ -62,7 +67,8 @@ public sealed class X2CameraBoundsControl
 
     private int AdvanceMinimum(int effective, int requested, int camera, int player, int previous, int target)
     {
-        if (effective == requested) return effective;
+        if (effective == requested)
+            return effective;
         int candidate;
         if (Difference(requested, camera) >= 0)
         {
@@ -71,7 +77,8 @@ public sealed class X2CameraBoundsControl
         }
         else
         {
-            if (NearTarget(player, camera, target)) return requested;
+            if (NearTarget(player, camera, target))
+                return requested;
             candidate = Word(camera + System.Math.Min(Difference(player, previous), 0) - TransitionStep);
         }
         return Difference(candidate, requested) >= 0 ? candidate : requested;
@@ -79,7 +86,8 @@ public sealed class X2CameraBoundsControl
 
     private int AdvanceMaximum(int effective, int requested, int camera, int player, int previous, int target)
     {
-        if (effective == requested) return effective;
+        if (effective == requested)
+            return effective;
         int candidate;
         if (Difference(requested, camera) < 0)
         {
@@ -88,7 +96,8 @@ public sealed class X2CameraBoundsControl
         }
         else
         {
-            if (NearTarget(player, camera, target)) return requested;
+            if (NearTarget(player, camera, target))
+                return requested;
             candidate = Word(camera + System.Math.Max(Difference(player, previous), 0) + TransitionStep);
         }
         return Difference(candidate, requested) < 0 ? candidate : requested;
@@ -105,13 +114,26 @@ public sealed class X2CameraBoundsControl
         return Word(difference + 2 + carry) < 4;
     }
 
-    private static int Word(int value) => unchecked((ushort)value);
-    private static int Read(ReadOnlySpan<byte> memory, int address) => BinaryPrimitives.ReadUInt16LittleEndian(memory.Slice(address, 2));
-    private static int Difference(int left, int right) => unchecked((short)(left - right));
+    private static int Word(int value)
+    {
+        return unchecked((ushort) value);
+    }
+
+    private static int Read(ReadOnlySpan<byte> memory, int address)
+    {
+        return BinaryPrimitives.ReadUInt16LittleEndian(memory.Slice(address, 2));
+    }
+
+    private static int Difference(int left, int right)
+    {
+        return unchecked((short) (left - right));
+    }
+
     private static void Validate(X2CameraLimits limits)
     {
         foreach (int value in new[] { limits.MinX, limits.MaxX, limits.MinY, limits.MaxY })
-            if ((uint)value > ushort.MaxValue) throw new ArgumentOutOfRangeException(nameof(limits));
+            if ((uint) value > ushort.MaxValue)
+                throw new ArgumentOutOfRangeException(nameof(limits));
         if (limits.MinX > limits.MaxX || limits.MinY > limits.MaxY)
             throw new ArgumentException("Inverted camera limits.", nameof(limits));
     }

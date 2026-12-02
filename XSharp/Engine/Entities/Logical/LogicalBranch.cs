@@ -13,6 +13,7 @@ public class LogicalBranch : LogicalEntity
     [Output]
     public event LogicalBranchEvent OnFalse;
 
+    [Property]
     public bool Value
     {
         get => value;

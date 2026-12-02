@@ -35,10 +35,12 @@ public sealed class RngObservationTests
         int calls = 0;
         rng.Advanced += (_, _) => calls++;
         // The existing ushort-range helpers read the current value; this test documents their current contract.
-        rng.NextValue(16); rng.NextValue(2, 8); rng.NextFloat();
+        rng.NextValue(16);
+        rng.NextValue(2, 8);
+        rng.NextFloat();
         rng.UpdateSeed(24449);
         var reader = new Mock<ISerializer>();
-        reader.Setup(value => value.ReadUShort()).Returns((ushort)24449);
+        reader.Setup(value => value.ReadUShort()).Returns((ushort) 24449);
         rng.Deserialize(reader.Object);
         Assert.Equal(0, calls);
         Assert.Equal(24449, rng.Value);
@@ -53,7 +55,7 @@ public sealed class RngObservationTests
         var transitions = new List<(ushort, ushort)>();
         rng.Advanced += (previous, next) => transitions.Add((previous, next));
         Assert.Equal((24449u << 16) | 7839u, rng.NextInt());
-        Assert.Equal((ushort)7839, rng.Value);
-        Assert.Equal(((ushort)24449, (ushort)7839), Assert.Single(transitions));
+        Assert.Equal((ushort) 7839, rng.Value);
+        Assert.Equal(((ushort) 24449, (ushort) 7839), Assert.Single(transitions));
     }
 }

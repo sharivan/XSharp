@@ -11,11 +11,16 @@ public class EnemyContentRegistryTests
     private sealed class Module(string id, Action<EnemyContentRegistry> register) : IGameContentModule
     {
         public string Id => id;
-        public void Register(EnemyContentRegistry registry) => register(registry);
+        public void Register(EnemyContentRegistry registry)
+        {
+            register(registry);
+        }
     }
 
     [Theory]
-    [InlineData(PlayerEffectKind.WallKick)] [InlineData(PlayerEffectKind.DashSmoke)] [InlineData(PlayerEffectKind.DashSpark)]
+    [InlineData(PlayerEffectKind.WallKick)]
+    [InlineData(PlayerEffectKind.DashSmoke)]
+    [InlineData(PlayerEffectKind.DashSpark)]
     public void PlayerEffectFactoriesAreOptionalGameSpecificAndTransactional(PlayerEffectKind kind)
     {
         var registry = new EnemyContentRegistry();
@@ -38,8 +43,8 @@ public class EnemyContentRegistryTests
         Assert.True(other.TryCreatePlayerEffect(OriginalGame.X1, kind, null!, null!, out effect));
         Assert.Same(supplied, effect);
         Assert.Throws<ArgumentNullException>(() => other.RegisterPlayerEffect(OriginalGame.X2, kind, null!));
-        Assert.Throws<ArgumentOutOfRangeException>(() => other.RegisterPlayerEffect((OriginalGame)255, kind, (_, _) => supplied));
-        Assert.Throws<ArgumentOutOfRangeException>(() => other.RegisterPlayerEffect(OriginalGame.X2, (PlayerEffectKind)255, (_, _) => supplied));
+        Assert.Throws<ArgumentOutOfRangeException>(() => other.RegisterPlayerEffect((OriginalGame) 255, kind, (_, _) => supplied));
+        Assert.Throws<ArgumentOutOfRangeException>(() => other.RegisterPlayerEffect(OriginalGame.X2, (PlayerEffectKind) 255, (_, _) => supplied));
     }
 
     [Fact]
@@ -182,15 +187,21 @@ public class EnemyContentRegistryTests
 
     private sealed class TestLevelController : Entity
     {
-        protected override Box GetHitbox() => Box.EMPTY_BOX;
+        protected override Box GetHitbox()
+        {
+            return Box.EMPTY_BOX;
+        }
     }
 
-    private sealed class TestPlayerEffect : XSharp.Engine.Entities.Effects.SpriteEffect { }
+    private sealed class TestPlayerEffect : XSharp.Engine.Entities.Effects.SpriteEffect
+    {
+    }
 
     [Fact]
     public void ScriverActorAssetAndLegacyAliasesBelongToOptionalX2Module()
     {
-        var registry = new EnemyContentRegistry(); registry.RegisterModule(new XSharp.Enemies.X2.X2EnemiesModule());
+        var registry = new EnemyContentRegistry();
+        registry.RegisterModule(new XSharp.Enemies.X2.X2EnemiesModule());
         var actor = typeof(XSharp.Engine.Entities.Enemies.Scriver);
         Assert.Equal("XSharp.Enemies.X2", actor.Assembly.GetName().Name);
         Assert.Same(actor, registry.ResolveLegacyType("XSharp", actor.FullName!));

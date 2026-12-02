@@ -1,6 +1,5 @@
 using System.Text.Json;
 using XSharp.Engine.Entities.Weapons;
-using XSharp.Engine.Players;
 using Xunit;
 
 namespace XSharp.Tests;
@@ -23,7 +22,8 @@ public sealed class X3BusterSpriteTests
                 ? NativeX3Buster.NativePresentationImage(new(id, 2, 2, 0, true, 2, 0, image, 1, 0))
                 : X3CrossShotWeapon.NativePresentationImage(new(id, variant, 2, 2, 0, 0, N("sheet"), 2, 0, image, 1));
             Assert.Equal(frame.GetProperty("index").GetInt32(), actual);
-            if (id == 32) Assert.Equal(variant <= 2 ? 3 : 2, (N("attributes") >> 1) & 7);
+            if (id == 32)
+                Assert.Equal(variant <= 2 ? 3 : 2, (N("attributes") >> 1) & 7);
             Assert.Equal(1, int.Parse(row.GetProperty("ppu_frame").GetString()!) - int.Parse(row.GetProperty("cpu_frame").GetString()!));
         }
         Assert.Equal(-1, NativeX3Buster.NativePresentationImage(new(3, 2, 0, 0, false, 0, 0, 0, 0, 0)));

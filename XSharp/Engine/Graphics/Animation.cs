@@ -283,7 +283,10 @@ public class Animation : IIndexedNamedFactoryItem, IRenderable
         }
     }
 
-    public void Render(IRenderTarget target) => Render(target, null);
+    public void Render(IRenderTarget target)
+    {
+        Render(target, null);
+    }
 
     /// <summary>Draws a precached presentation layer with the same pose, pivot,
     /// mirroring, fading and scale as this animation. Its clock and hitbox are unchanged.</summary>

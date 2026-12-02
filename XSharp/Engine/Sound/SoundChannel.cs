@@ -44,7 +44,10 @@ public abstract class SoundChannel : IDisposable, ISerializable
     public virtual float MasterVolume { get; set; } = 1;
     /// <summary>Presentation-only transition gain, independent of user/channel volume and source gain.</summary>
     public virtual float TransitionGain { get; set; } = 1;
-    public virtual bool ConsoleMuted { get; set; }
+    public virtual bool ConsoleMuted
+    {
+        get; set;
+    }
 
     public float SavedVolume
     {

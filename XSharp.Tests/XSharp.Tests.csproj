@@ -4,7 +4,7 @@
     <IsTestProject>true</IsTestProject>
     <IsPackable>false</IsPackable>
     <ImplicitUsings>enable</ImplicitUsings>
-    <Nullable>enable</Nullable>
+    <Nullable>annotations</Nullable>
   </PropertyGroup>
   <ItemGroup>
     <None Include="../docs/parity/x3-capsule-overlay-source.json" Link="Fixtures/Armor/x3-capsule-overlay-source.json" CopyToOutputDirectory="PreserveNewest" />

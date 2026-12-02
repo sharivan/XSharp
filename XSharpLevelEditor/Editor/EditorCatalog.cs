@@ -1,19 +1,28 @@
 using System.Reflection;
 using System.Text.Json;
 using System.Text.Json.Nodes;
-using XSharp.Engine.Entities;
-using XSharp.Engine.Content;
-using XSharp.Engine.IO;
 using XSharp.Enemies.Common;
+using XSharp.Engine.Content;
+using XSharp.Engine.Entities;
+using XSharp.Engine.IO;
 using XSharp.LevelEditing;
 
 namespace XSharp.Editor;
 
 internal sealed record CatalogItem(string Name, string ClassName, string Group, EntityClassSchema? Schema, JsonObject Defaults)
 {
-    public EntityClassDefinition? Definition { get; init; }
-    public EnemyDefinition? Art { get; init; }
-    public override string ToString() => Name;
+    public EntityClassDefinition? Definition
+    {
+        get; init;
+    }
+    public EnemyDefinition? Art
+    {
+        get; init;
+    }
+    public override string ToString()
+    {
+        return Name;
+    }
 }
 
 internal static class EditorCatalog
@@ -29,41 +38,83 @@ internal static class EditorCatalog
         var result = schemas.Values.Select(s => new CatalogItem(s.ClassName, s.ClassName, "Engine", s, new())).ToList();
         foreach (string name in EntitySchema.BuiltinClassNames.Distinct().Where(n => !schemas.ContainsKey(n)))
         {
-            if (name == "original_object") continue;
-            string shortName = name[(name.IndexOf('_') + 1)..]; var type = types.FirstOrDefault(t => Normalize(t.Name) == Normalize(shortName) || Normalize(t.Name) == Normalize(name));
-            string corrected = name switch { "enemy_kamminger" or "enemy_jamminger" => "Jamminger", "boss_spirk_mandrill" => "SparkMandrill", "func_bk_elevator" => "BoomerKuwangerElevator", "enemy_metall_c15" => "MetallC15", "sub_tank" => "SubTankItem", _ => "" };
-            if (corrected.Length != 0) type = types.FirstOrDefault(t => t.Name == corrected) ?? type;
+            if (name == "original_object")
+                continue;
+            string shortName = name[(name.IndexOf('_') + 1)..];
+            var type = types.FirstOrDefault(t => Normalize(t.Name) == Normalize(shortName) || Normalize(t.Name) == Normalize(name));
+            string corrected = name switch
+            {
+                "enemy_kamminger" or "enemy_jamminger" => "Jamminger",
+                "boss_spirk_mandrill" => "SparkMandrill",
+                "func_bk_elevator" => "BoomerKuwangerElevator",
+                "enemy_metall_c15" => "MetallC15",
+                "sub_tank" => "SubTankItem",
+                _ => ""
+            };
+            if (corrected.Length != 0)
+                type = types.FirstOrDefault(t => t.Name == corrected) ?? type;
             var defaults = new JsonObject();
-            if (name == "trigger_checkpoint") defaults["id"] = 0;
-            if (name == "trigger_camera_lock") { defaults["boundingBox"] = new JsonObject { ["origin"] = ProjectTemplate.Position(0, 0), ["mins"] = ProjectTemplate.Position(0, 0), ["maxs"] = ProjectTemplate.Position(256, 224) }; defaults["extensions"] = new JsonArray(); }
-            if (name == "trigger_change_dynamic_property") { defaults["prop"] = "palette"; defaults["orientation"] = "VERTICAL"; defaults["forward"] = 0; defaults["backward"] = 0; }
-            if (name == "logic_script") { defaults["script"] = ""; defaults["enabled"] = true; }
-            if (name == "ambient_generic") defaults["sound"] = "";
-            if (name == "boss_door") defaults["secondDoor"] = false;
+            if (name == "trigger_checkpoint")
+                defaults["id"] = 0;
+            if (name == "trigger_camera_lock")
+            {
+                defaults["boundingBox"] = new JsonObject { ["origin"] = ProjectTemplate.Position(0, 0), ["mins"] = ProjectTemplate.Position(0, 0), ["maxs"] = ProjectTemplate.Position(256, 224) };
+                defaults["extensions"] = new JsonArray();
+            }
+            if (name == "trigger_change_dynamic_property")
+            {
+                defaults["prop"] = "palette";
+                defaults["orientation"] = "VERTICAL";
+                defaults["forward"] = 0;
+                defaults["backward"] = 0;
+            }
+            if (name == "logic_script")
+            {
+                defaults["script"] = "";
+                defaults["enabled"] = true;
+            }
+            if (name == "ambient_generic")
+                defaults["sound"] = "";
+            if (name == "boss_door")
+                defaults["secondDoor"] = false;
             result.Add(new(name, name, name.StartsWith("enemy_") ? "Legacy enemies" : name.StartsWith("boss_") ? "Bosses" : "Engine", EntitySchema.Describe(name, type ?? typeof(Entity)), defaults));
         }
         foreach (var assembly in assemblies.Where(a => a.GetName().Name!.StartsWith("XSharp.Enemies.")))
             foreach (var type in assembly.GetTypes())
             {
-                if (type.GetProperty("Definitions", BindingFlags.Public | BindingFlags.Static)?.GetValue(null) is not IEnumerable<EnemyDefinition> definitions) continue;
+                if (type.GetProperty("Definitions", BindingFlags.Public | BindingFlags.Static)?.GetValue(null) is not IEnumerable<EnemyDefinition> definitions)
+                    continue;
                 foreach (var d in definitions)
-                    result.Add(Native(d.ActorType, d.Art.Game.ToUpperInvariant(), d.Art.EventId, 0) with { Art = d });
+                    result.Add(Native(d.ActorType, d.Art.Game.ToUpperInvariant(), d.Art.EventId, 0) with
+                    {
+                        Art = d
+                    });
             }
         var registry = new EnemyContentRegistry();
         IGameContentModule[] content = [new XSharp.Enemies.X1.X1EnemiesModule(), new XSharp.Enemies.X2.X2EnemiesModule { EnableAclanda = true }, new XSharp.Enemies.X3.X3EnemiesModule(), new XSharp.Objects.X1.X1ObjectsModule(), new XSharp.Objects.X2.X2ObjectsModule(), new XSharp.Bosses.X1.X1BossesModule()];
-        foreach (var module in content) registry.RegisterModule(module);
+        foreach (var module in content)
+            registry.RegisterModule(module);
         foreach (var placement in registry.RegisteredObjects)
         {
-            if (!placement.Subtype.HasValue && result.Any(c => c.Definition?.Defaults["game"]?.ToString() == placement.Game.ToString() && c.Definition?.Defaults["id"]?.ToString() == placement.EventId.ToString())) continue;
+            if (!placement.Subtype.HasValue && result.Any(c => c.Definition?.Defaults["game"]?.ToString() == placement.Game.ToString() && c.Definition?.Defaults["id"]?.ToString() == placement.EventId.ToString()))
+                continue;
             string label = (placement.Game, placement.EventId, placement.Subtype) switch
             {
-                (OriginalGame.X1, 0x2F, 1) => "RideArmor", (OriginalGame.X1, 0x2B, _) => "MineCart", (OriginalGame.X1, 0x3D, _) => "BoomerKuwangerElevator",
-                (OriginalGame.X1, 0x10, _) => "SineFaller", (OriginalGame.X2, 0x09, _) => "Scriver", (OriginalGame.X2, 0x5B, _) => "Aclanda", (OriginalGame.X2, 0x62, _) => "LiftPlatform",
-                (OriginalGame.X1, 0x2D, _) => "BattonM501", (OriginalGame.X1, 0x68, _) => "MadPecker", (OriginalGame.X1, 0x63, _) => "Bosspider",
+                (OriginalGame.X1, 0x2F, 1) => "RideArmor",
+                (OriginalGame.X1, 0x2B, _) => "MineCart",
+                (OriginalGame.X1, 0x3D, _) => "BoomerKuwangerElevator",
+                (OriginalGame.X1, 0x10, _) => "SineFaller",
+                (OriginalGame.X2, 0x09, _) => "Scriver",
+                (OriginalGame.X2, 0x5B, _) => "Aclanda",
+                (OriginalGame.X2, 0x62, _) => "LiftPlatform",
+                (OriginalGame.X1, 0x2D, _) => "BattonM501",
+                (OriginalGame.X1, 0x68, _) => "MadPecker",
+                (OriginalGame.X1, 0x63, _) => "Bosspider",
                 _ => $"Object 0x{placement.EventId:X2}"
             };
             var actor = types.FirstOrDefault(t => t.Name == label);
-            if (actor != null) result.Add(Native(actor, placement.Game.ToString(), placement.EventId, placement.Subtype ?? 0));
+            if (actor != null)
+                result.Add(Native(actor, placement.Game.ToString(), placement.EventId, placement.Subtype ?? 0));
         }
         result.Add(Native(typeof(XSharp.Enemies.X1.GroundSineFaller), "X1", 0x10, 1));
         result.Add(Native(typeof(XSharp.Enemies.X1.BattonBone), "X1", 0x2D, 1));
@@ -74,33 +125,53 @@ internal static class EditorCatalog
         var legacy = JsonSerializer.Deserialize<LegacyPlacement[]>(File.ReadAllBytes(Path.Combine(AppContext.BaseDirectory, "Assets/Entities/LegacyPlacements.json")), LevelProject.JsonOptions)!;
         foreach (var placement in legacy)
         {
-            if (result.Any(c => c.Definition?.Defaults["game"]?.ToString() == placement.Game && LevelSettingsEditor.Number(c.Definition.Defaults["id"]) == placement.Id)) continue;
-            var actor = types.FirstOrDefault(t => t.Name == placement.Actor); if (actor == null) continue;
+            if (result.Any(c => c.Definition?.Defaults["game"]?.ToString() == placement.Game && LevelSettingsEditor.Number(c.Definition.Defaults["id"]) == placement.Id))
+                continue;
+            var actor = types.FirstOrDefault(t => t.Name == placement.Actor);
+            if (actor == null)
+                continue;
             var named = Native(actor, placement.Game, placement.Id, 0);
             var existing = result.FirstOrDefault(c => c.ClassName == named.ClassName) ?? result.FirstOrDefault(c => c.Schema?.Type == actor);
             if (existing != null)
             {
                 named.Definition!.Name = existing.ClassName;
-                named = named with { Name = existing.ClassName, ClassName = existing.ClassName };
+                named = named with
+                {
+                    Name = existing.ClassName,
+                    ClassName = existing.ClassName
+                };
             }
             result.Add(named);
         }
         foreach (var item in result)
         {
-            if (item.ClassName == "logic_script") item.Defaults["script"] = "";
-            if (item.ClassName == "ambient_generic") { item.Defaults["file"] = ""; item.Defaults["channel"] = 3; item.Defaults["startSilent"] = true; }
+            if (item.ClassName == "logic_script")
+                item.Defaults["script"] = "";
+            if (item.ClassName == "ambient_generic")
+            {
+                item.Defaults["file"] = "";
+                item.Defaults["channel"] = 3;
+                item.Defaults["startSilent"] = true;
+            }
         }
         string Category(CatalogItem item)
         {
             string game = item.Definition?.Defaults["game"]?.ToString() ?? item.Defaults["game"]?.ToString() ?? "";
             string ns = item.Schema?.Type.Namespace ?? "";
-            if (game.Length != 0) return game + (ns.Contains("Boss") ? "/Bosses" : ns.Contains("Objects") ? "/Objects" : "/Enemies");
-            if (item.ClassName.StartsWith("boss_")) return "X1/Bosses";
-            if (item.ClassName.StartsWith("enemy_")) return item.ClassName == "enemy_scriver" ? "X2/Enemies" : "X1/Enemies";
-            if (item.ClassName.StartsWith("trigger_") || ns.Contains("Triggers")) return "Engine/Triggers";
-            if (item.ClassName.StartsWith("func_") || item.ClassName.StartsWith("prop_")) return "Engine/Objects";
-            if (item.ClassName == "ambient_generic") return "Engine/Audio";
-            if (ns.Contains("Items") || item.ClassName.EndsWith("recover")) return "Engine/Pickups";
+            if (game.Length != 0)
+                return game + (ns.Contains("Boss") ? "/Bosses" : ns.Contains("Objects") ? "/Objects" : "/Enemies");
+            if (item.ClassName.StartsWith("boss_"))
+                return "X1/Bosses";
+            if (item.ClassName.StartsWith("enemy_"))
+                return item.ClassName == "enemy_scriver" ? "X2/Enemies" : "X1/Enemies";
+            if (item.ClassName.StartsWith("trigger_") || ns.Contains("Triggers"))
+                return "Engine/Triggers";
+            if (item.ClassName.StartsWith("func_") || item.ClassName.StartsWith("prop_"))
+                return "Engine/Objects";
+            if (item.ClassName == "ambient_generic")
+                return "Engine/Audio";
+            if (ns.Contains("Items") || item.ClassName.EndsWith("recover"))
+                return "Engine/Pickups";
             return "Engine/Logic";
         }
         // Named module entries supersede historical aliases with the same public classname.
@@ -110,7 +181,10 @@ internal static class EditorCatalog
     private sealed class LegacyPlacement
     {
         public string Game { get; set; } = "";
-        public int Id { get; set; }
+        public int Id
+        {
+            get; set;
+        }
         public string Actor { get; set; } = "";
     }
     private static CatalogItem Native(Type actor, string game, int id, int subtype)
@@ -121,27 +195,60 @@ internal static class EditorCatalog
         if (actor.Name is "Aclanda" or "GunVolt")
         {
             name = actor.Name == "GunVolt" ? "enemy_gunvolt" : "enemy_aclanda";
-            var properties = actor.Name == "GunVolt" ? new JsonObject { ["KillOnOffscreen"] = (subtype & 128) == 0,
-                ["SpawnOnlyOnDirection"] = (subtype & 128) != 0 ? "BOTH" : "RIGHT, BOTH_VERTICAL" } : new JsonObject { ["FacesRight"] = (subtype & 64) != 0 };
-            return new(name, name, game, EntitySchema.Describe(name, actor), new()) { Definition = new() { Name = name, RuntimeClass = name, Defaults = properties } };
+            var properties = actor.Name == "GunVolt" ? new JsonObject
+            {
+                ["KillOnOffscreen"] = (subtype & 128) == 0,
+                ["SpawnOnlyOnDirection"] = (subtype & 128) != 0 ? "BOTH" : "RIGHT, BOTH_VERTICAL"
+            } : new JsonObject { ["FacesRight"] = (subtype & 64) != 0 };
+            return new(name, name, game, EntitySchema.Describe(name, actor), new())
+            {
+                Definition = new()
+                {
+                    Name = name,
+                    RuntimeClass = name,
+                    Defaults = properties
+                }
+            };
         }
-        return new(name, name, game, EntitySchema.Describe(name, actor), new()) { Definition = new() { Name = name, RuntimeClass = "original_object",
-            Defaults = new() { ["game"] = game, ["id"] = id, ["subid"] = subtype }, KeyValues = EditorNativeKeyValues.For(actor) } };
+        return new(name, name, game, EntitySchema.Describe(name, actor), new())
+        {
+            Definition = new()
+            {
+                Name = name,
+                RuntimeClass = "original_object",
+                Defaults = new()
+                {
+                    ["game"] = game,
+                    ["id"] = id,
+                    ["subid"] = subtype
+                },
+                KeyValues = EditorNativeKeyValues.For(actor)
+            }
+        };
     }
     internal static CatalogItem? Resolve(ProjectEntity entity, LevelProject project, IReadOnlyList<CatalogItem> catalog)
     {
-        if (entity.ClassName != "original_object") return catalog.FirstOrDefault(c => c.ClassName == entity.ClassName);
+        if (entity.ClassName != "original_object")
+            return catalog.FirstOrDefault(c => c.ClassName == entity.ClassName);
         string game = entity.Properties["game"]?.ToString() ?? project.Metadata["game"]?.ToString() ?? "X1";
-        string? id = entity.Properties["id"]?.ToString(); int subtype = (int)LevelSettingsEditor.Number(entity.Properties["subid"]);
-        if (game.Equals("X1", StringComparison.OrdinalIgnoreCase) && id == "41") return catalog.FirstOrDefault(c => c.ClassName == "enemy_gunvolt");
-        if (game.Equals("X2", StringComparison.OrdinalIgnoreCase) && id == "91" && (subtype & 15) == 0) return catalog.FirstOrDefault(c => c.ClassName == "enemy_aclanda");
+        string? id = entity.Properties["id"]?.ToString();
+        int subtype = (int) LevelSettingsEditor.Number(entity.Properties["subid"]);
+        if (game.Equals("X1", StringComparison.OrdinalIgnoreCase) && id == "41")
+            return catalog.FirstOrDefault(c => c.ClassName == "enemy_gunvolt");
+        if (game.Equals("X2", StringComparison.OrdinalIgnoreCase) && id == "91" && (subtype & 15) == 0)
+            return catalog.FirstOrDefault(c => c.ClassName == "enemy_aclanda");
         string? variant = (game.ToUpperInvariant(), id, subtype) switch
         {
-            ("X1", "16", > 0) => "enemy_ground_sine_faller", ("X1", "45", > 0) => "enemy_batton_bone",
-            ("X3", "24", _) when (subtype & 128) != 0 => "enemy_head_gunner_customer", ("X3", "30", 1) => "enemy_victoroid_customer", _ => null
+            ("X1", "16", > 0) => "enemy_ground_sine_faller",
+            ("X1", "45", > 0) => "enemy_batton_bone",
+            ("X3", "24", _) when (subtype & 128) != 0 => "enemy_head_gunner_customer",
+            ("X3", "30", 1) => "enemy_victoroid_customer",
+            _ => null
         };
-        if (variant != null) return catalog.First(c => c.ClassName == variant);
-        if (game.Equals("X1", StringComparison.OrdinalIgnoreCase) && id == "104") id = "30"; // Original Mad Pecker alias event.
+        if (variant != null)
+            return catalog.First(c => c.ClassName == variant);
+        if (game.Equals("X1", StringComparison.OrdinalIgnoreCase) && id == "104")
+            id = "30"; // Original Mad Pecker alias event.
         var candidates = catalog.Where(c => c.Definition?.Defaults["id"]?.ToString() == id && string.Equals(c.Definition.Defaults["game"]?.ToString(), game, StringComparison.OrdinalIgnoreCase));
         return candidates.FirstOrDefault(c => LevelSettingsEditor.Number(c.Definition!.Defaults["subid"]) == subtype)
             ?? candidates.FirstOrDefault(c => LevelSettingsEditor.Number(c.Definition!.Defaults["subid"]) == 0);
@@ -150,24 +257,34 @@ internal static class EditorCatalog
     {
         foreach (var entity in project.Entities.Where(e => e.ClassName == "original_object"))
         {
-            var item = Resolve(entity, project, catalog); if (item?.Definition == null) continue;
+            var item = Resolve(entity, project, catalog);
+            if (item?.Definition == null)
+                continue;
             entity.ClassName = item.ClassName;
             if (item.ClassName is "enemy_gunvolt" or "enemy_aclanda")
             {
-                int subtype = (int)LevelSettingsEditor.Number(entity.Properties["subid"]);
+                int subtype = (int) LevelSettingsEditor.Number(entity.Properties["subid"]);
                 if (item.ClassName == "enemy_gunvolt")
                 {
                     entity.Properties["KillOnOffscreen"] = (subtype & 128) == 0;
                     entity.Properties["SpawnOnlyOnDirection"] = (subtype & 128) != 0 ? "BOTH" : "RIGHT, BOTH_VERTICAL";
                 }
-                else entity.Properties["FacesRight"] = (subtype & 64) != 0;
-                foreach (string key in new[] { "game", "id", "subid" }) entity.Properties.Remove(key);
-                if (project.EntityClasses.All(c => c.Name != item.ClassName)) project.EntityClasses.Add(LevelProject.Clone(item.Definition));
+                else
+                    entity.Properties["FacesRight"] = (subtype & 64) != 0;
+                foreach (string key in new[] { "game", "id", "subid" })
+                    entity.Properties.Remove(key);
+                if (project.EntityClasses.All(c => c.Name != item.ClassName))
+                    project.EntityClasses.Add(LevelProject.Clone(item.Definition));
                 continue;
             }
             foreach (string key in new[] { "game", "id", "subid" })
-                if (entity.Properties.TryGetPropertyValue(key, out var value)) { entity.RuntimeProperties[key] = value?.DeepClone(); entity.Properties.Remove(key); }
-            if (project.EntityClasses.All(c => c.Name != item.ClassName)) project.EntityClasses.Add(LevelProject.Clone(item.Definition));
+                if (entity.Properties.TryGetPropertyValue(key, out var value))
+                {
+                    entity.RuntimeProperties[key] = value?.DeepClone();
+                    entity.Properties.Remove(key);
+                }
+            if (project.EntityClasses.All(c => c.Name != item.ClassName))
+                project.EntityClasses.Add(LevelProject.Clone(item.Definition));
         }
     }
 }

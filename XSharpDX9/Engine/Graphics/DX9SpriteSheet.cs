@@ -65,7 +65,7 @@ public class DX9SpriteSheet : SpriteSheet
                 // Keep the first duplicate index, matching LookupColor semantics.
                 var paletteLookup = new Dictionary<Color, byte>();
                 for (int i = 0; i < CurrentPalette.Count; i++)
-                    paletteLookup.TryAdd(CurrentPalette.GetColor(i), unchecked((byte)i));
+                    paletteLookup.TryAdd(CurrentPalette.GetColor(i), unchecked((byte) i));
 
                 DataRectangle srcRect = CurrentTexture.LockRectangle();
                 DataRectangle dstRect = texture.LockRectangle(true);
@@ -81,7 +81,7 @@ public class DX9SpriteSheet : SpriteSheet
                             srcDS.Seek(y * srcRect.Pitch + x * sizeof(int), SeekOrigin.Begin);
                             int bgra = reader.ReadInt32();
                             var color = Color.FromBgra(bgra);
-                            dstDS.Write(paletteLookup.TryGetValue(color, out byte index) ? index : (byte)0);
+                            dstDS.Write(paletteLookup.TryGetValue(color, out byte index) ? index : (byte) 0);
                         }
 
                         for (int x = width; x < width1; x++)

@@ -1,6 +1,5 @@
-﻿using static XSharp.Engine.Consts;
-
-using XSharp.Math.Fixed.Geometry;
+﻿using XSharp.Math.Fixed.Geometry;
+using static XSharp.Engine.Consts;
 
 namespace XSharp.Engine.Entities.Items;
 
@@ -8,10 +7,15 @@ public abstract class Item : Sprite
 {
     private string sessionItemId;
     private Games.PersistentItemKind? PersistentKind => this is HeartTank ? Games.PersistentItemKind.HeartTank : this is SubTankItem ? Games.PersistentItemKind.SubTank : null;
-    private string SessionItemId(Vector origin) => $"{Engine.CurrentLevelDefinition?.Id}/{PersistentKind}/{origin.X.RawValue}/{origin.Y.RawValue}";
+    private string SessionItemId(Vector origin)
+    {
+        return $"{Engine.CurrentLevelDefinition?.Id}/{PersistentKind}/{origin.X.RawValue}/{origin.Y.RawValue}";
+    }
 
-    public override bool CanSpawnFromProximity() =>
-        !(PersistentKind != null && Engine.GameManager?.WasCollected(SessionItemId(ProximitySpawnOrigin)) == true) && base.CanSpawnFromProximity();
+    public override bool CanSpawnFromProximity()
+    {
+        return !(PersistentKind != null && Engine.GameManager?.WasCollected(SessionItemId(ProximitySpawnOrigin)) == true) && base.CanSpawnFromProximity();
+    }
 
     public int DurationFrames
     {
@@ -45,7 +49,8 @@ public abstract class Item : Sprite
         if (PersistentKind != null && Engine.GameManager != null)
         {
             sessionItemId = SessionItemId(ProximitySpawnOrigin);
-            if (Engine.GameManager.WasCollected(sessionItemId)) Kill();
+            if (Engine.GameManager.WasCollected(sessionItemId))
+                Kill();
         }
     }
 
@@ -61,8 +66,12 @@ public abstract class Item : Sprite
 
         if (!Collected && entity is Player player)
         {
-            if (PersistentKind is {} kind && Engine.GameManager != null &&
-                !Engine.GameManager.TryCollect(kind, sessionItemId)) { Kill(); return; }
+            if (PersistentKind is { } kind && Engine.GameManager != null &&
+                !Engine.GameManager.TryCollect(kind, sessionItemId))
+            {
+                Kill();
+                return;
+            }
             Collected = true;
             OnCollecting(player);
             if (RemoveAfterCollection)

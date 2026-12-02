@@ -10,8 +10,14 @@ public sealed record NativeObjectSoundCode(int ObjectId, int? Entry, NativeSound
 {
     /// <summary>ObjectId is local to this dispatcher; equal IDs from different pools are unrelated.</summary>
     public string Pool { get; init; } = "enemy";
-    public int? PointerTable { get; init; }
-    public int? Trampoline { get; init; }
+    public int? PointerTable
+    {
+        get; init;
+    }
+    public int? Trampoline
+    {
+        get; init;
+    }
 }
 
 /// <summary>ROM-only audio-call research. Reuses bounded 65C816 recovery without graphics,
@@ -48,13 +54,17 @@ public static class NativeSoundInspector
     public static NativeObjectSoundCode InspectObject(RomImage rom, int objectId, int instructionLimit = 4096, int callDepth = 0)
     {
         ArgumentNullException.ThrowIfNull(rom);
-        if (objectId is < 1 or > 0x6A) throw new ArgumentOutOfRangeException(nameof(objectId));
+        if (objectId is < 1 or > 0x6A)
+            throw new ArgumentOutOfRangeException(nameof(objectId));
         try
         {
             var (trampoline, entry) = rom.LogicEntry(objectId);
             return new(objectId, entry, entry.HasValue ? InspectEntry(rom, entry.Value, instructionLimit, callDepth) : null,
                 entry.HasValue ? null : "Immediate-return entry; child/shared handlers still require separate review.")
-                { PointerTable = rom.Profile.Logic, Trampoline = trampoline };
+            {
+                PointerTable = rom.Profile.Logic,
+                Trampoline = trampoline
+            };
         }
         catch (InvalidDataException error)
         {
@@ -67,7 +77,8 @@ public static class NativeSoundInspector
     public static NativeObjectSoundCode InspectEnemyProjectile(RomImage rom, int projectileId, int instructionLimit = 4096, int callDepth = 0)
     {
         ArgumentNullException.ThrowIfNull(rom);
-        if (projectileId is < 0 or > 0x32) throw new ArgumentOutOfRangeException(nameof(projectileId));
+        if (projectileId is < 0 or > 0x32)
+            throw new ArgumentOutOfRangeException(nameof(projectileId));
         int table = rom.Profile.Game.ToLowerInvariant() switch
         {
             "x1" => 0x80F793,
@@ -82,14 +93,24 @@ public static class NativeSoundInspector
             int opcode = rom.Number(trampoline.Value);
             int? entry = opcode is 0x60 or 0x6B ? null : opcode == 0x22 ? rom.Number(trampoline.Value + 1, 3)
                 : throw new InvalidDataException($"Expected JSL projectile trampoline at ${trampoline:X6}, got {opcode:X2}.");
-            if (entry.HasValue) rom.Offset(entry.Value);
+            if (entry.HasValue)
+                rom.Offset(entry.Value);
             return new(projectileId, entry, entry.HasValue ? InspectEntry(rom, entry.Value, instructionLimit, callDepth) : null,
                 entry.HasValue ? null : "Immediate-return entry; shared/body helpers still require separate review.")
-                { Pool = "enemy-projectile", PointerTable = table, Trampoline = trampoline };
+            {
+                Pool = "enemy-projectile",
+                PointerTable = table,
+                Trampoline = trampoline
+            };
         }
         catch (InvalidDataException error)
         {
-            return new(projectileId, null, null, error.Message) { Pool = "enemy-projectile", PointerTable = table, Trampoline = trampoline };
+            return new(projectileId, null, null, error.Message)
+            {
+                Pool = "enemy-projectile",
+                PointerTable = table,
+                Trampoline = trampoline
+            };
         }
     }
 }

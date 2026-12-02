@@ -22,14 +22,18 @@ public sealed class ContentObjectSlotPool
     {
         // Validate the declared native geometry even when its limits are disabled.
         var pool = new SnesObjectSlotPool(startAddress, stride, capacity);
-        if (useNativeSlots) native = pool;
+        if (useNativeSlots)
+            native = pool;
     }
 
     public bool TryAllocate(int owner, out SnesObjectSlot slot)
     {
-        if (native != null) return native.TryAllocate(owner, out slot);
-        if (owner < 0) throw new ArgumentOutOfRangeException(nameof(owner));
-        if (owners.Contains(owner)) throw new InvalidOperationException("The actor already owns a content allocation.");
+        if (native != null)
+            return native.TryAllocate(owner, out slot);
+        if (owner < 0)
+            throw new ArgumentOutOfRangeException(nameof(owner));
+        if (owners.Contains(owner))
+            throw new InvalidOperationException("The actor already owns a content allocation.");
         owners.Add(owner);
         // Address zero explicitly means no original slot identity or recycled fractions.
         slot = default;
@@ -38,21 +42,39 @@ public sealed class ContentObjectSlotPool
 
     public void Release(int owner, Vector origin)
     {
-        if (native != null) native.Release(owner, origin);
-        else owners.Remove(owner);
+        if (native != null)
+            native.Release(owner, origin);
+        else
+            owners.Remove(owner);
     }
 
     public void ImportInitialState(ReadOnlySpan<byte> lowWram)
     {
-        if (native == null) throw new InvalidOperationException("Source slot import requires original object-slot compatibility.");
+        if (native == null)
+            throw new InvalidOperationException("Source slot import requires original object-slot compatibility.");
         native.ImportInitialState(lowWram);
     }
 
     // Ordinary content has fresh objects without native slot identities/reuse.
     // Controllers must opt into these retained fields only in compatibility mode.
     private SnesObjectSlotPool NativeMemory => native ?? throw new InvalidOperationException("Retained native fields require original object-slot compatibility.");
-    public byte ReadRetainedByte(int owner, int offset) => NativeMemory.ReadRetainedByte(owner, offset);
-    public ushort ReadRetainedWord(int owner, int offset) => NativeMemory.ReadRetainedWord(owner, offset);
-    public void WriteRetainedByte(int owner, int offset, byte value) => NativeMemory.WriteRetainedByte(owner, offset, value);
-    public void WriteRetainedWord(int owner, int offset, ushort value) => NativeMemory.WriteRetainedWord(owner, offset, value);
+    public byte ReadRetainedByte(int owner, int offset)
+    {
+        return NativeMemory.ReadRetainedByte(owner, offset);
+    }
+
+    public ushort ReadRetainedWord(int owner, int offset)
+    {
+        return NativeMemory.ReadRetainedWord(owner, offset);
+    }
+
+    public void WriteRetainedByte(int owner, int offset, byte value)
+    {
+        NativeMemory.WriteRetainedByte(owner, offset, value);
+    }
+
+    public void WriteRetainedWord(int owner, int offset, ushort value)
+    {
+        NativeMemory.WriteRetainedWord(owner, offset, value);
+    }
 }

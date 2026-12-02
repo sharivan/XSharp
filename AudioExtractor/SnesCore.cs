@@ -59,7 +59,11 @@ public sealed class SnesCore : IDisposable
     }
     bool loaded, initialized, disposed;
     readonly int romSize;
-    T Get<T>(string name) where T : Delegate => Marshal.GetDelegateForFunctionPointer<T>(NativeLibrary.GetExport(library, name));
+    T Get<T>(string name) where T : Delegate
+    {
+        return Marshal.GetDelegateForFunctionPointer<T>(NativeLibrary.GetExport(library, name));
+    }
+
     void Set(string name, Delegate callback)
     {
         callbacks.Add(callback);
@@ -113,17 +117,17 @@ public sealed class SnesCore : IDisposable
             }));
             Set("retro_set_video_refresh", new VideoCall((_, _, _, _) => { }));
             Set("retro_set_audio_sample", new SampleCall((l, r) => Audio?.Invoke([l, r])));
-            Set("retro_set_audio_sample_batch", new BatchCall((p, n) => { if (Audio != null) { var a = new short[checked((int)n * 2)]; Marshal.Copy(p, a, 0, a.Length); Audio(a); } return n; }));
+            Set("retro_set_audio_sample_batch", new BatchCall((p, n) => { if (Audio != null) { var a = new short[checked((int) n * 2)]; Marshal.Copy(p, a, 0, a.Length); Audio(a); } return n; }));
             Set("retro_set_input_poll", new VoidCall(() => { }));
             Set("retro_set_input_state", new InputCall((_, _, _, _) => 0));
             Get<VoidCall>("retro_init")();
             initialized = true;
-            var game = new GameInfo { Data = rom, Size = (nuint)image.Length };
+            var game = new GameInfo { Data = rom, Size = (nuint) image.Length };
             if (!Get<LoadCall>("retro_load_game")(ref game))
                 throw new InvalidDataException("Core rejected ROM.");
             loaded = true;
             Get<InfoCall>("retro_get_system_av_info")(out var av);
-            SampleRate = checked((int)Math.Round(av.SampleRate));
+            SampleRate = checked((int) Math.Round(av.SampleRate));
             Fps = av.Fps;
             if (SampleRate < 8000 || SampleRate > 192000 || !double.IsFinite(Fps) || Fps < 40 || Fps > 100)
                 throw new InvalidDataException("Invalid native AV timing.");
@@ -143,20 +147,20 @@ public sealed class SnesCore : IDisposable
         unload();
         loaded = false;
         Marshal.Copy(image, 0, rom, image.Length);
-        var game = new GameInfo { Data = rom, Size = (nuint)image.Length };
+        var game = new GameInfo { Data = rom, Size = (nuint) image.Length };
         if (!Get<LoadCall>("retro_load_game")(ref game))
             throw new InvalidDataException("Core reload failed.");
         loaded = true;
     }
     public byte ReadRam(int address)
     {
-        if ((uint)address >= 131072)
+        if ((uint) address >= 131072)
             throw new ArgumentOutOfRangeException(nameof(address));
         return Marshal.ReadByte(Ram(), address);
     }
     public void WriteRam(int address, byte value)
     {
-        if ((uint)address >= 131072)
+        if ((uint) address >= 131072)
             throw new ArgumentOutOfRangeException(nameof(address));
         Marshal.WriteByte(Ram(), address, value);
     }
@@ -170,11 +174,11 @@ public sealed class SnesCore : IDisposable
     }
     public byte[] Save()
     {
-        int n = checked((int)stateSize());
+        int n = checked((int) stateSize());
         IntPtr p = Marshal.AllocHGlobal(n);
         try
         {
-            if (!save(p, (nuint)n))
+            if (!save(p, (nuint) n))
                 throw new IOException("Core save failed.");
             var b = new byte[n];
             Marshal.Copy(p, b, 0, n);
@@ -188,7 +192,7 @@ public sealed class SnesCore : IDisposable
         try
         {
             Marshal.Copy(b, 0, p, b.Length);
-            if (!restore(p, (nuint)b.Length))
+            if (!restore(p, (nuint) b.Length))
                 throw new IOException("Core restore failed.");
         }
         finally { Marshal.FreeHGlobal(p); }

@@ -1,12 +1,12 @@
-using Color = XSharp.Graphics.Color;
 using System.Runtime.InteropServices;
 using XSharp.Engine;
 using XSharp.Engine.Graphics;
 using XSharp.Engine.World;
 using XSharp.Graphics;
 using XSharp.Math.Fixed.Geometry;
-using static XSharp.Engine.Consts;
 using static SDL2.SDL;
+using static XSharp.Engine.Consts;
+using Color = XSharp.Graphics.Color;
 
 namespace XSharp.Rendering;
 
@@ -15,7 +15,10 @@ internal sealed class SdlScene(int id) : Scene(id)
     private const int VertexCount = SIDE_BLOCKS_PER_SCENE * SIDE_BLOCKS_PER_SCENE * SIDE_MAPS_PER_BLOCK * SIDE_MAPS_PER_BLOCK * SIDE_TILES_PER_MAP * SIDE_TILES_PER_MAP * 6;
     private readonly float[][] layers = new float[2][];
 
-    protected override void RefreshLayersImpl(int startRow, int startCol, int endRow, int endCol) => TesselateImpl();
+    protected override void RefreshLayersImpl(int startRow, int startCol, int endRow, int endCol)
+    {
+        TesselateImpl();
+    }
 
     protected override void TesselateImpl()
     {
@@ -63,7 +66,7 @@ internal sealed class SdlScene(int id) : Scene(id)
     {
         if (layer >= layers.Length || layers[layer] == null)
             return;
-        var engine = (SdlEngine)Engine;
+        var engine = (SdlEngine) Engine;
         var scale = engine.GetDrawScale();
         var dest = engine.WorldBoxToScreen(sceneBox, false);
         var vertices = new SDL_Vertex[VertexCount];
@@ -71,10 +74,10 @@ internal sealed class SdlScene(int id) : Scene(id)
         for (int i = 0; i < vertices.Length; i++)
         {
             int offset = i * 4;
-            vertices[i] = SdlRenderDevice.Vertex((dest.Left + data[offset]) * (float)scale.X,
-                (dest.Top - data[offset + 1]) * (float)scale.Y, data[offset + 2], data[offset + 3], Color.White);
+            vertices[i] = SdlRenderDevice.Vertex((dest.Left + data[offset]) * (float) scale.X,
+                (dest.Top - data[offset + 1]) * (float) scale.Y, data[offset + 2], data[offset + 3], Color.White);
         }
-        engine.Device.Draw((SdlTexture)tilemap, vertices, palette, fadingControl);
+        engine.Device.Draw((SdlTexture) tilemap, vertices, palette, fadingControl);
     }
 
     public override void Dispose()

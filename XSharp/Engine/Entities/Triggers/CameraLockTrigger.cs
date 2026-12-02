@@ -3,6 +3,7 @@ using XSharp.Math.Fixed.Geometry;
 
 namespace XSharp.Engine.Entities.Triggers;
 
+[Entity("trigger_camera_lock")]
 public class CameraLockTrigger : BaseTrigger
 {
     private List<Vector> constraints;

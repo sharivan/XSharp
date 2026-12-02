@@ -1,11 +1,11 @@
+using XSharp.Enemies.Common;
+using XSharp.Enemies.Common.Native;
 using XSharp.Engine;
 using XSharp.Engine.Content;
 using XSharp.Engine.Entities;
 using XSharp.Engine.Entities.Effects;
 using XSharp.Engine.Entities.Items;
 using XSharp.Engine.Graphics;
-using XSharp.Enemies.Common;
-using XSharp.Enemies.Common.Native;
 using XSharp.Math.Fixed;
 using XSharp.Math.Fixed.Geometry;
 
@@ -15,64 +15,124 @@ namespace XSharp.Enemies.X1;
 /// The shared source-derived model retains their signals and independent lifetimes.</summary>
 public sealed class Crusher : OriginalAnimatedEnemy
 {
-    public static EnemyDefinition Data { get; } = new(typeof(Crusher), new(EnemyMotion.Wave,Health:4,Damage:4),nativeAnimation:true);
+    public static EnemyDefinition Data { get; } = new(typeof(Crusher), new(EnemyMotion.Wave, Health: 4, Damage: 4), nativeAnimation: true);
     public override EnemyDefinition Definition => Data;
-    internal CrusherMotion Motion { get; private set; }=null!;
+    internal CrusherMotion Motion { get; private set; } = null!;
     /// <summary>Use source map replacements only in revision-matched imported X1 levels.</summary>
-    public bool UseOriginalTerrainPatches { get; set; }=true;
-    private byte terrainBelow,terrainSide;
-    [Precache] internal static void Precache()
+    public bool UseOriginalTerrainPatches { get; set; } = true;
+    private byte terrainBelow, terrainSide;
+    [Precache]
+    internal static void Precache()
     {
-        EnemyDefinition.Precache(Data);Engine.PrecacheEntityAssets<CrusherHead>();
-        Engine.PrecacheEntityAssets<CrusherChain>();Engine.PrecacheEntityAssets<CrusherBurst>();
-        Engine.PrecacheEntityAssets<SmallHealthRecover>();Engine.PrecacheEntityAssets<BigHealthRecover>();
-        Engine.PrecacheEntityAssets<SmallAmmoRecover>();Engine.PrecacheEntityAssets<BigAmmoRecover>();Engine.PrecacheEntityAssets<LifeUp>();
+        EnemyDefinition.Precache(Data);
+        Engine.PrecacheEntityAssets<CrusherHead>();
+        Engine.PrecacheEntityAssets<CrusherChain>();
+        Engine.PrecacheEntityAssets<CrusherBurst>();
+        Engine.PrecacheEntityAssets<SmallHealthRecover>();
+        Engine.PrecacheEntityAssets<BigHealthRecover>();
+        Engine.PrecacheEntityAssets<SmallAmmoRecover>();
+        Engine.PrecacheEntityAssets<BigAmmoRecover>();
+        Engine.PrecacheEntityAssets<LifeUp>();
     }
-    protected override void OnCreate(){base.OnCreate();SpawnFacedToPlayer=false;}
+    protected override void OnCreate()
+    {
+        base.OnCreate();
+        SpawnFacedToPlayer = false;
+    }
     protected override void InitializeOriginalControl()
     {
-        CheckCollisionWithWorld=CheckCollisionWithSolidSprites=false;terrainBelow=terrainSide=0;
-        Motion=new(Origin,(Subtype&64)!=0);OriginalAnimation=Motion.BodyAnimation;
-        if(Engine.Entities.Count>=Consts.MAX_ENTITIES-1){Motion.Despawn();return;}
-        var head=Engine.Entities.Create<CrusherHead>().Target;
-        head.Motion=Motion;head.Owner=Engine.Entities.GetReferenceTo(this);head.Origin=Motion.HeadOrigin;head.Spawn();
+        CheckCollisionWithWorld = CheckCollisionWithSolidSprites = false;
+        terrainBelow = terrainSide = 0;
+        Motion = new(Origin, (Subtype & 64) != 0);
+        OriginalAnimation = Motion.BodyAnimation;
+        if (Engine.Entities.Count >= Consts.MAX_ENTITIES - 1)
+        {
+            Motion.Despawn();
+            return;
+        }
+        var head = Engine.Entities.Create<CrusherHead>().Target;
+        head.Motion = Motion;
+        head.Owner = Engine.Entities.GetReferenceTo(this);
+        head.Origin = Motion.HeadOrigin;
+        head.Spawn();
     }
     protected override void ThinkOriginalControl()
     {
-        Motion.AdvanceBody(Resolve,CrusherServices.Tile,
-            (p,row)=>CrusherServices.Explode(this,p,row),CrusherBurst.Emit,(Engine.FrameCounter&1)!=0);
-        Origin=Motion.BodyOrigin;Direction=Motion.Facing;
-        Velocity=(FixedSingle.FromSubpixels(Motion.BodyHorizontal),FixedSingle.FromSubpixels(-Motion.BodyUpward));
-        if(!Motion.BodyAlive)Kill();
+        Motion.AdvanceBody(Resolve, CrusherServices.Tile,
+            (p, row) => CrusherServices.Explode(this, p, row), CrusherBurst.Emit, (Engine.FrameCounter & 1) != 0);
+        Origin = Motion.BodyOrigin;
+        Direction = Motion.Facing;
+        Velocity = (FixedSingle.FromSubpixels(Motion.BodyHorizontal), FixedSingle.FromSubpixels(-Motion.BodyUpward));
+        if (!Motion.BodyAlive)
+            Kill();
     }
-    private X1TerrainResult Resolve(CrusherTerrainQuery q)=>CrusherServices.Resolve(q,ref terrainBelow,ref terrainSide,Motion.Facing==Direction.RIGHT);
-    protected override FixedSingle GetWeaponDamage(Sprite attacker,FixedSingle damage)=>CrusherServices.WeaponDamage(attacker,damage);
-    protected override Box GetHitbox()=>new(-15,-21,30,26);
-    protected override void OnTakeDamagePost(Sprite attacker,FixedSingle damage)
-    {Motion.BodyHit((byte)System.Math.Clamp(Health.Ceil(),0,127));if(Health<=0)ContactDamage=0;base.OnTakeDamagePost(attacker,damage);}
-    protected override bool OnBreak()=>false;
-    protected override void OnDeath(){if(Motion?.BodyAlive==true)Motion.Despawn();base.OnDeath();}
+    private X1TerrainResult Resolve(CrusherTerrainQuery q)
+    {
+        return CrusherServices.Resolve(q, ref terrainBelow, ref terrainSide, Motion.Facing == Direction.RIGHT);
+    }
+
+    protected override FixedSingle GetWeaponDamage(Sprite attacker, FixedSingle damage)
+    {
+        return CrusherServices.WeaponDamage(attacker, damage);
+    }
+
+    protected override Box GetHitbox()
+    {
+        return new(-15, -21, 30, 26);
+    }
+
+    protected override void OnTakeDamagePost(Sprite attacker, FixedSingle damage)
+    {
+        Motion.BodyHit((byte) System.Math.Clamp(Health.Ceil(), 0, 127));
+        if (Health <= 0)
+            ContactDamage = 0;
+        base.OnTakeDamagePost(attacker, damage);
+    }
+    protected override bool OnBreak()
+    {
+        return false;
+    }
+
+    protected override void OnDeath()
+    {
+        if (Motion?.BodyAlive == true)
+            Motion.Despawn();
+        base.OnDeath();
+    }
 }
 
 internal static class CrusherServices
 {
-    internal static byte Tile(Vector p)=>(byte)(BaseEngine.Engine.World.ForegroundLayout.GetMapFrom(p+Consts.WORLD_OFFSET)?.CollisionData??0);
-    internal static X1TerrainResult Resolve(CrusherTerrainQuery q,ref byte below,ref byte side,bool mirrored)
+    internal static byte Tile(Vector p)
     {
-        var r=X1EnemyTerrain.Resolve(q.Moved,unchecked((ushort)q.Previous.X.Floor()),unchecked((ushort)q.Previous.Y.Floor()),
-            q.Upward,64,q.Airborne,mirrored,q.Head?new(0,8,8,8,4):new(0,-8,15,13,0),
-            p=>Tile(new Vector(p.X,p.Y)),below,side);below=r.Below;side=r.Side;return r;
+        return (byte) (BaseEngine.Engine.World.ForegroundLayout.GetMapFrom(p + Consts.WORLD_OFFSET)?.CollisionData ?? 0);
     }
-    internal static FixedSingle WeaponDamage(Sprite attacker,FixedSingle fallback)=>attacker is INativeWeaponAttack
-        {UsesOriginalWeaponDamage:true,WeaponGame:OriginalGame.X1,NativeWeaponIndex:<30} native
-        ?Crusher.Data.Art.OriginalAnimation.Read(0x86EF7D+native.NativeWeaponIndex,true):fallback;
-    internal static void Explode(XSharp.Engine.Entities.Enemies.Enemy source,Vector origin,int drop)
+
+    internal static X1TerrainResult Resolve(CrusherTerrainQuery q, ref byte below, ref byte side, bool mirrored)
     {
-        var engine=BaseEngine.Engine;
-        bool played=engine.PlayCommonSound(XSharp.Engine.Players.CommonAudioAction.EnemyExplosion,OriginalGame.X1,"Crusher part explosion",source.GetType().FullName);
-        if(!played)engine.PlaySound(2,"Enemy Die (1)");
-        if(engine.Entities.Count<Consts.MAX_ENTITIES-1)
-            engine.SpawnExplosion(origin,ExplosionEffectSound.NONE);
-        if(drop!=0)AmenhopperRuntime.Drop(origin,(byte)drop);
+        var r = X1EnemyTerrain.Resolve(q.Moved, unchecked((ushort) q.Previous.X.Floor()), unchecked((ushort) q.Previous.Y.Floor()),
+            q.Upward, 64, q.Airborne, mirrored, q.Head ? new(0, 8, 8, 8, 4) : new(0, -8, 15, 13, 0),
+            p => Tile(new Vector(p.X, p.Y)), below, side);
+        below = r.Below;
+        side = r.Side;
+        return r;
+    }
+    internal static FixedSingle WeaponDamage(Sprite attacker, FixedSingle fallback)
+    {
+        return attacker is INativeWeaponAttack
+        { UsesOriginalWeaponDamage: true, WeaponGame: OriginalGame.X1, NativeWeaponIndex: < 30 } native
+        ? Crusher.Data.Art.OriginalAnimation.Read(0x86EF7D + native.NativeWeaponIndex, true) : fallback;
+    }
+
+    internal static void Explode(XSharp.Engine.Entities.Enemies.Enemy source, Vector origin, int drop)
+    {
+        var engine = BaseEngine.Engine;
+        bool played = engine.PlayCommonSound(XSharp.Engine.Players.CommonAudioAction.EnemyExplosion, OriginalGame.X1, "Crusher part explosion", source.GetType().FullName);
+        if (!played)
+            engine.PlaySound(2, "Enemy Die (1)");
+        if (engine.Entities.Count < Consts.MAX_ENTITIES - 1)
+            engine.SpawnExplosion(origin, ExplosionEffectSound.NONE);
+        if (drop != 0)
+            AmenhopperRuntime.Drop(origin, (byte) drop);
     }
 }

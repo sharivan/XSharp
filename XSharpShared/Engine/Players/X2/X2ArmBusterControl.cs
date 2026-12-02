@@ -18,15 +18,18 @@ public sealed class X2ArmBusterControl
     private byte variant, routine, state, renderClass, patternIndex, patternTimer, trailIndex, damageFlags;
     private short vx, vy;
     private int x, y, previousIntegerX;
-    private bool right, alive, visible;
+    private bool right, visible;
     private NativeAnimation animation = new();
-    public bool Alive => alive;
-    public bool Visible => visible && alive;
-    public bool CanDamage => alive && damageFlags == 0 && routine is 2 or 6;
+    public bool Alive
+    {
+        get; private set;
+    }
+    public bool Visible => visible && Alive;
+    public bool CanDamage => Alive && damageFlags == 0 && routine is 2 or 6;
     public Vector Origin => new(FixedSingle.FromSubpixels(x), FixedSingle.FromSubpixels(y));
     public Vector Velocity => new(FixedSingle.FromSubpixels(vx), FixedSingle.FromSubpixels(-vy));
-    public X2ArmBusterState OriginalState => routine == 0 ? default : new(variant,routine,state,renderClass,patternIndex,patternTimer,
-        trailIndex,damageFlags,animation.Remaining,animation.Flags,animation.Frame,animation.Address);
+    public X2ArmBusterState OriginalState => routine == 0 ? default : new(variant, routine, state, renderClass, patternIndex, patternTimer,
+        trailIndex, damageFlags, animation.Remaining, animation.Flags, animation.Frame, animation.Address);
 
     /// <summary>$01892B reads dx as unsigned, dy as signed; only the native
     /// integer coordinates are written, so the allocated slot keeps its fractions.</summary>
@@ -34,7 +37,7 @@ public sealed class X2ArmBusterControl
     {
         if ((pose & 1) != 0 || pose + 1 >= X2ArmBusterData.GunOffsets.Length)
             throw new ArgumentOutOfRangeException(nameof(pose));
-        int dx = X2ArmBusterData.GunOffsets[pose], dy = (sbyte)X2ArmBusterData.GunOffsets[pose+1];
+        int dx = X2ArmBusterData.GunOffsets[pose], dy = (sbyte) X2ArmBusterData.GunOffsets[pose + 1];
         return new(FixedSingle.FromSubpixels(((player.X.Floor() + (facingRight ? dx : -dx)) << 8) | ((retainedSlot.X.RawValue >> 8) & 255)),
             FixedSingle.FromSubpixels(((player.Y.Floor() + dy) << 8) | ((retainedSlot.Y.RawValue >> 8) & 255)));
     }
@@ -43,119 +46,214 @@ public sealed class X2ArmBusterControl
     {
         get
         {
-            int i = variant == 0 ? 0 : 4; var data = X2ArmBusterData.Hitboxes;
-            int dx = (sbyte)data[i], dy = (sbyte)data[i+1], hx = data[i+2], hy = data[i+3];
-            return new Box((right ? -dx : dx,dy),(-hx,-hy),(hx,hy));
+            int i = variant == 0 ? 0 : 4;
+            var data = X2ArmBusterData.Hitboxes;
+            int dx = (sbyte) data[i], dy = (sbyte) data[i + 1], hx = data[i + 2], hy = data[i + 3];
+            return new Box((right ? -dx : dx, dy), (-hx, -hy), (hx, hy));
         }
     }
 
     public void InitializeCore(bool facingRight, Vector position, int cameraX, int cameraY)
     {
-        Reset(0,facingRight,position); vx = (short)(right ? 512 : -512); renderClass = 4;
-        animation.Set(84,2); visible = InBounds(cameraX,cameraY);
+        Reset(0, facingRight, position);
+        vx = (short) (right ? 512 : -512);
+        renderClass = 4;
+        animation.Set(84, 2);
+        visible = InBounds(cameraX, cameraY);
     }
 
     /// <param name="position">The core's integer position with the child's retained fractions.</param>
     public void InitializeSatellite(byte child, bool facingRight, Vector position, int cameraX, int cameraY)
     {
-        if (child is not (1 or 2)) throw new ArgumentOutOfRangeException(nameof(child));
-        Reset(child,facingRight,position);
+        if (child is not (1 or 2))
+            throw new ArgumentOutOfRangeException(nameof(child));
+        Reset(child, facingRight, position);
         // Both offsets and the pattern velocities are unmirrored in C337..C35B/C432.
-        int i = (child-1)*2;
-        x = Wrap(x + ((sbyte)X2ArmBusterData.Offsets[i] << 8));
-        y = Wrap(y + ((sbyte)X2ArmBusterData.Offsets[i+1] << 8));
-        patternIndex = X2ArmBusterData.Seeds[child]; patternTimer = 1; AdvancePattern();
-        animation.Set(84,1); visible = InBounds(cameraX,cameraY);
+        int i = (child - 1) * 2;
+        x = Wrap(x + ((sbyte) X2ArmBusterData.Offsets[i] << 8));
+        y = Wrap(y + ((sbyte) X2ArmBusterData.Offsets[i + 1] << 8));
+        patternIndex = X2ArmBusterData.Seeds[child];
+        patternTimer = 1;
+        AdvancePattern();
+        animation.Set(84, 1);
+        visible = InBounds(cameraX, cameraY);
     }
 
     private void Reset(byte child, bool facingRight, Vector position)
     {
-        variant = child; right = facingRight; alive = true; routine = 2;
+        variant = child;
+        right = facingRight;
+        Alive = true;
+        routine = 2;
         state = renderClass = patternIndex = patternTimer = trailIndex = damageFlags = 0;
-        vx = vy = 0; x = position.X.RawValue >> 8; y = position.Y.RawValue >> 8; previousIntegerX = x >> 8;
+        vx = vy = 0;
+        x = position.X.RawValue >> 8;
+        y = position.Y.RawValue >> 8;
+        previousIntegerX = x >> 8;
     }
 
     public void Hit(bool lethal)
     {
-        if (!CanDamage) return;
-        routine = lethal ? (byte)6 : (byte)8; damageFlags = 1;
-        if (!lethal) state = 0;
+        if (!CanDamage)
+            return;
+        routine = lethal ? (byte) 6 : (byte) 8;
+        damageFlags = 1;
+        if (!lethal)
+            state = 0;
     }
 
     public void Reflect()
     {
-        if (!CanDamage) return;
-        routine = 4; state = 0; damageFlags = 1;
+        if (!CanDamage)
+            return;
+        routine = 4;
+        state = 0;
+        damageFlags = 1;
     }
 
     public void Step(int cameraX, int cameraY, X2ArmBusterControl parent = null)
     {
-        if (!alive) return;
+        if (!Alive)
+            return;
         previousIntegerX = x >> 8;
-        if (variant == 0) StepCore(cameraX,cameraY); else StepSatellite(cameraX,cameraY,parent);
+        if (variant == 0)
+            StepCore(cameraX, cameraY);
+        else
+            StepSatellite(cameraX, cameraY, parent);
     }
 
     private void StepCore(int cameraX, int cameraY)
     {
-        if (routine == 10) { alive = false; return; }
-        if (routine == 8) { routine = 10; return; }
-        if (routine == 6) { routine = 2; damageFlags = 0; }
+        if (routine == 10)
+        {
+            Alive = false;
+            return;
+        }
+        if (routine == 8)
+        {
+            routine = 10;
+            return;
+        }
+        if (routine == 6)
+        {
+            routine = 2;
+            damageFlags = 0;
+        }
         if (routine == 4)
         {
-            if (state == 0) { state = 1; animation.Set(84,3); }
-            if (animation.Marker) routine = 10;
-            animation.Advance(); visible = InBounds(cameraX,cameraY); return;
+            if (state == 0)
+            {
+                state = 1;
+                animation.Set(84, 3);
+            }
+            if (animation.Marker)
+                routine = 10;
+            animation.Advance();
+            visible = InBounds(cameraX, cameraY);
+            return;
         }
-        if (!visible) { routine = 10; return; }
-        short movement = unchecked((short)(vx + (right ? 64 : -64)));
+        if (!visible)
+        {
+            routine = 10;
+            return;
+        }
+        short movement = unchecked((short) (vx + (right ? 64 : -64)));
         x = Wrap(x + movement);
         // Acceleration/motion happens before the stored speed is capped.
-        vx = (short)System.Math.Clamp((int)movement,-2048,2048);
-        animation.Advance(); visible = InBounds(cameraX,cameraY);
+        vx = (short) System.Math.Clamp((int) movement, -2048, 2048);
+        animation.Advance();
+        visible = InBounds(cameraX, cameraY);
     }
 
     private void StepSatellite(int cameraX, int cameraY, X2ArmBusterControl parent)
     {
         if (routine == 10)
         {
-            if (state == 0) { state = 1; patternTimer = 30; }
-            else { trailIndex = unchecked((byte)(trailIndex+8)); if (--patternTimer == 0) alive = false; }
+            if (state == 0)
+            {
+                state = 1;
+                patternTimer = 30;
+            }
+            else
+            {
+                trailIndex = unchecked((byte) (trailIndex + 8));
+                if (--patternTimer == 0)
+                    Alive = false;
+            }
             return;
         }
-        if (routine == 8) { routine = 10; return; }
-        if (routine == 6) { routine = 2; damageFlags = 0; }
+        if (routine == 8)
+        {
+            routine = 10;
+            return;
+        }
+        if (routine == 6)
+        {
+            routine = 2;
+            damageFlags = 0;
+        }
         if (routine == 4)
         {
-            if (state == 0) state = 1;
-            if (animation.Marker) { routine = 10; state = 0; }
-            animation.Advance(); trailIndex = unchecked((byte)(trailIndex+8));
-            visible = InBounds(cameraX,cameraY); return;
+            if (state == 0)
+                state = 1;
+            if (animation.Marker)
+            {
+                routine = 10;
+                state = 0;
+            }
+            animation.Advance();
+            trailIndex = unchecked((byte) (trailIndex + 8));
+            visible = InBounds(cameraX, cameraY);
+            return;
         }
-        if (!visible) { routine = 10; state = 0; return; }
+        if (!visible)
+        {
+            routine = 10;
+            state = 0;
+            return;
+        }
         if (state == 0)
         {
-            if (parent is { alive: true })
+            if (parent is { Alive: true })
             {
-                AdvancePattern(); x = Wrap(x+vx); y = Wrap(y-vy);
-                x = Wrap(x + (((parent.x >> 8)-parent.previousIntegerX) << 8));
+                AdvancePattern();
+                x = Wrap(x + vx);
+                y = Wrap(y - vy);
+                x = Wrap(x + (((parent.x >> 8) - parent.previousIntegerX) << 8));
             }
-            else { state = 2; vx = (short)(right ? 2048 : -2048); }
+            else
+            {
+                state = 2;
+                vx = (short) (right ? 2048 : -2048);
+            }
         }
-        else x = Wrap(x+vx); // C3DE calls D9E3: horizontal only; VY is retained, not integrated.
-        trailIndex = unchecked((byte)(trailIndex+8)); visible = InBounds(cameraX,cameraY);
+        else
+            x = Wrap(x + vx); // C3DE calls D9E3: horizontal only; VY is retained, not integrated.
+        trailIndex = unchecked((byte) (trailIndex + 8));
+        visible = InBounds(cameraX, cameraY);
     }
 
     private void AdvancePattern()
     {
-        if (--patternTimer != 0) return;
+        if (--patternTimer != 0)
+            return;
         var data = X2ArmBusterData.Pattern;
-        if (data[patternIndex] == 0) patternIndex = 0;
-        patternTimer = data[patternIndex]; renderClass = data[patternIndex+1];
-        vx = unchecked((short)(data[patternIndex+2] | data[patternIndex+3] << 8));
-        vy = unchecked((short)(data[patternIndex+4] | data[patternIndex+5] << 8));
+        if (data[patternIndex] == 0)
+            patternIndex = 0;
+        patternTimer = data[patternIndex];
+        renderClass = data[patternIndex + 1];
+        vx = unchecked((short) (data[patternIndex + 2] | data[patternIndex + 3] << 8));
+        vy = unchecked((short) (data[patternIndex + 4] | data[patternIndex + 5] << 8));
         patternIndex += 6;
     }
-    private bool InBounds(int cameraX,int cameraY) => unchecked((ushort)((x>>8)-cameraX+32))<320 &&
-        unchecked((ushort)((y>>8)-cameraY+16))<256;
-    private static int Wrap(int value) => (value << 8) >> 8;
+    private bool InBounds(int cameraX, int cameraY)
+    {
+        return unchecked((ushort) ((x >> 8) - cameraX + 32)) < 320 &&
+        unchecked((ushort) ((y >> 8) - cameraY + 16)) < 256;
+    }
+
+    private static int Wrap(int value)
+    {
+        return (value << 8) >> 8;
+    }
 }

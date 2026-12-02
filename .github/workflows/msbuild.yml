@@ -4,64 +4,479 @@ on:
   push:
     tags:
       - '*'
-
-env:
-  # Path to the solution file relative to the root of the project.
-  SOLUCTION_FILE_PATH: .
-
-  # Configuration type to build.
-  # You can convert this to a build matrix if you need coverage of multiple configuration types.
-  # https://docs.github.com/actions/learn-github-actions/managing-complex-workflows#using-a-build-matrix
-  BUILD_CONFIGURATION: Release
+    branches:
+      - master
+    # Warm the default-branch audio caches when generation inputs change.
+    # These branch runs never publish a release. Tag pushes ignore path filters.
+    paths:
+      - '.github/workflows/msbuild.yml'
+      - 'AudioExtractor/**'
+      - 'XSharp/Assets/ROMs/*.mmx'
+      - 'tools/Import-NativeAudio.ps1'
+      - 'tools/Test-NativeAudioAssets.ps1'
+      - 'tools/Get-AudioExtractorCore.ps1'
+      - 'tools/Get-AudioEncoder.ps1'
+      - 'global.json'
+      - '**/Directory.Build.props'
+      - '**/Directory.Build.targets'
+      - '**/Directory.Packages.props'
+      - '**/NuGet.Config'
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Existing release tag (for example, v1.0.2)'
+        required: true
+        type: string
 
 permissions:
-  contents: write
-  discussions: write
+  contents: read
+
+concurrency:
+  group: msbuild-${{ inputs.tag || github.ref_name }}
+  cancel-in-progress: false
+
+env:
+  BUILD_CONFIGURATION: Release
+  DEMO_PROJECT: XSharpDemo/XSharpDemo.csproj
+  DEMO_OUTPUT_PATH: XSharpDemo/bin/Release/net9.0-windows7.0
+  SANDBOX_PROJECT: XSharp.LevelSandbox/XSharp.LevelSandbox.csproj
+  SANDBOX_OUTPUT_PATH: XSharp.LevelSandbox/bin/Release/net9.0-windows7.0
+  SANDBOX_LEVELS_PATH: XSharp.LevelSandbox/Assets/Levels
+  RELEASE_TAG: ${{ inputs.tag || github.ref_name }}
+  # Increment this epoch to force regeneration (e.g. after an external tool update).
+  AUDIO_CACHE_EPOCH: v1
 
 jobs:
-  build:
-    name: Release
+  native-audio:
+    name: Native audio (${{ matrix.game }})
+    runs-on: windows-latest
+    timeout-minutes: 90
     strategy:
+      fail-fast: false
       matrix:
-        kind: ['windows']
         include:
-          - kind: windows
-            os: windows-latest
-            target: win-x64
-    runs-on: ${{ matrix.os }}
+          - game: X1
+            rom: XSharp/Assets/ROMs/ShittyDash.mmx
+          - game: X2
+            rom: XSharp/Assets/ROMs/BestGame.mmx
+          - game: X3
+            rom: XSharp/Assets/ROMs/ZeroIsJegue.mmx
+    env:
+      GAME: ${{ matrix.game }}
+      SOURCE_ROM: ${{ matrix.rom }}
+      CACHE_DIR: .xsharp-ci/native-audio/${{ matrix.game }}
 
     steps:
-    - name: Checkout
-      uses: actions/checkout@v3
+      - name: Validate release tag
+        if: github.ref_type == 'tag' || github.event_name == 'workflow_dispatch'
+        shell: pwsh
+        run: |
+          if ($env:RELEASE_TAG -cnotmatch '^[A-Za-z0-9][A-Za-z0-9._-]*$') {
+            throw 'Use an existing tag with a filename-safe name.'
+          }
 
-    - name: Add MSBuild to PATH
-      uses: microsoft/setup-msbuild@v1.0.2
-      with:
-        msbuild-architecture: x64
+      - name: Checkout source
+        uses: actions/checkout@v7.0.1
+        with:
+          ref: ${{ github.event_name == 'workflow_dispatch' && format('refs/tags/{0}', inputs.tag) || github.sha }}
+          persist-credentials: false
 
-    - name: Restore NuGet packages
-      working-directory: ${{env.GITHUB_WORKSPACE}}
-      run: nuget restore ${{env.SOLUCTION_FILE_PATH}}
+      - name: Check generation inputs
+        id: inputs
+        shell: pwsh
+        env:
+          SOURCE_HASH: ${{ hashFiles('AudioExtractor/**/*.cs', 'AudioExtractor/**/*.csproj', 'AudioExtractor/Data/**', 'tools/Import-NativeAudio.ps1', 'tools/Test-NativeAudioAssets.ps1', 'tools/Get-AudioExtractorCore.ps1', 'tools/Get-AudioEncoder.ps1', 'global.json', '**/Directory.Build.props', '**/Directory.Build.targets', '**/Directory.Packages.props', '**/NuGet.Config') }}
+          ROM_HASH: ${{ hashFiles(matrix.rom) }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          if ($env:SOURCE_HASH -notmatch '^[0-9a-f]{64}$' -or
+              $env:ROM_HASH -notmatch '^[0-9a-f]{64}$') {
+            throw 'Cannot compute audio cache key: generation inputs are missing.'
+          }
+          if (-not (Test-Path -LiteralPath $env:SOURCE_ROM -PathType Leaf)) {
+            throw "Missing ROM: $env:SOURCE_ROM"
+          }
+          foreach ($path in 'AudioExtractor/AudioExtractor.csproj',
+              'tools/Import-NativeAudio.ps1', 'tools/Test-NativeAudioAssets.ps1',
+              'tools/Get-AudioExtractorCore.ps1', 'tools/Get-AudioEncoder.ps1') {
+            if (-not (Test-Path -LiteralPath $path -PathType Leaf)) {
+              throw "Missing generation tool: $path"
+            }
+          }
+          $key = "native-audio-${env:AUDIO_CACHE_EPOCH}-windows-x64-${env:GAME}-flac-m1800-s15-${env:SOURCE_HASH}-${env:ROM_HASH}"
+          "key=$key" >> $env:GITHUB_OUTPUT
 
-    - name: Build
-      working-directory: ${{env.GITHUB_WORKSPACE}}
-      # Add additional options to the MSBuild command line here (like platform or verbosity level).
-      # See https://docs.microsoft.com/visualstudio/msbuild/msbuild-command-line-reference
-      run: msbuild /m /p:AllowUnsafeBlocks=true /p:Configuration=${{env.BUILD_CONFIGURATION}} /verbosity:minimal /p:NoWarn=1591 ${{env.SOLUCTION_FILE_PATH}}
-      
-    - name: Upload Build as Artifact
-      uses: actions/upload-artifact@v3
-      with:
-        name: XSharpDemo_Release
-        path: XSharpDemo\bin\Release\net7.0-windows
-        
-    - name: Pack Build
-      run: 7z a "XSharp-${{ github.ref_name }}.zip" .\XSharpDemo\bin\Release\net7.0-windows\*
-        
-    - name: Publish
-      uses: softprops/action-gh-release@v1
-      with:
-        files: |
-          XSharp-${{ github.ref_name }}.zip
-      env:
-        GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      # Exact keys only: never reuse audio made from another ROM or extractor.
+      - name: Restore validated audio cache
+        id: audio-cache
+        uses: actions/cache/restore@v6.1.0
+        with:
+          path: ${{ env.CACHE_DIR }}
+          key: ${{ steps.inputs.outputs.key }}
+
+      - name: Regenerate and validate audio on cache miss
+        if: steps.audio-cache.outputs.cache-hit != 'true'
+        shell: pwsh
+        env:
+          AUDIO_KEY: ${{ steps.inputs.outputs.key }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $cacheDir = [IO.Path]::GetFullPath($env:CACHE_DIR)
+          $assets = Join-Path $cacheDir 'assets'
+          if (Test-Path -LiteralPath $cacheDir) {
+            throw 'Unexpected existing cache directory on cache miss.'
+          }
+          $romRoot = Join-Path $env:GITHUB_WORKSPACE 'XSharp/Assets/ROMs'
+          $roms = @{
+            X1 = (Join-Path $romRoot 'ShittyDash.mmx')
+            X2 = (Join-Path $romRoot 'BestGame.mmx')
+            X3 = (Join-Path $romRoot 'ZeroIsJegue.mmx')
+          }
+          # The extractor reads the binary contents, not the .mmx extension.
+          dotnet build ./AudioExtractor/AudioExtractor.csproj -c Release --nologo
+          if ($LASTEXITCODE -ne 0) { throw 'AudioExtractor build failed.' }
+          $extractor = Join-Path $env:GITHUB_WORKSPACE 'AudioExtractor/bin/Release/net9.0/XSharp.Tools.Audio.dll'
+          $catalogText = & dotnet $extractor --rom $roms[$env:GAME] --catalog
+          if ($LASTEXITCODE -ne 0) { throw "Unsupported ROM for $env:GAME." }
+          $catalog = ($catalogText -join "`n") | ConvertFrom-Json
+          if ($catalog.Game -cne $env:GAME.ToLowerInvariant()) {
+            throw "Expected $env:GAME but found $($catalog.Game)."
+          }
+          Write-Host "$env:GAME ROM validated: $($catalog.RomSha1)"
+
+          $work = Join-Path $env:RUNNER_TEMP ('xsharp-audio-' + [guid]::NewGuid().ToString('N'))
+          $generated = Join-Path $work 'generated'
+          $coreDir = Join-Path $work 'core'
+          $ffmpegDir = Join-Path $work 'ffmpeg'
+          New-Item -ItemType Directory -Path $work -Force | Out-Null
+          try {
+            & ./tools/Get-AudioExtractorCore.ps1 -Destination $coreDir
+            & ./tools/Get-AudioEncoder.ps1 -Destination $ffmpegDir
+            $core = Join-Path $coreDir 'snes9x_libretro.dll'
+            $ffmpegFile = Get-ChildItem -LiteralPath $ffmpegDir -File -Filter ffmpeg.exe -Recurse |
+              Select-Object -First 1
+            if (-not $ffmpegFile -or -not (Test-Path -LiteralPath $core -PathType Leaf)) {
+              throw 'Could not provision the Snes9x core or FFmpeg.'
+            }
+            $ffmpeg = $ffmpegFile.FullName
+            $import = @{
+              X1Rom = $roms['X1']
+              X2Rom = $roms['X2']
+              X3Rom = $roms['X3']
+              OnlyGame = $env:GAME
+              Core = $core
+              Output = $generated
+              Format = 'flac'
+              MusicSeconds = 1800
+              EffectSeconds = 15
+              Ffmpeg = $ffmpeg
+              NoBuild = $true
+            }
+            & ./tools/Import-NativeAudio.ps1 @import
+            & ./tools/Test-NativeAudioAssets.ps1 -Root $generated -OnlyGame $env:GAME -Ffmpeg $ffmpeg
+
+            # Only the fully verified game directory is cached. Keep the
+            # verifier receipt outside the assets to avoid shipping it.
+            $gameRoot = Join-Path $generated $env:GAME
+            foreach ($manifest in 'source-catalog.json', 'Sfx/context-aliases.json',
+                'Sfx/Common/manifest.json', 'Music/manifest.json') {
+              if (-not (Test-Path -LiteralPath (Join-Path $gameRoot $manifest) -PathType Leaf)) {
+                throw "Missing generated manifest: $env:GAME/$manifest"
+              }
+            }
+            New-Item -ItemType Directory -Path $cacheDir -Force | Out-Null
+            Move-Item -LiteralPath $gameRoot -Destination $assets
+            $files = @(Get-ChildItem -LiteralPath $assets -File -Recurse -Force | Sort-Object FullName)
+            if ($files.Count -eq 0) { throw 'No generated files.' }
+            $inventory = @($files | ForEach-Object {
+              [ordered]@{
+                path = [IO.Path]::GetRelativePath($assets, $_.FullName).Replace('\', '/')
+                sha256 = (Get-FileHash -LiteralPath $_.FullName -Algorithm SHA256).Hash
+              }
+            })
+            $receipt = [ordered]@{
+              schema = 1
+              key = $env:AUDIO_KEY
+              game = $env:GAME
+              romSha1 = $catalog.RomSha1
+              coreSha256 = (Get-FileHash -LiteralPath $core -Algorithm SHA256).Hash
+              ffmpegSha256 = (Get-FileHash -LiteralPath $ffmpeg -Algorithm SHA256).Hash
+              files = $inventory
+            }
+            $receipt | ConvertTo-Json -Depth 8 | Set-Content -LiteralPath (Join-Path $cacheDir 'verified.json') -Encoding utf8
+          } finally {
+            Remove-Item -LiteralPath $work -Recurse -Force -ErrorAction SilentlyContinue
+          }
+
+      - name: Verify cached or generated files
+        shell: pwsh
+        env:
+          AUDIO_KEY: ${{ steps.inputs.outputs.key }}
+          CACHE_HIT: ${{ steps.audio-cache.outputs.cache-hit }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $cacheDir = [IO.Path]::GetFullPath($env:CACHE_DIR)
+          $assets = Join-Path $cacheDir 'assets'
+          $receiptPath = Join-Path $cacheDir 'verified.json'
+          if (-not (Test-Path -LiteralPath $receiptPath -PathType Leaf)) {
+            throw 'Audio cache has no verification receipt. Delete the affected cache or increment AUDIO_CACHE_EPOCH.'
+          }
+          $receipt = Get-Content -LiteralPath $receiptPath -Raw | ConvertFrom-Json
+          if ($receipt.schema -ne 1 -or $receipt.key -cne $env:AUDIO_KEY -or $receipt.game -cne $env:GAME) {
+            throw 'Audio cache receipt does not match the generation inputs.'
+          }
+          foreach ($manifest in 'source-catalog.json', 'Sfx/context-aliases.json',
+              'Sfx/Common/manifest.json', 'Music/manifest.json') {
+            if (-not (Test-Path -LiteralPath (Join-Path $assets $manifest) -PathType Leaf)) {
+              throw "Missing audio manifest: $env:GAME/$manifest"
+            }
+          }
+          $files = @(Get-ChildItem -LiteralPath $assets -File -Recurse -Force)
+          $expected = @{}
+          foreach ($item in $receipt.files) {
+            if ($expected.ContainsKey($item.path)) { throw 'Duplicate file in audio receipt.' }
+            $expected[$item.path] = $item.sha256
+          }
+          if ($files.Count -eq 0 -or $files.Count -ne $expected.Count) {
+            throw 'Audio cache file count mismatch.'
+          }
+          foreach ($file in $files) {
+            $relative = [IO.Path]::GetRelativePath($assets, $file.FullName).Replace('\', '/')
+            if (-not $expected.ContainsKey($relative) -or
+                (Get-FileHash -LiteralPath $file.FullName -Algorithm SHA256).Hash -ne $expected[$relative]) {
+              throw "Audio cache checksum mismatch: $env:GAME/$relative"
+            }
+          }
+          if ($env:CACHE_HIT -eq 'true') {
+            Write-Host "Cache hit: $env:GAME; validated $($files.Count) files without extracting audio."
+          } else {
+            Write-Host "Fresh extraction: $env:GAME; validated $($files.Count) files."
+          }
+
+      # Save immediately, not as a post-job hook. Later failures must not
+      # discard an already completed, verified audio collection.
+      - name: Save validated audio cache
+        if: steps.audio-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v6.1.0
+        with:
+          path: ${{ env.CACHE_DIR }}
+          key: ${{ steps.inputs.outputs.key }}
+
+      # Default-branch pushes only warm the cache. Release runs transfer the
+      # three collections to the build job via separate, short-lived artifacts.
+      - name: Transfer validated audio to release job
+        if: github.ref_type == 'tag' || github.event_name == 'workflow_dispatch'
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: native-audio-${{ matrix.game }}
+          path: ${{ env.CACHE_DIR }}/assets
+          if-no-files-found: error
+          include-hidden-files: true
+          compression-level: 0
+          retention-days: 3
+          overwrite: true
+
+  build:
+    name: Release XSharpDemo and LevelSandbox (windows)
+    needs: native-audio
+    if: github.ref_type == 'tag' || github.event_name == 'workflow_dispatch'
+    runs-on: windows-latest
+    timeout-minutes: 45
+    permissions:
+      contents: write
+
+    steps:
+      - name: Checkout release source
+        uses: actions/checkout@v7.0.1
+        with:
+          ref: ${{ github.event_name == 'workflow_dispatch' && format('refs/tags/{0}', inputs.tag) || github.sha }}
+          persist-credentials: false
+
+      - name: Restore X1 audio
+        uses: actions/download-artifact@v8.0.2
+        with:
+          name: native-audio-X1
+          path: XSharp/Assets/Sounds/Native/X1
+          digest-mismatch: error
+
+      - name: Restore X2 audio
+        uses: actions/download-artifact@v8.0.2
+        with:
+          name: native-audio-X2
+          path: XSharp/Assets/Sounds/Native/X2
+          digest-mismatch: error
+
+      - name: Restore X3 audio
+        uses: actions/download-artifact@v8.0.2
+        with:
+          name: native-audio-X3
+          path: XSharp/Assets/Sounds/Native/X3
+          digest-mismatch: error
+
+      - name: Verify inputs before building
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          dotnet --info
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          foreach ($project in $env:DEMO_PROJECT, $env:SANDBOX_PROJECT) {
+            if (-not (Test-Path -LiteralPath $project -PathType Leaf)) {
+              throw "Missing release project: $project"
+            }
+          }
+          $catalogPath = Join-Path $env:SANDBOX_LEVELS_PATH 'catalog.json'
+          if (-not (Test-Path -LiteralPath $catalogPath -PathType Leaf)) {
+            throw "Missing LevelSandbox level catalog: $catalogPath"
+          }
+          $catalog = Get-Content -LiteralPath $catalogPath -Raw | ConvertFrom-Json
+          if ($catalog.schema -ne 1 -or @($catalog.levels).Count -eq 0) {
+            throw 'Invalid or empty LevelSandbox level catalog.'
+          }
+          foreach ($game in 'X1', 'X2', 'X3') {
+            if (@($catalog.levels | Where-Object { $_.game -eq $game }).Count -eq 0) {
+              throw "No LevelSandbox levels listed for $game."
+            }
+          }
+          foreach ($level in $catalog.levels) {
+            $relative = [string]$level.asset
+            if ($relative -cnotmatch '^X[123]/[^/\\]+\.xlevel$') {
+              throw "Invalid LevelSandbox level asset path: $relative"
+            }
+            $path = Join-Path $env:SANDBOX_LEVELS_PATH $relative
+            if (-not (Test-Path -LiteralPath $path -PathType Leaf)) {
+              throw "Missing LevelSandbox source level: $path"
+            }
+          }
+          Write-Host "LevelSandbox source catalog: $(@($catalog.levels).Count) levels."
+          foreach ($game in 'X1', 'X2', 'X3') {
+            foreach ($manifest in 'source-catalog.json', 'Sfx/context-aliases.json',
+                'Sfx/Common/manifest.json', 'Music/manifest.json') {
+              $path = "XSharp/Assets/Sounds/Native/$game/$manifest"
+              if (-not (Test-Path -LiteralPath $path -PathType Leaf)) {
+                throw "Missing restored audio manifest: $path"
+              }
+            }
+          }
+
+      # Build the executable project and its transitive ProjectReferences.
+      # XSharp.sln excludes the three asset projects from its Build.0 entries.
+      - name: Restore and build XSharpDemo and dependencies
+        shell: pwsh
+        run: |
+          dotnet msbuild $env:DEMO_PROJECT /restore /m /p:BuildProjectReferences=true /p:AllowUnsafeBlocks=true "/p:Configuration=$env:BUILD_CONFIGURATION" /verbosity:minimal /p:NoWarn=1591
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      # Build on the same runner, reusing the restored audio, NuGet packages
+      # and common project outputs. Do not build the whole solution.
+      - name: Restore and build LevelSandbox and dependencies
+        shell: pwsh
+        run: |
+          dotnet msbuild $env:SANDBOX_PROJECT /restore /m /p:BuildProjectReferences=true /p:AllowUnsafeBlocks=true "/p:Configuration=$env:BUILD_CONFIGURATION" /verbosity:minimal /p:NoWarn=1591
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Verify and pack both builds
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $packages = @(
+            @{
+              Name = 'XSharpDemo'
+              Output = $env:DEMO_OUTPUT_PATH
+              Archive = "XSharp-$env:RELEASE_TAG.zip"
+            },
+            @{
+              Name = 'XSharp.LevelSandbox'
+              Output = $env:SANDBOX_OUTPUT_PATH
+              Archive = "XSharp-LevelSandbox-$env:RELEASE_TAG.zip"
+            }
+          )
+          foreach ($package in $packages) {
+            $name = $package.Name
+            $output = $package.Output
+            foreach ($file in "$name.exe", "$name.dll", "$name.deps.json",
+                "$name.runtimeconfig.json", 'XSharp.Assets.X1.dll',
+                'XSharp.Assets.X2.dll', 'XSharp.Assets.X3.dll', 'XSharp.Assets.X1.Menus.dll') {
+              $path = Join-Path $output $file
+              if (-not (Test-Path -LiteralPath $path -PathType Leaf)) {
+                throw "Missing release file: $path"
+              }
+            }
+            foreach ($game in 'X1', 'X2', 'X3') {
+              foreach ($manifest in 'source-catalog.json', 'Sfx/context-aliases.json',
+                  'Sfx/Common/manifest.json', 'Music/manifest.json') {
+                $path = Join-Path $output "Assets/Sounds/Native/$game/$manifest"
+                if (-not (Test-Path -LiteralPath $path -PathType Leaf)) {
+                  throw "Missing packaged audio manifest: $path"
+                }
+              }
+            }
+            $romNames = @('ShittyDash.mmx', 'BestGame.mmx', 'ZeroIsJegue.mmx')
+            $originalRoms = @(Get-ChildItem -LiteralPath $output -File -Recurse -Force |
+              Where-Object { $_.Name -in $romNames })
+            if ($originalRoms.Count -gt 0) {
+              throw "Original ROMs must not be included in the $name binary release."
+            }
+
+            # Sandbox levels are already versioned, not regenerated. Check that
+            # the entire catalog and each listed .xlevel were copied unchanged.
+            if ($name -eq 'XSharp.LevelSandbox') {
+              $levelRoot = Join-Path $output 'Assets/Levels'
+              $sourceCatalog = Join-Path $env:SANDBOX_LEVELS_PATH 'catalog.json'
+              $outputCatalog = Join-Path $levelRoot 'catalog.json'
+              if (-not (Test-Path -LiteralPath $outputCatalog -PathType Leaf)) {
+                throw "Missing packaged LevelSandbox catalog: $outputCatalog"
+              }
+              if ((Get-FileHash -LiteralPath $sourceCatalog -Algorithm SHA256).Hash -ne
+                  (Get-FileHash -LiteralPath $outputCatalog -Algorithm SHA256).Hash) {
+                throw 'Packaged LevelSandbox catalog differs from the source catalog.'
+              }
+              $catalog = Get-Content -LiteralPath $sourceCatalog -Raw | ConvertFrom-Json
+              foreach ($level in $catalog.levels) {
+                $source = Join-Path $env:SANDBOX_LEVELS_PATH $level.asset
+                $destination = Join-Path $levelRoot $level.asset
+                if (-not (Test-Path -LiteralPath $destination -PathType Leaf)) {
+                  throw "Missing packaged LevelSandbox level: $destination"
+                }
+                if ((Get-FileHash -LiteralPath $source -Algorithm SHA256).Hash -ne
+                    (Get-FileHash -LiteralPath $destination -Algorithm SHA256).Hash) {
+                  throw "Packaged LevelSandbox level differs from source: $($level.asset)"
+                }
+              }
+              Write-Host "Verified $(@($catalog.levels).Count) LevelSandbox level files."
+            }
+
+            $archive = $package.Archive
+            # FLAC and embedded audio already compress well; favor speed.
+            & 7z a -tzip -mx=1 $archive "$output/*"
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            & 7z t $archive
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          }
+
+      - name: Upload XSharpDemo ZIP as artifact
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: XSharpDemo_Release
+          path: XSharp-${{ env.RELEASE_TAG }}.zip
+          if-no-files-found: error
+          compression-level: 0
+          overwrite: true
+
+      - name: Upload LevelSandbox ZIP as artifact
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: XSharpLevelSandbox_Release
+          path: XSharp-LevelSandbox-${{ env.RELEASE_TAG }}.zip
+          if-no-files-found: error
+          compression-level: 0
+          overwrite: true
+
+      # Publish both independent Windows distributions under the same tag.
+      - name: Publish release
+        uses: softprops/action-gh-release@v3.0.4
+        with:
+          tag_name: ${{ env.RELEASE_TAG }}
+          files: |
+            XSharp-${{ env.RELEASE_TAG }}.zip
+            XSharp-LevelSandbox-${{ env.RELEASE_TAG }}.zip
+          fail_on_unmatched_files: true

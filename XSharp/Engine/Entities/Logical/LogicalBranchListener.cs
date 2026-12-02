@@ -1,11 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-using XSharp.Engine.Entities.Enemies.Bosses.Vile;
-
-namespace XSharp.Engine.Entities.Logical;
+﻿namespace XSharp.Engine.Entities.Logical;
 
 public delegate void LogicalBranchListenerEvent(LogicalBranchListener source);
 
@@ -21,96 +14,112 @@ public class LogicalBranchListener : LogicalEntity
     [Output]
     public event LogicalBranchListenerEvent OnMixed;
 
+    [Property]
     public LogicalBranch Branch01
     {
         get;
         set;
     }
 
+    [Property]
     public LogicalBranch Branch02
     {
         get;
         set;
     }
 
+    [Property]
     public LogicalBranch Branch03
     {
         get;
         set;
     }
 
+    [Property]
     public LogicalBranch Branch04
     {
         get;
         set;
     }
 
+    [Property]
     public LogicalBranch Branch05
     {
         get;
         set;
     }
 
+    [Property]
     public LogicalBranch Branch06
     {
         get;
         set;
     }
 
+    [Property]
     public LogicalBranch Branch07
     {
         get;
         set;
     }
 
+    [Property]
     public LogicalBranch Branch08
     {
         get;
         set;
     }
 
+    [Property]
     public LogicalBranch Branch09
     {
         get;
         set;
     }
 
+    [Property]
     public LogicalBranch Branch10
     {
         get;
         set;
     }
 
+    [Property]
     public LogicalBranch Branch11
     {
         get;
         set;
     }
 
+    [Property]
     public LogicalBranch Branch12
     {
         get;
         set;
     }
 
+    [Property]
     public LogicalBranch Branch13
     {
         get;
         set;
     }
 
+    [Property]
     public LogicalBranch Branch14
     {
         get;
         set;
     }
 
+    [Property]
     public LogicalBranch Branch15
     {
         get;
         set;
     }
 
+    [Property]
     public LogicalBranch Branch16
     {
         get;

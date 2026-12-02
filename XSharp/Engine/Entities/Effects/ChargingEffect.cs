@@ -1,5 +1,5 @@
-using XSharp.Engine.Graphics;
 using XSharp.Engine.Content;
+using XSharp.Engine.Graphics;
 using XSharp.Engine.Players;
 using XSharp.Graphics;
 
@@ -97,37 +97,43 @@ public class ChargingEffect : SpriteEffect
     }
     #endregion
 
-    private int level;
 
     private bool soundPlayed;
 
     private EntityReference<Player> charger;
     [XSharp.Serialization.NotSerializable]
-    private XSharp.Engine.Content.OriginalGame? chargeSoundGame;
-    [XSharp.Serialization.NotSerializable]
     private bool chargeSoundCaptured;
-    private OriginalGame? SoundGame => chargeSoundCaptured ? chargeSoundGame : Charger?.NativeChargeSoundGame;
+    [field: XSharp.Serialization.NotSerializable]
+    private OriginalGame? SoundGame
+    {
+        get => chargeSoundCaptured ? field : Charger?.NativeChargeSoundGame;
+        set;
+    }
     private OriginalGame? NativeGame => SoundGame;
     public override bool InitializeInCurrentUpdate => Charger?.UsesNativeCharge == true || Charger?.UsesX1Charge == true;
     internal byte NativeParticleImage => NativeChargeParticles.Image(FrameCounter);
-    internal int NativeParticleStage => level;
+    internal int NativeParticleStage
+    {
+        get; private set;
+    }
 
     internal void UpdateNativePresentation()
     {
-        if (NativeGame is not {} game) return;
-        level = game == OriginalGame.X1 ? NativeChargeParticles.StageX1(level,Charger.X1BusterChargeState)
-            : NativeChargeParticles.Stage(game, level, Charger.NativeBusterChargeState);
+        if (NativeGame is not { } game)
+            return;
+        NativeParticleStage = game == OriginalGame.X1 ? NativeChargeParticles.StageX1(NativeParticleStage, Charger.X1BusterChargeState)
+            : NativeChargeParticles.Stage(game, NativeParticleStage, Charger.NativeBusterChargeState);
         PaletteName = null; // The source sprites carry their own RGBA palettes.
         Animating = false; // Native presentation reads simulation age, never the render clock.
     }
 
     protected override void RenderAnimation(IRenderTarget target, Animation animation)
     {
-        if (NativeGame is {} game)
+        if (NativeGame is { } game)
         {
-            if (level > 0 && (game == OriginalGame.X1 ? Charger.X1BusterChargeState.Phase : Charger.NativeBusterChargeState.Phase) >= 4)
+            if (NativeParticleStage > 0 && (game == OriginalGame.X1 ? Charger.X1BusterChargeState.Phase : Charger.NativeBusterChargeState.Phase) >= 4)
                 animation.Render(target, Engine.GetSpriteSheetByName(game + " Native Charge Particles")
-                    .GetFrame((level - 1) * NativeChargeParticles.Images + NativeParticleImage));
+                    .GetFrame((NativeParticleStage - 1) * NativeChargeParticles.Images + NativeParticleImage));
             return;
         }
         base.RenderAnimation(target, animation);
@@ -149,15 +155,16 @@ public class ChargingEffect : SpriteEffect
 
     public int Level
     {
-        get => level;
+        get => NativeParticleStage;
 
         set
         {
             if (value is < 1 or > 2)
                 return;
 
-            level = value;
-            if (CurrentAnimation != null) CurrentAnimationIndex = level - 1;
+            NativeParticleStage = value;
+            if (CurrentAnimation != null)
+                CurrentAnimationIndex = NativeParticleStage - 1;
         }
     }
 
@@ -177,11 +184,13 @@ public class ChargingEffect : SpriteEffect
         Parent = Charger;
         Direction = Charger.Direction;
 
-        chargeSoundGame = Charger.NativeChargeSoundGame;
+        SoundGame = Charger.NativeChargeSoundGame;
         chargeSoundCaptured = true;
 
-        if (NativeGame.HasValue) UpdateNativePresentation();
-        else Level = level is 1 or 2 ? level : 1;
+        if (NativeGame.HasValue)
+            UpdateNativePresentation();
+        else
+            Level = NativeParticleStage is 1 or 2 ? NativeParticleStage : 1;
     }
 
     protected override void OnThink()
@@ -209,9 +218,10 @@ public class ChargingEffect : SpriteEffect
     protected override void OnDeath()
     {
         var sourceGame = SoundGame;
-        if (sourceGame is {} game)
+        if (sourceGame is { } game)
             Engine.StopNativeChargeSound(game);
-        else Engine.StopSound(2, "X Charge");
+        else
+            Engine.StopSound(2, "X Charge");
         base.OnDeath();
     }
 }

@@ -8,9 +8,17 @@ namespace XSharp.RomCompatibility;
 /// Neither production demo references this assembly.</summary>
 public static class Registration
 {
-    public static void Enable() => BaseEngine.RomRuntimeFactory ??= () => new MMXCoreLoader();
+    public static void Enable()
+    {
+        BaseEngine.RomRuntimeFactory ??= () => new MMXCoreLoader();
+    }
+
     // This assembly is an explicit research opt-in; production hosts never reference it.
 #pragma warning disable CA2255
-    [ModuleInitializer] internal static void RegisterResearchCompatibility() => Enable();
+    [ModuleInitializer]
+    internal static void RegisterResearchCompatibility()
+    {
+        Enable();
+    }
 #pragma warning restore CA2255
 }

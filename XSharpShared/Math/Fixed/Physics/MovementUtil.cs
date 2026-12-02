@@ -1,5 +1,4 @@
-﻿using XSharp.Math.Fixed;
-using XSharp.Math.Fixed.Geometry;
+﻿using XSharp.Math.Fixed.Geometry;
 
 namespace XSharp.Math.Fixed.Physics;
 

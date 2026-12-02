@@ -9,7 +9,13 @@ namespace XSharp.Tests;
 public sealed class GulpferSourceTests
 {
     private sealed class SourceRomFactAttribute : FactAttribute
-    { public SourceRomFactAttribute() { if (!File.Exists(Environment.GetEnvironmentVariable("XSHARP_TEST_ROM_X1"))) Skip = "Set XSHARP_TEST_ROM_X1 to the pinned source."; } }
+    {
+        public SourceRomFactAttribute()
+        {
+            if (!File.Exists(Environment.GetEnvironmentVariable("XSHARP_TEST_ROM_X1")))
+                Skip = "Set XSHARP_TEST_ROM_X1 to the pinned source.";
+        }
+    }
     [SourceRomFact]
     public void PreparedCaptureScriptsAndDataMatchThePinnedSource()
     {
@@ -19,7 +25,8 @@ public sealed class GulpferSourceTests
         foreach (var span in source.RootElement.GetProperty("spans").EnumerateArray())
             Assert.Equal(span.GetProperty("sha256").GetString(), Convert.ToHexString(SHA256.HashData(rom.Read(
                 Convert.ToInt32(span.GetProperty("address").GetString(), 16), span.GetProperty("length").GetInt32()))));
-        foreach (var segment in Gulpfer.Data.Art.OriginalAnimation.Segments) Assert.Equal(rom.Read(segment.Address, segment.Bytes.Length), segment.Bytes);
+        foreach (var segment in Gulpfer.Data.Art.OriginalAnimation.Segments)
+            Assert.Equal(rom.Read(segment.Address, segment.Bytes.Length), segment.Bytes);
         var expected = NativeAnimationExtractor.Extract(rom, 0x2A, 8);
         Assert.Equal(expected.Table, Gulpfer.Data.Art.OriginalAnimation.Table);
         foreach (var segment in expected.Segments)

@@ -29,37 +29,50 @@
 
 ## Codex attribution
 
-Keep the user's configured Git author and committer identities. For every commit
-created by Codex, including non-fast-forward merges, append these trailers once:
+For every new commit created by Codex, including non-fast-forward merges, set
+Git's actual author name to `Codex` and author email to `noreply@openai.com`.
+Do not merely add a message trailer or identify the user as the author. Preserve
+the user's configured Git author and committer identities; override the author
+for the individual commit, not repository or global Git configuration.
+
+End each Codex-created commit message with exactly one of these two blocks.
+For work requested through the user's Personal account:
 
 ```text
-Co-authored-by: Codex <noreply@openai.com>
+Authored-by: Codex <noreply@openai.com>
 Codex-Account: personal
 ```
 
-Replace `personal` with `business` when the user confirms that the work was done
-through their Business account. These are account categories, not email addresses
-or organization names. Preserve any other coauthor trailers.
+For work requested through the user's Business account:
+
+```text
+Authored-by: Codex <noreply@openai.com>
+Codex-Account: business
+```
+
+Use the exact spelling `Authored-by`, not `Co-authored-by` for Codex. Separate
+the block from the preceding message with a blank line, keep its two lines
+consecutive, and place no content after them. Preserve unrelated coauthor
+trailers above the block. Fast-forward merges do not create a commit.
 
 At each resumption and before creating commits, query the active Codex host's
-account metadata when available. In this desktop app,
+account metadata when available. In the desktop app,
 `mcp__codex_app.get_usage_limits` exposes `planType` in its rate-limit result.
-Use `business` for the recognized `team` / `business` plans and `personal` for
+Use `business` for recognized `team` / `business` plans and `personal` for
 recognized individual plans such as `free`, `go`, `plus` and `pro`. Never infer
 the category from quota percentages, the model, Git identity or repository owner.
-If the result is missing, conflicting or an unclassified plan, use an explicit
+If metadata is unavailable, conflicting or unclassified, use an explicit
 confirmation from the current chat; ask only if neither source establishes the
 category. Do not assume a previous chat's account applies to a new chat.
 Do not read or store authentication tokens, account IDs, email addresses or other
 private account details for this purpose. Only the category belongs in commits.
 
-The user confirmed on 2026-11-25 that this existing chat and all its previous work
-up to the pause used their personal account. On resuming the same chat, the user
-explicitly switched to their GPT Business account. Use `Codex-Account: business`
-for commits created after that resumption. Keep the earlier personal-account
-trailers unchanged. These confirmations do not establish the account used by a
-different chat.
+Before creating a commit, ensure the Git operation supports setting the actual
+author. If it does not, do not create a noncompliant commit; report the blocker.
+After committing, verify the actual author and final two message lines with
+`git log -1 --format='%an <%ae>%n%B'`.
 
-Do not add Codex attribution to commits made solely by the user. Future history
-rewrites require explicit user authorization. See
-`docs/development/commit-attribution.md` for examples and the completed local audit.
+Do not add Codex attribution to commits made solely by the user. This policy
+supersedes the previous coauthor convention for future Codex commits. Preserve
+historical commits unless the user explicitly authorizes a history rewrite. See
+`docs/development/commit-attribution.md` for examples and historical audit records.

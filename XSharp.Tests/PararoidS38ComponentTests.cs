@@ -1,13 +1,12 @@
-using XSharp.Enemies.X2;
-using XSharp.Math.Fixed;
-using Xunit;
 using System.Reflection;
+using XSharp.Enemies.Common;
+using XSharp.Enemies.X2;
 using XSharp.Engine;
-using XSharp.Engine.Entities;
 using XSharp.Engine.Entities.Enemies;
 using XSharp.Engine.Graphics;
-using XSharp.Enemies.Common;
+using XSharp.Math.Fixed;
 using XSharp.Math.Fixed.Geometry;
+using Xunit;
 
 namespace XSharp.Tests;
 
@@ -61,7 +60,7 @@ public sealed class PararoidS38ComponentTests
             int cursor = ((row[21] - (subtype == 0x84 ? 0 : subtype >= 6 ? 8 : 4)) & 15) / 4;
             if (previousTick != row[1])
                 motion.Advance(subtype == 0x84 ? (parent[8] >> 8, parent[9] >> 8) :
-                    (row[22 + cursor * 2], row[23 + cursor * 2]), (byte)pose, pose != previousPose);
+                    (row[22 + cursor * 2], row[23 + cursor * 2]), (byte) pose, pose != previousPose);
             int[] expected = [row[8], row[9], row[6], row[14], row[15], row[16] & 127, row[17]];
             int[] actual = [motion.Origin.X.RawValue >> 8, motion.Origin.Y.RawValue >> 8,
                 motion.State, motion.Animation.ScriptAddress, motion.Animation.Remaining, motion.Animation.Frame, motion.Animation.Flags];
@@ -96,7 +95,9 @@ public partial class CommonEnemyIntegrationTests
         sheets.Add(sheet);
         var limb = engine.Entities.Create<PararoidS38Limb>().Target;
         limb.Motion = new(subtype, (100, 100));
-        limb.Spawn(); limb.NotifySpawn(); limb.PostSpawn();
+        limb.Spawn();
+        limb.NotifySpawn();
+        limb.PostSpawn();
         limb.Direction = Direction.LEFT;
         Assert.Equal(width, limb.Hitbox.Width.Floor());
         Assert.Equal(height, limb.Hitbox.Height.Floor());
@@ -104,7 +105,8 @@ public partial class CommonEnemyIntegrationTests
         limb.Direction = Direction.RIGHT;
         Assert.Equal(new Vector(100 - x, 100 + y), limb.Hitbox.Center);
         var player = engine.Entities.Create<PunchProbePlayer>().Target;
-        player.Alive = true; player.Health = 32;
+        player.Alive = true;
+        player.Health = 32;
         player.Hurt(limb, 20);
         Assert.Equal(255, limb.Health.Floor());
         Assert.True(limb.IgnoreShots);

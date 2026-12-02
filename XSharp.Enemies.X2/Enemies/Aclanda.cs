@@ -1,7 +1,7 @@
-using XSharp.Engine.Parity;
 using XSharp.Enemies.X2;
-using XSharp.Engine.Graphics;
 using XSharp.Engine.Entities.Weapons;
+using XSharp.Engine.Graphics;
+using XSharp.Engine.Parity;
 using XSharp.Graphics;
 using XSharp.Math.Fixed;
 using XSharp.Math.Fixed.Geometry;
@@ -40,36 +40,65 @@ public sealed class Aclanda : Enemy, IX2PlacedEnemy
     private EntityReference<Aclanda> bodyOwner;
     private SnesObjectSlot nativeSlot;
     private bool checkingWeapons, pendingDeath;
-    public bool FacesRight { get; set; }
-    public byte OriginalDropKind { get; private set; }
-    public bool IsHead { get; private set; }
+    public bool FacesRight
+    {
+        get; set;
+    }
+    public byte OriginalDropKind
+    {
+        get; private set;
+    }
+    public bool IsHead
+    {
+        get; private set;
+    }
     public ushort NativeSlotAddress => nativeSlot.Address;
     public override int ControllerPriority => nativeSlot.Address == 0 ? 0 : (nativeSlot.Address - 0xD18) / 64;
-    public ushort PlacementX { get; private set; }
-    public ushort PlacementY { get; private set; }
-    public Aclanda BodyOwner { get => bodyOwner; set => bodyOwner = Engine.Entities.GetReferenceTo(value); }
+    public ushort PlacementX
+    {
+        get; private set;
+    }
+    public ushort PlacementY
+    {
+        get; private set;
+    }
+    public Aclanda BodyOwner
+    {
+        get => bodyOwner; set => bodyOwner = Engine.Entities.GetReferenceTo(value);
+    }
     Sprite IX2PlacedEnemy.Actor => this;
     bool IX2PlacedEnemy.UsesNativeStreaming => !IsHead;
-    void IX2PlacedEnemy.AssignNativeSlot(SnesObjectSlot slot) => nativeSlot = slot;
+    void IX2PlacedEnemy.AssignNativeSlot(SnesObjectSlot slot)
+    {
+        nativeSlot = slot;
+    }
+
     public AclandaOriginalState OriginalState => IsHead
-        ? new(2, pendingDeath ? (byte)4 : (byte)2, head.Attack, head.Substate, 0, false,
+        ? new(2, pendingDeath ? (byte) 4 : (byte) 2, head.Attack, head.Substate, 0, false,
             head.Animation.Remaining, head.Animation.Flags, head.Animation.Frame, head.Animation.ScriptAddress)
-        : new(0, pendingDeath ? (byte)4 : (byte)2, (byte)body.Attack, body.Substate, body.Timer, body.HeadLost,
+        : new(0, pendingDeath ? (byte) 4 : (byte) 2, (byte) body.Attack, body.Substate, body.Timer, body.HeadLost,
             body.Animation.Remaining, body.Animation.Flags, body.Animation.Frame, body.Animation.ScriptAddress);
 
-    public override bool IsInSpawnArea(VectorKind kind) => false;
+    public override bool IsInSpawnArea(VectorKind kind)
+    {
+        return false;
+    }
+
     public override void Place(bool respawnable = false, Direction spawnOnlyOnDirection = Direction.BOTH)
     {
-        PlacementX = (ushort)Origin.X.Floor(); PlacementY = (ushort)Origin.Y.Floor();
+        PlacementX = (ushort) Origin.X.Floor();
+        PlacementY = (ushort) Origin.Y.Floor();
         // Native destruction uses DB5C without clearing the event; offscreen uses DB4B.
-        base.Place(respawnable, spawnOnlyOnDirection); SpawnOnNear = false;
+        base.Place(respawnable, spawnOnlyOnDirection);
+        SpawnOnNear = false;
     }
 
     protected override void OnCreate()
     {
         base.OnCreate();
         SpawnFacedToPlayer = false;
-        SpriteSheetName = "Aclanda"; PaletteName = "aclandaPalette";
+        SpriteSheetName = "Aclanda";
+        PaletteName = "aclandaPalette";
         SetAnimationNames("Original");
     }
 
@@ -83,10 +112,16 @@ public sealed class Aclanda : Enemy, IX2PlacedEnemy
             Direction = BodyOwner?.Direction ?? DefaultDirection;
         else
             Direction = FacesRight ? Direction.RIGHT : Direction.LEFT;
-        Health = IsHead ? 24 : 48; ContactDamage = IsHead ? 2 : 4;
-        CheckCollisionWithWorld = false; CheckCollisionWithSolidSprites = false; KillOnOffscreen = false;
-        pendingDeath = false; checkingWeapons = false; OriginalDropKind = 0;
-        if (IsHead) head.Reset();
+        Health = IsHead ? 24 : 48;
+        ContactDamage = IsHead ? 2 : 4;
+        CheckCollisionWithWorld = false;
+        CheckCollisionWithSolidSprites = false;
+        KillOnOffscreen = false;
+        pendingDeath = false;
+        checkingWeapons = false;
+        OriginalDropKind = 0;
+        if (IsHead)
+            head.Reset();
         else
         {
             body.Reset();
@@ -95,10 +130,12 @@ public sealed class Aclanda : Enemy, IX2PlacedEnemy
             {
                 Aclanda child = Engine.Entities.Create<Aclanda>(new
                 {
-                    Origin = new Vector(Origin.X.Floor(), Origin.Y.Floor()), BodyOwner = this
+                    Origin = new Vector(Origin.X.Floor(), Origin.Y.Floor()),
+                    BodyOwner = this
                 });
                 child.IsHead = true;
-                if (dispatcher.AllocateEnemySlot(child)) child.Spawn();
+                if (dispatcher.AllocateEnemySlot(child))
+                    child.Spawn();
             }
         }
         SyncVisual();
@@ -117,24 +154,31 @@ public sealed class Aclanda : Enemy, IX2PlacedEnemy
         base.OnThink();
         if (pendingDeath)
         {
-            if (IsHead && BodyOwner is { } owner) owner.body.LoseHead();
+            if (IsHead && BodyOwner is { } owner)
+                owner.body.LoseHead();
             var dispatcher = Engine.Entities.OfType<X2ActorDispatcher>().Single();
             dispatcher.QueueAclandaFragments(Origin, Direction, IsHead);
             if (!IsHead)
             {
-                int roll = (byte)Engine.RNG.NextValue();
-                OriginalDropKind = (byte)(roll < 128 ? 0 : roll < 216 ? 1 : 2);
+                int roll = (byte) Engine.RNG.NextValue();
+                OriginalDropKind = (byte) (roll < 128 ? 0 : roll < 216 ? 1 : 2);
             }
             // Native head destruction only emits fragments; the body also
             // allocates an explosion before the late fragment initialization.
-            if(!IsHead) dispatcher.SpawnExplosion(Origin);
-            Kill(); return;
+            if (!IsHead)
+                dispatcher.SpawnExplosion(Origin);
+            Kill();
+            return;
         }
         var player = Engine.Player;
         if (IsHead)
         {
             var owner = BodyOwner;
-            if (owner == null || !owner.Alive || owner.MarkedToRemove) { Kill(); return; }
+            if (owner == null || !owner.Alive || owner.MarkedToRemove)
+            {
+                Kill();
+                return;
+            }
             bool ballistic = head.Substate == 6;
             var shot = head.Step(owner.body, Origin.X.Floor(), Origin.Y.Floor(), player?.Origin.X.Floor() ?? 0,
                 player?.Origin.Y.Floor() ?? 0, Direction == Direction.RIGHT);
@@ -142,9 +186,11 @@ public sealed class Aclanda : Enemy, IX2PlacedEnemy
             {
                 bool allocated = Engine.Entities.OfType<X2ActorDispatcher>().Single().SpawnAclandaProjectile(this, 4,
                     Origin + new Vector(request.OffsetX, request.OffsetY), request.Velocity);
-                if (allocated && ballistic) PlayNativeSound(0x13, "Aclanda ballistic head shot"); // $29B303; short shot is silent.
+                if (allocated && ballistic)
+                    PlayNativeSound(0x13, "Aclanda ballistic head shot"); // $29B303; short shot is silent.
             }
-            if (owner.Health <= 0) pendingDeath = true;
+            if (owner.Health <= 0)
+                pendingDeath = true;
         }
         else
         {
@@ -153,7 +199,11 @@ public sealed class Aclanda : Enemy, IX2PlacedEnemy
                 Engine.Entities.OfType<X2ActorDispatcher>().Single().SpawnAclandaProjectile(this, request.Subtype,
                     Origin + new Vector(request.OffsetX, request.OffsetY), Vector.NULL_VECTOR);
             if (X2ActorCulling.IsOutsideCamera(Origin.X.Floor(), Origin.Y.Floor(),
-                Engine.Camera.Left.Floor(), Engine.Camera.Top.Floor())) { RetireForProximity(); return; }
+                Engine.Camera.Left.Floor(), Engine.Camera.Top.Floor()))
+            {
+                RetireForProximity();
+                return;
+            }
         }
         SyncVisual();
         checkingWeapons = true;
@@ -162,21 +212,35 @@ public sealed class Aclanda : Enemy, IX2PlacedEnemy
             foreach (var weapon in Engine.Entities.OfType<Weapon>())
                 if (weapon.Alive && !weapon.MarkedToRemove && weapon.Shooter == player && weapon.Damage > 0 &&
                     weapon.CanHit(this))
-                { weapon.Hit(this); break; }
+                {
+                    weapon.Hit(this);
+                    break;
+                }
         }
         finally { checkingWeapons = false; }
     }
 
-    protected override bool OnTakeDamage(Sprite attacker, ref FixedSingle damage) =>
-        (attacker is not Weapon || checkingWeapons) && base.OnTakeDamage(attacker, ref damage);
-
-    protected override FixedSingle GetWeaponDamage(Sprite attacker, FixedSingle damage) => attacker switch
+    protected override bool OnTakeDamage(Sprite attacker, ref FixedSingle damage)
     {
-        BusterLemon lemon => lemon.DashLemon ? 5 : 3, BusterSemiCharged => 5, BusterCharged => 8,
-        _ => base.GetWeaponDamage(attacker, damage)
-    };
+        return (attacker is not Weapon || checkingWeapons) && base.OnTakeDamage(attacker, ref damage);
+    }
 
-    protected override bool OnBreak() { pendingDeath = true; return false; }
+    protected override FixedSingle GetWeaponDamage(Sprite attacker, FixedSingle damage)
+    {
+        return attacker switch
+        {
+            BusterLemon lemon => lemon.DashLemon ? 5 : 3,
+            BusterSemiCharged => 5,
+            BusterCharged => 8,
+            _ => base.GetWeaponDamage(attacker, damage)
+        };
+    }
+
+    protected override bool OnBreak()
+    {
+        pendingDeath = true;
+        return false;
+    }
     protected override void OnDeath()
     {
         Engine.Entities.OfType<X2ActorDispatcher>().Single().ReleaseEnemySlot(this);
@@ -189,6 +253,11 @@ public sealed class Aclanda : Enemy, IX2PlacedEnemy
         Animating = false;
     }
 
-    protected override void DoPhysics() { }
-    protected override Box GetHitbox() => IsHead ? ((15, -27), (-3, -16), (3, 16)) : ((-1, -5), (-20, -13), (20, 13));
+    protected override void DoPhysics()
+    {
+    }
+    protected override Box GetHitbox()
+    {
+        return IsHead ? ((15, -27), (-3, -16), (3, 16)) : ((-1, -5), (-20, -13), (20, 13));
+    }
 }

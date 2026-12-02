@@ -1,8 +1,8 @@
-using XSharp.Engine.Graphics;
 using XSharp.Enemies.Common;
 using XSharp.Enemies.Common.Native;
 using XSharp.Engine;
 using XSharp.Engine.Entities.Effects;
+using XSharp.Engine.Graphics;
 using XSharp.Math.Fixed;
 using XSharp.Math.Fixed.Geometry;
 
@@ -14,12 +14,19 @@ public sealed class TubamailS : OriginalAnimatedEnemy
 {
     public static EnemyDefinition Data { get; } = new(typeof(TubamailS), new(EnemyMotion.Stationary, EnemyAttack.Spawn, Health: 24, Damage: 2, Speed: 0), nativeAnimation: true);
     public override EnemyDefinition Definition => Data;
-    [Precache] internal static void Precache() => EnemyDefinition.Precache(Data);
+    [Precache]
+    internal static void Precache()
+    {
+        EnemyDefinition.Precache(Data);
+    }
+
     private byte mode, timer;
     private bool entered;
     protected override void InitializeOriginalControl()
     {
-        mode = 0; timer = 0; entered = false;
+        mode = 0;
+        timer = 0;
+        entered = false;
         CheckCollisionWithWorld = CheckCollisionWithSolidSprites = false;
         SetOriginalAnimation(0);
     }
@@ -27,21 +34,46 @@ public sealed class TubamailS : OriginalAnimatedEnemy
     {
         if (mode == 0)
         {
-            if (!entered) { SetOriginalAnimation(0); timer = 30; entered = true; return; }
-            if (--timer != 0) return;
+            if (!entered)
+            {
+                SetOriginalAnimation(0);
+                timer = 30;
+                entered = true;
+                return;
+            }
+            if (--timer != 0)
+                return;
             if (Engine.Entities.OfType<Tubamail>().Count(e => e.Alive && !e.MarkedToRemove) >= 3)
-            { entered = false; return; }
+            {
+                entered = false;
+                return;
+            }
             PlayNativeSound(0x30, "Tubamail generator preparation"); // $08F829, before opening.
-            mode = 2; entered = false; SetOriginalAnimation(1); return;
+            mode = 2;
+            entered = false;
+            SetOriginalAnimation(1);
+            return;
         }
         AdvanceOriginalAnimation();
-        if (OriginalAnimation.Flags == 0) return;
-        if ((OriginalAnimation.Flags & 128) != 0) { mode = 0; entered = false; return; }
-        if (Engine.Entities.Count >= Consts.MAX_ENTITIES - 8) return;
+        if (OriginalAnimation.Flags == 0)
+            return;
+        if ((OriginalAnimation.Flags & 128) != 0)
+        {
+            mode = 0;
+            entered = false;
+            return;
+        }
+        if (Engine.Entities.Count >= Consts.MAX_ENTITIES - 8)
+            return;
         Tubamail child = Engine.Entities.Create<Tubamail>();
-        child.Origin = Origin + (0, -4); child.Spawn();
+        child.Origin = Origin + (0, -4);
+        child.Spawn();
     }
-    protected override Box GetHitbox() => NativeShape(Definition, 0x06D900);
+    protected override Box GetHitbox()
+    {
+        return NativeShape(Definition, 0x06D900);
+    }
+
     protected override void OnExplode()
     {
         // $08:F7EB..F7F6: common explosion followed by F874 with X=0, then X=1.
@@ -54,7 +86,7 @@ public sealed class TubamailS : OriginalAnimatedEnemy
     internal static Box NativeShape(EnemyDefinition definition, int pointer)
     {
         var data = definition.Art.OriginalAnimation;
-        int x = (sbyte)data.Read(pointer, true), y = (sbyte)data.Read(pointer + 1, true);
+        int x = (sbyte) data.Read(pointer, true), y = (sbyte) data.Read(pointer + 1, true);
         int width = data.Read(pointer + 2, true), height = data.Read(pointer + 3, true);
         return new Box(x - width, y - height, width * 2, height * 2);
     }
@@ -64,65 +96,118 @@ public sealed class TubamailS : OriginalAnimatedEnemy
 /// ticks, then accelerates horizontally to 4.5 pixels/tick. Shares its parent's sheet.</summary>
 internal sealed class Tubamail : OriginalAnimatedEnemy
 {
-    public Tubamail() { }
+    public Tubamail()
+    {
+    }
     public override EnemyDefinition Definition => TubamailS.Data;
     private byte mode, timer;
     private short vx, vy;
     private FixedSingle homeY;
     private bool falling;
-    [Precache] internal static void Precache() { }
+    [Precache]
+    internal static void Precache()
+    {
+    }
     protected override void InitializeOriginalControl()
     {
-        Health = 4; ContactDamage = 1; homeY = Origin.Y; mode = timer = 0; vx = vy = 0; falling = false;
-        FaceToPlayer(); CheckCollisionWithWorld = CheckCollisionWithSolidSprites = false;
+        Health = 4;
+        ContactDamage = 1;
+        homeY = Origin.Y;
+        mode = timer = 0;
+        vx = vy = 0;
+        falling = false;
+        FaceToPlayer();
+        CheckCollisionWithWorld = CheckCollisionWithSolidSprites = false;
         SetOriginalAnimation(2);
     }
     protected override void ThinkOriginalControl()
     {
         if (falling)
         {
-            vx = (short)System.Math.Clamp(vx + Direction.GetHorizontalSignal() * 0x40, -0x480, 0x480);
-            vy -= 8; MoveOriginal(vx, vy);
+            vx = (short) System.Math.Clamp(vx + Direction.GetHorizontalSignal() * 0x40, -0x480, 0x480);
+            vy -= 8;
+            MoveOriginal(vx, vy);
             // $08:FA04..FA0D reaches FAA6 after the falling-death controller;
             // $08:FAA6..FAB3 gates command 23 by the global update counter, not local age.
-            if ((Engine.FrameCounter & 3) == 0) PlayNativeSound(0x23, "Tubamail falling destruction pulse");
-            if (--timer == 0 || Landed || BlockedLeft || BlockedRight) { base.OnBroke(); Kill(); }
+            if ((Engine.FrameCounter & 3) == 0)
+                PlayNativeSound(0x23, "Tubamail falling destruction pulse");
+            if (--timer == 0 || Landed || BlockedLeft || BlockedRight)
+            {
+                base.OnBroke();
+                Kill();
+            }
             return;
         }
         switch (mode)
         {
             case 0:
-                vx = 0; vy = (Subtype & 1) != 0 ? (short)-0x200 : (short)0x1C0;
-                timer = 10; mode = 1; return;
+                vx = 0;
+                vy = (Subtype & 1) != 0 ? (short) -0x200 : (short) 0x1C0;
+                timer = 10;
+                mode = 1;
+                return;
             case 1:
                 MoveOriginal(0, vy);
                 if ((Subtype & 1) == 0)
                 {
-                    if (timer != 0) { timer--; return; }
-                    if (Origin.Y > homeY - 192 && (Engine.Player is not {} p || Origin.Y > p.Origin.Y)) return;
+                    if (timer != 0)
+                    {
+                        timer--;
+                        return;
+                    }
+                    if (Origin.Y > homeY - 192 && (Engine.Player is not { } p || Origin.Y > p.Origin.Y))
+                        return;
                 }
-                else if (Origin.Y <= homeY + 192 && (Engine.Player is not {} p || Origin.Y < p.Origin.Y)) return;
-                mode = 2; return;
+                else if (Origin.Y <= homeY + 192 && (Engine.Player is not { } p || Origin.Y < p.Origin.Y))
+                    return;
+                mode = 2;
+                return;
             case 2:
-                vx = (short)(Direction.GetHorizontalSignal() * 0x1C0); vy = 0; timer = 16; mode = 3; return;
+                vx = (short) (Direction.GetHorizontalSignal() * 0x1C0);
+                vy = 0;
+                timer = 16;
+                mode = 3;
+                return;
             case 3:
-                if (--timer == 0) mode = 4;
+                if (--timer == 0)
+                    mode = 4;
                 return;
             default:
-                vx = (short)System.Math.Clamp(vx + Direction.GetHorizontalSignal() * 0x40, -0x480, 0x480);
-                MoveOriginal(vx, 0); return;
+                vx = (short) System.Math.Clamp(vx + Direction.GetHorizontalSignal() * 0x40, -0x480, 0x480);
+                MoveOriginal(vx, 0);
+                return;
         }
     }
     protected override bool OnBreak()
     {
-        if (falling) return false;
-        falling = true; Invincible = true; ContactDamage = 0; timer = 20;
-        if (vx == 0) { vx = (short)(Direction.GetHorizontalSignal() * 0x1C0); vy = 0; }
-        CheckCollisionWithWorld = true; return false;
+        if (falling)
+            return false;
+        falling = true;
+        Invincible = true;
+        ContactDamage = 0;
+        timer = 20;
+        if (vx == 0)
+        {
+            vx = (short) (Direction.GetHorizontalSignal() * 0x1C0);
+            vy = 0;
+        }
+        CheckCollisionWithWorld = true;
+        return false;
     }
     // The native periodic helper owns the death audio. Keep the existing final visual/drop
     // adapter without adding the generic unconditional explosion cue on the terminal update.
-    protected override void OnExplode() => Engine.SpawnExplosion(Origin, ExplosionEffectSound.NONE);
-    protected override Box GetHitbox() => TubamailS.NativeShape(Definition, 0x06D905);
-    protected override Box GetCollisionBox() => GetHitbox();
+    protected override void OnExplode()
+    {
+        Engine.SpawnExplosion(Origin, ExplosionEffectSound.NONE);
+    }
+
+    protected override Box GetHitbox()
+    {
+        return TubamailS.NativeShape(Definition, 0x06D905);
+    }
+
+    protected override Box GetCollisionBox()
+    {
+        return GetHitbox();
+    }
 }

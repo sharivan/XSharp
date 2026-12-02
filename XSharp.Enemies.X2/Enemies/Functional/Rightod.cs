@@ -1,5 +1,5 @@
-using XSharp.Engine.Graphics;
 using XSharp.Enemies.Common;
+using XSharp.Engine.Graphics;
 
 namespace XSharp.Enemies.X2;
 
@@ -9,5 +9,9 @@ public sealed class Rightod : ContentEnemy
 {
     public static EnemyDefinition Data { get; } = new(typeof(Rightod), new(EnemyMotion.Leech, EnemyAttack.Beam, EnemyDefense.Normal, Health: 4, Damage: 1, Speed: 1.25, Range: 176, Period: 120, Active: 40, JumpSpeed: 4, ShotSpeed: 3, Grab: true));
     public override EnemyDefinition Definition => Data;
-    [Precache] internal static void Precache() => EnemyDefinition.Precache(Data);
+    [Precache]
+    internal static void Precache()
+    {
+        EnemyDefinition.Precache(Data);
+    }
 }

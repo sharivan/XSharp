@@ -26,13 +26,45 @@ public sealed class DeveloperConsole
     public IReadOnlyDictionary<string, string> Bindings => bindings;
     public IReadOnlyList<ConsoleLine> Lines => lines;
     public IReadOnlyList<string> History => history;
-    public bool CapturesInput { get => capturesInput; set { if (capturesInput == value) return; capturesInput = value; if (value) { ReleaseKeys(); InputReset?.Invoke(); } } }
-    public bool IsOpen { get => open; set { if (open == value) return; open = value; CapturesInput = value; VisibilityChanged?.Invoke(value); } }
+    public bool CapturesInput
+    {
+        get => capturesInput; set
+        {
+            if (capturesInput == value)
+                return;
+            capturesInput = value;
+            if (value)
+            {
+                ReleaseKeys();
+                InputReset?.Invoke();
+            }
+        }
+    }
+    public bool IsOpen
+    {
+        get => open; set
+        {
+            if (open == value)
+                return;
+            open = value;
+            CapturesInput = value;
+            VisibilityChanged?.Invoke(value);
+        }
+    }
     public bool Cheats => variables["sv_cheats"].Bool;
-    public Func<string, string>? ReadConfig { get; set; }
-    public Action<string, string>? WriteConfig { get; set; }
+    public Func<string, string>? ReadConfig
+    {
+        get; set;
+    }
+    public Action<string, string>? WriteConfig
+    {
+        get; set;
+    }
     /// <summary>Trusted host policy, e.g. preventing unrecorded world changes during movie playback.</summary>
-    public Func<string, bool, string?>? Authorize { get; set; }
+    public Func<string, bool, string?>? Authorize
+    {
+        get; set;
+    }
     public event Action<ConsoleLine>? Printed;
     public event Action? Cleared;
     public event Action<bool>? VisibilityChanged;
@@ -47,7 +79,11 @@ public sealed class DeveloperConsole
         RegisterBuiltins();
     }
     public ConVar Register(ConVar variable)
-    { CheckUnused(variable.Name); variables.Add(variable.Name, variable); return variable; }
+    {
+        CheckUnused(variable.Name);
+        variables.Add(variable.Name, variable);
+        return variable;
+    }
     /// <summary>Trusted host startup hook. Call before simulation/recording, after host defaults.
     /// Explicit bindings may initialize cheat variables, but cannot write read-only variables.</summary>
     public void ApplyEnvironment(Func<string, string?>? read = null)
@@ -55,21 +91,31 @@ public sealed class DeveloperConsole
         read ??= Environment.GetEnvironmentVariable;
         foreach (var variable in variables.Values.ToArray())
         {
-            if (variable.EnvironmentVariable is not { Length: > 0 } name) continue;
+            if (variable.EnvironmentVariable is not { Length: > 0 } name)
+                continue;
             try
             {
                 string? text = read(name);
-                if (text == null) continue;
-                if (variable.Flags.HasFlag(ConFlags.ReadOnly)) throw new ConsoleCommandException($"{variable.Name} is read only.");
+                if (text == null)
+                    continue;
+                if (variable.Flags.HasFlag(ConFlags.ReadOnly))
+                    throw new ConsoleCommandException($"{variable.Name} is read only.");
                 variable.SetFromEnvironment(text);
             }
             catch (Exception error) { Print($"{name}: {error.Message}", ConsoleLineKind.Warning); }
         }
     }
     public void Register(ConCommand command)
-    { ValidateName(command.Name); CheckUnused(command.Name); commands.Add(command.Name, command); }
+    {
+        ValidateName(command.Name);
+        CheckUnused(command.Name);
+        commands.Add(command.Name, command);
+    }
     private void CheckUnused(string name)
-    { if (variables.ContainsKey(name) || commands.ContainsKey(name) || aliases.ContainsKey(name)) throw new ArgumentException($"Console name '{name}' is already registered."); }
+    {
+        if (variables.ContainsKey(name) || commands.ContainsKey(name) || aliases.ContainsKey(name))
+            throw new ArgumentException($"Console name '{name}' is already registered.");
+    }
     public static void ValidateName(string name)
     {
         if (string.IsNullOrWhiteSpace(name) || name.Length > 128 || name.Any(c => !(char.IsAsciiLetterOrDigit(c) || "_+-.:/".Contains(c))))
@@ -80,39 +126,70 @@ public sealed class DeveloperConsole
         foreach (string row in text.Replace("\r", "").Split('\n'))
         {
             var line = new ConsoleLine(sequence++, row.Length > 32768 ? row[..32768] : row, kind);
-            lines.Add(line); if (lines.Count > 4096) lines.RemoveAt(0); Printed?.Invoke(line);
+            lines.Add(line);
+            if (lines.Count > 4096)
+                lines.RemoveAt(0);
+            Printed?.Invoke(line);
         }
     }
     public void Submit(string text)
     {
-        if (string.IsNullOrWhiteSpace(text)) return;
-        if (history.LastOrDefault() != text) { history.Add(text); if (history.Count > 256) history.RemoveAt(0); }
-        Print("] " + text, ConsoleLineKind.Command); Enqueue(text);
+        if (string.IsNullOrWhiteSpace(text))
+            return;
+        if (history.LastOrDefault() != text)
+        {
+            history.Add(text);
+            if (history.Count > 256)
+                history.RemoveAt(0);
+        }
+        Print("] " + text, ConsoleLineKind.Command);
+        Enqueue(text);
     }
     public void Enqueue(string text, bool insert = false)
     {
         try
         {
             var parsed = CommandParser.Parse(text);
-            if (pending.Count + parsed.Count > 4096) throw new ConsoleCommandException("Console buffer limit exceeded.");
-            if (insert) foreach (var command in parsed.Reverse()) pending.AddFirst(command);
-            else foreach (var command in parsed) pending.AddLast(command);
+            if (pending.Count + parsed.Count > 4096)
+                throw new ConsoleCommandException("Console buffer limit exceeded.");
+            if (insert)
+                foreach (var command in parsed.Reverse())
+                    pending.AddFirst(command);
+            else
+                foreach (var command in parsed)
+                    pending.AddLast(command);
         }
         catch (Exception ex) { Print(ex.Message, ConsoleLineKind.Error); }
     }
-    public void AdvanceFrame() { if (waitFrames > 0) waitFrames--; Flush(); }
+    public void AdvanceFrame()
+    {
+        if (waitFrames > 0)
+            waitFrames--;
+        Flush();
+    }
     public void Flush()
     {
-        if (executing || waitFrames > 0) return;
+        if (executing || waitFrames > 0)
+            return;
         executing = true;
         int budget = 256;
         try
         {
             while (pending.First is { } node && waitFrames == 0)
             {
-                if (--budget < 0) { pending.Clear(); Print("Command/alias expansion limit exceeded.", ConsoleLineKind.Error); break; }
-                var args = node.Value; pending.RemoveFirst();
-                try { Execute(args); } catch (Exception ex) { Print(ex.Message, ConsoleLineKind.Error); }
+                if (--budget < 0)
+                {
+                    pending.Clear();
+                    Print("Command/alias expansion limit exceeded.", ConsoleLineKind.Error);
+                    break;
+                }
+                var args = node.Value;
+                pending.RemoveFirst();
+                try
+                {
+                    Execute(args);
+                }
+                catch (Exception ex) { Print(ex.Message, ConsoleLineKind.Error); }
             }
         }
         finally { executing = false; }
@@ -121,43 +198,72 @@ public sealed class DeveloperConsole
     {
         currentMutation = false;
         string name = args[0];
-        if (aliases.TryGetValue(name, out string? expansion)) { Enqueue(expansion, true); return; }
+        if (aliases.TryGetValue(name, out string? expansion))
+        {
+            Enqueue(expansion, true);
+            return;
+        }
         if (variables.TryGetValue(name, out var variable))
         {
-            if (args.Count == 1) Print(Describe(variable));
-            else { Permit(args.Raw, variable.AffectsSimulation); variable.Set(args.Rest(), Cheats); if (variable.Flags.HasFlag(ConFlags.Notify)) Print(Describe(variable)); }
+            if (args.Count == 1)
+                Print(Describe(variable));
+            else
+            {
+                Permit(args.Raw, variable.AffectsSimulation);
+                variable.Set(args.Rest(), Cheats);
+                if (variable.Flags.HasFlag(ConFlags.Notify))
+                    Print(Describe(variable));
+            }
         }
         else if (commands.TryGetValue(name, out var command))
         {
-            if (command.Flags.HasFlag(ConFlags.Cheat) && !Cheats) throw new ConsoleCommandException($"Can't use {name} without sv_cheats 1.");
-            Permit(args.Raw, command.MutatesWorld); command.Execute(args);
+            if (command.Flags.HasFlag(ConFlags.Cheat) && !Cheats)
+                throw new ConsoleCommandException($"Can't use {name} without sv_cheats 1.");
+            Permit(args.Raw, command.MutatesWorld);
+            command.Execute(args);
         }
-        else throw new ConsoleCommandException($"Unknown command \"{name}\".");
+        else
+            throw new ConsoleCommandException($"Unknown command \"{name}\".");
         Executed?.Invoke(args.Raw);
         CommandExecuted?.Invoke(args.Raw, currentMutation);
     }
     private void Permit(string command, bool mutation)
-    { if (Authorize?.Invoke(command, mutation) is { } error) throw new ConsoleCommandException(error); currentMutation |= mutation; }
+    {
+        if (Authorize?.Invoke(command, mutation) is { } error)
+            throw new ConsoleCommandException(error);
+        currentMutation |= mutation;
+    }
     public void ExecuteRecorded(string command)
     {
         var parsed = CommandParser.Parse(command);
-        if (parsed.Count != 1) throw new ConsoleCommandException("A recorded console event must contain one command.");
+        if (parsed.Count != 1)
+            throw new ConsoleCommandException("A recorded console event must contain one command.");
         string name = parsed[0][0];
         bool allowed = variables.TryGetValue(name, out var variable) && parsed[0].Count > 1 && variable.AffectsSimulation
             || commands.TryGetValue(name, out var entry) && entry.MutatesWorld
             || name.Equals("set", StringComparison.OrdinalIgnoreCase) || name.Equals("toggle", StringComparison.OrdinalIgnoreCase) || name.Equals("incrementvar", StringComparison.OrdinalIgnoreCase) || name.Equals("cvar_reset", StringComparison.OrdinalIgnoreCase);
-        if (!allowed) throw new ConsoleCommandException("This command is not a simulation replay event.");
+        if (!allowed)
+            throw new ConsoleCommandException("This command is not a simulation replay event.");
         Execute(parsed[0]);
     }
-    public void ClearCommandBuffer() { pending.Clear(); waitFrames = 0; }
-    public string Describe(ConVar v) => $"\"{v.Name}\" = {CommandParser.Quote(v.String)} ( def. {CommandParser.Quote(v.DefaultValue)} )" +
+    public void ClearCommandBuffer()
+    {
+        pending.Clear();
+        waitFrames = 0;
+    }
+    public string Describe(ConVar v)
+    {
+        return $"\"{v.Name}\" = {CommandParser.Quote(v.String)} ( def. {CommandParser.Quote(v.DefaultValue)} )" +
         (v.Minimum is { } min ? $" min. {min.ToString(CultureInfo.InvariantCulture)}" : "") +
         (v.Maximum is { } max ? $" max. {max.ToString(CultureInfo.InvariantCulture)}" : "") + $" [{v.Flags}]\n - {v.Help}";
+    }
 
     public string[] Complete(string line)
     {
-        string partial = line.TrimStart(); int space = partial.IndexOf(' ');
-        if (space < 0) return variables.Values.Where(v => !v.Flags.HasFlag(ConFlags.Hidden)).Select(v => v.Name)
+        string partial = line.TrimStart();
+        int space = partial.IndexOf(' ');
+        if (space < 0)
+            return variables.Values.Where(v => !v.Flags.HasFlag(ConFlags.Hidden)).Select(v => v.Name)
             .Concat(commands.Values.Where(c => !c.Flags.HasFlag(ConFlags.Hidden)).Select(c => c.Name)).Concat(aliases.Keys)
             .Where(n => n.StartsWith(partial, StringComparison.OrdinalIgnoreCase)).Order(StringComparer.OrdinalIgnoreCase).Take(64).ToArray();
         string name = partial[..space], argument = partial[(space + 1)..].TrimStart();
@@ -165,30 +271,51 @@ public sealed class DeveloperConsole
             return command.Complete(argument).Select(s => name + " " + s).Take(64).ToArray();
         return [];
     }
-    public static string NormalizeKey(string key) => key.ToLowerInvariant() switch
+    public static string NormalizeKey(string key)
     {
-        "enter" => "return", "esc" => "escape", "ctrl" or "control" => "leftcontrol", "shift" => "leftshift", "alt" => "leftalt",
-        "backspace" => "back", "pgup" => "pageup", "pgdn" => "pagedown", "`" or "~" => "grave", _ => key.ToLowerInvariant()
-    };
+        return key.ToLowerInvariant() switch
+        {
+            "enter" => "return",
+            "esc" => "escape",
+            "ctrl" or "control" => "leftcontrol",
+            "shift" => "leftshift",
+            "alt" => "leftalt",
+            "backspace" => "back",
+            "pgup" => "pageup",
+            "pgdn" => "pagedown",
+            "`" or "~" => "grave",
+            _ => key.ToLowerInvariant()
+        };
+    }
+
     public void SetBinding(string key, string command)
     {
-        key = NormalizeKey(key); ValidateName(key);
+        key = NormalizeKey(key);
+        ValidateName(key);
         // Reject malformed bindings at definition time, before a keyboard event can encounter them.
-        CommandParser.Parse(command); bindings[key] = command;
+        CommandParser.Parse(command);
+        bindings[key] = command;
     }
     public void KeyState(string key, bool pressed)
     {
         key = NormalizeKey(key);
         if (pressed)
         {
-            if (CapturesInput || heldBindings.ContainsKey(key) || !bindings.TryGetValue(key, out string? command) || command.Length == 0) return;
+            if (CapturesInput || heldBindings.ContainsKey(key) || !bindings.TryGetValue(key, out string? command) || command.Length == 0)
+                return;
             heldBindings[key] = command;
-            foreach (var action in CommandParser.Parse(command)) Enqueue(action[0].StartsWith('+') ? action.Raw + " " + key : action.Raw);
+            foreach (var action in CommandParser.Parse(command))
+                Enqueue(action[0].StartsWith('+') ? action.Raw + " " + key : action.Raw);
         }
         else if (heldBindings.Remove(key, out string? command))
-            foreach (var action in CommandParser.Parse(command).Where(a => a[0].StartsWith('+'))) Enqueue("-" + action.Raw[1..] + " " + key);
+            foreach (var action in CommandParser.Parse(command).Where(a => a[0].StartsWith('+')))
+                Enqueue("-" + action.Raw[1..] + " " + key);
     }
-    public void ReleaseKeys() { foreach (string key in heldBindings.Keys.ToArray()) KeyState(key, false); }
+    public void ReleaseKeys()
+    {
+        foreach (string key in heldBindings.Keys.ToArray())
+            KeyState(key, false);
+    }
 
     public string ExportConfig()
     {
@@ -202,23 +329,43 @@ public sealed class DeveloperConsole
     public sealed record CustomVariable(string Name, string DefaultValue, ConVarType Type, ConFlags Flags, double? Minimum, double? Maximum);
     public sealed record State(Dictionary<string, string> Variables, Dictionary<string, string> Aliases,
         Dictionary<string, string> Bindings, string[] Pending, int WaitFrames, CustomVariable[] CustomVariables);
-    public string CaptureState() => JsonSerializer.Serialize(new State(variables.Values.Where(v => !v.Flags.HasFlag(ConFlags.ReadOnly))
+    public string CaptureState()
+    {
+        return JsonSerializer.Serialize(new State(variables.Values.Where(v => !v.Flags.HasFlag(ConFlags.ReadOnly))
         .ToDictionary(v => v.Name, v => v.String), new(aliases), new(bindings), pending.Select(c => c.Raw).ToArray(), waitFrames,
         customVariables.Select(n => variables[n]).Select(v => new CustomVariable(v.Name, v.DefaultValue, v.Type, v.Flags, v.Minimum, v.Maximum)).ToArray()));
+    }
+
     public void RestoreState(string json)
     {
         var state = JsonSerializer.Deserialize<State>(json) ?? throw new ConsoleCommandException("Invalid console state.");
-        ReleaseKeys(); InputReset?.Invoke(); pending.Clear();
-        foreach (string name in customVariables) variables.Remove(name);
+        ReleaseKeys();
+        InputReset?.Invoke();
+        pending.Clear();
+        foreach (string name in customVariables)
+            variables.Remove(name);
         customVariables.Clear();
         foreach (var definition in state.CustomVariables ?? [])
-        { Register(new ConVar(definition.Name, definition.DefaultValue, type: definition.Type, flags: definition.Flags, minimum: definition.Minimum, maximum: definition.Maximum)); customVariables.Add(definition.Name); }
+        {
+            Register(new ConVar(definition.Name, definition.DefaultValue, type: definition.Type, flags: definition.Flags, minimum: definition.Minimum, maximum: definition.Maximum));
+            customVariables.Add(definition.Name);
+        }
         foreach (var item in state.Variables)
-            if (variables.TryGetValue(item.Key, out var variable)) variable.Set(item.Value, force: true);
-            else { Register(new ConVar(item.Key, item.Value)); customVariables.Add(item.Key); }
-        aliases.Clear(); foreach (var p in state.Aliases) aliases.Add(p.Key, p.Value);
-        bindings.Clear(); foreach (var p in state.Bindings) bindings.Add(p.Key, p.Value);
-        foreach (string command in state.Pending) Enqueue(command);
+            if (variables.TryGetValue(item.Key, out var variable))
+                variable.Set(item.Value, force: true);
+            else
+            {
+                Register(new ConVar(item.Key, item.Value));
+                customVariables.Add(item.Key);
+            }
+        aliases.Clear();
+        foreach (var p in state.Aliases)
+            aliases.Add(p.Key, p.Value);
+        bindings.Clear();
+        foreach (var p in state.Bindings)
+            bindings.Add(p.Key, p.Value);
+        foreach (string command in state.Pending)
+            Enqueue(command);
         waitFrames = state.WaitFrames;
     }
 
@@ -234,73 +381,138 @@ public sealed class DeveloperConsole
         Add("help", "help <command or variable>", a =>
         {
             a.Require(2, 2, "help <name>");
-            if (variables.TryGetValue(a[1], out var v)) Print(Describe(v));
-            else if (commands.TryGetValue(a[1], out var c)) Print(c.Name + " - " + c.Help);
-            else throw new ConsoleCommandException("Unknown command or variable.");
+            if (variables.TryGetValue(a[1], out var v))
+                Print(Describe(v));
+            else if (commands.TryGetValue(a[1], out var c))
+                Print(c.Name + " - " + c.Help);
+            else
+                throw new ConsoleCommandException("Unknown command or variable.");
         }, p => variables.Keys.Concat(commands.Keys).Where(n => n.StartsWith(p, StringComparison.OrdinalIgnoreCase)).Order());
         Add("find", "find <text>: search names and descriptions.", a =>
         {
             string query = a.Rest();
-            foreach (var v in variables.Values.Where(v => !v.Flags.HasFlag(ConFlags.Hidden) && (v.Name + " " + v.Help).Contains(query, StringComparison.OrdinalIgnoreCase))) Print(Describe(v));
-            foreach (var c in commands.Values.Where(c => !c.Flags.HasFlag(ConFlags.Hidden) && (c.Name + " " + c.Help).Contains(query, StringComparison.OrdinalIgnoreCase))) Print(c.Name + " - " + c.Help);
+            foreach (var v in variables.Values.Where(v => !v.Flags.HasFlag(ConFlags.Hidden) && (v.Name + " " + v.Help).Contains(query, StringComparison.OrdinalIgnoreCase)))
+                Print(Describe(v));
+            foreach (var c in commands.Values.Where(c => !c.Flags.HasFlag(ConFlags.Hidden) && (c.Name + " " + c.Help).Contains(query, StringComparison.OrdinalIgnoreCase)))
+                Print(c.Name + " - " + c.Help);
         });
         Add("cvarlist", "List variables (optional name filter).", a =>
-        { foreach (var v in variables.Values.Where(v => !v.Flags.HasFlag(ConFlags.Hidden) && v.Name.Contains(a.Rest(), StringComparison.OrdinalIgnoreCase)).OrderBy(v => v.Name)) Print(Describe(v)); });
+        {
+            foreach (var v in variables.Values.Where(v => !v.Flags.HasFlag(ConFlags.Hidden) && v.Name.Contains(a.Rest(), StringComparison.OrdinalIgnoreCase)).OrderBy(v => v.Name))
+                Print(Describe(v));
+        });
         Add("cmdlist", "List registered commands.", a =>
-        { foreach (var c in commands.Values.Where(c => !c.Flags.HasFlag(ConFlags.Hidden) && c.Name.Contains(a.Rest(), StringComparison.OrdinalIgnoreCase)).OrderBy(c => c.Name)) Print(c.Name + " - " + c.Help); });
+        {
+            foreach (var c in commands.Values.Where(c => !c.Flags.HasFlag(ConFlags.Hidden) && c.Name.Contains(a.Rest(), StringComparison.OrdinalIgnoreCase)).OrderBy(c => c.Name))
+                Print(c.Name + " - " + c.Help);
+        });
         Add("findflags", "findflags <archive|cheat|readonly|hidden|notify>", a =>
         {
             a.Require(2, 2, "findflags <flag>");
-            if (!Enum.TryParse<ConFlags>(a[1], true, out var flag)) throw new ConsoleCommandException("Unknown console flag.");
-            foreach (var v in variables.Values.Where(v => v.Flags.HasFlag(flag))) Print(Describe(v));
-            foreach (var command in commands.Values.Where(c => c.Flags.HasFlag(flag))) Print(command.Name + " - " + command.Help);
+            if (!Enum.TryParse<ConFlags>(a[1], true, out var flag))
+                throw new ConsoleCommandException("Unknown console flag.");
+            foreach (var v in variables.Values.Where(v => v.Flags.HasFlag(flag)))
+                Print(Describe(v));
+            foreach (var command in commands.Values.Where(c => c.Flags.HasFlag(flag)))
+                Print(command.Name + " - " + command.Help);
         });
         Add("differences", "List convars differing from their defaults.", _ =>
-        { foreach (var v in variables.Values.Where(v => !v.Flags.HasFlag(ConFlags.Hidden) && v.String != v.DefaultValue)) Print(Describe(v)); });
+        {
+            foreach (var v in variables.Values.Where(v => !v.Flags.HasFlag(ConFlags.Hidden) && v.String != v.DefaultValue))
+                Print(Describe(v));
+        });
         Add("cvar_reset", "cvar_reset <name>: restore a variable's default.", a =>
-        { a.Require(2, 2, "cvar_reset <name>"); var v = variables[a[1]]; Permit(a.Raw, v.AffectsSimulation); v.Set(v.DefaultValue, Cheats); }, Names);
+        {
+            a.Require(2, 2, "cvar_reset <name>");
+            var v = variables[a[1]];
+            Permit(a.Raw, v.AffectsSimulation);
+            v.Set(v.DefaultValue, Cheats);
+        }, Names);
         Add("set", "set <name> <value>: define or change a custom global variable.", a =>
         {
             a.Require(3, 64, "set <name> <value>");
-            if (variables.TryGetValue(a[1], out var v)) { Permit(a.Raw, v.AffectsSimulation); v.Set(a.Rest(2), Cheats); }
-            else { Permit(a.Raw, true); Register(new ConVar(a[1], a.Rest(2))); customVariables.Add(a[1]); }
+            if (variables.TryGetValue(a[1], out var v))
+            {
+                Permit(a.Raw, v.AffectsSimulation);
+                v.Set(a.Rest(2), Cheats);
+            }
+            else
+            {
+                Permit(a.Raw, true);
+                Register(new ConVar(a[1], a.Rest(2)));
+                customVariables.Add(a[1]);
+            }
         }, Names);
         Add("toggle", "toggle <convar> [value1 value2 ...]", a =>
         {
             a.Require(2, 64, "toggle <convar> [values]");
-            if (!variables.TryGetValue(a[1], out var v)) throw new ConsoleCommandException("Unknown convar.");
+            if (!variables.TryGetValue(a[1], out var v))
+                throw new ConsoleCommandException("Unknown convar.");
             Permit(a.Raw, v.AffectsSimulation);
             var values = a.Count > 2 ? a.Values.Skip(2).ToArray() : ["0", "1"];
-            int index = Array.IndexOf(values, v.String); v.Set(values[(index + 1) % values.Length], Cheats);
+            int index = Array.IndexOf(values, v.String);
+            v.Set(values[(index + 1) % values.Length], Cheats);
         }, Names);
         Add("incrementvar", "incrementvar <name> <min> <max> <delta>", a =>
         {
             a.Require(5, 5, "incrementvar <name> <min> <max> <delta>");
-            var v = variables[a[1]]; Permit(a.Raw, v.AffectsSimulation); double min = Number(a[2]), max = Number(a[3]), next = v.Float + Number(a[4]);
-            if (min > max) throw new ConsoleCommandException("Invalid incrementvar bounds.");
+            var v = variables[a[1]];
+            Permit(a.Raw, v.AffectsSimulation);
+            double min = Number(a[2]), max = Number(a[3]), next = v.Float + Number(a[4]);
+            if (min > max)
+                throw new ConsoleCommandException("Invalid incrementvar bounds.");
             v.Set((next > max ? min : next < min ? max : next).ToString("R", CultureInfo.InvariantCulture), Cheats);
         }, Names);
         Add("alias", "alias [name [command string]]", a =>
         {
-            if (a.Count == 1) { foreach (var p in aliases) Print(p.Key + " : " + p.Value); return; }
-            if (a.Count == 2) { Print(aliases.TryGetValue(a[1], out var value) ? value : "Alias not found."); return; }
-            ValidateName(a[1]); if (commands.ContainsKey(a[1]) || variables.ContainsKey(a[1])) throw new ConsoleCommandException("Alias conflicts with a registered name.");
+            if (a.Count == 1)
+            {
+                foreach (var p in aliases)
+                    Print(p.Key + " : " + p.Value);
+                return;
+            }
+            if (a.Count == 2)
+            {
+                Print(aliases.TryGetValue(a[1], out var value) ? value : "Alias not found.");
+                return;
+            }
+            ValidateName(a[1]);
+            if (commands.ContainsKey(a[1]) || variables.ContainsKey(a[1]))
+                throw new ConsoleCommandException("Alias conflicts with a registered name.");
             aliases[a[1]] = a.Rest(2);
         });
         Add("unalias", "Remove an alias.", a => { a.Require(2, 2, "unalias <name>"); aliases.Remove(a[1]); });
         Add("wait", "wait [frames]: delay the remaining command buffer.", a =>
-        { a.Require(1, 2, "wait [frames]"); waitFrames = a.Count == 1 ? 1 : System.Math.Clamp((int)Number(a[1]), 1, 36000); });
+        {
+            a.Require(1, 2, "wait [frames]");
+            waitFrames = a.Count == 1 ? 1 : System.Math.Clamp((int) Number(a[1]), 1, 36000);
+        });
         Add("exec", "exec <file.cfg> from the configuration directory.", a =>
-        { a.Require(2, 2, "exec <file>"); Enqueue((ReadConfig ?? throw new ConsoleCommandException("Config reader is not attached."))(a[1]), true); });
+        {
+            a.Require(2, 2, "exec <file>");
+            Enqueue((ReadConfig ?? throw new ConsoleCommandException("Config reader is not attached."))(a[1]), true);
+        });
         Add("writecfg", "writecfg [file.cfg]: save archived convars, aliases and key bindings.", a =>
-        { a.Require(1, 2, "writecfg [file]"); (WriteConfig ?? throw new ConsoleCommandException("Config writer is not attached."))(a.Count == 1 ? "config.cfg" : a[1], ExportConfig()); });
+        {
+            a.Require(1, 2, "writecfg [file]");
+            (WriteConfig ?? throw new ConsoleCommandException("Config writer is not attached."))(a.Count == 1 ? "config.cfg" : a[1], ExportConfig());
+        });
         Add("bind", "bind <key> [command string]", a =>
-        { a.Require(2, 64, "bind <key> [command]"); if (a.Count == 2) Print(bindings.TryGetValue(NormalizeKey(a[1]), out var b) ? b : "Key is not bound."); else SetBinding(a[1], a.Rest(2)); });
+        {
+            a.Require(2, 64, "bind <key> [command]");
+            if (a.Count == 2)
+                Print(bindings.TryGetValue(NormalizeKey(a[1]), out var b) ? b : "Key is not bound.");
+            else
+                SetBinding(a[1], a.Rest(2));
+        });
         Add("unbind", "Remove a key binding.", a => { a.Require(2, 2, "unbind <key>"); KeyState(a[1], false); SetBinding(a[1], ""); });
         Add("unbindall", "Clear all key bindings.", _ => { ReleaseKeys(); foreach (string key in bindings.Keys.ToArray()) bindings[key] = ""; });
         Add("key_listboundkeys", "List nonempty key bindings.", _ => { foreach (var p in bindings.Where(p => p.Value.Length != 0)) Print(p.Key + " = " + p.Value); });
         Add("bindtoggle", "bindtoggle <key> <convar>", a => { a.Require(3, 3, "bindtoggle <key> <convar>"); SetBinding(a[1], "toggle " + a[2]); });
     }
-    public static double Number(string value) => double.TryParse(value, NumberStyles.Float, CultureInfo.InvariantCulture, out double n) && double.IsFinite(n)
+    public static double Number(string value)
+    {
+        return double.TryParse(value, NumberStyles.Float, CultureInfo.InvariantCulture, out double n) && double.IsFinite(n)
         ? n : throw new ConsoleCommandException("Expected a finite number.");
+    }
 }

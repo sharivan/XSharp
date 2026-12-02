@@ -10,102 +10,148 @@ public static class ProjectStorage
     public static JsonObject ReadJsonAsset(byte[] data)
     {
         ReadOnlySpan<byte> json = data;
-        if (json.StartsWith(new byte[] { 0xEF, 0xBB, 0xBF })) json = json[3..];
+        if (json.StartsWith(new byte[] { 0xEF, 0xBB, 0xBF }))
+            json = json[3..];
         return JsonNode.Parse(json)?.AsObject() ?? throw new InvalidDataException("Empty JSON asset.");
     }
     public static LevelProject Load(string path)
     {
         using var file = File.OpenRead(path);
-        if (file.Length > 64 * 1024 * 1024) throw new InvalidDataException("Level project is too large.");
+        if (file.Length > 64 * 1024 * 1024)
+            throw new InvalidDataException("Level project is too large.");
         var project = JsonSerializer.Deserialize<LevelProject>(file, LevelProject.JsonOptions) ?? throw new InvalidDataException("Empty level project.");
-        project.Validate(); return project;
+        project.Validate();
+        return project;
     }
     public static void Save(LevelProject project, string path)
-    { project.Validate(); AtomicWrite(path, stream => JsonSerializer.Serialize(stream, project, LevelProject.JsonOptions)); }
+    {
+        project.Validate();
+        AtomicWrite(path, stream => JsonSerializer.Serialize(stream, project, LevelProject.JsonOptions));
+    }
     public static string AssetPath(string projectFile, ProjectAsset asset)
-        => Path.GetFullPath(Path.Combine(Path.GetDirectoryName(Path.GetFullPath(projectFile))!, asset.File));
+    {
+        return Path.GetFullPath(Path.Combine(Path.GetDirectoryName(Path.GetFullPath(projectFile))!, asset.File));
+    }
+
     public static Dictionary<string, byte[]> ReadAssets(LevelProject project, string projectFile)
     {
-        var result = new Dictionary<string, byte[]>(StringComparer.Ordinal); long size = 0;
+        var result = new Dictionary<string, byte[]>(StringComparer.Ordinal);
+        long size = 0;
         foreach (var asset in project.Assets)
         {
-            string path = AssetPath(projectFile, asset); long length = new FileInfo(path).Length;
-            if (length > 64 * 1024 * 1024 || (size += length) > 256 * 1024 * 1024) throw new InvalidDataException("Project assets exceed runtime package limits.");
+            string path = AssetPath(projectFile, asset);
+            long length = new FileInfo(path).Length;
+            if (length > 64 * 1024 * 1024 || (size += length) > 256 * 1024 * 1024)
+                throw new InvalidDataException("Project assets exceed runtime package limits.");
             result.Add(asset.Entry, File.ReadAllBytes(path));
         }
         return result;
     }
     internal static void AtomicWrite(string path, Action<Stream> write)
     {
-        path = Path.GetFullPath(path); Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+        path = Path.GetFullPath(path);
+        Directory.CreateDirectory(Path.GetDirectoryName(path)!);
         string temporary = path + "." + Guid.NewGuid().ToString("N") + ".tmp";
-        try { using (var stream = File.Create(temporary)) write(stream); File.Move(temporary, path, true); }
+        try
+        {
+            using (var stream = File.Create(temporary))
+                write(stream);
+            File.Move(temporary, path, true);
+        }
         finally { if (File.Exists(temporary)) File.Delete(temporary); }
     }
     /// <summary>Extracts authored sources into a dedicated directory; never edits the imported package.</summary>
     public static LevelProject Import(string packagePath, string projectPath)
     {
-        using var stream = File.OpenRead(packagePath); return Import(stream, projectPath);
+        using var stream = File.OpenRead(packagePath);
+        return Import(stream, projectPath);
     }
     /// <summary>Imports an in-memory extraction without a temporary runtime file; leaves the input open.</summary>
     public static LevelProject Import(Stream stream, string projectPath)
     {
-        var package = LevelPackage.Read(stream); package.ValidateForRuntime();
+        var package = LevelPackage.Read(stream);
+        package.ValidateForRuntime();
         var project = new LevelProject { Name = Path.GetFileNameWithoutExtension(projectPath), Metadata = JsonNode.Parse(package.Entries["level.json"].GetRawText())!.AsObject() };
         string assetRoot = Path.Combine(Path.GetDirectoryName(Path.GetFullPath(projectPath))!, Path.GetFileNameWithoutExtension(projectPath) + ".assets");
-        if (Directory.Exists(assetRoot) && Directory.EnumerateFileSystemEntries(assetRoot).Any()) throw new IOException("The import asset directory is not empty. Choose a new project name.");
+        if (Directory.Exists(assetRoot) && Directory.EnumerateFileSystemEntries(assetRoot).Any())
+            throw new IOException("The import asset directory is not empty. Choose a new project name.");
         using var archive = new ZipArchive(stream, ZipArchiveMode.Read, true);
         foreach (var entry in archive.Entries.Where(e => e.Name.Length != 0))
         {
-            if (!LevelProject.IsEntryName(entry.FullName)) throw new InvalidDataException("Invalid package entry.");
-            if (entry.FullName is "level.json" or "layouts/layouts.json" or "blocks/blocks.json" or "scenes/scenes.json" or "entities/entities.json" or "checkpoints/checkpoints.json") continue;
+            if (!LevelProject.IsEntryName(entry.FullName))
+                throw new InvalidDataException("Invalid package entry.");
+            if (entry.FullName is "level.json" or "layouts/layouts.json" or "blocks/blocks.json" or "scenes/scenes.json" or "entities/entities.json" or "checkpoints/checkpoints.json")
+                continue;
             string target = Path.Combine(assetRoot, entry.FullName.Replace('/', Path.DirectorySeparatorChar));
             Directory.CreateDirectory(Path.GetDirectoryName(target)!);
-            using (var source = entry.Open()) using (var output = File.Create(target)) source.CopyTo(output);
-            project.Assets.Add(new() { Entry = entry.FullName, File = Path.GetRelativePath(Path.GetDirectoryName(Path.GetFullPath(projectPath))!, target).Replace('\\', '/') });
+            using (var source = entry.Open())
+            using (var output = File.Create(target))
+                source.CopyTo(output);
+            project.Assets.Add(new()
+            {
+                Entry = entry.FullName,
+                File = Path.GetRelativePath(Path.GetDirectoryName(Path.GetFullPath(projectPath))!, target).Replace('\\', '/')
+            });
         }
-        var blocks = package.Entries["blocks/blocks.json"].EnumerateArray().ToArray(); var scenes = package.Entries["scenes/scenes.json"].EnumerateArray().ToArray();
+        var blocks = package.Entries["blocks/blocks.json"].EnumerateArray().ToArray();
+        var scenes = package.Entries["scenes/scenes.json"].EnumerateArray().ToArray();
         var layouts = package.Entries["layouts/layouts.json"].EnumerateArray().ToArray();
-        project.Width = layouts.Max(l => l.GetProperty("width").GetInt32()) * 16; project.Height = layouts.Max(l => l.GetProperty("height").GetInt32()) * 16;
+        project.Width = layouts.Max(l => l.GetProperty("width").GetInt32()) * 16;
+        project.Height = layouts.Max(l => l.GetProperty("height").GetInt32()) * 16;
         foreach (var layout in layouts)
         {
             int lw = layout.GetProperty("width").GetInt32() * 16, lh = layout.GetProperty("height").GetInt32() * 16;
             var layer = new TileLayer { Name = layout.GetProperty("name").GetString()!, Width = lw, Height = lh, Cells = Enumerable.Repeat(-1, lw * lh).ToArray() };
             string? tilemap = null;
-            for (int sy = 0; sy < layout.GetProperty("height").GetInt32(); sy++) for (int sx = 0; sx < layout.GetProperty("width").GetInt32(); sx++)
-            {
-                int scene = layout.GetProperty("scenes")[sy][sx].GetInt32(); if (scene < 0) continue;
-                for (int by = 0; by < 8; by++) for (int bx = 0; bx < 8; bx++)
+            for (int sy = 0; sy < layout.GetProperty("height").GetInt32(); sy++)
+                for (int sx = 0; sx < layout.GetProperty("width").GetInt32(); sx++)
                 {
-                    int block = scenes[scene].GetProperty("blocks")[by][bx].GetInt32(); if (block < 0) continue;
-                    string current = blocks[block].GetProperty("tilemap").GetString()!;
-                    if (tilemap != null && tilemap != current) throw new InvalidDataException("Import currently requires one tilemap per layout.");
-                    tilemap = current;
-                    for (int my = 0; my < 2; my++) for (int mx = 0; mx < 2; mx++)
-                        layer.Cells[(sy * 16 + by * 2 + my) * lw + sx * 16 + bx * 2 + mx] = blocks[block].GetProperty("maps")[my][mx].GetInt32();
+                    int scene = layout.GetProperty("scenes")[sy][sx].GetInt32();
+                    if (scene < 0)
+                        continue;
+                    for (int by = 0; by < 8; by++)
+                        for (int bx = 0; bx < 8; bx++)
+                        {
+                            int block = scenes[scene].GetProperty("blocks")[by][bx].GetInt32();
+                            if (block < 0)
+                                continue;
+                            string current = blocks[block].GetProperty("tilemap").GetString()!;
+                            if (tilemap != null && tilemap != current)
+                                throw new InvalidDataException("Import currently requires one tilemap per layout.");
+                            tilemap = current;
+                            for (int my = 0; my < 2; my++)
+                                for (int mx = 0; mx < 2; mx++)
+                                    layer.Cells[(sy * 16 + by * 2 + my) * lw + sx * 16 + bx * 2 + mx] = blocks[block].GetProperty("maps")[my][mx].GetInt32();
+                        }
                 }
-            }
-            layer.Tilemap = tilemap ?? package.Resources("tilemaps").First().GetProperty("name").GetString()!; project.Layers.Add(layer);
+            layer.Tilemap = tilemap ?? package.Resources("tilemaps").First().GetProperty("name").GetString()!;
+            project.Layers.Add(layer);
         }
-        if (package.Entries.TryGetValue("entities/entities.json", out var entities)) foreach (var entity in entities.EnumerateArray())
-        {
-            var props = JsonNode.Parse(entity.GetProperty("Properties").GetRawText())!.AsObject();
-            var position = props["origin"] ?? props["boundingBox"]?["origin"] ?? props["boudingBox"]?["origin"];
-            double N(string key) => position?[key] is { } n ? double.Parse(n.ToString(), System.Globalization.CultureInfo.InvariantCulture) : 0;
-            project.Entities.Add(new()
+        if (package.Entries.TryGetValue("entities/entities.json", out var entities))
+            foreach (var entity in entities.EnumerateArray())
             {
-                Id = entity.TryGetProperty("EditorId", out var editorId) && Guid.TryParse(editorId.GetString(), out var id) ? id : Guid.NewGuid(),
-                ClassName = entity.TryGetProperty("EditorClassName", out var editorClass) ? editorClass.GetString()! : entity.GetProperty("ClassName").GetString()!,
-                Properties = entity.TryGetProperty("EditorProperties", out var editorProps) ? JsonNode.Parse(editorProps.GetRawText())!.AsObject() : props,
-                RuntimeProperties = entity.TryGetProperty("EditorRuntimeProperties", out var adapterProps) ? JsonNode.Parse(adapterProps.GetRawText())!.AsObject() : new(), X = N("x"), Y = N("y"),
-                Outputs = entity.TryGetProperty("Outputs", out var outputs) ? JsonSerializer.Deserialize<List<EntityOutput>>(outputs.GetRawText(), LevelProject.JsonOptions) ?? [] : []
-            });
-        }
+                var props = JsonNode.Parse(entity.GetProperty("Properties").GetRawText())!.AsObject();
+                var position = props["origin"] ?? props["boundingBox"]?["origin"] ?? props["boudingBox"]?["origin"];
+                double N(string key) => position?[key] is { } n ? double.Parse(n.ToString(), System.Globalization.CultureInfo.InvariantCulture) : 0;
+                project.Entities.Add(new()
+                {
+                    Id = entity.TryGetProperty("EditorId", out var editorId) && Guid.TryParse(editorId.GetString(), out var id) ? id : Guid.NewGuid(),
+                    ClassName = entity.TryGetProperty("EditorClassName", out var editorClass) ? editorClass.GetString()! : entity.GetProperty("ClassName").GetString()!,
+                    Properties = entity.TryGetProperty("EditorProperties", out var editorProps) ? JsonNode.Parse(editorProps.GetRawText())!.AsObject() : props,
+                    RuntimeProperties = entity.TryGetProperty("EditorRuntimeProperties", out var adapterProps) ? JsonNode.Parse(adapterProps.GetRawText())!.AsObject() : new(),
+                    X = N("x"),
+                    Y = N("y"),
+                    Outputs = entity.TryGetProperty("Outputs", out var outputs) ? JsonSerializer.Deserialize<List<EntityOutput>>(outputs.GetRawText(), LevelProject.JsonOptions) ?? [] : []
+                });
+            }
         if (package.Entries.TryGetValue("authoring/entities/classes.json", out var classDefinitions))
             project.EntityClasses = JsonSerializer.Deserialize<List<EntityClassDefinition>>(classDefinitions.GetRawText(), LevelProject.JsonOptions) ?? [];
-        if (package.Entries.TryGetValue("checkpoints/checkpoints.json", out var checkpoints)) project.Checkpoints = JsonNode.Parse(checkpoints.GetRawText())!.AsArray();
+        if (package.Entries.TryGetValue("checkpoints/checkpoints.json", out var checkpoints))
+            project.Checkpoints = JsonNode.Parse(checkpoints.GetRawText())!.AsArray();
         EnsureTileDefinitions(project, projectPath);
-        project.Validate(); Save(project, projectPath); return project;
+        project.Validate();
+        Save(project, projectPath);
+        return project;
     }
     /// <summary>Editable exports include explicit, separately referenced tile categories.</summary>
     public static void EnsureTileDefinitions(LevelProject project, string projectPath)
@@ -114,11 +160,13 @@ public static class ProjectStorage
         var existing = assets.Where(a => a.Key.EndsWith(TileDefinitions.Extension, StringComparison.OrdinalIgnoreCase)).Select(a => TileDefinitions.Read(a.Value)).ToArray();
         foreach (string tilemap in project.Layers.Select(l => l.Tilemap).Distinct())
         {
-            if (existing.Any(d => d.Tilemap == tilemap)) continue;
+            if (existing.Any(d => d.Tilemap == tilemap))
+                continue;
             var definitions = TileDefinitions.FromTilemap(assets, tilemap);
             string entry = "authoring/tiles/" + Guid.NewGuid().ToString("N") + TileDefinitions.Extension;
             var asset = new ProjectAsset { Entry = entry, File = Path.GetFileNameWithoutExtension(projectPath) + ".assets/" + entry };
-            AtomicWrite(AssetPath(projectPath, asset), stream => stream.Write(definitions.Bytes())); project.Assets.Add(asset);
+            AtomicWrite(AssetPath(projectPath, asset), stream => stream.Write(definitions.Bytes()));
+            project.Assets.Add(asset);
         }
     }
 }

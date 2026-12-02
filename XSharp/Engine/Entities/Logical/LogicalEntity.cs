@@ -11,6 +11,7 @@ public abstract class LogicalEntity : Entity, IEnableDisable
     [Output] public event LogicalEntityEvent OnEnabled;
     [Output] public event LogicalEntityEvent OnDisabled;
 
+    [Property]
     public bool Enabled
     {
         get => enabled;
@@ -46,17 +47,20 @@ public abstract class LogicalEntity : Entity, IEnableDisable
             OnDisabled?.Invoke(this);
     }
 
-    [Input] public void Enable()
+    [Input]
+    public void Enable()
     {
         SetEnabled(true);
     }
 
-    [Input] public void Disable()
+    [Input]
+    public void Disable()
     {
         SetEnabled(false);
     }
 
-    [Input] public void Toggle()
+    [Input]
+    public void Toggle()
     {
         SetEnabled(!enabled);
     }

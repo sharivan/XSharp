@@ -12,24 +12,48 @@ public class GameManagerTests
     public void RecoveredZeroPartsRoundTripWithoutChangingLegacyDefaultContext()
     {
         var manager = new CampaignGameManager("parts", [Level()], "stage");
-        string legacy = manager.CaptureState(); Assert.DoesNotContain("\"ZeroParts\"", legacy);
+        string legacy = manager.CaptureState();
+        Assert.DoesNotContain("\"ZeroParts\"", legacy);
         manager.Context.ZeroParts = X2ZeroParts.Head | X2ZeroParts.Legs;
-        string acquired = manager.CaptureState(); manager.Context.ZeroParts = X2ZeroParts.None;
-        manager.RestoreState(acquired); Assert.Equal(X2ZeroParts.Head | X2ZeroParts.Legs, manager.Context.ZeroParts);
-        manager.RestoreState(legacy); Assert.Equal(X2ZeroParts.None, manager.Context.ZeroParts);
-        manager.Context.ZeroParts = (X2ZeroParts)8;
+        string acquired = manager.CaptureState();
+        manager.Context.ZeroParts = X2ZeroParts.None;
+        manager.RestoreState(acquired);
+        Assert.Equal(X2ZeroParts.Head | X2ZeroParts.Legs, manager.Context.ZeroParts);
+        manager.RestoreState(legacy);
+        Assert.Equal(X2ZeroParts.None, manager.Context.ZeroParts);
+        manager.Context.ZeroParts = (X2ZeroParts) 8;
         Assert.Throws<InvalidDataException>(() => manager.RestoreState(manager.CaptureState()));
     }
-    private static LevelDefinition Level(string id = "stage") => new(id, () => new MemoryStream());
-    public sealed class ScoreContext : SessionContext { public int Score { get; set; } }
+    private static LevelDefinition Level(string id = "stage")
+    {
+        return new(id, () => new MemoryStream());
+    }
+
+    public sealed class ScoreContext : SessionContext
+    {
+        public int Score
+        {
+            get; set;
+        }
+    }
     private sealed class ScoreManager : GameManager
     {
         private ScoreContext context = new();
         public override ScoreContext Context => context;
-        public BaseEngine? TeleportCompletedEngine { get; private set; }
+        public BaseEngine? TeleportCompletedEngine
+        {
+            get; private set;
+        }
         public ScoreManager() : base("custom-game", new[] { Level() }, "stage") { }
-        public override void OnPlayerTeleportCompleted(BaseEngine engine) => TeleportCompletedEngine = engine;
-        protected override void RestoreContext(SessionContext restored) => context = (ScoreContext)restored;
+        public override void OnPlayerTeleportCompleted(BaseEngine engine)
+        {
+            TeleportCompletedEngine = engine;
+        }
+
+        protected override void RestoreContext(SessionContext restored)
+        {
+            context = (ScoreContext) restored;
+        }
     }
     [Fact]
     public void CompletedExitTeleportDelegatesToTheCurrentGamePolicy()
@@ -44,23 +68,33 @@ public class GameManagerTests
     [Fact]
     public void CustomManagerContextsKeepTheirAdditionalDataOnRestore()
     {
-        var manager = new ScoreManager(); manager.Context.Score = 1234; manager.Context.Lives = 4;
-        string snapshot = manager.CaptureState(); manager.Context.Score = 0; manager.Context.Lives = 1;
+        var manager = new ScoreManager();
+        manager.Context.Score = 1234;
+        manager.Context.Lives = 4;
+        string snapshot = manager.CaptureState();
+        manager.Context.Score = 0;
+        manager.Context.Lives = 1;
         manager.RestoreState(snapshot);
-        Assert.Equal(1234, manager.Context.Score); Assert.Equal(4, manager.Context.Lives);
+        Assert.Equal(1234, manager.Context.Score);
+        Assert.Equal(4, manager.Context.Lives);
     }
     [Fact]
     public void CampaignRoundTripPreservesLivesCollectiblesArmorStageFlagsAndTankEnergy()
     {
         var game = new CampaignGameManager("campaign", new[] { Level() }, "stage");
-        game.Context.Lives = 5; game.Context.Armor = ArmorParts.Legs | ArmorParts.Arms;
+        game.Context.Lives = 5;
+        game.Context.Armor = ArmorParts.Legs | ArmorParts.Arms;
         Assert.True(game.TryCollect(PersistentItemKind.HeartTank, "stage/heart"));
         Assert.True(game.TryCollect(PersistentItemKind.SubTank, "stage/tank"));
-        game.Context.SubTankEnergy["stage/tank"] = 12; game.CompleteStage("stage");
+        game.Context.SubTankEnergy["stage/tank"] = 12;
+        game.CompleteStage("stage");
         string saved = game.CaptureState();
-        var restored = new CampaignGameManager("campaign", new[] { Level() }, "stage"); restored.RestoreState(saved);
-        Assert.Equal(5, restored.Context.Lives); Assert.Equal(game.Context.Armor, restored.Context.Armor);
-        Assert.Contains("stage", restored.Context.CompletedStages); Assert.Contains("stage/heart", restored.Context.HeartTanks);
+        var restored = new CampaignGameManager("campaign", new[] { Level() }, "stage");
+        restored.RestoreState(saved);
+        Assert.Equal(5, restored.Context.Lives);
+        Assert.Equal(game.Context.Armor, restored.Context.Armor);
+        Assert.Contains("stage", restored.Context.CompletedStages);
+        Assert.Contains("stage/heart", restored.Context.HeartTanks);
         Assert.Equal(12, restored.Context.SubTankEnergy["stage/tank"]);
         Assert.False(restored.TryCollect(PersistentItemKind.HeartTank, "stage/heart"));
         Assert.False(restored.TryCollect(PersistentItemKind.SubTank, "stage/tank"));
@@ -68,26 +102,39 @@ public class GameManagerTests
     [Fact]
     public void DemoAndSandboxOwnTransientSessionsWithoutImplicitCampaignProgress()
     {
-        var demo = new DemoGameManager("demo", Level()); var sandbox = new LevelTestGameManager(Level());
-        demo.Context.Lives = 4; demo.TryCollect(PersistentItemKind.HeartTank, "heart"); demo.CompleteStage("stage");
-        Assert.IsNotType<CampaignContext>(demo.Context); Assert.IsNotType<CampaignContext>(sandbox.Context);
-        Assert.Equal(2, sandbox.Context.Lives); Assert.False(sandbox.WasCollected("heart"));
-        string saved = demo.CaptureState(); demo.Context.Lives = 1; demo.RestoreState(saved);
-        Assert.Equal(4, demo.Context.Lives); Assert.True(demo.WasCollected("heart"));
+        var demo = new DemoGameManager("demo", Level());
+        var sandbox = new LevelTestGameManager(Level());
+        demo.Context.Lives = 4;
+        demo.TryCollect(PersistentItemKind.HeartTank, "heart");
+        demo.CompleteStage("stage");
+        Assert.IsNotType<CampaignContext>(demo.Context);
+        Assert.IsNotType<CampaignContext>(sandbox.Context);
+        Assert.Equal(2, sandbox.Context.Lives);
+        Assert.False(sandbox.WasCollected("heart"));
+        string saved = demo.CaptureState();
+        demo.Context.Lives = 1;
+        demo.RestoreState(saved);
+        Assert.Equal(4, demo.Context.Lives);
+        Assert.True(demo.WasCollected("heart"));
     }
     [Fact]
     public void StateFromAnotherManagerCannotReplaceTheCurrentContext()
     {
-        var demo = new DemoGameManager("demo", Level()); var campaign = new CampaignGameManager("campaign", new[] { Level() }, "stage");
+        var demo = new DemoGameManager("demo", Level());
+        var campaign = new CampaignGameManager("campaign", new[] { Level() }, "stage");
         var before = campaign.Context;
-        Assert.Throws<InvalidDataException>(() => campaign.RestoreState(demo.CaptureState())); Assert.Same(before, campaign.Context);
+        Assert.Throws<InvalidDataException>(() => campaign.RestoreState(demo.CaptureState()));
+        Assert.Same(before, campaign.Context);
     }
     [Fact]
     public void InvalidCampaignProgressIsRejectedBeforeReplacement()
     {
-        var source = new CampaignGameManager("campaign", new[] { Level() }, "stage"); source.Context.SubTankEnergy["missing"] = 5;
-        var target = new CampaignGameManager("campaign", new[] { Level() }, "stage"); var before = target.Context;
-        Assert.Throws<InvalidDataException>(() => target.RestoreState(source.CaptureState())); Assert.Same(before, target.Context);
+        var source = new CampaignGameManager("campaign", new[] { Level() }, "stage");
+        source.Context.SubTankEnergy["missing"] = 5;
+        var target = new CampaignGameManager("campaign", new[] { Level() }, "stage");
+        var before = target.Context;
+        Assert.Throws<InvalidDataException>(() => target.RestoreState(source.CaptureState()));
+        Assert.Same(before, target.Context);
     }
 
     [Fact]
@@ -140,17 +187,24 @@ public class GameManagerTests
     public void StageCompletionAndCollectionAreIdempotentAndScopedByIdentity()
     {
         var game = new CampaignGameManager("campaign", new[] { Level("a"), Level("b") }, "a");
-        game.CompleteStage("a"); game.CompleteStage("a"); Assert.Single(game.Context.CompletedStages);
-        Assert.True(game.TryCollect(PersistentItemKind.HeartTank, "a/heart")); Assert.False(game.TryCollect(PersistentItemKind.HeartTank, "a/heart"));
-        Assert.True(game.TryCollect(PersistentItemKind.HeartTank, "b/heart")); Assert.Equal(2, game.Context.HeartTanks.Count);
+        game.CompleteStage("a");
+        game.CompleteStage("a");
+        Assert.Single(game.Context.CompletedStages);
+        Assert.True(game.TryCollect(PersistentItemKind.HeartTank, "a/heart"));
+        Assert.False(game.TryCollect(PersistentItemKind.HeartTank, "a/heart"));
+        Assert.True(game.TryCollect(PersistentItemKind.HeartTank, "b/heart"));
+        Assert.Equal(2, game.Context.HeartTanks.Count);
         Assert.Equal("b", game.ResolveLevel("b").Id);
     }
     [Fact]
     public void DefinitionsCanOpenIndependentStreamsWithoutARomOrAnEngine()
     {
         var level = new LevelDefinition("custom", () => LevelPackageTests.Archive(LevelPackageTests.Fixture()));
-        using var a = level.OpenPackage(); using var b = level.OpenPackage();
-        Assert.NotSame(a, b); Assert.NotNull(Engine.IO.LevelPackage.Read(a)); Assert.NotNull(Engine.IO.LevelPackage.Read(b));
+        using var a = level.OpenPackage();
+        using var b = level.OpenPackage();
+        Assert.NotSame(a, b);
+        Assert.NotNull(Engine.IO.LevelPackage.Read(a));
+        Assert.NotNull(Engine.IO.LevelPackage.Read(b));
     }
     [Fact]
     public void CustomArmorRulesApplyToAcquiredPartsAndPartsRestoreInTheSession()

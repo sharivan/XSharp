@@ -21,16 +21,30 @@ public sealed class LevelProject
     public List<EntityClassDefinition> EntityClasses { get; set; } = [];
     public List<TerrainSet> Terrains { get; set; } = [];
     public JsonArray Checkpoints { get; set; } = [];
-    public static JsonSerializerOptions JsonOptions { get; } = new()
-    { PropertyNamingPolicy = JsonNamingPolicy.CamelCase, WriteIndented = true, Converters = { new JsonStringEnumConverter() } };
-    public static T Clone<T>(T value) => JsonSerializer.Deserialize<T>(JsonSerializer.Serialize(value, JsonOptions), JsonOptions)!;
+    public static JsonSerializerOptions JsonOptions
+    {
+        get;
+    } = new()
+    {
+        PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
+        WriteIndented = true,
+        Converters = { new JsonStringEnumConverter() }
+    };
+    public static T Clone<T>(T value)
+    {
+        return JsonSerializer.Deserialize<T>(JsonSerializer.Serialize(value, JsonOptions), JsonOptions)!;
+    }
 
     public void Validate()
     {
-        void Need(bool condition, string message) { if (!condition) throw new InvalidDataException(message); }
+        void Need(bool condition, string message)
+        {
+            if (!condition)
+                throw new InvalidDataException(message);
+        }
         Need(Format == "xsharp.level-project" && Version == 1, "Unsupported level project format.");
         Need(!string.IsNullOrWhiteSpace(Name), "A project name is required.");
-        Need(Width is > 0 and <= 4096 && Height is > 0 and <= 4096 && (long)Width * Height <= 1048576, "Invalid or oversized map dimensions.");
+        Need(Width is > 0 and <= 4096 && Height is > 0 and <= 4096 && (long) Width * Height <= 1048576, "Invalid or oversized map dimensions.");
         Need(Assets != null && Layers != null && Entities != null && Terrains != null && Metadata != null && Checkpoints != null, "Incomplete level project.");
         Need(Layers!.Count is > 0 and <= 2 && Layers.Any(l => l.Name == "ForegroundLayout"), "A foreground layer is required; the engine supports foreground/background layouts.");
         Need(Layers.Select(l => l.Name).Distinct().Count() == Layers.Count, "Duplicate layer name.");
@@ -38,7 +52,7 @@ public sealed class LevelProject
         {
             Need(layer.Name is "ForegroundLayout" or "BackgroundLayout" && !string.IsNullOrWhiteSpace(layer.Tilemap), "Invalid layer identity.");
             int lw = layer.Width == 0 ? Width : layer.Width, lh = layer.Height == 0 ? Height : layer.Height;
-            Need(lw is > 0 and <= 4096 && lh is > 0 and <= 4096 && (long)lw * lh <= 1048576, "Invalid layer dimensions.");
+            Need(lw is > 0 and <= 4096 && lh is > 0 and <= 4096 && (long) lw * lh <= 1048576, "Invalid layer dimensions.");
             Need(layer.Cells != null && layer.Cells.Length == lw * lh && layer.Cells.All(v => v >= -1), "Invalid layer cells.");
             Need(layer.TerrainCells.Keys.All(i => i >= 0 && i < layer.Cells!.Length), "Terrain cell is outside the layer.");
         }
@@ -56,11 +70,12 @@ public sealed class LevelProject
             foreach (var key in definition.KeyValues)
             {
                 Need(!string.IsNullOrWhiteSpace(key.Name) && key.Mask is > 0 and <= 255 && key.Shift is >= 0 and <= 7 && (used & key.Mask) == 0
-                    && key.Type is "bool" or "choice" or "integer", "Invalid native keyvalue binding."); used |= key.Mask;
+                    && key.Type is "bool" or "choice" or "integer", "Invalid native keyvalue binding.");
+                used |= key.Mask;
                 Need(key.Choices != null && (key.Type != "choice" || key.Choices.Count != 0), "A choice keyvalue must declare its choices.");
                 foreach (var choice in key.Choices)
                 {
-                    long bits = key.Nonzero ? choice.Value == 0 ? 0 : key.Mask & -key.Mask : (long)choice.Value << key.Shift;
+                    long bits = key.Nonzero ? choice.Value == 0 ? 0 : key.Mask & -key.Mask : (long) choice.Value << key.Shift;
                     Need(!string.IsNullOrWhiteSpace(choice.Key) && choice.Value >= 0 && (!key.Nonzero || choice.Value <= 1) && (bits & ~key.Mask) == 0, "Invalid entity keyvalue choice.");
                 }
             }
@@ -69,18 +84,28 @@ public sealed class LevelProject
         {
             Need(entity.Id != Guid.Empty && !string.IsNullOrWhiteSpace(entity.ClassName) && entity.Properties != null && entity.RuntimeProperties != null, "Invalid entity.");
             Need(double.IsFinite(entity.X) && double.IsFinite(entity.Y) && System.Math.Abs(entity.X) <= 65536 && System.Math.Abs(entity.Y) <= 65536, "Entity position is outside engine bounds.");
+            Need(entity.Outputs != null, "Missing entity outputs.");
             foreach (var output in entity.Outputs)
-                Need(output.Id != Guid.Empty && double.IsFinite(output.Delay) && output.Delay is >= 0 and <= 86400, "Invalid entity output.");
+                Need(output != null && output.Id != Guid.Empty && double.IsFinite(output.Delay) && output.Delay is >= 0 and <= 86400 &&
+                    (output.MaxFireCount is null or -1 or > 0) && (output.Parameter?.Length ?? 0) <= 16384, "Invalid entity output.");
         }
+        var outputIds = Entities.SelectMany(e => e.Outputs).Select(o => o.Id).ToArray();
+        Need(outputIds.Length <= 4096 && outputIds.Distinct().Count() == outputIds.Length, "Duplicate output IDs or too many outputs.");
         Need(Terrains!.Select(t => t.Id).Distinct().Count() == Terrains.Count, "Duplicate terrain IDs.");
         foreach (var terrain in Terrains)
             Need(terrain.Id != Guid.Empty && !string.IsNullOrWhiteSpace(terrain.Name) && terrain.Tiles.All(p => p.Key is >= 0 and <= 15 && p.Value >= 0), "Invalid four-edge terrain set.");
     }
-    internal static bool IsEntryName(string path) => !string.IsNullOrWhiteSpace(path) && !Path.IsPathRooted(path)
+    internal static bool IsEntryName(string path)
+    {
+        return !string.IsNullOrWhiteSpace(path) && !Path.IsPathRooted(path)
         && !path.Contains('\\') && !path.Contains(':') && path.Split('/').All(p => p.Length != 0 && p is not "." and not "..");
+    }
 }
 
-public sealed class ProjectAsset { public string Entry { get; set; } = ""; public string File { get; set; } = ""; }
+public sealed class ProjectAsset
+{
+    public string Entry { get; set; } = ""; public string File { get; set; } = "";
+}
 public sealed class EntityClassDefinition
 {
     public string Name { get; set; } = "";
@@ -93,19 +118,37 @@ public sealed class EntityKeyValueDefinition
     public string Name { get; set; } = "";
     public string Description { get; set; } = "";
     public string Type { get; set; } = "choice";
-    public int Mask { get; set; }
-    public int Shift { get; set; }
+    public int Mask
+    {
+        get; set;
+    }
+    public int Shift
+    {
+        get; set;
+    }
     public Dictionary<string, int> Choices { get; set; } = [];
-    public bool Nonzero { get; set; }
+    public bool Nonzero
+    {
+        get; set;
+    }
 }
 public sealed class TileLayer
 {
     public string Name { get; set; } = "ForegroundLayout";
-    public int Width { get; set; }
-    public int Height { get; set; }
+    public int Width
+    {
+        get; set;
+    }
+    public int Height
+    {
+        get; set;
+    }
     public string Tilemap { get; set; } = "ForegroundTilemap";
     public bool Visible { get; set; } = true;
-    public bool Locked { get; set; }
+    public bool Locked
+    {
+        get; set;
+    }
     public float Opacity { get; set; } = 1;
     public int[] Cells { get; set; } = [];
     public Dictionary<int, Guid> TerrainCells { get; set; } = [];
@@ -122,8 +165,14 @@ public sealed class ProjectEntity
 {
     public Guid Id { get; set; } = Guid.NewGuid();
     public string ClassName { get; set; } = "point_console";
-    public double X { get; set; }
-    public double Y { get; set; }
+    public double X
+    {
+        get; set;
+    }
+    public double Y
+    {
+        get; set;
+    }
     public JsonObject Properties { get; set; } = [];
     /// <summary>Opaque adapter data retained from imports; never presented as authoring keyvalues.</summary>
     public JsonObject RuntimeProperties { get; set; } = [];
@@ -136,7 +185,23 @@ public sealed class EntityOutput
     public string Output { get; set; } = "";
     public string Target { get; set; } = "";
     public string Input { get; set; } = "";
-    public string Parameter { get; set; } = "";
-    public double Delay { get; set; }
-    public bool Once { get; set; }
+    public string? Parameter { get; set; } = "";
+    public double Delay
+    {
+        get; set;
+    }
+    public bool Once
+    {
+        get; set;
+    }
+    /// <summary>Null preserves the old Once property; -1 is unlimited, positive values are finite.</summary>
+    public int? MaxFireCount
+    {
+        get; set;
+    }
+    public bool OverrideParameter
+    {
+        get; set;
+    }
+    [JsonIgnore] public int FireLimit => MaxFireCount ?? (Once ? 1 : -1);
 }

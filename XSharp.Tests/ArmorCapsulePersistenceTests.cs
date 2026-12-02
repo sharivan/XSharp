@@ -27,7 +27,8 @@ public sealed class ArmorCapsulePersistenceTests
     public static IEnumerable<object[]> Acquisitions =>
         from manager in new[] { "demo", "sandbox", "campaign" }
         from game in Enum.GetValues<OriginalGame>()
-        from slot in Slots select new object[] { manager, game, slot };
+        from slot in Slots
+        select new object[] { manager, game, slot };
 
     [Theory, MemberData(nameof(Acquisitions))]
     public void CollectedPartsStayAcquiredWhenUnequippedAndAfterSessionRestore(string manager, OriginalGame game, ArmorParts slot)
@@ -47,7 +48,9 @@ public sealed class ArmorCapsulePersistenceTests
     }
 
     [Theory]
-    [InlineData("demo")] [InlineData("sandbox")] [InlineData("campaign")]
+    [InlineData("demo")]
+    [InlineData("sandbox")]
+    [InlineData("campaign")]
     public void UnequippingAnAcquiredX3ChipDoesNotAllowAnotherNativeChip(string manager)
     {
         var engine = Host(manager);
@@ -64,7 +67,9 @@ public sealed class ArmorCapsulePersistenceTests
     }
 
     [Theory]
-    [InlineData("demo")] [InlineData("sandbox")] [InlineData("campaign")]
+    [InlineData("demo")]
+    [InlineData("sandbox")]
+    [InlineData("campaign")]
     public void AnOwnedNormalPartCanReceiveItsChipWhileAForeignPartIsEquipped(string manager)
     {
         var engine = Host(manager);
@@ -90,7 +95,10 @@ public sealed class ArmorCapsulePersistenceTests
     public void DuplicateUnequippedCapsulesCannotRefillSpentNativeResources()
     {
         var engine = Host("demo");
-        engine.RegisterSpecialWeapon(new(BaseEngine.GigaCrushWeaponId, "Giga", 0x1C00, 0) { InitialEnergy = 0 }, _ => false);
+        engine.RegisterSpecialWeapon(new(BaseEngine.GigaCrushWeaponId, "Giga", 0x1C00, 0)
+        {
+            InitialEnergy = 0
+        }, _ => false);
         Assert.True(engine.TryAcquireArmorCapsule(OriginalGame.X2, ArmorParts.Body));
         Assert.True(engine.TrySetWeaponEnergy(BaseEngine.GigaCrushWeaponId, 0));
         engine.EquipArmor(ArmorLoadout.Empty);
@@ -99,8 +107,10 @@ public sealed class ArmorCapsulePersistenceTests
     }
 
     [Theory]
-    [InlineData(ArmorParts.Helmet)] [InlineData(ArmorParts.Arms)]
-    [InlineData(ArmorParts.Body)] [InlineData(ArmorParts.Legs)]
+    [InlineData(ArmorParts.Helmet)]
+    [InlineData(ArmorParts.Arms)]
+    [InlineData(ArmorParts.Body)]
+    [InlineData(ArmorParts.Legs)]
     public void AChipCollectedWithAStartupPartAlsoPersistsOwnershipOfThatBasePart(ArmorParts slot)
     {
         var engine = Host("sandbox");

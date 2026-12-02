@@ -21,7 +21,8 @@ public class NAudioWaveStream(WaveStream stream) : WaveStream, IWaveStream
 
     protected override void Dispose(bool disposing)
     {
-        if (disposing) stream?.Dispose();
+        if (disposing)
+            stream?.Dispose();
         base.Dispose(disposing);
     }
 

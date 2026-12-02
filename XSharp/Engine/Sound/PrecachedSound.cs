@@ -20,7 +20,10 @@ public class PrecachedSound : IDisposable
         internal set;
     }
 
-    public AudioAssetMetadata Metadata { get; internal set; }
+    public AudioAssetMetadata Metadata
+    {
+        get; internal set;
+    }
 
     public PrecachedSound(string name, string relativePath, IWaveStream stream = null, AudioAssetMetadata metadata = null)
     {

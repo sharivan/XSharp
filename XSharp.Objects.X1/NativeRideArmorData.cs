@@ -12,8 +12,11 @@ public static class NativeRideArmorData
     public static int DashPunchDamage => data.DashPunchDamage;
     public static int[][] GreenPalette => data.GreenPalette;
     public static (short X, short Y) DebrisVelocity(bool chips, ushort randomX, ushort randomY)
-        => ((short)(chips ? data.ChipX : data.DebrisX)[(randomX & 6) >> 1],
-            (short)(chips ? data.ChipY : data.DebrisY)[(randomY & 6) >> 1]);
+    {
+        return ((short) (chips ? data.ChipX : data.DebrisX)[(randomX & 6) >> 1],
+                (short) (chips ? data.ChipY : data.DebrisY)[(randomY & 6) >> 1]);
+    }
+
     public static Box PunchBox(int phase, Vector origin, int direction)
     {
         var b = data.PunchHitboxes[System.Math.Clamp(phase, 0, 2)];
@@ -38,14 +41,25 @@ public static class NativeRideArmorData
     }
     private sealed class Tables
     {
-        public Tables() { }
-        public string RomSha1 { get; set; }
+        public Tables()
+        {
+        }
+        public string RomSha1
+        {
+            get; set;
+        }
         public int[] DebrisX { get; set; } = [];
         public int[] DebrisY { get; set; } = [];
         public int[] ChipX { get; set; } = [];
         public int[] ChipY { get; set; } = [];
-        public int PunchDamage { get; set; }
-        public int DashPunchDamage { get; set; }
+        public int PunchDamage
+        {
+            get; set;
+        }
+        public int DashPunchDamage
+        {
+            get; set;
+        }
         public int[][] GreenPalette { get; set; } = [];
         public int[][] PunchHitboxes { get; set; } = [];
         public int[][] PlayerPunchHitboxes { get; set; } = [];

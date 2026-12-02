@@ -20,7 +20,10 @@ public sealed class PauseMenuPageFlow
 {
     public readonly record struct State(int CurrentPage, int TargetPage, int Offset);
     private readonly PauseMenuProfile profile;
-    public State Snapshot { get; private set; }
+    public State Snapshot
+    {
+        get; private set;
+    }
     public bool IsTransitioning => Snapshot.CurrentPage != Snapshot.TargetPage;
     public string CurrentPageId => PageId(Snapshot.CurrentPage);
     public string TargetPageId => PageId(Snapshot.TargetPage);
@@ -33,15 +36,21 @@ public sealed class PauseMenuPageFlow
         this.profile = profile;
     }
 
-    private string PageId(int index) => index == 0 ? "equipment" : profile.ExtensionPages[index - 1].Id;
+    private string PageId(int index)
+    {
+        return index == 0 ? "equipment" : profile.ExtensionPages[index - 1].Id;
+    }
 
     /// <summary>Clamped navigation. With no host pages, the X3 shoulder buttons cannot open a Zero page.</summary>
     public bool TryMove(int direction)
     {
-        if (direction is not (-1 or 1)) throw new ArgumentOutOfRangeException(nameof(direction));
-        if (IsTransitioning) return false;
+        if (direction is not (-1 or 1))
+            throw new ArgumentOutOfRangeException(nameof(direction));
+        if (IsTransitioning)
+            return false;
         int target = Snapshot.CurrentPage + direction;
-        if (target < 0 || target > profile.ExtensionPages.Length) return false;
+        if (target < 0 || target > profile.ExtensionPages.Length)
+            return false;
         Snapshot = profile.ExtensionSlide.Distance == 0
             ? new(target, target, 0) : new(Snapshot.CurrentPage, target, 0);
         return true;
@@ -50,13 +59,17 @@ public sealed class PauseMenuPageFlow
     /// <summary>Advance once per accepted menu update; movement/RNG in the stage is independent.</summary>
     public void Advance()
     {
-        if (!IsTransitioning) return;
+        if (!IsTransitioning)
+            return;
         int sign = Snapshot.TargetPage > Snapshot.CurrentPage ? -1 : 1;
         int distance = profile.ExtensionSlide.Distance;
-        int magnitude = (int)System.Math.Min(distance, System.Math.Abs((long)Offset) + profile.ExtensionSlide.PixelsPerUpdate);
+        int magnitude = (int) System.Math.Min(distance, System.Math.Abs((long) Offset) + profile.ExtensionSlide.PixelsPerUpdate);
         Snapshot = magnitude == distance
             ? new(Snapshot.TargetPage, Snapshot.TargetPage, 0)
-            : Snapshot with { Offset = sign * magnitude };
+            : Snapshot with
+            {
+                Offset = sign * magnitude
+            };
     }
 
     /// <summary>Restore a host/demo snapshot only if it can be produced by this page list.</summary>

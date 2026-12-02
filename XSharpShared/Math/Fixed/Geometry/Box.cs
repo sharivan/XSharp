@@ -2,7 +2,6 @@
 using System.ComponentModel;
 using System.Globalization;
 using System.Runtime.CompilerServices;
-using XSharp.Math.Fixed;
 using XSharp.Util;
 
 namespace XSharp.Math.Fixed.Geometry;

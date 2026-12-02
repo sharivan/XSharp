@@ -20,6 +20,14 @@
   </ItemGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\XSharp.Assets.X1\XSharp.Assets.X1.csproj" />
+    <ProjectReference Include="..\XSharp.Assets.X2\XSharp.Assets.X2.csproj" />
+    <ProjectReference Include="..\XSharp.Assets.X3\XSharp.Assets.X3.csproj" />
+    <ProjectReference Include="..\XSharp.Bosses.X2\XSharp.Bosses.X2.csproj" />
+    <ProjectReference Include="..\XSharp.Bosses.X3\XSharp.Bosses.X3.csproj" />
+    <ProjectReference Include="..\XSharp.Enemies.X2\XSharp.Enemies.X2.csproj" />
+    <ProjectReference Include="..\XSharp.Enemies.X3\XSharp.Enemies.X3.csproj" />
+    <ProjectReference Include="..\XSharp.Objects.X2\XSharp.Objects.X2.csproj" />
     <ProjectReference Include="..\XSharpDX9\XSharpDX9.csproj" />
     <ProjectReference Include="..\XSharpDX11\XSharpDX11.csproj" />
     <ProjectReference Include="..\XSharpOpenGL\XSharpOpenGL.csproj" />

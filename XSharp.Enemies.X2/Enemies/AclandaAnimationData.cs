@@ -152,5 +152,8 @@ internal static class AclandaAnimationData
             new(1, 0x80, 47),
         ], 0),
     };
-    internal static X2AnimationScript Get(byte id) => Scripts[id];
+    internal static X2AnimationScript Get(byte id)
+    {
+        return Scripts[id];
+    }
 }

@@ -129,7 +129,8 @@ public class NAudioSoundStream : WaveStream, ISoundStream
 
     protected override void Dispose(bool disposing)
     {
-        if (disposing) helper?.Dispose();
+        if (disposing)
+            helper?.Dispose();
         base.Dispose(disposing);
     }
 }

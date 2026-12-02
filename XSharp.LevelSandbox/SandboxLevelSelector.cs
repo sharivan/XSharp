@@ -21,25 +21,28 @@ internal sealed class SandboxLevelSelector : NativeWindow, IDisposable
         catalog = new SandboxLevelCatalog(assets);
         owner.HandleCreated += Attach;
         owner.HandleDestroyed += Detach;
-        if (owner.IsHandleCreated) Attach(owner, EventArgs.Empty);
+        if (owner.IsHandleCreated)
+            Attach(owner, EventArgs.Empty);
     }
 
     private void Attach(object? sender, EventArgs e)
     {
         AssignHandle(owner.Handle);
         var menu = GetSystemMenu(Handle, false);
-        if (menu != 0) AppendMenu(menu, 0, SelectLevelCommand, "Select &level...\tF8");
+        if (menu != 0)
+            AppendMenu(menu, 0, SelectLevelCommand, "Select &level...\tF8");
     }
 
     private void Detach(object? sender, EventArgs e)
     {
-        if (Handle != 0) ReleaseHandle();
+        if (Handle != 0)
+            ReleaseHandle();
     }
 
     protected override void WndProc(ref Message message)
     {
         if ((message.Msg == SystemCommand && (message.WParam.ToInt32() & 0xFFF0) == SelectLevelCommand) ||
-            (message.Msg == KeyDown && message.WParam.ToInt32() == (int)System.Windows.Forms.Keys.F8))
+            (message.Msg == KeyDown && message.WParam.ToInt32() == (int) System.Windows.Forms.Keys.F8))
         {
             // Ignore the repeated key messages while F8 is held.
             if (!selecting && (message.Msg == SystemCommand || (message.LParam.ToInt64() & (1L << 30)) == 0))
@@ -56,7 +59,8 @@ internal sealed class SandboxLevelSelector : NativeWindow, IDisposable
     {
         try
         {
-            if (owner.IsDisposed || BaseEngine.Engine is not { } engine) return;
+            if (owner.IsDisposed || BaseEngine.Engine is not { } engine)
+                return;
             var current = engine.CurrentLevelDefinition;
             string? currentPath = current?.FilePath;
             if (currentPath == null && current?.Id.StartsWith("file:", StringComparison.Ordinal) == true)
@@ -64,7 +68,10 @@ internal sealed class SandboxLevelSelector : NativeWindow, IDisposable
             string? status = null;
             if (File.Exists(currentPath))
             {
-                try { catalog.AddFile(currentPath!); }
+                try
+                {
+                    catalog.AddFile(currentPath!);
+                }
                 catch (Exception exception) when (exception is InvalidDataException or IOException or UnauthorizedAccessException or ArgumentException)
                 {
                     status = exception.Message;
@@ -72,7 +79,8 @@ internal sealed class SandboxLevelSelector : NativeWindow, IDisposable
             }
             using var dialog = new LevelSelectionDialog(catalog, currentPath, engine.CurrentCheckpoint?.Point ?? 0,
                 (level, checkpoint) => LoadLevel(engine, level, checkpoint));
-            if (status != null) dialog.ShowStatus(status);
+            if (status != null)
+                dialog.ShowStatus(status);
             dialog.ShowDialog(owner);
         }
         finally
@@ -109,9 +117,11 @@ internal sealed class SandboxLevelSelector : NativeWindow, IDisposable
     {
         owner.HandleCreated -= Attach;
         owner.HandleDestroyed -= Detach;
-        if (Handle == 0) return;
+        if (Handle == 0)
+            return;
         var menu = GetSystemMenu(Handle, false);
-        if (menu != 0) RemoveMenu(menu, SelectLevelCommand, 0);
+        if (menu != 0)
+            RemoveMenu(menu, SelectLevelCommand, 0);
         ReleaseHandle();
     }
 

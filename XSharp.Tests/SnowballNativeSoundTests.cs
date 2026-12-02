@@ -13,15 +13,27 @@ namespace XSharp.Tests;
 public partial class CommonEnemyIntegrationTests
 {
     [Theory]
-    [InlineData(-4, false)] [InlineData(0, false)] [InlineData(2.75, false)]
-    [InlineData(3, false)] [InlineData(3.00390625, true)] [InlineData(4, true)] [InlineData(7.75, true)]
+    [InlineData(-4, false)]
+    [InlineData(0, false)]
+    [InlineData(2.75, false)]
+    [InlineData(3, false)]
+    [InlineData(3.00390625, true)]
+    [InlineData(4, true)]
+    [InlineData(7.75, true)]
     public void SnowballLandingSoundHasStrictNativeDownwardSpeedThreshold(double speed, bool audible)
     {
         var snow = new Snowball { Velocity = (0, speed) };
-        var requests = new List<NativeSoundRequest>(); engine.NativeSoundRequested += requests.Add;
+        var requests = new List<NativeSoundRequest>();
+        engine.NativeSoundRequested += requests.Add;
         typeof(Snowball).GetMethod("OnLanded", BindingFlags.Instance | BindingFlags.NonPublic)!.Invoke(snow, null);
-        if (!audible) Assert.Empty(requests);
-        else { var request = Assert.Single(requests); Assert.Equal(0x57, request.Command); Assert.Equal(OriginalGame.X1, request.Game); }
+        if (!audible)
+            Assert.Empty(requests);
+        else
+        {
+            var request = Assert.Single(requests);
+            Assert.Equal(0x57, request.Command);
+            Assert.Equal(OriginalGame.X1, request.Game);
+        }
     }
 
     private Snowball PrepareSnowballAudioActor()
@@ -32,26 +44,42 @@ public partial class CommonEnemyIntegrationTests
         foreach (string name in new[] { "Small", "Medium", "Big", "SmallestDebris", "SmallDebris", "MediumDebris", "BigDebris" })
             sheet.AddFrameSquence(name).AddFrame(new Box(0, 0, 8, 8), new Box(-4, -4, 8, 8));
         var sheets = Get<List<SpriteSheet>>("spriteSheets");
-        Get<Dictionary<string, int>>("spriteSheetsByName")["Snowball"] = sheets.Count; sheets.Add(sheet);
+        Get<Dictionary<string, int>>("spriteSheetsByName")["Snowball"] = sheets.Count;
+        sheets.Add(sheet);
         Get<Dictionary<string, int>>("precachedPalettesByName")["snowballPalette"] = 0;
-        Snowball snow = engine.Entities.Create<Snowball>(new { Origin = new Vector(100, 100) });
-        snow.Spawn(); snow.CreateResources(); snow.NotifySpawn(); snow.PostSpawn(); return snow;
+        Snowball snow = engine.Entities.Create<Snowball>(new
+        {
+            Origin = new Vector(100, 100)
+        });
+        snow.Spawn();
+        snow.CreateResources();
+        snow.NotifySpawn();
+        snow.PostSpawn();
+        return snow;
     }
 
     [Theory]
-    [InlineData(null, 10)] [InlineData(4, 4)] [InlineData(0, 0)]
+    [InlineData(null, 10)]
+    [InlineData(4, 4)]
+    [InlineData(0, 0)]
     public void SnowballBreakupQueuesAfterDebrisAttemptsEvenWhenSlotsAreExhausted(int? availableSlots, int expectedDebris)
     {
         var snow = PrepareSnowballAudioActor();
         var count = typeof(EntityFactory).GetField("count", BindingFlags.Instance | BindingFlags.NonPublic)!;
-        int previous = engine.Entities.Count; var requests = new List<NativeSoundRequest>(); int countAtCue = -1;
+        int previous = engine.Entities.Count;
+        var requests = new List<NativeSoundRequest>();
+        int countAtCue = -1;
         engine.NativeSoundRequested += r => { requests.Add(r); countAtCue = engine.Entities.OfType<SnowballDebrisEffect>().Count(); };
         try
         {
-            if (availableSlots.HasValue) count.SetValue(engine.Entities, Consts.MAX_ENTITIES - availableSlots.Value);
+            if (availableSlots.HasValue)
+                count.SetValue(engine.Entities, Consts.MAX_ENTITIES - availableSlots.Value);
             typeof(Snowball).GetMethod("OnExplode", BindingFlags.Instance | BindingFlags.NonPublic)!.Invoke(snow, null);
-            var request = Assert.Single(requests); Assert.Equal(0x57, request.Command); Assert.Equal("Snowball breakup", request.Action);
-            Assert.Equal(expectedDebris, countAtCue); Assert.Equal(expectedDebris, engine.Entities.OfType<SnowballDebrisEffect>().Count());
+            var request = Assert.Single(requests);
+            Assert.Equal(0x57, request.Command);
+            Assert.Equal("Snowball breakup", request.Action);
+            Assert.Equal(expectedDebris, countAtCue);
+            Assert.Equal(expectedDebris, engine.Entities.OfType<SnowballDebrisEffect>().Count());
         }
         finally { count.SetValue(engine.Entities, previous); }
     }
@@ -60,8 +88,10 @@ public partial class CommonEnemyIntegrationTests
     public void SnowballBreakLifecycleDoesNotRepeatTheCueOrAppendGenericExplosion()
     {
         var snow = PrepareSnowballAudioActor();
-        var requests = new List<NativeSoundRequest>(); engine.NativeSoundRequested += requests.Add;
-        snow.Break(); snow.Break();
+        var requests = new List<NativeSoundRequest>();
+        engine.NativeSoundRequested += requests.Add;
+        snow.Break();
+        snow.Break();
         Assert.True(snow.MarkedToRemove);
         Assert.Equal(0x57, Assert.Single(requests).Command);
         Assert.Equal(10, engine.Entities.OfType<SnowballDebrisEffect>().Count());

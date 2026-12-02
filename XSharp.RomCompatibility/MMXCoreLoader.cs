@@ -1,8 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.IO;
-
-using XSharp.Engine.Collision;
+﻿using XSharp.Engine.Collision;
 using XSharp.Engine.Entities.Triggers;
 using XSharp.Engine.World;
 using XSharp.Graphics;
@@ -66,9 +62,20 @@ public class MMXCoreLoader : MMXCore, XSharp.Engine.IO.IRomLevelRuntime
         }
     }
 
-    void XSharp.Engine.IO.IRomLevelRuntime.LoadLevel() => LoadLevel();
-    void XSharp.Engine.IO.IRomLevelRuntime.LoadBackground() => LoadBackground();
-    void XSharp.Engine.IO.IRomLevelRuntime.LoadPalette(bool background) => LoadPalette(background);
+    void XSharp.Engine.IO.IRomLevelRuntime.LoadLevel()
+    {
+        LoadLevel();
+    }
+
+    void XSharp.Engine.IO.IRomLevelRuntime.LoadBackground()
+    {
+        LoadBackground();
+    }
+
+    void XSharp.Engine.IO.IRomLevelRuntime.LoadPalette(bool background)
+    {
+        LoadPalette(background);
+    }
 
     public MMXCoreLoader()
     {
@@ -295,7 +302,7 @@ public class MMXCoreLoader : MMXCore, XSharp.Engine.IO.IRomLevelRuntime
                 new Vector(ReadWord(info.bkgX), ReadWord(info.bkgY)),
                 new Vector(ReadShort(info.forceX), ReadShort(info.forceY)),
                 ReadByte(info.scroll),
-                Type == 0 ? ReadByte(info.telDwn) : (byte)0
+                Type == 0 ? ReadByte(info.telDwn) : (byte) 0
             );
         }
 
@@ -347,34 +354,34 @@ public class MMXCoreLoader : MMXCore, XSharp.Engine.IO.IRomLevelRuntime
                         switch (info.eventId)
                         {
                             case 0x00: // camera lock
-                                {
+                            {
                                 uint pBase;
                                 if (expandedROM && expandedROMVersion >= 4)
-                                    {
-                                        pBase = Snes2pc((int) (lockBank << 16) | (0x8000 + Level * 0x800 + info.eventSubId * 0x20));
-                                    }
-                                    else
-                                    {
-                                        var borderOffset = ReadWord((int) (Snes2pc(pBorders) + 2 * info.eventSubId));
-                                        pBase = Snes2pc(borderOffset | ((pBorders >> 16) << 16));
-                                    }
+                                {
+                                    pBase = Snes2pc((int) (lockBank << 16) | (0x8000 + Level * 0x800 + info.eventSubId * 0x20));
+                                }
+                                else
+                                {
+                                    var borderOffset = ReadWord((int) (Snes2pc(pBorders) + 2 * info.eventSubId));
+                                    pBase = Snes2pc(borderOffset | ((pBorders >> 16) << 16));
+                                }
 
-                                    int right = ReadWord(pBase);
-                                    pBase += 2;
-                                    int left = ReadWord(pBase);
-                                    pBase += 2;
-                                    int bottom = ReadWord(pBase);
-                                    pBase += 2;
-                                    int top = ReadWord(pBase);
-                                    pBase += 2;
+                                int right = ReadWord(pBase);
+                                pBase += 2;
+                                int left = ReadWord(pBase);
+                                pBase += 2;
+                                int bottom = ReadWord(pBase);
+                                pBase += 2;
+                                int top = ReadWord(pBase);
+                                pBase += 2;
 
-                                    var boudingBox = new Box(left, top, right - left, bottom - top);
+                                var boudingBox = new Box(left, top, right - left, bottom - top);
 
-                                    uint lockNum = 0;
+                                uint lockNum = 0;
 
-                                    var extensions = new List<Vector>();
-                                    while (((expandedROM && expandedROMVersion >= 4) ? ReadWord(pBase) : rom[pBase]) != 0)
-                                    {
+                                var extensions = new List<Vector>();
+                                while (((expandedROM && expandedROMVersion >= 4) ? ReadWord(pBase) : rom[pBase]) != 0)
+                                {
                                     ushort camOffset;
                                     ushort camValue;
                                     if (expandedROM && expandedROMVersion >= 4)
@@ -393,95 +400,96 @@ public class MMXCoreLoader : MMXCore, XSharp.Engine.IO.IRomLevelRuntime
                                     }
 
                                     int lockX0 = (left + right) / 2;
-                                        int lockY0 = (top + bottom) / 2;
+                                    int lockY0 = (top + bottom) / 2;
 
-                                        int lockLeft = lockX0;
-                                        int lockTop = lockY0;
-                                        int lockRight = lockX0;
-                                        int lockBottom = lockY0;
+                                    int lockLeft = lockX0;
+                                    int lockTop = lockY0;
+                                    int lockRight = lockX0;
+                                    int lockBottom = lockY0;
 
-                                        if (Type > 0)
-                                            camOffset -= 0x10;
+                                    if (Type > 0)
+                                        camOffset -= 0x10;
 
-                                        if (camOffset is 0x1E5E or 0x1E6E or 0x1E68 or 0x1E60)
+                                    if (camOffset is 0x1E5E or 0x1E6E or 0x1E68 or 0x1E60)
+                                    {
+                                        if (camOffset == 0x1E5E)
                                         {
-                                            if (camOffset == 0x1E5E)
-                                            {
-                                                lockLeft = camValue;
-                                            }
-                                            else if (camOffset == 0x1E6E)
-                                            {
-                                                lockBottom = camValue + SCREEN_HEIGHT;
-                                            }
-                                            else if (camOffset == 0x1E68)
-                                            {
-                                                lockTop = camValue;
-                                            }
-                                            else if (camOffset == 0x1E60)
-                                            {
-                                                lockRight = camValue + SCREEN_WIDTH;
-                                            }
+                                            lockLeft = camValue;
                                         }
-
-                                        int lockX = lockLeft < lockX0 ? lockLeft : lockRight;
-                                        int lockY = lockTop < lockY0 ? lockTop : lockBottom;
-
-                                        extensions.Add((lockX - lockX0, lockY - lockY0));
-                                        lockNum++;
+                                        else if (camOffset == 0x1E6E)
+                                        {
+                                            lockBottom = camValue + SCREEN_HEIGHT;
+                                        }
+                                        else if (camOffset == 0x1E68)
+                                        {
+                                            lockTop = camValue;
+                                        }
+                                        else if (camOffset == 0x1E60)
+                                        {
+                                            lockRight = camValue + SCREEN_WIDTH;
+                                        }
                                     }
 
-                                    Engine.AddCameraLockTrigger(boudingBox, extensions);
-                                    break;
+                                    int lockX = lockLeft < lockX0 ? lockLeft : lockRight;
+                                    int lockY = lockTop < lockY0 ? lockTop : lockBottom;
+
+                                    extensions.Add((lockX - lockX0, lockY - lockY0));
+                                    lockNum++;
                                 }
+
+                                Engine.AddCameraLockTrigger(boudingBox, extensions);
+                                break;
+                            }
 
                             case 0x02:
                             case 0x0B: // checkpoint trigger
-                                {
-                                    Engine.AddCheckpointTrigger((ushort) (info.eventSubId & 0xf), (info.xpos, info.ypos));
-                                    break;
-                                }
+                            {
+                                Engine.AddCheckpointTrigger((ushort) (info.eventSubId & 0xf), (info.xpos, info.ypos));
+                                break;
+                            }
 
                             case 0x15: // dynamic change object/enemy tiles (vertical)
-                                {
-                                    Engine.AddChangeDynamicPropertyTrigger((info.xpos, info.ypos), DynamicProperty.OBJECT_TILE, info.eventSubId & 0xf, (info.eventSubId >> 4) & 0xf, SplitterTriggerOrientation.VERTICAL);
-                                    break;
-                                }
+                            {
+                                Engine.AddChangeDynamicPropertyTrigger((info.xpos, info.ypos), DynamicProperty.OBJECT_TILE, info.eventSubId & 0xf, (info.eventSubId >> 4) & 0xf, SplitterTriggerOrientation.VERTICAL);
+                                break;
+                            }
 
                             case 0x16: // dynamic change background tiles tiles (vertical)
-                                {
-                                    Engine.AddChangeDynamicPropertyTrigger((info.xpos, info.ypos), DynamicProperty.BACKGROUND_TILE, info.eventSubId & 0xf, (info.eventSubId >> 4) & 0xf, SplitterTriggerOrientation.VERTICAL);
-                                    break;
-                                }
+                            {
+                                Engine.AddChangeDynamicPropertyTrigger((info.xpos, info.ypos), DynamicProperty.BACKGROUND_TILE, info.eventSubId & 0xf, (info.eventSubId >> 4) & 0xf, SplitterTriggerOrientation.VERTICAL);
+                                break;
+                            }
 
                             case 0x17: // dynamic change palette (vertical)
-                                {
-                                    Engine.AddChangeDynamicPropertyTrigger((info.xpos, info.ypos), DynamicProperty.PALETTE, info.eventSubId & 0xf, (info.eventSubId >> 4) & 0xf, SplitterTriggerOrientation.VERTICAL);
-                                    break;
-                                }
+                            {
+                                Engine.AddChangeDynamicPropertyTrigger((info.xpos, info.ypos), DynamicProperty.PALETTE, info.eventSubId & 0xf, (info.eventSubId >> 4) & 0xf, SplitterTriggerOrientation.VERTICAL);
+                                break;
+                            }
 
                             case 0x18: // dynamic change object/enemy tiles (horizontal)
-                                {
-                                    Engine.AddChangeDynamicPropertyTrigger((info.xpos, info.ypos), DynamicProperty.OBJECT_TILE, info.eventSubId & 0xf, (info.eventSubId >> 4) & 0xf, SplitterTriggerOrientation.HORIZONTAL);
-                                    break;
-                                }
+                            {
+                                Engine.AddChangeDynamicPropertyTrigger((info.xpos, info.ypos), DynamicProperty.OBJECT_TILE, info.eventSubId & 0xf, (info.eventSubId >> 4) & 0xf, SplitterTriggerOrientation.HORIZONTAL);
+                                break;
+                            }
 
                             case 0x19: // dynamic change background tiles tiles (horizontal)
-                                {
-                                    Engine.AddChangeDynamicPropertyTrigger((info.xpos, info.ypos), DynamicProperty.BACKGROUND_TILE, info.eventSubId & 0xf, (info.eventSubId >> 4) & 0xf, SplitterTriggerOrientation.HORIZONTAL);
-                                    break;
-                                }
+                            {
+                                Engine.AddChangeDynamicPropertyTrigger((info.xpos, info.ypos), DynamicProperty.BACKGROUND_TILE, info.eventSubId & 0xf, (info.eventSubId >> 4) & 0xf, SplitterTriggerOrientation.HORIZONTAL);
+                                break;
+                            }
 
                             case 0x1A: // dynamic change palette (horizontal)
-                                {
-                                    Engine.AddChangeDynamicPropertyTrigger((info.xpos, info.ypos), DynamicProperty.PALETTE, info.eventSubId & 0xf, (info.eventSubId >> 4) & 0xf, SplitterTriggerOrientation.HORIZONTAL);
-                                    break;
-                                }
+                            {
+                                Engine.AddChangeDynamicPropertyTrigger((info.xpos, info.ypos), DynamicProperty.PALETTE, info.eventSubId & 0xf, (info.eventSubId >> 4) & 0xf, SplitterTriggerOrientation.HORIZONTAL);
+                                break;
+                            }
                         }
 
                         break;
 
                     case 0x01:
-                        if(Type==1&&info.eventId==0x3B)Engine.AddItemTracerTarget((info.xpos,info.ypos));
+                        if (Type == 1 && info.eventId == 0x3B)
+                            Engine.AddItemTracerTarget((info.xpos, info.ypos));
                         break;
 
                     case 0x03:

@@ -1,8 +1,4 @@
 ﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace XSharp.Engine.Entities.Logical;
 
@@ -14,24 +10,28 @@ public class MathRemap : LogicalEntity
     [Output]
     public event MathRemapValueEvent OutValue;
 
+    [Property]
     public float MinInput
     {
         get;
         set;
     } = 0;
 
+    [Property]
     public float MaxInput
     {
         get;
         set;
     } = 100;
 
+    [Property]
     public float MinOutput
     {
         get;
         set;
     } = 0;
 
+    [Property]
     public float MaxOutput
     {
         get;
@@ -49,7 +49,7 @@ public class MathRemap : LogicalEntity
             return MinOutput + (MaxOutput - MinOutput) * ((input - MinInput) / (MaxInput - MinInput));
         }
         catch (DivideByZeroException)
-        {           
+        {
         }
 
         return MinOutput;

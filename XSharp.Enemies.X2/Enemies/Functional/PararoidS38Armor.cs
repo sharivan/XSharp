@@ -1,8 +1,6 @@
-using XSharp.Engine;
 using XSharp.Engine.Content;
 using XSharp.Engine.Entities;
 using XSharp.Engine.Entities.Enemies;
-using XSharp.Math.Fixed;
 using XSharp.Math.Fixed.Geometry;
 
 namespace XSharp.Enemies.X2;
@@ -11,11 +9,17 @@ namespace XSharp.Enemies.X2;
 internal sealed class PararoidS38Armor : Enemy
 {
     internal EntityReference<PararoidS38> Body { get; private set; } = null!;
-    internal bool Detached { get; private set; }
+    internal bool Detached
+    {
+        get; private set;
+    }
     private int detachmentRemaining;
     private long destroyedFrame;
 
-    internal void Initialize(PararoidS38 body) => Body = Engine.Entities.GetReferenceTo(body);
+    internal void Initialize(PararoidS38 body)
+    {
+        Body = Engine.Entities.GetReferenceTo(body);
+    }
 
     public override OriginalGame SoundGame => OriginalGame.X2;
 
@@ -41,8 +45,14 @@ internal sealed class PararoidS38Armor : Enemy
     }
 
     // $06:C3C5 has center (-1,-13), half-width 14 and half-height 22.
-    protected override Box GetHitbox() => Health > 0 ? new(-15, -35, 28, 44) : Box.EMPTY_BOX;
-    protected override void DoPhysics() { }
+    protected override Box GetHitbox()
+    {
+        return Health > 0 ? new(-15, -35, 28, 44) : Box.EMPTY_BOX;
+    }
+
+    protected override void DoPhysics()
+    {
+    }
 
     protected override void OnThink()
     {
@@ -53,7 +63,8 @@ internal sealed class PararoidS38Armor : Enemy
 
     protected override bool OnBreak()
     {
-        if (detachmentRemaining != 0 || Detached) return false;
+        if (detachmentRemaining != 0 || Detached)
+            return false;
         detachmentRemaining = 225;
         destroyedFrame = Engine.FrameCounter;
         CheckTouchingEntities = false;
@@ -67,10 +78,12 @@ internal sealed class PararoidS38Armor : Enemy
     internal void Advance()
     {
         Origin = Body.Target.Origin;
-        if (detachmentRemaining == 0 || Engine.FrameCounter == destroyedFrame) return;
+        if (detachmentRemaining == 0 || Engine.FrameCounter == destroyedFrame)
+            return;
         // Gate E0 dispatches action 0E after 224 updates. $01:C918 releases
         // the body on the following controller update.
-        if (--detachmentRemaining != 0) return;
+        if (--detachmentRemaining != 0)
+            return;
         Detached = true;
         Body.Target.DetachArmor();
     }

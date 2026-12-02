@@ -1,15 +1,15 @@
 #nullable enable
+using SharpDX.Direct3D9;
 using System.Reflection;
 using System.Runtime.ExceptionServices;
 using System.Runtime.InteropServices;
-using SharpDX.Direct3D9;
 using XSharp.Engine;
+using XSharp.Engine.Content;
 using XSharp.Engine.Entities.Enemies;
 using XSharp.Engine.Entities.Enemies.Bosses.Bosspider;
 using XSharp.Engine.Entities.Weapons;
-using XSharp.Engine.Graphics;
-using XSharp.Engine.Content;
 using XSharp.Engine.Games;
+using XSharp.Engine.Graphics;
 using XSharp.Engine.Players;
 using XSharp.Graphics;
 using Xunit;
@@ -20,65 +20,103 @@ namespace XSharp.Render.Tests;
 public sealed class Dx9SpriteImageTests
 {
     [Fact]
-    public void AllCommonArmorCropsPreserveOwnedPixelsThroughTheGpu() => WithDevice((engine,device)=>
+    public void AllCommonArmorCropsPreserveOwnedPixelsThroughTheGpu()
     {
-        using var manifest=System.Text.Json.JsonDocument.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory,"Fixtures","common-armor-crops.json")));
-        using var stream=engine.OpenAssetForPrecache("Sprites.X.ArmorAtlas.png");
-        using var copy=new MemoryStream();stream.CopyTo(copy);
-        Assert.Equal(manifest.RootElement.GetProperty("atlasSha256").GetString(),Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(copy.ToArray())));
-        var colors=XSharp.Engine.Entities.Player.PALETTE;
-        using var paletteTexture=new DX9Texture(device,256,1,1,Usage.None,XSharp.Graphics.Format.A8R8G8B8,Pool.Managed);
-        using var palette=engine.NewPalette(paletteTexture,colors.Length);
-        for(int i=0;i<colors.Length;i++)palette.SetColor(paletteTexture,i,colors[i]);
-        using var sheet=engine.NewSheet();sheet.CurrentPalette=palette;
-        sheet.CurrentTexture=engine.CreateImageTextureFromAsset("Sprites.X.ArmorAtlas.png");
-        int compared=0;
-        foreach(var row in manifest.RootElement.GetProperty("entries").EnumerateArray())
+        WithDevice((engine, device) =>
+    {
+        using var manifest = System.Text.Json.JsonDocument.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Fixtures", "common-armor-crops.json")));
+        using var stream = engine.OpenAssetForPrecache("Sprites.X.ArmorAtlas.png");
+        using var copy = new MemoryStream();
+        stream.CopyTo(copy);
+        Assert.Equal(manifest.RootElement.GetProperty("atlasSha256").GetString(), Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(copy.ToArray())));
+        var colors = XSharp.Engine.Entities.Player.PALETTE;
+        using var paletteTexture = new DX9Texture(device, 256, 1, 1, Usage.None, XSharp.Graphics.Format.A8R8G8B8, Pool.Managed);
+        using var palette = engine.NewPalette(paletteTexture, colors.Length);
+        for (int i = 0; i < colors.Length; i++)
+            palette.SetColor(paletteTexture, i, colors[i]);
+        using var sheet = engine.NewSheet();
+        sheet.CurrentPalette = palette;
+        sheet.CurrentTexture = engine.CreateImageTextureFromAsset("Sprites.X.ArmorAtlas.png");
+        int compared = 0;
+        foreach (var row in manifest.RootElement.GetProperty("entries").EnumerateArray())
         {
-            var a=row.GetProperty("source").EnumerateArray().Select(v=>v.GetInt32()).ToArray();
-            var source=new XSharp.Math.Fixed.Geometry.Box(a[0]+a[2]/2,a[1]+a[3]/2,a[0],a[1],a[2],a[3]);
-            int family=row.GetProperty("family").GetInt32(),layer=row.GetProperty("layer").GetInt32();
-            var part=layer switch{1=>ArmorParts.Helmet,2=>ArmorParts.Arms,3=>ArmorParts.Legs,_=>ArmorParts.Body};
-            Assert.True(ArmorSpriteAtlas.TrySource(source,part,(OriginalGame)family,out var crop));
-            var bounds=row.GetProperty("crop").EnumerateArray().Select(v=>v.GetInt32()).ToArray();
-            Assert.Equal(bounds[0]+(family==0?0:family==1?473:947),crop.Left.Floor());Assert.Equal(bounds[1]+layer*369,crop.Top.Floor());
-            Assert.Equal(bounds[2],crop.Width.Floor());Assert.Equal(bounds[3],crop.Height.Floor());
-            Assert.Equal(source.Origin+new XSharp.Math.Fixed.Geometry.Vector(family==0?0:family==1?473:947,layer*369),crop.Origin);
-            var frame=sheet.AddFrame(crop,XSharp.Math.Fixed.Geometry.Box.EMPTY_BOX);var data=frame.Texture.LockRectangle();int opaque=0;
-            try{for(int y=0;y<bounds[3];y++)for(int x=0;x<bounds[2];x++)if(Marshal.ReadByte(data.DataPointer+y*data.Pitch+x)!=0)opaque++;}
-            finally{frame.Texture.UnlockRectangle();}
-            Assert.True(opaque==row.GetProperty("opaquePixels").GetInt32(),$"Ownership changed for {family}/{part}/{source}: {opaque}");compared++;
+            var a = row.GetProperty("source").EnumerateArray().Select(v => v.GetInt32()).ToArray();
+            var source = new XSharp.Math.Fixed.Geometry.Box(a[0] + a[2] / 2, a[1] + a[3] / 2, a[0], a[1], a[2], a[3]);
+            int family = row.GetProperty("family").GetInt32(), layer = row.GetProperty("layer").GetInt32();
+            var part = layer switch
+            {
+                1 => ArmorParts.Helmet,
+                2 => ArmorParts.Arms,
+                3 => ArmorParts.Legs,
+                _ => ArmorParts.Body
+            };
+            Assert.True(ArmorSpriteAtlas.TrySource(source, part, (OriginalGame) family, out var crop));
+            var bounds = row.GetProperty("crop").EnumerateArray().Select(v => v.GetInt32()).ToArray();
+            Assert.Equal(bounds[0] + (family == 0 ? 0 : family == 1 ? 473 : 947), crop.Left.Floor());
+            Assert.Equal(bounds[1] + layer * 369, crop.Top.Floor());
+            Assert.Equal(bounds[2], crop.Width.Floor());
+            Assert.Equal(bounds[3], crop.Height.Floor());
+            Assert.Equal(source.Origin + new XSharp.Math.Fixed.Geometry.Vector(family == 0 ? 0 : family == 1 ? 473 : 947, layer * 369), crop.Origin);
+            var frame = sheet.AddFrame(crop, XSharp.Math.Fixed.Geometry.Box.EMPTY_BOX);
+            var data = frame.Texture.LockRectangle();
+            int opaque = 0;
+            try
+            {
+                for (int y = 0; y < bounds[3]; y++)
+                    for (int x = 0; x < bounds[2]; x++)
+                        if (Marshal.ReadByte(data.DataPointer + y * data.Pitch + x) != 0)
+                            opaque++;
+            }
+            finally { frame.Texture.UnlockRectangle(); }
+            Assert.True(opaque == row.GetProperty("opaquePixels").GetInt32(), $"Ownership changed for {family}/{part}/{source}: {opaque}");
+            compared++;
         }
-        Assert.Equal(948,compared);sheet.ReleaseCurrentTexture();
+        Assert.Equal(948, compared);
+        sheet.ReleaseCurrentTexture();
     });
+    }
+
     [Fact]
-    public void ColorPassReadbackWorksWithinTheActiveSceneWithoutNewTargetsPerFrame()=>WithDevice((engine,device)=>
+    public void ColorPassReadbackWorksWithinTheActiveSceneWithoutNewTargetsPerFrame()
     {
-        using var texture=new DX9Texture(device,256,224,1,Usage.RenderTarget,XSharp.Graphics.Format.A8R8G8B8,Pool.Default);
-        using var original=device.GetRenderTarget(0);
-        using var surface=texture.GetSurfaceLevel(0);
-        engine.PrepareColorReadback(256,224);var pixels=new int[256*224];
+        WithDevice((engine, device) =>
+    {
+        using var texture = new DX9Texture(device, 256, 224, 1, Usage.RenderTarget, XSharp.Graphics.Format.A8R8G8B8, Pool.Default);
+        using var original = device.GetRenderTarget(0);
+        using var surface = texture.GetSurfaceLevel(0);
+        engine.PrepareColorReadback(256, 224);
+        var pixels = new int[256 * 224];
         try
         {
-            for(int frame=0;frame<3;frame++)
+            for (int frame = 0; frame < 3; frame++)
             {
-                device.SetRenderTarget(0,surface);device.BeginScene();
+                device.SetRenderTarget(0, surface);
+                device.BeginScene();
                 try
                 {
-                    int color=unchecked((int)0xFF082110)+frame;
-                    device.Clear(ClearFlags.Target,new SharpDX.ColorBGRA(color),1,0);
-                    engine.ReadColor(texture,pixels);Assert.All(pixels,p=>Assert.Equal(color,p));
-                    byte[] bounds=new byte[448];for(int y=0;y<224;y++){bounds[2*y]=10;bounds[2*y+1]=20;}
-                    var math=new XSharp.Graphics.Snes.SnesWindowColorFrame();
-                    math.Configure(0x13,0x13,0,0,0x20,0,0,0x12,0x7F,8,16,31,bounds,bounds);
-                    math.Apply(pixels,256,224,XSharp.Graphics.Snes.SnesColorLayer.Bg1);
-                    Assert.Equal(unchecked((int)0xFF4AA5FF),pixels[10]);Assert.Equal(color,pixels[9]);
+                    int color = unchecked((int) 0xFF082110) + frame;
+                    device.Clear(ClearFlags.Target, new SharpDX.ColorBGRA(color), 1, 0);
+                    engine.ReadColor(texture, pixels);
+                    Assert.All(pixels, p => Assert.Equal(color, p));
+                    byte[] bounds = new byte[448];
+                    for (int y = 0; y < 224; y++)
+                    {
+                        bounds[2 * y] = 10;
+                        bounds[2 * y + 1] = 20;
+                    }
+                    var math = new XSharp.Graphics.Snes.SnesWindowColorFrame();
+                    math.Configure(0x13, 0x13, 0, 0, 0x20, 0, 0, 0x12, 0x7F, 8, 16, 31, bounds, bounds);
+                    math.Apply(pixels, 256, 224, XSharp.Graphics.Snes.SnesColorLayer.Bg1);
+                    Assert.Equal(unchecked((int) 0xFF4AA5FF), pixels[10]);
+                    Assert.Equal(color, pixels[9]);
                 }
-                finally{device.EndScene();}
+                finally { device.EndScene(); }
             }
         }
-        finally{device.SetRenderTarget(0,original);engine.ReleaseColorReadback();}
+        finally { device.SetRenderTarget(0, original); engine.ReleaseColorReadback(); }
     });
+    }
+
     [Theory]
     [InlineData("Sprites.X.X3ArmBuster.png", 9, 1)]
     [InlineData("Sprites.X.X2ChargeParticles.png", 22, 3)]
@@ -94,7 +132,9 @@ public sealed class Dx9SpriteImageTests
     [InlineData("Sprites.X.X1TerrainDebris.png", 17, 1)]
     [InlineData("Sprites.X.X2GigaCrush.png", 5, 5)]
     [InlineData("Sprites.X.X2GigaAmbient.png", 9, 1)]
-    public void ExtractedArmAndChargeEffectsPreserveAllNativeRgbaPixelsThroughGpuCrops(string resource, int columns, int rows) => WithDevice((engine, device) =>
+    public void ExtractedArmAndChargeEffectsPreserveAllNativeRgbaPixelsThroughGpuCrops(string resource, int columns, int rows)
+    {
+        WithDevice((engine, device) =>
     {
         using var stream = engine.OpenAssetForPrecache(resource);
         using var bitmap = new System.Drawing.Bitmap(stream);
@@ -102,40 +142,48 @@ public sealed class Dx9SpriteImageTests
         using var sheet = engine.NewSheet();
         sheet.CurrentTexture = engine.CreateImageTextureFromAsset(resource);
         for (int row = 0; row < rows; row++)
-        for (int image = 0; image < columns; image++)
-        {
-            var frame = sheet.AddFrame(new XSharp.Math.Fixed.Geometry.Box(image * size + pivot, row * size + pivot, image * size, row * size, size, size),
-                XSharp.Math.Fixed.Geometry.Box.EMPTY_BOX);
-            using var source = ((DX9Texture)frame.Texture).GetSurfaceLevel(0);
-            using var readback = Surface.CreateOffscreenPlain(device, size, size, SharpDX.Direct3D9.Format.A8R8G8B8, Pool.SystemMemory);
-            Surface.FromSurface(readback, source, Filter.None, 0);
-            var data = readback.LockRectangle(LockFlags.ReadOnly); int opaque = 0;
-            try
+            for (int image = 0; image < columns; image++)
             {
-                for (int y = 0; y < size; y++) for (int x = 0; x < size; x++)
+                var frame = sheet.AddFrame(new XSharp.Math.Fixed.Geometry.Box(image * size + pivot, row * size + pivot, image * size, row * size, size, size),
+                    XSharp.Math.Fixed.Geometry.Box.EMPTY_BOX);
+                using var source = ((DX9Texture) frame.Texture).GetSurfaceLevel(0);
+                using var readback = Surface.CreateOffscreenPlain(device, size, size, SharpDX.Direct3D9.Format.A8R8G8B8, Pool.SystemMemory);
+                Surface.FromSurface(readback, source, Filter.None, 0);
+                var data = readback.LockRectangle(LockFlags.ReadOnly);
+                int opaque = 0;
+                try
                 {
-                    var pixel = bitmap.GetPixel(image * size + x, row * size + y);
-                    Assert.Equal(pixel.ToArgb(), Marshal.ReadInt32(data.DataPointer + y * data.Pitch + x * 4));
-                    if (pixel.A != 0) opaque++;
+                    for (int y = 0; y < size; y++)
+                        for (int x = 0; x < size; x++)
+                        {
+                            var pixel = bitmap.GetPixel(image * size + x, row * size + y);
+                            Assert.Equal(pixel.ToArgb(), Marshal.ReadInt32(data.DataPointer + y * data.Pitch + x * 4));
+                            if (pixel.A != 0)
+                                opaque++;
+                        }
                 }
+                finally { readback.UnlockRectangle(); }
+                Assert.True(opaque > 0);
+                Assert.Equal(new XSharp.Math.Fixed.Geometry.Vector(-pivot, -pivot), frame.SourceBox.Mins);
             }
-            finally { readback.UnlockRectangle(); }
-            Assert.True(opaque > 0);
-            Assert.Equal(new XSharp.Math.Fixed.Geometry.Vector(-pivot, -pivot), frame.SourceBox.Mins);
-        }
         sheet.ReleaseCurrentTexture();
     });
+    }
 
     [Fact]
-    public void NativeArmAndUpwardPoseCropsPreserveTheirIndexedPixelsAndOriginalPivot() => WithDevice((engine, device) =>
+    public void NativeArmAndUpwardPoseCropsPreserveTheirIndexedPixelsAndOriginalPivot()
+    {
+        WithDevice((engine, device) =>
     {
         using var stream = engine.OpenAssetForPrecache("Sprites.X.ArmorAtlas.png");
         using var bitmap = new System.Drawing.Bitmap(stream);
         var colors = XSharp.Engine.Entities.Player.PALETTE;
         using var paletteTexture = new DX9Texture(device, 256, 1, 1, Usage.None, XSharp.Graphics.Format.A8R8G8B8, Pool.Managed);
         using var palette = engine.NewPalette(paletteTexture, colors.Length);
-        for (int i = 0; i < colors.Length; i++) palette.SetColor(paletteTexture, i, colors[i]);
-        using var sheet = engine.NewSheet(); sheet.CurrentPalette = palette;
+        for (int i = 0; i < colors.Length; i++)
+            palette.SetColor(paletteTexture, i, colors[i]);
+        using var sheet = engine.NewSheet();
+        sheet.CurrentPalette = palette;
         sheet.CurrentTexture = engine.CreateImageTextureFromAsset("Sprites.X.ArmorAtlas.png");
         engine.BuildNativePlayerArmorGraphics(sheet);
         int frameCount = sheet.FrameCount;
@@ -147,17 +195,20 @@ public sealed class Dx9SpriteImageTests
             {
                 var box = frame.SourceBox;
                 Assert.Equal(NativeArmorPoseAtlas.Poses[pose].Mins, box.Mins);
-                var data = frame.Texture.LockRectangle(); int opaque = 0;
+                var data = frame.Texture.LockRectangle();
+                int opaque = 0;
                 try
                 {
-                    for (int y = 0; y < box.Height.Floor(); y++) for (int x = 0; x < box.Width.Floor(); x++)
-                    {
-                        var pixel = bitmap.GetPixel(box.Left.Floor() + x, box.Top.Floor() + y);
-                        int index = Array.IndexOf(colors, new Color(pixel.R, pixel.G, pixel.B, pixel.A));
-                        byte expected = (byte)(index < 0 ? 0 : index);
-                        Assert.Equal(expected, Marshal.ReadByte(data.DataPointer + y * data.Pitch + x));
-                        if (expected != 0) opaque++;
-                    }
+                    for (int y = 0; y < box.Height.Floor(); y++)
+                        for (int x = 0; x < box.Width.Floor(); x++)
+                        {
+                            var pixel = bitmap.GetPixel(box.Left.Floor() + x, box.Top.Floor() + y);
+                            int index = Array.IndexOf(colors, new Color(pixel.R, pixel.G, pixel.B, pixel.A));
+                            byte expected = (byte) (index < 0 ? 0 : index);
+                            Assert.Equal(expected, Marshal.ReadByte(data.DataPointer + y * data.Pitch + x));
+                            if (expected != 0)
+                                opaque++;
+                        }
                 }
                 finally { frame.Texture.UnlockRectangle(); }
                 // Some dedicated charged poses bake their upgraded arm into
@@ -169,11 +220,14 @@ public sealed class Dx9SpriteImageTests
         Assert.Equal(frameCount, sheet.FrameCount);
         sheet.ReleaseCurrentTexture();
     });
+    }
 
     [Theory]
     [InlineData(OriginalGame.X2)]
     [InlineData(OriginalGame.X3)]
-    public void ExtractedNativeArmorLayersPreserveEveryIndexedPixelAndTheirSharedOrigin(OriginalGame game) => WithDevice((engine, device) =>
+    public void ExtractedNativeArmorLayersPreserveEveryIndexedPixelAndTheirSharedOrigin(OriginalGame game)
+    {
+        WithDevice((engine, device) =>
     {
         string resource = $"Sprites.X.{game}NativeArmorPoses.png";
         using var stream = engine.OpenAssetForPrecache(resource);
@@ -181,8 +235,10 @@ public sealed class Dx9SpriteImageTests
         var colors = XSharp.Engine.Entities.Player.PALETTE;
         using var paletteTexture = new DX9Texture(device, 256, 1, 1, Usage.None, XSharp.Graphics.Format.A8R8G8B8, Pool.Managed);
         using var palette = engine.NewPalette(paletteTexture, colors.Length);
-        for (int i = 0; i < colors.Length; i++) palette.SetColor(paletteTexture, i, colors[i]);
-        using var sheet = engine.NewSheet(); sheet.CurrentPalette = palette;
+        for (int i = 0; i < colors.Length; i++)
+            palette.SetColor(paletteTexture, i, colors[i]);
+        using var sheet = engine.NewSheet();
+        sheet.CurrentPalette = palette;
         sheet.CurrentTexture = engine.CreateImageTextureFromAsset(resource);
         foreach (var entry in ExtractedArmorPoseLayers.Frames.Where(entry => entry.Game == game))
         {
@@ -192,120 +248,151 @@ public sealed class Dx9SpriteImageTests
             var data = frame.Texture.LockRectangle();
             try
             {
-                for (int y = 0; y < 64; y++) for (int x = 0; x < 64; x++)
-                {
-                    var pixel = bitmap.GetPixel(entry.Source.Left.Floor() + x, entry.Source.Top.Floor() + y);
-                    int index = Array.IndexOf(colors, new Color(pixel.R, pixel.G, pixel.B, pixel.A));
-                    byte expected = (byte)(index < 0 ? 0 : index);
-                    Assert.Equal(expected, Marshal.ReadByte(data.DataPointer + y * data.Pitch + x));
-                }
+                for (int y = 0; y < 64; y++)
+                    for (int x = 0; x < 64; x++)
+                    {
+                        var pixel = bitmap.GetPixel(entry.Source.Left.Floor() + x, entry.Source.Top.Floor() + y);
+                        int index = Array.IndexOf(colors, new Color(pixel.R, pixel.G, pixel.B, pixel.A));
+                        byte expected = (byte) (index < 0 ? 0 : index);
+                        Assert.Equal(expected, Marshal.ReadByte(data.DataPointer + y * data.Pitch + x));
+                    }
             }
             finally { frame.Texture.UnlockRectangle(); }
         }
         sheet.ReleaseCurrentTexture();
     });
+    }
 
     [Fact]
-    public void X2ArmProjectileAtlasCropsRetainVisibleSourcePixels() => WithDevice((engine,device) =>
+    public void X2ArmProjectileAtlasCropsRetainVisibleSourcePixels()
     {
-        using var stream=engine.OpenAssetForPrecache("Sprites.X.Weapons.png");
-        using var bitmap=new System.Drawing.Bitmap(stream);
-        using var sheet=engine.NewSheet();sheet.CurrentTexture=engine.CreateImageTextureFromAsset("Sprites.X.Weapons.png");
+        WithDevice((engine, device) =>
+    {
+        using var stream = engine.OpenAssetForPrecache("Sprites.X.Weapons.png");
+        using var bitmap = new System.Drawing.Bitmap(stream);
+        using var sheet = engine.NewSheet();
+        sheet.CurrentTexture = engine.CreateImageTextureFromAsset("Sprites.X.Weapons.png");
         BusterSprites.AddArmProfiles(sheet);
-        foreach(string name in new[]{"X2/ArmCore","X2/ArmSatellite","X2/ArmImpact"})
+        foreach (string name in new[] { "X2/ArmCore", "X2/ArmSatellite", "X2/ArmImpact" })
         {
-            var sequence=sheet.GetFrameSequence(name);
-            for(int i=0;i<sequence.Count;i++)
+            var sequence = sheet.GetFrameSequence(name);
+            for (int i = 0; i < sequence.Count; i++)
             {
-                var frame=sequence[i];var texture=(DX9Texture)frame.Texture;var box=frame.SourceBox;
-                using var source=texture.GetSurfaceLevel(0);
-                using var readback=Surface.CreateOffscreenPlain(device,texture.Width,texture.Height,SharpDX.Direct3D9.Format.A8R8G8B8,Pool.SystemMemory);
-                Surface.FromSurface(readback,source,Filter.None,0);var data=readback.LockRectangle(LockFlags.ReadOnly);int opaque=0;
+                var frame = sequence[i];
+                var texture = (DX9Texture) frame.Texture;
+                var box = frame.SourceBox;
+                using var source = texture.GetSurfaceLevel(0);
+                using var readback = Surface.CreateOffscreenPlain(device, texture.Width, texture.Height, SharpDX.Direct3D9.Format.A8R8G8B8, Pool.SystemMemory);
+                Surface.FromSurface(readback, source, Filter.None, 0);
+                var data = readback.LockRectangle(LockFlags.ReadOnly);
+                int opaque = 0;
                 try
                 {
-                    for(int y=0;y<box.Height.Floor();y++)for(int x=0;x<box.Width.Floor();x++)
-                    {
-                        var expected=bitmap.GetPixel(box.Left.Floor()+x,box.Top.Floor()+y);
-                        int actual=Marshal.ReadInt32(data.DataPointer+y*data.Pitch+x*4);
-                        Assert.Equal(expected.A==0?0:expected.ToArgb(),(actual&unchecked((int)0xFF000000))==0?0:actual);
-                        if(expected.A!=0)opaque++;
-                    }
+                    for (int y = 0; y < box.Height.Floor(); y++)
+                        for (int x = 0; x < box.Width.Floor(); x++)
+                        {
+                            var expected = bitmap.GetPixel(box.Left.Floor() + x, box.Top.Floor() + y);
+                            int actual = Marshal.ReadInt32(data.DataPointer + y * data.Pitch + x * 4);
+                            Assert.Equal(expected.A == 0 ? 0 : expected.ToArgb(), (actual & unchecked((int) 0xFF000000)) == 0 ? 0 : actual);
+                            if (expected.A != 0)
+                                opaque++;
+                        }
                 }
-                finally{readback.UnlockRectangle();}
-                Assert.True(opaque>0,$"Empty {name}/{i}");
+                finally { readback.UnlockRectangle(); }
+                Assert.True(opaque > 0, $"Empty {name}/{i}");
             }
         }
         sheet.ReleaseCurrentTexture();
     });
+    }
 
     [Fact]
-    public void NativeX3BarrierFramesRetainTheirColorAndTransparencyThroughRealGpuCrops() => WithDevice((engine,device) =>
+    public void NativeX3BarrierFramesRetainTheirColorAndTransparencyThroughRealGpuCrops()
     {
-        using var stream=engine.OpenAssetForPrecache("Sprites.X.X3BodyBarrier.png");
-        using var bitmap=new System.Drawing.Bitmap(stream);
-        using var sheet=engine.NewSheet();
-        sheet.CurrentTexture=engine.CreateImageTextureFromAsset("Sprites.X.X3BodyBarrier.png");
-        for(int image=0;image<13;image++)
+        WithDevice((engine, device) =>
+    {
+        using var stream = engine.OpenAssetForPrecache("Sprites.X.X3BodyBarrier.png");
+        using var bitmap = new System.Drawing.Bitmap(stream);
+        using var sheet = engine.NewSheet();
+        sheet.CurrentTexture = engine.CreateImageTextureFromAsset("Sprites.X.X3BodyBarrier.png");
+        for (int image = 0; image < 13; image++)
         {
-            var frame=sheet.AddFrame(new XSharp.Math.Fixed.Geometry.Box(image*64+31,31,image*64,0,64,64),XSharp.Math.Fixed.Geometry.Box.EMPTY_BOX);
-            using var source=((DX9Texture)frame.Texture).GetSurfaceLevel(0);
-            using var readback=Surface.CreateOffscreenPlain(device,64,64,SharpDX.Direct3D9.Format.A8R8G8B8,Pool.SystemMemory);
-            Surface.FromSurface(readback,source,Filter.None,0);
-            var data=readback.LockRectangle(LockFlags.ReadOnly);int opaque=0;
+            var frame = sheet.AddFrame(new XSharp.Math.Fixed.Geometry.Box(image * 64 + 31, 31, image * 64, 0, 64, 64), XSharp.Math.Fixed.Geometry.Box.EMPTY_BOX);
+            using var source = ((DX9Texture) frame.Texture).GetSurfaceLevel(0);
+            using var readback = Surface.CreateOffscreenPlain(device, 64, 64, SharpDX.Direct3D9.Format.A8R8G8B8, Pool.SystemMemory);
+            Surface.FromSurface(readback, source, Filter.None, 0);
+            var data = readback.LockRectangle(LockFlags.ReadOnly);
+            int opaque = 0;
             try
             {
-                for(int y=0;y<64;y++)for(int x=0;x<64;x++)
-                {
-                    var pixel=bitmap.GetPixel(image*64+x,y);
-                    Assert.Equal(pixel.ToArgb(),Marshal.ReadInt32(data.DataPointer+y*data.Pitch+x*4));
-                    if(pixel.A!=0)opaque++;
-                }
+                for (int y = 0; y < 64; y++)
+                    for (int x = 0; x < 64; x++)
+                    {
+                        var pixel = bitmap.GetPixel(image * 64 + x, y);
+                        Assert.Equal(pixel.ToArgb(), Marshal.ReadInt32(data.DataPointer + y * data.Pitch + x * 4));
+                        if (pixel.A != 0)
+                            opaque++;
+                    }
             }
-            finally{readback.UnlockRectangle();}
-            Assert.True(opaque>0,$"Empty barrier image {image}");
+            finally { readback.UnlockRectangle(); }
+            Assert.True(opaque > 0, $"Empty barrier image {image}");
         }
         sheet.ReleaseCurrentTexture();
     });
+    }
 
     [Theory]
-    [InlineData(226,29,30,34)] [InlineData(50,67,20,34)] [InlineData(56,146,19,46)]
-    [InlineData(137,261,26,48)] [InlineData(34,341,38,26)] [InlineData(115,341,48,26)] [InlineData(478,157,25,36)]
-    public void ArmorLayersRemainVisibleAndMatchTheAtlasThroughRealIndexedGpuCrops(int left,int top,int width,int height) => WithDevice((engine,device) =>
+    [InlineData(226, 29, 30, 34)]
+    [InlineData(50, 67, 20, 34)]
+    [InlineData(56, 146, 19, 46)]
+    [InlineData(137, 261, 26, 48)]
+    [InlineData(34, 341, 38, 26)]
+    [InlineData(115, 341, 48, 26)]
+    [InlineData(478, 157, 25, 36)]
+    public void ArmorLayersRemainVisibleAndMatchTheAtlasThroughRealIndexedGpuCrops(int left, int top, int width, int height)
     {
-        using var stream=engine.OpenAssetForPrecache("Sprites.X.ArmorAtlas.png");
-        using var bitmap=new System.Drawing.Bitmap(stream);
-        var colors=XSharp.Engine.Entities.Player.PALETTE;
-        using var paletteTexture=new DX9Texture(device,256,1,1,Usage.None,XSharp.Graphics.Format.A8R8G8B8,Pool.Managed);
-        using var palette=engine.NewPalette(paletteTexture,colors.Length);
-        for(int i=0;i<colors.Length;i++)palette.SetColor(paletteTexture,i,colors[i]);
-        using var sheet=engine.NewSheet();sheet.CurrentPalette=palette;
-        sheet.CurrentTexture=engine.CreateImageTextureFromAsset("Sprites.X.ArmorAtlas.png");
-        var source=new XSharp.Math.Fixed.Geometry.Box(left,top,width,height);
+        WithDevice((engine, device) =>
+    {
+        using var stream = engine.OpenAssetForPrecache("Sprites.X.ArmorAtlas.png");
+        using var bitmap = new System.Drawing.Bitmap(stream);
+        var colors = XSharp.Engine.Entities.Player.PALETTE;
+        using var paletteTexture = new DX9Texture(device, 256, 1, 1, Usage.None, XSharp.Graphics.Format.A8R8G8B8, Pool.Managed);
+        using var palette = engine.NewPalette(paletteTexture, colors.Length);
+        for (int i = 0; i < colors.Length; i++)
+            palette.SetColor(paletteTexture, i, colors[i]);
+        using var sheet = engine.NewSheet();
+        sheet.CurrentPalette = palette;
+        sheet.CurrentTexture = engine.CreateImageTextureFromAsset("Sprites.X.ArmorAtlas.png");
+        var source = new XSharp.Math.Fixed.Geometry.Box(left, top, width, height);
         var cell = ArmorSpriteAtlas.PoseCell(source, left == 34 && top == 341
-            ? new[] { new XSharp.Math.Fixed.Geometry.Box(4,335,28,31), source, new XSharp.Math.Fixed.Geometry.Box(76,335,37,31) }
+            ? new[] { new XSharp.Math.Fixed.Geometry.Box(4, 335, 28, 31), source, new XSharp.Math.Fixed.Geometry.Box(76, 335, 37, 31) }
             : Array.Empty<XSharp.Math.Fixed.Geometry.Box>());
-        foreach(var game in new[]{OriginalGame.X1,OriginalGame.X2,OriginalGame.X3})
-        foreach(var part in new[]{ArmorParts.Helmet,ArmorParts.Arms,ArmorParts.Legs,ArmorParts.Body})
-        {
-            Assert.True(ArmorSpriteAtlas.TrySource(source,part,game,out var crop,cell));
-            var frame=sheet.AddFrame(crop,XSharp.Math.Fixed.Geometry.Box.EMPTY_BOX);
-            var data=frame.Texture.LockRectangle();int opaque=0;
-            try
+        foreach (var game in new[] { OriginalGame.X1, OriginalGame.X2, OriginalGame.X3 })
+            foreach (var part in new[] { ArmorParts.Helmet, ArmorParts.Arms, ArmorParts.Legs, ArmorParts.Body })
             {
-                for(int y=0;y<crop.Height.Floor();y++)for(int x=0;x<crop.Width.Floor();x++)
+                Assert.True(ArmorSpriteAtlas.TrySource(source, part, game, out var crop, cell));
+                var frame = sheet.AddFrame(crop, XSharp.Math.Fixed.Geometry.Box.EMPTY_BOX);
+                var data = frame.Texture.LockRectangle();
+                int opaque = 0;
+                try
                 {
-                    var pixel=bitmap.GetPixel(crop.Left.Floor()+x,crop.Top.Floor()+y);
-                    int index=Array.IndexOf(colors,new Color(pixel.R,pixel.G,pixel.B,pixel.A));
-                    byte expected=(byte)(index<0?0:index);
-                    Assert.Equal(expected,Marshal.ReadByte(data.DataPointer+y*data.Pitch+x));
-                    if(expected!=0)opaque++;
+                    for (int y = 0; y < crop.Height.Floor(); y++)
+                        for (int x = 0; x < crop.Width.Floor(); x++)
+                        {
+                            var pixel = bitmap.GetPixel(crop.Left.Floor() + x, crop.Top.Floor() + y);
+                            int index = Array.IndexOf(colors, new Color(pixel.R, pixel.G, pixel.B, pixel.A));
+                            byte expected = (byte) (index < 0 ? 0 : index);
+                            Assert.Equal(expected, Marshal.ReadByte(data.DataPointer + y * data.Pitch + x));
+                            if (expected != 0)
+                                opaque++;
+                        }
                 }
+                finally { frame.Texture.UnlockRectangle(); }
+                Assert.True(opaque > 0, $"Missing {game}/{part} pixels in source pose {left},{top}");
             }
-            finally {frame.Texture.UnlockRectangle();}
-            Assert.True(opaque>0,$"Missing {game}/{part} pixels in source pose {left},{top}");
-        }
         sheet.ReleaseCurrentTexture();
     });
+    }
 
     private sealed class ImageEngine : DX9Engine
     {
@@ -315,15 +402,36 @@ public sealed class Dx9SpriteImageTests
             typeof(DX9Engine).GetProperty(nameof(Device))!.SetValue(this, device);
             BaseEngine.Engine = this;
         }
-        internal SpriteSheet NewSheet() => CreateSpriteSheet(true, true);
-        internal Palette NewPalette(ITexture texture, int count) => CreatePalette(texture, 0, "regression", count);
-        internal void Detach() => BaseEngine.Engine = previous;
-        internal void PrepareColorReadback(int width,int height)=>PrepareSnesColorReadback(width,height);
-        internal void ReadColor(ITexture texture,int[] pixels)=>ReadSnesColorPixels(texture,pixels);
+        internal SpriteSheet NewSheet()
+        {
+            return CreateSpriteSheet(true, true);
+        }
+
+        internal Palette NewPalette(ITexture texture, int count)
+        {
+            return CreatePalette(texture, 0, "regression", count);
+        }
+
+        internal void Detach()
+        {
+            BaseEngine.Engine = previous;
+        }
+
+        internal void PrepareColorReadback(int width, int height)
+        {
+            PrepareSnesColorReadback(width, height);
+        }
+
+        internal void ReadColor(ITexture texture, int[] pixels)
+        {
+            ReadSnesColorPixels(texture, pixels);
+        }
+
         internal void ReleaseColorReadback()
         {
-            var field=typeof(DX9Engine).GetField("snesReadback",BindingFlags.Instance|BindingFlags.NonPublic)!;
-            ((IDisposable?)field.GetValue(this))?.Dispose();field.SetValue(this,null);
+            var field = typeof(DX9Engine).GetField("snesReadback", BindingFlags.Instance | BindingFlags.NonPublic)!;
+            ((IDisposable?) field.GetValue(this))?.Dispose();
+            field.SetValue(this, null);
         }
     }
 
@@ -340,25 +448,37 @@ public sealed class Dx9SpriteImageTests
                     CreateFlags.SoftwareVertexProcessing | CreateFlags.FpuPreserve,
                     new PresentParameters { Windowed = true, SwapEffect = SwapEffect.Discard, DeviceWindowHandle = form.Handle });
                 var engine = new ImageEngine(device);
-                try { action(engine, device); }
+                try
+                {
+                    action(engine, device);
+                }
                 finally { engine.Detach(); }
             }
             catch (Exception error) { failure = error; }
         });
-        thread.SetApartmentState(ApartmentState.STA); thread.Start();
+        thread.SetApartmentState(ApartmentState.STA);
+        thread.Start();
         Assert.True(thread.Join(TimeSpan.FromSeconds(30)), "The D3D9 image regression timed out.");
-        if (failure != null) ExceptionDispatchInfo.Capture(failure).Throw();
+        if (failure != null)
+            ExceptionDispatchInfo.Capture(failure).Throw();
     }
 
-    private static (Assembly Assembly, string Path, Color[] Palette) Asset(bool boss) => boss
+    private static (Assembly Assembly, string Path, Color[] Palette) Asset(bool boss)
+    {
+        return boss
         ? (typeof(Bosspider).Assembly, "Sprites.Enemies.Bosses.X1.Bosspider.png",
-            (Color[])typeof(Bosspider).GetField("PALETTE", BindingFlags.NonPublic | BindingFlags.Static)!.GetValue(null)!)
+            (Color[]) typeof(Bosspider).GetField("PALETTE", BindingFlags.NonPublic | BindingFlags.Static)!.GetValue(null)!)
         : (typeof(Scriver).Assembly, "Sprites.Enemies.X2.scriver-native.png", Scriver.SCRIVER_PALETTE);
+    }
 
     [Theory]
-    [InlineData(false, false)] [InlineData(true, false)]
-    [InlineData(false, true)] [InlineData(true, true)]
-    public void ImageLoadingPreservesEverySourcePixelAndOriginalDimensions(bool boss, bool fromFile) => WithDevice((engine, _) =>
+    [InlineData(false, false)]
+    [InlineData(true, false)]
+    [InlineData(false, true)]
+    [InlineData(true, true)]
+    public void ImageLoadingPreservesEverySourcePixelAndOriginalDimensions(bool boss, bool fromFile)
+    {
+        WithDevice((engine, _) =>
     {
         var asset = Asset(boss);
         using var stream = asset.Assembly.GetManifestResourceStream(asset.Assembly.GetName().Name + ".Assets." + asset.Path)!;
@@ -369,13 +489,16 @@ public sealed class Dx9SpriteImageTests
         {
             temporary = Path.Combine(Path.GetTempPath(), Guid.NewGuid() + ".png");
             stream.Position = 0;
-            using (var file = File.Create(temporary)) stream.CopyTo(file);
+            using (var file = File.Create(temporary))
+                stream.CopyTo(file);
             texture = engine.CreateImageTextureFromFile(temporary);
         }
-        else texture = engine.CreateImageTextureFromEmbeddedResource(asset.Assembly, asset.Path);
+        else
+            texture = engine.CreateImageTextureFromEmbeddedResource(asset.Assembly, asset.Path);
         try
         {
-            Assert.Equal(bitmap.Width, texture.Width); Assert.Equal(bitmap.Height, texture.Height);
+            Assert.Equal(bitmap.Width, texture.Width);
+            Assert.Equal(bitmap.Height, texture.Height);
             var rectangle = texture.LockRectangle();
             try
             {
@@ -388,20 +511,26 @@ public sealed class Dx9SpriteImageTests
         finally
         {
             texture.Dispose();
-            if (temporary != null) File.Delete(temporary);
+            if (temporary != null)
+                File.Delete(temporary);
         }
     });
+    }
 
     [Theory]
-    [InlineData(false)] [InlineData(true)]
-    public void IndexedSpriteCropsRetainAllOpaquePixels(bool boss) => WithDevice((engine, device) =>
+    [InlineData(false)]
+    [InlineData(true)]
+    public void IndexedSpriteCropsRetainAllOpaquePixels(bool boss)
+    {
+        WithDevice((engine, device) =>
     {
         var asset = Asset(boss);
         using var stream = asset.Assembly.GetManifestResourceStream(asset.Assembly.GetName().Name + ".Assets." + asset.Path)!;
         using var bitmap = new System.Drawing.Bitmap(stream);
         using var paletteTexture = new DX9Texture(device, 256, 1, 1, Usage.None, XSharp.Graphics.Format.A8R8G8B8, Pool.Managed);
         using var palette = engine.NewPalette(paletteTexture, asset.Palette.Length);
-        for (int i = 0; i < asset.Palette.Length; i++) palette.SetColor(paletteTexture, i, asset.Palette[i]);
+        for (int i = 0; i < asset.Palette.Length; i++)
+            palette.SetColor(paletteTexture, i, asset.Palette[i]);
         using var sheet = engine.NewSheet();
         sheet.CurrentPalette = palette;
         sheet.CurrentTexture = engine.CreateImageTextureFromEmbeddedResource(asset.Assembly, asset.Path);
@@ -419,8 +548,9 @@ public sealed class Dx9SpriteImageTests
                     {
                         var pixel = bitmap.GetPixel(left + x, top + y);
                         int index = Array.IndexOf(asset.Palette, new Color(pixel.R, pixel.G, pixel.B, pixel.A));
-                        byte expected = (byte)(index >= 0 ? index : 0);
-                        if (expected != 0) opaque++;
+                        byte expected = (byte) (index >= 0 ? index : 0);
+                        if (expected != 0)
+                            opaque++;
                         Assert.Equal(expected, Marshal.ReadByte(data.DataPointer + y * data.Pitch + x));
                     }
             }
@@ -429,4 +559,5 @@ public sealed class Dx9SpriteImageTests
         }
         sheet.ReleaseCurrentTexture();
     });
+    }
 }

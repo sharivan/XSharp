@@ -177,25 +177,49 @@ public struct RectangleF(float x, float y, float width, float height) : IEquatab
     /// Gets the position of the top-left corner of the rectangle.
     /// </summary>
     /// <value>The top-left corner of the rectangle.</value>
-    public Vector2 TopLeft { get { return new Vector2(Left, Top); } }
+    public Vector2 TopLeft
+    {
+        get
+        {
+            return new Vector2(Left, Top);
+        }
+    }
 
     /// <summary>
     /// Gets the position of the top-right corner of the rectangle.
     /// </summary>
     /// <value>The top-right corner of the rectangle.</value>
-    public Vector2 TopRight { get { return new Vector2(Right, Top); } }
+    public Vector2 TopRight
+    {
+        get
+        {
+            return new Vector2(Right, Top);
+        }
+    }
 
     /// <summary>
     /// Gets the position of the bottom-left corner of the rectangle.
     /// </summary>
     /// <value>The bottom-left corner of the rectangle.</value>
-    public Vector2 BottomLeft { get { return new Vector2(Left, Bottom); } }
+    public Vector2 BottomLeft
+    {
+        get
+        {
+            return new Vector2(Left, Bottom);
+        }
+    }
 
     /// <summary>
     /// Gets the position of the bottom-right corner of the rectangle.
     /// </summary>
     /// <value>The bottom-right corner of the rectangle.</value>
-    public Vector2 BottomRight { get { return new Vector2(Right, Bottom); } }
+    public Vector2 BottomRight
+    {
+        get
+        {
+            return new Vector2(Right, Bottom);
+        }
+    }
 
     /// <summary>Changes the position of the rectangle.</summary>
     /// <param name="amount">The values to adjust the position of the rectangle by.</param>

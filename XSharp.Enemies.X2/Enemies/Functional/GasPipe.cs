@@ -1,7 +1,7 @@
-using XSharp.Engine.Graphics;
 using XSharp.Enemies.Common;
 using XSharp.Enemies.Common.Native;
 using XSharp.Engine;
+using XSharp.Engine.Graphics;
 using XSharp.Math.Fixed.Geometry;
 
 namespace XSharp.Enemies.X2;
@@ -12,16 +12,28 @@ public sealed class GasPipe : OriginalAnimatedEnemy
     public static EnemyDefinition Data { get; } = new(typeof(GasPipe), new(EnemyMotion.Stationary, Defense: EnemyDefense.Armored, Health: 1, Damage: 2, Speed: 0), nativeAnimation: true);
     public override EnemyDefinition Definition => Data;
     private byte mode, timer;
-    [Precache] internal static void Precache() => EnemyDefinition.Precache(Data);
+    [Precache]
+    internal static void Precache()
+    {
+        EnemyDefinition.Precache(Data);
+    }
+
     protected override void InitializeOriginalControl()
     {
-        mode = 0; timer = 30; Invincible = true; ContactDamage = 0; Visible = false;
-        Direction = (Subtype & 64) != 0 ? Direction.RIGHT : Direction.LEFT; UpsideDown = (Subtype & 128) != 0;
-        CheckCollisionWithWorld = CheckCollisionWithSolidSprites = false; SetOriginalAnimation(0);
+        mode = 0;
+        timer = 30;
+        Invincible = true;
+        ContactDamage = 0;
+        Visible = false;
+        Direction = (Subtype & 64) != 0 ? Direction.RIGHT : Direction.LEFT;
+        UpsideDown = (Subtype & 128) != 0;
+        CheckCollisionWithWorld = CheckCollisionWithSolidSprites = false;
+        SetOriginalAnimation(0);
     }
     public void Ignite()
     {
-        if (mode != 2) return;
+        if (mode != 2)
+            return;
         PlayNativeSound(0x5F, "Gas Pipe ignition"); // $02CB9D.
         mode = 4; // Initialization runs on the following tick, just like changing $33 inside the emitting branch.
     }
@@ -30,36 +42,65 @@ public sealed class GasPipe : OriginalAnimatedEnemy
         switch (mode)
         {
             case 0:
-                Visible = false; ContactDamage = 0;
-                if (--timer == 0) { timer = 240; mode = 2; SetOriginalAnimation(0); }
+                Visible = false;
+                ContactDamage = 0;
+                if (--timer == 0)
+                {
+                    timer = 240;
+                    mode = 2;
+                    SetOriginalAnimation(0);
+                }
                 break;
             case 2:
-                if (--timer == 0) { mode = 0; timer = 120; Visible = false; return; }
-                if (Engine.Entities.OfType<Morgun>().Any(m => m.HasFlameContact(Hitbox))) Ignite();
+                if (--timer == 0)
+                {
+                    mode = 0;
+                    timer = 120;
+                    Visible = false;
+                    return;
+                }
+                if (Engine.Entities.OfType<Morgun>().Any(m => m.HasFlameContact(Hitbox)))
+                    Ignite();
                 Visible = (Engine.FrameCounter & 3) == 0;
-                if (Visible) AdvanceOriginalAnimation();
+                if (Visible)
+                    AdvanceOriginalAnimation();
                 break;
             case 4:
-                timer = 90; mode = 6; ContactDamage = 2; Visible = true; SetOriginalAnimation(1); break;
+                timer = 90;
+                mode = 6;
+                ContactDamage = 2;
+                Visible = true;
+                SetOriginalAnimation(1);
+                break;
             case 6:
                 AdvanceOriginalAnimation();
                 if (OriginalAnimation.ConsumeEventFlags() != 0)
                     PlayNativeSound(0x38, "Gas Pipe flame pulse"); // $02CBE9 -> $02CC7D clears $0F after use.
-                if (--timer == 0) { SetOriginalAnimation(2); mode = 8; }
+                if (--timer == 0)
+                {
+                    SetOriginalAnimation(2);
+                    mode = 8;
+                }
                 break;
             case 8:
                 AdvanceOriginalAnimation();
                 if ((OriginalAnimation.Flags & 128) != 0)
-                { mode = 0; timer = 120; ContactDamage = 0; Visible = false; }
+                {
+                    mode = 0;
+                    timer = 120;
+                    ContactDamage = 0;
+                    Visible = false;
+                }
                 break;
         }
     }
     protected override Box GetHitbox()
     {
         var data = Definition.Art.OriginalAnimation;
-        if (data is null) return Definition.Hitbox;
+        if (data is null)
+            return Definition.Hitbox;
         int pointer = mode >= 4 ? 0x06CDDD : 0x06CDD8;
-        int x = (sbyte)data.Read(pointer, true), y = (sbyte)data.Read(pointer + 1, true);
+        int x = (sbyte) data.Read(pointer, true), y = (sbyte) data.Read(pointer + 1, true);
         int w = data.Read(pointer + 2, true), h = data.Read(pointer + 3, true);
         return new(x - w, y - h, w * 2, h * 2);
     }

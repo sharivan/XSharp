@@ -1,5 +1,5 @@
-using System.Reflection;
 using Moq;
+using System.Reflection;
 using XSharp.Engine;
 using XSharp.Engine.Entities;
 using XSharp.Math.Fixed;
@@ -36,8 +36,10 @@ public class PlayerPhysicsTests
     [InlineData("x4")]
     [InlineData("megaman")]
     [InlineData("2")]
-    public void UnknownProfilesFailBeforeEngineInitialization(string input) =>
+    public void UnknownProfilesFailBeforeEngineInitialization(string input)
+    {
         Assert.Throws<ArgumentException>(() => PlayerPhysicsProfile.FromName(input));
+    }
 
     [Theory]
     [InlineData("x1", typeof(MegaManXPhysicsProfile))]
@@ -50,17 +52,23 @@ public class PlayerPhysicsTests
         Assert.Equal(typeof(PlayerPhysicsProfile), type.BaseType);
         Assert.Equal(PlayerPhysicsProfile.Common.WaterGravity, profile.WaterGravity);
         Assert.Equal(PlayerPhysicsProfile.Common.LadderSpeed, profile.LadderSpeed);
-        var customized = profile with { Gravity = 1 };
+        var customized = profile with
+        {
+            Gravity = 1
+        };
         Assert.IsType(type, customized);
-        Assert.Equal((FixedSingle)1, customized.Gravity);
+        Assert.Equal((FixedSingle) 1, customized.Gravity);
         Assert.Equal(profile.WalkingSpeed, customized.WalkingSpeed);
         Assert.NotEqual(customized.Gravity, profile.Gravity);
         customized.Validate();
     }
 
     [Theory]
-    [InlineData("common")] [InlineData("legacy")]
-    [InlineData("x1")] [InlineData("x2")] [InlineData("x3")]
+    [InlineData("common")]
+    [InlineData("legacy")]
+    [InlineData("x1")]
+    [InlineData("x2")]
+    [InlineData("x3")]
     public void SelectingXPhysicsDoesNotEnableOriginalHardwareLimits(string name)
     {
         var engine = new Mock<BaseEngine>().Object;
@@ -72,12 +80,19 @@ public class PlayerPhysicsTests
     }
 
     [Theory]
-    [InlineData("common")] [InlineData("legacy")] [InlineData("x1")] [InlineData("x2")] [InlineData("x3")]
+    [InlineData("common")]
+    [InlineData("legacy")]
+    [InlineData("x1")]
+    [InlineData("x2")]
+    [InlineData("x3")]
     public void EngineProfilesKeepHeldDashGroundJumpsEnabledByDefault(string name)
     {
         var profile = PlayerPhysicsProfile.FromName(name);
         Assert.True(profile.AllowHeldDashGroundJumps);
-        Assert.False((profile with { AllowHeldDashGroundJumps = false }).AllowHeldDashGroundJumps);
+        Assert.False((profile with
+        {
+            AllowHeldDashGroundJumps = false
+        }).AllowHeldDashGroundJumps);
         Assert.True(profile.AllowHeldDashGroundJumps);
     }
 
@@ -92,14 +107,16 @@ public class PlayerPhysicsTests
         Assert.Equal(FixedSingle.FromSubpixels(0x375), profile.DashSpeed);
         Assert.Equal(FixedSingle.FromSubpixels(0x553), profile.JumpSpeed);
         Assert.Equal(FixedSingle.FromSubpixels(0x40), profile.Gravity);
-        Assert.Equal((FixedSingle)24, profile.TopLadderDescendOffset);
+        Assert.Equal((FixedSingle) 24, profile.TopLadderDescendOffset);
         Assert.Equal(Consts.LADDER_MOVE_OFFSET, profile.LadderMoveOffset);
         Assert.Equal(7, profile.LadderMountDuration);
     }
 
     [Theory]
-    [InlineData("legacy", false)] [InlineData("x1", false)]
-    [InlineData("x2", true)] [InlineData("x3", false)]
+    [InlineData("legacy", false)]
+    [InlineData("x1", false)]
+    [InlineData("x2", true)]
+    [InlineData("x3", false)]
     public void OriginalGroundTransitionTimingIsEnabledOnlyInTheX2Preset(string name, bool enabled)
     {
         var profile = PlayerPhysicsProfile.FromName(name);
@@ -109,12 +126,15 @@ public class PlayerPhysicsTests
     }
 
     [Theory]
-    [InlineData(-1)] [InlineData(16)]
-    public void WallSlideFloorProbeMustStayInsideOneCollisionCell(int distance) =>
+    [InlineData(-1)]
+    [InlineData(16)]
+    public void WallSlideFloorProbeMustStayInsideOneCollisionCell(int distance)
+    {
         Assert.Throws<ArgumentOutOfRangeException>(() => (PlayerPhysicsProfile.MegaManX2 with
         {
             WallSlideFloorSnapDistance = distance
         }).Validate());
+    }
 
     [Fact]
     public void LegacyPreservesExistingMovementParameters()
@@ -146,8 +166,8 @@ public class PlayerPhysicsTests
         Assert.False(PlayerPhysicsProfile.MegaManX.PauseAfterWalkingAnimation);
         Assert.True(PlayerPhysicsProfile.MegaManX2.PauseAfterWalkingAnimation);
         Assert.True(PlayerPhysicsProfile.MegaManX3.PauseAfterWalkingAnimation);
-        Assert.Equal(14, (int)PlayerPhysicsProfile.MegaManX.CollisionBox.Width);
-        Assert.Equal(12, (int)PlayerPhysicsProfile.MegaManX2.CollisionBox.Width);
+        Assert.Equal(14, (int) PlayerPhysicsProfile.MegaManX.CollisionBox.Width);
+        Assert.Equal(12, (int) PlayerPhysicsProfile.MegaManX2.CollisionBox.Width);
     }
 
     [Fact]
@@ -178,7 +198,10 @@ public class PlayerPhysicsTests
     public void GravityRemainsSuppressedDuringExistingSpecialStates(PlayerState state)
     {
         var player = new Player();
-        player.CapturePhysics(PlayerPhysicsProfile.Legacy with { Gravity = 1 });
+        player.CapturePhysics(PlayerPhysicsProfile.Legacy with
+        {
+            Gravity = 1
+        });
         typeof(Player).GetField("state", BindingFlags.Instance | BindingFlags.NonPublic)!.SetValue(player, state);
         Assert.Equal(FixedSingle.ZERO, player.GetGravity());
     }
@@ -205,10 +228,10 @@ public class PlayerPhysicsTests
         player.CapturePhysics(engine.PlayerPhysics);
         engine.PlayerPhysics = PlayerPhysicsProfile.MegaManX2;
         Assert.Same(PlayerPhysicsProfile.MegaManX, player.Physics);
-        Assert.Equal(14, (int)player.Collision.Width);
+        Assert.Equal(14, (int) player.Collision.Width);
         player.CapturePhysics(engine.PlayerPhysics);
         Assert.Same(PlayerPhysicsProfile.MegaManX2, player.Physics);
-        Assert.Equal(12, (int)player.Collision.Width);
+        Assert.Equal(12, (int) player.Collision.Width);
     }
 
     [Fact]
@@ -273,7 +296,7 @@ public class PlayerPhysicsTests
     {
         var field = typeof(Player).GetField("physics", BindingFlags.Instance | BindingFlags.NonPublic)!;
         Assert.NotNull(field.GetCustomAttribute<XSharp.Serialization.NotSerializableAttribute>());
-        var restored = (Player)System.Runtime.CompilerServices.RuntimeHelpers.GetUninitializedObject(typeof(Player));
+        var restored = (Player) System.Runtime.CompilerServices.RuntimeHelpers.GetUninitializedObject(typeof(Player));
         Assert.Same(PlayerPhysicsProfile.Legacy, restored.Physics);
     }
 
@@ -284,8 +307,11 @@ public class PlayerPhysicsTests
     public void MovementInputsReadTheSelectedLatencyIncludingLastValidSlot(int latency)
     {
         var player = new Player();
-        player.CapturePhysics(PlayerPhysicsProfile.Legacy with { MovementInputLatency = latency });
-        var keys = (Keys[])typeof(Player).GetField("keyBuffer", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(player)!;
+        player.CapturePhysics(PlayerPhysicsProfile.Legacy with
+        {
+            MovementInputLatency = latency
+        });
+        var keys = (Keys[]) typeof(Player).GetField("keyBuffer", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(player)!;
         keys[latency] = Keys.LEFT;
         keys[latency + 1] = Keys.RIGHT;
         Assert.True(player.PressingLeft);
@@ -300,9 +326,13 @@ public class PlayerPhysicsTests
     public void TeleportStatesUseSelectedSpeedAndSuppressGravity(string field)
     {
         var player = new Player();
-        player.CapturePhysics(PlayerPhysicsProfile.Legacy with { TeleportSpeed = 11, Gravity = 1 });
+        player.CapturePhysics(PlayerPhysicsProfile.Legacy with
+        {
+            TeleportSpeed = 11,
+            Gravity = 1
+        });
         typeof(Player).GetField(field, BindingFlags.Instance | BindingFlags.NonPublic)!.SetValue(player, true);
-        Assert.Equal((FixedSingle)11, player.TerminalDownwardSpeed);
+        Assert.Equal((FixedSingle) 11, player.TerminalDownwardSpeed);
         Assert.Equal(FixedSingle.ZERO, player.GetGravity());
     }
 
@@ -310,11 +340,16 @@ public class PlayerPhysicsTests
     public void WallSlideUsesSelectedMaximumSpeed()
     {
         var player = new Player();
-        player.CapturePhysics(PlayerPhysicsProfile.Legacy with { WallSlideSpeed = 3 });
+        player.CapturePhysics(PlayerPhysicsProfile.Legacy with
+        {
+            WallSlideSpeed = 3
+        });
         typeof(Player).GetField("state", BindingFlags.Instance | BindingFlags.NonPublic)!.SetValue(player, PlayerState.WALL_SLIDE);
-        Assert.Equal((FixedSingle)3, player.TerminalDownwardSpeed);
+        Assert.Equal((FixedSingle) 3, player.TerminalDownwardSpeed);
     }
 
-    private static FixedSingle InvokeSpeed(Player player, string method) =>
-        (FixedSingle)typeof(Player).GetMethod(method, BindingFlags.Instance | BindingFlags.NonPublic)!.Invoke(player, null)!;
+    private static FixedSingle InvokeSpeed(Player player, string method)
+    {
+        return (FixedSingle) typeof(Player).GetMethod(method, BindingFlags.Instance | BindingFlags.NonPublic)!.Invoke(player, null)!;
+    }
 }

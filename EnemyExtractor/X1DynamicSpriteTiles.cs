@@ -14,7 +14,8 @@ public static class X1DynamicSpriteTiles
         void Apply(int index)
         {
             int pointer = table + rom.Number(table + index * 2, 2);
-            if (rom.Number(pointer) == 0) return;
+            if (rom.Number(pointer) == 0)
+                return;
             for (int record = 0; record < 32; record++, pointer += 5)
             {
                 int count = rom.Number(pointer) * 16;
@@ -24,16 +25,20 @@ public static class X1DynamicSpriteTiles
                 if (count == 0 || count % 32 != 0 || offset < 0 || offset + count / 32 > tiles.Length)
                     throw new InvalidDataException("Unreviewed dynamic tile descriptor.");
                 var decoded = GraphicsDecoder.Tiles4Bpp(rom.Read(source, count));
-                for (int tile = 0; tile < decoded.Length; tile++) tiles[offset + tile] = decoded[tile];
-                if ((destination & 128) != 0) return;
+                for (int tile = 0; tile < decoded.Length; tile++)
+                    tiles[offset + tile] = decoded[tile];
+                if ((destination & 128) != 0)
+                    return;
             }
             throw new InvalidDataException("Unterminated dynamic tile descriptor list.");
         }
         // $848FCA does nothing for a zero descriptor. In the rider's punch,
         // frames 4/5 therefore retain frame 3's fist/head tiles, not frame 0's.
         Apply(initialFrame);
-        for (int index = initialFrame + 1; index <= frame; index++) Apply(index);
-        if (frame < initialFrame) Apply(frame);
+        for (int index = initialFrame + 1; index <= frame; index++)
+            Apply(index);
+        if (frame < initialFrame)
+            Apply(frame);
         return tiles;
     }
 }

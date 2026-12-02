@@ -12,20 +12,24 @@ public sealed class NativeChargeParticleTests
     [Fact]
     public void X1ParticleSheetFollowsItsCountdownWithoutResettingTheImageClock()
     {
-        int stage=0,age=0;var stages=new HashSet<int>();
-        foreach(var row in File.ReadLines(Path.Combine(AppContext.BaseDirectory,"Fixtures","Armor","x1-charge-particles.csv"))
-            .Skip(1).Select(line=>line.Split(',')).Where(row=>row[4]=="1"))
+        int stage = 0, age = 0;
+        var stages = new HashSet<int>();
+        foreach (var row in File.ReadLines(Path.Combine(AppContext.BaseDirectory, "Fixtures", "Armor", "x1-charge-particles.csv"))
+            .Skip(1).Select(line => line.Split(',')).Where(row => row[4] == "1"))
         {
-            int N(int i)=>int.Parse(row[i],CultureInfo.InvariantCulture);
-            Assert.Equal(0,N(2));
-            stage=NativeChargeParticles.StageX1(stage,new((byte)N(17),(byte)N(18),0,0,0,false));
-            Assert.Equal(N(8)-110,stage);Assert.Equal(N(9)&127,NativeChargeParticles.Image(age));
-            Assert.Equal(stage==1?0:stage==2?2:3,N(10)>>1&7);
-            age++;stages.Add(stage);
+            int N(int i) => int.Parse(row[i], CultureInfo.InvariantCulture);
+            Assert.Equal(0, N(2));
+            stage = NativeChargeParticles.StageX1(stage, new((byte) N(17), (byte) N(18), 0, 0, 0, false));
+            Assert.Equal(N(8) - 110, stage);
+            Assert.Equal(N(9) & 127, NativeChargeParticles.Image(age));
+            Assert.Equal(stage == 1 ? 0 : stage == 2 ? 2 : 3, N(10) >> 1 & 7);
+            age++;
+            stages.Add(stage);
         }
-        Assert.Equal(195,age);Assert.Equal(new[]{1,2,3},stages.Order().ToArray());
-        Assert.Equal(0,NativeChargeParticles.StageX1(3,default));
-        Assert.Equal(3,NativeChargeParticles.StageX1(3,new(0,4,1,1,4,true)));
+        Assert.Equal(195, age);
+        Assert.Equal(new[] { 1, 2, 3 }, stages.Order().ToArray());
+        Assert.Equal(0, NativeChargeParticles.StageX1(3, default));
+        Assert.Equal(3, NativeChargeParticles.StageX1(3, new(0, 4, 1, 1, 4, true)));
     }
 
     [Fact]
@@ -36,7 +40,8 @@ public sealed class NativeChargeParticleTests
     }
 
     [Theory]
-    [InlineData(OriginalGame.X2)] [InlineData(OriginalGame.X3)]
+    [InlineData(OriginalGame.X2)]
+    [InlineData(OriginalGame.X3)]
     public void SourceChargeEffectSheetAndEveryImageMatchAcrossAllThreeStages(OriginalGame game)
     {
         int stage = 0, age = 0;
@@ -46,17 +51,21 @@ public sealed class NativeChargeParticleTests
         {
             int N(int column) => int.Parse(row[column], CultureInfo.InvariantCulture);
             Assert.Equal(0, N(2)); // This controlled source window has no skipped simulation updates.
-            stage = NativeChargeParticles.Stage(game, stage, new((byte)N(17), (byte)N(18), 0, 0, 0));
+            stage = NativeChargeParticles.Stage(game, stage, new((byte) N(17), (byte) N(18), 0, 0, 0));
             Assert.Equal(N(8) - 110, stage);
             Assert.Equal(N(9) & 127, NativeChargeParticles.Image(age));
-            stages.Add(stage); age++;
+            stages.Add(stage);
+            age++;
         }
-        Assert.Equal(205, age); Assert.Equal(new[] { 1, 2, 3 }, stages.Order().ToArray());
+        Assert.Equal(205, age);
+        Assert.Equal(new[] { 1, 2, 3 }, stages.Order().ToArray());
         Assert.Equal(0, NativeChargeParticles.Stage(game, stage, new(200, 0, 1, 2, 4, 0, 2)));
     }
 
     [Theory]
-    [InlineData(OriginalGame.X1)] [InlineData(OriginalGame.X2)] [InlineData(OriginalGame.X3)]
+    [InlineData(OriginalGame.X1)]
+    [InlineData(OriginalGame.X2)]
+    [InlineData(OriginalGame.X3)]
     public void AllSixtySixPackagedParticleImagesRetainNativeAssemblyAndPaletteEvidence(OriginalGame game)
     {
         using var receipt = JsonDocument.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory,
@@ -76,7 +85,7 @@ public sealed class NativeChargeParticleTests
                 Assert.Equal(image == 21 ? 128 : 0, bytes[image * 3 + 1]);
                 Assert.Equal(image, bytes[image * 3 + 2]);
             }
-            Assert.Equal(-66, (short)(bytes[66] | bytes[67] << 8));
+            Assert.Equal(-66, (short) (bytes[66] | bytes[67] << 8));
         }
         foreach (var frame in frames)
         {
@@ -97,7 +106,7 @@ public sealed class NativeChargeParticleTests
         int stage = NativeChargeParticles.Stage(OriginalGame.X3, 0, new(81, 6, 2, 2, 0));
         Assert.Equal(2, stage);
         for (int counter = 0; counter < 256; counter++)
-            Assert.Equal(2, NativeChargeParticles.Stage(OriginalGame.X3, stage, new((byte)counter, 6, 2, 2, 0)));
+            Assert.Equal(2, NativeChargeParticles.Stage(OriginalGame.X3, stage, new((byte) counter, 6, 2, 2, 0)));
         Assert.Equal(0, NativeChargeParticles.Stage(OriginalGame.X3, 3, new(201, 0, 1, 2, 4, 0, 2)));
     }
 }

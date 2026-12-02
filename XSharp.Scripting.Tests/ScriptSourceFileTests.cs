@@ -10,7 +10,8 @@ public sealed class ScriptSourceFileTests
     {
         const string text = "-- ação\nfunction Value() return 7 end";
         using var source = new MemoryStream([.. Encoding.UTF8.GetPreamble(), .. Encoding.UTF8.GetBytes(text)]);
-        Assert.Equal(text, ScriptSourceFile.Read(source, text.Length)); Assert.True(source.CanRead);
+        Assert.Equal(text, ScriptSourceFile.Read(source, text.Length));
+        Assert.True(source.CanRead);
     }
 
     [Fact]

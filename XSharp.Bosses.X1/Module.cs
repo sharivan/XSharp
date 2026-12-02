@@ -14,6 +14,6 @@ public sealed class X1BossesModule : IGameContentModule
         registry.RegisterLegacyType("XSharp", typeof(BosspiderState));
         registry.RegisterLegacyType("XSharp", typeof(Petitpider));
         registry.RegisterLegacyType("XSharp", typeof(PetitpiderState));
-        registry.Register(OriginalGame.X1, 0x63, (engine, subtype, origin) => (Sprite)engine.AddBosspider(subtype, origin));
+        registry.Register(OriginalGame.X1, 0x63, (engine, subtype, origin) => (Sprite) engine.AddBosspider(subtype, origin));
     }
 }

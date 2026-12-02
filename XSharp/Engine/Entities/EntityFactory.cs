@@ -213,7 +213,11 @@ public class EntityFactory : IndexedNamedFactory<Entity>
     /// <summary>Optional spawns can fail without exceptions when the pool is full; a warning is still logged.</summary>
     public bool TryCreate<T>(out EntityReference<T> reference, object initParams = null) where T : Entity, new()
     {
-        try { reference = Create<T>(initParams); return true; }
+        try
+        {
+            reference = Create<T>(initParams);
+            return true;
+        }
         catch (EntityCapacityException) { reference = null; return false; }
     }
 
@@ -272,7 +276,8 @@ public class EntityFactory : IndexedNamedFactory<Entity>
             var entity = entities[i];
             if (entity != null)
             {
-                if (entity is Logical.LogicScript script) script.ReleaseRuntime();
+                if (entity is Logical.LogicScript script)
+                    script.ReleaseRuntime();
                 foreach (var child in entity.childs)
                     child.parent = null;
 
@@ -370,7 +375,8 @@ public class EntityFactory : IndexedNamedFactory<Entity>
 
     public override void Deserialize(ISerializer input)
     {
-        foreach (var script in this.OfType<Logical.LogicScript>()) script.ReleaseRuntime();
+        foreach (var script in this.OfType<Logical.LogicScript>())
+            script.ReleaseRuntime();
         base.Deserialize(input);
 
         var serializer = (EngineBinarySerializer) input;

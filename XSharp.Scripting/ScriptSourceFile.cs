@@ -15,7 +15,8 @@ public static class ScriptSourceFile
         int count;
         while ((count = reader.Read(buffer, 0, buffer.Length)) != 0)
         {
-            if (source.Length > characterLimit - count) throw new ScriptException("Script source limit exceeded.");
+            if (source.Length > characterLimit - count)
+                throw new ScriptException("Script source limit exceeded.");
             source.Append(buffer, 0, count);
         }
         return source.ToString();

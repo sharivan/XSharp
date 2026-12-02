@@ -10,18 +10,33 @@ public sealed class X1ObjectsModule : IGameContentModule
     {
         registry.RegisterSubtype(OriginalGame.X1, 0x2F, 1, (engine, subtype, origin) =>
         {
-            RideArmor armor = engine.Entities.Create<RideArmor>(new { Origin = origin, NativeEventPlacement = true });
-            armor.Place(); return armor;
+            RideArmor armor = engine.Entities.Create<RideArmor>(new
+            {
+                Origin = origin,
+                NativeEventPlacement = true
+            });
+            armor.Place();
+            return armor;
         });
         registry.Register(OriginalGame.X1, 0x2B, (engine, subtype, origin) =>
         {
-            MineCart cart = engine.Entities.Create<MineCart>(new { Origin = origin, Subtype = subtype });
-            cart.Place(); return cart;
+            MineCart cart = engine.Entities.Create<MineCart>(new
+            {
+                Origin = origin,
+                Subtype = subtype
+            });
+            cart.Place();
+            return cart;
         });
         registry.Register(OriginalGame.X1, 0x3D, (engine, subtype, origin) =>
         {
-            BoomerKuwangerElevator lift = engine.Entities.Create<BoomerKuwangerElevator>(new { Origin = origin, Subtype = subtype });
-            lift.Place(); return lift;
+            BoomerKuwangerElevator lift = engine.Entities.Create<BoomerKuwangerElevator>(new
+            {
+                Origin = origin,
+                Subtype = subtype
+            });
+            lift.Place();
+            return lift;
         });
     }
 }

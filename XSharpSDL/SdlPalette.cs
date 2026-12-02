@@ -1,13 +1,13 @@
-using Color = XSharp.Graphics.Color;
 using XSharp.Engine.Graphics;
 using XSharp.Graphics;
 using XSharp.Serialization;
+using Color = XSharp.Graphics.Color;
 
 namespace XSharp.Rendering;
 
 public sealed class SdlPalette : Palette
 {
-    internal long Revision => ((SdlTexture)Texture).Revision;
+    internal long Revision => ((SdlTexture) Texture).Revision;
 
     public SdlPalette(SdlTexture texture, int index, string name, int count)
     {
@@ -39,23 +39,23 @@ public sealed class SdlPalette : Palette
 
     public override unsafe Color GetColor(int index)
     {
-        if ((uint)index >= (uint)Capacity)
+        if ((uint) index >= (uint) Capacity)
             throw new ArgumentOutOfRangeException(nameof(index));
-        var texture = (SdlTexture)Texture;
+        var texture = (SdlTexture) Texture;
         ObjectDisposedException.ThrowIf(texture.Pixels == IntPtr.Zero, this);
-        return Color.FromBgra(((int*)texture.Pixels)[index]);
+        return Color.FromBgra(((int*) texture.Pixels)[index]);
     }
 
     public override unsafe void SetColor(ITexture palette, int index, Color color)
     {
         if (palette is not SdlTexture texture || texture.Format != Format.A8R8G8B8)
             throw new ArgumentException("The palette requires an SDL color texture.", nameof(palette));
-        if ((uint)index >= (uint)(texture.Width * texture.Height))
+        if ((uint) index >= (uint) (texture.Width * texture.Height))
             throw new ArgumentOutOfRangeException(nameof(index));
         var rectangle = texture.LockRectangle();
         try
         {
-            ((int*)rectangle.DataPointer)[index] = color.ToBgra();
+            ((int*) rectangle.DataPointer)[index] = color.ToBgra();
         }
         finally
         {

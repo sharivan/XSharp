@@ -269,10 +269,22 @@ public struct Matrix : IEquatable<Matrix>, IFormattable
         float M31, float M32, float M33, float M34,
         float M41, float M42, float M43, float M44)
     {
-        this.M11 = M11; this.M12 = M12; this.M13 = M13; this.M14 = M14;
-        this.M21 = M21; this.M22 = M22; this.M23 = M23; this.M24 = M24;
-        this.M31 = M31; this.M32 = M32; this.M33 = M33; this.M34 = M34;
-        this.M41 = M41; this.M42 = M42; this.M43 = M43; this.M44 = M44;
+        this.M11 = M11;
+        this.M12 = M12;
+        this.M13 = M13;
+        this.M14 = M14;
+        this.M21 = M21;
+        this.M22 = M22;
+        this.M23 = M23;
+        this.M24 = M24;
+        this.M31 = M31;
+        this.M32 = M32;
+        this.M33 = M33;
+        this.M34 = M34;
+        this.M41 = M41;
+        this.M42 = M42;
+        this.M43 = M43;
+        this.M44 = M44;
     }
 
     /// <summary>
@@ -315,7 +327,13 @@ public struct Matrix : IEquatable<Matrix>, IFormattable
     public Vector4 Row1
     {
         get => new(M11, M12, M13, M14);
-        set { M11 = value.X; M12 = value.Y; M13 = value.Z; M14 = value.W; }
+        set
+        {
+            M11 = value.X;
+            M12 = value.Y;
+            M13 = value.Z;
+            M14 = value.W;
+        }
     }
 
     /// <summary>
@@ -324,7 +342,13 @@ public struct Matrix : IEquatable<Matrix>, IFormattable
     public Vector4 Row2
     {
         get => new(M21, M22, M23, M24);
-        set { M21 = value.X; M22 = value.Y; M23 = value.Z; M24 = value.W; }
+        set
+        {
+            M21 = value.X;
+            M22 = value.Y;
+            M23 = value.Z;
+            M24 = value.W;
+        }
     }
 
     /// <summary>
@@ -333,7 +357,13 @@ public struct Matrix : IEquatable<Matrix>, IFormattable
     public Vector4 Row3
     {
         get => new(M31, M32, M33, M34);
-        set { M31 = value.X; M32 = value.Y; M33 = value.Z; M34 = value.W; }
+        set
+        {
+            M31 = value.X;
+            M32 = value.Y;
+            M33 = value.Z;
+            M34 = value.W;
+        }
     }
 
     /// <summary>
@@ -342,7 +372,13 @@ public struct Matrix : IEquatable<Matrix>, IFormattable
     public Vector4 Row4
     {
         get => new(M41, M42, M43, M44);
-        set { M41 = value.X; M42 = value.Y; M43 = value.Z; M44 = value.W; }
+        set
+        {
+            M41 = value.X;
+            M42 = value.Y;
+            M43 = value.Z;
+            M44 = value.W;
+        }
     }
 
     /// <summary>
@@ -351,7 +387,13 @@ public struct Matrix : IEquatable<Matrix>, IFormattable
     public Vector4 Column1
     {
         get => new(M11, M21, M31, M41);
-        set { M11 = value.X; M21 = value.Y; M31 = value.Z; M41 = value.W; }
+        set
+        {
+            M11 = value.X;
+            M21 = value.Y;
+            M31 = value.Z;
+            M41 = value.W;
+        }
     }
 
     /// <summary>
@@ -360,7 +402,13 @@ public struct Matrix : IEquatable<Matrix>, IFormattable
     public Vector4 Column2
     {
         get => new(M12, M22, M32, M42);
-        set { M12 = value.X; M22 = value.Y; M32 = value.Z; M42 = value.W; }
+        set
+        {
+            M12 = value.X;
+            M22 = value.Y;
+            M32 = value.Z;
+            M42 = value.W;
+        }
     }
 
     /// <summary>
@@ -369,7 +417,13 @@ public struct Matrix : IEquatable<Matrix>, IFormattable
     public Vector4 Column3
     {
         get => new(M13, M23, M33, M43);
-        set { M13 = value.X; M23 = value.Y; M33 = value.Z; M43 = value.W; }
+        set
+        {
+            M13 = value.X;
+            M23 = value.Y;
+            M33 = value.Z;
+            M43 = value.W;
+        }
     }
 
     /// <summary>
@@ -378,7 +432,13 @@ public struct Matrix : IEquatable<Matrix>, IFormattable
     public Vector4 Column4
     {
         get => new(M14, M24, M34, M44);
-        set { M14 = value.X; M24 = value.Y; M34 = value.Z; M44 = value.W; }
+        set
+        {
+            M14 = value.X;
+            M24 = value.Y;
+            M34 = value.Z;
+            M44 = value.W;
+        }
     }
 
     /// <summary>
@@ -387,7 +447,12 @@ public struct Matrix : IEquatable<Matrix>, IFormattable
     public Vector3 TranslationVector
     {
         get => new(M41, M42, M43);
-        set { M41 = value.X; M42 = value.Y; M43 = value.Z; }
+        set
+        {
+            M41 = value.X;
+            M42 = value.Y;
+            M43 = value.Z;
+        }
     }
 
     /// <summary>
@@ -396,7 +461,12 @@ public struct Matrix : IEquatable<Matrix>, IFormattable
     public Vector3 ScaleVector
     {
         get => new(M11, M22, M33);
-        set { M11 = value.X; M22 = value.Y; M33 = value.Z; }
+        set
+        {
+            M11 = value.X;
+            M22 = value.Y;
+            M33 = value.Z;
+        }
     }
 
     /// <summary>
@@ -407,7 +477,10 @@ public struct Matrix : IEquatable<Matrix>, IFormattable
     /// </value>
     public bool IsIdentity
     {
-        get { return this.Equals(Identity); }
+        get
+        {
+            return this.Equals(Identity);
+        }
     }
 
     /// <summary>
@@ -444,23 +517,56 @@ public struct Matrix : IEquatable<Matrix>, IFormattable
         {
             switch (index)
             {
-                case 0: M11 = value; break;
-                case 1: M12 = value; break;
-                case 2: M13 = value; break;
-                case 3: M14 = value; break;
-                case 4: M21 = value; break;
-                case 5: M22 = value; break;
-                case 6: M23 = value; break;
-                case 7: M24 = value; break;
-                case 8: M31 = value; break;
-                case 9: M32 = value; break;
-                case 10: M33 = value; break;
-                case 11: M34 = value; break;
-                case 12: M41 = value; break;
-                case 13: M42 = value; break;
-                case 14: M43 = value; break;
-                case 15: M44 = value; break;
-                default: throw new ArgumentOutOfRangeException(nameof(index), "Indices for Matrix run from 0 to 15, inclusive.");
+                case 0:
+                    M11 = value;
+                    break;
+                case 1:
+                    M12 = value;
+                    break;
+                case 2:
+                    M13 = value;
+                    break;
+                case 3:
+                    M14 = value;
+                    break;
+                case 4:
+                    M21 = value;
+                    break;
+                case 5:
+                    M22 = value;
+                    break;
+                case 6:
+                    M23 = value;
+                    break;
+                case 7:
+                    M24 = value;
+                    break;
+                case 8:
+                    M31 = value;
+                    break;
+                case 9:
+                    M32 = value;
+                    break;
+                case 10:
+                    M33 = value;
+                    break;
+                case 11:
+                    M34 = value;
+                    break;
+                case 12:
+                    M41 = value;
+                    break;
+                case 13:
+                    M42 = value;
+                    break;
+                case 14:
+                    M43 = value;
+                    break;
+                case 15:
+                    M44 = value;
+                    break;
+                default:
+                    throw new ArgumentOutOfRangeException(nameof(index), "Indices for Matrix run from 0 to 15, inclusive.");
             }
         }
     }
@@ -1327,10 +1433,22 @@ public struct Matrix : IEquatable<Matrix>, IFormattable
         float d43 = value.M31 * -a4 + value.M32 * a2 + value.M34 * a0;
         float d44 = value.M31 * a3 + value.M32 * -a1 + value.M33 * a0;
 
-        result.M11 = +d11 * det; result.M12 = -d21 * det; result.M13 = +d31 * det; result.M14 = -d41 * det;
-        result.M21 = -d12 * det; result.M22 = +d22 * det; result.M23 = -d32 * det; result.M24 = +d42 * det;
-        result.M31 = +d13 * det; result.M32 = -d23 * det; result.M33 = +d33 * det; result.M34 = -d43 * det;
-        result.M41 = -d14 * det; result.M42 = +d24 * det; result.M43 = -d34 * det; result.M44 = +d44 * det;
+        result.M11 = +d11 * det;
+        result.M12 = -d21 * det;
+        result.M13 = +d31 * det;
+        result.M14 = -d41 * det;
+        result.M21 = -d12 * det;
+        result.M22 = +d22 * det;
+        result.M23 = -d32 * det;
+        result.M24 = +d42 * det;
+        result.M31 = +d13 * det;
+        result.M32 = -d23 * det;
+        result.M33 = +d33 * det;
+        result.M34 = -d43 * det;
+        result.M41 = -d14 * det;
+        result.M42 = +d24 * det;
+        result.M43 = -d34 * det;
+        result.M44 = +d44 * det;
     }
 
     /// <summary>
@@ -1805,7 +1923,8 @@ public struct Matrix : IEquatable<Matrix>, IFormattable
                 if (j != r)
                 {
                     float sub = matrix[j, lead];
-                    for (int k = 0; k < columncount; k++) matrix[j, k] -= (sub * matrix[r, k]);
+                    for (int k = 0; k < columncount; k++)
+                        matrix[j, k] -= (sub * matrix[r, k]);
                 }
             }
 
@@ -1962,14 +2081,22 @@ public struct Matrix : IEquatable<Matrix>, IFormattable
     public static void LookAtLH(ref Vector3 eye, ref Vector3 target, ref Vector3 up, out Matrix result)
     {
         Vector3 xaxis, yaxis, zaxis;
-        Vector3.Subtract(ref target, ref eye, out zaxis); zaxis.Normalize();
-        Vector3.Cross(ref up, ref zaxis, out xaxis); xaxis.Normalize();
+        Vector3.Subtract(ref target, ref eye, out zaxis);
+        zaxis.Normalize();
+        Vector3.Cross(ref up, ref zaxis, out xaxis);
+        xaxis.Normalize();
         Vector3.Cross(ref zaxis, ref xaxis, out yaxis);
 
         result = Matrix.Identity;
-        result.M11 = xaxis.X; result.M21 = xaxis.Y; result.M31 = xaxis.Z;
-        result.M12 = yaxis.X; result.M22 = yaxis.Y; result.M32 = yaxis.Z;
-        result.M13 = zaxis.X; result.M23 = zaxis.Y; result.M33 = zaxis.Z;
+        result.M11 = xaxis.X;
+        result.M21 = xaxis.Y;
+        result.M31 = xaxis.Z;
+        result.M12 = yaxis.X;
+        result.M22 = yaxis.Y;
+        result.M32 = yaxis.Z;
+        result.M13 = zaxis.X;
+        result.M23 = zaxis.Y;
+        result.M33 = zaxis.Z;
 
         Vector3.Dot(ref xaxis, ref eye, out result.M41);
         Vector3.Dot(ref yaxis, ref eye, out result.M42);
@@ -2004,14 +2131,22 @@ public struct Matrix : IEquatable<Matrix>, IFormattable
     public static void LookAtRH(ref Vector3 eye, ref Vector3 target, ref Vector3 up, out Matrix result)
     {
         Vector3 xaxis, yaxis, zaxis;
-        Vector3.Subtract(ref eye, ref target, out zaxis); zaxis.Normalize();
-        Vector3.Cross(ref up, ref zaxis, out xaxis); xaxis.Normalize();
+        Vector3.Subtract(ref eye, ref target, out zaxis);
+        zaxis.Normalize();
+        Vector3.Cross(ref up, ref zaxis, out xaxis);
+        xaxis.Normalize();
         Vector3.Cross(ref zaxis, ref xaxis, out yaxis);
 
         result = Matrix.Identity;
-        result.M11 = xaxis.X; result.M21 = xaxis.Y; result.M31 = xaxis.Z;
-        result.M12 = yaxis.X; result.M22 = yaxis.Y; result.M32 = yaxis.Z;
-        result.M13 = zaxis.X; result.M23 = zaxis.Y; result.M33 = zaxis.Z;
+        result.M11 = xaxis.X;
+        result.M21 = xaxis.Y;
+        result.M31 = xaxis.Z;
+        result.M12 = yaxis.X;
+        result.M22 = yaxis.Y;
+        result.M32 = yaxis.Z;
+        result.M13 = zaxis.X;
+        result.M23 = zaxis.Y;
+        result.M33 = zaxis.Z;
 
         Vector3.Dot(ref xaxis, ref eye, out result.M41);
         Vector3.Dot(ref yaxis, ref eye, out result.M42);

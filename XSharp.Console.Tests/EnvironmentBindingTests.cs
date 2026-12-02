@@ -10,7 +10,9 @@ public sealed class EnvironmentBindingTests
     {
         var console = new DeveloperConsole();
         var mute = console.Register(new ConVar("snd_mute", "0", type: ConVarType.Boolean, flags: ConFlags.Archive)
-            { EnvironmentVariable = "TEST_MUTE" });
+        {
+            EnvironmentVariable = "TEST_MUTE"
+        });
         console.ApplyEnvironment(_ => "1");
         Assert.True(mute.Bool);
         Assert.Contains("snd_mute \"0\"", console.ExportConfig());
@@ -30,7 +32,9 @@ public sealed class EnvironmentBindingTests
     {
         var console = new DeveloperConsole();
         var volume = console.Register(new ConVar("volume", "1", type: ConVarType.Float, flags: ConFlags.Archive)
-            { EnvironmentVariable = "TEST_VOLUME" });
+        {
+            EnvironmentVariable = "TEST_VOLUME"
+        });
         volume.Set("0.75");
         console.ApplyEnvironment(_ => "0.1");
         Assert.Equal("0.1", volume.String);
@@ -46,27 +50,37 @@ public sealed class EnvironmentBindingTests
         var unmapped = c.Register(new ConVar("unmapped", "default"));
         var read = new List<string>();
         c.ApplyEnvironment(name => { read.Add(name); return "hello;echo not-a-command"; });
-        Assert.Equal(new[] {"GAME_TEXT"},read);
-        Assert.Equal("hello;echo not-a-command",text.String);
-        Assert.Equal("default",unmapped.String); Assert.Empty(c.Lines);
+        Assert.Equal(new[] { "GAME_TEXT" }, read);
+        Assert.Equal("hello;echo not-a-command", text.String);
+        Assert.Equal("default", unmapped.String);
+        Assert.Empty(c.Lines);
     }
 
     [Fact]
     public void StartupCanSetCheatsButPreservesReadOnlyAndRollsBackRejectedValues()
     {
-        var c = new DeveloperConsole(); int live=3;
-        var cheat=c.Register(new ConVar("cheat","0",type:ConVarType.Integer,flags:ConFlags.Cheat)
-            {EnvironmentVariable="CHEAT"});
-        var locked=c.Register(new ConVar("locked","1",flags:ConFlags.ReadOnly) {EnvironmentVariable="LOCKED"});
-        var bound=c.Register(new ConVar("live","3",type:ConVarType.Integer)
+        var c = new DeveloperConsole();
+        int live = 3;
+        var cheat = c.Register(new ConVar("cheat", "0", type: ConVarType.Integer, flags: ConFlags.Cheat)
         {
-            EnvironmentVariable="LIVE", Getter=()=>live.ToString(),
-            Setter=text=> {int next=int.Parse(text);if(next==9)throw new ArgumentException("Rejected.");live=next;}
+            EnvironmentVariable = "CHEAT"
         });
-        c.ApplyEnvironment(name=>name=="LIVE"?"9":"7");
-        Assert.Equal(7,cheat.Int);Assert.False(c.Cheats);Assert.Equal("1",locked.String);
-        Assert.Equal(3,live);Assert.Equal("3",bound.StoredValue);
-        Assert.Equal(2,c.Lines.Count);Assert.All(c.Lines,line=>Assert.Equal(ConsoleLineKind.Warning,line.Kind));
-        c.ApplyEnvironment(_=>null);Assert.Equal(7,cheat.Int);
+        var locked = c.Register(new ConVar("locked", "1", flags: ConFlags.ReadOnly) { EnvironmentVariable = "LOCKED" });
+        var bound = c.Register(new ConVar("live", "3", type: ConVarType.Integer)
+        {
+            EnvironmentVariable = "LIVE",
+            Getter = () => live.ToString(),
+            Setter = text => { int next = int.Parse(text); if (next == 9) throw new ArgumentException("Rejected."); live = next; }
+        });
+        c.ApplyEnvironment(name => name == "LIVE" ? "9" : "7");
+        Assert.Equal(7, cheat.Int);
+        Assert.False(c.Cheats);
+        Assert.Equal("1", locked.String);
+        Assert.Equal(3, live);
+        Assert.Equal("3", bound.StoredValue);
+        Assert.Equal(2, c.Lines.Count);
+        Assert.All(c.Lines, line => Assert.Equal(ConsoleLineKind.Warning, line.Kind));
+        c.ApplyEnvironment(_ => null);
+        Assert.Equal(7, cheat.Int);
     }
 }

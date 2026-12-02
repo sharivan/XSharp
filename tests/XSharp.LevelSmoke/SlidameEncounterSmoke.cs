@@ -1,22 +1,23 @@
 using System.Reflection;
 using System.Text;
 using System.Text.Json;
+using XSharp.Enemies.X2;
 using XSharp.Engine;
 using XSharp.Engine.Content;
 using XSharp.Engine.Entities;
 using XSharp.Engine.Sound;
-using XSharp.Enemies.X2;
 using XSharp.Math.Fixed.Geometry;
 
 internal static class SlidameEncounterSmoke
 {
     internal static int Run(BaseEngine engine)
     {
-        if (engine.CurrentGame == OriginalGame.X2 && engine.CurrentStage == 9) return RunStage09(engine);
+        if (engine.CurrentGame == OriginalGame.X2 && engine.CurrentStage == 9)
+            return RunStage09(engine);
         Require(engine.CurrentGame == OriginalGame.X2 && engine.CurrentStage == 0 && engine.LevelAssetsPrecached,
             "The Slidame check requires the imported X2 Intro package.");
         Require(engine.HasNativeSoundAssets(OriginalGame.X2, "Song-19"), "The Intro sound context was not precached.");
-        var sounds = (System.Collections.ICollection)typeof(BaseEngine).GetField("precachedSounds",
+        var sounds = (System.Collections.ICollection) typeof(BaseEngine).GetField("precachedSounds",
             BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(engine)!;
         int soundCount = sounds.Count;
         engine.Camera.FocusOn = null!;
@@ -27,9 +28,11 @@ internal static class SlidameEncounterSmoke
         var requests = new List<NativeSoundRequest>();
         engine.NativeSoundRequested += request =>
         {
-            if (request.Action.StartsWith("Slidame ", StringComparison.Ordinal)) requests.Add(request);
+            if (request.Action.StartsWith("Slidame ", StringComparison.Ordinal))
+                requests.Add(request);
         };
-        for (int tick = 0; tick < 240 && requests.Count == 0; tick++) RunFrame();
+        for (int tick = 0; tick < 240 && requests.Count == 0; tick++)
+            RunFrame();
         Require(requests.Count == 2 && requests.All(request => request.Command == 0x71 && request.Context == "Song-19"),
             "The first pulse must come from both side devices.");
         Require(new[] { 4, 6, 7 }.Select(engine.GetSoundChannelByIndex)
@@ -40,30 +43,37 @@ internal static class SlidameEncounterSmoke
         CheckTerrain(6616, 359, 1);
 
         using var state = new MemoryStream();
-        using (var writer = new BinaryWriter(state, Encoding.UTF8, leaveOpen: true)) engine.Serialize(writer);
+        using (var writer = new BinaryWriter(state, Encoding.UTF8, leaveOpen: true))
+            engine.Serialize(writer);
         var expected = Capture(48);
         state.Position = 0;
-        using (var reader = new BinaryReader(state, Encoding.UTF8, leaveOpen: true)) engine.Deserialize(reader);
+        using (var reader = new BinaryReader(state, Encoding.UTF8, leaveOpen: true))
+            engine.Deserialize(reader);
         CheckTerrain(6440, 359, 1);
         Require(expected.SequenceEqual(Capture(48)), "The moving field diverged after restoring the save state.");
-        for (int tick = 0; tick < 160 && !requests.Any(request => request.Command == 0x5D); tick++) RunFrame();
+        for (int tick = 0; tick < 160 && !requests.Any(request => request.Command == 0x5D); tick++)
+            RunFrame();
         Require(requests.Any(request => request.Command == 0x5D && request.Context == "Common"),
             "The fields never reached their closure signal.");
         var closed = engine.Entities.OfType<Slidame>().Single(actor => actor.Alive);
-        for (int tick = 0; tick < 180 && closed.Visible; tick++) RunFrame();
+        for (int tick = 0; tick < 180 && closed.Visible; tick++)
+            RunFrame();
         Require(closed.Alive && !closed.Visible, "The withdrawn body should wait for the wider exit gate.");
         CheckExit(engine, closed, RunFrame);
 
         state.Position = 0;
-        using (var reader = new BinaryReader(state, Encoding.UTF8, leaveOpen: true)) engine.Deserialize(reader);
-        for (int tick = 0; tick < 4; tick++) RunFrame();
+        using (var reader = new BinaryReader(state, Encoding.UTF8, leaveOpen: true))
+            engine.Deserialize(reader);
+        for (int tick = 0; tick < 4; tick++)
+            RunFrame();
         // Keep the fragments in the native vertical draw window for the replay.
         engine.Camera.LeftTop = (6327, 352);
         var body = engine.Entities.OfType<Slidame>().Single(actor => actor.Alive);
         var explosions = new List<NativeSoundRequest>();
         engine.NativeSoundRequested += request =>
         {
-            if (request.Source == typeof(X2EnemyExplosion).FullName) explosions.Add(request);
+            if (request.Source == typeof(X2EnemyExplosion).FullName)
+                explosions.Add(request);
         };
         body.Health = 0;
         Require(body.Alive && !body.Visible, "The wreck must retain its side devices while hidden.");
@@ -72,12 +82,14 @@ internal static class SlidameEncounterSmoke
         Require(engine.Entities.OfType<X2EnemyDebris>().Count(fragment => fragment.FragmentSubtype == 6) == 3,
             "Three body fragments should remain in the camera window.");
         using var teardownState = new MemoryStream();
-        using (var writer = new BinaryWriter(teardownState, Encoding.UTF8, leaveOpen: true)) engine.Serialize(writer);
+        using (var writer = new BinaryWriter(teardownState, Encoding.UTF8, leaveOpen: true))
+            engine.Serialize(writer);
         var teardown = Capture(44, includeEffects: true);
         Require(explosions.Count == 3 && explosions.All(request => request.Command == 0x23),
             "The body and both devices must each request an explosion.");
         teardownState.Position = 0;
-        using (var reader = new BinaryReader(teardownState, Encoding.UTF8, leaveOpen: true)) engine.Deserialize(reader);
+        using (var reader = new BinaryReader(teardownState, Encoding.UTF8, leaveOpen: true))
+            engine.Deserialize(reader);
         Require(teardown.SequenceEqual(Capture(44, includeEffects: true)),
             "The destruction sequence diverged after restoring the save state.");
         CheckExit(engine, engine.Entities.OfType<Slidame>().Single(actor => actor.Alive), RunFrame);
@@ -85,10 +97,22 @@ internal static class SlidameEncounterSmoke
         CheckInterruptedExit(94, 1, 4, 5, (6506, 6548));
         Require(sounds.Count == soundCount, "The encounter loaded sounds during gameplay.");
 
-        Console.WriteLine(JsonSerializer.Serialize(new { slidameEncounter = true, introFieldCue = true, closureCue = true,
-            placedMapWrites = true, restoredFrames = 48, restoredDestructionFrames = 44, resetPaths = 2,
-            resetGroups = 16, resetWrites = 288, restoredReset = true, interruptedExitProbes = 2,
-            restoredDetachedDevices = true, runtimeSoundCacheGrowth = false }));
+        Console.WriteLine(JsonSerializer.Serialize(new
+        {
+            slidameEncounter = true,
+            introFieldCue = true,
+            closureCue = true,
+            placedMapWrites = true,
+            restoredFrames = 48,
+            restoredDestructionFrames = 44,
+            resetPaths = 2,
+            resetGroups = 16,
+            resetWrites = 288,
+            restoredReset = true,
+            interruptedExitProbes = 2,
+            restoredDetachedDevices = true,
+            runtimeSoundCacheGrowth = false
+        }));
         return 0;
 
         void RunFrame()
@@ -122,21 +146,23 @@ internal static class SlidameEncounterSmoke
         void CheckInterruptedExit(int logicTick, int firstTrail, int lastTrail, int burst, (int Left, int Right) devices)
         {
             state.Position = 0;
-            using (var reader = new BinaryReader(state, Encoding.UTF8, leaveOpen: true)) engine.Deserialize(reader);
+            using (var reader = new BinaryReader(state, Encoding.UTF8, leaveOpen: true))
+                engine.Deserialize(reader);
             var sides = engine.Entities.OfType<Sprite>().Where(actor => actor.Alive && actor.GetType().Name == "SlidameSideDevice")
-                .OrderBy(actor => (double)actor.Origin.X).ToArray();
+                .OrderBy(actor => (double) actor.Origin.X).ToArray();
             Require(sides.Length == 2, "The saved encounter must contain two side devices.");
-            for (int offset = 0; offset < 150 && sides[0].Origin.X < devices.Left - 0.5; offset++) RunFrame();
+            for (int offset = 0; offset < 150 && sides[0].Origin.X < devices.Left - 0.5; offset++)
+                RunFrame();
             Require(sides[0].Origin.X == devices.Left - 0.5 && sides[1].Origin.X == devices.Right + 0.5,
-                $"The smoke did not reach the native pre-exit device coordinates: {(double)sides[0].Origin.X}, {(double)sides[1].Origin.X}.");
+                $"The smoke did not reach the native pre-exit device coordinates: {(double) sides[0].Origin.X}, {(double) sides[1].Origin.X}.");
 
             // The smoke enters the encounter from a different startup frame. Pair
             // its pulse clock with the native sample after reaching the same geometry.
             var dispatcher = engine.Entities.OfType<X2ActorDispatcher>().Single();
             const BindingFlags members = BindingFlags.Instance | BindingFlags.NonPublic;
-            var counter = (byte)typeof(X2ActorDispatcher).GetProperty("CurrentLogicCounter", members)!.GetValue(dispatcher)!;
+            var counter = (byte) typeof(X2ActorDispatcher).GetProperty("CurrentLogicCounter", members)!.GetValue(dispatcher)!;
             var baseFrame = typeof(X2ActorDispatcher).GetField("initialLogicFrame", members)!;
-            baseFrame.SetValue(dispatcher, (long)baseFrame.GetValue(dispatcher)! + counter + 1 - logicTick);
+            baseFrame.SetValue(dispatcher, (long) baseFrame.GetValue(dispatcher)! + counter + 1 - logicTick);
             var exiting = engine.Entities.OfType<Slidame>().Single(actor => actor.Alive);
             engine.Camera.LeftTop = (6144, 512);
             requests.Clear();
@@ -179,11 +205,14 @@ internal static class SlidameEncounterSmoke
             CheckTerrain(6432, 352, 6);
             CheckTerrain(6592, 736, 21);
 
-            if (detached.Length == 0) return;
+            if (detached.Length == 0)
+                return;
             detached.Position = 0;
-            using (var reader = new BinaryReader(detached, Encoding.UTF8, leaveOpen: true)) engine.Deserialize(reader);
+            using (var reader = new BinaryReader(detached, Encoding.UTF8, leaveOpen: true))
+                engine.Deserialize(reader);
             explosions.Clear();
-            for (int offset = 19; offset <= burst + 1; offset++) RunFrame();
+            for (int offset = 19; offset <= burst + 1; offset++)
+                RunFrame();
             Require(explosions.Select(request => request.Frame).SequenceEqual(Enumerable.Repeat(gate + burst, 2)) &&
                 Count("SlidameSideDevice") == 0, "A mid-exit save lost the detached device teardown.");
 
@@ -203,14 +232,16 @@ internal static class SlidameEncounterSmoke
         var requests = new List<NativeSoundRequest>();
         engine.NativeSoundRequested += request =>
         {
-            if (request.Action.StartsWith("Slidame ", StringComparison.Ordinal)) requests.Add(request);
+            if (request.Action.StartsWith("Slidame ", StringComparison.Ordinal))
+                requests.Add(request);
         };
         Slidame? body = null;
         for (int tick = 0; tick < 620; tick++)
         {
             RunFrame();
             body = engine.Entities.OfType<Slidame>().SingleOrDefault(actor => actor.Subtype == 2 && actor.Alive);
-            if (body is { Visible: false } && requests.Any(request => request.Command == 0x5D)) break;
+            if (body is { Visible: false } && requests.Any(request => request.Command == 0x5D))
+                break;
         }
         Require(body is { Visible: false } && body.Origin == new Vector(896, 2466),
             "The stage 09 variant did not park at its completed encounter anchor.");
@@ -225,8 +256,17 @@ internal static class SlidameEncounterSmoke
             closure.Select(request => request.Frame).SequenceEqual(Enumerable.Range(0, 8).Select(offset => closure[0].Frame + offset)),
             "The stage 09 variant did not make eight consecutive closure requests.");
         CheckExit(engine, body!, RunFrame);
-        Console.WriteLine(JsonSerializer.Serialize(new { slidameEncounter = true, stage = 9, variant = 2,
-            movementRequests = 16, closureRequests = 8, resetGroups = 40, resetWrites = 512, restoredReset = true }));
+        Console.WriteLine(JsonSerializer.Serialize(new
+        {
+            slidameEncounter = true,
+            stage = 9,
+            variant = 2,
+            movementRequests = 16,
+            closureRequests = 8,
+            resetGroups = 40,
+            resetWrites = 512,
+            restoredReset = true
+        }));
         return 0;
 
         void RunFrame()
@@ -250,7 +290,8 @@ internal static class SlidameEncounterSmoke
         Vector untouched = wreck.Subtype == 0 ? (6288, 480) : (480, 2464);
         int outsideX = wreck.PixelOrigin.X.Floor() - 384;
         int cameraY = wreck.Subtype == 0 ? 512 : 2831;
-        foreach (var (x, y) in pending) layout.SetMapLocal((x, y), marker);
+        foreach (var (x, y) in pending)
+            layout.SetMapLocal((x, y), marker);
         layout.SetMapLocal(untouched, marker);
 
         Vector start = wreck.Origin;
@@ -265,16 +306,21 @@ internal static class SlidameEncounterSmoke
 
         int index = 0;
         using var resetState = new MemoryStream();
-        for (; index < 8; index++) CheckNextGroup();
-        using (var writer = new BinaryWriter(resetState, Encoding.UTF8, leaveOpen: true)) engine.Serialize(writer);
+        for (; index < 8; index++)
+            CheckNextGroup();
+        using (var writer = new BinaryWriter(resetState, Encoding.UTF8, leaveOpen: true))
+            engine.Serialize(writer);
         var remaining = pending.ToArray();
-        for (; index < groups.Length; index++) CheckNextGroup();
+        for (; index < groups.Length; index++)
+            CheckNextGroup();
         CheckRemoval();
         resetState.Position = 0;
-        using (var reader = new BinaryReader(resetState, Encoding.UTF8, leaveOpen: true)) engine.Deserialize(reader);
+        using (var reader = new BinaryReader(resetState, Encoding.UTF8, leaveOpen: true))
+            engine.Deserialize(reader);
         wreck = engine.Entities.OfType<Slidame>().Single(actor => actor.Alive);
         pending = remaining.ToHashSet();
-        for (index = 8; index < groups.Length; index++) CheckNextGroup();
+        for (index = 8; index < groups.Length; index++)
+            CheckNextGroup();
         CheckRemoval();
         CheckTerrain(untouched.X.Floor(), untouched.Y.Floor(), markerId);
 
@@ -286,7 +332,8 @@ internal static class SlidameEncounterSmoke
                 CheckTerrain(cell.X, cell.Y, cell.Map);
                 pending.Remove((cell.X, cell.Y));
             }
-            foreach (var (x, y) in pending) CheckTerrain(x, y, markerId);
+            foreach (var (x, y) in pending)
+                CheckTerrain(x, y, markerId);
             Require(wreck.Origin == start + drift * (index + 1), $"The body moved incorrectly at reset group {index}.");
         }
 
@@ -305,6 +352,7 @@ internal static class SlidameEncounterSmoke
 
     private static void Require(bool condition, string message)
     {
-        if (!condition) throw new InvalidOperationException(message);
+        if (!condition)
+            throw new InvalidOperationException(message);
     }
 }

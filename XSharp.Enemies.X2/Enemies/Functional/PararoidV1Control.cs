@@ -10,11 +10,23 @@ internal sealed class PararoidV1Control : Entity
     internal PararoidV1Motion Motion { get; private set; } = null!;
     internal void Initialize(PararoidV1 body)
     {
-        Body = Engine.Entities.GetReferenceTo(body); Motion = new(body.Origin, body.Subtype);
+        Body = Engine.Entities.GetReferenceTo(body);
+        Motion = new(body.Origin, body.Subtype);
     }
     protected override void OnSpawn()
-    { base.OnSpawn(); CheckTouchingEntities = false; KillOnOffscreen = false; }
+    {
+        base.OnSpawn();
+        CheckTouchingEntities = false;
+        KillOnOffscreen = false;
+    }
     protected override void OnThink()
-    { base.OnThink(); if (Body.Target is not { Alive: true, MarkedToRemove: false }) Kill(); }
-    protected override Box GetHitbox() => Box.EMPTY_BOX;
+    {
+        base.OnThink();
+        if (Body.Target is not { Alive: true, MarkedToRemove: false })
+            Kill();
+    }
+    protected override Box GetHitbox()
+    {
+        return Box.EMPTY_BOX;
+    }
 }

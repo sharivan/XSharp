@@ -16,10 +16,13 @@ public enum SplitterTriggerDirection
 
 public delegate void SplitterTriggerEvent(SplitterTrigger source, Entity activator, SplitterTriggerDirection direction);
 
+[Entity("trigger_splitter")]
 public class SplitterTrigger : BaseTrigger
 {
+    [Output]
     public event SplitterTriggerEvent SplitterTriggerEvent;
 
+    [Property]
     public SplitterTriggerOrientation Orientation
     {
         get; set;

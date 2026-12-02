@@ -55,11 +55,8 @@ public abstract class Sprite : Entity, IRenderable
 
     protected SpriteCollider worldCollider;
     protected SpriteCollider spriteCollider;
-
-    private bool lastBlockedUp = false;
     private bool lastBlockedLeft = false;
     private bool lastBlockedRight = false;
-    private bool lastLanded = false;
     protected bool moving;
     protected bool breakable;
     protected FixedSingle health;
@@ -326,7 +323,7 @@ public abstract class Sprite : Entity, IRenderable
     /// <summary>Initialize a spawn's health without treating a zero source value as lethal damage.</summary>
     protected void InitializeHealth(FixedSingle initialHealth)
     {
-        health=initialHealth;
+        health = initialHealth;
         OnHealthChanged(initialHealth);
     }
 
@@ -504,10 +501,10 @@ public abstract class Sprite : Entity, IRenderable
     protected internal virtual bool UseInclusiveWorldFloorProbes => false;
 
     /// <summary>The existing serialized landing latch, shared with movement's contact notifications.</summary>
-    protected bool WasLanded { get => lastLanded; set => lastLanded = value; }
+    protected bool WasLanded { get; set; } = false;
 
     /// <summary>Existing serialized ceiling-contact latch, available to actors with deferred contact policies.</summary>
-    protected bool WasBlockedUp { get => lastBlockedUp; set => lastBlockedUp = value; }
+    protected bool WasBlockedUp { get; set; } = false;
 
     public bool LandedOnSlope => !NoClip && (CheckCollisionWithWorld && WorldCollider.LandedOnSlope || CheckCollisionWithSolidSprites && SpriteCollider.LandedOnSlope);
 
@@ -958,11 +955,11 @@ public abstract class Sprite : Entity, IRenderable
             if (BlockedUp)
             {
                 OnBlockedUp();
-                lastBlockedUp = true;
+                WasBlockedUp = true;
             }
             else
             {
-                lastBlockedUp = false;
+                WasBlockedUp = false;
             }
 
             if (BlockedLeft)
@@ -988,11 +985,11 @@ public abstract class Sprite : Entity, IRenderable
             if (Landed)
             {
                 OnLanded();
-                lastLanded = true;
+                WasLanded = true;
             }
             else
             {
-                lastLanded = false;
+                WasLanded = false;
             }
         }
     }
@@ -1438,16 +1435,26 @@ public abstract class Sprite : Entity, IRenderable
     }
 
     /// <summary>Called after a vertical sweep resolves contact; the collider may still precede the entity origin update.</summary>
-    protected virtual void OnVerticalCollision(SpriteCollider collider, Vector requestedOrigin, Direction direction) { }
+    protected virtual void OnVerticalCollision(SpriteCollider collider, Vector requestedOrigin, Direction direction)
+    {
+    }
 
     /// <summary>Called after a horizontal sweep resolves a nonslope obstacle, before updating the entity origin.</summary>
-    protected virtual void OnHorizontalCollision(SpriteCollider collider, Vector requestedOrigin, Direction direction) { }
+    protected virtual void OnHorizontalCollision(SpriteCollider collider, Vector requestedOrigin, Direction direction)
+    {
+    }
 
     /// <summary>Allow an actor to resolve an upward world contact after its horizontal movement is also known.</summary>
-    protected virtual bool DeferUpwardCollisionResolution(SpriteCollider collider) => false;
+    protected virtual bool DeferUpwardCollisionResolution(SpriteCollider collider)
+    {
+        return false;
+    }
 
     /// <summary>Probe horizontal obstacles at the destination height during a downward move, before resolving its floor contact.</summary>
-    protected virtual bool ResolveHorizontalAtDestinationHeight(SpriteCollider collider) => false;
+    protected virtual bool ResolveHorizontalAtDestinationHeight(SpriteCollider collider)
+    {
+        return false;
+    }
 
     private Vector Move(SpriteCollider collider, Vector delta, bool gravity, bool autoAdjustOnTheFloor)
     {
@@ -1491,6 +1498,11 @@ public abstract class Sprite : Entity, IRenderable
     protected virtual void OnBeforeMove(ref Vector origin)
     {
         BeforeMoveEvent?.Invoke(this);
+    }
+
+    protected virtual void OnMoveEvent(Vector lastOrigin, Vector origin)
+    {
+        MoveEvent?.Invoke(this);
     }
 
     public bool MoveContactFloor(FixedSingle maxDistance, CollisionFlags ignore = CollisionFlags.NONE, bool world = true, bool sprite = true)
@@ -1749,15 +1761,15 @@ public abstract class Sprite : Entity, IRenderable
 
             if (BlockedUp)
             {
-                if (!lastBlockedUp)
+                if (!WasBlockedUp)
                 {
                     OnBlockedUp();
-                    lastBlockedUp = true;
+                    WasBlockedUp = true;
                 }
             }
             else
             {
-                lastBlockedUp = false;
+                WasBlockedUp = false;
             }
 
             if (BlockedLeft)
@@ -1788,17 +1800,20 @@ public abstract class Sprite : Entity, IRenderable
 
             if (Landed)
             {
-                if (!lastLanded)
+                if (!WasLanded)
                 {
                     OnLanded();
-                    lastLanded = true;
+                    WasLanded = true;
                 }
             }
             else
             {
-                lastLanded = false;
+                WasLanded = false;
             }
         }
+
+        if (delta != Vector.NULL_VECTOR)
+            OnMoveEvent(lastOrigin, Origin);
 
         return delta;
     }
@@ -1972,11 +1987,17 @@ public abstract class Sprite : Entity, IRenderable
     }
 
     /// <summary>Last integrated movement target before collision pushout, available to simulation adapters.</summary>
-    public Vector RequestedPhysicsOrigin { get; private set; }
+    public Vector RequestedPhysicsOrigin
+    {
+        get; private set;
+    }
 
     /// <summary>Commits controller-owned motion that deliberately bypasses world
     /// collision, keeping the requested-origin diagnostics synchronized.</summary>
-    protected void PlaceWithoutCollision(Vector origin) => Origin=RequestedPhysicsOrigin=origin;
+    protected void PlaceWithoutCollision(Vector origin)
+    {
+        Origin = RequestedPhysicsOrigin = origin;
+    }
 
     protected virtual void DoPhysics()
     {
@@ -2030,6 +2051,7 @@ public abstract class Sprite : Entity, IRenderable
             Velocity = (Velocity.X, step.Velocity);
             LastVelocity = (Velocity.X, step.PreviousVelocity);
         }
+
         return Velocity;
     }
 
@@ -2080,7 +2102,8 @@ public abstract class Sprite : Entity, IRenderable
             else if (Animations.Count > 0)
                 animation = Animations[0];
 
-            if (animation != null) RenderAnimation(target, animation);
+            if (animation != null)
+                RenderAnimation(target, animation);
         }
         else if (Alive && !MarkedToRemove && Visible && !InvisibleOnNextFrame)
         {
@@ -2092,13 +2115,17 @@ public abstract class Sprite : Entity, IRenderable
             else
             {
                 var animation = CurrentAnimation;
-                if (animation != null) RenderAnimation(target, animation);
+                if (animation != null)
+                    RenderAnimation(target, animation);
             }
         }
     }
 
     /// <summary>Presentation-only hook; replacing layers never advances simulation or animation.</summary>
-    protected virtual void RenderAnimation(IRenderTarget target, Animation animation) => animation.Render(target);
+    protected virtual void RenderAnimation(IRenderTarget target, Animation animation)
+    {
+        animation.Render(target);
+    }
 
     internal void NotifyAnimationEnd(Animation animation)
     {

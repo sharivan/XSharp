@@ -16,8 +16,10 @@ public static class X2DynamicSpriteTiles
         void Apply(int pose)
         {
             int pointer = (table & 0xFF0000) | ((table + rom.Number(table + pose * 2, 2)) & 0xFFFF);
-            if ((pointer & 0xFFFF) < 0x8000) throw new InvalidDataException("Frame upload table leaves its ROM bank.");
-            if (rom.Number(pointer) == 0) return; // Keep preceding uploads.
+            if ((pointer & 0xFFFF) < 0x8000)
+                throw new InvalidDataException("Frame upload table leaves its ROM bank.");
+            if (rom.Number(pointer) == 0)
+                return; // Keep preceding uploads.
             for (int record = 0; record < 128; record++, pointer += 6)
             {
                 if (pointer >> 16 != 5 || (pointer & 0xFFFF) > 0xFFFA)
@@ -30,13 +32,16 @@ public static class X2DynamicSpriteTiles
                     throw new InvalidDataException("Unreviewed X2 dynamic upload descriptor.");
                 var uploaded = GraphicsDecoder.Tiles4Bpp(decoded.AsSpan(offset, count).ToArray());
                 Array.Copy(uploaded, 0, tiles, firstTile, uploaded.Length);
-                if ((destination & 0x8000) != 0) return;
+                if ((destination & 0x8000) != 0)
+                    return;
             }
             throw new InvalidDataException("Unterminated X2 dynamic upload list.");
         }
         Apply(initialFrame);
-        for (int pose = initialFrame + 1; pose <= frame; pose++) Apply(pose);
-        if (frame < initialFrame) Apply(frame);
+        for (int pose = initialFrame + 1; pose <= frame; pose++)
+            Apply(pose);
+        if (frame < initialFrame)
+            Apply(frame);
         return tiles;
     }
 }

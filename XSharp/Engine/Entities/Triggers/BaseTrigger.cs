@@ -8,16 +8,23 @@ public abstract class BaseTrigger : Entity
 {
     private Box hitbox = Box.EMPTY_BOX;
 
+    [Output]
     public event TriggerEvent StartTriggerEvent;
+
+    [Output]
     public event TriggerEvent TriggerEvent;
+
+    [Output]
     public event TriggerEvent StopTriggerEvent;
 
+    [Property]
     new public Box Hitbox
     {
         get => base.Hitbox;
         set => base.Hitbox = value;
     }
 
+    [Property]
     public bool Enabled
     {
         get => CheckTouchingEntities;

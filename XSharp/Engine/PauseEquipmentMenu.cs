@@ -1,6 +1,6 @@
 using System.Linq;
-using XSharp.Engine.Games;
 using XSharp.Engine.Content;
+using XSharp.Engine.Games;
 using XSharp.Engine.Players;
 using XSharp.Graphics;
 using XSharp.Math.Geometry;
@@ -9,27 +9,29 @@ namespace XSharp.Engine;
 
 public abstract partial class BaseEngine
 {
-    private PauseMenuProfile pauseMenu;
     private bool showSubTanks;
     private int selectedSubTank;
 
     /// <summary>Optional equipment menu. Set during initialization or level loading.</summary>
     public PauseMenuProfile PauseMenu
     {
-        get => pauseMenu;
+        get;
         set
         {
             RequireAssetPrecache(nameof(PauseMenu));
             value?.Validate();
-            if (!ReferenceEquals(pauseMenu, value)) pauseMenuPages = null;
-            pauseMenu = value;
+            if (!ReferenceEquals(field, value))
+                pauseMenuPages = null;
+            field = value;
         }
     }
 
     internal void UpdatePauseMenu(Keys pressed)
     {
-        if (!Paused) return;
-        if (AdvanceNativeX1ReserveTransfer()) return;
+        if (!Paused)
+            return;
+        if (AdvanceNativeX1ReserveTransfer())
+            return;
         if (PlayerInventory is { ActiveSubTank: { } transfer } campaign)
         {
             showSubTanks = true;
@@ -38,9 +40,12 @@ public abstract partial class BaseEngine
                 nativePauseController.ReserveCompleted(CurrentNativeWeaponSlot());
             return;
         }
-        if (PauseMenu == null) return;
-        if (UpdatePauseMenuExtensions(pressed)) return;
-        if (UpdateNativePauseMenu(pressed)) return;
+        if (PauseMenu == null)
+            return;
+        if (UpdatePauseMenuExtensions(pressed))
+            return;
+        if (UpdateNativePauseMenu(pressed))
+            return;
         if (pressed.HasFlag(Keys.START))
         {
             ContinueGame();
@@ -73,13 +78,16 @@ public abstract partial class BaseEngine
     {
         if (!Paused || PauseMenu is not { } profile || Player == null)
             return;
-        if (RenderNativePauseMenu()) return;
-        if (highlightMapTextFont == null) return;
+        if (RenderNativePauseMenu())
+            return;
+        if (highlightMapTextFont == null)
+            return;
 
         RectangleF viewport = RenderRectangle;
         float width = System.Math.Min(500, viewport.Width - 24);
         float height = System.Math.Min(350, viewport.Height - 24);
-        if (width < 180 || height < 150) return;
+        if (width < 180 || height < 150)
+            return;
 
         float left = viewport.Left + (viewport.Width - width) / 2;
         float top = viewport.Top + (viewport.Height - height) / 2;
@@ -115,12 +123,12 @@ public abstract partial class BaseEngine
         {
             var weapons = UnlockedSpecialWeapons.Prepend(null).ToArray();
             rows = weapons.Select(weapon => weapon == null ? profile.BusterLabel :
-                $"{weapon.Name}  {(double)GetWeaponEnergy(weapon.Id)/weapon.EnergyUnitsPerPoint:0.##}/{(double)weapon.EnergyCapacity/weapon.EnergyUnitsPerPoint:0.##}").ToArray();
+                $"{weapon.Name}  {(double) GetWeaponEnergy(weapon.Id) / weapon.EnergyUnitsPerPoint:0.##}/{(double) weapon.EnergyCapacity / weapon.EnergyUnitsPerPoint:0.##}").ToArray();
             selected = System.Array.FindIndex(weapons, item => item?.Id == SelectedSpecialWeapon?.Id);
             footer = hasTanks ? $"{profile.ResumeLabel}   Left/Right for Sub-Tanks" : profile.ResumeLabel;
         }
 
-        int visibleRows = System.Math.Max(1, (int)(height - 140) / rowHeight);
+        int visibleRows = System.Math.Max(1, (int) (height - 140) / rowHeight);
         int firstRow = System.Math.Max(0, selected - visibleRows + 1);
         for (int i = firstRow; i < rows.Length && i < firstRow + visibleRows; i++)
         {

@@ -2,7 +2,6 @@
 using System.IO;
 using XSharp.Engine.World;
 using XSharp.Graphics;
-using XSharp.Math.Geometry;
 using static XSharp.Engine.Consts;
 
 namespace XSharp.Engine.Graphics;
@@ -14,7 +13,7 @@ public class Tileset : IDisposable
     public string Name
     {
         get;
-    } 
+    }
 
     public Palette Palette
     {
@@ -41,7 +40,7 @@ public class Tileset : IDisposable
     {
         Name = name;
         Palette = palette;
-        
+
         Texture = BaseEngine.Engine.CreateEmptyTexture(
             cols * TILE_SIZE,
             rows * TILE_SIZE

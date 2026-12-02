@@ -13,7 +13,10 @@ public sealed class DemoController
     public int Position => session.Position;
     public int FrameCount => session.FrameCount;
     public bool Active => session.Active;
-    public bool RestoringState { get; private set; }
+    public bool RestoringState
+    {
+        get; private set;
+    }
 
     public DemoController(IDemoStateHost host) => this.host = host ?? throw new ArgumentNullException(nameof(host));
 
@@ -37,7 +40,10 @@ public sealed class DemoController
         return movie;
     }
 
-    public void StartPlayback(string path) => StartPlayback(Bk2MovieFile.Read(path));
+    public void StartPlayback(string path)
+    {
+        StartPlayback(Bk2MovieFile.Read(path));
+    }
 
     /// <summary>Restores an XSharp snapshot from the same engine build, with rollback on invalid state.</summary>
     public void StartPlayback(DemoMovie movie)
@@ -66,7 +72,10 @@ public sealed class DemoController
             }
             catch (Exception original)
             {
-                try { host.RestoreDemoState(rollback); }
+                try
+                {
+                    host.RestoreDemoState(rollback);
+                }
                 catch (Exception recovery) { throw new AggregateException("Demo restoration and rollback both failed.", original, recovery); }
                 throw;
             }
@@ -82,7 +91,10 @@ public sealed class DemoController
         session.BeginPlayback(movie, startFrame);
     }
 
-    public void StartInputPlayback(string path, int startFrame = 0) => StartInputPlayback(Bk2MovieFile.Read(path), startFrame);
+    public void StartInputPlayback(string path, int startFrame = 0)
+    {
+        StartInputPlayback(Bk2MovieFile.Read(path), startFrame);
+    }
 
     public void StopPlayback()
     {
@@ -92,9 +104,20 @@ public sealed class DemoController
     }
 
     /// <summary>Consumes one input row only when the host accepts a simulation tick.</summary>
-    public bool TryResolveInput(Keys liveInput, out Keys input) => session.TryResolveInput(liveInput, out input);
-    public void RecordConsoleCommand(string command) => session.RecordConsoleCommand(command);
-    public System.Collections.Generic.IEnumerable<string> TakeConsoleCommands() => session.TakeConsoleCommands();
+    public bool TryResolveInput(Keys liveInput, out Keys input)
+    {
+        return session.TryResolveInput(liveInput, out input);
+    }
+
+    public void RecordConsoleCommand(string command)
+    {
+        session.RecordConsoleCommand(command);
+    }
+
+    public System.Collections.Generic.IEnumerable<string> TakeConsoleCommands()
+    {
+        return session.TakeConsoleCommands();
+    }
 
     private void EnsureIdle()
     {

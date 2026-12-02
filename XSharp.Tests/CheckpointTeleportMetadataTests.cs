@@ -16,11 +16,11 @@ public sealed class CheckpointTeleportMetadataTests
         var stage = data.RootElement.GetProperty("stages").EnumerateArray().Single(s => s.GetProperty("level").GetInt32() == level);
         byte[] record = Convert.FromHexString(stage.GetProperty("checkpoint_bytes").GetString()!);
         using var core = new Probe();
-        Assert.Equal((byte)0, core.TeleportCollisionDelay);
+        Assert.Equal((byte) 0, core.TeleportCollisionDelay);
         core.SelectRecord(record);
-        Assert.Equal((byte)stage.GetProperty("delay").GetInt32(), core.TeleportCollisionDelay);
-        core.SetLevel((ushort)level, 0);
-        Assert.Equal((byte)0, core.TeleportCollisionDelay);
+        Assert.Equal((byte) stage.GetProperty("delay").GetInt32(), core.TeleportCollisionDelay);
+        core.SetLevel((ushort) level, 0);
+        Assert.Equal((byte) 0, core.TeleportCollisionDelay);
     }
 
     private sealed class Probe : MMXCore

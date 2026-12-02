@@ -14,9 +14,9 @@ internal static class SubTankSmoke
         var game = engine.GameManager;
         var source = engine.CurrentGame;
         bool x1 = source == OriginalGame.X1;
-        byte fill = x1 ? (byte)0x0D : (byte)0x16;
-        byte full = x1 ? (byte)0x2B : (byte)0x17;
-        byte heal = x1 ? (byte)0x0C : (byte)0x15;
+        byte fill = x1 ? (byte) 0x0D : (byte) 0x16;
+        byte full = x1 ? (byte) 0x2B : (byte) 0x17;
+        byte heal = x1 ? (byte) 0x0C : (byte) 0x15;
         int cadence = x1 ? 4 : 2;
         var requests = new List<NativeSoundRequest>();
         engine.NativeSoundRequested += request =>
@@ -135,8 +135,17 @@ internal static class SubTankSmoke
             "Using the equipment menu advanced simulation, RNG or the player.");
         Press(XSharp.Engine.Keys.START);
         Require(!engine.Paused, "Could not resume after the transfer finished.");
-        Console.WriteLine(JsonSerializer.Serialize(new { game = source.ToString(), pickupDelay = 4, cadence,
-            energyStorage = true, fullAndPartial = true, cachedCues = true, stateRoundTrips = true, simulationFrozen = true }));
+        Console.WriteLine(JsonSerializer.Serialize(new
+        {
+            game = source.ToString(),
+            pickupDelay = 4,
+            cadence,
+            energyStorage = true,
+            fullAndPartial = true,
+            cachedCues = true,
+            stateRoundTrips = true,
+            simulationFrozen = true
+        }));
         return 0;
 
         bool Energy(params int[] expected) => Tanks.Select(game.Context.GetSubTankEnergy).SequenceEqual(expected);
@@ -146,17 +155,20 @@ internal static class SubTankSmoke
             engine.GetSoundChannelByIndex(channel).Stream.Source?.Names.Contains($"Native/{source}/Common/{command:X2}") == true);
         void SetEnergy(params int[] values)
         {
-            for (int i = 0; i < Tanks.Length; i++) game.Context.SubTankEnergy[Tanks[i]] = values[i];
+            for (int i = 0; i < Tanks.Length; i++)
+                game.Context.SubTankEnergy[Tanks[i]] = values[i];
         }
         void Collect(Item item)
         {
-            for (int i = 0; i < 4 && !item.Collected; i++) Tick(1);
+            for (int i = 0; i < 4 && !item.Collected; i++)
+                Tick(1);
             Require(item.Collected, "The health drop did not touch the player.");
         }
         void Tick(int count, XSharp.Engine.Keys keys = XSharp.Engine.Keys.NONE)
         {
             input(keys);
-            for (int i = 0; i < count; i++) BaseEngine.RunSingleFrame();
+            for (int i = 0; i < count; i++)
+                BaseEngine.RunSingleFrame();
         }
         void Press(XSharp.Engine.Keys keys)
         {
@@ -182,6 +194,7 @@ internal static class SubTankSmoke
 
     private static void Require(bool condition, string message)
     {
-        if (!condition) throw new InvalidOperationException(message);
+        if (!condition)
+            throw new InvalidOperationException(message);
     }
 }

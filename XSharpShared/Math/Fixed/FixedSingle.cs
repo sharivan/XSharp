@@ -3,7 +3,6 @@ using System.ComponentModel;
 using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
 using System.Numerics;
-using System.Reflection.Metadata;
 
 namespace XSharp.Math.Fixed;
 
@@ -56,9 +55,9 @@ public readonly struct FixedSingle : ISignedNumber<FixedSingle>
     public static readonly FixedSingle MINUS_ONE = FromInt(-1);
     public static readonly FixedSingle ZERO = FromInt(0);
     public static readonly FixedSingle ONE = FromInt(1);
-    public static readonly FixedSingle SUBPIXEL = ONE >> 8;    
+    public static readonly FixedSingle SUBPIXEL = ONE >> 8;
     public static readonly FixedSingle QUARTER = ONE >> 2;
-    public static readonly FixedSingle HALF = ONE >> 1;   
+    public static readonly FixedSingle HALF = ONE >> 1;
     public static readonly FixedSingle TWO = FromInt(2);
     public static readonly FixedSingle FOUR = FromInt(4);
     public static readonly FixedSingle FIVE = FromInt(5);

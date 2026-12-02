@@ -1,6 +1,6 @@
+using SharpDX.DirectInput;
 using System.Configuration;
 using System.Drawing.Imaging;
-using SharpDX.DirectInput;
 using XSharp.Engine.Graphics;
 using XSharp.Engine.Input;
 using XSharp.Engine.Sound;
@@ -8,45 +8,68 @@ using XSharp.Engine.World;
 using XSharp.Graphics;
 using XSharp.Math.Geometry;
 using XSharp.Rendering;
-using static XSharp.Engine.Consts;
 using static SDL2.SDL;
+using static XSharp.Engine.Consts;
 using Box = XSharp.Math.Fixed.Geometry.Box;
 using Color = XSharp.Graphics.Color;
+using Configuration = System.Configuration.Configuration;
 using DataStream = XSharp.Graphics.DataStream;
 using Point = XSharp.Math.Geometry.Point;
 using RectangleF = XSharp.Math.Geometry.RectangleF;
-using Configuration = System.Configuration.Configuration;
 
 namespace XSharp.Engine;
 
 public abstract class SdlEngine : BaseEngine
 {
     protected override bool SupportsSnesColorComposition => true;
-    protected override void ReadSnesColorPixels(ITexture texture, int[] pixels) => ((SdlTexture)texture).CopyRenderPixels(pixels);
+    protected override void ReadSnesColorPixels(ITexture texture, int[] pixels)
+    {
+        ((SdlTexture) texture).CopyRenderPixels(pixels);
+    }
+
     protected override void DrawSnesComposedTexture(ITexture texture)
-        => DrawQuad((SdlTexture)texture, 0, 0, (float)StageSize.X, (float)StageSize.Y, Matrix.Identity, null, null);
+    {
+        DrawQuad((SdlTexture) texture, 0, 0, (float) StageSize.X, (float) StageSize.Y, Matrix.Identity, null, null);
+    }
+
     private XSharp.ConsoleUI.DesktopConsoleHost consoleHost;
     private DirectInput directInput;
     private IRenderTarget currentTarget;
     private System.Drawing.Size deviceClientSize;
-    protected abstract string RendererDriver { get; }
-    public SdlRenderDevice Device { get; private set; }
-    public Control Control { get; private set; }
-    public override string Title { get => Control.Text; set => Control.Text = value; }
+    protected abstract string RendererDriver
+    {
+        get;
+    }
+    public SdlRenderDevice Device
+    {
+        get; private set;
+    }
+    public Control Control
+    {
+        get; private set;
+    }
+    public override string Title
+    {
+        get => Control.Text; set => Control.Text = value;
+    }
     public override Size2F ClientSize => new(Control.ClientSize.Width, Control.ClientSize.Height);
 
     protected override void Initialize(dynamic initializers)
     {
         Control = initializers.control;
         directInput = new DirectInput();
-        base.Initialize((object)initializers);
+        base.Initialize((object) initializers);
         consoleHost = new XSharp.ConsoleUI.DesktopConsoleHost(Control, this);
     }
 
     protected override void Unload()
     {
-        consoleHost?.Dispose(); consoleHost = null;
-        try { base.Unload(); }
+        consoleHost?.Dispose();
+        consoleHost = null;
+        try
+        {
+            base.Unload();
+        }
         finally { directInput?.Dispose(); }
     }
 
@@ -63,17 +86,28 @@ public abstract class SdlEngine : BaseEngine
     }
     protected override ITexture CreateStageTexture()
     {
-        var texture = Device.CreateTexture((int)StageSize.X, (int)StageSize.Y, Format.A8R8G8B8, true);
-        try { texture.PrepareSnesBrightness(); return texture; }
+        var texture = Device.CreateTexture((int) StageSize.X, (int) StageSize.Y, Format.A8R8G8B8, true);
+        try
+        {
+            texture.PrepareSnesBrightness();
+            return texture;
+        }
         catch { texture.Dispose(); throw; }
     }
     public override ITexture CreateEmptyTexture(int width, int height, Format format = Format.L8)
     {
         var texture = Device.CreateTexture(width, height, format);
-        try { texture.PrepareUpload(); return texture; }
+        try
+        {
+            texture.PrepareUpload();
+            return texture;
+        }
         catch { texture.Dispose(); throw; }
     }
-    public override DataStream CreateDataStream(IntPtr ptr, int sizeInBytes, bool canRead, bool canWrite) => new NativeDataStream(ptr, sizeInBytes, canRead, canWrite);
+    public override DataStream CreateDataStream(IntPtr ptr, int sizeInBytes, bool canRead, bool canWrite)
+    {
+        return new NativeDataStream(ptr, sizeInBytes, canRead, canWrite);
+    }
 
     public override ITexture CreateImageTextureFromFile(string path, bool systemMemory = true)
     {
@@ -100,8 +134,8 @@ public abstract class SdlEngine : BaseEngine
                 try
                 {
                     for (int row = 0; row < bitmap.Height; row++)
-                        new ReadOnlySpan<byte>((byte*)source.Scan0 + row * source.Stride, bitmap.Width * 4)
-                            .CopyTo(new Span<byte>((byte*)dest.DataPointer + row * dest.Pitch, bitmap.Width * 4));
+                        new ReadOnlySpan<byte>((byte*) source.Scan0 + row * source.Stride, bitmap.Width * 4)
+                            .CopyTo(new Span<byte>((byte*) dest.DataPointer + row * dest.Pitch, bitmap.Width * 4));
                 }
                 finally { texture.UnlockRectangle(); }
             }
@@ -115,16 +149,51 @@ public abstract class SdlEngine : BaseEngine
         }
     }
 
-    protected override IFont CreateFont(FontDescription description) => new SdlFont(this, description);
-    protected override ILine CreateLine() => new SdlLine(this);
-    protected override Palette CreatePalette(ITexture texture, int index, string name, int count) => new SdlPalette((SdlTexture)texture, index, name, count);
-    protected override SpriteSheet CreateSpriteSheet(bool disposeTexture = false, bool precache = false) => new SdlSpriteSheet(disposeTexture, precache);
-    protected override SpriteSheet CreateSpriteSheet(ITexture texture, bool disposeTexture = false, bool precache = false) => new SdlSpriteSheet(texture, disposeTexture, precache);
-    protected override SpriteSheet CreateSpriteSheet(string path, bool precache = false) => new SdlSpriteSheet(path, precache);
-    protected override Scene CreateScene(int id) => new SdlScene(id);
+    protected override IFont CreateFont(FontDescription description)
+    {
+        return new SdlFont(this, description);
+    }
 
-    protected override WaveStreamFactory CreateWaveStreamUtil() => new NAudioWaveStreamFactory();
-    protected override SoundChannel CreateSoundChannel(float volume = 1) => new NAudioSoundChannel(volume);
+    protected override ILine CreateLine()
+    {
+        return new SdlLine(this);
+    }
+
+    protected override Palette CreatePalette(ITexture texture, int index, string name, int count)
+    {
+        return new SdlPalette((SdlTexture) texture, index, name, count);
+    }
+
+    protected override SpriteSheet CreateSpriteSheet(bool disposeTexture = false, bool precache = false)
+    {
+        return new SdlSpriteSheet(disposeTexture, precache);
+    }
+
+    protected override SpriteSheet CreateSpriteSheet(ITexture texture, bool disposeTexture = false, bool precache = false)
+    {
+        return new SdlSpriteSheet(texture, disposeTexture, precache);
+    }
+
+    protected override SpriteSheet CreateSpriteSheet(string path, bool precache = false)
+    {
+        return new SdlSpriteSheet(path, precache);
+    }
+
+    protected override Scene CreateScene(int id)
+    {
+        return new SdlScene(id);
+    }
+
+    protected override WaveStreamFactory CreateWaveStreamUtil()
+    {
+        return new NAudioWaveStreamFactory();
+    }
+
+    protected override SoundChannel CreateSoundChannel(float volume = 1)
+    {
+        return new NAudioSoundChannel(volume);
+    }
+
     protected override IKeyboard CreateKeyboard()
     {
         var keyboard = new Keyboard(directInput);
@@ -132,7 +201,10 @@ public abstract class SdlEngine : BaseEngine
         keyboard.Acquire();
         return new DX9Keyboard(keyboard);
     }
-    protected override IJoystickProvider CreateJoystickProvider() => new DirectInputJoystickProvider(directInput);
+    protected override IJoystickProvider CreateJoystickProvider()
+    {
+        return new DirectInputJoystickProvider(directInput);
+    }
 
     protected override IJoystick CreateJoystick()
     {
@@ -141,17 +213,30 @@ public abstract class SdlEngine : BaseEngine
         return devices.Count == 0 ? null : provider.Open(devices[0]);
     }
 
-    public override bool IsFocused() => Control.ContainsFocus;
-    protected override Point GetCursorPosition() => new(Cursor.Position.X, Cursor.Position.Y);
+    public override bool IsFocused()
+    {
+        return Control.ContainsFocus;
+    }
+
+    protected override Point GetCursorPosition()
+    {
+        return new(Cursor.Position.X, Cursor.Position.Y);
+    }
+
     public override Point PointToClient(Point point)
     {
         var result = Control.PointToClient(new System.Drawing.Point(point.X, point.Y));
         return new Point(result.X, result.Y);
     }
-    public override void ShowErrorMessage(string message) => MessageBox.Show(Control, message, "X#");
+    public override void ShowErrorMessage(string message)
+    {
+        MessageBox.Show(Control, message, "X#");
+    }
+
     protected override bool BeginScene()
     {
-        if (Control.ClientSize.Width <= 0 || Control.ClientSize.Height <= 0) return false;
+        if (Control.ClientSize.Width <= 0 || Control.ClientSize.Height <= 0)
+            return false;
         if (Control.ClientSize != deviceClientSize)
         {
             UpdateScale();
@@ -160,10 +245,22 @@ public abstract class SdlEngine : BaseEngine
         }
         return true;
     }
-    protected override void EndScene() { }
-    protected override void Present() => Device.Present();
-    protected override void PrepareRender() { }
-    protected override void Clear(Color color) => Device.Clear(color);
+    protected override void EndScene()
+    {
+    }
+    protected override void Present()
+    {
+        Device.Present();
+    }
+
+    protected override void PrepareRender()
+    {
+    }
+    protected override void Clear(Color color)
+    {
+        Device.Clear(color);
+    }
+
     protected override IRenderTarget GetRenderTarget(int level)
     {
         if (level != 0)
@@ -174,14 +271,19 @@ public abstract class SdlEngine : BaseEngine
     {
         if (level != 0)
             throw new ArgumentOutOfRangeException(nameof(level));
-        Device.SetTarget((SdlTexture)target);
+        Device.SetTarget((SdlTexture) target);
         currentTarget = target;
         int width, height;
-        if (target is SdlTexture texture) { width = texture.Width; height = texture.Height; }
-        else SdlRenderDevice.Check(SDL_GetRendererOutputSize(Device.Renderer, out width, out height));
+        if (target is SdlTexture texture)
+        {
+            width = texture.Width;
+            height = texture.Height;
+        }
+        else
+            SdlRenderDevice.Check(SDL_GetRendererOutputSize(Device.Renderer, out width, out height));
         // Match the engine's logical projection on both the scene target and
         // the window. The window may differ in size/aspect from StageSize.
-        SdlRenderDevice.Check(SDL_RenderSetScale(Device.Renderer, width / (float)StageSize.X, height / (float)StageSize.Y));
+        SdlRenderDevice.Check(SDL_RenderSetScale(Device.Renderer, width / (float) StageSize.X, height / (float) StageSize.Y));
     }
     protected override void DoRenderLoop(Action action)
     {
@@ -212,18 +314,20 @@ public abstract class SdlEngine : BaseEngine
         for (int row = 0; row < repeatY; row++)
         {
             for (int col = 0; col < repeatX; col++)
-                DrawQuad((SdlTexture)texture, dest.Left + col * texture.Width, dest.Top + row * texture.Height,
+                DrawQuad((SdlTexture) texture, dest.Left + col * texture.Width, dest.Top + row * texture.Height,
                     texture.Width, texture.Height, transform, palette, fading);
         }
     }
 
-    public override void DrawTexture(Box box, ITexture texture, Palette palette = null, bool linear = false) =>
-        DrawQuad((SdlTexture)texture, (float)box.Left, (float)box.Top, (float)box.Width, (float)box.Height,
+    public override void DrawTexture(Box box, ITexture texture, Palette palette = null, bool linear = false)
+    {
+        DrawQuad((SdlTexture) texture, (float) box.Left, (float) box.Top, (float) box.Width, (float) box.Height,
             Matrix.Identity, palette, FadingControl, linear);
+    }
 
     protected override bool TryDrawTextureWithSnesBrightness(ITexture texture, int brightness)
     {
-        Device.DrawSnesBrightness((SdlTexture)texture,
+        Device.DrawSnesBrightness((SdlTexture) texture,
         [
             TransformVertex(0, 0, 0, 0, Matrix.Identity), TransformVertex((float)StageSize.X, 0, 1, 0, Matrix.Identity),
             TransformVertex((float)StageSize.X, (float)StageSize.Y, 1, 1, Matrix.Identity),
@@ -243,9 +347,11 @@ public abstract class SdlEngine : BaseEngine
         Device.Draw(texture, vertices, palette, fading, linear);
     }
 
-    private static SDL_Vertex TransformVertex(float x, float y, float u, float v, Matrix transform) =>
-        SdlRenderDevice.Vertex(x * transform.M11 + y * transform.M21 + transform.M41,
+    private static SDL_Vertex TransformVertex(float x, float y, float u, float v, Matrix transform)
+    {
+        return SdlRenderDevice.Vertex(x * transform.M11 + y * transform.M21 + transform.M41,
             x * transform.M12 + y * transform.M22 + transform.M42, u, v, Color.White);
+    }
 
     public override void FillRectangle(RectangleF rect, Color color, FadingControl fading = null)
     {
@@ -283,8 +389,11 @@ public abstract class SdlEngine : BaseEngine
         DrawLine(rect.BottomRight, rect.BottomLeft, width, color, fading);
         DrawLine(rect.BottomLeft, rect.TopLeft, width, color, fading);
     }
-    public override void DrawText(string text, IFont font, RectangleF rect, FontDrawFlags flags, Matrix transform, Color color, out RectangleF dimensions, FadingControl fading = null) =>
-        ((SdlFont)font).Draw(text, rect, flags, color, transform, fading, out dimensions);
+    public override void DrawText(string text, IFont font, RectangleF rect, FontDrawFlags flags, Matrix transform, Color color, out RectangleF dimensions, FadingControl fading = null)
+    {
+        ((SdlFont) font).Draw(text, rect, flags, color, transform, fading, out dimensions);
+    }
+
     public void LoadConfig()
     {
         Configuration config = ConfigurationManager.OpenExeConfiguration(ConfigurationUserLevel.None);

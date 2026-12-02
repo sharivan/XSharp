@@ -828,19 +828,23 @@ public class ChillPenguin : Boss, IFSMEntity<ChillPenguinState>
         // The native 72 program is finite; its release is already in the extracted clip.
         // Keep the actor's sustained channel separate from short shared enemy effects.
         nativeBlowingSound = Engine.PlayNativeSound(SoundGame, 0x72, "Chill Penguin freezing breath", GetType().FullName, channelIndex: 5);
-        if (!nativeBlowingSound) Engine.PlaySound(5, "Chill Penguin Breath", 2.3305, 0.03018);
+        if (!nativeBlowingSound)
+            Engine.PlaySound(5, "Chill Penguin Breath", 2.3305, 0.03018);
     }
 
     private bool nativeBlowingSound;
     private void FinishBlowingSound()
     {
-        if (!nativeBlowingSound) Engine.ClearSoundLoopPoint(5, "Chill Penguin Breath", true);
+        if (!nativeBlowingSound)
+            Engine.ClearSoundLoopPoint(5, "Chill Penguin Breath", true);
     }
 
     private void StopBlowingSound()
     {
-        if (nativeBlowingSound) Engine.StopNativeSound(5, SoundGame, 0x72);
-        else Engine.StopSound(5, "Chill Penguin Breath");
+        if (nativeBlowingSound)
+            Engine.StopNativeSound(5, SoundGame, 0x72);
+        else
+            Engine.StopSound(5, "Chill Penguin Breath");
         nativeBlowingSound = false;
     }
 
@@ -1040,7 +1044,8 @@ public class ChillPenguin : Boss, IFSMEntity<ChillPenguinState>
         switch (animation.Name)
         {
             case "PreSliding":
-                if (!PlayNativeSound(0x49, "Chill Penguin slide")) Engine.PlaySound(4, "Misc. dash, jump, move (3)"); // $81:B8D2.
+                if (!PlayNativeSound(0x49, "Chill Penguin slide"))
+                    Engine.PlaySound(4, "Misc. dash, jump, move (3)"); // $81:B8D2.
                 SetCurrentAnimationByName("Sliding");
 
                 if (Direction == DefaultDirection)

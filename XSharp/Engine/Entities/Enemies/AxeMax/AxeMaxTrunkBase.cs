@@ -122,7 +122,8 @@ public class AxeMaxTrunkBase : Sprite
     {
         // Each host log also creates a hurtbox. Leave a failed attempt available
         // for the existing regeneration retry instead of creating a partial log.
-        if (Engine.Entities.Count > Consts.MAX_ENTITIES - 2) return;
+        if (Engine.Entities.Count > Consts.MAX_ENTITIES - 2)
+            return;
         AxeMaxTrunk trunk = Engine.Entities.Create<AxeMaxTrunk>();
         trunkPile.Add(trunk);
 

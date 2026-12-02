@@ -1,3 +1,4 @@
+using XSharp.Enemies.Common;
 using XSharp.Engine;
 using XSharp.Engine.Content;
 using XSharp.Engine.Entities;
@@ -5,7 +6,6 @@ using XSharp.Engine.Entities.Enemies;
 using XSharp.Engine.Entities.Items;
 using XSharp.Engine.Graphics;
 using XSharp.Engine.Players;
-using XSharp.Enemies.Common;
 using XSharp.Math.Fixed.Geometry;
 using XSharp.Serialization;
 
@@ -14,7 +14,10 @@ namespace XSharp.Enemies.X2;
 /// <summary>Stage 03's scripted Sea Canthller encounter. The type 2A parts provide its sprite and targets.</summary>
 public sealed class SeaCanthller : ContentEnemy
 {
-    public static EnemyDefinition Data { get; } = new(typeof(SeaCanthller),
+    public static EnemyDefinition Data
+    {
+        get;
+    } = new(typeof(SeaCanthller),
         new(EnemyMotion.Fly, EnemyAttack.None, EnemyDefense.Normal, Health: 6, Damage: 0,
             Speed: 1, Range: 192, Period: 1, Active: 1, JumpSpeed: 0, ShotSpeed: 1),
         nativeAnimation: true);
@@ -67,17 +70,22 @@ public sealed class SeaCanthller : ContentEnemy
         active.Advance(Engine.Player?.Origin.X.Floor() ?? Origin.X.Floor(), Health <= 0);
         Origin = active.Route.Origin;
         Velocity = active.Route.Velocity;
-        if (active.Route.Removed) Kill();
+        if (active.Route.Removed)
+            Kill();
     }
 
     protected override void DoPhysics()
     {
-        if (ActiveEncounter == null) base.DoPhysics();
+        if (ActiveEncounter == null)
+            base.DoPhysics();
     }
 
     // The body health is a count of intact parts. The encounter owns the
     // sinking and final removal after the last part brings the count to zero.
-    protected override bool OnBreak() => false;
+    protected override bool OnBreak()
+    {
+        return false;
+    }
 
     protected override void OnDeath()
     {
@@ -88,7 +96,8 @@ public sealed class SeaCanthller : ContentEnemy
 
     internal void LosePart()
     {
-        if (Health > 0) Health--;
+        if (Health > 0)
+            Health--;
     }
 }
 
@@ -98,7 +107,10 @@ internal sealed class SeaCanthllerEncounter : Entity
     private readonly List<EntityReference<SeaCanthllerPart>> parts = [];
     internal EntityReference<SeaCanthller> Body { get; private set; } = null!;
     internal SeaCanthllerRoute Route { get; } = new();
-    internal int Age { get; private set; }
+    internal int Age
+    {
+        get; private set;
+    }
     private bool partsSpawned;
     private bool applyNativeMaps;
     private int volleyCount;
@@ -120,14 +132,18 @@ internal sealed class SeaCanthllerEncounter : Entity
         CheckTouchingEntities = false;
         KillOnOffscreen = false;
     }
-    protected override Box GetHitbox() => Box.EMPTY_BOX;
+    protected override Box GetHitbox()
+    {
+        return Box.EMPTY_BOX;
+    }
 
     internal void Advance(int playerX, bool broken)
     {
         Age++;
         if (!partsSpawned)
         {
-            if (Engine.Entities.Count > Consts.MAX_ENTITIES - 8) return;
+            if (Engine.Entities.Count > Consts.MAX_ENTITIES - 8)
+                return;
             for (int i = 7; i >= 0; i--)
             {
                 var reference = Engine.Entities.Create<SeaCanthllerPart>();
@@ -144,7 +160,8 @@ internal sealed class SeaCanthllerEncounter : Entity
 
         var dispatcher = X2EnemyFactories.EnsureDispatcher(Engine);
         var update = Route.Advance(playerX, dispatcher.CurrentLogicCounter, Engine.RNG.NextValue, broken);
-        if (applyNativeMaps && update.Gate is { } gate) MoveGate(gate);
+        if (applyNativeMaps && update.Gate is { } gate)
+            MoveGate(gate);
         switch (update.Sound)
         {
             case 0x23:
@@ -161,13 +178,18 @@ internal sealed class SeaCanthllerEncounter : Entity
                     typeof(SeaCanthller).FullName, "Song-15");
                 break;
         }
-        if (update.Trail is { } trail) dispatcher.SpawnSilentExplosion(trail);
-        if (update.Drops == null) return;
+        if (update.Trail is { } trail)
+            dispatcher.SpawnSilentExplosion(trail);
+        if (update.Drops == null)
+            return;
         foreach (var drop in update.Drops)
         {
-            if (Engine.Entities.Count >= Consts.MAX_ENTITIES) break;
-            if (drop.Large) Engine.DropBigHealthRecover(drop.Origin, Consts.ITEM_DURATION_FRAMES);
-            else Engine.DropSmallHealthRecover(drop.Origin, Consts.ITEM_DURATION_FRAMES);
+            if (Engine.Entities.Count >= Consts.MAX_ENTITIES)
+                break;
+            if (drop.Large)
+                Engine.DropBigHealthRecover(drop.Origin, Consts.ITEM_DURATION_FRAMES);
+            else
+                Engine.DropSmallHealthRecover(drop.Origin, Consts.ITEM_DURATION_FRAMES);
         }
     }
 
@@ -212,8 +234,13 @@ internal sealed class SeaCanthllerEncounter : Entity
     }
 
     internal void LaunchBubble(Vector origin)
-        => X2EnemyFactories.EnsureDispatcher(Engine).SpawnSeaCanthllerProjectile(this, false, 0,
-            origin + (60, 0), Route.Velocity);
+    {
+        X2EnemyFactories.EnsureDispatcher(Engine).SpawnSeaCanthllerProjectile(this, false, 0,
+                origin + (60, 0), Route.Velocity);
+    }
 
-    internal void ReleaseVolley() => volleyCount--;
+    internal void ReleaseVolley()
+    {
+        volleyCount--;
+    }
 }

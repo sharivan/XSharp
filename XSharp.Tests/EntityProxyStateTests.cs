@@ -1,6 +1,6 @@
+using XSharp.Enemies.Common;
 using XSharp.Engine;
 using XSharp.Engine.Entities;
-using XSharp.Enemies.Common;
 using Xunit;
 
 namespace XSharp.Tests;
@@ -19,7 +19,8 @@ public partial class CommonEnemyIntegrationTests
         serializer.WriteObject(reference);
         data.Position = 0;
         var restored = Assert.IsAssignableFrom<EntityReference<ContentEnemy>>(serializer.ReadObject());
-        Assert.Equal(owner.Index, restored.TargetIndex); Assert.Same(owner, restored.Target);
+        Assert.Equal(owner.Index, restored.TargetIndex);
+        Assert.Same(owner, restored.Target);
         Assert.Throws<InvalidOperationException>(() => restored.TargetIndex = 0);
     }
 
@@ -32,6 +33,7 @@ public partial class CommonEnemyIntegrationTests
         serializer.WriteObject(reference);
         data.Position = 0;
         var restored = Assert.IsAssignableFrom<EntityReference<ContentEnemy>>(serializer.ReadObject());
-        Assert.Equal(-1, restored.TargetIndex); Assert.Null(restored.Target);
+        Assert.Equal(-1, restored.TargetIndex);
+        Assert.Null(restored.Target);
     }
 }

@@ -26,17 +26,29 @@ public abstract partial class BaseEngine
         defaultProfileAssets ??= new AssemblyAssetPackage(Assembly.Load("XSharp.Assets.Common"));
         return defaultProfileAssets.Open(path);
     }
-    public ITexture CreateImageTextureFromAsset(string path,bool systemMemory=true)
+    public ITexture CreateImageTextureFromAsset(string path, bool systemMemory = true)
     {
-        using var stream=OpenAssetForPrecache(path);
-        return CreateImageTextureFromStream(stream,systemMemory);
+        using var stream = OpenAssetForPrecache(path);
+        return CreateImageTextureFromStream(stream, systemMemory);
     }
-    private static string SoundPackagePath(string path) => "Sounds/" + path.Replace('\\','/');
-    internal bool SoundAssetExists(string relative) => assetPackages.Contains(SoundPackagePath(relative)) || File.Exists(Path.Combine(SoundAssetsDirectory,relative));
-    private bool SoundAssetFileExists(string path) => SoundAssetExists(Path.GetRelativePath(SoundAssetsDirectory,path));
+    private static string SoundPackagePath(string path)
+    {
+        return "Sounds/" + path.Replace('\\', '/');
+    }
+
+    internal bool SoundAssetExists(string relative)
+    {
+        return assetPackages.Contains(SoundPackagePath(relative)) || File.Exists(Path.Combine(SoundAssetsDirectory, relative));
+    }
+
+    private bool SoundAssetFileExists(string path)
+    {
+        return SoundAssetExists(Path.GetRelativePath(SoundAssetsDirectory, path));
+    }
+
     internal Stream OpenSoundAssetFile(string absolute)
     {
-        string root=Path.GetFullPath(SoundAssetsDirectory);
+        string root = Path.GetFullPath(SoundAssetsDirectory);
         absolute = Path.GetFullPath(absolute);
         string relative = Path.GetRelativePath(root, absolute);
         if (Path.IsPathRooted(relative) || relative == ".." ||
@@ -46,8 +58,9 @@ public abstract partial class BaseEngine
     }
     private Sound.IWaveStream DecodeSoundAsset(string relative)
     {
-        if(!assetPackages.Contains(SoundPackagePath(relative))) return WaveStreamUtil.FromFile(Path.Combine(SoundAssetsDirectory,relative));
-        using var encoded=assetPackages.Open(SoundPackagePath(relative));
+        if (!assetPackages.Contains(SoundPackagePath(relative)))
+            return WaveStreamUtil.FromFile(Path.Combine(SoundAssetsDirectory, relative));
+        using var encoded = assetPackages.Open(SoundPackagePath(relative));
         return WaveStreamUtil.FromStream(encoded);
     }
 }

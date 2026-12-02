@@ -1,24 +1,36 @@
 using System;
 using System.Collections.Generic;
 using System.Collections.Immutable;
-using XSharp.Engine.Menus;
 using System.IO;
 using System.Linq;
 using System.Text.Json;
+using System.Text.Json.Serialization;
 using XSharp.Engine.Content;
 using XSharp.Engine.Levels;
+using XSharp.Engine.Menus;
 using XSharp.Engine.Players;
-using System.Text.Json.Serialization;
 
 namespace XSharp.Engine.Games;
 
 [Flags]
-public enum ArmorParts { None = 0, Helmet = 1, Body = 2, Arms = 4, Legs = 8 }
+public enum ArmorParts
+{
+    None = 0, Helmet = 1, Body = 2, Arms = 4, Legs = 8
+}
 [Flags]
-public enum RideArmorModels { None = 0, Chimera = 1, Kangaroo = 2, Hawk = 4, Frog = 8 }
-public enum PersistentItemKind { HeartTank, SubTank }
+public enum RideArmorModels
+{
+    None = 0, Chimera = 1, Kangaroo = 2, Hawk = 4, Frog = 8
+}
+public enum PersistentItemKind
+{
+    HeartTank, SubTank
+}
 [Flags]
-public enum X2ZeroParts { None = 0, Head = 1, Body = 2, Legs = 4, All = Head | Body | Legs }
+public enum X2ZeroParts
+{
+    None = 0, Head = 1, Body = 2, Legs = 4, All = Head | Body | Legs
+}
 
 /// <summary>Common session state. It does not imply a campaign or stage progression.</summary>
 public class SessionContext : IJsonOnDeserializing, IJsonOnDeserialized
@@ -31,32 +43,66 @@ public class SessionContext : IJsonOnDeserializing, IJsonOnDeserialized
     public ArmorParts Armor
     {
         get => ArmorEquipment?.Parts ?? armor;
-        set { armor = value; if (!restoringArmor) ArmorEquipment = null; }
+        set
+        {
+            armor = value;
+            if (!restoringArmor)
+                ArmorEquipment = null;
+        }
     }
     /// <summary>Optional mixed loadout. Absent in older session snapshots.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
-    public ArmorLoadout ArmorEquipment { get; set; }
+    public ArmorLoadout ArmorEquipment
+    {
+        get; set;
+    }
     // JSON object property order is not significant. The explicit loadout must
     // survive even if a consumer writes Armor after ArmorEquipment.
-    void IJsonOnDeserializing.OnDeserializing() => restoringArmor = true;
-    void IJsonOnDeserialized.OnDeserialized() => restoringArmor = false;
+    void IJsonOnDeserializing.OnDeserializing()
+    {
+        restoringArmor = true;
+    }
+
+    void IJsonOnDeserialized.OnDeserialized()
+    {
+        restoringArmor = false;
+    }
+
     /// <summary>Acquired X3 Ride Armor models, independent of the equipped player armor.</summary>
-    public RideArmorModels RideArmors { get; set; }
+    public RideArmorModels RideArmors
+    {
+        get; set;
+    }
     public Dictionary<string, int> WeaponEnergy { get; set; } = new(StringComparer.Ordinal);
-    public string SelectedWeaponId { get; set; }
+    public string SelectedWeaponId
+    {
+        get; set;
+    }
     public const int SubTankCapacity = 14;
 
     public HashSet<string> HeartTanks { get; set; } = new(StringComparer.Ordinal);
     public HashSet<string> SubTanks { get; set; } = new(StringComparer.Ordinal);
     public Dictionary<string, int> SubTankEnergy { get; set; } = new(StringComparer.Ordinal);
     public List<string> SubTankOrder { get; set; } = [];
-    public SubTankTransfer? ActiveSubTank { get; set; }
-    public NativeX1ReserveContext NativeX1Reserves { get; set; }
+    public SubTankTransfer? ActiveSubTank
+    {
+        get; set;
+    }
+    public NativeX1ReserveContext NativeX1Reserves
+    {
+        get; set;
+    }
 
-    internal IEnumerable<string> OrderedSubTanks() => SubTankOrder
+    internal IEnumerable<string> OrderedSubTanks()
+    {
+        return SubTankOrder
         .Concat(SubTankEnergy.Keys).Concat(SubTanks).Where(SubTanks.Contains).Distinct(StringComparer.Ordinal);
+    }
 
-    public int GetSubTankEnergy(string id) => System.Math.Clamp(SubTankEnergy.GetValueOrDefault(id), 0, SubTankCapacity);
+    public int GetSubTankEnergy(string id)
+    {
+        return System.Math.Clamp(SubTankEnergy.GetValueOrDefault(id), 0, SubTankCapacity);
+    }
 
     internal void NormalizeSubTanks()
     {
@@ -67,7 +113,10 @@ public class SessionContext : IJsonOnDeserializing, IJsonOnDeserialized
 
     public virtual void Validate()
     {
-        try { ArmorEquipment?.Validate(); }
+        try
+        {
+            ArmorEquipment?.Validate();
+        }
         catch (ArgumentException error) { throw new InvalidDataException("Invalid armor equipment.", error); }
         if (Lives is < Consts.MIN_LIVES or > Consts.MAX_LIVES || CollectedItems == null || CollectedItems.Any(string.IsNullOrWhiteSpace) ||
             (Armor & ~(ArmorParts.Helmet | ArmorParts.Body | ArmorParts.Arms | ArmorParts.Legs)) != 0 ||
@@ -92,31 +141,52 @@ public sealed record NativeX1ReserveContext(ImmutableArray<string> SlotIds, X1Re
 {
     internal NativeX1ReserveContext Synchronize(SessionContext campaign)
     {
-        if (SlotIds.IsDefault || SlotIds.Length!=4 || Bank==null) throw new InvalidDataException("Invalid native X1 reserve context.");
-        var bank = new X1ReserveBank(); bank.Restore(Bank);
-        if (bank.Active) return this;
+        if (SlotIds.IsDefault || SlotIds.Length != 4 || Bank == null)
+            throw new InvalidDataException("Invalid native X1 reserve context.");
+        var bank = new X1ReserveBank();
+        bank.Restore(Bank);
+        if (bank.Active)
+            return this;
         bool changed = false;
-        for (int slot=0;slot<4;slot++)
+        for (int slot = 0; slot < 4; slot++)
         {
-            bool owned = campaign.SubTanks.Contains(SlotIds[slot]); int raw = bank.Raw(slot);
-            if (owned && ((raw&128)==0 || System.Math.Min(14,raw&15)!=campaign.GetSubTankEnergy(SlotIds[slot])))
-            { bank.SetRaw(slot,128|campaign.GetSubTankEnergy(SlotIds[slot])); changed = true; }
-            else if (!owned && (raw&128)!=0) { bank.SetRaw(slot,0); changed = true; }
+            bool owned = campaign.SubTanks.Contains(SlotIds[slot]);
+            int raw = bank.Raw(slot);
+            if (owned && ((raw & 128) == 0 || System.Math.Min(14, raw & 15) != campaign.GetSubTankEnergy(SlotIds[slot])))
+            {
+                bank.SetRaw(slot, 128 | campaign.GetSubTankEnergy(SlotIds[slot]));
+                changed = true;
+            }
+            else if (!owned && (raw & 128) != 0)
+            {
+                bank.SetRaw(slot, 0);
+                changed = true;
+            }
         }
-        if (!changed) return this;
-        bank.OpenMenu(); return this with { Bank = bank.Snapshot };
+        if (!changed)
+            return this;
+        bank.OpenMenu();
+        return this with
+        {
+            Bank = bank.Snapshot
+        };
     }
     internal void Validate(SessionContext campaign)
     {
         if (SlotIds.IsDefault || SlotIds.Length != 4 || SlotIds.Any(string.IsNullOrWhiteSpace) || SlotIds.Distinct(StringComparer.Ordinal).Count() != 4)
             throw new InvalidDataException("Invalid native X1 reserve slot identities.");
         var bank = new X1ReserveBank();
-        try { bank.Restore(Bank); } catch (ArgumentException error) { throw new InvalidDataException("Invalid native X1 reserve bank.",error); }
-        for (int slot=0;slot<4;slot++)
-            if (((bank.Raw(slot)&128)!=0) != campaign.SubTanks.Contains(SlotIds[slot]) ||
-                (bank.Raw(slot)&128)!=0 && campaign.GetSubTankEnergy(SlotIds[slot]) != System.Math.Min(14,bank.Raw(slot)&15))
+        try
+        {
+            bank.Restore(Bank);
+        }
+        catch (ArgumentException error) { throw new InvalidDataException("Invalid native X1 reserve bank.", error); }
+        for (int slot = 0; slot < 4; slot++)
+            if (((bank.Raw(slot) & 128) != 0) != campaign.SubTanks.Contains(SlotIds[slot]) ||
+                (bank.Raw(slot) & 128) != 0 && campaign.GetSubTankEnergy(SlotIds[slot]) != System.Math.Min(14, bank.Raw(slot) & 15))
                 throw new InvalidDataException("Native X1 reserves disagree with player inventory.");
-        if (bank.Active && campaign.ActiveSubTank != null) throw new InvalidDataException("Conflicting reserve transfers.");
+        if (bank.Active && campaign.ActiveSubTank != null)
+            throw new InvalidDataException("Conflicting reserve transfers.");
     }
 }
 
@@ -125,10 +195,16 @@ public sealed class CampaignContext : SessionContext
 {
     public HashSet<string> CompletedStages { get; set; } = new(StringComparer.Ordinal);
     /// <summary>Original stage-context variant (X2 $1FAE / X3 $1FAF), independent of checkpoint.</summary>
-    public byte NativeStageVariant { get; set; }
+    public byte NativeStageVariant
+    {
+        get; set;
+    }
     /// <summary>X2's recovered Zero parts ($1FD6/$1FD7/$1FD8 bit 7). This does not enable Zero as a playable character.</summary>
     [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
-    public X2ZeroParts ZeroParts { get; set; }
+    public X2ZeroParts ZeroParts
+    {
+        get; set;
+    }
 
     public override void Validate()
     {
@@ -143,7 +219,10 @@ public sealed class CampaignContext : SessionContext
 public sealed record SubTankTransfer(string TankId, OriginalGame Game, bool Full, int Remaining, int TicksUntilStep)
 {
     /// <summary>Zero retains the custom reserve policy. Native X1 captures its original activation result.</summary>
-    public int NativeHealthPerStep { get; init; }
+    public int NativeHealthPerStep
+    {
+        get; init;
+    }
     internal int Cadence => Game == OriginalGame.X1 ? 4 : 2;
     internal int HealthPerStep => NativeHealthPerStep != 0 ? NativeHealthPerStep : Game == OriginalGame.X1 && Full ? 2 : 1;
 
@@ -165,88 +244,154 @@ public sealed record SubTankTransfer(string TankId, OriginalGame Game, bool Full
 public abstract class GameManager
 {
     private readonly Dictionary<string, LevelDefinition> levels;
-    public string Id { get; }
-    public LevelDefinition InitialLevel { get; }
-    public ushort InitialCheckpoint { get; init; }
-    public abstract SessionContext Context { get; }
+    public string Id
+    {
+        get;
+    }
+    public LevelDefinition InitialLevel
+    {
+        get;
+    }
+    public ushort InitialCheckpoint
+    {
+        get; init;
+    }
+    public abstract SessionContext Context
+    {
+        get;
+    }
     protected GameManager(string id, IEnumerable<LevelDefinition> definitions, string initialLevel)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(id);
-        Id = id; levels = definitions.ToDictionary(level => level.Id, StringComparer.Ordinal);
+        Id = id;
+        levels = definitions.ToDictionary(level => level.Id, StringComparer.Ordinal);
         InitialLevel = ResolveLevel(initialLevel);
     }
-    public LevelDefinition ResolveLevel(string id) => levels.TryGetValue(id, out var level) ? level
+    public LevelDefinition ResolveLevel(string id)
+    {
+        return levels.TryGetValue(id, out var level) ? level
         : id.StartsWith("file:", StringComparison.Ordinal) ? LevelDefinition.FromFile(id[5..])
         : throw new FileNotFoundException($"Level '{id}' is not registered with game manager '{Id}'.");
+    }
+
     public virtual void OnLevelLoaded(BaseEngine engine, LevelDefinition level)
-        => engine.HealthCapacity = Consts.X_INITIAL_HEALT_CAPACITY + Context.HeartTanks.Count * 2;
-    public virtual void OnPlayerSpawned(BaseEngine engine) { }
-    public virtual void OnPlayerDeath(BaseEngine engine, Entities.Player player) => player.Lives--;
+    {
+        engine.HealthCapacity = Consts.X_INITIAL_HEALT_CAPACITY + Context.HeartTanks.Count * 2;
+    }
+
+    public virtual void OnPlayerSpawned(BaseEngine engine)
+    {
+    }
+    public virtual void OnPlayerDeath(BaseEngine engine, Entities.Player player)
+    {
+        player.Lives--;
+    }
+
     /// <summary>Authored games own stage exit eligibility. Test/demo sessions have no stage-selection destination.</summary>
-    public virtual bool CanExitLevel(BaseEngine engine) => false;
+    public virtual bool CanExitLevel(BaseEngine engine)
+    {
+        return false;
+    }
+
     public virtual void ExitLevel(BaseEngine engine)
     {
-        if (!CanExitLevel(engine) || engine.Player is not { } player) return;
-        player.StopMoving(); player.Invincible = true; player.InputLocked = true; player.StartTeleporting(true);
+        if (!CanExitLevel(engine) || engine.Player is not { } player)
+            return;
+        player.StopMoving();
+        player.Invincible = true;
+        player.InputLocked = true;
+        player.StartTeleporting(true);
     }
     /// <summary>Called after the player's exit teleport and fade have finished.
     /// Campaigns may override this to return to stage selection or advance the game.</summary>
-    public virtual void OnPlayerTeleportCompleted(BaseEngine engine) => engine.ReloadLevel();
+    public virtual void OnPlayerTeleportCompleted(BaseEngine engine)
+    {
+        engine.ReloadLevel();
+    }
+
     /// <summary>The native pause exit has completed its confirmation and black-screen wait.
     /// Route to the game's destination directly; no player teleport or stage update occurs here.</summary>
-    public virtual void OnNativePauseMenuExit(BaseEngine engine) => OnPlayerTeleportCompleted(engine);
+    public virtual void OnNativePauseMenuExit(BaseEngine engine)
+    {
+        OnPlayerTeleportCompleted(engine);
+    }
+
     public virtual void OnBossDefeated(BaseEngine engine, Entities.Player player)
     {
-        if (engine.CurrentLevelDefinition != null) CompleteStage(engine.CurrentLevelDefinition.Id);
-        player.StopMoving(); player.Invincible = true; player.InputLocked = true; player.FaceToScreenCenter();
-        engine.PlayVictorySound(); engine.DoDelayedAction((int)(6.5 * 60), () => player.StartTeleporting(true));
+        if (engine.CurrentLevelDefinition != null)
+            CompleteStage(engine.CurrentLevelDefinition.Id);
+        player.StopMoving();
+        player.Invincible = true;
+        player.InputLocked = true;
+        player.FaceToScreenCenter();
+        engine.PlayVictorySound();
+        engine.DoDelayedAction((int) (6.5 * 60), () => player.StartTeleporting(true));
     }
-    public virtual void CompleteStage(string levelId) { }
+    public virtual void CompleteStage(string levelId)
+    {
+    }
     public virtual bool TryCollect(PersistentItemKind kind, string itemId)
     {
-        if (!Context.CollectedItems.Add(itemId)) return false;
+        if (!Context.CollectedItems.Add(itemId))
+            return false;
         var context = Context;
-        if (kind == PersistentItemKind.HeartTank) context.HeartTanks.Add(itemId);
+        if (kind == PersistentItemKind.HeartTank)
+            context.HeartTanks.Add(itemId);
         else if (context.SubTanks.Add(itemId))
         {
             // Old sessions may have reserve data without an explicit acquisition order.
             context.NormalizeSubTanks();
             if (context.NativeX1Reserves is { } native)
             {
-                var bank = new X1ReserveBank(); bank.Restore(native.Bank);
-                int slot = Enumerable.Range(0,4).FirstOrDefault(index => (bank.Raw(index)&128)==0,-1);
+                var bank = new X1ReserveBank();
+                bank.Restore(native.Bank);
+                int slot = Enumerable.Range(0, 4).FirstOrDefault(index => (bank.Raw(index) & 128) == 0, -1);
                 if (slot >= 0)
                 {
-                    bank.SetRaw(slot,128);
-                    context.NativeX1Reserves = native with { SlotIds = native.SlotIds.SetItem(slot,itemId), Bank = bank.Snapshot };
+                    bank.SetRaw(slot, 128);
+                    context.NativeX1Reserves = native with
+                    {
+                        SlotIds = native.SlotIds.SetItem(slot, itemId),
+                        Bank = bank.Snapshot
+                    };
                 }
             }
         }
         return true;
     }
-    public bool WasCollected(string itemId) => Context.CollectedItems.Contains(itemId);
+    public bool WasCollected(string itemId)
+    {
+        return Context.CollectedItems.Contains(itemId);
+    }
+
     /// <summary>Native reward ownership survives equipment changes and level reloads.
     /// Authoring EquipArmor calls do not implicitly collect a capsule.</summary>
-    public bool OwnsArmorUpgrade(OriginalGame game, ArmorParts slot, bool enhanced = false) =>
-        Context.CollectedItems.Contains(ArmorUpgradeKey(game, slot, enhanced));
+    public bool OwnsArmorUpgrade(OriginalGame game, ArmorParts slot, bool enhanced = false)
+    {
+        return Context.CollectedItems.Contains(ArmorUpgradeKey(game, slot, enhanced));
+    }
 
     /// <summary>Record a reward already admitted by the engine's capsule policy.
     /// Reuses the existing session collection state and version-one save format.</summary>
     internal bool RecordArmorUpgrade(OriginalGame game, ArmorParts slot, bool enhanced)
     {
-        if (!Context.CollectedItems.Add(ArmorUpgradeKey(game, slot, enhanced))) return false;
+        if (!Context.CollectedItems.Add(ArmorUpgradeKey(game, slot, enhanced)))
+            return false;
         // A native chip implies ownership of its underlying normal part, even
         // when that part was supplied by a startup/test configuration.
-        if (enhanced) Context.CollectedItems.Add(ArmorUpgradeKey(game, slot, false));
+        if (enhanced)
+            Context.CollectedItems.Add(ArmorUpgradeKey(game, slot, false));
         return true;
     }
 
     private static string ArmorUpgradeKey(OriginalGame game, ArmorParts slot, bool enhanced)
     {
-        if (!Enum.IsDefined(game)) throw new ArgumentOutOfRangeException(nameof(game));
+        if (!Enum.IsDefined(game))
+            throw new ArgumentOutOfRangeException(nameof(game));
         if (slot is not (ArmorParts.Helmet or ArmorParts.Body or ArmorParts.Arms or ArmorParts.Legs))
             throw new ArgumentOutOfRangeException(nameof(slot), "Select one armor slot.");
-        if (enhanced && game != OriginalGame.X3) throw new ArgumentException("Only X3 parts have enhancement chips.", nameof(enhanced));
+        if (enhanced && game != OriginalGame.X3)
+            throw new ArgumentException("Only X3 parts have enhancement chips.", nameof(enhanced));
         return $"@armor-upgrade/{game}/{slot}/{(enhanced ? "enhanced" : "normal")}";
     }
     public string CaptureState()
@@ -263,9 +408,10 @@ public abstract class GameManager
             throw new InvalidDataException("Session state belongs to another game manager or format.");
         // Resolve only the context type already owned by this registered manager.
         // The state document never selects or instantiates an arbitrary type.
-        SessionContext restored = (SessionContext)snapshot.Context.Deserialize(Context.GetType());
+        SessionContext restored = (SessionContext) snapshot.Context.Deserialize(Context.GetType());
         restored?.Validate();
-        if (restored == null) throw new InvalidDataException("Missing session context.");
+        if (restored == null)
+            throw new InvalidDataException("Missing session context.");
         restored.NormalizeSubTanks();
         RestoreContext(restored);
     }
@@ -280,8 +426,15 @@ public class DemoGameManager : GameManager
     public DemoGameManager(string id, LevelDefinition level) : base(id, new[] { level }, level.Id) { }
     // A single-stage demo loops from checkpoint zero after the victory exit,
     // independently of the checkpoint reached (or selected for a test) before it.
-    public override void OnPlayerTeleportCompleted(BaseEngine engine) => engine.LoadLevel(InitialLevel, 0);
-    protected override void RestoreContext(SessionContext restored) => context = restored;
+    public override void OnPlayerTeleportCompleted(BaseEngine engine)
+    {
+        engine.LoadLevel(InitialLevel, 0);
+    }
+
+    protected override void RestoreContext(SessionContext restored)
+    {
+        context = restored;
+    }
 }
 
 public sealed class LevelTestGameManager : GameManager
@@ -289,8 +442,13 @@ public sealed class LevelTestGameManager : GameManager
     private SessionContext context = new();
     public override SessionContext Context => context;
     public LevelTestGameManager(LevelDefinition level) : base("XSharp.LevelSandbox", new[] { level }, level.Id) { }
-    public override void OnPlayerDeath(BaseEngine engine, Entities.Player player) { }
-    protected override void RestoreContext(SessionContext restored) => context = restored;
+    public override void OnPlayerDeath(BaseEngine engine, Entities.Player player)
+    {
+    }
+    protected override void RestoreContext(SessionContext restored)
+    {
+        context = restored;
+    }
 }
 
 public class CampaignGameManager : GameManager
@@ -298,32 +456,46 @@ public class CampaignGameManager : GameManager
     private CampaignContext context = new();
     public override CampaignContext Context => context;
     /// <summary>Registered authored stage-selection destination. Without one, Escape is unavailable.</summary>
-    public string StageSelectionLevelId { get; init; }
+    public string StageSelectionLevelId
+    {
+        get; init;
+    }
     /// <summary>Opt into the original acquired-weapon/variant gate for this campaign.
     /// Null uses completed authored level identities instead of assuming native stage numbers.</summary>
-    public OriginalGame? NativeExitGame { get; init; }
+    public OriginalGame? NativeExitGame
+    {
+        get; init;
+    }
     public CampaignGameManager(string id, IEnumerable<LevelDefinition> levels, string initialLevel) : base(id, levels, initialLevel) { }
     public override bool CanExitLevel(BaseEngine engine)
     {
-        if (string.IsNullOrWhiteSpace(StageSelectionLevelId) || engine.CurrentLevelDefinition == null) return false;
-        if (NativeExitGame is not { } game) return context.CompletedStages.Contains(engine.CurrentLevelDefinition.Id);
+        if (string.IsNullOrWhiteSpace(StageSelectionLevelId) || engine.CurrentLevelDefinition == null)
+            return false;
+        if (NativeExitGame is not { } game)
+            return context.CompletedStages.Contains(engine.CurrentLevelDefinition.Id);
         return engine.CurrentGame == game && NativeStageExitRules.CanExit(game.ToString(), engine.CurrentLevel,
             context.NativeStageVariant, engine.HasNativeStageExitWeapon(game, engine.CurrentLevel));
     }
     public override void OnNativePauseMenuExit(BaseEngine engine)
     {
-        if (StageSelectionLevelId != null) engine.LoadLevel(ResolveLevel(StageSelectionLevelId), 0);
+        if (StageSelectionLevelId != null)
+            engine.LoadLevel(ResolveLevel(StageSelectionLevelId), 0);
     }
     protected override void RestoreContext(SessionContext restored)
     {
-        var campaign = (CampaignContext)restored;
+        var campaign = (CampaignContext) restored;
         context = campaign;
     }
-    public override void CompleteStage(string levelId) => context.CompletedStages.Add(levelId);
+    public override void CompleteStage(string levelId)
+    {
+        context.CompletedStages.Add(levelId);
+    }
+
     public override void OnLevelLoaded(BaseEngine engine, LevelDefinition level)
     {
         // Resolve configuration during loading, never for the first time on an Escape press.
-        if (StageSelectionLevelId != null) _ = ResolveLevel(StageSelectionLevelId);
+        if (StageSelectionLevelId != null)
+            _ = ResolveLevel(StageSelectionLevelId);
         base.OnLevelLoaded(engine, level);
     }
 

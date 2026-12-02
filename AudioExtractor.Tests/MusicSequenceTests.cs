@@ -81,7 +81,7 @@ public class MusicSequenceTests
         Directory.CreateDirectory(directory);
         try
         {
-            short[] pcm = Enumerable.Range(0, 64080).Select(i => (short)(Math.Sin((i / 2) * 0.05) * 10000)).ToArray();
+            short[] pcm = Enumerable.Range(0, 64080).Select(i => (short) (Math.Sin((i / 2) * 0.05) * 10000)).ToArray();
             foreach (string format in new[] { "wav", "flac", "mp3" })
             {
                 var item = AudioExport.Write(directory, "tone-" + format, pcm, 32040, format, encoder, 2, new(0, 32040, 0, 1, 512));

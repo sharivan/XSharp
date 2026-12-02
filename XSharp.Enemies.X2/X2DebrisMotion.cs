@@ -12,10 +12,22 @@ internal sealed class X2DebrisMotion
     // $06:EE38/EE48. Selection uses the low three bits after masking with $000E.
     private static readonly short[] Horizontal = [-512, -256, 128, 384, -640, -384, 256, 512];
     private static readonly short[] Vertical = [768, 1024, 1408, 640, 896, 1152, 1280, 512];
-    internal Vector Origin { get; private set; }
-    internal short VelocityX { get; private set; }
-    internal short VelocityY { get; private set; }
-    internal byte Counter { get; private set; }
+    internal Vector Origin
+    {
+        get; private set;
+    }
+    internal short VelocityX
+    {
+        get; private set;
+    }
+    internal short VelocityY
+    {
+        get; private set;
+    }
+    internal byte Counter
+    {
+        get; private set;
+    }
     internal X2AnimationCursor Animation { get; private set; } = new ScriverAnimation();
 
     internal void Initialize(Vector origin, byte subtype, Func<ushort> draw)
@@ -23,38 +35,47 @@ internal sealed class X2DebrisMotion
         if (subtype is not (>= 6 and <= 10) and not (>= 22 and <= 28) and not (>= 39 and <= 42)
             and not (>= 0x7A and <= 0x7E) and not (>= 0x8B and <= 0x92) and not (>= 0x94 and <= 0x98))
             throw new ArgumentOutOfRangeException(nameof(subtype));
-        Origin = origin; Counter = 0;
+        Origin = origin;
+        Counter = 0;
         VelocityX = Horizontal[(draw() & 14) >> 1];
         VelocityY = Vertical[(draw() & 14) >> 1];
         if (subtype is >= 0x8B and <= 0x92)
         {
-            Animation=new CannonDriverDebrisAnimation();
-            Animation.Set((byte)CannonDriver.Data.Art.OriginalAnimation.Read(0x06EB64+(subtype-0x8B)*4+2,true));
+            Animation = new CannonDriverDebrisAnimation();
+            Animation.Set((byte) CannonDriver.Data.Art.OriginalAnimation.Read(0x06EB64 + (subtype - 0x8B) * 4 + 2, true));
         }
         else if (subtype is >= 0x7A and <= 0x7E)
         {
-            Animation=new DiskBoyDebrisAnimation();Animation.Set((byte)(subtype-0x6F));
+            Animation = new DiskBoyDebrisAnimation();
+            Animation.Set((byte) (subtype - 0x6F));
         }
         else if (subtype is >= 0x94 and <= 0x98)
         {
             Animation = new HangedDebrisAnimation();
-            Animation.Set(subtype switch { 0x94 => 12, 0x95 => 13, 0x96 => 14, 0x97 => 16, _ => 17 });
+            Animation.Set(subtype switch
+            {
+                0x94 => 12,
+                0x95 => 13,
+                0x96 => 14,
+                0x97 => 16,
+                _ => 17
+            });
         }
         else if (subtype is >= 39 and <= 42)
         {
             Animation = new GarakutaDebrisAnimation();
-            Animation.Set((byte)(subtype - 35));
+            Animation.Set((byte) (subtype - 35));
         }
         else if (subtype is 6 or 7)
         {
             // $06:EB50/EB54 use animation group 02 selectors 0A and 0B.
             Animation = new SlidameDebrisAnimation();
-            Animation.Set((byte)(subtype + 4));
+            Animation.Set((byte) (subtype + 4));
         }
         else
         {
             Animation = subtype >= 22 ? new AclandaAnimation() : new ScriverAnimation();
-            Animation.Set((byte)(subtype >= 22 ? subtype - 5 : subtype - 1));
+            Animation.Set((byte) (subtype >= 22 ? subtype - 5 : subtype - 1));
         }
     }
     [Serializable]
@@ -62,10 +83,10 @@ internal sealed class X2DebrisMotion
     {
         protected override X2AnimationScript Script(byte id)
         {
-            var data=CannonDriver.Data.Art.OriginalAnimation;
-            int address=(data.Table&0xFF0000)|(ushort)(data.Table+data.Read(data.Table+id*2,false));
-            return new((ushort)address,[new((byte)data.Read(address,true),(byte)data.Read(address+1,true),
-                (byte)(data.Read(address+2,true)&127))],0);
+            var data = CannonDriver.Data.Art.OriginalAnimation;
+            int address = (data.Table & 0xFF0000) | (ushort) (data.Table + data.Read(data.Table + id * 2, false));
+            return new((ushort) address, [new((byte)data.Read(address,true),(byte)data.Read(address+1,true),
+                (byte)(data.Read(address+2,true)&127))], 0);
         }
     }
     [Serializable]
@@ -73,10 +94,10 @@ internal sealed class X2DebrisMotion
     {
         protected override X2AnimationScript Script(byte id)
         {
-            var data=DiskBoy08.Data.Art.OriginalAnimation;
-            int address=(data.Table&0xFF0000)|(ushort)(data.Table+data.Read(data.Table+id*2,false));
-            return new((ushort)address,[new((byte)data.Read(address,true),(byte)data.Read(address+1,true),
-                (byte)(data.Read(address+2,true)&127))],0);
+            var data = DiskBoy08.Data.Art.OriginalAnimation;
+            int address = (data.Table & 0xFF0000) | (ushort) (data.Table + data.Read(data.Table + id * 2, false));
+            return new((ushort) address, [new((byte)data.Read(address,true),(byte)data.Read(address+1,true),
+                (byte)(data.Read(address+2,true)&127))], 0);
         }
     }
 
@@ -86,15 +107,16 @@ internal sealed class X2DebrisMotion
         protected override X2AnimationScript Script(byte id)
         {
             var data = HangedReploid.Data.Art.OriginalAnimation;
-            int address = (data.Table & 0xFF0000) | (ushort)(data.Table + data.Read(data.Table + id * 2, false));
-            return new((ushort)address, [new((byte)data.Read(address,true), (byte)data.Read(address+1,true),
+            int address = (data.Table & 0xFF0000) | (ushort) (data.Table + data.Read(data.Table + id * 2, false));
+            return new((ushort) address, [new((byte)data.Read(address,true), (byte)data.Read(address+1,true),
                 (byte)(data.Read(address+2,true)&127))], 0);
         }
     }
 
     internal void InitializePararoid(Vector origin, byte subtype, short horizontal, short upward)
     {
-        if (subtype is < 3 or > 5) throw new ArgumentOutOfRangeException(nameof(subtype));
+        if (subtype is < 3 or > 5)
+            throw new ArgumentOutOfRangeException(nameof(subtype));
         Origin = origin;
         Counter = 0;
         VelocityX = horizontal;
@@ -105,11 +127,11 @@ internal sealed class X2DebrisMotion
 
     internal bool Step(int cameraX, int cameraY, int gravity = 48)
     {
-        Counter = unchecked((byte)(Counter + 1));
-        if (unchecked((ushort)(Origin.X.Floor() - cameraX + 64)) >= 384 ||
-            unchecked((ushort)(Origin.Y.Floor() - cameraY + 64)) >= 352)
+        Counter = unchecked((byte) (Counter + 1));
+        if (unchecked((ushort) (Origin.X.Floor() - cameraX + 64)) >= 384 ||
+            unchecked((ushort) (Origin.Y.Floor() - cameraY + 64)) >= 352)
             return false;
-        VelocityY = unchecked((short)(VelocityY - gravity));
+        VelocityY = unchecked((short) (VelocityY - gravity));
         Origin = new Vector(Coordinate((Origin.X.RawValue >> 8) + VelocityX),
             Coordinate((Origin.Y.RawValue >> 8) - VelocityY));
         Animation.Advance();
@@ -118,17 +140,24 @@ internal sealed class X2DebrisMotion
 
     // F0DF caches native slot parity; F127..F138 alternates draw requests.
     // D859 applies the tighter draw window after flight, independently of D813 removal.
-    internal bool RequestsDraw(ushort slotAddress, int cameraX, int cameraY) =>
-        ((Counter & 1) != (((slotAddress - 0x1818) >> 5) & 1)) &&
-        InsideDrawWindow(cameraX,cameraY);
+    internal bool RequestsDraw(ushort slotAddress, int cameraX, int cameraY)
+    {
+        return ((Counter & 1) != (((slotAddress - 0x1818) >> 5) & 1)) &&
+        InsideDrawWindow(cameraX, cameraY);
+    }
 
-    internal bool InsideDrawWindow(int cameraX,int cameraY) =>
-        unchecked((ushort)(Origin.X.Floor() - cameraX + 32)) < 320 &&
-        unchecked((ushort)(Origin.Y.Floor() - cameraY + 16)) < 256;
+    internal bool InsideDrawWindow(int cameraX, int cameraY)
+    {
+        return unchecked((ushort) (Origin.X.Floor() - cameraX + 32)) < 320 &&
+        unchecked((ushort) (Origin.Y.Floor() - cameraY + 16)) < 256;
+    }
 
     // The engine's fixed point is signed. Sign-extend native 24-bit position
     // before converting so a particle just above Y=0 remains at a negative Y.
-    private static FixedSingle Coordinate(int value) => FixedSingle.FromSubpixels(value << 8 >> 8);
+    private static FixedSingle Coordinate(int value)
+    {
+        return FixedSingle.FromSubpixels(value << 8 >> 8);
+    }
 
     [Serializable]
     private sealed class GarakutaDebrisAnimation : X2AnimationCursor
@@ -139,7 +168,10 @@ internal sealed class X2DebrisMotion
             new(0xB33B, [new(1, 0x80, 9)], 0), new(0xB340, [new(1, 0x80, 10)], 0),
             new(0xB345, [new(1, 0x80, 11)], 0), new(0xB34A, [new(1, 0x80, 12)], 0)
         ];
-        protected override X2AnimationScript Script(byte id) => Parts[id - 4];
+        protected override X2AnimationScript Script(byte id)
+        {
+            return Parts[id - 4];
+        }
     }
 
     [Serializable]
@@ -147,7 +179,10 @@ internal sealed class X2DebrisMotion
     {
         private static readonly X2AnimationScript Body = new(0xA6CC, [new(1, 0x80, 26)], 0);
         private static readonly X2AnimationScript Side = new(0xA6D1, [new(1, 0x80, 27)], 0);
-        protected override X2AnimationScript Script(byte id) => id == 10 ? Body : Side;
+        protected override X2AnimationScript Script(byte id)
+        {
+            return id == 10 ? Body : Side;
+        }
     }
 
     [Serializable]
@@ -156,6 +191,14 @@ internal sealed class X2DebrisMotion
         private static readonly X2AnimationScript Small = new(0xAFFA, [new(16, 0x80, 47)], 0);
         private static readonly X2AnimationScript Medium = new(0xAFFF, [new(16, 0x80, 48)], 0);
         private static readonly X2AnimationScript Large = new(0xB004, [new(16, 0x80, 49)], 0);
-        protected override X2AnimationScript Script(byte id) => id switch { 3 => Small, 4 => Medium, _ => Large };
+        protected override X2AnimationScript Script(byte id)
+        {
+            return id switch
+            {
+                3 => Small,
+                4 => Medium,
+                _ => Large
+            };
+        }
     }
 }

@@ -1,11 +1,14 @@
-using XSharp.Engine.Content;
 using XSharp.Enemies.Common;
+using XSharp.Engine.Content;
 
 namespace XSharp.Enemies.X3;
 
 public static class X3EnemyRoster
 {
-    public static IReadOnlyList<EnemyDefinition> Definitions { get; } = Array.AsReadOnly(new[]
+    public static IReadOnlyList<EnemyDefinition> Definitions
+    {
+        get;
+    } = Array.AsReadOnly(new[]
     {
         Blady.Data,
         EarthCommander.Data,
@@ -40,7 +43,10 @@ public static class X3EnemyRoster
         Hotareeca.Data,
         Hangerter.Data,
     });
-    public static IReadOnlyList<EnemyDefinition> Variants { get; } = Array.AsReadOnly(new[]
+    public static IReadOnlyList<EnemyDefinition> Variants
+    {
+        get;
+    } = Array.AsReadOnly(new[]
     {
         HeadGunnerCustomer.Data, VictoroidCustomer.Data, IceDeVoux.Data, SnowRiderPilot.Data
     });

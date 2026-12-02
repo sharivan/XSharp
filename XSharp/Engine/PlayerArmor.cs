@@ -1,27 +1,25 @@
 #nullable enable annotations
 using System;
+using XSharp.Engine.Content;
 using XSharp.Engine.Games;
 using XSharp.Engine.Players;
-using XSharp.Engine.Content;
 using XSharp.Math.Fixed;
 
 namespace XSharp.Engine;
 
 public abstract partial class BaseEngine
 {
-    private ArmorProfile playerArmor = ArmorProfile.Default;
-
     public ArmorProfile PlayerArmor
     {
-        get => playerArmor;
+        get;
         set
         {
             ArgumentNullException.ThrowIfNull(value);
             RequireAssetPrecache(nameof(PlayerArmor));
             value.Validate();
-            playerArmor = value;
+            field = value;
         }
-    }
+    } = ArmorProfile.Default;
 
     public ArmorParts PlayerArmorParts => GameManager?.Context.Armor ?? ArmorParts.None;
     public ArmorLoadout PlayerArmorEquipment => GameManager?.Context.ArmorEquipment ??
@@ -40,32 +38,48 @@ public abstract partial class BaseEngine
     /// <summary>Changes session equipment without loading assets during gameplay.</summary>
     public void EquipArmor(ArmorLoadout equipment)
     {
-        ArgumentNullException.ThrowIfNull(equipment); equipment.Validate();
+        ArgumentNullException.ThrowIfNull(equipment);
+        equipment.Validate();
         var session = GameManager?.Context ?? throw new InvalidOperationException("No game session is loaded.");
-        if (PlayerArmorEquipment.Arms != equipment.Arms) Player?.OnArmorEquipmentChanging();
-        if (PlayerArmorEquipment.Body != equipment.Body) Player?.ResetBodyBarrier();
-        if (PlayerArmorEquipment.Helmet != equipment.Helmet) Player?.ResetHelmetRecovery();
-        if (PlayerArmorEquipment.Helmet != equipment.Helmet) Player?.ResetArmorTerrain();
+        if (PlayerArmorEquipment.Arms != equipment.Arms)
+            Player?.OnArmorEquipmentChanging();
+        if (PlayerArmorEquipment.Body != equipment.Body)
+            Player?.ResetBodyBarrier();
+        if (PlayerArmorEquipment.Helmet != equipment.Helmet)
+            Player?.ResetHelmetRecovery();
+        if (PlayerArmorEquipment.Helmet != equipment.Helmet)
+            Player?.ResetArmorTerrain();
         session.ArmorEquipment = equipment;
         SynchronizeArmorWeapons();
         Player?.RefreshEquipmentPalette();
     }
 
-    public void EquipArmor(ArmorParts slot, ArmorPartEquipment? part) => EquipArmor(PlayerArmorEquipment.With(slot, part));
+    public void EquipArmor(ArmorParts slot, ArmorPartEquipment? part)
+    {
+        EquipArmor(PlayerArmorEquipment.With(slot, part));
+    }
 
     /// <summary>Pink-capsule policy: a chip requires the corresponding equipped X3 part.</summary>
     public bool TryEnhanceArmor(ArmorParts slot)
     {
         var part = PlayerArmorEquipment.Get(slot);
-        if (GameManager == null || part?.Game != OriginalGame.X3 || part.Enhanced) return false;
-        EquipArmor(slot, part with { Enhanced = true });
+        if (GameManager == null || part?.Game != OriginalGame.X3 || part.Enhanced)
+            return false;
+        EquipArmor(slot, part with
+        {
+            Enhanced = true
+        });
         return true;
     }
 
     /// <summary>An explicit mixed body uses its source game's mitigation rule.</summary>
-    public FixedSingle ApplyPlayerArmorDamage(FixedSingle damage) => GameManager?.Context.ArmorEquipment?.Body is { } body
+    public FixedSingle ApplyPlayerArmorDamage(FixedSingle damage)
+    {
+        return GameManager?.Context.ArmorEquipment?.Body is { } body
         ? ArmorProfile.ForGame(body.Game).DamageTaken(ArmorParts.Body, damage)
         : PlayerArmor.DamageTaken(PlayerArmorParts, damage);
+    }
+
     internal string NormalPlayerPalette => PlayerArmorParts.HasFlag(ArmorParts.Body)
         ? PlayerArmor.BodyPaletteName ?? PlayerProfile.NormalPaletteName
         : PlayerProfile.NormalPaletteName;
@@ -79,9 +93,11 @@ public abstract partial class BaseEngine
 
         if (session.ArmorEquipment != null)
             EquipArmor(part, new(PlayerArmor.SourceGame ?? PlayerProfile.SourceGame ?? OriginalGame.X2));
-        else session.Armor |= part;
+        else
+            session.Armor |= part;
         SynchronizeArmorWeapons();
-        if (part == ArmorParts.Body) Player?.RefreshEquipmentPalette();
+        if (part == ArmorParts.Body)
+            Player?.RefreshEquipmentPalette();
         return true;
     }
 }

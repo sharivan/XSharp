@@ -240,7 +240,6 @@
     <Folder Include="Engine\Entities\Armors\" />
     <Folder Include="Engine\Entities\Misc\" />
     <Folder Include="Assets\Maps\" />
-    <Folder Include="sstates\" />
   </ItemGroup>
   
   <ItemGroup>
@@ -253,6 +252,9 @@
   </ItemGroup>
   
   <ItemGroup>
+    <Compile Remove="sstates\**" />
+    <EmbeddedResource Remove="sstates\**" />
+    <None Remove="sstates\**" />
   </ItemGroup>
   
   <ItemGroup>

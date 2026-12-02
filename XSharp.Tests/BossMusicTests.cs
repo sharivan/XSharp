@@ -1,6 +1,6 @@
-using System.Reflection;
 using Moq;
 using Moq.Protected;
+using System.Reflection;
 using XSharp.Engine;
 using XSharp.Engine.Entities;
 using XSharp.Engine.Entities.Enemies.Bosses;
@@ -21,7 +21,10 @@ public sealed class BossMusicTests : IDisposable
     // Music dispatch does not need to construct HUDs, animations or the actor factory lifecycle.
     private sealed class DirectBossReference : EntityReference<Boss>
     {
-        internal DirectBossReference(Boss boss) { target = boss; }
+        internal DirectBossReference(Boss boss)
+        {
+            target = boss;
+        }
     }
 
     private readonly BaseEngine engine = new Mock<BaseEngine>().Object;
@@ -56,8 +59,11 @@ public sealed class BossMusicTests : IDisposable
         Boss.Precache();
     }
 
-    private void Set(string name, object value) => typeof(BaseEngine)
+    private void Set(string name, object value)
+    {
+        typeof(BaseEngine)
         .GetField(name, BindingFlags.Instance | BindingFlags.NonPublic)!.SetValue(engine, value);
+    }
 
     public static IEnumerable<object[]> BossEntryTypes()
     {
@@ -65,7 +71,8 @@ public sealed class BossMusicTests : IDisposable
             typeof(XSharp.Bosses.X2.X2BossesModule).Assembly, typeof(XSharp.Bosses.X3.X3BossesModule).Assembly };
         foreach (var type in assemblies.Distinct().SelectMany(a => a.GetTypes())
             .Where(t => typeof(Boss).IsAssignableFrom(t) && !t.IsAbstract && t.GetConstructor(Type.EmptyTypes) != null))
-            foreach (bool directRom in new[] { false, true }) yield return new object[] { type, directRom };
+            foreach (bool directRom in new[] { false, true })
+                yield return new object[] { type, directRom };
     }
 
     [Theory]
@@ -73,9 +80,12 @@ public sealed class BossMusicTests : IDisposable
     public void BossEntrySchedulesIntroductionForAssetAndLegacyRomHosts(Type bossType, bool directRom)
     {
         Set("romLoaded", directRom);
-        var boss = (Boss)Activator.CreateInstance(bossType)!;
+        var boss = (Boss) Activator.CreateInstance(bossType)!;
         Set("boss", new DirectBossReference(boss));
-        if (boss is JediSigma) engine.StartSigmaBossBattle(); else engine.StartBossBattle();
+        if (boss is JediSigma)
+            engine.StartSigmaBossBattle();
+        else
+            engine.StartBossBattle();
         Assert.True(engine.BossBattle);
         Assert.True(engine.BossIntroducing);
         Assert.Equal(64, engine.DelayedActionFrames);
@@ -92,7 +102,10 @@ public sealed class BossMusicTests : IDisposable
     public void EntryWithoutARegisteredBossDoesNotStartAnIncompleteBattle(bool sigma)
     {
         Set("romLoaded", false);
-        if (sigma) engine.StartSigmaBossBattle(); else engine.StartBossBattle();
+        if (sigma)
+            engine.StartSigmaBossBattle();
+        else
+            engine.StartBossBattle();
         Assert.False(engine.BossBattle);
         Assert.Null(engine.DelayedAction);
         Assert.Empty(played);
@@ -107,7 +120,7 @@ public sealed class BossMusicTests : IDisposable
     [InlineData(typeof(ChillPenguin), false)]
     public void RoomEntryAndHealthFillSelectMatchingTracksAndExistingLoops(Type bossType, bool sigmaMusic)
     {
-        var boss = (Boss)Activator.CreateInstance(bossType)!;
+        var boss = (Boss) Activator.CreateInstance(bossType)!;
         Set("boss", new DirectBossReference(boss));
         engine.StartBossBattle();
         Assert.Equal(sigmaMusic
@@ -136,5 +149,8 @@ public sealed class BossMusicTests : IDisposable
         Assert.Equal((@"OST\X1\28 - Sigma Battle.mp3", 35.020, 17.339), played.Last());
     }
 
-    public void Dispose() => typeof(BaseEngine).GetProperty("Engine")!.SetValue(null, previousEngine);
+    public void Dispose()
+    {
+        typeof(BaseEngine).GetProperty("Engine")!.SetValue(null, previousEngine);
+    }
 }

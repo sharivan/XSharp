@@ -1,5 +1,4 @@
 using System.Reflection;
-using Moq;
 using XSharp.Engine;
 using XSharp.Engine.Content;
 using XSharp.Engine.Entities;
@@ -22,11 +21,14 @@ public sealed class BusterProfileTests
     [InlineData("x3", typeof(MegaManX3BusterProfile), OriginalGame.X3)]
     public void ProfilesAreDistinctDescendantsAndRoundTripWithoutDevices(string name, Type type, OriginalGame? game)
     {
-        BusterProfile profile = BusterProfile.FromName(name); profile.Validate();
-        Assert.IsType(type, profile); Assert.Equal(game, profile.SourceGame);
+        BusterProfile profile = BusterProfile.FromName(name);
+        profile.Validate();
+        Assert.IsType(type, profile);
+        Assert.Equal(game, profile.SourceGame);
         using var stream = new MemoryStream();
         using (var writer = new BinaryWriter(stream, System.Text.Encoding.UTF8, true))
-        using (var serializer = new EngineBinarySerializer(writer)) serializer.WriteValue(typeof(BusterProfile), profile);
+        using (var serializer = new EngineBinarySerializer(writer))
+            serializer.WriteValue(typeof(BusterProfile), profile);
         stream.Position = 0;
         using var reader = new BinaryReader(stream);
         using var input = new EngineBinarySerializer(reader);
@@ -42,15 +44,16 @@ public sealed class BusterProfileTests
     [InlineData(typeof(BusterSemiCharged), "OnStartExploding", 2)]
     public void LegacySerializedCallbackSignaturesRemainResolvable(Type type, string name, int parameters)
     {
-        var method=type.GetMethod(name, BindingFlags.Instance|BindingFlags.NonPublic, Enumerable.Repeat(typeof(EntityState), parameters).ToArray());
+        var method = type.GetMethod(name, BindingFlags.Instance | BindingFlags.NonPublic, Enumerable.Repeat(typeof(EntityState), parameters).ToArray());
         Assert.NotNull(method);
-        using var bytes=new MemoryStream();
-        using(var writer=new BinaryWriter(bytes,System.Text.Encoding.UTF8,true))
-        using(var output=new EngineBinarySerializer(writer)) output.WriteMethodInfo(method!);
-        bytes.Position=0;
-        using var reader=new BinaryReader(bytes);
-        using var input=new EngineBinarySerializer(reader);
-        Assert.Equal(method,input.ReadMethodInfo());
+        using var bytes = new MemoryStream();
+        using (var writer = new BinaryWriter(bytes, System.Text.Encoding.UTF8, true))
+        using (var output = new EngineBinarySerializer(writer))
+            output.WriteMethodInfo(method!);
+        bytes.Position = 0;
+        using var reader = new BinaryReader(bytes);
+        using var input = new EngineBinarySerializer(reader);
+        Assert.Equal(method, input.ReadMethodInfo());
     }
 
     private sealed class CroppedSheet : SpriteSheet
@@ -58,7 +61,8 @@ public sealed class BusterProfileTests
         public override Frame AddFrame(Box box, Box hitbox)
         {
             var frame = CreateFrame(frames.Count, box - box.Origin, hitbox, null!, true);
-            frames.Add(frame); return frame;
+            frames.Add(frame);
+            return frame;
         }
     }
     [Fact]
@@ -66,58 +70,77 @@ public sealed class BusterProfileTests
     {
         var sheet = new CroppedSheet();
         foreach (string name in new[] { "LemonShot", "LemonShotExplode", "SemiChargedShotFiring", "SemiChargedShot", "SemiChargedShotHit", "SemiChargedShotExplode", "ChargedShotFiring", "ChargedShot", "ChargedShotHit", "ChargedShotExplode" })
-            sheet.AddFrameSquence(name).AddFrame(123,253,8,6);
-        Assert.Equal((FixedSingle)(-4),sheet.GetFrameSequence("LemonShot")[0].BoundingBox.Left);
+            sheet.AddFrameSquence(name).AddFrame(123, 253, 8, 6);
+        Assert.Equal((FixedSingle) (-4), sheet.GetFrameSequence("LemonShot")[0].BoundingBox.Left);
         BusterSprites.AddProfiles(sheet);
-        var x3=sheet.GetFrameSequence("X3/LemonShot")[0];
-        Assert.Equal((FixedSingle)113,x3.SourceBox.Left);
-        Assert.Equal((FixedSingle)535,x3.SourceBox.Top);
-        Assert.Equal((FixedSingle)(-4),x3.BoundingBox.Left);
+        var x3 = sheet.GetFrameSequence("X3/LemonShot")[0];
+        Assert.Equal((FixedSingle) 113, x3.SourceBox.Left);
+        Assert.Equal((FixedSingle) 535, x3.SourceBox.Top);
+        Assert.Equal((FixedSingle) (-4), x3.BoundingBox.Left);
     }
 
     [Fact]
     public void CustomConfigurationIsImmutableAndRejectsInvalidParameters()
     {
         var profile = new CustomBusterProfile { Name = "fangame", SourceGame = OriginalGame.X3, MaximumShots = 5, FullChargeFrames = 90 };
-        profile.Validate(); Assert.Equal(3, BusterProfile.Custom.MaximumShots);
+        profile.Validate();
+        Assert.Equal(3, BusterProfile.Custom.MaximumShots);
         Assert.Throws<ArgumentException>(() => (profile with { MaximumShots = 0 }).Validate());
         Assert.Throws<ArgumentException>(() => (profile with { FullChargeFrames = 1 }).Validate());
         Assert.Throws<ArgumentException>(() => (profile with { LemonInitialSpeed = -1 }).Validate());
         Assert.Throws<ArgumentException>(() => BusterProfile.FromName("unknown"));
-        Assert.Throws<ArgumentOutOfRangeException>(() => profile.ShotCommand((PlayerWeaponKind)255));
+        Assert.Throws<ArgumentOutOfRangeException>(() => profile.ShotCommand((PlayerWeaponKind) 255));
     }
 }
 
 public partial class CommonEnemyIntegrationTests
 {
     [Theory]
-    [InlineData("custom", PlayerWeaponKind.Lemon)] [InlineData("custom", PlayerWeaponKind.SemiCharged)] [InlineData("custom", PlayerWeaponKind.Charged)]
-    [InlineData("x1", PlayerWeaponKind.Lemon)] [InlineData("x1", PlayerWeaponKind.SemiCharged)] [InlineData("x1", PlayerWeaponKind.Charged)]
-    [InlineData("x2", PlayerWeaponKind.Lemon)] [InlineData("x2", PlayerWeaponKind.SemiCharged)] [InlineData("x2", PlayerWeaponKind.Charged)]
-    [InlineData("x3", PlayerWeaponKind.Lemon)] [InlineData("x3", PlayerWeaponKind.SemiCharged)] [InlineData("x3", PlayerWeaponKind.Charged)]
+    [InlineData("custom", PlayerWeaponKind.Lemon)]
+    [InlineData("custom", PlayerWeaponKind.SemiCharged)]
+    [InlineData("custom", PlayerWeaponKind.Charged)]
+    [InlineData("x1", PlayerWeaponKind.Lemon)]
+    [InlineData("x1", PlayerWeaponKind.SemiCharged)]
+    [InlineData("x1", PlayerWeaponKind.Charged)]
+    [InlineData("x2", PlayerWeaponKind.Lemon)]
+    [InlineData("x2", PlayerWeaponKind.SemiCharged)]
+    [InlineData("x2", PlayerWeaponKind.Charged)]
+    [InlineData("x3", PlayerWeaponKind.Lemon)]
+    [InlineData("x3", PlayerWeaponKind.SemiCharged)]
+    [InlineData("x3", PlayerWeaponKind.Charged)]
     public void BusterSpawnsWithSelectedArtDamageAndSourceSoundWithoutABoss(string profileName, PlayerWeaponKind kind)
     {
-        var profile = BusterProfile.FromName(profileName); engine.PlayerBuster = profile;
-        PrepareBusterSheet(); Player owner = Target(); owner.Direction = Direction.RIGHT;
-        var requests = new List<NativeSoundRequest>(); engine.NativeSoundRequested += requests.Add;
+        var profile = BusterProfile.FromName(profileName);
+        engine.PlayerBuster = profile;
+        PrepareBusterSheet();
+        Player owner = Target();
+        owner.Direction = Direction.RIGHT;
+        var requests = new List<NativeSoundRequest>();
+        engine.NativeSoundRequested += requests.Add;
         BusterWeapon shot = kind switch
         {
-            PlayerWeaponKind.Lemon => (BusterWeapon)engine.ShootLemon(owner, (120,100), false).Target,
-            PlayerWeaponKind.SemiCharged => (BusterWeapon)engine.ShootSemiCharged(owner, (120,100)).Target,
-            _ => (BusterWeapon)engine.ShootCharged(owner, (120,100)).Target
+            PlayerWeaponKind.Lemon => (BusterWeapon) engine.ShootLemon(owner, (120, 100), false).Target,
+            PlayerWeaponKind.SemiCharged => (BusterWeapon) engine.ShootSemiCharged(owner, (120, 100)).Target,
+            _ => (BusterWeapon) engine.ShootCharged(owner, (120, 100)).Target
         };
-        shot.CreateResources(); shot.NotifySpawn(); shot.PostSpawn();
+        shot.CreateResources();
+        shot.NotifySpawn();
+        shot.PostSpawn();
         string animation = kind == PlayerWeaponKind.Lemon ? "LemonShot" : kind == PlayerWeaponKind.SemiCharged ? "SemiChargedShotFiring" : "ChargedShotFiring";
         Assert.Equal(profile.Sequence(animation), shot.CurrentAnimation.Name);
         Assert.Equal(profileName == "x3" && kind == PlayerWeaponKind.Charged ? 0 : kind == PlayerWeaponKind.Lemon ? profile.LemonDamage : kind == PlayerWeaponKind.SemiCharged ? profile.SemiChargedDamage : profile.ChargedDamage, shot.Damage);
-        if (profileName == "x3") Assert.IsType<NativeX3Buster>(shot);
+        if (profileName == "x3")
+            Assert.IsType<NativeX3Buster>(shot);
         Assert.Null(engine.Boss);
-        if (profile.SourceGame is {} game)
+        if (profile.SourceGame is { } game)
         {
-            var cue = Assert.Single(requests); Assert.Equal(game, cue.Game);
-            Assert.Equal(kind == PlayerWeaponKind.Lemon ? 1 : kind == PlayerWeaponKind.SemiCharged ? 4 : game == OriginalGame.X1 ? 2 : 5, cue.Command); Assert.Equal(1, cue.ChannelIndex);
+            var cue = Assert.Single(requests);
+            Assert.Equal(game, cue.Game);
+            Assert.Equal(kind == PlayerWeaponKind.Lemon ? 1 : kind == PlayerWeaponKind.SemiCharged ? 4 : game == OriginalGame.X1 ? 2 : 5, cue.Command);
+            Assert.Equal(1, cue.ChannelIndex);
         }
-        else Assert.Empty(requests);
+        else
+            Assert.Empty(requests);
         Assert.Equal(profile, shot.Profile);
     }
 
@@ -131,49 +154,69 @@ public partial class CommonEnemyIntegrationTests
     }
 
     [Theory]
-    [InlineData(PlayerWeaponKind.Lemon)] [InlineData(PlayerWeaponKind.SemiCharged)] [InlineData(PlayerWeaponKind.Charged)]
+    [InlineData(PlayerWeaponKind.Lemon)]
+    [InlineData(PlayerWeaponKind.SemiCharged)]
+    [InlineData(PlayerWeaponKind.Charged)]
     public void NativeX3ProjectilesExposeBusterIdentityAndDelayFullChargeDamage(PlayerWeaponKind kind)
     {
         engine.PlayerBuster = BusterProfile.X3;
-        PrepareBusterSheet(); Player owner = Target(); owner.Direction = Direction.LEFT;
-        NativeX3Buster shot = (NativeX3Buster)(kind switch
+        PrepareBusterSheet();
+        Player owner = Target();
+        owner.Direction = Direction.LEFT;
+        NativeX3Buster shot = (NativeX3Buster) (kind switch
         {
-            PlayerWeaponKind.Lemon => engine.ShootLemon(owner,(120,100),true).Target,
-            PlayerWeaponKind.SemiCharged => engine.ShootSemiCharged(owner,(120,100)).Target,
-            _ => engine.ShootCharged(owner,(120,100)).Target
+            PlayerWeaponKind.Lemon => engine.ShootLemon(owner, (120, 100), true).Target,
+            PlayerWeaponKind.SemiCharged => engine.ShootSemiCharged(owner, (120, 100)).Target,
+            _ => engine.ShootCharged(owner, (120, 100)).Target
         });
-        shot.CreateResources(); shot.NotifySpawn(); shot.PostSpawn();
-        Assert.Equal(kind,shot.BusterKind); Assert.Equal(kind == PlayerWeaponKind.Lemon,shot.IsDashBuster);
-        Assert.Equal(OriginalGame.X3,shot.WeaponGame);
-        Assert.Equal(BusterProfile.X3.GetDamage(kind,kind == PlayerWeaponKind.Lemon),shot.BaseDamage);
-        Assert.Equal(kind != PlayerWeaponKind.Charged,shot.Damage > 0);
-        Assert.Equal(shot.OriginalState.CanDamage,shot.Damage > 0);
+        shot.CreateResources();
+        shot.NotifySpawn();
+        shot.PostSpawn();
+        Assert.Equal(kind, shot.BusterKind);
+        Assert.Equal(kind == PlayerWeaponKind.Lemon, shot.IsDashBuster);
+        Assert.Equal(OriginalGame.X3, shot.WeaponGame);
+        Assert.Equal(BusterProfile.X3.GetDamage(kind, kind == PlayerWeaponKind.Lemon), shot.BaseDamage);
+        Assert.Equal(kind != PlayerWeaponKind.Charged, shot.Damage > 0);
+        Assert.Equal(shot.OriginalState.CanDamage, shot.Damage > 0);
         // Equipment/profile selection for later shots cannot change an already spawned projectile.
         engine.PlayerBuster = BusterProfile.X1;
-        Assert.Equal(BusterProfile.X3,shot.Profile);
-        Assert.Equal(OriginalGame.X3,shot.WeaponGame);
+        Assert.Equal(BusterProfile.X3, shot.Profile);
+        Assert.Equal(OriginalGame.X3, shot.WeaponGame);
     }
 
     [Theory]
-    [InlineData((byte)0)] [InlineData((byte)1)] [InlineData((byte)3)]
+    [InlineData((byte) 0)]
+    [InlineData((byte) 1)]
+    [InlineData((byte) 3)]
     public void HostedX3BusterUsesNativeMotionWithoutApplyingWorldPhysicsASecondTime(byte id)
     {
-        engine.PlayerBuster = BusterProfile.X3; PrepareBusterSheet(); Player owner = Target();
-        owner.Direction = Direction.RIGHT; engine.Camera.Origin = (128,112);
-        NativeX3Buster shot = (NativeX3Buster)(id switch
+        engine.PlayerBuster = BusterProfile.X3;
+        PrepareBusterSheet();
+        Player owner = Target();
+        owner.Direction = Direction.RIGHT;
+        engine.Camera.Origin = (128, 112);
+        NativeX3Buster shot = (NativeX3Buster) (id switch
         {
-            0 => engine.ShootLemon(owner,(120,100),false).Target,
-            1 => engine.ShootSemiCharged(owner,(120,100)).Target,
-            _ => engine.ShootCharged(owner,(120,100)).Target
+            0 => engine.ShootLemon(owner, (120, 100), false).Target,
+            1 => engine.ShootSemiCharged(owner, (120, 100)).Target,
+            _ => engine.ShootCharged(owner, (120, 100)).Target
         });
-        shot.CreateResources(); shot.NotifySpawn(); shot.PostSpawn(); shot.CheckTouchingEntities = false;
-        var reference = new X3BusterControl(); reference.Initialize(id,true,shot.Origin);
+        shot.CreateResources();
+        shot.NotifySpawn();
+        shot.PostSpawn();
+        shot.CheckTouchingEntities = false;
+        var reference = new X3BusterControl();
+        reference.Initialize(id, true, shot.Origin);
         for (int frame = 0; frame < 12; frame++)
         {
-            if (frame != 0) reference.Step(owner.RequestedPhysicsOrigin,49,engine.Camera.Left.Floor(),engine.Camera.Top.Floor());
-            shot.PreThink(); shot.DoFrame(); shot.PostThink();
-            Assert.Equal(reference.Origin,shot.Origin); Assert.Equal(reference.Velocity,shot.Velocity);
-            Assert.Equal(reference.OriginalState,shot.OriginalState);
+            if (frame != 0)
+                reference.Step(owner.RequestedPhysicsOrigin, 49, engine.Camera.Left.Floor(), engine.Camera.Top.Floor());
+            shot.PreThink();
+            shot.DoFrame();
+            shot.PostThink();
+            Assert.Equal(reference.Origin, shot.Origin);
+            Assert.Equal(reference.Velocity, shot.Velocity);
+            Assert.Equal(reference.OriginalState, shot.OriginalState);
         }
     }
 
@@ -181,34 +224,37 @@ public partial class CommonEnemyIntegrationTests
     public void ProfileSpecificRowsArePreparedAlongsideLegacyArt()
     {
         var sheet = PrepareBusterSheet();
-        Assert.Equal((FixedSingle)138, sheet.GetFrameSequence("X1/SemiChargedShotFiring")[0].BoundingBox.Left);
-        Assert.Equal((FixedSingle)274, sheet.GetFrameSequence("X2/SemiChargedShotFiring")[0].BoundingBox.Top);
-        Assert.Equal((FixedSingle)535, sheet.GetFrameSequence("X3/LemonShot")[0].BoundingBox.Top);
-        Assert.Equal((FixedSingle)253, sheet.GetFrameSequence("LemonShot")[0].BoundingBox.Top);
-        Assert.Equal((FixedSingle)199, sheet.GetFrameSequence("X1/ChargedShot")[0].BoundingBox.Left);
-        Assert.Equal((FixedSingle)193, sheet.GetFrameSequence("X3/ChargedShot")[0].BoundingBox.Left);
+        Assert.Equal((FixedSingle) 138, sheet.GetFrameSequence("X1/SemiChargedShotFiring")[0].BoundingBox.Left);
+        Assert.Equal((FixedSingle) 274, sheet.GetFrameSequence("X2/SemiChargedShotFiring")[0].BoundingBox.Top);
+        Assert.Equal((FixedSingle) 535, sheet.GetFrameSequence("X3/LemonShot")[0].BoundingBox.Top);
+        Assert.Equal((FixedSingle) 253, sheet.GetFrameSequence("LemonShot")[0].BoundingBox.Top);
+        Assert.Equal((FixedSingle) 199, sheet.GetFrameSequence("X1/ChargedShot")[0].BoundingBox.Left);
+        Assert.Equal((FixedSingle) 193, sheet.GetFrameSequence("X3/ChargedShot")[0].BoundingBox.Left);
     }
 
     private MemorySheet PrepareBusterSheet()
     {
         var sheet = new MemorySheet();
-        foreach (var (name,x,y,w,h) in new[]
+        foreach (var (name, x, y, w, h) in new[]
         {
             ("LemonShot",123,253,8,6), ("LemonShotExplode",137,250,12,12),
             ("SemiChargedShotFiring",128,563,14,14), ("SemiChargedShot",176,564,28,12),
             ("SemiChargedShotHit",424,563,14,14), ("SemiChargedShotExplode",487,273,16,16),
             ("ChargedShotFiring",144,440,14,20), ("ChargedShot",164,433,47,32),
             ("ChargedShotHit",315,438,14,20), ("ChargedShotExplode",368,434,28,28)
-        }) sheet.AddFrameSquence(name).AddFrame(new Box(x,y,w,h), new Box(-4,-4,8,8), 2, name is "LemonShot" or "ChargedShot");
+        })
+            sheet.AddFrameSquence(name).AddFrame(new Box(x, y, w, h), new Box(-4, -4, 8, 8), 2, name is "LemonShot" or "ChargedShot");
         BusterSprites.AddProfiles(sheet);
         var sheets = Get<List<SpriteSheet>>("spriteSheets");
-        Get<Dictionary<string,int>>("spriteSheetsByName")["X Weapons"] = sheets.Count; sheets.Add(sheet);
-        var muzzleSheet=new MemorySheet();
-        muzzleSheet.AddFrameSquence("Muzzle").AddFrame(new Box(0,0,128,128),Box.EMPTY_BOX,1,true);
-        Get<Dictionary<string,int>>("spriteSheetsByName")["X1 Native Arm Muzzle"]=sheets.Count;sheets.Add(muzzleSheet);
-        var actions = Get<Dictionary<string,PrecacheAction>>("precacheActions");
-        actions[typeof(X1ArmMuzzleWeapon).AssemblyQualifiedName!]=new PrecacheAction(typeof(X1ArmMuzzleWeapon)){Called=true};
-        foreach (var type in new[] { typeof(Weapon), typeof(BusterLemon), typeof(BusterSemiCharged), typeof(BusterCharged), typeof(NativeX3Buster),typeof(X3ArmOrbWeapon),typeof(X3CrossShotWeapon),typeof(X2StoredBuster),typeof(X2PurpleBuster),typeof(X1ArmBusterWeapon),typeof(XSharp.Engine.Entities.Effects.X3BusterTrailEffect) })
+        Get<Dictionary<string, int>>("spriteSheetsByName")["X Weapons"] = sheets.Count;
+        sheets.Add(sheet);
+        var muzzleSheet = new MemorySheet();
+        muzzleSheet.AddFrameSquence("Muzzle").AddFrame(new Box(0, 0, 128, 128), Box.EMPTY_BOX, 1, true);
+        Get<Dictionary<string, int>>("spriteSheetsByName")["X1 Native Arm Muzzle"] = sheets.Count;
+        sheets.Add(muzzleSheet);
+        var actions = Get<Dictionary<string, PrecacheAction>>("precacheActions");
+        actions[typeof(X1ArmMuzzleWeapon).AssemblyQualifiedName!] = new PrecacheAction(typeof(X1ArmMuzzleWeapon)) { Called = true };
+        foreach (var type in new[] { typeof(Weapon), typeof(BusterLemon), typeof(BusterSemiCharged), typeof(BusterCharged), typeof(NativeX3Buster), typeof(X3ArmOrbWeapon), typeof(X3CrossShotWeapon), typeof(X2StoredBuster), typeof(X2PurpleBuster), typeof(X1ArmBusterWeapon), typeof(XSharp.Engine.Entities.Effects.X3BusterTrailEffect) })
             actions[type.AssemblyQualifiedName!] = new PrecacheAction(type) { Called = true };
         return sheet;
     }

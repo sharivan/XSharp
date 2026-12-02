@@ -22,7 +22,8 @@ internal static class SlidameFieldContact
         int overlapX = 12 + (playerHitbox.Width * 0.5).Floor() - System.Math.Abs(differenceX);
         int overlapY = 1 + halfHeight + (playerHitbox.Height * 0.5).Floor() - System.Math.Abs(differenceY);
         offset = Vector.NULL_VECTOR;
-        if (overlapX <= 0 || overlapY <= 0) return Direction.NONE;
+        if (overlapX <= 0 || overlapY <= 0)
+            return Direction.NONE;
 
         // $01:D839: a deep horizontal overlap permits the vertical correction first.
         int y = 0;
@@ -32,7 +33,7 @@ internal static class SlidameFieldContact
         // The top edge of the wall suppresses its horizontal correction within 5 pixels.
         // $01:D888..D8B2 computes the difference with eight-bit arithmetic.
         int topDistance = halfHeight + centerOffset.Y.Floor() + (playerHitbox.Height * 0.5).Floor();
-        int edge = unchecked((sbyte)(topDistance - (fieldY - playerY - y)));
+        int edge = unchecked((sbyte) (topDistance - (fieldY - playerY - y)));
         if (System.Math.Abs(edge) < 5)
         {
             offset = (0, y);
@@ -47,6 +48,8 @@ internal static class SlidameFieldContact
     }
 
     internal static bool Crushes(Direction contacts, bool onLadder, bool leftStopped, bool rightStopped)
-        => !(leftStopped && rightStopped) &&
-            (contacts == Direction.BOTH_HORIZONTAL || onLadder && contacts != Direction.NONE);
+    {
+        return !(leftStopped && rightStopped) &&
+                (contacts == Direction.BOTH_HORIZONTAL || onLadder && contacts != Direction.NONE);
+    }
 }

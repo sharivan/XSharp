@@ -11,14 +11,17 @@ public sealed class PackagedScriptFileTests
     private static MemoryStream Package(string? definition, string reference, string path = "scripts/main.lua", byte[]? source = null)
     {
         var fixture = LevelPackageTests.Fixture();
-        if (definition != null) fixture["scripts/scripts.json"] = JsonNode.Parse(definition)!;
+        if (definition != null)
+            fixture["scripts/scripts.json"] = JsonNode.Parse(definition)!;
         fixture["entities/entities.json"].AsArray().Add(new JsonObject
         {
-            ["ClassName"] = "logic_script", ["Properties"] = new JsonObject { ["script"] = reference, ["levelEvents"] = true }
+            ["ClassName"] = "logic_script",
+            ["Properties"] = new JsonObject { ["script"] = reference, ["levelEvents"] = true }
         });
         var stream = LevelPackageTests.Archive(fixture);
         using (var zip = new ZipArchive(stream, ZipArchiveMode.Update, true))
-        using (var output = zip.CreateEntry(path).Open()) output.Write(source ?? Encoding.UTF8.GetBytes("function OnReady() end"));
+        using (var output = zip.CreateEntry(path).Open())
+            output.Write(source ?? Encoding.UTF8.GetBytes("function OnReady() end"));
         stream.Position = 0;
         return stream;
     }
@@ -29,7 +32,8 @@ public sealed class PackagedScriptFileTests
     public void StandaloneArchiveFilesCanBeReferencedDirectlyOrThroughTheManifest(string? definition, string reference)
     {
         using var source = Package(definition, reference);
-        var package = LevelPackage.Read(source); package.ValidateForRuntime();
+        var package = LevelPackage.Read(source);
+        package.ValidateForRuntime();
         Assert.Equal("function OnReady() end", package.ScriptSources["scripts/main.lua"]);
         Assert.True(source.CanRead);
     }

@@ -3,7 +3,6 @@ using System.Security.Cryptography;
 using System.Text.Json;
 using XSharp.Engine;
 using XSharp.Math.Fixed;
-using XSharp.Physics;
 using Xunit;
 
 namespace XSharp.Physics.Tests;
@@ -13,9 +12,12 @@ public sealed class X2VerticalTraceTests
     private static readonly string Root = Path.Combine(AppContext.BaseDirectory, "Fixtures", "X2");
     private sealed record Sample(int Frame, bool Held, int X, int Y, int Vx, int Vy, int Gravity, int State, int Substate);
 
-    private static Sample[] Rows(string name) => File.ReadLines(Path.Combine(Root, name)).Skip(1)
+    private static Sample[] Rows(string name)
+    {
+        return File.ReadLines(Path.Combine(Root, name)).Skip(1)
         .Select(line => line.Split(',').Select(value => int.Parse(value, CultureInfo.InvariantCulture)).ToArray())
         .Select(row => new Sample(row[0], row[1] != 0, row[2], row[3], row[4], row[5], row[6], row[7], row[8])).ToArray();
+    }
 
     [Fact]
     public void FixtureProvenanceAndAllCaptureHashesMatch()
@@ -28,8 +30,12 @@ public sealed class X2VerticalTraceTests
     }
 
     [Theory]
-    [InlineData("jump-01.csv")] [InlineData("jump-02.csv")] [InlineData("jump-03.csv")]
-    [InlineData("jump-08.csv")] [InlineData("jump-22.csv")] [InlineData("jump-60.csv")]
+    [InlineData("jump-01.csv")]
+    [InlineData("jump-02.csv")]
+    [InlineData("jump-03.csv")]
+    [InlineData("jump-08.csv")]
+    [InlineData("jump-22.csv")]
+    [InlineData("jump-60.csv")]
     public void GroundJumpMatchesOriginalUnobstructedPositionAndSpeedEveryFrame(string name)
     {
         using var capture = JsonDocument.Parse(File.ReadAllText(Path.Combine(Root, "capture.json")));
@@ -40,8 +46,10 @@ public sealed class X2VerticalTraceTests
         foreach (var row in rows.Where(row => row.Frame >= 0 && row.Frame <= lastFrame))
         {
             var action = GroundJumpPhysics.GetAction(row.Frame + 1, row.Held, profile.PrepareGroundJumpImpulse);
-            if (action is GroundJumpAction.Prepare or GroundJumpAction.Launch) velocity = -profile.JumpSpeed;
-            if (action == GroundJumpAction.Release && velocity < 0) velocity = 0;
+            if (action is GroundJumpAction.Prepare or GroundJumpAction.Launch)
+                velocity = -profile.JumpSpeed;
+            if (action == GroundJumpAction.Release && velocity < 0)
+                velocity = 0;
             if (action != GroundJumpAction.Prepare)
             {
                 velocity = VerticalPhysics.Integrate(velocity, profile.Gravity, profile.MaximumFallSpeed);

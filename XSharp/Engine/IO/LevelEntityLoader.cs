@@ -89,13 +89,21 @@ internal static class LevelEntityLoader
         ["boss_spark_mandrill"] = (engine, subid, origin) => Resolve(engine.AddSparkMandrill(subid, origin))
     };
     internal static IEnumerable<string> FactoryClassNames => Factories.Keys;
-    private static Entity Resolve(object value) => value switch
-    { null => null, Entity entity => entity, IEntityReference reference => reference.Target, _ => throw new InvalidDataException("An entity factory returned an unsupported value.") };
+    private static Entity Resolve(object value)
+    {
+        return value switch
+        {
+            null => null,
+            Entity entity => entity,
+            IEntityReference reference => reference.Target,
+            _ => throw new InvalidDataException("An entity factory returned an unsupported value.")
+        };
+    }
 
     internal static IReadOnlyList<Action<BaseEngine>> Prepare(LevelPackage package)
     {
         var result = new List<Action<BaseEngine>>();
-        PrepareItemTracerTargets(package,result);
+        PrepareItemTracerTargets(package, result);
         var scripts = new Dictionary<string, (string Language, string Source)>(StringComparer.Ordinal);
         var fileLanguages = new Dictionary<string, string>(StringComparer.Ordinal);
         if (package.Entries.TryGetValue("scripts/scripts.json", out var definitions))
@@ -105,7 +113,8 @@ internal static class LevelEntityLoader
                 string language = definition.TryGetProperty("language", out var lang) ? lang.GetString() : "lua";
                 bool inline = definition.TryGetProperty("source", out var sourceValue);
                 bool file = definition.TryGetProperty("file", out var fileValue);
-                if (inline == file) throw new InvalidDataException("A script must declare exactly one source or file.");
+                if (inline == file)
+                    throw new InvalidDataException("A script must declare exactly one source or file.");
                 string source = inline ? sourceValue.GetString() : package.ScriptSources.TryGetValue(fileValue.GetString(), out var text)
                     ? text : throw new InvalidDataException("Script manifest references a missing source file.");
                 if (file)
@@ -116,7 +125,8 @@ internal static class LevelEntityLoader
                     fileLanguages[path] = language;
                 }
                 if (string.IsNullOrWhiteSpace(id) || string.IsNullOrWhiteSpace(language) || source == null || source.Length > 262144
-                    || !scripts.TryAdd(id, (language, source))) throw new InvalidDataException("Invalid or duplicate level script.");
+                    || !scripts.TryAdd(id, (language, source)))
+                    throw new InvalidDataException("Invalid or duplicate level script.");
                 result.Add(engine => engine.PrecacheScript(id, source, language));
             }
         // File paths are usable asset IDs. Lua is inferred only when no manifest language was declared.
@@ -124,7 +134,8 @@ internal static class LevelEntityLoader
         {
             if (!fileLanguages.TryGetValue(pair.Key, out string language))
             {
-                if (!pair.Key.EndsWith(".lua", StringComparison.OrdinalIgnoreCase)) continue;
+                if (!pair.Key.EndsWith(".lua", StringComparison.OrdinalIgnoreCase))
+                    continue;
                 language = "lua";
             }
             if (scripts.TryGetValue(pair.Key, out var existing))
@@ -151,7 +162,8 @@ internal static class LevelEntityLoader
             {
                 var sound = LevelSoundDefinition.Read(properties);
                 int channel = properties.TryGetProperty("channel", out var channelValue) ? channelValue.GetInt32() : 3;
-                if (channel is < 0 or > 7) throw new InvalidDataException("Invalid ambient sound channel.");
+                if (channel is < 0 or > 7)
+                    throw new InvalidDataException("Invalid ambient sound channel.");
                 bool silent = properties.TryGetProperty("startSilent", out var silentValue) && silentValue.GetBoolean();
                 string target = properties.TryGetProperty("targetname", out var targetValue) ? targetValue.GetString() : null;
                 result.Add(engine =>
@@ -159,9 +171,14 @@ internal static class LevelEntityLoader
                     sound.Precache(engine);
                     Entities.Logical.AmbientGeneric entity = engine.Entities.Create<Entities.Logical.AmbientGeneric>(new
                     {
-                        SoundName = sound.Name, Channel = channel, StartSilent = silent, StopTime = sound.StopTime, LoopTime = sound.LoopTime
+                        SoundName = sound.Name,
+                        Channel = channel,
+                        StartSilent = silent,
+                        StopTime = sound.StopTime,
+                        LoopTime = sound.LoopTime
                     });
-                    if (target != null) entity.TargetName = target;
+                    if (target != null)
+                        entity.TargetName = target;
                     ApplyMetadata(entity, properties, editorTarget, outputIdentity);
                     entity.Spawn();
                 });
@@ -175,8 +192,13 @@ internal static class LevelEntityLoader
                 string target = properties.TryGetProperty("targetname", out var targetValue) ? targetValue.GetString() : null;
                 result.Add(engine =>
                 {
-                    Entities.Logical.PointConsole logger = engine.Entities.Create<Entities.Logical.PointConsole>(new { Message = message, Severity = severity });
-                    if (target != null) logger.TargetName = target;
+                    Entities.Logical.PointConsole logger = engine.Entities.Create<Entities.Logical.PointConsole>(new
+                    {
+                        Message = message,
+                        Severity = severity
+                    });
+                    if (target != null)
+                        logger.TargetName = target;
                     ApplyMetadata(logger, properties, editorTarget, outputIdentity);
                     logger.Spawn();
                 });
@@ -184,7 +206,8 @@ internal static class LevelEntityLoader
             else if (name == "logic_script")
             {
                 string id = properties.GetProperty("script").GetString();
-                if (id == null || !scripts.ContainsKey(id)) throw new InvalidDataException("logic_script references a missing script asset.");
+                if (id == null || !scripts.ContainsKey(id))
+                    throw new InvalidDataException("logic_script references a missing script asset.");
                 string target = properties.TryGetProperty("targetname", out var targetName) ? targetName.GetString() : null;
                 string think = properties.TryGetProperty("thinkfunction", out var thinkName) ? thinkName.GetString() : "Think";
                 bool enabled = !properties.TryGetProperty("enabled", out var enabledValue) || enabledValue.GetBoolean();
@@ -207,7 +230,8 @@ internal static class LevelEntityLoader
                 Content.OriginalGame? sourceGame = null;
                 if (properties.TryGetProperty("game", out var source))
                 {
-                    if (!Enum.TryParse<Content.OriginalGame>(source.GetString(), true, out var parsed) || !Enum.IsDefined(parsed)) throw new InvalidDataException("Invalid original-object game.");
+                    if (!Enum.TryParse<Content.OriginalGame>(source.GetString(), true, out var parsed) || !Enum.IsDefined(parsed))
+                        throw new InvalidDataException("Invalid original-object game.");
                     sourceGame = parsed;
                 }
                 result.Add(engine =>
@@ -219,7 +243,8 @@ internal static class LevelEntityLoader
                             throw new InvalidDataException($"No content module provides {sourceGame}/{id:X2}.");
                         actor = native;
                     }
-                    else actor = engine.AddObjectEvent(id, subtype, position);
+                    else
+                        actor = engine.AddObjectEvent(id, subtype, position);
                     ApplyMetadata(actor, properties, editorTarget, outputIdentity);
                 });
             }
@@ -227,7 +252,7 @@ internal static class LevelEntityLoader
             {
                 bool second = properties.GetProperty("secondDoor").GetBoolean();
                 var position = JsonLevelLoader.Position(properties.GetProperty("origin"));
-                result.Add(engine => ApplyMetadata(engine.AddBossDoor(second ? (byte)0x80 : (byte)0, position), properties, editorTarget, outputIdentity));
+                result.Add(engine => ApplyMetadata(engine.AddBossDoor(second ? (byte) 0x80 : (byte) 0, position), properties, editorTarget, outputIdentity));
             }
             else if (name == "trigger_change_dynamic_property")
             {
@@ -246,7 +271,7 @@ internal static class LevelEntityLoader
             else if (Factories.TryGetValue(name, out var factory))
             {
                 var origin = JsonLevelLoader.Position(properties.GetProperty("origin"));
-                ushort subid = properties.TryGetProperty("subid", out var value) ? value.GetUInt16() : (ushort)0;
+                ushort subid = properties.TryGetProperty("subid", out var value) ? value.GetUInt16() : (ushort) 0;
                 result.Add(engine => ApplyMetadata(factory(engine, subid, origin), properties, editorTarget, outputIdentity));
             }
             else if (name == "trigger_checkpoint")
@@ -271,8 +296,10 @@ internal static class LevelEntityLoader
                 {
                     Entity instance = engine.Entities.Create(schema.Type, null);
                     instance.ApplyLevelProperties(values);
-                    if (editorTarget != null) instance.TargetName = editorTarget;
-                    if (outputIdentity.HasValue) engine.EntityOutputs.RegisterEntity(outputIdentity.Value, instance);
+                    if (editorTarget != null)
+                        instance.TargetName = editorTarget;
+                    if (outputIdentity.HasValue)
+                        engine.EntityOutputs.RegisterEntity(outputIdentity.Value, instance);
                     instance.Spawn();
                 });
             }
@@ -287,34 +314,41 @@ internal static class LevelEntityLoader
     private static void ApplyMetadata(object value, JsonElement properties, string target, Guid? identity)
     {
         Entity entity = Resolve(value);
-        if (entity == null) return;
+        if (entity == null)
+            return;
         entity.ApplyLevelProperties(EntitySchema.ReadProperties(EntitySchema.Describe(entity.GetType().Name, entity.GetType()), properties, rejectUnknown: false));
-        if (target != null) entity.TargetName = target;
-        if (identity.HasValue) BaseEngine.Engine.EntityOutputs.RegisterEntity(identity.Value, entity);
+        if (target != null)
+            entity.TargetName = target;
+        if (identity.HasValue)
+            BaseEngine.Engine.EntityOutputs.RegisterEntity(identity.Value, entity);
     }
-    private static void PrepareItemTracerTargets(LevelPackage package,List<Action<BaseEngine>> result)
+    private static void PrepareItemTracerTargets(LevelPackage package, List<Action<BaseEngine>> result)
     {
         // Older imported levels retain these native records but did not emit
         // authored hint entities. Preserve them without reopening a ROM or
         // regenerating graphics; explicit authored hints take precedence.
-        if(package.Game!=Content.OriginalGame.X2||!package.NativeControllersEnabled||!package.Entries.TryGetValue("events/native.json",out var native))return;
-        var authored=new HashSet<Vector>();
-        if(package.Entries.TryGetValue("entities/entities.json",out var entities))
-            foreach(var entity in entities.EnumerateArray())
-                if(entity.GetProperty("ClassName").GetString()=="info_item_tracer_target")
-                    foreach(var property in entity.GetProperty("Properties").EnumerateObject())
-                        if(property.Name.Equals("origin",StringComparison.OrdinalIgnoreCase))authored.Add(JsonLevelLoader.Position(property.Value));
-        foreach(var record in native.EnumerateArray())
-            if(record.GetProperty("type").GetInt32()==1&&record.GetProperty("id").GetInt32()==0x3B)
+        if (package.Game != Content.OriginalGame.X2 || !package.NativeControllersEnabled || !package.Entries.TryGetValue("events/native.json", out var native))
+            return;
+        var authored = new HashSet<Vector>();
+        if (package.Entries.TryGetValue("entities/entities.json", out var entities))
+            foreach (var entity in entities.EnumerateArray())
+                if (entity.GetProperty("ClassName").GetString() == "info_item_tracer_target")
+                    foreach (var property in entity.GetProperty("Properties").EnumerateObject())
+                        if (property.Name.Equals("origin", StringComparison.OrdinalIgnoreCase))
+                            authored.Add(JsonLevelLoader.Position(property.Value));
+        foreach (var record in native.EnumerateArray())
+            if (record.GetProperty("type").GetInt32() == 1 && record.GetProperty("id").GetInt32() == 0x3B)
             {
-                Vector position=new(record.GetProperty("x").GetInt32(),record.GetProperty("y").GetInt32());
-                if(authored.Add(position))result.Add(engine=>engine.AddItemTracerTarget(position));
+                Vector position = new(record.GetProperty("x").GetInt32(), record.GetProperty("y").GetInt32());
+                if (authored.Add(position))
+                    result.Add(engine => engine.AddItemTracerTarget(position));
             }
     }
     private static string EditorTarget(JsonElement definition, JsonElement properties)
     {
         var target = properties.EnumerateObject().FirstOrDefault(p => p.Name.Equals("targetname", StringComparison.OrdinalIgnoreCase));
-        if (target.Value.ValueKind == JsonValueKind.String && !string.IsNullOrWhiteSpace(target.Value.GetString())) return target.Value.GetString();
+        if (target.Value.ValueKind == JsonValueKind.String && !string.IsNullOrWhiteSpace(target.Value.GetString()))
+            return target.Value.GetString();
         return definition.TryGetProperty("EditorId", out var id) && Guid.TryParse(id.GetString(), out var parsed) ? "_editor_" + parsed.ToString("N") : null;
     }
     private static List<LevelOutputConnection> ReadOutputs(JsonElement entities)
@@ -322,26 +356,34 @@ internal static class LevelEntityLoader
         var result = new List<LevelOutputConnection>();
         var targets = new Dictionary<Guid, string>();
         foreach (var entity in entities.EnumerateArray())
-            if (entity.TryGetProperty("EditorId", out var id) && Guid.TryParse(id.GetString(), out var guid)) targets.Add(guid, EditorTarget(entity, entity.GetProperty("Properties")));
+            if (entity.TryGetProperty("EditorId", out var id) && Guid.TryParse(id.GetString(), out var guid))
+                targets.Add(guid, EditorTarget(entity, entity.GetProperty("Properties")));
         foreach (var entity in entities.EnumerateArray())
         {
-            if (!entity.TryGetProperty("Outputs", out var outputs)) continue;
+            if (!entity.TryGetProperty("Outputs", out var outputs))
+                continue;
             foreach (var output in outputs.EnumerateArray())
             {
                 string source = entity.TryGetProperty("EditorId", out var sourceValue) && Guid.TryParse(sourceValue.GetString(), out var sourceId) ? "@" + sourceId.ToString("N") : EditorTarget(entity, entity.GetProperty("Properties"));
-                if (result.Count >= 4096) throw new InvalidDataException("At most 4096 connections are supported.");
+                if (result.Count >= 4096)
+                    throw new InvalidDataException("At most 4096 connections are supported.");
                 string target = output.GetProperty("target").GetString();
-                if (Guid.TryParse(target, out var destination)) target = "@" + destination.ToString("N"); // Missing runtime targets are diagnosed/isolation-scoped when fired.
-                Guid id = output.GetProperty("id").GetGuid(); string action = output.GetProperty("output").GetString(), input = output.GetProperty("input").GetString();
-                string parameter = output.TryGetProperty("parameter", out var value) ? value.GetString() ?? "" : "";
+                if (Guid.TryParse(target, out var destination))
+                    target = "@" + destination.ToString("N");
+                Guid id = output.GetProperty("id").GetGuid();
+                string action = output.GetProperty("output").GetString(), input = output.GetProperty("input").GetString();
+                string parameter = output.TryGetProperty("parameter", out var value) ? value.GetString() : "";
                 double delay = output.TryGetProperty("delay", out value) ? value.GetDouble() : 0;
                 bool once = output.TryGetProperty("once", out value) && value.GetBoolean();
-                if (id == Guid.Empty || !double.IsFinite(delay) || delay is < 0 or > 86400)
+                int? maxFireCount = output.TryGetProperty("maxFireCount", out value) && value.ValueKind != JsonValueKind.Null ? value.GetInt32() : null;
+                bool overrideParameter = output.TryGetProperty("overrideParameter", out value) && value.GetBoolean();
+                if (id == Guid.Empty || !double.IsFinite(delay) || delay is < 0 or > 86400 || maxFireCount is 0 or < -1 || (parameter?.Length ?? 0) > 16384)
                     throw new InvalidDataException("Invalid level entity output.");
-                result.Add(new(id, source, action, target, input, parameter, delay, once));
+                result.Add(new(id, source, action, target, input, parameter, delay, once, maxFireCount, overrideParameter));
             }
         }
-        if (result.Select(c => c.Id).Distinct().Count() != result.Count) throw new InvalidDataException("Duplicate entity output IDs.");
+        if (result.Select(c => c.Id).Distinct().Count() != result.Count)
+            throw new InvalidDataException("Duplicate entity output IDs.");
         return result;
     }
 }

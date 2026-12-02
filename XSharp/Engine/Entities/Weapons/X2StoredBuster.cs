@@ -14,52 +14,106 @@ public sealed class X2StoredBuster : BusterWeapon
 {
     private X2BusterControl control = new();
     private long initializedFrame;
-    public Player PlayerOwner { get => (Player)Shooter; set => Shooter = value; }
-    public byte WeaponId { get; set; }
-    public byte PoseIndex { get; set; }
+    public Player PlayerOwner
+    {
+        get => (Player) Shooter; set => Shooter = value;
+    }
+    public byte WeaponId
+    {
+        get; set;
+    }
+    public byte PoseIndex
+    {
+        get; set;
+    }
     public override BusterProfile Profile => BusterProfile.X2;
     public override byte NativeWeaponIndex => WeaponId;
     public X2BusterState OriginalState => control.OriginalState;
     protected override PlayerWeaponKind Kind => WeaponId == 1 ? PlayerWeaponKind.SemiCharged : PlayerWeaponKind.Charged;
-    protected override FixedSingle GetBaseDamage() => Profile.GetDamage(Kind);
+    protected override FixedSingle GetBaseDamage()
+    {
+        return Profile.GetDamage(Kind);
+    }
+
     public override bool InitializeInCurrentUpdate => true;
-    protected override void OnCreate() { base.OnCreate(); SpriteSheetName = "X Weapons"; }
+    protected override void OnCreate()
+    {
+        base.OnCreate();
+        SpriteSheetName = "X Weapons";
+    }
     protected override void OnSpawn()
     {
         initializedFrame = Engine.FrameCounter;
-        base.OnSpawn(); Direction = InitialDirection ?? PlayerOwner.NativeArmShotDirection; DefaultDirection = Direction.RIGHT;
+        base.OnSpawn();
+        Direction = InitialDirection ?? PlayerOwner.NativeArmShotDirection;
+        DefaultDirection = Direction.RIGHT;
         ReflectionSoundGame = OriginalGame.X2;
-        CheckCollisionWithWorld = CheckCollisionWithSolidSprites = false; KillOnOffscreen = false;
-        control.Initialize(WeaponId,PoseIndex,Direction == Direction.RIGHT,Origin); Sync();
-        Engine.PlayNativeSound(OriginalGame.X2,6,"Upgraded first arm shot",GetType().FullName,channelIndex:1);
+        CheckCollisionWithWorld = CheckCollisionWithSolidSprites = false;
+        KillOnOffscreen = false;
+        control.Initialize(WeaponId, PoseIndex, Direction == Direction.RIGHT, Origin);
+        Sync();
+        Engine.PlayNativeSound(OriginalGame.X2, 6, "Upgraded first arm shot", GetType().FullName, channelIndex: 1);
     }
-    protected override void OnPostSpawn() { base.OnPostSpawn(); Sync(); }
+    protected override void OnPostSpawn()
+    {
+        base.OnPostSpawn();
+        Sync();
+    }
     protected override void OnThink()
     {
         base.OnThink();
-        if (Engine.FrameCounter != initializedFrame) control.Step(PlayerOwner.RequestedPhysicsOrigin,Engine.Camera.Left.Floor(),Engine.Camera.Top.Floor());
-        Sync(); if (!control.Alive) Kill();
+        if (Engine.FrameCounter != initializedFrame)
+            control.Step(PlayerOwner.RequestedPhysicsOrigin, Engine.Camera.Left.Floor(), Engine.Camera.Top.Floor());
+        Sync();
+        if (!control.Alive)
+            Kill();
     }
     private void Sync()
     {
-        Origin = control.Origin; Velocity = control.Velocity; Damage = control.CanDamage ? BaseDamage : 0;
+        Origin = control.Origin;
+        Velocity = control.Velocity;
+        Damage = control.CanDamage ? BaseDamage : 0;
         var state = OriginalState;
         string name = Kind == PlayerWeaponKind.SemiCharged ? "SemiChargedShot" : "ChargedShot";
         name += state.Routine == 4 ? "Explode" : state.Routine == 8 && state.State != 4 ? "Hit" : state.State == 0 ? "Firing" : "";
-        if (CurrentAnimation?.Name != Sequence(name)) SetCurrentAnimationByName(Sequence(name));
+        if (CurrentAnimation?.Name != Sequence(name))
+            SetCurrentAnimationByName(Sequence(name));
         // Existing source atlas presentation; native OAM is independent of the verified clock.
         Animating = true;
     }
-    protected override Box GetHitbox() => control.Hitbox;
-    public override bool CanHit(Enemy enemy) => Damage > 0 && X2BusterControl.Intersects(Hitbox,enemy.Hitbox);
-    public override void Reflect() { if (control.Reflect()) { Damage = 0; PlayReflectionSound(); } }
-    protected override void OnHit(Enemy enemy,FixedSingle damage)
+    protected override Box GetHitbox()
     {
-        if (!control.CanDamage) return;
-        base.OnHit(enemy,damage);
-        control.Hit(enemy.Health <= damage,X2BusterControl.ContactPoint(enemy.Hitbox,Hitbox,Origin)); Damage = 0;
+        return control.Hitbox;
     }
-    protected override void DoPhysics() { }
+
+    public override bool CanHit(Enemy enemy)
+    {
+        return Damage > 0 && X2BusterControl.Intersects(Hitbox, enemy.Hitbox);
+    }
+
+    public override void Reflect()
+    {
+        if (control.Reflect())
+        {
+            Damage = 0;
+            PlayReflectionSound();
+        }
+    }
+    protected override void OnHit(Enemy enemy, FixedSingle damage)
+    {
+        if (!control.CanDamage)
+            return;
+        base.OnHit(enemy, damage);
+        control.Hit(enemy.Health <= damage, X2BusterControl.ContactPoint(enemy.Hitbox, Hitbox, Origin));
+        Damage = 0;
+    }
+    protected override void DoPhysics()
+    {
+    }
     protected override void OnDeath()
-    { PlayerOwner.NotifyShotEnded(false); Engine.RefreshChargedBusterOwnership(PlayerOwner,this); base.OnDeath(); }
+    {
+        PlayerOwner.NotifyShotEnded(false);
+        Engine.RefreshChargedBusterOwnership(PlayerOwner, this);
+        base.OnDeath();
+    }
 }

@@ -1,13 +1,16 @@
 ﻿namespace XSharp.Engine.Entities.Triggers;
 
+[Entity("trigger")]
 public class Trigger : BaseTrigger
 {
+    [Property]
     public new bool Once
     {
         get => base.Once;
         set => MaxTriggers = value ? 1 : uint.MaxValue;
     }
 
+    [Property]
     public new uint MaxTriggers
     {
         get => base.MaxTriggers;

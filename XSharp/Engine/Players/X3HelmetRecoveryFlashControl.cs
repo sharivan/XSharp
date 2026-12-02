@@ -8,17 +8,34 @@ namespace XSharp.Engine.Players;
 public sealed class X3HelmetRecoveryFlashControl
 {
     private X3WeaponAnimation animation = new();
-    public bool Active { get; private set; }
-    public bool Visible { get; private set; }
+    public bool Active
+    {
+        get; private set;
+    }
+    public bool Visible
+    {
+        get; private set;
+    }
     public byte Image => animation.Frame;
     public byte Remaining => animation.Remaining;
     public ushort Script => animation.Address;
     public byte Flags => animation.Flags;
-    public void Initialize() { animation.Set(100, 0); Active = true; Visible = false; }
+    public void Initialize()
+    {
+        animation.Set(100, 0);
+        Active = true;
+        Visible = false;
+    }
     public void Advance(bool cancelled = false)
     {
-        if (!Active) return;
-        if (cancelled || animation.Marker) { Active = Visible = false; return; }
-        animation.Advance(); Visible = true;
+        if (!Active)
+            return;
+        if (cancelled || animation.Marker)
+        {
+            Active = Visible = false;
+            return;
+        }
+        animation.Advance();
+        Visible = true;
     }
 }

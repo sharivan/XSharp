@@ -25,7 +25,10 @@ public class BosspiderRomTests
         return rom;
     }
 
-    private static short Word(byte[] rom, int offset) => BinaryPrimitives.ReadInt16LittleEndian(rom.AsSpan(offset, 2));
+    private static short Word(byte[] rom, int offset)
+    {
+        return BinaryPrimitives.ReadInt16LittleEndian(rom.AsSpan(offset, 2));
+    }
 
     [X1RomFact]
     public void RouteCoordinatesAndSpeedBandsMatchUsaRomTables()
@@ -58,9 +61,9 @@ public class BosspiderRomTests
     public void HitboxesMatchUsaRomTables()
     {
         byte[] rom = OriginalRom();
-        var closed = new Box(((sbyte)rom[0x35652], (sbyte)rom[0x35653]), (-rom[0x35654], -rom[0x35655]), (rom[0x35654], rom[0x35655]));
-        var open = new Box(((sbyte)rom[0x35657], (sbyte)rom[0x35658]), (-rom[0x35659], -rom[0x3565A]), (rom[0x35659], rom[0x3565A]));
-        var child = new Box(((sbyte)rom[0x343D7], (sbyte)rom[0x343D8]), (-rom[0x343D9], -rom[0x343DA]), (rom[0x343D9], rom[0x343DA]));
+        var closed = new Box(((sbyte) rom[0x35652], (sbyte) rom[0x35653]), (-rom[0x35654], -rom[0x35655]), (rom[0x35654], rom[0x35655]));
+        var open = new Box(((sbyte) rom[0x35657], (sbyte) rom[0x35658]), (-rom[0x35659], -rom[0x3565A]), (rom[0x35659], rom[0x3565A]));
+        var child = new Box(((sbyte) rom[0x343D7], (sbyte) rom[0x343D8]), (-rom[0x343D9], -rom[0x343DA]), (rom[0x343D9], rom[0x343DA]));
         Assert.Equal(closed, Bosspider.HITBOX);
         Assert.Equal(open, Bosspider.OPEN_HITBOX);
         Assert.Equal(child, Petitpider.HITBOX);

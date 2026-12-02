@@ -16,7 +16,14 @@ public class SoundStreamHelper : ISoundStream, ISerializable
     private long loopPoint = -1;
     private bool playing;
 
-    public bool IgnoreUpdatesUntilPlayed { get { lock (sync) return ignoreUpdatesUntilPlayed; } }
+    public bool IgnoreUpdatesUntilPlayed
+    {
+        get
+        {
+            lock (sync)
+                return ignoreUpdatesUntilPlayed;
+        }
+    }
 
     public PrecachedSound Source
     {
@@ -34,7 +41,11 @@ public class SoundStreamHelper : ISoundStream, ISerializable
     /// </summary>
     public long Position
     {
-        get { lock (sync) return position; }
+        get
+        {
+            lock (sync)
+                return position;
+        }
         set
         {
             lock (sync)
@@ -48,13 +59,18 @@ public class SoundStreamHelper : ISoundStream, ISerializable
 
     public long StopPoint
     {
-        get { lock (sync) return stopPoint; }
+        get
+        {
+            lock (sync)
+                return stopPoint;
+        }
         set
         {
             lock (sync)
             {
                 long end = value == -1 ? Length : value;
-                if (source != null) ValidateRange(source.Stream, end, loopPoint);
+                if (source != null)
+                    ValidateRange(source.Stream, end, loopPoint);
                 stopPoint = end;
             }
         }
@@ -62,12 +78,17 @@ public class SoundStreamHelper : ISoundStream, ISerializable
 
     public long LoopPoint
     {
-        get { lock (sync) return loopPoint; }
+        get
+        {
+            lock (sync)
+                return loopPoint;
+        }
         set
         {
             lock (sync)
             {
-                if (source != null) ValidateRange(source.Stream, stopPoint, value);
+                if (source != null)
+                    ValidateRange(source.Stream, stopPoint, value);
                 loopPoint = value;
             }
         }
@@ -77,8 +98,16 @@ public class SoundStreamHelper : ISoundStream, ISerializable
 
     public bool Playing
     {
-        get { lock (sync) return playing; }
-        set { lock (sync) playing = value; }
+        get
+        {
+            lock (sync)
+                return playing;
+        }
+        set
+        {
+            lock (sync)
+                playing = value;
+        }
     }
 
     public SoundStreamHelper()
@@ -103,10 +132,12 @@ public class SoundStreamHelper : ISoundStream, ISerializable
         ArgumentNullException.ThrowIfNull(buffer);
         ArgumentOutOfRangeException.ThrowIfNegative(offset);
         ArgumentOutOfRangeException.ThrowIfNegative(count);
-        if (offset > buffer.Length - count) throw new ArgumentException("Invalid audio buffer range.");
+        if (offset > buffer.Length - count)
+            throw new ArgumentException("Invalid audio buffer range.");
         lock (sync)
         {
-            if (!playing || source == null || count == 0) return 0;
+            if (!playing || source == null || count == 0)
+                return 0;
             int align = source.Stream.BlockAlign;
             count -= count % align;
             int total = 0;
@@ -116,11 +147,15 @@ public class SoundStreamHelper : ISoundStream, ISerializable
                 long end = System.Math.Min(stopPoint, Length);
                 if (position >= end)
                 {
-                    if (loopPoint < 0) { Finish(); break; }
+                    if (loopPoint < 0)
+                    {
+                        Finish();
+                        break;
+                    }
                     ValidateRange(source.Stream, end, loopPoint);
                     position = loopPoint;
                 }
-                int wanted = (int)System.Math.Min(count - total, end - position);
+                int wanted = (int) System.Math.Min(count - total, end - position);
                 int read;
                 // Each channel owns its position. Access to the shared immutable
                 // PCM cache's cursor must remain atomic across channels.
@@ -134,7 +169,11 @@ public class SoundStreamHelper : ISoundStream, ISerializable
                 if (read == 0)
                 {
                     // Truncated/faulting readers must not busy-loop forever.
-                    if (retried || loopPoint < 0) { Finish(); break; }
+                    if (retried || loopPoint < 0)
+                    {
+                        Finish();
+                        break;
+                    }
                     position = loopPoint;
                     retried = true;
                     continue;
@@ -142,7 +181,11 @@ public class SoundStreamHelper : ISoundStream, ISerializable
                 retried = false;
                 position += read;
                 total += read;
-                if (position == end && loopPoint < 0) { Finish(); break; }
+                if (position == end && loopPoint < 0)
+                {
+                    Finish();
+                    break;
+                }
             }
             return total;
         }
@@ -162,17 +205,30 @@ public class SoundStreamHelper : ISoundStream, ISerializable
             throw new ArgumentOutOfRangeException(nameof(loop), "Invalid decoded PCM playback range.");
     }
 
-    public void Reset() { lock (sync) position = 0; }
+    public void Reset()
+    {
+        lock (sync)
+            position = 0;
+    }
 
-    public void Play() { lock (sync) playing = source != null; }
+    public void Play()
+    {
+        lock (sync)
+            playing = source != null;
+    }
 
-    public void Stop() { lock (sync) Finish(); }
+    public void Stop()
+    {
+        lock (sync)
+            Finish();
+    }
 
     public void UpdateSource(PrecachedSound source, long stopPoint, long loopPoint, bool ignoreUpdatesUntilPlayed = false)
     {
         lock (sync)
         {
-            if (this.ignoreUpdatesUntilPlayed && playing) return;
+            if (this.ignoreUpdatesUntilPlayed && playing)
+                return;
             ArgumentNullException.ThrowIfNull(source);
             long end = stopPoint >= 0 ? stopPoint : source.Stream.Length;
             ValidateRange(source.Stream, end, loopPoint);
@@ -217,7 +273,8 @@ public class SoundStreamHelper : ISoundStream, ISerializable
             bool restoredPlaying = serializer.ReadBool();
             if (restored != null)
             {
-                if (restoredStop == -1) restoredStop = restored.Stream.Length;
+                if (restoredStop == -1)
+                    restoredStop = restored.Stream.Length;
                 ValidateRange(restored.Stream, restoredStop, restoredLoop);
                 if (restoredPosition < 0 || restoredPosition > restored.Stream.Length ||
                     restoredPosition % restored.Stream.BlockAlign != 0)
@@ -237,7 +294,8 @@ public class SoundStreamHelper : ISoundStream, ISerializable
         lock (sync)
         {
             serializer.WriteString(source?.RelativePath);
-            if (source != null) serializer.WriteLong(position);
+            if (source != null)
+                serializer.WriteLong(position);
             serializer.WriteBool(ignoreUpdatesUntilPlayed);
             serializer.WriteLong(stopPoint);
             serializer.WriteLong(loopPoint);

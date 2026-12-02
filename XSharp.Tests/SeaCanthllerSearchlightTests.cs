@@ -27,10 +27,10 @@ public sealed class SeaCanthllerSearchlightTests
                     $"Frame {frame}: expected angle/step {row[4]:X4}, actual {control.Heading:X2}/{control.Turn:X2}.");
             int draws = 0;
             var update = control.Advance((row[6], row[7]), (row[8], row[9]), (row[10], row[11]), (0, 0),
-                (byte)row[2], row[14] >= 128 || row[15] != 0 || row[16] != 0, row[12] > 0, row[13] != 0,
+                (byte) row[2], row[14] >= 128 || row[15] != 0 || row[16] != 0, row[12] > 0, row[13] != 0,
                 () => { draws++; return 0; });
             var expected = (row[17], row[18] != 0, row[19], row[20]);
-            var actual = ((int)update.Sound, update.Hit, update.Command is byte value ? value : -1, draws);
+            var actual = ((int) update.Sound, update.Hit, update.Command is byte value ? value : -1, draws);
             Assert.True(expected == actual, $"Capture {lastCapture}, frame {frame}: expected {expected}, actual {actual}.");
             count++;
         }

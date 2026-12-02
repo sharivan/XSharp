@@ -14,13 +14,13 @@ namespace XSharp.Engine;
 
 public abstract partial class BaseEngine
 {
-    private JsonDocument ReadProfileAsset(string path,string kind)
+    private JsonDocument ReadProfileAsset(string path, string kind)
     {
-        using var stream=OpenAssetForPrecache(path);
-        var document=JsonDocument.Parse(stream);
+        using var stream = OpenAssetForPrecache(path);
+        var document = JsonDocument.Parse(stream);
         try
         {
-            if(document.RootElement.GetProperty("schema").GetInt32()!=1 || document.RootElement.GetProperty("kind").GetString()!=kind)
+            if (document.RootElement.GetProperty("schema").GetInt32() != 1 || document.RootElement.GetProperty("kind").GetString() != kind)
                 throw new System.IO.InvalidDataException("Unsupported profile asset schema or kind.");
             return document;
         }
@@ -28,23 +28,30 @@ public abstract partial class BaseEngine
     }
     public BusterProfile LoadBusterProfileAsset(string path)
     {
-        using var document=ReadProfileAsset(path,"buster");var root=document.RootElement;
-        var profile=BusterProfile.FromName(root.GetProperty("base").GetString());
-        var motion=root.GetProperty("motion");var damage=root.GetProperty("damage");
-        profile=profile with
+        using var document = ReadProfileAsset(path, "buster");
+        var root = document.RootElement;
+        var profile = BusterProfile.FromName(root.GetProperty("base").GetString());
+        var motion = root.GetProperty("motion");
+        var damage = root.GetProperty("damage");
+        profile = profile with
         {
-            Name=root.GetProperty("name").GetString(),
-            SourceGame=root.GetProperty("sourceGame").ValueKind==JsonValueKind.Null ? null : Enum.Parse<OriginalGame>(root.GetProperty("sourceGame").GetString(),true),
-            SpritePrefix=root.GetProperty("spritePrefix").GetString(),MaximumShots=root.GetProperty("maximumShots").GetInt32(),
-            MinimumChargeFrames=root.GetProperty("minimumChargeFrames").GetInt32(),FullChargeFrames=root.GetProperty("fullChargeFrames").GetInt32(),
-            LemonInitialSpeed=FixedSingle.FromSubpixels(motion.GetProperty("lemonInitialSubpixels").GetInt32()),
-            LemonAcceleration=FixedSingle.FromSubpixels(motion.GetProperty("lemonAccelerationSubpixels").GetInt32()),
-            LemonMaximumSpeed=FixedSingle.FromSubpixels(motion.GetProperty("lemonMaximumSubpixels").GetInt32()),
-            ChargedInitialSpeed=FixedSingle.FromSubpixels(motion.GetProperty("chargedInitialSubpixels").GetInt32()),
-            ChargedSpeed=FixedSingle.FromSubpixels(motion.GetProperty("chargedSubpixels").GetInt32()),
-            LemonDamage=damage.GetProperty("lemon").GetInt32(),SemiChargedDamage=damage.GetProperty("semiCharged").GetInt32(),ChargedDamage=damage.GetProperty("charged").GetInt32()
+            Name = root.GetProperty("name").GetString(),
+            SourceGame = root.GetProperty("sourceGame").ValueKind == JsonValueKind.Null ? null : Enum.Parse<OriginalGame>(root.GetProperty("sourceGame").GetString(), true),
+            SpritePrefix = root.GetProperty("spritePrefix").GetString(),
+            MaximumShots = root.GetProperty("maximumShots").GetInt32(),
+            MinimumChargeFrames = root.GetProperty("minimumChargeFrames").GetInt32(),
+            FullChargeFrames = root.GetProperty("fullChargeFrames").GetInt32(),
+            LemonInitialSpeed = FixedSingle.FromSubpixels(motion.GetProperty("lemonInitialSubpixels").GetInt32()),
+            LemonAcceleration = FixedSingle.FromSubpixels(motion.GetProperty("lemonAccelerationSubpixels").GetInt32()),
+            LemonMaximumSpeed = FixedSingle.FromSubpixels(motion.GetProperty("lemonMaximumSubpixels").GetInt32()),
+            ChargedInitialSpeed = FixedSingle.FromSubpixels(motion.GetProperty("chargedInitialSubpixels").GetInt32()),
+            ChargedSpeed = FixedSingle.FromSubpixels(motion.GetProperty("chargedSubpixels").GetInt32()),
+            LemonDamage = damage.GetProperty("lemon").GetInt32(),
+            SemiChargedDamage = damage.GetProperty("semiCharged").GetInt32(),
+            ChargedDamage = damage.GetProperty("charged").GetInt32()
         };
-        profile.Validate();return profile;
+        profile.Validate();
+        return profile;
     }
     public CommonAudioProfile LoadCommonAudioProfileAsset(string path)
     {
@@ -75,11 +82,17 @@ public abstract partial class BaseEngine
                 : new CustomCollectionAudioProfile();
             profile = collectionProfile with
             {
-                Name = profile.Name, SourceGame = profile.SourceGame,
-                Explosion = profile.Explosion, EnemyDamage = profile.EnemyDamage, BossDamage = profile.BossDamage,
-                Reflection = profile.Reflection, Punch = profile.Punch,
-                HealthFill = ReadCue(collection, "healthFill"), WeaponEnergyFill = ReadCue(collection, "weaponEnergyFill"),
-                ExtraLife = ReadCue(collection, "extraLife"), HeartTank = ReadCue(collection, "heartTank"),
+                Name = profile.Name,
+                SourceGame = profile.SourceGame,
+                Explosion = profile.Explosion,
+                EnemyDamage = profile.EnemyDamage,
+                BossDamage = profile.BossDamage,
+                Reflection = profile.Reflection,
+                Punch = profile.Punch,
+                HealthFill = ReadCue(collection, "healthFill"),
+                WeaponEnergyFill = ReadCue(collection, "weaponEnergyFill"),
+                ExtraLife = ReadCue(collection, "extraLife"),
+                HeartTank = ReadCue(collection, "heartTank"),
                 SubTank = ReadCue(collection, "subTank")
             };
         }
@@ -89,7 +102,8 @@ public abstract partial class BaseEngine
 
     private static NativeAudioCue ReadCue(JsonElement section, string action)
     {
-        if (!section.TryGetProperty(action, out var cue)) return null;
+        if (!section.TryGetProperty(action, out var cue))
+            return null;
         return new NativeAudioCue(
             Enum.Parse<OriginalGame>(cue.GetProperty("game").GetString(), true),
             cue.GetProperty("command").GetByte(),
@@ -113,14 +127,17 @@ public abstract partial class BaseEngine
         ArmorLoadout initialArmor = null;
         if (root.TryGetProperty("initialArmor", out var equipment))
         {
-            if (GameManager == null) throw new InvalidOperationException("Initial armor requires a game session.");
+            if (GameManager == null)
+                throw new InvalidOperationException("Initial armor requires a game session.");
             initialArmor = ArmorLoadout.Empty;
             foreach (var entry in equipment.EnumerateObject())
             {
                 var slot = entry.Name switch
                 {
-                    "helmet" => Games.ArmorParts.Helmet, "body" => Games.ArmorParts.Body,
-                    "arms" => Games.ArmorParts.Arms, "legs" => Games.ArmorParts.Legs,
+                    "helmet" => Games.ArmorParts.Helmet,
+                    "body" => Games.ArmorParts.Body,
+                    "arms" => Games.ArmorParts.Arms,
+                    "legs" => Games.ArmorParts.Legs,
                     _ => throw new InvalidDataException($"Unknown armor slot '{entry.Name}'.")
                 };
                 initialArmor = initialArmor.With(slot, ArmorPartEquipment.Parse(entry.Value.GetString()));
@@ -155,9 +172,12 @@ public abstract partial class BaseEngine
         }).ToArray();
 
         PlayerProfile = player;
-        if (armor != null) PlayerArmor = armor;
-        if (initialArmor != null) EquipArmor(initialArmor);
-        if (hasMenu) PauseMenu = menu;
+        if (armor != null)
+            PlayerArmor = armor;
+        if (initialArmor != null)
+            EquipArmor(initialArmor);
+        if (hasMenu)
+            PauseMenu = menu;
         for (int i = 0; i < definitions.Length; i++)
             RegisterSpecialWeapon(definitions[i], controllers[i].Fire, controllers[i].Precache);
     }
@@ -208,12 +228,16 @@ public abstract partial class BaseEngine
     {
         if (Nullable.GetUnderlyingType(type) is { } underlying)
         {
-            if (value.ValueKind == JsonValueKind.Null) return null;
+            if (value.ValueKind == JsonValueKind.Null)
+                return null;
             type = underlying;
         }
-        if (type == typeof(bool)) return value.GetBoolean();
-        if (type == typeof(int)) return value.GetInt32();
-        if (type == typeof(FixedSingle)) return FixedSingle.FromRawValue(value.GetInt32());
+        if (type == typeof(bool))
+            return value.GetBoolean();
+        if (type == typeof(int))
+            return value.GetInt32();
+        if (type == typeof(FixedSingle))
+            return FixedSingle.FromRawValue(value.GetInt32());
         if (type == typeof(Box))
         {
             if (value.GetArrayLength() != 6)
@@ -231,7 +255,9 @@ public abstract partial class BaseEngine
         var root = document.RootElement;
         var profile = root.TryGetProperty("base", out var baseName) ? baseName.GetString() switch
         {
-            "x1" => ArmorProfile.X1, "x2" => ArmorProfile.X2, "x3" => ArmorProfile.X3,
+            "x1" => ArmorProfile.X1,
+            "x2" => ArmorProfile.X2,
+            "x3" => ArmorProfile.X3,
             "custom" => ArmorProfile.Default,
             _ => throw new InvalidDataException("Unknown base armor profile.")
         } : ArmorProfile.Default;
@@ -253,10 +279,10 @@ public abstract partial class BaseEngine
             root.GetProperty("name").GetString(), root.GetProperty("energyCapacity").GetInt32(),
             root.GetProperty("shotCost").GetInt32())
         {
-            EnergyUnitsPerPoint=root.TryGetProperty("energyUnitsPerPoint",out var units)?units.GetInt32():1,
-            InitialEnergy=root.TryGetProperty("initialEnergy",out var initial)?initial.GetInt32():null,
-            AcceptEnergyDrops=!root.TryGetProperty("acceptEnergyDrops",out var drops)||drops.GetBoolean(),
-            UsesFiringPose=!root.TryGetProperty("usesFiringPose",out var pose)||pose.GetBoolean()
+            EnergyUnitsPerPoint = root.TryGetProperty("energyUnitsPerPoint", out var units) ? units.GetInt32() : 1,
+            InitialEnergy = root.TryGetProperty("initialEnergy", out var initial) ? initial.GetInt32() : null,
+            AcceptEnergyDrops = !root.TryGetProperty("acceptEnergyDrops", out var drops) || drops.GetBoolean(),
+            UsesFiringPose = !root.TryGetProperty("usesFiringPose", out var pose) || pose.GetBoolean()
         };
         definition.Validate();
         return definition;
@@ -271,8 +297,10 @@ public abstract partial class BaseEngine
             root.TryGetProperty(name, out var value) ? value.GetString() : fallback;
         XSharp.Graphics.Color Color(string name, XSharp.Graphics.Color fallback)
         {
-            if (!root.TryGetProperty(name, out var value)) return fallback;
-            if (value.GetArrayLength() != 4) throw new System.IO.InvalidDataException("Expected RGBA color values.");
+            if (!root.TryGetProperty(name, out var value))
+                return fallback;
+            if (value.GetArrayLength() != 4)
+                throw new System.IO.InvalidDataException("Expected RGBA color values.");
             return new(value[0].GetByte(), value[1].GetByte(), value[2].GetByte(), value[3].GetByte());
         }
 
@@ -281,13 +309,15 @@ public abstract partial class BaseEngine
             Name = Text("name", defaults.Name),
             NativeLayout = root.TryGetProperty("nativeLayout", out var layout)
                 ? Enum.Parse<XSharp.Engine.Menus.NativePauseLayoutMode>(layout.GetString(), ignoreCase: true) : defaults.NativeLayout,
-            Title = Text("title", defaults.Title), BusterLabel = Text("busterLabel", defaults.BusterLabel),
+            Title = Text("title", defaults.Title),
+            BusterLabel = Text("busterLabel", defaults.BusterLabel),
             ResumeLabel = Text("resumeLabel", defaults.ResumeLabel),
             ExtensionPages = root.TryGetProperty("extensionPages", out var pages)
                 ? pages.EnumerateArray().Select(page => new PauseMenuExtensionPage(
                     page.GetProperty("id").GetString(), page.GetProperty("title").GetString())).ToImmutableArray()
                 : defaults.ExtensionPages,
-            Panel = Color("panel", defaults.Panel), Selection = Color("selection", defaults.Selection),
+            Panel = Color("panel", defaults.Panel),
+            Selection = Color("selection", defaults.Selection),
             Text = Color("text", defaults.Text)
         };
         profile.Validate();

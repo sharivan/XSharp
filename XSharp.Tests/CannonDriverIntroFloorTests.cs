@@ -14,9 +14,12 @@ public sealed class CannonDriverIntroFloorTests
     {
         var queries = new List<Vector>();
         var y = CannonDriverIntroFloor.Resolve((100, 200), (102.5, 203.75), -512, right, false, p =>
-        { queries.Add(p); return queries.Count == 2 ? (byte)0xBB : (byte)0; });
+        {
+            queries.Add(p);
+            return queries.Count == 2 ? (byte) 0xBB : (byte) 0;
+        });
         Assert.Equal(new Vector[] { (102 + center, 207), (86 + center, 207) }, queries);
-        Assert.Equal((FixedSingle)191.75, y);
+        Assert.Equal((FixedSingle) 191.75, y);
     }
 
     [Theory]
@@ -27,7 +30,7 @@ public sealed class CannonDriverIntroFloorTests
         Vector query = default;
         var y = CannonDriverIntroFloor.Resolve((100, 202), (100, 204.25), -512, false, airborne, p => { query = p; return 0x3B; });
         Assert.Equal(new Vector(88, 204 + tolerance), query);
-        Assert.Equal((FixedSingle)expected, y);
+        Assert.Equal((FixedSingle) expected, y);
     }
 
     [Theory]
@@ -44,5 +47,7 @@ public sealed class CannonDriverIntroFloorTests
 
     [Fact]
     public void UnsupportedShapesCannotSilentlyBeTreatedAsFlatGround()
-        => Assert.Throws<NotSupportedException>(() => CannonDriverIntroFloor.Resolve((100, 200), (100, 204), -512, false, false, _ => 1));
+    {
+        Assert.Throws<NotSupportedException>(() => CannonDriverIntroFloor.Resolve((100, 200), (100, 204), -512, false, false, _ => 1));
+    }
 }

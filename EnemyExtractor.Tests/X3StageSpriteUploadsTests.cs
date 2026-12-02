@@ -47,6 +47,6 @@ public sealed class X3StageSpriteUploadsTests
         Assert.Throws<InvalidDataException>(() => X3StageSpriteUploads.Read(Fixture([2, 0xE0]), 0x98, 1));
         Assert.Throws<InvalidDataException>(() => X3StageSpriteUploads.Read(Fixture([2, 0xE0], 1), 0x98));
         Assert.Throws<InvalidDataException>(() => X3StageSpriteUploads.Read(Fixture([2, 0xE0]), 255));
-        Assert.Throws<InvalidDataException>(() => X3StageSpriteUploads.Read(Fixture(Enumerable.Repeat((byte)255, 256).ToArray()), 0x98));
+        Assert.Throws<InvalidDataException>(() => X3StageSpriteUploads.Read(Fixture(Enumerable.Repeat((byte) 255, 256).ToArray()), 0x98));
     }
 }

@@ -11,10 +11,22 @@ public class DemoControllerTests
     {
         public Guid BuildId { get; } = Guid.NewGuid();
         public long FrameCounter { get; set; } = 40;
-        public int X { get; set; }
-        public int Restores { get; private set; }
-        public bool FailOnce { get; set; }
-        public bool FailAlways { get; set; }
+        public int X
+        {
+            get; set;
+        }
+        public int Restores
+        {
+            get; private set;
+        }
+        public bool FailOnce
+        {
+            get; set;
+        }
+        public bool FailAlways
+        {
+            get; set;
+        }
         public IReadOnlyDictionary<string, string> DemoMetadata { get; set; } = new Dictionary<string, string> { ["SHA1"] = "ABCD", ["XSharpEngine"] = "Test" };
         public byte[] CaptureDemoState()
         {
@@ -82,11 +94,14 @@ public class DemoControllerTests
     {
         host.FrameCounter++;
         host.X += input.HasLeft() ? -2 : input.HasRight() ? 2 : 0;
-        if (input.HasJump()) host.X += 7;
+        if (input.HasJump())
+            host.X += 7;
     }
 
-    private static DemoMovie Movie(Host host, Guid? build = null, long? frame = null, IReadOnlyDictionary<string, string>? metadata = null) =>
-        new([Keys.LEFT], metadata ?? host.DemoMetadata, host.CaptureDemoState(), build ?? host.BuildId, frame ?? host.FrameCounter);
+    private static DemoMovie Movie(Host host, Guid? build = null, long? frame = null, IReadOnlyDictionary<string, string>? metadata = null)
+    {
+        return new([Keys.LEFT], metadata ?? host.DemoMetadata, host.CaptureDemoState(), build ?? host.BuildId, frame ?? host.FrameCounter);
+    }
 
     [Fact]
     public void IncompatibleBuildAndRomAreRejectedBeforeChangingState()
@@ -101,7 +116,8 @@ public class DemoControllerTests
     }
 
     [Theory]
-    [InlineData("0", "1")] [InlineData("1", "0")]
+    [InlineData("0", "1")]
+    [InlineData("1", "0")]
     public void OriginalObjectSlotPolicyMismatchIsRejectedBeforeRestoringState(string recorded, string current)
     {
         var host = new Host();

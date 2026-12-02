@@ -19,7 +19,11 @@ internal sealed class JsonLevelLoader
 {
     private readonly LevelPackage package;
     private readonly LevelSoundDefinition music;
-    internal void PlayMusic(BaseEngine engine) => music?.PlayMusic(engine);
+    internal void PlayMusic(BaseEngine engine)
+    {
+        music?.PlayMusic(engine);
+    }
+
     private readonly List<Action<BaseEngine>> checkpoints = [];
     internal int CheckpointCount => checkpoints.Count;
     internal Content.OriginalGame Game => package.Game;
@@ -30,12 +34,16 @@ internal sealed class JsonLevelLoader
         if (mapId < 0 || !atlases.TryGetValue(layoutName, out var atlas) || !atlas.MapOffsets.TryGetValue(tilemap, out int offset))
             throw new ArgumentOutOfRangeException(nameof(mapId), "Unknown tilemap or map ID.");
         var definitions = tilemaps[tilemap].GetProperty("maps");
-        if (mapId >= definitions.GetArrayLength()) throw new ArgumentOutOfRangeException(nameof(mapId));
-        return (background ? (Layout)engine.World.BackgroundLayout : engine.World.ForegroundLayout).GetMapByID(offset + mapId);
+        if (mapId >= definitions.GetArrayLength())
+            throw new ArgumentOutOfRangeException(nameof(mapId));
+        return (background ? (Layout) engine.World.BackgroundLayout : engine.World.ForegroundLayout).GetMapByID(offset + mapId);
     }
     private readonly List<LevelResourceState> checkpointResources = [];
-    internal LevelResourceState ResourcesFor(ushort checkpoint) => checkpointResources.Count > checkpoint
+    internal LevelResourceState ResourcesFor(ushort checkpoint)
+    {
+        return checkpointResources.Count > checkpoint
         ? checkpointResources[checkpoint] : package.DefaultResources;
+    }
 
     internal void ValidateCheckpoint(ushort point)
     {
@@ -51,7 +59,8 @@ internal sealed class JsonLevelLoader
     internal JsonLevelLoader(LevelPackage package)
     {
         this.package = package;
-        if (package.Entries["level.json"].TryGetProperty("music", out var musicValue)) music = LevelSoundDefinition.Read(musicValue);
+        if (package.Entries["level.json"].TryGetProperty("music", out var musicValue))
+            music = LevelSoundDefinition.Read(musicValue);
         if (package.Entries.TryGetValue("checkpoints/checkpoints.json", out var definitions))
             foreach (var checkpoint in definitions.EnumerateArray())
             {
@@ -99,19 +108,22 @@ internal sealed class JsonLevelLoader
     /// reimporting graphics. New imports mark authored timer fields authoritative.</summary>
     internal static byte ReadTeleportCollisionDelay(Content.OriginalGame game, JsonElement level, JsonElement checkpoint)
     {
-        byte delay = checkpoint.TryGetProperty("teleportCollisionDelay", out var value) ? value.GetByte() : (byte)0;
+        byte delay = checkpoint.TryGetProperty("teleportCollisionDelay", out var value) ? value.GetByte() : (byte) 0;
         if (delay != 0 || game != Content.OriginalGame.X3 ||
             level.TryGetProperty("checkpointTeleportTimers", out value) && value.GetBoolean() ||
             !level.TryGetProperty("sourceSha1", out value) || value.GetString() != "B226F7EC59283B05C1E276E2F433893F45027CAC" ||
-            !checkpoint.TryGetProperty("nativeRecord", out value)) return delay;
+            !checkpoint.TryGetProperty("nativeRecord", out value))
+            return delay;
         string record = value.GetString();
-        if (record?.Length != 64 || record.Any(c => !Uri.IsHexDigit(c))) return delay;
+        if (record?.Length != 64 || record.Any(c => !Uri.IsHexDigit(c)))
+            return delay;
         return Convert.FromHexString(record)[29];
     }
 
     internal static int? ReadBrokenMapID(Content.OriginalGame game, JsonElement level, JsonElement map, int count)
     {
-        if (map.TryGetProperty("breaksTo", out var value)) return value.GetInt32();
+        if (map.TryGetProperty("breaksTo", out var value))
+            return value.GetInt32();
         // Migration for older imported packages only. Authored/custom maps keep
         // their explicit semantics and are never guessed from a neighboring ID.
         int id = map.GetProperty("id").GetInt32();
@@ -137,7 +149,11 @@ internal sealed class JsonLevelLoader
         return new Box(origin, mins, maxs);
     }
 
-    internal static Vector Position(JsonElement value) => new(Number(value.GetProperty("x")), Number(value.GetProperty("y")));
+    internal static Vector Position(JsonElement value)
+    {
+        return new(Number(value.GetProperty("x")), Number(value.GetProperty("y")));
+    }
+
     private static double Number(JsonElement value)
     {
         double number = value.ValueKind == JsonValueKind.String
@@ -162,7 +178,7 @@ internal sealed class JsonLevelLoader
         {
             string name = definition.GetProperty("name").GetString();
             bool background = name == "BackgroundLayout";
-            var layout = background ? (Layout)engine.World.BackgroundLayout : engine.World.ForegroundLayout;
+            var layout = background ? (Layout) engine.World.BackgroundLayout : engine.World.ForegroundLayout;
             var atlas = atlases[name];
             layout.Clear();
             layout.Resize(definition.GetProperty("height").GetInt32(), definition.GetProperty("width").GetInt32());
@@ -179,7 +195,7 @@ internal sealed class JsonLevelLoader
 
                 foreach (var source in tilemap.GetProperty("maps").EnumerateArray())
                 {
-                    var map = layout.AddMap((CollisionData)source.GetProperty("collision").GetByte());
+                    var map = layout.AddMap((CollisionData) source.GetProperty("collision").GetByte());
                     var cells = source.GetProperty("cells");
                     for (int row = 0; row < SIDE_TILES_PER_MAP; row++)
                         for (int col = 0; col < SIDE_TILES_PER_MAP; col++)
@@ -193,7 +209,7 @@ internal sealed class JsonLevelLoader
                 }
                 var definitions = tilemap.GetProperty("maps");
                 foreach (var source in definitions.EnumerateArray())
-                    if (ReadBrokenMapID(Game, package.Entries["level.json"], source, definitions.GetArrayLength()) is {} replacement)
+                    if (ReadBrokenMapID(Game, package.Entries["level.json"], source, definitions.GetArrayLength()) is { } replacement)
                         maps[(offset.Key, source.GetProperty("id").GetInt32())].BrokenReplacement = replacement < 0 ? null : maps[(offset.Key, replacement)];
             }
 
@@ -244,50 +260,51 @@ internal sealed class JsonLevelLoader
     }
     internal void ApplyGraphics(BaseEngine engine)
     {
-        foreach (var item in atlases) ApplyGraphicsForLayout(engine, item.Key == "BackgroundLayout", item.Value);
+        foreach (var item in atlases)
+            ApplyGraphicsForLayout(engine, item.Key == "BackgroundLayout", item.Value);
     }
     private void ApplyGraphicsForLayout(BaseEngine engine, bool background, LevelAtlas atlas)
     {
-            var texture = engine.CreateEmptyTexture(LevelAtlas.Width, LevelAtlas.Height);
+        var texture = engine.CreateEmptyTexture(LevelAtlas.Width, LevelAtlas.Height);
+        try
+        {
+            var rectangle = texture.LockRectangle();
             try
             {
-                var rectangle = texture.LockRectangle();
-                try
-                {
-                    for (int row = 0; row < LevelAtlas.Height; row++)
-                        Marshal.Copy(atlas.Pixels, row * LevelAtlas.Width, rectangle.DataPointer + row * rectangle.Pitch, LevelAtlas.Width);
-                }
-                finally
-                {
-                    texture.UnlockRectangle();
-                }
+                for (int row = 0; row < LevelAtlas.Height; row++)
+                    Marshal.Copy(atlas.Pixels, row * LevelAtlas.Width, rectangle.DataPointer + row * rectangle.Pitch, LevelAtlas.Width);
             }
-            catch
+            finally
             {
-                texture.Dispose();
-                throw;
+                texture.UnlockRectangle();
             }
+        }
+        catch
+        {
+            texture.Dispose();
+            throw;
+        }
 
-            Palette palette = null;
-            if (atlas.PaletteName != null)
-            {
-                var source = palettes[atlas.PaletteName];
-                var colors = source.GetProperty("colors").EnumerateArray().Select(value => Color.FromRgba(uint.Parse(value.GetString().AsSpan(1), NumberStyles.HexNumber, CultureInfo.InvariantCulture))).ToArray();
-                string hash = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(source.GetRawText())));
-                palette = engine.PrecachePalette("$level." + hash, colors, raiseExceptionIfNameAlreadyExists: false);
-            }
-            if (background)
-            {
-                engine.BackgroundTilemap?.Dispose();
-                engine.BackgroundTilemap = texture;
-                engine.BackgroundPalette = palette;
-            }
-            else
-            {
-                engine.ForegroundTilemap?.Dispose();
-                engine.ForegroundTilemap = texture;
-                engine.ForegroundPalette = palette;
-            }
+        Palette palette = null;
+        if (atlas.PaletteName != null)
+        {
+            var source = palettes[atlas.PaletteName];
+            var colors = source.GetProperty("colors").EnumerateArray().Select(value => Color.FromRgba(uint.Parse(value.GetString().AsSpan(1), NumberStyles.HexNumber, CultureInfo.InvariantCulture))).ToArray();
+            string hash = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(source.GetRawText())));
+            palette = engine.PrecachePalette("$level." + hash, colors, raiseExceptionIfNameAlreadyExists: false);
+        }
+        if (background)
+        {
+            engine.BackgroundTilemap?.Dispose();
+            engine.BackgroundTilemap = texture;
+            engine.BackgroundPalette = palette;
+        }
+        else
+        {
+            engine.ForegroundTilemap?.Dispose();
+            engine.ForegroundTilemap = texture;
+            engine.ForegroundPalette = palette;
+        }
     }
 
 }

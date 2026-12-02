@@ -8,17 +8,26 @@ namespace XSharp.Enemies.X2;
 [Serializable]
 internal sealed class PararoidS38ComponentMotion
 {
-    private byte subtype;
-    internal byte Subtype => subtype;
-    internal byte State { get; private set; }
-    internal Vector Origin { get; private set; }
+    internal byte Subtype
+    {
+        get;
+    }
+    internal byte State
+    {
+        get; private set;
+    }
+    internal Vector Origin
+    {
+        get; private set;
+    }
     internal NativeSpriteAnimation Animation { get; } = new();
 
     internal PararoidS38ComponentMotion(byte subtype, Vector origin)
     {
         // Adapter tag 84 distinguishes type 14/04 from decorative type 15/04.
-        if (subtype is not (2 or 4 or 6 or 8 or 0x84)) throw new ArgumentOutOfRangeException(nameof(subtype));
-        this.subtype = subtype;
+        if (subtype is not (2 or 4 or 6 or 8 or 0x84))
+            throw new ArgumentOutOfRangeException(nameof(subtype));
+        Subtype = subtype;
         Origin = origin;
         Set(InitialSelector);
     }
@@ -29,7 +38,8 @@ internal sealed class PararoidS38ComponentMotion
         Origin = delayedPosition.RoundToFloor() + (Origin - Origin.RoundToFloor());
         if (State == 0)
         {
-            if (chassisPoseChanged) State = chassisPose;
+            if (chassisPoseChanged)
+                State = chassisPose;
         }
         else
         {
@@ -42,15 +52,16 @@ internal sealed class PararoidS38ComponentMotion
                 10 => MovingSelector + 2,
                 _ => throw new InvalidOperationException("Unsupported chassis pose.")
             };
-            if (selector >= 0) Set(selector);
+            if (selector >= 0)
+                Set(selector);
             State = 0;
         }
         var scripts = Scripts;
         Animation.Advance(scripts.Table & 0xFF0000, scripts.Read);
     }
 
-    private int InitialSelector => subtype == 0x84 ? 4 : 0x19 + subtype / 2;
-    private int MovingSelector => subtype == 0x84 ? 1 : 0x0D + (subtype / 2 - 1) * 3;
+    private int InitialSelector => Subtype == 0x84 ? 4 : 0x19 + Subtype / 2;
+    private int MovingSelector => Subtype == 0x84 ? 1 : 0x0D + (Subtype / 2 - 1) * 3;
 
     private void Set(int selector)
     {
@@ -58,6 +69,6 @@ internal sealed class PararoidS38ComponentMotion
         Animation.Set(scripts.Table, selector, scripts.Read);
     }
 
-    private XSharp.Enemies.Common.OriginalAnimationMetadata Scripts => subtype == 0x84
+    private XSharp.Enemies.Common.OriginalAnimationMetadata Scripts => Subtype == 0x84
         ? PararoidS38CenterVisual.Data.Art.OriginalAnimation : PararoidS38Part.Data.Art.OriginalAnimation;
 }

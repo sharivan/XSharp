@@ -1,8 +1,8 @@
 using System;
 using System.Collections.Immutable;
 using XSharp.Engine.Content;
-using XSharp.Graphics;
 using XSharp.Engine.Menus;
+using XSharp.Graphics;
 
 namespace XSharp.Engine.Players;
 
@@ -38,8 +38,10 @@ public record PauseMenuProfile
             string.IsNullOrWhiteSpace(ResumeLabel))
             throw new ArgumentException("Invalid pause menu profile.");
         ExtensionSlide.Validate();
-        if (!Enum.IsDefined(NativeLayout)) throw new ArgumentException("Invalid native menu layout.");
-        if (ExtensionPages.IsDefault || ExtensionPages.Length > 32) throw new ArgumentException("Missing extension page collection.");
+        if (!Enum.IsDefined(NativeLayout))
+            throw new ArgumentException("Invalid native menu layout.");
+        if (ExtensionPages.IsDefault || ExtensionPages.Length > 32)
+            throw new ArgumentException("Missing extension page collection.");
         var names = new System.Collections.Generic.HashSet<string>(StringComparer.Ordinal) { "equipment", "zero" };
         foreach (var page in ExtensionPages)
         {
@@ -48,27 +50,41 @@ public record PauseMenuProfile
                 throw new ArgumentException("Invalid, reserved or duplicate pause extension page.");
         }
     }
-    public static PauseMenuProfile FromName(string name) => name?.Trim().ToLowerInvariant() switch
+    public static PauseMenuProfile FromName(string name)
     {
-        null or "" or "custom" => Custom,
-        "x1" => X1, "x2" => X2, "x3" => X3,
-        _ => throw new ArgumentException($"Unknown pause menu profile '{name}'.", nameof(name))
-    };
+        return name?.Trim().ToLowerInvariant() switch
+        {
+            null or "" or "custom" => Custom,
+            "x1" => X1,
+            "x2" => X2,
+            "x3" => X3,
+            _ => throw new ArgumentException($"Unknown pause menu profile '{name}'.", nameof(name))
+        };
+    }
 }
 
 public sealed record MegaManXPauseMenuProfile : PauseMenuProfile
 {
-    public MegaManXPauseMenuProfile() { Name = "x1"; }
+    public MegaManXPauseMenuProfile()
+    {
+        Name = "x1";
+    }
     public override OriginalGame? SourceGame => OriginalGame.X1;
 }
 public sealed record MegaManX2PauseMenuProfile : PauseMenuProfile
 {
-    public MegaManX2PauseMenuProfile() { Name = "x2"; }
+    public MegaManX2PauseMenuProfile()
+    {
+        Name = "x2";
+    }
     public override OriginalGame? SourceGame => OriginalGame.X2;
 }
 public sealed record MegaManX3PauseMenuProfile : PauseMenuProfile
 {
-    public MegaManX3PauseMenuProfile() { Name = "x3"; }
+    public MegaManX3PauseMenuProfile()
+    {
+        Name = "x3";
+    }
     public override OriginalGame? SourceGame => OriginalGame.X3;
     // USA ROM $00:C996..C9EC: move BG1 by three pixels, clamp at -$73, return to zero.
     public override PauseMenuPageSlide ExtensionSlide => new(115, 3);

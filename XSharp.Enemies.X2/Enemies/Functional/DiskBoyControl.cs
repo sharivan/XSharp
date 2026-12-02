@@ -9,27 +9,55 @@ namespace XSharp.Enemies.X2;
 internal sealed class DiskBoyControl : Entity
 {
     internal EntityReference<DiskBoy08> Body { get; private set; } = null!;
-    internal EntityReference<DiskBoyShield>? Shield { get; private set; }
+    internal EntityReference<DiskBoyShield>? Shield
+    {
+        get; private set;
+    }
     internal DiskBoyMotion Motion { get; private set; } = null!;
-    internal SnesObjectSlot Slot { get; private set; }
+    internal SnesObjectSlot Slot
+    {
+        get; private set;
+    }
     internal bool Initialize(DiskBoy08 body)
     {
-        Body=Engine.Entities.GetReferenceTo(body);
-        var dispatcher=X2EnemyFactories.EnsureDispatcher(Engine);
-        if(!dispatcher.AllocateLinkedEnemy(body,out var slot))return false;
-        Slot=slot;body.Origin=slot.ApplyFractions(body.Origin);
-        Motion=new(body.Origin,Engine.Player?.PixelOrigin.X.Floor()??body.Origin.X.Floor()-1);
-        var shield=dispatcher.SpawnDiskBoyShield(this);
-        if(shield==null){dispatcher.ReleaseEnemySlot(body);return false;}
-        Shield=Engine.Entities.GetReferenceTo(shield);return true;
+        Body = Engine.Entities.GetReferenceTo(body);
+        var dispatcher = X2EnemyFactories.EnsureDispatcher(Engine);
+        if (!dispatcher.AllocateLinkedEnemy(body, out var slot))
+            return false;
+        Slot = slot;
+        body.Origin = slot.ApplyFractions(body.Origin);
+        Motion = new(body.Origin, Engine.Player?.PixelOrigin.X.Floor() ?? body.Origin.X.Floor() - 1);
+        var shield = dispatcher.SpawnDiskBoyShield(this);
+        if (shield == null)
+        {
+            dispatcher.ReleaseEnemySlot(body);
+            return false;
+        }
+        Shield = Engine.Entities.GetReferenceTo(shield);
+        return true;
     }
-    internal void RemoveShield()=>Shield?.Target?.Kill();
+    internal void RemoveShield()
+    {
+        Shield?.Target?.Kill();
+    }
+
     protected override void OnSpawn()
-    {base.OnSpawn();CheckTouchingEntities=false;KillOnOffscreen=false;}
+    {
+        base.OnSpawn();
+        CheckTouchingEntities = false;
+        KillOnOffscreen = false;
+    }
     protected override void OnThink()
     {
         base.OnThink();
-        if(Body?.Target is not {Alive:true,MarkedToRemove:false}){RemoveShield();Kill();}
+        if (Body?.Target is not { Alive: true, MarkedToRemove: false })
+        {
+            RemoveShield();
+            Kill();
+        }
     }
-    protected override Box GetHitbox()=>Box.EMPTY_BOX;
+    protected override Box GetHitbox()
+    {
+        return Box.EMPTY_BOX;
+    }
 }

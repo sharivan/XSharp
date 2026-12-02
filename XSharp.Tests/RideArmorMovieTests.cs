@@ -17,7 +17,7 @@ public partial class RideArmorTests
         {
             var row = rows[i];
             int contacts = rows[i - 1].GetProperty("Contacts").GetInt32();
-            Keys held = (Keys)row.GetProperty("Input").GetInt32();
+            Keys held = (Keys) row.GetProperty("Input").GetInt32();
             // $80:9107 increments $0B9C once per gameplay update. Movie frame 373
             // holds this clock immediately after the igloo map rewrite.
             // This is declared reference assistance, not autonomous SNES lag emulation.
@@ -27,7 +27,7 @@ public partial class RideArmorTests
                 previous = held;
             }
             int frame = row.GetProperty("Frame").GetInt32();
-            Assert.True((int)c.State == row.GetProperty("State").GetInt32(), $"Frame {frame}: native state {row.GetProperty("State")}, actual {c.State}");
+            Assert.True((int) c.State == row.GetProperty("State").GetInt32(), $"Frame {frame}: native state {row.GetProperty("State")}, actual {c.State}");
             Assert.True(c.Animation.Frame == row.GetProperty("FrameIndex").GetInt32(), $"Frame {frame}: native pose {row.GetProperty("FrameIndex")}, actual {c.Animation.Frame}");
         }
     }

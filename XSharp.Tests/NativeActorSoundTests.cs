@@ -10,7 +10,8 @@ public partial class RideArmorTests
     [Fact]
     public void RideArmorControlEmitsOneNativeJumpCommandOnStateEntry()
     {
-        var c = Ready(); c.Step(Keys.JUMP, Keys.JUMP, true, false, false);
+        var c = Ready();
+        c.Step(Keys.JUMP, Keys.JUMP, true, false, false);
         // State changes defer their entry code to the next update in the native controller.
         Assert.Empty(c.SoundCommands);
         c.Step(Keys.JUMP, Keys.NONE, false, false, false);
@@ -33,22 +34,27 @@ public sealed class NativeActorSoundTests
         Assert.Equal(1, animation.ConsumeEventFlags());
         Assert.Equal(0x80, animation.Flags);
         Assert.Equal(0, animation.ConsumeEventFlags());
-        Assert.Equal(3, animation.Frame); Assert.Equal(4, animation.Remaining);
+        Assert.Equal(3, animation.Frame);
+        Assert.Equal(4, animation.Remaining);
     }
 
     [Theory]
-    [InlineData((byte)0)] [InlineData((byte)2)]
+    [InlineData((byte) 0)]
+    [InlineData((byte) 2)]
     public void AclandaBodyProjectileSoundsAtExpansionCompletionOnly(byte subtype)
     {
-        var control = new AclandaProjectileControl(); control.Initialize(subtype, (1000, 100), false, Vector.NULL_VECTOR);
+        var control = new AclandaProjectileControl();
+        control.Initialize(subtype, (1000, 100), false, Vector.NULL_VECTOR);
         int commands = 0;
         for (int i = 0; i < 80; i++)
         {
             byte previous = control.Routine;
-            var step = control.Step(true, 900, 0, (byte)i);
+            var step = control.Step(true, 900, 0, (byte) i);
             if (step.SoundCommand is { } command)
             {
-                Assert.Equal(0x2E, command); Assert.Equal(4, previous); Assert.Equal(6, control.Routine);
+                Assert.Equal(0x2E, command);
+                Assert.Equal(4, previous);
+                Assert.Equal(6, control.Routine);
                 commands++;
             }
         }
@@ -58,7 +64,9 @@ public sealed class NativeActorSoundTests
     [Fact]
     public void AclandaBallisticProjectileDoesNotEmitTheBodyExpansionCue()
     {
-        var control = new AclandaProjectileControl(); control.Initialize(4, (1000, 100), true, (4, -2));
-        for (int i = 0; i < 30; i++) Assert.Null(control.Step(true, 900, 0, (byte)i).SoundCommand);
+        var control = new AclandaProjectileControl();
+        control.Initialize(4, (1000, 100), true, (4, -2));
+        for (int i = 0; i < 30; i++)
+            Assert.Null(control.Step(true, 900, 0, (byte) i).SoundCommand);
     }
 }

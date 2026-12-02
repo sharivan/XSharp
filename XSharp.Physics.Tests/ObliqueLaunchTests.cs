@@ -28,7 +28,10 @@ public sealed class ObliqueLaunchTests
     }
 
     [Theory]
-    [InlineData(120, 0)] [InlineData(-120, 0)] [InlineData(80, -20)] [InlineData(-80, 40)]
+    [InlineData(120, 0)]
+    [InlineData(-120, 0)]
+    [InlineData(80, -20)]
+    [InlineData(-80, 40)]
     public void ExistingDigLabourStyleOverloadRetainsItsAnalyticTrajectory(int dx, int dy)
     {
         Vector origin = (20, -12), target = origin + new Vector(dx, dy);

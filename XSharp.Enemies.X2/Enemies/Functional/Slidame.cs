@@ -1,10 +1,10 @@
+using XSharp.Enemies.Common;
 using XSharp.Engine;
 using XSharp.Engine.Collision;
 using XSharp.Engine.Content;
 using XSharp.Engine.Entities;
 using XSharp.Engine.Games;
 using XSharp.Engine.Graphics;
-using XSharp.Enemies.Common;
 using XSharp.Math.Fixed;
 using XSharp.Math.Fixed.Geometry;
 
@@ -18,7 +18,10 @@ public sealed class Slidame : ContentEnemy
     private static readonly int[] RiseDistance = [278, 406, 462, 462, 558];
     private static readonly FixedSingle RiseSpeed = FixedSingle.FromSubpixels(0x02A0);
 
-    private enum Phase { Waiting, Rising, AtAnchor, Departing, Fractured, Parked, Restoring, Leaving }
+    private enum Phase
+    {
+        Waiting, Rising, AtAnchor, Departing, Fractured, Parked, Restoring, Leaving
+    }
     private static readonly int[] LeaveHeights = [528, 592, 656, 672, 736];
 
     // $06:BB59, indexed by (the next random byte & $3C) / 4.
@@ -43,7 +46,10 @@ public sealed class Slidame : ContentEnemy
     private bool? nativeExit;
     private EntityReference<SlidameSideDevice>? left;
     private EntityReference<SlidameSideDevice>? right;
-    internal bool SidesReady { get; private set; }
+    internal bool SidesReady
+    {
+        get; private set;
+    }
     internal int Variant => Subtype < RiseDistance.Length ? Subtype : 0;
     internal bool EncounterActive => phase == Phase.AtAnchor && !MarkedToRemove;
     internal bool RestoringTerrain => phase == Phase.Restoring;
@@ -53,7 +59,10 @@ public sealed class Slidame : ContentEnemy
     private bool UsesNativeExit => nativeExit ??= SlidameTerrain.UsesNativeExit(Engine, Subtype,
         (anchorX, anchorY + RiseDistance[Variant]));
 
-    public static EnemyDefinition Data { get; } = new(typeof(Slidame),
+    public static EnemyDefinition Data
+    {
+        get;
+    } = new(typeof(Slidame),
         new(EnemyMotion.Fly, EnemyAttack.None, EnemyDefense.Normal, Health: 1, Damage: 2,
             Speed: 2.625, Range: 96, Period: 1, Active: 1, JumpSpeed: 0, ShotSpeed: 1, Solid: true),
         nativeAnimation: true);
@@ -101,7 +110,8 @@ public sealed class Slidame : ContentEnemy
         if (phase == Phase.AtAnchor)
         {
             AdvanceEncounter();
-            if (UsesNativeExit) TryBeginTerrainReset();
+            if (UsesNativeExit)
+                TryBeginTerrainReset();
             return;
         }
         if (phase == Phase.Fractured)
@@ -113,7 +123,8 @@ public sealed class Slidame : ContentEnemy
         {
             if (!UsesNativeExit)
             {
-                if (!InDepartureWindow()) Kill();
+                if (!InDepartureWindow())
+                    Kill();
                 return;
             }
             if (!InNativeRemovalWindow())
@@ -141,7 +152,8 @@ public sealed class Slidame : ContentEnemy
 
         // $01:AEFA checks strict integer-coordinate bounds and arms the next update.
         Vector delta = player.PixelOrigin - PixelOrigin;
-        if (delta.X.Abs >= 96 || delta.Y.Abs >= 64) return;
+        if (delta.X.Abs >= 96 || delta.Y.Abs >= 64)
+            return;
         phase = Phase.Rising;
         // The encounter can rise above the ordinary sprite culling area.
         restoreOffscreenCull = KillOnOffscreen;
@@ -156,31 +168,39 @@ public sealed class Slidame : ContentEnemy
             return;
         bool rose = phase == Phase.Rising && Velocity.Y == -RiseSpeed;
         base.DoPhysics();
-        if (!rose || System.Math.Abs(Origin.Y.Floor() - anchorY.Floor()) >= 4) return;
+        if (!rose || System.Math.Abs(Origin.Y.Floor() - anchorY.Floor()) >= 4)
+            return;
 
         // $01:AF6B clears both fractional bytes after the post-motion tolerance check.
         Origin = (Origin.X.Floor(), anchorY);
         phase = Phase.AtAnchor;
         CurrentAnimationName = "Idle";
-        if (Engine.Entities.Count > Consts.MAX_ENTITIES - 2) { Kill(); return; }
+        if (Engine.Entities.Count > Consts.MAX_ENTITIES - 2)
+        {
+            Kill();
+            return;
+        }
         left = SpawnSide(false);
         right = SpawnSide(true);
     }
 
     protected override void OnDeath()
     {
-        if (restoreOffscreenCull) KillOnOffscreen = true;
+        if (restoreOffscreenCull)
+            KillOnOffscreen = true;
         base.OnDeath();
     }
 
     protected override bool OnBreak()
     {
-        if (Fractured) return false;
+        if (Fractured)
+            return false;
         bool anchored = phase == Phase.AtAnchor;
         phase = Phase.Fractured;
         fractureFrame = Engine.FrameCounter;
         HideBody();
-        if (Health != 0) Health = 0;
+        if (Health != 0)
+            Health = 0;
         EmitDestruction(Origin, Direction, device: false, anchored: anchored);
         return false;
     }
@@ -249,14 +269,17 @@ public sealed class Slidame : ContentEnemy
     }
 
     private static Player? ContactPlayer()
-        => Engine.Player is { Alive: true, Dying: false, NoClip: false, Teleporting: false, PlayerSpawning: false } player
-            ? player : null;
+    {
+        return Engine.Player is { Alive: true, Dying: false, NoClip: false, Teleporting: false, PlayerSpawning: false } player
+                ? player : null;
+    }
 
     private static void ApplyCrush(Player? player, Direction contacts, bool leftStopped, bool rightStopped)
     {
         // $01:ADB0..ADEF consumes the horizontal contacts once per update.
         if (player == null || !SlidameFieldContact.Crushes(contacts,
-            player.OnLadderOnly || player.TopLadderClimbing || player.TopLadderDescending, leftStopped, rightStopped)) return;
+            player.OnLadderOnly || player.TopLadderClimbing || player.TopLadderDescending, leftStopped, rightStopped))
+            return;
 
         // $08:DBE4 applies the damage directly, bypassing ordinary hit invulnerability.
         int damage = Engine.PlayerArmorParts.HasFlag(ArmorParts.Body) ? 48 : 50;
@@ -266,8 +289,10 @@ public sealed class Slidame : ContentEnemy
     private void AdvanceFracturedEncounter()
     {
         bool dismantling = AdvanceTeardownFields(Engine.FrameCounter == fractureFrame);
-        if (UsesNativeExit) TryBeginTerrainReset();
-        else if (!dismantling && OutsideEncounterWindow()) Kill();
+        if (UsesNativeExit)
+            TryBeginTerrainReset();
+        else if (!dismantling && OutsideEncounterWindow())
+            Kill();
     }
 
     private bool AdvanceTeardownFields(bool firstUpdate)
@@ -296,15 +321,17 @@ public sealed class Slidame : ContentEnemy
 
     private bool OutsideEncounterWindow()
     {
-        if (Engine.Camera is not {} camera || Engine.Player is not {} target) return false;
+        if (Engine.Camera is not { } camera || Engine.Player is not { } target)
+            return false;
         int height = LeaveHeights[Variant];
-        return unchecked((ushort)(anchorX.Floor() - camera.Left.Floor() + 128)) >= 512
-            || unchecked((ushort)(anchorY.Floor() - target.PixelOrigin.Y.Floor() + height)) >= 224 + height * 2;
+        return unchecked((ushort) (anchorX.Floor() - camera.Left.Floor() + 128)) >= 512
+            || unchecked((ushort) (anchorY.Floor() - target.PixelOrigin.Y.Floor() + height)) >= 224 + height * 2;
     }
 
     private void TryBeginTerrainReset()
     {
-        if (!OutsideEncounterWindow()) return;
+        if (!OutsideEncounterWindow())
+            return;
         phase = Phase.Restoring;
         departureProgress = 0;
         HideBody();
@@ -331,7 +358,7 @@ public sealed class Slidame : ContentEnemy
                 left?.Target?.RemoveFields();
                 right?.Target?.RemoveFields();
             }
-            if (!SlidameTerrain.RestoreNextGroup(Engine, Variant, (int)departureProgress))
+            if (!SlidameTerrain.RestoreNextGroup(Engine, Variant, (int) departureProgress))
             {
                 phase = Phase.Leaving;
                 return;
@@ -348,14 +375,16 @@ public sealed class Slidame : ContentEnemy
 
     private bool InNativeRemovalWindow()
     {
-        if (Engine.Camera is not {} camera) return true;
-        return unchecked((ushort)(PixelOrigin.X.Floor() - camera.Left.Floor() + 64)) < 384
-            && unchecked((ushort)(PixelOrigin.Y.Floor() - camera.Top.Floor() + 64)) < 352;
+        if (Engine.Camera is not { } camera)
+            return true;
+        return unchecked((ushort) (PixelOrigin.X.Floor() - camera.Left.Floor() + 64)) < 384
+            && unchecked((ushort) (PixelOrigin.Y.Floor() - camera.Top.Floor() + 64)) < 352;
     }
 
     private bool InDepartureWindow()
     {
-        if (Engine.Camera == null) return true;
+        if (Engine.Camera == null)
+            return true;
         Vector relative = Origin - (Engine.Camera.Left.Floor(), Engine.Camera.Top.Floor());
         return relative.X >= -64 && relative.X < 320 && relative.Y >= -64 && relative.Y < 288;
     }
@@ -363,6 +392,8 @@ public sealed class Slidame : ContentEnemy
     // Phase 06 does not call the motion helper. The 8.8 rise velocity is still
     // stored and later consulted by the stage departure path.
     protected override Vector IntegratePhysicsVelocity(bool landed, bool blockedUp)
-        => phase is Phase.AtAnchor or Phase.Fractured || MarkedToRemove || phase == Phase.Departing && Engine.FrameCounter == departureProgress
-            ? Vector.NULL_VECTOR : base.IntegratePhysicsVelocity(landed, blockedUp);
+    {
+        return phase is Phase.AtAnchor or Phase.Fractured || MarkedToRemove || phase == Phase.Departing && Engine.FrameCounter == departureProgress
+                ? Vector.NULL_VECTOR : base.IntegratePhysicsVelocity(landed, blockedUp);
+    }
 }

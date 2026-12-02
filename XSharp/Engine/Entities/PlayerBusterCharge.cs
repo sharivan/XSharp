@@ -27,26 +27,35 @@ public partial class Player
 
     private void UpdateNativeBusterInput()
     {
-        if(Engine.NativeHyperChargeSelected){UpdateHyperChargeInput();return;}
+        if (Engine.NativeHyperChargeSelected)
+        {
+            UpdateHyperChargeInput();
+            return;
+        }
         bool canFire = !TakingDamage && !InputLocked && !spawning && shots < Engine.PlayerBuster.MaximumShots &&
             !PreLadderClimbing && !TopLadderClimbing && !TopLadderDescending;
         var result = NativeCharge.Step(PressingShot || PressedShot, PressedShot,
             shootingCharged || TakingDamage || InputLocked, canFire, HasNativeArmUpgrade, NativeArmFiring.Active,
-            unchecked((byte)Engine.FrameCounter));
+            unchecked((byte) Engine.FrameCounter));
         charging = NativeCharge.Charging;
         chargingFrameCounter = NativeCharge.Snapshot.Counter;
-        if (result.StartSound) Engine.StartNativeChargeSound(NativeChargeGame);
-        if (result.StopSound) Engine.StopNativeChargeSound(NativeChargeGame);
-        if (result.StoredSound) Engine.PlayNativeSound(NativeChargeGame,7,"Stored arm charge","Player",channelIndex:2);
+        if (result.StartSound)
+            Engine.StartNativeChargeSound(NativeChargeGame);
+        if (result.StopSound)
+            Engine.StopNativeChargeSound(NativeChargeGame);
+        if (result.StoredSound)
+            Engine.PlayNativeSound(NativeChargeGame, 7, "Stored arm charge", "Player", channelIndex: 2);
         if (result.ArmRequest != 0)
         {
-            if (OnLadderOnly) EmitNativeArmShot(result.ArmRequest == 2, 84);
+            if (OnLadderOnly)
+                EmitNativeArmShot(result.ArmRequest == 2, 84);
             else if (WallSliding)
             {
                 // X2 $08:BD9A and X3 $04:ADEB classify wall states separately
                 // from ground/air charge poses. Keep wall support and use the
                 // wall firing request rather than entering the airborne script.
-                Shooting = true; shotFrameCounter = 0;
+                Shooting = true;
+                shotFrameCounter = 0;
                 RefreshAnimation();
                 EmitNativeArmShot(result.ArmRequest == 2, NativeArmGunImage.Value);
             }
@@ -54,54 +63,77 @@ public partial class Player
             {
                 bool air = !(Landed || Standing || Walking || Dashing || AirDashing || RecoveringAirDash);
                 NativeArmFiring.Begin(result.ArmRequest == 2, air);
-                armorAirDashControl?.Cancel(); armorAirDashMotionPrepared = false;
+                armorAirDashControl?.Cancel();
+                armorAirDashMotionPrepared = false;
             }
         }
-        if (NativeArmFiring.Active) AdvanceNativeArmFiring();
+        if (NativeArmFiring.Active)
+            AdvanceNativeArmFiring();
         if (result.Shot is { } shot)
         {
-            Shooting = true; shotFrameCounter = 0;
+            Shooting = true;
+            shotFrameCounter = 0;
             if (OnLadderOnly)
             {
                 Velocity = XSharp.Math.Fixed.Geometry.Vector.NULL_VECTOR;
-                if (PressingLeft) Direction = Direction.LEFT;
-                else if (PressingRight) Direction = Direction.RIGHT;
+                if (PressingLeft)
+                    Direction = Direction.LEFT;
+                else if (PressingRight)
+                    Direction = Direction.RIGHT;
                 RefreshAnimation();
             }
-            else if (Standing || PreWalking) RefreshStandingShotAnimation();
-            else RefreshAnimation();
-            if (shot == PlayerWeaponKind.Lemon) ShootLemon();
+            else if (Standing || PreWalking)
+                RefreshStandingShotAnimation();
+            else
+                RefreshAnimation();
+            if (shot == PlayerWeaponKind.Lemon)
+                ShootLemon();
             else
             {
                 shootingCharged = true;
-                if (shot == PlayerWeaponKind.SemiCharged) ShootSemiCharged();
-                else ShootCharged();
+                if (shot == PlayerWeaponKind.SemiCharged)
+                    ShootSemiCharged();
+                else
+                    ShootCharged();
             }
         }
         if (Shooting && ++shotFrameCounter > Consts.SHOT_DURATION)
         {
-            Shooting = false; RefreshAnimation();
+            Shooting = false;
+            RefreshAnimation();
         }
     }
 
     private void UpdateNativeChargeEffects()
     {
-        if(Engine.NativeHyperChargeSelected){UpdateHyperChargeEffects();return;}
+        if (Engine.NativeHyperChargeSelected)
+        {
+            UpdateHyperChargeEffects();
+            return;
+        }
         var state = NativeBusterChargeState;
         if (state.PaletteLevel == 0)
         {
             PaletteName = Engine.NormalPlayerPalette;
-            ChargingEffect?.KillOnNextFrame(); chargingEffect = null;
+            ChargingEffect?.KillOnNextFrame();
+            chargingEffect = null;
             return;
         }
         PaletteName = !NativeCharge.HighlightPalette ? Engine.NormalPlayerPalette :
-            NativeCharge.PlayerPaletteLevel switch { 4 => "chargeLevel4Palette", 2 => "chargeLevel2Palette", _ => "chargeLevel1Palette" };
+            NativeCharge.PlayerPaletteLevel switch
+            {
+                4 => "chargeLevel4Palette",
+                2 => "chargeLevel2Palette",
+                _ => "chargeLevel1Palette"
+            };
         if (state.Phase < 4)
         {
-            ChargingEffect?.KillOnNextFrame(); chargingEffect = null;
+            ChargingEffect?.KillOnNextFrame();
+            chargingEffect = null;
             return;
         }
-        if (ChargingEffect == null) chargingEffect = Engine.StartChargingEffect(this);
+        if (ChargingEffect == null)
+            chargingEffect = Engine.StartChargingEffect(this);
         ChargingEffect?.UpdateNativePresentation();
     }
 }

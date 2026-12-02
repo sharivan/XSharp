@@ -20,28 +20,44 @@ public sealed class X3ArmorCapsulePulseControl
     /// <summary>Native13:C313..C32F initialization, after the20-update warmup.</summary>
     public void Reset()
     {
-        growthStage = 1; particleRemaining = growthRemaining = 8;
-        palettePeriod = paletteRemaining = 8; paletteCycleRemaining = 3; paletteFrame = 0;
+        growthStage = 1;
+        particleRemaining = growthRemaining = 8;
+        palettePeriod = paletteRemaining = 8;
+        paletteCycleRemaining = 3;
+        paletteFrame = 0;
     }
 
     /// <summary>Advance13:C46F once. A failed allocation terminates this burst
     /// before consuming RNG. Successful attempts consume exactly one random word.</summary>
     public IReadOnlyList<Particle> AdvanceParticles(bool receding, Func<bool> tryAllocate, Func<ushort> randomWord)
     {
-        ArgumentNullException.ThrowIfNull(tryAllocate); ArgumentNullException.ThrowIfNull(randomWord);
-        if (--particleRemaining != 0) return Array.Empty<Particle>();
+        ArgumentNullException.ThrowIfNull(tryAllocate);
+        ArgumentNullException.ThrowIfNull(randomWord);
+        if (--particleRemaining != 0)
+            return Array.Empty<Particle>();
         // Reload from the previous growth stage BEFORE changing it.
-        particleRemaining = (byte)(9 - growthStage);
+        particleRemaining = (byte) (9 - growthStage);
         if (--growthRemaining == 0)
         {
-            if (receding) { if (growthStage != 1) growthStage--; growthRemaining = 1; }
-            else { if (growthStage != 7) growthStage++; growthRemaining = 3; }
+            if (receding)
+            {
+                if (growthStage != 1)
+                    growthStage--;
+                growthRemaining = 1;
+            }
+            else
+            {
+                if (growthStage != 7)
+                    growthStage++;
+                growthRemaining = 3;
+            }
         }
         var result = new List<Particle>(4);
         // LDY #3 followed by DEY/BPL emits up to FOUR particles.
         for (int index = 0; index < 4; index++)
         {
-            if (!tryAllocate()) break;
+            if (!tryAllocate())
+                break;
             result.Add(new((randomWord() & 31) - 16, -24, growthStage));
         }
         return result;
@@ -51,17 +67,23 @@ public sealed class X3ArmorCapsulePulseControl
     /// not an RGB tint; its source colors must be extracted by the asset pipeline.</summary>
     public ushort? AdvancePalette(bool receding, bool enhanced)
     {
-        if (--paletteRemaining != 0) return null;
+        if (--paletteRemaining != 0)
+            return null;
         // The next interval uses the old period even when this step changes it.
         paletteRemaining = palettePeriod;
         if (--paletteCycleRemaining == 0)
         {
             paletteCycleRemaining = 3;
-            if (receding) { if (palettePeriod != 8) palettePeriod++; }
-            else if (palettePeriod != 1) palettePeriod--;
+            if (receding)
+            {
+                if (palettePeriod != 8)
+                    palettePeriod++;
+            }
+            else if (palettePeriod != 1)
+                palettePeriod--;
         }
-        paletteFrame = (byte)((paletteFrame + 1) & 3);
-        return (ushort)((enhanced ? 0xD6 : 0x162) + paletteFrame * 2);
+        paletteFrame = (byte) ((paletteFrame + 1) & 3);
+        return (ushort) ((enhanced ? 0xD6 : 0x162) + paletteFrame * 2);
     }
 
     public void Restore(State state)
@@ -70,8 +92,12 @@ public sealed class X3ArmorCapsulePulseControl
             state.GrowthRemaining is < 1 or > 8 || state.PalettePeriod is < 1 or > 8 ||
             state.PaletteRemaining is < 1 or > 8 || state.PaletteCycleRemaining is < 1 or > 3 || state.PaletteFrame > 3)
             throw new ArgumentException("Invalid native X3 capsule pulse state.", nameof(state));
-        growthStage = state.GrowthStage; particleRemaining = state.ParticleRemaining; growthRemaining = state.GrowthRemaining;
-        palettePeriod = state.PalettePeriod; paletteRemaining = state.PaletteRemaining;
-        paletteCycleRemaining = state.PaletteCycleRemaining; paletteFrame = state.PaletteFrame;
+        growthStage = state.GrowthStage;
+        particleRemaining = state.ParticleRemaining;
+        growthRemaining = state.GrowthRemaining;
+        palettePeriod = state.PalettePeriod;
+        paletteRemaining = state.PaletteRemaining;
+        paletteCycleRemaining = state.PaletteCycleRemaining;
+        paletteFrame = state.PaletteFrame;
     }
 }

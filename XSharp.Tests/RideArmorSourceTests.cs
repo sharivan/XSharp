@@ -31,7 +31,8 @@ public class RideArmorSourceTests
         {
             var metadata = OriginalObjectAnimationData.Load(type);
             Assert.Equal(rom.Sha1, metadata.RomSha1);
-            foreach (var segment in metadata.Segments) Assert.Equal(rom.Read(segment.Address, segment.Bytes.Length), segment.Bytes);
+            foreach (var segment in metadata.Segments)
+                Assert.Equal(rom.Read(segment.Address, segment.Bytes.Length), segment.Bytes);
         }
         foreach (var definition in new[] { XSharp.Enemies.X1.ArmorSoldier.Data, XSharp.Enemies.X1.ArmorSoldierPilot.Data, XSharp.Enemies.X1.ArmorSoldierExplosion.Data })
             foreach (var segment in definition.Art.OriginalAnimation.Segments)
@@ -47,7 +48,8 @@ public class RideArmorSourceTests
         foreach (int frame in new[] { 4, 5 })
         {
             var retained = X1DynamicSpriteTiles.ForFrame(rom, 0x85A8A5, frame);
-            for (int tile = 0; tile < retained.Length; tile++) Assert.Equal(punchTiles[tile], retained[tile]);
+            for (int tile = 0; tile < retained.Length; tile++)
+                Assert.Equal(punchTiles[tile], retained[tile]);
         }
         Assert.NotEqual(tiles[0], punchTiles[0]);
     }

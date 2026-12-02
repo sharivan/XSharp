@@ -1,10 +1,10 @@
 # Active armor investigation and requested follow-ups
 
-The full armor goal is paused at the user's request on2026-11-28. This is an ordering/evidence record, not a
+The full armor goal was resumed by the user on2026-12-02. This is an ordering/evidence record, not a
 claim that the original-game parity work has been completed. Keep each validated
 milestone committed and merged locally; do not push. Preserve local launch edits.
 
-## Paused capsule overlay integration
+## Capsule overlay integration: pause checkpoint and resumption
 
 The last validated master milestone is `c74d5cb2` (complete native X3 capsule
 presentation assets, extractor and source-table correction). Pending integration
@@ -26,8 +26,15 @@ rendered-scene comparison or complete world capsule is claimed by this WIP.
 The smoke uses `--asset-package=<XSharp.Assets.X3.dll>` with a packaged level;
 all four overlays must be declared during the level's precache callback.
 
-Do not resume implementation automatically while the goal is paused. The user's
-unrelated Sandbox launch settings remain uncommitted and must be preserved.
+On2026-12-02 the user explicitly resumed implementation and requested integration
+with the newer master. The walking-resume test probe now uses the public
+`WalkingResumeUpdatesRemaining` property; all eight previously broken cases pass.
+Master was merged into the armor branch, preserving the refactored smoke host
+and reapplying its capsule precache/dispatch hooks. The combined physics, I/O,
+equipment, profiles and capsule group passes785 cases. The known host binary
+serialization failure remains the next capsule repair; passing these focused
+tests does not certify that host round trip. Sandbox launch settings are now
+committed on master and must continue to be preserved.
 
 Recent runtime follow-ups are merged locally: controller hotplug, cancelled
 permanent-item spawning, session-wide heart/reserve inventory, Gator platform

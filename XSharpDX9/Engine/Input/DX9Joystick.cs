@@ -32,7 +32,10 @@ public class DX9Joystick(Joystick joystick) : IJoystick
 
     public void Poll()
     {
-        try { joystick.Poll(); }
+        try
+        {
+            joystick.Poll();
+        }
         catch (SharpDX.SharpDXException error) when (error.ResultCode == ResultCode.InputLost || error.ResultCode == ResultCode.NotAcquired)
         {
             joystick.Acquire();

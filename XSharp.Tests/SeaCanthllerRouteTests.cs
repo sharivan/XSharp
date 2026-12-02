@@ -1,7 +1,7 @@
 using System.Globalization;
 using System.Security.Cryptography;
-using XSharp.Engine;
 using XSharp.Enemies.X2;
+using XSharp.Engine;
 using XSharp.Math.Fixed;
 using XSharp.Math.Fixed.Geometry;
 using XSharp.MegaEDX;
@@ -17,12 +17,12 @@ public sealed class SeaCanthllerRouteTests
         using var bytes = new MemoryStream();
         using var writer = new BinaryWriter(bytes);
         foreach (int speed in new[] { 32, 128, 256, 384, 512, 768 })
-        for (int heading = 0; heading < 512; heading += 4)
-        {
-            var velocity = X2Cx4Geometry.Velocity(heading, speed);
-            writer.Write((short)(velocity.X.RawValue >> 8));
-            writer.Write((short)(-(velocity.Y.RawValue >> 8)));
-        }
+            for (int heading = 0; heading < 512; heading += 4)
+            {
+                var velocity = X2Cx4Geometry.Velocity(heading, speed);
+                writer.Write((short) (velocity.X.RawValue >> 8));
+                writer.Write((short) (-(velocity.Y.RawValue >> 8)));
+            }
         Assert.Equal("2AE818D7F7489D6685F447921C6842FEFC6869BB082839C86BEDE137AFD1824B",
             Convert.ToHexString(SHA256.HashData(bytes.ToArray())));
     }
@@ -42,7 +42,7 @@ public sealed class SeaCanthllerRouteTests
             if (updates == 0)
                 BeginExit(route, values[3], FromSubpixels(values[4], values[5]), FromSubpixels(values[6], values[7]));
 
-            rng.UpdateSeed((ushort)values[2]);
+            rng.UpdateSeed((ushort) values[2]);
             int draws = 0;
             var result = route.Advance(0, values[1], () =>
             {
@@ -53,8 +53,8 @@ public sealed class SeaCanthllerRouteTests
             var expected = (FromSubpixels(values[8], values[9]), FromSubpixels(values[10], values[11]));
             Assert.True(expected == (route.Origin, route.Velocity), $"Body motion at movie frame {frame}.");
             Assert.Equal(values[12], result.Sound);
-            Assert.Equal(values[13] < 0 ? (Vector?)null : (new Vector(values[13], values[14])), result.Trail);
-            Assert.Equal(values[17] < 0 ? (SeaCanthllerRoute.GateMove?)null : new(2, values[15] - 904, values[16] - 1352), result.Gate);
+            Assert.Equal(values[13] < 0 ? (Vector?) null : (new Vector(values[13], values[14])), result.Trail);
+            Assert.Equal(values[17] < 0 ? (SeaCanthllerRoute.GateMove?) null : new(2, values[15] - 904, values[16] - 1352), result.Gate);
             Assert.Equal(values[18] == 1, route.Removed);
             Assert.Equal((values[12] == 0 ? 0 : 1) + (values[13] < 0 ? 0 : 2) + 3 * values[19], draws);
             SeaCanthllerRoute.HealthDrop[] drops = fields[20].Split(';', StringSplitOptions.RemoveEmptyEntries).Select(field =>
@@ -63,9 +63,12 @@ public sealed class SeaCanthllerRouteTests
                 return new SeaCanthllerRoute.HealthDrop(new Vector(int.Parse(parts[0]), int.Parse(parts[1])), parts[2] == "1");
             }).ToArray();
             Assert.Equal(drops, result.Drops ?? []);
-            if (result.Sound != 0) sounds++;
-            if (result.Trail != null) effects++;
-            if (result.Gate != null) gateWrites++;
+            if (result.Sound != 0)
+                sounds++;
+            if (result.Trail != null)
+                effects++;
+            if (result.Gate != null)
+                gateWrites++;
             updates++;
         }
         Assert.Equal((242, 14, 29, 1), (updates, sounds, effects, gateWrites));
@@ -106,13 +109,16 @@ public sealed class SeaCanthllerRouteTests
             else
             {
                 Assert.Equal(0, result.Sound);
-                Assert.Equal(offset == 113 ? new SeaCanthllerRoute.GateMove(2, 208, 0) : (SeaCanthllerRoute.GateMove?)null, result.Gate);
+                Assert.Equal(offset == 113 ? new SeaCanthllerRoute.GateMove(2, 208, 0) : (SeaCanthllerRoute.GateMove?) null, result.Gate);
             }
             Assert.Equal(offset == 113, route.Removed);
         }
     }
 
-    private static Vector FromSubpixels(int x, int y) => new(FixedSingle.FromSubpixels(x), FixedSingle.FromSubpixels(y));
+    private static Vector FromSubpixels(int x, int y)
+    {
+        return new(FixedSingle.FromSubpixels(x), FixedSingle.FromSubpixels(y));
+    }
 
     private static void BeginExit(SeaCanthllerRoute route, int cursor, Vector origin, Vector velocity)
     {
@@ -130,8 +136,8 @@ public sealed class SeaCanthllerRouteTests
         using var bytes = new MemoryStream();
         using var writer = new BinaryWriter(bytes);
         foreach (int dx in new[] { 256, 512 })
-        for (int up = -256; up <= 255; up++)
-            writer.Write((short)X2Cx4Geometry.Heading(dx, up));
+            for (int up = -256; up <= 255; up++)
+                writer.Write((short) X2Cx4Geometry.Heading(dx, up));
         Assert.Equal("D1C4DF6BC9ABE11BA9091045258114C7C9FFD12EC52C25DD40FFA555195F45DC",
             Convert.ToHexString(SHA256.HashData(bytes.ToArray())));
         Assert.Equal(18, X2Cx4Geometry.Heading(125, 30));
@@ -154,26 +160,28 @@ public sealed class SeaCanthllerRouteTests
             Assert.Equal(values[4], route.AttackCooldown);
             // Linked-child updates and the rest of the stage contribute these
             // inputs in the original dispatcher between body updates.
-            route.Attack = (byte)values[3];
+            route.Attack = (byte) values[3];
             int rand = 5;
             var update = route.Advance(values[2], values[1], () =>
             {
                 Assert.True(rand <= 6 && values[rand] >= 0, $"Unexpected RNG draw at {bodyFrame}.");
-                return (ushort)values[rand++];
+                return (ushort) values[rand++];
             }, broken: false);
             Assert.True(rand == 7 || values[rand] < 0, $"Missing RNG draw at {bodyFrame}.");
             var expected = (values[7], values[8], values[9], values[10], values[11], values[12], values[13], values[14]);
             var actual = (route.Origin.X.RawValue >> 8, route.Origin.Y.RawValue >> 8,
                 route.Velocity.X.RawValue >> 8, route.Velocity.Y.RawValue >> 8,
-                route.Cursor, route.Heading, route.NextMagnitude, (int)update.Sound);
+                route.Cursor, route.Heading, route.NextMagnitude, (int) update.Sound);
             Assert.True(expected == actual, $"Body at native frame {bodyFrame}: expected {expected}, observed {actual}.");
             if (values[17] == 4)
             {
                 Assert.Equal(new SeaCanthllerRoute.GateMove(0, values[15] - 296, values[16] - 1160), update.Gate);
                 gateCalls++;
             }
-            else Assert.Null(update.Gate);
-            if (update.Sound == 0x70) waypoints++;
+            else
+                Assert.Null(update.Gate);
+            if (update.Sound == 0x70)
+                waypoints++;
             count++;
         }
         Assert.Equal(2348, count);

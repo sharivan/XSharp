@@ -43,7 +43,8 @@ internal static class SandboxSelectionSmoke
         SelectStage(owner, OriginalGame.X3, 0, 0);
         Require(engine.CurrentGame == OriginalGame.X3 && engine.CurrentStage == 0 && engine.CurrentCheckpoint?.Point == 0,
             "The X3 stage did not load.");
-        for (int i = 0; i < 8; i++) BaseEngine.RunSingleFrame();
+        for (int i = 0; i < 8; i++)
+            BaseEngine.RunSingleFrame();
         Require(ReferenceEquals(originalSession, engine.GameManager.Context), "Stage selection replaced the sandbox session.");
 
         previous = engine.CurrentLevelDefinition;
@@ -60,9 +61,18 @@ internal static class SandboxSelectionSmoke
         });
         Require(engine.CurrentLevelDefinition == previous && engine.Player == originalPlayer,
             "A rejected checkpoint changed the running level.");
-        Console.WriteLine(JsonSerializer.Serialize(new { levelSelector = true, installedLevels = 41, externalPackage = true,
-            cancelledWithoutAdvancing = true, switchedGames = true, switchedCheckpoints = true,
-            sessionPreserved = true, invalidSelectionKeptLevel = true, invalidPackageReported = true }));
+        Console.WriteLine(JsonSerializer.Serialize(new
+        {
+            levelSelector = true,
+            installedLevels = 41,
+            externalPackage = true,
+            cancelledWithoutAdvancing = true,
+            switchedGames = true,
+            switchedCheckpoints = true,
+            sessionPreserved = true,
+            invalidSelectionKeptLevel = true,
+            invalidPackageReported = true
+        }));
         return 0;
     }
 
@@ -124,9 +134,13 @@ internal static class SandboxSelectionSmoke
         timer.Tick += (_, _) =>
         {
             var dialog = Application.OpenForms.OfType<LevelSelectionDialog>().FirstOrDefault();
-            if (dialog == null) return;
+            if (dialog == null)
+                return;
             timer.Stop();
-            try { exercise(dialog); }
+            try
+            {
+                exercise(dialog);
+            }
             catch (Exception exception)
             {
                 failure = exception;
@@ -136,23 +150,27 @@ internal static class SandboxSelectionSmoke
         };
         timer.Start();
         Require(PostMessage(owner.Handle, byShortcut ? 0x100u : 0x112u,
-            byShortcut ? (int)System.Windows.Forms.Keys.F8 : 0x1D10, 0), "Failed to dispatch the selector action.");
+            byShortcut ? (int) System.Windows.Forms.Keys.F8 : 0x1D10, 0), "Failed to dispatch the selector action.");
         var elapsed = Stopwatch.StartNew();
         while (!handled && elapsed.Elapsed < TimeSpan.FromSeconds(5))
         {
             Application.DoEvents();
             Thread.Sleep(1);
         }
-        if (failure != null) throw failure;
+        if (failure != null)
+            throw failure;
         Require(handled, "The Windows message did not open the level selector.");
     }
 
-    private static T Control<T>(Form dialog, string name) where T : Control =>
-        (T)dialog.Controls.Find(name, searchAllChildren: true).Single();
+    private static T Control<T>(Form dialog, string name) where T : Control
+    {
+        return (T) dialog.Controls.Find(name, searchAllChildren: true).Single();
+    }
 
     private static void Require(bool condition, string message)
     {
-        if (!condition) throw new InvalidOperationException(message);
+        if (!condition)
+            throw new InvalidOperationException(message);
     }
 
     [DllImport("user32.dll")]

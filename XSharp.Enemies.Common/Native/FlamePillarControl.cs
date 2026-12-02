@@ -3,7 +3,10 @@ using XSharp.Math.Fixed.Geometry;
 
 namespace XSharp.Enemies.Common.Native;
 
-public enum FlamePillarPhase { Waiting, Rising, Returning }
+public enum FlamePillarPhase
+{
+    Waiting, Rising, Returning
+}
 
 public readonly record struct FlamePillarStep(byte? SoundCommand, byte? TerrainPatch,
     bool ResetAnimation, bool AdvanceAnimation);
@@ -13,13 +16,34 @@ public readonly record struct FlamePillarStep(byte? SoundCommand, byte? TerrainP
 [XSharp.Serialization.Serializable]
 public sealed class FlamePillarControl
 {
-    public FlamePillarPhase Phase { get; private set; }
-    public Vector Origin { get; private set; }
-    public FixedSingle BaseY { get; private set; }
-    public short UpwardSpeed { get; private set; }
-    public byte Wait { get; private set; }
-    public byte TerrainPause { get; private set; }
-    public byte NextTerrainPatch { get; private set; }
+    public FlamePillarPhase Phase
+    {
+        get; private set;
+    }
+    public Vector Origin
+    {
+        get; private set;
+    }
+    public FixedSingle BaseY
+    {
+        get; private set;
+    }
+    public short UpwardSpeed
+    {
+        get; private set;
+    }
+    public byte Wait
+    {
+        get; private set;
+    }
+    public byte TerrainPause
+    {
+        get; private set;
+    }
+    public byte NextTerrainPatch
+    {
+        get; private set;
+    }
 
     /// <summary>The original events use Y=$03A5 and the hidden base is $0423.
     /// Express the same 126-pixel displacement relative to the placed event for custom levels.</summary>
@@ -28,7 +52,9 @@ public sealed class FlamePillarControl
         BaseY = eventOrigin.Y + emergenceDepth;
         Origin = (eventOrigin.X, BaseY);
         Phase = FlamePillarPhase.Waiting;
-        Wait = 48; UpwardSpeed = 0; TerrainPause = NextTerrainPatch = 0;
+        Wait = 48;
+        UpwardSpeed = 0;
+        TerrainPause = NextTerrainPatch = 0;
     }
 
     public FlamePillarStep Step(Func<Vector, byte> collisionAt)
@@ -36,8 +62,10 @@ public sealed class FlamePillarControl
         ArgumentNullException.ThrowIfNull(collisionAt);
         if (Phase == FlamePillarPhase.Waiting)
         {
-            if (--Wait != 0) return default;
-            Phase = FlamePillarPhase.Rising; UpwardSpeed = 0x100;
+            if (--Wait != 0)
+                return default;
+            Phase = FlamePillarPhase.Rising;
+            UpwardSpeed = 0x100;
             return new(0x3F, null, true, false); // $87:BDF8: before the first movement update.
         }
 
@@ -47,24 +75,33 @@ public sealed class FlamePillarControl
             bool checkHeight = true;
             if (TerrainPause != 0)
             {
-                if (--TerrainPause == 0) patch = NextTerrainPatch++;
-                else checkHeight = false;
+                if (--TerrainPause == 0)
+                    patch = NextTerrainPatch++;
+                else
+                    checkHeight = false;
             }
             else
             {
-                if (UpwardSpeed != 0x200) UpwardSpeed = unchecked((short)(UpwardSpeed + 0x80));
+                if (UpwardSpeed != 0x200)
+                    UpwardSpeed = unchecked((short) (UpwardSpeed + 0x80));
                 Origin += (0, -FixedSingle.FromSubpixels(UpwardSpeed));
                 // $8490A4 uses signed offsets $29=0, $2A=$DB (-37).
                 byte collision = collisionAt(Origin + (0, -37));
                 if (collision is not (0 or 0x3F or 0x3E or 0x33))
                 {
-                    if (NextTerrainPatch == 0) { TerrainPause = 2; checkHeight = false; }
-                    else patch = NextTerrainPatch++;
+                    if (NextTerrainPatch == 0)
+                    {
+                        TerrainPause = 2;
+                        checkHeight = false;
+                    }
+                    else
+                        patch = NextTerrainPatch++;
                 }
             }
-            if (checkHeight && unchecked((ushort)(BaseY.Floor() - Origin.Y.Floor())) >= 128)
+            if (checkHeight && unchecked((ushort) (BaseY.Floor() - Origin.Y.Floor())) >= 128)
             {
-                UpwardSpeed = -0x200; Phase = FlamePillarPhase.Returning;
+                UpwardSpeed = -0x200;
+                Phase = FlamePillarPhase.Returning;
             }
         }
         else
@@ -72,10 +109,12 @@ public sealed class FlamePillarControl
             Origin += (0, -FixedSingle.FromSubpixels(UpwardSpeed));
             // The unsigned subtraction wraps after descending below the base. Testing a
             // signed distance here would leave the pillar returning forever ($87:BED6).
-            if (unchecked((ushort)(BaseY.Floor() - Origin.Y.Floor())) >= 128)
+            if (unchecked((ushort) (BaseY.Floor() - Origin.Y.Floor())) >= 128)
             {
-                Origin = (Origin.X, BaseY); Phase = FlamePillarPhase.Waiting;
-                Wait = 90; UpwardSpeed = 0;
+                Origin = (Origin.X, BaseY);
+                Phase = FlamePillarPhase.Waiting;
+                Wait = 90;
+                UpwardSpeed = 0;
             }
         }
         return new(null, patch, false, true);

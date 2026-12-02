@@ -6,7 +6,11 @@ namespace XSharp.Audio.Tests;
 
 public sealed class PlaybackTests
 {
-    private static string Fixture(string file) => Path.Combine(AppContext.BaseDirectory, "Fixtures", file);
+    private static string Fixture(string file)
+    {
+        return Path.Combine(AppContext.BaseDirectory, "Fixtures", file);
+    }
+
     private readonly NAudioWaveStreamFactory factory = new();
 
     [Theory]
@@ -89,7 +93,7 @@ public sealed class PlaybackTests
         helper.UpdateSource(sound, true);
         helper.Play();
         Assert.True(helper.IgnoreUpdatesUntilPlayed);
-        Assert.Equal(pcm.Length, helper.Read(new byte[pcm.Length + 16], 0, (int)pcm.Length + 16));
+        Assert.Equal(pcm.Length, helper.Read(new byte[pcm.Length + 16], 0, (int) pcm.Length + 16));
         Assert.False(helper.Playing);
         Assert.False(helper.IgnoreUpdatesUntilPlayed);
         helper.UpdateSource(sound);
@@ -145,7 +149,7 @@ public sealed class PlaybackTests
             pcm.Position = position;
             byte[] actual = new byte[512];
             Assert.Equal(512, pcm.Read(actual, 0, actual.Length));
-            Assert.Equal(decoded.Skip((int)position).Take(512), actual);
+            Assert.Equal(decoded.Skip((int) position).Take(512), actual);
         }
     }
 
@@ -154,18 +158,28 @@ public sealed class PlaybackTests
         pcm.Position = 0;
         byte[] result = new byte[pcm.Length];
         int done = 0, n;
-        while ((n = pcm.Read(result, done, result.Length - done)) > 0) done += n;
+        while ((n = pcm.Read(result, done, result.Length - done)) > 0)
+            done += n;
         Assert.Equal(result.Length, done);
         return result;
     }
 
     private sealed class EmptyReader : IWaveStream
     {
-        public long Position { get; set; }
+        public long Position
+        {
+            get; set;
+        }
         public long Length => 16;
         public int SampleRate => 32040;
         public int BlockAlign => 4;
-        public int Read(byte[] b, int o, int c) => 0;
-        public void Dispose() { }
+        public int Read(byte[] b, int o, int c)
+        {
+            return 0;
+        }
+
+        public void Dispose()
+        {
+        }
     }
 }

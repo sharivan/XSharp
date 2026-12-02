@@ -6,6 +6,12 @@ namespace XSharp.Engine.Entities;
 /// and player weapon IDs are different namespaces and must not be used here.</summary>
 public interface INativeProjectileContact
 {
-    OriginalGame ProjectileGame { get; }
-    byte NativeProjectileId { get; }
+    OriginalGame ProjectileGame
+    {
+        get;
+    }
+    byte NativeProjectileId
+    {
+        get;
+    }
 }

@@ -1,5 +1,5 @@
-﻿using XSharp.Engine.Graphics;
-using XSharp.Engine.Content;
+﻿using XSharp.Engine.Content;
+using XSharp.Engine.Graphics;
 using XSharp.Engine.Sound;
 using XSharp.Math.Fixed;
 using XSharp.Math.Fixed.Geometry;
@@ -75,13 +75,15 @@ internal class Mist : HUD.HUD
         // The native $73 program is finite; do not repeat its captured PCM.
         nativeSnowSound = Engine.PlayNativeSound(OriginalGame.X1, 0x73,
             "Chill Penguin snowstorm", GetType().FullName, channelIndex: 5);
-        if (!nativeSnowSound) Engine.PlaySound(5, "Enemy Sound (05)", 1.2, 0.128);
+        if (!nativeSnowSound)
+            Engine.PlaySound(5, "Enemy Sound (05)", 1.2, 0.128);
     }
 
     private void FinishSnowSoundLoop()
     {
         // The original controller does not issue a sound-stop command on expiry.
-        if (!nativeSnowSound) Engine.ClearSoundLoopPoint(5, "Enemy Sound (05)", true);
+        if (!nativeSnowSound)
+            Engine.ClearSoundLoopPoint(5, "Enemy Sound (05)", true);
     }
 
     protected override void OnSpawn()
@@ -90,7 +92,8 @@ internal class Mist : HUD.HUD
 
         Visible = false;
         ResetOffset();
-        if (StartPlaying) Play();
+        if (StartPlaying)
+            Play();
     }
 
     protected override void OnPostThink()

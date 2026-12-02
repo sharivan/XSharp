@@ -1,4 +1,5 @@
 using System.Reflection;
+using XSharp.Enemies.X2;
 using XSharp.Engine;
 using XSharp.Engine.Entities;
 using XSharp.Engine.Entities.Enemies;
@@ -6,7 +7,6 @@ using XSharp.Engine.Entities.Enemies.GunVolt;
 using XSharp.Engine.Graphics;
 using XSharp.Engine.IO;
 using XSharp.Engine.Levels;
-using XSharp.Enemies.X2;
 using XSharp.Math.Fixed.Geometry;
 using XSharp.Util;
 using Xunit;
@@ -17,12 +17,21 @@ public partial class CommonEnemyIntegrationTests
 {
     public sealed class ColumnPlacementProbe : Entity
     {
-        protected override Box GetHitbox() => Box.EMPTY_BOX;
+        protected override Box GetHitbox()
+        {
+            return Box.EMPTY_BOX;
+        }
     }
     public sealed class ColumnSpriteProbe : Sprite
     {
-        protected override Box GetHitbox() => Box.EMPTY_BOX;
-        protected override void OnCreateResources() { }
+        protected override Box GetHitbox()
+        {
+            return Box.EMPTY_BOX;
+        }
+
+        protected override void OnCreateResources()
+        {
+        }
     }
     private void PrepareEventSpawning()
     {
@@ -33,8 +42,16 @@ public partial class CommonEnemyIntegrationTests
             Get<Dictionary<string, PrecacheAction>>("precacheActions")[type.AssemblyQualifiedName!] = new PrecacheAction(type) { Called = true };
         engine.Camera.SetOrigin(128, 128, false);
     }
-    private void FinishSpawn(Entity entity) => typeof(BaseEngine).GetMethod("CompleteEntitySpawn", BindingFlags.Instance | BindingFlags.NonPublic)!.Invoke(engine, [entity]);
-    private void FinishRemoval(Entity entity) => typeof(BaseEngine).GetMethod("RemoveEntity", BindingFlags.Instance | BindingFlags.NonPublic)!.Invoke(engine, [entity, false]);
+    private void FinishSpawn(Entity entity)
+    {
+        typeof(BaseEngine).GetMethod("CompleteEntitySpawn", BindingFlags.Instance | BindingFlags.NonPublic)!.Invoke(engine, [entity]);
+    }
+
+    private void FinishRemoval(Entity entity)
+    {
+        typeof(BaseEngine).GetMethod("RemoveEntity", BindingFlags.Instance | BindingFlags.NonPublic)!.Invoke(engine, [entity, false]);
+    }
+
     private void PrepareGunVoltPlacement()
     {
         PrepareFacingSprite<GunVolt>("GunVolt", "Idle", 1);
@@ -44,14 +61,17 @@ public partial class CommonEnemyIntegrationTests
     }
 
     [Theory]
-    [InlineData(false)] [InlineData(true)]
+    [InlineData(false)]
+    [InlineData(true)]
     public void AuthoredColumnActivationCreatesOneControllerWhetherSetBeforeOrAfterPlace(bool before)
     {
         PrepareEventSpawning();
         var actor = engine.Entities.Create<ColumnPlacementProbe>().Target;
-        if (before) actor.SpawnOnCameraColumn = true;
+        if (before)
+            actor.SpawnOnCameraColumn = true;
         actor.Place();
-        if (!before) actor.SpawnOnCameraColumn = true;
+        if (!before)
+            actor.SpawnOnCameraColumn = true;
         actor.SpawnOnCameraColumn = true;
         Assert.Single(engine.Entities.OfType<CameraEventSpawner>());
     }
@@ -63,14 +83,21 @@ public partial class CommonEnemyIntegrationTests
     public void SpriteInitialPlacementRespectsDirectionAndSelectedActivationMode(bool column, Direction sides, bool expected)
     {
         PrepareEventSpawning();
-        var actor = engine.Entities.Create<ColumnSpriteProbe>(new { Origin = new Vector(200, 128), SpawnOnCameraColumn = column }).Target;
+        var actor = engine.Entities.Create<ColumnSpriteProbe>(new
+        {
+            Origin = new Vector(200, 128),
+            SpawnOnCameraColumn = column
+        }).Target;
         actor.Place(true, sides);
         Assert.Equal(expected, actor.Spawning);
     }
 
     [Theory]
-    [InlineData(0, 100, true)] [InlineData(0, 288, true)] [InlineData(0, 400, false)]
-    [InlineData(128, 100, true)] [InlineData(128, 400, true)]
+    [InlineData(0, 100, true)]
+    [InlineData(0, 288, true)]
+    [InlineData(0, 400, false)]
+    [InlineData(128, 100, true)]
+    [InlineData(128, 400, true)]
     public void GunVoltApproachGateIsTranslatedToASemanticProperty(ushort nativeSubtype, int playerX, bool expected)
     {
         PrepareEventSpawning();
@@ -87,23 +114,31 @@ public partial class CommonEnemyIntegrationTests
     [Fact]
     public void GunVoltActivatesOnTheEnteringColumnAndNotByElapsedTimeOrPlayerDistance()
     {
-        PrepareEventSpawning(); PrepareGunVoltPlacement();
+        PrepareEventSpawning();
+        PrepareGunVoltPlacement();
         Target().Origin = (100, 128);
         var actor = engine.AddGunVolt(0, (288, 128)).Target;
         var spawner = engine.Entities.OfType<CameraEventSpawner>().Single();
-        spawner.OnCameraUpdated(); Assert.False(actor.Spawning);
+        spawner.OnCameraUpdated();
+        Assert.False(actor.Spawning);
         engine.Camera.SetOrigin(159, 128, false);
-        for (int i = 0; i < 12; i++) spawner.OnCameraUpdated();
+        for (int i = 0; i < 12; i++)
+            spawner.OnCameraUpdated();
         Assert.False(actor.Spawning);
         engine.Camera.SetOrigin(160, 128, false);
-        spawner.OnCameraUpdated(); Assert.True(actor.Spawning);
+        spawner.OnCameraUpdated();
+        Assert.True(actor.Spawning);
     }
 
     [Theory]
-    [InlineData(0, 100, true)] [InlineData(0, 400, false)] [InlineData(128, 400, true)]
+    [InlineData(0, 100, true)]
+    [InlineData(0, 400, false)]
+    [InlineData(128, 400, true)]
     public void GunVoltUsesPlayerSideEvenWhenCameraCenterHasPassedThePlacement(ushort subtype, int playerX, bool expected)
     {
-        PrepareEventSpawning(); PrepareGunVoltPlacement(); Target().Origin = (playerX, 128);
+        PrepareEventSpawning();
+        PrepareGunVoltPlacement();
+        Target().Origin = (playerX, 128);
         var actor = engine.AddGunVolt(subtype, (200, 128)).Target;
         engine.Camera.SetOrigin(320, 128, false);
         Assert.False(actor.Spawning);
@@ -113,16 +148,22 @@ public partial class CommonEnemyIntegrationTests
     }
 
     [Theory]
-    [InlineData(false)] [InlineData(true)]
+    [InlineData(false)]
+    [InlineData(true)]
     public void GunVoltExistingSettingsControlDistanceRetirement(bool persistent)
     {
-        PrepareEventSpawning(); PrepareGunVoltPlacement(); Target().Origin = (100, 128);
-        var actor = engine.AddGunVolt(persistent ? (ushort)128 : (ushort)0, (200, 128)).Target;
+        PrepareEventSpawning();
+        PrepareGunVoltPlacement();
+        Target().Origin = (100, 128);
+        var actor = engine.AddGunVolt(persistent ? (ushort) 128 : (ushort) 0, (200, 128)).Target;
         actor.ApplyLevelProperty(nameof(Sprite.CheckCollisionWithWorld), false);
-        actor.Spawn(); FinishSpawn(actor);
+        actor.Spawn();
+        FinishSpawn(actor);
         Assert.Equal(!persistent, actor.KillOnOffscreen);
         actor.Origin = (1000, 128);
-        actor.PreThink(); actor.DoFrame(); actor.PostThink();
+        actor.PreThink();
+        actor.DoFrame();
+        actor.PostThink();
         Assert.Equal(!persistent, actor.MarkedToRemove);
         Assert.Equal(!persistent, actor.KilledOnOffscreen);
         if (!persistent)
@@ -134,49 +175,67 @@ public partial class CommonEnemyIntegrationTests
     }
 
     [Theory]
-    [InlineData(false)] [InlineData(true)]
+    [InlineData(false)]
+    [InlineData(true)]
     public void AclandaKeepsItsEventAfterDestructionButRearmsAfterDistanceRetirement(bool offscreen)
     {
-        PrepareEventSpawning(); PrepareFacingSprite<Aclanda>("Aclanda", "Original", AclandaSpriteFrames.Frames.Length);
+        PrepareEventSpawning();
+        PrepareFacingSprite<Aclanda>("Aclanda", "Original", AclandaSpriteFrames.Frames.Length);
         Target().Origin = (100, 128);
         var actor = engine.AddAclanda(0x40, (200, 128)).Target;
         var dispatcher = engine.Entities.OfType<X2ActorDispatcher>().Single();
-        dispatcher.NotifySpawn(); dispatcher.PostSpawn(); dispatcher.OnCameraUpdated();
-        Assert.True(actor.Spawning); FinishSpawn(actor);
-        Assert.True(actor.FacesRight); Assert.False(actor.Respawnable);
+        dispatcher.NotifySpawn();
+        dispatcher.PostSpawn();
+        dispatcher.OnCameraUpdated();
+        Assert.True(actor.Spawning);
+        FinishSpawn(actor);
+        Assert.True(actor.FacesRight);
+        Assert.False(actor.Respawnable);
         Assert.DoesNotContain(EntitySchema.Describe("enemy_aclanda", typeof(Aclanda)).Properties, p => p.Name == "Subtype");
         if (offscreen)
         {
             actor.Origin = (1000, 128);
-            actor.PreThink(); actor.DoFrame(); actor.PostThink();
+            actor.PreThink();
+            actor.DoFrame();
+            actor.PostThink();
         }
-        else actor.Kill();
-        Assert.True(actor.MarkedToRemove); Assert.Equal(offscreen, actor.KilledOnOffscreen);
+        else
+            actor.Kill();
+        Assert.True(actor.MarkedToRemove);
+        Assert.Equal(offscreen, actor.KilledOnOffscreen);
         FinishRemoval(actor);
-        engine.Camera.SetOrigin(640, 128, false); dispatcher.OnCameraUpdated();
-        engine.Camera.SetOrigin(320, 128, false); dispatcher.OnCameraUpdated();
+        engine.Camera.SetOrigin(640, 128, false);
+        dispatcher.OnCameraUpdated();
+        engine.Camera.SetOrigin(320, 128, false);
+        dispatcher.OnCameraUpdated();
         if (offscreen)
         {
-            Assert.True(actor.Spawning); Assert.Equal(new Vector(200, 128), actor.Origin);
+            Assert.True(actor.Spawning);
+            Assert.Equal(new Vector(200, 128), actor.Origin);
         }
-        else Assert.DoesNotContain(actor, engine.Entities);
+        else
+            Assert.DoesNotContain(actor, engine.Entities);
     }
 }
 
 public sealed class CameraEventScannerTests
 {
     [Theory]
-    [InlineData(0, 128, true)] [InlineData(287, 128, true)] [InlineData(288, 128, false)]
-    [InlineData(100, 223, true)] [InlineData(100, 256, false)]
+    [InlineData(0, 128, true)]
+    [InlineData(287, 128, true)]
+    [InlineData(288, 128, false)]
+    [InlineData(100, 223, true)]
+    [InlineData(100, 256, false)]
     public void BootstrapUsesNativeColumnsAndExclusiveVerticalExtent(int x, int y, bool expected)
     {
-        Assert.Equal(expected, new CameraEventScanner().Step(0, 0).Any(b => b.Contains((ushort)x, (ushort)y)));
+        Assert.Equal(expected, new CameraEventScanner().Step(0, 0).Any(b => b.Contains((ushort) x, (ushort) y)));
     }
 
     [Fact]
     public void SharedScannerAgreesWithTheReviewedX2ScannerAcrossCameraDirectionsAndWrapping()
     {
-        var common = new CameraEventScanner(); var x2 = new X2EventScanner();
+        var common = new CameraEventScanner();
+        var x2 = new X2EventScanner();
         foreach (var (x, y) in new (ushort, ushort)[] { (0, 0), (31, 0), (32, 0), (31, 0), (31, 1), (31, 0), (65535, 65535), (0, 0) })
             Assert.Equal(x2.Step(x, y).Select(b => (b.Column, b.Top, b.Height)), common.Step(x, y).Select(b => (b.Column, b.Top, b.Height)));
     }
@@ -184,10 +243,13 @@ public sealed class CameraEventScannerTests
     [Fact]
     public void RestoringScannerDoesNotRepeatTheInitialViewportScan()
     {
-        var scanner = new CameraEventScanner(); scanner.Step(5376, 121);
-        using var stream = new MemoryStream(); using var serializer = new XSharp.Serialization.BinarySerializer(stream);
-        serializer.WriteObject(scanner); stream.Position = 0;
-        var restored = (CameraEventScanner)serializer.ReadObject();
+        var scanner = new CameraEventScanner();
+        scanner.Step(5376, 121);
+        using var stream = new MemoryStream();
+        using var serializer = new XSharp.Serialization.BinarySerializer(stream);
+        serializer.WriteObject(scanner);
+        stream.Position = 0;
+        var restored = (CameraEventScanner) serializer.ReadObject();
         Assert.Empty(restored.Step(5376, 121));
         Assert.Equal(scanner.Step(5376, 120), restored.Step(5376, 120));
     }

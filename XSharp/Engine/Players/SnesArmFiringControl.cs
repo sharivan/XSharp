@@ -9,12 +9,15 @@ namespace XSharp.Engine.Players;
 public abstract class SnesArmFiringControl
 {
     protected SnesArmFiringControl(OriginalGame game) => Game = game;
-    public OriginalGame Game { get; }
+    public OriginalGame Game
+    {
+        get;
+    }
     private int Shift => Game == OriginalGame.X2 ? 7 : 0;
     public readonly record struct State(bool Active, bool Second, bool Air, bool Buffered,
         byte Selector, ushort Script, byte Remaining, bool Emitted, byte PendingSelector = 0, bool EntryDeferred = false);
     public readonly record struct Result(byte Emit, bool JumpImpulse, bool ClearVertical, bool Finished, bool DeferredMotion = false);
-    private bool active, second, air, buffered, emitted;
+    private bool buffered, emitted;
     private byte pendingSelector;
     private bool entryDeferred;
     private NativeAnimation x2 = new();
@@ -23,56 +26,129 @@ public abstract class SnesArmFiringControl
     private byte Selector => Game == OriginalGame.X2 ? x2.Id : animation.Selector;
     private ushort Address => Game == OriginalGame.X2 ? x2.Address : animation.Address;
     private byte Remaining => Game == OriginalGame.X2 ? x2.Remaining : animation.Remaining;
-    private void Set(byte selector) { if (Game == OriginalGame.X2) x2.Set(0, selector); else animation.Set(0, selector); }
-    private void Advance() { if (Game == OriginalGame.X2) x2.Advance(); else animation.Advance(); }
-    public bool Active => active;
-    public bool Air => air;
-    public bool Second => second;
-    public byte Image => active ? Game == OriginalGame.X2 ? x2.Frame : animation.Frame : (byte)0;
-    public State Snapshot => !active ? default : new(true, second, air, buffered, Selector, Address, Remaining, emitted, pendingSelector, entryDeferred);
+    private void Set(byte selector)
+    {
+        if (Game == OriginalGame.X2)
+            x2.Set(0, selector);
+        else
+            animation.Set(0, selector);
+    }
+    private void Advance()
+    {
+        if (Game == OriginalGame.X2)
+            x2.Advance();
+        else
+            animation.Advance();
+    }
+    public bool Active
+    {
+        get; private set;
+    }
+    public bool Air { get; private set;
+    }
+    public bool Second { get; private set;
+    }
+    public byte Image => Active ? Game == OriginalGame.X2 ? x2.Frame : animation.Frame : (byte) 0;
+    public State Snapshot => !Active ? default : new(true, Second, Air, buffered, Selector, Address, Remaining, emitted, pendingSelector, entryDeferred);
     public void Restore(State state)
     {
-        if (!state.Active) { Cancel(); return; }
-        if (state.Selector < 42-Shift || state.Selector > 79-Shift || state.PendingSelector != 0 && (state.PendingSelector < 42-Shift || state.PendingSelector > 79-Shift))
+        if (!state.Active)
+        {
+            Cancel();
+            return;
+        }
+        if (state.Selector < 42 - Shift || state.Selector > 79 - Shift || state.PendingSelector != 0 && (state.PendingSelector < 42 - Shift || state.PendingSelector > 79 - Shift))
             throw new ArgumentException("Invalid SNES arm firing selector.");
-        if (Game == OriginalGame.X2) { var restored = new NativeAnimation(); restored.Restore(0, state.Selector, state.Script, state.Remaining); x2 = restored; }
-        else { var restored = new X3WeaponAnimation(); restored.Restore(0, state.Selector, state.Script, state.Remaining); animation = restored; } active = true; second = state.Second; air = state.Air; buffered = state.Buffered; emitted = state.Emitted;
-        pendingSelector = state.PendingSelector; entryDeferred = state.EntryDeferred;
+        if (Game == OriginalGame.X2)
+        {
+            var restored = new NativeAnimation();
+            restored.Restore(0, state.Selector, state.Script, state.Remaining);
+            x2 = restored;
+        }
+        else
+        {
+            var restored = new X3WeaponAnimation();
+            restored.Restore(0, state.Selector, state.Script, state.Remaining);
+            animation = restored;
+        }
+        Active = true;
+        Second = state.Second;
+        Air = state.Air;
+        buffered = state.Buffered;
+        emitted = state.Emitted;
+        pendingSelector = state.PendingSelector;
+        entryDeferred = state.EntryDeferred;
     }
-    public void Cancel() { active = second = air = buffered = emitted = false; pendingSelector = 0; entryDeferred = false; }
+    public void Cancel()
+    {
+        Active = Second = Air = buffered = emitted = false;
+        pendingSelector = 0;
+        entryDeferred = false;
+    }
     public void Begin(bool second, bool airborne, bool fromBuffer = false)
     {
-        this.second = second; air = airborne; buffered = false; emitted = false; active = true; pendingSelector = 0; entryDeferred = Game == OriginalGame.X2 && second && airborne;
-        Set((byte)((second ? (air ? (fromBuffer ? 61 : 73) : (fromBuffer ? 42 : 54)) : (air ? 67 : 48))-Shift));
+        Second = second;
+        Air = airborne;
+        buffered = false;
+        emitted = false;
+        Active = true;
+        pendingSelector = 0;
+        entryDeferred = Game == OriginalGame.X2 && second && airborne;
+        Set((byte) ((second ? (Air ? (fromBuffer ? 61 : 73) : (fromBuffer ? 42 : 54)) : (Air ? 67 : 48)) - Shift));
     }
     public Result Step(bool pressedShot, bool pressedJump, bool landed, bool canEmit = true)
     {
-        if (!active) return default;
-        if (pendingSelector != 0) { Set(pendingSelector); pendingSelector = 0; entryDeferred = Game == OriginalGame.X2 && second && air; }
-        if (entryDeferred) { entryDeferred = false; return new(0,false,false,false,true); }
-        bool jump = false, clear = false;
-        if (!second && pressedShot) buffered = true;
-        if (!air && (pressedJump || !landed))
+        if (!Active)
+            return default;
+        if (pendingSelector != 0)
         {
-            byte phase = (byte)(Flags & 7);
-            air = true; jump = pressedJump; clear = !jump;
-            pendingSelector = (byte)((second ? 73 : 67) + phase-Shift);
+            Set(pendingSelector);
+            pendingSelector = 0;
+            entryDeferred = Game == OriginalGame.X2 && Second && Air;
+        }
+        if (entryDeferred)
+        {
+            entryDeferred = false;
+            return new(0, false, false, false, true);
+        }
+        bool jump = false, clear = false;
+        if (!Second && pressedShot)
+            buffered = true;
+        if (!Air && (pressedJump || !landed))
+        {
+            byte phase = (byte) (Flags & 7);
+            Air = true;
+            jump = pressedJump;
+            clear = !jump;
+            pendingSelector = (byte) ((Second ? 73 : 67) + phase - Shift);
             return new(0, jump, clear, false, true);
         }
-        else if (air && landed)
+        else if (Air && landed)
         {
-            byte phase = (byte)(Flags & 7); air = false;
-            pendingSelector = (byte)((second ? 54 : 48) + phase-Shift);
+            byte phase = (byte) (Flags & 7);
+            Air = false;
+            pendingSelector = (byte) ((Second ? 54 : 48) + phase - Shift);
             return new(0, false, false, false, true);
         }
         byte emit = 0;
-        if ((Flags & 64) != 0 && !emitted && canEmit) { emit = second ? (byte)2 : (byte)1; emitted = true; }
-        if (!second && (Flags & 16) != 0 && buffered)
+        if ((Flags & 64) != 0 && !emitted && canEmit)
         {
-            second = true; buffered = emitted = false; pendingSelector = (byte)((air ? 61 : 42)-Shift);
+            emit = Second ? (byte) 2 : (byte) 1;
+            emitted = true;
+        }
+        if (!Second && (Flags & 16) != 0 && buffered)
+        {
+            Second = true;
+            buffered = emitted = false;
+            pendingSelector = (byte) ((Air ? 61 : 42) - Shift);
             return new(emit, jump, clear, false, true);
         }
-        if ((Flags & 128) != 0) { Cancel(); return new(emit, jump, clear, true); }
-        Advance(); return new(emit, jump, clear, false);
+        if ((Flags & 128) != 0)
+        {
+            Cancel();
+            return new(emit, jump, clear, true);
+        }
+        Advance();
+        return new(emit, jump, clear, false);
     }
 }

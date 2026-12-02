@@ -8,21 +8,29 @@ namespace XSharp.Tests;
 public sealed class X2WeatherSelectionTests
 {
     [Theory]
-    [InlineData(0, 0, 0, 0, 0, 0)] [InlineData(576, 3, 0, 0, 0, 0)]
-    [InlineData(577, 6, 2, 2, 2, 2)] [InlineData(1312, 6, 2, 2, 2, 2)]
-    [InlineData(1313, 9, 8, 8, 8, 8)] [InlineData(1984, 9, 8, 8, 8, 8)]
-    [InlineData(1985, 12, 0, 0, 0, 0)] [InlineData(2848, 12, 0, 0, 0, 0)]
-    [InlineData(2849, 15, 0, 2, 8, 8)] [InlineData(3840, 15, 0, 2, 8, 8)]
-    [InlineData(3841, 18, 8, 8, 8, 8)] [InlineData(4160, 18, 8, 8, 8, 8)]
-    [InlineData(4161, 21, 2, 2, 8, 8)] [InlineData(4992, 21, 2, 2, 8, 8)]
-    [InlineData(4993, 24, 0, 0, 0, 0)] [InlineData(8192, 24, 0, 0, 0, 0)]
+    [InlineData(0, 0, 0, 0, 0, 0)]
+    [InlineData(576, 3, 0, 0, 0, 0)]
+    [InlineData(577, 6, 2, 2, 2, 2)]
+    [InlineData(1312, 6, 2, 2, 2, 2)]
+    [InlineData(1313, 9, 8, 8, 8, 8)]
+    [InlineData(1984, 9, 8, 8, 8, 8)]
+    [InlineData(1985, 12, 0, 0, 0, 0)]
+    [InlineData(2848, 12, 0, 0, 0, 0)]
+    [InlineData(2849, 15, 0, 2, 8, 8)]
+    [InlineData(3840, 15, 0, 2, 8, 8)]
+    [InlineData(3841, 18, 8, 8, 8, 8)]
+    [InlineData(4160, 18, 8, 8, 8, 8)]
+    [InlineData(4161, 21, 2, 2, 8, 8)]
+    [InlineData(4992, 21, 2, 2, 8, 8)]
+    [InlineData(4993, 24, 0, 0, 0, 0)]
+    [InlineData(8192, 24, 0, 0, 0, 0)]
     public void RegionBoundariesRetainThePrecedingBandAndConsumeOneDraw(int x, int region, int a, int b, int c, int d)
     {
         int[] choices = [a, b, c, d];
         for (int low = 0; low < 4; low++)
         {
             int calls = 0;
-            Assert.True(X2WeatherSelection.TrySelect(x, 100, () => { calls++; return (ushort)(0xFED0 | low); }, out byte candidate, out byte actualRegion));
+            Assert.True(X2WeatherSelection.TrySelect(x, 100, () => { calls++; return (ushort) (0xFED0 | low); }, out byte candidate, out byte actualRegion));
             Assert.Equal(1, calls);
             Assert.Equal(region, actualRegion);
             Assert.Equal(choices[low], candidate);
@@ -30,7 +38,8 @@ public sealed class X2WeatherSelectionTests
     }
 
     [Theory]
-    [InlineData(1024)] [InlineData(2048)]
+    [InlineData(1024)]
+    [InlineData(2048)]
     public void LowerAreaDisablesTheSelectionWithoutAdvancingRandom(int y)
     {
         Assert.True(X2WeatherSelection.TrySelect(5417, y, () => throw new Exception("Unexpected draw."), out byte candidate, out byte region));
@@ -66,7 +75,8 @@ public sealed class X2WeatherSelectionTests
     public void TablesAndRngCallMatchTheVerifiedOriginalRom()
     {
         byte[] rom = File.ReadAllBytes(Environment.GetEnvironmentVariable("XSHARP_TEST_ROM_X2")!);
-        if (rom.Length % 0x8000 == 512) rom = rom[512..];
+        if (rom.Length % 0x8000 == 512)
+            rom = rom[512..];
         Assert.Equal("637079014421563283CDED6AEAA0604597B2E33C", Convert.ToHexString(SHA1.HashData(rom)));
         void Check(int address, string hex)
         {

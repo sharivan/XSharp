@@ -20,41 +20,85 @@ public class NAudioSoundChannel : SoundChannel
     private float transitionGain = 1;
     public override float TransitionGain
     {
-        get { lock(playbackControl)return transitionGain; }
+        get
+        {
+            lock (playbackControl)
+                return transitionGain;
+        }
         set
         {
-            if(!float.IsFinite(value) || value<0 || value>1)throw new ArgumentOutOfRangeException(nameof(value));
-            lock(playbackControl){transitionGain=value;if(volumeProvider!=null)volumeProvider.Volume=EffectiveVolume(volume);}
+            if (!float.IsFinite(value) || value < 0 || value > 1)
+                throw new ArgumentOutOfRangeException(nameof(value));
+            lock (playbackControl)
+            {
+                transitionGain = value;
+                if (volumeProvider != null)
+                    volumeProvider.Volume = EffectiveVolume(volume);
+            }
         }
     }
     public override float MasterVolume
     {
-        get { lock (playbackControl) return masterVolume; }
+        get
+        {
+            lock (playbackControl)
+                return masterVolume;
+        }
         set
         {
-            if (!float.IsFinite(value) || value < 0 || value > 1) throw new ArgumentOutOfRangeException(nameof(value));
-            lock (playbackControl) { masterVolume = value; if (volumeProvider != null) volumeProvider.Volume = EffectiveVolume(volume); }
+            if (!float.IsFinite(value) || value < 0 || value > 1)
+                throw new ArgumentOutOfRangeException(nameof(value));
+            lock (playbackControl)
+            {
+                masterVolume = value;
+                if (volumeProvider != null)
+                    volumeProvider.Volume = EffectiveVolume(volume);
+            }
         }
     }
     public override bool ConsoleMuted
     {
-        get { lock (playbackControl) return consoleMuted; }
-        set { lock (playbackControl) { consoleMuted = value; if (volumeProvider != null) volumeProvider.Volume = EffectiveVolume(volume); } }
+        get
+        {
+            lock (playbackControl)
+                return consoleMuted;
+        }
+        set
+        {
+            lock (playbackControl)
+            {
+                consoleMuted = value;
+                if (volumeProvider != null)
+                    volumeProvider.Volume = EffectiveVolume(volume);
+            }
+        }
     }
     /// <summary>Output-only host policy. Playback, decoding, logical volume and saved cursors continue unchanged.</summary>
     public bool Muted
     {
-        get { lock (playbackControl) return muted; }
+        get
+        {
+            lock (playbackControl)
+                return muted;
+        }
         set
         {
             lock (playbackControl)
             {
                 muted = value;
-                if (volumeProvider != null) volumeProvider.Volume = EffectiveVolume(volume);
+                if (volumeProvider != null)
+                    volumeProvider.Volume = EffectiveVolume(volume);
             }
         }
     }
-    public float OutputVolume { get { lock (playbackControl) return EffectiveVolume(volume); } }
+    public float OutputVolume
+    {
+        get
+        {
+            lock (playbackControl)
+                return EffectiveVolume(volume);
+        }
+    }
 
     /// <summary>Last asynchronous output failure, if any, for diagnostics.</summary>
     public Exception LastPlaybackException => Volatile.Read(ref lastPlaybackException);
@@ -62,43 +106,67 @@ public class NAudioSoundChannel : SoundChannel
     /// <summary>Completion of the latest device run, after queued buffers drain or an explicit stop.</summary>
     public Task PlaybackCompletion
     {
-        get { lock (playbackControl) return playbackStopped?.Task ?? Task.CompletedTask; }
+        get
+        {
+            lock (playbackControl)
+                return playbackStopped?.Task ?? Task.CompletedTask;
+        }
     }
 
     public override bool OutputPending => !PlaybackCompletion.IsCompleted;
 
     public override float Volume
     {
-        get { lock (playbackControl) return volume; }
+        get
+        {
+            lock (playbackControl)
+                return volume;
+        }
         set
         {
-            if (!float.IsFinite(value) || value < 0 || value > 1) throw new ArgumentOutOfRangeException(nameof(value));
-            lock (playbackControl) { volume = value; if (volumeProvider != null) volumeProvider.Volume = EffectiveVolume(value); }
+            if (!float.IsFinite(value) || value < 0 || value > 1)
+                throw new ArgumentOutOfRangeException(nameof(value));
+            lock (playbackControl)
+            {
+                volume = value;
+                if (volumeProvider != null)
+                    volumeProvider.Volume = EffectiveVolume(value);
+            }
         }
     }
 
     public override float PlaybackGain
     {
-        get { lock (playbackControl) return playbackGain; }
+        get
+        {
+            lock (playbackControl)
+                return playbackGain;
+        }
         protected set
         {
             lock (playbackControl)
             {
-                if (playbackGain == value) return;
+                if (playbackGain == value)
+                    return;
                 playbackGain = value;
-                if (volumeProvider != null) volumeProvider.Volume = EffectiveVolume(volume);
+                if (volumeProvider != null)
+                    volumeProvider.Volume = EffectiveVolume(volume);
             }
         }
     }
 
-    private float EffectiveVolume(float baseVolume) => muted || consoleMuted ? 0 : System.Math.Clamp(baseVolume * playbackGain * masterVolume * transitionGain, 0, 1);
+    private float EffectiveVolume(float baseVolume)
+    {
+        return muted || consoleMuted ? 0 : System.Math.Clamp(baseVolume * playbackGain * masterVolume * transitionGain, 0, 1);
+    }
 
     public NAudioSoundChannel(float volume = 1) : this(() => new WaveOutEvent(), volume) { }
 
     /// <summary>The factory must create a fresh output instance. It runs without a UI synchronization context.</summary>
     public NAudioSoundChannel(Func<IWavePlayer> createOutput, float volume = 1) : base(volume)
     {
-        if (!float.IsFinite(volume) || volume < 0 || volume > 1) throw new ArgumentOutOfRangeException(nameof(volume));
+        if (!float.IsFinite(volume) || volume < 0 || volume > 1)
+            throw new ArgumentOutOfRangeException(nameof(volume));
         this.volume = volume;
         this.createOutput = createOutput ?? throw new ArgumentNullException(nameof(createOutput));
         player = CreateOutput(volume);
@@ -130,13 +198,17 @@ public class NAudioSoundChannel : SoundChannel
         Volatile.Read(ref playbackStopped)?.TrySetResult(true);
     }
 
-    protected override ISoundStream CreateSoundStream() => new NAudioSoundStream();
+    protected override ISoundStream CreateSoundStream()
+    {
+        return new NAudioSoundStream();
+    }
 
     public override void Dispose()
     {
         lock (playbackControl)
         {
-            if (disposed) return;
+            if (disposed)
+                return;
             StopPlayer();
             player.PlaybackStopped -= OnOutputStopped;
             player.Dispose();
@@ -148,15 +220,15 @@ public class NAudioSoundChannel : SoundChannel
     protected override void Init(ISoundStream stream)
     {
         outputStream = stream;
-        outputFormat = ((NAudioSoundStream)stream).WaveFormat;
-        volumeProvider = new ChannelVolumeProvider((NAudioSoundStream)stream) { Volume = EffectiveVolume(volume) };
+        outputFormat = ((NAudioSoundStream) stream).WaveFormat;
+        volumeProvider = new ChannelVolumeProvider((NAudioSoundStream) stream) { Volume = EffectiveVolume(volume) };
         player.Init(volumeProvider);
     }
 
     protected override void Play()
     {
         ObjectDisposedException.ThrowIf(disposed, this);
-        var format = ((NAudioSoundStream)outputStream).WaveFormat;
+        var format = ((NAudioSoundStream) outputStream).WaveFormat;
         if (!format.Equals(outputFormat))
         {
             WaitForStoppedWorker();
@@ -164,7 +236,7 @@ public class NAudioSoundChannel : SoundChannel
             player.PlaybackStopped -= OnOutputStopped;
             player.Dispose();
             player = CreateOutput(volume);
-            volumeProvider = new ChannelVolumeProvider((NAudioSoundStream)outputStream) { Volume = EffectiveVolume(volume) };
+            volumeProvider = new ChannelVolumeProvider((NAudioSoundStream) outputStream) { Volume = EffectiveVolume(volume) };
             player.Init(volumeProvider);
             outputFormat = format;
         }
@@ -176,10 +248,14 @@ public class NAudioSoundChannel : SoundChannel
             WaitForStoppedWorker();
             playbackStopped = new(TaskCreationOptions.RunContinuationsAsynchronously);
             Volatile.Write(ref lastPlaybackException, null);
-            try { player.Play(); }
+            try
+            {
+                player.Play();
+            }
             catch { playbackStopped.TrySetResult(true); throw; }
         }
-        else player.Play();
+        else
+            player.Play();
     }
 
     private void WaitForStoppedWorker()
@@ -192,7 +268,8 @@ public class NAudioSoundChannel : SoundChannel
     {
         lock (playbackControl)
         {
-            if (disposed) return;
+            if (disposed)
+                return;
             player.Stop();
             WaitForStoppedWorker();
         }

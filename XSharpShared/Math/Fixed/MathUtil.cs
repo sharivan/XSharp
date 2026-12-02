@@ -276,7 +276,7 @@ public static class MathUtil
     /// <returns>The result of linear interpolation of values based on the amount.</returns>
     public static byte Lerp(byte from, byte to, float amount)
     {
-        return (byte) Lerp( from, (float) to, amount);
+        return (byte) Lerp(from, (float) to, amount);
     }
 
     /// <summary>
@@ -365,7 +365,8 @@ public static class MathUtil
     /// <exception cref="ArgumentException">Is thrown when <paramref name="min"/> is greater than <paramref name="max"/>.</exception>
     public static float Wrap(float value, float min, float max)
     {
-        if (NearEqual(min, max)) return min;
+        if (NearEqual(min, max))
+            return min;
 
         double mind = min;
         double maxd = max;

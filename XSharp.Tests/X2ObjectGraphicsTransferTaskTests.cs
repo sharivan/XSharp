@@ -1,8 +1,8 @@
-using XSharp.Gameplay.X2;
-using XSharp.Serialization;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
+using XSharp.Gameplay.X2;
+using XSharp.Serialization;
 using Xunit;
 
 namespace XSharp.Tests;
@@ -10,7 +10,8 @@ namespace XSharp.Tests;
 public sealed class X2ObjectGraphicsTransferTaskTests
 {
     [Theory]
-    [InlineData(false)] [InlineData(true)]
+    [InlineData(false)]
+    [InlineData(true)]
     public void NativeQueueCaptureMatchesAll24UploadsAnd13Suspensions(bool restoreAtEverySuspension)
     {
         string directory = Path.Combine(AppContext.BaseDirectory, "Fixtures", "X2");
@@ -32,43 +33,60 @@ public sealed class X2ObjectGraphicsTransferTaskTests
                 case "begin":
                     Assert.Null(task);
                     task = new(scripts[resource], ushort.Parse(row[5]), ushort.Parse(row[4]));
-                    batch = task.Resume((byte)budget); index = 0;
+                    batch = task.Resume((byte) budget);
+                    index = 0;
                     break;
                 case "queued":
                 case "end":
-                    Assert.NotNull(task); Assert.False(waiting);
+                    Assert.NotNull(task);
+                    Assert.False(waiting);
                     var native = new X2SpriteTileTransfer(byte.Parse(row[12]), ushort.Parse(row[13]), int.Parse(row[15]), ushort.Parse(row[14]));
                     Assert.True(index < batch.Transfers.Count, $"Unexpected upload at native frame {row[1]}.");
-                    Assert.Equal(native, batch.Transfers[index++]); transfers++; totalBytes += native.ByteCount;
+                    Assert.Equal(native, batch.Transfers[index++]);
+                    transfers++;
+                    totalBytes += native.ByteCount;
                     if (row[0] == "end")
                     {
                         Assert.Equal(X2ObjectGraphicsYield.Completed, batch.Boundary);
-                        Assert.Equal(budget, batch.UsedUnits); Assert.Equal(index, batch.Transfers.Count);
-                        Assert.True(task.Completed); completed++; task = null;
+                        Assert.Equal(budget, batch.UsedUnits);
+                        Assert.Equal(index, batch.Transfers.Count);
+                        Assert.True(task.Completed);
+                        completed++;
+                        task = null;
                     }
                     break;
                 case "yield" when task != null:
                     int caller = int.Parse(row[11]);
                     Assert.True(caller is 0xAE5A or 0xAE6C);
-                    Assert.False(waiting); Assert.Equal(index, batch.Transfers.Count);
+                    Assert.False(waiting);
+                    Assert.Equal(index, batch.Transfers.Count);
                     Assert.Equal(caller == 0xAE5A ? X2ObjectGraphicsYield.UploadBudget : X2ObjectGraphicsYield.ScriptMarker, batch.Boundary);
-                    Assert.Equal(budget, batch.UsedUnits); waiting = true; suspensions++;
+                    Assert.Equal(budget, batch.UsedUnits);
+                    waiting = true;
+                    suspensions++;
                     if (restoreAtEverySuspension)
                     {
-                        using var stream = new MemoryStream(); using var serializer = new BinarySerializer(stream);
-                        serializer.WriteObject(task); stream.Position = 0;
-                        task = (X2ObjectGraphicsTransferTask)serializer.ReadObject();
+                        using var stream = new MemoryStream();
+                        using var serializer = new BinarySerializer(stream);
+                        serializer.WriteObject(task);
+                        stream.Position = 0;
+                        task = (X2ObjectGraphicsTransferTask) serializer.ReadObject();
                     }
                     break;
                 case "resume" when task != null:
-                    Assert.True(waiting); waiting = false;
+                    Assert.True(waiting);
+                    waiting = false;
                     // The shared budget is an explicit component input; CPU/DMA cadence is not inferred here.
-                    batch = task.Resume((byte)budget); index = 0;
+                    batch = task.Resume((byte) budget);
+                    index = 0;
                     break;
             }
         }
-        Assert.Null(task); Assert.False(waiting);
-        Assert.Equal(12, completed); Assert.Equal(24, transfers); Assert.Equal(13, suspensions);
+        Assert.Null(task);
+        Assert.False(waiting);
+        Assert.Equal(12, completed);
+        Assert.Equal(24, transfers);
+        Assert.Equal(13, suspensions);
         Assert.Equal(source.RootElement.GetProperty("transfer_bytes").GetInt32(), totalBytes);
     }
 
@@ -85,7 +103,8 @@ public sealed class X2ObjectGraphicsTransferTaskTests
         Assert.Equal(X2ObjectGraphicsYield.Completed, last.Boundary);
         Assert.Equal(new X2SpriteTileTransfer(128, 0x1167, 0x7F1274, 32), Assert.Single(last.Transfers));
         Assert.Equal(96, task.ConsumedBytes);
-        Assert.Equal(6, task.TilePage); Assert.Equal(1, task.PaletteBank);
+        Assert.Equal(6, task.TilePage);
+        Assert.Equal(1, task.PaletteBank);
     }
 
     [Fact]
@@ -94,9 +113,11 @@ public sealed class X2ObjectGraphicsTransferTaskTests
         var task = new X2ObjectGraphicsTransferTask([64, 0, 4, 128], 0, 0x1000);
         var full = task.Resume(64);
         Assert.Equal(X2ObjectGraphicsYield.UploadBudget, full.Boundary);
-        Assert.Empty(full.Transfers); Assert.Equal(0, task.ConsumedBytes);
+        Assert.Empty(full.Transfers);
+        Assert.Equal(0, task.ConsumedBytes);
         var first = task.Resume(63);
-        Assert.Equal(95, first.UsedUnits); Assert.Single(first.Transfers);
+        Assert.Equal(95, first.UsedUnits);
+        Assert.Single(first.Transfers);
         Assert.Equal(X2ObjectGraphicsYield.UploadBudget, first.Boundary);
         var last = task.Resume(0);
         Assert.Equal(X2ObjectGraphicsYield.Completed, last.Boundary);
@@ -111,7 +132,8 @@ public sealed class X2ObjectGraphicsTransferTaskTests
         Assert.Equal(X2ObjectGraphicsYield.ScriptMarker, task.Resume(0).Boundary);
         // AE6A..AE72 suspends again without consuming the marker when other work fills the queue.
         var wait = task.Resume(64);
-        Assert.Equal(X2ObjectGraphicsYield.ScriptMarker, wait.Boundary); Assert.Empty(wait.Transfers);
+        Assert.Equal(X2ObjectGraphicsYield.ScriptMarker, wait.Boundary);
+        Assert.Empty(wait.Transfers);
         Assert.Equal(X2ObjectGraphicsYield.Completed, task.Resume(0).Boundary);
     }
 
@@ -120,7 +142,8 @@ public sealed class X2ObjectGraphicsTransferTaskTests
     {
         var task = new X2ObjectGraphicsTransferTask([64, 128], 0, 0);
         var result = task.Resume(63);
-        Assert.Equal(X2ObjectGraphicsYield.Completed, result.Boundary); Assert.Equal(95, result.UsedUnits);
+        Assert.Equal(X2ObjectGraphicsYield.Completed, result.Boundary);
+        Assert.Equal(95, result.UsedUnits);
         Assert.Throws<InvalidOperationException>(() => task.Resume(0));
     }
 
@@ -144,37 +167,50 @@ public sealed class X2ObjectGraphicsTransferTaskTests
     [InlineData(new byte[] { 0, 128 })]
     [InlineData(new byte[] { 1, 0 })]
     [InlineData(new byte[] { 1, 128, 0 })]
-    public void MalformedScriptsFailBeforePartialExecution(byte[] script) =>
+    public void MalformedScriptsFailBeforePartialExecution(byte[] script)
+    {
         Assert.Throws<InvalidDataException>(() => new X2ObjectGraphicsTransferTask(script, 0, 0));
+    }
 
     [Fact]
     public void EmptyScriptAndSuppressedDestinationDoNotQueueTransfers()
     {
         Assert.True(new X2ObjectGraphicsTransferTask([0], 0, 0).Completed);
         var suppressed = new X2ObjectGraphicsTransferTask([4, 128], 0, 0x8000);
-        Assert.True(suppressed.Completed); Assert.Equal(0, suppressed.ConsumedBytes);
-        Assert.Equal(0, suppressed.TilePage); Assert.Equal(8, suppressed.PaletteBank);
+        Assert.True(suppressed.Completed);
+        Assert.Equal(0, suppressed.ConsumedBytes);
+        Assert.Equal(0, suppressed.TilePage);
+        Assert.Equal(8, suppressed.PaletteBank);
     }
 
     [Theory]
-    [InlineData(0)] [InlineData(1)] [InlineData(2)]
+    [InlineData(0)]
+    [InlineData(1)]
+    [InlineData(2)]
     public void SnapshotPreservesBudgetAndMarkerSuspension(int suspension)
     {
         byte[] script = [64, 0, 255, 4, 128];
         var task = new X2ObjectGraphicsTransferTask(script, 0xFFF0, 0x1000);
         task.Resume(32);
-        if (suspension >= 1) task.Resume(0);
-        if (suspension >= 2) task.Resume(64);
+        if (suspension >= 1)
+            task.Resume(0);
+        if (suspension >= 2)
+            task.Resume(64);
         script[0] = 1; // The task owns its script.
-        using var stream = new MemoryStream(); using var serializer = new BinarySerializer(stream);
-        serializer.WriteObject(task); stream.Position = 0;
-        var restored = (X2ObjectGraphicsTransferTask)serializer.ReadObject();
+        using var stream = new MemoryStream();
+        using var serializer = new BinarySerializer(stream);
+        serializer.WriteObject(task);
+        stream.Position = 0;
+        var restored = (X2ObjectGraphicsTransferTask) serializer.ReadObject();
         while (!task.Completed)
         {
-            var original = task.Resume(0); var replay = restored.Resume(0);
-            Assert.Equal(original.Boundary, replay.Boundary); Assert.Equal(original.UsedUnits, replay.UsedUnits);
+            var original = task.Resume(0);
+            var replay = restored.Resume(0);
+            Assert.Equal(original.Boundary, replay.Boundary);
+            Assert.Equal(original.UsedUnits, replay.UsedUnits);
             Assert.Equal(original.Transfers, replay.Transfers);
         }
-        Assert.True(restored.Completed); Assert.Equal(task.ConsumedBytes, restored.ConsumedBytes);
+        Assert.True(restored.Completed);
+        Assert.Equal(task.ConsumedBytes, restored.ConsumedBytes);
     }
 }

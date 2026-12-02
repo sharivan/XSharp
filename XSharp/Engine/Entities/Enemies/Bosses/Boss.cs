@@ -13,7 +13,7 @@ public delegate void BossDefeatedEvent(Boss boss, Player killer);
 public abstract class Boss : Enemy
 {
     protected override byte NativeDamageCommand => SoundGame == XSharp.Engine.Content.OriginalGame.X1
-        ? (byte)0x13 : base.NativeDamageCommand;
+        ? (byte) 0x13 : base.NativeDamageCommand;
     #region StaticFields
     // The interval between each position is five frames.
     private static readonly Vector[] EXPLOSION_ORIGIN_OFFSETS =

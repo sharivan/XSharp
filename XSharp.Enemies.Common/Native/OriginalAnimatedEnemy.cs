@@ -24,37 +24,61 @@ public abstract class OriginalAnimatedEnemy : ContentEnemy
     }
     protected override void OnCreate()
     {
-        base.OnCreate(); SetAnimationNames("Idle", "Move", "Attack", "Original");
+        base.OnCreate();
+        SetAnimationNames("Idle", "Move", "Attack", "Original");
     }
     protected override void OnSpawn()
     {
-        base.OnSpawn(); originalAge = 0; OriginalAnimation = new();
-        InitializeOriginalControl(); SyncOriginalAnimation();
+        base.OnSpawn();
+        originalAge = 0;
+        OriginalAnimation = new();
+        InitializeOriginalControl();
+        SyncOriginalAnimation();
     }
     protected override void OnPostSpawn()
     {
-        Vector origin = Origin, velocity = Velocity; Direction direction = Direction;
-        base.OnPostSpawn(); Origin = origin; Velocity = velocity; Direction = direction;
+        Vector origin = Origin, velocity = Velocity;
+        Direction direction = Direction;
+        base.OnPostSpawn();
+        Origin = origin;
+        Velocity = velocity;
+        Direction = direction;
     }
     protected sealed override void UpdateController()
     {
-        originalAge++; ThinkOriginalControl();
-        if (!MarkedToRemove) SyncOriginalAnimation();
+        originalAge++;
+        ThinkOriginalControl();
+        if (!MarkedToRemove)
+            SyncOriginalAnimation();
     }
     protected abstract void InitializeOriginalControl();
     protected abstract void ThinkOriginalControl();
     private void SyncOriginalAnimation()
     {
-        SetCurrentAnimationByName("Original", OriginalAnimation.Frame); Animating = false;
+        SetCurrentAnimationByName("Original", OriginalAnimation.Frame);
+        Animating = false;
     }
     protected void MoveOriginal(short velocityX, short velocityY)
     {
         Velocity = (FixedSingle.FromSubpixels(velocityX), FixedSingle.FromSubpixels(-velocityY));
         base.DoPhysics();
     }
-    protected override void DoPhysics() { }
-    protected override Vector IntegratePhysicsVelocity(bool landed, bool blockedUp) => Velocity;
+    protected override void DoPhysics()
+    {
+    }
+    protected override Vector IntegratePhysicsVelocity(bool landed, bool blockedUp)
+    {
+        return Velocity;
+    }
+
     protected override bool ClearHorizontalVelocityOnBlockedMotion => false;
-    public override FixedSingle GetGravity() => 0;
-    protected byte CollisionAt(Vector point) => (byte)(Engine.World.ForegroundLayout.GetMapFrom(point + Consts.WORLD_OFFSET)?.CollisionData ?? 0);
+    public override FixedSingle GetGravity()
+    {
+        return 0;
+    }
+
+    protected byte CollisionAt(Vector point)
+    {
+        return (byte) (Engine.World.ForegroundLayout.GetMapFrom(point + Consts.WORLD_OFFSET)?.CollisionData ?? 0);
+    }
 }

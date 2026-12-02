@@ -1,7 +1,7 @@
-using XSharp.Engine.Content;
-using XSharp.Engine;
-using XSharp.Engine.Players;
 using Moq;
+using XSharp.Engine;
+using XSharp.Engine.Content;
+using XSharp.Engine.Players;
 using Xunit;
 
 namespace XSharp.Tests;
@@ -22,7 +22,8 @@ public sealed class PauseMenuProfileTests
         Assert.Equal(new PauseMenuPageSlide(115, 3), profile.ExtensionSlide);
         var flow = new PauseMenuPageFlow(profile);
         Assert.True(flow.TryMove(1));
-        for (int update = 0; update < 39; update++) flow.Advance();
+        for (int update = 0; update < 39; update++)
+            flow.Advance();
         Assert.Equal("input", flow.CurrentPageId);
         Assert.Equal("Pause", profile.Title);
     }
@@ -33,10 +34,16 @@ public sealed class PauseMenuProfileTests
     [InlineData("x3", OriginalGame.X3, typeof(MegaManX3PauseMenuProfile))]
     public void NativeMenuIdentityIsIndependentAndProvidedByTheMatchingPlayerBundle(string name, OriginalGame game, Type type)
     {
-        var menu = PauseMenuProfile.FromName(name); menu.Validate();
-        Assert.IsType(type, menu); Assert.Equal(game, menu.SourceGame);
+        var menu = PauseMenuProfile.FromName(name);
+        menu.Validate();
+        Assert.IsType(type, menu);
+        Assert.Equal(game, menu.SourceGame);
         Assert.Equal(menu, PlayerProfile.FromName(name).PauseMenu);
-        var customized = menu with { Name = "custom-labels", Title = "Custom title" };
+        var customized = menu with
+        {
+            Name = "custom-labels",
+            Title = "Custom title"
+        };
         Assert.Equal(game, customized.SourceGame);
         Assert.NotEqual(customized.Name, menu.Name);
         Assert.Equal(name, menu.Name);

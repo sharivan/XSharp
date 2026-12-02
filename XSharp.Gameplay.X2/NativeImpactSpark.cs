@@ -4,7 +4,10 @@ namespace XSharp.Gameplay.X2;
 public sealed class NativeImpactSpark : NativeWallSlideDust
 {
     public NativeImpactSpark() : base(1) { }
-    public ushort WeaponSlotAddress { get; set; }
+    public ushort WeaponSlotAddress
+    {
+        get; set;
+    }
     public override byte NativeDispatchId => 9;
     protected override byte AnimationId => 1;
     protected override bool AdvanceAnimationOnSpawn => true;

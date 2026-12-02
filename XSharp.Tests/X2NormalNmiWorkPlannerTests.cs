@@ -11,7 +11,8 @@ namespace XSharp.Tests;
 public sealed class X2NormalNmiWorkPlannerTests
 {
     [Theory]
-    [InlineData(false)] [InlineData(true)]
+    [InlineData(false)]
+    [InlineData(true)]
     public void OwnQueueDrivenPlannerMatches52NativeNmisAnd159Dmas(bool restoreInitialClock)
     {
         string directory = Path.Combine(AppContext.BaseDirectory, "Fixtures", "X2");
@@ -26,9 +27,11 @@ public sealed class X2NormalNmiWorkPlannerTests
                 row.GetProperty("horizontal_master_cycles").GetInt32(), row.GetProperty("scanline").GetInt32(), row.GetProperty("odd_field").GetBoolean());
             if (restoreInitialClock)
             {
-                using var stream = new MemoryStream(); using var serializer = new BinarySerializer(stream);
-                serializer.WriteObject(clock); stream.Position = 0;
-                clock = (SnesNtscCpuClock)serializer.ReadObject();
+                using var stream = new MemoryStream();
+                using var serializer = new BinarySerializer(stream);
+                serializer.WriteObject(clock);
+                stream.Position = 0;
+                clock = (SnesNtscCpuClock) serializer.ReadObject();
             }
             ushort[] general = row.GetProperty("general_sizes").EnumerateArray().Select(value => value.GetUInt16()).ToArray();
             byte[] tiles = row.GetProperty("tile_sizes").EnumerateArray().Select(value => value.GetByte()).ToArray();
@@ -42,9 +45,11 @@ public sealed class X2NormalNmiWorkPlannerTests
             Assert.Equal(row.GetProperty("end_scanline").GetInt32(), clock.Scanline);
             Assert.Equal(result.ElapsedMasterCycles, result.CpuMasterCycles + result.DmaMasterCycles + result.RefreshStalls * 40);
             Assert.Equal(0, result.VBlankEdges); // These supported handlers finish before the following display edge.
-            transfers += result.DmaTransfers; observed++;
+            transfers += result.DmaTransfers;
+            observed++;
         }
-        Assert.Equal(52, observed); Assert.Equal(159, transfers);
+        Assert.Equal(52, observed);
+        Assert.Equal(159, transfers);
     }
 
     [Fact]
@@ -55,7 +60,7 @@ public sealed class X2NormalNmiWorkPlannerTests
         Assert.Throws<ArgumentOutOfRangeException>(() => X2NormalNmiWorkPlanner.Run(clock, new ushort[32], []));
         Assert.Throws<ArgumentOutOfRangeException>(() => X2NormalNmiWorkPlanner.Run(clock, [0], []));
         Assert.Throws<ArgumentOutOfRangeException>(() => X2NormalNmiWorkPlanner.Run(clock, [], [0]));
-        Assert.Throws<ArgumentOutOfRangeException>(() => X2NormalNmiWorkPlanner.Run(clock, [], Enumerable.Repeat((byte)64, 31).ToArray()));
+        Assert.Throws<ArgumentOutOfRangeException>(() => X2NormalNmiWorkPlanner.Run(clock, [], Enumerable.Repeat((byte) 64, 31).ToArray()));
         Assert.Equal(0, clock.MasterCycles);
     }
 }

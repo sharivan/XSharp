@@ -4,13 +4,13 @@ using XSharp.Engine.Entities;
 using XSharp.Engine.Entities.Enemies;
 using XSharp.Engine.Entities.Enemies.BombBeen;
 using XSharp.Engine.Entities.Enemies.DigLabour;
-using XSharp.Engine.Entities.Enemies.SnowShooter;
-using XSharp.Engine.Entities.Enemies.Tombot;
 using XSharp.Engine.Entities.Enemies.Flammingle;
 using XSharp.Engine.Entities.Enemies.GunVolt;
 using XSharp.Engine.Entities.Enemies.Hoganmer;
 using XSharp.Engine.Entities.Enemies.MegaTortoise;
 using XSharp.Engine.Entities.Enemies.MetallC15;
+using XSharp.Engine.Entities.Enemies.SnowShooter;
+using XSharp.Engine.Entities.Enemies.Tombot;
 using XSharp.Engine.Entities.Enemies.TurnCannon;
 using XSharp.Engine.Entities.Weapons;
 using XSharp.Math.Fixed;
@@ -43,31 +43,47 @@ public class X1EnemyCombatTests
 
     public static IEnumerable<object[]> BusterCases => Initializers.SelectMany(initializer =>
         new[] { ("lemon", 2, 1), ("dash", 4, 2), ("semi", 4, 2), ("charged", 6, 4) }
-            .Select(shot => new object[] { initializer[0], shot.Item1, shot.Item2, (int)initializer[4] == 3 ? shot.Item3 : shot.Item2 }));
+            .Select(shot => new object[] { initializer[0], shot.Item1, shot.Item2, (int) initializer[4] == 3 ? shot.Item3 : shot.Item2 }));
 
     private sealed class QuietLemon : BusterLemon
     {
-        public int Reflections { get; private set; }
-        protected override void OnHit(Enemy enemy, FixedSingle damage) { }
-        public override void Reflect() => Reflections++;
+        public int Reflections
+        {
+            get; private set;
+        }
+        protected override void OnHit(Enemy enemy, FixedSingle damage)
+        {
+        }
+        public override void Reflect()
+        {
+            Reflections++;
+        }
     }
 
     private sealed class QuietSemi : BusterSemiCharged
     {
-        protected override void OnHit(Enemy enemy, FixedSingle damage) { }
+        protected override void OnHit(Enemy enemy, FixedSingle damage)
+        {
+        }
     }
 
     private sealed class QuietCharged : BusterCharged
     {
-        protected override void OnHit(Enemy enemy, FixedSingle damage) { }
+        protected override void OnHit(Enemy enemy, FixedSingle damage)
+        {
+        }
     }
 
     private sealed class OtherWeapon : Weapon
     {
-        protected override void OnHit(Enemy enemy, FixedSingle damage) { }
+        protected override void OnHit(Enemy enemy, FixedSingle damage)
+        {
+        }
     }
 
-    private sealed class UnreviewedEnemy : Enemy { }
+    private sealed class UnreviewedEnemy : Enemy
+    {
+    }
 
     private static Weapon Shot(string kind)
     {
@@ -86,8 +102,8 @@ public class X1EnemyCombatTests
     private static (bool accepted, FixedSingle damage) TakeDamage(Enemy enemy, Sprite attacker, FixedSingle input)
     {
         object[] arguments = [attacker, input];
-        bool accepted = (bool)DamageHook.Invoke(enemy, arguments)!;
-        return (accepted, (FixedSingle)arguments[1]);
+        bool accepted = (bool) DamageHook.Invoke(enemy, arguments)!;
+        return (accepted, (FixedSingle) arguments[1]);
     }
 
     [Theory]
@@ -95,17 +111,17 @@ public class X1EnemyCombatTests
     public void CombatStatsMatchOriginalInitializer(Type type, int health, int contact)
     {
         Assert.Equal(health, type.GetField("HEALTH")!.GetRawConstantValue());
-        Assert.Equal((FixedSingle)contact, type.GetField("CONTACT_DAMAGE")!.GetValue(null));
+        Assert.Equal((FixedSingle) contact, type.GetField("CONTACT_DAMAGE")!.GetValue(null));
     }
 
     [Theory]
     [MemberData(nameof(BusterCases))]
     public void ReviewedEnemiesUseOriginalBusterDamageTable(Type type, string shot, int input, int expected)
     {
-        var enemy = (Enemy)Activator.CreateInstance(type)!;
+        var enemy = (Enemy) Activator.CreateInstance(type)!;
         var result = TakeDamage(enemy, Shot(shot), input);
         Assert.True(result.accepted);
-        Assert.Equal((FixedSingle)expected, result.damage);
+        Assert.Equal((FixedSingle) expected, result.damage);
     }
 
     [Theory]
@@ -123,8 +139,8 @@ public class X1EnemyCombatTests
         FixedSingle reported = -1;
         enemy.TakeDamageEvent += (_, _, amount) => reported = amount;
         weapon.Hit(enemy);
-        Assert.Equal((FixedSingle)(16 - expected), enemy.Health);
-        Assert.Equal((FixedSingle)expected, reported);
+        Assert.Equal((FixedSingle) (16 - expected), enemy.Health);
+        Assert.Equal((FixedSingle) expected, reported);
     }
 
     [Fact]
@@ -138,7 +154,7 @@ public class X1EnemyCombatTests
     [Fact]
     public void UnreviewedEnemyKeepsExistingDamageContract()
     {
-        Assert.Equal((FixedSingle)6, TakeDamage(new UnreviewedEnemy(), Shot("charged"), 6).damage);
+        Assert.Equal((FixedSingle) 6, TakeDamage(new UnreviewedEnemy(), Shot("charged"), 6).damage);
     }
 
     [Fact]
@@ -176,15 +192,15 @@ public class X1EnemyCombatTests
     [MemberData(nameof(Stats))]
     public void LegacyHealthMigrationPreservesFractionAlreadyLost(Type type, int maximum, int contact)
     {
-        var enemy = (Enemy)Activator.CreateInstance(type)!;
+        var enemy = (Enemy) Activator.CreateInstance(type)!;
         double scale = type == typeof(MetallC15) ? 2 : type == typeof(DigLabour) || type == typeof(SnowShooter) ? 1 : 0.5;
-        enemy.Health = (FixedSingle)(maximum / scale * 0.75);
+        enemy.Health = (FixedSingle) (maximum / scale * 0.75);
         enemy.ContactDamage = type == typeof(Jamminger) || type == typeof(DigLabour) ? 2 : contact;
         typeof(Enemy).GetMethod("RestoreLegacyCombatStats", BindingFlags.Instance | BindingFlags.NonPublic)!.Invoke(enemy, null);
-        Assert.Equal((FixedSingle)(maximum * 0.75), enemy.Health);
-        Assert.Equal((FixedSingle)contact, enemy.ContactDamage);
+        Assert.Equal((FixedSingle) (maximum * 0.75), enemy.Health);
+        Assert.Equal((FixedSingle) contact, enemy.ContactDamage);
         // The native contact value is independent of remaining health.
-        Assert.Equal((FixedSingle)contact, type.GetField("CONTACT_DAMAGE")!.GetValue(null));
+        Assert.Equal((FixedSingle) contact, type.GetField("CONTACT_DAMAGE")!.GetValue(null));
     }
 
     [Fact]
@@ -192,7 +208,7 @@ public class X1EnemyCombatTests
     {
         var enemy = new UnreviewedEnemy { Health = 7 };
         typeof(Enemy).GetMethod("RestoreLegacyCombatStats", BindingFlags.Instance | BindingFlags.NonPublic)!.Invoke(enemy, null);
-        Assert.Equal((FixedSingle)7, enemy.Health);
+        Assert.Equal((FixedSingle) 7, enemy.Health);
     }
 
     [SourceRomFact]
@@ -202,12 +218,12 @@ public class X1EnemyCombatTests
         Assert.Equal("449A00631208FBCC8D58209E66D0D488674B7FB1", Convert.ToHexString(SHA1.HashData(rom)));
         foreach (var initializer in Initializers)
         {
-            int offset = (int)initializer[3];
-            Assert.Equal(new byte[] { 0xA9, (byte)(int)initializer[1], 0x85, 0x27 }, rom[offset..(offset + 4)]);
-            var type = (Type)initializer[0];
+            int offset = (int) initializer[3];
+            Assert.Equal(new byte[] { 0xA9, (byte) (int) initializer[1], 0x85, 0x27 }, rom[offset..(offset + 4)]);
+            var type = (Type) initializer[0];
             int contactOffset = type == typeof(GunVolt) || type == typeof(MegaTortoise) || type == typeof(RushRoader)
-                ? offset - 4 : (int)initializer[4] == 1 ? offset + 8 : offset + 4;
-            Assert.Equal(new byte[] { 0xA9, (byte)(int)initializer[2], 0x85, 0x26 }, rom[contactOffset..(contactOffset + 4)]);
+                ? offset - 4 : (int) initializer[4] == 1 ? offset + 8 : offset + 4;
+            Assert.Equal(new byte[] { 0xA9, (byte) (int) initializer[2], 0x85, 0x26 }, rom[contactOffset..(contactOffset + 4)]);
         }
         // 84:9E1E loads the table selector, and 86:EF37 supplies table 3's offset A0.
         Assert.Equal(new byte[] { 0xA5, 0x28, 0x29, 0xFF, 0, 0x0A, 0xA8, 0xB9, 0x37, 0xEF }, rom[0x21E1E..0x21E28]);

@@ -1,7 +1,4 @@
-﻿using System;
-using System.Xml.Linq;
-using XSharp.Engine.World;
-using XSharp.Graphics;
+﻿using XSharp.Engine.World;
 
 namespace XSharp.Engine.Graphics;
 
@@ -44,7 +41,7 @@ public class Tilemap
         Cols = cols;
 
         maps = new Map[rows, cols];
-       
+
         if (fill)
         {
             int id = 0;

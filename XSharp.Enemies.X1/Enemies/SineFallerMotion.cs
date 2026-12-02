@@ -16,10 +16,22 @@ public enum SineFallerState
 [Serializable]
 internal class SineFallerMotion
 {
-    internal SineFallerState State { get; private set; }
-    internal Vector Velocity { get; private set; }
-    internal bool MoveThisFrame { get; private set; }
-    internal Vector Displacement { get; private set; }
+    internal SineFallerState State
+    {
+        get; private set;
+    }
+    internal Vector Velocity
+    {
+        get; private set;
+    }
+    internal bool MoveThisFrame
+    {
+        get; private set;
+    }
+    internal Vector Displacement
+    {
+        get; private set;
+    }
     private int chasePhase;
     private int chaseDirection;
     private Vector spawnOrigin;
@@ -37,7 +49,10 @@ internal class SineFallerMotion
         hurtPlayer = false;
     }
 
-    internal void HurtPlayer() => hurtPlayer = true;
+    internal void HurtPlayer()
+    {
+        hurtPlayer = true;
+    }
 
     internal void Step(Vector origin, Vector playerOrigin, FixedSingle cameraTop)
     {

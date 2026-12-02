@@ -7,10 +7,14 @@ using Keys = XSharp.Engine.Keys;
 internal static class ScriptingSmoke
 {
     private static int effects;
-    internal static void Configure(BaseEngine engine) => engine.Scripts.RegisterApi("smoke.effect", (_, _) =>
+    internal static void Configure(BaseEngine engine)
     {
-        effects++; return ScriptValue.Nil;
+        engine.Scripts.RegisterApi("smoke.effect", (_, _) =>
+    {
+        effects++;
+        return ScriptValue.Nil;
     });
+    }
 
     internal static void Prepare(BaseEngine engine)
     {
@@ -34,8 +38,10 @@ internal static class ScriptingSmoke
     internal static int Run(BaseEngine engine, Action<Keys> input)
     {
         input(Keys.NONE);
-        var script = Find(); Require(script.LastError == null && script.Alive, "Script failed during level startup: " + script.LastError);
-        foreach (var scope in engine.Entities.OfType<LogicScript>()) Require(scope.LastError == null, "A level script failed: " + scope.LastError);
+        var script = Find();
+        Require(script.LastError == null && script.Alive, "Script failed during level startup: " + script.LastError);
+        foreach (var scope in engine.Entities.OfType<LogicScript>())
+            Require(scope.LastError == null, "A level script failed: " + scope.LastError);
         var emitter = engine.Entities.OfType<AmbientGeneric>().SingleOrDefault(e => e.TargetName == "$audio.smoke");
         if (emitter != null)
         {
@@ -45,13 +51,15 @@ internal static class ScriptingSmoke
         }
         script.Schedule("Delayed", 10);
         using var saved = new MemoryStream();
-        using (var writer = new BinaryWriter(saved, Encoding.UTF8, true)) engine.Serialize(writer);
+        using (var writer = new BinaryWriter(saved, Encoding.UTF8, true))
+            engine.Serialize(writer);
         int initialEffects = effects;
         string[] expected = Observe(30);
         int expectedEffects = effects - initialEffects;
         emitter?.StopSound();
         saved.Position = 0;
-        using (var reader = new BinaryReader(saved, Encoding.UTF8, true)) engine.Deserialize(reader);
+        using (var reader = new BinaryReader(saved, Encoding.UTF8, true))
+            engine.Deserialize(reader);
         Require(effects == initialEffects + expectedEffects, "Restoring a state repeated script side effects.");
         if (emitter != null)
         {
@@ -100,5 +108,9 @@ internal static class ScriptingSmoke
             return rows.ToArray();
         }
     }
-    private static void Require(bool condition, string message) { if (!condition) throw new InvalidOperationException(message); }
+    private static void Require(bool condition, string message)
+    {
+        if (!condition)
+            throw new InvalidOperationException(message);
+    }
 }

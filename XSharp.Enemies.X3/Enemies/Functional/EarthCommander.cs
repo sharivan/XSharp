@@ -1,5 +1,5 @@
-using XSharp.Engine.Graphics;
 using XSharp.Enemies.Common;
+using XSharp.Engine.Graphics;
 using XSharp.Math.Fixed.Geometry;
 
 namespace XSharp.Enemies.X3;
@@ -10,7 +10,12 @@ public sealed class EarthCommander : ContentEnemy
 {
     public static EnemyDefinition Data { get; } = new(typeof(EarthCommander), new(EnemyMotion.Fly, EnemyAttack.Horizontal, EnemyDefense.Normal, Health: 5, Damage: 2, Speed: 1.25, Range: 192, Period: 96, Active: 40, JumpSpeed: 4, ShotSpeed: 3, Burst: 2));
     public override EnemyDefinition Definition => Data;
-    [Precache] internal static void Precache() => EnemyDefinition.Precache(Data);
+    [Precache]
+    internal static void Precache()
+    {
+        EnemyDefinition.Precache(Data);
+    }
+
     protected override void Fire(Vector target)
     {
         base.Fire(target);

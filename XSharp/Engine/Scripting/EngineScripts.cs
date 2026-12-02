@@ -1,10 +1,11 @@
 using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
 using System.Text.Json;
-using System.IO;
 using XSharp.Engine.Entities;
 using XSharp.Engine.Entities.Logical;
+using XSharp.Engine.IO;
 using XSharp.Math.Fixed.Geometry;
 using XSharp.Scripting;
 using XSharp.Scripting.Lua;
@@ -41,8 +42,14 @@ public abstract partial class BaseEngine
     public LogicScript AddLogicScript(string scriptId, string targetName = null)
     {
         var asset = Scripts.Get(scriptId);
-        LogicScript entity = Entities.Create<LogicScript>(new { ScriptId = scriptId, Language = asset.Language, Source = asset.Source });
-        if (targetName != null) entity.TargetName = targetName;
+        LogicScript entity = Entities.Create<LogicScript>(new
+        {
+            ScriptId = scriptId,
+            Language = asset.Language,
+            Source = asset.Source
+        });
+        if (targetName != null)
+            entity.TargetName = targetName;
         entity.Spawn();
         return entity;
     }
@@ -69,14 +76,26 @@ public sealed class EngineScriptService
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(id);
         ArgumentNullException.ThrowIfNull(source);
-        if (source.Length > Limits.SourceCharacters) throw new ScriptException("Script source limit exceeded.");
+        if (source.Length > Limits.SourceCharacters)
+            throw new ScriptException("Script source limit exceeded.");
         using var runtime = Languages.Get(language).Create((_, _) => throw new ScriptException("API unavailable during compilation."), Limits);
         runtime.ValidateSource(source, id);
         assets[id] = new(language, source);
     }
-    public Asset Get(string id) => assets.TryGetValue(id, out var asset) ? asset : throw new ScriptException($"Script '{id}' was not precached.");
-    internal string CaptureLibrary() => JsonSerializer.Serialize(assets);
-    internal void ClearLevelAssets() => assets.Clear();
+    public Asset Get(string id)
+    {
+        return assets.TryGetValue(id, out var asset) ? asset : throw new ScriptException($"Script '{id}' was not precached.");
+    }
+
+    internal string CaptureLibrary()
+    {
+        return JsonSerializer.Serialize(assets);
+    }
+
+    internal void ClearLevelAssets()
+    {
+        assets.Clear();
+    }
 
     internal ScriptApi CreateApi(LogicScript self)
     {
@@ -94,79 +113,118 @@ public sealed class EngineScriptService
         });
         api.Register("convar_set", a =>
         {
-            Count(a, 2); string name = a[0].AsString();
-            if (name.Equals("sv_cheats", StringComparison.OrdinalIgnoreCase)) throw new ScriptException("Scripts cannot enable sv_cheats.");
-            if (!engine.Console.Variables.TryGetValue(name, out var variable)) throw new ScriptException("Console variable is not defined.");
+            Count(a, 2);
+            string name = a[0].AsString();
+            if (name.Equals("sv_cheats", StringComparison.OrdinalIgnoreCase))
+                throw new ScriptException("Scripts cannot enable sv_cheats.");
+            if (!engine.Console.Variables.TryGetValue(name, out var variable))
+                throw new ScriptException("Console variable is not defined.");
             variable.Set(a[1].AsString(), engine.Console.Cheats);
             return ScriptValue.Nil;
         });
         api.Register("random_int", a =>
         {
-            Count(a, 1); int max = a[0].AsInt();
-            if (max <= 0) throw new ScriptException("random_int maximum must be positive.");
-            return ScriptValue.From(engine.RNG.NextInt((uint)max));
+            Count(a, 1);
+            int max = a[0].AsInt();
+            if (max <= 0)
+                throw new ScriptException("random_int maximum must be positive.");
+            return ScriptValue.From(engine.RNG.NextInt((uint) max));
         });
         api.Register("entity_exists", a => { Count(a, 1); return ScriptValue.From(Find(a[0].AsString()) != null); });
-        api.Register("entity_x", a => { Count(a, 1); return ScriptValue.From((double)Require(a[0].AsString()).Origin.X); });
-        api.Register("entity_y", a => { Count(a, 1); return ScriptValue.From((double)Require(a[0].AsString()).Origin.Y); });
+        api.Register("entity_x", a => { Count(a, 1); return ScriptValue.From((double) Require(a[0].AsString()).Origin.X); });
+        api.Register("entity_y", a => { Count(a, 1); return ScriptValue.From((double) Require(a[0].AsString()).Origin.Y); });
         api.Register("set_position", a =>
         {
-            Count(a, 3); double x = a[1].AsNumber(), y = a[2].AsNumber();
-            if (System.Math.Abs(x) > 1_000_000 || System.Math.Abs(y) > 1_000_000) throw new ScriptException("Position outside engine range.");
-            Require(a[0].AsString()).Origin = (x, y); return ScriptValue.Nil;
+            Count(a, 3);
+            double x = a[1].AsNumber(), y = a[2].AsNumber();
+            if (System.Math.Abs(x) > 1_000_000 || System.Math.Abs(y) > 1_000_000)
+                throw new ScriptException("Position outside engine range.");
+            Require(a[0].AsString()).Origin = (x, y);
+            return ScriptValue.Nil;
         });
         api.Register("set_enabled", a =>
         {
             Count(a, 2);
-            if (Require(a[0].AsString()) is not IEnableDisable target) throw new ScriptException("Entity does not support enable/disable.");
-            target.Enabled = a[1].AsBoolean(); return ScriptValue.Nil;
+            if (Require(a[0].AsString()) is not IEnableDisable target)
+                throw new ScriptException("Entity does not support enable/disable.");
+            target.Enabled = a[1].AsBoolean();
+            return ScriptValue.Nil;
         });
         api.Register("kill", a => { Count(a, 1); Require(a[0].AsString()).Kill(); return ScriptValue.Nil; });
+        api.Register("fire_input", a =>
+        {
+            if (a.Count < 2 || a.Count > 4)
+                throw new ScriptException("fire_input(target, input [, value [, delay]])");
+            // Strings, numbers and booleans all use the same declared input conversion as level I/O.
+            var value = a.Count < 3 ? EntityIOValue.Void : ToIOValue(a[2]);
+            double delay = a.Count == 4 ? a[3].AsNumber() : 0;
+            engine.EntityOutputs.EnqueueInput(a[0].AsString(), a[1].AsString(), value, delay, Context().ForOutput(self));
+            return ScriptValue.Nil;
+        });
         api.Register("schedule", a =>
         {
-            Count(a, 2); self.Schedule(a[0].AsString(), a[1].AsInt()); return ScriptValue.Nil;
+            Count(a, 2);
+            self.Schedule(a[0].AsString(), a[1].AsInt());
+            return ScriptValue.Nil;
         });
         api.Register("scene_columns", a => { Count(a, 0); return ScriptValue.From(engine.World.ForegroundLayout.SceneColCount); });
         api.Register("set_foreground_map", a =>
         {
-            Count(a, 3); int x = a[0].AsInt(), y = a[1].AsInt(), map = a[2].AsInt();
+            Count(a, 3);
+            int x = a[0].AsInt(), y = a[1].AsInt(), map = a[2].AsInt();
             var layout = engine.World.ForegroundLayout;
             if (x < 0 || y < 0 || x >= layout.SceneColCount * Consts.SCENE_SIZE || y >= layout.SceneRowCount * Consts.SCENE_SIZE)
                 throw new ScriptException("Map edit lies outside the level.");
             layout.SetMapLocal(new Vector(x, y), engine.ResolveLevelMap("ForegroundTilemap", map));
             return ScriptValue.Nil;
         });
-        api.Register("play_sound", a => { Count(a, 2); int channel = a[0].AsInt();
-            if (channel < 0 || channel >= 4) throw new ScriptException("Invalid sound channel.");
-            engine.PlaySound(channel, a[1].AsString()); return ScriptValue.Nil; });
+        api.Register("play_sound", a => { Count(a, 2); int channel = a[0].AsInt(); if (channel < 0 || channel >= 4) throw new ScriptException("Invalid sound channel."); engine.PlaySound(channel, a[1].AsString()); return ScriptValue.Nil; });
         api.Register("play_music", a => { Count(a, 3); engine.PlayOST(a[0].AsString(), a[1].AsNumber(), a[2].AsNumber()); return ScriptValue.Nil; });
         api.Register("sound_input", a =>
         {
             Count(a, 2);
-            if (Require(a[0].AsString()) is not AmbientGeneric sound) throw new ScriptException("Entity is not an ambient sound emitter.");
+            if (Require(a[0].AsString()) is not AmbientGeneric sound)
+                throw new ScriptException("Entity is not an ambient sound emitter.");
             switch (a[1].AsString())
             {
-                case "PlaySound": sound.PlaySound(); break;
-                case "StopSound": sound.StopSound(); break;
-                case "ToggleSound": sound.ToggleSound(); break;
-                default: throw new ScriptException("Sound input is not exposed.");
+                case "PlaySound":
+                    sound.PlaySound();
+                    break;
+                case "StopSound":
+                    sound.StopSound();
+                    break;
+                case "ToggleSound":
+                    sound.ToggleSound();
+                    break;
+                default:
+                    throw new ScriptException("Sound input is not exposed.");
             }
             return ScriptValue.Nil;
         });
-        foreach (var pair in bindings) api.Register(pair.Key, a => pair.Value(self, a));
+        foreach (var pair in bindings)
+            api.Register(pair.Key, a => pair.Value(self, a));
         return api;
 
-        Entity Find(string target) => target switch
-        {
-            "!self" => self,
-            "!player" => engine.Player,
-            _ => engine.Entities.GetEntitiesByTargetName(target)?.FirstOrDefault(e => e.Alive && !e.MarkedToRemove)
-        };
+        EntityIOContext Context() => engine.EntityOutputs.CurrentContext.WithSelf(self);
+        Entity Find(string target) => engine.EntityOutputs.Selector.FindAll(target, Context()).FirstOrDefault(e => e.Alive || e.Spawning || ReferenceEquals(e, self));
         Entity Require(string target) => Find(target) ?? throw new ScriptException($"Entity '{target}' was not found.");
+    }
+
+    private static EntityIOValue ToIOValue(ScriptValue value)
+    {
+        return value.Kind switch
+        {
+            ScriptValueKind.Nil => EntityIOValue.Null,
+            ScriptValueKind.String => EntityIOValue.FromText(value.AsString()),
+            ScriptValueKind.Boolean => EntityIOValue.FromJson(JsonSerializer.Serialize(value.AsBoolean())),
+            ScriptValueKind.Number => EntityIOValue.FromJson(JsonSerializer.Serialize(value.AsNumber())),
+            _ => throw new ScriptException("Unsupported fire_input value.")
+        };
     }
 
     private static void Count(IReadOnlyList<ScriptValue> args, int count)
     {
-        if (args.Count != count) throw new ScriptException($"Expected {count} arguments, received {args.Count}.");
+        if (args.Count != count)
+            throw new ScriptException($"Expected {count} arguments, received {args.Count}.");
     }
 }

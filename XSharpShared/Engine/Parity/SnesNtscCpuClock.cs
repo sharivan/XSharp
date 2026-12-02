@@ -18,13 +18,25 @@ public sealed class SnesNtscCpuClock
     private byte cpuVersion;
     private bool interlaced;
     private bool refreshed;
-    public long MasterCycles { get; private set; }
-    public int HorizontalMasterCycles { get; private set; }
-    public int Scanline { get; private set; }
-    public bool OddField { get; private set; }
+    public long MasterCycles
+    {
+        get; private set;
+    }
+    public int HorizontalMasterCycles
+    {
+        get; private set;
+    }
+    public int Scanline
+    {
+        get; private set;
+    }
+    public bool OddField
+    {
+        get; private set;
+    }
     public int MasterCyclesPerLine => !interlaced && OddField && Scanline == 240 ? 1360 : 1364;
     public int LinesPerField => interlaced && !OddField ? 263 : 262;
-    public int RefreshPosition => cpuVersion == 1 ? 530 : 538 - (int)((MasterCycles - HorizontalMasterCycles) & 7);
+    public int RefreshPosition => cpuVersion == 1 ? 530 : 538 - (int) ((MasterCycles - HorizontalMasterCycles) & 7);
     public int HorizontalDot => MasterCyclesPerLine == 1360 ? HorizontalMasterCycles >> 2 :
         (HorizontalMasterCycles - (HorizontalMasterCycles > 1292 ? 2 : 0) - (HorizontalMasterCycles > 1310 ? 2 : 0)) >> 2;
 
@@ -32,11 +44,18 @@ public sealed class SnesNtscCpuClock
     public SnesNtscCpuClock(long masterCycles = 0, int horizontalMasterCycles = 0, int scanline = 0,
         bool oddField = false, bool interlaced = false, byte cpuVersion = 2)
     {
-        if (masterCycles < 0) throw new ArgumentOutOfRangeException(nameof(masterCycles));
-        if (cpuVersion is not (1 or 2)) throw new ArgumentOutOfRangeException(nameof(cpuVersion));
-        this.cpuVersion = cpuVersion; this.interlaced = interlaced;
-        MasterCycles = masterCycles; HorizontalMasterCycles = horizontalMasterCycles; Scanline = scanline; OddField = oddField;
-        if (scanline < 0 || scanline >= LinesPerField) throw new ArgumentOutOfRangeException(nameof(scanline));
+        if (masterCycles < 0)
+            throw new ArgumentOutOfRangeException(nameof(masterCycles));
+        if (cpuVersion is not (1 or 2))
+            throw new ArgumentOutOfRangeException(nameof(cpuVersion));
+        this.cpuVersion = cpuVersion;
+        this.interlaced = interlaced;
+        MasterCycles = masterCycles;
+        HorizontalMasterCycles = horizontalMasterCycles;
+        Scanline = scanline;
+        OddField = oddField;
+        if (scanline < 0 || scanline >= LinesPerField)
+            throw new ArgumentOutOfRangeException(nameof(scanline));
         if (horizontalMasterCycles < 0 || horizontalMasterCycles >= MasterCyclesPerLine)
             throw new ArgumentOutOfRangeException(nameof(horizontalMasterCycles));
         refreshed = horizontalMasterCycles >= RefreshPosition;
@@ -49,7 +68,8 @@ public sealed class SnesNtscCpuClock
     /// </summary>
     public SnesCpuClockAdvance AdvanceCpuWork(long intrinsicMasterCycles)
     {
-        if (intrinsicMasterCycles < 0) throw new ArgumentOutOfRangeException(nameof(intrinsicMasterCycles));
+        if (intrinsicMasterCycles < 0)
+            throw new ArgumentOutOfRangeException(nameof(intrinsicMasterCycles));
         long start = MasterCycles, refreshes = 0, blanks = 0, fields = 0;
         while (intrinsicMasterCycles > 0)
         {
@@ -57,19 +77,29 @@ public sealed class SnesNtscCpuClock
             int distance = boundary - HorizontalMasterCycles;
             if (intrinsicMasterCycles < distance)
             {
-                Move((int)intrinsicMasterCycles);
+                Move((int) intrinsicMasterCycles);
                 break;
             }
-            Move(distance); intrinsicMasterCycles -= distance;
+            Move(distance);
+            intrinsicMasterCycles -= distance;
             if (!refreshed)
             {
-                refreshed = true; Move(40); refreshes++;
+                refreshed = true;
+                Move(40);
+                refreshes++;
             }
             else
             {
-                HorizontalMasterCycles = 0; Scanline++;
-                if (Scanline == 225) blanks++;
-                if (Scanline == LinesPerField) { Scanline = 0; OddField = !OddField; fields++; }
+                HorizontalMasterCycles = 0;
+                Scanline++;
+                if (Scanline == 225)
+                    blanks++;
+                if (Scanline == LinesPerField)
+                {
+                    Scanline = 0;
+                    OddField = !OddField;
+                    fields++;
+                }
                 refreshed = false;
             }
         }

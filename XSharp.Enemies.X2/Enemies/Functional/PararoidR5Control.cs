@@ -10,20 +10,46 @@ internal sealed class PararoidR5Control : Entity, IPlayerInputEffect
 {
     internal EntityReference<PararoidR5> Body { get; private set; } = null!;
     internal PararoidR5Motion Motion { get; private set; } = null!;
-    internal Keys Physical { get; private set; }
-    internal Keys PreviousPhysical { get; private set; }
+    internal Keys Physical
+    {
+        get; private set;
+    }
+    internal Keys PreviousPhysical
+    {
+        get; private set;
+    }
     internal void Initialize(PararoidR5 body)
-    { Body = Engine.Entities.GetReferenceTo(body); Motion = new(body.Origin, body.Subtype); }
+    {
+        Body = Engine.Entities.GetReferenceTo(body);
+        Motion = new(body.Origin, body.Subtype);
+    }
     protected override void OnSpawn()
-    { base.OnSpawn(); CheckTouchingEntities = false; KillOnOffscreen = false; }
+    {
+        base.OnSpawn();
+        CheckTouchingEntities = false;
+        KillOnOffscreen = false;
+    }
     protected override void OnThink()
-    { base.OnThink(); if (Body.Target is not { Alive: true, MarkedToRemove: false }) Kill(); }
-    protected override Box GetHitbox() => Box.EMPTY_BOX;
+    {
+        base.OnThink();
+        if (Body.Target is not { Alive: true, MarkedToRemove: false })
+            Kill();
+    }
+    protected override Box GetHitbox()
+    {
+        return Box.EMPTY_BOX;
+    }
+
     public void ReadPhysicalInput(Player player, Keys physical)
     {
-        if (player != Engine.Player) return;
-        PreviousPhysical = Physical; Physical = physical;
+        if (player != Engine.Player)
+            return;
+        PreviousPhysical = Physical;
+        Physical = physical;
     }
-    public PlayerInputOverlay GetInputOverlay(Player player) => player == Engine.Player &&
+    public PlayerInputOverlay GetInputOverlay(Player player)
+    {
+        return player == Engine.Player &&
         Body.Target is { Alive: true, MarkedToRemove: false } ? new(Motion.ForcedHeld, Motion.ForcedPressed) : default;
+    }
 }

@@ -11,23 +11,29 @@ public abstract partial class BaseEngine
 
     internal bool TryPlayPlayerJumpSound(bool wallJump)
     {
-        if (PlayerProfile.SourceGame is not { } game) return false;
+        if (PlayerProfile.SourceGame is not { } game)
+            return false;
         // X1 state06/10 queue06; state14 queues08 for dash. X2/X3 use08 for jump.
-        byte command = game == OriginalGame.X1 ? (byte)0x06 : (byte)0x08;
+        byte command = game == OriginalGame.X1 ? (byte) 0x06 : (byte) 0x08;
         return PlayNativeSound(game, command, wallJump ? "Player wall jump" : "Player ground jump", "Player", channelIndex: 0);
     }
     private void ConfigurePlayerProfileEnvironment()
     {
-        if (profileEnvironmentConfigured) return;
+        if (profileEnvironmentConfigured)
+            return;
         profileEnvironmentConfigured = true;
         string bundle = Environment.GetEnvironmentVariable("XSHARP_PLAYER");
-        if (!string.IsNullOrWhiteSpace(bundle)) PlayerProfile = XSharp.Engine.Players.PlayerProfile.FromName(bundle);
+        if (!string.IsNullOrWhiteSpace(bundle))
+            PlayerProfile = XSharp.Engine.Players.PlayerProfile.FromName(bundle);
         string buster = Environment.GetEnvironmentVariable("XSHARP_BUSTER");
-        if (!string.IsNullOrWhiteSpace(buster)) PlayerBuster = BusterProfile.FromName(buster);
+        if (!string.IsNullOrWhiteSpace(buster))
+            PlayerBuster = BusterProfile.FromName(buster);
         string audio = Environment.GetEnvironmentVariable("XSHARP_COMMON_AUDIO");
-        if (!string.IsNullOrWhiteSpace(audio)) CommonAudio = CommonAudioProfile.FromName(audio);
+        if (!string.IsNullOrWhiteSpace(audio))
+            CommonAudio = CommonAudioProfile.FromName(audio);
         string physics = Environment.GetEnvironmentVariable("XSHARP_PHYSICS");
-        if (!string.IsNullOrWhiteSpace(physics)) PlayerPhysics = PlayerPhysicsProfile.FromName(physics);
+        if (!string.IsNullOrWhiteSpace(physics))
+            PlayerPhysics = PlayerPhysicsProfile.FromName(physics);
         if (Environment.GetEnvironmentVariable("XSHARP_PAUSE_MENU") == "1")
             PauseMenu = LoadPauseMenuAsset("Profiles/Custom/pause-menu.json");
         else if (Environment.GetEnvironmentVariable("XSHARP_PAUSE_MENU") is { Length: > 0 } menu)
@@ -43,16 +49,20 @@ public abstract partial class BaseEngine
     }
     private void ApplyPlayerProfile(PlayerProfile value, bool applyPauseMenu)
     {
-        ArgumentNullException.ThrowIfNull(value); value.Validate();
+        ArgumentNullException.ThrowIfNull(value);
+        value.Validate();
         if (LevelAssetsPrecached && !loadingLevel && assetPrecacheScopes == 0)
             throw new InvalidOperationException("Select the player profile before loading the level.");
         PlayerBuster = value.Buster;
         CommonAudio = value.Audio;
-        if (value.Physics != null) PlayerPhysics = value.Physics;
+        if (value.Physics != null)
+            PlayerPhysics = value.Physics;
         // Native menu state restores separately, including a menu from another family.
         // Older saves did not encode this default and must retain the host's presentation.
-        if (applyPauseMenu) PauseMenu = value.PauseMenu;
-        if (applyPauseMenu) PlayerArmor = value.Armor;
+        if (applyPauseMenu)
+            PauseMenu = value.PauseMenu;
+        if (applyPauseMenu)
+            PlayerArmor = value.Armor;
         playerProfile = value;
     }
 }

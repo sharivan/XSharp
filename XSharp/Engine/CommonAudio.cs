@@ -6,18 +6,18 @@ namespace XSharp.Engine;
 
 public abstract partial class BaseEngine
 {
-    private CommonAudioProfile commonAudio = CommonAudioProfile.FromName(Environment.GetEnvironmentVariable("XSHARP_COMMON_AUDIO"));
     public CommonAudioProfile CommonAudio
     {
-        get => commonAudio;
+        get;
         set
         {
-            ArgumentNullException.ThrowIfNull(value); value.Validate();
+            ArgumentNullException.ThrowIfNull(value);
+            value.Validate();
             if (LevelAssetsPrecached && !loadingLevel && assetPrecacheScopes == 0)
                 throw new InvalidOperationException("Select common audio before loading the level.");
-            commonAudio = value;
+            field = value;
         }
-    }
+    } = CommonAudioProfile.FromName(Environment.GetEnvironmentVariable("XSHARP_COMMON_AUDIO"));
     public bool HasCommonSound(CommonAudioAction action, OriginalGame sourceGame, byte? sourceCommand = null)
     {
         var cue = CommonAudio.Resolve(action, sourceGame, sourceCommand);
@@ -45,7 +45,8 @@ public abstract partial class BaseEngine
         // Reserve cues can arrive on the same update. Let the finite-effects pool give each cue a voice.
         bool reserve = action is CollectionAudioAction.SubTankFill or CollectionAudioAction.SubTankFull;
         if (PlayNativeSound(cue.Game, cue.Command, description, typeof(BaseEngine).FullName, cue.Context, channelIndex: reserve ? null : 0)
-            || WaveStreamUtil == null) return;
+            || WaveStreamUtil == null)
+            return;
 
         string fallback = action switch
         {

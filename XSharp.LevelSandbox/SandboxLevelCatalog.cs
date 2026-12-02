@@ -6,7 +6,10 @@ namespace XSharp.LevelSandbox;
 
 internal sealed record SandboxLevel(OriginalGame Game, ushort Stage, string Path, int CheckpointCount, string Label)
 {
-    public override string ToString() => Label;
+    public override string ToString()
+    {
+        return Label;
+    }
 }
 
 internal sealed class SandboxLevelCatalog
@@ -18,7 +21,8 @@ internal sealed class SandboxLevelCatalog
     {
         string root = Path.GetFullPath(directory);
         string catalogPath = Path.Combine(root, "catalog.json");
-        if (!File.Exists(catalogPath)) return;
+        if (!File.Exists(catalogPath))
+            return;
 
         using var input = File.OpenRead(catalogPath);
         using var catalog = JsonDocument.Parse(input);
@@ -32,7 +36,8 @@ internal sealed class SandboxLevelCatalog
             string relative = Path.GetRelativePath(root, path);
             if (Path.IsPathRooted(relative) || relative == ".." || relative.StartsWith($"..{Path.DirectorySeparatorChar}", StringComparison.Ordinal))
                 throw new InvalidDataException("Level catalog entry is outside the asset directory.");
-            if (!Enum.IsDefined(game)) throw new InvalidDataException("Unknown game in the level catalog.");
+            if (!Enum.IsDefined(game))
+                throw new InvalidDataException("Unknown game in the level catalog.");
             int checkpoints = entry.GetProperty("checkpoints").GetInt32();
             if (checkpoints is < 0 or > ushort.MaxValue + 1)
                 throw new InvalidDataException("Invalid checkpoint count in the level catalog.");
@@ -41,13 +46,17 @@ internal sealed class SandboxLevelCatalog
         }
     }
 
-    public SandboxLevel? Find(string path) => levels.Find(level =>
+    public SandboxLevel? Find(string path)
+    {
+        return levels.Find(level =>
         string.Equals(level.Path, path, StringComparison.OrdinalIgnoreCase));
+    }
 
     public SandboxLevel AddFile(string path)
     {
         path = Path.GetFullPath(path);
-        if (Find(path) is { } known) return known;
+        if (Find(path) is { } known)
+            return known;
         var package = LevelPackage.Read(path);
         int checkpoints = package.Entries.TryGetValue("checkpoints/checkpoints.json", out var entries)
             ? System.Math.Max(1, entries.GetArrayLength()) : 1;

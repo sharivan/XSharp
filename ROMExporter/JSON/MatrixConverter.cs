@@ -1,10 +1,5 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Text.Json;
+﻿using System.Text.Json;
 using System.Text.Json.Serialization;
-using System.Threading.Tasks;
 
 namespace XSharp.Exporter.JSON;
 
@@ -61,7 +56,7 @@ internal class MatrixConverter<T> : JsonConverter<T[,]>
 
             for (int j = 0; j < width; j++)
                 JsonSerializer.Serialize(writer, value[i, j], options);
-            
+
             writer.WriteEndArray();
         }
 

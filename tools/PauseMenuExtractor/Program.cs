@@ -44,11 +44,14 @@ byte[] hdma = (address >> 16) switch
 };
 var files = new SortedDictionary<string, byte[]>(StringComparer.Ordinal)
 {
-    ["vram.bin"] = Read("opened", "VRAM"), ["cgram.bin"] = Read("opened", "CGRAM"),
-    ["oam.bin"] = Read("opened", "OAM"), ["window.bin"] = SnesHdmaTable.Decode(hdma, 2)
+    ["vram.bin"] = Read("opened", "VRAM"),
+    ["cgram.bin"] = Read("opened", "CGRAM"),
+    ["oam.bin"] = Read("opened", "OAM"),
+    ["window.bin"] = SnesHdmaTable.Decode(hdma, 2)
 };
 for (int mask = 0; mask < 16; mask++)
-    if (File.Exists(Path.Combine(root, $"armor-{mask}-OAM.bin"))) files[$"armor-{mask}.oam"] = Read($"armor-{mask}", "OAM");
+    if (File.Exists(Path.Combine(root, $"armor-{mask}-OAM.bin")))
+        files[$"armor-{mask}.oam"] = Read($"armor-{mask}", "OAM");
 if (args.Length >= 4)
 {
     string armorRoot = Path.GetFullPath(args[3]);
@@ -59,7 +62,8 @@ if (args.Length >= 4)
         throw new InvalidDataException("Armor palette differs from the base menu.");
     for (int mask = 0; mask < 16; mask++)
     {
-        string file = $"armor-{mask}-OAM.bin"; byte[] bytes = File.ReadAllBytes(Path.Combine(armorRoot, file));
+        string file = $"armor-{mask}-OAM.bin";
+        byte[] bytes = File.ReadAllBytes(Path.Combine(armorRoot, file));
         if (armorCapture.RootElement.GetProperty("files").GetProperty(file).GetString() != Convert.ToHexString(SHA256.HashData(bytes)))
             throw new InvalidDataException($"Armor capture checksum mismatch: {file}.");
         files[$"armor-{mask}.oam"] = bytes;
@@ -71,10 +75,16 @@ if (args.Length >= 5)
     using var previewCapture = JsonDocument.Parse(File.ReadAllBytes(Path.Combine(previewRoot, "manifest.json")));
     if (previewCapture.RootElement.GetProperty("romSha1").GetString() != rom.Sha1)
         throw new InvalidDataException("Weapon preview capture/ROM mismatch.");
-    int lastPreview = game switch { "X1" => 8, "X3" => 9, _ => 10 };
+    int lastPreview = game switch
+    {
+        "X1" => 8,
+        "X3" => 9,
+        _ => 10
+    };
     for (int cursor = 0; cursor <= lastPreview; cursor++)
     {
-        string file = $"preview-{cursor}-CGRAM.bin"; byte[] bytes = File.ReadAllBytes(Path.Combine(previewRoot, file));
+        string file = $"preview-{cursor}-CGRAM.bin";
+        byte[] bytes = File.ReadAllBytes(Path.Combine(previewRoot, file));
         byte[] memory = File.ReadAllBytes(Path.Combine(previewRoot, $"preview-{cursor}-WRAM.bin"));
         if (previewCapture.RootElement.GetProperty("files").GetProperty(file).GetString() != Convert.ToHexString(SHA256.HashData(bytes)) ||
             previewCapture.RootElement.GetProperty("files").GetProperty($"preview-{cursor}-WRAM.bin").GetString() != Convert.ToHexString(SHA256.HashData(memory)) ||
@@ -114,15 +124,19 @@ if (game == "X2")
         files[$"zero-parts-{mask}.oam"] = ReadPart(mask, "OAM");
     }
 }
-else if (args.Length == 6) throw new ArgumentException("Zero-part projections apply only to X2.");
+else if (args.Length == 6)
+    throw new ArgumentException("Zero-part projections apply only to X2.");
 var scene = new SnesMenuScene
 {
     ScrollY = game == "X2" ? 7 : 1,
     ObjectBase = game switch { "X1" => 0x4000, "X2" => 0x8000, "X3" => 0xC000, _ => throw new InvalidDataException("Unknown game.") },
     ObjectNameOffset = game switch { "X1" => 0x8000, "X2" => 0x6000, _ => 0x2000 },
-    SubtractBackground = (wram[0xCA] & 2) != 0, SubtractForeground = (wram[0xCA] & 1) != 0,
+    SubtractBackground = (wram[0xCA] & 2) != 0,
+    SubtractForeground = (wram[0xCA] & 1) != 0,
     SubtractOutsideWindow = (wram[0xC9] & 0x30) == 0x20,
-    FixedRed = wram[0xCB] & 31, FixedGreen = wram[0xCC] & 31, FixedBlue = wram[0xCD] & 31
+    FixedRed = wram[0xCB] & 31,
+    FixedGreen = wram[0xCC] & 31,
+    FixedBlue = wram[0xCD] & 31
 };
 var tables = new Dictionary<string, byte[]>(StringComparer.Ordinal);
 if (game == "X1")
@@ -135,7 +149,8 @@ if (game == "X1")
     {
         int pointer = rom.Number(0x86A116 + index * 2) | rom.Number(0x86A117 + index * 2) << 8;
         byte[] command = rom.Read(0x860000 | pointer, 5);
-        positions[index * 2] = command[0]; positions[index * 2 + 1] = command[1];
+        positions[index * 2] = command[0];
+        positions[index * 2 + 1] = command[1];
         tables[$"label-patch-{index}"] = rom.Read(0x860000 | command[2] | command[3] << 8, command[4]);
     }
     tables["label-positions"] = positions;
@@ -155,14 +170,17 @@ if (game == "X2")
     tables["tank-positions"] = rom.Read(0x069C7E, 8);
     tables["reserve-label-positions"] = rom.Read(0x069D5E, 6);
     byte[] reserveLabel = rom.Read(0x069D64, 16);
-    int reserveEnd = Array.IndexOf(reserveLabel, (byte)0);
-    if (reserveEnd < 0) throw new InvalidDataException("Unterminated reserve label.");
+    int reserveEnd = Array.IndexOf(reserveLabel, (byte) 0);
+    if (reserveEnd < 0)
+        throw new InvalidDataException("Unterminated reserve label.");
     tables["reserve-label"] = reserveLabel[..reserveEnd];
     for (int index = 0; index < 12; index++)
     {
         int pointer = rom.Number(0x069CE2 + index * 2) | rom.Number(0x069CE3 + index * 2) << 8;
-        byte[] label = rom.Read(0x060000 | pointer, 32); int end = Array.IndexOf(label, (byte)0);
-        if (end < 0) throw new InvalidDataException("Unterminated original menu label.");
+        byte[] label = rom.Read(0x060000 | pointer, 32);
+        int end = Array.IndexOf(label, (byte) 0);
+        if (end < 0)
+            throw new InvalidDataException("Unterminated original menu label.");
         tables[$"label-{index}"] = label[..end];
     }
     for (int cursor = 0; cursor < 16; cursor++)
@@ -185,8 +203,10 @@ if (game == "X3")
     for (int index = 0; index < 12; index++)
     {
         int pointer = rom.Number(0x06A010 + index * 2, 2);
-        byte[] label = rom.Read(0x060000 | pointer, 32); int end = Array.IndexOf(label, (byte)0);
-        if (end < 0) throw new InvalidDataException("Unterminated X3 menu label.");
+        byte[] label = rom.Read(0x060000 | pointer, 32);
+        int end = Array.IndexOf(label, (byte) 0);
+        if (end < 0)
+            throw new InvalidDataException("Unterminated X3 menu label.");
         tables[$"label-{index}"] = label[..end];
     }
     tables["reserve-label-position"] = rom.Read(0x06A07D, 2);
@@ -202,7 +222,7 @@ if (args.Length >= 7)
         throw new InvalidDataException("Restore workload ROM/game mismatch.");
     string[] lines = File.ReadAllLines(Path.Combine(workloadRoot, "restore-contexts.csv"));
     if (workloadCapture.RootElement.GetProperty("traces").GetProperty("restore-contexts.csv").GetString() !=
-        Convert.ToHexString(SHA256.HashData(File.ReadAllBytes(Path.Combine(workloadRoot,"restore-contexts.csv")))))
+        Convert.ToHexString(SHA256.HashData(File.ReadAllBytes(Path.Combine(workloadRoot, "restore-contexts.csv")))))
         throw new InvalidDataException("Restore workload checksum mismatch.");
     if (lines.Length is < 3 or > 8193 || lines[0] != "stage,objectTile,backgroundTile,repeat,restoredAt,fadeInFirst")
         throw new InvalidDataException("Invalid restore workload capture.");
@@ -219,30 +239,40 @@ if (args.Length >= 7)
 }
 if (args.Length >= 8)
 {
-    string exitRoot=Path.GetFullPath(args[7]);
-    using var exitCapture=JsonDocument.Parse(File.ReadAllBytes(Path.Combine(exitRoot,"manifest.json")));
-    string csv=Path.Combine(exitRoot,"exit-restore-contexts.csv");
-    if(exitCapture.RootElement.GetProperty("romSha1").GetString()!=rom.Sha1 || exitCapture.RootElement.GetProperty("game").GetString()!=game ||
-        exitCapture.RootElement.GetProperty("traces").GetProperty("exit-restore-contexts.csv").GetString()!=Convert.ToHexString(SHA256.HashData(File.ReadAllBytes(csv))))
+    string exitRoot = Path.GetFullPath(args[7]);
+    using var exitCapture = JsonDocument.Parse(File.ReadAllBytes(Path.Combine(exitRoot, "manifest.json")));
+    string csv = Path.Combine(exitRoot, "exit-restore-contexts.csv");
+    if (exitCapture.RootElement.GetProperty("romSha1").GetString() != rom.Sha1 || exitCapture.RootElement.GetProperty("game").GetString() != game ||
+        exitCapture.RootElement.GetProperty("traces").GetProperty("exit-restore-contexts.csv").GetString() != Convert.ToHexString(SHA256.HashData(File.ReadAllBytes(csv))))
         throw new InvalidDataException("Escape workload ROM/game or checksum mismatch.");
-    string[] lines=File.ReadAllLines(csv);
-    if(lines.Length is < 3 or > 8193 || lines[0]!="stage,objectTile,backgroundTile,repeat,loadInputAt,readyAt")
+    string[] lines = File.ReadAllLines(csv);
+    if (lines.Length is < 3 or > 8193 || lines[0] != "stage,objectTile,backgroundTile,repeat,loadInputAt,readyAt")
         throw new InvalidDataException("Invalid Escape workload capture.");
-    var rows=lines.Skip(1).Select(line=>line.Split(',').Select(int.Parse).ToArray()).ToArray();
-    if(rows.Any(row=>row.Length!=6 || row[3] is not (1 or 2)))throw new InvalidDataException("Invalid Escape workload row.");
-    foreach(var group in rows.GroupBy(row=>(row[0],row[1],row[2])))
+    var rows = lines.Skip(1).Select(line => line.Split(',').Select(int.Parse).ToArray()).ToArray();
+    if (rows.Any(row => row.Length != 6 || row[3] is not (1 or 2)))
+        throw new InvalidDataException("Invalid Escape workload row.");
+    foreach (var group in rows.GroupBy(row => (row[0], row[1], row[2])))
     {
-        var pair=group.ToArray();
-        if(pair.Length!=2 || pair.Select(row=>row[3]).Distinct().Count()!=2 || pair[0][4]!=pair[1][4] || pair[0][5]!=pair[1][5])
+        var pair = group.ToArray();
+        if (pair.Length != 2 || pair.Select(row => row[3]).Distinct().Count() != 2 || pair[0][4] != pair[1][4] || pair[0][5] != pair[1][5])
             throw new InvalidDataException("Escape workload repetitions disagree.");
-        int index=Array.FindIndex(restoreTimings,timing=>(timing.Stage,timing.ObjectTile,timing.BackgroundTile)==group.Key);
-        if(index<0)throw new InvalidDataException("Escape workload has no matching normal restore context.");
-        restoreTimings[index]=restoreTimings[index] with {ExitLoadInputAt=pair[0][4],ExitReadyAt=pair[0][5]};
+        int index = Array.FindIndex(restoreTimings, timing => (timing.Stage, timing.ObjectTile, timing.BackgroundTile) == group.Key);
+        if (index < 0)
+            throw new InvalidDataException("Escape workload has no matching normal restore context.");
+        restoreTimings[index] = restoreTimings[index] with
+        {
+            ExitLoadInputAt = pair[0][4],
+            ExitReadyAt = pair[0][5]
+        };
     }
 }
 var manifest = new SnesMenuManifest
 {
-    Game = game, RomSha1 = rom.Sha1, Scene = scene, Tables = tables, RestoreTimings = restoreTimings,
+    Game = game,
+    RomSha1 = rom.Sha1,
+    Scene = scene,
+    Tables = tables,
+    RestoreTimings = restoreTimings,
     Files = files.ToDictionary(pair => pair.Key, pair => Convert.ToHexString(SHA256.HashData(pair.Value)))
 };
 Directory.CreateDirectory(Path.GetDirectoryName(output)!);
@@ -252,12 +282,16 @@ using (var archive = new ZipArchive(packed, ZipArchiveMode.Create, true))
 {
     void Write(string name, byte[] data)
     {
-        var entry = archive.CreateEntry(name, CompressionLevel.Optimal); entry.LastWriteTime = new(1980, 1, 1, 0, 0, 0, TimeSpan.Zero);
-        using var stream = entry.Open(); stream.Write(data);
+        var entry = archive.CreateEntry(name, CompressionLevel.Optimal);
+        entry.LastWriteTime = new(1980, 1, 1, 0, 0, 0, TimeSpan.Zero);
+        using var stream = entry.Open();
+        stream.Write(data);
     }
     Write("manifest.json", JsonSerializer.SerializeToUtf8Bytes(manifest, new JsonSerializerOptions { WriteIndented = true }));
-    foreach (var (name, data) in files) Write(name, data);
+    foreach (var (name, data) in files)
+        Write(name, data);
 }
-packed.Position = 0; _ = SnesMenuPackage.Load(packed);
+packed.Position = 0;
+_ = SnesMenuPackage.Load(packed);
 File.WriteAllBytes(output, packed.ToArray());
 Console.WriteLine($"{game}: {files.Count} graphics entries, {tables.Count} source tables, {packed.Length} bytes: {output}");

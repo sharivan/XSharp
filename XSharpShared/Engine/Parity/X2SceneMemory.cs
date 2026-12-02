@@ -13,7 +13,10 @@ public static class X2SceneMemory
 
     // Bounds/strides are the immediates in the $00:CF80..D20C dispatcher loops.
     // Pool addresses are identities within the source runtime, not XSharp entity IDs or enemy event IDs.
-    public static IReadOnlyList<X2ObjectPool> Pools { get; } = Array.AsReadOnly(new[]
+    public static IReadOnlyList<X2ObjectPool> Pools
+    {
+        get;
+    } = Array.AsReadOnly(new[]
     {
         new X2ObjectPool(0x09D8, 0x0AE8, 0x110),
         new X2ObjectPool(0x0AE8, 0x0B48, 0x20),
@@ -36,7 +39,8 @@ public static class X2SceneMemory
             for (int address = pool.Start; address < pool.End; address += pool.Stride)
             {
                 // The player is dispatched unconditionally, even with byte $00 == 0.
-                if (address != PlayerAddress && memory[address] == 0) continue;
+                if (address != PlayerAddress && memory[address] == 0)
+                    continue;
                 var raw = memory.Slice(address, pool.Stride);
                 slots.Add(new X2ObjectObservation(pool.Start, address, raw[0], raw[0x0A], raw[1], raw[2], raw[3],
                     U24(raw.Slice(4)), U24(raw.Slice(7)), Convert.ToHexString(raw)));
@@ -64,7 +68,10 @@ public static class X2SceneMemory
         return limits;
     }
 
-    private static int U24(ReadOnlySpan<byte> bytes) => bytes[0] | bytes[1] << 8 | bytes[2] << 16;
+    private static int U24(ReadOnlySpan<byte> bytes)
+    {
+        return bytes[0] | bytes[1] << 8 | bytes[2] << 16;
+    }
 
     /// <summary>Requested top-left limits, which may differ from effective limits for many updates.</summary>
     public static X2CameraLimits DecodeRequestedCameraLimits(ReadOnlySpan<byte> memory)

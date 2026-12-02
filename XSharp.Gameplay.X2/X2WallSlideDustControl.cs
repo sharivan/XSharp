@@ -13,10 +13,21 @@ public sealed class X2WallSlideDustControl
     public X2WallSlideDustEmission? Step(bool isSliding, bool submerged, byte logicCounter, Vector unresolvedPlayerPosition,
         bool wallOnRight, bool freeSlot, Func<ushort> draw)
     {
-        if (!isSliding) { sliding = false; age = 0; return null; }
-        if (!sliding) { sliding = true; age = 0; return null; }
+        if (!isSliding)
+        {
+            sliding = false;
+            age = 0;
+            return null;
+        }
+        if (!sliding)
+        {
+            sliding = true;
+            age = 0;
+            return null;
+        }
         age = System.Math.Min(age + 1, 8);
-        if (age < 8 || submerged || (logicCounter & 3) != 0 || !freeSlot) return null;
+        if (age < 8 || submerged || (logicCounter & 3) != 0 || !freeSlot)
+            return null;
         int jitter = draw() & 3;
         // C19C copies the native slide-facing flag (away from the retained wall).
         // The engine's visual direction may already have changed with current input.

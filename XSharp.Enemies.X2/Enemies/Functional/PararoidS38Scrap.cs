@@ -16,8 +16,15 @@ internal sealed class PararoidS38Scrap : Enemy
     private SnesObjectSlot slot;
     private bool hit;
     private bool bouncing;
-    internal Direction LaunchFacing { get; set; }
-    internal void AssignSlot(SnesObjectSlot value) => slot = value;
+    internal Direction LaunchFacing
+    {
+        get; set;
+    }
+    internal void AssignSlot(SnesObjectSlot value)
+    {
+        slot = value;
+    }
+
     public override OriginalGame SoundGame => OriginalGame.X2;
     public override int ControllerPriority => -100 + (slot.Address - 0x1318) / 64;
 
@@ -70,13 +77,20 @@ internal sealed class PararoidS38Scrap : Enemy
 
     protected override void OnTouching(Entity entity)
     {
-        if (hit) return;
+        if (hit)
+            return;
         base.OnTouching(entity);
-        if (entity is Player { Alive: true }) hit = true;
+        if (entity is Player { Alive: true })
+            hit = true;
     }
 
-    protected override void DoPhysics() { }
-    protected override Box GetHitbox() => new(-4, -4, 8, 8);
+    protected override void DoPhysics()
+    {
+    }
+    protected override Box GetHitbox()
+    {
+        return new(-4, -4, 8, 8);
+    }
 
     protected override void OnDeath()
     {

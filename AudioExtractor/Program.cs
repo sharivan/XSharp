@@ -51,7 +51,8 @@ try
         string report = JsonSerializer.Serialize(result, json);
         Console.WriteLine(report);
         string path = Option("--report", "");
-        if (path.Length > 0) File.WriteAllText(path, report);
+        if (path.Length > 0)
+            File.WriteAllText(path, report);
         return 0;
     }
     string corePath = Path.GetFullPath(Option("--core")), output = Path.GetFullPath(Option("--output"));
@@ -74,7 +75,7 @@ try
         if (ends.Length > 2 || a < 0 || b > 255 || a > b)
             throw new ArgumentException("Invalid ID range.");
         for (int i = a; i <= b; i++)
-            ids.Add((byte)i);
+            ids.Add((byte) i);
     }
     if (ids.Count == 0 || music && ids.Any(id => id < 16 || id > (rom.Game == "x1" ? 48 : 49)))
         throw new ArgumentException("Invalid selected music IDs.");
@@ -86,7 +87,7 @@ try
     for (int i = 0; i < boot; i++)
         core.Run();
     int peak = 0;
-    core.Audio = s => { foreach (short x in s) peak = Math.Max(peak, Math.Abs((int)x)); };
+    core.Audio = s => { foreach (short x in s) peak = Math.Max(peak, Math.Abs((int) x)); };
     for (int i = 0; i < 60; i++)
         core.Run();
     core.Audio = null;
@@ -94,29 +95,29 @@ try
         throw new InvalidDataException("Initialization is not quiet.");
     byte[] baseline = core.Save();
     string baselineHash = Convert.ToHexString(SHA256.HashData(baseline));
-    int resourceStart = rom.ReadBank((byte)(rom.Game == "x1" ? 0x10 : 0x11))[0].Target;
+    int resourceStart = rom.ReadBank((byte) (rom.Game == "x1" ? 0x10 : 0x11))[0].Target;
     var common = rom.ReadBank(1).Concat(rom.ReadBank(2)).ToArray();
     var entries = new List<object>();
     var exportedMusic = new Dictionary<string, ExportedAudio>();
     foreach (byte id in ids)
     {
         MusicSequence? sequence = music ? MusicSequence.Read(rom, id) : null;
-        var selected = music ? catalog.Songs.Single(s => s.Id == id).Banks.Select(b => (byte)b).Concat(banks).ToArray() : banks;
+        var selected = music ? catalog.Songs.Single(s => s.Id == id).Banks.Select(b => (byte) b).Concat(banks).ToArray() : banks;
         var resources = selected.SelectMany(bank => rom.ReadBank(bank));
         if (music && !sequence!.Silent)
-            resources = resources.Concat(rom.ReadBank((byte)sequence.Sequence));
+            resources = resources.Concat(rom.ReadBank((byte) sequence.Sequence));
         byte[] state = SnesAudioState.WithResources(baseline, common, resources, resourceStart);
         core.Restore(state);
         var audio = new List<short>();
         int silent = 0;
         bool heard = false;
-        core.Audio = s => { audio.AddRange(s); for (int i = 0; i < s.Length; i += 2) { if (Math.Abs((int)s[i]) > 4 || Math.Abs((int)s[i + 1]) > 4) { heard = true; silent = 0; } else silent++; } };
+        core.Audio = s => { audio.AddRange(s); for (int i = 0; i < s.Length; i += 2) { if (Math.Abs((int) s[i]) > 4 || Math.Abs((int) s[i + 1]) > 4) { heard = true; silent = 0; } else silent++; } };
         long plannedEnd = sequence == null || sequence.Silent ? 0 : sequence.FrameAt(sequence.EndTicks, core.SampleRate);
-        double budget = music && trimLoop ? sequence!.Silent ? 0 : Math.Min(seconds, plannedEnd / (double)core.SampleRate + (sequence.PeriodTicks > 0 ? 2 : 10)) : seconds;
+        double budget = music && trimLoop ? sequence!.Silent ? 0 : Math.Min(seconds, plannedEnd / (double) core.SampleRate + (sequence.PeriodTicks > 0 ? 2 : 10)) : seconds;
         if (!(music && sequence!.Silent))
-            rom.Enqueue(core, music ? (byte)0xFB : id);
+            rom.Enqueue(core, music ? (byte) 0xFB : id);
         string end = "duration-limit";
-        for (int updates = 0; updates < (int)Math.Ceiling(budget * core.Fps); updates++)
+        for (int updates = 0; updates < (int) Math.Ceiling(budget * core.Fps); updates++)
         {
             core.Run();
             bool allowSilence = !music || sequence!.PeriodTicks == 0 && audio.Count / 2 > plannedEnd + core.SampleRate;
@@ -137,13 +138,13 @@ try
         AudioLoop? loop = null;
         if (music && range.Length > 0 && trimLoop)
         {
-            int origin = (int)Math.Max(0, first - sequence!.FrameAt(sequence.FirstNoteTick, core.SampleRate));
+            int origin = (int) Math.Max(0, first - sequence!.FrameAt(sequence.FirstNoteTick, core.SampleRate));
             if (sequence.PeriodTicks > 0 && origin + plannedEnd <= audio.Count / 2)
             {
                 first = origin;
-                length = checked((int)plannedEnd);
+                length = checked((int) plannedEnd);
                 loop = new(sequence.FrameAt(sequence.IntroTicks, core.SampleRate), plannedEnd,
-                    sequence.IntroTicks, sequence.PeriodTicks, (int)Math.Ceiling(512.0 * core.SampleRate / 32040));
+                    sequence.IntroTicks, sequence.PeriodTicks, (int) Math.Ceiling(512.0 * core.SampleRate / 32040));
                 end = "native-sequence-loop";
             }
             else if (sequence.PeriodTicks == 0 && audio.Count / 2 >= origin + plannedEnd)
@@ -169,7 +170,7 @@ try
             end = "no-audio";
         entries.Add(new
         {
-            id = (int)id,
+            id = (int) id,
             hex = id.ToString("X2"),
             file = exported?.File,
             sha256 = exported?.Sha256,
@@ -198,7 +199,7 @@ try
         coreFps = core.Fps,
         seconds,
         bootFrames = boot,
-        extraBanks = banks.Select(b => (int)b).ToArray(),
+        extraBanks = banks.Select(b => (int) b).ToArray(),
         baselinePeak = peak,
         captureProfile = music ? "canonical-music-v1" : SnesAudioState.CaptureProfile,
         canonicalStateSha256 = baselineHash,

@@ -116,7 +116,8 @@ public static class AssetVerification
         string path = Path.Combine(gamePath, "Sfx", "context-aliases.json");
         if (!File.Exists(path))
         {
-            if (expected.Count != 0) throw new InvalidDataException("Missing native context alias metadata; resume the import with the current extractor.");
+            if (expected.Count != 0)
+                throw new InvalidDataException("Missing native context alias metadata; resume the import with the current extractor.");
             return; // Older catalog captures without aliases remain readable.
         }
         using var document = JsonDocument.Parse(File.ReadAllText(path));
