@@ -127,6 +127,7 @@ Another format, encoder or quality may change original cache filenames; game/con
 | X3 | `0d36104d2293951e526b88f0f9c09b18541f3f9f1aedd2feb6c8cd523ddb768a.flac` | `x3-1A-extra-life-pickup.flac` |
 | X3 | `6d929d8b12a53761cb7628d3a880fe2f5cc1b29c67923b7ca7affe2ca2698ded.flac` | `x3-1C-menu-cursor-move.flac` |
 | X3 | `7f9e0c5a49ac8e2da3de3d64f944340b1a62c6a8bbe2a71a3964c679fcf24eed.flac` | `x3-1D-stage-exit-confirmation.flac` |
+| X3 | `9468252d867164e7eb624d8a03f4d038ddffe0511687a6da34d48616c09bc327.flac` | `x3-1E-dialogue-text.flac` |
 | X3 | `fa68730e62f339c07801b2a3011d36a4398038dca19f4ecb448ba6c862a0ea61.flac` | `x3-20-enemy-damage.flac` |
 | X3 | `967c7bf3f053c808cb424e317aaebeb4692d6d0159c82536fe9356cacbe34e35.flac` | `x3-23-enemy-explosion.flac` |
 | X3 | `adcdce800949c003ad3ae899689728cb4608410a769e98d263f79c44582d01b2.flac` | `x3-29-walk-blaster-projectile-launch.flac` |
@@ -140,4 +141,4 @@ Another format, encoder or quality may change original cache filenames; game/con
 | X3 | `89e37c18f06cd1207525fa0a680e7e6c06338a2c44c191ba43bd1a59449af02b.flac` | `x3-58-notor-banger-shot.flac` |
 | X3 | `f6289acf865f9556b1ac9d519ba9f077e438e6daa520299d0dc0044adde71f00.flac` | `x3-5A-stage-exit-unavailable.flac` |
 
-Current inventory: 127 renamed audio files and 127 renamed individual manifests.
+Current inventory: 128 renamed audio files and 128 renamed individual manifests.

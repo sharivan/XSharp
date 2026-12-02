@@ -235,6 +235,19 @@ skips. Next integration must apply the prepared canvas in the real window mask,
 connect world contacts/camera/player actions and audit native task/actor scheduling;
 `AddCapsule` remains unfinished. Keep that distinction from model/glyph rendering.
 
+The native dialogue now also has a hosted HUD: `X3CapsuleDialogueHUD`, with
+validated level precache, a retained mutable texture, mask composition and
+`IX3CapsuleDialogueSignals` for the hologram. The muted `--capsule-dialogue` host
+passes a normal message and a three-message refusal, including full binary
+controller/reference/surface continuation and no late assets/runtime ROM. Its
+capture was visually inspected after correcting render-target versus logical
+camera coordinates. The full suite passes5288 with34 existing skips. Typing cue
+X3 Common1E is now named `Dialogue Text`; audio and sidecar renaming is regenerable,
+tracked in the filename map, and all8 naming cases pass. The next world work must
+connect placement/admission, movement/camera locks, native audio-control messages
+and beam/overlay scheduling. Native task/actor ordering and original rendered
+scene parity are still separate audits; `AddCapsule` is not complete.
+
 The special-pose native-layer override now replaces73 X2 and120 X3 authored
 layers using existing source/OAM captures; see `docs/parity/player-armor-poses.md`.
 X2 helmet/body/boots images95..98 still need validated references. This does not

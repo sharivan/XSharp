@@ -14,6 +14,7 @@ public sealed class X3CapsuleDialogueWindowControl
     public readonly record struct State(Phase Phase, byte HalfWidth, byte HalfHeight);
     public readonly record struct Input(bool ResourceBusy = false, bool ReuseOpenWindow = false,
         bool ContinuationPending = false, bool TextRunning = false, bool PreserveExistingPalette = false);
+    [Serializable]
     public readonly record struct Geometry(byte CenterX, byte CenterY, byte HalfWidth, byte HalfHeight);
     public readonly record struct Update(bool RequestFont = false, bool BackupPalette = false,
         bool InitializeWindow = false, ushort? PaletteResource = null, Geometry? Mask = null,

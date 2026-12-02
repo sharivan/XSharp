@@ -500,3 +500,62 @@ subset. It does not connect `AddCapsule`: world contact/culling, camera/player
 requests, scene child scheduling, mask/scene composition and native audio-control
 side effects still need host integration. No live BizHawk investigation was
 needed for this milestone; original rendered-cutscene parity remains unproven.
+
+## Hosted native dialogue HUD (2026-12-02)
+
+`X3CapsuleDialogueHUD` now connects the prepared text/window controls to the
+engine's actual HUD drawing path. Its precache validates all11 programs, font and
+palette hashes and creates one mutable RGBA texture before gameplay. Updates use
+the prepared program bytes; drawing uploads into that same cached texture. The
+uncropped frame intentionally retains it instead of creating a separate static
+crop. A native dialogue HUD is a single active scene presentation per engine;
+invalid message requests and duplicate HUD creation emit nonfatal warnings.
+
+`X3CapsuleDialogueCanvas.RenderWindow` composes the black ordinary-stage window
+and clips the glyph layer to its mask. Horizontal WH0/WH1 bounds are inclusive;
+the middle HDMA span has2*half-height rows. The presenter centers this native
+surface in camera units, retaining glyph proportions on wider logical viewports.
+`StageSize` is the scaled render target and cannot be used for its world-space
+HUD offset. Actual visual inspection caught and corrected that coordinate mixup.
+
+An enclosing scene prepares it explicitly:
+
+```csharp
+// In the level's load/precache callback:
+engine.PrecacheEntityAssets<XSharp.Engine.Entities.HUD.X3CapsuleDialogueHUD>();
+// At the scene's message request:
+var hud = engine.Entities.Create<XSharp.Engine.Entities.HUD.X3CapsuleDialogueHUD>(
+    new { InitialMessageId = (byte)0x0B }).Target;
+hud.Spawn();
+```
+
+For consecutive messages, set `ContinuationPending` from the hologram request
+and call `OpenMessage` when `CanOpenMessage` is true. The retained canvas/window
+handles the native reuse path. `InputOverride` supports deterministic host tests;
+normal use reads player keys. `TextTaskRunsFirst` exposes the host scheduling
+choice without claiming an audited native game-task/actor-pool order. The
+enclosing world controller still owns movement/camera locks and high audio
+commands. `IX3CapsuleDialogueSignals` provides the hologram's primitive signals:
+assign the HUD to `X3ArmorCapsuleHologramEffect.DialogueSource`. The saved entity
+reference resolves after full restoration. Headless/non-HUD providers can supply
+the same interface, and the existing explicit `DialogueState` remains supported.
+
+The muted D3D9 `--capsule-dialogue` smoke passes a normal message and a three-message
+chip-refusal sequence with actual window/text/hologram signals and native cues.
+It saves during a visible page, restores the engine, verifies the dialogue entity
+reference and compares the next nine controller updates and rendered texture
+hashes. It also requires real nonblack glyph pixels and the logical HUD offset;
+a stable empty or offscreen surface is not a valid result. The screen capture
+was visually inspected. Sprite-sheet and sound-buffer counts remain constant;
+no runtime ROM is used. This is an isolated hosted scene in an imported test map,
+not a placed world capsule or original rendered-scene equivalence proof.
+
+The native typing cue is now identified as X3 Common1E (`Dialogue Text`), from
+00:E712/714 and the non-shadow path00:E6F4..E724. Its extracted clip and individual
+manifest were renamed together, references/cache metadata were updated and the
+tracked [filename map](../native-audio-renames.md) retains original/new identities.
+The naming test verifies aliases, hashes and resumable cache identity. The rebuilt
+asset package and hosted dialogue pass again with the renamed clip. The full
+`XSharp.Tests` suite passes5288 cases with34 existing skips; all8 focused sound
+naming cases pass. World capsule placement/admission, camera/player ownership,
+beam/overlay scheduling and original-game scene comparison remain unfinished.

@@ -1156,6 +1156,16 @@
     },
     {
       "game": "X3",
+      "originalFile": "X3/Sfx/Clips/9468252d867164e7eb624d8a03f4d038ddffe0511687a6da34d48616c09bc327.flac",
+      "renamedFile": "X3/Sfx/Clips/x3-1E-dialogue-text.flac",
+      "originalManifest": "X3/Sfx/Clips/9468252d867164e7eb624d8a03f4d038ddffe0511687a6da34d48616c09bc327.flac.clip.json",
+      "renamedManifest": "X3/Sfx/Clips/x3-1E-dialogue-text.flac.clip.json",
+      "sha256": "0549141F63855EE323E7490951A141A7657820414196FACF6E1D8B21D775EC25",
+      "pcmSha256": "A614697104325012BE6ED638ED951C034FF70A5EA787615DFA59E125B9F44637",
+      "deduplicationKey": "9468252d867164e7eb624d8a03f4d038ddffe0511687a6da34d48616c09bc327"
+    },
+    {
+      "game": "X3",
       "originalFile": "X3/Sfx/Clips/fa68730e62f339c07801b2a3011d36a4398038dca19f4ecb448ba6c862a0ea61.flac",
       "renamedFile": "X3/Sfx/Clips/x3-20-enemy-damage.flac",
       "originalManifest": "X3/Sfx/Clips/fa68730e62f339c07801b2a3011d36a4398038dca19f4ecb448ba6c862a0ea61.flac.clip.json",

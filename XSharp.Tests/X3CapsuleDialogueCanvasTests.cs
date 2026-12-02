@@ -107,4 +107,16 @@ public sealed class X3CapsuleDialogueCanvasTests
         }
         Assert.Throws<ArgumentException>(() => canvas.Render(new uint[10]));
     }
+
+    [Fact]
+    public void WindowCompositionUsesInclusiveHorizontalAndCountedVerticalEdges()
+    {
+        var canvas=New(); uint[] pixels=new uint[Canvas.Width*Canvas.Height];
+        canvas.RenderWindow(pixels,new(128,80,88,48));
+        Assert.Equal(177*96,pixels.Count(p => p==0xFF000000));
+        Assert.Equal(0u,pixels[31*256+40]); Assert.Equal(0xFF000000u,pixels[32*256+40]);
+        Assert.Equal(0xFF000000u,pixels[127*256+216]); Assert.Equal(0u,pixels[128*256+216]);
+        canvas.RenderWindow(pixels,null); Assert.All(pixels,p => Assert.Equal(0u,p));
+        canvas.RenderWindow(pixels,new(128,80,0,1)); Assert.Equal(2,pixels.Count(p => p!=0));
+    }
 }
