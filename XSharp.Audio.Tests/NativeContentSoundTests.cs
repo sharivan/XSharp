@@ -60,6 +60,13 @@ public sealed partial class ManifestIntegrationTests
             Assert.True(engine.PlayNativeSound(OriginalGame.X2, 0, "short effect during sustained", "test"));
             Assert.Same(sustained, channels[5].Stream.Source);
             Assert.True(channels[5].Playing);
+            typeof(BaseEngine).GetMethod("StopNativeEffectVoices", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)!.Invoke(engine, null);
+            Assert.All(channels, channel => Assert.False(channel.Playing));
+            //F1 clears voice ownership. A later command in that same frame must
+            //play again even when the host normally deduplicates repeated cues.
+            Assert.True(engine.PlayNativeSound(OriginalGame.X2, 2, "after effect stop", "test", deduplicate: true, channelIndex: 5));
+            Assert.True(channels[5].Playing);
+            Assert.Contains("Native/X2/Common/02", channels[5].Stream.Source.Names);
         }
         finally
         {

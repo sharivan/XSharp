@@ -34,7 +34,7 @@ internal static class NativePauseMenuSmoke
             if (i == 25)
             {
                 float gain = music.TransitionGain;
-                Require(gain > 128 / 255f && gain < 1, "The opening music fade was absent.");
+                Require(gain > 102 / 254f && gain < 1, "The opening music fade was absent.");
                 using var saved = new MemoryStream();
                 using (var writer = new BinaryWriter(saved, Encoding.UTF8, true))
                     engine.Serialize(writer);
@@ -49,16 +49,34 @@ internal static class NativePauseMenuSmoke
                 if (channel != 3)
                     Require(engine.GetSoundChannelByIndex(channel).TransitionGain == 1 && engine.GetSoundChannelByIndex(channel).Volume == effects[channel], "Pause attenuated an effect channel.");
         }
-        Require(music.Playing && music.Volume == 0.73f && music.TransitionGain == 128 / 255f, "Paused music did not keep playing at the native reduced gain.");
+        Require(music.Playing && music.Volume == 0.73f && music.TransitionGain == 102 / 254f, "Paused music did not keep playing at the native reduced gain.");
         Tick(XSharp.Engine.Keys.START);
+        var actualEnvelope = (NativePauseMusicEnvelope)typeof(BaseEngine).GetField("nativePauseMusic", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(engine)!;
+        var expectedEnvelope = new NativePauseMusicEnvelope();
+        expectedEnvelope.Restore(actualEnvelope.Snapshot);
+        int closingUpdates = 0;
         for (int i = 0; engine.Paused && i < 128; i++)
+        {
+            expectedEnvelope.Advance();
             Tick(XSharp.Engine.Keys.NONE);
-        Require(!engine.Paused && music.TransitionGain > 128 / 255f && music.TransitionGain < 1, "Music restoration stopped at the visual return.");
+            closingUpdates++;
+            Require(music.TransitionGain == expectedEnvelope.Gain, "The closing scene advanced its audio clock incorrectly.");
+        }
+        //X3's longer visual restore can outlast the independent audio ramp.
+        Require(!engine.Paused && music.TransitionGain > 102 / 254f && music.TransitionGain <= 1, "Music did not restore during the visual return.");
+        float gainAtVisualReturn = music.TransitionGain;
         for (int i = 0; i < 90; i++)
+        {
+            expectedEnvelope.Advance();
             Tick(XSharp.Engine.Keys.NONE);
+            Require(music.TransitionGain == expectedEnvelope.Gain, "Gameplay advanced its audio clock incorrectly.");
+        }
         Require(music.Playing && music.Volume == 0.73f && music.TransitionGain == 1, "Music did not restore the configured volume.");
         Require(music is NAudioSoundChannel { Muted: true, OutputVolume: 0 }, "The music test became audible.");
-        Console.WriteLine("Native pause music: progressive attenuation, native held level, music-only mixing, paused save/load, frozen simulation, continuing post-resume fade, preserved user volume and mute passed.");
+        Console.WriteLine(JsonSerializer.Serialize(new { nativePauseMusic = true, game = engine.PauseMenu.SourceGame.ToString(),
+            closingUpdates, gainAtVisualReturn, heldGain = 102 / 254f, finalGain = music.TransitionGain,
+            progressiveAttenuation = true, independentAudioClock = true, musicOnlyMixing = true, pausedSaveLoad = true,
+            frozenSimulation = true, preservedUserVolume = true, muted = true }));
         return 0;
     }
     public static int RunDemoDefault(BaseEngine engine, Action<XSharp.Engine.Keys> input, Action<Action?> beforePresent)

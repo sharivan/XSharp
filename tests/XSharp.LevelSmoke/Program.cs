@@ -42,6 +42,7 @@ internal static class Program
                 PrepareCapsuleHologram = args.Contains("--capsule-hologram") || args.Contains("--capsule-dialogue"),
                 PrepareCapsuleDialogue = args.Contains("--capsule-dialogue"),
                 PrepareCapsuleParticle = args.Contains("--capsule-particle"),
+                PrepareCapsuleAudio = args.Contains("--capsule-audio") || args.Contains("--capsule-audio-abort"),
                 PrepareCapsuleWorld = args.Contains("--capsule-world") || args.Contains("--capsule-solid-contacts") || args.Contains("--capsule-wait-art")
             };
             bool nativeMenuSmoke = args.Contains("--native-pause-x1") || args.Contains("--native-pause-x2") || args.Contains("--native-pause-x3");
@@ -141,7 +142,7 @@ internal static class Program
                     args.Contains("--capsule-world-refuse"), args.Contains("--capsule-mixed-armor"),
                     args.FirstOrDefault(a => a.StartsWith("--capsule-entry-vy=")) is { } entryVelocity
                         ? double.Parse(entryVelocity.Split('=', 2)[1], System.Globalization.CultureInfo.InvariantCulture) : null,
-                    args.Contains("--capsule-capture-entry"), args.Contains("--capsule-capture-wait"), args.Contains("--capsule-face-left"));
+                    args.Contains("--capsule-capture-entry"), args.Contains("--capsule-capture-wait"), args.Contains("--capsule-face-left"), args.Contains("--capsule-audio-abort"), level.PrepareCapsuleAudio);
             if (args.Contains("--capsule-native-placement"))
                 return X3CapsuleWorldSmoke.ValidateNativePlacement(engine);
             if (args.Contains("--lift-thrusters"))
@@ -1413,6 +1414,7 @@ internal static class Program
         public bool PrepareCapsuleDialogue { get; init; }
         public bool PrepareCapsuleParticle { get; init; }
         public bool PrepareCapsuleWorld { get; init; }
+        public bool PrepareCapsuleAudio { get; init; }
         public bool PrepareScripts
         {
             get; init;
@@ -1439,6 +1441,8 @@ internal static class Program
                 engine.PrecacheEntityAssets<XSharp.Engine.Entities.Effects.X3ArmorCapsuleParticleEffect>();
             if (PrepareCapsuleWorld)
                 engine.PrecacheEntityAssets<XSharp.Engine.Entities.Objects.ArmorCapsuleX3>();
+            if (PrepareCapsuleAudio)
+                engine.PrecacheSound("$capsule.audio-stage-fixture", "Native/X2/Music/x2-music-12.flac", out _);
             if (PrepareLiftThrusters)
                 engine.PrecacheEntityAssets<XSharp.Objects.X2.LiftPlatform>();
             if (PrepareScripts)

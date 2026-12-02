@@ -1052,3 +1052,18 @@ fallback for the built-in projection; custom player sheets keep their own art.
 The source investigation and latest receipt are linked from
 `docs/parity/x3-player-wait.md`. Original-game rendered-room equivalence,
 general sweeps/scheduling and the remaining capsule programs stay open.
+
+## Native capsule audio controls (2026-12-02)
+
+The ordinary X3 scene now consumes F1/F5/F6. Source inspection establishes that
+F1 stops effect voices while preserving music progression, F6 fades music out,
+and F5 fades it back in. A device-independent controller preserves the original
+16-bit accumulator, repeated-command and reversal branches; the hologram's
+all-eight-voice theme masks the continuing stage stream until its retirement.
+Scene gain composes with pause without changing user volume, source or loops,
+and owner removal releases it. The same driver investigation corrects the
+trilogy pause amplitude using its nonlinear curve. Details, regenerators,
+instruction comparisons and explicit CPU/APU timing/mixing limits are retained
+in [the audio investigation](x3-capsule-audio.md). Earlier references to pending
+high audio controls describe the previous milestones; full APU scheduling and
+per-voice DSP arbitration remain outside this decoded-audio implementation.

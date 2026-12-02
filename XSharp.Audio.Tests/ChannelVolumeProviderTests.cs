@@ -59,6 +59,23 @@ public sealed class ChannelVolumeProviderTests
     }
 
     [Fact]
+    public void ZeroGainConsumesTheMusicTimelineAndRestoresAtTheNextSample()
+    {
+        byte[] pcm = [0x34, 0x12, 0x78, 0x56, 0xBC, 0x1A];
+        using var source = new RawSourceWaveStream(new MemoryStream(pcm), new WaveFormat(32040, 16, 1));
+        var provider = new ChannelVolumeProvider(source) { Volume = 0 };
+        byte[] output = Enumerable.Repeat((byte)0x55, 6).ToArray();
+        Assert.Equal(4, provider.Read(output, 1, 4));
+        Assert.Equal(4, source.Position);
+        Assert.Equal(new byte[] { 0x55, 0, 0, 0, 0, 0x55 }, output);
+        provider.Volume = 1;
+        Assert.Equal(2, provider.Read(output, 0, 2));
+        Assert.Equal(new byte[] { 0xBC, 0x1A }, output[..2]);
+        Assert.Equal(6, source.Position);
+        Assert.Equal(new byte[] { 0x34, 0x12, 0x78, 0x56, 0xBC, 0x1A }, pcm);
+    }
+
+    [Fact]
     public void MutedUnsignedPcmUsesItsCorrectSilenceLevel()
     {
         using var source = new RawSourceWaveStream(new MemoryStream(new byte[] { 0, 255 }), new WaveFormat(44100, 8, 1));

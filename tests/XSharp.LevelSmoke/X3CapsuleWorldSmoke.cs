@@ -45,12 +45,20 @@ internal static class X3CapsuleWorldSmoke
         return 0;
     }
     internal static int Run(BaseEngine engine, string? capture, X3CapsuleSequence sequence, bool refuse,
-        bool mixed = false, double? entryVelocity = null, bool captureEntry = false, bool captureWait = false, bool faceLeft = false)
+        bool mixed = false, double? entryVelocity = null, bool captureEntry = false, bool captureWait = false, bool faceLeft = false, bool abortAudio = false, bool validateAudio = false)
     {
         void Mute() { for (int i = 0; i < 8; i++) if (engine.GetSoundChannelByIndex(i) is NAudioSoundChannel channel) channel.Muted = true; }
         int Cached(string name) => ((System.Collections.ICollection)typeof(BaseEngine).GetField(name,
             BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(engine)!).Count;
         Mute(); var player = engine.Player; player.NoClip = false; player.InputLocked = true;
+        var music = engine.GetSoundChannelByIndex(3);
+        //The older imported Sponge fixture has no music declaration. Supply a
+        //real, precached looping native track for the explicit audio scenario.
+        if (validateAudio && !music.Playing) engine.PlayOST("$capsule.audio-stage-fixture");
+        var stageMusic = music.Stream.Source;
+        long musicLoop = music.Stream.LoopPoint, musicStop = music.Stream.StopPoint;
+        float userVolume = music.Volume;
+        Require(!validateAudio || stageMusic != null && music.Playing, "Audio capsule fixture needs continuing stage music.");
         if (faceLeft) player.Direction = Direction.LEFT;
         var binding = new X3ArmorCapsuleWorldControl((int)sequence);
         Require(!refuse || binding.Enhanced, "Only chip capsules have a missing-part refusal.");
@@ -95,6 +103,7 @@ internal static class X3CapsuleWorldSmoke
         bool airborneEntry = false, settledDuringAcquisition = false, settlingSaved = false;
         bool capturedPose = false;
         bool waitSaved = false;
+        bool fadeOutSeen = false, fadeInSeen = false, themeMasked = false, fadeOutSaved = false, fadeInSaved = false;
         var waitImages = new HashSet<byte>();
         var waitPhases = new HashSet<X3PlayerWaitControl.Phase>();
         int stationaryWaitUpdates = 0, waitInitializations = 0, waitReleases = 0;
@@ -105,6 +114,20 @@ internal static class X3CapsuleWorldSmoke
             var priorSpeed = player.Velocity;
             if (priorWait is { } before) waitPhases.Add(before.Phase);
             BaseEngine.RunSingleFrame();
+            Require(!validateAudio || ReferenceEquals(music.Stream.Source, stageMusic) && music.Playing && music.Volume == userVolume &&
+                music.Stream.LoopPoint == musicLoop && music.Stream.StopPoint == musicStop,
+                "Capsule audio replaced/stopped stage music or changed its user volume/loop.");
+            foreach (var h in engine.Entities.OfType<X3ArmorCapsuleHologramEffect>().Where(h => h.Alive && !h.MarkedToRemove))
+            {
+                fadeOutSeen |= h.MusicFadeState is { Direction: 1, Delay: 0 } && !h.ThemeOccupiesMusicVoices && h.StageMusicGain is > 0 and < 1;
+                fadeInSeen |= h.MusicFadeState is { Direction: 255 };
+                if (h.ThemeOccupiesMusicVoices)
+                {
+                    Require(music.TransitionGain == 0, "All-voice capsule theme did not mask the continuing stage music.");
+                    Require(engine.GetSoundChannelByIndex(5).TransitionGain == 1, "Music fade attenuated the capsule effect voices.");
+                    themeMasked = true;
+                }
+            }
             if (capsule.WaitState is { } after) waitPhases.Add(after.Phase);
             if (!capsule.Acquiring && capsule.WaitState is { Phase: X3PlayerWaitControl.Phase.Air or X3PlayerWaitControl.Phase.Grounded or X3PlayerWaitControl.Phase.Reinitialize })
             {
@@ -155,8 +178,9 @@ internal static class X3CapsuleWorldSmoke
                 playerX = (double)player.Origin.X, playerY = (double)player.Origin.Y,
                 playerVx = (double)player.Velocity.X, playerVy = (double)player.Velocity.Y,
                 player.State, player.Static, player.Landed, player.InputLocked,
+                musicGain = engine.GetSoundChannelByIndex(3).TransitionGain,
                 capsuleContact = capsule.GetPlayerSolidContact(player),
-                holograms = engine.Entities.OfType<X3ArmorCapsuleHologramEffect>().Select(e => new { e.Index, e.ControlState, e.PaletteName }),
+                holograms = engine.Entities.OfType<X3ArmorCapsuleHologramEffect>().Select(e => new { e.Index, e.ControlState, e.PaletteName, e.MusicFadeState, e.StageMusicGain, e.ThemeOccupiesMusicVoices }),
                 overlays = engine.Entities.OfType<X3ArmorCapsuleOverlayEffect>().Select(e => new { e.Index, e.ControlState, e.PaletteName }),
                 particles = engine.Entities.OfType<X3ArmorCapsuleParticleEffect>().Select(e => new { e.Index, e.ControlState, e.PaletteName }),
                 crystals = engine.Entities.OfType<X3CapsuleCrystalEffect>().Select(e => new { e.Index, e.ControlState, e.PaletteName }),
@@ -168,7 +192,8 @@ internal static class X3CapsuleWorldSmoke
             string after = Observe(); ushort rng = engine.RNG.Value;
             snapshot.Position = 0;
             using (var reader = new BinaryReader(snapshot, System.Text.Encoding.UTF8, true)) engine.Deserialize(reader);
-            Mute(); player = engine.Player; capsule = engine.Entities.OfType<ArmorCapsuleX3>().Single(e => e.Index == index);
+            Mute(); player = engine.Player; music = engine.GetSoundChannelByIndex(3);
+            stageMusic = music.Stream.Source; capsule = engine.Entities.OfType<ArmorCapsuleX3>().Single(e => e.Index == index);
             Require(before == Observe(), "World capsule state changed on restore.");
             for (int i = 0; i < frames; i++) Step();
             Require(after == Observe() && rng == engine.RNG.Value,
@@ -176,6 +201,19 @@ internal static class X3CapsuleWorldSmoke
         }
         for (int tick = 0; tick < 3000; tick++)
         {
+            if (abortAudio && themeMasked)
+            {
+                capsule.Kill(); Step();
+                Require(music.TransitionGain == 1 && music.Playing, "Removed capsule left the stage music suppressed.");
+                Require(!engine.GetSoundChannelByIndex(5).Playing, "Removed capsule left its looping theme playing.");
+                Console.WriteLine(JsonSerializer.Serialize(new { capsuleAudioAbort = true, sourceAndLoopPreserved = true,
+                    themeStopped = true, stageGainRestored = true, noRom = engine.ROMPath == null, muted = true }));
+                return 0;
+            }
+            if (!fadeOutSaved && engine.Entities.OfType<X3ArmorCapsuleHologramEffect>().Any(h => h.MusicFadeState is { Direction: 1, Delay: 0 }))
+            { RoundTrip(4); fadeOutSaved = true; }
+            if (!fadeInSaved && engine.Entities.OfType<X3ArmorCapsuleHologramEffect>().Any(h => h.MusicFadeState is { PendingCommand: 0xF5 }))
+            { RoundTrip(3); fadeInSaved = true; }
             if (!waitSaved && capsule.WaitState is { Phase: X3PlayerWaitControl.Phase.Air or X3PlayerWaitControl.Phase.Grounded })
             { RoundTrip(6); waitSaved = true; }
             if (entryVelocity.HasValue && capsule.Acquiring)
@@ -274,6 +312,9 @@ internal static class X3CapsuleWorldSmoke
             Step();
         }
         Require(hologramSaved, "World capsule skipped hologram callback continuation.");
+        Require(fadeOutSeen && fadeInSeen && themeMasked && fadeOutSaved && fadeInSaved,
+            "Capsule skipped music fade, effect masking or audio state continuation.");
+        Require(music.TransitionGain == 1, "Stage music gain did not recover after the hologram retired.");
         Require(waitSaved && waitInitializations > 0 && stationaryWaitUpdates > 0 && waitReleases > 0,
             "World capsule did not exercise wait initialization, grounded motion, release and state continuation.");
         Require(new byte[] { 0, 1, 2, 27 }.All(waitImages.Contains), "World wait skipped idle, blink or air presentation.");
@@ -306,6 +347,8 @@ internal static class X3CapsuleWorldSmoke
         Console.WriteLine(JsonSerializer.Serialize(new { worldX3Capsule = true, sequence = sequence.ToString(), refusal = refuse, dialogue = true,
             waitInitializations, stationaryWaitUpdates, waitReleases, waitContinuation = waitSaved,
             waitImages, nativeWaitPresentation = true, faceLeft,
+            fadeOutSeen, fadeInSeen, themeMasked, fadeOutSaved, fadeInSaved, stageMusicPreserved = validateAudio,
+            backgroundTrack = stageMusic?.RelativePath,
             waitPhases = waitPhases.Select(p => p.ToString()),
             particles = particle, reward = !refuse, binaryStateAndRngContinuation = saved, hologramCallbackContinuation = hologramSaved,
             collectedCapsuleHidden = !refuse,
@@ -314,7 +357,7 @@ internal static class X3CapsuleWorldSmoke
             crystal = crystalVisible, celebrationContinuation = celebrationSaved, loopingTheme = themeLooping,
             noLateAssets = true, noRom = true, muted = true,
             physicsProfile = player.Physics.Name,
-            scope = "Functional placed capsule with native wait image/layer selection and source-derived motion, ordered solid contacts, celebration and looping theme; original PPU/scheduling equivalence, general sweeps, auxiliary bank and high audio controls remain pending." }));
+            scope = "Functional placed capsule with native wait presentation/motion, solid contacts, celebration, looping theme and optional music-control checks; original PPU/scheduling equivalence, general sweeps, auxiliary bank and instruction-scheduled/per-voice APU mixing remain pending." }));
         return 0;
     }
 }

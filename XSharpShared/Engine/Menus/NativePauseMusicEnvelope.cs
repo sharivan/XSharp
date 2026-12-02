@@ -1,4 +1,5 @@
 using System;
+using XSharp.Engine.Sound;
 
 namespace XSharp.Engine.Menus;
 
@@ -8,7 +9,10 @@ public sealed class NativePauseMusicEnvelope
 {
     public readonly record struct State(int Level, int Target, int Delay, int TimerPhase, int PendingTarget = 0);
     public State Snapshot { get; private set; } = new(255, 255, 0, 0);
-    public float Gain => Snapshot.Level / 255f;
+    //DD's low byte staysFF in the retained trilogy captures. Decoded music
+    //already includes the full-scale DD curve, so apply a relative amplitude.
+    public float Gain => NativeMusicFadeControl.EvaluateCurve((ushort)((Snapshot.Level << 8) | 255)) /
+        (float)NativeMusicFadeControl.EvaluateCurve(ushort.MaxValue);
     public void Reduce(int delay)
     {
         Schedule(128, delay);

@@ -21,12 +21,12 @@ public sealed class NativePauseMusicTests
         Assert.InRange(envelope.Snapshot.Level, 251, 253);
         for (int i = 0; i < 90; i++)
             envelope.Advance();
-        Assert.Equal(128 / 255f, envelope.Gain);
+        Assert.Equal(102 / 254f, envelope.Gain);
         envelope.Resume();
         envelope.Advance();
-        Assert.Equal(128 / 255f, envelope.Gain);
+        Assert.Equal(102 / 254f, envelope.Gain);
         envelope.Advance();
-        Assert.True(envelope.Gain > 128 / 255f);
+        Assert.True(envelope.Gain > 102 / 254f);
         for (int i = 0; i < 30; i++)
             envelope.Advance();
         Assert.True(envelope.Gain < 1);
@@ -76,6 +76,7 @@ public sealed class NativePauseMusicTests
             // APU ticks have an independent sub-frame phase. This host does not
             // emulate that clock; pin the native rate/targets and bound sampling.
             Assert.InRange(System.Math.Abs(envelope.Snapshot.Level - int.Parse(row[7])), 0, 4);
+            Assert.Equal("255", row[6]); //The retained low byte supplies the curve's fractional input.
             count++;
             if (frame == 159)
                 Assert.Equal(row[0] == "opening" ? 128 : 255, envelope.Snapshot.Level);

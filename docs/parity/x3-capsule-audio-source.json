@@ -1,0 +1,170 @@
+{
+  "schema": 1,
+  "romSha1": "B226F7EC59283B05C1E276E2F433893F45027CAC",
+  "uploads": [
+    {
+      "bank": 0,
+      "target": 3488,
+      "count": 20,
+      "fileOffset": 295216,
+      "sha256": "16D8D50357A469E3209994A4C9E76E106F472D691C120ABF4626077EE9144BC6"
+    },
+    {
+      "bank": 0,
+      "target": 704,
+      "count": 2783,
+      "fileOffset": 295240,
+      "sha256": "45514E87EA20D9C21EFF715C453EDEADCF8C4E442D539B6A16CE8D37D69C2282"
+    },
+    {
+      "bank": 1,
+      "target": 6256,
+      "count": 6874,
+      "fileOffset": 298032,
+      "sha256": "E155AB50EFFC7AD58B25309D1BCDFD8191364C4D099E380DA2DFB4CCBD6A80C1"
+    },
+    {
+      "bank": 2,
+      "target": 14592,
+      "count": 168,
+      "fileOffset": 304915,
+      "sha256": "F4D33A6DF7D8EAC5126EEE6F6DEF49334938EA4A3B40A0919BCCB525CB1471BD"
+    },
+    {
+      "bank": 2,
+      "target": 14792,
+      "count": 252,
+      "fileOffset": 305087,
+      "sha256": "B14AD6DEFCA954149780C2B51588EFA690DFAEC523E93BF299AFF1B9C5E4D29B"
+    },
+    {
+      "bank": 2,
+      "target": 15092,
+      "count": 23824,
+      "fileOffset": 305343,
+      "sha256": "8E0CC0E13329B6764F8203B215C3089512ECBA01F58CD78EDEC567493028CA48"
+    }
+  ],
+  "handlers": {
+    "F1": 1391,
+    "F5": 1646,
+    "F6": 1650
+  },
+  "curve": [
+    0,
+    12,
+    25,
+    38,
+    51,
+    64,
+    76,
+    89,
+    102,
+    115,
+    128,
+    140,
+    153,
+    179,
+    204,
+    230,
+    255
+  ],
+  "timerRateHz": 62.5,
+  "theme": {
+    "command": 91,
+    "header": 12904,
+    "priority": 80,
+    "voices": [
+      12921,
+      12940,
+      12955,
+      13014,
+      13014,
+      13014,
+      13014,
+      13014
+    ],
+    "occupiedVoiceMask": 255
+  },
+  "source": [
+    {
+      "space": "CPU",
+      "address": "00856D",
+      "bytes": "DA5A08E230207D85287AFA6BE230A000AED3099DA209989DA309E8E88A291E8DD30960",
+      "sha256": "EBEF12D849A3F84521A8BEFDFB7068961AD1B21C9580E7069FC3DE0CD80EB6D0"
+    },
+    {
+      "space": "CPU",
+      "address": "088409",
+      "bytes": "E230AED409ECD309F03AAD4221CFFEFF7ED0311A8FFEFF7EBCA3098C4121BDA209C9F09014C9FE900A9C4221A0028C432180069C42218C43218D4021E8E88A291E8DD40960",
+      "sha256": "4A04C6A9FE5C953C4531CAB7D14ACD36DBEDD2CAE0BCBB4853785841B26C3F80"
+    },
+    {
+      "space": "CPU",
+      "address": "13C164",
+      "bytes": "A9F1226D8500",
+      "sha256": "4945E4D40DC17B98279E1E695E67F9343631F3457A994105772D490FA5321271"
+    },
+    {
+      "space": "CPU",
+      "address": "05C88D",
+      "bytes": "A002A9F6226D85006B",
+      "sha256": "FB6490548819E0F69862B62F7247A45C38CAB9E153D2075F20DBFE1BEDD7908F"
+    },
+    {
+      "space": "CPU",
+      "address": "05C9B2",
+      "bytes": "A010A9F5226D8500A9052267B90460224AB904240F5006A9F1226D8500A5",
+      "sha256": "4305EBBCF733321533956C20DD17D59D8DC55717AAD47A2386CCEABDAA8D069D"
+    },
+    {
+      "space": "APU",
+      "address": "048D",
+      "bytes": "68F090035F",
+      "sha256": "083319DBC3FEBDE46032AFCBFE272A2FFF60BDBBB7894970FE2836ABE6FD7C6A"
+    },
+    {
+      "space": "APU",
+      "address": "0545",
+      "bytes": "280F1C5D1F4C056C056F058805340638066E067206CD06E406F506A605A905F0051506A806AC06",
+      "sha256": "6C2FC1BC0954F7607937B323E9ECB600B0E8822FDB9023FAB8AB8A122112AFCB"
+    },
+    {
+      "space": "APU",
+      "address": "056F",
+      "bytes": "8F80B3CD57F3C3033F4A0A1D0BC34BB3D0F38F00C08F00C26F",
+      "sha256": "0282F34EF261F40105182077C78F90C3A46DE0D618ED6783283D95C22CBEE7D9"
+    },
+    {
+      "space": "APU",
+      "address": "066E",
+      "bytes": "CDFF2F02CD013ED4F01CE5F60005F700F01DE5F600ECF7000BD4F00B3FA3068DFFDD9AD7DAD76F8F00D78F00D82F06E800FD5DDAD7DAD5D8D46F",
+      "sha256": "7E55495750D03F7E23AAD9B09CC3FF26A76B64ED22F42B7B7FA9507B4AA96535"
+    },
+    {
+      "space": "APU",
+      "address": "03DA",
+      "bytes": "BAD57AD7900D8D00F3D402CBD4CBD5CBD6DCDDDAD7",
+      "sha256": "62DBA27BF2749754E19B02B132D150521C5EF3B8F6A8768B9DC9EAF64DB2D71B"
+    },
+    {
+      "space": "APU",
+      "address": "0BC1",
+      "bytes": "20F3C4016F3F920C40FB10F4001C1CF420B00248FFCFDAA08D7EE8819AA03F4C0CFD20E3B01EE4D0CF13D4106DBAD7E3D4058DFFDD9AD73F440CEECF6DBADD3F440CEECF",
+      "sha256": "9AD2304DEF0FA485D48A8D0EF4741E002E9AF357099197088BD624DFA1532EC6"
+    },
+    {
+      "space": "APU",
+      "address": "0C44",
+      "bytes": "CBA48D042F06E8FFCBA48D034BA47CFEFBC4A5EBA4F66C0C80B66B0CEBA5CFDDEBA460966B0C6F000C192633404C596673808C99B3CCE6FF",
+      "sha256": "9AB3555898BE4202B661DD702A39717B29DF3653B5F07D5F38552DD54EA6EEA4"
+    },
+    {
+      "space": "APU",
+      "address": "3268",
+      "bytes": "503279328C329B32D632D632D632D632D6",
+      "sha256": "F5B7C9BA4E3AF0C63EBB8A41868AB48AE7B2D585F2361C0D8659571EE4851594"
+    }
+  ],
+  "scope": "Static X3 CPU queue, SPC effect-stop, music-only fade and voice-mask facts. F6 is fade-out; F5 fade-in. Timer sampling, CPU/APU handoff and decoded-clip mixing are separate from bit-exact APU execution."
+}

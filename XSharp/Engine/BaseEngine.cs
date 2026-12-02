@@ -2288,6 +2288,9 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
             }
         }
 
+        //Scene audio commands/owner retirement may change during actor updates.
+        //Refresh presentation gain without advancing either audio clock twice.
+        ApplyNativePauseMusicGain();
         if (changeLevel)
         {
             changeLevel = false;

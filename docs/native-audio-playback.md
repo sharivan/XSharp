@@ -269,3 +269,13 @@ the engine does not instantiate an entity to evaluate such a property during loa
 preset/overlay names without another recording or PCM cache. Prepare aliases
 explicitly during loading. Their canonical command map and declaration survive
 state restoration; gameplay performs no alias-manifest or filesystem probes.
+
+Scene music attenuation can be supplied by an entity implementing
+`IStageMusicEffect`. It composes with the pause envelope without stopping or
+replacing the stage stream. The X3 capsule uses this for its source-derived
+F6/F5 fade and full-voice theme mask; F1 clears effect voices and their command
+history while leaving music progression intact. Gain zero still consumes decoded
+PCM, so restoring gain resumes at the continuing sample, not the masked interval.
+The trilogy pause envelope also applies the original nonlinear amplitude curve.
+See [capsule audio controls](parity/x3-capsule-audio.md) for retained CPU/SPC
+evidence, regeneration, muted runtime checks and the decoded-mixer limitations.

@@ -12,7 +12,7 @@ namespace XSharp.Engine.Entities.Effects;
 /// owns dialogue, action locks and camera bounds and handles NativeRequest.
 /// Creating this effect alone does not acquire armor or simulate a text window.</summary>
 [NativeSoundGame(OriginalGame.X3)]
-public sealed class X3ArmorCapsuleHologramEffect : SpriteEffect
+public sealed class X3ArmorCapsuleHologramEffect : SpriteEffect, IStageMusicEffect
 {
     [Precache]
     internal new static void Precache()
@@ -30,7 +30,15 @@ public sealed class X3ArmorCapsuleHologramEffect : SpriteEffect
     private long initializedFrame;
     private Direction presentationDirection;
     private bool voicePlaying;
+    private NativeMusicFadeControl musicFade;
     private const int VoiceChannel = 5;
+    public NativeMusicFadeControl.State? MusicFadeState => musicFade?.Snapshot;
+    public void AdvanceAudioFrame() => musicFade?.Advance();
+    public float StageMusicGain => ThemeOccupiesMusicVoices ? 0 : musicFade?.Gain ?? 1;
+    //5B has eight nonzero effect-voice pointers. The SPC keeps updating its
+    //music programs but suppresses their DSP writes while these voices are owned.
+    public bool ThemeOccupiesMusicVoices => voicePlaying && Engine.GetSoundChannelByIndex(VoiceChannel)?.Stream is { Playing: true } stream &&
+        stream.Source?.Names.Contains("Native/X3/Common/5B") == true;
     public int Stage
     {
         get;
@@ -89,7 +97,7 @@ public sealed class X3ArmorCapsuleHologramEffect : SpriteEffect
         Visible = Animating = false; Invincible = true;
         CheckTouchingEntities = CheckCollisionWithWorld = CheckCollisionWithSolidSprites = false;
         initializedFrame = Engine.FrameCounter;
-        voicePlaying = false;
+        voicePlaying = false; musicFade = new();
         Advance();
     }
     protected override void OnPostSpawn()
@@ -110,15 +118,16 @@ public sealed class X3ArmorCapsuleHologramEffect : SpriteEffect
         if (step.SoundCommand is { } sound)
             voicePlaying = Engine.PlayNativeSound(OriginalGame.X3, sound, "Armor capsule hologram dialogue", GetType().FullName,
                 channelIndex: VoiceChannel, loop: true);
-        if (step.AudioControlCommand == 0xF1) StopVoice();
+        if (step.AudioControlCommand is 0xF5 or 0xF6)
+            (musicFade ??= new()).Submit(step.AudioControlCommand.Value, step.AudioControlParameter ?? 0, delay: 2);
+        if (step.AudioControlCommand == 0xF1) { StopVoice(); Engine.StopNativeEffectVoices(); }
         if (step.PaletteResource is { } resource)
         {
             if (CapsuleOwner is { } capsule) capsule.ApplyPaletteResource(resource);
             else PaletteName = X3CapsulePalettes.Key(0x80, resource);
         }
         if (step.PaletteResource == 0xA0) PlayerOwner?.RefreshEquipmentPalette();
-        // High queue commands are control messages, not effect samples. The
-        // enclosing adapter owns their remaining scene/audio side effects.
+        //High queue controls remain observable; they are not decoded SFX clips.
         if (step.Initialize || step.DialogueMessage.HasValue || step.SetContinuation.HasValue ||
             step.AudioControlCommand.HasValue || step.RestorePlayerAndCamera || step.ReleaseSceneLock)
             NativeRequest?.Invoke(this, step);
