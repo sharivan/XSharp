@@ -102,9 +102,44 @@ Level packages can use the optional fields `maxFireCount` and
 override; author explicit null in JSON. Existing level packages without these
 fields retain their former fire-count and parameter rules.
 
-`logic_relay` is a minimal forwarding entity with `Trigger`, `OnTrigger`, and
-inherited enable/disable operations. Source-specific relay flags and cancellation
-are not implemented here.
+`logic_relay` follows the Source SDK2013 relay controller. Its named properties
+`RemoveAfterTrigger` and `AllowFastRetrigger` represent the two original flags
+without exposing a packed integer. `StartDisabled` applies during initialization;
+the inherited `Enable`, `Disable` and `Toggle` inputs retain their normal roles.
+
+By default a successful `Trigger` prevents another trigger until the remaining
+`OnTrigger` connections' maximum delay plus0.001 seconds has elapsed. This margin
+is quantized through the regular event queue, not a wall-clock timer. Outputs
+consumed by a finite fire count no longer contribute to that maximum, matching
+the SDK's action-list removal before its subsequent `GetMaxDelay` call. With
+`AllowFastRetrigger`, every accepted trigger can enqueue another set of actions.
+`RemoveAfterTrigger` retires the relay after queueing its actions and does not
+discard those actions. The private SDK rearm input is exposed as `EnableRefire`.
+
+`CancelPending` uses `EntityOutputSystem.CancelEvents(caller)` to cancel all queued
+events emitted by that exact entity lifetime, including its rearm input. It
+immediately clears the wait flag. It does not cancel another relay with the same
+targetname, or a replacement using the same entity slot, and does not replenish
+consumed output counts. The queue's authored delay bound remains one day; queued
+internal rearming permits the small extra margin beyond that bound.
+
+The relay's inherited `OnSpawn` output is deferred to the next update only when
+it has connections, following the SDK's0.01-second activation think. It uses the
+relay as both caller and activator, fires even when disabled, and honors
+`RemoveAfterTrigger`. CLR `SpawnEvent` listeners are notified once through the
+same deferred emission. Other entity classes keep their synchronous spawn output.
+
+The source references are Valve's [logicrelay.cpp](https://github.com/ValveSoftware/source-sdk-2013/blob/master/src/game/server/logicrelay.cpp)
+and the event queue/output action code in [cbase.cpp](https://github.com/ValveSoftware/source-sdk-2013/blob/master/src/game/server/cbase.cpp).
+Thirteen focused relay cases and the775-case combined physics, I/O, capsule,
+equipment and profile group pass. The relay cases cover fractional frame delays,
+shared names, reused entity slots, finite action cancellation, disabled spawn
+outputs, one-shot retirement, the maximum authored delay and a binary entity
+factory plus I/O-queue restoration. The transient-target test explicitly selects
+fast retrigger because it tests two emissions within one simulation update.
+The engine's single-player2-D visibility/picker adaptation and the bounded queue
+remain explicit XSharp policies. This relay port does not certify every content
+module's asynchronous output context or cross-build binary-save compatibility.
 
 ## Console and Lua
 
