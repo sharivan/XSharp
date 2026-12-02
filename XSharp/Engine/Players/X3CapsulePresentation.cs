@@ -41,7 +41,11 @@ internal static class X3CapsulePresentation
     internal static string BodyName(bool enhanced) => enhanced ? "ArmorCapsulePinkX3" : "ArmorCapsuleBlueX3";
     internal static string BodyKey(bool enhanced) => "X3/Capsule/" + BodyName(enhanced);
     internal static void PrecacheBody(BaseEngine engine, bool enhanced)
-        => Precache(engine, BodyName(enhanced), BodyKey(enhanced), 0x88, 14);
+    {
+        // Body and scene39 children share the same prepared sheets.
+        if (engine.GetSpriteSheetByName(BodyKey(enhanced)) == null)
+            Precache(engine, BodyName(enhanced), BodyKey(enhanced), 0x88, 14);
+    }
 
     internal static void PrecacheOverlay(BaseEngine engine, ArmorParts part)
         => Precache(engine, OverlayName(part), Key(part), new X3ArmorCapsuleOverlayControl(part).SpriteAssembly, 30);

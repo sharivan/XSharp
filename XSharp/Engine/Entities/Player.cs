@@ -3539,7 +3539,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
         Engine.StartWeaponEnergyRecovery(amount);
     }
 
-    private void CancelBusterCharge()
+    internal void CancelBusterCharge()
     {
         CancelHyperCharge();
         nativeX1Charge?.Cancel();

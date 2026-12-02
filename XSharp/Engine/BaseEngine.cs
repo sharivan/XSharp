@@ -5246,8 +5246,22 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
 
     public Sprite AddCapsule(ushort subid, Vector origin)
     {
-        // TODO : Implement
+        if (CurrentGame == XSharp.Engine.Content.OriginalGame.X3 && CurrentLevel is >= 1 and <= 8)
+        {
+            var source = new XSharp.Engine.Players.X3ArmorCapsuleWorldControl(CurrentLevel);
+            return AddX3ArmorCapsule((XSharp.Engine.Entities.Objects.X3CapsuleSequence)CurrentLevel,
+                new Vector(source.OriginX, source.OriginY), source.ChangesCameraBounds
+                    ? new Vector(source.CameraTargetX, source.CameraTargetY) : null).Target;
+        }
+        // X1/X2 and the X3 Hyper Chip retain their separate source sequences.
         return null;
+    }
+
+    public EntityReference<ArmorCapsuleX3> AddX3ArmorCapsule(X3CapsuleSequence sequence, Vector origin, Vector? cameraTarget = null)
+    {
+        var entity = Entities.Create<ArmorCapsuleX3>(new { Sequence = sequence, Origin = origin, CameraTarget = cameraTarget });
+        entity.Target.Place();
+        return entity;
     }
 
     public EntityReference<RayBit> AddRayBit(ushort subid, Vector origin)

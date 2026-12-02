@@ -51,3 +51,14 @@ versioned per-stage hooks (including Penguin's authored Lua/music), validates al
 selected products before publication and updates the Sandbox/demo assets. Edit
 `tools/levels/native-levels.json` and its hook modules when a level needs special
 treatment. `--check` verifies without replacing generated packages.
+
+The regeneration pipeline also produces editable snapshots beside the runtime
+output, in the sibling `LevelSources` directory. It recompiles each final hooked
+project before publishing and protects previously generated source with ownership
+and content manifests. Copy a generated project elsewhere before authoring edits.
+See the pipeline README for `--editable-output` and source freshness checks.
+
+Ordinary X3 capsules are exported as `func_capsule_x3` with a named `Sequence`,
+authored origin and optional `CameraTarget`, translated from the original stage
+tables. The engine entity has no packed `subid` property. The X3 Hyper Chip and
+the X1/X2 capsule programs remain separate implementation work.

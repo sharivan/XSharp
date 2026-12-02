@@ -286,3 +286,6 @@ SpriteBatchTest2/
 /XSharp/Assets/Sounds/Native/X1/
 /XSharp/Assets/Sounds/Native/X2/
 /XSharp/Assets/Sounds/Native/X3/
+
+# Regenerable editable snapshots; copy a project elsewhere before authoring edits.
+/XSharp.LevelSandbox/Assets/LevelSources/

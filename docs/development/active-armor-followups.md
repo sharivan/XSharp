@@ -285,3 +285,21 @@ available to native dialogue.79 focused cases and the full5360-case suite pass
 This is still component integration, not a placed/acquirable world capsule:
 native solid contacts, player/camera ownership, player poses, scene-pool occupancy,
 palette pulses and actor/task ordering remain to be connected and verified.
+
+Ordinary X3 capsules are now functional placed entities (`func_capsule_x3`) with
+semantic sequence/camera properties. All eight accepted programs and one refusal
+pass the muted host, including real dialogue/beam/overlay/reward/walkout, collected
+inventory suppression, ownership restoration and binary callback/RNG continuation.
+The original stage-table positions and rewards are translated without an engine
+dependency in the exporter. The eight X3 packages and their protected local
+editable snapshots were regenerated; source conversion is now an automatic
+pipeline product rather than a separate manual command.17 Python pipeline cases
+and5373 unit cases pass (34 existing skips). Named loading applies properties
+before creating sprite resources and preserves declared proximity/respawn flags.
+The Arms walkout also exposed and verified a factory forward-reference repair.
+See `docs/parity/armor-capsules.md` and `docs/development/save-state-entity-references.md`.
+Remaining capsule parity: original player acquisition/exit poses and actions,
+bounded solid-helper displacement/side flags, palette and native audio controls,
+post-acquisition stage hooks, OAM composition, scene-pool limits and scheduling.
+X1/X2 capsule programs and the X3 Hyper Chip remain unimplemented. The functional
+world integration does not establish original rendered-scene equivalence.

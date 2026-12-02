@@ -55,6 +55,7 @@ public class EntityFactory : IndexedNamedFactory<Entity>
     private EntityReference firstEntity = null;
     private EntityReference lastEntity = null;
     private int firstFreeEntityIndex;
+    private bool restoringReferences;
 
     private Dictionary<string, EntitySet<Entity>> entitiesByTargetName;
 
@@ -109,6 +110,13 @@ public class EntityFactory : IndexedNamedFactory<Entity>
 
     new public EntityReference GetOrCreateReferenceTo(int index, Type fallBackEntityType, bool forceUseFallBackType = false)
     {
+        // During restore a field may reference a later entity before its slot
+        // is populated. The generic factory only sees occupied slots; repeatedly
+        // creating placeholders there would orphan earlier handles. Removal
+        // would then invalidate only the last one, allowing the others to bind
+        // to an unrelated entity when that index is reused.
+        if (restoringReferences && index >= 0 && index < references.Length && references[index] is not null)
+            return references[index];
         return (EntityReference) base.GetOrCreateReferenceTo(index, fallBackEntityType, forceUseFallBackType);
     }
 
@@ -397,30 +405,35 @@ public class EntityFactory : IndexedNamedFactory<Entity>
         freeEntities.Complementary();
         entitiesByTargetName.Clear();
 
-        count = serializer.ReadInt();
-        for (int i = 0; i < count; i++)
+        restoringReferences = true;
+        try
         {
-            var entity = (Entity) serializer.ReadObject(false, true);
-            entities[entity.index] = entity;
-            freeEntities.Reset(entity.index);
-            references[entity.index] = GetOrCreateReferenceTo(entity.index, entity.GetType());
-        }
+            count = serializer.ReadInt();
+            for (int i = 0; i < count; i++)
+            {
+                var entity = (Entity) serializer.ReadObject(false, true);
+                entities[entity.index] = entity;
+                freeEntities.Reset(entity.index);
+                references[entity.index] = GetOrCreateReferenceTo(entity.index, entity.GetType());
+            }
 
-        int countByTargetName = serializer.ReadInt();
-        for (int i = 0; i < countByTargetName; i++)
-        {
-            string targetName = serializer.ReadString();
-            var entitySet = new EntitySet<Entity>();
-            entitiesByTargetName.Add(targetName, entitySet);
-            entitySet.Deserialize(serializer);
-        }
+            int countByTargetName = serializer.ReadInt();
+            for (int i = 0; i < countByTargetName; i++)
+            {
+                string targetName = serializer.ReadString();
+                var entitySet = new EntitySet<Entity>();
+                entitiesByTargetName.Add(targetName, entitySet);
+                entitySet.Deserialize(serializer);
+            }
 
-        _ = serializer.ReadInt(); // Retain the stream layout; rebuild this derived cache with the occupancy bitmap.
-        firstFreeEntityIndex = freeEntities.FirstSetBit();
-        if (firstFreeEntityIndex == -1)
-            firstFreeEntityIndex = MAX_ENTITIES;
-        firstEntity = serializer.ReadEntityReference();
-        lastEntity = serializer.ReadEntityReference();
+            _ = serializer.ReadInt(); // Retain the stream layout; rebuild this derived cache with the occupancy bitmap.
+            firstFreeEntityIndex = freeEntities.FirstSetBit();
+            if (firstFreeEntityIndex == -1)
+                firstFreeEntityIndex = MAX_ENTITIES;
+            firstEntity = serializer.ReadEntityReference();
+            lastEntity = serializer.ReadEntityReference();
+        }
+        finally { restoringReferences = false; }
     }
 
     public override void Serialize(ISerializer output)

@@ -13,6 +13,15 @@ then publishes them into `XSharp.LevelSandbox/Assets/Levels/{X1,X2,X3}`. It also
 updates configured aliases such as the demo's Penguin package. It never pushes
 or commits. No emulator or audio/graphics device is started.
 
+Every extraction now also publishes an editable `.xproject` and its referenced
+assets into `XSharp.LevelSandbox/Assets/LevelSources/{game}/{stage}`. The editable
+product comes from the final hooked package, then is compiled again headlessly
+before publication. Both products therefore include the same scripts and entity
+properties. `--editable-output <directory>` chooses another source destination;
+by default it is the sibling `LevelSources` directory of the runtime output.
+These regenerable snapshots are ignored locally to avoid versioning a second
+copy of every original asset. Copy a project directory elsewhere before editing.
+
 ```powershell
 # Limit a development pass; stage numbers are decimal.
 python tools/levels/regenerate_levels.py --game X2 --stage 2
@@ -44,10 +53,21 @@ selected extraction and hook validation must succeed before any destination is
 changed. Each destination replacement is atomic; the publication of multiple
 files is not a filesystem transaction. Outputs must be generated-asset folders,
 not manually edited projects. Editable output remains available through the
-LevelImporter CLI (`--format both`) and can be added as a pipeline product later.
+LevelImporter CLI (`--format both`) as well as this automatic pipeline.
+
+Each generated source directory has a `.generated.json` ownership/hash manifest.
+Regeneration refuses edited, missing, unknown or linked files before publishing;
+it never silently overwrites authoring work. Unchanged packages/converter binaries
+retain the existing editable project and its editor identities. A converter
+update regenerates the source even when the runtime bytes are unchanged. Only
+unchanged, manifest-owned obsolete files can be removed; no recursive deletion is
+used. `--check` verifies source integrity and freshness without replacing files.
 
 ZIP entry order and timestamps, including nested graphics snapshot packages,
 are normalized for repeatable comparisons. Semantic Gun Volt/Aclanda placement
 counts, positions and options are checked against `events/native.json`; raw
 native IDs/subtypes remain provenance rather than the reviewed entity API.
+Ordinary X3 capsule placements use `func_capsule_x3`, named reward/demo sequences,
+source table positions and optional camera targets. The source receipt verifies
+all eight ordinary programs. Packed event fields remain only in native provenance.
 Other native controllers are migrated as their individual options are reviewed.
