@@ -3,13 +3,31 @@
        propagating through ProjectReference into every library and test output. -->
   <PropertyGroup>
     <XSharpNativeAudioRoot Condition="'$(XSharpNativeAudioRoot)' == ''">$(MSBuildThisFileDirectory)../XSharp/Assets/Sounds/Native/</XSharpNativeAudioRoot>
+    <XSharpNativeAudioIncludeMusic Condition="'$(XSharpNativeAudioIncludeMusic)' == ''">true</XSharpNativeAudioIncludeMusic>
     <_XSharpNativeAudioSourceRoot>$([MSBuild]::EnsureTrailingSlash('$(XSharpNativeAudioRoot)'))</_XSharpNativeAudioSourceRoot>
+    <_XSharpNativeAudioExcludedAssets Condition="'$(XSharpNativeAudioIncludeMusic)' != 'true'">$(_XSharpNativeAudioSourceRoot)**/Music/**/*</_XSharpNativeAudioExcludedAssets>
   </PropertyGroup>
   <ItemGroup Condition="'$(DesignTimeBuild)' != 'true'">
-    <_XSharpNativeAudioAsset Include="$(_XSharpNativeAudioSourceRoot)**/*" />
+    <_XSharpNativeAudioAsset Include="$(_XSharpNativeAudioSourceRoot)**/*" Exclude="$(_XSharpNativeAudioExcludedAssets)" />
   </ItemGroup>
+  <Target Name="ValidateXSharpNativeAudioDestination">
+    <PropertyGroup>
+      <_XSharpNativeSourceFull>$([MSBuild]::EnsureTrailingSlash($([System.IO.Path]::GetFullPath('$(_XSharpNativeAudioSourceRoot)').ToUpperInvariant())))</_XSharpNativeSourceFull>
+      <_XSharpNativeOutputFull Condition="'$(TargetDir)' != ''">$([MSBuild]::EnsureTrailingSlash($([System.IO.Path]::GetFullPath('$(TargetDir)Assets/Sounds/Native/').ToUpperInvariant())))</_XSharpNativeOutputFull>
+      <_XSharpNativePublishFull Condition="'$(PublishDir)' != ''">$([MSBuild]::EnsureTrailingSlash($([System.IO.Path]::GetFullPath('$(PublishDir)Assets/Sounds/Native/').ToUpperInvariant())))</_XSharpNativePublishFull>
+    </PropertyGroup>
+    <Error Condition="'$(_XSharpNativeOutputFull)' != '' and ($([System.String]::Copy('$(_XSharpNativeSourceFull)').StartsWith('$(_XSharpNativeOutputFull)')) or $([System.String]::Copy('$(_XSharpNativeOutputFull)').StartsWith('$(_XSharpNativeSourceFull)')))"
+           Text="Native audio output must not overlap its source asset directory." />
+    <Error Condition="'$(_XSharpNativePublishFull)' != '' and ($([System.String]::Copy('$(_XSharpNativeSourceFull)').StartsWith('$(_XSharpNativePublishFull)')) or $([System.String]::Copy('$(_XSharpNativePublishFull)').StartsWith('$(_XSharpNativeSourceFull)')))"
+           Text="Native audio publish output must not overlap its source asset directory." />
+  </Target>
   <Target Name="CopyXSharpNativeAudioToOutput" AfterTargets="CopyFilesToOutputDirectory"
+          DependsOnTargets="ValidateXSharpNativeAudioDestination"
           Condition="'$(DesignTimeBuild)' != 'true' and '@(_XSharpNativeAudioAsset)' != ''">
+    <!-- These are generated host output directories. Remove tracks copied by
+         an earlier build when the host changes to effects-only distribution. -->
+    <RemoveDir Condition="'$(XSharpNativeAudioIncludeMusic)' != 'true'"
+               Directories="$(TargetDir)Assets/Sounds/Native/X1/Music;$(TargetDir)Assets/Sounds/Native/X2/Music;$(TargetDir)Assets/Sounds/Native/X3/Music" />
     <Copy SourceFiles="@(_XSharpNativeAudioAsset)"
           DestinationFiles="@(_XSharpNativeAudioAsset->'$(TargetDir)Assets/Sounds/Native/%(RecursiveDir)%(Filename)%(Extension)')"
           SkipUnchangedFiles="true" />
@@ -18,7 +36,10 @@
     </ItemGroup>
   </Target>
   <Target Name="CopyXSharpNativeAudioToPublish" AfterTargets="Publish"
+          DependsOnTargets="ValidateXSharpNativeAudioDestination"
           Condition="'$(DesignTimeBuild)' != 'true' and '$(PublishDir)' != '' and '@(_XSharpNativeAudioAsset)' != ''">
+    <RemoveDir Condition="'$(XSharpNativeAudioIncludeMusic)' != 'true'"
+               Directories="$(PublishDir)Assets/Sounds/Native/X1/Music;$(PublishDir)Assets/Sounds/Native/X2/Music;$(PublishDir)Assets/Sounds/Native/X3/Music" />
     <Copy SourceFiles="@(_XSharpNativeAudioAsset)"
           DestinationFiles="@(_XSharpNativeAudioAsset->'$(PublishDir)Assets/Sounds/Native/%(RecursiveDir)%(Filename)%(Extension)')"
           SkipUnchangedFiles="true" />
