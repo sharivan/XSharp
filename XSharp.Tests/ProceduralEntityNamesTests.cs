@@ -141,6 +141,7 @@ public partial class LadderGapPhysicsTests
     {
         ConsoleForTest();
         var relay = OutputEntity<LogicalRelay>("relay");
+        relay.AllowFastRetrigger = true; // This case tests two emissions in one update, independently of relay throttling.
         var io = engine.EntityOutputs;
         io.Configure([new(Guid.NewGuid(), "relay", "OnTrigger", "!activator", "Increment", "1"),
             new(Guid.NewGuid(), "relay", "OnTrigger", "late", "Increment", "2")]);
