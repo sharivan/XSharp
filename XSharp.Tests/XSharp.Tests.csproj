@@ -12,6 +12,7 @@
     <None Include="../docs/parity/x3-capsule-world-source.json" Link="Fixtures/Armor/x3-capsule-world-source.json" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../docs/parity/x3-capsule-dialogue-source.json" Link="Fixtures/Armor/x3-capsule-dialogue-source.json" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../XSharp.Assets.X3/Capsules/*.json" Link="Fixtures/Capsules/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../XSharp.Assets.X3/Capsules/*.bin" Link="Fixtures/Capsules/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../docs/parity/command-dash/*" Link="Fixtures/CommandDash/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../docs/parity/x1-gunvolt/*" Link="Fixtures/GunVolt/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../docs/parity/x2-item-tracer/*" Link="Fixtures/ItemTracer/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />

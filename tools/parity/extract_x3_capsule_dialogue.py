@@ -44,13 +44,29 @@ def extract(path):
         scripts.append(dict(message=message_id, address=f"{start:06X}", length=len(data), sha256=digest, commands=commands))
     spans = []
     for start, end in ((0x02F9E3, 0x02FBDD), (0x02FBDD, 0x02FCB1),
-                       (0x02FCB1, 0x02FD1E), (0x00E624, 0x00E97B), (0x00E97B, 0x00E9AA)):
+                       (0x02FCB1, 0x02FD1E), (0x00E624, 0x00E97B), (0x00E97B, 0x00E9AA),
+                       (0x00810B, 0x00815A), (0x008162, 0x008183), (0x0081A3, 0x0081AF)):
         data = read(start, end-start)
         spans.append(dict(address=f"{start:06X}", bytes=data.hex().upper(), sha256=hashlib.sha256(data).hexdigest().upper()))
-    asset = dict(Schema=1, Game="X3", RomSha1=SHA1, Messages=messages)
-    receipt = dict(schema=1, romSha1=SHA1, messages=scripts, source=spans,
-        scope="Eleven ordinary capsule messages and shared actor2A/text-task source. Bytecode extraction and window control are not a rendered dialogue implementation.")
-    return asset, receipt
+    font_transfer = 0x860000 | int.from_bytes(read(0x8697BB, 2), "little")
+    if read(font_transfer, 8) != bytes.fromhex("0009000000803EFF"):
+        raise ValueError("Unexpected font transfer for resource0E")
+    palette_transfer = 0x860000 | int.from_bytes(read(0x86829C, 2), "little")
+    if read(palette_transfer, 5) != bytes.fromhex("10A0A60000"):
+        raise ValueError("Unexpected text palette load for resource11C")
+    font, palette = read(0x3E8000, 0x900), read(0x0CA6A0, 32)
+    metadata = dict(BitsPerPixel=2, TileCount=144, HardwareLayer="BG3", VramWordAddress=0,
+        FontAsset="Capsules/X3/ArmorCapsuleFontX3.bin", PaletteAsset="Capsules/X3/ArmorCapsuleTextPaletteX3.bin",
+        FontAddress="3E8000", FontSha256=hashlib.sha256(font).hexdigest().upper(),
+        PaletteAddress="0CA6A0", PaletteSha256=hashlib.sha256(palette).hexdigest().upper())
+    for address, length in ((0x8697BB, 2), (font_transfer, 8), (0x86829C, 2), (palette_transfer, 5),
+                            (0x00872F, 0x9E), (0x01805B, 0x58)):
+        data = read(address, length)
+        spans.append(dict(address=f"{address:06X}", bytes=data.hex().upper(), sha256=hashlib.sha256(data).hexdigest().upper()))
+    asset = dict(Schema=1, Game="X3", RomSha1=SHA1, Font=metadata, Messages=messages)
+    receipt = dict(schema=1, romSha1=SHA1, messages=scripts, font=metadata, source=spans,
+        scope="Eleven ordinary capsule messages, native BG3 font/palette and shared actor2A/text-task source. Runtime world integration and original rendered-cutscene equivalence remain separate.")
+    return asset, receipt, font, palette
 
 
 def main():
@@ -58,7 +74,7 @@ def main():
     parser.add_argument("--rom", type=Path, required=True)
     parser.add_argument("--check", action="store_true")
     args = parser.parse_args()
-    asset, receipt = extract(args.rom)
+    asset, receipt, font, palette = extract(args.rom)
     outputs = {Path("XSharp.Assets.X3/Capsules/ArmorCapsuleDialogueX3.json"): asset,
                Path("docs/parity/x3-capsule-dialogue-source.json"): receipt}
     for path, value in outputs.items():
@@ -68,7 +84,14 @@ def main():
                 raise ValueError(f"Stale dialogue extraction: {path}")
         else:
             path.write_text(text, encoding="utf-8")
-    print("Verified" if args.check else "Extracted", "eleven X3 capsule dialogue programs and window source")
+    for name, data in (("ArmorCapsuleFontX3.bin", font), ("ArmorCapsuleTextPaletteX3.bin", palette)):
+        path = Path("XSharp.Assets.X3/Capsules") / name
+        if args.check:
+            if path.read_bytes() != data:
+                raise ValueError(f"Stale text art: {path}")
+        else:
+            path.write_bytes(data)
+    print("Verified" if args.check else "Extracted", "eleven X3 capsule programs, native BG3 font/palette and source receipts")
 
 
 if __name__ == "__main__":

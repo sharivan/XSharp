@@ -2,6 +2,18 @@
   "Schema": 1,
   "Game": "X3",
   "RomSha1": "B226F7EC59283B05C1E276E2F433893F45027CAC",
+  "Font": {
+    "BitsPerPixel": 2,
+    "TileCount": 144,
+    "HardwareLayer": "BG3",
+    "VramWordAddress": 0,
+    "FontAsset": "Capsules/X3/ArmorCapsuleFontX3.bin",
+    "PaletteAsset": "Capsules/X3/ArmorCapsuleTextPaletteX3.bin",
+    "FontAddress": "3E8000",
+    "FontSha256": "9FCEF31033637805B1EDEA9C9A8712B56D76D848C27BF0BB4F000332FE2A4250",
+    "PaletteAddress": "0CA6A0",
+    "PaletteSha256": "1FA25A42F2188742C8848F69238E9497E682F3177E863F88E0EBDD5B4FAB6419"
+  },
   "Messages": [
     {
       "Id": 11,
