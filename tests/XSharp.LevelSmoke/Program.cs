@@ -39,7 +39,8 @@ internal static class Program
                 PrepareScripts = args.Contains("--scripting"),
                 PrepareGroundSineFaller = args.Contains("--ground-sine-faller"),
                 PrepareCapsuleOverlay = args.Contains("--capsule-overlay"),
-                PrepareCapsuleHologram = args.Contains("--capsule-hologram")
+                PrepareCapsuleHologram = args.Contains("--capsule-hologram") || args.Contains("--capsule-dialogue"),
+                PrepareCapsuleDialogue = args.Contains("--capsule-dialogue")
             };
             bool nativeMenuSmoke = args.Contains("--native-pause-x1") || args.Contains("--native-pause-x2") || args.Contains("--native-pause-x3");
             var nativeMenuGame = args.Contains("--native-pause-x1") ? XSharp.Engine.Content.OriginalGame.X1 : args.Contains("--native-pause-x3") ? XSharp.Engine.Content.OriginalGame.X3 : XSharp.Engine.Content.OriginalGame.X2;
@@ -122,6 +123,8 @@ internal static class Program
                 return X3CapsuleOverlaySmoke.Run(engine, capturePath);
             if (args.Contains("--capsule-hologram"))
                 return X3CapsuleHologramSmoke.Run(engine, capturePath);
+            if (args.Contains("--capsule-dialogue"))
+                return X3CapsuleDialogueSmoke.Run(engine, capturePath);
             if (args.Contains("--lift-thrusters"))
                 return LiftPlatformThrusterSmoke.Run(engine);
             if (controllerSmokeProvider != null)
@@ -1388,6 +1391,7 @@ internal static class Program
         }
         public bool PrepareCapsuleOverlay { get; init; }
         public bool PrepareCapsuleHologram { get; init; }
+        public bool PrepareCapsuleDialogue { get; init; }
         public bool PrepareScripts
         {
             get; init;
@@ -1408,6 +1412,8 @@ internal static class Program
                 engine.PrecacheEntityAssets<XSharp.Engine.Entities.Effects.X3ArmorCapsuleOverlayEffect>();
             if (PrepareCapsuleHologram)
                 engine.PrecacheEntityAssets<XSharp.Engine.Entities.Effects.X3ArmorCapsuleHologramEffect>();
+            if (PrepareCapsuleDialogue)
+                engine.PrecacheEntityAssets<XSharp.Engine.Entities.HUD.X3CapsuleDialogueHUD>();
             if (PrepareLiftThrusters)
                 engine.PrecacheEntityAssets<XSharp.Objects.X2.LiftPlatform>();
             if (PrepareScripts)

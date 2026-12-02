@@ -22,6 +22,7 @@ public sealed class X3ArmorCapsuleHologramEffect : SpriteEffect
 
     private X3ArmorCapsuleHologramControl control;
     private EntityReference<Player> owner;
+    private EntityReference dialogueSource;
     private long initializedFrame;
     private Direction presentationDirection;
     private bool voicePlaying;
@@ -46,6 +47,16 @@ public sealed class X3ArmorCapsuleHologramEffect : SpriteEffect
     } = ArmorCapsuleAdmission.Available;
     public Player PlayerOwner { get => owner; set => owner = Engine.Entities.GetReferenceTo(value); }
     public X3ArmorCapsuleHologramControl.Dialogue DialogueState { get; set; }
+    public Entity DialogueSource
+    {
+        get => dialogueSource?.Target;
+        set
+        {
+            if (value != null && value is not IX3CapsuleDialogueSignals)
+                throw new ArgumentException("The dialogue source must expose native capsule signals.", nameof(value));
+            dialogueSource = Engine.Entities.GetReferenceTo(value);
+        }
+    }
     public X3ArmorCapsuleHologramControl.State? ControlState => control?.Snapshot;
     public override bool InitializeInCurrentUpdate => true;
     public event Action<X3ArmorCapsuleHologramEffect, X3ArmorCapsuleHologramControl.Update> NativeRequest;
@@ -88,7 +99,7 @@ public sealed class X3ArmorCapsuleHologramEffect : SpriteEffect
     }
     private void Advance()
     {
-        var step = control.Advance(DialogueState);
+        var step = control.Advance(DialogueSource is IX3CapsuleDialogueSignals source ? source.DialogueSignals : DialogueState);
         Visible = step.Draw;
         if (step.Draw) { SetCurrentAnimationByName("Original", step.Image); Animating = false; }
         if (step.SoundCommand is { } sound)

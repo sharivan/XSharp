@@ -62,4 +62,21 @@ public sealed class X3CapsuleDialogueCanvas
         SnesTileRenderer.Background(pixels, Width, Height, vram, palette,
             new SnesTileLayer(0x1000, 0, 2, ScrollY: ScrollOffset, Tall: true));
     }
+
+    /// <summary>Compose the native rectangular window over the scene. WH0/WH1
+    /// include both horizontal edges; the HDMA middle span has2*half-height rows.
+    /// The host positions this native surface in its chosen viewport layout.</summary>
+    public void RenderWindow(Span<uint> pixels, X3CapsuleDialogueWindowControl.Geometry? window)
+    {
+        Render(pixels);
+        for (int y = 0; y < Height; y++)
+            for (int x = 0; x < Width; x++)
+            {
+                int index = y * Width + x;
+                bool inside = window is { } box && y >= box.CenterY - box.HalfHeight && y < box.CenterY + box.HalfHeight &&
+                    x >= box.CenterX - box.HalfWidth && x <= box.CenterX + box.HalfWidth;
+                if (!inside) pixels[index] = 0;
+                else if (pixels[index] == 0) pixels[index] = 0xFF000000;
+            }
+    }
 }

@@ -956,5 +956,13 @@
     "Command": 6,
     "Name": "X Jump",
     "Evidence": "818495;818725"
+  },
+  {
+    "Game": "X3",
+    "Context": "Common",
+    "Command": 30,
+    "Name": "Dialogue Text",
+    "Evidence": "00E712;00E714",
+    "EvidenceNotes": "00E6F4..00E724 queues1E through008579 when the non-shadow text task yields with character delay greater than1 and1FB3 does not suppress its sound. Capsule text initializes shadow mode to0 at00E984."
   }
 ]
