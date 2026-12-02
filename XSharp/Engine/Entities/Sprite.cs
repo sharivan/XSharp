@@ -340,7 +340,7 @@ public abstract class Sprite : Entity, IRenderable
     public Vector LastVelocity
     {
         get;
-        private set;
+        protected set;
     }
 
     public Vector ExternalVelocity
