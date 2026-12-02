@@ -948,10 +948,10 @@ cases cover the previous-floor/crush-suppression combinations. The terminal
 damage callback is intercepted, not emulated. This evidence proves those helper
 results, not a full CPU/PPU emulator or frame-identical actor scheduling.
 
-Remaining integration work includes projecting04:CA30's expanded side flags,
-native rider/crush policy into player action timing, and replacing the general
-engine sweep queries where exact native contact timing requires it. Keep these
-limits distinct from the source-verified bounded overlap correction.
+At this milestone, expanded side flags and player contact consumption were still
+pending. The next section records their integration. Replacing general engine
+sweep queries where exact native contact timing requires it remains separate
+from the source-verified bounded overlap correction.
 
 The world smoke fixture raises the capsule above the map floor and explicitly
 requires sprite-floor contact during acquisition. This prevents the map itself
@@ -967,3 +967,56 @@ The rendered beam frame below shows sprite-base support after rising admission;
 the original Buffalo room is not the fixture shown here.
 
 ![Grounded X during capsule acquisition in the isolated Sponge fixture](../development/images/x3-capsule-grounded-beam.png)
+
+## Solid-contact projection into player control (2026-12-02)
+
+13:C0BC sets actor contact bit80 (`LDA #80; TSB2C`) before either solid pass.
+That is the crush-suppression bit tested by04:BFAE at04:C048..C05F. Ordinary
+capsules therefore do not request crushing damage, even if the player already
+has floor contact. The extractor verifies this setup and generates a semantic
+`SuppressCrush` constant; it is not an editable native flag on the entity.
+
+`ResolveBody` translates the whole13:C0BC..C0F8 collision portion: resolve the
+upper solid, select its expanded rectangle through13:C588, test04:CA30, then
+repeat the pair for the lower solid. Player action1E skips the upper pair.
+Each side test uses the position already corrected by the preceding helper.
+The player receives the union of the ordinary low contact bits; a later expanded
+side test replaces the prior side decision.17 source tests now cover the helper
+and complete dispatch, including7,920 additional coordinate/phase cases with
+open/closed geometry, waiting/ordinary control and previous-floor combinations.
+
+The expanded query writes player bit80 and chooses bit40 according to side:
+80 means the object is to the player's right; C0 means it is to the left.
+These authorize wall jump across the eight-pixel expansion without pretending
+that the player is physically blocked there.04:8529..8534 and04:88E7..88F2
+check this object contact before the ordinary04:C988 map-clearance helper.
+04:A77D then chooses the away-from-object kick direction. All of those byte
+ranges are retained in the regenerated source receipt.
+
+The production capsule now supplies semantic blocking/support and wall-jump
+contacts through [the solid-controller API](../physics-solid-controller-contacts.md).
+Player AI samples once per update, so a later actor update does not change its
+in-flight motion decision. The ordinary floor/rider result contributes support;
+upward impulses remain independent, and the native crush suppression is kept.
+Contacts and their sampled player state survive ordinary engine save states.
+
+The muted `--capsule-solid-contacts` host uses the real capsule and real player,
+with left/right probes37 pixels from its center: outside its ordinary solid but
+inside the expanded side region. Both clear-space kicks retain upward and
+away-from-object motion. Both roof cases still stop against actual map geometry:
+object-side jump admission does not bypass subsequent ceiling collision. Each
+case also repeats motion/contact/RNG after a full engine snapshot restore.
+The fixture uses the imported Sponge level and its X2 physics profile; it does
+not establish original X3 player calibration or original-room rendered parity.
+
+The complete engine suite passes5439 tests with34 existing skips. Exact native
+wait-action timing, general sweep replacement/actor scheduling, auxiliary player
+palette-bank consumption, high audio-queue controls, X1/X2 capsule programs and
+X3 Hyper Chip remain open.
+
+All11 acquisition cases pass again with contact-state continuation included in
+the snapshot observations. The four object-contact traces, all acquisition
+results, fixture/profile and tested source/binary hashes are archived in
+[the contact host receipt](x3-capsule-contact-host.json). The Sandbox engine
+binary matches the tested host engine. Earlier grounded-host receipts/captures
+remain historical evidence for the preceding milestone.

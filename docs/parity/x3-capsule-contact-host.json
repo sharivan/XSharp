@@ -1,0 +1,1080 @@
+{
+  "schema": 1,
+  "recordedUtc": "2026-12-02T19:08:37.055078+00:00",
+  "scope": "Source-opcode equivalence for capsule collision and muted engine integration; not original rendered-scene or complete player-physics parity.",
+  "fixture": {
+    "level": "XSharp.LevelSandbox/Assets/Levels/X2/02.xlevel",
+    "sha256": "D1362D6E16A44C5A3B2C1276CB85D7F31FA9B67FD1CEF6702FB1293E0B4C6390",
+    "checkpoint": 0,
+    "physicsProfile": "x2"
+  },
+  "sourceOpcodeChecks": {
+    "tests": 17,
+    "singleSolidCoordinates": 3960,
+    "wholeBodyCoordinates": 7920,
+    "crushSuppression": true
+  },
+  "engineUnitChecks": {
+    "passed": 5439,
+    "skipped": 34
+  },
+  "host": {
+    "sha256": "38919962A7A6B2A227F719961420CD2A0ECB875BF17A97891FCF146F51D30A24",
+    "engineSha256": "1F050EB283B1F05F489700776964DE264F861AFAEFD27F435A56CD1932351762",
+    "sandboxEngineMatches": true
+  },
+  "normalizedSourceSha256": {
+    "XSharp/Engine/Entities/IPlayerSolidContactSource.cs": "EA8351EE34BCEC34F46826B2A8D761EE14858A2676AECA3B281EBCE2F61D9BDC",
+    "XSharp/Engine/Entities/PlayerSolidContacts.cs": "6229B333671468695988C3D3A431703A6EC3F8474F8204C4F513D5A362D1EEAF",
+    "XSharp/Engine/PlayerSolidContacts.cs": "8C2611D61FD3238278E7DAB664AFBF1172721DECCF6C53016BA5676B065EFD63",
+    "XSharp/Engine/Entities/Player.cs": "B52A28211FE4F477783B24F705FC02890D5B5FC7BB3304969F2175FB522AC77E",
+    "XSharp/Engine/Entities/Sprite.cs": "0E1C78764B75F7736BDF88C70A0C1A8685170FD1A1BFA4B8ABF0FD6611B9884B",
+    "XSharp/Engine/Entities/Objects/ArmorCapsuleX3.cs": "8D1CADDF8836EECE56736D056435655F288B4B88D1EB76C7D5957824F3EAE286",
+    "XSharp/Engine/Players/X3CapsuleCollisionControl.cs": "783D78C0AF0B5BE9AB34B4700643AF8351D8F32B0556B790252094E8B222E31F",
+    "XSharp/Engine/Players/X3CapsuleWorldData.g.cs": "8CC1CB4D6CAB1F9450E5960CB6F90769981892EBD7D5232E3932BBE1CF7D0961",
+    "docs/parity/x3-capsule-world-source.json": "EB1D2F0FB522782725D378C921D70E198D89685997C7ACBD26206BC7454CF967",
+    "tests/XSharp.LevelSmoke/Program.cs": "F5F524EE18C08941FF95AD897D5AF319CA40536ADB9F89B87F744D82C62642F9",
+    "tests/XSharp.LevelSmoke/X3CapsuleWorldSmoke.cs": "4DCD6C7240153D82E7C81EC1041389290BB56C5AC01D6C0D5A097DC4A8976474",
+    "tests/XSharp.LevelSmoke/X3CapsuleContactSmoke.cs": "B32078DA2FB64BF165F4CB01421322D382B5ACD69A5360FAF460788131BB9E2F"
+  },
+  "sourceNormalization": "CRLF converted to LF before hashing; binaries and level bytes are not normalized.",
+  "acquisitionCases": [
+    {
+      "case": "Legs",
+      "result": {
+        "worldX3Capsule": true,
+        "sequence": "Legs",
+        "refusal": false,
+        "dialogue": true,
+        "particles": true,
+        "reward": true,
+        "binaryStateAndRngContinuation": true,
+        "hologramCallbackContinuation": true,
+        "collectedCapsuleHidden": true,
+        "pulseSelectors": 4,
+        "preparedPaletteColors": true,
+        "sceneBankIsolation": true,
+        "celebration": true,
+        "mixedArmor": false,
+        "airborneEntry": false,
+        "settledDuringAcquisition": true,
+        "settlingContinuation": true,
+        "crystal": true,
+        "celebrationContinuation": true,
+        "loopingTheme": true,
+        "noLateAssets": true,
+        "noRom": true,
+        "muted": true,
+        "physicsProfile": "x2",
+        "scope": "Functional placed capsule with source-ordered solid contacts, trilogy celebration layers, X3 crystal and looping theme; exact native wait actions, auxiliary bank, audio control and original rendered-scene parity remain pending."
+      }
+    },
+    {
+      "case": "HelmetChip",
+      "result": {
+        "worldX3Capsule": true,
+        "sequence": "HelmetChip",
+        "refusal": false,
+        "dialogue": true,
+        "particles": true,
+        "reward": true,
+        "binaryStateAndRngContinuation": true,
+        "hologramCallbackContinuation": true,
+        "collectedCapsuleHidden": true,
+        "pulseSelectors": 4,
+        "preparedPaletteColors": true,
+        "sceneBankIsolation": true,
+        "celebration": true,
+        "mixedArmor": false,
+        "airborneEntry": false,
+        "settledDuringAcquisition": true,
+        "settlingContinuation": true,
+        "crystal": true,
+        "celebrationContinuation": true,
+        "loopingTheme": true,
+        "noLateAssets": true,
+        "noRom": true,
+        "muted": true,
+        "physicsProfile": "x2",
+        "scope": "Functional placed capsule with source-ordered solid contacts, trilogy celebration layers, X3 crystal and looping theme; exact native wait actions, auxiliary bank, audio control and original rendered-scene parity remain pending."
+      }
+    },
+    {
+      "case": "ArmsChip",
+      "result": {
+        "worldX3Capsule": true,
+        "sequence": "ArmsChip",
+        "refusal": false,
+        "dialogue": true,
+        "particles": true,
+        "reward": true,
+        "binaryStateAndRngContinuation": true,
+        "hologramCallbackContinuation": true,
+        "collectedCapsuleHidden": true,
+        "pulseSelectors": 4,
+        "preparedPaletteColors": true,
+        "sceneBankIsolation": true,
+        "celebration": true,
+        "mixedArmor": false,
+        "airborneEntry": false,
+        "settledDuringAcquisition": true,
+        "settlingContinuation": true,
+        "crystal": true,
+        "celebrationContinuation": true,
+        "loopingTheme": true,
+        "noLateAssets": true,
+        "noRom": true,
+        "muted": true,
+        "physicsProfile": "x2",
+        "scope": "Functional placed capsule with source-ordered solid contacts, trilogy celebration layers, X3 crystal and looping theme; exact native wait actions, auxiliary bank, audio control and original rendered-scene parity remain pending."
+      }
+    },
+    {
+      "case": "LegsChip",
+      "result": {
+        "worldX3Capsule": true,
+        "sequence": "LegsChip",
+        "refusal": false,
+        "dialogue": true,
+        "particles": true,
+        "reward": true,
+        "binaryStateAndRngContinuation": true,
+        "hologramCallbackContinuation": true,
+        "collectedCapsuleHidden": true,
+        "pulseSelectors": 4,
+        "preparedPaletteColors": true,
+        "sceneBankIsolation": true,
+        "celebration": true,
+        "mixedArmor": false,
+        "airborneEntry": false,
+        "settledDuringAcquisition": true,
+        "settlingContinuation": true,
+        "crystal": true,
+        "celebrationContinuation": true,
+        "loopingTheme": true,
+        "noLateAssets": true,
+        "noRom": true,
+        "muted": true,
+        "physicsProfile": "x2",
+        "scope": "Functional placed capsule with source-ordered solid contacts, trilogy celebration layers, X3 crystal and looping theme; exact native wait actions, auxiliary bank, audio control and original rendered-scene parity remain pending."
+      }
+    },
+    {
+      "case": "Body",
+      "result": {
+        "worldX3Capsule": true,
+        "sequence": "Body",
+        "refusal": false,
+        "dialogue": true,
+        "particles": true,
+        "reward": true,
+        "binaryStateAndRngContinuation": true,
+        "hologramCallbackContinuation": true,
+        "collectedCapsuleHidden": true,
+        "pulseSelectors": 4,
+        "preparedPaletteColors": true,
+        "sceneBankIsolation": true,
+        "celebration": true,
+        "mixedArmor": false,
+        "airborneEntry": false,
+        "settledDuringAcquisition": true,
+        "settlingContinuation": true,
+        "crystal": true,
+        "celebrationContinuation": true,
+        "loopingTheme": true,
+        "noLateAssets": true,
+        "noRom": true,
+        "muted": true,
+        "physicsProfile": "x2",
+        "scope": "Functional placed capsule with source-ordered solid contacts, trilogy celebration layers, X3 crystal and looping theme; exact native wait actions, auxiliary bank, audio control and original rendered-scene parity remain pending."
+      }
+    },
+    {
+      "case": "BodyChip",
+      "result": {
+        "worldX3Capsule": true,
+        "sequence": "BodyChip",
+        "refusal": false,
+        "dialogue": true,
+        "particles": true,
+        "reward": true,
+        "binaryStateAndRngContinuation": true,
+        "hologramCallbackContinuation": true,
+        "collectedCapsuleHidden": true,
+        "pulseSelectors": 4,
+        "preparedPaletteColors": true,
+        "sceneBankIsolation": true,
+        "celebration": true,
+        "mixedArmor": false,
+        "airborneEntry": false,
+        "settledDuringAcquisition": true,
+        "settlingContinuation": true,
+        "crystal": true,
+        "celebrationContinuation": true,
+        "loopingTheme": true,
+        "noLateAssets": true,
+        "noRom": true,
+        "muted": true,
+        "physicsProfile": "x2",
+        "scope": "Functional placed capsule with source-ordered solid contacts, trilogy celebration layers, X3 crystal and looping theme; exact native wait actions, auxiliary bank, audio control and original rendered-scene parity remain pending."
+      }
+    },
+    {
+      "case": "Helmet",
+      "result": {
+        "worldX3Capsule": true,
+        "sequence": "Helmet",
+        "refusal": false,
+        "dialogue": true,
+        "particles": true,
+        "reward": true,
+        "binaryStateAndRngContinuation": true,
+        "hologramCallbackContinuation": true,
+        "collectedCapsuleHidden": true,
+        "pulseSelectors": 4,
+        "preparedPaletteColors": true,
+        "sceneBankIsolation": true,
+        "celebration": true,
+        "mixedArmor": false,
+        "airborneEntry": false,
+        "settledDuringAcquisition": true,
+        "settlingContinuation": true,
+        "crystal": true,
+        "celebrationContinuation": true,
+        "loopingTheme": true,
+        "noLateAssets": true,
+        "noRom": true,
+        "muted": true,
+        "physicsProfile": "x2",
+        "scope": "Functional placed capsule with source-ordered solid contacts, trilogy celebration layers, X3 crystal and looping theme; exact native wait actions, auxiliary bank, audio control and original rendered-scene parity remain pending."
+      }
+    },
+    {
+      "case": "Arms",
+      "result": {
+        "worldX3Capsule": true,
+        "sequence": "Arms",
+        "refusal": false,
+        "dialogue": true,
+        "particles": true,
+        "reward": true,
+        "binaryStateAndRngContinuation": true,
+        "hologramCallbackContinuation": true,
+        "collectedCapsuleHidden": true,
+        "pulseSelectors": 4,
+        "preparedPaletteColors": true,
+        "sceneBankIsolation": true,
+        "celebration": true,
+        "mixedArmor": false,
+        "airborneEntry": false,
+        "settledDuringAcquisition": true,
+        "settlingContinuation": true,
+        "crystal": true,
+        "celebrationContinuation": true,
+        "loopingTheme": true,
+        "noLateAssets": true,
+        "noRom": true,
+        "muted": true,
+        "physicsProfile": "x2",
+        "scope": "Functional placed capsule with source-ordered solid contacts, trilogy celebration layers, X3 crystal and looping theme; exact native wait actions, auxiliary bank, audio control and original rendered-scene parity remain pending."
+      }
+    },
+    {
+      "case": "refusal",
+      "result": {
+        "worldX3Capsule": true,
+        "sequence": "LegsChip",
+        "refusal": true,
+        "dialogue": true,
+        "particles": false,
+        "reward": false,
+        "binaryStateAndRngContinuation": false,
+        "hologramCallbackContinuation": true,
+        "collectedCapsuleHidden": false,
+        "pulseSelectors": 0,
+        "preparedPaletteColors": true,
+        "sceneBankIsolation": true,
+        "celebration": false,
+        "mixedArmor": false,
+        "airborneEntry": false,
+        "settledDuringAcquisition": false,
+        "settlingContinuation": false,
+        "crystal": false,
+        "celebrationContinuation": false,
+        "loopingTheme": true,
+        "noLateAssets": true,
+        "noRom": true,
+        "muted": true,
+        "physicsProfile": "x2",
+        "scope": "Functional placed capsule with source-ordered solid contacts, trilogy celebration layers, X3 crystal and looping theme; exact native wait actions, auxiliary bank, audio control and original rendered-scene parity remain pending."
+      }
+    },
+    {
+      "case": "falling",
+      "result": {
+        "worldX3Capsule": true,
+        "sequence": "Legs",
+        "refusal": false,
+        "dialogue": true,
+        "particles": true,
+        "reward": true,
+        "binaryStateAndRngContinuation": true,
+        "hologramCallbackContinuation": true,
+        "collectedCapsuleHidden": true,
+        "pulseSelectors": 4,
+        "preparedPaletteColors": true,
+        "sceneBankIsolation": true,
+        "celebration": true,
+        "mixedArmor": false,
+        "airborneEntry": true,
+        "settledDuringAcquisition": true,
+        "settlingContinuation": true,
+        "crystal": true,
+        "celebrationContinuation": true,
+        "loopingTheme": true,
+        "noLateAssets": true,
+        "noRom": true,
+        "muted": true,
+        "physicsProfile": "x2",
+        "scope": "Functional placed capsule with source-ordered solid contacts, trilogy celebration layers, X3 crystal and looping theme; exact native wait actions, auxiliary bank, audio control and original rendered-scene parity remain pending."
+      }
+    },
+    {
+      "case": "rising",
+      "result": {
+        "worldX3Capsule": true,
+        "sequence": "Legs",
+        "refusal": false,
+        "dialogue": true,
+        "particles": true,
+        "reward": true,
+        "binaryStateAndRngContinuation": true,
+        "hologramCallbackContinuation": true,
+        "collectedCapsuleHidden": true,
+        "pulseSelectors": 4,
+        "preparedPaletteColors": true,
+        "sceneBankIsolation": true,
+        "celebration": true,
+        "mixedArmor": false,
+        "airborneEntry": true,
+        "settledDuringAcquisition": true,
+        "settlingContinuation": true,
+        "crystal": true,
+        "celebrationContinuation": true,
+        "loopingTheme": true,
+        "noLateAssets": true,
+        "noRom": true,
+        "muted": true,
+        "physicsProfile": "x2",
+        "scope": "Functional placed capsule with source-ordered solid contacts, trilogy celebration layers, X3 crystal and looping theme; exact native wait actions, auxiliary bank, audio control and original rendered-scene parity remain pending."
+      }
+    }
+  ],
+  "objectContact": {
+    "capsuleObjectWallJump": true,
+    "directions": 2,
+    "roofAndClearanceCases": 4,
+    "expandedSideTolerance": true,
+    "separateBlockingSides": true,
+    "upwardAndAwayImpulse": true,
+    "binaryAndRngContinuation": true,
+    "ordinaryRoofStillStopsImpulse": true,
+    "cases": [
+      {
+        "leftOfCapsule": true,
+        "roof": false,
+        "trace": [
+          {
+            "x": 139,
+            "y": 894.5,
+            "vx": 0,
+            "vy": 0.75,
+            "State": 6,
+            "WallJumping": true,
+            "WallJumpAge": 1,
+            "InputLocked": false,
+            "worldCeiling": false,
+            "contact": {
+              "BlockingSides": 0,
+              "WallJumpSide": 4
+            }
+          },
+          {
+            "x": 139,
+            "y": 894.5,
+            "vx": 0,
+            "vy": 0.75,
+            "State": 6,
+            "WallJumping": true,
+            "WallJumpAge": 2,
+            "InputLocked": false,
+            "worldCeiling": false,
+            "contact": {
+              "BlockingSides": 0,
+              "WallJumpSide": 4
+            }
+          },
+          {
+            "x": 139,
+            "y": 894.5,
+            "vx": 0,
+            "vy": 0.75,
+            "State": 13,
+            "WallJumping": true,
+            "WallJumpAge": 3,
+            "InputLocked": false,
+            "worldCeiling": false,
+            "contact": {
+              "BlockingSides": 0,
+              "WallJumpSide": 4
+            }
+          },
+          {
+            "x": 139,
+            "y": 894.5,
+            "vx": 0,
+            "vy": 0.75,
+            "State": 13,
+            "WallJumping": true,
+            "WallJumpAge": 4,
+            "InputLocked": false,
+            "worldCeiling": false,
+            "contact": {
+              "BlockingSides": 0,
+              "WallJumpSide": 4
+            }
+          },
+          {
+            "x": 139,
+            "y": 894.5,
+            "vx": 0,
+            "vy": 0.75,
+            "State": 13,
+            "WallJumping": true,
+            "WallJumpAge": 5,
+            "InputLocked": false,
+            "worldCeiling": false,
+            "contact": {
+              "BlockingSides": 0,
+              "WallJumpSide": 4
+            }
+          },
+          {
+            "x": 139,
+            "y": 894.5,
+            "vx": -1.46875,
+            "vy": -5.32421875,
+            "State": 13,
+            "WallJumping": true,
+            "WallJumpAge": 6,
+            "InputLocked": false,
+            "worldCeiling": false,
+            "contact": {
+              "BlockingSides": 0,
+              "WallJumpSide": 4
+            }
+          },
+          {
+            "x": 137.53125,
+            "y": 889.42578125,
+            "vx": -1.46875,
+            "vy": -5.07421875,
+            "State": 13,
+            "WallJumping": true,
+            "WallJumpAge": 7,
+            "InputLocked": false,
+            "worldCeiling": false,
+            "contact": {
+              "BlockingSides": 0,
+              "WallJumpSide": 4
+            }
+          },
+          {
+            "x": 136.0625,
+            "y": 884.6015625,
+            "vx": -1.46875,
+            "vy": -4.82421875,
+            "State": 13,
+            "WallJumping": true,
+            "WallJumpAge": 8,
+            "InputLocked": false,
+            "worldCeiling": false,
+            "contact": {
+              "BlockingSides": 0,
+              "WallJumpSide": 0
+            }
+          },
+          {
+            "x": 134.59375,
+            "y": 880.02734375,
+            "vx": -1.46875,
+            "vy": -4.57421875,
+            "State": 13,
+            "WallJumping": true,
+            "WallJumpAge": 9,
+            "InputLocked": false,
+            "worldCeiling": false,
+            "contact": {
+              "BlockingSides": 0,
+              "WallJumpSide": 0
+            }
+          },
+          {
+            "x": 133.125,
+            "y": 875.703125,
+            "vx": -1.46875,
+            "vy": -4.32421875,
+            "State": 13,
+            "WallJumping": true,
+            "WallJumpAge": 10,
+            "InputLocked": false,
+            "worldCeiling": false,
+            "contact": {
+              "BlockingSides": 0,
+              "WallJumpSide": 0
+            }
+          },
+          {
+            "x": 131.65625,
+            "y": 871.62890625,
+            "vx": -1.46875,
+            "vy": -4.07421875,
+            "State": 13,
+            "WallJumping": true,
+            "WallJumpAge": 11,
+            "InputLocked": false,
+            "worldCeiling": false,
+            "contact": {
+              "BlockingSides": 0,
+              "WallJumpSide": 0
+            }
+          }
+        ]
+      },
+      {
+        "leftOfCapsule": false,
+        "roof": false,
+        "trace": [
+          {
+            "x": 213,
+            "y": 894.5,
+            "vx": 0,
+            "vy": 0.75,
+            "State": 6,
+            "WallJumping": true,
+            "WallJumpAge": 1,
+            "InputLocked": false,
+            "worldCeiling": false,
+            "contact": {
+              "BlockingSides": 0,
+              "WallJumpSide": 1
+            }
+          },
+          {
+            "x": 213,
+            "y": 894.5,
+            "vx": 0,
+            "vy": 0.75,
+            "State": 6,
+            "WallJumping": true,
+            "WallJumpAge": 2,
+            "InputLocked": false,
+            "worldCeiling": false,
+            "contact": {
+              "BlockingSides": 0,
+              "WallJumpSide": 1
+            }
+          },
+          {
+            "x": 213,
+            "y": 894.5,
+            "vx": 0,
+            "vy": 0.75,
+            "State": 13,
+            "WallJumping": true,
+            "WallJumpAge": 3,
+            "InputLocked": false,
+            "worldCeiling": false,
+            "contact": {
+              "BlockingSides": 0,
+              "WallJumpSide": 1
+            }
+          },
+          {
+            "x": 213,
+            "y": 894.5,
+            "vx": 0,
+            "vy": 0.75,
+            "State": 13,
+            "WallJumping": true,
+            "WallJumpAge": 4,
+            "InputLocked": false,
+            "worldCeiling": false,
+            "contact": {
+              "BlockingSides": 0,
+              "WallJumpSide": 1
+            }
+          },
+          {
+            "x": 213,
+            "y": 894.5,
+            "vx": 0,
+            "vy": 0.75,
+            "State": 13,
+            "WallJumping": true,
+            "WallJumpAge": 5,
+            "InputLocked": false,
+            "worldCeiling": false,
+            "contact": {
+              "BlockingSides": 0,
+              "WallJumpSide": 1
+            }
+          },
+          {
+            "x": 213,
+            "y": 894.5,
+            "vx": 1.46875,
+            "vy": -5.32421875,
+            "State": 13,
+            "WallJumping": true,
+            "WallJumpAge": 6,
+            "InputLocked": false,
+            "worldCeiling": false,
+            "contact": {
+              "BlockingSides": 0,
+              "WallJumpSide": 1
+            }
+          },
+          {
+            "x": 214.46875,
+            "y": 889.42578125,
+            "vx": 1.46875,
+            "vy": -5.07421875,
+            "State": 13,
+            "WallJumping": true,
+            "WallJumpAge": 7,
+            "InputLocked": false,
+            "worldCeiling": false,
+            "contact": {
+              "BlockingSides": 0,
+              "WallJumpSide": 1
+            }
+          },
+          {
+            "x": 215.9375,
+            "y": 884.6015625,
+            "vx": 1.46875,
+            "vy": -4.82421875,
+            "State": 13,
+            "WallJumping": true,
+            "WallJumpAge": 8,
+            "InputLocked": false,
+            "worldCeiling": false,
+            "contact": {
+              "BlockingSides": 0,
+              "WallJumpSide": 0
+            }
+          },
+          {
+            "x": 217.40625,
+            "y": 880.02734375,
+            "vx": 1.46875,
+            "vy": -4.57421875,
+            "State": 13,
+            "WallJumping": true,
+            "WallJumpAge": 9,
+            "InputLocked": false,
+            "worldCeiling": false,
+            "contact": {
+              "BlockingSides": 0,
+              "WallJumpSide": 0
+            }
+          },
+          {
+            "x": 218.875,
+            "y": 875.703125,
+            "vx": 1.46875,
+            "vy": -4.32421875,
+            "State": 13,
+            "WallJumping": true,
+            "WallJumpAge": 10,
+            "InputLocked": false,
+            "worldCeiling": false,
+            "contact": {
+              "BlockingSides": 0,
+              "WallJumpSide": 0
+            }
+          },
+          {
+            "x": 220.34375,
+            "y": 871.62890625,
+            "vx": 1.46875,
+            "vy": -4.07421875,
+            "State": 13,
+            "WallJumping": true,
+            "WallJumpAge": 11,
+            "InputLocked": false,
+            "worldCeiling": false,
+            "contact": {
+              "BlockingSides": 0,
+              "WallJumpSide": 0
+            }
+          }
+        ]
+      },
+      {
+        "leftOfCapsule": true,
+        "roof": true,
+        "trace": [
+          {
+            "x": 139,
+            "y": 798.5,
+            "vx": 0,
+            "vy": 0.75,
+            "State": 6,
+            "WallJumping": true,
+            "WallJumpAge": 1,
+            "InputLocked": false,
+            "worldCeiling": true,
+            "contact": {
+              "BlockingSides": 0,
+              "WallJumpSide": 4
+            }
+          },
+          {
+            "x": 139,
+            "y": 798.5,
+            "vx": 0,
+            "vy": 0.75,
+            "State": 6,
+            "WallJumping": true,
+            "WallJumpAge": 2,
+            "InputLocked": false,
+            "worldCeiling": true,
+            "contact": {
+              "BlockingSides": 0,
+              "WallJumpSide": 4
+            }
+          },
+          {
+            "x": 139,
+            "y": 798.5,
+            "vx": 0,
+            "vy": 0.75,
+            "State": 13,
+            "WallJumping": true,
+            "WallJumpAge": 3,
+            "InputLocked": false,
+            "worldCeiling": true,
+            "contact": {
+              "BlockingSides": 0,
+              "WallJumpSide": 4
+            }
+          },
+          {
+            "x": 139,
+            "y": 798.5,
+            "vx": 0,
+            "vy": 0.75,
+            "State": 13,
+            "WallJumping": true,
+            "WallJumpAge": 4,
+            "InputLocked": false,
+            "worldCeiling": true,
+            "contact": {
+              "BlockingSides": 0,
+              "WallJumpSide": 4
+            }
+          },
+          {
+            "x": 139,
+            "y": 798.5,
+            "vx": 0,
+            "vy": 0.75,
+            "State": 13,
+            "WallJumping": true,
+            "WallJumpAge": 5,
+            "InputLocked": false,
+            "worldCeiling": true,
+            "contact": {
+              "BlockingSides": 0,
+              "WallJumpSide": 4
+            }
+          },
+          {
+            "x": 139,
+            "y": 802.5,
+            "vx": -1.46875,
+            "vy": -5.32421875,
+            "State": 13,
+            "WallJumping": true,
+            "WallJumpAge": 6,
+            "InputLocked": false,
+            "worldCeiling": true,
+            "contact": {
+              "BlockingSides": 0,
+              "WallJumpSide": 4
+            }
+          },
+          {
+            "x": 139,
+            "y": 802.5,
+            "vx": -1.46875,
+            "vy": -5.32421875,
+            "State": 7,
+            "WallJumping": false,
+            "WallJumpAge": 0,
+            "InputLocked": false,
+            "worldCeiling": true,
+            "contact": {
+              "BlockingSides": 0,
+              "WallJumpSide": 4
+            }
+          },
+          {
+            "x": 139,
+            "y": 802.75,
+            "vx": 0,
+            "vy": 0.25,
+            "State": 6,
+            "WallJumping": false,
+            "WallJumpAge": 0,
+            "InputLocked": false,
+            "worldCeiling": true,
+            "contact": {
+              "BlockingSides": 0,
+              "WallJumpSide": 4
+            }
+          },
+          {
+            "x": 139,
+            "y": 803.25,
+            "vx": 0,
+            "vy": 0.5,
+            "State": 6,
+            "WallJumping": false,
+            "WallJumpAge": 0,
+            "InputLocked": false,
+            "worldCeiling": false,
+            "contact": {
+              "BlockingSides": 0,
+              "WallJumpSide": 4
+            }
+          },
+          {
+            "x": 139,
+            "y": 804,
+            "vx": 0,
+            "vy": 0.75,
+            "State": 6,
+            "WallJumping": false,
+            "WallJumpAge": 0,
+            "InputLocked": false,
+            "worldCeiling": false,
+            "contact": {
+              "BlockingSides": 0,
+              "WallJumpSide": 4
+            }
+          },
+          {
+            "x": 139,
+            "y": 805,
+            "vx": 0,
+            "vy": 1,
+            "State": 6,
+            "WallJumping": false,
+            "WallJumpAge": 0,
+            "InputLocked": false,
+            "worldCeiling": false,
+            "contact": {
+              "BlockingSides": 0,
+              "WallJumpSide": 4
+            }
+          }
+        ]
+      },
+      {
+        "leftOfCapsule": false,
+        "roof": true,
+        "trace": [
+          {
+            "x": 213,
+            "y": 798.5,
+            "vx": 0,
+            "vy": 0.75,
+            "State": 6,
+            "WallJumping": true,
+            "WallJumpAge": 1,
+            "InputLocked": false,
+            "worldCeiling": true,
+            "contact": {
+              "BlockingSides": 0,
+              "WallJumpSide": 1
+            }
+          },
+          {
+            "x": 213,
+            "y": 798.5,
+            "vx": 0,
+            "vy": 0.75,
+            "State": 6,
+            "WallJumping": true,
+            "WallJumpAge": 2,
+            "InputLocked": false,
+            "worldCeiling": true,
+            "contact": {
+              "BlockingSides": 0,
+              "WallJumpSide": 1
+            }
+          },
+          {
+            "x": 213,
+            "y": 798.5,
+            "vx": 0,
+            "vy": 0.75,
+            "State": 13,
+            "WallJumping": true,
+            "WallJumpAge": 3,
+            "InputLocked": false,
+            "worldCeiling": true,
+            "contact": {
+              "BlockingSides": 0,
+              "WallJumpSide": 1
+            }
+          },
+          {
+            "x": 213,
+            "y": 798.5,
+            "vx": 0,
+            "vy": 0.75,
+            "State": 13,
+            "WallJumping": true,
+            "WallJumpAge": 4,
+            "InputLocked": false,
+            "worldCeiling": true,
+            "contact": {
+              "BlockingSides": 0,
+              "WallJumpSide": 1
+            }
+          },
+          {
+            "x": 213,
+            "y": 798.5,
+            "vx": 0,
+            "vy": 0.75,
+            "State": 13,
+            "WallJumping": true,
+            "WallJumpAge": 5,
+            "InputLocked": false,
+            "worldCeiling": true,
+            "contact": {
+              "BlockingSides": 0,
+              "WallJumpSide": 1
+            }
+          },
+          {
+            "x": 213,
+            "y": 802.5,
+            "vx": 1.46875,
+            "vy": -5.32421875,
+            "State": 13,
+            "WallJumping": true,
+            "WallJumpAge": 6,
+            "InputLocked": false,
+            "worldCeiling": true,
+            "contact": {
+              "BlockingSides": 0,
+              "WallJumpSide": 1
+            }
+          },
+          {
+            "x": 213,
+            "y": 802.5,
+            "vx": 1.46875,
+            "vy": -5.32421875,
+            "State": 7,
+            "WallJumping": false,
+            "WallJumpAge": 0,
+            "InputLocked": false,
+            "worldCeiling": true,
+            "contact": {
+              "BlockingSides": 0,
+              "WallJumpSide": 1
+            }
+          },
+          {
+            "x": 213,
+            "y": 802.75,
+            "vx": 0,
+            "vy": 0.25,
+            "State": 6,
+            "WallJumping": false,
+            "WallJumpAge": 0,
+            "InputLocked": false,
+            "worldCeiling": true,
+            "contact": {
+              "BlockingSides": 0,
+              "WallJumpSide": 1
+            }
+          },
+          {
+            "x": 213,
+            "y": 803.25,
+            "vx": 0,
+            "vy": 0.5,
+            "State": 6,
+            "WallJumping": false,
+            "WallJumpAge": 0,
+            "InputLocked": false,
+            "worldCeiling": false,
+            "contact": {
+              "BlockingSides": 0,
+              "WallJumpSide": 1
+            }
+          },
+          {
+            "x": 213,
+            "y": 804,
+            "vx": 0,
+            "vy": 0.75,
+            "State": 6,
+            "WallJumping": false,
+            "WallJumpAge": 0,
+            "InputLocked": false,
+            "worldCeiling": false,
+            "contact": {
+              "BlockingSides": 0,
+              "WallJumpSide": 1
+            }
+          },
+          {
+            "x": 213,
+            "y": 805,
+            "vx": 0,
+            "vy": 1,
+            "State": 6,
+            "WallJumping": false,
+            "WallJumpAge": 0,
+            "InputLocked": false,
+            "worldCeiling": false,
+            "contact": {
+              "BlockingSides": 0,
+              "WallJumpSide": 1
+            }
+          }
+        ]
+      }
+    ],
+    "noRom": true,
+    "muted": true,
+    "physicsProfile": "x2",
+    "scope": "Real X3 capsule and production player in a prepared Sponge fixture; original rendered-room and task scheduling parity remain separate."
+  },
+  "remaining": [
+    "Exact native wait-action timing",
+    "General sweep replacement and actor scheduling",
+    "Auxiliary player palette-bank consumer",
+    "High audio-queue controls",
+    "Original rendered-room parity"
+  ]
+}
