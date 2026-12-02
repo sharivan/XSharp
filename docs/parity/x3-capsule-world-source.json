@@ -1,0 +1,226 @@
+{
+  "schema": 1,
+  "romSha1": "B226F7EC59283B05C1E276E2F433893F45027CAC",
+  "animations": [
+    {
+      "selector": 0,
+      "entries": [
+        {
+          "address": "3FDC3A",
+          "duration": 10,
+          "flags": 0,
+          "image": 1
+        },
+        {
+          "address": "3FDC3D",
+          "duration": 10,
+          "flags": 0,
+          "image": 0
+        },
+        {
+          "address": "3FDC40",
+          "duration": 10,
+          "flags": 0,
+          "image": 2
+        },
+        {
+          "address": "3FDC43",
+          "duration": 10,
+          "flags": 128,
+          "image": 0
+        }
+      ],
+      "loop": 0
+    },
+    {
+      "selector": 1,
+      "entries": [
+        {
+          "address": "3FDC48",
+          "duration": 1,
+          "flags": 0,
+          "image": 3
+        },
+        {
+          "address": "3FDC4B",
+          "duration": 1,
+          "flags": 0,
+          "image": 4
+        },
+        {
+          "address": "3FDC4E",
+          "duration": 1,
+          "flags": 0,
+          "image": 5
+        },
+        {
+          "address": "3FDC51",
+          "duration": 1,
+          "flags": 0,
+          "image": 6
+        },
+        {
+          "address": "3FDC54",
+          "duration": 1,
+          "flags": 0,
+          "image": 7
+        },
+        {
+          "address": "3FDC57",
+          "duration": 1,
+          "flags": 0,
+          "image": 8
+        },
+        {
+          "address": "3FDC5A",
+          "duration": 1,
+          "flags": 128,
+          "image": 8
+        }
+      ],
+      "loop": 6
+    },
+    {
+      "selector": 2,
+      "entries": [
+        {
+          "address": "3FDC5F",
+          "duration": 10,
+          "flags": 8,
+          "image": 10
+        },
+        {
+          "address": "3FDC62",
+          "duration": 10,
+          "flags": 8,
+          "image": 9
+        },
+        {
+          "address": "3FDC65",
+          "duration": 10,
+          "flags": 8,
+          "image": 11
+        },
+        {
+          "address": "3FDC68",
+          "duration": 10,
+          "flags": 136,
+          "image": 9
+        }
+      ],
+      "loop": 0
+    }
+  ],
+  "stages": [
+    {
+      "stage": 1,
+      "part": "Helmet",
+      "enhanced": true,
+      "x": 2496,
+      "y": 626,
+      "cameraX": 2304,
+      "cameraY": 512
+    },
+    {
+      "stage": 2,
+      "part": "Legs",
+      "enhanced": false,
+      "x": 5552,
+      "y": 642,
+      "cameraX": 0,
+      "cameraY": 0
+    },
+    {
+      "stage": 3,
+      "part": "Arms",
+      "enhanced": true,
+      "x": 6872,
+      "y": 1154,
+      "cameraX": 6656,
+      "cameraY": 1024
+    },
+    {
+      "stage": 4,
+      "part": "Legs",
+      "enhanced": true,
+      "x": 4568,
+      "y": 610,
+      "cameraX": 4352,
+      "cameraY": 512
+    },
+    {
+      "stage": 5,
+      "part": "Body",
+      "enhanced": false,
+      "x": 1240,
+      "y": 642,
+      "cameraX": 1024,
+      "cameraY": 512
+    },
+    {
+      "stage": 6,
+      "part": "Body",
+      "enhanced": true,
+      "x": 1344,
+      "y": 1922,
+      "cameraX": 1280,
+      "cameraY": 1792
+    },
+    {
+      "stage": 7,
+      "part": "Helmet",
+      "enhanced": false,
+      "x": 3560,
+      "y": 642,
+      "cameraX": 3328,
+      "cameraY": 512
+    },
+    {
+      "stage": 8,
+      "part": "Arms",
+      "enhanced": false,
+      "x": 3016,
+      "y": 386,
+      "cameraX": 2816,
+      "cameraY": 256
+    }
+  ],
+  "source": [
+    {
+      "address": "13C000",
+      "bytes": "A6017C05C00BC0B2C06BC4A9008FFFCF7FADAE1FC90AD019ADD11F2DD41FC9FFD04BADD71FC90FD044ADFF09CDD21FD03CAEAE1FBCFACCB9FDBB89F0D0072DD11FF02E80282DD71FD023B9FDBB4A4A4A4A2DD11FF00FADD71F29F0F014A9028FFFCF7F800CA9018FFFCF7F80045C28D902225CE102A9A085186426A93F8511A90285128530A9018527640FA9888510A9028502C220ADAE1F29FF000A0AAABDBECC8505BDC0CC8508A996CC8520E220C2206B228AD50290045C17D902A980042CC221ADDA0929FF00C91E00F016A50F290F00186996CC852022AEBF042088C52230CA04A50F290F0018699ACC852022AEBF042088C52230CA04E220A602FC04C15C11D6020EC145C1B9C114C261C2A603D01CE603C220A90002851CA9002C8529E220A9402277D504A9002267B904224FBE04C933B006A902850264032212D802224AB90460A603D008E603A9002267B904AD8E0AD05EA9B68520A9CC85212231CB04F050A9F1226D8500EE4F1FA9048502640322CAD104C220AD6E1E8F00F07FAD701E8F02F07FAD781E8F04F07FAD7E1E8F06F07FADAE1F29FF000A0AAABD9FCDF00F8D6E1E8D701EBDA1CD8D781E8D7E1EE220224AB90460A6037CBEC1C4C1EEC1FEC1C220ADAE1F29FF000A0AAABD9FCDF013AD5D1ECD7A1ED008AD601ECD7C1EF003E22060E220A902850360A9048503A95C22008001A9012267B904A50F100DA9068502640322BFD4044C91C5224AB90460A603D01FAFFFCF7FF011A9088502A9108503A9022267B9044C61C2E603A9022267B904AFFFCF7FD01FAD8E0AD01AA9BA8520A9CC85212231CB04F00CA908850264038D080AEE4F1F224AB90460A6037C66C278C204C330C352C3A2C3BEC3CFC3FBC35CC4",
+      "sha256": "E19A8CB45B7F29F74D652CC89307700D0A21937CBE80254DA8DA0AC4B03530B7"
+    },
+    {
+      "address": "13C45C",
+      "bytes": "228AD5029004A9048501224AB904605C28D902",
+      "sha256": "043165876F7BF79906A588CE36657A38A7C31386C86951086ABCA825570BD1B7"
+    },
+    {
+      "address": "13C588",
+      "bytes": "A5201869100085206022A7D802D023FE0000A95C9D0A00A5119D1100AFFFCF7F9D0B00C221A508690A009D0800A5059D0500E23060AEAE1FBDFACC0AAA7CC8C5DBC5DAC5E9C5DAC5DAC5DAC5F3C5DAC5DAC560EE451FEE4F1FEE550A2205A80460A9800CFF1F22F6870460A9200CFF1F22F6870460",
+      "sha256": "34EC4D72C59D31AD7D98EA00671C405D291F17025C165E05620809F7FAABD878"
+    },
+    {
+      "address": "86CC96",
+      "bytes": "00E2190F000E122000E2190F0026120A00E2210F000E1A2000E2210F00261A0A0008221B000A021400000000C0097202B0158202D81A8204D8116202D804820240058207E80D8202C80B820100000000300E920600000000000000000000000000000000FF0403050702060001FF08FFFFFFFF155216725C48820C32158C15100000400002100000FF100000200002100000100080108000300000100080208008380000FF100000200002200000D00040010000010040780000FF100000300002100000FF100000200002100000FF100000400002100080208008100000208000600000FF100000200002100000102000800000FF100000200001100000FF100000200001100000FF000000000009000200000000001A0004001100020004000200050007000D0002000B000100000000000E0006000000000000000000000000000000008D948E958F969097000018180000001818040304050605040302087DE823087D087D5E295E295E295E290000101000000010100000001010000000101004B0FF50002000",
+      "sha256": "AB27C33A22938EF24CC5FD789342F21BE71272239E06CD81A9473BF2A95ED349"
+    },
+    {
+      "address": "06BBFD",
+      "bytes": "0102040810204080F0",
+      "sha256": "6E6C3CDF467087C9A65CF74B7717509606E8C518C47C1CFB13DD6A89F18F8DAE"
+    },
+    {
+      "address": "3FDC30",
+      "bytes": "0A0018002F003D0042000A00010A00000A00020A8000F4FF010003010004010005010006010007010008018008FDFF0A080A0A08090A080B0A8809F4FF",
+      "sha256": "225EBD69C9021125EB3DB873FDD447B014BA9A63E33466C1128B59883C4C6C76"
+    },
+    {
+      "address": "04CB31",
+      "bytes": "C210A527D0034CBFCBA50EF031AD1D1FD02CAD620AD011AD600AD00CA2D809225CCC0490194C6ACDADC80CF011ADF80CD00CA2C80C225CCC0490034C8FCEE210A9006B",
+      "sha256": "7EF83FA1356443A0CB3893C12DD8F0448AEDB2AD3C0D87AD5C2DC95235FA913F"
+    }
+  ],
+  "scope": "Ordinary stages 1..8. Contact results, camera convergence and native dialogue are supplied by a world host. Hyper Chip and the rising presentation branch are not covered."
+}

@@ -1,13 +1,16 @@
 using System;
 using System.Collections.Generic;
+using SerializableAttribute = XSharp.Serialization.SerializableAttribute;
 
 namespace XSharp.Engine.Players;
 
 /// <summary>X3 USA13:C46F..C587. Device-free beam particle and palette clocks.
 /// The enclosing capsule sequence chooses when to advance each clock; these
 /// helpers neither admit a player nor award equipment by themselves.</summary>
+[Serializable]
 public sealed class X3ArmorCapsulePulseControl
 {
+    [Serializable]
     public readonly record struct State(byte GrowthStage, byte ParticleRemaining, byte GrowthRemaining,
         byte PalettePeriod, byte PaletteRemaining, byte PaletteCycleRemaining, byte PaletteFrame);
     public readonly record struct Particle(int OffsetX, int OffsetY, byte GrowthStage);

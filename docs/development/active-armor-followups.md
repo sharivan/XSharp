@@ -201,6 +201,16 @@ by the smoke, not by a port of02:FCC8. The world capsule still needs the native
 entry, actual text UI, player/camera locks and acquisition integration. This
 milestone does not close `AddCapsule` or the all-three-games capsule requirement.
 
+The ordinary X3 world dispatch now also has a device-free port:
+`X3ArmorCapsuleWorldControl` and regenerable `x3-capsule-world-source.json`.
+It distinguishes the outer opening and inner acquisition contacts, source camera
+wait, pre-advance opening marker and refusal waiting. Its accepted path composes
+the existing acquisition clock; all nested clocks survive binary saves. Added59
+cases pass; the full suite passes5129 with34 existing skips. This still requires
+a world host implementing the native contact/culling, text UI, camera/player
+requests, child allocation and post-acquisition stage hooks. Do not enable an
+approximate trigger-only reward or claim `AddCapsule` complete from model tests.
+
 The special-pose native-layer override now replaces73 X2 and120 X3 authored
 layers using existing source/OAM captures; see `docs/parity/player-armor-poses.md`.
 X2 helmet/body/boots images95..98 still need validated references. This does not

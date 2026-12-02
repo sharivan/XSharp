@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using SerializableAttribute = XSharp.Serialization.SerializableAttribute;
 
 namespace XSharp.Engine.Players;
 
@@ -7,6 +8,7 @@ namespace XSharp.Engine.Players;
 /// walkout input. Admission, dialogue, camera bounds and actor allocation belong
 /// to the enclosing world controller. This control does not grant equipment;
 /// the separately allocated reward overlay owns that animation callback.</summary>
+[Serializable]
 public sealed class X3ArmorCapsuleAcquisitionControl
 {
     public enum Phase
@@ -18,19 +20,20 @@ public sealed class X3ArmorCapsuleAcquisitionControl
         None, BeginAcquisition, RestoreObjectLoadSet, CreateIncomingOverlay,
         EndBeam, CreateOutgoingOverlay, RequestExitPose, BeginWalkout, Complete
     }
+    [Serializable]
     public readonly record struct State(int Stage, bool Enhanced, Phase Phase, byte Remaining,
         int WalkoutEntry, byte WalkoutRemaining, Keys Held, X3ArmorCapsulePulseControl.State Pulse);
     public readonly record struct Update(Boundary Boundary, IReadOnlyList<X3ArmorCapsulePulseControl.Particle> Particles,
         ushort? PaletteResource = null, Keys? ForcedHeld = null, Keys Pressed = Keys.NONE, byte? SoundCommand = null);
     private State state;
     private readonly X3ArmorCapsulePulseControl pulse = new();
-    private X3ArmorCapsuleWalkoutData.Entry[] script;
+    private X3ArmorCapsuleWalkoutData.Entry[] Script => X3ArmorCapsuleWalkoutData.Get(state.Stage);
     public State Snapshot => state with { Pulse = pulse.Snapshot };
     public bool Active => state.Phase != Phase.Complete;
 
     public X3ArmorCapsuleAcquisitionControl(int stage, bool enhanced)
     {
-        script = X3ArmorCapsuleWalkoutData.Get(stage);
+        X3ArmorCapsuleWalkoutData.Get(stage); // Validate the stage before constructing state.
         state = new(stage, enhanced, Phase.Begin, 0, 0, 0, Keys.NONE, pulse.Snapshot);
     }
 
@@ -102,7 +105,7 @@ public sealed class X3ArmorCapsuleAcquisitionControl
                 Keys held = state.Held;
                 if (remaining == 0)
                 {
-                    if (entry == script.Length)
+                    if (entry == Script.Length)
                     {
                         state = state with
                         {
@@ -111,8 +114,8 @@ public sealed class X3ArmorCapsuleAcquisitionControl
                         };
                         return new(Boundary.Complete, particles);
                     }
-                    remaining = script[entry].Duration;
-                    held = script[entry++].Held;
+                    remaining = Script[entry].Duration;
+                    held = Script[entry++].Held;
                 }
                 Keys pressed = (held ^ state.Held) & held;
                 state = state with
@@ -172,7 +175,6 @@ public sealed class X3ArmorCapsuleAcquisitionControl
         var checkedPulse = new X3ArmorCapsulePulseControl();
         checkedPulse.Restore(value.Pulse);
         pulse.Restore(value.Pulse);
-        script = entries;
         state = value;
     }
 }
