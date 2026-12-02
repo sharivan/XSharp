@@ -688,3 +688,87 @@ manifests preserve editor identities for unchanged inputs, detect converter
 updates and refuse overwritten authoring edits. These regenerable duplicate
 assets stay ignored; copy a directory elsewhere before editing. See
 [regeneration](../../tools/levels/README.md) for commands and `--check`.
+
+## Ordinary X3 capsule palette programs (2026-12-02)
+
+`EnemyExtractor --x3-capsule-art` also extracts the13 palette requests used by
+the ordinary acquisition. `ArmorCapsulePalettesX3.json` retains raw BGR555
+colors, descriptor/source addresses, destinations, aliases and01804A..80B7
+loader bytes with a SHA-256. The engine reads this prepared packet during
+precache, validates all programs before allocating palettes and switches among
+immutable named palettes during gameplay. It never opens a ROM or creates a
+palette on a pulse update.
+
+01805B resolves the byte-offset resource through86:8180, then reads four-byte
+rows: count, source word in bank0C, destination color index. A zero count ends
+the list.01804A adds X to each color destination (it doubles X for the WRAM
+byte offset). The acquisition's `X=30,Y=40` therefore writes bankB0, rather than
+overwriting bank80. That auxiliary bank is extracted/prepared but has no sprite
+consumer in the current static player acquisition adapter; its native player
+pose/effect remains pending.
+
+| Resource | Color destinations | Use |
+| --- | --- | --- |
+| E4 | 80 | Hologram/reward-overlay scene colors |
+| A0 | 80 | Cyan-white retirement ramp |
+| 100 | 90 | Initial X colors at acquisition start |
+| 162/164/166/168 | F0 and90 | Ordinary beam and X pulse |
+| D6/D8/DA/DC | F0 and90 | Chip beam and X pulse |
+| D4 | 80 | Retained pink body art source |
+| 40 with offset30 | B0 | Auxiliary acquisition palette |
+
+168 aliases164 and DC aliasesD8. Resolving only the first descriptor row loses
+the X-bank change. Native body4D sets actor11=3F (OBJ palette7); scene39 children
+copy its attributes. Hologram5C clears palette bits with TRB0E and sets bit0
+at05:C84C..C852. Overlay4E clears the same bits at05:C71B..C72A. All parts of
+assemblies88/89/8D..90 have zero palette bits1..3, so their geometry does not
+select a different OBJ palette per part. Actor attributes are queued separately
+from frame geometry at03:8F85..8F90. These source facts keep beam flashes away
+from the hologram and overlay bank.
+
+The placed capsule owns a scene-local projection of those banks and propagates
+writes to existing and newly allocated children. X's temporary palette is an
+`IPlayerPaletteEffect`: its last live provider wins without changing the
+underlying equipment/charge palette. Release/removal returns to that underlying
+palette, including equipment acquired during the scene. The player projection
+preserves the previously verified native1/13-to-authored13/1 mapping and leaves
+the authored atlas's other16 entries unchanged. This does not establish the
+native auxiliary-pose bank or every mixed-profile armor composition.
+
+The new manifest must be present inside the actual mounted `XSharp.Assets.X3`
+assembly. The Sandbox's project reference rebuilds and copies that assembly;
+regenerating files alone does not update a running process. A package build now
+fails early if the manifest source is missing, rather than silently omitting it
+through the resource wildcard. This addressed a test during development that
+loaded the old assembly after the new palette consumer was added.
+
+### Camera proximity regression and Sandbox testing
+
+The placed capsule must remain `CheckTouchingEntities=true` while dormant and
+alive. The partition registration is gated by that flag; disabling it during
+`OnCreate` made the typed placement invisible to the camera's proximity query.
+The previous direct-spawn world host bypassed that path. Named-placement unit
+tests now query the dormant partition (both blue and pink), and the production
+package host moves the camera to the capsule without invoking its `Spawn` method.
+
+For Buffalo choose X3/stage2 with the X3 asset package mounted and no X3 Legs
+already equipped/acquired. The capsule is authored at(5552,642). There is no
+activation convar. The console's `player_armor_legs` query shows the current
+boots; `player_armor_legs none` removes startup equipment, and `restart` reloads
+the placement with that admission. If a capsule reward was actually collected,
+the GameManager deliberately retains it across level restarts; start a new
+Sandbox session for another acquisition test. `noclip` can help reach the room,
+but disable it before approaching/entering the capsule: native interaction is
+suppressed while NoClip is active. Chip capsules additionally require their
+corresponding ordinary X3 armor part and reject another installed native chip.
+
+Validation: the full unit suite passes5383 cases with34 existing skips. The
+named blue/pink partition assertions failed before the registration fix and
+pass afterward. The muted D3D9 world host passes all eight accepted programs
+and the missing-part refusal, checks every prepared pulse color, all four
+selectors, independent scene banks, no late palette/sheet/sound creation and
+binary scene/particle palette plus RNG continuation. Production-package camera
+approach passes for all eight stages without explicitly spawning the capsule.
+The Sandbox builds with zero warnings/errors; its copied engine DLL hash matches
+the rebuilt engine, and its X3 asset assembly contains the13-program manifest.
+These checks do not prove native player poses or original rendered-scene parity.

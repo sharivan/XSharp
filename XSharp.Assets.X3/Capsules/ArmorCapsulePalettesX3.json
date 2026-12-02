@@ -1,0 +1,585 @@
+{
+  "Schema": 1,
+  "Game": "X3",
+  "RomSha1": "B226F7EC59283B05C1E276E2F433893F45027CAC",
+  "Programs": [
+    {
+      "Resource": 64,
+      "DestinationOffset": 48,
+      "DescriptorAddress": 8815646,
+      "Writes": [
+        {
+          "DescriptorAddress": 8815646,
+          "SourceAddress": 828512,
+          "Destination": 176,
+          "Colors": [
+            8580,
+            29628,
+            21396,
+            15246,
+            8968,
+            4740,
+            29468,
+            23098,
+            29322,
+            12440,
+            29588,
+            29455,
+            17753,
+            29189,
+            29056,
+            6342
+          ]
+        }
+      ]
+    },
+    {
+      "Resource": 160,
+      "DestinationOffset": 0,
+      "DescriptorAddress": 8815498,
+      "Writes": [
+        {
+          "DescriptorAddress": 8815498,
+          "SourceAddress": 831744,
+          "Destination": 128,
+          "Colors": [
+            16917,
+            32767,
+            32766,
+            32765,
+            32764,
+            32763,
+            32762,
+            32761,
+            32760,
+            32759,
+            32758,
+            32757,
+            32756,
+            32755,
+            32754,
+            32753
+          ]
+        }
+      ]
+    },
+    {
+      "Resource": 212,
+      "DestinationOffset": 0,
+      "DescriptorAddress": 8816302,
+      "Writes": [
+        {
+          "DescriptorAddress": 8816302,
+          "SourceAddress": 830432,
+          "Destination": 128,
+          "Colors": [
+            18957,
+            29616,
+            18117,
+            13082,
+            10839,
+            6482,
+            1182,
+            30238,
+            21320,
+            29246,
+            16696,
+            7219,
+            31710,
+            21140,
+            13741,
+            5285
+          ]
+        }
+      ]
+    },
+    {
+      "Resource": 214,
+      "DestinationOffset": 0,
+      "DescriptorAddress": 8816307,
+      "Writes": [
+        {
+          "DescriptorAddress": 8816307,
+          "SourceAddress": 830432,
+          "Destination": 240,
+          "Colors": [
+            18957,
+            29616,
+            18117,
+            13082,
+            10839,
+            6482,
+            1182,
+            30238,
+            21320,
+            29246,
+            16696,
+            7219,
+            31710,
+            21140,
+            13741,
+            5285
+          ]
+        },
+        {
+          "DescriptorAddress": 8816311,
+          "SourceAddress": 828416,
+          "Destination": 144,
+          "Colors": [
+            13776,
+            31710,
+            9117,
+            2334,
+            31599,
+            31370,
+            22883,
+            32256,
+            30976,
+            16580,
+            17119,
+            9623,
+            4368,
+            29596,
+            20083,
+            3171
+          ]
+        }
+      ]
+    },
+    {
+      "Resource": 216,
+      "DestinationOffset": 0,
+      "DescriptorAddress": 8816316,
+      "Writes": [
+        {
+          "DescriptorAddress": 8816316,
+          "SourceAddress": 830464,
+          "Destination": 240,
+          "Colors": [
+            18957,
+            29616,
+            18117,
+            13182,
+            10842,
+            6581,
+            1438,
+            30398,
+            21320,
+            31454,
+            21944,
+            15571,
+            32767,
+            24311,
+            16912,
+            11436
+          ]
+        },
+        {
+          "DescriptorAddress": 8816320,
+          "SourceAddress": 830304,
+          "Destination": 144,
+          "Colors": [
+            13743,
+            29596,
+            9117,
+            2334,
+            31612,
+            31383,
+            22895,
+            32435,
+            30997,
+            16590,
+            17119,
+            9623,
+            4368,
+            32767,
+            24311,
+            13436
+          ]
+        }
+      ]
+    },
+    {
+      "Resource": 218,
+      "DestinationOffset": 0,
+      "DescriptorAddress": 8816325,
+      "Writes": [
+        {
+          "DescriptorAddress": 8816325,
+          "SourceAddress": 830496,
+          "Destination": 240,
+          "Colors": [
+            18957,
+            29616,
+            18117,
+            29598,
+            24283,
+            15865,
+            12798,
+            30494,
+            21320,
+            31614,
+            28223,
+            24922,
+            32767,
+            26425,
+            17969,
+            23732
+          ]
+        },
+        {
+          "DescriptorAddress": 8816329,
+          "SourceAddress": 830272,
+          "Destination": 144,
+          "Colors": [
+            13743,
+            29596,
+            9117,
+            2334,
+            31674,
+            31594,
+            25219,
+            32512,
+            31456,
+            23204,
+            17119,
+            9623,
+            4368,
+            32767,
+            24311,
+            9824
+          ]
+        }
+      ]
+    },
+    {
+      "Resource": 220,
+      "DestinationOffset": 0,
+      "DescriptorAddress": 8816316,
+      "Writes": [
+        {
+          "DescriptorAddress": 8816316,
+          "SourceAddress": 830464,
+          "Destination": 240,
+          "Colors": [
+            18957,
+            29616,
+            18117,
+            13182,
+            10842,
+            6581,
+            1438,
+            30398,
+            21320,
+            31454,
+            21944,
+            15571,
+            32767,
+            24311,
+            16912,
+            11436
+          ]
+        },
+        {
+          "DescriptorAddress": 8816320,
+          "SourceAddress": 830304,
+          "Destination": 144,
+          "Colors": [
+            13743,
+            29596,
+            9117,
+            2334,
+            31612,
+            31383,
+            22895,
+            32435,
+            30997,
+            16590,
+            17119,
+            9623,
+            4368,
+            32767,
+            24311,
+            13436
+          ]
+        }
+      ]
+    },
+    {
+      "Resource": 228,
+      "DestinationOffset": 0,
+      "DescriptorAddress": 8815973,
+      "Writes": [
+        {
+          "DescriptorAddress": 8815973,
+          "SourceAddress": 830336,
+          "Destination": 128,
+          "Colors": [
+            18957,
+            29616,
+            18117,
+            13082,
+            10839,
+            6482,
+            1182,
+            30238,
+            21320,
+            32640,
+            32288,
+            26884,
+            31710,
+            21140,
+            13741,
+            5285
+          ]
+        }
+      ]
+    },
+    {
+      "Resource": 256,
+      "DestinationOffset": 0,
+      "DescriptorAddress": 8816047,
+      "Writes": [
+        {
+          "DescriptorAddress": 8816047,
+          "SourceAddress": 828416,
+          "Destination": 144,
+          "Colors": [
+            13776,
+            31710,
+            9117,
+            2334,
+            31599,
+            31370,
+            22883,
+            32256,
+            30976,
+            16580,
+            17119,
+            9623,
+            4368,
+            29596,
+            20083,
+            3171
+          ]
+        }
+      ]
+    },
+    {
+      "Resource": 354,
+      "DestinationOffset": 0,
+      "DescriptorAddress": 8816275,
+      "Writes": [
+        {
+          "DescriptorAddress": 8816275,
+          "SourceAddress": 830336,
+          "Destination": 240,
+          "Colors": [
+            18957,
+            29616,
+            18117,
+            13082,
+            10839,
+            6482,
+            1182,
+            30238,
+            21320,
+            32640,
+            32288,
+            26884,
+            31710,
+            21140,
+            13741,
+            5285
+          ]
+        },
+        {
+          "DescriptorAddress": 8816279,
+          "SourceAddress": 828416,
+          "Destination": 144,
+          "Colors": [
+            13776,
+            31710,
+            9117,
+            2334,
+            31599,
+            31370,
+            22883,
+            32256,
+            30976,
+            16580,
+            17119,
+            9623,
+            4368,
+            29596,
+            20083,
+            3171
+          ]
+        }
+      ]
+    },
+    {
+      "Resource": 356,
+      "DestinationOffset": 0,
+      "DescriptorAddress": 8816284,
+      "Writes": [
+        {
+          "DescriptorAddress": 8816284,
+          "SourceAddress": 830368,
+          "Destination": 240,
+          "Colors": [
+            18957,
+            29616,
+            18117,
+            13182,
+            10842,
+            6581,
+            1438,
+            30398,
+            21320,
+            32534,
+            32306,
+            28942,
+            32767,
+            24311,
+            16912,
+            15525
+          ]
+        },
+        {
+          "DescriptorAddress": 8816288,
+          "SourceAddress": 830304,
+          "Destination": 144,
+          "Colors": [
+            13743,
+            29596,
+            9117,
+            2334,
+            31612,
+            31383,
+            22895,
+            32435,
+            30997,
+            16590,
+            17119,
+            9623,
+            4368,
+            32767,
+            24311,
+            13436
+          ]
+        }
+      ]
+    },
+    {
+      "Resource": 358,
+      "DestinationOffset": 0,
+      "DescriptorAddress": 8816293,
+      "Writes": [
+        {
+          "DescriptorAddress": 8816293,
+          "SourceAddress": 830400,
+          "Destination": 240,
+          "Colors": [
+            18957,
+            29616,
+            18117,
+            29598,
+            24283,
+            15865,
+            12798,
+            30494,
+            21320,
+            32639,
+            32311,
+            28950,
+            32767,
+            26425,
+            17969,
+            31239
+          ]
+        },
+        {
+          "DescriptorAddress": 8816297,
+          "SourceAddress": 830272,
+          "Destination": 144,
+          "Colors": [
+            13743,
+            29596,
+            9117,
+            2334,
+            31674,
+            31594,
+            25219,
+            32512,
+            31456,
+            23204,
+            17119,
+            9623,
+            4368,
+            32767,
+            24311,
+            9824
+          ]
+        }
+      ]
+    },
+    {
+      "Resource": 360,
+      "DestinationOffset": 0,
+      "DescriptorAddress": 8816284,
+      "Writes": [
+        {
+          "DescriptorAddress": 8816284,
+          "SourceAddress": 830368,
+          "Destination": 240,
+          "Colors": [
+            18957,
+            29616,
+            18117,
+            13182,
+            10842,
+            6581,
+            1438,
+            30398,
+            21320,
+            32534,
+            32306,
+            28942,
+            32767,
+            24311,
+            16912,
+            15525
+          ]
+        },
+        {
+          "DescriptorAddress": 8816288,
+          "SourceAddress": 830304,
+          "Destination": 144,
+          "Colors": [
+            13743,
+            29596,
+            9117,
+            2334,
+            31612,
+            31383,
+            22895,
+            32435,
+            30997,
+            16590,
+            17119,
+            9623,
+            4368,
+            32767,
+            24311,
+            13436
+          ]
+        }
+      ]
+    }
+  ],
+  "LoaderAddress": 98378,
+  "LoaderBytes": "080BE220C2108E02009C03000E0200800C080BE220C2109C02009C0300F400002BB980818510B981818511A90C85166401E230A000B110F02E8500C8C231B1108514C8C8B11029FF000A186502AAA5106904008510A00000B7149D0003C8C8E8E8C600D0F380CAA90185A12B286B",
+  "LoaderSha256": "1CB142C38D3DC1F02071CD2B6BC92188CEF2072635C94FB89E757012CB585388",
+  "Scope": "Ordinary capsule palette writes. OAM bank selection and player pose/composition are separate source contracts."
+}

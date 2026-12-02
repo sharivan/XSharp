@@ -20,14 +20,15 @@ public enum X3CapsuleSequence
 }
 
 /// <summary>Placed ordinary X3 capsule. Hosts the source-derived body, hologram,
-/// text, acquisition and child clocks. Native player poses, palette/audio queue
+/// text, acquisition and child clocks. Native player poses, audio queue
 /// controls and exact solid-helper dispatch remain separate presentation/parity work.</summary>
 [Entity("func_capsule_x3")]
-public sealed class ArmorCapsuleX3 : Sprite, IPlayerInputEffect
+public sealed class ArmorCapsuleX3 : Sprite, IPlayerInputEffect, IPlayerPaletteEffect
 {
     [Precache]
     internal static void Precache()
     {
+        X3CapsulePalettes.Precache(Engine);
         X3CapsulePresentation.PrecacheBody(Engine, false);
         X3CapsulePresentation.PrecacheBody(Engine, true);
         Engine.PrecacheEntityAssets<X3ArmorCapsuleHologramEffect>();
@@ -39,6 +40,7 @@ public sealed class ArmorCapsuleX3 : Sprite, IPlayerInputEffect
     }
 
     private X3ArmorCapsuleWorldControl control;
+    private X3CapsulePaletteControl paletteControl;
     private EntityReference<Player> owner;
     private EntityReference<X3ArmorCapsuleHologramEffect> hologram;
     private EntityReference<X3ArmorCapsuleOverlayEffect> overlay;
@@ -73,6 +75,10 @@ public sealed class ArmorCapsuleX3 : Sprite, IPlayerInputEffect
     public bool PlayerControlled => playerOwned;
     public bool Acquiring => captured;
     public X3CapsuleDialogueHUD Dialogue => dialogue;
+    public X3CapsulePaletteControl.State? PaletteControl => paletteControl?.Snapshot;
+    internal string ScenePaletteName => X3CapsulePalettes.Key(0x80, paletteControl?.SceneResource ?? 0xE4);
+    internal string BeamPaletteName => paletteControl?.BeamResource is { } resource
+        ? X3CapsulePalettes.Key(0xF0, resource) : X3CapsulePresentation.BodyKey(Enhanced);
     /// <summary>Source requests not modeled as generic effect samples. A game
     /// module may handle native music/palette/pose-specific scene operations.</summary>
     public event Action<ArmorCapsuleX3, X3ArmorCapsuleWorldControl.Update> NativeRequest;
@@ -81,7 +87,10 @@ public sealed class ArmorCapsuleX3 : Sprite, IPlayerInputEffect
     {
         base.OnCreate(); SetAnimationNames("Original"); InitialAnimationName = "Original";
         SpawnOnNear = Respawnable = true; KillOnOffscreen = true;
-        CheckTouchingEntities = CheckCollisionWithWorld = CheckCollisionWithSolidSprites = false;
+        // Camera proximity uses the spatial partition, which is maintained only
+        // for touching-enabled entities, including dormant placed sprites.
+        CheckTouchingEntities = true;
+        CheckCollisionWithWorld = CheckCollisionWithSolidSprites = false;
         MirrorAnimationFromDirection = false;
     }
     protected override void OnCreated()
@@ -91,9 +100,11 @@ public sealed class ArmorCapsuleX3 : Sprite, IPlayerInputEffect
     protected override void OnSpawn()
     {
         base.OnSpawn(); Visible = Animating = false; Invincible = true;
-        CheckTouchingEntities = CheckCollisionWithWorld = CheckCollisionWithSolidSprites = false;
+        CheckTouchingEntities = true;
+        CheckCollisionWithWorld = CheckCollisionWithSolidSprites = false;
         owner = Engine.Entities.GetReferenceTo(Engine.Player);
         control = new((int)Sequence, Engine.InspectX3ArmorCapsule(Part, Enhanced));
+        paletteControl = new(); PaletteName = X3CapsulePresentation.BodyKey(Enhanced);
         initializedFrame = Engine.FrameCounter; forcedHeld = forcedPressed = Keys.NONE;
         Advance();
     }
@@ -121,7 +132,7 @@ public sealed class ArmorCapsuleX3 : Sprite, IPlayerInputEffect
         var reserved = new List<X3ArmorCapsuleParticleEffect>(4);
         bool AllocateParticle()
         {
-            if (!Engine.Entities.TryCreate<X3ArmorCapsuleParticleEffect>(out var result, new { Enhanced })) return false;
+            if (!Engine.Entities.TryCreate<X3ArmorCapsuleParticleEffect>(out var result, new { Enhanced, CapsuleOwner = this })) return false;
             reserved.Add(result.Target); return true;
         }
         var step = control.Advance(new(InteractionSuppressed: suppressed, OuterContact: Contact(8, 34, 27),
@@ -155,6 +166,7 @@ public sealed class ArmorCapsuleX3 : Sprite, IPlayerInputEffect
             child.Origin = Origin.RoundToFloor() + new Vector(data.OffsetX, data.OffsetY);
             child.Direction = Direction; child.Layer = Layer; child.GrowthStage = data.GrowthStage; child.Spawn();
         }
+        if (step.PaletteResource is { } palette) ApplyPaletteResource(palette);
         if (step.SoundCommand is { } sound)
             Engine.PlayNativeSound(OriginalGame.X3, sound, "Armor capsule acquisition", GetType().FullName);
         if (step.ForcedHeld is { } held) { forcedHeld = held; forcedPressed = step.Pressed; }
@@ -169,7 +181,7 @@ public sealed class ArmorCapsuleX3 : Sprite, IPlayerInputEffect
     private void CreateOverlay(Player player, bool outbound)
     {
         if (!Engine.Entities.TryCreate<X3ArmorCapsuleOverlayEffect>(out var result,
-            new { PlayerOwner = player, Part, Enhanced, Outbound = outbound })) return;
+            new { PlayerOwner = player, CapsuleOwner = this, Part, Enhanced, Outbound = outbound })) return;
         overlay = result; result.Target.Spawn();
     }
     private void EnterCamera()
@@ -193,7 +205,7 @@ public sealed class ArmorCapsuleX3 : Sprite, IPlayerInputEffect
     private void CreateHologram(Player player)
     {
         if (!Engine.Entities.TryCreate<X3ArmorCapsuleHologramEffect>(out var result, new
-        { Stage = (int)Sequence, Admission = control.Snapshot.Admission, PlayerOwner = player,
+        { Stage = (int)Sequence, Admission = control.Snapshot.Admission, PlayerOwner = player, CapsuleOwner = this,
             Origin = Origin.RoundToFloor() + new Vector(0, 10), Direction, Layer })) return;
         LockPlayer(player); hologram = result;
         result.Target.NativeRequest += OnHologramRequest; result.Target.Spawn();
@@ -230,6 +242,27 @@ public sealed class ArmorCapsuleX3 : Sprite, IPlayerInputEffect
     public void ReadPhysicalInput(Player player, Keys physical) { }
     public PlayerInputOverlay GetInputOverlay(Player player) => playerOwned && ReferenceEquals(player, owner?.Target)
         ? new(forcedHeld, forcedPressed, ReplaceInput: true) : default;
+
+    public string GetPlayerPaletteName(Player player) => playerOwned && ReferenceEquals(player, owner?.Target) &&
+        paletteControl?.PlayerResource is { } resource ? X3CapsulePalettes.PlayerKey(resource) : null;
+
+    internal void ApplyPaletteResource(ushort resource)
+    {
+        paletteControl.Apply(resource);
+        PaletteName = BeamPaletteName;
+        // Native resources can write two banks at once. Update all owned
+        // sprites, including children allocated earlier in this same update.
+        foreach (var entity in Engine.Entities)
+            switch (entity)
+            {
+                case X3ArmorCapsuleParticleEffect child when ReferenceEquals(child.CapsuleOwner, this):
+                    child.PaletteName = BeamPaletteName; break;
+                case X3ArmorCapsuleHologramEffect child when ReferenceEquals(child.CapsuleOwner, this):
+                    child.PaletteName = ScenePaletteName; break;
+                case X3ArmorCapsuleOverlayEffect child when ReferenceEquals(child.CapsuleOwner, this):
+                    child.PaletteName = ScenePaletteName; break;
+            }
+    }
 
     private void CreateSolids()
     {

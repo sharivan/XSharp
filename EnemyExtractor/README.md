@@ -296,3 +296,12 @@ frame origins/rectangles and upload provenance. The data-only X3 package embeds
 these resources under `Capsules/X3/`; the engine needs no ROM to read them.
 This command does not implement capsule dialogue, admission, collision or timing,
 and its selected palette composition is not an original-game screenshot comparison.
+
+The same command now writes `ArmorCapsulePalettesX3.json`. Unlike the legacy
+single-palette reader, `X3CapsulePaletteExporter.Read` walks every descriptor row
+and retains each destination and its raw BGR555 colors. The packet includes the
+native loader bytes, source ROM identity, resource aliases and the01804A
+destination offset used by the acquisition's40 program. It is embedded in the
+data-only X3 assembly with the art. Rebuild the Sandbox after regeneration so its
+copied `XSharp.Assets.X3.dll` includes the new manifest; generating source files
+alone cannot change an assembly already loaded by a running application.

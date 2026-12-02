@@ -6,6 +6,12 @@ namespace XSharp.Engine.Entities;
 
 public partial class Player
 {
+    public override Palette Palette
+    {
+        get => Engine?.GetPlayerPaletteEffect(this) is { } name ? Engine.GetPaletteByName(name) : base.Palette;
+        set => base.Palette = value;
+    }
+
     internal bool TryGetNativeArmorPose(out NativeArmorPose pose)
     {
         if (nativeArmFiring?.Active == true)

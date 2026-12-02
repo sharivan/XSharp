@@ -69,6 +69,7 @@ public static class X3CapsuleArtExporter
             File.WriteAllText(Path.Combine(output, item.Name + ".json"), JsonSerializer.Serialize(item.Metadata,
                 new JsonSerializerOptions { WriteIndented = true }) + "\n");
         }
+        X3CapsulePaletteExporter.Export(rom, output);
         return prepared.Count;
 
         void Prepare(string name, int sheet, int graphics, int palette, byte[][] tiles, bool[] available, object uploads)

@@ -12,4 +12,7 @@
   <Target Name="RequireExtractedAudio" BeforeTargets="PrepareForBuild" Condition="!Exists('../XSharp/Assets/Sounds/Native/X3/Sfx/Common/manifest.json')">
     <Error Text="Regenerate the ignored native X3 audio collection with AudioExtractor before building this optional asset package." />
   </Target>
+  <Target Name="RequireCapsulePalettes" BeforeTargets="PrepareForBuild" Condition="!Exists('Capsules/ArmorCapsulePalettesX3.json')">
+    <Error Text="Missing X3 capsule palette manifest. Regenerate the capsule assets with EnemyExtractor --x3-capsule-art before building this package." />
+  </Target>
 </Project>
