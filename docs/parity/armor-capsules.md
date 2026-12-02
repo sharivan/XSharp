@@ -756,8 +756,11 @@ already equipped/acquired. The capsule is authored at(5552,642). There is no
 activation convar. The console's `player_armor_legs` query shows the current
 boots; `player_armor_legs none` removes startup equipment, and `restart` reloads
 the placement with that admission. If a capsule reward was actually collected,
-the GameManager deliberately retains it across level restarts; start a new
-Sandbox session for another acquisition test. `noclip` can help reach the room,
+the GameManager deliberately retains it across normal level restarts. Explicit
+console removal now also resets that slot's acquired part/chip flags, so
+`set player_armor_legs none` followed by respawn/reload allows another test.
+Ordinary C# unequipping and save-state restore still preserve ownership.
+`noclip` can help reach the room,
 but disable it before approaching/entering the capsule: native interaction is
 suppressed while NoClip is active. Chip capsules additionally require their
 corresponding ordinary X3 armor part and reject another installed native chip.

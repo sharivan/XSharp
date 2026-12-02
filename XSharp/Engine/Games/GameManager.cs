@@ -384,6 +384,13 @@ public abstract class GameManager
         return true;
     }
 
+    /// <summary>Explicit developer reset; ordinary unequipping never calls this.</summary>
+    internal void ForgetArmorUpgrade(OriginalGame game, ArmorParts slot)
+    {
+        Context.CollectedItems.Remove(ArmorUpgradeKey(game, slot, false));
+        if (game == OriginalGame.X3) Context.CollectedItems.Remove(ArmorUpgradeKey(game, slot, true));
+    }
+
     private static string ArmorUpgradeKey(OriginalGame game, ArmorParts slot, bool enhanced)
     {
         if (!Enum.IsDefined(game))

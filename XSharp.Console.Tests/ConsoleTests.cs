@@ -137,7 +137,7 @@ public sealed class ConsoleTests
         Assert.Contains("toggle map_counter", c.Complete("toggle map_c"));
         for (int i = 0; i < 270; i++)
             c.Submit("echo " + i);
-        Assert.Equal(256, c.History.Count);
+        Assert.Equal(100, c.History.Count);
     }
     [Fact]
     public void SnapshotsResumeWaitsAndAliasesWithoutReexecutingTheCompletedPrefix()

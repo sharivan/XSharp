@@ -26,6 +26,9 @@ public sealed class DeveloperConsole
     public IReadOnlyDictionary<string, string> Bindings => bindings;
     public IReadOnlyList<ConsoleLine> Lines => lines;
     public IReadOnlyList<string> History => history;
+    public bool HasPendingCommands => pending.Count != 0 || waitFrames > 0;
+    private const int HistoryCharacterLimit = 262144;
+    public event Action? HistoryChanged;
     public bool CapturesInput
     {
         get => capturesInput; set
@@ -74,6 +77,11 @@ public sealed class DeveloperConsole
 
     public DeveloperConsole()
     {
+        Register(new ConVar("con_history_persist", "1", "Preserve submitted command history between sessions.",
+            ConVarType.Boolean, ConFlags.Archive) { AffectsSimulation = false });
+        var historySize = Register(new ConVar("con_history_size", "100", "Maximum submitted commands retained in history; 0 disables history.",
+            ConVarType.Integer, ConFlags.Archive, 0, 10000) { AffectsSimulation = false });
+        historySize.Changed += (_, _) => { TrimHistory(); HistoryChanged?.Invoke(); };
         var cheats = Register(new ConVar("sv_cheats", "0", "Allow cheat-protected commands and variables.", ConVarType.Boolean));
         cheats.Changed += (_, _) => { if (!Cheats) foreach (var v in variables.Values.Where(v => v.Flags.HasFlag(ConFlags.Cheat)).ToArray()) v.Set(v.DefaultValue, force: true); };
         RegisterBuiltins();
@@ -136,14 +144,40 @@ public sealed class DeveloperConsole
     {
         if (string.IsNullOrWhiteSpace(text))
             return;
-        if (history.LastOrDefault() != text)
+        if (text.Length <= HistoryCharacterLimit && history.LastOrDefault() != text)
         {
             history.Add(text);
-            if (history.Count > 256)
-                history.RemoveAt(0);
+            TrimHistory();
+            HistoryChanged?.Invoke();
         }
         Print("] " + text, ConsoleLineKind.Command);
         Enqueue(text);
+    }
+    private void TrimHistory()
+    {
+        int count = variables["con_history_size"].Int;
+        if (history.Count > count) history.RemoveRange(0, history.Count - count);
+        int characters = history.Sum(s => s.Length);
+        while (characters > HistoryCharacterLimit)
+        { characters -= history[0].Length; history.RemoveAt(0); }
+    }
+    private sealed record HistoryDocument(int Version, string[] Commands);
+    public string ExportHistory() => JsonSerializer.Serialize(new HistoryDocument(1, history.ToArray()));
+    /// <summary>Load recall text only. Never parse, enqueue or execute saved history.
+    /// Entries typed before startup configuration finishes are retained at the end.</summary>
+    public void RestoreHistory(string json)
+    {
+        if (json.Length > 2 * 1024 * 1024) throw new InvalidDataException("Console history is too large.");
+        var saved = JsonSerializer.Deserialize<HistoryDocument>(json);
+        if (saved?.Version != 1 || saved.Commands == null || saved.Commands.Length > 10000 ||
+            saved.Commands.Any(s => string.IsNullOrWhiteSpace(s) || s.Contains('\0')) ||
+            saved.Commands.Sum(s => (long)s.Length) > HistoryCharacterLimit)
+            throw new InvalidDataException("Invalid console history.");
+        var submitted = history.ToArray();
+        history.Clear();
+        foreach (string command in saved.Commands.Concat(submitted))
+            if (history.LastOrDefault() != command) history.Add(command);
+        TrimHistory(); HistoryChanged?.Invoke();
     }
     public void Enqueue(string text, bool insert = false)
     {
@@ -331,7 +365,8 @@ public sealed class DeveloperConsole
         Dictionary<string, string> Bindings, string[] Pending, int WaitFrames, CustomVariable[] CustomVariables);
     public string CaptureState()
     {
-        return JsonSerializer.Serialize(new State(variables.Values.Where(v => !v.Flags.HasFlag(ConFlags.ReadOnly))
+        return JsonSerializer.Serialize(new State(variables.Values.Where(v => !v.Flags.HasFlag(ConFlags.ReadOnly) &&
+            v.Name is not ("con_history_persist" or "con_history_size"))
         .ToDictionary(v => v.Name, v => v.String), new(aliases), new(bindings), pending.Select(c => c.Raw).ToArray(), waitFrames,
         customVariables.Select(n => variables[n]).Select(v => new CustomVariable(v.Name, v.DefaultValue, v.Type, v.Flags, v.Minimum, v.Maximum)).ToArray()));
     }
@@ -351,6 +386,8 @@ public sealed class DeveloperConsole
             customVariables.Add(definition.Name);
         }
         foreach (var item in state.Variables)
+            if (item.Key is "con_history_persist" or "con_history_size") continue;
+            else
             if (variables.TryGetValue(item.Key, out var variable))
                 variable.Set(item.Value, force: true);
             else
