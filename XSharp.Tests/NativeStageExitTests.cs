@@ -21,7 +21,7 @@ public sealed class NativeStageExitTests
         var engine = new Mock<BaseEngine>().Object;
         void Attach(GameManager manager) => typeof(BaseEngine).GetProperty(nameof(BaseEngine.GameManager))!.SetValue(engine, manager);
         typeof(BaseEngine).GetProperty(nameof(BaseEngine.CurrentLevelDefinition))!.SetValue(engine, stage);
-        typeof(BaseEngine).GetField("currentLevel", BindingFlags.Instance | BindingFlags.NonPublic)!.SetValue(engine, (ushort) 8);
+        typeof(BaseEngine).GetProperty(nameof(BaseEngine.CurrentStage))!.SetValue(engine, (ushort) 8);
         var authored = new CampaignGameManager("authored", [stage, select], stage.Id) { StageSelectionLevelId = select.Id };
         Attach(authored);
         Assert.False(authored.CanExitLevel(engine));

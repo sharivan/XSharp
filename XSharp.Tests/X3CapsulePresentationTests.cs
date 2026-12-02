@@ -1,0 +1,40 @@
+using System.Text.Json;
+using XSharp.Engine.Games;
+using XSharp.Engine.Players;
+using Xunit;
+
+namespace XSharp.Tests;
+
+public sealed class X3CapsulePresentationTests
+{
+    private static X3CapsulePresentation.Atlas Read(ArmorParts part) => JsonSerializer.Deserialize<X3CapsulePresentation.Atlas>(
+        File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Fixtures/Capsules", X3CapsulePresentation.OverlayName(part) + ".json")))!;
+
+    [Theory]
+    [InlineData(ArmorParts.Helmet)] [InlineData(ArmorParts.Arms)] [InlineData(ArmorParts.Body)] [InlineData(ArmorParts.Legs)]
+    public void ExtractedOverlaysPassRuntimeValidationAndHaveCompleteEffectFrames(ArmorParts part)
+    {
+        var atlas = Read(part); X3CapsulePresentation.Validate(atlas, part);
+        Assert.Equal(30, atlas.Frames.Length);
+        Assert.All(atlas.Frames, frame => Assert.Empty(frame.MissingTiles));
+        // Shared beam images are tall, whereas the reward marker is a small tile.
+        Assert.True(atlas.Frames[20].Height > atlas.Frames[8].Height);
+    }
+
+    [Fact]
+    public void InvalidIdentityPaletteOrUnresolvedGeometryCannotReachTexturePreparation()
+    {
+        var atlas = Read(ArmorParts.Helmet);
+        Assert.Throws<InvalidDataException>(() => X3CapsulePresentation.Validate(atlas, ArmorParts.Arms));
+        atlas.SpriteAssembly = 0x98;
+        Assert.Throws<InvalidDataException>(() => X3CapsulePresentation.Validate(atlas, ArmorParts.Helmet));
+        atlas = Read(ArmorParts.Helmet); atlas.Palette[0][0] = 256;
+        Assert.Throws<InvalidDataException>(() => X3CapsulePresentation.Validate(atlas, ArmorParts.Helmet));
+        atlas = Read(ArmorParts.Helmet); atlas.Frames[0].MissingTiles = [96];
+        Assert.Throws<InvalidDataException>(() => X3CapsulePresentation.Validate(atlas, ArmorParts.Helmet));
+        atlas = Read(ArmorParts.Helmet); atlas.Frames[0].Origin = [];
+        Assert.Throws<InvalidDataException>(() => X3CapsulePresentation.Validate(atlas, ArmorParts.Helmet));
+        atlas = Read(ArmorParts.Helmet); atlas.Frames[0].Width = 0;
+        Assert.Throws<InvalidDataException>(() => X3CapsulePresentation.Validate(atlas, ArmorParts.Helmet));
+    }
+}

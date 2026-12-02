@@ -1,8 +1,40 @@
 # Active armor investigation and requested follow-ups
 
-The full armor goal remains active. This is an ordering/evidence record, not a
+The full armor goal was resumed by the user on2026-12-02. This is an ordering/evidence record, not a
 claim that the original-game parity work has been completed. Keep each validated
 milestone committed and merged locally; do not push. Preserve local launch edits.
+
+## Capsule overlay integration: resumed and validated
+
+The previous capsule presentation milestone was `c74d5cb2`, now `539cf061`
+after the user's history rewrite. Master was merged into `feature/player-armors`
+on 2026-12-02, preserving the refactored smoke host and its capsule hooks.
+The walking-resume probe was repaired and the Source relay milestone integrated.
+
+`X3ArmorCapsuleOverlayEffect` now uses optional-package atlases, semantic part
+selection, native reward/audio markers and a fixed sample of player position,
+facing and layer. The engine's binary serializer now explicitly supports the
+control and its nested state. The former nonserializable-control host failure
+has been reproduced and repaired. Eighty focused cases pass, including binary
+snapshots at every update for all four parts, normal/chip and incoming/outgoing.
+The source checks confirm all four overlay sheets and 16 trilogy stage bindings.
+
+The muted D3D9 `--capsule-overlay` smoke passed with an imported Sponge level
+and the X3 asset assembly: four normal parts, arm chip, outgoing effect, one-time
+reward/resource fill and a full-engine snapshot during the visible animation.
+Restored pose/clock and nine subsequent updates match uninterrupted execution.
+It observes 344 visible updates across the cases; sprite and sound cache counts
+do not change and the runtime uses no ROM. This is a hosted effect validation,
+not a comparison of the entire cutscene with original gameplay.
+
+The enclosing world capsule, entry gates, hologram/dialogue, beam and exit bridge
+remain open; `BaseEngine.AddCapsule` is still unimplemented. Do not describe the
+overlay alone as a working imported capsule. All four overlay atlases must be
+declared during precache. The full suite exposed stale fixtures and actor-contract assumptions outside the
+earlier focused groups. Those failures are now repaired: 5,017 cases pass, zero
+fail and 34 existing cases are skipped. See `runtime-fixture-contracts.md`.
+The D3D9 smoke and complete suite establish a consistent integration milestone;
+they do not close the parent world-capsule or original-game parity work.
 
 Recent runtime follow-ups are merged locally: controller hotplug, cancelled
 permanent-item spawning, session-wide heart/reserve inventory, Gator platform

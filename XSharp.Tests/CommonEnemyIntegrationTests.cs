@@ -37,7 +37,8 @@ public partial class CommonEnemyIntegrationTests : IDisposable
         Set("removedEntities", new EntitySet<Entity>());
         Set("partition", new Partition<Entity>(new Box(0, 0, 1024, 1024), 4, 4));
         var actions = new Dictionary<string, PrecacheAction>();
-        foreach (Type type in Actors.Select(a => (Type) a[0]).Append(typeof(Camera)).Append(typeof(EnemyShot)).Append(typeof(Player)).Append(typeof(ExplosionEffect)))
+        foreach (Type type in Actors.Select(a => (Type) a[0]).Append(typeof(Camera)).Append(typeof(EnemyShot)).Append(typeof(Player)).Append(typeof(ExplosionEffect))
+            .Append(typeof(XSharp.Engine.Entities.Enemies.Enemy)))
             actions[type.AssemblyQualifiedName!] = new PrecacheAction(type) { Called = true };
         Set("precacheActions", actions);
         Camera camera = engine.Entities.Create<Camera>(new
@@ -119,7 +120,12 @@ public partial class CommonEnemyIntegrationTests : IDisposable
     }
     private ContentEnemy Spawn(Type type)
     {
-        if (type == typeof(XSharp.Enemies.X1.DodgeBlaster))
+        if (type == typeof(XSharp.Enemies.X1.Amenhopper) && engine.Player == null)
+            Target(); // Its native initialization already samples the player.
+        if (typeof(XSharp.Enemies.X1.ArmorSoldier).IsAssignableFrom(type) &&
+            !Get<Dictionary<string, int>>("spriteSheetsByName").ContainsKey(XSharp.Objects.X1.RideArmor.Data.Key))
+            PrepareArmorContent();
+        if (type == typeof(XSharp.Enemies.X1.DodgeBlaster) || type == typeof(XSharp.Enemies.X2.BariteLaser))
         {
             // Native initialization rejects a placement without an attachment
             // wall. General lifecycle/combat cases need that valid terrain.
@@ -146,7 +152,9 @@ public partial class CommonEnemyIntegrationTests : IDisposable
         Assert.Contains(type.Assembly.GetManifestResourceNames(), n => n.EndsWith($"Assets.Enemies.{type.Name}.png", StringComparison.Ordinal));
         var enemy = Spawn(type);
         Assert.Equal(definition.Profile.Health, (int) enemy.Health);
-        Assert.Equal(definition.Profile.Damage, (int) enemy.ContactDamage);
+        // Both native controllers initialize harmless and enable contact damage later.
+        int initialDamage = enemy is XSharp.Enemies.X1.Planty or XSharp.Enemies.X2.GasPipe ? 0 : definition.Profile.Damage;
+        Assert.Equal(initialDamage, (int) enemy.ContactDamage);
         Assert.Equal(definition.Key, enemy.SpriteSheetName);
         Assert.NotNull(enemy.CurrentAnimation);
         for (int i = 0; i < 8; i++)
@@ -592,6 +600,10 @@ public partial class CommonEnemyIntegrationTests : IDisposable
     public void ReviewedAttacksUseTheFactoryWhileUnreviewedActorsRemainIdle(Type type)
     {
         var d = Prepare(type);
+        Floor();
+        if (type == typeof(XSharp.Enemies.X2.Morgun))
+            for (int y = 0; y < 192; y += 16)
+                engine.World.ForegroundLayout.AddMap((64, y), (CollisionData)0x3B);
         if (d.Profile.ChildType is { } childType)
             Prepare(childType);
         var player = Target();
@@ -615,13 +627,24 @@ public partial class CommonEnemyIntegrationTests : IDisposable
         // The generic fixture's original 50px separation becomes exactly 64px after initialization.
         if (enemy is XSharp.Enemies.X1.MadPecker)
             player.Origin = enemy.Origin + (32, 0);
-        for (int i = 0; i < 24; i++)
+        if (enemy is XSharp.Enemies.X1.DodgeBlaster)
+            player.Origin = enemy.Origin + (-50, 0);
+        if (enemy is XSharp.Enemies.X1.RayTrap trap)
+            trap.Trigger();
+        if (enemy is XSharp.Enemies.X1.CragMan)
+            engine.RNG.UpdateSeed(0x0109); // Next030C passes its source RNG gate; seed1 is a fixed point.
+        // Native approaches, reloads and windups are actor-specific, rather than
+        // the old generic brain's universal 24-update attack timer.
+        for (int i = 0; i < 360 && !engine.Entities.OfType<Sprite>().Any(e => e != enemy && e is not Player); i++)
         {
             enemy.PreThink();
             enemy.DoFrame();
+            enemy.PostThink();
         }
         var emitted = engine.Entities.OfType<Sprite>().Where(e => e != enemy && e is not Player).ToArray();
-        Assert.NotEmpty(emitted);
+        Assert.True(emitted.Length != 0, $"{type.Name} did not emit: origin={enemy.Origin}, landed={enemy.Landed}, velocity={enemy.Velocity}, " +
+            string.Join(", ", type.GetFields(BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.DeclaredOnly)
+                .Where(field => field.FieldType.IsPrimitive || field.FieldType.IsEnum).Select(field => $"{field.Name}={field.GetValue(enemy)}")));
         foreach (var sprite in emitted)
         {
             Assert.True(sprite.Spawning);
@@ -635,7 +658,12 @@ public partial class CommonEnemyIntegrationTests : IDisposable
                 Assert.Same(enemy, shot.Source.Target);
             }
             else
-                Assert.Equal(d.Profile.ChildType, sprite.GetType());
+            {
+                Assert.IsAssignableFrom<ContentEnemy>(sprite);
+                Assert.NotEqual(type, sprite.GetType()); // A projectile must not be a copy of its owner.
+                if (d.Profile.ChildType != null)
+                    Assert.Equal(d.Profile.ChildType, sprite.GetType());
+            }
         }
     }
     [Fact]
@@ -658,8 +686,9 @@ public partial class CommonEnemyIntegrationTests : IDisposable
         if (d.Profile.Health < 2)
             return;
         var before = enemy.Health;
+        bool accepts = enemy.AcceptShots && !enemy.Invincible;
         enemy.Hurt(enemy, 1);
-        Assert.Equal(before - (enemy.AcceptShots ? 1 : 0), enemy.Health);
+        Assert.Equal(before - (accepts ? 1 : 0), enemy.Health);
     }
 
     [Theory]
@@ -671,7 +700,7 @@ public partial class CommonEnemyIntegrationTests : IDisposable
     public void X3ModuleSelectsOriginalSubtypeAndStageVariants(int id, int subtype, int level, Type expected)
     {
         Prepare(expected);
-        Set("currentLevel", (ushort) level);
+        typeof(BaseEngine).GetProperty(nameof(BaseEngine.CurrentStage))!.SetValue(engine, (ushort) level);
         engine.Content.RegisterModule(new XSharp.Enemies.X3.X3EnemiesModule());
         Assert.True(engine.Content.TryCreate(OriginalGame.X3, (ushort) id, engine, (ushort) subtype, (100, 100), out var actor));
         Assert.Equal(expected, actor.GetType());
@@ -733,9 +762,37 @@ public partial class CommonEnemyIntegrationTests : IDisposable
             Assert.Empty(engine.Entities.OfType<ExplosionEffect>());
             return;
         }
+        if (enemy is XSharp.Enemies.X1.Crusher crusher)
+        {
+            // Lethal damage signals the independent head; Break alone is vetoed.
+            var player = engine.Player ?? Target();
+            player.Hurt(crusher, crusher.Health);
+            Assert.Equal(0, crusher.Health.Floor());
+            Assert.False(crusher.MarkedToRemove);
+            Assert.True(crusher.Motion.BodyAlive);
+            Assert.Equal(6, crusher.Motion.BodyPhase);
+            return;
+        }
+        if (enemy is XSharp.Enemies.X1.ArmorSoldier)
+            enemy.Health = 0; // Native deferred deaths begin with a lethal hit.
         enemy.Break();
+        if (enemy is XSharp.Enemies.X1.ArmorSoldier)
+        {
+            Assert.False(enemy.MarkedToRemove);
+            for (int tick = 0; tick < 32 && !enemy.MarkedToRemove; tick++)
+            {
+                enemy.PreThink(); enemy.DoFrame(); enemy.PostThink();
+            }
+        }
         Assert.True(enemy.MarkedToRemove);
         Assert.Equal(0, (int) enemy.Health);
+        if (enemy is XSharp.Enemies.X1.ArmorSoldier)
+        {
+            Assert.Single(engine.Entities.OfType<XSharp.Enemies.X1.ArmorSoldierExplosion>());
+            Assert.Empty(engine.Entities.OfType<ExplosionEffect>());
+            Assert.DoesNotContain(engine.Entities.OfType<XSharp.Enemies.X1.ArmorSoldierPilot>(), actor => actor != enemy);
+            return;
+        }
         if (enemy is XSharp.Enemies.X2.HangedReploid or XSharp.Enemies.X2.DiskBoy08)
         {
             Assert.Single(engine.Entities.OfType<XSharp.Enemies.X2.X2EnemyExplosion>());
@@ -823,17 +880,30 @@ public partial class CommonEnemyIntegrationTests : IDisposable
         engine.Camera.NoConstraints = true;
         engine.Camera.SetOrigin((128, 128), false);
         var enemy = Spawn(type);
+        if (enemy is XSharp.Enemies.X3.NotorBanger)
+            enemy.Subtype = 1; // Bit0 enables its optional jump/recovery sequence.
         bool landed = false, jumped = false;
-        for (int i = 0; i < 120; i++)
+        for (int i = 0; i < 360; i++)
         {
             enemy.PreThink();
             enemy.DoFrame();
             enemy.PostThink();
-            if (enemy.Landed)
+            bool onFloor = enemy is XSharp.Enemies.X1.BallDeVoux ball ? ball.Motion.Airborne == 0 : enemy.Landed;
+            if (onFloor)
                 landed = true;
             if (landed && enemy.Velocity.Y < 0)
                 jumped = true;
-            Assert.True(enemy.Hitbox.Bottom <= 192.01, $"{type.Name} passed through the floor at {enemy.Origin}.");
+            // Check the actual integer support pixel, rather than the exclusive
+            // edge of a combat box (SpriteCollider.DownCollider spans [-1,0)).
+            FixedSingle floorProbe = enemy.WorldCollider.DownCollider.Top;
+            if (enemy is XSharp.Enemies.X1.BallDeVoux nativeBall)
+            {
+                // Its ROM terrain probe is distinct from the taller damage box.
+                int collider = nativeBall.Motion.ColliderAddress + 5;
+                var source = nativeBall.Definition.Art.OriginalAnimation;
+                floorProbe = enemy.Origin.Y.Floor() + (sbyte)source.Read(collider + 1, true) + source.Read(collider + 3, true) + Consts.WORLD_OFFSET.Y;
+            }
+            Assert.True(floorProbe <= 192, $"{type.Name} passed through the floor at {enemy.Origin}; floor probe={floorProbe}, hitbox={enemy.Hitbox.Bottom}, landed={onFloor}.");
         }
         if (enemy.UsesGenericController)
         {
@@ -916,6 +986,15 @@ public partial class CommonEnemyIntegrationTests : IDisposable
     public void EveryActorAndItsSpawnedEntitiesRunACompleteArenaEncounter(Type type)
     {
         PrepareFamily(type, []);
+        var explosion = new MemorySheet();
+        explosion.AddFrameSquence("Explosion").AddFrame(new Box(0, 0, 8, 8), new Box(-4, -4, 8, 8));
+        Get<Dictionary<string, int>>("spriteSheetsByName")["Explosion"] = Get<List<SpriteSheet>>("spriteSheets").Count;
+        Get<List<SpriteSheet>>("spriteSheets").Add(explosion);
+        var soundChannel = new Mock<XSharp.Engine.Sound.SoundChannel>(1f);
+        soundChannel.Protected().Setup<XSharp.Engine.Sound.ISoundStream>("CreateSoundStream").Returns(new Mock<XSharp.Engine.Sound.ISoundStream>().Object);
+        Set("soundChannels", Enumerable.Repeat(soundChannel.Object, 8).ToList());
+        Set("precachedSounds", new List<XSharp.Engine.Sound.PrecachedSound> { new("Enemy Die (1)", "fixture") });
+        Set("precachedSoundsByName", new Dictionary<string, int> { ["Enemy Die (1)"] = 0 });
         Floor();
         Target();
         var actor = Spawn(type);

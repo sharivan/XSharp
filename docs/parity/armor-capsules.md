@@ -274,3 +274,22 @@ armor/buster/profile/console run passed730 with one existing skip. The extended
 muted D3D9 smoke restores a second full snapshot with every part unequipped,
 checks all12 collected ordinary rewards, retains the X3 chip restriction and
 rejects duplicate refill without changing the empty loadout or loading assets.
+
+## Hosted X3 reward-overlay validation (2026-12-02)
+
+`X3ArmorCapsuleOverlayEffect` adapts the source-derived actor4E controller to the
+engine, using the four data-only X3 package atlases during level precache. Native
+graphics requests select prepared resources instead of loading assets mid-level.
+The effect samples integer player XY once, applies (0,-64), retains facing/layer,
+and calls the idempotent acquisition API on each native reward marker. Outbound
+effects deliver neither rewards nor the incoming upgrade cue.
+
+The control and its nested snapshot carry the engine serialization attribute.
+Binary tests cover every update across loading, animation, rewards and removal
+for all 16 part/chip/direction cases; the focused group passes 80 cases. The muted
+D3D9 `--capsule-overlay` smoke passes all four ordinary parts, the arm chip,
+outbound presentation, duplicate-reward rejection and Hyper Charge fill. A full
+engine save during a visible effect restores its pose/clock and produces the
+same next nine updates. Sprite-sheet and sound-buffer counts remain stable and
+no ROM is opened at runtime. This validates the child effect's host integration;
+the parent world sequence and original rendered-cutscene comparison remain open.
