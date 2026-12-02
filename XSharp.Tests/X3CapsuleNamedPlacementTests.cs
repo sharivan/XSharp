@@ -1,6 +1,7 @@
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using XSharp.Engine;
+using XSharp.Engine.Entities;
 using XSharp.Engine.Entities.Objects;
 using XSharp.Engine.IO;
 using XSharp.Engine.Players;
@@ -37,5 +38,8 @@ public partial class CommonEnemyIntegrationTests
         Assert.True(capsule.ResourcesCreated); Assert.True(capsule.SpawnOnNear);
         Assert.False(capsule.Respawnable); Assert.Equal(Direction.LEFT, capsule.SpawnOnlyOnDirection);
         Assert.False(capsule.Alive); Assert.False(capsule.Spawning); Assert.Null(capsule.ControlState);
+        var near = new EntitySet<XSharp.Engine.Entities.Entity>();
+        Get<Partition<XSharp.Engine.Entities.Entity>>("partition").Query(near, capsule.Origin, aliveOnly: false);
+        Assert.Contains(capsule, (IEnumerable<Entity>)near); // The camera must find dormant placements.
     }
 }

@@ -303,3 +303,20 @@ bounded solid-helper displacement/side flags, palette and native audio controls,
 post-acquisition stage hooks, OAM composition, scene-pool limits and scheduling.
 X1/X2 capsule programs and the X3 Hyper Chip remain unimplemented. The functional
 world integration does not establish original rendered-scene equivalence.
+
+The ordinary X3 palette-bank projection is now integrated: the data-only X3
+package contains13 regenerable programs, the source loader bytes and all write
+destinations/colors. Beam/body/particle bank7, hologram/overlay bank0 and X's
+temporary bank1 are kept separate; immutable prepared palettes and a temporary
+player presentation provider avoid late loads or overwriting equipment colors.
+BankB0 is retained/prepared for the still-pending native player acquisition pose.
+See the palette section in `docs/parity/armor-capsules.md` for source addresses,
+aliases, authored-index conversion and remaining mixed-profile limitations.
+
+A real Sandbox test exposed missing capsule proximity registration: disabling
+touching also removed dormant capsules from the partition queried by the camera.
+The capsule now retains registration. Both named-placement tests reproduce the
+failure before the fix; actual camera approach in all8 native X3 packages passes
+after it. All9 world admission/sequence cases and5383 unit tests pass (34 skips).
+The world host includes palette values/bank isolation and full binary/RNG
+continuation; this is still not a complete original-game rendered-scene comparison.

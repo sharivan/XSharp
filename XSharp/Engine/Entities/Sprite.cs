@@ -535,7 +535,7 @@ public abstract class Sprite : Entity, IRenderable
         }
     }
 
-    public Palette Palette
+    public virtual Palette Palette
     {
         get
         {

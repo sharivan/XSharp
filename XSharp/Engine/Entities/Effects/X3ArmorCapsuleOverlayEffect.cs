@@ -2,6 +2,7 @@ using System;
 using XSharp.Engine.Content;
 using XSharp.Engine.Games;
 using XSharp.Engine.Graphics;
+using XSharp.Engine.Entities.Objects;
 using XSharp.Engine.Players;
 using XSharp.Engine.Sound;
 using XSharp.Math.Fixed.Geometry;
@@ -17,12 +18,15 @@ public sealed class X3ArmorCapsuleOverlayEffect : SpriteEffect
     [Precache]
     internal new static void Precache()
     {
+        X3CapsulePalettes.Precache(Engine);
         foreach (var part in new[] { ArmorParts.Helmet, ArmorParts.Arms, ArmorParts.Body, ArmorParts.Legs })
             X3CapsulePresentation.PrecacheOverlay(Engine, part);
         Engine.PrecacheNativeSoundContext(OriginalGame.X3);
     }
 
     private EntityReference<Player> owner;
+    private EntityReference<ArmorCapsuleX3> capsuleOwner;
+    public ArmorCapsuleX3 CapsuleOwner { get => capsuleOwner; set => capsuleOwner = Engine.Entities.GetReferenceTo(value); }
     private X3ArmorCapsuleOverlayControl control;
     private long initializedFrame;
     private bool positioned, draw;
@@ -65,6 +69,7 @@ public sealed class X3ArmorCapsuleOverlayEffect : SpriteEffect
     protected override void OnSpawn()
     {
         base.OnSpawn();
+        PaletteName = CapsuleOwner?.ScenePaletteName ?? X3CapsulePalettes.Key(0x80, 0xE4);
         Animating = false; Visible = false; Invincible = true;
         CheckTouchingEntities = CheckCollisionWithWorld = CheckCollisionWithSolidSprites = false;
         KillOnOffscreen = false; DefaultDirection = Direction.RIGHT;
@@ -100,6 +105,11 @@ public sealed class X3ArmorCapsuleOverlayEffect : SpriteEffect
         draw = step.Draw; image = step.Image; SyncPresentation();
         if (step.SoundCommand is { } sound)
             Engine.PlayNativeSound(OriginalGame.X3, sound, "Armor capsule upgrade overlay", GetType().FullName);
+        if (step.PaletteResource is { } resource)
+        {
+            if (CapsuleOwner is { } capsule) capsule.ApplyPaletteResource(resource);
+            else PaletteName = X3CapsulePalettes.Key(0x80, resource);
+        }
         if (step.PaletteResource == 0xA0) player.RefreshEquipmentPalette();
         if (step.RequestReward) Engine.TryAcquireX3ArmorCapsule(control.Part, control.Enhanced);
         if (step.Remove) Kill();

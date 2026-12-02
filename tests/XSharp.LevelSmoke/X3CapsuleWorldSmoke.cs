@@ -7,6 +7,7 @@ using XSharp.Engine.Entities.Objects;
 using XSharp.Engine.Games;
 using XSharp.Engine.Players;
 using XSharp.Engine.Sound;
+using Color = XSharp.Graphics.Color;
 using XSharp.Math.Fixed.Geometry;
 using Keys = XSharp.Engine.Keys;
 
@@ -27,10 +28,19 @@ internal static class X3CapsuleWorldSmoke
             "Native placement created resources before applying its capsule palette.");
         Require(capsule.SpawnOnNear && capsule.Respawnable, "Native placement lost its proximity policy.");
         Require(engine.ROMPath == null, "Native capsule placement acquired a runtime ROM dependency.");
+        // Keep interaction suppressed, but exercise the production camera touch
+        // path instead of explicitly spawning the authored entity in this test.
+        engine.Player.NoClip = true;
+        engine.Player.Origin = capsule.Origin + new Vector(-60, 0);
+        engine.Camera.NoConstraints = true;
+        engine.Camera.MoveToLeftTop(capsule.Origin - new Vector(128, 112), new Vector(32767, 32767));
+        for (int i = 0; i < 12; i++) BaseEngine.RunSingleFrame();
+        Require(capsule.Alive && !capsule.MarkedToRemove && capsule.Visible,
+            $"Native capsule did not appear on camera approach: alive={capsule.Alive}, spawning={capsule.Spawning}, removed={capsule.MarkedToRemove}, visible={capsule.Visible}, admission={capsule.ControlState?.Admission}.");
         Console.WriteLine(JsonSerializer.Serialize(new { nativeX3CapsulePlacement = true, stage = engine.CurrentLevel,
             sequence = capsule.Sequence.ToString(), namedProperties = true, sourcePosition = true,
-            preparedPalette = true, proximity = true, noRom = true, muted = true,
-            scope = "Production package startup and named placement; this does not play through the original capsule room." }));
+            preparedPalette = true, proximity = true, cameraApproach = true, visible = true, noRom = true, muted = true,
+            scope = "Production package startup, named placement and natural camera-triggered spawn; this does not play through the original capsule room." }));
         return 0;
     }
     internal static int Run(BaseEngine engine, string? capture, X3CapsuleSequence sequence, bool refuse)
@@ -42,7 +52,26 @@ internal static class X3CapsuleWorldSmoke
         var binding = new X3ArmorCapsuleWorldControl((int)sequence);
         Require(!refuse || binding.Enhanced, "Only chip capsules have a missing-part refusal.");
         engine.EquipArmor(binding.Part, binding.Enhanced && !refuse ? new(OriginalGame.X3) : null);
-        int sheets = Cached("spriteSheets"), sounds = Cached("precachedSounds");
+        int sheets = Cached("spriteSheets"), sounds = Cached("precachedSounds"), palettes = Cached("precachedPalettes");
+        using var paletteStream = Assembly.Load("XSharp.Assets.X3").GetManifestResourceStream("Capsules/X3/ArmorCapsulePalettesX3.json")
+            ?? throw new InvalidOperationException("The host's actual X3 asset assembly is missing capsule palettes.");
+        using var palettePacket = JsonDocument.Parse(paletteStream);
+        var pulseResources = new HashSet<ushort>();
+        void CheckColors(string name, ushort resource, int destination, bool authoredPlayer = false)
+        {
+            var row = palettePacket.RootElement.GetProperty("Programs").EnumerateArray().Single(p => p.GetProperty("Resource").GetInt32() == resource)
+                .GetProperty("Writes").EnumerateArray().Single(w => w.GetProperty("Destination").GetInt32() == destination);
+            var actual = engine.GetPaletteByName(name);
+            Require(actual != null, "A scene palette was not precached: " + name);
+            for (int i = 1; i < 16; i++)
+            {
+                int raw = row.GetProperty("Colors")[i].GetInt32();
+                int Expand(int v) => authoredPlayer ? v << 3 : (v << 3) | (v >> 2);
+                var expected = new Color(Expand(raw & 31), Expand(raw >> 5 & 31), Expand(raw >> 10 & 31), 255);
+                int target = authoredPlayer ? i switch { 1 => 13, 13 => 1, _ => i } : i;
+                Require(actual.GetColor(target) == expected, $"Wrong prepared {name} color{target}.");
+            }
+        }
         var oldBounds = engine.CameraConstraintsBox;
         var origin = player.Origin.RoundToFloor() + new Vector(48, -14);
         var capsule = engine.Entities.Create<ArmorCapsuleX3>(new
@@ -53,8 +82,11 @@ internal static class X3CapsuleWorldSmoke
         void RoundTrip(int frames)
         {
             int index = capsule.Index;
-            string Observe() => JsonSerializer.Serialize(new { capsule.ControlState, capsule.PlayerControlled,
-                holograms = engine.Entities.OfType<X3ArmorCapsuleHologramEffect>().Select(e => new { e.Index, e.ControlState }),
+            string Observe() => JsonSerializer.Serialize(new { capsule.ControlState, capsule.PlayerControlled, capsule.PaletteControl,
+                capsule.PaletteName, playerPalette = player.Palette?.Name,
+                holograms = engine.Entities.OfType<X3ArmorCapsuleHologramEffect>().Select(e => new { e.Index, e.ControlState, e.PaletteName }),
+                overlays = engine.Entities.OfType<X3ArmorCapsuleOverlayEffect>().Select(e => new { e.Index, e.ControlState, e.PaletteName }),
+                particles = engine.Entities.OfType<X3ArmorCapsuleParticleEffect>().Select(e => new { e.Index, e.ControlState, e.PaletteName }),
                 windows = engine.Entities.OfType<XSharp.Engine.Entities.HUD.X3CapsuleDialogueHUD>().Select(e => new { e.Index, e.WindowState, e.TextState }) });
             string before = Observe();
             using var snapshot = new MemoryStream();
@@ -71,6 +103,31 @@ internal static class X3CapsuleWorldSmoke
         }
         for (int tick = 0; tick < 3000; tick++)
         {
+            if (capsule.PaletteControl is { } colors)
+            {
+                string scene = $"X3/Capsule/Palette/80/{colors.SceneResource:X3}";
+                foreach (var child in engine.Entities.OfType<X3ArmorCapsuleHologramEffect>()
+                    .Where(e => e.Alive && !e.MarkedToRemove && ReferenceEquals(e.CapsuleOwner, capsule)))
+                    Require(child.PaletteName == scene, "A beam pulse recolored the hologram's independent bank.");
+                foreach (var child in engine.Entities.OfType<X3ArmorCapsuleOverlayEffect>()
+                    .Where(e => e.Alive && !e.MarkedToRemove && ReferenceEquals(e.CapsuleOwner, capsule)))
+                    Require(child.PaletteName == scene, "Reward overlay lost its scene-bank write.");
+                if (colors.BeamResource is { } resource)
+                {
+                    string beam = $"X3/Capsule/Palette/F0/{resource:X3}";
+                    Require(capsule.PaletteName == beam, "Capsule ignored its pulse palette.");
+                    foreach (var child in engine.Entities.OfType<X3ArmorCapsuleParticleEffect>()
+                        .Where(e => e.Alive && !e.MarkedToRemove && ReferenceEquals(e.CapsuleOwner, capsule)))
+                        Require(child.PaletteName == beam, "An existing or newly allocated particle lost the pulse bank.");
+                    if (pulseResources.Add(resource))
+                    {
+                        CheckColors(beam, resource, 0xF0);
+                        string x = $"X3/Capsule/Palette/Player/{resource:X3}";
+                        CheckColors(x, resource, 0x90, true);
+                        Require(!capsule.PlayerControlled || player.Palette?.Name == x, "Player equipment refresh masked the acquisition pulse.");
+                    }
+                }
+            }
             if (capsule.ControlState?.Phase == X3ArmorCapsuleWorldControl.Phase.Idle)
                 player.Origin = origin + new Vector(-30, 14);
             if (capsule.Dialogue is { } hud) hud.InputOverride = Keys.START;
@@ -94,13 +151,16 @@ internal static class X3CapsuleWorldSmoke
         }
         Require(hologramSaved, "World capsule skipped hologram callback continuation.");
         Require(refuse || entered && particle && saved, "World capsule skipped entry, particles or full-state continuation.");
+        Require(refuse || pulseResources.Count == 4, "World capsule did not use all four native pulse selectors.");
+        Require(player.Palette?.Name == player.PaletteName, "Capsule left a player palette override after release.");
+        CheckColors("X3/Capsule/Palette/80/0A0", 0xA0, 0x80);
         Require(refuse == !engine.GameManager.OwnsArmorUpgrade(OriginalGame.X3, binding.Part, binding.Enhanced),
             "World capsule reward inventory did not match admission.");
         Require(refuse || engine.PlayerArmorEquipment.Get(binding.Part) is { Game: OriginalGame.X3 } equipment &&
             equipment.Enhanced == binding.Enhanced, "World capsule did not equip its reward.");
         Require(!capsule.PlayerControlled && player.InputLocked, "World capsule did not restore the original player input lock.");
         Require(engine.CameraConstraintsBox == oldBounds, "World capsule changed stage camera bounds.");
-        Require(sheets == Cached("spriteSheets") && sounds == Cached("precachedSounds"), "World capsule loaded late assets.");
+        Require(sheets == Cached("spriteSheets") && sounds == Cached("precachedSounds") && palettes == Cached("precachedPalettes"), "World capsule loaded late assets.");
         if (capture != null)
         {
             using var target = ((DX9Engine)engine).Device.GetRenderTarget(0);
@@ -114,8 +174,9 @@ internal static class X3CapsuleWorldSmoke
         Console.WriteLine(JsonSerializer.Serialize(new { worldX3Capsule = true, sequence = sequence.ToString(), refusal = refuse, dialogue = true,
             particles = particle, reward = !refuse, binaryStateAndRngContinuation = saved, hologramCallbackContinuation = hologramSaved,
             collectedCapsuleHidden = !refuse,
+            pulseSelectors = pulseResources.Count, preparedPaletteColors = true, sceneBankIsolation = true,
             noLateAssets = true, noRom = true, muted = true,
-            scope = "Functional placed ordinary capsule; native solid-helper displacement, player poses, palette/audio control and original rendered-scene parity remain pending." }));
+            scope = "Functional placed ordinary capsule and palette-bank projection; native solid-helper displacement, player poses/auxiliary bank, audio control and original rendered-scene parity remain pending." }));
         return 0;
     }
 }

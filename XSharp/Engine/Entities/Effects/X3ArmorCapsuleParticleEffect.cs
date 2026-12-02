@@ -1,5 +1,6 @@
 using System;
 using XSharp.Engine.Graphics;
+using XSharp.Engine.Entities.Objects;
 using XSharp.Engine.Players;
 using XSharp.Math.Fixed;
 using XSharp.Math.Fixed.Geometry;
@@ -20,6 +21,8 @@ public sealed class X3ArmorCapsuleParticleEffect : SpriteEffect
     private long initializedFrame;
     private FixedSingle sampledX;
     private Direction sampledDirection;
+    private EntityReference<ArmorCapsuleX3> capsuleOwner;
+    public ArmorCapsuleX3 CapsuleOwner { get => capsuleOwner; set => capsuleOwner = Engine.Entities.GetReferenceTo(value); }
     public byte GrowthStage
     {
         get;
@@ -60,6 +63,7 @@ public sealed class X3ArmorCapsuleParticleEffect : SpriteEffect
     protected override void OnSpawn()
     {
         base.OnSpawn();
+        PaletteName = CapsuleOwner?.BeamPaletteName ?? X3CapsulePresentation.BodyKey(Enhanced);
         sampledX = Origin.X.Floor(); Direction = sampledDirection;
         control = new(GrowthStage, unchecked((ushort)Origin.Y.Floor()));
         initializedFrame = Engine.FrameCounter; Invincible = true; Animating = false;

@@ -1,6 +1,7 @@
 using System;
 using XSharp.Engine.Content;
 using XSharp.Engine.Graphics;
+using XSharp.Engine.Entities.Objects;
 using XSharp.Engine.Players;
 using XSharp.Engine.Sound;
 using XSharp.Math.Fixed.Geometry;
@@ -16,12 +17,15 @@ public sealed class X3ArmorCapsuleHologramEffect : SpriteEffect
     [Precache]
     internal new static void Precache()
     {
+        X3CapsulePalettes.Precache(Engine);
         X3CapsulePresentation.PrecacheHologram(Engine);
         Engine.PrecacheNativeSoundContext(OriginalGame.X3);
     }
 
     private X3ArmorCapsuleHologramControl control;
     private EntityReference<Player> owner;
+    private EntityReference<ArmorCapsuleX3> capsuleOwner;
+    public ArmorCapsuleX3 CapsuleOwner { get => capsuleOwner; set => capsuleOwner = Engine.Entities.GetReferenceTo(value); }
     private EntityReference dialogueSource;
     private long initializedFrame;
     private Direction presentationDirection;
@@ -76,6 +80,7 @@ public sealed class X3ArmorCapsuleHologramEffect : SpriteEffect
     protected override void OnSpawn()
     {
         base.OnSpawn();
+        PaletteName = CapsuleOwner?.ScenePaletteName ?? X3CapsulePalettes.Key(0x80, 0xE4);
         control = new(Stage, Admission);
         if (PlayerOwner == null) PlayerOwner = Engine.Player;
         DefaultDirection = Direction.RIGHT;
@@ -106,6 +111,11 @@ public sealed class X3ArmorCapsuleHologramEffect : SpriteEffect
             voicePlaying = Engine.PlayNativeSound(OriginalGame.X3, sound, "Armor capsule hologram dialogue", GetType().FullName,
                 channelIndex: VoiceChannel);
         if (step.AudioControlCommand == 0xF1) StopVoice();
+        if (step.PaletteResource is { } resource)
+        {
+            if (CapsuleOwner is { } capsule) capsule.ApplyPaletteResource(resource);
+            else PaletteName = X3CapsulePalettes.Key(0x80, resource);
+        }
         if (step.PaletteResource == 0xA0) PlayerOwner?.RefreshEquipmentPalette();
         // High queue commands are control messages, not effect samples. The
         // enclosing adapter owns their remaining scene/audio side effects.
