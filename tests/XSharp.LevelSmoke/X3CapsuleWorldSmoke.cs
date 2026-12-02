@@ -17,7 +17,7 @@ internal static class X3CapsuleWorldSmoke
     private static void Require(bool test, string message) { if (!test) throw new InvalidOperationException(message); }
     internal static int ValidateNativePlacement(BaseEngine engine)
     {
-        Require(engine.CurrentGame == OriginalGame.X3 && engine.CurrentLevel is >= 1 and <= 8, "Expected an ordinary native X3 level.");
+        Require(engine.CurrentGame == OriginalGame.X3 && engine.CurrentLevel is >= 1 and <= 8 or 10, "Expected a supported native X3 capsule level.");
         var capsules = engine.Entities.OfType<ArmorCapsuleX3>().ToArray();
         Require(capsules.Length == 1, "Native level did not create its named capsule placement.");
         var capsule = capsules[0]; var expected = new X3ArmorCapsuleWorldControl(engine.CurrentLevel);
@@ -35,14 +35,39 @@ internal static class X3CapsuleWorldSmoke
         engine.Player.Origin = capsule.Origin + new Vector(-60, 0);
         engine.Camera.NoConstraints = true;
         engine.Camera.MoveToLeftTop(capsule.Origin - new Vector(128, 112), new Vector(32767, 32767));
+        bool hiddenHyperGate = capsule.HyperChip;
+        if (hiddenHyperGate)
+        {
+            for (int i = 0; i < 12; i++) BaseEngine.RunSingleFrame();
+            Require(!capsule.Alive && !capsule.Spawning, "Hidden Hyper Chip ignored its inventory/health gate.");
+            //Admission belongs to native initialization/camera entry. A failed
+            //entry does not continuously respawn a stationary off-list object.
+            engine.Player.Origin = capsule.Origin + new Vector(-1024, 0);
+            engine.Camera.MoveToLeftTop(capsule.Origin - new Vector(1152, 112), new Vector(32767, 32767));
+            for (int i = 0; i < 12; i++) BaseEngine.RunSingleFrame();
+            PrepareHyperInventory(engine);
+            Require(engine.InspectX3HyperChipCapsule() == ArmorCapsuleAdmission.Available, "Hyper Chip fixture did not satisfy inventory admission.");
+            engine.Player.Origin = capsule.Origin + new Vector(-60, 0);
+            engine.Camera.MoveToLeftTop(capsule.Origin - new Vector(128, 112), new Vector(32767, 32767));
+        }
         for (int i = 0; i < 12; i++) BaseEngine.RunSingleFrame();
         Require(capsule.Alive && !capsule.MarkedToRemove && capsule.Visible,
             $"Native capsule did not appear on camera approach: alive={capsule.Alive}, spawning={capsule.Spawning}, removed={capsule.MarkedToRemove}, visible={capsule.Visible}, admission={capsule.ControlState?.Admission}.");
         Console.WriteLine(JsonSerializer.Serialize(new { nativeX3CapsulePlacement = true, stage = engine.CurrentLevel,
             sequence = capsule.Sequence.ToString(), namedProperties = true, sourcePosition = true,
-            preparedPalette = true, proximity = true, cameraApproach = true, visible = true, noRom = true, muted = true,
+            preparedPalette = true, proximity = true, cameraApproach = true, visible = true, hiddenHyperGate, noRom = true, muted = true,
             scope = "Production package startup, named placement and natural camera-triggered spawn; this does not play through the original capsule room." }));
         return 0;
+    }
+    private static void PrepareHyperInventory(BaseEngine engine)
+    {
+        foreach (var part in new[] { ArmorParts.Helmet, ArmorParts.Arms, ArmorParts.Body, ArmorParts.Legs })
+            engine.EquipArmor(part, new(OriginalGame.X3));
+        var context = engine.GameManager.Context;
+        for (int i = 0; i < 8; i++) context.HeartTanks.Add("hyper-fixture/heart/" + i);
+        for (int i = 0; i < 4; i++) context.SubTanks.Add("hyper-fixture/tank/" + i);
+        context.RideArmors = RideArmorModels.Chimera | RideArmorModels.Kangaroo | RideArmorModels.Hawk | RideArmorModels.Frog;
+        engine.HealthCapacity = 32; engine.Player.Health = 32;
     }
     internal static int Run(BaseEngine engine, string? capture, X3CapsuleSequence sequence, bool refuse,
         bool mixed = false, double? entryVelocity = null, bool captureEntry = false, bool captureWait = false, bool faceLeft = false, bool abortAudio = false, bool validateAudio = false)
@@ -62,7 +87,15 @@ internal static class X3CapsuleWorldSmoke
         if (faceLeft) player.Direction = Direction.LEFT;
         var binding = new X3ArmorCapsuleWorldControl((int)sequence);
         Require(!refuse || binding.Enhanced, "Only chip capsules have a missing-part refusal.");
-        engine.EquipArmor(binding.Part, binding.Enhanced && !refuse ? new(OriginalGame.X3) : null);
+        bool hyper = sequence == X3CapsuleSequence.HyperChip;
+        var rewardParts = hyper ? new[] { ArmorParts.Helmet, ArmorParts.Arms, ArmorParts.Body, ArmorParts.Legs } : new[] { binding.Part };
+        if (hyper)
+        {
+            Require(!refuse, "The hidden Hyper Chip has no ordinary refusal scene.");
+            PrepareHyperInventory(engine);
+            Require(engine.InspectX3HyperChipCapsule() == ArmorCapsuleAdmission.Available, "Complete Hyper Chip inventory was not admitted.");
+        }
+        else engine.EquipArmor(binding.Part, binding.Enhanced && !refuse ? new(OriginalGame.X3) : null);
         if (mixed)
         {
             Require(sequence == X3CapsuleSequence.Legs && !refuse, "Mixed presentation probe uses the blue Legs capsule.");
@@ -326,10 +359,19 @@ internal static class X3CapsuleWorldSmoke
         Require(refuse || pulseResources.Count == 4, "World capsule did not use all four native pulse selectors.");
         Require(player.Palette?.Name == player.PaletteName, "Capsule left a player palette override after release.");
         CheckColors("X3/Capsule/Palette/80/0A0", 0xA0, 0x80);
-        Require(refuse == !engine.GameManager.OwnsArmorUpgrade(OriginalGame.X3, binding.Part, binding.Enhanced),
-            "World capsule reward inventory did not match admission.");
-        Require(refuse || engine.PlayerArmorEquipment.Get(binding.Part) is { Game: OriginalGame.X3 } equipment &&
-            equipment.Enhanced == binding.Enhanced, "World capsule did not equip its reward.");
+        foreach (var part in rewardParts)
+        {
+            Require(refuse == !engine.GameManager.OwnsArmorUpgrade(OriginalGame.X3, part, binding.Enhanced),
+                "World capsule reward inventory did not match admission.");
+            Require(refuse || engine.PlayerArmorEquipment.Get(part) is { Game: OriginalGame.X3 } equipment &&
+                equipment.Enhanced == binding.Enhanced, "World capsule did not equip its reward.");
+        }
+        if (hyper)
+        {
+            CheckColors("X3/Capsule/Palette/Player/1B8", 0x1B8, 0x90, true);
+            Require(player.PaletteName == "X3/Capsule/Palette/Player/1B8", "Hyper Chip did not restore the golden player palette.");
+            Require(engine.GetWeaponEnergy(BaseEngine.HyperChargeWeaponId) == 0x1C00, "Hyper Chip did not fill its resource.");
+        }
         Require(!capsule.PlayerControlled && player.InputLocked, "World capsule did not restore the original player input lock.");
         Require(engine.CameraConstraintsBox == oldBounds, "World capsule changed stage camera bounds.");
         Require(sheets == Cached("spriteSheets") && sounds == Cached("precachedSounds") && palettes == Cached("precachedPalettes"), "World capsule loaded late assets.");
@@ -351,7 +393,7 @@ internal static class X3CapsuleWorldSmoke
             backgroundTrack = stageMusic?.RelativePath,
             waitPhases = waitPhases.Select(p => p.ToString()),
             particles = particle, reward = !refuse, binaryStateAndRngContinuation = saved, hologramCallbackContinuation = hologramSaved,
-            collectedCapsuleHidden = !refuse,
+            collectedCapsuleHidden = !refuse, hyperChip = hyper, goldenPlayerPalette = hyper,
             pulseSelectors = pulseResources.Count, preparedPaletteColors = true, sceneBankIsolation = true,
             celebration = celebrated, mixedArmor = mixed, airborneEntry, settledDuringAcquisition, settlingContinuation = settlingSaved,
             crystal = crystalVisible, celebrationContinuation = celebrationSaved, loopingTheme = themeLooping,

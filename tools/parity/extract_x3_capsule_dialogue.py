@@ -5,7 +5,7 @@ import json
 from pathlib import Path
 
 SHA1 = "B226F7EC59283B05C1E276E2F433893F45027CAC"
-MESSAGE_IDS = [0x0B, 0x0C, 0x0D, 0x0E, 0x40, 0x41, 0x42, 0x43, 0x44, 0x45, 0x47]
+MESSAGE_IDS = [0x0B, 0x0C, 0x0D, 0x0E, 0x14, 0x40, 0x41, 0x42, 0x43, 0x44, 0x45, 0x46, 0x47]
 ARGUMENTS = {0x80: 0, 0x81: 0, 0x82: 0, 0x86: 1, 0x87: 1, 0x88: 1, 0x89: 2, 0x8A: 0}
 
 
@@ -65,7 +65,7 @@ def extract(path):
         spans.append(dict(address=f"{address:06X}", bytes=data.hex().upper(), sha256=hashlib.sha256(data).hexdigest().upper()))
     asset = dict(Schema=1, Game="X3", RomSha1=SHA1, Font=metadata, Messages=messages)
     receipt = dict(schema=1, romSha1=SHA1, messages=scripts, font=metadata, source=spans,
-        scope="Eleven ordinary capsule messages, native BG3 font/palette and shared actor2A/text-task source. Runtime world integration and original rendered-cutscene equivalence remain separate.")
+        scope="Thirteen ordinary/Hyper Chip capsule messages, native BG3 font/palette and shared actor2A/text-task source. Runtime world integration and original rendered-cutscene equivalence remain separate.")
     return asset, receipt, font, palette
 
 
@@ -91,7 +91,7 @@ def main():
                 raise ValueError(f"Stale text art: {path}")
         else:
             path.write_bytes(data)
-    print("Verified" if args.check else "Extracted", "eleven X3 capsule programs, native BG3 font/palette and source receipts")
+    print("Verified" if args.check else "Extracted", "thirteen X3 capsule programs, native BG3 font/palette and source receipts")
 
 
 if __name__ == "__main__":

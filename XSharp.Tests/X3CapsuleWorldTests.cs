@@ -155,7 +155,7 @@ public sealed class X3CapsuleWorldTests
         foreach (var stage in doc.RootElement.GetProperty("stages").EnumerateArray())
         {
             var control = new Control(stage.GetProperty("stage").GetInt32());
-            Assert.Equal(stage.GetProperty("part").GetString(), control.Part.ToString());
+            Assert.Equal(stage.GetProperty("part").GetString() == "All" ? "Helmet, Body, Arms, Legs" : stage.GetProperty("part").GetString(), control.Part.ToString());
             Assert.Equal(stage.GetProperty("enhanced").GetBoolean(), control.Enhanced);
             Assert.Equal((stage.GetProperty("x").GetInt32(), stage.GetProperty("y").GetInt32()), (control.OriginX, control.OriginY));
             Assert.Equal((stage.GetProperty("cameraX").GetInt32(), stage.GetProperty("cameraY").GetInt32()), (control.CameraTargetX, control.CameraTargetY));
@@ -175,14 +175,14 @@ public sealed class X3CapsuleWorldTests
     public void CollectedCapsulesDisappearAndInvalidSnapshotsAreRejectedAtomically()
     {
         Assert.Throws<ArgumentOutOfRangeException>(() => new Control(0));
-        Assert.Throws<ArgumentOutOfRangeException>(() => new Control(10));
+        Assert.Throws<ArgumentOutOfRangeException>(() => new Control(9));
         Assert.Throws<ArgumentOutOfRangeException>(() => new Control(2, ArmorCapsuleAdmission.RequiresBasePart));
         var collected = new Control(3, ArmorCapsuleAdmission.AlreadyAcquired);
         var gone = collected.Advance(); Assert.True(gone.Remove); Assert.False(gone.Draw);
         Assert.Equal(default, collected.Advance());
         var control = Open(3);
         var good = control.Snapshot;
-        foreach (var bad in new[] { good with { Stage = 10 }, good with { AnimationRemaining = 0 },
+        foreach (var bad in new[] { good with { Stage = 9 }, good with { AnimationRemaining = 0 },
             good with { Phase = (Control.Phase)255 }, good with { Animation = 0 }, good with { Entry = 0 } })
         {
             Assert.ThrowsAny<ArgumentException>(() => control.Restore(bad));

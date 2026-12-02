@@ -25,7 +25,7 @@ public sealed class X3PlayerWaitTests
             }
             Assert.False(text.Active); Assert.Equal((byte)1, highest); messages++;
         }
-        Assert.Equal(11, messages);
+        Assert.Equal(13, messages);
     }
 
     [Theory]

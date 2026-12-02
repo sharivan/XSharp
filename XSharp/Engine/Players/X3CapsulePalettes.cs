@@ -19,6 +19,9 @@ public sealed class X3CapsulePaletteControl
     public ushort SceneResource { get; private set; } = 0xE4;
     public ushort? PlayerResource { get; private set; }
     public ushort? BeamResource { get; private set; }
+    /// <summary>13:C394 calls04:B6D0 after the final beam write. The beam keeps
+    /// its bank, while the player's ordinary/golden weapon palette is restored.</summary>
+    public void RestorePlayerPalette() => PlayerResource = null;
 
     public void Apply(ushort resource)
     {
@@ -63,7 +66,7 @@ internal static class X3CapsulePalettes
     internal static Packet Read(Stream source)
     {
         var packet = JsonSerializer.Deserialize<Packet>(source) ?? throw new InvalidDataException("Missing X3 capsule palettes.");
-        int[] ids = [0x40, 0xA0, 0xD4, 0xD6, 0xD8, 0xDA, 0xDC, 0xE4, 0x100, 0x162, 0x164, 0x166, 0x168];
+        int[] ids = [0x40, 0xA0, 0xD4, 0xD6, 0xD8, 0xDA, 0xDC, 0xE4, 0x100, 0x162, 0x164, 0x166, 0x168, 0x1B8];
         if (packet.Schema != 1 || packet.Game != "X3" || packet.RomSha1 != "B226F7EC59283B05C1E276E2F433893F45027CAC" ||
             packet.Programs == null || !packet.Programs.Select(p => p?.Resource).SequenceEqual(ids.Select(id => (int?)id)))
             throw new InvalidDataException("Invalid X3 capsule palette identity.");
@@ -71,7 +74,7 @@ internal static class X3CapsulePalettes
         {
             int[] destinations = program.Resource switch
             {
-                0x40 => [0xB0], 0x100 => [0x90],
+                0x40 => [0xB0], 0x100 or 0x1B8 => [0x90],
                 0xD6 or 0xD8 or 0xDA or 0xDC or 0x162 or 0x164 or 0x166 or 0x168 => [0xF0, 0x90],
                 _ => [0x80]
             };

@@ -293,6 +293,12 @@
       "first": 14,
       "followup": 0,
       "mirrorSourceFacing": false
+    },
+    {
+      "stage": 10,
+      "first": 70,
+      "followup": 20,
+      "mirrorSourceFacing": false
     }
   ],
   "source": [
@@ -303,8 +309,8 @@
     },
     {
       "address": "86CEE9",
-      "bytes": "03014547000040440B00424443440D0041440C000E00",
-      "sha256": "099DE1D134C0CBBAEF8E384F059A4944886722F8F5C52414DC2AD8B463553A7A"
+      "bytes": "03014547000040440B00424443440D0041440C000E0000004614",
+      "sha256": "174F546155FE090E8357DFB2DB7F0AD3C68949E964021611ABA755708A5AACDA"
     },
     {
       "address": "3FDC7A",
@@ -322,5 +328,5 @@
       "sha256": "FBA5906EB76F0B1BCA79F3970B419442FCB8AD0D12BE47A401A8B013CD48F8DD"
     }
   ],
-  "scope": "Ordinary stages1..8. Native dialogue status is an explicit host input; text rendering and Hyper Chip remain separate."
+  "scope": "Ordinary stages1..8 and Hyper Chip stage10. Native dialogue status is an explicit host input; world scheduling and original rendered equivalence remain separate."
 }

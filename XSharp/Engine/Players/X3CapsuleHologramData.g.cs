@@ -27,5 +27,6 @@ internal static class X3CapsuleHologramData
         new(0x41, 0x44, true),
         new(0x0C, 0x00, false),
         new(0x0E, 0x00, false),
+        new(0x46, 0x14, false),
     ];
 }

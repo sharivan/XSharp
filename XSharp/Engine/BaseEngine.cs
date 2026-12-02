@@ -5249,14 +5249,14 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
 
     public Sprite AddCapsule(ushort subid, Vector origin)
     {
-        if (CurrentGame == XSharp.Engine.Content.OriginalGame.X3 && CurrentLevel is >= 1 and <= 8)
+        if (CurrentGame == XSharp.Engine.Content.OriginalGame.X3 && CurrentLevel is >= 1 and <= 8 or 10)
         {
             var source = new XSharp.Engine.Players.X3ArmorCapsuleWorldControl(CurrentLevel);
             return AddX3ArmorCapsule((XSharp.Engine.Entities.Objects.X3CapsuleSequence)CurrentLevel,
                 new Vector(source.OriginX, source.OriginY), source.ChangesCameraBounds
                     ? new Vector(source.CameraTargetX, source.CameraTargetY) : null).Target;
         }
-        // X1/X2 and the X3 Hyper Chip retain their separate source sequences.
+        // X1/X2 retain their separate source sequences.
         return null;
     }
 

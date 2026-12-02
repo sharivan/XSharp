@@ -21,6 +21,7 @@ public sealed class X3CapsuleHologramTests
     [InlineData(3, 0x42, true, false)] [InlineData(4, 0x43, true, false)]
     [InlineData(5, 0x0D, false, false)] [InlineData(6, 0x41, true, true)]
     [InlineData(7, 0x0C, false, false)] [InlineData(8, 0x0E, false, false)]
+    [InlineData(10, 0x46, true, false)]
     public void MaterializationUsesNativeStageMessageFacingAndThreeOnOneOffDrawClock(int stage, byte message, bool followup, bool mirror)
     {
         var control = new Control(stage);
@@ -192,7 +193,7 @@ public sealed class X3CapsuleHologramTests
     public void InvalidStageAdmissionAndSnapshotDoNotEnterTheNativeDispatchTables()
     {
         Assert.Throws<ArgumentOutOfRangeException>(() => new Control(0));
-        Assert.Throws<ArgumentOutOfRangeException>(() => new Control(10));
+        Assert.Throws<ArgumentOutOfRangeException>(() => new Control(9));
         Assert.Throws<ArgumentException>(() => new Control(1, ArmorCapsuleAdmission.AlreadyAcquired));
         Assert.Throws<ArgumentException>(() => new Control(2, ArmorCapsuleAdmission.RequiresBasePart));
         var control = Ready(); var before = control.Snapshot;

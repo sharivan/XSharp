@@ -184,6 +184,15 @@
       "y": 386,
       "cameraX": 2816,
       "cameraY": 256
+    },
+    {
+      "stage": 10,
+      "part": "All",
+      "enhanced": true,
+      "x": 3632,
+      "y": 1682,
+      "cameraX": 3584,
+      "cameraY": 1536
     }
   ],
   "source": [
@@ -293,5 +302,5 @@
       "sha256": "5D2823D2BD0E0A1C4DF50E41DCABCFEE60C11C55BA059AAB0536CEA9CDDB619A"
     }
   ],
-  "scope": "Ordinary stages 1..8. Contact results, camera convergence and native dialogue are supplied by a world host. Hyper Chip and the rising presentation branch are not covered."
+  "scope": "Ordinary stages1..8 and Hyper Chip stage10 data. Contact results, camera convergence and native dialogue are supplied by a world host; original scheduler/PPU equivalence is separate."
 }

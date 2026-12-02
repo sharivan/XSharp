@@ -2,6 +2,22 @@
 
 ## Latest validated capsule and console follow-ups (2026-12-02)
 
+Hyper Chip world integration now uses the hidden inventory/health admission,
+native stage0A position/camera, messages46/14 and walkout. The parent skips the
+outgoing overlay at13:C3B4. The end of every capsule beam restores the player's
+own palette at13:C394; a complete enhanced X3 set selects native gold01B8 for
+buster/Hyper Charge. All optional X3 palette resources are prepared at loading.
+The exporter/pipeline regenerated X3/10 as both runtime and editable assets.
+See `docs/parity/x3-hyper-chip.md` and `x3-hyper-chip-world-host.json` for exact
+validation and scope. Older statements that the Hyper Chip world program and
+gold palette are pending refer to the preceding milestones. Original-room
+emulator frame/PPU/task-scheduling equivalence remains separate; X1/X2 capsule
+programs and the rest of the original armor goal are still unfinished.
+Validation: 5,502 engine/105 audio/79 extractor/18 pipeline tests pass, with 34/7
+existing engine/audio skips. The policy covers 73,728 native inventory cases;
+four muted hosted scenes, 21 regenerated artifacts and runtime/editable X3/10
+regeneration pass. The Sandbox binaries match the tested engine/shared binaries.
+
 Hyper Chip's actor4E overlay now cycles through helmet/arms/body/legs with the
 native selector02 restart, no repeated loading wait or player-position sample,
 and a one-time four-chip reward/resource fill. The semantic effect switches only
@@ -29,7 +45,7 @@ and never advances the controller clock. All625 loadouts x4 images pass selectio
 checks;60 actual D3D9 indexed crops match their packaged art, pivots and padding.
 See `docs/parity/x3-player-wait.md` and `docs/parity/capsule-wait-art-host.json`.
 Original-room PPU/scheduler equivalence remains a separate investigation.
-Validation:5,476 engine cases (34 skips),79 extractor cases, byte-identical
+Validation:5,476 engine cases (34 skips), 79 extractor cases, byte-identical
 regeneration of all6 artifacts and4 muted world cases using X3 physics. Mixed
 right/left, accepted pink chip and missing-part refusal retain all4 wait images,
 binary/RNG continuation, looping music and unchanged caches. The Sandbox builds
@@ -282,7 +298,7 @@ session/full-state restoration, and preserves X3's single native collected chip.
 Console/startup equipment remains free authoring and does not implicitly collect
 capsules. This fixes progression policy but does not implement the world sequence.
 The X3 beam's particle/palette helpers now have a source-derived device-free port
-(`X3ArmorCapsulePulseControl`,13:C46F..C587). Seventeen focused cases and187
+(`X3ArmorCapsulePulseControl`,13:C46F..C587). Seventeen focused cases and 187
 capsule/armor/helmet/command-dash regressions pass. This remains a component,
 not an implementation of `AddCapsule`. The next world-controller work must wire
 the outer entry/accepted/refused sequences and the separate hologram actor.

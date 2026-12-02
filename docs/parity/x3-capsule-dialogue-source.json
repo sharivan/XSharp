@@ -1193,6 +1193,98 @@
       ]
     },
     {
+      "message": 20,
+      "address": "39D902",
+      "length": 68,
+      "sha256": "4CD64C1E85599E110AE506C527D4C16928A737DC1D24B8D268BBCC6865907C07",
+      "commands": [
+        {
+          "offset": 0,
+          "opcode": 138,
+          "operands": []
+        },
+        {
+          "offset": 1,
+          "opcode": 137,
+          "operands": [
+            134,
+            8
+          ]
+        },
+        {
+          "offset": 4,
+          "opcode": 192,
+          "operands": []
+        },
+        {
+          "offset": 5,
+          "opcode": 136,
+          "operands": [
+            4
+          ]
+        },
+        {
+          "offset": 27,
+          "opcode": 128,
+          "operands": []
+        },
+        {
+          "offset": 28,
+          "opcode": 128,
+          "operands": []
+        },
+        {
+          "offset": 45,
+          "opcode": 128,
+          "operands": []
+        },
+        {
+          "offset": 46,
+          "opcode": 128,
+          "operands": []
+        },
+        {
+          "offset": 59,
+          "opcode": 128,
+          "operands": []
+        },
+        {
+          "offset": 60,
+          "opcode": 128,
+          "operands": []
+        },
+        {
+          "offset": 61,
+          "opcode": 129,
+          "operands": []
+        },
+        {
+          "offset": 62,
+          "opcode": 128,
+          "operands": []
+        },
+        {
+          "offset": 63,
+          "opcode": 134,
+          "operands": [
+            7
+          ]
+        },
+        {
+          "offset": 65,
+          "opcode": 135,
+          "operands": [
+            30
+          ]
+        },
+        {
+          "offset": 67,
+          "opcode": 130,
+          "operands": []
+        }
+      ]
+    },
+    {
       "message": 64,
       "address": "39D069",
       "length": 197,
@@ -2523,6 +2615,152 @@
       ]
     },
     {
+      "message": 70,
+      "address": "39D899",
+      "length": 105,
+      "sha256": "EDC4B8AA3DFA7FC683FED1198BEE955506A654E5CBD61BC6B8E23067EC7A8052",
+      "commands": [
+        {
+          "offset": 0,
+          "opcode": 138,
+          "operands": []
+        },
+        {
+          "offset": 1,
+          "opcode": 137,
+          "operands": [
+            134,
+            8
+          ]
+        },
+        {
+          "offset": 4,
+          "opcode": 192,
+          "operands": []
+        },
+        {
+          "offset": 5,
+          "opcode": 136,
+          "operands": [
+            4
+          ]
+        },
+        {
+          "offset": 17,
+          "opcode": 128,
+          "operands": []
+        },
+        {
+          "offset": 18,
+          "opcode": 128,
+          "operands": []
+        },
+        {
+          "offset": 38,
+          "opcode": 128,
+          "operands": []
+        },
+        {
+          "offset": 39,
+          "opcode": 128,
+          "operands": []
+        },
+        {
+          "offset": 42,
+          "opcode": 128,
+          "operands": []
+        },
+        {
+          "offset": 43,
+          "opcode": 128,
+          "operands": []
+        },
+        {
+          "offset": 44,
+          "opcode": 129,
+          "operands": []
+        },
+        {
+          "offset": 45,
+          "opcode": 128,
+          "operands": []
+        },
+        {
+          "offset": 46,
+          "opcode": 134,
+          "operands": [
+            7
+          ]
+        },
+        {
+          "offset": 48,
+          "opcode": 135,
+          "operands": [
+            30
+          ]
+        },
+        {
+          "offset": 67,
+          "opcode": 128,
+          "operands": []
+        },
+        {
+          "offset": 68,
+          "opcode": 128,
+          "operands": []
+        },
+        {
+          "offset": 79,
+          "opcode": 128,
+          "operands": []
+        },
+        {
+          "offset": 80,
+          "opcode": 128,
+          "operands": []
+        },
+        {
+          "offset": 96,
+          "opcode": 128,
+          "operands": []
+        },
+        {
+          "offset": 97,
+          "opcode": 128,
+          "operands": []
+        },
+        {
+          "offset": 98,
+          "opcode": 129,
+          "operands": []
+        },
+        {
+          "offset": 99,
+          "opcode": 128,
+          "operands": []
+        },
+        {
+          "offset": 100,
+          "opcode": 134,
+          "operands": [
+            7
+          ]
+        },
+        {
+          "offset": 102,
+          "opcode": 135,
+          "operands": [
+            30
+          ]
+        },
+        {
+          "offset": 104,
+          "opcode": 130,
+          "operands": []
+        }
+      ]
+    },
+    {
       "message": 71,
       "address": "39D946",
       "length": 189,
@@ -2841,5 +3079,5 @@
       "sha256": "4246CE441D83F913AAEAA19636991333D495862E2352F9AC53AB8BAF65AC18BF"
     }
   ],
-  "scope": "Eleven ordinary capsule messages, native BG3 font/palette and shared actor2A/text-task source. Runtime world integration and original rendered-cutscene equivalence remain separate."
+  "scope": "Thirteen ordinary/Hyper Chip capsule messages, native BG3 font/palette and shared actor2A/text-task source. Runtime world integration and original rendered-cutscene equivalence remain separate."
 }

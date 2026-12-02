@@ -78,7 +78,7 @@ def extract(path):
         raise ValueError("Part overlay timelines are no longer shared")
     walkouts = []
     input_bits = {0x8000: "JUMP", 0x4000: "SHOT", 0x0800: "UP", 0x0200: "LEFT", 0x0100: "RIGHT", 0x0080: "DASH", 0x0020: "LWS"}
-    for stage in range(1, 9):
+    for stage in [*range(1, 9), 10]:
         offset = read(0x86CD09 + stage, 1)[0]
         pointer = 0x86CD09 + offset
         entries = []
@@ -148,7 +148,7 @@ def main():
                 raise ValueError(f"Stale capsule overlay artifact: {path}")
         else:
             path.write_text(content, encoding="utf-8")
-    print("Verified" if args.check else "Extracted", "four X3 part overlay sheets, three shared timelines and eight walkouts")
+    print("Verified" if args.check else "Extracted", "four X3 part overlay sheets, three shared timelines and nine walkouts")
 
 
 if __name__ == "__main__":

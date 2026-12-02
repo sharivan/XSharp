@@ -72,6 +72,16 @@ class RegenerationTests(unittest.TestCase):
         self.assertEqual("$penguin.level", scripts[0]["Properties"]["targetname"])
         self.assertEqual("Chill Penguin", json.loads(entries["level.json"])["music"]["name"])
 
+    def test_hyper_chip_has_its_own_regenerable_semantic_sequence(self):
+        entries = {"level.json": json.dumps({"game": "X3", "stageId": 10, "id": "X3/10"}).encode(),
+                   "events/native.json": b'[{"type":3,"id":77}]'}
+        properties = {"Sequence": "HyperChip", "origin": {"x": 3632, "y": 1682}, "CameraTarget": {"x": 3584, "y": 1536}}
+        def write():
+            entries["entities/entities.json"] = json.dumps([{"ClassName": "func_capsule_x3", "Properties": properties}]).encode()
+        write(); tool.validate_identity(entries, "X3", 10)
+        properties["Sequence"] = "ArmsChip"; write()
+        with self.assertRaises(ValueError): tool.validate_identity(entries, "X3", 10)
+
     def test_unconfigured_level_has_no_script_injection(self):
         entries = self.entries()
         expected = dict(entries)

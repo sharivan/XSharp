@@ -17,7 +17,7 @@ namespace XSharp.Engine.Entities.Objects;
 public enum X3CapsuleSequence
 {
     HelmetChip = 1, Legs = 2, ArmsChip = 3, LegsChip = 4,
-    Body = 5, BodyChip = 6, Helmet = 7, Arms = 8
+    Body = 5, BodyChip = 6, Helmet = 7, Arms = 8, HyperChip = 10
 }
 
 /// <summary>Placed ordinary X3 capsule. Hosts the source-derived body, hologram,
@@ -79,6 +79,9 @@ public sealed class ArmorCapsuleX3 : Sprite, IPlayerInputEffect, IPlayerPaletteE
     private X3CapsuleWorldData.Stage Binding => X3CapsuleWorldData.Stages[(int)Sequence];
     public ArmorParts Part => Binding.Part;
     public bool Enhanced => Binding.Enhanced;
+    public bool HyperChip => Sequence == X3CapsuleSequence.HyperChip;
+    public override bool CanSpawnFromProximity() => (!HyperChip ||
+        X3ArmorCapsulePolicy.IsPresent(Engine.InspectX3HyperChipCapsule())) && base.CanSpawnFromProximity();
     public X3ArmorCapsuleWorldControl.State? ControlState => control?.Snapshot;
     public bool PlayerControlled => playerOwned;
     public bool Acquiring => captured;
@@ -114,7 +117,7 @@ public sealed class ArmorCapsuleX3 : Sprite, IPlayerInputEffect, IPlayerPaletteE
         CheckTouchingEntities = true;
         CheckCollisionWithWorld = CheckCollisionWithSolidSprites = false;
         owner = Engine.Entities.GetReferenceTo(Engine.Player);
-        control = new((int)Sequence, Engine.InspectX3ArmorCapsule(Part, Enhanced));
+        control = new((int)Sequence, HyperChip ? Engine.InspectX3HyperChipCapsule() : Engine.InspectX3ArmorCapsule(Part, Enhanced));
         paletteControl = new(); PaletteName = X3CapsulePresentation.BodyKey(Enhanced);
         celebration = null; wait = null;
         initializedFrame = Engine.FrameCounter; forcedHeld = forcedPressed = Keys.NONE;
@@ -199,6 +202,8 @@ public sealed class ArmorCapsuleX3 : Sprite, IPlayerInputEffect, IPlayerPaletteE
         if (step.ForcedHeld is { } held) { forcedHeld = held; forcedPressed = step.Pressed; }
         switch (step.Boundary)
         {
+            case X3ArmorCapsuleAcquisitionControl.Boundary.EndBeam:
+                paletteControl.RestorePlayerPalette(); player.RefreshEquipmentPalette(); break;
             case X3ArmorCapsuleAcquisitionControl.Boundary.CreateIncomingOverlay: CreateOverlay(player, false); break;
             case X3ArmorCapsuleAcquisitionControl.Boundary.CreateOutgoingOverlay: CreateOverlay(player, true); break;
             case X3ArmorCapsuleAcquisitionControl.Boundary.RequestExitPose: celebration = new(); break;
@@ -209,7 +214,7 @@ public sealed class ArmorCapsuleX3 : Sprite, IPlayerInputEffect, IPlayerPaletteE
     private void CreateOverlay(Player player, bool outbound)
     {
         if (!Engine.Entities.TryCreate<X3ArmorCapsuleOverlayEffect>(out var result,
-            new { PlayerOwner = player, CapsuleOwner = this, Part, Enhanced, Outbound = outbound })) return;
+            new { PlayerOwner = player, CapsuleOwner = this, Part = HyperChip ? ArmorParts.Helmet : Part, Enhanced, HyperChip, Outbound = outbound })) return;
         overlay = result; result.Target.Spawn();
     }
     private void EnterCamera()

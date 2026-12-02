@@ -26,6 +26,8 @@ internal static class X3CapsuleWorldData
         new(ArmorParts.Body, true, 1344, 1922, 1280, 1792),
         new(ArmorParts.Helmet, false, 3560, 642, 3328, 512),
         new(ArmorParts.Arms, false, 3016, 386, 2816, 256),
+        default, //Stage9 has no supported capsule program.
+        new(ArmorParts.Helmet | ArmorParts.Arms | ArmorParts.Body | ArmorParts.Legs, true, 3632, 1682, 3584, 1536),
     ];
     // Closed/open solids, expanded side probes, outer/inner scene contacts.
     internal static readonly X3CapsuleCollisionControl.Rectangle[] Colliders =

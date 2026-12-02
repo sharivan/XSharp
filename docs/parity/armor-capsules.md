@@ -1080,3 +1080,18 @@ See [the Hyper Chip investigation](x3-hyper-chip.md) for source addresses,
 24 instruction-routing comparisons, image/snapshot tests and the muted hosted
 checks. This supersedes older statements that the overlay cycle itself is
 deferred, without claiming complete Hyper Chip world integration.
+
+## Hyper Chip world program and golden palette (2026-12-02)
+
+The special stage0A program is now a semantic `HyperChip` sequence with its own
+native inventory/full-health admission, position/camera, messages46/14 and
+walkout. It skips the outgoing reward child as13:C3B4 does. The exporter and
+automatic pipeline generate the named entity in both X3/10 runtime and editable
+assets. The original palette selector04:B70A loads01B8 for four chips with the
+buster/Hyper Charge; that resource and selector bytes are now retained by the
+portable palette exporter. Player precache prepares optional X3 palettes, and
+the scene restores the player's normal/golden palette at13:C394 while retaining
+the final beam-bank color. Source checks, runtime/snapshot validation, a golden
+celebration capture and remaining original-scene equivalence limits are recorded
+in [the Hyper Chip investigation](x3-hyper-chip.md). This supersedes the preceding
+milestone's pending world/gold items, not its historical evidence hashes.
