@@ -1,0 +1,280 @@
+using System;
+using System.Collections.Generic;
+using XSharp.Engine.Collision;
+using XSharp.Engine.Content;
+using XSharp.Engine.Entities.Effects;
+using XSharp.Engine.Entities.HUD;
+using XSharp.Engine.Games;
+using XSharp.Engine.Graphics;
+using XSharp.Engine.Players;
+using XSharp.Math.Fixed.Geometry;
+
+namespace XSharp.Engine.Entities.Objects;
+
+/// <summary>The eight ordinary X3 scene/reward programs. Packed ROM event bytes
+/// are translated by the importer; they are not properties of this entity.</summary>
+public enum X3CapsuleSequence
+{
+    HelmetChip = 1, Legs = 2, ArmsChip = 3, LegsChip = 4,
+    Body = 5, BodyChip = 6, Helmet = 7, Arms = 8
+}
+
+/// <summary>Placed ordinary X3 capsule. Hosts the source-derived body, hologram,
+/// text, acquisition and child clocks. Native player poses, palette/audio queue
+/// controls and exact solid-helper dispatch remain separate presentation/parity work.</summary>
+[Entity("func_capsule_x3")]
+public sealed class ArmorCapsuleX3 : Sprite, IPlayerInputEffect
+{
+    [Precache]
+    internal static void Precache()
+    {
+        X3CapsulePresentation.PrecacheBody(Engine, false);
+        X3CapsulePresentation.PrecacheBody(Engine, true);
+        Engine.PrecacheEntityAssets<X3ArmorCapsuleHologramEffect>();
+        Engine.PrecacheEntityAssets<X3ArmorCapsuleOverlayEffect>();
+        Engine.PrecacheEntityAssets<X3ArmorCapsuleParticleEffect>();
+        Engine.PrecacheEntityAssets<X3CapsuleDialogueHUD>();
+        Engine.PrecacheEntityAssets<X3CapsuleSolid>();
+        Engine.PrecacheNativeSoundContext(OriginalGame.X3);
+    }
+
+    private X3ArmorCapsuleWorldControl control;
+    private EntityReference<Player> owner;
+    private EntityReference<X3ArmorCapsuleHologramEffect> hologram;
+    private EntityReference<X3ArmorCapsuleOverlayEffect> overlay;
+    private EntityReference<X3CapsuleDialogueHUD> dialogue;
+    private EntityReference<X3CapsuleSolid> ceiling, floor;
+    private EntityReference savedCameraFocus;
+    private Box savedCameraBounds;
+    private bool cameraOwned, playerOwned, captured, continuation;
+    private bool savedInputLocked, savedStatic, savedInvincible;
+    private Keys forcedHeld, forcedPressed;
+    private long initializedFrame;
+
+    public X3CapsuleSequence Sequence
+    {
+        get;
+        set
+        {
+            if (!Enum.IsDefined(value)) throw new ArgumentOutOfRangeException(nameof(value));
+            if (control != null && value != field) throw new InvalidOperationException("A live capsule cannot change its sequence.");
+            field = value;
+            if (!ResourcesCreated && SpriteSheetName != null)
+                SpriteSheetName = PaletteName = X3CapsulePresentation.BodyKey(Binding.Enhanced);
+        }
+    } = X3CapsuleSequence.Legs;
+    /// <summary>Optional authored top-left camera target. Null retains ordinary
+    /// stage bounds, as the source's Legs capsule does.</summary>
+    public Vector? CameraTarget { get; set; }
+    private X3CapsuleWorldData.Stage Binding => X3CapsuleWorldData.Stages[(int)Sequence];
+    public ArmorParts Part => Binding.Part;
+    public bool Enhanced => Binding.Enhanced;
+    public X3ArmorCapsuleWorldControl.State? ControlState => control?.Snapshot;
+    public bool PlayerControlled => playerOwned;
+    public bool Acquiring => captured;
+    public X3CapsuleDialogueHUD Dialogue => dialogue;
+    /// <summary>Source requests not modeled as generic effect samples. A game
+    /// module may handle native music/palette/pose-specific scene operations.</summary>
+    public event Action<ArmorCapsuleX3, X3ArmorCapsuleWorldControl.Update> NativeRequest;
+
+    protected override void OnCreate()
+    {
+        base.OnCreate(); SetAnimationNames("Original"); InitialAnimationName = "Original";
+        SpawnOnNear = Respawnable = true; KillOnOffscreen = true;
+        CheckTouchingEntities = CheckCollisionWithWorld = CheckCollisionWithSolidSprites = false;
+        MirrorAnimationFromDirection = false;
+    }
+    protected override void OnCreated()
+    {
+        base.OnCreated(); SpriteSheetName = PaletteName = X3CapsulePresentation.BodyKey(Enhanced);
+    }
+    protected override void OnSpawn()
+    {
+        base.OnSpawn(); Visible = Animating = false; Invincible = true;
+        CheckTouchingEntities = CheckCollisionWithWorld = CheckCollisionWithSolidSprites = false;
+        owner = Engine.Entities.GetReferenceTo(Engine.Player);
+        control = new((int)Sequence, Engine.InspectX3ArmorCapsule(Part, Enhanced));
+        initializedFrame = Engine.FrameCounter; forcedHeld = forcedPressed = Keys.NONE;
+        Advance();
+    }
+    protected override void OnThink()
+    {
+        base.OnThink();
+        if (!Engine.Paused && Engine.FrameCounter != initializedFrame) Advance();
+    }
+    private void Advance()
+    {
+        Player player = owner;
+        if (playerOwned && (player == null || !player.Alive || player.MarkedToRemove || player.Dying))
+        { Kill(); return; }
+        if (player == null) { owner = Engine.Entities.GetReferenceTo(Engine.Player); player = owner; }
+        bool suppressed = player == null || !player.Alive || player.MarkedToRemove || player.Dying ||
+            player.PlayerSpawning || player.NoClip || player.IsCaptured || player.MountedVehicle != null;
+        bool Contact(int y, int halfWidth, int halfHeight)
+        {
+            if (suppressed) return false;
+            //04:CC5C accepts touching edges, using integer actor/hurtbox centers.
+            var hitbox = player.Hitbox;
+            return System.Math.Abs((double)(Origin.X.Floor() - hitbox.Center.X.Floor())) <= halfWidth + (double)hitbox.Width / 2 &&
+                System.Math.Abs((double)(Origin.Y.Floor() + y - hitbox.Center.Y.Floor())) <= halfHeight + (double)hitbox.Height / 2;
+        }
+        var reserved = new List<X3ArmorCapsuleParticleEffect>(4);
+        bool AllocateParticle()
+        {
+            if (!Engine.Entities.TryCreate<X3ArmorCapsuleParticleEffect>(out var result, new { Enhanced })) return false;
+            reserved.Add(result.Target); return true;
+        }
+        var step = control.Advance(new(InteractionSuppressed: suppressed, OuterContact: Contact(8, 34, 27),
+            InnerContact: Contact(10, 2, 20), CameraSettled: !CameraTarget.HasValue || Engine.Camera.LeftTop == CameraTarget.Value,
+            OverlayInAcquisition: overlay?.Target?.AcquisitionAnimationActive == true), AllocateParticle, Engine.RNG.NextValue);
+        if (step.Remove) { Kill(); return; }
+        Visible = step.Draw;
+        if (step.Draw) { SetCurrentAnimationByName("Original", step.Image); Animating = false; }
+        if (step.Requests.HasFlag(X3ArmorCapsuleWorldControl.Request.InitializeBody)) CreateSolids();
+        if (step.Requests.HasFlag(X3ArmorCapsuleWorldControl.Request.EnterScene)) EnterCamera();
+        if (step.Requests.HasFlag(X3ArmorCapsuleWorldControl.Request.CreateHologram)) CreateHologram(player);
+        if (step.Requests.HasFlag(X3ArmorCapsuleWorldControl.Request.CapturePlayer))
+        {
+            LockPlayer(player); captured = true; player.Static = true; player.StopMoving();
+            player.Origin = (Origin.X.Floor(), player.Origin.Y); player.SetStandState();
+        }
+        if (step.Acquisition is { } acquisition) ApplyAcquisition(player, acquisition, reserved);
+        if (step.Requests.HasFlag(X3ArmorCapsuleWorldControl.Request.CompleteAcquisition)) ReleaseScene();
+        if (step.SoundCommand is { } sound)
+            Engine.PlayNativeSound(OriginalGame.X3, sound, "Armor capsule body", GetType().FullName);
+        SyncSolids((step.AnimationFlags & 8) != 0);
+        if (step.Requests != 0 || step.Acquisition.HasValue || step.AudioControlCommand.HasValue)
+            NativeRequest?.Invoke(this, step);
+    }
+    private void ApplyAcquisition(Player player, X3ArmorCapsuleAcquisitionControl.Update step,
+        List<X3ArmorCapsuleParticleEffect> reserved)
+    {
+        for (int i = 0; i < step.Particles.Count; i++)
+        {
+            var data = step.Particles[i]; var child = reserved[i];
+            child.Origin = Origin.RoundToFloor() + new Vector(data.OffsetX, data.OffsetY);
+            child.Direction = Direction; child.Layer = Layer; child.GrowthStage = data.GrowthStage; child.Spawn();
+        }
+        if (step.SoundCommand is { } sound)
+            Engine.PlayNativeSound(OriginalGame.X3, sound, "Armor capsule acquisition", GetType().FullName);
+        if (step.ForcedHeld is { } held) { forcedHeld = held; forcedPressed = step.Pressed; }
+        switch (step.Boundary)
+        {
+            case X3ArmorCapsuleAcquisitionControl.Boundary.CreateIncomingOverlay: CreateOverlay(player, false); break;
+            case X3ArmorCapsuleAcquisitionControl.Boundary.CreateOutgoingOverlay: CreateOverlay(player, true); break;
+            case X3ArmorCapsuleAcquisitionControl.Boundary.BeginWalkout:
+                player.Static = savedStatic; player.InputLocked = false; captured = false; player.SetStandState(); break;
+        }
+    }
+    private void CreateOverlay(Player player, bool outbound)
+    {
+        if (!Engine.Entities.TryCreate<X3ArmorCapsuleOverlayEffect>(out var result,
+            new { PlayerOwner = player, Part, Enhanced, Outbound = outbound })) return;
+        overlay = result; result.Target.Spawn();
+    }
+    private void EnterCamera()
+    {
+        savedCameraBounds = Engine.CameraConstraintsBox;
+        savedCameraFocus = Engine.Entities.GetReferenceTo(Engine.Camera.FocusOn); cameraOwned = true;
+        if (CameraTarget is { } target)
+        {
+            Engine.CameraConstraintsBox = new Box(target.X, target.Y, Engine.Camera.Width, Engine.Camera.Height);
+            Engine.Camera.MoveToLeftTop(target);
+        }
+    }
+    private void LockPlayer(Player player)
+    {
+        if (playerOwned) return;
+        owner = Engine.Entities.GetReferenceTo(player);
+        savedInputLocked = player.InputLocked; savedStatic = player.Static; savedInvincible = player.Invincible;
+        playerOwned = true; player.InputLocked = true; player.Invincible = true;
+        player.CancelBusterCharge(); player.StopMoving();
+    }
+    private void CreateHologram(Player player)
+    {
+        if (!Engine.Entities.TryCreate<X3ArmorCapsuleHologramEffect>(out var result, new
+        { Stage = (int)Sequence, Admission = control.Snapshot.Admission, PlayerOwner = player,
+            Origin = Origin.RoundToFloor() + new Vector(0, 10), Direction, Layer })) return;
+        LockPlayer(player); hologram = result;
+        result.Target.NativeRequest += OnHologramRequest; result.Target.Spawn();
+    }
+    private void OnHologramRequest(X3ArmorCapsuleHologramEffect source, X3ArmorCapsuleHologramControl.Update step)
+    {
+        var hud = dialogue?.Target;
+        if (hud is { MarkedToRemove: true } || hud is { Alive: false, Spawning: false }) hud = null;
+        if (step.SetContinuation is { } flag)
+        { continuation = flag; if (hud != null) hud.ContinuationPending = flag; }
+        if (step.DialogueMessage is { } message)
+        {
+            if (hud == null)
+            {
+                if (Engine.Entities.TryCreate<X3CapsuleDialogueHUD>(out var result,
+                    new { InitialMessageId = message, ContinuationPending = continuation }))
+                { dialogue = result; hud = result.Target; hud.Spawn(); }
+            }
+            else hud.OpenMessage(message);
+            source.DialogueSource = hud;
+        }
+        if (step.RestorePlayerAndCamera && !captured) ReleaseScene();
+    }
+    private void ReleaseScene()
+    {
+        Player player = owner;
+        if (playerOwned && player != null)
+        { player.InputLocked = savedInputLocked; player.Static = savedStatic; player.Invincible = savedInvincible; }
+        playerOwned = captured = false; forcedHeld = forcedPressed = Keys.NONE;
+        if (!cameraOwned) return;
+        Engine.CameraConstraintsBox = savedCameraBounds; Engine.Camera.FocusOn = savedCameraFocus?.Target;
+        cameraOwned = false;
+    }
+    public void ReadPhysicalInput(Player player, Keys physical) { }
+    public PlayerInputOverlay GetInputOverlay(Player player) => playerOwned && ReferenceEquals(player, owner?.Target)
+        ? new(forcedHeld, forcedPressed, ReplaceInput: true) : default;
+
+    private void CreateSolids()
+    {
+        //86:CC96/CC9A and CC9E/CCA2. Engine compound solids provide functional
+        //ground/ceiling contact; the original helper's bounded displacement and
+        //expanded04:CA30 side flags still need their native physics adapter.
+        foreach (bool upper in new[] { true, false })
+            if (Engine.Entities.TryCreate<X3CapsuleSolid>(out var result, new { Origin, Parent = this }))
+            { if (upper) ceiling = result; else floor = result; result.Target.Spawn(); }
+        SyncSolids(false);
+    }
+    private void SyncSolids(bool open)
+    {
+        if (ceiling?.Target is { } upper) upper.Bounds = new Box(-25, -45, 50, 30);
+        if (floor?.Target is { } lower) lower.Bounds = open ? new Box(-18, 28, 36, 20) : new Box(-18, -18, 36, 64);
+    }
+    protected override void OnDeath()
+    {
+        ReleaseScene(); hologram?.Target?.Kill(); dialogue?.Target?.Kill();
+        overlay?.Target?.Kill(); ceiling?.Target?.Kill(); floor?.Target?.Kill(); base.OnDeath();
+    }
+    protected override void DoPhysics() { }
+    protected override Box GetHitbox() => new(-33, -45, 66, 93);
+    protected override Box GetCollisionBox() => Box.EMPTY_BOX;
+}
+
+/// <summary>Non-rendering collision component for the capsule's two solid regions.</summary>
+public sealed class X3CapsuleSolid : Sprite
+{
+    [Precache] internal static void Precache() { }
+    public Box Bounds
+    {
+        get;
+        set { field = value; UpdatePartition(true); }
+    }
+    protected override void OnCreateResources() { }
+    protected override void OnCreate()
+    { base.OnCreate(); SpawnOnNear = Respawnable = KillOnOffscreen = false; }
+    protected override void OnSpawn()
+    {
+        base.OnSpawn(); Visible = false; Static = true; Invincible = true;
+        CheckCollisionWithWorld = CheckCollisionWithSolidSprites = false;
+        CheckTouchingEntities = true; CollisionData = CollisionData.SOLID;
+    }
+    protected override void DoPhysics() { }
+    protected override Box GetHitbox() => Bounds;
+    protected override Box GetCollisionBox() => Bounds;
+}

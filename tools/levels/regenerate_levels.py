@@ -14,6 +14,7 @@ from pathlib import Path
 import subprocess
 import tempfile
 import zipfile
+import generated_sources
 
 ROOT = Path(__file__).resolve().parents[2]
 CONFIG = Path(__file__).with_name("native-levels.json")
@@ -57,9 +58,29 @@ def validate_identity(entries, game, stage):
     # Reviewed actors expose semantic properties; raw records remain in events/native.json.
     entities = json.loads(entries["entities/entities.json"])
     for entity in entities:
-        if entity["ClassName"] in ("enemy_gunvolt", "enemy_aclanda"):
+        if entity["ClassName"] in ("enemy_gunvolt", "enemy_aclanda", "func_capsule_x3"):
             if any(k.lower() in ("id", "subid", "subtype") for k in entity["Properties"]):
                 raise ValueError("Reviewed placement leaked packed native fields")
+    if game == "X3" and 1 <= stage <= 8 and "events/native.json" in entries:
+        native = json.loads(entries["events/native.json"])
+        expected_count = sum(e["type"] == 3 and e["id"] == 0x4D for e in native)
+        capsules = [e["Properties"] for e in entities if e["ClassName"] == "func_capsule_x3"]
+        if len(capsules) != expected_count:
+            raise ValueError("Ordinary X3 capsule count disagrees with native events")
+        if capsules:
+            receipt = json.loads((ROOT / "docs/parity/x3-capsule-world-source.json").read_text())
+            source = next(s for s in receipt["stages"] if s["stage"] == stage)
+            for properties in capsules:
+                expected_sequence = source["part"] + ("Chip" if source["enhanced"] else "")
+                origin = properties["origin"]
+                if properties["Sequence"] != expected_sequence or (int(float(origin["x"])), int(float(origin["y"]))) != (source["x"], source["y"]):
+                    raise ValueError("Ordinary X3 capsule sequence/origin disagrees with source tables")
+                camera = properties.get("CameraTarget")
+                if source["cameraX"] == 0:
+                    if camera is not None:
+                        raise ValueError("Ordinary X3 capsule unexpectedly changes camera bounds")
+                elif camera is None or (int(float(camera["x"])), int(float(camera["y"]))) != (source["cameraX"], source["cameraY"]):
+                    raise ValueError("Ordinary X3 capsule camera target disagrees with source tables")
     reviewed = {"X1": (41, "enemy_gunvolt", "KillOnOffscreen", 128), "X2": (91, "enemy_aclanda", "FacesRight", 64)}
     if game in reviewed and "events/native.json" in entries:
         native_id, classname, property_name, mask = reviewed[game]
@@ -84,12 +105,15 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--rom-root", type=Path, default=ROOT / "XSharp/Assets/ROMs")
     parser.add_argument("--output", type=Path, default=ROOT / "XSharp.LevelSandbox/Assets/Levels")
+    parser.add_argument("--editable-output", type=Path,
+                        help="Generated .xproject snapshots (default: sibling LevelSources directory)")
     parser.add_argument("--game", choices=["X1", "X2", "X3"], action="append")
     parser.add_argument("--stage", type=int, action="append", help="Optional stage filter, applied to each selected game")
     parser.add_argument("--no-build", action="store_true")
     parser.add_argument("--check", action="store_true", help="Extract and validate; report stale output without replacing it")
     args = parser.parse_args()
     config = json.loads(CONFIG.read_text())
+    editable_output = (args.editable_output or args.output.resolve().parent / "LevelSources").resolve()
     games = args.game or list(config["games"])
     selection = []
     for game in dict.fromkeys(games):
@@ -110,10 +134,16 @@ def main():
     if not importer.is_file():
         # The assembly is named XSharp.LevelImporter by the project.
         importer = ROOT / "ROMExporter/bin/Debug/net9.0/XSharp.LevelImporter.dll"
+    converter_hash = hashlib.sha256()
+    for assembly in sorted(importer.parent.glob("*.dll")):
+        converter_hash.update(assembly.name.encode("utf-8"))
+        converter_hash.update(assembly.read_bytes())
+    converter = converter_hash.hexdigest()
     stale = []
     with tempfile.TemporaryDirectory(prefix="xsharp-level-regeneration-") as temporary:
         work = Path(temporary)
         generated = []
+        sources = []
         for game, stage, rom in selection:
             identity = f"{game}/{stage:02}"
             package = work / f"{game}-{stage:02}.xlevel"
@@ -125,12 +155,25 @@ def main():
             write_package(package, entries)
             # Validate the final hook output through the engine package reader too.
             run(["dotnet", str(importer), "--package", str(package), "--format", "runtime", "--output", str(work / "validated.xlevel")])
+            # Convert the FINAL hooked package, so scripts, I/O, semantic entity
+            # properties and snapshots agree in the runtime and editable products.
+            source = work / "sources" / game / f"{stage:02}"
+            project = source / f"{stage:02}.xproject"
+            run(["dotnet", str(importer), "--package", str(package), "--format", "editable", "--output", str(project)])
+            run(["dotnet", str(importer), "--project", str(project), "--output", str(work / "source-validated.xlevel")])
+            sources.append(generated_sources.prepare(source, editable_output / game / f"{stage:02}", editable_output, package, converter))
             targets = [args.output.resolve() / game / f"{stage:02}.xlevel"]
             if args.output.resolve() == (ROOT / "XSharp.LevelSandbox/Assets/Levels").resolve():
                 targets += [ROOT / path for path in config.get("aliases", {}).get(identity, [])]
             generated.extend((package, target) for target in targets)
             print(f"Validated {identity}", flush=True)
         # No destination changes until every selected extraction/hook/validation succeeded.
+        for plan in sources:
+            if plan["changed"]:
+                stale.append(str(plan["target"]))
+        if not args.check:
+            for plan in sources:
+                generated_sources.publish(plan)
         for package, target in generated:
             data = package.read_bytes()
             if target.is_file() and target.read_bytes() == data:

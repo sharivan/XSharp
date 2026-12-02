@@ -43,6 +43,22 @@ class RegenerationTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "approach gate"):
             tool.validate_identity(entries, "X1", 8)
 
+    def test_x3_capsules_require_semantic_reward_position_and_camera(self):
+        entries = {"level.json": b'{"game":"X3","stageId":1,"id":"X3/01"}',
+                   "events/native.json": b'[{"type":3,"id":77,"subtype":0,"x":2496,"y":626}]'}
+        props = {"Sequence": "HelmetChip", "origin": {"x": 2496, "y": 626}, "CameraTarget": {"x": 2304, "y": 512}}
+        def write():
+            entries["entities/entities.json"] = json.dumps([{"ClassName": "func_capsule_x3", "Properties": props}]).encode()
+        write(); tool.validate_identity(entries, "X3", 1)
+        for key, replacement in [("Sequence", "Legs"), ("origin", {"x": 1, "y": 2}), ("CameraTarget", None)]:
+            previous = props[key]; props[key] = replacement; write()
+            with self.assertRaises(ValueError): tool.validate_identity(entries, "X3", 1)
+            props[key] = previous
+        props["subid"] = 0; write()
+        with self.assertRaises(ValueError): tool.validate_identity(entries, "X3", 1)
+        entries["entities/entities.json"] = b'[]'
+        with self.assertRaises(ValueError): tool.validate_identity(entries, "X3", 1)
+
     def test_penguin_hook_loads_authored_source_without_existing_package_and_is_idempotent(self):
         entries = self.entries()
         config = json.loads(tool.CONFIG.read_text())
@@ -89,6 +105,10 @@ class RegenerationTests(unittest.TestCase):
             target.write_bytes(b"existing")
             def run(command):
                 if "--rom" not in command:
+                    if "editable" in command:
+                        target = Path(command[command.index("--output") + 1])
+                        target.parent.mkdir(parents=True)
+                        target.write_text("{}")
                     return
                 stage = int(command[command.index("--stage") + 1])
                 if stage == 1:
@@ -101,6 +121,7 @@ class RegenerationTests(unittest.TestCase):
                     tool.main()
             self.assertEqual(b"existing", target.read_bytes())
             self.assertFalse((output / "X1/01.xlevel").exists())
+            self.assertFalse((root / "LevelSources").exists())
 
 
 if __name__ == "__main__":

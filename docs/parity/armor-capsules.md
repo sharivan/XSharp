@@ -619,3 +619,72 @@ visually inspected. The existing two-case `--capsule-dialogue` host also passes
 after the raw-input change. These remain component hosts: placement/admission,
 solid capsule contacts, player/camera ownership, native player poses, palette
 pulsing and complete original rendered-scene equivalence are unfinished.
+
+## Placed ordinary X3 capsules (2026-12-02)
+
+`ArmorCapsuleX3` now hosts the ported body/hologram/text/acquisition controllers
+as the authored entity `func_capsule_x3`. The importer translates the eight
+ordinary stage programs into a named `Sequence`, source-table `origin` and
+nullable `CameraTarget`. No packed event ID or subtype is exposed by the entity.
+The legacy X3 factory also delegates ordinary stages1..8 to this implementation.
+X1/X2 capsules and X3's Hyper Chip are still separate, unfinished programs.
+
+| Sequence | Source stage | Reward |
+| --- | --- | --- |
+| HelmetChip | 1 | Helmet enhancement |
+| Legs | 2 | Leg armor |
+| ArmsChip | 3 | Arm enhancement |
+| LegsChip | 4 | Leg enhancement |
+| Body | 5 | Body armor |
+| BodyChip | 6 | Body enhancement |
+| Helmet | 7 | Helmet armor |
+| Arms | 8 | Arm armor |
+
+The placed host checks GameManager admission, presents the opening, starts the
+hologram/dialogue, aligns the entering player, allocates the source-timed beam
+particles and incoming/outgoing reward overlays, then supplies the walkout input.
+The overlay's native reward marker commits equipment/inventory, not proximity
+or an arbitrary delay. Collected capsules remove themselves on subsequent spawn.
+Camera focus/bounds and the prior player input/static/invincible flags are retained
+and restored. Killing the owning capsule also releases its scene and children.
+The acquisition currently uses a static player adapter; the original special
+player action/pose controller has not been ported into that adapter yet.
+
+The two collision components use86:CC96/CC9A for closed geometry and CC9E/CCA2
+for open geometry: the upper region is50x30 at offset(-25,-45), and the lower
+region changes from36x64 at(-18,-18) to36x20 at(-18,28). These are functional
+engine compound solids. They do not yet reproduce04:BFAE's bounded per-update
+pushes or04:CA30's expanded side-contact flags. Keep this distinction from exact
+collision parity. Palette pulse resources, native music-control messages,
+post-acquisition stage hooks at13:C5BD, player poses, OAM priority/composition,
+scene-pool capacity/lag and native actor/task scheduling remain parity work.
+
+Named entity loading now applies properties before `Place` creates sprite
+resources, and honors `SpawnOnNear`, `Respawnable` and `SpawnOnlyOnDirection`.
+Using the default Legs factory before applying a pink sequence would retain a
+blue prepared sheet; both base/chip named placement tests cover this ordering.
+The package loader uses the typed schema rather than exposing a subtype factory
+for this entity. The exporter remains independent of the engine assembly.
+
+The muted `--capsule-world` host passes all eight accepted programs and a
+missing-part refusal. It checks actual dialogue, particles, reward/inventory,
+walkout, collected-capsule suppression, restoration of camera/player flags, no
+late assets and no runtime ROM. Full binary continuation crosses the hologram's
+instance callback into creation of the real text HUD, and also covers charge
+particles/RNG. The Arms walkout exposed a restored-forward-reference bug; see
+[the factory repair](../development/save-state-entity-references.md).
+
+`--capsule-native-placement` separately passes startup of all eight production X3
+packages and their named sequence/origin/palette/proximity metadata. It does
+not play through the original capsule rooms or establish rendered-scene parity.
+The full unit suite passes5373 cases with34 existing skips; the focused named
+placement/export/I/O group passes11 cases. The regeneration helpers pass17 cases.
+
+All eight modified X3 packages were regenerated from the supported ROM. The
+automatic pipeline now also converts each final hooked package to `.xproject`,
+recompiles it for validation, and publishes a protected local editable snapshot
+under `XSharp.LevelSandbox/Assets/LevelSources/X3/NN/NN.xproject`. Snapshot
+manifests preserve editor identities for unchanged inputs, detect converter
+updates and refuse overwritten authoring edits. These regenerable duplicate
+assets stay ignored; copy a directory elsewhere before editing. See
+[regeneration](../../tools/levels/README.md) for commands and `--check`.

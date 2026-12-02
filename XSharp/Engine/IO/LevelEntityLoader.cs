@@ -300,7 +300,13 @@ internal static class LevelEntityLoader
                         instance.TargetName = editorTarget;
                     if (outputIdentity.HasValue)
                         engine.EntityOutputs.RegisterEntity(outputIdentity.Value, instance);
-                    instance.Spawn();
+                    // Authored properties must be applied before a placed sprite
+                    // creates its resources. This also preserves its declared
+                    // proximity/respawn policy instead of spawning it offscreen.
+                    if (instance.SpawnOnNear)
+                        instance.Place(instance.Respawnable, instance.SpawnOnlyOnDirection);
+                    else
+                        instance.Spawn();
                 });
             }
             else
