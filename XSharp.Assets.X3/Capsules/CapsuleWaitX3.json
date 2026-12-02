@@ -1,0 +1,612 @@
+{
+  "Schema": 1,
+  "Game": "X3",
+  "RomSha1": "B226F7EC59283B05C1E276E2F433893F45027CAC",
+  "SpriteAssembly": 0,
+  "Palette": [
+    [
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      240,
+      240,
+      240,
+      255
+    ],
+    [
+      232,
+      224,
+      64,
+      255
+    ],
+    [
+      240,
+      64,
+      16,
+      255
+    ],
+    [
+      120,
+      216,
+      240,
+      255
+    ],
+    [
+      80,
+      160,
+      240,
+      255
+    ],
+    [
+      24,
+      88,
+      176,
+      255
+    ],
+    [
+      0,
+      128,
+      248,
+      255
+    ],
+    [
+      0,
+      64,
+      240,
+      255
+    ],
+    [
+      32,
+      48,
+      128,
+      255
+    ],
+    [
+      248,
+      176,
+      128,
+      255
+    ],
+    [
+      184,
+      96,
+      72,
+      255
+    ],
+    [
+      128,
+      64,
+      32,
+      255
+    ],
+    [
+      224,
+      224,
+      224,
+      255
+    ],
+    [
+      152,
+      152,
+      152,
+      255
+    ],
+    [
+      24,
+      24,
+      24,
+      255
+    ]
+  ],
+  "Frames": [
+    {
+      "Index": 0,
+      "Left": 0,
+      "Top": 0,
+      "Width": 35,
+      "Height": 40,
+      "Origin": [
+        16,
+        24
+      ],
+      "MissingTiles": []
+    },
+    {
+      "Index": 1,
+      "Left": 35,
+      "Top": 0,
+      "Width": 35,
+      "Height": 40,
+      "Origin": [
+        16,
+        24
+      ],
+      "MissingTiles": []
+    },
+    {
+      "Index": 2,
+      "Left": 70,
+      "Top": 0,
+      "Width": 24,
+      "Height": 8,
+      "Origin": [
+        9,
+        5
+      ],
+      "MissingTiles": []
+    },
+    {
+      "Index": 3,
+      "Left": 105,
+      "Top": 0,
+      "Width": 16,
+      "Height": 16,
+      "Origin": [
+        10,
+        11
+      ],
+      "MissingTiles": []
+    },
+    {
+      "Index": 4,
+      "Left": 140,
+      "Top": 0,
+      "Width": 34,
+      "Height": 16,
+      "Origin": [
+        16,
+        0
+      ],
+      "MissingTiles": []
+    },
+    {
+      "Index": 5,
+      "Left": 175,
+      "Top": 0,
+      "Width": 35,
+      "Height": 40,
+      "Origin": [
+        16,
+        24
+      ],
+      "MissingTiles": []
+    },
+    {
+      "Index": 6,
+      "Left": 210,
+      "Top": 0,
+      "Width": 35,
+      "Height": 40,
+      "Origin": [
+        16,
+        24
+      ],
+      "MissingTiles": []
+    },
+    {
+      "Index": 7,
+      "Left": 245,
+      "Top": 0,
+      "Width": 24,
+      "Height": 8,
+      "Origin": [
+        9,
+        5
+      ],
+      "MissingTiles": []
+    },
+    {
+      "Index": 8,
+      "Left": 0,
+      "Top": 48,
+      "Width": 16,
+      "Height": 16,
+      "Origin": [
+        10,
+        11
+      ],
+      "MissingTiles": []
+    },
+    {
+      "Index": 9,
+      "Left": 35,
+      "Top": 48,
+      "Width": 34,
+      "Height": 16,
+      "Origin": [
+        16,
+        0
+      ],
+      "MissingTiles": []
+    },
+    {
+      "Index": 10,
+      "Left": 70,
+      "Top": 48,
+      "Width": 35,
+      "Height": 40,
+      "Origin": [
+        16,
+        24
+      ],
+      "MissingTiles": []
+    },
+    {
+      "Index": 11,
+      "Left": 105,
+      "Top": 48,
+      "Width": 35,
+      "Height": 40,
+      "Origin": [
+        16,
+        24
+      ],
+      "MissingTiles": []
+    },
+    {
+      "Index": 12,
+      "Left": 140,
+      "Top": 48,
+      "Width": 24,
+      "Height": 8,
+      "Origin": [
+        9,
+        5
+      ],
+      "MissingTiles": []
+    },
+    {
+      "Index": 13,
+      "Left": 175,
+      "Top": 48,
+      "Width": 16,
+      "Height": 16,
+      "Origin": [
+        10,
+        11
+      ],
+      "MissingTiles": []
+    },
+    {
+      "Index": 14,
+      "Left": 210,
+      "Top": 48,
+      "Width": 34,
+      "Height": 16,
+      "Origin": [
+        16,
+        0
+      ],
+      "MissingTiles": []
+    },
+    {
+      "Index": 15,
+      "Left": 245,
+      "Top": 48,
+      "Width": 27,
+      "Height": 48,
+      "Origin": [
+        11,
+        24
+      ],
+      "MissingTiles": []
+    },
+    {
+      "Index": 16,
+      "Left": 0,
+      "Top": 96,
+      "Width": 27,
+      "Height": 48,
+      "Origin": [
+        11,
+        24
+      ],
+      "MissingTiles": []
+    },
+    {
+      "Index": 17,
+      "Left": 35,
+      "Top": 96,
+      "Width": 26,
+      "Height": 8,
+      "Origin": [
+        10,
+        10
+      ],
+      "MissingTiles": []
+    },
+    {
+      "Index": 18,
+      "Left": 70,
+      "Top": 96,
+      "Width": 16,
+      "Height": 24,
+      "Origin": [
+        7,
+        12
+      ],
+      "MissingTiles": []
+    },
+    {
+      "Index": 19,
+      "Left": 105,
+      "Top": 96,
+      "Width": 16,
+      "Height": 21,
+      "Origin": [
+        2,
+        -2
+      ],
+      "MissingTiles": []
+    }
+  ],
+  "Source": {
+    "Table": 380485,
+    "DescriptorBytes": 6,
+    "Images": [
+      0,
+      1,
+      2,
+      27
+    ],
+    "Layers": [
+      {
+        "Frame": 0,
+        "Image": 0,
+        "Layer": "Base",
+        "SpriteAssembly": 0,
+        "AssemblyAddress": 899370
+      },
+      {
+        "Frame": 1,
+        "Image": 0,
+        "Layer": "Helmet",
+        "SpriteAssembly": 24,
+        "AssemblyAddress": 917206
+      },
+      {
+        "Frame": 2,
+        "Image": 0,
+        "Layer": "Arms",
+        "SpriteAssembly": 93,
+        "AssemblyAddress": 1085444
+      },
+      {
+        "Frame": 3,
+        "Image": 0,
+        "Layer": "Body",
+        "SpriteAssembly": 94,
+        "AssemblyAddress": 1022240
+      },
+      {
+        "Frame": 4,
+        "Image": 0,
+        "Layer": "Legs",
+        "SpriteAssembly": 95,
+        "AssemblyAddress": 1022979
+      },
+      {
+        "Frame": 5,
+        "Image": 1,
+        "Layer": "Base",
+        "SpriteAssembly": 0,
+        "AssemblyAddress": 899403
+      },
+      {
+        "Frame": 6,
+        "Image": 1,
+        "Layer": "Helmet",
+        "SpriteAssembly": 24,
+        "AssemblyAddress": 917243
+      },
+      {
+        "Frame": 7,
+        "Image": 1,
+        "Layer": "Arms",
+        "SpriteAssembly": 93,
+        "AssemblyAddress": 1085453
+      },
+      {
+        "Frame": 8,
+        "Image": 1,
+        "Layer": "Body",
+        "SpriteAssembly": 94,
+        "AssemblyAddress": 1022240
+      },
+      {
+        "Frame": 9,
+        "Image": 1,
+        "Layer": "Legs",
+        "SpriteAssembly": 95,
+        "AssemblyAddress": 1022979
+      },
+      {
+        "Frame": 10,
+        "Image": 2,
+        "Layer": "Base",
+        "SpriteAssembly": 0,
+        "AssemblyAddress": 899440
+      },
+      {
+        "Frame": 11,
+        "Image": 2,
+        "Layer": "Helmet",
+        "SpriteAssembly": 24,
+        "AssemblyAddress": 917284
+      },
+      {
+        "Frame": 12,
+        "Image": 2,
+        "Layer": "Arms",
+        "SpriteAssembly": 93,
+        "AssemblyAddress": 1085444
+      },
+      {
+        "Frame": 13,
+        "Image": 2,
+        "Layer": "Body",
+        "SpriteAssembly": 94,
+        "AssemblyAddress": 1022240
+      },
+      {
+        "Frame": 14,
+        "Image": 2,
+        "Layer": "Legs",
+        "SpriteAssembly": 95,
+        "AssemblyAddress": 1022979
+      },
+      {
+        "Frame": 15,
+        "Image": 27,
+        "Layer": "Base",
+        "SpriteAssembly": 0,
+        "AssemblyAddress": 900221
+      },
+      {
+        "Frame": 16,
+        "Image": 27,
+        "Layer": "Helmet",
+        "SpriteAssembly": 24,
+        "AssemblyAddress": 950898
+      },
+      {
+        "Frame": 17,
+        "Image": 27,
+        "Layer": "Arms",
+        "SpriteAssembly": 93,
+        "AssemblyAddress": 1021702
+      },
+      {
+        "Frame": 18,
+        "Image": 27,
+        "Layer": "Body",
+        "SpriteAssembly": 94,
+        "AssemblyAddress": 1086563
+      },
+      {
+        "Frame": 19,
+        "Image": 27,
+        "Layer": "Legs",
+        "SpriteAssembly": 95,
+        "AssemblyAddress": 1023004
+      }
+    ],
+    "Poses": [
+      {
+        "Image": 0,
+        "InheritedImage": null,
+        "Uploads": [
+          {
+            "Address": 380686,
+            "Source": 2981888,
+            "ByteCount": 512,
+            "DestinationWord": 24576,
+            "Sha256": "6089158E6A0B0D94D774E259B5595D3B386FFF252C639A4DB3E3EF0902D175A4"
+          },
+          {
+            "Address": 380692,
+            "Source": 2982400,
+            "ByteCount": 512,
+            "DestinationWord": 24832,
+            "Sha256": "2C898D836FBFA50E13A2620E352E84DF95E652DAD4F3B9F118797EAC43497C65"
+          },
+          {
+            "Address": 380698,
+            "Source": 2982912,
+            "ByteCount": 32,
+            "DestinationWord": 25088,
+            "Sha256": "EF84886F2B464635B149EDF6E80FB1105F24CB7DF22220DC07BA516AD9DE9411"
+          }
+        ]
+      },
+      {
+        "Image": 1,
+        "InheritedImage": null,
+        "Uploads": [
+          {
+            "Address": 380686,
+            "Source": 2981888,
+            "ByteCount": 512,
+            "DestinationWord": 24576,
+            "Sha256": "6089158E6A0B0D94D774E259B5595D3B386FFF252C639A4DB3E3EF0902D175A4"
+          },
+          {
+            "Address": 380692,
+            "Source": 2982400,
+            "ByteCount": 512,
+            "DestinationWord": 24832,
+            "Sha256": "2C898D836FBFA50E13A2620E352E84DF95E652DAD4F3B9F118797EAC43497C65"
+          },
+          {
+            "Address": 380698,
+            "Source": 2982912,
+            "ByteCount": 32,
+            "DestinationWord": 25088,
+            "Sha256": "EF84886F2B464635B149EDF6E80FB1105F24CB7DF22220DC07BA516AD9DE9411"
+          }
+        ]
+      },
+      {
+        "Image": 2,
+        "InheritedImage": 0,
+        "Uploads": [
+          {
+            "Address": 380686,
+            "Source": 2981888,
+            "ByteCount": 512,
+            "DestinationWord": 24576,
+            "Sha256": "6089158E6A0B0D94D774E259B5595D3B386FFF252C639A4DB3E3EF0902D175A4"
+          },
+          {
+            "Address": 380692,
+            "Source": 2982400,
+            "ByteCount": 512,
+            "DestinationWord": 24832,
+            "Sha256": "2C898D836FBFA50E13A2620E352E84DF95E652DAD4F3B9F118797EAC43497C65"
+          },
+          {
+            "Address": 380698,
+            "Source": 2982912,
+            "ByteCount": 32,
+            "DestinationWord": 25088,
+            "Sha256": "EF84886F2B464635B149EDF6E80FB1105F24CB7DF22220DC07BA516AD9DE9411"
+          }
+        ]
+      },
+      {
+        "Image": 27,
+        "InheritedImage": null,
+        "Uploads": [
+          {
+            "Address": 381058,
+            "Source": 3007104,
+            "ByteCount": 512,
+            "DestinationWord": 24576,
+            "Sha256": "E176B469687163236102D5230AC9042D9E2D2952A7AB7B8F9C065E6E756BDA72"
+          },
+          {
+            "Address": 381064,
+            "Source": 3007616,
+            "ByteCount": 512,
+            "DestinationWord": 24832,
+            "Sha256": "3AB49EC6B3A942B021FE8FA537F77F7119EEDA22F954C293BDD866D944777D2A"
+          },
+          {
+            "Address": 381070,
+            "Source": 3008128,
+            "ByteCount": 160,
+            "DestinationWord": 25088,
+            "Sha256": "5D79B1E63F150D4DD2FDFB90A7F2FC29646D41800752C80A2EE877A7D9558063"
+          }
+        ]
+      }
+    ],
+    "PngSha256": "53583EA2E49D7F2DFBB9DB2DD16E768AF4AE33C936D86F9AADC95C9B4B377C49"
+  },
+  "IndexEncoding": "Player.PALETTE carriers; X3 native white1/13 maps to13/1.",
+  "Facing": "Right-facing native attributes40 mirrored into the engine atlas convention.",
+  "Scope": "Ordinary idle/blink/air wait geometry and raw tiles. Timing and rendered-game equivalence are separate."
+}

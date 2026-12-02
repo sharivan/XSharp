@@ -42,7 +42,7 @@ internal static class Program
                 PrepareCapsuleHologram = args.Contains("--capsule-hologram") || args.Contains("--capsule-dialogue"),
                 PrepareCapsuleDialogue = args.Contains("--capsule-dialogue"),
                 PrepareCapsuleParticle = args.Contains("--capsule-particle"),
-                PrepareCapsuleWorld = args.Contains("--capsule-world") || args.Contains("--capsule-solid-contacts")
+                PrepareCapsuleWorld = args.Contains("--capsule-world") || args.Contains("--capsule-solid-contacts") || args.Contains("--capsule-wait-art")
             };
             bool nativeMenuSmoke = args.Contains("--native-pause-x1") || args.Contains("--native-pause-x2") || args.Contains("--native-pause-x3");
             var nativeMenuGame = args.Contains("--native-pause-x1") ? XSharp.Engine.Content.OriginalGame.X1 : args.Contains("--native-pause-x3") ? XSharp.Engine.Content.OriginalGame.X3 : XSharp.Engine.Content.OriginalGame.X2;
@@ -131,6 +131,8 @@ internal static class Program
                 return X3CapsuleParticleSmoke.Run(engine, capturePath);
             if (args.Contains("--capsule-solid-contacts"))
                 return X3CapsuleContactSmoke.Run(engine, keys => ((ScriptedLevelEngine)engine).Input = keys);
+            if (args.Contains("--capsule-wait-art"))
+                return CapsuleWaitArtSmoke.Run(engine);
             if (args.Contains("--capsule-world"))
                 return X3CapsuleWorldSmoke.Run(engine, capturePath,
                     args.FirstOrDefault(a => a.StartsWith("--capsule-world-sequence=")) is { } sequence
@@ -139,7 +141,7 @@ internal static class Program
                     args.Contains("--capsule-world-refuse"), args.Contains("--capsule-mixed-armor"),
                     args.FirstOrDefault(a => a.StartsWith("--capsule-entry-vy=")) is { } entryVelocity
                         ? double.Parse(entryVelocity.Split('=', 2)[1], System.Globalization.CultureInfo.InvariantCulture) : null,
-                    args.Contains("--capsule-capture-entry"));
+                    args.Contains("--capsule-capture-entry"), args.Contains("--capsule-capture-wait"), args.Contains("--capsule-face-left"));
             if (args.Contains("--capsule-native-placement"))
                 return X3CapsuleWorldSmoke.ValidateNativePlacement(engine);
             if (args.Contains("--lift-thrusters"))

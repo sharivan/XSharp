@@ -45,12 +45,13 @@ internal static class X3CapsuleWorldSmoke
         return 0;
     }
     internal static int Run(BaseEngine engine, string? capture, X3CapsuleSequence sequence, bool refuse,
-        bool mixed = false, double? entryVelocity = null, bool captureEntry = false)
+        bool mixed = false, double? entryVelocity = null, bool captureEntry = false, bool captureWait = false, bool faceLeft = false)
     {
         void Mute() { for (int i = 0; i < 8; i++) if (engine.GetSoundChannelByIndex(i) is NAudioSoundChannel channel) channel.Muted = true; }
         int Cached(string name) => ((System.Collections.ICollection)typeof(BaseEngine).GetField(name,
             BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(engine)!).Count;
         Mute(); var player = engine.Player; player.NoClip = false; player.InputLocked = true;
+        if (faceLeft) player.Direction = Direction.LEFT;
         var binding = new X3ArmorCapsuleWorldControl((int)sequence);
         Require(!refuse || binding.Enhanced, "Only chip capsules have a missing-part refusal.");
         engine.EquipArmor(binding.Part, binding.Enhanced && !refuse ? new(OriginalGame.X3) : null);
@@ -94,6 +95,7 @@ internal static class X3CapsuleWorldSmoke
         bool airborneEntry = false, settledDuringAcquisition = false, settlingSaved = false;
         bool capturedPose = false;
         bool waitSaved = false;
+        var waitImages = new HashSet<byte>();
         var waitPhases = new HashSet<X3PlayerWaitControl.Phase>();
         int stationaryWaitUpdates = 0, waitInitializations = 0, waitReleases = 0;
         void Step()
@@ -104,6 +106,17 @@ internal static class X3CapsuleWorldSmoke
             if (priorWait is { } before) waitPhases.Add(before.Phase);
             BaseEngine.RunSingleFrame();
             if (capsule.WaitState is { } after) waitPhases.Add(after.Phase);
+            if (!capsule.Acquiring && capsule.WaitState is { Phase: X3PlayerWaitControl.Phase.Air or X3PlayerWaitControl.Phase.Grounded or X3PlayerWaitControl.Phase.Reinitialize })
+            {
+                // Reading the accepted simulation image never advances it.
+                byte image = capsule.WaitImage ?? throw new InvalidOperationException("Missing active wait image.");
+                var pose = capsule.GetPlayerPose(player) ?? throw new InvalidOperationException("Native wait has no prepared player presentation.");
+                int offset = image switch { 0 => 0, 1 => 5, 2 => 10, 27 => 15, _ => throw new InvalidOperationException("Unexpected ordinary wait image.") };
+                Require(pose.Base == offset + (engine.PlayerArmorEquipment.Helmet != null ? 1 : 0), "Wait presentation ignored its source image.");
+                if (mixed) Require(pose.Sheet == "X1/Capsule/CapsuleWaitX1" && pose.ArmsSheet == "X2/Capsule/CapsuleWaitX2" &&
+                    pose.BodySheet == "X1/Capsule/CapsuleWaitX1", "Wait presentation replaced mixed source layers.");
+                waitImages.Add(image);
+            }
             if (priorWait?.Phase == X3PlayerWaitControl.Phase.Pending && capsule.WaitState is { Phase: X3PlayerWaitControl.Phase.Air or X3PlayerWaitControl.Phase.Grounded } initialized)
             {
                 Require(player.RequestedPhysicsOrigin == priorOrigin, "Wait initialization moved the player before its motion update.");
@@ -124,7 +137,7 @@ internal static class X3CapsuleWorldSmoke
                 waitReleases++;
             }
             crystalVisible |= engine.Entities.OfType<X3CapsuleCrystalEffect>().Any(e => e.Visible && e.Alive && !e.MarkedToRemove);
-            bool poseReady = captureEntry
+            bool poseReady = captureWait ? capsule.WaitState is { Phase: X3PlayerWaitControl.Phase.Grounded, Entry: 2 } : captureEntry
                 ? capsule.ControlState?.Acquisition is { Phase: X3ArmorCapsuleAcquisitionControl.Phase.Charge, Remaining: 220 }
                 : engine.Entities.OfType<X3CapsuleCrystalEffect>().Any(e => e.Visible && e.Alive && !e.MarkedToRemove);
             if (capture != null && !capturedPose && poseReady)
@@ -263,6 +276,7 @@ internal static class X3CapsuleWorldSmoke
         Require(hologramSaved, "World capsule skipped hologram callback continuation.");
         Require(waitSaved && waitInitializations > 0 && stationaryWaitUpdates > 0 && waitReleases > 0,
             "World capsule did not exercise wait initialization, grounded motion, release and state continuation.");
+        Require(new byte[] { 0, 1, 2, 27 }.All(waitImages.Contains), "World wait skipped idle, blink or air presentation.");
         Require(themeLooping, "World capsule never started its looping dialogue theme.");
         Require(refuse || celebrated && crystalVisible && celebrationSaved, "Capsule skipped celebration/crystal/continuation.");
         Require(refuse || entered && particle && saved, "World capsule skipped entry, particles or full-state continuation.");
@@ -278,7 +292,7 @@ internal static class X3CapsuleWorldSmoke
         Require(!capsule.PlayerControlled && player.InputLocked, "World capsule did not restore the original player input lock.");
         Require(engine.CameraConstraintsBox == oldBounds, "World capsule changed stage camera bounds.");
         Require(sheets == Cached("spriteSheets") && sounds == Cached("precachedSounds") && palettes == Cached("precachedPalettes"), "World capsule loaded late assets.");
-        Require(!captureEntry || capture == null || capturedPose, "The beam entry pose was not captured.");
+        Require(!(captureEntry || captureWait) || capture == null || capturedPose, "The selected entry/wait pose was not captured.");
         if (capture != null && !capturedPose)
         {
             using var target = ((DX9Engine)engine).Device.GetRenderTarget(0);
@@ -291,6 +305,7 @@ internal static class X3CapsuleWorldSmoke
         Require(engine.ROMPath == null, "World capsule acquired a runtime ROM dependency.");
         Console.WriteLine(JsonSerializer.Serialize(new { worldX3Capsule = true, sequence = sequence.ToString(), refusal = refuse, dialogue = true,
             waitInitializations, stationaryWaitUpdates, waitReleases, waitContinuation = waitSaved,
+            waitImages, nativeWaitPresentation = true, faceLeft,
             waitPhases = waitPhases.Select(p => p.ToString()),
             particles = particle, reward = !refuse, binaryStateAndRngContinuation = saved, hologramCallbackContinuation = hologramSaved,
             collectedCapsuleHidden = !refuse,
@@ -299,7 +314,7 @@ internal static class X3CapsuleWorldSmoke
             crystal = crystalVisible, celebrationContinuation = celebrationSaved, loopingTheme = themeLooping,
             noLateAssets = true, noRom = true, muted = true,
             physicsProfile = player.Physics.Name,
-            scope = "Functional placed capsule with source-derived wait motion, ordered solid contacts, trilogy celebration layers, X3 crystal and looping theme; exact wait rendering, general sweep/scheduling parity, alternate-idle global mapping, auxiliary bank and high audio controls remain pending." }));
+            scope = "Functional placed capsule with native wait image/layer selection and source-derived motion, ordered solid contacts, celebration and looping theme; original PPU/scheduling equivalence, general sweeps, auxiliary bank and high audio controls remain pending." }));
         return 0;
     }
 }

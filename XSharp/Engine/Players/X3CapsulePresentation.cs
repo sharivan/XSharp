@@ -41,6 +41,23 @@ internal static class X3CapsulePresentation
     internal const string HologramKey = "X3/Capsule/" + HologramName;
     internal const string PlayerKey = "X3/Capsule/ArmorCapsulePlayerX3";
     internal const string CrystalKey = "X3/Capsule/ArmorCapsuleCrystalX3";
+    internal static string WaitKeyFor(OriginalGame game) => $"{game}/Capsule/CapsuleWait{game}";
+    internal static Entities.PlayerPoseOverlay? SelectWaitPose(ArmorLoadout equipment, byte image,
+        OriginalGame baseGame, Func<string, bool> prepared)
+    {
+        int offset = image switch { 0 => 0, 1 => 5, 2 => 10, 27 => 15, _ => -1 };
+        if (offset < 0 || !prepared(WaitKeyFor(equipment.Helmet?.Game ?? baseGame))) return null;
+        foreach (var slot in new[] { ArmorParts.Arms, ArmorParts.Body, ArmorParts.Legs })
+            if (equipment.Get(slot) is { } part && !prepared(WaitKeyFor(part.Game))) return null;
+        return new Entities.PlayerPoseOverlay(WaitKeyFor(equipment.Helmet?.Game ?? baseGame), offset + (equipment.Helmet != null ? 1 : 0),
+            equipment.Arms != null ? offset + 2 : null, equipment.Legs != null ? offset + 4 : null,
+            equipment.Body != null ? offset + 3 : null)
+        {
+            ArmsSheet = equipment.Arms is { } arms ? WaitKeyFor(arms.Game) : null,
+            LegsSheet = equipment.Legs is { } legs ? WaitKeyFor(legs.Game) : null,
+            BodySheet = equipment.Body is { } body ? WaitKeyFor(body.Game) : null
+        };
+    }
     internal static string PlayerKeyFor(OriginalGame game) => game == OriginalGame.X3 ? PlayerKey : $"{game}/Capsule/CapsuleCelebration{game}";
     internal static Entities.PlayerPoseOverlay? SelectPlayerPose(ArmorLoadout equipment, Func<string, bool> prepared)
     {
@@ -58,9 +75,14 @@ internal static class X3CapsulePresentation
     internal static void PrecachePlayer(BaseEngine engine)
     {
         Precache(engine, "ArmorCapsulePlayerX3", PlayerKey, 0, 5, true);
+        Precache(engine, "CapsuleWaitX3", WaitKeyFor(OriginalGame.X3), 0, 20, true);
         foreach (var game in new[] { OriginalGame.X1, OriginalGame.X2 })
+        {
             if (engine.AssetExistsForPrecache($"Capsules/{game}/CapsuleCelebration{game}.json"))
                 Precache(engine, "CapsuleCelebration" + game, PlayerKeyFor(game), 0, 5, true, game.ToString());
+            if (engine.AssetExistsForPrecache($"Capsules/{game}/CapsuleWait{game}.json"))
+                Precache(engine, "CapsuleWait" + game, WaitKeyFor(game), 0, 20, true, game.ToString());
+        }
     }
     internal static void PrecacheCrystal(BaseEngine engine) => Precache(engine, "ArmorCapsuleCrystalX3", CrystalKey, 0xA3, 4);
     internal static string BodyName(bool enhanced) => enhanced ? "ArmorCapsulePinkX3" : "ArmorCapsuleBlueX3";
@@ -107,6 +129,7 @@ internal static class X3CapsulePresentation
     internal static void ValidateBody(Atlas atlas) => Validate(atlas, 0x88, 14);
     internal static void ValidatePlayer(Atlas atlas, string game = "X3") => Validate(atlas, 0, 5, game);
     internal static void ValidateCrystal(Atlas atlas) => Validate(atlas, 0xA3, 4);
+    internal static void ValidateWait(Atlas atlas, string game) => Validate(atlas, 0, 20, game);
 
     private static void Validate(Atlas atlas, int assembly, int frameCount, string game = "X3")
     {
