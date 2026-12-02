@@ -314,3 +314,12 @@ mapping9B does not mean compressed graphics ID9B:04:B127 requests transfer16
 through06:97AD. The exporter reads that seven-byte transfer list and normalizes
 its destinations by the source's tile offset10. No retained PPU snapshot is
 needed to regenerate these two atlases.
+
+`--capsule-celebration-art` additionally extracts X1/X2's own five celebration
+layers into their data-only packages. Use one supported ROM and an output folder
+such as `XSharp.Assets.X1/Capsules` or `XSharp.Assets.X2/Capsules`. It reads the
+raw player DMA lists, checks every referenced tile/palette bank, and retains
+the ROM hash, script bytes, source assemblies, upload rows and native palette.
+PNG carrier colors preserve Player.PALETTE index identity independently of native
+duplicate/temporary colors. See `docs/parity/armor-capsules.md` for commands,
+source addresses, mixed-layer composition and validation scope.

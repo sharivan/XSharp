@@ -14,8 +14,14 @@ public abstract partial class BaseEngine
         if (selected is not { } frames) return false;
         var sheet = GetSpriteSheetByName(frames.Sheet);
         animation.Render(target, sheet.GetFrame(frames.Base));
-        foreach (var frame in new[] { frames.Arms, frames.Legs, frames.Body })
-            if (frame is { } index) animation.Render(target, sheet.GetFrame(index));
+        Render(frames.Arms, frames.ArmsSheet);
+        Render(frames.Legs, frames.LegsSheet);
+        Render(frames.Body, frames.BodySheet);
         return true;
+        void Render(int? frame, string source)
+        {
+            if (frame is { } index)
+                animation.Render(target, (source == null ? sheet : GetSpriteSheetByName(source)).GetFrame(index));
+        }
     }
 }

@@ -17,6 +17,15 @@ public abstract partial class BaseEngine
         assetPackages.Add(new AssemblyAssetPackage(assembly));
         nativeSoundPlayback?.InvalidateMissingContexts();
     }
+    /// <summary>Queries optional prepared-content declarations during loading.
+    /// Runtime presentation must use its prepared sheet rather than probing packages.</summary>
+    public bool AssetExistsForPrecache(string path)
+    {
+        RequireAssetPrecache(path);
+        if (assetPackages.Contains(path)) return true;
+        defaultProfileAssets ??= new AssemblyAssetPackage(Assembly.Load("XSharp.Assets.Common"));
+        return defaultProfileAssets.Contains(path);
+    }
     public Stream OpenAssetForPrecache(string path)
     {
         RequireAssetPrecache(path);

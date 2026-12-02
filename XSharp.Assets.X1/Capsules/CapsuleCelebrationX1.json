@@ -1,0 +1,318 @@
+{
+  "Schema": 1,
+  "Game": "X1",
+  "RomSha1": "449A00631208FBCC8D58209E66D0D488674B7FB1",
+  "SpriteAssembly": 0,
+  "Palette": [
+    [
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      224,
+      224,
+      224,
+      255
+    ],
+    [
+      232,
+      224,
+      64,
+      255
+    ],
+    [
+      240,
+      64,
+      16,
+      255
+    ],
+    [
+      120,
+      216,
+      240,
+      255
+    ],
+    [
+      80,
+      160,
+      240,
+      255
+    ],
+    [
+      24,
+      88,
+      176,
+      255
+    ],
+    [
+      0,
+      128,
+      248,
+      255
+    ],
+    [
+      0,
+      64,
+      240,
+      255
+    ],
+    [
+      32,
+      48,
+      128,
+      255
+    ],
+    [
+      248,
+      176,
+      128,
+      255
+    ],
+    [
+      184,
+      96,
+      72,
+      255
+    ],
+    [
+      128,
+      64,
+      32,
+      255
+    ],
+    [
+      240,
+      240,
+      240,
+      255
+    ],
+    [
+      152,
+      152,
+      152,
+      255
+    ],
+    [
+      24,
+      24,
+      24,
+      255
+    ]
+  ],
+  "Frames": [
+    {
+      "Index": 0,
+      "Left": 0,
+      "Top": 0,
+      "Width": 33,
+      "Height": 48,
+      "Origin": [
+        14,
+        32
+      ],
+      "MissingTiles": []
+    },
+    {
+      "Index": 1,
+      "Left": 33,
+      "Top": 0,
+      "Width": 33,
+      "Height": 48,
+      "Origin": [
+        14,
+        32
+      ],
+      "MissingTiles": []
+    },
+    {
+      "Index": 2,
+      "Left": 66,
+      "Top": 0,
+      "Width": 23,
+      "Height": 36,
+      "Origin": [
+        8,
+        32
+      ],
+      "MissingTiles": []
+    },
+    {
+      "Index": 3,
+      "Left": 99,
+      "Top": 0,
+      "Width": 16,
+      "Height": 17,
+      "Origin": [
+        6,
+        11
+      ],
+      "MissingTiles": []
+    },
+    {
+      "Index": 4,
+      "Left": 132,
+      "Top": 0,
+      "Width": 32,
+      "Height": 19,
+      "Origin": [
+        13,
+        0
+      ],
+      "MissingTiles": []
+    }
+  ],
+  "IndexEncoding": "Player.PALETTE carrier colors preserve native indices; scene palettes supply displayed colors.",
+  "Source": {
+    "Image": 80,
+    "Table": 8758679,
+    "Script": 11510469,
+    "ScriptBytes": "CABQAQFQMABQIIBQ",
+    "PaletteAddress": 8763136,
+    "NativePalette": [
+      [
+        120,
+        104,
+        104,
+        0
+      ],
+      [
+        224,
+        224,
+        224,
+        255
+      ],
+      [
+        232,
+        224,
+        64,
+        255
+      ],
+      [
+        240,
+        64,
+        16,
+        255
+      ],
+      [
+        120,
+        216,
+        240,
+        255
+      ],
+      [
+        80,
+        160,
+        240,
+        255
+      ],
+      [
+        24,
+        88,
+        176,
+        255
+      ],
+      [
+        0,
+        128,
+        248,
+        255
+      ],
+      [
+        0,
+        64,
+        240,
+        255
+      ],
+      [
+        32,
+        48,
+        128,
+        255
+      ],
+      [
+        248,
+        176,
+        128,
+        255
+      ],
+      [
+        184,
+        96,
+        72,
+        255
+      ],
+      [
+        128,
+        64,
+        32,
+        255
+      ],
+      [
+        224,
+        224,
+        224,
+        255
+      ],
+      [
+        128,
+        128,
+        128,
+        255
+      ],
+      [
+        24,
+        24,
+        24,
+        255
+      ]
+    ],
+    "Uploads": [
+      {
+        "Address": 8759400,
+        "Source": 11453536,
+        "ByteCount": 512,
+        "DestinationWord": 24576
+      },
+      {
+        "Address": 8759405,
+        "Source": 11454048,
+        "ByteCount": 480,
+        "DestinationWord": 24832
+      }
+    ],
+    "Layers": [
+      {
+        "Name": "Base",
+        "SpriteAssembly": 0,
+        "Frame": 0,
+        "AssemblyAddress": 9286906
+      },
+      {
+        "Name": "Helmet",
+        "SpriteAssembly": 24,
+        "Frame": 1,
+        "AssemblyAddress": 9304761
+      },
+      {
+        "Name": "Arms",
+        "SpriteAssembly": 93,
+        "Frame": 2,
+        "AssemblyAddress": 9435458
+      },
+      {
+        "Name": "Body",
+        "SpriteAssembly": 94,
+        "Frame": 3,
+        "AssemblyAddress": 9436055
+      },
+      {
+        "Name": "Legs",
+        "SpriteAssembly": 95,
+        "Frame": 4,
+        "AssemblyAddress": 9437025
+      }
+    ]
+  }
+}

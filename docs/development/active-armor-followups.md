@@ -16,8 +16,16 @@ crystal, early input lock, looping theme, binary continuation across the sparkle
 marker and unchanged cache counts. The full engine suite passes5394 tests with
 34 existing skips; the audio suite passes104 with7 skips. These are hosted and
 unit validations, not full original-room rendered-frame comparisons. Native wait
-actions, mixed-family celebration poses, exact solid-helper displacement and
+actions, exact solid-helper displacement and
 remaining high audio-queue controls remain open.
+
+Mixed celebration layers are now source-extracted for X1/X2 and embedded in their
+optional asset assemblies. The X3 capsule composes every equipped family, with
+625 loadouts covered and all ten new indexed layers checked through D3D9. The
+mixed world sequence, crystal and binary/RNG continuation pass without late
+assets. The engine suite passes5406 cases (34 skips). This closes celebration
+bindings only; native wait actions and the wider ordinary/special pose audit
+remain open. See the trilogy celebration section of `armor-capsules.md`.
 
 The preceding console milestone is merged at `fddb88dc`: command recall persists
 locally by default (`con_history_persist 1`, `con_history_size 100`), and the

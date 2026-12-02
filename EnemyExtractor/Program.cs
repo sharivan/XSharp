@@ -11,6 +11,7 @@ bool allPalettes = false;
 bool soundCalls = false;
 bool x1TerrainArt = false;
 bool x3CapsuleArt = false;
+bool capsuleCelebrationArt = false;
 string soundPool = "enemy";
 int? animationAssembly = null;
 int animationCount = 0;
@@ -29,6 +30,9 @@ try
                 break;
             case "--x3-capsule-art":
                 x3CapsuleArt = true;
+                break;
+            case "--capsule-celebration-art":
+                capsuleCelebrationArt = true;
                 break;
             case "--sound-pool":
                 soundPool = Next();
@@ -75,6 +79,14 @@ try
             default:
                 throw new ArgumentException($"Unknown option {args[index]}.");
         }
+    }
+    if (capsuleCelebrationArt)
+    {
+        if (roms.Count != 1 || output == null || x3CapsuleArt || soundCalls || animationAssembly.HasValue || packets != null || recipe != null || transpile != null || ids != null)
+            throw new ArgumentException("Celebration art requires one X1/X2 --rom and --output directory.");
+        CapsuleCelebrationArtExporter.Export(RomImage.Load(roms[0]), output);
+        Console.WriteLine("Extracted native capsule celebration layers.");
+        return 0;
     }
     if (x3CapsuleArt)
     {
@@ -187,6 +199,8 @@ static void Help() => Console.WriteLine("""
     EnemyExtractor --rom <X1-USA.sfc> --x1-terrain-art --output <directory>
       Extracts actor2B terrain fragments with original per-stage palettes and source provenance.
     EnemyExtractor --rom <X3-USA.sfc> --x3-capsule-art --output <directory>
+    EnemyExtractor --rom <X1-or-X2-USA.sfc> --capsule-celebration-art --output <directory>
+      Extracts the five native player celebration layers for mixed armor presentation.
       Extracts blue/pink capsule, hologram and all four complete part overlays, including scatter-loaded shared effects.
     Revision-pinned X1/X2/X3 USA extraction. No Python, rendering or audio dependency.
     """);

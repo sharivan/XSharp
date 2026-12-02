@@ -260,13 +260,7 @@ public sealed class ArmorCapsuleX3 : Sprite, IPlayerInputEffect, IPlayerPaletteE
     public PlayerPoseOverlay? GetPlayerPose(Player player)
     {
         if (!playerOwned || !ReferenceEquals(player, owner?.Target) || celebration?.Presenting != true) return null;
-        var equipment = Engine.PlayerArmorEquipment;
-        // Native X3 layers are exact for X3 parts. Foreign-family capsule poses
-        // still need their own reviewed source bindings; do not recolor them as X3.
-        foreach (var slot in new[] { ArmorParts.Helmet, ArmorParts.Arms, ArmorParts.Body, ArmorParts.Legs })
-            if (equipment.Get(slot) is { Game: not OriginalGame.X3 }) return null;
-        return new PlayerPoseOverlay(X3CapsulePresentation.PlayerKey, equipment.Helmet != null ? 1 : 0,
-            equipment.Arms != null ? 2 : null, equipment.Legs != null ? 4 : null, equipment.Body != null ? 3 : null);
+        return X3CapsulePresentation.SelectPlayerPose(Engine.PlayerArmorEquipment, key => Engine.GetSpriteSheetByName(key) != null);
     }
 
     private void AdvanceCelebration(Player player)
