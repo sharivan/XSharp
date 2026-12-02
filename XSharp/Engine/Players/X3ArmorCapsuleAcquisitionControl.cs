@@ -82,7 +82,8 @@ public sealed class X3ArmorCapsuleAcquisitionControl
                 return new(Boundary.None, particles, pulse.AdvancePalette(true, state.Enhanced));
             case Phase.WaitBeforeExitOverlay:
                 if (Countdown(Phase.WaitAfterExitOverlay, 30))
-                    return new(Boundary.CreateOutgoingOverlay, particles);
+                    //13:C3B4 skips the outgoing child for reward08 (Hyper Chip).
+                    return new(state.Stage == 10 ? Boundary.None : Boundary.CreateOutgoingOverlay, particles);
                 break;
             case Phase.WaitAfterExitOverlay:
                 if (Countdown(Phase.ReleaseDelay, 60))

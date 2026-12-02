@@ -61,7 +61,7 @@ def validate_identity(entries, game, stage):
         if entity["ClassName"] in ("enemy_gunvolt", "enemy_aclanda", "func_capsule_x3"):
             if any(k.lower() in ("id", "subid", "subtype") for k in entity["Properties"]):
                 raise ValueError("Reviewed placement leaked packed native fields")
-    if game == "X3" and 1 <= stage <= 8 and "events/native.json" in entries:
+    if game == "X3" and (1 <= stage <= 8 or stage == 10) and "events/native.json" in entries:
         native = json.loads(entries["events/native.json"])
         expected_count = sum(e["type"] == 3 and e["id"] == 0x4D for e in native)
         capsules = [e["Properties"] for e in entities if e["ClassName"] == "func_capsule_x3"]
@@ -71,7 +71,7 @@ def validate_identity(entries, game, stage):
             receipt = json.loads((ROOT / "docs/parity/x3-capsule-world-source.json").read_text())
             source = next(s for s in receipt["stages"] if s["stage"] == stage)
             for properties in capsules:
-                expected_sequence = source["part"] + ("Chip" if source["enhanced"] else "")
+                expected_sequence = "HyperChip" if stage == 10 else source["part"] + ("Chip" if source["enhanced"] else "")
                 origin = properties["origin"]
                 if properties["Sequence"] != expected_sequence or (int(float(origin["x"])), int(float(origin["y"]))) != (source["x"], source["y"]):
                     raise ValueError("Ordinary X3 capsule sequence/origin disagrees with source tables")

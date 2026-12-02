@@ -16,7 +16,7 @@ public sealed class X3CapsuleDialoguePresentationTests
     [Fact]
     public void PreparedPackageContainsEverySourceMessageAndDetachedNativeArt()
     {
-        var data=Read(); Assert.Equal(11,data.Programs.Count);
+        var data=Read(); Assert.Equal(13,data.Programs.Count);
         Assert.Equal(2304,data.Font.Length); Assert.Equal(32,data.Palette.Length);
         foreach(var program in data.Programs.Values) Assert.True(new X3CapsuleDialogueTextControl(program).Active);
     }

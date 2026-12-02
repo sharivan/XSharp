@@ -9,6 +9,48 @@ for the measured source paths; native Escape gates/transitions are implemented,
 including all imported resource contexts for the pinned revisions. The existing
 custom equipment menu remains available.
 
+## Architecture and update ownership
+
+The current pause-menu elements are not `Entity` instances in the gameplay
+entity list. Menu fidelity is implemented by source-specific controllers,
+presentation data and an engine integration path:
+
+| Component | Current responsibility |
+| --- | --- |
+| `PauseMenuProfile` | Select native/custom presentation and layout policy. |
+| `INativePauseMenuController` | Cursor navigation and menu actions for X1/X2/X3. |
+| `NativePauseMenuClock` / `NativePauseMenuVideo` | Transition/input-sampling timing and queued visual presentation. |
+| `INativePauseMenuRaster` / `NativePauseMenuLayout` | Compose extracted tilemaps, palettes and OAM projections; adapt the composition to the viewport. |
+| `BaseEngine.NativePauseMenu` | Precache, input routing, inventory actions, texture upload/rendering and explicit snapshot integration. |
+
+`BaseEngine.OnFrame` advances the audio envelope and the paused-menu path
+before the world frame counter, RNG and entity controllers. An active native
+menu consumes that host update while gameplay remains frozen. The menu can
+sample mapped input during source-defined transition intervals; returning to
+gameplay resumes the ordinary preparation path exactly once. The custom
+equipment menu likewise has a separate input/drawing path. Neither path creates
+one gameplay entity per label, cursor, icon or reserve bar, and menu elements
+have no gameplay collision/proximity/respawn behavior.
+
+Their state is saved explicitly with the engine's native-menu snapshot, rather
+than through the entity factory for each visual item. This differs from existing
+entity-based HUDs such as `X3CapsuleDialogueHUD`. Reconstructing original OAM
+objects in a raster buffer does not instantiate corresponding runtime entities.
+
+The retained original pause source also combines mechanisms: for example, X3
+`00:C6D6..C995` controls equipment navigation and `00:D113..D5B8` writes its
+presentation using DB06 tables. Text/icons/bars include background tilemap
+writes, while the X/armor presentation uses sprite/OAM data. Shared original
+sprite/task infrastructure should not be interpreted as every menu element
+being an independent gameplay actor. Title/stage-select behavior needs its own
+source audit; pause-menu evidence does not prove a universal menu architecture.
+
+A future entity-composed interface would need an explicit UI scene/update
+domain that keeps advancing during gameplay pause. Creation, animation, events
+and serialization could share engine infrastructure, with physics/collision/
+proximity optional. That unification is not implemented by the current native
+menu controller/raster architecture.
+
 ## Profile and extension policy
 
 `XSharpDemo` mounts `XSharp.Assets.X1.Menus` and selects the X1 menu by default

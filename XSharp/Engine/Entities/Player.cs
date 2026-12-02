@@ -380,6 +380,8 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
         sequence.AddFrame(429, 341, 11, 11, 8, true, OriginPosition.CENTER);
         sequence.AddFrame(443, 339, 15, 15, 8, false, OriginPosition.CENTER);
 
+        if (Engine.AssetExistsForPrecache("Capsules/X3/ArmorCapsulePalettesX3.json"))
+            XSharp.Engine.Players.X3CapsulePalettes.Precache(Engine);
         Engine.PrecachePlayerArmorGraphics(spriteSheet, palette);
         spriteSheet.ReleaseCurrentTexture();
     }

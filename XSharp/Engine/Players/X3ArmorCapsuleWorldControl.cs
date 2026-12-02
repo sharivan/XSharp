@@ -72,7 +72,7 @@ public sealed class X3ArmorCapsuleWorldControl
         switch (state.Phase)
         {
             case Phase.Initialize:
-                if (state.Admission == ArmorCapsuleAdmission.AlreadyAcquired)
+                if (!X3ArmorCapsulePolicy.IsPresent(state.Admission))
                 {
                     state = state with { Phase = Phase.Removed };
                     return new(Remove: true);
@@ -191,7 +191,7 @@ public sealed class X3ArmorCapsuleWorldControl
             checkedAcquisition.Restore(nested);
         }
         if (!Enum.IsDefined(value.Phase) || !(unselected || selected) || !phaseMatches ||
-            value.Admission == ArmorCapsuleAdmission.AlreadyAcquired && value.Phase is not (Phase.Initialize or Phase.Removed))
+            !X3ArmorCapsulePolicy.IsPresent(value.Admission) && value.Phase is not (Phase.Initialize or Phase.Removed))
             throw new ArgumentException("Invalid X3 capsule world state.", nameof(value));
         acquisition = checkedAcquisition;
         state = value with { Acquisition = null };
@@ -199,7 +199,14 @@ public sealed class X3ArmorCapsuleWorldControl
 
     private static void ValidateAdmission(int stage, ArmorCapsuleAdmission admission)
     {
-        if (stage is < 1 or > 8) throw new ArgumentOutOfRangeException(nameof(stage));
+        if (stage is not (>= 1 and <= 8 or 10)) throw new ArgumentOutOfRangeException(nameof(stage));
+        if (stage == 10)
+        {
+            if (admission is not (ArmorCapsuleAdmission.Available or ArmorCapsuleAdmission.AlreadyAcquired or ArmorCapsuleAdmission.RequirementsNotMet))
+                throw new ArgumentOutOfRangeException(nameof(admission));
+            return;
+        }
+        if (admission == ArmorCapsuleAdmission.RequirementsNotMet) throw new ArgumentOutOfRangeException(nameof(admission));
         if (!Enum.IsDefined(admission) || !X3CapsuleWorldData.Stages[stage].Enhanced &&
             admission is ArmorCapsuleAdmission.RequiresBasePart or ArmorCapsuleAdmission.AnotherChipInstalled)
             throw new ArgumentOutOfRangeException(nameof(admission));

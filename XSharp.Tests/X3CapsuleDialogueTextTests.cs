@@ -137,7 +137,11 @@ public sealed class X3CapsuleDialogueTextTests
             Assert.Equal(control.Snapshot, restored.Snapshot); Assert.Equal(control.Snapshot, json.Snapshot);
             glyphs += step.Commands.Count(c => c.Kind == Control.CommandKind.WriteTile && c.Value < 128);
         }
-        Assert.True(pageWaits > 0); Assert.True(glyphs > 50);
+        using var receipt = JsonDocument.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory,
+            "Fixtures/Armor/x3-capsule-dialogue-source.json")));
+        var source = receipt.RootElement.GetProperty("messages").EnumerateArray().Single(m => m.GetProperty("message").GetByte() == id);
+        int controlBytes = source.GetProperty("commands").EnumerateArray().Sum(c => 1 + c.GetProperty("operands").GetArrayLength());
+        Assert.True(pageWaits > 0); Assert.Equal(program.Length - controlBytes, glyphs);
     }
 
     [Fact]

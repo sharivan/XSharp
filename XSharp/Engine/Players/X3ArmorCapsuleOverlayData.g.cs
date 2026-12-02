@@ -87,6 +87,7 @@ internal static class X3ArmorCapsuleWalkoutData
     private static readonly Entry[] Stage6 = [new(16, Keys.NONE), new(32, Keys.RIGHT), new(16, Keys.NONE)];
     private static readonly Entry[] Stage7 = [new(16, Keys.NONE), new(64, Keys.LEFT), new(16, Keys.NONE)];
     private static readonly Entry[] Stage8 = [new(16, Keys.NONE), new(32, Keys.LEFT), new(32, Keys.NONE), new(208, Keys.SHOT), new(1, Keys.NONE), new(1, Keys.SHOT), new(120, Keys.NONE)];
+    private static readonly Entry[] Stage10 = [new(16, Keys.NONE), new(32, Keys.RIGHT), new(16, Keys.NONE)];
     internal static Entry[] Get(int stage) => stage switch
     {
         1 => Stage1,
@@ -97,6 +98,7 @@ internal static class X3ArmorCapsuleWalkoutData
         6 => Stage6,
         7 => Stage7,
         8 => Stage8,
+        10 => Stage10,
         _ => throw new System.ArgumentOutOfRangeException(nameof(stage))
     };
 }

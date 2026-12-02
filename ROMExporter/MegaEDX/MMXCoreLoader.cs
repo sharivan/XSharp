@@ -469,7 +469,7 @@ public class MMXCoreLoader(LevelWriter writer) : MMXCore
                     case 0x03:
                         props.origin = new Vector(info.xpos, info.ypos);
                         // Native packed bytes belong to the importer, not the authored entity API.
-                        if (Type == 2 && info.eventId == 0x4D && Level is >= 1 and <= 8)
+                        if (Type == 2 && info.eventId == 0x4D && Level is >= 1 and <= 8 or 10)
                         {
                             var capsule = X3CapsulePlacement.Read(Level,
                                 address => rom[Snes2pc(address)], address => ReadWord((int)Snes2pc(address)));

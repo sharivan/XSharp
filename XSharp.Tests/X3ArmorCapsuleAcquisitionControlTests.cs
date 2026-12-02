@@ -181,7 +181,7 @@ public sealed class X3ArmorCapsuleAcquisitionControlTests
     {
         var control = new Control(1, false);
         var initial = control.Snapshot;
-        foreach (var invalid in new[] { initial with { Stage = 0 }, initial with { Stage = 10 }, initial with { Phase = (Control.Phase)99 },
+        foreach (var invalid in new[] { initial with { Stage = 0 }, initial with { Stage = 9 }, initial with { Phase = (Control.Phase)99 },
             initial with { Remaining = 1 }, initial with { Held = Keys.JUMP },
             initial with { Phase = Control.Phase.Warmup, Remaining = 21 },
             initial with { Phase = Control.Phase.Walkout, WalkoutEntry = 999, WalkoutRemaining = 1 },

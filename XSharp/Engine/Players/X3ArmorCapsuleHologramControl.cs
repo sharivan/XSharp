@@ -209,8 +209,12 @@ public sealed class X3ArmorCapsuleHologramControl
         Snapshot = state;
     }
 
-    private static X3CapsuleHologramData.Message Message(int stage) => stage is >= 1 and <= 8
-        ? X3CapsuleHologramData.Messages[stage - 1] : throw new ArgumentOutOfRangeException(nameof(stage));
+    private static X3CapsuleHologramData.Message Message(int stage) => stage switch
+    {
+        >= 1 and <= 8 => X3CapsuleHologramData.Messages[stage - 1],
+        10 => X3CapsuleHologramData.Messages[8],
+        _ => throw new ArgumentOutOfRangeException(nameof(stage))
+    };
 
     private static void ValidateAdmission(int stage, ArmorCapsuleAdmission admission)
     {

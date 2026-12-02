@@ -576,10 +576,43 @@
           ]
         }
       ]
+    },
+    {
+      "Resource": 440,
+      "DestinationOffset": 0,
+      "DescriptorAddress": 8816464,
+      "Writes": [
+        {
+          "DescriptorAddress": 8816464,
+          "SourceAddress": 828800,
+          "Destination": 144,
+          "Colors": [
+            13776,
+            31710,
+            9117,
+            2334,
+            31743,
+            8095,
+            2527,
+            29663,
+            2782,
+            1373,
+            17119,
+            9623,
+            4368,
+            20415,
+            4637,
+            3171
+          ]
+        }
+      ]
     }
   ],
   "LoaderAddress": 98378,
   "LoaderBytes": "080BE220C2108E02009C03000E0200800C080BE220C2109C02009C0300F400002BB980818510B981818511A90C85166401E230A000B110F02E8500C8C231B1108514C8C8B11029FF000A186502AAA5106904008510A00000B7149D0003C8C8E8E8C600D0F380CAA90185A12B286B",
   "LoaderSha256": "1CB142C38D3DC1F02071CD2B6BC92188CEF2072635C94FB89E757012CB585388",
-  "Scope": "Ordinary capsule palette writes. OAM bank selection and player pose/composition are separate source contracts."
+  "PlayerSelectorAddress": 308950,
+  "PlayerSelectorBytes": "E220C210AD0B0A8D0400AD8E0AF009A0D000225B8001802CC220AD040029FF0018690001A8225B8001E220AD0400F004C912D010ADD71F29F0C9F0D007A0B801225B8001E2309CA100EEA20060",
+  "PlayerSelectorSha256": "38F7369D39ADD4B9022CE7C084C9C22C1D215C90D18A5AF28421D4C54D9583F0",
+  "Scope": "Ordinary/Hyper Chip capsule and golden player palette writes. OAM bank selection and player pose/composition are separate source contracts."
 }

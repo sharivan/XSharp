@@ -37,15 +37,18 @@ public static class X3CapsulePaletteExporter
 
     public static void Export(RomImage rom, string output)
     {
-        int[] resources = [0xA0, 0xD4, 0xD6, 0xD8, 0xDA, 0xDC, 0xE4, 0x100, 0x162, 0x164, 0x166, 0x168];
+        int[] resources = [0xA0, 0xD4, 0xD6, 0xD8, 0xDA, 0xDC, 0xE4, 0x100, 0x162, 0x164, 0x166, 0x168, 0x1B8];
         var programs = resources.Select(id => Read(rom, id)).Prepend(Read(rom, 0x40, 0x30)).ToArray();
         byte[] loader = rom.Read(0x01804A, 0x6E);
+        byte[] playerSelector = rom.Read(0x04B6D6, 0x4D);
         var packet = new
         {
             Schema = 1, Game = "X3", RomSha1 = rom.Sha1, Programs = programs,
             LoaderAddress = 0x01804A, LoaderBytes = Convert.ToHexString(loader),
             LoaderSha256 = Convert.ToHexString(SHA256.HashData(loader)),
-            Scope = "Ordinary capsule palette writes. OAM bank selection and player pose/composition are separate source contracts."
+            PlayerSelectorAddress = 0x04B6D6, PlayerSelectorBytes = Convert.ToHexString(playerSelector),
+            PlayerSelectorSha256 = Convert.ToHexString(SHA256.HashData(playerSelector)),
+            Scope = "Ordinary/Hyper Chip capsule and golden player palette writes. OAM bank selection and player pose/composition are separate source contracts."
         };
         Directory.CreateDirectory(output);
         File.WriteAllText(Path.Combine(output, "ArmorCapsulePalettesX3.json"),

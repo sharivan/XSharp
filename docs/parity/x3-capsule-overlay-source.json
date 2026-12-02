@@ -2897,6 +2897,31 @@
           "keys": []
         }
       ]
+    },
+    {
+      "stage": 10,
+      "entries": [
+        {
+          "address": "86CD95",
+          "duration": 16,
+          "nativeHeld": 0,
+          "keys": []
+        },
+        {
+          "address": "86CD98",
+          "duration": 32,
+          "nativeHeld": 256,
+          "keys": [
+            "RIGHT"
+          ]
+        },
+        {
+          "address": "86CD9B",
+          "duration": 16,
+          "nativeHeld": 0,
+          "keys": []
+        }
+      ]
     }
   ],
   "source": [

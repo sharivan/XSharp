@@ -14,6 +14,7 @@ public sealed class X3CapsulePlacementTests
     [InlineData(3, X3CapsuleSequence.ArmsChip)] [InlineData(4, X3CapsuleSequence.LegsChip)]
     [InlineData(5, X3CapsuleSequence.Body)] [InlineData(6, X3CapsuleSequence.BodyChip)]
     [InlineData(7, X3CapsuleSequence.Helmet)] [InlineData(8, X3CapsuleSequence.Arms)]
+    [InlineData(10, X3CapsuleSequence.HyperChip)]
     public void NativePlacementBecomesAnAuthoredSequenceWithoutPackedFields(int stage, X3CapsuleSequence sequence)
     {
         using var receipt = JsonDocument.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory,

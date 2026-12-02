@@ -47,6 +47,15 @@ public abstract partial class BaseEngine
         return InspectArmorCapsule(OriginalGame.X3, slot, enhanced);
     }
 
+    /// <summary>Visibility admission for the hidden X3 Hyper Chip, using the
+    /// current game manager's inventory rather than the freely equipped mask.</summary>
+    public ArmorCapsuleAdmission InspectX3HyperChipCapsule()
+    {
+        if (GameManager?.Context is not { } context) return ArmorCapsuleAdmission.RequirementsNotMet;
+        return X3HyperChipCapsulePolicy.Inspect(X3CapsuleInventoryEquipment(), context.HeartTanks.Count,
+            context.SubTanks.Count, context.RideArmors, Player != null && Player.Health == HealthCapacity);
+    }
+
     /// <summary>Commit an accepted capsule reward after its acquisition controller finishes.
     /// Console EquipArmor/TryEnhanceArmor deliberately retain free mixed-chip authoring.</summary>
     public bool TryAcquireArmorCapsule(OriginalGame game, ArmorParts slot, bool enhanced = false)
