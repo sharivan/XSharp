@@ -385,3 +385,58 @@ skips and zero failures. All source extractors remain reproducible with `--check
 No hosted world capsule, real dialogue service, native contact/culling parity,
 rising presentation branch or Hyper Chip sequence is claimed by this milestone;
 `AddCapsule` and the corresponding level-export integration remain unfinished.
+
+## X3 text-window source and message assets (2026-12-02)
+
+The hologram's02:FCC8 call allocates actor2A in the separate32-byte scene pool
+(1818..1D17), increments the scene lock, and passes center(128,80), half-extents
+(88,48) and the message ID. Its world entry is02:F9E3. It waits for the resource
+queue twice, loads font request0E, backs up the text palette and initializes the
+window with palette11C. Font decoding and the renderer remain host work; no font
+is substituted by this control.
+
+`X3CapsuleDialogueWindowControl` ports that actor's ordinary-stage window lifetime:
+each opening update increases each incomplete extent by one. Text starts on the
+following update after width reaches88, giving89 opening updates. A continuation
+reuses the already-open mask and starts text in one opening update. The printing
+task finishing (0060=0) first selects closing; the subsequent dispatch either
+retains the mask for a continuation or decreases the two extents. At02:FB43 the
+comparison is against ONE changed extent, so ordinary closing finalizes on its
+49th update with extents(39,0). Waiting for both dimensions to reach zero is not
+equivalent. A busy resource queue can postpone finalization. Clearing1F3F bit7
+and releasing locks happen before the separate following cleanup dispatch.
+
+The text is a separate cooperative00:E624 task. Its message directory39:C1BC
+points to ASCII glyphs interspersed with commands:80 newline,81 page/input wait,
+82 end,86 scroll,87 input-skippable delay,88 character delay,89 tilemap cursor,
+8A visibility notification andC0 palette selection. Arguments are consumed as
+data, not reinterpreted as opcodes. The11 ordinary capsule programs now live in
+the optional data-only X3 assembly as `Capsules/X3/ArmorCapsuleDialogueX3.json`.
+They supplement the existing seven art pairs and do not add engine dependencies
+to the asset assembly. Extract/check them and the code/hash receipt with:
+
+```powershell
+python tools/parity/extract_x3_capsule_dialogue.py --rom XSharp/Assets/ROMs/ZeroIsJegue.mmx
+python tools/parity/extract_x3_capsule_dialogue.py --rom XSharp/Assets/ROMs/ZeroIsJegue.mmx --check
+```
+
+The receipt is [x3-capsule-dialogue-source.json](x3-capsule-dialogue-source.json).
+Ten focused cases validate window timing, resource waits, continuation reuse,
+binary/JSON saves and extracted bytecode identity/command coverage. The text
+interpreter, native font/background rendering, HDMA mask output and actual world
+service adapter are still unfinished; this is not a working in-game dialogue UI.
+
+This investigation also corrected the hologram's speech-selection port.05:C943
+loads OLD37 after comparing new1F51: a changed old zero selects animation1, and
+a changed old nonzero selects2. Selecting from the new mouth value inverted both
+ordinary pause/resume transitions. The regression now has64 independent cases
+which execute05:C92D..C95E from the receipt's original bytes with bounded65C816
+instruction semantics and observe the two animation-service calls. Held speech
+still samples the new value, and an ended window advances dispatch without
+sampling it. The complete unit suite passes5203 tests with34 existing skips and
+zero failures. These tests do not establish full original-rendered cutscene parity.
+The rebuilt X3 asset assembly contains15 capsule resources, including the dialogue
+program JSON. The muted D3D9 hologram smoke passes its16 cases again after the
+speech fix, including save/callback continuation and no late assets or runtime
+ROM. Its dialogue inputs remain simulated; it does not exercise the new window
+control or supply the still-missing text interpreter/renderer.
