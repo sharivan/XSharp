@@ -21,6 +21,15 @@ unit validations, not full original-room rendered-frame comparisons. Native wait
 actions, exact solid-helper displacement and
 remaining high audio-queue controls remain open.
 
+The airborne-entry regression is now reproduced and repaired: capsule capture
+keeps vertical physics active instead of freezing a falling animation. Reviewed
+13:C27E..C291 centers only integer X and preserves its subpixel; the adapter does
+the same. Falling/rising subpixel entrants settle into grounded idle, and binary
+continuation covers settling, charge and celebration. Grounded entry and missing
+chip-part refusal still pass; the full engine suite passes5406 cases with34 skips.
+See the entry section in `docs/parity/armor-capsules.md` for the source bytes and
+the distinction from exact original wait-action/solid-helper scheduling.
+
 Mixed celebration layers are now source-extracted for X1/X2 and embedded in their
 optional asset assemblies. The X3 capsule composes every equipped family, with
 625 loadouts covered and all ten new indexed layers checked through D3D9. The

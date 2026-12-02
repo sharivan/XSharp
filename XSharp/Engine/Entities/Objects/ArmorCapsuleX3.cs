@@ -156,8 +156,17 @@ public sealed class ArmorCapsuleX3 : Sprite, IPlayerInputEffect, IPlayerPaletteE
         if (step.Requests.HasFlag(X3ArmorCapsuleWorldControl.Request.CreateHologram)) CreateHologram(player);
         if (step.Requests.HasFlag(X3ArmorCapsuleWorldControl.Request.CapturePlayer))
         {
-            LockPlayer(player); captured = true; player.Static = true; player.StopMoving();
-            player.Origin = (Origin.X.Floor(), player.Origin.Y); player.SetStandState();
+            //13:C27E..C291 centers X and clears commands, not Y or ground contact.
+            //Keep vertical collision active so an airborne entrant settles on the
+            //base. Static stopped that contact while player AI selected a fall pose.
+            var verticalSpeed = player.Velocity.Y;
+            LockPlayer(player); captured = true;
+            player.StopMoving();
+            //STA09DD replaces the integer word; the player's subpixel byte stays.
+            var centeredX = Origin.X.Floor() + player.Origin.X - player.Origin.X.Floor();
+            player.Origin = (centeredX, player.Origin.Y);
+            player.SetStandState(stop: false);
+            player.Velocity = (0, verticalSpeed);
         }
         if (step.Acquisition is { } acquisition) ApplyAcquisition(player, acquisition, reserved);
         if (step.Requests.HasFlag(X3ArmorCapsuleWorldControl.Request.CompleteAcquisition)) ReleaseScene();

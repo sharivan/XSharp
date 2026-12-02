@@ -2,6 +2,7 @@ using System.Reflection;
 using System.Text.Json;
 using XSharp.Engine;
 using XSharp.Engine.Content;
+using XSharp.Engine.Entities;
 using XSharp.Engine.Entities.Effects;
 using XSharp.Engine.Entities.Objects;
 using XSharp.Engine.Games;
@@ -43,7 +44,7 @@ internal static class X3CapsuleWorldSmoke
             scope = "Production package startup, named placement and natural camera-triggered spawn; this does not play through the original capsule room." }));
         return 0;
     }
-    internal static int Run(BaseEngine engine, string? capture, X3CapsuleSequence sequence, bool refuse, bool mixed = false)
+    internal static int Run(BaseEngine engine, string? capture, X3CapsuleSequence sequence, bool refuse, bool mixed = false, double? entryVelocity = null)
     {
         void Mute() { for (int i = 0; i < 8; i++) if (engine.GetSoundChannelByIndex(i) is NAudioSoundChannel channel) channel.Muted = true; }
         int Cached(string name) => ((System.Collections.ICollection)typeof(BaseEngine).GetField(name,
@@ -87,6 +88,7 @@ internal static class X3CapsuleWorldSmoke
         capsule.Spawn();
         bool entered = false, particle = false, saved = false, hologramSaved = false;
         bool celebrated = false, crystalVisible = false, celebrationSaved = false, themeLooping = false;
+        bool airborneEntry = false, settledDuringAcquisition = false, settlingSaved = false;
         bool capturedCelebration = false;
         void Step()
         {
@@ -104,6 +106,9 @@ internal static class X3CapsuleWorldSmoke
             int index = capsule.Index;
             string Observe() => JsonSerializer.Serialize(new { capsule.ControlState, capsule.PlayerControlled, capsule.PaletteControl, capsule.CelebrationState,
                 capsule.PaletteName, playerPalette = player.Palette?.Name,
+                playerX = (double)player.Origin.X, playerY = (double)player.Origin.Y,
+                playerVx = (double)player.Velocity.X, playerVy = (double)player.Velocity.Y,
+                player.State, player.Static, player.Landed, player.InputLocked,
                 holograms = engine.Entities.OfType<X3ArmorCapsuleHologramEffect>().Select(e => new { e.Index, e.ControlState, e.PaletteName }),
                 overlays = engine.Entities.OfType<X3ArmorCapsuleOverlayEffect>().Select(e => new { e.Index, e.ControlState, e.PaletteName }),
                 particles = engine.Entities.OfType<X3ArmorCapsuleParticleEffect>().Select(e => new { e.Index, e.ControlState, e.PaletteName }),
@@ -124,6 +129,17 @@ internal static class X3CapsuleWorldSmoke
         }
         for (int tick = 0; tick < 3000; tick++)
         {
+            if (entryVelocity.HasValue && capsule.Acquiring)
+                Require(!player.Static, "Capsule froze the player's air pose instead of allowing floor contact.");
+            if (capsule.ControlState?.Acquisition is { Phase: X3ArmorCapsuleAcquisitionControl.Phase.Warmup, Remaining: 14 } && !settlingSaved)
+            { RoundTrip(6); settlingSaved = true; }
+            if (capsule.ControlState?.Acquisition is { Phase: X3ArmorCapsuleAcquisitionControl.Phase.Charge, Remaining: <= 220 })
+            {
+                Require(player.Landed && player.Standing, "Player did not settle into the grounded idle pose during acquisition.");
+                Require((double)player.Origin.X == origin.X.Floor() + (entryVelocity.HasValue ? 0.375 : 0),
+                    "Capsule did not center the integer X while retaining the player's subpixel.");
+                settledDuringAcquisition = true;
+            }
             if (capsule.ControlState?.Phase is X3ArmorCapsuleWorldControl.Phase.WaitForCamera or
                 X3ArmorCapsuleWorldControl.Phase.OpeningStart or X3ArmorCapsuleWorldControl.Phase.Opening)
                 Require(capsule.PlayerControlled && player.InputLocked, "Outer contact failed to lock the player before hologram creation.");
@@ -187,7 +203,15 @@ internal static class X3CapsuleWorldSmoke
             if (!refuse && !entered && capsule.ControlState?.Phase == X3ArmorCapsuleWorldControl.Phase.Open &&
                 !capsule.PlayerControlled && !engine.Entities.OfType<X3ArmorCapsuleHologramEffect>().Any(e => e.Alive && !e.MarkedToRemove))
             {
-                player.Origin = origin + new Vector(0, 14); entered = true;
+                player.Origin = origin + (entryVelocity.HasValue ? new Vector(0.375, -5.75) : new Vector(0, 14));
+                if (entryVelocity.HasValue)
+                {
+                    player.State = PlayerState.FALL;
+                    player.Velocity = (0, entryVelocity.Value);
+                    airborneEntry = !player.Landed;
+                    Require(airborneEntry, "Airborne entry probe started on the floor.");
+                }
+                entered = true;
             }
             particle |= engine.Entities.OfType<X3ArmorCapsuleParticleEffect>().Any(e => e.Alive && !e.MarkedToRemove);
             if (!saved && capsule.ControlState?.Acquisition?.Phase == X3ArmorCapsuleAcquisitionControl.Phase.Charge)
@@ -203,6 +227,8 @@ internal static class X3CapsuleWorldSmoke
         Require(themeLooping, "World capsule never started its looping dialogue theme.");
         Require(refuse || celebrated && crystalVisible && celebrationSaved, "Capsule skipped celebration/crystal/continuation.");
         Require(refuse || entered && particle && saved, "World capsule skipped entry, particles or full-state continuation.");
+        Require(refuse || settledDuringAcquisition && settlingSaved, "Acquisition did not retain grounded motion/state continuation.");
+        Require(!entryVelocity.HasValue || airborneEntry, "Airborne entry was not exercised.");
         Require(refuse || pulseResources.Count == 4, "World capsule did not use all four native pulse selectors.");
         Require(player.Palette?.Name == player.PaletteName, "Capsule left a player palette override after release.");
         CheckColors("X3/Capsule/Palette/80/0A0", 0xA0, 0x80);
@@ -227,7 +253,8 @@ internal static class X3CapsuleWorldSmoke
             particles = particle, reward = !refuse, binaryStateAndRngContinuation = saved, hologramCallbackContinuation = hologramSaved,
             collectedCapsuleHidden = !refuse,
             pulseSelectors = pulseResources.Count, preparedPaletteColors = true, sceneBankIsolation = true,
-            celebration = celebrated, mixedArmor = mixed, crystal = crystalVisible, celebrationContinuation = celebrationSaved, loopingTheme = themeLooping,
+            celebration = celebrated, mixedArmor = mixed, airborneEntry, settledDuringAcquisition, settlingContinuation = settlingSaved,
+            crystal = crystalVisible, celebrationContinuation = celebrationSaved, loopingTheme = themeLooping,
             noLateAssets = true, noRom = true, muted = true,
             scope = "Functional placed capsule with trilogy celebration layers, X3 crystal and looping theme; native solid-helper displacement, wait actions, auxiliary bank, audio control and original rendered-scene parity remain pending." }));
         return 0;

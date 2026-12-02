@@ -134,7 +134,9 @@ internal static class Program
                     args.FirstOrDefault(a => a.StartsWith("--capsule-world-sequence=")) is { } sequence
                         ? Enum.Parse<XSharp.Engine.Entities.Objects.X3CapsuleSequence>(sequence.Split('=', 2)[1])
                         : XSharp.Engine.Entities.Objects.X3CapsuleSequence.Legs,
-                    args.Contains("--capsule-world-refuse"), args.Contains("--capsule-mixed-armor"));
+                    args.Contains("--capsule-world-refuse"), args.Contains("--capsule-mixed-armor"),
+                    args.FirstOrDefault(a => a.StartsWith("--capsule-entry-vy=")) is { } entryVelocity
+                        ? double.Parse(entryVelocity.Split('=', 2)[1], System.Globalization.CultureInfo.InvariantCulture) : null);
             if (args.Contains("--capsule-native-placement"))
                 return X3CapsuleWorldSmoke.ValidateNativePlacement(engine);
             if (args.Contains("--lift-thrusters"))

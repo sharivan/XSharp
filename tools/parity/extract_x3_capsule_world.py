@@ -56,7 +56,8 @@ def extract(path):
             x=word(0x86CCBE + stage * 4), y=word(0x86CCC0 + stage * 4),
             cameraX=word(0x86CD9F + stage * 4), cameraY=word(0x86CDA1 + stage * 4)))
     spans = []
-    for start, end in ((0x13C000, 0x13C278), (0x13C45C, 0x13C46F),
+    for start, end in ((0x13C000, 0x13C278), (0x13C278, 0x13C2FB),
+                       (0x049379, 0x0493D9), (0x13C45C, 0x13C46F),
                        (0x13C588, 0x13C5FD), (0x86CC96, 0x86CE1F),
                        (0x06BBFD, 0x06BC06), (0x3FDC30, 0x3FDC6D),
                        (0x04CB31, 0x04CB74)):
