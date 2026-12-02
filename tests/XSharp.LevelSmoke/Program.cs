@@ -123,7 +123,7 @@ internal static class Program
             if (!engine.Player.Alive)
                 throw new InvalidOperationException("The player did not survive normal level startup.");
             if (args.Contains("--capsule-overlay"))
-                return X3CapsuleOverlaySmoke.Run(engine, capturePath);
+                return X3CapsuleOverlaySmoke.Run(engine, capturePath, args.Contains("--capsule-hyper-only"));
             if (args.Contains("--capsule-hologram"))
                 return X3CapsuleHologramSmoke.Run(engine, capturePath);
             if (args.Contains("--capsule-dialogue"))

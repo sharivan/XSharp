@@ -50,6 +50,9 @@ public sealed class X3ArmorCapsuleOverlayEffect : SpriteEffect
     }
     public bool Enhanced { get; set; }
     public bool Outbound { get; set; }
+    /// <summary>Native Hyper Chip reward08: helmet, arms, body and legs in one
+    /// overlay actor. The enclosing scene remains responsible for admission.</summary>
+    public bool HyperChip { get; set; }
     public override bool InitializeInCurrentUpdate => true;
     public bool AcquisitionAnimationActive => Alive && !MarkedToRemove && control?.IsAcquisitionAnimation == true;
     public X3ArmorCapsuleOverlayControl.State? ControlState => control?.Snapshot;
@@ -75,7 +78,7 @@ public sealed class X3ArmorCapsuleOverlayEffect : SpriteEffect
         KillOnOffscreen = false; DefaultDirection = Direction.RIGHT;
         if (PlayerOwner == null) PlayerOwner = Engine.Player;
         positioned = draw = false;
-        control = new(Part, Enhanced, Outbound); initializedFrame = Engine.FrameCounter;
+        control = new(Part, Enhanced, Outbound, HyperChip); initializedFrame = Engine.FrameCounter;
         Advance(); // Native update1; do not repeat it in this frame's Think pass.
     }
     protected override void OnPostSpawn()
@@ -111,12 +114,24 @@ public sealed class X3ArmorCapsuleOverlayEffect : SpriteEffect
             else PaletteName = X3CapsulePalettes.Key(0x80, resource);
         }
         if (step.PaletteResource == 0xA0) player.RefreshEquipmentPalette();
-        if (step.RequestReward) Engine.TryAcquireX3ArmorCapsule(control.Part, control.Enhanced);
+        if (step.RequestReward)
+        {
+            if (control.HyperChip) Engine.TryAcquireX3HyperChip();
+            else Engine.TryAcquireX3ArmorCapsule(control.Part, control.Enhanced);
+        }
         if (step.Remove) Kill();
     }
     private void SyncPresentation()
     {
         if (positioned) { Origin = sampledOrigin; Direction = sampledDirection; Layer = sampledLayer; }
+        string sheet = X3CapsulePresentation.Key(control.Part);
+        if (SpriteSheetName != sheet)
+        {
+            SpriteSheetName = sheet;
+            //Animation caches its frame sequence. Invalidate it before selecting
+            //the next prepared atlas, exactly as on a device-resource refresh.
+            foreach (var animation in Animations) animation.OnDeviceReset();
+        }
         Visible = draw;
         if (draw) { SetCurrentAnimationByName("Original", image); Animating = false; }
     }

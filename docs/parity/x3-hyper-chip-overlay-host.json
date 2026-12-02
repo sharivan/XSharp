@@ -1,0 +1,83 @@
+{
+  "schema": 1,
+  "createdUtc": "2026-12-02T21:25:56.299073+00:00",
+  "baselineCommit": "95e966094dbd9b10944e183091112cbcf5cfec31",
+  "method": "Pinned static ROM actor4E routing and extracted image timelines; muted D3D9 production effect with full engine snapshots. No new original-game emulator capture.",
+  "hashPolicy": "Source and JSON use UTF-8 text normalized to LF; binaries and xlevel use raw bytes.",
+  "sourceSha256NormalizedLf": {
+    "XSharp/Engine/ArmorCapsules.cs": "51DCBBB4DFC62343E4FF0BF1C7E9460598D42ECC0A7D4D424D6AE81F96BA40BE",
+    "XSharp/Engine/Entities/Effects/X3ArmorCapsuleOverlayEffect.cs": "BDB35F4C8CF5561043F7B7AC2A8AB9DE9C04329B7F2AAECF871C8EEBD3280F34",
+    "XSharp/Engine/Players/X3ArmorCapsuleOverlayControl.cs": "4B2D48CEDA80F0EAFCA38ACA6B2CAA61714B32A59CF07E588A920E140CFD54AC",
+    "XSharp/Engine/Players/X3ArmorCapsuleOverlayData.g.cs": "C4C7322E93B9492961D88B3C5C00118C21C5BD73AD7E45DC3ED1EA4263159898",
+    "XSharp.Tests/X3HyperChipOverlayTests.cs": "E8C27304DCBC23AC15CE20B20B9853F1C184C00E0F29298ED0D6228EEC748EA0",
+    "XSharp.Tests/X3CapsuleOverlayEntityTests.cs": "9F366C85151E0E1956B2B16BC807CFA3AABB986A1C5288D7AD31652FCB9A6659",
+    "tools/parity/extract_x3_capsule_overlay.py": "5F1FCD959E44C358A8D882B491D9B16FFB433B5496083B4A78AE7DDE224238D7",
+    "tests/XSharp.LevelSmoke/X3CapsuleOverlaySmoke.cs": "177124C5E54ED4D92CB393EC3C33DBC8C5054F726C52A38DDEFB26927793BCEA",
+    "tests/XSharp.LevelSmoke/Program.cs": "2FEB9EC0B4703384ACB58E14353CD5DFF8F21E5AE82B6481865BD2F1CB7B8756"
+  },
+  "jsonSha256NormalizedLf": {
+    "docs/parity/x3-capsule-overlay-source.json": "C884FE641F4C072475C904D6F3CBDF07154DA871251FAD4045C11067ABF39717"
+  },
+  "binarySha256": {
+    "tests/XSharp.LevelSmoke/bin/Debug/net9.0-windows7.0/XSharp.LevelSmoke.dll": "0867C3837A242099893CB6C66E3FBB5D2852522B3E46FE222FAC1FF2A82D9404",
+    "tests/XSharp.LevelSmoke/bin/Debug/net9.0-windows7.0/XSharp.dll": "67A62C4E62FD3B68828A7315ADCC7CB5486292A507C3F3C4D13BCA093EA8CDE0",
+    "tests/XSharp.LevelSmoke/bin/Debug/net9.0-windows7.0/XSharpShared.dll": "40EFD0210B1BABE07A886AF3250128596204959BA7F7B0F61996BEA3DF198838",
+    "XSharp.LevelSandbox/bin/Debug/net9.0-windows7.0/XSharp.dll": "67A62C4E62FD3B68828A7315ADCC7CB5486292A507C3F3C4D13BCA093EA8CDE0",
+    "XSharp.LevelSandbox/bin/Debug/net9.0-windows7.0/XSharpShared.dll": "40EFD0210B1BABE07A886AF3250128596204959BA7F7B0F61996BEA3DF198838",
+    "XSharp.LevelSandbox/bin/Debug/net9.0-windows7.0/XSharp.Assets.X3.dll": "BEA51913CA32714BFA00E5869EEEFF385EB437E62CBF95E070845E7766DC3793"
+  },
+  "fixture": {
+    "path": "XSharp.LevelSandbox/Assets/Levels/X2/02.xlevel",
+    "checkpoint": 0,
+    "sha256": "D1362D6E16A44C5A3B2C1276CB85D7F31FA9B67FD1CEF6702FB1293E0B4C6390",
+    "scope": "Imported Sponge presentation fixture; no physics or original-room parity claim."
+  },
+  "engineTests": {
+    "passed": 5492,
+    "skipped": 34,
+    "failed": 0,
+    "total": 5526
+  },
+  "audioTests": {
+    "passed": 105,
+    "skipped": 7,
+    "failed": 0,
+    "total": 112
+  },
+  "focusedNativeTests": {
+    "passed": 7,
+    "skipped": 0,
+    "failed": 0,
+    "total": 7
+  },
+  "nativeTerminalBranchCases": 24,
+  "expectedIsolatedActorUpdates": {
+    "inboundRemoval": 231,
+    "outboundRemoval": 171,
+    "inboundRewardRequests": 8,
+    "outboundRewardRequests": 6
+  },
+  "host": {
+    "nativeX3CapsuleOverlay": true,
+    "fourParts": true,
+    "armChip": true,
+    "outgoing": true,
+    "rewardOnce": true,
+    "nativeResourceFill": true,
+    "visibleFrames": 344,
+    "stateRestore": true,
+    "ordinaryCases": 6,
+    "hyperChipCases": 2,
+    "hyperSnapshots": 8,
+    "hyperFrames": 369,
+    "noLateAssets": true,
+    "noRom": true,
+    "muted": true
+  },
+  "remaining": [
+    "Hyper Chip hidden capsule visibility and semantic inventory/health projection",
+    "Stage0A world actor/dialogue/outer acquisition and regenerable level placement",
+    "Golden player palette",
+    "Original scene task/PPU and DMA scheduling equivalence"
+  ]
+}

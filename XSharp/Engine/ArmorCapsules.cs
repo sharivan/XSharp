@@ -23,6 +23,14 @@ public abstract partial class BaseEngine
         // Native1FD1/1FD7 are acquired-part/chip flags. Mixed fangame equipment
         // may unequip or replace those parts, so inventory remains authoritative
         // for capsule eligibility without changing the freely authored loadout.
+        equipment = X3CapsuleInventoryEquipment();
+        return X3ArmorCapsulePolicy.Inspect(equipment, slot, enhanced);
+    }
+
+    private ArmorLoadout X3CapsuleInventoryEquipment()
+    {
+        const OriginalGame game = OriginalGame.X3;
+        var equipment = PlayerArmorEquipment;
         if (GameManager != null)
             foreach (var candidate in new[] { ArmorParts.Helmet, ArmorParts.Arms, ArmorParts.Body, ArmorParts.Legs })
             {
@@ -31,7 +39,7 @@ public abstract partial class BaseEngine
                 else if (equipment.Get(candidate)?.Game != game && GameManager.OwnsArmorUpgrade(game, candidate))
                     equipment = equipment.With(candidate, new(game));
             }
-        return X3ArmorCapsulePolicy.Inspect(equipment, slot, enhanced);
+        return equipment;
     }
 
     public ArmorCapsuleAdmission InspectX3ArmorCapsule(ArmorParts slot, bool enhanced = false)
@@ -72,5 +80,28 @@ public abstract partial class BaseEngine
     public bool TryAcquireX3ArmorCapsule(ArmorParts slot, bool enhanced = false)
     {
         return TryAcquireArmorCapsule(OriginalGame.X3, slot, enhanced);
+    }
+
+    /// <summary>Reward callback for an admitted Hyper Chip scene, not its hidden
+    /// room visibility test. Grants the four chips as one equipment change;
+    /// the scene must check its stage/collectible/full-health prerequisites first.</summary>
+    public bool TryAcquireX3HyperChip()
+    {
+        if (GameManager == null) return false;
+        var equipment = X3CapsuleInventoryEquipment();
+        var slots = new[] { ArmorParts.Helmet, ArmorParts.Arms, ArmorParts.Body, ArmorParts.Legs };
+        foreach (var slot in slots)
+            if (equipment.Get(slot) is not { Game: OriginalGame.X3, Enhanced: false }) return false;
+        foreach (var slot in slots) GameManager.RecordArmorUpgrade(OriginalGame.X3, slot, true);
+        var chip = new ArmorPartEquipment(OriginalGame.X3, true);
+        EquipArmor(new() { Helmet = chip, Arms = chip, Body = chip, Legs = chip });
+        //05:C824 is shared by the arm chip and Hyper Chip. Do not reselect
+        //Hyper Charge or refill it on repeated animation-marker requests.
+        if (specialWeapons.TryGetValue(HyperChargeWeaponId, out var weapon))
+        {
+            TryUnlockWeapon(HyperChargeWeaponId);
+            TrySetWeaponEnergy(HyperChargeWeaponId, weapon.Definition.EnergyCapacity);
+        }
+        return true;
     }
 }

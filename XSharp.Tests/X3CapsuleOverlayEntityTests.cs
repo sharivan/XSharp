@@ -79,6 +79,34 @@ public partial class CommonEnemyIntegrationTests
         Assert.False(engine.GameManager.OwnsArmorUpgrade(OriginalGame.X3, ArmorParts.Helmet));
     }
 
+    [Theory]
+    [InlineData(false, 231)]
+    [InlineData(true, 171)]
+    public void HyperChipEntityChangesPreparedPartAtlasesWithoutResamplingThePlayer(bool outbound, int end)
+    {
+        var player = PrepareCapsuleOverlay(); player.Origin = (150.75, 100.75); player.Direction = Direction.LEFT;
+        var parts = new[] { ArmorParts.Helmet, ArmorParts.Arms, ArmorParts.Body, ArmorParts.Legs };
+        foreach (var part in parts) Assert.True(engine.TryAcquireX3ArmorCapsule(part));
+        var effect = engine.Entities.Create<X3ArmorCapsuleOverlayEffect>(new
+        { HyperChip = true, Outbound = outbound, PlayerOwner = player }).Target;
+        effect.Spawn(); FinishSpawn(effect);
+        var observed = new HashSet<string>();
+        for (int tick = 2; tick <= end; tick++)
+        {
+            if (tick == 8) { player.Origin = (300, 200); player.Direction = Direction.RIGHT; }
+            TickCapsuleOverlay(effect);
+            if (!effect.Visible) continue;
+            var state = effect.ControlState!.Value;
+            string key = X3CapsulePresentation.Key(parts[System.Math.Min(state.Cycle, (byte)3)]);
+            Assert.Equal(key, effect.SpriteSheetName); observed.Add(key);
+            Assert.Equal(new Vector(150, 36), effect.Origin); Assert.Equal(Direction.LEFT, effect.Direction);
+            Assert.Equal(effect.SpriteSheet.GetFrameSequence("Original")[effect.CurrentAnimation.CurrentFrame].BoundingBox,
+                effect.CurrentAnimation.CurrentFrameBoundingBox);
+        }
+        Assert.Equal(4, observed.Count); Assert.True(effect.MarkedToRemove);
+        foreach (var part in parts) Assert.True(engine.GameManager.OwnsArmorUpgrade(OriginalGame.X3, part, true));
+    }
+
     [Fact]
     public void CapsuleRewardPartCanBeConfiguredBeforeSpawnButCannotChangeAnAllocatedAtlas()
     {
