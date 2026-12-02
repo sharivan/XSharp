@@ -47,3 +47,22 @@ Primary references consulted:
 The C# control-flow analyzer is an independent implementation. Format facts and
 timing formulae were cross-checked against the ROM driver and the cited zlib-
 licensed VGMTrans reference; no VGMTrans source file is distributed here.
+
+## Remaining duration review (2026-12-02)
+
+The current manifests still contain long X1 compound cycles: preset19 has
+intro768 and joint period50688 ticks (377.256 decoded seconds); voice4 reports
+period4608 while the other seven report4224. Preset2D reports intro1536 and joint
+period50688 (522.355 seconds), combining periods1536/768/4608/384/792. Preset27
+reports intro432 and period13056 (121.272 seconds), including periods768 and816.
+These values come from the installed schema-3 manifests, not a new original-game
+recording. A joint control-flow recurrence is not evidence that the longest
+recording is the shortest reusable musical loop. Recheck voice control flow,
+audible state and repeated phrases before replacing these bounds; the present
+packaging correction does not claim to have solved that extractor requirement.
+
+The Penguin demo now excludes unused native Music directories from both build
+and publish, retaining native SFX for configurable profiles and the OST track
+declared in its embedded level. LevelSandbox retains the full collection. See
+the host selection option in [AudioExtractor's README](../AudioExtractor/README.md).
+Only generated host outputs are pruned; regeneration source assets are preserved.

@@ -85,6 +85,28 @@ do not receive transitive copies of the collection. No
 ROM or extraction core is required at playback. A checkout without these
 optional files can still build using the existing non-native assets.
 
+Hosts can set `XSharpNativeAudioIncludeMusic=false` to distribute native effects
+and their manifests without the unused native soundtrack collection. XSharpDemo
+uses this setting because its embedded Penguin level declares an OST MP3 path;
+LevelSandbox keeps the default full native collection for arbitrary levels.
+Build and publish both remove stale generated Music output directories when
+switching to effects-only distribution, preserving the source asset collection.
+Overlapping source/output roots are rejected before copying or pruning.
+
+```powershell
+# Opt back in when authoring a demo that uses native music.
+dotnet build XSharpDemo/XSharpDemo.csproj -p:XSharpNativeAudioIncludeMusic=true
+python -m unittest discover -s tools/tests -p test_native_audio_distribution.py -v
+```
+
+The 2026-12-02 local collection contributes 316,079,906 bytes in full, versus
+29,819,981 bytes with Penguin's effects-only selection (286,259,925 bytes saved).
+All 1,025 retained files match the source hashes; the 96 source FLAC music files
+remain intact. Five tests exercise the actual MSBuild copy/publish targets,
+incremental opt-out/opt-in and source-root protection. The demo builds without
+warnings and its muted D3D9 music/pause/save-restore smoke passes using the
+resulting output assets. This reduction does not change encoded songs or loops.
+
 `-Format wav|flac|mp3`, `-Ffmpeg`, `-MusicSeconds`, `-EffectSeconds`, `-OnlyGame`
 and `-Resume` configure imports. Resume checks schema/profile, ROM/core hashes,
 format, caps, banks, IDs and completed files. Incompatible older captures must
