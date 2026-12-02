@@ -35,6 +35,7 @@ earlier focused groups. Those failures are now repaired: 5,017 cases pass, zero
 fail and 34 existing cases are skipped. See `runtime-fixture-contracts.md`.
 The D3D9 smoke and complete suite establish a consistent integration milestone;
 they do not close the parent world-capsule or original-game parity work.
+The milestone is merged into master at `351d40a2`; the armor branch is synchronized.
 
 Recent runtime follow-ups are merged locally: controller hotplug, cancelled
 permanent-item spawning, session-wide heart/reserve inventory, Gator platform
