@@ -1166,6 +1166,8 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
                     }
                 }
 
+                if (sceneControlPrepared)
+                    return;
                 if (state == PlayerState.FALL && !ContainsAnimation(PlayerState.LAND, CurrentAnimation, true))
                     PlaySound("X Land");
 
@@ -1257,6 +1259,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
         immediateWalkingJump = false;
         originalWallContact = Direction.NONE;
         solidContactSides = solidWallJumpSide = Direction.NONE;
+        sceneControlPrepared = false;
         resolvedWallContact = Direction.NONE;
         initializeFallAfterTransition = false;
         topLadderDescentPhase = TopLadderDescentPhase.NONE;
@@ -1506,6 +1509,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
 
     protected override void OnThink()
     {
+        sceneControlPrepared = false;
         RefreshSolidContacts();
         armorHeadMotionStopped = false;
         gigaMotionPrepared = false;
@@ -1544,6 +1548,8 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
             }
         }
         if (UpdateGigaCrush())
+            return;
+        if (UpdateSceneControl())
             return;
         if (UpdateArmorHeadBonk())
             return;
@@ -3296,6 +3302,11 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
             return;
         if (MountedVehicle != null)
             return;
+        if (sceneControlPrepared)
+        {
+            CompleteSceneMotion();
+            return;
+        }
         // X2 $08:9938..9946 tests the previous contact ($5E) before moving.
         // A wall acquired by this sweep can start a slide only on the next update.
         Direction wall = Physics.UseOriginalWallSlideTiming
@@ -3403,6 +3414,8 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
 
     protected override Vector IntegratePhysicsVelocity(bool landed, bool blockedUp)
     {
+        if (sceneControlPrepared)
+            return sceneControlMotion;
         if (armorHeadMotionStopped)
             return Vector.NULL_VECTOR;
         if (nativeArmMotionPrepared)

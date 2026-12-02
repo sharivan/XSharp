@@ -1,0 +1,53 @@
+using XSharp.Math.Fixed.Geometry;
+
+namespace XSharp.Engine.Entities;
+
+public partial class Player
+{
+    private bool sceneControlPrepared;
+    private Vector sceneControlMotion;
+    private PlayerState sceneControlPose;
+
+    internal bool HasFloorContact => HasSolidContact(Direction.DOWN) ||
+        CheckCollisionWithWorld && WorldCollider.Landed || CheckCollisionWithSolidSprites && SpriteCollider.Landed;
+
+    private bool UpdateSceneControl()
+    {
+        if (NoClip || spawning || teleporting || Dying || TakingDamage ||
+            Engine.GetPlayerControlSource(this) is not { } source) return false;
+        if (Engine.Paused)
+        {
+            sceneControlPrepared = true;
+            sceneControlMotion = Vector.NULL_VECTOR;
+            sceneControlPose = State;
+            return true;
+        }
+        var frame = source.AdvancePlayerControl(this);
+        var previous = Velocity;
+        if (frame.ResetMovement)
+        {
+            StopMoving();
+            armorAirDashControl?.Cancel();
+        }
+        sceneControlPrepared = true;
+        sceneControlMotion = frame.Motion;
+        sceneControlPose = frame.Pose;
+        Velocity = frame.Velocity;
+        LastVelocity = previous;
+        SetState(frame.Pose, 0);
+        return true;
+    }
+
+    private void CompleteSceneMotion()
+    {
+        var speed = Velocity;
+        var previous = LastVelocity;
+        base.DoPhysics();
+        if (!Dying && !TakingDamage)
+        {
+            if (Velocity != speed) Velocity = speed;
+            LastVelocity = previous;
+            SetState(sceneControlPose);
+        }
+    }
+}
