@@ -23,7 +23,9 @@
         "XSHARP_ARMOR_HELMET": "x1",
         "XSHARP_ARMOR_BODY": "x1",
         "XSHARP_ARMOR_ARMS": "x1",
-        "XSHARP_ARMOR_LEGS": "x1"
+        "XSHARP_ARMOR_LEGS": "x1",
+        "XSHARP_HADOUKEN": "1",
+        "XSHARP_PLAYER_MAX_HEALTH": "32"
       }
     },
     "X1 Kuwanger": {
@@ -61,7 +63,8 @@
         "XSHARP_ARMOR_HELMET": "x3",
         "XSHARP_ARMOR_BODY": "x3",
         "XSHARP_ARMOR_ARMS": "x3",
-        "XSHARP_ARMOR_LEGS": "x3"
+        "XSHARP_ARMOR_LEGS": "x3",
+        "XSHARP_Z_SABER": "1"
       }
     },
     "X2 Gator": {
@@ -86,7 +89,10 @@
         "XSHARP_BUSTER": "x2",
         "XSHARP_ARMOR_HELMET": "x2",
         "XSHARP_ARMOR_ARMS": "x2",
-        "XSHARP_ARMOR_LEGS": "x2"
+        "XSHARP_ARMOR_LEGS": "x2",
+        "XSHARP_ARMOR_BODY": "x2",
+        "XSHARP_SHORYUKEN": "1",
+        "XSHARP_PLAYER_MAX_HEALTH": "32"
       }
     },
     "X2 Moth": {
@@ -101,6 +107,18 @@
         "XSHARP_ARMOR_HELMET": "x2",
         "XSHARP_ARMOR_ARMS": "x2",
         "XSHARP_ARMOR_LEGS": "x2"
+      }
+    },
+    "X3 Buffalo": {
+      "commandName": "Project",
+      "commandLineArgs": "--game=X3 --stage=2 --asset-package=\"XSharp.Assets.X3.dll\"",
+      "environmentVariables": {
+        "XSHARP_PAUSE_MENU": "x3",
+        "XSHARP_PHYSICS": "x3",
+        "XSHARP_COMMON_AUDIO": "x3",
+        "XSHARP_PLAYER": "x3",
+        "XSHARP_BUSTER": "X3",
+        "XSHARP_Z_SABER": "1"
       }
     }
   }

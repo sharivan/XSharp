@@ -21,10 +21,21 @@
   </ItemGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\XSharp.Assets.Common\XSharp.Assets.Common.csproj" />
     <ProjectReference Include="..\XSharp.Assets.X1.Menus\XSharp.Assets.X1.Menus.csproj" />
     <ProjectReference Include="..\XSharp.Assets.X1\XSharp.Assets.X1.csproj" />
     <ProjectReference Include="..\XSharp.Assets.X2\XSharp.Assets.X2.csproj" />
     <ProjectReference Include="..\XSharp.Assets.X3\XSharp.Assets.X3.csproj" />
+    <ProjectReference Include="..\XSharp.Audio.NAudio\XSharp.Audio.NAudio.csproj" />
+    <ProjectReference Include="..\XSharp.Bosses.X2\XSharp.Bosses.X2.csproj" />
+    <ProjectReference Include="..\XSharp.Bosses.X3\XSharp.Bosses.X3.csproj" />
+    <ProjectReference Include="..\XSharp.Console.WinForms\XSharp.Console.WinForms.csproj" />
+    <ProjectReference Include="..\XSharp.Console\XSharp.Console.csproj" />
+    <ProjectReference Include="..\XSharp.Enemies.Common\XSharp.Enemies.Common.csproj" />
+    <ProjectReference Include="..\XSharp.Objects.Common\XSharp.Objects.Common.csproj" />
+    <ProjectReference Include="..\XSharp.Physics\XSharp.Physics.csproj" />
+    <ProjectReference Include="..\XSharp.Scripting.Lua\XSharp.Scripting.Lua.csproj" />
+    <ProjectReference Include="..\XSharp.Scripting\XSharp.Scripting.csproj" />
     <ProjectReference Include="..\XSharpDX9\XSharpDX9.csproj" />
     <ProjectReference Include="..\XSharpDX11\XSharpDX11.csproj" />
     <ProjectReference Include="..\XSharpOpenGL\XSharpOpenGL.csproj" />
@@ -36,6 +47,8 @@
     <ProjectReference Include="..\XSharp.Enemies.X3\XSharp.Enemies.X3.csproj" />
     <ProjectReference Include="..\XSharp.Gameplay.X2\XSharp.Gameplay.X2.csproj" />
     <ProjectReference Include="..\XSharp.Bosses.X1\XSharp.Bosses.X1.csproj" />
+    <ProjectReference Include="..\XSharpShared\XSharpShared.csproj" />
+    <ProjectReference Include="..\XSharp\XSharp.csproj" />
   </ItemGroup>
 
   <ItemGroup>
