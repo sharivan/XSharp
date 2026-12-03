@@ -514,4 +514,10 @@ Validation for the eventual fix must show a visible projectile in both facing
 directions and a normal return to movement after casting, with no unintended
 residual slide when commands are pressed during the cast. Preserve the original
 game's accepted input/timing rules when defining the expected transitions.
+The user subsequently reported that the sliding issue does not appear to occur
+with Shoryuken. Treat this as an observation, not a completed regression test.
+When fixing Hadouken, also verify Shoryuken and Z-Saber with commands pressed
+during their animations and through their exits, including both facing directions
+and grounded/dash entry where supported. Preserve their native movement and
+accepted cancellation rules; confirm that the Hadouken fix does not regress them.
 The goal remains paused; this entry does not authorize starting its implementation.
