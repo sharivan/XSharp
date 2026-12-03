@@ -1,0 +1,456 @@
+{
+  "game": "x2",
+  "romSha1": "637079014421563283CDED6AEAA0604597B2E33C",
+  "command": 91,
+  "seconds": 7.766292134831461,
+  "sequence": {
+    "sequence": 91,
+    "silent": false,
+    "introTicks": 8,
+    "periodTicks": 768,
+    "endTicks": 776,
+    "firstNoteTick": 0,
+    "voices": [
+      {
+        "voice": 0,
+        "introTicks": 0,
+        "periodTicks": 384,
+        "endTicks": 384,
+        "firstNoteTick": 0,
+        "tempos": [
+          {
+            "tick": 0,
+            "value": 409,
+            "voice": 0
+          }
+        ]
+      },
+      {
+        "voice": 1,
+        "introTicks": 0,
+        "periodTicks": 768,
+        "endTicks": 768,
+        "firstNoteTick": 0,
+        "tempos": [
+          {
+            "tick": 0,
+            "value": 409,
+            "voice": 1
+          }
+        ]
+      },
+      {
+        "voice": 2,
+        "introTicks": 0,
+        "periodTicks": 192,
+        "endTicks": 192,
+        "firstNoteTick": 48,
+        "tempos": [
+          {
+            "tick": 0,
+            "value": 409,
+            "voice": 2
+          }
+        ]
+      },
+      {
+        "voice": 3,
+        "introTicks": 0,
+        "periodTicks": 384,
+        "endTicks": 384,
+        "firstNoteTick": 0,
+        "tempos": [
+          {
+            "tick": 0,
+            "value": 409,
+            "voice": 3
+          }
+        ]
+      },
+      {
+        "voice": 4,
+        "introTicks": 0,
+        "periodTicks": 384,
+        "endTicks": 384,
+        "firstNoteTick": 0,
+        "tempos": [
+          {
+            "tick": 0,
+            "value": 409,
+            "voice": 4
+          }
+        ]
+      },
+      {
+        "voice": 5,
+        "introTicks": 8,
+        "periodTicks": 768,
+        "endTicks": 776,
+        "firstNoteTick": 8,
+        "tempos": [
+          {
+            "tick": 0,
+            "value": 409,
+            "voice": 5
+          }
+        ]
+      },
+      {
+        "voice": 6,
+        "introTicks": 0,
+        "periodTicks": 12,
+        "endTicks": 12,
+        "firstNoteTick": null,
+        "tempos": [
+          {
+            "tick": 0,
+            "value": 409,
+            "voice": 6
+          }
+        ]
+      },
+      {
+        "voice": 7,
+        "introTicks": 0,
+        "periodTicks": 12,
+        "endTicks": 12,
+        "firstNoteTick": null,
+        "tempos": [
+          {
+            "tick": 0,
+            "value": 409,
+            "voice": 7
+          }
+        ]
+      }
+    ],
+    "tempos": [
+      {
+        "tick": 0,
+        "value": 409,
+        "voice": 0
+      },
+      {
+        "tick": 12,
+        "value": 409,
+        "voice": 6
+      },
+      {
+        "tick": 24,
+        "value": 409,
+        "voice": 6
+      },
+      {
+        "tick": 36,
+        "value": 409,
+        "voice": 6
+      },
+      {
+        "tick": 48,
+        "value": 409,
+        "voice": 6
+      },
+      {
+        "tick": 60,
+        "value": 409,
+        "voice": 6
+      },
+      {
+        "tick": 72,
+        "value": 409,
+        "voice": 6
+      },
+      {
+        "tick": 84,
+        "value": 409,
+        "voice": 6
+      },
+      {
+        "tick": 96,
+        "value": 409,
+        "voice": 6
+      },
+      {
+        "tick": 108,
+        "value": 409,
+        "voice": 6
+      },
+      {
+        "tick": 120,
+        "value": 409,
+        "voice": 6
+      },
+      {
+        "tick": 132,
+        "value": 409,
+        "voice": 6
+      },
+      {
+        "tick": 144,
+        "value": 409,
+        "voice": 6
+      },
+      {
+        "tick": 156,
+        "value": 409,
+        "voice": 6
+      },
+      {
+        "tick": 168,
+        "value": 409,
+        "voice": 6
+      },
+      {
+        "tick": 180,
+        "value": 409,
+        "voice": 6
+      },
+      {
+        "tick": 192,
+        "value": 409,
+        "voice": 2
+      },
+      {
+        "tick": 204,
+        "value": 409,
+        "voice": 6
+      },
+      {
+        "tick": 216,
+        "value": 409,
+        "voice": 6
+      },
+      {
+        "tick": 228,
+        "value": 409,
+        "voice": 6
+      },
+      {
+        "tick": 240,
+        "value": 409,
+        "voice": 6
+      },
+      {
+        "tick": 252,
+        "value": 409,
+        "voice": 6
+      },
+      {
+        "tick": 264,
+        "value": 409,
+        "voice": 6
+      },
+      {
+        "tick": 276,
+        "value": 409,
+        "voice": 6
+      },
+      {
+        "tick": 288,
+        "value": 409,
+        "voice": 6
+      },
+      {
+        "tick": 300,
+        "value": 409,
+        "voice": 6
+      },
+      {
+        "tick": 312,
+        "value": 409,
+        "voice": 6
+      },
+      {
+        "tick": 324,
+        "value": 409,
+        "voice": 6
+      },
+      {
+        "tick": 336,
+        "value": 409,
+        "voice": 6
+      },
+      {
+        "tick": 348,
+        "value": 409,
+        "voice": 6
+      },
+      {
+        "tick": 360,
+        "value": 409,
+        "voice": 6
+      },
+      {
+        "tick": 372,
+        "value": 409,
+        "voice": 6
+      },
+      {
+        "tick": 384,
+        "value": 409,
+        "voice": 0
+      },
+      {
+        "tick": 396,
+        "value": 409,
+        "voice": 6
+      },
+      {
+        "tick": 408,
+        "value": 409,
+        "voice": 6
+      },
+      {
+        "tick": 420,
+        "value": 409,
+        "voice": 6
+      },
+      {
+        "tick": 432,
+        "value": 409,
+        "voice": 6
+      },
+      {
+        "tick": 444,
+        "value": 409,
+        "voice": 6
+      },
+      {
+        "tick": 456,
+        "value": 409,
+        "voice": 6
+      },
+      {
+        "tick": 468,
+        "value": 409,
+        "voice": 6
+      },
+      {
+        "tick": 480,
+        "value": 409,
+        "voice": 6
+      },
+      {
+        "tick": 492,
+        "value": 409,
+        "voice": 6
+      },
+      {
+        "tick": 504,
+        "value": 409,
+        "voice": 6
+      },
+      {
+        "tick": 516,
+        "value": 409,
+        "voice": 6
+      },
+      {
+        "tick": 528,
+        "value": 409,
+        "voice": 6
+      },
+      {
+        "tick": 540,
+        "value": 409,
+        "voice": 6
+      },
+      {
+        "tick": 552,
+        "value": 409,
+        "voice": 6
+      },
+      {
+        "tick": 564,
+        "value": 409,
+        "voice": 6
+      },
+      {
+        "tick": 576,
+        "value": 409,
+        "voice": 2
+      },
+      {
+        "tick": 588,
+        "value": 409,
+        "voice": 6
+      },
+      {
+        "tick": 600,
+        "value": 409,
+        "voice": 6
+      },
+      {
+        "tick": 612,
+        "value": 409,
+        "voice": 6
+      },
+      {
+        "tick": 624,
+        "value": 409,
+        "voice": 6
+      },
+      {
+        "tick": 636,
+        "value": 409,
+        "voice": 6
+      },
+      {
+        "tick": 648,
+        "value": 409,
+        "voice": 6
+      },
+      {
+        "tick": 660,
+        "value": 409,
+        "voice": 6
+      },
+      {
+        "tick": 672,
+        "value": 409,
+        "voice": 6
+      },
+      {
+        "tick": 684,
+        "value": 409,
+        "voice": 6
+      },
+      {
+        "tick": 696,
+        "value": 409,
+        "voice": 6
+      },
+      {
+        "tick": 708,
+        "value": 409,
+        "voice": 6
+      },
+      {
+        "tick": 720,
+        "value": 409,
+        "voice": 6
+      },
+      {
+        "tick": 732,
+        "value": 409,
+        "voice": 6
+      },
+      {
+        "tick": 744,
+        "value": 409,
+        "voice": 6
+      },
+      {
+        "tick": 756,
+        "value": 409,
+        "voice": 6
+      },
+      {
+        "tick": 768,
+        "value": 409,
+        "voice": 0
+      }
+    ],
+    "status": "looping"
+  }
+}

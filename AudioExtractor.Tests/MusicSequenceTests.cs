@@ -6,6 +6,11 @@ namespace AudioExtractor.Tests;
 
 public class MusicSequenceTests
 {
+    [Theory]
+    [InlineData("x2", 0x5B, true)] [InlineData("x3", 0x5B, true)]
+    [InlineData("x1", 0x5B, false)] [InlineData("x2", 0x5C, false)]
+    public void ReviewedCapsuleThemesUseSequenceTimingInsteadOfTheShortEffectCap(string game, byte command, bool music)
+        => Assert.Equal(music, MusicSequence.IsMusicEffect(game, command));
     [Fact]
     public void EffectPriorityBytePrecedesTheEightVoicePointers()
     {

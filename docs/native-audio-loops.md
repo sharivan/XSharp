@@ -87,6 +87,15 @@ licensed VGMTrans reference; no VGMTrans source file is distributed here.
 
 ## Remaining duration review (2026-12-02)
 
+X2's Dr. Light capsule theme (effect5B) was separately repaired on2026-12-03:
+8 intro ticks,768 loop ticks,32,040Hz, sample3,072 through the exclusive end248,832.
+All43 context aliases and the paired renamed manifest now use that finite
+intro-plus-one-loop FLAC. `tools/Repair-CapsuleTheme.ps1 -Game X2` regenerates it;
+`-Game X3` retains the existing X3 repair. The older X3-specific script remains
+a compatibility entry point. Source evidence is in
+[the X2 theme receipt](parity/x2-capsule-theme-source.json). Timing is on the
+512-sample driver update grid, not a sample-exact DSP state recurrence.
+
 The current manifests still contain long X1 compound cycles: preset19 has
 intro768 and joint period50688 ticks (377.256 decoded seconds); voice4 reports
 period4608 while the other seven report4224. Preset2D reports intro1536 and joint

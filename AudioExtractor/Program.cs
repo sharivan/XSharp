@@ -16,7 +16,7 @@ try
     {
         Console.WriteLine("AudioExtractor --rom <ROM> [--catalog | --core <DLL> --output <empty directory> [--music] [--format wav|flac|mp3] [--ffmpeg <exe>] [--mp3-quality 0..9] [--ids <decimal IDs>] [--seconds <cap>] [--clip-store <shared SFX directory>]]\nAudioExtractor --rom <ROM> --core <DLL> --probe-sfx <decimal ID> [--context Common|Song-15] [--repeat-every 8] [--repeat-count 8] [--probe-frames 180] [--report <JSON>]\nMusic defaults to intro + one native sequence cycle; --no-loop-trim restores duration mode.\nAudioExtractor --verify-assets <root> [--ffmpeg <exe>] [--report <JSON>] [--game X1|X2|X3]\nAudioExtractor --name-assets <root> [--name-map <JSON>] (rename identified SFX and update manifest/cache references)");
         Console.WriteLine("AudioExtractor --rom <ROM> --analyze-music [--report <JSON>] (static native voice/tempo/loop analysis; no core required)");
-        Console.WriteLine("AudioExtractor --rom <ROM> --analyze-effect <decimal ID> [--report <JSON>]\nReviewed X3 effect5B uses its native sequence loop and --effect-sequence-seconds cap (default1800), independently of the short --seconds effect cap.");
+        Console.WriteLine("AudioExtractor --rom <ROM> --analyze-effect <decimal ID> [--report <JSON>]\nReviewed X2/X3 effect5B uses its native sequence loop and --effect-sequence-seconds cap (default1800), independently of the short --seconds effect cap.");
         return 0;
     }
     string? encoder = Option("--ffmpeg", Environment.GetEnvironmentVariable("XSHARP_FFMPEG") ?? "");
@@ -128,7 +128,7 @@ try
     foreach (byte id in ids)
     {
         MusicSequence? sequence = music ? MusicSequence.Read(rom, id) :
-            rom.Game == "x3" && id == 0x5B ? MusicSequence.ReadEffect(rom, id, banks) : null;
+            MusicSequence.IsMusicEffect(rom.Game, id) ? MusicSequence.ReadEffect(rom, id, banks) : null;
         var selected = music ? catalog.Songs.Single(s => s.Id == id).Banks.Select(b => (byte) b).Concat(banks).ToArray() : banks;
         var resources = selected.SelectMany(bank => rom.ReadBank(bank));
         if (music && !sequence!.Silent)

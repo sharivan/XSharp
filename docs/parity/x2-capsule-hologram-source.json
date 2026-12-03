@@ -1,0 +1,271 @@
+{
+  "schema": 1,
+  "romSha1": "637079014421563283CDED6AEAA0604597B2E33C",
+  "spriteAssembly": 137,
+  "table": "2FD7A5",
+  "animations": [
+    {
+      "selector": 0,
+      "entries": [
+        {
+          "address": "2FD7B1",
+          "duration": 6,
+          "flags": 0,
+          "image": 6
+        },
+        {
+          "address": "2FD7B4",
+          "duration": 6,
+          "flags": 0,
+          "image": 5
+        },
+        {
+          "address": "2FD7B7",
+          "duration": 6,
+          "flags": 0,
+          "image": 4
+        },
+        {
+          "address": "2FD7BA",
+          "duration": 6,
+          "flags": 0,
+          "image": 3
+        },
+        {
+          "address": "2FD7BD",
+          "duration": 6,
+          "flags": 0,
+          "image": 2
+        },
+        {
+          "address": "2FD7C0",
+          "duration": 6,
+          "flags": 0,
+          "image": 1
+        },
+        {
+          "address": "2FD7C3",
+          "duration": 6,
+          "flags": 128,
+          "image": 1
+        }
+      ],
+      "loop": 6
+    },
+    {
+      "selector": 1,
+      "entries": [
+        {
+          "address": "2FD7C8",
+          "duration": 8,
+          "flags": 128,
+          "image": 0
+        }
+      ],
+      "loop": 0
+    },
+    {
+      "selector": 2,
+      "entries": [
+        {
+          "address": "2FD7CD",
+          "duration": 8,
+          "flags": 0,
+          "image": 0
+        },
+        {
+          "address": "2FD7D0",
+          "duration": 8,
+          "flags": 128,
+          "image": 7
+        }
+      ],
+      "loop": 0
+    },
+    {
+      "selector": 3,
+      "entries": [
+        {
+          "address": "2FD7D5",
+          "duration": 3,
+          "flags": 0,
+          "image": 8
+        },
+        {
+          "address": "2FD7D8",
+          "duration": 1,
+          "flags": 128,
+          "image": 9
+        }
+      ],
+      "loop": 0
+    },
+    {
+      "selector": 4,
+      "entries": [
+        {
+          "address": "2FD7DD",
+          "duration": 3,
+          "flags": 0,
+          "image": 8
+        },
+        {
+          "address": "2FD7E0",
+          "duration": 1,
+          "flags": 0,
+          "image": 9
+        },
+        {
+          "address": "2FD7E3",
+          "duration": 3,
+          "flags": 0,
+          "image": 8
+        },
+        {
+          "address": "2FD7E6",
+          "duration": 1,
+          "flags": 0,
+          "image": 9
+        },
+        {
+          "address": "2FD7E9",
+          "duration": 3,
+          "flags": 0,
+          "image": 10
+        },
+        {
+          "address": "2FD7EC",
+          "duration": 1,
+          "flags": 0,
+          "image": 9
+        },
+        {
+          "address": "2FD7EF",
+          "duration": 3,
+          "flags": 0,
+          "image": 10
+        },
+        {
+          "address": "2FD7F2",
+          "duration": 1,
+          "flags": 128,
+          "image": 9
+        }
+      ],
+      "loop": 0
+    },
+    {
+      "selector": 5,
+      "entries": [
+        {
+          "address": "2FD7F7",
+          "duration": 6,
+          "flags": 0,
+          "image": 1
+        },
+        {
+          "address": "2FD7FA",
+          "duration": 6,
+          "flags": 0,
+          "image": 2
+        },
+        {
+          "address": "2FD7FD",
+          "duration": 6,
+          "flags": 0,
+          "image": 3
+        },
+        {
+          "address": "2FD800",
+          "duration": 1,
+          "flags": 64,
+          "image": 4
+        },
+        {
+          "address": "2FD803",
+          "duration": 5,
+          "flags": 0,
+          "image": 4
+        },
+        {
+          "address": "2FD806",
+          "duration": 6,
+          "flags": 0,
+          "image": 5
+        },
+        {
+          "address": "2FD809",
+          "duration": 6,
+          "flags": 0,
+          "image": 6
+        },
+        {
+          "address": "2FD80C",
+          "duration": 6,
+          "flags": 128,
+          "image": 6
+        }
+      ],
+      "loop": 7
+    }
+  ],
+  "blinkDurations": [
+    3,
+    1
+  ],
+  "messages": [
+    {
+      "stage": 1,
+      "message": 13,
+      "mirrorSourceFacing": false
+    },
+    {
+      "stage": 6,
+      "message": 12,
+      "mirrorSourceFacing": true
+    },
+    {
+      "stage": 7,
+      "message": 11,
+      "mirrorSourceFacing": false
+    },
+    {
+      "stage": 8,
+      "message": 14,
+      "mirrorSourceFacing": false
+    },
+    {
+      "stage": 11,
+      "message": 25,
+      "mirrorSourceFacing": true
+    }
+  ],
+  "source": [
+    {
+      "address": "29B3C4",
+      "bytes": "A6017CC9B3CFB316B46DB52222DA00A98985106418A9048512A50BF005A90685026BA90385346435ADAD1FC90BF004C906D006A51149408511A511294049408D410AA002A9F622FB8400C220A987A385316BA602FC3FB4A50BD01CA535D0042259D800C634D00CA53549018535AABD92DA85345CB8C9085C59D80047B48AB4DEB42EB5A603D009E603A9002290C608602273C608A50F102DA90285026403A9012290C608A9808D0000A9508D0200A9588D0400A9308D0600AEAD1FBD94DA8D080022CBE70260A603D01CAD501FF016A95B22498500E603A9022290C608AD511F85364C71B560AD3F1F3007A9048502640360AD6000F01DAD511FC536F012A536D008A9012290C6088006A9022290C6082273C608AD511F853660A603D011E603A010A9F522FB8400A9052290C608602273C608240F5006A9F122FB8400A50F1028A90485012202DD08C220AF00F07F8D6E1EAF02F07F8D701EAF04F07F8D781EAF06F07F8D7E1EE22060A603D00EE603AD511F8536A9042290C60860AD501FD005A904850160AD511FC536F012A536D008A9032290C6088006A9042290C6082273C608AD511F8536605C5CDB0022E5DA00D029FE0000A95C9D0A00A511293F9D1100A9019D0B00C221A9C0006D5D1E9D0500A93800186D601E9D0800E23060",
+      "sha256": "954FB213375EEDD30EF29AA161B071A3D939BEBEDDD4BDCA3827552A652F9BA6"
+    },
+    {
+      "address": "86DA92",
+      "bytes": "0301000D000000000C0B0E000019",
+      "sha256": "8F5FFA74123B7D7A3F68F4763DE71EB597D84D501B3EA9314CB7EE0DA6B9683C"
+    },
+    {
+      "address": "2FD7A5",
+      "bytes": "0C0023002800300038005200060006060005060004060003060002060001068001FDFF088000FDFF080000088007FAFF030008018009FAFF03000801000903000801000903000A01000903000A018009E8FF060001060002060003014004050004060005060006068006FDFF",
+      "sha256": "7064CB2AE5E3D1B2218B708080D62749F7D64D9E392B7AD4788DE2DEDD560738"
+    },
+    {
+      "address": "008549",
+      "bytes": "DA5A08E210A000E231AED3099DA209989DA309E8E88A291E8DD309287AFA6BC22064B5",
+      "sha256": "D4BDF0A10208BC712BD76A96720D250D32E8951132EEC9BF9A9CB0CA53AFE1E2"
+    },
+    {
+      "address": "08DD02",
+      "bytes": "A9808D7B0AA9801C7D0A9C460AA9201C7D0A6B",
+      "sha256": "AD8D7E334AABA67DAC30AF6611FBF38193F6519890D0EEE10FC9542BC09C95F2"
+    }
+  ],
+  "scope": "X2 world hologram and separately allocated portrait. Dialogue/window/player services remain host inputs; the Shoryuken body admission is separate."
+}

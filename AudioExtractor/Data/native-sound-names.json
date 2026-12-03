@@ -990,5 +990,13 @@
     "Name": "Z-Saber Slash",
     "Evidence": "018D12",
     "EvidenceNotes": "Weapon02 melee initialization requests46 through01802B for X. Zero's separate subtype and sound path are outside this port."
+  },
+  {
+    "Game": "X2",
+    "Context": "Common",
+    "Command": 91,
+    "Name": "Dr Light Capsule Theme",
+    "Evidence": "29B493",
+    "EvidenceNotes": "World Light requests5B when the native dialogue becomes visible. The eight-voice effect is a looping musical sequence; retain its native intro and one control-flow cycle."
   }
 ]

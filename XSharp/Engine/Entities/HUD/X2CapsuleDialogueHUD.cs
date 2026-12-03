@@ -1,0 +1,101 @@
+using System;
+using System.Linq;
+using System.Runtime.InteropServices;
+using XSharp.Engine.Content;
+using XSharp.Engine.Graphics;
+using XSharp.Engine.Players;
+using XSharp.Engine.Sound;
+using XSharp.Math.Fixed.Geometry;
+using XSharp.Serialization;
+
+namespace XSharp.Engine.Entities.HUD;
+
+/// <summary>X2 scene-pool actor2A at02:E50F. The ordinary capsule subset shares
+/// X3's native text/window arithmetic; it supplies its own programs, font/palette
+/// and original-game sound binding. There is no X3 continuation/refusal program.</summary>
+[NativeSoundGame(OriginalGame.X2)]
+public sealed class X2CapsuleDialogueHUD : HUD, IX2CapsuleDialogueSignals
+{
+    [Precache]
+    internal static void Precache()
+    { X2CapsuleDialoguePresentation.Precache(Engine); Engine.PrecacheNativeSoundContext(OriginalGame.X2); }
+    private X3CapsuleDialogueCanvas canvas;
+    private X3CapsuleDialogueWindowControl window;
+    private X3CapsuleDialogueTextControl text;
+    private X3CapsuleDialogueWindowControl.Geometry? mask;
+    private byte mouth, visible;
+    private bool printing;
+    private long initializedFrame;
+    [NotSerializable] private uint[] pixels;
+    [NotSerializable] private int[] row;
+    public byte InitialMessageId { get; set; } = 0x0B;
+    public Keys? InputOverride { get; set; }
+    public bool TextTaskRunsFirst { get; set; }
+    public X3CapsuleDialogueWindowControl.State? WindowState => window?.Snapshot;
+    public X3CapsuleDialogueTextControl.State? TextState => text?.Snapshot;
+    public X2ArmorCapsuleHologramControl.Dialogue DialogueSignals => new(visible != 0, printing, mouth, text?.Active == true);
+    public override bool InitializeInCurrentUpdate => true;
+    protected override void OnCreate()
+    {
+        base.OnCreate(); SetAnimationNames("Dialogue"); InitialAnimationName = "Dialogue";
+        SpawnOnNear = Respawnable = KillOnOffscreen = false;
+    }
+    protected override void OnCreated() { base.OnCreated(); SpriteSheetName = X2CapsuleDialoguePresentation.Key; }
+    protected override void OnSpawn()
+    {
+        base.OnSpawn();
+        if (Engine.Entities.OfType<X2CapsuleDialogueHUD>().Any(other => other != this && other.Alive && !other.MarkedToRemove))
+        { Engine.LogWarning("A native X2 capsule dialogue is already active.", GetType().Name); Kill(); return; }
+        var data = X2CapsuleDialoguePresentation.Get(Engine);
+        if (!data.Programs.ContainsKey(InitialMessageId)) throw new InvalidOperationException("Unknown prepared X2 capsule message.");
+        canvas = new(data.Font, data.Palette); window = new(); text = null; mouth = visible = 0; printing = true;
+        DefaultDirection = Direction = Direction.RIGHT; Animating = false; Invincible = true;
+        CheckCollisionWithSolidSprites = CheckTouchingEntities = false;
+        initializedFrame = Engine.FrameCounter; Advance();
+    }
+    protected override void OnThink()
+    { base.OnThink(); if (!Engine.Paused && Engine.FrameCounter != initializedFrame) Advance(); }
+    private void Advance()
+    {
+        var keys = InputOverride ?? Engine.Player?.PhysicalKeys ?? Keys.NONE;
+        var input = new X3CapsuleDialogueTextControl.Input(
+            AdvanceRequested: (keys & (Keys.ACTION_KEYS | Keys.LWS | Keys.RWS | Keys.START | Keys.SELECT)) != 0,
+            StartHeld: keys.HasFlag(Keys.START), Frame: unchecked((byte)Engine.FrameCounter));
+        if (TextTaskRunsFirst) AdvanceText(input);
+        var step = window.Advance(new(TextRunning: text?.Active == true));
+        if (step.Mask is { } geometry) mask = geometry;
+        if (step.BeginText) text = new(X2CapsuleDialoguePresentation.Get(Engine).Programs[InitialMessageId], canvas.ScrollOffset);
+        if (step.FinishPrinting) printing = false;
+        if (step.ClearMask) mask = null;
+        if (step.Remove) { Kill(); return; }
+        if (!TextTaskRunsFirst) AdvanceText(input);
+        Visible = mask is { HalfHeight: > 0 };
+        Offset = ((Engine.Camera.Width - 256) / 2, (Engine.Camera.Height - 224) / 2);
+    }
+    private void AdvanceText(X3CapsuleDialogueTextControl.Input input)
+    {
+        if (text is not { Active: true }) return;
+        var step = text.Advance(input); canvas.Apply(step.Commands);
+        mouth = text.Snapshot.Mouth; visible = text.Snapshot.Visible;
+        if (step.SoundCommand is { } sound) Engine.PlayNativeSound(OriginalGame.X2, sound, "Armor capsule text", GetType().FullName);
+    }
+    public override void Render(IRenderTarget target)
+    {
+        if (!Alive || MarkedToRemove || !Visible || canvas == null) return;
+        pixels ??= new uint[256 * 224]; row ??= new int[256]; canvas.RenderWindow(pixels, mask);
+        var texture = SpriteSheet.GetFrame(0).Texture; var locked = texture.LockRectangle();
+        try
+        {
+            for (int y = 0; y < 224; y++)
+            {
+                for (int x = 0; x < 256; x++) row[x] = unchecked((int)pixels[y * 256 + x]);
+                Marshal.Copy(row, 0, IntPtr.Add(locked.DataPointer, y * locked.Pitch), 256);
+            }
+        }
+        finally { texture.UnlockRectangle(); }
+        base.Render(target);
+    }
+    protected override void DoPhysics() { }
+    protected override Box GetHitbox() => Box.EMPTY_BOX;
+    protected override Box GetCollisionBox() => Box.EMPTY_BOX;
+}

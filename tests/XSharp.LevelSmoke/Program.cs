@@ -46,6 +46,7 @@ internal static class Program
                 PrepareX1CapsulePlayer = args.Contains("--x1-capsule-player") || args.Contains("--x1-capsule-particle") || args.Contains("--x1-capsule-acquisition"),
                 PrepareX1CapsuleWorld = args.Contains("--x1-capsule-world"),
                 PrepareDialogue = args.Contains("--dialogue") || args.Contains("--capsule-custom-dialogue"),
+                PrepareX2CapsuleDialogue = args.Contains("--x2-capsule-dialogue"),
                 PrepareCapsuleHologram = args.Contains("--capsule-hologram") || args.Contains("--capsule-dialogue"),
                 PrepareCapsuleDialogue = args.Contains("--capsule-dialogue"),
                 PrepareCapsuleParticle = args.Contains("--capsule-particle"),
@@ -76,6 +77,8 @@ internal static class Program
                     host.PlayerProfile = XSharp.Engine.Players.PlayerProfile.X1;
                 if (args.Contains("--scripting"))
                     ScriptingSmoke.Configure(host);
+                if (args.Contains("--x2-capsule-dialogue"))
+                    host.PlayerProfile = XSharp.Engine.Players.PlayerProfile.X2;
                 if (args.Contains("--original-object-slots"))
                     host.UseOriginalObjectSlots = true;
                 foreach (string path in assetAssemblies)
@@ -225,6 +228,8 @@ internal static class Program
                 return X1CapsuleHologramSmoke.Run(engine, capturePath);
             if (args.Contains("--x1-capsule-dialogue"))
                 return X1CapsuleDialogueSmoke.Run(engine, capturePath);
+            if (args.Contains("--x2-capsule-dialogue"))
+                return X2CapsuleDialogueSmoke.Run(engine, capturePath);
             if (args.Contains("--x1-capsule-particle"))
                 return X1CapsuleParticleSmoke.Run(engine, capturePath);
             if (args.Contains("--x1-capsule-acquisition"))
@@ -1476,6 +1481,7 @@ internal static class Program
         public bool PrepareX1CapsulePlayer { get; init; }
         public bool PrepareX1CapsuleWorld { get; init; }
         public bool PrepareDialogue { get; init; }
+        public bool PrepareX2CapsuleDialogue { get; init; }
         public bool PrepareCapsuleHologram { get; init; }
         public bool PrepareCapsuleDialogue { get; init; }
         public bool PrepareCapsuleParticle { get; init; }
@@ -1514,6 +1520,12 @@ internal static class Program
                 engine.PrecacheDialogue(file: "Dialogs/CapsuleExample.md");
                 engine.PrecacheDialogue(text: DialogueSmoke.Inline);
                 engine.PrecacheEntityAssets<XSharp.Engine.Entities.HUD.Dialogue>();
+            }
+            if (PrepareX2CapsuleDialogue)
+            {
+                engine.PrecacheEntityAssets<XSharp.Engine.Entities.Effects.X2ArmorCapsuleHologramEffect>();
+                engine.PrecacheEntityAssets<XSharp.Engine.Entities.HUD.X2CapsuleDialogueHUD>();
+                engine.PrecacheEntityAssets<XSharp.Engine.Entities.HUD.X2CapsulePortraitHUD>();
             }
             if (PrepareX1CapsuleDialogue)
             {

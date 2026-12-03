@@ -15,7 +15,7 @@ namespace XSharp.Engine.Entities.HUD;
 /// exclusive; all translations/images/glyphs must be declared during precache.</summary>
 [Entity("hud_dialogue")]
 [ExplicitAssetDependencies]
-public sealed class Dialogue : HUD, IX1CapsuleDialogueSignals, IX3CapsuleDialogueSignals
+public sealed class Dialogue : HUD, IX1CapsuleDialogueSignals, IX2CapsuleDialogueSignals, IX3CapsuleDialogueSignals
 {
     [Precache] internal static void Precache() { }
     private DialogueDocument document;
@@ -32,6 +32,8 @@ public sealed class Dialogue : HUD, IX1CapsuleDialogueSignals, IX3CapsuleDialogu
     public bool Active { get; private set; }
     public bool ContinuationPending { get; set; }
     X1ArmorCapsuleHologramControl.Dialogue IX1CapsuleDialogueSignals.DialogueSignals =>
+        new(Active, Active, (byte)(VisibleCharacters & 1), Active && VisibleCharacters < Characters);
+    X2ArmorCapsuleHologramControl.Dialogue IX2CapsuleDialogueSignals.DialogueSignals =>
         new(Active, Active, (byte)(VisibleCharacters & 1), Active && VisibleCharacters < Characters);
     X3ArmorCapsuleHologramControl.Dialogue IX3CapsuleDialogueSignals.DialogueSignals =>
         new(Active, Active, (byte)(VisibleCharacters & 1), Active && VisibleCharacters < Characters, ContinuationPending);

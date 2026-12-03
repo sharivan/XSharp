@@ -80,4 +80,38 @@ OAM part before writing either atlas. It emits14 body images and11 hologram
 images. All four JSON/PNG products are byte-identical on repeated extraction;
 both sheets were visually inspected. They are included in the optional X2 data
 assembly and perform no runtime ROM reads. Reward overlays/beam art and the
-dialogue/hologram scene controllers remain separate integration work.
+dialogue/hologram presentation is covered by the component milestone below;
+reward overlays/beam art and the complete placed scene remain integration work.
+
+## Hologram, dialogue and theme presentation
+
+The actor5C controller now retains29:B3C4..B5A2, six animation programs,
+the three-on/one-off world blink, stage6/11 facing, and all five native message
+bindings (including the future Shoryuken scene). The portrait is a separate HUD
+entity at native camera-relative(192,56); it does not use the world's0060 mouth
+gate. Sixty-four bounded original-instruction cases check the mouth gate,
+including the previous-mouth selection order. Binary continuation covers both
+actors. Regenerate/check with `tools/parity/extract_x2_capsule_hologram.py`.
+
+The window comes from the **small scene pool**:80:F653 id2A dispatches through
+80:F7A9 to02:E50F. It is not the main enemy pool's id2A. The five message
+programs are at27:D800's directory; resource0E supplies the144-tile BG3 font at
+2B:C1A0 and resource11C supplies the text palette at05:C0A0. The reviewed capsule
+programs use the same pure text/window subset as X3, with X2's own programs,
+palette and sound binding. Other X2 dialogue opcodes/global flags are outside
+this subset. `tools/parity/extract_x2_capsule_dialogue.py` retains the source,
+opcodes and hashes. Neither runtime presentation adapter reads a ROM.
+
+The muted DX9 fixture completes all five bindings in1,638 updates, creates one
+portrait per message, preserves glyph texture/state across a binary page save,
+and performs no late asset loads. This is a prepared presentation fixture,
+not a whole capsule scene or an original PPU/scheduler comparison. In particular,
+portrait/background palette association and BG3/OBJ priority at overlapping text
+remain uncertified; the extracted opaque portrait pixels are retained.
+
+X2 effect5B is the looping Dr. Light theme. Its source sequence has8 intro ticks
+and a768-tick period. The regenerated local FLAC has248,832 samples at32,040Hz,
+looping from sample3,072 to the exclusive end248,832. All43 context references
+were repaired and the211-file X2 audio collection passed decoded PCM/hash checks.
+The512-sample driver grid bounds loop precision; this is not exact DSP recurrence.
+See `x2-capsule-theme-source.json` and `tools/Repair-CapsuleTheme.ps1`.

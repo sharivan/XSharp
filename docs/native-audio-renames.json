@@ -946,6 +946,16 @@
     },
     {
       "game": "X2",
+      "originalFile": "X2/Sfx/Clips/b7e4dde6f3af197679ff221c514484947a812b19d95ff23fc528b270c8764c21.flac",
+      "renamedFile": "X2/Sfx/Clips/x2-5B-dr-light-capsule-theme.flac",
+      "originalManifest": "X2/Sfx/Clips/b7e4dde6f3af197679ff221c514484947a812b19d95ff23fc528b270c8764c21.flac.clip.json",
+      "renamedManifest": "X2/Sfx/Clips/x2-5B-dr-light-capsule-theme.flac.clip.json",
+      "sha256": "6372E584B27013F2BAAF1DD7498A971215A0E57CF4B1675E2F2FB8CC05950C09",
+      "pcmSha256": "2B64C9AC742E747DA2D039704BACADBD89C55D09513DA5DD5935873A85DA32EF",
+      "deduplicationKey": "b7e4dde6f3af197679ff221c514484947a812b19d95ff23fc528b270c8764c21"
+    },
+    {
+      "game": "X2",
       "originalFile": "X2/Sfx/Clips/a0d631a58c148a160079276d91431d4b7677278e0c570e4c41a2677a5f01c5e3.flac",
       "renamedFile": "X2/Sfx/Clips/x2-5D-sea-canthller-gate-movement.flac",
       "originalManifest": "X2/Sfx/Clips/a0d631a58c148a160079276d91431d4b7677278e0c570e4c41a2677a5f01c5e3.flac.clip.json",

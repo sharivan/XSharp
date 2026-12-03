@@ -54,7 +54,7 @@ public sealed record MusicSequence(int Sequence, bool Silent, long IntroTicks, l
     }
 
     /// <summary>Reviewed Capcom effect header: one priority byte followed by
-    /// eight big-endian sequence pointers. X3 command5B is a complete looping
+    /// eight big-endian sequence pointers. X2/X3 command5B is a complete looping
     /// musical sequence despite being addressed through the effect directory.</summary>
     public static MusicSequence ReadEffect(AudioRom rom, byte command, IEnumerable<byte> overlays)
     {
@@ -67,6 +67,9 @@ public sealed record MusicSequence(int Sequence, bool Silent, long IntroTicks, l
         if (pointer == 0 || pointer + 17 > ram.Length) throw new InvalidDataException("Invalid effect sequence header.");
         return ParseEffect(ram, pointer, command);
     }
+    /// <summary>Reviewed musical effects use source sequence boundaries rather
+    /// than the short SFX duration cap. Other effects retain their own policy.</summary>
+    public static bool IsMusicEffect(string game, byte command) => game is "x2" or "x3" && command == 0x5B;
     public static MusicSequence ParseEffect(byte[] ram, int pointer, int command = 0)
     {
         if (ram.Length != 65536 || pointer < 1 || pointer + 17 > ram.Length)
