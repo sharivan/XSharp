@@ -2570,12 +2570,17 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
         CurrentLevelPackage = package;
         CurrentResourceState = initialResources;
         if (!explicitPlayerPhysics)
+        {
             playerPhysics = package.Game switch
             {
                 XSharp.Engine.Content.OriginalGame.X2 => PlayerPhysicsProfile.MegaManX2,
                 XSharp.Engine.Content.OriginalGame.X3 => PlayerPhysicsProfile.MegaManX3,
                 _ => PlayerPhysicsProfile.MegaManX
             };
+            // Resolve an implicit startup default only once. Loading another
+            // map must not replace independently chosen player physics.
+            explicitPlayerPhysics = true;
+        }
         customLevel = prepared;
         customLevelPath = definition.FilePath;
         romLoaded = false;

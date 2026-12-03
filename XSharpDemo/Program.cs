@@ -122,7 +122,6 @@ internal static class Program
 #if LEVEL_SANDBOX
                 if (armorProfileArgument != null)
                     engine.PlayerArmor = engine.LoadArmorProfileAsset(armorProfileArgument[armorProfileOption.Length..]);
-                LevelSandbox.SandboxPlayerProfiles.Configure(engine, selectedGame);
 #endif
             };
             BaseEngine.Initialize(engineType, initializers, new XSharp.Engine.Content.IGameContentModule[]

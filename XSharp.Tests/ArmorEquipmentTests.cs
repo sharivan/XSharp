@@ -21,6 +21,7 @@ public sealed class ArmorEquipmentTests
         engine.PlayerProfile = PlayerProfile.X1Strict;
         Assert.Equal(PlayerPhysicsProfile.MegaManX with { AllowHeldDashGroundJumps = false }, engine.PlayerPhysics);
         Assert.Equal(BusterProfile.X1, engine.PlayerBuster);
+        Assert.Equal(engine.PlayerPhysics, PlayerPhysicsProfile.FromName("x1-strict"));
         Assert.False(engine.CanPlayerDash);
         foreach (var game in new[] { OriginalGame.X2, OriginalGame.X3 })
         {

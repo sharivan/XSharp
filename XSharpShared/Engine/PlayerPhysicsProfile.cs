@@ -12,6 +12,7 @@ public record PlayerPhysicsProfile
     public static PlayerPhysicsProfile Common { get; } = new() { Name = "common" };
     public static PlayerPhysicsProfile Legacy { get; } = new();
     public static PlayerPhysicsProfile MegaManX { get; } = new MegaManXPhysicsProfile();
+    public static PlayerPhysicsProfile MegaManXStrict { get; } = new MegaManXPhysicsProfile { AllowHeldDashGroundJumps = false };
     public static PlayerPhysicsProfile MegaManX2 { get; } = new MegaManX2PhysicsProfile();
     public static PlayerPhysicsProfile MegaManX3 { get; } = new MegaManX3PhysicsProfile();
 
@@ -170,9 +171,10 @@ public record PlayerPhysicsProfile
             null or "" or "legacy" => Legacy,
             "common" => Common,
             "x1" => MegaManX,
+            "x1-strict" => MegaManXStrict,
             "x2" => MegaManX2,
             "x3" => MegaManX3,
-            _ => throw new ArgumentException($"Unknown physics profile '{name}'. Expected common, legacy, x1, x2 or x3.", nameof(name))
+            _ => throw new ArgumentException($"Unknown physics profile '{name}'. Expected common, legacy, x1, x1-strict, x2 or x3.", nameof(name))
         };
     }
 

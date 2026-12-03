@@ -70,6 +70,13 @@ internal static class Program
             Action<BaseEngine> configure = host =>
             {
                 host.ConsoleAutoConfig = false;
+                if (args.Contains("--sandbox-profile-switch"))
+                {
+                    host.PlayerProfile = XSharp.Engine.Players.PlayerProfile.X3;
+                    host.PlayerHasZSaber = true;
+                    host.EquipArmor(ArmorParts.Arms, new(OriginalGame.X3));
+                    host.EquipArmor(ArmorParts.Legs, new(OriginalGame.X3));
+                }
                 if(args.Contains("--player-techniques"))host.PlayerProfile=XSharp.Engine.Players.PlayerProfile.X3;
                 if (args.Contains("--x1-capsule-overlay") || args.Contains("--x1-capsule-hologram") ||
                     args.Contains("--x1-capsule-dialogue") || args.Contains("--x1-capsule-player") ||
@@ -141,6 +148,10 @@ internal static class Program
                 BaseEngine.RunSingleFrame();
             if (!engine.Player.Alive)
                 throw new InvalidOperationException("The player did not survive normal level startup.");
+            if (args.Contains("--sandbox-profile-switch"))
+                return SandboxProfileSwitchSmoke.Run(engine, file!, args.First(a => a.StartsWith("--switch-level="))[15..]);
+            if (args.Contains("--player-health-settings"))
+                return PlayerHealthSettingsSmoke.Run(engine);
             if (args.Contains("--demo-strict-x1"))
                 return StrictX1DemoSmoke.Run(engine, keys => ((ScriptedLevelEngine)engine).Input = keys);
             if (args.Contains("--x1-charge-admission"))

@@ -21,9 +21,10 @@ by default. Its small `XSharp.Assets.X1.Menus` data assembly is included by the
 demo project; no ROM or manual `--asset-package` argument is required. The menu
 adapts to the client viewport. The demo now selects `x1-strict`: X1 physics,
 buster and audio, no held-dash ground-jump extension, and no initial armor.
-Dash unlocks only with X1 boots, obtained from the stage capsule. X1 levels in
-LevelSandbox use the same strict policy; its configured test equipment remains
-available. Switching the sandbox to another game restores that game's settings. See
+Dash unlocks only with X1 boots, obtained from the stage capsule. X1 debug profiles
+in LevelSandbox select the same strict policy through environment settings; test equipment remains
+available. F8 changes only the level/checkpoint and retains the selected player
+profiles, equipment and abilities across games. See
 [native pause menus](docs/native-pause-menus.md) for controls, source evidence
 and independent menu-profile selection.
 

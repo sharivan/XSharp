@@ -27,6 +27,16 @@ the projectile entity are declared during Player's level precache.
 
 ## Hadouken testing
 
+For Sandbox startup, environment options `XSHARP_HADOUKEN=1`,
+`XSHARP_SHORYUKEN=1` and `XSHARP_Z_SABER=1` grant the respective ability.
+Use `XSHARP_PLAYER_MAX_HEALTH=32` to start at the32 HP required by the first
+two attacks. The console equivalent is `sv_cheats 1; player_max_health 32`;
+it raises current HP with the capacity only if X was already at full health.
+The override belongs to the session, survives checkpoint reloads/saves and is
+cleared with `player_max_health 0` to restore normal heart-tank progression.
+This does not collect heart tanks or satisfy other native capsule prerequisites.
+Use the X3 player/buster profile for the saber charge sequence.
+
 The original secret-capsule admission is now available through
 `RegisterHadoukenCapsuleVisit()`. Call it once per capsule actor initialization,
 not once per proximity/update. Source87:CA86 increments the visit count before

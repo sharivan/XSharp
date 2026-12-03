@@ -289,3 +289,43 @@ dotnet tests/XSharp.ConsoleSmoke/bin/Debug/net9.0-windows7.0/XSharp.ConsoleSmoke
 Add `--interactive` for a muted five-minute manual inspection window. These
 checks establish XSharp console integration/replay behavior, not original-game
 physics parity or Source binary compatibility.
+
+## Player maximum HP
+
+`player_max_health` is a cheat-protected integer convar. Values1..255 replace
+session capacity; its default0 uses the usual initial capacity plus collected
+heart tanks. `status` prints current/effective maximum HP. The override does not
+grant heart tanks, upgrades or secret-ability ownership.
+
+```text
+sv_cheats 1
+player_max_health 32
+```
+
+If the live player was full, increasing capacity fills the new capacity. An
+injured player retains current HP; reducing capacity clamps it. New spawns start
+full at the configured capacity. The value is retained in GameManager session
+state, including save states and checkpoint reloads. Use `player_max_health 0`
+to restore automatic capacity from collected hearts.
+
+The startup environment binding is `XSHARP_PLAYER_MAX_HEALTH`. It is imported
+before precache/spawn, so no debugger or first-frame command is needed:
+
+```bat
+set XSHARP_PLAYER_MAX_HEALTH=32
+set XSHARP_HADOUKEN=1
+XSharp.LevelSandbox.exe --game=X1 --stage=8
+```
+
+```powershell
+$env:XSHARP_PLAYER_MAX_HEALTH = "32"
+$env:XSHARP_SHORYUKEN = "1"
+.\XSharp.LevelSandbox.exe --game=X2 --stage=2
+```
+
+Visual Studio launch profiles use those same names in `environmentVariables`.
+Existing sessions without the optional override retain normal progression.
+Validation on2026-12-03: four focused tests and the6,032-test engine suite pass
+(34 existing skips). A muted production-DX9 run imports32 HP before spawn,
+checks full/injured HP behavior and clamping, clears the override, restores a
+binary save and reloads the checkpoint with the32-HP override intact.

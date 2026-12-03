@@ -35,6 +35,9 @@ public enum X2ZeroParts
 /// <summary>Common session state. It does not imply a campaign or stage progression.</summary>
 public class SessionContext : IJsonOnDeserializing, IJsonOnDeserialized
 {
+    /// <summary>Host/test capacity override; zero keeps normal heart-tank progression.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public int PlayerMaxHealthOverride { get; set; }
     /// <summary>X1 secret-technique ownership, independent of mixed armor equipment.</summary>
     public bool Hadouken { get; set; }
     public bool Shoryuken { get; set; }
@@ -125,7 +128,7 @@ public class SessionContext : IJsonOnDeserializing, IJsonOnDeserialized
             ArmorEquipment?.Validate();
         }
         catch (ArgumentException error) { throw new InvalidDataException("Invalid armor equipment.", error); }
-        if (HadoukenCapsuleVisits is < 0 or > 5 || Lives is < Consts.MIN_LIVES or > Consts.MAX_LIVES || CollectedItems == null || CollectedItems.Any(string.IsNullOrWhiteSpace) ||
+        if (PlayerMaxHealthOverride is < 0 or > 255 || HadoukenCapsuleVisits is < 0 or > 5 || Lives is < Consts.MIN_LIVES or > Consts.MAX_LIVES || CollectedItems == null || CollectedItems.Any(string.IsNullOrWhiteSpace) ||
             (Armor & ~(ArmorParts.Helmet | ArmorParts.Body | ArmorParts.Arms | ArmorParts.Legs)) != 0 ||
             (armor & ~(ArmorParts.Helmet | ArmorParts.Body | ArmorParts.Arms | ArmorParts.Legs)) != 0 ||
             (RideArmors & ~(RideArmorModels.Chimera | RideArmorModels.Kangaroo | RideArmorModels.Hawk | RideArmorModels.Frog)) != 0 ||
@@ -288,7 +291,8 @@ public abstract class GameManager
 
     public virtual void OnLevelLoaded(BaseEngine engine, LevelDefinition level)
     {
-        engine.HealthCapacity = Consts.X_INITIAL_HEALT_CAPACITY + Context.HeartTanks.Count * 2;
+        engine.HealthCapacity = Context.PlayerMaxHealthOverride > 0 ? Context.PlayerMaxHealthOverride :
+            Consts.X_INITIAL_HEALT_CAPACITY + Context.HeartTanks.Count * 2;
     }
 
     public virtual void OnPlayerSpawned(BaseEngine engine)

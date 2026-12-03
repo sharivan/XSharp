@@ -81,7 +81,7 @@ public sealed record StrictMegaManXPlayerProfile : MegaManXPlayerProfile
     public StrictMegaManXPlayerProfile()
     {
         Name = "x1-strict";
-        Physics = PlayerPhysicsProfile.MegaManX with { AllowHeldDashGroundJumps = false };
+        Physics = PlayerPhysicsProfile.MegaManXStrict;
     }
 }
 [Serializable]

@@ -231,11 +231,14 @@ source-aware admission used by both button and command dash.
 XSharpDemo selects the strict bundle and clears initial equipment after startup
 convar imports. Acquired parts persist through later checkpoint reloads. Its
 native Legs capsule unlocks dash through the normal equipment reward API.
-LevelSandbox selects this bundle for X1 maps before creating the player and
-precaching assets, including F8 level changes. Configured test equipment is
-retained; X2/X3 boots do not unlock strict X1 dash. Leaving an X1 startup for
-another game uses that game's bundle; returning from X1 to a non-X1 startup
-restores the startup overrides. No per-frame profile/asset loading is performed.
+LevelSandbox's X1 Visual Studio debug profiles select this bundle with
+`XSHARP_PLAYER=x1-strict` and `XSHARP_PHYSICS=x1-strict`. No Sandbox code
+selects a player bundle based on the map.
+Configured test equipment is retained; X2/X3 boots do not unlock strict X1 dash.
+F8 changes only the level/checkpoint: player, physics, buster, audio, armor,
+menu and ability selections remain independent of the new map's source game.
+Even the engine's implicit first-level physics choice is frozen after startup.
+No per-frame profile/asset loading is performed.
 
 Armor assets may set `requiredDashLegsGame` to `X1`, `X2` or `X3`; omission retains
 the unrestricted mixed-source policy. Hosts can use `LevelLoading` to apply
@@ -248,3 +251,10 @@ restorations. It verifies empty startup, X1 buster/physics, rejection of unarmor
 and foreign-boot dash, and an actual dash after the Legs reward. This checks
 profile selection/admission and capsule integration; it does not claim that all
 existing X1 movement/collision has received a new original-ROM parity audit.
+
+The follow-up regression check on2026-12-03 loaded Buffalo(X3), Penguin(X1),
+and Buffalo again through the same engine load entry point used by F8. It kept
+the X3 player, physics, buster, audio, armor/menu selections, equipped X3 parts,
+Z-Saber ownership and dash admission. This is a muted production-DX9 map-switch
+check, not automation of the selector dialog itself. The complete suite passes
+6,032 tests with34 existing skips; the rebuilt Sandbox has no warnings/errors.

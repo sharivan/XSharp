@@ -5,9 +5,9 @@
       "commandLineArgs": "--game=X1 --stage=0 --asset-package=\"XSharp.Assets.X1.dll\"",
       "environmentVariables": {
         "XSHARP_PAUSE_MENU": "x1",
-        "XSHARP_PHYSICS": "x1",
+        "XSHARP_PHYSICS": "x1-strict",
         "XSHARP_COMMON_AUDIO": "x1",
-        "XSHARP_PLAYER": "x1",
+        "XSHARP_PLAYER": "x1-strict",
         "XSHARP_BUSTER": "x1"
       }
     },
@@ -16,9 +16,9 @@
       "commandLineArgs": "--game=X1 --stage=6 --asset-package=\"XSharp.Assets.X1.dll\"",
       "environmentVariables": {
         "XSHARP_PAUSE_MENU": "x1",
-        "XSHARP_PHYSICS": "x1",
+        "XSHARP_PHYSICS": "x1-strict",
         "XSHARP_COMMON_AUDIO": "x1",
-        "XSHARP_PLAYER": "x1",
+        "XSHARP_PLAYER": "x1-strict",
         "XSHARP_BUSTER": "x1",
         "XSHARP_ARMOR_HELMET": "x1",
         "XSHARP_ARMOR_BODY": "x1",
@@ -31,9 +31,9 @@
       "commandLineArgs": "--game=X1 --stage=7 --asset-package=\"XSharp.Assets.X1.dll\"",
       "environmentVariables": {
         "XSHARP_PAUSE_MENU": "x1",
-        "XSHARP_PHYSICS": "x1",
+        "XSHARP_PHYSICS": "x1-strict",
         "XSHARP_COMMON_AUDIO": "x1",
-        "XSHARP_PLAYER": "x1",
+        "XSHARP_PLAYER": "x1-strict",
         "XSHARP_BUSTER": "x1",
         "XSHARP_ARMOR_LEGS": "x1"
       }

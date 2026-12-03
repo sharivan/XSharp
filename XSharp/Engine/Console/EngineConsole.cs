@@ -73,6 +73,10 @@ public abstract partial class BaseEngine
         Var("snd_mute", "0", "Mute physical output without stopping playback.", ConVarType.Boolean, ConFlags.Archive);
         Var("host_frame", "0", "Current simulation frame.", ConVarType.Integer, ConFlags.ReadOnly, () => FrameCounter.ToString(CultureInfo.InvariantCulture));
         Var("mapname", "", "Current level asset ID.", ConVarType.String, ConFlags.ReadOnly, () => CurrentLevelDefinition?.Id ?? "");
+        Var("player_max_health", "0", "Maximum HP override (1..255); 0 restores heart-tank progression. Raising a full player's capacity also fills HP.",
+            ConVarType.Integer, ConFlags.Cheat, get: () => PlayerMaxHealthOverride.ToString(CultureInfo.InvariantCulture),
+            set: text => PlayerMaxHealthOverride = int.Parse(text, CultureInfo.InvariantCulture), min: 0, max: 255,
+            environment: "XSHARP_PLAYER_MAX_HEALTH");
         foreach (var slot in new[] { ArmorParts.Helmet, ArmorParts.Body, ArmorParts.Arms, ArmorParts.Legs })
         {
             string name = slot.ToString().ToLowerInvariant();
@@ -88,7 +92,7 @@ public abstract partial class BaseEngine
             get:()=>PlayerHasZSaber?"1":"0",set:text=>PlayerHasZSaber=B(text),environment:"XSHARP_Z_SABER");
         Cmd("version", "Print the engine build.", _ => c.Print("XSharp " + typeof(BaseEngine).Assembly.GetName().Version + " / " + typeof(BaseEngine).Module.ModuleVersionId), mutation: false);
         Cmd("status", "Print level, session, entities, checkpoint, player, camera and RNG.", _ =>
-            c.Print($"map: {CurrentLevelDefinition?.Id ?? ROMPath}\nframe: {FrameCounter}  RNG: {RNG?.Value:X4}  entities: {Entities?.Count}\ncheckpoint: {CurrentCheckpoint?.Point}\nplayer: {Player?.Origin}  velocity: {Player?.Velocity}  HP: {Player?.Health}\ncamera: {Camera?.LeftTop}\npaused: {Paused}  demo: {Demo.Mode}"), mutation: false);
+            c.Print($"map: {CurrentLevelDefinition?.Id ?? ROMPath}\nframe: {FrameCounter}  RNG: {RNG?.Value:X4}  entities: {Entities?.Count}\ncheckpoint: {CurrentCheckpoint?.Point}\nplayer: {Player?.Origin}  velocity: {Player?.Velocity}  HP: {Player?.Health}/{HealthCapacity}\ncamera: {Camera?.LeftTop}\npaused: {Paused}  demo: {Demo.Mode}"), mutation: false);
         Cmd("getpos", "Print the current player position/velocity.", _ => c.Print($"setpos {F((double) RequirePlayer().Origin.X)} {F((double) Player.Origin.Y)}\nvelocity: {Player.Velocity}"), mutation: false);
         Cmd("setpos", "setpos <x> <y>", a => { a.Require(3, 3, "setpos <x> <y>"); RequirePlayer().Origin = Position(a[1], a[2]); }, true);
         Cmd("setvel", "setvel <x> <y>", a => { a.Require(3, 3, "setvel <x> <y>"); RequirePlayer().Velocity = Position(a[1], a[2]); }, true);
