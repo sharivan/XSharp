@@ -8,6 +8,44 @@ namespace XSharp.Tools.Enemies;
 /// frames address the resident graphics at tile64, not the start of the cache.</summary>
 public static class X1CapsuleArtExporter
 {
+    private static Action PrepareCrystal(RomImage rom, string output)
+    {
+        if (!rom.Read(0x86DDD5, 4).SequenceEqual(new byte[] { 0x9B, 0xA3, 0, 0 }))
+            throw new InvalidDataException("Unreviewed X1 crystal small-pool definition.");
+        var tiles = Enumerable.Range(0, 512).Select(_ => new byte[64]).ToArray();
+        var available = new bool[512]; var uploads = new List<object>();
+        int request = 0x860000 | rom.Number(0x8698C5 + 0x16, 2);
+        for (int row = request; ; row += 7)
+        {
+            if (row - request > 224) throw new InvalidDataException("Unterminated X1 crystal graphics request.");
+            int count = rom.Number(row, 2);
+            if ((count & 1) != 0) break;
+            int destination = rom.Number(row + 2, 2), source = rom.Number(row + 4, 3);
+            //9B is a temporary runtime mapping, not the compressed graphics9B.
+            //81:9AAD assigns tile base08; normalize the raw request by eight tiles.
+            X3CapsuleArtExporter.Upload(tiles, available, rom.Read(source, count),
+                [new(row, 0, count, destination - 0x80)]);
+            uploads.Add(new { Address = row, Source = source, ByteCount = count, DestinationWord = destination });
+        }
+        var frames = SpriteExtractor.Frames(rom, 0xA3).Frames.Select(f => f with
+        { Parts = f.Parts.Select(p => p with { X = -p.X - p.Size, Flags = p.Flags ^ 0x40 }).ToArray() }).ToArray();
+        if (frames.Length != 4) throw new InvalidDataException("Unexpected X1 crystal frame count.");
+        foreach (var frame in frames) foreach (var part in frame.Parts)
+            for (int y = 0; y < part.Size / 8; y++) for (int x = 0; x < part.Size / 8; x++)
+                if (!available[part.Tile + x + y * 16]) throw new InvalidDataException("Unloaded X1 crystal tile.");
+        //81:9AA9 maps the child to OBJ0 (flags30), independently of Light's
+        //palette bank. Native resourceA0 supplies that white glint bank.
+        var (paletteAddress, raw) = SpriteExtractor.ReadPalette(rom, 0xA0);
+        var colors = Enumerable.Range(0, 16).Select(i =>
+        {
+            int color = raw[i * 2] | raw[i * 2 + 1] << 8;
+            static byte Expand(int v) => (byte)((v << 3) | (v >> 2));
+            return new Rgba(Expand(color & 31), Expand(color >> 5 & 31), Expand(color >> 10 & 31), i == 0 ? (byte)0 : (byte)255);
+        }).ToArray();
+        var sheet = SpriteExtractor.ComposeSheet(frames, tiles, colors);
+        return () => TechniqueArtExporter.Write(rom, output, "ArmorCapsuleCrystalX1", 0xA3, sheet, colors,
+            new { Definition = 0x86DDD5, GraphicsRequest = 0x16, TileOffset = 8, PaletteResource = 0xA0, PaletteAddress = paletteAddress, Uploads = uploads });
+    }
     public static void ExportOverlays(RomImage rom, string output)
     {
         if (rom.Profile.Game != "x1") throw new InvalidDataException("X1 overlays require X1 USA.");
@@ -127,6 +165,7 @@ public static class X1CapsuleArtExporter
             }));
         }
         // Validate all complete atlases before replacing any previous output.
+        var writeCrystal = PrepareCrystal(rom, output);
         Directory.CreateDirectory(output);
         foreach (var (name, canvas, metadata) in prepared)
         {
@@ -134,6 +173,7 @@ public static class X1CapsuleArtExporter
             File.WriteAllText(Path.Combine(output, name + ".json"), JsonSerializer.Serialize(metadata,
                 new JsonSerializerOptions { WriteIndented = true }) + "\n");
         }
-        return prepared.Count;
+        writeCrystal();
+        return prepared.Count + 1;
     }
 }

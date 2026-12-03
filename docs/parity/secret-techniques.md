@@ -6,7 +6,7 @@ comparisons. Extracted source alone is not evidence of a working ability.
 
 | Technique | Current delivery |
 | --- | --- |
-| X1 Hadouken | Native command parser, cast, projectile, damage identity, source art/audio and saves are connected. Secret-capsule admission/visit persistence, acquisition overlay reward, Light hologram/portrait and the native text/window HUD are implemented; complete placed capsule acquisition scene remains pending. |
+| X1 Hadouken | Native command parser, cast, projectile, damage identity, source art/audio and saves are connected. Secret-capsule admission/visit persistence, acquisition overlay reward, Light/text HUD and the native player wait/celebration/crystal bridge are implemented; complete placed capsule acquisition scene remains pending. |
 | X2 Shoryuken | Native command parser, body motion, ascent hitbox, flame/trail art, ownership and saves are connected. Secret-capsule admission is implemented; complete acquisition scene remains pending. |
 | X3 Z-Saber | Stored charge, ground/air action, melee, upgraded wave, attached damage, source poses/palette/audio and save continuation are connected. Native story acquisition remains pending. |
 

@@ -125,11 +125,91 @@ rectangles fit their PNGs. These are source/component and prepared-asset checks,
 not a claim of a completed rendered X1 capsule scene.
 
 **Integration still pending:** the placed X1 entity and regenerable level/editor
-binding; X1 compound-solid/contact host; native wait action and complete scene
-audio lifecycle; connecting the prepared dialogue, hologram and reward overlays to that scene; beam
-particles/palette host, celebration, camera restoration and gameplay walkout.
+binding; X1 compound-solid/contact host and complete scene audio lifecycle;
+connecting the prepared player, dialogue, hologram and reward components to that
+scene; beam particles/palette host and camera restoration. Native player wait,
+celebration/crystal and forced-walkout adapters are now implemented below.
 The existing X3 host is not used to fake these missing X1 scene systems, and
 ordinary X1 placements remain disabled until that scene is complete.
+
+### X1 player-pass wait, capture and celebration
+
+`X1PlayerWaitControl` ports action1E at81:8B4D. Initialization selects animation22
+on the floor, preserving stored speed but requesting no motion. Air initialization
+selects28 and loads zero speed/gravity40h from86:B9B1+1E*3. Later airborne updates
+use82:8174: unsigned horizontal drag is subtracted, gravity is applied and24-bit
+position is integrated. Unlike X3's wait action, X1 neither advances its air
+animation nor clamps its terminal speed here. Floor contact selects22 without
+moving; support loss advances the old ground animation once and reinitializes
+on the next update. The generated Ground/Air scripts retain all source durations.
+An independent CPU executor compares840 phase/contact/speed/drag combinations,
+including16-bit speed wrap and24-bit displacement, at the animation API boundary.
+
+`X1CapsulePlayerScene` is the player-pass bridge for the enclosing capsule body.
+It retains collision/physics, controls wait motion and replaces physical input.
+`CaptureAt` mirrors87:CCD4: only the integer X word changes, retaining its fraction
+and Y; it requests action1E again instead of freezing the last animation. This
+lets an airborne entrant settle naturally on the capsule's floor. The body still
+owns admission, contacts, camera, acquisition clocks, palette and reward.
+
+At the acquisition exit marker, `RequestCelebration` switches to action38's
+81:92E9 program, animation4E/image80. The old flag01 requests sound2D and a
+single forehead-crystal allocation. The source marker occurs on update10;
+old terminal80 finishes the player action on update59. The crystal is small-pool
+actor10 with semantic celebration behavior (native descriptor2D at86:DDD5),
+assemblyA3/animation0, not an enemy with the same numeric ID. It is hidden on
+initialization, draws through its four poses and retires on update10.
+
+The standalone art exporter now includes `ArmorCapsuleCrystalX1`. Native request16
+loads raw graphics fromAD:8000/AD:8100; the parent maps runtime slot9B to tile08.
+That is not compressed graphics9B. Export normalizes the uploads by eight tiles,
+checks every referenced tile and retains frame origins and the request records.
+The child uses OBJ0, whose resourceA0 supplies the white glint palette from85:B7E0;
+it must not inherit Light's green palette38. Source palette words and the child
+bank assignment have explicit regression coverage.
+
+Prepared wait and celebration poses support mixed armor families without requiring
+other games' asset packages for an X1-only scene. They use the existing player
+palette, with independent source sheets per equipped part. The body can call
+`BeginWalkout`/`SetWalkoutInput` to replay its native held/pressed script, then
+`Release` to restore the prior player input/invincibility flags. The bridge
+does not grant inventory. Sound2D shares the existing `Stage Exit Confirmation`
+asset; its naming evidence now includes81:9302 without duplicating or re-encoding
+the clip. All native action/script bytes are retained in the
+[player source receipt](x1-capsule-player-source.json).
+
+```powershell
+python tools/parity/extract_x1_capsule_player.py --rom XSharp/Assets/ROMs/ShittyDash.mmx --check
+dotnet run --project EnemyExtractor -- --rom XSharp/Assets/ROMs/ShittyDash.mmx --x1-capsule-art --output XSharp.Assets.X1/Capsules
+```
+
+The production player-scene smoke exercises floor waiting against physical input,
+airborne recapture/landing, celebration, crystal allocation, forced walkout,
+prior-flag restoration and full-engine binary/RNG continuation. It runs three
+equipment routes with the trilogy packages and two with only X1 registered.
+This validates the player bridge; the complete placed capsule body/beam/camera
+scene and original PPU comparison are still separate integration work.
+
+This milestone passes5767 core tests with34 existing skips, all79 extractor tests
+and10 native sound naming tests. All eight regenerated body/Light/crystal files
+are byte-identical. The three-family smoke and the X1-only smoke pass, including
+air and celebration binary/RNG continuation, with muted audio, no runtime ROM and
+unchanged sound/sprite cache counts. The X1-only run also verifies the corrected
+white glint bank. The player/scene assets do not require X2/X3 packages unless
+their parts are equipped.
+
+The shared Sandbox output was locked by the user's open Visual Studio session.
+The normal build's copy step failed on locked DLL/PDB files. A separate
+`dotnet msbuild XSharp.LevelSandbox/XSharp.LevelSandbox.csproj /t:Compile /p:BuildProjectReferences=false`
+completed successfully without replacing the running host's files. Production
+runtime validation used the independently built DX9 smoke host.
+
+![X1 capsule celebration and white forehead crystal](secret-techniques/x1-player-celebration-xsharp.png)
+
+This is the standalone player bridge on the Penguin fixture, not a complete
+capsule acquisition or original-game frame comparison. The parent capsule's
+remaining contacts, camera, beam, scene palettes and regenerable placement still
+need to be connected to the prepared components.
 
 ### Actor5C world hologram and dialogue portrait
 

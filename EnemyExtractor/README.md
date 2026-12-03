@@ -345,7 +345,8 @@ source addresses, mixed-layer composition and validation scope.
 ## X1 ordinary capsule presentation
 
 `--x1-capsule-art` exports the ordinary capsule body (fourteen frames), ordinary
-Dr. Light and the Hadouken variant (eleven frames each) from X1 USA. For example:
+Dr. Light and the Hadouken variant (eleven frames each), plus the four-frame
+forehead crystal from X1 USA. For example:
 
 ```powershell
 dotnet run --project EnemyExtractor -- --rom XSharp/Assets/ROMs/ShittyDash.mmx --x1-capsule-art --output XSharp.Assets.X1/Capsules
@@ -356,7 +357,7 @@ checks the native actor records, stage3 initializer override and palette38 bindi
 the graphics into the tile64 residency used by their OAM frames, and rejects
 unresolved tiles before replacing output. PNGs and JSON metadata retain
 geometry, origins and source hashes. Part-reward overlays and the complete
-world/dialogue adapter are separate work; these three sheets do not enable a
+world adapter is separate work; these four sheets do not enable a
 partially implemented capsule in exported levels. See the
 [X1 capsule source notes](../docs/parity/x1-capsule-acquisition.md).
 
@@ -364,3 +365,8 @@ The companion `tools/parity/extract_x1_capsule_dialogue.py --rom <X1-USA> [--che
 extracts the five ordinary/Hadouken text programs, native256-tile English BG3 page and
 32-color text palette, and retains window/text source bytes and hashes. These
 prepared resources are independent of a renderer and require no runtime ROM.
+
+The crystal uses raw request16 and runtime tile offset08, not compressed gfx9B.
+Its native OBJ0 white palette is resourceA0; Light uses a different palette bank.
+`tools/parity/extract_x1_capsule_player.py --rom <X1-USA> [--check]` retains the
+wait, celebration and crystal animation scripts with player/mover source bytes.

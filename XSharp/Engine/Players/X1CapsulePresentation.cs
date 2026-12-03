@@ -1,4 +1,6 @@
 using XSharp.Engine.Games;
+using XSharp.Engine.Content;
+using System;
 
 namespace XSharp.Engine.Players;
 
@@ -6,6 +8,35 @@ namespace XSharp.Engine.Players;
 /// X2/X3 data packages or imply that the complete X1 world scene is enabled.</summary>
 internal static class X1CapsulePresentation
 {
+    internal const string CrystalKey = "X1/Capsule/ArmorCapsuleCrystalX1";
+    internal static void PrecacheCrystal(BaseEngine engine)
+        => CapsuleAtlasPresentation.Precache(engine, "ArmorCapsuleCrystalX1", CrystalKey, 0xA3, 4, game: "X1");
+    internal static void PrecachePlayer(BaseEngine engine)
+    {
+        foreach (var game in new[] { OriginalGame.X1, OriginalGame.X2, OriginalGame.X3 })
+        {
+            string celebration = game == OriginalGame.X3 ? "ArmorCapsulePlayerX3" : "CapsuleCelebration" + game;
+            foreach (var row in new[] { (Name: celebration, Key: X3CapsulePresentation.PlayerKeyFor(game), Count: 5),
+                (Name: "CapsuleWait" + game, Key: X3CapsulePresentation.WaitKeyFor(game), Count: 20) })
+                if (engine.GetSpriteSheetByName(row.Key) == null && (game == OriginalGame.X1 ||
+                    engine.AssetExistsForPrecache($"Capsules/{game}/{row.Name}.json")))
+                    CapsuleAtlasPresentation.Precache(engine, row.Name, row.Key, 0, row.Count, true, game.ToString());
+        }
+    }
+    internal static Entities.PlayerPoseOverlay? SelectCelebration(ArmorLoadout equipment, Func<string, bool> prepared)
+    {
+        foreach (var slot in new[] { ArmorParts.Helmet, ArmorParts.Arms, ArmorParts.Body, ArmorParts.Legs })
+            if (equipment.Get(slot) is { } part && !prepared(X3CapsulePresentation.PlayerKeyFor(part.Game))) return null;
+        string source = X3CapsulePresentation.PlayerKeyFor(equipment.Helmet?.Game ?? OriginalGame.X1);
+        if (!prepared(source)) return null;
+        return new Entities.PlayerPoseOverlay(source, equipment.Helmet != null ? 1 : 0,
+            equipment.Arms != null ? 2 : null, equipment.Legs != null ? 4 : null, equipment.Body != null ? 3 : null)
+        {
+            ArmsSheet = equipment.Arms is { } arms ? X3CapsulePresentation.PlayerKeyFor(arms.Game) : null,
+            LegsSheet = equipment.Legs is { } legs ? X3CapsulePresentation.PlayerKeyFor(legs.Game) : null,
+            BodySheet = equipment.Body is { } body ? X3CapsulePresentation.PlayerKeyFor(body.Game) : null
+        };
+    }
     internal static string OverlayName(ArmorParts part) => part switch
     {
         ArmorParts.Helmet => "ArmorCapsuleHelmetOverlayX1", ArmorParts.Arms => "ArmorCapsuleArmsOverlayX1",

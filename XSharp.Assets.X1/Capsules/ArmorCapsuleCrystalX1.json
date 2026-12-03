@@ -1,0 +1,176 @@
+{
+  "Schema": 1,
+  "Game": "X1",
+  "RomSha1": "449A00631208FBCC8D58209E66D0D488674B7FB1",
+  "SpriteAssembly": 163,
+  "Palette": [
+    [
+      173,
+      132,
+      132,
+      0
+    ],
+    [
+      255,
+      255,
+      255,
+      255
+    ],
+    [
+      247,
+      255,
+      255,
+      255
+    ],
+    [
+      239,
+      255,
+      255,
+      255
+    ],
+    [
+      231,
+      255,
+      255,
+      255
+    ],
+    [
+      222,
+      255,
+      255,
+      255
+    ],
+    [
+      214,
+      255,
+      255,
+      255
+    ],
+    [
+      206,
+      255,
+      255,
+      255
+    ],
+    [
+      198,
+      255,
+      255,
+      255
+    ],
+    [
+      189,
+      255,
+      255,
+      255
+    ],
+    [
+      181,
+      255,
+      255,
+      255
+    ],
+    [
+      173,
+      255,
+      255,
+      255
+    ],
+    [
+      165,
+      255,
+      255,
+      255
+    ],
+    [
+      156,
+      255,
+      255,
+      255
+    ],
+    [
+      148,
+      255,
+      255,
+      255
+    ],
+    [
+      140,
+      255,
+      255,
+      255
+    ]
+  ],
+  "Frames": [
+    {
+      "Index": 0,
+      "Left": 0,
+      "Top": 0,
+      "Width": 21,
+      "Height": 21,
+      "Origin": [
+        4,
+        27
+      ],
+      "MissingTiles": []
+    },
+    {
+      "Index": 1,
+      "Left": 33,
+      "Top": 0,
+      "Width": 31,
+      "Height": 31,
+      "Origin": [
+        9,
+        32
+      ],
+      "MissingTiles": []
+    },
+    {
+      "Index": 2,
+      "Left": 66,
+      "Top": 0,
+      "Width": 33,
+      "Height": 27,
+      "Origin": [
+        10,
+        30
+      ],
+      "MissingTiles": []
+    },
+    {
+      "Index": 3,
+      "Left": 99,
+      "Top": 0,
+      "Width": 31,
+      "Height": 31,
+      "Origin": [
+        9,
+        32
+      ],
+      "MissingTiles": []
+    }
+  ],
+  "Source": {
+    "Definition": 8838613,
+    "GraphicsRequest": 22,
+    "TileOffset": 8,
+    "PaletteResource": 160,
+    "PaletteAddress": 8763360,
+    "Uploads": [
+      {
+        "Address": 8821167,
+        "Source": 11370496,
+        "ByteCount": 256,
+        "DestinationWord": 25216
+      },
+      {
+        "Address": 8821174,
+        "Source": 11370752,
+        "ByteCount": 64,
+        "DestinationWord": 25472
+      }
+    ]
+  },
+  "PngSha256": "2D0DD6BB8043CBDDF77444F29CF47691DDFFCBB99665DD8078E7C4BE502A7AF0"
+}

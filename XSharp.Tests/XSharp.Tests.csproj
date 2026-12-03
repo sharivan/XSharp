@@ -14,6 +14,7 @@
     <None Include="../docs/parity/x1-capsule-overlay-source.json" Link="Fixtures/Armor/x1-capsule-overlay-source.json" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../docs/parity/x1-capsule-hologram-source.json" Link="Fixtures/Armor/x1-capsule-hologram-source.json" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../docs/parity/x1-capsule-dialogue-source.json" Link="Fixtures/Armor/x1-capsule-dialogue-source.json" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../docs/parity/x1-capsule-player-source.json" Link="Fixtures/Armor/x1-capsule-player-source.json" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../XSharp.Assets.X1/Capsules/ArmorCapsule*.json;../XSharp.Assets.X1/Capsules/ArmorCapsule*.png" Link="Fixtures/Capsules/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../XSharp.Assets.X1/Capsules/*.bin" Link="Fixtures/Capsules/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../docs/parity/x3-capsule-audio-source.json" Link="Fixtures/Armor/x3-capsule-audio-source.json" CopyToOutputDirectory="PreserveNewest" />

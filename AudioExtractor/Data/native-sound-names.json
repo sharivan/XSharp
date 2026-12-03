@@ -892,7 +892,8 @@
     "Context": "Common",
     "Command": 45,
     "Name": "Stage Exit Confirmation",
-    "Evidence": "80C725"
+    "Evidence": "80C725;819302",
+    "EvidenceNotes": "Shared with X1 capsule action38: the old animation flag01 requests this cue and creates the forehead crystal."
   },
   {
     "Game": "X1",

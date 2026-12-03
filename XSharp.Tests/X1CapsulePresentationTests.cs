@@ -12,6 +12,7 @@ public sealed class X1CapsulePresentationTests
     [InlineData("ArmorCapsuleBodyX1", 0x26, 14)]
     [InlineData("ArmorCapsuleHologramX1", 0x9A, 11)]
     [InlineData("ArmorCapsuleHadoukenHologramX1", 0xAC, 11)]
+    [InlineData("ArmorCapsuleCrystalX1", 0xA3, 4)]
     public void NativeAtlasesHaveResolvedFramesWithinTheirPngAndPassPrecacheValidation(string name, int assembly, int count)
     {
         var atlas = JsonSerializer.Deserialize<CapsuleAtlasMetadata>(File.ReadAllText(Asset(name + ".json")))!;
@@ -33,6 +34,30 @@ public sealed class X1CapsulePresentationTests
         Assert.Throws<InvalidDataException>(() => X1CapsulePresentation.ValidateBody(atlas));
         atlas.Game = "X1"; atlas.Frames[0].MissingTiles = [64];
         Assert.Throws<InvalidDataException>(() => CapsuleAtlasPresentation.Validate(atlas, assembly, count, "X1"));
+    }
+
+    [Fact]
+    public void CrystalUsesTheNativeWhiteObjZeroBankRatherThanTheHologramPalette()
+    {
+        using var atlas = JsonDocument.Parse(File.ReadAllText(Asset("ArmorCapsuleCrystalX1.json")));
+        var recipe = atlas.RootElement.GetProperty("Source");
+        Assert.Equal(0xA0, recipe.GetProperty("PaletteResource").GetInt32());
+        Assert.Equal(0x16, recipe.GetProperty("GraphicsRequest").GetInt32());
+        Assert.Equal(8, recipe.GetProperty("TileOffset").GetInt32());
+        using var source = JsonDocument.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Fixtures/Armor/x1-capsule-player-source.json")));
+        byte[] colors = Convert.FromHexString(source.RootElement.GetProperty("source").EnumerateArray()
+            .Single(s => s.GetProperty("address").GetString() == "85B7E0").GetProperty("bytes").GetString()!);
+        var palette = atlas.RootElement.GetProperty("Palette");
+        for (int i = 0; i < 16; i++)
+        {
+            int word = colors[i * 2] | colors[i * 2 + 1] << 8;
+            for (int channel = 0; channel < 3; channel++)
+            {
+                int component = word >> (channel * 5) & 31;
+                Assert.Equal(component * 8 + component / 4, palette[i][channel].GetInt32());
+            }
+            Assert.Equal(i == 0 ? 0 : 255, palette[i][3].GetInt32());
+        }
     }
 
     [Fact]
