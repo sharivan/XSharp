@@ -980,5 +980,13 @@
     "Name": "Hadouken Voice",
     "Evidence": "819039",
     "EvidenceNotes": "Hadouken action42 requests AF at release, before allocating weapon04 (X1 USA81:9025..9044)."
+  },
+  {
+    "Game": "X3",
+    "Context": "Common",
+    "Command": 70,
+    "Name": "Z-Saber Slash",
+    "Evidence": "018D12",
+    "EvidenceNotes": "Weapon02 melee initialization requests46 through01802B for X. Zero's separate subtype and sound path are outside this port."
   }
 ]

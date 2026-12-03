@@ -1,0 +1,60 @@
+using XSharp.Math.Fixed;
+using XSharp.Math.Fixed.Geometry;
+using SerializableAttribute = XSharp.Serialization.SerializableAttribute;
+
+namespace XSharp.Engine.Players;
+
+[Serializable]
+public sealed class X3SaberBeamControl
+{
+    private X3SaberAnimation animation = new();
+    private bool right;
+    private byte wait, cycles;
+    private bool upsideDown;
+    public bool Alive { get; private set; }
+    public bool Attached { get; private set; }
+    public bool CanDamage => Alive && !Attached;
+    public bool DamagePulse { get; private set; }
+    public bool Visible => Alive;
+    public bool UpsideDown => upsideDown;
+    public bool FacingRight => right;
+    public Vector Origin { get; private set; }
+    public byte Image => animation.Image;
+    public Vector Velocity => Attached ? Vector.NULL_VECTOR : new(FixedSingle.FromSubpixels(right ? 0x800 : -0x800), 0);
+    public Box Hitbox => new((right ? -3 : 3, 0), (-16, -19), (16, 19));
+    public void Initialize(Vector sword, bool facingRight)
+    {
+        right = facingRight; Origin = sword.RoundToFloor() + new Vector(right ? 32 : -32, 0);
+        Alive = true; Attached = false; wait = cycles = 0; upsideDown = false; animation.Select(true, 14);
+    }
+    public void Step(bool inArea, Vector target = default, bool targetAlive = true)
+    {
+        DamagePulse = false;
+        if (!Alive) return;
+        if (Attached)
+        {
+            // 01:8EB6 returns for fourteen updates without following, drawing or
+            // advancing the script. The following update enters its attached phase.
+            if (wait != 0) { wait--; return; }
+            if (!targetAlive) { Alive = false; return; }
+            animation.Advance(); Origin = target.RoundToFloor();
+            if ((animation.Flags & 128) != 0)
+            {
+                if (--cycles == 0) { Alive = false; return; }
+                DamagePulse = (animation.Flags & 64) != 0;
+                if (cycles is 2 or 3) right = !right;
+                if (cycles == 2) upsideDown = true;
+            }
+            return;
+        }
+        if (!inArea) { Alive = false; return; }
+        Origin += Velocity; animation.Advance();
+    }
+    public void Hit(bool targetKilled)
+    {
+        if (!Alive || Attached || targetKilled) return;
+        // 04:CF7B..CF9D handles an ordinary surviving receiver too, not just
+        // a boss: weapon04 becomes05 and retains a reference to that receiver.
+        Attached = true; wait = 14; cycles = 4; animation.Select(true, 16);
+    }
+}

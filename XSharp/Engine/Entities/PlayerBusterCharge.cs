@@ -35,8 +35,8 @@ public partial class Player
         bool canFire = !TakingDamage && !InputLocked && !spawning && shots < Engine.PlayerBuster.MaximumShots &&
             !PreLadderClimbing && !TopLadderClimbing && !TopLadderDescending;
         var result = NativeCharge.Step(PressingShot || PressedShot, PressedShot,
-            shootingCharged || TakingDamage || InputLocked, canFire, HasNativeArmUpgrade, NativeArmFiring.Active,
-            unchecked((byte) Engine.FrameCounter));
+            shootingCharged || Engine.SaberWeaponsActive || TakingDamage || InputLocked, canFire, HasNativeArmUpgrade, NativeArmFiring.Active,
+            unchecked((byte) Engine.FrameCounter),Engine.PlayerHasZSaber && Engine.SaberPrepared && Engine.SelectedSpecialWeapon==null);
         charging = NativeCharge.Charging;
         chargingFrameCounter = NativeCharge.Snapshot.Counter;
         if (result.StartSound)
@@ -45,6 +45,7 @@ public partial class Player
             Engine.StopNativeChargeSound(NativeChargeGame);
         if (result.StoredSound)
             Engine.PlayNativeSound(NativeChargeGame, 7, "Stored arm charge", "Player", channelIndex: 2);
+        if(result.SaberRequest){BeginSaber();return;}
         if (result.ArmRequest != 0)
         {
             if (OnLadderOnly)
@@ -122,11 +123,12 @@ public partial class Player
         PaletteName = !NativeCharge.HighlightPalette ? Engine.NormalPlayerPalette :
             NativeCharge.PlayerPaletteLevel switch
             {
+                3=>BaseEngine.SaberReadyPalette,
                 4 => "chargeLevel4Palette",
                 2 => "chargeLevel2Palette",
                 _ => "chargeLevel1Palette"
             };
-        if (state.Phase < 4)
+        if (state.Phase < 4 || state.Phase == 12)
         {
             ChargingEffect?.KillOnNextFrame();
             chargingEffect = null;

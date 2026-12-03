@@ -2,13 +2,17 @@ using System.Reflection;
 using System.Text.Json;
 using XSharp.Engine;
 using XSharp.Engine.Entities.Weapons;
+using XSharp.Engine.Entities.Effects;
 using XSharp.Engine.Sound;
+using XSharp.Engine.Content;
+using XSharp.Engine.Games;
 using Keys = XSharp.Engine.Keys;
 
 internal static class PlayerTechniquesSmoke
 {
     internal static int Run(BaseEngine engine,Action<Keys> input)
     {
+        Console.Error.WriteLine("Technique smoke: gameplay initialized.");
         static void Require(bool condition,string message) {if(!condition)throw new InvalidOperationException(message);}
         void Tick(Keys keys) {input(keys);BaseEngine.RunSingleFrame();}
         int Cached(string name)=>((System.Collections.ICollection)typeof(BaseEngine).GetField(name,BindingFlags.NonPublic|BindingFlags.Instance)!.GetValue(engine)!).Count;
@@ -33,6 +37,7 @@ internal static class PlayerTechniquesSmoke
         for(int i=13;i<=18;i++)Tick(Keys.NONE);
         Require(expected==(engine.Player.Origin,engine.Player.Velocity,engine.RNG.Value),"Hadouken snapshot continuation diverged.");
         for(int i=0;i<150;i++)Tick(Keys.NONE);
+        Console.Error.WriteLine("Technique smoke: Hadouken/save continuation passed.");
         Require(engine.Player.Landed,"Player did not return to ground after Hadouken.");
         Tick(Keys.RIGHT);Tick(Keys.DOWN);Tick(Keys.DOWN|Keys.RIGHT);Tick(Keys.SHOT);
         Require(engine.Player.Shoryukening,"The Shoryuken command did not start.");
@@ -46,9 +51,50 @@ internal static class PlayerTechniquesSmoke
             if(i>30&&!engine.Player.Shoryukening)break;
         }
         Require(weapon&&ascent&&!engine.Player.Shoryukening&&engine.Player.Landed,"Shoryuken launch/weapon/landing did not complete.");
+        Console.Error.WriteLine("Technique smoke: Shoryuken passed.");
+        engine.PlayerHasZSaber=true;
+        engine.EquipArmor(ArmorParts.Arms,null);
+        void Charge(int updates)
+        {
+            Tick(Keys.NONE);
+            for(int i=0;i<updates;i++)Tick(Keys.SHOT);
+            Tick(Keys.NONE);
+        }
+        void Wait(int updates) {for(int i=0;i<updates;i++)Tick(Keys.NONE);}
+        Charge(81);Wait(180);
+        Require(!engine.Entities.OfType<ChargingEffect>().Any(e=>e.Charger==engine.Player&&(e.Alive||e.Spawning)),"Stored saber incorrectly retained charge particles.");
+        Tick(Keys.SHOT);
+        Require(engine.Player.SaberSlashing,"Unarmored full-charge release did not store the saber.");
+        Wait(9);
+        Require(engine.Entities.OfType<X3SaberWeapon>().Any(w=>!w.Wave&&(w.Alive||w.Spawning)),"Saber melee did not spawn at its animation marker.");
+        for(int i=0;i<4;i++)Tick(Keys.JUMP);
+        Require(!engine.Player.Landed,"Saber ground action did not allow a jump.");
+        using var saberSaved=new MemoryStream();
+        using(var writer=new BinaryWriter(saberSaved,System.Text.Encoding.UTF8,true))engine.Serialize(writer);
+        Wait(6);
+        var saberExpected=(engine.Player.Origin,engine.Player.Velocity,engine.RNG.Value,
+            Weapons:string.Join(";",engine.Entities.OfType<X3SaberWeapon>().Where(w=>w.Alive||w.Spawning).Select(w=>$"{w.Wave}:{w.Origin}:{w.Damage}")));
+        saberSaved.Position=0;using(var reader=new BinaryReader(saberSaved,System.Text.Encoding.UTF8,true))engine.Deserialize(reader);
+        Wait(6);
+        Require(saberExpected==(engine.Player.Origin,engine.Player.Velocity,engine.RNG.Value,
+            string.Join(";",engine.Entities.OfType<X3SaberWeapon>().Where(w=>w.Alive||w.Spawning).Select(w=>$"{w.Wave}:{w.Origin}:{w.Damage}"))),"Saber binary continuation diverged.");
+        Wait(70);
+        Require(!engine.Player.SaberSlashing&&engine.Player.Landed,"Air saber did not return control and land.");
+        Console.Error.WriteLine("Technique smoke: unarmored/air Saber save continuation passed.");
+        engine.EquipArmor(ArmorParts.Arms,new(OriginalGame.X3));
+        Charge(201);Wait(70);Tick(Keys.SHOT);Wait(180);Tick(Keys.SHOT);
+        Require(engine.Player.SaberSlashing,"Upgraded charge did not preserve saber after both arm shots.");
+        bool wave=false;
+        for(int i=0;i<70;i++)
+        {
+            Tick(Keys.NONE);
+            wave|=engine.Entities.OfType<X3SaberWeapon>().Any(w=>w.Wave&&(w.Alive||w.Spawning)&&w.Damage==48);
+        }
+        Require(wave&&!engine.Player.SaberSlashing,"Upgraded saber did not emit its native-damage wave and complete.");
         Require(sounds==Cached("precachedSounds")&&sheets==Cached("spriteSheets"),"Technique loaded late assets.");
         Require(cues.Any(c=>c.Command==0xAF),"Hadouken voice was not requested.");
-        Console.WriteLine(JsonSerializer.Serialize(new {playerTechniques=true,hadouken=true,shoryuken=true,saveContinuation=true,noLateAssets=true,muted=true,noRom=engine.ROMPath==null}));
+        Require(cues.Any(c=>c.Game==OriginalGame.X3&&c.Command==0x46),"Saber slash sound was not requested.");
+        Console.WriteLine(JsonSerializer.Serialize(new {playerTechniques=true,hadouken=true,shoryuken=true,zSaber=true,saberWave=true,saveContinuation=true,noLateAssets=true,muted=true,noRom=engine.ROMPath==null}));
         return 0;
     }
 }

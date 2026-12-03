@@ -31,6 +31,7 @@ public partial class Player
     protected override void RenderAnimation(IRenderTarget target, Animation animation)
     {
         if (Engine.RenderPlayerPoseEffect(this, animation, target)) return;
+        if(saberMotionPrepared && Engine.RenderSaberPlayer(animation,target,saberImage))return;
         if (hadoukenMotionPrepared && Engine.RenderHadouken(this, animation, target, hadoukenImage))
             return;
         if(shoryukenMotionPrepared && Engine.RenderShoryuken(animation,target,shoryukenImage))return;

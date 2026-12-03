@@ -1266,6 +1266,16 @@
     },
     {
       "game": "X3",
+      "originalFile": "X3/Sfx/Clips/4318a24a2dbc8fb0db65af2e8974ebe293d2c9c4188dc12c56f3e5123db4d6a6.flac",
+      "renamedFile": "X3/Sfx/Clips/x3-46-z-saber-slash.flac",
+      "originalManifest": "X3/Sfx/Clips/4318a24a2dbc8fb0db65af2e8974ebe293d2c9c4188dc12c56f3e5123db4d6a6.flac.clip.json",
+      "renamedManifest": "X3/Sfx/Clips/x3-46-z-saber-slash.flac.clip.json",
+      "sha256": "F769146B3BDE29976B6C404DEB28D2C2935950CC6BA013976F6409BB1965D60F",
+      "pcmSha256": "187ECD37355ADDD94D356887B3A4952B2D7ECFC410D94CB21044FCFA06847EA1",
+      "deduplicationKey": "4318a24a2dbc8fb0db65af2e8974ebe293d2c9c4188dc12c56f3e5123db4d6a6"
+    },
+    {
+      "game": "X3",
       "originalFile": "X3/Sfx/Clips/1d254c6a2062e1e2c1fb39190ad6f146a7ee7dade06b89a39adc32a6330f52ac.flac",
       "renamedFile": "X3/Sfx/Clips/x3-47-wall-cancer-volley.flac",
       "originalManifest": "X3/Sfx/Clips/1d254c6a2062e1e2c1fb39190ad6f146a7ee7dade06b89a39adc32a6330f52ac.flac.clip.json",

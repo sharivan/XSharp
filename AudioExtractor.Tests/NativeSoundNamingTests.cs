@@ -17,6 +17,7 @@ public sealed class NativeSoundNamingTests
     [InlineData("X2", 0x07, "Buster Stored Shot Ready", "buster-stored-shot-ready")]
     [InlineData("X3", 0x07, "Buster Stored Shot Ready", "buster-stored-shot-ready")]
     [InlineData("X3", 0x1E, "Dialogue Text", "dialogue-text")]
+    [InlineData("X3", 0x46, "Z-Saber Slash", "z-saber-slash")]
     public void SemanticRenamePreservesAliasesHashesAndResumableClipIdentity(string game, int command, string displayName, string slug)
     {
         string root = Path.Combine(Path.GetTempPath(), "xsharp-sound-naming-" + Guid.NewGuid().ToString("N"));

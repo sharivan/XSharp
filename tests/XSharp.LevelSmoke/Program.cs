@@ -63,6 +63,7 @@ internal static class Program
             Action<BaseEngine> configure = host =>
             {
                 host.ConsoleAutoConfig = false;
+                if(args.Contains("--player-techniques"))host.PlayerProfile=XSharp.Engine.Players.PlayerProfile.X3;
                 if (args.Contains("--scripting"))
                     ScriptingSmoke.Configure(host);
                 if (args.Contains("--original-object-slots"))

@@ -16,14 +16,25 @@ public partial class Player
     internal readonly record struct TechniqueState(FightingTechniqueCommandControl.State Command,
         X1HadoukenActionControl.State? Action, byte Image, bool MotionPrepared,
         FightingTechniqueCommandControl.State ShoryukenCommand = default, X2ShoryukenActionControl.State? ShoryukenAction = null,
-        byte ShoryukenImage = 0, int ShoryukenMotionX = 0, int ShoryukenMotionY = 0, bool ShoryukenMotionPrepared = false);
+        byte ShoryukenImage = 0, int ShoryukenMotionX = 0, int ShoryukenMotionY = 0, bool ShoryukenMotionPrepared = false,
+        X3SaberActionControl.State? SaberAction=null,byte SaberImage=0,int SaberMotionX=0,int SaberMotionY=0,bool SaberMotionPrepared=false);
     internal TechniqueState TechniqueSnapshot => new(hadoukenCommand?.Snapshot ?? default, hadoukenAction?.Snapshot, hadoukenImage, hadoukenMotionPrepared,
-        shoryukenCommand?.Snapshot ?? default, shoryukenAction?.Snapshot, shoryukenImage, shoryukenMotion.X.RawValue >> 8, shoryukenMotion.Y.RawValue >> 8, shoryukenMotionPrepared);
+        shoryukenCommand?.Snapshot ?? default, shoryukenAction?.Snapshot, shoryukenImage, shoryukenMotion.X.RawValue >> 8, shoryukenMotion.Y.RawValue >> 8, shoryukenMotionPrepared,
+        saberAction?.Snapshot,saberImage,saberMotion.X.RawValue>>8,saberMotion.Y.RawValue>>8,saberMotionPrepared);
     internal void RestoreTechniques(TechniqueState value)
     {
         if (value.ShoryukenMotionX is < short.MinValue or > short.MaxValue || value.ShoryukenMotionY is < short.MinValue or > short.MaxValue)
             throw new ArgumentException("Invalid Shoryuken motion.");
         var command = new FightingTechniqueCommandControl(OriginalGame.X1); command.Restore(value.Command);
+        X3SaberActionControl saber=null;
+        if(value.SaberAction is {} saberState)
+        {
+            saber=new();saber.Restore(saberState);
+            if(!saber.Active||value.Action.HasValue||value.ShoryukenAction.HasValue||saber.Image!=value.SaberImage)
+                throw new ArgumentException("Conflicting saber player action.");
+        }
+        if(value.SaberImage>21 || value.SaberMotionX is <short.MinValue or >short.MaxValue || value.SaberMotionY is <short.MinValue or >short.MaxValue)
+            throw new ArgumentException("Invalid saber player motion.");
         var secondCommand = new FightingTechniqueCommandControl(OriginalGame.X2); secondCommand.Restore(value.ShoryukenCommand);
         X2ShoryukenActionControl second = null;
         if (value.ShoryukenAction is { } other)
@@ -40,11 +51,13 @@ public partial class Player
         hadoukenCommand = command; hadoukenAction = action; hadoukenImage = value.Image; hadoukenMotionPrepared = value.MotionPrepared;
         shoryukenCommand = secondCommand; shoryukenAction = second; shoryukenImage = value.ShoryukenImage;
         shoryukenMotion = new(XSharp.Math.Fixed.FixedSingle.FromSubpixels(value.ShoryukenMotionX), XSharp.Math.Fixed.FixedSingle.FromSubpixels(value.ShoryukenMotionY)); shoryukenMotionPrepared = value.ShoryukenMotionPrepared;
+        saberAction=saber;saberImage=value.SaberImage;saberMotionPrepared=value.SaberMotionPrepared;
+        saberMotion=new(XSharp.Math.Fixed.FixedSingle.FromSubpixels(value.SaberMotionX),XSharp.Math.Fixed.FixedSingle.FromSubpixels(value.SaberMotionY));
     }
     private bool UpdateFightingTechnique()
     {
         if (Engine.Paused) return false;
-        bool inhibited = InputLocked || NoClip || TakingDamage || Dying || spawning || teleporting || CrossingBossDoor || MountedVehicle != null || IsCaptured || ForcedState != PlayerState.NONE;
+        bool inhibited = InputLocked || NoClip || TakingDamage || Dying || spawning || teleporting || CrossingBossDoor || MountedVehicle != null || IsCaptured || ForcedState != PlayerState.NONE || SaberSlashing;
         if (inhibited) { hadoukenAction = null; shoryukenAction = null; return false; }
         if (Shoryukening) return UpdateShoryuken();
         if (hadoukenAction == null)

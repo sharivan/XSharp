@@ -226,6 +226,11 @@ source game and optional X3 chip through startup environment bindings or console
 convars. Source-backed X2/X3 stored arm shots, scoped Neon Jump behavior, X3 air
 dashes/body barriers and independent trilogy armor layers are integrated;
 remaining armor abilities and native presentation details are tracked there.
+[Secret techniques](docs/parity/secret-techniques.md) provide the X1 Hadouken,
+X2 Shoryuken and X3 Z-Saber through explicit ownership grants. Their prepared
+source art lives in the optional game asset packages; command/charge controllers,
+attacks and save continuation run without ROM access. Native acquisition scenes
+and detailed original-game parity remain separate work.
 The X1/X2/X3 asset bundles supply [native equipment displays](docs/native-pause-menus.md),
 selected independently of the stage with `XSHARP_PAUSE_MENU=x1|x2|x3`
 after mounting the matching package. Native normal-resume clocks and unpause input history are integrated;

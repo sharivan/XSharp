@@ -1235,6 +1235,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
     protected override void OnSpawn()
     {
         hadoukenAction = null;
+        saberAction=null;saberMotionPrepared=false;
         shoryukenAction=null;shoryukenCommand=null;shoryukenMotionPrepared=false;
         hadoukenCommand = null;
         hadoukenMotionPrepared = false;
@@ -1516,6 +1517,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
 
     protected override void OnThink()
     {
+        saberMotionPrepared=false;
         hadoukenMotionPrepared = false;
         sceneControlPrepared = false;
         shoryukenMotionPrepared=false;
@@ -1562,6 +1564,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
             return;
         if (UpdateFightingTechnique())
             return;
+        if(UpdateSaberAction())return;
         if (UpdateArmorHeadBonk())
             return;
         if (!Engine.Paused && initializeFallAfterTransition)
@@ -3425,6 +3428,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
 
     protected override Vector IntegratePhysicsVelocity(bool landed, bool blockedUp)
     {
+        if(saberMotionPrepared)return saberMotion;
         if(shoryukenMotionPrepared)return shoryukenMotion;
         if (hadoukenMotionPrepared)
             return Vector.NULL_VECTOR;

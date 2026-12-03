@@ -1,0 +1,76 @@
+using System;
+using SerializableAttribute = XSharp.Serialization.SerializableAttribute;
+
+namespace XSharp.Engine.Players;
+
+/// <summary>X3 player5C/5E. Low animation nibbles are resume selectors, so
+/// jumping or landing must not restart the slash or drop its emission marker.</summary>
+[Serializable]
+public sealed class X3SaberActionControl
+{
+    [Serializable] public readonly record struct State(bool Active, bool Air, bool Pending, byte Resume, X3SaberAnimation.State Animation);
+    public readonly record struct Update(bool Emit = false, bool JumpImpulse = false, bool ClearVertical = false, bool DeferredMotion = false, bool Complete = false);
+    private X3SaberAnimation animation = new();
+    private bool active, air, pending;
+    private byte resume;
+    public bool Active => active;
+    public bool Air => air;
+    public bool PresentationAir => animation.Snapshot.Initialized && animation.Snapshot.Selector >= 14;
+    public byte Image => animation.Image;
+    public State Snapshot => new(active, air, pending, resume, animation.Snapshot);
+    public void Begin(bool airborne)
+    {
+        active = true;
+        air = airborne;
+        pending = true;
+        resume = 0;
+        animation = new();
+    }
+    public Update Step(bool pressedJump, bool landed, bool canAllocate)
+    {
+        if (!active)
+            return default;
+        if (pending)
+        {
+            pending = false;
+            animation.Select(false, (byte)((air ? 14 : 0) + resume));
+            resume = 0;
+            return new(DeferredMotion: true);
+        }
+        byte flags = animation.Flags;
+        if (air && landed)
+        {
+            resume = (byte)(flags & 15);
+            air = false;
+            pending = true;
+            return new(DeferredMotion: true);
+        }
+        if ((flags & 128) != 0)
+        {
+            active = false;
+            return new(Complete: true);
+        }
+        if (!air && (!landed || pressedJump))
+        {
+            resume = (byte)(flags & 15);
+            air = true;
+            pending = true;
+            return new(JumpImpulse: pressedJump, ClearVertical: !pressedJump, DeferredMotion: true);
+        }
+        bool emit = (flags & 64) != 0 && canAllocate;
+        animation.Advance();
+        return new(Emit: emit);
+    }
+    public void Restore(State state)
+    {
+        var restored = new X3SaberAnimation();
+        restored.Restore(state.Animation);
+        if (state.Resume > 13 || state.Animation.Weapon || state.Active && !state.Pending && !state.Animation.Initialized)
+            throw new ArgumentException("Invalid saber player action.");
+        active = state.Active;
+        air = state.Air;
+        pending = state.Pending;
+        resume = state.Resume;
+        animation = restored;
+    }
+}

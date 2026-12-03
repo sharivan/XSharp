@@ -33,7 +33,7 @@ internal static class NativeChargeParticles
             throw new ArgumentOutOfRangeException(nameof(game));
         if (previous is < 0 or > 3)
             throw new ArgumentOutOfRangeException(nameof(previous));
-        if (charge.Phase < 4)
+        if (charge.Phase < 4 || charge.Phase == 12)
             return 0; // A stored second shot blinks X, but has no particle actor.
         int desired = charge.Phase >= 8 ? 3 : charge.Phase >= 6 ? 2 : 1;
         // X3's unchanged common-weapon selection decrements the copied counter

@@ -1,0 +1,983 @@
+{
+  "Schema": 1,
+  "Game": "X3",
+  "RomSha1": "B226F7EC59283B05C1E276E2F433893F45027CAC",
+  "SpriteAssembly": 79,
+  "Palette": [
+    [
+      33,
+      99,
+      66,
+      0
+    ],
+    [
+      231,
+      239,
+      231,
+      255
+    ],
+    [
+      165,
+      231,
+      165,
+      255
+    ],
+    [
+      115,
+      231,
+      115,
+      255
+    ],
+    [
+      66,
+      198,
+      66,
+      255
+    ],
+    [
+      33,
+      165,
+      33,
+      255
+    ],
+    [
+      231,
+      198,
+      231,
+      255
+    ],
+    [
+      214,
+      140,
+      181,
+      255
+    ],
+    [
+      82,
+      165,
+      231,
+      255
+    ],
+    [
+      198,
+      33,
+      99,
+      255
+    ],
+    [
+      165,
+      231,
+      231,
+      255
+    ],
+    [
+      123,
+      198,
+      231,
+      255
+    ],
+    [
+      206,
+      82,
+      140,
+      255
+    ],
+    [
+      41,
+      132,
+      231,
+      255
+    ],
+    [
+      0,
+      99,
+      231,
+      255
+    ],
+    [
+      49,
+      49,
+      49,
+      255
+    ]
+  ],
+  "Frames": [
+    {
+      "Index": 0,
+      "Left": 0,
+      "Top": 0,
+      "Width": 24,
+      "Height": 24,
+      "Origin": [
+        24,
+        24
+      ],
+      "MissingTiles": []
+    },
+    {
+      "Index": 1,
+      "Left": 50,
+      "Top": 0,
+      "Width": 32,
+      "Height": 24,
+      "Origin": [
+        24,
+        19
+      ],
+      "MissingTiles": []
+    },
+    {
+      "Index": 2,
+      "Left": 100,
+      "Top": 0,
+      "Width": 48,
+      "Height": 32,
+      "Origin": [
+        28,
+        39
+      ],
+      "MissingTiles": []
+    },
+    {
+      "Index": 3,
+      "Left": 150,
+      "Top": 0,
+      "Width": 50,
+      "Height": 40,
+      "Origin": [
+        2,
+        37
+      ],
+      "MissingTiles": []
+    },
+    {
+      "Index": 4,
+      "Left": 200,
+      "Top": 0,
+      "Width": 16,
+      "Height": 16,
+      "Origin": [
+        -16,
+        8
+      ],
+      "MissingTiles": []
+    },
+    {
+      "Index": 5,
+      "Left": 250,
+      "Top": 0,
+      "Width": 16,
+      "Height": 8,
+      "Origin": [
+        -16,
+        -1
+      ],
+      "MissingTiles": []
+    },
+    {
+      "Index": 6,
+      "Left": 300,
+      "Top": 0,
+      "Width": 24,
+      "Height": 24,
+      "Origin": [
+        21,
+        25
+      ],
+      "MissingTiles": []
+    },
+    {
+      "Index": 7,
+      "Left": 350,
+      "Top": 0,
+      "Width": 32,
+      "Height": 24,
+      "Origin": [
+        21,
+        18
+      ],
+      "MissingTiles": []
+    },
+    {
+      "Index": 8,
+      "Left": 0,
+      "Top": 48,
+      "Width": 48,
+      "Height": 32,
+      "Origin": [
+        23,
+        37
+      ],
+      "MissingTiles": []
+    },
+    {
+      "Index": 9,
+      "Left": 50,
+      "Top": 48,
+      "Width": 50,
+      "Height": 40,
+      "Origin": [
+        -3,
+        39
+      ],
+      "MissingTiles": []
+    },
+    {
+      "Index": 10,
+      "Left": 100,
+      "Top": 48,
+      "Width": 16,
+      "Height": 16,
+      "Origin": [
+        -21,
+        9
+      ],
+      "MissingTiles": []
+    },
+    {
+      "Index": 11,
+      "Left": 150,
+      "Top": 48,
+      "Width": 16,
+      "Height": 8,
+      "Origin": [
+        -21,
+        0
+      ],
+      "MissingTiles": []
+    },
+    {
+      "Index": 12,
+      "Left": 200,
+      "Top": 48,
+      "Width": 40,
+      "Height": 48,
+      "Origin": [
+        24,
+        24
+      ],
+      "MissingTiles": []
+    },
+    {
+      "Index": 13,
+      "Left": 250,
+      "Top": 48,
+      "Width": 24,
+      "Height": 32,
+      "Origin": [
+        16,
+        16
+      ],
+      "MissingTiles": []
+    },
+    {
+      "Index": 14,
+      "Left": 300,
+      "Top": 48,
+      "Width": 28,
+      "Height": 48,
+      "Origin": [
+        18,
+        24
+      ],
+      "MissingTiles": []
+    },
+    {
+      "Index": 15,
+      "Left": 350,
+      "Top": 48,
+      "Width": 34,
+      "Height": 48,
+      "Origin": [
+        21,
+        24
+      ],
+      "MissingTiles": []
+    },
+    {
+      "Index": 16,
+      "Left": 0,
+      "Top": 96,
+      "Width": 16,
+      "Height": 16,
+      "Origin": [
+        8,
+        8
+      ],
+      "MissingTiles": []
+    },
+    {
+      "Index": 17,
+      "Left": 50,
+      "Top": 96,
+      "Width": 32,
+      "Height": 32,
+      "Origin": [
+        16,
+        16
+      ],
+      "MissingTiles": []
+    },
+    {
+      "Index": 18,
+      "Left": 100,
+      "Top": 96,
+      "Width": 32,
+      "Height": 32,
+      "Origin": [
+        16,
+        16
+      ],
+      "MissingTiles": []
+    },
+    {
+      "Index": 19,
+      "Left": 150,
+      "Top": 96,
+      "Width": 32,
+      "Height": 28,
+      "Origin": [
+        16,
+        14
+      ],
+      "MissingTiles": []
+    },
+    {
+      "Index": 20,
+      "Left": 200,
+      "Top": 96,
+      "Width": 32,
+      "Height": 32,
+      "Origin": [
+        16,
+        16
+      ],
+      "MissingTiles": []
+    },
+    {
+      "Index": 21,
+      "Left": 250,
+      "Top": 96,
+      "Width": 34,
+      "Height": 34,
+      "Origin": [
+        17,
+        17
+      ],
+      "MissingTiles": []
+    },
+    {
+      "Index": 22,
+      "Left": 300,
+      "Top": 96,
+      "Width": 8,
+      "Height": 16,
+      "Origin": [
+        16,
+        24
+      ],
+      "MissingTiles": []
+    },
+    {
+      "Index": 23,
+      "Left": 350,
+      "Top": 96,
+      "Width": 24,
+      "Height": 16,
+      "Origin": [
+        16,
+        24
+      ],
+      "MissingTiles": []
+    },
+    {
+      "Index": 24,
+      "Left": 0,
+      "Top": 144,
+      "Width": 32,
+      "Height": 15,
+      "Origin": [
+        16,
+        24
+      ],
+      "MissingTiles": []
+    },
+    {
+      "Index": 25,
+      "Left": 50,
+      "Top": 144,
+      "Width": 38,
+      "Height": 38,
+      "Origin": [
+        14,
+        24
+      ],
+      "MissingTiles": []
+    },
+    {
+      "Index": 26,
+      "Left": 100,
+      "Top": 144,
+      "Width": 32,
+      "Height": 40,
+      "Origin": [
+        6,
+        24
+      ],
+      "MissingTiles": []
+    },
+    {
+      "Index": 27,
+      "Left": 150,
+      "Top": 144,
+      "Width": 24,
+      "Height": 32,
+      "Origin": [
+        0,
+        16
+      ],
+      "MissingTiles": []
+    },
+    {
+      "Index": 28,
+      "Left": 200,
+      "Top": 144,
+      "Width": 24,
+      "Height": 16,
+      "Origin": [
+        0,
+        -1
+      ],
+      "MissingTiles": []
+    },
+    {
+      "Index": 29,
+      "Left": 250,
+      "Top": 144,
+      "Width": 16,
+      "Height": 16,
+      "Origin": [
+        0,
+        0
+      ],
+      "MissingTiles": []
+    }
+  ],
+  "Source": {
+    "Table": 386542,
+    "Poses": [
+      {
+        "InheritedImage": null,
+        "Uploads": [
+          {
+            "Address": 386602,
+            "Source": 3858432,
+            "ByteCount": 96,
+            "DestinationWord": 25344,
+            "Sha256": "D285CE24D06C4FABCF370229F9753788B0CBD48B228BD4CAF3530E4FCF7C4FCA"
+          },
+          {
+            "Address": 386608,
+            "Source": 3858528,
+            "ByteCount": 96,
+            "DestinationWord": 25600,
+            "Sha256": "454A65E917A02C6868735E664F0C4E68C7AEB667849BFA9102AD12521FA46A2A"
+          }
+        ]
+      },
+      {
+        "InheritedImage": null,
+        "Uploads": [
+          {
+            "Address": 386614,
+            "Source": 3858624,
+            "ByteCount": 128,
+            "DestinationWord": 25344,
+            "Sha256": "A63747F69D0424EC1B0FD5FCBE3E63AAB5A88B6DD3D4C695CA04378385C963F1"
+          },
+          {
+            "Address": 386620,
+            "Source": 3858752,
+            "ByteCount": 96,
+            "DestinationWord": 25600,
+            "Sha256": "F5F014846F9D6E03460B9EDBFDDAECCC01FE66461C14986D30A665ABE034E517"
+          }
+        ]
+      },
+      {
+        "InheritedImage": null,
+        "Uploads": [
+          {
+            "Address": 386626,
+            "Source": 3858848,
+            "ByteCount": 256,
+            "DestinationWord": 25344,
+            "Sha256": "41322476984D81E9020EA76EB2ACD1E1960B70439B48D5EB66EB99950F051C72"
+          },
+          {
+            "Address": 386632,
+            "Source": 3859104,
+            "ByteCount": 256,
+            "DestinationWord": 25600,
+            "Sha256": "936EED9256BAD1A502BCFD65E6596321C4F90E2B0FEECD4EC0B0454C0C8E5AF7"
+          }
+        ]
+      },
+      {
+        "InheritedImage": null,
+        "Uploads": [
+          {
+            "Address": 386638,
+            "Source": 3859360,
+            "ByteCount": 256,
+            "DestinationWord": 25344,
+            "Sha256": "F0BB49ACBE244D390DE0D8010C1499237455BEEB70C5F76881B42862EC7FF6D1"
+          },
+          {
+            "Address": 386644,
+            "Source": 3859616,
+            "ByteCount": 256,
+            "DestinationWord": 25600,
+            "Sha256": "211D5E65F56794A93614333877E13F40843C24F5884F481BAED7D752CE4898BF"
+          },
+          {
+            "Address": 386650,
+            "Source": 3859872,
+            "ByteCount": 96,
+            "DestinationWord": 25856,
+            "Sha256": "6863064FE61CAB6A01A18BD9608BF4AC2898C147285898C57C3D756D65B1AEED"
+          },
+          {
+            "Address": 386656,
+            "Source": 3859968,
+            "ByteCount": 96,
+            "DestinationWord": 26112,
+            "Sha256": "4D0B245E70018632D36C7A9388EB9EA5B60B341E3C8E186FFE09A9E2FB811588"
+          }
+        ]
+      },
+      {
+        "InheritedImage": null,
+        "Uploads": [
+          {
+            "Address": 386662,
+            "Source": 3860224,
+            "ByteCount": 64,
+            "DestinationWord": 25424,
+            "Sha256": "7D928108DC11D517200FA6633F44B840CDA920D2A1E44F2590E426835397216E"
+          },
+          {
+            "Address": 386668,
+            "Source": 3860416,
+            "ByteCount": 96,
+            "DestinationWord": 25664,
+            "Sha256": "291D0B5315FFBC214902EBCB9738298D336E3B7A0464074482407B2D225FF8C2"
+          }
+        ]
+      },
+      {
+        "InheritedImage": 4,
+        "Uploads": [
+          {
+            "Address": 386662,
+            "Source": 3860224,
+            "ByteCount": 64,
+            "DestinationWord": 25424,
+            "Sha256": "7D928108DC11D517200FA6633F44B840CDA920D2A1E44F2590E426835397216E"
+          },
+          {
+            "Address": 386668,
+            "Source": 3860416,
+            "ByteCount": 96,
+            "DestinationWord": 25664,
+            "Sha256": "291D0B5315FFBC214902EBCB9738298D336E3B7A0464074482407B2D225FF8C2"
+          }
+        ]
+      },
+      {
+        "InheritedImage": null,
+        "Uploads": [
+          {
+            "Address": 386602,
+            "Source": 3858432,
+            "ByteCount": 96,
+            "DestinationWord": 25344,
+            "Sha256": "D285CE24D06C4FABCF370229F9753788B0CBD48B228BD4CAF3530E4FCF7C4FCA"
+          },
+          {
+            "Address": 386608,
+            "Source": 3858528,
+            "ByteCount": 96,
+            "DestinationWord": 25600,
+            "Sha256": "454A65E917A02C6868735E664F0C4E68C7AEB667849BFA9102AD12521FA46A2A"
+          }
+        ]
+      },
+      {
+        "InheritedImage": null,
+        "Uploads": [
+          {
+            "Address": 386614,
+            "Source": 3858624,
+            "ByteCount": 128,
+            "DestinationWord": 25344,
+            "Sha256": "A63747F69D0424EC1B0FD5FCBE3E63AAB5A88B6DD3D4C695CA04378385C963F1"
+          },
+          {
+            "Address": 386620,
+            "Source": 3858752,
+            "ByteCount": 96,
+            "DestinationWord": 25600,
+            "Sha256": "F5F014846F9D6E03460B9EDBFDDAECCC01FE66461C14986D30A665ABE034E517"
+          }
+        ]
+      },
+      {
+        "InheritedImage": null,
+        "Uploads": [
+          {
+            "Address": 386626,
+            "Source": 3858848,
+            "ByteCount": 256,
+            "DestinationWord": 25344,
+            "Sha256": "41322476984D81E9020EA76EB2ACD1E1960B70439B48D5EB66EB99950F051C72"
+          },
+          {
+            "Address": 386632,
+            "Source": 3859104,
+            "ByteCount": 256,
+            "DestinationWord": 25600,
+            "Sha256": "936EED9256BAD1A502BCFD65E6596321C4F90E2B0FEECD4EC0B0454C0C8E5AF7"
+          }
+        ]
+      },
+      {
+        "InheritedImage": null,
+        "Uploads": [
+          {
+            "Address": 386638,
+            "Source": 3859360,
+            "ByteCount": 256,
+            "DestinationWord": 25344,
+            "Sha256": "F0BB49ACBE244D390DE0D8010C1499237455BEEB70C5F76881B42862EC7FF6D1"
+          },
+          {
+            "Address": 386644,
+            "Source": 3859616,
+            "ByteCount": 256,
+            "DestinationWord": 25600,
+            "Sha256": "211D5E65F56794A93614333877E13F40843C24F5884F481BAED7D752CE4898BF"
+          },
+          {
+            "Address": 386650,
+            "Source": 3859872,
+            "ByteCount": 96,
+            "DestinationWord": 25856,
+            "Sha256": "6863064FE61CAB6A01A18BD9608BF4AC2898C147285898C57C3D756D65B1AEED"
+          },
+          {
+            "Address": 386656,
+            "Source": 3859968,
+            "ByteCount": 96,
+            "DestinationWord": 26112,
+            "Sha256": "4D0B245E70018632D36C7A9388EB9EA5B60B341E3C8E186FFE09A9E2FB811588"
+          }
+        ]
+      },
+      {
+        "InheritedImage": null,
+        "Uploads": [
+          {
+            "Address": 386662,
+            "Source": 3860224,
+            "ByteCount": 64,
+            "DestinationWord": 25424,
+            "Sha256": "7D928108DC11D517200FA6633F44B840CDA920D2A1E44F2590E426835397216E"
+          },
+          {
+            "Address": 386668,
+            "Source": 3860416,
+            "ByteCount": 96,
+            "DestinationWord": 25664,
+            "Sha256": "291D0B5315FFBC214902EBCB9738298D336E3B7A0464074482407B2D225FF8C2"
+          }
+        ]
+      },
+      {
+        "InheritedImage": 10,
+        "Uploads": [
+          {
+            "Address": 386662,
+            "Source": 3860224,
+            "ByteCount": 64,
+            "DestinationWord": 25424,
+            "Sha256": "7D928108DC11D517200FA6633F44B840CDA920D2A1E44F2590E426835397216E"
+          },
+          {
+            "Address": 386668,
+            "Source": 3860416,
+            "ByteCount": 96,
+            "DestinationWord": 25664,
+            "Sha256": "291D0B5315FFBC214902EBCB9738298D336E3B7A0464074482407B2D225FF8C2"
+          }
+        ]
+      },
+      {
+        "InheritedImage": null,
+        "Uploads": [
+          {
+            "Address": 386674,
+            "Source": 3860064,
+            "ByteCount": 160,
+            "DestinationWord": 25344,
+            "Sha256": "E567DCD3482940A1B4CF91334CD376780A055DA3AF9002E2690FB4805AF77C60"
+          },
+          {
+            "Address": 386680,
+            "Source": 3860288,
+            "ByteCount": 128,
+            "DestinationWord": 25600,
+            "Sha256": "70C826E1A83AF67C7CA78BE5318523E7E824410A7AA1540B73B83FD0459F4E26"
+          }
+        ]
+      },
+      {
+        "InheritedImage": null,
+        "Uploads": [
+          {
+            "Address": 386687,
+            "Source": 3860512,
+            "ByteCount": 96,
+            "DestinationWord": 25344,
+            "Sha256": "263C08B8E6D250E2B65267C942ABABCF91BBD04B97DDF16AEFE6D9AB99DCC001"
+          },
+          {
+            "Address": 386693,
+            "Source": 3860608,
+            "ByteCount": 64,
+            "DestinationWord": 25600,
+            "Sha256": "E20D15A1EA3B83361E5EB8E15148F922F915EE07C46E1B12F67B1F84A5CA3170"
+          }
+        ]
+      },
+      {
+        "InheritedImage": null,
+        "Uploads": [
+          {
+            "Address": 386699,
+            "Source": 3860672,
+            "ByteCount": 96,
+            "DestinationWord": 25344,
+            "Sha256": "7D5517411A4588B1AA1CC89F4A2FBAB14A8039816228F32DBCCEDA4B25F354C0"
+          },
+          {
+            "Address": 386705,
+            "Source": 3860768,
+            "ByteCount": 96,
+            "DestinationWord": 25600,
+            "Sha256": "03A66F4BD552D41DE9D2C30EB331DCB985728B31FCEB3EFF54921102B984D854"
+          }
+        ]
+      },
+      {
+        "InheritedImage": null,
+        "Uploads": [
+          {
+            "Address": 386711,
+            "Source": 3860864,
+            "ByteCount": 160,
+            "DestinationWord": 25344,
+            "Sha256": "0AE9F69A41EA2DD76645FE1F50DA503E03B41E04CE50868F5AE91F8B028C1C90"
+          },
+          {
+            "Address": 386717,
+            "Source": 3861024,
+            "ByteCount": 128,
+            "DestinationWord": 25600,
+            "Sha256": "A8A9A509E657C6430CA10F4AB4919529B0D80CFD10FC07DD2A1BFA6590C99B81"
+          }
+        ]
+      },
+      {
+        "InheritedImage": null,
+        "Uploads": []
+      },
+      {
+        "InheritedImage": null,
+        "Uploads": []
+      },
+      {
+        "InheritedImage": null,
+        "Uploads": []
+      },
+      {
+        "InheritedImage": null,
+        "Uploads": []
+      },
+      {
+        "InheritedImage": null,
+        "Uploads": []
+      },
+      {
+        "InheritedImage": null,
+        "Uploads": []
+      },
+      {
+        "InheritedImage": null,
+        "Uploads": [
+          {
+            "Address": 386723,
+            "Source": 3861472,
+            "ByteCount": 64,
+            "DestinationWord": 25344,
+            "Sha256": "0673072CE9A0226967BB1021EAF2CE35E98ACDAEC07DE80A6A0975479E1AE7C4"
+          }
+        ]
+      },
+      {
+        "InheritedImage": null,
+        "Uploads": [
+          {
+            "Address": 386729,
+            "Source": 3861536,
+            "ByteCount": 128,
+            "DestinationWord": 25344,
+            "Sha256": "E38E6DD4E7DE60AA213022380CA879EC29349D0A39157062C9E98151D048C245"
+          }
+        ]
+      },
+      {
+        "InheritedImage": null,
+        "Uploads": [
+          {
+            "Address": 386735,
+            "Source": 3861664,
+            "ByteCount": 128,
+            "DestinationWord": 25344,
+            "Sha256": "8E8BA53EEDFC41E992AEBDF0A5D04B2F7E86E1AC573B3078FA725755C1DAA163"
+          }
+        ]
+      },
+      {
+        "InheritedImage": null,
+        "Uploads": [
+          {
+            "Address": 386741,
+            "Source": 3861792,
+            "ByteCount": 256,
+            "DestinationWord": 25344,
+            "Sha256": "B5D296224D9365BEF01BF8A3853D6F5CF2D050307D6B7C87A0DDAE8AD83BCF46"
+          },
+          {
+            "Address": 386747,
+            "Source": 3862048,
+            "ByteCount": 32,
+            "DestinationWord": 25600,
+            "Sha256": "A940C1729584C7B91461B0D3A006BF3C07303B0C9BEBA2550E89F17469245E17"
+          }
+        ]
+      },
+      {
+        "InheritedImage": null,
+        "Uploads": [
+          {
+            "Address": 386753,
+            "Source": 3862080,
+            "ByteCount": 256,
+            "DestinationWord": 25344,
+            "Sha256": "E75AF735C4BFAAAD383241D980412B1D3C39B1D2A3828C71D525DC6C8EC87CFE"
+          },
+          {
+            "Address": 386759,
+            "Source": 3862336,
+            "ByteCount": 64,
+            "DestinationWord": 25600,
+            "Sha256": "A095097ED104E1193AF414BB7DB9F014ED8CF37D9C7CE67226A88D125B06CAAD"
+          }
+        ]
+      },
+      {
+        "InheritedImage": null,
+        "Uploads": [
+          {
+            "Address": 386765,
+            "Source": 3862400,
+            "ByteCount": 192,
+            "DestinationWord": 25344,
+            "Sha256": "532E689F21C208406FA62A59655FA11FFBAD0AF6B462F20095CBDE33E49FF65B"
+          }
+        ]
+      },
+      {
+        "InheritedImage": null,
+        "Uploads": [
+          {
+            "Address": 386771,
+            "Source": 3862592,
+            "ByteCount": 128,
+            "DestinationWord": 25344,
+            "Sha256": "A846F2838C42120D2F0F6B938501B5892C12EB9E9CADBCE7BA10CC2FC5C182D6"
+          }
+        ]
+      },
+      {
+        "InheritedImage": null,
+        "Uploads": [
+          {
+            "Address": 386777,
+            "Source": 3862720,
+            "ByteCount": 96,
+            "DestinationWord": 25344,
+            "Sha256": "C9289206C50322DB0439B1C166C3F6D6BA1ADEF98E2307CCBD57B23C3FFE1D22"
+          }
+        ]
+      }
+    ],
+    "Palette": {
+      "Resource": 64,
+      "DestinationOffset": 48,
+      "DescriptorAddress": 8815646,
+      "Writes": [
+        {
+          "DescriptorAddress": 8815646,
+          "SourceAddress": 828512,
+          "Destination": 176,
+          "Colors": [
+            8580,
+            29628,
+            21396,
+            15246,
+            8968,
+            4740,
+            29468,
+            23098,
+            29322,
+            12440,
+            29588,
+            29455,
+            17753,
+            29189,
+            29056,
+            6342
+          ]
+        }
+      ]
+    },
+    "ContactRequest": 36,
+    "ContactUploads": [
+      {
+        "Address": 432352,
+        "Source": 3861152,
+        "Bytes": 160,
+        "Destination": 25856
+      },
+      {
+        "Address": 432359,
+        "Source": 3861312,
+        "Bytes": 160,
+        "Destination": 26112
+      }
+    ]
+  },
+  "PngSha256": "32BEDDF292EDD6489A1B93C0B2C273409DC7321A33B3B78419DBA5A3558232F8"
+}

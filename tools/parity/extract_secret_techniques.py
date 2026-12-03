@@ -38,6 +38,20 @@ SOURCES = {
         (0x0494EA, 0x04956B, "Ground action5C: uses alternate base sheets33/34, allows Jump and support loss, fires at animation marker through9CDC. A native player controller remains required; this is not a generic pickup weapon."),
         (0x049CDC, 0x049CF7, "Saber allocation helper: weapon id02, subtype selects X/Zero; consumes+B7 and restores charge palette. Retained native data is a source-boundary description, not an entity subid property."),
         (0x04A68A, 0x04A6D4, "X saber pose chooses native base sheet33/34 and arm-part sheet35; Zero uses4B. Gameplay pose and DMA residency require separate prepared assets."),
+        (0x049B2F, 0x049C31, "Air saber action5E: initialization selects33/34 and selector0E+resume phase, sets grounded/air sword-family offset1F44=7. Landing resumes ground5C at old animation low nibble. Air control supports variable jump, ceiling cancellation and normal horizontal control before advancing its own script."),
+        (0x04AD88, 0x04ADAC, "Second stored buster consumption keeps the existing palette clock when+B7 is nonzero. Consuming the saber itself usesAD9C and clears the palette clock independently."),
+        (0x04AEBD, 0x04AF13, "Full saber admission entry: X requires1FB2/80; reject AC/20 held latch, pending second shot8F or request59, input lock6E, absent fresh Shot edge, absentB7 or non-buster selection. Charged/attack locks7D/AA setAC/20 without consumingB7. Ground5C/air5E; wall/ladder classify as request20 throughADEB, resolved by deferred ground action."),
+        (0x04A363, 0x04A371, "Shot request20 is consumed without allocating a normal projectile; sets deferred actionB8=8."),
+        (0x04A600, 0x04A618, "Deferred B8 subtracts2 and indexes the A60E jump table. Value8 selects fourth wordA881, the ground saber5C request, not an in-place melee entity."),
+        (0x04AF13, 0x04AF67, "Saber blink uses palette program08/0A from resource13A, independent of the stored buster's04/0C programs. Stored-ready voice07 requires level1, no first stock, some second stock or B7, nonzero HP and global low nibble zero."),
+        (0x0184E0, 0x01851D, "Native charge-particle actor retires for common charge phase0C, even though the stored saber palette still blinks. It also rejects Hyper Charge weapon12 and dead players."),
+        (0x018CC2, 0x018E3A, "Weapon02 melee saber: sprite4F for X; voice46 on normal-player initialization; tracks ground5C/air5E and integer player position. Old terminal marker with remaining1 retires before draw. Script flag10 disables damage; low nibble selects one of four ground/air rectangles. With arms, a changed old flag40 allocates beam04 at X+/-32; allocation failure does not retry the same marker."),
+        (0x018E3A, 0x018FA2, "Beam04: raw/resident sprite4F, script0E, VX+/-0800 and boxB85F. Surviving receiver routine08 converts to weapon05 attached feedback with fourteen-update wait and four terminal cycles; lethal routine06 resumes flight. Reflection routine04 retires/spawns shared actor10/type02 using upload24."),
+        (0x04CF38, 0x04CFA3, "Positive receiver damage: surviving contact requests weapon routine08, lethal contact routine06. For beam04 a surviving target copies next-column05 damage to receiver33, sets its hurt timer30=44 and binds the weapon target38. Thus attachment is not restricted to a special negative-entry receiver."),
+        (0x02DE04, 0x02DE3B, "Common hurt receiver for beam04: HP bit40 subtracts stored33 damage independently of the ordinary hurt countdown, clears that bit by storing low-six-bit HP, and resets countdown to20. Attached effect terminalC0 requests that bit; its fourth terminal clears damage33 before receiver update, so only the first three cycles subtract stored damage."),
+        (0x06B817, 0x06B837, "Four four-byte melee rectangles for ground and air. Native dx is mirrored when facing right; dy remains signed."),
+        (0x06B85F, 0x06B867, "Beam rectangle and melee raw-upload table pointers. Melee/beam use05:E5EE; Zero uses another table."),
+        (0x06B26C, 0x06B26E, "Player saber raw-upload table05:D334. Base33, helmet34, arm35, body36 and leg37 OAM assemblies have matching alternate saber poses."),
     ]),
 }
 
@@ -94,9 +108,11 @@ def main():
     p=argparse.ArgumentParser(description=__doc__);p.add_argument("--rom-root",type=Path,default=Path("XSharp/Assets/ROMs"));p.add_argument("--check",action="store_true");a=p.parse_args()
     data=extract(a.rom_root);hadouken,code=hadouken_data(a.rom_root);data["hadouken"]=hadouken
     shoryuken,shoryuken_code=shoryuken_data(a.rom_root);data["shoryuken"]=shoryuken
+    saber,saber_code=saber_data(a.rom_root);data["saber"]=saber
     outputs={Path("docs/parity/secret-techniques-source.json"):json.dumps(data,indent=2)+"\n",
         Path("XSharp/Engine/Players/X1HadoukenData.g.cs"):code,
-        Path("XSharp/Engine/Players/X2ShoryukenData.g.cs"):shoryuken_code}
+        Path("XSharp/Engine/Players/X2ShoryukenData.g.cs"):shoryuken_code,
+        Path("XSharp/Engine/Players/X3SaberData.g.cs"):saber_code}
     for path,text in outputs.items():
         if a.check:
             if path.read_text(encoding="utf-8")!=text:raise ValueError("Stale technique source: "+str(path))
@@ -127,6 +143,38 @@ def shoryuken_data(root):
         lines.append(f'    internal const int {key[0].upper()+key[1:]} = {data[key]};')
     lines += ["    internal static readonly byte[] Hitbox = ["+", ".join(map(str,data["hitbox"]))+"];","}",""]
     return data,"\n".join(lines)
+
+
+def saber_data(root):
+    rom=(root/"ZeroIsJegue.mmx").read_bytes()
+    def read(a,n):
+        p=(a>>16&127)*32768+(a&32767);return rom[p:p+n]
+    def num(a,n):return int.from_bytes(read(a,n),"little")
+    scripts=[]
+    for assembly,count in [(0x33,28),(0x4F,17)]:
+        table=num(0x3F8000+assembly*3,3)
+        for selector in range(count):
+            address=(table&0xFF0000)|((table+num(table+selector*2,2))&65535);seen={};entries=[]
+            while address not in seen:
+                if len(entries)>64:raise ValueError("Unbounded saber script")
+                seen[address]=len(entries);duration,flags,image=read(address,3)
+                if not duration:raise ValueError("Zero saber duration")
+                entries.append(dict(address=f"{address:06X}",duration=duration,flags=flags,image=image));address+=3
+                if flags&128:address=(address&0xFF0000)|((address+int.from_bytes(read(address,2),"little",signed=True))&65535)
+            scripts.append(dict(assembly=assembly,selector=selector,entries=entries,loop=seen[address]))
+    data=dict(scripts=scripts,groundHitboxes=list(read(0x06B817,16)),airHitboxes=list(read(0x06B827,16)),beamHitbox=list(read(0x06B85F,4)),meleeDamage=num(0x06E537+2,1),beamDamage=num(0x06E537+4,1),attachedDamage=num(0x06E537+5,1))
+    lines=["// Generated by tools/parity/extract_secret_techniques.py; do not edit.","namespace XSharp.Engine.Players;","","internal static class X3SaberData","{",
+        "    internal readonly record struct Entry(byte Duration, byte Flags, byte Image);",
+        "    internal sealed record Script(Entry[] Entries, int Loop);",
+        "    internal static Script Get(bool weapon, byte selector) => (weapon, selector) switch","    {"]
+    for script in scripts:
+        entries=", ".join(f'new({e["duration"]}, 0x{e["flags"]:02X}, {e["image"]})'for e in script["entries"])
+        lines.append(f'        ({str(script["assembly"]==0x4F).lower()}, {script["selector"]}) => new([{entries}], {script["loop"]}),')
+    lines += ['        _ => throw new System.ArgumentOutOfRangeException(nameof(selector))','    };']
+    for key in ['groundHitboxes','airHitboxes','beamHitbox']:
+        lines.append('    internal static readonly byte[] '+key[0].upper()+key[1:]+' = ['+', '.join(map(str,data[key]))+'];')
+    for key in ['meleeDamage','beamDamage','attachedDamage']:lines.append(f'    internal const int {key[0].upper()+key[1:]} = {data[key]};')
+    return data,'\n'.join(lines+['}',''])
 
 
 if __name__=="__main__":main()

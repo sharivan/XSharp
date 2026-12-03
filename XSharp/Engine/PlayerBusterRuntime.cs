@@ -15,7 +15,7 @@ public abstract partial class BaseEngine
         byte FirstStored = 0, byte SecondStored = 0, SnesArmFiringControl.State Firing = default,
         OriginalGame SourceGame = OriginalGame.X3, bool ArmFallRemainder = false,
         [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] X1BusterChargeControl.State? X1Charge = null,
-        X3HyperChargeControl.State Hyper = default);
+        X3HyperChargeControl.State Hyper = default,byte SaberStored=0);
     // Optional scalar extension: no new serializable Player fields are inserted
     // into legacy save states or movie starting snapshots.
     private string CapturePlayerBusterRuntime()
@@ -33,7 +33,7 @@ public abstract partial class BaseEngine
         if (charge == default && firing == default && !Player.NativeArmFallRemainder)
             return null;
         return JsonSerializer.Serialize(new BusterRuntimeState(charge.Counter, charge.Phase, charge.PaletteLevel,
-            charge.PaletteTimer, charge.PaletteIndex, charge.FirstStored, charge.SecondStored, firing, Player.NativeChargeGame, Player.NativeArmFallRemainder, Hyper: Player.HyperChargeState));
+            charge.PaletteTimer, charge.PaletteIndex, charge.FirstStored, charge.SecondStored, firing, Player.NativeChargeGame, Player.NativeArmFallRemainder, Hyper: Player.HyperChargeState,SaberStored:charge.SaberStored));
     }
 
     private void RestorePlayerBusterRuntime(string json)
@@ -58,7 +58,7 @@ public abstract partial class BaseEngine
                 if (state.SourceGame != OriginalGame.X1 || !Player.UsesX1Charge || state.X1Charge is not { } x1 ||
                     state.Counter != 0 || state.Phase != 0 || state.PaletteLevel != 0 || state.PaletteTimer != 0 ||
                     state.PaletteIndex != 0 || state.FirstStored != 0 || state.SecondStored != 0 ||
-                    state.Firing != default || state.ArmFallRemainder || state.Hyper != default)
+                    state.Firing != default || state.ArmFallRemainder || state.Hyper != default || state.SaberStored!=0)
                     throw new InvalidDataException("X1 buster state requires its own charge representation and equipped arm controller.");
                 new X1BusterChargeControl().Restore(x1); // Validate before mutating any live state.
                 Player.RestoreX1BusterCharge(x1);
@@ -74,10 +74,10 @@ public abstract partial class BaseEngine
                 game = OriginalGame.X2;
             if (game != Player.NativeChargeGame)
                 throw new InvalidDataException("Buster state belongs to a different source-game controller.");
-            if (state.ArmFallRemainder && !Player.HasNativeArmUpgrade)
-                throw new InvalidDataException("Arm fall state requires an equipped native arm upgrade.");
+            if (state.ArmFallRemainder && !Player.HasNativeArmUpgrade && !(game == OriginalGame.X3 && PlayerHasZSaber))
+                throw new InvalidDataException("Native attack fall state requires an equipped arm upgrade or the X3 saber.");
             var charge = new SnesBusterChargeControl.State(state.Counter, state.Phase, state.PaletteLevel, state.PaletteTimer,
-                state.PaletteIndex, state.FirstStored, state.SecondStored);
+                state.PaletteIndex, state.FirstStored, state.SecondStored,state.SaberStored);
             // Validate the whole optional extension before mutating the live player.
             SnesBusterChargeControl chargeControl = game == OriginalGame.X2 ? new X2BusterChargeControl() : new X3BusterChargeControl();
             SnesArmFiringControl firingControl = game == OriginalGame.X2 ? new X2ArmFiringControl() : new X3ArmFiringControl();

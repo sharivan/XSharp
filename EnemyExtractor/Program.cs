@@ -16,6 +16,7 @@ bool capsuleCelebrationArt = false;
 bool capsuleWaitArt = false;
 bool hadoukenArt = false;
 bool shoryukenArt = false;
+bool saberArt = false;
 string soundPool = "enemy";
 int? animationAssembly = null;
 int animationCount = 0;
@@ -26,6 +27,9 @@ try
         string Next() => ++index < args.Length ? args[index] : throw new ArgumentException("Missing option value.");
         switch (args[index])
         {
+            case "--saber-art":
+                saberArt = true;
+                break;
             case "--shoryuken-art":
                 shoryukenArt = true;
                 break;
@@ -95,6 +99,15 @@ try
             default:
                 throw new ArgumentException($"Unknown option {args[index]}.");
         }
+    }
+    if(saberArt)
+    {
+        if (roms.Count != 1 || output == null || shoryukenArt || hadoukenArt || capsuleWaitArt || capsuleCelebrationArt || x3CapsuleArt || x1CapsuleArt || x1TerrainArt ||
+            soundCalls || animationAssembly.HasValue || packets != null || recipe != null || transpile != null || ids != null)
+            throw new ArgumentException("Saber art requires one --rom and --output directory.");
+        TechniqueArtExporter.ExportSaber(RomImage.Load(roms[0]),output);
+        Console.WriteLine("Extracted native X3 saber player, weapon and ready-palette resources.");
+        return 0;
     }
     if (shoryukenArt)
     {
@@ -256,8 +269,10 @@ static void Help() => Console.WriteLine("""
     EnemyExtractor --rom <X1-or-X2-USA.sfc> --capsule-celebration-art --output <directory>
       Extracts the five native player celebration layers for mixed armor presentation.
     EnemyExtractor --rom <X1-or-X2-or-X3-USA.sfc> --capsule-wait-art --output <directory>
+      Extracts idle/blink/air wait images and independent armor layers from raw player DMA/OAM.
     EnemyExtractor --rom <X1-USA.sfc> --hadouken-art --output <directory>
     EnemyExtractor --rom <X2-USA.sfc> --shoryuken-art --output <directory>
-      Extracts idle/blink/air wait images and independent armor layers from raw player DMA/OAM.
+    EnemyExtractor --rom <X3-USA.sfc> --saber-art --output <directory>
+      Extracts technique player poses, independent armor layers and attack sprites from native DMA/OAM.
     Revision-pinned X1/X2/X3 USA extraction. No Python, rendering or audio dependency.
     """);

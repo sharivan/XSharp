@@ -38,6 +38,7 @@ public class SessionContext : IJsonOnDeserializing, IJsonOnDeserialized
     /// <summary>X1 secret-technique ownership, independent of mixed armor equipment.</summary>
     public bool Hadouken { get; set; }
     public bool Shoryuken { get; set; }
+    public bool ZSaber { get; set; }
     public int Lives { get; set; } = 2;
     public HashSet<string> CollectedItems { get; set; } = new(StringComparer.Ordinal);
     private ArmorParts armor;

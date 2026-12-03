@@ -8,7 +8,7 @@ comparisons. Extracted source alone is not evidence of a working ability.
 | --- | --- |
 | X1 Hadouken | Native command parser, cast, projectile, damage identity, source art/audio, ownership and optional save-state continuation are connected to Player. Special capsule acquisition remains pending. |
 | X2 Shoryuken | Native command parser, body motion, ascent hitbox, flame/trail art, ownership and save continuation are connected. Special capsule acquisition remains pending. |
-| X3 Z-Saber | Charge/admission/player-pose source receipts retained. Attack and acquisition are pending. |
+| X3 Z-Saber | Stored charge, ground/air action, melee, upgraded wave, attached damage, source poses/palette/audio and save continuation are connected. Native story acquisition remains pending. |
 
 ## Reproduction and extraction
 
@@ -16,6 +16,7 @@ comparisons. Extracted source alone is not evidence of a working ability.
 python tools/parity/extract_secret_techniques.py --check
 dotnet run --project EnemyExtractor -- --rom XSharp/Assets/ROMs/ShittyDash.mmx --hadouken-art --output XSharp.Assets.X1/Techniques
 dotnet run --project EnemyExtractor -- --rom XSharp/Assets/ROMs/BestGame.mmx --shoryuken-art --output XSharp.Assets.X2/Techniques
+dotnet run --project EnemyExtractor -- --rom XSharp/Assets/ROMs/ZeroIsJegue.mmx --saber-art --output XSharp.Assets.X3/Techniques
 python tools/parity/verify_hadouken_reference.py
 ```
 
@@ -109,10 +110,61 @@ Hadouken/Shoryuken pose replacements.
 X3 ownership is1FB2/80. Stored saber readiness is Player+B7; +A3 is a deferred
 action request and must not be used as the saber flag. Charge release without
 the arms and maximum upgraded charge populate the stored state differently.
-The next fresh Shot consumesB7 before selecting ground5C/air5E or a wall
-request. The saber uses alternate X sprite sheets33/34 and arms35. It must be
-integrated with the stored buster controller rather than registered as a generic
+The next fresh Shot consumesB7 before selecting ground5C/air5E or a wall/ladder
+request20. That request is not an in-place melee entity:04:A363/A43B set the
+deferred actionB8=8; the fourth word ofA60E isA881, requesting ground5C. Loss of
+support then resumes the corresponding air phase. The saber uses alternate X
+sprite sheets33/34, arms35, body36 and legs37, including their own DMA uploads.
+The prepared110-frame player atlas and30-frame weapon atlas reject unresolved
+tiles; frames16..21 use the shared contact upload24 rather than neighboring
+flight pixels. The port uses the stored buster controller rather than a generic
 selectable weapon that bypasses those gates.
+
+## Z-Saber testing
+
+Select the **X3 player/buster profile before level precache**, mount the X3 asset
+package, and use `set player_z_saber 1` (enable `sv_cheats` if the host requires
+it). `XSHARP_Z_SABER=1` and C# `engine.PlayerHasZSaber=true` are equivalent
+ownership grants. This flag is stored in GameManager's SessionContext and does
+not require full health. It does not emulate Zero's native award cutscene.
+The saber stock sequence uses the X3 charge controller, with no arm upgrade or
+X3 arms; equipping a foreign arm family selects that family's own charge policy.
+
+Without an arm upgrade, charge to the ordinary full shot, release it, and then
+press Shot again after that charged projectile retires. With X3 arms, charge
+to the maximum upgraded level, release the first stored shot, press Shot for
+the second, and press again for the saber after the projectile/body locks clear.
+The prepared saber palette blinks independently of the buster palette; stored
+saber phase0C retires charge particles (01:8509) while retaining that blink. The
+stored-ready cue07 continues while the saber is available. Consuming the second
+arm shot preserves the existing saber blink clock. Consuming the saber clears it.
+The native ground and air scripts emit melee on update8 and normally finish on
+update54. Jumping or landing resumes the animation phase rather than restarting
+the swing; the airborne slash follows live facing and permits variable jump height.
+
+The melee uses four source rectangles per ground/air family and common receiver
+damage10. Equipped X3 arms request a wave at the old melee flag40 change. It
+starts32 pixels ahead of the old sword position and travels8 pixels/update,
+using offset(-3,0) facing right and half extents(16,19). Common wave damage is48.
+These are native common-row values, not universal boss resistance values.
+
+A lethal receiver lets the wave continue. An accepted surviving receiver binds
+the wave to the target and changes its native weapon identity04 to05. It waits
+14 updates, follows the target for four terminal animation cycles, and resolves
+the continuing payload through that receiver's weapon05 resistance. In the
+common row this is4. Source02:DE1C subtracts this payload through HP bit40,
+independently of the ordinary collision/hurt countdown. The final terminal clears
+the payload before the receiver update, so only the first three terminals cause
+further damage. XSharp uses the existing health/death notification path without
+repeating contact resistance, reflection or invulnerability admission for those
+already accepted pulses. Invulnerable initial contact does not bind the wave.
+
+The weapon identity is exposed for actor-specific resistance controllers. Generic
+or unrevised targets do not thereby acquire source-native resistance tables.
+Mixed foreign armor poses, exact native pool/camera-edge scheduling, detailed
+wall/ladder timing, special-weapon combinations and live X3 frame comparisons
+remain validation/fine-tuning boundaries. The special capsule prerequisites and
+award scenes for Hadouken/Shoryuken, and the Z-Saber story award, are still open.
 
 ## Validation
 
@@ -139,3 +191,16 @@ Hadouken commandAF is named `Hadouken Voice` by the audio extractor, with callsi
 81:9039 evidence. `docs/native-audio-renames.json` records its original hash
 filename and the regenerated audio/individual-manifest names. Native audio assets
 remain local/ignored and were renamed without re-encoding.
+
+The Z-Saber milestone extends the same muted production DX9 smoke to all three
+optional asset packages. It exercises ordinary and upgraded saber stock order,
+melee/wave emission, jumping during the slash, a binary save/restore in the air
+without an arm upgrade, return to gameplay and unchanged sound/sprite cache
+counts. Native sound46 is named `Z-Saber Slash`; the rename map preserves its
+original hash filename and matching individual manifest. No ROM is used by the
+gameplay smoke. Controller tests additionally cover the fourteen-update wait,
+three continuing pulses/four terminal cycles and damage through a hurt timer.
+The complete core suite passed5603 tests with34 skips and no failures; the
+13 focused saber cases also pass after the final presentation/save checks.
+All10 native sound naming cases pass. Regenerating the five X3 technique files
+produced identical hashes. The Sandbox and smoke host build without warnings.

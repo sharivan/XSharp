@@ -1122,29 +1122,7 @@ public abstract class Sprite : Entity, IRenderable
 
     public void Hurt(Sprite victim, FixedSingle damage)
     {
-        if (!Alive || MarkedToRemove)
-            return;
-
-        if (!victim.Alive || victim.broke || victim.MarkedToRemove || victim.health <= 0)
-            return;
-
-        if (victim.OnTakeDamage(this, ref damage))
-        {
-            FixedSingle h = victim.health;
-            h -= damage;
-
-            if (h < 0)
-                h = 0;
-
-            victim.health = h;
-            victim.OnHealthChanged(h);
-            victim.OnTakeDamagePost(this, damage);
-
-            OnHurt(victim, damage);
-
-            if (victim.health == 0)
-                victim.Break();
-        }
+        ApplyHurt(victim, damage, true);
     }
 
     public void MakeInvincible(int frames = 0, bool blink = false)
@@ -2250,4 +2228,41 @@ public abstract class Sprite : Entity, IRenderable
 
     // Appended to preserve existing legacy callback method ordinals.
     protected virtual bool NormalizeDownwardRemainder => true;
+
+    /// <summary>Continues damage from an already accepted contact. X3's attached
+    /// saber uses receiver HP bit40 (02:DE1C), which bypasses collision, reflection
+    /// and the ordinary hurt timer, while retaining health/death notifications.</summary>
+    internal void HurtAfterAcceptedContact(Sprite victim, FixedSingle damage)
+    {
+        if (damage > 0)
+            ApplyHurt(victim, damage, false);
+    }
+
+    private void ApplyHurt(Sprite victim, FixedSingle damage, bool testReceiver)
+    {
+        if (!Alive || MarkedToRemove)
+            return;
+
+        if (!victim.Alive || victim.broke || victim.MarkedToRemove || victim.health <= 0)
+            return;
+
+        if (!testReceiver || victim.OnTakeDamage(this, ref damage))
+        {
+            FixedSingle h = victim.health;
+            h -= damage;
+
+            if (h < 0)
+                h = 0;
+
+            victim.health = h;
+            victim.OnHealthChanged(h);
+            victim.OnTakeDamagePost(this, damage);
+
+            OnHurt(victim, damage);
+
+            if (victim.health == 0)
+                victim.Break();
+        }
+    }
+
 }

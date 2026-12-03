@@ -68,4 +68,44 @@ public static class TechniqueArtExporter
         Write(rom,output,"ShoryukenFlameX2",0x40,SpriteExtractor.ComposeSheet(frames,tiles,colors),colors,
             new {Queue=0x1A,Uploads=uploads,PaletteIndex=0x50,PaletteAddress=address});
     }
+
+    public static void ExportSaber(RomImage rom,string output)
+    {
+        if(rom.Profile.Game!="x3")throw new InvalidDataException("Z-Saber art requires X3 USA.");
+        ExportPlayer(rom,output,"SaberPlayerX3",0x050000|rom.Number(0x06B26C,2),
+            Enumerable.Range(0,22).ToArray(),[0x33,0x34,0x35,0x36,0x37],6);
+        var originals=SpriteExtractor.Frames(rom,0x4F).Frames;
+        var frames=originals.Select(f=>f with {Parts=f.Parts.Select(p=>p with {X=-p.X-p.Size,Flags=p.Flags^0x40}).ToArray()}).ToArray();
+        var poses=Enumerable.Range(0,30).Select(image=>image is >=16 and <=21
+            ?new CapsuleWaitArtExporter.Pose(Enumerable.Range(0,512).Select(_=>new byte[64]).ToArray(),new bool[512],[],null)
+            :CapsuleWaitArtExporter.ReadRawPose(rom,0x05E5EE,image,6,image switch {5=>4,11=>10,_=>(int?)null})).ToArray();
+        int contactRequest=0x060000|rom.Number(0x0697AD+0x24,2);var contactUploads=new List<object>();
+        for(int row=contactRequest;row<contactRequest+224;row+=7)
+        {
+            int count=rom.Number(row,2);if((count&1)!=0)break;
+            int destination=rom.Number(row+2,2),source=rom.Number(row+4,3);var bytes=rom.Read(source,count);
+            for(int image=16;image<=21;image++)
+                X3CapsuleArtExporter.Upload(poses[image].Tiles,poses[image].Available,bytes,[new(row,0,count,destination)]);
+            contactUploads.Add(new{Address=row,Source=source,Bytes=count,Destination=destination});
+        }
+        for(int i=0;i<frames.Length;i++)foreach(var p in frames[i].Parts)
+        for(int y=0;y<p.Size/8;y++)for(int x=0;x<p.Size/8;x++)
+            if(!poses[i].Available[p.Tile+x+y*16])throw new InvalidDataException($"Unloaded saber tile {i}/{p.Tile+x+y*16}.");
+        var palette=X3CapsulePaletteExporter.Read(rom,0x40,0x30);
+        var raw=palette.Writes.Single(w=>w.Destination==0xB0).Colors;
+        static byte Expand(int n)=>(byte)((n<<3)|(n>>2));
+        var colors=Enumerable.Range(0,16).Select(i=>new Rgba(Expand(raw[i]&31),Expand(raw[i]>>5&31),Expand(raw[i]>>10&31),i==0?(byte)0:(byte)255)).ToArray();
+        Write(rom,output,"SaberWeaponX3",0x4F,SpriteExtractor.ComposeSheet(frames,i=>poses[i].Tiles,colors),colors,
+            new {Table=0x05E5EE,Poses=poses.Select(p=>new{p.InheritedImage,p.Uploads}),Palette=palette,
+                ContactRequest=0x24,ContactUploads=contactUploads});
+        var ready=X3CapsulePaletteExporter.Read(rom,0x13A,0x10);
+        var readyRaw=ready.Writes.Single(w=>w.Destination==0x90).Colors;
+        var readyColors=Enumerable.Range(0,16).Select(index=>{
+            int i=index switch {1=>13,13=>1,_=>index};int value=readyRaw[i];
+            return new[]{(value&31)<<3,(value>>5&31)<<3,(value>>10&31)<<3,index==0?0:255};
+        }).ToArray();
+        File.WriteAllText(Path.Combine(output,"SaberReadyPaletteX3.json"),JsonSerializer.Serialize(new {
+            Schema=1,Game="X3",RomSha1=rom.Sha1,Palette=readyColors,Source=ready
+        },new JsonSerializerOptions{WriteIndented=true})+"\n");
+    }
 }

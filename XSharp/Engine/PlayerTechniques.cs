@@ -15,6 +15,16 @@ public abstract partial class BaseEngine
     internal const string HadoukenProjectileSheet = "Hadouken Projectile X1";
     internal const string ShoryukenPlayerSheet = "Shoryuken Player X2";
     internal const string ShoryukenFlameSheet = "Shoryuken Flame X2";
+    internal const string SaberPlayerSheet = "Z-Saber Player X3";
+    internal const string SaberWeaponSheet = "Z-Saber Weapon X3";
+    internal const string SaberReadyPalette = "Z-Saber Ready X3";
+    public bool PlayerHasZSaber
+    {
+        get => GameManager?.Context.ZSaber == true;
+        set { if (GameManager != null) { if (!value) Player?.OnArmorEquipmentChanging(); GameManager.Context.ZSaber = value; } }
+    }
+    internal bool SaberPrepared => GetSpriteSheetByName(SaberPlayerSheet) != null;
+    internal bool SaberWeaponsActive => Entities.OfType<X3SaberWeapon>().Any(weapon => !weapon.MarkedToRemove && (weapon.Alive || weapon.Spawning));
     public bool PlayerHasShoryuken
     {
         get => GameManager?.Context.Shoryuken == true;
@@ -30,6 +40,19 @@ public abstract partial class BaseEngine
     }
     internal void PrecachePlayerTechniquesForEntity()
     {
+        if (AssetExistsForPrecache("Techniques/X3/SaberPlayerX3.json"))
+        {
+            CapsuleAtlasPresentation.Precache(this, "SaberPlayerX3", SaberPlayerSheet, 0, 110, true, "X3", "Techniques");
+            CapsuleAtlasPresentation.Precache(this, "SaberWeaponX3", SaberWeaponSheet, 0x4F, 30, false, "X3", "Techniques");
+            using var source = OpenAssetForPrecache("Techniques/X3/SaberReadyPaletteX3.json");
+            using var doc = System.Text.Json.JsonDocument.Parse(source);
+            var root = doc.RootElement;
+            if (root.GetProperty("Schema").GetInt32() != 1 || root.GetProperty("Game").GetString() != "X3") throw new System.IO.InvalidDataException("Invalid saber palette.");
+            var colors = root.GetProperty("Palette").EnumerateArray().Select(c => new XSharp.Graphics.Color(c[0].GetInt32(), c[1].GetInt32(), c[2].GetInt32(), c[3].GetInt32())).ToArray();
+            if (colors.Length != 16) throw new System.IO.InvalidDataException("Invalid saber palette size.");
+            PrecachePalette(SaberReadyPalette, colors);
+            PrecacheEntityAssets<X3SaberWeapon>(); PrecacheEntityAssets<X3SaberImpactEffect>(); PrecacheNativeSoundContext(OriginalGame.X3);
+        }
         if (AssetExistsForPrecache("Techniques/X2/ShoryukenPlayerX2.json"))
         {
             CapsuleAtlasPresentation.Precache(this, "ShoryukenPlayerX2", ShoryukenPlayerSheet, 0, 20, true, "X2", "Techniques");
@@ -43,6 +66,27 @@ public abstract partial class BaseEngine
         PrecacheNativeSoundContext(OriginalGame.X1);
     }
     internal bool HadoukenPrepared => GetSpriteSheetByName(HadoukenPlayerSheet) != null;
+    internal bool SpawnSaberWeapon(Player owner, bool wave, XSharp.Math.Fixed.Geometry.Vector origin, Direction direction)
+    {
+        if (!CanAllocateX3ArmPart(owner)) return false;
+        X3SaberWeapon sword = Entities.Create<X3SaberWeapon>(new { PlayerOwner = owner, Wave = wave, Origin = origin, Direction = direction });
+        owner.shots++; sword.Spawn(); return true;
+    }
+    internal void SpawnSaberImpact(XSharp.Math.Fixed.Geometry.Vector origin, Direction direction)
+    {
+        if (Entities.Count >= Consts.MAX_ENTITIES) return;
+        X3SaberImpactEffect effect = Entities.Create<X3SaberImpactEffect>(new { Origin = origin, Direction = direction }); effect.Spawn();
+    }
+    internal bool RenderSaberPlayer(Animation animation, IRenderTarget target, byte image)
+    {
+        var sheet = GetSpriteSheetByName(SaberPlayerSheet); if (sheet == null || image >= 22) return false;
+        int start = image * 5; var equipment = PlayerArmorEquipment;
+        animation.Render(target, sheet.GetFrame(start + (equipment.Helmet?.Game == OriginalGame.X3 ? 1 : 0)));
+        if (equipment.Arms?.Game == OriginalGame.X3) animation.Render(target, sheet.GetFrame(start + 2));
+        if (equipment.Body?.Game == OriginalGame.X3) animation.Render(target, sheet.GetFrame(start + 3));
+        if (equipment.Legs?.Game == OriginalGame.X3) animation.Render(target, sheet.GetFrame(start + 4));
+        return true;
+    }
     internal bool ShoryukenPrepared => GetSpriteSheetByName(ShoryukenPlayerSheet) != null;
     internal bool HadoukenInFlight => Entities.OfType<X1HadoukenWeapon>().Any(weapon => !weapon.MarkedToRemove && (weapon.Alive || weapon.Spawning));
     internal bool ShoryukenWeaponActive => Entities.OfType<X2ShoryukenWeapon>().Any(weapon => !weapon.MarkedToRemove && (weapon.Alive || weapon.Spawning));
