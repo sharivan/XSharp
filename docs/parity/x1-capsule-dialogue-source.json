@@ -14,6 +14,1478 @@
   ],
   "paletteTransfer": 18,
   "paletteAlreadyPresentStage": 5,
+  "messages": [
+    {
+      "message": 11,
+      "address": "84CC20",
+      "length": 620,
+      "sha256": "3706018B62F5E2301B415ADECD6EA8F98FD2F43F51E7F6CEE2C0F643B0ED820C",
+      "commands": [
+        {
+          "offset": 0,
+          "opcode": 138,
+          "operands": []
+        },
+        {
+          "offset": 1,
+          "opcode": 137,
+          "operands": [
+            137,
+            8
+          ]
+        },
+        {
+          "offset": 4,
+          "opcode": 192,
+          "operands": []
+        },
+        {
+          "offset": 5,
+          "opcode": 136,
+          "operands": [
+            4
+          ]
+        },
+        {
+          "offset": 16,
+          "opcode": 128,
+          "operands": []
+        },
+        {
+          "offset": 17,
+          "opcode": 128,
+          "operands": []
+        },
+        {
+          "offset": 25,
+          "opcode": 128,
+          "operands": []
+        },
+        {
+          "offset": 26,
+          "opcode": 128,
+          "operands": []
+        },
+        {
+          "offset": 27,
+          "opcode": 131,
+          "operands": [
+            6
+          ]
+        },
+        {
+          "offset": 29,
+          "opcode": 129,
+          "operands": []
+        },
+        {
+          "offset": 30,
+          "opcode": 128,
+          "operands": []
+        },
+        {
+          "offset": 31,
+          "opcode": 134,
+          "operands": [
+            5
+          ]
+        },
+        {
+          "offset": 33,
+          "opcode": 135,
+          "operands": [
+            30
+          ]
+        },
+        {
+          "offset": 48,
+          "opcode": 128,
+          "operands": []
+        },
+        {
+          "offset": 49,
+          "opcode": 128,
+          "operands": []
+        },
+        {
+          "offset": 61,
+          "opcode": 128,
+          "operands": []
+        },
+        {
+          "offset": 62,
+          "opcode": 128,
+          "operands": []
+        },
+        {
+          "offset": 72,
+          "opcode": 128,
+          "operands": []
+        },
+        {
+          "offset": 73,
+          "opcode": 128,
+          "operands": []
+        },
+        {
+          "offset": 90,
+          "opcode": 128,
+          "operands": []
+        },
+        {
+          "offset": 91,
+          "opcode": 128,
+          "operands": []
+        },
+        {
+          "offset": 97,
+          "opcode": 128,
+          "operands": []
+        },
+        {
+          "offset": 98,
+          "opcode": 128,
+          "operands": []
+        },
+        {
+          "offset": 99,
+          "opcode": 131,
+          "operands": [
+            6
+          ]
+        },
+        {
+          "offset": 101,
+          "opcode": 129,
+          "operands": []
+        },
+        {
+          "offset": 102,
+          "opcode": 128,
+          "operands": []
+        },
+        {
+          "offset": 103,
+          "opcode": 134,
+          "operands": [
+            11
+          ]
+        },
+        {
+          "offset": 105,
+          "opcode": 135,
+          "operands": [
+            30
+          ]
+        },
+        {
+          "offset": 118,
+          "opcode": 128,
+          "operands": []
+        },
+        {
+          "offset": 119,
+          "opcode": 128,
+          "operands": []
+        },
+        {
+          "offset": 129,
+          "opcode": 128,
+          "operands": []
+        },
+        {
+          "offset": 130,
+          "opcode": 128,
+          "operands": []
+        },
+        {
+          "offset": 142,
+          "opcode": 128,
+          "operands": []
+        },
+        {
+          "offset": 143,
+          "opcode": 128,
+          "operands": []
+        },
+        {
+          "offset": 159,
+          "opcode": 128,
+          "operands": []
+        },
+        {
+          "offset": 160,
+          "opcode": 128,
+          "operands": []
+        },
+        {
+          "offset": 174,
+          "opcode": 128,
+          "operands": []
+        },
+        {
+          "offset": 175,
+          "opcode": 128,
+          "operands": []
+        },
+        {
+          "offset": 176,
+          "opcode": 131,
+          "operands": [
+            6
+          ]
+        },
+        {
+          "offset": 178,
+          "opcode": 129,
+          "operands": []
+        },
+        {
+          "offset": 179,
+          "opcode": 128,
+          "operands": []
+        },
+        {
+          "offset": 180,
+          "opcode": 134,
+          "operands": [
+            11
+          ]
+        },
+        {
+          "offset": 182,
+          "opcode": 135,
+          "operands": [
+            30
+          ]
+        },
+        {
+          "offset": 194,
+          "opcode": 128,
+          "operands": []
+        },
+        {
+          "offset": 195,
+          "opcode": 128,
+          "operands": []
+        },
+        {
+          "offset": 206,
+          "opcode": 128,
+          "operands": []
+        },
+        {
+          "offset": 207,
+          "opcode": 128,
+          "operands": []
+        },
+        {
+          "offset": 215,
+          "opcode": 128,
+          "operands": []
+        },
+        {
+          "offset": 216,
+          "opcode": 128,
+          "operands": []
+        },
+        {
+          "offset": 228,
+          "opcode": 128,
+          "operands": []
+        },
+        {
+          "offset": 229,
+          "opcode": 128,
+          "operands": []
+        },
+        {
+          "offset": 236,
+          "opcode": 128,
+          "operands": []
+        },
+        {
+          "offset": 237,
+          "opcode": 128,
+          "operands": []
+        },
+        {
+          "offset": 238,
+          "opcode": 131,
+          "operands": [
+            6
+          ]
+        },
+        {
+          "offset": 240,
+          "opcode": 129,
+          "operands": []
+        },
+        {
+          "offset": 241,
+          "opcode": 128,
+          "operands": []
+        },
+        {
+          "offset": 242,
+          "opcode": 134,
+          "operands": [
+            11
+          ]
+        },
+        {
+          "offset": 244,
+          "opcode": 135,
+          "operands": [
+            30
+          ]
+        },
+        {
+          "offset": 255,
+          "opcode": 128,
+          "operands": []
+        },
+        {
+          "offset": 256,
+          "opcode": 128,
+          "operands": []
+        },
+        {
+          "offset": 268,
+          "opcode": 128,
+          "operands": []
+        },
+        {
+          "offset": 269,
+          "opcode": 128,
+          "operands": []
+        },
+        {
+          "offset": 281,
+          "opcode": 128,
+          "operands": []
+        },
+        {
+          "offset": 282,
+          "opcode": 128,
+          "operands": []
+        },
+        {
+          "offset": 293,
+          "opcode": 128,
+          "operands": []
+        },
+        {
+          "offset": 294,
+          "opcode": 128,
+          "operands": []
+        },
+        {
+          "offset": 304,
+          "opcode": 128,
+          "operands": []
+        },
+        {
+          "offset": 305,
+          "opcode": 128,
+          "operands": []
+        },
+        {
+          "offset": 306,
+          "opcode": 131,
+          "operands": [
+            6
+          ]
+        },
+        {
+          "offset": 308,
+          "opcode": 129,
+          "operands": []
+        },
+        {
+          "offset": 309,
+          "opcode": 128,
+          "operands": []
+        },
+        {
+          "offset": 310,
+          "opcode": 134,
+          "operands": [
+            11
+          ]
+        },
+        {
+          "offset": 312,
+          "opcode": 135,
+          "operands": [
+            30
+          ]
+        },
+        {
+          "offset": 327,
+          "opcode": 128,
+          "operands": []
+        },
+        {
+          "offset": 328,
+          "opcode": 128,
+          "operands": []
+        },
+        {
+          "offset": 342,
+          "opcode": 128,
+          "operands": []
+        },
+        {
+          "offset": 343,
+          "opcode": 128,
+          "operands": []
+        },
+        {
+          "offset": 353,
+          "opcode": 128,
+          "operands": []
+        },
+        {
+          "offset": 354,
+          "opcode": 128,
+          "operands": []
+        },
+        {
+          "offset": 355,
+          "opcode": 131,
+          "operands": [
+            6
+          ]
+        },
+        {
+          "offset": 357,
+          "opcode": 129,
+          "operands": []
+        },
+        {
+          "offset": 358,
+          "opcode": 128,
+          "operands": []
+        },
+        {
+          "offset": 359,
+          "opcode": 134,
+          "operands": [
+            7
+          ]
+        },
+        {
+          "offset": 361,
+          "opcode": 135,
+          "operands": [
+            30
+          ]
+        },
+        {
+          "offset": 374,
+          "opcode": 128,
+          "operands": []
+        },
+        {
+          "offset": 375,
+          "opcode": 128,
+          "operands": []
+        },
+        {
+          "offset": 388,
+          "opcode": 128,
+          "operands": []
+        },
+        {
+          "offset": 389,
+          "opcode": 128,
+          "operands": []
+        },
+        {
+          "offset": 401,
+          "opcode": 128,
+          "operands": []
+        },
+        {
+          "offset": 402,
+          "opcode": 128,
+          "operands": []
+        },
+        {
+          "offset": 419,
+          "opcode": 128,
+          "operands": []
+        },
+        {
+          "offset": 420,
+          "opcode": 128,
+          "operands": []
+        },
+        {
+          "offset": 432,
+          "opcode": 128,
+          "operands": []
+        },
+        {
+          "offset": 433,
+          "opcode": 128,
+          "operands": []
+        },
+        {
+          "offset": 434,
+          "opcode": 131,
+          "operands": [
+            6
+          ]
+        },
+        {
+          "offset": 436,
+          "opcode": 129,
+          "operands": []
+        },
+        {
+          "offset": 437,
+          "opcode": 128,
+          "operands": []
+        },
+        {
+          "offset": 438,
+          "opcode": 134,
+          "operands": [
+            11
+          ]
+        },
+        {
+          "offset": 440,
+          "opcode": 135,
+          "operands": [
+            30
+          ]
+        },
+        {
+          "offset": 448,
+          "opcode": 128,
+          "operands": []
+        },
+        {
+          "offset": 449,
+          "opcode": 128,
+          "operands": []
+        },
+        {
+          "offset": 462,
+          "opcode": 128,
+          "operands": []
+        },
+        {
+          "offset": 463,
+          "opcode": 128,
+          "operands": []
+        },
+        {
+          "offset": 473,
+          "opcode": 128,
+          "operands": []
+        },
+        {
+          "offset": 474,
+          "opcode": 128,
+          "operands": []
+        },
+        {
+          "offset": 486,
+          "opcode": 128,
+          "operands": []
+        },
+        {
+          "offset": 487,
+          "opcode": 128,
+          "operands": []
+        },
+        {
+          "offset": 488,
+          "opcode": 131,
+          "operands": [
+            6
+          ]
+        },
+        {
+          "offset": 490,
+          "opcode": 129,
+          "operands": []
+        },
+        {
+          "offset": 491,
+          "opcode": 128,
+          "operands": []
+        },
+        {
+          "offset": 492,
+          "opcode": 134,
+          "operands": [
+            9
+          ]
+        },
+        {
+          "offset": 494,
+          "opcode": 135,
+          "operands": [
+            30
+          ]
+        },
+        {
+          "offset": 505,
+          "opcode": 128,
+          "operands": []
+        },
+        {
+          "offset": 506,
+          "opcode": 128,
+          "operands": []
+        },
+        {
+          "offset": 519,
+          "opcode": 128,
+          "operands": []
+        },
+        {
+          "offset": 520,
+          "opcode": 128,
+          "operands": []
+        },
+        {
+          "offset": 521,
+          "opcode": 131,
+          "operands": [
+            6
+          ]
+        },
+        {
+          "offset": 523,
+          "opcode": 129,
+          "operands": []
+        },
+        {
+          "offset": 524,
+          "opcode": 128,
+          "operands": []
+        },
+        {
+          "offset": 525,
+          "opcode": 134,
+          "operands": [
+            5
+          ]
+        },
+        {
+          "offset": 538,
+          "opcode": 128,
+          "operands": []
+        },
+        {
+          "offset": 539,
+          "opcode": 128,
+          "operands": []
+        },
+        {
+          "offset": 552,
+          "opcode": 128,
+          "operands": []
+        },
+        {
+          "offset": 553,
+          "opcode": 128,
+          "operands": []
+        },
+        {
+          "offset": 565,
+          "opcode": 128,
+          "operands": []
+        },
+        {
+          "offset": 566,
+          "opcode": 128,
+          "operands": []
+        },
+        {
+          "offset": 580,
+          "opcode": 128,
+          "operands": []
+        },
+        {
+          "offset": 581,
+          "opcode": 128,
+          "operands": []
+        },
+        {
+          "offset": 588,
+          "opcode": 128,
+          "operands": []
+        },
+        {
+          "offset": 589,
+          "opcode": 128,
+          "operands": []
+        },
+        {
+          "offset": 590,
+          "opcode": 131,
+          "operands": [
+            6
+          ]
+        },
+        {
+          "offset": 592,
+          "opcode": 129,
+          "operands": []
+        },
+        {
+          "offset": 593,
+          "opcode": 128,
+          "operands": []
+        },
+        {
+          "offset": 594,
+          "opcode": 134,
+          "operands": [
+            11
+          ]
+        },
+        {
+          "offset": 596,
+          "opcode": 135,
+          "operands": [
+            30
+          ]
+        },
+        {
+          "offset": 611,
+          "opcode": 128,
+          "operands": []
+        },
+        {
+          "offset": 612,
+          "opcode": 128,
+          "operands": []
+        },
+        {
+          "offset": 613,
+          "opcode": 131,
+          "operands": [
+            6
+          ]
+        },
+        {
+          "offset": 615,
+          "opcode": 129,
+          "operands": []
+        },
+        {
+          "offset": 616,
+          "opcode": 128,
+          "operands": []
+        },
+        {
+          "offset": 617,
+          "opcode": 134,
+          "operands": [
+            3
+          ]
+        },
+        {
+          "offset": 619,
+          "opcode": 130,
+          "operands": []
+        }
+      ]
+    },
+    {
+      "message": 12,
+      "address": "84CE8C",
+      "length": 144,
+      "sha256": "9461AA1CB700625E09A66643D1702C185419DB45183C1574B93CA46A93628930",
+      "commands": [
+        {
+          "offset": 0,
+          "opcode": 138,
+          "operands": []
+        },
+        {
+          "offset": 1,
+          "opcode": 137,
+          "operands": [
+            134,
+            8
+          ]
+        },
+        {
+          "offset": 4,
+          "opcode": 192,
+          "operands": []
+        },
+        {
+          "offset": 5,
+          "opcode": 136,
+          "operands": [
+            4
+          ]
+        },
+        {
+          "offset": 19,
+          "opcode": 128,
+          "operands": []
+        },
+        {
+          "offset": 20,
+          "opcode": 128,
+          "operands": []
+        },
+        {
+          "offset": 32,
+          "opcode": 128,
+          "operands": []
+        },
+        {
+          "offset": 33,
+          "opcode": 128,
+          "operands": []
+        },
+        {
+          "offset": 49,
+          "opcode": 128,
+          "operands": []
+        },
+        {
+          "offset": 50,
+          "opcode": 128,
+          "operands": []
+        },
+        {
+          "offset": 62,
+          "opcode": 128,
+          "operands": []
+        },
+        {
+          "offset": 63,
+          "opcode": 128,
+          "operands": []
+        },
+        {
+          "offset": 64,
+          "opcode": 131,
+          "operands": [
+            9
+          ]
+        },
+        {
+          "offset": 66,
+          "opcode": 129,
+          "operands": []
+        },
+        {
+          "offset": 67,
+          "opcode": 128,
+          "operands": []
+        },
+        {
+          "offset": 68,
+          "opcode": 134,
+          "operands": [
+            9
+          ]
+        },
+        {
+          "offset": 70,
+          "opcode": 135,
+          "operands": [
+            30
+          ]
+        },
+        {
+          "offset": 88,
+          "opcode": 128,
+          "operands": []
+        },
+        {
+          "offset": 89,
+          "opcode": 128,
+          "operands": []
+        },
+        {
+          "offset": 102,
+          "opcode": 128,
+          "operands": []
+        },
+        {
+          "offset": 103,
+          "opcode": 128,
+          "operands": []
+        },
+        {
+          "offset": 117,
+          "opcode": 128,
+          "operands": []
+        },
+        {
+          "offset": 118,
+          "opcode": 128,
+          "operands": []
+        },
+        {
+          "offset": 135,
+          "opcode": 128,
+          "operands": []
+        },
+        {
+          "offset": 136,
+          "opcode": 128,
+          "operands": []
+        },
+        {
+          "offset": 137,
+          "opcode": 131,
+          "operands": [
+            9
+          ]
+        },
+        {
+          "offset": 139,
+          "opcode": 129,
+          "operands": []
+        },
+        {
+          "offset": 140,
+          "opcode": 128,
+          "operands": []
+        },
+        {
+          "offset": 141,
+          "opcode": 134,
+          "operands": [
+            9
+          ]
+        },
+        {
+          "offset": 143,
+          "opcode": 130,
+          "operands": []
+        }
+      ]
+    },
+    {
+      "message": 13,
+      "address": "84CF1C",
+      "length": 134,
+      "sha256": "5084B04F0354F05F80B066E895CD7F53787C3D9EB660C5331BC004DA4A0527AF",
+      "commands": [
+        {
+          "offset": 0,
+          "opcode": 138,
+          "operands": []
+        },
+        {
+          "offset": 1,
+          "opcode": 137,
+          "operands": [
+            134,
+            8
+          ]
+        },
+        {
+          "offset": 4,
+          "opcode": 192,
+          "operands": []
+        },
+        {
+          "offset": 5,
+          "opcode": 136,
+          "operands": [
+            4
+          ]
+        },
+        {
+          "offset": 19,
+          "opcode": 128,
+          "operands": []
+        },
+        {
+          "offset": 20,
+          "opcode": 128,
+          "operands": []
+        },
+        {
+          "offset": 35,
+          "opcode": 128,
+          "operands": []
+        },
+        {
+          "offset": 36,
+          "opcode": 128,
+          "operands": []
+        },
+        {
+          "offset": 49,
+          "opcode": 128,
+          "operands": []
+        },
+        {
+          "offset": 50,
+          "opcode": 128,
+          "operands": []
+        },
+        {
+          "offset": 57,
+          "opcode": 128,
+          "operands": []
+        },
+        {
+          "offset": 58,
+          "opcode": 128,
+          "operands": []
+        },
+        {
+          "offset": 59,
+          "opcode": 131,
+          "operands": [
+            9
+          ]
+        },
+        {
+          "offset": 61,
+          "opcode": 129,
+          "operands": []
+        },
+        {
+          "offset": 62,
+          "opcode": 128,
+          "operands": []
+        },
+        {
+          "offset": 63,
+          "opcode": 134,
+          "operands": [
+            9
+          ]
+        },
+        {
+          "offset": 65,
+          "opcode": 135,
+          "operands": [
+            30
+          ]
+        },
+        {
+          "offset": 81,
+          "opcode": 128,
+          "operands": []
+        },
+        {
+          "offset": 82,
+          "opcode": 128,
+          "operands": []
+        },
+        {
+          "offset": 97,
+          "opcode": 128,
+          "operands": []
+        },
+        {
+          "offset": 98,
+          "opcode": 128,
+          "operands": []
+        },
+        {
+          "offset": 109,
+          "opcode": 128,
+          "operands": []
+        },
+        {
+          "offset": 110,
+          "opcode": 128,
+          "operands": []
+        },
+        {
+          "offset": 125,
+          "opcode": 128,
+          "operands": []
+        },
+        {
+          "offset": 126,
+          "opcode": 128,
+          "operands": []
+        },
+        {
+          "offset": 127,
+          "opcode": 131,
+          "operands": [
+            6
+          ]
+        },
+        {
+          "offset": 129,
+          "opcode": 129,
+          "operands": []
+        },
+        {
+          "offset": 130,
+          "opcode": 128,
+          "operands": []
+        },
+        {
+          "offset": 131,
+          "opcode": 134,
+          "operands": [
+            7
+          ]
+        },
+        {
+          "offset": 133,
+          "opcode": 130,
+          "operands": []
+        }
+      ]
+    },
+    {
+      "message": 14,
+      "address": "84CFA2",
+      "length": 168,
+      "sha256": "5CA006262BC31C43E471D7C1109B3C97CEC3362B4347542726F58E29F0BE39EF",
+      "commands": [
+        {
+          "offset": 0,
+          "opcode": 138,
+          "operands": []
+        },
+        {
+          "offset": 1,
+          "opcode": 137,
+          "operands": [
+            134,
+            8
+          ]
+        },
+        {
+          "offset": 4,
+          "opcode": 192,
+          "operands": []
+        },
+        {
+          "offset": 5,
+          "opcode": 136,
+          "operands": [
+            4
+          ]
+        },
+        {
+          "offset": 19,
+          "opcode": 128,
+          "operands": []
+        },
+        {
+          "offset": 20,
+          "opcode": 128,
+          "operands": []
+        },
+        {
+          "offset": 36,
+          "opcode": 128,
+          "operands": []
+        },
+        {
+          "offset": 37,
+          "opcode": 128,
+          "operands": []
+        },
+        {
+          "offset": 38,
+          "opcode": 131,
+          "operands": [
+            9
+          ]
+        },
+        {
+          "offset": 40,
+          "opcode": 129,
+          "operands": []
+        },
+        {
+          "offset": 41,
+          "opcode": 128,
+          "operands": []
+        },
+        {
+          "offset": 42,
+          "opcode": 134,
+          "operands": [
+            5
+          ]
+        },
+        {
+          "offset": 44,
+          "opcode": 135,
+          "operands": [
+            30
+          ]
+        },
+        {
+          "offset": 56,
+          "opcode": 128,
+          "operands": []
+        },
+        {
+          "offset": 57,
+          "opcode": 128,
+          "operands": []
+        },
+        {
+          "offset": 70,
+          "opcode": 128,
+          "operands": []
+        },
+        {
+          "offset": 71,
+          "opcode": 128,
+          "operands": []
+        },
+        {
+          "offset": 84,
+          "opcode": 128,
+          "operands": []
+        },
+        {
+          "offset": 85,
+          "opcode": 128,
+          "operands": []
+        },
+        {
+          "offset": 103,
+          "opcode": 128,
+          "operands": []
+        },
+        {
+          "offset": 104,
+          "opcode": 128,
+          "operands": []
+        },
+        {
+          "offset": 105,
+          "opcode": 131,
+          "operands": [
+            9
+          ]
+        },
+        {
+          "offset": 107,
+          "opcode": 129,
+          "operands": []
+        },
+        {
+          "offset": 108,
+          "opcode": 128,
+          "operands": []
+        },
+        {
+          "offset": 109,
+          "opcode": 134,
+          "operands": [
+            9
+          ]
+        },
+        {
+          "offset": 111,
+          "opcode": 135,
+          "operands": [
+            30
+          ]
+        },
+        {
+          "offset": 127,
+          "opcode": 128,
+          "operands": []
+        },
+        {
+          "offset": 128,
+          "opcode": 128,
+          "operands": []
+        },
+        {
+          "offset": 140,
+          "opcode": 128,
+          "operands": []
+        },
+        {
+          "offset": 141,
+          "opcode": 128,
+          "operands": []
+        },
+        {
+          "offset": 159,
+          "opcode": 128,
+          "operands": []
+        },
+        {
+          "offset": 160,
+          "opcode": 128,
+          "operands": []
+        },
+        {
+          "offset": 161,
+          "opcode": 131,
+          "operands": [
+            9
+          ]
+        },
+        {
+          "offset": 163,
+          "opcode": 129,
+          "operands": []
+        },
+        {
+          "offset": 164,
+          "opcode": 128,
+          "operands": []
+        },
+        {
+          "offset": 165,
+          "opcode": 134,
+          "operands": [
+            7
+          ]
+        },
+        {
+          "offset": 167,
+          "opcode": 130,
+          "operands": []
+        }
+      ]
+    },
+    {
+      "message": 25,
+      "address": "84DDF8",
+      "length": 81,
+      "sha256": "3A6C8E177BE29FCEFE5BC8D3968D009BE27EA1A803B230770EBE77F27CD766D7",
+      "commands": [
+        {
+          "offset": 0,
+          "opcode": 138,
+          "operands": []
+        },
+        {
+          "offset": 1,
+          "opcode": 137,
+          "operands": [
+            134,
+            8
+          ]
+        },
+        {
+          "offset": 4,
+          "opcode": 193,
+          "operands": []
+        },
+        {
+          "offset": 5,
+          "opcode": 136,
+          "operands": [
+            4
+          ]
+        },
+        {
+          "offset": 19,
+          "opcode": 128,
+          "operands": []
+        },
+        {
+          "offset": 20,
+          "opcode": 128,
+          "operands": []
+        },
+        {
+          "offset": 37,
+          "opcode": 128,
+          "operands": []
+        },
+        {
+          "offset": 38,
+          "opcode": 128,
+          "operands": []
+        },
+        {
+          "offset": 53,
+          "opcode": 128,
+          "operands": []
+        },
+        {
+          "offset": 54,
+          "opcode": 128,
+          "operands": []
+        },
+        {
+          "offset": 71,
+          "opcode": 128,
+          "operands": []
+        },
+        {
+          "offset": 72,
+          "opcode": 128,
+          "operands": []
+        },
+        {
+          "offset": 73,
+          "opcode": 131,
+          "operands": [
+            9
+          ]
+        },
+        {
+          "offset": 75,
+          "opcode": 129,
+          "operands": []
+        },
+        {
+          "offset": 76,
+          "opcode": 128,
+          "operands": []
+        },
+        {
+          "offset": 77,
+          "opcode": 138,
+          "operands": []
+        },
+        {
+          "offset": 78,
+          "opcode": 134,
+          "operands": [
+            9
+          ]
+        },
+        {
+          "offset": 80,
+          "opcode": 130,
+          "operands": []
+        }
+      ]
+    }
+  ],
+  "font": {
+    "BitsPerPixel": 2,
+    "TileCount": 256,
+    "PaletteColors": 32,
+    "HardwareLayer": "BG3",
+    "VramWordAddress": 0,
+    "FontAsset": "Capsules/X1/ArmorCapsuleFontX1.bin",
+    "PaletteAsset": "Capsules/X1/ArmorCapsuleTextPaletteX1.bin",
+    "FontAddress": "9CE9B4",
+    "GraphicsId": 15,
+    "DecodedBytes": 3840,
+    "LeadingBlankTiles": 16,
+    "NativeVramWordAddress": 128,
+    "CompressedBytes": 2921,
+    "FontSha256": "B4C45D655A7B0929A78568067E13776202822EE7DD65FAA1AEE5B693C03FAC69",
+    "PaletteAddress": "85D140",
+    "PaletteSha256": "DA09E13ADF877A27C017B404183E323A4D0CE4A36E5DABFCA4077A1A5B76E01A"
+  },
   "source": [
     {
       "address": "80D35B",
@@ -54,7 +1526,47 @@
       "address": "80E9EE",
       "bytes": "DA5A080BE2308D321F9C351F9C371FA9018D331FA9028D341FC220A900005BA2308E6000A9C7E6203B812B287AFA6B",
       "sha256": "2096C3F69156A4C11742291CEC4EE8E4692BFA180FDF08AD7969B4D17DE83BD5"
+    },
+    {
+      "address": "80E6C7",
+      "bytes": "E23020D8E9200081A90404C0AD321F293F0AAAC220BF86C8848568646C646E64BC64BE9C381FE2209C3C1F9C3D1FE66FA000AD331F8D361F2094E98980F0034CC3E7A6A49D0406A56E9D0506A9809D0006C221A56A656C1869200029FF070900089D0106E66CE220A9029D03068A18690685A4AD351FF038A6A4BDFE05C920F02FA92B9D0406A56E9D0506A9809D0006C221A56A656C1869200029FF070900089D0106E220A9029D03068A18690685A4AD361F3008CE361FF0034CFFE6A66FF029AD7F1FD0175AAD351FF00B2286908429031869818002A90B208B887AA66F20E5E9F002A2018A200C81AE331FADDF0B8910F002A2088E361F4CFFE68940D01D290F0AAA7CCEE7F7E714E83CE84AE85BE861E8B5E842E964E96CE98BE9290F0A0A291C856EAD321F29404A046E4CFFE6C221A56A69200029FF07090008856A646C9865688568E220A0004CFFE6EE3D1F20008120E5E9D014AD9C0B2910F00520A3E98003209DE920008180E79C3D1F209DE94CFFE69C60009C3C1FA9018D3D1F4CF880A900EB2094E9C221656C856CE2204CFFE6A94985008004A9478500A6A4A9819D00069D0606C221A56A656C29FF070900089D01061869200029FF070900089D0706E66CE220A9029D03069D0906A5009D0406A56E9D05062094E99D0A06A56E9D0B068A18690C85A44CFFE6EE3D1F2094E98D3A1FC221AE371FF008AD9C0B290700D019AD341F29FF0065BE85BE29F8FF8500AD381F29F8FFC500D00520008180D3A5BE8D381FA6A41869E00029F8FF0A0A29FF070900089D0106E220A9809D0006A9409D0306DAC220A920008504A900009D0406E8E8C604D0F4E2206818694485A4200081CE3A1FD08A9C3D1FAD7F1FD0032000814CFFE6EE3D1F20008120E5E9F0052094E980062094E9200C819C3D1FAD331F8D361F4CFFE62094E9856F4CFFE62094E9856A2094E9856BC220A5BE29F8010A0A18656A856A646CE2204CFFE6EE3C1F2000814CFFE6F48486ABB168C8AB60A90085008004A9258500A9208501A6A4A9809D0006A9029D0306C221A56A656C1869200029FF070900089D0106A5009D0406E2208A18690685A460AD251FC940900520008180F460ADDE0B0DDF0B29F060",
+      "sha256": "31C56FFE152BF5862A69B540C52E0DC90F4924297C200221761AFA57ED379E6B"
+    },
+    {
+      "address": "8082C8",
+      "bytes": "A5A2F066C210A9808D1521A00010A209188E0043A2B0FF8E02439C044346A2900EA200508E16218C0543A9018D0B4246A2900EA200588E16218C0543A9018D0B4246A2900EA200088E16218C0543A9018D0B4246A29011A200608E1621A000048C0543A9018D0B42E230",
+      "sha256": "E2547014B239AF56D4994E0979BD06E205C6C13D0736D33D06E302A8BA4A0869"
+    },
+    {
+      "address": "808A87",
+      "bytes": "C220B9C5988510A000A6A3C221B110890100D04A20EA8AA5009D0305A5149D0105A5189D0505E220A51A9D0705A9809D00059024188A6908AAC221A5029D0305A51C9D0105A900809D0505E220A51A1A9D0705A9809D00058A6908AA90ADE23086A3608500C8C8B1108514C8C8B1108518C8C8B110851AC8A51865009012F010850249FFFF650085004A6514851C38601860",
+      "sha256": "B88A9627671744BB0170F334B890548F5B169CC6295A93CFE215FB1A4BCA468F"
+    },
+    {
+      "address": "86F742",
+      "bytes": "000FB4E99C",
+      "sha256": "F860AF8EEA6FCFD59BED176E9765F67B2456D30CC63507CE306D5D996E00F670"
+    },
+    {
+      "address": "86F63F",
+      "bytes": "0F000F8080FF",
+      "sha256": "47CD5182E5B063EA6A3A2FD6FDCB3F550616D6B0F75210B220370703B8356F7E"
+    },
+    {
+      "address": "9CE9B4",
+      "bytes": "0F001F1F302FF5996E51DFA7E9E90F008383C2437F22E366A5C5478D8B0F00E7E766A5EED326E732B253B20F00F8F81CE4D77307FBFEEE67DE0F007E7EC3BDF57FB8477D9EBDBF0F001F1F302FDEDFCFF0AF9FFFBF0F009F9FD35D7F29EEB85F98FFDBBE0F003E3EF2EEBEDCE4C43C04FC345F98E8E8CCB4675BF00038271F1F7F0D0B686FFBB733FFF00021FFFFFFAFEB9A1ACAFBCEFFF00084FFFFFF7F1FEE73B263E241C1F00020E0E0E05F7FBFBF3FDE9C67F000E09F7F7F3F001F1F203F4F70F5545C635B676C6C3600FFFFFFFF7000FFFFFF55546C6C6C6C55546C6C6C6C000000006910707070702370100000967711115533C00066667F246C0E727EB6EAA6F34846BEB4FC00007FDBB69BF7B35F33FFF000E37DBFBF0701FFFE82F310447C28380000FAFE34D836FA32F2F000312F3F3F6D041C1C1C140CC0000C0C5F02060E0C040C046F0C04000A0E0606DE102060707050307730101070706060D7DC103074AC28585FDC74FC3030000055003C3C3C3C54003C3C3C0000BC182808382838030002FEC000FEFE0000E33828180800007F01030206040C0818FC803010206040C0AFFE0232EE22EE22E3FE22EE0200005A043C3C3C3CA33C04040000AFFE0232EEE27E82E3FE0CFC020000AFFE02F23E427E72E3FE020E0200007F021E123E6E22CE42AFFE02F20E0E0000A5FE021E02F2E3FE020E020000A5FE023E0232E3FE22EE0200007B02FEE2FE1E3804E3F8047C080000A5FE02320232E3FE22EE020000ADFE0232EE2202A3FEF2020000931C04040000631C04040000931C040400005B1C04140418187F041C08387010E020F81C70100838043C00027E7E7EF000027E7E7E7F0838041C0E020701FC300E02041C0838AFFE02F20A063E4E23780800007F043C3A7ED74DFB59FC3C51CBBBFF467E7E027E3A7E6622FEE3E63AFE220000A7FC043404FE3AE3FE22E60200007F00783AFEE626E020F37C22E686FE0000F5E600F832FE2222F3FC22E606FE0000A57E021E021EE37E1070020000AD7E021E701002E3701E7E1000007F047C32FEEC2CEE22AFFE1A827C7C00005B22E6E6E6FE02E3E63AFE2200005B083838383C04A33C040400007A027E727E0E0EF3FC42DE06FE00007F22EE24FCF808C838F3EE24FC32FE00005A1070707070E37E1070020000DB2242C6EEDEFE02A3FE4A4A00007E12760A7E7E026EAF7E121A76760000F5E600783AFE2222F37C12F686FE0000ADFE023AE62202E3E03CFC2000007F007C3AFEE622E226F3763EF68EFA00007E04FC32FEEE22FCE3EE32FE2200007F047C32FE6E9EDCE4AFFE3206FCFC0000AFFE02CE38083808A338080800005A22E6E6E6E6F37C12F686FE00007F21E766A2721E3C54E338043C0800005E2AFEFEFA2EFEA3FE021200007F22EE86FE7C4C3808F3EE047C32FE00007F22E612FE344C3808A33808080000AFFE02F21A06340CE3FE0878020000AF3E020E38083808E33E0838020000F57E1276143C026EAF7E026E18180000F50E047C727E0202F37C020E067E00007F0818043C142C3A56E3C72A6E01000000003C00027E7E7EF81C0838340C040000E57C0000047404E37E347C0200005F1070707C047C14A37C140400003F00047C741C7818A37C140400005B041C1C7C7C24A37C24040000E57C0000043404A37C3C0400007B043C0C3C7C7C4CA33808080000E57C0000042424A87C0464045F1070707C047C14A37C141400008538080808A33808080000851C040404EB7C041C244438387F10701276741C7808F37610781A7E00005A0838383838A33808080000E57E0000022A2AA37E2A2A0000E57C0000041414A37C14140000E57C0000041414A37C14040000E57C0000041414AB7C14041C70703F00043C7C147C14AF7C1444343C0C0C3F0008383C042C1CA338080800003F00047C741C7848F3783C64047C00007E0838344C7C4C38A33808080000DA1400007C7C7CA37C140400003F0022EE7C34542CE3302818100000DA2A00007E7E7EA37E2A0200003F00462A6C443828F36E2C14563A00003F0022663A16140CF3602818107000003F00047C7C741808F37C3010443C000001001FEB7F1F3F212E79280000F6A040C02060E0E0EA797F21282859F000203F1F1F6BE0A0A0A040C0C0008080B7DFBF9FFFAFCFF0F000B0AF9F9F1F003C3A7E22665B22666666FE021F00F034FC24EC5F24ECECFC04FE021F007830FC2AEEA5E6222222261F00F830FC2AEE5A22E6E6E6E63F0002FE3EFE20E05B20E0E0E0FE021F007830FC2AEEA7E6222226E020D5220000E6E6E65B22E6E6E6FE02D50800003838385B083838383C043F0022E622E624ECDB2824ECF8F8FA06D5200000E0E0E05A20E0E0E0E0D5420000C6C6C65F22EEEEFE02FE023F0042C642C622E6DB1222E6F6F6FE0A1F007830FC2AEE5A22E6E6E6E61F00F838FC22E65F22E6E6E226FE021F00F034FC24EC5F24ECECE42CFE021F00783AFE22E6AFE62226E020F8005FFE023A22E622E6A8E6222222DAE6FE3A2222225F22E6E602FE7E7EDAE6E0202222225F22E6EE047C78785AE6222222225F22E6EE04FC7878DAE0FE3E2020205F20E0E002FE7E7EDBFEFC20223A22E65F22E6EE047C78785FFE023A22E622E6A8E62222225A3C04040404A83C0404045FFE023A22E622E6A8E6222222DAF0E020301010E8FE10F002025AFE4A4A4A4AA8FE4A4A4A5BFE0A222222EEE8E622EE2222DAF6E6223212125F12F6FE047C78785FFE023E20E020E0A8E02020206FFE023A22E622E6A8E62222227FFE827E7A020622E65F22E6EE86FE7C7C3F0002FECEFE08385A0838383838D5220000E6E6E65A22E6E6E6E6D54A0000FEFEFE5A4AFEFEFEFED5220000E6E6E65F22E6E6FE3AFE02000000003F0002FE3EFE20E05B20E0E0E0FE027DF000E040E040005DD06060F000605507030303035507030303035520C0C0C0C05520C0C0C0C07EE00020C0F00010FADA1CE0FF18BF3FA9FFFE010307550F070707075F25DADA27D838C05520C0C0C0C0550F07070707550F070707075520C0C0C0C05520C0C0C0C05520C0C0C0C0D53F38C0D8DADA5590E0E0E0E0E8FF9FE09FBF5A3C0404040457043C3C3C1C1C5FE6222212F612F65F12F6FE047C78785AFE4A4A4A0AA8FE0A0282B5027E7E7A0606A81E02020200000000DAE0FE3E202020A8E0202020AF5BA7A6E7183F07B5070F0F0003005B00FFFFFF10E09DE0100020C000000040FF005800FFFFFF0000550F0707070740FF075B00FFFFFF0F0795070F0003005F25DADAE7181CE0BDE010F00020C0000000000055003C3C3C3C54003C3C3C00000000040005000004006E0000000015003A121300001500B2A6B201002850002E280100E25000ABC20100AA5100B0AAF55400222A32540075252754004A4A445400705070000055002D29ADE9000055005AD353DA000040003F55001020408000001000FF00001500070810500020401000F0000000000000020003F510040308070F0F0200FEAAFE010101FF000068FF0000000000EA5FFF00A0A0FF55110F0F0F0FA90F11111100ABFEFF81819FE05790E0E0E0F0003DFF54AB54AB000000AB5FFFA1A3FF03550703000300ABFAFF05053FC07720C0E000C0E0007DFFE015EB15EB0000007DFF07ACD7ACD7000000550907070707550907070707770F00090700090755090707070777F00090E00090E0AFE0909FBFFAFFFA0000D0FF0000005E0700030F000FD5FF3F07185B5B76E00020C00010D0FF10E0000000D0FF00000056070003000FD0FF0F07005F85FAFA9FE090E07790E0F000E0F0005800FFFFFF00005FA75B5BE71B1F035507030303032BFF80809FE05590E0E0E0E05FFF006DF20D9F0000005507030303035507030303035790E0E0E0F000BA6090F00090F0AE60F090F00090EAE0F000F09090550703030303D5FF1F031B5B5B3F001F1F203F4F70F5545C635B676C6C3600FFFFFFFF7000FFFFFF55546C6C6C6C55546C6C6C6C00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+      "sha256": "679831C0E8B60550765C9335DBB518DE3E7A187681FC7B0546FDDC05A51A47D2"
+    },
+    {
+      "address": "868145",
+      "bytes": "6A83",
+      "sha256": "A01518A50223F08855FB2417665996A64553FAF612E49B92298A8EE2DED95F3F"
+    },
+    {
+      "address": "86836A",
+      "bytes": "2040D10000",
+      "sha256": "4A78B8C7CF4CC6598BBA0D1C3003D6052D673E6C6C8CD20D2BC4EEA2A49E52B7"
     }
   ],
-  "scope": "Capsule window scheduler, opening/closing extents, resource requests and cleanup only. Font rendering and text-bytecode interpretation remain separate."
+  "scope": "Five ordinary/Hadouken capsule messages, native BG3 font/palette, window and text tasks. Full world-scene integration and original rendered equivalence remain separate."
 }

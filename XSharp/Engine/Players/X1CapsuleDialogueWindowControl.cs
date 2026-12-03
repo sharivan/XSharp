@@ -9,13 +9,13 @@ namespace XSharp.Engine.Players;
 [Serializable]
 public sealed class X1CapsuleDialogueWindowControl
 {
-    public enum Phase { WaitForFont, Initialize, Opening, WaitForText, Closing, Cleanup, Removed }
+    public enum Phase { WaitForResources, Initialize, Opening, WaitForText, Closing, Cleanup, Removed }
     [Serializable]
     public readonly record struct State(int Stage, Phase Phase, byte HalfWidth, byte HalfHeight);
     public readonly record struct Input(bool ResourceBusy = false, bool TextRunning = false);
     [Serializable]
     public readonly record struct Geometry(byte CenterX, byte CenterY, byte HalfWidth, byte HalfHeight);
-    public readonly record struct Update(bool RequestFont = false, bool InitializeWindow = false,
+    public readonly record struct Update(bool RequestTextMapClear = false, bool InitializeWindow = false,
         byte? PaletteTransfer = null, Geometry? Mask = null, bool BeginText = false,
         bool FinishPrinting = false, bool ReleaseSceneLocks = false, bool ClearMask = false,
         byte? RestorePaletteTransfer = null, bool RestorePreviousScene = false, bool Remove = false);
@@ -28,17 +28,17 @@ public sealed class X1CapsuleDialogueWindowControl
     public X1CapsuleDialogueWindowControl(int stage)
     {
         _ = X1CapsuleHologramData.Message(stage);
-        Snapshot = new(stage, Phase.WaitForFont, 0, 0);
+        Snapshot = new(stage, Phase.WaitForResources, 0, 0);
     }
 
     public Update Advance(Input input = default)
     {
         switch (Snapshot.Phase)
         {
-            case Phase.WaitForFont:
+            case Phase.WaitForResources:
                 if (input.ResourceBusy) return default;
                 Snapshot = Snapshot with { Phase = Phase.Initialize };
-                return new(RequestFont: true);
+                return new(RequestTextMapClear: true);
             case Phase.Initialize:
                 // F532 follows the request on its next scheduled update. It
                 // does not have X3's second resource/palette-backup wait.
@@ -89,7 +89,7 @@ public sealed class X1CapsuleDialogueWindowControl
             value.HalfWidth - value.HalfHeight == TargetHalfWidth - TargetHalfHeight;
         bool valid = value.Phase switch
         {
-            Phase.WaitForFont or Phase.Initialize or Phase.Cleanup or Phase.Removed => value.HalfWidth == 0 && value.HalfHeight == 0,
+            Phase.WaitForResources or Phase.Initialize or Phase.Cleanup or Phase.Removed => value.HalfWidth == 0 && value.HalfHeight == 0,
             Phase.Opening => opening,
             Phase.WaitForText => full,
             Phase.Closing => closing,

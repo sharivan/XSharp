@@ -125,8 +125,8 @@ rectangles fit their PNGs. These are source/component and prepared-asset checks,
 not a claim of a completed rendered X1 capsule scene.
 
 **Integration still pending:** the placed X1 entity and regenerable level/editor
-binding; X1 compound-solid/contact host; native wait action, the text-window host
-and complete scene audio lifecycle; connecting the prepared hologram and reward overlays to that scene; beam
+binding; X1 compound-solid/contact host; native wait action and complete scene
+audio lifecycle; connecting the prepared dialogue, hologram and reward overlays to that scene; beam
 particles/palette host, celebration, camera restoration and gameplay walkout.
 The existing X3 host is not used to fake these missing X1 scene systems, and
 ordinary X1 placements remain disabled until that scene is complete.
@@ -139,7 +139,8 @@ requests the stage message on the terminal marker and holds animation1 until
 native1F3C reports an open window. It then requests voiceAE and exactly one
 portrait allocation. The body creates Light at integer capsule XY+(0,10);
 the portrait allocator uses camera top-left+(192,56). Allocation failure is not
-retried. The future scene host owns those positions, allocation and text window.
+retried. The enclosing scene owns allocation and the world position; the prepared
+HUD adapters now own the text surface and camera-relative portrait placement.
 
 During speech,1F2C bit7 controls completion;0060 gates world-mouth animation.
 A changed mouth uses the **previous**1F3D value to select closed/talking and
@@ -195,7 +196,7 @@ Native actor IDs must always be qualified by their allocation/dispatch pool.
 
 `X1CapsuleDialogueWindowControl` now ports the capsule window scheduler. The
 caller supplies center(128,80), half extents(88,48) and the stage message.
-It waits on1F25, requests the font task via00A2 bit04, and initializes on the
+It waits on1F25, requests a text-map clear via00A2 bit04, and initializes on the
 following update without X3's extra palette-backup wait. Palette transfer12 is
 requested except in stage5, which already has its palette. Opening increments
 both extents by one, capped independently; text begins one update after the
@@ -213,9 +214,8 @@ at60h+stage*2 and previous scene state before removal on the following update.
 The [window source receipt](x1-capsule-dialogue-source.json) and script below
 retain dispatch, allocation, scheduler, mask-builder and text-start bytes. The
 model emits geometry and resource operations, independent of a HUD renderer.
-Text-bytecode interpretation, the font canvas, the HUD adapter and their full
-world-scene wiring still remain to be implemented; this model does not display
-dialogue by itself.
+The text task, font canvas and HUD adapters are now implemented below. Their full
+capsule world-scene wiring remains pending; the window model alone does not draw.
 
 ```powershell
 python tools/parity/extract_x1_capsule_dialogue.py --rom XSharp/Assets/ROMs/ShittyDash.mmx --check
@@ -227,7 +227,73 @@ resource/mask API boundaries. The five stage routes additionally verify palette
 selection, full closing, resource waits and per-update JSON/binary continuation.
 All138 focused X1 capsule/X3 window regression cases pass. The resulting full
 core suite passes5729 tests with34 existing skips and no failures. This validates
-the scheduler model; the new window has not yet been rendered in a complete scene.
+the scheduler model; it does not prove a complete original capsule scene.
+
+### X1 text task, font and HUD presentation
+
+`X1CapsuleDialogueTextControl` ports the capsule subset of80:E6C7..E9ED. The five
+messages at84:C886's directory are0B/0C/0D/0E/19. Each program is retained with its
+source address and SHA256. In addition to newline, page, scroll, delay, speed,
+cursor, attributes and visibility, X1 uses opcode83 to advance the cursor by an
+unsigned byte. It consumes that operand without writing space glyphs. The
+Hadouken program uses palette group1; ordinary armor messages use group0.
+
+The task waits while1F25>=40h, yields once, then resets mouth/visibility and
+BG3 scroll state before reading the program. Default character delay1 still
+emits sound0B when not suppressed; X3 instead suppresses its character sound
+at delay1. Start changes the next character batch to eight and shortens its
+wait to one. Page/delay/scroll have their own first yields, input tests and
+zero-to256 wrap behavior. The independent test interpreter executes the actual
+task bytes, decodes its RAM DMA writes and compares every yielded drawing
+command, sound, mouth/visible counter and scroll offset for all five programs.
+The capsule subset keeps1F35=0; the separate decorated-glyph/random voice path
+and non-capsule84/85 commands are not enabled by these programs.
+
+The English font is compressed graphics0F at9C:E9B4. The common graphics record
+at86:F63F loads0F00h bytes at native VRAM word0080, following16 blank2bpp tiles.
+The prepared256-tile page preserves that bias. MegaEDX's existing `LoadFont`
+and `GetFontPointer` independently identify the compressed source and400h-byte
+raw-pixel cache offset. A first render exposed that the unrelated raw resource0E
+atAB:F0E0 contains Japanese glyphs; it is excluded from the English capsule
+binding. The compressed bytes are retained, checked against the standalone C#
+decoder and tested with a Latin A glyph reference. Palette transfer12 begins
+at86:836A and copies32 colors from85:D140 to CGRAM0. Extracted binaries and
+their hashes are embedded only in the optional X1 asset package. Font bitplanes,
+palette expansion, flips, tilemap addressing, scrolling and window edges are
+checked independently by canvas tests. No replacement operating-system font is
+used. The native177x96 full mask has inclusive horizontal edges and96 rows.
+
+The NMI consumer at80:82C8 clarified an earlier interpretation:00A2 bit04 clears
+the BG3 **tilemap**, using a fixed-source1000h-byte DMA to VRAM word0800.
+It does not request the font. The window API now names that operation
+`RequestTextMapClear` and its initial phase `WaitForResources`. The text task
+also does not enqueue another font request; the font is already resident.
+
+`X1CapsuleDialogueHUD` hosts the prepared text/window and exposes native signals
+and scene restoration requests. `X1CapsulePortraitHUD` uses the same reviewed
+actor5C portrait controller/art on a HUD layer above the window. Both center
+their native coordinates within the viewport. Precache prepares all program,
+font, palette, texture and audio resources before gameplay. The runtime smoke
+wires the real hologram, text HUD and portrait together; its enclosing test scene
+is separate from the unfinished placed capsule body/acquisition sequence.
+
+The completed text/presentation milestone passes5759 core tests with34 existing
+skips and no failures. The muted production DX9 smoke completes all five stage
+message bindings with1496 visible-window updates, using the real text HUD,
+portrait and hologram rather than simulated dialogue signals. It preserves
+the Hadouken page, glyph surface, actor clocks and callbacks through a full
+engine binary save/restore. Sound/sprite cache counts remain unchanged and the
+host uses no runtime ROM. The Sandbox builds with no warnings/errors. Source,
+program, font and palette regeneration checks pass.
+
+![XSharp Hadouken dialogue with extracted English font and portrait](secret-techniques/x1-dialogue-xsharp.png)
+
+This capture is from the standalone muted presentation smoke on the Penguin
+fixture. It confirms the corrected English font association and HUD composition;
+it is not the Armadillo capsule location or an original-game frame comparison.
+The source sprite's opaque portrait background colors are retained. Native PPU
+scene palette/mask association and complete acquisition/player alignment remain
+separate validation boundaries.
 
 ### Actor4E upgrade overlays and Hadouken award
 

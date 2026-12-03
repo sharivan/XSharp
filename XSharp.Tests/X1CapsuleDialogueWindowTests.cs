@@ -14,7 +14,7 @@ public sealed class X1CapsuleDialogueWindowTests
     {
         var window = new Control(stage);
         Assert.Equal(default, window.Advance(new(ResourceBusy: true)));
-        Assert.True(window.Advance().RequestFont);
+        Assert.True(window.Advance().RequestTextMapClear);
         var initialize = window.Advance(new(ResourceBusy: true));
         Assert.True(initialize.InitializeWindow);
         Assert.Equal(stage == 5 ? null : (byte?)0x12, initialize.PaletteTransfer);

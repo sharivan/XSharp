@@ -359,3 +359,8 @@ geometry, origins and source hashes. Part-reward overlays and the complete
 world/dialogue adapter are separate work; these three sheets do not enable a
 partially implemented capsule in exported levels. See the
 [X1 capsule source notes](../docs/parity/x1-capsule-acquisition.md).
+
+The companion `tools/parity/extract_x1_capsule_dialogue.py --rom <X1-USA> [--check]`
+extracts the five ordinary/Hadouken text programs, native256-tile English BG3 page and
+32-color text palette, and retains window/text source bytes and hashes. These
+prepared resources are independent of a renderer and require no runtime ROM.
