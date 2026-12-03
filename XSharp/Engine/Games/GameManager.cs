@@ -35,6 +35,8 @@ public enum X2ZeroParts
 /// <summary>Common session state. It does not imply a campaign or stage progression.</summary>
 public class SessionContext : IJsonOnDeserializing, IJsonOnDeserialized
 {
+    /// <summary>X1 secret-technique ownership, independent of mixed armor equipment.</summary>
+    public bool Hadouken { get; set; }
     public int Lives { get; set; } = 2;
     public HashSet<string> CollectedItems { get; set; } = new(StringComparer.Ordinal);
     private ArmorParts armor;

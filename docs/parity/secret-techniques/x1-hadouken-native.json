@@ -1,0 +1,15 @@
+{
+  "schema": 1,
+  "game": "X1",
+  "core": "Snes9x",
+  "romSha1": "449A00631208FBCC8D58209E66D0D488674B7FB1",
+  "cpuTraceSha256": "128CB0325C48A6236D064232FDB28CF0B1B5D9EE37F986822D4BDC240694B4A5",
+  "screenshotSha256": "695B07E9F7307E08A5E67D10C1E58B2BF3847B144155D4FA5DAB30874DAB90B9",
+  "originalScriptSha256": "E86DD748C528480B4332B1A2E9FE149912FFF6399E6D2D477BA9C2878632D02F",
+  "originalCpuCsvSha256": "1E56C81A549B28FB001B7C6EDEB9D241B66B0F144DFC6F0B24AA9D89736BBF5F",
+  "setup": [
+    "frame,pc,address,before,value,method,phase",
+    "904,0,8091,0,1,frame-boundary,0"
+  ],
+  "scope": "Retained CPU trajectory and a single screenshot association. CGRAM/OAM fallback files rejected; no XSharp production-render or acquisition parity claim."
+}

@@ -76,6 +76,8 @@ public abstract partial class BaseEngine
                 ConVarType.String, ConFlags.Cheat, get: () => PlayerArmorEquipment.Get(slot)?.ToString() ?? "none",
                 set: text => EquipArmor(slot, ArmorPartEquipment.Parse(text)), environment: "XSHARP_ARMOR_" + name.ToUpperInvariant());
         }
+        Var("player_hadouken", "0", "Own the X1 Hadouken command technique (requires 32 HP).", ConVarType.Boolean, ConFlags.Cheat,
+            get: () => PlayerHasHadouken ? "1" : "0", set: text => PlayerHasHadouken = B(text), environment: "XSHARP_HADOUKEN");
         Cmd("version", "Print the engine build.", _ => c.Print("XSharp " + typeof(BaseEngine).Assembly.GetName().Version + " / " + typeof(BaseEngine).Module.ModuleVersionId), mutation: false);
         Cmd("status", "Print level, session, entities, checkpoint, player, camera and RNG.", _ =>
             c.Print($"map: {CurrentLevelDefinition?.Id ?? ROMPath}\nframe: {FrameCounter}  RNG: {RNG?.Value:X4}  entities: {Entities?.Count}\ncheckpoint: {CurrentCheckpoint?.Point}\nplayer: {Player?.Origin}  velocity: {Player?.Velocity}  HP: {Player?.Health}\ncamera: {Camera?.LeftTop}\npaused: {Paused}  demo: {Demo.Mode}"), mutation: false);

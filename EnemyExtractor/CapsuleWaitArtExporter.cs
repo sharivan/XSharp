@@ -18,13 +18,22 @@ public static class CapsuleWaitArtExporter
     {
         if (image is not (0 or 1 or 2 or 27) || stride is not (5 or 6))
             throw new InvalidDataException("Unsupported capsule wait image/descriptor.");
+        return ReadRawPose(rom, table, image, stride, image == 2 ? 0 : null);
+    }
+
+    // Inheritance is supplied by the caller's reviewed animation path. A zero
+    // upload descriptor is not permission to reuse an arbitrary previous pose.
+    internal static Pose ReadRawPose(RomImage rom, int table, int image, int stride, int? inheritedImage = null)
+    {
+        if (image is < 0 or > 255 || stride is not (5 or 6))
+            throw new InvalidDataException("Unsupported raw player image/descriptor.");
         var tiles = Enumerable.Range(0, 512).Select(_ => new byte[64]).ToArray();
         var available = new bool[512]; var uploads = new List<Upload>();
         int Pointer(int pose) => (table & 0xFF0000) | ((table + rom.Number(table + pose * 2, 2)) & 65535);
         bool inherited = rom.Number(Pointer(image)) == 0;
-        if (inherited && image != 2) throw new InvalidDataException("Unreviewed wait-image residency dependency.");
-        Apply(inherited ? 0 : image);
-        return new(tiles, available, uploads.ToArray(), inherited ? 0 : null);
+        if (inherited && !inheritedImage.HasValue) throw new InvalidDataException("Unreviewed player-image residency dependency.");
+        Apply(inherited ? inheritedImage.GetValueOrDefault() : image);
+        return new(tiles, available, uploads.ToArray(), inherited ? inheritedImage : null);
         void Apply(int pose)
         {
             int pointer = Pointer(pose);

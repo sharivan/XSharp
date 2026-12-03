@@ -29,9 +29,9 @@ internal class CapsuleAtlasMetadata
 /// The caller supplies game, assembly and frame count; no ROM or other game package is required.</summary>
 internal static class CapsuleAtlasPresentation
 {
-    internal static void Precache(BaseEngine engine, string name, string key, int assembly, int frameCount, bool player = false, string game = "X3")
+    internal static void Precache(BaseEngine engine, string name, string key, int assembly, int frameCount, bool player = false, string game = "X3", string category = "Capsules")
     {
-        string asset = "Capsules/" + game + "/" + name;
+        string asset = category + "/" + game + "/" + name;
         using var source = engine.OpenAssetForPrecache(asset + ".json");
         var atlas = JsonSerializer.Deserialize<CapsuleAtlasMetadata>(source) ?? throw new InvalidDataException("Missing capsule atlas metadata.");
         Validate(atlas, assembly, frameCount, game);

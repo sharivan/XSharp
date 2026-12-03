@@ -1,6 +1,7 @@
 -- X1 USA449A...: native Stage Select, then native stage/checkpoint initialization.
 -- Fresh-boot preparation marks only the introductory stage as completed at the
--- original809539 decision. No stage/position/camera/palette writes are used.
+-- original809539 decision or the initialized Stage Select frame boundary.
+-- No stage/position/camera/palette writes are used.
 local route={}
 local revision="449A00631208FBCC8D58209E66D0D488674B7FB1"
 local function r(a)return memory.read_u8(a,"WRAM")end
@@ -19,15 +20,24 @@ function route.prepareStageSelect(out)
  assert(gameinfo.getromhash():upper()==revision,"Expected original USA449A... ROM, not Rev1")
  assert(not movie.isloaded()and emu.framecount()<2,"Prepare Stage Select on a fresh private boot")
  local writes=0
- event.on_bus_exec(function()
-  if writes==0 and r(0xD1)==2 and r(0xD2)==0 and r(0xD3)==0 then
+ local function prepareIntroCompletion(pc,allowWaiting)
+  if writes==0 and r(0xD1)==2 and r(0xD2)==0 and(r(0xD3)==0 or allowWaiting and r(0xD3)==1)then
    assert(r(0x1F9B)==0,"Unexpected prior introductory completion state")
    memory.write_u8(0x1F9B,1,"WRAM")writes=writes+1
    local f=assert(io.open(out.."/stage-select-setup.csv","w"))
-   f:write("frame,pc,address,before,value\n"..table.concat({emu.framecount()+1,0x809539,0x1F9B,0,1},",").."\n")f:close()
+   f:write("frame,pc,address,before,value,method,phase\n"..table.concat({emu.framecount()+1,pc,0x1F9B,0,1,allowWaiting and"frame-boundary"or"instruction",r(0xD3)},",").."\n")f:close()
   end
- end,0x809539,"X1 native Stage Select progression setup","System Bus")
+ end
+ -- Cores may report the canonical LoROM bank or its low-bank CPU mirror.
+ -- Both reach the same reviewed instruction; the one-write guard is shared.
+ event.on_bus_exec(function()prepareIntroCompletion(0x809539,false)end,0x809539,"X1 native Stage Select progression setup","System Bus")
+ event.on_bus_exec(function()prepareIntroCompletion(0x009539,false)end,0x009539,"X1 native Stage Select progression setup mirror","System Bus")
  for i=1,4000 do
+  -- New-game initialization clears1F9B before assigning D1=02/D2=00.
+  -- The first Stage Select task sets D3=01, waits for its native transfers,
+  -- then reads1F9B at809562. Snes9x can use that frame boundary without a
+  -- CPU execution callback; scene/menu/position/palette bytes are untouched.
+  prepareIntroCompletion(0,true)
   if route.menuReady()then
    assert(writes==1,"Native Stage Select did not use the reviewed setup")
    savestate.save(out.."/stage-select.State",true)

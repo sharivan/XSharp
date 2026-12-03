@@ -14,6 +14,7 @@ bool x3CapsuleArt = false;
 bool x1CapsuleArt = false;
 bool capsuleCelebrationArt = false;
 bool capsuleWaitArt = false;
+bool hadoukenArt = false;
 string soundPool = "enemy";
 int? animationAssembly = null;
 int animationCount = 0;
@@ -24,6 +25,9 @@ try
         string Next() => ++index < args.Length ? args[index] : throw new ArgumentException("Missing option value.");
         switch (args[index])
         {
+            case "--hadouken-art":
+                hadoukenArt = true;
+                break;
             case "--x1-capsule-art":
                 x1CapsuleArt = true;
                 break;
@@ -87,6 +91,15 @@ try
             default:
                 throw new ArgumentException($"Unknown option {args[index]}.");
         }
+    }
+    if (hadoukenArt)
+    {
+        if (roms.Count != 1 || output == null || capsuleWaitArt || capsuleCelebrationArt || x3CapsuleArt || x1CapsuleArt || x1TerrainArt ||
+            soundCalls || animationAssembly.HasValue || packets != null || recipe != null || transpile != null || ids != null)
+            throw new ArgumentException("Hadouken art requires one --rom and --output directory.");
+        HadoukenArtExporter.Export(RomImage.Load(roms[0]), output);
+        Console.WriteLine("Extracted native Hadouken player and projectile sheets.");
+        return 0;
     }
     if (x1CapsuleArt)
     {
@@ -230,6 +243,7 @@ static void Help() => Console.WriteLine("""
     EnemyExtractor --rom <X1-or-X2-USA.sfc> --capsule-celebration-art --output <directory>
       Extracts the five native player celebration layers for mixed armor presentation.
     EnemyExtractor --rom <X1-or-X2-or-X3-USA.sfc> --capsule-wait-art --output <directory>
+    EnemyExtractor --rom <X1-USA.sfc> --hadouken-art --output <directory>
       Extracts idle/blink/air wait images and independent armor layers from raw player DMA/OAM.
     Revision-pinned X1/X2/X3 USA extraction. No Python, rendering or audio dependency.
     """);

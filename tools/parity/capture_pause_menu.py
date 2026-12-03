@@ -854,7 +854,17 @@ local function main()
  local function dump(label)
   local dir=ROOT.."/"..label
   client.screenshot(dir..".png")
+  local available={}
+  for _,domain in pairs(memory.getmemorydomainlist()) do available[domain]=true end
+  -- Some cores do not expose CGRAM/OAM. An unknown name silently falls
+  -- back to the current domain in this host; never label WRAM as PPU evidence.
+  local inventory=assert(io.open(ROOT.."/memory-domains.txt","w"))
+  for _,domain in pairs(memory.getmemorydomainlist()) do
+   inventory:write(domain..","..memory.getmemorydomainsize(domain).."\\n")
+  end
+  inventory:close()
   for _,domain in ipairs({"WRAM","VRAM","CGRAM","OAM"}) do
+   if available[domain] then
    local n=memory.getmemorydomainsize(domain)
    local f=assert(io.open(dir.."-"..domain..".bin","wb"))
    for at=0,n-1,1024 do
@@ -864,6 +874,7 @@ local function main()
     f:write(table.concat(chars))
    end
    f:close()
+   end
   end
   local f=assert(io.open(dir.."-DMA.bin","wb"))
   for at=0x4300,0x437F do f:write(string.char(memory.read_u8(at,"System Bus"))) end

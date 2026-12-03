@@ -31,6 +31,8 @@ public partial class Player
     protected override void RenderAnimation(IRenderTarget target, Animation animation)
     {
         if (Engine.RenderPlayerPoseEffect(this, animation, target)) return;
+        if (hadoukenAction?.Active == true && Engine.RenderHadouken(this, animation, target, hadoukenImage))
+            return;
         // Presentation reads the accepted simulation pose. Render calls never
         // advance the native controller or replace the player's hitbox/animation.
         if (GigaCrushInvulnerable && Engine.RenderGigaCrushPlayer(animation, target, GigaCrush.Image))

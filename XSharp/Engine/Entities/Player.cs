@@ -383,6 +383,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
         if (Engine.AssetExistsForPrecache("Capsules/X3/ArmorCapsulePalettesX3.json"))
             XSharp.Engine.Players.X3CapsulePalettes.Precache(Engine);
         Engine.PrecachePlayerArmorGraphics(spriteSheet, palette);
+        Engine.PrecachePlayerTechniquesForEntity();
         spriteSheet.ReleaseCurrentTexture();
     }
     #endregion
@@ -1233,6 +1234,9 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
 
     protected override void OnSpawn()
     {
+        hadoukenAction = null;
+        hadoukenCommand = null;
+        hadoukenMotionPrepared = false;
         CancelGigaCrush();
         Engine.ResetHeadImpactShake();
         ResetArmorTerrain();
@@ -1511,6 +1515,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
 
     protected override void OnThink()
     {
+        hadoukenMotionPrepared = false;
         sceneControlPrepared = false;
         RefreshSolidContacts();
         armorHeadMotionStopped = false;
@@ -1552,6 +1557,8 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
         if (UpdateGigaCrush())
             return;
         if (UpdateSceneControl())
+            return;
+        if (UpdateFightingTechnique())
             return;
         if (UpdateArmorHeadBonk())
             return;
@@ -3416,6 +3423,8 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
 
     protected override Vector IntegratePhysicsVelocity(bool landed, bool blockedUp)
     {
+        if (hadoukenMotionPrepared)
+            return Vector.NULL_VECTOR;
         if (sceneControlPrepared)
             return sceneControlMotion;
         if (armorHeadMotionStopped)

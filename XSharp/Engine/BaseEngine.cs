@@ -3941,7 +3941,7 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
         BossIntroducing = serializer.ReadBool();
 
         string stageLayoutsState = null;
-        string consoleState = null, outputState = null, pauseMenuState = null, armorRuntimeState = null, busterRuntimeState = null, busterTrailState = null;
+        string consoleState = null, outputState = null, pauseMenuState = null, armorRuntimeState = null, busterRuntimeState = null, busterTrailState = null, techniqueRuntimeState = null;
         int restoredSceneBrightness = 15;
         while (reader.BaseStream.CanSeek && reader.BaseStream.Position < reader.BaseStream.Length)
         {
@@ -3954,6 +3954,8 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
                 armorRuntimeState = payload;
             else if (extension == "xsharp-player-buster:v1")
                 busterRuntimeState = payload;
+            else if (extension == "xsharp-player-techniques:v1")
+                techniqueRuntimeState = payload;
             else if (extension == "xsharp-buster-trails:v1")
                 busterTrailState = payload;
             else if (extension == "xsharp-outputs:v1")
@@ -3970,6 +3972,7 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
         serializer.Resolve();
         RestorePlayerArmorRuntime(armorRuntimeState);
         RestorePlayerBusterRuntime(busterRuntimeState);
+        RestorePlayerTechniqueRuntime(techniqueRuntimeState);
         RestoreNativeBusterTrails(busterTrailState);
         SceneBrightness = restoredSceneBrightness;
         if (pauseMenuState != null)
@@ -4232,6 +4235,11 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
         {
             serializer.WriteString("xsharp-player-buster:v1", false);
             serializer.WriteString(busterRuntimeState, false);
+        }
+        if (CapturePlayerTechniqueRuntime() is { } techniqueRuntimeState)
+        {
+            serializer.WriteString("xsharp-player-techniques:v1", false);
+            serializer.WriteString(techniqueRuntimeState, false);
         }
 
         if (CaptureNativeBusterTrails() is { } busterTrailState)
