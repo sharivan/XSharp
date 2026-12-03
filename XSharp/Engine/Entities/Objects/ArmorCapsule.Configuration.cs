@@ -28,6 +28,11 @@ public sealed partial class ArmorCapsule
     } = OriginalGame.X3;
     public bool GrantUpgrade { get; set; } = true;
     public bool CheckOwnership { get; set; } = true;
+    /// <summary>Penguin's mandatory boots scene is useful only for a strict X1
+    /// player who has not unlocked dash. Authored capsules can leave this off.</summary>
+    public bool RequireStrictX1Dash { get; set; }
+    internal bool PlayerMeetsPresenceRequirement => !RequireStrictX1Dash ||
+        Engine.PlayerProfile is StrictMegaManXPlayerProfile && !Engine.CanPlayerDash;
     /// <summary>Optional override within the selected native dialogue program set.
     /// File/plain-text dialogue is hosted by the general dialogue entity.</summary>
     public byte? DialogueMessage { get; set; }

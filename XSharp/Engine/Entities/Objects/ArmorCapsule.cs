@@ -89,7 +89,7 @@ public sealed partial class ArmorCapsule : Sprite, IPlayerInputEffect, IPlayerPa
     public ArmorParts Part { get => configuredPart; set => ConfigureReward(value, configuredEnhanced, configuredHyper); }
     public bool Enhanced { get => configuredEnhanced; set => ConfigureReward(configuredPart, value, configuredHyper); }
     public bool HyperChip { get => configuredHyper; set => ConfigureReward(configuredPart, configuredEnhanced, value); }
-    public override bool CanSpawnFromProximity() => (Game != OriginalGame.X3 || !HyperChip || !CheckOwnership || !GrantUpgrade ||
+    public override bool CanSpawnFromProximity() => PlayerMeetsPresenceRequirement && (Game != OriginalGame.X3 || !HyperChip || !CheckOwnership || !GrantUpgrade ||
         X3ArmorCapsulePolicy.IsPresent(Engine.InspectX3HyperChipCapsule())) && base.CanSpawnFromProximity();
     public X3ArmorCapsuleWorldControl.State? ControlState => control?.Snapshot;
     public bool PlayerControlled => Game == OriginalGame.X1 ? PlayerScene?.Phase is not (null or X1CapsulePlayerScene.ScenePhase.Released) : playerOwned;

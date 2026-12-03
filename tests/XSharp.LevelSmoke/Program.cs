@@ -86,6 +86,10 @@ internal static class Program
                     host.PlayerProfile = XSharp.Engine.Players.PlayerProfile.X1;
                 if (args.Contains("--scripting"))
                     ScriptingSmoke.Configure(host);
+                if (args.Contains("--x1-capsule-native-placement"))
+                    host.PlayerProfile = XSharp.Engine.Players.PlayerProfile.X1Strict;
+                if (args.FirstOrDefault(a => a.StartsWith("--x1-capsule-hidden-profile=")) is { } hiddenCapsuleProfile)
+                    host.PlayerProfile = XSharp.Engine.Players.PlayerProfile.FromName(hiddenCapsuleProfile[28..]);
                 if (args.Contains("--x2-capsule-dialogue"))
                     host.PlayerProfile = XSharp.Engine.Players.PlayerProfile.X2;
                 if (args.Contains("--original-object-slots"))

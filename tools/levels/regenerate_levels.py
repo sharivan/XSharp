@@ -82,6 +82,8 @@ def validate_identity(entries, game, stage):
                     expected_part = "Helmet, Arms, Body, Legs" if stage == 10 else source["part"]
                     if properties["Part"] != expected_part or properties.get("Enhanced", False) != source.get("enhanced", False) or properties.get("HyperChip", False) != (stage == 10):
                         raise ValueError("Configured capsule reward disagrees with source tables: " + game)
+                    if game == "X1" and properties.get("RequireStrictX1Dash", False) != (stage == 8):
+                        raise ValueError("X1 boots capsule lost its strict-player presence requirement")
                 elif properties["Sequence"] != expected_sequence:
                     raise ValueError("Legacy capsule preset disagrees with source tables: " + game)
                 if (int(float(origin["x"])), int(float(origin["y"]))) != (source["x"], source["y"]):

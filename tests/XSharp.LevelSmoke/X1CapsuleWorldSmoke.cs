@@ -23,11 +23,19 @@ internal static class X1CapsuleWorldSmoke
             capsule.Origin == new Vector(expected.OriginX, expected.OriginY), "X1 source placement/reward changed.");
         Require(capsule.ResourcesCreated && capsule.SpriteSheetName == "X1/Capsule/ArmorCapsuleBodyX1" &&
             capsule.SpawnOnNear && capsule.Respawnable, "X1 placement lost its prepared art or proximity policy.");
+        Require(capsule.RequireStrictX1Dash == (engine.CurrentLevel == 8), "Native boots capsule lost its configurable strict-player gate.");
         engine.Player.NoClip = true;
         engine.Player.Origin = capsule.Origin + new Vector(-60, 0);
         engine.Camera.NoConstraints = true;
         engine.Camera.MoveToLeftTop(capsule.Origin - new Vector(128, 112), new Vector(32767, 32767));
         for (int i = 0; i < 180; i++) BaseEngine.RunSingleFrame();
+        if (engine.CurrentLevel == 8 && (engine.PlayerProfile.Name != "x1-strict" || engine.CanPlayerDash))
+        {
+            Require(!capsule.Alive && capsule.X1ControlState == null, "An ineligible boots capsule spawned or initialized its body.");
+            Console.WriteLine(JsonSerializer.Serialize(new { nativeX1CapsulePlacement = true, stage = 8,
+                profile = engine.PlayerProfile.Name, canDash = engine.CanPlayerDash, hiddenAsConfigured = true, noRom = engine.ROMPath == null }));
+            return 0;
+        }
         Require(capsule.Alive && !capsule.MarkedToRemove && capsule.Visible && capsule.X1ControlState != null,
             "X1 authored capsule did not appear through camera proximity.");
         Require(engine.ROMPath == null, "X1 placement read a runtime ROM.");
@@ -73,6 +81,10 @@ internal static class X1CapsuleWorldSmoke
                 if (capsule.X1ControlState?.Phase == X1ArmorCapsuleWorldControl.Phase.Idle)
                     player.Origin = origin + new Vector(-30, 14);
                 if (capsule.X1Dialogue is { } hud) { hud.InputOverride = Keys.START; sawWindow = true; }
+                if (capsule.X1Dialogue is { } && engine.Entities.OfType<X1ArmorCapsuleHologramEffect>()
+                    .Any(e => e.ControlState?.Phase == X1ArmorCapsuleHologramControl.Phase.Speaking))
+                    Require(player.Direction == (sequence == ArmorParts.Arms ? Direction.LEFT : Direction.RIGHT),
+                        "The native Light orientation requested the wrong player facing.");
                 if (custom is { Active: true })
                 {
                     Require(custom.SelectedLanguage == "pt-BR", "Custom capsule dialogue lost its selected language.");

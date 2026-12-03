@@ -60,7 +60,8 @@ internal static class X1CapsuleHologramSmoke
                 if (!effect.Visible) continue;
                 frames++;
                 Require(effect.CurrentAnimation.CurrentFrame is >= 0 and <= 10, "X1 hologram escaped its atlas.");
-                Require(effect.Direction == (!portrait && stage == 4 ? Direction.LEFT : Direction.RIGHT), "X1 hologram lost source facing.");
+                Require(effect.DefaultDirection == Direction.LEFT && effect.Direction ==
+                    (!portrait && stage == 4 ? Direction.RIGHT : Direction.LEFT), "X1 hologram lost source facing.");
                 if (!restored && stage == 3 && !portrait && effect.ControlState?.Phase == X1ArmorCapsuleHologramControl.Phase.Speaking)
                 {
                     string before = Observe(); int index = effect.Index, count = requests.Count;

@@ -80,8 +80,10 @@ public sealed class X1ArmorCapsuleHologramEffect : SpriteEffect, IStageMusicEffe
     {
         base.OnSpawn();
         control = new(Stage, IsPortrait);
-        DefaultDirection = Direction.RIGHT;
-        if (control.MirrorSourceFacing) Direction = Direction.Oposite();
+        // Native sprite bit40 clear means left. Its atlas is already composed
+        // in that source orientation; the Arms scene alone toggles the bit.
+        DefaultDirection = Direction.LEFT;
+        Direction = control.MirrorSourceFacing ? Direction.RIGHT : Direction.LEFT;
         presentationDirection = Direction;
         Visible = Animating = false; Invincible = true;
         initializedFrame = Engine.FrameCounter;

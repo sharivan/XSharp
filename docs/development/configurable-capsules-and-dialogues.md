@@ -20,6 +20,9 @@ its complete presentation adapter remains pending. See
 - `Enhanced`: the X3 pink-chip variant. `HyperChip` selects its hidden gold program.
 - `CameraTarget`: optional authored camera top-left; null retains stage bounds.
 - `CheckOwnership`: apply the original inventory admission.
+- `RequireStrictX1Dash`: when enabled, require the strict X1 player profile with
+  dash unavailable. Native Penguin exports enable this for its boots capsule;
+  the default is disabled for authored/custom capsules.
 - `GrantUpgrade`: grant the configured upgrade at the native overlay marker.
 - `DialogueEntity`: an optional `hud_dialogue` entity reference. Null uses the
   native extracted window/text presentation. `DialogueMessage` remains an

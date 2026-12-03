@@ -479,6 +479,7 @@ public class MMXCoreLoader(LevelWriter writer) : MMXCore
                             props.HyperChip = capsule.Sequence == "HyperChip";
                             props.origin = capsule.Origin;
                             props.CameraTarget = capsule.CameraTarget;
+                            props.RequireStrictX1Dash = Level == 8;
                             writer.AddEntity("func_capsule", props);
                             break;
                         }

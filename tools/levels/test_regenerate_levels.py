@@ -50,6 +50,20 @@ class RegenerationTests(unittest.TestCase):
     def test_semantic_placements_are_accepted(self):
         tool.validate_identity(self.entries(), "X1", 8)
 
+    def test_configured_penguin_capsule_requires_the_strict_player_gate(self):
+        source = next(s for s in json.loads((tool.ROOT / "docs/parity/x1-capsule-world-source.json").read_text())["stages"] if s["stage"] == 8)
+        properties = {"Game": "X1", "Part": "Legs", "RequireStrictX1Dash": True,
+                      "origin": {"x": source["x"], "y": source["y"]},
+                      "CameraTarget": {"x": source["cameraX"], "y": source["cameraY"]}}
+        entries = {"level.json": b'{"game":"X1","stageId":8,"id":"X1/08"}',
+                   "events/native.json": b'[{"type":3,"id":77}]'}
+        def write():
+            entries["entities/entities.json"] = json.dumps([{"ClassName": "func_capsule", "Properties": properties}]).encode()
+        write(); tool.validate_identity(entries, "X1", 8)
+        del properties["RequireStrictX1Dash"]; write()
+        with self.assertRaisesRegex(ValueError, "strict-player"):
+            tool.validate_identity(entries, "X1", 8)
+
     def test_packed_native_fields_are_rejected_for_reviewed_actors(self):
         for key in ("id", "subid", "Subtype"):
             entries = self.entries()

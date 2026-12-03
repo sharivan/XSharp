@@ -47,7 +47,8 @@ def extract(path):
                 for stage in (2, 3, 4, 5, 8)]
     source = []
     for start, end in [(0x88A793, 0x88A984), (0x86D4E1, 0x86D4EC),
-                       (0xAFE342, 0xAFE3AE), (0x87CFEA, 0x87D012), (0x8088CD, 0x8088EC)]:
+                       (0xAFE342, 0xAFE3AE), (0x87CFEA, 0x87D012), (0x8088CD, 0x8088EC),
+                       (0x80B0F1, 0x80B115), (0x80B233, 0x80B24D)]:
         raw = read(start, end - start)
         source.append(dict(address=f"{start:06X}", bytes=raw.hex().upper(), sha256=hashlib.sha256(raw).hexdigest().upper()))
     receipt = dict(schema=1, romSha1=SHA1, dataBank=0x86, spriteAssemblies=[0x9A, 0xAC],

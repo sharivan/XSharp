@@ -24,7 +24,10 @@ public partial class CommonEnemyIntegrationTests
         { Stage = stage, IsPortrait = portrait, Origin = new Vector(70, 80), Direction = Direction.RIGHT }).Target;
         effect.NativeRequest += (_, step) => requests.Add(step);
         effect.Spawn(); FinishSpawn(effect);
-        Assert.Equal(!portrait && stage == 4 ? Direction.LEFT : Direction.RIGHT, effect.Direction);
+        bool mirrored = !portrait && stage == 4;
+        Assert.Equal(Direction.LEFT, effect.DefaultDirection);
+        Assert.Equal(mirrored ? Direction.RIGHT : Direction.LEFT, effect.Direction);
+        Assert.Equal(mirrored, effect.Direction != effect.DefaultDirection);
         Assert.False(effect.Visible);
         var first = effect.ControlState;
         effect.PreThink(); effect.DoFrame(); effect.PostThink();

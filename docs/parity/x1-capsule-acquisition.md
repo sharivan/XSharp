@@ -12,6 +12,36 @@ Hadouken is a separate program and is rejected by this controller. Rising
 debris/spark presentation and Chameleon's RT-55J defeat gate remain pending;
 see [the configuration guide](../development/configurable-capsules-and-dialogues.md).
 
+## Penguin eligibility and hologram facing
+
+The exported Penguin boots capsule sets `RequireStrictX1Dash=true`. It is
+eligible only while the selected player is `x1-strict` and dash is unavailable;
+equipping boots prevents proximity activation. This is a configurable XSharp
+player-profile policy requested for the mandatory boots scene, not a new claim
+about the original game's profile system. Other imported X1 capsules and
+authored/custom capsules leave the option disabled. The gate is checked both
+before proximity spawning and before initializing a directly spawned X1 body.
+The regeneration tool checks the property and produces both the binary map
+and editable source, including the Penguin demo alias.
+
+Native actor5C facing is established by the graphics-cache attribute, not by
+the capsule body's apparent symmetry. At `80:B233..B24D` the VRAM descriptor
+produces a value below16; `80:B0F1..B115` combines that with a palette slot and
+`20`, leaving sprite bit40 clear. The hologram therefore starts facing left.
+`88:A7CC` toggles that bit in stage4 (Arms), and `88:A7DF` writes its opposite
+to the player's facing byte. X must face right for Legs/Body/Helmet/Hadouken
+and left for Arms. The atlas already contains the unmirrored source art, so
+its default direction is left as well. Changing the semantic direction keeps
+the existing image orientation and fixes the player's dialogue-facing request.
+The hologram source receipt retains both graphics-cache code spans.
+
+Muted DX9 checks exercised both complete non-rising Arms/Legs scenes and all
+ten world/portrait routes, including binary continuation and unchanged asset
+cache counts. On the regenerated Penguin map, camera proximity spawned the
+capsule for unequipped `x1-strict` and kept it absent for `x1` and `x3`.
+These are runtime integration checks; they do not certify original rendered
+frame parity or the pending rising debris/RT-55J scene gates.
+
 The source receipt retains the pinned ROM SHA1, raw acquisition/pulse code and
 all four stage-bound walkouts. Regenerate or verify with:
 

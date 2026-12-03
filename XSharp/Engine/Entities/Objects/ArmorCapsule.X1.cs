@@ -46,6 +46,7 @@ public sealed partial class ArmorCapsule
     private void SpawnX1()
     {
         Visible = Animating = false; Invincible = true;
+        if (!PlayerMeetsPresenceRequirement) { Kill(); return; }
         x1Owner = Engine.Entities.GetReferenceTo(Engine.Player);
         rewardTriggered = false;
         x1Control = new(X1Stage, CheckOwnership && GrantUpgrade && Engine.InspectArmorCapsule(OriginalGame.X1, Part) == ArmorCapsuleAdmission.AlreadyAcquired);
