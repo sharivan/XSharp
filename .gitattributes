@@ -11,6 +11,7 @@
 /XSharp.Tests/Fixtures/Armor/x2-giga-raster.csv text eol=lf
 /XSharp.Tests/Fixtures/Armor/x2-giga-window-boundaries.csv text eol=lf
 /XSharp.Tests/Fixtures/Armor/x3-hyper-charge.csv text eol=lf
+/XSharp.Tests/Fixtures/Armor/x3-saber-neon.csv text eol=lf
 
 # Keep the pinned hash of the selected instruction excerpt stable on checkout.
 # Native CSV byte preservation is configured in docs/parity/.gitattributes.

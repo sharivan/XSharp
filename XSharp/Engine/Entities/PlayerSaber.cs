@@ -12,6 +12,7 @@ public partial class Player
     [XSharp.Serialization.NotSerializable] private byte saberImage;
     [XSharp.Serialization.NotSerializable] private Vector saberMotion;
     [XSharp.Serialization.NotSerializable] private bool saberMotionPrepared;
+    [XSharp.Serialization.NotSerializable] private bool weaponSwitchConsumed;
     public bool SaberSlashing => saberAction?.Active == true;
     internal bool SaberPresentationAir => saberAction?.PresentationAir == true;
     private void BeginSaber()
@@ -23,18 +24,26 @@ public partial class Player
         // whose A60E entry requests ground action5C through A881. Losing
         // support then resumes the corresponding phase of the air script.
         bool fromSupport = OnLadderOnly || WallSliding;
+        // ADEB classifies horizontal54/56 and upward68/6A as ground5C,
+        // despite neither having floor contact. Snapshot before cancelling it.
+        bool groundRequest = fromSupport || Landed || Standing || Walking || Dashing || AirDashing || RecoveringAirDash ||
+            armorAirDashMotionPrepared;
+        // A saber request replaces this update's dash/recovery motion. Native
+        // B900 retains incoming VX, even if recovery would otherwise clear it.
+        if (armorAirDashMotionPrepared) Velocity = armorAirDashEntryVelocity;
         armorAirDashControl?.Cancel(); nativeArmFiring?.Cancel();
+        armorAirDashMotionPrepared = false;
         // The slash replaces ground locomotion. Retaining dash velocity while
         // returning to STAND leaves no dash controller to expire that speed.
-        baseHSpeed = Physics.WalkingSpeed;
         SpriteEffect spark = dashSparkEffect;
         spark?.KillOnNextFrame(); dashSparkEffect = null;
         if (Landed)
         {
+            baseHSpeed = Physics.WalkingSpeed;
             Velocity = Vector.NULL_VECTOR;
             SetState(PlayerState.STAND, Direction, -1);
         }
-        saberAction = new(); saberAction.Begin(!fromSupport && !Landed);
+        saberAction = new(); saberAction.Begin(!groundRequest);
         if (fromSupport) SetState(PlayerState.STAND, Direction, -1);
         AdvanceSaber();
     }
@@ -42,10 +51,29 @@ public partial class Player
     {
         if (!SaberSlashing) return false;
         if (Engine.Paused) return false;
+        ReadWeaponSwitchInput();
+        if (!SaberSlashing) return false;
         if (InputLocked || NoClip || TakingDamage || Dying || spawning || teleporting || CrossingBossDoor || MountedVehicle != null || IsCaptured)
         { saberAction = null; return false; }
         if (PressedStart) Engine.PauseGame();
         AdvanceSaber(); return true;
+    }
+
+    private void ReadWeaponSwitchInput()
+    {
+        if (weaponSwitchConsumed) return;
+        weaponSwitchConsumed = true;
+        if (!TakingDamage && !InputLocked && (PressedLWeaponSwitch || PressedRWeaponSwitch))
+            Engine.CycleSpecialWeapon(PressedLWeaponSwitch ? -1 : 1);
+    }
+
+    internal void CancelSaberAction()
+    {
+        if (!SaberSlashing) return;
+        saberAction = null;
+        saberMotionPrepared = false;
+        Shooting = false;
+        SetState(Landed ? PlayerState.STAND : PlayerState.FALL, Direction, 0);
     }
     private void AdvanceSaber()
     {

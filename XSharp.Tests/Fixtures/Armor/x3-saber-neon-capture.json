@@ -1,0 +1,157 @@
+{
+  "schema": 1,
+  "game": "X3",
+  "core": "BSNESv115+",
+  "romSha1": "B226F7EC59283B05C1E276E2F433893F45027CAC",
+  "rows": 572,
+  "cases": 28,
+  "windows": {
+    "horizontal-recovery--2": {
+      "first": 23,
+      "last": 44,
+      "rows": 22
+    },
+    "horizontal-recovery--1": {
+      "first": 23,
+      "last": 44,
+      "rows": 22
+    },
+    "horizontal-recovery-0": {
+      "first": 23,
+      "last": 44,
+      "rows": 22
+    },
+    "horizontal-recovery-1": {
+      "first": 23,
+      "last": 44,
+      "rows": 22
+    },
+    "horizontal-recovery-2": {
+      "first": 23,
+      "last": 44,
+      "rows": 22
+    },
+    "horizontal-recovery-3": {
+      "first": 23,
+      "last": 38,
+      "rows": 16
+    },
+    "horizontal-recovery-4": {
+      "first": 23,
+      "last": 38,
+      "rows": 16
+    },
+    "horizontal-dash--2": {
+      "first": 23,
+      "last": 44,
+      "rows": 22
+    },
+    "horizontal-dash--1": {
+      "first": 23,
+      "last": 44,
+      "rows": 22
+    },
+    "horizontal-dash-0": {
+      "first": 23,
+      "last": 44,
+      "rows": 22
+    },
+    "horizontal-dash-1": {
+      "first": 23,
+      "last": 44,
+      "rows": 22
+    },
+    "horizontal-dash-2": {
+      "first": 23,
+      "last": 44,
+      "rows": 22
+    },
+    "horizontal-dash-3": {
+      "first": 23,
+      "last": 38,
+      "rows": 16
+    },
+    "horizontal-dash-4": {
+      "first": 23,
+      "last": 38,
+      "rows": 16
+    },
+    "up-recovery--2": {
+      "first": 23,
+      "last": 44,
+      "rows": 22
+    },
+    "up-recovery--1": {
+      "first": 23,
+      "last": 44,
+      "rows": 22
+    },
+    "up-recovery-0": {
+      "first": 23,
+      "last": 44,
+      "rows": 22
+    },
+    "up-recovery-1": {
+      "first": 23,
+      "last": 44,
+      "rows": 22
+    },
+    "up-recovery-2": {
+      "first": 23,
+      "last": 44,
+      "rows": 22
+    },
+    "up-recovery-3": {
+      "first": 23,
+      "last": 39,
+      "rows": 17
+    },
+    "up-recovery-4": {
+      "first": 23,
+      "last": 39,
+      "rows": 17
+    },
+    "up-dash--2": {
+      "first": 23,
+      "last": 44,
+      "rows": 22
+    },
+    "up-dash--1": {
+      "first": 23,
+      "last": 44,
+      "rows": 22
+    },
+    "up-dash-0": {
+      "first": 23,
+      "last": 44,
+      "rows": 22
+    },
+    "up-dash-1": {
+      "first": 23,
+      "last": 44,
+      "rows": 22
+    },
+    "up-dash-2": {
+      "first": 23,
+      "last": 44,
+      "rows": 22
+    },
+    "up-dash-3": {
+      "first": 23,
+      "last": 39,
+      "rows": 17
+    },
+    "up-dash-4": {
+      "first": 23,
+      "last": 39,
+      "rows": 17
+    }
+  },
+  "rawTraceSha256": "1e3ff7432057a0f6873ceb44de0d52a7f2d389e3f283cff63f7f92057399378c",
+  "traceSha256": "c0dba8b4df0ccb028e1a16cd01ec26de03f53545eaadb608fb3021be9a9972c0",
+  "scriptSha256": "10ddc9f36c70b85e44170c30b2da0703d85bff1f49378125f04b837d0f310425",
+  "initialStateSha256": "a49a788f0466e5fe32db2a76d9b9ca2599121ce40528ba40ddfbebf9e562827a",
+  "preparedStateSha256": "a7f4792ccb405f2134c74bb0082c3aeed49240351ac05aff321c53620149be25",
+  "method": "Normally initialized intro; pad walking to headroom, boots-only08 and saber inventory preparation; charge/release/retire by pad. Horizontal/upward active dash and recovery, Jump offsets -2..4. No motion, contact, charge, camera or palette writes.",
+  "scope": "Request and consecutive free-flight updates only. Each window ends before native floor clipping, or at44. Position translation is allowed; landing geometry, hurt, rendered parity and all-level parity are separate."
+}

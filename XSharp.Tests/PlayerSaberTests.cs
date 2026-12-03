@@ -49,6 +49,7 @@ public sealed partial class LadderGapPhysicsTests
         typeof(BaseEngine).GetProperty(nameof(BaseEngine.GameManager))!.SetValue(engine, manager);
         var player = PrepareNativeChargeHost();
         engine.PlayerHasZSaber = true;
+        player.Fall();
         player.Velocity = (0, -1);
         const BindingFlags flags = BindingFlags.NonPublic | BindingFlags.Instance;
         typeof(Player).GetMethod("BeginSaber", flags)!.Invoke(player, null);

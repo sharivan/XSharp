@@ -953,6 +953,7 @@ def main():
     parser.add_argument("--reload-armor-pose-stage", action="store_true", help="Rebuild native stage resources after each controlled armor inventory change")
     parser.add_argument("--armor-pose-checkpoint", type=int, help="Select an original checkpoint within the already initialized stage during armor pose reload")
     parser.add_argument("--probe-armor-neon", action="store_true", help="Equipped X2/X3 arms/boots Neon Jump input trace")
+    parser.add_argument("--probe-saber-neon", action="store_true", help="X3 stored saber and horizontal/upward dash jump-window trace")
     parser.add_argument("--probe-armor-body", action="store_true", help="Controlled X3 post-hit body-barrier recovery and lifetime")
     parser.add_argument("--probe-armor-head", action="store_true", help="Controlled X3 helmet-chip health and reserve recovery")
     parser.add_argument("--probe-hyper-charge", action="store_true", help="Controlled X3 Hyper Charge inventory/energy and normal Shot inputs; logic-only")
@@ -1069,6 +1070,7 @@ def main():
                           (charge_particle_probe(game) if args.probe_charge_particles else "") +
                           (player_armor_pose_probe(game, args.reload_armor_pose_stage, args.armor_pose_checkpoint) if args.probe_player_armor_poses else "") +
                           (armor_neon_probe(game) if args.probe_armor_neon else "") +
+                          (runpy.run_path(str(Path(__file__).with_name("saber_neon_probe.py")))["saber_neon_probe"](game) if args.probe_saber_neon else "") +
                           (armor_body_probe(game) if args.probe_armor_body else "") +
                           (armor_head_probe(game) if args.probe_armor_head else "") +
                           (runpy.run_path(str(Path(__file__).with_name("hyper_charge_probe.py")))["hyper_charge_probe"](game) if args.probe_hyper_charge else "") +
@@ -1134,6 +1136,7 @@ def main():
                     controlledGigaCrush=args.probe_giga_crush,controlledGigaRaster=args.giga_raster,controlledGigaWindowBoundaries=args.giga_window_boundaries,
                     controlledGigaPoseArmor=args.giga_pose_armor,
                     controlledHyperCharge=args.probe_hyper_charge,
+                    controlledSaberNeon=args.probe_saber_neon,
                     controlledItemTracer=args.probe_item_tracer,
                     controlledRestoreContexts=bool(args.probe_restore_contexts or args.probe_exit_restore_contexts),
                     controlledPlayerArmorPoseInventory=args.probe_player_armor_poses,

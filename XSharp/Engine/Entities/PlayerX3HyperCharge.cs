@@ -126,6 +126,7 @@ public partial class Player
 
     private void DoHurtAnimationCore(Direction direction, bool knockback, byte? hyperCue)
     {
+        CancelSaberAction();
         NativeArmFallRemainder = false;
         armorAirDashControl?.Cancel();
         armorAirDashMotionPrepared = false;

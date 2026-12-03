@@ -35,7 +35,11 @@ public sealed class X3SaberActionControl
             pending = false;
             animation.Select(false, (byte)((air ? 14 : 0) + resume));
             resume = 0;
-            return new(DeferredMotion: true);
+            // 94F5 falls through to9513 on ground entry. A dash classified as
+            // ground can therefore request5E immediately, before its first
+            // moving air update; the air entry itself remains deferred.
+            if (air || landed && !pressedJump)
+                return new(DeferredMotion: true);
         }
         byte flags = animation.Flags;
         if (air && landed)
@@ -55,7 +59,10 @@ public sealed class X3SaberActionControl
             resume = (byte)(flags & 15);
             air = true;
             pending = true;
-            return new(JumpImpulse: pressedJump, ClearVertical: !pressedJump, DeferredMotion: true);
+            // For the buster/saber route, support loss also reaches9871.
+            // It writes0553 even without a fresh Jump edge. The later air
+            // handler tests held Jump and can cancel the ascent.
+            return new(JumpImpulse: true, DeferredMotion: true);
         }
         bool emit = (flags & 64) != 0 && canAllocate;
         animation.Advance();

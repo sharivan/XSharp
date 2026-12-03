@@ -119,6 +119,18 @@ class PauseCaptureTests(unittest.TestCase):
         self.assertIn('memory.write_u8(0x1fd0,0x0A,"WRAM")',capture.armor_neon_probe("X2"))
         with self.assertRaises(ValueError): capture.armor_neon_probe("X1")
 
+    def test_saber_neon_probe_uses_boots_only_and_never_forces_player_motion(self):
+        import runpy
+        from pathlib import Path
+        probe = runpy.run_path(str(Path(capture.__file__).with_name("saber_neon_probe.py")))["saber_neon_probe"]
+        source = probe("X3")
+        self.assertIn('memory.write_u8(0x1FD1,8,"WRAM")', source)
+        self.assertIn('memory.write_u8(0x1FB2,0x80,"WRAM")', source)
+        self.assertIn('for _,dashEnd in ipairs({23,30})', source)
+        self.assertNotIn('memory.write_u16', source)
+        self.assertNotIn('memory.write_u24', source)
+        with self.assertRaises(ValueError): probe("X2")
+
     def test_upgraded_arm_probe_equips_arms_and_includes_the_ninth_weapon_slot(self):
         source=capture.buster_arms_probe("X3")
         self.assertIn('memory.write_u8(0x1FD1,case[4] or 2,"WRAM")',source)

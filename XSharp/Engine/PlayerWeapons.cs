@@ -56,6 +56,8 @@ public abstract partial class BaseEngine
 
         if (session.SelectedWeaponId != id && (NativeHyperChargeSelected || nativeHyperChargeRegistered && id == HyperChargeWeaponId))
             Player?.ResetHyperCharge();
+        if (session.SelectedWeaponId != id)
+            Player?.CancelSaberAction();
         session.SelectedWeaponId = id;
         return true;
     }

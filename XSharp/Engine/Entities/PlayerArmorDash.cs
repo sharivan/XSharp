@@ -8,6 +8,8 @@ public partial class Player
     private ArmorAirDashControl armorAirDashControl;
     [XSharp.Serialization.NotSerializable]
     private bool armorAirDashMotionPrepared;
+    [XSharp.Serialization.NotSerializable]
+    private XSharp.Math.Fixed.Geometry.Vector armorAirDashEntryVelocity;
     private ArmorAirDashControl ArmorAirDash => armorAirDashControl ??= new();
     public bool AirDashing => armorAirDashControl?.Phase == ArmorAirDashPhase.Dash;
     public bool RecoveringAirDash => armorAirDashControl?.Phase == ArmorAirDashPhase.Recovery;
@@ -49,6 +51,7 @@ public partial class Player
             baseHSpeed = ArmorAirDashControl.Speed;
         }
         bool right = ArmorAirDash.Snapshot.Right;
+        armorAirDashEntryVelocity = Velocity;
         ArmorAirDash.Advance(!InputLocked && (commandDashActive ? HoldingCommandDash : Keys.HasFlag(Keys.DASH)),
             !commandDashActive && !InputLocked && Keys.HasFlag(right ? Keys.LEFT : Keys.RIGHT),
             !InputLocked && (Keys.HasLeft() || Keys.HasRight()), right ? BlockedRight : BlockedLeft,

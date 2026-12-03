@@ -2850,6 +2850,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
 
     internal void PushKeys(Keys value)
     {
+        weaponSwitchConsumed = false;
         if (death)
             return;
 
@@ -3824,8 +3825,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
     // Keep appended helpers after existing members to preserve legacy callback method ordinals.
     private void UpdateWeaponInput()
     {
-        if (!TakingDamage && !InputLocked && (PressedLWeaponSwitch || PressedRWeaponSwitch))
-            Engine.CycleSpecialWeapon(PressedLWeaponSwitch ? -1 : 1);
+        ReadWeaponSwitchInput();
 
         if (Engine.NativeHyperChargeSelected)
         {

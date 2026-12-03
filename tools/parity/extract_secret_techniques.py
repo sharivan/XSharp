@@ -38,7 +38,7 @@ SOURCES = {
     "X3": ("ZeroIsJegue.mmx", "B226F7EC59283B05C1E276E2F433893F45027CAC", [
         (0x04AC46, 0x04AD76, "Saber ownership is1FB2/80. Without arm upgrade, release of full charge can store saber1 in+B7; upgraded maximum charge also populates+B7. Exact buster/vehicle/character gates remain distinct."),
         (0x04AECA, 0x04AF13, "Stored saber admission: fresh Shot, +B7 nonzero, normal/buster weapon selection, no conflicting projectile/attack; clear stored saber before choosing ground5C or air5E. Wall paths use weapon request20 instead."),
-        (0x0494EA, 0x04956B, "Ground action5C: uses alternate base sheets33/34, allows Jump and support loss, fires at animation marker through9CDC. A native player controller remains required; this is not a generic pickup weapon."),
+        (0x0494EA, 0x04956B, "Ground action5C: entry falls through to the ground handler. Fresh Jump OR lost support with buster selection reaches9539 and9871, requesting upward0553 even without a Jump edge. Air entry defers its first motion; held Jump is checked there, creating the wider Saber Neon window."),
         (0x049CDC, 0x049CF7, "Saber allocation helper: weapon id02, subtype selects X/Zero; consumes+B7 and restores charge palette. Retained native data is a source-boundary description, not an entity subid property."),
         (0x04A68A, 0x04A6D4, "X saber pose chooses native base sheet33/34 and arm-part sheet35; Zero uses4B. Gameplay pose and DMA residency require separate prepared assets."),
         (0x049B2F, 0x049C31, "Air saber action5E: initialization selects33/34 and selector0E+resume phase, sets grounded/air sword-family offset1F44=7. Landing resumes ground5C at old animation low nibble. Air control supports variable jump, ceiling cancellation and normal horizontal control before advancing its own script."),
@@ -55,6 +55,10 @@ SOURCES = {
         (0x06B817, 0x06B837, "Four four-byte melee rectangles for ground and air. Native dx is mirrored when facing right; dy remains signed."),
         (0x06B85F, 0x06B867, "Beam rectangle and melee raw-upload table pointers. Melee/beam use05:E5EE; Zero uses another table."),
         (0x06B26C, 0x06B26E, "Player saber raw-upload table05:D334. Base33, helmet34, arm35, body36 and leg37 OAM assemblies have matching alternate saber poses."),
+        (0x04ADEB, 0x04AE38, "Release classifiers: ground00/02/04/0A/14/20, horizontal air dash54/56 and upward68/6A clear overflow; wall10/12 set overflow. Air06/08/24/26/28/2A useAE1F. Both dash families therefore request ground saber5C viaAF07/A881 before the support-loss jump."),
+        (0x049871, 0x049885, "Ground saber transition helper writes2F=08, vertical acceleration1E=40, upward speed1C=0553, thenB905 resets retained horizontal speed5C=0178."),
+        (0x04A873, 0x04A89D, "Deferred state request helpers. A881 requests ground saber5C; A896 requests air saber5E. Each tail-callsB900, preserving existing velocity."),
+        (0x04B900, 0x04B90F, "B900 writes action and clears its substate without changing velocity. B905 writes retained horizontal speed0178 independently."),
     ]),
 }
 

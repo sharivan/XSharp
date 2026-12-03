@@ -164,6 +164,70 @@ selectable weapon that bypasses those gates.
 
 ## Z-Saber testing
 
+### Saber Neon: dash classification and held-Jump window
+
+The X3 source dispatcher at `04:AEF9` calls `ADEB`. Both horizontal dash
+states54/56 and upward states68/6A select the **ground** saber request5C via
+`AF07/A881`, despite having no floor contact. `94F5` initializes the ground
+animation and falls through into its handler. With the buster selected, losing
+support reaches `9539/9871` even without a fresh Jump edge: upward speed becomes
+`0553`, acceleration40 and retained horizontal speed0178. State5E's entry then
+defers motion for one update. Its first moving update checks **held** Jump;
+missing it cancels ascent before applying gravity. This differs from the
+ordinary stored-buster Neon Jump's fresh-edge admission.
+
+The previous engine path started a directly airborne slash while horizontally
+air-dashing. It missed the support-loss impulse. It also read velocity after
+dash recovery had already cleared VX. The adapter now preserves the incoming
+dash/recovery classification and velocity before replacing that motion with
+the saber request. Both directions follow the same reviewed ground-to-air
+transition. The ground controller also performs that transition on its entry
+update and applies the impulse on support loss independently of a Jump edge.
+
+A muted private BizHawk `BSNESv115+` capture on the pinned X3 USA ROM checks
+horizontal/upward active dash and recovery, sweeping Jump from two updates
+before the saber request through four updates after it. Boots-only08 and
+Z-Saber ownership are prepared; walking, charge, projectile retirement,
+jump, dash and saber use pad inputs. No position, velocity, contact, charge,
+camera or palette is forced. In all four routes, holding Jump by request+2
+retains the ascent; starting at+3 misses it. On the request update VY is0553,
+the next entry retains it, and the first moving update produces0513 when held
+or downward0040 when released. This is a measured window in this fixture,
+not an assertion that display-frame offsets ignore lag in every scene.
+
+`XSharp.Tests/Fixtures/Armor/x3-saber-neon.csv` retains28 consecutive windows
+(572 rows, including their initial samples); the adjacent manifest records
+ROM/core and raw, retained, script and state hashes. Windows stop before native
+floor clipping or at request+20, allowing collision-free position translation
+without inventing the original floor. Hosted Player tests compare544 updates
+of position, velocity and retained air speed exactly. Ordinary X2/X3 Neon traces
+remain independent regression cases. Original landing geometry, all-level/RNG
+parity and pixel comparison are outside these free-flight measurements.
+
+The active slash owns input and rejects another air dash. An actual weapon
+selection change cancels it, including L/R cycling, and an accepted hurt
+transition cancels it before applying knockback. Invalid/unavailable selections
+do not cancel the action. Cycling is consumed once per sampled input, so the
+normal weapon handler cannot cycle a second time after the cancellation.
+
+Validation on2026-12-03:65 focused engine tests and the full suite of6,100 tests
+pass (34 existing skips). Thirty-three capture/retention tool tests pass; the
+source receipt regenerates identically. Demo/smoke and the isolated Sandbox
+build without warnings/errors. The muted production DX9 `--saber-neon` check
+executes both dash routes, late held Jump, actual melee emission, rejected dash
+and weapon-change cancellation with unchanged sound/sprite caches and no ROM.
+It deliberately disables world collision to isolate motion from Penguin's
+geometry; the original free-flight comparison remains the separate28-case test.
+
+Regenerate the capture and retained free-flight fixture with an initialized X3
+intro BSNES state (the probe walks normally from that prepared starting point):
+
+```powershell
+python tools/parity/capture_pause_menu.py --rom XSharp/Assets/ROMs/ZeroIsJegue.mmx --bizhawk "C:/Program Files/BizHawk/EmuHawk.exe" --state PATH/intro.State --wait-frames 0 --probe-saber-neon --output PATH/capture --timeout-seconds 240
+python tools/parity/retain_saber_neon_capture.py --capture PATH/capture
+python tools/parity/extract_secret_techniques.py --check
+```
+
 Select the **X3 player/buster profile before level precache**, mount the X3 asset
 package, and use `set player_z_saber 1` (enable `sv_cheats` if the host requires
 it). `XSHARP_Z_SABER=1` and C# `engine.PlayerHasZSaber=true` are equivalent
