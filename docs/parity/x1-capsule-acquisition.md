@@ -1,10 +1,11 @@
 # X1 part-capsule acquisition component
 
 `X1ArmorCapsuleAcquisitionControl` ports the ordinary part-acquisition sequence
-at USA87:CCC9..CE3F. It is a device-free component, not a placed world capsule.
-Outer contact, the rising body, Dr. Light/dialogue, graphics, reward overlays
-and full original scheduler integration remain pending. Hadouken is a separate
-program and is rejected by this controller.
+at USA87:CCC9..CE3F. It is a device-free component. The ordinary body
+controller and prepared body/Dr. Light graphics are now implemented below.
+The placed world entity, native dialogue, reward/palette/particle adapters and
+full scheduler integration remain pending. Hadouken is a separate program
+and is rejected by this controller.
 
 The source receipt retains the pinned ROM SHA1, raw acquisition/pulse code and
 all four stage-bound walkouts. Regenerate or verify with:
@@ -35,12 +36,106 @@ types are retained, along with its game-specific palette bases and outer clock.
 No renderer, audio device, entity or ROM is needed to advance the new component.
 The host must execute its boundary requests and own the actual scene.
 
-The full engine suite passes5,508 tests with34 existing skips. Six added cases
+The initial acquisition milestone passed5,508 tests with34 existing skips. Six added cases
 cover all four complete timelines/byte inputs, per-update JSON and binary
 continuation, allocation/RNG failure order, and invalid nested-state rejection.
 Existing X3 pulse/acquisition tests cover the shared-counter regression.
 The source regenerator checks cleanly. This does not prove original rendered
 capsule parity or complete X1 capsule gameplay integration.
 
-The component was committed before changing focus to the requested HUD-entity
-menu architecture, so it can be continued without retaining uncommitted work.
+The component retains no renderer, audio device or executable-host dependency.
+
+
+## Ordinary body controller and prepared art
+
+The next implementation layer is `X1ArmorCapsuleWorldControl`, ported from
+`87:CA7B..CE52`. It now connects the body's entry, rising/idle, camera wait,
+opening, inner admission and complete acquisition component. Its stage data,
+three animations and ten contact rectangles are generated from the pinned ROM
+by `tools/parity/extract_x1_capsule_world.py`; use `--check` to verify both the
+[receipt](x1-capsule-world-source.json) and generated C# data.
+
+| Original stage | Part | Initial capsule X/Y | Camera X/Y | Emerges |
+|---|---|---|---|---|
+| 2, Chameleon | Body | 1752 / 496 | No override | Yes |
+| 4, Mammoth | Arms | 2363 / 659 | 2304 / 512 | No |
+| 5, Eagle | Helmet | 4040 / 721 | 3840 / 496 | Yes |
+| 8, Penguin | Legs | 2528 / 624 | 2480 / 512 | No |
+
+The ordinary source rejects an owned reward at initialization. Hadouken's
+stage3 admission/counter/full-inventory program remains separate; it must not
+be admitted through these four part bindings.
+
+### Rising and allocation/RNG order
+
+`87:CB6A..CBBA` starts animation0, requests shake40 and moves up two pixels per
+scheduled update. It checks the native material at probe `(0,+44)` **before**
+moving. A material below34h changes the body to idle, but the crossing update
+still moves up two pixels. The first idle update reselects animation0.
+The host supplies this material result, rather than the component assuming a
+fixed rising duration.
+
+The Chameleon rise requests sound20 via `80:88A2`. This is the regular native
+sound entry (also used for heavy terrain landing); it is not a new music track.
+Eagle skips that request and the debris helpers.
+
+For Chameleon, `87:CF5D..CFE0` uses the **global** frame phase: every16 updates it
+attempts the four large children in descending native variant order
+AD/AC/AB/AA. Every4 updates it independently attempts a spark. A failed large
+allocation stops that burst, but still permits the separate spark attempt.
+Each successful allocation consumes exactly one RNG word for X:
+`capsuleX - 16 + (word & 31)`. Y is the original stage-bound capsule Y minus48,
+not the currently rising body's Y. The public request exposes semantic child
+kinds, not a `subid` entity property. The initialization emergence child is
+native object10/variant1D, a separate request from these emitted children.
+
+### Opening and graphics
+
+The outer/inner contact records are `86:D336` and `86:D33A`. A camera wait does
+not advance the body animation. Opening requests sound2A, selects animation1,
+and tests the old terminal80 flag before creating the Dr. Light child. The
+child allocation is a one-time request; failure must not cause a retry every
+update. The open body selects animation2, admits the inner contact and advances
+acquisition on the following actor update. Acquisition leaves the body animation
+stationary until completion.
+
+The standalone C# extractor now supports:
+
+```powershell
+dotnet run --project EnemyExtractor -- --rom XSharp/Assets/ROMs/ShittyDash.mmx --x1-capsule-art --output XSharp.Assets.X1/Capsules
+python tools/parity/extract_x1_capsule_world.py --rom XSharp/Assets/ROMs/ShittyDash.mmx --check
+```
+
+`ArmorCapsuleBodyX1` uses assembly26, graphics25, fourteen frames.
+`ArmorCapsuleHologramX1` uses assembly9A, graphics92, eleven frames.
+Both address their resident graphics at tile64 and use scene palette38.
+The exporter validates every tile before writing either atlas and retains
+source/graphics/palette hashes and frame origins. The assets are embedded by
+the optional data-only X1 assembly. Shared atlas loading now validates each
+caller's game/assembly/count, while X3's existing validation interface remains
+available. Preparing X1 body/NPC sheets requires no X3 asset assembly.
+
+The world-controller tests cover all four complete acquisitions, per-update
+JSON and binary continuation, camera waits, the old terminal marker, owned
+admission, terrain crossing, allocation failure and exact RNG order. Atlas
+checks reject unresolved tiles and cross-game identities and verify all frame
+rectangles fit their PNGs. These are source/component and prepared-asset checks,
+not a claim of a completed rendered X1 capsule scene.
+
+**Integration still pending:** the placed X1 entity and regenerable level/editor
+binding; X1 compound-solid/contact host; native wait action, Dr. Light dialogue
+and its audio lifecycle; reward overlays and actual ownership commit; beam
+particles/palette host, celebration, camera restoration and gameplay walkout.
+The existing X3 host is not used to fake these missing X1 scene systems, and
+ordinary X1 placements remain disabled until that scene is complete.
+
+
+The body/art milestone passes the full engine suite (5,564 approved,34 existing
+skips) and all79 extractor tests. Host and Sandbox build without warnings or
+errors. A muted production X3 capsule run with mixed armor still completes its
+dialogue, wait, acquisition, particles, reward, celebration and binary/RNG
+continuation through the shared atlas loader. It verifies no late asset loads;
+its fixture has no background music, so that run does not certify stage-music
+restoration. Repeated X1 extraction is byte-identical for all four output files.
+See [validation and hashes](x1-capsule-world-validation.json) for the bounded
+checks. No new live-original run was needed for this milestone.

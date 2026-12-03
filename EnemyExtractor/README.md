@@ -340,3 +340,22 @@ the ROM hash, script bytes, source assemblies, upload rows and native palette.
 PNG carrier colors preserve Player.PALETTE index identity independently of native
 duplicate/temporary colors. See `docs/parity/armor-capsules.md` for commands,
 source addresses, mixed-layer composition and validation scope.
+
+
+## X1 ordinary capsule presentation
+
+`--x1-capsule-art` exports the ordinary capsule body (fourteen frames) and
+Dr. Light (eleven frames) from X1 USA. For example:
+
+```powershell
+dotnet run --project EnemyExtractor -- --rom XSharp/Assets/ROMs/ShittyDash.mmx --x1-capsule-art --output XSharp.Assets.X1/Capsules
+```
+
+Assembly IDs26/9A and graphics IDs25/92 are separate source fields. The exporter
+checks their native actor records and stage palette38 bindings, decompresses
+the graphics into the tile64 residency used by their OAM frames, and rejects
+unresolved tiles before replacing output. PNGs and JSON metadata retain
+geometry, origins and source hashes. Part-reward overlays and the complete
+world/dialogue adapter are separate work; these two sheets do not enable a
+partially implemented capsule in exported levels. See the
+[X1 capsule source notes](../docs/parity/x1-capsule-acquisition.md).

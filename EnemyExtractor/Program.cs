@@ -11,6 +11,7 @@ bool allPalettes = false;
 bool soundCalls = false;
 bool x1TerrainArt = false;
 bool x3CapsuleArt = false;
+bool x1CapsuleArt = false;
 bool capsuleCelebrationArt = false;
 bool capsuleWaitArt = false;
 string soundPool = "enemy";
@@ -23,6 +24,9 @@ try
         string Next() => ++index < args.Length ? args[index] : throw new ArgumentException("Missing option value.");
         switch (args[index])
         {
+            case "--x1-capsule-art":
+                x1CapsuleArt = true;
+                break;
             case "--sound-calls":
                 soundCalls = true;
                 break;
@@ -83,6 +87,14 @@ try
             default:
                 throw new ArgumentException($"Unknown option {args[index]}.");
         }
+    }
+    if (x1CapsuleArt)
+    {
+        if (roms.Count != 1 || output == null || capsuleWaitArt || capsuleCelebrationArt || x3CapsuleArt || x1TerrainArt ||
+            soundCalls || animationAssembly.HasValue || packets != null || recipe != null || transpile != null || ids != null)
+            throw new ArgumentException("X1 capsule art requires one --rom and --output directory.");
+        Console.WriteLine($"Extracted {X1CapsuleArtExporter.Export(RomImage.Load(roms[0]), output)} native X1 capsule sheets.");
+        return 0;
     }
     if (capsuleWaitArt)
     {
@@ -212,9 +224,11 @@ static void Help() => Console.WriteLine("""
     EnemyExtractor --rom <X1-USA.sfc> --x1-terrain-art --output <directory>
       Extracts actor2B terrain fragments with original per-stage palettes and source provenance.
     EnemyExtractor --rom <X3-USA.sfc> --x3-capsule-art --output <directory>
+      Extracts blue/pink capsule, hologram and all four complete part overlays, including scatter-loaded shared effects.
+    EnemyExtractor --rom <X1-USA.sfc> --x1-capsule-art --output <directory>
+      Extracts the ordinary X1 capsule body and Dr. Light atlases with original tile residency and palette.
     EnemyExtractor --rom <X1-or-X2-USA.sfc> --capsule-celebration-art --output <directory>
       Extracts the five native player celebration layers for mixed armor presentation.
-      Extracts blue/pink capsule, hologram and all four complete part overlays, including scatter-loaded shared effects.
     EnemyExtractor --rom <X1-or-X2-or-X3-USA.sfc> --capsule-wait-art --output <directory>
       Extracts idle/blink/air wait images and independent armor layers from raw player DMA/OAM.
     Revision-pinned X1/X2/X3 USA extraction. No Python, rendering or audio dependency.

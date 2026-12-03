@@ -1,0 +1,114 @@
+{
+  "schema": 1,
+  "scope": "X1 ordinary capsule body/acquisition source controllers, extracted body/NPC atlases, shared loading and X3 functional regression. The X1 placed capsule scene is not integrated or enabled.",
+  "parent": "53f0a6755d104b54887f9500413696e2df54d1e0",
+  "romSha1": "449A00631208FBCC8D58209E66D0D488674B7FB1",
+  "engineTests": {
+    "passed": 5564,
+    "skipped": 34,
+    "failed": 0,
+    "trx": "XSharp.Tests/TestResults/x1-capsule-world-art-final.trx"
+  },
+  "extractorTests": {
+    "passed": 79,
+    "skipped": 0,
+    "failed": 0
+  },
+  "builds": {
+    "host": {
+      "warnings": 0,
+      "errors": 0
+    },
+    "sandbox": {
+      "warnings": 0,
+      "errors": 0
+    },
+    "testedAndSandboxEngineDllSha256": "BA63B2F1D8046B63A24E88DBDABF448A0A87D834BB68DF6F6E1FDBAE8617162A"
+  },
+  "x3SharedLoaderRegression": {
+    "worldX3Capsule": true,
+    "sequence": "Legs",
+    "refusal": false,
+    "dialogue": true,
+    "waitInitializations": 1,
+    "stationaryWaitUpdates": 405,
+    "waitReleases": 1,
+    "waitContinuation": true,
+    "waitImages": [
+      27,
+      0,
+      1,
+      2
+    ],
+    "nativeWaitPresentation": true,
+    "faceLeft": false,
+    "fadeOutSeen": true,
+    "fadeInSeen": true,
+    "themeMasked": true,
+    "fadeOutSaved": true,
+    "fadeInSaved": true,
+    "stageMusicPreserved": false,
+    "backgroundTrack": null,
+    "waitPhases": [
+      "Pending",
+      "Air",
+      "Grounded",
+      "Releasing",
+      "Done"
+    ],
+    "particles": true,
+    "reward": true,
+    "binaryStateAndRngContinuation": true,
+    "hologramCallbackContinuation": true,
+    "collectedCapsuleHidden": true,
+    "hyperChip": false,
+    "goldenPlayerPalette": false,
+    "pulseSelectors": 4,
+    "preparedPaletteColors": true,
+    "sceneBankIsolation": true,
+    "celebration": true,
+    "mixedArmor": true,
+    "airborneEntry": false,
+    "settledDuringAcquisition": true,
+    "settlingContinuation": true,
+    "crystal": true,
+    "celebrationContinuation": true,
+    "loopingTheme": true,
+    "noLateAssets": true,
+    "noRom": true,
+    "muted": true,
+    "physicsProfile": "x3",
+    "scope": "Functional placed capsule with native wait presentation/motion, solid contacts, celebration, looping theme and optional music-control checks; original PPU/scheduling equivalence, general sweeps, auxiliary bank and instruction-scheduled/per-voice APU mixing remain pending."
+  },
+  "sourceSha256Lf": {
+    "EnemyExtractor/Program.cs": "C97A50727D1CE026ACBA9E046C427A559DA9A79CC2EB310DFD56910B1889EE2B",
+    "EnemyExtractor/X1CapsuleArtExporter.cs": "7D0981E151E63BBA1F492014865E1681EF3B10212761CB78D5FFD403BD8A5735",
+    "XSharp/Engine/Players/X1ArmorCapsuleWorldControl.cs": "B0EFCC469B410A0D225E819DEBA976E902DC8D9363F4F46041CA535CFC33E357",
+    "XSharp/Engine/Players/X1CapsuleWorldData.g.cs": "09BB923D7632D1CD7C672C23F9CBF53CF95F3566751D8E7BD1B81E2CFB7201ED",
+    "XSharp/Engine/Players/X1CapsulePresentation.cs": "C82660ABFD72645BED422B1A4DF1BF09FD6A2E3BF25D7DB458953F3CAA7EDE7C",
+    "XSharp/Engine/Players/CapsuleAtlasPresentation.cs": "C4C368DE939FF44FE9BF786BFA93232EA0EAA54CB6ED99FB0DFC245FC920D433",
+    "XSharp/Engine/Players/X3CapsulePresentation.cs": "82125C299EF150A26790E7EBBF55206E3E5F5849A1457EB9887AD4556E237233",
+    "XSharp.Tests/X1CapsuleWorldTests.cs": "CEE3B5F7B9AB9B20EBFC0FB41B3C6D1BA45206B5EFE3EBC72325FF714D7F9656",
+    "XSharp.Tests/X1CapsulePresentationTests.cs": "6CB083CBA6182E9040574044B63CDE60EEAB3612D03436FF38A8FD8025D54523",
+    "tools/parity/extract_x1_capsule_world.py": "706D84B6481F2340D6A470F53BF2C60DB1A42D2F45DF2682FAD48BA8036904F7"
+  },
+  "extractedAssets": {
+    "XSharp.Assets.X1/Capsules/ArmorCapsuleBodyX1.json": "CB97D7F4CCE6E3B78A603BC5F32E0F259A6A509785E597430F0BE36D40ED0364",
+    "XSharp.Assets.X1/Capsules/ArmorCapsuleBodyX1.png": "0233C10201A0A93CC4F484D45576E494D856FF8212A16500C7B2643BCC35D90F",
+    "XSharp.Assets.X1/Capsules/ArmorCapsuleHologramX1.json": "78393967E2C8B1BFC9EDFB5BDBD63898E23B62508D0D3CA73C19477D570CF2B5",
+    "XSharp.Assets.X1/Capsules/ArmorCapsuleHologramX1.png": "E93BDEE6D8748F23E630C6B3C2B7A6AAC9AB0DDD57631A0A07F8B0A931D62869"
+  },
+  "regeneration": {
+    "worldSourceChecked": true,
+    "acquisitionSourceChecked": true,
+    "repeatedArtByteIdentical": true
+  },
+  "pending": [
+    "Placed X1 entity and regenerable level/editor binding",
+    "Native X1 compound-solid, material probe and wait host",
+    "Dr. Light dialogue and audio lifecycle",
+    "Part overlays, ownership commit and beam/palette/particle host",
+    "Celebration, camera release and gameplay walkout host",
+    "Original scheduler/PPU parity and independent live-reference validation"
+  ]
+}
