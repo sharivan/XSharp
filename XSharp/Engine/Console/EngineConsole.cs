@@ -30,16 +30,19 @@ public abstract partial class BaseEngine
     public bool ConsoleCheatsByDefault { get; set; }
     private bool consoleInitialized;
     private bool consoleHistoryInitialized, consoleHistoryWarning, restoringConsolePreferences;
+    private bool restoringConsoleSnapshot;
 
     private DeveloperConsole CreateDeveloperConsole()
     {
         var c = new DeveloperConsole(ConsoleCheatsByDefault);
         void Var(string name, string initial, string help, ConVarType type = ConVarType.Boolean, ConFlags flags = ConFlags.None,
-            Func<string> get = null, Action<string> set = null, double? min = null, double? max = null, string environment = null)
+            Func<string> get = null, Action<string> set = null, double? min = null, double? max = null, string environment = null,
+            bool snapshotStoredValue = false)
             => c.Register(new ConVar(name, initial, help, type, flags, min, max)
             {
                 Getter = get,
                 Setter = set,
+                SnapshotUsesStoredValue = snapshotStoredValue,
                 EnvironmentVariable = environment ?? (flags.HasFlag(ConFlags.ReadOnly) ? null : "XSHARP_CVAR_" + name.ToUpperInvariant()),
                 AffectsSimulation = !flags.HasFlag(ConFlags.Archive) && !flags.HasFlag(ConFlags.ReadOnly) && !name.StartsWith("r_", StringComparison.Ordinal)
             });
@@ -65,7 +68,8 @@ public abstract partial class BaseEngine
             get: () => Player?.NoClip == true ? "1" : "0", set: s => { Player?.NoClip = B(s); });
         Var("sv_god", "0", "Make the player invincible.", flags: ConFlags.Cheat,
             get: () => Player is { } player ? player.Invincible ? "1" : "0" : c.Variables["sv_god"].StoredValue,
-            set: s => { Player?.Invincible = B(s); });
+            // The entity's binary state already owns invincibility and its timer.
+            set: s => { if (!restoringConsoleSnapshot) Player?.Invincible = B(s); }, snapshotStoredValue: true);
         Var("sv_gravity", F((double) PlayerPhysics.Gravity), "Player gravity in pixels/frame squared.", ConVarType.Float, ConFlags.Cheat,
             get: () => F((double) PlayerPhysics.Gravity), set: s => { PlayerPhysics = PlayerPhysics with { Gravity = DeveloperConsole.Number(s) }; Player?.ApplyConsolePhysics(PlayerPhysics); }, min: 0, max: 16);
         Var("volume", "1", "Master sound gain, independent of channel volume.", ConVarType.Float, ConFlags.Archive, min: 0, max: 1);
@@ -421,9 +425,9 @@ public abstract partial class BaseEngine
     private void RestoreConsoleSnapshot(string json)
     {
         var state = System.Text.Json.JsonSerializer.Deserialize<ConsoleSnapshot>(json) ?? throw new InvalidDataException("Invalid console snapshot.");
-        restoringConsolePreferences = true;
+        restoringConsolePreferences = restoringConsoleSnapshot = true;
         try { Console.RestoreState(state.Registry); }
-        finally { restoringConsolePreferences = false; }
+        finally { restoringConsolePreferences = restoringConsoleSnapshot = false; }
         delayedConsoleInputs.Clear();
         delayedConsoleInputs.AddRange(state.DelayedInputs ?? []);
         if (Demo.RestoringState)

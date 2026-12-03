@@ -99,11 +99,29 @@ internal static class X1CapsulePlayerSmoke
             }
         }
         Require(restoredAir && restoredPose, "X1 player scene missed a save continuation route.");
+        // The console's live sv_god projection must not restart the entity's
+        // temporary immunity timer when the full engine snapshot is restored.
+        var immunityTimer = typeof(XSharp.Engine.Entities.Sprite).GetField("invincibilityFrameCounter", BindingFlags.NonPublic | BindingFlags.Instance)!;
+        var immunityDuration = typeof(XSharp.Engine.Entities.Sprite).GetField("invincibilityFrames", BindingFlags.NonPublic | BindingFlags.Instance)!;
+        player.MakeInvincible(60, true);
+        for (int i = 0; i < 5; i++) Tick();
+        int beforeImmunityTick = (int)immunityTimer.GetValue(player)!;
+        using (var savedImmunity = new MemoryStream())
+        {
+            using (var writer = new BinaryWriter(savedImmunity, System.Text.Encoding.UTF8, true)) engine.Serialize(writer);
+            for (int i = 0; i < 8; i++) Tick();
+            savedImmunity.Position = 0;
+            using (var reader = new BinaryReader(savedImmunity, System.Text.Encoding.UTF8, true)) engine.Deserialize(reader);
+        }
+        Mute(); player = engine.Player;
+        Require(player.Invincible && (int)immunityDuration.GetValue(player)! == 60 &&
+            (int)immunityTimer.GetValue(player)! == beforeImmunityTick && engine.Console.Variables["sv_god"].StoredValue == "0",
+            "Console restoration overwrote the player's temporary invincibility state.");
         Require(cues.Count(c => c.Game == OriginalGame.X1 && c.Command == 0x2D) == cases, "X1 celebration cue was lost or repeated.");
         Require(sheets == Cached("spriteSheets") && sounds == Cached("precachedSounds") && palettes == Cached("precachedPalettes"), "X1 scene loaded late assets.");
         Require(engine.ROMPath == null, "X1 player scene read a runtime ROM.");
         Console.WriteLine(JsonSerializer.Serialize(new { x1CapsulePlayer = true, cases, nativeWait = true, airborneCapture = true,
-            celebrationAndCrystal = true, paletteOwnership = true, mixedArmor = mixedAvailable, saveAndRngContinuation = true, noLateAssets = true, noRom = true, muted = true,
+            celebrationAndCrystal = true, paletteOwnership = true, temporaryImmunityRestoration = true, mixedArmor = mixedAvailable, saveAndRngContinuation = true, noLateAssets = true, noRom = true, muted = true,
             scope = "Player-pass scene bridge and scene-local palettes; full body, beam and camera integration remain separate." }));
         return 0;
     }

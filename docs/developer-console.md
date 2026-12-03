@@ -57,6 +57,13 @@ queries. Numeric values must be finite and are clamped to declared bounds.
 gameplay rather than the console. `god` toggles that live value and prints
 `God mode enabled.` or `God mode disabled.`. Before a player exists, `sv_god`
 retains the requested setting for the next spawn.
+Save states retain that requested setting separately from the live query. The
+player's serialized invincibility timer is authoritative during restoration;
+restoring the console must not turn temporary immunity into permanent immunity.
+Regression validation covers both cheat states and the full engine binary path:
+the60-frame duration and elapsed counter survive restoration unchanged. The
+complete engine suite passes5791 cases with34 existing skips; the muted mixed
+armor capsule smoke also checks this restoration without late asset loads.
 
 ### Future administrative permissions
 

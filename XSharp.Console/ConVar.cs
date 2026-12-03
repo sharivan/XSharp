@@ -55,6 +55,9 @@ public sealed class ConVar
         get; init;
     }
     public bool AffectsSimulation { get; init; } = true;
+    /// <summary>Persist the requested setting rather than a live projection when
+    /// the host serializes the projected owner's state separately.</summary>
+    public bool SnapshotUsesStoredValue { get; init; }
     /// <summary>Optional startup environment binding. Import never evaluates console command text.</summary>
     public string? EnvironmentVariable
     {
