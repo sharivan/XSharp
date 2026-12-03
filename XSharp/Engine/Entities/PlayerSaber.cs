@@ -1,4 +1,5 @@
 using XSharp.Engine.Content;
+using XSharp.Engine.Entities.Effects;
 using XSharp.Engine.Players;
 using XSharp.Math.Fixed;
 using XSharp.Math.Fixed.Geometry;
@@ -23,6 +24,16 @@ public partial class Player
         // support then resumes the corresponding phase of the air script.
         bool fromSupport = OnLadderOnly || WallSliding;
         armorAirDashControl?.Cancel(); nativeArmFiring?.Cancel();
+        // The slash replaces ground locomotion. Retaining dash velocity while
+        // returning to STAND leaves no dash controller to expire that speed.
+        baseHSpeed = Physics.WalkingSpeed;
+        SpriteEffect spark = dashSparkEffect;
+        spark?.KillOnNextFrame(); dashSparkEffect = null;
+        if (Landed)
+        {
+            Velocity = Vector.NULL_VECTOR;
+            SetState(PlayerState.STAND, Direction, -1);
+        }
         saberAction = new(); saberAction.Begin(!fromSupport && !Landed);
         if (fromSupport) SetState(PlayerState.STAND, Direction, -1);
         AdvanceSaber();
@@ -50,6 +61,7 @@ public partial class Player
         if (step.Complete)
         {
             saberAction = null; Shooting = false;
+            if (Landed) Velocity = Vector.NULL_VECTOR;
             SetState(Landed ? PlayerState.STAND : PlayerState.FALL, Direction, 0); return;
         }
         if (step.DeferredMotion) return;

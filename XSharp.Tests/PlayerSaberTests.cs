@@ -12,6 +12,36 @@ namespace XSharp.Tests;
 
 public sealed partial class LadderGapPhysicsTests
 {
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void GroundSaberCancelsDashVelocityAndReturnsControlWithoutAnEndlessSlide(bool right)
+    {
+        var player = PrepareSaberContactHost();
+        for (int x = 0; x < 256; x += 16)
+            engine.World.ForegroundLayout.AddMap((x, 128), XSharp.Engine.Collision.CollisionData.SOLID);
+        player.Origin = (128, 128 - Consts.HITBOX.Bottom);
+        Assert.True(player.Landed);
+        player.Dash(right ? Direction.RIGHT : Direction.LEFT);
+        player.Velocity = (right ? player.Physics.DashSpeed : -player.Physics.DashSpeed, 0);
+        var begin = typeof(Player).GetMethod("BeginSaber", BindingFlags.NonPublic | BindingFlags.Instance)!;
+        var advance = typeof(Player).GetMethod("AdvanceSaber", BindingFlags.NonPublic | BindingFlags.Instance)!;
+        begin.Invoke(player, null);
+        Assert.False(player.Dashing);
+        Assert.Equal(0, player.Velocity.X);
+        Assert.Equal(player.Physics.WalkingSpeed, player.AirSpeed);
+        // Use the actual action and cached device-free sword resources.
+        for (int i = 0; player.SaberSlashing && i < 120; i++) advance.Invoke(player, null);
+        Assert.False(player.SaberSlashing);
+        Assert.True(player.Standing);
+        var stopped = player.Origin;
+        for (int i = 0; i < 10; i++) player.Tick(Keys.NONE);
+        Assert.Equal(stopped.X, player.Origin.X);
+        player.Tick(right ? Keys.RIGHT : Keys.LEFT);
+        Assert.False(player.SaberSlashing);
+        Assert.Equal(player.Physics.WalkingSpeed, player.AirSpeed);
+    }
+
     [Fact]
     public void UnarmoredAirSaberRestoresItsNativeFallStateThroughTheExistingRuntimeEnvelope()
     {

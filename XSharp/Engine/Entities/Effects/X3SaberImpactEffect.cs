@@ -8,12 +8,14 @@ public sealed class X3SaberImpactEffect : SpriteEffect
     [Graphics.Precache] internal new static void Precache() { }
     private X3SaberAnimation animation = new();
     private long initializedFrame;
+    [field: XSharp.Serialization.NotSerializable]
+    public Direction? InitialDirection { get; set; }
     public override bool InitializeInCurrentUpdate => true;
     protected override void OnCreate()
     { base.OnCreate(); SpriteSheetName = BaseEngine.SaberWeaponSheet; SetAnimationNames("Original"); InitialAnimationName = "Original"; }
     protected override void OnSpawn()
     {
-        var facing = Direction; base.OnSpawn(); Direction = facing; DefaultDirection = Direction.RIGHT; initializedFrame = Engine.FrameCounter;
+        base.OnSpawn(); Direction = InitialDirection ?? Direction; DefaultDirection = Direction.RIGHT; initializedFrame = Engine.FrameCounter;
         CheckTouchingEntities = CheckCollisionWithWorld = CheckCollisionWithSolidSprites = false; PaletteName = BaseEngine.SaberWeaponSheet;
         animation.Select(true, 15); SetCurrentAnimationByName("Original", animation.Image); Animating = false;
     }

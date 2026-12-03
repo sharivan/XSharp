@@ -69,13 +69,13 @@ public abstract partial class BaseEngine
     internal bool SpawnSaberWeapon(Player owner, bool wave, XSharp.Math.Fixed.Geometry.Vector origin, Direction direction)
     {
         if (!CanAllocateX3ArmPart(owner)) return false;
-        X3SaberWeapon sword = Entities.Create<X3SaberWeapon>(new { PlayerOwner = owner, Wave = wave, Origin = origin, Direction = direction });
+        X3SaberWeapon sword = Entities.Create<X3SaberWeapon>(new { PlayerOwner = owner, Wave = wave, Origin = origin, InitialDirection = direction });
         owner.shots++; sword.Spawn(); return true;
     }
     internal void SpawnSaberImpact(XSharp.Math.Fixed.Geometry.Vector origin, Direction direction)
     {
         if (Entities.Count >= Consts.MAX_ENTITIES) return;
-        X3SaberImpactEffect effect = Entities.Create<X3SaberImpactEffect>(new { Origin = origin, Direction = direction }); effect.Spawn();
+        X3SaberImpactEffect effect = Entities.Create<X3SaberImpactEffect>(new { Origin = origin, InitialDirection = direction }); effect.Spawn();
     }
     internal bool RenderSaberPlayer(Animation animation, IRenderTarget target, byte image)
     {

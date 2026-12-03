@@ -77,7 +77,7 @@ internal static class Program
                     host.EquipArmor(ArmorParts.Arms, new(OriginalGame.X3));
                     host.EquipArmor(ArmorParts.Legs, new(OriginalGame.X3));
                 }
-                if(args.Contains("--player-techniques"))host.PlayerProfile=XSharp.Engine.Players.PlayerProfile.X3;
+                if(args.Contains("--player-techniques") || args.Contains("--saber-contact"))host.PlayerProfile=XSharp.Engine.Players.PlayerProfile.X3;
                 if (args.Contains("--x1-capsule-overlay") || args.Contains("--x1-capsule-hologram") ||
                     args.Contains("--x1-capsule-dialogue") || args.Contains("--x1-capsule-player") ||
                     args.Contains("--x1-capsule-particle") || args.Contains("--x1-capsule-acquisition") || args.Contains("--x1-capsule-world"))
@@ -148,6 +148,8 @@ internal static class Program
                 BaseEngine.RunSingleFrame();
             if (!engine.Player.Alive)
                 throw new InvalidOperationException("The player did not survive normal level startup.");
+            if (args.Contains("--saber-contact"))
+                return SaberContactSmoke.Run(engine);
             if (args.Contains("--sandbox-profile-switch"))
                 return SandboxProfileSwitchSmoke.Run(engine, file!, args.First(a => a.StartsWith("--switch-level="))[15..]);
             if (args.Contains("--player-health-settings"))

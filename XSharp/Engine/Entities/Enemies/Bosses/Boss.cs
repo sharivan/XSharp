@@ -241,6 +241,17 @@ public abstract class Boss : Enemy
         return base.OnTakeDamage(attacker, ref damage);
     }
 
+    protected override FixedSingle GetWeaponDamage(Sprite attacker, FixedSingle damage)
+    {
+        // The weapon's outgoing row describes common enemies. Use the reviewed
+        // X3 Maverick receiver policy for a saber hitting a boss, including a
+        // cross-game host such as Penguin. Individual boss overrides remain free
+        // to implement their own immunity/resistance phases.
+        return damage > 0 && attacker is X3SaberWeapon saber
+            ? XSharp.Engine.Players.X3SaberDamageData.StandardBoss(saber.NativeWeaponIndex)
+            : base.GetWeaponDamage(attacker, damage);
+    }
+
     protected override void OnSpawn()
     {
         base.OnSpawn();

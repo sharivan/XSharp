@@ -1,0 +1,128 @@
+{
+  "schema": 1,
+  "romSha1": "B226F7EC59283B05C1E276E2F433893F45027CAC",
+  "bosses": [
+    {
+      "actor": 82,
+      "initializer": "06E423",
+      "initializerBytes": "615A012013",
+      "row": 19,
+      "address": "06E771",
+      "bytes": "0101100208040101030101800001800101030201010001800102030180020403020102010100",
+      "melee": 16,
+      "beam": 8,
+      "pulse": 4
+    },
+    {
+      "actor": 83,
+      "initializer": "06E428",
+      "initializerBytes": "5223012012",
+      "row": 18,
+      "address": "06E74B",
+      "bytes": "0101100208040101010102010301800102010103010301800102030101028003020102010100",
+      "melee": 16,
+      "beam": 8,
+      "pulse": 4
+    },
+    {
+      "actor": 84,
+      "initializer": "06E42D",
+      "initializerBytes": "685F012017",
+      "row": 23,
+      "address": "06E809",
+      "bytes": "0101100208040101800380010001800301800380010002800102030201028003020102010100",
+      "melee": 16,
+      "beam": 8,
+      "pulse": 4
+    },
+    {
+      "actor": 85,
+      "initializer": "06E432",
+      "initializerBytes": "251D012018",
+      "row": 24,
+      "address": "06E82F",
+      "bytes": "0101100208040103808001010001808005010201020001800202038001028003020102010100",
+      "melee": 16,
+      "beam": 8,
+      "pulse": 4
+    },
+    {
+      "actor": 86,
+      "initializer": "06E437",
+      "initializerBytes": "7926012019",
+      "row": 25,
+      "address": "06E855",
+      "bytes": "0101100208040101010102800001800101010104800002800102030180028003020102010100",
+      "melee": 16,
+      "beam": 8,
+      "pulse": 4
+    },
+    {
+      "actor": 87,
+      "initializer": "06E43C",
+      "initializerBytes": "9299012015",
+      "row": 21,
+      "address": "06E7BD",
+      "bytes": "0101100208040101010101010003800201010101010005800102030101028003020102010100",
+      "melee": 16,
+      "beam": 8,
+      "pulse": 4
+    },
+    {
+      "actor": 88,
+      "initializer": "06E441",
+      "initializerBytes": "AECD012016",
+      "row": 22,
+      "address": "06E7E3",
+      "bytes": "0101100208040101018001800001028002010102010001030102038001028003020102010100",
+      "melee": 16,
+      "beam": 8,
+      "pulse": 4
+    },
+    {
+      "actor": 89,
+      "initializer": "06E446",
+      "initializerBytes": "5B59012014",
+      "row": 20,
+      "address": "06E797",
+      "bytes": "0101100208040101020101020001800101020101050001800102030103028003020102010100",
+      "melee": 16,
+      "beam": 8,
+      "pulse": 4
+    }
+  ],
+  "beamTotal": 20,
+  "source": [
+    {
+      "address": "02E15C",
+      "bytes": "C2306430A50A29FF003A8D00000A0A186D00008D0000AA641A641C641EE220A9028501BD90E28526BD91E28527BD92E28528",
+      "interpretation": "DB06 common initialization indexes five-byte entries by actor-1, copying the final byte into receiver28."
+    },
+    {
+      "address": "04CEDE",
+      "bytes": "C2208E301FBD0A0029FF008D0000A52829FF000AA8B9A5E4186D0000A8E2209C0500AD00008D2F1FA9018D0400A900EBB9A5E4100F8E0000297FAAFCE4CFAE00004CA3CFD0039C0400AD2F1FC919F004C91AD006A93422008001A527297F38F9A5E4301AF0188527A92022008001A9089D01009E02009E0300FE3000800E6427A9069D0100A9FF8D04008035BD0A00C904F00AC917F014C90ED026800EE220C8B9A5E48533A9448530800AE220A530D004A9108530A90A8501C2207B9D3800E220",
+      "interpretation": "DB06 receiver28 selects the resistance row. Beam04 surviving impact copies column05 into receiver33."
+    },
+    {
+      "address": "02DE04",
+      "bytes": "20A7DEAD0B0AC910F02DC904F05124277006C6303015806CA527293F38E5338527F0323030A92085308024A94014276430A9028501804D",
+      "interpretation": "Attached damage uses the HP40 flag independently of ordinary invulnerability."
+    },
+    {
+      "address": "018E89",
+      "bytes": "045C36D6026430A6027C958E9B8EB68EC38EA50ED007A90A850164026B22F3D702224AB90422A2BC045C36D602C637D008E602E602A90485376BC210A638BD0000F00ABD2700F005BD0E00D007A90A850164026B224AB90422A2BC04C210A638A50F8940F018C210A638BD0000F0DEBD0100C90AD008BD270009409D2700C220BD05008505BD08008508E220A50F1027C637D00BA90A850164029E33008018A5373AD008A51149408511800B3AD0F5A5114940098085115C36D602E60AA90285018502A90E8537E630A91022",
+      "interpretation": "Attached beam: fourteen-update wait, four terminal cycles, three effective damage pulses."
+    },
+    {
+      "address": "03C8F5",
+      "bytes": "225CE102A5288D571F",
+      "interpretation": "Buffalo calls the common initializer before using receiver28."
+    },
+    {
+      "address": "399CCC",
+      "bytes": "225CE102A5288D571F",
+      "interpretation": "Hornet calls the same common initializer."
+    }
+  ],
+  "scope": "Eight Maverick positive damage rows. Special bosses, phases and immunity handlers require their own receiver policies."
+}
