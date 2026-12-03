@@ -8,7 +8,7 @@
         "XSHARP_PHYSICS": "x1-strict",
         "XSHARP_COMMON_AUDIO": "x1",
         "XSHARP_PLAYER": "x1-strict",
-        "XSHARP_BUSTER": "x1"
+        "XSHARP_BUSTER": "x1-strict"
       }
     },
     "X1 Mandrill": {
@@ -19,7 +19,7 @@
         "XSHARP_PHYSICS": "x1-strict",
         "XSHARP_COMMON_AUDIO": "x1",
         "XSHARP_PLAYER": "x1-strict",
-        "XSHARP_BUSTER": "x1",
+        "XSHARP_BUSTER": "x1-strict",
         "XSHARP_ARMOR_HELMET": "x1",
         "XSHARP_ARMOR_BODY": "x1",
         "XSHARP_ARMOR_ARMS": "x1",
@@ -36,7 +36,7 @@
         "XSHARP_PHYSICS": "x1-strict",
         "XSHARP_COMMON_AUDIO": "x1",
         "XSHARP_PLAYER": "x1-strict",
-        "XSHARP_BUSTER": "x1",
+        "XSHARP_BUSTER": "x1-strict",
         "XSHARP_ARMOR_LEGS": "x1"
       }
     },

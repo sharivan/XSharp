@@ -12,7 +12,7 @@ using Keys = XSharp.Engine.Keys;
 
 internal static class X1ChargeAdmissionSmoke
 {
-    internal static int Run(BaseEngine engine, Action<Keys> input)
+    internal static int Run(BaseEngine engine, Action<Keys> input, bool relaxed = false)
     {
         const BindingFlags flags = BindingFlags.Instance | BindingFlags.NonPublic;
         var stateProperty = typeof(Player).GetProperty("X1BusterChargeState", flags)!;
@@ -23,6 +23,8 @@ internal static class X1ChargeAdmissionSmoke
         bool Locked() => (bool)lockField.GetValue(player)!;
         void Require(bool condition, string message) { if (!condition) throw new InvalidOperationException(message); }
         void Tick(Keys keys) { input(keys); BaseEngine.RunSingleFrame(); }
+        int Cached(string name) => ((System.Collections.ICollection)typeof(BaseEngine).GetField(name, flags)!.GetValue(engine)!).Count;
+        int sounds = Cached("precachedSounds"), sheets = Cached("spriteSheets");
         void Clear()
         {
             foreach (var shot in engine.Entities.OfType<Weapon>().Where(w => w.Shooter == player).ToArray()) shot.Kill();
@@ -33,7 +35,9 @@ internal static class X1ChargeAdmissionSmoke
             if (engine.GetSoundChannelByIndex(i) is NAudioSoundChannel channel) channel.Muted = true;
         engine.PlayerGodMode = true;
         bool normalCoexistence = false;
-        int blockedUpdates = 0;
+        int blockedUpdates = 0, coexistenceUpdates = 0;
+        Require(engine.PlayerBuster is MegaManXBusterProfile profile && profile.UseOriginalChargeRules != relaxed,
+            "X1 charge fixture selected the wrong profile policy.");
         foreach (int held in new[] { 40, 110, 200 })
         {
             Clear();
@@ -52,18 +56,30 @@ internal static class X1ChargeAdmissionSmoke
             {
                 Tick(Keys.SHOT);
                 if (!Locked()) break;
-                Require(frozen == State(), "X1 advanced its countdown/palette while a charged projectile remained alive.");
-                blockedUpdates++;
+                if (relaxed)
+                {
+                    if (frozen != State()) coexistenceUpdates++;
+                }
+                else
+                {
+                    Require(frozen == State(), "Strict X1 advanced its countdown/palette while a charged projectile remained alive.");
+                    blockedUpdates++;
+                }
             }
             Require(!Locked(), "X1 charged ownership never retired.");
             Tick(Keys.SHOT); Tick(Keys.SHOT);
-            Require(State().Phase == 2 && State().Countdown <= 180 && State().Countdown > 175,
-                "Held Shot did not resume charge after projectile retirement.");
+            if (relaxed)
+                Require(State().Phase != 0, "Relaxed X1 lost its ongoing charge when the previous shot retired.");
+            else
+                Require(State().Phase == 2 && State().Countdown <= 180 && State().Countdown > 175,
+                    "Held Shot did not resume charge after projectile retirement.");
         }
         Clear();
-        Require(normalCoexistence && blockedUpdates > 0, "X1 charge admission fixture missed a normal or charged ownership case.");
+        Require(normalCoexistence && (relaxed ? coexistenceUpdates > 0 : blockedUpdates > 0), "X1 charge admission fixture missed a normal or charged ownership case.");
+        Require(sounds == Cached("precachedSounds") && sheets == Cached("spriteSheets"), "X1 charge loaded late assets.");
         Console.WriteLine(JsonSerializer.Serialize(new { x1ChargeAdmission = true, cases = 3, normalPelletsAllowCharge = true,
-            semiFullAndArmWaveBlockCharge = true, blockedUpdates, resumesWhileHeld = true, noRom = engine.ROMPath == null, muted = true }));
+            profile = engine.PlayerBuster.Name, semiFullAndArmWaveBlockCharge = !relaxed, blockedUpdates, coexistenceUpdates,
+            resumesWhileHeld = true, noLateAssets = true, noRom = engine.ROMPath == null, muted = true }));
         return 0;
     }
 }

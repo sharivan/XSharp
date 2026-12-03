@@ -82,6 +82,7 @@ public sealed record StrictMegaManXPlayerProfile : MegaManXPlayerProfile
     {
         Name = "x1-strict";
         Physics = PlayerPhysicsProfile.MegaManXStrict;
+        Buster = BusterProfile.X1Strict;
     }
 }
 [Serializable]

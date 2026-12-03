@@ -3,13 +3,14 @@
 Native pause-menu profiles are described in [native pause menus](native-pause-menus.md).
 X1/X2/X3 have native runtime displays/cursors backed by optional asset packages.
 Normal-resume timing/input gates are integrated. Stage-exit parity remains in progress; X3 hosts can register optional extension
-controllers and canvases. Built-in settings widgets are not supplied. The custom equipment panel is still available.
+controllers and canvases. HUD settings widgets are available with native X1/X2/X3
+skins; see [input/settings configuration](input-settings.md). The custom equipment panel is still available.
 
 The default is the existing custom buster. Stage identity, player physics and
 buster identity are independent. Choose a buster **before loading a level**:
 
 ```csharp
-engine.PlayerBuster = BusterProfile.X1; // or X2, X3, Custom
+engine.PlayerBuster = BusterProfile.X1; // or X1Strict, X2, X3, Custom
 engine.CommonAudio = CommonAudioProfile.X3; // or X1, X2, Custom
 ```
 
@@ -38,9 +39,35 @@ buster uses another weapon index and is not implemented by this damage change.
 See [the pinned X2 source evidence](parity/x2-buster-damage-source.json).
 
 The types live in `XSharp.Engine.Players`. Environment selection is available as
-`XSHARP_BUSTER=x1|x2|x3|custom` and `XSHARP_COMMON_AUDIO=x1|x2|x3|custom`.
+`XSHARP_BUSTER=x1|x1-strict|x2|x3|custom` and `XSHARP_COMMON_AUDIO=x1|x2|x3|custom`.
 Custom remains the default for both. Configuration after level precache throws,
 so it cannot trigger first-use IO or change shots already in flight.
+
+### X1 charge policy
+
+`BusterProfile.X1` and `BusterProfile.X1Strict` share X1 sounds, artwork, damage
+and projectile families. The strict variant derives from the common X1 class;
+it changes charge policy without adding another serialized controller state.
+
+| Selection | Semi charge | Full charge | X1 arm super charge | Existing charged shot |
+| --- | --- | --- | --- | --- |
+| `x1` | held update21 | held update81 | held update141 | charge continues |
+| `x1-strict` | held update31 | held update101 | held update179 | charge and palette wait |
+
+The table counts the initial held update as1. Relaxed timings match the common
+X2/X3 counter boundaries; they do not turn X1's upgraded shot into an X2/X3
+stored pair. Normal pellets allow charging in both profiles. The shot/entity
+capacity limits still apply. With an X1 arm upgrade and another base buster,
+the arm retains its original X1 clock; selecting the relaxed X1 buster explicitly
+chooses its faster policy. Foreign equipped arms retain their own controllers.
+
+`PlayerProfile.X1Strict` selects `BusterProfile.X1Strict` by default. Hosts may
+still choose buster and movement profiles independently before level precache.
+The X1 data assembly includes both `Profiles/X1/buster.json` and
+`Profiles/X1/buster-strict.json`; authored buster JSON can use `base=x1-strict`.
+Old recordings made with the former native behavior of `x1` should not be
+treated as proof of playback equivalence under the new relaxed policy. Use an
+explicit strict profile for new native comparisons.
 
 All three original buster profiles derive from `BusterProfile`, as does
 `CustomBusterProfile`. They select regular, semi-charged and fully charged
@@ -105,7 +132,7 @@ physics base and run independently of the renderer and audio backend.
 `PlayerProfile` is a common base with `CustomPlayerProfile`, `MegaManXPlayerProfile`,
 `MegaManX2PlayerProfile` and `MegaManX3PlayerProfile` descendants. Select it in
 the initialization callback (`engine.PlayerProfile = PlayerProfile.X2`) or with
-`XSHARP_PLAYER=x1|x2|x3|custom`. A game bundle selects the matching existing
+`XSHARP_PLAYER=x1|x1-strict|x2|x3|custom`. A game bundle selects the matching existing
 physics, buster and shared audio policies independently of stage identity.
 Explicit per-system settings in the callback may then override that bundle.
 Environment-specific physics/buster/audio settings override the environment
@@ -232,7 +259,8 @@ XSharpDemo selects the strict bundle and clears initial equipment after startup
 convar imports. Acquired parts persist through later checkpoint reloads. Its
 native Legs capsule unlocks dash through the normal equipment reward API.
 LevelSandbox's X1 Visual Studio debug profiles select this bundle with
-`XSHARP_PLAYER=x1-strict` and `XSHARP_PHYSICS=x1-strict`. No Sandbox code
+`XSHARP_PLAYER=x1-strict`, `XSHARP_PHYSICS=x1-strict` and
+`XSHARP_BUSTER=x1-strict`. No Sandbox code
 selects a player bundle based on the map.
 Configured test equipment is retained; X2/X3 boots do not unlock strict X1 dash.
 F8 changes only the level/checkpoint: player, physics, buster, audio, armor,

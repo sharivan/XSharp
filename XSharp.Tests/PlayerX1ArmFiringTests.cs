@@ -16,7 +16,7 @@ namespace XSharp.Tests;
 public sealed partial class LadderGapPhysicsTests
 {
     [Theory]
-    [InlineData("x1", 30, 0)]
+    [InlineData("x1-strict", 30, 0)]
     [InlineData("x2", 31, 2)]
     [InlineData("x3", 101, 8)]
     [InlineData("custom", 179, 4)]

@@ -10,6 +10,7 @@ public sealed class PlayerProfileTests
 {
     [Theory]
     [InlineData("x1", OriginalGame.X1, typeof(MegaManXPlayerProfile))]
+    [InlineData("x1-strict", OriginalGame.X1, typeof(StrictMegaManXPlayerProfile))]
     [InlineData("x2", OriginalGame.X2, typeof(MegaManX2PlayerProfile))]
     [InlineData("x3", OriginalGame.X3, typeof(MegaManX3PlayerProfile))]
     public void BundleSelectsMatchingPhysicsBusterAudioAndRoundTripsItsData(string name, OriginalGame game, Type type)
@@ -18,7 +19,7 @@ public sealed class PlayerProfileTests
         profile.Validate();
         Assert.IsType(type, profile);
         Assert.Equal(game, profile.SourceGame);
-        Assert.Equal(name, profile.Physics.Name);
+        Assert.Equal(name == "x1-strict" ? "x1" : name, profile.Physics.Name);
         Assert.Equal(game, profile.Buster.SourceGame);
         Assert.Equal(game, profile.Audio.SourceGame);
         var engine = new Mock<BaseEngine>().Object;

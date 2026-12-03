@@ -8,6 +8,18 @@ namespace XSharp.Tests;
 public sealed class X1BusterChargeTests
 {
     [Theory]
+    [InlineData(20, false, 0)] [InlineData(21, false, 2)]
+    [InlineData(80, false, 2)] [InlineData(81, false, 8)]
+    [InlineData(140, true, 8)] [InlineData(141, true, 4)]
+    public void RelaxedClockUsesX2X3ThresholdsButKeepsX1ProjectileRequests(int held, bool arms, byte request)
+    {
+        var control = new X1BusterChargeControl();
+        for (int i = 0; i < held; i++) control.Step(true, arms, originalTiming: false);
+        Assert.Equal(request, control.Step(false, arms, originalTiming: false).WeaponRequest);
+        Assert.False(control.Charging);
+    }
+
+    [Theory]
     [InlineData(30, false, 0)]
     [InlineData(31, false, 2)]
     [InlineData(100, false, 2)]

@@ -128,6 +128,8 @@ internal static class Program
                     host.PauseMenu = host.LoadPauseMenuAsset("Profiles/Custom/pause-menu.json");
                 if (args.Contains("--demo-strict-x1") || args.Contains("--x1-charge-admission"))
                     XSharp.Demo.PenguinDemoConfiguration.ConfigurePlayer(host);
+                if (args.Contains("--x1-relaxed-charge"))
+                    host.PlayerBuster = XSharp.Engine.Players.BusterProfile.X1;
                 if (pauseEquipment && !packagedEquipment)
                 {
                     host.PauseMenu = host.LoadPauseMenuAsset("Profiles/Custom/pause-menu.json");
@@ -170,7 +172,8 @@ internal static class Program
             if (args.Contains("--demo-strict-x1"))
                 return StrictX1DemoSmoke.Run(engine, keys => ((ScriptedLevelEngine)engine).Input = keys);
             if (args.Contains("--x1-charge-admission"))
-                return X1ChargeAdmissionSmoke.Run(engine, keys => ((ScriptedLevelEngine)engine).Input = keys);
+                return X1ChargeAdmissionSmoke.Run(engine, keys => ((ScriptedLevelEngine)engine).Input = keys,
+                    args.Contains("--x1-relaxed-charge"));
             if (args.Contains("--sigma-fortress-collision"))
                 return SigmaFortressCollisionSmoke.Run(engine, keys => ((ScriptedLevelEngine)engine).Input = keys, file,
                     args.Contains("--sigma-cycle-levels"), args.Contains("--sigma-force-gc"));

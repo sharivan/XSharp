@@ -72,6 +72,7 @@
     <None Include="../docs/parity/x3-saber-damage-source.json" Link="Fixtures/Armor/x3-saber-damage-source.json" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../XSharp.Assets.X2/Profiles/buster.json" Link="Fixtures/X2/buster-profile.json" CopyToOutputDirectory="PreserveNewest" />
     <EmbeddedResource Include="../XSharp.Assets.X2/Profiles/buster.json" LogicalName="Profiles/Tests/X2/buster.json" />
+    <EmbeddedResource Include="../XSharp.Assets.X1/Profiles/buster*.json" LogicalName="Profiles/Tests/X1/%(Filename)%(Extension)" />
     <EmbeddedResource Include="../XSharp.Assets.X2/Profiles/common-audio.json" LogicalName="Profiles/Tests/X2/common-audio.json" />
     <EmbeddedResource Include="../XSharp.Assets.X1/Profiles/armor.json" LogicalName="Profiles/Tests/X1/armor.json" />
     <EmbeddedResource Include="../XSharp.Assets.X2/Profiles/armor.json" LogicalName="Profiles/Tests/X2/armor.json" />

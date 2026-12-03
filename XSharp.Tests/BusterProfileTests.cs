@@ -17,6 +17,7 @@ public sealed class BusterProfileTests
     [Theory]
     [InlineData("custom", typeof(CustomBusterProfile), null)]
     [InlineData("x1", typeof(MegaManXBusterProfile), OriginalGame.X1)]
+    [InlineData("x1-strict", typeof(StrictMegaManXBusterProfile), OriginalGame.X1)]
     [InlineData("x2", typeof(MegaManX2BusterProfile), OriginalGame.X2)]
     [InlineData("x3", typeof(MegaManX3BusterProfile), OriginalGame.X3)]
     public void ProfilesAreDistinctDescendantsAndRoundTripWithoutDevices(string name, Type type, OriginalGame? game)

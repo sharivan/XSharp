@@ -12,6 +12,7 @@ public abstract record BusterProfile
 {
     public static BusterProfile Custom { get; } = new CustomBusterProfile();
     public static BusterProfile X1 { get; } = new MegaManXBusterProfile();
+    public static BusterProfile X1Strict { get; } = new StrictMegaManXBusterProfile();
     public static BusterProfile X2 { get; } = new MegaManX2BusterProfile();
     public static BusterProfile X3 { get; } = new MegaManX3BusterProfile();
     public string Name { get; init; } = "custom";
@@ -75,6 +76,7 @@ public abstract record BusterProfile
         {
             null or "" or "custom" or "legacy" => Custom,
             "x1" => X1,
+            "x1-strict" => X1Strict,
             "x2" => X2,
             "x3" => X3,
             _ => throw new ArgumentException($"Unknown buster profile '{name}'.", nameof(name))
@@ -86,17 +88,34 @@ public abstract record BusterProfile
 public record CustomBusterProfile : BusterProfile;
 
 [Serializable]
-public sealed record MegaManXBusterProfile : BusterProfile
+public record MegaManXBusterProfile : BusterProfile
 {
+    /// <summary>Computed policy keeps existing serialized profile fields intact.
+    /// The relaxed profile uses X2/X3 charge times and permits projectile coexistence.</summary>
+    public virtual bool UseOriginalChargeRules => false;
     public MegaManXBusterProfile()
     {
         Name = "x1";
         SourceGame = OriginalGame.X1;
         SpritePrefix = "X1/";
         UseRegisteredFactories = false;
+        MinimumChargeFrames = 20;
+        FullChargeFrames = 80;
         LemonDamage = 1;
         SemiChargedDamage = 2;
         ChargedDamage = 4;
+    }
+}
+
+[Serializable]
+public sealed record StrictMegaManXBusterProfile : MegaManXBusterProfile
+{
+    public override bool UseOriginalChargeRules => true;
+    public StrictMegaManXBusterProfile()
+    {
+        Name = "x1-strict";
+        MinimumChargeFrames = 30;
+        FullChargeFrames = 100;
     }
 }
 

@@ -4,17 +4,37 @@ using XSharp.Engine.Content;
 using XSharp.Engine.Games;
 using XSharp.Engine.Players;
 using XSharp.Gameplay.X1;
+using XSharp.Engine.Entities.Weapons;
 using Xunit;
 
 namespace XSharp.Tests;
 
 public sealed partial class LadderGapPhysicsTests
 {
+    [Theory, InlineData(false), InlineData(true)]
+    public void RelaxedX1ChargesAndReleasesWhileItsPreviousChargedShotStillExists(bool arms)
+    {
+        var player = PrepareEquippedX3Arms("x1");
+        engine.EquipArmor(ArmorParts.Arms, arms ? new(OriginalGame.X1) : null);
+        player.ShootCharged(); player.shootingCharged = true;
+        var previous = Assert.Single(engine.Entities.OfType<BusterCharged>());
+        player.PushKeys(Keys.SHOT);
+        for (int tick = 0; tick < (arms ? 141 : 81); tick++)
+            TickOnlyWeaponInput(player, Keys.SHOT);
+        Assert.Equal(arms ? 1 : 2, player.X1BusterChargeState.PaletteLevel);
+        Assert.True(previous.Alive || previous.Spawning);
+        TickOnlyWeaponInput(player, Keys.NONE);
+        Assert.Equal(2, player.shots);
+        if (arms) Assert.Single(engine.Entities.OfType<X1ArmBusterWeapon>());
+        else Assert.Equal(2, engine.Entities.OfType<BusterCharged>().Count());
+        Assert.False(player.UsesNativeCharge);
+    }
+
     [Theory]
     [InlineData(0)] [InlineData(1)] [InlineData(2)] [InlineData(3)]
     public void BaseX1BusterChargesWhileNormalPelletsAreOwned(int normals)
     {
-        var player = PrepareEquippedX3Arms("x1");
+        var player = PrepareEquippedX3Arms("x1-strict");
         engine.EquipArmor(ArmorParts.Arms, null);
         player.shots = normals;
         var source = new X1BusterChargeControl();
@@ -34,7 +54,7 @@ public sealed partial class LadderGapPhysicsTests
     [InlineData(1)] [InlineData(2)] [InlineData(3)]
     public void BaseX1ChargedOwnershipFreezesTheWholeDispatcherUntilRetirement(int count)
     {
-        var player = PrepareEquippedX3Arms("x1");
+        var player = PrepareEquippedX3Arms("x1-strict");
         engine.EquipArmor(ArmorParts.Arms, null);
         player.RestoreX1BusterCharge(new(70, 4, 2, 1, 0, true));
         player.shootingCharged = true;

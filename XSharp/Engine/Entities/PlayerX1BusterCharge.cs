@@ -12,6 +12,9 @@ public partial class Player
     internal bool HasX1ArmUpgrade => Engine.PlayerArmorEquipment.Arms?.Game == OriginalGame.X1;
     internal bool UsesX1Charge => HasX1ArmUpgrade || Engine.PlayerArmorEquipment.Arms == null &&
         Engine.PlayerBuster is MegaManXBusterProfile;
+    // Explicit relaxed X1 selection overrides the original clock of X1 arms.
+    // X1 arms mixed with another base family retain their reviewed native rules.
+    private bool OriginalX1ChargeRules => Engine.PlayerBuster is not MegaManXBusterProfile { UseOriginalChargeRules: false };
     internal OriginalGame? NativeChargeSoundGame => UsesX1Charge ? OriginalGame.X1 : UsesNativeCharge ? NativeChargeGame : null;
     internal X1BusterChargeControl.State X1BusterChargeState => nativeX1Charge?.Snapshot ?? default;
     internal void RestoreX1BusterCharge(X1BusterChargeControl.State state)
@@ -29,10 +32,12 @@ public partial class Player
         bool canFire = !TakingDamage && !InputLocked && !spawning && shots < Engine.PlayerBuster.MaximumShots &&
             !PreLadderClimbing && !TopLadderClimbing && !TopLadderDescending;
         // USA81:97C8 reads charged ownership(+7D), not total shots(+35).
-        // Normal pellets may coexist with charging; semi/full/wave shots freeze it.
+        // Normal pellets may coexist; strict X1 freezes for semi/full/wave shots.
+        bool originalRules = OriginalX1ChargeRules;
         var result = X1Charge.Step(PressingShot || PressedShot, HasX1ArmUpgrade, canFire && Engine.CanAllocateX1ArmPart(this),
-            frozen: shootingCharged || TakingDamage || Dying,
-            cancelled: spawning || teleporting || CrossingBossDoor, controlLocked: InputLocked, visible: Visible);
+            frozen: originalRules && shootingCharged || TakingDamage || Dying,
+            cancelled: spawning || teleporting || CrossingBossDoor, controlLocked: InputLocked, visible: Visible,
+            originalTiming: originalRules);
         charging = X1Charge.Charging;
         chargingFrameCounter = 180 - X1BusterChargeState.Countdown;
         if (result.StartSound)

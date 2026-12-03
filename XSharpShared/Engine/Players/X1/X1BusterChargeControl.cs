@@ -42,8 +42,10 @@ public sealed class X1BusterChargeControl
     /// <param name="cancelled">Native +7C / boss gate, or special-weapon charge without arms.</param>
     /// <param name="controlLocked">Native +6E gate returns after palette advancement.</param>
     /// <param name="visible">Native +0E permits the palette clock.</param>
+    /// <param name="originalTiming">False selects the engine's relaxed X1 policy:
+    /// visible/full/upgraded charge after20/80/140 counter updates. Native is30/100/178.</param>
     public Result Step(bool held, bool arms, bool canEmit = true, bool frozen = false,
-        bool cancelled = false, bool controlLocked = false, bool visible = true)
+        bool cancelled = false, bool controlLocked = false, bool visible = true, bool originalTiming = true)
     {
         if (frozen)
             return default;
@@ -85,7 +87,7 @@ public sealed class X1BusterChargeControl
                         break;
                     }
                     countdown = unchecked((byte) (countdown - 1));
-                    if (countdown != 0x96)
+                    if (countdown != (originalTiming ? 0x96 : 0xA0))
                         break;
                     phase = 4;
                     sound = startSound = true;
@@ -117,12 +119,12 @@ public sealed class X1BusterChargeControl
                     if (countdown == 0)
                         break;
                     byte before = countdown--;
-                    if (before == 0x50)
+                    if (before == (originalTiming ? 0x50 : 0x64))
                     {
                         level = timer = 2;
                         palette = 0;
                     }
-                    else if (arms && countdown == 1)
+                    else if (arms && countdown == (originalTiming ? 1 : 39))
                     {
                         level = timer = 1;
                         palette = 4;

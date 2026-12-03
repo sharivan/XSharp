@@ -1,0 +1,23 @@
+{
+  "schema": 1,
+  "kind": "buster",
+  "base": "x1-strict",
+  "name": "x1-strict",
+  "sourceGame": "X1",
+  "spritePrefix": "X1/",
+  "maximumShots": 3,
+  "minimumChargeFrames": 30,
+  "fullChargeFrames": 100,
+  "motion": {
+    "lemonInitialSubpixels": 1024,
+    "lemonAccelerationSubpixels": 64,
+    "lemonMaximumSubpixels": 1536,
+    "chargedInitialSubpixels": 1536,
+    "chargedSubpixels": 2048
+  },
+  "damage": {
+    "lemon": 1,
+    "semiCharged": 2,
+    "charged": 4
+  }
+}
