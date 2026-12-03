@@ -18,24 +18,36 @@ public sealed class MenuLayout : StageLayout
     private Keys lastKeys;
     public long Frame { get; private set; }
     public EntityOutputSystem Outputs { get; }
-    public IReadOnlyList<MenuHUD> Elements => engine.Entities.OfType<MenuHUD>()
-        .Where(e => e.LayoutName == Name && !e.MarkedToRemove).OrderBy(e => e.Order).ThenBy(e => e.Index).ToArray();
+    public IReadOnlyList<HUD> HUDs => engine.Entities.OfType<HUD>()
+        .Where(e => engine.Stage.BelongsToMenu(e, Name) && !e.MarkedToRemove)
+        .OrderBy(e => engine.Stage.HUDOrder(e)).ThenBy(e => e.Index).ToArray();
+    public IReadOnlyList<MenuHUD> Elements => HUDs.OfType<MenuHUD>().ToArray();
     internal MenuLayout(BaseEngine engine, string name, int sceneRows = 1, int sceneColumns = 1) : base(name, new InterfaceTileLayout(sceneRows, sceneColumns))
     {
         this.engine = engine;
         Active = false;
         AddLayer("background", LayoutLayerKind.Tiles, Tiles);
         AddLayer("hud", LayoutLayerKind.HUD, Tiles);
-        Outputs = new(engine, () => Frame, entity => entity is MenuHUD hud && hud.LayoutName == Name);
+        Outputs = new(engine, () => Frame, entity => engine.Stage.BelongsToMenu(entity, Name));
     }
-    public T Add<T>(object properties = null) where T : MenuHUD, new()
+    public T Add<T>(object properties = null) where T : HUD, new() => AddHUD<T>(properties);
+    /// <summary>Reuse existing HUD classes with this layout's clock and screen coordinates.</summary>
+    public T AddHUD<T>(object properties = null) where T : HUD, new()
     {
-        T element = engine.Entities.Create<T>(properties);
-        element.ApplyLevelProperty(nameof(MenuHUD.LayoutName), Name);
-        element.Spawn();
+        if (Name == "pause.native" && !typeof(NativeMenuPartHUD).IsAssignableFrom(typeof(T)))
+            throw new NotSupportedException("Native equipment batches accept native menu parts; use an authored menu layout for other HUDs.");
+        T element = null;
+        engine.WithEntityOutputs(Outputs, () =>
+        {
+            element = engine.Entities.Create<T>(properties);
+            Attach(element, element is MenuHUD menu ? menu.LayerName : "hud", element is MenuHUD ordered ? ordered.Order : 0);
+            element.Spawn();
+        });
         return element;
     }
-    internal void Advance(Keys keys) => engine.WithEntityOutputs(Outputs, () => AdvanceEntities(keys));
+    public void Attach(HUD hud, string layer = "hud", int order = 0) => engine.Stage.AttachHUD(this, hud, layer, order);
+    public void Detach(HUD hud) => engine.Stage.DetachHUD(this, hud);
+    internal void Advance(Keys keys) => engine.Stage.InterfaceTick(() => engine.WithEntityOutputs(Outputs, () => AdvanceEntities(keys)));
     private void AdvanceEntities(Keys keys)
     {
         if (!Active || !UpdatesEnabled) { lastKeys = keys; return; }
@@ -46,11 +58,11 @@ public sealed class MenuLayout : StageLayout
         Outputs.Drain();
         Keys pressed = keys & ~lastKeys;
         lastKeys = keys;
-        foreach (var element in Elements)
+        foreach (var element in HUDs)
         {
-            if (!element.Alive || !element.Enabled) continue;
+            if (!element.Alive || !engine.Stage.HUDEnabled(element) || !engine.Stage.MarkHUDUpdated(element)) continue;
             element.PreThink();
-            if (ReceivesInput) element.ReadMenuInput(keys, pressed);
+            if (ReceivesInput && element is MenuHUD menu) menu.ReadMenuInput(keys, pressed);
             element.DoFrame();
             element.PostThink();
         }
@@ -63,13 +75,13 @@ public sealed class MenuLayout : StageLayout
         if (!Active || !Visible) return;
         engine.RenderMenuLayout(this, () =>
         {
-            var elements = Elements;
+            var elements = HUDs;
             foreach (var layer in Layers)
             {
                 if (!layer.Visible) continue;
                 if (layer.Kind is LayoutLayerKind.Tiles or LayoutLayerKind.Background) layer.Tiles.Render(target);
                 foreach (var element in elements)
-                    if (element.LayerName == layer.Name && element.Alive && element.Visible && element.Enabled) element.Render(target);
+                    if (engine.Stage.BelongsToMenu(element, Name) && engine.Stage.HUDLayer(element) == layer.Name && element.Alive && element.Visible && engine.Stage.HUDEnabled(element)) element.Render(target);
             }
         });
     }

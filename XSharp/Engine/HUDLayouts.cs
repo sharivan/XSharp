@@ -16,8 +16,14 @@ namespace XSharp.Engine;
 public abstract partial class BaseEngine
 {
     private Stage liveStage;
+    internal bool IsInterfaceEntity(XSharp.Engine.Entities.Entity entity) => entity is MenuHUD || liveStage?.IsInterfaceEntity(entity) == true;
+    internal bool CanUpdateGameplayEntity(XSharp.Engine.Entities.Entity entity) => !IsInterfaceEntity(entity) && liveStage?.WasHUDUpdated(entity) != true;
+    internal long EntityLifecycleFrame(XSharp.Engine.Entities.Entity entity) => liveStage?.EntityFrame(entity) ?? FrameCounter;
+    internal XSharp.Math.Fixed.Geometry.Vector HUDScreenOrigin(HUD hud) => IsInterfaceEntity(hud) ? XSharp.Math.Fixed.Geometry.Vector.NULL_VECTOR : Camera?.LeftTop ?? XSharp.Math.Fixed.Geometry.Vector.NULL_VECTOR;
+    internal void ForgetHUDLayout(XSharp.Engine.Entities.Entity entity) => liveStage?.ForgetEntity(entity);
     public Stage Stage => liveStage ??= new Stage(this);
     private MenuLayout renderingMenuLayout;
+    internal float AnimationDrawScale => renderingMenuLayout?.ToScreen(0, 0, 1, 1).Width ?? (float) DrawScale;
     private readonly Dictionary<string, ITexture> menuImages = new(StringComparer.Ordinal);
     private bool GameplayLayerVisible(string name) => Stage.Gameplay is not { Active: false } and not { Visible: false } &&
         (Stage.Gameplay?.Layers.FirstOrDefault(layer => layer.Name == name)?.Visible ?? true);
@@ -47,25 +53,27 @@ public abstract partial class BaseEngine
         using var document = JsonDocument.Parse(definition);
         var root = document.RootElement;
         string name = root.GetProperty("name").GetString();
-        var schema = EntitySchema.Classes().Where(item => typeof(MenuHUD).IsAssignableFrom(item.Type)).ToDictionary(item => item.ClassName);
+        var schema = EntitySchema.Classes().Where(item => typeof(HUD).IsAssignableFrom(item.Type)).ToDictionary(item => item.ClassName);
         var prepared = root.GetProperty("entities").EnumerateArray().Select(item =>
         {
             string classname = item.GetProperty("classname").GetString();
             if (!schema.TryGetValue(classname, out var entity)) throw new InvalidDataException($"Unknown HUD classname '{classname}'.");
             return (Schema: entity, Values: EntitySchema.ReadProperties(entity, item.GetProperty("properties")));
         }).ToArray();
+        if (name == "pause.native" && prepared.Any(item => item.Schema.Type != typeof(NativeMenuPartHUD)))
+            throw new InvalidDataException("Use an authored menu layout for non-native HUDs.");
         if (prepared.Length > 256) throw new InvalidDataException("Too many menu entities.");
         int rows = root.TryGetProperty("sceneRows", out var rowCount) ? rowCount.GetInt32() : 1;
         int columns = root.TryGetProperty("sceneColumns", out var columnCount) ? columnCount.GetInt32() : 1;
         if (rows is < 1 or > 256 || columns is < 1 or > 256) throw new InvalidDataException("Invalid menu grid size.");
         var layout = Stage.Layouts.OfType<MenuLayout>().FirstOrDefault(value => value.Name == name) ?? Stage.CreateMenuLayout(name, rows, columns);
-        if (layout.Elements.Count != 0) throw new InvalidDataException("The menu layout is already populated.");
+        if (layout.HUDs.Count != 0) throw new InvalidDataException("The menu layout is already populated.");
         foreach (var item in prepared)
         {
             PrecacheEntityAssets(item.Schema.Type);
-            MenuHUD entity = (MenuHUD)(XSharp.Engine.Entities.Entity)Entities.Create(item.Schema.Type, null);
+            HUD entity = (HUD)(XSharp.Engine.Entities.Entity)Entities.Create(item.Schema.Type, null);
             entity.ApplyLevelProperties(item.Values);
-            entity.ApplyLevelProperty(nameof(MenuHUD.LayoutName), name);
+            layout.Attach(entity, entity is MenuHUD menu ? menu.LayerName : "hud", entity is MenuHUD ordered ? ordered.Order : 0);
             if (entity is MenuImageHUD image) PrecacheMenuImage(image.Asset);
             entity.Spawn();
         }
@@ -80,7 +88,7 @@ public abstract partial class BaseEngine
     }
     internal void InitializeMenuSpawns(string name)
     {
-        foreach (var entity in spawnedEntities.OfType<MenuHUD>().Where(hud => hud.LayoutName == name).ToArray())
+        foreach (var entity in spawnedEntities.Where(entity => Stage.BelongsToMenu(entity, name)).ToArray())
         {
             spawnedEntities.Remove(entity);
             CompleteEntitySpawn(entity);
@@ -88,7 +96,7 @@ public abstract partial class BaseEngine
     }
     internal void CleanupMenuEntities()
     {
-        foreach (var entity in removedEntities.OfType<MenuHUD>().ToArray())
+        foreach (var entity in removedEntities.Where(IsInterfaceEntity).ToArray())
         {
             removedEntities.Remove(entity);
             RemoveEntity(entity);

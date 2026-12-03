@@ -231,6 +231,7 @@ public class EntityFactory : IndexedNamedFactory<Entity>
 
     internal void Remove(Entity entity)
     {
+        BaseEngine.Engine.ForgetHUDLayout(entity);
         if (entity.CheckTouchingEntities)
             BaseEngine.Engine.partition.Remove(entity);
 

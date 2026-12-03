@@ -307,7 +307,7 @@ public class Animation : IIndexedNamedFactoryItem, IRenderable
 
         Matrix transform = Matrix.Identity;
 
-        float drawScale = (float) BaseEngine.Engine.DrawScale;
+        float drawScale = BaseEngine.Engine.AnimationDrawScale;
         transform *= Matrix.Scaling(drawScale);
 
         if (Mirrored || Sprite.MirrorAnimationFromDirection && Sprite.Direction != Sprite.DefaultDirection)

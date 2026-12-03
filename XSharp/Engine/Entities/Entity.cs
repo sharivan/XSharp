@@ -27,7 +27,7 @@ public abstract class Entity : IIndexedNamedFactoryItem
 {
     public static BaseEngine Engine => BaseEngine.Engine;
 
-    protected virtual long LifecycleFrame => Engine.FrameCounter;
+    protected virtual long LifecycleFrame => Engine.EntityLifecycleFrame(this);
     internal long LifecycleFrameNumber => LifecycleFrame;
 
     /// <summary>Stable controller phase within the ordinary entity pass; larger values run later.</summary>

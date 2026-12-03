@@ -29,10 +29,14 @@ math or add multiple simultaneous gameplay physics worlds.
 ## Entity lifecycle and clocks
 
 `MenuHUD : HUD : Sprite : Entity` opts into the interface update domain. Existing
-HUDs such as `PlayerHealthHUD` keep the gameplay update domain. Both domains use
+HUD classes such as `PlayerHealthHUD` can also be attached to a menu directly;
+they keep their original class, state and animation resources. Unbound gameplay
+HUDs retain their existing gameplay domain. Both domains use
 the same entity factory, states, `PreThink`, `Think`, `PostThink`, spawn, kill and
 cleanup mechanisms. Menu entities are excluded from gameplay controller and HUD
-passes, so they cannot receive a second update or render accidentally.
+passes, so they cannot receive a second update or render accidentally. Attached
+HUDs also ignore gameplay camera streaming bounds, including in a menu with no
+gameplay camera.
 
 Each menu layout owns a monotonic frame clock. Its entities, animation frames,
 `KillOnNextFrame` and Source-style delayed outputs continue while gameplay is
@@ -55,6 +59,42 @@ activity, local delayed outputs and local map replacements. Static tile grids,
 custom layers and their assets must be declared again by the level's loading
 callback, just like gameplay content. No fields were added to existing `Entity`,
 `Sprite` or gameplay HUD serialized state.
+
+## Reusing an existing HUD
+
+During loading, an authored menu can create a `PlayerHealthHUD` directly
+(the class is in `XSharp.Engine.Entities.HUD`):
+
+```csharp
+var menu = engine.Stage.GetMenuLayout("custom-equipment");
+var health = menu.Add<PlayerHealthHUD>(new { TargetName = "menu_health" });
+menu.Active = true;
+```
+
+`AddHUD<T>` is an equivalent explicit spelling. These APIs accept any `HUD`, not
+just `MenuHUD`. The existing health meter still reads player health/capacity,
+while its animation and lifecycle run on the menu clock. It is also available
+as the editor classname `hud_player_health` in a menu JSON definition.
+
+To move an already-created gameplay HUD, call `menu.Attach(engine.HP)`. Call
+`menu.Detach(engine.HP)` to return it to gameplay ownership. No duplicate instance
+or respawn is required. Membership is held by the stage, so no serialized fields
+are added to the original HUD classes. A change of clock preserves the remaining
+`KillOnNextFrame`/`KillOnFrame` deadline. A HUD moved between layouts or detached
+by a menu callback cannot receive a second controller update in that host tick.
+
+`menu.HUDs` lists every attached HUD; `menu.Elements` retains the convenience view
+of `MenuHUD` primitives. HUDs keep their own controller behavior: reusing a health
+meter does not convert its properties into a text/button primitive. Interface
+sprite scaling follows the logical menu canvas rather than the gameplay render
+target's scale. Layout bindings are saved in stage snapshot version 2; version 1
+snapshots remain readable. Deleted entity slots cannot transfer bindings to a
+new entity that later reuses the same index.
+
+The reserved `pause.native` layout currently accepts native component HUDs only.
+Its CPU tile/OAM batch is not a general GPU overlay surface. Use an authored menu
+layout for existing gameplay HUDs until that native composition path is extended;
+unsupported attachments are rejected before an entity is allocated.
 
 ## Native and custom pause menus
 
@@ -133,10 +173,19 @@ hiding/showing the lives entity changes/restores the composed pixels. Existing
 native screenshot/hash, clock, audio-envelope and responsive tests remain the
 regression references.
 
-The [runtime receipt](parity/hud-stage-layouts-host.json) pins the tested sources
+The [initial runtime receipt](parity/hud-stage-layouts-host.json), from commit
+`2fe1dd22`, pins the tested sources
 and the five muted host runs. The complete engine suite passed 5,520 tests with
 34 existing skips. Each native X1/X2/X3 GPU readback matched all 57,344 expected
 pixels; the authored layout also checks opaque background pixels, image bounds,
 static tile storage, local outputs, independent timing, save/load and device
 recreation. This validates the engine change against the existing native pixel
 references; it is not a new live-original gameplay parity claim.
+
+The [reusable-HUD follow-up receipt](parity/reusable-hud-layouts-host.json) records
+12 new cases and a complete 5,532-pass / 34-existing-skip engine run. Its authored
+host uses the actual `PlayerHealthHUD`, validates save/load and device recreation,
+and checks image/sprite pixel bounds at a viewport scale different from gameplay.
+All three native menu regressions still matched 57,344 GPU pixels each. These
+follow-up results supersede the initial milestone's test count, while its pinned
+source hashes remain historical evidence for commit `2fe1dd22`.

@@ -54,7 +54,7 @@ public sealed class GameLayout : StageLayout
 
 /// <summary>The live stage owns gameplay and interface layouts. It is unrelated to
 /// the source ROM's numeric stage ID exposed by CurrentStage.</summary>
-public sealed class Stage
+public sealed partial class Stage
 {
     private readonly BaseEngine engine;
     private readonly Dictionary<string, StageLayout> layouts = new(StringComparer.Ordinal);
@@ -85,7 +85,10 @@ public sealed class Stage
     internal void AdvanceInterfaces(Keys keys)
     {
         BindGameplay();
-        foreach (var layout in layouts.Values.OfType<MenuLayout>().OrderBy(layout => layout.Order).ToArray()) layout.Advance(keys);
+        InterfaceTick(() =>
+        {
+            foreach (var layout in layouts.Values.OfType<MenuLayout>().OrderBy(layout => layout.Order).ToArray()) layout.Advance(keys);
+        });
     }
     internal void RenderInterfaces(IRenderTarget target)
     {
@@ -111,19 +114,21 @@ public sealed class Stage
         foreach (var menu in layouts.Values.OfType<MenuLayout>()) menu.Outputs.Unbind();
         foreach (var grid in layouts.Values.OfType<MenuLayout>().SelectMany(layout => layout.Layers).Select(layer => layer.Tiles).Distinct()) grid.Dispose();
         layouts.Clear();
+        hudBindings.Clear();
+        updatedHUDs.Clear();
     }
     internal sealed record GameState(bool Active, bool Visible, bool UpdatesEnabled, bool ReceivesInput, int Order, Dictionary<string, bool> Layers);
-    internal sealed record Snapshot(int Version, GameState Gameplay, MenuLayout.State[] Menus);
+    internal sealed record Snapshot(int Version, GameState Gameplay, MenuLayout.State[] Menus, HUDBindingState[] HUDs = null);
     internal Snapshot Capture()
     {
         var game = Gameplay;
-        return new(1, game == null ? null : new(game.Active, game.Visible, game.UpdatesEnabled, game.ReceivesInput, game.Order,
+        return new(2, game == null ? null : new(game.Active, game.Visible, game.UpdatesEnabled, game.ReceivesInput, game.Order,
             game.Layers.ToDictionary(layer => layer.Name, layer => layer.Visible)),
-            layouts.Values.OfType<MenuLayout>().Select(layout => layout.Capture()).ToArray());
+            layouts.Values.OfType<MenuLayout>().Select(layout => layout.Capture()).ToArray(), CaptureHUDBindings());
     }
     internal void Restore(Snapshot snapshot)
     {
-        if (snapshot.Version != 1 || snapshot.Menus == null || snapshot.Menus.Select(menu => menu.Name).Distinct().Count() != snapshot.Menus.Length)
+        if (snapshot.Version is not (1 or 2) || snapshot.Menus == null || snapshot.Menus.Select(menu => menu.Name).Distinct().Count() != snapshot.Menus.Length)
             throw new System.IO.InvalidDataException("Invalid stage layout snapshot.");
         if (snapshot.Gameplay is { } state && Gameplay is { } game)
         {
@@ -132,9 +137,8 @@ public sealed class Stage
             foreach (var layer in game.Layers) if (state.Layers.TryGetValue(layer.Name, out bool visible)) layer.Visible = visible;
         }
         foreach (var menu in snapshot.Menus)
-        {
-            var layout = layouts.TryGetValue(menu.Name, out var existing) ? (MenuLayout)existing : CreateMenuLayout(menu.Name, menu.SceneRows, menu.SceneColumns);
-            layout.Restore(menu);
-        }
+            if (!layouts.ContainsKey(menu.Name)) CreateMenuLayout(menu.Name, menu.SceneRows, menu.SceneColumns);
+        RestoreHUDBindings(snapshot.HUDs ?? []);
+        foreach (var menu in snapshot.Menus) GetMenuLayout(menu.Name).Restore(menu);
     }
 }

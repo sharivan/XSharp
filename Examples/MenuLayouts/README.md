@@ -15,3 +15,9 @@ A game controller can stop gameplay independently through
 
 For the full API, spatial hierarchy and current compatibility boundaries, see
 [stage-layouts.md](../../docs/stage-layouts.md).
+
+Existing HUD classes can be reused without deriving from `MenuHUD`, for example
+`menu.Add<PlayerHealthHUD>(new { TargetName = "menu_health" })`. A gameplay HUD
+already present in the stage can be moved with `menu.Attach(engine.HP)` and
+returned with `menu.Detach(engine.HP)`. `menu.HUDs` includes these reused HUDs.
+The reserved native equipment batch remains limited to its native component HUDs.

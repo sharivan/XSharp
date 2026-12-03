@@ -1,0 +1,128 @@
+{
+  "version": 1,
+  "recordedUtc": "2026-12-03T00:15:41.994489+00:00",
+  "parentCommit": "2fe1dd22b15ca4383cae9031b52113eee021ce22",
+  "scope": "Reusable HUD ownership, menu clocks, snapshot compatibility and layout-scale rendering; no new original-ROM runtime investigation.",
+  "hashPolicy": "UTF-8 text without BOM, universal LF newlines. Screenshot binaries use exact bytes.",
+  "sourceSha256": {
+    "XSharp/Engine/Stages/StageHUDBindings.cs": "DF3D5BD2A3A2385B7224D2C79F4ECF4EE5D76CF07F5C46DCE356CE150C120C3A",
+    "XSharp/Engine/Stages/MenuLayout.cs": "9E7E173476B503E0D22638EF644518A617E912B5152FEBBF5FC5A21BB877A074",
+    "XSharp/Engine/Stages/Stage.cs": "7798BBD7059C2474FCC7156706003B0B55C6AF3B264D6BCDCADB081B0780F4C1",
+    "XSharp/Engine/HUDLayouts.cs": "2E38D37E5DE877DB612AB33B6143ECEDA3F9A272DB1E568B397061089C810A97",
+    "XSharp/Engine/Entities/HUD/HUD.cs": "67790FFD865CC5517BD4EFE3C6777A2CABCB3CAD7B600E6854DAA50B108E88A0",
+    "XSharp/Engine/Entities/HUD/PlayerHealthHUD.cs": "405C4CD633DD01837EA628B16EE8781460C4CF215101892F4852A574EF1B6F28",
+    "XSharp/Engine/Graphics/Animation.cs": "C2640AA79B5860DB0C6992EB66AF80750DDE0EC15C32C4626FF9B277E1ACEFF5",
+    "XSharp.Tests/ReusableHUDLayoutTests.cs": "6469CF34CB07F4EAECF097237A2C81C06B51D50FB4E6B0FBD56BEB0842255046",
+    "tests/XSharp.LevelSmoke/HUDLayoutSmoke.cs": "5800BA414F6DBD8D074BFC275116F7CEAF8AD68F4D3339CA5126EA62D79709B9"
+  },
+  "engineTests": {
+    "passed": 5532,
+    "skippedExisting": 34,
+    "failed": 0,
+    "newReusableHudCases": 12,
+    "trx": "XSharp.Tests/TestResults/reusable-hud-layouts-full.trx"
+  },
+  "hosts": [
+    {
+      "case": "authored",
+      "result": {
+        "hudLayout": true,
+        "entityCount": 6,
+        "reusedPlayerHealthHUD": true,
+        "typedDefinition": true,
+        "backgroundImagePrecached": true,
+        "animatedSprite": true,
+        "sharedTileHierarchy": true,
+        "localOutputs": true,
+        "independentClock": true,
+        "frozenGameplayRng": true,
+        "saveLoad": true,
+        "deviceReset": true,
+        "backgroundPixelChecked": true,
+        "imageBoundsChecked": true,
+        "spriteBoundsChecked": true,
+        "muted": true
+      },
+      "screenshotSha256": "567A90E5B2C946044E29BB2D97B8874A6B3F04738C2AF98D1F53A936C385EB8A"
+    },
+    {
+      "case": "X1",
+      "result": {
+        "nativePause": "X1",
+        "stage": "X2",
+        "precached": true,
+        "openingClock": true,
+        "closingClock": true,
+        "transitionSaveLoad": true,
+        "unpauseHistory": true,
+        "extensionPages": false,
+        "saveLoad": true,
+        "transferSaveLoad": true,
+        "deviceReset": true,
+        "reserveUsesMenuProfile": true,
+        "simulationFrozen": true,
+        "selectionCommittedOnClose": true,
+        "gpuPixelsCompared": 57344
+      },
+      "screenshotSha256": "BFB5EEC8752F7E0460C83AE4048BCC0982415A1E45D2B4DF3A8F9BE0C9009967"
+    },
+    {
+      "case": "X2",
+      "result": {
+        "nativePause": "X2",
+        "stage": "X2",
+        "precached": true,
+        "openingClock": true,
+        "closingClock": true,
+        "transitionSaveLoad": true,
+        "unpauseHistory": true,
+        "extensionPages": false,
+        "saveLoad": true,
+        "transferSaveLoad": true,
+        "deviceReset": true,
+        "reserveUsesMenuProfile": true,
+        "simulationFrozen": true,
+        "selectionCommittedOnClose": true,
+        "gpuPixelsCompared": 57344
+      },
+      "screenshotSha256": "6C82B122EE3004E1006B2575E172ED98CAC7AB50EA8EC48273795150C452DE2A"
+    },
+    {
+      "case": "X3",
+      "result": {
+        "nativePause": "X3",
+        "stage": "X2",
+        "precached": true,
+        "openingClock": true,
+        "closingClock": true,
+        "transitionSaveLoad": true,
+        "unpauseHistory": true,
+        "extensionPages": true,
+        "saveLoad": true,
+        "transferSaveLoad": true,
+        "deviceReset": true,
+        "reserveUsesMenuProfile": true,
+        "simulationFrozen": true,
+        "selectionCommittedOnClose": true,
+        "gpuPixelsCompared": 57344
+      },
+      "screenshotSha256": "A294F81C2E461C9E0C152B7E886940CB5291086375231DE5D09FFFAAF8A8E9D1"
+    }
+  ],
+  "reproduction": {
+    "project": "tests/XSharp.LevelSmoke/XSharp.LevelSmoke.csproj",
+    "level": "XSharp.LevelSandbox/Assets/Levels/X2/02.xlevel",
+    "checkpoint": 0,
+    "flags": [
+      "--hud-layout",
+      "--native-pause-x1",
+      "--native-pause-x2",
+      "--native-pause-x3"
+    ],
+    "notes": "Run separately with X1/X2/X3 asset packages, a prepared content root and --capture. Hosts mute NAudio."
+  },
+  "limitations": [
+    "The native equipment CPU batch accepts native component HUDs; arbitrary gameplay HUDs belong in authored MenuLayouts until native GPU overlay composition is added.",
+    "Gameplay extra-layer dispatch and entity-authored native extension pages remain subsequent integration work."
+  ]
+}

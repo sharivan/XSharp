@@ -2039,7 +2039,7 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
     internal void NotifyCameraUpdated()
     {
         // A stable snapshot permits observers to allocate the following update's actors.
-        foreach (var observer in aliveEntities.OfType<ICameraUpdateObserver>().ToArray())
+        foreach (var observer in aliveEntities.Where(CanUpdateGameplayEntity).OfType<ICameraUpdateObserver>().ToArray())
             observer.OnCameraUpdated();
     }
 
@@ -2054,14 +2054,14 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
         if (!(UpdatePlayerWeaponsAfterPlayer || UpdatePlayerPhysicsBeforeActors) || Player == null || !CanUpdate(Player))
         {
             foreach (var entity in aliveEntities.OrderBy(entity => entity.ControllerPriority))
-                if (entity is not MenuHUD && entity != Camera && !entity.UpdateAfterCamera && CanUpdate(entity))
+                if (CanUpdateGameplayEntity(entity) && entity != Camera && !entity.UpdateAfterCamera && CanUpdate(entity))
                     entity.DoFrame();
             InitializeLateSpawns(CanUpdate);
             return;
         }
 
         // X2's player creates shots before the $10D8 dispatcher and enemy collision pass in this same update.
-        var playerObservers = aliveEntities.OfType<IPlayerUpdateObserver>().ToArray();
+        var playerObservers = aliveEntities.Where(CanUpdateGameplayEntity).OfType<IPlayerUpdateObserver>().ToArray();
         foreach (var observer in playerObservers)
             observer.BeforePlayerUpdate(Player);
         Player.DoFrame();
@@ -2089,7 +2089,7 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
                 }
             }
         foreach (var entity in aliveEntities.OrderBy(entity => entity.ControllerPriority))
-            if (entity is not MenuHUD && entity != Player && entity != Camera && !IsPlayerWeapon(entity) && !entity.UpdateAfterCamera && CanUpdate(entity))
+            if (CanUpdateGameplayEntity(entity) && entity != Player && entity != Camera && !IsPlayerWeapon(entity) && !entity.UpdateAfterCamera && CanUpdate(entity))
                 entity.DoFrame();
         InitializeLateSpawns(CanUpdate);
     }
@@ -2099,7 +2099,7 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
     {
         bool CanUpdate(Entity entity) => !spritesFrozen || entity is not Sprite || freezingSpriteExceptions.Contains(entity);
         foreach (var entity in aliveEntities.OrderBy(entity => entity.ControllerPriority))
-            if (entity is not MenuHUD && entity != Player && entity != Camera && entity.UpdateAfterCamera && CanUpdate(entity))
+            if (CanUpdateGameplayEntity(entity) && entity != Player && entity != Camera && entity.UpdateAfterCamera && CanUpdate(entity))
                 entity.DoFrame();
         InitializeLateSpawns(CanUpdate, afterCamera: true);
     }
@@ -2108,7 +2108,7 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
     {
         // Snapshot first: an initializer may request another spawn, which must
         // wait for the next update rather than recursively extending this phase.
-        foreach (var entity in spawnedEntities.Where(entity => entity.InitializeInCurrentUpdate && entity.UpdateAfterCamera == afterCamera &&
+        foreach (var entity in spawnedEntities.Where(entity => !IsInterfaceEntity(entity) && entity.InitializeInCurrentUpdate && entity.UpdateAfterCamera == afterCamera &&
             !entity.MarkedToRemove && canUpdate(entity)).ToArray())
         {
             spawnedEntities.Remove(entity);
@@ -2237,8 +2237,8 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
         if (!loadingLevel)
         {
             foreach (var added in spawnedEntities)
-                if (added is not MenuHUD) CompleteEntitySpawn(added);
-            var pendingMenus = spawnedEntities.OfType<MenuHUD>().ToArray();
+                if (!IsInterfaceEntity(added)) CompleteEntitySpawn(added);
+            var pendingMenus = spawnedEntities.Where(IsInterfaceEntity).ToArray();
             spawnedEntities.Clear();
             foreach (var pendingMenu in pendingMenus) spawnedEntities.Add(pendingMenu);
 
@@ -2265,7 +2265,7 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
                     {
                         if (entity is not Sprite sprite || freezingSpriteExceptions.Contains(sprite))
                         {
-                            if (entity is not MenuHUD && entity != Camera)
+                            if (CanUpdateGameplayEntity(entity) && entity != Camera)
                                 entity.PreThink();
                         }
                     }
@@ -2279,7 +2279,7 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
                 {
                     foreach (var entity in aliveEntities)
                     {
-                        if (entity is not MenuHUD && entity != Camera)
+                        if (CanUpdateGameplayEntity(entity) && entity != Camera)
                             entity.PreThink();
                     }
 
@@ -3177,7 +3177,7 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
             for (int i = layer.Count - 1; i >= 0; i--)
             {
                 var hud = layer[i];
-                if (hud is not MenuHUD && GameplayLayerVisible("hud")) hud.Render(this);
+                if (!IsInterfaceEntity(hud) && GameplayLayerVisible("hud")) hud.Render(this);
             }
         }
 
@@ -3200,7 +3200,7 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
                 {
                     foreach (var entity in aliveEntities)
                     {
-                        if (entity is not MenuHUD && entity != Camera && !entity.UpdateAfterCamera && (entity is not Sprite sprite || freezingSpriteExceptions.Contains(sprite)) && (entity is not HUD hud || freezingSpriteExceptions.Contains(hud)))
+                        if (CanUpdateGameplayEntity(entity) && entity != Camera && !entity.UpdateAfterCamera && (entity is not Sprite sprite || freezingSpriteExceptions.Contains(sprite)) && (entity is not HUD hud || freezingSpriteExceptions.Contains(hud)))
                             CompleteEntityPostThink(entity);
                     }
                 }
@@ -3225,7 +3225,7 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
             {
                 NotifyCameraUpdated();
                 AdvanceAfterCameraControllers(FreezingSprites);
-                foreach (var entity in aliveEntities.Where(entity => entity is not MenuHUD && entity.UpdateAfterCamera && entity != Camera && entity is not HUD).ToArray())
+                foreach (var entity in aliveEntities.Where(entity => !IsInterfaceEntity(entity) && entity.UpdateAfterCamera && entity != Camera && entity is not HUD).ToArray())
                     if (!FreezingSprites || entity is not Sprite sprite || freezingSpriteExceptions.Contains(sprite))
                         CompleteEntityPostThink(entity);
             }
@@ -3233,7 +3233,7 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
             foreach (var layer in huds)
             {
                 foreach (var hud in layer)
-                    if (hud is not MenuHUD) hud.PostThink();
+                    if (CanUpdateGameplayEntity(hud)) hud.PostThink();
             }
         }
 
@@ -4495,7 +4495,7 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
         // An optional policy may retain different effective bounds. Notify equal
         // requests too, and retain this request while observers publish their state.
         if (aliveEntities is not null)
-            foreach (var observer in aliveEntities.OfType<ICameraConstraintRequestObserver>().ToArray())
+            foreach (var observer in aliveEntities.Where(CanUpdateGameplayEntity).OfType<ICameraConstraintRequestObserver>().ToArray())
                 observer.OnCameraConstraintsRequested(requested);
     }
 

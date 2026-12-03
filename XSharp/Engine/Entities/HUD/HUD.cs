@@ -10,7 +10,7 @@ public abstract class HUD : Sprite
         set;
     }
 
-    protected virtual Vector ScreenOrigin => Engine.Camera?.LeftTop ?? Vector.NULL_VECTOR;
+    protected virtual Vector ScreenOrigin => Engine.HUDScreenOrigin(this);
 
     protected HUD()
     {
@@ -25,10 +25,20 @@ public abstract class HUD : Sprite
         Static = true;
     }
 
+    // Interface HUDs live in layout coordinates, not in the gameplay camera's
+    // streaming area. Their layout controls visibility and lifetime explicitly.
+    public override bool IsOffscreen(VectorKind kind) => !Engine.IsInterfaceEntity(this) && base.IsOffscreen(kind);
+    public override bool IsOffscreen(BoxKind kind) => !Engine.IsInterfaceEntity(this) && base.IsOffscreen(kind);
+    public override bool IsInLiveArea(VectorKind kind) => Engine.IsInterfaceEntity(this) || base.IsInLiveArea(kind);
+    public override bool IsInLiveArea(BoxKind kind) => Engine.IsInterfaceEntity(this) || base.IsInLiveArea(kind);
+
+    internal void RefreshScreenOrigin() => Origin = ScreenOrigin + Offset;
+
     protected override void OnPostThink()
     {
         base.OnPostThink();
+        if (Engine.Paused && Engine.IsInterfaceEntity(this) && Alive && !MarkedToRemove) OnPostRender();
 
-        Origin = ScreenOrigin + Offset;
+        RefreshScreenOrigin();
     }
 }

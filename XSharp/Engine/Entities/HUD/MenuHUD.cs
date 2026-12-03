@@ -28,18 +28,7 @@ public abstract class MenuHUD : HUD
         KillOnOffscreen = false;
         SpawnOnNear = false;
     }
-    protected override void OnPostThink()
-    {
-        base.OnPostThink();
-        // Sprite's ordinary post phase stops during gameplay pause. Interface
-        // animations have their own clock and must advance exactly once here.
-        if (Engine.Paused && Alive && !MarkedToRemove) OnPostRender();
-    }
     protected override void DoPhysics() { }
-    public override bool IsOffscreen(VectorKind kind) => false;
-    public override bool IsOffscreen(BoxKind kind) => false;
-    public override bool IsInLiveArea(VectorKind kind) => true;
-    public override bool IsInLiveArea(BoxKind kind) => true;
 }
 
 /// <summary>One native semantic component. It submits tile/OAM operations into the
