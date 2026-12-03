@@ -35,7 +35,40 @@ X1 and X3 share only the counter arithmetic whose source branches match:
 `ArmorCapsulePulseClock`. Existing X3 serialized fields and nested public state
 types are retained, along with its game-specific palette bases and outer clock.
 No renderer, audio device, entity or ROM is needed to advance the new component.
-The host must execute its boundary requests and own the actual scene.
+`X1CapsulePlayerScene.BeginAcquisition` now hosts those boundary requests. The
+admitting world body still owns contacts, emergence, solids and camera control.
+
+The scene reserves each particle before consuming its X-position RNG and
+queues the prepared child for its own velocity initialization. It applies the
+native palette clock, creates both upgrade overlays, requests action38 and the
+forehead crystal, then supplies the stage's forced input bytes to the player
+pass. The incoming overlay grants the part at its existing source marker;
+capture and outgoing presentation grant nothing. End-beam releases player
+palette ownership, and completion restores the prior input and temporary
+invincibility flags independently of persistent GodMode. Releasing an aborted
+scene kills its pending overlay so it cannot grant a late reward.
+
+Only ordinary stages2/4/5/8 are admitted by this entry point. Unsupported
+programs and repeated starts fail before changing the player or active state.
+The method takes a semantic stage binding and body origin, rather than packed
+native entity fields. Hadouken's distinct acquisition program remains pending.
+
+```powershell
+XSharp.LevelSmoke.exe --penguin 0 --x1-capsule-acquisition --content-root=<host-output> --asset-package=<X1-assets>
+```
+
+The muted DX9 acquisition smoke completes all four ordinary programs in their
+source-controlled525/821/645/663 updates, for2654 logical updates total. It
+observes beam pulses, incoming/outgoing overlays, marker-bound part ownership,
+celebration/crystal and stage-specific walkouts. Full engine binary snapshots
+at charge, overlay and celebration checkpoints preserve player/child state and
+RNG continuation. A separate interruption after incoming-overlay creation
+produces no late reward. Input and temporary immunity flags restore while
+persistent GodMode stays enabled. Cache counts remain unchanged, and only the
+optional X1 package is mounted; gameplay reads no ROM. These are hosted
+component tests on a Penguin fixture, not original capsule-room frame parity.
+The placed body, native terrain solids/emergence, camera and admission still
+need integration before enabling those capsules in imported levels.
 
 ### Native beam particles
 

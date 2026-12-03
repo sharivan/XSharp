@@ -1,4 +1,7 @@
+using System;
+using System.Collections.Generic;
 using XSharp.Engine.Content;
+using XSharp.Engine.Games;
 using XSharp.Engine.Entities.Effects;
 using XSharp.Engine.Graphics;
 using XSharp.Engine.Players;
@@ -8,8 +11,9 @@ using XSharp.Math.Fixed.Geometry;
 namespace XSharp.Engine.Entities.Objects;
 
 /// <summary>Player-pass bridge for X1 capsule scenes. The enclosing body owns
-/// contacts, camera, acquisition clocks and reward; this component owns native
-/// wait/action38, prepared poses and forced walkout input. No inventory is granted.</summary>
+/// contacts and camera; this component hosts native wait/action38, optional
+/// acquisition clocks, beam/upgrade children and forced walkout input. The
+/// incoming overlay commits inventory only at its native reward marker.</summary>
 public sealed class X1CapsulePlayerScene : Entity, IPlayerControlSource, IPlayerPoseEffect, IPlayerInputEffect, IPlayerPaletteEffect
 {
     [Precache]
@@ -19,6 +23,7 @@ public sealed class X1CapsulePlayerScene : Entity, IPlayerControlSource, IPlayer
         X1CapsulePresentation.PrecachePlayer(Engine);
         Engine.PrecacheEntityAssets<X1CapsuleCrystalEffect>();
         Engine.PrecacheEntityAssets<X1ArmorCapsuleParticleEffect>();
+        Engine.PrecacheEntityAssets<X1ArmorCapsuleOverlayEffect>();
         Engine.PrecacheNativeSoundContext(OriginalGame.X1);
     }
     public enum ScenePhase { Waiting, AcquisitionWait, Celebration, Walkout, Released }
@@ -27,6 +32,11 @@ public sealed class X1CapsulePlayerScene : Entity, IPlayerControlSource, IPlayer
     private X1PlayerWaitControl wait;
     private X1CapsulePlayerAnimation celebration;
     private X1CapsulePaletteControl palette;
+    private X1ArmorCapsuleAcquisitionControl acquisition;
+    private EntityReference<X1ArmorCapsuleOverlayEffect> overlay;
+    private Vector beamOrigin;
+    private Direction beamDirection;
+    private int beamLayer;
     private bool owned, savedInputLocked, savedInvincible;
     private Keys forcedHeld, forcedPressed;
     public Player PlayerOwner { get => owner; set => owner = Engine.Entities.GetReferenceTo(value); }
@@ -34,6 +44,7 @@ public sealed class X1CapsulePlayerScene : Entity, IPlayerControlSource, IPlayer
     public X1PlayerWaitControl.State? WaitState => wait?.Snapshot;
     public X1CapsulePlayerAnimation.State? CelebrationState => celebration?.Snapshot;
     public X1CapsulePaletteControl.State? PaletteState => palette?.Snapshot;
+    public X1ArmorCapsuleAcquisitionControl.State? AcquisitionState => acquisition?.Snapshot;
     public void ApplyPaletteResource(ushort resource) => palette?.Apply(resource);
     public void RestorePlayerPalette() => palette?.RestorePlayerPalette();
     public string GetPlayerPaletteName(Player player) => owned && ReferenceEquals(player, owner?.Target) &&
@@ -48,7 +59,8 @@ public sealed class X1CapsulePlayerScene : Entity, IPlayerControlSource, IPlayer
         if (player == null) { Kill(); return; }
         savedInputLocked = player.InputLocked; savedInvincible = player.Invincible; owned = true;
         player.InputLocked = player.Invincible = true; player.CancelBusterCharge();
-        wait = new(); celebration = null; palette = new(); Phase = ScenePhase.Waiting;
+        wait = new(); celebration = null; palette = new(); acquisition = null; overlay = null;
+        Phase = ScenePhase.Waiting;
     }
     /// <summary>87:CCD4 replaces the integer X word and keeps its subpixel.
     /// Capture requests action1E again; it does not freeze the last airborne pose.</summary>
@@ -64,6 +76,18 @@ public sealed class X1CapsulePlayerScene : Entity, IPlayerControlSource, IPlayer
         if (!owned) return;
         wait?.Cancel(); celebration = new(); Phase = ScenePhase.Celebration;
     }
+    /// <summary>The admitting body invokes this after the native inner contact.
+    /// Capture retains X's fraction and vertical motion. Body position supplies
+    /// particle origins; child initialization consumes its own RNG later.</summary>
+    public void BeginAcquisition(int stage, Vector bodyOrigin, Direction direction = Direction.RIGHT, int layer = 0)
+    {
+        if (!owned) throw new InvalidOperationException("The capsule scene does not own a player.");
+        if (acquisition?.Active == true) throw new InvalidOperationException("Capsule acquisition is already active.");
+        var next = new X1ArmorCapsuleAcquisitionControl(stage);
+        CaptureAt(bodyOrigin.X);
+        beamOrigin = bodyOrigin.RoundToFloor(); beamDirection = direction; beamLayer = layer;
+        acquisition = next;
+    }
     public void BeginWalkout()
     {
         if (!owned) return;
@@ -74,6 +98,7 @@ public sealed class X1CapsulePlayerScene : Entity, IPlayerControlSource, IPlayer
     { if (Phase == ScenePhase.Walkout) { forcedHeld = held; forcedPressed = pressed; } }
     public void Release()
     {
+        overlay?.Target?.Kill();
         if (owned && PlayerOwner is { } player)
         { player.InputLocked = savedInputLocked; player.Invincible = savedInvincible; }
         owned = false; wait?.Cancel(); celebration = null; palette?.RestorePlayerPalette(); Phase = ScenePhase.Released;
@@ -83,6 +108,49 @@ public sealed class X1CapsulePlayerScene : Entity, IPlayerControlSource, IPlayer
     {
         base.OnThink();
         if (owned && (PlayerOwner == null || !PlayerOwner.Alive || PlayerOwner.MarkedToRemove || PlayerOwner.Dying)) Kill();
+        if (owned && !MarkedToRemove && !Engine.Paused && acquisition?.Active == true) AdvanceAcquisition();
+    }
+    private void AdvanceAcquisition()
+    {
+        var reserved = new List<X1ArmorCapsuleParticleEffect>(4);
+        bool Allocate()
+        {
+            if (!Engine.Entities.TryCreate<X1ArmorCapsuleParticleEffect>(out var child, new { SceneOwner = this })) return false;
+            reserved.Add(child.Target); return true;
+        }
+        var step = acquisition.Advance(Allocate, Engine.RNG.NextValue);
+        for (int i = 0; i < step.Particles.Count; i++)
+        {
+            var data = step.Particles[i]; var child = reserved[i];
+            child.Origin = beamOrigin + new Vector(data.OffsetX, data.OffsetY);
+            child.GrowthStage = data.GrowthStage; child.Direction = beamDirection; child.Layer = beamLayer;
+            child.Spawn();
+        }
+        if (step.PaletteResource is { } resource) ApplyPaletteResource(resource);
+        if (step.SoundCommand is { } sound)
+            Engine.PlayNativeSound(OriginalGame.X1, sound, "Armor capsule acquisition", GetType().FullName);
+        switch (step.Boundary)
+        {
+            case X1ArmorCapsuleAcquisitionControl.Boundary.EndBeam: RestorePlayerPalette(); break;
+            case X1ArmorCapsuleAcquisitionControl.Boundary.CreateIncomingOverlay: CreateOverlay(false); break;
+            case X1ArmorCapsuleAcquisitionControl.Boundary.CreateOutgoingOverlay: CreateOverlay(true); break;
+            case X1ArmorCapsuleAcquisitionControl.Boundary.RequestExitPose: RequestCelebration(); break;
+            case X1ArmorCapsuleAcquisitionControl.Boundary.BeginWalkout: BeginWalkout(); break;
+            case X1ArmorCapsuleAcquisitionControl.Boundary.Complete: Release(); break;
+        }
+        if (step.ForcedHeld is { } held) SetWalkoutInput(held, step.Pressed);
+    }
+    private void CreateOverlay(bool outbound)
+    {
+        var reward = acquisition.Part switch
+        {
+            ArmorParts.Helmet => X1CapsuleReward.Helmet, ArmorParts.Arms => X1CapsuleReward.Arms,
+            ArmorParts.Body => X1CapsuleReward.Body, ArmorParts.Legs => X1CapsuleReward.Legs,
+            _ => throw new InvalidOperationException("Unreviewed X1 capsule reward.")
+        };
+        if (Engine.Entities.TryCreate<X1ArmorCapsuleOverlayEffect>(out var child,
+            new { PlayerOwner, Reward = reward, Outbound = outbound }))
+        { overlay = child; child.Target.Spawn(); }
     }
     public bool ControlsPlayer(Player player) => owned && ReferenceEquals(player, owner?.Target) &&
         (wait?.Active == true || Phase == ScenePhase.Celebration && celebration?.Snapshot.Finished == false);
