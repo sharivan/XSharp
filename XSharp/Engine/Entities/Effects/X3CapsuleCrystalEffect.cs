@@ -12,11 +12,11 @@ public sealed class X3CapsuleCrystalEffect : SpriteEffect
     [Precache]
     internal new static void Precache()
     { X3CapsulePalettes.Precache(Engine); X3CapsulePresentation.PrecacheCrystal(Engine); }
-    private EntityReference<ArmorCapsuleX3> capsuleOwner;
+    private EntityReference<ArmorCapsule> capsuleOwner;
     private X3CapsulePlayerAnimation control;
     private long initializedFrame;
     private Direction sampledDirection;
-    public ArmorCapsuleX3 CapsuleOwner { get => capsuleOwner; set => capsuleOwner = Engine.Entities.GetReferenceTo(value); }
+    public ArmorCapsule CapsuleOwner { get => capsuleOwner; set => capsuleOwner = Engine.Entities.GetReferenceTo(value); }
     public X3CapsulePlayerAnimation.State? ControlState => control?.Snapshot;
     public override bool InitializeInCurrentUpdate => true;
     protected override void OnCreate()

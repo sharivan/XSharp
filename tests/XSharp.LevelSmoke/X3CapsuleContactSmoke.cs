@@ -24,7 +24,7 @@ internal static class X3CapsuleContactSmoke
             player.NoClip = false; player.InputLocked = false; player.Invincible = true;
             player.Origin = origin + new Vector(leftOfCapsule ? -37 : 37, -50);
             player.StopMoving(); player.State = PlayerState.FALL;
-            var capsule = engine.Entities.Create<ArmorCapsuleX3>(new
+            var capsule = engine.Entities.Create<ArmorCapsule>(new
             { Origin = origin, Sequence = X3CapsuleSequence.Legs, KillOnOffscreen = false }).Target;
             capsule.Spawn(); input(Keys.NONE);
             for (int tick = 0; tick < 3; tick++) BaseEngine.RunSingleFrame();
@@ -62,7 +62,7 @@ internal static class X3CapsuleContactSmoke
             snapshot.Position = 0;
             using (var reader = new BinaryReader(snapshot, System.Text.Encoding.UTF8, true)) engine.Deserialize(reader);
             player = engine.Player;
-            capsule = engine.Entities.OfType<ArmorCapsuleX3>().Single(e => e.Index == index);
+            capsule = engine.Entities.OfType<ArmorCapsule>().Single(e => e.Index == index);
             Require(initial == Observe(), "Solid-controller contact changed while restoring the engine state.");
             for (int tick = 0; tick < 10; tick++) BaseEngine.RunSingleFrame();
             Require(expected == Observe() && rng == engine.RNG.Value, "Object-contact wall jump diverged after restore.");

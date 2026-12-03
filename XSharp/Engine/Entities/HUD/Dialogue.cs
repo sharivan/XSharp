@@ -1,0 +1,113 @@
+using System;
+using System.Globalization;
+using System.Linq;
+using XSharp.Dialogs;
+using XSharp.Engine.Graphics;
+using XSharp.Engine.Players;
+using XSharp.Graphics;
+using XSharp.Math.Fixed.Geometry;
+using XSharp.Math.Geometry;
+using RectangleF = XSharp.Math.Geometry.RectangleF;
+
+namespace XSharp.Engine.Entities.HUD;
+
+/// <summary>Reusable entity-driven dialogue. Text and File are mutually
+/// exclusive; all translations/images/glyphs must be declared during precache.</summary>
+[Entity("hud_dialogue")]
+[ExplicitAssetDependencies]
+public sealed class Dialogue : HUD, IX1CapsuleDialogueSignals, IX3CapsuleDialogueSignals
+{
+    [Precache] internal static void Precache() { }
+    private DialogueDocument document;
+    private Keys previousKeys;
+    private int revealCounter;
+    public string Text { get; set; }
+    public string File { get; set; }
+    public bool StartSilent { get; set; } = true;
+    public int FramesPerCharacter { get; set; } = 2;
+    public Box PanelBounds { get; set; }
+    public string SelectedLanguage { get; private set; }
+    public int PageIndex { get; private set; }
+    public int VisibleCharacters { get; private set; }
+    public bool Active { get; private set; }
+    public bool ContinuationPending { get; set; }
+    X1ArmorCapsuleHologramControl.Dialogue IX1CapsuleDialogueSignals.DialogueSignals =>
+        new(Active, Active, (byte)(VisibleCharacters & 1), Active && VisibleCharacters < Characters);
+    X3ArmorCapsuleHologramControl.Dialogue IX3CapsuleDialogueSignals.DialogueSignals =>
+        new(Active, Active, (byte)(VisibleCharacters & 1), Active && VisibleCharacters < Characters, ContinuationPending);
+    public int PageCount => document?.Pages.Length ?? 0;
+    [Output("OnOpened")] public event EntityEvent Opened;
+    [Output("OnPageChanged")] public event EntityEvent PageChanged;
+    [Output("OnClosed")] public event EntityEvent Closed;
+    protected override void OnCreateResources() { }
+    protected override void OnCreate()
+    { base.OnCreate(); SpawnOnNear = Respawnable = KillOnOffscreen = false; }
+    protected override void OnSpawn()
+    { base.OnSpawn(); Visible = false; if (!StartSilent) Show(); }
+    [Input("Show")]
+    public void Show()
+    {
+        var selected = Engine.ResolvePreparedDialogue(Text, File);
+        SelectedLanguage = selected.Language; document = selected.Document;
+        PageIndex = VisibleCharacters = revealCounter = 0; Active = Visible = true;
+        previousKeys = Engine.Player?.PhysicalKeys ?? Keys.NONE;
+        Opened?.Invoke(this); PageChanged?.Invoke(this);
+    }
+    private int Characters => document?.Pages[PageIndex].Blocks.Where(b => b.Kind != DialogueBlockKind.Image)
+        .Sum(b => StringInfo.ParseCombiningCharacters(b.Text).Length) ?? 0;
+    [Input("Next")]
+    public void Next()
+    {
+        if (!Active) return;
+        if (VisibleCharacters < Characters) { VisibleCharacters = Characters; return; }
+        if (++PageIndex >= document.Pages.Length) { Close(); return; }
+        VisibleCharacters = revealCounter = 0; PageChanged?.Invoke(this);
+    }
+    [Input("Close")]
+    public void Close()
+    { if (!Active) return; Active = Visible = ContinuationPending = false; Closed?.Invoke(this); }
+    protected override void OnThink()
+    {
+        base.OnThink(); if (!Active || Engine.Paused) return;
+        if (FramesPerCharacter <= 0) VisibleCharacters = Characters;
+        else if (++revealCounter >= FramesPerCharacter)
+        { revealCounter = 0; VisibleCharacters = System.Math.Min(Characters, VisibleCharacters + 1); }
+        var keys = Engine.Player?.PhysicalKeys ?? Keys.NONE;
+        if (((keys & ~previousKeys) & (Keys.START | Keys.JUMP | Keys.SHOT)) != 0) Next();
+        previousKeys = keys;
+    }
+    public override void Render(IRenderTarget target)
+    {
+        if (!Alive || MarkedToRemove || !Active || !Visible) return;
+        float width = (float)Engine.StageSize.X, height = (float)Engine.StageSize.Y;
+        var box = PanelBounds.Width > 0 && PanelBounds.Height > 0 ? PanelBounds :
+            new Box(width * .1, height * .55, width * .8, height * .35);
+        var screenBox = new RectangleF((float)box.Left, (float)box.Top, (float)box.Width, (float)box.Height);
+        Engine.FillRectangle(screenBox, Color.Black); Engine.DrawRectangle(screenBox, 2, Color.White);
+        float left = (float)box.Left + 12, y = (float)box.Top + 10, available = (float)box.Width - 24;
+        var page = document.Pages[PageIndex]; int remaining = VisibleCharacters;
+        foreach (var image in page.Blocks.Where(b => b.Kind == DialogueBlockKind.Image))
+        {
+            var texture = Engine.DialogueImage(image.Asset);
+            float imageWidth = System.Math.Min(80, available / 3), imageHeight = imageWidth * texture.Height / texture.Width;
+            Engine.DrawTexture(new Box(left, y, imageWidth, imageHeight), texture);
+            left += imageWidth + 12; available -= imageWidth + 12;
+        }
+        foreach (var block in page.Blocks.Where(b => b.Kind != DialogueBlockKind.Image))
+        {
+            int[] characters = StringInfo.ParseCombiningCharacters(block.Text);
+            int count = System.Math.Min(remaining, characters.Length); remaining -= count;
+            string text = count == characters.Length ? block.Text : block.Text[..characters[count]];
+            var font = Engine.DialogueFont(block.Kind == DialogueBlockKind.Heading);
+            float textHeight = (float)box.Bottom - 10 - y;
+            // D3DXFont rejects an empty draw. A freshly opened/revealing page
+            // legitimately has no visible glyphs until its first text update.
+            if (text.Length == 0) break;
+            if (available <= 0 || textHeight <= 0) break;
+            Engine.DrawText(text, font, new RectangleF(left, y, available, textHeight),
+                FontDrawFlags.Left | FontDrawFlags.Top | FontDrawFlags.WordBreak, Color.White, out var measured);
+            y += System.Math.Max(18, measured.Height + 6);
+        }
+    }
+    protected override Box GetHitbox() => Box.EMPTY_BOX;
+}

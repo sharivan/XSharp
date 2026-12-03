@@ -1237,6 +1237,7 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
         UpdateControllerConnections(Environment.TickCount64);
 
         CreateFonts();
+        RecreateDialogueResources();
 
         line = CreateLine();
 
@@ -2769,6 +2770,7 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
         BossIntroducing = false;
         ClearEntities();
         Scripts.ClearLevelAssets();
+        ResetDialogueAssets();
 
         DisposeResource(World);
 
@@ -3022,6 +3024,7 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
         DisposeResource(BackgroundPalette);
 
         DisposeResource(infoFont);
+        DisposeDialogueResources();
         DisposeResource(coordsTextFont);
         DisposeResource(highlightMapTextFont);
 
@@ -5318,6 +5321,12 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
 
     public Sprite AddCapsule(ushort subid, Vector origin)
     {
+        if (CurrentGame == XSharp.Engine.Content.OriginalGame.X1 && CurrentLevel is 2 or 4 or 5 or 8)
+        {
+            var source = new XSharp.Engine.Players.X1ArmorCapsuleWorldControl(CurrentLevel);
+            return AddX1ArmorCapsule(source.Part, new(source.OriginX, source.OriginY),
+                source.ChangesCameraBounds ? new Vector(source.CameraTargetX, source.CameraTargetY) : null).Target;
+        }
         if (CurrentGame == XSharp.Engine.Content.OriginalGame.X3 && CurrentLevel is >= 1 and <= 8 or 10)
         {
             var source = new XSharp.Engine.Players.X3ArmorCapsuleWorldControl(CurrentLevel);
@@ -5325,13 +5334,20 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
                 new Vector(source.OriginX, source.OriginY), source.ChangesCameraBounds
                     ? new Vector(source.CameraTargetX, source.CameraTargetY) : null).Target;
         }
-        // X1/X2 retain their separate source sequences.
+        // Secret X1 and X2 capsules retain their separate source sequences.
         return null;
     }
 
-    public EntityReference<ArmorCapsuleX3> AddX3ArmorCapsule(X3CapsuleSequence sequence, Vector origin, Vector? cameraTarget = null)
+    public EntityReference<ArmorCapsule> AddX1ArmorCapsule(Games.ArmorParts part, Vector origin, Vector? cameraTarget = null)
     {
-        var entity = Entities.Create<ArmorCapsuleX3>(new { Sequence = sequence, Origin = origin, CameraTarget = cameraTarget });
+        var entity = Entities.Create<ArmorCapsule>(new { Game = XSharp.Engine.Content.OriginalGame.X1, Part = part, Origin = origin, CameraTarget = cameraTarget });
+        entity.Target.Place();
+        return entity;
+    }
+
+    public EntityReference<ArmorCapsule> AddX3ArmorCapsule(X3CapsuleSequence sequence, Vector origin, Vector? cameraTarget = null)
+    {
+        var entity = Entities.Create<ArmorCapsule>(new { Sequence = sequence, Origin = origin, CameraTarget = cameraTarget });
         entity.Target.Place();
         return entity;
     }

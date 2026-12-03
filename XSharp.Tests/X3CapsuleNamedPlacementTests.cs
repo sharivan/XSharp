@@ -18,8 +18,8 @@ public partial class CommonEnemyIntegrationTests
     public void NamedCapsulePlacementUsesAuthoredPaletteAndProximityPolicyBeforeCreatingResources(X3CapsuleSequence sequence, bool enhanced)
     {
         PrepareEventSpawning();
-        PrepareFacingSprite<ArmorCapsuleX3>(X3CapsulePresentation.BodyKey(false), "Original", 14);
-        PrepareFacingSprite<ArmorCapsuleX3>(X3CapsulePresentation.BodyKey(true), "Original", 14);
+        PrepareFacingSprite<ArmorCapsule>(X3CapsulePresentation.BodyKey(false), "Original", 14);
+        PrepareFacingSprite<ArmorCapsule>(X3CapsulePresentation.BodyKey(true), "Original", 14);
         var fixture = LevelPackageTests.Fixture();
         fixture["entities/entities.json"].AsArray().Add(JsonSerializer.SerializeToNode(new
         {
@@ -29,7 +29,7 @@ public partial class CommonEnemyIntegrationTests
         }));
         using var archive = LevelPackageTests.Archive(fixture);
         foreach (var action in LevelEntityLoader.Prepare(LevelPackage.Read(archive))) action(engine);
-        var capsule = Assert.Single(engine.Entities.OfType<ArmorCapsuleX3>());
+        var capsule = Assert.Single(engine.Entities.OfType<ArmorCapsule>());
         Assert.Equal(sequence, capsule.Sequence); Assert.Equal(enhanced, capsule.Enhanced);
         Assert.Equal(X3CapsulePresentation.BodyKey(enhanced), capsule.SpriteSheetName);
         Assert.Equal(X3CapsulePresentation.BodyKey(enhanced), capsule.PaletteName);

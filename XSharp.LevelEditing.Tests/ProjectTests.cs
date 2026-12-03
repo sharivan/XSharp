@@ -8,6 +8,25 @@ namespace XSharp.LevelEditing.Tests;
 public sealed class ProjectTests : IDisposable
 {
     [Fact]
+    public void LocalizedDialogueFilesAndImagesSurviveEditableImportAndRebuild()
+    {
+        var document = New();
+        var entries = ProjectCompiler.Compile(document.Project, document.Assets);
+        entries["Dialogs/Test.md"] = System.Text.Encoding.UTF8.GetBytes(
+            ":::language en-US\nEnter!\n![X](Dialogs/portrait.png)\n:::language pt-BR\nEntre!");
+        entries["Dialogs/portrait.png"] = [1, 2, 3];
+        using var package = new MemoryStream();
+        ProjectCompiler.WriteArchive(entries, package); package.Position = 0;
+        string path = PathFor("dialogue.xproject");
+        var imported = ProjectStorage.Import(package, path);
+        var rebuilt = ProjectCompiler.Compile(imported, ProjectStorage.ReadAssets(imported, path));
+        Assert.Equal(entries["Dialogs/Test.md"], rebuilt["Dialogs/Test.md"]);
+        Assert.Equal(entries["Dialogs/portrait.png"], rebuilt["Dialogs/portrait.png"]);
+        using var runtime = new MemoryStream(); ProjectCompiler.WriteArchive(rebuilt, runtime); runtime.Position = 0;
+        var ready = LevelPackage.Read(runtime);
+        Assert.Equal("pt-BR", XSharp.Dialogs.LocalizedDialogue.Parse(ready.DialogueSources["Dialogs/Test.md"]).Resolve("pt-BR").Language);
+    }
+    [Fact]
     public void AdapterDefinitionsRejectOverlappingAndUnrepresentableChoices()
     {
         var d = New();

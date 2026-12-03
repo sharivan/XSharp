@@ -21,8 +21,8 @@ public sealed class X3ArmorCapsuleParticleEffect : SpriteEffect
     private long initializedFrame;
     private FixedSingle sampledX;
     private Direction sampledDirection;
-    private EntityReference<ArmorCapsuleX3> capsuleOwner;
-    public ArmorCapsuleX3 CapsuleOwner { get => capsuleOwner; set => capsuleOwner = Engine.Entities.GetReferenceTo(value); }
+    private EntityReference<ArmorCapsule> capsuleOwner;
+    public ArmorCapsule CapsuleOwner { get => capsuleOwner; set => capsuleOwner = Engine.Entities.GetReferenceTo(value); }
     public byte GrowthStage
     {
         get;

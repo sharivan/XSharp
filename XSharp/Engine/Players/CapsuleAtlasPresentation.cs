@@ -31,6 +31,9 @@ internal static class CapsuleAtlasPresentation
 {
     internal static void Precache(BaseEngine engine, string name, string key, int assembly, int frameCount, bool player = false, string game = "X3", string category = "Capsules")
     {
+        // Mixed armor/capsule profiles share the same prepared player poses.
+        // More than one profile can request a sheet during level loading.
+        if (engine.GetSpriteSheetByName(key) != null) return;
         string asset = category + "/" + game + "/" + name;
         using var source = engine.OpenAssetForPrecache(asset + ".json");
         var atlas = JsonSerializer.Deserialize<CapsuleAtlasMetadata>(source) ?? throw new InvalidDataException("Missing capsule atlas metadata.");

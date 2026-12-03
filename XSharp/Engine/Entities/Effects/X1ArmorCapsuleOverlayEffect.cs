@@ -1,6 +1,7 @@
 using XSharp.Engine.Content;
 using XSharp.Engine.Games;
 using XSharp.Engine.Graphics;
+using XSharp.Engine.Entities.Objects;
 using XSharp.Engine.Players;
 using XSharp.Math.Fixed.Geometry;
 
@@ -19,6 +20,8 @@ public sealed class X1ArmorCapsuleOverlayEffect : SpriteEffect
     }
 
     private EntityReference<Player> owner;
+    private EntityReference<ArmorCapsule> capsuleOwner;
+    public ArmorCapsule CapsuleOwner { get => capsuleOwner; set => capsuleOwner = Engine.Entities.GetReferenceTo(value); }
     private X1ArmorCapsuleOverlayControl control;
     private Vector sampledOrigin;
     private Direction sampledDirection;
@@ -88,7 +91,11 @@ public sealed class X1ArmorCapsuleOverlayEffect : SpriteEffect
         if (step.Draw) { SetCurrentAnimationByName("Original", X1CapsulePresentation.OverlayFrame(Outbound, step.Image)); Animating = false; }
         if (step.SoundCommand is { } sound)
             Engine.PlayNativeSound(OriginalGame.X1, sound, "Capsule incoming upgrade overlay", GetType().FullName);
-        if (step.RequestReward) Engine.TryAcquireX1CapsuleReward(Reward);
+        if (step.RequestReward)
+        {
+            if (CapsuleOwner is { } capsule) capsule.GrantConfiguredReward();
+            else Engine.TryAcquireX1CapsuleReward(Reward);
+        }
         if (step.Remove) Kill();
     }
     protected override void DoPhysics() { }

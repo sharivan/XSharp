@@ -67,7 +67,15 @@ ZIP entry order and timestamps, including nested graphics snapshot packages,
 are normalized for repeatable comparisons. Semantic Gun Volt/Aclanda placement
 counts, positions and options are checked against `events/native.json`; raw
 native IDs/subtypes remain provenance rather than the reviewed entity API.
-Ordinary X3 capsule placements use `func_capsule_x3`, named reward/demo sequences,
-source table positions and optional camera targets. The source receipt verifies
-all eight ordinary programs. Packed event fields remain only in native provenance.
+X1 ordinary part capsules and X3 ordinary/pink/gold capsules use the common
+`func_capsule` entity with semantic `Game`, `Part`, `Enhanced` and `HyperChip`
+properties, source table positions and optional camera targets. Packed event
+fields remain only in native provenance. X2's native capsule scene backend is
+still pending; it is not substituted with another game's controller.
+
+Chameleon's X1 Body capsule is created by its room controller in the original,
+not by an actor4D event. The versioned `hooks/chameleon.py` currently exposes
+the reviewed body at the source position for testing while the RT-55J room's
+defeat/output gate remains pending. This temporary admission is explicit and
+regenerable. See `docs/development/configurable-capsules-and-dialogues.md`.
 Other native controllers are migrated as their individual options are reviewed.

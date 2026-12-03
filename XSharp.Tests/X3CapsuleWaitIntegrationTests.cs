@@ -15,7 +15,7 @@ public sealed partial class LadderGapPhysicsTests
     // capsule; the adapter only puts that source in the headless entity list.
     public sealed class CapsuleWaitProbe : Entity, IPlayerControlSource
     {
-        internal ArmorCapsuleX3 Capsule = new();
+        internal ArmorCapsule Capsule = new();
         public bool ControlsPlayer(Player player) => Capsule.ControlsPlayer(player);
         public PlayerControlFrame AdvancePlayerControl(Player player) => Capsule.AdvancePlayerControl(player);
         protected override Box GetHitbox() => Box.EMPTY_BOX;
@@ -30,8 +30,8 @@ public sealed partial class LadderGapPhysicsTests
         CapsuleMethod(source.Capsule, "LockPlayer", player, true);
         return source;
     }
-    private static void CapsuleMethod(ArmorCapsuleX3 capsule, string method, params object[] args) =>
-        typeof(ArmorCapsuleX3).GetMethod(method, BindingFlags.NonPublic | BindingFlags.Instance)!.Invoke(capsule, args);
+    private static void CapsuleMethod(ArmorCapsule capsule, string method, params object[] args) =>
+        typeof(ArmorCapsule).GetMethod(method, BindingFlags.NonPublic | BindingFlags.Instance)!.Invoke(capsule, args);
 
     [Theory]
     [InlineData(false)] [InlineData(true)]

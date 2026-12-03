@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Text.Json;
+using System.Text.Json.Nodes;
 using XSharp.Engine.Entities;
 using XSharp.Math.Fixed.Geometry;
 
@@ -103,6 +104,7 @@ internal static class LevelEntityLoader
     internal static IReadOnlyList<Action<BaseEngine>> Prepare(LevelPackage package)
     {
         var result = new List<Action<BaseEngine>>();
+        result.Add(engine => engine.RegisterLevelDialogueAssets(package.DialogueSources, package.DialogueImages));
         PrepareItemTracerTargets(package, result);
         var scripts = new Dictionary<string, (string Language, string Source)>(StringComparer.Ordinal);
         var fileLanguages = new Dictionary<string, string>(StringComparer.Ordinal);
@@ -156,6 +158,28 @@ internal static class LevelEntityLoader
         {
             string name = entity.GetProperty("ClassName").GetString();
             var properties = entity.GetProperty("Properties");
+            if (name == "hud_dialogue")
+            {
+                string Value(string key) => properties.EnumerateObject().FirstOrDefault(p => p.Name.Equals(key, StringComparison.OrdinalIgnoreCase)).Value is
+                    { ValueKind: JsonValueKind.String } value ? value.GetString() : null;
+                string dialogueText = Value("Text"), dialogueFile = Value("File");
+                result.Add(engine => engine.PrecacheDialogue(dialogueText, dialogueFile));
+            }
+            if (name is "func_capsule_x1" or "func_capsule_x3")
+            {
+                // Read existing packages through the same configurable entity;
+                // regeneration writes only the common classname/properties.
+                var converted = JsonNode.Parse(properties.GetRawText()).AsObject();
+                converted["Game"] = name.EndsWith("x1", StringComparison.Ordinal) ? "X1" : "X3";
+                if (converted.Remove("Sequence", out var sequence))
+                {
+                    string preset = sequence.GetValue<string>();
+                    converted["Part"] = preset == "HyperChip" ? "Helmet, Arms, Body, Legs" : preset.Replace("Chip", "");
+                    converted["Enhanced"] = preset.EndsWith("Chip", StringComparison.Ordinal);
+                    converted["HyperChip"] = preset == "HyperChip";
+                }
+                properties = JsonSerializer.SerializeToElement(converted); name = "func_capsule";
+            }
             string editorTarget = connections.Count != 0 ? EditorTarget(entity, properties) : null;
             Guid? outputIdentity = entity.TryGetProperty("EditorId", out var editorValue) && Guid.TryParse(editorValue.GetString(), out var editorGuid) ? editorGuid : null;
             if (name == "ambient_generic")
@@ -268,7 +292,8 @@ internal static class LevelEntityLoader
                 int forward = properties.GetProperty("forward").GetInt32(), backward = properties.GetProperty("backward").GetInt32();
                 result.Add(engine => ApplyMetadata(engine.AddChangeDynamicPropertyTrigger(position, prop, forward, backward, orientation), properties, editorTarget, outputIdentity));
             }
-            else if (Factories.TryGetValue(name, out var factory))
+            else if (Factories.TryGetValue(name, out var factory) &&
+                (name != "func_capsule" || properties.TryGetProperty("subid", out _)))
             {
                 var origin = JsonLevelLoader.Position(properties.GetProperty("origin"));
                 ushort subid = properties.TryGetProperty("subid", out var value) ? value.GetUInt16() : (ushort) 0;

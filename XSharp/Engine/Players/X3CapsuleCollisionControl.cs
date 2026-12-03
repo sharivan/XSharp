@@ -15,20 +15,28 @@ public static class X3CapsuleCollisionControl
     /// followed by its expanded side test. Action1E skips the upper pair.</summary>
     public static BodyResolution ResolveBody(ushort actorX, ushort actorY, ushort playerX, ushort playerY,
         Rectangle player, bool open, bool waiting, bool playerWasOnFloor)
+        => ResolveBody(actorX, actorY, playerX, playerY, player, open, waiting, playerWasOnFloor,
+            X3CapsuleWorldData.Colliders, X3CapsuleWorldData.SuppressCrush);
+
+    // X1/X3 use the same bounded push and side-probe arithmetic, but their
+    // enclosing actor selects different passes. Keep those dispatch rules local.
+    internal static BodyResolution ResolveBody(ushort actorX, ushort actorY, ushort playerX, ushort playerY,
+        Rectangle player, bool open, bool skipUpper, bool playerWasOnFloor,
+        System.ReadOnlySpan<Rectangle> colliders, bool suppressCrush)
     {
         ushort startX = playerX, startY = playerY;
         byte flags = 0;
         bool rider = false, crush = false;
-        for (int index = waiting ? 1 : 0; index < 2; index++)
+        for (int index = skipUpper ? 1 : 0; index < 2; index++)
         {
             int solidIndex = (open ? 2 : 0) + index;
-            var solid = X3CapsuleWorldData.Colliders[solidIndex];
+            var solid = colliders[solidIndex];
             var step = Resolve(Intersect(actorX, actorY, solid, playerX, playerY, player),
-                playerWasOnFloor, X3CapsuleWorldData.SuppressCrush);
+                playerWasOnFloor, suppressCrush);
             playerX = unchecked((ushort)(playerX + step.DeltaX));
             playerY = unchecked((ushort)(playerY + step.DeltaY));
             flags |= step.PlayerFlags; rider |= step.Rider; crush |= step.CrushRequest;
-            var side = Intersect(actorX, actorY, X3CapsuleWorldData.Colliders[solidIndex + 4], playerX, playerY, player);
+            var side = Intersect(actorX, actorY, colliders[solidIndex + 4], playerX, playerY, player);
             if (side.Touching)
             {
                 flags |= 0xC0;

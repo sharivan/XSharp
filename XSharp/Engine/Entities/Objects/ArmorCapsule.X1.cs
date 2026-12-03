@@ -1,0 +1,196 @@
+using System;
+using System.Collections.Generic;
+using XSharp.Engine.Collision;
+using XSharp.Engine.Content;
+using XSharp.Engine.Entities.Effects;
+using XSharp.Engine.Entities.HUD;
+using XSharp.Engine.Games;
+using XSharp.Engine.Graphics;
+using XSharp.Engine.Players;
+using XSharp.Math.Fixed.Geometry;
+
+namespace XSharp.Engine.Entities.Objects;
+
+/// <summary>Native X1 ordinary capsule body, compound solids and scene host.
+/// WorldControl alone advances acquisition; the player scene executes its
+/// effects without starting a second acquisition clock.</summary>
+public sealed partial class ArmorCapsule
+{
+    private static void PrecacheX1()
+    {
+        X1CapsulePresentation.PrecacheBody(Engine);
+        Engine.PrecacheEntityAssets<X1CapsulePlayerScene>();
+        Engine.PrecacheEntityAssets<X1ArmorCapsuleHologramEffect>();
+        Engine.PrecacheEntityAssets<X1CapsuleDialogueHUD>();
+        Engine.PrecacheEntityAssets<X1CapsulePortraitHUD>();
+        Engine.PrecacheEntityAssets<CapsuleSolid>();
+    }
+    private X1ArmorCapsuleWorldControl x1Control;
+    private EntityReference<Player> x1Owner;
+    private EntityReference<X1CapsulePlayerScene> x1PlayerScene;
+    private EntityReference<X1ArmorCapsuleHologramEffect> x1Hologram;
+    private EntityReference<X1CapsuleDialogueHUD> x1Dialogue;
+    private EntityReference<X1CapsulePortraitHUD> x1Portrait;
+    private EntityReference<CapsuleSolid> x1Ceiling, x1Floor;
+    private EntityReference x1SavedCameraFocus;
+    private Box x1SavedCameraBounds;
+    private bool x1CameraOwned, x1Captured, x1SolidsOpen;
+    private long x1InitializedFrame;
+    private Direction x1PlayerBlockingSides, x1PlayerWallJumpSide;
+    private int X1Stage => Part switch
+    { ArmorParts.Body => 2, ArmorParts.Arms => 4, ArmorParts.Helmet => 5, ArmorParts.Legs => 8,
+        _ => throw new InvalidOperationException("The X1 capsule profile requires one ordinary part.") };
+    public X1ArmorCapsuleWorldControl.State? X1ControlState => x1Control?.Snapshot;
+    public X1CapsulePlayerScene PlayerScene => x1PlayerScene;
+    public X1CapsuleDialogueHUD X1Dialogue => x1Dialogue;
+    private void SpawnX1()
+    {
+        Visible = Animating = false; Invincible = true;
+        x1Owner = Engine.Entities.GetReferenceTo(Engine.Player);
+        rewardTriggered = false;
+        x1Control = new(X1Stage, CheckOwnership && GrantUpgrade && Engine.InspectArmorCapsule(OriginalGame.X1, Part) == ArmorCapsuleAdmission.AlreadyAcquired);
+        x1InitializedFrame = Engine.FrameCounter; x1Captured = false; x1PlayerBlockingSides = x1PlayerWallJumpSide = Direction.NONE;
+        x1Advance();
+    }
+    private void x1Advance()
+    {
+        Player player = x1Owner;
+        if (player == null) { x1Owner = Engine.Entities.GetReferenceTo(Engine.Player); player = x1Owner; }
+        if (x1Captured && (player == null || !player.Alive || player.Dying || player.MarkedToRemove)) { Kill(); return; }
+        bool suppressed = player == null || !player.Alive || player.Dying || player.MarkedToRemove ||
+            player.PlayerSpawning || player.NoClip || player.IsCaptured || player.MountedVehicle != null;
+        x1PlayerBlockingSides = x1PlayerWallJumpSide = Direction.NONE;
+        if (!suppressed && x1Control.Snapshot.Phase != X1ArmorCapsuleWorldControl.Phase.Initialize)
+        {
+            var step = X1CapsuleCollisionControl.ResolveBody((ushort)Origin.X.Floor(), (ushort)Origin.Y.Floor(),
+                (ushort)player.Origin.X.Floor(), (ushort)player.Origin.Y.Floor(), x1PlayerBox(player), x1SolidsOpen, player.Landed);
+            player.Origin += new Vector(step.DeltaX, step.DeltaY);
+            x1PlayerBlockingSides = step.Contact.BlockingSides; x1PlayerWallJumpSide = step.Contact.WallJumpSide;
+        }
+        bool Contact(X3CapsuleCollisionControl.Rectangle box) => !suppressed && X3CapsuleCollisionControl.Intersect(
+            (ushort)Origin.X.Floor(), (ushort)Origin.Y.Floor(), box, (ushort)player.Origin.X.Floor(),
+            (ushort)player.Origin.Y.Floor(), x1PlayerBox(player)).Touching;
+        var reserved = new List<X1ArmorCapsuleParticleEffect>(4);
+        bool Allocate()
+        {
+            if (PlayerScene == null) return false;
+            if (!Engine.Entities.TryCreate<X1ArmorCapsuleParticleEffect>(out var child, new { SceneOwner = PlayerScene })) return false;
+            reserved.Add(child.Target); return true;
+        }
+        var update = x1Control.Advance(new(InteractionSuppressed: suppressed,
+            OuterContact: Contact(X1CapsuleWorldData.Colliders[8]), InnerContact: Contact(X1CapsuleWorldData.Colliders[9]),
+            CameraSettled: !CameraTarget.HasValue || Engine.Camera.LeftTop == CameraTarget.Value,
+            MaterialAtRiseProbe: (byte)((int)(Engine.World.ForegroundLayout.GetMapFrom(
+                Origin + new Vector(0, 44) + Consts.WORLD_OFFSET)?.CollisionData ?? CollisionData.NONE) & 0x3F),
+            GlobalFrame: unchecked((byte)Engine.FrameCounter)), Allocate, Engine.RNG.NextValue,
+            tryAllocateRisingDebris: _ => false); // Native rise VFX adapters are pending; do not substitute unrelated effects.
+        if (update.Remove) { Kill(); return; }
+        if (update.MotionY != 0) Origin += new Vector(0, update.MotionY);
+        Visible = update.Draw;
+        if (update.Draw) { SetCurrentAnimationByName("Original", update.Image); Animating = false; }
+        if (update.Requests.HasFlag(X1ArmorCapsuleWorldControl.Request.InitializeBody)) x1CreateSolids();
+        if (update.Requests.HasFlag(X1ArmorCapsuleWorldControl.Request.EnterScene))
+        {
+            if (update.AudioControlCommand == 0xF1) Engine.StopNativeEffectVoices();
+            x1EnterCamera(); if (!x1EnsurePlayerScene(player)) return;
+            Activated?.Invoke(this, player);
+        }
+        if (update.Requests.HasFlag(X1ArmorCapsuleWorldControl.Request.CreateHologram)) x1CreateHologram();
+        if (update.Requests.HasFlag(X1ArmorCapsuleWorldControl.Request.CapturePlayer))
+        {
+            if (!x1EnsurePlayerScene(player)) return;
+            x1Captured = true;
+            player.Origin = (Origin.X.Floor() + player.Origin.X - player.Origin.X.Floor(), player.Origin.Y);
+            PlayerScene?.RequestCaptureAt(Origin.X);
+        }
+        if (update.Acquisition is { } acquisition)
+            PlayerScene?.ApplyAcquisitionUpdate(acquisition, reserved, Part, Origin, Direction, Layer);
+        if (update.Requests.HasFlag(X1ArmorCapsuleWorldControl.Request.CompleteAcquisition))
+        { x1Captured = false; x1ReleaseScene(); AcquisitionFinished?.Invoke(this, player); }
+        if (update.SoundCommand is { } sound)
+            Engine.PlayNativeSound(OriginalGame.X1, sound, "Armor capsule body", GetType().FullName);
+        x1SyncSolids((update.AnimationFlags & 8) != 0);
+    }
+    private bool x1EnsurePlayerScene(Player player)
+    {
+        if (PlayerScene is { Phase: not X1CapsulePlayerScene.ScenePhase.Released, MarkedToRemove: false }) return true;
+        PlayerScene?.Kill();
+        if (Engine.Entities.TryCreate<X1CapsulePlayerScene>(out var child, new { PlayerOwner = player, CapsuleOwner = this }))
+        { x1PlayerScene = child; child.Target.Spawn(); return true; }
+        Kill(); return false;
+    }
+    private void x1EnterCamera()
+    {
+        x1SavedCameraBounds = Engine.CameraConstraintsBox;
+        x1SavedCameraFocus = Engine.Entities.GetReferenceTo(Engine.Camera.FocusOn); x1CameraOwned = true;
+        if (CameraTarget is { } target)
+        {
+            Engine.CameraConstraintsBox = new(target.X, target.Y, Engine.Camera.Width, Engine.Camera.Height);
+            Engine.Camera.MoveToLeftTop(target);
+        }
+    }
+    private void x1ReleaseScene()
+    {
+        PlayerScene?.Release();
+        if (!x1CameraOwned) return;
+        Engine.CameraConstraintsBox = x1SavedCameraBounds; Engine.Camera.FocusOn = x1SavedCameraFocus?.Target;
+        x1CameraOwned = false;
+    }
+    private void x1CreateHologram()
+    {
+        if (!Engine.Entities.TryCreate<X1ArmorCapsuleHologramEffect>(out var child, new
+            { Stage = X1Stage, Origin = Origin.RoundToFloor() + new Vector(0, 10), Direction, Layer })) return;
+        x1Hologram = child; child.Target.NativeRequest += x1OnHologramRequest; child.Target.Spawn();
+    }
+    private void x1OnHologramRequest(X1ArmorCapsuleHologramEffect source, X1ArmorCapsuleHologramControl.Update step)
+    {
+        //88:A7DF writes the opposite of Light's facing into the player request.
+        if (step.Initialize && x1Owner?.Target is { } player) player.Direction = source.Direction.Oposite();
+        if (DialogueEntity is { } custom)
+        {
+            if (step.DialogueMessage.HasValue) { custom.Show(); source.DialogueSource = custom; }
+            if (step.RestorePlayerAndCamera && !x1Captured)
+            { x1ReleaseScene(); DialogueFinished?.Invoke(this, x1Owner?.Target); }
+            return;
+        }
+        if (step.DialogueMessage is { } message && Engine.Entities.TryCreate<X1CapsuleDialogueHUD>(out var hud,
+            new { Stage = X1Stage, InitialMessageId = (byte?)(DialogueMessage ?? message), Layer = 0 }))
+        { x1Dialogue = hud; hud.Target.Spawn(); source.DialogueSource = hud.Target; }
+        if (step.CreatePortrait && x1Dialogue?.Target is { } text &&
+            Engine.Entities.TryCreate<X1CapsulePortraitHUD>(out var face, new { Stage = X1Stage, DialogueSource = text, Layer = 1 }))
+        { x1Portrait = face; face.Target.Spawn(); }
+        if (step.RestorePlayerAndCamera && !x1Captured)
+        { x1ReleaseScene(); DialogueFinished?.Invoke(this, x1Owner?.Target); }
+    }
+    private static X3CapsuleCollisionControl.Rectangle x1PlayerBox(Player player)
+    {
+        var box = player.Hitbox;
+        return new((short)(box.Center.X.Floor() - player.Origin.X.Floor()), (short)(box.Center.Y.Floor() - player.Origin.Y.Floor()),
+            (byte)(box.Width.Floor() / 2), (byte)(box.Height.Floor() / 2));
+    }
+    private void x1CreateSolids()
+    {
+        foreach (bool upper in new[] { true, false })
+            if (Engine.Entities.TryCreate<CapsuleSolid>(out var child, new { Origin, Parent = this }))
+            { if (upper) x1Ceiling = child; else x1Floor = child; child.Target.Spawn(); }
+        x1SyncSolids(false);
+    }
+    private void x1SyncSolids(bool open)
+    {
+        x1SolidsOpen = open;
+        Box Bounds(int index)
+        {
+            var r = X1CapsuleWorldData.Colliders[index];
+            return new(r.X - r.HalfWidth, r.Y - r.HalfHeight, r.HalfWidth * 2, r.HalfHeight * 2);
+        }
+        if (x1Ceiling?.Target is { } upper) upper.Bounds = Bounds(open ? 2 : 0);
+        if (x1Floor?.Target is { } lower) lower.Bounds = Bounds(open ? 3 : 1);
+    }
+    private PlayerSolidContact X1SolidContact(Player player) => ReferenceEquals(player, x1Owner?.Target)
+        ? new(x1PlayerBlockingSides, x1PlayerWallJumpSide) : default;
+    private void DeathX1()
+    {
+        x1ReleaseScene(); PlayerScene?.Kill(); x1Hologram?.Target?.Kill(); x1Dialogue?.Target?.Kill(); x1Portrait?.Target?.Kill();
+        x1Ceiling?.Target?.Kill(); x1Floor?.Target?.Kill();
+    }
+}

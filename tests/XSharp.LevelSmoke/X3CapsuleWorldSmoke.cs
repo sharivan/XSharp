@@ -18,7 +18,7 @@ internal static class X3CapsuleWorldSmoke
     internal static int ValidateNativePlacement(BaseEngine engine)
     {
         Require(engine.CurrentGame == OriginalGame.X3 && engine.CurrentLevel is >= 1 and <= 8 or 10, "Expected a supported native X3 capsule level.");
-        var capsules = engine.Entities.OfType<ArmorCapsuleX3>().ToArray();
+        var capsules = engine.Entities.OfType<ArmorCapsule>().ToArray();
         Require(capsules.Length == 1, "Native level did not create its named capsule placement.");
         var capsule = capsules[0]; var expected = new X3ArmorCapsuleWorldControl(engine.CurrentLevel);
         Require(capsule.Sequence == (X3CapsuleSequence)engine.CurrentLevel && capsule.Part == expected.Part && capsule.Enhanced == expected.Enhanced,
@@ -127,7 +127,7 @@ internal static class X3CapsuleWorldSmoke
         // Keep the base above the map floor so world support cannot hide a
         // missing capsule solid or accidentally satisfy the grounding check.
         var origin = player.Origin.RoundToFloor() + new Vector(48, -46);
-        var capsule = engine.Entities.Create<ArmorCapsuleX3>(new
+        var capsule = engine.Entities.Create<ArmorCapsule>(new
         { Origin = origin, Sequence = sequence, KillOnOffscreen = false,
             CameraTarget = binding.ChangesCameraBounds ? (Vector?)(engine.Camera.LeftTop + new Vector(16, 0)) : null }).Target;
         capsule.Spawn();
@@ -226,7 +226,7 @@ internal static class X3CapsuleWorldSmoke
             snapshot.Position = 0;
             using (var reader = new BinaryReader(snapshot, System.Text.Encoding.UTF8, true)) engine.Deserialize(reader);
             Mute(); player = engine.Player; music = engine.GetSoundChannelByIndex(3);
-            stageMusic = music.Stream.Source; capsule = engine.Entities.OfType<ArmorCapsuleX3>().Single(e => e.Index == index);
+            stageMusic = music.Stream.Source; capsule = engine.Entities.OfType<ArmorCapsule>().Single(e => e.Index == index);
             Require(before == Observe(), "World capsule state changed on restore.");
             for (int i = 0; i < frames; i++) Step();
             Require(after == Observe() && rng == engine.RNG.Value,
@@ -382,7 +382,7 @@ internal static class X3CapsuleWorldSmoke
             SharpDX.Direct3D9.Surface.ToFile(target, capture, SharpDX.Direct3D9.ImageFileFormat.Png);
         }
         capsule.Kill(); BaseEngine.RunSingleFrame();
-        var acquired = engine.Entities.Create<ArmorCapsuleX3>(new { Origin = origin, Sequence = sequence }).Target;
+        var acquired = engine.Entities.Create<ArmorCapsule>(new { Origin = origin, Sequence = sequence }).Target;
         acquired.Spawn(); BaseEngine.RunSingleFrame();
         Require(refuse || acquired.MarkedToRemove || !acquired.Alive, "Collected capsule reappeared.");
         Require(engine.ROMPath == null, "World capsule acquired a runtime ROM dependency.");

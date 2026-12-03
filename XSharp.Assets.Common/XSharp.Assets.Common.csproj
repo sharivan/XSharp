@@ -1,6 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup><TargetFramework>net9.0</TargetFramework><EnableDefaultCompileItems>false</EnableDefaultCompileItems><Description>Resource-only default player, buster and profile assets.</Description></PropertyGroup>
   <ItemGroup>
+    <EmbeddedResource Include="Dialogs/*.md"><LogicalName>Dialogs/%(Filename)%(Extension)</LogicalName></EmbeddedResource>
     <EmbeddedResource Include="../XSharp/Assets/Sprites/X/X2GigaAmbient.png"><LogicalName>Sprites.X.X2GigaAmbient.png</LogicalName></EmbeddedResource>
     <EmbeddedResource Include="../XSharp/Assets/Sprites/X/X2GigaCrush.png"><LogicalName>Sprites.X.X2GigaCrush.png</LogicalName></EmbeddedResource>
     <EmbeddedResource Include="../XSharp/Assets/Sprites/X/X2NativeArmorPoses.png"><LogicalName>Sprites.X.X2NativeArmorPoses.png</LogicalName></EmbeddedResource>

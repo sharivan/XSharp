@@ -5,8 +5,12 @@ at USA87:CCC9..CE3F. It is a device-free component. The ordinary body
 controller and prepared body/Dr. Light graphics are now implemented below.
 Native dialogue, player wait/celebration and scene-local palette presentation
 components are implemented below, together with the beam particle adapter. The
-placed world entity and full scheduler integration remain pending. Hadouken is a separate program
-and is rejected by this controller.
+placed world entity and scheduler integration are now connected through the
+single configurable `ArmorCapsule` (`func_capsule`, `Game=X1`). Ordinary part
+placements are regenerated in all four relevant maps and Penguin's demo alias.
+Hadouken is a separate program and is rejected by this controller. Rising
+debris/spark presentation and Chameleon's RT-55J defeat gate remain pending;
+see [the configuration guide](../development/configurable-capsules-and-dialogues.md).
 
 The source receipt retains the pinned ROM SHA1, raw acquisition/pulse code and
 all four stage-bound walkouts. Regenerate or verify with:

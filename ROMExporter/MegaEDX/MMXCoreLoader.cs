@@ -469,14 +469,30 @@ public class MMXCoreLoader(LevelWriter writer) : MMXCore
                     case 0x03:
                         props.origin = new Vector(info.xpos, info.ypos);
                         // Native packed bytes belong to the importer, not the authored entity API.
+                        if (Type == 0 && info.eventId == 0x4D && Level is 2 or 4 or 5 or 8)
+                        {
+                            var capsule = X1CapsulePlacement.Read(Level,
+                                address => rom[Snes2pc(address)], address => ReadWord((int)Snes2pc(address)));
+                            props.Game = Type == 0 ? "X1" : "X3";
+                            props.Part = capsule.Sequence == "HyperChip" ? "Helmet, Arms, Body, Legs" : capsule.Sequence.Replace("Chip", "");
+                            props.Enhanced = capsule.Sequence.EndsWith("Chip", StringComparison.Ordinal);
+                            props.HyperChip = capsule.Sequence == "HyperChip";
+                            props.origin = capsule.Origin;
+                            props.CameraTarget = capsule.CameraTarget;
+                            writer.AddEntity("func_capsule", props);
+                            break;
+                        }
                         if (Type == 2 && info.eventId == 0x4D && Level is >= 1 and <= 8 or 10)
                         {
                             var capsule = X3CapsulePlacement.Read(Level,
                                 address => rom[Snes2pc(address)], address => ReadWord((int)Snes2pc(address)));
-                            props.Sequence = capsule.Sequence;
+                            props.Game = Type == 0 ? "X1" : "X3";
+                            props.Part = capsule.Sequence == "HyperChip" ? "Helmet, Arms, Body, Legs" : capsule.Sequence.Replace("Chip", "");
+                            props.Enhanced = capsule.Sequence.EndsWith("Chip", StringComparison.Ordinal);
+                            props.HyperChip = capsule.Sequence == "HyperChip";
                             props.origin = capsule.Origin;
                             props.CameraTarget = capsule.CameraTarget;
-                            writer.AddEntity("func_capsule_x3", props);
+                            writer.AddEntity("func_capsule", props);
                             break;
                         }
                         if (Type == 0 && info.eventId == 0x29)

@@ -33,7 +33,7 @@ public sealed class X3CapsulePlacementTests
         Assert.Equal(new Vector(expected.GetProperty("x").GetInt32(), expected.GetProperty("y").GetInt32()), value.Origin);
         Assert.Equal(expected.GetProperty("cameraX").GetInt32() == 0 ? null :
             new Vector(expected.GetProperty("cameraX").GetInt32(), expected.GetProperty("cameraY").GetInt32()), value.CameraTarget);
-        var schema = EntitySchema.Describe("func_capsule_x3", typeof(ArmorCapsuleX3));
+        var schema = EntitySchema.Describe("func_capsule_x3", typeof(ArmorCapsule));
         Assert.Contains(schema.Properties, p => p.Name == "Sequence");
         Assert.Contains(schema.Properties, p => p.Name == "CameraTarget");
         Assert.DoesNotContain(schema.Properties, p => p.Name.Equals("subid", StringComparison.OrdinalIgnoreCase));

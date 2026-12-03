@@ -17,6 +17,36 @@ class RegenerationTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             tool.validate_identity(self.entries(), "X2", 8)
 
+    def test_chameleon_capsule_hook_is_idempotent_and_uses_retained_stage_binding(self):
+        entries = {"level.json": b'{"game":"X1","stageId":2,"id":"X1/02"}',
+                   "entities/entities.json": b'[]', "events/native.json": b'[]'}
+        config = json.loads(tool.CONFIG.read_text())
+        tool.apply_hooks(entries, "X1/02", config); expected = dict(entries)
+        tool.apply_hooks(entries, "X1/02", config)
+        self.assertEqual(expected, entries)
+        tool.validate_identity(entries, "X1", 2)
+        entity, = json.loads(entries["entities/entities.json"])
+        self.assertEqual("Body", entity["Properties"]["Part"])
+
+    def test_ordinary_x1_capsules_keep_source_bindings_and_reject_stale_or_packed_properties(self):
+        receipt = json.loads((tool.ROOT / "docs/parity/x1-capsule-world-source.json").read_text())
+        for source in receipt["stages"]:
+            stage = source["stage"]
+            entries = {"level.json": json.dumps({"game": "X1", "stageId": stage, "id": f"X1/{stage:02}"}).encode(),
+                       "events/native.json": b'[{"type":3,"id":77}]'}
+            properties = {"Sequence": source["part"], "origin": {"x": source["x"], "y": source["y"]},
+                          "CameraTarget": {"x": source["cameraX"], "y": source["cameraY"]} if source["cameraX"] else None}
+            def write():
+                entries["entities/entities.json"] = json.dumps([{"ClassName": "func_capsule_x1", "Properties": properties}]).encode()
+            write(); tool.validate_identity(entries, "X1", stage)
+            properties["origin"]["x"] += 1; write()
+            with self.assertRaises(ValueError): tool.validate_identity(entries, "X1", stage)
+            properties["origin"]["x"] -= 1
+            properties["subid"] = 0; write()
+            with self.assertRaises(ValueError): tool.validate_identity(entries, "X1", stage)
+            entries["entities/entities.json"] = b'[]'
+            with self.assertRaises(ValueError): tool.validate_identity(entries, "X1", stage)
+
     def test_semantic_placements_are_accepted(self):
         tool.validate_identity(self.entries(), "X1", 8)
 

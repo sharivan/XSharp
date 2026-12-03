@@ -99,6 +99,20 @@ internal static class Program
 #endif
                 foreach (string package in assetPackages)
                     engine.RegisterAssetAssembly(System.Reflection.Assembly.LoadFrom(package));
+                // Built-in hosts ship original-game asset modules. Native map
+                // entities need them even with the custom player profile.
+#if LEVEL_SANDBOX
+                string[] defaultGames = ["X1", "X2", "X3"];
+#else
+                string[] defaultGames = ["X1"];
+#endif
+                foreach (string sourceGame in defaultGames)
+                {
+                    string name = "XSharp.Assets." + sourceGame;
+                    if (assetPackages.Any(p => Path.GetFileNameWithoutExtension(p).Equals(name, StringComparison.OrdinalIgnoreCase))) continue;
+                    string file = Path.Combine(AppContext.BaseDirectory, name + ".dll");
+                    if (File.Exists(file)) engine.RegisterAssetAssembly(System.Reflection.Assembly.LoadFrom(file));
+                }
                 if (playerProfileAsset != null)
                     engine.ApplyPlayerProfileAsset(playerProfileAsset);
 #if !LEVEL_SANDBOX

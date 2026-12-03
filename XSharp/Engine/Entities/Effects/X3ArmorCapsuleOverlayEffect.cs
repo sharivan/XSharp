@@ -25,8 +25,8 @@ public sealed class X3ArmorCapsuleOverlayEffect : SpriteEffect
     }
 
     private EntityReference<Player> owner;
-    private EntityReference<ArmorCapsuleX3> capsuleOwner;
-    public ArmorCapsuleX3 CapsuleOwner { get => capsuleOwner; set => capsuleOwner = Engine.Entities.GetReferenceTo(value); }
+    private EntityReference<ArmorCapsule> capsuleOwner;
+    public ArmorCapsule CapsuleOwner { get => capsuleOwner; set => capsuleOwner = Engine.Entities.GetReferenceTo(value); }
     private X3ArmorCapsuleOverlayControl control;
     private long initializedFrame;
     private bool positioned, draw;
@@ -116,7 +116,8 @@ public sealed class X3ArmorCapsuleOverlayEffect : SpriteEffect
         if (step.PaletteResource == 0xA0) player.RefreshEquipmentPalette();
         if (step.RequestReward)
         {
-            if (control.HyperChip) Engine.TryAcquireX3HyperChip();
+            if (CapsuleOwner is { } capsule) capsule.GrantConfiguredReward();
+            else if (control.HyperChip) Engine.TryAcquireX3HyperChip();
             else Engine.TryAcquireX3ArmorCapsule(control.Part, control.Enhanced);
         }
         if (step.Remove) Kill();

@@ -58,29 +58,40 @@ def validate_identity(entries, game, stage):
     # Reviewed actors expose semantic properties; raw records remain in events/native.json.
     entities = json.loads(entries["entities/entities.json"])
     for entity in entities:
-        if entity["ClassName"] in ("enemy_gunvolt", "enemy_aclanda", "func_capsule_x3"):
+        if entity["ClassName"] in ("enemy_gunvolt", "enemy_aclanda", "func_capsule_x1", "func_capsule_x3") or (
+                entity["ClassName"] == "func_capsule" and "Game" in entity["Properties"]):
             if any(k.lower() in ("id", "subid", "subtype") for k in entity["Properties"]):
                 raise ValueError("Reviewed placement leaked packed native fields")
-    if game == "X3" and (1 <= stage <= 8 or stage == 10) and "events/native.json" in entries:
+    if ((game == "X1" and stage in (2, 4, 5, 8)) or
+            (game == "X3" and (1 <= stage <= 8 or stage == 10))) and "events/native.json" in entries:
         native = json.loads(entries["events/native.json"])
         expected_count = sum(e["type"] == 3 and e["id"] == 0x4D for e in native)
-        capsules = [e["Properties"] for e in entities if e["ClassName"] == "func_capsule_x3"]
+        if game == "X1" and stage == 2 and expected_count == 0:
+            expected_count = 1  # Versioned Chameleon hook; native RT-55J room admission is pending.
+        capsules = [e["Properties"] for e in entities if e["ClassName"] == "func_capsule_" + game.lower() or
+                    (e["ClassName"] == "func_capsule" and e["Properties"].get("Game") == game)]
         if len(capsules) != expected_count:
-            raise ValueError("Ordinary X3 capsule count disagrees with native events")
+            raise ValueError("Ordinary capsule count disagrees with native events: " + game)
         if capsules:
-            receipt = json.loads((ROOT / "docs/parity/x3-capsule-world-source.json").read_text())
+            receipt = json.loads((ROOT / ("docs/parity/" + game.lower() + "-capsule-world-source.json")).read_text())
             source = next(s for s in receipt["stages"] if s["stage"] == stage)
             for properties in capsules:
-                expected_sequence = "HyperChip" if stage == 10 else source["part"] + ("Chip" if source["enhanced"] else "")
+                expected_sequence = "HyperChip" if stage == 10 else source["part"] + ("Chip" if source.get("enhanced", False) else "")
                 origin = properties["origin"]
-                if properties["Sequence"] != expected_sequence or (int(float(origin["x"])), int(float(origin["y"]))) != (source["x"], source["y"]):
-                    raise ValueError("Ordinary X3 capsule sequence/origin disagrees with source tables")
+                if "Game" in properties:
+                    expected_part = "Helmet, Arms, Body, Legs" if stage == 10 else source["part"]
+                    if properties["Part"] != expected_part or properties.get("Enhanced", False) != source.get("enhanced", False) or properties.get("HyperChip", False) != (stage == 10):
+                        raise ValueError("Configured capsule reward disagrees with source tables: " + game)
+                elif properties["Sequence"] != expected_sequence:
+                    raise ValueError("Legacy capsule preset disagrees with source tables: " + game)
+                if (int(float(origin["x"])), int(float(origin["y"]))) != (source["x"], source["y"]):
+                    raise ValueError("Ordinary capsule sequence/origin disagrees with source tables: " + game)
                 camera = properties.get("CameraTarget")
                 if source["cameraX"] == 0:
                     if camera is not None:
-                        raise ValueError("Ordinary X3 capsule unexpectedly changes camera bounds")
+                        raise ValueError("Ordinary capsule unexpectedly changes camera bounds: " + game)
                 elif camera is None or (int(float(camera["x"])), int(float(camera["y"]))) != (source["cameraX"], source["cameraY"]):
-                    raise ValueError("Ordinary X3 capsule camera target disagrees with source tables")
+                    raise ValueError("Ordinary capsule camera target disagrees with source tables: " + game)
     reviewed = {"X1": (41, "enemy_gunvolt", "KillOnOffscreen", 128), "X2": (91, "enemy_aclanda", "FacesRight", 64)}
     if game in reviewed and "events/native.json" in entries:
         native_id, classname, property_name, mask = reviewed[game]

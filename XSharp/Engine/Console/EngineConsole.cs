@@ -52,6 +52,8 @@ public abstract partial class BaseEngine
         Var("con_docked", "1", "Keep the console inside the game window; 0 opens a separate popup.", flags: ConFlags.Archive);
         Var("con_pause", "0", "Pause simulation while the console captures input.", flags: ConFlags.Archive);
         Var("developer", "1", "Developer verbosity; 2 also logs successfully executed commands.", ConVarType.Integer, ConFlags.Archive, min: 0, max: 2);
+        Var("cl_language", "en-US", "Dialogue language tag; missing translations fall back to en-US.", ConVarType.String,
+            ConFlags.Archive, get: () => Language, set: s => Language = s);
         Var("host_timescale", "1", "Simulation rate multiplier; 0 freezes simulation but keeps the console responsive.", ConVarType.Float,
             ConFlags.Cheat, set: _ => consoleTimeAccumulator = 0, min: 0, max: 10);
         Var("r_drawsprites", "1", "Draw sprites.", get: () => drawSprites ? "1" : "0", set: s => drawSprites = B(s));

@@ -24,8 +24,8 @@ public sealed class X3ArmorCapsuleHologramEffect : SpriteEffect, IStageMusicEffe
 
     private X3ArmorCapsuleHologramControl control;
     private EntityReference<Player> owner;
-    private EntityReference<ArmorCapsuleX3> capsuleOwner;
-    public ArmorCapsuleX3 CapsuleOwner { get => capsuleOwner; set => capsuleOwner = Engine.Entities.GetReferenceTo(value); }
+    private EntityReference<ArmorCapsule> capsuleOwner;
+    public ArmorCapsule CapsuleOwner { get => capsuleOwner; set => capsuleOwner = Engine.Entities.GetReferenceTo(value); }
     private EntityReference dialogueSource;
     private long initializedFrame;
     private Direction presentationDirection;

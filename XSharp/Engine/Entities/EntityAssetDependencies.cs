@@ -24,6 +24,7 @@ internal static class EntityAssetDependencies
 
     private static Type[] Discover(Type entityType)
     {
+        if (entityType.IsDefined(typeof(ExplicitAssetDependenciesAttribute), inherit: false)) return [];
         var dependencies = new HashSet<Type>();
         void Add(Type type)
         {

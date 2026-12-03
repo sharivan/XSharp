@@ -21,6 +21,8 @@ public sealed class LevelPackage
     {
         get;
     }
+    public IReadOnlyDictionary<string, string> DialogueSources { get; }
+    public IReadOnlyDictionary<string, byte[]> DialogueImages { get; }
     private readonly Dictionary<string, byte[]> snapshots;
     private readonly Dictionary<string, LevelPackage> loadedSnapshots = [];
     private readonly Dictionary<LevelResourceState, string> resourceIndex = [];
@@ -60,10 +62,13 @@ public sealed class LevelPackage
         return selected;
     }
 
-    private LevelPackage(Dictionary<string, JsonElement> entries, Dictionary<string, byte[]> resources, Dictionary<string, string> scripts)
+    private LevelPackage(Dictionary<string, JsonElement> entries, Dictionary<string, byte[]> resources, Dictionary<string, string> scripts,
+        Dictionary<string, string> dialogues, Dictionary<string, byte[]> dialogueImages)
     {
         Entries = new ReadOnlyDictionary<string, JsonElement>(entries);
         ScriptSources = new ReadOnlyDictionary<string, string>(scripts);
+        DialogueSources = new ReadOnlyDictionary<string, string>(dialogues);
+        DialogueImages = new ReadOnlyDictionary<string, byte[]>(dialogueImages);
         snapshots = resources;
         Validate();
         if (entries.TryGetValue("resources/index.json", out var index))
@@ -108,14 +113,36 @@ public sealed class LevelPackage
         if (basis != null)
             entries.Remove("resources/index.json");
         var seen = new HashSet<string>(StringComparer.Ordinal);
+        var dialoguePaths = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         var scripts = basis == null ? new Dictionary<string, string>(StringComparer.Ordinal) : new Dictionary<string, string>(basis.ScriptSources, StringComparer.Ordinal);
         var resources = new Dictionary<string, byte[]>(StringComparer.Ordinal);
+        var dialogues = basis == null ? new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase) : new(basis.DialogueSources, StringComparer.OrdinalIgnoreCase);
+        var dialogueImages = basis == null ? new Dictionary<string, byte[]>(StringComparer.OrdinalIgnoreCase) : new(basis.DialogueImages, StringComparer.OrdinalIgnoreCase);
         long total = 0;
         foreach (var entry in archive.Entries)
         {
             total = checked(total + entry.Length);
             if (entry.Length > MaxEntryBytes || total > MaxArchiveBytes)
                 throw new InvalidDataException("The level archive exceeds the supported size.");
+            if (entry.FullName.StartsWith("Dialogs/", StringComparison.OrdinalIgnoreCase) &&
+                !entry.FullName.EndsWith("/", StringComparison.Ordinal))
+            {
+                string normalized = XSharp.Assets.AssemblyAssetPackage.Normalize(entry.FullName);
+                if (normalized != entry.FullName || !seen.Add(normalized) || !dialoguePaths.Add(normalized))
+                    throw new InvalidDataException("Invalid or duplicate dialogue asset path.");
+                using var source = entry.Open();
+                if (normalized.EndsWith(".md", StringComparison.OrdinalIgnoreCase) || normalized.EndsWith(".txt", StringComparison.OrdinalIgnoreCase))
+                {
+                    if (entry.Length > 262144) throw new InvalidDataException("Dialogue source is too large.");
+                    using var reader = new StreamReader(source, new System.Text.UTF8Encoding(false, true), detectEncodingFromByteOrderMarks: true);
+                    string text = reader.ReadToEnd(); _ = XSharp.Dialogs.LocalizedDialogue.Parse(text);
+                    dialogues[normalized] = text;
+                }
+                else if (normalized.EndsWith(".png", StringComparison.OrdinalIgnoreCase))
+                { using var buffer = new MemoryStream(); source.CopyTo(buffer); dialogueImages[normalized] = buffer.ToArray(); }
+                else throw new InvalidDataException("Unsupported dialogue asset: " + normalized);
+                continue;
+            }
             if (entry.FullName.StartsWith("scripts/", StringComparison.Ordinal) && !entry.FullName.EndsWith("/", StringComparison.Ordinal)
                 && !entry.FullName.EndsWith(".json", StringComparison.OrdinalIgnoreCase))
             {
@@ -161,7 +188,7 @@ public sealed class LevelPackage
 
         try
         {
-            return new LevelPackage(entries, resources, scripts);
+            return new LevelPackage(entries, resources, scripts, dialogues, dialogueImages);
         }
         catch (Exception exception) when (exception is KeyNotFoundException or InvalidOperationException or FormatException or OverflowException)
         {

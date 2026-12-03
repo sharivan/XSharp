@@ -1,0 +1,48 @@
+{
+  "schema": 1,
+  "date": "2026-12-03",
+  "engineTests": { "passed": 5889, "skipped": 34, "failed": 0 },
+  "editableProjectTests": { "passed": 35, "failed": 0 },
+  "levelPipelineTests": { "passed": 20, "failed": 0 },
+  "nativeLevelValidation": { "packages": 13, "graphicsStates": 583, "runtimeRom": false },
+  "productionStartupAndProximity": ["X1/02", "X1/04", "X1/05", "X1/08", "X3/04", "X3/10"],
+  "genericDialogue": {
+    "sources": ["inline", "file"],
+    "defaultLanguage": "en-US",
+    "selectedLanguage": "pt-BR",
+    "missingLanguageFallback": "en-US",
+    "preparedImages": 1,
+    "binaryPageAndContinuation": true,
+    "noLateAssets": true,
+    "panelScreenshotInspected": true
+  },
+  "customDialogueCapsule": {
+    "game": "X1",
+    "parts": ["Arms", "Legs"],
+    "language": "pt-BR",
+    "scheduledUpdates": 1649,
+    "binarySnapshots": 4,
+    "rewardCelebrationAndCameraRestoration": true,
+    "noLateAssets": true
+  },
+  "nativeDialogueCapsule": {
+    "game": "X3",
+    "sequence": "LegsChip",
+    "mountedPackages": ["X1", "X3"],
+    "dialogueWaitAcquisitionRewardAndCelebration": true,
+    "binaryAndRngContinuation": true,
+    "preparedPaletteColors": true,
+    "loopingTheme": true,
+    "stageMusicControlAssertionsEnabled": false,
+    "noLateAssets": true
+  },
+  "muted": true,
+  "runtimeRom": false,
+  "limitations": [
+    "These are execution/state and source-byte comparisons, not original PPU/NMI scheduling parity.",
+    "Old named capsule map records are translated; old binary save/demo layouts are not certified.",
+    "X1 rising debris/spark presentation and the RT-55J room defeat gate remain pending.",
+    "X1 Hadouken and X2 placed capsule scenes remain pending.",
+    "Native English windows remain the default; translated Markdown uses a configured hud_dialogue."
+  ]
+}
