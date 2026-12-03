@@ -39,10 +39,9 @@ public sealed class X3ArmorCapsuleParticleControl
             // the limit and moves. The actor never advances animation3; image12
             // remains selected for its entire lifetime.
         }
-        bool retire = (Snapshot.YRaw >> 8) >= Snapshot.TargetY;
-        short velocity = unchecked((short)(Snapshot.Velocity - 0x40));
-        Snapshot = Snapshot with { Phase = retire ? Phase.Retiring : Phase.Moving,
-            Velocity = velocity, YRaw = (Snapshot.YRaw - velocity) & 0xFFFFFF };
+        var motion = CapsuleParticleMotion.Advance(Snapshot.YRaw, Snapshot.TargetY, Snapshot.Velocity);
+        Snapshot = Snapshot with { Phase = motion.Retire ? Phase.Retiring : Phase.Moving,
+            Velocity = motion.Velocity, YRaw = motion.YRaw };
         // The threshold is tested BEFORE acceleration/motion. The final moved
         // image is drawn; main state04 removes the slot on the following update.
         return new(Draw: true, Image: X3CapsuleParticleData.Image);

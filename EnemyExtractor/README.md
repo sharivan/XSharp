@@ -378,3 +378,9 @@ The crystal uses raw request16 and runtime tile offset08, not compressed gfx9B.
 Its native OBJ0 white palette is resourceA0; Light uses a different palette bank.
 `tools/parity/extract_x1_capsule_player.py --rom <X1-USA> [--check]` retains the
 wait, celebration and crystal animation scripts with player/mover source bytes.
+
+`tools/parity/extract_x1_capsule_particle.py --rom <X1-USA> [--check]` retains
+the small-pool37 dispatch/trampoline, motion helpers, growth velocity table,
+fixed particle animation and emitter bytes. The engine reuses image12 from the
+body atlas instead of generating a duplicate texture. See the X1 capsule notes
+for the source-execution tests and the remaining world/scheduler boundary.

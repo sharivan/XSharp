@@ -4,8 +4,8 @@
 at USA87:CCC9..CE3F. It is a device-free component. The ordinary body
 controller and prepared body/Dr. Light graphics are now implemented below.
 Native dialogue, player wait/celebration and scene-local palette presentation
-components are implemented below. The placed world entity, particle adapter and
-full scheduler integration remain pending. Hadouken is a separate program
+components are implemented below, together with the beam particle adapter. The
+placed world entity and full scheduler integration remain pending. Hadouken is a separate program
 and is rejected by this controller.
 
 The source receipt retains the pinned ROM SHA1, raw acquisition/pulse code and
@@ -36,6 +36,52 @@ X1 and X3 share only the counter arithmetic whose source branches match:
 types are retained, along with its game-specific palette bases and outer clock.
 No renderer, audio device, entity or ROM is needed to advance the new component.
 The host must execute its boundary requests and own the actual scene.
+
+### Native beam particles
+
+`X1ArmorCapsuleParticleControl` follows small-pool actor37 at82:FA6A, reached
+through80:F3CF and trampoline80:F55E. Its motion is independent of rendering,
+audio and the ROM. Growth0..7 selects signed Q8 velocities from86:E3EA. The
+first update consumes one RNG word, subtracts its low11 bits, subtracts40h
+from velocity and moves immediately. Native Y subtracts velocity and wraps at
+24 bits. The limit compares the old unsigned integer Y with initial Y+40;
+the last moving image is still drawn before removal on the following update.
+
+The fixed particle image is12, animation3 of assembly26 atAF:B718
+(`08 80 0C FD FF`). `X1ArmorCapsuleParticleEffect` reuses that cell from the
+prepared fourteen-frame body atlas. It samples integer X, retains fractional
+Y motion and direction, and selects the scene owner's beam OBJ4 palette.
+Ending the player's palette ownership does not reset the particle palette.
+Its precache includes the body and all reviewed pulse banks; no texture,
+palette, sound or ROM is loaded when a particle is spawned during gameplay.
+
+```powershell
+python tools/parity/extract_x1_capsule_particle.py --rom XSharp/Assets/ROMs/ShittyDash.mmx --check
+XSharp.LevelSmoke.exe --penguin 0 --x1-capsule-particle --content-root=<host-output> --asset-package=<X1-assets>
+```
+
+The test oracle executes the retained X1 and X3 particle instructions and their
+actual motion helpers. Drawing, animation selection and palette-mapping lookup
+are bounded service hooks; this does not emulate a PPU, native pool occupancy
+or the complete scene scheduler. All135 focused particle tests pass, including
+growth/RNG extremes,16-bit coordinate wrap, every-update binary/JSON
+continuation and entity initialization/lifetime. Only the verified motion
+arithmetic is shared with X3; existing X3 serialized types and fields are kept.
+
+The muted DX9 host completes all eight X1 growth stages, checks eight actor RNG
+words plus the engine's one frame word, and preserves particle controls,
+positions, owner references and RNG continuation through a full engine binary
+restore. Owner palette164 changes to160 independently of player ownership.
+All particles retire with unchanged sound, sprite and palette cache counts and
+no runtime ROM. The related capsule-component suite passes900 tests without
+failures. These checks use the prepared X1 package and a standalone Penguin
+fixture, rather than the original capsule location or an original-game video.
+
+The existing acquisition/pulse controls retain emitter position RNG separately:
+allocation succeeds before X-offset RNG, and each child later consumes its
+velocity RNG during initialization. The placed body's emitter and native
+small-pool scheduling still need integration; a particle test alone does not
+establish acquisition-scene or original-game frame parity.
 
 ### Native palette programs and scene ownership
 

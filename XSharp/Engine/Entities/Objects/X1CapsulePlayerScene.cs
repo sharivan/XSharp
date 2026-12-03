@@ -18,6 +18,7 @@ public sealed class X1CapsulePlayerScene : Entity, IPlayerControlSource, IPlayer
         X1CapsulePalettes.Precache(Engine);
         X1CapsulePresentation.PrecachePlayer(Engine);
         Engine.PrecacheEntityAssets<X1CapsuleCrystalEffect>();
+        Engine.PrecacheEntityAssets<X1ArmorCapsuleParticleEffect>();
         Engine.PrecacheNativeSoundContext(OriginalGame.X1);
     }
     public enum ScenePhase { Waiting, AcquisitionWait, Celebration, Walkout, Released }

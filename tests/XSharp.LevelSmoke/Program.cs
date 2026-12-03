@@ -43,7 +43,7 @@ internal static class Program
                 PrepareX1CapsuleOverlay = args.Contains("--x1-capsule-overlay"),
                 PrepareX1CapsuleHologram = args.Contains("--x1-capsule-hologram") || args.Contains("--x1-capsule-dialogue"),
                 PrepareX1CapsuleDialogue = args.Contains("--x1-capsule-dialogue"),
-                PrepareX1CapsulePlayer = args.Contains("--x1-capsule-player"),
+                PrepareX1CapsulePlayer = args.Contains("--x1-capsule-player") || args.Contains("--x1-capsule-particle"),
                 PrepareCapsuleHologram = args.Contains("--capsule-hologram") || args.Contains("--capsule-dialogue"),
                 PrepareCapsuleDialogue = args.Contains("--capsule-dialogue"),
                 PrepareCapsuleParticle = args.Contains("--capsule-particle"),
@@ -68,7 +68,9 @@ internal static class Program
             {
                 host.ConsoleAutoConfig = false;
                 if(args.Contains("--player-techniques"))host.PlayerProfile=XSharp.Engine.Players.PlayerProfile.X3;
-                if(args.Contains("--x1-capsule-overlay") || args.Contains("--x1-capsule-hologram") || args.Contains("--x1-capsule-dialogue") || args.Contains("--x1-capsule-player"))host.PlayerProfile=XSharp.Engine.Players.PlayerProfile.X1;
+                if (args.Contains("--x1-capsule-overlay") || args.Contains("--x1-capsule-hologram") ||
+                    args.Contains("--x1-capsule-dialogue") || args.Contains("--x1-capsule-player") || args.Contains("--x1-capsule-particle"))
+                    host.PlayerProfile = XSharp.Engine.Players.PlayerProfile.X1;
                 if (args.Contains("--scripting"))
                     ScriptingSmoke.Configure(host);
                 if (args.Contains("--original-object-slots"))
@@ -218,6 +220,8 @@ internal static class Program
                 return X1CapsuleHologramSmoke.Run(engine, capturePath);
             if (args.Contains("--x1-capsule-dialogue"))
                 return X1CapsuleDialogueSmoke.Run(engine, capturePath);
+            if (args.Contains("--x1-capsule-particle"))
+                return X1CapsuleParticleSmoke.Run(engine, capturePath);
             if (args.Contains("--x1-capsule-player"))
                 return X1CapsulePlayerSmoke.Run(engine, keys => ((ScriptedLevelEngine)engine).Input = keys, capturePath);
             if (args.Contains("--x1-arm-muzzle"))
