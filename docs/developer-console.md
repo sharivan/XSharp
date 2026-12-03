@@ -53,17 +53,20 @@ until enabled; disabling cheats resets cheat convars. Readonly variables remain
 queries. Numeric values must be finite and are clamped to declared bounds.
 
 `sv_noclip` reports the current player's noclip state; `noclip` toggles it.
-`sv_god` reports the current player's invincibility, including changes made by
-gameplay rather than the console. `god` toggles that live value and prints
-`God mode enabled.` or `God mode disabled.`. Before a player exists, `sv_god`
-retains the requested setting for the next spawn.
-Save states retain that requested setting separately from the live query. The
-player's serialized invincibility timer is authoritative during restoration;
-restoring the console must not turn temporary immunity into permanent immunity.
-Regression validation covers both cheat states and the full engine binary path:
-the60-frame duration and elapsed counter survive restoration unchanged. The
-complete engine suite passes5791 cases with34 existing skips; the muted mixed
-armor capsule smoke also checks this restoration without late asset loads.
+`sv_god` reports the session's persistent `BaseEngine.PlayerGodMode` state,
+also exposed through `Player.GodMode`. `god` toggles that value and prints
+`God mode enabled.` or `God mode disabled.`. Boss doors, capsules, hurt recovery
+and cutscenes retain their own independent `Player.Invincible` flag/timer. Ending
+their temporary protection cannot disable god mode, and turning god off does
+not cancel a legitimate temporary immunity period. `Player.IsDamageImmune`
+combines god, temporary invincibility and noclip for damage/spike checks.
+
+God mode persists across player replacement and is restored through the console
+snapshot; temporary immunity remains owned by the entity's binary state.
+Temporary immunity alone never enables `sv_god`. Enabling god releases an enemy
+capture and blocks further capture; normal physics and scripted scenes continue.
+Disabling cheats clears god mode. Save/restore regression checks retain the
+60-frame temporary duration and elapsed counter alongside persistent god mode.
 
 ### Future administrative permissions
 

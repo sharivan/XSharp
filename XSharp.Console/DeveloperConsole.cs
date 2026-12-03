@@ -369,7 +369,7 @@ public sealed class DeveloperConsole
     {
         return JsonSerializer.Serialize(new State(variables.Values.Where(v => !v.Flags.HasFlag(ConFlags.ReadOnly) &&
             v.Name is not ("con_history_persist" or "con_history_size"))
-        .ToDictionary(v => v.Name, v => v.SnapshotUsesStoredValue ? v.StoredValue : v.String), new(aliases), new(bindings), pending.Select(c => c.Raw).ToArray(), waitFrames,
+        .ToDictionary(v => v.Name, v => v.String), new(aliases), new(bindings), pending.Select(c => c.Raw).ToArray(), waitFrames,
         customVariables.Select(n => variables[n]).Select(v => new CustomVariable(v.Name, v.DefaultValue, v.Type, v.Flags, v.Minimum, v.Maximum)).ToArray()));
     }
 

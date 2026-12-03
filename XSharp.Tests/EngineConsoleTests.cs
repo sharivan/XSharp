@@ -107,7 +107,7 @@ public partial class LadderGapPhysicsTests
         Execute(c, "sv_cheats 1; setpos 100 80; setvel 2 -3; god; noclip; sv_gravity 0.5");
         Assert.Equal(new Vector(100, 80), player.Origin);
         Assert.Equal(new Vector(2, -3), player.Velocity);
-        Assert.True(player.Invincible);
+        Assert.True(player.GodMode);
         Assert.True(player.NoClip);
         Assert.Equal(0.5, (double) player.Physics.Gravity);
         Execute(c, "sv_cheats 0");
@@ -124,23 +124,26 @@ public partial class LadderGapPhysicsTests
         Execute(c, "sv_cheats 1; sv_god 1");
         Assert.True(c.Variables["sv_god"].Bool);
 
-        // Gameplay can end invincibility without issuing a console command.
-        player.Invincible = false;
+        // Trusted host code can change god mode without a console command.
+        player.GodMode = false;
         Assert.False(c.Variables["sv_god"].Bool);
         Execute(c, "sv_god");
         Assert.Contains(c.Lines, line => line.Text.Contains("\"sv_god\" = \"0\""));
         Execute(c, "god");
-        Assert.True(player.Invincible);
+        Assert.True(player.GodMode);
         Assert.Equal("God mode enabled.", c.Lines.Last().Text);
         Execute(c, "god");
-        Assert.False(player.Invincible);
+        Assert.False(player.GodMode);
         Assert.Equal("God mode disabled.", c.Lines.Last().Text);
 
-        // The converse also applies: external invincibility must toggle off.
+        // Temporary immunity is independent. Toggling god must not discard it.
         player.MakeInvincible();
-        Assert.True(c.Variables["sv_god"].Bool);
+        Assert.False(c.Variables["sv_god"].Bool);
         Execute(c, "god");
-        Assert.False(player.Invincible);
+        Assert.True(player.GodMode);
+        Execute(c, "god");
+        Assert.False(player.GodMode);
+        Assert.True(player.Invincible);
         Assert.Equal("God mode disabled.", c.Lines.Last().Text);
     }
 
@@ -154,7 +157,7 @@ public partial class LadderGapPhysicsTests
         var player = CapturePlayer();
         Set("player", engine.Entities.GetReferenceTo<XSharp.Engine.Entities.Player>(player));
         typeof(BaseEngine).GetMethod("ApplyPlayerConsoleSettings", BindingFlags.NonPublic | BindingFlags.Instance)!.Invoke(engine, null);
-        Assert.True(player.Invincible);
+        Assert.True(player.GodMode);
         Assert.True(c.Variables["sv_god"].Bool);
         Execute(c, "sv_cheats 0");
         Assert.False(player.Invincible);

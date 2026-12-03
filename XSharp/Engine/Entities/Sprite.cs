@@ -1120,6 +1120,10 @@ public abstract class Sprite : Entity, IRenderable
         HurtEvent?.Invoke(this, victim, damage);
     }
 
+    /// <summary>Unconditional receiver veto, including accepted-contact damage
+    /// that intentionally skips ordinary invincibility timers.</summary>
+    protected virtual bool IgnoreDamage => false;
+
     public void Hurt(Sprite victim, FixedSingle damage)
     {
         ApplyHurt(victim, damage, true);
@@ -2241,6 +2245,11 @@ public abstract class Sprite : Entity, IRenderable
     private void ApplyHurt(Sprite victim, FixedSingle damage, bool testReceiver)
     {
         if (!Alive || MarkedToRemove)
+            return;
+
+        // Accepted-contact continuations may bypass ordinary hurt timers, but
+        // cannot bypass the player's explicitly enabled cheat protection.
+        if (victim.IgnoreDamage)
             return;
 
         if (!victim.Alive || victim.broke || victim.MarkedToRemove || victim.health <= 0)

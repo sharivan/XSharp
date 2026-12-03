@@ -321,8 +321,8 @@ internal static class Program
                 return CheckAssetPrecache((ScriptedLevelEngine) engine);
             if (args.Contains("--ride-armor"))
                 return CheckRideArmor((ScriptedLevelEngine) engine, capturePath);
-            if (args.Contains("--boss-room") || args.Contains("--boss-victory"))
-                return CheckBossRoom((ScriptedLevelEngine) engine, capturePath, args.Contains("--boss-victory"));
+            if (args.Contains("--boss-room") || args.Contains("--boss-victory") || args.Contains("--boss-room-god"))
+                return CheckBossRoom((ScriptedLevelEngine) engine, capturePath, args.Contains("--boss-victory"), args.Contains("--boss-room-god"));
             if (capturePath != null)
             {
                 Directory.CreateDirectory(Path.GetDirectoryName(capturePath)!);
@@ -1102,8 +1102,9 @@ internal static class Program
         }));
         return 0;
     }
-    private static int CheckBossRoom(ScriptedLevelEngine engine, string? capturePath, bool defeatBoss)
+    private static int CheckBossRoom(ScriptedLevelEngine engine, string? capturePath, bool defeatBoss, bool testGodMode = false)
     {
+        if (testGodMode) { engine.Console.Enqueue("sv_cheats 1; sv_god 1"); engine.Console.Flush(); }
         var boss = engine.Boss as XSharp.Engine.Entities.Enemies.Bosses.ChillPenguin.ChillPenguin
             ?? throw new InvalidOperationException("The imported Penguin boss event was not registered.");
         var door = engine.Entities.OfType<XSharp.Engine.Entities.Objects.BossDoor>().Single(d => d.StartBossBattle);
@@ -1152,6 +1153,22 @@ internal static class Program
         if (!closed || !boss.Alive || !boss.Visible || boss.Health != boss.MaxHealth || boss.HealthFilling ||
             engine.Player.InputLocked || battleSound?.Names.Contains("Boss Battle") != true)
             throw new InvalidOperationException($"Boss introduction stalled: closed={closed}, alive={boss.Alive}, health={boss.Health}, state={boss.State}, locked={engine.Player.InputLocked}, music={battleTrack}.");
+        if (testGodMode)
+        {
+            var player = engine.Player;
+            if (!player.GodMode || !engine.Console.Variables["sv_god"].Bool || player.NoClip)
+                throw new InvalidOperationException("Boss room entry desynchronized god mode.");
+            player.Invincible = false;
+            var health = player.Health;
+            player.Hurt(player, 1);
+            if (player.Health != health || player.TakingDamage)
+                throw new InvalidOperationException("Damage bypassed god mode after boss room entry.");
+            engine.Console.Enqueue("god"); engine.Console.Flush();
+            player.Hurt(player, 1);
+            if (player.Health >= health)
+                throw new InvalidOperationException("Disabling god mode left permanent player invincibility.");
+            engine.Console.Enqueue("god"); engine.Console.Flush();
+        }
         int attackFrames = 0;
         while (!engine.Entities.OfType<XSharp.Engine.Entities.Enemies.Bosses.ChillPenguin.PenguinIce>().Any(ice => ice.Alive) && attackFrames++ < 120)
             BaseEngine.RunSingleFrame();
@@ -1212,6 +1229,7 @@ internal static class Program
             Console.WriteLine(JsonSerializer.Serialize(new
             {
                 standalone = engine.ROMPath == null,
+                persistentGodMode = testGodMode && engine.Player.GodMode && engine.Console.Variables["sv_god"].Bool,
                 entryFrames,
                 introductionFrames,
                 attackFrames,

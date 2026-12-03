@@ -1032,7 +1032,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
             return;
         }
 
-        if (!Invincible)
+        if (!IsDamageImmune)
         {
             if (TouchingLethalSpikeUp)
             {
@@ -1082,7 +1082,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
         }
         else if (Velocity.X < 0)
         {
-            if (!Invincible)
+            if (!IsDamageImmune)
             {
                 if (TouchingLethalSpikeLeft)
                 {
@@ -1116,7 +1116,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
         }
         else if (Velocity.X > 0)
         {
-            if (!Invincible)
+            if (!IsDamageImmune)
             {
                 if (TouchingLethalSpikeRight)
                 {
@@ -1154,7 +1154,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
         {
             if (!TakingDamage)
             {
-                if (!Invincible)
+                if (!IsDamageImmune)
                 {
                     if (LandedOnLethalSpike)
                     {
@@ -1323,7 +1323,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
         if (CrossingBossDoor || teleporting || TakingDamage || Dying)
             return;
 
-        if (!Invincible)
+        if (!IsDamageImmune)
         {
             if (TouchingLethalSpikeLeft)
             {
@@ -1399,7 +1399,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
         if (CrossingBossDoor || teleporting || TakingDamage || Dying)
             return;
 
-        if (!Invincible)
+        if (!IsDamageImmune)
         {
             if (TouchingLethalSpikeRight)
             {
@@ -1777,7 +1777,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
                 }
                 else
                 {
-                    if (!Invincible)
+                    if (!IsDamageImmune)
                     {
                         if (LandedOnLethalSpike)
                         {
@@ -2125,7 +2125,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
                             Direction wallJumpDir = GetWallJumpDir();
                             if (wallJumpDir != Direction.NONE)
                             {
-                                if (!Invincible)
+                                if (!IsDamageImmune)
                                 {
                                     if (wallJumpDir == Direction.RIGHT)
                                     {
@@ -3504,7 +3504,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
 
     protected override bool OnTakeDamage(Sprite attacker, ref FixedSingle damage)
     {
-        if (TakingDamage || Dying || Invincible || NoClip || GigaCrushInvulnerable || Shoryukening)
+        if (TakingDamage || Dying || IsDamageImmune || GigaCrushInvulnerable || Shoryukening)
             return false;
 
         Direction direction = attacker == null || attacker == this ? Direction : GetHorizontalDirection(attacker);
@@ -3713,7 +3713,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
     {
         if (owner == null || owner == this || !owner.Alive || owner.MarkedToRemove || IsCaptured ||
             !Alive || Health <= 0 || Dying || spawning || teleporting || CrossingBossDoor || VictoryPosing ||
-            InputLocked || NoClip || MountedVehicle != null)
+            InputLocked || NoClip || GodMode || MountedVehicle != null)
             return false;
         captureOwner = Engine.Entities.GetReferenceTo(owner);
         captureVisible = Visible;
@@ -3785,7 +3785,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
     {
         if (captureOwner is null)
             return false;
-        if (CaptureOwner is not { Alive: true, MarkedToRemove: false } || NoClip || Dying)
+        if (CaptureOwner is not { Alive: true, MarkedToRemove: false } || NoClip || GodMode || Dying)
         {
             ReleaseCaptureCore(!Dying);
             return false;

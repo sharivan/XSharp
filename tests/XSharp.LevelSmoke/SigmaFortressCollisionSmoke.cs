@@ -33,7 +33,7 @@ internal static class SigmaFortressCollisionSmoke
                 sigmaCollisionFrame = tick, engine.FrameCounter,
                 X = (double)player.Origin.X, Y = (double)player.Origin.Y,
                 Vx = (double)player.Velocity.X, Vy = (double)player.Velocity.Y,
-                player.Invincible, player.NoClip,
+                player.GodMode, player.Invincible, player.NoClip,
                 Entities = engine.Entities.Where(e => e.Alive && !e.MarkedToRemove)
                     .Select(e => new { Type = e.GetType().FullName, e.Index }).ToArray()
             }));
@@ -50,7 +50,7 @@ internal static class SigmaFortressCollisionSmoke
                 Console.WriteLine(JsonSerializer.Serialize(new { sigmaCollisionRoute = true, furthest,
                     cycleLevels, forceCollections, finalPlayerAlive = engine.Player.Alive,
                     finalX = (double)engine.Player.Origin.X, finalY = (double)engine.Player.Origin.Y,
-                    god = player.Invincible, noClip = player.NoClip, muted = true,
+                    god = player.GodMode, noClip = player.NoClip, muted = true,
                     scope = "Automated controller route past the early tortoises into the gap region; absence of a crash here does not establish the user's failure cause." }));
                 return 0;
             }

@@ -103,6 +103,7 @@ internal static class X1CapsulePlayerSmoke
         // temporary immunity timer when the full engine snapshot is restored.
         var immunityTimer = typeof(XSharp.Engine.Entities.Sprite).GetField("invincibilityFrameCounter", BindingFlags.NonPublic | BindingFlags.Instance)!;
         var immunityDuration = typeof(XSharp.Engine.Entities.Sprite).GetField("invincibilityFrames", BindingFlags.NonPublic | BindingFlags.Instance)!;
+        engine.Console.Enqueue("sv_cheats 1; sv_god 1"); engine.Console.Flush();
         player.MakeInvincible(60, true);
         for (int i = 0; i < 5; i++) Tick();
         int beforeImmunityTick = (int)immunityTimer.GetValue(player)!;
@@ -110,18 +111,19 @@ internal static class X1CapsulePlayerSmoke
         {
             using (var writer = new BinaryWriter(savedImmunity, System.Text.Encoding.UTF8, true)) engine.Serialize(writer);
             for (int i = 0; i < 8; i++) Tick();
+            engine.PlayerGodMode = false;
             savedImmunity.Position = 0;
             using (var reader = new BinaryReader(savedImmunity, System.Text.Encoding.UTF8, true)) engine.Deserialize(reader);
         }
         Mute(); player = engine.Player;
         Require(player.Invincible && (int)immunityDuration.GetValue(player)! == 60 &&
-            (int)immunityTimer.GetValue(player)! == beforeImmunityTick && engine.Console.Variables["sv_god"].StoredValue == "0",
+            (int)immunityTimer.GetValue(player)! == beforeImmunityTick && player.GodMode && engine.Console.Variables["sv_god"].Bool,
             "Console restoration overwrote the player's temporary invincibility state.");
         Require(cues.Count(c => c.Game == OriginalGame.X1 && c.Command == 0x2D) == cases, "X1 celebration cue was lost or repeated.");
         Require(sheets == Cached("spriteSheets") && sounds == Cached("precachedSounds") && palettes == Cached("precachedPalettes"), "X1 scene loaded late assets.");
         Require(engine.ROMPath == null, "X1 player scene read a runtime ROM.");
         Console.WriteLine(JsonSerializer.Serialize(new { x1CapsulePlayer = true, cases, nativeWait = true, airborneCapture = true,
-            celebrationAndCrystal = true, paletteOwnership = true, temporaryImmunityRestoration = true, mixedArmor = mixedAvailable, saveAndRngContinuation = true, noLateAssets = true, noRom = true, muted = true,
+            celebrationAndCrystal = true, paletteOwnership = true, temporaryImmunityRestoration = true, persistentGodRestoration = true, mixedArmor = mixedAvailable, saveAndRngContinuation = true, noLateAssets = true, noRom = true, muted = true,
             scope = "Player-pass scene bridge and scene-local palettes; full body, beam and camera integration remain separate." }));
         return 0;
     }
