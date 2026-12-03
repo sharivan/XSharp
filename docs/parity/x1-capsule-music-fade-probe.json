@@ -1,0 +1,2466 @@
+{
+  "game": "x1",
+  "romSha1": "449A00631208FBCC8D58209E66D0D488674B7FB1",
+  "coreName": "Snes9x",
+  "coreVersion": "1.63 fae2fea",
+  "coreSha256": "BCA53F9A6995FFFB642BAE1DB3355D15605104160660049C350095F2B73B0CA2",
+  "sampleRate": 32040,
+  "fps": 60.098811862348406,
+  "directionAddress": 212,
+  "samples": [
+    {
+      "frame": 0,
+      "direction": 1,
+      "step": 512,
+      "accumulator": 512,
+      "effectiveLevel": 65023
+    },
+    {
+      "frame": 1,
+      "direction": 1,
+      "step": 512,
+      "accumulator": 1024,
+      "effectiveLevel": 64511
+    },
+    {
+      "frame": 2,
+      "direction": 1,
+      "step": 512,
+      "accumulator": 2048,
+      "effectiveLevel": 63487
+    },
+    {
+      "frame": 3,
+      "direction": 1,
+      "step": 512,
+      "accumulator": 2560,
+      "effectiveLevel": 62975
+    },
+    {
+      "frame": 4,
+      "direction": 1,
+      "step": 512,
+      "accumulator": 3072,
+      "effectiveLevel": 62463
+    },
+    {
+      "frame": 5,
+      "direction": 1,
+      "step": 512,
+      "accumulator": 3584,
+      "effectiveLevel": 61951
+    },
+    {
+      "frame": 6,
+      "direction": 1,
+      "step": 512,
+      "accumulator": 4096,
+      "effectiveLevel": 61439
+    },
+    {
+      "frame": 7,
+      "direction": 1,
+      "step": 512,
+      "accumulator": 4608,
+      "effectiveLevel": 60927
+    },
+    {
+      "frame": 8,
+      "direction": 1,
+      "step": 512,
+      "accumulator": 5120,
+      "effectiveLevel": 60415
+    },
+    {
+      "frame": 9,
+      "direction": 1,
+      "step": 512,
+      "accumulator": 5632,
+      "effectiveLevel": 59903
+    },
+    {
+      "frame": 10,
+      "direction": 1,
+      "step": 512,
+      "accumulator": 6144,
+      "effectiveLevel": 59391
+    },
+    {
+      "frame": 11,
+      "direction": 1,
+      "step": 512,
+      "accumulator": 6656,
+      "effectiveLevel": 58879
+    },
+    {
+      "frame": 12,
+      "direction": 1,
+      "step": 512,
+      "accumulator": 7168,
+      "effectiveLevel": 58367
+    },
+    {
+      "frame": 13,
+      "direction": 1,
+      "step": 512,
+      "accumulator": 7680,
+      "effectiveLevel": 57855
+    },
+    {
+      "frame": 14,
+      "direction": 1,
+      "step": 512,
+      "accumulator": 8192,
+      "effectiveLevel": 57343
+    },
+    {
+      "frame": 15,
+      "direction": 1,
+      "step": 512,
+      "accumulator": 8704,
+      "effectiveLevel": 56831
+    },
+    {
+      "frame": 16,
+      "direction": 1,
+      "step": 512,
+      "accumulator": 9216,
+      "effectiveLevel": 56319
+    },
+    {
+      "frame": 17,
+      "direction": 1,
+      "step": 512,
+      "accumulator": 9728,
+      "effectiveLevel": 55807
+    },
+    {
+      "frame": 18,
+      "direction": 1,
+      "step": 512,
+      "accumulator": 10240,
+      "effectiveLevel": 55295
+    },
+    {
+      "frame": 19,
+      "direction": 1,
+      "step": 512,
+      "accumulator": 10752,
+      "effectiveLevel": 54783
+    },
+    {
+      "frame": 20,
+      "direction": 1,
+      "step": 512,
+      "accumulator": 11264,
+      "effectiveLevel": 54271
+    },
+    {
+      "frame": 21,
+      "direction": 1,
+      "step": 512,
+      "accumulator": 11776,
+      "effectiveLevel": 53759
+    },
+    {
+      "frame": 22,
+      "direction": 1,
+      "step": 512,
+      "accumulator": 12288,
+      "effectiveLevel": 53247
+    },
+    {
+      "frame": 23,
+      "direction": 1,
+      "step": 512,
+      "accumulator": 12800,
+      "effectiveLevel": 52735
+    },
+    {
+      "frame": 24,
+      "direction": 1,
+      "step": 512,
+      "accumulator": 13312,
+      "effectiveLevel": 52223
+    },
+    {
+      "frame": 25,
+      "direction": 1,
+      "step": 512,
+      "accumulator": 13824,
+      "effectiveLevel": 51711
+    },
+    {
+      "frame": 26,
+      "direction": 1,
+      "step": 512,
+      "accumulator": 14848,
+      "effectiveLevel": 50687
+    },
+    {
+      "frame": 27,
+      "direction": 1,
+      "step": 512,
+      "accumulator": 15360,
+      "effectiveLevel": 50175
+    },
+    {
+      "frame": 28,
+      "direction": 1,
+      "step": 512,
+      "accumulator": 15872,
+      "effectiveLevel": 49663
+    },
+    {
+      "frame": 29,
+      "direction": 1,
+      "step": 512,
+      "accumulator": 16384,
+      "effectiveLevel": 49151
+    },
+    {
+      "frame": 30,
+      "direction": 1,
+      "step": 512,
+      "accumulator": 16896,
+      "effectiveLevel": 48639
+    },
+    {
+      "frame": 31,
+      "direction": 1,
+      "step": 512,
+      "accumulator": 17408,
+      "effectiveLevel": 48127
+    },
+    {
+      "frame": 32,
+      "direction": 1,
+      "step": 512,
+      "accumulator": 17920,
+      "effectiveLevel": 47615
+    },
+    {
+      "frame": 33,
+      "direction": 1,
+      "step": 512,
+      "accumulator": 18432,
+      "effectiveLevel": 47103
+    },
+    {
+      "frame": 34,
+      "direction": 1,
+      "step": 512,
+      "accumulator": 18944,
+      "effectiveLevel": 46591
+    },
+    {
+      "frame": 35,
+      "direction": 1,
+      "step": 512,
+      "accumulator": 19456,
+      "effectiveLevel": 46079
+    },
+    {
+      "frame": 36,
+      "direction": 1,
+      "step": 512,
+      "accumulator": 19968,
+      "effectiveLevel": 45567
+    },
+    {
+      "frame": 37,
+      "direction": 1,
+      "step": 512,
+      "accumulator": 20480,
+      "effectiveLevel": 45055
+    },
+    {
+      "frame": 38,
+      "direction": 1,
+      "step": 512,
+      "accumulator": 20992,
+      "effectiveLevel": 44543
+    },
+    {
+      "frame": 39,
+      "direction": 1,
+      "step": 512,
+      "accumulator": 21504,
+      "effectiveLevel": 44031
+    },
+    {
+      "frame": 40,
+      "direction": 1,
+      "step": 512,
+      "accumulator": 22016,
+      "effectiveLevel": 43519
+    },
+    {
+      "frame": 41,
+      "direction": 1,
+      "step": 512,
+      "accumulator": 22528,
+      "effectiveLevel": 43007
+    },
+    {
+      "frame": 42,
+      "direction": 1,
+      "step": 512,
+      "accumulator": 23040,
+      "effectiveLevel": 42495
+    },
+    {
+      "frame": 43,
+      "direction": 1,
+      "step": 512,
+      "accumulator": 23552,
+      "effectiveLevel": 41983
+    },
+    {
+      "frame": 44,
+      "direction": 1,
+      "step": 512,
+      "accumulator": 24064,
+      "effectiveLevel": 41471
+    },
+    {
+      "frame": 45,
+      "direction": 1,
+      "step": 512,
+      "accumulator": 24576,
+      "effectiveLevel": 40959
+    },
+    {
+      "frame": 46,
+      "direction": 1,
+      "step": 512,
+      "accumulator": 25088,
+      "effectiveLevel": 40447
+    },
+    {
+      "frame": 47,
+      "direction": 1,
+      "step": 512,
+      "accumulator": 25600,
+      "effectiveLevel": 39935
+    },
+    {
+      "frame": 48,
+      "direction": 1,
+      "step": 512,
+      "accumulator": 26112,
+      "effectiveLevel": 39423
+    },
+    {
+      "frame": 49,
+      "direction": 1,
+      "step": 512,
+      "accumulator": 26624,
+      "effectiveLevel": 38911
+    },
+    {
+      "frame": 50,
+      "direction": 1,
+      "step": 512,
+      "accumulator": 27648,
+      "effectiveLevel": 37887
+    },
+    {
+      "frame": 51,
+      "direction": 1,
+      "step": 512,
+      "accumulator": 28160,
+      "effectiveLevel": 37375
+    },
+    {
+      "frame": 52,
+      "direction": 1,
+      "step": 512,
+      "accumulator": 28672,
+      "effectiveLevel": 36863
+    },
+    {
+      "frame": 53,
+      "direction": 1,
+      "step": 512,
+      "accumulator": 29184,
+      "effectiveLevel": 36351
+    },
+    {
+      "frame": 54,
+      "direction": 1,
+      "step": 512,
+      "accumulator": 29696,
+      "effectiveLevel": 35839
+    },
+    {
+      "frame": 55,
+      "direction": 1,
+      "step": 512,
+      "accumulator": 30208,
+      "effectiveLevel": 35327
+    },
+    {
+      "frame": 56,
+      "direction": 1,
+      "step": 512,
+      "accumulator": 30720,
+      "effectiveLevel": 34815
+    },
+    {
+      "frame": 57,
+      "direction": 1,
+      "step": 512,
+      "accumulator": 31232,
+      "effectiveLevel": 34303
+    },
+    {
+      "frame": 58,
+      "direction": 1,
+      "step": 512,
+      "accumulator": 31744,
+      "effectiveLevel": 33791
+    },
+    {
+      "frame": 59,
+      "direction": 1,
+      "step": 512,
+      "accumulator": 32256,
+      "effectiveLevel": 33279
+    },
+    {
+      "frame": 60,
+      "direction": 1,
+      "step": 512,
+      "accumulator": 32768,
+      "effectiveLevel": 32767
+    },
+    {
+      "frame": 61,
+      "direction": 1,
+      "step": 512,
+      "accumulator": 33280,
+      "effectiveLevel": 32255
+    },
+    {
+      "frame": 62,
+      "direction": 1,
+      "step": 512,
+      "accumulator": 33792,
+      "effectiveLevel": 31743
+    },
+    {
+      "frame": 63,
+      "direction": 1,
+      "step": 512,
+      "accumulator": 34304,
+      "effectiveLevel": 31231
+    },
+    {
+      "frame": 64,
+      "direction": 1,
+      "step": 512,
+      "accumulator": 34816,
+      "effectiveLevel": 30719
+    },
+    {
+      "frame": 65,
+      "direction": 1,
+      "step": 512,
+      "accumulator": 35328,
+      "effectiveLevel": 30207
+    },
+    {
+      "frame": 66,
+      "direction": 1,
+      "step": 512,
+      "accumulator": 35840,
+      "effectiveLevel": 29695
+    },
+    {
+      "frame": 67,
+      "direction": 1,
+      "step": 512,
+      "accumulator": 36352,
+      "effectiveLevel": 29183
+    },
+    {
+      "frame": 68,
+      "direction": 1,
+      "step": 512,
+      "accumulator": 36864,
+      "effectiveLevel": 28671
+    },
+    {
+      "frame": 69,
+      "direction": 1,
+      "step": 512,
+      "accumulator": 37376,
+      "effectiveLevel": 28159
+    },
+    {
+      "frame": 70,
+      "direction": 1,
+      "step": 512,
+      "accumulator": 37888,
+      "effectiveLevel": 27647
+    },
+    {
+      "frame": 71,
+      "direction": 1,
+      "step": 512,
+      "accumulator": 38400,
+      "effectiveLevel": 27135
+    },
+    {
+      "frame": 72,
+      "direction": 1,
+      "step": 512,
+      "accumulator": 38912,
+      "effectiveLevel": 26623
+    },
+    {
+      "frame": 73,
+      "direction": 1,
+      "step": 512,
+      "accumulator": 39424,
+      "effectiveLevel": 26111
+    },
+    {
+      "frame": 74,
+      "direction": 1,
+      "step": 512,
+      "accumulator": 39936,
+      "effectiveLevel": 25599
+    },
+    {
+      "frame": 75,
+      "direction": 1,
+      "step": 512,
+      "accumulator": 40960,
+      "effectiveLevel": 24575
+    },
+    {
+      "frame": 76,
+      "direction": 1,
+      "step": 512,
+      "accumulator": 41472,
+      "effectiveLevel": 24063
+    },
+    {
+      "frame": 77,
+      "direction": 1,
+      "step": 512,
+      "accumulator": 41984,
+      "effectiveLevel": 23551
+    },
+    {
+      "frame": 78,
+      "direction": 1,
+      "step": 512,
+      "accumulator": 42496,
+      "effectiveLevel": 23039
+    },
+    {
+      "frame": 79,
+      "direction": 1,
+      "step": 512,
+      "accumulator": 43008,
+      "effectiveLevel": 22527
+    },
+    {
+      "frame": 80,
+      "direction": 1,
+      "step": 512,
+      "accumulator": 43520,
+      "effectiveLevel": 22015
+    },
+    {
+      "frame": 81,
+      "direction": 1,
+      "step": 512,
+      "accumulator": 44032,
+      "effectiveLevel": 21503
+    },
+    {
+      "frame": 82,
+      "direction": 1,
+      "step": 512,
+      "accumulator": 44544,
+      "effectiveLevel": 20991
+    },
+    {
+      "frame": 83,
+      "direction": 1,
+      "step": 512,
+      "accumulator": 45056,
+      "effectiveLevel": 20479
+    },
+    {
+      "frame": 84,
+      "direction": 1,
+      "step": 512,
+      "accumulator": 45568,
+      "effectiveLevel": 19967
+    },
+    {
+      "frame": 85,
+      "direction": 1,
+      "step": 512,
+      "accumulator": 46080,
+      "effectiveLevel": 19455
+    },
+    {
+      "frame": 86,
+      "direction": 1,
+      "step": 512,
+      "accumulator": 46592,
+      "effectiveLevel": 18943
+    },
+    {
+      "frame": 87,
+      "direction": 1,
+      "step": 512,
+      "accumulator": 47104,
+      "effectiveLevel": 18431
+    },
+    {
+      "frame": 88,
+      "direction": 1,
+      "step": 512,
+      "accumulator": 47616,
+      "effectiveLevel": 17919
+    },
+    {
+      "frame": 89,
+      "direction": 1,
+      "step": 512,
+      "accumulator": 48128,
+      "effectiveLevel": 17407
+    },
+    {
+      "frame": 90,
+      "direction": 1,
+      "step": 512,
+      "accumulator": 48640,
+      "effectiveLevel": 16895
+    },
+    {
+      "frame": 91,
+      "direction": 1,
+      "step": 512,
+      "accumulator": 49152,
+      "effectiveLevel": 16383
+    },
+    {
+      "frame": 92,
+      "direction": 1,
+      "step": 512,
+      "accumulator": 49664,
+      "effectiveLevel": 15871
+    },
+    {
+      "frame": 93,
+      "direction": 1,
+      "step": 512,
+      "accumulator": 50176,
+      "effectiveLevel": 15359
+    },
+    {
+      "frame": 94,
+      "direction": 1,
+      "step": 512,
+      "accumulator": 50688,
+      "effectiveLevel": 14847
+    },
+    {
+      "frame": 95,
+      "direction": 1,
+      "step": 512,
+      "accumulator": 51200,
+      "effectiveLevel": 14335
+    },
+    {
+      "frame": 96,
+      "direction": 1,
+      "step": 512,
+      "accumulator": 51712,
+      "effectiveLevel": 13823
+    },
+    {
+      "frame": 97,
+      "direction": 1,
+      "step": 512,
+      "accumulator": 52224,
+      "effectiveLevel": 13311
+    },
+    {
+      "frame": 98,
+      "direction": 1,
+      "step": 512,
+      "accumulator": 52736,
+      "effectiveLevel": 12799
+    },
+    {
+      "frame": 99,
+      "direction": 1,
+      "step": 512,
+      "accumulator": 53760,
+      "effectiveLevel": 11775
+    },
+    {
+      "frame": 100,
+      "direction": 1,
+      "step": 512,
+      "accumulator": 54272,
+      "effectiveLevel": 11263
+    },
+    {
+      "frame": 101,
+      "direction": 1,
+      "step": 512,
+      "accumulator": 54784,
+      "effectiveLevel": 10751
+    },
+    {
+      "frame": 102,
+      "direction": 1,
+      "step": 512,
+      "accumulator": 55296,
+      "effectiveLevel": 10239
+    },
+    {
+      "frame": 103,
+      "direction": 1,
+      "step": 512,
+      "accumulator": 55808,
+      "effectiveLevel": 9727
+    },
+    {
+      "frame": 104,
+      "direction": 1,
+      "step": 512,
+      "accumulator": 56320,
+      "effectiveLevel": 9215
+    },
+    {
+      "frame": 105,
+      "direction": 1,
+      "step": 512,
+      "accumulator": 56832,
+      "effectiveLevel": 8703
+    },
+    {
+      "frame": 106,
+      "direction": 1,
+      "step": 512,
+      "accumulator": 57344,
+      "effectiveLevel": 8191
+    },
+    {
+      "frame": 107,
+      "direction": 1,
+      "step": 512,
+      "accumulator": 57856,
+      "effectiveLevel": 7679
+    },
+    {
+      "frame": 108,
+      "direction": 1,
+      "step": 512,
+      "accumulator": 58368,
+      "effectiveLevel": 7167
+    },
+    {
+      "frame": 109,
+      "direction": 1,
+      "step": 512,
+      "accumulator": 58880,
+      "effectiveLevel": 6655
+    },
+    {
+      "frame": 110,
+      "direction": 1,
+      "step": 512,
+      "accumulator": 59392,
+      "effectiveLevel": 6143
+    },
+    {
+      "frame": 111,
+      "direction": 1,
+      "step": 512,
+      "accumulator": 59904,
+      "effectiveLevel": 5631
+    },
+    {
+      "frame": 112,
+      "direction": 1,
+      "step": 512,
+      "accumulator": 60416,
+      "effectiveLevel": 5119
+    },
+    {
+      "frame": 113,
+      "direction": 1,
+      "step": 512,
+      "accumulator": 60928,
+      "effectiveLevel": 4607
+    },
+    {
+      "frame": 114,
+      "direction": 1,
+      "step": 512,
+      "accumulator": 61440,
+      "effectiveLevel": 4095
+    },
+    {
+      "frame": 115,
+      "direction": 1,
+      "step": 512,
+      "accumulator": 61952,
+      "effectiveLevel": 3583
+    },
+    {
+      "frame": 116,
+      "direction": 1,
+      "step": 512,
+      "accumulator": 62464,
+      "effectiveLevel": 3071
+    },
+    {
+      "frame": 117,
+      "direction": 1,
+      "step": 512,
+      "accumulator": 62976,
+      "effectiveLevel": 2559
+    },
+    {
+      "frame": 118,
+      "direction": 1,
+      "step": 512,
+      "accumulator": 63488,
+      "effectiveLevel": 2047
+    },
+    {
+      "frame": 119,
+      "direction": 1,
+      "step": 512,
+      "accumulator": 64000,
+      "effectiveLevel": 1535
+    },
+    {
+      "frame": 120,
+      "direction": 1,
+      "step": 512,
+      "accumulator": 64512,
+      "effectiveLevel": 1023
+    },
+    {
+      "frame": 121,
+      "direction": 1,
+      "step": 512,
+      "accumulator": 65024,
+      "effectiveLevel": 511
+    },
+    {
+      "frame": 122,
+      "direction": 1,
+      "step": 0,
+      "accumulator": 65535,
+      "effectiveLevel": 0
+    },
+    {
+      "frame": 123,
+      "direction": 1,
+      "step": 0,
+      "accumulator": 65535,
+      "effectiveLevel": 0
+    },
+    {
+      "frame": 124,
+      "direction": 1,
+      "step": 0,
+      "accumulator": 65535,
+      "effectiveLevel": 0
+    },
+    {
+      "frame": 125,
+      "direction": 1,
+      "step": 0,
+      "accumulator": 65535,
+      "effectiveLevel": 0
+    },
+    {
+      "frame": 126,
+      "direction": 1,
+      "step": 0,
+      "accumulator": 65535,
+      "effectiveLevel": 0
+    },
+    {
+      "frame": 127,
+      "direction": 1,
+      "step": 0,
+      "accumulator": 65535,
+      "effectiveLevel": 0
+    },
+    {
+      "frame": 128,
+      "direction": 1,
+      "step": 0,
+      "accumulator": 65535,
+      "effectiveLevel": 0
+    },
+    {
+      "frame": 129,
+      "direction": 1,
+      "step": 0,
+      "accumulator": 65535,
+      "effectiveLevel": 0
+    },
+    {
+      "frame": 130,
+      "direction": 1,
+      "step": 0,
+      "accumulator": 65535,
+      "effectiveLevel": 0
+    },
+    {
+      "frame": 131,
+      "direction": 1,
+      "step": 0,
+      "accumulator": 65535,
+      "effectiveLevel": 0
+    },
+    {
+      "frame": 132,
+      "direction": 1,
+      "step": 0,
+      "accumulator": 65535,
+      "effectiveLevel": 0
+    },
+    {
+      "frame": 133,
+      "direction": 1,
+      "step": 0,
+      "accumulator": 65535,
+      "effectiveLevel": 0
+    },
+    {
+      "frame": 134,
+      "direction": 1,
+      "step": 0,
+      "accumulator": 65535,
+      "effectiveLevel": 0
+    },
+    {
+      "frame": 135,
+      "direction": 1,
+      "step": 0,
+      "accumulator": 65535,
+      "effectiveLevel": 0
+    },
+    {
+      "frame": 136,
+      "direction": 1,
+      "step": 0,
+      "accumulator": 65535,
+      "effectiveLevel": 0
+    },
+    {
+      "frame": 137,
+      "direction": 1,
+      "step": 0,
+      "accumulator": 65535,
+      "effectiveLevel": 0
+    },
+    {
+      "frame": 138,
+      "direction": 1,
+      "step": 0,
+      "accumulator": 65535,
+      "effectiveLevel": 0
+    },
+    {
+      "frame": 139,
+      "direction": 1,
+      "step": 0,
+      "accumulator": 65535,
+      "effectiveLevel": 0
+    },
+    {
+      "frame": 140,
+      "direction": 1,
+      "step": 0,
+      "accumulator": 65535,
+      "effectiveLevel": 0
+    },
+    {
+      "frame": 141,
+      "direction": 1,
+      "step": 0,
+      "accumulator": 65535,
+      "effectiveLevel": 0
+    },
+    {
+      "frame": 142,
+      "direction": 1,
+      "step": 0,
+      "accumulator": 65535,
+      "effectiveLevel": 0
+    },
+    {
+      "frame": 143,
+      "direction": 1,
+      "step": 0,
+      "accumulator": 65535,
+      "effectiveLevel": 0
+    },
+    {
+      "frame": 144,
+      "direction": 1,
+      "step": 0,
+      "accumulator": 65535,
+      "effectiveLevel": 0
+    },
+    {
+      "frame": 145,
+      "direction": 1,
+      "step": 0,
+      "accumulator": 65535,
+      "effectiveLevel": 0
+    },
+    {
+      "frame": 146,
+      "direction": 1,
+      "step": 0,
+      "accumulator": 65535,
+      "effectiveLevel": 0
+    },
+    {
+      "frame": 147,
+      "direction": 1,
+      "step": 0,
+      "accumulator": 65535,
+      "effectiveLevel": 0
+    },
+    {
+      "frame": 148,
+      "direction": 1,
+      "step": 0,
+      "accumulator": 65535,
+      "effectiveLevel": 0
+    },
+    {
+      "frame": 149,
+      "direction": 1,
+      "step": 0,
+      "accumulator": 65535,
+      "effectiveLevel": 0
+    },
+    {
+      "frame": 150,
+      "direction": 1,
+      "step": 0,
+      "accumulator": 65535,
+      "effectiveLevel": 0
+    },
+    {
+      "frame": 151,
+      "direction": 1,
+      "step": 0,
+      "accumulator": 65535,
+      "effectiveLevel": 0
+    },
+    {
+      "frame": 152,
+      "direction": 1,
+      "step": 0,
+      "accumulator": 65535,
+      "effectiveLevel": 0
+    },
+    {
+      "frame": 153,
+      "direction": 1,
+      "step": 0,
+      "accumulator": 65535,
+      "effectiveLevel": 0
+    },
+    {
+      "frame": 154,
+      "direction": 1,
+      "step": 0,
+      "accumulator": 65535,
+      "effectiveLevel": 0
+    },
+    {
+      "frame": 155,
+      "direction": 1,
+      "step": 0,
+      "accumulator": 65535,
+      "effectiveLevel": 0
+    },
+    {
+      "frame": 156,
+      "direction": 1,
+      "step": 0,
+      "accumulator": 65535,
+      "effectiveLevel": 0
+    },
+    {
+      "frame": 157,
+      "direction": 1,
+      "step": 0,
+      "accumulator": 65535,
+      "effectiveLevel": 0
+    },
+    {
+      "frame": 158,
+      "direction": 1,
+      "step": 0,
+      "accumulator": 65535,
+      "effectiveLevel": 0
+    },
+    {
+      "frame": 159,
+      "direction": 1,
+      "step": 0,
+      "accumulator": 65535,
+      "effectiveLevel": 0
+    },
+    {
+      "frame": 160,
+      "direction": 1,
+      "step": 0,
+      "accumulator": 65535,
+      "effectiveLevel": 0
+    },
+    {
+      "frame": 161,
+      "direction": 1,
+      "step": 0,
+      "accumulator": 65535,
+      "effectiveLevel": 0
+    },
+    {
+      "frame": 162,
+      "direction": 1,
+      "step": 0,
+      "accumulator": 65535,
+      "effectiveLevel": 0
+    },
+    {
+      "frame": 163,
+      "direction": 1,
+      "step": 0,
+      "accumulator": 65535,
+      "effectiveLevel": 0
+    },
+    {
+      "frame": 164,
+      "direction": 1,
+      "step": 0,
+      "accumulator": 65535,
+      "effectiveLevel": 0
+    },
+    {
+      "frame": 165,
+      "direction": 1,
+      "step": 0,
+      "accumulator": 65535,
+      "effectiveLevel": 0
+    },
+    {
+      "frame": 166,
+      "direction": 1,
+      "step": 0,
+      "accumulator": 65535,
+      "effectiveLevel": 0
+    },
+    {
+      "frame": 167,
+      "direction": 1,
+      "step": 0,
+      "accumulator": 65535,
+      "effectiveLevel": 0
+    },
+    {
+      "frame": 168,
+      "direction": 1,
+      "step": 0,
+      "accumulator": 65535,
+      "effectiveLevel": 0
+    },
+    {
+      "frame": 169,
+      "direction": 1,
+      "step": 0,
+      "accumulator": 65535,
+      "effectiveLevel": 0
+    },
+    {
+      "frame": 170,
+      "direction": 1,
+      "step": 0,
+      "accumulator": 65535,
+      "effectiveLevel": 0
+    },
+    {
+      "frame": 171,
+      "direction": 1,
+      "step": 0,
+      "accumulator": 65535,
+      "effectiveLevel": 0
+    },
+    {
+      "frame": 172,
+      "direction": 1,
+      "step": 0,
+      "accumulator": 65535,
+      "effectiveLevel": 0
+    },
+    {
+      "frame": 173,
+      "direction": 1,
+      "step": 0,
+      "accumulator": 65535,
+      "effectiveLevel": 0
+    },
+    {
+      "frame": 174,
+      "direction": 1,
+      "step": 0,
+      "accumulator": 65535,
+      "effectiveLevel": 0
+    },
+    {
+      "frame": 175,
+      "direction": 1,
+      "step": 0,
+      "accumulator": 65535,
+      "effectiveLevel": 0
+    },
+    {
+      "frame": 176,
+      "direction": 1,
+      "step": 0,
+      "accumulator": 65535,
+      "effectiveLevel": 0
+    },
+    {
+      "frame": 177,
+      "direction": 1,
+      "step": 0,
+      "accumulator": 65535,
+      "effectiveLevel": 0
+    },
+    {
+      "frame": 178,
+      "direction": 1,
+      "step": 0,
+      "accumulator": 65535,
+      "effectiveLevel": 0
+    },
+    {
+      "frame": 179,
+      "direction": 1,
+      "step": 0,
+      "accumulator": 65535,
+      "effectiveLevel": 0
+    },
+    {
+      "frame": 180,
+      "direction": 1,
+      "step": 0,
+      "accumulator": 65535,
+      "effectiveLevel": 0
+    },
+    {
+      "frame": 181,
+      "direction": 1,
+      "step": 0,
+      "accumulator": 65535,
+      "effectiveLevel": 0
+    },
+    {
+      "frame": 182,
+      "direction": 1,
+      "step": 0,
+      "accumulator": 65535,
+      "effectiveLevel": 0
+    },
+    {
+      "frame": 183,
+      "direction": 1,
+      "step": 0,
+      "accumulator": 65535,
+      "effectiveLevel": 0
+    },
+    {
+      "frame": 184,
+      "direction": 1,
+      "step": 0,
+      "accumulator": 65535,
+      "effectiveLevel": 0
+    },
+    {
+      "frame": 185,
+      "direction": 1,
+      "step": 0,
+      "accumulator": 65535,
+      "effectiveLevel": 0
+    },
+    {
+      "frame": 186,
+      "direction": 1,
+      "step": 0,
+      "accumulator": 65535,
+      "effectiveLevel": 0
+    },
+    {
+      "frame": 187,
+      "direction": 1,
+      "step": 0,
+      "accumulator": 65535,
+      "effectiveLevel": 0
+    },
+    {
+      "frame": 188,
+      "direction": 1,
+      "step": 0,
+      "accumulator": 65535,
+      "effectiveLevel": 0
+    },
+    {
+      "frame": 189,
+      "direction": 1,
+      "step": 0,
+      "accumulator": 65535,
+      "effectiveLevel": 0
+    },
+    {
+      "frame": 190,
+      "direction": 1,
+      "step": 0,
+      "accumulator": 65535,
+      "effectiveLevel": 0
+    },
+    {
+      "frame": 191,
+      "direction": 1,
+      "step": 0,
+      "accumulator": 65535,
+      "effectiveLevel": 0
+    },
+    {
+      "frame": 192,
+      "direction": 1,
+      "step": 0,
+      "accumulator": 65535,
+      "effectiveLevel": 0
+    },
+    {
+      "frame": 193,
+      "direction": 1,
+      "step": 0,
+      "accumulator": 65535,
+      "effectiveLevel": 0
+    },
+    {
+      "frame": 194,
+      "direction": 1,
+      "step": 0,
+      "accumulator": 65535,
+      "effectiveLevel": 0
+    },
+    {
+      "frame": 195,
+      "direction": 1,
+      "step": 0,
+      "accumulator": 65535,
+      "effectiveLevel": 0
+    },
+    {
+      "frame": 196,
+      "direction": 1,
+      "step": 0,
+      "accumulator": 65535,
+      "effectiveLevel": 0
+    },
+    {
+      "frame": 197,
+      "direction": 1,
+      "step": 0,
+      "accumulator": 65535,
+      "effectiveLevel": 0
+    },
+    {
+      "frame": 198,
+      "direction": 1,
+      "step": 0,
+      "accumulator": 65535,
+      "effectiveLevel": 0
+    },
+    {
+      "frame": 199,
+      "direction": 1,
+      "step": 0,
+      "accumulator": 65535,
+      "effectiveLevel": 0
+    },
+    {
+      "frame": 200,
+      "direction": 1,
+      "step": 0,
+      "accumulator": 65535,
+      "effectiveLevel": 0
+    },
+    {
+      "frame": 201,
+      "direction": 1,
+      "step": 0,
+      "accumulator": 65535,
+      "effectiveLevel": 0
+    },
+    {
+      "frame": 202,
+      "direction": 1,
+      "step": 0,
+      "accumulator": 65535,
+      "effectiveLevel": 0
+    },
+    {
+      "frame": 203,
+      "direction": 1,
+      "step": 0,
+      "accumulator": 65535,
+      "effectiveLevel": 0
+    },
+    {
+      "frame": 204,
+      "direction": 1,
+      "step": 0,
+      "accumulator": 65535,
+      "effectiveLevel": 0
+    },
+    {
+      "frame": 205,
+      "direction": 1,
+      "step": 0,
+      "accumulator": 65535,
+      "effectiveLevel": 0
+    },
+    {
+      "frame": 206,
+      "direction": 1,
+      "step": 0,
+      "accumulator": 65535,
+      "effectiveLevel": 0
+    },
+    {
+      "frame": 207,
+      "direction": 1,
+      "step": 0,
+      "accumulator": 65535,
+      "effectiveLevel": 0
+    },
+    {
+      "frame": 208,
+      "direction": 1,
+      "step": 0,
+      "accumulator": 65535,
+      "effectiveLevel": 0
+    },
+    {
+      "frame": 209,
+      "direction": 1,
+      "step": 0,
+      "accumulator": 65535,
+      "effectiveLevel": 0
+    },
+    {
+      "frame": 210,
+      "direction": 1,
+      "step": 0,
+      "accumulator": 65535,
+      "effectiveLevel": 0
+    },
+    {
+      "frame": 211,
+      "direction": 1,
+      "step": 0,
+      "accumulator": 65535,
+      "effectiveLevel": 0
+    },
+    {
+      "frame": 212,
+      "direction": 1,
+      "step": 0,
+      "accumulator": 65535,
+      "effectiveLevel": 0
+    },
+    {
+      "frame": 213,
+      "direction": 1,
+      "step": 0,
+      "accumulator": 65535,
+      "effectiveLevel": 0
+    },
+    {
+      "frame": 214,
+      "direction": 1,
+      "step": 0,
+      "accumulator": 65535,
+      "effectiveLevel": 0
+    },
+    {
+      "frame": 215,
+      "direction": 1,
+      "step": 0,
+      "accumulator": 65535,
+      "effectiveLevel": 0
+    },
+    {
+      "frame": 216,
+      "direction": 1,
+      "step": 0,
+      "accumulator": 65535,
+      "effectiveLevel": 0
+    },
+    {
+      "frame": 217,
+      "direction": 1,
+      "step": 0,
+      "accumulator": 65535,
+      "effectiveLevel": 0
+    },
+    {
+      "frame": 218,
+      "direction": 1,
+      "step": 0,
+      "accumulator": 65535,
+      "effectiveLevel": 0
+    },
+    {
+      "frame": 219,
+      "direction": 1,
+      "step": 0,
+      "accumulator": 65535,
+      "effectiveLevel": 0
+    },
+    {
+      "frame": 220,
+      "direction": 1,
+      "step": 0,
+      "accumulator": 65535,
+      "effectiveLevel": 0
+    },
+    {
+      "frame": 221,
+      "direction": 1,
+      "step": 0,
+      "accumulator": 65535,
+      "effectiveLevel": 0
+    },
+    {
+      "frame": 222,
+      "direction": 1,
+      "step": 0,
+      "accumulator": 65535,
+      "effectiveLevel": 0
+    },
+    {
+      "frame": 223,
+      "direction": 1,
+      "step": 0,
+      "accumulator": 65535,
+      "effectiveLevel": 0
+    },
+    {
+      "frame": 224,
+      "direction": 1,
+      "step": 0,
+      "accumulator": 65535,
+      "effectiveLevel": 0
+    },
+    {
+      "frame": 225,
+      "direction": 1,
+      "step": 0,
+      "accumulator": 65535,
+      "effectiveLevel": 0
+    },
+    {
+      "frame": 226,
+      "direction": 1,
+      "step": 0,
+      "accumulator": 65535,
+      "effectiveLevel": 0
+    },
+    {
+      "frame": 227,
+      "direction": 1,
+      "step": 0,
+      "accumulator": 65535,
+      "effectiveLevel": 0
+    },
+    {
+      "frame": 228,
+      "direction": 1,
+      "step": 0,
+      "accumulator": 65535,
+      "effectiveLevel": 0
+    },
+    {
+      "frame": 229,
+      "direction": 1,
+      "step": 0,
+      "accumulator": 65535,
+      "effectiveLevel": 0
+    },
+    {
+      "frame": 230,
+      "direction": 1,
+      "step": 0,
+      "accumulator": 65535,
+      "effectiveLevel": 0
+    },
+    {
+      "frame": 231,
+      "direction": 1,
+      "step": 0,
+      "accumulator": 65535,
+      "effectiveLevel": 0
+    },
+    {
+      "frame": 232,
+      "direction": 1,
+      "step": 0,
+      "accumulator": 65535,
+      "effectiveLevel": 0
+    },
+    {
+      "frame": 233,
+      "direction": 1,
+      "step": 0,
+      "accumulator": 65535,
+      "effectiveLevel": 0
+    },
+    {
+      "frame": 234,
+      "direction": 1,
+      "step": 0,
+      "accumulator": 65535,
+      "effectiveLevel": 0
+    },
+    {
+      "frame": 235,
+      "direction": 1,
+      "step": 0,
+      "accumulator": 65535,
+      "effectiveLevel": 0
+    },
+    {
+      "frame": 236,
+      "direction": 1,
+      "step": 0,
+      "accumulator": 65535,
+      "effectiveLevel": 0
+    },
+    {
+      "frame": 237,
+      "direction": 1,
+      "step": 0,
+      "accumulator": 65535,
+      "effectiveLevel": 0
+    },
+    {
+      "frame": 238,
+      "direction": 1,
+      "step": 0,
+      "accumulator": 65535,
+      "effectiveLevel": 0
+    },
+    {
+      "frame": 239,
+      "direction": 1,
+      "step": 0,
+      "accumulator": 65535,
+      "effectiveLevel": 0
+    },
+    {
+      "frame": 240,
+      "direction": 1,
+      "step": 0,
+      "accumulator": 65535,
+      "effectiveLevel": 0
+    },
+    {
+      "frame": 241,
+      "direction": 1,
+      "step": 0,
+      "accumulator": 65535,
+      "effectiveLevel": 0
+    },
+    {
+      "frame": 242,
+      "direction": 1,
+      "step": 0,
+      "accumulator": 65535,
+      "effectiveLevel": 0
+    },
+    {
+      "frame": 243,
+      "direction": 1,
+      "step": 0,
+      "accumulator": 65535,
+      "effectiveLevel": 0
+    },
+    {
+      "frame": 244,
+      "direction": 1,
+      "step": 0,
+      "accumulator": 65535,
+      "effectiveLevel": 0
+    },
+    {
+      "frame": 245,
+      "direction": 1,
+      "step": 0,
+      "accumulator": 65535,
+      "effectiveLevel": 0
+    },
+    {
+      "frame": 246,
+      "direction": 1,
+      "step": 0,
+      "accumulator": 65535,
+      "effectiveLevel": 0
+    },
+    {
+      "frame": 247,
+      "direction": 1,
+      "step": 0,
+      "accumulator": 65535,
+      "effectiveLevel": 0
+    },
+    {
+      "frame": 248,
+      "direction": 1,
+      "step": 0,
+      "accumulator": 65535,
+      "effectiveLevel": 0
+    },
+    {
+      "frame": 249,
+      "direction": 1,
+      "step": 0,
+      "accumulator": 65535,
+      "effectiveLevel": 0
+    },
+    {
+      "frame": 250,
+      "direction": 1,
+      "step": 0,
+      "accumulator": 65535,
+      "effectiveLevel": 0
+    },
+    {
+      "frame": 251,
+      "direction": 1,
+      "step": 0,
+      "accumulator": 65535,
+      "effectiveLevel": 0
+    },
+    {
+      "frame": 252,
+      "direction": 1,
+      "step": 0,
+      "accumulator": 65535,
+      "effectiveLevel": 0
+    },
+    {
+      "frame": 253,
+      "direction": 1,
+      "step": 0,
+      "accumulator": 65535,
+      "effectiveLevel": 0
+    },
+    {
+      "frame": 254,
+      "direction": 1,
+      "step": 0,
+      "accumulator": 65535,
+      "effectiveLevel": 0
+    },
+    {
+      "frame": 255,
+      "direction": 1,
+      "step": 0,
+      "accumulator": 65535,
+      "effectiveLevel": 0
+    },
+    {
+      "frame": 256,
+      "direction": 1,
+      "step": 0,
+      "accumulator": 65535,
+      "effectiveLevel": 0
+    },
+    {
+      "frame": 257,
+      "direction": 1,
+      "step": 0,
+      "accumulator": 65535,
+      "effectiveLevel": 0
+    },
+    {
+      "frame": 258,
+      "direction": 1,
+      "step": 0,
+      "accumulator": 65535,
+      "effectiveLevel": 0
+    },
+    {
+      "frame": 259,
+      "direction": 1,
+      "step": 0,
+      "accumulator": 65535,
+      "effectiveLevel": 0
+    },
+    {
+      "frame": 260,
+      "direction": 1,
+      "step": 0,
+      "accumulator": 65535,
+      "effectiveLevel": 0
+    },
+    {
+      "frame": 261,
+      "direction": 1,
+      "step": 0,
+      "accumulator": 65535,
+      "effectiveLevel": 0
+    },
+    {
+      "frame": 262,
+      "direction": 1,
+      "step": 0,
+      "accumulator": 65535,
+      "effectiveLevel": 0
+    },
+    {
+      "frame": 263,
+      "direction": 1,
+      "step": 0,
+      "accumulator": 65535,
+      "effectiveLevel": 0
+    },
+    {
+      "frame": 264,
+      "direction": 1,
+      "step": 0,
+      "accumulator": 65535,
+      "effectiveLevel": 0
+    },
+    {
+      "frame": 265,
+      "direction": 1,
+      "step": 0,
+      "accumulator": 65535,
+      "effectiveLevel": 0
+    },
+    {
+      "frame": 266,
+      "direction": 1,
+      "step": 0,
+      "accumulator": 65535,
+      "effectiveLevel": 0
+    },
+    {
+      "frame": 267,
+      "direction": 1,
+      "step": 0,
+      "accumulator": 65535,
+      "effectiveLevel": 0
+    },
+    {
+      "frame": 268,
+      "direction": 1,
+      "step": 0,
+      "accumulator": 65535,
+      "effectiveLevel": 0
+    },
+    {
+      "frame": 269,
+      "direction": 1,
+      "step": 0,
+      "accumulator": 65535,
+      "effectiveLevel": 0
+    },
+    {
+      "frame": 270,
+      "direction": 1,
+      "step": 0,
+      "accumulator": 65535,
+      "effectiveLevel": 0
+    },
+    {
+      "frame": 271,
+      "direction": 1,
+      "step": 0,
+      "accumulator": 65535,
+      "effectiveLevel": 0
+    },
+    {
+      "frame": 272,
+      "direction": 1,
+      "step": 0,
+      "accumulator": 65535,
+      "effectiveLevel": 0
+    },
+    {
+      "frame": 273,
+      "direction": 1,
+      "step": 0,
+      "accumulator": 65535,
+      "effectiveLevel": 0
+    },
+    {
+      "frame": 274,
+      "direction": 1,
+      "step": 0,
+      "accumulator": 65535,
+      "effectiveLevel": 0
+    },
+    {
+      "frame": 275,
+      "direction": 1,
+      "step": 0,
+      "accumulator": 65535,
+      "effectiveLevel": 0
+    },
+    {
+      "frame": 276,
+      "direction": 1,
+      "step": 0,
+      "accumulator": 65535,
+      "effectiveLevel": 0
+    },
+    {
+      "frame": 277,
+      "direction": 1,
+      "step": 0,
+      "accumulator": 65535,
+      "effectiveLevel": 0
+    },
+    {
+      "frame": 278,
+      "direction": 1,
+      "step": 0,
+      "accumulator": 65535,
+      "effectiveLevel": 0
+    },
+    {
+      "frame": 279,
+      "direction": 1,
+      "step": 0,
+      "accumulator": 65535,
+      "effectiveLevel": 0
+    },
+    {
+      "frame": 280,
+      "direction": 1,
+      "step": 0,
+      "accumulator": 65535,
+      "effectiveLevel": 0
+    },
+    {
+      "frame": 281,
+      "direction": 1,
+      "step": 0,
+      "accumulator": 65535,
+      "effectiveLevel": 0
+    },
+    {
+      "frame": 282,
+      "direction": 1,
+      "step": 0,
+      "accumulator": 65535,
+      "effectiveLevel": 0
+    },
+    {
+      "frame": 283,
+      "direction": 1,
+      "step": 0,
+      "accumulator": 65535,
+      "effectiveLevel": 0
+    },
+    {
+      "frame": 284,
+      "direction": 1,
+      "step": 0,
+      "accumulator": 65535,
+      "effectiveLevel": 0
+    },
+    {
+      "frame": 285,
+      "direction": 1,
+      "step": 0,
+      "accumulator": 65535,
+      "effectiveLevel": 0
+    },
+    {
+      "frame": 286,
+      "direction": 1,
+      "step": 0,
+      "accumulator": 65535,
+      "effectiveLevel": 0
+    },
+    {
+      "frame": 287,
+      "direction": 1,
+      "step": 0,
+      "accumulator": 65535,
+      "effectiveLevel": 0
+    },
+    {
+      "frame": 288,
+      "direction": 1,
+      "step": 0,
+      "accumulator": 65535,
+      "effectiveLevel": 0
+    },
+    {
+      "frame": 289,
+      "direction": 1,
+      "step": 0,
+      "accumulator": 65535,
+      "effectiveLevel": 0
+    },
+    {
+      "frame": 290,
+      "direction": 1,
+      "step": 0,
+      "accumulator": 65535,
+      "effectiveLevel": 0
+    },
+    {
+      "frame": 291,
+      "direction": 1,
+      "step": 0,
+      "accumulator": 65535,
+      "effectiveLevel": 0
+    },
+    {
+      "frame": 292,
+      "direction": 1,
+      "step": 0,
+      "accumulator": 65535,
+      "effectiveLevel": 0
+    },
+    {
+      "frame": 293,
+      "direction": 1,
+      "step": 0,
+      "accumulator": 65535,
+      "effectiveLevel": 0
+    },
+    {
+      "frame": 294,
+      "direction": 1,
+      "step": 0,
+      "accumulator": 65535,
+      "effectiveLevel": 0
+    },
+    {
+      "frame": 295,
+      "direction": 1,
+      "step": 0,
+      "accumulator": 65535,
+      "effectiveLevel": 0
+    },
+    {
+      "frame": 296,
+      "direction": 1,
+      "step": 0,
+      "accumulator": 65535,
+      "effectiveLevel": 0
+    },
+    {
+      "frame": 297,
+      "direction": 1,
+      "step": 0,
+      "accumulator": 65535,
+      "effectiveLevel": 0
+    },
+    {
+      "frame": 298,
+      "direction": 1,
+      "step": 0,
+      "accumulator": 65535,
+      "effectiveLevel": 0
+    },
+    {
+      "frame": 299,
+      "direction": 1,
+      "step": 0,
+      "accumulator": 65535,
+      "effectiveLevel": 0
+    },
+    {
+      "frame": 300,
+      "direction": 255,
+      "step": 4096,
+      "accumulator": 4096,
+      "effectiveLevel": 4096
+    },
+    {
+      "frame": 301,
+      "direction": 255,
+      "step": 4096,
+      "accumulator": 8192,
+      "effectiveLevel": 8192
+    },
+    {
+      "frame": 302,
+      "direction": 255,
+      "step": 4096,
+      "accumulator": 12288,
+      "effectiveLevel": 12288
+    },
+    {
+      "frame": 303,
+      "direction": 255,
+      "step": 4096,
+      "accumulator": 16384,
+      "effectiveLevel": 16384
+    },
+    {
+      "frame": 304,
+      "direction": 255,
+      "step": 4096,
+      "accumulator": 20480,
+      "effectiveLevel": 20480
+    },
+    {
+      "frame": 305,
+      "direction": 255,
+      "step": 4096,
+      "accumulator": 24576,
+      "effectiveLevel": 24576
+    },
+    {
+      "frame": 306,
+      "direction": 255,
+      "step": 4096,
+      "accumulator": 28672,
+      "effectiveLevel": 28672
+    },
+    {
+      "frame": 307,
+      "direction": 255,
+      "step": 4096,
+      "accumulator": 32768,
+      "effectiveLevel": 32768
+    },
+    {
+      "frame": 308,
+      "direction": 255,
+      "step": 4096,
+      "accumulator": 36864,
+      "effectiveLevel": 36864
+    },
+    {
+      "frame": 309,
+      "direction": 255,
+      "step": 4096,
+      "accumulator": 40960,
+      "effectiveLevel": 40960
+    },
+    {
+      "frame": 310,
+      "direction": 255,
+      "step": 4096,
+      "accumulator": 45056,
+      "effectiveLevel": 45056
+    },
+    {
+      "frame": 311,
+      "direction": 255,
+      "step": 4096,
+      "accumulator": 49152,
+      "effectiveLevel": 49152
+    },
+    {
+      "frame": 312,
+      "direction": 255,
+      "step": 4096,
+      "accumulator": 53248,
+      "effectiveLevel": 53248
+    },
+    {
+      "frame": 313,
+      "direction": 255,
+      "step": 4096,
+      "accumulator": 57344,
+      "effectiveLevel": 57344
+    },
+    {
+      "frame": 314,
+      "direction": 255,
+      "step": 4096,
+      "accumulator": 61440,
+      "effectiveLevel": 61440
+    },
+    {
+      "frame": 315,
+      "direction": 0,
+      "step": 0,
+      "accumulator": 65535,
+      "effectiveLevel": 65535
+    },
+    {
+      "frame": 316,
+      "direction": 0,
+      "step": 0,
+      "accumulator": 65535,
+      "effectiveLevel": 65535
+    },
+    {
+      "frame": 317,
+      "direction": 0,
+      "step": 0,
+      "accumulator": 65535,
+      "effectiveLevel": 65535
+    },
+    {
+      "frame": 318,
+      "direction": 0,
+      "step": 0,
+      "accumulator": 65535,
+      "effectiveLevel": 65535
+    },
+    {
+      "frame": 319,
+      "direction": 0,
+      "step": 0,
+      "accumulator": 65535,
+      "effectiveLevel": 65535
+    },
+    {
+      "frame": 320,
+      "direction": 0,
+      "step": 0,
+      "accumulator": 65535,
+      "effectiveLevel": 65535
+    },
+    {
+      "frame": 321,
+      "direction": 0,
+      "step": 0,
+      "accumulator": 65535,
+      "effectiveLevel": 65535
+    },
+    {
+      "frame": 322,
+      "direction": 0,
+      "step": 0,
+      "accumulator": 65535,
+      "effectiveLevel": 65535
+    },
+    {
+      "frame": 323,
+      "direction": 0,
+      "step": 0,
+      "accumulator": 65535,
+      "effectiveLevel": 65535
+    },
+    {
+      "frame": 324,
+      "direction": 0,
+      "step": 0,
+      "accumulator": 65535,
+      "effectiveLevel": 65535
+    },
+    {
+      "frame": 325,
+      "direction": 0,
+      "step": 0,
+      "accumulator": 65535,
+      "effectiveLevel": 65535
+    },
+    {
+      "frame": 326,
+      "direction": 0,
+      "step": 0,
+      "accumulator": 65535,
+      "effectiveLevel": 65535
+    },
+    {
+      "frame": 327,
+      "direction": 0,
+      "step": 0,
+      "accumulator": 65535,
+      "effectiveLevel": 65535
+    },
+    {
+      "frame": 328,
+      "direction": 0,
+      "step": 0,
+      "accumulator": 65535,
+      "effectiveLevel": 65535
+    },
+    {
+      "frame": 329,
+      "direction": 0,
+      "step": 0,
+      "accumulator": 65535,
+      "effectiveLevel": 65535
+    },
+    {
+      "frame": 330,
+      "direction": 0,
+      "step": 0,
+      "accumulator": 65535,
+      "effectiveLevel": 65535
+    },
+    {
+      "frame": 331,
+      "direction": 0,
+      "step": 0,
+      "accumulator": 65535,
+      "effectiveLevel": 65535
+    },
+    {
+      "frame": 332,
+      "direction": 0,
+      "step": 0,
+      "accumulator": 65535,
+      "effectiveLevel": 65535
+    },
+    {
+      "frame": 333,
+      "direction": 0,
+      "step": 0,
+      "accumulator": 65535,
+      "effectiveLevel": 65535
+    },
+    {
+      "frame": 334,
+      "direction": 0,
+      "step": 0,
+      "accumulator": 65535,
+      "effectiveLevel": 65535
+    },
+    {
+      "frame": 335,
+      "direction": 0,
+      "step": 0,
+      "accumulator": 65535,
+      "effectiveLevel": 65535
+    },
+    {
+      "frame": 336,
+      "direction": 0,
+      "step": 0,
+      "accumulator": 65535,
+      "effectiveLevel": 65535
+    },
+    {
+      "frame": 337,
+      "direction": 0,
+      "step": 0,
+      "accumulator": 65535,
+      "effectiveLevel": 65535
+    },
+    {
+      "frame": 338,
+      "direction": 0,
+      "step": 0,
+      "accumulator": 65535,
+      "effectiveLevel": 65535
+    },
+    {
+      "frame": 339,
+      "direction": 0,
+      "step": 0,
+      "accumulator": 65535,
+      "effectiveLevel": 65535
+    },
+    {
+      "frame": 340,
+      "direction": 0,
+      "step": 0,
+      "accumulator": 65535,
+      "effectiveLevel": 65535
+    },
+    {
+      "frame": 341,
+      "direction": 0,
+      "step": 0,
+      "accumulator": 65535,
+      "effectiveLevel": 65535
+    },
+    {
+      "frame": 342,
+      "direction": 0,
+      "step": 0,
+      "accumulator": 65535,
+      "effectiveLevel": 65535
+    },
+    {
+      "frame": 343,
+      "direction": 0,
+      "step": 0,
+      "accumulator": 65535,
+      "effectiveLevel": 65535
+    },
+    {
+      "frame": 344,
+      "direction": 0,
+      "step": 0,
+      "accumulator": 65535,
+      "effectiveLevel": 65535
+    },
+    {
+      "frame": 345,
+      "direction": 0,
+      "step": 0,
+      "accumulator": 65535,
+      "effectiveLevel": 65535
+    },
+    {
+      "frame": 346,
+      "direction": 0,
+      "step": 0,
+      "accumulator": 65535,
+      "effectiveLevel": 65535
+    },
+    {
+      "frame": 347,
+      "direction": 0,
+      "step": 0,
+      "accumulator": 65535,
+      "effectiveLevel": 65535
+    },
+    {
+      "frame": 348,
+      "direction": 0,
+      "step": 0,
+      "accumulator": 65535,
+      "effectiveLevel": 65535
+    },
+    {
+      "frame": 349,
+      "direction": 0,
+      "step": 0,
+      "accumulator": 65535,
+      "effectiveLevel": 65535
+    }
+  ],
+  "fadeInFrame": 300,
+  "effectStopFrame": 318,
+  "firstFullVolumeFrame": 315,
+  "scope": "Muted headless Snes9x execution of the original X1 SPC driver and F6/02, AE, F5/10, F1 commands. 350 consecutive APU snapshots; no gameplay/CPU scene timing or audible mixed-output equivalence is claimed."
+}

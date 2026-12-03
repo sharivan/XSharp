@@ -122,11 +122,11 @@ public sealed partial record AudioRom(string Game, string Sha1, byte[] Image, in
         }
         throw new InvalidDataException($"Invalid SPC bank {bank:X2}.");
     }
-    public void Enqueue(SnesCore core, byte command)
+    public void Enqueue(SnesCore core, byte command, byte parameter = 0)
     {
         int index = core.ReadRam(WriteIndex) & 0x1E;
         core.WriteRam(Queue + index, command);
-        core.WriteRam(Queue + index + 1, 0);
+        core.WriteRam(Queue + index + 1, parameter);
         core.WriteRam(WriteIndex, (byte) ((index + 2) & 0x1E));
     }
 }

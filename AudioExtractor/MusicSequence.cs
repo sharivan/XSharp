@@ -69,7 +69,7 @@ public sealed record MusicSequence(int Sequence, bool Silent, long IntroTicks, l
     }
     /// <summary>Reviewed musical effects use source sequence boundaries rather
     /// than the short SFX duration cap. Other effects retain their own policy.</summary>
-    public static bool IsMusicEffect(string game, byte command) => game is "x2" or "x3" && command == 0x5B;
+    public static bool IsMusicEffect(string game, byte command) => game == "x1" && command == 0xAE || game is "x2" or "x3" && command == 0x5B;
     public static MusicSequence ParseEffect(byte[] ram, int pointer, int command = 0)
     {
         if (ram.Length != 65536 || pointer < 1 || pointer + 17 > ram.Length)

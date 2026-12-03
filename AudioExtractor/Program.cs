@@ -68,6 +68,15 @@ try
         if (path.Length > 0) File.WriteAllText(path, report);
         return 0;
     }
+    if (args.Contains("--probe-capsule-fade"))
+    {
+        var result = NativeCapsuleFadeProbe.Run(rom, Path.GetFullPath(Option("--core")));
+        string report = JsonSerializer.Serialize(result, json);
+        string path = Option("--report", "");
+        if (path.Length > 0) File.WriteAllText(path, report);
+        Console.WriteLine($"Original {result.Game} music fade restored full volume at frame {result.FirstFullVolumeFrame}, requested at {result.FadeInFrame}.");
+        return 0;
+    }
     if (args.Contains("--probe-sfx"))
     {
         var result = NativeSoundRepeatProbe.Run(rom, Path.GetFullPath(Option("--core")), Option("--context", "Common"),

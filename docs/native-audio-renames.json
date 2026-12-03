@@ -556,6 +556,16 @@
     },
     {
       "game": "X1",
+      "originalFile": "X1/Sfx/Clips/23b014b395edc15931dc5d44a40f2b48b413961676618a744cbc517a6da18f96.flac",
+      "renamedFile": "X1/Sfx/Clips/x1-AE-dr-light-capsule-theme.flac",
+      "originalManifest": "X1/Sfx/Clips/23b014b395edc15931dc5d44a40f2b48b413961676618a744cbc517a6da18f96.flac.clip.json",
+      "renamedManifest": "X1/Sfx/Clips/x1-AE-dr-light-capsule-theme.flac.clip.json",
+      "sha256": "CF66C52415B1A830F68536AC333568780A9EFCE0532ABF0C4C26F7ECD5DA658C",
+      "pcmSha256": "5EF7DD750933BDECD943F00DEDE7E9F30A9CA6A79A36D310C904588CB969C5DC",
+      "deduplicationKey": "23b014b395edc15931dc5d44a40f2b48b413961676618a744cbc517a6da18f96"
+    },
+    {
+      "game": "X1",
       "originalFile": "X1/Sfx/Clips/ef79c5cfc368736b80d8742975d12b1899514cb99a84836564c8b542f09ce18c.flac",
       "renamedFile": "X1/Sfx/Clips/x1-AF-hadouken-voice.flac",
       "originalManifest": "X1/Sfx/Clips/ef79c5cfc368736b80d8742975d12b1899514cb99a84836564c8b542f09ce18c.flac.clip.json",

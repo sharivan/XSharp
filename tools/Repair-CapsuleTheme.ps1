@@ -1,5 +1,5 @@
 param(
-    [ValidateSet('X2','X3')][string]$Game = 'X3',
+    [ValidateSet('X1','X2','X3')][string]$Game = 'X3',
     [string]$Rom,
     [string]$NativeRoot,
     [string]$Core = "$env:LOCALAPPDATA\XSharp\AudioExtractor\core\snes9x_libretro.dll",
@@ -9,7 +9,8 @@ param(
 )
 $ErrorActionPreference = 'Stop'
 $repo = Split-Path $PSScriptRoot -Parent
-if (!$Rom) { $Rom = Join-Path $repo $(if ($Game -eq 'X2') { 'XSharp\Assets\ROMs\BestGame.mmx' } else { 'XSharp\Assets\ROMs\ZeroIsJegue.mmx' }) }
+if (!$Rom) { $Rom = Join-Path $repo $(switch ($Game) { X1 { 'XSharp\Assets\ROMs\ShittyDash.mmx' } X2 { 'XSharp\Assets\ROMs\BestGame.mmx' } X3 { 'XSharp\Assets\ROMs\ZeroIsJegue.mmx' } }) }
+$command = if ($Game -eq 'X1') { 174 } else { 91 }
 if (!$NativeRoot) { $NativeRoot = Join-Path $repo 'XSharp\Assets\Sounds\Native' }
 $NativeRoot = [IO.Path]::GetFullPath($NativeRoot)
 if (!$NameMap) {
@@ -26,8 +27,8 @@ $sfx = Join-Path $NativeRoot "$Game\Sfx"
 $clips = [IO.Path]::GetFullPath((Join-Path $sfx 'Clips'))
 $common = Join-Path $sfx 'Common\manifest.json'
 $oldManifest = Get-Content -LiteralPath $common -Raw | ConvertFrom-Json
-$oldEntry = @($oldManifest.entries | Where-Object id -eq 91)
-if ($oldEntry.Count -ne 1 -or !$oldEntry[0].file) { throw "Expected one audible $Game common command5B." }
+$oldEntry = @($oldManifest.entries | Where-Object id -eq $command)
+if ($oldEntry.Count -ne 1 -or !$oldEntry[0].file) { throw "Expected one audible $Game common command $command." }
 $oldEntry = $oldEntry[0]
 function Resolve-Clip($manifest, $relative) {
     $path = [IO.Path]::GetFullPath((Join-Path (Split-Path $manifest -Parent) $relative))
@@ -41,14 +42,14 @@ if ((Get-FileHash -LiteralPath $oldClip -Algorithm SHA256).Hash -ne $oldEntry.sh
 $temporary = Join-Path ([IO.Path]::GetTempPath()) ('xsharp-capsule-loop-' + [guid]::NewGuid().ToString('N'))
 $format = [IO.Path]::GetExtension($oldClip).TrimStart('.')
 try {
-    & dotnet $ExtractorAssembly --rom $Rom --core $Core --output $temporary --ids 91 --seconds 15 --format $format --ffmpeg $Ffmpeg --clip-store $clips
+    & dotnet $ExtractorAssembly --rom $Rom --core $Core --output $temporary --ids $command --seconds 20 --format $format --ffmpeg $Ffmpeg --clip-store $clips
     if ($LASTEXITCODE) { throw 'Capsule theme extraction failed.' }
     $capturePath = Join-Path $temporary 'manifest.json'
     $capture = Get-Content -LiteralPath $capturePath -Raw | ConvertFrom-Json
     $entry = $capture.entries[0]
     if ($capture.romSha1 -ne $oldManifest.romSha1 -or $capture.coreSha256 -ne $oldManifest.coreSha256 -or
         $entry.loop.periodTicks -ne $(if ($Game -eq 'X2') { 768 } else { 1536 }) -or
-        $entry.loop.introTicks -ne $(if ($Game -eq 'X2') { 8 } else { 24 }) -or
+        $entry.loop.introTicks -ne $(switch ($Game) { X1 { 0 } X2 { 8 } X3 { 24 } }) -or
         $entry.end -ne 'native-sequence-loop') { throw 'Unexpected capsule sequence provenance or loop.' }
     $newClip = Resolve-Clip $capturePath $entry.file
     if ((Get-FileHash -LiteralPath $newClip -Algorithm SHA256).Hash -ne $entry.sha256) { throw 'New capsule clip hash differs.' }
@@ -61,7 +62,7 @@ try {
         $manifest = Get-Content -LiteralPath $path -Raw | ConvertFrom-Json
         for ($i = 0; $i -lt $manifest.entries.Count; $i++) {
             $target = $manifest.entries[$i]
-            if ($target.id -ne 91 -or $target.sha256 -ne $oldEntry.sha256) { continue }
+            if ($target.id -ne $command -or $target.sha256 -ne $oldEntry.sha256) { continue }
             if ($manifest.romSha1 -ne $capture.romSha1 -or $manifest.coreSha256 -ne $capture.coreSha256) { throw "Source mismatch: $path" }
             if ((Get-FileHash -LiteralPath (Resolve-Clip $path $target.file) -Algorithm SHA256).Hash -ne $oldEntry.sha256) { throw 'Aliased clip changed.' }
             $manifest.entries[$i] = $entry

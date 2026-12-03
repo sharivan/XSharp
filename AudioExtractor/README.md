@@ -200,3 +200,9 @@ list. Imports write a flat `Sfx/context-aliases.json` without duplicate media.
 matching existing captures without a core, encoder or audio writes. Runtime rules
 and validation are documented in [native context aliases](../docs/native-audio-context-aliases.md).
 The repeat probe also accepts aliases and reports their canonical context.
+
+`--probe-capsule-fade` runs the reviewed X1 capsule music command schedule in the
+original SPC driver under headless Snes9x. Supply `--rom`, `--core` and `--report`.
+The JSON retains350 consecutive APU accumulator snapshots, core/ROM identity and
+the first full-volume frame. It does not claim full gameplay-scene equivalence.
+See [X1 capsule audio](../docs/parity/x1-capsule-audio.md).
