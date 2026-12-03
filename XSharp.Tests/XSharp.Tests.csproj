@@ -8,6 +8,7 @@
   </PropertyGroup>
   <ItemGroup>
     <None Include="../docs/parity/x1-capsule-acquisition-source.json" Link="Fixtures/Armor/x1-capsule-acquisition-source.json" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../docs/parity/x2-capsule-world-source.json" Link="Fixtures/Armor/x2-capsule-world-source.json" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../docs/parity/secret-techniques-source.json" Link="Fixtures/Armor/secret-techniques-source.json" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../docs/parity/secret-techniques/x1-hadouken-native.csv" Link="Fixtures/Armor/x1-hadouken-native.csv" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../docs/parity/x1-capsule-world-source.json" Link="Fixtures/Armor/x1-capsule-world-source.json" CopyToOutputDirectory="PreserveNewest" />

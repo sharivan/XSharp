@@ -1,6 +1,7 @@
 namespace XSharp.Engine.Players;
 
-/// <summary>Counter arithmetic shared by X1 CE53/CEF3 and X3 C46F/C520.
+/// <summary>Counter arithmetic shared by X1 CE53/CEF3, X2 29:96D1/9771
+/// and X3 C46F/C520.
 /// Callers retain their source-specific fields, palette bases and serialized
 /// type identities. Allocation, RNG, emitted positions and ownership stay local.</summary>
 internal static class ArmorCapsulePulseClock

@@ -1,0 +1,249 @@
+{
+  "Schema": 1,
+  "Game": "X2",
+  "RomSha1": "637079014421563283CDED6AEAA0604597B2E33C",
+  "Actor": 92,
+  "SpriteAssembly": 137,
+  "GraphicsId": 137,
+  "GraphicsSource": 2550630,
+  "GraphicsBytes": 1024,
+  "GraphicsSha256": "77672785EAEB0AED8304DF2B497BEF4F3771E3EFAD4167441B9EB87FA372E99B",
+  "TileBias": 64,
+  "PaletteIndex": 228,
+  "PaletteAddress": 8764192,
+  "PaletteSha256": "11FED25D57D7B3F0692EAC3F3F4692FA0FCE3C89D64035C4360FF83BC0CCD70F",
+  "Palette": [
+    [
+      107,
+      132,
+      148,
+      0
+    ],
+    [
+      132,
+      239,
+      231,
+      255
+    ],
+    [
+      41,
+      181,
+      140,
+      255
+    ],
+    [
+      214,
+      198,
+      99,
+      255
+    ],
+    [
+      189,
+      148,
+      82,
+      255
+    ],
+    [
+      148,
+      82,
+      49,
+      255
+    ],
+    [
+      247,
+      33,
+      8,
+      255
+    ],
+    [
+      247,
+      132,
+      239,
+      255
+    ],
+    [
+      66,
+      214,
+      165,
+      255
+    ],
+    [
+      0,
+      231,
+      255,
+      255
+    ],
+    [
+      0,
+      140,
+      255,
+      255
+    ],
+    [
+      33,
+      66,
+      214,
+      255
+    ],
+    [
+      247,
+      247,
+      247,
+      255
+    ],
+    [
+      165,
+      165,
+      165,
+      255
+    ],
+    [
+      107,
+      107,
+      107,
+      255
+    ],
+    [
+      41,
+      41,
+      41,
+      255
+    ]
+  ],
+  "FrameTable": 896025,
+  "Frames": [
+    {
+      "Index": 0,
+      "Left": 0,
+      "Top": 0,
+      "Width": 32,
+      "Height": 40,
+      "Origin": [
+        15,
+        19
+      ],
+      "MissingTiles": []
+    },
+    {
+      "Index": 1,
+      "Left": 32,
+      "Top": 0,
+      "Width": 32,
+      "Height": 41,
+      "Origin": [
+        15,
+        20
+      ],
+      "MissingTiles": []
+    },
+    {
+      "Index": 2,
+      "Left": 64,
+      "Top": 0,
+      "Width": 32,
+      "Height": 37,
+      "Origin": [
+        15,
+        16
+      ],
+      "MissingTiles": []
+    },
+    {
+      "Index": 3,
+      "Left": 96,
+      "Top": 0,
+      "Width": 32,
+      "Height": 29,
+      "Origin": [
+        15,
+        8
+      ],
+      "MissingTiles": []
+    },
+    {
+      "Index": 4,
+      "Left": 128,
+      "Top": 0,
+      "Width": 32,
+      "Height": 22,
+      "Origin": [
+        15,
+        1
+      ],
+      "MissingTiles": []
+    },
+    {
+      "Index": 5,
+      "Left": 160,
+      "Top": 0,
+      "Width": 32,
+      "Height": 14,
+      "Origin": [
+        15,
+        -7
+      ],
+      "MissingTiles": []
+    },
+    {
+      "Index": 6,
+      "Left": 192,
+      "Top": 0,
+      "Width": 26,
+      "Height": 8,
+      "Origin": [
+        13,
+        -13
+      ],
+      "MissingTiles": []
+    },
+    {
+      "Index": 7,
+      "Left": 224,
+      "Top": 0,
+      "Width": 32,
+      "Height": 40,
+      "Origin": [
+        15,
+        19
+      ],
+      "MissingTiles": []
+    },
+    {
+      "Index": 8,
+      "Left": 0,
+      "Top": 41,
+      "Width": 32,
+      "Height": 32,
+      "Origin": [
+        16,
+        16
+      ],
+      "MissingTiles": []
+    },
+    {
+      "Index": 9,
+      "Left": 32,
+      "Top": 41,
+      "Width": 32,
+      "Height": 32,
+      "Origin": [
+        16,
+        16
+      ],
+      "MissingTiles": []
+    },
+    {
+      "Index": 10,
+      "Left": 64,
+      "Top": 41,
+      "Width": 32,
+      "Height": 32,
+      "Origin": [
+        16,
+        16
+      ],
+      "MissingTiles": []
+    }
+  ],
+  "Fidelity": "Original OAM geometry, resident tile64 graphics and E4 scene palette. Body/NPC art only; overlays, particles, dialogue and live scene comparison are separate."
+}

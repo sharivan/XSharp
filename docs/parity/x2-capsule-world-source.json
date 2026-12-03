@@ -1,0 +1,410 @@
+{
+  "schema": 1,
+  "romSha1": "637079014421563283CDED6AEAA0604597B2E33C",
+  "animations": [
+    {
+      "selector": 0,
+      "entries": [
+        {
+          "address": "2FD765",
+          "duration": 10,
+          "flags": 0,
+          "image": 1
+        },
+        {
+          "address": "2FD768",
+          "duration": 10,
+          "flags": 0,
+          "image": 0
+        },
+        {
+          "address": "2FD76B",
+          "duration": 10,
+          "flags": 0,
+          "image": 2
+        },
+        {
+          "address": "2FD76E",
+          "duration": 10,
+          "flags": 128,
+          "image": 0
+        }
+      ],
+      "loop": 0
+    },
+    {
+      "selector": 1,
+      "entries": [
+        {
+          "address": "2FD773",
+          "duration": 1,
+          "flags": 0,
+          "image": 3
+        },
+        {
+          "address": "2FD776",
+          "duration": 1,
+          "flags": 0,
+          "image": 4
+        },
+        {
+          "address": "2FD779",
+          "duration": 1,
+          "flags": 0,
+          "image": 5
+        },
+        {
+          "address": "2FD77C",
+          "duration": 1,
+          "flags": 0,
+          "image": 6
+        },
+        {
+          "address": "2FD77F",
+          "duration": 1,
+          "flags": 0,
+          "image": 7
+        },
+        {
+          "address": "2FD782",
+          "duration": 1,
+          "flags": 0,
+          "image": 8
+        },
+        {
+          "address": "2FD785",
+          "duration": 1,
+          "flags": 128,
+          "image": 8
+        }
+      ],
+      "loop": 6
+    },
+    {
+      "selector": 2,
+      "entries": [
+        {
+          "address": "2FD78A",
+          "duration": 10,
+          "flags": 8,
+          "image": 10
+        },
+        {
+          "address": "2FD78D",
+          "duration": 10,
+          "flags": 8,
+          "image": 9
+        },
+        {
+          "address": "2FD790",
+          "duration": 10,
+          "flags": 8,
+          "image": 11
+        },
+        {
+          "address": "2FD793",
+          "duration": 10,
+          "flags": 136,
+          "image": 9
+        }
+      ],
+      "loop": 0
+    }
+  ],
+  "stages": [
+    {
+      "stage": 1,
+      "part": "Body",
+      "rises": false,
+      "x": 1600,
+      "y": 1154,
+      "cameraX": 1408,
+      "cameraY": 1024,
+      "initialCameraMinimumX": null,
+      "walkout": [
+        {
+          "address": "86D788",
+          "duration": 16,
+          "nativeHeld": 0,
+          "keys": []
+        },
+        {
+          "address": "86D78B",
+          "duration": 32,
+          "nativeHeld": 512,
+          "keys": [
+            "LEFT"
+          ]
+        },
+        {
+          "address": "86D78E",
+          "duration": 32,
+          "nativeHeld": 0,
+          "keys": []
+        },
+        {
+          "address": "86D791",
+          "duration": 1,
+          "nativeHeld": 3072,
+          "keys": [
+            "UP",
+            "DOWN"
+          ]
+        },
+        {
+          "address": "86D794",
+          "duration": 16,
+          "nativeHeld": 0,
+          "keys": []
+        },
+        {
+          "address": "86D797",
+          "duration": 1,
+          "nativeHeld": 16384,
+          "keys": [
+            "SHOT"
+          ]
+        },
+        {
+          "address": "86D79A",
+          "duration": 32,
+          "nativeHeld": 0,
+          "keys": []
+        }
+      ]
+    },
+    {
+      "stage": 6,
+      "part": "Helmet",
+      "rises": false,
+      "x": 3744,
+      "y": 1426,
+      "cameraX": 3680,
+      "cameraY": 1280,
+      "initialCameraMinimumX": null,
+      "walkout": [
+        {
+          "address": "86D739",
+          "duration": 16,
+          "nativeHeld": 0,
+          "keys": []
+        },
+        {
+          "address": "86D73C",
+          "duration": 1,
+          "nativeHeld": 512,
+          "keys": [
+            "LEFT"
+          ]
+        },
+        {
+          "address": "86D73F",
+          "duration": 1,
+          "nativeHeld": 48,
+          "keys": [
+            "LWS",
+            "RWS"
+          ]
+        },
+        {
+          "address": "86D742",
+          "duration": 1,
+          "nativeHeld": 0,
+          "keys": []
+        },
+        {
+          "address": "86D745",
+          "duration": 1,
+          "nativeHeld": 32,
+          "keys": [
+            "LWS"
+          ]
+        },
+        {
+          "address": "86D748",
+          "duration": 1,
+          "nativeHeld": 16384,
+          "keys": [
+            "SHOT"
+          ]
+        },
+        {
+          "address": "86D74B",
+          "duration": 32,
+          "nativeHeld": 0,
+          "keys": []
+        }
+      ]
+    },
+    {
+      "stage": 7,
+      "part": "Legs",
+      "rises": true,
+      "x": 7112,
+      "y": 4802,
+      "cameraX": 6912,
+      "cameraY": 4640,
+      "initialCameraMinimumX": 5696,
+      "walkout": [
+        {
+          "address": "86D74F",
+          "duration": 16,
+          "nativeHeld": 0,
+          "keys": []
+        },
+        {
+          "address": "86D752",
+          "duration": 32,
+          "nativeHeld": 512,
+          "keys": [
+            "LEFT"
+          ]
+        },
+        {
+          "address": "86D755",
+          "duration": 32,
+          "nativeHeld": 0,
+          "keys": []
+        },
+        {
+          "address": "86D758",
+          "duration": 16,
+          "nativeHeld": 32768,
+          "keys": [
+            "JUMP"
+          ]
+        },
+        {
+          "address": "86D75B",
+          "duration": 32,
+          "nativeHeld": 128,
+          "keys": [
+            "DASH"
+          ]
+        }
+      ]
+    },
+    {
+      "stage": 8,
+      "part": "Arms",
+      "rises": false,
+      "x": 1480,
+      "y": 658,
+      "cameraX": 1280,
+      "cameraY": 512,
+      "initialCameraMinimumX": null,
+      "walkout": [
+        {
+          "address": "86D75F",
+          "duration": 16,
+          "nativeHeld": 0,
+          "keys": []
+        },
+        {
+          "address": "86D762",
+          "duration": 32,
+          "nativeHeld": 512,
+          "keys": [
+            "LEFT"
+          ]
+        },
+        {
+          "address": "86D765",
+          "duration": 32,
+          "nativeHeld": 0,
+          "keys": []
+        },
+        {
+          "address": "86D768",
+          "duration": 208,
+          "nativeHeld": 16384,
+          "keys": [
+            "SHOT"
+          ]
+        },
+        {
+          "address": "86D76B",
+          "duration": 1,
+          "nativeHeld": 0,
+          "keys": []
+        },
+        {
+          "address": "86D76E",
+          "duration": 1,
+          "nativeHeld": 16384,
+          "keys": [
+            "SHOT"
+          ]
+        }
+      ]
+    }
+  ],
+  "source": [
+    {
+      "address": "299300",
+      "bytes": "A6017C05930B938E93CD96ADAD1FC90BD018ADB11F3021ADD01F2DD31FC9FFD017ADFF09297FC920F012AEAD1FBC21D7B9DFD72DD01FF0045C5CDB002222DA00A92085186426A90285128530A9018527640FA9888510A9028502C220ADAD1F29FF000A0AAABDF1D68505BDF3D68508A9C9D68520A95EA38531E220ADAD1FC907D00B8D531FC220A940168D6E1E6B2213D80090045C4BDB00A980042CC221A50F290F0069C9D68520227FCC0820B6972251D608A50F290F001869CDD68520227FCC0820B6972251D608E220A602FCD89322B8C9085C34D800E29319948594E0940B95A603D01CE603C220A90002851CA9002C8529E220A9402287DF08A9002290C608225CCB08C933B006A902850264032202DA002273C60860A603D008E603A9002290C608A9E98520A9D685212252D708F04DA9F122FB8400A9048502640322DDDC08C220AD6E1E8F00F07FAD701E8F02F07FAD781E8F04F07FAD7E1E8F06F07FADAD1F29FF000A0AAABD9FD7F00F8D6E1E8D701EBDA1D78D781E8D7E1EE2202273C60860A6037C8A949094BA94CA94C220ADAD1F29FF000A0AAABD9FD7F013AD5D1ECD7A1ED008AD601ECD7C1EF003E22060E220A902850360A9048503A95C221E8500A9012290C608A50F100DA906850264032221DF084CBF972273C60860A603D008E603A9022290C608A9ED8520A9D685212252D708F00CA908850264038D080AEE4F1F2273C60860A6037C109522959A95BF95E1951196239634966096BE96A9028503C220A5058DDD099CA8009CAA009CAC009C0E0A9C100AE220A91485338D631F8D451F9C0B0A9C300A9C310A9C320A9C330A9C660A9C670A9C321F9C641F9C351FA9041C7D0AA9048D231FA9038D3F0AA230A04022008001C210A0000122118001E2102221DF08A91B221E850022DDDC089C460A60C633D020A9048503A9FF8533A90885388537A903853A6439A9088536A9088535A901853460A90020D196C633D009A9068503A980853360A533C914D005A900204B97A2004C7197A90120D196C633D022A9088503A91E8533C230A0620122118001AD0B0A29FF00690001A822118001E23060A2014C7197C633D00DA90A8503A91E8533A901204B9760C633D00CA90C8503A93C85332215DD0860C633D0279C080AA90E8503643BA901853CA205BFC0FF7E9F08F07FCA10F5A205BFF9F1069FC0FF7ECA10F560C63CD041AEAD1FBD2DD718653BAABD2DD7C9FFD01EA91085039C631F9C451F9C080ACE4F1FA205BF08F07F9FC0FF7ECA10F560853CBD2ED7853DBD2FD7853EE63BE63BE63BC220ADA8008DAA00A53D8DA8004DAA002DA8008DAC00E220602213D8009004A90485012273C608605C5CDB008D0000C635D058A90938E5348535C636D00DAD0000D0052031978003203E97C210A003002297DA00D033FE0000A9399D0A00A5349D0B00C221A50869E8FF9D08002242CB08291F008D0000A5051869F0FF186D00009D0500E2208810C7E21060A534C907F002E634A903853660A534C901F002C634A9018536608D000022E5DA00D01AFE0000A94E9D0A00AD00009D0300ADAD1F29FFA8B921D79D0B00E21060C637D02EA5388537C63AD00FA903853A8AF00520AD97800320A497A5391A29038539C23129FF000A696201A822118001E23060A538C901F002C63860A538C908F002E63860A5201869100085206022E5DA00D01FFE0000A95C9D0A00A5119D11009E0B00C221A508690A009D0800A5059D0500E23060",
+      "sha256": "04D1AC13EB33334C9DD26AF5456E02E424C9BE5FC3C787D0AAD3C55F86E41D90"
+    },
+    {
+      "address": "86D6C9",
+      "bytes": "00E2190F000E122000E2190F0026120A00E2210F000E1A2000E2210F00261A0A0008221B000A0214000000004006820400000000000000000000000000000000A00E9205C81BC212C805920200000000000000008006520BFF02FFFFFFFF000301FFFF01715B717171710C2232717145100000010002013000010000012000010040200000FF100000200002200000100080208000FF100000200002200000D00040010000010040FF100000200002200000010002010004010006010040FF10000020000220000001000C100000010040200000FFFF000000008005000400000000000000000000000000000000600E0005001B20120005000200000000000000000006000B0AA25FA2B4A209A38D948E958F96909701020408",
+      "sha256": "FF6758CE8D35D0EA43C1273A43EFD035B1099983F90C6FC5C6EA61883D945701"
+    },
+    {
+      "address": "2FD75B",
+      "bytes": "0A0018002F003D0042000A00010A00000A00020A8000F4FF010003010004010005010006010007010008018008FDFF0A080A0A08090A080B0A8809F4FF08",
+      "sha256": "3DE656410852142FAF75240E08713C248DC0FB2156204320D6D0FDD509C889C7"
+    },
+    {
+      "address": "08C673",
+      "bytes": "088BE230C613D05DA92F48ABC221A514690300A40F1037851472148031088BC2308D0E00A51629FF008D0C000A186D0C00AABF00A02F8514E220BF02A02F48ABC220AD0E0029FF000AA8B11465148514E230B2148513A001B114850FC8B1148517A9800417AB",
+      "sha256": "D0EB165A8A82F7CA9D1CF0B07ABEB406853835A3591344944F59BA44C3A1BE60"
+    },
+    {
+      "address": "00DA02",
+      "bytes": "08C220A50738E51C8507E220241D3008A509E9008509286BA509E9FF8509286B",
+      "sha256": "E6858B13A7D4C5B5FA10FB4CC82DD4B240A9D76A2C3A7FC7B5DEDC69645A0146"
+    },
+    {
+      "address": "08CB5C",
+      "bytes": "2060CB6B0BDA08C2307BAAA900005BE22080070BDA08E220C2106401B5291002C6011875058500B506650185016403B52A1002C603187508850229F0850AB50965038503850BA500290F1A85",
+      "sha256": "490705EE45010D7251780111A1967C92C7B0C9E22F4755C9164E61122BB259EA"
+    },
+    {
+      "address": "08D752",
+      "bytes": "C210A527F078A50EF039AD1D1FD034AD620AD011AD600AD00CA2D8092265D80890214C63D9ADC80CF019ADF80CD014A2C80C2265D808900BADD20CF0034C72DA4C28DAE210A9006B",
+      "sha256": "D5F106E5C6A0F6C55346808F1909519D9E944B7D1C61ED7D3BEFD33D67D3F417"
+    },
+    {
+      "address": "08DF87",
+      "bytes": "08E230A203A001800308E2308D891E8E921E8C8E1E8C901E9C941EA9010C881E286B",
+      "sha256": "3B019E08C979EA69C56A8202CDFAC71CB3C7DF731F1F326FA5AEA3C6546334C4"
+    },
+    {
+      "address": "08DCDD",
+      "bytes": "ADFF09297FF01DAD7D0A8910D011A99E8D7B0AA9801C7D0A8D460A9C080A6BA9200C7D0A6BA9808D7B0AA9801C7D0A9C460AA9201C7D0A6BA9B88D7B0AA9801C7D0A6B",
+      "sha256": "43A1E46E5728633BA91D29B2EA808FDED3D540229D35FA61B450CAF00955E9FA"
+    },
+    {
+      "address": "018011",
+      "bytes": "080BE220C2109C02009C0300F400002BB97A818510B97B818511A90585166401E230A000B110F02E8500C8C231B1108514C8C8B11029FF000A186502AAA5106904008510A00000B7149D0003C8C8E8E8C600D0F380CAA90185A12B286B",
+      "sha256": "094A0BFBC7A9416DBEA58105238FAE3C8DCCB74015C47A47B157BC56081905D4"
+    },
+    {
+      "address": "00D813",
+      "bytes": "C22038A505ED5D1E18694000C98001B00D38A508ED601E18694000C96001E2206B",
+      "sha256": "533E6EBBA9B11D474FBCAAD2BCAF3EBDB1DB43E02E05182E078A82FB18AD2412"
+    },
+    {
+      "address": "08D651",
+      "bytes": "08C210A2D8092265D8089014A9800C040AA9400C040AAC00001005A9401C040A286B",
+      "sha256": "1EA9D087EF6C9B4EA9CB925C9C80D4CEEC5675F3CEC66C63BB458D1136A248B2"
+    },
+    {
+      "address": "08CC7F",
+      "bytes": "08E220C2102CD80C7015AD3C0AD010ADFF09297FF009A2D8092265D808B002286BC220ADDD0938EDFA098D0800AD0600C908009028A20200AD0400C908009003A907003AAC00001007A2010049FFFF1A186DDD098DDD098A0C040A8050A20800AC0200101AA90100042CA20400AD0600C904009003A903003A49FFFF1A8023E220A52C3010AD030A8904F009A97F8DFE0922E4DB08C220AD0600C904009003A90300186DE0098DE0098A0C040A286B08",
+      "sha256": "A1EFED92FC173839BC6071B5FA872895F50A7D7A09EB2A50438FDFC6BA87FF39"
+    }
+  ],
+  "scope": "Ordinary X2 capsule body, fixed receding acquisition, shared pulse arithmetic and word-input walkouts. Scene presentation, pool scheduling and Shoryuken remain separate."
+}

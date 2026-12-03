@@ -12,6 +12,7 @@ bool soundCalls = false;
 bool x1TerrainArt = false;
 bool x3CapsuleArt = false;
 bool x1CapsuleArt = false;
+bool x2CapsuleArt = false;
 bool capsuleCelebrationArt = false;
 bool capsuleWaitArt = false;
 bool hadoukenArt = false;
@@ -42,6 +43,9 @@ try
                 break;
             case "--x1-capsule-art":
                 x1CapsuleArt = true;
+                break;
+            case "--x2-capsule-art":
+                x2CapsuleArt = true;
                 break;
             case "--sound-calls":
                 soundCalls = true;
@@ -103,6 +107,15 @@ try
             default:
                 throw new ArgumentException($"Unknown option {args[index]}.");
         }
+    }
+    if (x2CapsuleArt)
+    {
+        if (roms.Count != 1 || output == null || x1CapsuleOverlayArt || saberArt || shoryukenArt || hadoukenArt ||
+            capsuleWaitArt || capsuleCelebrationArt || x3CapsuleArt || x1CapsuleArt || x1TerrainArt ||
+            soundCalls || animationAssembly.HasValue || packets != null || recipe != null || transpile != null || ids != null)
+            throw new ArgumentException("X2 capsule art requires one --rom and --output directory.");
+        Console.WriteLine($"Extracted {X2CapsuleArtExporter.Export(RomImage.Load(roms[0]), output)} native X2 capsule body/NPC atlases.");
+        return 0;
     }
     if (x1CapsuleOverlayArt)
     {
@@ -279,6 +292,8 @@ static void Help() => Console.WriteLine("""
       Extracts blue/pink capsule, hologram and all four complete part overlays, including scatter-loaded shared effects.
     EnemyExtractor --rom <X1-USA.sfc> --x1-capsule-art --output <directory>
       Extracts the ordinary X1 capsule body and Dr. Light atlases with original tile residency and palette.
+    EnemyExtractor --rom <X2-USA.sfc> --x2-capsule-art --output <directory>
+      Extracts the X2 body and Dr. Light atlases with native OAM geometry and E4 scene palette.
     EnemyExtractor --rom <X1-USA.sfc> --x1-capsule-overlay-art --output <directory>
       Extracts the four raw-DMA/OAM upgrade overlays, including the arm overlay used by Hadouken.
     EnemyExtractor --rom <X1-or-X2-USA.sfc> --capsule-celebration-art --output <directory>

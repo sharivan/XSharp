@@ -7,8 +7,11 @@ rendering/audio. They are implementation data, not additional capsule classes.
 The X1 implementation lives in a partial file of that same entity.
 
 The X1 and X3 implementations are connected. X2's prepared player art and
-inventory policies do not constitute a working capsule scene; its behavior
-backend is still pending and its maps are not falsely mapped to X1/X3 logic.
+inventory policies do not constitute a working capsule scene; its complete
+scene adapter remains pending and its maps are not mapped to X1/X3 logic.
+The X2 device-free body/acquisition backend and body/Light art are now ported;
+its complete presentation adapter remains pending. See
+[the X2 source and component validation](../parity/x2-capsule-world.md).
 
 ## Capsule configuration and outputs
 

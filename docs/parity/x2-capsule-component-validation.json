@@ -1,0 +1,43 @@
+{
+  "schema": 1,
+  "date": "2026-12-03",
+  "romSha1": "637079014421563283CDED6AEAA0604597B2E33C",
+  "engineTests": { "passed": 5936, "failed": 0, "skipped": 34 },
+  "extractorTests": { "passed": 81, "failed": 0 },
+  "sourceAcquisitionComparison": {
+    "method": "Bounded interpreter executes the retained native instructions; external services are substituted explicitly.",
+    "stages": [1, 6, 7, 8],
+    "particleAvailability": [0, 1, 2, 3, 4],
+    "overlayAllocation": [false, true],
+    "routes": 40,
+    "scheduledUpdates": 27010,
+    "compared": ["phase", "timer", "emitted particle offsets/growth", "pulse counters", "palette requests", "sound requests", "overlay requests", "allocation count", "RNG call count", "held/pressed word-input edges"],
+    "binaryRestorationInterleaved": true
+  },
+  "worldComponent": ["four source placements/rewards", "camera targets and Legs initial minimum", "material33 rise threshold", "final two-pixel rise", "single shake request", "owned admission", "contact suppression", "frozen camera wait", "JSON and nested binary continuation"],
+  "atlasExtraction": {
+    "bodyFrames": 14,
+    "hologramFrames": 11,
+    "palette": "E4",
+    "tileBias": 64,
+    "unresolvedTiles": 0,
+    "repeatByteIdentical": true,
+    "visuallyInspected": true,
+    "optionalDataAssemblyBuilt": true,
+    "embeddedResourceCount": 4,
+    "sha256": {
+      "ArmorCapsuleBodyX2.json": "C5ED93F2ABCC9AE295E2B4F387926C7312FBFAF74FFA8577D46FA95963349486",
+      "ArmorCapsuleBodyX2.png": "0233C10201A0A93CC4F484D45576E494D856FF8212A16500C7B2643BCC35D90F",
+      "ArmorCapsuleHologramX2.json": "A288EEA660694DFF4E98734855257F858BDC680AE46E4462C271ED0CBED446C9",
+      "ArmorCapsuleHologramX2.png": "E93BDEE6D8748F23E630C6B3C2B7A6AAC9AB0DDD57631A0A07F8B0A931D62869"
+    }
+  },
+  "runtimeRom": false,
+  "limitations": [
+    "The single ArmorCapsule entity's X2 scene adapter is not enabled yet.",
+    "No X2 map placement was published with a substituted X1/X3 scene.",
+    "Dialogue/hologram presentation, reward overlay and beam presentation/audio remain pending.",
+    "The instruction comparison does not execute native collision/player services, original pools, PPU/NMI scheduling or audible output.",
+    "Shoryuken is a separate scene program and is rejected by these ordinary controllers."
+  ]
+}
