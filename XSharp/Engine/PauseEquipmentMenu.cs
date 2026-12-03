@@ -42,6 +42,8 @@ public abstract partial class BaseEngine
         }
         if (PauseMenu == null)
             return;
+        if (UpdatePauseSettings(pressed))
+            return;
         if (UpdatePauseMenuExtensions(pressed))
             return;
         if (UpdateNativePauseMenu(pressed))
@@ -85,6 +87,7 @@ public abstract partial class BaseEngine
 
         var layout = Stage.GetMenuLayout("pause.custom");
         foreach (var element in layout.Elements) element.Visible = false;
+        if (SettingsSlideFraction >= 1) return;
         RectangleF viewport = RenderRectangle;
         float width = System.Math.Min(500, viewport.Width - 24);
         float height = System.Math.Min(350, viewport.Height - 24);

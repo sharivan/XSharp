@@ -12,7 +12,13 @@ public sealed class DirectInputJoystickProvider(DirectInput directInput) : IJoys
         .OrderBy(device => device.Type == DeviceType.Gamepad ? 0 : 1)
         .ThenBy(device => device.InstanceName, StringComparer.Ordinal)
         .ThenBy(device => device.InstanceGuid)
-        .Select(device => new JoystickDevice(device.InstanceGuid.ToString("N"), device.InstanceName)).ToArray();
+        .Select(device =>
+        {
+            // DirectInput encodes the HID VID/PID in the first DWORD of ProductGuid.
+            byte[] product = device.ProductGuid.ToByteArray();
+            return new JoystickDevice(device.InstanceGuid.ToString("N"), device.InstanceName,
+                BitConverter.ToUInt16(product, 0), BitConverter.ToUInt16(product, 2));
+        }).ToArray();
     }
 
     public IJoystick Open(JoystickDevice device)

@@ -70,6 +70,11 @@ public abstract partial class BaseEngine
         Var("sv_gravity", F((double) PlayerPhysics.Gravity), "Player gravity in pixels/frame squared.", ConVarType.Float, ConFlags.Cheat,
             get: () => F((double) PlayerPhysics.Gravity), set: s => { PlayerPhysics = PlayerPhysics with { Gravity = DeveloperConsole.Number(s) }; Player?.ApplyConsolePhysics(PlayerPhysics); }, min: 0, max: 16);
         Var("volume", "1", "Master sound gain, independent of channel volume.", ConVarType.Float, ConFlags.Archive, min: 0, max: 1);
+        RegisterGamepadSettings(c);
+        Var("r_filter_linear", Consts.SAMPLER_STATE_LINEAR ? "1" : "0", "Use linear stage texture filtering instead of nearest pixels.", ConVarType.Boolean, ConFlags.Archive);
+        Var("r_pause_original", PauseMenu?.NativeLayout == XSharp.Engine.Menus.NativePauseLayoutMode.Original ? "1" : "0",
+            "Use the original pause panel composition instead of responsive reflow.", ConVarType.Boolean, ConFlags.Archive,
+            set: text => pauseLayoutOverride = B(text) ? XSharp.Engine.Menus.NativePauseLayoutMode.Original : XSharp.Engine.Menus.NativePauseLayoutMode.Responsive);
         Var("snd_mute", "0", "Mute physical output without stopping playback.", ConVarType.Boolean, ConFlags.Archive);
         Var("host_frame", "0", "Current simulation frame.", ConVarType.Integer, ConFlags.ReadOnly, () => FrameCounter.ToString(CultureInfo.InvariantCulture));
         Var("mapname", "", "Current level asset ID.", ConVarType.String, ConFlags.ReadOnly, () => CurrentLevelDefinition?.Id ?? "");

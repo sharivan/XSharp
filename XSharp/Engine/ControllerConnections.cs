@@ -20,11 +20,13 @@ public abstract partial class BaseEngine
             (device, connected) => ShowInfoMessage($"Controller {(connected ? "connected" : "disconnected")}: {device.Name}."),
             message => LogWarning(message, "Input"));
         joystickConnections.Update(now);
+        if (!ReferenceEquals(joystick, joystickConnections.Current)) lastGamepadButtons = [];
         joystick = joystickConnections.Current;
     }
 
     private void ControllerPollFailed(Exception error)
     {
+        lastGamepadButtons = [];
         joystickConnections?.PollFailed(error, Environment.TickCount64);
         joystick = joystickConnections?.Current;
     }

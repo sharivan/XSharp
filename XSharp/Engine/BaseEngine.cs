@@ -1516,7 +1516,9 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
         {
             keyboard.Poll();
             var state = keyboard.GetCurrentState();
-            keys |= PollConsoleBindings(state);
+            bool capturingSettings = CaptureSettingsKeyboard(state);
+            keys |= capturingSettings ? Keys.NONE : PollConsoleBindings(state);
+            if (capturingSettings) state = new BlockedSettingsKeyboard();
             state = new ConsoleShortcutState(state, Console.Bindings);
 
             if (state.IsPressed(Key.Pause))
@@ -1862,7 +1864,7 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
             {
                 try
                 {
-                    keys |= JoystickInputMapper.Read(joystick);
+                    keys |= ReadConfiguredGamepad();
                 }
                 catch (Exception e)
                 {
@@ -1876,7 +1878,7 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
             ResetConsoleInput();
         }
 
-        return keys;
+        return SettingsCaptureBlocksInput ? Keys.NONE : keys;
     }
 
     private void HandleScreenEffects()
@@ -2419,6 +2421,7 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
             // rather than suspending them. Only the stage music keeps its cursor.
             StopNativeEffectVoices();
             showSubTanks = false;
+            ResetPauseSettings();
             OpenNativePauseMenu();
         }
         paused = true;
@@ -3205,7 +3208,7 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
             TryDrawTextureWithSnesBrightness(stageTexture, brightness);
         if (!nativePauseStageBrightnessApplied)
         {
-            DrawTexture(stageTexture, null, SAMPLER_STATE_LINEAR);
+            DrawTexture(stageTexture, null, developerConsole?.Variables["r_filter_linear"].Bool ?? SAMPLER_STATE_LINEAR);
             if (NativePauseStageBrightness == null && brightness < 15)
                 FillRectangle(RenderRectangle, new Color(0, 0, 0, 255 - brightness * 17));
         }
@@ -3513,6 +3516,7 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
         }
 
         RenderPauseEquipmentMenu();
+        RenderPauseSettings();
         liveStage?.RenderInterfaces(this);
 
         // Host notifications remain visible over full-screen native pause menus.

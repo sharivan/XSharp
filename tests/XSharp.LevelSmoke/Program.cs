@@ -70,6 +70,8 @@ internal static class Program
             Action<BaseEngine> configure = host =>
             {
                 host.ConsoleAutoConfig = false;
+                if (args.FirstOrDefault(a => a.StartsWith("--settings-profile=")) is { } settingsProfile)
+                    host.PlayerProfile = XSharp.Engine.Players.PlayerProfile.FromName(settingsProfile[19..]);
                 if (args.Contains("--sandbox-profile-switch"))
                 {
                     host.PlayerProfile = XSharp.Engine.Players.PlayerProfile.X3;
@@ -150,6 +152,9 @@ internal static class Program
                 throw new InvalidOperationException("The player did not survive normal level startup.");
             if (args.Contains("--saber-contact"))
                 return SaberContactSmoke.Run(engine);
+              if (args.Any(a => a.StartsWith("--settings-profile=")))
+                  return PauseSettingsSmoke.Run(engine, keys => ((ScriptedLevelEngine)engine).Input = keys,
+                      callback => ((ScriptedLevelEngine)engine).BeforePresent = callback, capturePath);
             if (args.Contains("--sandbox-profile-switch"))
                 return SandboxProfileSwitchSmoke.Run(engine, file!, args.First(a => a.StartsWith("--switch-level="))[15..]);
             if (args.Contains("--player-health-settings"))

@@ -54,6 +54,8 @@ public abstract partial class BaseEngine
     private int[] nativePauseViewportRow;
     private int nativePauseViewportWidth, nativePauseViewportHeight;
     private NativePauseLayoutMode lastNativePauseLayout;
+    private NativePauseLayoutMode? pauseLayoutOverride;
+    private NativePauseLayoutMode EffectivePauseLayout => pauseLayoutOverride ?? PauseMenu.NativeLayout;
     private NativePauseMenuView lastNativePauseView;
     private readonly uint[] nativePausePixels = new uint[256 * 224];
     private readonly int[] nativePauseRow = new int[256];
@@ -418,7 +420,7 @@ public abstract partial class BaseEngine
         }
         var view = nativePauseVideo?.Front.View ?? GetNativePauseView();
         bool changed = pauseMenuPages is { } pages && (pages.IsTransitioning || pages.CurrentPageId != "equipment") ||
-            brightness != lastNativePauseBrightness || lastNativePauseLayout != PauseMenu.NativeLayout || !view.VisuallyEquals(lastNativePauseView);
+            brightness != lastNativePauseBrightness || lastNativePauseLayout != EffectivePauseLayout || !view.VisuallyEquals(lastNativePauseView);
         int entityRevision = NativeMenuEntityRevision();
         if (changed || entityRevision != lastNativeMenuEntityRevision)
         {
@@ -429,9 +431,12 @@ public abstract partial class BaseEngine
             lastNativeMenuEntityRevision = entityRevision;
             lastNativePauseBrightness = brightness;
             lastNativePauseView = view;
-            lastNativePauseLayout = PauseMenu.NativeLayout;
+            lastNativePauseLayout = EffectivePauseLayout;
         }
-        DrawTexture(nativePauseViewportTexture ?? nativePauseTexture, linear: false);
+        var menuTexture = nativePauseViewportTexture ?? nativePauseTexture;
+        if (SettingsSlideFraction > 0)
+            DrawTexture(new XSharp.Math.Fixed.Geometry.Box(-StageSize.X * SettingsSlideFraction, 0, StageSize.X, StageSize.Y), menuTexture, linear: false);
+        else DrawTexture(menuTexture, linear: false);
         Stage.GetMenuLayout("pause.native").RenderNativeOverlay(this);
         return true;
     }
@@ -451,7 +456,7 @@ public abstract partial class BaseEngine
         if (nativePauseViewportTexture != null)
         {
             NativePauseMenuLayout.Compose(PauseMenu.SourceGame.Value.ToString(), nativePausePixels, nativePauseViewportPixels,
-                nativePauseViewportWidth, nativePauseViewportHeight, PauseMenu.NativeLayout,
+                nativePauseViewportWidth, nativePauseViewportHeight, EffectivePauseLayout,
                 pauseMenuPages is { } pages && (pages.IsTransitioning || pages.CurrentPageId != "equipment"));
             var viewport = nativePauseViewportTexture.LockRectangle();
             try
@@ -475,7 +480,7 @@ public abstract partial class BaseEngine
     {
         return PauseMenu?.SourceGame is not (OriginalGame.X1 or OriginalGame.X2 or OriginalGame.X3) ? null :
         JsonSerializer.Serialize(new NativePauseSnapshot(8, PauseMenu.SourceGame.Value, PauseMenu.Name, PauseMenu.ExtensionPages,
-            nativePauseController.Capture(), new(nativeMenuWeaponBindings), nativePauseClock?.Snapshot, pendingNativeStageExit, CapturePauseMenuPages(), CaptureNativePauseVideo(), nativePauseClock?.Timing, PauseMenu.NativeLayout, nativePauseMusic.Snapshot));
+            nativePauseController.Capture(), new(nativeMenuWeaponBindings), nativePauseClock?.Snapshot, pendingNativeStageExit, CapturePauseMenuPages(), CaptureNativePauseVideo(), nativePauseClock?.Timing, EffectivePauseLayout, nativePauseMusic.Snapshot));
     }
 
     private void RestoreNativePauseMenuSnapshot(string json)

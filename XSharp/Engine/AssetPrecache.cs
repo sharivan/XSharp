@@ -85,6 +85,7 @@ public abstract partial class BaseEngine
         PrecacheEntityAssets<XSharp.Engine.Entities.Effects.X1TerrainDebrisEffect>();
         PrecacheNativePauseMenu();
         EnsureCustomEquipmentLayout();
+        PrecachePauseSettings();
         PrecacheHUDLayoutImages();
         foreach (var weapon in specialWeapons.Values.ToArray())
             weapon.Precache?.Invoke(this);

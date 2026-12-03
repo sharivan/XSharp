@@ -1,24 +1,25 @@
+using System;
+
 namespace XSharp.Engine.Input;
 
 /// <summary>The existing gamepad layout, with atomic reads and safe sparse-button handling.</summary>
 internal static class JoystickInputMapper
 {
-    internal static Keys Read(IJoystick joystick)
+    internal static Keys Read(IJoystick joystick, GamepadLayout layout = null, Func<Keys, int, int> binding = null,
+        Action<bool[]> observeButtons = null)
     {
         joystick.Poll();
         var state = joystick.GetCurrentState();
         var buttons = state.Buttons;
-        bool reverse = joystick.Capabilities.ButtonCount == 14;
-        bool Down(int index) => buttons != null && index < buttons.Length && buttons[index];
+        layout ??= GamepadLayout.Resolve("auto", null, joystick.Capabilities.ButtonCount);
+        bool Down(int index) => buttons != null && index >= 0 && index < buttons.Length && buttons[index];
         Keys keys = Keys.NONE;
-        if (Down(reverse ? 0 : 2))
-            keys |= Keys.SHOT;
-        if (Down(reverse ? 1 : 0))
-            keys |= Keys.JUMP;
-        if (Down(reverse ? 2 : 1))
-            keys |= Keys.DASH;
-        if (Down(7))
-            keys |= Keys.START;
+        foreach (var action in new[] { Keys.SHOT, Keys.JUMP, Keys.DASH, Keys.LWS, Keys.RWS, Keys.START })
+            if (Down(binding?.Invoke(action, layout.Button(action)) ?? layout.Button(action))) keys |= action;
+        if (Down(layout.Up)) keys |= Keys.UP;
+        if (Down(layout.Right)) keys |= Keys.RIGHT;
+        if (Down(layout.Down)) keys |= Keys.DOWN;
+        if (Down(layout.Left)) keys |= Keys.LEFT;
         var pov = state.PointOfViewControllers;
         if (pov != null && pov.Length != 0)
             keys |= pov[0] switch
@@ -33,6 +34,7 @@ internal static class JoystickInputMapper
                 31500 => Keys.LEFT | Keys.UP,
                 _ => Keys.NONE
             };
+        observeButtons?.Invoke(buttons);
         return keys;
     }
 }

@@ -325,6 +325,9 @@ $env:XSHARP_SHORYUKEN = "1"
 
 Visual Studio launch profiles use those same names in `environmentVariables`.
 Existing sessions without the optional override retain normal progression.
+
+Controller defaults, archived button overrides and the HUD-based pause settings
+page are documented in [input settings](input-settings.md).
 Validation on2026-12-03: four focused tests and the6,032-test engine suite pass
 (34 existing skips). A muted production-DX9 run imports32 HP before spawn,
 checks full/injured HP behavior and clamping, clears the override, restores a

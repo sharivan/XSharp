@@ -1,0 +1,80 @@
+using System.Reflection;
+using XSharp.Engine;
+using XSharp.Engine.Entities.HUD;
+using XSharp.Engine.Input;
+using XSharp.Engine.Players;
+using Xunit;
+
+namespace XSharp.Tests;
+
+public partial class LadderGapPhysicsTests
+{
+    private void SettingsCall(string method, params object[] values) => typeof(BaseEngine)
+        .GetMethod(method, BindingFlags.NonPublic | BindingFlags.Instance)!.Invoke(engine, values);
+    [Theory]
+    [InlineData("x1")][InlineData("x2")][InlineData("x3")][InlineData("custom")]
+    public void SettingsArePrecachedHudEntitiesWithIsolatedSlidingNavigationAndWorkingAudioControls(string profile)
+    {
+        PrepareMenuHost(); engine.ConsoleAutoConfig = false;
+        engine.PauseMenu = PauseMenuProfile.FromName(profile);
+        SettingsCall("PrecachePauseSettings");
+        Set("paused", true);
+        var layout = engine.Stage.GetMenuLayout("pause.settings");
+        layout.Active = true; layout.Advance(Keys.NONE);
+        var hud = Assert.Single(layout.Elements.OfType<PauseSettingsHUD>());
+        Assert.Equal(2, layout.Elements.OfType<MenuPanelHUD>().Count());
+        Assert.Equal(16, layout.Elements.OfType<MenuTextHUD>().Count());
+        Assert.All(layout.Elements, element => Assert.True(element.Alive));
+        long gameplay = engine.FrameCounter;
+        SettingsCall("UpdatePauseSettings", Keys.RWS);
+        Assert.True(engine.PauseSettingsOpen); Assert.Equal(3, hud.Slide);
+        for (int i = 0; i < 38; i++) SettingsCall("UpdatePauseSettings", Keys.NONE);
+        Assert.Equal(115, hud.Slide); Assert.False(engine.PauseSettingsTransitioning);
+        SettingsCall("UpdatePauseSettings", Keys.DOWN); SettingsCall("UpdatePauseSettings", Keys.DOWN);
+        SettingsCall("UpdatePauseSettings", Keys.SHOT);
+        Assert.Equal(3, hud.Section);
+        SettingsCall("UpdatePauseSettings", Keys.LEFT);
+        Assert.Equal(.95, engine.Console.Variables["volume"].Float, 5);
+        SettingsCall("UpdatePauseSettings", Keys.DOWN); SettingsCall("UpdatePauseSettings", Keys.SHOT);
+        Assert.True(engine.Console.Variables["snd_mute"].Bool);
+        SettingsCall("UpdatePauseSettings", Keys.LWS); SettingsCall("UpdatePauseSettings", Keys.LWS);
+        for (int i = 0; i < 39; i++) SettingsCall("UpdatePauseSettings", Keys.NONE);
+        Assert.False(engine.PauseSettingsOpen); Assert.Equal(0, hud.Slide);
+        Assert.Equal(gameplay, engine.FrameCounter);
+    }
+    [Fact]
+    public void CaptureChangesOnlyTheSelectedActionAndPersistsThroughTheExistingConfiguration()
+    {
+        PrepareMenuHost(); engine.ConsoleAutoConfig = false; engine.PauseMenu = PauseMenuProfile.X3;
+        SettingsCall("PrecachePauseSettings"); Set("paused", true);
+        var layout = engine.Stage.GetMenuLayout("pause.settings");
+        layout.Active = true; layout.Advance(Keys.NONE);
+        var hud = layout.Elements.OfType<PauseSettingsHUD>().Single();
+        hud.Open = true; hud.Slide = 115; hud.Section = 5;
+        SettingsCall("UpdatePauseSettings", Keys.SHOT);
+        Assert.Equal(0, hud.CaptureAction);
+        hud.CaptureDelay = 0;
+        SettingsCall("TryCaptureSettingsGamepadButton", 8);
+        Assert.Equal(-1, hud.CaptureAction);
+        Assert.Equal(8, engine.Console.Variables["joy_shot"].Int);
+        Assert.Equal(-1, engine.Console.Variables["joy_jump"].Int);
+        Assert.Contains("joy_shot", engine.Console.ExportConfig());
+    }
+    [Fact]
+    public void KeyboardCaptureReplacesOnlyItsActionAndDoesNotRunTheNewBindingDuringCapture()
+    {
+        PrepareMenuHost(); engine.ConsoleAutoConfig = false; engine.PauseMenu = PauseMenuProfile.X3;
+        SettingsCall("PrecachePauseSettings"); Set("paused", true);
+        var layout = engine.Stage.GetMenuLayout("pause.settings"); layout.Active = true; layout.Advance(Keys.NONE);
+        var hud = layout.Elements.OfType<PauseSettingsHUD>().Single();
+        hud.Open = true; hud.Slide = 115; hud.Section = 4;
+        SettingsCall("UpdatePauseSettings", Keys.SHOT); hud.CaptureDelay = 0;
+        SettingsCall("CaptureSettingsKeyboard", new ConsoleKeyboard([Key.Z]));
+        Assert.Equal(-1, hud.CaptureAction);
+        Assert.Equal("+attack", engine.Console.Bindings["z"]);
+        Assert.Equal("", engine.Console.Bindings["v"]);
+        Assert.Equal("+jump", engine.Console.Bindings["c"]);
+        Assert.Equal(Keys.NONE, (Keys)typeof(BaseEngine).GetProperty("ConsoleButtonState", BindingFlags.NonPublic | BindingFlags.Instance)!.GetValue(engine)!);
+        Assert.Contains("+attack", engine.Console.ExportConfig());
+    }
+}

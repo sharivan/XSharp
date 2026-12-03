@@ -28,6 +28,9 @@ public record PauseMenuProfile
     public string Title { get; init; } = "Equipment";
     public string BusterLabel { get; init; } = "Buster";
     public string ResumeLabel { get; init; } = "Start: Resume";
+    /// <summary>Offer the engine's HUD settings layout on the right shoulder.
+    /// Explicit host extension pages retain their own routing.</summary>
+    public bool SettingsEnabled { get; init; } = true;
     public Color Panel { get; init; } = new(19, 26, 38, 255);
     public Color Selection { get; init; } = new(49, 78, 111, 255);
     public Color Text { get; init; } = Color.White;

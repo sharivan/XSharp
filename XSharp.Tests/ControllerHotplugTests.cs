@@ -222,7 +222,8 @@ public sealed class ControllerHotplugTests
     {
         var pad = new Pad { Buttons = Enumerable.Repeat(true, count).ToArray(), PointOfViewControllers = [] };
         var expected = (count > 0 ? Keys.JUMP : Keys.NONE) | (count > 1 ? Keys.DASH : Keys.NONE)
-            | (count > 2 ? Keys.SHOT : Keys.NONE) | (count > 7 ? Keys.START : Keys.NONE);
+            | (count > 2 ? Keys.SHOT : Keys.NONE) | (count > 4 ? Keys.LWS : Keys.NONE)
+            | (count > 5 ? Keys.RWS : Keys.NONE) | (count > 7 ? Keys.START : Keys.NONE);
         Assert.Equal(expected, JoystickInputMapper.Read(pad));
         Assert.Equal(1, pad.Polls);
     }
