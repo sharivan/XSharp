@@ -11,12 +11,26 @@ public partial class Player
     [XSharp.Serialization.NotSerializable] private X1HadoukenActionControl hadoukenAction;
     [XSharp.Serialization.NotSerializable] private bool hadoukenMotionPrepared;
     [XSharp.Serialization.NotSerializable] private byte hadoukenImage;
+    internal byte NativeFightingAction => Standing ? (byte)0 : PreWalking ? (byte)2 : WalkingOnly ? (byte)4 :
+        Landing ? (byte)10 : Dashing || PostDashing ? (byte)20 : (byte)255;
     internal readonly record struct TechniqueState(FightingTechniqueCommandControl.State Command,
-        X1HadoukenActionControl.State? Action, byte Image, bool MotionPrepared);
-    internal TechniqueState TechniqueSnapshot => new(hadoukenCommand?.Snapshot ?? default, hadoukenAction?.Snapshot, hadoukenImage, hadoukenMotionPrepared);
+        X1HadoukenActionControl.State? Action, byte Image, bool MotionPrepared,
+        FightingTechniqueCommandControl.State ShoryukenCommand = default, X2ShoryukenActionControl.State? ShoryukenAction = null,
+        byte ShoryukenImage = 0, int ShoryukenMotionX = 0, int ShoryukenMotionY = 0, bool ShoryukenMotionPrepared = false);
+    internal TechniqueState TechniqueSnapshot => new(hadoukenCommand?.Snapshot ?? default, hadoukenAction?.Snapshot, hadoukenImage, hadoukenMotionPrepared,
+        shoryukenCommand?.Snapshot ?? default, shoryukenAction?.Snapshot, shoryukenImage, shoryukenMotion.X.RawValue >> 8, shoryukenMotion.Y.RawValue >> 8, shoryukenMotionPrepared);
     internal void RestoreTechniques(TechniqueState value)
     {
+        if (value.ShoryukenMotionX is < short.MinValue or > short.MaxValue || value.ShoryukenMotionY is < short.MinValue or > short.MaxValue)
+            throw new ArgumentException("Invalid Shoryuken motion.");
         var command = new FightingTechniqueCommandControl(OriginalGame.X1); command.Restore(value.Command);
+        var secondCommand = new FightingTechniqueCommandControl(OriginalGame.X2); secondCommand.Restore(value.ShoryukenCommand);
+        X2ShoryukenActionControl second = null;
+        if (value.ShoryukenAction is { } other)
+        {
+            second = new(other.Right); second.Restore(other);
+            if (!second.Active || value.Action.HasValue || value.ShoryukenImage != second.Image) throw new System.ArgumentException("Conflicting player techniques.");
+        }
         X1HadoukenActionControl action = null;
         if (value.Action is { } state)
         {
@@ -24,19 +38,23 @@ public partial class Player
             if (!action.Active || value.Image is < 82 or > 84) throw new ArgumentException("Invalid active Hadouken action.");
         }
         hadoukenCommand = command; hadoukenAction = action; hadoukenImage = value.Image; hadoukenMotionPrepared = value.MotionPrepared;
+        shoryukenCommand = secondCommand; shoryukenAction = second; shoryukenImage = value.ShoryukenImage;
+        shoryukenMotion = new(XSharp.Math.Fixed.FixedSingle.FromSubpixels(value.ShoryukenMotionX), XSharp.Math.Fixed.FixedSingle.FromSubpixels(value.ShoryukenMotionY)); shoryukenMotionPrepared = value.ShoryukenMotionPrepared;
     }
     private bool UpdateFightingTechnique()
     {
         if (Engine.Paused) return false;
         bool inhibited = InputLocked || NoClip || TakingDamage || Dying || spawning || teleporting || CrossingBossDoor || MountedVehicle != null || IsCaptured || ForcedState != PlayerState.NONE;
-        if (inhibited) { hadoukenAction = null; return false; }
+        if (inhibited) { hadoukenAction = null; shoryukenAction = null; return false; }
+        if (Shoryukening) return UpdateShoryuken();
         if (hadoukenAction == null)
         {
-            byte action = Standing ? (byte)0 : PreWalking ? (byte)2 : WalkingOnly ? (byte)4 : Jumping ? (byte)10 : (byte)255;
+            byte action = NativeFightingAction;
             var gate = new FightingTechniqueCommandControl.Admission(Engine.PlayerHasHadouken && Engine.HadoukenPrepared,
-                (byte)System.Math.Clamp(Health.Floor(), 0, 127), action, ChargedProjectileActive: shootingCharged,
+                (byte)System.Math.Clamp(Health.Floor(), 0, 127), action, ActorInhibited: Engine.HadoukenInFlight,
+                ChargedProjectileActive: shootingCharged || Engine.ShoryukenWeaponActive,
                 SpecialWeaponSelected: Engine.SelectedSpecialWeapon != null);
-            if (!(hadoukenCommand ??= new(OriginalGame.X1)).Advance(Keys, LastKeys, (Keys & ~LastKeys) | ForcedPressedKeys, Direction == Direction.RIGHT, gate)) return false;
+            if (!(hadoukenCommand ??= new(OriginalGame.X1)).Advance(Keys, LastKeys, (Keys & ~LastKeys) | ForcedPressedKeys, Direction == Direction.RIGHT, gate)) return UpdateShoryuken();
             CancelBusterCharge(); nativeArmFiring?.Cancel(); armorAirDashControl?.Cancel();
             hadoukenAction = new();
         }

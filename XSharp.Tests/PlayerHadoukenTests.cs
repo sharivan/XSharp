@@ -16,6 +16,15 @@ namespace XSharp.Tests;
 
 public sealed partial class LadderGapPhysicsTests
 {
+    [Theory]
+    [InlineData(PlayerState.STAND,0)] [InlineData(PlayerState.PRE_WALK,2)] [InlineData(PlayerState.WALK,4)]
+    [InlineData(PlayerState.LAND,10)] [InlineData(PlayerState.DASH,20)] [InlineData(PlayerState.JUMP,255)]
+    [InlineData(PlayerState.FALL,255)] [InlineData(PlayerState.WALL_SLIDE,255)] [InlineData(PlayerState.WALL_JUMP,255)]
+    public void FightingTechniqueAdmissionUsesGroundLandingAndDashInsteadOfMisidentifyingAirStates(PlayerState state,byte expected)
+    {
+        var player=PrepareNativeChargeHost();player.State=state;
+        Assert.Equal(expected,player.NativeFightingAction);
+    }
     [Fact]
     public void PlayerHadoukenConsumesNativeCommandEmitsOnceAndContinuesAcrossRuntimeSnapshots()
     {

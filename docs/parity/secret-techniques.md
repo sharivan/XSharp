@@ -7,7 +7,7 @@ comparisons. Extracted source alone is not evidence of a working ability.
 | Technique | Current delivery |
 | --- | --- |
 | X1 Hadouken | Native command parser, cast, projectile, damage identity, source art/audio, ownership and optional save-state continuation are connected to Player. Special capsule acquisition remains pending. |
-| X2 Shoryuken | Native command parser verified against the original instructions. Body, attack, art and acquisition are pending. |
+| X2 Shoryuken | Native command parser, body motion, ascent hitbox, flame/trail art, ownership and save continuation are connected. Special capsule acquisition remains pending. |
 | X3 Z-Saber | Charge/admission/player-pose source receipts retained. Attack and acquisition are pending. |
 
 ## Reproduction and extraction
@@ -15,6 +15,7 @@ comparisons. Extracted source alone is not evidence of a working ability.
 ```powershell
 python tools/parity/extract_secret_techniques.py --check
 dotnet run --project EnemyExtractor -- --rom XSharp/Assets/ROMs/ShittyDash.mmx --hadouken-art --output XSharp.Assets.X1/Techniques
+dotnet run --project EnemyExtractor -- --rom XSharp/Assets/ROMs/BestGame.mmx --shoryuken-art --output XSharp.Assets.X2/Techniques
 python tools/parity/verify_hadouken_reference.py
 ```
 
@@ -70,10 +71,40 @@ evidence. VRAM is valid and its tile32..39/48..54 bytes match raw ROM uploads
 ## Shoryuken and saber source boundaries
 
 X2 uses forward, Down, Down+forward and the same timed Shot-edge convention;
-its final admission additionally permits native wall state14. Ownership is
+its final admission additionally permits native ground-dash state14. State0A
+is landing in both games, not an airborne jump. Ownership is
 1FB1/80. Action42 loads VX0661, up-positive VY08B3 and word4A54. The movement
 helpers prove that54 is vertical deceleration and4A horizontal deceleration,
 not the reverse. Do not interpret graphics transfer008707/Y1A as a sound call.
+
+The connected Shoryuken is enabled with `set player_shoryuken 1`, the environment
+option `XSHARP_SHORYUKEN=1`, or C# `engine.PlayerHasShoryuken=true`. It requires
+exactly32 HP and uses forward, Down, Down+forward, followed by a Shot edge. The
+native capsule prerequisites/award sequence are not bypassed implicitly by level
+placement; these are explicit testing grants. Ownership persists in SessionContext.
+
+Prepare freezes motion for six updates while retaining pre-cast velocity, then
+launches on update7 without moving that update. The following motion uses
+independent54/4A acceleration. On the23rd moving update the horizontal speed
+crosses zero; that small backwards displacement still occurs before stored VX
+is cleared. Falling clamps only the high byte of up-positive VY, retaining its
+fraction after integration. This yields the original bounded fractional cycle.
+Player damage is suppressed until the landing animation completes.
+
+Weapon04's damaging box is offset(+6,-8) facing right, half extents(12,23), and
+only exists while up-positive VY is nonnegative. The original09F5 check is the
+velocity high byte, not an animation marker. Common receiver damage is48 on
+even global updates; odd updates request a non-damaging trail. Each allocated
+small actor09 consumes exactly two RNG draws, chooses static image3/4, moves
+backwards with initial speed0100+random.low, accelerates vertically by08 and
+retires after32 updates or when the player's action lock ends. The source
+12-slot small pool is applied when original object slots are enabled.
+
+The Hadouken weapon's native +8D lock also prevents a second command while the
+previous projectile remains alive; Shoryuken's +7D weapon lock is tracked
+separately from ordinary shot ownership. Native target-specific damage rows
+still decide resistances. Mixed foreign armor does not yet have source-native
+Hadouken/Shoryuken pose replacements.
 
 X3 ownership is1FB2/80. Stored saber readiness is Player+B7; +A3 is a deferred
 action request and must not be used as the saber flag. Charge release without
@@ -94,3 +125,17 @@ The Player adapter test checks ownership, a single voice/projectile request,
 native damage identity and save-state continuation in a device-free host.
 The first complete suite run passed5578, skipped34, failed0. This does not claim
 a completed acquisition scene or a production-rendered XSharp frame comparison.
+
+The following Shoryuken milestone passed5590 tests with34 skips. The muted
+Direct3D9 `XSharp.LevelSmoke --penguin 0 --player-techniques --content-root=XSharp`
+run (mounting X1/X2 asset assemblies) completed both attacks, a Hadouken mid-cast
+binary save/restore, Shoryuken ascent/landing and unchanged asset-cache counts.
+It loads the production exported level without a ROM. Direct3D9 could not create
+its device on the isolated desktop (`D3DERR_INVALIDCALL`); the successful test
+used a hidden, non-taskbar form on the normal desktop. This smoke is functional
+validation, not an original-game frame-by-frame Shoryuken comparison.
+
+Hadouken commandAF is named `Hadouken Voice` by the audio extractor, with callsite
+81:9039 evidence. `docs/native-audio-renames.json` records its original hash
+filename and the regenerated audio/individual-manifest names. Native audio assets
+remain local/ignored and were renamed without re-encoding.

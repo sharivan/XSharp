@@ -555,6 +555,16 @@
       "deduplicationKey": "86420e3d995711ace776ae6e42a9714123761f61e0c54f4be9e01ad9f3be1f1d"
     },
     {
+      "game": "X1",
+      "originalFile": "X1/Sfx/Clips/ef79c5cfc368736b80d8742975d12b1899514cb99a84836564c8b542f09ce18c.flac",
+      "renamedFile": "X1/Sfx/Clips/x1-AF-hadouken-voice.flac",
+      "originalManifest": "X1/Sfx/Clips/ef79c5cfc368736b80d8742975d12b1899514cb99a84836564c8b542f09ce18c.flac.clip.json",
+      "renamedManifest": "X1/Sfx/Clips/x1-AF-hadouken-voice.flac.clip.json",
+      "sha256": "EDD044F60BA8DA20593F83D3ADEB7A0B4C5B071B43CEEDB0828166C32C348A8E",
+      "pcmSha256": "F7382400C8AC2AC52615598065B5FFAD097321EF6426A1212F289F5BC17B314C",
+      "deduplicationKey": "ef79c5cfc368736b80d8742975d12b1899514cb99a84836564c8b542f09ce18c"
+    },
+    {
       "game": "X2",
       "originalFile": "X2/Sfx/Clips/a793437772a9842b585977143f4572472c6cc71ffa88ed81e6461e305ce04f61.flac",
       "renamedFile": "X2/Sfx/Clips/x2-01-light-projectile-launch.flac",

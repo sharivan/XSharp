@@ -67,6 +67,7 @@ Another format, encoder or quality may change original cache filenames; game/con
 | X1 | `083b59a7f9a8385cd56eae7d245f4dde1bf76789a215952f7c2d14d91b6f1716.flac` | `x1-94-destruction-burst-2.flac` |
 | X1 | `c7ad66e72e927e3d8ec413272461d3f756700d212008a1962e1a7a7323bac551.flac` | `x1-95-destruction-burst-3.flac` |
 | X1 | `86420e3d995711ace776ae6e42a9714123761f61e0c54f4be9e01ad9f3be1f1d.flac` | `x1-96-destruction-burst-4.flac` |
+| X1 | `ef79c5cfc368736b80d8742975d12b1899514cb99a84836564c8b542f09ce18c.flac` | `x1-AF-hadouken-voice.flac` |
 | X2 | `a793437772a9842b585977143f4572472c6cc71ffa88ed81e6461e305ce04f61.flac` | `x2-01-light-projectile-launch.flac` |
 | X2 | `b55fea0916c1282be95e47cf368bd2b2527b27323746e3e7d7fcc548ed977a23.flac` | `x2-04-buster-semi-charged-shot.flac` |
 | X2 | `395647ba426b9f71b9e68c234dbe0b4e9dadb34c56ab24fdb04391b9e1f9ca91.flac` | `x2-05-buster-charged-shot.flac` |
@@ -142,4 +143,4 @@ Another format, encoder or quality may change original cache filenames; game/con
 | X3 | `f6289acf865f9556b1ac9d519ba9f077e438e6daa520299d0dc0044adde71f00.flac` | `x3-5A-stage-exit-unavailable.flac` |
 | X3 | `38a8cd9738337c2609c8af1d35200b031020b65c84b545a65df0f66111a9fcd6.flac` | `x3-5B-dr-light-capsule-theme.flac` |
 
-Current inventory: 129 renamed audio files and 129 renamed individual manifests.
+Current inventory: 130 renamed audio files and 130 renamed individual manifests.

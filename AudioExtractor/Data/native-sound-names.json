@@ -972,5 +972,13 @@
     "Name": "Dr Light Capsule Theme",
     "Evidence": "05C919",
     "EvidenceNotes": "Actor5C requests5B through01802B when dialogue becomes visible. Common SPC header3268 stores priority50 before the eight voice pointers; its intro24 and period1536 ticks require581120 PCM frames at32040 Hz, exceeding the old15-second SFX cap."
+  },
+  {
+    "Game": "X1",
+    "Context": "Common",
+    "Command": 175,
+    "Name": "Hadouken Voice",
+    "Evidence": "819039",
+    "EvidenceNotes": "Hadouken action42 requests AF at release, before allocating weapon04 (X1 USA81:9025..9044)."
   }
 ]

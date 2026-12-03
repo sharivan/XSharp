@@ -201,6 +201,8 @@ internal static class Program
                 return PlayerCaptureSmoke.Run(engine, keys => ((ScriptedLevelEngine) engine).Input = keys);
             if (args.Contains("--command-dash"))
                 return CommandDashSmoke.Run(engine, keys => ((ScriptedLevelEngine) engine).Input = keys);
+            if(args.Contains("--player-techniques"))
+                return PlayerTechniquesSmoke.Run(engine,keys=>((ScriptedLevelEngine)engine).Input=keys);
             if (args.Contains("--x1-arm-muzzle"))
                 return X1ArmMuzzleSmoke.Run(engine, keys => ((ScriptedLevelEngine) engine).Input = keys);
             if (args.Contains("--x2-item-tracer"))

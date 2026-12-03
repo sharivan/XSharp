@@ -13,6 +13,7 @@ public sealed class NativeSoundNamingTests
     [InlineData("X1", 5, "Buster Arm Wave", "buster-arm-wave")]
     [InlineData("X1", 6, "X Jump", "x-jump")]
     [InlineData("X1", 8, "X Dash", "x-dash")]
+    [InlineData("X1", 0xAF, "Hadouken Voice", "hadouken-voice")]
     [InlineData("X2", 0x07, "Buster Stored Shot Ready", "buster-stored-shot-ready")]
     [InlineData("X3", 0x07, "Buster Stored Shot Ready", "buster-stored-shot-ready")]
     [InlineData("X3", 0x1E, "Dialogue Text", "dialogue-text")]

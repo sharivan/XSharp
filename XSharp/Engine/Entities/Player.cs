@@ -1235,6 +1235,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
     protected override void OnSpawn()
     {
         hadoukenAction = null;
+        shoryukenAction=null;shoryukenCommand=null;shoryukenMotionPrepared=false;
         hadoukenCommand = null;
         hadoukenMotionPrepared = false;
         CancelGigaCrush();
@@ -1517,6 +1518,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
     {
         hadoukenMotionPrepared = false;
         sceneControlPrepared = false;
+        shoryukenMotionPrepared=false;
         RefreshSolidContacts();
         armorHeadMotionStopped = false;
         gigaMotionPrepared = false;
@@ -3423,6 +3425,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
 
     protected override Vector IntegratePhysicsVelocity(bool landed, bool blockedUp)
     {
+        if(shoryukenMotionPrepared)return shoryukenMotion;
         if (hadoukenMotionPrepared)
             return Vector.NULL_VECTOR;
         if (sceneControlPrepared)
@@ -3497,7 +3500,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
 
     protected override bool OnTakeDamage(Sprite attacker, ref FixedSingle damage)
     {
-        if (TakingDamage || Dying || Invincible || NoClip || GigaCrushInvulnerable)
+        if (TakingDamage || Dying || Invincible || NoClip || GigaCrushInvulnerable || Shoryukening)
             return false;
 
         Direction direction = attacker == null || attacker == this ? Direction : GetHorizontalDirection(attacker);
