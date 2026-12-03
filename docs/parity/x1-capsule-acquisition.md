@@ -186,6 +186,49 @@ The Sandbox builds with no warnings/errors. The captured standalone hologram is
 visually inspectable, but its simulated dialogue and floating test placement are
 not a comparison of the complete original capsule scene.
 
+### X1 small-pool dialogue window
+
+The actual text-window entry is83:F51A. Its actor2A is in the32-byte small
+pool1928..1D07, dispatched by80:D35B through80:F423 ->80:F51D. Main-enemy2A
+instead dispatches to87:9B70; the unrelated83:F781 entry builds a curtain.
+Native actor IDs must always be qualified by their allocation/dispatch pool.
+
+`X1CapsuleDialogueWindowControl` now ports the capsule window scheduler. The
+caller supplies center(128,80), half extents(88,48) and the stage message.
+It waits on1F25, requests the font task via00A2 bit04, and initializes on the
+following update without X3's extra palette-backup wait. Palette transfer12 is
+requested except in stage5, which already has its palette. Opening increments
+both extents by one, capped independently; text begins one update after the
+width first reaches88. The text task80:E9EE stores the message and sets0060 to30h.
+
+The window waits for0060 to clear, then begins closing on the next update.
+Closing decrements both extents and tests whether **neither old extent changed**.
+It therefore reaches width/height zero and performs an additional zero-extent
+check before cleanup. This differs from X3's one-changed-extent condition and
+must not be shared implicitly. A busy resource queue delays cleanup after the
+mask closes; it does not delay earlier shrink updates. Cleanup clears printing
+and the mask, requests resource work, then restores the stage palette transfer
+at60h+stage*2 and previous scene state before removal on the following update.
+
+The [window source receipt](x1-capsule-dialogue-source.json) and script below
+retain dispatch, allocation, scheduler, mask-builder and text-start bytes. The
+model emits geometry and resource operations, independent of a HUD renderer.
+Text-bytecode interpretation, the font canvas, the HUD adapter and their full
+world-scene wiring still remain to be implemented; this model does not display
+dialogue by itself.
+
+```powershell
+python tools/parity/extract_x1_capsule_dialogue.py --rom XSharp/Assets/ROMs/ShittyDash.mmx --check
+```
+
+Window validation covers356 combinations of native opening/closing extents and
+resource-queue status by executing the retained instruction bytes up to the
+resource/mask API boundaries. The five stage routes additionally verify palette
+selection, full closing, resource waits and per-update JSON/binary continuation.
+All138 focused X1 capsule/X3 window regression cases pass. The resulting full
+core suite passes5729 tests with34 existing skips and no failures. This validates
+the scheduler model; the new window has not yet been rendered in a complete scene.
+
 ### Actor4E upgrade overlays and Hadouken award
 
 The source-derived overlay controller/effect and its ownership callback are now
