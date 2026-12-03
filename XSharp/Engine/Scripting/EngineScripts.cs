@@ -101,7 +101,7 @@ public sealed class EngineScriptService
     {
         var api = new ScriptApi();
         var engine = Entity.Engine;
-        api.Register("frame", a => { Count(a, 0); return ScriptValue.From(engine.FrameCounter); });
+        api.Register("frame", a => { Count(a, 0); return ScriptValue.From(engine.EntityLifecycleFrame(self)); });
         api.Register("log", a => { Count(a, 1); engine.Log(a[0].AsString(), self.TargetName ?? self.ScriptId ?? "logic_script"); return ScriptValue.Nil; });
         api.Register("log_warning", a => { Count(a, 1); engine.LogWarning(a[0].AsString(), self.TargetName ?? self.ScriptId ?? "logic_script"); return ScriptValue.Nil; });
         api.Register("log_error", a => { Count(a, 1); engine.LogError(a[0].AsString(), self.TargetName ?? self.ScriptId ?? "logic_script"); return ScriptValue.Nil; });
@@ -128,7 +128,7 @@ public sealed class EngineScriptService
             int max = a[0].AsInt();
             if (max <= 0)
                 throw new ScriptException("random_int maximum must be positive.");
-            return ScriptValue.From(engine.RNG.NextInt((uint) max));
+            return ScriptValue.From(engine.EntityRandom(self).NextInt((uint) max));
         });
         api.Register("entity_exists", a => { Count(a, 1); return ScriptValue.From(Find(a[0].AsString()) != null); });
         api.Register("entity_x", a => { Count(a, 1); return ScriptValue.From((double) Require(a[0].AsString()).Origin.X); });

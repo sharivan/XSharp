@@ -14,31 +14,35 @@ Stage
     hud        -> gameplay HUD entities
   MenuLayout (pause.native, pause.custom, or an authored name)
     background -> InterfaceTileLayout tile grid and/or background HUD entities
-    hud        -> MenuHUD entities
+    hud        -> HUDs, sprites or any other Entity
 ```
 
 The tile grids use the **same `Layout`, `Scene`, `Block`, `Map`, and `Tile` types**
 for menu and gameplay content. `Scene` continues to mean a spatial subdivision,
 not a whole menu. `InterfaceTileLayout` supplies its own prepared tile sheet and
-palette; its coordinates do not depend on the gameplay camera. Additional layers
-can be declared with `AddLayer`. Existing foreground/background renderer and
+palette; its coordinates do not depend on the gameplay camera. Any number of named layers
+can be declared with `AddLayer`, limited by available resources. Existing foreground/background renderer and
 collision paths remain the gameplay implementation, exposed through `GameLayout`
 for compatibility; this milestone does not replace their native priority/color
 math or add multiple simultaneous gameplay physics worlds.
 
 ## Entity lifecycle and clocks
 
-`MenuHUD : HUD : Sprite : Entity` opts into the interface update domain. Existing
-HUD classes such as `PlayerHealthHUD` can also be attached to a menu directly;
-they keep their original class, state and animation resources. Unbound gameplay
-HUDs retain their existing gameplay domain. Both domains use
-the same entity factory, states, `PreThink`, `Think`, `PostThink`, spawn, kill and
-cleanup mechanisms. Menu entities are excluded from gameplay controller and HUD
-passes, so they cannot receive a second update or render accidentally. Attached
-HUDs also ignore gameplay camera streaming bounds, including in a menu with no
-gameplay camera.
+A layout may own **any `Entity` subclass**: ordinary sprites, logical actors,
+HUDs, enemies, effects and gameplay actors. Layout membership is independent of
+inheritance. `PlayerHealthHUD` is reserved by convention for the gameplay health
+meter; equipment menus have their own native HUD components. No runtime type
+restriction prevents a developer from composing a different kind of scene.
 
-Each menu layout owns a monotonic frame clock. Its entities, animation frames,
+`MenuHUD : HUD : Sprite : Entity` is a convenience base for screen primitives,
+not a mandatory base for interface entities. All layout entities share the same
+factory, states, `PreThink`, `Think`, `PostThink`, spawn, kill and cleanup APIs.
+Menu-owned entities are excluded from gameplay controller, physics and render
+passes. Their camera-independent streaming checks allow a menu without a gameplay
+camera. Contact events are restricted to entities in that layout; actors in other
+layouts cannot touch the menu through the gameplay spatial partition.
+
+Each menu layout owns a monotonic frame clock and a separate random generator. Its entities, animation frames,
 `KillOnNextFrame` and Source-style delayed outputs continue while gameplay is
 paused. No additional gameplay frame, RNG call, player motion or camera motion
 is performed for a menu update. `Visible = false` hides a layout without stopping
@@ -60,41 +64,67 @@ custom layers and their assets must be declared again by the level's loading
 callback, just like gameplay content. No fields were added to existing `Entity`,
 `Sprite` or gameplay HUD serialized state.
 
-## Reusing an existing HUD
+## Composing arbitrary entities
 
-During loading, an authored menu can create a `PlayerHealthHUD` directly
-(the class is in `XSharp.Engine.Entities.HUD`):
+`StageLayout` exposes `Entities`, `Add<T>`, `Attach` and `Detach` for both gameplay
+and presentation layouts. During loading:
 
 ```csharp
-var menu = engine.Stage.GetMenuLayout("custom-equipment");
-var health = menu.Add<PlayerHealthHUD>(new { TargetName = "menu_health" });
-menu.Active = true;
+var scene = engine.Stage.CreateLayout("weapon-demonstration", sceneRows: 2, sceneColumns: 4);
+scene.AddLayer("actors", LayoutLayerKind.Actors, new InterfaceTileLayout(2, 4));
+var actor = scene.Add<PropSprite>(new {
+    SpriteSheetName = "PreparedActorSheet", InitialAnimationName = "Landed",
+    Origin = new Vector(128, 160), Animating = false
+});
+scene.Attach(actor, "actors");
+var timer = scene.Add<LogicalTimer>(new { TargetName = "demo_clock", Interval = 60 });
+scene.Active = true;
 ```
 
-`AddHUD<T>` is an equivalent explicit spelling. These APIs accept any `HUD`, not
-just `MenuHUD`. The existing health meter still reads player health/capacity,
-while its animation and lifecycle run on the menu clock. It is also available
-as the editor classname `hud_player_health` in a menu JSON definition.
+The sheet and palette must already be prepared by the loading callback.
+`prop_sprite` is a normal `Sprite` with no gameplay controller: `Animating = false`
+keeps a selected pose, while `Animating = true` runs its existing sequences.
+A developer can instead add any other concrete entity, including a custom actor
+that shoots on `OnLayoutInput(Keys keys, Keys pressed)`. Sprites/projectiles created
+by the factory inside a layout callback inherit that layout automatically.
 
-To move an already-created gameplay HUD, call `menu.Attach(engine.HP)`. Call
-`menu.Detach(engine.HP)` to return it to gameplay ownership. No duplicate instance
-or respawn is required. Membership is held by the stage, so no serialized fields
-are added to the original HUD classes. A change of clock preserves the remaining
-`KillOnNextFrame`/`KillOnFrame` deadline. A HUD moved between layouts or detached
-by a menu callback cannot receive a second controller update in that host tick.
+`scene.Entities` includes all members; `scene.HUDs` and `scene.Elements` are
+convenience views for HUDs and MenuHUD primitives. Only `IRenderable` entities
+enter rendering, ordered by named layer and explicit entity order. Logical
+entities remain full lifecycle/I/O participants without a render requirement.
+Additional gameplay layers render after the legacy background/foreground/actor/
+HUD layers. Their named membership prevents the old renderer from drawing them
+again on an ordinary sprite layer.
 
-`menu.HUDs` lists every attached HUD; `menu.Elements` retains the convenience view
-of `MenuHUD` primitives. HUDs keep their own controller behavior: reusing a health
-meter does not convert its properties into a text/button primitive. Interface
-sprite scaling follows the logical menu canvas rather than the gameplay render
-target's scale. Layout bindings are saved in stage snapshot version 2; version 1
-snapshots remain readable. Deleted entity slots cannot transfer bindings to a
-new entity that later reuses the same index.
+Presentation physics defaults to disabled; animation and logic continue normally.
+`PhysicsEnabled = true` invokes the sprite's existing physics controller. That
+controller still uses the current gameplay `World` for map collision; this is not
+yet an independent physics world per layout. Existing entity-specific code that
+explicitly reads global player/world state retains that behavior. Use the entity's
+`SimulationFrame`/`LifecycleFrame` for deadlines and `Random` generator for layout
+logic, and the layout input callback when authoring independent controllers.
 
-The reserved `pause.native` layout currently accepts native component HUDs only.
-Its CPU tile/OAM batch is not a general GPU overlay surface. Use an authored menu
-layout for existing gameplay HUDs until that native composition path is extended;
-unsupported attachments are rejected before an entity is allocated.
+`logic_timer`, `logic_relay`, `logic_script` and other logical classes can be mixed
+with sprites and HUDs in JSON or C#. Script sources are precached normally, and a
+layout `logic_script` may reference its `ScriptId`. Scripts use the layout clock
+for `engine.frame()` and scheduled calls, and its RNG for `engine.random_int()`.
+Relays also defer their spawn output on the layout clock. Disabled logical actors
+still receive their normal controller callbacks, leaving Enabled behavior to the
+actor itself. Each active layout steps its own RNG once per tick, separately from
+any explicit random requests. Menu logic never steps the gameplay generator.
+
+`Attach` moves an existing entity without respawning it; `Detach` returns it to
+normal gameplay ownership. Clock changes preserve remaining kill, script and relay
+deadlines. An entity moved during a callback cannot receive a second update in the
+same host tick. Bindings use object identity and factory membership, so a freed
+slot cannot transfer ownership to a replacement. Snapshot version 3 retains all
+entity bindings and layout random seeds; versions 1 and 2 remain readable.
+
+The reserved `pause.native` layout also accepts arbitrary entities. Native
+components submit their tile/OAM work to the original CPU batch; other sprites,
+HUDs and tile layers render as GPU overlays after that batch. Logical actors use
+the same local clock and I/O queue. This keeps native pixel/color math intact
+while allowing authored additions without an entity-type restriction.
 
 ## Native and custom pause menus
 
@@ -139,7 +169,7 @@ Available primitives:
 - `hud_native_menu_part`: one semantic native component for the selected native skin.
 
 Prepared HUD types can also be created at runtime with `menu.Add<T>(properties)`;
-the entity factory retains its normal precache guard and performs no late asset
+the entity factory retains its normal shared capacity and precache guard and performs no late asset
 loading. JSON definitions and image declarations are loaded during precache.
 
 Menu primitives share `LayoutName`, `LayerName`, `Order`, `Enabled`, `Visible`,
@@ -149,7 +179,13 @@ Mouse navigation and an automatic focus-navigation policy are not implied by the
 button primitive.
 
 `sceneRows` and `sceneColumns` in a menu JSON optionally set its tile-grid extent
-(default 1 by 1). Background images are loaded during precache, never on first
+(default 1 by 1), without the former 256-scene-per-axis limit. Scenes are still
+256 by 256 logical pixels (`SCENE_SIZE`); configurable scene dimensions are a
+future engine/map-format change. The layout does not impose a separate entity
+quota: the engine factory's existing total capacity applies. A JSON `layers`
+array can declare additional `{ "name": "actors", "kind": "Actors" }` layers;
+each entity may specify a top-level `layer` and `order` independent of its class.
+`physicsEnabled` sets the optional physics pass. Background images are loaded during precache, never on first
 activation. An asset-backed tile grid can be populated with the existing
 `AddScene`, `AddBlock`, `AddMap` and tile APIs and assigned to a prepared
 `InterfaceTileLayout`. `ResourceSource` can bind to current gameplay foreground
@@ -182,10 +218,18 @@ static tile storage, local outputs, independent timing, save/load and device
 recreation. This validates the engine change against the existing native pixel
 references; it is not a new live-original gameplay parity claim.
 
-The [reusable-HUD follow-up receipt](parity/reusable-hud-layouts-host.json) records
-12 new cases and a complete 5,532-pass / 34-existing-skip engine run. Its authored
-host uses the actual `PlayerHealthHUD`, validates save/load and device recreation,
-and checks image/sprite pixel bounds at a viewport scale different from gameplay.
-All three native menu regressions still matched 57,344 GPU pixels each. These
-follow-up results supersede the initial milestone's test count, while its pinned
-source hashes remain historical evidence for commit `2fe1dd22`.
+The [reusable-HUD follow-up receipt](parity/reusable-hud-layouts-host.json) is
+historical evidence for commit `790f1817`. Its use of PlayerHealthHUD in a menu and
+its native-layout type restriction were superseded by the subsequent user-defined
+layout model. The current authored host uses a normal PropSprite with a frozen
+pose, MenuHUD primitives and a timer/relay/script chain, with PlayerHealthHUD
+remaining in gameplay. See [the unrestricted-entity receipt](parity/layout-entities-host.json)
+for current validation and source hashes.
+
+The unrestricted-entity milestone passes 5,550 engine tests, with 34 existing
+ROM-dependent skips and zero failures (18 additional cases). It covers ordinary
+actors and sprites, local contacts, input edges, child creation, logical output
+chains, script scheduling/RNG, clock migration, old snapshots, extra gameplay
+layers, a 300-scene grid and 257 JSON-authored entities. The muted DX9 host also
+checks mixed-entity save/load and device recreation. The independent gameplay
+world/physics implementation and future configurable scene size are unchanged.

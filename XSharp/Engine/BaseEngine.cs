@@ -2064,22 +2064,22 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
         var playerObservers = aliveEntities.Where(CanUpdateGameplayEntity).OfType<IPlayerUpdateObserver>().ToArray();
         foreach (var observer in playerObservers)
             observer.BeforePlayerUpdate(Player);
-        Player.DoFrame();
-        if (UpdatePlayerPhysicsBeforeActors)
+        if (CanUpdateGameplayEntity(Player)) Player.DoFrame();
+        if (UpdatePlayerPhysicsBeforeActors && CanUpdateGameplayEntity(Player))
         {
             Player.PostThink();
             earlyPostThinkEntities.Add(Player);
             foreach (var observer in playerObservers)
                 observer.AfterPlayerMotion(Player);
         }
-        foreach (var shot in spawnedEntities.Where(entity => IsPlayerWeapon(entity) && !entity.UpdateAfterCamera && CanUpdate(entity)).ToArray())
+        foreach (var shot in spawnedEntities.Where(entity => CanUpdateGameplayEntity(entity) && IsPlayerWeapon(entity) && !entity.UpdateAfterCamera && CanUpdate(entity)).ToArray())
         {
             spawnedEntities.Remove(shot);
             CompleteEntitySpawn(shot);
             shot.PreThink();
         }
         foreach (var entity in aliveEntities)
-            if (IsPlayerWeapon(entity) && !entity.UpdateAfterCamera && CanUpdate(entity))
+            if (CanUpdateGameplayEntity(entity) && IsPlayerWeapon(entity) && !entity.UpdateAfterCamera && CanUpdate(entity))
             {
                 entity.DoFrame();
                 if (UpdatePlayerPhysicsBeforeActors)
@@ -3130,7 +3130,7 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
                     // Render down layer sprites
                     foreach (var sprite in sprites[0])
                     {
-                        if (!sprite.Alive || !sprite.Visible)
+                        if (!sprite.Alive || !sprite.Visible || IsInterfaceEntity(sprite) || Stage.EntityLayer(sprite) != "actors")
                             continue;
 
                         if (sprite == Player)
@@ -3153,7 +3153,7 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
                     // Render up layer sprites
                     foreach (var sprite in sprites[1])
                     {
-                        if (!sprite.Alive || !sprite.Visible)
+                        if (!sprite.Alive || !sprite.Visible || IsInterfaceEntity(sprite) || Stage.EntityLayer(sprite) != "actors")
                             continue;
 
                         if (sprite == Player)
@@ -3177,10 +3177,11 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
             for (int i = layer.Count - 1; i >= 0; i--)
             {
                 var hud = layer[i];
-                if (!IsInterfaceEntity(hud) && GameplayLayerVisible("hud")) hud.Render(this);
+                if (!IsInterfaceEntity(hud) && Stage.EntityLayer(hud) == "hud" && GameplayLayerVisible("hud")) hud.Render(this);
             }
         }
 
+        Stage.RenderAdditionalGameplayLayers(this);
         SetRenderTarget(0, backBuffer);
         int brightness = NativePauseStageBrightness ?? SceneBrightness;
         nativePauseStageBrightnessApplied = brightness < 15 &&
@@ -3208,7 +3209,7 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
                 {
                     foreach (var entity in aliveEntities)
                     {
-                        if (entity != Camera && entity is not HUD && !entity.UpdateAfterCamera)
+                        if (CanUpdateGameplayEntity(entity) && entity != Camera && entity is not HUD && !entity.UpdateAfterCamera)
                             CompleteEntityPostThink(entity);
                     }
                 }

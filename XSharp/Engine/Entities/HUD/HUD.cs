@@ -37,7 +37,6 @@ public abstract class HUD : Sprite
     protected override void OnPostThink()
     {
         base.OnPostThink();
-        if (Engine.Paused && Engine.IsInterfaceEntity(this) && Alive && !MarkedToRemove) OnPostRender();
 
         RefreshScreenOrigin();
     }

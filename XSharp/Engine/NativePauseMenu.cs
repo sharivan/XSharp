@@ -432,6 +432,7 @@ public abstract partial class BaseEngine
             lastNativePauseLayout = PauseMenu.NativeLayout;
         }
         DrawTexture(nativePauseViewportTexture ?? nativePauseTexture, linear: false);
+        Stage.GetMenuLayout("pause.native").RenderNativeOverlay(this);
         return true;
     }
     private void UploadNativePausePixels()

@@ -2,12 +2,92 @@
   "name": "example",
   "active": true,
   "entities": [
-    {"classname":"hud_panel", "properties":{"targetname":"background", "Width":256, "Height":224, "Color":269488383}},
-    {"classname":"hud_text", "properties":{"targetname":"title", "Order":1, "X":16, "Y":16, "Text":"XSharp menu layout"}},
-    {"classname":"hud_button", "properties":{"targetname":"select", "Order":2, "X":16, "Y":64, "Text":"Press Shot to select", "TriggerKey":"SHOT"}},
-    {"classname":"hud_text", "properties":{"targetname":"status", "Order":3, "X":16, "Y":96, "Text":"Ready"}}
+    {
+      "classname": "hud_panel",
+      "properties": {
+        "targetname": "background",
+        "Width": 256,
+        "Height": 224,
+        "Color": 269488383
+      }
+    },
+    {
+      "classname": "hud_text",
+      "properties": {
+        "targetname": "title",
+        "Order": 1,
+        "X": 16,
+        "Y": 16,
+        "Text": "XSharp menu layout"
+      }
+    },
+    {
+      "classname": "hud_button",
+      "properties": {
+        "targetname": "select",
+        "Order": 2,
+        "X": 16,
+        "Y": 64,
+        "Text": "Press Shot to select",
+        "TriggerKey": "SHOT"
+      }
+    },
+    {
+      "classname": "hud_text",
+      "properties": {
+        "targetname": "status",
+        "Order": 3,
+        "X": 16,
+        "Y": 96,
+        "Text": "Ready"
+      }
+    },
+    {
+      "classname": "logic_timer",
+      "layer": "logic",
+      "properties": {
+        "targetname": "clock",
+        "Interval": 60
+      }
+    },
+    {
+      "classname": "logic_relay",
+      "layer": "logic",
+      "properties": {
+        "targetname": "relay",
+        "AllowFastRetrigger": true
+      }
+    }
   ],
   "outputs": [
-    {"Id":"ec18c639-47bf-43e4-becb-27d3cc19a07a", "Source":"select", "Output":"OnPressed", "Target":"status", "Input":"SetText", "Parameter":"Selected"}
+    {
+      "Id": "ec18c639-47bf-43e4-becb-27d3cc19a07a",
+      "Source": "select",
+      "Output": "OnPressed",
+      "Target": "status",
+      "Input": "SetText",
+      "Parameter": "Selected"
+    },
+    {
+      "Id": "ec18c639-47bf-43e4-becb-27d3cc19a07b",
+      "Source": "clock",
+      "Output": "OnTimer",
+      "Target": "relay",
+      "Input": "Trigger"
+    },
+    {
+      "Id": "ec18c639-47bf-43e4-becb-27d3cc19a07c",
+      "Source": "relay",
+      "Output": "OnTrigger",
+      "Target": "title",
+      "Input": "SetText",
+      "Parameter": "Timer and relay are running"
+    }
+  ],
+  "layers": [
+    {
+      "name": "logic",
+      "kind": "Actors"
+    }
   ]
 }

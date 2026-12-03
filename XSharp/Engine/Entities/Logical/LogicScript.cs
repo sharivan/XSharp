@@ -178,6 +178,12 @@ public class LogicScript : LogicalEntity
         catch (Exception ex) { Fail(ex); }
     }
 
+    protected internal override void OnLayoutClockChanged(long previousFrame, long nextFrame)
+    {
+        if (previousFrame != nextFrame)
+            foreach (var call in pending) call.Frame = nextFrame + System.Math.Max(1, call.Frame - previousFrame);
+    }
+
     public void Schedule(string function, int frames)
     {
         if (frames < 0 || frames > 60 * 60 * 24 || pending.Count >= 1024)
@@ -189,7 +195,7 @@ public class LogicScript : LogicalEntity
         pending.Add(new()
         {
             Function = function,
-            Frame = Engine.FrameCounter + System.Math.Max(1, frames),
+            Frame = LifecycleFrame + System.Math.Max(1, frames),
             Order = nextOrder++,
             CallerIdentity = io.CaptureEntityIdentity(context.Caller),
             ActivatorIdentity = io.CaptureEntityIdentity(context.Activator),
@@ -212,7 +218,7 @@ public class LogicScript : LogicalEntity
             if (!Enabled || MarkedToRemove)
                 return;
 
-            foreach (var call in pending.Where(c => c.Frame <= Engine.FrameCounter).OrderBy(c => c.Frame).ThenBy(c => c.Order).ToArray())
+            foreach (var call in pending.Where(c => c.Frame <= LifecycleFrame).OrderBy(c => c.Frame).ThenBy(c => c.Order).ToArray())
             {
                 pending.Remove(call);
                 var io = Engine.EntityOutputs;

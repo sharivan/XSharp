@@ -7,7 +7,7 @@ using XSharp.Math.Fixed.Geometry;
 namespace XSharp.Engine.Entities.HUD;
 
 /// <summary>A screen-space entity owned by an independently clocked interface scene.
-/// Gameplay HUDs retain their existing gameplay clock; only MenuHUD opts in.</summary>
+/// Other entity classes can use the same layout domain through layout.Attach/Add.</summary>
 public abstract class MenuHUD : HUD
 {
     [Property] public string LayoutName { get; set; } = "menu";
@@ -16,12 +16,12 @@ public abstract class MenuHUD : HUD
     [Property] public bool Enabled { get; set; } = true;
     public MenuLayout MenuLayout => Engine.Stage.GetMenuLayout(LayoutName);
     protected override Vector ScreenOrigin => Vector.NULL_VECTOR;
-    protected override long LifecycleFrame => MenuLayout.Frame;
     [Input] public void Enable() => Enabled = true;
     [Input] public void Disable() => Enabled = false;
     [Input] public void Show() => Visible = true;
     [Input] public void Hide() => Visible = false;
     internal virtual void ReadMenuInput(Keys keys, Keys pressed) { }
+    protected override void OnLayoutInput(Keys keys, Keys pressed) => ReadMenuInput(keys, pressed);
     protected override void OnSpawn()
     {
         base.OnSpawn();

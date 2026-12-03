@@ -29,6 +29,15 @@ public abstract class Entity : IIndexedNamedFactoryItem
 
     protected virtual long LifecycleFrame => Engine.EntityLifecycleFrame(this);
     internal long LifecycleFrameNumber => LifecycleFrame;
+    /// <summary>The owning layout's clock and generator; gameplay actors use the gameplay domain.</summary>
+    public long SimulationFrame => LifecycleFrame;
+    public RNG Random => Engine.EntityRandom(this);
+    /// <summary>Rebase controller deadlines when an entity changes update domains.</summary>
+    protected internal virtual void OnLayoutClockChanged(long previousFrame, long nextFrame) { }
+    /// <summary>Input owned by the active layout, independent of the entity class.</summary>
+    protected virtual void OnLayoutInput(Keys keys, Keys pressed) { }
+    internal void ReadLayoutInput(Keys keys, Keys pressed) => OnLayoutInput(keys, pressed);
+
 
     /// <summary>Stable controller phase within the ordinary entity pass; larger values run later.</summary>
     public virtual int ControllerPriority => 0;
@@ -337,7 +346,7 @@ public abstract class Entity : IIndexedNamedFactoryItem
         get;
         set
         {
-            if (value && !field)
+            if (value && !field && !Engine.IsInterfaceEntity(this))
                 Engine.partition.Insert(this);
             else if (!value && field)
                 Engine.partition.Remove(this);
@@ -906,7 +915,14 @@ public abstract class Entity : IIndexedNamedFactoryItem
         if (CheckTouchingEntities)
         {
             resultSet.Clear();
-            Engine.partition.Query(resultSet, TouchingBox, this, childs, !CheckTouchingWithDeadEntities);
+            if (Engine.EntityLayout(this) is { } layout)
+            {
+                foreach (var candidate in layout.Entities)
+                    if (candidate != this && !childs.Contains(candidate) &&
+                        (CheckTouchingWithDeadEntities || candidate.Alive) &&
+                        TouchingBox.IsOverlaping(candidate.Hitbox)) resultSet.Add(candidate);
+            }
+            else Engine.partition.Query(resultSet, TouchingBox, this, childs, !CheckTouchingWithDeadEntities);
 
             foreach (var entity in touchingEntities)
             {
@@ -1136,7 +1152,7 @@ public abstract class Entity : IIndexedNamedFactoryItem
         if (Updating || Index <= 0)
             return;
 
-        if (CheckTouchingEntities)
+        if (CheckTouchingEntities && !Engine.IsInterfaceEntity(this))
             Engine.partition.Update(this, force);
 
         UpdateLastBoxes();
@@ -1153,31 +1169,37 @@ public abstract class Entity : IIndexedNamedFactoryItem
 
     public virtual bool IsOffscreen(VectorKind kind)
     {
+        if (Engine.IsInterfaceEntity(this)) return false;
         return !Engine.Camera.BoundingBox.RoundOriginToFloor().Contains(GetVector(kind).RoundToFloor());
     }
 
     public virtual bool IsOffscreen(BoxKind kind)
     {
+        if (Engine.IsInterfaceEntity(this)) return false;
         return !CollisionChecker.HasIntersection(GetBox(kind).RoundOriginToFloor(), Engine.Camera.BoundingBox.RoundOriginToFloor());
     }
 
     public virtual bool IsInLiveArea(VectorKind kind)
     {
+        if (Engine.IsInterfaceEntity(this)) return true;
         return Engine.Camera.LiveBoundingBox.RoundOriginToFloor().Contains(GetVector(kind).RoundToFloor());
     }
 
     public virtual bool IsInLiveArea(BoxKind kind)
     {
+        if (Engine.IsInterfaceEntity(this)) return true;
         return CollisionChecker.HasIntersection(GetBox(kind).RoundOriginToFloor(), Engine.Camera.LiveBoundingBox.RoundOriginToFloor());
     }
 
     public virtual bool IsInSpawnArea(VectorKind kind)
     {
+        if (Engine.IsInterfaceEntity(this)) return true;
         return Engine.Camera.SpawnBoundingBox.RoundOriginToFloor().Contains(GetVector(kind).RoundToFloor());
     }
 
     public virtual bool IsInSpawnArea(BoxKind kind)
     {
+        if (Engine.IsInterfaceEntity(this)) return true;
         return CollisionChecker.HasIntersection(GetBox(kind).RoundOriginToFloor(), Engine.Camera.SpawnBoundingBox.RoundOriginToFloor());
     }
 

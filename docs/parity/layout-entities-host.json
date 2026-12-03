@@ -1,0 +1,152 @@
+{
+  "version": 1,
+  "recordedUtc": "2026-12-03T00:44:35.364524+00:00",
+  "parentCommit": "790f18170548ea347d4cd3c2b02eecb7dc2c44db",
+  "scope": "Unrestricted entity classes, local logic and presentation clocks, arbitrary named layers and scene-grid extents. PlayerHealthHUD stays in gameplay. No new live-ROM parity investigation.",
+  "hashPolicy": "UTF-8 without BOM, universal LF for text; exact bytes for binaries.",
+  "sourceSha256": {
+    "Examples/MenuLayouts/README.md": "C67F1EE511089F74B26E9CBFBE61A94375C072CD7E120F2F8710723A1005245D",
+    "Examples/MenuLayouts/example.menu.json": "E246615359E99B19B7D5C9C1672BCBE4618286F25ECEB74650243042C224AF2F",
+    "XSharp.Tests/ReusableHUDLayoutTests.cs": "BD489A58DB43B987F81D1C8580B7E49254407DA0D3AE43F7646930A968D1761F",
+    "XSharp.Tests/LayoutEntityTests.cs": "ABC36421BB13FE003D2C1814D83A5153516BD4214A8B67BFDBBAB530BF8333E8",
+    "XSharp/Engine/BaseEngine.cs": "03F8E1123CCB69AA95EC3ED347528416D68957E647D8F1A7037C3132D40424EE",
+    "XSharp/Engine/Entities/Entity.cs": "30DBA3F86EA177DC48D49AC112948C06689EB0E373F7DD394E6E6DACC7BFE0BA",
+    "XSharp/Engine/Entities/EntityFactory.cs": "D8FE998C35DB2C39F6F4330591A3936867449583862AF68409088DED09F3D74C",
+    "XSharp/Engine/Entities/HUD/HUD.cs": "E7D8B68D04F3F38E580BE1A1639599993992B141DF7432BE4554341CE751A0A2",
+    "XSharp/Engine/Entities/HUD/MenuHUD.cs": "379C80B99DD9BF9C485E466B31D1660983FAF4584E4EB82EA19F21A2390F771A",
+    "XSharp/Engine/Entities/HUD/PlayerHealthHUD.cs": "374D8205210CA02923C1836A95C5A4B423E35380AFDD87CDE1A58199563D5F93",
+    "XSharp/Engine/Entities/Logical/LogicScript.cs": "A966D00901CABBDC99109123899EAB8807E388CA9B3AD2DA2C67D424F04B64AF",
+    "XSharp/Engine/Entities/Logical/LogicalRandom.cs": "8B6DEF803BFE71EDD5157DE22C4DF0AC87F9A6722231300331EF2652492D550F",
+    "XSharp/Engine/Entities/Logical/LogicalRelay.cs": "D26642F8D2684F236ACCBD0535F230786A66783F01F399CB7927DF0F9894BF5C",
+    "XSharp/Engine/Entities/Objects/PropSprite.cs": "BA50A04D001A42E16AC749C195CC5C5982B07DE161DB33F8162A93B815333B53",
+    "XSharp/Engine/Entities/Sprite.cs": "CAB0B87199D9A9C7094B26016D1E26F3800E26D8D5D8BBA80CE14D9E44FAC991",
+    "XSharp/Engine/HUDLayouts.cs": "B8BCAF9DF73E25A54CE3D9F378D56879898118C4591B7281CA3297A689243554",
+    "XSharp/Engine/NativePauseMenu.cs": "4D08C397305A34C3E178219CA7AF86A79359C34405CE389E91695208AC869B22",
+    "XSharp/Engine/Scripting/EngineScripts.cs": "C560DF9D51FECF8F85AD3749C99AFFEC5197CC21A192F055B75769A24A56ADBB",
+    "XSharp/Engine/Stages/MenuLayout.cs": "900FFD30DF718A1D8AB826988708B59CAF8F7E001BE626C687CFA2D99DB9CB55",
+    "XSharp/Engine/Stages/Stage.cs": "86C9167CB1EBE2E54A45CE8E31079EA92952E592872B2BFB0FB87F9652D17ABF",
+    "XSharp/Engine/Stages/StageEntityBindings.cs": "CEE0B442346807B4BB0597A3C3397E003942D72FE4567E6876412CC6994BA4EE",
+    "docs/native-pause-menus.md": "02177AF3A466A82FDCA2DAFC1F6C94EDB9842FEC666100617E89A36FC3C1B677",
+    "docs/stage-layouts.md": "2F650CD62833D844F6F0D099AB5F0376006CA5C67BB314FCD1C115BF4BEF9607",
+    "tests/XSharp.LevelSmoke/HUDLayoutSmoke.cs": "6B17FA6BCBCD4F234C0C2D02A6D37102B49048C6E04D2E92B04DFC3448069F7A"
+  },
+  "engineTests": {
+    "passed": 5550,
+    "skippedExisting": 34,
+    "failed": 0,
+    "additionalCases": 18,
+    "trx": "XSharp.Tests/TestResults/layout-entities-full.trx"
+  },
+  "builds": {
+    "levelSmoke": {
+      "warnings": 0,
+      "errors": 0
+    },
+    "levelSandbox": {
+      "warnings": 0,
+      "errors": 0
+    }
+  },
+  "engineDllSha256": "BB5B0B64F0AA4ECD3F05A3A9B8AA9CD4E21C5EC90F119D5CE45955A4ACE2790B",
+  "hosts": [
+    {
+      "case": "hud-layout",
+      "muted": true,
+      "result": {
+        "hudLayout": true,
+        "entityCount": 9,
+        "gameplayHealthHUDExclusive": true,
+        "mixedEntityTypes": true,
+        "staticSprite": true,
+        "logicalTimerRelayScript": true,
+        "typedDefinition": true,
+        "backgroundImagePrecached": true,
+        "animatedSprite": true,
+        "sharedTileHierarchy": true,
+        "localOutputs": true,
+        "independentClock": true,
+        "frozenGameplayRng": true,
+        "saveLoad": true,
+        "deviceReset": true,
+        "backgroundPixelChecked": true,
+        "imageBoundsChecked": true,
+        "spriteBoundsChecked": true,
+        "muted": true
+      },
+      "screenshotSha256": "C7C87B490D8790277AC6140506F3C47C8B6FF3AB45B735E09F53D65898B05B15"
+    },
+    {
+      "case": "native-pause-x1",
+      "muted": true,
+      "result": {
+        "nativePause": "X1",
+        "stage": "X2",
+        "precached": true,
+        "openingClock": true,
+        "closingClock": true,
+        "transitionSaveLoad": true,
+        "unpauseHistory": true,
+        "extensionPages": false,
+        "saveLoad": true,
+        "transferSaveLoad": true,
+        "deviceReset": true,
+        "reserveUsesMenuProfile": true,
+        "simulationFrozen": true,
+        "selectionCommittedOnClose": true,
+        "gpuPixelsCompared": 57344
+      },
+      "screenshotSha256": "BFB5EEC8752F7E0460C83AE4048BCC0982415A1E45D2B4DF3A8F9BE0C9009967"
+    },
+    {
+      "case": "native-pause-x2",
+      "muted": true,
+      "result": {
+        "nativePause": "X2",
+        "stage": "X2",
+        "precached": true,
+        "openingClock": true,
+        "closingClock": true,
+        "transitionSaveLoad": true,
+        "unpauseHistory": true,
+        "extensionPages": false,
+        "saveLoad": true,
+        "transferSaveLoad": true,
+        "deviceReset": true,
+        "reserveUsesMenuProfile": true,
+        "simulationFrozen": true,
+        "selectionCommittedOnClose": true,
+        "gpuPixelsCompared": 57344
+      },
+      "screenshotSha256": "6C82B122EE3004E1006B2575E172ED98CAC7AB50EA8EC48273795150C452DE2A"
+    },
+    {
+      "case": "native-pause-x3",
+      "muted": true,
+      "result": {
+        "nativePause": "X3",
+        "stage": "X2",
+        "precached": true,
+        "openingClock": true,
+        "closingClock": true,
+        "transitionSaveLoad": true,
+        "unpauseHistory": true,
+        "extensionPages": true,
+        "saveLoad": true,
+        "transferSaveLoad": true,
+        "deviceReset": true,
+        "reserveUsesMenuProfile": true,
+        "simulationFrozen": true,
+        "selectionCommittedOnClose": true,
+        "gpuPixelsCompared": 57344
+      },
+      "screenshotSha256": "A294F81C2E461C9E0C152B7E886940CB5291086375231DE5D09FFFAAF8A8E9D1"
+    }
+  ],
+  "hostFixture": "X2/02 checkpoint 0; native X1/X2/X3 pause skins on the same stage fixture.",
+  "boundaries": [
+    "Existing World remains the map-collision source when presentation physics is enabled.",
+    "Native non-component rendering uses GPU overlays after the source tile/OAM batch.",
+    "Scene dimensions remain 256x256; configurable scene size remains future work.",
+    "Title, stage-select and weapon-demonstration game flows are authorable on this infrastructure, not supplied as complete game flows here."
+  ]
+}

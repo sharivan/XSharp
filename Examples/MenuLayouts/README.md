@@ -16,8 +16,13 @@ A game controller can stop gameplay independently through
 For the full API, spatial hierarchy and current compatibility boundaries, see
 [stage-layouts.md](../../docs/stage-layouts.md).
 
-Existing HUD classes can be reused without deriving from `MenuHUD`, for example
-`menu.Add<PlayerHealthHUD>(new { TargetName = "menu_health" })`. A gameplay HUD
-already present in the stage can be moved with `menu.Attach(engine.HP)` and
-returned with `menu.Detach(engine.HP)`. `menu.HUDs` includes these reused HUDs.
-The reserved native equipment batch remains limited to its native component HUDs.
+Layouts accept any `Entity` subclass, not only HUDs. This example also contains
+`logic_timer` and `logic_relay`, connected through the same local output system.
+`menu.Entities` lists all members; `menu.HUDs` lists just HUDs. A normal
+`PropSprite` can display an idle pose with `Animating = false`, or a sequence with
+`Animating = true`, using an already-prepared sprite sheet and palette.
+
+`PlayerHealthHUD` remains the gameplay health meter. Native equipment menus use
+their own components, and allow ordinary sprites, logical entities and GPU HUD
+overlays alongside the native tile/OAM composition. Additional named rendering
+layers and scene rows/columns can be declared in JSON or through the layout API.

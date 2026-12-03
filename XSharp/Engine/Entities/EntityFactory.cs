@@ -197,12 +197,13 @@ public class EntityFactory : IndexedNamedFactory<Entity>
         if (firstFreeEntityIndex == -1)
             firstFreeEntityIndex = MAX_ENTITIES;
 
+        BaseEngine.Engine.InheritEntityLayout(entity);
         entity.NotifyCreate();
         entity.Initialize(initParams);
         entity.ResetFromInitParams();
         entity.NotifyCreated();
 
-        if (entity.CheckTouchingEntities)
+        if (entity.CheckTouchingEntities && !BaseEngine.Engine.IsInterfaceEntity(entity))
             BaseEngine.Engine.partition.Insert(entity);
 
         return reference;

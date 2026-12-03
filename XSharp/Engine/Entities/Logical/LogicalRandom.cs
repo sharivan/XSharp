@@ -77,7 +77,7 @@ public class LogicalRandom : LogicalEntity
 
         triggered = true;
 
-        uint rnd = Engine.RNG.NextValue(1, 16);
+        uint rnd = Engine.EntityRandom(this).NextValue(1, 16);
         switch (rnd)
         {
             case 1:

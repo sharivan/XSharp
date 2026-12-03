@@ -34,11 +34,15 @@ The custom equipment menu uses `MenuPanelHUD` and `MenuTextHUD` entities.
 | `BaseEngine.NativePauseMenu` | Precache, native input routing, inventory actions and prepared texture upload. |
 
 `BaseEngine.OnFrame` advances the audio envelope and paused-menu input path before
-the world frame counter and RNG. Menu HUD entities receive their own PreThink,
+the world frame counter and RNG. All menu-owned entities receive their own PreThink,
 Think and PostThink callbacks once per accepted interface update, including during
 pause. They are excluded from the gameplay controller/render passes. Existing
 HUDs such as `PlayerHealthHUD` retain their gameplay ownership. Native mapped-input
 sampling and resume buffering continue to be owned by the original-game clocks.
+Logical entities (timers, relays, scripts), ordinary sprites and other entity
+classes may share a layout. Native components submit to the native batch; other
+renderable entities use GPU overlays. See [stage-layouts.md](stage-layouts.md) for
+entity ownership, named layers, local clocks/RNG and JSON authoring.
 
 Entity state is saved by the existing serializer. The appended stage-layout
 snapshot retains local clocks, input edges, delayed Source I/O and layout policy;

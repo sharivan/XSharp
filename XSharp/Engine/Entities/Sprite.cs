@@ -2059,7 +2059,7 @@ public abstract class Sprite : Entity, IRenderable
     {
         base.OnPostThink();
 
-        if (!Alive || MarkedToRemove || Engine.Paused)
+        if (!Alive || MarkedToRemove || Engine.Paused && !Engine.IsInterfaceEntity(this))
             return;
 
         if (Invincible)
@@ -2074,7 +2074,7 @@ public abstract class Sprite : Entity, IRenderable
         }
 
         OnPostRender();
-        DoPhysics();
+        if (Engine.EntityPhysicsEnabled(this)) DoPhysics();
     }
 
     protected virtual void OnBlink(int frameCounter)

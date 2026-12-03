@@ -2,7 +2,6 @@
 
 namespace XSharp.Engine.Entities.HUD;
 
-[Entity("hud_player_health")]
 public class PlayerHealthHUD : HealthHUD
 {
     public PlayerHealthHUD()

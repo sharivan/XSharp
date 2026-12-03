@@ -30,16 +30,22 @@ public class LogicalRelay : LogicalEntity
         // Source Activate schedules the spawn output only when it has actions.
         // Its0.01s think becomes the next simulation update at the engine tickrate.
         spawnOutputFrame = Engine.EntityOutputs.HasOutputConnections(this, "OnSpawn")
-            ? Engine.FrameCounter + 1 : -1;
+            ? LifecycleFrame + 1 : -1;
     }
 
     protected override void OnThink()
     {
         base.OnThink();
-        if (spawnOutputFrame < 0 || Engine.FrameCounter < spawnOutputFrame) return;
+        if (spawnOutputFrame < 0 || LifecycleFrame < spawnOutputFrame) return;
         spawnOutputFrame = -1;
         Engine.EntityOutputs.RunWithContext(new(this, this, this), () => base.FireSpawnOutput());
         if (RemoveAfterTrigger) Kill();
+    }
+
+    protected internal override void OnLayoutClockChanged(long previousFrame, long nextFrame)
+    {
+        if (previousFrame != nextFrame && spawnOutputFrame >= 0)
+            spawnOutputFrame = nextFrame + System.Math.Max(1, spawnOutputFrame - previousFrame);
     }
 
     [Input]

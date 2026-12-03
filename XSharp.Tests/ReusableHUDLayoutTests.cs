@@ -163,24 +163,25 @@ public partial class LadderGapPhysicsTests
         var menu = engine.Stage.GetMenuLayout("shared");
         var hud = menu.AddHUD<SharedHUDProbe>();
         var snapshot = engine.Stage.Capture();
-        engine.Stage.Restore(snapshot with { Version = 1, HUDs = null });
+        engine.Stage.Restore(snapshot with { Version = 1, HUDs = null, Entities = null });
         Assert.Empty(menu.HUDs);
         Assert.Throws<System.IO.InvalidDataException>(() => engine.Stage.Restore(snapshot with
         {
-            HUDs = [new(-1, "shared", "hud", 0)]
+            Entities = [new(-1, "shared", "hud", 0)]
         }));
         Assert.Throws<System.IO.InvalidDataException>(() => engine.Stage.Restore(snapshot with
         {
-            HUDs = [new(hud.Index, "missing", "hud", 0)]
+            Entities = [new(hud.Index, "missing", "hud", 0)]
         }));
     }
     [Fact]
-    public void NativeEquipmentRejectsUnsupportedHUDsBeforeAllocatingAnEntity()
+    public void NativeEquipmentAllowsCustomEntitiesAlongsideNativeParts()
     {
         PrepareMenuHost();
         int count = engine.Entities.Count;
-        Assert.Throws<NotSupportedException>(() => engine.Stage.GetMenuLayout("pause.native").AddHUD<SharedHUDProbe>());
-        Assert.Equal(count, engine.Entities.Count);
+        var hud = engine.Stage.GetMenuLayout("pause.native").AddHUD<SharedHUDProbe>();
+        Assert.Same(hud, Assert.Single(engine.Stage.GetMenuLayout("pause.native").Entities));
+        Assert.Equal(count + 1, engine.Entities.Count);
     }
 
     [Fact]

@@ -16,10 +16,26 @@ namespace XSharp.Engine;
 public abstract partial class BaseEngine
 {
     private Stage liveStage;
-    internal bool IsInterfaceEntity(XSharp.Engine.Entities.Entity entity) => entity is MenuHUD || liveStage?.IsInterfaceEntity(entity) == true;
-    internal bool CanUpdateGameplayEntity(XSharp.Engine.Entities.Entity entity) => !IsInterfaceEntity(entity) && liveStage?.WasHUDUpdated(entity) != true;
+    internal bool IsInterfaceEntity(XSharp.Engine.Entities.Entity entity) => liveStage?.IsInterfaceEntity(entity) ?? entity is MenuHUD;
+    internal bool CanUpdateGameplayEntity(XSharp.Engine.Entities.Entity entity) => !IsInterfaceEntity(entity) && liveStage?.WasEntityUpdated(entity) != true;
     internal long EntityLifecycleFrame(XSharp.Engine.Entities.Entity entity) => liveStage?.EntityFrame(entity) ?? FrameCounter;
     internal XSharp.Math.Fixed.Geometry.Vector HUDScreenOrigin(HUD hud) => IsInterfaceEntity(hud) ? XSharp.Math.Fixed.Geometry.Vector.NULL_VECTOR : Camera?.LeftTop ?? XSharp.Math.Fixed.Geometry.Vector.NULL_VECTOR;
+    internal MenuLayout EntityLayout(XSharp.Engine.Entities.Entity entity) => liveStage?.EntityLayout(entity);
+    internal bool EntityPhysicsEnabled(XSharp.Engine.Entities.Entity entity) => EntityLayout(entity)?.PhysicsEnabled ?? true;
+    internal RNG EntityRandom(XSharp.Engine.Entities.Entity entity) => EntityLayout(entity)?.Random ?? RNG;
+    private MenuLayout executingLayout;
+    internal void WithLayoutExecution(MenuLayout layout, Action action)
+    {
+        var previous = executingLayout;
+        executingLayout = layout;
+        try { WithEntityOutputs(layout.Outputs, action); }
+        finally { executingLayout = previous; }
+    }
+    internal void InheritEntityLayout(XSharp.Engine.Entities.Entity entity)
+    {
+        // Projectiles, effects and scripts created by a layout callback stay in its domain.
+        executingLayout?.Attach(entity);
+    }
     internal void ForgetHUDLayout(XSharp.Engine.Entities.Entity entity) => liveStage?.ForgetEntity(entity);
     public Stage Stage => liveStage ??= new Stage(this);
     private MenuLayout renderingMenuLayout;
@@ -42,6 +58,16 @@ public abstract partial class BaseEngine
         DrawTexture(new XSharp.Math.Fixed.Geometry.Box((rect.Left - RenderRectangle.Left) * sx,
             (rect.Top - RenderRectangle.Top) * sy, rect.Width * sx, rect.Height * sy), texture);
     }
+    internal void PrepareLayoutEntity(XSharp.Engine.Entities.Entity entity)
+    {
+        if (entity is XSharp.Engine.Entities.Logical.LogicScript script && string.IsNullOrEmpty(script.Source) && !string.IsNullOrEmpty(script.ScriptId))
+        {
+            var asset = Scripts.Get(script.ScriptId);
+            script.ApplyLevelProperty(nameof(script.Source), asset.Source);
+            script.ApplyLevelProperty(nameof(script.Language), asset.Language);
+        }
+        if (entity is MenuImageHUD image && !menuImages.ContainsKey(image.Asset)) PrecacheMenuImage(image.Asset);
+    }
     public MenuLayout LoadMenuLayoutAsset(string asset)
     {
         using var definition = OpenAssetForPrecache(asset);
@@ -53,28 +79,36 @@ public abstract partial class BaseEngine
         using var document = JsonDocument.Parse(definition);
         var root = document.RootElement;
         string name = root.GetProperty("name").GetString();
-        var schema = EntitySchema.Classes().Where(item => typeof(HUD).IsAssignableFrom(item.Type)).ToDictionary(item => item.ClassName);
+        var schema = EntitySchema.Classes().ToDictionary(item => item.ClassName);
         var prepared = root.GetProperty("entities").EnumerateArray().Select(item =>
         {
             string classname = item.GetProperty("classname").GetString();
-            if (!schema.TryGetValue(classname, out var entity)) throw new InvalidDataException($"Unknown HUD classname '{classname}'.");
-            return (Schema: entity, Values: EntitySchema.ReadProperties(entity, item.GetProperty("properties")));
+            if (!schema.TryGetValue(classname, out var entity)) throw new InvalidDataException($"Unknown entity classname '{classname}'.");
+            return (Schema: entity, Values: EntitySchema.ReadProperties(entity, item.GetProperty("properties")),
+                Layer: item.TryGetProperty("layer", out var layer) ? layer.GetString() : null,
+                Order: item.TryGetProperty("order", out var order) ? (int?)order.GetInt32() : null);
         }).ToArray();
-        if (name == "pause.native" && prepared.Any(item => item.Schema.Type != typeof(NativeMenuPartHUD)))
-            throw new InvalidDataException("Use an authored menu layout for non-native HUDs.");
-        if (prepared.Length > 256) throw new InvalidDataException("Too many menu entities.");
         int rows = root.TryGetProperty("sceneRows", out var rowCount) ? rowCount.GetInt32() : 1;
         int columns = root.TryGetProperty("sceneColumns", out var columnCount) ? columnCount.GetInt32() : 1;
-        if (rows is < 1 or > 256 || columns is < 1 or > 256) throw new InvalidDataException("Invalid menu grid size.");
+        if (rows < 1 || columns < 1) throw new InvalidDataException("Invalid menu grid size.");
         var layout = Stage.Layouts.OfType<MenuLayout>().FirstOrDefault(value => value.Name == name) ?? Stage.CreateMenuLayout(name, rows, columns);
-        if (layout.HUDs.Count != 0) throw new InvalidDataException("The menu layout is already populated.");
+        if (layout.Entities.Count != 0) throw new InvalidDataException("The menu layout is already populated.");
+        if (root.TryGetProperty("layers", out var layers))
+            foreach (var layer in layers.EnumerateArray())
+            {
+                string layerName = layer.GetProperty("name").GetString();
+                if (layout.Layers.Any(item => item.Name == layerName)) continue;
+                var kind = Enum.Parse<LayoutLayerKind>(layer.GetProperty("kind").GetString(), true);
+                layout.AddLayer(layerName, kind, new InterfaceTileLayout(rows, columns));
+            }
+        layout.PhysicsEnabled = root.TryGetProperty("physicsEnabled", out var physics) && physics.GetBoolean();
         foreach (var item in prepared)
         {
             PrecacheEntityAssets(item.Schema.Type);
-            HUD entity = (HUD)(XSharp.Engine.Entities.Entity)Entities.Create(item.Schema.Type, null);
+            var entity = (XSharp.Engine.Entities.Entity)Entities.Create(item.Schema.Type, null);
             entity.ApplyLevelProperties(item.Values);
-            layout.Attach(entity, entity is MenuHUD menu ? menu.LayerName : "hud", entity is MenuHUD ordered ? ordered.Order : 0);
-            if (entity is MenuImageHUD image) PrecacheMenuImage(image.Asset);
+            layout.Attach(entity, item.Layer ?? (entity is MenuHUD menu ? menu.LayerName : "hud"), item.Order ?? (entity is MenuHUD ordered ? ordered.Order : 0));
+            PrepareLayoutEntity(entity);
             entity.Spawn();
         }
         if (root.TryGetProperty("outputs", out var outputs))
@@ -121,7 +155,7 @@ public abstract partial class BaseEngine
         try { render(); }
         finally { renderingMenuLayout = previous; }
     }
-    internal void RenderNativeMenuLayout() => RenderNativePauseMenu();
+    internal bool RenderNativeMenuLayout() => RenderNativePauseMenu();
     private void EnsureNativeMenuLayout()
     {
         var layout = Stage.GetMenuLayout("pause.native");
@@ -187,7 +221,7 @@ public abstract partial class BaseEngine
         var composition = (INativePauseMenuComposition)nativePauseRaster;
         composition.Begin(view);
         composingNativeMenuView = view;
-        try { Stage.GetMenuLayout("pause.native").Render(this); }
+        try { Stage.GetMenuLayout("pause.native").RenderNativeParts(this); }
         finally { composingNativeMenuView = null; }
         composition.Complete(nativePausePixels, view);
     }

@@ -2,6 +2,8 @@ using System.Text;
 using System.Text.Json;
 using XSharp.Engine;
 using XSharp.Engine.Entities.HUD;
+using XSharp.Engine.Entities.Objects;
+using XSharp.Engine.Entities.Logical;
 using XSharp.Engine.Stages;
 using XSharp.Math.Fixed.Geometry;
 using Keys = XSharp.Engine.Keys;
@@ -19,9 +21,20 @@ internal static class HUDLayoutSmoke
          "outputs":[{"Id":"abcd1234-1234-1234-1234-123456789012","Source":"button","Output":"OnPressed","Target":"status","Input":"SetText","Parameter":"Selected"}]}
         """));
         var menu = engine.LoadMenuLayout(json);
-        engine.PrecacheEntityAssets<PlayerHealthHUD>();
+        engine.PrecacheEntityAssets<HealthHUD>();
         menu.Add<MenuSpriteHUD>(new { SpriteSheetName = "HP", InitialAnimationName = "X", Offset = new Vector(128, 96) });
-        menu.Add<PlayerHealthHUD>(new { TargetName = "reused_player_health" });
+        menu.Add<PropSprite>(new { TargetName = "static_preview", SpriteSheetName = "HP", InitialAnimationName = "X", Origin = new Vector(160, 96), Animating = false });
+        engine.PrecacheScript("menu-smoke", "local n=0; function Pulse() n=n+1; engine.random_int(100) end; function Value() return n end");
+        menu.Add<LogicScript>(new { TargetName = "script", ScriptId = "menu-smoke" });
+        menu.Add<LogicalTimer>(new { TargetName = "timer", Interval = 2 });
+        menu.Add<LogicalRelay>(new { TargetName = "relay", AllowFastRetrigger = true });
+        // Real logical actors share the same local Source output queue as HUD buttons.
+        using var connections = JsonDocument.Parse("""
+        [{"Id":"abcd1234-1234-1234-1234-123456789012","Source":"button","Output":"OnPressed","Target":"status","Input":"SetText","Parameter":"Selected"},
+         {"Id":"abcd1234-1234-1234-1234-123456789013","Source":"timer","Output":"OnTimer","Target":"relay","Input":"Trigger"},
+         {"Id":"abcd1234-1234-1234-1234-123456789014","Source":"relay","Output":"OnTrigger","Target":"script","Input":"CallScriptFunction","Parameter":"Pulse"}]
+        """);
+        menu.Outputs.Configure(JsonSerializer.Deserialize<XSharp.Engine.IO.LevelOutputConnection[]>(connections.RootElement.GetRawText()));
         var grid = (InterfaceTileLayout) menu.Tiles;
         grid.ResourceSource = InterfaceTileResources.GameplayForeground;
         // The existing prepared sheet is a metatile atlas indexed by Map.ID.
@@ -45,11 +58,10 @@ internal static class HUDLayoutSmoke
         var rng = engine.RNG.Value;
         void Tick(Keys keys) { input(keys); BaseEngine.RunSingleFrame(); }
         Tick(Keys.NONE);
-        Require(menu.Elements.Count == 5 && menu.HUDs.Count == 6 && menu.HUDs.All(entity => entity.Alive), "The authored HUDs did not spawn.");
+        Require(menu.Elements.Count == 5 && menu.Entities.Count == 9 && menu.Entities.All(entity => entity.Alive), "The authored HUDs did not spawn.");
         Require(menu.Elements.OfType<MenuSpriteHUD>().Single().CurrentAnimation is { Visible: true }, "The authored idle animation was not selected.");
-        var reusedHealth = menu.HUDs.OfType<PlayerHealthHUD>().Single();
-        Require(reusedHealth.Value == engine.Player.Health && reusedHealth.FrameCounter == menu.Frame,
-            "The reused player health HUD did not follow the menu clock or player inventory.");
+        Require(menu.HUDs.All(entity => entity is not PlayerHealthHUD), "Gameplay-only player health HUD was included in the menu.");
+        Require(menu.Entities.OfType<PropSprite>().Single().CurrentAnimation is { Visible: true }, "The ordinary sprite did not select its static pose.");
         Tick(Keys.SHOT);
         Require(menu.Elements.OfType<MenuTextHUD>().Single(entity => entity.TargetName == "status").Text == "Selected", "The authored button/output failed.");
         Require(engine.FrameCounter == frame && engine.RNG.Value == rng && menu.Frame == initialMenuFrame + 2, "The interface advanced the gameplay clock/RNG.");
@@ -60,11 +72,13 @@ internal static class HUDLayoutSmoke
         state.Position = 0;
         using (var reader = new BinaryReader(state, Encoding.UTF8, true)) engine.Deserialize(reader);
         menu = engine.Stage.GetMenuLayout("authored");
-        Require(menu.Frame == clock && menu.HUDs.OfType<PlayerHealthHUD>().Count() == 1 && menu.Layers.Any(layer => layer.Name == "tiles"), "The menu clock or static tile layer was lost during restore.");
+        Require(menu.Frame == clock && menu.Entities.OfType<PropSprite>().Count() == 1 && menu.Entities.OfType<LogicScript>().Count() == 1 && menu.Layers.Any(layer => layer.Name == "tiles"), "The menu clock or static tile layer was lost during restore.");
         Tick(Keys.NONE);
         Require(menu.Frame == clock + 1 && !engine.Stage.Gameplay!.UpdatesEnabled, "The restored layout did not resume independently.");
         typeof(BaseEngine).GetMethod("ResetDevice", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)!.Invoke(engine, null);
         Tick(Keys.NONE);
+        Require(menu.Entities.OfType<LogicScript>().Single().CallFunction("Value").AsNumber() > 0, "The menu timer/relay/script chain did not execute.");
+        Require(engine.RNG.Value == rng, "A logical menu entity advanced the gameplay RNG.");
         if (capture != null)
         {
             using var surface = ((DX9Engine) engine).Device.GetRenderTarget(0);
@@ -114,7 +128,7 @@ internal static class HUDLayoutSmoke
             Require(changed > 0, "The prepared HUD sprite did not draw any pixels.");
             spriteEntity.Visible = true;
         }
-        Console.WriteLine(JsonSerializer.Serialize(new { hudLayout = true, entityCount = menu.HUDs.Count, reusedPlayerHealthHUD = true,
+        Console.WriteLine(JsonSerializer.Serialize(new { hudLayout = true, entityCount = menu.Entities.Count, gameplayHealthHUDExclusive = true, mixedEntityTypes = true, staticSprite = true, logicalTimerRelayScript = true,
             typedDefinition = true, backgroundImagePrecached = true, animatedSprite = true,
             sharedTileHierarchy = menu.Tiles.GetMapFrom((224, 176)) != null, localOutputs = true,
             independentClock = true, frozenGameplayRng = true, saveLoad = true, deviceReset = true, backgroundPixelChecked = true, imageBoundsChecked = true, spriteBoundsChecked = true, muted = true }));
