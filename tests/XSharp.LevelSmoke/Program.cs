@@ -129,6 +129,9 @@ internal static class Program
                 BaseEngine.RunSingleFrame();
             if (!engine.Player.Alive)
                 throw new InvalidOperationException("The player did not survive normal level startup.");
+            if (args.Contains("--sigma-fortress-collision"))
+                return SigmaFortressCollisionSmoke.Run(engine, keys => ((ScriptedLevelEngine)engine).Input = keys, file,
+                    args.Contains("--sigma-cycle-levels"), args.Contains("--sigma-force-gc"));
             if (args.Contains("--capsule-overlay"))
                 return X3CapsuleOverlaySmoke.Run(engine, capturePath, args.Contains("--capsule-hyper-only"));
             if (args.Contains("--capsule-hologram"))
