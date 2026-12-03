@@ -254,6 +254,7 @@ public abstract partial class BaseEngine
     }
     private void DisposeNativePauseMenuTexture()
     {
+        DisposeNativeSettingsPresentation();
         DisposeResource(nativePauseTexture);
         nativePauseTexture = null;
         lastNativePauseView = null;

@@ -56,9 +56,9 @@ public partial class LadderGapPhysicsTests
         hud.CaptureDelay = 0;
         SettingsCall("TryCaptureSettingsGamepadButton", 8);
         Assert.Equal(-1, hud.CaptureAction);
-        Assert.Equal(8, engine.Console.Variables["joy_shot"].Int);
+        Assert.Equal("+attack", engine.Console.Bindings["joy9"]);
         Assert.Equal(-1, engine.Console.Variables["joy_jump"].Int);
-        Assert.Contains("joy_shot", engine.Console.ExportConfig());
+        Assert.Contains("joy9", engine.Console.ExportConfig());
     }
     [Fact]
     public void KeyboardCaptureReplacesOnlyItsActionAndDoesNotRunTheNewBindingDuringCapture()
@@ -68,12 +68,14 @@ public partial class LadderGapPhysicsTests
         var layout = engine.Stage.GetMenuLayout("pause.settings"); layout.Active = true; layout.Advance(Keys.NONE);
         var hud = layout.Elements.OfType<PauseSettingsHUD>().Single();
         hud.Open = true; hud.Slide = 115; hud.Section = 4;
+        engine.Console.SetBinding("joy1", "+attack");
         SettingsCall("UpdatePauseSettings", Keys.SHOT); hud.CaptureDelay = 0;
         SettingsCall("CaptureSettingsKeyboard", new ConsoleKeyboard([Key.Z]));
         Assert.Equal(-1, hud.CaptureAction);
         Assert.Equal("+attack", engine.Console.Bindings["z"]);
         Assert.Equal("", engine.Console.Bindings["v"]);
         Assert.Equal("+jump", engine.Console.Bindings["c"]);
+        Assert.Equal("+attack", engine.Console.Bindings["joy1"]);
         Assert.Equal(Keys.NONE, (Keys)typeof(BaseEngine).GetProperty("ConsoleButtonState", BindingFlags.NonPublic | BindingFlags.Instance)!.GetValue(engine)!);
         Assert.Contains("+attack", engine.Console.ExportConfig());
     }

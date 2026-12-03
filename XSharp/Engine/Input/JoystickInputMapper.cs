@@ -16,10 +16,10 @@ internal static class JoystickInputMapper
         Keys keys = Keys.NONE;
         foreach (var action in new[] { Keys.SHOT, Keys.JUMP, Keys.DASH, Keys.LWS, Keys.RWS, Keys.START })
             if (Down(binding?.Invoke(action, layout.Button(action)) ?? layout.Button(action))) keys |= action;
-        if (Down(layout.Up)) keys |= Keys.UP;
-        if (Down(layout.Right)) keys |= Keys.RIGHT;
-        if (Down(layout.Down)) keys |= Keys.DOWN;
-        if (Down(layout.Left)) keys |= Keys.LEFT;
+        if (Down(binding?.Invoke(Keys.UP, layout.Up) ?? layout.Up)) keys |= Keys.UP;
+        if (Down(binding?.Invoke(Keys.RIGHT, layout.Right) ?? layout.Right)) keys |= Keys.RIGHT;
+        if (Down(binding?.Invoke(Keys.DOWN, layout.Down) ?? layout.Down)) keys |= Keys.DOWN;
+        if (Down(binding?.Invoke(Keys.LEFT, layout.Left) ?? layout.Left)) keys |= Keys.LEFT;
         var pov = state.PointOfViewControllers;
         if (pov != null && pov.Length != 0)
             keys |= pov[0] switch

@@ -347,6 +347,13 @@ public sealed class DeveloperConsole
             foreach (var action in CommandParser.Parse(command).Where(a => a[0].StartsWith('+')))
                 Enqueue("-" + action.Raw[1..] + " " + key);
     }
+    /// <summary>Remove a host override instead of persisting an explicit empty bind.</summary>
+    public void RemoveBinding(string key)
+    {
+        key = NormalizeKey(key);
+        KeyState(key, false);
+        bindings.Remove(key);
+    }
     public void ReleaseKeys()
     {
         foreach (string key in heldBindings.Keys.ToArray())

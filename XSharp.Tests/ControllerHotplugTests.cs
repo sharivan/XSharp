@@ -277,4 +277,29 @@ public sealed class ControllerHotplugTests
         Assert.Equal(2, logs.Count);
         typeof(BaseEngine).GetMethod("ShutdownControllerConnections", BindingFlags.NonPublic | BindingFlags.Instance)!.Invoke(engine, null);
     }
+    [Fact]
+    public void AutomaticDefaultsAreOptInAndNeverReplaceTheUsersButtonOverrides()
+    {
+        var provider = new Provider { Devices = [new("sony", "DualSense Wireless Controller", 0x054C, 0x0CE6)] };
+        var mock = new Mock<BaseEngine> { CallBase = true };
+        mock.Protected().Setup<IJoystickProvider>("CreateJoystickProvider").Returns(provider);
+        var engine = mock.Object; engine.ConsoleAutoConfig = false;
+        engine.UpdateControllerConnections(0);
+        Assert.False(engine.Console.Variables["joy_autoconfig"].Bool);
+        Assert.Equal("legacy", engine.CurrentGamepadLayout.Name);
+        engine.Console.Variables["joy_shot"].Set("6");
+        engine.Console.Variables["joy_autoconfig"].Set("1");
+        Assert.Equal("playstation", engine.CurrentGamepadLayout.Name);
+        Assert.Equal(6, engine.GamepadButton(Keys.SHOT, engine.CurrentGamepadLayout.Shot));
+        provider.Devices = []; engine.UpdateControllerConnections(500);
+        provider.Devices = [new("xbox", "Xbox Controller", 0x045E, 0x028E)]; engine.UpdateControllerConnections(1000);
+        Assert.Equal("xbox", engine.CurrentGamepadLayout.Name);
+        Assert.Equal(6, engine.GamepadButton(Keys.SHOT, engine.CurrentGamepadLayout.Shot));
+        engine.Console.Variables["joy_autoconfig"].Set("0");
+        Assert.Equal("legacy", engine.CurrentGamepadLayout.Name);
+        engine.Console.Variables["joy_layout"].Set("playstation");
+        Assert.Equal("playstation", engine.CurrentGamepadLayout.Name);
+        Assert.Contains("joy_autoconfig", engine.Console.ExportConfig());
+        typeof(BaseEngine).GetMethod("ShutdownControllerConnections", BindingFlags.NonPublic | BindingFlags.Instance)!.Invoke(engine, null);
+    }
 }

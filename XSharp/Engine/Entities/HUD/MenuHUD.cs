@@ -46,7 +46,7 @@ public sealed class NativeMenuPartHUD : MenuHUD
 }
 
 [Entity("hud_panel")]
-public sealed class MenuPanelHUD : MenuHUD
+public class MenuPanelHUD : MenuHUD
 {
     [Property] public float X { get; set; }
     [Property] public float Y { get; set; }

@@ -31,14 +31,15 @@ public abstract partial class BaseEngine
     private void PrecachePauseSettings()
     {
         if (PauseMenu?.SettingsEnabled != true) return;
+        PrecacheNativeSettingsPresentation();
         var layout = Stage.GetMenuLayout("pause.settings");
         layout.Order = 100;
         layout.Active = false;
         if (layout.Elements.Count != 0) return;
         layout.Add<PauseSettingsHUD>(new { TargetName = "settings_controller", Order = -1 });
-        layout.Add<MenuPanelHUD>(new { TargetName = "settings_panel", Order = 0 });
-        layout.Add<MenuPanelHUD>(new { TargetName = "settings_selection", Order = 1 });
-        for (int i = 0; i < 16; i++) layout.Add<MenuTextHUD>(new { TargetName = "settings_text_" + i, Order = i + 2 });
+        layout.Add<ProfileSettingsPanelHUD>(new { TargetName = "settings_panel", Order = 0 });
+        layout.Add<ProfileSettingsPanelHUD>(new { TargetName = "settings_selection", Selection = true, Order = 1 });
+        for (int i = 0; i < 16; i++) layout.Add<ProfileSettingsTextHUD>(new { TargetName = "settings_text_" + i, Order = i + 2 });
     }
     private bool UpdatePauseSettings(Keys pressed)
     {
@@ -102,14 +103,18 @@ public abstract partial class BaseEngine
             case 5: // Controller
                 if (selection < GamepadActions.Length && accept) BeginSettingsCapture(hud, selection, true);
                 else if (selection == GamepadActions.Length)
+                    ToggleSettingsVariable("joy_autoconfig");
+                else if (selection == GamepadActions.Length + 1)
                 {
                     string[] modes = ["auto", "xbox", "playstation", "ds3", "legacy14"];
                     int at = Array.IndexOf(modes, Console.Variables["joy_layout"].String);
                     Console.Variables["joy_layout"].Set(modes[(at + change + modes.Length) % modes.Length]);
                 }
-                else if (selection == GamepadActions.Length + 1 && accept)
+                else if (selection == GamepadActions.Length + 2 && accept)
                 {
-                    foreach (var action in GamepadActions) Console.Variables["joy_" + action.Name].Set("-1");
+                    ReleaseGamepadBindings();
+                    foreach (string key in Console.Bindings.Keys.Where(IsGamepadKey).ToArray()) Console.RemoveBinding(key);
+                    Console.Variables["joy_autoconfig"].Set("0");
                     Console.Variables["joy_layout"].Set("auto"); SaveConsolePreferences();
                 }
                 else if (accept) { hud.Section = 1; hud.Selection = 0; }
@@ -137,7 +142,7 @@ public abstract partial class BaseEngine
             if (key == Key.Escape) { hud.CaptureAction = -1; hud.Notice = "Binding cancelled."; break; }
             if (hud.CaptureGamepad || key == Key.Grave) continue;
             string command = "+" + KeyboardActions[hud.CaptureAction].Command;
-            foreach (var bind in Console.Bindings.Where(b => b.Value == command).ToArray()) Console.SetBinding(bind.Key, "");
+            foreach (var bind in Console.Bindings.Where(b => !IsGamepadKey(b.Key) && b.Value == command).ToArray()) Console.SetBinding(bind.Key, "");
             Console.ReleaseKeys(); Console.SetBinding(key.ToString(), command);
             settingsSuppressUntilRelease = true;
             hud.CaptureAction = -1; hud.Notice = "Binding saved."; SaveConsolePreferences(); break;
@@ -150,11 +155,7 @@ public abstract partial class BaseEngine
     {
         var hud = SettingsHUD;
         if (!Paused || hud is not { Open: true, CaptureGamepad: true, CaptureAction: >= 0, CaptureDelay: 0 }) return;
-        var chosen = GamepadActions[hud.CaptureAction];
-        foreach (var action in GamepadActions)
-            if (action.Action != chosen.Action && GamepadButton(action.Action, CurrentGamepadLayout.Button(action.Action)) == button)
-                Console.Variables["joy_" + action.Name].Set("-2");
-        Console.Variables["joy_" + GamepadActions[hud.CaptureAction].Name].Set(button.ToString(System.Globalization.CultureInfo.InvariantCulture));
+        BindGamepadAction(GamepadActions[hud.CaptureAction].Action, button);
         settingsSuppressUntilRelease = true;
         hud.CaptureAction = -1; hud.Notice = "Binding saved."; SaveConsolePreferences();
     }
@@ -165,9 +166,10 @@ public abstract partial class BaseEngine
         2 => [$"Filtering: {(Console.Variables["r_filter_linear"].Bool ? "Linear" : "Nearest")}",
             $"Pause layout: {(Console.Variables["r_pause_original"].Bool ? "Original" : "Responsive")}", "Back"],
         3 => [$"Master volume: {Console.Variables["volume"].Float:P0}", $"Mute: {(Console.Variables["snd_mute"].Bool ? "On" : "Off")}", "Back"],
-        4 => KeyboardActions.Select(a => a.Label + ": " + (string.Join(",", Console.Bindings.Where(b => b.Value == "+" + a.Command).Select(b => b.Key)) is { Length: > 0 } text ? text : "Unbound")).Append("Back").ToArray(),
+        4 => KeyboardActions.Select(a => a.Label + ": " + (string.Join(",", Console.Bindings.Where(b => !IsGamepadKey(b.Key) && b.Value == "+" + a.Command).Select(b => b.Key)) is { Length: > 0 } text ? text : "Unbound")).Append("Back").ToArray(),
         5 => GamepadActions.Select(a => a.Label + ": " + CurrentGamepadLayout.ButtonLabel(GamepadButton(a.Action, CurrentGamepadLayout.Button(a.Action))))
-            .Concat(new[] { "Layout: " + Console.Variables["joy_layout"].String, "Restore controller defaults", "Back" }).ToArray(),
+            .Concat(new[] { "Auto setup: " + (Console.Variables["joy_autoconfig"].Bool ? "On" : "Off"),
+                "Layout: " + (Console.Variables["joy_layout"].String == "auto" && !Console.Variables["joy_autoconfig"].Bool ? "Legacy" : Console.Variables["joy_layout"].String), "Restore defaults", "Back" }).ToArray(),
         _ => ["Back"]
     };
     private void RenderPauseSettings()
@@ -179,22 +181,24 @@ public abstract partial class BaseEngine
         if (!layout.Active) return;
         float width = layout.Canvas.Width, height = layout.Canvas.Height;
         float x = width * (115 - hud.Slide) / 115;
+        bool native = PauseMenu.SourceGame != null;
         var panel = layout.Elements.OfType<MenuPanelHUD>().First(e => e.TargetName == "settings_panel");
-        panel.X = x; panel.Y = 0; panel.Width = width; panel.Height = height; panel.Color = new Color(19,26,38,255).ToAbgr();
+        panel.X = x + (native ? 8 : 0); panel.Y = native ? 8 : 0; panel.Width = width - (native ? 16 : 0); panel.Height = height - (native ? 16 : 0); panel.Color = new Color(19,26,38,255).ToAbgr();
         var rows = SettingsRows(hud);
         var selection = layout.Elements.OfType<MenuPanelHUD>().First(e => e.TargetName == "settings_selection");
-        selection.X = x + 10; selection.Y = 38 + hud.Selection * 13; selection.Width = width - 20; selection.Height = 13;
+        selection.X = x + (native ? 16 : 10); selection.Y = 38 + hud.Selection * 13; selection.Width = width - (native ? 32 : 20); selection.Height = 13;
         selection.Color = new Color(49,78,111,255).ToAbgr();
         string heading = hud.Section switch { 1 => "Controls", 2 => "Graphics", 3 => "Sound", 4 => "Keyboard", 5 => "Controller", _ => "Settings" };
-        string footer = hud.CaptureAction >= 0 ? (hud.CaptureGamepad ? "Press a controller button. Esc: cancel" : "Press a key. Esc: cancel") :
-            hud.Notice.Length > 0 ? hud.Notice : "Up/Down: select   Shot/Jump: choose   L: back";
+        string footer = hud.CaptureAction >= 0 ? (hud.CaptureGamepad ? "Press button. Esc: cancel" : "Press key. Esc: cancel") :
+            hud.Notice.Length > 0 ? hud.Notice : native ? "Shot/Jump: OK   L: back" : "Up/Down: select   Shot/Jump: choose   L: back";
         var labels = layout.Elements.OfType<MenuTextHUD>().ToArray();
         for (int i = 0; i < labels.Length; i++)
         {
             labels[i].Visible = i <= rows.Length + 1;
-            labels[i].X = x + 14; labels[i].Width = width - 28; labels[i].Height = 14;
-            labels[i].Y = i == 0 ? 12 : i <= rows.Length ? 38 + (i - 1) * 13 : height - 23;
+            labels[i].X = x + (native ? 24 : 14); labels[i].Width = width - (native ? 48 : 28); labels[i].Height = 14;
+            labels[i].Y = i == 0 ? (native ? 20 : 12) : i <= rows.Length ? 40 + (i - 1) * 13 : height - 23;
             labels[i].Text = i == 0 ? heading : i <= rows.Length ? rows[i - 1] : footer;
+            if (labels[i] is ProfileSettingsTextHUD styled) styled.Selected = i == 0 || i == hud.Selection + 1;
         }
     }
     private float SettingsSlideFraction => SettingsHUD?.Slide / 115f ?? 0;

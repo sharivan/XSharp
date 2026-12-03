@@ -5,6 +5,21 @@ namespace XSharp.ConsoleTests;
 
 public sealed class ConsoleTests
 {
+    [Fact]
+    public void RemovingAJoystickOverrideReleasesItsHeldCommandAndLeavesKeyboardBindsIntact()
+    {
+        var c = new DeveloperConsole();
+        var calls = new List<string>();
+        c.Register(new ConCommand("+attack", "", _ => calls.Add("down")));
+        c.Register(new ConCommand("-attack", "", _ => calls.Add("up")));
+        c.SetBinding("v", "+attack"); c.SetBinding("JOY1", "+attack");
+        c.KeyState("joy1", true); c.Flush();
+        c.RemoveBinding("JOY1"); c.Flush();
+        Assert.Equal(new[] { "down", "up" }, calls);
+        Assert.False(c.Bindings.ContainsKey("joy1"));
+        Assert.Equal("+attack", c.Bindings["v"]);
+        Assert.DoesNotContain("joy1", c.ExportConfig());
+    }
     private static void Run(DeveloperConsole c, string text)
     {
         c.Enqueue(text);

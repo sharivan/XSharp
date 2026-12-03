@@ -11,6 +11,7 @@ public sealed record GamepadLayout(string Name, int Shot, int Jump, int Dash, in
     public static GamepadLayout PlayStation { get; } = new("playstation", 0, 1, 2, 4, 5, 9);
     public static GamepadLayout DualShock3 { get; } = new("ds3", 15, 14, 13, 10, 11, 3, 4, 5, 6, 7);
     public static GamepadLayout Legacy14 { get; } = new("legacy14", 0, 1, 2, 4, 5, 7);
+    public static GamepadLayout Legacy { get; } = new("legacy", 2, 0, 1, 4, 5, 7);
 
     public static GamepadLayout Resolve(string requested, JoystickDevice device, int buttons, bool hasPov = false)
     {
@@ -33,7 +34,7 @@ public sealed record GamepadLayout(string Name, int Shot, int Jump, int Dash, in
         if (sony || name.Contains("DualSense", StringComparison.OrdinalIgnoreCase) ||
             name.Contains("DualShock", StringComparison.OrdinalIgnoreCase) || name.Contains("Wireless Controller", StringComparison.OrdinalIgnoreCase))
             return PlayStation;
-        return buttons == 14 ? Legacy14 : Xbox;
+        return buttons == 14 ? Legacy14 : Legacy;
     }
 
     public int Button(Keys action) => action switch
@@ -45,6 +46,7 @@ public sealed record GamepadLayout(string Name, int Shot, int Jump, int Dash, in
     public string ButtonLabel(int button)
     {
         if (button < 0) return "Unbound";
+        if (Name is "legacy" or "legacy14") return "Button " + (button + 1);
         if (button == Shot) return Name == "xbox" ? "X" : "Square";
         if (button == Jump) return Name == "xbox" ? "A" : "Cross";
         if (button == Dash) return Name == "xbox" ? "B" : "Circle";

@@ -65,10 +65,37 @@ public sealed class GamepadSettingsTests
         c.Variables["joy_pause"].Set("-2");
         Assert.Equal(8, engine.GamepadButton(Keys.SHOT, GamepadLayout.PlayStation.Shot));
         Assert.Equal(8, engine.GamepadButton(Keys.SHOT, GamepadLayout.Xbox.Shot));
-        Assert.Equal(-2, engine.GamepadButton(Keys.START, 9));
-        Assert.Contains("joy_shot", c.ExportConfig());
-        Assert.Contains("joy_pause", c.ExportConfig());
+        Assert.Equal(-2, engine.GamepadButton(Keys.START, engine.CurrentGamepadLayout.Pause));
+        Assert.Contains("joy9", c.ExportConfig());
+        Assert.Contains("joy8", c.ExportConfig());
+        Assert.DoesNotContain("joy_shot", c.ExportConfig());
         Assert.Throws<ArgumentException>(() => c.Variables["joy_layout"].Set("invalid"));
         Assert.Equal("auto", c.Variables["joy_layout"].String);
+    }
+    [Fact]
+    public void RawJoystickBindsShareConsoleCommandsAndSurviveExportWithoutRunningTheDefaultActionToo()
+    {
+        var engine = new Mock<BaseEngine> { CallBase = true }.Object;
+        engine.ConsoleAutoConfig = false;
+        var pad = new Pad();
+        typeof(BaseEngine).GetField("joystick", BindingFlags.Instance | BindingFlags.NonPublic)!.SetValue(engine, pad);
+        engine.Console.SetBinding("joy1", "+attack");
+        pad.Buttons[0] = true;
+        Assert.Equal(Keys.SHOT, engine.ReadConfiguredGamepad()); // Legacy JOY1 jump is overridden.
+        typeof(BaseEngine).GetField("consolePressedButtons", BindingFlags.Instance | BindingFlags.NonPublic)!.SetValue(engine, Keys.NONE);
+        pad.Buttons[0] = false;
+        Assert.Equal(Keys.NONE, engine.ReadConfiguredGamepad());
+        engine.Console.SetBinding("joy1", "+attack; +jump");
+        pad.Buttons[0] = true;
+        Assert.Equal(Keys.SHOT | Keys.JUMP, engine.ReadConfiguredGamepad());
+        string config = engine.Console.ExportConfig();
+        var restored = new Mock<BaseEngine> { CallBase = true }.Object;
+        restored.ConsoleAutoConfig = false;
+        restored.Console.Enqueue(config); restored.Console.Flush();
+        Assert.Equal("+attack; +jump", restored.Console.Bindings["joy1"]);
+        Assert.Equal("+attack", restored.Console.Bindings["v"]);
+        restored.Console.Enqueue("unbind joy1"); restored.Console.Flush();
+        typeof(BaseEngine).GetField("joystick", BindingFlags.Instance | BindingFlags.NonPublic)!.SetValue(restored, pad);
+        Assert.Equal(Keys.NONE, restored.ReadConfiguredGamepad());
     }
 }
