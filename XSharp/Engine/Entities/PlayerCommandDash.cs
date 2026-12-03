@@ -55,7 +55,7 @@ public partial class Player
             commandDashActive = false;
             commandDashUpward = false;
         }
-        bool enabled = !InputLocked && !NoClip && Engine.PlayerArmor.CanDash(Engine.PlayerArmorParts);
+        bool enabled = !InputLocked && !NoClip && Engine.CanPlayerDash;
         if (enabled && commandWallDashRemaining != 0)
             commandWallDashRemaining--;
         bool allowUp = Engine.PlayerProfile.SourceGame == OriginalGame.X3 || Engine.PlayerArmorEquipment.Legs?.Game == OriginalGame.X3;
@@ -64,7 +64,7 @@ public partial class Player
 
     private bool TryStartCommandDash(Keys request)
     {
-        if (!Engine.PlayerArmor.CanDash(Engine.PlayerArmorParts) || spawning || teleporting || TakingDamage || Dying ||
+        if (!Engine.CanPlayerDash || spawning || teleporting || TakingDamage || Dying ||
             OnLadder || WallJumping || WallSliding || CrossingBossDoor || ScriptedWalking ||
             ForcedState != PlayerState.NONE || MountedVehicle != null || IsCaptured || GigaCrushing || nativeArmFiring?.Active == true)
             return false;

@@ -20,6 +20,8 @@ public record ArmorProfile
         get; init;
     }
     public int BodyDamagePercent { get; init; } = 100;
+    /// <summary>Optional source restriction for strict game hosts; null allows mixed boots.</summary>
+    public OriginalGame? RequiredDashLegsGame { get; init; }
     /// <summary>Native profiles can explicitly opt into a custom percentage policy in an asset.</summary>
     public bool UseSourceDamageRules { get; init; } = true;
     public string BodyPaletteName
@@ -29,8 +31,12 @@ public record ArmorProfile
 
     public bool CanDash(ArmorParts parts)
     {
-        return !DashRequiresLegs || parts.HasFlag(ArmorParts.Legs);
+        return CanDash(parts, null);
     }
+
+    public bool CanDash(ArmorParts parts, ArmorLoadout equipment) =>
+        (!DashRequiresLegs || parts.HasFlag(ArmorParts.Legs)) &&
+        (RequiredDashLegsGame is not { } game || equipment?.Legs?.Game == game);
 
     /// <summary>X2/X3 double stored ladder speed when arms and boots are present.
     /// Mixed equipment combines parts that both provide that capability; X1
@@ -49,7 +55,8 @@ public record ArmorProfile
 
     public void Validate()
     {
-        if (BodyDamagePercent is < 0 or > 100 ||
+        if (RequiredDashLegsGame.HasValue && !Enum.IsDefined(RequiredDashLegsGame.Value) ||
+            BodyDamagePercent is < 0 or > 100 ||
             BodyPaletteName != null && string.IsNullOrWhiteSpace(BodyPaletteName))
             throw new ArgumentException("Invalid armor profile.");
     }

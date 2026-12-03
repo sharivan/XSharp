@@ -716,12 +716,12 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
     public bool PressedJump => !InputLocked && (!WasPressingJump && PressingJump || ForcedPressedKeys.HasFlag(Keys.JUMP));
 
     public bool PressingDash => !InputLocked && (commandDashActive ? HoldingCommandDash : Keys.HasFlag(Keys.DASH)) &&
-        (NoClip || Engine.PlayerArmor.CanDash(Engine.PlayerArmorParts));
+        (NoClip || Engine.CanPlayerDash);
 
     public bool WasPressingDash => !InputLocked && (LastKeys.HasFlag(Keys.DASH) || commandDashWasHeld) &&
-        (NoClip || Engine.PlayerArmor.CanDash(Engine.PlayerArmorParts));
+        (NoClip || Engine.CanPlayerDash);
 
-    public bool PressedDash => !InputLocked && (NoClip || Engine.PlayerArmor.CanDash(Engine.PlayerArmorParts)) &&
+    public bool PressedDash => !InputLocked && (NoClip || Engine.CanPlayerDash) &&
         (!LastKeys.HasFlag(Keys.DASH) && Keys.HasFlag(Keys.DASH) || commandDashStarted || ForcedPressedKeys.HasFlag(Keys.DASH));
 
     private Keys ForcedPressedKeys => Engine?.GetForcedPlayerPresses(this) ?? Keys.NONE;

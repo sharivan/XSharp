@@ -219,3 +219,32 @@ content directory to reuse its audio assets.
 ```powershell
 dotnet run --project tests/XSharp.LevelSmoke -c Release -- XSharp.LevelSandbox/Assets/Levels/X1/00.xlevel 0 --campaign --sub-tank --content-root=XSharp.LevelSandbox/bin/Release/net9.0-windows7.0
 ```
+
+## Strict X1 hosts
+
+`PlayerProfile.X1Strict` (`x1-strict`) selects X1 physics/buster/common audio/menu
+and disables the engine's held-dash ground-jump extension. Its equipment policy
+requires X1 Legs specifically. The ordinary `x1` profile still allows mixed
+boots, as required by general fangame use. `BaseEngine.CanPlayerDash` is the
+source-aware admission used by both button and command dash.
+
+XSharpDemo selects the strict bundle and clears initial equipment after startup
+convar imports. Acquired parts persist through later checkpoint reloads. Its
+native Legs capsule unlocks dash through the normal equipment reward API.
+LevelSandbox selects this bundle for X1 maps before creating the player and
+precaching assets, including F8 level changes. Configured test equipment is
+retained; X2/X3 boots do not unlock strict X1 dash. Leaving an X1 startup for
+another game uses that game's bundle; returning from X1 to a non-X1 startup
+restores the startup overrides. No per-frame profile/asset loading is performed.
+
+Armor assets may set `requiredDashLegsGame` to `X1`, `X2` or `X3`; omission retains
+the unrestricted mixed-source policy. Hosts can use `LevelLoading` to apply
+configuration after old entities unload and before new entities/assets exist.
+
+Validation on2026-12-03:6,019 engine tests passed,34 existing skips; Demo and
+Sandbox build without warnings/errors. The muted DX9 strict-demo smoke completes
+both ordinary Arms/Legs capsule fixtures in2,588 updates with four binary
+restorations. It verifies empty startup, X1 buster/physics, rejection of unarmored
+and foreign-boot dash, and an actual dash after the Legs reward. This checks
+profile selection/admission and capsule integration; it does not claim that all
+existing X1 movement/collision has received a new original-ROM parity audit.

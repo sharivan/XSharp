@@ -264,6 +264,8 @@ public abstract partial class BaseEngine
         profile = profile with
         {
             DashRequiresLegs = root.TryGetProperty("dashRequiresLegs", out var requiresLegs) ? requiresLegs.GetBoolean() : profile.DashRequiresLegs,
+            RequiredDashLegsGame = root.TryGetProperty("requiredDashLegsGame", out var legsGame)
+                ? Enum.Parse<OriginalGame>(legsGame.GetString(), ignoreCase: true) : profile.RequiredDashLegsGame,
             BodyDamagePercent = root.TryGetProperty("bodyDamagePercent", out var damage) ? damage.GetInt32() : profile.BodyDamagePercent,
             UseSourceDamageRules = !root.TryGetProperty("bodyDamagePercent", out _),
             BodyPaletteName = root.TryGetProperty("bodyPaletteName", out var palette) ? palette.GetString() : profile.BodyPaletteName

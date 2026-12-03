@@ -14,6 +14,9 @@ public abstract partial class BaseEngine
 {
     private int assetPrecacheScopes;
     private readonly HashSet<Type> preparedEntityAssets = new();
+    /// <summary>Host configuration hook after old entities unload and before new
+    /// player/assets are created. CurrentGame identifies the incoming level.</summary>
+    public event Action<BaseEngine> LevelLoading;
 
     /// <summary>True after the level's assets are ready. Gameplay must only use cached assets.</summary>
     public bool LevelAssetsPrecached

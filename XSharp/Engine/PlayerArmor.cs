@@ -22,6 +22,7 @@ public abstract partial class BaseEngine
     } = ArmorProfile.Default;
 
     public ArmorParts PlayerArmorParts => GameManager?.Context.Armor ?? ArmorParts.None;
+    public bool CanPlayerDash => PlayerArmor.CanDash(PlayerArmorParts, PlayerArmorEquipment);
     public ArmorLoadout PlayerArmorEquipment => GameManager?.Context.ArmorEquipment ??
         ArmorLoadout.FromParts(PlayerArmorParts, PlayerArmor.SourceGame ?? PlayerProfile.SourceGame ?? OriginalGame.X2);
 

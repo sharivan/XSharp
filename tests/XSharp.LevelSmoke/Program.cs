@@ -44,7 +44,7 @@ internal static class Program
                 PrepareX1CapsuleHologram = args.Contains("--x1-capsule-hologram") || args.Contains("--x1-capsule-dialogue"),
                 PrepareX1CapsuleDialogue = args.Contains("--x1-capsule-dialogue"),
                 PrepareX1CapsulePlayer = args.Contains("--x1-capsule-player") || args.Contains("--x1-capsule-particle") || args.Contains("--x1-capsule-acquisition"),
-                PrepareX1CapsuleWorld = args.Contains("--x1-capsule-world"),
+                PrepareX1CapsuleWorld = args.Contains("--x1-capsule-world") || args.Contains("--demo-strict-x1"),
                 PrepareDialogue = args.Contains("--dialogue") || args.Contains("--capsule-custom-dialogue"),
                 PrepareX2CapsuleDialogue = args.Contains("--x2-capsule-dialogue"),
                 PrepareCapsuleHologram = args.Contains("--capsule-hologram") || args.Contains("--capsule-dialogue"),
@@ -111,6 +111,8 @@ internal static class Program
 
                 if (level.PrepareSubTanks)
                     host.PauseMenu = host.LoadPauseMenuAsset("Profiles/Custom/pause-menu.json");
+                if (args.Contains("--demo-strict-x1"))
+                    XSharp.Demo.PenguinDemoConfiguration.ConfigurePlayer(host);
                 if (pauseEquipment && !packagedEquipment)
                 {
                     host.PauseMenu = host.LoadPauseMenuAsset("Profiles/Custom/pause-menu.json");
@@ -139,6 +141,8 @@ internal static class Program
                 BaseEngine.RunSingleFrame();
             if (!engine.Player.Alive)
                 throw new InvalidOperationException("The player did not survive normal level startup.");
+            if (args.Contains("--demo-strict-x1"))
+                return StrictX1DemoSmoke.Run(engine, keys => ((ScriptedLevelEngine)engine).Input = keys);
             if (args.Contains("--sigma-fortress-collision"))
                 return SigmaFortressCollisionSmoke.Run(engine, keys => ((ScriptedLevelEngine)engine).Input = keys, file,
                     args.Contains("--sigma-cycle-levels"), args.Contains("--sigma-force-gc"));

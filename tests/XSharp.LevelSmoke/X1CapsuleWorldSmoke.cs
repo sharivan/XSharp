@@ -37,7 +37,7 @@ internal static class X1CapsuleWorldSmoke
             scope = "Native map startup/proximity; Chameleon room defeat gate and rising debris presentation remain pending." }));
         return 0;
     }
-    internal static int Run(BaseEngine engine, Action<Keys> input, bool customDialogue = false)
+    internal static int Run(BaseEngine engine, Action<Keys> input, bool customDialogue = false, Action<ArmorParts>? afterReward = null)
     {
         void Mute()
         { for (int i = 0; i < 8; i++) if (engine.GetSoundChannelByIndex(i) is NAudioSoundChannel channel) channel.Muted = true; }
@@ -100,6 +100,7 @@ internal static class X1CapsuleWorldSmoke
             Require(engine.PlayerArmorParts == capsule.Part && !player.InputLocked && !player.Invincible && player.GodMode,
                 "X1 world capsule lost its marker reward or restored the wrong player flags.");
             Require(engine.CameraConstraintsBox == bounds, "X1 acquisition changed restored camera constraints.");
+            afterReward?.Invoke(capsule.Part);
             capsule.Kill(); custom?.Kill(); Tick();
             var owned = engine.Entities.Create<ArmorCapsule>(new { Origin = origin, Game = XSharp.Engine.Content.OriginalGame.X1, Part = sequence }).Target;
             owned.Spawn(); Tick();

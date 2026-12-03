@@ -11,6 +11,7 @@ public abstract record PlayerProfile
 {
     public static PlayerProfile Custom { get; } = new CustomPlayerProfile();
     public static PlayerProfile X1 { get; } = new MegaManXPlayerProfile();
+    public static PlayerProfile X1Strict { get; } = new StrictMegaManXPlayerProfile();
     public static PlayerProfile X2 { get; } = new MegaManX2PlayerProfile();
     public static PlayerProfile X3 { get; } = new MegaManX3PlayerProfile();
     public string Name { get; init; } = "custom";
@@ -52,6 +53,7 @@ public abstract record PlayerProfile
         {
             null or "" or "custom" => Custom,
             "x1" => X1,
+            "x1-strict" => X1Strict,
             "x2" => X2,
             "x3" => X3,
             _ => throw new ArgumentException($"Unknown player profile '{name}'.", nameof(name))
@@ -60,7 +62,7 @@ public abstract record PlayerProfile
 }
 [Serializable] public record CustomPlayerProfile : PlayerProfile;
 [Serializable]
-public sealed record MegaManXPlayerProfile : PlayerProfile
+public record MegaManXPlayerProfile : PlayerProfile
 {
     public override PauseMenuProfile PauseMenu => PauseMenuProfile.X1;
     public MegaManXPlayerProfile()
@@ -70,6 +72,16 @@ public sealed record MegaManXPlayerProfile : PlayerProfile
         Physics = PlayerPhysicsProfile.MegaManX;
         Buster = BusterProfile.X1;
         Audio = CommonAudioProfile.X1;
+    }
+}
+[Serializable]
+public sealed record StrictMegaManXPlayerProfile : MegaManXPlayerProfile
+{
+    public override ArmorProfile Armor => ArmorProfile.X1 with { RequiredDashLegsGame = OriginalGame.X1 };
+    public StrictMegaManXPlayerProfile()
+    {
+        Name = "x1-strict";
+        Physics = PlayerPhysicsProfile.MegaManX with { AllowHeldDashGroundJumps = false };
     }
 }
 [Serializable]

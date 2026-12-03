@@ -9,6 +9,7 @@
     <Compile Include="../../XSharp.LevelSandbox/LevelSelectionDialog*.cs" Link="Sandbox/%(Filename)%(Extension)" />
     <Compile Include="../../XSharp.LevelSandbox/SandboxLevelCatalog.cs" Link="Sandbox/SandboxLevelCatalog.cs" />
     <Compile Include="../../XSharp.LevelSandbox/SandboxLevelSelector.cs" Link="Sandbox/SandboxLevelSelector.cs" />
+    <Compile Include="../../XSharp.LevelSandbox/SandboxPlayerProfiles.cs" Link="Sandbox/SandboxPlayerProfiles.cs" />
   </ItemGroup>
   <ItemGroup>
     <None Include="../../docs/enemies/native/captures/amenhopper-terrain-service-tiles.csv" Link="Fixtures/AmenhopperTerrain.csv" CopyToOutputDirectory="PreserveNewest" />

@@ -14,6 +14,34 @@ namespace XSharp.Tests;
 
 public sealed class ArmorEquipmentTests
 {
+    [Fact]
+    public void StrictX1ProfileRequiresX1BootsAndCapsuleAcquisitionUnlocksDash()
+    {
+        var (engine, manager) = Host();
+        engine.PlayerProfile = PlayerProfile.X1Strict;
+        Assert.Equal(PlayerPhysicsProfile.MegaManX with { AllowHeldDashGroundJumps = false }, engine.PlayerPhysics);
+        Assert.Equal(BusterProfile.X1, engine.PlayerBuster);
+        Assert.False(engine.CanPlayerDash);
+        foreach (var game in new[] { OriginalGame.X2, OriginalGame.X3 })
+        {
+            engine.EquipArmor(ArmorParts.Legs, new(game));
+            Assert.False(engine.CanPlayerDash);
+        }
+        engine.EquipArmor(ArmorLoadout.Empty);
+        Assert.True(engine.TryAcquireArmorCapsule(OriginalGame.X1, ArmorParts.Legs));
+        Assert.True(engine.CanPlayerDash);
+        string acquired = manager.CaptureState();
+        engine.EquipArmor(ArmorLoadout.Empty);
+        Assert.False(engine.CanPlayerDash);
+        manager.RestoreState(acquired);
+        Assert.True(engine.CanPlayerDash);
+        using var bytes = new MemoryStream();
+        using var serializer = new EngineBinarySerializer(bytes);
+        serializer.WriteValue(typeof(PlayerProfile), engine.PlayerProfile);
+        bytes.Position = 0;
+        Assert.IsType<StrictMegaManXPlayerProfile>(serializer.ReadValue(typeof(PlayerProfile)));
+    }
+
     private static (BaseEngine Engine, DemoGameManager Manager) Host()
     {
         var engine = new Mock<BaseEngine>().Object;
