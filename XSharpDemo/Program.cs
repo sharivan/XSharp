@@ -94,6 +94,9 @@ internal static class Program
             };
             Action<BaseEngine> configure = engine =>
             {
+#if LEVEL_SANDBOX
+                engine.ConsoleCheatsByDefault = true;
+#endif
                 foreach (string package in assetPackages)
                     engine.RegisterAssetAssembly(System.Reflection.Assembly.LoadFrom(package));
                 if (playerProfileAsset != null)

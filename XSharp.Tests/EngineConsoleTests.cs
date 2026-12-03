@@ -116,6 +116,106 @@ public partial class LadderGapPhysicsTests
     }
 
     [Fact]
+    public void GodConvarAndToggleFollowTheLivePlayerAndAlwaysReportTheResult()
+    {
+        var player = CapturePlayer();
+        Set("player", engine.Entities.GetReferenceTo<XSharp.Engine.Entities.Player>(player));
+        var c = ConsoleForTest();
+        Execute(c, "sv_cheats 1; sv_god 1");
+        Assert.True(c.Variables["sv_god"].Bool);
+
+        // Gameplay can end invincibility without issuing a console command.
+        player.Invincible = false;
+        Assert.False(c.Variables["sv_god"].Bool);
+        Execute(c, "sv_god");
+        Assert.Contains(c.Lines, line => line.Text.Contains("\"sv_god\" = \"0\""));
+        Execute(c, "god");
+        Assert.True(player.Invincible);
+        Assert.Equal("God mode enabled.", c.Lines.Last().Text);
+        Execute(c, "god");
+        Assert.False(player.Invincible);
+        Assert.Equal("God mode disabled.", c.Lines.Last().Text);
+
+        // The converse also applies: external invincibility must toggle off.
+        player.MakeInvincible();
+        Assert.True(c.Variables["sv_god"].Bool);
+        Execute(c, "god");
+        Assert.False(player.Invincible);
+        Assert.Equal("God mode disabled.", c.Lines.Last().Text);
+    }
+
+    [Fact]
+    public void GodSettingSurvivesPlayerReplacementAndCheatResetStillClearsIt()
+    {
+        var c = ConsoleForTest();
+        Execute(c, "sv_cheats 1; god");
+        Assert.True(c.Variables["sv_god"].Bool);
+        Assert.Equal("God mode enabled.", c.Lines.Last().Text);
+        var player = CapturePlayer();
+        Set("player", engine.Entities.GetReferenceTo<XSharp.Engine.Entities.Player>(player));
+        typeof(BaseEngine).GetMethod("ApplyPlayerConsoleSettings", BindingFlags.NonPublic | BindingFlags.Instance)!.Invoke(engine, null);
+        Assert.True(player.Invincible);
+        Assert.True(c.Variables["sv_god"].Bool);
+        Execute(c, "sv_cheats 0");
+        Assert.False(player.Invincible);
+        Assert.False(c.Variables["sv_god"].Bool);
+        Execute(c, "god");
+        Assert.DoesNotContain(c.Lines.Last().Text, "enabled");
+        Assert.Equal(ConsoleLineKind.Error, c.Lines.Last().Kind);
+    }
+
+    [Fact]
+    public void NoclipShortcutRequiresCheatsAndDisablingCheatsAlsoEndsNoclip()
+    {
+        var player = CapturePlayer();
+        Set("player", engine.Entities.GetReferenceTo<XSharp.Engine.Entities.Player>(player));
+        var c = ConsoleForTest();
+        var keyboard = new Mock<IKeyboard>();
+        ConsoleKeyboard state = new([Key.N]);
+        keyboard.Setup(k => k.GetCurrentState()).Returns(() => state);
+        Set("keyboard", keyboard.Object);
+        Mock.Get(engine).Setup(e => e.IsFocused()).Returns(true);
+        var handle = typeof(BaseEngine).GetMethod("HandleInput", BindingFlags.Instance | BindingFlags.NonPublic)!;
+        void Poll(params Key[] keys) { state = new(keys); handle.Invoke(engine, [false]); }
+
+        Poll(Key.N);
+        Assert.False(player.NoClip);
+        Poll();
+        Execute(c, "sv_cheats 1");
+        Poll(Key.N);
+        Assert.True(player.NoClip);
+        Assert.True(c.Variables["sv_noclip"].Bool);
+        Poll(Key.N);
+        Assert.True(player.NoClip); // Holding the shortcut does not toggle twice.
+        Poll();
+        Poll(Key.N);
+        Assert.False(player.NoClip);
+        Poll();
+        Poll(Key.N);
+        Assert.True(player.NoClip);
+        Execute(c, "sv_cheats 0");
+        Assert.False(player.NoClip);
+        Poll();
+        Poll(Key.N);
+        Assert.False(player.NoClip);
+    }
+
+    [Theory]
+    [InlineData(false, "0")]
+    [InlineData(true, "1")]
+    public void ConsoleCheatDefaultsBelongToTheHostAndRemainUserConfigurable(bool enabled, string initial)
+    {
+        engine.ConsoleCheatsByDefault = enabled;
+        var c = ConsoleForTest();
+        Assert.Equal(initial, c.Variables["sv_cheats"].DefaultValue);
+        Assert.Equal(enabled, c.Cheats);
+        Execute(c, enabled ? "sv_cheats 0" : "sv_cheats 1");
+        Assert.Equal(!enabled, c.Cheats);
+        Execute(c, "cvar_reset sv_cheats");
+        Assert.Equal(enabled, c.Cheats);
+    }
+
+    [Fact]
     public void ConsoleEntityIoUsesOnlyDeclaredInputsAndSupportsTargetGroupsAndScalarArguments()
     {
         ConsoleForTest();

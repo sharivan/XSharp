@@ -42,9 +42,18 @@ inspect
 wait 30; echo ready
 ```
 
-`sv_cheats` defaults to 0. Cheat-protected commands/variables reject changes
+`sv_cheats` defaults to 1 in LevelSandbox and 0 in XSharpDemo. Hosts can set
+`BaseEngine.ConsoleCheatsByDefault` before first accessing the console.
+The N noclip shortcut also requires cheats and uses the console command path.
+Cheat-protected commands/variables reject changes
 until enabled; disabling cheats resets cheat convars. Readonly variables remain
 queries. Numeric values must be finite and are clamped to declared bounds.
+
+`sv_noclip` reports the current player's noclip state; `noclip` toggles it.
+`sv_god` reports the current player's invincibility, including changes made by
+gameplay rather than the console. `god` toggles that live value and prints
+`God mode enabled.` or `God mode disabled.`. Before a player exists, `sv_god`
+retains the requested setting for the next spawn.
 
 | Area | Commands / variables |
 | --- | --- |

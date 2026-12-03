@@ -75,14 +75,16 @@ public sealed class DeveloperConsole
     public event Action<string, bool>? CommandExecuted;
     public event Action? InputReset;
 
-    public DeveloperConsole()
+    public DeveloperConsole() : this(false) { }
+
+    public DeveloperConsole(bool cheatsByDefault)
     {
         Register(new ConVar("con_history_persist", "1", "Preserve submitted command history between sessions.",
             ConVarType.Boolean, ConFlags.Archive) { AffectsSimulation = false });
         var historySize = Register(new ConVar("con_history_size", "100", "Maximum submitted commands retained in history; 0 disables history.",
             ConVarType.Integer, ConFlags.Archive, 0, 10000) { AffectsSimulation = false });
         historySize.Changed += (_, _) => { TrimHistory(); HistoryChanged?.Invoke(); };
-        var cheats = Register(new ConVar("sv_cheats", "0", "Allow cheat-protected commands and variables.", ConVarType.Boolean));
+        var cheats = Register(new ConVar("sv_cheats", cheatsByDefault ? "1" : "0", "Allow cheat-protected commands and variables.", ConVarType.Boolean));
         cheats.Changed += (_, _) => { if (!Cheats) foreach (var v in variables.Values.Where(v => v.Flags.HasFlag(ConFlags.Cheat)).ToArray()) v.Set(v.DefaultValue, force: true); };
         RegisterBuiltins();
     }

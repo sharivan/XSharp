@@ -26,12 +26,14 @@ public abstract partial class BaseEngine
     public DeveloperConsole Console => developerConsole ??= CreateDeveloperConsole();
     public string ConsoleConfigDirectory { get; set; } = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "XSharp", "cfg");
     public bool ConsoleAutoConfig { get; set; } = true;
+    /// <summary>Host default for sv_cheats. Set before the console is first accessed.</summary>
+    public bool ConsoleCheatsByDefault { get; set; }
     private bool consoleInitialized;
     private bool consoleHistoryInitialized, consoleHistoryWarning, restoringConsolePreferences;
 
     private DeveloperConsole CreateDeveloperConsole()
     {
-        var c = new DeveloperConsole();
+        var c = new DeveloperConsole(ConsoleCheatsByDefault);
         void Var(string name, string initial, string help, ConVarType type = ConVarType.Boolean, ConFlags flags = ConFlags.None,
             Func<string> get = null, Action<string> set = null, double? min = null, double? max = null, string environment = null)
             => c.Register(new ConVar(name, initial, help, type, flags, min, max)
@@ -62,6 +64,7 @@ public abstract partial class BaseEngine
         Var("sv_noclip", "0", "Move the player through world geometry.", flags: ConFlags.Cheat,
             get: () => Player?.NoClip == true ? "1" : "0", set: s => { Player?.NoClip = B(s); });
         Var("sv_god", "0", "Make the player invincible.", flags: ConFlags.Cheat,
+            get: () => Player is { } player ? player.Invincible ? "1" : "0" : c.Variables["sv_god"].StoredValue,
             set: s => { Player?.Invincible = B(s); });
         Var("sv_gravity", F((double) PlayerPhysics.Gravity), "Player gravity in pixels/frame squared.", ConVarType.Float, ConFlags.Cheat,
             get: () => F((double) PlayerPhysics.Gravity), set: s => { PlayerPhysics = PlayerPhysics with { Gravity = DeveloperConsole.Number(s) }; Player?.ApplyConsolePhysics(PlayerPhysics); }, min: 0, max: 16);
@@ -89,7 +92,12 @@ public abstract partial class BaseEngine
         Cmd("setpos", "setpos <x> <y>", a => { a.Require(3, 3, "setpos <x> <y>"); RequirePlayer().Origin = Position(a[1], a[2]); }, true);
         Cmd("setvel", "setvel <x> <y>", a => { a.Require(3, 3, "setvel <x> <y>"); RequirePlayer().Velocity = Position(a[1], a[2]); }, true);
         Cmd("noclip", "Toggle player noclip.", _ => c.Enqueue("toggle sv_noclip", true), true, mutation: false);
-        Cmd("god", "Toggle player invulnerability.", _ => c.Enqueue("toggle sv_god", true), true, mutation: false);
+        Cmd("god", "Toggle player invulnerability.", _ =>
+        {
+            var god = c.Variables["sv_god"];
+            god.Set(god.Bool ? "0" : "1", c.Cheats);
+            c.Print(god.Bool ? "God mode enabled." : "God mode disabled.");
+        }, true);
         Cmd("pause", "Toggle game pause.", _ => TogglePauseGame());
         Cmd("host_framestep", "Advance one simulation frame while frame stepping.", _ => { frameAdvance = true; consoleStep = true; }, mutation: false);
         Cmd("host_frameadvance", "Toggle frame advance mode.", _ => frameAdvance = !frameAdvance, mutation: false);
@@ -442,7 +450,9 @@ public abstract partial class BaseEngine
     {
         if (developerConsole == null || !Console.Cheats || Player == null)
             return;
-        if (Console.Variables["sv_god"].Bool)
+        // Read the requested value before applying it to a newly spawned player.
+        // The live getter already refers to that player's initial spawn state.
+        if (Console.Variables["sv_god"].StoredValue == "1")
             Player.MakeInvincible();
         if (Console.Variables["sv_noclip"].StoredValue == "1")
             Player.NoClip = true;

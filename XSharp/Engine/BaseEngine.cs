@@ -1618,8 +1618,13 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
                 if (!wasPressingToggleNoClip)
                 {
                     wasPressingToggleNoClip = true;
-                    Player?.NoClip = !Player.NoClip;
-                    ShowInfoMessage($"No clip {(Player.NoClip ? "activated" : "deactivated")}.");
+                    if (Console.Cheats && Player != null)
+                    {
+                        // Use the same authorized, recordable path as the console command.
+                        Console.Enqueue("noclip", true);
+                        Console.Flush();
+                        ShowInfoMessage($"No clip {(Player.NoClip ? "activated" : "deactivated")}.");
+                    }
                 }
             }
             else
