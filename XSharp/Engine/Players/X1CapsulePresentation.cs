@@ -31,6 +31,10 @@ internal static class X1CapsulePresentation
         => CapsuleAtlasPresentation.Precache(engine, BodyName, BodyKey, 0x26, 14, game: "X1");
     internal static void PrecacheHologram(BaseEngine engine)
         => CapsuleAtlasPresentation.Precache(engine, HologramName, HologramKey, 0x9A, 11, game: "X1");
+    internal const string HadoukenHologramName = "ArmorCapsuleHadoukenHologramX1";
+    internal const string HadoukenHologramKey = "X1/Capsule/" + HadoukenHologramName;
+    internal static void PrecacheHadoukenHologram(BaseEngine engine)
+        => CapsuleAtlasPresentation.Precache(engine, HadoukenHologramName, HadoukenHologramKey, 0xAC, 11, game: "X1");
     internal static void ValidateBody(CapsuleAtlasMetadata atlas) => CapsuleAtlasPresentation.Validate(atlas, 0x26, 14, "X1");
     internal static void ValidateHologram(CapsuleAtlasMetadata atlas) => CapsuleAtlasPresentation.Validate(atlas, 0x9A, 11, "X1");
 }

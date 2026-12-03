@@ -11,13 +11,14 @@ public sealed class X1CapsulePresentationTests
     [Theory]
     [InlineData("ArmorCapsuleBodyX1", 0x26, 14)]
     [InlineData("ArmorCapsuleHologramX1", 0x9A, 11)]
+    [InlineData("ArmorCapsuleHadoukenHologramX1", 0xAC, 11)]
     public void NativeAtlasesHaveResolvedFramesWithinTheirPngAndPassPrecacheValidation(string name, int assembly, int count)
     {
         var atlas = JsonSerializer.Deserialize<CapsuleAtlasMetadata>(File.ReadAllText(Asset(name + ".json")))!;
         Assert.Equal(assembly, atlas.SpriteAssembly);
         Assert.Equal(count, atlas.Frames.Length);
         if (assembly == 0x26) X1CapsulePresentation.ValidateBody(atlas);
-        else X1CapsulePresentation.ValidateHologram(atlas);
+        else CapsuleAtlasPresentation.Validate(atlas, assembly, count, "X1");
         byte[] png = File.ReadAllBytes(Asset(name + ".png"));
         Assert.Equal(new byte[] { 137, 80, 78, 71, 13, 10, 26, 10 }, png[..8]);
         int width = BinaryPrimitives.ReadInt32BigEndian(png.AsSpan(16, 4));

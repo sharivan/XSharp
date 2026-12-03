@@ -3,7 +3,7 @@ using System.Text.Json;
 
 namespace XSharp.Tools.Enemies;
 
-/// <summary>Revision-pinned X1 capsule body and ordinary Dr. Light presentation.
+/// <summary>Revision-pinned X1 capsule body and ordinary/Hadouken Dr. Light presentation.
 /// Graphics IDs and animation assemblies are separate native fields; the OAM
 /// frames address the resident graphics at tile64, not the start of the cache.</summary>
 public static class X1CapsuleArtExporter
@@ -73,12 +73,16 @@ public static class X1CapsuleArtExporter
         foreach (var (name, actor, assembly, graphics, count) in new[]
         {
             ("ArmorCapsuleBodyX1", 0x4D, 0x26, 0x25, 14),
-            ("ArmorCapsuleHologramX1", 0x5C, 0x9A, 0x92, 11)
+            ("ArmorCapsuleHologramX1", 0x5C, 0x9A, 0x92, 11),
+            ("ArmorCapsuleHadoukenHologramX1", 0x5C, 0xAC, 0x9E, 11)
         })
         {
             int record = rom.Profile.Sprites + (actor - 1) * 2;
-            if (rom.Number(record) != assembly || rom.Number(record + 1) != graphics)
+            if (assembly != 0xAC && (rom.Number(record) != assembly || rom.Number(record + 1) != graphics))
                 throw new InvalidDataException("Unreviewed X1 capsule sprite record.");
+            // Stage3 overrides both fields in actor5C's initializer,88:A7AD.
+            if (assembly == 0xAC && !rom.Read(0x88A7AD, 8).SequenceEqual(new byte[] { 0xA9, 0x9E, 0x85, 0x10, 0xA9, 0xAC, 0x85, 0x16 }))
+                throw new InvalidDataException("Unreviewed Hadouken hologram binding.");
             var contexts = SpriteExtractor.ResourceContexts(rom)[graphics];
             if (!contexts.Any(c => c.PaletteBindingValid && c.PaletteIndex == 0x38))
                 throw new InvalidDataException("Missing X1 capsule scene palette binding.");
@@ -117,10 +121,12 @@ public static class X1CapsuleArtExporter
                 PaletteSha256 = Convert.ToHexString(SHA256.HashData(raw)),
                 Palette = colors.Select(c => new[] { (int)c.R, c.G, c.B, c.A }).ToArray(),
                 FrameTable = table, Frames = composed.Frames,
-                Fidelity = "Original OAM geometry, resident tile64 graphics and scene palette38. Ordinary body/NPC only; part overlays, particles, dialogue and scheduler integration are separate."
+                Fidelity = assembly == 0xAC
+                    ? "Hadouken stage3 Dr. Light: original OAM assemblyAC, graphics9E, resident tile64 and scene palette38. Dialogue and complete capsule scheduler integration are separate."
+                    : "Original OAM geometry, resident tile64 graphics and scene palette38. Ordinary body/NPC only; part overlays, particles, dialogue and scheduler integration are separate."
             }));
         }
-        // Validate both complete atlases before replacing any previous output.
+        // Validate all complete atlases before replacing any previous output.
         Directory.CreateDirectory(output);
         foreach (var (name, canvas, metadata) in prepared)
         {

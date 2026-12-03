@@ -41,6 +41,7 @@ internal static class Program
                 PrepareGroundSineFaller = args.Contains("--ground-sine-faller"),
                 PrepareCapsuleOverlay = args.Contains("--capsule-overlay"),
                 PrepareX1CapsuleOverlay = args.Contains("--x1-capsule-overlay"),
+                PrepareX1CapsuleHologram = args.Contains("--x1-capsule-hologram"),
                 PrepareCapsuleHologram = args.Contains("--capsule-hologram") || args.Contains("--capsule-dialogue"),
                 PrepareCapsuleDialogue = args.Contains("--capsule-dialogue"),
                 PrepareCapsuleParticle = args.Contains("--capsule-particle"),
@@ -65,7 +66,7 @@ internal static class Program
             {
                 host.ConsoleAutoConfig = false;
                 if(args.Contains("--player-techniques"))host.PlayerProfile=XSharp.Engine.Players.PlayerProfile.X3;
-                if(args.Contains("--x1-capsule-overlay"))host.PlayerProfile=XSharp.Engine.Players.PlayerProfile.X1;
+                if(args.Contains("--x1-capsule-overlay") || args.Contains("--x1-capsule-hologram"))host.PlayerProfile=XSharp.Engine.Players.PlayerProfile.X1;
                 if (args.Contains("--scripting"))
                     ScriptingSmoke.Configure(host);
                 if (args.Contains("--original-object-slots"))
@@ -208,6 +209,8 @@ internal static class Program
                 return PlayerTechniquesSmoke.Run(engine,keys=>((ScriptedLevelEngine)engine).Input=keys);
             if (args.Contains("--x1-capsule-overlay"))
                 return X1CapsuleOverlaySmoke.Run(engine, capturePath);
+            if (args.Contains("--x1-capsule-hologram"))
+                return X1CapsuleHologramSmoke.Run(engine, capturePath);
             if (args.Contains("--x1-arm-muzzle"))
                 return X1ArmMuzzleSmoke.Run(engine, keys => ((ScriptedLevelEngine) engine).Input = keys);
             if (args.Contains("--x2-item-tracer"))
@@ -1423,6 +1426,7 @@ internal static class Program
         }
         public bool PrepareCapsuleOverlay { get; init; }
         public bool PrepareX1CapsuleOverlay { get; init; }
+        public bool PrepareX1CapsuleHologram { get; init; }
         public bool PrepareCapsuleHologram { get; init; }
         public bool PrepareCapsuleDialogue { get; init; }
         public bool PrepareCapsuleParticle { get; init; }
@@ -1450,6 +1454,8 @@ internal static class Program
                 engine.PrecacheEntityAssets<XSharp.Engine.Entities.Effects.X3ArmorCapsuleOverlayEffect>();
             if (PrepareX1CapsuleOverlay)
                 engine.PrecacheEntityAssets<XSharp.Engine.Entities.Effects.X1ArmorCapsuleOverlayEffect>();
+            if (PrepareX1CapsuleHologram)
+                engine.PrecacheEntityAssets<XSharp.Engine.Entities.Effects.X1ArmorCapsuleHologramEffect>();
             if (PrepareCapsuleHologram)
                 engine.PrecacheEntityAssets<XSharp.Engine.Entities.Effects.X3ArmorCapsuleHologramEffect>();
             if (PrepareCapsuleDialogue)

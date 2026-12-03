@@ -1,0 +1,279 @@
+{
+  "schema": 1,
+  "romSha1": "449A00631208FBCC8D58209E66D0D488674B7FB1",
+  "dataBank": 134,
+  "spriteAssemblies": [
+    154,
+    172
+  ],
+  "graphicsIds": [
+    146,
+    158
+  ],
+  "table": "AFE342",
+  "animations": [
+    {
+      "selector": 0,
+      "entries": [
+        {
+          "address": "AFE34E",
+          "duration": 6,
+          "flags": 0,
+          "image": 6
+        },
+        {
+          "address": "AFE351",
+          "duration": 6,
+          "flags": 0,
+          "image": 5
+        },
+        {
+          "address": "AFE354",
+          "duration": 6,
+          "flags": 0,
+          "image": 4
+        },
+        {
+          "address": "AFE357",
+          "duration": 6,
+          "flags": 0,
+          "image": 3
+        },
+        {
+          "address": "AFE35A",
+          "duration": 6,
+          "flags": 0,
+          "image": 2
+        },
+        {
+          "address": "AFE35D",
+          "duration": 6,
+          "flags": 0,
+          "image": 1
+        },
+        {
+          "address": "AFE360",
+          "duration": 6,
+          "flags": 128,
+          "image": 1
+        }
+      ],
+      "loop": 6
+    },
+    {
+      "selector": 1,
+      "entries": [
+        {
+          "address": "AFE365",
+          "duration": 8,
+          "flags": 128,
+          "image": 0
+        }
+      ],
+      "loop": 0
+    },
+    {
+      "selector": 2,
+      "entries": [
+        {
+          "address": "AFE36A",
+          "duration": 8,
+          "flags": 0,
+          "image": 0
+        },
+        {
+          "address": "AFE36D",
+          "duration": 8,
+          "flags": 128,
+          "image": 7
+        }
+      ],
+      "loop": 0
+    },
+    {
+      "selector": 3,
+      "entries": [
+        {
+          "address": "AFE372",
+          "duration": 3,
+          "flags": 0,
+          "image": 8
+        },
+        {
+          "address": "AFE375",
+          "duration": 1,
+          "flags": 128,
+          "image": 9
+        }
+      ],
+      "loop": 0
+    },
+    {
+      "selector": 4,
+      "entries": [
+        {
+          "address": "AFE37A",
+          "duration": 3,
+          "flags": 0,
+          "image": 8
+        },
+        {
+          "address": "AFE37D",
+          "duration": 1,
+          "flags": 0,
+          "image": 9
+        },
+        {
+          "address": "AFE380",
+          "duration": 3,
+          "flags": 0,
+          "image": 8
+        },
+        {
+          "address": "AFE383",
+          "duration": 1,
+          "flags": 0,
+          "image": 9
+        },
+        {
+          "address": "AFE386",
+          "duration": 3,
+          "flags": 0,
+          "image": 10
+        },
+        {
+          "address": "AFE389",
+          "duration": 1,
+          "flags": 0,
+          "image": 9
+        },
+        {
+          "address": "AFE38C",
+          "duration": 3,
+          "flags": 0,
+          "image": 10
+        },
+        {
+          "address": "AFE38F",
+          "duration": 1,
+          "flags": 128,
+          "image": 9
+        }
+      ],
+      "loop": 0
+    },
+    {
+      "selector": 5,
+      "entries": [
+        {
+          "address": "AFE394",
+          "duration": 6,
+          "flags": 0,
+          "image": 1
+        },
+        {
+          "address": "AFE397",
+          "duration": 6,
+          "flags": 0,
+          "image": 2
+        },
+        {
+          "address": "AFE39A",
+          "duration": 6,
+          "flags": 0,
+          "image": 3
+        },
+        {
+          "address": "AFE39D",
+          "duration": 1,
+          "flags": 64,
+          "image": 4
+        },
+        {
+          "address": "AFE3A0",
+          "duration": 5,
+          "flags": 0,
+          "image": 4
+        },
+        {
+          "address": "AFE3A3",
+          "duration": 6,
+          "flags": 0,
+          "image": 5
+        },
+        {
+          "address": "AFE3A6",
+          "duration": 6,
+          "flags": 0,
+          "image": 6
+        },
+        {
+          "address": "AFE3A9",
+          "duration": 6,
+          "flags": 128,
+          "image": 6
+        }
+      ],
+      "loop": 7
+    }
+  ],
+  "blinkDurations": [
+    3,
+    1
+  ],
+  "messages": [
+    {
+      "stage": 2,
+      "message": 13,
+      "mirrorSourceFacing": false
+    },
+    {
+      "stage": 3,
+      "message": 25,
+      "mirrorSourceFacing": false
+    },
+    {
+      "stage": 4,
+      "message": 14,
+      "mirrorSourceFacing": true
+    },
+    {
+      "stage": 5,
+      "message": 12,
+      "mirrorSourceFacing": false
+    },
+    {
+      "stage": 8,
+      "message": 11,
+      "mirrorSourceFacing": false
+    }
+  ],
+  "source": [
+    {
+      "address": "88A793",
+      "bytes": "A6017C98A79EA7F8A74FA9227D8282A9928510AD7A1FC903D00EA99E8510A9AC8516AF9E837F8511A9208518A9048512A50BF005A90685026BA90385346435AD7A1FC904D006A51149408511A511294049408D110CA002A9F6227F8880C220A907B385316BA602FC21A8A50BD01CA535D00422B48082C634D00CA53549018535AABDE1D485345CCA8F845CB4808229A86CA8C0A810A9A603D009E603A90022078F846022EA8E84A50F102DA90285026403A90122078F84A9808D0000A9508D0200A9588D0400A9308D0600AE7A1FBDE3D48D0800224AF78360A603D01CAD3C1FF016A9AE22CD8880E603A90222078F84AD3D1F85364C53A960AD2C1F3007A9048502640360AD6000F01DAD3D1FC536F012A536D008A90122078F848006A90222078F8422EA8E84AD3D1F853660A603D011E603A010A9F5227F8880A90522078F846022EA8E84240F5006A9F1227F8880A50F1028A904850122FE9F84C220AF00F07F8D5E1EAF02F07F8D601EAF04F07F8D681EAF06F07F8D6E1EE22060A603D00EE603AD3D1F8536A90422078F8460AD3C1FD005A904850160AD3D1FC536F012A536D008A90322078F848006A90422078F8422EA8E84AD3D1F8536605C98838222218382D029FE0000A95C9D0A00A511293F9D1100A9019D0B00C221A9C0006D4D1E9D0500A93800186D501E9D0800E230",
+      "sha256": "E0697588881CD08A50E80FFE86B6E3F226D499B29FD5023F851D24455E005674"
+    },
+    {
+      "address": "86D4E1",
+      "bytes": "030100000D190E0C00000B",
+      "sha256": "8F22FB98513A172F7475866BE28FB4E6F4E227FEDA77AD7A33E1658FFFE4140E"
+    },
+    {
+      "address": "AFE342",
+      "bytes": "0C0023002800300038005200060006060005060004060003060002060001068001FDFF088000FDFF080000088007FAFF030008018009FAFF03000801000903000801000903000A01000903000A018009E8FF060001060002060003014004050004060005060006068006FDFF",
+      "sha256": "7064CB2AE5E3D1B2218B708080D62749F7D64D9E392B7AD4788DE2DEDD560738"
+    },
+    {
+      "address": "87CFEA",
+      "bytes": "22218382D01FFE0000A95C9D0A00A5119D11009E0B00C221A508690A009D0800A5059D0500E23060",
+      "sha256": "6C14501F0BB2036DE4EA9EF35F76521CDEC8DF4A94F7AC85B7AB47F7F8B6F199"
+    },
+    {
+      "address": "8088CD",
+      "bytes": "DA5A08E210A000E231AEA30B9D720B989D730BE8E88A291E8DA30B287AFA6B",
+      "sha256": "862B3D0FCAAE98330CBB62024B4226D6C11E43287D3699E76B00D1C9BC04A5D8"
+    }
+  ],
+  "scope": "World hologram and dialogue portrait only. Text-window signals are explicit inputs; complete capsule acquisition and original rendered parity are separate."
+}

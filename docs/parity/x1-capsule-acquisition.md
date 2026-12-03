@@ -108,8 +108,10 @@ python tools/parity/extract_x1_capsule_world.py --rom XSharp/Assets/ROMs/ShittyD
 
 `ArmorCapsuleBodyX1` uses assembly26, graphics25, fourteen frames.
 `ArmorCapsuleHologramX1` uses assembly9A, graphics92, eleven frames.
-Both address their resident graphics at tile64 and use scene palette38.
-The exporter validates every tile before writing either atlas and retains
+`ArmorCapsuleHadoukenHologramX1` uses assemblyAC, graphics9E, eleven frames,
+following the stage3 override at88:A7AD. All three address their resident
+graphics at tile64 and use scene palette38.
+The exporter validates every tile before writing the atlases and retains
 source/graphics/palette hashes and frame origins. The assets are embedded by
 the optional data-only X1 assembly. Shared atlas loading now validates each
 caller's game/assembly/count, while X3's existing validation interface remains
@@ -123,11 +125,66 @@ rectangles fit their PNGs. These are source/component and prepared-asset checks,
 not a claim of a completed rendered X1 capsule scene.
 
 **Integration still pending:** the placed X1 entity and regenerable level/editor
-binding; X1 compound-solid/contact host; native wait action, Dr. Light dialogue
-and its audio lifecycle; connecting the prepared reward overlays to that scene; beam
+binding; X1 compound-solid/contact host; native wait action, the text-window host
+and complete scene audio lifecycle; connecting the prepared hologram and reward overlays to that scene; beam
 particles/palette host, celebration, camera restoration and gameplay walkout.
 The existing X3 host is not used to fake these missing X1 scene systems, and
 ordinary X1 placements remain disabled until that scene is complete.
+
+### Actor5C world hologram and dialogue portrait
+
+`X1ArmorCapsuleHologramControl` ports88:A793..A983 independently of the renderer.
+The world mode initializes without drawing, materializes with animation0,
+requests the stage message on the terminal marker and holds animation1 until
+native1F3C reports an open window. It then requests voiceAE and exactly one
+portrait allocation. The body creates Light at integer capsule XY+(0,10);
+the portrait allocator uses camera top-left+(192,56). Allocation failure is not
+retried. The future scene host owns those positions, allocation and text window.
+
+During speech,1F2C bit7 controls completion;0060 gates world-mouth animation.
+A changed mouth uses the **previous**1F3D value to select closed/talking and
+advances the newly selected script in the same update. Held updates still sample
+the current mouth. The portrait instead starts animation4, ignores0060, never
+blinks and retires after1F3C clears. It draws its final pose once before removal.
+World visibility uses the old blink phase and then decrements the3/1 timer.
+The absolute D4E1/D4E3 operands address data bank86, not code bank88. Reading
+88:D4E1 would mistakenly treat executable bytes as the blink/message tables.
+
+World dematerialization starts animation5 with audio controlF5/10; its flag40
+requestsF1 and its terminal80 restores player/camera before deferred removal.
+World initialization requestsF6/02. These are audio controls, not SFX clips.
+Stage4 mirrors only the world hologram; the portrait does not inherit that flip.
+Stage3 uses the alternate Hadouken graphics for both modes, with facing supplied
+by the scene's graphics-cache flags. None of these updates grants a reward.
+
+The prepared effect exposes scene requests and an `IX1CapsuleDialogueSignals`
+source, uses only the optional X1 data package, and has no runtime ROM dependency.
+It owns a dedicated AE playback channel and the existing source-derived music
+fade control. The current AE clip has no extracted loop metadata: exact audio
+loop boundaries and SPC music-voice arbitration still require review. Repeating
+the prepared clip is not a claim of sample-exact original theme reproduction.
+
+```powershell
+python tools/parity/extract_x1_capsule_hologram.py --rom XSharp/Assets/ROMs/ShittyDash.mmx --check
+dotnet run --project EnemyExtractor -- --rom XSharp/Assets/ROMs/ShittyDash.mmx --x1-capsule-art --output XSharp.Assets.X1/Capsules
+```
+
+The regenerated [source receipt](x1-capsule-hologram-source.json) retains actor,
+allocator, audio-queue and script bytes plus hashes. Tests compare world speech
+selection against bounded execution of the original instructions, validate both
+atlases, exercise all five stage bindings in both modes and continue JSON/binary
+snapshots through every phase. The production smoke uses simulated text-window
+signals; it does not certify the native text renderer, complete capsule world
+sequence, player alignment or frame-for-frame original-game presentation.
+
+This milestone passes5717 core tests with34 existing skips and all79 extractor
+tests. The muted production DX9 smoke exercises ten stage/mode routes and749
+visible updates, including Hadouken art and binary state/callback continuation.
+Asset-cache counts remain unchanged and the host has no runtime ROM. All six
+regenerated capsule-art files are byte-identical; the source-script check passes.
+The Sandbox builds with no warnings/errors. The captured standalone hologram is
+visually inspectable, but its simulated dialogue and floating test placement are
+not a comparison of the complete original capsule scene.
 
 ### Actor4E upgrade overlays and Hadouken award
 
