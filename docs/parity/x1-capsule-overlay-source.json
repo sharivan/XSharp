@@ -1,0 +1,295 @@
+{
+  "schema": 1,
+  "romSha1": "449A00631208FBCC8D58209E66D0D488674B7FB1",
+  "bindings": [
+    {
+      "part": "Helmet",
+      "assembly": 30,
+      "graphics": 28,
+      "rawTable": "85B19C"
+    },
+    {
+      "part": "Arms",
+      "assembly": 130,
+      "graphics": 123,
+      "rawTable": "85B1ED"
+    },
+    {
+      "part": "Body",
+      "assembly": 61,
+      "graphics": 122,
+      "rawTable": "85B23E"
+    },
+    {
+      "part": "Legs",
+      "assembly": 53,
+      "graphics": 60,
+      "rawTable": "85B28F"
+    }
+  ],
+  "scripts": [
+    {
+      "selector": 0,
+      "entries": [
+        {
+          "address": "AFB119",
+          "duration": 1,
+          "flags": 0,
+          "image": 20
+        },
+        {
+          "address": "AFB11C",
+          "duration": 1,
+          "flags": 0,
+          "image": 21
+        },
+        {
+          "address": "AFB11F",
+          "duration": 1,
+          "flags": 0,
+          "image": 22
+        },
+        {
+          "address": "AFB122",
+          "duration": 1,
+          "flags": 0,
+          "image": 23
+        },
+        {
+          "address": "AFB125",
+          "duration": 1,
+          "flags": 0,
+          "image": 24
+        },
+        {
+          "address": "AFB128",
+          "duration": 1,
+          "flags": 0,
+          "image": 25
+        },
+        {
+          "address": "AFB12B",
+          "duration": 1,
+          "flags": 0,
+          "image": 19
+        },
+        {
+          "address": "AFB12E",
+          "duration": 1,
+          "flags": 0,
+          "image": 18
+        },
+        {
+          "address": "AFB131",
+          "duration": 1,
+          "flags": 0,
+          "image": 17
+        },
+        {
+          "address": "AFB134",
+          "duration": 1,
+          "flags": 0,
+          "image": 16
+        },
+        {
+          "address": "AFB137",
+          "duration": 1,
+          "flags": 0,
+          "image": 15
+        },
+        {
+          "address": "AFB13A",
+          "duration": 1,
+          "flags": 0,
+          "image": 14
+        },
+        {
+          "address": "AFB13D",
+          "duration": 1,
+          "flags": 0,
+          "image": 13
+        },
+        {
+          "address": "AFB140",
+          "duration": 1,
+          "flags": 0,
+          "image": 12
+        },
+        {
+          "address": "AFB143",
+          "duration": 1,
+          "flags": 0,
+          "image": 11
+        },
+        {
+          "address": "AFB146",
+          "duration": 2,
+          "flags": 0,
+          "image": 26
+        },
+        {
+          "address": "AFB149",
+          "duration": 2,
+          "flags": 0,
+          "image": 27
+        },
+        {
+          "address": "AFB14C",
+          "duration": 2,
+          "flags": 0,
+          "image": 28
+        },
+        {
+          "address": "AFB14F",
+          "duration": 2,
+          "flags": 0,
+          "image": 29
+        },
+        {
+          "address": "AFB152",
+          "duration": 2,
+          "flags": 0,
+          "image": 26
+        },
+        {
+          "address": "AFB155",
+          "duration": 2,
+          "flags": 0,
+          "image": 27
+        },
+        {
+          "address": "AFB158",
+          "duration": 2,
+          "flags": 0,
+          "image": 28
+        },
+        {
+          "address": "AFB15B",
+          "duration": 1,
+          "flags": 1,
+          "image": 7
+        },
+        {
+          "address": "AFB15E",
+          "duration": 3,
+          "flags": 0,
+          "image": 7
+        },
+        {
+          "address": "AFB161",
+          "duration": 4,
+          "flags": 0,
+          "image": 6
+        },
+        {
+          "address": "AFB164",
+          "duration": 4,
+          "flags": 0,
+          "image": 5
+        },
+        {
+          "address": "AFB167",
+          "duration": 4,
+          "flags": 0,
+          "image": 4
+        },
+        {
+          "address": "AFB16A",
+          "duration": 4,
+          "flags": 0,
+          "image": 3
+        },
+        {
+          "address": "AFB16D",
+          "duration": 4,
+          "flags": 0,
+          "image": 2
+        },
+        {
+          "address": "AFB170",
+          "duration": 4,
+          "flags": 0,
+          "image": 1
+        },
+        {
+          "address": "AFB173",
+          "duration": 6,
+          "flags": 0,
+          "image": 0
+        },
+        {
+          "address": "AFB176",
+          "duration": 2,
+          "flags": 64,
+          "image": 8
+        },
+        {
+          "address": "AFB179",
+          "duration": 2,
+          "flags": 0,
+          "image": 0
+        },
+        {
+          "address": "AFB17C",
+          "duration": 2,
+          "flags": 128,
+          "image": 0
+        }
+      ],
+      "loop": 33
+    },
+    {
+      "selector": 1,
+      "entries": [
+        {
+          "address": "AFB181",
+          "duration": 4,
+          "flags": 1,
+          "image": 9
+        },
+        {
+          "address": "AFB184",
+          "duration": 4,
+          "flags": 0,
+          "image": 0
+        },
+        {
+          "address": "AFB187",
+          "duration": 4,
+          "flags": 0,
+          "image": 10
+        },
+        {
+          "address": "AFB18A",
+          "duration": 4,
+          "flags": 128,
+          "image": 10
+        }
+      ],
+      "loop": 3
+    }
+  ],
+  "source": [
+    {
+      "address": "87D012",
+      "bytes": "A6017C17D01DD065D0B9D0A9028501A9208518A90285126426A50B0AAABDCDD38516A97C8510BDCED3AAADB90B29701F00837F85118534C221ADB00B69C0FF8508ADAD0B8505A50B29FF000AAABDC5D385316BA53485112082D0A50F4A9009A50B0AAABDCED3851022CA8F845CB48082A602D013E602A503D006A94422A28880A50322078F846022EA8E84A50F1004A9048501240F500FA90E1411A60BBDD5D30C991F4CBDD0605C988382A50B0AAA7CC4D0CCD0D2D0F1D005D1A9188DBE0B60AD7A1FC903D006A9800C7E1F60EE380C9C420C9C430C9C390CA95D8D480C60EE580C9C620CA9018D630C9C590CA95D8D680C60EE780C9C820CA9028D830C9C790CA95D8D880C",
+      "sha256": "D33D76F70E7C4C95E21954808AF3BF269D501A12A3E688438717CFD02C1774A5"
+    },
+    {
+      "address": "86D3C5",
+      "bytes": "9CB1EDB13EB28FB21E1C827B3D7A353C01020408",
+      "sha256": "6B06D99C383E70BF0BE021B6BC49741C3A52FBCBB9D118EFC86BB81971B4AD62"
+    },
+    {
+      "address": "AFB115",
+      "bytes": "04006C0001001401001501001601001701001801001901001301001201001101001001000F01000E01000D01000C01000B02001A02001B02001C02001D02001A02001B02001C010107030007040006040005040004040003040002040001060000024008020000028000FDFF04010904000004000A04800AFDFF",
+      "sha256": "6A0391F85D5662EFFBF748FFA1672DC6936EA96621877E05C25D637861A37F34"
+    },
+    {
+      "address": "848FCA",
+      "bytes": "08E230AF81A484CF299D84F003EE9D1FA51710EA297F8517F48586ABC230A51029FF000AAABF00807F8D0000A51729FF000AA818B1316531AAADA30029FF00A8E220BD0000F072E220A980990005BD00004A186D251F8D251FBD0000C22129FF000A0A0A0A990305BD0100186D0000990505A5172900FF4A4A4A4A8D0200E220BD0300990705AD0200990105BD04003017297F186D0300990205C22198690800A88A690500AA809FE230297F186D03009902059869088DA300AB",
+      "sha256": "01FCD7B2EABAF5E87CDEE438F99E9FE65679934B7C9F1EC39FC60748CA5FE197"
+    }
+  ],
+  "scope": "Actor4E overlay initialization, animation and reward marker, including the stage3 Hadouken branch. This is not Dr. Light actor5C or the complete capsule world host."
+}

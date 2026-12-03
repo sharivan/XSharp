@@ -39,6 +39,9 @@ public class SessionContext : IJsonOnDeserializing, IJsonOnDeserialized
     public bool Hadouken { get; set; }
     public bool Shoryuken { get; set; }
     public bool ZSaber { get; set; }
+    /// <summary>X1 secret-capsule initialization attempts, including rejected visits, saturated
+    /// independently of ownership. Retained across death/checkpoint reloads.</summary>
+    public int HadoukenCapsuleVisits { get; set; }
     public int Lives { get; set; } = 2;
     public HashSet<string> CollectedItems { get; set; } = new(StringComparer.Ordinal);
     private ArmorParts armor;
@@ -122,7 +125,7 @@ public class SessionContext : IJsonOnDeserializing, IJsonOnDeserialized
             ArmorEquipment?.Validate();
         }
         catch (ArgumentException error) { throw new InvalidDataException("Invalid armor equipment.", error); }
-        if (Lives is < Consts.MIN_LIVES or > Consts.MAX_LIVES || CollectedItems == null || CollectedItems.Any(string.IsNullOrWhiteSpace) ||
+        if (HadoukenCapsuleVisits is < 0 or > 5 || Lives is < Consts.MIN_LIVES or > Consts.MAX_LIVES || CollectedItems == null || CollectedItems.Any(string.IsNullOrWhiteSpace) ||
             (Armor & ~(ArmorParts.Helmet | ArmorParts.Body | ArmorParts.Arms | ArmorParts.Legs)) != 0 ||
             (armor & ~(ArmorParts.Helmet | ArmorParts.Body | ArmorParts.Arms | ArmorParts.Legs)) != 0 ||
             (RideArmors & ~(RideArmorModels.Chimera | RideArmorModels.Kangaroo | RideArmorModels.Hawk | RideArmorModels.Frog)) != 0 ||
@@ -197,6 +200,9 @@ public sealed record NativeX1ReserveContext(ImmutableArray<string> SlotIds, X1Re
 /// <summary>Optional campaign data, owned by a game rather than the engine/player.</summary>
 public sealed class CampaignContext : SessionContext
 {
+    /// <summary>Source-game Maverick stages1..8, distinct from authored level
+    /// names. Fortress stages and minibosses cannot satisfy this inventory gate.</summary>
+    public Dictionary<OriginalGame, HashSet<int>> DefeatedMavericks { get; set; } = new();
     public HashSet<string> CompletedStages { get; set; } = new(StringComparer.Ordinal);
     /// <summary>Original stage-context variant (X2 $1FAE / X3 $1FAF), independent of checkpoint.</summary>
     public byte NativeStageVariant
@@ -213,7 +219,9 @@ public sealed class CampaignContext : SessionContext
     public override void Validate()
     {
         base.Validate();
-        if ((ZeroParts & ~X2ZeroParts.All) != 0 || CompletedStages == null || CompletedStages.Any(string.IsNullOrWhiteSpace))
+        if (DefeatedMavericks == null || DefeatedMavericks.Any(entry => !Enum.IsDefined(entry.Key) || entry.Value == null ||
+            entry.Value.Any(stage => stage is < 1 or > 8)) ||
+            (ZeroParts & ~X2ZeroParts.All) != 0 || CompletedStages == null || CompletedStages.Any(string.IsNullOrWhiteSpace))
             throw new InvalidDataException("Invalid campaign progress.");
     }
 
@@ -428,6 +436,8 @@ public abstract class GameManager
     }
     protected abstract void RestoreContext(SessionContext context);
     private sealed record Snapshot(int Version, string ManagerId, bool Campaign, JsonElement Context);
+
+    public virtual bool HasDefeatedAllMavericks(OriginalGame game) => false;
 }
 
 public class DemoGameManager : GameManager
@@ -508,6 +518,34 @@ public class CampaignGameManager : GameManager
         if (StageSelectionLevelId != null)
             _ = ResolveLevel(StageSelectionLevelId);
         base.OnLevelLoaded(engine, level);
+    }
+
+    /// <summary>Optional source-game identity for original stage progression.
+    /// NativeExitGame remains the fallback for existing native campaigns.</summary>
+    public OriginalGame? SourceGame { get; init; }
+
+    public bool RecordMaverickDefeat(OriginalGame game, int stage)
+    {
+        if (!Enum.IsDefined(game))
+            throw new ArgumentOutOfRangeException(nameof(game));
+        if (stage is < 1 or > 8)
+            throw new ArgumentOutOfRangeException(nameof(stage), "Original Maverick stages are1..8.");
+        if (!context.DefeatedMavericks.TryGetValue(game, out var stages))
+            context.DefeatedMavericks.Add(game, stages = new());
+        return stages.Add(stage);
+    }
+
+    public override bool HasDefeatedAllMavericks(OriginalGame game)
+    {
+        return context.DefeatedMavericks.TryGetValue(game, out var stages) &&
+            Enumerable.Range(1, 8).All(stages.Contains);
+    }
+
+    public override void OnBossDefeated(BaseEngine engine, Entities.Player player)
+    {
+        if ((SourceGame ?? NativeExitGame) == engine.CurrentGame && engine.CurrentLevel is >= 1 and <= 8)
+            RecordMaverickDefeat(engine.CurrentGame, engine.CurrentLevel);
+        base.OnBossDefeated(engine, player);
     }
 
 }

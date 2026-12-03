@@ -3,7 +3,7 @@
 `X1ArmorCapsuleAcquisitionControl` ports the ordinary part-acquisition sequence
 at USA87:CCC9..CE3F. It is a device-free component. The ordinary body
 controller and prepared body/Dr. Light graphics are now implemented below.
-The placed world entity, native dialogue, reward/palette/particle adapters and
+The placed world entity, native dialogue, palette/particle adapters and
 full scheduler integration remain pending. Hadouken is a separate program
 and is rejected by this controller.
 
@@ -124,10 +124,47 @@ not a claim of a completed rendered X1 capsule scene.
 
 **Integration still pending:** the placed X1 entity and regenerable level/editor
 binding; X1 compound-solid/contact host; native wait action, Dr. Light dialogue
-and its audio lifecycle; reward overlays and actual ownership commit; beam
+and its audio lifecycle; connecting the prepared reward overlays to that scene; beam
 particles/palette host, celebration, camera restoration and gameplay walkout.
 The existing X3 host is not used to fake these missing X1 scene systems, and
 ordinary X1 placements remain disabled until that scene is complete.
+
+### Actor4E upgrade overlays and Hadouken award
+
+The source-derived overlay controller/effect and its ownership callback are now
+implemented for all four parts and Hadouken. `87:D099` advances the animation
+before inspecting its reward/terminal flags. The flag40 image lasts two updates;
+both request the award. Source-side ownership writes and XSharp's recorded
+inventory are idempotent. Stage3 selects the arm overlay but branches atD0D2
+to grant Hadouken, rather than restarting the ordinary arm animation. The outgoing
+script has no award marker and does not replay the incoming44 cue. Command44 is
+also used by Gun Volt; its existing sound filename remains authoritative.
+
+The original raw upload descriptors reference7F0000, a decompressed graphics
+cache. `84:8FEF` selects its base through7F8000 indexed by actor+10. Actor4E
+starts with graphics7C for the generic energy/scatter effect; animation flag01
+at87:D06E switches to the part's1C/7B/7A/3C cache. It is incorrect to treat that
+WRAM address as ROM or to use part graphics for the initial energy effect.
+The standalone extractor resolves both caches from their compressed ROM data,
+retains hashes and validates all referenced tiles. Zero-upload descriptors
+inherit reviewed images20,7 or9 according to the animation context. Each atlas
+has31 prepared cells with distinct incoming/outgoing image0 associations.
+
+```powershell
+python tools/parity/extract_x1_capsule_overlay.py --rom XSharp/Assets/ROMs/ShittyDash.mmx --check
+dotnet run --project EnemyExtractor -- --rom XSharp/Assets/ROMs/ShittyDash.mmx --x1-capsule-overlay-art --output XSharp.Assets.X1/Capsules
+```
+
+The overlay host samples integer player XY once and applies native(0,-64),
+retains direction/layer, and uses the player's scene palette. Preparing it only
+requires the X1 data package. Its new source/controller/atlas/session tests pass;
+the complete suite passes5623 with34 skips, and the extractor suite passes79.
+A muted production DX9 smoke runs ten incoming/outgoing routes, all four part
+awards and the Hadouken marker, and binary/RNG continuation during the effect.
+It observes397 visible updates with no late sound/sprite assets or runtime ROM.
+All eight regenerated overlay files have identical hashes. This tests the child
+effect and reward path, not native dialogue, acquisition player pose/alignment,
+camera restoration or a full original-game rendered scene comparison.
 
 
 The body/art milestone passes the full engine suite (5,564 approved,34 existing

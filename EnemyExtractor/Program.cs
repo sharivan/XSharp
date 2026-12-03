@@ -17,6 +17,7 @@ bool capsuleWaitArt = false;
 bool hadoukenArt = false;
 bool shoryukenArt = false;
 bool saberArt = false;
+bool x1CapsuleOverlayArt = false;
 string soundPool = "enemy";
 int? animationAssembly = null;
 int animationCount = 0;
@@ -27,6 +28,9 @@ try
         string Next() => ++index < args.Length ? args[index] : throw new ArgumentException("Missing option value.");
         switch (args[index])
         {
+            case "--x1-capsule-overlay-art":
+                x1CapsuleOverlayArt = true;
+                break;
             case "--saber-art":
                 saberArt = true;
                 break;
@@ -99,6 +103,15 @@ try
             default:
                 throw new ArgumentException($"Unknown option {args[index]}.");
         }
+    }
+    if (x1CapsuleOverlayArt)
+    {
+        if (roms.Count != 1 || output == null || saberArt || shoryukenArt || hadoukenArt || capsuleWaitArt || capsuleCelebrationArt ||
+            x3CapsuleArt || x1CapsuleArt || x1TerrainArt || soundCalls || animationAssembly.HasValue || packets != null || recipe != null || transpile != null || ids != null)
+            throw new ArgumentException("X1 overlay art requires one --rom and --output directory.");
+        X1CapsuleArtExporter.ExportOverlays(RomImage.Load(roms[0]), output);
+        Console.WriteLine("Extracted native X1 capsule part overlay atlases.");
+        return 0;
     }
     if(saberArt)
     {
@@ -266,6 +279,8 @@ static void Help() => Console.WriteLine("""
       Extracts blue/pink capsule, hologram and all four complete part overlays, including scatter-loaded shared effects.
     EnemyExtractor --rom <X1-USA.sfc> --x1-capsule-art --output <directory>
       Extracts the ordinary X1 capsule body and Dr. Light atlases with original tile residency and palette.
+    EnemyExtractor --rom <X1-USA.sfc> --x1-capsule-overlay-art --output <directory>
+      Extracts the four raw-DMA/OAM upgrade overlays, including the arm overlay used by Hadouken.
     EnemyExtractor --rom <X1-or-X2-USA.sfc> --capsule-celebration-art --output <directory>
       Extracts the five native player celebration layers for mixed armor presentation.
     EnemyExtractor --rom <X1-or-X2-or-X3-USA.sfc> --capsule-wait-art --output <directory>

@@ -18,6 +18,8 @@ SOURCES = {
         (0x8094F0, 0x809528, "Stage Select preparation clears old inventory/progress then sets D1=2/D2=0/D3=0. The route helper marks only introductory completion after this reset."),
         (0x809550, 0x80957D, "Stage Select initialization increments D3 and performs transfer waits before testing1F9B. The frame-boundary intro-completion setup is restricted to D1=2/D2=0/D3=0 or1."),
         (0x87CA86, 0x87CAC8, "Hadouken capsule stage3: five-attempt saturating counter, composite all-inventory check, flag1F7C/40 and HP20h; ordinary parts use another admission path."),
+        (0x80F26F, 0x80F296, "Password inventory reconstruction identifies1F9C as the eight heart flags: popcount*2+10h becomes capacity1F9A. The next packed boss-completion byte equalFF sets1F7C/40. Thus Hadouken's1F99 AND1F9C tests armor/reserves and hearts, with boss completion checked independently."),
+        (0x87D099, 0x87D0F1, "Acquisition overlay actor4E advances animation, then flag40 commits the armor ownership bit and dispatches its part handler. For arms on stage3, D0D2 sets Hadouken ownership1F7E/80 instead of initializing the ordinary arm upgrade animation. This is not Dr. Light's hologram actor5C."),
     ]),
     "X2": ("BestGame.mmx", "637079014421563283CDED6AEAA0604597B2E33C", [
         (0x08C52E, 0x08C5E7, "Shoryuken parser: held forward, Down, Down+forward. Same20-decimal reload/expiry and Shot press-or-release recognition; ownership1FB1/80 and action00/02/04/0A/14. Request action42 and set7E/01 before clearing parser7F."),
@@ -31,6 +33,7 @@ SOURCES = {
         (0x06967E, 0x069680, "Graphics service008707/Y1A indexes DB06 table9664 and points to976F; this bank is part of the source context."),
         (0x06976F, 0x06977F, "Raw flame uploads:0140 bytes from2C:BBE0 toVRAM6280,0100 from2C:BD20 to6380; FFFF terminator."),
         (0x29930B, 0x29933C, "Shoryuken capsule stage0B: reject existing ownership, require composite inventory maskFF and HP20h. It is not an ordinary arm capsule."),
+        (0x29D721, 0x29D7E4, "Capsule reward lookup: stage0B falls back to index4/mask02 if HP is not20h. The preceding full-inventory test guarantees that arm bit is already owned, so this fallback rejects too."),
     ]),
     "X3": ("ZeroIsJegue.mmx", "B226F7EC59283B05C1E276E2F433893F45027CAC", [
         (0x04AC46, 0x04AD76, "Saber ownership is1FB2/80. Without arm upgrade, release of full charge can store saber1 in+B7; upgraded maximum charge also populates+B7. Exact buster/vehicle/character gates remain distinct."),

@@ -20,14 +20,19 @@ public static class TechniqueArtExporter
                 if(!poses[pose].Available[part.Tile+x+y*16]) throw new InvalidDataException("Unloaded technique pose tile.");
             frames.Add(original with {Index=frames.Count,Parts=original.Parts.Select(p=>p with {X=-p.X-p.Size,Flags=p.Flags^0x40}).ToArray()});
         }
+        var colors=PlayerCarrierPalette(game);
+        var sheet=SpriteExtractor.ComposeSheet(frames,i=>poses[i/assemblies.Length].Tiles,colors);
+        Write(rom,output,name,0,sheet,colors,new {Table=table,Images=images,Assemblies=assemblies,Poses=poses.Select(p=>p.Uploads)});
+    }
+
+    internal static Rgba[] PlayerCarrierPalette(string game)
+    {
         int[][] carrier=[[0,0,0],[224,224,224],[232,224,64],[240,64,16],[120,216,240],[80,160,240],
             [24,88,176],[0,128,248],[0,64,240],[32,48,128],[248,176,128],[184,96,72],[128,64,32],[240,240,240],[152,152,152],[24,24,24]];
-        var colors=Enumerable.Range(0,16).Select(i=> {
+        return Enumerable.Range(0,16).Select(i=> {
             int mapped=game=="X3"?i switch {1=>13,13=>1,_=>i}:i;
             var c=carrier[mapped];return new Rgba((byte)c[0],(byte)c[1],(byte)c[2],i==0?(byte)0:(byte)255);
         }).ToArray();
-        var sheet=SpriteExtractor.ComposeSheet(frames,i=>poses[i/assemblies.Length].Tiles,colors);
-        Write(rom,output,name,0,sheet,colors,new {Table=table,Images=images,Assemblies=assemblies,Poses=poses.Select(p=>p.Uploads)});
     }
 
     internal static void Write(RomImage rom,string output,string name,int assembly,

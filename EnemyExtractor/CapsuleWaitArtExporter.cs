@@ -23,7 +23,8 @@ public static class CapsuleWaitArtExporter
 
     // Inheritance is supplied by the caller's reviewed animation path. A zero
     // upload descriptor is not permission to reuse an arbitrary previous pose.
-    internal static Pose ReadRawPose(RomImage rom, int table, int image, int stride, int? inheritedImage = null)
+    internal static Pose ReadRawPose(RomImage rom, int table, int image, int stride, int? inheritedImage = null,
+        Func<int, int, byte[]>? readSource = null)
     {
         if (image is < 0 or > 255 || stride is not (5 or 6))
             throw new InvalidDataException("Unsupported raw player image/descriptor.");
@@ -44,7 +45,8 @@ public static class CapsuleWaitArtExporter
                 int bytes = rom.Number(pointer) * 16, source = rom.Number(pointer + 1, 3);
                 int destination = stride == 5 ? rom.Number(pointer + 4) << 8 : rom.Number(pointer + 4, 2);
                 if (bytes == 0) throw new InvalidDataException("Standing wait upload is incomplete.");
-                byte[] raw = rom.Read(source, bytes);
+                byte[] raw = readSource == null ? rom.Read(source, bytes) : readSource(source, bytes);
+                if (raw.Length != bytes) throw new InvalidDataException("Resolved DMA source is incomplete.");
                 X3CapsuleArtExporter.Upload(tiles, available, raw, [new(pointer, 0, bytes, destination & 0x7FFF)]);
                 uploads.Add(new(pointer, source, bytes, destination & 0x7FFF, Convert.ToHexString(SHA256.HashData(raw))));
                 if ((destination & 0x8000) != 0) return;

@@ -284,7 +284,8 @@
     "Context": "Common",
     "Command": 68,
     "Name": "Gun Volt Electric Discharge",
-    "Evidence": "82DAEC"
+    "Evidence": "82DAEC;87D08E",
+    "EvidenceNotes": "Shared native cue44: Gun Volt electric discharge and incoming capsule acquisition overlay actor4E. The existing semantic filename is retained for both uses."
   },
   {
     "Game": "X1",

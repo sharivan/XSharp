@@ -8,6 +8,64 @@ namespace XSharp.Tools.Enemies;
 /// frames address the resident graphics at tile64, not the start of the cache.</summary>
 public static class X1CapsuleArtExporter
 {
+    public static void ExportOverlays(RomImage rom, string output)
+    {
+        if (rom.Profile.Game != "x1") throw new InvalidDataException("X1 overlays require X1 USA.");
+        int scatterDescriptor = rom.Profile.Graphics + 0x7C * 5;
+        int scatterSource = rom.Number(scatterDescriptor + 2, 3), scatterBytes = rom.Number(scatterDescriptor, 2);
+        byte[] scatter = GraphicsDecoder.Decompress(rom.Data.ToArray(), rom.Offset(scatterSource), scatterBytes, "x1").Bytes;
+        var pending = new List<Action>();
+        string[] names = ["Helmet", "Arms", "Body", "Legs"];
+        for (int part = 0; part < names.Length; part++)
+        {
+            int assembly = rom.Number(0x86D3CD + part * 2);
+            int graphics = rom.Number(0x86D3CE + part * 2);
+            int descriptor = rom.Profile.Graphics + graphics * 5;
+            int source = rom.Number(descriptor + 2, 3), size = rom.Number(descriptor, 2);
+            byte[] decoded = GraphicsDecoder.Decompress(rom.Data.ToArray(), rom.Offset(source), size, "x1").Bytes;
+            byte[] ResolveSource(byte[] cache, int address, int bytes)
+            {
+                if ((address >> 16) != 0x7F) return rom.Read(address, bytes);
+                int offset = address & 65535;
+                if ((long)offset + bytes > cache.Length) throw new InvalidDataException("Overlay DMA exceeds its decompressed cache.");
+                return cache.AsSpan(offset, bytes).ToArray();
+            }
+            int rawTable = 0x850000 | rom.Number(0x86D3C5 + part * 2, 2);
+            // Actor+10 starts at7C. Animation bit01 switches it to the part's
+            // graphics ID at87:D06E. 84:8FEF resolves that ID through7F8000,
+            // so identical7F0000 upload addresses refer to different caches.
+            // Incoming20 loads scatter art;7 switches to the part. Outgoing9
+            // starts with the part. Keep the two image0 contexts distinct.
+            var images = Enumerable.Range(0, 30).Where(i => i is not (9 or 10))
+                .Select(i => (Outbound: false, Image: i)).Concat(new (bool Outbound, int Image)[] { (true, 0), (true, 9), (true, 10) }).ToArray();
+            var originals = SpriteExtractor.Frames(rom, assembly).Frames;
+            var poses = images.Select(row => CapsuleWaitArtExporter.ReadRawPose(rom, rawTable, row.Image, 5,
+                row.Outbound ? 9 : row.Image is <= 8 ? 7 : 20,
+                (address, bytes) => ResolveSource(!row.Outbound && row.Image >= 11 ? scatter : decoded, address, bytes))).ToArray();
+            var frames = images.Select((row, i) => originals[row.Image] with
+            {
+                Index = i,
+                Parts = originals[row.Image].Parts.Select(p => p with { X = -p.X - p.Size, Flags = p.Flags ^ 0x40 }).ToArray()
+            }).ToArray();
+            for (int i = 0; i < frames.Length; i++)
+                foreach (var sprite in frames[i].Parts)
+                    for (int y = 0; y < sprite.Size / 8; y++) for (int x = 0; x < sprite.Size / 8; x++)
+                        if (!poses[i].Available[sprite.Tile + x + y * 16])
+                            throw new InvalidDataException($"Unloaded X1 overlay tile {names[part]}/{i}/{sprite.Tile}.");
+            var colors = TechniqueArtExporter.PlayerCarrierPalette("X1");
+            var sheet = SpriteExtractor.ComposeSheet(frames, i => poses[i].Tiles, colors);
+            string name = "ArmorCapsule" + names[part] + "OverlayX1";
+            var recipe = new { RawTable = rawTable, GraphicsId = graphics, GraphicsSource = source, GraphicsBytes = size,
+                    GraphicsSha256 = Convert.ToHexString(SHA256.HashData(decoded)),
+                    ScatterGraphicsId = 0x7C, ScatterSource = scatterSource, ScatterBytes = scatterBytes,
+                    ScatterSha256 = Convert.ToHexString(SHA256.HashData(scatter)),
+                    Images = images.Select(row => new { row.Outbound, row.Image }),
+                    Poses = poses.Select(p => new { p.Uploads, p.InheritedImage }) };
+            pending.Add(() => TechniqueArtExporter.Write(rom, output, name, assembly, sheet, colors, recipe));
+        }
+        foreach (var write in pending) write();
+    }
+
     public static int Export(RomImage rom, string output)
     {
         if (rom.Profile.Game != "x1") throw new InvalidDataException("X1 capsule art requires X1 USA.");

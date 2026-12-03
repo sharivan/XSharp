@@ -6,8 +6,8 @@ comparisons. Extracted source alone is not evidence of a working ability.
 
 | Technique | Current delivery |
 | --- | --- |
-| X1 Hadouken | Native command parser, cast, projectile, damage identity, source art/audio, ownership and optional save-state continuation are connected to Player. Special capsule acquisition remains pending. |
-| X2 Shoryuken | Native command parser, body motion, ascent hitbox, flame/trail art, ownership and save continuation are connected. Special capsule acquisition remains pending. |
+| X1 Hadouken | Native command parser, cast, projectile, damage identity, source art/audio and saves are connected. Secret-capsule admission/visit persistence and the original acquisition overlay reward are implemented; complete placed scene remains pending. |
+| X2 Shoryuken | Native command parser, body motion, ascent hitbox, flame/trail art, ownership and saves are connected. Secret-capsule admission is implemented; complete acquisition scene remains pending. |
 | X3 Z-Saber | Stored charge, ground/air action, melee, upgraded wave, attached damage, source poses/palette/audio and save continuation are connected. Native story acquisition remains pending. |
 
 ## Reproduction and extraction
@@ -26,6 +26,38 @@ optional data-only X1 assembly; gameplay does not read a ROM. All art/audio and
 the projectile entity are declared during Player's level precache.
 
 ## Hadouken testing
+
+The original secret-capsule admission is now available through
+`RegisterHadoukenCapsuleVisit()`. Call it once per capsule actor initialization,
+not once per proximity/update. Source87:CA86 increments the visit count before
+inventory/HP checks, saturates at5 and leaves it unchanged once owned. The count
+is retained in SessionContext across checkpoint reloads and snapshots. Admission
+requires all four acquired X1 parts, eight hearts, four reserves, completed
+Mavericks and exactly32 HP. Reserve energy is not tested. Source80:F26F identifies
+1F9C as heart flags;1F7C/40 is a separate boss-completion flag, not another heart
+or a raw entity property. Owning weapons alone is not used as a substitute.
+
+`CampaignGameManager.RecordMaverickDefeat(game, stage)` records distinct original
+Maverick stages1..8 by game. A campaign configured with `SourceGame` (or the
+existing `NativeExitGame` fallback) records these during final stage-boss defeat.
+Fortress stages and another game's clears cannot satisfy the X1 requirement.
+Custom game managers can override `HasDefeatedAllMavericks`; demo/test sessions
+have no implicit completed campaign. Existing saved authored level names are
+preserved without guessing their original game/stage identities.
+
+X2's `InspectShoryukenCapsule()` checks its source-specific acquired parts,
+eight hearts, four reserves and32 HP. The capsule's source admission has no
+visit counter, Zero-part or reserve-fill requirement, and does not test X1's
+separate all-bosses flag. Both policies are checked against an independent bounded
+65816 interpreter executing retained ROM bytes and reward lookup tables, with
+4000 changing inventory/HP/progress cases per game.
+
+X1 acquisition commits through overlay actor4E, not Dr. Light's hologram5C.
+`X1ArmorCapsuleOverlayEffect` now hosts the source script for the four parts and
+the special Hadouken reward. Its flag40 requests the award on both marker updates;
+the engine callback is idempotent. Hadouken uses the native arm overlay and records
+arm ownership, but does not re-equip/reinitialize the ordinary arm ability.
+These components do not yet enable the complete placed capsule/dialogue scene.
 
 With X1 resources mounted, `set player_hadouken 1` grants ownership for testing.
 `XSHARP_HADOUKEN=1` is the equivalent host environment option. C# hosts may set
