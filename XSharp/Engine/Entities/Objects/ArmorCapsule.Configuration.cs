@@ -20,7 +20,7 @@ public sealed partial class ArmorCapsule
         set
         {
             if (!Enum.IsDefined(value)) throw new ArgumentOutOfRangeException(nameof(value));
-            if ((control != null || x1Control != null) && value != field)
+            if ((control != null || x1Control != null || x2Control != null) && value != field)
                 throw new InvalidOperationException("A live capsule cannot change behavior profile.");
             field = value;
             if (!ResourcesCreated && SpriteSheetName != null) RefreshConfiguredBody();
@@ -48,7 +48,7 @@ public sealed partial class ArmorCapsule
         if (part == all) hyper = true;
         if (part is not (ArmorParts.Helmet or ArmorParts.Arms or ArmorParts.Body or ArmorParts.Legs) && !(hyper && part == all))
             throw new ArgumentOutOfRangeException(nameof(part));
-        if ((control != null || x1Control != null) && (part != configuredPart || enhanced != configuredEnhanced || hyper != configuredHyper))
+        if ((control != null || x1Control != null || x2Control != null) && (part != configuredPart || enhanced != configuredEnhanced || hyper != configuredHyper))
             throw new InvalidOperationException("A live capsule cannot change its reward.");
         var sequence = hyper ? X3CapsuleSequence.HyperChip : (part, enhanced) switch
         {
@@ -60,7 +60,7 @@ public sealed partial class ArmorCapsule
         Sequence = sequence;
     }
     private void RefreshConfiguredBody()
-    { SpriteSheetName = PaletteName = Game == OriginalGame.X1 ? X1CapsulePresentation.BodyKey : X3CapsulePresentation.BodyKey(Enhanced); }
+    { SpriteSheetName = PaletteName = Game == OriginalGame.X1 ? X1CapsulePresentation.BodyKey : Game == OriginalGame.X2 ? X2CapsulePresentation.BodyKey : X3CapsulePresentation.BodyKey(Enhanced); }
     internal bool GrantConfiguredReward()
     {
         if (rewardTriggered) return false;

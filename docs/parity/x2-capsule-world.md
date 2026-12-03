@@ -7,9 +7,9 @@ raw code/table spans, body animation entries, source positions, camera targets,
 compound contact rectangles and complete word-input exit demonstrations.
 
 These components are the X2 backend for the single configurable `func_capsule`
-entity, not a second game-specific capsule entity. The live scene adapter is
-still pending: no X2 maps are published with a partially substituted X1/X3
-scene. Shoryuken's stage11 admission and acquisition are separately reviewed
+entity, not a second game-specific capsule entity. The ordinary scene adapter is now connected and exported in stages1/6/7/8.
+It uses its own X2 player wait, acquisition, child effects and dialogue; it does
+not substitute X1/X3 world scene programs. Shoryuken's stage11 admission and acquisition are separately reviewed
 work and are rejected by the ordinary controllers.
 
 ## Source distinctions
@@ -115,3 +115,62 @@ looping from sample3,072 to the exclusive end248,832. All43 context references
 were repaired and the211-file X2 audio collection passed decoded PCM/hash checks.
 The512-sample driver grid bounds loop precision; this is not exact DSP recurrence.
 See `x2-capsule-theme-source.json` and `tools/Repair-CapsuleTheme.ps1`.
+
+
+## Integrated ordinary scene (2026-12-03)
+
+The single configurable `func_capsule` now hosts the X2 world backend. Native
+outer/inner contacts, compound solids, camera target/restoration, Light and portrait,
+text, pulse palette ownership, particles, incoming/outgoing overlays, reward marker,
+player celebration/glint and forced walkout are connected. The body advances one
+acquisition clock; the player scene consumes its updates without duplicating it.
+Rewards remain idempotent and belong to overlay flag40, not contact with the base.
+
+`X2PlayerWaitControl` ports08:A73E..A79F. Air wait selects4F/image1B, does not
+advance its animation, integrates gravity, then clamps the stored velocity using
+the original wrapped comparison. Ground wait uses49's blink script. Action38 at
+08:B613 uses76, tests old flags before advancing and requests sound1D plus small
+scene-pool10's forehead glint. The glint is assemblyA3/raw request16/runtime tile
+base10hex; compressed graphics9B is unrelated. Regenerate/check the player source
+with `tools/parity/extract_x2_capsule_player.py`.
+
+Actor4E at01:CD45 starts with shared graphics98 and changes to94..97 at animation
+flag01. Its inbound flag40 requests the part twice on consecutive updates; the
+configured capsule grants it once. CD98 restores saved attributes on each update,
+so palette-bit clearing belongs only to reward updates. Inbound/outbound image0
+retain distinct DMA contexts. `extract_x2_capsule_effects.py` retains the actor,
+animation, dispatcher and particle-motion bytes and generates their pure data.
+
+Palette descriptors use86:817A and source bank05. ResourceE4 writes OBJ0;100
+writes OBJ1;162/164/166/168 write OBJ4 plus OBJ1.164 and168 alias the same colors.
+Acquisition exit29:95F2 writes162, then100 + current weapon; restoring the player's
+palette does not reset the beam. No X3 A0 overlay-flash write is substituted.
+
+The exporter reads D6F1/D6F3 positions, D721/D7DF rewards and D79F/D7A1 camera
+coordinates. Stage7 also exports `InitialCameraMinimumX=5696`. The regeneration
+pipeline publishes and validates both `.xlevel` and protected generated editable
+snapshots for X2/01,06,07,08; raw event bytes remain tooling metadata rather than
+runtime capsule properties.
+
+Validation: 6,217 engine tests pass with34 existing skips. The X2 wait test runs
+2,520 independent instruction comparisons (phase, support, signed speeds,
+deceleration and terminal limit). Eight overlay routes compare each draw, image,
+graphics change, reward/cue and retirement;64 particle cases compare source
+movement/RNG and continuation. The X1/X2/X3 particle regression contains195 cases.
+Palette tests cover source banks, writes, aliases, malformed packets and state.
+The level pipeline's24 tests include X2 semantic reward/camera/minimum validation.
+The muted DX9 whole-scene fixture passes all four parts over4,061 updates, with
+eight full-engine binary continuation checks, restored camera/flags and no late
+asset loads or runtime ROM reads.
+
+These checks prove functional scene integration and the bounded source arithmetic,
+not whole-room PPU equivalence. Native finite-pool scheduling/lag, the rising Legs
+shake presentation (the40hex request is exposed), and exact original scene/task
+ordering remain follow-ups. Stage11/Shoryuken is not enabled by the ordinary port.
+
+
+The exported X2/07 map also passes the muted DX9 proximity fixture: the placed
+capsule initializes from the camera approach, rises to idle and keeps its prepared
+X2 assets without a runtime ROM. Sandbox and smoke-host builds complete with zero
+warnings/errors. Selected catalog hashes are refreshed by the same regeneration
+pipeline; unrelated catalog rows are preserved.

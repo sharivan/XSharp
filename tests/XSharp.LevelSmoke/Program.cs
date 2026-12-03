@@ -44,7 +44,7 @@ internal static class Program
                 PrepareX1CapsuleHologram = args.Contains("--x1-capsule-hologram") || args.Contains("--x1-capsule-dialogue"),
                 PrepareX1CapsuleDialogue = args.Contains("--x1-capsule-dialogue"),
                 PrepareX1CapsulePlayer = args.Contains("--x1-capsule-player") || args.Contains("--x1-capsule-particle") || args.Contains("--x1-capsule-acquisition"),
-                PrepareX1CapsuleWorld = args.Contains("--x1-capsule-world") || args.Contains("--demo-strict-x1"),
+                PrepareX1CapsuleWorld = args.Contains("--x2-capsule-world") || args.Contains("--x1-capsule-world") || args.Contains("--demo-strict-x1"),
                 PrepareDialogue = args.Contains("--dialogue") || args.Contains("--capsule-custom-dialogue"),
                 PrepareX2CapsuleDialogue = args.Contains("--x2-capsule-dialogue"),
                 PrepareCapsuleHologram = args.Contains("--capsule-hologram") || args.Contains("--capsule-dialogue"),
@@ -92,7 +92,7 @@ internal static class Program
                     host.PlayerProfile = XSharp.Engine.Players.PlayerProfile.X1Strict;
                 if (args.FirstOrDefault(a => a.StartsWith("--x1-capsule-hidden-profile=")) is { } hiddenCapsuleProfile)
                     host.PlayerProfile = XSharp.Engine.Players.PlayerProfile.FromName(hiddenCapsuleProfile[28..]);
-                if (args.Contains("--x2-capsule-dialogue"))
+                if (args.Contains("--x2-capsule-dialogue") || args.Contains("--x2-capsule-world") || args.Contains("--x2-capsule-native-placement"))
                     host.PlayerProfile = XSharp.Engine.Players.PlayerProfile.X2;
                 if (args.Contains("--original-object-slots"))
                     host.UseOriginalObjectSlots = true;
@@ -269,6 +269,11 @@ internal static class Program
                 return X1CapsuleParticleSmoke.Run(engine, capturePath);
             if (args.Contains("--x1-capsule-acquisition"))
                 return X1CapsuleAcquisitionSmoke.Run(engine, keys => ((ScriptedLevelEngine)engine).Input = keys);
+            if (args.Contains("--x2-capsule-native-placement"))
+                return X2CapsuleWorldSmoke.ValidateNativePlacement(engine);
+            if (args.Contains("--x2-capsule-world"))
+                return X2CapsuleWorldSmoke.Run(engine, keys => ((ScriptedLevelEngine)engine).Input = keys,
+                    args.Contains("--capsule-custom-dialogue"));
             if (args.Contains("--x1-capsule-world"))
                 return X1CapsuleWorldSmoke.Run(engine, keys => ((ScriptedLevelEngine)engine).Input = keys,
                     args.Contains("--capsule-custom-dialogue"));

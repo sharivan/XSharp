@@ -31,6 +31,7 @@ public sealed partial class ArmorCapsule : Sprite, IPlayerInputEffect, IPlayerPa
     internal static void Precache()
     {
         if (Engine.AssetExistsForPrecache("Capsules/X1/ArmorCapsuleBodyX1.json")) PrecacheX1();
+        if (Engine.AssetExistsForPrecache("Capsules/X2/ArmorCapsuleBodyX2.json")) PrecacheX2();
         if (Engine.AssetExistsForPrecache("Capsules/X3/ArmorCapsuleBlueX3.json")) PrecacheX3();
     }
     private static void PrecacheX3()
@@ -73,7 +74,7 @@ public sealed partial class ArmorCapsule : Sprite, IPlayerInputEffect, IPlayerPa
         set
         {
             if (!Enum.IsDefined(value)) throw new ArgumentOutOfRangeException(nameof(value));
-            if ((control != null || x1Control != null) && value != field) throw new InvalidOperationException("A live capsule cannot change its sequence.");
+            if ((control != null || x1Control != null || x2Control != null) && value != field) throw new InvalidOperationException("A live capsule cannot change its sequence.");
             field = value;
             var binding = X3CapsuleWorldData.Stages[(int)value];
             configuredPart = binding.Part; configuredEnhanced = binding.Enhanced;
@@ -85,6 +86,9 @@ public sealed partial class ArmorCapsule : Sprite, IPlayerInputEffect, IPlayerPa
     /// <summary>Optional authored top-left camera target. Null retains ordinary
     /// stage bounds, as the source's Legs capsule does.</summary>
     public Vector? CameraTarget { get; set; }
+    /// <summary>Optional requested camera minimum when the capsule appears.
+    /// X2's rising Legs scene uses this without replacing the maximum bound.</summary>
+    public FixedSingle? InitialCameraMinimumX { get; set; }
     private X3CapsuleWorldData.Stage Binding => X3CapsuleWorldData.Stages[(int)Sequence];
     public ArmorParts Part { get => configuredPart; set => ConfigureReward(value, configuredEnhanced, configuredHyper); }
     public bool Enhanced { get => configuredEnhanced; set => ConfigureReward(configuredPart, value, configuredHyper); }
@@ -92,8 +96,8 @@ public sealed partial class ArmorCapsule : Sprite, IPlayerInputEffect, IPlayerPa
     public override bool CanSpawnFromProximity() => PlayerMeetsPresenceRequirement && (Game != OriginalGame.X3 || !HyperChip || !CheckOwnership || !GrantUpgrade ||
         X3ArmorCapsulePolicy.IsPresent(Engine.InspectX3HyperChipCapsule())) && base.CanSpawnFromProximity();
     public X3ArmorCapsuleWorldControl.State? ControlState => control?.Snapshot;
-    public bool PlayerControlled => Game == OriginalGame.X1 ? PlayerScene?.Phase is not (null or X1CapsulePlayerScene.ScenePhase.Released) : playerOwned;
-    public bool Acquiring => Game == OriginalGame.X1 ? x1Captured : captured;
+    public bool PlayerControlled => Game == OriginalGame.X1 ? PlayerScene?.Phase is not (null or X1CapsulePlayerScene.ScenePhase.Released) : Game == OriginalGame.X2 ? X2PlayerScene?.Phase is not (null or X2CapsulePlayerScene.ScenePhase.Released) : playerOwned;
+    public bool Acquiring => Game == OriginalGame.X1 ? x1Captured : Game == OriginalGame.X2 ? x2Captured : captured;
     public X3CapsuleDialogueHUD Dialogue => dialogue;
     public X3CapsulePaletteControl.State? PaletteControl => paletteControl?.Snapshot;
     public X3CapsulePlayerAnimation.State? CelebrationState => celebration?.Snapshot;
@@ -130,6 +134,7 @@ public sealed partial class ArmorCapsule : Sprite, IPlayerInputEffect, IPlayerPa
     {
         base.OnSpawn();
         if (Game == OriginalGame.X1) { SpawnX1(); return; }
+        if (Game == OriginalGame.X2) { SpawnX2(); return; }
         if (Game != OriginalGame.X3) { Engine.LogWarning("This capsule behavior profile is not implemented yet.", GetType().Name); Kill(); return; }
         rewardTriggered = false; Visible = Animating = false; Invincible = true;
         CheckTouchingEntities = true;
@@ -148,6 +153,8 @@ public sealed partial class ArmorCapsule : Sprite, IPlayerInputEffect, IPlayerPa
         base.OnThink();
         if (Game == OriginalGame.X1)
         { if (!Engine.Paused && Engine.FrameCounter != x1InitializedFrame) x1Advance(); return; }
+        if (Game == OriginalGame.X2)
+        { if (!Engine.Paused && Engine.FrameCounter != x2InitializedFrame) x2Advance(); return; }
         if (!Engine.Paused && Engine.FrameCounter != initializedFrame) Advance();
     }
     private void Advance()
@@ -313,7 +320,7 @@ public sealed partial class ArmorCapsule : Sprite, IPlayerInputEffect, IPlayerPa
         ? new(forcedHeld, forcedPressed, ReplaceInput: true) : default;
 
     public PlayerSolidContact GetPlayerSolidContact(Player player) => Game == OriginalGame.X1
-        ? X1SolidContact(player) : ReferenceEquals(player, owner?.Target)
+        ? X1SolidContact(player) : Game == OriginalGame.X2 ? X2SolidContact(player) : ReferenceEquals(player, owner?.Target)
         ? new(playerBlockingSides, playerWallJumpSide) : default;
 
     public bool ControlsPlayer(Player player) => !captured && wait?.Active == true && ReferenceEquals(player, owner?.Target);
@@ -414,6 +421,7 @@ public sealed partial class ArmorCapsule : Sprite, IPlayerInputEffect, IPlayerPa
     protected override void OnDeath()
     {
         if (Game == OriginalGame.X1) { DeathX1(); base.OnDeath(); return; }
+        if (Game == OriginalGame.X2) { DeathX2(); base.OnDeath(); return; }
         ReleaseScene(); wait?.Cancel(); hologram?.Target?.Kill(); dialogue?.Target?.Kill();
         overlay?.Target?.Kill(); crystal?.Target?.Kill(); ceiling?.Target?.Kill(); floor?.Target?.Kill(); base.OnDeath();
     }

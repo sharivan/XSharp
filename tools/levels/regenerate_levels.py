@@ -63,6 +63,7 @@ def validate_identity(entries, game, stage):
             if any(k.lower() in ("id", "subid", "subtype") for k in entity["Properties"]):
                 raise ValueError("Reviewed placement leaked packed native fields")
     if ((game == "X1" and stage in (2, 4, 5, 8)) or
+            (game == "X2" and stage in (1, 6, 7, 8)) or
             (game == "X3" and (1 <= stage <= 8 or stage == 10))) and "events/native.json" in entries:
         native = json.loads(entries["events/native.json"])
         expected_count = sum(e["type"] == 3 and e["id"] == 0x4D for e in native)
@@ -82,6 +83,8 @@ def validate_identity(entries, game, stage):
                     expected_part = "Helmet, Arms, Body, Legs" if stage == 10 else source["part"]
                     if properties["Part"] != expected_part or properties.get("Enhanced", False) != source.get("enhanced", False) or properties.get("HyperChip", False) != (stage == 10):
                         raise ValueError("Configured capsule reward disagrees with source tables: " + game)
+                    if game == "X2" and properties.get("InitialCameraMinimumX") != source.get("initialCameraMinimumX"):
+                        raise ValueError("X2 rising capsule lost its initial camera boundary")
                     if game == "X1" and properties.get("RequireStrictX1Dash", False) != (stage == 8):
                         raise ValueError("X1 boots capsule lost its strict-player presence requirement")
                 elif properties["Sequence"] != expected_sequence:
@@ -112,6 +115,20 @@ def validate_identity(entries, game, stage):
                 properties = entity["Properties"]
                 if properties["SpawnOnlyOnDirection"] != ("RIGHT, BOTH_VERTICAL" if properties["KillOnOffscreen"] else "BOTH"):
                     raise ValueError("Gun Volt approach gate disagrees with its native flag")
+
+
+def refresh_catalog(data, replacements):
+    """Refresh selected package hashes without changing unrelated catalog rows."""
+    if data.get("schema") != 1 or not isinstance(data.get("levels"), list):
+        raise ValueError("Unsupported native level catalog")
+    result = json.loads(json.dumps(data))
+    remaining = dict(replacements)
+    for entry in result["levels"]:
+        if entry["id"] in remaining:
+            entry["sha256"] = remaining.pop(entry["id"])
+    if remaining:
+        raise ValueError("Regenerated level is missing from catalog: " + ", ".join(sorted(remaining)))
+    return result
 
 
 def main():
@@ -180,6 +197,16 @@ def main():
                 targets += [ROOT / path for path in config.get("aliases", {}).get(identity, [])]
             generated.extend((package, target) for target in targets)
             print(f"Validated {identity}", flush=True)
+        catalog_path = args.output.resolve() / "catalog.json"
+        catalog_text = None
+        if catalog_path.is_file():
+            replacements = {f"{game}/{stage:02}": hashlib.sha256((work / f"{game}-{stage:02}.xlevel").read_bytes()).hexdigest().upper()
+                            for game, stage, _ in selection}
+            original_catalog = json.loads(catalog_path.read_text(encoding="utf-8"))
+            refreshed = refresh_catalog(original_catalog, replacements)
+            if refreshed != original_catalog:
+                catalog_text = json.dumps(refreshed, indent=2) + "\n"
+                stale.append(str(catalog_path))
         # No destination changes until every selected extraction/hook/validation succeeded.
         for plan in sources:
             if plan["changed"]:
@@ -200,6 +227,13 @@ def main():
                     os.replace(temporary_target, target)
                 finally:
                     temporary_target.unlink(missing_ok=True)
+        if catalog_text is not None and not args.check:
+            temporary_catalog = catalog_path.with_name(catalog_path.name + ".regenerating")
+            try:
+                temporary_catalog.write_text(catalog_text, encoding="utf-8")
+                os.replace(temporary_catalog, catalog_path)
+            finally:
+                temporary_catalog.unlink(missing_ok=True)
     print(f"{len(selection)} levels validated; {len(stale)} {'stale' if args.check else 'updated'} destinations")
     if args.check and stale:
         print("\n".join(stale))

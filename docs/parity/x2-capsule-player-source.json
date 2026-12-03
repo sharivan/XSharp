@@ -1,0 +1,250 @@
+{
+  "schema": 1,
+  "romSha1": "637079014421563283CDED6AEAA0604597B2E33C",
+  "gravity": 64,
+  "nativeVerticalPositiveUp": true,
+  "animations": [
+    {
+      "name": "Ground",
+      "assembly": 0,
+      "selector": 73,
+      "entries": [
+        {
+          "address": "2FA4D1",
+          "duration": 80,
+          "flags": 0,
+          "image": 0
+        },
+        {
+          "address": "2FA4D4",
+          "duration": 4,
+          "flags": 0,
+          "image": 1
+        },
+        {
+          "address": "2FA4D7",
+          "duration": 8,
+          "flags": 0,
+          "image": 2
+        },
+        {
+          "address": "2FA4DA",
+          "duration": 4,
+          "flags": 0,
+          "image": 1
+        },
+        {
+          "address": "2FA4DD",
+          "duration": 48,
+          "flags": 0,
+          "image": 0
+        },
+        {
+          "address": "2FA4E0",
+          "duration": 4,
+          "flags": 0,
+          "image": 1
+        },
+        {
+          "address": "2FA4E3",
+          "duration": 4,
+          "flags": 0,
+          "image": 2
+        },
+        {
+          "address": "2FA4E6",
+          "duration": 4,
+          "flags": 0,
+          "image": 1
+        },
+        {
+          "address": "2FA4E9",
+          "duration": 4,
+          "flags": 0,
+          "image": 0
+        },
+        {
+          "address": "2FA4EC",
+          "duration": 4,
+          "flags": 0,
+          "image": 1
+        },
+        {
+          "address": "2FA4EF",
+          "duration": 4,
+          "flags": 0,
+          "image": 2
+        },
+        {
+          "address": "2FA4F2",
+          "duration": 4,
+          "flags": 128,
+          "image": 1
+        }
+      ],
+      "loop": 0
+    },
+    {
+      "name": "Air",
+      "assembly": 0,
+      "selector": 79,
+      "entries": [
+        {
+          "address": "2FA530",
+          "duration": 4,
+          "flags": 130,
+          "image": 27
+        }
+      ],
+      "loop": 0
+    },
+    {
+      "name": "Celebration",
+      "assembly": 0,
+      "selector": 118,
+      "entries": [
+        {
+          "address": "2FA41E",
+          "duration": 8,
+          "flags": 0,
+          "image": 80
+        },
+        {
+          "address": "2FA421",
+          "duration": 1,
+          "flags": 1,
+          "image": 80
+        },
+        {
+          "address": "2FA424",
+          "duration": 48,
+          "flags": 0,
+          "image": 80
+        },
+        {
+          "address": "2FA427",
+          "duration": 32,
+          "flags": 128,
+          "image": 80
+        }
+      ],
+      "loop": 0
+    },
+    {
+      "name": "Crystal",
+      "assembly": 163,
+      "selector": 0,
+      "entries": [
+        {
+          "address": "2FD5EB",
+          "duration": 2,
+          "flags": 0,
+          "image": 0
+        },
+        {
+          "address": "2FD5EE",
+          "duration": 2,
+          "flags": 0,
+          "image": 1
+        },
+        {
+          "address": "2FD5F1",
+          "duration": 2,
+          "flags": 0,
+          "image": 2
+        },
+        {
+          "address": "2FD5F4",
+          "duration": 2,
+          "flags": 0,
+          "image": 3
+        },
+        {
+          "address": "2FD5F7",
+          "duration": 2,
+          "flags": 128,
+          "image": 3
+        }
+      ],
+      "loop": 4
+    }
+  ],
+  "source": [
+    {
+      "address": "08A73E",
+      "bytes": "A6037C43A749A76EA78FA7A949856F6464A55E8904D00CA9028503A94F205AC64C74BEA9048503642F6455A9494C5AC6A55E8904F00BA9048503642FA9494C5AC6201AC6C220A55FC51C3002851CE22060A502C946F008A55E8904D00264034C5FC6",
+      "sha256": "CC631DF635CEE7BF17F87B7D9E46803E97BED95FF9B01DE5FEFC6CEB1CC142F3"
+    },
+    {
+      "address": "08B613",
+      "bytes": "A603D007E603A9764C5AC6A50F10034CB4B94A9009A91D2249850020D0BF4C5FC6",
+      "sha256": "D00F62E2811A4CE80708E56EDF2FC752D35D7C939460AEFB58C525ADB309B136"
+    },
+    {
+      "address": "08BE74",
+      "bytes": "A5028D00000A186D0000AAC220BD5DAE2468700449FFFF1A851ABD5FAE851CE220BD61AE851E60",
+      "sha256": "6FD1116DC807D1D33C1288428D534E6B9083CC0A9283FF4EF6A128EC3788A681"
+    },
+    {
+      "address": "08C61A",
+      "bytes": "2219D90060",
+      "sha256": "2DC2D6C4C95E5AE919378780C50DC1D6FC6B1BB37473EBA7EBAE17187B4E76E9"
+    },
+    {
+      "address": "00D919",
+      "bytes": "08C22038A51E29FF00E51C49FFFF1A851C38A51F29FF00E51A49FFFF1A851A807608C22038A51E29FF00E51C49FFFF1A851C18A51F29FF00651A851A805908C22018A51E29FF00651C851C38A51F29FF00E51A49FFFF1A851A803C08C22018A51E29FF00651C851C18A51F29FF00651A851A802308C22038A51E29FF00E51C49FFFF1A851C801008C22018A51E29FF00651C851C800108C221A504651A8504E220A900241B10013A65068506C22038A507E51C8507E2209C0000241D1003CE0000A509ED00008509286B08C221A504651A8504E220241B3008A50669008506286BA50669FF8506286B",
+      "sha256": "5A581E98498A53F066A7E9271A80040804A18CFD67C9DCF7DEED8080B52B8EEA"
+    },
+    {
+      "address": "08C65A",
+      "bytes": "2290C608602273C60860",
+      "sha256": "583CD10304BFE2EB9AC552E4BD687779F08086483900AC797884A23AFF8B63A3"
+    },
+    {
+      "address": "08BFD0",
+      "bytes": "A016220787002297DA00D02CFE0000A9109D0A00A9229D0B00A51129709D1100A9308F9B837FA9108F9B827FC221A5059D0500A5089D0800E23060",
+      "sha256": "C87E151B532C775C70E97D60E6FC30FB4A22626A3BAEB37B8062F1CCA7852630"
+    },
+    {
+      "address": "08DCDD",
+      "bytes": "ADFF09297FF01DAD7D0A8910D011A99E8D7B0AA9801C7D0A8D460A9C080A6BA9200C7D0A6BA9808D7B0AA9801C7D0A9C460AA9201C7D0A6BA9B88D7B0AA9801C7D0A6B",
+      "sha256": "43A1E46E5728633BA91D29B2EA808FDED3D540229D35FA61B450CAF00955E9FA"
+    },
+    {
+      "address": "03EAC3",
+      "bytes": "A501D03CE601A50B640B0A0AA8B9EFE7AAA9028FFE827FBF00827F8518A511890ED00C29708511BF00837F290F0411B9F2E78512B9F0E78516B9F1E75C90C608A6027C08EB28EB38EB44EB4CEB58EB84EB98EBB3EBC3EBD7EBF7EB25EC45EC5EEC7CEC92ECA50F10045C5CDB002273C6085C59D800",
+      "sha256": "EA6435D5AB00D6F4453C82A3981376D141A005653BD8576A838B7FD9AE3DBB26"
+    },
+    {
+      "address": "86E877",
+      "bytes": "9BA30000",
+      "sha256": "8BF1E93983D3800D5C645830D4DCE37A1E2B56EBDC611455C450A144471716A8"
+    },
+    {
+      "address": "86AEB7",
+      "bytes": "0000000040",
+      "sha256": "4F569E9202B8BA50048040B41248EC98D642101E9ADB13F316177DC873D3B3A0"
+    },
+    {
+      "address": "2FA4D1",
+      "bytes": "500000040001080002040001300000040001040002040001040000040001040002048001DCFF",
+      "sha256": "B758D1901F24C3E3626C489AA9139722DDD10619A882C066E8EDD6F451F409DD"
+    },
+    {
+      "address": "2FA530",
+      "bytes": "04821BFDFF",
+      "sha256": "A04864BD27BB4B7CEBEA16F5F0B60852D83B72A007AC2E624482514D2C42E7CF"
+    },
+    {
+      "address": "2FA41E",
+      "bytes": "080050010150300050208050F4FF",
+      "sha256": "32E72472530865B262BF237B1017EC7F8094A8105AE61471110917CEB614E823"
+    },
+    {
+      "address": "2FD5E9",
+      "bytes": "0200020000020001020002020003028003FDFF",
+      "sha256": "880265B60E91199B20EC1FB413D51FC38BCEBA3A219EA31D2D362DD2E154C578"
+    }
+  ],
+  "scope": "Action1E wait, action38 celebration and small-pool10 crystal. No airborne animation advance; movement precedes the wrapped terminal-speed comparison in X2 wait. Contact, scene ownership and complete capsule scheduling remain host responsibilities."
+}

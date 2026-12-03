@@ -13,6 +13,19 @@ class RegenerationTests(unittest.TestCase):
         return {"level.json": json.dumps({"game": "X1", "stageId": 8, "id": "X1/08"}).encode(),
                 "entities/entities.json": b'[{"ClassName":"enemy_gunvolt","Properties":{"KillOnOffscreen":true,"SpawnOnlyOnDirection":"RIGHT, BOTH_VERTICAL"}}]'}
 
+    def test_catalog_refresh_changes_only_selected_hashes(self):
+        source = {"schema": 1, "levels": [{"id": "X2/01", "sha256": "old", "asset": "01.xlevel"},
+                                           {"id": "X1/08", "sha256": "preserve"}]}
+        updated = tool.refresh_catalog(source, {"X2/01": "new"})
+        self.assertEqual("new", updated["levels"][0]["sha256"])
+        self.assertEqual(source["levels"][1], updated["levels"][1])
+        self.assertEqual("old", source["levels"][0]["sha256"])
+        self.assertEqual(updated, tool.refresh_catalog(updated, {"X2/01": "new"}))
+
+    def test_catalog_refresh_rejects_missing_level(self):
+        with self.assertRaises(ValueError):
+            tool.refresh_catalog({"schema": 1, "levels": []}, {"X2/01": "new"})
+
     def test_wrong_identity_is_rejected(self):
         with self.assertRaises(ValueError):
             tool.validate_identity(self.entries(), "X2", 8)
@@ -46,6 +59,27 @@ class RegenerationTests(unittest.TestCase):
             with self.assertRaises(ValueError): tool.validate_identity(entries, "X1", stage)
             entries["entities/entities.json"] = b'[]'
             with self.assertRaises(ValueError): tool.validate_identity(entries, "X1", stage)
+
+    def test_x2_capsules_keep_reward_camera_and_rising_minimum(self):
+        receipt = json.loads((tool.ROOT / "docs/parity/x2-capsule-world-source.json").read_text())
+        for source in receipt["stages"]:
+            stage = source["stage"]
+            entries = {"level.json": json.dumps({"game": "X2", "stageId": stage, "id": f"X2/{stage:02}"}).encode(),
+                       "events/native.json": b'[{"type":3,"id":77,"subtype":0,"x":0,"y":0}]'}
+            properties = {"Game": "X2", "Part": source["part"],
+                          "origin": {"x": source["x"], "y": source["y"]},
+                          "CameraTarget": {"x": source["cameraX"], "y": source["cameraY"]},
+                          "InitialCameraMinimumX": source["initialCameraMinimumX"]}
+            def write():
+                entries["entities/entities.json"] = json.dumps([{"ClassName": "func_capsule", "Properties": properties}]).encode()
+            write(); tool.validate_identity(entries, "X2", stage)
+            properties["InitialCameraMinimumX"] = 0; write()
+            with self.assertRaises(ValueError): tool.validate_identity(entries, "X2", stage)
+            properties["InitialCameraMinimumX"] = source["initialCameraMinimumX"]
+            properties["subid"] = 0; write()
+            with self.assertRaises(ValueError): tool.validate_identity(entries, "X2", stage)
+            entries["entities/entities.json"] = b'[]'
+            with self.assertRaises(ValueError): tool.validate_identity(entries, "X2", stage)
 
     def test_semantic_placements_are_accepted(self):
         tool.validate_identity(self.entries(), "X1", 8)

@@ -1,0 +1,301 @@
+{
+  "schema": 1,
+  "romSha1": "637079014421563283CDED6AEAA0604597B2E33C",
+  "entry": "01CD45",
+  "bindings": [
+    {
+      "part": "Helmet",
+      "assembly": 141,
+      "graphics": 148,
+      "rawTable": "05A20A"
+    },
+    {
+      "part": "Arms",
+      "assembly": 142,
+      "graphics": 149,
+      "rawTable": "05A25F"
+    },
+    {
+      "part": "Body",
+      "assembly": 143,
+      "graphics": 150,
+      "rawTable": "05A2B4"
+    },
+    {
+      "part": "Legs",
+      "assembly": 144,
+      "graphics": 151,
+      "rawTable": "05A309"
+    }
+  ],
+  "animations": [
+    {
+      "selector": 0,
+      "entries": [
+        {
+          "address": "2FD829",
+          "duration": 1,
+          "flags": 0,
+          "image": 20
+        },
+        {
+          "address": "2FD82C",
+          "duration": 1,
+          "flags": 0,
+          "image": 21
+        },
+        {
+          "address": "2FD82F",
+          "duration": 1,
+          "flags": 0,
+          "image": 22
+        },
+        {
+          "address": "2FD832",
+          "duration": 1,
+          "flags": 0,
+          "image": 23
+        },
+        {
+          "address": "2FD835",
+          "duration": 1,
+          "flags": 0,
+          "image": 24
+        },
+        {
+          "address": "2FD838",
+          "duration": 1,
+          "flags": 0,
+          "image": 25
+        },
+        {
+          "address": "2FD83B",
+          "duration": 1,
+          "flags": 0,
+          "image": 19
+        },
+        {
+          "address": "2FD83E",
+          "duration": 1,
+          "flags": 0,
+          "image": 18
+        },
+        {
+          "address": "2FD841",
+          "duration": 1,
+          "flags": 0,
+          "image": 17
+        },
+        {
+          "address": "2FD844",
+          "duration": 1,
+          "flags": 0,
+          "image": 16
+        },
+        {
+          "address": "2FD847",
+          "duration": 1,
+          "flags": 0,
+          "image": 15
+        },
+        {
+          "address": "2FD84A",
+          "duration": 1,
+          "flags": 0,
+          "image": 14
+        },
+        {
+          "address": "2FD84D",
+          "duration": 1,
+          "flags": 0,
+          "image": 13
+        },
+        {
+          "address": "2FD850",
+          "duration": 1,
+          "flags": 0,
+          "image": 12
+        },
+        {
+          "address": "2FD853",
+          "duration": 1,
+          "flags": 0,
+          "image": 11
+        },
+        {
+          "address": "2FD856",
+          "duration": 2,
+          "flags": 0,
+          "image": 26
+        },
+        {
+          "address": "2FD859",
+          "duration": 2,
+          "flags": 0,
+          "image": 27
+        },
+        {
+          "address": "2FD85C",
+          "duration": 2,
+          "flags": 0,
+          "image": 28
+        },
+        {
+          "address": "2FD85F",
+          "duration": 2,
+          "flags": 0,
+          "image": 29
+        },
+        {
+          "address": "2FD862",
+          "duration": 2,
+          "flags": 0,
+          "image": 26
+        },
+        {
+          "address": "2FD865",
+          "duration": 2,
+          "flags": 0,
+          "image": 27
+        },
+        {
+          "address": "2FD868",
+          "duration": 2,
+          "flags": 0,
+          "image": 28
+        },
+        {
+          "address": "2FD86B",
+          "duration": 1,
+          "flags": 1,
+          "image": 7
+        },
+        {
+          "address": "2FD86E",
+          "duration": 3,
+          "flags": 0,
+          "image": 7
+        },
+        {
+          "address": "2FD871",
+          "duration": 4,
+          "flags": 0,
+          "image": 6
+        },
+        {
+          "address": "2FD874",
+          "duration": 4,
+          "flags": 0,
+          "image": 5
+        },
+        {
+          "address": "2FD877",
+          "duration": 4,
+          "flags": 0,
+          "image": 4
+        },
+        {
+          "address": "2FD87A",
+          "duration": 4,
+          "flags": 0,
+          "image": 3
+        },
+        {
+          "address": "2FD87D",
+          "duration": 4,
+          "flags": 0,
+          "image": 2
+        },
+        {
+          "address": "2FD880",
+          "duration": 4,
+          "flags": 0,
+          "image": 1
+        },
+        {
+          "address": "2FD883",
+          "duration": 6,
+          "flags": 0,
+          "image": 0
+        },
+        {
+          "address": "2FD886",
+          "duration": 2,
+          "flags": 64,
+          "image": 8
+        },
+        {
+          "address": "2FD889",
+          "duration": 2,
+          "flags": 0,
+          "image": 0
+        },
+        {
+          "address": "2FD88C",
+          "duration": 2,
+          "flags": 128,
+          "image": 0
+        }
+      ],
+      "loop": 33
+    },
+    {
+      "selector": 1,
+      "entries": [
+        {
+          "address": "2FD891",
+          "duration": 4,
+          "flags": 1,
+          "image": 9
+        },
+        {
+          "address": "2FD894",
+          "duration": 4,
+          "flags": 0,
+          "image": 0
+        },
+        {
+          "address": "2FD897",
+          "duration": 4,
+          "flags": 0,
+          "image": 10
+        },
+        {
+          "address": "2FD89A",
+          "duration": 4,
+          "flags": 128,
+          "image": 10
+        }
+      ],
+      "loop": 3
+    }
+  ],
+  "source": [
+    {
+      "address": "01CD45",
+      "bytes": "A6017C4ACD50CD98CDECCDA90285016418A90285126426A50B0AAABDD7D78516A9988510BDD8D7AAADE90929701F00837F093085118534C221ADE00969C0FF8508ADDD098505A50B29FF000AAABDCFD785316BA534851120B5CDA50F4A9009A50B0AAABDD8D7851022B8C9085C59D800A602D013E602A503D006A92B221E8500A5032290C608602273C608A50F1004A9048501240F500FA90E1411A60BBDDFD70CD01F4CF0CD605C5CDB00A50B0AAA7CF7CDFFCD0ACE29CE42CEA9188DEE09A9FF8DCD1F60ADAD1FC90BD006A9800CB11F60EEE80A9CF20A9CF30A9CE90AA95D8DF80A60EE080B9C120BA9018D130B9C090BA95D8D180BA9FF0CCB1F60EE280B9C320BA9028D330B9C290BA95D8D380B60",
+      "sha256": "04B88EAC6AF78E7A9D1126A7F75C6A08A84704E6EC61A4AB20F97B460F13E5E3"
+    },
+    {
+      "address": "86D7CF",
+      "bytes": "0AA25FA2B4A209A38D948E958F96909701020408",
+      "sha256": "1462DEA259028872BDE735B249B9F97F50A8ED87464445CCFAB1B8BFC976D708"
+    },
+    {
+      "address": "2FD825",
+      "bytes": "04006C0001001401001501001601001701001801001901001301001201001101001001000F01000E01000D01000C01000B02001A02001B02001C02001D02001A02001B02001C010107030007040006040005040004040003040002040001060000024008020000028000FDFF04010904000004000A04800AFDFF",
+      "sha256": "6A0391F85D5662EFFBF748FFA1672DC6936EA96621877E05C25D637861A37F34"
+    },
+    {
+      "address": "08C673",
+      "bytes": "088BE230C613D05DA92F48ABC221A514690300A40F1037851472148031088BC2308D0E00A51629FF008D0C000A186D0C00AABF00A02F8514E220BF02A02F48ABC220AD0E0029FF000AA8B11465148514E230B2148513A001B114850FC8B1148517A9800417AB",
+      "sha256": "D0EB165A8A82F7CA9D1CF0B07ABEB406853835A3591344944F59BA44C3A1BE60"
+    },
+    {
+      "address": "08C9B8",
+      "bytes": "08E230A51710F7297F8517F40506ABC230A51029FF000AAABF00807F8D0000A51729FF000AA818B1316531AAADA40029FF00A8E220BD0000F067E220A980990005BD00004A186D381F8D381FBD0300990705BD0000C22129FF000A0A0A0A990305BD0100186D0000990505A5172900FF4A4A4A4A8D0200BD04003013186D020099010598690800A88A690600AA80AB29FF7F186D0200990105E2209869088DA400AB286B08E230A5",
+      "sha256": "28605890152CE2289E7FA1DE512ECBAE5DC2E538D2C83E6B1ED8546AE1ADC6E1"
+    }
+  ],
+  "scope": "Actor4E upgrade marker, native sound2B, part/shared graphics switching and animation. Reward-specific engine services, palettes, scheduling and Shoryuken scene admission are separate."
+}

@@ -3,7 +3,7 @@ using Xunit;
 
 namespace XSharp.Tests;
 
-// Execute retained X1 small-pool37 / X3 scene39 bytes and their Q8 motion helpers.
+// Execute retained X1 small-pool37 / X2-X3 scene39 bytes and their Q8 motion helpers.
 // The drawing boundary and animation selector are intercepted; this is not
 // a PPU, scene allocator or scheduling parity test. Unknown reads/opcodes fail.
 internal sealed class NativeCapsuleParticleMachine
@@ -14,7 +14,7 @@ internal sealed class NativeCapsuleParticleMachine
     private readonly Stack<int> returns = [];
     private readonly Stack<byte> status = [];
     private readonly ushort random;
-    private readonly bool x1;
+    private readonly bool x1, x2;
     private int pc, a, x; private bool m8 = true, x8 = true, carry, negative, zero;
     public int RandomCalls { get; private set; }
     public bool Removed { get; private set; }
@@ -24,11 +24,11 @@ internal sealed class NativeCapsuleParticleMachine
     private int Mask => m8 ? 255 : 65535;
     private int Width => m8 ? 1 : 2;
 
-    public NativeCapsuleParticleMachine(byte growth, ushort y, ushort random, bool x1 = false)
+    public NativeCapsuleParticleMachine(byte growth, ushort y, ushort random, bool x1 = false, bool x2 = false)
     {
-        this.random = random; this.x1 = x1;
+        this.random = random; this.x1 = x1; this.x2 = x2;
         using var receipt = JsonDocument.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory,
-            $"Fixtures/Armor/x{(x1 ? 1 : 3)}-capsule-particle-source.json")));
+            $"Fixtures/Armor/x{(x1 ? 1 : x2 ? 2 : 3)}-capsule-particle-source.json")));
         foreach (var span in receipt.RootElement.GetProperty("source").EnumerateArray())
         {
             int start = Convert.ToInt32(span.GetProperty("address").GetString(), 16);
@@ -40,7 +40,8 @@ internal sealed class NativeCapsuleParticleMachine
     private int Read(int address, int size)
     {
         int value = 0;
-        for (int i = 0; i < size; i++) value |= (address < 65536 ? memory[address + i] : code[address + i]) << (8 * i);
+        // Bank00's upper half is ROM as well: X2's motion helper lives there.
+        for (int i = 0; i < size; i++) value |= (address < 0x8000 ? memory[address + i] : code[address + i]) << (8 * i);
         return value;
     }
     private void Write(int address, int value, int size)
@@ -55,7 +56,7 @@ internal sealed class NativeCapsuleParticleMachine
     public void Advance()
     {
         Draw = false; if (Removed) return;
-        pc = x1 ? 0x82FA6A : 0x39B64C; returns.Clear(); status.Clear(); m8 = x8 = true;
+        pc = x1 ? 0x82FA6A : x2 ? 0x02E827 : 0x39B64C; returns.Clear(); status.Clear(); m8 = x8 = true;
         for (int step = 0; step < 500; step++)
         {
             int op = Fetch();
@@ -63,7 +64,7 @@ internal sealed class NativeCapsuleParticleMachine
             {
                 case 0xAF:
                     int paletteAddress = Fetch(3);
-                    if (!x1 || paletteAddress != 0x7F8325) throw new InvalidOperationException($"Unexpected palette mapping read {paletteAddress:X6}");
+                    if (!(x1 && paletteAddress == 0x7F8325 || x2 && paletteAddress == 0x7F8388)) throw new InvalidOperationException($"Unexpected palette mapping read {paletteAddress:X6}");
                     a = Set(0x38); break; // Palette flag is not a motion dependency.
                 case 0xA6: x = Set(Read(Dp + Fetch(), x8 ? 1 : 2), x8 ? 255 : 65535); break;
                 case 0x7C: pc = (pc & 0xFF0000) | Read((pc & 0xFF0000) | (Fetch(2) + x), 2); break;
@@ -80,14 +81,14 @@ internal sealed class NativeCapsuleParticleMachine
                 case 0x60: case 0x6B: pc = returns.Pop(); break;
                 case 0x5C:
                     int target = Fetch(3);
-                    if (target == (x1 ? 0x8280B4 : 0x02D636)) { Draw = true; return; }
-                    if (target == (x1 ? 0x828398 : 0x02D928)) { Removed = true; return; }
+                    if (target == (x1 ? 0x8280B4 : x2 ? 0x00D859 : 0x02D636)) { Draw = true; return; }
+                    if (target == (x1 ? 0x828398 : x2 ? 0x00DB5C : 0x02D928)) { Removed = true; return; }
                     throw new InvalidOperationException($"Unknown particle jump {target:X6}");
                 case 0x22:
                     target = Fetch(3);
-                    if (target == (x1 ? 0x849086 : 0x04BE35)) { RandomCalls++; a = Set(random); break; }
-                    if (target == (x1 ? 0x848F07 : 0x04B967)) { Assert.Equal(3, a); break; }
-                    Assert.Equal(x1 ? 0x828174 : 0x02D6F8, target); returns.Push(pc); pc = target; break;
+                    if (target == (x1 ? 0x849086 : x2 ? 0x08CB42 : 0x04BE35)) { RandomCalls++; a = Set(random); break; }
+                    if (target == (x1 ? 0x848F07 : x2 ? 0x08C690 : 0x04B967)) { Assert.Equal(3, a); break; }
+                    Assert.Equal(x1 ? 0x828174 : x2 ? 0x00D919 : 0x02D6F8, target); returns.Push(pc); pc = target; break;
                 case 0x29: a = Set(a & Fetch(Width)); break;
                 case 0x0A: carry = (a & ((Mask + 1) / 2)) != 0; a = Set(a << 1); break;
                 case 0xAA: x = Set(a, x8 ? 255 : 65535); break;

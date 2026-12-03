@@ -114,7 +114,7 @@ try
             capsuleWaitArt || capsuleCelebrationArt || x3CapsuleArt || x1CapsuleArt || x1TerrainArt ||
             soundCalls || animationAssembly.HasValue || packets != null || recipe != null || transpile != null || ids != null)
             throw new ArgumentException("X2 capsule art requires one --rom and --output directory.");
-        Console.WriteLine($"Extracted {X2CapsuleArtExporter.Export(RomImage.Load(roms[0]), output)} native X2 capsule body/NPC atlases.");
+        Console.WriteLine($"Extracted {X2CapsuleArtExporter.Export(RomImage.Load(roms[0]), output)} native X2 capsule body/NPC/overlay atlases and palette programs.");
         return 0;
     }
     if (x1CapsuleOverlayArt)

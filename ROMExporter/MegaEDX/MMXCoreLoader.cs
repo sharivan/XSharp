@@ -483,6 +483,18 @@ public class MMXCoreLoader(LevelWriter writer) : MMXCore
                             writer.AddEntity("func_capsule", props);
                             break;
                         }
+                        if (Type == 1 && info.eventId == 0x4D && Level is 1 or 6 or 7 or 8)
+                        {
+                            var capsule = X2CapsulePlacement.Read(Level,
+                                address => rom[Snes2pc(address)], address => ReadWord((int)Snes2pc(address)));
+                            props.Game = "X2";
+                            props.Part = capsule.Sequence;
+                            props.origin = capsule.Origin;
+                            props.CameraTarget = capsule.CameraTarget;
+                            props.InitialCameraMinimumX = capsule.InitialCameraMinimumX;
+                            writer.AddEntity("func_capsule", props);
+                            break;
+                        }
                         if (Type == 2 && info.eventId == 0x4D && Level is >= 1 and <= 8 or 10)
                         {
                             var capsule = X3CapsulePlacement.Read(Level,

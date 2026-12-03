@@ -473,3 +473,25 @@ bounded instruction execution, muted runtime results and timing/mixing limits.
 This closes the scene's three high controls at decoded-audio integration scope;
 instruction-scheduled CPU/APU phase, partial voice arbitration, original rendered
 room/scheduling equivalence, X1/X2 capsule programs and X3 Hyper Chip remain open.
+
+
+### X2 ordinary capsule scene milestone (2026-12-03)
+
+The earlier component-only X2 status is superseded by the integrated ordinary
+`func_capsule` backend and source-bound placements for stages1/6/7/8. Body, Light,
+portrait/text, bank-specific pulse palettes, RNG particles, marker-owned overlays,
+X2 player wait/celebration/glint and walkout are connected. The four maps and their
+generated editable snapshots are regenerated together. See
+`../parity/x2-capsule-world.md` for source receipts, reproduction commands and
+validation limits. Shoryuken admission/acquisition, native finite-pool scheduling,
+exact PPU/task parity and rising-shake presentation remain open. This milestone
+does not close the larger armor/weapon/entity/level parity objective.
+
+
+The user requested a pause after this milestone. Resume from the remaining
+items in `x2-capsule-world.md`, then the full active goal: convar access/lifetime
+policies, source I/O, other armor/weapon behaviors, native proximity respawn,
+extra trigger actions, animated tiles and remaining actors/bosses/physics parity.
+The Sigma Fortress fatal-error investigation remains deferred at the user's
+request until a reproducible Sandbox movie is supplied. A past push authorization
+was already fulfilled; subsequent work is local unless newly authorized.

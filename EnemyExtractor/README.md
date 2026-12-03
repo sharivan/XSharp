@@ -384,3 +384,24 @@ the small-pool37 dispatch/trampoline, motion helpers, growth velocity table,
 fixed particle animation and emitter bytes. The engine reuses image12 from the
 body atlas instead of generating a duplicate texture. See the X1 capsule notes
 for the source-execution tests and the remaining world/scheduler boundary.
+
+### X2 capsule effects and player actions
+
+`--x2-capsule-art` prepares the body, Light, four context-specific part overlays,
+forehead crystal and palette packet before publishing the products. Overlays use
+bank05 six-byte raw DMA descriptions, shared graphics98, part graphics94..97,
+and explicit incoming/outgoing inheritance. The glint uses raw request16 and
+runtime tile offset16; compressed graphics9B is not its source. All products
+belong to the optional X2 data assembly.
+
+```text
+dotnet run --project EnemyExtractor -- --rom XSharp/Assets/ROMs/BestGame.mmx --x2-capsule-art --output XSharp.Assets.X2/Capsules
+python tools/parity/extract_x2_capsule_effects.py --rom XSharp/Assets/ROMs/BestGame.mmx --check
+python tools/parity/extract_x2_capsule_player.py --rom XSharp/Assets/ROMs/BestGame.mmx --check
+```
+
+The two Python extractors retain revision-pinned assembly/script receipts and
+regenerate pure controller data. They do not synthesize C# AI. The reviewed C#
+ports and independent retained-instruction tests cover initialization, animation
+markers, reward requests, RNG/movement and retirement. Rendering, original task
+ordering and finite native pools require their own comparisons.

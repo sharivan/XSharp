@@ -58,8 +58,9 @@ public sealed class X2ArmorCapsuleHologramEffect : SpriteEffect, IStageMusicEffe
     protected override void OnCreated() { base.OnCreated(); SpriteSheetName = PaletteName = X2CapsulePresentation.HologramKey; }
     protected override void OnSpawn()
     {
-        base.OnSpawn(); control = new(Stage); DefaultDirection = Direction.RIGHT;
-        if (control.MirrorSourceFacing) Direction = Direction.Oposite();
+        base.OnSpawn(); control = new(Stage); DefaultDirection = Direction.LEFT;
+        //29:B3EC toggles native bit40 for the Helmet and Shoryuken scenes.
+        Direction = control.MirrorSourceFacing ? Direction.RIGHT : Direction.LEFT;
         presentationDirection = Direction; Visible = Animating = false; Invincible = true;
         initializedFrame = Engine.FrameCounter; voicePlaying = false; musicFade = new(); Advance();
     }
