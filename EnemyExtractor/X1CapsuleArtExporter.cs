@@ -166,6 +166,7 @@ public static class X1CapsuleArtExporter
         }
         // Validate all complete atlases before replacing any previous output.
         var writeCrystal = PrepareCrystal(rom, output);
+        string palettes = X1CapsulePaletteExporter.Prepare(rom);
         Directory.CreateDirectory(output);
         foreach (var (name, canvas, metadata) in prepared)
         {
@@ -174,6 +175,7 @@ public static class X1CapsuleArtExporter
                 new JsonSerializerOptions { WriteIndented = true }) + "\n");
         }
         writeCrystal();
+        File.WriteAllText(Path.Combine(output, "ArmorCapsulePalettesX1.json"), palettes);
         return prepared.Count + 1;
     }
 }

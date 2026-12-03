@@ -1,0 +1,316 @@
+{
+  "Schema": 1,
+  "Game": "X1",
+  "RomSha1": "449A00631208FBCC8D58209E66D0D488674B7FB1",
+  "Programs": [
+    {
+      "Resource": 56,
+      "DestinationOffset": 0,
+      "DescriptorAddress": 8815556,
+      "Writes": [
+        {
+          "DescriptorAddress": 8815556,
+          "SourceAddress": 8763520,
+          "Destination": 128,
+          "Colors": [
+            18957,
+            29616,
+            18117,
+            13082,
+            10839,
+            6482,
+            1182,
+            30238,
+            21320,
+            32640,
+            32288,
+            26884,
+            31710,
+            21140,
+            13741,
+            5285
+          ]
+        }
+      ]
+    },
+    {
+      "Resource": 160,
+      "DestinationOffset": 0,
+      "DescriptorAddress": 8815421,
+      "Writes": [
+        {
+          "DescriptorAddress": 8815421,
+          "SourceAddress": 8763360,
+          "Destination": 128,
+          "Colors": [
+            16917,
+            32767,
+            32766,
+            32765,
+            32764,
+            32763,
+            32762,
+            32761,
+            32760,
+            32759,
+            32758,
+            32757,
+            32756,
+            32755,
+            32754,
+            32753
+          ]
+        }
+      ]
+    },
+    {
+      "Resource": 256,
+      "DestinationOffset": 0,
+      "DescriptorAddress": 8816059,
+      "Writes": [
+        {
+          "DescriptorAddress": 8816059,
+          "SourceAddress": 8763136,
+          "Destination": 144,
+          "Colors": [
+            13743,
+            29596,
+            9117,
+            2334,
+            31599,
+            31370,
+            22883,
+            32256,
+            30976,
+            16580,
+            17119,
+            9623,
+            4368,
+            29596,
+            16912,
+            3171
+          ]
+        }
+      ]
+    },
+    {
+      "Resource": 352,
+      "DestinationOffset": 0,
+      "DescriptorAddress": 8816307,
+      "Writes": [
+        {
+          "DescriptorAddress": 8816307,
+          "SourceAddress": 8763520,
+          "Destination": 192,
+          "Colors": [
+            18957,
+            29616,
+            18117,
+            13082,
+            10839,
+            6482,
+            1182,
+            30238,
+            21320,
+            32640,
+            32288,
+            26884,
+            31710,
+            21140,
+            13741,
+            5285
+          ]
+        },
+        {
+          "DescriptorAddress": 8816311,
+          "SourceAddress": 8763136,
+          "Destination": 144,
+          "Colors": [
+            13743,
+            29596,
+            9117,
+            2334,
+            31599,
+            31370,
+            22883,
+            32256,
+            30976,
+            16580,
+            17119,
+            9623,
+            4368,
+            29596,
+            16912,
+            3171
+          ]
+        }
+      ]
+    },
+    {
+      "Resource": 354,
+      "DestinationOffset": 0,
+      "DescriptorAddress": 8816316,
+      "Writes": [
+        {
+          "DescriptorAddress": 8816316,
+          "SourceAddress": 8763552,
+          "Destination": 192,
+          "Colors": [
+            18957,
+            29616,
+            18117,
+            13182,
+            10842,
+            6581,
+            1438,
+            30398,
+            21320,
+            32534,
+            32306,
+            28942,
+            32767,
+            24311,
+            16912,
+            15525
+          ]
+        },
+        {
+          "DescriptorAddress": 8816320,
+          "SourceAddress": 8763872,
+          "Destination": 144,
+          "Colors": [
+            13743,
+            29596,
+            9117,
+            2334,
+            31612,
+            31383,
+            22895,
+            32435,
+            30997,
+            16590,
+            17119,
+            9623,
+            4368,
+            32767,
+            24311,
+            13436
+          ]
+        }
+      ]
+    },
+    {
+      "Resource": 356,
+      "DestinationOffset": 0,
+      "DescriptorAddress": 8816325,
+      "Writes": [
+        {
+          "DescriptorAddress": 8816325,
+          "SourceAddress": 8763584,
+          "Destination": 192,
+          "Colors": [
+            18957,
+            29616,
+            18117,
+            29598,
+            24283,
+            15865,
+            12798,
+            30494,
+            21320,
+            32639,
+            32311,
+            28950,
+            32767,
+            26425,
+            17969,
+            31239
+          ]
+        },
+        {
+          "DescriptorAddress": 8816329,
+          "SourceAddress": 8763840,
+          "Destination": 144,
+          "Colors": [
+            13743,
+            29596,
+            9117,
+            2334,
+            31674,
+            31594,
+            25219,
+            32512,
+            31456,
+            23204,
+            17119,
+            9623,
+            4368,
+            32767,
+            24311,
+            9824
+          ]
+        }
+      ]
+    },
+    {
+      "Resource": 358,
+      "DestinationOffset": 0,
+      "DescriptorAddress": 8816316,
+      "Writes": [
+        {
+          "DescriptorAddress": 8816316,
+          "SourceAddress": 8763552,
+          "Destination": 192,
+          "Colors": [
+            18957,
+            29616,
+            18117,
+            13182,
+            10842,
+            6581,
+            1438,
+            30398,
+            21320,
+            32534,
+            32306,
+            28942,
+            32767,
+            24311,
+            16912,
+            15525
+          ]
+        },
+        {
+          "DescriptorAddress": 8816320,
+          "SourceAddress": 8763872,
+          "Destination": 144,
+          "Colors": [
+            13743,
+            29596,
+            9117,
+            2334,
+            31612,
+            31383,
+            22895,
+            32435,
+            30997,
+            16590,
+            17119,
+            9623,
+            4368,
+            32767,
+            24311,
+            13436
+          ]
+        }
+      ]
+    }
+  ],
+  "LoaderAddress": 8552465,
+  "LoaderBytes": "080BE220C2109C02009C0300F400002BB933818510B934818511A98585166401E230A000B110F02E8500C8C231B1108514C8C8B11029FF000A186502AAA5106904008510A00000B7149D0003C8C8E8E8C600D0F380CAA90185A12B286B",
+  "LoaderSha256": "3C3BABB47B3F6E68151E38758C02993124DFB79C8F25F9258D24D731D9E54DAC",
+  "RestoreAddress": 8899964,
+  "RestoreBytes": "C230A0600122118082ADDB0B29FF00690001A822118082E23060",
+  "RestoreSha256": "2AFA22C560A5E739DC999B8D87CC2AEE1D6CF7CCCBFF8993820B81C219F7AB29",
+  "Scope": "Native capsule OBJ0 scene and OBJ4 beam / OBJ1 player writes. End-beam restores the current weapon palette separately. No original-game rendered comparison is implied."
+}

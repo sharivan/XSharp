@@ -352,6 +352,14 @@ forehead crystal from X1 USA. For example:
 dotnet run --project EnemyExtractor -- --rom XSharp/Assets/ROMs/ShittyDash.mmx --x1-capsule-art --output XSharp.Assets.X1/Capsules
 ```
 
+The command also exports `ArmorCapsulePalettesX1.json`. The standalone
+`X1CapsulePaletteExporter.Read` retains every descriptor row from82:8011,
+including the simultaneous OBJ4/OBJ1 writes of160/162/164/166. X1 uses source
+bank85 and beam destinationC0; importing X3's bank0C / destinationF0 is incorrect.
+The packet retains scene38, retirementA0, normal player100, pulse aliases and
+the source instructions that restore100 plus the current weapon after the beam.
+All palettes are validated before any capsule art file is replaced.
+
 Assembly IDs26/9A/AC and graphics IDs25/92/9E are separate source fields. The exporter
 checks the native actor records, stage3 initializer override and palette38 bindings, decompresses
 the graphics into the tile64 residency used by their OAM frames, and rejects

@@ -10,11 +10,12 @@ namespace XSharp.Engine.Entities.Objects;
 /// <summary>Player-pass bridge for X1 capsule scenes. The enclosing body owns
 /// contacts, camera, acquisition clocks and reward; this component owns native
 /// wait/action38, prepared poses and forced walkout input. No inventory is granted.</summary>
-public sealed class X1CapsulePlayerScene : Entity, IPlayerControlSource, IPlayerPoseEffect, IPlayerInputEffect
+public sealed class X1CapsulePlayerScene : Entity, IPlayerControlSource, IPlayerPoseEffect, IPlayerInputEffect, IPlayerPaletteEffect
 {
     [Precache]
     internal static void Precache()
     {
+        X1CapsulePalettes.Precache(Engine);
         X1CapsulePresentation.PrecachePlayer(Engine);
         Engine.PrecacheEntityAssets<X1CapsuleCrystalEffect>();
         Engine.PrecacheNativeSoundContext(OriginalGame.X1);
@@ -24,12 +25,18 @@ public sealed class X1CapsulePlayerScene : Entity, IPlayerControlSource, IPlayer
     private EntityReference<X1CapsuleCrystalEffect> crystal;
     private X1PlayerWaitControl wait;
     private X1CapsulePlayerAnimation celebration;
+    private X1CapsulePaletteControl palette;
     private bool owned, savedInputLocked, savedInvincible;
     private Keys forcedHeld, forcedPressed;
     public Player PlayerOwner { get => owner; set => owner = Engine.Entities.GetReferenceTo(value); }
     public ScenePhase Phase { get; private set; } = ScenePhase.Released;
     public X1PlayerWaitControl.State? WaitState => wait?.Snapshot;
     public X1CapsulePlayerAnimation.State? CelebrationState => celebration?.Snapshot;
+    public X1CapsulePaletteControl.State? PaletteState => palette?.Snapshot;
+    public void ApplyPaletteResource(ushort resource) => palette?.Apply(resource);
+    public void RestorePlayerPalette() => palette?.RestorePlayerPalette();
+    public string GetPlayerPaletteName(Player player) => owned && ReferenceEquals(player, owner?.Target) &&
+        palette?.PlayerResource is { } resource ? X1CapsulePalettes.PlayerKey(resource) : null;
     protected override void OnCreate()
     { base.OnCreate(); SpawnOnNear = Respawnable = KillOnOffscreen = false; }
     protected override void OnSpawn()
@@ -40,7 +47,7 @@ public sealed class X1CapsulePlayerScene : Entity, IPlayerControlSource, IPlayer
         if (player == null) { Kill(); return; }
         savedInputLocked = player.InputLocked; savedInvincible = player.Invincible; owned = true;
         player.InputLocked = player.Invincible = true; player.CancelBusterCharge();
-        wait = new(); celebration = null; Phase = ScenePhase.Waiting;
+        wait = new(); celebration = null; palette = new(); Phase = ScenePhase.Waiting;
     }
     /// <summary>87:CCD4 replaces the integer X word and keeps its subpixel.
     /// Capture requests action1E again; it does not freeze the last airborne pose.</summary>
@@ -68,7 +75,7 @@ public sealed class X1CapsulePlayerScene : Entity, IPlayerControlSource, IPlayer
     {
         if (owned && PlayerOwner is { } player)
         { player.InputLocked = savedInputLocked; player.Invincible = savedInvincible; }
-        owned = false; wait?.Cancel(); celebration = null; Phase = ScenePhase.Released;
+        owned = false; wait?.Cancel(); celebration = null; palette?.RestorePlayerPalette(); Phase = ScenePhase.Released;
         forcedHeld = forcedPressed = Keys.NONE;
     }
     protected override void OnThink()

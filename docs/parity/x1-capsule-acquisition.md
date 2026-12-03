@@ -3,7 +3,8 @@
 `X1ArmorCapsuleAcquisitionControl` ports the ordinary part-acquisition sequence
 at USA87:CCC9..CE3F. It is a device-free component. The ordinary body
 controller and prepared body/Dr. Light graphics are now implemented below.
-The placed world entity, native dialogue, palette/particle adapters and
+Native dialogue, player wait/celebration and scene-local palette presentation
+components are implemented below. The placed world entity, particle adapter and
 full scheduler integration remain pending. Hadouken is a separate program
 and is rejected by this controller.
 
@@ -35,6 +36,43 @@ X1 and X3 share only the counter arithmetic whose source branches match:
 types are retained, along with its game-specific palette bases and outer clock.
 No renderer, audio device, entity or ROM is needed to advance the new component.
 The host must execute its boundary requests and own the actual scene.
+
+### Native palette programs and scene ownership
+
+`--x1-capsule-art` also regenerates
+`XSharp.Assets.X1/Capsules/ArmorCapsulePalettesX1.json`. The reusable extractor
+reads every four-byte descriptor through the palette pointer table86:8133,
+following the loader82:8011..806D. Source colors are in bank85. The prepared
+packet retains raw BGR555 words, descriptor/source/destination addresses, loader
+bytes/hashes and the native end-beam restoration instructions.
+
+Scene38 and retirementA0 write OBJ0 (CGRAM80), player100 writes OBJ1 (90),
+and pulses160/162/164/166 write both beam OBJ4 (C0) and player OBJ1. Program166
+aliases162, including the descriptor pointer. These bindings deliberately differ
+from X3's beam OBJ7 (F0), source bank0C and pulse range162..168.
+
+At87:CD7C, the original writes160, then100 plus the current weapon byte0BDB.
+Ending the beam must therefore release player palette ownership separately,
+while retaining the beam's final bank. `X1CapsulePaletteControl` tracks these
+three owners independently. Prepared native-effect colors use five-bit
+replication; the player projection retains the authored atlas's1/13 index swap,
+five-bit shift and unrelated second sixteen colors. No global palette is mutated.
+
+`X1CapsulePlayerScene` implements `IPlayerPaletteEffect` and exposes the resource
+application/restoration operations for its enclosing body. All banks are prepared
+while loading the optional X1 package, before the scene starts. The complete
+world body and original-game rendered scene comparison remain pending; a prepared
+palette packet or component smoke alone does not establish those boundaries.
+
+The palette milestone passes28 focused X1/X3 palette and X1 player cases.
+The nine regenerated art/metadata/palette files are byte-identical. The X1
+data package and production DX9 smoke host build without warnings/errors.
+Muted runtime runs complete two X1-only routes and three routes with mixed
+X1/X2/X3 armor. They check actual prepared player palette selection, independent
+beam/player release, full engine binary/RNG continuation and unchanged sound,
+sprite and palette caches, with no runtime ROM. The smoke command is
+`XSharp.LevelSmoke --penguin 0 --x1-capsule-player --content-root=<host-output>`
+with one or three explicit `--asset-package=<data-assembly>` arguments.
 
 The initial acquisition milestone passed5,508 tests with34 existing skips. Six added cases
 cover all four complete timelines/byte inputs, per-update JSON and binary

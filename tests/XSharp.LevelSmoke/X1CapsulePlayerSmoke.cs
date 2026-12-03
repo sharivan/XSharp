@@ -22,7 +22,7 @@ internal static class X1CapsulePlayerSmoke
             .GetField(field, BindingFlags.NonPublic | BindingFlags.Instance)!.GetValue(engine)!).Count;
         Mute(); var player = engine.Player; player.NoClip = false;
         Require(player.Landed, "X1 capsule player smoke needs the normal grounded spawn.");
-        int sheets = Cached("spriteSheets"), sounds = Cached("precachedSounds"), cases = 0;
+        int sheets = Cached("spriteSheets"), sounds = Cached("precachedSounds"), palettes = Cached("precachedPalettes"), cases = 0;
         var cues = new List<NativeSoundRequest>(); engine.NativeSoundRequested += cues.Add;
         bool restoredAir = false, restoredPose = false;
         var loadouts = new[] { ArmorLoadout.Empty,
@@ -38,6 +38,10 @@ internal static class X1CapsulePlayerSmoke
             Tick(); var stationary = player.Origin;
             for (int i = 0; i < 10; i++) Tick(Keys.RIGHT | Keys.JUMP | Keys.DASH | Keys.SHOT);
             Require(player.Origin == stationary && player.Standing, "X1 wait accepted physical input or moved on the floor.");
+            scene.ApplyPaletteResource(0x164);
+            Require(scene.GetPlayerPaletteName(player) == "X1/Capsule/Palette/Player/164" &&
+                ReferenceEquals(player.Palette, engine.GetPaletteByName("X1/Capsule/Palette/Player/164")),
+                "X1 palette effect did not select the prepared player pulse.");
             Require(scene.GetPlayerPose(player)?.Sheet.StartsWith("X1/") == true, "X1 wait used another base family.");
             player.Origin += new Vector(FixedSingle.FromSubpixels(3), -48);
             player.Velocity = (2, -4); var fraction = player.Origin.X - player.Origin.X.Floor();
@@ -53,6 +57,9 @@ internal static class X1CapsulePlayerSmoke
                 }
             } while (scene.WaitState?.Phase != X1PlayerWaitControl.Phase.Grounded || !player.Landed);
             Require(player.Standing && scene.GetPlayerPose(player) != null, "X1 airborne capture did not reach the native ground pose.");
+            scene.ApplyPaletteResource(0x160); scene.RestorePlayerPalette();
+            Require(scene.GetPlayerPaletteName(player) == null && scene.PaletteState?.BeamResource == 0x160,
+                "X1 beam end failed to release player palette ownership independently.");
             scene.RequestCelebration();
             for (int tick = 1; tick <= 70; tick++)
             {
@@ -77,7 +84,7 @@ internal static class X1CapsulePlayerSmoke
 
             void Continue(int updates)
             {
-                string Observe() => JsonSerializer.Serialize(new { scene.Phase, scene.WaitState, scene.CelebrationState,
+                string Observe() => JsonSerializer.Serialize(new { scene.Phase, scene.WaitState, scene.CelebrationState, scene.PaletteState,
                     X = player.Origin.X.RawValue, Y = player.Origin.Y.RawValue, Vx = player.Velocity.X.RawValue,
                     Vy = player.Velocity.Y.RawValue, Rng = engine.RNG.Value,
                     Crystals = engine.Entities.OfType<X1CapsuleCrystalEffect>().Where(e => e.Alive && !e.MarkedToRemove).Select(e => e.ControlState).ToArray() });
@@ -93,11 +100,11 @@ internal static class X1CapsulePlayerSmoke
         }
         Require(restoredAir && restoredPose, "X1 player scene missed a save continuation route.");
         Require(cues.Count(c => c.Game == OriginalGame.X1 && c.Command == 0x2D) == cases, "X1 celebration cue was lost or repeated.");
-        Require(sheets == Cached("spriteSheets") && sounds == Cached("precachedSounds"), "X1 scene loaded late assets.");
+        Require(sheets == Cached("spriteSheets") && sounds == Cached("precachedSounds") && palettes == Cached("precachedPalettes"), "X1 scene loaded late assets.");
         Require(engine.ROMPath == null, "X1 player scene read a runtime ROM.");
         Console.WriteLine(JsonSerializer.Serialize(new { x1CapsulePlayer = true, cases, nativeWait = true, airborneCapture = true,
-            celebrationAndCrystal = true, mixedArmor = mixedAvailable, saveAndRngContinuation = true, noLateAssets = true, noRom = true, muted = true,
-            scope = "Player-pass scene bridge; full body, palettes, beam and camera integration remain separate." }));
+            celebrationAndCrystal = true, paletteOwnership = true, mixedArmor = mixedAvailable, saveAndRngContinuation = true, noLateAssets = true, noRom = true, muted = true,
+            scope = "Player-pass scene bridge and scene-local palettes; full body, beam and camera integration remain separate." }));
         return 0;
     }
 }
