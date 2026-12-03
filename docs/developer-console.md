@@ -45,6 +45,9 @@ wait 30; echo ready
 `sv_cheats` defaults to 1 in LevelSandbox and 0 in XSharpDemo. Hosts can set
 `BaseEngine.ConsoleCheatsByDefault` before first accessing the console.
 The N noclip shortcut also requires cheats and uses the console command path.
+Loading a state (`load` or F7) requires cheats; saving (`save` or F5), recording
+and playing demos do not. Loading an individual state remains blocked during
+an active demo even when cheats are enabled.
 Cheat-protected commands/variables reject changes
 until enabled; disabling cheats resets cheat convars. Readonly variables remain
 queries. Numeric values must be finite and are clamped to declared bounds.
@@ -54,6 +57,16 @@ queries. Numeric values must be finite and are clamped to declared bounds.
 gameplay rather than the console. `god` toggles that live value and prints
 `God mode enabled.` or `God mode disabled.`. Before a player exists, `sv_god`
 retains the requested setting for the next spawn.
+
+### Future administrative permissions
+
+When administrator/session roles are implemented, review write access to
+`sv_cheats` and other protected convars. Cheat enablement and permission to
+change it are separate policies: an ordinary client must not grant itself
+administrator privileges by setting a convar. The future permission check must
+cover console commands, bindings, config execution, scripting and remote clients
+at a shared mutation boundary. This is a recorded future requirement; no
+administrator restriction is imposed on the current local development hosts.
 
 | Area | Commands / variables |
 | --- | --- |

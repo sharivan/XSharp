@@ -10,6 +10,22 @@ Press **F10** to restore that demo's initial XSharp state and replay it. Press F
 
 F7/state loading and the N/M debug shortcuts are blocked during an active demo. Visual debug overlays and F5/state saving remain available. Programmatic callers must likewise avoid modifying simulation state or changing configuration during a session. Start a new recording after making such changes.
 
+User state loading through `load`, F7 or `BaseEngine.LoadState` additionally
+requires `sv_cheats 1`. Saving states, recording demos and demo playback remain
+available with cheats disabled. Demo playback restores its own initial snapshot
+through `IDemoStateHost`, independently of the user state-loading command.
+
+### Future campaign and multiplayer session boundary
+
+When campaign progression and multiplayer sessions are introduced, every demo
+playback entry point (console, shortcuts and programmatic full/input-only
+playback) must first ask the session owner to permit playback. An active campaign
+or server connection must either reject the request or be explicitly stopped /
+disconnected before restoring the demo. A demo must never restore its snapshot
+into the live campaign or network world. `sv_cheats` alone is not permission to
+replace those sessions. This session transition policy is pending those systems;
+the current standalone Sandbox/demo hosts do not implement a network session.
+
 The starting snapshot contains the existing engine save-state payload, including RNG, entity state, player input history, camera and frame counter. Movie/session state is separate from that snapshot. Full snapshot playback requires the same core assembly build identifier, engine type, ROM SHA-1 and player physics profile name. It validates the stored starting frame and rolls back if restoration fails. The ROM, assets and configuration must remain available and unchanged; custom physics values and runtime camera/weapon policies must also stay fixed. Current snapshots retain the existing save-state implementation's assumptions about resource paths and serialized callbacks.
 
 ```csharp

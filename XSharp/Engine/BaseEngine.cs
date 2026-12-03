@@ -4257,6 +4257,13 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
 
     public void LoadState(int slot = -1)
     {
+        // Protect all user-facing entry points, including F7 and host calls.
+        // Demo snapshots use IDemoStateHost.RestoreDemoState independently.
+        if (!Console.Cheats)
+        {
+            ShowInfoMessage("Can't load a state without sv_cheats 1.", severity: EngineLogSeverity.Warning);
+            return;
+        }
         if (Demo.Active)
         {
             ShowInfoMessage("Stop the active demo before loading a state.", severity: EngineLogSeverity.Warning);
