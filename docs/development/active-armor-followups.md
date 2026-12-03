@@ -495,3 +495,23 @@ extra trigger actions, animated tiles and remaining actors/bosses/physics parity
 The Sigma Fortress fatal-error investigation remains deferred at the user's
 request until a reproducible Sandbox movie is supplied. A past push authorization
 was already fulfilled; subsequent work is local unless newly authorized.
+
+### Hadouken regressions reported during the pause (2026-12-03)
+
+Keep these open for the next explicit goal resumption. These are user reports;
+neither issue has been reproduced or repaired as part of this documentation update.
+
+1. The Hadouken projectile sprite is invisible when the technique is fired.
+   Check the actual spawned projectile, prepared atlas/palette, animation and
+   render state; declaring the technique available does not validate its rendering.
+2. Pressing another gameplay command (forward, backward, Jump or Dash) during
+   X's Hadouken casting animation can leave him sliding along the ground after
+   that animation finishes. Reproduce each input and inspect action exit,
+   movement/input ownership and velocity restoration. Compare the previous
+   Z-Saber dash-recovery fix (`6704d392`) as a lead, not a confirmed shared cause.
+
+Validation for the eventual fix must show a visible projectile in both facing
+directions and a normal return to movement after casting, with no unintended
+residual slide when commands are pressed during the cast. Preserve the original
+game's accepted input/timing rules when defining the expected transitions.
+The goal remains paused; this entry does not authorize starting its implementation.
