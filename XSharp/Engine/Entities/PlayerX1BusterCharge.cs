@@ -1,4 +1,5 @@
 using XSharp.Engine.Content;
+using XSharp.Engine.Players;
 using XSharp.Gameplay.X1;
 using XSharp.Math.Fixed.Geometry;
 
@@ -8,7 +9,9 @@ public partial class Player
 {
     [XSharp.Serialization.NotSerializable] private X1BusterChargeControl nativeX1Charge;
     private X1BusterChargeControl X1Charge => nativeX1Charge ??= new();
-    internal bool UsesX1Charge => Engine.PlayerArmorEquipment.Arms?.Game == OriginalGame.X1;
+    internal bool HasX1ArmUpgrade => Engine.PlayerArmorEquipment.Arms?.Game == OriginalGame.X1;
+    internal bool UsesX1Charge => HasX1ArmUpgrade || Engine.PlayerArmorEquipment.Arms == null &&
+        Engine.PlayerBuster is MegaManXBusterProfile;
     internal OriginalGame? NativeChargeSoundGame => UsesX1Charge ? OriginalGame.X1 : UsesNativeCharge ? NativeChargeGame : null;
     internal X1BusterChargeControl.State X1BusterChargeState => nativeX1Charge?.Snapshot ?? default;
     internal void RestoreX1BusterCharge(X1BusterChargeControl.State state)
@@ -25,7 +28,9 @@ public partial class Player
     {
         bool canFire = !TakingDamage && !InputLocked && !spawning && shots < Engine.PlayerBuster.MaximumShots &&
             !PreLadderClimbing && !TopLadderClimbing && !TopLadderDescending;
-        var result = X1Charge.Step(PressingShot || PressedShot, true, canFire && Engine.CanAllocateX1ArmPart(this),
+        // USA81:97C8 reads charged ownership(+7D), not total shots(+35).
+        // Normal pellets may coexist with charging; semi/full/wave shots freeze it.
+        var result = X1Charge.Step(PressingShot || PressedShot, HasX1ArmUpgrade, canFire && Engine.CanAllocateX1ArmPart(this),
             frozen: shootingCharged || TakingDamage || Dying,
             cancelled: spawning || teleporting || CrossingBossDoor, controlLocked: InputLocked, visible: Visible);
         charging = X1Charge.Charging;

@@ -59,7 +59,7 @@ public abstract partial class BaseEngine
                     state.Counter != 0 || state.Phase != 0 || state.PaletteLevel != 0 || state.PaletteTimer != 0 ||
                     state.PaletteIndex != 0 || state.FirstStored != 0 || state.SecondStored != 0 ||
                     state.Firing != default || state.ArmFallRemainder || state.Hyper != default || state.SaberStored!=0)
-                    throw new InvalidDataException("X1 buster state requires its own charge representation and equipped arm controller.");
+                    throw new InvalidDataException("X1 buster state requires its own charge representation and selected X1 controller.");
                 new X1BusterChargeControl().Restore(x1); // Validate before mutating any live state.
                 Player.RestoreX1BusterCharge(x1);
                 return;

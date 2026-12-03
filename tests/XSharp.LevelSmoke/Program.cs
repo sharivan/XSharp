@@ -111,7 +111,7 @@ internal static class Program
 
                 if (level.PrepareSubTanks)
                     host.PauseMenu = host.LoadPauseMenuAsset("Profiles/Custom/pause-menu.json");
-                if (args.Contains("--demo-strict-x1"))
+                if (args.Contains("--demo-strict-x1") || args.Contains("--x1-charge-admission"))
                     XSharp.Demo.PenguinDemoConfiguration.ConfigurePlayer(host);
                 if (pauseEquipment && !packagedEquipment)
                 {
@@ -143,6 +143,8 @@ internal static class Program
                 throw new InvalidOperationException("The player did not survive normal level startup.");
             if (args.Contains("--demo-strict-x1"))
                 return StrictX1DemoSmoke.Run(engine, keys => ((ScriptedLevelEngine)engine).Input = keys);
+            if (args.Contains("--x1-charge-admission"))
+                return X1ChargeAdmissionSmoke.Run(engine, keys => ((ScriptedLevelEngine)engine).Input = keys);
             if (args.Contains("--sigma-fortress-collision"))
                 return SigmaFortressCollisionSmoke.Run(engine, keys => ((ScriptedLevelEngine)engine).Input = keys, file,
                     args.Contains("--sigma-cycle-levels"), args.Contains("--sigma-force-gc"));
