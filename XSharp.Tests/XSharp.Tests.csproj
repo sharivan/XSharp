@@ -89,6 +89,7 @@
     <EmbeddedResource Include="../docs/parity/pause-menus/x2-parts-timing.csv" LogicalName="Fixtures/x2-parts-menu-timing.csv" />
     <EmbeddedResource Include="../docs/parity/pause-menus/x2-stag-timing.csv" LogicalName="Fixtures/x2-stag-menu-timing.csv" />
     <EmbeddedResource Include="../docs/parity/pause-menus/x2-gator-timing.csv" LogicalName="Fixtures/x2-gator-menu-timing.csv" />
+    <EmbeddedResource Include="../docs/parity/pause-menus/x2-gator-held-input.csv" LogicalName="Fixtures/x2-gator-held-input.csv" />
     <EmbeddedResource Include="../docs/parity/pause-menus/x2-restore-contexts.csv" LogicalName="Fixtures/x2-restore-contexts.csv" />
     <EmbeddedResource Include="../docs/parity/pause-menus/x1-restore-contexts.csv" LogicalName="Fixtures/x1-restore-contexts.csv" />
     <EmbeddedResource Include="../docs/parity/pause-menus/x3-restore-contexts.csv" LogicalName="Fixtures/x3-restore-contexts.csv" />

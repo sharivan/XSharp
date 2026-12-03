@@ -1,0 +1,46 @@
+{
+  "schema": 1,
+  "method": "Static original-ROM review; no new emulator run or complete boss-intro parity claim.",
+  "games": [
+    {
+      "game": "X2",
+      "romSha1": "637079014421563283CDED6AEAA0604597B2E33C",
+      "ranges": [
+        {
+          "address": "00E52E",
+          "length": 61,
+          "bytes": "C220AD0E0A8D100AE230A5A84A4A293C8502A5A929C00402A5A94A4A4A4A29030402A5A9290F8D0F0A206BE5C220AD100A49FFFF2D0E0A8D120AE22060",
+          "sha256": "988AB687AA592C39B4998FDCC3EDC0429FFDFBF7A276C3AAF4CC1F7BFDC306C9",
+          "interpretation": "M16 entry: copy mapped current 0A0E to previous 0A10; map raw A8/A9; pressed 0A12 = current AND NOT previous. No general command queue in this routine."
+        },
+        {
+          "address": "02CD42",
+          "length": 63,
+          "bytes": "C633D036A9028533A527297FC920F00C1A09808527A915221E850060A902850164026403A9028F94CD7F2202DD08AF391F00F006A91B225784002273C60860",
+          "sha256": "3C48284A64D5D67889D1647BB66C4D1F31D37290F80A27D549F8AFB35BE2A6DD",
+          "interpretation": "M8/X8 boss fill: timer33 decrements to zero every two actor updates. Increment HP27 and return; only a later timer expiry observing HP already20 selects main state02 and calls08DD02. This span alone does not determine the full player-release delay or buffering window."
+        },
+        {
+          "address": "08DD02",
+          "length": 19,
+          "bytes": "A9808D7B0AA9801C7D0A9C460AA9201C7D0A6B",
+          "sha256": "AD8D7E334AABA67DAC30AF6611FBF38193F6519890D0EEE10FC9542BC09C95F2",
+          "interpretation": "M8 helper: write80 to player0A7B, clear80 and20 in0A7D, clear0A46. Does not clear mapped input0A0E/10/12; the subsequent player command/state dispatcher still requires review."
+        }
+      ]
+    },
+    {
+      "game": "X3",
+      "romSha1": "B226F7EC59283B05C1E276E2F433893F45027CAC",
+      "ranges": [
+        {
+          "address": "00A2EA",
+          "length": 134,
+          "bytes": "581EEE981E2075DDA20020D7874C6281AD4F1FD070AD560A4AB06AADFF09297FF063AD5D1F2920F010AEDA09E076F0091C5D1F0A0C5D1F8015AD130A2910F045ADAE1FC902D007A5B4290F8D5B1FA9F1207985A9018D371F9C241F2070A32059DDA9F1207985A201A002204786206281AD4000D0F8ADD10985D69CD109A0802055854CBCC560",
+          "sha256": "47E15580EC822DCFBBAAC1D6BEFF9F709CD89F4F6E1B576C9DF8D46BC374E8E1",
+          "interpretation": "Pause admission/preparation includes two F1 effect-stop requests via008579. Continuing stage music has its own pause volume envelope; this is not a suspend/resume list of effect voices."
+        }
+      ]
+    }
+  ]
+}

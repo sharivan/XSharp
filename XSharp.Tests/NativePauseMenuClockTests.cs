@@ -270,6 +270,51 @@ public sealed class NativePauseMenuClockTests
         }
     }
     public sealed record UnpauseCase(string Game, string Action, string Style, int Offset, int? FirstActionFrame, int? FirstPositionChangeFrame);
+    [Fact]
+    public void GatorJumpAndRepauseMatchOriginalMappedHistoryOnBothSidesOfTheBlackScreenGate()
+    {
+        using var reader = new StreamReader(Resource("x2-gator-held-input.csv"));
+        _ = reader.ReadLine();
+        var clock = new NativePauseMenuClock(ContextTiming("X2", "gator"));
+        int held = 0, previous = 0, pressed = 0, checkedRows = 0, cases = 0;
+        while (reader.ReadLine() is { } line)
+        {
+            string[] row = line.Split(',');
+            int offset = int.Parse(row[2]), relative = int.Parse(row[3]);
+            if (relative == 0)
+            {
+                clock.Open();
+                while (!clock.AcceptsMenuInput) clock.Advance();
+                clock.Close();
+                held = previous = pressed = 0;
+                cases++;
+            }
+            // The remaining capture also proves re-opening; the production
+            // host separately verifies execution of Jump and immediate pause.
+            if (relative > clock.Timing.GameplayAt) continue;
+            if (relative != 0) clock.Advance();
+            int raw = relative < 2 ? 4096 : 0;
+            if (relative >= offset && (row[1] == "held" || relative == offset))
+                raw |= row[0] == "B" ? 32768 : 4096;
+            if (clock.SamplesMappedInput)
+            {
+                previous = held;
+                held = raw;
+                pressed = held & ~previous;
+            }
+            Assert.Equal(int.Parse(row[15]), held);
+            Assert.Equal(int.Parse(row[16]), previous);
+            Assert.Equal(int.Parse(row[17]), pressed);
+            if (clock.Phase == NativePauseMenuPhase.Gameplay && (pressed & 4096) != 0)
+                clock.Open();
+            int brightness = int.Parse(row[13]);
+            Assert.Equal(brightness == 128 ? 0 : brightness, clock.Brightness);
+            checkedRows++;
+        }
+        Assert.Equal(16, cases);
+        Assert.Equal(688, checkedRows);
+    }
+
     public static IEnumerable<object[]> UnpauseCases()
     {
         using var json = JsonDocument.Parse(Resource("native-menu-clocks.json"));

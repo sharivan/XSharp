@@ -1,0 +1,501 @@
+{
+  "schema": 1,
+  "scope": "Pause effect cancellation and native closing-input boundary; the broader user-reported failure is not reproduced by these fixtures. Boss-introduction buffering remains separate.",
+  "nativeGator": {
+    "game": "X2",
+    "stage": 8,
+    "variant": 0,
+    "romSha1": "637079014421563283CDED6AEAA0604597B2E33C",
+    "core": "BSNESv115+",
+    "sourceMovie": "Gator Capsule.bk2",
+    "movieSha256": "12E79D69ACAFB68953E14CD8464B14AC717D13104CBDC780CA9C59F16F781B15",
+    "emulatorSha256": "B2D4BE5E2A766A5161CC26F3AF2A90753C39D64C91C54A9884171AED09E21DF3",
+    "luaSha256": "29399D47085247A1F9CC5B62D8A6BFD184A85E9F13BFD4A3DBCC75BD3173D4F6",
+    "beforeWramSha256": "0A1D50523EECD64C0CCE9FAA5DB0A8BEE1E5B5E7D09B8D13766E104707259B65",
+    "method": "Private unmodified embedded movie state, movie stopped, 360 no-input READY/spawn updates, then ordinary controller input only; muted unthrottled background BSNES. Original ROM/movie/config hashes checked unchanged by capture tool.",
+    "trace": "docs/parity/pause-menus/x2-gator-held-input.csv",
+    "traceSha256Lf": "1EAC39B38DFCD4ADBF6DDDD93F656654CCADA0C46DFD3E5C8E02D42B0A515016",
+    "rows": 1536,
+    "lastMappedSample": 33,
+    "gameplayAt": 42,
+    "cases": [
+      {
+        "action": "B",
+        "style": "pulse",
+        "offset": 32,
+        "pressedAtResume": false,
+        "firstAcceptedFrame": null
+      },
+      {
+        "action": "B",
+        "style": "pulse",
+        "offset": 33,
+        "pressedAtResume": false,
+        "firstAcceptedFrame": null
+      },
+      {
+        "action": "B",
+        "style": "pulse",
+        "offset": 34,
+        "pressedAtResume": false,
+        "firstAcceptedFrame": null
+      },
+      {
+        "action": "B",
+        "style": "pulse",
+        "offset": 35,
+        "pressedAtResume": false,
+        "firstAcceptedFrame": null
+      },
+      {
+        "action": "B",
+        "style": "held",
+        "offset": 32,
+        "pressedAtResume": false,
+        "firstAcceptedFrame": null
+      },
+      {
+        "action": "B",
+        "style": "held",
+        "offset": 33,
+        "pressedAtResume": false,
+        "firstAcceptedFrame": null
+      },
+      {
+        "action": "B",
+        "style": "held",
+        "offset": 34,
+        "pressedAtResume": true,
+        "firstAcceptedFrame": 42
+      },
+      {
+        "action": "B",
+        "style": "held",
+        "offset": 35,
+        "pressedAtResume": true,
+        "firstAcceptedFrame": 42
+      },
+      {
+        "action": "Start",
+        "style": "pulse",
+        "offset": 32,
+        "pressedAtResume": false,
+        "firstAcceptedFrame": null
+      },
+      {
+        "action": "Start",
+        "style": "pulse",
+        "offset": 33,
+        "pressedAtResume": false,
+        "firstAcceptedFrame": null
+      },
+      {
+        "action": "Start",
+        "style": "pulse",
+        "offset": 34,
+        "pressedAtResume": false,
+        "firstAcceptedFrame": null
+      },
+      {
+        "action": "Start",
+        "style": "pulse",
+        "offset": 35,
+        "pressedAtResume": false,
+        "firstAcceptedFrame": null
+      },
+      {
+        "action": "Start",
+        "style": "held",
+        "offset": 32,
+        "pressedAtResume": false,
+        "firstAcceptedFrame": null
+      },
+      {
+        "action": "Start",
+        "style": "held",
+        "offset": 33,
+        "pressedAtResume": false,
+        "firstAcceptedFrame": null
+      },
+      {
+        "action": "Start",
+        "style": "held",
+        "offset": 34,
+        "pressedAtResume": true,
+        "firstAcceptedFrame": 42
+      },
+      {
+        "action": "Start",
+        "style": "held",
+        "offset": 35,
+        "pressedAtResume": true,
+        "firstAcceptedFrame": 42
+      }
+    ]
+  },
+  "host": {
+    "method": "Muted production DX9/NAudio host; native player profile plus arms and legs; jump, dash, projectile and re-pause execution, not only Pressed flags.",
+    "cases": [
+      {
+        "fixtureGame": "X2",
+        "fixtureStage": 2,
+        "nativePauseActionRegression": true,
+        "game": "X1",
+        "chargeCancelled": true,
+        "deviceTailDiscarded": true,
+        "loopNotResumed": true,
+        "explicitChargeRestart": true,
+        "musicPreserved": true,
+        "cases": [
+          {
+            "action": "JUMP",
+            "late": false,
+            "accepted": false,
+            "gate": 41,
+            "resume": 50,
+            "state": "STAND"
+          },
+          {
+            "action": "JUMP",
+            "late": true,
+            "accepted": true,
+            "gate": 41,
+            "resume": 50,
+            "state": "JUMP"
+          },
+          {
+            "action": "DASH",
+            "late": false,
+            "accepted": false,
+            "gate": 41,
+            "resume": 50,
+            "state": "STAND"
+          },
+          {
+            "action": "DASH",
+            "late": true,
+            "accepted": true,
+            "gate": 41,
+            "resume": 50,
+            "state": "PRE_DASH"
+          },
+          {
+            "action": "SHOT",
+            "late": false,
+            "accepted": false,
+            "gate": 41,
+            "resume": 50,
+            "state": "STAND"
+          },
+          {
+            "action": "SHOT",
+            "late": true,
+            "accepted": true,
+            "gate": 41,
+            "resume": 50,
+            "state": "STAND"
+          },
+          {
+            "action": "START",
+            "late": false,
+            "accepted": false,
+            "gate": 41,
+            "resume": 50,
+            "state": "STAND"
+          },
+          {
+            "action": "START",
+            "late": true,
+            "accepted": true,
+            "gate": 41,
+            "resume": 50,
+            "state": "STAND"
+          }
+        ],
+        "muted": true
+      },
+      {
+        "fixtureGame": "X2",
+        "fixtureStage": 2,
+        "nativePauseActionRegression": true,
+        "game": "X2",
+        "chargeCancelled": true,
+        "deviceTailDiscarded": true,
+        "loopNotResumed": true,
+        "explicitChargeRestart": true,
+        "musicPreserved": true,
+        "cases": [
+          {
+            "action": "JUMP",
+            "late": false,
+            "accepted": false,
+            "gate": 42,
+            "resume": 51,
+            "state": "STAND"
+          },
+          {
+            "action": "JUMP",
+            "late": true,
+            "accepted": true,
+            "gate": 42,
+            "resume": 51,
+            "state": "JUMP"
+          },
+          {
+            "action": "DASH",
+            "late": false,
+            "accepted": false,
+            "gate": 42,
+            "resume": 51,
+            "state": "STAND"
+          },
+          {
+            "action": "DASH",
+            "late": true,
+            "accepted": true,
+            "gate": 42,
+            "resume": 51,
+            "state": "PRE_DASH"
+          },
+          {
+            "action": "SHOT",
+            "late": false,
+            "accepted": false,
+            "gate": 42,
+            "resume": 51,
+            "state": "STAND"
+          },
+          {
+            "action": "SHOT",
+            "late": true,
+            "accepted": true,
+            "gate": 42,
+            "resume": 51,
+            "state": "STAND"
+          },
+          {
+            "action": "START",
+            "late": false,
+            "accepted": false,
+            "gate": 42,
+            "resume": 51,
+            "state": "STAND"
+          },
+          {
+            "action": "START",
+            "late": true,
+            "accepted": true,
+            "gate": 42,
+            "resume": 51,
+            "state": "STAND"
+          }
+        ],
+        "muted": true
+      },
+      {
+        "fixtureGame": "X2",
+        "fixtureStage": 2,
+        "nativePauseActionRegression": true,
+        "game": "X3",
+        "chargeCancelled": true,
+        "deviceTailDiscarded": true,
+        "loopNotResumed": true,
+        "explicitChargeRestart": true,
+        "musicPreserved": true,
+        "cases": [
+          {
+            "action": "JUMP",
+            "late": false,
+            "accepted": false,
+            "gate": 57,
+            "resume": 66,
+            "state": "STAND"
+          },
+          {
+            "action": "JUMP",
+            "late": true,
+            "accepted": true,
+            "gate": 57,
+            "resume": 66,
+            "state": "JUMP"
+          },
+          {
+            "action": "DASH",
+            "late": false,
+            "accepted": false,
+            "gate": 57,
+            "resume": 66,
+            "state": "STAND"
+          },
+          {
+            "action": "DASH",
+            "late": true,
+            "accepted": true,
+            "gate": 57,
+            "resume": 66,
+            "state": "PRE_DASH"
+          },
+          {
+            "action": "SHOT",
+            "late": false,
+            "accepted": false,
+            "gate": 57,
+            "resume": 66,
+            "state": "STAND"
+          },
+          {
+            "action": "SHOT",
+            "late": true,
+            "accepted": true,
+            "gate": 57,
+            "resume": 66,
+            "state": "STAND"
+          },
+          {
+            "action": "START",
+            "late": false,
+            "accepted": false,
+            "gate": 57,
+            "resume": 66,
+            "state": "STAND"
+          },
+          {
+            "action": "START",
+            "late": true,
+            "accepted": true,
+            "gate": 57,
+            "resume": 66,
+            "state": "STAND"
+          }
+        ],
+        "muted": true
+      },
+      {
+        "fixtureGame": "X2",
+        "fixtureStage": 8,
+        "nativePauseActionRegression": true,
+        "game": "X2",
+        "chargeCancelled": true,
+        "deviceTailDiscarded": true,
+        "loopNotResumed": true,
+        "explicitChargeRestart": true,
+        "musicPreserved": true,
+        "cases": [
+          {
+            "action": "JUMP",
+            "late": false,
+            "accepted": false,
+            "gate": 33,
+            "resume": 42,
+            "state": "STAND"
+          },
+          {
+            "action": "JUMP",
+            "late": true,
+            "accepted": true,
+            "gate": 33,
+            "resume": 42,
+            "state": "JUMP"
+          },
+          {
+            "action": "DASH",
+            "late": false,
+            "accepted": false,
+            "gate": 33,
+            "resume": 42,
+            "state": "STAND"
+          },
+          {
+            "action": "DASH",
+            "late": true,
+            "accepted": true,
+            "gate": 33,
+            "resume": 42,
+            "state": "PRE_DASH"
+          },
+          {
+            "action": "SHOT",
+            "late": false,
+            "accepted": false,
+            "gate": 33,
+            "resume": 42,
+            "state": "STAND"
+          },
+          {
+            "action": "SHOT",
+            "late": true,
+            "accepted": true,
+            "gate": 33,
+            "resume": 42,
+            "state": "STAND"
+          },
+          {
+            "action": "START",
+            "late": false,
+            "accepted": false,
+            "gate": 33,
+            "resume": 42,
+            "state": "STAND"
+          },
+          {
+            "action": "START",
+            "late": true,
+            "accepted": true,
+            "gate": 33,
+            "resume": 42,
+            "state": "STAND"
+          }
+        ],
+        "muted": true
+      }
+    ],
+    "music": {
+      "nativePauseMusic": true,
+      "game": "X1",
+      "closingUpdates": 50,
+      "gainAtVisualReturn": 0.8464567,
+      "heldGain": 0.4015748,
+      "finalGain": 1,
+      "progressiveAttenuation": true,
+      "independentAudioClock": true,
+      "musicOnlyMixing": true,
+      "pausedSaveLoad": true,
+      "frozenSimulation": true,
+      "preservedUserVolume": true,
+      "muted": true
+    },
+    "build": {
+      "warnings": 0,
+      "errors": 0,
+      "sandboxUpdated": true,
+      "sandboxAndTestedEngineDllSha256": "AF3E9FA8DF0442ADF08DD32356E143F315C3F639F02669849C7B416A9402AFE4"
+    }
+  },
+  "tests": {
+    "previousFull": {
+      "passed": 5551,
+      "skipped": 34,
+      "failed": 0
+    },
+    "newGatorMappedRows": 688,
+    "full": {
+      "passed": 5552,
+      "skipped": 34,
+      "failed": 0,
+      "trx": "XSharp.Tests/TestResults/pause-effect-gator-final.trx"
+    }
+  },
+  "reproduce": {
+    "native": "python tools/parity/capture_pause_menu.py --rom XSharp/Assets/ROMs/BestGame.mmx --output <new-private-directory> --bizhawk <EmuHawk.exe> --movie \"<Movies>/Gator Capsule.bk2\" --wait-frames 360 --probe-buffering --buffer-action B --buffer-action Start --buffer-offset-start 32 --buffer-offset-end 35 --probe-timing --timeout-seconds 180",
+    "host": "LevelSmoke <X2/02.xlevel or X2/08.xlevel> 0 --content-root=<prepared-content> --asset-package=<X1/X2/X3 assemblies> --native-pause-x1|x2|x3 --pause-regression"
+  },
+  "sourceSha256Lf": {
+    "XSharp/Engine/BaseEngine.cs": "B6CA67171268343F7F092A354336E41C2BF6E10409C4F45A2306AB2F47A41359",
+    "XSharp.Tests/PauseSoundTests.cs": "FB2CDEA29B750ACE88D848BFC0CF355C2AF7CBC37BE42B45EFD7B8F39DA5CDEA",
+    "XSharp.Tests/NativePauseMenuClockTests.cs": "02DB01E77FF10257A2F2E6757C293119713C37E1874869466B07A296593C5EA3",
+    "tests/XSharp.LevelSmoke/PauseRegressionSmoke.cs": "3BE1DE9A764594711B88FD6D40EBD3ABA22E149D174DA28F6F1607FD6270BBC0",
+    "tests/XSharp.LevelSmoke/Program.cs": "97981E7E5585F9770CD791110A9CBD9BF2ABA3B70D4B89A5F99325AA4E8D36AC",
+    "tools/parity/capture_pause_menu.py": "F10CC2B6AFC88E32C54CC88D92658CA66E2A34AD11602C856A2F30B315EE62DD",
+    "tools/parity/extract_pause_effect_input_source.py": "26C540CD2E05A3430BF88F4F980B717A6DE1B9074646ADFFB2DFD773150F237F"
+  }
+}

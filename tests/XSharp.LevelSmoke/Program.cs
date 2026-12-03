@@ -169,6 +169,8 @@ internal static class Program
             if (args.Contains("--demo-native-menu"))
                 return NativePauseMenuSmoke.RunDemoDefault(engine,
                 keys => ((ScriptedLevelEngine) engine).Input = keys, callback => ((ScriptedLevelEngine) engine).BeforePresent = callback);
+            if (nativeMenuSmoke && args.Contains("--pause-regression"))
+                return PauseRegressionSmoke.Run(engine, keys => ((ScriptedLevelEngine) engine).Input = keys);
             if (nativeMenuSmoke && args.Contains("--native-zero-parts"))
                 return NativePauseMenuSmoke.RunZeroParts(engine, keys => ((ScriptedLevelEngine) engine).Input = keys);
             if (nativeMenuSmoke && args.Contains("--native-responsive"))

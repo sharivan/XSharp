@@ -943,3 +943,79 @@ graphics. They are not claims of all stage gameplay/rendering parity.
 Run LevelSmoke with `--native-sdl=direct3d11` or `--native-sdl=opengl`, a
 `--native-pause-x1`, `--native-pause-x2` or `--native-pause-x3` selector, and
 the matching `--asset-package` and `--content-root` paths.
+
+
+## Pause effect cancellation and held-command regression
+
+Entering pause now stops every effect channel, including the active buster
+charge loop and queued device tails. Channel 3 retains the stage music source,
+cursor and user volume; the existing native music envelope still attenuates
+and restores that channel. This is cancellation, not suspension: unpause does
+not restart old loops. Releasing Shot and starting a new charge requests a new
+voice normally. Repeated `PauseGame()` calls while already paused do not stop
+new menu cues. The common entry path covers custom and native pause menus.
+
+`PauseSoundTests` reproduced the missing cancellation before the fix and passes
+after it. `LevelSmoke --native-pause-x1|x2|x3 --pause-regression` additionally
+uses the production muted NAudio channels and player/weapon controllers. It
+starts an armored buster charge, pauses, verifies that stream and device tails
+are stopped, resumes while Shot remains held, then verifies that a new charge
+can play after a release. It tests actual jumps, dashes, projectiles and
+immediate re-pausing on both sides of the native input gate. X1/X3 ground-jump
+execution is observed through the following player update as well, rather than
+assuming every profile changes state on its admission update.
+
+The host checks passed for all three profiles using the X2 Sponge level, and
+for the X2 profile using the Gator level. The latter selects the Gator resource
+workload: last mapped sample 33, gameplay return 42, relative to accepted
+Start-close frame zero. Holding a command from 33 is consumed before the
+blocking brightness ramp; beginning at 34 produces a new gameplay edge.
+These tests do not establish parity for all positions, hardware bindings or
+boss-introduction gates. The reported user failure has not yet been reproduced
+in this fixture; do not describe the audio fix as an input fix.
+
+The regenerable [source receipt](parity/pause-menus/effect-input-source.json)
+retains the X2 `$00:E52E..E56A` mapping/edge calculation and the X3 pause-entry
+F1 calls at `$00:A338` and `$00:A34B`. Regenerate or verify it with
+`python tools/parity/extract_pause_effect_input_source.py [--check]`.
+The X2 mapper copies current to previous and computes `current & ~previous`;
+it does not queue every button pressed throughout a transition.
+
+The same receipt separately retains X2 `$02:CD42..CD80` and `$08:DD02..DD14`.
+The boss fill increments HP and returns; a later timer expiry that already
+sees full HP changes the boss state and requests a player command. That helper
+does not erase the mapped-input words. The following player dispatcher and
+complete release window still require review. These findings do not authorize
+freezing input history for every engine `InputLocked` situation: capsule
+conversations, capture/wriggle actions and other locks have distinct consumers.
+
+The native capture helper accepts repeated `--buffer-action B` and
+`--buffer-action Start` selectors in addition to the historical B/A/Y default.
+Its trace now includes brightness, menu phase and mapped current/previous/pressed
+words, so a failed action can be distinguished from an absent input edge.
+The initial Start-close pulse is preserved when Start is itself being tested.
+
+
+### Focused Gator original-game check
+
+A new controller-only check starts from the embedded state of `Gator Capsule.bk2`
+and lets READY/spawn finish naturally. It uses private muted BSNESv115+, without
+stage, position, palette or inventory writes. Sixteen cases cover Jump and Start,
+pulsed/held, beginning at offsets 32..35. The
+[1,536-row native trace](parity/pause-menus/x2-gator-held-input.csv) and
+[provenance/results](parity/pause-menus/effect-input-regression.json) are retained.
+
+Both commands held from 32 or 33 fail to produce a fresh edge on resume;
+both held from 34 or 35 produce that edge at 42. Native Jump enters state06
+at 42. Native Start starts a second pause at 42 (brightness13); its menu phase
+only becomes Active later. None of the released single-frame pulses is queued.
+`GatorJumpAndRepauseMatchOriginalMappedHistoryOnBothSidesOfTheBlackScreenGate`
+compares mapped current/previous/pressed and brightness through the return in
+all sixteen cases (688 independently captured rows), including forced-blank
+INIDISP80 as zero brightness. The production host independently confirms actual
+player/weapon/menu execution at the 33/34 boundary.
+
+This confirms the tested boundary in both engines. It does not establish that
+every reported failure is absent, or that every point of the visible black
+interval accepts input. A failing replay or a different resource context should
+be compared against these recorded words and the selected restore workload.

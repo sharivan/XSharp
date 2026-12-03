@@ -85,11 +85,14 @@ def digest(path):
     return hashlib.sha256(path.read_bytes()).hexdigest().upper()
 
 
-def buffer_probe(game, first_offset=0, last_offset=48):
+def buffer_probe(game, first_offset=0, last_offset=48, actions=None):
     base = 0xBA8 if game == "X1" else 0x9D8
+    actions = actions or ["B", "A", "Y"]
+    if any(action not in ("B", "A", "Y", "Start") for action in actions):
+        raise ValueError("Unsupported buffering action")
     return r'''
  local buffer=assert(io.open(ROOT.."/buffering.csv","w"))
- buffer:write("action,style,offset,relative_frame,video_frame,lag,state,substate,x,y,vx,vy,input_scratch\n")
+ buffer:write("action,style,offset,relative_frame,video_frame,lag,state,substate,x,y,vx,vy,input_scratch,brightness,menu_phase,mapped,mapped_previous,mapped_pressed\n")
  local function scratch()
   local data=memory.read_bytes_as_array(0xA0,32,"WRAM")
   local first=data[0]~=nil and 0 or 1
@@ -97,18 +100,21 @@ def buffer_probe(game, first_offset=0, last_offset=48):
   for a=first,first+31 do bytes[#bytes+1]=string.format("%02X",data[a]) end
   return table.concat(bytes)
  end
- for _,action in ipairs({"B","A","Y"}) do
+ for _,action in ipairs({@ACTIONS@}) do
   for _,style in ipairs({"pulse","held"}) do
    for offset=@FIRST@,@LAST@ do
     assert(savestate.load(ROOT.."/opened.State",true))
     for relative=0,95 do
      local pad={Start=relative<2}
-     pad[action]=relative>=offset and (style=="held" or relative==offset)
+     -- Preserve the initial close command when Start itself is the tested action.
+     pad[action]=pad[action] or relative>=offset and (style=="held" or relative==offset)
      step("buffer-"..action.."-"..style.."-"..offset.."-"..relative,pad)
      local row={action,style,offset,relative,emu.framecount(),emu.islagged()and 1 or 0,
       memory.read_u8(@PLAYER@+2,"WRAM"),memory.read_u8(@PLAYER@+3,"WRAM"),
       memory.read_u24_le(@PLAYER@+4,"WRAM"),memory.read_u24_le(@PLAYER@+7,"WRAM"),
-      memory.read_s16_le(@PLAYER@+26,"WRAM"),memory.read_s16_le(@PLAYER@+28,"WRAM"),scratch()}
+      memory.read_s16_le(@PLAYER@+26,"WRAM"),memory.read_s16_le(@PLAYER@+28,"WRAM"),scratch(),
+      memory.read_u8(@BRIGHT@,"WRAM"),memory.read_u8(@MENU@+1,"WRAM"),
+      memory.read_u16_le(@PLAYER@+54,"WRAM"),memory.read_u16_le(@PLAYER@+56,"WRAM"),memory.read_u16_le(@PLAYER@+58,"WRAM")}
      buffer:write(table.concat(row,",").."\n")
     end
     buffer:flush()
@@ -117,7 +123,7 @@ def buffer_probe(game, first_offset=0, last_offset=48):
  end
  buffer:close()
  assert(savestate.load(ROOT.."/opened.State",true))
-'''.replace("@PLAYER@", str(base)).replace("@FIRST@", str(first_offset)).replace("@LAST@", str(last_offset))
+'''.replace("@PLAYER@", str(base)).replace("@FIRST@", str(first_offset)).replace("@LAST@", str(last_offset)).replace("@ACTIONS@", ",".join(json.dumps(a) for a in actions)).replace("@BRIGHT@", str(0xB3 if game == "X1" else 0xB4)).replace("@MENU@", str(0x1EC8 if game == "X1" else 0x1ED8))
 
 
 def zero_parts_probe(game):
@@ -912,6 +918,7 @@ def main():
     parser.add_argument("--settle-frames", type=int, default=150)
     parser.add_argument("--skip-dialogue-frames", type=int, default=0)
     parser.add_argument("--probe-buffering", action="store_true")
+    parser.add_argument("--buffer-action", action="append", choices=("B", "A", "Y", "Start"), help="Repeat to select buffering actions; default B/A/Y")
     parser.add_argument("--buffer-offset-start", type=int, default=0)
     parser.add_argument("--buffer-offset-end", type=int, default=48)
     parser.add_argument("--probe-pages", action="store_true")
@@ -1035,7 +1042,7 @@ def main():
             raise ValueError("Lua delimiter in state path")
         state_lua = "assert(savestate.load([[" + state_copy.as_posix() + "]],true))"
     script.write_text(lua(output, args.wait_frames, args.boot, args.x1_stage, args.settle_frames, args.skip_dialogue_frames,
-                          (buffer_probe(game, args.buffer_offset_start, args.buffer_offset_end) if args.probe_buffering else "") +
+                          (buffer_probe(game, args.buffer_offset_start, args.buffer_offset_end, args.buffer_action) if args.probe_buffering else "") +
                           (page_probe() if args.probe_pages else "") + (timing_probe(game) if args.probe_timing else "") +
                           (restore_queue_probe(game) if args.trace_restore_queues else "") +
                           (restore_context_probe(game, json.loads(args.probe_restore_contexts.read_text(encoding="utf-8"))) if args.probe_restore_contexts else "") +
@@ -1112,6 +1119,7 @@ def main():
     bgra = bytes(channel for r, g, b, a in pixels for channel in (b, g, r, a))
     (output / "opened.bgra").write_bytes(bgra)
     manifest = dict(schema=1, game=game, romSha1=sha1, core=core, controlledFullInventory=args.full_inventory, accurateVideoRequested=args.accurate_video,
+                    bufferingProbe=(dict(actions=args.buffer_action or ["B", "A", "Y"], firstOffset=args.buffer_offset_start, lastOffset=args.buffer_offset_end) if args.probe_buffering else None),
                     controlledGigaCrush=args.probe_giga_crush,controlledGigaRaster=args.giga_raster,controlledGigaWindowBoundaries=args.giga_window_boundaries,
                     controlledGigaPoseArmor=args.giga_pose_armor,
                     controlledHyperCharge=args.probe_hyper_charge,

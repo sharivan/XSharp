@@ -2409,6 +2409,9 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
     {
         if (!paused)
         {
+            // Native pause discards effect voices (including sustained charge),
+            // rather than suspending them. Only the stage music keeps its cursor.
+            StopNativeEffectVoices();
             showSubTanks = false;
             OpenNativePauseMenu();
         }
