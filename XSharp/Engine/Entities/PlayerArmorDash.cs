@@ -11,6 +11,9 @@ public partial class Player
     [XSharp.Serialization.NotSerializable]
     private bool nativeArmDashReleaseContext;
     [XSharp.Serialization.NotSerializable]
+    private bool armorAirDashEntryUpward;
+    private bool NativeFiringFromUpwardDash=>nativeArmDashReleaseContext?armorAirDashEntryUpward:ArmorAirDashState.Upward;
+    [XSharp.Serialization.NotSerializable]
     private XSharp.Math.Fixed.Geometry.Vector armorAirDashEntryVelocity;
     private ArmorAirDashControl ArmorAirDash => armorAirDashControl ??= new();
     public bool AirDashing => armorAirDashControl?.Phase == ArmorAirDashPhase.Dash;
@@ -54,6 +57,7 @@ public partial class Player
         }
         bool right = ArmorAirDash.Snapshot.Right;
         armorAirDashEntryVelocity = Velocity;
+        armorAirDashEntryUpward = ArmorAirDash.Upward;
         ArmorAirDash.Advance(!InputLocked && (commandDashActive ? HoldingCommandDash : Keys.HasFlag(Keys.DASH)),
             !commandDashActive && !InputLocked && Keys.HasFlag(right ? Keys.LEFT : Keys.RIGHT),
             !InputLocked && (Keys.HasLeft() || Keys.HasRight()), right ? BlockedRight : BlockedLeft,

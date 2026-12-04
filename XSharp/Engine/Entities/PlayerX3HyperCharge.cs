@@ -87,7 +87,7 @@ public partial class Player
             else
             {
                 bool air = !(Landed || Standing || Walking || Dashing || AirDashing || RecoveringAirDash);
-                NativeArmFiring.Begin(false, air);
+                NativeArmFiring.Begin(false, air,upwardDash:NativeFiringFromUpwardDash);
                 armorAirDashControl?.Cancel();
                 armorAirDashMotionPrepared = false;
             }
@@ -105,7 +105,7 @@ public partial class Player
                 EmitNativeArmShot(true, NativeArmGunImage.Value);
             }
             else
-                NativeArmFiring.Begin(true, !(Landed || Standing || Walking));
+                NativeArmFiring.Begin(true, !(Landed || Standing || Walking),upwardDash:NativeFiringFromUpwardDash);
         }
         if (NativeArmFiring.Active)
             AdvanceNativeArmFiring();

@@ -31,6 +31,7 @@ public partial class Player
         // A saber request replaces this update's dash/recovery motion. Native
         // B900 retains incoming VX, even if recovery would otherwise clear it.
         if (armorAirDashMotionPrepared) Velocity = armorAirDashEntryVelocity;
+        bool upwardNeon=NativeFiringFromUpwardDash;
         armorAirDashControl?.Cancel(); nativeArmFiring?.Cancel();
         armorAirDashMotionPrepared = false;
         // The slash replaces ground locomotion. Retaining dash velocity while
@@ -43,7 +44,7 @@ public partial class Player
             Velocity = Vector.NULL_VECTOR;
             SetState(PlayerState.STAND, Direction, -1);
         }
-        saberAction = new(); saberAction.Begin(!groundRequest);
+        saberAction = new(); saberAction.Begin(!groundRequest,upwardNeon);
         if (fromSupport) SetState(PlayerState.STAND, Direction, -1);
         AdvanceSaber();
     }
@@ -77,7 +78,8 @@ public partial class Player
     }
     private void AdvanceSaber()
     {
-        var step = saberAction.Step(PressedJump, Landed, Engine.CanAllocateX3ArmPart(this));
+        var step = saberAction.Step(PressedJump, Landed, Engine.CanAllocateX3ArmPart(this),
+            allowUnsupportedJump:Engine.IsNeonJumpEnabled(OriginalGame.X3,saberAction.UpwardDash,saber:true));
         saberImage = saberAction.Image; saberMotionPrepared = true; saberMotion = default;
         if (step.JumpImpulse)
         {

@@ -8,7 +8,7 @@ namespace XSharp.Engine.Players;
 [Serializable]
 public sealed class X3SaberActionControl
 {
-    [Serializable] public readonly record struct State(bool Active, bool Air, bool Pending, byte Resume, X3SaberAnimation.State Animation);
+    [Serializable] public readonly record struct State(bool Active, bool Air, bool Pending, byte Resume, X3SaberAnimation.State Animation,bool UpwardDash=false);
     public readonly record struct Update(bool Emit = false, bool JumpImpulse = false, bool ClearVertical = false, bool DeferredMotion = false, bool Complete = false);
     private X3SaberAnimation animation = new();
     private bool active, air, pending;
@@ -17,16 +17,20 @@ public sealed class X3SaberActionControl
     public bool Air => air;
     public bool PresentationAir => animation.Snapshot.Initialized && animation.Snapshot.Selector >= 14;
     public byte Image => animation.Image;
-    public State Snapshot => new(active, air, pending, resume, animation.Snapshot);
-    public void Begin(bool airborne)
+    public bool UpwardDash {get;private set;}
+    public State Snapshot => new(active, air, pending, resume, animation.Snapshot,UpwardDash);
+    public void Begin(bool airborne,bool upwardDash=false)
     {
         active = true;
+        UpwardDash=upwardDash;
         air = airborne;
         pending = true;
         resume = 0;
         animation = new();
     }
-    public Update Step(bool pressedJump, bool landed, bool canAllocate)
+    /// <summary>The optional host policy gates unsupported Saber Neon impulses;
+    /// native animation, slash emission and grounded jumps retain their rules.</summary>
+    public Update Step(bool pressedJump, bool landed, bool canAllocate,bool allowUnsupportedJump=true)
     {
         if (!active)
             return default;
@@ -62,7 +66,8 @@ public sealed class X3SaberActionControl
             // For the buster/saber route, support loss also reaches9871.
             // It writes0553 even without a fresh Jump edge. The later air
             // handler tests held Jump and can cancel the ascent.
-            return new(JumpImpulse: true, DeferredMotion: true);
+            bool jump=landed||allowUnsupportedJump;
+            return new(JumpImpulse: jump,ClearVertical:!jump, DeferredMotion: true);
         }
         bool emit = (flags & 64) != 0 && canAllocate;
         animation.Advance();
@@ -78,6 +83,7 @@ public sealed class X3SaberActionControl
         air = state.Air;
         pending = state.Pending;
         resume = state.Resume;
+        UpwardDash=state.UpwardDash;
         animation = restored;
     }
 }

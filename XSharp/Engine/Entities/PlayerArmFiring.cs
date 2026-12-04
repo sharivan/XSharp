@@ -82,7 +82,8 @@ public partial class Player
     private void AdvanceNativeArmFiring()
     {
         var action = NativeArmFiring.Step(!InputLocked && PressedShot, !InputLocked && PressedJump, Landed,
-            HasX2ArmUpgrade ? Engine.CanAllocateX2ArmPart(this) : Engine.CanAllocateX3ArmPart(this));
+            HasX2ArmUpgrade ? Engine.CanAllocateX2ArmPart(this) : Engine.CanAllocateX3ArmPart(this),
+            allowUnsupportedJump:Engine.IsNeonJumpEnabled(NativeArmFiring.Game,NativeArmFiring.UpwardDash));
         if (action.Emit != 0)
             EmitNativeArmShot(action.Emit == 2, NativeArmFiring.Image);
         if (action.JumpImpulse)

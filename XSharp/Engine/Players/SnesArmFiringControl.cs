@@ -15,7 +15,8 @@ public abstract class SnesArmFiringControl
     }
     private int Shift => Game == OriginalGame.X2 ? 7 : 0;
     public readonly record struct State(bool Active, bool Second, bool Air, bool Buffered,
-        byte Selector, ushort Script, byte Remaining, bool Emitted, byte PendingSelector = 0, bool EntryDeferred = false);
+        byte Selector, ushort Script, byte Remaining, bool Emitted, byte PendingSelector = 0, bool EntryDeferred = false,
+        bool UpwardDash = false);
     public readonly record struct Result(byte Emit, bool JumpImpulse, bool ClearVertical, bool Finished, bool DeferredMotion = false);
     private bool buffered, emitted;
     private byte pendingSelector;
@@ -48,10 +49,12 @@ public abstract class SnesArmFiringControl
     }
     public bool Second { get; private set;
     }
+    public bool UpwardDash {get;private set;}
     public byte Image => Active ? Game == OriginalGame.X2 ? x2.Frame : animation.Frame : (byte) 0;
-    public State Snapshot => !Active ? default : new(true, Second, Air, buffered, Selector, Address, Remaining, emitted, pendingSelector, entryDeferred);
+    public State Snapshot => !Active ? default : new(true, Second, Air, buffered, Selector, Address, Remaining, emitted, pendingSelector, entryDeferred,UpwardDash);
     public void Restore(State state)
     {
+        if(state.UpwardDash&&Game!=OriginalGame.X3)throw new ArgumentException("Upward firing context requires X3.");
         if (!state.Active)
         {
             Cancel();
@@ -78,25 +81,30 @@ public abstract class SnesArmFiringControl
         emitted = state.Emitted;
         pendingSelector = state.PendingSelector;
         entryDeferred = state.EntryDeferred;
+        UpwardDash = state.UpwardDash;
     }
     public void Cancel()
     {
         Active = Second = Air = buffered = emitted = false;
         pendingSelector = 0;
         entryDeferred = false;
+        UpwardDash = false;
     }
-    public void Begin(bool second, bool airborne, bool fromBuffer = false)
+    public void Begin(bool second, bool airborne, bool fromBuffer = false,bool upwardDash=false)
     {
         Second = second;
         Air = airborne;
         buffered = false;
         emitted = false;
         Active = true;
+        UpwardDash = upwardDash&&Game==OriginalGame.X3;
         pendingSelector = 0;
         entryDeferred = Game == OriginalGame.X2 && second && airborne;
         Set((byte) ((second ? (Air ? (fromBuffer ? 61 : 73) : (fromBuffer ? 42 : 54)) : (Air ? 67 : 48)) - Shift));
     }
-    public Result Step(bool pressedShot, bool pressedJump, bool landed, bool canEmit = true)
+    /// <summary>The default preserves native admission. A host can suppress
+    /// unsupported Neon impulses without changing grounded jumps or shot scripts.</summary>
+    public Result Step(bool pressedShot, bool pressedJump, bool landed, bool canEmit = true,bool allowUnsupportedJump=true)
     {
         if (!Active)
             return default;
@@ -118,7 +126,7 @@ public abstract class SnesArmFiringControl
         {
             byte phase = (byte) (Flags & 7);
             Air = true;
-            jump = pressedJump;
+            jump = pressedJump&&(landed||allowUnsupportedJump);
             clear = !jump;
             pendingSelector = (byte) ((Second ? 73 : 67) + phase - Shift);
             return new(0, jump, clear, false, true);

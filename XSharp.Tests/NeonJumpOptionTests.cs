@@ -1,0 +1,145 @@
+using XSharp.CommandConsole;
+using XSharp.Engine;
+using XSharp.Engine.Content;
+using XSharp.Engine.Games;
+using XSharp.Engine.Players;
+using XSharp.Math.Fixed;
+using XSharp.Math.Fixed.Geometry;
+using System.Reflection;
+using Xunit;
+namespace XSharp.Tests;
+
+public sealed partial class LadderGapPhysicsTests
+{
+    public static IEnumerable<object[]> NeonOptions=>new[]
+    {
+        new object[]{"sv_x2_neon_jump",OriginalGame.X2,false,false},
+        new object[]{"sv_x3_neon_jump_horizontal",OriginalGame.X3,false,false},
+        new object[]{"sv_x3_neon_jump_up",OriginalGame.X3,true,false},
+        new object[]{"sv_x3_saber_neon_horizontal",OriginalGame.X3,false,true},
+        new object[]{"sv_x3_saber_neon_up",OriginalGame.X3,true,true}
+    };
+    [Theory,MemberData(nameof(NeonOptions))]
+    public void NeonOptionsDefaultOnAreIndependentAndSurviveConsoleState(string name,OriginalGame game,bool up,bool saber)
+    {
+        var console=ConsoleForTest();var option=console.Variables[name];
+        Assert.Equal("1",option.DefaultValue);Assert.True(option.Bool);Assert.True(option.AffectsSimulation);
+        Assert.Equal(ConVarPersistence.AcrossMaps,option.Persistence);Assert.Equal(ConVarAccess.Administrator,option.WriteAccess);
+        Assert.Equal("XSHARP_CVAR_"+name.ToUpperInvariant(),option.EnvironmentVariable);
+        foreach(object[] row in NeonOptions)Execute(console,row[0]+" 0");
+        Assert.False(engine.IsNeonJumpEnabled(game,up,saber));
+        Execute(console,name+" 1");Assert.True(engine.IsNeonJumpEnabled(game,up,saber));
+        foreach(object[] row in NeonOptions)
+            Assert.Equal((string)row[0]==name,engine.IsNeonJumpEnabled((OriginalGame)row[1],(bool)row[2],(bool)row[3]));
+        string saved=console.CaptureState();Execute(console,name+" 0");console.RestoreState(saved);
+        Assert.True(engine.IsNeonJumpEnabled(game,up,saber));
+        console.ApplyEnvironment(key=>key==option.EnvironmentVariable?"0":null);
+        Assert.False(engine.IsNeonJumpEnabled(game,up,saber));
+    }
+
+    [Theory]
+    [InlineData(OriginalGame.X2,false,false)] [InlineData(OriginalGame.X2,false,true)]
+    [InlineData(OriginalGame.X3,false,false)] [InlineData(OriginalGame.X3,false,true)]
+    [InlineData(OriginalGame.X3,true,false)] [InlineData(OriginalGame.X3,true,true)]
+    public void ArmNeonOptionControlsTheActualAirDashReleaseImpulse(OriginalGame game,bool upward,bool enabled)
+    {
+        var player=PrepareEquippedX3Arms(game==OriginalGame.X2?"x2":"x3");
+        engine.EquipArmor(ArmorParts.Arms,new(game));engine.EquipArmor(ArmorParts.Legs,new(game));
+        string option=game==OriginalGame.X2?"sv_x2_neon_jump":upward?"sv_x3_neon_jump_up":"sv_x3_neon_jump_horizontal";
+        Execute(ConsoleForTest(),option+(enabled?" 1":" 0"));
+        player.ClearFloorContact();player.Fall();player.Origin=(128,320);
+        player.Velocity=(0,FixedSingle.FromSubpixels(192));player.Direction=Direction.RIGHT;
+        player.SetAirSpeed(engine.PlayerPhysics.WalkingSpeed);
+        player.RestoreNativeBusterCharge(new(game==OriginalGame.X3?(byte)201:(byte)200,10,1,1,4,2,2));
+        player.PushKeys(Keys.SHOT);player.Tick(Keys.SHOT|Keys.DASH|Keys.RIGHT|(upward?Keys.UP:0));
+        Assert.True(player.AirDashing);
+        player.Tick(Keys.RIGHT|Keys.JUMP|(upward?Keys.UP:0));
+        Assert.True(player.NativeArmFiringState.Active);Assert.Equal(upward,player.NativeArmFiringState.UpwardDash);
+        Assert.Equal(enabled?FixedSingle.FromSubpixels(-0x553):FixedSingle.ZERO,player.Velocity.Y);
+        player.Tick(Keys.RIGHT|Keys.JUMP);Assert.Equal(enabled,player.Velocity.Y<0);
+        if(upward)
+        {
+            const BindingFlags hidden=BindingFlags.NonPublic|BindingFlags.Instance;
+            var state=player.NativeArmFiringState;
+            string json=(string)typeof(BaseEngine).GetMethod("CapturePlayerBusterRuntime",hidden)!.Invoke(engine,null)!;
+            player.RestoreNativeArmFiring(default);
+            typeof(BaseEngine).GetMethod("RestorePlayerBusterRuntime",hidden)!.Invoke(engine,[json]);
+            Assert.Equal(state,player.NativeArmFiringState);Assert.True(player.NativeArmFiringState.UpwardDash);
+        }
+    }
+
+    [Theory]
+    [InlineData(false,false)] [InlineData(false,true)] [InlineData(true,false)] [InlineData(true,true)]
+    public void SaberNeonOptionControlsItsOwnDirectionWithoutDisablingTheSlash(bool upward,bool enabled)
+    {
+        var player=PrepareSaberNeonHost();
+        string option=upward?"sv_x3_saber_neon_up":"sv_x3_saber_neon_horizontal";
+        Execute(ConsoleForTest(),option+(enabled?" 1":" 0"));
+        // Disable the corresponding normal Neon too: the saber has its own gate.
+        Execute(engine.Console,(upward?"sv_x3_neon_jump_up":"sv_x3_neon_jump_horizontal")+" 0");
+        string name=(upward?"up":"horizontal")+"-dash-0";
+        var rows=File.ReadLines(Path.Combine(AppContext.BaseDirectory,"Fixtures/Armor/x3-saber-neon.csv"))
+            .Skip(1).Select(line=>line.Split(',')).Where(row=>row[0]==name).ToArray();
+        int N(string[] row,int field)=>int.Parse(row[field],System.Globalization.CultureInfo.InvariantCulture);
+        player.Velocity=new(FixedSingle.FromSubpixels(N(rows[0],9)),FixedSingle.FromSubpixels(-N(rows[0],10)));
+        player.SetAirSpeed(FixedSingle.FromSubpixels(N(rows[0],11)));
+        player.RestoreArmorAirDash(new(ArmorAirDashPhase.Dash,true,true,13,0,player.Velocity,Vector.NULL_VECTOR,OriginalGame.X3,upward));
+        player.RestoreNativeBusterCharge(new(80,12,1,1,8,0,0,1));player.PushKeys(SaberTraceKeys(N(rows[0],4)));
+        foreach(var row in rows.Skip(1).Where(row=>N(row,1)<=26))player.Tick(SaberTraceKeys(N(row,4)));
+        Assert.True(player.SaberSlashing);Assert.Equal(upward,player.TechniqueSnapshot.SaberAction!.Value.UpwardDash);
+        Assert.Equal(enabled,player.Velocity.Y<0);
+        if(upward)
+        {
+            const BindingFlags hidden=BindingFlags.NonPublic|BindingFlags.Instance;
+            var state=player.TechniqueSnapshot;
+            string json=(string)typeof(BaseEngine).GetMethod("CapturePlayerTechniqueRuntime",hidden)!.Invoke(engine,null)!;
+            player.CancelSaberAction();
+            typeof(BaseEngine).GetMethod("RestorePlayerTechniqueRuntime",hidden)!.Invoke(engine,[json]);
+            Assert.Equal(state,player.TechniqueSnapshot);Assert.True(player.SaberSlashing);
+        }
+    }
+
+    [Theory]
+    [InlineData(false,0)] [InlineData(false,1)] [InlineData(false,16)] [InlineData(false,17)]
+    [InlineData(true,0)] [InlineData(true,1)] [InlineData(true,16)] [InlineData(true,17)]
+    public void DisabledX2NeonRejectsEntryDashAndRecoveryWithEitherDashInput(bool command,int age)
+    {
+        var player=PrepareEquippedX3Arms("x2");engine.EquipArmor(ArmorParts.Arms,new(OriginalGame.X2));
+        Execute(ConsoleForTest(),"sv_x2_neon_jump 0");
+        player.ClearFloorContact();player.Fall();player.Origin=(128,320);
+        player.Velocity=(0,FixedSingle.FromSubpixels(192));player.Direction=Direction.RIGHT;
+        player.SetAirSpeed(engine.PlayerPhysics.WalkingSpeed);
+        player.RestoreNativeBusterCharge(new(200,10,1,1,4,2,2));player.PushKeys(Keys.SHOT);
+        if(command){player.Tick(Keys.RIGHT|Keys.SHOT);player.Tick(Keys.SHOT);}
+        var held=Keys.RIGHT|(command?Keys.NONE:Keys.DASH);
+        for(int i=0;i<age;i++)player.Tick(held|Keys.SHOT);
+        player.Tick(held|Keys.JUMP);
+        Assert.True(player.NativeArmFiringState.Active);Assert.True(player.Velocity.Y>=0);
+        player.Tick(Keys.RIGHT|Keys.JUMP);Assert.True(player.Velocity.Y>=0);
+    }
+
+    [Theory]
+    [InlineData(OriginalGame.X2)] [InlineData(OriginalGame.X3)]
+    public void DisablingUnsupportedArmJumpsPreservesGroundJumpsAndShotEmission(OriginalGame game)
+    {
+        SnesArmFiringControl control=game==OriginalGame.X2?new X2ArmFiringControl():new X3ArmFiringControl();
+        control.Begin(false,false);var ground=control.Step(false,true,true,allowUnsupportedJump:false);
+        Assert.True(ground.JumpImpulse);
+        control.Begin(false,false);var unsupported=control.Step(false,true,false,allowUnsupportedJump:false);
+        Assert.False(unsupported.JumpImpulse);Assert.True(unsupported.ClearVertical);
+        bool emitted=false;
+        for(int i=0;i<100&&control.Active;i++)emitted|=control.Step(false,false,false,allowUnsupportedJump:false).Emit!=0;
+        Assert.True(emitted);
+    }
+    [Fact]
+    public void DirectionContextSurvivesNativeActionSnapshotsAndSaberGroundJumpsRemainAvailable()
+    {
+        var arm=new X3ArmFiringControl();arm.Begin(false,false,upwardDash:true);
+        var restored=new X3ArmFiringControl();restored.Restore(arm.Snapshot);Assert.True(restored.UpwardDash);
+        var saber=new X3SaberActionControl();saber.Begin(false,true);
+        var clone=new X3SaberActionControl();clone.Restore(saber.Snapshot);Assert.True(clone.UpwardDash);
+        Assert.True(clone.Step(true,true,true,allowUnsupportedJump:false).JumpImpulse);
+        saber.Begin(false,true);var denied=saber.Step(true,false,true,allowUnsupportedJump:false);
+        Assert.False(denied.JumpImpulse);Assert.True(denied.ClearVertical);
+    }
+}
