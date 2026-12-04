@@ -521,3 +521,22 @@ during their animations and through their exits, including both facing direction
 and grounded/dash entry where supported. Preserve their native movement and
 accepted cancellation rules; confirm that the Hadouken fix does not regress them.
 The goal remains paused; this entry does not authorize starting its implementation.
+
+
+### Hadouken recovery milestone after resumption (2026-12-03)
+
+The subsequent active-goal resumption completed the two reported Hadouken
+repairs: the projectile now uses its own prepared animation/render bounds, and
+the cast requests the native deferred idle velocity reset. Command dash cannot
+replace any active Hadouken/Shoryuken/Saber action; the parser still advances,
+and Saber jumping/cancellation rules remain in force. The historical paused
+report above describes the report time, not the current active-goal status.
+
+Both projectile facings were captured from production Direct3D9. The core suite
+passes6,248 cases with34 existing skips; Shoryuken/Saber input/recovery checks,
+technique save continuation and3 command-dash ownership cases pass. The muted
+three-technique smoke passes without late assets or a runtime ROM, and the
+Sandbox build matches the tested engine. See `../parity/secret-techniques.md`
+and `../parity/hadouken-recovery-host.json` for source/validation limits. Broader
+capsule, armor, convar, spawning, trigger, tile, weapon and actor work in the
+original active goal remains open; this milestone does not complete that goal.

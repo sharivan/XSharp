@@ -1,0 +1,42 @@
+{
+  "date": "2026-12-03",
+  "scope": "Hadouken host presentation, command isolation and idle recovery; Shoryuken/Z-Saber regression checks",
+  "coreTests": {
+    "passed": 6248,
+    "skipped": 34,
+    "failed": 0
+  },
+  "commandAdmissionTests": {
+    "passed": 3,
+    "failed": 0
+  },
+  "host": {
+    "playerTechniques": true,
+    "hadouken": true,
+    "hadoukenRenderedDirections": 2,
+    "shoryuken": true,
+    "zSaber": true,
+    "saberWave": true,
+    "saveContinuation": true,
+    "noLateAssets": true,
+    "muted": true,
+    "noRom": true
+  },
+  "engineSha256": "1a8fe1e68a4aa8072195b4a4394b0c235c57f12599235524d290553d4be802da",
+  "sandboxEngineMatches": true,
+  "captures": [
+    {
+      "path": "secret-techniques/x1-hadouken-right-xsharp.png",
+      "sha256": "c3b1d92192c8f6d013c77d54849cd84869b2151f3033a6c86b63b13d68010778"
+    },
+    {
+      "path": "secret-techniques/x1-hadouken-left-xsharp.png",
+      "sha256": "e201a8af7ac3fea306cbdf9b9c64f7fe645fa00f096af54c303092cf5aa5a2e5"
+    }
+  ],
+  "limitations": [
+    "No new live-original capture; uses retained X1 Snes9x evidence and ROM instruction receipts.",
+    "Host captures prove visible projectile in both directions, not whole-game frame/PPU equivalence.",
+    "Shoryuken and Saber checks validate tested host actions and recovery, not all native combinations."
+  ]
+}

@@ -24,7 +24,8 @@ public sealed class X1HadoukenWeapon : Weapon, INativeWeaponAttack
     protected override FixedSingle GetBaseDamage() => 32;
     protected override void OnCreate()
     {
-        base.OnCreate(); SpriteSheetName = "X Weapons"; InitialAnimationName = "LemonShot";
+        base.OnCreate(); SpriteSheetName = BaseEngine.HadoukenProjectileSheet;
+        SetAnimationNames("Original"); InitialAnimationName = "Original";
     }
     protected override void OnSpawn()
     {
@@ -46,7 +47,12 @@ public sealed class X1HadoukenWeapon : Weapon, INativeWeaponAttack
         Sync();
         if (!control.Alive) Kill();
     }
-    private void Sync() { Origin = control.Origin; Velocity = control.Velocity; Damage = control.CanDamage ? BaseDamage : 0; Visible = control.Visible; }
+    private void Sync()
+    {
+        Origin = control.Origin; Velocity = control.Velocity;
+        Damage = control.CanDamage ? BaseDamage : 0; Visible = control.Visible;
+        SetCurrentAnimationByName("Original", control.Image); Animating = false;
+    }
     protected override Box GetHitbox() => control.Hitbox;
     public override bool CanHit(Enemy enemy) => Damage > 0 && X2BusterControl.Intersects(Hitbox, enemy.Hitbox);
     protected override void OnTouching(Entity entity) { if (entity is Enemy enemy && CanHit(enemy)) Hit(enemy); }
@@ -58,9 +64,5 @@ public sealed class X1HadoukenWeapon : Weapon, INativeWeaponAttack
     }
     public override void Reflect() { control.Reflect(Origin); PlayReflectionSound(); Sync(); }
     protected override void DoPhysics() { }
-    protected override void RenderAnimation(IRenderTarget target, Animation animation)
-    {
-        if (control.Visible) animation.Render(target, Engine.GetSpriteSheetByName(BaseEngine.HadoukenProjectileSheet).GetFrame(control.Image));
-    }
     protected override void OnDeath() { if (Shooter is Player player) player.NotifyShotEnded(false); base.OnDeath(); }
 }

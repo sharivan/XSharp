@@ -1239,6 +1239,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
         shoryukenAction=null;shoryukenCommand=null;shoryukenMotionPrepared=false;
         hadoukenCommand = null;
         hadoukenMotionPrepared = false;
+        hadoukenIdlePending = false;
         CancelGigaCrush();
         Engine.ResetHeadImpactShake();
         ResetArmorTerrain();
@@ -2895,6 +2896,11 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
     protected override void OnAnimationEnd(Animation animation)
     {
         base.OnAnimationEnd(animation);
+
+        // Action 42 owns its cast clock and motion. A hidden walking/dash
+        // animation must not run locomotion callbacks underneath that action.
+        if (hadoukenAction?.Active == true)
+            return;
 
         if (CrossingBossDoor && !ContainsAnimation(PlayerState.PRE_DASH, animation, true))
             return;

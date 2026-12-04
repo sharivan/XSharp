@@ -10,7 +10,7 @@ using Keys = XSharp.Engine.Keys;
 
 internal static class PlayerTechniquesSmoke
 {
-    internal static int Run(BaseEngine engine,Action<Keys> input)
+    internal static int Run(BaseEngine engine,Action<Keys> input, string? capturePath = null, Action<Action?>? beforePresent = null)
     {
         Console.Error.WriteLine("Technique smoke: gameplay initialized.");
         static void Require(bool condition,string message) {if(!condition)throw new InvalidOperationException(message);}
@@ -36,9 +36,18 @@ internal static class PlayerTechniquesSmoke
         saved.Position=0;using(var reader=new BinaryReader(saved,System.Text.Encoding.UTF8,true))engine.Deserialize(reader);
         for(int i=13;i<=18;i++)Tick(Keys.NONE);
         Require(expected==(engine.Player.Origin,engine.Player.Velocity,engine.RNG.Value),"Hadouken snapshot continuation diverged.");
+        ValidateProjectile("right");
         for(int i=0;i<150;i++)Tick(Keys.NONE);
+        // Establish the opposite facing before starting the relative-direction command.
+        Tick(Keys.LEFT); Tick(Keys.NONE);
+        Tick(Keys.DOWN);Tick(Keys.DOWN|Keys.LEFT);Tick(Keys.LEFT);Tick(Keys.SHOT);
+        for(int i=2;i<=18;i++)Tick(Keys.NONE);
+        ValidateProjectile("left");
+        for(int i=0;i<150;i++)Tick(Keys.NONE);
+
         Console.Error.WriteLine("Technique smoke: Hadouken/save continuation passed.");
         Require(engine.Player.Landed,"Player did not return to ground after Hadouken.");
+        Tick(Keys.RIGHT); Tick(Keys.NONE);
         Tick(Keys.RIGHT);Tick(Keys.DOWN);Tick(Keys.DOWN|Keys.RIGHT);Tick(Keys.SHOT);
         Require(engine.Player.Shoryukening,"The Shoryuken command did not start.");
         var ground=engine.Player.Origin;
@@ -94,7 +103,32 @@ internal static class PlayerTechniquesSmoke
         Require(sounds==Cached("precachedSounds")&&sheets==Cached("spriteSheets"),"Technique loaded late assets.");
         Require(cues.Any(c=>c.Command==0xAF),"Hadouken voice was not requested.");
         Require(cues.Any(c=>c.Game==OriginalGame.X3&&c.Command==0x46),"Saber slash sound was not requested.");
-        Console.WriteLine(JsonSerializer.Serialize(new {playerTechniques=true,hadouken=true,shoryuken=true,zSaber=true,saberWave=true,saveContinuation=true,noLateAssets=true,muted=true,noRom=engine.ROMPath==null}));
+        Console.WriteLine(JsonSerializer.Serialize(new {playerTechniques=true,hadouken=true,hadoukenRenderedDirections=2,shoryuken=true,zSaber=true,saberWave=true,saveContinuation=true,noLateAssets=true,muted=true,noRom=engine.ROMPath==null}));
         return 0;
+
+        void ValidateProjectile(string direction)
+        {
+            for (int i = 0; i < 5; i++) Tick(Keys.NONE);
+            var projectile = engine.Entities.OfType<X1HadoukenWeapon>().Single(w => w.Alive && !w.MarkedToRemove);
+            Require(projectile.Visible && projectile.CurrentAnimation is { Visible: true } &&
+                projectile.SpriteSheetName == "Hadouken Projectile X1" && projectile.CurrentAnimationName == "Original",
+                "The admitted Hadouken projectile has no active prepared presentation.");
+            var sourceFrame = engine.GetSpriteSheetByName("Hadouken Projectile X1").GetFrame(projectile.CurrentAnimation!.CurrentFrame);
+            Require(projectile.DrawBox.Width == sourceFrame.BoundingBox.Width && projectile.DrawBox.Height == sourceFrame.BoundingBox.Height,
+                "Hadouken culling does not use the active native projectile frame.");
+            if (capturePath != null)
+            {
+                string path = Path.Combine(Path.GetDirectoryName(capturePath)!,
+                    Path.GetFileNameWithoutExtension(capturePath) + "-" + direction + ".png");
+                Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+                Require(beforePresent != null, "A screenshot must be captured before presentation.");
+                beforePresent!(() =>
+                {
+                    using var surface = ((DX9Engine)engine).Device.GetRenderTarget(0);
+                    SharpDX.Direct3D9.Surface.ToFile(surface, path, SharpDX.Direct3D9.ImageFileFormat.Png);
+                });
+                try { Tick(Keys.NONE); } finally { beforePresent!(null); }
+            }
+        }
     }
 }

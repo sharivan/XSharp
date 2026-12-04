@@ -66,7 +66,8 @@ public partial class Player
     {
         if (!Engine.CanPlayerDash || spawning || teleporting || TakingDamage || Dying ||
             OnLadder || WallJumping || WallSliding || CrossingBossDoor || ScriptedWalking ||
-            ForcedState != PlayerState.NONE || MountedVehicle != null || IsCaptured || GigaCrushing || nativeArmFiring?.Active == true)
+            ForcedState != PlayerState.NONE || MountedVehicle != null || IsCaptured || GigaCrushing || nativeArmFiring?.Active == true ||
+            hadoukenAction?.Active == true || Shoryukening || SaberSlashing)
             return false;
         // +56 is a separate ten-update wall-kick speed buffer, not a ground dash.
         if ((Walking || Falling) && CanWallJump)

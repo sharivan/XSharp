@@ -256,7 +256,8 @@ internal static class Program
             if (args.Contains("--command-dash"))
                 return CommandDashSmoke.Run(engine, keys => ((ScriptedLevelEngine) engine).Input = keys);
             if(args.Contains("--player-techniques"))
-                return PlayerTechniquesSmoke.Run(engine,keys=>((ScriptedLevelEngine)engine).Input=keys);
+                return PlayerTechniquesSmoke.Run(engine,keys=>((ScriptedLevelEngine)engine).Input=keys, capturePath,
+                    callback => ((ScriptedLevelEngine)engine).BeforePresent = callback);
             if (args.Contains("--x1-capsule-overlay"))
                 return X1CapsuleOverlaySmoke.Run(engine, capturePath);
             if (args.Contains("--x1-capsule-hologram"))
