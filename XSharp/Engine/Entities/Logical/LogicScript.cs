@@ -224,9 +224,15 @@ public class LogicScript : LogicalEntity
                 var io = Engine.EntityOutputs;
                 var context = new EntityIOContext(this, io.RestoreEntityIdentity(call.ActivatorIdentity), io.RestoreEntityIdentity(call.CallerIdentity),
                     Guid.TryParseExact(call.OutputIdentity, "N", out var id) ? id : Guid.Empty);
-                io.RunWithContext(context, () => Session().Call(call.Function));
+                io.RunWithContext(context, () =>
+                {
+                    // Error/disable outputs belong to the scheduled input chain,
+                    // before its caller/activator scope is restored by finally.
+                    try { Session().Call(call.Function); }
+                    catch (Exception ex) { Fail(ex); }
+                });
 
-                if (!Enabled || MarkedToRemove)
+                if (!Enabled || MarkedToRemove || LastError != null)
                     return;
             }
 

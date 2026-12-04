@@ -77,6 +77,15 @@ enable/disable controls apply. Script errors set `LastError`, disable the entity
 and emit `OnScriptError`; a faulted scope is not resumed with partially executed
 instructions. A fresh spawn starts a fresh scope.
 
+Scheduled callbacks retain the caller/activator identity of the input that
+scheduled them, including after an entity/I/O state restore. If a callback
+fails, `OnDisabled` and `OnScriptError` are emitted inside that same context
+before the scheduler restores the previous scope. An autonomous `Think` failure
+does not inherit the context of a preceding scheduled callback. Faulted scopes
+stop processing further callbacks and do not repeatedly emit the same failure.
+See `script-error-context-validation.json` for the regression coverage and its
+validation limits.
+
 The Penguin level package contains `scripts/Penguin.lua`, its manifest alias
 and an opted-in `logic_script` entity. The engine forwards door events directly
 to that scope; there is no Penguin-specific C# level class or separate Lua

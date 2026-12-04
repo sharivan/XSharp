@@ -614,3 +614,16 @@ catch currently emits OnScriptError only after RunWithContext has restored the
 previous scope. Error/disable outputs can consequently lose the scheduled
 call's original activator. Synchronous script entry catches are already inside
 the caller's input scope. This issue is pending, not covered by the picker fix.
+
+### Scheduled script error context (2026-12-03)
+
+The pending LogicScript issue above is now reproduced and repaired. Scheduled
+failures emit OnDisabled and OnScriptError before restoring the input scope,
+retaining the original caller/activator without leaking them into autonomous
+Think callbacks. Faulted scopes stop processing instead of reporting repeatedly.
+Two new cases failed before the fix; all five new cases now pass, including
+complete binary entity-factory/I/O restoration. Ten focused cases and all6,307
+engine cases pass with34 existing skips. Core and Sandbox builds have zero
+warnings/errors. See `../script-error-context-validation.json` and
+`../scripting.md`. This closes that concrete asynchronous error path, not the
+broader audit of content emitters or the remaining original-game goal.

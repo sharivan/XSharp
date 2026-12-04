@@ -1,0 +1,33 @@
+{
+  "schema": "xsharp.script-error-context-validation/v1",
+  "date": "2026-12-03",
+  "regression": "A scheduled Lua failure emitted OnDisabled and OnScriptError after restoring the previous I/O scope, losing the scheduled activator.",
+  "before": {
+    "newCases": 5,
+    "passed": 3,
+    "failed": 2,
+    "failures": "Scheduled callbacks lost the activator both with and without binary entity/I/O restoration."
+  },
+  "after": {
+    "focusedPassed": 10,
+    "fullPassed": 6307,
+    "fullSkipped": 34,
+    "fullFailed": 0,
+    "coreBuildWarnings": 0,
+    "coreBuildErrors": 0,
+    "sandboxBuildWarnings": 0,
+    "sandboxBuildErrors": 0
+  },
+  "coverage": [
+    "Direct and scheduled script errors preserve the initiating caller and activator.",
+    "Both error and disable outputs deliver the original activator.",
+    "Complete binary entity-factory and I/O restoration preserves the scheduled context.",
+    "Faulted scopes do not repeat their error on subsequent updates.",
+    "Autonomous Think errors do not inherit a preceding successful scheduled call's context.",
+    "The previous outer I/O scope is restored after callback completion."
+  ],
+  "limits": [
+    "Device-free engine tests and a Sandbox build; no new interactive renderer or emulator measurement.",
+    "Does not certify every asynchronous emitter or historical full-engine save/demo format."
+  ]
+}
