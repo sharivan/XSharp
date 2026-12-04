@@ -1,5 +1,13 @@
 [
   {
+    "Game": "X2",
+    "Context": "Common",
+    "Command": 70,
+    "Name": "Strike Chain Launch",
+    "Evidence": "01985C",
+    "EvidenceNotes": "Ordinary actor0C initialization01984D queues46 through008549. Charged actor15 initialization01A6CE does not queue this cue."
+  },
+  {
     "Game": "X1",
     "Context": "Common",
     "Command": 3,

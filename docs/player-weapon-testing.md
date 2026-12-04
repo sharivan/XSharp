@@ -35,6 +35,7 @@ there is no entity/asset creation or first-use asset loading in these commands.
 | ID | Required equipment |
 | --- | --- |
 | `spin_wheel` | Optional X2 asset package. Ordinary shot needs no armor; charging needs an arm upgrade (use X2 arms for the native loadout). |
+| `strike_chain` | Optional X2 asset package. Ordinary hook needs no armor; hold/release with an arm upgrade for the longer charged chain. |
 | `giga_crush` | Armor ability: X2 body. Starts empty; recharge by absorbing projectiles or explicitly set its test energy. |
 | `item_tracer` | Armor ability: X2 helmet. |
 | `hyper_charge` | Armor ability: X3 enhanced arms (`x3:enhanced`). |
@@ -72,6 +73,18 @@ weapon_energy spin_wheel 28
 
 Tap shot for the ordinary wheel; hold through the full charge and release for
 the eight-direction burst. A whole point of energy is required for admission.
+
+Strike Chain uses the same commands with `strike_chain` in place of
+`spin_wheel`. Hold shot to extend the ordinary chain; release to retract.
+Hitting suitable terrain pulls X toward the hook, while health/ammo/life drops
+can be retrieved on the return. Charge fully with upgraded arms for the longer
+chain. Only one hook can be active; its nine animated links are separate effects.
+`XSHARP_WEAPONS=spin_wheel,strike_chain` grants both, or use `XSHARP_WEAPONS=x2`.
+
+See [native energy discounts](player-weapon-energy.md): X2/X3 helmets halve the
+additional charge parcel; head+body also halve the base. Full armor is not
+required. Spin Wheel's undiscounted charged emission costs3 points (1 base+2
+additional), independently of an ordinary shot emitted on the initial press.
 
 The same generic commands will work for subsequently registered weapons; no
 weapon-specific console command is necessary.

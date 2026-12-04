@@ -50,12 +50,17 @@ public static partial class PlayerWeaponExtractor
         return new(StrikeChainId,rom.Sha1,0x47,0x05A068,
         [
             Span(0x80F90D,0x80F9EA,"Weapon directory and ordinary0C/charged15 trampolines."),
+            Span(0x00D0F0,0x00D107,"Outer weapon dispatcher snapshots integer XY to22/24 every update before F90D dispatch."),
             Span(0x019816,0x019C7A,"Ordinary chain, shared placement, rope, player/target movement, debit/refund and cleanup."),
             Span(0x01A6A4,0x01A8DE,"Charged chain state machine, extended range, target movement and native energy debit/refund."),
             Span(0x06AF22,0x06AF82,"Player admission, costs and weapon actor mappings."),
             Span(0x06B790,0x06B794,"Ordinary chain collision box."),
             Span(0x06BA17,0x06BA1B,"Charged chain collision box."),
             Span(0x01892B,0x018963,"Shared gun placement."),
+            Span(0x01849D,0x0184E7,"Small actor03: ordinary/charged rope animation, shared integer coordinates and removal sentinel."),
+            Span(0x01D386,0x01D397,"Item attachment bypasses the drop's own terrain collision probe."),
+            Span(0x01D3ED,0x01D42A,"Attached-item collision descriptor selection and ordinary player collection test."),
+            Span(0x06E26E,0x06E286,"Item descriptors; attached drop uses half-width16 and half-height6 at E282."),
             Span(0x00CB7E,0x00CBDA,"Selected-weapon projectile4C/player10C palette requests."),
             Span(0x018000,0x01806E,"Count/pointer16/destination-color palette descriptor loader."),
             Span(0x00DAB1,0x00DACB,"First-free small-actor allocation for nine chain segments.")

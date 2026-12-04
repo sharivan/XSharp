@@ -105,6 +105,7 @@ Another format, encoder or quality may change original cache filenames; game/con
 | X2 | `4f2e65f2ef67935ac3249b3aff46b53f79f9d8ba262569f6d7836e74eb5e5235.flac` | `x2-3B-disk-boy-disk-throw.flac` |
 | X2 | `8a2f3e123b8f67d458539e6d4fbf65b8562c6142676ad1a475218d6ac3a2fc80.flac` | `x2-3E-disk-boy-shield-break.flac` |
 | X2 | `d24d985238c8468c1b1b9fa305528ea162cd63210da2aba2f1f68821da79e661.flac` | `x2-41-hanged-reploid-projectile-impact.flac` |
+| X2 | `0113bcfc28aa0e6ac3bf7c70daab1b7a8904a4b867522be5838279028d26ba8d.flac` | `x2-46-strike-chain-launch.flac` |
 | X2 | `ccb34eb9d91834a1bdbef7854a795a6fbd45d578cfb8ef4a4d7b6b8f024891e6.flac` | `x2-4D-spin-wheel-deploy.flac` |
 | X2 | `b479e3477361472724e8d7005a9acbe2908a76dcedceec3fa5faf5680aae31f9.flac` | `x2-4E-spin-wheel-roll.flac` |
 | X2 | `2a76307b6009b69be215047cdaa156694f49a2285185c6467bfc79fc9bd9782f.flac` | `x2-4F-spin-wheel-charged-burst.flac` |
@@ -150,4 +151,4 @@ Another format, encoder or quality may change original cache filenames; game/con
 | X3 | `f6289acf865f9556b1ac9d519ba9f077e438e6daa520299d0dc0044adde71f00.flac` | `x3-5A-stage-exit-unavailable.flac` |
 | X3 | `38a8cd9738337c2609c8af1d35200b031020b65c84b545a65df0f66111a9fcd6.flac` | `x3-5B-dr-light-capsule-theme.flac` |
 
-Current inventory: 137 renamed audio files and 137 renamed individual manifests.
+Current inventory: 138 renamed audio files and 138 renamed individual manifests.

@@ -5,6 +5,24 @@ Spin Wheel, Strike Chain, Speed Burner and Crystal Hunter, then the requested
 X3/X1 weapons in [player-weapons.md](player-weapons.md). Electric Spark research
 is deferred after that list. These priorities do not shrink the broader goal.
 
+## Native weapon costs and Strike Chain (2026-12-04)
+
+The common source routines confirm no X1 armor discount, X2/X3 helmet-only
+additional charge discounts and head+body base discounts. Full armor is not
+required. Commit `eced68fa` corrects Spin Wheel's total charged price and adds
+opt-in definition arithmetic, source receipts and equipment/admission tests.
+See [energy policy](../player-weapon-energy.md).
+
+Strike Chain is now registered from optional X2 assets with native ordinary and
+charged controllers, rope links, pulling, item attachment/collection, damage,
+resource debits and sounds. Both muted hosted allocation modes pass including
+full-state/BK2 continuation and no late asset loads. The full suite passes6,556
+tests with34 existing skips; the final42 focused controller/energy cases pass.
+See [the retained sources and validation boundary](../parity/x2-strike-chain/README.md).
+Speed Burner is next in the requested weapon order. Original-game full movie
+parity, exact terrain probes/gun pose bindings and other broader goal items
+remain open; this milestone does not complete or pause that goal.
+
 ## Latest validated capsule and console follow-ups (2026-12-02)
 
 Hyper Chip world integration now uses the hidden inventory/health admission,

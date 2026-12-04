@@ -71,13 +71,13 @@ keeps cursor/energy/selection synchronized, and preserves the chosen menu's
 visual style and responsive layout. The request is not satisfied merely by
 owning foreign weapons or exposing them through console/cycling commands.
 
-## Strike Chain investigation
+## Strike Chain controller
 
 Next ordinary actor0C resolves through80:F995 to01:9816; charged actor15
 through80:F9C2 to01:A6A4. Selection0C routes through06:AF61/AF6C; its ordinary
-cost at06:AF34 is0080 and its initial charged cost at06:AF4A is zero. This is
-not a free charged weapon claim: the native controller contains further debit
-and refund paths which must be adapted together. Both forms use sprite47,
+base cost at06:AF34 is0080 and its additional charged cost at06:AF4A is zero.
+Both forms pay the base. Actor-side impact debits remain separate. See
+[energy arithmetic](../player-weapon-energy.md). Both forms use sprite47,
 DMA table05:A068 and the eleven-selector animation table2F:EEF4.
 
 Initial code review identifies ordinary launch speed0400, charged0600,
@@ -92,8 +92,23 @@ extractor suite passes with the local ROM. Spin Wheel runtime artwork and
 generated animation data remain byte-identical after this extension. See
 `parity/x2-strike-chain/extractor-source.json` for the reusable extraction receipt.
 
-Strike Chain is not yet registered or playable; do not substitute a generic
-projectile for its grapple, player and target interactions.
+The `strike_chain` controller is registered with the optional X2 assets. The
+device-independent state machine and runtime adapter cover ordinary/charged
+launch and return, wall pulling, collectible retrieval, target damage columns,
+impact energy, animation scripts and nine independently animated rope links.
+The optional small-object pool can shorten the rope under allocation pressure.
+See [source and validation limits](../parity/x2-strike-chain/README.md).
+
+## Native energy discounts
+
+The common X1/X2/X3 emission routines were rechecked against their ROMs. X1 has
+no armor discount in that path. X2/X3 halve the additional charge cost with their
+helmet, and halve the base with matching head+body. The cost tables contain
+additional charge prices, so Spin Wheel's previous flat two-point charged price
+was corrected to base0100+extra0200. `nativeEnergyCosts` explicitly opts authored
+weapon definitions into the policy; custom prices/callbacks remain supported.
+The retained sources and equipment/admission tests are described in
+[player-weapon-energy.md](../player-weapon-energy.md).
 
 ## Deferred Electric Spark investigation
 

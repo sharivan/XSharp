@@ -5,6 +5,27 @@ namespace XSharp.Engine.Entities.Items;
 
 public abstract class Item : Sprite
 {
+    private EntityReference<Sprite> collectionCarrier;
+    /// <summary>Attachment used by retrieval weapons. Collected items remain
+    /// eligible for normal player contact; their own gravity waits for release.</summary>
+    public bool TryAttachCollector(Sprite carrier)
+    {
+        if (carrier == null || !carrier.Alive || Collected || collectionCarrier?.Target is { Alive: true, MarkedToRemove: false }) return false;
+        collectionCarrier = Engine.Entities.GetReferenceTo(carrier); return true;
+    }
+    public void ReleaseCollector(Sprite carrier)
+    {
+        if (collectionCarrier?.Target == carrier) collectionCarrier = null;
+    }
+    protected override Box GetHitbox() => collectionCarrier?.Target is { Alive: true, MarkedToRemove: false } ?
+        // X2 $01:D3ED switches attached drops to06:E282: half-width16,
+        // half-height6. Keep the larger collection area while returning.
+        new(Vector.NULL_VECTOR, (-16, -6), (16, 6)) : base.GetHitbox();
+    protected override void DoPhysics()
+    {
+        if (collectionCarrier?.Target is { Alive: true, MarkedToRemove: false }) return;
+        collectionCarrier = null; base.DoPhysics();
+    }
     private string sessionItemId;
     private Games.PersistentItemKind? PersistentKind => this is HeartTank ? Games.PersistentItemKind.HeartTank : this is SubTankItem ? Games.PersistentItemKind.SubTank : null;
     private string SessionItemId(Vector origin)
@@ -43,6 +64,7 @@ public abstract class Item : Sprite
     {
         base.OnSpawn();
         Collected = false;
+        collectionCarrier = null;
 
         DurationFrameCounter = 0;
         KillOnOffscreen = true;

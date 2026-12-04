@@ -1,0 +1,78 @@
+# X2 Strike Chain
+
+The console ID is `strike_chain`. Both ordinary and charged forms are registered
+when the optional X2 resource assembly is mounted. See
+[testing and startup commands](../../player-weapon-testing.md).
+
+The pinned USA ROM is SHA1 `637079014421563283CDED6AEAA0604597B2E33C`.
+The controller is adapted from native assembly rather than a generic projectile:
+
+- Ordinary actor0C: `01:9816..9C79`; charged actor15: `01:A6A4..A8DD`.
+- The outer weapon dispatcher `00:D0F0..D106` saves integer XY into22/24 on
+  every update, including return/carry updates without terrain probing. Keeping
+  only the last probe reference incorrectly clamps the returning hook in place.
+- Launch markers gate extension; speeds are0400/0600 and timers10/12 (hex).
+  The ordinary chain retracts on shot release. The charged chain does not.
+- Horizontal collisions anchor, except materials39/3A. Vertical collisions or
+  range exhaustion reverse the hook. Pulling retains player control/action,
+  updates integer coordinates, and stops at a wall, gun crossing or range gate.
+- Ordinary outgoing/returning hooks and charged returning hooks can retrieve
+  item actors01/02/04. The host admits health/ammo/life drops; hearts and other
+  persistent upgrades are not silently added to that set. Attachment suppresses
+  the drop's own physics and uses the source's larger16-by6 half-extents
+  (`01:D3ED`, descriptor06:E282), while preserving normal player collection.
+- Normal impact debits0080; charged impact debits0010 and restores the saved
+  phase. Normal reflection resumes after its debit. Charged reflection requests
+  sound07. Ordinary initialization requests46; charged initialization does not.
+- Small actor03 (`01:849D..84E6`) supplies nine independently animated links.
+  Placement uses wrapped unsigned dyadic midpoint arithmetic. The optional
+  shared12-slot small-object pool can stop allocation partway through a rope.
+
+Resource admission, base/additional costs and the two armor discounts are
+documented in [player-weapon-energy.md](../../player-weapon-energy.md). Zero
+additional charged cost does not waive the half-point base debit.
+
+## Regeneration
+
+```powershell
+python tools/parity/extract_x2_strike_chain_source.py --check
+dotnet run --project EnemyExtractor -- --rom XSharp/Assets/ROMs/BestGame.mmx --player-weapon x2-strike-chain --output <empty-directory>
+```
+
+The packet contains assembly, bounded raw code/data, native geometry,11 scripts,
+24 atlas frames, upload inheritance and projectile/player palettes. Runtime
+assets live in `XSharp.Assets.X2/Weapons`, and generated animation data in
+`XSharpShared/Engine/Players/X2`. There is no runtime ROM dependency. The native
+launch clip and its matching manifest are named by the AudioExtractor catalog;
+the original/new filenames remain in `docs/native-audio-renames.json`.
+
+`X2StrikeChainControl` and `X2StrikeChainSegmentControl` have no render/audio or
+entity-factory dependency. The host owns terrain probes, collectible references,
+resource debits, sounds, precached drawing and allocation. Source receipts are
+`source.json` and `extractor-source.json`.
+
+## Validation boundary
+
+Focused tests cover launch/return in both directions, range, release, terrain
+material exclusions, pulls/stop gates, item lookup/carry/release, impact debits,
+unsigned rope placement, retained fractions and binary continuation. The hosted
+check is `tests/XSharp.LevelSmoke --penguin 0 --strike-chain` with
+`--asset-package=<XSharp.Assets.X2.dll>` and the existing Sandbox content root.
+Host results are recorded separately from these source findings.
+
+Both ordinary and original-slot hosted runs passed: ordinary/charged firing,
+nine rendered links, actual enemy contact, real health-drop collection with the
+attached collection box,40-update full-state continuation and40-update XSharp
+BK2 continuation. Asset-cache counts remain unchanged and every audio channel
+stays muted. `host-validation.json` records these checks. `host-ordinary.png`
+and `host-charged.png` are actual rendered frames and were inspected.
+The full engine suite passes6,556 cases with34 existing skips; the latest
+42 focused controller/energy cases pass. Extractor88, audio extractor60 and
+12 source/audio Python cases pass. Core, Demo and Sandbox build without warnings.
+
+Remaining fidelity work includes reproducing all08:CD5E terrain probes and
+reference correction, connecting every native gun-bearing player pose, all
+root-weapon slot/fraction reuse, and controller-only BizHawk comparisons across
+walls, slopes and receiver resistance rows. The host currently uses the authored
+player muzzle and shared world collider. Source-based controller delivery,
+XSharp save/movie consistency and original-game frame parity are distinct claims.

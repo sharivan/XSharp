@@ -1,0 +1,15 @@
+{
+  "schema": 1,
+  "kind": "special-weapon",
+  "id": "strike_chain",
+  "name": "Strike Chain",
+  "energyCapacity": 7168,
+  "energyUnitsPerPoint": 256,
+  "shotCost": 128,
+  "chargedShotCost": 128,
+  "nativeEnergyCosts": true,
+  "minimumShotEnergy": 256,
+  "chargeGame": "X2",
+  "playerPaletteName": "X2 Strike Chain Player",
+  "sourceGame": "X2"
+}

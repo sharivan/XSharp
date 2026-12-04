@@ -72,7 +72,7 @@ internal static class Program
             Action<BaseEngine> configure = host =>
             {
                 host.ConsoleAutoConfig = false;
-                if (args.Contains("--spin-wheel"))
+                if (args.Contains("--spin-wheel") || args.Contains("--strike-chain"))
                 {
                     host.PlayerProfile = XSharp.Engine.Players.PlayerProfile.X2;
                     host.EquipArmor(ArmorParts.Arms, new(OriginalGame.X2));
@@ -184,6 +184,9 @@ internal static class Program
                 return PenguinCapsuleWalkoutSmoke.Run(engine, keys => ((ScriptedLevelEngine)engine).Input = keys, args.Contains("--hold-right"));
             if (args.Contains("--spin-wheel"))
                 return SpinWheelSmoke.Run(engine, keys => ((ScriptedLevelEngine)engine).Input = keys,
+                    capturePath, callback => ((ScriptedLevelEngine)engine).BeforePresent = callback);
+            if (args.Contains("--strike-chain"))
+                return StrikeChainSmoke.Run(engine, keys => ((ScriptedLevelEngine)engine).Input = keys,
                     capturePath, callback => ((ScriptedLevelEngine)engine).BeforePresent = callback);
             if (args.Contains("--saber-neon"))
                 return SaberNeonSmoke.Run(engine, keys => ((ScriptedLevelEngine)engine).Input = keys);

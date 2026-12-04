@@ -3,6 +3,23 @@
   "method": "tools/Export-NativeSoundEvidence.py; revision and queue-target validation",
   "mappings": [
     {
+      "game": "X2",
+      "romSha1": "637079014421563283CDED6AEAA0604597B2E33C",
+      "context": "Common",
+      "command": 70,
+      "name": "Strike Chain Launch",
+      "calls": [
+        {
+          "address": "01985C",
+          "target": "008549",
+          "spanStart": "01984C",
+          "bytes": "00A9028501A9FF85108D351F8527A946224985006430A902",
+          "sha256": "9CA658F993BCD42AE58714E5CDCE3402CF79B10FB0B119609CDA5C3D105C7CEC"
+        }
+      ],
+      "evidenceNotes": "Ordinary actor0C initialization01984D queues46 through008549. Charged actor15 initialization01A6CE does not queue this cue."
+    },
+    {
       "game": "X1",
       "romSha1": "449A00631208FBCC8D58209E66D0D488674B7FB1",
       "context": "Common",

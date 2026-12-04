@@ -1,0 +1,49 @@
+{
+  "schema": 1,
+  "method": "Muted hidden-window XSharp D3D9 integration; static original-ROM controller adaptation; no new BizHawk run",
+  "sourceRomSha1": "637079014421563283CDED6AEAA0604597B2E33C",
+  "hostRuns": [
+    {
+      "originalObjectSlots": false,
+      "checks": {
+        "strikeChain": true,
+        "ropeLinks": 9,
+        "ordinaryContact": true,
+        "itemRetrieval": true,
+        "charged": true,
+        "saveUpdates": 40,
+        "bk2Updates": 40,
+        "noLateAssets": true,
+        "muted": true,
+        "noRom": true
+      }
+    },
+    {
+      "originalObjectSlots": true,
+      "checks": {
+        "strikeChain": true,
+        "ropeLinks": 9,
+        "ordinaryContact": true,
+        "itemRetrieval": true,
+        "charged": true,
+        "saveUpdates": 40,
+        "bk2Updates": 40,
+        "noLateAssets": true,
+        "muted": true,
+        "noRom": true
+      }
+    }
+  ],
+  "independentTests": {
+    "engineFullPassed": 6556,
+    "engineExistingSkips": 34,
+    "weaponExtractorPassed": 88,
+    "audioExtractorPassed": 60,
+    "sourceAndAudioPythonPassed": 12
+  },
+  "limits": [
+    "XSharp state/movie equivalence is not original-game movie parity.",
+    "World terrain probes and authored player muzzle remain host adapters.",
+    "The source-derived pull and range arithmetic is unit-tested; hosted smoke covers contact, item collection, animation, slots and serialization."
+  ]
+}

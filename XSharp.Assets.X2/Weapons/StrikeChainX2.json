@@ -1,0 +1,417 @@
+{
+  "Schema": 1,
+  "Game": "X2",
+  "RomSha1": "637079014421563283CDED6AEAA0604597B2E33C",
+  "SpriteAssembly": 71,
+  "Palette": [
+    [
+      80,
+      96,
+      80,
+      0
+    ],
+    [
+      224,
+      224,
+      224,
+      255
+    ],
+    [
+      32,
+      240,
+      152,
+      255
+    ],
+    [
+      16,
+      200,
+      136,
+      255
+    ],
+    [
+      8,
+      160,
+      120,
+      255
+    ],
+    [
+      0,
+      120,
+      112,
+      255
+    ],
+    [
+      104,
+      56,
+      192,
+      255
+    ],
+    [
+      120,
+      64,
+      192,
+      255
+    ],
+    [
+      152,
+      88,
+      208,
+      255
+    ],
+    [
+      200,
+      120,
+      232,
+      255
+    ],
+    [
+      224,
+      192,
+      208,
+      255
+    ],
+    [
+      232,
+      136,
+      184,
+      255
+    ],
+    [
+      248,
+      80,
+      168,
+      255
+    ],
+    [
+      192,
+      192,
+      192,
+      255
+    ],
+    [
+      136,
+      136,
+      136,
+      255
+    ],
+    [
+      24,
+      24,
+      24,
+      255
+    ]
+  ],
+  "Frames": [
+    {
+      "Index": 0,
+      "Left": 0,
+      "Top": 0,
+      "Width": 16,
+      "Height": 16,
+      "Origin": [
+        10,
+        8
+      ],
+      "MissingTiles": []
+    },
+    {
+      "Index": 1,
+      "Left": 16,
+      "Top": 0,
+      "Width": 8,
+      "Height": 8,
+      "Origin": [
+        9,
+        3
+      ],
+      "MissingTiles": []
+    },
+    {
+      "Index": 2,
+      "Left": 32,
+      "Top": 0,
+      "Width": 8,
+      "Height": 16,
+      "Origin": [
+        8,
+        8
+      ],
+      "MissingTiles": []
+    },
+    {
+      "Index": 3,
+      "Left": 48,
+      "Top": 0,
+      "Width": 8,
+      "Height": 16,
+      "Origin": [
+        8,
+        8
+      ],
+      "MissingTiles": []
+    },
+    {
+      "Index": 4,
+      "Left": 64,
+      "Top": 0,
+      "Width": 8,
+      "Height": 8,
+      "Origin": [
+        8,
+        4
+      ],
+      "MissingTiles": []
+    },
+    {
+      "Index": 5,
+      "Left": 80,
+      "Top": 0,
+      "Width": 8,
+      "Height": 8,
+      "Origin": [
+        4,
+        4
+      ],
+      "MissingTiles": []
+    },
+    {
+      "Index": 6,
+      "Left": 96,
+      "Top": 0,
+      "Width": 8,
+      "Height": 8,
+      "Origin": [
+        4,
+        4
+      ],
+      "MissingTiles": []
+    },
+    {
+      "Index": 7,
+      "Left": 112,
+      "Top": 0,
+      "Width": 8,
+      "Height": 8,
+      "Origin": [
+        4,
+        3
+      ],
+      "MissingTiles": []
+    },
+    {
+      "Index": 8,
+      "Left": 0,
+      "Top": 32,
+      "Width": 8,
+      "Height": 8,
+      "Origin": [
+        4,
+        3
+      ],
+      "MissingTiles": []
+    },
+    {
+      "Index": 9,
+      "Left": 16,
+      "Top": 32,
+      "Width": 8,
+      "Height": 8,
+      "Origin": [
+        4,
+        3
+      ],
+      "MissingTiles": []
+    },
+    {
+      "Index": 10,
+      "Left": 32,
+      "Top": 32,
+      "Width": 8,
+      "Height": 8,
+      "Origin": [
+        4,
+        3
+      ],
+      "MissingTiles": []
+    },
+    {
+      "Index": 11,
+      "Left": 48,
+      "Top": 32,
+      "Width": 16,
+      "Height": 16,
+      "Origin": [
+        7,
+        8
+      ],
+      "MissingTiles": []
+    },
+    {
+      "Index": 12,
+      "Left": 64,
+      "Top": 32,
+      "Width": 16,
+      "Height": 8,
+      "Origin": [
+        7,
+        4
+      ],
+      "MissingTiles": []
+    },
+    {
+      "Index": 13,
+      "Left": 80,
+      "Top": 32,
+      "Width": 16,
+      "Height": 8,
+      "Origin": [
+        12,
+        4
+      ],
+      "MissingTiles": []
+    },
+    {
+      "Index": 14,
+      "Left": 96,
+      "Top": 32,
+      "Width": 16,
+      "Height": 16,
+      "Origin": [
+        16,
+        8
+      ],
+      "MissingTiles": []
+    },
+    {
+      "Index": 15,
+      "Left": 112,
+      "Top": 32,
+      "Width": 16,
+      "Height": 16,
+      "Origin": [
+        16,
+        8
+      ],
+      "MissingTiles": []
+    },
+    {
+      "Index": 16,
+      "Left": 0,
+      "Top": 64,
+      "Width": 16,
+      "Height": 16,
+      "Origin": [
+        16,
+        8
+      ],
+      "MissingTiles": []
+    },
+    {
+      "Index": 17,
+      "Left": 16,
+      "Top": 64,
+      "Width": 16,
+      "Height": 8,
+      "Origin": [
+        16,
+        4
+      ],
+      "MissingTiles": []
+    },
+    {
+      "Index": 18,
+      "Left": 32,
+      "Top": 64,
+      "Width": 16,
+      "Height": 16,
+      "Origin": [
+        16,
+        8
+      ],
+      "MissingTiles": []
+    },
+    {
+      "Index": 19,
+      "Left": 48,
+      "Top": 64,
+      "Width": 16,
+      "Height": 32,
+      "Origin": [
+        16,
+        16
+      ],
+      "MissingTiles": []
+    },
+    {
+      "Index": 20,
+      "Left": 64,
+      "Top": 64,
+      "Width": 16,
+      "Height": 8,
+      "Origin": [
+        8,
+        4
+      ],
+      "MissingTiles": []
+    },
+    {
+      "Index": 21,
+      "Left": 80,
+      "Top": 64,
+      "Width": 16,
+      "Height": 8,
+      "Origin": [
+        8,
+        4
+      ],
+      "MissingTiles": []
+    },
+    {
+      "Index": 22,
+      "Left": 96,
+      "Top": 64,
+      "Width": 16,
+      "Height": 8,
+      "Origin": [
+        8,
+        4
+      ],
+      "MissingTiles": []
+    },
+    {
+      "Index": 23,
+      "Left": 112,
+      "Top": 64,
+      "Width": 16,
+      "Height": 16,
+      "Origin": [
+        7,
+        8
+      ],
+      "MissingTiles": []
+    }
+  ],
+  "Source": {
+    "DmaTable": 368744,
+    "Palettes": [
+      {
+        "Role": "Projectile",
+        "Resource": 76,
+        "Descriptor": 427062,
+        "Address": 8764064,
+        "CgramColorIndex": 176,
+        "Hex": "8A299C73C44F2247813EE039ED600F617369F9751C6B3D5E5F5518633146630C"
+      },
+      {
+        "Role": "Player",
+        "Resource": 268,
+        "Descriptor": 427451,
+        "Address": 8768736,
+        "CgramColorIndex": 144,
+        "Hex": "D0358E049D231E099C77D662104E7A7AD275EF5CDF4297251011DE7B734E630C"
+      }
+    ],
+    "Geometry": "Original unmirrored OAM; native facing-right bit40 mirrors horizontally."
+  },
+  "PngSha256": "390CD0A05ACBD6AC61B33C807425C8DDBB41687B085F5497639F01E3AA607505"
+}

@@ -936,6 +936,16 @@
     },
     {
       "game": "X2",
+      "originalFile": "X2/Sfx/Clips/0113bcfc28aa0e6ac3bf7c70daab1b7a8904a4b867522be5838279028d26ba8d.flac",
+      "renamedFile": "X2/Sfx/Clips/x2-46-strike-chain-launch.flac",
+      "originalManifest": "X2/Sfx/Clips/0113bcfc28aa0e6ac3bf7c70daab1b7a8904a4b867522be5838279028d26ba8d.flac.clip.json",
+      "renamedManifest": "X2/Sfx/Clips/x2-46-strike-chain-launch.flac.clip.json",
+      "sha256": "850DFF9E55C06B17AB157FE797D54EF1B66A671B705AE84E9FA80FEAB1F9919B",
+      "pcmSha256": "48FD082A742B97B58A877A74E9FDFB15578EFD28092DA01FDD6CFAAB1D11B06D",
+      "deduplicationKey": "0113bcfc28aa0e6ac3bf7c70daab1b7a8904a4b867522be5838279028d26ba8d"
+    },
+    {
+      "game": "X2",
       "originalFile": "X2/Sfx/Clips/ccb34eb9d91834a1bdbef7854a795a6fbd45d578cfb8ef4a4d7b6b8f024891e6.flac",
       "renamedFile": "X2/Sfx/Clips/x2-4D-spin-wheel-deploy.flac",
       "originalManifest": "X2/Sfx/Clips/ccb34eb9d91834a1bdbef7854a795a6fbd45d578cfb8ef4a4d7b6b8f024891e6.flac.clip.json",

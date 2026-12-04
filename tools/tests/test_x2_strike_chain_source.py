@@ -26,7 +26,9 @@ class StrikeChainSourceTests(unittest.TestCase):
         self.assertEqual((12, "019816", 1024, 16), tuple(packet["ordinary"].values()))
         self.assertEqual((21, "01A6A4", 1536, 18), tuple(packet["charged"].values()))
         self.assertEqual(128, packet["energy"]["ordinaryInitial"])
-        self.assertEqual(0, packet["energy"]["chargedInitial"])
+        self.assertEqual(0, packet["energy"]["chargedAdditional"])
+        self.assertEqual(128, packet["energy"]["chargedInitial"])
+        self.assertEqual((128,16), (packet["energy"]["ordinaryImpact"],packet["energy"]["chargedImpact"]))
         self.assertEqual([0x4C, 0x10C], [p["resource"] for p in packet["palettes"]])
         self.assertEqual([176, 144], [p["cgramColor"] for p in packet["palettes"]])
         for span in packet["source"]:
