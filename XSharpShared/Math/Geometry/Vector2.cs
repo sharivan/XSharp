@@ -10,6 +10,7 @@ namespace XSharp.Math.Geometry;
 /// <summary>
 /// Represents a two dimensional mathematical vector.
 /// </summary>
+[XSharp.Serialization.Serializable]
 [StructLayout(LayoutKind.Sequential, Pack = 4)]
 public struct Vector2 : IEquatable<Vector2>, IFormattable
 {

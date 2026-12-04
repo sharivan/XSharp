@@ -647,3 +647,26 @@ host binaries match. See `../branch-listener-validation.json`,
 `../source-branch-listener-reference.json` and `../entity-io-runtime.md` for exact
 scope and explicit adaptations. Broader Source I/O/content-emitter and native
 armor/spawning/triggers/tiles/actors/physics work remains active.
+
+### Directed line output and vector-state milestone (2026-12-04)
+
+The shared line controller now computes destination minus source and detects
+vector changes independently of distance. Source's periodic Line output uses
+the sampler as caller/activator, including unchanged vectors. Native classname
+logic_lineto and existing logic_line_to share that controller. Missing endpoints
+default to self; removed/cross-layout handles emit zero with a ten-second retry.
+Explicit reassignment resumes on the next update, and layout clock changes
+preserve the remaining deadline. Source's0.01-second Think maps to one60 Hz step.
+The pinned output-template header confirms that unchanged Set values fire too.
+
+The hosted save initially failed because a receiver's accepted Vector2 I/O value
+was not serializable. The shared value type now supports binary serialization;
+three finite component cases preserve exact float bits. All13 focused tests and
+6,334 engine cases pass with34 existing skips. Core/Sandbox/Editor/smoke builds
+have zero warnings/errors. The muted D3D9 host compares40 updates after full
+save restore and40 during BK2 replay, checking frame/RNG/vector/count/context/
+queue and exactly one directed sample per update. Core/shared binaries match
+across unit tests, host and Sandbox. See `../line-output-validation.json`,
+`../source-line-reference.json` and `../entity-io-runtime.md` for the retained
+source, evidence and adaptation boundaries. This does not close the remaining
+content-emitter audit or the broader native-content/armor/physics goal.

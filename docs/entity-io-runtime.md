@@ -117,6 +117,32 @@ boundaries, not a claim of executing the SDK verbatim.
 See `source-branch-listener-reference.json` for the reviewed symbols and
 `branch-listener-validation.json` for the tests and continuation checks.
 
+## Directed line sampling
+
+`logic_lineto` exposes Source's `Line` output through the shared controller also
+used by the existing `logic_line_to` classname. Set `StartEntity` and `EndEntity`
+to typed entity references. An unspecified endpoint uses the line entity's own
+origin. The result is **destination minus source**, in two dimensions. `Line`
+is emitted every simulation update even when unchanged, using the sampler as
+caller and activator; it does not inherit an unrelated input's context.
+
+The existing `OnChangeDistance`, `OnChangeVector` and `Metric` extensions remain.
+Vector changes are independent of distance changes, so turning around a circle
+still emits `OnChangeVector`. A removed endpoint produces a zero vector and a
+ten-second retry interval; factory slot reuse does not adopt the replacement.
+Setting an endpoint explicitly resumes sampling on the next update. Disabling
+the sampler suppresses outputs. Its cadence and change caches are serialized,
+and changing layouts rebases the remaining retry interval to that layout's clock.
+Endpoints in different layouts are rejected as incompatible coordinate spaces.
+
+Source schedules normal samples every0.01 seconds; XSharp quantizes that to one
+60 Hz update. Source's named Activate lookup is represented by XSharp's typed
+reference resolver. The exact source symbols and these adaptations are retained
+in `source-line-reference.json`; validation is in `line-output-validation.json`.
+The shared `Vector2` value type also supports binary serialization, so receiving
+entities can retain the accepted I/O value in their saved state. This support
+does not depend on a graphics or audio device.
+
 ## Source and validation boundary
 
 The review uses Valve Source SDK2013 revision

@@ -298,6 +298,8 @@ internal static class Program
                 return EntityOutputSmoke.Run(engine);
             if (args.Contains("--branch-listener"))
                 return BranchListenerSmoke.Run(engine);
+            if (args.Contains("--line-output"))
+                return LineOutputSmoke.Run(engine);
             if (args.Contains("--authoring"))
             {
                 var timer = engine.Entities.OfType<XSharp.Engine.Entities.Logical.LogicalTimer>().Single(t => t.TargetName == "training_timer");

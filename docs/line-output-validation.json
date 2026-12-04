@@ -1,0 +1,51 @@
+{
+  "schema": "xsharp.line-output-validation/v1",
+  "date": "2026-12-04",
+  "sourceReceipt": "source-line-reference.json",
+  "before": {
+    "reproducedLegacyBehaviorFailures": 3,
+    "behaviors": ["Inverted vector", "No event on equal-distance direction changes", "No periodic Line output"],
+    "hostFailureBeforeVectorPersistence": "Full-engine serialization rejected a receiver's Vector2 field."
+  },
+  "after": {
+    "focusedPassed": 13,
+    "fullPassed": 6334,
+    "fullSkipped": 34,
+    "fullFailed": 0
+  },
+  "builds": {
+    "core": { "warnings": 0, "errors": 0 },
+    "sandbox": { "warnings": 0, "errors": 0 },
+    "editor": { "warnings": 0, "errors": 0 },
+    "smokeHost": { "warnings": 0, "errors": 0 }
+  },
+  "host": {
+    "command": "XSharp.LevelSmoke --penguin 0 --line-output --content-root=<Sandbox output>",
+    "exitCode": 0,
+    "renderer": "Direct3D9",
+    "fullEngineComparisonFrames": 40,
+    "bk2ComparisonFrames": 40,
+    "comparedFields": ["simulation frame", "engine RNG", "directed vector", "recipient count", "caller", "activator", "pending input count"],
+    "oneDirectedSamplePerUpdate": true,
+    "allEightChannelsMutedWithZeroOutputVolume": true,
+    "runtimeRomRequired": false,
+    "engineSha256": "c369d50cb9e8e2275f0fc5c03d28414ea38b6321ec126b17ccff8bd9ce660897",
+    "sharedSha256": "4f672c6f7b606285e3eab7d6f14a3afc8b7e0fb91c9cd6e57a741d29b89afde3",
+    "coreTestHostAndSandboxBinariesMatch": true
+  },
+  "coverage": [
+    "Directed vectors and equal-distance turns; periodic unchanged samples.",
+    "Native and legacy classnames load through the level schema.",
+    "Self endpoints, enable/disable and one sample per frame.",
+    "Removed handles, factory slot reuse, ten-second retry and explicit endpoint reassignment.",
+    "Caller/activator ownership and outer scope restoration.",
+    "Binary cadence/cache continuation, separate layout spaces and clock rebasing.",
+    "Bit-exact finite Vector2 component serialization and complete saved/replayed receiving-entity state."
+  ],
+  "limits": [
+    "2D vectors and 60 Hz quantization adapt Source's 3D/0.01-second sampler.",
+    "Typed endpoint references replace Source's named Activate lookup; legacy change/metric/enable controls remain extensions.",
+    "This proves current-build save/replay continuation, not all historical binary states or original Mega Man demo parity.",
+    "No native-game emulator measurement or editor UI interaction was required for this logic/serialization change."
+  ]
+}

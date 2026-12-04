@@ -1,0 +1,33 @@
+{
+  "repository": "https://github.com/ValveSoftware/source-sdk-2013",
+  "revision": "3e957b70b167929f120360115d359d1ecb4c1699",
+  "path": "src/game/server/logicentities.cpp",
+  "gitBlobSha1": "42b911006eba9559f50dcbe748c59738fa82a066",
+  "sha256": "cbf8d12633a95ca6677164241ac46f898f22bb6dc702eaac05adaa78f2e47944",
+  "outputTemplate": {
+    "path": "src/game/server/entityoutput.h",
+    "gitBlobSha1": "3a3c9b561ed014948b2bb004d64d875cac0e8383",
+    "symbol": "CEntityOutputTemplate<Vector, FIELD_VECTOR>::Set",
+    "result": "Set always calls FireOutput; unchanged vectors are not suppressed."
+  },
+  "reviewedSymbols": [
+    "CLogicLineToEntity::Activate",
+    "CLogicLineToEntity::Spawn",
+    "CLogicLineToEntity::Think"
+  ],
+  "findings": [
+    "The native classname is logic_lineto and its periodic output is Line.",
+    "The output vector is destination origin minus source origin.",
+    "Unspecified endpoints resolve to the line entity itself.",
+    "Line is emitted every Think, even if unchanged, with the line entity as caller and activator.",
+    "Ordinary Think requests 0.01 seconds; lost handles emit zero and sleep for 10 seconds."
+  ],
+  "adaptations": [
+    "XSharp uses its 2D fixed-coordinate simulation; 0.01 seconds is quantized to one 60 Hz update.",
+    "SourceLineTo exposes the native classname while sharing the LogicalLineTo controller with existing logic_line_to levels.",
+    "Typed StartEntity/EndEntity inputs replace Source's name-based Activate lookup.",
+    "Legacy distance/vector change events, metric choice and enable/disable remain XSharp extensions.",
+    "Changing a typed endpoint explicitly schedules a new sample on the next update, including during a lost-handle sleep.",
+    "Different layout coordinate spaces cannot be subtracted."
+  ]
+}
