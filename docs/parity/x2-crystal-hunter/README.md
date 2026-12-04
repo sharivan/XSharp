@@ -159,6 +159,9 @@ first without displacement and then using the native waveform. Builds completed
 without warnings/errors. `warp-validation.json` records these results, matching
 Demo/Sandbox/smoke assemblies and the retained `host-warp.png` image. The older
 `host-validation.json` describes the preceding functional milestone.
+Text artifact hashes in the new receipt normalize CRLF to LF before SHA256,
+so a Windows Git checkout does not invalidate the evidence through line endings.
+PNG and assembly hashes use their binary bytes unchanged.
 
 To regenerate the original evidence with a compatible prepared BSNES state:
 

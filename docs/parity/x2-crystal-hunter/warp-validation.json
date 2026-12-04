@@ -64,16 +64,20 @@
   },
   "artifacts": {
     "docs/parity/x2-crystal-hunter/host-warp.png": {
-      "sha256": "5A85155CA29C08CCD90822F7AFDE01D31465845CE463E12005DF5CECB2C7DA99"
+      "sha256": "5A85155CA29C08CCD90822F7AFDE01D31465845CE463E12005DF5CECB2C7DA99",
+      "normalization": "Binary bytes unchanged"
     },
     "docs/parity/x2-crystal-hunter/native-warp.json": {
-      "sha256": "7CCBA14E898593F5EA6422774459EEA7B689582C5991CA1BCB4CE98FEDD33CEC"
+      "sha256": "32A46E77F7E6ED74C87F855C5EE065425668BCF8759FA67E8AD0D4F192612FF4",
+      "normalization": "CRLF to LF before SHA256"
     },
     "docs/parity/x2-crystal-hunter/source.json": {
-      "sha256": "BAA6376634C0E6DE2D15CB6B4E4DFE69392D9D03D0A66F15383500D593784857"
+      "sha256": "F17ACA549683569B1EBE5A434302E711CBD721EC01227ED17937C97D982BD4FB",
+      "normalization": "CRLF to LF before SHA256"
     },
     "tools/parity/capture_crystal_hunter_warp.py": {
-      "sha256": "F5E8E904BD0C195FED93DF5C8E536C294344C32F6AB2106AE251869B0C71AB3E"
+      "sha256": "F5E8E904BD0C195FED93DF5C8E536C294344C32F6AB2106AE251869B0C71AB3E",
+      "normalization": "CRLF to LF before SHA256"
     }
   },
   "matchingAssemblies": {
