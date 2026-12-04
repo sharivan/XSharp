@@ -1089,5 +1089,5 @@
       "Hex": "0D4AAF089D23DE087E3F7A26760D1F027709D010DF42972510111E2BB319630C"
     }
   ],
-  "Scope": "Source controllers, native animation/OAM and self-contained raw DMA. Small06 dry trail shares sprite25; submerged plume/bubble integration and original-game frame parity remain separate work."
+  "Scope": "Source controllers, native animation/OAM and self-contained raw DMA. Small06 dry/submerged paths share sprite25; large31 vapor has its own shared-graphics packet. Full original-game frame parity remains separate."
 }

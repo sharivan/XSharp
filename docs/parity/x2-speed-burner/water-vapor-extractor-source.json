@@ -1,0 +1,1564 @@
+{
+  "Weapon": "x2-water-vapor",
+  "RomSha1": "637079014421563283CDED6AEAA0604597B2E33C",
+  "SpriteAssembly": 23,
+  "DmaTable": 0,
+  "Source": [
+    {
+      "Address": 8451765,
+      "Length": 2,
+      "Hex": "CCF7",
+      "Meaning": "Large31 directory pointer to80F7CC."
+    },
+    {
+      "Address": 8452044,
+      "Length": 5,
+      "Hex": "2277F10160",
+      "Meaning": "Large31 trampoline to01F177."
+    },
+    {
+      "Address": 127351,
+      "Length": 68,
+      "Hex": "A501D02CE6016418A5112970090485116412C220641A641CA91000A60BF003A90800851EE220A9178516A50B5C90C608A50F10045C5CDB002273C6082257D9005C59D800",
+      "Meaning": "Large31 initialization, compact/expanding script, upward acceleration and old-marker retirement."
+    },
+    {
+      "Address": 53248,
+      "Length": 45,
+      "Hex": "0EA50A0AAA7C9AF5C220A918185BE230A500F00BA980140EA50A0AAAFC53F6C2217B692000C9181D90E3E23060",
+      "Meaning": "Large-object pool1818..1D18 dispatches throughF653."
+    },
+    {
+      "Address": 55959,
+      "Length": 26,
+      "Hex": "C230A21818BD0000F05E8A18692000AAE0181D90F0E220A9016B",
+      "Meaning": "First-free forty-slot large-object allocator."
+    },
+    {
+      "Address": 8845491,
+      "Length": 6,
+      "Hex": "0A001000E8FF",
+      "Meaning": "Global compressed graphics0A,1000 bytes to6800, with high destination termination bit."
+    },
+    {
+      "Address": 8845873,
+      "Length": 7,
+      "Hex": "000A80CE1A0010",
+      "Meaning": "Graphics0A compressed pointer and decoded byte extent in the following descriptor."
+    },
+    {
+      "Address": 40707,
+      "Length": 8,
+      "Hex": "A220A01C22008001",
+      "Meaning": "Stage initialization loads palette1C at base20 into OBJ2."
+    },
+    {
+      "Address": 426879,
+      "Length": 5,
+      "Hex": "1020B28000",
+      "Meaning": "Palette1C:16 colors at05B220 and destination80 plus request base20."
+    },
+    {
+      "Address": 174903,
+      "Length": 209,
+      "Hex": "A601D038E601EE0D0AA9028518A50B297FAABDD8B5851EA901851F850EC230A20300A50B4A9003A2FDFF8A1865088508E230A9258516A9062290C608C210A60CBD0000E210F004A50ED007CE0D0A5C5CDB00209AAB22AFD90020C5AB20D8AB5C59D800C61FD026A61EBDA7B5851FBDA8B58512C220BDA9B5851ABDABB5851CE2208A186906C9309002A900851E60C230A60CBD050038FD22001865058505E23060ADCC092903D0282297DA00D020FE0000A9319D0A009E0B00A51129F009049D1100C221A5059D0500A5089D0800E23060",
+      "Meaning": "Submerged small06 plume follows its owner and requests large31 every fourth source frame."
+    },
+    {
+      "Address": 176456,
+      "Length": 74,
+      "Hex": "ADCC092901D0422297DA00D03AFE0000A9319D0A009E0B00A51129F009049D1100C2202242CB08290F001865059D05002242CB08291F008D0000A5081869F0FF186D00009D0800E23060",
+      "Meaning": "Charged aura requests large31 on even frames; two coordinate RNG draws follow successful allocation."
+    }
+  ],
+  "Animations": [
+    {
+      "Selector": 0,
+      "Address": 3131035,
+      "Entries": [
+        "BgAD",
+        "BQAE",
+        "BQAF",
+        "AwAG",
+        "AwAH",
+        "AgAf",
+        "AoAf"
+      ],
+      "Loop": 6
+    },
+    {
+      "Selector": 1,
+      "Address": 3131058,
+      "Entries": [
+        "BQAA",
+        "AgAB",
+        "AoAC"
+      ],
+      "Loop": 2
+    },
+    {
+      "Selector": 2,
+      "Address": 3131069,
+      "Entries": [
+        "AwAI",
+        "AwAJ",
+        "AwAK",
+        "AwAL",
+        "AwAM",
+        "AwAN",
+        "AwAO",
+        "AwAI",
+        "AwAJ",
+        "AwAK",
+        "AwAL",
+        "AwAM",
+        "AwAN",
+        "AwAO",
+        "A4AO"
+      ],
+      "Loop": 0
+    },
+    {
+      "Selector": 3,
+      "Address": 3131116,
+      "Entries": [
+        "BgAP",
+        "BgAQ",
+        "BgAR",
+        "BgAS",
+        "BgAT",
+        "BoAU"
+      ],
+      "Loop": 0
+    },
+    {
+      "Selector": 4,
+      "Address": 3131136,
+      "Entries": [
+        "BgAV",
+        "BgAW",
+        "BgAX",
+        "BgAY",
+        "BgAZ",
+        "BgAa",
+        "/4Aa"
+      ],
+      "Loop": 6
+    },
+    {
+      "Selector": 5,
+      "Address": 3131159,
+      "Entries": [
+        "AgAb",
+        "AgAc",
+        "AgAd",
+        "AQAe",
+        "AoAe"
+      ],
+      "Loop": 4
+    },
+    {
+      "Selector": 6,
+      "Address": 3131176,
+      "Entries": [
+        "AgAA",
+        "AoAA"
+      ],
+      "Loop": 1
+    },
+    {
+      "Selector": 7,
+      "Address": 3131184,
+      "Entries": [
+        "CAAb",
+        "CAAc",
+        "CAAd",
+        "CIAe"
+      ],
+      "Loop": 0
+    }
+  ],
+  "Fragments": [],
+  "Images": [
+    {
+      "Number": 0,
+      "Assembly": {
+        "Index": 0,
+        "Address": 913534,
+        "Parts": [
+          {
+            "X": 0,
+            "Y": -8,
+            "Tile": 216,
+            "Flags": 192,
+            "Size": 8
+          },
+          {
+            "X": -8,
+            "Y": 0,
+            "Tile": 216,
+            "Flags": 0,
+            "Size": 8
+          },
+          {
+            "X": 0,
+            "Y": 0,
+            "Tile": 215,
+            "Flags": 192,
+            "Size": 8
+          },
+          {
+            "X": -8,
+            "Y": -8,
+            "Tile": 215,
+            "Flags": 0,
+            "Size": 8
+          }
+        ]
+      },
+      "InheritedImage": null,
+      "Uploads": []
+    },
+    {
+      "Number": 1,
+      "Assembly": {
+        "Index": 1,
+        "Address": 913551,
+        "Parts": [
+          {
+            "X": -1,
+            "Y": -1,
+            "Tile": 223,
+            "Flags": 192,
+            "Size": 8
+          },
+          {
+            "X": -8,
+            "Y": -1,
+            "Tile": 223,
+            "Flags": 128,
+            "Size": 8
+          },
+          {
+            "X": -1,
+            "Y": -8,
+            "Tile": 223,
+            "Flags": 64,
+            "Size": 8
+          },
+          {
+            "X": -8,
+            "Y": -8,
+            "Tile": 223,
+            "Flags": 0,
+            "Size": 8
+          }
+        ]
+      },
+      "InheritedImage": null,
+      "Uploads": []
+    },
+    {
+      "Number": 2,
+      "Assembly": {
+        "Index": 2,
+        "Address": 913568,
+        "Parts": [
+          {
+            "X": -1,
+            "Y": -1,
+            "Tile": 169,
+            "Flags": 192,
+            "Size": 8
+          },
+          {
+            "X": -1,
+            "Y": -8,
+            "Tile": 169,
+            "Flags": 64,
+            "Size": 8
+          },
+          {
+            "X": -8,
+            "Y": -1,
+            "Tile": 169,
+            "Flags": 128,
+            "Size": 8
+          },
+          {
+            "X": -8,
+            "Y": -8,
+            "Tile": 169,
+            "Flags": 0,
+            "Size": 8
+          }
+        ]
+      },
+      "InheritedImage": null,
+      "Uploads": []
+    },
+    {
+      "Number": 3,
+      "Assembly": {
+        "Index": 3,
+        "Address": 913585,
+        "Parts": [
+          {
+            "X": -4,
+            "Y": -4,
+            "Tile": 168,
+            "Flags": 0,
+            "Size": 8
+          }
+        ]
+      },
+      "InheritedImage": null,
+      "Uploads": []
+    },
+    {
+      "Number": 4,
+      "Assembly": {
+        "Index": 4,
+        "Address": 913590,
+        "Parts": [
+          {
+            "X": -8,
+            "Y": -8,
+            "Tile": 217,
+            "Flags": 32,
+            "Size": 16
+          }
+        ]
+      },
+      "InheritedImage": null,
+      "Uploads": []
+    },
+    {
+      "Number": 5,
+      "Assembly": {
+        "Index": 5,
+        "Address": 913595,
+        "Parts": [
+          {
+            "X": -8,
+            "Y": -8,
+            "Tile": 219,
+            "Flags": 32,
+            "Size": 16
+          }
+        ]
+      },
+      "InheritedImage": null,
+      "Uploads": []
+    },
+    {
+      "Number": 6,
+      "Assembly": {
+        "Index": 6,
+        "Address": 913600,
+        "Parts": [
+          {
+            "X": -8,
+            "Y": -8,
+            "Tile": 221,
+            "Flags": 32,
+            "Size": 16
+          }
+        ]
+      },
+      "InheritedImage": null,
+      "Uploads": []
+    },
+    {
+      "Number": 7,
+      "Assembly": {
+        "Index": 7,
+        "Address": 913605,
+        "Parts": [
+          {
+            "X": -8,
+            "Y": -8,
+            "Tile": 174,
+            "Flags": 32,
+            "Size": 16
+          }
+        ]
+      },
+      "InheritedImage": null,
+      "Uploads": []
+    },
+    {
+      "Number": 8,
+      "Assembly": {
+        "Index": 8,
+        "Address": 913610,
+        "Parts": [
+          {
+            "X": -21,
+            "Y": 13,
+            "Tile": 168,
+            "Flags": 0,
+            "Size": 8
+          },
+          {
+            "X": -14,
+            "Y": 3,
+            "Tile": 168,
+            "Flags": 0,
+            "Size": 8
+          },
+          {
+            "X": -20,
+            "Y": -9,
+            "Tile": 168,
+            "Flags": 0,
+            "Size": 8
+          },
+          {
+            "X": -17,
+            "Y": -20,
+            "Tile": 168,
+            "Flags": 0,
+            "Size": 8
+          }
+        ]
+      },
+      "InheritedImage": null,
+      "Uploads": []
+    },
+    {
+      "Number": 9,
+      "Assembly": {
+        "Index": 9,
+        "Address": 913627,
+        "Parts": [
+          {
+            "X": -20,
+            "Y": -25,
+            "Tile": 217,
+            "Flags": 32,
+            "Size": 16
+          },
+          {
+            "X": -18,
+            "Y": -3,
+            "Tile": 217,
+            "Flags": 32,
+            "Size": 16
+          },
+          {
+            "X": -25,
+            "Y": -15,
+            "Tile": 217,
+            "Flags": 32,
+            "Size": 16
+          },
+          {
+            "X": -24,
+            "Y": 8,
+            "Tile": 217,
+            "Flags": 32,
+            "Size": 16
+          }
+        ]
+      },
+      "InheritedImage": null,
+      "Uploads": []
+    },
+    {
+      "Number": 10,
+      "Assembly": {
+        "Index": 10,
+        "Address": 913644,
+        "Parts": [
+          {
+            "X": -11,
+            "Y": -16,
+            "Tile": 168,
+            "Flags": 0,
+            "Size": 8
+          },
+          {
+            "X": -12,
+            "Y": 5,
+            "Tile": 168,
+            "Flags": 0,
+            "Size": 8
+          },
+          {
+            "X": -24,
+            "Y": 7,
+            "Tile": 219,
+            "Flags": 32,
+            "Size": 16
+          },
+          {
+            "X": -18,
+            "Y": -4,
+            "Tile": 219,
+            "Flags": 32,
+            "Size": 16
+          },
+          {
+            "X": -25,
+            "Y": -16,
+            "Tile": 219,
+            "Flags": 32,
+            "Size": 16
+          },
+          {
+            "X": -20,
+            "Y": -26,
+            "Tile": 219,
+            "Flags": 32,
+            "Size": 16
+          }
+        ]
+      },
+      "InheritedImage": null,
+      "Uploads": []
+    },
+    {
+      "Number": 11,
+      "Assembly": {
+        "Index": 11,
+        "Address": 913669,
+        "Parts": [
+          {
+            "X": -15,
+            "Y": -21,
+            "Tile": 217,
+            "Flags": 32,
+            "Size": 16
+          },
+          {
+            "X": -24,
+            "Y": 6,
+            "Tile": 221,
+            "Flags": 32,
+            "Size": 16
+          },
+          {
+            "X": -17,
+            "Y": 0,
+            "Tile": 217,
+            "Flags": 32,
+            "Size": 16
+          },
+          {
+            "X": -25,
+            "Y": -17,
+            "Tile": 221,
+            "Flags": 32,
+            "Size": 16
+          },
+          {
+            "X": -20,
+            "Y": -27,
+            "Tile": 221,
+            "Flags": 32,
+            "Size": 16
+          },
+          {
+            "X": -18,
+            "Y": -5,
+            "Tile": 221,
+            "Flags": 32,
+            "Size": 16
+          }
+        ]
+      },
+      "InheritedImage": null,
+      "Uploads": []
+    },
+    {
+      "Number": 12,
+      "Assembly": {
+        "Index": 12,
+        "Address": 913694,
+        "Parts": [
+          {
+            "X": -17,
+            "Y": -1,
+            "Tile": 219,
+            "Flags": 32,
+            "Size": 16
+          },
+          {
+            "X": -15,
+            "Y": -22,
+            "Tile": 219,
+            "Flags": 32,
+            "Size": 16
+          },
+          {
+            "X": -24,
+            "Y": 5,
+            "Tile": 174,
+            "Flags": 32,
+            "Size": 16
+          },
+          {
+            "X": -25,
+            "Y": -18,
+            "Tile": 174,
+            "Flags": 32,
+            "Size": 16
+          },
+          {
+            "X": -18,
+            "Y": -6,
+            "Tile": 174,
+            "Flags": 32,
+            "Size": 16
+          },
+          {
+            "X": -20,
+            "Y": -28,
+            "Tile": 174,
+            "Flags": 32,
+            "Size": 16
+          }
+        ]
+      },
+      "InheritedImage": null,
+      "Uploads": []
+    },
+    {
+      "Number": 13,
+      "Assembly": {
+        "Index": 13,
+        "Address": 913719,
+        "Parts": [
+          {
+            "X": -17,
+            "Y": -4,
+            "Tile": 221,
+            "Flags": 32,
+            "Size": 16
+          },
+          {
+            "X": -15,
+            "Y": -25,
+            "Tile": 221,
+            "Flags": 32,
+            "Size": 16
+          }
+        ]
+      },
+      "InheritedImage": null,
+      "Uploads": []
+    },
+    {
+      "Number": 14,
+      "Assembly": {
+        "Index": 14,
+        "Address": 913728,
+        "Parts": [
+          {
+            "X": -17,
+            "Y": -5,
+            "Tile": 174,
+            "Flags": 32,
+            "Size": 16
+          },
+          {
+            "X": -15,
+            "Y": -26,
+            "Tile": 174,
+            "Flags": 32,
+            "Size": 16
+          }
+        ]
+      },
+      "InheritedImage": null,
+      "Uploads": []
+    },
+    {
+      "Number": 15,
+      "Assembly": {
+        "Index": 15,
+        "Address": 913737,
+        "Parts": [
+          {
+            "X": -87,
+            "Y": 12,
+            "Tile": 168,
+            "Flags": 0,
+            "Size": 8
+          },
+          {
+            "X": -98,
+            "Y": 8,
+            "Tile": 168,
+            "Flags": 0,
+            "Size": 8
+          },
+          {
+            "X": -104,
+            "Y": 20,
+            "Tile": 168,
+            "Flags": 0,
+            "Size": 8
+          },
+          {
+            "X": -113,
+            "Y": 14,
+            "Tile": 168,
+            "Flags": 0,
+            "Size": 8
+          }
+        ]
+      },
+      "InheritedImage": null,
+      "Uploads": []
+    },
+    {
+      "Number": 16,
+      "Assembly": {
+        "Index": 16,
+        "Address": 913754,
+        "Parts": [
+          {
+            "X": -93,
+            "Y": 16,
+            "Tile": 168,
+            "Flags": 0,
+            "Size": 8
+          },
+          {
+            "X": -107,
+            "Y": 11,
+            "Tile": 168,
+            "Flags": 0,
+            "Size": 8
+          },
+          {
+            "X": -91,
+            "Y": 7,
+            "Tile": 217,
+            "Flags": 96,
+            "Size": 16
+          },
+          {
+            "X": -108,
+            "Y": 15,
+            "Tile": 217,
+            "Flags": 32,
+            "Size": 16
+          },
+          {
+            "X": -117,
+            "Y": 9,
+            "Tile": 217,
+            "Flags": 96,
+            "Size": 16
+          },
+          {
+            "X": -102,
+            "Y": 3,
+            "Tile": 217,
+            "Flags": 32,
+            "Size": 16
+          }
+        ]
+      },
+      "InheritedImage": null,
+      "Uploads": []
+    },
+    {
+      "Number": 17,
+      "Assembly": {
+        "Index": 17,
+        "Address": 913779,
+        "Parts": [
+          {
+            "X": -111,
+            "Y": 7,
+            "Tile": 217,
+            "Flags": 32,
+            "Size": 16
+          },
+          {
+            "X": -91,
+            "Y": 6,
+            "Tile": 217,
+            "Flags": 32,
+            "Size": 16
+          },
+          {
+            "X": -96,
+            "Y": 13,
+            "Tile": 219,
+            "Flags": 32,
+            "Size": 16
+          },
+          {
+            "X": -102,
+            "Y": 2,
+            "Tile": 219,
+            "Flags": 32,
+            "Size": 16
+          },
+          {
+            "X": -108,
+            "Y": 14,
+            "Tile": 219,
+            "Flags": 32,
+            "Size": 16
+          },
+          {
+            "X": -117,
+            "Y": 8,
+            "Tile": 219,
+            "Flags": 32,
+            "Size": 16
+          }
+        ]
+      },
+      "InheritedImage": null,
+      "Uploads": []
+    },
+    {
+      "Number": 18,
+      "Assembly": {
+        "Index": 18,
+        "Address": 913804,
+        "Parts": [
+          {
+            "X": -91,
+            "Y": 5,
+            "Tile": 219,
+            "Flags": 32,
+            "Size": 16
+          },
+          {
+            "X": -111,
+            "Y": 6,
+            "Tile": 219,
+            "Flags": 32,
+            "Size": 16
+          },
+          {
+            "X": -117,
+            "Y": 7,
+            "Tile": 221,
+            "Flags": 32,
+            "Size": 16
+          },
+          {
+            "X": -102,
+            "Y": 1,
+            "Tile": 221,
+            "Flags": 32,
+            "Size": 16
+          },
+          {
+            "X": -108,
+            "Y": 13,
+            "Tile": 221,
+            "Flags": 32,
+            "Size": 16
+          },
+          {
+            "X": -96,
+            "Y": 13,
+            "Tile": 221,
+            "Flags": 32,
+            "Size": 16
+          },
+          {
+            "X": -109,
+            "Y": 7,
+            "Tile": 222,
+            "Flags": 64,
+            "Size": 8
+          }
+        ]
+      },
+      "InheritedImage": null,
+      "Uploads": []
+    },
+    {
+      "Number": 19,
+      "Assembly": {
+        "Index": 19,
+        "Address": 913833,
+        "Parts": [
+          {
+            "X": -91,
+            "Y": 4,
+            "Tile": 221,
+            "Flags": 32,
+            "Size": 16
+          },
+          {
+            "X": -95,
+            "Y": 12,
+            "Tile": 174,
+            "Flags": 32,
+            "Size": 16
+          },
+          {
+            "X": -110,
+            "Y": 5,
+            "Tile": 221,
+            "Flags": 32,
+            "Size": 16
+          },
+          {
+            "X": -102,
+            "Y": 0,
+            "Tile": 174,
+            "Flags": 32,
+            "Size": 16
+          },
+          {
+            "X": -108,
+            "Y": 12,
+            "Tile": 174,
+            "Flags": 32,
+            "Size": 16
+          },
+          {
+            "X": -117,
+            "Y": 6,
+            "Tile": 174,
+            "Flags": 32,
+            "Size": 16
+          }
+        ]
+      },
+      "InheritedImage": null,
+      "Uploads": []
+    },
+    {
+      "Number": 20,
+      "Assembly": {
+        "Index": 20,
+        "Address": 913858,
+        "Parts": [
+          {
+            "X": -95,
+            "Y": 11,
+            "Tile": 174,
+            "Flags": 32,
+            "Size": 16
+          },
+          {
+            "X": -110,
+            "Y": 4,
+            "Tile": 174,
+            "Flags": 32,
+            "Size": 16
+          }
+        ]
+      },
+      "InheritedImage": null,
+      "Uploads": []
+    },
+    {
+      "Number": 21,
+      "Assembly": {
+        "Index": 21,
+        "Address": 913867,
+        "Parts": [
+          {
+            "X": 24,
+            "Y": -5,
+            "Tile": 168,
+            "Flags": 64,
+            "Size": 8
+          },
+          {
+            "X": 8,
+            "Y": -2,
+            "Tile": 168,
+            "Flags": 64,
+            "Size": 8
+          },
+          {
+            "X": -6,
+            "Y": -7,
+            "Tile": 168,
+            "Flags": 0,
+            "Size": 8
+          },
+          {
+            "X": -18,
+            "Y": -1,
+            "Tile": 168,
+            "Flags": 64,
+            "Size": 8
+          },
+          {
+            "X": -32,
+            "Y": -5,
+            "Tile": 168,
+            "Flags": 0,
+            "Size": 8
+          }
+        ]
+      },
+      "InheritedImage": null,
+      "Uploads": []
+    },
+    {
+      "Number": 22,
+      "Assembly": {
+        "Index": 22,
+        "Address": 913888,
+        "Parts": [
+          {
+            "X": 20,
+            "Y": -12,
+            "Tile": 168,
+            "Flags": 0,
+            "Size": 8
+          },
+          {
+            "X": 23,
+            "Y": -1,
+            "Tile": 168,
+            "Flags": 64,
+            "Size": 8
+          },
+          {
+            "X": 3,
+            "Y": 0,
+            "Tile": 168,
+            "Flags": 64,
+            "Size": 8
+          },
+          {
+            "X": -16,
+            "Y": -10,
+            "Tile": 168,
+            "Flags": 0,
+            "Size": 8
+          },
+          {
+            "X": -30,
+            "Y": -10,
+            "Tile": 168,
+            "Flags": 64,
+            "Size": 8
+          },
+          {
+            "X": -32,
+            "Y": 0,
+            "Tile": 168,
+            "Flags": 0,
+            "Size": 8
+          },
+          {
+            "X": 28,
+            "Y": -11,
+            "Tile": 217,
+            "Flags": 96,
+            "Size": 16
+          },
+          {
+            "X": 6,
+            "Y": -9,
+            "Tile": 217,
+            "Flags": 32,
+            "Size": 16
+          },
+          {
+            "X": -43,
+            "Y": -8,
+            "Tile": 217,
+            "Flags": 32,
+            "Size": 16
+          },
+          {
+            "X": -22,
+            "Y": -4,
+            "Tile": 217,
+            "Flags": 32,
+            "Size": 16
+          },
+          {
+            "X": -10,
+            "Y": -11,
+            "Tile": 217,
+            "Flags": 96,
+            "Size": 16
+          }
+        ]
+      },
+      "InheritedImage": null,
+      "Uploads": []
+    },
+    {
+      "Number": 23,
+      "Assembly": {
+        "Index": 23,
+        "Address": 913933,
+        "Parts": [
+          {
+            "X": -1,
+            "Y": -2,
+            "Tile": 217,
+            "Flags": 32,
+            "Size": 16
+          },
+          {
+            "X": 22,
+            "Y": -6,
+            "Tile": 217,
+            "Flags": 32,
+            "Size": 16
+          },
+          {
+            "X": 20,
+            "Y": -19,
+            "Tile": 217,
+            "Flags": 32,
+            "Size": 16
+          },
+          {
+            "X": 32,
+            "Y": -12,
+            "Tile": 219,
+            "Flags": 32,
+            "Size": 16
+          },
+          {
+            "X": 9,
+            "Y": -7,
+            "Tile": 219,
+            "Flags": 32,
+            "Size": 16
+          },
+          {
+            "X": -38,
+            "Y": -6,
+            "Tile": 217,
+            "Flags": 32,
+            "Size": 16
+          },
+          {
+            "X": -36,
+            "Y": -19,
+            "Tile": 217,
+            "Flags": 32,
+            "Size": 16
+          },
+          {
+            "X": -18,
+            "Y": -13,
+            "Tile": 217,
+            "Flags": 96,
+            "Size": 16
+          },
+          {
+            "X": -10,
+            "Y": -11,
+            "Tile": 219,
+            "Flags": 32,
+            "Size": 16
+          },
+          {
+            "X": -25,
+            "Y": -5,
+            "Tile": 219,
+            "Flags": 32,
+            "Size": 16
+          },
+          {
+            "X": -47,
+            "Y": -12,
+            "Tile": 219,
+            "Flags": 32,
+            "Size": 16
+          }
+        ]
+      },
+      "InheritedImage": null,
+      "Uploads": []
+    },
+    {
+      "Number": 24,
+      "Assembly": {
+        "Index": 24,
+        "Address": 913978,
+        "Parts": [
+          {
+            "X": 26,
+            "Y": -7,
+            "Tile": 219,
+            "Flags": 32,
+            "Size": 16
+          },
+          {
+            "X": -21,
+            "Y": -14,
+            "Tile": 219,
+            "Flags": 32,
+            "Size": 16
+          },
+          {
+            "X": -1,
+            "Y": -1,
+            "Tile": 219,
+            "Flags": 32,
+            "Size": 16
+          },
+          {
+            "X": 38,
+            "Y": -15,
+            "Tile": 221,
+            "Flags": 32,
+            "Size": 16
+          },
+          {
+            "X": 13,
+            "Y": -7,
+            "Tile": 221,
+            "Flags": 32,
+            "Size": 16
+          },
+          {
+            "X": 23,
+            "Y": -21,
+            "Tile": 219,
+            "Flags": 32,
+            "Size": 16
+          },
+          {
+            "X": -10,
+            "Y": -11,
+            "Tile": 221,
+            "Flags": 32,
+            "Size": 16
+          },
+          {
+            "X": -43,
+            "Y": -8,
+            "Tile": 219,
+            "Flags": 96,
+            "Size": 16
+          },
+          {
+            "X": -42,
+            "Y": -21,
+            "Tile": 219,
+            "Flags": 32,
+            "Size": 16
+          },
+          {
+            "X": -32,
+            "Y": -5,
+            "Tile": 221,
+            "Flags": 32,
+            "Size": 16
+          },
+          {
+            "X": -53,
+            "Y": -13,
+            "Tile": 221,
+            "Flags": 96,
+            "Size": 16
+          }
+        ]
+      },
+      "InheritedImage": null,
+      "Uploads": []
+    },
+    {
+      "Number": 25,
+      "Assembly": {
+        "Index": 25,
+        "Address": 914023,
+        "Parts": [
+          {
+            "X": 24,
+            "Y": -21,
+            "Tile": 221,
+            "Flags": 96,
+            "Size": 16
+          },
+          {
+            "X": 26,
+            "Y": -7,
+            "Tile": 221,
+            "Flags": 32,
+            "Size": 16
+          },
+          {
+            "X": 0,
+            "Y": -1,
+            "Tile": 221,
+            "Flags": 32,
+            "Size": 16
+          },
+          {
+            "X": -22,
+            "Y": -13,
+            "Tile": 221,
+            "Flags": 96,
+            "Size": 16
+          },
+          {
+            "X": -45,
+            "Y": -7,
+            "Tile": 221,
+            "Flags": 96,
+            "Size": 16
+          },
+          {
+            "X": -43,
+            "Y": -22,
+            "Tile": 221,
+            "Flags": 32,
+            "Size": 16
+          },
+          {
+            "X": 39,
+            "Y": -17,
+            "Tile": 174,
+            "Flags": 32,
+            "Size": 16
+          },
+          {
+            "X": 13,
+            "Y": -7,
+            "Tile": 174,
+            "Flags": 96,
+            "Size": 16
+          },
+          {
+            "X": -10,
+            "Y": -11,
+            "Tile": 174,
+            "Flags": 32,
+            "Size": 16
+          },
+          {
+            "X": -32,
+            "Y": -5,
+            "Tile": 174,
+            "Flags": 96,
+            "Size": 16
+          },
+          {
+            "X": -53,
+            "Y": -13,
+            "Tile": 174,
+            "Flags": 32,
+            "Size": 16
+          }
+        ]
+      },
+      "InheritedImage": null,
+      "Uploads": []
+    },
+    {
+      "Number": 26,
+      "Assembly": {
+        "Index": 26,
+        "Address": 914068,
+        "Parts": [
+          {
+            "X": 13,
+            "Y": 1,
+            "Tile": 209,
+            "Flags": 0,
+            "Size": 8
+          },
+          {
+            "X": 23,
+            "Y": -4,
+            "Tile": 208,
+            "Flags": 0,
+            "Size": 8
+          },
+          {
+            "X": 13,
+            "Y": -11,
+            "Tile": 206,
+            "Flags": 0,
+            "Size": 8
+          },
+          {
+            "X": -38,
+            "Y": -10,
+            "Tile": 209,
+            "Flags": 0,
+            "Size": 8
+          },
+          {
+            "X": -27,
+            "Y": -19,
+            "Tile": 206,
+            "Flags": 0,
+            "Size": 8
+          },
+          {
+            "X": -43,
+            "Y": -23,
+            "Tile": 174,
+            "Flags": 32,
+            "Size": 16
+          },
+          {
+            "X": -34,
+            "Y": -10,
+            "Tile": 174,
+            "Flags": 96,
+            "Size": 16
+          },
+          {
+            "X": -21,
+            "Y": -14,
+            "Tile": 174,
+            "Flags": 32,
+            "Size": 16
+          },
+          {
+            "X": 0,
+            "Y": -4,
+            "Tile": 174,
+            "Flags": 96,
+            "Size": 16
+          },
+          {
+            "X": 25,
+            "Y": -24,
+            "Tile": 174,
+            "Flags": 96,
+            "Size": 16
+          },
+          {
+            "X": 29,
+            "Y": -8,
+            "Tile": 174,
+            "Flags": 32,
+            "Size": 16
+          }
+        ]
+      },
+      "InheritedImage": null,
+      "Uploads": []
+    },
+    {
+      "Number": 27,
+      "Assembly": {
+        "Index": 27,
+        "Address": 914113,
+        "Parts": [
+          {
+            "X": -4,
+            "Y": -4,
+            "Tile": 206,
+            "Flags": 0,
+            "Size": 8
+          }
+        ]
+      },
+      "InheritedImage": null,
+      "Uploads": []
+    },
+    {
+      "Number": 28,
+      "Assembly": {
+        "Index": 28,
+        "Address": 914118,
+        "Parts": [
+          {
+            "X": -4,
+            "Y": -4,
+            "Tile": 207,
+            "Flags": 0,
+            "Size": 8
+          }
+        ]
+      },
+      "InheritedImage": null,
+      "Uploads": []
+    },
+    {
+      "Number": 29,
+      "Assembly": {
+        "Index": 29,
+        "Address": 914123,
+        "Parts": [
+          {
+            "X": -4,
+            "Y": -4,
+            "Tile": 208,
+            "Flags": 0,
+            "Size": 8
+          }
+        ]
+      },
+      "InheritedImage": null,
+      "Uploads": []
+    },
+    {
+      "Number": 30,
+      "Assembly": {
+        "Index": 30,
+        "Address": 914128,
+        "Parts": [
+          {
+            "X": -4,
+            "Y": -4,
+            "Tile": 209,
+            "Flags": 0,
+            "Size": 8
+          }
+        ]
+      },
+      "InheritedImage": null,
+      "Uploads": []
+    },
+    {
+      "Number": 31,
+      "Assembly": {
+        "Index": 31,
+        "Address": 914133,
+        "Parts": [
+          {
+            "X": 0,
+            "Y": -7,
+            "Tile": 209,
+            "Flags": 128,
+            "Size": 8
+          },
+          {
+            "X": -8,
+            "Y": -8,
+            "Tile": 209,
+            "Flags": 192,
+            "Size": 8
+          }
+        ]
+      },
+      "InheritedImage": null,
+      "Uploads": []
+    }
+  ],
+  "Palettes": [
+    {
+      "Role": "Projectile",
+      "Resource": 28,
+      "Descriptor": 426879,
+      "Address": 8761888,
+      "CgramColorIndex": 160,
+      "Hex": "F23DFF7F9F3BDE1E5E32DF1D7F089452457FE56103591F031A0518633146630C"
+    }
+  ],
+  "Scope": "Shared native sprite17/common graphics0A and OBJ2 palette. Controller and host water/precision integration are separate from extraction.",
+  "SharedGraphics": {
+    "GraphicsId": 10,
+    "Descriptor": 8845873,
+    "Source": 1756800,
+    "DecodedBytes": 4096,
+    "CompressedBytes": 3022,
+    "DestinationWord": 26624,
+    "DecodedSha256": "64C621DA053EECC29873599A1AB18517B5B1550C329040572AAD03459CEE8FAD"
+  }
+}

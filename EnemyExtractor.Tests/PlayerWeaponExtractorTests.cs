@@ -6,6 +6,29 @@ namespace EnemyExtractor.Tests;
 public sealed class PlayerWeaponExtractorTests
 {
     [NativeWeaponRomFact]
+    public void WaterVaporPacketDecodesTheSharedBankInsteadOfTreatingItAsRawFrameDma()
+    {
+        var rom=RomImage.Load(Environment.GetEnvironmentVariable("XSHARP_TEST_ROM_X2")!);
+        var packet=PlayerWeaponExtractor.Read(rom,PlayerWeaponExtractor.WaterVaporId);
+        Assert.Equal(32,packet.Images.Length);Assert.Equal(8,packet.Animations.Length);Assert.Equal(0x17,packet.SpriteAssembly);
+        Assert.Equal(0x0A,packet.SharedGraphics!.GraphicsId);Assert.Equal(0x1ACE80,packet.SharedGraphics.Source);
+        Assert.Equal(4096,packet.SharedGraphics.DecodedBytes);Assert.Equal(0x6800,packet.SharedGraphics.DestinationWord);
+        Assert.All(packet.Images,image=>Assert.Empty(image.Uploads));
+        Assert.Equal(0x1C,packet.Palettes.Single().Resource);Assert.Equal(160,packet.Palettes.Single().CgramColorIndex);
+        Assert.Equal(new byte[]{2,128,31},packet.Animations[0].Entries[^1]);
+        string root=Path.Combine(Path.GetTempPath(),"xsharp-vapor-"+Guid.NewGuid().ToString("N"));
+        try
+        {
+            string first=Path.Combine(root,"first"),second=Path.Combine(root,"second");
+            PlayerWeaponExtractor.Export(rom,PlayerWeaponExtractor.WaterVaporId,first);
+            PlayerWeaponExtractor.Export(rom,PlayerWeaponExtractor.WaterVaporId,second);
+            var names=Directory.GetFiles(first).Select(Path.GetFileName).Order().ToArray();Assert.Equal(10,names.Length);
+            foreach(string name in names!)Assert.Equal(File.ReadAllBytes(Path.Combine(first,name)),File.ReadAllBytes(Path.Combine(second,name)));
+            Assert.Equal(4096,new FileInfo(Path.Combine(first,"tiles.4bpp")).Length);
+        }
+        finally{if(Directory.Exists(root))Directory.Delete(root,true);}
+    }
+    [NativeWeaponRomFact]
     public void SpeedBurnerPacketsValidateEveryOrdinaryAndChargedFrameAndPalette()
     {
         var rom=RomImage.Load(Environment.GetEnvironmentVariable("XSHARP_TEST_ROM_X2")!);

@@ -16,4 +16,16 @@ internal static class X2SpeedBurnerData
         8 => new(0xBBDC, [new(2,0x00,12), new(2,0x00,13), new(2,0x00,14), new(2,0x00,15), new(2,0x00,16), new(2,0x80,16)], 5),
         _ => throw new System.ArgumentOutOfRangeException(nameof(selector))
     };
+    internal static readonly (byte Duration,byte Priority,short Vx,short NativeVy)[] WaterVaporOrbit =
+    [
+        (2,4,128,-128),
+        (2,4,128,-512),
+        (2,4,-128,-512),
+        (2,4,-128,-128),
+        (2,0,-128,128),
+        (2,0,-128,512),
+        (2,0,128,512),
+        (2,0,128,128),
+    ];
+    internal static readonly byte[] WaterVaporStarts = [0,4];
 }

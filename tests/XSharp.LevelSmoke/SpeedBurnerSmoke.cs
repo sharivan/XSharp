@@ -60,10 +60,14 @@ internal static class SpeedBurnerSmoke
         Clear();Tick();Tick();var stop=engine.Player.Origin;
         for(int i=0;i<20;i++)Tick();Require(engine.Player.Velocity.X==0,"Burner left an indefinite horizontal slide.");
         Require(cues.Any(c=>c.Command==0x38)&&cues.Any(c=>c.Command==0x3A),"Native fireball/dash cue missing.");
+        SpeedBurnerWaterSmoke.Run(engine,Tick,Capture);
+        Require(cues.Any(c=>c.Command==0x39),"Native submerged firing cue missing.");
         Require(sounds==Cached("precachedSounds")&&sheets==Cached("spriteSheets"),"Speed Burner loaded an asset during gameplay.");
         for(int i=0;i<8;i++)Require(engine.GetSoundChannelByIndex(i) is NAudioSoundChannel{Muted:true,OutputVolume:0},"Burner smoke became audible.");
         Console.WriteLine(JsonSerializer.Serialize(new{speedBurner=true,ordinaryContact=true,groundFlames=true,charged=true,
             dryTrails=true,trailSaveUpdates=20,trailBk2Updates=20,correctAuraSheet=true,finiteMovement=true,
+            submergedPlumes=true,waterVapor=true,wetSaveUpdates=20,wetBk2Updates=20,
+            failedAllocationPreservesRng=engine.UseOriginalObjectSlots?(bool?)true:null,
             saveUpdates=80,bk2Updates=80,noLateAssets=true,muted=true,noRom=engine.ROMPath==null}));return 0;
 
         string[] TrailTrace()

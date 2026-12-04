@@ -75,14 +75,13 @@ def digest(path):
     return hashlib.sha256(path.read_bytes()).hexdigest().upper()
 
 
-def main():
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--rom", type=Path, default=ROOT / "XSharp/Assets/ROMs/BestGame.mmx")
-    parser.add_argument("--state", type=Path, required=True)
-    parser.add_argument("--output", type=Path, required=True)
-    parser.add_argument("--emulator", type=Path, default=Path(r"C:\Program Files\BizHawk\EmuHawk.exe"))
-    args = parser.parse_args()
-    rom, state, output, emulator = [p.resolve() for p in (args.rom, args.state, args.output, args.emulator)]
+def run_prepared_capture(rom, state, output, emulator, lua):
+    """Shared X2 capture setup. The supplied Lua must emit done/error markers.
+
+    This helper only prepares a private environment; each probe validates its
+    own observations and labels every controlled native-memory write.
+    """
+    rom, state, output, emulator = [p.resolve() for p in (rom, state, output, emulator)]
     if hashlib.sha1(rom.read_bytes()).hexdigest().upper() != ROM_SHA1:
         raise ValueError("The supported headerless X2 USA ROM is required")
     if output.exists() and any(output.iterdir()):
@@ -109,7 +108,7 @@ def main():
             value["AutoLoad"] = False
     (output / "config.json").write_text(json.dumps(config), encoding="utf-8")
     script = output / "capture.lua"
-    script.write_text(LUA.replace("@ROOT@", output.as_posix()), encoding="utf-8")
+    script.write_text(lua.replace("@ROOT@", output.as_posix()), encoding="utf-8")
     run = runpy.run_path(str(ROOT / "tools/bizhawk/background_process.py"))["run_background"]
     with (output / "process.log").open("w") as log:
         run([str(emulator), "--gdi", "--chromeless", "--config=" + str(output / "config.json"),
@@ -122,16 +121,28 @@ def main():
         raise RuntimeError((output / "error.txt").read_text())
     if not (output / "done.txt").exists():
         raise RuntimeError("Capture did not complete")
-    trails = json.loads((output / "trails.json").read_text())
-    if not trails or any(len(row["random"]) != 5 or not row["updates"] for row in trails):
-        raise RuntimeError("Missing native actor06 initialization or five-draw RNG evidence")
-    receipt = dict(schema=1, game="X2", core="BSNESv115+", romSha1=ROM_SHA1,
+    return dict(schema=1, game="X2", core="BSNESv115+", romSha1=ROM_SHA1,
                    sourceStateSha256=protected[state], emulatorSha256=digest(emulator),
                    coreLibrarySha256=digest(emulator.parent / "dll/bsnes.wbx.zst"),
                    coreTimingSettings={key: value for key, value in config.get("CoreSyncSettings", {}).get(
                        "BizHawk.Emulation.Cores.Nintendo.BSNES.BsnesCore", {}).items()
                        if key in ("FastPPU", "FastDSP", "FastCoprocessors", "Hotfixes", "Entropy", "RegionOverride")},
-                   scriptSha256=digest(script), controlledWrites=["player selection10", "weapon energy DC00 at1FC8"],
+                   scriptSha256=digest(script))
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--rom", type=Path, default=ROOT / "XSharp/Assets/ROMs/BestGame.mmx")
+    parser.add_argument("--state", type=Path, required=True)
+    parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--emulator", type=Path, default=Path(r"C:\Program Files\BizHawk\EmuHawk.exe"))
+    args = parser.parse_args()
+    receipt = run_prepared_capture(args.rom, args.state, args.output, args.emulator, LUA)
+    output = args.output.resolve()
+    trails = json.loads((output / "trails.json").read_text())
+    if not trails or any(len(row["random"]) != 5 or not row["updates"] for row in trails):
+        raise RuntimeError("Missing native actor06 initialization or five-draw RNG evidence")
+    receipt.update(controlledWrites=["player selection10", "weapon energy DC00 at1FC8"],
                    scope="Prepared-state actor06 admitted updates with separate video/lag markers; no movement or stage/palette injection",
                    trails=trails)
     (output / "native-trails.json").write_text(json.dumps(receipt, indent=2) + "\n", encoding="utf-8")

@@ -87,8 +87,9 @@ To test Speed Burner, use `weapon_give speed_burner` followed by
 `weapon_select speed_burner`. With `player_armor_arms x2`, hold shot until charged
 and release on the floor or in the air. The ordinary shot emits ground flames
 over supported terrain. Charging adds two energy points to the one-point base
-price before armor discounts. Water suppresses fire damage; the small vapor
-sprites are still pending. See [source and current limits](parity/x2-speed-burner/README.md).
+price before armor discounts. Water suppresses fire damage and emits two moving
+plumes plus independent vapor; the charged aura emits scattered vapor instead
+of visible fire. See [source and current limits](parity/x2-speed-burner/README.md).
 
 See [native energy discounts](player-weapon-energy.md): X2/X3 helmets halve the
 additional charge parcel; head+body also halve the base. Full armor is not

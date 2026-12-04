@@ -31,6 +31,7 @@ internal sealed class NativeAnimation
         0x47 => X2StrikeChainData.Get(Id),
         0x25 => X2SpeedBurnerData.Get(Id),
         0x26 => X2SpeedBurnerAuraData.Get(Id),
+        0x17 => X2WaterVaporData.Get(Id),
         _ => BusterAnimationData.Get(Sheet, Id)
     };
     public byte Flags => Script.Entries[entry].Flags;

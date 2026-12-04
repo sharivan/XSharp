@@ -15,12 +15,19 @@ public static partial class PlayerWeaponExtractor
     public sealed record Upload(int Address, int Source, int ByteCount, int DestinationWord, string Sha256);
     public sealed record Image(int Number, SpriteFrame Assembly, int? InheritedImage, Upload[] Uploads);
     public sealed record Palette(string Role, int Resource, int Descriptor, int Address, int CgramColorIndex, string Hex);
+    public sealed record SharedGraphic(int GraphicsId, int Descriptor, int Source, int DecodedBytes,
+        int CompressedBytes, int DestinationWord, string DecodedSha256);
     public sealed record Packet(string Weapon, string RomSha1, int SpriteAssembly, int DmaTable,
-        SourceSpan[] Source, Animation[] Animations, Fragment[] Fragments, Image[] Images, Palette[] Palettes, string Scope);
+        SourceSpan[] Source, Animation[] Animations, Fragment[] Fragments, Image[] Images, Palette[] Palettes, string Scope)
+    {
+        [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+        public SharedGraphic? SharedGraphics { get; init; }
+    }
 
     public static Packet Read(RomImage rom, string weapon)
     {
         ArgumentNullException.ThrowIfNull(rom);
+        if (weapon == WaterVaporId) return ReadWaterVapor(rom);
         if (weapon == StrikeChainId) return ReadStrikeChain(rom);
         if (weapon is SpeedBurnerId or ChargedSpeedBurnerId) return ReadSpeedBurner(rom,weapon==ChargedSpeedBurnerId);
         if (weapon != SpinWheelId) throw new ArgumentException("Unsupported player weapon.", nameof(weapon));
@@ -115,8 +122,10 @@ public static partial class PlayerWeaponExtractor
         // Retain indices independently from the diagnostic image, including each
         // frame's original DMA descriptors and checksum in source.json.
         using (var file=File.Create(Path.Combine(output,"tiles.4bpp")))
-            foreach(var image in packet.Images) foreach(var upload in image.Uploads)
-                file.Write(rom.Read(upload.Source,upload.ByteCount));
+            if(packet.SharedGraphics is {} shared)
+                file.Write(GraphicsDecoder.Decompress(rom.Data.ToArray(),rom.Offset(shared.Source),shared.DecodedBytes,rom.Profile.Game).Bytes);
+            else foreach(var image in packet.Images) foreach(var upload in image.Uploads)
+                    file.Write(rom.Read(upload.Source,upload.ByteCount));
         PngWriter.Write(Path.Combine(output,"sprites-indexed-preview.png"),sheet.Canvas.Width,sheet.Canvas.Height,sheet.Canvas.Pixels);
         var palette=packet.Palettes.Single(p=>p.Role=="Projectile");
         byte[] rawPalette=Convert.FromHexString(palette.Hex);
@@ -130,7 +139,8 @@ public static partial class PlayerWeaponExtractor
         TechniqueArtExporter.Write(rom,output,stem,packet.SpriteAssembly,
             SpriteExtractor.ComposeSheet(frames,i=>ReadWeaponPose(rom,weapon,i).Tiles,nativeColors),nativeColors,
             new {packet.DmaTable,packet.Palettes,Geometry="Original unmirrored OAM; native facing-right bit40 mirrors horizontally."});
-        foreach (var (name,entry) in weapon is SpeedBurnerId or ChargedSpeedBurnerId ? new[]{("ordinary",0x02ADB5),("charged",0x02B04C)} :
+        foreach (var (name,entry) in weapon == WaterVaporId ? new[]{("ordinary",0x01F177)} :
+            weapon is SpeedBurnerId or ChargedSpeedBurnerId ? new[]{("ordinary",0x02ADB5),("charged",0x02B04C)} :
             chain ? new[]{("ordinary",0x019816),("charged",0x01A6A4)} : new[]{("ordinary",0x07848D),("charged",0x07894E)})
         {
             var code=Cpu65816.Recover(rom,entry,2048,0);
@@ -172,6 +182,18 @@ public static partial class PlayerWeaponExtractor
             string entries=string.Join(", ",animation.Entries.Select(e=>$"new({e[0]},0x{e[1]:X2},{e[2]})"));
             text.Append(CultureInfo.InvariantCulture,$"        {animation.Selector} => new(0x{animation.Address&65535:X4}, [{entries}], {animation.Loop}),\n");
         }
+        if(packet.Weapon==SpeedBurnerId)
+        {
+            byte[] orbit=Convert.FromHexString(packet.Source.Single(s=>s.Address==0x06B5A7).Hex);
+            text.Append("        _ => throw new System.ArgumentOutOfRangeException(nameof(selector))\n    };\n"+
+                "    internal static readonly (byte Duration,byte Priority,short Vx,short NativeVy)[] WaterVaporOrbit =\n    [\n");
+            for(int row=0;row<8;row++)
+            {
+                int at=row*6;
+                text.Append(CultureInfo.InvariantCulture,$"        ({orbit[at]},{orbit[at+1]},{(short)(orbit[at+2]|orbit[at+3]<<8)},{(short)(orbit[at+4]|orbit[at+5]<<8)}),\n");
+            }
+            return text.Append(CultureInfo.InvariantCulture,$"    ];\n    internal static readonly byte[] WaterVaporStarts = [{orbit[49]/6},{orbit[50]/6}];\n}}\n").ToString();
+        }
         if(packet.Weapon!=SpinWheelId)
             return text.Append("        _ => throw new System.ArgumentOutOfRangeException(nameof(selector))\n    };\n}\n").ToString();
         text.Append("        _ => throw new System.ArgumentOutOfRangeException(nameof(selector))\n    };\n"+
@@ -192,6 +214,7 @@ public static partial class PlayerWeaponExtractor
         StrikeChainId=>("StrikeChainX2","X2StrikeChainData"),
         SpeedBurnerId=>("SpeedBurnerX2","X2SpeedBurnerData"),
         ChargedSpeedBurnerId=>("SpeedBurnerAuraX2","X2SpeedBurnerAuraData"),
+        WaterVaporId=>("WaterVaporX2","X2WaterVaporData"),
         _=>throw new ArgumentException("Unsupported player weapon.",nameof(weapon))
     };
 }

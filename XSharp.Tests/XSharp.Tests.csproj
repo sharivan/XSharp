@@ -8,6 +8,7 @@
   </PropertyGroup>
   <ItemGroup>
     <None Include="../docs/parity/x2-speed-burner/native-trails.json" Link="Fixtures/SpeedBurner/native-trails.json" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../docs/parity/x2-speed-burner/native-water.json" Link="Fixtures/SpeedBurner/native-water.json" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../docs/parity/player-armor-source.json" Link="Fixtures/Armor/player-armor-source.json" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../docs/parity/x1-capsule-acquisition-source.json" Link="Fixtures/Armor/x1-capsule-acquisition-source.json" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../docs/parity/x2-capsule-world-source.json" Link="Fixtures/Armor/x2-capsule-world-source.json" CopyToOutputDirectory="PreserveNewest" />

@@ -38,16 +38,19 @@ bytes, animation scripts, OAM, upload inheritance, palettes and their addresses.
 
 ## Regeneration and host separation
 
-Use two absent or empty output directories:
+Use three absent or empty output directories:
 
 ```powershell
 dotnet run --project EnemyExtractor -- --rom XSharp/Assets/ROMs/BestGame.mmx --player-weapon x2-speed-burner --output <ordinary-output>
 dotnet run --project EnemyExtractor -- --rom XSharp/Assets/ROMs/BestGame.mmx --player-weapon x2-speed-burner-aura --output <aura-output>
+dotnet run --project EnemyExtractor -- --rom XSharp/Assets/ROMs/BestGame.mmx --player-weapon x2-water-vapor --output <vapor-output>
 ```
 
 Copy the named PNG/JSON pairs into `XSharp.Assets.X2/Weapons` and their generated
 animation data into `XSharpShared/Engine/Players/X2`. The retained extraction
-receipts are `extractor-source.json` and `aura-extractor-source.json`. Runtime
+receipts are `extractor-source.json`, `aura-extractor-source.json` and
+`water-vapor-extractor-source.json`. The ordinary generated data also includes
+the native eight-row submerged velocity/priority orbit. Runtime
 uses the optional resource assembly, with no ROM access. Geometry, palettes and
 native logic are independent of rendering, audio and an executable host.
 
@@ -58,17 +61,18 @@ exit instead of leaving a permanent horizontal slide.
 
 ## Validation and remaining fidelity work
 
-Twenty-two focused controller cases cover both directions, animation/hitbox
+Thirty-two focused controller cases cover both directions, animation/hitbox
 growth, ground allocation, water conversion, impact/retirement, ground-child
 contacts, charged duration/X-only motion, exit gates, alternating aura contact,
 palette changes and binary continuation. Extractor tests export both packets
 twice and compare every output byte, including raw graphics and recovered code.
-The full engine suite passes6,578 cases with34 existing skips, and the extractor
-suite passes89 cases with the supported local ROM.
+The full engine suite passes6,588 cases with34 existing skips, and the extractor
+suite passes90 cases with the supported local ROM.
 
 Muted hidden D3D9 validation fires both modes through real input/energy handling,
 checks real terrain/enemy contacts, charged atlas binding and player animation,
 finite movement,20-update live-trail full-state/BK2 continuation,
+20-update wet full-state/BK2 continuation,
 80-update charged full-state and80-update charged XSharp BK2 continuation, and
 unchanged asset-cache counts. These are host consistency checks, not comparisons
 against an original-game movie. `host-validation.json` records results for each
@@ -103,15 +107,61 @@ in one video frame are rejected instead of silently dropping intermediate work.
 Core library hashes and timing settings accompany the trace. See
 [the optional native timing policy](../../development/native-precision-policy.md).
 
-Outstanding native details:
+## Submerged plumes and independent vapor
 
-- Submerged actor06 variants80/81 use `02:AB37..AC07`, a cyclic velocity/priority
-  table at06:B5A7, parent following, and independent large actor31 bubble requests.
-  These plumes and bubbles are not integrated yet. The charged aura requests
-  large actor31 directly on even source frames, with two random coordinate draws
-  after successful allocation (`02:B148..B191`); it does not allocate small06.
-  The portable controllers retain distinct water-plume/bubble requests. Runtime
-  RNG is consequently not yet comparable to the original for those missing actors.
+Submerged small06 variants80/81 (`02:AB37..AC07`) start on opposite phases of
+the cyclic velocity/priority table06:B5A7, retain launch image6, follow their
+weapon's integer horizontal displacement and retire when the owner disappears
+or their previous draw was out of bounds. The source allocation order is upper
+then lower. They emit independent large31 vapor every fourth source frame.
+
+The large31 directory80:F653 reaches01:F177 through80:F7CC. Its expanding path
+has one non-drawing initializer followed by24 acceleration/animation updates;
+the compact path has7 movement updates. Each checks the old marker before
+advancing again. It has no emitter dependency, collision, sound or random draw.
+The host effect declares its own art precache so other emitters can reuse it.
+
+Sprite17 uses compressed graphics0A from1A:CE80,4096 decoded bytes. The global
+load record86:F8B3 installs it at VRAM6800, mapping resource tiles0..127 onto
+OBJ indices128..255. Stage initialization00:9F03 requests palette1C at base20,
+loading colors05:B220 into OBJ2. These are the previously reviewed shared
+resources in `docs/enemies/projectile-review.md` and the Cannon Driver ambient
+study. The exporter records the compressed bank independently of raw frame DMA
+and validates all32 assemblies; runtime has no enemy-module or ROM dependency.
+
+The charged aura requests large31 directly on even source frames. Its two
+coordinate RNG draws occur only after successful allocation (`02:B148..B191`);
+it does not allocate small06. The host preserves that ordering. Optional native
+pool limits are12 small slots at0B48 and40 large slots at1818, shared through the
+existing pool controller. Ordinary engine mode does not impose these limits.
+
+`native-water.json` retains60 admitted plume updates and400 records from16 vapor
+actors. Tests compare exact XY, VX/VY and image, plus plume queue and cadence.
+The reference sets the native waterline at1F40 to1 before each video frame,
+alongside ownership/selection, to isolate underwater controllers in a prepared
+scene. It does not move X, change the stage, or inject graphics/palettes. This
+is conditional source evidence rather than a natural-water-stage route:
+
+```powershell
+python tools/parity/capture_speed_burner_water.py --state <prepared-X2-BSNES-state> --output <empty-output>
+```
+
+Hosted water checks install a conditional water collision fixture around the
+player's movement/probe region in the private loaded level. This changes no
+level asset files. The fixture is reapplied before ticks after snapshot/movie
+restores; these checks do not establish persistence of arbitrary map-definition
+edits. They verify both plumes, image6 retention, independent vapor, correct
+atlas, wet damage suppression, charged scattering, finite lifetime and20-update
+continuation. Native-slot mode also fills the large pool and confirms that a
+failed scatter allocation leaves RNG unchanged. Audio stays muted and cache
+counts remain unchanged across all dry/wet checks.
+
+## Outstanding native details
+
+- Native cadence tests read the low-byte counter09CC, separately from the video
+  frame number. The hosted adapters currently use `Engine.FrameCounter`.
+  Original movie parity also needs the correct source-counter phase and its
+  load/menu scheduling, not just equal durations or matching RNG call counts.
 - The host uses the shared terrain collider and authored muzzle, rather than
   every native terrain probe/player gun pose. Native global waterline/0A48
   conditions are not represented by the material0D/0E adapter alone.

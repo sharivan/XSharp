@@ -48,6 +48,11 @@ atlases, native animation data, palette programs and the reviewed weapon/player
 assembly. All17 ordinary and3 charged frames validate their raw-DMA residency,
 including partial uploads inherited from earlier frames. See
 [Speed Burner findings and regeneration](../docs/parity/x2-speed-burner/README.md).
+`x2-water-vapor` exports the shared large31 effect used by the underwater
+branches: all32 native sprite17 frames, eight scripts, compressed common bank0A
+and palette1C. Its packet records `SharedGraphics` separately from per-frame raw
+DMA. `tiles.4bpp` contains the decoded4096-byte bank, not compressed bytes labelled
+as raw tiles. The runtime asset package remains independent of enemy modules.
 See [the Spin Wheel source receipt](../docs/parity/x2-spin-wheel/README.md) for
 regeneration, artifact layout, residency discoveries and validation limits.
 

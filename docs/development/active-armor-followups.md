@@ -24,8 +24,11 @@ branch. Both muted hosted allocation modes passed enemy/terrain contact,
 charged animation,80-update full-state/BK2 continuation and no late assets.
 The small06 dry trail is integrated with its resident sprite25 atlas, five RNG
 draws and32-update lifetime; a recorded original reference matches154 actor
-updates exactly in the portable controller. Submerged plumes/large31 bubbles,
-complete native recovery and waterline adapters remain pending. See
+updates exactly in the portable controller. Submerged plumes and independent
+large31 vapor are now integrated;60 plume updates and400 vapor records match
+the original, and both muted hosted allocation modes pass wet save/movie
+continuation. The large-pool failure check preserves scatter RNG. Complete
+native recovery and global waterline adapters remain pending. See
 [the source receipts and exact limits](../parity/x2-speed-burner/README.md).
 Crystal Hunter follows Speed Burner in the requested order. Original-game full movie
 parity, exact terrain probes/gun pose bindings and other broader goal items

@@ -26,6 +26,7 @@ public sealed class X2SpeedBurnerWeapon : Weapon,INativeWeaponAttack,IX2SpeedBur
     public bool Burning=>Charged&&dash.Active;
     public byte BurningTimer=>dash.Timer;
     public SpeedBurnerExit BurningExit=>dash.Exit;
+    internal int IntegerHorizontalMotion=>Origin.X.Floor()-fire.ChildOrigin.X.Floor();
     public override bool InitializeInCurrentUpdate=>true;
     protected override FixedSingle GetBaseDamage()=>Charged?4:2;
     protected override void OnCreate(){base.OnCreate();SpriteSheetName=BaseEngine.SpeedBurnerSheet;SetAnimationNames("Original");}
@@ -58,6 +59,7 @@ public sealed class X2SpeedBurnerWeapon : Weapon,INativeWeaponAttack,IX2SpeedBur
         {
             if(OwnerInvalid||Engine.SelectedSpecialWeapon?.Id!=BaseEngine.SpeedBurnerWeaponId){Kill();return;}
             if(Engine.FrameCounter!=initializedFrame)aura.Step(dash.Active,Water(PlayerOwner.Origin),Engine.FrameCounter);
+            if(aura.BubbleRequested)Engine.EmitX2WaterVapor(PlayerOwner.Origin,Direction,Layer,scatter:true);
             if(!aura.Alive){Kill();return;}
         }
         else if(Engine.FrameCounter!=initializedFrame)
@@ -66,6 +68,7 @@ public sealed class X2SpeedBurnerWeapon : Weapon,INativeWeaponAttack,IX2SpeedBur
             Origin=fire.Origin;
             if(fire.GroundFlameRequested)Engine.EmitSpeedBurnerGroundFlame(this,fire.ChildOrigin);
             if(fire.TrailRequested)Engine.EmitSpeedBurnerTrail(this,fire.ChildOrigin);
+            if(fire.WaterPlumesRequested)Engine.EmitSpeedBurnerWaterPlumes(this,fire.ChildOrigin);
             if(!fire.Alive){Kill();return;}
         }
         Sync();

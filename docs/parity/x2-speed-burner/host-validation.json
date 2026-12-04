@@ -11,6 +11,11 @@
     "trailBk2Updates": 20,
     "correctAuraSheet": true,
     "finiteMovement": true,
+    "submergedPlumes": true,
+    "waterVapor": true,
+    "wetSaveUpdates": 20,
+    "wetBk2Updates": 20,
+    "failedAllocationPreservesRng": null,
     "saveUpdates": 80,
     "bk2Updates": 80,
     "noLateAssets": true,
@@ -27,6 +32,11 @@
     "trailBk2Updates": 20,
     "correctAuraSheet": true,
     "finiteMovement": true,
+    "submergedPlumes": true,
+    "waterVapor": true,
+    "wetSaveUpdates": 20,
+    "wetBk2Updates": 20,
+    "failedAllocationPreservesRng": true,
     "saveUpdates": 80,
     "bk2Updates": 80,
     "noLateAssets": true,
@@ -47,27 +57,44 @@
     "randomDrawsPerInitialization": 5
   },
   "tests": {
-    "enginePassed": 6578,
+    "enginePassed": 6588,
     "engineExistingSkips": 34,
-    "speedBurnerFocusedPassed": 22,
-    "extractorPassed": 89
+    "speedBurnerFocusedPassed": 32,
+    "extractorPassed": 90
   },
   "binaries": [
     {
       "path": "XSharp/bin/Debug/net9.0/XSharp.dll",
-      "sha256": "3EC6724C1636E5774C55287F8FA1509B2F8AFC8D34E29AD8F3B7B31A5AF33220"
+      "sha256": "1020D07F9A9AF28C778ACD7978FFD64472056DB8D7D47F74EA9309F824B7437A"
     },
     {
       "path": "XSharpDemo/bin/Debug/net9.0-windows7.0/XSharp.dll",
-      "sha256": "3EC6724C1636E5774C55287F8FA1509B2F8AFC8D34E29AD8F3B7B31A5AF33220"
+      "sha256": "1020D07F9A9AF28C778ACD7978FFD64472056DB8D7D47F74EA9309F824B7437A"
     },
     {
       "path": "XSharp.LevelSandbox/bin/Debug/net9.0-windows7.0/XSharp.dll",
-      "sha256": "3EC6724C1636E5774C55287F8FA1509B2F8AFC8D34E29AD8F3B7B31A5AF33220"
+      "sha256": "1020D07F9A9AF28C778ACD7978FFD64472056DB8D7D47F74EA9309F824B7437A"
     },
     {
       "path": "tests/XSharp.LevelSmoke/bin/Debug/net9.0-windows7.0/XSharp.dll",
-      "sha256": "3EC6724C1636E5774C55287F8FA1509B2F8AFC8D34E29AD8F3B7B31A5AF33220"
+      "sha256": "1020D07F9A9AF28C778ACD7978FFD64472056DB8D7D47F74EA9309F824B7437A"
     }
-  ]
+  ],
+  "nativeSubmergedReference": {
+    "plumeActors": 2,
+    "plumeUpdates": 60,
+    "vaporActors": 16,
+    "vaporRecords": 400,
+    "controlledWaterline": 1,
+    "fields": [
+      "x",
+      "y",
+      "vx",
+      "vy",
+      "image",
+      "plume queue",
+      "plume emission cadence"
+    ]
+  },
+  "waterHostFixture": "Conditional collision water around current movement/probe region; reapplied after snapshot/movie restoration, not a natural imported-water-stage proof."
 }

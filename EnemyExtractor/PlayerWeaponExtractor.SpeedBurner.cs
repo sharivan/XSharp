@@ -61,7 +61,7 @@ public static partial class PlayerWeaponExtractor
          Span(0x0696B2,0x0696B4,"Selection10 uses graphics program4E; pointer to06980D."),
          Span(0x06980D,0x069823,"Program4E uploads64 bytes2CFC60 to6280,64 bytes2CFCA0 to6380 and192 bytes2B8000 to6420. Small06 uses the resident ordinary sprite25, not sprite48.")],
         animations,[],images,[Colors("Projectile",0x50),Colors("Player",0x110),Colors("Charge1",0x28),Colors("Charge2",0x2A)],
-        "Source controllers, native animation/OAM and self-contained raw DMA. Small06 dry trail shares sprite25; submerged plume/bubble integration and original-game frame parity remain separate work.");
+        "Source controllers, native animation/OAM and self-contained raw DMA. Small06 dry/submerged paths share sprite25; large31 vapor has its own shared-graphics packet. Full original-game frame parity remains separate.");
     }
     private static CapsuleWaitArtExporter.Pose ReadSpeedBurnerPose(RomImage rom,bool aura,int image)
     {
