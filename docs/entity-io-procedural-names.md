@@ -14,7 +14,7 @@ Source SDK 2013 where applicable to XSharp's single-player 2-D engine.
 | `!activator` | Original activation cause, propagated through synchronous input handlers and queued events. |
 | `!player` | Current local player. |
 | `!pvsplayer` | Live local player if inside a camera-sized rectangle centered on the searching entity (or activator). Without either origin, the live local player is returned. |
-| `!picker` | Closest visible live sprite intersecting the player's horizontal aiming ray, limited to the current viewport. |
+| `!picker` | Collidable horizontal trace first; most-aligned spatial sprite above dot0.95 as fallback, deliberately allowing walls. See [picker priority](entity-picker.md). |
 
 Selectors are case-insensitive. Existing targetnames, `*`/`?` wildcards,
 `@GUID`, bare GUIDs and `#index` remain supported. I/O dispatch uses classname
@@ -24,8 +24,8 @@ supported. Unknown `!` names are configuration errors. A known selector with no
 current entity is not a permanent error.
 
 The `!pvsplayer` and `!picker` rules are deliberate 2-D approximations, not an
-implementation of Source's BSP/PVS or 3-D trace. The picker does not test terrain
-occlusion. XSharp is single-player. Entity lifetime is checked against the current
+implementation of Source's BSP/PVS or 3-D trace. The primary picker pass tests foreground terrain; its angular fallback
+deliberately permits selection through walls. XSharp is single-player. Entity lifetime is checked against the current
 entity factory; delayed identity references cannot accidentally match a reused
 entity index. A delayed selector such as `!player` or `!picker` is evaluated at
 delivery time, whereas the caller, activator and explicit entity-valued payload
@@ -175,7 +175,8 @@ runtime regression testing. Existing autonomous outputs and content-specific
 asynchronous emitters may require explicit context capture or role annotations
 for exact Source parity. The new tests cover core propagation, delayed identity,
 selector fallback, fire counts, overrides, exception scopes, level loading and
-Lua scheduling; the 2-D PVS and picker behavior also need in-game validation.
+Lua scheduling; the 2-D PVS still needs in-game validation. Picker source/geometry checks are
+recorded separately in `entity-picker.md`.
 
 
 See [Runtime I/O and user channels](entity-io-runtime.md) for `AddOutput`,

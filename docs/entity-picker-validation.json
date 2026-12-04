@@ -1,0 +1,36 @@
+{
+  "date": "2026-12-03",
+  "sourceReceipt": "source-picker-reference.json",
+  "tests": {
+    "project": "XSharp.Tests",
+    "passed": 6302,
+    "failed": 0,
+    "skipped": 34,
+    "newCases": 26
+  },
+  "builds": {
+    "XSharp.LevelSandbox": {
+      "warnings": 0,
+      "errors": 0
+    },
+    "XSharpLevelEditor": {
+      "warnings": 0,
+      "errors": 0
+    }
+  },
+  "binaries": {
+    "engineSha256": "8ed321f2005a3184932a2b431dfd5e6871b7128c116a9b36bd8e2f7c9f04a91c",
+    "sharedSha256": "58f1a77ed69296b265816aad986f2bc2a4540ba32725a5c0209fa80bb524082a",
+    "sandboxAndTestsMatch": true
+  },
+  "scope": [
+    "Source two-pass priority, including intentional through-wall fallback and dot-product ordering.",
+    "World collision cross-sections for rectangles/slopes, both facings, exact grid boundaries and fractional points.",
+    "Delayed selector delivery, hidden/offscreen active actors, layout isolation and no simulation/RNG mutation."
+  ],
+  "limits": [
+    "Device-free tests and build validation; no new interactive renderer/emulator measurement.",
+    "Horizontal 2D projection and contact-enabled/solid sprite collision mask remain explicit adaptations.",
+    "Source BSP/PVS, edicts and 3D collision-group equivalence are not implemented."
+  ]
+}

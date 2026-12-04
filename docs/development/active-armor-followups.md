@@ -588,3 +588,29 @@ context. The muted host passes40-frame full-save and40-frame BK2 comparisons;
 Sandbox, LevelEditor and smoke build with no warnings/errors. Engine/shared
 binaries match between the tested host and Sandbox. Receipt:
 `../entity-io-runtime-validation.json`.
+
+
+### Picker source-priority review (2026-12-03)
+
+The earlier hard-occlusion assumption was incorrect: Source's FindPickerEntity
+prefers a solid trace but deliberately falls back through walls, and its
+FindEntityNearestFacing chooses the highest normalized facing dot above0.95,
+not the smallest distance. XSharp now retains that two-pass priority in2D,
+using exact foreground collision cross-sections, including slopes, for the
+primary pass and current-layout active spatial sprites for the fallback.
+The query no longer depends on renderer visibility or the current viewport.
+
+Shared horizontal-shape queries and a world row query are independent of actor
+movement and rendering. Twenty-six new cases cover both facings, endpoint/grid
+boundaries, slope occupancy, live/hidden/offscreen actors, delayed dispatch,
+layout isolation and unchanged frame/motion/RNG. All6,302 engine cases pass with
+34 existing skips; Sandbox/Editor builds have zero warnings/errors and the
+Sandbox engine/shared modules match the tested copies. See `../entity-picker.md`,
+`../source-picker-reference.json` and `../entity-picker-validation.json`.
+
+The asynchronous-emitter audit identified a concrete next fix in LogicScript:
+a scheduled call runs inside its restored I/O context, but the outer OnThink
+catch currently emits OnScriptError only after RunWithContext has restored the
+previous scope. Error/disable outputs can consequently lose the scheduled
+call's original activator. Synchronous script entry catches are already inside
+the caller's input scope. This issue is pending, not covered by the picker fix.

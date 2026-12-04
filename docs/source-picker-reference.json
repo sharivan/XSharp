@@ -1,0 +1,35 @@
+{
+  "repository": "https://github.com/ValveSoftware/source-sdk-2013",
+  "revision": "3e957b70b167929f120360115d359d1ecb4c1699",
+  "files": [
+    {
+      "path": "src/game/server/player.cpp",
+      "gitBlobSha1": "b8a0519d245a1fae4f81dc947bc08c612fcd04bb",
+      "symbols": [
+        "FindEntityForward",
+        "FindPickerEntity"
+      ]
+    },
+    {
+      "path": "src/game/server/entitylist.cpp",
+      "gitBlobSha1": "3acec657fb0b9fbef46484a9d464bfbfaeabcbf1",
+      "symbols": [
+        "CGlobalEntityList::FindEntityProcedural",
+        "CGlobalEntityList::FindEntityNearestFacing"
+      ]
+    }
+  ],
+  "findings": [
+    "The primary trace uses MASK_SOLID and returns a non-world entity when hit.",
+    "FindPickerEntity deliberately falls back when the primary trace fails, allowing selection through walls.",
+    "FindEntityNearestFacing maximizes normalized facing dot strictly above0.95; it does not minimize distance."
+  ],
+  "xsharpAdaptations": [
+    "Horizontal aim at player hitbox centre, falling back to player origin if no hitbox.",
+    "Contact-enabled or solid spatial sprites form primary body candidates.",
+    "Prepared foreground collision, including slope cross-sections, occludes only the primary trace.",
+    "The fallback can find active hidden/offscreen spatial sprites; logical/HUD entities and another layout coordinate space are excluded.",
+    "Equal alignments retain stable factory iteration order.",
+    "No Source BSP, 3D eye angles, edicts or collision groups are introduced."
+  ]
+}

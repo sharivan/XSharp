@@ -12,7 +12,7 @@ using Box = XSharp.Math.Fixed.Geometry.Box;
 
 namespace XSharp.Engine.World;
 
-public class World : IDisposable
+public partial class World : IDisposable
 {
     public const int TILEMAP_WIDTH = 32 * MAP_SIZE;
     public const int TILEMAP_HEIGHT = 32 * MAP_SIZE;

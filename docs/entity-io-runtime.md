@@ -97,8 +97,10 @@ The review uses Valve Source SDK2013 revision
 `source-entity-io-runtime-reference.json` retains file/blob hashes and symbols;
 no runtime dependency on the SDK or original ROMs is introduced.
 
-Remaining I/O fidelity work includes terrain occlusion for the 2D picker,
-content-specific asynchronous emitters and broader historical-save checks.
+The subsequent [picker priority review](entity-picker.md) implements terrain
+occlusion of its primary pass and preserves the SDK's wall-permitting fallback.
+Remaining I/O fidelity work includes content-specific asynchronous emitters and
+broader historical-save checks.
 The 2D PVS/picker and frame-quantized delays remain documented adaptations;
 this milestone does not claim complete equivalence to every Source subsystem.
 

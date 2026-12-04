@@ -5,6 +5,7 @@ using System.Linq;
 using System.Reflection;
 using System.Text.RegularExpressions;
 using XSharp.Engine.Entities;
+using XSharp.Engine.Collision;
 using XSharp.Math.Fixed.Geometry;
 
 namespace XSharp.Engine.IO;
@@ -132,38 +133,45 @@ public sealed class EntitySelector
                System.Math.Abs((double) (player.Origin.Y - origin.Origin.Y)) <= (double) camera.Height / 2 ? player : null;
     }
 
-    // A deterministic 2-D approximation of the Source crosshair trace. The horizontal
-    // aiming ray stops at the viewport boundary; entity hitboxes, not the mouse, are picked.
-    // Terrain occlusion is not included in this approximation.
+    // Source player.cpp first traces collidable bodies, then falls back to
+    // entitylist.cpp's best facing dot (>0.95), deliberately allowing walls.
+    // XSharp projects the aim into 2D at the player's hitbox centre.
     private Entity FindPicker()
     {
         var player = engine.Player;
-        var camera = engine.Camera;
-        if (!CanTarget(player) || !player.Alive || camera == null)
-            return null;
-        double x = (double) player.Origin.X, y = (double) player.Origin.Y;
+        if (!CanTarget(player) || !player.Alive) return null;
+        Vector origin = player.Hitbox.IsValid() ? player.Hitbox.Center : player.Origin;
+        var playerLayout = engine.EntityLayout(player);
         bool left = player.Direction == Direction.LEFT;
-        double range = left ? x - (double) camera.Left : (double) camera.Right - x;
-        if (range < 0)
-            return null;
-        Entity nearest = null;
-        double best = double.PositiveInfinity;
+        Sprite traced = null, fallback = null;
+        double nearest = double.PositiveInfinity, bestDot = 0.95;
         foreach (var entity in engine.Entities)
         {
-            if (!CanTarget(entity) || !entity.Alive || ReferenceEquals(entity, player) || ReferenceEquals(entity, camera) || entity is not Sprite sprite || !sprite.Visible)
+            if (!CanTarget(entity) || !entity.Alive || ReferenceEquals(entity, player) ||
+                entity is not Sprite sprite || sprite is XSharp.Engine.Entities.HUD.HUD ||
+                !ReferenceEquals(engine.EntityLayout(sprite), playerLayout))
                 continue;
-            Box bounds = entity.Hitbox;
-            if (!bounds.IsValid() || !camera.IsVisible(bounds))
-                continue;
-            double x1 = (double) bounds.LeftTop.X, x2 = (double) bounds.RightBottom.X;
-            if (y < (double) bounds.LeftTop.Y || y > (double) bounds.RightBottom.Y || (left ? x1 > x : x2 < x))
-                continue;
-            double distance = System.Math.Max(0, left ? x - x2 : x1 - x);
-            if (distance > range || distance > best || (distance == best && nearest != null && entity.Index >= nearest.Index))
-                continue;
-            best = distance;
-            nearest = entity;
+            Box bounds = sprite.Hitbox;
+            if (!bounds.IsValid() || bounds.Width <= 0 || bounds.Height <= 0) continue;
+            if (sprite.CheckTouchingEntities || sprite.CollisionData.IsSolid())
+            {
+                double? hit = HorizontalRay.IntersectionDistance(origin, left, bounds);
+                if (hit is { } distance && (distance < nearest || distance == nearest && (traced == null || sprite.Index < traced.Index)))
+                {
+                    traced = sprite;
+                    nearest = distance;
+                }
+            }
+            double dx = (double)bounds.Center.X - (double)origin.X;
+            double dy = (double)bounds.Center.Y - (double)origin.Y;
+            double length = System.Math.Sqrt(dx * dx + dy * dy);
+            if (length == 0) continue;
+            double dot = (left ? -dx : dx) / length;
+            if (dot <= bestDot) continue;
+            bestDot = dot; fallback = sprite;
         }
-        return nearest;
+        if (traced != null && !(engine.World?.FirstSolidOnHorizontalRay(origin, left, nearest) is { } wall && wall <= nearest))
+            return traced;
+        return fallback;
     }
 }
