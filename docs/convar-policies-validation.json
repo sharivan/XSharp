@@ -1,0 +1,49 @@
+{
+  "schema": "xsharp.convar-policies-validation/v1",
+  "date": "2026-12-03",
+  "tests": [
+    {
+      "project": "XSharp.Console.Tests",
+      "passed": 49,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "project": "XSharp.Tests",
+      "passed": 6250,
+      "failed": 0,
+      "skipped": 34
+    },
+    {
+      "project": "XSharp.Tests",
+      "filter": "Console|LogicScript|GamepadSettings",
+      "passed": 46,
+      "failed": 0,
+      "skipped": 0
+    }
+  ],
+  "host": {
+    "convarPolicies": true,
+    "sameMapPreserved": true,
+    "beforeEntitiesReset": true,
+    "crossMapPreserved": true,
+    "archived": true,
+    "noRom": true,
+    "muted": true
+  },
+  "hostCommand": "XSharp.LevelSmoke --penguin 0 --convar-policies --content-root=<Sandbox output>; XSHARP_CVAR_SND_MUTE=1",
+  "checks": [
+    "Independent read/write administrator policy and all console variable mutation routes.",
+    "Restricted getters are not evaluated by unauthorized discovery, completion or config export.",
+    "Alias/exec/wait retain queued authority through saves; revocation restricts queued admin commands.",
+    "First map preserves startup overrides; same-map respawn preserves None values; another map resets them before LevelLoading/entities.",
+    "AcrossMaps and AcrossSessions preserve values; only AcrossSessions is written to config.",
+    "Legacy Archive flags, old JSON snapshots and custom-variable policy metadata remain supported.",
+    "Script convar_get/convar_set honor access policy; direct trusted C# restore/import remain separate."
+  ],
+  "limits": [
+    "This is local host authority infrastructure, not network authentication/RCON or per-client server isolation.",
+    "Existing local console defaults and sv_cheats access remain unchanged.",
+    "No gameplay/native ROM parity is inferred from these console tests."
+  ]
+}

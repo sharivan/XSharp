@@ -2670,6 +2670,7 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
                 UnloadLevel();
 
                 CurrentStage = level;
+                Console.BeginMap(CurrentLevelDefinition?.Id ?? $"rom:{ROMPath}:{level}");
                 LevelLoading?.Invoke(this);
 
                 camera = Entities.Create<Camera>(new

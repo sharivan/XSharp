@@ -109,6 +109,62 @@ and [implementation](https://github.com/ValveSoftware/source-sdk-2013/blob/maste
 Commands act on XSharp's world/capabilities. CS:GO networking, server
 administration and binary plugin APIs belong to those games.
 
+## Variable access and lifetime policies
+
+Each `ConVar` has an immutable normalized `DefaultValue`, independent
+`ReadAccess` and `WriteAccess` (`Anyone` or `Administrator`), and `Persistence`:
+
+| Persistence | Map change | Process restart |
+| --- | --- | --- |
+| `None` | Restores the registered default before new-map entities are created | Starts from the default/startup override |
+| `AcrossMaps` | Keeps its current value | Starts from the default/startup override |
+| `AcrossSessions` | Keeps its current value | Written to config and loaded on startup |
+
+A checkpoint/death reload of the same map is not a map change. The first map
+preserves explicit startup/environment settings. Existing non-archive variables
+keep the compatible `AcrossMaps` default; `ConFlags.Archive` means
+`AcrossSessions`. Explicit persistence takes precedence and the effective Archive
+flag stays consistent with it. Environment overrides still do not overwrite an
+archived preference unless the user explicitly changes that value.
+
+```csharp
+engine.Console.Register(new ConVar("encounter_counter", "0", type: ConVarType.Integer)
+{
+    ReadAccess = ConVarAccess.Anyone,
+    WriteAccess = ConVarAccess.Administrator,
+    Persistence = ConVarPersistence.None,
+    EnvironmentVariable = "GAME_ENCOUNTER_COUNTER"
+});
+```
+
+The host owns `DeveloperConsole.Administrator`; a local single-player console
+is an administrator by default. There is no console command to elevate it.
+An eventual multiplayer host must assign this property from authenticated
+session policy. This does not implement networking or change `sv_cheats`'s
+current access declaration. Read-only and cheat protection still apply to
+administrators.
+
+Queries, help, discovery, completion, read-modify-write commands and config
+export honor read access. Every console assignment route honors write access.
+Buffered commands retain the submitting authority through aliases, `exec`,
+`wait` and snapshots; later elevation cannot elevate an old command, and host
+revocation also restricts queued admin commands. Restricted getters are not
+invoked during unauthorized discovery. Bind commands are checked when invoked.
+
+`ReadVariable` / `WriteVariable` are the permission-aware host adapter APIs;
+scripting `convar_get` / `convar_set` use them. Direct `ConVar.String`, typed
+getters and C# `Set` remain trusted host APIs. C# may explicitly pass
+`administrator: false` to `Set`. Engine startup import and snapshot restoration
+use their separate trusted paths; `RestoreState` accepts trusted save data, not
+an untrusted network message. Snapshots retain pending authority, map identity
+and custom-variable metadata; older snapshots without these optional fields
+remain readable. Registered engine metadata is supplied by the current host.
+
+`BaseEngine.LoadLevel` calls `BeginMap` before `LevelLoading` and entity creation.
+An unsuccessful reset reports a warning and allows the remaining variables and
+map loading to proceed. Bare-variable queries also display access and lifetime
+metadata alongside their default, bounds and effective flags.
+
 ## Entities and scripts
 
 Targets accept a target name, `*`/`?` wildcards, class name, `#index`, or
@@ -132,7 +188,7 @@ script_call BeginEncounter
 the only scope if there is exactly one. Script files must already be precached
 by the level/host. Scripts use the bounded scripting API and embedded assets,
 without unrestricted filesystem/CLR access. `engine.call("convar_get", name)`
-reads a global; `engine.call("convar_set", name, value)` honors flags and cannot
+reads a global; `engine.call("convar_set", name, value)` honors access policy and flags and cannot
 enable `sv_cheats` itself.
 
 ## Bindings and config

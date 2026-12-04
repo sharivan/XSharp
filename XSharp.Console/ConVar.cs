@@ -7,6 +7,9 @@ public enum ConFlags
 {
     None = 0, Archive = 1, Cheat = 2, ReadOnly = 4, Hidden = 8, Notify = 16
 }
+public enum ConVarAccess { Anyone, Administrator }
+public enum ConVarPersistence { None, AcrossMaps, AcrossSessions }
+
 public enum ConVarType
 {
     String, Boolean, Integer, Float
@@ -15,6 +18,27 @@ public enum ConVarType
 /// <summary>Engine-global named value with explicit metadata, validation and change notification.</summary>
 public sealed class ConVar
 {
+    private readonly ConFlags flags;
+    private ConVarAccess readAccess, writeAccess;
+    private ConVarPersistence? persistence;
+    /// <summary>Access through console queries and discovery. Direct C# getters are trusted host APIs.</summary>
+    public ConVarAccess ReadAccess
+    {
+        get => readAccess;
+        init => readAccess = Enum.IsDefined(value) ? value : throw new ArgumentOutOfRangeException(nameof(value));
+    }
+    public ConVarAccess WriteAccess
+    {
+        get => writeAccess;
+        init => writeAccess = Enum.IsDefined(value) ? value : throw new ArgumentOutOfRangeException(nameof(value));
+    }
+    /// <summary>Archive is the legacy spelling of AcrossSessions. Other existing variables
+    /// retain their values across maps unless explicitly declared None.</summary>
+    public ConVarPersistence Persistence
+    {
+        get => persistence ?? (flags.HasFlag(ConFlags.Archive) ? ConVarPersistence.AcrossSessions : ConVarPersistence.AcrossMaps);
+        init => persistence = Enum.IsDefined(value) ? value : throw new ArgumentOutOfRangeException(nameof(value));
+    }
     private bool changing;
     private bool importingEnvironment;
     private string? environmentArchiveValue;
@@ -30,10 +54,8 @@ public sealed class ConVar
     {
         get;
     }
-    public ConFlags Flags
-    {
-        get;
-    }
+    public ConFlags Flags => (flags & ~ConFlags.Archive) |
+        (Persistence == ConVarPersistence.AcrossSessions ? ConFlags.Archive : ConFlags.None);
     public ConVarType Type
     {
         get;
@@ -81,15 +103,17 @@ public sealed class ConVar
         Name = name;
         Help = help;
         Type = type;
-        Flags = flags;
+        this.flags = flags;
         Minimum = minimum;
         Maximum = maximum;
         StoredValue = Normalize(defaultValue);
         DefaultValue = StoredValue;
     }
 
-    public void Set(string text, bool cheats = false, bool force = false)
+    public void Set(string text, bool cheats = false, bool force = false, bool administrator = true)
     {
+        if (!force && WriteAccess == ConVarAccess.Administrator && !administrator)
+            throw new ConsoleCommandException($"Administrator write access required for {Name}.");
         if (!force && Flags.HasFlag(ConFlags.ReadOnly))
             throw new ConsoleCommandException($"{Name} is read only.");
         if (!force && Flags.HasFlag(ConFlags.Cheat) && !cheats)

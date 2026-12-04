@@ -109,7 +109,7 @@ public sealed class EngineScriptService
         {
             Count(a, 1);
             return engine.Console.Variables.TryGetValue(a[0].AsString(), out var variable)
-                ? ScriptValue.From(variable.String) : ScriptValue.Nil;
+                ? ScriptValue.From(engine.Console.ReadVariable(variable.Name)) : ScriptValue.Nil;
         });
         api.Register("convar_set", a =>
         {
@@ -119,7 +119,7 @@ public sealed class EngineScriptService
                 throw new ScriptException("Scripts cannot enable sv_cheats.");
             if (!engine.Console.Variables.TryGetValue(name, out var variable))
                 throw new ScriptException("Console variable is not defined.");
-            variable.Set(a[1].AsString(), engine.Console.Cheats);
+            engine.Console.WriteVariable(variable.Name, a[1].AsString());
             return ScriptValue.Nil;
         });
         api.Register("random_int", a =>

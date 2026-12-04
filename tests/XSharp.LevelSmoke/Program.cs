@@ -245,6 +245,8 @@ internal static class Program
                 return NativePauseMenuSmoke.RunEmptyReserve(engine, keys => ((ScriptedLevelEngine) engine).Input = keys);
             if (nativeMenuSmoke)
                 return NativePauseMenuSmoke.Run(engine, keys => ((ScriptedLevelEngine) engine).Input = keys, capturePath, nativeMenuGame);
+            if (args.Contains("--convar-policies"))
+                return ConVarPolicySmoke.Run(engine);
             if (args.Contains("--console") || args.Contains("--console-interactive"))
                 return ConsoleSmoke.Run(form, engine, args.Contains("--console-interactive"));
             if (args.Contains("--hud-layout"))

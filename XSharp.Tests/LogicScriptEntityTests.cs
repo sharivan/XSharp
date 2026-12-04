@@ -24,6 +24,24 @@ public partial class LadderGapPhysicsTests
         typeof(LogicScript).GetMethod("OnThink", BindingFlags.NonPublic | BindingFlags.Instance)!.Invoke(script, null);
     }
 
+    [Theory]
+    [InlineData(false)] [InlineData(true)]
+    public void ScriptConvarAccessHonorsTheConsoleAuthority(bool write)
+    {
+        var value = engine.Console.Register(new XSharp.CommandConsole.ConVar("protected_script_value", "1")
+        {
+            ReadAccess = XSharp.CommandConsole.ConVarAccess.Administrator,
+            WriteAccess = XSharp.CommandConsole.ConVarAccess.Administrator
+        });
+        engine.Console.Administrator = false;
+        string operation = write ? "engine.convar_set('protected_script_value','9')" : "engine.convar_get('protected_script_value')";
+        var script = ScriptEntity("function Test() " + operation + " end");
+        script.CallFunction("Test");
+        Assert.NotNull(script.LastError);
+        Assert.Contains("Administrator", script.LastError);
+        Assert.Equal("1", value.String);
+    }
+
     [Fact]
     public void LogicScriptHasPrivateScopesNormalInputsAndIsNonPhysical()
     {

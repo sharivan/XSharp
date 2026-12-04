@@ -540,3 +540,22 @@ Sandbox build matches the tested engine. See `../parity/secret-techniques.md`
 and `../parity/hadouken-recovery-host.json` for source/validation limits. Broader
 capsule, armor, convar, spawning, trigger, tile, weapon and actor work in the
 original active goal remains open; this milestone does not complete that goal.
+
+
+### Console access and persistence milestone (2026-12-03)
+
+Convars now declare independent read/write access, their existing normalized
+initial/default value and explicit None/AcrossMaps/AcrossSessions persistence.
+Discovery and read-modify-write paths enforce read access; all console assignment
+paths enforce write access. Queued alias/exec/wait commands retain authority
+through saves, and scripting uses the permission-aware adapters. The legacy
+Archive flag follows effective persistence. Native local-console behavior and
+`sv_cheats` defaults are preserved; multiplayer authentication is still future work.
+
+Map-scoped reset runs before LevelLoading and new entities, preserving startup
+overrides on the first map and values on same-map checkpoint/death reloads.
+The muted packaged-Penguin host verified real reload/change ordering and config
+export without a ROM. Validation:49 console cases,6,250 core cases (34 existing
+skips), and46 focused engine adapters pass. See `../developer-console.md` and
+`../convar-policies-validation.json`. This closes the metadata/lifetime milestone,
+not the remaining native I/O, armor, spawning, triggers/tiles, actors or physics.
