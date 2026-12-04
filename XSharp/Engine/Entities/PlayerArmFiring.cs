@@ -55,11 +55,19 @@ public partial class Player
     {
         if (nativeArmFiring?.Active != true && (!PreservingNativeArmFall || Landed))
             NativeArmFallRemainder = false;
-        if (nativeArmFiring?.Active != true)
+        bool wasActive = nativeArmFiring?.Active == true;
+        // X2 BD9A accepts incoming ground dash14/post-dash20 as well as54/56.
+        // Resolve its charged release before support-loss/ordinary movement can
+        // replace the pose with FALL and consume this update's fresh Jump.
+        bool dashRelease = !wasActive && !InputLocked && HasNativeArmUpgrade && UsesNativeCharge &&
+            Engine.SelectedSpecialWeapon == null && (Dashing || PostDashing) && !Landed &&
+            !PressingShot && !shootingCharged && !Engine.SaberWeaponsActive &&
+            shots < Engine.PlayerBuster.MaximumShots && NativeBusterChargeState.Phase is 8 or 10;
+        if (!wasActive && !dashRelease)
             return false;
         if (!HasNativeArmUpgrade || NoClip || TakingDamage || Dying || spawning || teleporting || CrossingBossDoor || MountedVehicle != null)
         {
-            nativeArmFiring.Cancel();
+            nativeArmFiring?.Cancel();
             return false;
         }
         if (Engine.Paused)
@@ -68,7 +76,7 @@ public partial class Player
         UpdateNativeChargeEffects();
         if (PressedStart)
             Engine.PauseGame();
-        return true;
+        return wasActive || nativeArmFiring?.Active == true;
     }
 
     private void AdvanceNativeArmFiring()

@@ -15,6 +15,57 @@ namespace XSharp.Tests;
 public sealed partial class LadderGapPhysicsTests
 {
     [Theory]
+    [InlineData(XSharp.Engine.Entities.PlayerState.PRE_DASH)]
+    [InlineData(XSharp.Engine.Entities.PlayerState.DASH)]
+    [InlineData(XSharp.Engine.Entities.PlayerState.POST_DASH)]
+    public void X2NeonReleaseUsesIncomingDashPoseBeforeSupportLossChangesIt(XSharp.Engine.Entities.PlayerState pose)
+    {
+        var player = PrepareEquippedX3Arms("x2");
+        engine.EquipArmor(ArmorParts.Arms, new(OriginalGame.X2));
+        player.ClearFloorContact(); player.Origin = (128, 320); player.Direction = Direction.RIGHT;
+        player.Dash(Direction.RIGHT);
+        typeof(XSharp.Engine.Entities.Player).GetField("state", BindingFlags.Instance | BindingFlags.NonPublic)!.SetValue(player, pose);
+        player.RestoreNativeBusterCharge(new(200, 10, 1, 1, 4, 2, 2)); player.PushKeys(Keys.SHOT);
+        player.Tick(Keys.RIGHT | Keys.JUMP);
+        Assert.True(player.NativeArmFiringState.Active, "Dash release was lost to support-loss control: " + pose);
+        Assert.Equal(FixedSingle.FromSubpixels(-0x553), player.Velocity.Y);
+        Assert.Equal(FixedSingle.FromSubpixels(0x178), player.AirSpeed);
+    }
+
+    [Theory]
+    [InlineData(true, 0)] [InlineData(true, 1)] [InlineData(true, 16)] [InlineData(true, 17)]
+    [InlineData(false, 0)] [InlineData(false, 1)] [InlineData(false, 16)] [InlineData(false, 17)]
+    [InlineData(true, 18)] [InlineData(false, 18)]
+    public void X2NeonReleaseClassifiesAirDashEntryActiveRecoveryAndExpiredUpdates(bool command, int age)
+    {
+        var player = PrepareEquippedX3Arms("x2");
+        engine.EquipArmor(ArmorParts.Arms, new(OriginalGame.X2));
+        player.ClearFloorContact(); player.Fall(); player.Origin = (128, 320);
+        player.Velocity = (0, FixedSingle.FromSubpixels(192));
+        player.Direction = Direction.RIGHT;
+        player.SetAirSpeed(engine.PlayerPhysics.WalkingSpeed);
+        player.RestoreNativeBusterCharge(new(200, 10, 1, 1, 4, 2, 2));
+        player.PushKeys(Keys.SHOT);
+        if (command) { player.Tick(Keys.RIGHT | Keys.SHOT); player.Tick(Keys.SHOT); }
+        var held = Keys.RIGHT | (command ? Keys.NONE : Keys.DASH);
+        for (int i = 0; i < age; i++) player.Tick(held | Keys.SHOT);
+        var before = player.ArmorAirDashState;
+        player.Tick(held | Keys.JUMP);
+        Assert.True(player.NativeArmFiringState.Active, $"No arm firing at {command}/{age}; before={before}");
+        if (age == 18)
+        {
+            Assert.Equal(ArmorAirDashPhase.Inactive, before.Phase);
+            Assert.True(player.Velocity.Y >= 0, "An expired dash incorrectly granted a free midair jump.");
+            return;
+        }
+        Assert.Equal(FixedSingle.FromSubpixels(-0x553), player.Velocity.Y);
+        Assert.Equal(FixedSingle.FromSubpixels(0x178), player.AirSpeed);
+        var height = player.Origin.Y;
+        player.Tick(Keys.RIGHT | Keys.JUMP);
+        Assert.True(player.Origin.Y < height, $"No Neon ascent at {command}/{age}");
+    }
+
+    [Theory]
     [InlineData(OriginalGame.X2, false)]
     [InlineData(OriginalGame.X2, true)]
     [InlineData(OriginalGame.X3, false)]

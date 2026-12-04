@@ -70,7 +70,8 @@ public partial class Player
             }
             else
             {
-                bool air = !(Landed || Standing || Walking || Dashing || AirDashing || RecoveringAirDash);
+                bool air = !(Landed || Standing || Walking || Dashing || PostDashing ||
+                    AirDashing || RecoveringAirDash || nativeArmDashReleaseContext);
                 NativeArmFiring.Begin(result.ArmRequest == 2, air);
                 armorAirDashControl?.Cancel();
                 armorAirDashMotionPrepared = false;

@@ -9,6 +9,8 @@ public partial class Player
     [XSharp.Serialization.NotSerializable]
     private bool armorAirDashMotionPrepared;
     [XSharp.Serialization.NotSerializable]
+    private bool nativeArmDashReleaseContext;
+    [XSharp.Serialization.NotSerializable]
     private XSharp.Math.Fixed.Geometry.Vector armorAirDashEntryVelocity;
     private ArmorAirDashControl ArmorAirDash => armorAirDashControl ??= new();
     public bool AirDashing => armorAirDashControl?.Phase == ArmorAirDashPhase.Dash;
@@ -64,7 +66,12 @@ public partial class Player
         // Keep the serialized player-state layout and use the existing precached
         // dash/fall projection. Native armor/OAM poses are a separate visual concern.
         SetState(PlayerState.FALL, right ? Direction.RIGHT : Direction.LEFT, started ? 0 : -1);
-        UpdateWeaponInput();
+        // X2 $08:BD9A classifies54/56 before their movement dispatch can
+        // leave recovery. Preserve that request context for this call only,
+        // including entry and the last recovery update. X3 classifies68/6A too.
+        nativeArmDashReleaseContext = true;
+        try { UpdateWeaponInput(); }
+        finally { nativeArmDashReleaseContext = false; }
         UpdateBusterChargeEffects();
         if (PressedStart)
             Engine.PauseGame();

@@ -857,3 +857,15 @@ Host commands (use the Sandbox output as `--content-root`):
 Movie investigation adds`--capsule-movie=<path>`; use
 `--diagnostic-cross-build` only in this diagnostic harness after reviewing the
 snapshot schema. This is not a general migration guarantee.
+
+### Neon Release dash transition regression (2026-12-04)
+
+Incoming PRE_DASH/DASH/POST_DASH requests and the final air-dash recovery update
+now retain their original release classification before host movement changes
+the player pose. Five newly reproduced failures pass after the repair; thirteen
+new cases cover both admission routes, all dash phases and expired controls.
+Native impulse0553 and air speed0178 are asserted exactly. Existing original
+CSV position/velocity comparisons remain green. See
+`../parity/x2-neon-dash-release.md` for sources and validation limits.
+Full engine suite:6,514 passes,34 existing skips. Next separately requested
+check: failed release job for tagv1.0.4, run47198898209/job144587836989.
