@@ -116,6 +116,27 @@ public abstract partial class BaseEngine
         Cmd("host_framestep", "Advance one simulation frame while frame stepping.", _ => { frameAdvance = true; consoleStep = true; }, mutation: false);
         Cmd("host_frameadvance", "Toggle frame advance mode.", _ => frameAdvance = !frameAdvance, mutation: false);
         Cmd("restart", "Reload the current level/checkpoint.", _ => LoadLevel());
+        Cmd("weapon_list", "List registered weapons, ownership, selection and energy.", a =>
+        {
+            a.Require(1, 1, "weapon_list");
+            c.Print("buster: " + (SelectedSpecialWeapon == null ? "selected" : "available"));
+            foreach (var weapon in specialWeapons.Values.OrderBy(w => w.Definition.Id, StringComparer.Ordinal))
+            {
+                var definition = weapon.Definition;
+                bool owned = GameManager?.Context.WeaponEnergy.ContainsKey(definition.Id) == true;
+                c.Print($"{definition.Id}: {definition.Name}; " + (!owned ? "unowned" :
+                    $"{(SelectedSpecialWeapon?.Id == definition.Id ? "selected" : "owned")}; energy {F((double)GetWeaponEnergy(definition.Id)/definition.EnergyUnitsPerPoint)}/{F((double)definition.EnergyCapacity/definition.EnergyUnitsPerPoint)}"));
+            }
+        }, mutation: false);
+        Cmd("weapon_give", "weapon_give <id|all>: grant and refill registered weapons (does not select them).", a =>
+        {
+            a.Require(2, 2, "weapon_give <id|all>");
+            if (string.IsNullOrWhiteSpace(a[1]))
+                throw new ConsoleCommandException("Expected a weapon id or all.");
+            var ids = ResolveWeaponGrant(a[1]);
+            GiveWeaponsForTesting(ids);
+            c.Print(ids.Length == 0 ? "No special weapons are registered." : "Granted and refilled: " + string.Join(", ", ids));
+        }, true);
         Cmd("weapon_select", "weapon_select <id|buster>: select an owned weapon.", a =>
         {
             a.Require(2, 2, "weapon_select <id|buster>");

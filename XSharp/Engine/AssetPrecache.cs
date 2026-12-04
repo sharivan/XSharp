@@ -123,6 +123,7 @@ public abstract partial class BaseEngine
             PrecacheNativeSoundContext(game);
         if (PlayerArmor.BodyPaletteName is { } armorPalette && GetPaletteByName(armorPalette) == null)
             throw new InvalidOperationException($"Armor palette '{armorPalette}' must be declared in level precache.");
+        ApplyInitialWeaponOptions();
         LevelAssetsPrecached = true;
     }
 }

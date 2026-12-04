@@ -38,6 +38,9 @@ by this priority update.
 
 ## Spin Wheel progress
 
+See [weapon testing](../player-weapon-testing.md) for console discovery/grants,
+selection/energy and startup environment options shared by Demo and Sandbox.
+
 The first source milestone adds a standalone C# player-weapon packet mode to
 EnemyExtractor, all27 raw-DMA frame geometries and20 animation selectors, plus
 a device-independent charged parent/eight-fragment controller. A subsequent

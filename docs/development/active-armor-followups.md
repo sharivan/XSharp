@@ -809,3 +809,16 @@ animation pause/selector controls. It is not a damaging projectile.
 Native source metadata includes that helper and allocator; its selector table
 is regenerated with the animation/vector data. The terrain protocol, effects,
 weapon input, native colors and engine integration remain the next milestone.
+
+##2026-12-04 Weapon testing controls
+
+`weapon_list` discovers registered controllers, ownership, selection and energy.
+Cheat-protected `weapon_give <id|all>` grants/refills them without selecting or
+bypassing equipment requirements. Existing `weapon_select`/`weapon_energy` remain
+the selection/resource interface. Demo/Sandbox startup now accepts
+`XSHARP_WEAPONS` and `XSHARP_WEAPON`, applied once after registration/precache;
+map reloads and snapshots do not refill stock. Invalid startup requests warn
+once and make no partial inventory changes. Seven focused tests and all6,458
+engine tests pass (34 existing skips); core/Demo/Sandbox build with matching
+engine hashes. See `../player-weapon-testing.md` for exact examples and current
+weapon prerequisites. Spin Wheel remains unregistered pending engine integration.

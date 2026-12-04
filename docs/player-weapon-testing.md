@@ -1,0 +1,130 @@
+# Testing player weapons
+
+Open the developer console with the backtick key (`). Sandbox enables cheats by
+default; Demo starts with cheats disabled. Listing/selecting already owned
+weapons does not need cheats. Grants and `weapon_energy` require `sv_cheats 1`;
+use `weapon_list` to inspect energy without cheats.
+
+```text
+weapon_list
+sv_cheats 1
+weapon_give all
+weapon_select buster
+```
+
+`weapon_list` is the authoritative list of **registered firing controllers** in
+the current application. It includes each ID, ownership, selection and energy.
+Native pause-menu names alone are not implementations. `weapon_give all` grants
+and fully refills only registered weapons; it does not select one or bypass its
+equipment requirements. You can also grant one ID:
+
+```text
+weapon_give giga_crush
+weapon_select giga_crush
+weapon_energy giga_crush
+weapon_energy giga_crush 28
+weapon_select buster
+```
+
+`weapon_energy` uses displayed points, including fractions, rather than raw
+resource units. Giving a weapon again refills it. Unknown IDs are rejected;
+there is no entity/asset creation or first-use asset loading in these commands.
+
+## Current controllers and prerequisites
+
+| ID | Required equipment |
+| --- | --- |
+| `giga_crush` | X2 body. Grants/refills allow testing without first absorbing enemy projectiles. |
+| `item_tracer` | X2 helmet. |
+| `hyper_charge` | X3 enhanced arms (`x3:enhanced`). |
+
+For example, test Giga Crush with:
+
+```text
+sv_cheats 1
+player_armor_body x2
+weapon_give giga_crush
+weapon_select giga_crush
+```
+
+Then use the shot button. The arm/helmet commands are `player_armor_arms` and
+`player_armor_helmet`, accepting `x1`, `x2`, `x3`, `x3:enhanced` or `none` as
+appropriate. Armored charged boss-weapon modes will require the matching arm
+capability when those weapons are integrated.
+
+Spin Wheel's intended inventory ID is `spin_wheel`. Its portable ordinary and
+charged controllers have been implemented, but it is **not yet registered or
+playable**. Do not use its test sequence until it appears in `weapon_list`:
+
+```text
+sv_cheats 1
+player_armor_arms x2
+weapon_give spin_wheel
+weapon_select spin_wheel
+weapon_energy spin_wheel 28
+```
+
+The same generic commands will work for subsequently registered weapons; no
+weapon-specific console command is necessary.
+
+## Startup environment
+
+Both Demo and Sandbox accept:
+
+| Variable | Meaning |
+| --- | --- |
+| `XSHARP_WEAPONS=all` | Grant/refill every registered special weapon. |
+| `XSHARP_WEAPONS=giga_crush,item_tracer` | Grant/refill the named registered IDs. Commas, semicolons or whitespace separate IDs. |
+| `XSHARP_WEAPON=giga_crush` | Select an owned weapon after registration/precache. It must be granted above or already owned. |
+| `XSHARP_WEAPON=buster` | Start with the buster selected. |
+| `XSHARP_PLAYER=x2` | Select the X2 player bundle before loading. |
+| `XSHARP_ARMOR_BODY=x2` | Equip the X2 body before loading. Other slots use `XSHARP_ARMOR_HELMET`, `_ARMS` and `_LEGS`. |
+
+Startup configuration does not need live cheats enabled, matching the existing
+equipment startup settings. It does not change Demo/Sandbox cheat defaults.
+The request is applied once after content registration and resource preparation,
+before gameplay. Map changes/respawns do not reapply it or refill spent energy.
+Snapshots/demos retain the actual inventory through the game-manager state.
+Invalid IDs/selections emit one warning and reject the whole request without a
+partial grant. Unset variables preserve ordinary game progression.
+
+Example from **cmd**, run at the repository root:
+
+```bat
+set "XSHARP_PLAYER=x2"
+set "XSHARP_ARMOR_BODY=x2"
+set "XSHARP_WEAPONS=all"
+set "XSHARP_WEAPON=giga_crush"
+dotnet run --project XSharp.LevelSandbox --no-launch-profile -- --game=X2 --stage=2
+```
+
+For Demo, use the same environment and:
+
+```bat
+dotnet run --project XSharpDemo --no-launch-profile
+```
+
+These assignments affect the current terminal and child applications. Clear one
+with e.g. `set "XSHARP_WEAPONS="`. `--no-launch-profile` avoids environment values
+from a launch profile overriding the terminal's test setup. Any separately set
+`XSHARP_PHYSICS`/`XSHARP_BUSTER` still overrides those fields of the player bundle.
+
+In Visual Studio, put these entries in the chosen launch profile's
+`environmentVariables` object instead. For example:
+
+```json
+{
+  "XSHARP_PLAYER": "x2",
+  "XSHARP_PHYSICS": "x2",
+  "XSHARP_BUSTER": "x2",
+  "XSHARP_ARMOR_BODY": "x2",
+  "XSHARP_ARMOR_ARMS": "x2",
+  "XSHARP_WEAPONS": "all",
+  "XSHARP_WEAPON": "buster"
+}
+```
+
+The startup grant variables are explicit engine startup options, not aliases for
+new convars. The existing armor, HP and sound convars retain their own environment
+bindings. See [armor configuration](development/player-armors.md) and
+[Spin Wheel implementation status](parity/x2-spin-wheel/README.md).
