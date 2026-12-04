@@ -32,6 +32,9 @@ public sealed class PlayerWeaponExtractorTests
         Assert.Equal(6,packet.Images[14].InheritedImage); Assert.Equal(3,packet.Images[14].Uploads.Length);
         Assert.Equal(0,packet.Images[1].InheritedImage);
         Assert.Equal(45,packet.Source.Single(s=>s.Address==0x018589).Length);
+        Assert.Equal(new PlayerWeaponExtractor.Palette("Projectile",0x48,0x06842C,0x85BA80,176,
+            "8C45FF7FD2630D4F693AC525AD352925BF27DD1A9B11F7085F5518633146630C"),packet.Palettes[0]);
+        Assert.Equal(0x85CD00,packet.Palettes[1].Address); // Canonical LoROM mirror of05:CD00.
         string first=PlayerWeaponExtractor.RenderData(packet),second=PlayerWeaponExtractor.RenderData(PlayerWeaponExtractor.Read(rom,PlayerWeaponExtractor.SpinWheelId));
         Assert.Equal(first,second); Assert.Contains("[16,-20,0,-16,-4,-4]",first);
         Assert.Contains("GroundEffectSelectors = [7,7,6,6,5,5,5,5]",first);
@@ -47,7 +50,7 @@ public sealed class PlayerWeaponExtractorTests
             PlayerWeaponExtractor.Export(rom,PlayerWeaponExtractor.SpinWheelId,a);
             PlayerWeaponExtractor.Export(rom,PlayerWeaponExtractor.SpinWheelId,b);
             var names=Directory.GetFiles(a).Select(Path.GetFileName).Order().ToArray();
-            Assert.Equal(10,names.Length);
+            Assert.Equal(12,names.Length);
             Assert.Equal(names,Directory.GetFiles(b).Select(Path.GetFileName).Order().ToArray());
             foreach(string name in names!) Assert.Equal(File.ReadAllBytes(Path.Combine(a,name)),File.ReadAllBytes(Path.Combine(b,name)));
         }

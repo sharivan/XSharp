@@ -1,0 +1,69 @@
+using System;
+using System.Linq;
+using System.Text.Json;
+using XSharp.Engine.Content;
+using XSharp.Engine.Entities;
+using XSharp.Engine.Entities.Effects;
+using XSharp.Engine.Entities.Weapons;
+using XSharp.Engine.Players;
+using XSharp.Graphics;
+
+namespace XSharp.Engine;
+
+public abstract partial class BaseEngine
+{
+    public const string SpinWheelWeaponId = "spin_wheel";
+    internal const string SpinWheelSheet = "X2 Spin Wheel";
+    private void PrepareNativeSpinWheel()
+    {
+        if (specialWeapons.ContainsKey(SpinWheelWeaponId) || !AssetExistsForPrecache("Weapons/X2/SpinWheelX2.json")) return;
+        RegisterSpecialWeapon(LoadSpecialWeaponAsset("Profiles/X2/spin-wheel.json"), new SpecialWeaponController(
+            player => FireSpinWheel(player, false), engine => engine.PrecacheEntityAssets<X2SpinWheelWeapon>())
+        {
+            ChargedFire = player => FireSpinWheel(player, true),
+            ShotCost = (_, charged) => (charged ? 512 : 256) / (PlayerArmorEquipment.Helmet?.Game == OriginalGame.X2 && PlayerArmorEquipment.Body?.Game == OriginalGame.X2 ? 2 : 1)
+        });
+    }
+    internal void PrecacheSpinWheelArt()
+    {
+        CapsuleAtlasPresentation.Precache(this, "SpinWheelX2", SpinWheelSheet, 0x46, 27, game: "X2", category: "Weapons");
+        if (GetPaletteByName("X2 Spin Wheel Player") != null) return;
+        using var source = OpenAssetForPrecache("Weapons/X2/SpinWheelX2.json");
+        using var json = JsonDocument.Parse(source);
+        var row = json.RootElement.GetProperty("Source").GetProperty("Palettes").EnumerateArray().Single(p => p.GetProperty("Role").GetString() == "Player");
+        byte[] raw = Convert.FromHexString(row.GetProperty("Hex").GetString());
+        if (raw.Length != 32) throw new System.IO.InvalidDataException("Invalid Spin Wheel player palette.");
+        var colors = (Color[])XSharp.Engine.Entities.Player.PALETTE.Clone();
+        for (int i = 1; i < 16; i++)
+        {
+            int v = raw[i * 2] | raw[i * 2 + 1] << 8;
+            int target = i switch { 1 => 13, 13 => 1, _ => i };
+            colors[target] = new((v & 31) * 8, (v >> 5 & 31) * 8, (v >> 10 & 31) * 8, 255);
+        }
+        PrecachePalette("X2 Spin Wheel Player", colors);
+    }
+    internal bool CanAllocateSpinPart(Player player) => Entities.Count < Consts.MAX_ENTITIES &&
+        (!UseOriginalObjectSlots || Entities.OfType<Weapon>().Count(w => w.Shooter == player && !w.MarkedToRemove && (w.Alive || w.Spawning)) < 9);
+    private bool FireSpinWheel(Player player, bool charged)
+    {
+        if (player == null || player.Dying || player.NoClip || player.IsCaptured || player.MountedVehicle != null || !CanAllocateSpinPart(player) ||
+            Entities.OfType<X2SpinWheelWeapon>().Any(w => w.Shooter == player && w.FragmentNumber == 0 && !w.MarkedToRemove && (w.Alive || w.Spawning))) return false;
+        var wheel = Entities.Create<X2SpinWheelWeapon>(new
+        {
+            PlayerOwner = player,
+            Charged = charged,
+            Origin = player.SpecialWeaponGunOrigin,
+            InitialDirection = player.WallSliding ? player.Direction.Oposite() : player.Direction
+        });
+        wheel.Target.Spawn(); return true;
+    }
+    internal void EmitSpinFragments(X2SpinWheelWeapon parent)
+    {
+        foreach (byte number in XSharp.Gameplay.X2.X2ChargedSpinWheelControl.BurstOrder)
+        {
+            if (!CanAllocateSpinPart(parent.PlayerOwner)) continue;
+            var part = Entities.Create<X2SpinWheelWeapon>(new { PlayerOwner = parent.PlayerOwner, Charged = true, FragmentNumber = (int)number, Origin = parent.Origin });
+            part.Target.Spawn();
+        }
+    }
+}

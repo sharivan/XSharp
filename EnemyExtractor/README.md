@@ -35,8 +35,9 @@ Progress goes to stderr and the final JSON summary to stdout. Exit codes are `0`
 `--player-weapon x2-spin-wheel --rom <X2-USA-ROM> --output <directory>` extracts
 the reviewed ordinary/charged Spin Wheel routines, dispatch/data tables,
 animation scripts, raw DMA graphics and native-pivot frame metadata. It also
-emits extracted C# data tables, without translating gameplay code. The preview
-uses diagnostic grayscale indices; native palette binding remains separate.
+emits extracted C# data tables, without translating gameplay code. It emits both a diagnostic grayscale preview and `SpinWheelX2.png/json` using
+the native projectile palette, plus the weapon-selection/player palette source
+records. Palette and frame-pivot extraction require no renderer or emulator.
 The reusable entry points are `PlayerWeaponExtractor.Read` and `.Export`.
 See [the Spin Wheel source receipt](../docs/parity/x2-spin-wheel/README.md) for
 regeneration, artifact layout, residency discoveries and validation limits.

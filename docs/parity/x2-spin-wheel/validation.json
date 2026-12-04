@@ -1,60 +1,122 @@
 {
   "date": "2026-12-04",
   "romSha1": "637079014421563283CDED6AEAA0604597B2E33C",
-  "milestone": "Source extraction and portable ordinary/charged controllers; weapon not registered for gameplay",
+  "milestone": "Ordinary and charged Spin Wheel gameplay integration with optional X2 assets",
   "extractorSuite": {
     "passed": 87,
     "failed": 0,
     "skipped": 0,
     "nativeRomTests": 2
   },
-  "chargedControllerFocused": {
-    "passed": 14,
+  "engineFocused": {
+    "passed": 111,
     "failed": 0,
     "skipped": 0
   },
   "engineSuite": {
-    "passed": 6451,
+    "passed": 6486,
     "failed": 0,
     "skipped": 34
   },
+  "audioNaming": {
+    "passed": 14,
+    "failed": 0,
+    "skipped": 0
+  },
+  "soundEvidence": {
+    "passed": 4,
+    "identities": 140,
+    "uniqueQueueSites": 191,
+    "commandCallReferences": 204
+  },
+  "hostedRuns": [
+    {
+      "originalWeaponLimitEnabled": false,
+      "spinWheel": true,
+      "ordinaryTerrain": true,
+      "enemyDamage": true,
+      "chargedFragments": 8,
+      "saveUpdates": 32,
+      "bk2Updates": 32,
+      "noLateAssets": true,
+      "muted": true,
+      "noRom": true
+    },
+    {
+      "originalWeaponLimitEnabled": true,
+      "spinWheel": true,
+      "ordinaryTerrain": true,
+      "enemyDamage": true,
+      "chargedFragments": 8,
+      "saveUpdates": 32,
+      "bk2Updates": 32,
+      "noLateAssets": true,
+      "muted": true,
+      "noRom": true
+    }
+  ],
   "builds": [
     "EnemyExtractor",
-    "XSharp"
+    "XSharp",
+    "XSharp.Assets.X2",
+    "XSharpDemo",
+    "XSharp.LevelSandbox",
+    "tests/XSharp.LevelSmoke"
   ],
   "deterministicRepeatedExports": true,
   "nativeFrames": 27,
   "nativeAnimationSelectors": 20,
   "missingPoseTiles": 0,
-  "preview": "Diagnostic grayscale; not a native-color runtime asset",
+  "nativePaletteBinding": true,
+  "hostedGameplayAcceptance": true,
   "liveOriginalComparison": false,
-  "hostedGameplayAcceptance": false,
-  "filesSha256": {
-    "EnemyExtractor/PlayerWeaponExtractor.cs": "8362CE850F2173F423DA0535DEE59A3AEED5B7708E412D3B963331737F67ED9B",
-    "XSharpShared/Engine/Players/X2/X2ChargedSpinWheelControl.cs": "5F1588682B4F10990661AB112B37DC540B4E1CDD1AC6A87B563B4CD5BFF9A2E6",
-    "XSharpShared/Engine/Players/X2/X2SpinWheelData.g.cs": "48C94AD440AA218B354F5CA688AC2AFDD0C5AF14F8C8762487A554AAC7ECA380",
-    "docs/parity/x2-spin-wheel/source.json": "592F8DB9E9A5545D405BE66055926A5358542687C3F729AA0011A1E6334780F2",
-    "docs/parity/x2-spin-wheel/frames.json": "1D15C0D33AA71B63E2DFBA8FFCFC7ED6EA8B787CBDEFB3692CAE0D1C472D2595",
-    "docs/parity/x2-spin-wheel/sprites-indexed-preview.png": "8A1C99EBE3B8B56BB5EF3C1F6C9973ACA15F6B961CA259E7611CCF10FCBA4A3C",
-    "XSharpShared/Engine/Players/X2/X2SpinWheelControl.cs": "D6C9C46A0410711012FB3A16E0987A73D3777F9668DF15898BB024D9B1DED0D1",
-    "XSharp.Tests/X2SpinWheelTests.cs": "277A1074B3D329AA82F32AECB52F9F7AA4250A891FA8802019A932A450642F2C",
-    "XSharp.Tests/X2ChargedSpinWheelTests.cs": "57755540DC3B77D5E74966A927F769D2BC936D28F68234FAF0BAB5F4849865FB"
-  },
+  "fullOriginalParity": false,
+  "coreDllSha256": "7B4209D664EC26518D1337FCF8708239F93D6D120F2A21785A87A7D655820CCD",
+  "receiverDamage": [
+    {
+      "target": "DiskBoy08",
+      "row": "06F40A",
+      "ordinary": 5,
+      "charged": 10
+    },
+    {
+      "target": "CannonDriver native form1",
+      "row": "06F4C8",
+      "ordinary": 25,
+      "charged": 50
+    }
+  ],
   "remaining": [
-    "concrete native terrain protocol",
-    "small ground-dust effect actor",
-    "native palette binding",
-    "charged-special input",
-    "weapon registration and precache",
-    "energy and damage adapters",
-    "terrain actions",
-    "muted host/replay validation"
+    "native terrain probe/scratch-coordinate equivalence instead of engine collision adapter",
+    "optional original first-free slots, retained fractional positions and twelve-slot dust pool",
+    "native gun placement for all player poses",
+    "wheel-specific breakable terrain interactions",
+    "original-game trace comparison across terrain, target rows and timing"
   ],
   "textHashNormalization": "LF",
-  "ordinaryControllerFocused": {
-    "passed": 17,
-    "failed": 0,
-    "skipped": 0
-  },
-  "focusedTotal": 31
+  "filesSha256": {
+    "EnemyExtractor/PlayerWeaponExtractor.cs": "DDCD3DAA41F530E70A6C2BE9D3EEECB8D2868A92E2F89DC60A90948B40FB51FB",
+    "XSharpShared/Engine/Players/X2/X2SpinWheelControl.cs": "D2634903E3D84C00FCFDB6CAB0684B64919E8029A5FC70CDABF85FFC81B00900",
+    "XSharpShared/Engine/Players/X2/X2ChargedSpinWheelControl.cs": "5F1588682B4F10990661AB112B37DC540B4E1CDD1AC6A87B563B4CD5BFF9A2E6",
+    "XSharpShared/Engine/Players/X2/X2SpinWheelDustControl.cs": "20DE9DD485154DFACF52AABFE2385A9665A53F1285DD7779766C71CEB3B77758",
+    "XSharpShared/Engine/Players/X2/X2SpinWheelData.g.cs": "48C94AD440AA218B354F5CA688AC2AFDD0C5AF14F8C8762487A554AAC7ECA380",
+    "XSharp/Engine/NativeSpinWheel.cs": "CE5E29D3C26E0C7252ABA7B89EF8A2806F1599DC52943DD66417AAAEFFFAA469",
+    "XSharp/Engine/Entities/Weapons/X2SpinWheelWeapon.cs": "F559FB37B20A936D2CC6C62E2BA22E2C2F30A7F7D2AF9727B694D1E0A0F0ACD6",
+    "XSharp/Engine/Entities/Effects/X2SpinWheelDust.cs": "98928E48B0895F23F9CD75297EE7B303FDC3DD178F3DDC0615A32A858FE78E1E",
+    "XSharp/Engine/Entities/PlayerSpecialWeaponCharge.cs": "331B54D44C72CD03C287B0A21521D494C7A1CAE5E48996B13EE017DE623DE394",
+    "XSharp/Engine/Players/SnesBusterChargeControl.cs": "4A83A9C9A0D9F30CAF6EB2B5DEEB5BFC3AE904AD901DBCDCC5C63EE8DA87202C",
+    "XSharp.Assets.X2/Profiles/spin-wheel.json": "528EAAAC4E2E5646662D5FB889C9026EC0DA4BF70247730638CC8DE4C346736B",
+    "XSharp.Assets.X2/Weapons/SpinWheelX2.json": "D4E33234116A590E3D77BBB408B0B38CCD369765CB5F0A0AA5575422BEAF5C55",
+    "XSharp.Assets.X2/Weapons/SpinWheelX2.png": "05B4FC20D3DA74002F4DA8B4950E9794C6CD3648FD52C3A00E2749D5DC73AC5A",
+    "XSharp.Tests/X2SpinWheelTests.cs": "B65A2509BE52ED280845221C1B7076A5387DC68FA625BB0472EA4AB58CE4BC20",
+    "XSharp.Tests/X2ChargedSpinWheelTests.cs": "57755540DC3B77D5E74966A927F769D2BC936D28F68234FAF0BAB5F4849865FB",
+    "XSharp.Tests/SpecialWeaponChargeTests.cs": "0CFB2C7E8B3346C3C0714EEEB6D6251884B8B7BD75D7641C29BC23973C5823A4",
+    "XSharp.Tests/SpinWheelDamageTests.cs": "E44DDED828E8F35CCB18030FD95065B4B62BADC038AEC1CF2A6012C48217C2BD",
+    "tests/XSharp.LevelSmoke/SpinWheelSmoke.cs": "3F429E9685A4A437CA98CFB7A88574541D5D4B849F48EA05C8F1D5B7178EE3BA",
+    "AudioExtractor/Data/native-sound-names.json": "2132D7ABF057CB7C7A4C5B7E2FF89469C91C6FC9C9D5EE3EA2430799854FD915",
+    "docs/parity/x2-spin-wheel/source.json": "16BCCB9FBC509CA2B07230957BB65113E9B64B8B490E3580C60DD2643BC6315F",
+    "docs/parity/x2-spin-wheel/sound-source.json": "173CB396FCA349DE461A37D25B4BBBD1795AF17FF9ED315691562A17BC09A4C1",
+    "docs/parity/x2-spin-wheel/host-ordinary.png": "F2A5BF176D9CF0A3503EC7677EF38E4948E02E123B352FF7667A7FD0A687D878",
+    "docs/parity/x2-spin-wheel/host-charged.png": "0457A4C050407B9A817EA21BC6C5913BD23603495A2743285EEFE212451E1A51"
+  }
 }

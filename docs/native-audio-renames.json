@@ -936,6 +936,46 @@
     },
     {
       "game": "X2",
+      "originalFile": "X2/Sfx/Clips/ccb34eb9d91834a1bdbef7854a795a6fbd45d578cfb8ef4a4d7b6b8f024891e6.flac",
+      "renamedFile": "X2/Sfx/Clips/x2-4D-spin-wheel-deploy.flac",
+      "originalManifest": "X2/Sfx/Clips/ccb34eb9d91834a1bdbef7854a795a6fbd45d578cfb8ef4a4d7b6b8f024891e6.flac.clip.json",
+      "renamedManifest": "X2/Sfx/Clips/x2-4D-spin-wheel-deploy.flac.clip.json",
+      "sha256": "28DDE9DEB92774236E818B88C43B1C367C96A5D01C7DE50829A96FD89B2A0776",
+      "pcmSha256": "BD7F7F0E52F80A8C7385CA470EDA0024FB31A4F9D68FACA844A39EDEB1671C54",
+      "deduplicationKey": "ccb34eb9d91834a1bdbef7854a795a6fbd45d578cfb8ef4a4d7b6b8f024891e6"
+    },
+    {
+      "game": "X2",
+      "originalFile": "X2/Sfx/Clips/b479e3477361472724e8d7005a9acbe2908a76dcedceec3fa5faf5680aae31f9.flac",
+      "renamedFile": "X2/Sfx/Clips/x2-4E-spin-wheel-roll.flac",
+      "originalManifest": "X2/Sfx/Clips/b479e3477361472724e8d7005a9acbe2908a76dcedceec3fa5faf5680aae31f9.flac.clip.json",
+      "renamedManifest": "X2/Sfx/Clips/x2-4E-spin-wheel-roll.flac.clip.json",
+      "sha256": "C9FC344AD52729CFBA9A9AF3B023BF68FFE961E1F6E72B80835D961AC6C34B26",
+      "pcmSha256": "CA3274929A072767EDD5506408A7DAC2C97131466AFB7CEFF589E7F7A6DFC388",
+      "deduplicationKey": "b479e3477361472724e8d7005a9acbe2908a76dcedceec3fa5faf5680aae31f9"
+    },
+    {
+      "game": "X2",
+      "originalFile": "X2/Sfx/Clips/2a76307b6009b69be215047cdaa156694f49a2285185c6467bfc79fc9bd9782f.flac",
+      "renamedFile": "X2/Sfx/Clips/x2-4F-spin-wheel-charged-burst.flac",
+      "originalManifest": "X2/Sfx/Clips/2a76307b6009b69be215047cdaa156694f49a2285185c6467bfc79fc9bd9782f.flac.clip.json",
+      "renamedManifest": "X2/Sfx/Clips/x2-4F-spin-wheel-charged-burst.flac.clip.json",
+      "sha256": "06BEC17E2BB1C6596F25483119FAFF70A20753BB83E0B0B1965CE3E85FD5B39D",
+      "pcmSha256": "7172BB0F9D8A3E2E9EC4A9D8F35F995940EBB2780B07D1FAF00FCE9737B20FB6",
+      "deduplicationKey": "2a76307b6009b69be215047cdaa156694f49a2285185c6467bfc79fc9bd9782f"
+    },
+    {
+      "game": "X2",
+      "originalFile": "X2/Sfx/Clips/62f91a9fb23d596a7d3cc16d1bf0ed9a33d9aee63fd67717e63eedbf521843c1.flac",
+      "renamedFile": "X2/Sfx/Clips/x2-50-spin-wheel-ground-drill.flac",
+      "originalManifest": "X2/Sfx/Clips/62f91a9fb23d596a7d3cc16d1bf0ed9a33d9aee63fd67717e63eedbf521843c1.flac.clip.json",
+      "renamedManifest": "X2/Sfx/Clips/x2-50-spin-wheel-ground-drill.flac.clip.json",
+      "sha256": "79C7FF592E31142C75D20DAAFA99CD1DF882A6D217E19EDC0454A4F9E5184FC9",
+      "pcmSha256": "F37C2AF358F758BD93673F4E7988C44BB233E1F4CCD7BCCA742AB30DC8F0CC3F",
+      "deduplicationKey": "62f91a9fb23d596a7d3cc16d1bf0ed9a33d9aee63fd67717e63eedbf521843c1"
+    },
+    {
+      "game": "X2",
       "originalFile": "X2/Sfx/Clips/591e82ff1001f3c37c054e99674135bf9d0b18e6c5f8353364cc5eb6ab72f764.flac",
       "renamedFile": "X2/Sfx/Clips/x2-59-item-tracer-target-lock.flac",
       "originalManifest": "X2/Sfx/Clips/591e82ff1001f3c37c054e99674135bf9d0b18e6c5f8353364cc5eb6ab72f764.flac.clip.json",

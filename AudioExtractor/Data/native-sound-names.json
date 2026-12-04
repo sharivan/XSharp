@@ -32,6 +32,38 @@
     "Evidence": "08BE6F"
   },
   {
+    "Game": "X2",
+    "Context": "Common",
+    "Command": 77,
+    "Name": "Spin Wheel Deploy",
+    "Evidence": "078545",
+    "EvidenceNotes": "Spin Wheel actor0A/13; see docs/parity/x2-spin-wheel/source.json."
+  },
+  {
+    "Game": "X2",
+    "Context": "Common",
+    "Command": 78,
+    "Name": "Spin Wheel Roll",
+    "Evidence": "078644",
+    "EvidenceNotes": "Spin Wheel actor0A/13; see docs/parity/x2-spin-wheel/source.json."
+  },
+  {
+    "Game": "X2",
+    "Context": "Common",
+    "Command": 79,
+    "Name": "Spin Wheel Charged Burst",
+    "Evidence": "078974",
+    "EvidenceNotes": "Spin Wheel actor0A/13; see docs/parity/x2-spin-wheel/source.json."
+  },
+  {
+    "Game": "X2",
+    "Context": "Common",
+    "Command": 80,
+    "Name": "Spin Wheel Ground Drill",
+    "Evidence": "0785FF;078619;078698",
+    "EvidenceNotes": "Spin Wheel actor0A/13; see docs/parity/x2-spin-wheel/source.json."
+  },
+  {
     "Game": "X3",
     "Context": "Common",
     "Command": 7,
@@ -996,7 +1028,7 @@
     "Context": "Common",
     "Command": 91,
     "Name": "Dr Light Capsule Theme",
-    "Evidence": "29B493",
+    "Evidence": "29B495",
     "EvidenceNotes": "World Light requests5B when the native dialogue becomes visible. The eight-voice effect is a looping musical sequence; retain its native intro and one control-flow cycle."
   },
   {
@@ -1004,7 +1036,7 @@
     "Context": "Common",
     "Command": 174,
     "Name": "Dr Light Capsule Theme",
-    "Evidence": "88A875;88A8C6",
+    "Evidence": "88A877",
     "EvidenceNotes": "Actor5C requests AE for the capsule dialogue. Its period1536-tick musical sequence lasts15.372784 seconds and must not use the former15-second effect cap. Dematerialization requests F5 parameter10 before stopping effect voices with F1."
   }
 ]

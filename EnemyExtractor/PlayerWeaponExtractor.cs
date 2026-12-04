@@ -14,8 +14,9 @@ public static class PlayerWeaponExtractor
     public sealed record Fragment(byte Number, short OffsetX, short OffsetY, short VelocityX, short VelocityY);
     public sealed record Upload(int Address, int Source, int ByteCount, int DestinationWord, string Sha256);
     public sealed record Image(int Number, SpriteFrame Assembly, int? InheritedImage, Upload[] Uploads);
+    public sealed record Palette(string Role, int Resource, int Descriptor, int Address, int CgramColorIndex, string Hex);
     public sealed record Packet(string Weapon, string RomSha1, int SpriteAssembly, int DmaTable,
-        SourceSpan[] Source, Animation[] Animations, Fragment[] Fragments, Image[] Images, string Scope);
+        SourceSpan[] Source, Animation[] Animations, Fragment[] Fragments, Image[] Images, Palette[] Palettes, string Scope);
 
     public static Packet Read(RomImage rom, string weapon)
     {
@@ -32,11 +33,18 @@ public static class PlayerWeaponExtractor
             Span(0x07848D, 0x07894E, "Ordinary initialization, deploy/fall/drill/roll/bounce/retire states and child requests."),
             Span(0x07894E, 0x078AAE, "Charged parent and eight fragments; first-free weapon allocation is external."),
             Span(0x01892B, 0x018963, "Shared integer player/gun placement."),
-            Span(0x018589, 0x0185B6, "Small actor07: sprite46 ground dust; selector0B or default05, paused by03."),
+            Span(0x018589, 0x0185B6, "Small actor07: sprite46 ground dust; selector0B or default05, draw enabled by nonzero03."),
             Span(0x00DAB1, 0x00DACB, "First-free small-effect allocation, twelve32-byte slots0B48..0CA8."),
             Span(0x00D813, 0x00D884, "Native removal and draw windows; drawing and removal use different bounds."),
             Span(0x00D98D, 0x00DA01, "Signed16.8 XY integration; native positive VY points upward."),
             Span(0x08B837, 0x08B930, "Native player weapon admission, ordinary/charged energy and actor mapping."),
+            Span(0x08BBD1, 0x08BE74, "Shared charge clock; special release at140/200 routes to request04 without buster stocks."),
+            Span(0x08D6FA, 0x08D752, "Material-to-slope classification and facing/velocity remap; flat classes4/5."),
+            Span(0x06B08F, 0x06B094, "Rightward slope-class remap1,0,3,2,4."),
+            Span(0x00CB7E, 0x00CBDA, "Weapon selection08 loads projectile palette48 at base30 and player palette108 at base0."),
+            Span(0x018000, 0x01806E, "DB06 palette descriptor loader; four-byte records copy bank05 colors into CGRAM."),
+            Span(0x06842C, 0x068431, "Projectile palette48: sixteen colors from05:BA80 at base30+record80 = OBJ3/color176."),
+            Span(0x0685B1, 0x0685B6, "Player palette108: sixteen colors from05:CD00 at base0+record90 = OBJ1/color144."),
             Span(0x08D79A, 0x08D865, "Contact scanners skip a weapon when its30 byte is nonzero; zero enables contact."),
             Span(0x06AF22, 0x06AF82, "Player shot routing, fractional costs and selected-weapon bindings."),
             Span(0x06B754, 0x06B780, "Ordinary collision box, slope acceleration and animation/child selectors."),
@@ -70,8 +78,17 @@ public static class PlayerWeaponExtractor
                 if (!pose.Available[part.Tile+x+y*16]) throw new InvalidDataException($"Unloaded Spin Wheel image{frame.Index} tile{part.Tile+x+y*16:X2}.");
             return new Image(frame.Index, frame, pose.InheritedImage, pose.Uploads.Select(u => new Upload(u.Address,u.Source,u.ByteCount,u.DestinationWord,u.Sha256)).ToArray());
         }).ToArray();
+        Palette ReadPalette(string role,int resource,int slot)
+        {
+            int descriptor=0x060000|rom.Number(0x06817A+resource,2);
+            if(rom.Number(descriptor)!=16 || rom.Number(descriptor+4)!=0)
+                throw new InvalidDataException("Unreviewed weapon palette program extent.");
+            var (address,raw)=SpriteExtractor.ReadPalette(rom,resource);
+            return new(role,resource,descriptor,address,slot,Convert.ToHexString(raw));
+        }
         return new(weapon,rom.Sha1,0x46,0x059F2E,source,animations,fragments,images,
-            "Original instructions/data and self-contained raw-DMA geometry. Diagnostic grayscale PNG retains palette indices, not native colors. Gameplay integration, collision adapters, native palette binding and rendered parity are separate.");
+            [ReadPalette("Projectile",0x48,176),ReadPalette("Player",0x108,144)],
+            "Original instructions/data, palette programs and self-contained raw-DMA geometry. Native-color and diagnostic previews share exact pivots. Gameplay integration, collision adapters and rendered parity are separate.");
     }
 
     /// <summary>Validates every pose before creating files. No emulator, renderer,
@@ -97,6 +114,18 @@ public static class PlayerWeaponExtractor
             foreach(var image in packet.Images) foreach(var upload in image.Uploads)
                 file.Write(rom.Read(upload.Source,upload.ByteCount));
         PngWriter.Write(Path.Combine(output,"sprites-indexed-preview.png"),sheet.Canvas.Width,sheet.Canvas.Height,sheet.Canvas.Pixels);
+        var palette=packet.Palettes.Single(p=>p.Role=="Projectile");
+        byte[] rawPalette=Convert.FromHexString(palette.Hex);
+        var nativeColors=Enumerable.Range(0,16).Select(i=>
+        {
+            int value=rawPalette[i*2]|rawPalette[i*2+1]<<8;
+            // Existing SNES captures and player assets use the native five-bit
+            // values shifted by3, without a second rescaling to255.
+            return new Rgba((byte)((value&31)*8),(byte)((value>>5&31)*8),(byte)((value>>10&31)*8),i==0?(byte)0:(byte)255);
+        }).ToArray();
+        TechniqueArtExporter.Write(rom,output,"SpinWheelX2",0x46,
+            SpriteExtractor.ComposeSheet(frames,i=>ReadPose(rom,i).Tiles,nativeColors),nativeColors,
+            new {packet.DmaTable,packet.Palettes,Geometry="Original unmirrored OAM; native facing-right bit40 mirrors horizontally."});
         foreach (var (name,entry) in new[]{("ordinary",0x07848D),("charged",0x07894E)})
         {
             var code=Cpu65816.Recover(rom,entry,2048,0);

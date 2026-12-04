@@ -29,7 +29,7 @@ public sealed class X2SpinWheelControl
     public readonly record struct State(bool Alive, byte Routine, byte Phase, byte Subphase, byte ImpactPhase,
         int X, int Y, short Vx, short NativeVy, short Speed, byte Gravity, bool Right,
         bool ContactInhibited, bool Visible, byte Timer, byte ImpactTimer,
-        bool EffectPaused, byte EffectAnimation, byte Selector, ushort Script, byte Remaining);
+        bool EffectVisible, byte EffectAnimation, byte Selector, ushort Script, byte Remaining);
     private NativeAnimation animation = new();
     private int x, y;
     private short vx, vy, speed;
@@ -47,13 +47,14 @@ public sealed class X2SpinWheelControl
     public bool GroundEffectRequested { get; private set; }
     public bool GroundEffectReleaseRequested { get; private set; }
     public bool GroundEffectSyncRequested { get; private set; }
-    public bool GroundEffectPaused { get; private set; }
+    public bool GroundEffectAnimationRequested { get; private set; }
+    public bool GroundEffectVisible { get; private set; }
     public byte GroundEffectAnimation { get; private set; }
     public Vector GroundEffectOrigin => new(Origin.X.Floor(),Origin.Y.Floor()+10);
     public Vector GroundEffectSpawnOrigin => new(Origin.X.Floor(),Origin.Y.Floor()+8);
     public Box Hitbox => new(Vector.NULL_VECTOR,(-9,-9),(9,9));
     public State Snapshot => Alive ? new(true,routine,phase,subphase,impactPhase,x,y,vx,vy,speed,gravity,right,inhibit,Visible,
-        timer,impactTimer,GroundEffectPaused,GroundEffectAnimation,selector,animation.Address,animation.Remaining) : default;
+        timer,impactTimer,GroundEffectVisible,GroundEffectAnimation,selector,animation.Address,animation.Remaining) : default;
 
     public void Begin(Vector gunOrigin,bool facingRight,byte retainedX=0,byte retainedY=0)
     {
@@ -61,14 +62,17 @@ public sealed class X2SpinWheelControl
         x=Wrap((gunOrigin.X.Floor()<<8)|retainedX); y=Wrap((gunOrigin.Y.Floor()<<8)|retainedY);
         right=facingRight; vx=vy=0; speed=1024; gravity=0;
         routine=2; phase=subphase=impactPhase=timer=impactTimer=0;
-        Alive=inhibit=true; Visible=false; GroundEffectPaused=false; GroundEffectAnimation=5;
+        Alive=inhibit=true; Visible=false; GroundEffectVisible=false; GroundEffectAnimation=5;
         ClearRequests(); SetAnimation(0);
+        //848D's initialization dispatch also falls through C673 and D859.
+        // Advance once here so the first active update starts at the source age.
+        animation.Advance(); Visible=true;
     }
     /// <summary>Native routines4 and6 share contact slowdown. Repeated hits do
     /// not restart the ten-update inhibit interval when already in that branch.</summary>
     public void Hit() { if(Alive && routine==2) { routine=4; impactPhase=0; } }
     public void Retire() { if(Alive) { speed=-1; routine=8; impactPhase=0; } }
-    private void ClearRequests() { SoundRequested=null; GroundEffectRequested=GroundEffectReleaseRequested=GroundEffectSyncRequested=false; }
+    private void ClearRequests() { SoundRequested=null; GroundEffectRequested=GroundEffectReleaseRequested=GroundEffectSyncRequested=GroundEffectAnimationRequested=false; }
     private void SetAnimation(byte id) { selector=id; animation.Set(0x46,id); }
 
     /// <param name="specialFloor">Explicit native stage0E floor override. It is
@@ -102,7 +106,8 @@ public sealed class X2SpinWheelControl
             int band=speed>>8;
             SetAnimation(X2SpinWheelData.RollingSelectors[band]);
             GroundEffectAnimation=X2SpinWheelData.GroundEffectSelectors[band];
-            GroundEffectPaused=true;
+            GroundEffectAnimationRequested=true;
+            GroundEffectVisible=true;
         }
         animation.Advance();
         Visible=unchecked((ushort)((x>>8)-cameraX+32))<320 && unchecked((ushort)((y>>8)-cameraY+16))<256;
@@ -138,7 +143,7 @@ public sealed class X2SpinWheelControl
         switch(subphase)
         {
             case 0:
-                vx=0; SoundRequested=0x4E; gravity=64; GroundEffectPaused=true;
+                vx=0; SoundRequested=0x4E; gravity=64; GroundEffectVisible=true;
                 subphase=specialFloor?(byte)6:(byte)2;
                 if(specialFloor) vy=0;
                 break;
@@ -153,16 +158,16 @@ public sealed class X2SpinWheelControl
                 if(ground.Wall) { phase=6; subphase=0; return; }
                 if(ground.Floor) { vy=0; return; }
                 vy=unchecked((short)((ground.ReferenceY-(y>>8))*256));
-                SoundRequested=0x50; subphase=4; GroundEffectPaused=false;
+                SoundRequested=0x50; subphase=4; GroundEffectVisible=false;
                 break;
             case 4:
                 inhibit=false;
-                if(speed<0) { GroundEffectPaused=true; phase=6; subphase=0; return; }
+                if(speed<0) { GroundEffectVisible=true; phase=6; subphase=0; return; }
                 SetHorizontal(); GravityMove(); var falling=Resolve(world,true);
                 if(falling.Floor)
                 {
-                    if(falling.Wall) { GroundEffectPaused=true; phase=6; subphase=0; return; }
-                    GroundEffectPaused=true;
+                    if(falling.Wall) { GroundEffectVisible=true; phase=6; subphase=0; return; }
+                    GroundEffectVisible=true;
                     // Logical LSR of two's-complement negation, not arithmetic
                     // division. Preserve the original upward bounce convention.
                     vy=unchecked((short)(unchecked((ushort)-vy)>>1));
@@ -173,7 +178,7 @@ public sealed class X2SpinWheelControl
                 {
                     right=!right; speed=unchecked((short)(speed-16)); return;
                 }
-                speed=unchecked((short)(speed-4)); GroundEffectPaused=false;
+                speed=unchecked((short)(speed-4)); GroundEffectVisible=false;
                 break;
             case 6:
                 SetHorizontal(); Move();
@@ -186,16 +191,16 @@ public sealed class X2SpinWheelControl
         switch(subphase)
         {
             case 0:
-                GroundEffectPaused=true; timer=30; subphase=2; break;
+                GroundEffectVisible=true; timer=30; subphase=2; break;
             case 2:
                 inhibit=false;
                 if(speed<0) { Retire(); return; }
                 if(--timer!=0) speed=unchecked((short)(speed-8));
-                else { vy=speed; GroundEffectPaused=false; subphase=4; }
+                else { vy=speed; GroundEffectVisible=false; subphase=4; }
                 break;
             case 4:
                 inhibit=false;
-                if(speed<0) { vx=0; subphase=6; GroundEffectPaused=false; return; }
+                if(speed<0) { vx=0; subphase=6; GroundEffectVisible=false; return; }
                 GravityMove(); speed=vy; var bounce=Resolve(world,true);
                 if(!bounce.Wall) { phase=4; subphase=0; }
                 break;
@@ -241,6 +246,16 @@ public sealed class X2SpinWheelControl
     private void Move() { x=Wrap(x+vx); y=Wrap(y-vy); }
     private static int Wrap(int value)=>(value<<8)>>8;
 
+    /// <summary>08:D6FA/D71C classify the previous floor material, then remap
+    /// rightward travel through06:B08F. Flat/no-floor is4 rightward,5 leftward.</summary>
+    public static int SlopeClass(byte material,short horizontalSpeed,bool facingRight)
+    {
+        int slope=material==0?4:material<3?0:material<5?1:material<9?2:material<13?3:4;
+        bool rightward=horizontalSpeed==0?facingRight:horizontalSpeed>0;
+        if(slope==4) return rightward?4:5;
+        return rightward ? slope switch {0=>1,1=>0,2=>3,_=>2} : slope;
+    }
+
     public void Restore(State value)
     {
         if(!value.Alive)
@@ -261,6 +276,6 @@ public sealed class X2SpinWheelControl
         animation=clock; Alive=true; routine=value.Routine; phase=value.Phase; subphase=value.Subphase; impactPhase=value.ImpactPhase;
         x=value.X; y=value.Y; vx=value.Vx; vy=value.NativeVy; speed=value.Speed; gravity=value.Gravity;
         right=value.Right; inhibit=value.ContactInhibited; Visible=value.Visible; timer=value.Timer; impactTimer=value.ImpactTimer;
-        GroundEffectPaused=value.EffectPaused; GroundEffectAnimation=value.EffectAnimation; selector=value.Selector; ClearRequests();
+        GroundEffectVisible=value.EffectVisible; GroundEffectAnimation=value.EffectAnimation; selector=value.Selector; ClearRequests();
     }
 }

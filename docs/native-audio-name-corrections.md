@@ -104,3 +104,19 @@ player health recovery ($82:E58E). Its provisional boss-only name
 matching individual manifest. X2/X3 Common 15 names include health and weapon
 energy, based on the separate selected-weapon energy and player-HP controllers.
 Original hash-keyed names and encoded/PCM hashes remain in the generated map.
+
+## Spin Wheel and capsule evidence maintenance
+
+Spin Wheel X2 now identifies commands4D/4E/4F/50 as deployment, rolling, charged
+burst and ground drilling. The four encoded clips and their clip manifests have
+semantic names in the generated original/new filename map. Source queue calls
+078545/078644/078974 and0785FF/078619/078698 are retained in both the complete
+catalog receipt and `parity/x2-spin-wheel/sound-source.json`; no waveform changes
+or new extraction were necessary.
+
+Regenerating the full catalog exposed two older capsule citations to immediate
+loads rather than queue calls. X2's5B queue is29:B495 (after LDA atB493). X1'sAE
+queue is88:A877 (after LDA atA875);88:A8C6 belongs to a later fade/control path,
+not that theme-start queue. The catalog now retains the actual queue PCs. On
+2026-12-04 the full regenerated receipt validates140 identities,191 unique queue
+sites and204 command/call references; all four evidence-verifier tests pass.

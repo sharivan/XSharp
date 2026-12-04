@@ -29,13 +29,13 @@ public sealed class X2SpinWheelTests
         var wheel=new X2SpinWheelControl(); var world=new Terrain(); wheel.Begin((100,100),true);
         Assert.False(wheel.CanDamage);
         wheel.Step(world,0,0,1); Assert.Equal((byte)0x4D,wheel.SoundRequested); Assert.True(wheel.CanDamage);
-        for(int frame=2;frame<=28;frame++) { wheel.Step(world,0,0,frame); Assert.Equal((byte)0,wheel.Snapshot.Phase); }
-        wheel.Step(world,0,0,29); Assert.Equal((byte)2,wheel.Snapshot.Phase); Assert.Equal((byte)0,wheel.Snapshot.Subphase);
-        wheel.Step(world,0,0,30); Assert.Equal((byte)2,wheel.Snapshot.Subphase); Assert.Equal(new Vector(100,100),wheel.Origin);
-        for(int move=1;move<=17;move++) wheel.Step(world,0,0,30+move);
+        for(int frame=2;frame<=27;frame++) { wheel.Step(world,0,0,frame); Assert.Equal((byte)0,wheel.Snapshot.Phase); }
+        wheel.Step(world,0,0,28); Assert.Equal((byte)2,wheel.Snapshot.Phase); Assert.Equal((byte)0,wheel.Snapshot.Subphase);
+        wheel.Step(world,0,0,29); Assert.Equal((byte)2,wheel.Snapshot.Subphase); Assert.Equal(new Vector(100,100),wheel.Origin);
+        for(int move=1;move<=17;move++) wheel.Step(world,0,0,29+move);
         Assert.Equal(new Vector(100,138.25),wheel.Origin);
         Assert.Equal(new Vector(0,4),wheel.Velocity); Assert.True(world.LastFalling);
-        wheel.Step(world,0,0,48); Assert.Equal(new Vector(100,142.5),wheel.Origin);
+        wheel.Step(world,0,0,47); Assert.Equal(new Vector(100,142.5),wheel.Origin);
     }
     [Fact]
     public void LandingSpawnsDustAtEightPixelsAndThenFollowsAtTenForThirtyUpdates()
@@ -52,11 +52,11 @@ public sealed class X2SpinWheelTests
         }
         Assert.Equal((byte)4,wheel.Snapshot.Phase); Assert.Equal((byte)0,wheel.Snapshot.Subphase);
         wheel.Step(world,0,0,62); Assert.Equal((byte)0x4E,wheel.SoundRequested);
-        Assert.True(wheel.GroundEffectPaused);
+        Assert.True(wheel.GroundEffectVisible);
     }
     [Theory]
     [InlineData(true,140)] [InlineData(false,60)]
-    public void FlatGroundRollingMovesFourPixelsInEitherDirection(bool right,int endX)
+    public void ProvidedAccelerationClassZeroRetainsFourPixelsInEitherDirection(bool right,int endX)
     {
         var world=new Terrain{Floor=true}; var wheel=Rolling(world,right);
         for(int i=0;i<10;i++) wheel.Step(world,0,0,i);
@@ -99,7 +99,7 @@ public sealed class X2SpinWheelTests
         for(int i=0;i<30;i++) wheel.Step(world,0,0,3+i);
         Assert.Equal((byte)4,wheel.Snapshot.Subphase);
         Assert.Equal((short)792,wheel.Snapshot.NativeVy); Assert.Equal((short)792,wheel.Snapshot.Speed);
-        Assert.False(wheel.GroundEffectPaused);
+        Assert.False(wheel.GroundEffectVisible);
     }
     [Fact]
     public void RemovalRetiresWithTheSourceAnimationAndReleasesTheSmallEffectOnce()
@@ -153,14 +153,14 @@ public sealed class X2SpinWheelTests
     public void MaterialThirtyThreeRetiresBeforeTheInitialFallProbe()
     {
         var world=new Terrain{Material=0x33}; var wheel=new X2SpinWheelControl(); wheel.Begin((100,100),true);
-        for(int i=0;i<30;i++) wheel.Step(world,0,0,i);
+        for(int i=0;i<29;i++) wheel.Step(world,0,0,i);
         Assert.Equal((byte)8,wheel.Snapshot.Routine); Assert.Equal((short)-1,wheel.Snapshot.Speed);
         Assert.Equal(0,world.ResolveCount); Assert.False(wheel.GroundEffectRequested);
     }
     private static X2SpinWheelControl Falling(Terrain world,bool right=true)
     {
         var wheel=new X2SpinWheelControl(); wheel.Begin((100,100),right);
-        for(int i=1;i<=30;i++) wheel.Step(world,0,0,i);
+        for(int i=1;i<=29;i++) wheel.Step(world,0,0,i);
         Assert.Equal((byte)2,wheel.Snapshot.Phase); Assert.Equal((byte)2,wheel.Snapshot.Subphase);
         return wheel;
     }

@@ -53,6 +53,28 @@ public abstract class SnesBusterChargeControl
         Snapshot = default;
     }
 
+    /// <summary>X2 BBD1/BD5D: special weapons require arms, retain the common
+    ///20/80/140/200 clock, and route release from phase8/10 to request04 instead
+    /// of buster stock/firing states. Earlier releases request the ordinary weapon.</summary>
+    public Result StepSpecial(bool held,bool pressed,bool frozen,bool canFire,bool arms,byte nativeCounter=0)
+    {
+        if(!arms)
+        {
+            bool stop=Charging; Cancel();
+            return new(pressed && canFire ? PlayerWeaponKind.Lemon:null,false,stop);
+        }
+        var result=Step(held,pressed,frozen,canFire,arms:true,nativeCounter:nativeCounter);
+        // Special weapons never own buster stocks, including a release rejected
+        // by the firing gate. Otherwise SecondStored would prevent charging again.
+        Snapshot=Snapshot with {FirstStored=0,SecondStored=0,SaberStored=0};
+        if(result.ArmRequest!=0)
+        {
+            Snapshot=Snapshot with {Phase=0,PaletteLevel=0,PaletteTimer=0,FirstStored=0,SecondStored=0,SaberStored=0};
+            return new(PlayerWeaponKind.Charged,result.StartSound,result.StopSound);
+        }
+        return result with {Shot=result.Shot.HasValue?PlayerWeaponKind.Lemon:null,StoredSound=false};
+    }
+
     public byte ConsumeStored(bool second)
     {
         byte result = second ? Snapshot.SecondStored : Snapshot.FirstStored;

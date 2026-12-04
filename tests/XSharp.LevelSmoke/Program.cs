@@ -70,6 +70,11 @@ internal static class Program
             Action<BaseEngine> configure = host =>
             {
                 host.ConsoleAutoConfig = false;
+                if (args.Contains("--spin-wheel"))
+                {
+                    host.PlayerProfile = XSharp.Engine.Players.PlayerProfile.X2;
+                    host.EquipArmor(ArmorParts.Arms, new(OriginalGame.X2));
+                }
                 if (args.FirstOrDefault(a => a.StartsWith("--charge-audio-profile=")) is { } chargeProfile)
                 {
                     string name = chargeProfile[23..];
@@ -169,6 +174,9 @@ internal static class Program
                 throw new InvalidOperationException("The player did not survive normal level startup.");
             if (args.Contains("--saber-contact"))
                 return SaberContactSmoke.Run(engine);
+            if (args.Contains("--spin-wheel"))
+                return SpinWheelSmoke.Run(engine, keys => ((ScriptedLevelEngine)engine).Input = keys,
+                    capturePath, callback => ((ScriptedLevelEngine)engine).BeforePresent = callback);
             if (args.Contains("--saber-neon"))
                 return SaberNeonSmoke.Run(engine, keys => ((ScriptedLevelEngine)engine).Input = keys);
               if (args.Any(a => a.StartsWith("--settings-profile=")))

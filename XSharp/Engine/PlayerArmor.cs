@@ -87,7 +87,7 @@ public abstract partial class BaseEngine
         SelectedSpecialWeapon?.Id is null or HyperChargeWeaponId;
 
     //04:B70A..B719 overrides ordinary/Hyper Charge palettes with resource01B8.
-    internal string NormalPlayerPalette => UsesX3HyperChipPalette &&
+    internal string NormalPlayerPalette => SelectedSpecialWeapon?.PlayerPaletteName is { } weaponPalette ? weaponPalette : UsesX3HyperChipPalette &&
         GetPaletteByName(X3CapsulePalettes.PlayerKey(0x1B8)) != null ? X3CapsulePalettes.PlayerKey(0x1B8) :
         PlayerArmorParts.HasFlag(ArmorParts.Body)
         ? PlayerArmor.BodyPaletteName ?? PlayerProfile.NormalPaletteName

@@ -9,19 +9,25 @@ namespace XSharp.Engine;
 public abstract partial class BaseEngine
 {
     private sealed record RegisteredSpecialWeapon(SpecialWeaponDefinition Definition, Func<Player, bool> Fire,
-        Action<BaseEngine> Precache);
+        Action<BaseEngine> Precache, Func<Player,bool> ChargedFire = null, Func<Player,bool,int> ShotCost = null);
 
     private readonly Dictionary<string, RegisteredSpecialWeapon> specialWeapons = new(StringComparer.Ordinal);
 
     /// <summary>Register in host configuration. Fire returns true only after the weapon accepts a shot.
     /// Precache declares the assets and entity types that firing can use.</summary>
     public void RegisterSpecialWeapon(SpecialWeaponDefinition definition, Func<Player, bool> fire, Action<BaseEngine> precache = null)
+        => RegisterSpecialWeapon(definition, new SpecialWeaponController(fire,precache));
+
+    public void RegisterSpecialWeapon(SpecialWeaponDefinition definition, SpecialWeaponController controller)
     {
         ArgumentNullException.ThrowIfNull(definition);
-        ArgumentNullException.ThrowIfNull(fire);
+        ArgumentNullException.ThrowIfNull(controller);
+        ArgumentNullException.ThrowIfNull(controller.Fire);
         definition.Validate();
+        if (definition.ChargeGame.HasValue && controller.ChargedFire == null)
+            throw new ArgumentException("A chargeable weapon needs a charged firing controller.");
         RequireAssetPrecache(definition.Id);
-        if (!specialWeapons.TryAdd(definition.Id, new(definition, fire, precache)))
+        if (!specialWeapons.TryAdd(definition.Id, new(definition, controller.Fire, controller.Precache, controller.ChargedFire, controller.ShotCost)))
             throw new InvalidOperationException($"Weapon '{definition.Id}' is already registered.");
     }
 
@@ -57,7 +63,10 @@ public abstract partial class BaseEngine
         if (session.SelectedWeaponId != id && (NativeHyperChargeSelected || nativeHyperChargeRegistered && id == HyperChargeWeaponId))
             Player?.ResetHyperCharge();
         if (session.SelectedWeaponId != id)
+        {
             Player?.CancelSaberAction();
+            Player?.CancelBusterCharge();
+        }
         session.SelectedWeaponId = id;
         return true;
     }
@@ -91,13 +100,21 @@ public abstract partial class BaseEngine
     }
 
     internal bool TryFireSelectedWeapon(Player player)
+        => TryFireSelectedWeapon(player,false);
+
+    internal bool TryFireSelectedWeapon(Player player,bool charged)
     {
         if (SelectedSpecialWeapon is not { } weapon || GameManager?.Context is not { } session)
             return false;
         int energy = GetWeaponEnergy(weapon.Id);
-        if (energy < weapon.ShotCost || !specialWeapons[weapon.Id].Fire(player))
+        var registration=specialWeapons[weapon.Id];
+        var fire=charged?registration.ChargedFire:registration.Fire;
+        if(fire==null) return false;
+        int cost=registration.ShotCost?.Invoke(player,charged) ?? (charged?weapon.ChargedShotCost.Value:weapon.ShotCost);
+        if(cost<0 || cost>weapon.EnergyCapacity) throw new InvalidOperationException("Invalid weapon cost callback.");
+        if (energy < (weapon.MinimumShotEnergy ?? cost) || !fire(player))
             return false;
-        session.WeaponEnergy[weapon.Id] = energy - weapon.ShotCost;
+        session.WeaponEnergy[weapon.Id] = System.Math.Max(0,energy-cost);
         return true;
     }
 

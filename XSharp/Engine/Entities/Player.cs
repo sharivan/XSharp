@@ -3833,6 +3833,12 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
     {
         ReadWeaponSwitchInput();
 
+        if(Engine.SelectedSpecialWeapon?.ChargeGame != null)
+        {
+            UpdateChargedSpecialWeaponInput();
+            return;
+        }
+
         if (Engine.NativeHyperChargeSelected)
         {
             UpdateHyperChargeInput();
@@ -3969,6 +3975,11 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
 
     private void UpdateBusterChargeEffects()
     {
+        if(Engine.SelectedSpecialWeapon?.ChargeGame != null)
+        {
+            UpdateNativeChargeEffects();
+            return;
+        }
         if (Engine.NativeHyperChargeSelected)
         {
             UpdateHyperChargeEffects();

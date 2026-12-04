@@ -1438,7 +1438,9 @@ public abstract class Sprite : Entity, IRenderable
         return false;
     }
 
-    private Vector Move(SpriteCollider collider, Vector delta, bool gravity, bool autoAdjustOnTheFloor)
+    /// <summary>Resolves a controller-owned displacement through the shared collision
+    /// solver. The returned displacement does not apply gravity or move the owner.</summary>
+    protected Vector Move(SpriteCollider collider, Vector delta, bool gravity, bool autoAdjustOnTheFloor)
     {
         var lastBoxOrigin = collider.Box.Origin;
         bool wasLanded = collider.Landed;

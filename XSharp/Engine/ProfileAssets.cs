@@ -168,6 +168,8 @@ public abstract partial class BaseEngine
             var binding = resolveWeapon?.Invoke(definition);
             if (binding?.Fire == null)
                 throw new InvalidOperationException($"No firing controller was supplied for weapon '{definition.Id}'.");
+            if(definition.ChargeGame.HasValue && binding.ChargedFire==null)
+                throw new InvalidOperationException($"No charged firing controller was supplied for weapon '{definition.Id}'.");
             return binding;
         }).ToArray();
 
@@ -179,7 +181,7 @@ public abstract partial class BaseEngine
         if (hasMenu)
             PauseMenu = menu;
         for (int i = 0; i < definitions.Length; i++)
-            RegisterSpecialWeapon(definitions[i], controllers[i].Fire, controllers[i].Precache);
+            RegisterSpecialWeapon(definitions[i], controllers[i]);
     }
 
     private PlayerProfile ReadPlayerProfile(JsonElement root)
@@ -284,7 +286,11 @@ public abstract partial class BaseEngine
             EnergyUnitsPerPoint = root.TryGetProperty("energyUnitsPerPoint", out var units) ? units.GetInt32() : 1,
             InitialEnergy = root.TryGetProperty("initialEnergy", out var initial) ? initial.GetInt32() : null,
             AcceptEnergyDrops = !root.TryGetProperty("acceptEnergyDrops", out var drops) || drops.GetBoolean(),
-            UsesFiringPose = !root.TryGetProperty("usesFiringPose", out var pose) || pose.GetBoolean()
+            UsesFiringPose = !root.TryGetProperty("usesFiringPose", out var pose) || pose.GetBoolean(),
+            ChargedShotCost = root.TryGetProperty("chargedShotCost",out var chargedCost)?chargedCost.GetInt32():null,
+            ChargeGame = root.TryGetProperty("chargeGame",out var chargeGame)?Enum.Parse<OriginalGame>(chargeGame.GetString(),true):null,
+            MinimumShotEnergy = root.TryGetProperty("minimumShotEnergy",out var minimum)?minimum.GetInt32():null,
+            PlayerPaletteName = root.TryGetProperty("playerPaletteName",out var playerPalette)?playerPalette.GetString():null
         };
         definition.Validate();
         return definition;

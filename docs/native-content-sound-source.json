@@ -63,6 +63,88 @@
       ]
     },
     {
+      "game": "X2",
+      "romSha1": "637079014421563283CDED6AEAA0604597B2E33C",
+      "context": "Common",
+      "command": 77,
+      "name": "Spin Wheel Deploy",
+      "calls": [
+        {
+          "address": "078545",
+          "target": "00851E",
+          "spanStart": "078535",
+          "bytes": "03603F855A852C862D87A603D00BA94D221E85006430E603",
+          "sha256": "69288A3A2AD2DF72E173F5A280CE721B3818F274ECC245F26765B5BC2484A0EB"
+        }
+      ],
+      "evidenceNotes": "Spin Wheel actor0A/13; see docs/parity/x2-spin-wheel/source.json."
+    },
+    {
+      "game": "X2",
+      "romSha1": "637079014421563283CDED6AEAA0604597B2E33C",
+      "context": "Common",
+      "command": 78,
+      "name": "Spin Wheel Roll",
+      "calls": [
+        {
+          "address": "078644",
+          "target": "00851E",
+          "spanStart": "078634",
+          "bytes": "3C866386AA862587C220641AE220A94E221E8500A940851E",
+          "sha256": "643B2E737DB674D1B3314443F0365F4BF250FFEE804C4B0C95C0D0E6EE62933D"
+        }
+      ],
+      "evidenceNotes": "Spin Wheel actor0A/13; see docs/parity/x2-spin-wheel/source.json."
+    },
+    {
+      "game": "X2",
+      "romSha1": "637079014421563283CDED6AEAA0604597B2E33C",
+      "context": "Common",
+      "command": 79,
+      "name": "Spin Wheel Charged Burst",
+      "calls": [
+        {
+          "address": "078974",
+          "target": "00851E",
+          "spanStart": "078964",
+          "bytes": "18ADE909297009068511A50BD00AA94F221E8500222B8901",
+          "sha256": "9937E2B852CC16EC9366A533D997E963F2DD3C53C5BF37EDB9C9BE811D5550FE"
+        }
+      ],
+      "evidenceNotes": "Spin Wheel actor0A/13; see docs/parity/x2-spin-wheel/source.json."
+    },
+    {
+      "game": "X2",
+      "romSha1": "637079014421563283CDED6AEAA0604597B2E33C",
+      "context": "Common",
+      "command": 80,
+      "name": "Spin Wheel Ground Drill",
+      "calls": [
+        {
+          "address": "0785FF",
+          "target": "00851E",
+          "spanStart": "0785EF",
+          "bytes": "209E0100A90C9D02009D0300E210A950221E8500A91E853D",
+          "sha256": "677FA5DE8CDBD35CFD49DA4742505D0193A635C3C483017A0F5FB713062BAEC8"
+        },
+        {
+          "address": "078619",
+          "target": "00851E",
+          "spanStart": "078609",
+          "bytes": "641DA904850360ADCC09290FD006A950221E850020D388C6",
+          "sha256": "27E34BE831D4E23D39D3E97A609A4FF5C9C39F168697C9307E5922233992B65E"
+        },
+        {
+          "address": "078698",
+          "target": "00851E",
+          "spanStart": "078688",
+          "bytes": "20A52438E508EB2900FF851CE220A950221E8500A9048503",
+          "sha256": "88309EFDDC650DFA956915D1945C6A177AF58143FBF6F719DA8ADD726B347DDE"
+        }
+      ],
+      "evidenceNotes": "Spin Wheel actor0A/13; see docs/parity/x2-spin-wheel/source.json."
+    },
+    {
       "game": "X3",
       "romSha1": "B226F7EC59283B05C1E276E2F433893F45027CAC",
       "context": "Common",
@@ -798,8 +880,16 @@
           "spanStart": "82DADC",
           "bytes": "A5171038297F8517A50F297FF01CA94422A28880A9FF8D01",
           "sha256": "A98DAD7E82C19C482978E3FD755144A3AE0C38DD083E412CB82131B83C377202"
+        },
+        {
+          "address": "87D08E",
+          "target": "8088A2",
+          "spanStart": "87D07E",
+          "bytes": "5CB48082A602D013E602A503D006A94422A28880A5032207",
+          "sha256": "E7E4E0B0256E6206ABE9C7E362B8EF9748EC5C543694AABA63EFEE20457015D8"
         }
-      ]
+      ],
+      "evidenceNotes": "Shared native cue44: Gun Volt electric discharge and incoming capsule acquisition overlay actor4E. The existing semantic filename is retained for both uses."
     },
     {
       "game": "X1",
@@ -2393,8 +2483,16 @@
           "spanStart": "80C715",
           "bytes": "22A50AC909D0182052C9F017E621A92D22CD88800BF40000",
           "sha256": "CBB2DB8D30E88BEFB9A29745E70427CBF5C854C3ED499F1C9ECACAFC42173473"
+        },
+        {
+          "address": "819302",
+          "target": "8088CD",
+          "spanStart": "8192F2",
+          "bytes": "078F8460A50F10034CCC954A9009A92D22CD888020899A22",
+          "sha256": "D8E29BFF7616B5EDC5814616FC33C363A828AD2AEB5B5CED69F1AC89310460EF"
         }
-      ]
+      ],
+      "evidenceNotes": "Shared with X1 capsule action38: the old animation flag01 requests this cue and creates the forehead crystal."
     },
     {
       "game": "X1",
@@ -2588,6 +2686,74 @@
         }
       ],
       "evidenceNotes": "Actor5C requests5B through01802B when dialogue becomes visible. Common SPC header3268 stores priority50 before the eight voice pointers; its intro24 and period1536 ticks require581120 PCM frames at32040 Hz, exceeding the old15-second SFX cap."
+    },
+    {
+      "game": "X1",
+      "romSha1": "449A00631208FBCC8D58209E66D0D488674B7FB1",
+      "context": "Common",
+      "command": 175,
+      "name": "Hadouken Voice",
+      "calls": [
+        {
+          "address": "819039",
+          "target": "8088CD",
+          "spanStart": "819029",
+          "bytes": "A9048503A95022078F84A533D009A9AF22CD88804C0AA122",
+          "sha256": "2DB0CAC153E1AAA5EC81FE7B78C703C8F296D0D5457C1C8805E80E5D27C8AAFF"
+        }
+      ],
+      "evidenceNotes": "Hadouken action42 requests AF at release, before allocating weapon04 (X1 USA81:9025..9044)."
+    },
+    {
+      "game": "X3",
+      "romSha1": "B226F7EC59283B05C1E276E2F433893F45027CAC",
+      "context": "Common",
+      "command": 70,
+      "name": "Z-Saber Slash",
+      "calls": [
+        {
+          "address": "018D12",
+          "target": "01802B",
+          "spanStart": "018D02",
+          "bytes": "B90422A2BC04A50F853BA50B3020A946222B8001EE550AAD",
+          "sha256": "58D9575532E7E093ECF7E19CC12E38F51C43DB7EE18DD2F4994CE3828D2D1F68"
+        }
+      ],
+      "evidenceNotes": "Weapon02 melee initialization requests46 through01802B for X. Zero's separate subtype and sound path are outside this port."
+    },
+    {
+      "game": "X2",
+      "romSha1": "637079014421563283CDED6AEAA0604597B2E33C",
+      "context": "Common",
+      "command": 91,
+      "name": "Dr Light Capsule Theme",
+      "calls": [
+        {
+          "address": "29B495",
+          "target": "008549",
+          "spanStart": "29B485",
+          "bytes": "22CBE70260A603D01CAD501FF016A95B22498500E603A902",
+          "sha256": "EC7AA9CA7983B0E61548E12CC3BDFE043F50EF69BB510E2C0967C177B3584DD9"
+        }
+      ],
+      "evidenceNotes": "World Light requests5B when the native dialogue becomes visible. The eight-voice effect is a looping musical sequence; retain its native intro and one control-flow cycle."
+    },
+    {
+      "game": "X1",
+      "romSha1": "449A00631208FBCC8D58209E66D0D488674B7FB1",
+      "context": "Common",
+      "command": 174,
+      "name": "Dr Light Capsule Theme",
+      "calls": [
+        {
+          "address": "88A877",
+          "target": "8088CD",
+          "spanStart": "88A867",
+          "bytes": "224AF78360A603D01CAD3C1FF016A9AE22CD8880E603A902",
+          "sha256": "FC59A120EBD0391FF90329AE07B0B5C53AA99BED396C09F1A8D971ADE3FB2C4F"
+        }
+      ],
+      "evidenceNotes": "Actor5C requests AE for the capsule dialogue. Its period1536-tick musical sequence lasts15.372784 seconds and must not use the former15-second effect cap. Dematerialization requests F5 parameter10 before stopping effect voices with F1."
     }
   ]
 }

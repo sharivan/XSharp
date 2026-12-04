@@ -34,6 +34,7 @@ there is no entity/asset creation or first-use asset loading in these commands.
 
 | ID | Required equipment |
 | --- | --- |
+| `spin_wheel` | Optional X2 asset package. Ordinary shot needs no armor; charging needs an arm upgrade (use X2 arms for the native loadout). |
 | `giga_crush` | X2 body. Grants/refills allow testing without first absorbing enemy projectiles. |
 | `item_tracer` | X2 helmet. |
 | `hyper_charge` | X3 enhanced arms (`x3:enhanced`). |
@@ -49,12 +50,11 @@ weapon_select giga_crush
 
 Then use the shot button. The arm/helmet commands are `player_armor_arms` and
 `player_armor_helmet`, accepting `x1`, `x2`, `x3`, `x3:enhanced` or `none` as
-appropriate. Armored charged boss-weapon modes will require the matching arm
-capability when those weapons are integrated.
+appropriate. Charged modes require the arm capability specified by the weapon; Spin Wheel
+uses the shared special-weapon charge path with equipped arms.
 
-Spin Wheel's intended inventory ID is `spin_wheel`. Its portable ordinary and
-charged controllers have been implemented, but it is **not yet registered or
-playable**. Do not use its test sequence until it appears in `weapon_list`:
+Spin Wheel is registered as `spin_wheel` when the updated X2 resource assembly
+is mounted. Its common and charged forms can be tested with:
 
 ```text
 sv_cheats 1
@@ -63,6 +63,9 @@ weapon_give spin_wheel
 weapon_select spin_wheel
 weapon_energy spin_wheel 28
 ```
+
+Tap shot for the ordinary wheel; hold through the full charge and release for
+the eight-direction burst. A whole point of energy is required for admission.
 
 The same generic commands will work for subsequently registered weapons; no
 weapon-specific console command is necessary.

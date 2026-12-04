@@ -10,8 +10,8 @@ public partial class Player
     [XSharp.Serialization.NotSerializable] private X1BusterChargeControl nativeX1Charge;
     private X1BusterChargeControl X1Charge => nativeX1Charge ??= new();
     internal bool HasX1ArmUpgrade => Engine.PlayerArmorEquipment.Arms?.Game == OriginalGame.X1;
-    internal bool UsesX1Charge => HasX1ArmUpgrade || Engine.PlayerArmorEquipment.Arms == null &&
-        Engine.PlayerBuster is MegaManXBusterProfile;
+    internal bool UsesX1Charge => Engine.SelectedSpecialWeapon?.ChargeGame == null &&
+        (HasX1ArmUpgrade || Engine.PlayerArmorEquipment.Arms == null && Engine.PlayerBuster is MegaManXBusterProfile);
     // Explicit relaxed X1 selection overrides the original clock of X1 arms.
     // X1 arms mixed with another base family retain their reviewed native rules.
     internal bool OriginalX1ChargeRules => Engine.PlayerBuster is not MegaManXBusterProfile { UseOriginalChargeRules: false };

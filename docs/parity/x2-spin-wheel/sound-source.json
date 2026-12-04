@@ -1,0 +1,88 @@
+{
+  "schema": 1,
+  "method": "tools/Export-NativeSoundEvidence.py; revision and queue-target validation",
+  "mappings": [
+    {
+      "game": "X2",
+      "romSha1": "637079014421563283CDED6AEAA0604597B2E33C",
+      "context": "Common",
+      "command": 77,
+      "name": "Spin Wheel Deploy",
+      "calls": [
+        {
+          "address": "078545",
+          "target": "00851E",
+          "spanStart": "078535",
+          "bytes": "03603F855A852C862D87A603D00BA94D221E85006430E603",
+          "sha256": "69288A3A2AD2DF72E173F5A280CE721B3818F274ECC245F26765B5BC2484A0EB"
+        }
+      ],
+      "evidenceNotes": "Spin Wheel actor0A/13; see docs/parity/x2-spin-wheel/source.json."
+    },
+    {
+      "game": "X2",
+      "romSha1": "637079014421563283CDED6AEAA0604597B2E33C",
+      "context": "Common",
+      "command": 78,
+      "name": "Spin Wheel Roll",
+      "calls": [
+        {
+          "address": "078644",
+          "target": "00851E",
+          "spanStart": "078634",
+          "bytes": "3C866386AA862587C220641AE220A94E221E8500A940851E",
+          "sha256": "643B2E737DB674D1B3314443F0365F4BF250FFEE804C4B0C95C0D0E6EE62933D"
+        }
+      ],
+      "evidenceNotes": "Spin Wheel actor0A/13; see docs/parity/x2-spin-wheel/source.json."
+    },
+    {
+      "game": "X2",
+      "romSha1": "637079014421563283CDED6AEAA0604597B2E33C",
+      "context": "Common",
+      "command": 79,
+      "name": "Spin Wheel Charged Burst",
+      "calls": [
+        {
+          "address": "078974",
+          "target": "00851E",
+          "spanStart": "078964",
+          "bytes": "18ADE909297009068511A50BD00AA94F221E8500222B8901",
+          "sha256": "9937E2B852CC16EC9366A533D997E963F2DD3C53C5BF37EDB9C9BE811D5550FE"
+        }
+      ],
+      "evidenceNotes": "Spin Wheel actor0A/13; see docs/parity/x2-spin-wheel/source.json."
+    },
+    {
+      "game": "X2",
+      "romSha1": "637079014421563283CDED6AEAA0604597B2E33C",
+      "context": "Common",
+      "command": 80,
+      "name": "Spin Wheel Ground Drill",
+      "calls": [
+        {
+          "address": "0785FF",
+          "target": "00851E",
+          "spanStart": "0785EF",
+          "bytes": "209E0100A90C9D02009D0300E210A950221E8500A91E853D",
+          "sha256": "677FA5DE8CDBD35CFD49DA4742505D0193A635C3C483017A0F5FB713062BAEC8"
+        },
+        {
+          "address": "078619",
+          "target": "00851E",
+          "spanStart": "078609",
+          "bytes": "641DA904850360ADCC09290FD006A950221E850020D388C6",
+          "sha256": "27E34BE831D4E23D39D3E97A609A4FF5C9C39F168697C9307E5922233992B65E"
+        },
+        {
+          "address": "078698",
+          "target": "00851E",
+          "spanStart": "078688",
+          "bytes": "20A52438E508EB2900FF851CE220A950221E8500A9048503",
+          "sha256": "88309EFDDC650DFA956915D1945C6A177AF58143FBF6F719DA8ADD726B347DDE"
+        }
+      ],
+      "evidenceNotes": "Spin Wheel actor0A/13; see docs/parity/x2-spin-wheel/source.json."
+    }
+  ]
+}

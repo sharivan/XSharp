@@ -1,0 +1,138 @@
+using System;
+using System.Linq;
+using XSharp.Engine.Collision;
+using XSharp.Engine.Content;
+using XSharp.Engine.Entities.Effects;
+using XSharp.Engine.Entities.Enemies;
+using XSharp.Engine.Graphics;
+using XSharp.Engine.Sound;
+using XSharp.Gameplay.X2;
+using XSharp.Math.Fixed;
+using XSharp.Math.Fixed.Geometry;
+
+namespace XSharp.Engine.Entities.Weapons;
+
+[NativeSoundGame(OriginalGame.X2)]
+public sealed class X2SpinWheelWeapon : Weapon, INativeWeaponAttack, IX2SpinWheelTerrain
+{
+    [Precache]
+    internal new static void Precache()
+    {
+        Engine.PrecacheSpinWheelArt();
+        Engine.PrecacheEntityAssets<X2SpinWheelDust>();
+    }
+    private X2SpinWheelControl wheel = new();
+    private X2ChargedSpinWheelControl charge = new();
+    private EntityReference<X2SpinWheelDust> dust;
+    private long initializedFrame;
+    private byte floorMaterial;
+    public Player PlayerOwner { get => (Player)Shooter; set => Shooter = value; }
+    public bool Charged { get; set; }
+    public Direction? InitialDirection { get; set; }
+    public int FragmentNumber { get; set; }
+    public OriginalGame WeaponGame => OriginalGame.X2;
+    public byte NativeWeaponIndex => Charged ? (byte)0x13 : (byte)0x0A;
+    public X2SpinWheelControl.State OrdinaryState => wheel.Snapshot;
+    public X2ChargedSpinWheelControl.State ChargedState => charge.Snapshot;
+    public override bool InitializeInCurrentUpdate => true;
+    protected override FixedSingle GetBaseDamage() => 2;
+    protected override void OnCreate()
+    {
+        base.OnCreate(); SpriteSheetName = BaseEngine.SpinWheelSheet; SetAnimationNames("Original");
+    }
+    protected override void OnSpawn()
+    {
+        base.OnSpawn(); initializedFrame = Engine.FrameCounter;
+        if (FragmentNumber is < 0 or > 8 || FragmentNumber != 0 && !Charged) throw new InvalidOperationException("Invalid Spin Wheel fragment.");
+        DefaultDirection = Direction.LEFT;
+        Direction = Charged ? Direction.LEFT : InitialDirection ?? PlayerOwner.Direction;
+        Layer = PlayerOwner.Layer; KillOnOffscreen = false; floorMaterial = 0;
+        CheckCollisionWithWorld = !Charged; CheckCollisionWithSolidSprites = false; AutoAdjustOnTheFloor = false;
+        ReflectionSoundGame = OriginalGame.X2;
+        if (Charged)
+        {
+            if (FragmentNumber == 0) charge.Begin(Origin); else charge.BeginFragment(FragmentNumber, Origin);
+            if (charge.SoundRequested is { } cue) PlayCue(cue);
+        }
+        else wheel.Begin(Origin, Direction == Direction.RIGHT);
+        Sync();
+    }
+    protected override void OnPostSpawn() { base.OnPostSpawn(); Sync(); }
+    protected override void OnThink()
+    {
+        base.OnThink();
+        if (Engine.FrameCounter != initializedFrame)
+        {
+            int cx = Engine.Camera.Left.Floor(), cy = Engine.Camera.Top.Floor();
+            if (Charged)
+            {
+                charge.Step(cx, cy, Engine.Entities.OfType<Weapon>().Count(w => w.Shooter == PlayerOwner && !w.MarkedToRemove && (w.Alive || w.Spawning)));
+                if (charge.BurstRequested) Engine.EmitSpinFragments(this);
+            }
+            else
+            {
+                wheel.Step(this, cx, cy, Engine.FrameCounter);
+                if (wheel.SoundRequested is { } cue) PlayCue(cue);
+                UpdateDust();
+            }
+        }
+        Sync(); if (!(Charged ? charge.Alive : wheel.Alive)) Kill();
+    }
+    private void Sync()
+    {
+        Origin = Charged ? charge.Origin : wheel.Origin;
+        Velocity = Charged ? charge.Velocity : wheel.Velocity;
+        if (!Charged) Direction = wheel.FacingRight ? Direction.RIGHT : Direction.LEFT;
+        Damage = (Charged ? charge.CanDamage : wheel.CanDamage) ? BaseDamage : 0;
+        Visible = Charged ? charge.Visible : wheel.Visible;
+        if (!Charged && Engine.FrameCounter == initializedFrame)
+            Visible = (Origin.X - Engine.Camera.Left + 32) >= 0 && (Origin.X - Engine.Camera.Left + 32) < 320 &&
+                (Origin.Y - Engine.Camera.Top + 16) >= 0 && (Origin.Y - Engine.Camera.Top + 16) < 256;
+        SetCurrentAnimationByName("Original", Charged ? charge.Image : wheel.Image);
+        Animating = false; PaletteName = BaseEngine.SpinWheelSheet;
+    }
+    private void PlayCue(byte cue) => Engine.PlayNativeSound(OriginalGame.X2, cue, "Spin Wheel", GetType().FullName);
+    protected override Box GetHitbox() => Charged ? charge.Hitbox : wheel.Hitbox;
+    protected override Box GetCollisionBox() => new(Vector.NULL_VECTOR, (-9, -9), (9, 9));
+    public override bool CanHit(Enemy enemy) => Damage > 0 && X2BusterControl.Intersects(Hitbox, enemy.Hitbox);
+    protected override void OnStartTouch(Entity entity) { if (entity is Enemy enemy && CanHit(enemy)) Hit(enemy); }
+    protected override void OnTouching(Entity entity) { if (entity is Enemy enemy && CanHit(enemy)) Hit(enemy); }
+    protected override void OnHit(Enemy enemy, FixedSingle damage)
+    {
+        base.OnHit(enemy, damage); if (Charged) charge.Hit(); else wheel.Hit();
+    }
+    public override void Reflect() { if (Charged) charge.Hit(); else wheel.Hit(); PlayReflectionSound(); }
+    protected override void DoPhysics() { }
+    byte IX2SpinWheelTerrain.MaterialAt(Vector point) => Material(point);
+    private byte Material(Vector point)
+    {
+        var layout = Engine.World.ForegroundLayout; point += Consts.WORLD_OFFSET;
+        if (point.X < 0 || point.Y < 0 || point.X >= layout.Width || point.Y >= layout.Height) return 0;
+        return (byte)((int)(layout.GetMapFrom(point)?.CollisionData ?? CollisionData.NONE) & 127);
+    }
+    int IX2SpinWheelTerrain.SlopeAccelerationIndex(Vector position, short speed, bool right) => X2SpinWheelControl.SlopeClass(floorMaterial, speed, right);
+    X2SpinWheelContact IX2SpinWheelTerrain.Resolve(Vector requested, Vector velocity, bool falling)
+    {
+        Velocity = velocity;
+        var collider = WorldCollider;
+        Origin += Move(collider, requested - Origin, true, !falling);
+        bool floor = collider.Landed;
+        floorMaterial = Material(Origin + (0, 9));
+        return new(Origin, floor, collider.BlockedLeft || collider.BlockedRight, floorMaterial, requested.Y.Floor());
+    }
+    private void UpdateDust()
+    {
+        if (wheel.GroundEffectRequested && Engine.Entities.Count < Consts.MAX_ENTITIES)
+        {
+            var effect = Engine.Entities.Create<X2SpinWheelDust>(new { Origin = wheel.GroundEffectSpawnOrigin, Direction = Direction, Layer = Layer });
+            effect.Target.Spawn(); dust = effect;
+        }
+        if (dust?.Target is not { } current) return;
+        if (wheel.GroundEffectReleaseRequested) { current.Kill(); dust = null; return; }
+        if (wheel.GroundEffectSyncRequested) current.Origin = wheel.GroundEffectOrigin;
+        current.Direction = wheel.FacingRight ? Direction.RIGHT : Direction.LEFT;
+        current.DrawEnabled = wheel.GroundEffectVisible;
+        if (wheel.GroundEffectAnimationRequested) current.RequestSelector(wheel.GroundEffectAnimation);
+    }
+    protected override void OnDeath() { dust?.Target?.Kill(); dust = null; base.OnDeath(); }
+}
