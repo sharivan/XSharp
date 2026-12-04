@@ -14,7 +14,7 @@ public partial class Player
         Engine.PlayerBuster is MegaManXBusterProfile;
     // Explicit relaxed X1 selection overrides the original clock of X1 arms.
     // X1 arms mixed with another base family retain their reviewed native rules.
-    private bool OriginalX1ChargeRules => Engine.PlayerBuster is not MegaManXBusterProfile { UseOriginalChargeRules: false };
+    internal bool OriginalX1ChargeRules => Engine.PlayerBuster is not MegaManXBusterProfile { UseOriginalChargeRules: false };
     internal OriginalGame? NativeChargeSoundGame => UsesX1Charge ? OriginalGame.X1 : UsesNativeCharge ? NativeChargeGame : null;
     internal X1BusterChargeControl.State X1BusterChargeState => nativeX1Charge?.Snapshot ?? default;
     internal void RestoreX1BusterCharge(X1BusterChargeControl.State state)

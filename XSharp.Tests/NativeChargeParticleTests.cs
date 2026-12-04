@@ -3,12 +3,74 @@ using System.Security.Cryptography;
 using System.Text.Json;
 using XSharp.Engine.Content;
 using XSharp.Engine.Players;
+using XSharp.Gameplay.X1;
 using Xunit;
 
 namespace XSharp.Tests;
 
 public sealed class NativeChargeParticleTests
 {
+    [Theory]
+    [InlineData(false, true)] [InlineData(true, true)]
+    [InlineData(false, false)] [InlineData(true, false)]
+    public void X1LongChargeUsesPinkOnlyForTheReadyArmUpgrade(bool arms, bool originalTiming)
+    {
+        var charge = new X1BusterChargeControl();
+        int stage = 0;
+        for (int update = 0; update < 400; update++)
+        {
+            charge.Step(true, arms, originalTiming: originalTiming);
+            stage = NativeChargeParticles.StageX1(stage, charge.Snapshot, arms, originalTiming);
+            if (!arms) Assert.InRange(stage, 0, 2);
+            if (charge.Snapshot.PaletteLevel == 1) Assert.Equal(3, stage);
+        }
+        Assert.Equal(arms ? 3 : 2, stage);
+        Assert.Equal(arms ? 4 : 8, charge.Step(false, arms, originalTiming: originalTiming).WeaponRequest);
+    }
+
+    [Theory, InlineData(false), InlineData(true)]
+    public void X1ParticleSelectionMatchesTheOriginalArmGateForEveryCountdown(bool arms)
+    {
+        using var receipt = JsonDocument.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory,
+            "Fixtures", "Armor", "player-armor-source.json")));
+        var span = receipt.RootElement.GetProperty("games").GetProperty("X1").GetProperty("ranges")
+            .EnumerateArray().Single(r => r.GetProperty("address").GetString() == "81A1B5");
+        byte[] code = Convert.FromHexString(span.GetProperty("bytes").GetString()!);
+        Assert.Equal(span.GetProperty("sha256").GetString(), Convert.ToHexString(SHA256.HashData(code)));
+        for (int countdown = 0; countdown < 256; countdown++)
+        {
+            int pc = 0xA1D8 - 0xA1B5, a = 0, x = 0, sheet = 0x70, attributes = 4;
+            bool zero = false;
+            for (int budget = 0; pc != 0xA1FF - 0xA1B5 && budget < 24; budget++)
+            {
+                switch (code[pc++])
+                {
+                    case 0xA2: x = code[pc++]; zero = x == 0; break;
+                    case 0xAD:
+                        int address = code[pc++] | code[pc++] << 8;
+                        a = address switch { 0x0BFF => countdown, 0x1F99 => arms ? 2 : 0,
+                            _ => throw new InvalidDataException("Unexpected particle gate read.") };
+                        zero = a == 0; break;
+                    case 0xC9: zero = a == code[pc++]; break;
+                    case 0x89: zero = (a & code[pc++]) == 0; break;
+                    case 0xF0: case 0xD0: case 0x80:
+                        byte branch = code[pc - 1]; int delta = (sbyte)code[pc++];
+                        if (branch == 0x80 || branch == 0xF0 && zero || branch == 0xD0 && !zero) pc += delta;
+                        break;
+                    case 0x86:
+                        Assert.Equal(0x16, code[pc++]); sheet = x; break;
+                    case 0xA9: a = code[pc++]; zero = a == 0; break;
+                    case 0x04:
+                        Assert.Equal(0x10, code[pc++]); zero = (a & attributes) == 0; attributes |= a; break;
+                    default: throw new InvalidDataException("Unexpected particle gate opcode.");
+                }
+            }
+            Assert.Equal(0xA1FF - 0xA1B5, pc);
+            Assert.Equal(sheet - 0x6E, NativeChargeParticles.StageX1(2,
+                new((byte)countdown, 4, 0, 0, 0, false), arms));
+        }
+    }
+
     [Fact]
     public void X1ParticleSheetFollowsItsCountdownWithoutResettingTheImageClock()
     {
@@ -19,7 +81,7 @@ public sealed class NativeChargeParticleTests
         {
             int N(int i) => int.Parse(row[i], CultureInfo.InvariantCulture);
             Assert.Equal(0, N(2));
-            stage = NativeChargeParticles.StageX1(stage, new((byte) N(17), (byte) N(18), 0, 0, 0, false));
+            stage = NativeChargeParticles.StageX1(stage, new((byte) N(17), (byte) N(18), 0, 0, 0, false), arms: true);
             Assert.Equal(N(8) - 110, stage);
             Assert.Equal(N(9) & 127, NativeChargeParticles.Image(age));
             Assert.Equal(stage == 1 ? 0 : stage == 2 ? 2 : 3, N(10) >> 1 & 7);
@@ -28,8 +90,8 @@ public sealed class NativeChargeParticleTests
         }
         Assert.Equal(195, age);
         Assert.Equal(new[] { 1, 2, 3 }, stages.Order().ToArray());
-        Assert.Equal(0, NativeChargeParticles.StageX1(3, default));
-        Assert.Equal(3, NativeChargeParticles.StageX1(3, new(0, 4, 1, 1, 4, true)));
+        Assert.Equal(0, NativeChargeParticles.StageX1(3, default, arms: true));
+        Assert.Equal(3, NativeChargeParticles.StageX1(3, new(0, 4, 1, 1, 4, true), arms: true));
     }
 
     [Fact]

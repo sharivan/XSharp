@@ -1,0 +1,71 @@
+{
+  "schema": 1,
+  "date": "2026-12-04",
+  "source": "player-armor-source.json range81A1B5, instruction gate81A1D8..A1FF",
+  "before": {
+    "command": "X1LongChargeUsesPinkOnlyForTheReadyArmUpgrade",
+    "failed": 3,
+    "passed": 1
+  },
+  "focused": {
+    "passed": 36,
+    "failed": 0,
+    "skipped": 0,
+    "sourceGateCases": 512
+  },
+  "fullEngine": {
+    "passed": 6411,
+    "failed": 0,
+    "skipped": 34
+  },
+  "builds": {
+    "core": true,
+    "demo": true,
+    "sandbox": true,
+    "host": true,
+    "warnings": 0,
+    "errors": 0
+  },
+  "host": [
+    {
+      "x1ChargeAdmission": true,
+      "cases": 4,
+      "normalPelletsAllowCharge": true,
+      "profile": "x1-strict",
+      "semiFullAndArmWaveBlockCharge": true,
+      "blockedUpdates": 138,
+      "coexistenceUpdates": 0,
+      "particleChecks": 630,
+      "unarmoredLongChargeStaysYellow": true,
+      "readyArmChargeUsesPink": true,
+      "resumesWhileHeld": true,
+      "noLateAssets": true,
+      "noRom": true,
+      "muted": true
+    },
+    {
+      "x1ChargeAdmission": true,
+      "cases": 4,
+      "normalPelletsAllowCharge": true,
+      "profile": "x1",
+      "semiFullAndArmWaveBlockCharge": false,
+      "blockedUpdates": 0,
+      "coexistenceUpdates": 138,
+      "particleChecks": 670,
+      "unarmoredLongChargeStaysYellow": true,
+      "readyArmChargeUsesPink": true,
+      "resumesWhileHeld": true,
+      "noLateAssets": true,
+      "noRom": true,
+      "muted": true
+    }
+  ],
+  "binarySha256": {
+    "XSharp/bin/Debug/net9.0/XSharp.dll": "AC6E5672D9A2CF7F26D53B0D998ECF427CCE6E26996BEC0A46121508D0AE87A9",
+    "XSharp.Tests/bin/Debug/net9.0/XSharp.dll": "AC6E5672D9A2CF7F26D53B0D998ECF427CCE6E26996BEC0A46121508D0AE87A9",
+    "XSharpDemo/bin/Debug/net9.0-windows7.0/XSharp.dll": "AC6E5672D9A2CF7F26D53B0D998ECF427CCE6E26996BEC0A46121508D0AE87A9",
+    "XSharp.LevelSandbox/bin/Debug/net9.0-windows7.0/XSharp.dll": "AC6E5672D9A2CF7F26D53B0D998ECF427CCE6E26996BEC0A46121508D0AE87A9",
+    "tests/XSharp.LevelSmoke/bin/Debug/net9.0-windows7.0/XSharp.dll": "AC6E5672D9A2CF7F26D53B0D998ECF427CCE6E26996BEC0A46121508D0AE87A9"
+  },
+  "scope": "Real Direct3D9 Penguin simulation/render updates with muted audio and already-prepared particle art. No new native PPU readback comparison; no broad weapon or armor parity claim."
+}

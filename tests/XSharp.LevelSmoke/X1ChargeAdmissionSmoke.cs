@@ -3,6 +3,7 @@ using System.Text.Json;
 using XSharp.Engine;
 using XSharp.Engine.Content;
 using XSharp.Engine.Entities;
+using XSharp.Engine.Entities.Effects;
 using XSharp.Engine.Entities.Weapons;
 using XSharp.Engine.Games;
 using XSharp.Engine.Players;
@@ -36,9 +37,11 @@ internal static class X1ChargeAdmissionSmoke
         engine.PlayerGodMode = true;
         bool normalCoexistence = false;
         int blockedUpdates = 0, coexistenceUpdates = 0;
+        int particleChecks = 0;
+        var particleStage = typeof(ChargingEffect).GetProperty("NativeParticleStage", flags)!;
         Require(engine.PlayerBuster is MegaManXBusterProfile profile && profile.UseOriginalChargeRules != relaxed,
             "X1 charge fixture selected the wrong profile policy.");
-        foreach (int held in new[] { 40, 110, 200 })
+        foreach (int held in new[] { 40, 110, 400, 200 })
         {
             Clear();
             engine.EquipArmor(ArmorParts.Arms, held == 200 ? new(OriginalGame.X1) : null);
@@ -47,6 +50,18 @@ internal static class X1ChargeAdmissionSmoke
                 Tick(Keys.SHOT);
                 normalCoexistence |= engine.Entities.OfType<BusterLemon>().Any(w => w.Alive && w.Shooter == player) &&
                     State().Phase == 2 && State().Countdown < 180;
+                if (State().Phase == 4)
+                {
+                    var particle = engine.Entities.OfType<ChargingEffect>().SingleOrDefault(effect =>
+                        effect.Charger == player && (effect.Alive || effect.Spawning) && !effect.MarkedToRemove);
+                    Require(particle != null, "Visible X1 charge did not retain its prepared particle actor.");
+                    int stage = (int)particleStage.GetValue(particle)!;
+                    Require(stage is >= 1 and <= 3 && (held == 200 || stage <= 2),
+                        "Unarmored X1 charge selected pink arm-upgrade particles.");
+                    if (State().PaletteLevel == 1)
+                        Require(stage == 3, "X1 arm-upgrade particles lag behind the selected charge clock.");
+                    particleChecks++;
+                }
             }
             Tick(Keys.NONE);
             Require(Locked(), $"X1 charge{held} did not own a charged projectile.");
@@ -77,8 +92,9 @@ internal static class X1ChargeAdmissionSmoke
         Clear();
         Require(normalCoexistence && (relaxed ? coexistenceUpdates > 0 : blockedUpdates > 0), "X1 charge admission fixture missed a normal or charged ownership case.");
         Require(sounds == Cached("precachedSounds") && sheets == Cached("spriteSheets"), "X1 charge loaded late assets.");
-        Console.WriteLine(JsonSerializer.Serialize(new { x1ChargeAdmission = true, cases = 3, normalPelletsAllowCharge = true,
+        Console.WriteLine(JsonSerializer.Serialize(new { x1ChargeAdmission = true, cases = 4, normalPelletsAllowCharge = true,
             profile = engine.PlayerBuster.Name, semiFullAndArmWaveBlockCharge = !relaxed, blockedUpdates, coexistenceUpdates,
+            particleChecks, unarmoredLongChargeStaysYellow = true, readyArmChargeUsesPink = true,
             resumesWhileHeld = true, noLateAssets = true, noRom = engine.ROMPath == null, muted = true }));
         return 0;
     }

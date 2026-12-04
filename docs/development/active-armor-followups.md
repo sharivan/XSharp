@@ -1,5 +1,10 @@
 # Active armor investigation and requested follow-ups
 
+Weapon implementation priorities were updated on2026-12-04: start with X2
+Spin Wheel, Strike Chain, Speed Burner and Crystal Hunter, then the requested
+X3/X1 weapons in [player-weapons.md](player-weapons.md). Electric Spark research
+is deferred after that list. These priorities do not shrink the broader goal.
+
 ## Latest validated capsule and console follow-ups (2026-12-02)
 
 Hyper Chip world integration now uses the hidden inventory/health admission,
@@ -737,3 +742,20 @@ are documented in `../native-music-driver-review.md`. Snapshot intervals can mis
 events and do not establish the shortest audible or sample-exact DSP loop.
 Further size reduction of those compound tracks, original content and the
 remaining broad goal requirements stay open. No remote push was performed.
+
+### X1 long-charge particle regression (2026-12-04)
+
+Unarmored X1 no longer selects pink particles when the ordinary charge reaches
+countdown01. The original particle actor's armor02 gate is passed from the real
+player, while the relaxed X1 policy now advances its particle tiers at its own
+readiness thresholds. The existing source trace is preserved; source instruction
+checks cover512 countdown/armor combinations. Both400-update unarmored holds
+and ready arm-upgrade presentation pass through the real Player/effect path.
+
+All36 focused and6,411 full engine cases pass with34 existing skips. Two muted
+Direct3D9 Penguin cases validate1,300 particle updates across strict/relaxed
+clocks, shot release/admission and unchanged caches. Core/Demo/Sandbox/smoke
+builds are clean and their engine hashes match the tested unit copy. No assets
+or save format changed. See `../parity/x1-unarmored-charge-particles.md` and its
+validation receipt. The requested weapon order above is retained; Spin Wheel
+is next, while Electric Spark remains deferred. The broad goal remains active.

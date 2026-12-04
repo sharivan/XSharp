@@ -121,7 +121,8 @@ public class ChargingEffect : SpriteEffect
     {
         if (NativeGame is not { } game)
             return;
-        NativeParticleStage = game == OriginalGame.X1 ? NativeChargeParticles.StageX1(NativeParticleStage, Charger.X1BusterChargeState)
+        NativeParticleStage = game == OriginalGame.X1 ? NativeChargeParticles.StageX1(NativeParticleStage, Charger.X1BusterChargeState,
+            Charger.HasX1ArmUpgrade, Charger.OriginalX1ChargeRules)
             : NativeChargeParticles.Stage(game, NativeParticleStage, Charger.NativeBusterChargeState);
         PaletteName = null; // The source sprites carry their own RGBA palettes.
         Animating = false; // Native presentation reads simulation age, never the render clock.

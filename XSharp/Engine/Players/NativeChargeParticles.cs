@@ -17,13 +17,17 @@ internal static class NativeChargeParticles
 
     /// <summary>X1 $81:A1D8..A1FD tests the post-player countdown:50 selects
     /// sheet70/palette2,01 with arms selects71/palette3. The image clock is retained.</summary>
-    internal static int StageX1(int previous, X1BusterChargeControl.State charge)
+    internal static int StageX1(int previous, X1BusterChargeControl.State charge, bool arms, bool originalTiming = true)
     {
         if (previous is < 0 or > 3)
             throw new ArgumentOutOfRangeException(nameof(previous));
         if (charge.Phase < 4)
             return 0;
-        int desired = charge.Countdown == 1 ? 3 : charge.Countdown == 0x50 ? 2 : 1;
+        // $81:A1E1 tests armor bit02 before selecting sheet71. An ordinary
+        // charge also reaches countdown01, but must retain yellow sheet70.
+        // The relaxed profile moves the same readiness thresholds to64/27 hex.
+        int desired = arms && charge.Countdown == (originalTiming ? 1 : 39) ? 3 :
+            charge.Countdown == (originalTiming ? 0x50 : 100) ? 2 : 1;
         return System.Math.Max(previous, desired);
     }
 
