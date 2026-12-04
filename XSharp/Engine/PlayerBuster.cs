@@ -1,6 +1,7 @@
 using System;
 using XSharp.Engine.Content;
 using XSharp.Engine.Players;
+using XSharp.Engine.Sound;
 
 namespace XSharp.Engine;
 
@@ -8,8 +9,13 @@ public abstract partial class BaseEngine
 {
     internal void StartNativeChargeSound(OriginalGame game)
     {
-        if (!PlayNativeSound(game, game == OriginalGame.X1 ? (byte) 3 : (byte) 2, "Buster charge", "Player", channelIndex: 2) && WaveStreamUtil != null)
-            PlaySound(2, "X Charge", 3.350, 1.585);
+        long previous = BusterChargeChannel?.PlaybackRevision ?? -1;
+        if (!PlayNativeSoundRequest(new NativeSoundRequest(game, game == OriginalGame.X1 ? (byte)3 : (byte)2,
+            "Buster charge", "Common", "Player", FrameCounter)
+            { ChannelIndex = 2, CueGain = (float)Console.Variables["snd_buster_charge_volume"].Float }) && WaveStreamUtil != null)
+            StartLegacyBusterChargeSound();
+        if (BusterChargeChannel is { } channel && channel.PlaybackRevision != previous)
+            BindBusterChargeSound();
     }
 
     internal void StopNativeChargeSound(OriginalGame game)
@@ -17,6 +23,7 @@ public abstract partial class BaseEngine
         StopNativeSound(2, game, game == OriginalGame.X1 ? (byte) 3 : (byte) 2);
         if (WaveStreamUtil != null)
             StopSound(2, "X Charge");
+        RefreshBusterChargeSoundGain();
     }
 
     /// <summary>Choose before loading a level; shots never load assets or change profile in flight.</summary>

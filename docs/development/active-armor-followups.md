@@ -759,3 +759,26 @@ builds are clean and their engine hashes match the tested unit copy. No assets
 or save format changed. See `../parity/x1-unarmored-charge-particles.md` and its
 validation receipt. The requested weapon order above is retained; Spin Wheel
 is next, while Electric Spark remains deferred. The broad goal remains active.
+
+### Buster charge listening-comfort controls (2026-12-04)
+
+The initial charge cue defaults to50% of its previous mix level independently of
+the maximum-charge fade. Four archived convars and the Sound settings page offer
+initial gain, keep/quieter/silent behavior, final relative gain and fade duration.
+Defaults fade to25% of the lower charge level over0.5 seconds. Readiness follows
+the current buster/arms maximum, without changing gameplay charge or RNG.
+
+A per-playback modifier is applied before the first device buffer and after
+source normalization/clamping. Source/revision ownership prevents attenuation
+from leaking to replacement cues. A portable envelope retains its age through
+the optional `xsharp-buster-charge-audio:v1` save/demo extension; older active
+charge snapshots apply current preferences with a fresh fade and no audio restart.
+The legacy path now stops its owned cue on release instead of waiting for visual
+particle retirement. Existing pause cancellation remains in force.
+
+All6,420 engine and107 audio tests pass (34/7 existing skips). Eight muted D3D9
+cases pass three modes, live changes,45-update full-state and45-update BK2
+continuations, release/replacement and unchanged caches. The X2 pause regression
+also passes. Core/Demo/Sandbox/host builds are clean and their engine/backend
+hashes match tested copies. No audio assets changed. See `../buster-charge-audio.md`
+and its validation receipt. The broad goal and requested weapon order remain active.

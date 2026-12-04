@@ -76,6 +76,10 @@ public abstract partial class BaseEngine
             "Use the original pause panel composition instead of responsive reflow.", ConVarType.Boolean, ConFlags.Archive,
             set: text => pauseLayoutOverride = B(text) ? XSharp.Engine.Menus.NativePauseLayoutMode.Original : XSharp.Engine.Menus.NativePauseLayoutMode.Responsive);
         Var("snd_mute", "0", "Mute physical output without stopping playback.", ConVarType.Boolean, ConFlags.Archive);
+        Var("snd_buster_charge_volume", "0.5", "Buster charging cue gain;1 restores its original mix level.", ConVarType.Float, ConFlags.Archive, min: 0, max: 1);
+        Var("snd_buster_charge_full_mode", "1", "Maximum-charge audio:0 keep volume,1 fade quieter,2 fade silent.", ConVarType.Integer, ConFlags.Archive, min: 0, max: 2);
+        Var("snd_buster_charge_full_volume", "0.25", "Remaining fraction of charge volume after the maximum-charge fade (mode1).", ConVarType.Float, ConFlags.Archive, min: 0, max: 1);
+        Var("snd_buster_charge_fade_time", "0.5", "Maximum-charge fade duration in seconds (0..10);0 is immediate.", ConVarType.Float, ConFlags.Archive, min: 0, max: 10);
         Var("host_frame", "0", "Current simulation frame.", ConVarType.Integer, ConFlags.ReadOnly, () => FrameCounter.ToString(CultureInfo.InvariantCulture));
         Var("mapname", "", "Current level asset ID.", ConVarType.String, ConFlags.ReadOnly, () => CurrentLevelDefinition?.Id ?? "");
         Var("player_max_health", "0", "Maximum HP override (1..255); 0 restores heart-tank progression. Raising a full player's capacity also fills HP.",
@@ -394,6 +398,7 @@ public abstract partial class BaseEngine
                 channel.MasterVolume = (float) Console.Variables["volume"].Float;
                 channel.ConsoleMuted = Console.Variables["snd_mute"].Bool;
             }
+        RefreshBusterChargeSoundGain();
         // Deliver old-format delayed console events loaded from a previous snapshot.
         foreach (var call in delayedConsoleInputs.Where(c => c.Frame <= FrameCounter).ToArray())
         {

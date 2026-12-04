@@ -70,6 +70,15 @@ internal static class Program
             Action<BaseEngine> configure = host =>
             {
                 host.ConsoleAutoConfig = false;
+                if (args.FirstOrDefault(a => a.StartsWith("--charge-audio-profile=")) is { } chargeProfile)
+                {
+                    string name = chargeProfile[23..];
+                    host.PlayerProfile = XSharp.Engine.Players.PlayerProfile.FromName(name);
+                    host.PlayerBuster = XSharp.Engine.Players.BusterProfile.FromName(name);
+                    if (args.Contains("--charge-audio-arms"))
+                        host.EquipArmor(ArmorParts.Arms, new(name.StartsWith("x1") ? OriginalGame.X1 :
+                            name == "x2" ? OriginalGame.X2 : OriginalGame.X3));
+                }
                 if (args.FirstOrDefault(a => a.StartsWith("--settings-profile=")) is { } settingsProfile)
                     host.PlayerProfile = XSharp.Engine.Players.PlayerProfile.FromName(settingsProfile[19..]);
                 if (args.Contains("--sandbox-profile-switch"))
@@ -174,6 +183,8 @@ internal static class Program
             if (args.Contains("--x1-charge-admission"))
                 return X1ChargeAdmissionSmoke.Run(engine, keys => ((ScriptedLevelEngine)engine).Input = keys,
                     args.Contains("--x1-relaxed-charge"));
+            if (args.Any(a => a.StartsWith("--charge-audio-profile=")))
+                return BusterChargeAudioSmoke.Run(engine, keys => ((ScriptedLevelEngine)engine).Input = keys);
             if (args.Contains("--sigma-fortress-collision"))
                 return SigmaFortressCollisionSmoke.Run(engine, keys => ((ScriptedLevelEngine)engine).Input = keys, file,
                     args.Contains("--sigma-cycle-levels"), args.Contains("--sigma-force-gc"));

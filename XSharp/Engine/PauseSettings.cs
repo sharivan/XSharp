@@ -94,6 +94,11 @@ public abstract partial class BaseEngine
             case 3:
                 if (selection == 0) Console.Variables["volume"].Set((System.Math.Clamp(Console.Variables["volume"].Float + change * .05, 0, 1)).ToString(System.Globalization.CultureInfo.InvariantCulture));
                 else if (selection == 1) ToggleSettingsVariable("snd_mute");
+                else if (selection == 2) AdjustSoundSetting("snd_buster_charge_volume", change * .05, 1);
+                else if (selection == 3)
+                    Console.Variables["snd_buster_charge_full_mode"].Set(((Console.Variables["snd_buster_charge_full_mode"].Int + change + 3) % 3).ToString(System.Globalization.CultureInfo.InvariantCulture));
+                else if (selection == 4) AdjustSoundSetting("snd_buster_charge_full_volume", change * .05, 1);
+                else if (selection == 5) AdjustSoundSetting("snd_buster_charge_fade_time", change * .1, 10);
                 else if (accept) { hud.Section = 0; hud.Selection = 0; }
                 break;
             case 4: // Keyboard
@@ -124,6 +129,9 @@ public abstract partial class BaseEngine
         return true;
     }
     private void ToggleSettingsVariable(string name) => Console.Variables[name].Set(Console.Variables[name].Bool ? "0" : "1");
+    private void AdjustSoundSetting(string name, double change, double maximum)
+        => Console.Variables[name].Set(System.Math.Clamp(Console.Variables[name].Float + change, 0, maximum)
+            .ToString(System.Globalization.CultureInfo.InvariantCulture));
     private static void BeginSettingsCapture(PauseSettingsHUD hud, int action, bool gamepad)
     {
         hud.CaptureAction = action; hud.CaptureGamepad = gamepad;
@@ -165,7 +173,11 @@ public abstract partial class BaseEngine
         1 => ["Keyboard", "Controller", "Back"],
         2 => [$"Filtering: {(Console.Variables["r_filter_linear"].Bool ? "Linear" : "Nearest")}",
             $"Pause layout: {(Console.Variables["r_pause_original"].Bool ? "Original" : "Responsive")}", "Back"],
-        3 => [$"Master volume: {Console.Variables["volume"].Float:P0}", $"Mute: {(Console.Variables["snd_mute"].Bool ? "On" : "Off")}", "Back"],
+        3 => [$"Master volume: {Console.Variables["volume"].Float:P0}", $"Mute: {(Console.Variables["snd_mute"].Bool ? "On" : "Off")}",
+            $"Charge volume: {Console.Variables["snd_buster_charge_volume"].Float:P0}",
+            "Full charge: " + new[] { "Keep volume", "Fade quieter", "Fade silent" }[Console.Variables["snd_buster_charge_full_mode"].Int],
+            $"Full charge gain: {Console.Variables["snd_buster_charge_full_volume"].Float:P0}",
+            $"Charge fade: {Console.Variables["snd_buster_charge_fade_time"].Float:F1}s", "Back"],
         4 => KeyboardActions.Select(a => a.Label + ": " + (string.Join(",", Console.Bindings.Where(b => !IsGamepadKey(b.Key) && b.Value == "+" + a.Command).Select(b => b.Key)) is { Length: > 0 } text ? text : "Unbound")).Append("Back").ToArray(),
         5 => GamepadActions.Select(a => a.Label + ": " + CurrentGamepadLayout.ButtonLabel(GamepadButton(a.Action, CurrentGamepadLayout.Button(a.Action))))
             .Concat(new[] { "Auto setup: " + (Console.Variables["joy_autoconfig"].Bool ? "On" : "Off"),

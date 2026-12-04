@@ -18,6 +18,21 @@ public class NAudioSoundChannel : SoundChannel
     private bool consoleMuted;
     private float masterVolume = 1;
     private float transitionGain = 1;
+    private float cueGain = 1;
+    public override float CueGain
+    {
+        get { lock (playbackControl) return cueGain; }
+        set
+        {
+            if (!float.IsFinite(value) || value is < 0 or > 1)
+                throw new ArgumentOutOfRangeException(nameof(value));
+            lock (playbackControl)
+            {
+                cueGain = value;
+                if (volumeProvider != null) volumeProvider.Volume = EffectiveVolume(volume);
+            }
+        }
+    }
     public override float TransitionGain
     {
         get
@@ -157,7 +172,9 @@ public class NAudioSoundChannel : SoundChannel
 
     private float EffectiveVolume(float baseVolume)
     {
-        return muted || consoleMuted ? 0 : System.Math.Clamp(baseVolume * playbackGain * masterVolume * transitionGain, 0, 1);
+        // Cue attenuation follows the existing normalized/clamped mix so50%
+        // remains a real reduction even for a source amplified above unity.
+        return muted || consoleMuted ? 0 : System.Math.Clamp(baseVolume * playbackGain * masterVolume * transitionGain, 0, 1) * cueGain;
     }
 
     public NAudioSoundChannel(float volume = 1) : this(() => new WaveOutEvent(), volume) { }

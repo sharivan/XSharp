@@ -44,6 +44,10 @@ public abstract class SoundChannel : IDisposable, ISerializable
     public virtual float MasterVolume { get; set; } = 1;
     /// <summary>Presentation-only transition gain, independent of user/channel volume and source gain.</summary>
     public virtual float TransitionGain { get; set; } = 1;
+    /// <summary>Per-playback presentation gain. Replaced cues always start at1;
+    /// category/user/transition gains remain independent.</summary>
+    public virtual float CueGain { get; set; } = 1;
+    public long PlaybackRevision { get; private set; }
     public virtual bool ConsoleMuted
     {
         get; set;
@@ -82,7 +86,14 @@ public abstract class SoundChannel : IDisposable, ISerializable
     protected abstract void Play();
 
     public void Play(PrecachedSound sound, double stopTime, double loopTime, bool ignoreUpdatesUntilPlayed = false)
+        => PlayWithCueGain(sound, 1, stopTime, loopTime, ignoreUpdatesUntilPlayed);
+
+    /// <summary>Apply an initial per-cue gain before the first device buffer.
+    /// Existing Play overloads retain their ABI and reset this modifier to1.</summary>
+    public void PlayWithCueGain(PrecachedSound sound, float gain, double stopTime = -1,
+        double loopTime = -1, bool ignoreUpdatesUntilPlayed = false)
     {
+        if (!float.IsFinite(gain) || gain is < 0 or > 1) throw new ArgumentOutOfRangeException(nameof(gain));
         lock (playbackControl)
         {
             if (Stream.Playing && Stream.IgnoreUpdatesUntilPlayed)
@@ -90,6 +101,8 @@ public abstract class SoundChannel : IDisposable, ISerializable
 
             // Stop the device before changing the provider's source or format.
             StopPlayer();
+            PlaybackRevision++;
+            CueGain = gain;
             PlaybackGain = BaseEngine.Engine?.GetSoundPlaybackGain(sound.RelativePath) ?? 1;
             if (stopTime < 0 && loopTime < 0 && sound.Metadata != null)
             {
@@ -166,6 +179,8 @@ public abstract class SoundChannel : IDisposable, ISerializable
         {
             StopPlayer();
             Stream.Deserialize(serializer);
+            PlaybackRevision++;
+            CueGain = 1;
             PlaybackGain = BaseEngine.Engine?.GetSoundPlaybackGain(Stream.Source?.RelativePath) ?? 1;
             Volume = serializer.ReadFloat();
             SavedVolume = serializer.ReadFloat();

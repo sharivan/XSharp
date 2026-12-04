@@ -2297,6 +2297,7 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
         //Scene audio commands/owner retirement may change during actor updates.
         //Refresh presentation gain without advancing either audio clock twice.
         ApplyNativePauseMusicGain();
+        AdvanceBusterChargeSound();
         if (changeLevel)
         {
             changeLevel = false;
@@ -3944,7 +3945,7 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
         BossIntroducing = serializer.ReadBool();
 
         string stageLayoutsState = null;
-        string consoleState = null, outputState = null, pauseMenuState = null, armorRuntimeState = null, busterRuntimeState = null, busterTrailState = null, techniqueRuntimeState = null;
+        string consoleState = null, outputState = null, pauseMenuState = null, armorRuntimeState = null, busterRuntimeState = null, busterTrailState = null, techniqueRuntimeState = null, chargeAudioState = null;
         int restoredSceneBrightness = 15;
         while (reader.BaseStream.CanSeek && reader.BaseStream.Position < reader.BaseStream.Length)
         {
@@ -3959,6 +3960,8 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
                 busterRuntimeState = payload;
             else if (extension == "xsharp-player-techniques:v1")
                 techniqueRuntimeState = payload;
+            else if (extension == "xsharp-buster-charge-audio:v1")
+                chargeAudioState = payload;
             else if (extension == "xsharp-buster-trails:v1")
                 busterTrailState = payload;
             else if (extension == "xsharp-outputs:v1")
@@ -3975,6 +3978,7 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
         serializer.Resolve();
         RestorePlayerArmorRuntime(armorRuntimeState);
         RestorePlayerBusterRuntime(busterRuntimeState);
+        RestoreBusterChargeSoundRuntime(chargeAudioState);
         RestorePlayerTechniqueRuntime(techniqueRuntimeState);
         RestoreNativeBusterTrails(busterTrailState);
         SceneBrightness = restoredSceneBrightness;
@@ -4238,6 +4242,11 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
         {
             serializer.WriteString("xsharp-player-buster:v1", false);
             serializer.WriteString(busterRuntimeState, false);
+        }
+        if (CaptureBusterChargeSoundRuntime() is { } chargeAudioState)
+        {
+            serializer.WriteString("xsharp-buster-charge-audio:v1", false);
+            serializer.WriteString(chargeAudioState, false);
         }
         if (CapturePlayerTechniqueRuntime() is { } techniqueRuntimeState)
         {

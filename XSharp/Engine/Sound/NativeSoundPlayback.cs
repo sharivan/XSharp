@@ -19,6 +19,7 @@ public sealed record NativeSoundRequest(OriginalGame Game, byte Command, string 
     /// <summary>Repeat a sustained cue until its owner stops it. Native manifest
     /// loop points take precedence; otherwise repeat the prepared clip.</summary>
     public bool Loop { get; init; }
+    public float CueGain { get; init; } = 1;
 }
 
 /// <summary>Prepares extracted banks while loading; playback performs no asset IO or decoding.</summary>
@@ -172,7 +173,7 @@ internal sealed class NativeSoundPlayback(BaseEngine engine)
         }
         if (chosen < 0 || engine.GetSoundChannelByIndex(chosen) == null)
             return false;
-        engine.PlayNativePreparedSound(chosen, name, request.Loop);
+        engine.PlayNativePreparedSound(chosen, name, request.Loop, request.CueGain);
         channelAges[chosen] = ++age;
         lastCommands[key] = request.Frame;
         return true;

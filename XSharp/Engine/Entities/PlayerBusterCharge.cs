@@ -5,6 +5,13 @@ namespace XSharp.Engine.Entities;
 
 public partial class Player
 {
+    internal bool BusterChargeSoundActive => charging || Engine.NativeHyperChargeSelected && HyperChargeActive;
+    /// <summary>Maximum tier available to the equipped arms, not an intermediate
+    /// charged shot. Presentation policies must not change native charge state.</summary>
+    internal bool BusterChargeAtMaximum => Engine.NativeHyperChargeSelected ? HyperChargeActive :
+        UsesX1Charge ? charging && X1BusterChargeState.PaletteLevel == (HasX1ArmUpgrade ? 1 : 2) :
+        UsesNativeCharge ? charging && NativeBusterChargeState.Phase >= (HasNativeArmUpgrade ? 10 : 6) :
+        charging && chargingFrameCounter >= Engine.PlayerBuster.FullChargeFrames;
     [XSharp.Serialization.NotSerializable]
     private SnesBusterChargeControl nativeChargeControl;
     private SnesBusterChargeControl NativeCharge => nativeChargeControl?.Game == NativeChargeGame ? nativeChargeControl :

@@ -62,17 +62,26 @@ public abstract partial class BaseEngine
             throw new ArgumentOutOfRangeException(nameof(channelIndex));
         var request = new NativeSoundRequest(game, command, action, context, source, FrameCounter, deduplicate)
             { ChannelIndex = channelIndex, Loop = loop };
+        return PlayNativeSoundRequest(request);
+    }
+    private bool PlayNativeSoundRequest(NativeSoundRequest request)
+    {
+        if (!float.IsFinite(request.CueGain) || request.CueGain is < 0 or > 1)
+            throw new ArgumentOutOfRangeException(nameof(request));
         NativeSoundRequested?.Invoke(request);
         if (WaveStreamUtil == null || soundChannels == null || soundChannels.Count < 8)
             return false;
         return nativeSoundPlayback?.Play(request) == true;
     }
 
-    internal void PlayNativePreparedSound(int channel, string name, bool repeat)
+    internal void PlayNativePreparedSound(int channel, string name, bool repeat, float cueGain = 1)
     {
+        if (!Consts.ENABLE_OST && channel == 3) return;
         var sound = precachedSounds[precachedSoundsByName[name]];
-        if (repeat && sound.Metadata?.Loop == null) PlaySound(channel, name, loopTime: 0);
-        else PlaySound(channel, name); // Preserve precise native manifest coordinates.
+        var target = GetSoundChannelByIndex(channel);
+        target.PlayWithCueGain(sound, cueGain,
+            loopTime: repeat && sound.Metadata?.Loop == null ? 0 : -1);
+        target.RestoreVolume();
     }
 
     /// <summary>Interrupts the matching native source and its queued device tail on a host-owned

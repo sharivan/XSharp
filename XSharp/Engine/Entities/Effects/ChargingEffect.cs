@@ -199,7 +199,7 @@ public class ChargingEffect : SpriteEffect
         bool native = SoundGame.HasValue;
         if (!soundPlayed && !native)
         {
-            Engine.PlaySound(2, "X Charge", 3.350, 1.585);
+            Engine.StartLegacyBusterChargeSound();
             soundPlayed = true;
         }
 

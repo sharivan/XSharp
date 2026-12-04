@@ -1,0 +1,242 @@
+{
+  "schema": 1,
+  "date": "2026-12-04",
+  "defaults": {
+    "volume": 0.5,
+    "fullMode": 1,
+    "fullVolumeFraction": 0.25,
+    "fadeSeconds": 0.5
+  },
+  "engineTests": {
+    "passed": 6420,
+    "failed": 0,
+    "skipped": 34
+  },
+  "audioTests": {
+    "passed": 107,
+    "failed": 0,
+    "skipped": 7
+  },
+  "builds": {
+    "core": true,
+    "demo": true,
+    "sandbox": true,
+    "host": true,
+    "warnings": 0,
+    "errors": 0
+  },
+  "hostCases": [
+    {
+      "case": "x1-strict-base",
+      "result": {
+        "busterChargeAudio": true,
+        "profile": "x1-strict",
+        "heldUntilMaximum": 101,
+        "fullStateUpdates": 45,
+        "bk2Updates": 45,
+        "noLateAssets": true,
+        "muted": true,
+        "noRom": true,
+        "modes": 3,
+        "replacementUnaffected": true
+      }
+    },
+    {
+      "case": "x1-strict-arms",
+      "result": {
+        "busterChargeAudio": true,
+        "profile": "x1-strict",
+        "heldUntilMaximum": 179,
+        "fullStateUpdates": 45,
+        "bk2Updates": 45,
+        "noLateAssets": true,
+        "muted": true,
+        "noRom": true,
+        "modes": 3,
+        "replacementUnaffected": true
+      }
+    },
+    {
+      "case": "x1-base",
+      "result": {
+        "busterChargeAudio": true,
+        "profile": "x1",
+        "heldUntilMaximum": 81,
+        "fullStateUpdates": 45,
+        "bk2Updates": 45,
+        "noLateAssets": true,
+        "muted": true,
+        "noRom": true,
+        "modes": 3,
+        "replacementUnaffected": true
+      }
+    },
+    {
+      "case": "x2-base",
+      "result": {
+        "busterChargeAudio": true,
+        "profile": "x2",
+        "heldUntilMaximum": 77,
+        "fullStateUpdates": 45,
+        "bk2Updates": 45,
+        "noLateAssets": true,
+        "muted": true,
+        "noRom": true,
+        "modes": 3,
+        "replacementUnaffected": true
+      }
+    },
+    {
+      "case": "x2-arms",
+      "result": {
+        "busterChargeAudio": true,
+        "profile": "x2",
+        "heldUntilMaximum": 201,
+        "fullStateUpdates": 45,
+        "bk2Updates": 45,
+        "noLateAssets": true,
+        "muted": true,
+        "noRom": true,
+        "modes": 3,
+        "replacementUnaffected": true
+      }
+    },
+    {
+      "case": "x3-base",
+      "result": {
+        "busterChargeAudio": true,
+        "profile": "x3",
+        "heldUntilMaximum": 81,
+        "fullStateUpdates": 45,
+        "bk2Updates": 45,
+        "noLateAssets": true,
+        "muted": true,
+        "noRom": true,
+        "modes": 3,
+        "replacementUnaffected": true
+      }
+    },
+    {
+      "case": "x3-arms",
+      "result": {
+        "busterChargeAudio": true,
+        "profile": "x3",
+        "heldUntilMaximum": 201,
+        "fullStateUpdates": 45,
+        "bk2Updates": 45,
+        "noLateAssets": true,
+        "muted": true,
+        "noRom": true,
+        "modes": 3,
+        "replacementUnaffected": true
+      }
+    },
+    {
+      "case": "custom-base",
+      "result": {
+        "busterChargeAudio": true,
+        "profile": "custom",
+        "heldUntilMaximum": 77,
+        "fullStateUpdates": 45,
+        "bk2Updates": 45,
+        "noLateAssets": true,
+        "muted": true,
+        "noRom": true,
+        "modes": 3,
+        "replacementUnaffected": true
+      }
+    }
+  ],
+  "pauseRegression": {
+    "nativePauseActionRegression": true,
+    "game": "X2",
+    "chargeCancelled": true,
+    "deviceTailDiscarded": true,
+    "loopNotResumed": true,
+    "explicitChargeRestart": true,
+    "musicPreserved": true,
+    "cases": [
+      {
+        "action": "JUMP",
+        "late": false,
+        "accepted": false,
+        "gate": 42,
+        "resume": 51,
+        "state": "STAND"
+      },
+      {
+        "action": "JUMP",
+        "late": true,
+        "accepted": true,
+        "gate": 42,
+        "resume": 51,
+        "state": "JUMP"
+      },
+      {
+        "action": "DASH",
+        "late": false,
+        "accepted": false,
+        "gate": 42,
+        "resume": 51,
+        "state": "STAND"
+      },
+      {
+        "action": "DASH",
+        "late": true,
+        "accepted": true,
+        "gate": 42,
+        "resume": 51,
+        "state": "PRE_DASH"
+      },
+      {
+        "action": "SHOT",
+        "late": false,
+        "accepted": false,
+        "gate": 42,
+        "resume": 51,
+        "state": "STAND"
+      },
+      {
+        "action": "SHOT",
+        "late": true,
+        "accepted": true,
+        "gate": 42,
+        "resume": 51,
+        "state": "STAND"
+      },
+      {
+        "action": "START",
+        "late": false,
+        "accepted": false,
+        "gate": 42,
+        "resume": 51,
+        "state": "STAND"
+      },
+      {
+        "action": "START",
+        "late": true,
+        "accepted": true,
+        "gate": 42,
+        "resume": 51,
+        "state": "STAND"
+      }
+    ],
+    "muted": true
+  },
+  "engineSha256": {
+    "XSharp/bin/Debug/net9.0/XSharp.dll": "955BF0095D4511CA1633001F28C998A163C9B8916B2DE5EA84ACAD39485154BD",
+    "XSharp.Tests/bin/Debug/net9.0/XSharp.dll": "955BF0095D4511CA1633001F28C998A163C9B8916B2DE5EA84ACAD39485154BD",
+    "XSharp.Audio.Tests/bin/Debug/net9.0-windows7.0/XSharp.dll": "955BF0095D4511CA1633001F28C998A163C9B8916B2DE5EA84ACAD39485154BD",
+    "XSharpDemo/bin/Debug/net9.0-windows7.0/XSharp.dll": "955BF0095D4511CA1633001F28C998A163C9B8916B2DE5EA84ACAD39485154BD",
+    "XSharp.LevelSandbox/bin/Debug/net9.0-windows7.0/XSharp.dll": "955BF0095D4511CA1633001F28C998A163C9B8916B2DE5EA84ACAD39485154BD",
+    "tests/XSharp.LevelSmoke/bin/Debug/net9.0-windows7.0/XSharp.dll": "955BF0095D4511CA1633001F28C998A163C9B8916B2DE5EA84ACAD39485154BD"
+  },
+  "backendSha256": {
+    "XSharp.Audio.NAudio/bin/Debug/net9.0-windows7.0/XSharp.Audio.NAudio.dll": "20A68A60E85AA1EACC1F628C6F8CD7E0ED67856ABE3CD90B122ED954B53C0C58",
+    "XSharp.Audio.Tests/bin/Debug/net9.0-windows7.0/XSharp.Audio.NAudio.dll": "20A68A60E85AA1EACC1F628C6F8CD7E0ED67856ABE3CD90B122ED954B53C0C58",
+    "XSharpDemo/bin/Debug/net9.0-windows7.0/XSharp.Audio.NAudio.dll": "20A68A60E85AA1EACC1F628C6F8CD7E0ED67856ABE3CD90B122ED954B53C0C58",
+    "XSharp.LevelSandbox/bin/Debug/net9.0-windows7.0/XSharp.Audio.NAudio.dll": "20A68A60E85AA1EACC1F628C6F8CD7E0ED67856ABE3CD90B122ED954B53C0C58",
+    "tests/XSharp.LevelSmoke/bin/Debug/net9.0-windows7.0/XSharp.Audio.NAudio.dll": "20A68A60E85AA1EACC1F628C6F8CD7E0ED67856ABE3CD90B122ED954B53C0C58"
+  },
+  "scope": "Configurable software cue attenuation, native/legacy readiness and muted production D3D9 snapshot/movie continuations. No new native amplitude/waveform or subjective loudness equivalence claim. Full active goal remains open."
+}

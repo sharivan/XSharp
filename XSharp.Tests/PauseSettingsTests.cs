@@ -12,6 +12,32 @@ public partial class LadderGapPhysicsTests
     private void SettingsCall(string method, params object[] values) => typeof(BaseEngine)
         .GetMethod(method, BindingFlags.NonPublic | BindingFlags.Instance)!.Invoke(engine, values);
     [Theory]
+    [InlineData("x1")] [InlineData("x2")] [InlineData("x3")] [InlineData("custom")]
+    public void ChargeAudioSettingsUsePersistentConvarsAndTheSoundPage(string profile)
+    {
+        PrepareMenuHost(); engine.ConsoleAutoConfig = false;
+        engine.PauseMenu = PauseMenuProfile.FromName(profile);
+        SettingsCall("PrecachePauseSettings"); Set("paused", true);
+        var layout = engine.Stage.GetMenuLayout("pause.settings"); layout.Active = true; layout.Advance(Keys.NONE);
+        var hud = layout.Elements.OfType<PauseSettingsHUD>().Single();
+        hud.Open = true; hud.Slide = 115; hud.Section = 3;
+        hud.Selection = 2; SettingsCall("UpdatePauseSettings", Keys.LEFT);
+        Assert.Equal(.45, engine.Console.Variables["snd_buster_charge_volume"].Float, 5);
+        hud.Selection = 3; SettingsCall("UpdatePauseSettings", Keys.RIGHT);
+        Assert.Equal(2, engine.Console.Variables["snd_buster_charge_full_mode"].Int);
+        SettingsCall("UpdatePauseSettings", Keys.RIGHT);
+        Assert.Equal(0, engine.Console.Variables["snd_buster_charge_full_mode"].Int);
+        hud.Selection = 4; SettingsCall("UpdatePauseSettings", Keys.RIGHT);
+        Assert.Equal(.30, engine.Console.Variables["snd_buster_charge_full_volume"].Float, 5);
+        hud.Selection = 5; SettingsCall("UpdatePauseSettings", Keys.LEFT);
+        Assert.Equal(.4, engine.Console.Variables["snd_buster_charge_fade_time"].Float, 5);
+        foreach (string name in new[] { "snd_buster_charge_volume", "snd_buster_charge_full_mode",
+            "snd_buster_charge_full_volume", "snd_buster_charge_fade_time" })
+            Assert.Contains(name, engine.Console.ExportConfig());
+        hud.Selection = 6; SettingsCall("UpdatePauseSettings", Keys.SHOT);
+        Assert.Equal(0, hud.Section);
+    }
+    [Theory]
     [InlineData("x1")][InlineData("x2")][InlineData("x3")][InlineData("custom")]
     public void SettingsArePrecachedHudEntitiesWithIsolatedSlidingNavigationAndWorkingAudioControls(string profile)
     {
