@@ -77,3 +77,20 @@ and source-revision-scoped floor patch adapter. Research:
 flame-pillar-source.json. Native warning/debris/RNG/campaign/combat services are
 not complete. The actual imported Mammoth event passed cue ages48/269, both floor
 patches and 30 restored engine frames; this is not emulator parity certification.
+
+## Batton receiver damage correction
+
+X1 `$87:A13C` initializes both variants with2 HP. Bone initializes row1 at
+`$87:A132`; M-501 switches from its closed protection to row1 at`$87:A1D4`.
+The receiver lookup at`$84:9E10` uses the data-bank86 table, not bank84.
+`$86:EF39` contains offset0046, resolving to`$86:EF7D`: normal lemon2,
+semi-charge4, upgraded shot6, ordinary full-charge5, dash lemon4. This lets an
+ordinary X1 lemon defeat an exposed Batton in one hit. The previous generic
+fallback1 incorrectly needed two. Closed invulnerability, zero-damage attacks,
+custom attacks and other enemies retain their policies.
+
+Regenerate/check the source receipt with:
+`python tools/parity/extract_x1_batton_damage.py --rom <X1-USA-ROM> --check`.
+The89 focused X1 combat tests pass with the local source-ROM check enabled.
+This validates native bytes and receiver damage, not complete Batton movement
+or live-original movie parity.

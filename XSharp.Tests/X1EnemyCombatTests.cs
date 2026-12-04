@@ -14,6 +14,7 @@ using XSharp.Engine.Entities.Enemies.Tombot;
 using XSharp.Engine.Entities.Enemies.TurnCannon;
 using XSharp.Engine.Entities.Weapons;
 using XSharp.Math.Fixed;
+using XSharp.Engine.Players;
 using Xunit;
 
 namespace XSharp.Tests;
@@ -47,6 +48,7 @@ public class X1EnemyCombatTests
 
     private sealed class QuietLemon : BusterLemon
     {
+        public override BusterProfile Profile => BusterProfile.X1;
         public int Reflections
         {
             get; private set;
@@ -62,6 +64,7 @@ public class X1EnemyCombatTests
 
     private sealed class QuietSemi : BusterSemiCharged
     {
+        public override BusterProfile Profile => BusterProfile.X1;
         protected override void OnHit(Enemy enemy, FixedSingle damage)
         {
         }
@@ -69,6 +72,7 @@ public class X1EnemyCombatTests
 
     private sealed class QuietCharged : BusterCharged
     {
+        public override BusterProfile Profile => BusterProfile.X1;
         protected override void OnHit(Enemy enemy, FixedSingle damage)
         {
         }
@@ -141,6 +145,25 @@ public class X1EnemyCombatTests
         weapon.Hit(enemy);
         Assert.Equal((FixedSingle) (16 - expected), enemy.Health);
         Assert.Equal((FixedSingle) expected, reported);
+    }
+
+    [Theory]
+    [InlineData(typeof(XSharp.Enemies.X1.BattonM501), "lemon", 2)]
+    [InlineData(typeof(XSharp.Enemies.X1.BattonBone), "lemon", 2)]
+    [InlineData(typeof(XSharp.Enemies.X1.BattonM501), "dash", 4)]
+    [InlineData(typeof(XSharp.Enemies.X1.BattonBone), "semi", 4)]
+    [InlineData(typeof(XSharp.Enemies.X1.BattonM501), "charged", 5)]
+    public void BattonsUseTheirNativeReceiverRowInsteadOfTheBusterFallback(Type type, string shot, int expected)
+    {
+        var enemy = (Enemy)Activator.CreateInstance(type)!;
+        var weapon = Shot(shot);
+        var result = TakeDamage(enemy, weapon, 1);
+        Assert.True(result.accepted);
+        Assert.Equal((FixedSingle)expected, result.damage);
+        Assert.Equal((FixedSingle)1, TakeDamage(enemy, new OtherWeapon(), 1).damage);
+        Assert.Equal(FixedSingle.ZERO, TakeDamage(enemy, weapon, 0).damage);
+        enemy.Invincible = true;
+        Assert.False(TakeDamage(enemy, weapon, 1).accepted);
     }
 
     [Fact]
@@ -225,6 +248,10 @@ public class X1EnemyCombatTests
                 ? offset - 4 : (int) initializer[4] == 1 ? offset + 8 : offset + 4;
             Assert.Equal(new byte[] { 0xA9, (byte) (int) initializer[2], 0x85, 0x26 }, rom[contactOffset..(contactOffset + 4)]);
         }
+        Assert.Equal(new byte[] { 0xA9, 2, 0x85, 0x27 }, rom[0x3A13C..0x3A140]);
+        Assert.Equal(new byte[] { 0xA9, 1, 0x85, 0x28 }, rom[0x3A1D4..0x3A1D8]);
+        Assert.Equal(new byte[] { 0x46, 0 }, rom[0x36F39..0x36F3B]);
+        Assert.Equal(XSharp.Enemies.X1.BattonControl.NativeDamageTable.ToArray(), rom[0x36F7D..0x36F9B]);
         // 84:9E1E loads the table selector, and 86:EF37 supplies table 3's offset A0.
         Assert.Equal(new byte[] { 0xA5, 0x28, 0x29, 0xFF, 0, 0x0A, 0xA8, 0xB9, 0x37, 0xEF }, rom[0x21E1E..0x21E28]);
         Assert.Equal(new byte[] { 0xA0, 0 }, rom[0x36F3D..0x36F3F]);

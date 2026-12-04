@@ -1,0 +1,32 @@
+{
+  "romSha1": "449A00631208FBCC8D58209E66D0D488674B7FB1",
+  "spans": [
+    {
+      "address": "87A13C",
+      "bytes": "A9 02 85 27",
+      "meaning": "Both Battons initialize HP=2"
+    },
+    {
+      "address": "87A132",
+      "bytes": "A9 01 85 28",
+      "meaning": "Bone selects resistance row1 on spawn"
+    },
+    {
+      "address": "87A1D4",
+      "bytes": "A9 01 85 28",
+      "meaning": "Flight selects resistance row1"
+    },
+    {
+      "address": "86EF39",
+      "bytes": "46 00",
+      "meaning": "Row1 offset0046 relative to86EF37"
+    },
+    {
+      "address": "86EF7D",
+      "bytes": "02 04 06 05 20 08 04 02 08 08 01 01 06 06 04 04 08 00 06 01 01 03 0A 08 04 05 0A 7F 10 01",
+      "meaning": "Native row1 indexed by weapon attack column"
+    }
+  ],
+  "diagnosis": "Batton HP was correct, but the receiver inherited the fallback X1 lemon damage1 instead of row1 damage2. Preserve other enemies and custom weapon fallback.",
+  "validation": "Five focused receiver cases plus the existing X1 combat suite; no new original-game live trace."
+}

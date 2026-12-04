@@ -1,6 +1,8 @@
 using XSharp.Enemies.Common.Native;
 using XSharp.Engine;
 using XSharp.Engine.Entities;
+using XSharp.Engine.Content;
+using XSharp.Math.Fixed;
 using XSharp.Math.Fixed.Geometry;
 
 namespace XSharp.Enemies.X1;
@@ -9,6 +11,19 @@ namespace XSharp.Enemies.X1;
 /// retain separate assemblies, animation scripts and closed/flight collision definitions.</summary>
 public abstract class BattonControl : OriginalAnimatedEnemy
 {
+    // $87:A1D4 selects row 1 when flight begins; Bone also initializes it
+    // at $87:A132. $86:EF39 resolves that row to $86:EF7D. The closed M-501
+    // keeps its invulnerability; do not compensate by changing every buster.
+    internal static ReadOnlySpan<byte> NativeDamageTable =>
+        [2, 4, 6, 5, 32, 8, 4, 2, 8, 8, 1, 1, 6, 6, 4, 4, 8, 0, 6, 1, 1, 3, 10, 8, 4, 5, 10, 127, 16, 1];
+
+    protected override FixedSingle GetWeaponDamage(Sprite attacker, FixedSingle damage)
+    {
+        return damage > 0 && attacker is INativeWeaponAttack
+            { UsesOriginalWeaponDamage: true, WeaponGame: OriginalGame.X1, NativeWeaponIndex: < 30 } attack
+            ? NativeDamageTable[attack.NativeWeaponIndex] : base.GetWeaponDamage(attacker, damage);
+    }
+
     protected abstract bool Bone
     {
         get;
