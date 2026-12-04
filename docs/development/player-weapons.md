@@ -82,6 +82,13 @@ ordinary/charged extension timers10/12 hexadecimal, common terrain and rope
 helpers01:9A4D..9C79, player-pull paths and a charged attachment/emission path.
 These findings are recorded in
 [the preliminary source receipt](../parity/x2-strike-chain/source.json).
+EnemyExtractor now supports `--player-weapon x2-strike-chain` in its console
+and public packet API. All24 native-color frames and11 animation scripts
+extract with no missing tiles; repeated packets are byte-identical. The88-case
+extractor suite passes with the local ROM. Spin Wheel runtime artwork and
+generated animation data remain byte-identical after this extension. See
+`parity/x2-strike-chain/extractor-source.json` for the reusable extraction receipt.
+
 Strike Chain is not yet registered or playable; do not substitute a generic
 projectile for its grapple, player and target interactions.
 

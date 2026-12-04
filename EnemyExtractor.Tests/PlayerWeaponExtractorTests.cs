@@ -64,4 +64,32 @@ public sealed class PlayerWeaponExtractorTests
                 Skip="Set XSHARP_TEST_ROM_X2 to the supported local X2 USA ROM.";
         }
     }
+
+    [NativeWeaponRomFact]
+    public void StrikeChainExtractsBothModesNativePalettesAndEveryResidentFrame()
+    {
+        var rom=RomImage.Load(Environment.GetEnvironmentVariable("XSHARP_TEST_ROM_X2")!);
+        var packet=PlayerWeaponExtractor.Read(rom,PlayerWeaponExtractor.StrikeChainId);
+        Assert.Equal(24,packet.Images.Length); Assert.Equal(11,packet.Animations.Length);
+        Assert.Empty(packet.Fragments);
+        Assert.Equal(0x05A068,packet.DmaTable); Assert.Equal(0x47,packet.SpriteAssembly);
+        Assert.Equal(12,packet.Images[14].InheritedImage);
+        Assert.Equal(15,packet.Images[17].InheritedImage);
+        Assert.Equal(20,packet.Images[23].InheritedImage);
+        Assert.Equal(0x85BAA0,packet.Palettes[0].Address);
+        Assert.Equal(0x85CCE0,packet.Palettes[1].Address);
+        Assert.Equal(new byte[]{4,128,14},packet.Animations[6].Entries[3]);
+        Assert.Contains("class X2StrikeChainData",PlayerWeaponExtractor.RenderData(packet));
+        string root=Path.Combine(Path.GetTempPath(),"xsharp-chain-packet-"+Guid.NewGuid().ToString("N"));
+        try
+        {
+            string a=Path.Combine(root,"a"),b=Path.Combine(root,"b");
+            PlayerWeaponExtractor.Export(rom,PlayerWeaponExtractor.StrikeChainId,a);
+            PlayerWeaponExtractor.Export(rom,PlayerWeaponExtractor.StrikeChainId,b);
+            var names=Directory.GetFiles(a).Select(Path.GetFileName).Order().ToArray();
+            Assert.Equal(12,names.Length);
+            foreach(string name in names!) Assert.Equal(File.ReadAllBytes(Path.Combine(a,name)),File.ReadAllBytes(Path.Combine(b,name)));
+        }
+        finally {if(Directory.Exists(root))Directory.Delete(root,true);}
+    }
 }

@@ -39,6 +39,9 @@ emits extracted C# data tables, without translating gameplay code. It emits both
 the native projectile palette, plus the weapon-selection/player palette source
 records. Palette and frame-pivot extraction require no renderer or emulator.
 The reusable entry points are `PlayerWeaponExtractor.Read` and `.Export`.
+The same mode accepts `x2-strike-chain`: it retains both native controllers,
+24 validated raw-DMA frame assemblies,11 animation selectors, the two palette
+programs and generated animation data. This extraction is not yet playable.
 See [the Spin Wheel source receipt](../docs/parity/x2-spin-wheel/README.md) for
 regeneration, artifact layout, residency discoveries and validation limits.
 
