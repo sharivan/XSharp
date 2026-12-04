@@ -2161,24 +2161,8 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
         recording = Demo.Mode == DemoMode.Recording;
         playbacking = Demo.Mode is DemoMode.Playback or DemoMode.Completed;
 
-        if (paused && (PauseMenu != null || SubTankTransferActive) && Player is { } menuPlayer)
-        {
-            if (PauseMenu?.SourceGame != null)
-            {
-                if (AdvanceNativePauseInput(keys))
-                {
-                    AdvanceHUDLayouts(keys);
-                    return false;
-                }
-            }
-            else
-            {
-                menuPlayer.PushKeys(keys);
-                UpdatePauseMenu(menuPlayer.Keys & ~menuPlayer.LastKeys);
-                AdvanceHUDLayouts(keys);
-                return false;
-            }
-        }
+        if (AdvancePausedLayouts(keys))
+            return false;
 
         if (TryOpenNativePauseFromInput(keys))
         {

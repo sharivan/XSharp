@@ -36,7 +36,10 @@ public abstract partial class Entity : IIndexedNamedFactoryItem
     protected internal virtual void OnLayoutClockChanged(long previousFrame, long nextFrame) { }
     /// <summary>Input owned by the active layout, independent of the entity class.</summary>
     protected virtual void OnLayoutInput(Keys keys, Keys pressed) { }
-    internal void ReadLayoutInput(Keys keys, Keys pressed) => OnLayoutInput(keys, pressed);
+    // Physical UI input starts its own activation chain; explicit I/O inputs
+    // still preserve the caller/activator supplied by their sender.
+    internal void ReadLayoutInput(Keys keys, Keys pressed) => Engine.EntityOutputs.RunWithContext(
+        new(this, this, this), () => OnLayoutInput(keys, pressed));
 
 
     /// <summary>Stable controller phase within the ordinary entity pass; larger values run later.</summary>

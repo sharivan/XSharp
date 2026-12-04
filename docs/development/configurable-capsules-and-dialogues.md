@@ -102,6 +102,34 @@ optionally overrides the responsive screen-space panel. Custom Markdown dialogue
 uses the general Unicode renderer; it is not a claim of original PPU/font parity.
 The default native capsule windows keep their reviewed source presentation.
 
+## Dialogue input and output ownership
+
+In gameplay, physical Start/Jump/Shot edges advance the dialogue with the player
+as activator and the dialogue as caller. Explicit `Show`, `Next` and `Close`
+inputs keep the activator supplied by their I/O sender. A physical input callback
+in an interface layout starts a new activation chain with its receiving entity
+as self, caller and activator. Consequently, a menu button which opens a dialogue
+remains the activator of `OnOpened` and its initial `OnPageChanged` output.
+
+A dialogue in an interface layout consumes that layout's input edges and clock;
+it does not poll the gameplay player. Its physical page/close actions use the
+dialogue as caller and activator. This works with no gameplay player and while
+gameplay is paused. `ReceivesInput=false` stops physical advancement while text
+reveal continues; the layout's `UpdatesEnabled` controls updates as usual.
+Gameplay-owned dialogues retain the gameplay pause gate.
+Pausing also freezes the gameplay counter and RNG when no pause-menu profile
+or gameplay player exists; active interface layouts still advance. With a
+player and no profile, a fresh Start edge retains the default unpause behavior.
+
+The opening key does not also skip the first page, and holding a key does not
+advance repeatedly. Input is processed after the reveal update, so the same
+`Next` semantics apply to direct calls and physical input. Deferred layout input
+is discarded when changing clock domains. Input-edge/page state and delayed I/O
+survive current-build saves and demos. This is the general Markdown dialogue
+contract, not a port of the SNES message-window controller. The native capsule
+windows remain separate presentations. See `../dialogue-input-validation.json`
+for focused coverage and the muted host's continuation checks.
+
 ## Map integration and remaining native work
 
 The regeneration pipeline writes the common entity for X1 Body/Arms/Helmet/Legs

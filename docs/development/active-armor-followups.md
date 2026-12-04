@@ -691,3 +691,28 @@ delayed outputs totaling190, context, flags and queue state. Engine binaries
 match the tested unit, host and Sandbox copies. See `../math-remap-validation.json`,
 `../source-math-remap-reference.json` and `../entity-io-runtime.md`. Remaining
 content emitters, original armor/content and broader physics parity stay open.
+
+### Dialogue input domains and profileless pause (2026-12-04)
+
+Generic Markdown dialogues now consume the owning interface layout's edges and
+clock, even with paused gameplay or no gameplay player. Physical layout input
+starts a self/caller/activator scope for its receiving entity; a button's Show
+chain retains that button. Later dialogue actions use self in a layout or the
+player in gameplay. Explicit I/O commands retain their sender's context. Opening
+keys do not double-advance; ReceivesInput and held-key history remain effective.
+
+The hosted test exposed a separate profileless-pause path which still ticked
+gameplay frame/RNG. Paused interface advancement is now independent of having
+a profile or player. A new Start edge still unpauses the profileless player;
+native restore-frame behavior is preserved. All17 focused tests and6,401 core
+cases pass with34 existing skips. Core/Sandbox/Editor/smoke builds are clean.
+
+The muted D3D9 dialogue host compares40 updates after full restore and40 during
+BK2 playback, with blank live playback input, stable gameplay frame/RNG, active
+layout frame/RNG, delayed output counts/context and unchanged document/image
+counts. It reacquires live layout references after restore rather than observing
+disposed layouts. A separate native X2 menu host passes opening/closing,
+transition/inventory save/load, unpause history and device reset on Penguin.
+No native pixel/PPU equivalence is claimed. See `../dialogue-input-validation.json`
+and `configurable-capsules-and-dialogues.md`. Remaining Source I/O/content,
+original armor and broader physics requirements stay active.

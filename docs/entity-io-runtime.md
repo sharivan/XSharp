@@ -169,6 +169,21 @@ These fault-tolerance/helper rules extend Source's spawn-only normalization and
 unchecked floating-point arithmetic. References and validation are retained in
 `source-math-remap-reference.json` and `math-remap-validation.json`.
 
+## Physical layout input and dialogue outputs
+
+An entity's physical layout-input callback runs with that entity as self,
+caller and activator, restoring the previous I/O scope even on exceptions.
+This gives menu buttons an activation cause without changing explicit I/O
+inputs, which retain their sender's caller/activator. A button-to-dialogue Show
+chain therefore preserves the button through OnOpened and the opening page.
+
+Later physical dialogue actions use the gameplay player when owned by gameplay,
+or the dialogue itself in an interface layout. Interface dialogues use their
+layout's clock and edges, including while gameplay is paused or has no player.
+See [the dialogue contract](development/configurable-capsules-and-dialogues.md)
+and `dialogue-input-validation.json`. These are XSharp interaction semantics;
+they are not a claim that the custom Markdown entity exists in Source or SNES.
+
 ## Source and validation boundary
 
 The review uses Valve Source SDK2013 revision

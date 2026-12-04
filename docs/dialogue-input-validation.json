@@ -1,0 +1,64 @@
+{
+  "schema": "xsharp.dialogue-input-validation/v1",
+  "date": "2026-12-04",
+  "before": {
+    "focusedFailed": 3,
+    "failures": [
+      "Gameplay physical dialogue advancement lost its player activator.",
+      "Interface dialogues did not consume their own layout input, with or without gameplay pause."
+    ],
+    "additionalHostedFinding": "Without a pause-menu profile the paused path still advanced gameplay frame/RNG.",
+    "observerCorrection": "A replay comparison initially retained an obsolete layout reference. The host now reacquires live layouts after level restoration; no replay behavior was changed to hide that mismatch."
+  },
+  "after": {
+    "focusedPassed": 17,
+    "fullPassed": 6401,
+    "fullSkipped": 34,
+    "fullFailed": 0
+  },
+  "builds": {
+    "core": { "warnings": 0, "errors": 0 },
+    "sandbox": { "warnings": 0, "errors": 0 },
+    "editor": { "warnings": 0, "errors": 0 },
+    "smokeHost": { "warnings": 0, "errors": 0 }
+  },
+  "dialogueHost": {
+    "command": "XSharp.LevelSmoke --penguin 0 --dialogue-input --content-root=<Sandbox output>",
+    "exitCode": 0,
+    "renderer": "Direct3D9",
+    "fullEngineComparisonFrames": 40,
+    "bk2ComparisonFrames": 40,
+    "liveInputDuringPlayback": "NONE; actions come from the recorded movie",
+    "comparedFields": ["gameplay frame/RNG", "layout frame/RNG", "dialogue activity/page/reveal", "open/page/close counts", "caller and activators", "pending inputs"],
+    "expectedOutputs": { "opened": 1, "pageChanged": 2, "closed": 1 },
+    "gameplayFrameAndRngFrozen": true,
+    "heldKeysDoNotSkip": true,
+    "preparedDialogueAndImageCountsUnchanged": true,
+    "allEightChannelsMutedWithZeroOutputVolume": true,
+    "runtimeRomRequired": false,
+    "engineSha256": "c5cd71d7dfd69a7a0e331a5c6961fa5fc945675aeb197dba325a9d23397f7083",
+    "coreUnitHostAndSandboxBinariesMatch": true
+  },
+  "nativePauseRegression": {
+    "command": "XSharp.LevelSmoke --penguin 0 --native-pause-x2 --asset-package=<Sandbox XSharp.Assets.X2.dll> --content-root=<Sandbox output>",
+    "exitCode": 0,
+    "menuProfile": "X2",
+    "gameplayStage": "X1 Penguin",
+    "passed": ["opening/closing clocks", "transition save/load", "unpause history", "inventory transfer save/load", "device reset", "frozen simulation", "selection commit on close"],
+    "gpuPixelsCompared": 0
+  },
+  "coverage": [
+    "Start/Jump/Shot use the gameplay player as activator; interface input owns its entity context.",
+    "Explicit Show/Next/Close preserve their sender's activation context.",
+    "Independent layout input works while gameplay is paused or has no player; ReceivesInput is respected.",
+    "Opening and held keys do not skip pages; text reveal retains its pause rules.",
+    "Factory/stage restore preserves held-key history, page state and delayed output identity.",
+    "Physical input restores outer I/O context after exceptions.",
+    "Profileless/playerless pause freezes gameplay frame/RNG while interfaces continue; fresh Start still unpauses with a player."
+  ],
+  "limits": [
+    "Interaction rules describe XSharp's custom Markdown dialogue, not an original SNES or Source SDK message controller.",
+    "Current-build save/replay continuation does not certify every historical binary state or native Mega Man demo parity.",
+    "Native X2 regression used an imported X1 stage and checked behavior/state, not original-game PPU or pixel equivalence."
+  ]
+}

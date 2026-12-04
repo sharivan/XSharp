@@ -45,7 +45,7 @@ internal static class Program
                 PrepareX1CapsuleDialogue = args.Contains("--x1-capsule-dialogue"),
                 PrepareX1CapsulePlayer = args.Contains("--x1-capsule-player") || args.Contains("--x1-capsule-particle") || args.Contains("--x1-capsule-acquisition"),
                 PrepareX1CapsuleWorld = args.Contains("--x2-capsule-world") || args.Contains("--x1-capsule-world") || args.Contains("--demo-strict-x1"),
-                PrepareDialogue = args.Contains("--dialogue") || args.Contains("--capsule-custom-dialogue"),
+                PrepareDialogue = args.Contains("--dialogue") || args.Contains("--dialogue-input") || args.Contains("--capsule-custom-dialogue"),
                 PrepareX2CapsuleDialogue = args.Contains("--x2-capsule-dialogue"),
                 PrepareCapsuleHologram = args.Contains("--capsule-hologram") || args.Contains("--capsule-dialogue"),
                 PrepareCapsuleDialogue = args.Contains("--capsule-dialogue"),
@@ -284,6 +284,8 @@ internal static class Program
                 return X1CapsuleWorldSmoke.ValidateNativePlacement(engine);
             if (args.Contains("--dialogue"))
                 return DialogueSmoke.Run(engine, capturePath);
+            if (args.Contains("--dialogue-input"))
+                return DialogueInputSmoke.Run(engine, keys => ((ScriptedLevelEngine)engine).Input = keys);
             if (args.Contains("--x1-capsule-player"))
                 return X1CapsulePlayerSmoke.Run(engine, keys => ((ScriptedLevelEngine)engine).Input = keys, capturePath);
             if (args.Contains("--x1-arm-muzzle"))

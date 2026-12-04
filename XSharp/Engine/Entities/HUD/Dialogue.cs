@@ -21,6 +21,9 @@ public sealed class Dialogue : HUD, IX1CapsuleDialogueSignals, IX2CapsuleDialogu
     private DialogueDocument document;
     private Keys previousKeys;
     private int revealCounter;
+    private Keys layoutPressed;
+    private long layoutInputFrame = -1;
+    private long openedFrame = -1;
     public string Text { get; set; }
     public string File { get; set; }
     public bool StartSilent { get; set; } = true;
@@ -53,6 +56,8 @@ public sealed class Dialogue : HUD, IX1CapsuleDialogueSignals, IX2CapsuleDialogu
         SelectedLanguage = selected.Language; document = selected.Document;
         PageIndex = VisibleCharacters = revealCounter = 0; Active = Visible = true;
         previousKeys = Engine.Player?.PhysicalKeys ?? Keys.NONE;
+        openedFrame = LifecycleFrame;
+        layoutInputFrame = -1; layoutPressed = Keys.NONE;
         Opened?.Invoke(this); PageChanged?.Invoke(this);
     }
     private int Characters => document?.Pages[PageIndex].Blocks.Where(b => b.Kind != DialogueBlockKind.Image)
@@ -68,15 +73,50 @@ public sealed class Dialogue : HUD, IX1CapsuleDialogueSignals, IX2CapsuleDialogu
     [Input("Close")]
     public void Close()
     { if (!Active) return; Active = Visible = ContinuationPending = false; Closed?.Invoke(this); }
+
+    protected override void OnLayoutInput(Keys keys, Keys pressed)
+    {
+        base.OnLayoutInput(keys, pressed);
+        layoutInputFrame = LifecycleFrame;
+        layoutPressed = pressed;
+    }
+
+    protected internal override void OnLayoutClockChanged(long previousFrame, long nextFrame)
+    {
+        base.OnLayoutClockChanged(previousFrame, nextFrame);
+        openedFrame = openedFrame == previousFrame ? nextFrame : -1;
+        layoutInputFrame = -1; layoutPressed = Keys.NONE;
+        previousKeys = Engine.Player?.PhysicalKeys ?? Keys.NONE;
+    }
+
     protected override void OnThink()
     {
-        base.OnThink(); if (!Active || Engine.Paused) return;
+        base.OnThink();
+        var layout = Engine.EntityLayout(this);
+        if (!Active || (layout == null && Engine.Paused)) return;
         if (FramesPerCharacter <= 0) VisibleCharacters = Characters;
         else if (++revealCounter >= FramesPerCharacter)
         { revealCounter = 0; VisibleCharacters = System.Math.Min(Characters, VisibleCharacters + 1); }
-        var keys = Engine.Player?.PhysicalKeys ?? Keys.NONE;
-        if (((keys & ~previousKeys) & (Keys.START | Keys.JUMP | Keys.SHOT)) != 0) Next();
-        previousKeys = keys;
+        Keys pressed;
+        if (layout != null)
+        {
+            // Use the owning layout's edges, not a paused/absent gameplay player.
+            // The key which opened a dialogue must not also advance its first page.
+            pressed = layout.ReceivesInput && layoutInputFrame == LifecycleFrame && openedFrame != LifecycleFrame
+                ? layoutPressed : Keys.NONE;
+            layoutPressed = Keys.NONE;
+        }
+        else
+        {
+            var keys = Engine.Player?.PhysicalKeys ?? Keys.NONE;
+            pressed = keys & ~previousKeys;
+            previousKeys = keys;
+        }
+        if ((pressed & (Keys.START | Keys.JUMP | Keys.SHOT)) != 0)
+        {
+            Entity activator = layout == null ? Engine.Player : this;
+            Engine.EntityOutputs.RunWithContext(new(this, activator, this), Next);
+        }
     }
     public override void Render(IRenderTarget target)
     {

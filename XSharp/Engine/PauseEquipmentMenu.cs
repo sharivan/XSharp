@@ -76,6 +76,30 @@ public abstract partial class BaseEngine
             CycleSpecialWeapon(direction);
     }
 
+    /// <summary>Advance the paused interface domain without ticking gameplay.
+    /// A pause does not require a menu profile or even a gameplay player.</summary>
+    private bool AdvancePausedLayouts(Keys keys)
+    {
+        if (!paused) return false;
+        if (Player is { } menuPlayer)
+        {
+            if (PauseMenu?.SourceGame != null)
+            {
+                // Gameplay's native restore frame continues through OnFrame.
+                if (!AdvanceNativePauseInput(keys)) return false;
+            }
+            else
+            {
+                menuPlayer.PushKeys(keys);
+                var pressed = menuPlayer.Keys & ~menuPlayer.LastKeys;
+                if (PauseMenu != null || SubTankTransferActive) UpdatePauseMenu(pressed);
+                else if (pressed.HasFlag(Keys.START)) ContinueGame();
+            }
+        }
+        AdvanceHUDLayouts(keys);
+        return true;
+    }
+
     private void RenderPauseEquipmentMenu()
     {
         if (!Paused || PauseMenu is not { } profile || Player == null)
