@@ -383,11 +383,15 @@ jobs:
               Name = 'XSharpDemo'
               Output = $env:DEMO_OUTPUT_PATH
               Archive = "XSharp-$env:RELEASE_TAG.zip"
+              NativeMusic = $false
+              RequiredAssets = @('Assets/Sounds/OST/X1/12 - Chill Penguin.mp3')
             },
             @{
               Name = 'XSharp.LevelSandbox'
               Output = $env:SANDBOX_OUTPUT_PATH
               Archive = "XSharp-LevelSandbox-$env:RELEASE_TAG.zip"
+              NativeMusic = $true
+              RequiredAssets = @()
             }
           )
           foreach ($package in $packages) {
@@ -401,12 +405,27 @@ jobs:
                 throw "Missing release file: $path"
               }
             }
+            foreach ($asset in $package.RequiredAssets) {
+              $path = Join-Path $output $asset
+              if (-not (Test-Path -LiteralPath $path -PathType Leaf)) {
+                throw "Missing required release asset: $path"
+              }
+            }
+            # Demo deliberately excludes native Music (NativeAudioAssets.targets).
+            # Validate its declared Penguin OST instead; Sandbox needs all games.
+            $manifests = @('source-catalog.json', 'Sfx/context-aliases.json', 'Sfx/Common/manifest.json')
+            if ($package.NativeMusic) { $manifests += 'Music/manifest.json' }
             foreach ($game in 'X1', 'X2', 'X3') {
-              foreach ($manifest in 'source-catalog.json', 'Sfx/context-aliases.json',
-                  'Sfx/Common/manifest.json', 'Music/manifest.json') {
+              foreach ($manifest in $manifests) {
                 $path = Join-Path $output "Assets/Sounds/Native/$game/$manifest"
                 if (-not (Test-Path -LiteralPath $path -PathType Leaf)) {
                   throw "Missing packaged audio manifest: $path"
+                }
+              }
+              if (-not $package.NativeMusic) {
+                $music = Join-Path $output "Assets/Sounds/Native/$game/Music"
+                if ((Test-Path -LiteralPath $music) -and @(Get-ChildItem -LiteralPath $music -File -Recurse).Count -gt 0) {
+                  throw "Unused native music must not be included in the $name release: $music"
                 }
               }
             }

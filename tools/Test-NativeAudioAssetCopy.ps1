@@ -13,6 +13,9 @@ try {
     New-Item -ItemType Directory -Path $nested -Force | Out-Null
     [IO.File]::WriteAllText((Join-Path $nested 'manifest.json'), '{"fixture":true}')
     [IO.File]::WriteAllBytes((Join-Path $nested 'synthetic.flac'), [byte[]](1, 2, 3, 4))
+    $sfx = Join-Path $source 'X1/Sfx/Common'
+    New-Item -ItemType Directory -Path $sfx -Force | Out-Null
+    [IO.File]::WriteAllText((Join-Path $sfx 'manifest.json'), '{"fixture":true}')
     foreach ($project in @('XSharpDemo', 'XSharp.LevelSandbox')) {
         foreach ($mode in @('Output', 'Publish')) {
             $destination = Join-Path $testRoot "$project-$mode"
@@ -25,10 +28,20 @@ try {
             foreach ($name in @('manifest.json', 'synthetic.flac')) {
                 $original = Join-Path $nested $name
                 $copied = Join-Path $destination "Assets/Sounds/Native/X1/Music/$name"
+                if ($project -eq 'XSharpDemo') {
+                    if (Test-Path -LiteralPath $copied) { throw "Unused Demo music was copied: $copied" }
+                    continue
+                }
                 if (!(Test-Path -LiteralPath $copied) -or
                     (Get-FileHash -LiteralPath $original).Hash -ne (Get-FileHash -LiteralPath $copied).Hash) {
                     throw "Missing or changed host asset: $copied"
                 }
+            }
+            $common = Join-Path $destination 'Assets/Sounds/Native/X1/Sfx/Common/manifest.json'
+            if (!(Test-Path -LiteralPath $common) -or
+                (Get-FileHash -LiteralPath $common).Hash -ne
+                (Get-FileHash -LiteralPath (Join-Path $sfx 'manifest.json')).Hash) {
+                throw "Missing or changed host SFX metadata: $common"
             }
         }
     }
@@ -40,7 +53,7 @@ try {
     if (($copyItems -join "`n") -match 'Sounds[\\/]+Native') {
         throw 'Native audio still propagates from the engine library.'
     }
-    Write-Output 'Passed: both hosts copy nested assets for build/publish; engine transitive items exclude native audio.'
+    Write-Output 'Passed: both hosts copy SFX metadata for build/publish; only Sandbox copies native music; engine transitive items exclude native audio.'
 }
 finally {
     # This root was created by this invocation, under the validated temp root.

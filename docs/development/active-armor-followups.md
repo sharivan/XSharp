@@ -867,5 +867,7 @@ new cases cover both admission routes, all dash phases and expired controls.
 Native impulse0553 and air speed0178 are asserted exactly. Existing original
 CSV position/velocity comparisons remain green. See
 `../parity/x2-neon-dash-release.md` for sources and validation limits.
-Full engine suite:6,514 passes,34 existing skips. Next separately requested
-check: failed release job for tagv1.0.4, run47198898209/job144587836989.
+Full engine suite:6,514 passes,34 existing skips. The separately requested release investigation is recorded in
+`ci-release-v1.0.4.md`: the v1.0.4 job failed on the obsolete Demo native-music
+manifest requirement. Its local repair preserves Sandbox/SFX/ROM/level guards;
+remote publication/re-execution has not been performed.
