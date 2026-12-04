@@ -16,7 +16,7 @@ public abstract partial class BaseEngine
             return;
         // Continuous input and delayed costs are handled by Player, rather than
         // the generic pay-on-press special-weapon callback.
-        RegisterSpecialWeapon(LoadSpecialWeaponAsset("Profiles/NativeWeapons/x3-hyper-charge.json"), _ => false,
+        RegisterSpecialWeapon(LoadArmorAbilityAsset("Profiles/NativeWeapons/x3-hyper-charge.json"), _ => false,
             engine => engine.PrecacheNativeSoundContext(OriginalGame.X3));
         nativeHyperChargeRegistered = true;
     }

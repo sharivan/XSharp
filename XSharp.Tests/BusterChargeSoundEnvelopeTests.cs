@@ -5,6 +5,23 @@ namespace XSharp.Tests;
 
 public sealed class BusterChargeSoundEnvelopeTests
 {
+    [Fact]
+    public void DefaultFadeLastsOnePointSevenFiveSecondsAndKeepsItsEndpointGains()
+    {
+        var engine = new Moq.Mock<XSharp.Engine.BaseEngine>().Object;
+        engine.ConsoleAutoConfig = false;
+        double seconds = engine.Console.Variables["snd_buster_charge_fade_time"].Float;
+        Assert.Equal(1.75, seconds);
+        int updates = (int)System.Math.Round(seconds * 60);
+        Assert.Equal(105, updates);
+        var envelope = new BusterChargeSoundEnvelope();
+        envelope.Advance(true);
+        Assert.Equal(.5f, envelope.Gain(.5f, 1, .25f, updates));
+        for (int i = 0; i < 60; i++) envelope.Advance(true);
+        Assert.InRange(envelope.Gain(.5f, 1, .25f, updates), .126f, .499f);
+        for (int i = 60; i < updates; i++) envelope.Advance(true);
+        Assert.Equal(.125f, envelope.Gain(.5f, 1, .25f, updates));
+    }
     [Theory]
     [InlineData(0, .5f)] [InlineData(1, .125f)] [InlineData(2, 0f)]
     public void MaximumChargeCanKeepReduceOrSilenceWithoutChangingTheInitialGain(int mode, float final)

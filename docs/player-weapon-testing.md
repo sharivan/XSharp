@@ -19,10 +19,10 @@ and fully refills only registered weapons; it does not select one or bypass its
 equipment requirements. You can also grant one ID:
 
 ```text
-weapon_give giga_crush
-weapon_select giga_crush
-weapon_energy giga_crush
-weapon_energy giga_crush 28
+weapon_give spin_wheel
+weapon_select spin_wheel
+weapon_energy spin_wheel
+weapon_energy spin_wheel 28
 weapon_select buster
 ```
 
@@ -35,20 +35,26 @@ there is no entity/asset creation or first-use asset loading in these commands.
 | ID | Required equipment |
 | --- | --- |
 | `spin_wheel` | Optional X2 asset package. Ordinary shot needs no armor; charging needs an arm upgrade (use X2 arms for the native loadout). |
-| `giga_crush` | X2 body. Grants/refills allow testing without first absorbing enemy projectiles. |
-| `item_tracer` | X2 helmet. |
-| `hyper_charge` | X3 enhanced arms (`x3:enhanced`). |
+| `giga_crush` | Armor ability: X2 body. Starts empty; recharge by absorbing projectiles or explicitly set its test energy. |
+| `item_tracer` | Armor ability: X2 helmet. |
+| `hyper_charge` | Armor ability: X3 enhanced arms (`x3:enhanced`). |
 
 For example, test Giga Crush with:
 
 ```text
 sv_cheats 1
 player_armor_body x2
-weapon_give giga_crush
-weapon_select giga_crush
+armor_ability_list
+armor_ability_energy giga_crush 28
+armor_ability_select giga_crush
 ```
 
-Then use the shot button. The arm/helmet commands are `player_armor_arms` and
+Then use the shot button. `armor_ability_list` reports equipped requirements and
+resources separately from `weapon_list`. Removing the required part hides and
+deselects its ability; re-equipping preserves its stored resource. Inventory
+grants never equip armor, grant these abilities or refill their resources.
+
+ The arm/helmet commands are `player_armor_arms` and
 `player_armor_helmet`, accepting `x1`, `x2`, `x3`, `x3:enhanced` or `none` as
 appropriate. Charged modes require the arm capability specified by the weapon; Spin Wheel
 uses the shared special-weapon charge path with equipped arms.
@@ -77,8 +83,10 @@ Both Demo and Sandbox accept:
 | Variable | Meaning |
 | --- | --- |
 | `XSHARP_WEAPONS=all` | Grant/refill every registered special weapon. |
-| `XSHARP_WEAPONS=giga_crush,item_tracer` | Grant/refill the named registered IDs. Commas, semicolons or whitespace separate IDs. |
-| `XSHARP_WEAPON=giga_crush` | Select an owned weapon after registration/precache. It must be granted above or already owned. |
+| `XSHARP_WEAPONS=spin_wheel` | Grant/refill named weapon IDs. Commas, semicolons or whitespace separate IDs. |
+| `XSHARP_WEAPONS=x2` | Grant/refill registered X2 weapons, excluding armor abilities. `x1`, `x3` and mixed groups/lists are also supported. |
+| `XSHARP_WEAPON=spin_wheel` | Select an owned weapon after registration/precache. It must be granted above or already owned. |
+| `XSHARP_ARMOR_ABILITY=giga_crush` | Select an ability supplied by equipped armor. Does not refill its energy. Mutually exclusive with `XSHARP_WEAPON`. |
 | `XSHARP_WEAPON=buster` | Start with the buster selected. |
 | `XSHARP_PLAYER=x2` | Sandbox: select the X2 player bundle before loading. Demo currently chooses its X1 strict bundle in the host configuration. |
 | `XSHARP_ARMOR_BODY=x2` | Equip the X2 body before loading. Other slots use `XSHARP_ARMOR_HELMET`, `_ARMS` and `_LEGS`. |
@@ -97,7 +105,7 @@ Example from **cmd**, run at the repository root:
 set "XSHARP_PLAYER=x2"
 set "XSHARP_ARMOR_BODY=x2"
 set "XSHARP_WEAPONS=all"
-set "XSHARP_WEAPON=giga_crush"
+set "XSHARP_ARMOR_ABILITY=giga_crush"
 dotnet run --project XSharp.LevelSandbox --no-launch-profile -- --game=X2 --stage=2
 ```
 
@@ -136,7 +144,7 @@ In Visual Studio, put these entries in the chosen launch profile's
 A specific list grants only its named IDs; for example:
 
 ```ini
-XSHARP_WEAPONS=spin_wheel,giga_crush,item_tracer
+XSHARP_WEAPONS=spin_wheel
 XSHARP_WEAPON=spin_wheel
 ```
 
@@ -144,8 +152,9 @@ This is an additive startup grant, not a permanent allowlist: it does not remove
 previously owned weapons or suppress abilities granted by equipped armor or the
 player profile. It does not unlock unimplemented weapons. `all` spans every
 registered content family, regardless of the current player or level profile.
-A bare game name such as `XSHARP_WEAPONS=x2` is not supported yet; it is rejected
-as an unknown weapon ID, without partially applying the request.
+Game groups filter by the registered weapon definition's source game. For
+example, `XSHARP_WEAPONS=x2,x3` includes both groups and omits armor abilities.
+Unknown IDs and explicit armor-ability IDs reject the whole grant request.
 
 The order of this list does not rearrange native menu slots. Each native menu
 currently displays its own game's fixed weapon catalog. Weapons from another

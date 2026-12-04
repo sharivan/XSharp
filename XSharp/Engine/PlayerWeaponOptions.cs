@@ -1,6 +1,8 @@
 using System;
 using System.Linq;
+using System.Collections.Generic;
 using XSharp.CommandConsole;
+using XSharp.Engine.Content;
 
 namespace XSharp.Engine;
 
@@ -10,13 +12,28 @@ public abstract partial class BaseEngine
 
     private string[] ResolveWeaponGrant(string text)
     {
-        var ids = text.Split([',', ';', ' ', '\t'], StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
-        if (ids.Length == 1 && ids[0].Equals("all", StringComparison.OrdinalIgnoreCase))
-            return specialWeapons.Keys.Order(StringComparer.Ordinal).ToArray();
-        foreach (string id in ids)
-            if (!specialWeapons.ContainsKey(id))
-                throw new ConsoleCommandException($"Unknown weapon '{id}'. Use weapon_list to see registered weapons.");
-        return ids.Distinct(StringComparer.Ordinal).ToArray();
+        var result = new HashSet<string>(StringComparer.Ordinal);
+        foreach (string token in text.Split([',', ';', ' ', '\t'], StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
+        {
+            bool all = token.Equals("all", StringComparison.OrdinalIgnoreCase);
+            OriginalGame? game = token.ToLowerInvariant() switch
+            { "x1" => OriginalGame.X1, "x2" => OriginalGame.X2, "x3" => OriginalGame.X3, _ => null };
+            if (all || game.HasValue)
+            {
+                foreach (var item in specialWeapons.Values)
+                    if (item.Definition.ArmorAbility == null && (all || item.Definition.SourceGame == game))
+                        result.Add(item.Definition.Id);
+            }
+            else
+            {
+                if (!specialWeapons.TryGetValue(token, out var action))
+                    throw new ConsoleCommandException($"Unknown weapon '{token}'. Use weapon_list to see registered weapons.");
+                if (action.Definition.ArmorAbility is { } ability)
+                    throw new ConsoleCommandException($"'{token}' is an armor ability. Equip its {ability.Game} {ability.Slot} part instead.");
+                result.Add(token);
+            }
+        }
+        return result.Order(StringComparer.Ordinal).ToArray();
     }
 
     private void GiveWeaponsForTesting(string[] ids)
@@ -39,12 +56,26 @@ public abstract partial class BaseEngine
         initialWeaponOptionsApplied = true;
         read ??= Environment.GetEnvironmentVariable;
         string inventory = read("XSHARP_WEAPONS"), selection = read("XSHARP_WEAPON")?.Trim();
+        string abilitySelection = read("XSHARP_ARMOR_ABILITY")?.Trim();
+        if (!string.IsNullOrWhiteSpace(abilitySelection))
+        {
+            if (!string.IsNullOrWhiteSpace(selection))
+            {
+                Console.Print("Initial equipment: set only one of XSHARP_WEAPON and XSHARP_ARMOR_ABILITY.", ConsoleLineKind.Warning);
+                return;
+            }
+            selection = abilitySelection;
+        }
         if (string.IsNullOrWhiteSpace(inventory) && string.IsNullOrWhiteSpace(selection)) return;
         try
         {
             var ids = ResolveWeaponGrant(inventory ?? "");
+            if (!string.IsNullOrWhiteSpace(abilitySelection) &&
+                (!specialWeapons.TryGetValue(abilitySelection, out var ability) || ability.Definition.ArmorAbility == null ||
+                 !IsEquipmentActionAvailable(ability.Definition)))
+                throw new ConsoleCommandException("Initial armor ability is unknown or its required part is not equipped.");
             if (selection is { Length: > 0 } && selection != "buster" &&
-                (!specialWeapons.ContainsKey(selection) ||
+                (!specialWeapons.TryGetValue(selection, out var selectedAction) || !IsEquipmentActionAvailable(selectedAction.Definition) ||
                  !(ids.Contains(selection, StringComparer.Ordinal) || GameManager?.Context.WeaponEnergy.ContainsKey(selection) == true)))
                 throw new ConsoleCommandException($"Initial weapon '{selection}' is unknown or unowned. Set XSHARP_WEAPONS to grant it.");
             // Validate the whole request before changing ownership, energy or selection.

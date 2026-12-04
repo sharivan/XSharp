@@ -10,10 +10,10 @@ available on the pause settings **Sound** page for X1/X2/X3/custom menu profiles
 | `snd_buster_charge_volume` | `0.5` | Initial charge gain,0..1. `1` retains the previous mix level. |
 | `snd_buster_charge_full_mode` | `1` | `0`: keep volume; `1`: fade quieter; `2`: fade silent. |
 | `snd_buster_charge_full_volume` | `0.25` | Remaining fraction of charge volume after a mode1 fade,0..1. |
-| `snd_buster_charge_fade_time` | `0.5` | Fade duration in seconds,0..10. `0` changes gain immediately. |
+| `snd_buster_charge_fade_time` | `1.75` | Fade duration in seconds,0..10. `0` changes gain immediately. |
 
 Defaults start at50% of the old level and, once the maximum available charge is
-ready, fade over30 admitted60 Hz updates to25% of that level:12.5% of the old
+ready, fade over105 admitted60 Hz updates to25% of that level:12.5% of the old
 mix. The fade follows simulation updates rather than render calls; pause/frame
 advance cannot advance it from drawing. This is an optional engine comfort
 policy, not a claim that the original games use this envelope.
@@ -104,3 +104,7 @@ and NAudio binaries match. This validates the configurable software mix and
 continuation behavior; it does not establish subjective loudness equivalence,
 native SPC/DSP waveform parity or all original-game weapon/armor behavior.
 See [the retained results and binary hashes](buster-charge-audio-validation.json).
+
+The default duration was lengthened from0.5 to1.75 seconds on2026-12-04.
+Archived preferences override defaults; set `snd_buster_charge_fade_time 1.75`
+to update an existing configuration. The initial and final gains are unchanged.

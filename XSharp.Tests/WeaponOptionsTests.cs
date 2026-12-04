@@ -2,6 +2,8 @@ using Moq;
 using XSharp.CommandConsole;
 using XSharp.Engine;
 using XSharp.Engine.Games;
+using XSharp.Engine.Content;
+using XSharp.Engine.Players;
 using Xunit;
 
 namespace XSharp.Tests;
@@ -14,9 +16,11 @@ public sealed class WeaponOptionsTests
         typeof(BaseEngine).GetProperty(nameof(BaseEngine.GameManager))!.SetValue(engine,
             new DemoGameManager("weapon-options", new("test", () => new MemoryStream())));
         engine.ConsoleAutoConfig = false;
-        engine.RegisterSpecialWeapon(new("alpha", "Alpha", 28, 1), _ => false);
+        engine.RegisterSpecialWeapon(new("alpha", "Alpha", 28, 1) { SourceGame = OriginalGame.X1 }, _ => false);
         engine.RegisterSpecialWeapon(new("beta", "Beta", 0x1C00, 0x100)
-            { EnergyUnitsPerPoint = 256, InitialEnergy = 0 }, _ => false);
+            { EnergyUnitsPerPoint = 256, InitialEnergy = 0, SourceGame = OriginalGame.X2 }, _ => false);
+        engine.RegisterSpecialWeapon(new("gamma", "Armor test ability", 28, 0)
+            { SourceGame = OriginalGame.X2, InitialEnergy = 0, ArmorAbility = new(OriginalGame.X2, ArmorParts.Body) }, _ => false);
         return engine;
     }
     private static void Execute(BaseEngine engine, string command)
@@ -51,7 +55,7 @@ public sealed class WeaponOptionsTests
     public void StartupGrantsAndSelectsAfterRegistrationWithoutNeedingLiveCheats()
     {
         var engine = Engine();
-        engine.ApplyInitialWeaponOptions(name => name == "XSHARP_WEAPONS" ? "alpha,beta,alpha" : "beta");
+        engine.ApplyInitialWeaponOptions(name => name == "XSHARP_WEAPONS" ? "alpha,beta,alpha" : name == "XSHARP_WEAPON" ? "beta" : null);
         Assert.False(engine.Console.Cheats);
         Assert.Equal(2, engine.UnlockedSpecialWeapons.Count());
         Assert.Equal("beta", engine.SelectedSpecialWeapon.Id);
@@ -67,7 +71,7 @@ public sealed class WeaponOptionsTests
     public void InvalidStartupRequestsAreAtomicAndWarnOnlyOnce(string inventory, string selection)
     {
         var engine = Engine();
-        string Read(string name) => name == "XSHARP_WEAPONS" ? inventory : selection;
+        string Read(string name) => name == "XSHARP_WEAPONS" ? inventory : name == "XSHARP_WEAPON" ? selection : null;
         engine.ApplyInitialWeaponOptions(Read);
         Assert.Empty(engine.UnlockedSpecialWeapons); Assert.Null(engine.SelectedSpecialWeapon);
         Assert.Single(engine.Console.Lines, l => l.Kind == ConsoleLineKind.Warning);
@@ -78,11 +82,60 @@ public sealed class WeaponOptionsTests
     public void AllIncludesOnlyRegisteredContentAndBusterSelectionKeepsExistingOwnership()
     {
         var engine = Engine();
-        engine.ApplyInitialWeaponOptions(name => name == "XSHARP_WEAPONS" ? "all" : "buster");
+        engine.ApplyInitialWeaponOptions(name => name == "XSHARP_WEAPONS" ? "all" : name == "XSHARP_WEAPON" ? "buster" : null);
         Assert.Equal(2, engine.UnlockedSpecialWeapons.Count()); Assert.Null(engine.SelectedSpecialWeapon);
         string saved = engine.GameManager.CaptureState();
         engine.TrySelectWeapon("alpha"); engine.TrySetWeaponEnergy("beta", 0);
         engine.GameManager.RestoreState(saved);
         Assert.Null(engine.SelectedSpecialWeapon); Assert.Equal(0x1C00, engine.GetWeaponEnergy("beta"));
+    }
+
+    [Fact]
+    public void ArmorAbilitiesComeFromPartsAndRetainTheirResourcesAcrossUnequipping()
+    {
+        var engine = Engine();
+        Assert.False(engine.TryUnlockWeapon("gamma"));
+        Execute(engine, "sv_cheats 1; weapon_give gamma; weapon_list; armor_ability_list");
+        Assert.Empty(engine.UnlockedSpecialWeapons);
+        Assert.Contains(engine.Console.Lines, l => l.Text.Contains("Equip its X2 Body"));
+        Assert.Contains(engine.Console.Lines, l => l.Text.Contains("requires X2 Body; disabled"));
+        engine.EquipArmor(ArmorParts.Body, new(OriginalGame.X2));
+        Assert.Equal("gamma", Assert.Single(engine.UnlockedSpecialWeapons).Id);
+        Assert.Equal(0, engine.GetWeaponEnergy("gamma"));
+        Execute(engine, "armor_ability_energy gamma 7; armor_ability_select gamma; weapon_give all");
+        Assert.Equal("gamma", engine.SelectedSpecialWeapon.Id);
+        Assert.Equal(7, engine.GetWeaponEnergy("gamma")); // all neither grants nor refills an armor resource.
+        engine.EquipArmor(ArmorParts.Body, null);
+        Assert.Null(engine.SelectedSpecialWeapon);
+        Assert.Null(engine.GameManager.Context.SelectedWeaponId);
+        Assert.DoesNotContain(engine.UnlockedSpecialWeapons, d => d.Id == "gamma");
+        Assert.False(engine.TrySelectWeapon("gamma"));
+        engine.EquipArmor(ArmorParts.Body, new(OriginalGame.X2));
+        Assert.Equal(7, engine.GetWeaponEnergy("gamma"));
+        Assert.True(engine.TrySelectWeapon("gamma"));
+    }
+
+    [Theory]
+    [InlineData("x2", "beta", 1)]
+    [InlineData("X1,x2,beta", "alpha", 2)]
+    [InlineData("all", "alpha", 2)]
+    public void GameGroupsAndAllGrantWeaponsWithoutGrantingArmor(string request, string selected, int count)
+    {
+        var engine = Engine();
+        engine.ApplyInitialWeaponOptions(name => name == "XSHARP_WEAPONS" ? request : name == "XSHARP_WEAPON" ? selected : null);
+        Assert.Equal(count, engine.UnlockedSpecialWeapons.Count());
+        Assert.Equal(selected, engine.SelectedSpecialWeapon.Id);
+        Assert.Equal(ArmorParts.None, engine.PlayerArmorParts);
+        Assert.False(engine.GameManager.Context.WeaponEnergy.ContainsKey("gamma"));
+    }
+
+    [Fact]
+    public void StartupCanSelectAnEquippedArmorAbilityWithoutGrantingItAsAWeapon()
+    {
+        var engine = Engine(); engine.EquipArmor(ArmorParts.Body, new(OriginalGame.X2));
+        engine.ApplyInitialWeaponOptions(name => name == "XSHARP_ARMOR_ABILITY" ? "gamma" : name == "XSHARP_WEAPONS" ? "beta" : null);
+        Assert.Equal("gamma", engine.SelectedSpecialWeapon.Id);
+        Assert.Equal(0, engine.GetWeaponEnergy("gamma"));
+        Assert.Equal(0x1C00, engine.GetWeaponEnergy("beta"));
     }
 }

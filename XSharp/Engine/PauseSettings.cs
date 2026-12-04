@@ -177,7 +177,7 @@ public abstract partial class BaseEngine
             $"Charge volume: {Console.Variables["snd_buster_charge_volume"].Float:P0}",
             "Full charge: " + new[] { "Keep volume", "Fade quieter", "Fade silent" }[Console.Variables["snd_buster_charge_full_mode"].Int],
             $"Full charge gain: {Console.Variables["snd_buster_charge_full_volume"].Float:P0}",
-            $"Charge fade: {Console.Variables["snd_buster_charge_fade_time"].Float:F1}s", "Back"],
+            $"Charge fade: {Console.Variables["snd_buster_charge_fade_time"].Float:F2}s", "Back"],
         4 => KeyboardActions.Select(a => a.Label + ": " + (string.Join(",", Console.Bindings.Where(b => !IsGamepadKey(b.Key) && b.Value == "+" + a.Command).Select(b => b.Key)) is { Length: > 0 } text ? text : "Unbound")).Append("Back").ToArray(),
         5 => GamepadActions.Select(a => a.Label + ": " + CurrentGamepadLayout.ButtonLabel(GamepadButton(a.Action, CurrentGamepadLayout.Button(a.Action))))
             .Concat(new[] { "Auto setup: " + (Console.Variables["joy_autoconfig"].Bool ? "On" : "Off"),

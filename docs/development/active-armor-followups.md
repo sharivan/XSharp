@@ -765,7 +765,8 @@ is next, while Electric Spark remains deferred. The broad goal remains active.
 The initial charge cue defaults to50% of its previous mix level independently of
 the maximum-charge fade. Four archived convars and the Sound settings page offer
 initial gain, keep/quieter/silent behavior, final relative gain and fade duration.
-Defaults fade to25% of the lower charge level over0.5 seconds. Readiness follows
+Defaults fade to25% of the lower charge level over1.75 seconds (lengthened
+on2026-12-04 at the user's request). Readiness follows
 the current buster/arms maximum, without changing gameplay charge or RNG.
 
 A per-playback modifier is applied before the first device buffer and after

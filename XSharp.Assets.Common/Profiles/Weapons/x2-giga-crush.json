@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "kind": "special-weapon",
+  "kind": "armor-ability",
   "id": "giga_crush",
   "name": "Giga Crush",
   "energyCapacity": 7168,
@@ -8,5 +8,11 @@
   "energyUnitsPerPoint": 256,
   "initialEnergy": 0,
   "acceptEnergyDrops": false,
-  "usesFiringPose": false
+  "usesFiringPose": false,
+  "sourceGame": "X2",
+  "armorAbility": {
+    "game": "X2",
+    "slot": "Body",
+    "enhanced": false
+  }
 }

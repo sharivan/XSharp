@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "kind": "special-weapon",
+  "kind": "armor-ability",
   "id": "hyper_charge",
   "name": "Hyper Charge",
   "energyCapacity": 7168,
@@ -8,5 +8,11 @@
   "energyUnitsPerPoint": 256,
   "initialEnergy": 0,
   "acceptEnergyDrops": false,
-  "usesFiringPose": false
+  "usesFiringPose": false,
+  "sourceGame": "X3",
+  "armorAbility": {
+    "game": "X3",
+    "slot": "Arms",
+    "enhanced": true
+  }
 }

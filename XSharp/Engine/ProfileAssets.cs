@@ -6,6 +6,7 @@ using System.Linq;
 using System.Reflection;
 using System.Text.Json;
 using XSharp.Engine.Content;
+using XSharp.Engine.Games;
 using XSharp.Engine.Players;
 using XSharp.Math.Fixed;
 using XSharp.Math.Fixed.Geometry;
@@ -276,13 +277,22 @@ public abstract partial class BaseEngine
         return profile;
     }
     public SpecialWeaponDefinition LoadSpecialWeaponAsset(string path)
+        => LoadEquipmentActionAsset(path, "special-weapon");
+    public SpecialWeaponDefinition LoadArmorAbilityAsset(string path)
+        => LoadEquipmentActionAsset(path, "armor-ability");
+    private SpecialWeaponDefinition LoadEquipmentActionAsset(string path, string kind)
     {
-        using var document = ReadProfileAsset(path, "special-weapon");
+        using var document = ReadProfileAsset(path, kind);
         var root = document.RootElement;
         var definition = new SpecialWeaponDefinition(root.GetProperty("id").GetString(),
             root.GetProperty("name").GetString(), root.GetProperty("energyCapacity").GetInt32(),
             root.GetProperty("shotCost").GetInt32())
         {
+            SourceGame = root.TryGetProperty("sourceGame",out var sourceGame)?Enum.Parse<OriginalGame>(sourceGame.GetString(),true):null,
+            ArmorAbility = root.TryGetProperty("armorAbility",out var ability)?new(
+                Enum.Parse<OriginalGame>(ability.GetProperty("game").GetString(),true),
+                Enum.Parse<ArmorParts>(ability.GetProperty("slot").GetString(),true),
+                ability.TryGetProperty("enhanced",out var enhanced) && enhanced.GetBoolean()):null,
             EnergyUnitsPerPoint = root.TryGetProperty("energyUnitsPerPoint", out var units) ? units.GetInt32() : 1,
             InitialEnergy = root.TryGetProperty("initialEnergy", out var initial) ? initial.GetInt32() : null,
             AcceptEnergyDrops = !root.TryGetProperty("acceptEnergyDrops", out var drops) || drops.GetBoolean(),
@@ -293,6 +303,8 @@ public abstract partial class BaseEngine
             PlayerPaletteName = root.TryGetProperty("playerPaletteName",out var playerPalette)?playerPalette.GetString():null
         };
         definition.Validate();
+        if ((kind == "armor-ability") != (definition.ArmorAbility != null))
+            throw new InvalidOperationException("The equipment action kind does not match its armor requirement.");
         return definition;
     }
     public PauseMenuProfile LoadPauseMenuAsset(string path)

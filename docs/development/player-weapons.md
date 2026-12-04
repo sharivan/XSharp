@@ -60,8 +60,11 @@ wheel-specific breakable terrain remain separate fidelity work. See
 
 ## Inventory and menu follow-ups
 
-`XSHARP_WEAPONS` currently accepts `all` or a list of registered weapon IDs;
-`x1`/`x2`/`x3` group selectors are not implemented. Grants are additive rather
+`XSHARP_WEAPONS` accepts `all`, `x1`/`x2`/`x3` groups and lists of registered
+weapon IDs. Giga Crush, Item Tracer and Hyper Charge are armor-owned actions,
+excluded from grants and `weapon_list`; use `armor_ability_list` and equip their
+required parts. Their shared resource/selection plumbing remains compatible
+with older configs, without permitting an equipment bypass. Grants are additive rather
 than permanent restrictions. The native menu uses fixed per-game slots, so
 mixed inventories need a scrolling view that includes foreign-game weapons,
 keeps cursor/energy/selection synchronized, and preserves the chosen menu's
@@ -103,3 +106,18 @@ sprite assembly47 and animation selectors0..3. The player request mapping is
 These addresses are investigation leads, not a completed port or runtime proof.
 Preserve the supported ROM revision from `EnemyExtractor/RomImage.cs` when
 revisiting them; do not substitute the charged Rolling Shield actor12.
+
+## Armor ability classification and charge audio
+
+Giga Crush requires the X2 body, Item Tracer the X2 helmet, and Hyper Charge the
+X3 enhanced arms. Definition assets now identify these as `armor-ability` with
+explicit equipment requirements rather than independent weapon grants. Unequip
+hides/deselects an action but retains its resource for re-equipping. `all` and
+game-specific grants never refill these resources. Dedicated console commands
+and `XSHARP_ARMOR_ABILITY` expose them for testing.
+
+The maximum-buster-charge audio fade defaults to1.75 seconds (105 accepted
+60-Hz updates). Archived settings still override defaults. Validation:6,492
+engine tests pass with34 existing skips; the focused equipment cases cover
+atomic groups/lists, equipment removal/reselection and retained energy. These
+are engine tests, not new original-game frame-parity claims.

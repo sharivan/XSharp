@@ -17,7 +17,7 @@ public abstract partial class BaseEngine
     {
         if (specialWeapons.ContainsKey(ItemTracerWeaponId))
             return;
-        RegisterSpecialWeapon(LoadSpecialWeaponAsset("Profiles/NativeWeapons/x2-item-tracer.json"), FireNativeItemTracer,
+        RegisterSpecialWeapon(LoadArmorAbilityAsset("Profiles/NativeWeapons/x2-item-tracer.json"), FireNativeItemTracer,
             host => host.PrecacheEntityAssets<X2ItemTracerWeapon>());
         nativeItemTracerRegistered = true;
     }

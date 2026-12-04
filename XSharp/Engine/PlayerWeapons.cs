@@ -13,6 +13,15 @@ public abstract partial class BaseEngine
 
     private readonly Dictionary<string, RegisteredSpecialWeapon> specialWeapons = new(StringComparer.Ordinal);
 
+    private bool IsEquipmentActionAvailable(SpecialWeaponDefinition definition)
+    {
+        if (definition.ArmorAbility is not { } requirement) return true;
+        if (GameManager?.Context.ArmorEquipment == null && !PlayerArmor.SourceGame.HasValue && !PlayerProfile.SourceGame.HasValue)
+            return false;
+        var equipped = PlayerArmorEquipment.Get(requirement.Slot);
+        return equipped?.Game == requirement.Game && (!requirement.Enhanced || equipped.Enhanced);
+    }
+
     /// <summary>Register in host configuration. Fire returns true only after the weapon accepts a shot.
     /// Precache declares the assets and entity types that firing can use.</summary>
     public void RegisterSpecialWeapon(SpecialWeaponDefinition definition, Func<Player, bool> fire, Action<BaseEngine> precache = null)
@@ -29,6 +38,8 @@ public abstract partial class BaseEngine
         RequireAssetPrecache(definition.Id);
         if (!specialWeapons.TryAdd(definition.Id, new(definition, controller.Fire, controller.Precache, controller.ChargedFire, controller.ShotCost)))
             throw new InvalidOperationException($"Weapon '{definition.Id}' is already registered.");
+        if (definition.ArmorAbility != null && IsEquipmentActionAvailable(definition))
+            TryUnlockWeapon(definition.Id);
     }
 
     public SpecialWeaponDefinition SelectedSpecialWeapon
@@ -37,19 +48,19 @@ public abstract partial class BaseEngine
         {
             var session = GameManager?.Context;
             return session?.SelectedWeaponId is { } id && session.WeaponEnergy.ContainsKey(id) &&
-                specialWeapons.TryGetValue(id, out var weapon) ? weapon.Definition : null;
+                specialWeapons.TryGetValue(id, out var weapon) && IsEquipmentActionAvailable(weapon.Definition) ? weapon.Definition : null;
         }
     }
 
     public IEnumerable<SpecialWeaponDefinition> UnlockedSpecialWeapons =>
         specialWeapons.Values.Select(weapon => weapon.Definition)
-            .Where(definition => GameManager?.Context.WeaponEnergy.ContainsKey(definition.Id) == true)
+            .Where(definition => GameManager?.Context.WeaponEnergy.ContainsKey(definition.Id) == true && IsEquipmentActionAvailable(definition))
             .OrderBy(definition => definition.Id, StringComparer.Ordinal);
 
     public bool TryUnlockWeapon(string id)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(id);
-        return specialWeapons.TryGetValue(id, out var weapon) && GameManager?.Context.WeaponEnergy
+        return specialWeapons.TryGetValue(id, out var weapon) && IsEquipmentActionAvailable(weapon.Definition) && GameManager?.Context.WeaponEnergy
             .TryAdd(id, weapon.Definition.InitialEnergy ?? weapon.Definition.EnergyCapacity) == true;
     }
 
@@ -57,7 +68,8 @@ public abstract partial class BaseEngine
     {
         if (GameManager?.Context is not { } session)
             return false;
-        if (id != null && (!specialWeapons.ContainsKey(id) || !session.WeaponEnergy.ContainsKey(id)))
+        if (id != null && (!specialWeapons.TryGetValue(id, out var selected) || !session.WeaponEnergy.ContainsKey(id) ||
+            !IsEquipmentActionAvailable(selected.Definition)))
             return false;
 
         if (session.SelectedWeaponId != id && (NativeHyperChargeSelected || nativeHyperChargeRegistered && id == HyperChargeWeaponId))

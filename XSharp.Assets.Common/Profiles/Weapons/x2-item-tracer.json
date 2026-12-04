@@ -1,10 +1,16 @@
 {
   "schema": 1,
-  "kind": "special-weapon",
+  "kind": "armor-ability",
   "id": "item_tracer",
   "name": "Item Tracer",
   "energyCapacity": 1,
   "shotCost": 0,
   "initialEnergy": 1,
-  "acceptEnergyDrops": false
+  "acceptEnergyDrops": false,
+  "sourceGame": "X2",
+  "armorAbility": {
+    "game": "X2",
+    "slot": "Helmet",
+    "enhanced": false
+  }
 }

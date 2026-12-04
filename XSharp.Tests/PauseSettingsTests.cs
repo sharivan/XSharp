@@ -30,7 +30,7 @@ public partial class LadderGapPhysicsTests
         hud.Selection = 4; SettingsCall("UpdatePauseSettings", Keys.RIGHT);
         Assert.Equal(.30, engine.Console.Variables["snd_buster_charge_full_volume"].Float, 5);
         hud.Selection = 5; SettingsCall("UpdatePauseSettings", Keys.LEFT);
-        Assert.Equal(.4, engine.Console.Variables["snd_buster_charge_fade_time"].Float, 5);
+        Assert.Equal(1.65, engine.Console.Variables["snd_buster_charge_fade_time"].Float, 5);
         foreach (string name in new[] { "snd_buster_charge_volume", "snd_buster_charge_full_mode",
             "snd_buster_charge_full_volume", "snd_buster_charge_fade_time" })
             Assert.Contains(name, engine.Console.ExportConfig());

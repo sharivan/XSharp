@@ -79,7 +79,7 @@ public abstract partial class BaseEngine
         Var("snd_buster_charge_volume", "0.5", "Buster charging cue gain;1 restores its original mix level.", ConVarType.Float, ConFlags.Archive, min: 0, max: 1);
         Var("snd_buster_charge_full_mode", "1", "Maximum-charge audio:0 keep volume,1 fade quieter,2 fade silent.", ConVarType.Integer, ConFlags.Archive, min: 0, max: 2);
         Var("snd_buster_charge_full_volume", "0.25", "Remaining fraction of charge volume after the maximum-charge fade (mode1).", ConVarType.Float, ConFlags.Archive, min: 0, max: 1);
-        Var("snd_buster_charge_fade_time", "0.5", "Maximum-charge fade duration in seconds (0..10);0 is immediate.", ConVarType.Float, ConFlags.Archive, min: 0, max: 10);
+        Var("snd_buster_charge_fade_time", "1.75", "Maximum-charge fade duration in seconds (0..10);0 is immediate.", ConVarType.Float, ConFlags.Archive, min: 0, max: 10);
         Var("host_frame", "0", "Current simulation frame.", ConVarType.Integer, ConFlags.ReadOnly, () => FrameCounter.ToString(CultureInfo.InvariantCulture));
         Var("mapname", "", "Current level asset ID.", ConVarType.String, ConFlags.ReadOnly, () => CurrentLevelDefinition?.Id ?? "");
         Var("player_max_health", "0", "Maximum HP override (1..255); 0 restores heart-tank progression. Raising a full player's capacity also fills HP.",
@@ -120,7 +120,7 @@ public abstract partial class BaseEngine
         {
             a.Require(1, 1, "weapon_list");
             c.Print("buster: " + (SelectedSpecialWeapon == null ? "selected" : "available"));
-            foreach (var weapon in specialWeapons.Values.OrderBy(w => w.Definition.Id, StringComparer.Ordinal))
+            foreach (var weapon in specialWeapons.Values.Where(w => w.Definition.ArmorAbility == null).OrderBy(w => w.Definition.Id, StringComparer.Ordinal))
             {
                 var definition = weapon.Definition;
                 bool owned = GameManager?.Context.WeaponEnergy.ContainsKey(definition.Id) == true;
@@ -128,9 +128,9 @@ public abstract partial class BaseEngine
                     $"{(SelectedSpecialWeapon?.Id == definition.Id ? "selected" : "owned")}; energy {F((double)GetWeaponEnergy(definition.Id)/definition.EnergyUnitsPerPoint)}/{F((double)definition.EnergyCapacity/definition.EnergyUnitsPerPoint)}"));
             }
         }, mutation: false);
-        Cmd("weapon_give", "weapon_give <id|all>: grant and refill registered weapons (does not select them).", a =>
+        Cmd("weapon_give", "weapon_give <id|x1|x2|x3|all|list>: grant and refill registered weapons (does not select them).", a =>
         {
-            a.Require(2, 2, "weapon_give <id|all>");
+            a.Require(2, 2, "weapon_give <id|x1|x2|x3|all|list>");
             if (string.IsNullOrWhiteSpace(a[1]))
                 throw new ConsoleCommandException("Expected a weapon id or all.");
             var ids = ResolveWeaponGrant(a[1]);
@@ -143,21 +143,43 @@ public abstract partial class BaseEngine
             if (!TrySelectWeapon(a[1] == "buster" ? null : a[1]))
                 throw new ConsoleCommandException("Unknown or unowned weapon.");
         });
-        Cmd("weapon_energy", "weapon_energy <id> [points]: query or set an owned weapon's energy.", a =>
+        Cmd("armor_ability_list", "List armor-owned actions and their equipment requirements.", a =>
         {
-            a.Require(2, 3, "weapon_energy <id> [points]");
-            if (!specialWeapons.TryGetValue(a[1], out var weapon) || GameManager?.Context.WeaponEnergy.ContainsKey(a[1]) != true)
-                throw new ConsoleCommandException("Unknown or unowned weapon.");
-            int units = weapon.Definition.EnergyUnitsPerPoint;
+            a.Require(1, 1, "armor_ability_list");
+            foreach (var action in specialWeapons.Values.Where(w => w.Definition.ArmorAbility != null).OrderBy(w => w.Definition.Id, StringComparer.Ordinal))
+            {
+                var d = action.Definition; var requirement = d.ArmorAbility;
+                c.Print($"{d.Id}: {d.Name}; requires {requirement.Game} {requirement.Slot}{(requirement.Enhanced ? " enhanced" : "")}; " +
+                    (IsEquipmentActionAvailable(d) ? $"enabled; energy {F((double)GetWeaponEnergy(d.Id)/d.EnergyUnitsPerPoint)}/{F((double)d.EnergyCapacity/d.EnergyUnitsPerPoint)}" : "disabled"));
+            }
+        }, mutation: false);
+        Cmd("armor_ability_select", "armor_ability_select <id>: select an action supplied by equipped armor.", a =>
+        {
+            a.Require(2, 2, "armor_ability_select <id>");
+            if (!specialWeapons.TryGetValue(a[1], out var action) || action.Definition.ArmorAbility == null || !TrySelectWeapon(a[1]))
+                throw new ConsoleCommandException("Unknown armor ability or its required part is not equipped.");
+        });
+        void EquipmentEnergy(CommandArguments a, string command, bool armorOnly)
+        {
+            a.Require(2, 3, command + " <id> [points]");
+            if (!specialWeapons.TryGetValue(a[1], out var action) || GameManager?.Context.WeaponEnergy.ContainsKey(a[1]) != true ||
+                !IsEquipmentActionAvailable(action.Definition) || armorOnly && action.Definition.ArmorAbility == null)
+                throw new ConsoleCommandException("Unknown, unowned or unavailable equipment action.");
+            var definition = action.Definition; int units = definition.EnergyUnitsPerPoint;
             if (a.Count == 3)
             {
                 double raw = DeveloperConsole.Number(a[2]) * units;
-                if (raw < 0 || raw > weapon.Definition.EnergyCapacity)
-                    throw new ConsoleCommandException("Weapon energy is outside its capacity.");
-                TrySetWeaponEnergy(a[1], checked((int) System.Math.Round(raw)));
+                if (raw < 0 || raw > definition.EnergyCapacity)
+                    throw new ConsoleCommandException("Equipment energy is outside its capacity.");
+                TrySetWeaponEnergy(a[1], checked((int)System.Math.Round(raw)));
             }
-            c.Print($"{a[1]}: {(double) GetWeaponEnergy(a[1]) / units:0.##}/{(double) weapon.Definition.EnergyCapacity:0.##}");
-        }, true);
+            c.Print($"{a[1]}: {(double)GetWeaponEnergy(a[1])/units:0.##}/{(double)definition.EnergyCapacity/units:0.##}");
+        }
+        // Keep older selection/resource commands compatible with existing configs;
+        // they cannot grant armor abilities or bypass an equipment requirement.
+        Cmd("weapon_energy", "weapon_energy <id> [points]: query/set an owned resource.", a => EquipmentEnergy(a, "weapon_energy", false), true);
+        Cmd("armor_ability_energy", "armor_ability_energy <id> [points]: query/set an equipped armor ability's resource.",
+            a => EquipmentEnergy(a, "armor_ability_energy", true), true);
         Cmd("checkpoint", "checkpoint [id]: query or reload a checkpoint.", a =>
         {
             a.Require(1, 2, "checkpoint [id]");

@@ -9,5 +9,6 @@
   "chargedShotCost": 512,
   "minimumShotEnergy": 256,
   "chargeGame": "X2",
-  "playerPaletteName": "X2 Spin Wheel Player"
+  "playerPaletteName": "X2 Spin Wheel Player",
+  "sourceGame": "X2"
 }

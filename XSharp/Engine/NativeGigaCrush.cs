@@ -17,7 +17,7 @@ public abstract partial class BaseEngine
         PrepareNativeItemTracer();
         if (!specialWeapons.ContainsKey(GigaCrushWeaponId))
         {
-            RegisterSpecialWeapon(LoadSpecialWeaponAsset("Profiles/NativeWeapons/x2-giga-crush.json"),
+            RegisterSpecialWeapon(LoadArmorAbilityAsset("Profiles/NativeWeapons/x2-giga-crush.json"),
                 player => player.TryBeginGigaCrush(), engine =>
                 {
                     engine.PrecacheEntityAssets<X2GigaCrushWeapon>();
@@ -37,6 +37,14 @@ public abstract partial class BaseEngine
         SynchronizeItemTracer();
         if (nativeGigaCrushRegistered && UsesX2Body)
             TryUnlockWeapon(GigaCrushWeaponId);
+        foreach (var grant in specialWeapons.Values)
+            if (grant.Definition.ArmorAbility != null && IsEquipmentActionAvailable(grant.Definition))
+                TryUnlockWeapon(grant.Definition.Id);
+        // Keep stored resources when a part is removed, but do not leave its
+        // ability selected or visible as an independently owned weapon.
+        if (GameManager?.Context.SelectedWeaponId is { } id && specialWeapons.TryGetValue(id, out var action) &&
+            !IsEquipmentActionAvailable(action.Definition))
+            TrySelectWeapon(null);
     }
     internal bool CanAllocateGigaWeapon => Entities.Count < Consts.MAX_ENTITIES &&
         (!UseOriginalObjectSlots || Entities.OfType<Weapon>().Count(weapon => (weapon.Alive || weapon.Spawning) && !weapon.MarkedToRemove && weapon.Shooter == Player) < 9);

@@ -117,15 +117,19 @@ public sealed partial class LadderGapPhysicsTests
         engine.TrySetWeaponEnergy(BaseEngine.GigaCrushWeaponId, 7168);
         engine.TrySelectWeapon(BaseEngine.GigaCrushWeaponId);
         engine.EquipArmor(ArmorParts.Body, new(OriginalGame.X3));
-        player.Tick(Keys.SHOT);
+        Assert.False(engine.TrySelectWeapon(BaseEngine.GigaCrushWeaponId));
+        Assert.False(player.TryBeginGigaCrush());
         Assert.False(player.GigaCrushing);
         Assert.Equal(7168, engine.GetWeaponEnergy(BaseEngine.GigaCrushWeaponId));
         engine.EquipArmor(ArmorParts.Body, null);
         player.Tick(Keys.NONE);
-        player.Tick(Keys.SHOT);
+        Assert.False(engine.TrySelectWeapon(BaseEngine.GigaCrushWeaponId));
+        Assert.False(player.TryBeginGigaCrush());
         Assert.False(player.GigaCrushing);
         Assert.Equal(7168, engine.GetWeaponEnergy(BaseEngine.GigaCrushWeaponId));
         engine.EquipArmor(ArmorParts.Body, new(OriginalGame.X2));
+        Assert.Null(engine.SelectedSpecialWeapon); // Unequipping cleared its selection.
+        Assert.True(engine.TrySelectWeapon(BaseEngine.GigaCrushWeaponId));
         player.Tick(Keys.NONE);
         player.Tick(Keys.SHOT);
         Assert.True(player.GigaCrushing);
