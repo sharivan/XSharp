@@ -77,7 +77,7 @@ Both Demo and Sandbox accept:
 | `XSHARP_WEAPONS=giga_crush,item_tracer` | Grant/refill the named registered IDs. Commas, semicolons or whitespace separate IDs. |
 | `XSHARP_WEAPON=giga_crush` | Select an owned weapon after registration/precache. It must be granted above or already owned. |
 | `XSHARP_WEAPON=buster` | Start with the buster selected. |
-| `XSHARP_PLAYER=x2` | Select the X2 player bundle before loading. |
+| `XSHARP_PLAYER=x2` | Sandbox: select the X2 player bundle before loading. Demo currently chooses its X1 strict bundle in the host configuration. |
 | `XSHARP_ARMOR_BODY=x2` | Equip the X2 body before loading. Other slots use `XSHARP_ARMOR_HELMET`, `_ARMS` and `_LEGS`. |
 
 Startup configuration does not need live cheats enabled, matching the existing
@@ -103,6 +103,12 @@ For Demo, use the same environment and:
 ```bat
 dotnet run --project XSharpDemo --no-launch-profile
 ```
+
+The inventory/selection variables work in both applications. Demo's existing
+`PenguinDemoConfiguration.ConfigurePlayer` chooses the X1 strict player bundle
+after generic profile environment import; the `XSHARP_PLAYER=x2` line in the
+Sandbox example does not change that Demo host choice. Its explicit armor
+environment imports occur later and can still supply the required X2/X3 parts.
 
 These assignments affect the current terminal and child applications. Clear one
 with e.g. `set "XSHARP_WEAPONS="`. `--no-launch-profile` avoids environment values
