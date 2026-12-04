@@ -559,3 +559,32 @@ export without a ROM. Validation:49 console cases,6,250 core cases (34 existing
 skips), and46 focused engine adapters pass. See `../developer-console.md` and
 `../convar-policies-validation.json`. This closes the metadata/lifetime milestone,
 not the remaining native I/O, armor, spawning, triggers/tiles, actors or physics.
+
+
+### Source-style runtime output milestone (2026-12-03)
+
+The core now provides `FireUser1`..`FireUser4`/`OnUser1`..`OnUser4` on every entity
+and `AddOutput` for per-identity runtime actions or explicitly declared typed
+data properties. Runtime actions prepend, preserve pending data and finite
+counts, do not attach to a shared name/reused slot, and retire after their queued
+work completes. Invalid requests and repeatedly recreated invalid connections
+warn once without poisoning later requests. The active layout's I/O scope is
+preserved, so these facilities also work on menu entities.
+
+The Source SDK timer intentionally uses itself as activator/caller, including
+manual `FireTimer`. The previous relay binary-context fixture now uses a counter
+to test forwarding, while dedicated cases verify the timer's own activation
+rule. New user events are explicitly excluded from binary event/field storage;
+only their I/O action definitions and generated bindings are reconstructed.
+See `../entity-io-runtime.md` and the pinned SDK receipt
+`../source-entity-io-runtime-reference.json`. Remaining Source I/O work includes
+terrain occlusion for picker, asynchronous content emitters and broader old-save
+checks. The original native-content/armor/physics goal remains active.
+
+
+Runtime I/O final validation:6,276 engine tests pass with34 existing skips;
+26 new cases cover runtime actions, user channels, event exclusion and timer
+context. The muted host passes40-frame full-save and40-frame BK2 comparisons;
+Sandbox, LevelEditor and smoke build with no warnings/errors. Engine/shared
+binaries match between the tested host and Sandbox. Receipt:
+`../entity-io-runtime-validation.json`.

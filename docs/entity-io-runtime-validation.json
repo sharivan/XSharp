@@ -1,0 +1,64 @@
+{
+  "schema": "xsharp.entity-io-runtime-validation/v1",
+  "date": "2026-12-03",
+  "sourceReceipt": "source-entity-io-runtime-reference.json",
+  "tests": {
+    "project": "XSharp.Tests",
+    "passed": 6276,
+    "failed": 0,
+    "skipped": 34,
+    "newCases": 26
+  },
+  "builds": {
+    "XSharp.LevelSandbox": {
+      "warnings": 0,
+      "errors": 0
+    },
+    "XSharpLevelEditor": {
+      "warnings": 0,
+      "errors": 0
+    },
+    "XSharp.LevelSmoke": {
+      "warnings": 0,
+      "errors": 0
+    }
+  },
+  "host": {
+    "command": "XSharp.LevelSmoke --penguin 0 --entity-io --content-root=<Sandbox output>",
+    "renderer": "Direct3D9",
+    "fullEngineSnapshotComparisonFrames": 40,
+    "bk2PlaybackComparisonFrames": 40,
+    "comparedFields": [
+      "simulation frame",
+      "engine RNG",
+      "recipient counter",
+      "pending event count"
+    ],
+    "checks": [
+      "Authored delayed/once action and owner-bound runtime once action both arrive.",
+      "Runtime consumed count cannot re-emit after the continuation.",
+      "Full-engine save restores the pending runtime owner/action/count.",
+      "BK2 initial state restores the same pending runtime action and continuation.",
+      "All eight NAudio channels remain muted with zero output volume on every observed update."
+    ],
+    "noRuntimeRom": true,
+    "engineSha256": "b2ff1c9cd719682cd1abc6d57e925fe8b92881d3fd9dfe0a0598145f1fbedc72",
+    "sharedSha256": "5814f608705992524c127bdddd63c9dbb22070dbde29619033d7a8c402cc73f6",
+    "sandboxMatchesTestedBinaries": true
+  },
+  "coverage": [
+    "All four user channels; nested caller/activator propagation.",
+    "Name sharing/renaming, slot reuse and delayed delivery after owner removal.",
+    "Prepend ordering, finite/unlimited counts and cancellation retirement.",
+    "Typed scalar/vector/entity properties without rewriting placement defaults.",
+    "Malformed requests and recreated invalid actions warn once across restore.",
+    "Legacy JSON without runtime ownership and rejection of invalid ownership.",
+    "Gameplay/menu I/O scope isolation.",
+    "Ignored CLR events/listeners and same-build binary entity continuation."
+  ],
+  "limits": [
+    "Not a complete Source SDK subsystem port; picker/PVS are still documented 2D adaptations.",
+    "No new native ROM investigation or original-game parity claim.",
+    "Does not certify every historical full-engine binary state/demo or content-specific asynchronous emitter."
+  ]
+}

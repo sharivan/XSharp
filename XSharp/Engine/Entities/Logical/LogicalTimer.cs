@@ -38,7 +38,8 @@ public class LogicalTimer : LogicalEntity
         if (!Enabled)
             return;
 
-        OnTimer?.Invoke(this);
+        // Source CTimerEntity::FireTimer owns the activation cause, including manual FireTimer inputs.
+        Engine.EntityOutputs.RunWithContext(new(this, this, this), () => OnTimer?.Invoke(this));
     }
 
     [Input]

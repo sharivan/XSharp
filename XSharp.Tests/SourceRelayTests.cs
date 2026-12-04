@@ -115,9 +115,9 @@ public partial class LadderGapPhysicsTests
     public void SourceRelayBusyStateAndPendingContextSurviveBinaryEntityAndIoRestore()
     {
         var activator = OutputEntity<LogicalTimer>("activator");
-        var relay = OutputEntity<LogicalRelay>("relay"); var sink = OutputEntity<LogicalTimer>("sink");
+        var relay = OutputEntity<LogicalRelay>("relay"); var sink = OutputEntity<MathCounter>("sink");
         var io = engine.EntityOutputs;
-        io.Configure([new(Guid.NewGuid(), "relay", "OnTrigger", "sink", "FireTimer", Delay: 0.5)]); io.Bind();
+        io.Configure([new(Guid.NewGuid(), "relay", "OnTrigger", "sink", "Add", "1", Delay: 0.5)]); io.Bind();
         io.FireTextInput(new EntityIOContext(activator, activator, activator), "relay", "Trigger");
         string savedIo = io.Capture(); int relayId = relay.Index, sinkId = sink.Index, activatorId = activator.Index;
         using var state = new MemoryStream();
@@ -127,9 +127,10 @@ public partial class LadderGapPhysicsTests
         using (var reader = new EngineBinarySerializer(copy)) { engine.Entities.Deserialize(reader); reader.Resolve(); }
         io.Restore(savedIo);
         var restored = Assert.IsType<LogicalRelay>(engine.Entities[relayId]);
-        var recipient = Assert.IsType<LogicalTimer>(engine.Entities[sinkId]);
+        var recipient = Assert.IsType<MathCounter>(engine.Entities[sinkId]);
         EntityIOContext received = default;
-        recipient.OnTimer += _ => received = io.CurrentContext;
+        // A counter forwards its input context; a Source timer intentionally uses itself.
+        recipient.OutValue += (_, _) => received = io.CurrentContext;
         Assert.True(restored.WaitingForRefire);
         OutputFrame(30); io.Drain();
         Assert.Same(engine.Entities[activatorId], received.Activator);

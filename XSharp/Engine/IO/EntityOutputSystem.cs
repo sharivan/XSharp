@@ -19,7 +19,7 @@ public sealed record LevelOutputConnection(Guid Id, string Source, string Output
 }
 
 /// <summary>Level-owned Source-style I/O queue. Subscriptions are rebuilt; delayed work, identities and fire counts are saved.</summary>
-public sealed class EntityOutputSystem
+public sealed partial class EntityOutputSystem
 {
     // Value and Consumed remain readable for snapshots written before typed I/O.
     private sealed record Pending(long Frame, long Order, Guid Connection, string Caller, string Activator, string Value,
@@ -30,7 +30,7 @@ public sealed class EntityOutputSystem
     private sealed record FireState(Guid Connection, string Source, int Count);
     private sealed record Snapshot(LevelOutputConnection[] Connections, Pending[] Pending, Guid[] Consumed, Identity[] Identities, long Order,
         AuthoredIdentity[] Authored = null, PropertyLink[] Links = null, Guid[] Isolated = null, string[] ManualFaults = null,
-        FireState[] FireCounts = null, string[] Warnings = null);
+        FireState[] FireCounts = null, string[] Warnings = null, RuntimeOwner[] RuntimeOwners = null);
     private sealed record Subscription(Entity Source, EventInfo Event, Delegate Handler);
     private sealed class SubscriptionComparer : IEqualityComparer<(Guid, Entity)>
     {
@@ -106,6 +106,7 @@ public sealed class EntityOutputSystem
         generation++;
         Unbind();
         connections.Clear();
+        runtimeOwners.Clear();
         pending.Clear();
         legacyConsumed.Clear();
         fireCounts.Clear();
@@ -133,7 +134,11 @@ public sealed class EntityOutputSystem
             subscriptions.Remove(key);
         }
         var connection = connections.FirstOrDefault(c => c.Id == id);
-        Warn($"Connection {id}: {connection?.Source}.{connection?.Output} -> {connection?.Target}.{connection?.Input} isolated: {reason}");
+        string message = $"Connection {id}: {connection?.Source}.{connection?.Output} -> {connection?.Target}.{connection?.Input} isolated: {reason}";
+        if (runtimeOwners.TryGetValue(id, out string owner))
+            WarnOnce($"runtime-dispatch|{owner}|{connection?.Output}|{connection?.Target}|{connection?.Input}|{reason}", message);
+        else
+            Warn(message);
     }
 
     private void WarnOnce(string key, string message)
@@ -168,9 +173,14 @@ public sealed class EntityOutputSystem
         authored[id] = entity;
         Token(entity);
     }
-    private IEnumerable<Entity> Sources(string source)
+    private IEnumerable<Entity> Sources(LevelOutputConnection connection)
     {
-        return Selector.FindAll(source);
+        if (runtimeOwners.TryGetValue(connection.Id, out string token))
+        {
+            var owner = Resolve(token);
+            return owner == null ? [] : [owner];
+        }
+        return Selector.FindAll(connection.Source);
     }
 
     private bool Exists(Entity entity)
@@ -217,7 +227,8 @@ public sealed class EntityOutputSystem
 
     public void Bind()
     {
-        foreach (var key in subscriptions.Keys.Where(k => !Exists(k.Item2) || !connections.Any(c => c.Id == k.Item1 && Sources(c.Source).Any(e => ReferenceEquals(e, k.Item2)))).ToArray())
+        RetireRuntimeOutputs();
+        foreach (var key in subscriptions.Keys.Where(k => !Exists(k.Item2) || !connections.Any(c => c.Id == k.Item1 && Sources(c).Any(e => ReferenceEquals(e, k.Item2)))).ToArray())
         {
             var item = subscriptions[key];
             item.Event.RemoveEventHandler(item.Source, item.Handler);
@@ -268,7 +279,7 @@ public sealed class EntityOutputSystem
                 Isolate(connection.Id, "Invalid procedural source or target name.");
                 continue;
             }
-            foreach (var source in Sources(connection.Source))
+            foreach (var source in Sources(connection))
             {
                 if (isolated.Contains(connection.Id))
                     break;
@@ -316,7 +327,7 @@ public sealed class EntityOutputSystem
         return connections.Where(connection => connection.Output.Equals(output, StringComparison.OrdinalIgnoreCase) &&
             !isolated.Contains(connection.Id) && !legacyConsumed.Contains(connection.Id) &&
             (connection.FireLimit < 0 || fireCounts.GetValueOrDefault((connection.Id, token)) < connection.FireLimit) &&
-            Sources(connection.Source).Any(entity => ReferenceEquals(entity, source)));
+            Sources(connection).Any(entity => ReferenceEquals(entity, source)));
     }
 
     public bool HasOutputConnections(Entity source, string output) => AvailableOutputConnections(source, output).Any();
@@ -366,7 +377,7 @@ public sealed class EntityOutputSystem
     public void EmitOutput(Entity source, string output, Entity activator, object value = null, bool hasValue = false)
     {
         Output(source, output); // An explicit emission still requires a declared output.
-        foreach (var connection in connections.Where(c => c.Output.Equals(output, StringComparison.OrdinalIgnoreCase) && Sources(c.Source).Any(e => ReferenceEquals(e, source))).ToArray())
+        foreach (var connection in connections.Where(c => c.Output.Equals(output, StringComparison.OrdinalIgnoreCase) && Sources(c).Any(e => ReferenceEquals(e, source))).ToArray())
             Queue(connection.Id, source, activator, value, hasValue || value != null);
     }
 
@@ -671,7 +682,8 @@ public sealed class EntityOutputSystem
         identities.Where(p => Exists(p.Key)).Select(p => new Identity(p.Key.Index, p.Value)).ToArray(), order,
         authored.Where(p => Exists(p.Value)).Select(p => new AuthoredIdentity(p.Key, p.Value.Index)).ToArray(), propertyLinks.ToArray(), isolated.ToArray(), manualFaults.ToArray(),
         fireCounts.Where(p => identities.Any(i => i.Value == p.Key.Source && Exists(i.Key)))
-            .Select(p => new FireState(p.Key.Connection, p.Key.Source, p.Value)).ToArray(), warnings.ToArray()));
+            .Select(p => new FireState(p.Key.Connection, p.Key.Source, p.Value)).ToArray(), warnings.ToArray(),
+        runtimeOwners.Select(p => new RuntimeOwner(p.Key, p.Value)).ToArray()));
     }
 
     public void Restore(string json)
@@ -698,6 +710,10 @@ public sealed class EntityOutputSystem
                 !snapshot.Connections.Any(c => c != null && c.Id == f.Connection && c.FireLimit >= f.Count)) ||
             (snapshot.FireCounts ?? []).GroupBy(f => (f.Connection, f.Source)).Any(g => g.Count() != 1))
             throw new InvalidDataException("Invalid or oversized entity I/O snapshot.");
+        if ((snapshot.RuntimeOwners?.Length ?? 0) > 4096 ||
+            (snapshot.RuntimeOwners ?? []).Any(owner => owner == null || !HasConnection(owner.Connection) || !Guid.TryParseExact(owner.Owner, "N", out _)) ||
+            (snapshot.RuntimeOwners ?? []).Select(owner => owner.Connection).Distinct().Count() != (snapshot.RuntimeOwners?.Length ?? 0))
+            throw new InvalidDataException("Invalid runtime output ownership.");
         foreach (var call in snapshot.Pending)
         {
             call.Payload?.Validate();
@@ -708,6 +724,7 @@ public sealed class EntityOutputSystem
         pending.AddRange(snapshot.Pending);
         legacyConsumed.UnionWith(snapshot.Consumed);
         order = snapshot.Order;
+        foreach (var owner in snapshot.RuntimeOwners ?? []) runtimeOwners.Add(owner.Connection, owner.Owner);
         foreach (var item in snapshot.Identities)
             if (item.Index >= 0 && item.Index < engine.Entities.Items.Count && engine.Entities[item.Index] is { } entity)
                 identities[entity] = item.Token;

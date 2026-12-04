@@ -19,14 +19,16 @@ internal static class EntityOutputSmoke
         engine.EntityOutputs.Configure([new(Guid.NewGuid(), source.TargetName, "OnTimer", target.TargetName, "Increment", "7", 0.5, true)]);
         engine.EntityOutputs.Bind();
         source.FireTimer();
+        source.AddOutput("OnUser1 native_io_target:Increment:5:0.25:1");
+        source.FireUser1();
         using var saved = new MemoryStream();
         using (var writer = new BinaryWriter(saved, Encoding.UTF8, true))
             engine.Serialize(writer);
-        string[] expected = Trace();
+        string[] expected = Trace(12);
         saved.Position = 0;
         using (var reader = new BinaryReader(saved, Encoding.UTF8, true))
             engine.Deserialize(reader);
-        if (!expected.SequenceEqual(Trace()))
+        if (!expected.SequenceEqual(Trace(12)))
             throw new InvalidOperationException("Full-engine delayed entity I/O restore diverged.");
         string movie = Path.Combine(Path.GetTempPath(), "xsharp-entity-io-" + Guid.NewGuid().ToString("N") + ".bk2");
         try
@@ -35,20 +37,23 @@ internal static class EntityOutputSmoke
             engine.EntityOutputs.Configure([new(Guid.NewGuid(), source.TargetName, "OnTimer", "native_io_target", "Increment", "3", 0.25, true)]);
             engine.EntityOutputs.Bind();
             source.FireTimer();
+            source.AddOutput("OnUser1 native_io_target:Increment:4:0.125:1");
+            source.FireUser1();
             engine.Demo.StartRecording(movie);
-            expected = Trace();
+            expected = Trace(7);
             engine.Demo.StopRecording();
             engine.Demo.StartPlayback(movie);
-            if (!expected.SequenceEqual(Trace()))
+            if (!expected.SequenceEqual(Trace(7)))
                 throw new InvalidOperationException("Entity output queue diverged during BK2 playback.");
             engine.Demo.StopPlayback();
         }
         finally { if (File.Exists(movie)) File.Delete(movie); }
-        Console.WriteLine("Entity I/O: full-engine delayed/once queue restoration and 40-frame BK2 replay matched frame/RNG/target/queue on every observed frame; all eight audio channels remained output-muted.");
+        Console.WriteLine("Entity I/O: full-engine delayed/once/runtime-owner queue restoration and 40-frame BK2 replay matched frame/RNG/target/queue on every observed frame; all eight audio channels remained output-muted.");
         return 0;
 
-        string[] Trace()
+        string[] Trace(long expectedOutputContribution)
         {
+            long initialCounter = engine.Entities.OfType<LogicalTimer>().Single(t => t.TargetName == "native_io_target").TickCounter;
             var rows = new List<string>();
             for (int i = 0; i < 40; i++)
             {
@@ -59,6 +64,11 @@ internal static class EntityOutputSmoke
                     if (engine.GetSoundChannelByIndex(channel) is not NAudioSoundChannel { Muted: true, OutputVolume: 0 })
                         throw new InvalidOperationException("A smoke channel became audible.");
             }
+            var source = engine.Entities.OfType<LogicalTimer>().Single(t => t.TargetName == "native_io_source");
+            source.FireUser1();
+            long actualCounter = engine.Entities.OfType<LogicalTimer>().Single(t => t.TargetName == "native_io_target").TickCounter;
+            if (engine.EntityOutputs.PendingCount != 0 || actualCounter != initialCounter + 40 + expectedOutputContribution)
+                throw new InvalidOperationException($"Runtime once output contribution mismatch: before={initialCounter}, after={actualCounter}, expectedOutput={expectedOutputContribution}, pending={engine.EntityOutputs.PendingCount}.");
             return rows.ToArray();
         }
     }

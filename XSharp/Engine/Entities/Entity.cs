@@ -23,7 +23,7 @@ public delegate void EntityEvent(Entity source);
 public delegate void EntityActivatorEvent(Entity source, Entity activator);
 
 [Serializable]
-public abstract class Entity : IIndexedNamedFactoryItem
+public abstract partial class Entity : IIndexedNamedFactoryItem
 {
     public static BaseEngine Engine => BaseEngine.Engine;
 

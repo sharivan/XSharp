@@ -1,0 +1,112 @@
+# Runtime entity I/O and user channels
+
+All entity classes expose `FireUser1`..`FireUser4` inputs and matching
+`OnUser1`..`OnUser4` outputs. They forward the incoming activation cause and use
+the receiving entity as the new caller. Their optional input text is not an
+output payload. A direct autonomous call without an incoming context has no
+activator. These channels work on gameplay and menu entities through the active
+layout's existing I/O scope.
+
+## Adding a connection
+
+`AddOutput` is a declared input on every entity:
+
+```text
+ent_fire switch AddOutput "OnUser1 gate:Enable::0:1"
+ent_fire switch FireUser1
+```
+
+```lua
+engine.fire_input('switch', 'AddOutput', 'OnUser2 gate:Disable::0:-1')
+engine.fire_input('switch', 'FireUser2')
+```
+
+The connection format is `output target:input:parameter:delay:max-fires`.
+Comma-separated and Source's ESC-delimited action fields are also accepted.
+A missing input means `Use` (which the recipient must expose); missing delay is
+zero and missing count is unlimited. Zero count is also unlimited, matching the
+SDK parser. An empty parameter inherits the output payload. Use the authored
+connection API's explicit override flag when an intentional empty string is
+needed. New actions run before older ones, matching the SDK action-list prepend.
+Already queued actions keep their original data and order.
+
+The added action belongs to the exact entity identity, independently of its
+current targetname. It does not attach to another entity sharing that name or
+reusing its factory slot. Runtime action ownership and finite fire counts are
+saved with the existing I/O queue; generated event bridges are rebuilt after
+restoration. Exhausted actions retire after their queued deliveries complete.
+Removing their owner does not discard already queued deliveries; once those
+finish, unused runtime definitions retire too. Canceling an event does not
+replenish its finite count.
+
+C# callers can use `entity.AddOutput(text)` or the owning
+`EntityOutputSystem.AddOutput(entity, text)`, whose result reports acceptance.
+Run a menu/layout callback in its existing I/O scope when invoking entity APIs;
+independent C# callers can address that layout's I/O system explicitly.
+
+## Declared data properties
+
+The same input can update a writable property marked `[Property]`, using its
+editor name (or its CLR property name when no alias is declared):
+
+```text
+ent_fire timer AddOutput "Interval 30"
+ent_fire switch AddOutput "targetname new_switch"
+ent_fire switch AddOutput "Origin 128 96 0"
+```
+
+Positions accept `x y`, `x y 0`, or the existing `{"x":128,"y":96}` form.
+XSharp is 2D and rejects a nonzero z. Structured box values use the engine JSON
+representation. Scalars use the existing typed schema; entity-valued properties
+use the shared selector and current context. This changes runtime state without
+rewriting a proximity placement's startup defaults. It cannot expose private
+fields, runtime identity fields or arbitrary CLR members. Unlike the SDK's
+unconditional colon replacement, a property string keeps its colons, so paths
+and names are not damaged.
+
+Invalid requests warn once per owner/definition and return without poisoning
+later `AddOutput` requests. Recreating the same invalid runtime connection also
+retains a deduplicated dispatch warning through saves. Existing validation limits apply: one day of
+nonnegative delay, 4,096 connections/pending calls and the bounded dispatch
+budget. Invalid numeric text is rejected rather than using C's permissive
+`atoi`/`atof` fallback. These limits are explicit engine policies.
+
+## Timer activation and saves
+
+`logic_timer` uses itself as both caller and activator, including a manual
+`FireTimer` input. This matches `CTimerEntity::FireTimer`; timers do not forward
+the activator that happened to enable/fire them. A relay, branch or counter can
+forward an incoming activation cause instead. Existing frame-count interval
+and increment/decrement extensions are unchanged; this is not a complete port
+of Source's timer scheduling/random/up-down options.
+
+The four new CLR events are explicitly nonserializable. Their wires live in the
+I/O snapshot, and subscriptions are rebuilt on restoration. The serializer now
+supports excluding an event and its backing field together. This keeps these
+new event declarations out of the binary entity member stream. It does not
+certify every historical full save/demo; current binary continuation and legacy
+JSON snapshots have separate regression coverage.
+
+## Source and validation boundary
+
+The review uses Valve Source SDK2013 revision
+`3e957b70b167929f120360115d359d1ecb4c1699`:
+[baseentity.cpp](https://github.com/ValveSoftware/source-sdk-2013/blob/3e957b70b167929f120360115d359d1ecb4c1699/src/game/server/baseentity.cpp),
+[cbase.cpp](https://github.com/ValveSoftware/source-sdk-2013/blob/3e957b70b167929f120360115d359d1ecb4c1699/src/game/server/cbase.cpp), and
+[logicentities.cpp](https://github.com/ValveSoftware/source-sdk-2013/blob/3e957b70b167929f120360115d359d1ecb4c1699/src/game/server/logicentities.cpp).
+`source-entity-io-runtime-reference.json` retains file/blob hashes and symbols;
+no runtime dependency on the SDK or original ROMs is introduced.
+
+Remaining I/O fidelity work includes terrain occlusion for the 2D picker,
+content-specific asynchronous emitters and broader historical-save checks.
+The 2D PVS/picker and frame-quantized delays remain documented adaptations;
+this milestone does not claim complete equivalence to every Source subsystem.
+
+
+Final validation:6,276 core cases pass with34 existing skips, including26 new
+runtime I/O/event cases. The muted Direct3D9 packaged-Penguin host compares40
+updates after a full-engine save and40 updates during BK2 replay, checking frame,
+RNG, recipient counter and queue size, plus once-action exhaustion. The Sandbox,
+Editor and smoke host build with no warnings/errors. Engine/shared hashes match
+between the host, core build and Sandbox. See `entity-io-runtime-validation.json`
+for the tested scope and limits.

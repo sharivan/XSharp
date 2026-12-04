@@ -1,0 +1,42 @@
+{
+  "repository": "https://github.com/ValveSoftware/source-sdk-2013",
+  "revision": "3e957b70b167929f120360115d359d1ecb4c1699",
+  "files": [
+    {
+      "path": "src/game/server/baseentity.cpp",
+      "gitBlobSha1": "306ce3709a2f31869ac3e46b5396f35d42b2eed4",
+      "sha256": "25c24a3224793ffe0ed1a6e9f3e0ed3effd111e6622e38b85087fdcec6f59b2c"
+    },
+    {
+      "path": "src/game/server/cbase.cpp",
+      "gitBlobSha1": "e2c060b96731398a7de1ed58952fd60c1b98508a",
+      "sha256": "77166ff824624f8691979a5e360f61454909d596ae0a7886a9392c0f6ab70b55"
+    },
+    {
+      "path": "src/game/server/logicentities.cpp",
+      "gitBlobSha1": "42b911006eba9559f50dcbe748c59738fa82a066",
+      "sha256": "cbf8d12633a95ca6677164241ac46f898f22bb6dc702eaac05adaa78f2e47944"
+    }
+  ],
+  "reviewedSymbols": {
+    "baseentity.cpp": [
+      "CBaseEntity::InputFireUser1..4",
+      "CBaseEntity::InputAddOutput"
+    ],
+    "cbase.cpp": [
+      "CEventAction::CEventAction",
+      "CBaseEntityOutput::AddEventAction",
+      "CBaseEntityOutput::FireOutput"
+    ],
+    "logicentities.cpp": [
+      "CTimerEntity::FireTimer",
+      "CTimerEntity::InputFireTimer"
+    ]
+  },
+  "result": "OnUser channels retain input activator and use the receiving entity as caller. AddOutput parses connections/keyvalues; new actions prepend, zero fire count is unlimited, missing input means Use. Timer FireTimer owns its activator even on manual invocation.",
+  "implementationNotes": [
+    "Uses existing XSharp typed schema, declared data properties and frame queue.",
+    "Does not expose arbitrary CLR methods or private state.",
+    "Preserves XSharp queue, delay and resource bounds and 2D map semantics."
+  ]
+}

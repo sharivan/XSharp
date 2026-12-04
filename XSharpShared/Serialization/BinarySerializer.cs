@@ -1253,10 +1253,14 @@ public class BinarySerializer : Serializer, IDisposable
                     {
                         var field = type.GetField(eventInfo.Name, BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.DeclaredOnly);
 
+                        // Excluding an event must also exclude its backing field.
+                        // Custom ignored events need not have an automatic backing field.
                         var attribute = Attribute.GetCustomAttribute(eventInfo, typeof(NotSerializableAttribute));
                         if (attribute != null)
+                        {
+                            if (field != null) eventNames.Add(field.Name);
                             continue;
-
+                        }
                         var fieldName = field.Name;
                         eventNames.Add(fieldName);
 
@@ -1357,10 +1361,14 @@ public class BinarySerializer : Serializer, IDisposable
                     {
                         var field = type.GetField(eventInfo.Name, BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.DeclaredOnly);
 
+                        // Excluding an event must also exclude its backing field.
+                        // Custom ignored events need not have an automatic backing field.
                         var attribute = Attribute.GetCustomAttribute(eventInfo, typeof(NotSerializableAttribute));
                         if (attribute != null)
+                        {
+                            if (field != null) eventNames.Add(field.Name);
                             continue;
-
+                        }
                         var fieldName = field.Name;
                         eventNames.Add(fieldName);
 

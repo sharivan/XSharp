@@ -176,3 +176,9 @@ asynchronous emitters may require explicit context capture or role annotations
 for exact Source parity. The new tests cover core propagation, delayed identity,
 selector fallback, fire counts, overrides, exception scopes, level loading and
 Lua scheduling; the 2-D PVS and picker behavior also need in-game validation.
+
+
+See [Runtime I/O and user channels](entity-io-runtime.md) for `AddOutput`,
+`FireUser1`..`FireUser4`, per-identity runtime actions and the timer activation
+correction. The Source timer deliberately uses itself as activator; it is not an
+autonomous output that inherits an earlier triggering context.
