@@ -206,3 +206,25 @@ original SPC driver under headless Snes9x. Supply `--rom`, `--core` and `--repor
 The JSON retains350 consecutive APU accumulator snapshots, core/ROM identity and
 the first full-volume frame. It does not claim full gameplay-scene equivalence.
 See [X1 capsule audio](../docs/parity/x1-capsule-audio.md).
+
+## Native music loop observations
+
+Use `--probe-music` when a static compound period seems unexpectedly long:
+
+```cmd
+AudioExtractor --rom "C:\ROMs\Megaman X (USA).sfc" --core snes9x_libretro.dll --probe-music 39 --probe-frames 5500 --report music27.json
+```
+
+Preset IDs are decimal. The tool runs the original SPC driver silently at maximum
+headless speed, twice from one quiet canonical state. It records changed music
+cursors and observes backward `$16` GOTO edges, excluding finite-repeat branches.
+`controlStable` compares both cursor/volume traces; a mismatch returns exit code2.
+The report includes ROM/core/state hashes, static sequence analysis, native channel
+numbers and their reversed header entries, observed boundary frames, volume
+registers and frame intervals. It does not write ROMs, recordings or audio assets.
+
+One snapshot per SNES frame can miss short notes or entire boundary observations;
+an interval may span several loops. A nonzero volume register alone is not proof
+of a continuously audible voice. These are evidence against an arbitrary short
+joint loop, not sample-exact DSP recurrence or a shortest-musical-loop detector.
+See [the X1 driver and compound-cycle investigation](../docs/native-music-driver-review.md).

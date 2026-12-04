@@ -129,3 +129,12 @@ voice streams and their audible state in the original driver; a shorter bound
 must preserve the meaningful musical changes rather than arbitrarily cutting
 at one melody's period. The core-free reports are retained as the reproducible
 starting point for that investigation.
+
+The2026-12-04 [original-driver review](native-music-driver-review.md) now confirms
+different backward-GOTO intervals in those three X1 presets using muted headless
+Snes9x captures with matching controls. The repeat-count implementation was
+confirmed, not shortened. The analyzer now consumes the prefetched operand of
+reserved `$1E/$1F` commands and resolves simultaneous tempo writes in native
+header order. All101 preset durations are unchanged. The reusable
+`--probe-music` command and revision-pinned reports preserve the investigation;
+further shortening of the compound recordings remains unproven.

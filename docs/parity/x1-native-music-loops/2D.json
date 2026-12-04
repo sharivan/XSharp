@@ -1,0 +1,486 @@
+{
+  "game": "x1",
+  "romSha1": "449A00631208FBCC8D58209E66D0D488674B7FB1",
+  "preset": 45,
+  "coreName": "Snes9x",
+  "coreVersion": "1.63 fae2fea",
+  "coreSha256": "BCA53F9A6995FFFB642BAE1DB3355D15605104160660049C350095F2B73B0CA2",
+  "fps": 60.098811862348406,
+  "renderFrames": 5500,
+  "canonicalStateSha256": "46B4836266DA34F0B2B86E977F4E2B80D3FACE8BBBBF6405156960DED9B18A3D",
+  "controlStable": true,
+  "sequence": {
+    "sequence": 45,
+    "silent": false,
+    "introTicks": 1536,
+    "periodTicks": 50688,
+    "endTicks": 52224,
+    "firstNoteTick": 0,
+    "voices": [
+      {
+        "voice": 0,
+        "introTicks": 0,
+        "periodTicks": 1536,
+        "endTicks": 1536,
+        "firstNoteTick": 0,
+        "tempos": [
+          {
+            "tick": 0,
+            "value": 409,
+            "voice": 0
+          }
+        ]
+      },
+      {
+        "voice": 1,
+        "introTicks": 0,
+        "periodTicks": 768,
+        "endTicks": 768,
+        "firstNoteTick": 0,
+        "tempos": []
+      },
+      {
+        "voice": 2,
+        "introTicks": 0,
+        "periodTicks": 768,
+        "endTicks": 768,
+        "firstNoteTick": 0,
+        "tempos": []
+      },
+      {
+        "voice": 3,
+        "introTicks": 1536,
+        "periodTicks": 1536,
+        "endTicks": 3072,
+        "firstNoteTick": 768,
+        "tempos": []
+      },
+      {
+        "voice": 4,
+        "introTicks": 0,
+        "periodTicks": 4608,
+        "endTicks": 4608,
+        "firstNoteTick": 0,
+        "tempos": []
+      },
+      {
+        "voice": 5,
+        "introTicks": 8,
+        "periodTicks": 4608,
+        "endTicks": 4616,
+        "firstNoteTick": 8,
+        "tempos": []
+      },
+      {
+        "voice": 6,
+        "introTicks": 1536,
+        "periodTicks": 384,
+        "endTicks": 1920,
+        "firstNoteTick": 1440,
+        "tempos": []
+      },
+      {
+        "voice": 7,
+        "introTicks": 1536,
+        "periodTicks": 792,
+        "endTicks": 2328,
+        "firstNoteTick": 768,
+        "tempos": []
+      }
+    ],
+    "tempos": [
+      {
+        "tick": 0,
+        "value": 409,
+        "voice": 0
+      },
+      {
+        "tick": 1536,
+        "value": 409,
+        "voice": 0
+      },
+      {
+        "tick": 3072,
+        "value": 409,
+        "voice": 0
+      },
+      {
+        "tick": 4608,
+        "value": 409,
+        "voice": 0
+      },
+      {
+        "tick": 6144,
+        "value": 409,
+        "voice": 0
+      },
+      {
+        "tick": 7680,
+        "value": 409,
+        "voice": 0
+      },
+      {
+        "tick": 9216,
+        "value": 409,
+        "voice": 0
+      },
+      {
+        "tick": 10752,
+        "value": 409,
+        "voice": 0
+      },
+      {
+        "tick": 12288,
+        "value": 409,
+        "voice": 0
+      },
+      {
+        "tick": 13824,
+        "value": 409,
+        "voice": 0
+      },
+      {
+        "tick": 15360,
+        "value": 409,
+        "voice": 0
+      },
+      {
+        "tick": 16896,
+        "value": 409,
+        "voice": 0
+      },
+      {
+        "tick": 18432,
+        "value": 409,
+        "voice": 0
+      },
+      {
+        "tick": 19968,
+        "value": 409,
+        "voice": 0
+      },
+      {
+        "tick": 21504,
+        "value": 409,
+        "voice": 0
+      },
+      {
+        "tick": 23040,
+        "value": 409,
+        "voice": 0
+      },
+      {
+        "tick": 24576,
+        "value": 409,
+        "voice": 0
+      },
+      {
+        "tick": 26112,
+        "value": 409,
+        "voice": 0
+      },
+      {
+        "tick": 27648,
+        "value": 409,
+        "voice": 0
+      },
+      {
+        "tick": 29184,
+        "value": 409,
+        "voice": 0
+      },
+      {
+        "tick": 30720,
+        "value": 409,
+        "voice": 0
+      },
+      {
+        "tick": 32256,
+        "value": 409,
+        "voice": 0
+      },
+      {
+        "tick": 33792,
+        "value": 409,
+        "voice": 0
+      },
+      {
+        "tick": 35328,
+        "value": 409,
+        "voice": 0
+      },
+      {
+        "tick": 36864,
+        "value": 409,
+        "voice": 0
+      },
+      {
+        "tick": 38400,
+        "value": 409,
+        "voice": 0
+      },
+      {
+        "tick": 39936,
+        "value": 409,
+        "voice": 0
+      },
+      {
+        "tick": 41472,
+        "value": 409,
+        "voice": 0
+      },
+      {
+        "tick": 43008,
+        "value": 409,
+        "voice": 0
+      },
+      {
+        "tick": 44544,
+        "value": 409,
+        "voice": 0
+      },
+      {
+        "tick": 46080,
+        "value": 409,
+        "voice": 0
+      },
+      {
+        "tick": 47616,
+        "value": 409,
+        "voice": 0
+      },
+      {
+        "tick": 49152,
+        "value": 409,
+        "voice": 0
+      },
+      {
+        "tick": 50688,
+        "value": 409,
+        "voice": 0
+      }
+    ],
+    "status": "looping"
+  },
+  "observedGotos": [
+    {
+      "headerEntry": 1,
+      "channel": 6,
+      "sourceAddress": 3633,
+      "frames": [
+        462,
+        924,
+        1386,
+        1847,
+        2309,
+        2771,
+        3232,
+        3694,
+        4155,
+        4617,
+        5078
+      ],
+      "destinationCursors": [
+        3602,
+        3602,
+        3602,
+        3602,
+        3602,
+        3602,
+        3602,
+        3602,
+        3589,
+        3593,
+        3602
+      ],
+      "volumes": [
+        42,
+        42,
+        42,
+        42,
+        42,
+        42,
+        42,
+        42,
+        42,
+        42,
+        42
+      ],
+      "frameIntervals": [
+        462,
+        462,
+        461,
+        462,
+        462,
+        461,
+        462,
+        461,
+        462,
+        461
+      ]
+    },
+    {
+      "headerEntry": 2,
+      "channel": 5,
+      "sourceAddress": 3633,
+      "frames": [
+        462,
+        924,
+        1386,
+        1847,
+        2309,
+        2771,
+        3232,
+        3694,
+        4156,
+        4618,
+        5079
+      ],
+      "destinationCursors": [
+        3602,
+        3602,
+        3602,
+        3602,
+        3602,
+        3602,
+        3602,
+        3602,
+        3602,
+        3602,
+        3602
+      ],
+      "volumes": [
+        42,
+        42,
+        42,
+        42,
+        42,
+        42,
+        42,
+        42,
+        42,
+        42,
+        42
+      ],
+      "frameIntervals": [
+        462,
+        462,
+        461,
+        462,
+        462,
+        461,
+        462,
+        462,
+        462,
+        461
+      ]
+    },
+    {
+      "headerEntry": 3,
+      "channel": 4,
+      "sourceAddress": 3748,
+      "frames": [
+        1847,
+        2771,
+        3694,
+        4618
+      ],
+      "destinationCursors": [
+        3686,
+        3686,
+        3686,
+        3686
+      ],
+      "volumes": [
+        70,
+        70,
+        70,
+        70
+      ],
+      "frameIntervals": [
+        924,
+        923,
+        924
+      ]
+    },
+    {
+      "headerEntry": 4,
+      "channel": 3,
+      "sourceAddress": 4073,
+      "frames": [
+        2771
+      ],
+      "destinationCursors": [
+        3776
+      ],
+      "volumes": [
+        47
+      ],
+      "frameIntervals": []
+    },
+    {
+      "headerEntry": 5,
+      "channel": 2,
+      "sourceAddress": 4073,
+      "frames": [
+        2775
+      ],
+      "destinationCursors": [
+        3759
+      ],
+      "volumes": [
+        45
+      ],
+      "frameIntervals": []
+    },
+    {
+      "headerEntry": 7,
+      "channel": 0,
+      "sourceAddress": 4267,
+      "frames": [
+        1401,
+        1876,
+        2352,
+        2829,
+        3305,
+        3781,
+        4257,
+        4733,
+        5209
+      ],
+      "destinationCursors": [
+        4212,
+        4212,
+        4211,
+        4212,
+        4212,
+        4212,
+        4212,
+        4203,
+        4212
+      ],
+      "volumes": [
+        59,
+        59,
+        59,
+        59,
+        59,
+        59,
+        59,
+        59,
+        59
+      ],
+      "frameIntervals": [
+        475,
+        476,
+        477,
+        476,
+        476,
+        476,
+        476,
+        476
+      ]
+    }
+  ],
+  "scope": "Muted original SPC driver; two captures from the same quiet resource-overlaid state. One snapshot per SNES frame, changed cursors only. Header entries0..7 map to channels7..0. Only observed backward GOTO transitions are listed; short/intermediate events may be missed. Intervals are frame-quantized, not exact sequence ticks, audible equivalence or gameplay parity."
+}

@@ -716,3 +716,24 @@ transition/inventory save/load, unpause history and device reset on Penguin.
 No native pixel/PPU equivalence is claimed. See `../dialogue-input-validation.json`
 and `configurable-capsules-and-dialogues.md`. Remaining Source I/O/content,
 original armor and broader physics requirements stay active.
+
+### Original music sequence semantics and compound-loop evidence (2026-12-04)
+
+The audio analyzer now consumes the native prefetched operand of reserved
+commands1E/1F and resolves simultaneous tempo writes in native header order.
+Static driver bank0 receipts cover the three supported local X1/X2/X3 revisions;
+the existing finite-repeat count+1 semantics were confirmed and preserved.
+
+All56 AudioExtractor tests pass. Static analysis of all101 music presets keeps
+every intro/period/end duration unchanged; only X1 preset2F's equal-value tempo
+writer attribution changes. Existing audio and PCM loop bounds are preserved.
+Three muted original X1 driver probes compare two5,500-frame cursor/volume traces
+each, with stable controls. They observe different GOTO phases in presets19,
+27 and2D, so cutting at one melody's cycle is not justified. Short120-frame
+X2/X3 probe smokes also retain stable controls, without claiming loop coverage.
+
+The reusable `--probe-music` diagnostic, source receipts and complete X1 reports
+are documented in `../native-music-driver-review.md`. Snapshot intervals can miss
+events and do not establish the shortest audible or sample-exact DSP loop.
+Further size reduction of those compound tracks, original content and the
+remaining broad goal requirements stay open. No remote push was performed.

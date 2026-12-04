@@ -16,6 +16,7 @@ try
     {
         Console.WriteLine("AudioExtractor --rom <ROM> [--catalog | --core <DLL> --output <empty directory> [--music] [--format wav|flac|mp3] [--ffmpeg <exe>] [--mp3-quality 0..9] [--ids <decimal IDs>] [--seconds <cap>] [--clip-store <shared SFX directory>]]\nAudioExtractor --rom <ROM> --core <DLL> --probe-sfx <decimal ID> [--context Common|Song-15] [--repeat-every 8] [--repeat-count 8] [--probe-frames 180] [--report <JSON>]\nMusic defaults to intro + one native sequence cycle; --no-loop-trim restores duration mode.\nAudioExtractor --verify-assets <root> [--ffmpeg <exe>] [--report <JSON>] [--game X1|X2|X3]\nAudioExtractor --name-assets <root> [--name-map <JSON>] (rename identified SFX and update manifest/cache references)");
         Console.WriteLine("AudioExtractor --rom <ROM> --analyze-music [--report <JSON>] (static native voice/tempo/loop analysis; no core required)");
+        Console.WriteLine("AudioExtractor --rom <ROM> --core <DLL> --probe-music <decimal ID> [--probe-frames 5500] [--report <JSON>] (muted original-driver cursor/control observations)");
         Console.WriteLine("AudioExtractor --rom <ROM> --analyze-effect <decimal ID> [--report <JSON>]\nReviewed X2/X3 effect5B uses its native sequence loop and --effect-sequence-seconds cap (default1800), independently of the short --seconds effect cap.");
         return 0;
     }
@@ -67,6 +68,17 @@ try
         string path = Option("--report", "");
         if (path.Length > 0) File.WriteAllText(path, report);
         return 0;
+    }
+    if (args.Contains("--probe-music"))
+    {
+        var result = NativeMusicLoopProbe.Run(rom, Path.GetFullPath(Option("--core")),
+            byte.Parse(Option("--probe-music"), CultureInfo.InvariantCulture),
+            int.Parse(Option("--probe-frames", "5500"), CultureInfo.InvariantCulture));
+        string report = JsonSerializer.Serialize(result, json);
+        Console.WriteLine(report);
+        string path = Option("--report", "");
+        if (path.Length > 0) File.WriteAllText(path, report);
+        return result.ControlStable ? 0 : 2;
     }
     if (args.Contains("--probe-capsule-fade"))
     {

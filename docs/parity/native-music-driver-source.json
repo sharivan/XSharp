@@ -1,0 +1,68 @@
+{
+  "schema": 1,
+  "date": "2026-12-04",
+  "scope": "Read-only original SPC bank0 static review; supported local revisions only. Addresses are SPC RAM, not SNES CPU addresses.",
+  "instructionReference": "https://github.com/snes9xgit/snes9x/blob/master/apu/bapu/smp/debugger/disassembler.cpp",
+  "rules": {
+    "reservedCommands": "Dispatch prefetches one byte for every command04..1F, including returning1E/1F.",
+    "headerOrder": "Header0 initializes music channel7; channels update7..0, so header7 writes tempo last.",
+    "repeat": "Empty counter: load operand and jump. Later visits: decrement, fall through at zero. Operand counts additional repeats.",
+    "conditionalExit": "Commands12..15 branch when stored counter is1, clear it, apply flags."
+  },
+  "drivers": [
+    {
+      "game": "x1",
+      "romSha1": "449A00631208FBCC8D58209E66D0D488674B7FB1",
+      "bank0SpcRamSha256": "A33DD70E17C3BE5628542F85EA1D77FAA80417E1CA208E89A47BC068E63997BD",
+      "dispatcher": "08BB",
+      "dispatcherBytes": "3FD8086820B026C4A78D086D8DBB6D1CFDF6EA082DF6E9082DAD089010FB08F400DAA08D00F7A0BB00D002BB086F",
+      "handlerTable": "08E9",
+      "reservedHandlers": [
+        "08E8",
+        "08E8"
+      ],
+      "repeatHandler": "09C0",
+      "repeatHandlerBytes": "8D302F0A8D382F068D402F028D48C4A2CBA07D6084A0FD8F00A18F00A07812A7B011F7A0F0079CD7A0F0212F12E4A2D7A02F0CF7A09CD014D7A0E4A23F180A3FD8082D3FD808D400AED4086FE802609400D4009002BB086FC4A0F410289704A0D4106F",
+      "musicHeaderInitialization": "05BB",
+      "initializationBytes": "CD078D003AA0F7A0C4A33AA0F7A0C4A2F7A26817F015BAA2DB08D400E810D50001E8B8D54802E880D530021D10D46FE5F5",
+      "musicUpdate": "03C8",
+      "musicUpdateBytes": "CD07F4081400F0033F4A071D0BC44BB3D0F0"
+    },
+    {
+      "game": "x2",
+      "romSha1": "637079014421563283CDED6AEAA0604597B2E33C",
+      "bank0SpcRamSha256": "2036E540746768DEE5DF388F33178D98FAF6AFF3C8E1D1BEE8416D2DE1DB28D1",
+      "dispatcher": "08C2",
+      "dispatcherBytes": "3FDF086820B026C4A78D086D8DC26D1CFDF6F1082DF6F0082DAD089010FB08F400DAA08D00F7A0BB00D002BB086F",
+      "handlerTable": "08F0",
+      "reservedHandlers": [
+        "08EF",
+        "08EF"
+      ],
+      "repeatHandler": "09C7",
+      "repeatHandlerBytes": "8D302F0A8D382F068D402F028D48C4A2CBA07D6084A0FD8F00A18F00A07812A7B011F7A0F0079CD7A0F0212F12E4A2D7A02F0CF7A09CD014D7A0E4A23F1F0A3FDF082D3FDF08D400AED4086FE802609400D4009002BB086FC4A0F410289704A0D4106F",
+      "musicHeaderInitialization": "05C1",
+      "initializationBytes": "CD078D003AA0F7A0C4A33AA0F7A0C4A2F7A26817F015BAA2DB08D400E810D50001E8B8D54802E880D530021D10D46FE5F5",
+      "musicUpdate": "03C8",
+      "musicUpdateBytes": "CD07F4081400F0033F51071D0BC44BB3D0F0"
+    },
+    {
+      "game": "x3",
+      "romSha1": "B226F7EC59283B05C1E276E2F433893F45027CAC",
+      "bank0SpcRamSha256": "2036E540746768DEE5DF388F33178D98FAF6AFF3C8E1D1BEE8416D2DE1DB28D1",
+      "dispatcher": "08C2",
+      "dispatcherBytes": "3FDF086820B026C4A78D086D8DC26D1CFDF6F1082DF6F0082DAD089010FB08F400DAA08D00F7A0BB00D002BB086F",
+      "handlerTable": "08F0",
+      "reservedHandlers": [
+        "08EF",
+        "08EF"
+      ],
+      "repeatHandler": "09C7",
+      "repeatHandlerBytes": "8D302F0A8D382F068D402F028D48C4A2CBA07D6084A0FD8F00A18F00A07812A7B011F7A0F0079CD7A0F0212F12E4A2D7A02F0CF7A09CD014D7A0E4A23F1F0A3FDF082D3FDF08D400AED4086FE802609400D4009002BB086FC4A0F410289704A0D4106F",
+      "musicHeaderInitialization": "05C1",
+      "initializationBytes": "CD078D003AA0F7A0C4A33AA0F7A0C4A2F7A26817F015BAA2DB08D400E810D50001E8B8D54802E880D530021D10D46FE5F5",
+      "musicUpdate": "03C8",
+      "musicUpdateBytes": "CD07F4081400F0033F51071D0BC44BB3D0F0"
+    }
+  ]
+}

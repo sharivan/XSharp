@@ -1,0 +1,87 @@
+{
+  "schema": 1,
+  "date": "2026-12-04",
+  "tests": {
+    "command": "dotnet test AudioExtractor.Tests --no-restore --verbosity quiet",
+    "passed": 56,
+    "failed": 0,
+    "skipped": 0,
+    "scope": "Standalone extractor only; optional codec path requires its environment variable and is not claimed here."
+  },
+  "staticMusic": [
+    {
+      "game": "X1",
+      "presets": 33,
+      "durationChanges": 0,
+      "metadataChanges": [
+        {
+          "preset": 47,
+          "changedFields": [
+            "tempos"
+          ],
+          "timingValuesChanged": false
+        }
+      ]
+    },
+    {
+      "game": "X2",
+      "presets": 34,
+      "durationChanges": 0,
+      "metadataChanges": []
+    },
+    {
+      "game": "X3",
+      "presets": 34,
+      "durationChanges": 0,
+      "metadataChanges": []
+    }
+  ],
+  "nativeProbes": [
+    {
+      "path": "docs/parity/x1-native-music-loops/19.json",
+      "sha256": "E003984F7F48D1AFED7F797185830BE395F821EA1194EE895A77F71BA978E62D",
+      "preset": 25,
+      "framesPerCapture": 5500,
+      "captures": 2,
+      "controlStable": true
+    },
+    {
+      "path": "docs/parity/x1-native-music-loops/27.json",
+      "sha256": "A80A4D9F83D551FBDFFAC2EBA1B7ACA47710DBF214A3303A59FBA5C130990A35",
+      "preset": 39,
+      "framesPerCapture": 5500,
+      "captures": 2,
+      "controlStable": true
+    },
+    {
+      "path": "docs/parity/x1-native-music-loops/2D.json",
+      "sha256": "AFA1FBD734ACA3AF493531B7369BFA8840E90ECE625DF2B911507DB25C026F43",
+      "preset": 45,
+      "framesPerCapture": 5500,
+      "captures": 2,
+      "controlStable": true
+    }
+  ],
+  "nativeSmokes": [
+    {
+      "game": "X2",
+      "preset": 18,
+      "framesPerCapture": 120,
+      "captures": 2,
+      "controlStable": true,
+      "observedGotos": 0,
+      "scope": "Initialization/resource/snapshot control smoke only; no loop coverage."
+    },
+    {
+      "game": "X3",
+      "preset": 18,
+      "framesPerCapture": 120,
+      "captures": 2,
+      "controlStable": true,
+      "observedGotos": 0,
+      "scope": "Initialization/resource/snapshot control smoke only; no loop coverage."
+    }
+  ],
+  "assets": "No audio files or PCM loop coordinates changed. Installed X1 preset2F manifest retains its historical tempo writer attribution.",
+  "remaining": "No further size reduction of the compound tracks is proven; broad active goal remains open."
+}

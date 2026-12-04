@@ -70,6 +70,30 @@ public class MusicSequenceTests
         var song = MusicSequence.Parse(ram, 0x1000);
         Assert.Equal(18, song.PeriodTicks); // LCM of 6 and 9, not one voice's partial cycle.
     }
+    [Theory]
+    [InlineData(0x1E)]
+    [InlineData(0x1F)]
+    public void ReservedReturningHandlersStillConsumeTheirPrefetchedOperand(byte command)
+    {
+        // $17 is data here, not an end command; $41 must be the only timed event.
+        var song = MusicSequence.Parse(Image(5, 2, 0, command, 0x17, 0x41, 0x17), 0x1000);
+        Assert.False(song.Silent);
+        Assert.Equal(6, song.EndTicks);
+        Assert.Throws<InvalidDataException>(() => MusicSequence.Parse(Image(5, 2, 0, command, 0x41, 0x16, 0x10, 0x13), 0x1000));
+    }
+    [Fact]
+    public void ConcurrentTempoWritesFollowNativeChannelUpdateOrder()
+    {
+        byte[] ram = Image(5, 2, 0, 0x41, 0x17);
+        ram[0x100E] = 0x10;
+        ram[0x100F] = 0x30;
+        new byte[] { 5, 1, 0, 0x41, 0x17 }.CopyTo(ram, 0x1030);
+        var song = MusicSequence.Parse(ram, 0x1000);
+        var tempo = Assert.Single(song.Tempos);
+        Assert.Equal(7, tempo.Voice); // Header7 -> SPC channel0, processed last.
+        Assert.Equal(256, tempo.Value);
+        Assert.Equal(3072, song.FrameAt(6, 32040));
+    }
     [Fact]
     public void SilentStreamsAndMalformedZeroTimeCyclesAreNotInventedLoops()
     {

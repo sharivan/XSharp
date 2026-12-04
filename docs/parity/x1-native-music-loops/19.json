@@ -1,0 +1,243 @@
+{
+  "game": "x1",
+  "romSha1": "449A00631208FBCC8D58209E66D0D488674B7FB1",
+  "preset": 25,
+  "coreName": "Snes9x",
+  "coreVersion": "1.63 fae2fea",
+  "coreSha256": "BCA53F9A6995FFFB642BAE1DB3355D15605104160660049C350095F2B73B0CA2",
+  "fps": 60.098811862348406,
+  "renderFrames": 5500,
+  "canonicalStateSha256": "128FA24E03A547B7B98842578965DDD075B2253934C8DD2FB3288865D7979521",
+  "controlStable": true,
+  "sequence": {
+    "sequence": 25,
+    "silent": false,
+    "introTicks": 768,
+    "periodTicks": 50688,
+    "endTicks": 51456,
+    "firstNoteTick": 0,
+    "voices": [
+      {
+        "voice": 0,
+        "introTicks": 0,
+        "periodTicks": 4224,
+        "endTicks": 4224,
+        "firstNoteTick": 0,
+        "tempos": [
+          {
+            "tick": 0,
+            "value": 558,
+            "voice": 0
+          }
+        ]
+      },
+      {
+        "voice": 1,
+        "introTicks": 0,
+        "periodTicks": 4224,
+        "endTicks": 4224,
+        "firstNoteTick": 60,
+        "tempos": []
+      },
+      {
+        "voice": 2,
+        "introTicks": 768,
+        "periodTicks": 4224,
+        "endTicks": 4992,
+        "firstNoteTick": 702,
+        "tempos": []
+      },
+      {
+        "voice": 3,
+        "introTicks": 768,
+        "periodTicks": 4224,
+        "endTicks": 4992,
+        "firstNoteTick": 720,
+        "tempos": []
+      },
+      {
+        "voice": 4,
+        "introTicks": 768,
+        "periodTicks": 4608,
+        "endTicks": 5376,
+        "firstNoteTick": 696,
+        "tempos": []
+      },
+      {
+        "voice": 5,
+        "introTicks": 0,
+        "periodTicks": 4224,
+        "endTicks": 4224,
+        "firstNoteTick": 12,
+        "tempos": []
+      },
+      {
+        "voice": 6,
+        "introTicks": 768,
+        "periodTicks": 4224,
+        "endTicks": 4992,
+        "firstNoteTick": 48,
+        "tempos": []
+      },
+      {
+        "voice": 7,
+        "introTicks": 768,
+        "periodTicks": 4224,
+        "endTicks": 4992,
+        "firstNoteTick": 768,
+        "tempos": []
+      }
+    ],
+    "tempos": [
+      {
+        "tick": 0,
+        "value": 558,
+        "voice": 0
+      },
+      {
+        "tick": 4224,
+        "value": 558,
+        "voice": 0
+      },
+      {
+        "tick": 8448,
+        "value": 558,
+        "voice": 0
+      },
+      {
+        "tick": 12672,
+        "value": 558,
+        "voice": 0
+      },
+      {
+        "tick": 16896,
+        "value": 558,
+        "voice": 0
+      },
+      {
+        "tick": 21120,
+        "value": 558,
+        "voice": 0
+      },
+      {
+        "tick": 25344,
+        "value": 558,
+        "voice": 0
+      },
+      {
+        "tick": 29568,
+        "value": 558,
+        "voice": 0
+      },
+      {
+        "tick": 33792,
+        "value": 558,
+        "voice": 0
+      },
+      {
+        "tick": 38016,
+        "value": 558,
+        "voice": 0
+      },
+      {
+        "tick": 42240,
+        "value": 558,
+        "voice": 0
+      },
+      {
+        "tick": 46464,
+        "value": 558,
+        "voice": 0
+      },
+      {
+        "tick": 50688,
+        "value": 558,
+        "voice": 0
+      }
+    ],
+    "status": "looping"
+  },
+  "observedGotos": [
+    {
+      "headerEntry": 0,
+      "channel": 7,
+      "sourceAddress": 3702,
+      "frames": [
+        1861,
+        3722
+      ],
+      "destinationCursors": [
+        3550,
+        3550
+      ],
+      "volumes": [
+        45,
+        45
+      ],
+      "frameIntervals": [
+        1861
+      ]
+    },
+    {
+      "headerEntry": 1,
+      "channel": 6,
+      "sourceAddress": 3872,
+      "frames": [
+        1861,
+        3722
+      ],
+      "destinationCursors": [
+        3711,
+        3711
+      ],
+      "volumes": [
+        70,
+        70
+      ],
+      "frameIntervals": [
+        1861
+      ]
+    },
+    {
+      "headerEntry": 3,
+      "channel": 4,
+      "sourceAddress": 4262,
+      "frames": [
+        2201,
+        4062
+      ],
+      "destinationCursors": [
+        4118,
+        4118
+      ],
+      "volumes": [
+        81,
+        81
+      ],
+      "frameIntervals": [
+        1861
+      ]
+    },
+    {
+      "headerEntry": 4,
+      "channel": 3,
+      "sourceAddress": 4358,
+      "frames": [
+        2369,
+        4400
+      ],
+      "destinationCursors": [
+        4292,
+        4292
+      ],
+      "volumes": [
+        89,
+        89
+      ],
+      "frameIntervals": [
+        2031
+      ]
+    }
+  ],
+  "scope": "Muted original SPC driver; two captures from the same quiet resource-overlaid state. One snapshot per SNES frame, changed cursors only. Header entries0..7 map to channels7..0. Only observed backward GOTO transitions are listed; short/intermediate events may be missed. Intervals are frame-quantized, not exact sequence ticks, audible equivalence or gameplay parity."
+}

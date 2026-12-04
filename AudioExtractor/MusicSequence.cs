@@ -3,6 +3,7 @@ using System.Buffers.Binary;
 namespace XSharp.Tools.Audio;
 
 public sealed record MusicTempo(long Tick, int Value, int Voice);
+/// <param name="Voice">Sequence header entry, not the reversed native SPC channel number.</param>
 public sealed record MusicVoice(int Voice, long IntroTicks, long PeriodTicks, long EndTicks, long? FirstNoteTick,
     IReadOnlyList<MusicTempo> Tempos);
 public sealed record MusicSequence(int Sequence, bool Silent, long IntroTicks, long PeriodTicks, long EndTicks,
@@ -197,6 +198,9 @@ public sealed record MusicSequence(int Sequence, bool Silent, long IntroTicks, l
                             break;
                         case 0x1E:
                         case 0x1F:
+                            // All supported drivers prefetch an operand for commands
+                            // $04..$1F, even these handlers that immediately return.
+                            Next();
                             break;
                         default:
                             Next();
@@ -228,7 +232,9 @@ public sealed record MusicSequence(int Sequence, bool Silent, long IntroTicks, l
                             Tick = tick
                         });
             }
-        var ordered = changes.OrderBy(t => t.Tick).ThenByDescending(t => t.Voice)
+        // Header entries 0..7 initialize SPC channels 7..0. The native update
+        // visits channels 7..0, so the LAST header entry wins a same-tick write.
+        var ordered = changes.OrderBy(t => t.Tick).ThenBy(t => t.Voice)
             .GroupBy(t => t.Tick).Select(g => g.Last()).ToArray();
         return new(sequence, silent, intro, period, end, voices.Where(v => v.FirstNoteTick != null)
             .Select(v => v.FirstNoteTick!.Value).DefaultIfEmpty(0).Min(), voices, ordered,
