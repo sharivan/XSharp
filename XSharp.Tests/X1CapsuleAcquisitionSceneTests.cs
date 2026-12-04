@@ -11,6 +11,39 @@ namespace XSharp.Tests;
 public sealed partial class LadderGapPhysicsTests
 {
     [Fact]
+    public void X1CapsuleCelebrationHandsOffToIdleWithoutItsRetainedWalkingVelocity()
+    {
+        var player = SolidPlayer("x1");
+        var actions = (Dictionary<string, PrecacheAction>)typeof(BaseEngine)
+            .GetField("precacheActions", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(engine)!;
+        actions[typeof(X1CapsulePlayerScene).AssemblyQualifiedName!] = new(typeof(X1CapsulePlayerScene)) { Called = true };
+        var scene = engine.Entities.Create<X1CapsulePlayerScene>(new { PlayerOwner = player }).Target;
+        typeof(X1CapsulePlayerScene).GetMethod("OnSpawn", BindingFlags.Instance | BindingFlags.NonPublic)!.Invoke(scene, null);
+        player.Velocity = (engine.PlayerPhysics.WalkingSpeed, 0);
+        scene.RequestCelebration();
+        var animation = (X1CapsulePlayerAnimation)typeof(X1CapsulePlayerScene)
+            .GetField("celebration", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(scene)!;
+        // Reach the native terminal marker without instantiating the cosmetic crystal.
+        for (int i = 0; i < 100; i++)
+        {
+            var before = animation.Snapshot;
+            if (!animation.Advance().Finished) continue;
+            animation.Restore(before);
+            var terminal = scene.AdvancePlayerControl(player);
+            Assert.Equal(player.Velocity, terminal.Velocity);
+            Assert.Equal(Vector.NULL_VECTOR, terminal.Motion);
+            Assert.True(scene.ControlsPlayer(player));
+            var handoff = scene.AdvancePlayerControl(player);
+            Assert.True(handoff.ResetMovement);
+            Assert.Equal(Vector.NULL_VECTOR, handoff.Velocity);
+            Assert.Equal(Vector.NULL_VECTOR, handoff.Motion);
+            Assert.False(scene.ControlsPlayer(player));
+            return;
+        }
+        Assert.Fail("The capsule celebration never reached its terminal marker.");
+    }
+
+    [Fact]
     public void X1AcquisitionRequiresOwnershipAndRejectsUnsupportedOrRepeatedStartsWithoutChangingState()
     {
         var player = CapturePlayer();

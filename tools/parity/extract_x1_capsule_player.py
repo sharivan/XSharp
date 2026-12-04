@@ -52,7 +52,8 @@ def extract(path):
                        (0xAFA2C5, 0xAFA2D3), (0xAFA378, 0xAFA3B0), (0xAFA3D7, 0xAFA3DC),
                        (0xAFE738, 0xAFE749), (0x8698DB, 0x8698DD), (0x8699AF, 0x8699BF),
                        (0x8681D3, 0x8681D5), (0x86833D, 0x868342), (0x85B7E0, 0x85B800),
-                       (0x87CCC9, 0x87CD23), (0x84A2A7, 0x84A311)]:
+                       (0x87CCC9, 0x87CD23), (0x84A2A7, 0x84A311),
+                       (0x8195CC, 0x8195D7), (0x8182F2, 0x81830F), (0x86B9B1, 0x86B9B6)]:
         raw = read(start, end - start)
         spans.append(dict(address=f"{start:06X}", bytes=raw.hex().upper(), sha256=hashlib.sha256(raw).hexdigest().upper()))
     receipt = dict(schema=1, romSha1=SHA1, gravity=motion[4], nativeVerticalPositiveUp=True,

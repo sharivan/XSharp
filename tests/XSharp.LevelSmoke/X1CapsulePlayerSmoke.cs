@@ -77,7 +77,18 @@ internal static class X1CapsulePlayerSmoke
             Require(engine.PlayerArmorEquipment == equipment, "X1 player scene granted or changed equipment.");
             scene.BeginWalkout(); var beforeWalk = player.Origin;
             scene.SetWalkoutInput(Keys.RIGHT, Keys.RIGHT);
-            for (int i = 0; i < 12; i++) { Tick(Keys.LEFT); scene.SetWalkoutInput(Keys.RIGHT, Keys.NONE); }
+            var walkingFrames = new HashSet<int>();
+            for (int i = 0; i < 12; i++)
+            {
+                Tick(Keys.LEFT); scene.SetWalkoutInput(Keys.RIGHT, Keys.NONE);
+                if (i >= 2)
+                {
+                    Require(player.Walking && player.CurrentAnimation?.Animating == true,
+                        $"X1 walkout slid without walking: state={player.State}, animation={player.CurrentAnimation?.Name}, frame={player.CurrentAnimation?.CurrentFrame}, moving={player.Velocity}.");
+                    walkingFrames.Add(player.CurrentAnimation!.CurrentFrame);
+                }
+            }
+            Require(walkingFrames.Count > 1, "X1 walkout did not advance its walking frames.");
             Require(player.Origin.X > beforeWalk.X, "X1 forced walkout input did not replace physical input.");
             scene.Release(); Require(!player.InputLocked && !player.Invincible, "X1 scene did not restore prior player flags.");
             scene.Kill(); Tick(); cases++;

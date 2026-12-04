@@ -1,0 +1,55 @@
+{
+  "recordingSha256": "ACEEC2E5A68FA8F5831F0C3EB52CA65C54913AD6F9EB3B7F17C96AA698DE5725",
+  "reproduction": "Original recording replayed first on its exact engine MVID; STAND retained VX1.46875 during idle prelude. Fixed-build diagnostic restored the unchanged snapshot explicitly; production exact-build guards remain intact.",
+  "checks": {
+    "movie": [
+      {
+        "EngineBuild": "837bb365-59d5-4bcd-b1ae-b7d1c6717eda",
+        "runtimeBuild": "2e1e0450-f44d-445c-90ab-717e74a08650",
+        "crossBuild": true,
+        "FrameCount": 1968,
+        "diagnostic": true
+      },
+      {
+        "failures": [],
+        "animatedWalkingFrames": 16,
+        "muted": true
+      }
+    ],
+    "hold": [
+      {
+        "penguinCapsuleWalkout": true,
+        "strictX1": true,
+        "animatedFrames": 17,
+        "holdRight": true,
+        "nativeMap": true,
+        "complete": true,
+        "muted": true,
+        "noRom": true
+      }
+    ],
+    "player": [
+      {
+        "x1CapsulePlayer": true,
+        "cases": 2,
+        "nativeWait": true,
+        "airborneCapture": true,
+        "celebrationAndCrystal": true,
+        "paletteOwnership": true,
+        "temporaryImmunityRestoration": true,
+        "persistentGodRestoration": true,
+        "mixedArmor": false,
+        "saveAndRngContinuation": true,
+        "noLateAssets": true,
+        "noRom": true,
+        "muted": true,
+        "scope": "Player-pass scene bridge and scene-local palettes; full body, beam and camera integration remain separate."
+      }
+    ]
+  },
+  "unitTests": {
+    "passed": 6498,
+    "skipped": 34
+  },
+  "limits": "No new live-original capture or complete capsule-frame parity claim. The fixed diagnostic reuses an older-build snapshot; the independent fresh-level held-right case also passes."
+}

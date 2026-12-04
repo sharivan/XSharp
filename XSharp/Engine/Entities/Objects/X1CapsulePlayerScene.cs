@@ -26,7 +26,8 @@ public sealed class X1CapsulePlayerScene : Entity, IPlayerControlSource, IPlayer
         Engine.PrecacheEntityAssets<X1ArmorCapsuleOverlayEffect>();
         Engine.PrecacheNativeSoundContext(OriginalGame.X1);
     }
-    public enum ScenePhase { Waiting, AcquisitionWait, Celebration, Walkout, Released }
+    // Append values: existing scene phases are retained in save states/movies.
+    public enum ScenePhase { Waiting, AcquisitionWait, Celebration, Walkout, Released, IdleInitialization }
     private EntityReference<Player> owner;
     private EntityReference<ArmorCapsule> capsuleOwner;
     private EntityReference<X1CapsuleCrystalEffect> crystal;
@@ -167,9 +168,18 @@ public sealed class X1CapsulePlayerScene : Entity, IPlayerControlSource, IPlayer
         { overlay = child; child.Target.Spawn(); }
     }
     public bool ControlsPlayer(Player player) => owned && ReferenceEquals(player, owner?.Target) &&
-        (wait?.Active == true || Phase == ScenePhase.Celebration && celebration?.Snapshot.Finished == false);
+        (wait?.Active == true || Phase == ScenePhase.IdleInitialization ||
+         Phase == ScenePhase.Celebration && celebration?.Snapshot.Finished == false);
     public PlayerControlFrame AdvancePlayerControl(Player player)
     {
+        if (Phase == ScenePhase.IdleInitialization)
+        {
+            // 81:92FA ->95CC requests idle; on the following player update,
+            // 81:82F2 ->992A initializes zero motion from86:B9B1. The wait and
+            // celebration retain stored walking speed but never integrate it.
+            Phase = ScenePhase.Celebration;
+            return new(Vector.NULL_VECTOR, Vector.NULL_VECTOR, PlayerState.STAND, ResetMovement: true);
+        }
         static short Q8(FixedSingle value) => unchecked((short)(value.RawValue >> (FixedSingle.FIXED_BITS_COUNT - 8)));
         if (wait?.Active == true)
         {
@@ -179,6 +189,7 @@ public sealed class X1CapsulePlayerScene : Entity, IPlayerControlSource, IPlayer
                 step.GroundPose ? PlayerState.STAND : PlayerState.FALL, step.ResetMovement);
         }
         var pose = celebration.Advance();
+        if (pose.Finished) Phase = ScenePhase.IdleInitialization;
         if (pose.CrystalAndSound)
         {
             Engine.PlayNativeSound(OriginalGame.X1, 0x2D, "Armor capsule celebration", GetType().FullName);

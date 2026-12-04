@@ -823,3 +823,37 @@ once and make no partial inventory changes. Seven focused tests and all6,458
 engine tests pass (34 existing skips); core/Demo/Sandbox build with matching
 engine hashes. See `../player-weapon-testing.md` for exact examples and current
 weapon prerequisites. Spin Wheel remains unregistered pending engine integration.
+
+### X1 capsule walkout regression (2026-12-04)
+
+The user's Penguin movie reproduces a retained-speed slide when X enters the
+capsule while walking. Its unchanged recording hashes to the value recorded in
+`../parity/x1-capsule-walkout-validation.json`. On its exact original engine
+build, the first idle walkout prelude retainedVX1.46875 and STAND while moving.
+Holding Right was the user's reproduction path; entering the test capsule with
+zero speed had hidden the cause in earlier fixtures.
+
+The original celebration terminal`81:92FA` requests idle through`81:95CC`.
+The next idle initializer`81:82F2` calls`81:992A`, loading the zero-speed row at
+`86:B9B1`. The X1 capsule player scene now preserves the terminal update's
+stored speed, then owns one idle initialization update that clears ordinary
+movement before handing control back. The appended scene phase preserves older
+phase numeric values and is saved with the entity. Existing Hadouken analysis
+had already documented the same native idle handoff; no emulator revisit was
+needed.
+
+Validation: the new regression test failed before the repair and passes after.
+The fixed diagnostic plays all1,968 movie rows with no slide failures and16
+walking animation frames. Production cross-build movie restrictions remain
+unchanged; this diagnostic explicitly restores the older snapshot. A separate
+fresh native Penguin-level case enters with walking speed while holding Right
+and completes with17 walking frames. The isolated player scene also passes
+save/RNG, temporary immunity, persistent god mode, native poses and no-late-asset
+checks. All runs are muted. Full suite:6,498 passes,34 existing skips.
+
+Host commands (use the Sandbox output as `--content-root`):
+`--penguin 0 --penguin-capsule-walkout --hold-right` and
+`--penguin 0 --x1-capsule-player --x1-capsule-strict`.
+Movie investigation adds`--capsule-movie=<path>`; use
+`--diagnostic-cross-build` only in this diagnostic harness after reviewing the
+snapshot schema. This is not a general migration guarantee.

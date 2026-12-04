@@ -75,6 +75,7 @@ internal static class X1CapsuleWorldSmoke
                 DialogueEntity = custom, KillOnOffscreen = false, CameraTarget = (Vector?)(engine.Camera.LeftTop + new Vector(16, 0)) }).Target;
             capsule.Spawn(); bool entered = false, savedLight = false, savedBeam = false, completed = false;
             bool sawWindow = false, sawCapture = false, sawCelebration = false;
+            var exitWalkFrames = new HashSet<int>();
             for (int update = 0; update < 2400; update++)
             {
                 Tick(); totalUpdates++;
@@ -92,6 +93,13 @@ internal static class X1CapsuleWorldSmoke
                 }
                 sawCapture |= capsule.Acquiring;
                 sawCelebration |= capsule.PlayerScene?.Phase == X1CapsulePlayerScene.ScenePhase.Celebration;
+                if (capsule.X1ControlState?.Acquisition is { Phase: X1ArmorCapsuleAcquisitionControl.Phase.Walkout,
+                    WalkoutEntry: 2, WalkoutRemaining: < 35 } && player.Landed && player.Velocity.X != 0)
+                {
+                    Require(player.Walking && player.CurrentAnimation?.Animating == true,
+                        $"X1 {sequence} acquisition walkout slid: state={player.State}, animation={player.CurrentAnimation?.Name}, velocity={player.Velocity}, input={player.Keys}.");
+                    exitWalkFrames.Add(player.CurrentAnimation!.CurrentFrame);
+                }
                 if (!savedLight && engine.Entities.OfType<X1ArmorCapsuleHologramEffect>()
                     .Any(e => e.ControlState?.Phase == X1ArmorCapsuleHologramControl.Phase.Materialize))
                 { RoundTrip(); savedLight = true; }
@@ -109,6 +117,7 @@ internal static class X1CapsuleWorldSmoke
             }
             Require(completed && entered && sawWindow && sawCapture && sawCelebration && savedLight && savedBeam,
                 $"X1 {sequence} did not complete its placed scene: {JsonSerializer.Serialize(capsule.X1ControlState)}.");
+            Require(exitWalkFrames.Count > 1, $"X1 {sequence} did not animate its grounded exit walk.");
             Require(engine.PlayerArmorParts == capsule.Part && !player.InputLocked && !player.Invincible && player.GodMode,
                 "X1 world capsule lost its marker reward or restored the wrong player flags.");
             Require(engine.CameraConstraintsBox == bounds, "X1 acquisition changed restored camera constraints.");
