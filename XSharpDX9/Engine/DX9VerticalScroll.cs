@@ -9,6 +9,7 @@ public partial class DX9Engine
     private PixelShader verticalScrollShader;
     private ShaderBytecode verticalScrollBytecode;
     private EffectHandle inverseViewHeightHandle;
+    private EffectHandle sampleCenterOffsetHandle;
     private DX9Texture verticalScrollRows;
     private int[] verticalScrollPixels;
     protected override bool SupportsScanlineVerticalScroll=>true;
@@ -18,6 +19,7 @@ public partial class DX9Engine
         verticalScrollBytecode=ShaderBytecode.Compile(reader.ReadToEnd(),"main","ps_2_0",ShaderFlags.None);
         verticalScrollShader=new PixelShader(Device,verticalScrollBytecode);
         inverseViewHeightHandle=verticalScrollShader.Function.ConstantTable.GetConstantByName(null,"inverseViewHeight");
+        sampleCenterOffsetHandle=verticalScrollShader.Function.ConstantTable.GetConstantByName(null,"sampleCenterOffset");
     }
     protected override void PrepareScanlineVerticalScroll(int targetHeight)
     {
@@ -39,6 +41,10 @@ public partial class DX9Engine
         }
         finally{verticalScrollRows.UnlockRectangle();}
         verticalScrollShader.Function.ConstantTable.SetValue(Device,inverseViewHeightHandle,1f/viewHeight);
+        // D3D9 raster centers are integral. Align this pass to texel centers,
+        // including fractional logical-pixel scales shared with SDL's drivers.
+        verticalScrollShader.Function.ConstantTable.SetValue(Device,sampleCenterOffsetHandle,
+            new SharpDX.Vector4(0.5f/texture.Width,0.5f/texture.Height,0,0));
         Device.SetTexture(1,verticalScrollRows);
         Device.SetSamplerState(1,SamplerState.MinFilter,TextureFilter.Point);
         Device.SetSamplerState(1,SamplerState.MagFilter,TextureFilter.Point);

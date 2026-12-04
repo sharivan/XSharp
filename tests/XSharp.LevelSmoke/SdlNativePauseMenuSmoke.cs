@@ -36,7 +36,13 @@ internal static class SdlNativePauseMenuSmoke
                 engine.ConsoleAutoConfig = false;
                 foreach (string arg in args.Where(arg => arg.StartsWith("--asset-package=")))
                     engine.RegisterAssetAssembly(Assembly.LoadFrom(Path.GetFullPath(arg[16..])));
-                NativePauseMenuSmoke.Configure(engine, game);
+                if(args.Contains("--crystal-hunter"))
+                {
+                    engine.PlayerProfile=XSharp.Engine.Players.PlayerProfile.X2;
+                    engine.EquipArmor(ArmorParts.Arms,new(OriginalGame.X2));
+                    engine.UseOriginalObjectSlots=args.Contains("--original-object-slots");
+                }
+                else NativePauseMenuSmoke.Configure(engine, game);
             });
         var engine = (ProbeEngine) BaseEngine.Engine;
         void Tick(GameKeys keys)
@@ -48,6 +54,11 @@ internal static class SdlNativePauseMenuSmoke
             Tick(GameKeys.NONE);
         Require(engine.Device.Driver == driver && engine.Player.Alive, "Wrong driver or failed level startup.");
         engine.Player.Invincible = true;
+        if(args.Contains("--crystal-hunter"))
+        {
+            string? capture=args.FirstOrDefault(a=>a.StartsWith("--capture="))?[10..];
+            return CrystalHunterSmoke.Run(engine,keys=>engine.Input=keys,capture,callback=>engine.BeforePresent=callback);
+        }
         if (args.Contains("--x2-giga-crush"))
             return X2GigaCrushSmoke.Run(engine, keys => engine.Input = keys, null);
 

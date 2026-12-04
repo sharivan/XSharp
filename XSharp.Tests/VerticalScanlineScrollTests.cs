@@ -4,6 +4,17 @@ namespace XSharp.Tests;
 
 public sealed class VerticalScanlineScrollTests
 {
+    [Fact]
+    public void SourceRowsUsePixelCentersClampEdgesAndPreserveUncoveredViewportRows()
+    {
+        int[] result=new int[8];
+        VerticalScanlineScroll.MapSourceRows([1,-1,2,-2],result,8,4);
+        Assert.Equal(new[]{2,3,0,1,7,7,2,3},result);
+        VerticalScanlineScroll.MapSourceRows([],result,5,4);
+        Assert.Equal(new[]{0,0,1,2,2,3,4,4},result);
+        result=new int[6];VerticalScanlineScroll.MapSourceRows([2,-2],result,6,6);
+        Assert.Equal(new[]{0,1,4,1,4,5},result);
+    }
     [Theory]
     [InlineData(224)] [InlineData(448)] [InlineData(672)]
     public void TargetScalingPreservesEverySignedOffset(int height)

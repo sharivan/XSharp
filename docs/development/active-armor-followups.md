@@ -46,7 +46,9 @@ transition updates. DX9 applies these rows to separate foreground priority
 passes through an initialization-time compiled shader, leaving sprites/BG2/HUD
 unchanged. Native Right-held evidence verifies the player/camera hold during
 this transition. The full engine suite passes6620 tests with34 existing skips;
-all91 extractor tests pass. The remaining backend implementations, exact native
+all91 extractor tests pass. Direct3D11/OpenGL now have accelerated strip
+composition with no image readback; all71 renderer tests and the complete muted
+weapon fixture on all three backends pass. Exact native
 PPU/OAM publication, response rows, terrain, drop/fragment allocation order and
 full original captures remain pending. See
 [retained source and validation limits](../parity/x2-crystal-hunter/README.md).

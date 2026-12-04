@@ -19,7 +19,7 @@ using RectangleF = XSharp.Math.Geometry.RectangleF;
 
 namespace XSharp.Engine;
 
-public abstract class SdlEngine : BaseEngine
+public abstract partial class SdlEngine : BaseEngine
 {
     protected override bool SupportsSnesColorComposition => true;
     protected override void ReadSnesColorPixels(ITexture texture, int[] pixels)
@@ -80,6 +80,7 @@ public abstract class SdlEngine : BaseEngine
     }
     protected override void DisposeDeviceResources()
     {
+        verticalScrollPass = null;
         currentTarget = null;
         Device?.Dispose();
         Device = null;

@@ -1,0 +1,104 @@
+{
+  "date": "2026-12-04",
+  "scope": "Accelerated Direct3D9/Direct3D11/OpenGL Crystal Hunter foreground composition; native PPU publication timing and CSG not proven",
+  "renderTests": {
+    "passed": 71,
+    "skipped": 0,
+    "newNativeScanlineCases": 12
+  },
+  "portableScanlineCases": 6,
+  "build": {
+    "warnings": 0,
+    "errors": 0
+  },
+  "host": {
+    "direct3d9": {
+      "backend": "direct3d9",
+      "originalObjectSlots": false,
+      "crystalHunter": true,
+      "capture": true,
+      "solid": true,
+      "dashShatter": true,
+      "chargedSlowdown": true,
+      "crystalSaveUpdates": 40,
+      "crystalBk2Updates": 40,
+      "warpSaveUpdates": 40,
+      "warpBk2Updates": 40,
+      "warpPlayerCameraHold": true,
+      "verticalScrollGpuSamples": true,
+      "slowSaveOpportunities": 40,
+      "slowBk2Opportunities": 40,
+      "noLateAssets": true,
+      "muted": true,
+      "noRom": true
+    },
+    "direct3d11": {
+      "backend": "direct3d11",
+      "originalObjectSlots": true,
+      "crystalHunter": true,
+      "capture": true,
+      "solid": true,
+      "dashShatter": true,
+      "chargedSlowdown": true,
+      "crystalSaveUpdates": 40,
+      "crystalBk2Updates": 40,
+      "warpSaveUpdates": 40,
+      "warpBk2Updates": 40,
+      "warpPlayerCameraHold": true,
+      "verticalScrollGpuSamples": true,
+      "slowSaveOpportunities": 40,
+      "slowBk2Opportunities": 40,
+      "noLateAssets": true,
+      "muted": true,
+      "noRom": true
+    },
+    "opengl": {
+      "backend": "opengl",
+      "originalObjectSlots": false,
+      "crystalHunter": true,
+      "capture": true,
+      "solid": true,
+      "dashShatter": true,
+      "chargedSlowdown": true,
+      "crystalSaveUpdates": 40,
+      "crystalBk2Updates": 40,
+      "warpSaveUpdates": 40,
+      "warpBk2Updates": 40,
+      "warpPlayerCameraHold": true,
+      "verticalScrollGpuSamples": true,
+      "slowSaveOpportunities": 40,
+      "slowBk2Opportunities": 40,
+      "noLateAssets": true,
+      "muted": true,
+      "noRom": true
+    }
+  },
+  "artifacts": {
+    "docs/parity/x2-crystal-hunter/host-warp-direct3d9.png": {
+      "sha256": "3A2116176388C5E5CDD33D8045AF152580836D301004D03FD2FD87BB116A5A07",
+      "normalization": "binary"
+    },
+    "docs/parity/x2-crystal-hunter/host-warp-direct3d11.png": {
+      "sha256": "2FF628FC1BC0FBF3CE9D591CE445BCF9C9B794F49B55C77E90E429319F2A2D54",
+      "normalization": "binary"
+    },
+    "docs/parity/x2-crystal-hunter/host-warp-opengl.png": {
+      "sha256": "2FF628FC1BC0FBF3CE9D591CE445BCF9C9B794F49B55C77E90E429319F2A2D54",
+      "normalization": "binary"
+    }
+  },
+  "assemblyHashes": {
+    "XSharp.dll": "161270C08B0A541CEA7AB8DC498BBDA6F5C2727952682EB0340E3BEAC3319432",
+    "XSharpShared.dll": "DF557DED1D1EBF26DC3BB73B4554F10D89B6D2A780A7DEE12E99947600217FEA",
+    "XSharpDX9.dll": "459E181356DD84AB7A678449A3F591E8E1DBF6F28E86E031DC6656C3216EB423",
+    "XSharpSDL.dll": "7C31FD5711DE83DBD8B2851D6610A48433ED2D6EEDE3E31606D15D5FC33AFC36",
+    "XSharpDX11.dll": "DCA8EC3FAD35FC26D9166C07A0411A46AD6DA23AC5C20DF0473323FB5B9A093C",
+    "XSharpOpenGL.dll": "D92C0478D8541A0FC1359805CD72E53BE048C46C3EB675AF9ED6DD01822D82AD"
+  },
+  "pending": [
+    "Native NMI/PPU publication latency and frozen-pool/OAM exceptions",
+    "Remaining response/terrain/gun/drop integration",
+    "Crystal Storage compatibility (future opt-in, disabled by default)",
+    "Whole-original-movie and RNG equivalence"
+  ]
+}

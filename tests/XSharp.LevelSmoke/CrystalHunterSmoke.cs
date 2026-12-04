@@ -22,7 +22,7 @@ internal static class CrystalHunterSmoke
         engine.PlayerGodMode=true;
         Require(engine.LevelAssetsPrecached&&engine.Player.Landed,"Crystal Hunter requires grounded precached startup.");
         Require(engine.TryUnlockWeapon("crystal_hunter")&&engine.TrySelectWeapon("crystal_hunter"),"Crystal Hunter was not registered.");
-        VerticalScrollGpuSmoke.Verify((DX9Engine)engine,beforePresent,()=>Tick());
+        VerticalScrollGpuSmoke.Verify(engine,beforePresent,()=>Tick());
         var cues=new List<NativeSoundRequest>();engine.NativeSoundRequested+=cues.Add;
         int sounds=Cached("precachedSounds"),sheets=Cached("spriteSheets");
         Tick(Keys.RIGHT);Tick();Tick(Keys.SHOT);
@@ -120,8 +120,24 @@ internal static class CrystalHunterSmoke
             if(capturePath==null)return;
             string path=Path.Combine(Path.GetDirectoryName(capturePath)!,Path.GetFileNameWithoutExtension(capturePath)+"-"+suffix+".png");
             Directory.CreateDirectory(Path.GetDirectoryName(path)!);
-            beforePresent(()=>{using var surface=((DX9Engine)engine).Device.GetRenderTarget(0);
-                SharpDX.Direct3D9.Surface.ToFile(surface,path,SharpDX.Direct3D9.ImageFileFormat.Png);});Tick();
+            beforePresent(()=>
+            {
+                if(engine is DX9Engine dx9)
+                {
+                    using var surface=dx9.Device.GetRenderTarget(0);
+                    SharpDX.Direct3D9.Surface.ToFile(surface,path,SharpDX.Direct3D9.ImageFileFormat.Png);
+                }
+                else if(engine is SdlEngine sdl)
+                {
+                    int width=(int)engine.ClientSize.Width,height=(int)engine.ClientSize.Height;
+                    var pixels=sdl.Device.ReadPixels(width,height);
+                    using var image=new System.Drawing.Bitmap(width,height,System.Drawing.Imaging.PixelFormat.Format32bppArgb);
+                    var data=image.LockBits(new System.Drawing.Rectangle(0,0,width,height),System.Drawing.Imaging.ImageLockMode.WriteOnly,image.PixelFormat);
+                    try{for(int y=0;y<height;y++)System.Runtime.InteropServices.Marshal.Copy(pixels,y*width,IntPtr.Add(data.Scan0,y*data.Stride),width);}
+                    finally{image.UnlockBits(data);}
+                    image.Save(path,System.Drawing.Imaging.ImageFormat.Png);
+                }
+            });Tick();
         }
     }
 }

@@ -143,7 +143,32 @@ sprite interleaving. The HLSL shader is compiled during device initialization;
 the target, scanline texture and upload arrays are prepared during device/asset
 setup. Rendering only updates existing resources. This is a backend-specific
 implementation behind a common presentation contract, not the planned universal
-shader language. Other backends still need this presentation capability.
+shader language.
+
+Direct3D11 and OpenGL now implement the same contract through SDL2's accelerated
+geometry path. SDL2 exposes no portable custom-shader hook, so a prepared batch
+of one-pixel strips samples the source target with the same point-sampling rule.
+No source pixels are read back or reuploaded by this pass. Row-index and vertex
+arrays are allocated during device preparation and rebuilt after device resize.
+DX9's shader explicitly aligns raster and texture pixel centers, including at
+fractional logical scales. `VerticalScanlineScroll.MapSourceRows` provides the
+corresponding device-independent point-sampling map for other consumers.
+
+`backend-validation.json` records the subsequent three-backend milestone. All71
+render tests passed, including12 cases covering both SDL drivers, three target
+heights, two logical heights and five native waveform states. Six portable
+scanline-map cases passed. Muted full weapon fixtures passed on Direct3D9,
+Direct3D11 (with original object slots) and OpenGL, including GPU row samples at
+logical heights224/280, capture/shatter, transition admission and save/BK2
+continuation. This is current backend integration evidence, not original PPU
+publication equivalence. To run a fixture after building the host:
+
+```powershell
+python tools/parity/run_crystal_hunter_smoke.py --backend direct3d11 --slots --output <new-empty-directory>
+```
+
+Use`direct3d9` or`opengl` for the other drivers. The runner keeps the window hidden,
+mounts the level/weapon packages and reuses existing Sandbox audio files.
 
 The authored224 rows are centered in logical camera pixels. Taller viewports
 leave the extra rows undisplaced; pixel scaling changes sampling resolution,

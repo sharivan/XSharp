@@ -13,7 +13,7 @@ using Color = XSharp.Graphics.Color;
 
 namespace XSharp.Render.Tests;
 
-public class RenderTests
+public partial class RenderTests
 {
     private sealed class FrameEngine : SdlEngine
     {
