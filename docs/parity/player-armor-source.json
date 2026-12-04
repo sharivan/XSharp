@@ -12,6 +12,20 @@
       "romSha1": "449A00631208FBCC8D58209E66D0D488674B7FB1",
       "ranges": [
         {
+          "address": "8194A5",
+          "length": 145,
+          "bytes": "A559F00BC901F007A57DF003A900609BA5594AAABD76BA990A00D00DA555F009A563D005A906990A00A533F05DC220A633BD851F89003FF05529FF3F38FD92BA1003A900000900C09D851F9C0400A55929FF00C90400D01BBD851F29FF3F38FDA4BA1003A900000900C09D851FA909008D0400E220A533C902D004BB9E0B004A186906186D0400990A00B90A00BBE22060",
+          "sha256": "4937ACD8157889CBB628E42143C1727F5EDB0E253FA415658B98DA61034A465C",
+          "interpretation": "Common special-weapon emission: whole-point resource admission, subtract base06:BA92 and additional charged06:BAA4 separately, saturating at zero. This routine does not read armor1F99 and has no armor cost discount."
+        },
+        {
+          "address": "86BA92",
+          "length": 36,
+          "bytes": "0100800080000001100000010001000100010000800280030001F0020001000100018000",
+          "sha256": "45BD0DCF4AA4F8488E2A2A9C9C39BC86F0EF971276B02862827899543A690436",
+          "interpretation": "X1 common base and additional charged energy cost tables, indexed by equipped weapon byte."
+        },
+        {
           "address": "81A1B5",
           "length": 105,
           "bytes": "A601D016E6016418A9028512A96F851664116410A90022078F84AD000CD0045C988382A270ADFF0BC950F018AD991F8902F017A271ADFF0BC901D00E8616A906041080068616A9040410C220ADAD0B8505ADB00B8508E220ADB90B29700510851122EA8E845CB48082",
@@ -149,6 +163,27 @@
     "X2": {
       "romSha1": "637079014421563283CDED6AEAA0604597B2E33C",
       "ranges": [
+        {
+          "address": "08B888",
+          "length": 122,
+          "bytes": "C220A633BD28AF8D0200ADD01F290500C90500D0034E0200BDB81F89003FF01029FF3FE01200D00AC9001CB005A90000807338ED02001003A900000900C09DB81F9C0400A55929FF00C90400D02CBD3EAF8D0200ADD01F890100F0034E0200BDB81F29FF3F38ED02001003A900000900C09DB81FA90B008D0400",
+          "sha256": "50FC408237BB2CC9B63F79D80908D262F847DA66E3824A997B27B253A81866EA",
+          "interpretation": "Common emission subtracts base06:AF28 first, halved by helmet+body mask05; request04 then subtracts additional06:AF3E, halved by helmet01 alone. The charged table is an additional cost, not the complete charge price. Base admission requires a nonzero whole-point field."
+        },
+        {
+          "address": "08E2BA",
+          "length": 15,
+          "bytes": "ADD01F290500C90500D0034E00006B",
+          "sha256": "B6BB7C26EE4DEC9AD0E4B11AF792A7D4677AAB10FE53350BBBA64BC6BAFCB20D",
+          "interpretation": "Actor-side resource helper halves its supplied debit only with helmet+body mask05, including Strike Chain impact costs. It is separate from the helmet-only additional charge discount."
+        },
+        {
+          "address": "06AF28",
+          "length": 44,
+          "bytes": "0305000120000001000180008000000100010038000000000001000000020002800100000002000200000000",
+          "sha256": "252CF00655081979FA1402C9DDF7D64672F6C226F82B1088D7B7CA063001BDB3",
+          "interpretation": "X2 base and additional charged energy words. Spin Wheel selection08:0100+0200; Strike Chain selection0C:0080+0000."
+        },
         {
           "address": "08B33B",
           "length": 39,

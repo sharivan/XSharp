@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using XSharp.Engine.Entities;
 using XSharp.Engine.Players;
+using XSharp.Engine.Content;
 
 namespace XSharp.Engine;
 
@@ -122,13 +123,21 @@ public abstract partial class BaseEngine
         var registration=specialWeapons[weapon.Id];
         var fire=charged?registration.ChargedFire:registration.Fire;
         if(fire==null) return false;
-        int cost=registration.ShotCost?.Invoke(player,charged) ?? (charged?weapon.ChargedShotCost.Value:weapon.ShotCost);
+        int cost=registration.ShotCost?.Invoke(player,charged) ?? (weapon.NativeEnergyCosts ?
+            GetNativeWeaponEnergyCost(weapon.SourceGame.Value, weapon.ShotCost,
+                (weapon.ChargedShotCost ?? weapon.ShotCost) - weapon.ShotCost, charged) :
+            charged?weapon.ChargedShotCost.Value:weapon.ShotCost);
         if(cost<0 || cost>weapon.EnergyCapacity) throw new InvalidOperationException("Invalid weapon cost callback.");
         if (energy < (weapon.MinimumShotEnergy ?? cost) || !fire(player))
             return false;
         session.WeaponEnergy[weapon.Id] = System.Math.Max(0,energy-cost);
         return true;
     }
+
+    internal int GetNativeWeaponEnergyCost(OriginalGame game, int basic, int extra = 0, bool charged = false) =>
+        Gameplay.NativeWeaponEnergyCost.Calculate(game switch { OriginalGame.X1 => 1, OriginalGame.X2 => 2, OriginalGame.X3 => 3,
+                _ => throw new ArgumentOutOfRangeException(nameof(game)) },
+            basic, extra, charged, PlayerArmorEquipment.Helmet?.Game == game, PlayerArmorEquipment.Body?.Game == game);
 
     internal void StartWeaponEnergyRecovery(int amount)
     {

@@ -91,7 +91,7 @@ internal static class SpinWheelSmoke
                 Tick();
                 var wheels = Wheels();
                 if (i == 0) Require(wheels is [{ Charged: true, FragmentNumber: 0 }], "Full charge did not release a charged parent.");
-                Require(engine.GetWeaponEnergy("spin_wheel") == 25 * 256, "Charged wheel cost was not two points after its initial ordinary shot.");
+                Require(engine.GetWeaponEnergy("spin_wheel") == 24 * 256, "Charged wheel did not pay its one-point base plus two-point charge after the initial ordinary shot.");
                 if (i == 16) Capture("charged");
                 rows.Add(JsonSerializer.Serialize(new { engine.FrameCounter, seed = engine.RNG.Value,
                     player = engine.Player.Origin.ToString(), velocity = engine.Player.Velocity.ToString(),

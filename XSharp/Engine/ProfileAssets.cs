@@ -298,6 +298,7 @@ public abstract partial class BaseEngine
             AcceptEnergyDrops = !root.TryGetProperty("acceptEnergyDrops", out var drops) || drops.GetBoolean(),
             UsesFiringPose = !root.TryGetProperty("usesFiringPose", out var pose) || pose.GetBoolean(),
             ChargedShotCost = root.TryGetProperty("chargedShotCost",out var chargedCost)?chargedCost.GetInt32():null,
+            NativeEnergyCosts = root.TryGetProperty("nativeEnergyCosts", out var nativeCosts) && nativeCosts.GetBoolean(),
             ChargeGame = root.TryGetProperty("chargeGame",out var chargeGame)?Enum.Parse<OriginalGame>(chargeGame.GetString(),true):null,
             MinimumShotEnergy = root.TryGetProperty("minimumShotEnergy",out var minimum)?minimum.GetInt32():null,
             PlayerPaletteName = root.TryGetProperty("playerPaletteName",out var playerPalette)?playerPalette.GetString():null

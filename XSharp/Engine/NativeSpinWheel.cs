@@ -20,19 +20,22 @@ public abstract partial class BaseEngine
         RegisterSpecialWeapon(LoadSpecialWeaponAsset("Profiles/X2/spin-wheel.json"), new SpecialWeaponController(
             player => FireSpinWheel(player, false), engine => engine.PrecacheEntityAssets<X2SpinWheelWeapon>())
         {
-            ChargedFire = player => FireSpinWheel(player, true),
-            ShotCost = (_, charged) => (charged ? 512 : 256) / (PlayerArmorEquipment.Helmet?.Game == OriginalGame.X2 && PlayerArmorEquipment.Body?.Game == OriginalGame.X2 ? 2 : 1)
+            ChargedFire = player => FireSpinWheel(player, true)
         });
     }
     internal void PrecacheSpinWheelArt()
     {
         CapsuleAtlasPresentation.Precache(this, "SpinWheelX2", SpinWheelSheet, 0x46, 27, game: "X2", category: "Weapons");
-        if (GetPaletteByName("X2 Spin Wheel Player") != null) return;
-        using var source = OpenAssetForPrecache("Weapons/X2/SpinWheelX2.json");
+        PrecacheNativeWeaponPlayerPalette("Weapons/X2/SpinWheelX2.json", "X2 Spin Wheel Player");
+    }
+    internal void PrecacheNativeWeaponPlayerPalette(string asset, string name)
+    {
+        if (GetPaletteByName(name) != null) return;
+        using var source = OpenAssetForPrecache(asset);
         using var json = JsonDocument.Parse(source);
         var row = json.RootElement.GetProperty("Source").GetProperty("Palettes").EnumerateArray().Single(p => p.GetProperty("Role").GetString() == "Player");
         byte[] raw = Convert.FromHexString(row.GetProperty("Hex").GetString());
-        if (raw.Length != 32) throw new System.IO.InvalidDataException("Invalid Spin Wheel player palette.");
+        if (raw.Length != 32) throw new System.IO.InvalidDataException("Invalid native weapon player palette.");
         var colors = (Color[])XSharp.Engine.Entities.Player.PALETTE.Clone();
         for (int i = 1; i < 16; i++)
         {
@@ -40,7 +43,7 @@ public abstract partial class BaseEngine
             int target = i switch { 1 => 13, 13 => 1, _ => i };
             colors[target] = new((v & 31) * 8, (v >> 5 & 31) * 8, (v >> 10 & 31) * 8, 255);
         }
-        PrecachePalette("X2 Spin Wheel Player", colors);
+        PrecachePalette(name, colors);
     }
     internal bool CanAllocateSpinPart(Player player) => Entities.Count < Consts.MAX_ENTITIES &&
         (!UseOriginalObjectSlots || Entities.OfType<Weapon>().Count(w => w.Shooter == player && !w.MarkedToRemove && (w.Alive || w.Spawning)) < 9);

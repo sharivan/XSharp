@@ -24,6 +24,10 @@ public sealed record SpecialWeaponDefinition(string Id, string Name, int EnergyC
     public bool AcceptEnergyDrops { get; init; } = true;
     public bool UsesFiringPose { get; init; } = true;
     public int? ChargedShotCost { get; init; }
+    /// <summary>Opt into source-game armor discounts. ShotCost is the base and
+    /// ChargedShotCost is base plus additional charge cost, before discounts.
+    /// Custom definitions retain their explicit costs unless this is enabled.</summary>
+    public bool NativeEnergyCosts { get; init; }
     public OriginalGame? ChargeGame { get; init; }
     /// <summary>Native fractional resources may require one whole point for
     /// admission while a discounted shot costs less, or a charged shot costs more.</summary>
@@ -38,6 +42,7 @@ public sealed record SpecialWeaponDefinition(string Id, string Name, int EnergyC
             ShotCost < 0 || ShotCost > EnergyCapacity || EnergyUnitsPerPoint <= 0 || EnergyUnitsPerPoint > EnergyCapacity ||
             InitialEnergy is { } initial && (initial < 0 || initial > EnergyCapacity) ||
             ChargedShotCost is { } charged && (charged < 0 || charged > EnergyCapacity) ||
+            NativeEnergyCosts && (!SourceGame.HasValue || ArmorAbility != null || ChargedShotCost is { } total && total < ShotCost) ||
             MinimumShotEnergy is { } minimum && (minimum < 0 || minimum > EnergyCapacity) ||
             ChargeGame.HasValue != ChargedShotCost.HasValue || ChargeGame is OriginalGame.X1 ||
             ChargeGame.HasValue && !Enum.IsDefined(ChargeGame.Value) || PlayerPaletteName is { Length: 0 })

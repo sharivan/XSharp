@@ -11,6 +11,8 @@ from pathlib import Path
 
 SOURCES = {
     "X1": ("ShittyDash.mmx", "449A00631208FBCC8D58209E66D0D488674B7FB1", [
+        (0x8194A5, 0x819536, "Common special-weapon emission: whole-point resource admission, subtract base06:BA92 and additional charged06:BAA4 separately, saturating at zero. This routine does not read armor1F99 and has no armor cost discount."),
+        (0x86BA92, 0x86BAB6, "X1 common base and additional charged energy cost tables, indexed by equipped weapon byte."),
         (0x81A1B5, 0x81A21E, "X1 charge-particle actor01: initialize sheet6F, palette0 and animation0; retain the image clock across countdown50 -> sheet70/palette2 and arms/countdown01 -> sheet71/palette3. Copy integer player XY and facing/priority; retire when player charge phase becomes zero."),
         (0x819712, 0x819789, "Command dash: boots08/control-lock gates; fresh Left/Right mask03 arms +53/+54 with timer0C at+51. Matching fresh edge is tested before DEC. Rejected/opposite edges do not reload the timer. Accepted wall/ground requests return before decrement; ground request clears button-origin latch7E/40. Ground state admission00/02/04/0A and facing obstruction query."),
         (0x819D1A, 0x819D3D, "Dash continuation: command origin requires held forward direction from69/40; button origin requires held Dash and rejects the opposite direction. Native Left/Right bits02/01."),
@@ -32,6 +34,9 @@ SOURCES = {
         (0x86BB0E, 0x86BB18, "DB06 default/upgraded weapon sound table: buster01/05, followed by special-weapon commands."),
     ]),
     "X2": ("BestGame.mmx", "637079014421563283CDED6AEAA0604597B2E33C", [
+        (0x08B888, 0x08B902, "Common emission subtracts base06:AF28 first, halved by helmet+body mask05; request04 then subtracts additional06:AF3E, halved by helmet01 alone. The charged table is an additional cost, not the complete charge price. Base admission requires a nonzero whole-point field."),
+        (0x08E2BA, 0x08E2C9, "Actor-side resource helper halves its supplied debit only with helmet+body mask05, including Strike Chain impact costs. It is separate from the helmet-only additional charge discount."),
+        (0x06AF28, 0x06AF54, "X2 base and additional charged energy words. Spin Wheel selection08:0100+0200; Strike Chain selection0C:0080+0000."),
         (0x08B33B,0x08B362,"Ladder movement selects signed0178 from held Up/Down, then mask0A (arms+boots) doubles stored VY with ASL. No chip flag is involved; the following collision/shooting gates still own whether that speed moves the player."),
         (0x08BAE7, 0x08BB65, "Command dash: control-lock gate, fresh horizontal mask03, first edge stores direction and timer0C. Waiting tests a matching fresh edge before decrement; success keeps the timer. Ground or boot-gated air request clears button-origin7E/40. Walking/falling wall admission instead loads ten-update buffer56."),
         (0x08BB65, 0x08BB8C, "Boots bit 08 gates airborne dash states 06/08; reject when velocity equals 0375."),
