@@ -87,6 +87,36 @@ new event declarations out of the binary entity member stream. It does not
 certify every historical full save/demo; current binary continuation and legacy
 JSON snapshots have separate regression coverage.
 
+## Branch changes and listeners
+
+`logic_branch.Toggle` and `ToggleTest` change its boolean value; they do not
+disable the entity. `ToggleValue` remains an explicit XSharp alias. `SetValue`
+and `Toggle` notify observing `logic_branch_listener` entities only when the
+value actually changes, through a zero-delay input in the current layout's I/O
+queue. These notifications use the changed branch as caller and activator,
+matching Source's `CLogicBranch::UpdateValue`, rather than forwarding the
+initiator of the original SetValue input.
+
+Listeners read their configured branches without invoking each branch's Test
+input. Automatic notifications emit only when the aggregate changes between
+AllTrue, AllFalse and Mixed; a manual Test forces an output and retains its own
+incoming activator. An empty list produces Mixed. Disabled branches still have
+a boolean value; the existing XSharp listener enable/disable gate remains.
+The saved aggregate suppresses redundant outputs after restore.
+
+The sixteen typed branch references and XSharp bulk operations remain available.
+Duplicate references are handled once by bulk operations. Current references
+are checked only on changes, so binary restores require no CLR listener
+subscriptions or per-frame polling. Removed branches are excluded; a reused
+factory slot cannot become an observed branch or receive an old notification.
+The native SDK uses name-based activation lists, which this typed-reference
+implementation does not reproduce. Its pinned removal loop also addresses the
+branch itself instead of each listener; XSharp intentionally addresses the
+observer to provide useful removal reevaluation. These are explicit adaptation
+boundaries, not a claim of executing the SDK verbatim.
+See `source-branch-listener-reference.json` for the reviewed symbols and
+`branch-listener-validation.json` for the tests and continuation checks.
+
 ## Source and validation boundary
 
 The review uses Valve Source SDK2013 revision

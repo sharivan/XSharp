@@ -627,3 +627,23 @@ engine cases pass with34 existing skips. Core and Sandbox builds have zero
 warnings/errors. See `../script-error-context-validation.json` and
 `../scripting.md`. This closes that concrete asynchronous error path, not the
 broader audit of content emitters or the remaining original-game goal.
+
+### Source-style branch notification milestone (2026-12-04)
+
+LogicBranch Toggle/ToggleTest now change the boolean rather than disabling the
+entity. Value changes enqueue identity-safe listener notifications in their
+layout's I/O queue, with the changed branch as activator/caller. Listeners read
+values without firing each branch's outputs, suppress unchanged aggregates on
+automatic notifications and force an output on manual Test. An empty list is
+Mixed. Removed handles/slots cannot attach old callbacks to replacement actors.
+The saved aggregate and queued notification survive binary state restoration.
+
+The eight initial regression cases failed before the fix; all14 focused cases
+and6,321 core tests now pass with34 existing skips. Core/Sandbox/smoke builds
+have zero warnings/errors. The muted D3D9 host compares40 frames after full save
+restore and40 during BK2 replay, checking frame/RNG/branches/recipient/queue and
+the expected112 aggregate contribution. The tested core, unit, Sandbox and
+host binaries match. See `../branch-listener-validation.json`,
+`../source-branch-listener-reference.json` and `../entity-io-runtime.md` for exact
+scope and explicit adaptations. Broader Source I/O/content-emitter and native
+armor/spawning/triggers/tiles/actors/physics work remains active.

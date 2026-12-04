@@ -1,4 +1,7 @@
-﻿namespace XSharp.Engine.Entities.Logical;
+using System.Collections.Generic;
+using System.Linq;
+
+namespace XSharp.Engine.Entities.Logical;
 
 public delegate void LogicalBranchListenerEvent(LogicalBranchListener source);
 
@@ -154,99 +157,68 @@ public class LogicalBranchListener : LogicalEntity
         };
     }
 
+    private int lastState;
+
+    private IEnumerable<LogicalBranch> Branches => Enumerable.Range(1, 16)
+        .Select(GetBranch).Where(branch => branch != null && Engine.EntityOutputs.Selector.CanTarget(branch))
+        .Distinct();
+
+    internal bool Observes(LogicalBranch branch) => Enumerable.Range(1, 16)
+        .Any(index => ReferenceEquals(GetBranch(index), branch));
+
+    protected override void OnSpawn()
+    {
+        base.OnSpawn();
+        lastState = 0;
+    }
+
     [Input]
     public void SetValue(bool value)
     {
-        if (!Enabled)
-            return;
-
-        for (int i = 1; i <= 16; i++)
-        {
-            var branch = GetBranch(i);
-            branch?.SetValue(value);
-        }
+        if (!Enabled) return;
+        foreach (var branch in Branches.ToArray()) branch.SetValue(value);
     }
 
     [Input]
     public void ToggleBranches()
     {
-        if (!Enabled)
-            return;
-
-        for (int i = 1; i <= 16; i++)
-        {
-            var branch = GetBranch(i);
-            branch?.ToggleValue();
-        }
+        if (!Enabled) return;
+        foreach (var branch in Branches.ToArray()) branch.ToggleValue();
     }
 
     [Input]
     public void ToggleTest()
     {
-        if (!Enabled)
-            return;
-
-        int trues = 0;
-        int falses = 0;
-        int totals = 0;
-
-        for (int i = 1; i <= 16; i++)
-        {
-            var branch = GetBranch(i);
-            if (branch != null)
-            {
-                totals++;
-                var test = branch.ToggleTest();
-                if (test == ThreeStateResult.TRUE)
-                    trues++;
-                else if (test == ThreeStateResult.FALSE)
-                    falses++;
-            }
-        }
-
-        if (totals > 0)
-        {
-            if (totals == trues)
-                OnAllTrue?.Invoke(this);
-            else if (totals == falses)
-                OnAllFalse?.Invoke(this);
-            else
-                OnMixed?.Invoke(this);
-        }
+        if (!Enabled) return;
+        foreach (var branch in Branches.ToArray()) branch.ToggleTest();
+        Test();
     }
 
     [Input]
-    public void Test()
+    public void Test() => Evaluate(force: true);
+
+    [Input("_OnLogicBranchChanged")]
+    public void OnBranchChanged() => Evaluate(force: false);
+
+    [Input("_OnLogicBranchRemoved")]
+    public void OnBranchRemoved() => Evaluate(force: false);
+
+    private void Evaluate(bool force)
     {
-        if (!Enabled)
-            return;
-
-        int trues = 0;
-        int falses = 0;
-        int totals = 0;
-
-        for (int i = 1; i <= 16; i++)
+        if (!Enabled) return;
+        bool anyTrue = false, anyFalse = false;
+        // Reading a branch is not its Test input: do not fire its own outputs,
+        // and do not interpret a disabled branch as an undefined boolean.
+        foreach (var branch in Branches)
         {
-            var branch = GetBranch(i);
-            if (branch != null)
-            {
-                totals++;
-                var test = branch.Test();
-                if (test == ThreeStateResult.TRUE)
-                    trues++;
-                else if (test == ThreeStateResult.FALSE)
-                    falses++;
-            }
+            if (branch.Value) anyTrue = true;
+            else anyFalse = true;
         }
-
-        if (totals > 0)
-        {
-            if (totals == trues)
-                OnAllTrue?.Invoke(this);
-            else if (totals == falses)
-                OnAllFalse?.Invoke(this);
-            else
-                OnMixed?.Invoke(this);
-        }
+        int next = anyTrue && !anyFalse ? 1 : anyFalse && !anyTrue ? 2 : 3;
+        if (!force && next == lastState) return;
+        lastState = next;
+        if (next == 1) OnAllTrue?.Invoke(this);
+        else if (next == 2) OnAllFalse?.Invoke(this);
+        else OnMixed?.Invoke(this);
     }
 }

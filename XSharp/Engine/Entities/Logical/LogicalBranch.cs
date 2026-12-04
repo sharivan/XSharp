@@ -1,4 +1,7 @@
-﻿namespace XSharp.Engine.Entities.Logical;
+using System.Linq;
+using XSharp.Engine.IO;
+
+namespace XSharp.Engine.Entities.Logical;
 
 public delegate void LogicalBranchEvent(LogicalBranch source);
 
@@ -30,7 +33,11 @@ public class LogicalBranch : LogicalEntity
         if (!Enabled)
             return ThreeStateResult.UNDEFINED;
 
-        this.value = value;
+        if (this.value != value)
+        {
+            this.value = value;
+            NotifyListeners("_OnLogicBranchChanged");
+        }
         return value ? ThreeStateResult.TRUE : ThreeStateResult.FALSE;
     }
 
@@ -40,7 +47,7 @@ public class LogicalBranch : LogicalEntity
         if (!Enabled)
             return ThreeStateResult.UNDEFINED;
 
-        this.value = value;
+        SetValue(value);
         return Test();
     }
 
@@ -50,8 +57,7 @@ public class LogicalBranch : LogicalEntity
         if (!Enabled)
             return ThreeStateResult.UNDEFINED;
 
-        value = !value;
-        return value ? ThreeStateResult.TRUE : ThreeStateResult.FALSE;
+        return SetValue(!value);
     }
 
     [Input]
@@ -60,7 +66,7 @@ public class LogicalBranch : LogicalEntity
         if (!Enabled)
             return ThreeStateResult.UNDEFINED;
 
-        Toggle();
+        ToggleValue();
         return Test();
     }
 
@@ -76,5 +82,27 @@ public class LogicalBranch : LogicalEntity
             OnFalse?.Invoke(this);
 
         return value ? ThreeStateResult.TRUE : ThreeStateResult.FALSE;
+    }
+
+    // Source's Toggle input changes the boolean, not the enable state.
+    [Input]
+    public override void Toggle() => ToggleValue();
+
+    private void NotifyListeners(string input)
+    {
+        // Resolve typed references on changes only. No CLR subscriptions or
+        // per-frame polling need rebuilding after an entity/I/O state restore.
+        if (!Alive || Spawning) return;
+        var io = Engine.EntityOutputs;
+        foreach (var listener in Engine.Entities.OfType<LogicalBranchListener>().Where(listener =>
+            io.Selector.CanTarget(listener) && (listener.Alive || listener.Spawning) &&
+            ReferenceEquals(Engine.EntityLayout(this), Engine.EntityLayout(listener)) && listener.Observes(this)).ToArray())
+            io.EnqueueInput("!self", input, EntityIOValue.Void, 0, new(listener, this, this));
+    }
+
+    protected override void OnDeath()
+    {
+        NotifyListeners("_OnLogicBranchRemoved");
+        base.OnDeath();
     }
 }

@@ -60,7 +60,7 @@ public abstract class LogicalEntity : Entity, IEnableDisable
     }
 
     [Input]
-    public void Toggle()
+    public virtual void Toggle()
     {
         SetEnabled(!enabled);
     }

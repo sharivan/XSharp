@@ -1,0 +1,30 @@
+{
+  "repository": "https://github.com/ValveSoftware/source-sdk-2013",
+  "revision": "3e957b70b167929f120360115d359d1ecb4c1699",
+  "path": "src/game/server/logicentities.cpp",
+  "gitBlobSha1": "42b911006eba9559f50dcbe748c59738fa82a066",
+  "sha256": "cbf8d12633a95ca6677164241ac46f898f22bb6dc702eaac05adaa78f2e47944",
+  "reviewedSymbols": [
+    "CLogicBranch::InputToggle",
+    "CLogicBranch::InputToggleTest",
+    "CLogicBranch::UpdateValue",
+    "CLogicBranchList::Activate",
+    "CLogicBranchList::Input_OnLogicBranchChanged",
+    "CLogicBranchList::Input_OnLogicBranchRemoved",
+    "CLogicBranchList::InputTest",
+    "CLogicBranchList::DoTest"
+  ],
+  "findings": [
+    "Toggle and ToggleTest change the branch boolean, not its enable state.",
+    "Changed values enqueue zero-delay listener notifications with the branch as caller and activator.",
+    "Listener tests read branch values without firing individual branch outputs.",
+    "Automatic notifications emit only changed aggregate states; manual Test forces an output.",
+    "An empty list is Mixed."
+  ],
+  "adaptationLimits": [
+    "XSharp retains its sixteen typed entity references rather than Source's name-to-multiple-branches activation list.",
+    "References are checked on changes, avoiding serialized CLR subscription lists and per-frame polling.",
+    "XSharp enable/disable and bulk branch operations remain extensions.",
+    "The pinned SDK removal loop queues to this instead of pEntity; XSharp intentionally addresses the observing listener and ignores removed handles."
+  ]
+}

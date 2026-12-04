@@ -1,0 +1,46 @@
+{
+  "schema": "xsharp.branch-listener-validation/v1",
+  "date": "2026-12-04",
+  "sourceReceipt": "source-branch-listener-reference.json",
+  "before": { "newCases": 8, "failed": 8 },
+  "after": {
+    "focusedPassed": 14,
+    "fullPassed": 6321,
+    "fullSkipped": 34,
+    "fullFailed": 0
+  },
+  "builds": {
+    "core": { "warnings": 0, "errors": 0 },
+    "sandbox": { "warnings": 0, "errors": 0 },
+    "smokeHost": { "warnings": 0, "errors": 0 },
+    "editor": { "warnings": 0, "errors": 0 }
+  },
+  "host": {
+    "command": "XSharp.LevelSmoke --penguin 0 --branch-listener --content-root=<Sandbox output>",
+    "exitCode": 0,
+    "renderer": "Direct3D9",
+    "fullEngineComparisonFrames": 40,
+    "bk2ComparisonFrames": 40,
+    "comparedFields": ["simulation frame", "engine RNG", "three branch values", "recipient counter", "pending input count"],
+    "finalCounter": 112,
+    "allEightChannelsMutedWithZeroOutputVolume": true,
+    "runtimeRomRequired": false,
+    "engineSha256": "2134220dcb0d74ac2aec7cda91bf51c162f68859265c9b3330ae7c81c9aef683",
+    "coreTestHostAndSandboxBinariesMatch": true
+  },
+  "coverage": [
+    "Toggle/ToggleTest change the branch value without disabling it.",
+    "Queued changes use the changed branch as activator; manual Test preserves its incoming activator.",
+    "Listener reads do not trigger individual branch outputs; disabled branch values and empty lists are defined.",
+    "Automatic aggregate deduplication and pending inputs survive binary restoration.",
+    "Removed branches/listeners and reused factory slots do not acquire old notifications.",
+    "Queued callbacks observe final values, duplicate references are handled once, and layouts retain separate queues.",
+    "XSharp's disabled-listener gate remains effective."
+  ],
+  "limits": [
+    "Source's name-based multi-branch activation lists are not implemented; XSharp retains typed references.",
+    "Removal addressing intentionally fixes the pinned SDK's apparent this/pEntity mistake.",
+    "Current-build binary and BK2 continuation do not establish compatibility with all historical saves.",
+    "No native Mega Man ROM or original-game parity measurement is claimed by this I/O milestone."
+  ]
+}
