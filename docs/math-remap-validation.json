@@ -1,0 +1,52 @@
+{
+  "schema": "xsharp.math-remap-validation/v1",
+  "date": "2026-12-04",
+  "sourceReceipt": "source-math-remap-reference.json",
+  "before": {
+    "regressionCases": 3,
+    "failed": 3,
+    "failures": ["Equal authored input bounds were not normalized", "Descending authored input bounds were not ordered", "Divide-before-multiply changed the 1/3 mapping by one float ULP"]
+  },
+  "after": {
+    "focusedPassed": 50,
+    "flagMatrixCases": 40,
+    "fullPassed": 6384,
+    "fullSkipped": 34,
+    "fullFailed": 0
+  },
+  "builds": {
+    "core": { "warnings": 0, "errors": 0 },
+    "sandbox": { "warnings": 0, "errors": 0 },
+    "editor": { "warnings": 0, "errors": 0 },
+    "smokeHost": { "warnings": 0, "errors": 0 }
+  },
+  "host": {
+    "command": "XSharp.LevelSmoke --penguin 0 --math-remap --content-root=<Sandbox output>",
+    "exitCode": 0,
+    "renderer": "Direct3D9",
+    "fullEngineComparisonFrames": 40,
+    "bk2ComparisonFrames": 40,
+    "comparedFields": ["simulation frame", "engine RNG", "recipient value/count/total", "caller", "activator", "enable and remap flags", "pending input count"],
+    "acceptedDelayedOutputs": 5,
+    "expectedTotal": 190,
+    "allEightChannelsMutedWithZeroOutputVolume": true,
+    "runtimeRomRequired": false,
+    "engineSha256": "4e25637fc9893c7d5740ae0da70b0e35f2742793e1c60e8ce761d6e53148ae18",
+    "coreTestHostAndSandboxBinariesMatch": true
+  },
+  "coverage": [
+    "Authored equal/descending input bounds normalize after initial spawn and respawn.",
+    "Known multiply-before-divide float result matches expected bits.",
+    "Two independent flags across both output orientations and five inside/boundary/outside input values.",
+    "Repeated accepted inputs emit; disabled and ignored inputs do not; caller/activator propagate.",
+    "NaN, infinity, invalid bounds and overflowing results are skipped with a deduplicated warning; valid input recovers.",
+    "Warning suppression survives binary restoration; runtime input normalization does not mutate configuration.",
+    "Current-build full-engine and BK2 continuations preserve delayed payloads, flags and recipient state."
+  ],
+  "limits": [
+    "Semantic property names and scalar return values are XSharp APIs, not VMF/raw spawnflag compatibility.",
+    "Runtime normalization and nonfinite-value rejection are documented safety extensions beyond Source's spawn-only/unchecked arithmetic.",
+    "The source expression and float clamp are reviewed; no compiled SDK executable or all-floating-point-mode equivalence is claimed.",
+    "Current-build save/replay checks do not certify every historical binary state or native Mega Man demo parity."
+  ]
+}

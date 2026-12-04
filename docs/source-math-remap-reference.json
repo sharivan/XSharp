@@ -1,0 +1,29 @@
+{
+  "repository": "https://github.com/ValveSoftware/source-sdk-2013",
+  "revision": "3e957b70b167929f120360115d359d1ecb4c1699",
+  "files": [
+    { "path": "src/game/server/logicentities.cpp", "gitBlobSha1": "42b911006eba9559f50dcbe748c59738fa82a066" },
+    { "path": "src/public/mathlib/mathlib.h", "gitBlobSha1": "01107d1995fa90cf0d9d607b8f5efc6420d40aba" },
+    { "path": "src/game/server/entityoutput.h", "gitBlobSha1": "3a3c9b561ed014948b2bb004d64d875cac0e8383" }
+  ],
+  "reviewedSymbols": [
+    "CMathRemap::Spawn", "CMathRemap::InputValue", "CMathRemap::InputEnable", "CMathRemap::InputDisable",
+    "SF_MATH_REMAP_IGNORE_OUT_OF_RANGE", "SF_MATH_REMAP_CLAMP_OUTPUT_TO_RANGE", "clamp(float,float,float)",
+    "CEntityOutputTemplate::Set"
+  ],
+  "findings": [
+    "Equal input bounds become [0,1]; descending input bounds swap without swapping the output bounds.",
+    "Default mapping extrapolates; ignore-out-of-range suppresses outputs strictly outside the input bounds.",
+    "The interpolation multiplies before dividing, which can differ by one float ULP from dividing first.",
+    "Clamping is independent of input suppression. For descending output bounds Source clamp returns its second bound, rather than sorting bounds.",
+    "Every accepted enabled input emits, including repeated equal values, preserving input activator and using the remapper as caller."
+  ],
+  "adaptations": [
+    "Existing semantic MinInput/MaxInput/MinOutput/MaxOutput properties represent Source in1/in2/out1/out2.",
+    "IgnoreOutOfRange and ClampOutputToRange represent native flag bits as readable boolean properties.",
+    "The engine reapplies authored properties in PostSpawn; normalization runs after that lifecycle step.",
+    "Runtime-edited equal/reversed bounds normalize locally without mutating configuration; Source only normalizes during Spawn.",
+    "Nonfinite configuration/results are skipped with one warning per lifecycle, retained through state restoration; this intentionally avoids platform-specific NaN/overflow behavior.",
+    "Interpolate and InValue retain XSharp's scalar return API; Source's input handler returns void."
+  ]
+}

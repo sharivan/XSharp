@@ -143,6 +143,32 @@ The shared `Vector2` value type also supports binary serialization, so receiving
 entities can retain the accepted I/O value in their saved state. This support
 does not depend on a graphics or audio device.
 
+## Scalar remapping
+
+`math_remap` keeps the semantic `MinInput`, `MaxInput`, `MinOutput` and
+`MaxOutput` fields. After authored properties are applied at spawn, equal input
+bounds become `[0,1]` and descending input bounds are swapped. Output bounds
+retain their order. The arithmetic multiplies before dividing, as Source does;
+dividing first can change the last bit of the float result.
+
+Default inputs extrapolate beyond the output range. `IgnoreOutOfRange` suppresses
+inputs strictly outside the normalized input range, while `ClampOutputToRange`
+limits accepted results. These independent boolean properties represent Source's
+two flags. With descending output bounds, Source's clamp returns the second
+bound for every accepted input; XSharp preserves that behavior instead of
+sorting the output bounds. Boundary inputs are accepted. Repeated equal inputs
+still emit `OutValue`, retaining the incoming activator and using the remapper
+as caller. The existing enable/disable gate remains effective.
+
+The C# `Interpolate` helper computes without emitting and throws for invalid
+nonfinite arithmetic. `InValue` skips those cases, returns a finite fallback
+and warns once per lifecycle; subsequent valid inputs continue normally. The
+warning suppression survives binary restore. Runtime-edited input bounds use
+the same normalization locally, without modifying the stored configuration.
+These fault-tolerance/helper rules extend Source's spawn-only normalization and
+unchecked floating-point arithmetic. References and validation are retained in
+`source-math-remap-reference.json` and `math-remap-validation.json`.
+
 ## Source and validation boundary
 
 The review uses Valve Source SDK2013 revision

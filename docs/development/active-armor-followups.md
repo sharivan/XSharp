@@ -670,3 +670,24 @@ across unit tests, host and Sandbox. See `../line-output-validation.json`,
 `../source-line-reference.json` and `../entity-io-runtime.md` for the retained
 source, evidence and adaptation boundaries. This does not close the remaining
 content-emitter audit or the broader native-content/armor/physics goal.
+
+### Source math_remap range and flag milestone (2026-12-04)
+
+MathRemap now normalizes authored equal/descending input bounds after PostSpawn
+reapplies configuration, and uses Source's multiply-before-divide expression.
+IgnoreOutOfRange and ClampOutputToRange expose the two native flags as semantic
+booleans. Boundary values and repeated accepted inputs emit; ignored/disabled
+inputs do not. The pinned mathlib header confirms the unusual descending-output
+clamp rule: return the second output bound rather than sorting the range.
+
+Nonfinite/overflowing arithmetic is skipped with one warning per lifecycle,
+retained through binary restore, while later valid inputs still work. Runtime
+input normalization and this finite-value policy are explicit XSharp extensions.
+Three regressions failed before the change. All50 focused cases (including a40
+case flag matrix) and6,384 core cases pass with34 existing skips. Core/Sandbox/
+Editor/smoke builds have zero warnings/errors. The muted host compares40 updates
+after full save restore and40 during BK2 replay, preserving frame/RNG, five
+delayed outputs totaling190, context, flags and queue state. Engine binaries
+match the tested unit, host and Sandbox copies. See `../math-remap-validation.json`,
+`../source-math-remap-reference.json` and `../entity-io-runtime.md`. Remaining
+content emitters, original armor/content and broader physics parity stay open.
