@@ -41,14 +41,49 @@ by this priority update.
 See [weapon testing](../player-weapon-testing.md) for console discovery/grants,
 selection/energy and startup environment options shared by Demo and Sandbox.
 
-The first source milestone adds a standalone C# player-weapon packet mode to
-EnemyExtractor, all27 raw-DMA frame geometries and20 animation selectors, plus
-a device-independent charged parent/eight-fragment controller. A subsequent
-milestone ports ordinary deployment, fall, drill delay, slope rolling, bounce,
-impact slowdown and retirement, with a separate collision protocol. It is not
-yet registered for gameplay. Concrete terrain/dust integration, native palette binding,
-shared charged-special input, energy/damage/terrain adapters and hosted/replay
-validation remain next. See [the source and regeneration notes](../parity/x2-spin-wheel/README.md).
+The source extractor now emits27 native-color frames,20 animation selectors,
+raw assembly/data and palette bindings. Ordinary and charged gameplay is
+registered as `spin_wheel` when X2 assets are mounted: terrain fall/drill/roll,
+dust, shared charge input, fractional costs and native receiver damage columns
+are connected. All assets are prepared during level loading. Native sound names
+and their matching manifests regenerate from the sound catalog.
+
+Milestone97d98885 is merged locally into master/player-armors. Validation:
+6,486 engine tests pass with34 existing skips;111 focused engine cases,
+87 extractor cases,14 audio naming cases and4 sound evidence cases pass. Muted
+D3D9 runs cover actual terrain/enemy contacts, eight fragments, energy, no late
+assets, full-state and XSharp BK2 continuation, both with and without the optional
+nine-weapon limit. The actual frames were inspected. Original-game movie parity,
+exact terrain probes, source slot fractions/pools, full native gun placement and
+wheel-specific breakable terrain remain separate fidelity work. See
+[the source and regeneration notes](../parity/x2-spin-wheel/README.md).
+
+## Inventory and menu follow-ups
+
+`XSHARP_WEAPONS` currently accepts `all` or a list of registered weapon IDs;
+`x1`/`x2`/`x3` group selectors are not implemented. Grants are additive rather
+than permanent restrictions. The native menu uses fixed per-game slots, so
+mixed inventories need a scrolling view that includes foreign-game weapons,
+keeps cursor/energy/selection synchronized, and preserves the chosen menu's
+visual style and responsive layout. The request is not satisfied merely by
+owning foreign weapons or exposing them through console/cycling commands.
+
+## Strike Chain investigation
+
+Next ordinary actor0C resolves through80:F995 to01:9816; charged actor15
+through80:F9C2 to01:A6A4. Selection0C routes through06:AF61/AF6C; its ordinary
+cost at06:AF34 is0080 and its initial charged cost at06:AF4A is zero. This is
+not a free charged weapon claim: the native controller contains further debit
+and refund paths which must be adapted together. Both forms use sprite47,
+DMA table05:A068 and the eleven-selector animation table2F:EEF4.
+
+Initial code review identifies ordinary launch speed0400, charged0600,
+ordinary/charged extension timers10/12 hexadecimal, common terrain and rope
+helpers01:9A4D..9C79, player-pull paths and a charged attachment/emission path.
+These findings are recorded in
+[the preliminary source receipt](../parity/x2-strike-chain/source.json).
+Strike Chain is not yet registered or playable; do not substitute a generic
+projectile for its grapple, player and target interactions.
 
 ## Deferred Electric Spark investigation
 

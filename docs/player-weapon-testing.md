@@ -133,6 +133,26 @@ In Visual Studio, put these entries in the chosen launch profile's
 }
 ```
 
+A specific list grants only its named IDs; for example:
+
+```ini
+XSHARP_WEAPONS=spin_wheel,giga_crush,item_tracer
+XSHARP_WEAPON=spin_wheel
+```
+
+This is an additive startup grant, not a permanent allowlist: it does not remove
+previously owned weapons or suppress abilities granted by equipped armor or the
+player profile. It does not unlock unimplemented weapons. `all` spans every
+registered content family, regardless of the current player or level profile.
+A bare game name such as `XSHARP_WEAPONS=x2` is not supported yet; it is rejected
+as an unknown weapon ID, without partially applying the request.
+
+The order of this list does not rearrange native menu slots. Each native menu
+currently displays its own game's fixed weapon catalog. Weapons from another
+game can remain owned/selected through the console and weapon cycling, but a
+mixed-game scrolling inventory is not implemented yet. Future menus need to
+represent the whole owned inventory rather than silently hide foreign weapons.
+
 The startup grant variables are explicit engine startup options, not aliases for
 new convars. The existing armor, HP and sound convars retain their own environment
 bindings. See [armor configuration](development/player-armors.md) and
