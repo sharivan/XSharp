@@ -28,12 +28,12 @@ public abstract partial class BaseEngine
         CapsuleAtlasPresentation.Precache(this, "SpinWheelX2", SpinWheelSheet, 0x46, 27, game: "X2", category: "Weapons");
         PrecacheNativeWeaponPlayerPalette("Weapons/X2/SpinWheelX2.json", "X2 Spin Wheel Player");
     }
-    internal void PrecacheNativeWeaponPlayerPalette(string asset, string name)
+    internal void PrecacheNativeWeaponPlayerPalette(string asset, string name, string role = "Player")
     {
         if (GetPaletteByName(name) != null) return;
         using var source = OpenAssetForPrecache(asset);
         using var json = JsonDocument.Parse(source);
-        var row = json.RootElement.GetProperty("Source").GetProperty("Palettes").EnumerateArray().Single(p => p.GetProperty("Role").GetString() == "Player");
+        var row = json.RootElement.GetProperty("Source").GetProperty("Palettes").EnumerateArray().Single(p => p.GetProperty("Role").GetString() == role);
         byte[] raw = Convert.FromHexString(row.GetProperty("Hex").GetString());
         if (raw.Length != 32) throw new System.IO.InvalidDataException("Invalid native weapon player palette.");
         var colors = (Color[])XSharp.Engine.Entities.Player.PALETTE.Clone();

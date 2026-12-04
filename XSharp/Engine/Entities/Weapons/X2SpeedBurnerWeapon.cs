@@ -1,0 +1,125 @@
+using XSharp.Engine.Collision;
+using XSharp.Engine.Content;
+using XSharp.Engine.Entities.Enemies;
+using XSharp.Engine.Graphics;
+using XSharp.Engine.Sound;
+using XSharp.Gameplay.X2;
+using XSharp.Math.Fixed;
+using XSharp.Math.Fixed.Geometry;
+namespace XSharp.Engine.Entities.Weapons;
+
+[NativeSoundGame(OriginalGame.X2)]
+public sealed class X2SpeedBurnerWeapon : Weapon,INativeWeaponAttack,IX2SpeedBurnerTerrain,IPlayerControlSource,IPlayerPaletteEffect
+{
+    [Precache] internal new static void Precache()=>Engine.PrecacheSpeedBurnerArt();
+    private X2SpeedBurnerControl fire=new();
+    private X2SpeedBurnerDashControl dash=new();
+    private X2SpeedBurnerAuraControl aura=new();
+    private long initializedFrame;private bool motionStarted;
+    public Player PlayerOwner {get=>(Player)Shooter;set=>Shooter=value;}
+    public bool Charged {get;set;}
+    public bool GroundFlame {get;set;}
+    public Direction InitialDirection {get;set;}
+    public OriginalGame WeaponGame=>OriginalGame.X2;
+    public byte NativeWeaponIndex=>Charged?(byte)0x17:(byte)0x0E;
+    public X2SpeedBurnerControl.State OrdinaryState=>fire.Snapshot;
+    public bool Burning=>Charged&&dash.Active;
+    public byte BurningTimer=>dash.Timer;
+    public SpeedBurnerExit BurningExit=>dash.Exit;
+    public override bool InitializeInCurrentUpdate=>true;
+    protected override FixedSingle GetBaseDamage()=>Charged?4:2;
+    protected override void OnCreate(){base.OnCreate();SpriteSheetName=BaseEngine.SpeedBurnerSheet;SetAnimationNames("Original");}
+    protected override void OnCreateResources()
+    {SpriteSheetName=Charged?BaseEngine.SpeedBurnerAuraSheet:BaseEngine.SpeedBurnerSheet;base.OnCreateResources();}
+    private bool OwnerInvalid=>PlayerOwner==null||!PlayerOwner.Alive||PlayerOwner.MarkedToRemove||PlayerOwner.Dying||PlayerOwner.NoClip||
+        PlayerOwner.IsCaptured||PlayerOwner.MountedVehicle!=null||PlayerOwner.TakingDamage||PlayerOwner.CrossingBossDoor||PlayerOwner.Teleporting;
+    protected override void OnSpawn()
+    {
+        base.OnSpawn();initializedFrame=Engine.FrameCounter;DefaultDirection=Direction.LEFT;Direction=InitialDirection;
+        Layer=PlayerOwner.Layer;KillOnOffscreen=false;CheckCollisionWithWorld=GroundFlame;CheckCollisionWithSolidSprites=false;AutoAdjustOnTheFloor=false;
+        ReflectionSoundGame=OriginalGame.X2;
+        if(Charged)
+        {
+            dash.Begin(PlayerOwner.HasFloorContact,Direction==Direction.RIGHT,unchecked((short)-(PlayerOwner.Velocity.Y.RawValue>>8)));
+            aura.Begin(Water(PlayerOwner.Origin));motionStarted=false;
+        }
+        else
+        {
+            fire.Begin(Origin,Direction==Direction.RIGHT,GroundFlame,Water(Origin));
+            if(fire.SoundRequested is {} cue)PlayCue(cue);
+        }
+        Sync();
+    }
+    protected override void OnPostSpawn(){base.OnPostSpawn();Sync();}
+    protected override void OnThink()
+    {
+        base.OnThink();
+        if(Charged)
+        {
+            if(OwnerInvalid||Engine.SelectedSpecialWeapon?.Id!=BaseEngine.SpeedBurnerWeaponId){Kill();return;}
+            if(Engine.FrameCounter!=initializedFrame)aura.Step(dash.Active,Water(PlayerOwner.Origin),Engine.FrameCounter);
+            if(!aura.Alive){Kill();return;}
+        }
+        else if(Engine.FrameCounter!=initializedFrame)
+        {
+            fire.Step(this,Engine.Camera.Left.Floor(),Engine.Camera.Top.Floor(),Engine.FrameCounter);
+            Origin=fire.Origin;
+            if(fire.GroundFlameRequested)Engine.EmitSpeedBurnerGroundFlame(this);
+            if(!fire.Alive){Kill();return;}
+        }
+        Sync();
+    }
+    private void Sync()
+    {
+        Origin=Charged?PlayerOwner.Origin.RoundToFloor():fire.Origin;
+        Velocity=Charged?dash.Velocity:fire.Velocity;
+        Damage=(Charged?aura.CanDamage:fire.CanDamage)?BaseDamage:0;
+        Visible=Charged?aura.Visible:fire.Visible;
+        SetCurrentAnimationByName("Original",Charged?aura.Image:fire.Image);Animating=false;
+        PaletteName=Charged?BaseEngine.SpeedBurnerAuraSheet:BaseEngine.SpeedBurnerSheet;
+    }
+    public bool ControlsPlayer(Player player)=>Charged&&dash.Active&&!OwnerInvalid&&ReferenceEquals(player,PlayerOwner)&&
+        Engine.SelectedSpecialWeapon?.Id==BaseEngine.SpeedBurnerWeaponId&&!player.InputLocked;
+    public PlayerControlFrame AdvancePlayerControl(Player player)
+    {
+        player.ReadExternalActionInput();
+        if(Engine.Paused)return new(player.Velocity,Vector.NULL_VECTOR,PlayerState.DASH);
+        if(Engine.SelectedSpecialWeapon?.Id!=BaseEngine.SpeedBurnerWeaponId)
+        {dash.Cancel();return player.FinishSpeedBurnerAction(SpeedBurnerExit.Interrupted,dash.Velocity);}
+        bool right=Direction==Direction.RIGHT;
+        dash.Step(new(player.HasFloorContact,right?player.BlockedRight:player.BlockedLeft,
+            !player.InputLocked&&player.Keys.HasFlag(right?Keys.LEFT:Keys.RIGHT),player.PressedJump,!player.BlockedUp));
+        if(dash.SoundRequested)PlayCue(0x3A);
+        if(!dash.Active)return player.FinishSpeedBurnerAction(dash.Exit,dash.Velocity);
+        bool first=!motionStarted;motionStarted=true;
+        if(first)player.BeginSpeedBurnerAction();
+        return new(dash.Velocity,dash.Motion,PlayerState.DASH,first,first?0:-1);
+    }
+    public string GetPlayerPaletteName(Player player)=>ControlsPlayer(player)?aura.PalettePhase switch
+        {1=>"X2 Speed Burner Charge1",2=>"X2 Speed Burner Charge2",_=>"X2 Speed Burner Player"}:null;
+    private void PlayCue(byte cue)=>Engine.PlayNativeSound(OriginalGame.X2,cue,"Speed Burner",GetType().FullName);
+    protected override Box GetHitbox()=>Charged?new((0,4),(-20,-20),(20,20)):
+        Direction==Direction.RIGHT?fire.Hitbox.Mirror(Vector.NULL_VECTOR):fire.Hitbox;
+    protected override Box GetCollisionBox()=>GetHitbox();
+    public override bool CanHit(Enemy enemy)=>Damage>0&&X2BusterControl.Intersects(Hitbox,enemy.Hitbox);
+    protected override void OnStartTouch(Entity entity){if(entity is Enemy enemy&&CanHit(enemy))Hit(enemy);}
+    protected override void OnTouching(Entity entity){if(entity is Enemy enemy&&CanHit(enemy))Hit(enemy);}
+    protected override void OnHit(Enemy enemy,FixedSingle damage){base.OnHit(enemy,damage);if(!Charged){fire.Hit();Damage=0;}}
+    public override void Reflect(){if(!Charged){fire.Hit();Damage=0;}PlayReflectionSound();}
+    protected override void DoPhysics(){}
+    bool IX2SpeedBurnerTerrain.IsWater(Vector position)=>Water(position);
+    private bool Water(Vector position)=>Material(position) is 0x0D or 0x0E;
+    private byte Material(Vector position)
+    {
+        var layout=Engine.World.ForegroundLayout;position+=Consts.WORLD_OFFSET;
+        return position.X<0||position.Y<0||position.X>=layout.Width||position.Y>=layout.Height?(byte)0:
+            (byte)((int)(layout.GetMapFrom(position)?.CollisionData??CollisionData.NONE)&127);
+    }
+    byte IX2SpeedBurnerTerrain.MaterialBelow(Vector position)=>Material(position+(0,24));
+    X2SpeedBurnerContact IX2SpeedBurnerTerrain.ProbeGroundFlame(Vector position,Vector velocity)
+    {
+        Velocity=velocity;var collider=WorldCollider;Origin+=Move(collider,position-Origin,true,false);
+        return new(Origin,(byte)((collider.Landed?4:0)|(collider.BlockedRight?1:0)|(collider.BlockedLeft?2:0)|(collider.BlockedUp?8:0)));
+    }
+    protected override void OnDeath(){dash.Cancel();base.OnDeath();}
+}

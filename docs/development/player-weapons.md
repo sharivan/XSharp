@@ -30,6 +30,10 @@ device-independent control logic. Registration, inventory/energy, native menu
 selection and console/startup controls must use the shared weapon system.
 All required resources must be prepared during level precache.
 
+Native lag/slot limits are optional and disabled by default; accurate physics
+and entity controllers should also work without those console limits. See
+[the reference and timing policy](native-precision-policy.md).
+
 Reuse existing source analysis and extracted data before starting a new live
 original-game experiment. Use small functional tests during delivery; deeper
 original-game comparisons can follow without presenting an unverified controller
@@ -98,6 +102,23 @@ launch and return, wall pulling, collectible retrieval, target damage columns,
 impact energy, animation scripts and nine independently animated rope links.
 The optional small-object pool can shorten the rope under allocation pressure.
 See [source and validation limits](../parity/x2-strike-chain/README.md).
+
+## Speed Burner controller
+
+`speed_burner` is registered with the optional X2 assets. Its source-based
+ordinary fireball, falling/rolling ground flames, hit script and underwater
+non-damaging conversion are connected. The charged form owns finite ground/air
+movement, follows native X-only integration and duration, and uses a separate
+native aura atlas, palette clock and alternating enemy-contact gate. Native
+audio names and their manifests regenerate from the AudioExtractor catalog.
+Muted D3D9 checks pass real input/energy, terrain/enemy contacts, charged player
+animation, full-state/BK2 continuation and no late assets in both allocation modes.
+
+The small06 trail/vapor sprite's shared tile residency and runtime emission are
+still pending, as are exact native recovery/waterline/terrain/muzzle adapters
+and original-game movie parity. Source packets include the relevant assembly
+and graphics-program evidence. See
+[Speed Burner sources and validation](../parity/x2-speed-burner/README.md).
 
 ## Native energy discounts
 

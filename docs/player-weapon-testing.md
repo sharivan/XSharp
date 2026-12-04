@@ -36,6 +36,7 @@ there is no entity/asset creation or first-use asset loading in these commands.
 | --- | --- |
 | `spin_wheel` | Optional X2 asset package. Ordinary shot needs no armor; charging needs an arm upgrade (use X2 arms for the native loadout). |
 | `strike_chain` | Optional X2 asset package. Ordinary hook needs no armor; hold/release with an arm upgrade for the longer charged chain. |
+| `speed_burner` | Optional X2 asset package. Ordinary fireball needs no armor; charge with an arm upgrade for the ground/air burning dash. |
 | `giga_crush` | Armor ability: X2 body. Starts empty; recharge by absorbing projectiles or explicitly set its test energy. |
 | `item_tracer` | Armor ability: X2 helmet. |
 | `hyper_charge` | Armor ability: X3 enhanced arms (`x3:enhanced`). |
@@ -79,7 +80,15 @@ Strike Chain uses the same commands with `strike_chain` in place of
 Hitting suitable terrain pulls X toward the hook, while health/ammo/life drops
 can be retrieved on the return. Charge fully with upgraded arms for the longer
 chain. Only one hook can be active; its nine animated links are separate effects.
-`XSHARP_WEAPONS=spin_wheel,strike_chain` grants both, or use `XSHARP_WEAPONS=x2`.
+`XSHARP_WEAPONS=spin_wheel,strike_chain,speed_burner` grants these three, or use
+`XSHARP_WEAPONS=x2` for all currently registered X2 weapons.
+
+To test Speed Burner, use `weapon_give speed_burner` followed by
+`weapon_select speed_burner`. With `player_armor_arms x2`, hold shot until charged
+and release on the floor or in the air. The ordinary shot emits ground flames
+over supported terrain. Charging adds two energy points to the one-point base
+price before armor discounts. Water suppresses fire damage; the small vapor
+sprites are still pending. See [source and current limits](parity/x2-speed-burner/README.md).
 
 See [native energy discounts](player-weapon-energy.md): X2/X3 helmets halve the
 additional charge parcel; head+body also halve the base. Full armor is not

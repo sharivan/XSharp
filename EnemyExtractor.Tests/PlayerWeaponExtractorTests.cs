@@ -5,6 +5,35 @@ namespace EnemyExtractor.Tests;
 
 public sealed class PlayerWeaponExtractorTests
 {
+    [NativeWeaponRomFact]
+    public void SpeedBurnerPacketsValidateEveryOrdinaryAndChargedFrameAndPalette()
+    {
+        var rom=RomImage.Load(Environment.GetEnvironmentVariable("XSHARP_TEST_ROM_X2")!);
+        var fire=PlayerWeaponExtractor.Read(rom,PlayerWeaponExtractor.SpeedBurnerId);
+        var aura=PlayerWeaponExtractor.Read(rom,PlayerWeaponExtractor.ChargedSpeedBurnerId);
+        Assert.Equal(17,fire.Images.Length);Assert.Equal(9,fire.Animations.Length);Assert.Equal(0x25,fire.SpriteAssembly);
+        Assert.Equal(3,aura.Images.Length);Assert.Single(aura.Animations);Assert.Equal(0x26,aura.SpriteAssembly);
+        Assert.Equal(12,fire.Images[13].InheritedImage);Assert.Equal(14,fire.Images[15].InheritedImage);
+        Assert.Equal(new[]{0x50,0x110,0x28,0x2A},fire.Palettes.Select(p=>p.Resource));
+        Assert.Contains("class X2SpeedBurnerData",PlayerWeaponExtractor.RenderData(fire));
+        Assert.Contains("class X2SpeedBurnerAuraData",PlayerWeaponExtractor.RenderData(aura));
+        string folder=Path.Combine(Path.GetTempPath(),"xsharp-burner-"+Guid.NewGuid().ToString("N"));
+        try
+        {
+            foreach (string weapon in new[] { PlayerWeaponExtractor.SpeedBurnerId, PlayerWeaponExtractor.ChargedSpeedBurnerId })
+            {
+                string first = Path.Combine(folder, weapon, "first"), second = Path.Combine(folder, weapon, "second");
+                PlayerWeaponExtractor.Export(rom, weapon, first);
+                PlayerWeaponExtractor.Export(rom, weapon, second);
+                var names = Directory.GetFiles(first).Select(Path.GetFileName).Order().ToArray();
+                Assert.Equal(12, names.Length);
+                Assert.Equal(names, Directory.GetFiles(second).Select(Path.GetFileName).Order().ToArray());
+                foreach (string name in names!)
+                    Assert.Equal(File.ReadAllBytes(Path.Combine(first, name)), File.ReadAllBytes(Path.Combine(second, name)));
+            }
+        }
+        finally{if(Directory.Exists(folder))Directory.Delete(folder,true);}
+    }
     [Theory]
     [InlineData(0)] [InlineData(1)] [InlineData(2)]
     public void UnsupportedRomCannotCreateOutput(int profile)

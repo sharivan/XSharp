@@ -1,0 +1,403 @@
+{
+  "Weapon": "x2-speed-burner-aura",
+  "RomSha1": "637079014421563283CDED6AEAA0604597B2E33C",
+  "SpriteAssembly": 38,
+  "DmaTable": 369066,
+  "Source": [
+    {
+      "Address": 8452365,
+      "Length": 221,
+      "Hex": "59F95EF963F968F96DF972F977F97CF981F986F98BF990F995F99AF99FF9A4F9A9F9AEF9B3F9B8F9BDF9C2F9C7F9CCF986F9D1F9D6F986F986F9DBF986F9B3F9B3F9B3F9B3F99FF9E0F9E5F922B68501602258860160226389016022C78A016022348C01602291870160224B880160221C8D016022DB8F01602281910160228D840760226595016022169801602208AC026022B5AD0260227A9C016022CF9C0160221D9F01602222A10160224E8907602240A5016022A4A60160227FE50860224CB0026022DEA8016022DEA8016022E2C12A602231A9016022CAA90160",
+      "Meaning": "Ordinary0E, water alias23 and charged17 weapon dispatch."
+    },
+    {
+      "Address": 175541,
+      "Length": 663,
+      "Hex": "A6017CBAADCAAD55AE16AF16AF16AF3AAF9AAE41AFA9028501A9FF8510643064126438A9258516A50BF02DA90C85018530A93C8537A90A8518EE0D0AC220A9000120AEAFA900FC851CA9C4B78520E220642BA9015C90C608A9028518ADE909297009068511222B89016429C220A9000520AEAF641CA9B4B78520A939A18531E220642A2018B0F004A9398002A93822498500A9062290C60822B8C9085C59D800A50ED005A90A85016BA602FC74AE642A201DB022B8C90822E3D9005C59D80078AE90AEA50F100AA9028502A9072290C6082273C608207BAF4C6AAF2273C60820B9AF4C7BAFA602FCA3AE5C5ECD08A9AED7AE01AFC637D005A90A850160A901852FA52B8904F016A90285026430A93C8537C220A9000220AEAFE220642F22AFD90060C637D00BA9048502A9022290C60860A52B8904F0EF8903D0EB2273C6082259D800A50EF0DF22E3D90060A50F1004A90A85012273C6082259D80022E3D90060A50BD020A638D008E638A9082290C608A50F1004A90A85012273C60822B8C9085C59D800CE0D0A5C67DB002213D8009005A90A85016BA6027C51AF55AF66AFA902850220DEAFA9052290C6085CB8C9085CE3D900C220A50F290F000A0A69B4B78520E22060ADCC092903D02BA918852A225CCB08C933901F2202DB00D017FE0000A90E9D0A00A9019D0B00A5119D1100C220200DB0E230602410700449FFFF1A851A60ADCC092903D01D22B1DA00D015FE0000A9069D0A00A5119D11009E0B00C220200DB0E23060C210A0010022B1DA00D021FE0000A9069D0A009809809D0B00A5119D1100C220200DB07B9D0C00E2208810D9E21060A5059D0500A5089D080060AD480AD0226429225CCB08293FC90EF016C90DF012C220AD401FF002C508E220F0029003A90060A90E85016402850BA923850A60",
+      "Meaning": "Ordinary fireball, ground flames, impact, water transition, trail allocation and placement."
+    },
+    {
+      "Address": 176204,
+      "Length": 326,
+      "Hex": "A6017C51B05DB0B9B0B3B0B3B0B3B002B1A9028501A9FF85106430A90285186412224EDD08AD360A8904D004225CDD08ADE909297009068511C220A939BA8520A9AAA18531E220EE550A200CB1A9268516A9002290C60822B8C908AD480AD0045C59D800E6306BA90285016430201BB1F00FA90A85018530203CB1A04E5C078700A53049018530200CB12273C6082025B122B8C908AD480AD013C220AD401FF002C508E220F00290045C59D80085309C080A2048B16BCE0D0ACE550A5C67DB00C220ADDD098505ADE0098508E22060ADDA09C95CF002C95E60A5171012A50F290FF00D1869130AA8A210220080016060C210A0100122118001E21060ADCC092901D0422297DA00D03AFE0000A9319D0A009E0B00A51129F009049D1100C2202242CB08290F001865059D05002242CB08291F008D0000A5081869F0FF186D00009D0800E23060",
+      "Meaning": "Charged aura, alternate contact gate, player following, palette requests and submerged bubble allocation."
+    },
+    {
+      "Address": 562735,
+      "Length": 107,
+      "Hex": "A6027C34969A964A97B1972798A298799932A6CD998C9AA69B709C26A734A7ADB035A73EA7859DDCA545B282B2C1B2F6B2A4B3B2B3B4B3B4B5B5B512B613B634B6B3B3B5B3B6B33AB422B53EA7A0A7BAA734A8ACADFCAEACB0049DD29D219E9DA87EACFDAC5FADEBABB1AA",
+      "Meaning": "Native player action table:5C ground burner,5E airborne burner."
+    },
+    {
+      "Address": 568446,
+      "Length": 302,
+      "Hex": "A603D026E603A9FF851D64646475A93A22498500207CB9A91318656F205AC6A9108555A9308552208FAD20D0C1A53B8980F00E22B5D508B00820BFC364304CC8B9A55E8904D00820BFC364304C25BAA90124697002A902245ED00CA90224697002A9012437F00564304C72BA2010C6C65230F4240F5005A9012032C24C5FC6A603D026E603A9FF851D64646475A93A22498500207CB9A91318656F205AC6A9108555A9188552208FADA55E2404F002642FA90124697002A902245ED00CA90224697002A9012437F00564304C79BA2010C6C65230F4240F5005A9022032C24C5FC6A603D009E603A952856E4C5AC6A50E4901850E4C5FC6A50F29078590A908852FA940851EC220A95305851CE2204C69C6C220A97504855C24687003A98BFB851AA945B08520A909968531E22060",
+      "Meaning": "Native ground/air charged movement, signed timer, wall/opposite/jump/support exits and0475 speed."
+    },
+    {
+      "Address": 99559,
+      "Length": 82,
+      "Hex": "A601D030E601EE0D0A6418A9048512C220641A2242CB0829FF001869000149FFFF1A851CE220A93C8510A9488516A9112290C608C610D007CE0D0A5C5CDB002273C60822AFD900ADCC094A90045C59D8006B",
+      "Meaning": "Small06 water vapor: sprite48/selector11, RNG fall velocity, sixty-update lifetime and odd-frame drawing."
+    },
+    {
+      "Address": 55693,
+      "Length": 117,
+      "Hex": "08C22038A51E29FF00E51C49FFFF1A851C801008C22018A51E29FF00651C851C800108C221A504651A8504E220A900241B10013A65068506C22038A507E51C8507E2209C0000241D1003CE0000A509ED00008509286B08C221A504651A8504E220241B3008A50669008506286BA50669FF8506286B",
+      "Meaning": "Native movement helpers: D9AF integrates XY without changing VY; D9E3 integrates X only."
+    },
+    {
+      "Address": 440244,
+      "Length": 20,
+      "Hex": "000006070000090800000A0C00000C1003FF0907",
+      "Meaning": "Ordinary animation-dependent and ground-flame collision half-extents."
+    },
+    {
+      "Address": 440889,
+      "Length": 4,
+      "Hex": "00041414",
+      "Meaning": "Charged aura collision box."
+    },
+    {
+      "Address": 438056,
+      "Length": 90,
+      "Hex": "030500012000000100018000800000010001003800000000000100000002000280010000000200020000000000000301070101020201010101010708090A0B0C0D0E2002FF10111213141516172002FF20202020203020202020",
+      "Meaning": "Base/additional charge costs and actor mapping."
+    },
+    {
+      "Address": 52094,
+      "Length": 92,
+      "Hex": "AD0B0AC50AF04120DACBA50AC916B0388D0B0AC900F00818693EA822078700A230AD0B0A186940A82200800120F3CB2221DF08A50A4AAABD56AF8D3F0A9C0D0A9C3B0AA9400C371FC230AD0B0A29FF0018690001A822118001E23060",
+      "Meaning": "Weapon selection10 requests projectile50/player110 palettes."
+    },
+    {
+      "Address": 34567,
+      "Length": 158,
+      "Hex": "C2200BA900005B2013872B6BC220B964968510A000A6A4C221B110890100D04A207687A5009D0305A5149D0105A5189D0505E220A51A9D0705A9809D00059024188A6908AAC221A5029D0305A51C9D0105A900809D0505E220A51A1A9D0705A9809D00058A6908AA90ADE23086A4608500C8C8B1108514C8C8B1108518C8C8B110851AC8A51865009012F010850249FFFF650085004A6514851C38601860",
+      "Meaning": "Graphics service: seven-byte count16/VRAM16/source24 records, odd-count terminator."
+    },
+    {
+      "Address": 431794,
+      "Length": 2,
+      "Hex": "0D98",
+      "Meaning": "Selection10 uses graphics program4E; pointer to06980D."
+    },
+    {
+      "Address": 432141,
+      "Length": 22,
+      "Hex": "4000806260FC2C40008063A0FC2CC000206400802BFF",
+      "Meaning": "Program4E uploads64 bytes2CFC60 to6280,64 bytes2CFCA0 to6380 and192 bytes2B8000 to6420. Steam48/11 tile32 is not established by these uploads alone."
+    }
+  ],
+  "Animations": [
+    {
+      "Selector": 0,
+      "Address": 3128306,
+      "Entries": [
+        "AgAB",
+        "AgEC",
+        "AgAA",
+        "A4IC"
+      ],
+      "Loop": 0
+    }
+  ],
+  "Fragments": [],
+  "Images": [
+    {
+      "Number": 0,
+      "Assembly": {
+        "Index": 0,
+        "Address": 961603,
+        "Parts": [
+          {
+            "X": 17,
+            "Y": 1,
+            "Tile": 53,
+            "Flags": 0,
+            "Size": 8
+          },
+          {
+            "X": 17,
+            "Y": 9,
+            "Tile": 68,
+            "Flags": 0,
+            "Size": 8
+          },
+          {
+            "X": 17,
+            "Y": -7,
+            "Tile": 52,
+            "Flags": 0,
+            "Size": 8
+          },
+          {
+            "X": 1,
+            "Y": 1,
+            "Tile": 50,
+            "Flags": 32,
+            "Size": 16
+          },
+          {
+            "X": -15,
+            "Y": 1,
+            "Tile": 48,
+            "Flags": 32,
+            "Size": 16
+          },
+          {
+            "X": -31,
+            "Y": 1,
+            "Tile": 46,
+            "Flags": 32,
+            "Size": 16
+          },
+          {
+            "X": 1,
+            "Y": -15,
+            "Tile": 44,
+            "Flags": 32,
+            "Size": 16
+          },
+          {
+            "X": -15,
+            "Y": -15,
+            "Tile": 42,
+            "Flags": 32,
+            "Size": 16
+          },
+          {
+            "X": -31,
+            "Y": -15,
+            "Tile": 40,
+            "Flags": 32,
+            "Size": 16
+          }
+        ]
+      },
+      "InheritedImage": null,
+      "Uploads": [
+        {
+          "Address": 369072,
+          "Source": 2853024,
+          "ByteCount": 448,
+          "DestinationWord": 25216,
+          "Sha256": "128D33B17CB35C4898EF1AA1C41006DBA7538B95BDE2A4D9C6AF942714FCEDE4"
+        },
+        {
+          "Address": 369078,
+          "Source": 2853472,
+          "ByteCount": 416,
+          "DestinationWord": 25472,
+          "Sha256": "44C2CCAEC624D7CC392635AB1D8562885FD44AF04B8A1596F57168F873AC9586"
+        }
+      ]
+    },
+    {
+      "Number": 1,
+      "Assembly": {
+        "Index": 1,
+        "Address": 961640,
+        "Parts": [
+          {
+            "X": 17,
+            "Y": 9,
+            "Tile": 45,
+            "Flags": 0,
+            "Size": 8
+          },
+          {
+            "X": 17,
+            "Y": 1,
+            "Tile": 40,
+            "Flags": 0,
+            "Size": 8
+          },
+          {
+            "X": 6,
+            "Y": 17,
+            "Tile": 63,
+            "Flags": 0,
+            "Size": 8
+          },
+          {
+            "X": -2,
+            "Y": 17,
+            "Tile": 62,
+            "Flags": 0,
+            "Size": 8
+          },
+          {
+            "X": -10,
+            "Y": 17,
+            "Tile": 47,
+            "Flags": 0,
+            "Size": 8
+          },
+          {
+            "X": -18,
+            "Y": 17,
+            "Tile": 46,
+            "Flags": 0,
+            "Size": 8
+          },
+          {
+            "X": -15,
+            "Y": -15,
+            "Tile": 42,
+            "Flags": 32,
+            "Size": 16
+          },
+          {
+            "X": 1,
+            "Y": 1,
+            "Tile": 52,
+            "Flags": 32,
+            "Size": 16
+          },
+          {
+            "X": -15,
+            "Y": 1,
+            "Tile": 50,
+            "Flags": 32,
+            "Size": 16
+          },
+          {
+            "X": -31,
+            "Y": 1,
+            "Tile": 48,
+            "Flags": 32,
+            "Size": 16
+          },
+          {
+            "X": 9,
+            "Y": -7,
+            "Tile": 61,
+            "Flags": 0,
+            "Size": 8
+          },
+          {
+            "X": 1,
+            "Y": -7,
+            "Tile": 60,
+            "Flags": 0,
+            "Size": 8
+          },
+          {
+            "X": 1,
+            "Y": -15,
+            "Tile": 44,
+            "Flags": 0,
+            "Size": 8
+          },
+          {
+            "X": -23,
+            "Y": -7,
+            "Tile": 57,
+            "Flags": 0,
+            "Size": 8
+          },
+          {
+            "X": -23,
+            "Y": -15,
+            "Tile": 41,
+            "Flags": 0,
+            "Size": 8
+          },
+          {
+            "X": -31,
+            "Y": -7,
+            "Tile": 56,
+            "Flags": 0,
+            "Size": 8
+          }
+        ]
+      },
+      "InheritedImage": null,
+      "Uploads": [
+        {
+          "Address": 369084,
+          "Source": 2853888,
+          "ByteCount": 448,
+          "DestinationWord": 25216,
+          "Sha256": "59255346590D3DF4926BBC837423CF7D01E622F85DC4939E75A2D50008DD4732"
+        },
+        {
+          "Address": 369090,
+          "Source": 2854336,
+          "ByteCount": 448,
+          "DestinationWord": 25472,
+          "Sha256": "7E48DCE9C3BD06A8B5ED45585F02B3623D8245E0489D7D197487E7E69E03FF69"
+        }
+      ]
+    },
+    {
+      "Number": 2,
+      "Assembly": {
+        "Index": 2,
+        "Address": 961705,
+        "Parts": [
+          {
+            "X": -64,
+            "Y": -64,
+            "Tile": 40,
+            "Flags": 0,
+            "Size": 8
+          }
+        ]
+      },
+      "InheritedImage": null,
+      "Uploads": [
+        {
+          "Address": 369072,
+          "Source": 2853024,
+          "ByteCount": 448,
+          "DestinationWord": 25216,
+          "Sha256": "128D33B17CB35C4898EF1AA1C41006DBA7538B95BDE2A4D9C6AF942714FCEDE4"
+        },
+        {
+          "Address": 369078,
+          "Source": 2853472,
+          "ByteCount": 416,
+          "DestinationWord": 25472,
+          "Sha256": "44C2CCAEC624D7CC392635AB1D8562885FD44AF04B8A1596F57168F873AC9586"
+        }
+      ]
+    }
+  ],
+  "Palettes": [
+    {
+      "Role": "Projectile",
+      "Resource": 80,
+      "Descriptor": 427072,
+      "Address": 8762208,
+      "CgramColorIndex": 176,
+      "Hex": "8A29FF7FDE23DE02DC01FA001600100048304D40F04CFC085F5518633146630C"
+    },
+    {
+      "Role": "Player",
+      "Resource": 272,
+      "Descriptor": 427461,
+      "Address": 8768640,
+      "CgramColorIndex": 144,
+      "Hex": "D0358E049D231E09987FCF7A4566DF10B70C5204DF4297251011DE7B734E630C"
+    },
+    {
+      "Role": "Charge1",
+      "Resource": 40,
+      "Descriptor": 426971,
+      "Address": 8761632,
+      "CgramColorIndex": 144,
+      "Hex": "0D4AA514A514A514A514A514A514A514A514A514A514A514A514A514A514A514"
+    },
+    {
+      "Role": "Charge2",
+      "Resource": 42,
+      "Descriptor": 426976,
+      "Address": 8761664,
+      "CgramColorIndex": 144,
+      "Hex": "0D4AAF089D23DE087E3F7A26760D1F027709D010DF42972510111E2BB319630C"
+    }
+  ],
+  "Scope": "Source controller, native animation/OAM and self-contained raw DMA. Small06 steam residency and original-game frame parity are separate investigations."
+}

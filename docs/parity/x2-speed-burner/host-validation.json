@@ -1,0 +1,44 @@
+{
+  "schema": 1,
+  "kind": "XSharp hosted validation; not original-game parity",
+  "ordinary": {
+    "speedBurner": true,
+    "ordinaryContact": true,
+    "groundFlames": true,
+    "charged": true,
+    "correctAuraSheet": true,
+    "finiteMovement": true,
+    "saveUpdates": 80,
+    "bk2Updates": 80,
+    "noLateAssets": true,
+    "muted": true,
+    "noRom": true
+  },
+  "originalObjectSlots": {
+    "speedBurner": true,
+    "ordinaryContact": true,
+    "groundFlames": true,
+    "charged": true,
+    "correctAuraSheet": true,
+    "finiteMovement": true,
+    "saveUpdates": 80,
+    "bk2Updates": 80,
+    "noLateAssets": true,
+    "muted": true,
+    "noRom": true
+  },
+  "binaries": [
+    {
+      "path": "XSharp/bin/Debug/net9.0/XSharp.dll",
+      "sha256": "3D62165D881CEA780608351BA7B321B6927C01FBC9F7193CCF05644D546B6C76"
+    },
+    {
+      "path": "XSharpDemo/bin/Debug/net9.0-windows7.0/XSharp.dll",
+      "sha256": "3D62165D881CEA780608351BA7B321B6927C01FBC9F7193CCF05644D546B6C76"
+    },
+    {
+      "path": "XSharp.LevelSandbox/bin/Debug/net9.0-windows7.0/XSharp.dll",
+      "sha256": "3D62165D881CEA780608351BA7B321B6927C01FBC9F7193CCF05644D546B6C76"
+    }
+  ]
+}

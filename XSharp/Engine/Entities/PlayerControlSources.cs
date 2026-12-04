@@ -34,7 +34,7 @@ public partial class Player
         sceneControlPose = frame.Pose;
         Velocity = frame.Velocity;
         LastVelocity = previous;
-        SetState(frame.Pose, 0);
+        SetState(frame.Pose, frame.AnimationStart);
         return true;
     }
 

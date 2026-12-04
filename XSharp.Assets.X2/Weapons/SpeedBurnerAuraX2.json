@@ -1,0 +1,181 @@
+{
+  "Schema": 1,
+  "Game": "X2",
+  "RomSha1": "637079014421563283CDED6AEAA0604597B2E33C",
+  "SpriteAssembly": 38,
+  "Palette": [
+    [
+      80,
+      96,
+      80,
+      0
+    ],
+    [
+      248,
+      248,
+      248,
+      255
+    ],
+    [
+      240,
+      240,
+      64,
+      255
+    ],
+    [
+      240,
+      176,
+      0,
+      255
+    ],
+    [
+      224,
+      112,
+      0,
+      255
+    ],
+    [
+      208,
+      56,
+      0,
+      255
+    ],
+    [
+      176,
+      0,
+      0,
+      255
+    ],
+    [
+      128,
+      0,
+      0,
+      255
+    ],
+    [
+      64,
+      16,
+      96,
+      255
+    ],
+    [
+      104,
+      16,
+      128,
+      255
+    ],
+    [
+      128,
+      56,
+      152,
+      255
+    ],
+    [
+      224,
+      56,
+      16,
+      255
+    ],
+    [
+      248,
+      80,
+      168,
+      255
+    ],
+    [
+      192,
+      192,
+      192,
+      255
+    ],
+    [
+      136,
+      136,
+      136,
+      255
+    ],
+    [
+      24,
+      24,
+      24,
+      255
+    ]
+  ],
+  "Frames": [
+    {
+      "Index": 0,
+      "Left": 0,
+      "Top": 0,
+      "Width": 56,
+      "Height": 32,
+      "Origin": [
+        31,
+        15
+      ],
+      "MissingTiles": []
+    },
+    {
+      "Index": 1,
+      "Left": 56,
+      "Top": 0,
+      "Width": 56,
+      "Height": 40,
+      "Origin": [
+        31,
+        15
+      ],
+      "MissingTiles": []
+    },
+    {
+      "Index": 2,
+      "Left": 112,
+      "Top": 0,
+      "Width": 8,
+      "Height": 8,
+      "Origin": [
+        64,
+        64
+      ],
+      "MissingTiles": []
+    }
+  ],
+  "Source": {
+    "DmaTable": 369066,
+    "Palettes": [
+      {
+        "Role": "Projectile",
+        "Resource": 80,
+        "Descriptor": 427072,
+        "Address": 8762208,
+        "CgramColorIndex": 176,
+        "Hex": "8A29FF7FDE23DE02DC01FA001600100048304D40F04CFC085F5518633146630C"
+      },
+      {
+        "Role": "Player",
+        "Resource": 272,
+        "Descriptor": 427461,
+        "Address": 8768640,
+        "CgramColorIndex": 144,
+        "Hex": "D0358E049D231E09987FCF7A4566DF10B70C5204DF4297251011DE7B734E630C"
+      },
+      {
+        "Role": "Charge1",
+        "Resource": 40,
+        "Descriptor": 426971,
+        "Address": 8761632,
+        "CgramColorIndex": 144,
+        "Hex": "0D4AA514A514A514A514A514A514A514A514A514A514A514A514A514A514A514"
+      },
+      {
+        "Role": "Charge2",
+        "Resource": 42,
+        "Descriptor": 426976,
+        "Address": 8761664,
+        "CgramColorIndex": 144,
+        "Hex": "0D4AAF089D23DE087E3F7A26760D1F027709D010DF42972510111E2BB319630C"
+      }
+    ],
+    "Geometry": "Original unmirrored OAM; native facing-right bit40 mirrors horizontally."
+  },
+  "PngSha256": "9C1C39B089B62C4960E00693CA759BB1591A4B7FD9315FBF7EDF1927BDEEEB08"
+}

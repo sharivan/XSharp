@@ -6,6 +6,30 @@
       "game": "X2",
       "romSha1": "637079014421563283CDED6AEAA0604597B2E33C",
       "context": "Common",
+      "command": 58,
+      "name": "Speed Burner Dash",
+      "calls": [
+        {
+          "address": "08AC8E",
+          "target": "008549",
+          "spanStart": "08AC7E",
+          "bytes": "A603D026E603A9FF851D64646475A93A22498500207CB9A9",
+          "sha256": "2DD27735A267A185B27DB388AB8AF46B9787A05D3F3726E4C6F6B0FD8A4FEC88"
+        },
+        {
+          "address": "08AD0D",
+          "target": "008549",
+          "spanStart": "08ACFD",
+          "bytes": "A603D026E603A9FF851D64646475A93A22498500207CB9A9",
+          "sha256": "2DD27735A267A185B27DB388AB8AF46B9787A05D3F3726E4C6F6B0FD8A4FEC88"
+        }
+      ],
+      "evidenceNotes": "Ground player5C and airborne5E initialization request the same native charged dash cue."
+    },
+    {
+      "game": "X2",
+      "romSha1": "637079014421563283CDED6AEAA0604597B2E33C",
+      "context": "Common",
       "command": 70,
       "name": "Strike Chain Launch",
       "calls": [
@@ -719,7 +743,7 @@
       "romSha1": "637079014421563283CDED6AEAA0604597B2E33C",
       "context": "Common",
       "command": 57,
-      "name": "Morgun Flame Shot",
+      "name": "Flame Burst",
       "calls": [
         {
           "address": "02BB83",
@@ -727,8 +751,16 @@
           "spanStart": "02BB73",
           "bytes": "042290C608A9048503608901F057A939221E8500221CDB00",
           "sha256": "3FFB31F450CC7EC8C0E8DDBE2C88A54F8C2CD881BFAF4DD1804151020A43B478"
+        },
+        {
+          "address": "02AE43",
+          "target": "008549",
+          "spanStart": "02AE33",
+          "bytes": "31E220642A2018B0F004A9398002A93822498500A9062290",
+          "sha256": "89127B1A550D975A5F7B8B971228D9986F34C1F0A111255504EBD4CB536DDE3B"
         }
-      ]
+      ],
+      "evidenceNotes": "Morgun flame shot and submerged Speed Burner initialization share command39."
     },
     {
       "game": "X2",
@@ -1014,7 +1046,7 @@
       "romSha1": "637079014421563283CDED6AEAA0604597B2E33C",
       "context": "Common",
       "command": 56,
-      "name": "Gas Pipe Flame Pulse",
+      "name": "Flame Launch",
       "calls": [
         {
           "address": "02CC7D",
@@ -1022,8 +1054,16 @@
           "spanStart": "02CC6D",
           "bytes": "2FA9028501640260A50F297FF008A938221E8500640F60A6",
           "sha256": "A593DC49EF7B6CD1B549845054C302815A90977479F4E31A2CE8786B91F86FAE"
+        },
+        {
+          "address": "02AE43",
+          "target": "008549",
+          "spanStart": "02AE33",
+          "bytes": "31E220642A2018B0F004A9398002A93822498500A9062290",
+          "sha256": "89127B1A550D975A5F7B8B971228D9986F34C1F0A111255504EBD4CB536DDE3B"
         }
-      ]
+      ],
+      "evidenceNotes": "Gas Pipe pulse and ordinary dry Speed Burner initialization share command38."
     },
     {
       "game": "X1",

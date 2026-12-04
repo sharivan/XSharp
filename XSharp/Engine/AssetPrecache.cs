@@ -73,6 +73,7 @@ public abstract partial class BaseEngine
         PrepareNativeArmorWeapons();
         PrepareNativeSpinWheel();
         PrepareNativeStrikeChain();
+        PrepareNativeSpeedBurner();
         PrecacheEntityAssets<XSharp.Engine.Entities.Weapons.X1ArmBusterWeapon>();
         PrecacheEntityAssets<XSharp.Engine.Entities.Effects.X3BusterTrailEffect>();
         // Console equipment changes can grant these arms after loading. Prepare their

@@ -19,7 +19,14 @@ resource debits and sounds. Both muted hosted allocation modes pass including
 full-state/BK2 continuation and no late asset loads. The full suite passes6,556
 tests with34 existing skips; the final42 focused controller/energy cases pass.
 See [the retained sources and validation boundary](../parity/x2-strike-chain/README.md).
-Speed Burner is next in the requested weapon order. Original-game full movie
+Speed Burner's ordinary/charged controllers are now implemented on the weapon
+branch. Both muted hosted allocation modes passed enemy/terrain contact,
+charged animation,80-update full-state/BK2 continuation and no late assets.
+The portable controller exposes native steam/trail requests, but the small06
+runtime sprite and its shared VRAM residency remain pending, alongside complete
+native recovery and waterline adapters. See
+[the source receipts and exact limits](../parity/x2-speed-burner/README.md).
+Crystal Hunter follows Speed Burner in the requested order. Original-game full movie
 parity, exact terrain probes/gun pose bindings and other broader goal items
 remain open; this milestone does not complete or pause that goal.
 

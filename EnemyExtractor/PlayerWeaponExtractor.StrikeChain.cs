@@ -69,7 +69,8 @@ public static partial class PlayerWeaponExtractor
     }
 
     private static CapsuleWaitArtExporter.Pose ReadWeaponPose(RomImage rom,string weapon,int image)
-        => weapon==StrikeChainId ? ReadChainPose(rom,image) : ReadPose(rom,image);
+        => weapon==StrikeChainId ? ReadChainPose(rom,image) : weapon is SpeedBurnerId or ChargedSpeedBurnerId ?
+            ReadSpeedBurnerPose(rom,weapon==ChargedSpeedBurnerId,image) : ReadPose(rom,image);
 
     private static CapsuleWaitArtExporter.Pose ReadChainPose(RomImage rom,int image)
     {

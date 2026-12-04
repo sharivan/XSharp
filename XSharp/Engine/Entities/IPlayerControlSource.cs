@@ -15,5 +15,7 @@ public interface IPlayerControlSource
 /// Velocity and Pose after collision, unless damage/death interrupts control.
 /// Landing events/hazards remain active, but the controller owns landing pose
 /// and sound. ResetMovement clears ordinary jump/dash preparation on entry.</summary>
+/// <param name="AnimationStart">Zero restarts the pose; minus one retains the
+/// player's animation clock for a continuing action.</param>
 public readonly record struct PlayerControlFrame(Vector Velocity, Vector Motion,
-    PlayerState Pose, bool ResetMovement = false);
+    PlayerState Pose, bool ResetMovement = false, int AnimationStart = 0);

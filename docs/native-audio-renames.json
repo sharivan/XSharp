@@ -887,9 +887,9 @@
     {
       "game": "X2",
       "originalFile": "X2/Sfx/Clips/6b6951556d1669a0a95f95e98c0e3420c5bc717c6caf23a60ad474e7c78b11c3.flac",
-      "renamedFile": "X2/Sfx/Clips/x2-38-gas-pipe-flame-pulse.flac",
+      "renamedFile": "X2/Sfx/Clips/x2-38-flame-launch.flac",
       "originalManifest": "X2/Sfx/Clips/6b6951556d1669a0a95f95e98c0e3420c5bc717c6caf23a60ad474e7c78b11c3.flac.clip.json",
-      "renamedManifest": "X2/Sfx/Clips/x2-38-gas-pipe-flame-pulse.flac.clip.json",
+      "renamedManifest": "X2/Sfx/Clips/x2-38-flame-launch.flac.clip.json",
       "sha256": "B11D2F5E57EE0843DE8E68CD29613589BAFE837599AE1A630D634025D9B6F923",
       "pcmSha256": "6EB0DBDF0D9B360EB95881CFB977BA6393015A5EFB3B2ADD5064ED34DAC70F4C",
       "deduplicationKey": "6b6951556d1669a0a95f95e98c0e3420c5bc717c6caf23a60ad474e7c78b11c3"
@@ -897,12 +897,22 @@
     {
       "game": "X2",
       "originalFile": "X2/Sfx/Clips/c2d46aad5e6fe902ae631daa7055dd696b97e5e8360c13e2265e60e487c95f91.flac",
-      "renamedFile": "X2/Sfx/Clips/x2-39-morgun-flame-shot.flac",
+      "renamedFile": "X2/Sfx/Clips/x2-39-flame-burst.flac",
       "originalManifest": "X2/Sfx/Clips/c2d46aad5e6fe902ae631daa7055dd696b97e5e8360c13e2265e60e487c95f91.flac.clip.json",
-      "renamedManifest": "X2/Sfx/Clips/x2-39-morgun-flame-shot.flac.clip.json",
+      "renamedManifest": "X2/Sfx/Clips/x2-39-flame-burst.flac.clip.json",
       "sha256": "8C1DEA2FAB20435DF93FC4DC5B839347D7CF54239391CBBC150262E4A8674AE7",
       "pcmSha256": "3067292212B27DE9482E09FC5E9E7D6DF48DCA08C12D7ADC1ACE2C92EC2D4D40",
       "deduplicationKey": "c2d46aad5e6fe902ae631daa7055dd696b97e5e8360c13e2265e60e487c95f91"
+    },
+    {
+      "game": "X2",
+      "originalFile": "X2/Sfx/Clips/0af8e4ad27903a8a00617ef938ac74f2c75b36d51331720587ae1260cc1186bf.flac",
+      "renamedFile": "X2/Sfx/Clips/x2-3A-speed-burner-dash.flac",
+      "originalManifest": "X2/Sfx/Clips/0af8e4ad27903a8a00617ef938ac74f2c75b36d51331720587ae1260cc1186bf.flac.clip.json",
+      "renamedManifest": "X2/Sfx/Clips/x2-3A-speed-burner-dash.flac.clip.json",
+      "sha256": "6D9E7683486EE5971CF1D9623AB8F2326D3E5338DF4793DE5F914D336C877F23",
+      "pcmSha256": "53E157FB47C15147CBA872D9B55B79295C463193603DE149DC8D0CEF286E7A8B",
+      "deduplicationKey": "0af8e4ad27903a8a00617ef938ac74f2c75b36d51331720587ae1260cc1186bf"
     },
     {
       "game": "X2",

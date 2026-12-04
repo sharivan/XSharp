@@ -100,8 +100,9 @@ Another format, encoder or quality may change original cache filenames; game/con
 | X2 | `78dadb775bd19758d3586aa4aed96bc1ed14fe1a405a12903c42c574d9bc6487.flac` | `x2-32-old-robot-landing.flac` |
 | X2 | `8247648d81a81281b14617b13cd03ab2e7802e2c6ce4f7d6fdb730d7273b8f19.flac` | `x2-33-blecker-landing-impact.flac` |
 | X2 | `dfcd1ff69dfe1b3f949c5617192bcef12dcac025a8a6dd7b6d1b6a9438b585e8.flac` | `x2-34-ride-armor-punch-impact.flac` |
-| X2 | `6b6951556d1669a0a95f95e98c0e3420c5bc717c6caf23a60ad474e7c78b11c3.flac` | `x2-38-gas-pipe-flame-pulse.flac` |
-| X2 | `c2d46aad5e6fe902ae631daa7055dd696b97e5e8360c13e2265e60e487c95f91.flac` | `x2-39-morgun-flame-shot.flac` |
+| X2 | `6b6951556d1669a0a95f95e98c0e3420c5bc717c6caf23a60ad474e7c78b11c3.flac` | `x2-38-flame-launch.flac` |
+| X2 | `c2d46aad5e6fe902ae631daa7055dd696b97e5e8360c13e2265e60e487c95f91.flac` | `x2-39-flame-burst.flac` |
+| X2 | `0af8e4ad27903a8a00617ef938ac74f2c75b36d51331720587ae1260cc1186bf.flac` | `x2-3A-speed-burner-dash.flac` |
 | X2 | `4f2e65f2ef67935ac3249b3aff46b53f79f9d8ba262569f6d7836e74eb5e5235.flac` | `x2-3B-disk-boy-disk-throw.flac` |
 | X2 | `8a2f3e123b8f67d458539e6d4fbf65b8562c6142676ad1a475218d6ac3a2fc80.flac` | `x2-3E-disk-boy-shield-break.flac` |
 | X2 | `d24d985238c8468c1b1b9fa305528ea162cd63210da2aba2f1f68821da79e661.flac` | `x2-41-hanged-reploid-projectile-impact.flac` |
@@ -151,4 +152,4 @@ Another format, encoder or quality may change original cache filenames; game/con
 | X3 | `f6289acf865f9556b1ac9d519ba9f077e438e6daa520299d0dc0044adde71f00.flac` | `x3-5A-stage-exit-unavailable.flac` |
 | X3 | `38a8cd9738337c2609c8af1d35200b031020b65c84b545a65df0f66111a9fcd6.flac` | `x3-5B-dr-light-capsule-theme.flac` |
 
-Current inventory: 138 renamed audio files and 138 renamed individual manifests.
+Current inventory: 139 renamed audio files and 139 renamed individual manifests.
