@@ -1,5 +1,9 @@
 # Active armor investigation and requested follow-ups
 
+Future graphics architecture: provide a universal shader language translated to
+each supported graphics API. See [the recorded requirement and boundaries](shader-portability.md).
+This does not replace the active weapon/armor work or claim a shader compiler exists.
+
 Weapon implementation priorities were updated on2026-12-04: start with X2
 Spin Wheel, Strike Chain, Speed Burner and Crystal Hunter, then the requested
 X3/X1 weapons in [player-weapons.md](player-weapons.md). Electric Spark research
