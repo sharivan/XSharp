@@ -17,7 +17,10 @@ public abstract partial class BaseEngine
 {
     private Stage liveStage;
     internal bool IsInterfaceEntity(XSharp.Engine.Entities.Entity entity) => liveStage?.IsInterfaceEntity(entity) ?? entity is MenuHUD;
-    internal bool CanUpdateGameplayEntity(XSharp.Engine.Entities.Entity entity) => !IsInterfaceEntity(entity) && liveStage?.WasEntityUpdated(entity) != true;
+    internal bool CanUpdateGameplayEntity(XSharp.Engine.Entities.Entity entity) => !IsInterfaceEntity(entity) &&
+        liveStage?.WasEntityUpdated(entity) != true &&
+        entity is not XSharp.Engine.Entities.Enemies.Enemy { IsCrystallized: true } &&
+        entity is not XSharp.Engine.Entities.IEntityUpdateOwner { UpdateOwner: XSharp.Engine.Entities.Enemies.Enemy { IsCrystallized: true } };
     internal long EntityLifecycleFrame(XSharp.Engine.Entities.Entity entity) => liveStage?.EntityFrame(entity) ?? FrameCounter;
     internal XSharp.Math.Fixed.Geometry.Vector HUDScreenOrigin(HUD hud) => IsInterfaceEntity(hud) ? XSharp.Math.Fixed.Geometry.Vector.NULL_VECTOR : Camera?.LeftTop ?? XSharp.Math.Fixed.Geometry.Vector.NULL_VECTOR;
     internal MenuLayout EntityLayout(XSharp.Engine.Entities.Entity entity) => liveStage?.EntityLayout(entity);

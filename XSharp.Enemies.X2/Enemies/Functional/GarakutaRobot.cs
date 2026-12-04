@@ -20,6 +20,7 @@ public sealed class GarakutaRobot : ContentEnemy
     } = new(typeof(GarakutaRobot), new(EnemyMotion.Stationary, EnemyAttack.None,
         EnemyDefense.Normal, Health: 6, Damage: 1, Speed: 0.5, Range: 160, Period: 64, Active: 75, JumpSpeed: 0, ShotSpeed: 2), nativeAnimation: true);
     public override EnemyDefinition Definition => Data;
+    public override bool ReflectCrystalHunter => true; // Native rows3/2 both use response80.
     public override bool UsesGenericController => false;
     [Precache]
     internal static void Precache()

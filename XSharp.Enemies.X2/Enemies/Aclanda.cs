@@ -14,6 +14,8 @@ public readonly record struct AclandaOriginalState(byte Part, byte Routine, byte
 /// <summary>X2 event 5B, with separately damageable body and head sharing the translated attack protocol.</summary>
 public sealed class Aclanda : Enemy, IX2PlacedEnemy
 {
+    // Body initialization $29:AEAB selects row3, Crystal Hunter response80.
+    public override bool ReflectCrystalHunter => true;
     private static readonly Color[] PaletteColors =
     [
         Color.Transparent, new(248,184,0,255), new(216,112,0,255), new(168,64,0,255),

@@ -2176,6 +2176,9 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
         AdvanceHUDLayouts(keys);
         if (Stage.Gameplay is { Active: false } or { UpdatesEnabled: false }) return false;
         if (Stage.Gameplay is { ReceivesInput: false }) keys = Keys.NONE;
+        // Intentional charged Crystal Hunter timing precedes the native gameplay
+        // RNG and dispatch. Video/input/menu clocks keep running on skipped updates.
+        if (!Freezing && !FreezingSprites && Player?.Freezed != true && !AdmitCrystalHunterGameplay()) return false;
         RNG.NextValue();
 
         if (Player != null)
@@ -2634,6 +2637,7 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
 
     public void LoadLevel(ushort level, ushort checkpoint = 0)
     {
+        InvalidateCrystalHunterCaptures();
         customLevel?.ValidateCheckpoint(checkpoint);
         if (CurrentLevelPackage != null && customLevel != null)
         {
@@ -3545,6 +3549,7 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
 
     public void Deserialize(BinaryReader reader)
     {
+        InvalidateCrystalHunterCaptures();
         if (Demo.Active && !Demo.RestoringState)
             throw new InvalidOperationException("Stop the active demo before loading a state.");
         levelOutputSystem?.Unbind();

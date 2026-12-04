@@ -6,8 +6,9 @@ using XSharp.Math.Fixed.Geometry;
 namespace XSharp.Enemies.X2;
 
 /// <summary>Native active-body state, kept separate from the actor's existing saved field layout.</summary>
-internal sealed class CannonDriverControl : Entity, ICannonDriverProjectileOwner
+internal sealed class CannonDriverControl : Entity, ICannonDriverProjectileOwner, IEntityUpdateOwner
 {
+    public Entity UpdateOwner => Body?.Target;
     internal EntityReference<CannonDriver> Body { get; private set; } = null!;
     internal CannonDriverBodyMotion Motion { get; private set; } = null!;
     internal CannonDriverDeathMotion? Death

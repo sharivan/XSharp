@@ -19,6 +19,7 @@ public sealed class CannonDriver : ContentEnemy
 {
     public static EnemyDefinition Data { get; } = new(typeof(CannonDriver), new(EnemyMotion.Stationary, EnemyAttack.None, EnemyDefense.Normal, Health: 10, Damage: 2, Speed: 0), nativeAnimation: true);
     public override EnemyDefinition Definition => Data;
+    public override bool ReflectCrystalHunter => true; // $06:F4CF, row3 column07 =80.
     public override bool UsesGenericController => Subtype is not (1 or 2);
     [NotSerializable] private CannonDriverControl? control;
     [NotSerializable] private bool checkingWeapons;

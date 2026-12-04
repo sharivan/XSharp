@@ -1,0 +1,244 @@
+; Recovered 65C816 code. Review M/X assumptions and indirect tables in logic.json.
+; Raw bytes and exact ROM file offsets are retained for every decoded variant.
+L_00DB67_M8X8: REP #$20         ; C2 20 @ file $005B67
+L_00DB69_M16X8: STZ $00          ; 64 00 @ file $005B69
+L_00DB6B_M16X8: STZ $02          ; 64 02 @ file $005B6B
+L_00DB6D_M16X8: STZ $0E          ; 64 0E @ file $005B6D
+L_00DB6F_M16X8: STZ $2C          ; 64 2C @ file $005B6F
+L_00DB71_M16X8: SEP #$20         ; E2 20 @ file $005B71
+L_00DB73_M8X8: RTL              ; 6B @ file $005B73
+L_019CCF_M8X8: LDA $1F36        ; AD 36 1F @ file $009CCF
+L_019CD2_M8X8: BEQ $019CDB      ; F0 07 @ file $009CD2
+L_019CD4_M8X8: STZ $1F32        ; 9C 32 1F @ file $009CD4
+L_019CD7_M8X8: JML $00DB67      ; 5C 67 DB 00 @ file $009CD7
+L_019CDB_M8X8: LDX $01          ; A6 01 @ file $009CDB
+L_019CDD_M8X8: JMP ($9CE0,X)    ; 7C E0 9C @ file $009CDD
+L_019CEE_M8X8: LDA #$80         ; A9 80 @ file $009CEE
+L_019CF0_M8X8: TSB $00          ; 04 00 @ file $009CF0
+L_019CF2_M8X8: STZ $28          ; 64 28 @ file $009CF2
+L_019CF4_M8X8: STZ $0E          ; 64 0E @ file $009CF4
+L_019CF6_M8X8: LDA #$06         ; A9 06 @ file $009CF6
+L_019CF8_M8X8: STA $01          ; 85 01 @ file $009CF8
+L_019CFA_M8X8: STA $30          ; 85 30 @ file $009CFA
+L_019CFC_M8X8: RTL              ; 6B @ file $009CFC
+L_019CFD_M8X8: LDA #$02         ; A9 02 @ file $009CFD
+L_019CFF_M8X8: STA $01          ; 85 01 @ file $009CFF
+L_019D01_M8X8: STA $1F4F        ; 8D 4F 1F @ file $009D01
+L_019D04_M8X8: JSR $9F18        ; 20 18 9F @ file $009D04
+L_019D07_M8X8: BNE $019D2C      ; D0 23 @ file $009D07
+L_019D09_M8X8: INC $1F45        ; EE 45 1F @ file $009D09
+L_019D0C_M8X8: INC $0A55        ; EE 55 0A @ file $009D0C
+L_019D0F_M8X8: DEC $0A0D        ; CE 0D 0A @ file $009D0F
+L_019D12_M8X8: LDA #$40         ; A9 40 @ file $009D12
+L_019D14_M8X8: TSB $0A7D        ; 0C 7D 0A @ file $009D14
+L_019D17_M8X8: REP #$30         ; C2 30 @ file $009D17
+L_019D19_M16X16: JSL $08DC64      ; 22 64 DC 08 @ file $009D19
+L_019D1D_M16X16: LDA #$0101       ; A9 01 01 @ file $009D1D
+L_019D20_M16X16: STA $1F25        ; 8D 25 1F @ file $009D20
+L_019D23_M16X16: STA $1F27        ; 8D 27 1F @ file $009D23
+L_019D26_M16X16: STA $1F29        ; 8D 29 1F @ file $009D26
+L_019D29_M16X16: STA $1F2A        ; 8D 2A 1F @ file $009D29
+L_019D2C_M16X16: REP #$30         ; C2 30 @ file $009D2C
+L_019D2C_M8X8: REP #$30         ; C2 30 @ file $009D2C
+L_019D2E_M16X16: PHB              ; 8B @ file $009D2E
+L_019D2F_M16X16: LDX #$B7D2       ; A2 D2 B7 @ file $009D2F
+L_019D32_M16X16: LDY #$08D1       ; A0 D1 08 @ file $009D32
+L_019D35_M16X16: LDA #$0006       ; A9 06 00 @ file $009D35
+L_019D38_M16X16: MVN $0600        ; 54 00 06 @ file $009D38
+L_019D3B_M16X16: PLB              ; AB @ file $009D3B
+L_019D3C_M16X16: JSR $9F02        ; 20 02 9F @ file $009D3C
+L_019D3F_M16X16: LDA #$0010       ; A9 10 00 @ file $009D3F
+L_019D42_M16X16: STA $37          ; 85 37 @ file $009D42
+L_019D44_M16X16: LDA #$0020       ; A9 20 00 @ file $009D44
+L_019D47_M16X16: STA $3A          ; 85 3A @ file $009D47
+L_019D49_M16X16: SEP #$30         ; E2 30 @ file $009D49
+L_019D4B_M8X8: LDA #$B4         ; A9 B4 @ file $009D4B
+L_019D4D_M8X8: STA $3C          ; 85 3C @ file $009D4D
+L_019D4F_M8X8: REP #$30         ; C2 30 @ file $009D4F
+L_019D51_M16X16: LDA $39          ; A5 39 @ file $009D51
+L_019D53_M16X16: LSR A            ; 4A @ file $009D53
+L_019D54_M16X16: BCS $019DA2      ; B0 4C @ file $009D54
+L_019D56_M16X16: PHB              ; 8B @ file $009D56
+L_019D57_M16X16: LDX #$B7D9       ; A2 D9 B7 @ file $009D57
+L_019D5A_M16X16: LDY #$0952       ; A0 52 09 @ file $009D5A
+L_019D5D_M16X16: LDA #$0009       ; A9 09 00 @ file $009D5D
+L_019D60_M16X16: MVN $0600        ; 54 00 06 @ file $009D60
+L_019D63_M16X16: LDX #$C840       ; A2 40 C8 @ file $009D63
+L_019D66_M16X16: LDY #$C640       ; A0 40 C6 @ file $009D66
+L_019D69_M16X16: LDA #$01BF       ; A9 BF 01 @ file $009D69
+L_019D6C_M16X16: MVN $7F7F        ; 54 7F 7F @ file $009D6C
+L_019D6F_M16X16: LDX #$C644       ; A2 44 C6 @ file $009D6F
+L_019D72_M16X16: LDY #$C640       ; A0 40 C6 @ file $009D72
+L_019D75_M16X16: LDA #$00DB       ; A9 DB 00 @ file $009D75
+L_019D78_M16X16: MVN $7F7F        ; 54 7F 7F @ file $009D78
+L_019D7B_M16X16: LDX #$C7FA       ; A2 FA C7 @ file $009D7B
+L_019D7E_M16X16: LDY #$C7FE       ; A0 FE C7 @ file $009D7E
+L_019D81_M16X16: LDA #$00DB       ; A9 DB 00 @ file $009D81
+L_019D84_M16X16: MVP $7F7F        ; 44 7F 7F @ file $009D84
+L_019D87_M16X16: PLB              ; AB @ file $009D87
+L_019D88_M16X16: LDA $1E60        ; AD 60 1E @ file $009D88
+L_019D8B_M16X16: STA $7FC71C      ; 8F 1C C7 7F @ file $009D8B
+L_019D8F_M16X16: STA $7FC71E      ; 8F 1E C7 7F @ file $009D8F
+L_019D93_M16X16: STA $7FC720      ; 8F 20 C7 7F @ file $009D93
+L_019D97_M16X16: STA $7FC722      ; 8F 22 C7 7F @ file $009D97
+L_019D9B_M16X16: LDA #$C640       ; A9 40 C6 @ file $009D9B
+L_019D9E_M16X16: STA $11          ; 85 11 @ file $009D9E
+L_019DA0_M16X16: BRA $019DEC      ; 80 4A @ file $009DA0
+L_019DA2_M16X16: PHB              ; 8B @ file $009DA2
+L_019DA3_M16X16: LDX #$B7E3       ; A2 E3 B7 @ file $009DA3
+L_019DA6_M16X16: LDY #$0952       ; A0 52 09 @ file $009DA6
+L_019DA9_M16X16: LDA #$0009       ; A9 09 00 @ file $009DA9
+L_019DAC_M16X16: MVN $0600        ; 54 00 06 @ file $009DAC
+L_019DAF_M16X16: LDX #$C640       ; A2 40 C6 @ file $009DAF
+L_019DB2_M16X16: LDY #$C840       ; A0 40 C8 @ file $009DB2
+L_019DB5_M16X16: LDA #$01BF       ; A9 BF 01 @ file $009DB5
+L_019DB8_M16X16: MVN $7F7F        ; 54 7F 7F @ file $009DB8
+L_019DBB_M16X16: LDX #$C844       ; A2 44 C8 @ file $009DBB
+L_019DBE_M16X16: LDY #$C840       ; A0 40 C8 @ file $009DBE
+L_019DC1_M16X16: LDA #$00DB       ; A9 DB 00 @ file $009DC1
+L_019DC4_M16X16: MVN $7F7F        ; 54 7F 7F @ file $009DC4
+L_019DC7_M16X16: LDX #$C9FA       ; A2 FA C9 @ file $009DC7
+L_019DCA_M16X16: LDY #$C9FE       ; A0 FE C9 @ file $009DCA
+L_019DCD_M16X16: LDA #$00DB       ; A9 DB 00 @ file $009DCD
+L_019DD0_M16X16: MVP $7F7F        ; 44 7F 7F @ file $009DD0
+L_019DD3_M16X16: PLB              ; AB @ file $009DD3
+L_019DD4_M16X16: LDA $1E60        ; AD 60 1E @ file $009DD4
+L_019DD7_M16X16: STA $7FC91C      ; 8F 1C C9 7F @ file $009DD7
+L_019DDB_M16X16: STA $7FC91E      ; 8F 1E C9 7F @ file $009DDB
+L_019DDF_M16X16: STA $7FC920      ; 8F 20 C9 7F @ file $009DDF
+L_019DE3_M16X16: STA $7FC922      ; 8F 22 C9 7F @ file $009DE3
+L_019DE7_M16X16: LDA #$C840       ; A9 40 C8 @ file $009DE7
+L_019DEA_M16X16: STA $11          ; 85 11 @ file $009DEA
+L_019DEC_M16X16: DEC $3A          ; C6 3A @ file $009DEC
+L_019DEE_M16X16: BNE $019E67      ; D0 77 @ file $009DEE
+L_019DF0_M16X16: LDA #$0010       ; A9 10 00 @ file $009DF0
+L_019DF3_M16X16: STA $3A          ; 85 3A @ file $009DF3
+L_019DF5_M16X16: LDA $1E60        ; AD 60 1E @ file $009DF5
+L_019DF8_M16X16: STA $14          ; 85 14 @ file $009DF8
+L_019DFA_M16X16: PEA $067F        ; F4 7F 06 @ file $009DFA
+L_019DFD_M16X16: PLB              ; AB @ file $009DFD
+L_019DFE_M16X16: LDY #$00DE       ; A0 DE 00 @ file $009DFE
+L_019E01_M16X16: LDA ($11),Y      ; B1 11 @ file $009E01
+L_019E03_M16X16: SEC              ; 38 @ file $009E03
+L_019E04_M16X16: SBC $14          ; E5 14 @ file $009E04
+L_019E06_M16X16: BEQ $019E29      ; F0 21 @ file $009E06
+L_019E08_M16X16: CMP #$0004       ; C9 04 00 @ file $009E08
+L_019E0B_M16X16: BCC $019E0E      ; 90 01 @ file $009E0B
+L_019E0D_M16X16: DEC A            ; 3A @ file $009E0D
+L_019E0E_M16X16: INC A            ; 1A @ file $009E0E
+L_019E0F_M16X16: ASL A            ; 0A @ file $009E0F
+L_019E10_M16X16: TAX              ; AA @ file $009E10
+L_019E11_M16X16: LDA $06B7ED,X    ; BF ED B7 06 @ file $009E11
+L_019E15_M16X16: TAX              ; AA @ file $009E15
+L_019E16_M16X16: LDA $06B7ED,X    ; BF ED B7 06 @ file $009E16
+L_019E1A_M16X16: BEQ $019E29      ; F0 0D @ file $009E1A
+L_019E1C_M16X16: CLC              ; 18 @ file $009E1C
+L_019E1D_M16X16: ADC $14          ; 65 14 @ file $009E1D
+L_019E1F_M16X16: STA ($11),Y      ; 91 11 @ file $009E1F
+L_019E21_M16X16: DEY              ; 88 @ file $009E21
+L_019E22_M16X16: DEY              ; 88 @ file $009E22
+L_019E23_M16X16: BMI $019E2D      ; 30 08 @ file $009E23
+L_019E25_M16X16: INX              ; E8 @ file $009E25
+L_019E26_M16X16: INX              ; E8 @ file $009E26
+L_019E27_M16X16: BRA $019E16      ; 80 ED @ file $009E27
+L_019E29_M16X16: DEY              ; 88 @ file $009E29
+L_019E2A_M16X16: DEY              ; 88 @ file $009E2A
+L_019E2B_M16X16: BPL $019E01      ; 10 D4 @ file $009E2B
+L_019E2D_M16X16: LDY #$00E0       ; A0 E0 00 @ file $009E2D
+L_019E30_M16X16: LDA $14          ; A5 14 @ file $009E30
+L_019E32_M16X16: SEC              ; 38 @ file $009E32
+L_019E33_M16X16: SBC ($11),Y      ; F1 11 @ file $009E33
+L_019E35_M16X16: BEQ $019E5F      ; F0 28 @ file $009E35
+L_019E37_M16X16: CMP #$0004       ; C9 04 00 @ file $009E37
+L_019E3A_M16X16: BCC $019E3D      ; 90 01 @ file $009E3A
+L_019E3C_M16X16: DEC A            ; 3A @ file $009E3C
+L_019E3D_M16X16: INC A            ; 1A @ file $009E3D
+L_019E3E_M16X16: ASL A            ; 0A @ file $009E3E
+L_019E3F_M16X16: TAX              ; AA @ file $009E3F
+L_019E40_M16X16: LDA $06B7ED,X    ; BF ED B7 06 @ file $009E40
+L_019E44_M16X16: TAX              ; AA @ file $009E44
+L_019E45_M16X16: LDA $06B7ED,X    ; BF ED B7 06 @ file $009E45
+L_019E49_M16X16: BEQ $019E5F      ; F0 14 @ file $009E49
+L_019E4B_M16X16: EOR #$FFFF       ; 49 FF FF @ file $009E4B
+L_019E4E_M16X16: INC A            ; 1A @ file $009E4E
+L_019E4F_M16X16: CLC              ; 18 @ file $009E4F
+L_019E50_M16X16: ADC $14          ; 65 14 @ file $009E50
+L_019E52_M16X16: STA ($11),Y      ; 91 11 @ file $009E52
+L_019E54_M16X16: INY              ; C8 @ file $009E54
+L_019E55_M16X16: INY              ; C8 @ file $009E55
+L_019E56_M16X16: CPY #$01C0       ; C0 C0 01 @ file $009E56
+L_019E59_M16X16: BPL $019E66      ; 10 0B @ file $009E59
+L_019E5B_M16X16: INX              ; E8 @ file $009E5B
+L_019E5C_M16X16: INX              ; E8 @ file $009E5C
+L_019E5D_M16X16: BRA $019E45      ; 80 E6 @ file $009E5D
+L_019E5F_M16X16: INY              ; C8 @ file $009E5F
+L_019E60_M16X16: INY              ; C8 @ file $009E60
+L_019E61_M16X16: CPY #$01C0       ; C0 C0 01 @ file $009E61
+L_019E64_M16X16: BMI $019E30      ; 30 CA @ file $009E64
+L_019E66_M16X16: PLB              ; AB @ file $009E66
+L_019E67_M16X16: DEC $37          ; C6 37 @ file $009E67
+L_019E69_M16X16: BNE $019E93      ; D0 28 @ file $009E69
+L_019E6B_M16X16: LDA #$0010       ; A9 10 00 @ file $009E6B
+L_019E6E_M16X16: STA $37          ; 85 37 @ file $009E6E
+L_019E70_M16X16: LDA $39          ; A5 39 @ file $009E70
+L_019E72_M16X16: LSR A            ; 4A @ file $009E72
+L_019E73_M16X16: BCS $019E85      ; B0 10 @ file $009E73
+L_019E75_M16X16: LDA $1E60        ; AD 60 1E @ file $009E75
+L_019E78_M16X16: INC A            ; 1A @ file $009E78
+L_019E79_M16X16: STA $7FC71E      ; 8F 1E C7 7F @ file $009E79
+L_019E7D_M16X16: DEC A            ; 3A @ file $009E7D
+L_019E7E_M16X16: DEC A            ; 3A @ file $009E7E
+L_019E7F_M16X16: STA $7FC720      ; 8F 20 C7 7F @ file $009E7F
+L_019E83_M16X16: BRA $019E93      ; 80 0E @ file $009E83
+L_019E85_M16X16: LDA $1E60        ; AD 60 1E @ file $009E85
+L_019E88_M16X16: INC A            ; 1A @ file $009E88
+L_019E89_M16X16: STA $7FC91E      ; 8F 1E C9 7F @ file $009E89
+L_019E8D_M16X16: DEC A            ; 3A @ file $009E8D
+L_019E8E_M16X16: DEC A            ; 3A @ file $009E8E
+L_019E8F_M16X16: STA $7FC920      ; 8F 20 C9 7F @ file $009E8F
+L_019E93_M16X16: SEP #$30         ; E2 30 @ file $009E93
+L_019E95_M8X8: LDA $39          ; A5 39 @ file $009E95
+L_019E97_M8X8: EOR #$01         ; 49 01 @ file $009E97
+L_019E99_M8X8: STA $39          ; 85 39 @ file $009E99
+L_019E9B_M8X8: DEC $3C          ; C6 3C @ file $009E9B
+L_019E9D_M8X8: BNE $019ED0      ; D0 31 @ file $009E9D
+L_019E9F_M8X8: LDA #$04         ; A9 04 @ file $009E9F
+L_019EA1_M8X8: STA $01          ; 85 01 @ file $009EA1
+L_019EA3_M8X8: STZ $08D1        ; 9C D1 08 @ file $009EA3
+L_019EA6_M8X8: STZ $1F4F        ; 9C 4F 1F @ file $009EA6
+L_019EA9_M8X8: JSR $9F18        ; 20 18 9F @ file $009EA9
+L_019EAC_M8X8: BNE $019ED0      ; D0 22 @ file $009EAC
+L_019EAE_M8X8: LDA #$F0         ; A9 F0 @ file $009EAE
+L_019EB0_M8X8: STA $3C          ; 85 3C @ file $009EB0
+L_019EB2_M8X8: LDA #$80         ; A9 80 @ file $009EB2
+L_019EB4_M8X8: STA $1F32        ; 8D 32 1F @ file $009EB4
+L_019EB7_M8X8: LDA #$01         ; A9 01 @ file $009EB7
+L_019EB9_M8X8: STA $1F33        ; 8D 33 1F @ file $009EB9
+L_019EBC_M8X8: REP #$20         ; C2 20 @ file $009EBC
+L_019EBE_M16X8: JSL $08DC9C      ; 22 9C DC 08 @ file $009EBE
+L_019EC2_M16X8: STZ $1F25        ; 9C 25 1F @ file $009EC2
+L_019EC5_M16X8: STZ $1F27        ; 9C 27 1F @ file $009EC5
+L_019EC8_M16X8: STZ $1F29        ; 9C 29 1F @ file $009EC8
+L_019ECB_M16X8: STZ $1F2A        ; 9C 2A 1F @ file $009ECB
+L_019ECE_M16X8: SEP #$20         ; E2 20 @ file $009ECE
+L_019ED0_M8X8: RTL              ; 6B @ file $009ED0
+L_019ED1_M8X8: JSR $9F18        ; 20 18 9F @ file $009ED1
+L_019ED4_M8X8: BNE $019EE6      ; D0 10 @ file $009ED4
+L_019ED6_M8X8: LDA $3C          ; A5 3C @ file $009ED6
+L_019ED8_M8X8: AND #$3F         ; 29 3F @ file $009ED8
+L_019EDA_M8X8: BNE $019EE2      ; D0 06 @ file $009EDA
+L_019EDC_M8X8: LDA #$45         ; A9 45 @ file $009EDC
+L_019EDE_M8X8: JSL $008549      ; 22 49 85 00 @ file $009EDE
+L_019EE2_M8X8: DEC $3C          ; C6 3C @ file $009EE2
+L_019EE4_M8X8: BNE $019EEA      ; D0 04 @ file $009EE4
+L_019EE6_M8X8: LDA #$0C         ; A9 0C @ file $009EE6
+L_019EE8_M8X8: STA $01          ; 85 01 @ file $009EE8
+L_019EEA_M8X8: RTL              ; 6B @ file $009EEA
+L_019EEB_M8X8: JSR $9F18        ; 20 18 9F @ file $009EEB
+L_019EEE_M8X8: BNE $019EFE      ; D0 0E @ file $009EEE
+L_019EF0_M8X8: STZ $1F32        ; 9C 32 1F @ file $009EF0
+L_019EF3_M8X8: DEC $1F45        ; CE 45 1F @ file $009EF3
+L_019EF6_M8X8: LDA #$40         ; A9 40 @ file $009EF6
+L_019EF8_M8X8: TRB $0A7D        ; 1C 7D 0A @ file $009EF8
+L_019EFB_M8X8: DEC $0A55        ; CE 55 0A @ file $009EFB
+L_019EFE_M8X8: JML $00DB67      ; 5C 67 DB 00 @ file $009EFE

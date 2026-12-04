@@ -6,6 +6,32 @@ namespace EnemyExtractor.Tests;
 public sealed class PlayerWeaponExtractorTests
 {
     [NativeWeaponRomFact]
+    public void CrystalHunterKeepsResidentUploadsInheritedFlightFramesAndSeparateChargedTimingCode()
+    {
+        var rom=RomImage.Load(Environment.GetEnvironmentVariable("XSHARP_TEST_ROM_X2")!);
+        var packet=PlayerWeaponExtractor.Read(rom,PlayerWeaponExtractor.CrystalHunterId);
+        Assert.Equal(0x10,packet.SpriteAssembly);Assert.Equal(16,packet.Images.Length);Assert.Equal(6,packet.Animations.Length);
+        Assert.Equal(new[]{0x42,0x102},packet.Palettes.Select(p=>p.Resource));
+        Assert.Equal(4,packet.Images[0].Uploads.Length);Assert.Equal(3,packet.Images[1].InheritedImage);
+        Assert.Equal(6,packet.Images[3].Uploads.Length);Assert.Equal(new byte[]{16,0,3},packet.Animations[1].Entries[0]);
+        Assert.Equal(new byte[]{16,128,14},packet.Animations[4].Entries[0]);
+        Assert.Contains(packet.Source,s=>s.Address==0x018D1C);Assert.Contains(packet.Source,s=>s.Address==0x019CCF);
+        Assert.DoesNotContain(packet.Source,s=>s.Address==0x02AC08||s.Address==0x08E57F);
+        Assert.Equal(1,rom.Number(0x06F411));Assert.Equal(0x80,rom.Number(0x06F4A9));Assert.Equal(0x80,rom.Number(0x06F4CF));
+        Assert.Contains(packet.Source,s=>s.Address==0x079051&&s.Hex.Contains("A9018528"));
+        Assert.Contains(packet.Source,s=>s.Address==0x29AE93&&s.Hex.Contains("A9038528"));
+        string root=Path.Combine(Path.GetTempPath(),"xsharp-crystal-packet-"+Guid.NewGuid().ToString("N"));
+        try
+        {
+            string first=Path.Combine(root,"first"),second=Path.Combine(root,"second");
+            PlayerWeaponExtractor.Export(rom,PlayerWeaponExtractor.CrystalHunterId,first);
+            PlayerWeaponExtractor.Export(rom,PlayerWeaponExtractor.CrystalHunterId,second);
+            var names=Directory.GetFiles(first).Select(Path.GetFileName).Order().ToArray();Assert.Equal(12,names.Length);
+            foreach(string name in names!)Assert.Equal(File.ReadAllBytes(Path.Combine(first,name)),File.ReadAllBytes(Path.Combine(second,name)));
+        }
+        finally{if(Directory.Exists(root))Directory.Delete(root,true);}
+    }
+    [NativeWeaponRomFact]
     public void WaterVaporPacketDecodesTheSharedBankInsteadOfTreatingItAsRawFrameDma()
     {
         var rom=RomImage.Load(Environment.GetEnvironmentVariable("XSHARP_TEST_ROM_X2")!);

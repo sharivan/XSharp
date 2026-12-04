@@ -1,0 +1,133 @@
+# X2 Crystal Hunter
+
+This is the source-based Crystal Hunter implementation on the native weapon
+branch. It is not full original-movie parity. In particular the charged HDMA
+background distortion, complete per-enemy response rows and native scene/drop
+allocation scheduling remain separate work in the broad active goal.
+
+## Original source and extraction
+
+The supported USA ROM SHA1 is `637079014421563283CDED6AEAA0604597B2E33C`.
+`source.json` retains the reviewed bytes, animation scripts, OAM, upload records,
+palette programs and addresses. `ordinary.asm` and `charged.asm` are bounded
+automatic control-flow recoveries, not complete linear listings: table targets
+and callee-return register widths require the separately retained byte receipts.
+The extractor produces data and assembly; no automatic AI translation is used.
+
+- Selection02 uses ordinary actor07 (`01:8D1C`) and charged actor10 (`01:9CCF`).
+  Actor0D/16 (`02:AC08`/`08:E57F`) belongs to Magnet Mine and must not be used
+  as a Crystal Hunter controller reference.
+- The ordinary launch uses native VX0340, VY0000. Holding up selects VX0300,
+  VY0140 instead. Native positive VY is upward. `00:D919` subtracts gravity10
+  before XY integration; `01:8DC0` clamps only the high velocity byte toFB,
+  preserving its low byte. Reflection reverses VX and inhibits damage for30
+  admitted updates.
+- The common damage receiver (`08:DA9B`) records actor07's target in weapon+38.
+  A surviving accepted hit enters the capture controller. Reflection80 uses the
+  ordinary reversed-flight path. The boss/actor35 exception does not become a
+  frozen platform. Compatibility is opt-in: authored/unreviewed receivers are
+  not automatically eligible for a crystal. Authored enemies can override
+  `CanBeCrystallized`; reviewed response80 targets use `ReflectCrystalHunter`.
+- Capture copies target integer coordinates while retaining weapon fractions,
+  selects sprite10/script2, then tests the old animation marker before changing
+  to the frozen script3 and requesting sound43. Frozen collision half-extents
+  are16x21. Falling crystals use gravity40 and a half-speed upward bounce.
+- A settled crystal is indefinite unless the native scene flag1F72 enables its
+  F0-update expiry. `LimitedCrystalLifetime` exposes that semantic choice; native
+  scene flag import is not yet connected automatically.
+- The break probe is centered six pixels below the crystal with half-extents
+  16x15. Native integer horizontal player speed must have magnitude at least3.
+  This includes suitable airborne movement; it is not merely a dash-button test.
+- Shattering requests explosion23 and sound2C. Eight small08 effects use variants
+  25/26, sprite10/scripts4/5, resident palette, gravity30, source velocity rows
+  `06:EE38`/`EE48` and slot-dependent alternating drawing. Each successful
+  reservation consumes two creation RNG draws; initialization consumes another
+  two. Native item row8 consumes a further draw and chooses small/large health
+  with equal probability. The native pickup pool and landing/shatter camera shake
+  have not yet been reproduced by this host adapter.
+- `06:AF57` allows one outgoing shot. Player+AA (`0A82`) additionally limits
+  ordinary Crystal Hunter actors, including frozen crystals, to three. Formation
+  releases the outgoing count at `01:8E72` without releasing the total count.
+  Base/additional charge prices are0100/0100, with shared native armor discounts.
+- Charged actor10 transitions forB4 (180) admitted updates, then sets1F32=80,
+  1F33=01 and a F0 (240) admitted-update timer. Both native gameplay entries
+  (`00:8F7A` and `00:98D6`) increment that gate and skip the entire gameplay
+  opportunity on odd parity, before RNG/player/actor dispatch. Thus the slowdown
+  timer lasts480 opportunities, not240 video frames; a final odd opportunity and
+  admitted routine0C cleanup precede removal of the gate. Its pulse45 occurs
+  with remaining timersC0/80/40. Intentional weapon slowdown is independent of optional SNES
+  overload/precision policies.
+
+Sprite10 has16 frames and six scripts. Selection02 first loads raw graphics
+program40 (`06:9788`); images0/10..15 depend on those resident tiles. Flight
+images1/2/4/5 retain image3's partial DMA. Both sets must be present in a
+self-contained atlas. Palettes42 and102 supply projectile/player colors.
+
+Regenerate without an emulator or renderer, from the repository root:
+
+```powershell
+dotnet run --project EnemyExtractor -- --rom XSharp/Assets/ROMs/BestGame.mmx --player-weapon x2-crystal-hunter --output "$env:TEMP/xsharp-crystal-hunter-packet"
+```
+
+Copy `CrystalHunterX2.png/json` into `XSharp.Assets.X2/Weapons`, generated
+`X2CrystalHunterData.g.cs` into `XSharpShared/Engine/Players/X2`, and the source
+JSON/assembly receipts into this directory. The optional X2 resource assembly
+contains assets only; simulation and extraction have no render/audio dependency.
+
+## Host behavior and validation boundary
+
+The native compatibility check is not a geometric size test. Common enemy
+initialization (`00:DA22`) selects response row3; actors can replace that row.
+Column07 is01 in row1 (`06:F411`), and80 in rows2/3 (`06:F4A9`/`F4CF`). The
+current review verifies Scriver, Disk Boy, Pararoid V1 and Pararoid R5 selecting
+row1; their surviving accepted hits may form crystals. Aclanda, Cannon Driver,
+Barite Laser, Garakuta and Hanged Reploid use reflecting rows2/3. These bodies
+reverse the shot without damage. Shared reflection rejects the hit before
+accepted-hit callbacks can queue body/head destruction, while each actor's
+hit-zone and admission gates remain in place. Shield/part and
+remaining-actor response coverage is still a per-controller review task.
+
+A free projectile never selects the crystal-forming script, including when it
+passes solid map terrain. The hosted screenshot uses an explicitly eligible
+invisible test target to isolate capture/solid geometry; it is not evidence of a
+crystal forming in an empty room or a native small-enemy live capture.
+
+Registration uses the shared inventory/energy/console system and the optional
+X2 assembly. All visual/audio dependencies are prepared at level loading.
+`IEntityUpdateOwner` suspends separately stored body controllers when their
+enemy is crystallized; independent emitted projectiles keep their own updates.
+The captured enemy is retired with its crystal, preventing a hidden controller
+from continuing to attack or restoring the wrong actor after offscreen removal.
+No serialized fields are added to the preexisting Enemy hierarchy. The new
+weapon owns the saved target reference; a derived engine lookup is invalidated
+on load/restore and updated immediately on capture. This avoids changing the
+field layout of historical enemy save states. The hosted save/movie tests cover
+the new capture lookup; they do not certify every older recorded movie.
+
+The charged gate runs before gameplay RNG and FrameCounter advance, while video,
+input opportunities and pause/menu presentation remain responsive. Save states
+retain its odd/even opportunity phase in the effect's portable controller.
+No CPU overclock or artificial console-overload pauses are required for this.
+
+Run focused source/controller checks and the muted DX9 integration smoke:
+
+```powershell
+$env:XSHARP_TEST_ROM_X2=(Resolve-Path XSharp/Assets/ROMs/BestGame.mmx).Path
+dotnet test EnemyExtractor.Tests --filter FullyQualifiedName~PlayerWeaponExtractorTests
+dotnet test XSharp.Tests --filter FullyQualifiedName~X2CrystalHunterTests
+```
+
+The LevelSmoke host accepts `--penguin 0 --crystal-hunter`, the optional X2 asset
+package, content root and optional `--original-object-slots`. See the retained
+host validation receipt for the actual completed checks. Passing these checks
+does not prove native gun placement, terrain probes, every enemy's current-state
+resistance, whole-stage RNG, HDMA visuals or stock-core movie equivalence.
+
+The final local suite passed6612 engine tests with34 existing skips,91 extractor
+tests and60 audio tests. The24 Crystal Hunter cases include free-flight/no-block,
+native launch rows, explicit receiver eligibility and pre-damage reflection,
+capture/fall/bounce/shatter, fragment motion and saved time-gate parity. Both
+muted host allocation modes passed40-update crystal save/BK2 continuation and
+40-opportunity charged save/BK2 continuation, with an explicit check that the
+controller clock actually advances during comparison. Core, Demo, Sandbox and
+the smoke host use matching core/shared DLLs in `host-validation.json`.

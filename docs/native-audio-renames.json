@@ -946,6 +946,26 @@
     },
     {
       "game": "X2",
+      "originalFile": "X2/Sfx/Clips/0d0437bf9e612248fe2fc5b85e9600d12bbb737fce1cd666d2074965f2b4aa91.flac",
+      "renamedFile": "X2/Sfx/Clips/x2-43-crystal-hunter-formation.flac",
+      "originalManifest": "X2/Sfx/Clips/0d0437bf9e612248fe2fc5b85e9600d12bbb737fce1cd666d2074965f2b4aa91.flac.clip.json",
+      "renamedManifest": "X2/Sfx/Clips/x2-43-crystal-hunter-formation.flac.clip.json",
+      "sha256": "06BF15F9FC6A3D9CF7337CA4B3B92EFBC0E8EC89090977ABB346FF70C0B9136A",
+      "pcmSha256": "D6D661FD287087B275D10E9C320C85034A03890414B3D50350806A0AB4714987",
+      "deduplicationKey": "0d0437bf9e612248fe2fc5b85e9600d12bbb737fce1cd666d2074965f2b4aa91"
+    },
+    {
+      "game": "X2",
+      "originalFile": "X2/Sfx/Clips/47b64e514908689c71173051f4527ad20ba919cbe9ff5a91c72cb3cf8985a898.flac",
+      "renamedFile": "X2/Sfx/Clips/x2-45-crystal-hunter-time-pulse.flac",
+      "originalManifest": "X2/Sfx/Clips/47b64e514908689c71173051f4527ad20ba919cbe9ff5a91c72cb3cf8985a898.flac.clip.json",
+      "renamedManifest": "X2/Sfx/Clips/x2-45-crystal-hunter-time-pulse.flac.clip.json",
+      "sha256": "FB1537CA587B29FA82DE5365298D29AD2D9B589FDCC9885B162355BB72709A6C",
+      "pcmSha256": "BF8EB7A5625052DE1D823095E49CE539009FCE2210580A66C4F8483E0661EAF8",
+      "deduplicationKey": "47b64e514908689c71173051f4527ad20ba919cbe9ff5a91c72cb3cf8985a898"
+    },
+    {
+      "game": "X2",
       "originalFile": "X2/Sfx/Clips/0113bcfc28aa0e6ac3bf7c70daab1b7a8904a4b867522be5838279028d26ba8d.flac",
       "renamedFile": "X2/Sfx/Clips/x2-46-strike-chain-launch.flac",
       "originalManifest": "X2/Sfx/Clips/0113bcfc28aa0e6ac3bf7c70daab1b7a8904a4b867522be5838279028d26ba8d.flac.clip.json",

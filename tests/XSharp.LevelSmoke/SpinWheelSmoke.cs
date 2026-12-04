@@ -116,6 +116,7 @@ internal static class SpinWheelSmoke
     // A stationary, asset-free receiver exercises the real engine contact pass.
     public sealed class Target : Enemy
     {
+        public override bool CanBeCrystallized => true;
         protected override Box GetHitbox() => new(Vector.NULL_VECTOR, (-8, -8), (8, 8));
         protected override Box GetCollisionBox() => GetHitbox();
         protected override void OnSpawn()

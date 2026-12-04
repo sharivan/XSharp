@@ -2,6 +2,22 @@
   {
     "Game": "X2",
     "Context": "Common",
+    "Command": 67,
+    "Name": "Crystal Hunter Formation",
+    "Evidence": "018E75",
+    "EvidenceNotes": "Actor07 requests43 after its forming animation marker, before selecting the frozen crystal loop."
+  },
+  {
+    "Game": "X2",
+    "Context": "Common",
+    "Command": 69,
+    "Name": "Crystal Hunter Time Pulse",
+    "Evidence": "019EDC",
+    "EvidenceNotes": "Charged actor10 requests45 when its remaining slowdown update timer is a multiple of64."
+  },
+  {
+    "Game": "X2",
+    "Context": "Common",
     "Command": 58,
     "Name": "Speed Burner Dash",
     "Evidence": "08AC8E;08AD0D",
@@ -486,7 +502,8 @@
     "Context": "Common",
     "Command": 44,
     "Name": "Transformation Burst",
-    "Evidence": "02C0B8"
+      "Evidence": "02C0B8;018F5E",
+      "EvidenceNotes": "Transformation effects and Crystal Hunter shattering share command2C."
   },
   {
     "Game": "X3",

@@ -6,8 +6,9 @@ namespace XSharp.Enemies.X2;
 
 /// <summary>Serializable actor state and optional player input interference. The old body
 /// keeps its saved field layout and never owns the player's global input lock.</summary>
-internal sealed class PararoidR5Control : Entity, IPlayerInputEffect
+internal sealed class PararoidR5Control : Entity, IPlayerInputEffect, IEntityUpdateOwner
 {
+    public Entity UpdateOwner => Body?.Target;
     internal EntityReference<PararoidR5> Body { get; private set; } = null!;
     internal PararoidR5Motion Motion { get; private set; } = null!;
     internal Keys Physical
@@ -50,6 +51,6 @@ internal sealed class PararoidR5Control : Entity, IPlayerInputEffect
     public PlayerInputOverlay GetInputOverlay(Player player)
     {
         return player == Engine.Player &&
-        Body.Target is { Alive: true, MarkedToRemove: false } ? new(Motion.ForcedHeld, Motion.ForcedPressed) : default;
+        Body.Target is { Alive: true, MarkedToRemove: false, IsCrystallized: false } ? new(Motion.ForcedHeld, Motion.ForcedPressed) : default;
     }
 }

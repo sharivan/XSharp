@@ -4,8 +4,9 @@ using XSharp.Math.Fixed.Geometry;
 namespace XSharp.Enemies.X2;
 
 /// <summary>Serializable linked body state, keeping the older enemy's save layout intact.</summary>
-internal sealed class GarakutaRobotControl : Entity
+internal sealed class GarakutaRobotControl : Entity, IEntityUpdateOwner
 {
+    public Entity UpdateOwner => Body?.Target;
     internal EntityReference<GarakutaRobot> Body { get; private set; } = null!;
     internal GarakutaRobotMotion Motion { get; private set; } = null!;
     private EntityReference<GarakutaPiece>? first, second;

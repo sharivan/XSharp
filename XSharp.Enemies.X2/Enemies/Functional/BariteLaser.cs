@@ -13,6 +13,7 @@ public sealed class BariteLaser : OriginalAnimatedEnemy
 {
     public static EnemyDefinition Data { get; } = new(typeof(BariteLaser), new(EnemyMotion.Stationary, EnemyAttack.Beam, Health: 4, Damage: 2, Speed: 0), nativeAnimation: true);
     public override EnemyDefinition Definition => Data;
+    public override bool ReflectCrystalHunter => true; // $07:DED0 retains common initialization's row3.
     [Precache]
     internal static void Precache()
     {

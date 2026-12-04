@@ -28,6 +28,8 @@ public readonly record struct ScriverOriginalState(byte Mode, byte Substate, byt
 /// </summary>
 public class Scriver : Enemy, IFSMEntity<ScriverState>, XSharp.Enemies.X2.IX2PlacedEnemy
 {
+    // $07:9055 selects resistance row1; its Crystal Hunter column is01.
+    public override bool CanBeCrystallized => true;
     #region StaticFields
     public static readonly Color[] SCRIVER_PALETTE =
     [

@@ -6,8 +6,9 @@ using XSharp.Math.Fixed.Geometry;
 namespace XSharp.Enemies.X2;
 
 /// <summary>Linked native state keeps the old actor's saved field layout intact.</summary>
-internal sealed class DiskBoyControl : Entity
+internal sealed class DiskBoyControl : Entity, IEntityUpdateOwner
 {
+    public Entity UpdateOwner => Body?.Target;
     internal EntityReference<DiskBoy08> Body { get; private set; } = null!;
     internal EntityReference<DiskBoyShield>? Shield
     {

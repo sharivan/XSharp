@@ -1,0 +1,111 @@
+{
+  "date": "2026-12-04",
+  "source": "Static X2 USA ROM code/data; no new original-game live capture in this milestone",
+  "romSha1": "637079014421563283CDED6AEAA0604597B2E33C",
+  "engineTests": {
+    "passed": 6612,
+    "skipped": 34
+  },
+  "focusedControllerAndReceiverTests": 24,
+  "extractorTests": 91,
+  "audioTests": 60,
+  "host": {
+    "ordinary": {
+      "crystalHunter": true,
+      "capture": true,
+      "solid": true,
+      "dashShatter": true,
+      "chargedSlowdown": true,
+      "crystalSaveUpdates": 40,
+      "crystalBk2Updates": 40,
+      "slowSaveOpportunities": 40,
+      "slowBk2Opportunities": 40,
+      "noLateAssets": true,
+      "muted": true,
+      "noRom": true
+    },
+    "slots": {
+      "crystalHunter": true,
+      "capture": true,
+      "solid": true,
+      "dashShatter": true,
+      "chargedSlowdown": true,
+      "crystalSaveUpdates": 40,
+      "crystalBk2Updates": 40,
+      "slowSaveOpportunities": 40,
+      "slowBk2Opportunities": 40,
+      "noLateAssets": true,
+      "muted": true,
+      "noRom": true
+    }
+  },
+  "runtimeDlls": {
+    "core": {
+      "XSharp.dll": {
+        "path": "XSharp/bin/Debug/net9.0/XSharp.dll",
+        "sha256": "B1E593310C57A3E0C090C8718B68092D3C9E3B7D7CA0452A35D7878D3937EAAA"
+      },
+      "XSharpShared.dll": {
+        "path": "XSharp/bin/Debug/net9.0/XSharpShared.dll",
+        "sha256": "8AC357D18D2C03F208375F7AD053209D605B9C9349F5CC2BBEEB54D19CA7F162"
+      }
+    },
+    "demo": {
+      "XSharp.dll": {
+        "path": "XSharpDemo/bin/Debug/net9.0-windows7.0/XSharp.dll",
+        "sha256": "B1E593310C57A3E0C090C8718B68092D3C9E3B7D7CA0452A35D7878D3937EAAA"
+      },
+      "XSharpShared.dll": {
+        "path": "XSharpDemo/bin/Debug/net9.0-windows7.0/XSharpShared.dll",
+        "sha256": "8AC357D18D2C03F208375F7AD053209D605B9C9349F5CC2BBEEB54D19CA7F162"
+      }
+    },
+    "sandbox": {
+      "XSharp.dll": {
+        "path": "XSharp.LevelSandbox/bin/Debug/net9.0-windows7.0/XSharp.dll",
+        "sha256": "B1E593310C57A3E0C090C8718B68092D3C9E3B7D7CA0452A35D7878D3937EAAA"
+      },
+      "XSharpShared.dll": {
+        "path": "XSharp.LevelSandbox/bin/Debug/net9.0-windows7.0/XSharpShared.dll",
+        "sha256": "8AC357D18D2C03F208375F7AD053209D605B9C9349F5CC2BBEEB54D19CA7F162"
+      }
+    },
+    "smoke": {
+      "XSharp.dll": {
+        "path": "tests/XSharp.LevelSmoke/bin/Debug/net9.0-windows7.0/XSharp.dll",
+        "sha256": "B1E593310C57A3E0C090C8718B68092D3C9E3B7D7CA0452A35D7878D3937EAAA"
+      },
+      "XSharpShared.dll": {
+        "path": "tests/XSharp.LevelSmoke/bin/Debug/net9.0-windows7.0/XSharpShared.dll",
+        "sha256": "8AC357D18D2C03F208375F7AD053209D605B9C9349F5CC2BBEEB54D19CA7F162"
+      }
+    }
+  },
+  "audioRenames": [
+    {
+      "file": "X2/Sfx/Clips/x2-43-crystal-hunter-formation.flac",
+      "sha256": "06BF15F9FC6A3D9CF7337CA4B3B92EFBC0E8EC89090977ABB346FF70C0B9136A",
+      "matchingManifest": true
+    },
+    {
+      "file": "X2/Sfx/Clips/x2-45-crystal-hunter-time-pulse.flac",
+      "sha256": "FB1537CA587B29FA82DE5365298D29AD2D9B589FDCC9885B162355BB72709A6C",
+      "matchingManifest": true
+    }
+  ],
+  "screenshot": {
+    "file": "host-frozen.png",
+    "sha256": "4A83EEEB7526DAFAF801E04FC5A7D64FEC457C1EE6448ACC2087E5E99E0A4685",
+    "fixture": "Penguin level with an explicitly eligible invisible test enemy; not an empty-room crystal or native live capture"
+  },
+  "originalMovieParityProven": false,
+  "pending": [
+    "Charged HDMA background distortion",
+    "Remaining enemy/shield/part resistance responses",
+    "Native scene1F72 expiry bridge",
+    "Exact native terrain/gun placement",
+    "Landing/shatter camera shake",
+    "Native fragment/drop pool and dispatch scheduling",
+    "Full original-game frame and RNG comparison"
+  ]
+}

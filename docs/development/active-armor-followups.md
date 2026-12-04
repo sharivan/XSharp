@@ -30,7 +30,17 @@ the original, and both muted hosted allocation modes pass wet save/movie
 continuation. The large-pool failure check preserves scatter RNG. Complete
 native recovery and global waterline adapters remain pending. See
 [the source receipts and exact limits](../parity/x2-speed-burner/README.md).
-Crystal Hunter follows Speed Burner in the requested order. Original-game full movie
+Crystal Hunter now has its extracted16-frame/six-script atlas, ordinary capture,
+solid/falling crystals, dash shatter/fragments and charged gameplay time gate.
+Capture eligibility is explicit: four reviewed small receivers use row1, while
+five reviewed incompatible receivers use native reflection80. Free shots never
+form blocks. All6612 engine tests pass with34 existing skips, including24 focused
+Crystal Hunter/receiver cases;91 extractor and60 audio tests pass. Both muted
+host allocation modes pass capture/shatter and active-clock save/BK2 continuation.
+The charged HDMA background distortion, remaining response rows, exact terrain,
+drop/fragment allocation order and full original captures remain pending. See
+[retained source and validation limits](../parity/x2-crystal-hunter/README.md).
+Original-game full movie
 parity, exact terrain probes/gun pose bindings and other broader goal items
 remain open; this milestone does not complete or pause that goal.
 

@@ -16,6 +16,7 @@ public sealed class PararoidV1 : ContentEnemy
     } = new(typeof(PararoidV1), new(EnemyMotion.Fly, EnemyAttack.None,
         EnemyDefense.Normal, Health: 4, Damage: 2, Speed: 0.5, Range: 56, Period: 21, Active: 25, JumpSpeed: 0, ShotSpeed: 3), nativeAnimation: true);
     public override EnemyDefinition Definition => Data;
+    public override bool CanBeCrystallized => true; // $01:BBFD selects row1, response01.
     public override bool UsesGenericController => false;
     [Precache]
     internal static void Precache()

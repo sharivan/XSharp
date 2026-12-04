@@ -27,6 +27,7 @@ public static partial class PlayerWeaponExtractor
     public static Packet Read(RomImage rom, string weapon)
     {
         ArgumentNullException.ThrowIfNull(rom);
+        if (weapon == CrystalHunterId) return ReadCrystalHunter(rom);
         if (weapon == WaterVaporId) return ReadWaterVapor(rom);
         if (weapon == StrikeChainId) return ReadStrikeChain(rom);
         if (weapon is SpeedBurnerId or ChargedSpeedBurnerId) return ReadSpeedBurner(rom,weapon==ChargedSpeedBurnerId);
@@ -140,6 +141,7 @@ public static partial class PlayerWeaponExtractor
             SpriteExtractor.ComposeSheet(frames,i=>ReadWeaponPose(rom,weapon,i).Tiles,nativeColors),nativeColors,
             new {packet.DmaTable,packet.Palettes,Geometry="Original unmirrored OAM; native facing-right bit40 mirrors horizontally."});
         foreach (var (name,entry) in weapon == WaterVaporId ? new[]{("ordinary",0x01F177)} :
+            weapon == CrystalHunterId ? new[]{("ordinary",0x018D1C),("charged",0x019CCF)} :
             weapon is SpeedBurnerId or ChargedSpeedBurnerId ? new[]{("ordinary",0x02ADB5),("charged",0x02B04C)} :
             chain ? new[]{("ordinary",0x019816),("charged",0x01A6A4)} : new[]{("ordinary",0x07848D),("charged",0x07894E)})
         {
@@ -182,6 +184,15 @@ public static partial class PlayerWeaponExtractor
             string entries=string.Join(", ",animation.Entries.Select(e=>$"new({e[0]},0x{e[1]:X2},{e[2]})"));
             text.Append(CultureInfo.InvariantCulture,$"        {animation.Selector} => new(0x{animation.Address&65535:X4}, [{entries}], {animation.Loop}),\n");
         }
+        if(packet.Weapon==CrystalHunterId)
+        {
+            byte[] velocities=Convert.FromHexString(packet.Source.Single(s=>s.Address==0x06EE38).Hex);
+            text.Append("        _ => throw new System.ArgumentOutOfRangeException(nameof(selector))\n    };\n");
+            foreach(var (name,offset) in new[]{("ShatterHorizontal",0),("ShatterVertical",16)})
+                text.Append("    internal static readonly short[] "+name+" = ["+string.Join(",",Enumerable.Range(0,8).Select(i=>
+                    ((short)(velocities[offset+2*i]|velocities[offset+2*i+1]<<8)).ToString(CultureInfo.InvariantCulture)))+"];\n");
+            return text.Append("}\n").ToString();
+        }
         if(packet.Weapon==SpeedBurnerId)
         {
             byte[] orbit=Convert.FromHexString(packet.Source.Single(s=>s.Address==0x06B5A7).Hex);
@@ -215,6 +226,7 @@ public static partial class PlayerWeaponExtractor
         SpeedBurnerId=>("SpeedBurnerX2","X2SpeedBurnerData"),
         ChargedSpeedBurnerId=>("SpeedBurnerAuraX2","X2SpeedBurnerAuraData"),
         WaterVaporId=>("WaterVaporX2","X2WaterVaporData"),
+        CrystalHunterId=>("CrystalHunterX2","X2CrystalHunterData"),
         _=>throw new ArgumentException("Unsupported player weapon.",nameof(weapon))
     };
 }

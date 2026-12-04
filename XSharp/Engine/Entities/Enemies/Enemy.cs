@@ -20,6 +20,18 @@ public enum HitResponse
 
 public abstract class Enemy : Sprite
 {
+    public bool IsCrystallized => Engine?.IsCrystalHunterCaptive(this) == true;
+    /// <summary>Receivers explicitly opt into capture; ordinary damage and
+    /// boss-specific reactions remain owned by the receiver.</summary>
+    public virtual bool CanBeCrystallized => false;
+    /// <summary>Reviewed native receivers with response80 reverse Crystal Hunter
+    /// without damage. This is independent of geometric size and other weapons.</summary>
+    public virtual bool ReflectCrystalHunter => false;
+    internal void BindCrystal(X2CrystalHunterWeapon controller)
+    {
+        Engine.TrackCrystalHunterCapture(controller);
+        Visible=false;
+    }
     private static readonly ConcurrentDictionary<Type, OriginalGame> defaultSoundGames = new();
     public virtual OriginalGame SoundGame => GetDefaultSoundGame(GetType());
 
@@ -217,9 +229,14 @@ public abstract class Enemy : Sprite
 
     protected override bool OnTakeDamage(Sprite attacker, ref FixedSingle damage)
     {
+        if (IsCrystallized) return false;
         if (IgnoreShots)
             return false;
-
+        if (ReflectCrystalHunter && attacker is X2CrystalHunterWeapon crystal)
+        {
+            crystal.ReflectionSoundGame=SoundGame;
+            crystal.Reflect();damage=0;return false;
+        }
         if (ReflectShots)
         {
             if (attacker is Weapon weapon)
