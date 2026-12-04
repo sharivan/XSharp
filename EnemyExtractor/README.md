@@ -30,6 +30,17 @@ Progress goes to stderr and the final JSON summary to stdout. Exit codes are `0`
 
 ## Publish and reuse
 
+### Player-weapon packets
+
+`--player-weapon x2-spin-wheel --rom <X2-USA-ROM> --output <directory>` extracts
+the reviewed ordinary/charged Spin Wheel routines, dispatch/data tables,
+animation scripts, raw DMA graphics and native-pivot frame metadata. It also
+emits extracted C# data tables, without translating gameplay code. The preview
+uses diagnostic grayscale indices; native palette binding remains separate.
+The reusable entry points are `PlayerWeaponExtractor.Read` and `.Export`.
+See [the Spin Wheel source receipt](../docs/parity/x2-spin-wheel/README.md) for
+regeneration, artifact layout, residency discoveries and validation limits.
+
 For reviewed X1 terrain actor2B artwork, an independent export mode reads the
 original compressed graphics and sprite assemblies directly:
 

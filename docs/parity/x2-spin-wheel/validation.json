@@ -1,0 +1,50 @@
+{
+  "date": "2026-12-04",
+  "romSha1": "637079014421563283CDED6AEAA0604597B2E33C",
+  "milestone": "Source extraction and portable charged controller; weapon not registered for gameplay",
+  "extractorSuite": {
+    "passed": 87,
+    "failed": 0,
+    "skipped": 0,
+    "nativeRomTests": 2
+  },
+  "chargedControllerFocused": {
+    "passed": 14,
+    "failed": 0,
+    "skipped": 0
+  },
+  "engineSuite": {
+    "passed": 6434,
+    "failed": 0,
+    "skipped": 34
+  },
+  "builds": [
+    "EnemyExtractor",
+    "XSharp"
+  ],
+  "deterministicRepeatedExports": true,
+  "nativeFrames": 27,
+  "nativeAnimationSelectors": 20,
+  "missingPoseTiles": 0,
+  "preview": "Diagnostic grayscale; not a native-color runtime asset",
+  "liveOriginalComparison": false,
+  "hostedGameplayAcceptance": false,
+  "filesSha256": {
+    "EnemyExtractor/PlayerWeaponExtractor.cs": "FC5FEDF15A32997E057B641D35E5EE0065533E2CFDE75575F5030092850A9BD2",
+    "XSharpShared/Engine/Players/X2/X2ChargedSpinWheelControl.cs": "5F1588682B4F10990661AB112B37DC540B4E1CDD1AC6A87B563B4CD5BFF9A2E6",
+    "XSharpShared/Engine/Players/X2/X2SpinWheelData.g.cs": "1E766BCDB08CE712ABE0529AD73C4CB03AB7D1ACF8F2D4E26230C615CCA53DE6",
+    "docs/parity/x2-spin-wheel/source.json": "85A2EEBF18881A6F3EF5DCAB77592475944CB5A4C3FC64B8444B708EDC0A3F03",
+    "docs/parity/x2-spin-wheel/frames.json": "6E753EA4FC6D437481AFCF6EC5A9BD763F80E558E992E135A3A0CA27F9A770F4",
+    "docs/parity/x2-spin-wheel/sprites-indexed-preview.png": "8A1C99EBE3B8B56BB5EF3C1F6C9973ACA15F6B961CA259E7611CCF10FCBA4A3C"
+  },
+  "remaining": [
+    "ordinary source controller",
+    "native palette binding",
+    "charged-special input",
+    "weapon registration and precache",
+    "energy and damage adapters",
+    "terrain actions",
+    "muted host/replay validation"
+  ],
+  "textHashNormalization": "LF"
+}

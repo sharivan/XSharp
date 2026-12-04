@@ -1,0 +1,62 @@
+using XSharp.Tools.Enemies;
+using Xunit;
+
+namespace EnemyExtractor.Tests;
+
+public sealed class PlayerWeaponExtractorTests
+{
+    [Theory]
+    [InlineData(0)] [InlineData(1)] [InlineData(2)]
+    public void UnsupportedRomCannotCreateOutput(int profile)
+    {
+        var rom=new RomImage(new byte[0x10000],RomImage.Profiles[profile]);
+        string output=Path.Combine(Path.GetTempPath(),"xsharp-weapon-reject-"+Guid.NewGuid().ToString("N"));
+        Assert.Throws<InvalidDataException>(()=>PlayerWeaponExtractor.Export(rom,PlayerWeaponExtractor.SpinWheelId,output));
+        Assert.False(Directory.Exists(output));
+    }
+    [Fact]
+    public void UnknownWeaponCannotBeGuessedFromAnUnrelatedPacket()
+    {
+        var rom=new RomImage(new byte[0x10000],RomImage.Profiles[1]);
+        Assert.Throws<ArgumentException>(()=>PlayerWeaponExtractor.Read(rom,"unknown"));
+    }
+    [NativeWeaponRomFact]
+    public void OriginalSpinWheelPacketHasAllScriptsVectorsAndResidentPoseTiles()
+    {
+        var rom=RomImage.Load(Environment.GetEnvironmentVariable("XSHARP_TEST_ROM_X2")!);
+        var packet=PlayerWeaponExtractor.Read(rom,PlayerWeaponExtractor.SpinWheelId);
+        Assert.Equal(27,packet.Images.Length); Assert.Equal(20,packet.Animations.Length);
+        Assert.Equal(8,packet.Fragments.Length);
+        Assert.Equal(new PlayerWeaponExtractor.Fragment(8,-6,6,-724,-724),packet.Fragments[7]);
+        Assert.Equal(new byte[]{1,1,15},packet.Animations[11].Entries[7]);
+        Assert.Equal(6,packet.Images[14].InheritedImage); Assert.Equal(3,packet.Images[14].Uploads.Length);
+        Assert.Equal(0,packet.Images[1].InheritedImage);
+        string first=PlayerWeaponExtractor.RenderData(packet),second=PlayerWeaponExtractor.RenderData(PlayerWeaponExtractor.Read(rom,PlayerWeaponExtractor.SpinWheelId));
+        Assert.Equal(first,second); Assert.Contains("[16,-20,0,-16,-4,-4]",first);
+    }
+    [NativeWeaponRomFact]
+    public void RepeatedExtractionProducesTheSameFilesIncludingRawDmaAndCodeRecovery()
+    {
+        var rom=RomImage.Load(Environment.GetEnvironmentVariable("XSHARP_TEST_ROM_X2")!);
+        string root=Path.Combine(Path.GetTempPath(),"xsharp-weapon-packet-"+Guid.NewGuid().ToString("N"));
+        try
+        {
+            string a=Path.Combine(root,"a"),b=Path.Combine(root,"b");
+            PlayerWeaponExtractor.Export(rom,PlayerWeaponExtractor.SpinWheelId,a);
+            PlayerWeaponExtractor.Export(rom,PlayerWeaponExtractor.SpinWheelId,b);
+            var names=Directory.GetFiles(a).Select(Path.GetFileName).Order().ToArray();
+            Assert.Equal(10,names.Length);
+            Assert.Equal(names,Directory.GetFiles(b).Select(Path.GetFileName).Order().ToArray());
+            foreach(string name in names!) Assert.Equal(File.ReadAllBytes(Path.Combine(a,name)),File.ReadAllBytes(Path.Combine(b,name)));
+        }
+        finally { if(Directory.Exists(root)) Directory.Delete(root,true); }
+    }
+    private sealed class NativeWeaponRomFactAttribute : FactAttribute
+    {
+        public NativeWeaponRomFactAttribute()
+        {
+            if(!File.Exists(Environment.GetEnvironmentVariable("XSHARP_TEST_ROM_X2")))
+                Skip="Set XSHARP_TEST_ROM_X2 to the supported local X2 USA ROM.";
+        }
+    }
+}

@@ -782,3 +782,17 @@ continuations, release/replacement and unchanged caches. The X2 pause regression
 also passes. Core/Demo/Sandbox/host builds are clean and their engine/backend
 hashes match tested copies. No audio assets changed. See `../buster-charge-audio.md`
 and its validation receipt. The broad goal and requested weapon order remain active.
+
+##2026-12-04 Spin Wheel source milestone
+
+EnemyExtractor now has `--player-weapon x2-spin-wheel` and a reusable C# API.
+It retains both original controller spans, dispatch/geometry/cost tables,
+all27 raw-DMA frames and20 animation selectors. Zero/partial upload residency
+is explicit; the indexed preview is diagnostic, not a runtime native palette.
+The charged parent/eight-fragment controller is portable, including original
+burst order/timing, static fragment frames, retained slot fractions, separate
+removal/draw windows, contact inhibit and global weapon-count retirement.
+Binary save/explicit restore continuation is covered. This is not a playable
+weapon milestone. Continue with the ordinary controller and then shared charge
+input/native colors/energy/damage/terrain/host integration. See
+`../parity/x2-spin-wheel/README.md` for source evidence and regeneration.

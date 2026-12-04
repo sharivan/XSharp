@@ -6,6 +6,7 @@ var roms = new List<string>();
 string? output = null, source = null;
 int[]? ids = null;
 string? packets = null, recipe = null, transpile = null;
+string? playerWeapon = null;
 int limit = 2048, depth = 1;
 bool allPalettes = false;
 bool soundCalls = false;
@@ -29,6 +30,9 @@ try
         string Next() => ++index < args.Length ? args[index] : throw new ArgumentException("Missing option value.");
         switch (args[index])
         {
+            case "--player-weapon":
+                playerWeapon = Next();
+                break;
             case "--x1-capsule-overlay-art":
                 x1CapsuleOverlayArt = true;
                 break;
@@ -107,6 +111,15 @@ try
             default:
                 throw new ArgumentException($"Unknown option {args[index]}.");
         }
+    }
+    if (playerWeapon != null)
+    {
+        if (roms.Count != 1 || output == null || args.Where((_, i) => i % 2 == 0)
+            .Any(a => a is not ("--player-weapon" or "--rom" or "--output")))
+            throw new ArgumentException("Player weapon extraction requires only --player-weapon, one --rom and --output.");
+        PlayerWeaponExtractor.Export(RomImage.Load(roms[0]), playerWeapon, output);
+        Console.WriteLine($"Extracted native player weapon packet {playerWeapon}.");
+        return 0;
     }
     if (x2CapsuleArt)
     {
@@ -282,6 +295,9 @@ static void Help() => Console.WriteLine("""
       Translates bounded procedures; rejects unsupported instructions and unreviewed calls.
     EnemyExtractor --rom <local.sfc> --animation-assembly <hex> --animation-count N --output <scripts.json>
       Extracts selected original animation scripts, loop words and source metadata without translating AI.
+    EnemyExtractor --rom <X2-USA.sfc> --player-weapon x2-spin-wheel --output <directory>
+      Extracts ordinary/charged code, scripts, raw DMA geometry and a diagnostic indexed preview.
+      Generates data tables, not gameplay logic; native palette binding is a separate review.
     EnemyExtractor --rom <local.sfc> --sound-calls --ids 01,06 --output <calls.json>
       Inspects native queue calls without graphics extraction; default call depth 0. No inferred silence or AI translation.
       --sound-pool enemy-projectile selects the separate projectile table (IDs 00..32; default 01..32).

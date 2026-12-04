@@ -36,6 +36,15 @@ original-game comparisons can follow without presenting an unverified controller
 as complete parity. Merge consistent milestones locally; no push is authorized
 by this priority update.
 
+## Spin Wheel progress
+
+The first source milestone adds a standalone C# player-weapon packet mode to
+EnemyExtractor, all27 raw-DMA frame geometries and20 animation selectors, plus
+a device-independent charged parent/eight-fragment controller. It is not yet
+registered for gameplay. Ordinary state translation, native palette binding,
+shared charged-special input, energy/damage/terrain adapters and hosted/replay
+validation remain next. See [the source and regeneration notes](../parity/x2-spin-wheel/README.md).
+
 ## Deferred Electric Spark investigation
 
 Electric Spark was being investigated before this priority update. It remains
