@@ -15,4 +15,5 @@ internal static class X2CrystalHunterData
     };
     internal static readonly short[] ShatterHorizontal = [-512,-256,128,384,-640,-384,256,512];
     internal static readonly short[] ShatterVertical = [768,1024,1408,640,896,1152,1280,512];
+    internal static readonly ushort[] WarpExpansion = [10,10,18,32,54,1,2,3,0,2,2,3,3,4,4,0,3,3,4,4,5,5,6,6,7,7,0,4,4,5,5,6,6,7,7,8,8,9,9,0];
 }

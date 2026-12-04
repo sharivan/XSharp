@@ -41,8 +41,14 @@ five reviewed incompatible receivers use native reflection80. Free shots never
 form blocks. All6612 engine tests pass with34 existing skips, including24 focused
 Crystal Hunter/receiver cases;91 extractor and60 audio tests pass. Both muted
 host allocation modes pass capture/shatter and active-clock save/BK2 continuation.
-The charged HDMA background distortion, remaining response rows, exact terrain,
-drop/fragment allocation order and full original captures remain pending. See
+The charged HDMA builder now matches both224-word native buffers for all180
+transition updates. DX9 applies these rows to separate foreground priority
+passes through an initialization-time compiled shader, leaving sprites/BG2/HUD
+unchanged. Native Right-held evidence verifies the player/camera hold during
+this transition. The full engine suite passes6620 tests with34 existing skips;
+all91 extractor tests pass. The remaining backend implementations, exact native
+PPU/OAM publication, response rows, terrain, drop/fragment allocation order and
+full original captures remain pending. See
 [retained source and validation limits](../parity/x2-crystal-hunter/README.md).
 Original-game full movie
 parity, exact terrain probes/gun pose bindings and other broader goal items

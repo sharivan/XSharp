@@ -22,6 +22,7 @@ internal static class CrystalHunterSmoke
         engine.PlayerGodMode=true;
         Require(engine.LevelAssetsPrecached&&engine.Player.Landed,"Crystal Hunter requires grounded precached startup.");
         Require(engine.TryUnlockWeapon("crystal_hunter")&&engine.TrySelectWeapon("crystal_hunter"),"Crystal Hunter was not registered.");
+        VerticalScrollGpuSmoke.Verify((DX9Engine)engine,beforePresent,()=>Tick());
         var cues=new List<NativeSoundRequest>();engine.NativeSoundRequested+=cues.Add;
         int sounds=Cached("precachedSounds"),sheets=Cached("spriteSheets");
         Tick(Keys.RIGHT);Tick();Tick(Keys.SHOT);
@@ -66,6 +67,18 @@ internal static class CrystalHunterSmoke
         foreach(var ordinary in Roots())ordinary.Kill();Tick();
         Require(Times().Length==1,"Charged input did not start the time effect.");
         Require(engine.GetWeaponEnergy("crystal_hunter")==7168-256-512,"Charged cost differs from base0100 plus charge0100 after the initial shot.");
+        var anchoredPlayer=engine.Player.Origin;var anchoredCamera=engine.Camera.Origin;
+        for(int i=0;i<16;i++)Tick(Keys.RIGHT);
+        Require(engine.Player.Origin==anchoredPlayer&&engine.Camera.Origin==anchoredCamera,"Distortion did not hold the native player/camera dispatchers.");
+        Save();expected=Trace(40);Restore();Require(expected.SequenceEqual(Trace(40)),"Distortion buffers diverged after a full-state restore.");
+        Restore();
+        try
+        {
+            engine.Demo.StartRecording(movie);expected=Trace(40);engine.Demo.StopRecording();engine.Demo.StartPlayback(movie);
+            Require(expected.SequenceEqual(Trace(40)),"Distortion buffers diverged during BK2 continuation.");engine.Demo.StopPlayback();
+        }
+        finally{if(File.Exists(movie))File.Delete(movie);}
+        Capture("warp");
         for(int i=0;i<200&&Times().Single().OriginalState.TransitionRemaining>0;i++)Tick();
         Require(Times().Single().OriginalState.SlowUpdatesRemaining==240,"Charged transition duration differs.");
         long frame=engine.FrameCounter;for(int i=0;i<16;i++)Tick();
@@ -82,7 +95,8 @@ internal static class CrystalHunterSmoke
         Require(sounds==Cached("precachedSounds")&&sheets==Cached("spriteSheets"),"Crystal Hunter loaded an asset during gameplay.");
         for(int i=0;i<8;i++)Require(engine.GetSoundChannelByIndex(i) is NAudioSoundChannel{Muted:true,OutputVolume:0},"Crystal smoke became audible.");
         Console.WriteLine(JsonSerializer.Serialize(new{crystalHunter=true,capture=true,solid=true,dashShatter=true,chargedSlowdown=true,
-            crystalSaveUpdates=40,crystalBk2Updates=40,slowSaveOpportunities=40,slowBk2Opportunities=40,noLateAssets=true,muted=true,noRom=engine.ROMPath==null}));
+            crystalSaveUpdates=40,crystalBk2Updates=40,warpSaveUpdates=40,warpBk2Updates=40,warpPlayerCameraHold=true,verticalScrollGpuSamples=true,
+            slowSaveOpportunities=40,slowBk2Opportunities=40,noLateAssets=true,muted=true,noRom=engine.ROMPath==null}));
         return 0;
 
         string[] Trace(int count)
@@ -91,7 +105,8 @@ internal static class CrystalHunterSmoke
             for(int i=0;i<count;i++)
             {
                 Tick();rows.Add(JsonSerializer.Serialize(new{engine.FrameCounter,seed=engine.RNG.Value,
-                    roots=Roots().Select(w=>w.OriginalState),time=Times().Select(e=>e.OriginalState),
+                    roots=Roots().Select(w=>w.OriginalState),time=Times().Select(e=>new{e.OriginalState,e.Distortion.Parity,e.Distortion.Remaining,
+                        first=e.Distortion.First.ToArray(),second=e.Distortion.Second.ToArray()}),
                     player=engine.Player.Origin.ToString(),velocity=engine.Player.Velocity.ToString()}));
                 clocks.Add(JsonSerializer.Serialize(frozen?(object)Roots().Select(w=>w.OriginalState):Times().Select(t=>t.OriginalState)));
             }

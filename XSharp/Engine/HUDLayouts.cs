@@ -18,6 +18,7 @@ public abstract partial class BaseEngine
     private Stage liveStage;
     internal bool IsInterfaceEntity(XSharp.Engine.Entities.Entity entity) => liveStage?.IsInterfaceEntity(entity) ?? entity is MenuHUD;
     internal bool CanUpdateGameplayEntity(XSharp.Engine.Entities.Entity entity) => !IsInterfaceEntity(entity) &&
+        CrystalHunterAllowsUpdate(entity) &&
         liveStage?.WasEntityUpdated(entity) != true &&
         entity is not XSharp.Engine.Entities.Enemies.Enemy { IsCrystallized: true } &&
         entity is not XSharp.Engine.Entities.IEntityUpdateOwner { UpdateOwner: XSharp.Engine.Entities.Enemies.Enemy { IsCrystallized: true } };

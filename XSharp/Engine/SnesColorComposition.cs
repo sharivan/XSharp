@@ -123,7 +123,7 @@ public abstract partial class BaseEngine
         if (drawDownLayer)
         {
             BeginSnesPass();
-            World.RenderForeground(0);
+            RenderScrolledForeground(0);
             FinishSnesPass(SnesColorLayer.Bg1);
         }
         if (drawSprites)
@@ -131,7 +131,7 @@ public abstract partial class BaseEngine
         if (drawUpLayer)
         {
             BeginSnesPass();
-            World.RenderForeground(1);
+            RenderScrolledForeground(1);
             FinishSnesPass(SnesColorLayer.Bg1);
         }
         if (drawSprites)

@@ -1,0 +1,111 @@
+{
+  "date": "2026-12-04",
+  "scope": "Crystal Hunter distortion builder, DX9 foreground presentation and transition admission; not full original-game rendered-frame parity",
+  "romSha1": "637079014421563283CDED6AEAA0604597B2E33C",
+  "nativeBuilds": 180,
+  "comparedNativeWords": 80640,
+  "nativeVideoOpportunities": 662,
+  "engineTests": {
+    "passed": 6620,
+    "skipped": 34
+  },
+  "extractorTests": {
+    "passed": 91,
+    "skipped": 0
+  },
+  "newPortableCases": 8,
+  "builds": {
+    "LevelSmokeAndDemo": {
+      "warnings": 0,
+      "errors": 0
+    },
+    "LevelSandbox": {
+      "warnings": 0,
+      "errors": 0
+    }
+  },
+  "host": {
+    "ordinary": {
+      "crystalHunter": true,
+      "capture": true,
+      "solid": true,
+      "dashShatter": true,
+      "chargedSlowdown": true,
+      "crystalSaveUpdates": 40,
+      "crystalBk2Updates": 40,
+      "warpSaveUpdates": 40,
+      "warpBk2Updates": 40,
+      "warpPlayerCameraHold": true,
+      "verticalScrollGpuSamples": true,
+      "slowSaveOpportunities": 40,
+      "slowBk2Opportunities": 40,
+      "noLateAssets": true,
+      "muted": true,
+      "noRom": true
+    },
+    "slots": {
+      "crystalHunter": true,
+      "capture": true,
+      "solid": true,
+      "dashShatter": true,
+      "chargedSlowdown": true,
+      "crystalSaveUpdates": 40,
+      "crystalBk2Updates": 40,
+      "warpSaveUpdates": 40,
+      "warpBk2Updates": 40,
+      "warpPlayerCameraHold": true,
+      "verticalScrollGpuSamples": true,
+      "slowSaveOpportunities": 40,
+      "slowBk2Opportunities": 40,
+      "noLateAssets": true,
+      "muted": true,
+      "noRom": true
+    }
+  },
+  "artifacts": {
+    "docs/parity/x2-crystal-hunter/host-warp.png": {
+      "sha256": "5A85155CA29C08CCD90822F7AFDE01D31465845CE463E12005DF5CECB2C7DA99"
+    },
+    "docs/parity/x2-crystal-hunter/native-warp.json": {
+      "sha256": "7CCBA14E898593F5EA6422774459EEA7B689582C5991CA1BCB4CE98FEDD33CEC"
+    },
+    "docs/parity/x2-crystal-hunter/source.json": {
+      "sha256": "BAA6376634C0E6DE2D15CB6B4E4DFE69392D9D03D0A66F15383500D593784857"
+    },
+    "tools/parity/capture_crystal_hunter_warp.py": {
+      "sha256": "F5E8E904BD0C195FED93DF5C8E536C294344C32F6AB2106AE251869B0C71AB3E"
+    }
+  },
+  "matchingAssemblies": {
+    "XSharp.dll": {
+      "sha256": "190F5D289DEB4C00F9E2FB7FDD423A8EF6B012805572452D01C368D629488A53",
+      "paths": [
+        "XSharpDemo/bin/Debug/net9.0-windows7.0/XSharp.dll",
+        "XSharp.LevelSandbox/bin/Debug/net9.0-windows7.0/XSharp.dll",
+        "tests/XSharp.LevelSmoke/bin/Debug/net9.0-windows7.0/XSharp.dll"
+      ]
+    },
+    "XSharpShared.dll": {
+      "sha256": "D3DD482EC25E7CF84D42BA241AD63F18BC1916FE823FAE4E1E1B5468550A324D",
+      "paths": [
+        "XSharpDemo/bin/Debug/net9.0-windows7.0/XSharpShared.dll",
+        "XSharp.LevelSandbox/bin/Debug/net9.0-windows7.0/XSharpShared.dll",
+        "tests/XSharp.LevelSmoke/bin/Debug/net9.0-windows7.0/XSharpShared.dll"
+      ]
+    },
+    "XSharpDX9.dll": {
+      "sha256": "AB8143C87CD161ABDABAF38A062318C2729642FDF0F8100393BE420ADBC30FD1",
+      "paths": [
+        "XSharpDemo/bin/Debug/net9.0-windows7.0/XSharpDX9.dll",
+        "XSharp.LevelSandbox/bin/Debug/net9.0-windows7.0/XSharpDX9.dll",
+        "tests/XSharp.LevelSmoke/bin/Debug/net9.0-windows7.0/XSharpDX9.dll"
+      ]
+    }
+  },
+  "pending": [
+    "Other renderer backends",
+    "Exact native PPU/NMI publication latency and OAM/frozen-pool exceptions",
+    "Remaining receiver responses and native terrain/gun/drop/fragment integration",
+    "Full original movie and RNG comparison"
+  ]
+}

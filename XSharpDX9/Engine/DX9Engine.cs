@@ -40,7 +40,7 @@ using Vector4 = SharpDX.Vector4;
 
 namespace XSharp.Engine;
 
-public class DX9Engine : BaseEngine
+public partial class DX9Engine : BaseEngine
 {
     private SharpDX.Direct3D9.Surface snesReadback;
     protected override bool SupportsSnesColorComposition => true;
@@ -175,6 +175,7 @@ public class DX9Engine : BaseEngine
         // SharpDX retains Function for its constant table; it must outlive the shader.
         snesBrightnessShader = new PixelShader(device, snesBrightnessBytecode);
         snesBrightnessHandle = snesBrightnessShader.Function.ConstantTable.GetConstantByName(null, "brightness");
+        InitializeVerticalScrollShader();
 
         device.VertexShader = null;
         device.PixelShader = PixelShader;
@@ -275,6 +276,7 @@ public class DX9Engine : BaseEngine
         DisposeResource(PaletteShader);
         DisposeResource(snesBrightnessShader);
         DisposeResource(snesBrightnessBytecode);
+        DisposeVerticalScrollResources();
         DisposeResource(sprite);
         DisposeResource(VertexBuffer);
         DisposeResource(Device);

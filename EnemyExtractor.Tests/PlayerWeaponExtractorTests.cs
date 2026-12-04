@@ -16,6 +16,9 @@ public sealed class PlayerWeaponExtractorTests
         Assert.Equal(6,packet.Images[3].Uploads.Length);Assert.Equal(new byte[]{16,0,3},packet.Animations[1].Entries[0]);
         Assert.Equal(new byte[]{16,128,14},packet.Animations[4].Entries[0]);
         Assert.Contains(packet.Source,s=>s.Address==0x018D1C);Assert.Contains(packet.Source,s=>s.Address==0x019CCF);
+        Assert.Contains(packet.Source,s=>s.Address==0x06B7D2&&s.Hex.StartsWith("01420E0209007F"));
+        Assert.Contains(packet.Source,s=>s.Address==0x088303&&s.Hex.Contains("A25209A00209A94F00540000"));
+        Assert.Contains("WarpExpansion = [10,10,18,32,54,1,2,3,0",PlayerWeaponExtractor.RenderData(packet));
         Assert.DoesNotContain(packet.Source,s=>s.Address==0x02AC08||s.Address==0x08E57F);
         Assert.Equal(1,rom.Number(0x06F411));Assert.Equal(0x80,rom.Number(0x06F4A9));Assert.Equal(0x80,rom.Number(0x06F4CF));
         Assert.Contains(packet.Source,s=>s.Address==0x079051&&s.Hex.Contains("A9018528"));

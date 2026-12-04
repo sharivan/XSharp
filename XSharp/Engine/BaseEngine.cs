@@ -1246,6 +1246,7 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
 
         stageTexture = CreateStageTexture();
         PrepareSnesColorComposition();
+        PrepareScanlineScroll();
 
         RecallPrecacheActions();
 
@@ -2289,7 +2290,7 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
             }
 
             World?.OnFrame();
-            Camera?.DoFrame();
+            if (CrystalHunterAllowsUpdate(Camera)) Camera?.DoFrame();
 
             if (removedEntities.Count > 0)
             {
@@ -3018,6 +3019,7 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
         DisposeResource(blackPixelTexture);
         DisposeResource(stageTexture);
         DisposeSnesColorComposition();
+        DisposeScanlineScroll();
 
         DisposeResource(foregroundTilemap);
         DisposeResource(backgroundTilemap);
@@ -3136,7 +3138,7 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
                 }
 
                 if (drawDownLayer && GameplayLayerVisible("foreground"))
-                    World.RenderForeground(0);
+                    RenderScrolledForeground(0);
 
                 if (drawSprites && GameplayLayerVisible("actors"))
                 {
@@ -3159,7 +3161,7 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
                 }
 
                 if (drawUpLayer && GameplayLayerVisible("foreground"))
-                    World.RenderForeground(1);
+                    RenderScrolledForeground(1);
 
                 if (drawSprites && GameplayLayerVisible("actors"))
                 {
@@ -3233,14 +3235,14 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
                     CompleteEntityPostThink(Player);
             }
 
-            Camera?.PostThink();
+            if (CrystalHunterAllowsUpdate(Camera)) Camera?.PostThink();
 
             if (!Paused && !Freezing && !loadingLevel && (Player == null || !Player.Freezed))
             {
                 NotifyCameraUpdated();
                 AdvanceAfterCameraControllers(FreezingSprites);
                 foreach (var entity in aliveEntities.Where(entity => !IsInterfaceEntity(entity) && entity.UpdateAfterCamera && entity != Camera && entity is not HUD).ToArray())
-                    if (!FreezingSprites || entity is not Sprite sprite || freezingSpriteExceptions.Contains(sprite))
+                    if (CrystalHunterAllowsUpdate(entity) && (!FreezingSprites || entity is not Sprite sprite || freezingSpriteExceptions.Contains(sprite)))
                         CompleteEntityPostThink(entity);
             }
 

@@ -191,6 +191,9 @@ public static partial class PlayerWeaponExtractor
             foreach(var (name,offset) in new[]{("ShatterHorizontal",0),("ShatterVertical",16)})
                 text.Append("    internal static readonly short[] "+name+" = ["+string.Join(",",Enumerable.Range(0,8).Select(i=>
                     ((short)(velocities[offset+2*i]|velocities[offset+2*i+1]<<8)).ToString(CultureInfo.InvariantCulture)))+"];\n");
+            byte[] warp=Convert.FromHexString(packet.Source.Single(s=>s.Address==0x06B7D2).Hex);
+            text.Append("    internal static readonly ushort[] WarpExpansion = ["+string.Join(",",Enumerable.Range(0,40).Select(i=>
+                (warp[27+i*2]|warp[28+i*2]<<8).ToString(CultureInfo.InvariantCulture)))+"];\n");
             return text.Append("}\n").ToString();
         }
         if(packet.Weapon==SpeedBurnerId)

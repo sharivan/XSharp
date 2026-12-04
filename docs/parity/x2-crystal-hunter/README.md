@@ -1,9 +1,10 @@
 # X2 Crystal Hunter
 
 This is the source-based Crystal Hunter implementation on the native weapon
-branch. It is not full original-movie parity. In particular the charged HDMA
-background distortion, complete per-enemy response rows and native scene/drop
-allocation scheduling remain separate work in the broad active goal.
+branch. It is not full original-movie parity. The charged HDMA table builder and
+DX9 layer distortion are implemented; complete per-enemy response rows, native
+scene/drop allocation and original rendered-frame scheduling remain separate
+work in the broad active goal.
 
 ## Original source and extraction
 
@@ -109,6 +110,70 @@ input opportunities and pause/menu presentation remain responsive. Save states
 retain its odd/even opportunity phase in the effect's portable controller.
 No CPU overclock or artificial console-overload pauses are required for this.
 
+## Charged distortion
+
+`X2CrystalHunterWarpControl` ports `$01:9D4F..9EA6` without a graphics device or
+ROM dependency. It retains both224-word buffers, alternating publication phase,
+16-update pulse clock, initial32/subsequent16-update expansion clock and the
+180-update lifetime. `$06:B7D2..B83C` supplies the descriptor, indirect tables and
+expansion patterns through regenerable extractor data. These are not sine-wave
+approximations. Native unsigned word arithmetic also preserves scroll wraparound.
+
+The descriptor uses indirect HDMA mode2 and register `$210E` (BG1 vertical
+scroll). `$08:831D..8328` copies the prepared table at`$0952` to the published
+table at`$0902`; this explains why the actor's header and builder use different
+addresses. The180th build clears the channel enable, before the240-update slow
+phase. `native-warp.json` retains hashes of both complete buffers for every one
+of the180 builds, together with clocks, parity, header and prepared/published
+tables. The test compares every captured word through SHA256, not selected rows.
+The receipt pins the ROM, state, core, emulator, timing settings and Lua checksum.
+
+The additional Right-held capture verifies X stays at integer(129,943), camera
+Y784, across all179 visible routine02 rows. The native freeze bytes1F25..2B are
+all01 then clear on the transition into routine04. X resumes horizontal movement
+on subsequent admitted slow updates. The host holds player/camera, sprites and
+their separately owned controllers during the distortion; ordinary logical
+entities and menu presentation remain independent. Fine-grained native frozen
+pool exceptions and OAM submission are not claimed equivalent by this adapter.
+
+DX9 renders each foreground priority pass into a precached transparent target,
+then samples it with the native signed vertical offsets. Sprites, background BG2
+and HUD are not distorted. Keeping the two priority passes separate preserves
+sprite interleaving. The HLSL shader is compiled during device initialization;
+the target, scanline texture and upload arrays are prepared during device/asset
+setup. Rendering only updates existing resources. This is a backend-specific
+implementation behind a common presentation contract, not the planned universal
+shader language. Other backends still need this presentation capability.
+
+The authored224 rows are centered in logical camera pixels. Taller viewports
+leave the extra rows undisplaced; pixel scaling changes sampling resolution,
+not controller clocks or the wavelength. Both distortion buffers are included
+in the effect's state and BK2 continuation.
+
+The distortion milestone passed6620 engine tests (34 existing skips), all91
+extractor tests and eight new portable cases. Both muted DX9 allocation modes
+passed40-update distortion save/BK2 continuation, the player/camera hold,
+ordinary capture/shatter, charged slowdown and no late asset loads. The GPU
+fixture verifies every target row against an independently encoded color ramp,
+first without displacement and then using the native waveform. Builds completed
+without warnings/errors. `warp-validation.json` records these results, matching
+Demo/Sandbox/smoke assemblies and the retained `host-warp.png` image. The older
+`host-validation.json` describes the preceding functional milestone.
+
+To regenerate the original evidence with a compatible prepared BSNES state:
+
+```powershell
+python tools/parity/capture_crystal_hunter_warp.py --state <prepared.State> --output <new-empty-directory> --move
+```
+
+The tool uses the private background-desktop launcher, muted unthrottled stock
+BSNESv115+, protects the user's ROM/state/configuration hashes and emits full
+temporary data plus`native-warp-summary.json` for the retained fixture. It grants
+only arms, weapon selection and energy; it does not inject a scene, camera,
+palette or graphics. The fixture proves the builder for this stationary admitted
+anchor. It does not prove the complete native PPU image, NMI publication latency,
+other actors' scheduling or whole-stage movie equivalence.
+
 Run focused source/controller checks and the muted DX9 integration smoke:
 
 ```powershell
@@ -121,9 +186,9 @@ The LevelSmoke host accepts `--penguin 0 --crystal-hunter`, the optional X2 asse
 package, content root and optional `--original-object-slots`. See the retained
 host validation receipt for the actual completed checks. Passing these checks
 does not prove native gun placement, terrain probes, every enemy's current-state
-resistance, whole-stage RNG, HDMA visuals or stock-core movie equivalence.
+resistance, whole-stage RNG, exact HDMA/PPU publication timing or stock-core movie equivalence.
 
-The final local suite passed6612 engine tests with34 existing skips,91 extractor
+The preceding functional milestone (`a2ec2c7f`) passed6612 engine tests with34 existing skips,91 extractor
 tests and60 audio tests. The24 Crystal Hunter cases include free-flight/no-block,
 native launch rows, explicit receiver eligibility and pre-damage reflection,
 capture/fall/bounce/shatter, fragment motion and saved time-gate parity. Both

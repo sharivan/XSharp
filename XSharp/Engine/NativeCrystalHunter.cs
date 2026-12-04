@@ -15,7 +15,27 @@ public abstract partial class BaseEngine
     // preserving the saved field layout of every preexisting Enemy subclass.
     private readonly List<X2CrystalHunterWeapon> crystalCaptures=[];
     private long crystalCaptureFrame=long.MinValue;
-    private void InvalidateCrystalHunterCaptures(){crystalCaptures.Clear();crystalCaptureFrame=long.MinValue;}
+    private X2CrystalHunterTimeEffect crystalTime;
+    private long crystalTimeFrame=long.MinValue;
+    private void InvalidateCrystalHunterCaptures(){crystalCaptures.Clear();crystalCaptureFrame=long.MinValue;crystalTime=null;crystalTimeFrame=long.MinValue;}
+    internal void TrackCrystalHunterTime(X2CrystalHunterTimeEffect effect){crystalTime=effect;crystalTimeFrame=FrameCounter;}
+    private X2CrystalHunterTimeEffect CrystalHunterTime
+    {
+        get
+        {
+            if(crystalTimeFrame!=FrameCounter)
+            {
+                crystalTimeFrame=FrameCounter;
+                crystalTime=Entities?.OfType<X2CrystalHunterTimeEffect>().FirstOrDefault(e=>e.Alive&&!e.MarkedToRemove);
+            }
+            return crystalTime is {Alive:true,MarkedToRemove:false}?crystalTime:null;
+        }
+    }
+    // Source1F25..2B selects the frozen dispatchers during the distortion.
+    // Keep the effect's own clock alive and release the rest when it clears HDMA.
+    private bool CrystalHunterAllowsUpdate(Entity entity)=>CrystalHunterTime is not {} effect||
+        !effect.Distortion.Active||ReferenceEquals(entity,effect)||
+        entity is not Sprite&&entity is not IEntityUpdateOwner&&!ReferenceEquals(entity,Camera);
     private void RefreshCrystalHunterCaptures()
     {
         if(crystalCaptureFrame==FrameCounter)return;
@@ -66,7 +86,7 @@ public abstract partial class BaseEngine
     }
     private bool AdmitCrystalHunterGameplay()
     {
-        var time=Entities?.OfType<X2CrystalHunterTimeEffect>().FirstOrDefault(e=>e.Alive&&!e.MarkedToRemove);
+        var time=CrystalHunterTime;
         return time==null||time.AdmitGameplay();
     }
     internal void EmitCrystalHunterShatter(X2CrystalHunterWeapon crystal)
