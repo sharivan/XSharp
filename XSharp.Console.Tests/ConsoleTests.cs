@@ -5,6 +5,21 @@ namespace XSharp.ConsoleTests;
 
 public sealed class ConsoleTests
 {
+    [Theory]
+    [InlineData("|")]
+    [InlineData("\\")]
+    [InlineData("Backslash")]
+    public void PipeBindingUsesOneCanonicalPhysicalKeyAcrossConfigRoundTrips(string key)
+    {
+        var c = new DeveloperConsole();
+        c.SetBinding(key, "host_framestep");
+        Assert.Equal("host_framestep", c.Bindings["backslash"]);
+        var restored = new DeveloperConsole();
+        Run(restored, c.ExportConfig());
+        Assert.Equal(c.Bindings["backslash"], restored.Bindings["backslash"]);
+        Run(restored, "unbind \"|\"");
+        Assert.Equal("", restored.Bindings["backslash"]);
+    }
     [Fact]
     public void RemovingAJoystickOverrideReleasesItsHeldCommandAndLeavesKeyboardBindsIntact()
     {

@@ -388,3 +388,63 @@ Validation on2026-12-03: four focused tests and the6,032-test engine suite pass
 (34 existing skips). A muted production-DX9 run imports32 HP before spawn,
 checks full/injured HP behavior and clamping, clears the override, restores a
 binary save and reloads the checkpoint with the32-HP override intact.
+
+## Debug shortcuts and frame advance
+
+Keyboard **Pause** toggles the simulation freeze, independently of the gameplay
+pause menu. While frozen, press **|** to accept exactly one simulation update;
+holding the key does not repeat. Pipe and backslash refer to the same physical
+`backslash` key. Layouts placing pipe on another physical key can bind that key
+explicitly, for example `bind oem102 host_framestep`.
+
+```text
+bind pause host_frameadvance
+bind "|" host_framestep
+unbind "|"
+bind f6 host_framestep
+bind f11 toggleconsole
+unbind grave
+bind f8 sandbox_level_select
+```
+
+`host_framestep` also freezes a running simulation and advances one frame.
+Bindings are exported with the archived config and can be replaced/disabled;
+`unbind` prevents the former hardcoded action from firing. The desktop console
+owns keyboard bindings whose command is exactly `toggleconsole`, so they work
+both while the console captures input and while the game is running. Its
+`con_enable` switch and key-repeat suppression also apply to the replacement.
+Sandbox exposes `sandbox_level_select` for the native level/checkpoint dialog;
+an explicit F8 binding or unbind overrides its historical window shortcut.
+The system-menu action remains available.
+
+| Default key | Bind command |
+| --- | --- |
+| Pause | `host_frameadvance` |
+| Backslash / pipe | `host_framestep` |
+| Grave | `toggleconsole` |
+| F5 / F7 | `save` / `load` |
+| F9 / F10 | `demo_record_toggle` / `demo_play_toggle` |
+| Equals / Minus | `save_slot_next` / `save_slot_previous` |
+| N / M | `noclip` / `toggle camera_unlocked` |
+| 1 / 2 | `toggle r_drawhitboxes` / `toggle r_drawcolliders` |
+| 3 / 4 | `toggle r_drawlevelbounds` / `toggle r_drawtouchingmaps` |
+| 5 / 6 | `toggle r_highlighttiles` / `toggle r_drawplayerorigin` |
+| 7 / 8 | `toggle r_showinfo` / `toggle r_drawcheckpoints` |
+| 9 / 0 | `toggle r_drawtriggers` / `toggle r_drawcameralocks` |
+| F1 / F2 | `toggle r_drawbackground` / `toggle r_drawforeground_back` |
+| F3 / F4 | `toggle r_drawforeground_front` / `toggle r_drawsprites` |
+
+Cheat and movie authorization is shared with the console commands. For example,
+F7 cannot load a state without `sv_cheats 1`, and the camera unlock binding now
+uses the same cheat-protected convar as a typed command. Repeated held keys emit
+only one denial per press. Rendering/debug commands do not enter the movie's
+simulation command timeline.
+
+Validation: 6,501 engine cases pass with 34 existing skips; 52 console cases pass.
+A muted DX9 host checks 170 freeze/step/rebind observations. A separate UI-only
+fixture runs on a private Windows desktop with no graphics/audio initialization:
+12 checks cover open/close/repeat, disabled grave, selector rebinding/disabled F8,
+config export and zero simulation advancement. Run it with
+`--ui-bindings-only=<absolute-level-asset-directory>` in `XSharp.LevelSmoke`.
+D3D9 cannot initialize on that private desktop (`D3DERR_INVALIDCALL`), so renderer
+and isolated UI results are intentionally separate tests.

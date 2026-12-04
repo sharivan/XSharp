@@ -248,6 +248,7 @@ public abstract partial class BaseEngine
         }
         foreach (var (key, action) in new[] { ("left", "left"), ("right", "right"), ("up", "up"), ("down", "down"), ("v", "attack"), ("c", "jump"), ("x", "dash"), ("d", "weapon"), ("l", "prevweapon"), ("r", "nextweapon"), ("return", "start"), ("escape", "select") })
             c.SetBinding(key, "+" + action);
+        RegisterDebugBindings(c);
         c.ReadConfig = file =>
         {
             string path = ConsoleConfigPath(file);
@@ -525,7 +526,10 @@ public abstract partial class BaseEngine
     private Keys PollConsoleBindings(IKeyboardState state)
     {
         foreach (string name in Console.Bindings.Keys.ToArray())
-            if (name != "grave" && Enum.TryParse<Key>(name, true, out var key))
+            // The desktop filter owns console toggle keys, including while the
+            // console captures input. Do not toggle twice on its closing key.
+            if (!Console.Bindings[name].Equals("toggleconsole", StringComparison.OrdinalIgnoreCase) &&
+                Enum.TryParse<Key>(name, true, out var key))
                 Console.KeyState(name, state.IsPressed(key));
         Console.Flush();
         return ConsoleButtonState;

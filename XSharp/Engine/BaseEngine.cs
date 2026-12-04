@@ -1518,6 +1518,9 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
             var state = keyboard.GetCurrentState();
             bool capturingSettings = CaptureSettingsKeyboard(state);
             keys |= capturingSettings ? Keys.NONE : PollConsoleBindings(state);
+            // Bind commands run during polling. A freeze/unfreeze affects this
+            // update immediately; a single-step is consumed by OnFrame below.
+            nextFrame = !frameAdvance;
             if (capturingSettings) state = new BlockedSettingsKeyboard();
             state = new ConsoleShortcutState(state, Console.Bindings);
 

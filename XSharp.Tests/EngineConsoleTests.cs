@@ -28,6 +28,61 @@ public partial class LadderGapPhysicsTests
             return pressed.Contains(key);
         }
     }
+
+    private bool PollFrameAdvance(params Key[] keys)
+    {
+        ConsoleForTest();
+        var keyboard = new Mock<IKeyboard>();
+        keyboard.Setup(k => k.GetCurrentState()).Returns(new ConsoleKeyboard(keys));
+        Set("keyboard", keyboard.Object);
+        Mock.Get(engine).Setup(e => e.IsFocused()).Returns(true);
+        object[] args = [false];
+        typeof(BaseEngine).GetMethod("HandleInput", BindingFlags.Instance | BindingFlags.NonPublic)!.Invoke(engine, args);
+        return (bool)args[0];
+    }
+
+    [Fact]
+    public void KeyboardPauseFreezesImmediatelyAndHeldKeysDoNotToggleRepeatedly()
+    {
+        Assert.True(PollFrameAdvance());
+        Assert.False(PollFrameAdvance(Key.Pause));
+        Assert.False(PollFrameAdvance(Key.Pause));
+        Assert.False(PollFrameAdvance());
+        Assert.True(PollFrameAdvance(Key.Pause));
+        Assert.False(engine.Paused); // The gameplay pause menu is independent.
+    }
+
+    [Fact]
+    public void PipeStepsOncePerPressWithoutHoldAutorepeatAndCanBeRebound()
+    {
+        var c = ConsoleForTest();
+        Assert.Equal("host_framestep", c.Bindings[DeveloperConsole.NormalizeKey("|")]);
+        Assert.False(PollFrameAdvance(Key.Backslash));
+        var step = typeof(BaseEngine).GetField("consoleStep", BindingFlags.Instance | BindingFlags.NonPublic)!;
+        Assert.True((bool)step.GetValue(engine)!);
+        step.SetValue(engine, false); // OnFrame consumes the accepted step.
+        for (int i = 0; i < 100; i++) Assert.False(PollFrameAdvance(Key.Backslash));
+        Assert.False((bool)step.GetValue(engine)!);
+        PollFrameAdvance();
+        Execute(c, "unbind \"|\"; bind f6 host_framestep");
+        PollFrameAdvance(Key.Backslash);
+        Assert.False((bool)step.GetValue(engine)!);
+        PollFrameAdvance(Key.F6);
+        Assert.True((bool)step.GetValue(engine)!);
+    }
+
+    [Fact]
+    public void DebugBindingsCanBeDisabledOrMovedWithoutInvokingLegacyFallbacks()
+    {
+        var c = ConsoleForTest();
+        Execute(c, "unbind pause; bind f6 host_frameadvance; unbind d1; bind space \"toggle r_drawhitboxes\"");
+        Assert.True(PollFrameAdvance(Key.Pause, Key.D1));
+        Assert.False(c.Variables["r_drawhitboxes"].Bool);
+        PollFrameAdvance();
+        Assert.False(PollFrameAdvance(Key.F6, Key.Space));
+        Assert.True(c.Variables["r_drawhitboxes"].Bool);
+        Assert.Contains("bind \"f6\" \"host_frameadvance\"", c.ExportConfig());
+    }
     private static void Execute(DeveloperConsole console, string commands)
     {
         console.Enqueue(commands);

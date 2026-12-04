@@ -15,6 +15,8 @@ internal static class Program
     {
         try
         {
+            if (args.FirstOrDefault(a => a.StartsWith("--ui-bindings-only=")) is { } uiBindings)
+                return UiBindingsSmoke.Run(uiBindings[19..]);
             if (args.Any(arg => arg.StartsWith("--native-sdl=")))
                 return SdlNativePauseMenuSmoke.Run(args);
             string? file = args.Length > 0 && args[0] != "--penguin" ? Path.GetFullPath(args[0]) : null;
@@ -282,6 +284,8 @@ internal static class Program
                 return PlayerCaptureSmoke.Run(engine, keys => ((ScriptedLevelEngine) engine).Input = keys);
             if (args.Contains("--command-dash"))
                 return CommandDashSmoke.Run(engine, keys => ((ScriptedLevelEngine) engine).Input = keys);
+            if (args.Contains("--frame-advance-bindings"))
+                return FrameAdvanceBindingsSmoke.Run(engine, enabled => ((ScriptedLevelEngine)engine).UseKeyboardInput = enabled);
             if(args.Contains("--player-techniques"))
                 return PlayerTechniquesSmoke.Run(engine,keys=>((ScriptedLevelEngine)engine).Input=keys, capturePath,
                     callback => ((ScriptedLevelEngine)engine).BeforePresent = callback);
@@ -1486,6 +1490,8 @@ internal static class Program
 
     private sealed class ScriptedLevelEngine : DX9Engine
     {
+        public bool UseKeyboardInput { get; set; }
+        public override bool IsFocused() => UseKeyboardInput || base.IsFocused();
         protected override XSharp.Engine.Input.IJoystickProvider CreateJoystickProvider()
         {
             return controllerSmokeProvider ?? base.CreateJoystickProvider();
@@ -1511,6 +1517,7 @@ internal static class Program
         }
         protected override XSharp.Engine.Keys ReadFrameInput(out bool nextFrame)
         {
+            if (UseKeyboardInput) return base.ReadFrameInput(out nextFrame);
             nextFrame = true;
             return Input;
         }

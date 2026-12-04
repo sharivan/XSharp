@@ -50,6 +50,13 @@ internal static class ConsoleSmoke
         Require(bottom.Controls.OfType<Button>().All(b => bottom.ClientRectangle.Contains(b.Bounds)), "Console buttons extend beyond the command panel.");
         var repeat = Message.Create(game.Handle, 0x100, (IntPtr) (int) Keys.Oemtilde, (IntPtr) (1L << 30));
         Require(Application.FilterMessage(ref repeat) && engine.Console.IsOpen, "Holding the console key toggled it repeatedly.");
+        engine.Console.SetBinding("grave", ""); engine.Console.SetBinding("f6", "toggleconsole");
+        var disabled = Message.Create(game.Handle, 0x100, (IntPtr)(int)Keys.Oemtilde, IntPtr.Zero);
+        Require(!Application.FilterMessage(ref disabled) && engine.Console.IsOpen, "An unbound console key still toggled the window.");
+        var rebound = Message.Create(game.Handle, 0x100, (IntPtr)(int)Keys.F6, IntPtr.Zero);
+        Require(Application.FilterMessage(ref rebound) && !engine.Console.IsOpen, "The rebound key could not close the console.");
+        Require(Application.FilterMessage(ref rebound) && engine.Console.IsOpen, "The rebound key could not reopen the console.");
+        engine.Console.SetBinding("grave", "toggleconsole"); engine.Console.RemoveBinding("f6");
         window.CommandText = "set console_test_value 7";
         window.Submit();
         Step();

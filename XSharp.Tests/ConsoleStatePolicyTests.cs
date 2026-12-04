@@ -34,23 +34,23 @@ public sealed partial class LadderGapPhysicsTests
         Mock.Get(engine).Setup(e => e.IsFocused()).Returns(true);
         var handle = typeof(BaseEngine).GetMethod("HandleInput", BindingFlags.Instance | BindingFlags.NonPublic)!;
         void Poll(params Key[] keys) { state = new(keys); handle.Invoke(engine, [false]); DrainLogs(); }
-        int Warnings() => c.Lines.Count(line => line.Kind == ConsoleLineKind.Warning &&
-            line.Text.EndsWith("Can't load a state without sv_cheats 1."));
+        int Denials() => c.Lines.Count(line => line.Kind == ConsoleLineKind.Error &&
+            line.Text == "Can't use load without sv_cheats 1.");
 
         Poll(Key.F7);
-        Assert.Equal(1, Warnings());
+        Assert.Equal(1, Denials());
         Poll(Key.F7);
-        Assert.Equal(1, Warnings());
+        Assert.Equal(1, Denials());
         Poll();
         Poll(Key.F7);
-        Assert.Equal(2, Warnings());
+        Assert.Equal(2, Denials());
 
         Execute(c, "sv_cheats 1");
         engine.Demo.StartInputPlayback(new DemoMovie([Keys.NONE]));
         Poll();
         Poll(Key.F7);
-        Assert.Equal(2, Warnings());
-        Assert.Contains(c.Lines, line => line.Text.EndsWith("Stop the active demo before loading a state."));
+        Assert.Equal(2, Denials());
+        Assert.Contains(c.Lines, line => line.Text == "Stop demo playback before changing the simulation.");
     }
 
     [Fact]

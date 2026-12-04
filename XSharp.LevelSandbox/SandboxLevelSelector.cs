@@ -1,6 +1,7 @@
 using System.Runtime.InteropServices;
 using XSharp.Engine;
 using XSharp.Engine.Demos;
+using XSharp.CommandConsole;
 
 namespace XSharp.LevelSandbox;
 
@@ -19,6 +20,8 @@ internal sealed class SandboxLevelSelector : NativeWindow, IDisposable
     {
         this.owner = owner;
         catalog = new SandboxLevelCatalog(assets);
+        BaseEngine.Engine.Console.Register(new ConCommand("sandbox_level_select", "Open the Sandbox level/checkpoint selector.",
+            args => { args.Require(1, 1, "sandbox_level_select"); QueueSelector(); }, MutatesWorld: false));
         owner.HandleCreated += Attach;
         owner.HandleDestroyed += Detach;
         if (owner.IsHandleCreated)
@@ -42,17 +45,24 @@ internal sealed class SandboxLevelSelector : NativeWindow, IDisposable
     protected override void WndProc(ref Message message)
     {
         if ((message.Msg == SystemCommand && (message.WParam.ToInt32() & 0xFFF0) == SelectLevelCommand) ||
-            (message.Msg == KeyDown && message.WParam.ToInt32() == (int) System.Windows.Forms.Keys.F8))
+            (message.Msg == KeyDown && message.WParam.ToInt32() == (int) System.Windows.Forms.Keys.F8 &&
+             !BaseEngine.Engine.Console.Bindings.ContainsKey("f8")))
         {
             // Ignore the repeated key messages while F8 is held.
             if (!selecting && (message.Msg == SystemCommand || (message.LParam.ToInt64() & (1L << 30)) == 0))
             {
-                selecting = true;
-                owner.BeginInvoke(ShowSelector);
+                QueueSelector();
             }
             return;
         }
         base.WndProc(ref message);
+    }
+
+    private void QueueSelector()
+    {
+        if (selecting || owner.IsDisposed || !owner.IsHandleCreated) return;
+        selecting = true;
+        owner.BeginInvoke(ShowSelector);
     }
 
     private void ShowSelector()

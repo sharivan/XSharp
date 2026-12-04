@@ -1,4 +1,5 @@
 using XSharp.Engine;
+using XSharp.CommandConsole;
 using Keys = System.Windows.Forms.Keys;
 
 namespace XSharp.ConsoleUI;
@@ -48,8 +49,16 @@ public sealed class DesktopConsoleHost : IMessageFilter, IDisposable
                 engine.Console.KeyState(key, false);
             return false;
         }
-        bool toggle = m.Msg == KeyDown && (Keys) (int) m.WParam == Keys.Oemtilde
-            || m.Msg == Character && (char) (int) m.WParam == '`';
+        if (m.Msg == Character && (char)(int)m.WParam != '`') return false;
+        string keyName = m.Msg == Character ? "grave" : (Keys)(int)m.WParam switch
+        {
+            Keys.Oemtilde => "grave",
+            Keys.OemPipe => "backslash",
+            Keys.Oem102 => "oem102",
+            _ => DeveloperConsole.NormalizeKey(((Keys)(int)m.WParam).ToString())
+        };
+        bool configured = engine.Console.Bindings.TryGetValue(keyName, out string command);
+        bool toggle = configured ? command.Equals("toggleconsole", StringComparison.OrdinalIgnoreCase) : keyName == "grave";
         if (!toggle || !engine.Console.Variables["con_enable"].Bool || (Control.ModifierKeys & (Keys.Control | Keys.Alt)) != 0)
             return false;
         if (m.Msg == KeyDown && (((long) m.LParam >> 30) & 1) != 0)

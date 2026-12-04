@@ -33,6 +33,15 @@ internal static class SandboxSelectionSmoke
         Require(engine.CurrentLevelDefinition == previous && engine.CurrentCheckpoint == previousCheckpoint &&
             engine.FrameCounter == frame && engine.Player == originalPlayer,
             "Cancelling the selector modified the active level.");
+        engine.Console.Enqueue("unbind f8; bind f6 sandbox_level_select"); engine.Console.Flush();
+        Require(PostMessage(owner.Handle, 0x100, (int)System.Windows.Forms.Keys.F8, 0), "Failed to send disabled F8.");
+        Application.DoEvents();
+        Require(!Application.OpenForms.OfType<LevelSelectionDialog>().Any(), "Unbound F8 still opened the selector.");
+        UseDialog(owner, false, dialog => dialog.DialogResult = DialogResult.Cancel, () =>
+        {
+            engine.Console.KeyState("f6", true); engine.Console.KeyState("f6", false); engine.Console.Flush();
+        });
+        engine.Console.RemoveBinding("f6"); engine.Console.RemoveBinding("f8");
 
         SelectStage(owner, OriginalGame.X2, 2, 1);
         Require(engine.CurrentGame == OriginalGame.X2 && engine.CurrentStage == 2 && engine.CurrentCheckpoint?.Point == 1,
@@ -126,7 +135,7 @@ internal static class SandboxSelectionSmoke
         });
     }
 
-    private static void UseDialog(Form owner, bool byShortcut, Action<LevelSelectionDialog> exercise)
+    private static void UseDialog(Form owner, bool byShortcut, Action<LevelSelectionDialog> exercise, Action? trigger = null)
     {
         Exception? failure = null;
         bool handled = false;
@@ -149,7 +158,8 @@ internal static class SandboxSelectionSmoke
             handled = true;
         };
         timer.Start();
-        Require(PostMessage(owner.Handle, byShortcut ? 0x100u : 0x112u,
+        if (trigger != null) trigger();
+        else Require(PostMessage(owner.Handle, byShortcut ? 0x100u : 0x112u,
             byShortcut ? (int) System.Windows.Forms.Keys.F8 : 0x1D10, 0), "Failed to dispatch the selector action.");
         var elapsed = Stopwatch.StartNew();
         while (!handled && elapsed.Elapsed < TimeSpan.FromSeconds(5))

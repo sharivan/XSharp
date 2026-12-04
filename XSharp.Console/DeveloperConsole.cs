@@ -324,6 +324,7 @@ public sealed partial class DeveloperConsole
             "pgup" => "pageup",
             "pgdn" => "pagedown",
             "`" or "~" => "grave",
+            "|" or "\\" => "backslash",
             _ => key.ToLowerInvariant()
         };
     }
