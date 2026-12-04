@@ -36,3 +36,10 @@ The installed BizHawk2.11 Snes9x and BSNES settings expose no main-CPU overclock
 control. Stock-core fast-forward accelerates analysis in real time but does not
 remove native CPU overload. If an overclock-capable core is added later, preserve
 the stock installation/configuration and identify those captures separately.
+
+`tools/parity/capture_speed_burner_trail.py` applies this distinction to the
+native X2 small06 reference: an execution hook admits actor updates, and each
+retained row has independent video-frame/lag markers. It refuses multiple actor
+entries in a single video frame rather than treating a partial snapshot as all
+intermediate updates. This is one controller reference, not a general-purpose
+normalizer or a cycle-accurate engine scheduler.

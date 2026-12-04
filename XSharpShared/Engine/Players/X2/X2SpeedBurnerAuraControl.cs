@@ -13,13 +13,13 @@ public sealed class X2SpeedBurnerAuraControl
     public bool CanDamage=>Alive&&Visible&&!inhibit;
     public byte Image=>animation.Frame;
     public byte PalettePhase=>(byte)(animation.Flags&15);
-    public bool SteamRequested {get;private set;}
-    public void Begin(bool submerged){Alive=true;Visible=!submerged;inhibit=submerged;animation.Set(0x26,0);SteamRequested=false;}
+    public bool BubbleRequested {get;private set;}
+    public void Begin(bool submerged){Alive=true;Visible=!submerged;inhibit=submerged;animation.Set(0x26,0);BubbleRequested=false;}
     public void Step(bool playerBurning,bool submerged,long frame)
     {
-        SteamRequested=false;if(!Alive)return;
+        BubbleRequested=false;if(!Alive)return;
         if(!playerBurning){Alive=Visible=false;return;}
         inhibit=!inhibit;animation.Advance();Visible=!submerged;
-        if(submerged){inhibit=true;SteamRequested=(frame&1)==0;}
+        if(submerged){inhibit=true;BubbleRequested=(frame&1)==0;}
     }
 }

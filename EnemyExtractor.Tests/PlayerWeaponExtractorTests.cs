@@ -15,6 +15,9 @@ public sealed class PlayerWeaponExtractorTests
         Assert.Equal(3,aura.Images.Length);Assert.Single(aura.Animations);Assert.Equal(0x26,aura.SpriteAssembly);
         Assert.Equal(12,fire.Images[13].InheritedImage);Assert.Equal(14,fire.Images[15].InheritedImage);
         Assert.Equal(new[]{0x50,0x110,0x28,0x2A},fire.Palettes.Select(p=>p.Resource));
+        Assert.Contains(fire.Source, s=>s.Address==0x80F9EA && s.Meaning.Contains("06 reaches02AAA4"));
+        Assert.Contains(fire.Source, s=>s.Address==0x02AAA4);
+        Assert.DoesNotContain(fire.Source, s=>s.Address==0x0184E7);
         Assert.Contains("class X2SpeedBurnerData",PlayerWeaponExtractor.RenderData(fire));
         Assert.Contains("class X2SpeedBurnerAuraData",PlayerWeaponExtractor.RenderData(aura));
         string folder=Path.Combine(Path.GetTempPath(),"xsharp-burner-"+Guid.NewGuid().ToString("N"));

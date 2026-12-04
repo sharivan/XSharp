@@ -5,6 +5,7 @@ using XSharp.Engine;
 using XSharp.Engine.Demos;
 using XSharp.Engine.Entities;
 using XSharp.Engine.Entities.Weapons;
+using XSharp.Engine.Entities.Effects;
 using XSharp.Engine.Sound;
 using Keys=XSharp.Engine.Keys;
 
@@ -28,6 +29,21 @@ internal static class SpeedBurnerSmoke
         for(int i=0;i<12;i++){if(i==8)Capture("ordinary");Tick();ground|=Shots().Any(w=>w.GroundFlame);}
         Require(first.Origin.X>start.X+40,"Native fireball did not travel at five pixels/update.");
         Require(ground,"Fireball did not emit ground flames over the actual level floor.");
+        Require(engine.Entities.OfType<X2SpeedBurnerTrailEffect>().Any(w=>w.Alive&&!w.MarkedToRemove),
+            "Ordinary fireball did not emit its native small06 trail.");
+        using var trailState=new MemoryStream();
+        using(var writer=new BinaryWriter(trailState,Encoding.UTF8,true))engine.Serialize(writer);
+        var trailExpected=TrailTrace();RestoreTrails();
+        Require(trailExpected.SequenceEqual(TrailTrace()),"Live trail full-state continuation diverged.");RestoreTrails();
+        string trailMovie=Path.Combine(Path.GetTempPath(),"xsharp-burner-trails-"+Guid.NewGuid().ToString("N")+".bk2");
+        try
+        {
+            engine.Demo.StartRecording(trailMovie);trailExpected=TrailTrace();engine.Demo.StopRecording();
+            engine.Demo.StartPlayback(trailMovie);
+            Require(trailExpected.SequenceEqual(TrailTrace()),"Live trail BK2 continuation diverged.");engine.Demo.StopPlayback();
+        }
+        finally{if(File.Exists(trailMovie))File.Delete(trailMovie);}
+        RestoreTrails();first=Shots().Single(w=>!w.Charged&&!w.GroundFlame);
         SpinWheelSmoke.Target target=engine.Entities.Create<SpinWheelSmoke.Target>(new{Origin=first.Origin+(8,0)});target.Spawn();
         for(int i=0;i<8;i++)Tick();Require(target.Health<32,"Enemy collision did not receive ordinary fire damage.");target.Kill();Clear();Tick();
         engine.TrySetWeaponEnergy("speed_burner",7168);
@@ -47,7 +63,23 @@ internal static class SpeedBurnerSmoke
         Require(sounds==Cached("precachedSounds")&&sheets==Cached("spriteSheets"),"Speed Burner loaded an asset during gameplay.");
         for(int i=0;i<8;i++)Require(engine.GetSoundChannelByIndex(i) is NAudioSoundChannel{Muted:true,OutputVolume:0},"Burner smoke became audible.");
         Console.WriteLine(JsonSerializer.Serialize(new{speedBurner=true,ordinaryContact=true,groundFlames=true,charged=true,
-            correctAuraSheet=true,finiteMovement=true,saveUpdates=80,bk2Updates=80,noLateAssets=true,muted=true,noRom=engine.ROMPath==null}));return 0;
+            dryTrails=true,trailSaveUpdates=20,trailBk2Updates=20,correctAuraSheet=true,finiteMovement=true,
+            saveUpdates=80,bk2Updates=80,noLateAssets=true,muted=true,noRom=engine.ROMPath==null}));return 0;
+
+        string[] TrailTrace()
+        {
+            var rows=new List<string>();
+            for(int i=0;i<20;i++)
+            {
+                Tick();rows.Add(JsonSerializer.Serialize(new{engine.FrameCounter,seed=engine.RNG.Value,
+                    effects=engine.Entities.OfType<X2SpeedBurnerTrailEffect>().Where(e=>e.Alive&&!e.MarkedToRemove)
+                        .Select(e=>new{e.Index,slot=e.NativeSlot.Address,x=e.Origin.X.RawValue,y=e.Origin.Y.RawValue,
+                            vx=e.Velocity.X.RawValue,vy=e.Velocity.Y.RawValue,e.Visible,frame=e.CurrentAnimation?.CurrentFrame}),
+                    fire=Shots().Select(w=>w.OrdinaryState)}));
+            }
+            return rows.ToArray();
+        }
+        void RestoreTrails(){trailState.Position=0;using var reader=new BinaryReader(trailState,Encoding.UTF8,true);engine.Deserialize(reader);}
 
         string[] Trace()
         {

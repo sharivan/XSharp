@@ -33,18 +33,28 @@ public sealed class X2SpeedBurnerTests
         var world=new Terrain{FloorMaterial=0x34};var fire=new X2SpeedBurnerControl();fire.Begin((100,100),true);
         for(int frame=1;frame<=16;frame++)
         {
-            fire.Step(world,0,0,frame);Assert.Equal(frame%4==0,fire.GroundFlameRequested);
-            Assert.Equal(frame>=8&&frame%4==0?1:0,fire.SteamRequested);
+            var before=fire.Origin;
+            fire.Step(world,0,0,frame);Assert.Equal(before,fire.ChildOrigin);Assert.Equal(frame%4==0,fire.GroundFlameRequested);
+            Assert.Equal(frame>=8&&frame%4==0,fire.TrailRequested);
         }
-        world.FloorMaterial=0;fire.Step(world,0,0,20);Assert.False(fire.GroundFlameRequested);Assert.Equal(1,fire.SteamRequested);
+        world.FloorMaterial=0;fire.Step(world,0,0,20);Assert.False(fire.GroundFlameRequested);Assert.True(fire.TrailRequested);
+    }
+    [Fact]
+    public void WaterConversionDoesNotCancelTheDryTrailAllocatedEarlierInTheSameUpdate()
+    {
+        var fire=new X2SpeedBurnerControl();var world=new Terrain();fire.Begin((100,100),true);
+        for(int i=1;i<12;i++)fire.Step(world,0,0,i);
+        world.Water=true;fire.Step(world,0,0,12);
+        Assert.True(fire.TrailRequested);Assert.False(fire.WaterPlumesRequested);Assert.True(fire.Snapshot.Water);
+        fire.Step(world,0,0,13);Assert.False(fire.TrailRequested);Assert.True(fire.WaterPlumesRequested);
     }
     [Fact]
     public void UnderwaterAliasIsNonDamagingAndRequestsExactlyTwoVaporChildren()
     {
         var fire=new X2SpeedBurnerControl();var world=new Terrain{Water=true};fire.Begin((100,100),true,submerged:true);
         Assert.Equal((byte)0x39,fire.SoundRequested);Assert.False(fire.CanDamage);
-        fire.Step(world,0,0,1);Assert.Equal(2,fire.SteamRequested);Assert.False(fire.Visible);Assert.Equal(100,fire.Origin.X.Floor());
-        fire.Step(world,0,0,2);Assert.Equal(0,fire.SteamRequested);Assert.Equal(105,fire.Origin.X.Floor());
+        fire.Step(world,0,0,1);Assert.True(fire.WaterPlumesRequested);Assert.False(fire.Visible);Assert.Equal(100,fire.Origin.X.Floor());
+        fire.Step(world,0,0,2);Assert.False(fire.WaterPlumesRequested);Assert.Equal(105,fire.Origin.X.Floor());
         for(int i=0;i<100&&fire.Alive;i++)fire.Step(world,0,0,i);
         Assert.False(fire.Alive);
     }
@@ -54,7 +64,7 @@ public sealed class X2SpeedBurnerTests
         var fire=new X2SpeedBurnerControl();var world=new Terrain();fire.Begin((100,100),true);
         fire.Step(world,0,0,1);world.Water=true;fire.Step(world,0,0,2);
         Assert.Equal((byte)14,fire.Snapshot.Routine);Assert.False(fire.CanDamage);Assert.Equal(110,fire.Origin.X.Floor());
-        fire.Step(world,0,0,3);Assert.Equal(2,fire.SteamRequested);Assert.False(fire.Visible);
+        fire.Step(world,0,0,3);Assert.True(fire.WaterPlumesRequested);Assert.False(fire.Visible);
     }
     [Fact]
     public void ImpactStopsMovingAndRetiresThroughTheNativeTerminalMarker()
@@ -112,7 +122,7 @@ public sealed class X2SpeedBurnerTests
         var aura=new X2SpeedBurnerAuraControl();aura.Begin(false);Assert.True(aura.CanDamage);
         aura.Step(true,false,1);Assert.False(aura.CanDamage);
         aura.Step(true,false,2);Assert.True(aura.CanDamage);Assert.Equal((byte)1,aura.PalettePhase);
-        aura.Step(true,true,4);Assert.False(aura.Visible);Assert.False(aura.CanDamage);Assert.True(aura.SteamRequested);
+        aura.Step(true,true,4);Assert.False(aura.Visible);Assert.False(aura.CanDamage);Assert.True(aura.BubbleRequested);
         aura.Step(false,false,5);Assert.False(aura.Alive);
     }
     [Fact]
@@ -125,7 +135,8 @@ public sealed class X2SpeedBurnerTests
         for(int i=0;i<60;i++)
         {
             if(i==12){fire.Hit();clone.Hit();}fire.Step(world,0,0,i);clone.Step(world,0,0,i);
-            Assert.Equal(fire.Snapshot,clone.Snapshot);Assert.Equal(fire.GroundFlameRequested,clone.GroundFlameRequested);Assert.Equal(fire.SteamRequested,clone.SteamRequested);
+            Assert.Equal(fire.Snapshot,clone.Snapshot);Assert.Equal(fire.GroundFlameRequested,clone.GroundFlameRequested);
+            Assert.Equal(fire.TrailRequested,clone.TrailRequested);Assert.Equal(fire.WaterPlumesRequested,clone.WaterPlumesRequested);
         }
     }
 }

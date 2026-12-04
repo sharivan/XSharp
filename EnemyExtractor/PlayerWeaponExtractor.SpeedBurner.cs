@@ -9,7 +9,8 @@ public static partial class PlayerWeaponExtractor
         if (rom.Profile.Game != "x2" || rom.Sha1 != RomImage.Profiles[1].Sha1)
             throw new InvalidDataException("Speed Burner extraction requires the supported X2 USA ROM.");
         if (rom.Number(0x80F929,2)!=0xF99F || rom.Number(0x80F9A0,3)!=0x02ADB5 ||
-            rom.Number(0x80F93B,2)!=0xF9CC || rom.Number(0x80F9CD,3)!=0x02B04C)
+            rom.Number(0x80F93B,2)!=0xF9CC || rom.Number(0x80F9CD,3)!=0x02B04C ||
+            rom.Number(0x80F9F6,2)!=0xFA1E || rom.Number(0x80FA1F,3)!=0x02AAA4)
             throw new InvalidDataException("Unreviewed Speed Burner dispatch.");
         int sheet=aura?0x26:0x25, dma=aura?0x05A1AA:0x05A139, count=aura?3:17;
         var frames=SpriteExtractor.Frames(rom,sheet).Frames;
@@ -48,7 +49,9 @@ public static partial class PlayerWeaponExtractor
          Span(0x02B04C,0x02B192,"Charged aura, alternate contact gate, player following, palette requests and submerged bubble allocation."),
          Span(0x08962F,0x08969A,"Native player action table:5C ground burner,5E airborne burner."),
          Span(0x08AC7E,0x08ADAC,"Native ground/air charged movement, signed timer, wall/opposite/jump/support exits and0475 speed."),
-         Span(0x0184E7,0x018539,"Small06 water vapor: sprite48/selector11, RNG fall velocity, sixty-update lifetime and odd-frame drawing."),
+         Span(0x80F9EA,0x80FA37,"Small-pool directory:06 reaches02AAA4 through80FA1E. Entry04, not06, reaches0184E7."),
+         Span(0x02AAA4,0x02AC08,"Small06: five-RNG dry trail with sprite25/selectors03/04, timer20 and odd-frame drawing; variants80/81 follow their weapon and emit actor31 bubbles."),
+         Span(0x06B5A7,0x06B5DA,"Submerged plume cyclic velocity/priority records and variant phase offsets."),
          Span(0x00D98D,0x00DA02,"Native movement helpers: D9AF integrates XY without changing VY; D9E3 integrates X only."),
          Span(0x06B7B4,0x06B7C8,"Ordinary animation-dependent and ground-flame collision half-extents."),
          Span(0x06BA39,0x06BA3D,"Charged aura collision box."),
@@ -56,9 +59,9 @@ public static partial class PlayerWeaponExtractor
          Span(0x00CB7E,0x00CBDA,"Weapon selection10 requests projectile50/player110 palettes."),
          Span(0x008707,0x0087A5,"Graphics service: seven-byte count16/VRAM16/source24 records, odd-count terminator."),
          Span(0x0696B2,0x0696B4,"Selection10 uses graphics program4E; pointer to06980D."),
-         Span(0x06980D,0x069823,"Program4E uploads64 bytes2CFC60 to6280,64 bytes2CFCA0 to6380 and192 bytes2B8000 to6420. Steam48/11 tile32 is not established by these uploads alone.")],
+         Span(0x06980D,0x069823,"Program4E uploads64 bytes2CFC60 to6280,64 bytes2CFCA0 to6380 and192 bytes2B8000 to6420. Small06 uses the resident ordinary sprite25, not sprite48.")],
         animations,[],images,[Colors("Projectile",0x50),Colors("Player",0x110),Colors("Charge1",0x28),Colors("Charge2",0x2A)],
-        "Source controller, native animation/OAM and self-contained raw DMA. Small06 steam residency and original-game frame parity are separate investigations.");
+        "Source controllers, native animation/OAM and self-contained raw DMA. Small06 dry trail shares sprite25; submerged plume/bubble integration and original-game frame parity remain separate work.");
     }
     private static CapsuleWaitArtExporter.Pose ReadSpeedBurnerPose(RomImage rom,bool aura,int image)
     {

@@ -114,8 +114,9 @@ audio names and their manifests regenerate from the AudioExtractor catalog.
 Muted D3D9 checks pass real input/energy, terrain/enemy contacts, charged player
 animation, full-state/BK2 continuation and no late assets in both allocation modes.
 
-The small06 trail/vapor sprite's shared tile residency and runtime emission are
-still pending, as are exact native recovery/waterline/terrain/muzzle adapters
+The small06 dry trail now shares the resident sprite25 atlas, consumes five
+native RNG draws and matches154 recorded source actor updates. Its submerged
+plumes/large31 bubbles remain pending, as do native recovery/waterline/terrain/muzzle adapters
 and original-game movie parity. Source packets include the relevant assembly
 and graphics-program evidence. See
 [Speed Burner sources and validation](../parity/x2-speed-burner/README.md).

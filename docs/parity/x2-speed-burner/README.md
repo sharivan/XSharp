@@ -58,31 +58,60 @@ exit instead of leaving a permanent horizontal slide.
 
 ## Validation and remaining fidelity work
 
-Fourteen focused controller cases cover both directions, animation/hitbox
+Twenty-two focused controller cases cover both directions, animation/hitbox
 growth, ground allocation, water conversion, impact/retirement, ground-child
 contacts, charged duration/X-only motion, exit gates, alternating aura contact,
 palette changes and binary continuation. Extractor tests export both packets
 twice and compare every output byte, including raw graphics and recovered code.
+The full engine suite passes6,578 cases with34 existing skips, and the extractor
+suite passes89 cases with the supported local ROM.
 
 Muted hidden D3D9 validation fires both modes through real input/energy handling,
 checks real terrain/enemy contacts, charged atlas binding and player animation,
-finite movement,80-update full-state and80-update XSharp BK2 continuation, and
+finite movement,20-update live-trail full-state/BK2 continuation,
+80-update charged full-state and80-update charged XSharp BK2 continuation, and
 unchanged asset-cache counts. These are host consistency checks, not comparisons
 against an original-game movie. `host-validation.json` records results for each
 allocation mode. The retained host screenshots were inspected directly.
 
+Small-pool actor06 is bound through directory `80:F9EA`, trampoline `80:FA1E`
+and entry `02:AAA4`. Entry04, rather than06, owns `01:84E7` and sprite48.
+The dry actor06 trail now uses the already resident sprite25's static frame4/5,
+five ordered source RNG draws, acceleration branch,32-update lifetime and
+odd-frame drawing. Allocation uses the optional shared12-slot small pool and
+retains recycled fractions. Children sample parent integer XY before parent
+motion. No additional atlas or first-use asset load is needed.
+
+`native-trails.json` retains five original actors and154 consecutive actor
+updates captured from the pinned ROM in BSNES. A device-independent test feeds
+each actor's five observed RNG results into the C# controller and checks exact
+XY, VX/VY, timer and image on every captured update. It does not prove whole-game
+RNG ordering, host scheduling or PPU equivalence. The prepared-state capture only
+sets selection10 and owned/full energy at1FC8, then fires through normal input;
+it never moves X or changes the stage, camera or palettes. Regenerate with:
+
+```powershell
+python tools/parity/capture_speed_burner_trail.py --state <prepared-X2-BSNES-state> --output <empty-output>
+```
+
+The tool launches muted/unthrottled on a private desktop, preserves the ROM,
+source state and user configuration, and rejects missing/fewer RNG observations.
+Each row is admitted by an execution hook at the actor entry, with independent
+video-frame and core-lag markers. A frame with no actor execution is not fed to
+the controller comparison merely because video advanced. Multiple actor entries
+in one video frame are rejected instead of silently dropping intermediate work.
+Core library hashes and timing settings accompany the trace. See
+[the optional native timing policy](../../development/native-precision-policy.md).
+
 Outstanding native details:
 
-- Small actor06 (`01:84E7..8538`) is not instantiated yet. Its source requests
-  are preserved by the portable controllers: ordinary trail every fourth frame,
-  two initial underwater children, and charged underwater emission on even
-  frames. The source uses sprite48/selector11, a60-update lifetime, source RNG
-  for upward speed0100..01FF and odd-frame drawing. Runtime RNG is consequently
-  not yet comparable to the original for these missing children.
-- This small sprite references common VRAM tiles2F/32/3F. Weapon graphics
-  program4E (`06:980D`) uploads64 bytes2CFC60 to6280,64 bytes2CFCA0 to6380 and192
-  bytes2B8000 to6420. Those uploads alone do not establish these shared tiles.
-  The extractor does not fabricate a steam atlas from unrelated DMA.
+- Submerged actor06 variants80/81 use `02:AB37..AC07`, a cyclic velocity/priority
+  table at06:B5A7, parent following, and independent large actor31 bubble requests.
+  These plumes and bubbles are not integrated yet. The charged aura requests
+  large actor31 directly on even source frames, with two random coordinate draws
+  after successful allocation (`02:B148..B191`); it does not allocate small06.
+  The portable controllers retain distinct water-plume/bubble requests. Runtime
+  RNG is consequently not yet comparable to the original for those missing actors.
 - The host uses the shared terrain collider and authored muzzle, rather than
   every native terrain probe/player gun pose. Native global waterline/0A48
   conditions are not represented by the material0D/0E adapter alone.

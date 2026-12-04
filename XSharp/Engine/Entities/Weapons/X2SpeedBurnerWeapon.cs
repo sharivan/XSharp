@@ -64,7 +64,8 @@ public sealed class X2SpeedBurnerWeapon : Weapon,INativeWeaponAttack,IX2SpeedBur
         {
             fire.Step(this,Engine.Camera.Left.Floor(),Engine.Camera.Top.Floor(),Engine.FrameCounter);
             Origin=fire.Origin;
-            if(fire.GroundFlameRequested)Engine.EmitSpeedBurnerGroundFlame(this);
+            if(fire.GroundFlameRequested)Engine.EmitSpeedBurnerGroundFlame(this,fire.ChildOrigin);
+            if(fire.TrailRequested)Engine.EmitSpeedBurnerTrail(this,fire.ChildOrigin);
             if(!fire.Alive){Kill();return;}
         }
         Sync();

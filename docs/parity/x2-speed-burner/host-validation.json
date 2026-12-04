@@ -1,11 +1,14 @@
 {
   "schema": 1,
-  "kind": "XSharp hosted validation; not original-game parity",
+  "kind": "XSharp hosted validation; not whole-game original parity",
   "ordinary": {
     "speedBurner": true,
     "ordinaryContact": true,
     "groundFlames": true,
     "charged": true,
+    "dryTrails": true,
+    "trailSaveUpdates": 20,
+    "trailBk2Updates": 20,
     "correctAuraSheet": true,
     "finiteMovement": true,
     "saveUpdates": 80,
@@ -19,6 +22,9 @@
     "ordinaryContact": true,
     "groundFlames": true,
     "charged": true,
+    "dryTrails": true,
+    "trailSaveUpdates": 20,
+    "trailBk2Updates": 20,
     "correctAuraSheet": true,
     "finiteMovement": true,
     "saveUpdates": 80,
@@ -27,18 +33,41 @@
     "muted": true,
     "noRom": true
   },
+  "nativeDryTrailReference": {
+    "actors": 5,
+    "admittedUpdates": 154,
+    "fields": [
+      "x",
+      "y",
+      "vx",
+      "vy",
+      "timer",
+      "image"
+    ],
+    "randomDrawsPerInitialization": 5
+  },
+  "tests": {
+    "enginePassed": 6578,
+    "engineExistingSkips": 34,
+    "speedBurnerFocusedPassed": 22,
+    "extractorPassed": 89
+  },
   "binaries": [
     {
       "path": "XSharp/bin/Debug/net9.0/XSharp.dll",
-      "sha256": "3D62165D881CEA780608351BA7B321B6927C01FBC9F7193CCF05644D546B6C76"
+      "sha256": "3EC6724C1636E5774C55287F8FA1509B2F8AFC8D34E29AD8F3B7B31A5AF33220"
     },
     {
       "path": "XSharpDemo/bin/Debug/net9.0-windows7.0/XSharp.dll",
-      "sha256": "3D62165D881CEA780608351BA7B321B6927C01FBC9F7193CCF05644D546B6C76"
+      "sha256": "3EC6724C1636E5774C55287F8FA1509B2F8AFC8D34E29AD8F3B7B31A5AF33220"
     },
     {
       "path": "XSharp.LevelSandbox/bin/Debug/net9.0-windows7.0/XSharp.dll",
-      "sha256": "3D62165D881CEA780608351BA7B321B6927C01FBC9F7193CCF05644D546B6C76"
+      "sha256": "3EC6724C1636E5774C55287F8FA1509B2F8AFC8D34E29AD8F3B7B31A5AF33220"
+    },
+    {
+      "path": "tests/XSharp.LevelSmoke/bin/Debug/net9.0-windows7.0/XSharp.dll",
+      "sha256": "3EC6724C1636E5774C55287F8FA1509B2F8AFC8D34E29AD8F3B7B31A5AF33220"
     }
   ]
 }

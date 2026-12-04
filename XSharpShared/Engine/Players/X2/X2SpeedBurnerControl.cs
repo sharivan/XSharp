@@ -29,7 +29,9 @@ public sealed class X2SpeedBurnerControl
     public Vector Velocity=>new(FixedSingle.FromSubpixels(vx),FixedSingle.FromSubpixels(-vy));
     public byte Image=>animation.Frame;
     public bool GroundFlameRequested {get;private set;}
-    public int SteamRequested {get;private set;}
+    public bool TrailRequested {get;private set;}
+    public bool WaterPlumesRequested {get;private set;}
+    public Vector ChildOrigin {get;private set;}
     public byte? SoundRequested {get;private set;}
     public State Snapshot=>new(Alive,ground,water,right,routine,phase,timer,contact,x,y,vx,vy,selector,animation.Address,animation.Remaining,Visible);
     public Box Hitbox
@@ -53,10 +55,11 @@ public sealed class X2SpeedBurnerControl
     }
     public void Hit() {if(CanDamage)routine=4;}
     private void SetAnimation(byte id){selector=id;animation.Set(0x25,id);}
-    private void ClearRequests(){GroundFlameRequested=false;SteamRequested=0;SoundRequested=null;}
+    private void ClearRequests(){GroundFlameRequested=TrailRequested=WaterPlumesRequested=false;SoundRequested=null;}
     public void Step(IX2SpeedBurnerTerrain world,int cameraX,int cameraY,long frame)
     {
         ClearRequests();if(!Alive)return;
+        ChildOrigin=Origin; // Native child helpers copy integer XY before parent motion.
         if(routine==10){Alive=Visible=false;return;}
         if(routine is 4 or 6 or 8)
         {
@@ -70,7 +73,7 @@ public sealed class X2SpeedBurnerControl
         {
             Visible=false;
             if(unchecked((ushort)((x>>8)-cameraX+64))>=384 || unchecked((ushort)((y>>8)-cameraY+64))>=352){routine=10;return;}
-            if(phase==0){phase=2;SteamRequested=2;SetAnimation(5);}else MoveX();
+            if(phase==0){phase=2;WaterPlumesRequested=true;SetAnimation(5);}else MoveX();
             return;
         }
         if(!Visible){routine=10;return;}
@@ -79,7 +82,7 @@ public sealed class X2SpeedBurnerControl
             if(animation.Marker){phase=2;SetAnimation(7);}
             animation.Advance();
         }
-        else {animation.Advance();if((frame&3)==0)SteamRequested=1;}
+        else {animation.Advance();TrailRequested=(frame&3)==0;}
         if((frame&3)==0 && world.MaterialBelow(Origin)>=0x33)GroundFlameRequested=true;
         if(world.IsWater(Origin)){water=true;routine=14;phase=0;}
         MoveX();Draw(cameraX,cameraY);

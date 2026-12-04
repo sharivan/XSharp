@@ -35,10 +35,22 @@
       "Meaning": "Native ground/air charged movement, signed timer, wall/opposite/jump/support exits and0475 speed."
     },
     {
-      "Address": 99559,
-      "Length": 82,
-      "Hex": "A601D030E601EE0D0A6418A9048512C220641A2242CB0829FF001869000149FFFF1A851CE220A93C8510A9488516A9112290C608C610D007CE0D0A5C5CDB002273C60822AFD900ADCC094A90045C59D8006B",
-      "Meaning": "Small06 water vapor: sprite48/selector11, RNG fall velocity, sixty-update lifetime and odd-frame drawing."
+      "Address": 8452586,
+      "Length": 77,
+      "Hex": "00FA05FA0AFA0FFA14FA19FA1EFA23FA28FA2DFA32FA222A830160226BC12A60224B840160229D84016022E7840160223985016022A4AA026022898501602268F0016022CC8C016022C3EA0360",
+      "Meaning": "Small-pool directory:06 reaches02AAA4 through80FA1E. Entry04, not06, reaches0184E7."
+    },
+    {
+      "Address": 174756,
+      "Length": 356,
+      "Hex": "A50B10034C37ABA601D064E601EE0D0AA90A8518A9048512C2202242CB0829FF002410500449FFFF1A851A641C2242CB0829070018690400851E2242CB08291F008D0000A5081869F0FF186D00008508E2202242CB082901850BA9208510A92585162242CB0829011869032290C608C610D007CE0D0A5C5CDB00A50BF0062257D90080042219D900ADCC094A90045C59D8006BA601D038E601EE0D0AA9028518A50B297FAABDD8B5851EA901851F850EC230A20300A50B4A9003A2FDFF8A1865088508E230A9258516A9062290C608C210A60CBD0000E210F004A50ED007CE0D0A5C5CDB00209AAB22AFD90020C5AB20D8AB5C59D800C61FD026A61EBDA7B5851FBDA8B58512C220BDA9B5851ABDABB5851CE2208A186906C9309002A900851E60C230A60CBD050038FD22001865058505E23060ADCC092903D0282297DA00D020FE0000A9319D0A009E0B00A51129F009049D1100C221A5059D0500A5089D0800E23060",
+      "Meaning": "Small06: five-RNG dry trail with sprite25/selectors03/04, timer20 and odd-frame drawing; variants80/81 follow their weapon and emit actor31 bubbles."
+    },
+    {
+      "Address": 439719,
+      "Length": 51,
+      "Hex": "0204800080FF0204800000FE020480FF00FE020480FF80FF020080FF8000020080FF0002020080000002020080008000000018",
+      "Meaning": "Submerged plume cyclic velocity/priority records and variant phase offsets."
     },
     {
       "Address": 55693,
@@ -86,7 +98,7 @@
       "Address": 432141,
       "Length": 22,
       "Hex": "4000806260FC2C40008063A0FC2CC000206400802BFF",
-      "Meaning": "Program4E uploads64 bytes2CFC60 to6280,64 bytes2CFCA0 to6380 and192 bytes2B8000 to6420. Steam48/11 tile32 is not established by these uploads alone."
+      "Meaning": "Program4E uploads64 bytes2CFC60 to6280,64 bytes2CFCA0 to6380 and192 bytes2B8000 to6420. Small06 uses the resident ordinary sprite25, not sprite48."
     }
   ],
   "Animations": [
@@ -1077,5 +1089,5 @@
       "Hex": "0D4AAF089D23DE087E3F7A26760D1F027709D010DF42972510111E2BB319630C"
     }
   ],
-  "Scope": "Source controller, native animation/OAM and self-contained raw DMA. Small06 steam residency and original-game frame parity are separate investigations."
+  "Scope": "Source controllers, native animation/OAM and self-contained raw DMA. Small06 dry trail shares sprite25; submerged plume/bubble integration and original-game frame parity remain separate work."
 }

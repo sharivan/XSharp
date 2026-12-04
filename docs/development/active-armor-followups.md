@@ -22,9 +22,10 @@ See [the retained sources and validation boundary](../parity/x2-strike-chain/REA
 Speed Burner's ordinary/charged controllers are now implemented on the weapon
 branch. Both muted hosted allocation modes passed enemy/terrain contact,
 charged animation,80-update full-state/BK2 continuation and no late assets.
-The portable controller exposes native steam/trail requests, but the small06
-runtime sprite and its shared VRAM residency remain pending, alongside complete
-native recovery and waterline adapters. See
+The small06 dry trail is integrated with its resident sprite25 atlas, five RNG
+draws and32-update lifetime; a recorded original reference matches154 actor
+updates exactly in the portable controller. Submerged plumes/large31 bubbles,
+complete native recovery and waterline adapters remain pending. See
 [the source receipts and exact limits](../parity/x2-speed-burner/README.md).
 Crystal Hunter follows Speed Burner in the requested order. Original-game full movie
 parity, exact terrain probes/gun pose bindings and other broader goal items
