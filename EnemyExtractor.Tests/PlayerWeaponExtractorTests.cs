@@ -31,8 +31,10 @@ public sealed class PlayerWeaponExtractorTests
         Assert.Equal(new byte[]{1,1,15},packet.Animations[11].Entries[7]);
         Assert.Equal(6,packet.Images[14].InheritedImage); Assert.Equal(3,packet.Images[14].Uploads.Length);
         Assert.Equal(0,packet.Images[1].InheritedImage);
+        Assert.Equal(45,packet.Source.Single(s=>s.Address==0x018589).Length);
         string first=PlayerWeaponExtractor.RenderData(packet),second=PlayerWeaponExtractor.RenderData(PlayerWeaponExtractor.Read(rom,PlayerWeaponExtractor.SpinWheelId));
         Assert.Equal(first,second); Assert.Contains("[16,-20,0,-16,-4,-4]",first);
+        Assert.Contains("GroundEffectSelectors = [7,7,6,6,5,5,5,5]",first);
     }
     [NativeWeaponRomFact]
     public void RepeatedExtractionProducesTheSameFilesIncludingRawDmaAndCodeRecovery()

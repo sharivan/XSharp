@@ -1,7 +1,7 @@
 {
   "date": "2026-12-04",
   "romSha1": "637079014421563283CDED6AEAA0604597B2E33C",
-  "milestone": "Source extraction and portable charged controller; weapon not registered for gameplay",
+  "milestone": "Source extraction and portable ordinary/charged controllers; weapon not registered for gameplay",
   "extractorSuite": {
     "passed": 87,
     "failed": 0,
@@ -14,7 +14,7 @@
     "skipped": 0
   },
   "engineSuite": {
-    "passed": 6434,
+    "passed": 6451,
     "failed": 0,
     "skipped": 34
   },
@@ -30,15 +30,19 @@
   "liveOriginalComparison": false,
   "hostedGameplayAcceptance": false,
   "filesSha256": {
-    "EnemyExtractor/PlayerWeaponExtractor.cs": "FC5FEDF15A32997E057B641D35E5EE0065533E2CFDE75575F5030092850A9BD2",
+    "EnemyExtractor/PlayerWeaponExtractor.cs": "8362CE850F2173F423DA0535DEE59A3AEED5B7708E412D3B963331737F67ED9B",
     "XSharpShared/Engine/Players/X2/X2ChargedSpinWheelControl.cs": "5F1588682B4F10990661AB112B37DC540B4E1CDD1AC6A87B563B4CD5BFF9A2E6",
-    "XSharpShared/Engine/Players/X2/X2SpinWheelData.g.cs": "1E766BCDB08CE712ABE0529AD73C4CB03AB7D1ACF8F2D4E26230C615CCA53DE6",
-    "docs/parity/x2-spin-wheel/source.json": "85A2EEBF18881A6F3EF5DCAB77592475944CB5A4C3FC64B8444B708EDC0A3F03",
-    "docs/parity/x2-spin-wheel/frames.json": "6E753EA4FC6D437481AFCF6EC5A9BD763F80E558E992E135A3A0CA27F9A770F4",
-    "docs/parity/x2-spin-wheel/sprites-indexed-preview.png": "8A1C99EBE3B8B56BB5EF3C1F6C9973ACA15F6B961CA259E7611CCF10FCBA4A3C"
+    "XSharpShared/Engine/Players/X2/X2SpinWheelData.g.cs": "48C94AD440AA218B354F5CA688AC2AFDD0C5AF14F8C8762487A554AAC7ECA380",
+    "docs/parity/x2-spin-wheel/source.json": "592F8DB9E9A5545D405BE66055926A5358542687C3F729AA0011A1E6334780F2",
+    "docs/parity/x2-spin-wheel/frames.json": "1D15C0D33AA71B63E2DFBA8FFCFC7ED6EA8B787CBDEFB3692CAE0D1C472D2595",
+    "docs/parity/x2-spin-wheel/sprites-indexed-preview.png": "8A1C99EBE3B8B56BB5EF3C1F6C9973ACA15F6B961CA259E7611CCF10FCBA4A3C",
+    "XSharpShared/Engine/Players/X2/X2SpinWheelControl.cs": "D6C9C46A0410711012FB3A16E0987A73D3777F9668DF15898BB024D9B1DED0D1",
+    "XSharp.Tests/X2SpinWheelTests.cs": "277A1074B3D329AA82F32AECB52F9F7AA4250A891FA8802019A932A450642F2C",
+    "XSharp.Tests/X2ChargedSpinWheelTests.cs": "57755540DC3B77D5E74966A927F769D2BC936D28F68234FAF0BAB5F4849865FB"
   },
   "remaining": [
-    "ordinary source controller",
+    "concrete native terrain protocol",
+    "small ground-dust effect actor",
     "native palette binding",
     "charged-special input",
     "weapon registration and precache",
@@ -46,5 +50,11 @@
     "terrain actions",
     "muted host/replay validation"
   ],
-  "textHashNormalization": "LF"
+  "textHashNormalization": "LF",
+  "ordinaryControllerFocused": {
+    "passed": 17,
+    "failed": 0,
+    "skipped": 0
+  },
+  "focusedTotal": 31
 }

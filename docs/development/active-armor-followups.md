@@ -796,3 +796,16 @@ Binary save/explicit restore continuation is covered. This is not a playable
 weapon milestone. Continue with the ordinary controller and then shared charge
 input/native colors/energy/damage/terrain/host integration. See
 `../parity/x2-spin-wheel/README.md` for source evidence and regeneration.
+
+##2026-12-04 Ordinary Spin Wheel controller
+
+The portable ordinary actor now adapts848D..894D: deployment, fall,30-update
+ground delay, six native slope accelerations, rolling, airborne speed loss and
+wall reversal, stalled hop, contact inhibit/slowdown and retirement. Normal3A/3B
+and contact02 dispatchers are distinct, so impact recovery preserves the normal
+state. Gravity clamps after integration, as in8937. Small actor07 is ground dust
+(018589, twelve-slot0B48 pool), with separate spawn+8/follow+10 requests and
+animation pause/selector controls. It is not a damaging projectile.
+Native source metadata includes that helper and allocator; its selector table
+is regenerated with the animation/vector data. The terrain protocol, effects,
+weapon input, native colors and engine integration remain the next milestone.

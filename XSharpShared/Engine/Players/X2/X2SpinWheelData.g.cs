@@ -40,4 +40,5 @@ internal static class X2SpinWheelData
     ];
     internal static readonly short[] SlopeAcceleration = [16,-20,0,-16,-4,-4];
     internal static readonly byte[] RollingSelectors = [4,4,3,3,2,2,1,1];
+    internal static readonly byte[] GroundEffectSelectors = [7,7,6,6,5,5,5,5];
 }

@@ -32,6 +32,8 @@ public static class PlayerWeaponExtractor
             Span(0x07848D, 0x07894E, "Ordinary initialization, deploy/fall/drill/roll/bounce/retire states and child requests."),
             Span(0x07894E, 0x078AAE, "Charged parent and eight fragments; first-free weapon allocation is external."),
             Span(0x01892B, 0x018963, "Shared integer player/gun placement."),
+            Span(0x018589, 0x0185B6, "Small actor07: sprite46 ground dust; selector0B or default05, paused by03."),
+            Span(0x00DAB1, 0x00DACB, "First-free small-effect allocation, twelve32-byte slots0B48..0CA8."),
             Span(0x00D813, 0x00D884, "Native removal and draw windows; drawing and removal use different bounds."),
             Span(0x00D98D, 0x00DA01, "Signed16.8 XY integration; native positive VY points upward."),
             Span(0x08B837, 0x08B930, "Native player weapon admission, ordinary/charged energy and actor mapping."),
@@ -144,7 +146,8 @@ public static class PlayerWeaponExtractor
         byte[] raw=Convert.FromHexString(geometry.Hex);
         text.Append("    internal static readonly short[] SlopeAcceleration = ["+string.Join(",",Enumerable.Range(0,6).Select(i=>
             ((short)(raw[10+i*2]|raw[11+i*2]<<8)).ToString(CultureInfo.InvariantCulture)))+"];\n");
-        text.Append("    internal static readonly byte[] RollingSelectors = ["+string.Join(",",raw.Skip(22).Take(8))+"];\n}\n");
+        text.Append("    internal static readonly byte[] RollingSelectors = ["+string.Join(",",raw.Skip(22).Take(8))+"];\n");
+        text.Append("    internal static readonly byte[] GroundEffectSelectors = ["+string.Join(",",raw.Skip(30).Take(8))+"];\n}\n");
         return text.ToString();
     }
 }

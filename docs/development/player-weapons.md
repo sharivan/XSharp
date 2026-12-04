@@ -40,8 +40,10 @@ by this priority update.
 
 The first source milestone adds a standalone C# player-weapon packet mode to
 EnemyExtractor, all27 raw-DMA frame geometries and20 animation selectors, plus
-a device-independent charged parent/eight-fragment controller. It is not yet
-registered for gameplay. Ordinary state translation, native palette binding,
+a device-independent charged parent/eight-fragment controller. A subsequent
+milestone ports ordinary deployment, fall, drill delay, slope rolling, bounce,
+impact slowdown and retirement, with a separate collision protocol. It is not
+yet registered for gameplay. Concrete terrain/dust integration, native palette binding,
 shared charged-special input, energy/damage/terrain adapters and hosted/replay
 validation remain next. See [the source and regeneration notes](../parity/x2-spin-wheel/README.md).
 

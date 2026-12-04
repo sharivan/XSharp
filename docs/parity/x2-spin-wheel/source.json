@@ -29,6 +29,18 @@
       "Meaning": "Shared integer player/gun placement."
     },
     {
+      "Address": 99721,
+      "Length": 45,
+      "Hex": "A501D00EE6016412A9468516A9055C90C608A50BF00A297F2290C608640B80042273C608A503D0016B5C59D800",
+      "Meaning": "Small actor07: sprite46 ground dust; selector0B or default05, paused by03."
+    },
+    {
+      "Address": 55985,
+      "Length": 26,
+      "Hex": "C230A2480BBD0000F0448A18692000AAE0C80C90F0E220A9016B",
+      "Meaning": "First-free small-effect allocation, twelve32-byte slots0B48..0CA8."
+    },
+    {
       "Address": 55315,
       "Length": 113,
       "Hex": "C22038A505ED5D1E18694000C98001B00D38A508ED601E18694000C96001E2206BC22038A505ED5D1E18696000C9C001B00F38A508ED601E18695000C98001902AE220640E6BC22038A505ED5D1E18692000C94001B00F38A508ED601E18691000C900019005E220640E6BE220A981850E",
