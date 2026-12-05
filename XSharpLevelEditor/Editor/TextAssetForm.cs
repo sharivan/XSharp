@@ -7,6 +7,7 @@ internal partial class TextAssetForm : Form
     public TextAssetForm()
     {
         InitializeComponent();
+        if (System.ComponentModel.LicenseManager.UsageMode != System.ComponentModel.LicenseUsageMode.Designtime) InitializeBindings();
     }
     public TextAssetForm(string title, string text, Action<string>? validate = null)
         : this() { Text = title; source.Text = text; this.validate = validate; }

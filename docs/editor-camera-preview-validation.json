@@ -1,0 +1,58 @@
+{
+  "date": "2026-12-05",
+  "scope": "LevelEditor camera/background/dynamic-trigger previews, window persistence and WinForms Designer compatibility",
+  "build": {
+    "project": "XSharpLevelEditor/XSharpLevelEditor.csproj",
+    "warnings": 0,
+    "errors": 0
+  },
+  "levelEditingTests": {
+    "passed": 41,
+    "failed": 0,
+    "skipped": 0
+  },
+  "installedEditorSmoke": {
+    "passed": true,
+    "catalogEntries": 197,
+    "newChecks": [
+      "initial Select",
+      "default trigger bounds",
+      "thin camera-lock segment crossings",
+      "effective camera limits separate from activation bounds",
+      "background parallax and scroll flags",
+      "isolated tab navigation/edit/undo",
+      "purple splitter orientation/extents",
+      "forward/backward dynamic property crossings and activation extent",
+      "actual tile-pixel palette snapshot substitution and restoration",
+      "unknown-state warning",
+      "named/wildcard/GUID links",
+      "minimum viewport bounds including raw extension edits",
+      "negative/disconnected/oversized monitor bounds",
+      "window JSON round trip, maximization and corrupt-state fallback"
+    ]
+  },
+  "musicPickerSmoke": {
+    "passed": true,
+    "formats": [
+      "WAV",
+      "FLAC",
+      "MP3"
+    ],
+    "physicalAudioOutputOpened": false
+  },
+  "visualStudioDesigner": {
+    "mainFormOpened": true,
+    "evidence": "User confirmed that LevelEditorForm opens correctly after rewriting InitializeComponent. VS then serialized its Designer and resx; build and installed smoke passed on that round trip.",
+    "auxiliaryForms": "Same conventional initialization applied to four dialogs; source guards and runtime construction checked. Visual opening of every auxiliary dialog is not claimed."
+  },
+  "sources": [
+    "XSharp/Engine/BaseEngine.cs: UpdateCameraConstraintsBox and AddChangeDynamicPropertyTrigger",
+    "XSharp/Engine/World/BackgroundLayout.cs: Render",
+    "XSharp/Engine/Entities/Triggers/SplitterTrigger.cs: OnTrigger"
+  ],
+  "limits": [
+    "Editor preview is geometric; it does not execute gameplay physics, camera easing, enemies or arbitrary outputs/scripts.",
+    "Dynamic graphics require the corresponding resource snapshots in the imported project; missing selectors show a warning.",
+    "Object-bank values are tracked; actor sprites keep their own extracted presentation assets."
+  ]
+}

@@ -8,8 +8,15 @@ internal sealed partial class MapCanvas
     [System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)]
     internal int? SelectedCheckpoint
     {
-        get; set;
+        get => selectedCheckpoint;
+        set
+        {
+            if (selectedCheckpoint == value) return;
+            selectedCheckpoint = value;
+            if (value.HasValue) ResetPreview();
+        }
     }
+    private int? selectedCheckpoint;
     private CameraRegion? cameraDrag;
     private CameraRegion cameraBefore;
     private Point cameraStart;
@@ -28,7 +35,7 @@ internal sealed partial class MapCanvas
         if (SelectedCheckpoint is int cp && cp >= 0 && cp < Document.Project.Checkpoints.Count)
             return LevelSettingsEditor.Bounds(Document.Project.Checkpoints[cp]!["boundingBox"]);
         if (Document.Project.Entities.FirstOrDefault(e => e.Id == SelectedEntity && e.ClassName == "trigger_camera_lock") is { } entity)
-            return LevelSettingsEditor.Bounds(entity.Properties["boundingBox"] ?? entity.Properties["boudingBox"]);
+            return Preview.SelectedLock(Document.Project, entity);
         return null;
     }
     private static RectangleF Rect(CameraRegion r)
@@ -47,11 +54,28 @@ internal sealed partial class MapCanvas
     {
         if (Document == null)
             return;
+        if (TriggerBounds)
+            foreach (var entity in Document.Project.Entities)
+                if (IsSplitter(entity)) DrawSplitter(graphics, entity);
+                else if (CameraPreview.TriggerBounds(entity) is { } trigger)
+                {
+                    using var triggerPen = new Pen(entity.Id == SelectedEntity ? Color.Orange : Color.Cyan, 1 / Zoom);
+                    triggerPen.DashStyle = System.Drawing.Drawing2D.DashStyle.Dash;
+                    graphics.DrawRectangle(triggerPen, Rect(trigger).X, Rect(trigger).Y, Rect(trigger).Width, Rect(trigger).Height);
+                }
         var region = cameraDrag ?? CurrentCameraRegion();
+        var selectedLock = Document.Project.Entities.FirstOrDefault(e => e.Id == SelectedEntity && e.ClassName == "trigger_camera_lock");
+        if (selectedLock != null)
+        {
+            var limits = Preview.SelectedLock(Document.Project, selectedLock);
+            using var limitPen = new Pen(Color.Yellow, 2 / Zoom);
+            graphics.DrawRectangle(limitPen, Rect(limits).X, Rect(limits).Y, (float)limits.Width, (float)limits.Height);
+            if (Tool != MapTool.CameraBounds) region = null;
+        }
         if (region is CameraRegion box)
         {
-            using var fill = new SolidBrush(Color.FromArgb(25, Color.DeepSkyBlue));
-            using var pen = new Pen(Color.DeepSkyBlue, 2 / Zoom);
+            using var fill = new SolidBrush(Color.FromArgb(25, Color.Yellow));
+            using var pen = new Pen(Color.Yellow, 2 / Zoom);
             graphics.FillRectangle(fill, Rect(box));
             graphics.DrawRectangle(pen, (float) box.X, (float) box.Y, (float) box.Width, (float) box.Height);
             if (Tool == MapTool.CameraBounds)
@@ -79,7 +103,9 @@ internal sealed partial class MapCanvas
         else if (Document.Project.Entities.FirstOrDefault(e => e.Id == SelectedEntity && e.ClassName == "trigger_camera_lock")?.Properties["extensions"] is JsonArray points)
             foreach (var point in points)
             {
-                float x = (float) LevelSettingsEditor.Number(point?["x"]), y = (float) LevelSettingsEditor.Number(point?["y"]);
+                var selected = Document.Project.Entities.First(e => e.Id == SelectedEntity);
+                var trigger = CameraPreview.TriggerBounds(selected) ?? new CameraRegion(selected.X, selected.Y, 0, 0);
+                float x = (float)(trigger.X + trigger.Width / 2 + LevelSettingsEditor.Number(point?["x"])), y = (float)(trigger.Y + trigger.Height / 2 + LevelSettingsEditor.Number(point?["y"]));
                 using var pen = new Pen(Color.Violet, 1 / Zoom);
                 graphics.DrawEllipse(pen, x - 4, y - 4, 8, 8);
             }
@@ -144,17 +170,17 @@ internal sealed partial class MapCanvas
                 Y = top + dy
             };
         else if (cameraHandle == 32)
-            cameraDrag = new(System.Math.Min(cameraStart.X, point.X), System.Math.Min(cameraStart.Y, point.Y), System.Math.Max(1, System.Math.Abs(dx)), System.Math.Max(1, System.Math.Abs(dy)));
+            cameraDrag = new(System.Math.Min(cameraStart.X, point.X), System.Math.Min(cameraStart.Y, point.Y), System.Math.Max(Preview.Width, System.Math.Abs(dx)), System.Math.Max(Preview.Height, System.Math.Abs(dy)));
         else
         {
             if ((cameraHandle & 1) != 0)
-                left = System.Math.Min(right - 1, left + dx);
+                left = System.Math.Min(right - Preview.Width, left + dx);
             if ((cameraHandle & 2) != 0)
-                right = System.Math.Max(left + 1, right + dx);
+                right = System.Math.Max(left + Preview.Width, right + dx);
             if ((cameraHandle & 4) != 0)
-                top = System.Math.Min(bottom - 1, top + dy);
+                top = System.Math.Min(bottom - Preview.Height, top + dy);
             if ((cameraHandle & 8) != 0)
-                bottom = System.Math.Max(top + 1, bottom + dy);
+                bottom = System.Math.Max(top + Preview.Height, bottom + dy);
             cameraDrag = new(left, top, right - left, bottom - top);
         }
         Cursor = Cursors.SizeAll;
@@ -167,7 +193,11 @@ internal sealed partial class MapCanvas
             return false;
         cameraDrag = null;
         if (Document != null && region != cameraBefore)
-            TryEdit(() => LevelSettingsEditor.SetBounds(Document, SelectedCheckpoint, SelectedEntity, region));
+            TryEdit(() => {
+                region = LevelSettingsEditor.MinimumCameraBounds(region, Preview.Width, Preview.Height);
+                if (SelectedCheckpoint.HasValue) LevelSettingsEditor.SetBounds(Document, SelectedCheckpoint, null, region);
+                else if (SelectedEntity is Guid trigger) LevelSettingsEditor.SetCameraLimits(Document, trigger, region, Preview.Width, Preview.Height);
+            });
         Capture = false;
         Cursor = Cursors.Default;
         Invalidate();

@@ -1,124 +1,1434 @@
-#nullable enable annotations
-namespace XSharp.Editor;
-
-partial class LevelEditorForm
+#nullable disable
+namespace XSharp.Editor
 {
-    private System.ComponentModel.IContainer? components;
-    private MenuStrip menu = null!;
-    private ToolStripMenuItem recentProjectsMenu = null!;
-    private ToolStrip tools = null!;
-    private StatusStrip status = null!;
-    private ToolStripStatusLabel position = null!, state = null!;
-    private SplitContainer workspace = null!, center = null!, sidebar = null!;
-    private MapCanvas canvas = null!;
-    private ComboBox layers = null!, terrains = null!;
-    private ComboBox tilemaps = null!, tileCategory = null!, catalogCategory = null!;
-    private TextBox tileSearch = null!;
-    private CheckBox visible = null!, locked = null!;
-    private NumericUpDown opacity = null!;
-    private ListBox catalogList = null!, entityList = null!, assetList = null!;
-    private TextBox catalogSearch = null!;
-    private PropertyGrid inspector = null!;
-    private DataGridView outputs = null!;
-    private Panel palette = null!;
-    private TabControl tabs = null!;
-    private TabPage settingsTab = null!;
-    private TreeView settingsTree = null!;
-    private ToolStripMenuItem undoItem = null!, redoItem = null!;
-    protected override void Dispose(bool disposing)
-    { if (disposing) { images?.Dispose(); entitySprites?.Dispose(); components?.Dispose(); } base.Dispose(disposing); }
-    private void InitializeComponent()
+    partial class LevelEditorForm
     {
-        components = new System.ComponentModel.Container(); menu = new MenuStrip(); tools = new ToolStrip(); status = new StatusStrip();
-        position = new ToolStripStatusLabel { Spring = true, TextAlign = ContentAlignment.MiddleLeft }; state = new ToolStripStatusLabel();
-        workspace = new SplitContainer(); center = new SplitContainer(); sidebar = new SplitContainer(); canvas = new MapCanvas();
-        layers = new ComboBox(); terrains = new ComboBox(); visible = new CheckBox(); locked = new CheckBox(); opacity = new NumericUpDown();
-        tilemaps = new ComboBox(); tileCategory = new ComboBox(); catalogCategory = new ComboBox(); tileSearch = new TextBox();
-        catalogList = new ListBox(); entityList = new ListBox(); assetList = new ListBox(); catalogSearch = new TextBox(); inspector = new PropertyGrid(); outputs = new DataGridView(); palette = new Panel(); tabs = new TabControl();
-        SuspendLayout(); ClientSize = new Size(1440, 900); MinimumSize = new Size(1000, 650); StartPosition = FormStartPosition.CenterScreen; Text = "XSharp Level Editor";
-        var file = new ToolStripMenuItem("&File");
-        file.DropDownItems.Add(MenuAction("&New project...", Keys.Control | Keys.N, (_, _) => NewProject()));
-        file.DropDownItems.Add(MenuAction("&Open project...", Keys.Control | Keys.O, (_, _) => OpenProject()));
-        recentProjectsMenu = new ToolStripMenuItem("Recent projects");
-        file.DropDownItems.Add(recentProjectsMenu);
-        file.DropDownItems.Add(MenuAction("&Import runtime level...", Keys.None, (_, _) => ImportProject()));
-        file.DropDownItems.Add(new ToolStripSeparator());
-        file.DropDownItems.Add(MenuAction("&Save", Keys.Control | Keys.S, (_, _) => SaveProject(false)));
-        file.DropDownItems.Add(MenuAction("Save &as...", Keys.Control | Keys.Shift | Keys.S, (_, _) => SaveProject(true)));
-        file.DropDownItems.Add(MenuAction("&Build runtime level...", Keys.Control | Keys.B, (_, _) => BuildProject()));
-        file.DropDownItems.Add(MenuAction("Run in Sandbox (muted)", Keys.F5, (_, _) => RunProject()));
-        var edit = new ToolStripMenuItem("&Edit");
-        undoItem = MenuAction("&Undo", Keys.Control | Keys.Z, (_, _) => document?.Undo()); redoItem = MenuAction("&Redo", Keys.Control | Keys.Y, (_, _) => document?.Redo());
-        edit.DropDownItems.AddRange([undoItem, redoItem, new ToolStripSeparator(),
-            MenuAction("&Copy tiles", Keys.Control | Keys.C, (_, _) => canvas.Copy()), MenuAction("&Paste tiles", Keys.Control | Keys.V, (_, _) => canvas.Paste()),
-            MenuAction("Cu&t tiles", Keys.Control | Keys.X, (_, _) => { canvas.Copy(); canvas.EraseSelection(); }),
-            MenuAction("&Duplicate entity", Keys.Control | Keys.D, (_, _) => DuplicateEntity()), MenuAction("&Delete selection", Keys.Delete, (_, _) => DeleteSelection())]);
-        var projectMenu = new ToolStripMenuItem("&Level");
-        projectMenu.DropDownItems.AddRange([MenuAction("&Metadata / music / spawn...", Keys.None, (_, _) => EditMetadata()), MenuAction("&Checkpoints / camera bounds...", Keys.None, (_, _) => EditCheckpoints()),
-            MenuAction("Choose &music...", Keys.None, (_, _) => ChooseMusic()),
-            MenuAction("&Resize foreground...", Keys.None, (_, _) => ResizeMap()), MenuAction("&Validate runtime build", Keys.F7, (_, _) => ValidateProject()),
-            MenuAction("New &terrain set...", Keys.None, (_, _) => NewTerrain()), MenuAction("Edit terrain &patterns...", Keys.None, (_, _) => EditTerrain()),
-            MenuAction("Import &PNG tilesheet...", Keys.None, (_, _) => ImportTilesheet()), MenuAction("Add &Lua script...", Keys.None, (_, _) => AddScript()),
-            MenuAction("Import tile &definitions...", Keys.None, (_, _) => ImportTileDefinitions()), MenuAction("Export tile definitions...", Keys.None, (_, _) => ExportTileDefinitions()),
-            MenuAction("Edit tile categories / names...", Keys.None, (_, _) => EditTileDefinitions()), MenuAction("Load dev tiles (MegaManLove)", Keys.None, (_, _) => LoadDevTiles())]);
-        var view = new ToolStripMenuItem("&View");
-        var grid = new ToolStripMenuItem("Tile &grid") { Checked = true, CheckOnClick = true }; grid.CheckedChanged += (_, _) => { canvas.Grid = grid.Checked; canvas.Invalidate(); };
-        var collisions = new ToolStripMenuItem("&Collision overlay") { CheckOnClick = true }; collisions.CheckedChanged += (_, _) => { canvas.Collisions = collisions.Checked; canvas.Invalidate(); };
-        view.DropDownItems.AddRange([grid, collisions, MenuAction("Center on &spawn", Keys.Control | Keys.Home, (_, _) => CenterOnSpawn())]);
-        menu.Items.AddRange([file, edit, projectMenu, view]); menu.Dock = DockStyle.Top; MainMenuStrip = menu;
-        MapTool[] toolOrder = [MapTool.Select, MapTool.Pan, .. Enum.GetValues<MapTool>().Where(tool => tool is not (MapTool.Select or MapTool.Pan))];
-        foreach (MapTool tool in toolOrder)
+        private System.ComponentModel.IContainer components = null;
+        protected override void Dispose(bool disposing)
         {
-            var button = new ToolStripButton(tool.ToString()) { Tag = tool, CheckOnClick = false, Checked = tool == MapTool.Pencil,
-                ToolTipText = tool == MapTool.Pan ? "Pan: drag the map, or hold Space temporarily." : tool.ToString() };
-            button.Click += ToolClick; tools.Items.Add(button);
+            if (disposing)
+            {
+                DisposeEditorResources();
+                if (components != null) components.Dispose();
+            }
+            base.Dispose(disposing);
         }
-        tools.Items.Add(new ToolStripSeparator()); var zoomOut = new ToolStripButton("-"); var zoomIn = new ToolStripButton("+");
-        zoomOut.Click += (_, _) => canvas.ZoomAt(new(canvas.Width / 2, canvas.Height / 2), 0.8f); zoomIn.Click += (_, _) => canvas.ZoomAt(new(canvas.Width / 2, canvas.Height / 2), 1.25f);
-        tools.Items.AddRange([zoomOut, zoomIn]); tools.Dock = DockStyle.Top;
-        workspace.Dock = DockStyle.Fill; workspace.Size = new Size(1440, 820); workspace.SplitterDistance = 1040; workspace.FixedPanel = FixedPanel.Panel2;
-        center.Dock = DockStyle.Fill; center.Size = new Size(1040, 820); center.SplitterDistance = 240; center.FixedPanel = FixedPanel.Panel1;
-        var left = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 1, RowCount = 11 };
-        left.RowStyles.Add(new(SizeType.Absolute, 26)); left.RowStyles.Add(new(SizeType.Absolute, 30)); left.RowStyles.Add(new(SizeType.Absolute, 32)); left.RowStyles.Add(new(SizeType.Absolute, 26));
-        left.RowStyles.Add(new(SizeType.Absolute, 28)); left.RowStyles.Add(new(SizeType.Absolute, 28)); left.RowStyles.Add(new(SizeType.Absolute, 28)); left.RowStyles.Add(new(SizeType.Absolute, 26)); left.RowStyles.Add(new(SizeType.Absolute, 22)); left.RowStyles.Add(new(SizeType.Percent, 100)); left.RowStyles.Add(new(SizeType.Absolute, 28));
-        left.Controls.Add(new Label { Text = "Layer", Dock = DockStyle.Fill }, 0, 0); layers.Dock = DockStyle.Fill; layers.DropDownStyle = ComboBoxStyle.DropDownList; layers.SelectedIndexChanged += LayerChanged; left.Controls.Add(layers, 0, 1);
-        var options = new FlowLayoutPanel { Dock = DockStyle.Fill, WrapContents = false }; visible.Text = "Visible"; visible.Width = 65; locked.Text = "Lock"; locked.Width = 54; opacity.Minimum = 0; opacity.Maximum = 100; opacity.Value = 100; opacity.Width = 60;
-        visible.CheckedChanged += LayerOptionsChanged; locked.CheckedChanged += LayerOptionsChanged; opacity.ValueChanged += LayerOptionsChanged; options.Controls.AddRange([visible, locked, opacity]); left.Controls.Add(options, 0, 2);
-        left.Controls.Add(new Label { Text = "Terrain set", Dock = DockStyle.Fill }, 0, 3); terrains.Dock = DockStyle.Fill; terrains.DropDownStyle = ComboBoxStyle.DropDownList; terrains.SelectedIndexChanged += (_, _) => canvas.Terrain = terrains.SelectedItem is TerrainChoice choice ? choice.Id : null; left.Controls.Add(terrains, 0, 4);
-        tilemaps.Dock = tileCategory.Dock = tileSearch.Dock = DockStyle.Fill; tilemaps.DropDownStyle = tileCategory.DropDownStyle = ComboBoxStyle.DropDownList; tilemaps.AccessibleName = "Tile set"; tileCategory.AccessibleName = "Tile category"; tileSearch.PlaceholderText = "Filter tiles by name or ID...";
-        tilemaps.SelectedIndexChanged += TilemapChanged; tileCategory.SelectedIndexChanged += (_, _) => FilterTiles(); tileSearch.TextChanged += (_, _) => FilterTiles();
-        left.Controls.Add(tilemaps, 0, 5); left.Controls.Add(tileCategory, 0, 6); left.Controls.Add(tileSearch, 0, 7); left.Controls.Add(new Label { Text = "Tiles (right-click map to pick)", Dock = DockStyle.Fill }, 0, 8);
-        palette.Dock = DockStyle.Fill; palette.AutoScroll = true; palette.BackColor = Color.FromArgb(46, 48, 54); palette.Paint += PalettePaint; palette.MouseDown += PaletteMouseDown; left.Controls.Add(palette, 0, 9);
-        var editTile = new Button { Text = "Edit selected tile / resources", Dock = DockStyle.Fill }; editTile.Click += (_, _) => EditSelectedMap(); left.Controls.Add(editTile, 0, 10);
-        center.Panel1.Controls.Add(left); center.Panel2.Controls.Add(canvas); workspace.Panel1.Controls.Add(center);
-        sidebar.Dock = DockStyle.Fill; sidebar.Orientation = Orientation.Horizontal; sidebar.Size = new Size(396, 820); sidebar.SplitterDistance = 310;
-        tabs.Dock = DockStyle.Fill;
-        var catalogTab = new TabPage("Entity catalog"); catalogSearch.Dock = DockStyle.Top; catalogSearch.PlaceholderText = "Filter entity classes..."; catalogSearch.TextChanged += (_, _) => FilterCatalog();
-        catalogCategory.Dock = DockStyle.Top; catalogCategory.DropDownStyle = ComboBoxStyle.DropDownList; catalogCategory.AccessibleName = "Entity category"; catalogCategory.SelectedIndexChanged += (_, _) => FilterCatalog();
-        catalogList.Dock = DockStyle.Fill; catalogList.DoubleClick += (_, _) => SelectTool(MapTool.Entity); catalogTab.Controls.Add(catalogList); catalogTab.Controls.Add(catalogSearch); catalogTab.Controls.Add(catalogCategory);
-        var entitiesTab = new TabPage("Placed entities"); entityList.Dock = DockStyle.Fill; entityList.SelectedIndexChanged += EntityListChanged; entityList.DoubleClick += (_, _) => CenterOnSelection(); entitiesTab.Controls.Add(entityList);
-        var assetsTab = new TabPage("Assets"); assetList.Dock = DockStyle.Fill; assetList.DoubleClick += (_, _) => EditAsset(); assetsTab.Controls.Add(assetList);
-        settingsTab = new TabPage("Level settings"); settingsTree = new TreeView { Dock = DockStyle.Fill, HideSelection = false, AccessibleName = "Level metadata and checkpoints" };
-        settingsTree.AfterSelect += SettingsSelected;
-        var settingsTools = new FlowLayoutPanel { Dock = DockStyle.Bottom, Height = 100, AutoScroll = true };
-        void SettingsButton(string text, Action action) { var button = new Button { Text = text, AutoSize = true }; button.Click += (_, _) => Safe(action); settingsTools.Controls.Add(button); }
-        SettingsButton("Add checkpoint", () => AddCheckpoint(false)); SettingsButton("Duplicate", () => AddCheckpoint(true)); SettingsButton("Remove checkpoint", RemoveCheckpoint);
-        SettingsButton("Choose music...", ChooseMusic);
-        SettingsButton("Center", CenterOnSettings); SettingsButton("Fit limits", () => canvas.FitCameraRegion()); SettingsButton("Edit bounds", () => SettingsTool(MapTool.CameraBounds));
-        SettingsButton("Place spawn", () => SettingsTool(MapTool.CheckpointSpawn)); SettingsButton("Place camera", () => SettingsTool(MapTool.CheckpointCamera));
-        SettingsButton("Add camera lock", AddCameraLock); SettingsButton("+ extension", () => AddCameraExtension(false)); SettingsButton("- extension", () => AddCameraExtension(true));
-        settingsTab.Controls.Add(settingsTree); settingsTab.Controls.Add(settingsTools);
-        tabs.TabPages.AddRange([catalogTab, entitiesTab, assetsTab, settingsTab]); sidebar.Panel1.Controls.Add(tabs);
-        tabs.SelectedIndexChanged += (_, _) => { if (document != null) { SyncSettingsCanvas(); RefreshSelection(); canvas.Invalidate(); } };
-        var propertyTabs = new TabControl { Dock = DockStyle.Fill }; var props = new TabPage("Properties"); inspector.Dock = DockStyle.Fill; inspector.PropertyValueChanged += (_, _) => RefreshSelection(); props.Controls.Add(inspector);
-        var io = new TabPage("Outputs"); outputs.Dock = DockStyle.Fill; outputs.AutoGenerateColumns = false; outputs.AllowUserToAddRows = false; outputs.RowHeadersVisible = false; outputs.SelectionMode = DataGridViewSelectionMode.FullRowSelect; outputs.MultiSelect = false; outputs.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.DisplayedCells;
-        outputs.Columns.Add(new DataGridViewColumn(new InputChoiceCell()) { Name = "Output", HeaderText = "Output" }); outputs.Columns.Add(new DataGridViewColumn(new InputChoiceCell()) { Name = "Target", HeaderText = "Target / GUID" });
-        outputs.Columns.Add(new DataGridViewColumn(new InputChoiceCell()) { Name = "Input", HeaderText = "Input" });
-        outputs.Columns.Add(new DataGridViewColumn(new InputChoiceCell()) { Name = "Parameter", HeaderText = "Parameter" }); outputs.Columns.Add(new DataGridViewTextBoxColumn { Name = "Delay", HeaderText = "Delay (s)" }); outputs.Columns.Add(new DataGridViewCheckBoxColumn { Name = "Once", HeaderText = "Once" });
-        outputs.CellEndEdit += OutputEdited; outputs.EditingControlShowing += OutputEditingControl; outputs.DataError += (_, e) => { state.Text = e.Exception?.Message ?? "Invalid output value"; e.ThrowException = false; };
-        var ioTools = new FlowLayoutPanel { Dock = DockStyle.Bottom, Height = 34 }; var addOutput = new Button { Text = "Add output", AutoSize = true }; var removeOutput = new Button { Text = "Remove", AutoSize = true };
-        addOutput.Click += (_, _) => AddOutput(); removeOutput.Click += (_, _) => RemoveOutput(); ioTools.Controls.AddRange([addOutput, removeOutput]); io.Controls.Add(outputs); io.Controls.Add(ioTools); propertyTabs.TabPages.AddRange([props, io]); sidebar.Panel2.Controls.Add(propertyTabs); workspace.Panel2.Controls.Add(sidebar);
-        status.Items.AddRange([position, state]); Controls.Add(workspace); Controls.Add(tools); Controls.Add(menu); Controls.Add(status);
-        FormClosing += EditorClosing; ResumeLayout(true);
+        #region Windows Form Designer generated code
+        private void InitializeComponent()
+        {
+            menu = new MenuStrip();
+            fileMenu = new ToolStripMenuItem();
+            newProjectItem = new ToolStripMenuItem();
+            openProjectItem = new ToolStripMenuItem();
+            recentProjectsMenu = new ToolStripMenuItem();
+            importProjectItem = new ToolStripMenuItem();
+            fileSeparator = new ToolStripSeparator();
+            saveProjectItem = new ToolStripMenuItem();
+            saveProjectAsItem = new ToolStripMenuItem();
+            buildProjectItem = new ToolStripMenuItem();
+            runProjectItem = new ToolStripMenuItem();
+            editMenu = new ToolStripMenuItem();
+            undoItem = new ToolStripMenuItem();
+            redoItem = new ToolStripMenuItem();
+            copyItem = new ToolStripMenuItem();
+            pasteItem = new ToolStripMenuItem();
+            cutItem = new ToolStripMenuItem();
+            duplicateItem = new ToolStripMenuItem();
+            deleteItem = new ToolStripMenuItem();
+            levelMenu = new ToolStripMenuItem();
+            metadataItem = new ToolStripMenuItem();
+            checkpointsItem = new ToolStripMenuItem();
+            chooseMusicItem = new ToolStripMenuItem();
+            resizeItem = new ToolStripMenuItem();
+            validateItem = new ToolStripMenuItem();
+            newTerrainItem = new ToolStripMenuItem();
+            editTerrainItem = new ToolStripMenuItem();
+            importTilesheetItem = new ToolStripMenuItem();
+            addScriptItem = new ToolStripMenuItem();
+            importDefinitionsItem = new ToolStripMenuItem();
+            exportDefinitionsItem = new ToolStripMenuItem();
+            editDefinitionsItem = new ToolStripMenuItem();
+            devTilesItem = new ToolStripMenuItem();
+            viewMenu = new ToolStripMenuItem();
+            triggerBoundsItem = new ToolStripMenuItem();
+            entitiesItem = new ToolStripMenuItem();
+            connectionsItem = new ToolStripMenuItem();
+            sceneGridItem = new ToolStripMenuItem();
+            cameraPreviewItem = new ToolStripMenuItem();
+            gridItem = new ToolStripMenuItem();
+            collisionsItem = new ToolStripMenuItem();
+            resetPreviewItem = new ToolStripMenuItem();
+            centerSpawnItem = new ToolStripMenuItem();
+            tools = new ToolStrip();
+            toolSelect = new ToolStripButton();
+            toolPan = new ToolStripButton();
+            toolPencil = new ToolStripButton();
+            toolErase = new ToolStripButton();
+            toolLine = new ToolStripButton();
+            toolRectangle = new ToolStripButton();
+            toolFill = new ToolStripButton();
+            toolTerrain = new ToolStripButton();
+            toolEntity = new ToolStripButton();
+            toolSpawn = new ToolStripButton();
+            toolCameraBounds = new ToolStripButton();
+            toolCheckpointSpawn = new ToolStripButton();
+            toolCheckpointCamera = new ToolStripButton();
+            toolCameraPreview = new ToolStripButton();
+            toolSeparator = new ToolStripSeparator();
+            zoomOut = new ToolStripButton();
+            zoomIn = new ToolStripButton();
+            cameraLabel = new ToolStripLabel();
+            cameraSize = new ToolStripComboBox();
+            status = new StatusStrip();
+            position = new ToolStripStatusLabel();
+            state = new ToolStripStatusLabel();
+            workspace = new SplitContainer();
+            center = new SplitContainer();
+            left = new TableLayoutPanel();
+            layerLabel = new Label();
+            layers = new ComboBox();
+            layerOptions = new FlowLayoutPanel();
+            visible = new CheckBox();
+            locked = new CheckBox();
+            opacity = new NumericUpDown();
+            terrainLabel = new Label();
+            terrains = new ComboBox();
+            tilemaps = new ComboBox();
+            tileCategory = new ComboBox();
+            tileSearch = new TextBox();
+            tileLabel = new Label();
+            palette = new Panel();
+            editTileButton = new Button();
+            viewportTabs = new TabControl();
+            foregroundView = new TabPage();
+            canvas = new MapCanvas();
+            backgroundView = new TabPage();
+            sidebar = new SplitContainer();
+            tabs = new TabControl();
+            catalogTab = new TabPage();
+            catalogList = new ListBox();
+            catalogSearch = new TextBox();
+            catalogCategory = new ComboBox();
+            entitiesTab = new TabPage();
+            entityList = new ListBox();
+            assetsTab = new TabPage();
+            assetList = new ListBox();
+            settingsTab = new TabPage();
+            settingsTree = new TreeView();
+            settingsTools = new FlowLayoutPanel();
+            addCheckpointButton = new Button();
+            duplicateCheckpointButton = new Button();
+            removeCheckpointButton = new Button();
+            settingsMusicButton = new Button();
+            settingsCenterButton = new Button();
+            fitLimitsButton = new Button();
+            editBoundsButton = new Button();
+            placeSpawnButton = new Button();
+            placeCameraButton = new Button();
+            addCameraLockButton = new Button();
+            addExtensionButton = new Button();
+            removeExtensionButton = new Button();
+            propertyTabs = new TabControl();
+            propertiesTab = new TabPage();
+            inspector = new PropertyGrid();
+            outputsTab = new TabPage();
+            outputs = new DataGridView();
+            outputOutputColumn = new DataGridViewTextBoxColumn();
+            outputTargetColumn = new DataGridViewTextBoxColumn();
+            outputInputColumn = new DataGridViewTextBoxColumn();
+            outputParameterColumn = new DataGridViewTextBoxColumn();
+            outputDelayColumn = new DataGridViewTextBoxColumn();
+            outputOnceColumn = new DataGridViewCheckBoxColumn();
+            outputMaxFireCountColumn = new DataGridViewTextBoxColumn();
+            outputOverrideParameterColumn = new DataGridViewCheckBoxColumn();
+            outputTools = new FlowLayoutPanel();
+            addOutputButton = new Button();
+            removeOutputButton = new Button();
+            menu.SuspendLayout();
+            tools.SuspendLayout();
+            status.SuspendLayout();
+            ((System.ComponentModel.ISupportInitialize) workspace).BeginInit();
+            workspace.Panel1.SuspendLayout();
+            workspace.Panel2.SuspendLayout();
+            workspace.SuspendLayout();
+            ((System.ComponentModel.ISupportInitialize) center).BeginInit();
+            center.Panel1.SuspendLayout();
+            center.Panel2.SuspendLayout();
+            center.SuspendLayout();
+            left.SuspendLayout();
+            layerOptions.SuspendLayout();
+            ((System.ComponentModel.ISupportInitialize) opacity).BeginInit();
+            viewportTabs.SuspendLayout();
+            foregroundView.SuspendLayout();
+            ((System.ComponentModel.ISupportInitialize) sidebar).BeginInit();
+            sidebar.Panel1.SuspendLayout();
+            sidebar.Panel2.SuspendLayout();
+            sidebar.SuspendLayout();
+            tabs.SuspendLayout();
+            catalogTab.SuspendLayout();
+            entitiesTab.SuspendLayout();
+            assetsTab.SuspendLayout();
+            settingsTab.SuspendLayout();
+            settingsTools.SuspendLayout();
+            propertyTabs.SuspendLayout();
+            propertiesTab.SuspendLayout();
+            outputsTab.SuspendLayout();
+            ((System.ComponentModel.ISupportInitialize) outputs).BeginInit();
+            outputTools.SuspendLayout();
+            SuspendLayout();
+            //
+            // menu
+            //
+            menu.Items.AddRange(new ToolStripItem[] { fileMenu, editMenu, levelMenu, viewMenu });
+            menu.Location = new Point(0, 0);
+            menu.Name = "menu";
+            menu.Size = new Size(1440, 24);
+            menu.TabIndex = 2;
+            //
+            // fileMenu
+            //
+            fileMenu.DropDownItems.AddRange(new ToolStripItem[] { newProjectItem, openProjectItem, recentProjectsMenu, importProjectItem, fileSeparator, saveProjectItem, saveProjectAsItem, buildProjectItem, runProjectItem });
+            fileMenu.Name = "fileMenu";
+            fileMenu.Size = new Size(37, 20);
+            fileMenu.Text = "&File";
+            //
+            // newProjectItem
+            //
+            newProjectItem.Name = "newProjectItem";
+            newProjectItem.ShortcutKeys =  Keys.Control | Keys.N;
+            newProjectItem.Size = new Size(223, 22);
+            newProjectItem.Text = "&New project...";
+            //
+            // openProjectItem
+            //
+            openProjectItem.Name = "openProjectItem";
+            openProjectItem.ShortcutKeys =  Keys.Control | Keys.O;
+            openProjectItem.Size = new Size(223, 22);
+            openProjectItem.Text = "&Open project...";
+            //
+            // recentProjectsMenu
+            //
+            recentProjectsMenu.Name = "recentProjectsMenu";
+            recentProjectsMenu.Size = new Size(223, 22);
+            recentProjectsMenu.Text = "Recent projects";
+            //
+            // importProjectItem
+            //
+            importProjectItem.Name = "importProjectItem";
+            importProjectItem.Size = new Size(223, 22);
+            importProjectItem.Text = "&Import runtime level...";
+            //
+            // fileSeparator
+            //
+            fileSeparator.Name = "fileSeparator";
+            fileSeparator.Size = new Size(220, 6);
+            //
+            // saveProjectItem
+            //
+            saveProjectItem.Name = "saveProjectItem";
+            saveProjectItem.ShortcutKeys =  Keys.Control | Keys.S;
+            saveProjectItem.Size = new Size(223, 22);
+            saveProjectItem.Text = "&Save";
+            //
+            // saveProjectAsItem
+            //
+            saveProjectAsItem.Name = "saveProjectAsItem";
+            saveProjectAsItem.ShortcutKeys =  Keys.Control | Keys.Shift | Keys.S;
+            saveProjectAsItem.Size = new Size(223, 22);
+            saveProjectAsItem.Text = "Save &as...";
+            //
+            // buildProjectItem
+            //
+            buildProjectItem.Name = "buildProjectItem";
+            buildProjectItem.ShortcutKeys =  Keys.Control | Keys.B;
+            buildProjectItem.Size = new Size(223, 22);
+            buildProjectItem.Text = "&Build runtime level...";
+            //
+            // runProjectItem
+            //
+            runProjectItem.Name = "runProjectItem";
+            runProjectItem.ShortcutKeys = Keys.F5;
+            runProjectItem.Size = new Size(223, 22);
+            runProjectItem.Text = "Run in Sandbox (muted)";
+            //
+            // editMenu
+            //
+            editMenu.DropDownItems.AddRange(new ToolStripItem[] { undoItem, redoItem, copyItem, pasteItem, cutItem, duplicateItem, deleteItem });
+            editMenu.Name = "editMenu";
+            editMenu.Size = new Size(39, 20);
+            editMenu.Text = "&Edit";
+            //
+            // undoItem
+            //
+            undoItem.Name = "undoItem";
+            undoItem.ShortcutKeys =  Keys.Control | Keys.Z;
+            undoItem.Size = new Size(199, 22);
+            undoItem.Text = "&Undo";
+            //
+            // redoItem
+            //
+            redoItem.Name = "redoItem";
+            redoItem.ShortcutKeys =  Keys.Control | Keys.Y;
+            redoItem.Size = new Size(199, 22);
+            redoItem.Text = "&Redo";
+            //
+            // copyItem
+            //
+            copyItem.Name = "copyItem";
+            copyItem.ShortcutKeys =  Keys.Control | Keys.C;
+            copyItem.Size = new Size(199, 22);
+            copyItem.Text = "&Copy tiles";
+            //
+            // pasteItem
+            //
+            pasteItem.Name = "pasteItem";
+            pasteItem.ShortcutKeys =  Keys.Control | Keys.V;
+            pasteItem.Size = new Size(199, 22);
+            pasteItem.Text = "&Paste tiles";
+            //
+            // cutItem
+            //
+            cutItem.Name = "cutItem";
+            cutItem.ShortcutKeys =  Keys.Control | Keys.X;
+            cutItem.Size = new Size(199, 22);
+            cutItem.Text = "Cu&t tiles";
+            //
+            // duplicateItem
+            //
+            duplicateItem.Name = "duplicateItem";
+            duplicateItem.ShortcutKeys =  Keys.Control | Keys.D;
+            duplicateItem.Size = new Size(199, 22);
+            duplicateItem.Text = "&Duplicate entity";
+            //
+            // deleteItem
+            //
+            deleteItem.Name = "deleteItem";
+            deleteItem.ShortcutKeys = Keys.Delete;
+            deleteItem.Size = new Size(199, 22);
+            deleteItem.Text = "&Delete selection";
+            //
+            // levelMenu
+            //
+            levelMenu.DropDownItems.AddRange(new ToolStripItem[] { metadataItem, checkpointsItem, chooseMusicItem, resizeItem, validateItem, newTerrainItem, editTerrainItem, importTilesheetItem, addScriptItem, importDefinitionsItem, exportDefinitionsItem, editDefinitionsItem, devTilesItem });
+            levelMenu.Name = "levelMenu";
+            levelMenu.Size = new Size(46, 20);
+            levelMenu.Text = "&Level";
+            //
+            // metadataItem
+            //
+            metadataItem.Name = "metadataItem";
+            metadataItem.Size = new Size(242, 22);
+            metadataItem.Text = "&Metadata / music / spawn...";
+            //
+            // checkpointsItem
+            //
+            checkpointsItem.Name = "checkpointsItem";
+            checkpointsItem.Size = new Size(242, 22);
+            checkpointsItem.Text = "&Checkpoints / camera bounds...";
+            //
+            // chooseMusicItem
+            //
+            chooseMusicItem.Name = "chooseMusicItem";
+            chooseMusicItem.Size = new Size(242, 22);
+            chooseMusicItem.Text = "Choose &music...";
+            //
+            // resizeItem
+            //
+            resizeItem.Name = "resizeItem";
+            resizeItem.Size = new Size(242, 22);
+            resizeItem.Text = "&Resize foreground...";
+            //
+            // validateItem
+            //
+            validateItem.Name = "validateItem";
+            validateItem.ShortcutKeys = Keys.F7;
+            validateItem.Size = new Size(242, 22);
+            validateItem.Text = "&Validate runtime build";
+            //
+            // newTerrainItem
+            //
+            newTerrainItem.Name = "newTerrainItem";
+            newTerrainItem.Size = new Size(242, 22);
+            newTerrainItem.Text = "New &terrain set...";
+            //
+            // editTerrainItem
+            //
+            editTerrainItem.Name = "editTerrainItem";
+            editTerrainItem.Size = new Size(242, 22);
+            editTerrainItem.Text = "Edit terrain &patterns...";
+            //
+            // importTilesheetItem
+            //
+            importTilesheetItem.Name = "importTilesheetItem";
+            importTilesheetItem.Size = new Size(242, 22);
+            importTilesheetItem.Text = "Import &PNG tilesheet...";
+            //
+            // addScriptItem
+            //
+            addScriptItem.Name = "addScriptItem";
+            addScriptItem.Size = new Size(242, 22);
+            addScriptItem.Text = "Add &Lua script...";
+            //
+            // importDefinitionsItem
+            //
+            importDefinitionsItem.Name = "importDefinitionsItem";
+            importDefinitionsItem.Size = new Size(242, 22);
+            importDefinitionsItem.Text = "Import tile &definitions...";
+            //
+            // exportDefinitionsItem
+            //
+            exportDefinitionsItem.Name = "exportDefinitionsItem";
+            exportDefinitionsItem.Size = new Size(242, 22);
+            exportDefinitionsItem.Text = "Export tile definitions...";
+            //
+            // editDefinitionsItem
+            //
+            editDefinitionsItem.Name = "editDefinitionsItem";
+            editDefinitionsItem.Size = new Size(242, 22);
+            editDefinitionsItem.Text = "Edit tile categories / names...";
+            //
+            // devTilesItem
+            //
+            devTilesItem.Name = "devTilesItem";
+            devTilesItem.Size = new Size(242, 22);
+            devTilesItem.Text = "Load dev tiles (MegaManLove)";
+            //
+            // viewMenu
+            //
+            viewMenu.DropDownItems.AddRange(new ToolStripItem[] { triggerBoundsItem, entitiesItem, connectionsItem, sceneGridItem, cameraPreviewItem, gridItem, collisionsItem, resetPreviewItem, centerSpawnItem });
+            viewMenu.Name = "viewMenu";
+            viewMenu.Size = new Size(44, 20);
+            viewMenu.Text = "&View";
+            //
+            // triggerBoundsItem
+            //
+            triggerBoundsItem.Checked = true;
+            triggerBoundsItem.CheckOnClick = true;
+            triggerBoundsItem.CheckState = CheckState.Checked;
+            triggerBoundsItem.Name = "triggerBoundsItem";
+            triggerBoundsItem.Size = new Size(268, 22);
+            triggerBoundsItem.Text = "Trigger bounds";
+            //
+            // entitiesItem
+            //
+            entitiesItem.Checked = true;
+            entitiesItem.CheckOnClick = true;
+            entitiesItem.CheckState = CheckState.Checked;
+            entitiesItem.Name = "entitiesItem";
+            entitiesItem.Size = new Size(268, 22);
+            entitiesItem.Text = "Entities";
+            //
+            // connectionsItem
+            //
+            connectionsItem.Checked = true;
+            connectionsItem.CheckOnClick = true;
+            connectionsItem.CheckState = CheckState.Checked;
+            connectionsItem.Name = "connectionsItem";
+            connectionsItem.Size = new Size(268, 22);
+            connectionsItem.Text = "Selected entity connections";
+            //
+            // sceneGridItem
+            //
+            sceneGridItem.CheckOnClick = true;
+            sceneGridItem.Name = "sceneGridItem";
+            sceneGridItem.Size = new Size(268, 22);
+            sceneGridItem.Text = "Scene grid (256 pixels)";
+            //
+            // cameraPreviewItem
+            //
+            cameraPreviewItem.CheckOnClick = true;
+            cameraPreviewItem.Name = "cameraPreviewItem";
+            cameraPreviewItem.Size = new Size(268, 22);
+            cameraPreviewItem.Text = "Camera preview";
+            //
+            // gridItem
+            //
+            gridItem.Checked = true;
+            gridItem.CheckOnClick = true;
+            gridItem.CheckState = CheckState.Checked;
+            gridItem.Name = "gridItem";
+            gridItem.Size = new Size(268, 22);
+            gridItem.Text = "Tile &grid";
+            //
+            // collisionsItem
+            //
+            collisionsItem.CheckOnClick = true;
+            collisionsItem.Name = "collisionsItem";
+            collisionsItem.Size = new Size(268, 22);
+            collisionsItem.Text = "&Collision overlay";
+            //
+            // resetPreviewItem
+            //
+            resetPreviewItem.Name = "resetPreviewItem";
+            resetPreviewItem.Size = new Size(268, 22);
+            resetPreviewItem.Text = "Reset preview to selected checkpoint";
+            //
+            // centerSpawnItem
+            //
+            centerSpawnItem.Name = "centerSpawnItem";
+            centerSpawnItem.ShortcutKeys =  Keys.Control | Keys.Home;
+            centerSpawnItem.Size = new Size(268, 22);
+            centerSpawnItem.Text = "Center on &spawn";
+            //
+            // tools
+            //
+            tools.Items.AddRange(new ToolStripItem[] { toolSelect, toolPan, toolPencil, toolErase, toolLine, toolRectangle, toolFill, toolTerrain, toolEntity, toolSpawn, toolCameraBounds, toolCheckpointSpawn, toolCheckpointCamera, toolCameraPreview, toolSeparator, zoomOut, zoomIn, cameraLabel, cameraSize });
+            tools.Location = new Point(0, 24);
+            tools.Name = "tools";
+            tools.Size = new Size(1440, 25);
+            tools.TabIndex = 1;
+            //
+            // toolSelect
+            //
+            toolSelect.Checked = true;
+            toolSelect.CheckState = CheckState.Checked;
+            toolSelect.Name = "toolSelect";
+            toolSelect.Size = new Size(42, 22);
+            toolSelect.Text = "Select";
+            toolSelect.ToolTipText = "Select";
+            //
+            // toolPan
+            //
+            toolPan.Name = "toolPan";
+            toolPan.Size = new Size(31, 22);
+            toolPan.Text = "Pan";
+            toolPan.ToolTipText = "Pan: drag the map, or hold Space temporarily.";
+            //
+            // toolPencil
+            //
+            toolPencil.Name = "toolPencil";
+            toolPencil.Size = new Size(43, 22);
+            toolPencil.Text = "Pencil";
+            toolPencil.ToolTipText = "Pencil";
+            //
+            // toolErase
+            //
+            toolErase.Name = "toolErase";
+            toolErase.Size = new Size(38, 22);
+            toolErase.Text = "Erase";
+            toolErase.ToolTipText = "Erase";
+            //
+            // toolLine
+            //
+            toolLine.Name = "toolLine";
+            toolLine.Size = new Size(33, 22);
+            toolLine.Text = "Line";
+            toolLine.ToolTipText = "Line";
+            //
+            // toolRectangle
+            //
+            toolRectangle.Name = "toolRectangle";
+            toolRectangle.Size = new Size(63, 22);
+            toolRectangle.Text = "Rectangle";
+            toolRectangle.ToolTipText = "Rectangle";
+            //
+            // toolFill
+            //
+            toolFill.Name = "toolFill";
+            toolFill.Size = new Size(26, 22);
+            toolFill.Text = "Fill";
+            toolFill.ToolTipText = "Fill";
+            //
+            // toolTerrain
+            //
+            toolTerrain.Name = "toolTerrain";
+            toolTerrain.Size = new Size(46, 22);
+            toolTerrain.Text = "Terrain";
+            toolTerrain.ToolTipText = "Terrain";
+            //
+            // toolEntity
+            //
+            toolEntity.Name = "toolEntity";
+            toolEntity.Size = new Size(41, 22);
+            toolEntity.Text = "Entity";
+            toolEntity.ToolTipText = "Entity";
+            //
+            // toolSpawn
+            //
+            toolSpawn.Name = "toolSpawn";
+            toolSpawn.Size = new Size(46, 22);
+            toolSpawn.Text = "Spawn";
+            toolSpawn.ToolTipText = "Spawn";
+            //
+            // toolCameraBounds
+            //
+            toolCameraBounds.Name = "toolCameraBounds";
+            toolCameraBounds.Size = new Size(92, 22);
+            toolCameraBounds.Text = "CameraBounds";
+            toolCameraBounds.ToolTipText = "CameraBounds";
+            //
+            // toolCheckpointSpawn
+            //
+            toolCheckpointSpawn.Name = "toolCheckpointSpawn";
+            toolCheckpointSpawn.Size = new Size(107, 22);
+            toolCheckpointSpawn.Text = "CheckpointSpawn";
+            toolCheckpointSpawn.ToolTipText = "CheckpointSpawn";
+            //
+            // toolCheckpointCamera
+            //
+            toolCheckpointCamera.Name = "toolCheckpointCamera";
+            toolCheckpointCamera.Size = new Size(113, 22);
+            toolCheckpointCamera.Text = "CheckpointCamera";
+            toolCheckpointCamera.ToolTipText = "CheckpointCamera";
+            //
+            // toolCameraPreview
+            //
+            toolCameraPreview.Name = "toolCameraPreview";
+            toolCameraPreview.Size = new Size(93, 22);
+            toolCameraPreview.Text = "CameraPreview";
+            toolCameraPreview.ToolTipText = "CameraPreview";
+            //
+            // toolSeparator
+            //
+            toolSeparator.Name = "toolSeparator";
+            toolSeparator.Size = new Size(6, 25);
+            //
+            // zoomOut
+            //
+            zoomOut.Name = "zoomOut";
+            zoomOut.Size = new Size(23, 22);
+            zoomOut.Text = "-";
+            //
+            // zoomIn
+            //
+            zoomIn.Name = "zoomIn";
+            zoomIn.Size = new Size(23, 22);
+            zoomIn.Text = "+";
+            //
+            // cameraLabel
+            //
+            cameraLabel.Name = "cameraLabel";
+            cameraLabel.Size = new Size(51, 22);
+            cameraLabel.Text = "Camera:";
+            //
+            // cameraSize
+            //
+            cameraSize.AutoSize = false;
+            cameraSize.Items.AddRange(new object[] { "256x224", "320x240", "384x224", "426x240" });
+            cameraSize.Name = "cameraSize";
+            cameraSize.Size = new Size(100, 23);
+            cameraSize.Text = "256x224";
+            cameraSize.ToolTipText = "Preview viewport width x height (64..4096). Editing only.";
+            //
+            // status
+            //
+            status.Items.AddRange(new ToolStripItem[] { position, state });
+            status.Location = new Point(0, 878);
+            status.Name = "status";
+            status.Size = new Size(1440, 22);
+            status.TabIndex = 3;
+            //
+            // position
+            //
+            position.Name = "position";
+            position.Size = new Size(1425, 17);
+            position.Spring = true;
+            position.TextAlign = ContentAlignment.MiddleLeft;
+            //
+            // state
+            //
+            state.Name = "state";
+            state.Size = new Size(0, 17);
+            //
+            // workspace
+            //
+            workspace.Dock = DockStyle.Fill;
+            workspace.FixedPanel = FixedPanel.Panel2;
+            workspace.Location = new Point(0, 49);
+            workspace.Name = "workspace";
+            //
+            // workspace.Panel1
+            //
+            workspace.Panel1.Controls.Add(center);
+            //
+            // workspace.Panel2
+            //
+            workspace.Panel2.Controls.Add(sidebar);
+            workspace.Size = new Size(1440, 829);
+            workspace.SplitterDistance = 1040;
+            workspace.TabIndex = 0;
+            //
+            // center
+            //
+            center.Dock = DockStyle.Fill;
+            center.FixedPanel = FixedPanel.Panel1;
+            center.Location = new Point(0, 0);
+            center.Name = "center";
+            //
+            // center.Panel1
+            //
+            center.Panel1.Controls.Add(left);
+            //
+            // center.Panel2
+            //
+            center.Panel2.Controls.Add(viewportTabs);
+            center.Size = new Size(1040, 829);
+            center.SplitterDistance = 240;
+            center.TabIndex = 0;
+            //
+            // left
+            //
+            left.ColumnCount = 1;
+            left.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 20F));
+            left.Controls.Add(layerLabel, 0, 0);
+            left.Controls.Add(layers, 0, 1);
+            left.Controls.Add(layerOptions, 0, 2);
+            left.Controls.Add(terrainLabel, 0, 3);
+            left.Controls.Add(terrains, 0, 4);
+            left.Controls.Add(tilemaps, 0, 5);
+            left.Controls.Add(tileCategory, 0, 6);
+            left.Controls.Add(tileSearch, 0, 7);
+            left.Controls.Add(tileLabel, 0, 8);
+            left.Controls.Add(palette, 0, 9);
+            left.Controls.Add(editTileButton, 0, 10);
+            left.Dock = DockStyle.Fill;
+            left.Location = new Point(0, 0);
+            left.Name = "left";
+            left.RowCount = 11;
+            left.RowStyles.Add(new RowStyle(SizeType.Absolute, 26F));
+            left.RowStyles.Add(new RowStyle(SizeType.Absolute, 30F));
+            left.RowStyles.Add(new RowStyle(SizeType.Absolute, 32F));
+            left.RowStyles.Add(new RowStyle(SizeType.Absolute, 26F));
+            left.RowStyles.Add(new RowStyle(SizeType.Absolute, 28F));
+            left.RowStyles.Add(new RowStyle(SizeType.Absolute, 28F));
+            left.RowStyles.Add(new RowStyle(SizeType.Absolute, 28F));
+            left.RowStyles.Add(new RowStyle(SizeType.Absolute, 26F));
+            left.RowStyles.Add(new RowStyle(SizeType.Absolute, 22F));
+            left.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
+            left.RowStyles.Add(new RowStyle(SizeType.Absolute, 28F));
+            left.Size = new Size(240, 829);
+            left.TabIndex = 0;
+            //
+            // layerLabel
+            //
+            layerLabel.Dock = DockStyle.Fill;
+            layerLabel.Location = new Point(3, 0);
+            layerLabel.Name = "layerLabel";
+            layerLabel.Size = new Size(234, 26);
+            layerLabel.TabIndex = 0;
+            layerLabel.Text = "Layer";
+            //
+            // layers
+            //
+            layers.Dock = DockStyle.Fill;
+            layers.DropDownStyle = ComboBoxStyle.DropDownList;
+            layers.Location = new Point(3, 29);
+            layers.Name = "layers";
+            layers.Size = new Size(234, 23);
+            layers.TabIndex = 1;
+            //
+            // layerOptions
+            //
+            layerOptions.Controls.Add(visible);
+            layerOptions.Controls.Add(locked);
+            layerOptions.Controls.Add(opacity);
+            layerOptions.Dock = DockStyle.Fill;
+            layerOptions.Location = new Point(3, 59);
+            layerOptions.Name = "layerOptions";
+            layerOptions.Size = new Size(234, 26);
+            layerOptions.TabIndex = 2;
+            layerOptions.WrapContents = false;
+            //
+            // visible
+            //
+            visible.Location = new Point(3, 3);
+            visible.Name = "visible";
+            visible.Size = new Size(65, 24);
+            visible.TabIndex = 0;
+            visible.Text = "Visible";
+            //
+            // locked
+            //
+            locked.Location = new Point(74, 3);
+            locked.Name = "locked";
+            locked.Size = new Size(54, 24);
+            locked.TabIndex = 1;
+            locked.Text = "Lock";
+            //
+            // opacity
+            //
+            opacity.Location = new Point(134, 3);
+            opacity.Name = "opacity";
+            opacity.Size = new Size(60, 23);
+            opacity.TabIndex = 2;
+            opacity.Value = new decimal(new int[] { 100, 0, 0, 0 });
+            //
+            // terrainLabel
+            //
+            terrainLabel.Dock = DockStyle.Fill;
+            terrainLabel.Location = new Point(3, 88);
+            terrainLabel.Name = "terrainLabel";
+            terrainLabel.Size = new Size(234, 26);
+            terrainLabel.TabIndex = 3;
+            terrainLabel.Text = "Terrain set";
+            //
+            // terrains
+            //
+            terrains.Dock = DockStyle.Fill;
+            terrains.DropDownStyle = ComboBoxStyle.DropDownList;
+            terrains.Location = new Point(3, 117);
+            terrains.Name = "terrains";
+            terrains.Size = new Size(234, 23);
+            terrains.TabIndex = 4;
+            //
+            // tilemaps
+            //
+            tilemaps.AccessibleName = "Tile set";
+            tilemaps.Dock = DockStyle.Fill;
+            tilemaps.DropDownStyle = ComboBoxStyle.DropDownList;
+            tilemaps.Location = new Point(3, 145);
+            tilemaps.Name = "tilemaps";
+            tilemaps.Size = new Size(234, 23);
+            tilemaps.TabIndex = 5;
+            //
+            // tileCategory
+            //
+            tileCategory.AccessibleName = "Tile category";
+            tileCategory.Dock = DockStyle.Fill;
+            tileCategory.DropDownStyle = ComboBoxStyle.DropDownList;
+            tileCategory.Location = new Point(3, 173);
+            tileCategory.Name = "tileCategory";
+            tileCategory.Size = new Size(234, 23);
+            tileCategory.TabIndex = 6;
+            //
+            // tileSearch
+            //
+            tileSearch.Dock = DockStyle.Fill;
+            tileSearch.Location = new Point(3, 201);
+            tileSearch.Name = "tileSearch";
+            tileSearch.PlaceholderText = "Filter tiles by name or ID...";
+            tileSearch.Size = new Size(234, 23);
+            tileSearch.TabIndex = 7;
+            //
+            // tileLabel
+            //
+            tileLabel.Dock = DockStyle.Fill;
+            tileLabel.Location = new Point(3, 224);
+            tileLabel.Name = "tileLabel";
+            tileLabel.Size = new Size(234, 22);
+            tileLabel.TabIndex = 8;
+            tileLabel.Text = "Tiles (right-click map to pick)";
+            //
+            // palette
+            //
+            palette.AutoScroll = true;
+            palette.BackColor = Color.FromArgb(  46,   48,   54);
+            palette.Dock = DockStyle.Fill;
+            palette.Location = new Point(3, 249);
+            palette.Name = "palette";
+            palette.Size = new Size(234, 549);
+            palette.TabIndex = 9;
+            //
+            // editTileButton
+            //
+            editTileButton.Dock = DockStyle.Fill;
+            editTileButton.Location = new Point(3, 804);
+            editTileButton.Name = "editTileButton";
+            editTileButton.Size = new Size(234, 22);
+            editTileButton.TabIndex = 10;
+            editTileButton.Text = "Edit selected tile / resources";
+            //
+            // viewportTabs
+            //
+            viewportTabs.Controls.Add(foregroundView);
+            viewportTabs.Controls.Add(backgroundView);
+            viewportTabs.Dock = DockStyle.Fill;
+            viewportTabs.Location = new Point(0, 0);
+            viewportTabs.Name = "viewportTabs";
+            viewportTabs.SelectedIndex = 0;
+            viewportTabs.Size = new Size(796, 829);
+            viewportTabs.TabIndex = 0;
+            //
+            // foregroundView
+            //
+            foregroundView.Controls.Add(canvas);
+            foregroundView.Location = new Point(4, 24);
+            foregroundView.Name = "foregroundView";
+            foregroundView.Size = new Size(788, 801);
+            foregroundView.TabIndex = 0;
+            foregroundView.Text = "Foreground";
+            //
+            // canvas
+            //
+            canvas.BackColor = Color.FromArgb(  34,   38,   44);
+            canvas.Dock = DockStyle.Fill;
+            canvas.Location = new Point(0, 0);
+            canvas.Name = "canvas";
+            canvas.Size = new Size(788, 801);
+            canvas.TabIndex = 0;
+            //
+            // backgroundView
+            //
+            backgroundView.Location = new Point(4, 24);
+            backgroundView.Name = "backgroundView";
+            backgroundView.Size = new Size(788, 801);
+            backgroundView.TabIndex = 1;
+            backgroundView.Text = "Background";
+            //
+            // sidebar
+            //
+            sidebar.Dock = DockStyle.Fill;
+            sidebar.Location = new Point(0, 0);
+            sidebar.Name = "sidebar";
+            sidebar.Orientation = Orientation.Horizontal;
+            //
+            // sidebar.Panel1
+            //
+            sidebar.Panel1.Controls.Add(tabs);
+            //
+            // sidebar.Panel2
+            //
+            sidebar.Panel2.Controls.Add(propertyTabs);
+            sidebar.Size = new Size(396, 829);
+            sidebar.SplitterDistance = 313;
+            sidebar.TabIndex = 0;
+            //
+            // tabs
+            //
+            tabs.Controls.Add(catalogTab);
+            tabs.Controls.Add(entitiesTab);
+            tabs.Controls.Add(assetsTab);
+            tabs.Controls.Add(settingsTab);
+            tabs.Dock = DockStyle.Fill;
+            tabs.Location = new Point(0, 0);
+            tabs.Name = "tabs";
+            tabs.SelectedIndex = 0;
+            tabs.Size = new Size(396, 313);
+            tabs.TabIndex = 0;
+            //
+            // catalogTab
+            //
+            catalogTab.Controls.Add(catalogList);
+            catalogTab.Controls.Add(catalogSearch);
+            catalogTab.Controls.Add(catalogCategory);
+            catalogTab.Location = new Point(4, 24);
+            catalogTab.Name = "catalogTab";
+            catalogTab.Size = new Size(388, 285);
+            catalogTab.TabIndex = 0;
+            catalogTab.Text = "Entity catalog";
+            //
+            // catalogList
+            //
+            catalogList.Dock = DockStyle.Fill;
+            catalogList.Location = new Point(0, 46);
+            catalogList.Name = "catalogList";
+            catalogList.Size = new Size(388, 239);
+            catalogList.TabIndex = 0;
+            //
+            // catalogSearch
+            //
+            catalogSearch.Dock = DockStyle.Top;
+            catalogSearch.Location = new Point(0, 23);
+            catalogSearch.Name = "catalogSearch";
+            catalogSearch.PlaceholderText = "Filter entity classes...";
+            catalogSearch.Size = new Size(388, 23);
+            catalogSearch.TabIndex = 1;
+            //
+            // catalogCategory
+            //
+            catalogCategory.AccessibleName = "Entity category";
+            catalogCategory.Dock = DockStyle.Top;
+            catalogCategory.DropDownStyle = ComboBoxStyle.DropDownList;
+            catalogCategory.Location = new Point(0, 0);
+            catalogCategory.Name = "catalogCategory";
+            catalogCategory.Size = new Size(388, 23);
+            catalogCategory.TabIndex = 2;
+            //
+            // entitiesTab
+            //
+            entitiesTab.Controls.Add(entityList);
+            entitiesTab.Location = new Point(4, 24);
+            entitiesTab.Name = "entitiesTab";
+            entitiesTab.Size = new Size(388, 285);
+            entitiesTab.TabIndex = 1;
+            entitiesTab.Text = "Placed entities";
+            //
+            // entityList
+            //
+            entityList.Dock = DockStyle.Fill;
+            entityList.Location = new Point(0, 0);
+            entityList.Name = "entityList";
+            entityList.Size = new Size(388, 285);
+            entityList.TabIndex = 0;
+            //
+            // assetsTab
+            //
+            assetsTab.Controls.Add(assetList);
+            assetsTab.Location = new Point(4, 24);
+            assetsTab.Name = "assetsTab";
+            assetsTab.Size = new Size(388, 285);
+            assetsTab.TabIndex = 2;
+            assetsTab.Text = "Assets";
+            //
+            // assetList
+            //
+            assetList.Dock = DockStyle.Fill;
+            assetList.Location = new Point(0, 0);
+            assetList.Name = "assetList";
+            assetList.Size = new Size(388, 285);
+            assetList.TabIndex = 0;
+            //
+            // settingsTab
+            //
+            settingsTab.Controls.Add(settingsTree);
+            settingsTab.Controls.Add(settingsTools);
+            settingsTab.Location = new Point(4, 24);
+            settingsTab.Name = "settingsTab";
+            settingsTab.Size = new Size(388, 285);
+            settingsTab.TabIndex = 3;
+            settingsTab.Text = "Level settings";
+            //
+            // settingsTree
+            //
+            settingsTree.AccessibleName = "Level metadata and checkpoints";
+            settingsTree.Dock = DockStyle.Fill;
+            settingsTree.HideSelection = false;
+            settingsTree.Location = new Point(0, 0);
+            settingsTree.Name = "settingsTree";
+            settingsTree.Size = new Size(388, 185);
+            settingsTree.TabIndex = 0;
+            //
+            // settingsTools
+            //
+            settingsTools.AutoScroll = true;
+            settingsTools.Controls.Add(addCheckpointButton);
+            settingsTools.Controls.Add(duplicateCheckpointButton);
+            settingsTools.Controls.Add(removeCheckpointButton);
+            settingsTools.Controls.Add(settingsMusicButton);
+            settingsTools.Controls.Add(settingsCenterButton);
+            settingsTools.Controls.Add(fitLimitsButton);
+            settingsTools.Controls.Add(editBoundsButton);
+            settingsTools.Controls.Add(placeSpawnButton);
+            settingsTools.Controls.Add(placeCameraButton);
+            settingsTools.Controls.Add(addCameraLockButton);
+            settingsTools.Controls.Add(addExtensionButton);
+            settingsTools.Controls.Add(removeExtensionButton);
+            settingsTools.Dock = DockStyle.Bottom;
+            settingsTools.Location = new Point(0, 185);
+            settingsTools.Name = "settingsTools";
+            settingsTools.Size = new Size(388, 100);
+            settingsTools.TabIndex = 1;
+            //
+            // addCheckpointButton
+            //
+            addCheckpointButton.AutoSize = true;
+            addCheckpointButton.Location = new Point(3, 3);
+            addCheckpointButton.Name = "addCheckpointButton";
+            addCheckpointButton.Size = new Size(101, 25);
+            addCheckpointButton.TabIndex = 0;
+            addCheckpointButton.Text = "Add checkpoint";
+            //
+            // duplicateCheckpointButton
+            //
+            duplicateCheckpointButton.AutoSize = true;
+            duplicateCheckpointButton.Location = new Point(110, 3);
+            duplicateCheckpointButton.Name = "duplicateCheckpointButton";
+            duplicateCheckpointButton.Size = new Size(75, 25);
+            duplicateCheckpointButton.TabIndex = 1;
+            duplicateCheckpointButton.Text = "Duplicate";
+            //
+            // removeCheckpointButton
+            //
+            removeCheckpointButton.AutoSize = true;
+            removeCheckpointButton.Location = new Point(191, 3);
+            removeCheckpointButton.Name = "removeCheckpointButton";
+            removeCheckpointButton.Size = new Size(122, 25);
+            removeCheckpointButton.TabIndex = 2;
+            removeCheckpointButton.Text = "Remove checkpoint";
+            //
+            // settingsMusicButton
+            //
+            settingsMusicButton.AutoSize = true;
+            settingsMusicButton.Location = new Point(3, 34);
+            settingsMusicButton.Name = "settingsMusicButton";
+            settingsMusicButton.Size = new Size(101, 25);
+            settingsMusicButton.TabIndex = 3;
+            settingsMusicButton.Text = "Choose music...";
+            //
+            // settingsCenterButton
+            //
+            settingsCenterButton.AutoSize = true;
+            settingsCenterButton.Location = new Point(110, 34);
+            settingsCenterButton.Name = "settingsCenterButton";
+            settingsCenterButton.Size = new Size(75, 25);
+            settingsCenterButton.TabIndex = 4;
+            settingsCenterButton.Text = "Center";
+            //
+            // fitLimitsButton
+            //
+            fitLimitsButton.AutoSize = true;
+            fitLimitsButton.Location = new Point(191, 34);
+            fitLimitsButton.Name = "fitLimitsButton";
+            fitLimitsButton.Size = new Size(75, 25);
+            fitLimitsButton.TabIndex = 5;
+            fitLimitsButton.Text = "Fit limits";
+            //
+            // editBoundsButton
+            //
+            editBoundsButton.AutoSize = true;
+            editBoundsButton.Location = new Point(272, 34);
+            editBoundsButton.Name = "editBoundsButton";
+            editBoundsButton.Size = new Size(80, 25);
+            editBoundsButton.TabIndex = 6;
+            editBoundsButton.Text = "Edit bounds";
+            //
+            // placeSpawnButton
+            //
+            placeSpawnButton.AutoSize = true;
+            placeSpawnButton.Location = new Point(3, 65);
+            placeSpawnButton.Name = "placeSpawnButton";
+            placeSpawnButton.Size = new Size(82, 25);
+            placeSpawnButton.TabIndex = 7;
+            placeSpawnButton.Text = "Place spawn";
+            //
+            // placeCameraButton
+            //
+            placeCameraButton.AutoSize = true;
+            placeCameraButton.Location = new Point(91, 65);
+            placeCameraButton.Name = "placeCameraButton";
+            placeCameraButton.Size = new Size(87, 25);
+            placeCameraButton.TabIndex = 8;
+            placeCameraButton.Text = "Place camera";
+            //
+            // addCameraLockButton
+            //
+            addCameraLockButton.AutoSize = true;
+            addCameraLockButton.Location = new Point(184, 65);
+            addCameraLockButton.Name = "addCameraLockButton";
+            addCameraLockButton.Size = new Size(106, 25);
+            addCameraLockButton.TabIndex = 9;
+            addCameraLockButton.Text = "Add camera lock";
+            //
+            // addExtensionButton
+            //
+            addExtensionButton.AutoSize = true;
+            addExtensionButton.Location = new Point(3, 96);
+            addExtensionButton.Name = "addExtensionButton";
+            addExtensionButton.Size = new Size(79, 25);
+            addExtensionButton.TabIndex = 10;
+            addExtensionButton.Text = "+ extension";
+            //
+            // removeExtensionButton
+            //
+            removeExtensionButton.AutoSize = true;
+            removeExtensionButton.Location = new Point(88, 96);
+            removeExtensionButton.Name = "removeExtensionButton";
+            removeExtensionButton.Size = new Size(76, 25);
+            removeExtensionButton.TabIndex = 11;
+            removeExtensionButton.Text = "- extension";
+            //
+            // propertyTabs
+            //
+            propertyTabs.Controls.Add(propertiesTab);
+            propertyTabs.Controls.Add(outputsTab);
+            propertyTabs.Dock = DockStyle.Fill;
+            propertyTabs.Location = new Point(0, 0);
+            propertyTabs.Name = "propertyTabs";
+            propertyTabs.SelectedIndex = 0;
+            propertyTabs.Size = new Size(396, 512);
+            propertyTabs.TabIndex = 0;
+            //
+            // propertiesTab
+            //
+            propertiesTab.Controls.Add(inspector);
+            propertiesTab.Location = new Point(4, 24);
+            propertiesTab.Name = "propertiesTab";
+            propertiesTab.Size = new Size(388, 484);
+            propertiesTab.TabIndex = 0;
+            propertiesTab.Text = "Properties";
+            //
+            // inspector
+            //
+            inspector.BackColor = SystemColors.Control;
+            inspector.Dock = DockStyle.Fill;
+            inspector.Location = new Point(0, 0);
+            inspector.Name = "inspector";
+            inspector.Size = new Size(388, 484);
+            inspector.TabIndex = 0;
+            //
+            // outputsTab
+            //
+            outputsTab.Controls.Add(outputs);
+            outputsTab.Controls.Add(outputTools);
+            outputsTab.Location = new Point(4, 24);
+            outputsTab.Name = "outputsTab";
+            outputsTab.Size = new Size(388, 484);
+            outputsTab.TabIndex = 1;
+            outputsTab.Text = "Outputs";
+            //
+            // outputs
+            //
+            outputs.AllowUserToAddRows = false;
+            outputs.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.DisplayedCells;
+            outputs.Columns.AddRange(new DataGridViewColumn[] { outputOutputColumn, outputTargetColumn, outputInputColumn, outputParameterColumn, outputDelayColumn, outputOnceColumn, outputMaxFireCountColumn, outputOverrideParameterColumn });
+            outputs.Dock = DockStyle.Fill;
+            outputs.Location = new Point(0, 0);
+            outputs.MultiSelect = false;
+            outputs.Name = "outputs";
+            outputs.RowHeadersVisible = false;
+            outputs.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
+            outputs.Size = new Size(388, 450);
+            outputs.TabIndex = 0;
+            //
+            // outputOutputColumn
+            //
+            outputOutputColumn.HeaderText = "Output";
+            outputOutputColumn.Name = "outputOutputColumn";
+            outputOutputColumn.Width = 70;
+            //
+            // outputTargetColumn
+            //
+            outputTargetColumn.HeaderText = "Target / GUID";
+            outputTargetColumn.Name = "outputTargetColumn";
+            outputTargetColumn.Width = 102;
+            //
+            // outputInputColumn
+            //
+            outputInputColumn.HeaderText = "Input";
+            outputInputColumn.Name = "outputInputColumn";
+            outputInputColumn.Width = 60;
+            //
+            // outputParameterColumn
+            //
+            outputParameterColumn.HeaderText = "Parameter";
+            outputParameterColumn.Name = "outputParameterColumn";
+            outputParameterColumn.Width = 86;
+            //
+            // outputDelayColumn
+            //
+            outputDelayColumn.HeaderText = "Delay (s)";
+            outputDelayColumn.Name = "outputDelayColumn";
+            outputDelayColumn.Width = 77;
+            //
+            // outputOnceColumn
+            //
+            outputOnceColumn.HeaderText = "Once";
+            outputOnceColumn.Name = "outputOnceColumn";
+            outputOnceColumn.Width = 41;
+            //
+            // outputMaxFireCountColumn
+            //
+            outputMaxFireCountColumn.HeaderText = "Max fires";
+            outputMaxFireCountColumn.Name = "outputMaxFireCountColumn";
+            outputMaxFireCountColumn.Width = 80;
+            //
+            // outputOverrideParameterColumn
+            //
+            outputOverrideParameterColumn.HeaderText = "Override";
+            outputOverrideParameterColumn.Name = "outputOverrideParameterColumn";
+            outputOverrideParameterColumn.Width = 58;
+            //
+            // outputTools
+            //
+            outputTools.Controls.Add(addOutputButton);
+            outputTools.Controls.Add(removeOutputButton);
+            outputTools.Dock = DockStyle.Bottom;
+            outputTools.Location = new Point(0, 450);
+            outputTools.Name = "outputTools";
+            outputTools.Size = new Size(388, 34);
+            outputTools.TabIndex = 1;
+            //
+            // addOutputButton
+            //
+            addOutputButton.AutoSize = true;
+            addOutputButton.Location = new Point(3, 3);
+            addOutputButton.Name = "addOutputButton";
+            addOutputButton.Size = new Size(78, 25);
+            addOutputButton.TabIndex = 0;
+            addOutputButton.Text = "Add output";
+            //
+            // removeOutputButton
+            //
+            removeOutputButton.AutoSize = true;
+            removeOutputButton.Location = new Point(87, 3);
+            removeOutputButton.Name = "removeOutputButton";
+            removeOutputButton.Size = new Size(75, 25);
+            removeOutputButton.TabIndex = 1;
+            removeOutputButton.Text = "Remove";
+            //
+            // LevelEditorForm
+            //
+            AutoScaleDimensions = new SizeF(7F, 15F);
+            AutoScaleMode = AutoScaleMode.Font;
+            ClientSize = new Size(1440, 900);
+            Controls.Add(workspace);
+            Controls.Add(tools);
+            Controls.Add(menu);
+            Controls.Add(status);
+            MainMenuStrip = menu;
+            MinimumSize = new Size(1000, 650);
+            Name = "LevelEditorForm";
+            StartPosition = FormStartPosition.CenterScreen;
+            Text = "XSharp Level Editor";
+            menu.ResumeLayout(false);
+            menu.PerformLayout();
+            tools.ResumeLayout(false);
+            tools.PerformLayout();
+            status.ResumeLayout(false);
+            status.PerformLayout();
+            workspace.Panel1.ResumeLayout(false);
+            workspace.Panel2.ResumeLayout(false);
+            ((System.ComponentModel.ISupportInitialize) workspace).EndInit();
+            workspace.ResumeLayout(false);
+            center.Panel1.ResumeLayout(false);
+            center.Panel2.ResumeLayout(false);
+            ((System.ComponentModel.ISupportInitialize) center).EndInit();
+            center.ResumeLayout(false);
+            left.ResumeLayout(false);
+            left.PerformLayout();
+            layerOptions.ResumeLayout(false);
+            ((System.ComponentModel.ISupportInitialize) opacity).EndInit();
+            viewportTabs.ResumeLayout(false);
+            foregroundView.ResumeLayout(false);
+            sidebar.Panel1.ResumeLayout(false);
+            sidebar.Panel2.ResumeLayout(false);
+            ((System.ComponentModel.ISupportInitialize) sidebar).EndInit();
+            sidebar.ResumeLayout(false);
+            tabs.ResumeLayout(false);
+            catalogTab.ResumeLayout(false);
+            catalogTab.PerformLayout();
+            entitiesTab.ResumeLayout(false);
+            assetsTab.ResumeLayout(false);
+            settingsTab.ResumeLayout(false);
+            settingsTools.ResumeLayout(false);
+            settingsTools.PerformLayout();
+            propertyTabs.ResumeLayout(false);
+            propertiesTab.ResumeLayout(false);
+            outputsTab.ResumeLayout(false);
+            ((System.ComponentModel.ISupportInitialize) outputs).EndInit();
+            outputTools.ResumeLayout(false);
+            outputTools.PerformLayout();
+            ResumeLayout(false);
+            PerformLayout();
+        }
+        #endregion
+        private System.Windows.Forms.MenuStrip menu;
+        private System.Windows.Forms.ToolStrip tools;
+        private System.Windows.Forms.StatusStrip status;
+        private System.Windows.Forms.ToolStripStatusLabel position;
+        private System.Windows.Forms.ToolStripStatusLabel state;
+        private System.Windows.Forms.SplitContainer workspace;
+        private System.Windows.Forms.SplitContainer center;
+        private System.Windows.Forms.SplitContainer sidebar;
+        private System.Windows.Forms.TabControl viewportTabs;
+        private System.Windows.Forms.TabPage foregroundView;
+        private System.Windows.Forms.TabPage backgroundView;
+        private System.Windows.Forms.ComboBox layers;
+        private System.Windows.Forms.ComboBox terrains;
+        private System.Windows.Forms.CheckBox visible;
+        private System.Windows.Forms.CheckBox locked;
+        private System.Windows.Forms.NumericUpDown opacity;
+        private System.Windows.Forms.ComboBox tilemaps;
+        private System.Windows.Forms.ComboBox tileCategory;
+        private System.Windows.Forms.ComboBox catalogCategory;
+        private System.Windows.Forms.TextBox tileSearch;
+        private System.Windows.Forms.ListBox catalogList;
+        private System.Windows.Forms.ListBox entityList;
+        private System.Windows.Forms.ListBox assetList;
+        private System.Windows.Forms.TextBox catalogSearch;
+        private System.Windows.Forms.PropertyGrid inspector;
+        private System.Windows.Forms.DataGridView outputs;
+        private System.Windows.Forms.Panel palette;
+        private System.Windows.Forms.TabControl tabs;
+        private System.Windows.Forms.TabPage settingsTab;
+        private System.Windows.Forms.TreeView settingsTree;
+        private System.Windows.Forms.TableLayoutPanel left;
+        private System.Windows.Forms.FlowLayoutPanel layerOptions;
+        private System.Windows.Forms.Label layerLabel;
+        private System.Windows.Forms.Label terrainLabel;
+        private System.Windows.Forms.Label tileLabel;
+        private System.Windows.Forms.Button editTileButton;
+        private System.Windows.Forms.TabPage catalogTab;
+        private System.Windows.Forms.TabPage entitiesTab;
+        private System.Windows.Forms.TabPage assetsTab;
+        private System.Windows.Forms.FlowLayoutPanel settingsTools;
+        private System.Windows.Forms.TabControl propertyTabs;
+        private System.Windows.Forms.TabPage propertiesTab;
+        private System.Windows.Forms.TabPage outputsTab;
+        private System.Windows.Forms.FlowLayoutPanel outputTools;
+        private System.Windows.Forms.Button addOutputButton;
+        private System.Windows.Forms.Button removeOutputButton;
+        private System.Windows.Forms.ToolStripComboBox cameraSize;
+        private System.Windows.Forms.ToolStripLabel cameraLabel;
+        private System.Windows.Forms.ToolStripButton zoomIn;
+        private System.Windows.Forms.ToolStripButton zoomOut;
+        private XSharp.Editor.MapCanvas canvas;
+        private System.Windows.Forms.ToolStripMenuItem fileMenu;
+        private System.Windows.Forms.ToolStripMenuItem editMenu;
+        private System.Windows.Forms.ToolStripMenuItem levelMenu;
+        private System.Windows.Forms.ToolStripMenuItem viewMenu;
+        private System.Windows.Forms.ToolStripMenuItem newProjectItem;
+        private System.Windows.Forms.ToolStripMenuItem openProjectItem;
+        private System.Windows.Forms.ToolStripMenuItem recentProjectsMenu;
+        private System.Windows.Forms.ToolStripMenuItem importProjectItem;
+        private System.Windows.Forms.ToolStripSeparator fileSeparator;
+        private System.Windows.Forms.ToolStripMenuItem saveProjectItem;
+        private System.Windows.Forms.ToolStripMenuItem saveProjectAsItem;
+        private System.Windows.Forms.ToolStripMenuItem buildProjectItem;
+        private System.Windows.Forms.ToolStripMenuItem runProjectItem;
+        private System.Windows.Forms.ToolStripMenuItem undoItem;
+        private System.Windows.Forms.ToolStripMenuItem redoItem;
+        private System.Windows.Forms.ToolStripMenuItem copyItem;
+        private System.Windows.Forms.ToolStripMenuItem pasteItem;
+        private System.Windows.Forms.ToolStripMenuItem cutItem;
+        private System.Windows.Forms.ToolStripMenuItem duplicateItem;
+        private System.Windows.Forms.ToolStripMenuItem deleteItem;
+        private System.Windows.Forms.ToolStripMenuItem metadataItem;
+        private System.Windows.Forms.ToolStripMenuItem checkpointsItem;
+        private System.Windows.Forms.ToolStripMenuItem chooseMusicItem;
+        private System.Windows.Forms.ToolStripMenuItem resizeItem;
+        private System.Windows.Forms.ToolStripMenuItem validateItem;
+        private System.Windows.Forms.ToolStripMenuItem newTerrainItem;
+        private System.Windows.Forms.ToolStripMenuItem editTerrainItem;
+        private System.Windows.Forms.ToolStripMenuItem importTilesheetItem;
+        private System.Windows.Forms.ToolStripMenuItem addScriptItem;
+        private System.Windows.Forms.ToolStripMenuItem importDefinitionsItem;
+        private System.Windows.Forms.ToolStripMenuItem exportDefinitionsItem;
+        private System.Windows.Forms.ToolStripMenuItem editDefinitionsItem;
+        private System.Windows.Forms.ToolStripMenuItem devTilesItem;
+        private System.Windows.Forms.ToolStripMenuItem triggerBoundsItem;
+        private System.Windows.Forms.ToolStripMenuItem entitiesItem;
+        private System.Windows.Forms.ToolStripMenuItem connectionsItem;
+        private System.Windows.Forms.ToolStripMenuItem sceneGridItem;
+        private System.Windows.Forms.ToolStripMenuItem cameraPreviewItem;
+        private System.Windows.Forms.ToolStripMenuItem gridItem;
+        private System.Windows.Forms.ToolStripMenuItem collisionsItem;
+        private System.Windows.Forms.ToolStripMenuItem resetPreviewItem;
+        private System.Windows.Forms.ToolStripMenuItem centerSpawnItem;
+        private System.Windows.Forms.ToolStripButton toolSelect;
+        private System.Windows.Forms.ToolStripButton toolPan;
+        private System.Windows.Forms.ToolStripButton toolPencil;
+        private System.Windows.Forms.ToolStripButton toolErase;
+        private System.Windows.Forms.ToolStripButton toolLine;
+        private System.Windows.Forms.ToolStripButton toolRectangle;
+        private System.Windows.Forms.ToolStripButton toolFill;
+        private System.Windows.Forms.ToolStripButton toolTerrain;
+        private System.Windows.Forms.ToolStripButton toolEntity;
+        private System.Windows.Forms.ToolStripButton toolSpawn;
+        private System.Windows.Forms.ToolStripButton toolCameraBounds;
+        private System.Windows.Forms.ToolStripButton toolCheckpointSpawn;
+        private System.Windows.Forms.ToolStripButton toolCheckpointCamera;
+        private System.Windows.Forms.ToolStripButton toolCameraPreview;
+        private System.Windows.Forms.ToolStripSeparator toolSeparator;
+        private System.Windows.Forms.Button addCheckpointButton;
+        private System.Windows.Forms.Button duplicateCheckpointButton;
+        private System.Windows.Forms.Button removeCheckpointButton;
+        private System.Windows.Forms.Button settingsMusicButton;
+        private System.Windows.Forms.Button settingsCenterButton;
+        private System.Windows.Forms.Button fitLimitsButton;
+        private System.Windows.Forms.Button editBoundsButton;
+        private System.Windows.Forms.Button placeSpawnButton;
+        private System.Windows.Forms.Button placeCameraButton;
+        private System.Windows.Forms.Button addCameraLockButton;
+        private System.Windows.Forms.Button addExtensionButton;
+        private System.Windows.Forms.Button removeExtensionButton;
+        private System.Windows.Forms.DataGridViewTextBoxColumn outputOutputColumn;
+        private System.Windows.Forms.DataGridViewTextBoxColumn outputTargetColumn;
+        private System.Windows.Forms.DataGridViewTextBoxColumn outputInputColumn;
+        private System.Windows.Forms.DataGridViewTextBoxColumn outputParameterColumn;
+        private System.Windows.Forms.DataGridViewTextBoxColumn outputDelayColumn;
+        private System.Windows.Forms.DataGridViewCheckBoxColumn outputOnceColumn;
+        private System.Windows.Forms.DataGridViewTextBoxColumn outputMaxFireCountColumn;
+        private System.Windows.Forms.DataGridViewCheckBoxColumn outputOverrideParameterColumn;
     }
 }

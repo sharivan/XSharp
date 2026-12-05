@@ -35,6 +35,7 @@ internal partial class ResourceEditorForm : Form
     {
         updating = true;
         InitializeComponent();
+        if (System.ComponentModel.LicenseManager.UsageMode != System.ComponentModel.LicenseUsageMode.Designtime) InitializeBindings();
     }
     internal ResourceEditorForm(Dictionary<string, byte[]> source, string name, int selected)
     {
@@ -42,6 +43,7 @@ internal partial class ResourceEditorForm : Form
         tilemap = name;
         preview = new(assets, name);
         InitializeComponent();
+        if (System.ComponentModel.LicenseManager.UsageMode != System.ComponentModel.LicenseUsageMode.Designtime) InitializeBindings();
         updating = true;
         mapId.Maximum = preview.Count - 1;
         mapId.Value = System.Math.Clamp(selected, 0, preview.Count - 1);

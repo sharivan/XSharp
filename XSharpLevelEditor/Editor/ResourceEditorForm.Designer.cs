@@ -1,36 +1,180 @@
-#nullable enable annotations
-namespace XSharp.Editor;
-
-partial class ResourceEditorForm
+#nullable disable
+namespace XSharp.Editor
 {
-    private System.ComponentModel.IContainer? components;
-    private ResourceCanvas mapView = null!, tileView = null!, paletteView = null!;
-    private NumericUpDown mapId = null!, tileId = null!, bank = null!, collision = null!;
-    private ComboBox quadrant = null!;
-    private CheckBox mirrored = null!, flipped = null!, priority = null!;
-    private Button accept = null!, cancel = null!, addMap = null!, addTile = null!;
-    protected override void Dispose(bool disposing) { if (disposing) components?.Dispose(); base.Dispose(disposing); }
-    private void InitializeComponent()
+    partial class ResourceEditorForm
     {
-        components = new System.ComponentModel.Container(); mapView = new ResourceCanvas(); tileView = new ResourceCanvas(); paletteView = new ResourceCanvas();
-        mapId = new NumericUpDown(); tileId = new NumericUpDown(); bank = new NumericUpDown(); collision = new NumericUpDown(); quadrant = new ComboBox();
-        mirrored = new CheckBox(); flipped = new CheckBox(); priority = new CheckBox(); accept = new Button(); cancel = new Button(); addMap = new Button(); addTile = new Button();
-        SuspendLayout(); Text = "Tile resources"; ClientSize = new Size(710, 525); MinimumSize = new Size(726, 565); StartPosition = FormStartPosition.CenterParent;
-        var layout = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 2, RowCount = 4, Padding = new Padding(12) };
-        layout.ColumnStyles.Add(new(SizeType.Percent, 50)); layout.ColumnStyles.Add(new(SizeType.Percent, 50)); layout.RowStyles.Add(new(SizeType.Absolute, 36)); layout.RowStyles.Add(new(SizeType.Absolute, 268)); layout.RowStyles.Add(new(SizeType.Absolute, 146)); layout.RowStyles.Add(new(SizeType.Percent, 100));
-        var maps = new FlowLayoutPanel { Dock = DockStyle.Fill }; maps.Controls.Add(new Label { Text = "16x16 map", Width = 85 }); mapId.Width = 70; maps.Controls.Add(mapId); addMap.Text = "Clone map"; addMap.AutoSize = true; maps.Controls.Add(addMap); layout.Controls.Add(maps, 0, 0);
-        var tiles = new FlowLayoutPanel { Dock = DockStyle.Fill }; tiles.Controls.Add(new Label { Text = "8x8 tile", Width = 70 }); tileId.Width = 70; tiles.Controls.Add(tileId); addTile.Text = "New tile"; addTile.AutoSize = true; tiles.Controls.Add(addTile); layout.Controls.Add(tiles, 1, 0);
-        mapView.PixelSize = 16; mapView.GridSize = 16; tileView.PixelSize = 32; tileView.GridSize = 8; mapView.Anchor = tileView.Anchor = AnchorStyles.Top | AnchorStyles.Left; layout.Controls.Add(mapView, 0, 1); layout.Controls.Add(tileView, 1, 1);
-        var settings = new FlowLayoutPanel { Dock = DockStyle.Fill, FlowDirection = FlowDirection.TopDown, WrapContents = false };
-        quadrant.DropDownStyle = ComboBoxStyle.DropDownList; quadrant.Items.AddRange(["Top left", "Top right", "Bottom left", "Bottom right"]); quadrant.Width = 200;
-        var values = new FlowLayoutPanel { Width = 320, Height = 32 }; values.Controls.Add(new Label { Text = "Bank", Width = 40 }); bank.Width = 55; bank.Maximum = 15; values.Controls.Add(bank); values.Controls.Add(new Label { Text = "Collision (hex)", Width = 100 }); collision.Width = 70; collision.Maximum = 255; collision.Hexadecimal = true; values.Controls.Add(collision);
-        var flags = new FlowLayoutPanel { Width = 320, Height = 32 }; mirrored.Text = "Mirror"; flipped.Text = "Flip"; priority.Text = "Priority"; mirrored.Width = flipped.Width = priority.Width = 85; flags.Controls.AddRange([mirrored, flipped, priority]);
-        settings.Controls.AddRange([quadrant, values, flags, new Label { Text = "Click map to choose a quadrant.\nPaint the 8x8 tile with the selected color.", AutoSize = true }]); layout.Controls.Add(settings, 0, 2);
-        paletteView.GridSize = 4; paletteView.PixelSize = 32; paletteView.Width = paletteView.Height = 128; layout.Controls.Add(paletteView, 1, 2);
-        var bottom = new FlowLayoutPanel { Dock = DockStyle.Fill, FlowDirection = FlowDirection.RightToLeft }; accept.Text = "Apply"; accept.DialogResult = DialogResult.OK; cancel.Text = "Cancel"; cancel.DialogResult = DialogResult.Cancel; bottom.Controls.AddRange([cancel, accept, new Label { Text = "Right-click a palette color to edit it.", AutoSize = true }]); layout.Controls.Add(bottom, 0, 3); layout.SetColumnSpan(bottom, 2);
-        Controls.Add(layout); AcceptButton = accept; CancelButton = cancel;
-        mapId.ValueChanged += (_, _) => LoadMap(); quadrant.SelectedIndexChanged += (_, _) => LoadCell(); tileId.ValueChanged += (_, _) => ApplyCell(); bank.ValueChanged += (_, _) => ApplyCell(); collision.ValueChanged += (_, _) => { if (!updating) { preview.Maps[(int)mapId.Value]!["collision"] = (int)collision.Value; RefreshViews(); } };
-        mirrored.CheckedChanged += (_, _) => ApplyCell(); flipped.CheckedChanged += (_, _) => ApplyCell(); priority.CheckedChanged += (_, _) => ApplyCell();
-        addMap.Click += (_, _) => CloneMap(); addTile.Click += (_, _) => AddTile(); ResumeLayout(true);
+        private System.ComponentModel.IContainer components = null;
+        protected override void Dispose(bool disposing)
+        {
+            if (disposing)
+            {
+                if (components != null) components.Dispose();
+            }
+            base.Dispose(disposing);
+        }
+        private void InitializeComponent()
+        {
+            this.components = new System.ComponentModel.Container();
+            this.mapView = new XSharp.Editor.ResourceCanvas();
+            this.tileView = new XSharp.Editor.ResourceCanvas();
+            this.paletteView = new XSharp.Editor.ResourceCanvas();
+            this.mapId = new System.Windows.Forms.NumericUpDown();
+            this.tileId = new System.Windows.Forms.NumericUpDown();
+            this.bank = new System.Windows.Forms.NumericUpDown();
+            this.collision = new System.Windows.Forms.NumericUpDown();
+            this.quadrant = new System.Windows.Forms.ComboBox();
+            this.mirrored = new System.Windows.Forms.CheckBox();
+            this.flipped = new System.Windows.Forms.CheckBox();
+            this.priority = new System.Windows.Forms.CheckBox();
+            this.accept = new System.Windows.Forms.Button();
+            this.cancel = new System.Windows.Forms.Button();
+            this.addMap = new System.Windows.Forms.Button();
+            this.addTile = new System.Windows.Forms.Button();
+            this.layout = new System.Windows.Forms.TableLayoutPanel();
+            this.maps = new System.Windows.Forms.FlowLayoutPanel();
+            this.tiles = new System.Windows.Forms.FlowLayoutPanel();
+            this.settings = new System.Windows.Forms.FlowLayoutPanel();
+            this.values = new System.Windows.Forms.FlowLayoutPanel();
+            this.flags = new System.Windows.Forms.FlowLayoutPanel();
+            this.bottom = new System.Windows.Forms.FlowLayoutPanel();
+            this.mapLabel = new System.Windows.Forms.Label();
+            this.tileLabel = new System.Windows.Forms.Label();
+            this.bankLabel = new System.Windows.Forms.Label();
+            this.collisionLabel = new System.Windows.Forms.Label();
+            this.instructions = new System.Windows.Forms.Label();
+            this.colorHint = new System.Windows.Forms.Label();
+            this.SuspendLayout();
+            ((System.ComponentModel.ISupportInitialize)this.mapId).BeginInit();
+            ((System.ComponentModel.ISupportInitialize)this.tileId).BeginInit();
+            ((System.ComponentModel.ISupportInitialize)this.bank).BeginInit();
+            ((System.ComponentModel.ISupportInitialize)this.collision).BeginInit();
+            this.layout.SuspendLayout();
+            this.maps.SuspendLayout();
+            this.tiles.SuspendLayout();
+            this.settings.SuspendLayout();
+            this.values.SuspendLayout();
+            this.flags.SuspendLayout();
+            this.bottom.SuspendLayout();
+            this.layout.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.layout.ColumnCount = 2;
+            this.layout.RowCount = 4;
+            this.layout.Padding = new System.Windows.Forms.Padding(12);
+            this.layout.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 50F));
+            this.layout.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 50F));
+            this.layout.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 36F));
+            this.layout.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 268F));
+            this.layout.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 146F));
+            this.layout.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Percent, 100F));
+            this.maps.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.tiles.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.settings.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.bottom.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.mapLabel.Text = "16x16 map";
+            this.mapLabel.Size = new System.Drawing.Size(85, 23);
+            this.tileLabel.Text = "8x8 tile";
+            this.tileLabel.Size = new System.Drawing.Size(70, 23);
+            this.mapId.Size = new System.Drawing.Size(70, 23);
+            this.tileId.Size = new System.Drawing.Size(70, 23);
+            this.addMap.Text = "Clone map";
+            this.addMap.AutoSize = true;
+            this.addTile.Text = "New tile";
+            this.addTile.AutoSize = true;
+            this.maps.Controls.AddRange(new System.Windows.Forms.Control[] { this.mapLabel, this.mapId, this.addMap });
+            this.tiles.Controls.AddRange(new System.Windows.Forms.Control[] { this.tileLabel, this.tileId, this.addTile });
+            this.layout.Controls.Add(this.maps, 0, 0);
+            this.layout.Controls.Add(this.tiles, 1, 0);
+            this.mapView.Size = new System.Drawing.Size(256, 256);
+            this.tileView.Size = new System.Drawing.Size(256, 256);
+            this.layout.Controls.Add(this.mapView, 0, 1);
+            this.layout.Controls.Add(this.tileView, 1, 1);
+            this.settings.FlowDirection = System.Windows.Forms.FlowDirection.TopDown;
+            this.settings.WrapContents = false;
+            this.quadrant.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
+            this.quadrant.Size = new System.Drawing.Size(200, 23);
+            this.quadrant.Items.AddRange(new object[] { "Top left", "Top right", "Bottom left", "Bottom right" });
+            this.values.Size = new System.Drawing.Size(320, 32);
+            this.flags.Size = new System.Drawing.Size(320, 32);
+            this.bankLabel.Text = "Bank";
+            this.bankLabel.Size = new System.Drawing.Size(40, 23);
+            this.bank.Size = new System.Drawing.Size(55, 23);
+            this.bank.Maximum = new decimal(new int[] { 15, 0, 0, 0 });
+            this.collisionLabel.Text = "Collision (hex)";
+            this.collisionLabel.Size = new System.Drawing.Size(100, 23);
+            this.collision.Size = new System.Drawing.Size(70, 23);
+            this.collision.Maximum = new decimal(new int[] { 255, 0, 0, 0 });
+            this.collision.Hexadecimal = true;
+            this.values.Controls.AddRange(new System.Windows.Forms.Control[] { this.bankLabel, this.bank, this.collisionLabel, this.collision });
+            this.mirrored.Text = "Mirror";
+            this.mirrored.Size = new System.Drawing.Size(85, 23);
+            this.flipped.Text = "Flip";
+            this.flipped.Size = new System.Drawing.Size(85, 23);
+            this.priority.Text = "Priority";
+            this.priority.Size = new System.Drawing.Size(85, 23);
+            this.flags.Controls.AddRange(new System.Windows.Forms.Control[] { this.mirrored, this.flipped, this.priority });
+            this.instructions.Text = "Click map to choose a quadrant.\nPaint the 8x8 tile with the selected color.";
+            this.instructions.AutoSize = true;
+            this.settings.Controls.AddRange(new System.Windows.Forms.Control[] { this.quadrant, this.values, this.flags, this.instructions });
+            this.layout.Controls.Add(this.settings, 0, 2);
+            this.paletteView.Size = new System.Drawing.Size(128, 128);
+            this.layout.Controls.Add(this.paletteView, 1, 2);
+            this.bottom.FlowDirection = System.Windows.Forms.FlowDirection.RightToLeft;
+            this.accept.Text = "Apply";
+            this.accept.DialogResult = System.Windows.Forms.DialogResult.OK;
+            this.cancel.Text = "Cancel";
+            this.cancel.DialogResult = System.Windows.Forms.DialogResult.Cancel;
+            this.colorHint.Text = "Right-click a palette color to edit it.";
+            this.colorHint.AutoSize = true;
+            this.bottom.Controls.AddRange(new System.Windows.Forms.Control[] { this.cancel, this.accept, this.colorHint });
+            this.layout.Controls.Add(this.bottom, 0, 3);
+            this.layout.SetColumnSpan(this.bottom, 2);
+            this.Controls.Add(this.layout);
+            this.AcceptButton = this.accept;
+            this.CancelButton = this.cancel;
+            this.ClientSize = new System.Drawing.Size(710, 525);
+            this.MinimumSize = new System.Drawing.Size(726, 565);
+            this.StartPosition = System.Windows.Forms.FormStartPosition.CenterParent;
+            this.Text = "Tile resources";
+            ((System.ComponentModel.ISupportInitialize)this.mapId).EndInit();
+            ((System.ComponentModel.ISupportInitialize)this.tileId).EndInit();
+            ((System.ComponentModel.ISupportInitialize)this.bank).EndInit();
+            ((System.ComponentModel.ISupportInitialize)this.collision).EndInit();
+            this.layout.ResumeLayout(false);
+            this.maps.ResumeLayout(false);
+            this.tiles.ResumeLayout(false);
+            this.settings.ResumeLayout(false);
+            this.values.ResumeLayout(false);
+            this.flags.ResumeLayout(false);
+            this.bottom.ResumeLayout(false);
+            this.ResumeLayout(false);
+            this.PerformLayout();
+        }
+        private XSharp.Editor.ResourceCanvas mapView;
+        private XSharp.Editor.ResourceCanvas tileView;
+        private XSharp.Editor.ResourceCanvas paletteView;
+        private System.Windows.Forms.NumericUpDown mapId;
+        private System.Windows.Forms.NumericUpDown tileId;
+        private System.Windows.Forms.NumericUpDown bank;
+        private System.Windows.Forms.NumericUpDown collision;
+        private System.Windows.Forms.ComboBox quadrant;
+        private System.Windows.Forms.CheckBox mirrored;
+        private System.Windows.Forms.CheckBox flipped;
+        private System.Windows.Forms.CheckBox priority;
+        private System.Windows.Forms.Button accept;
+        private System.Windows.Forms.Button cancel;
+        private System.Windows.Forms.Button addMap;
+        private System.Windows.Forms.Button addTile;
+        private System.Windows.Forms.TableLayoutPanel layout;
+        private System.Windows.Forms.FlowLayoutPanel maps;
+        private System.Windows.Forms.FlowLayoutPanel tiles;
+        private System.Windows.Forms.FlowLayoutPanel settings;
+        private System.Windows.Forms.FlowLayoutPanel values;
+        private System.Windows.Forms.FlowLayoutPanel flags;
+        private System.Windows.Forms.FlowLayoutPanel bottom;
+        private System.Windows.Forms.Label mapLabel;
+        private System.Windows.Forms.Label tileLabel;
+        private System.Windows.Forms.Label bankLabel;
+        private System.Windows.Forms.Label collisionLabel;
+        private System.Windows.Forms.Label instructions;
+        private System.Windows.Forms.Label colorHint;
     }
 }

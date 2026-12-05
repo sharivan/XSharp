@@ -5,7 +5,7 @@ namespace XSharp.Editor;
 
 internal enum MapTool
 {
-    Select, Pencil, Erase, Line, Rectangle, Fill, Terrain, Entity, Spawn, CameraBounds, CheckpointSpawn, CheckpointCamera, Pan
+    Select, Pencil, Erase, Line, Rectangle, Fill, Terrain, Entity, Spawn, CameraBounds, CheckpointSpawn, CheckpointCamera, Pan, CameraPreview
 }
 
 /// <summary>Visible-cell-only canvas. Document commands own all persisted changes and undo history.</summary>
@@ -40,6 +40,7 @@ internal sealed partial class MapCanvas : Control
             if (selectedTool == value) return;
             CancelPointerGesture();
             selectedTool = value;
+            if (value == MapTool.CameraPreview) PreviewCamera = true;
             UpdateToolPresentation();
         }
     }
@@ -124,6 +125,7 @@ internal sealed partial class MapCanvas : Control
         base.OnPaint(e);
         if (Document == null || Images == null)
             return;
+        Images.SelectResources(PreviewCamera ? Preview.Resources : null);
         var g = e.Graphics;
         g.InterpolationMode = InterpolationMode.NearestNeighbor;
         g.PixelOffsetMode = PixelOffsetMode.Half;
@@ -131,33 +133,10 @@ internal sealed partial class MapCanvas : Control
         g.ScaleTransform(Zoom, Zoom);
         var top = World(Point.Empty);
         var bottom = World(new(Width, Height));
-        foreach (var layer in Document.Project.Layers.AsEnumerable().Reverse().Where(l => l.Visible))
-        {
-            var (width, height) = Document.Size(layer);
-            for (int y = System.Math.Max(0, top.Y / 16); y <= System.Math.Min(height - 1, bottom.Y / 16); y++)
-                for (int x = System.Math.Max(0, top.X / 16); x <= System.Math.Min(width - 1, bottom.X / 16); x++)
-                {
-                    int tile = layer.Cells[y * width + x];
-                    var image = Images.Get(layer.Tilemap, tile);
-                    if (image == null)
-                        continue;
-                    if (layer.Opacity >= 0.999f)
-                        g.DrawImage(image, x * 16, y * 16, 16, 16);
-                    else
-                    {
-                        using var attributes = new System.Drawing.Imaging.ImageAttributes();
-                        var matrix = new System.Drawing.Imaging.ColorMatrix { Matrix33 = layer.Opacity };
-                        attributes.SetColorMatrix(matrix);
-                        g.DrawImage(image, new Rectangle(x * 16, y * 16, 16, 16), 0, 0, 16, 16, GraphicsUnit.Pixel, attributes);
-                    }
-                    if (Collisions && ReferenceEquals(layer, Layer) && Images.Preview(layer.Tilemap).Collision(tile) != 0)
-                    {
-                        using var brush = new SolidBrush(Color.FromArgb(80, Color.Orange));
-                        g.FillRectangle(brush, x * 16, y * 16, 16, 16);
-                    }
-                }
-        }
-        int pw = Document.Project.Width * 16, ph = Document.Project.Height * 16;
+        if (!IsBackground && PreviewCamera) DrawBackgroundPreview(g);
+        if (Layer is { Visible: true } activeLayer) DrawLayer(g, activeLayer, top, bottom);
+        var size = Layer == null ? (Document.Project.Width, Document.Project.Height) : Document.Size(Layer);
+        int pw = size.Item1 * 16, ph = size.Item2 * 16;
         using var border = new Pen(Color.LightSlateGray, 1 / Zoom);
         g.DrawRectangle(border, 0, 0, pw, ph);
         if (Grid && Zoom >= 1)
@@ -168,7 +147,9 @@ internal sealed partial class MapCanvas : Control
             for (int y = System.Math.Max(0, top.Y / 16 * 16); y <= System.Math.Min(ph, bottom.Y); y += 16)
                 g.DrawLine(pen, System.Math.Max(0, top.X), y, System.Math.Min(pw, bottom.X), y);
         }
-        foreach (var entity in Document.Project.Entities)
+        DrawSceneGrid(g, pw, ph, top, bottom);
+        DrawRelationships(g);
+        foreach (var entity in Document.Project.Entities.Where(_ => !IsBackground && ShowEntities))
         {
             float x = (float) entity.X, y = (float) entity.Y;
             if (dragEntity.HasValue && SelectedEntity == entity.Id)
@@ -176,6 +157,7 @@ internal sealed partial class MapCanvas : Control
                 x = dragEntity.Value.X;
                 y = dragEntity.Value.Y;
             }
+            if (IsSplitter(entity) && TriggerBounds) continue; // The directional line is its editor representation.
             var image = EntitySprites?.Get(entity, Document.Project);
             var bounds = EntityBounds(entity, image, x, y);
             if (bounds.Right < top.X || bounds.Left > bottom.X || bounds.Bottom < top.Y || bounds.Top > bottom.Y)
@@ -201,13 +183,14 @@ internal sealed partial class MapCanvas : Control
                 g.DrawString(entity.ClassName, font, Brushes.White, bounds.Right + 3, bounds.Top);
             }
         }
-        if (Document.Project.Metadata["spawn"] is { } spawn)
+        if (!IsBackground && Document.Project.Metadata["spawn"] is { } spawn)
         {
             float x = (float) LevelSettingsEditor.Number(spawn["x"]), y = (float) LevelSettingsEditor.Number(spawn["y"]);
             using var pen = new Pen(Color.Lime, 2 / Zoom);
             g.DrawEllipse(pen, x - 6, y - 10, 12, 20);
         }
-        DrawCameraOverlay(g);
+        if (!IsBackground) DrawCameraOverlay(g);
+        DrawPreviewOverlay(g);
         if (!Selection.IsEmpty)
         {
             using var pen = new Pen(Color.Yellow, 1 / Zoom);
@@ -246,6 +229,11 @@ internal sealed partial class MapCanvas : Control
             UpdateToolPresentation();
             return;
         }
+        if (e.Button == MouseButtons.Left && Tool == MapTool.CameraPreview)
+        {
+            if (!IsBackground) { PreviewCamera = true; MovePreview(World(e.Location)); previewDragging = true; Capture = true; }
+            return;
+        }
         if (e.Button == MouseButtons.Right)
         {
             if (Layer != null)
@@ -258,6 +246,7 @@ internal sealed partial class MapCanvas : Control
         }
         if (e.Button != MouseButtons.Left)
             return;
+        if (IsBackground && Tool is MapTool.Entity or MapTool.Spawn or MapTool.CameraBounds or MapTool.CheckpointSpawn or MapTool.CheckpointCamera) return;
         if (BeginCameraEdit(e.Location))
             return;
         if (Tool == MapTool.Entity)
@@ -273,7 +262,7 @@ internal sealed partial class MapCanvas : Control
         if (Tool == MapTool.Select)
         {
             var world = World(e.Location);
-            var hit = Document.Project.Entities.LastOrDefault(t => EntityBounds(t, EntitySprites?.Get(t, Document.Project), (float) t.X, (float) t.Y).Contains(world));
+            var hit = IsBackground || !ShowEntities ? null : Document.Project.Entities.LastOrDefault(t => EntityBounds(t, EntitySprites?.Get(t, Document.Project), (float) t.X, (float) t.Y).Contains(world));
             SelectedEntity = hit?.Id;
             EntitySelected?.Invoke(hit?.Id);
             if (hit != null)
@@ -311,6 +300,7 @@ internal sealed partial class MapCanvas : Control
         base.OnMouseMove(e);
         var cell = Cell(e.Location);
         PositionChanged?.Invoke(World(e.Location));
+        if (previewDragging) { MovePreview(World(e.Location)); return; }
         if (MoveCameraEdit(e.Location))
             return;
         if (panning)
@@ -339,6 +329,7 @@ internal sealed partial class MapCanvas : Control
     protected override void OnMouseUp(MouseEventArgs e)
     {
         base.OnMouseUp(e);
+        previewDragging = false;
         if (EndCameraEdit())
             return;
         panning = false;
@@ -421,6 +412,13 @@ internal sealed partial class MapCanvas : Control
 
     private RectangleF EntityBounds(ProjectEntity entity, EntitySprites.Image? image, float x, float y)
     {
+        if (TriggerBounds && IsSplitter(entity))
+        {
+            var (a, b, _) = SplitterLine(entity);
+            float tolerance = 5 / Zoom;
+            return RectangleF.FromLTRB(System.Math.Min(a.X, b.X) - tolerance, System.Math.Min(a.Y, b.Y) - tolerance, System.Math.Max(a.X, b.X) + tolerance, System.Math.Max(a.Y, b.Y) + tolerance);
+        }
+        if (TriggerBounds && CameraPreview.TriggerBounds(entity) is { } region) return Rect(region);
         return image == null ? new(x - 8, y - 8, 16, 16) : new(x - (float) (Mirrored(entity) ? image.Bitmap.Width - image.PivotX : image.PivotX),
                 y - (float) (Flipped(entity) ? image.Bitmap.Height - image.PivotY : image.PivotY), image.Bitmap.Width, image.Bitmap.Height);
     }

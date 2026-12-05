@@ -1,21 +1,58 @@
-#nullable enable annotations
-namespace XSharp.Editor;
-
-partial class TextAssetForm
+#nullable disable
+namespace XSharp.Editor
 {
-    private System.ComponentModel.IContainer? components;
-    private TextBox source = null!;
-    private Button accept = null!;
-    private Button cancel = null!;
-    protected override void Dispose(bool disposing) { if (disposing) components?.Dispose(); base.Dispose(disposing); }
-    private void InitializeComponent()
+    partial class TextAssetForm
     {
-        components = new System.ComponentModel.Container(); source = new TextBox(); accept = new Button(); cancel = new Button();
-        SuspendLayout(); source.Multiline = true; source.AcceptsTab = true; source.AcceptsReturn = true; source.ScrollBars = ScrollBars.Both; source.WordWrap = false; source.Dock = DockStyle.Fill; source.Font = new Font("Consolas", 10);
-        accept.Text = "Apply"; accept.Dock = DockStyle.Right; accept.Width = 100; accept.Click += ApplyClick;
-        cancel.Text = "Cancel"; cancel.DialogResult = DialogResult.Cancel; cancel.Dock = DockStyle.Right; cancel.Width = 100;
-        var bottom = new Panel { Dock = DockStyle.Bottom, Height = 36 }; bottom.Controls.Add(accept); bottom.Controls.Add(cancel);
-        Controls.Add(source); Controls.Add(bottom); ClientSize = new Size(760, 560); MinimumSize = new Size(460, 280); StartPosition = FormStartPosition.CenterParent; CancelButton = cancel;
-        ResumeLayout(false);
+        private System.ComponentModel.IContainer components = null;
+        protected override void Dispose(bool disposing)
+        {
+            if (disposing)
+            {
+                if (components != null) components.Dispose();
+            }
+            base.Dispose(disposing);
+        }
+        private void InitializeComponent()
+        {
+            this.components = new System.ComponentModel.Container();
+            this.source = new System.Windows.Forms.TextBox();
+            this.accept = new System.Windows.Forms.Button();
+            this.cancel = new System.Windows.Forms.Button();
+            this.bottom = new System.Windows.Forms.Panel();
+            this.SuspendLayout();
+            this.bottom.SuspendLayout();
+            this.source.Multiline = true;
+            this.source.AcceptsTab = true;
+            this.source.AcceptsReturn = true;
+            this.source.ScrollBars = System.Windows.Forms.ScrollBars.Both;
+            this.source.WordWrap = false;
+            this.source.Font = new System.Drawing.Font("Consolas", 10F);
+            this.source.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.accept.Text = "Apply";
+            this.cancel.Text = "Cancel";
+            this.accept.Dock = System.Windows.Forms.DockStyle.Right;
+            this.accept.Size = new System.Drawing.Size(100, 36);
+            this.cancel.Dock = System.Windows.Forms.DockStyle.Right;
+            this.cancel.Size = new System.Drawing.Size(100, 36);
+            this.cancel.DialogResult = System.Windows.Forms.DialogResult.Cancel;
+            this.bottom.Dock = System.Windows.Forms.DockStyle.Bottom;
+            this.bottom.Size = new System.Drawing.Size(760, 36);
+            this.bottom.Controls.Add(this.accept);
+            this.bottom.Controls.Add(this.cancel);
+            this.Controls.Add(this.source);
+            this.Controls.Add(this.bottom);
+            this.CancelButton = this.cancel;
+            this.ClientSize = new System.Drawing.Size(760, 560);
+            this.MinimumSize = new System.Drawing.Size(460, 280);
+            this.StartPosition = System.Windows.Forms.FormStartPosition.CenterParent;
+            this.Text = "Edit text asset";
+            this.bottom.ResumeLayout(false);
+            this.ResumeLayout(false);
+            this.PerformLayout();
+        }
+        private System.Windows.Forms.TextBox source;
+        private System.Windows.Forms.Button accept;
+        private System.Windows.Forms.Button cancel;
+        private System.Windows.Forms.Panel bottom;
     }
 }

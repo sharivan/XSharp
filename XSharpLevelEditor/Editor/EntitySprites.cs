@@ -14,6 +14,16 @@ namespace XSharp.Editor;
 internal sealed class EntitySprites : IDisposable
 {
     internal sealed record Image(Bitmap Bitmap, double PivotX, double PivotY);
+    internal bool IsSplitter(ProjectEntity entity, LevelProject project) =>
+        EditorCatalog.Resolve(entity, project, catalog)?.Schema?.Type is { } type && typeof(XSharp.Engine.Entities.Triggers.SplitterTrigger).IsAssignableFrom(type);
+    internal IEnumerable<string> ReferenceSelectors(ProjectEntity entity, LevelProject project)
+    {
+        var schema = EditorCatalog.Resolve(entity, project, catalog)?.Schema;
+        if (schema == null) yield break;
+        foreach (var property in schema.Properties.Where(p => typeof(XSharp.Engine.Entities.Entity).IsAssignableFrom(p.PropertyType)))
+            if (entity.Properties.FirstOrDefault(p => p.Key.Equals(property.Name, StringComparison.OrdinalIgnoreCase)).Value is System.Text.Json.Nodes.JsonValue value && value.TryGetValue<string>(out var selector))
+                yield return selector;
+    }
     private readonly IReadOnlyList<CatalogItem> catalog;
     private readonly Dictionary<string, Image?> cache = [];
     private readonly Dictionary<string, LegacyFrame> legacy;

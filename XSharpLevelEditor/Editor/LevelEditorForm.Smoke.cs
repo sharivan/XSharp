@@ -30,6 +30,7 @@ public partial class LevelEditorForm
             form.catalog = EditorCatalog.Load();
             form.FilterCatalog();
             form.LoadProject(path);
+            Need(form.canvas.Tool == MapTool.Select, "Select is not the initial tool.");
             RunPanSmoke(form);
             var document = form.document!;
             foreach (var data in XSharp.Enemies.X1.X1EnemyRoster.Definitions.Concat(XSharp.Enemies.X2.X2EnemyRoster.Definitions).Concat(XSharp.Enemies.X3.X3EnemyRoster.Definitions))
@@ -119,11 +120,12 @@ public partial class LevelEditorForm
             RunEntityAudioSmoke(form);
             RunEntitySpriteSmoke(form);
             RunWorkflowSmoke(form, root);
+            RunCameraPreviewSmoke(root);
             using var bitmap = new Bitmap(form.Width, form.Height);
             form.DrawToBitmap(bitmap, new Rectangle(0, 0, bitmap.Width, bitmap.Height));
             form.SelectEntity(null);
             form.document!.Save(); // Disposal must not show an unsaved-work prompt.
-            return $"Passed: {form.catalog.Count} catalog entries, entity/tile category filters, neutral subtype, pencil/history, entity placement, typed PropertyGrid edits, editable input dropdown/custom names, output-grid edits, Save/Save As/reopen/runtime preflight, resource dialogs/full-form painting, sixteen dev tiles pixel/alpha equivalence, bundled library import/undo/redo/build with notices; visual metadata/music/point properties, checkpoint add/duplicate/remove, camera resize/undo/cancel gestures, checkpoint point placement and settings persistence; ambient and attributed entity audio property pickers, atomic selection, cache identity and undo/save/build; public entity classes, typed native behavior/undo, opaque import flags, legacy Penguin native placements, visible idle pixels and route-specific previews; Pan toolbar order, held Space/repeat/release, hand cursor, viewport drag without document changes, permanent Pan, focus/deactivation cleanup and text input isolation. persistent recent-project menu/order/limit/dedup/missing-file handling, typed unset enum/Boolean choices and JSON round trips, checked flags/composites/unknown bits, source output suggestions and dropdown width limits. No engine/audio/render devices were initialized.";
+            return $"Passed: {form.catalog.Count} catalog entries, entity/tile category filters, neutral subtype, pencil/history, entity placement, typed PropertyGrid edits, editable input dropdown/custom names, output-grid edits, Save/Save As/reopen/runtime preflight, resource dialogs/full-form painting, sixteen dev tiles pixel/alpha equivalence, bundled library import/undo/redo/build with notices; visual metadata/music/point properties, checkpoint add/duplicate/remove, camera resize/undo/cancel gestures, checkpoint point placement and settings persistence; ambient and attributed entity audio property pickers, atomic selection, cache identity and undo/save/build; public entity classes, typed native behavior/undo, opaque import flags, legacy Penguin native placements, visible idle pixels and route-specific previews; Pan toolbar order, held Space/repeat/release, hand cursor, viewport drag without document changes, permanent Pan, focus/deactivation cleanup and text input isolation. persistent recent-project menu/order/limit/dedup/missing-file handling, typed unset enum/Boolean choices and JSON round trips, checked flags/composites/unknown bits, source output suggestions and dropdown width limits. Camera bounds/trigger crossings, isolated layer tabs and background editing, purple directional splitters, connection targets, viewport painting, safe persisted window geometry and initial Select. No engine/audio/render devices were initialized.";
         }
         finally
         {
@@ -296,7 +298,7 @@ public partial class LevelEditorForm
         canvas.ViewAt(0, 0);
         canvas.Tool = MapTool.CameraBounds;
         canvas.CreateControl();
-        Point Screen(double x, double y) => new((int) (canvas.Offset.X + x * canvas.Zoom), (int) (canvas.Offset.Y + y * canvas.Zoom));
+        Point Screen(double x, double y) => new((int)System.Math.Round(canvas.Offset.X + x * canvas.Zoom), (int)System.Math.Round(canvas.Offset.Y + y * canvas.Zoom));
         void Mouse(string method, Point point) => typeof(MapCanvas).GetMethod(method, System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!
             .Invoke(canvas, [new MouseEventArgs(MouseButtons.Left, 1, point.X, point.Y, 0)]);
         var before = LevelSettingsEditor.Bounds(document.Project.Checkpoints[1]!["boundingBox"]);
@@ -325,16 +327,16 @@ public partial class LevelEditorForm
         Mouse("OnMouseDown", Screen(400, 304));
         Mouse("OnMouseMove", Screen(600, 480));
         Mouse("OnMouseUp", Screen(600, 480));
-        Need(LevelSettingsEditor.Bounds(document.Project.Checkpoints[1]!["boundingBox"]) == new CameraRegion(400, 304, 200, 176), "Drawing replacement camera limits failed.");
+        Need(LevelSettingsEditor.Bounds(document.Project.Checkpoints[1]!["boundingBox"]) == new CameraRegion(400, 304, 256, 224), "Drawing replacement camera limits failed.");
         document.Undo();
         canvas.FitCameraRegion();
-        Need(canvas.Offset.X + before.X * canvas.Zoom >= 23 && canvas.Offset.Y + before.Y * canvas.Zoom >= 23, "Fit limits did not frame the region.");
+        Need(canvas.Offset.X + before.X * canvas.Zoom >= 23 && canvas.Offset.Y + before.Y * canvas.Zoom >= 23, $"Fit limits did not frame the region: size={canvas.Size}, zoom={canvas.Zoom}, offset={canvas.Offset}, parent={canvas.Parent?.Size}.");
         canvas.Tool = MapTool.CheckpointSpawn;
         Mouse("OnMouseDown", Screen(80, 64));
         Need(LevelSettingsEditor.Number(document.Project.Checkpoints[1]!["spawn"]!["x"]) == 80, "Checkpoint spawn placement failed.");
         canvas.Tool = MapTool.CheckpointCamera;
         Mouse("OnMouseDown", Screen(32, 24));
-        Need(LevelSettingsEditor.Number(document.Project.Checkpoints[1]!["camera"]!["y"]) == 24, "Checkpoint camera placement failed.");
+        Need(LevelSettingsEditor.Number(document.Project.Checkpoints[1]!["camera"]!["y"]) == 24, $"Checkpoint camera placement failed: {document.Project.Checkpoints[1]!["camera"]}; checkpoint={canvas.SelectedCheckpoint}; layer={canvas.Layer?.Name}; world={canvas.World(Screen(32,24))}; zoom={canvas.Zoom}; offset={canvas.Offset}.");
         form.AddCameraLock();
         form.AddCameraExtension(false);
         Need(document.Project.Entities.Single(e => e.Id == form.settingsSelection.Trigger).Properties["extensions"]!.AsArray().Count == 1, "Camera extension editing failed.");

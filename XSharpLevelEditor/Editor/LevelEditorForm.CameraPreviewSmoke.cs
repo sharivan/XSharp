@@ -1,0 +1,130 @@
+using System.Reflection;
+using System.Text.Json.Nodes;
+using XSharp.LevelEditing;
+
+namespace XSharp.Editor;
+
+public partial class LevelEditorForm
+{
+    private static void RunCameraPreviewSmoke(string root)
+    {
+        void Need(bool value, string message) { if (!value) throw new InvalidOperationException(message); }
+        string path = Path.Combine(root, "Camera.xproject");
+        ProjectTemplate.Create(path, "Camera preview", 64, 32);
+        using var form = new LevelEditorForm(null, new RecentProjectStore(Path.Combine(root, "camera-recent.json")));
+        form.catalog = EditorCatalog.Load(); form.LoadProject(path);
+        var doc = form.document!; var project = doc.Project; var canvas = form.canvas;
+        Need(CameraPreview.TriggerBounds(new ProjectEntity { ClassName = "trigger_checkpoint", X = 500, Y = 200 }) == new CameraRegion(500, 88, 128, 224), "Imported checkpoint trigger has no runtime-sized bounds.");
+        Need(canvas.TriggerBounds && canvas.ShowConnections && canvas.ShowEntities && canvas.Tool == MapTool.Select, "Default editor presentation changed.");
+        var cameraLock = new ProjectEntity { ClassName = "trigger_camera_lock", X = 300, Y = 0, Properties = new() {
+            ["boundingBox"] = LevelSettingsEditor.Box(new(300, 0, 20, 512)),
+            ["extensions"] = new JsonArray(ProjectTemplate.Position(-54, 0), ProjectTemplate.Position(458, 0)) } };
+        var vertical = new ProjectEntity { ClassName = "trigger_change_dynamic_property", X = 200, Y = 220, Properties = new() { ["orientation"] = "vertical", ["prop"] = "palette", ["forward"] = 1, ["backward"] = 2 } };
+        var horizontal = new ProjectEntity { ClassName = "trigger_splitter", X = 400, Y = 220, Properties = new() { ["Orientation"] = "HORIZONTAL" } };
+        project.Entities.AddRange([cameraLock, vertical, horizontal]);
+        canvas.ResetPreview();
+        Need(canvas.Preview.SelectedLock(project, cameraLock) == new CameraRegion(256, 0, 512, 512), "Selected lock conflates activation box and camera limits.");
+        canvas.Preview.MoveTarget(project, 100, 200); canvas.Preview.MoveTarget(project, 600, 200);
+        Need(canvas.Preview.LastTrigger == cameraLock.Id && canvas.Preview.Bounds == new CameraRegion(256, 0, 512, 512), "Fast movement skipped a thin camera trigger.");
+        Need(canvas.Preview.View.X == 472, "Camera did not clamp relative to the selected checkpoint limits.");
+        var cp = project.Checkpoints[0]!;
+        cp["camera"] = ProjectTemplate.Position(20, 40); cp["background"] = ProjectTemplate.Position(80, 60);
+        var source = canvas.Preview.BackgroundSource(project);
+        Need(source.X == (canvas.Preview.View.X - 20) / 2 + 80 && source.Y == (canvas.Preview.View.Y - 40) / 2 + 60, "Background parallax differs from BackgroundLayout.Render.");
+        cp["scroll"] = 18;
+        Need(canvas.Preview.BackgroundSource(project) == canvas.Preview.View && canvas.Preview.RepeatsBackground(project), "Background fixed-scroll/repetition flags were ignored.");
+        Need(canvas.Preview.Resources.Palette == 1, "Forward dynamic property crossing was not applied.");
+        canvas.Preview.MoveTarget(project, 100, 200);
+        Need(canvas.Preview.Resources.Palette == 2, "Backward dynamic property crossing was not applied.");
+        canvas.Preview.MoveTarget(project, 100, 500); canvas.Preview.MoveTarget(project, 600, 500);
+        Need(canvas.Preview.Resources.Palette == 2, "Dynamic property activated outside its hitbox extent.");
+        string paletteEntry = doc.Assets.Keys.First(k => k.StartsWith("palettes/"));
+        var palette = ProjectStorage.ReadJsonAsset(doc.Assets[paletteEntry]);
+        foreach (var color in palette["colors"]!.AsArray().Select((_, i) => i).ToArray()) palette["colors"]![color] = "#FF00FF00";
+        using (var bytes = new MemoryStream())
+        {
+            using (var archive = new System.IO.Compression.ZipArchive(bytes, System.IO.Compression.ZipArchiveMode.Create, true))
+            using (var output = archive.CreateEntry(paletteEntry).Open())
+            { var data = System.Text.Encoding.UTF8.GetBytes(palette.ToJsonString()); output.Write(data); }
+            doc.Assets["resources/snapshots/preview.xlevel"] = bytes.ToArray();
+        }
+        doc.Assets["resources/index.json"] = System.Text.Encoding.UTF8.GetBytes("[{\"objectTile\":0,\"backgroundTile\":0,\"palette\":1,\"path\":\"resources/snapshots/preview.xlevel\"}]");
+        using (var previewImages = new MapImages(doc))
+        {
+            string mapName = project.Layers[0].Tilemap;
+            var beforePixels = previewImages.Preview(mapName).Pixels(1);
+            previewImages.SelectResources(new(0, 0, 1));
+            Need(!beforePixels.SequenceEqual(previewImages.Preview(mapName).Pixels(1)), "Dynamic palette snapshot did not change actual tile pixels.");
+            previewImages.SelectResources(null);
+            Need(beforePixels.SequenceEqual(previewImages.Preview(mapName).Pixels(1)), "Disabling preview did not restore authored graphics.");
+            previewImages.SelectResources(new(0, 0, 999));
+            Need(previewImages.PreviewWarning != null, "Missing resource state has no visible warning.");
+        }
+        canvas.Preview.Resize(384, 224); canvas.ResetPreview();
+        Need(canvas.Preview.View.Width == 384, "Wide camera viewport was ignored.");
+        Need(canvas.IsSplitter(vertical) && canvas.IsSplitter(horizontal), "Splitter inheritance was not detected.");
+        var vl = canvas.SplitterLine(vertical); var hl = canvas.SplitterLine(horizontal);
+        Need(vl.Start.X == vl.End.X && vl.End.Y - vl.Start.Y == 224 && hl.Start.Y == hl.End.Y && hl.End.X - hl.Start.X == 256, "Splitter line orientation/length differs from runtime activation hitboxes.");
+        var target = new ProjectEntity { ClassName = "logic_relay", X = 500, Y = 260, Properties = new() { ["targetname"] = "door_a" } };
+        project.Entities.Add(target);
+        Need(CameraPreview.ResolveTarget(project, vertical, "door_*").Single() == target && CameraPreview.ResolveTarget(project, vertical, "@" + target.Id.ToString("N")).Single() == target, "Output relationship resolution failed.");
+        Need(!CameraPreview.ResolveTarget(project, vertical, "!activator").Any() && !CameraPreview.ResolveTarget(project, vertical, "missing").Any(), "Dynamic or missing targets produced invented arrows.");
+        vertical.Outputs.Add(new() { Output = "OnTrigger", Target = "door_a", Input = "Trigger" });
+        canvas.SelectedEntity = vertical.Id; canvas.ViewAt(80, 100);
+        var foreground = canvas.Layer!; var foregroundOffset = canvas.Offset;
+        var background = project.Layers.FirstOrDefault(l => l.Name == "BackgroundLayout");
+        if (background == null) { background = LevelProject.Clone(foreground); background.Name = "BackgroundLayout"; project.Layers.Add(background); form.layers.Items.Add(background.Name); }
+        _ = form.viewportTabs.Handle;
+        form.viewportTabs.SelectedTab = form.backgroundView;
+        Need(canvas.IsBackground && canvas.Parent == form.backgroundView && canvas.Layer == background, $"Background tab did not switch the editing layer/canvas: layer={canvas.Layer?.Name}, tab={form.viewportTabs.SelectedTab?.Text}, parent={canvas.Parent?.Text}, selected={form.layers.SelectedIndex}.");
+        canvas.ViewAt(16, 32); var backgroundOffset = canvas.Offset;
+        int original = foreground.Cells[0]; int tile = background.Cells[0] == 1 ? 2 : 1;
+        doc.BeginStroke(); doc.Line(background.Name, 0, 0, 0, 0, tile); doc.EndStroke();
+        Need(background.Cells[0] == tile && foreground.Cells[0] == original, "Background editing changed foreground cells.");
+        doc.Undo(); Need(background.Cells[0] != tile, "Background edit was not undoable.");
+        form.viewportTabs.SelectedTab = form.foregroundView;
+        Need(canvas.Layer == foreground && canvas.Offset == foregroundOffset, "Foreground navigation was not preserved across tabs.");
+        form.viewportTabs.SelectedTab = form.backgroundView;
+        Need(canvas.Offset == backgroundOffset, "Background navigation was not preserved across tabs.");
+        form.viewportTabs.SelectedTab = form.foregroundView;
+        form.SelectTool(MapTool.CameraPreview); canvas.ViewAt(0, 0);
+        bool dirty = doc.Dirty;
+        Point Screen(double x, double y) => new((int)(canvas.Offset.X + x * canvas.Zoom), (int)(canvas.Offset.Y + y * canvas.Zoom));
+        void Mouse(string method, Point p) => typeof(MapCanvas).GetMethod(method, BindingFlags.NonPublic | BindingFlags.Instance)!.Invoke(canvas, [new MouseEventArgs(MouseButtons.Left, 1, p.X, p.Y, 0)]);
+        Mouse("OnMouseDown", Screen(100, 200)); Mouse("OnMouseMove", Screen(600, 200)); Mouse("OnMouseUp", Screen(600, 200));
+        Need(canvas.PreviewCamera && form.cameraPreviewItem.Checked && doc.Dirty == dirty, "Camera preview gesture modified the project or missed UI state.");
+        canvas.SelectedEntity = cameraLock.Id;
+        using (var bitmap = new Bitmap(canvas.Width, canvas.Height)) { canvas.DrawToBitmap(bitmap, new Rectangle(Point.Empty, bitmap.Size)); bitmap.Save(Path.Combine(Path.GetTempPath(), "xsharp-editor-camera-preview.png")); }
+        canvas.SelectedEntity = vertical.Id;
+        using (var bitmap = new Bitmap(canvas.Width, canvas.Height)) canvas.DrawToBitmap(bitmap, new Rectangle(Point.Empty, bitmap.Size));
+        form.viewportTabs.SelectedTab = form.backgroundView;
+        using (var bitmap = new Bitmap(canvas.Width, canvas.Height)) canvas.DrawToBitmap(bitmap, new Rectangle(Point.Empty, bitmap.Size));
+        var screens = new[] { new Rectangle(0, 0, 1920, 1040), new Rectangle(-1280, 0, 1280, 984) };
+        var offscreen = WindowStateStore.VisibleBounds(new(9000, -9000, 1400, 900, true), screens);
+        Need(screens.Any(s => s.Contains(offscreen)), "Disconnected-monitor bounds remain offscreen.");
+        var secondary = WindowStateStore.VisibleBounds(new(-1200, 50, 1000, 700, false), screens);
+        Need(secondary.X == -1200 && secondary.Y == 50, "Valid negative monitor coordinates were discarded.");
+        var small = WindowStateStore.VisibleBounds(new(int.MaxValue, int.MinValue, int.MaxValue, -1, false), [new(0, 0, 800, 600)]);
+        Need(small == new Rectangle(0, 0, 800, 600), "Oversized/corrupt geometry was not bounded to the monitor.");
+        var store = new WindowStateStore(Path.Combine(root, "window.json"));
+        store.Write(new(-1200, 50, 1000, 700, true)); Need(store.Read() is { Maximized: true, X: -1200 }, "Window state did not round trip.");
+        using (var restoredForm = new LevelEditorForm(null, new RecentProjectStore(Path.Combine(root, "window-recent.json")), store))
+        {
+            Need(restoredForm.StartPosition == FormStartPosition.Manual && restoredForm.WindowState == FormWindowState.Maximized, "Form did not apply persisted maximization.");
+            restoredForm.SaveWindowState(); Need(store.Read()!.Maximized, "Saving a hidden maximized form lost maximization.");
+        }
+        File.WriteAllText(Path.Combine(root, "window.json"), "broken"); Need(store.Read() == null, "Corrupt window state blocked startup.");
+        // No test persistence can leak into the real user's window/config files.
+        var limits = new CameraLimitsInspector(doc, cameraLock.Id, canvas.Preview);
+        var activationBefore = CameraPreview.TriggerBounds(cameraLock);
+        limits.GetProperties()["Width"]!.SetValue(limits, 1d);
+        limits.GetProperties()["Height"]!.SetValue(limits, -100d);
+        var adjusted = canvas.Preview.SelectedLock(project, project.Entities.Single(e => e.Id == cameraLock.Id));
+        Need(adjusted.Width >= 384 && adjusted.Height >= 224 && CameraPreview.TriggerBounds(project.Entities.Single(e => e.Id == cameraLock.Id)) == activationBefore, "Minimum camera limits changed the activation box or allowed a smaller viewport.");
+        doc.Undo(); doc.Undo();
+        var raw = new LevelSettingsInspector(doc, new("trigger", Trigger: cameraLock.Id), ["extensions", "1"], canvas.Preview);
+        raw.GetProperties()["x"]!.SetValue(raw, 1d);
+        Need(canvas.Preview.SelectedLock(project, project.Entities.Single(e => e.Id == cameraLock.Id)).Width >= 384, "Raw extension edits bypass minimum camera width.");
+        doc.Undo(); doc.Save();
+    }
+}

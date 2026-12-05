@@ -14,6 +14,7 @@ internal partial class MusicPickerForm : Form
     public MusicPickerForm()
     {
         InitializeComponent();
+        if (System.ComponentModel.LicenseManager.UsageMode != System.ComponentModel.LicenseUsageMode.Designtime) InitializeBindings();
     }
     internal MusicPickerForm(string soundRoot, string selected, string? category = null) : this()
     {

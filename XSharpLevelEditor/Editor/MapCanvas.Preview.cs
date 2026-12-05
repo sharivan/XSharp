@@ -1,0 +1,179 @@
+using System.Drawing.Drawing2D;
+using System.ComponentModel;
+using XSharp.LevelEditing;
+
+namespace XSharp.Editor;
+
+internal sealed partial class MapCanvas
+{
+    [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
+    internal bool TriggerBounds { get; set; } = true;
+    [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
+    internal bool ShowEntities { get; set; } = true;
+    [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
+    internal bool ShowConnections { get; set; } = true;
+    [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
+    internal bool SceneGrid { get; set; }
+    [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
+    internal bool PreviewCamera { get; set; }
+    [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
+    internal bool IsBackground => Layer?.Name == "BackgroundLayout";
+    internal CameraPreview Preview { get; } = new();
+    internal event Action? PreviewChanged;
+    private bool previewDragging;
+    private readonly Dictionary<string, (float Zoom, PointF Offset)> layerViews = [];
+    internal void ResetPreview()
+    {
+        if (Document != null) Preview.Reset(Document.Project, SelectedCheckpoint ?? 0);
+        PreviewChanged?.Invoke();
+        Invalidate();
+    }
+    internal void SwitchLayer(TileLayer layer)
+    {
+        if (ReferenceEquals(Layer, layer)) return;
+        CancelPointerGesture();
+        if (Layer != null) layerViews[Layer.Name] = (Zoom, Offset);
+        Layer = layer;
+        if (layerViews.TryGetValue(layer.Name, out var view)) { Zoom = view.Zoom; Offset = view.Offset; }
+        else { Zoom = 2; Offset = new(24, 24); }
+        Selection = Rectangle.Empty;
+        Invalidate();
+    }
+    internal void NewProjectView()
+    {
+        layerViews.Clear(); Layer = null; PreviewCamera = false; ResetPreview();
+    }
+    private void MovePreview(Point world)
+    {
+        if (Document == null) return;
+        Preview.MoveTarget(Document.Project, world.X, world.Y);
+        Images?.SelectResources(PreviewCamera ? Preview.Resources : null);
+        PreviewChanged?.Invoke();
+        Invalidate();
+    }
+    private void DrawLayer(System.Drawing.Graphics g, TileLayer layer, Point top, Point bottom)
+    {
+        if (Document == null || Images == null) return;
+        var (width, height) = Document.Size(layer);
+        using var attributes = new System.Drawing.Imaging.ImageAttributes();
+        attributes.SetColorMatrix(new System.Drawing.Imaging.ColorMatrix { Matrix33 = layer.Opacity });
+        for (int y = System.Math.Max(0, top.Y / 16); y <= System.Math.Min(height - 1, bottom.Y / 16); y++)
+            for (int x = System.Math.Max(0, top.X / 16); x <= System.Math.Min(width - 1, bottom.X / 16); x++)
+            {
+                var image = Images.Get(layer.Tilemap, layer.Cells[y * width + x]);
+                if (image == null) continue;
+                g.DrawImage(image, new Rectangle(x * 16, y * 16, 16, 16), 0, 0, 16, 16, GraphicsUnit.Pixel, attributes);
+                if (Collisions && ReferenceEquals(layer, Layer) && Images.Preview(layer.Tilemap).Collision(layer.Cells[y * width + x]) != 0)
+                {
+                    using var brush = new SolidBrush(Color.FromArgb(80, Color.Orange));
+                    g.FillRectangle(brush, x * 16, y * 16, 16, 16);
+                }
+            }
+    }
+    private void DrawBackgroundPreview(System.Drawing.Graphics g)
+    {
+        if (Document == null || Images == null || Document.Project.Layers.FirstOrDefault(l => l.Name == "BackgroundLayout" && l.Visible) is not { } background) return;
+        var source = Preview.BackgroundSource(Document.Project); var view = Preview.View;
+        var saved = g.Save();
+        g.SetClip(Rect(view), CombineMode.Intersect);
+        g.FillRectangle(Brushes.Black, Rect(view));
+        g.TranslateTransform((float)(view.X - source.X), (float)(view.Y - source.Y));
+        var size = Document.Size(background);
+        bool repeat = Preview.RepeatsBackground(Document.Project);
+        int first = repeat ? System.Math.Max(0, (int)System.Math.Floor(source.X / 512)) : 0;
+        int last = repeat ? System.Math.Max(0, (int)System.Math.Floor((source.X + source.Width) / 512)) : 0;
+        for (int copy = first; copy <= last; copy++)
+        {
+            var state = g.Save(); g.TranslateTransform(copy * 512, 0);
+            if (repeat) g.SetClip(new Rectangle(0, 0, System.Math.Min(512, size.Width * 16), size.Height * 16), CombineMode.Intersect);
+            DrawLayer(g, background, new((int)source.X - copy * 512, (int)source.Y), new((int)(source.X + source.Width) - copy * 512, (int)(source.Y + source.Height)));
+            g.Restore(state);
+        }
+        g.Restore(saved);
+    }
+    private void DrawPreviewOverlay(System.Drawing.Graphics g)
+    {
+        if (!PreviewCamera || Document == null) return;
+        using var pen = new Pen(Color.Gold, 2 / Zoom);
+        if (IsBackground)
+        {
+            var source = Preview.BackgroundSource(Document.Project);
+            bool repeat = Preview.RepeatsBackground(Document.Project);
+            if (!repeat) g.DrawRectangle(pen, Rect(source).X, Rect(source).Y, (float)source.Width, (float)source.Height);
+            else
+                for (int copy = System.Math.Max(0, (int)System.Math.Floor(source.X / 512)); copy <= System.Math.Max(0, (int)System.Math.Floor((source.X + source.Width) / 512)); copy++)
+                {
+                    // A wrapped viewport may cover both edges of the authored two-scene background.
+                    double left = System.Math.Max(source.X, copy * 512), right = System.Math.Min(source.X + source.Width, (copy + 1) * 512);
+                    if (right > left) g.DrawRectangle(pen, (float)(left - copy * 512), (float)source.Y, (float)(right - left), (float)source.Height);
+                }
+        }
+        else
+        {
+            var view = Preview.View; var bounds = Preview.Bounds;
+            pen.DashStyle = DashStyle.Dash;
+            g.DrawRectangle(pen, Rect(bounds).X, Rect(bounds).Y, (float)bounds.Width, (float)bounds.Height);
+            pen.DashStyle = DashStyle.Solid;
+            g.DrawRectangle(pen, Rect(view).X, Rect(view).Y, (float)view.Width, (float)view.Height);
+            float x = (float)Preview.TargetX, y = (float)Preview.TargetY;
+            g.DrawLine(pen, x - 6, y, x + 6, y); g.DrawLine(pen, x, y - 6, x, y + 6);
+        }
+    }
+    private void DrawSceneGrid(System.Drawing.Graphics g, int width, int height, Point top, Point bottom)
+    {
+        if (!SceneGrid) return;
+        using var pen = new Pen(Color.FromArgb(120, Color.LightSteelBlue), 1 / Zoom);
+        for (int x = System.Math.Max(0, top.X / 256 * 256); x <= System.Math.Min(width, bottom.X); x += 256) g.DrawLine(pen, x, System.Math.Max(0, top.Y), x, System.Math.Min(height, bottom.Y));
+        for (int y = System.Math.Max(0, top.Y / 256 * 256); y <= System.Math.Min(height, bottom.Y); y += 256) g.DrawLine(pen, System.Math.Max(0, top.X), y, System.Math.Min(width, bottom.X), y);
+    }
+    internal bool IsSplitter(ProjectEntity entity) => entity.ClassName is "trigger_splitter" or "trigger_checkpoint_splitter" or "trigger_change_dynamic_property" || Document != null && EntitySprites?.IsSplitter(entity, Document.Project) == true;
+    internal (PointF Start, PointF End, bool Horizontal) SplitterLine(ProjectEntity entity)
+    {
+        var orientation = entity.Properties.FirstOrDefault(p => p.Key.Equals("orientation", StringComparison.OrdinalIgnoreCase)).Value?.ToString();
+        bool horizontal = orientation?.Equals("horizontal", StringComparison.OrdinalIgnoreCase) == true;
+        var box = CameraPreview.TriggerBounds(entity) ?? new CameraRegion(entity.X - 128, entity.Y - 112, 256, 224);
+        return horizontal ? (new((float)box.X, (float)entity.Y), new((float)(box.X + box.Width), (float)entity.Y), true)
+            : (new((float)entity.X, (float)box.Y), new((float)entity.X, (float)(box.Y + box.Height)), false);
+    }
+    private void DrawSplitter(System.Drawing.Graphics g, ProjectEntity entity)
+    {
+        var (a, b, horizontal) = SplitterLine(entity);
+        using var pen = new Pen(Color.MediumPurple, 2 / Zoom);
+        g.DrawLine(pen, a, b);
+        using var cap = new AdjustableArrowCap(4, 5); pen.CustomEndCap = cap;
+        var center = new PointF((a.X + b.X) / 2, (a.Y + b.Y) / 2);
+        bool backwardOnly = entity.Properties["CheckpointDirection"]?.ToString().Equals("BACKWARD", StringComparison.OrdinalIgnoreCase) == true;
+        bool checkpoint = entity.ClassName == "trigger_checkpoint_splitter";
+        void Arrow(int direction)
+        {
+            var end = new PointF(center.X + (horizontal ? 0 : direction * 20), center.Y + (horizontal ? direction * 20 : 0));
+            g.DrawLine(pen, center, end);
+            if (SelectedEntity != entity.Id) return;
+            string key = direction > 0 ? "forward" : "backward";
+            string? value = entity.Properties.FirstOrDefault(p => p.Key.Equals(key, StringComparison.OrdinalIgnoreCase)).Value?.ToString();
+            using var font = new Font(Font.FontFamily, 9 / Zoom);
+            g.DrawString(value == null ? key : $"{key}: {value}", font, Brushes.MediumPurple, end.X + 3 / Zoom, end.Y);
+        }
+        if (!checkpoint || !backwardOnly) Arrow(1);
+        if (!checkpoint || backwardOnly) Arrow(-1);
+    }
+    private void DrawRelationships(System.Drawing.Graphics g)
+    {
+        if (!ShowConnections || !ShowEntities || IsBackground || Document == null || SelectedEntity is not Guid selected) return;
+        using var pen = new Pen(Color.LimeGreen, 1.5f / Zoom);
+        using var arrow = new AdjustableArrowCap(4, 5); pen.CustomEndCap = arrow;
+        foreach (var source in Document.Project.Entities)
+            foreach (var target in source.Outputs.Select(o => o.Target).Concat(EntitySprites?.ReferenceSelectors(source, Document.Project) ?? []).SelectMany(selector => CameraPreview.ResolveTarget(Document.Project, source, selector)).DistinctBy(e => e.Id))
+            {
+                if (source.Id != selected && target.Id != selected) continue;
+                var a = EntityCenter(source); var b = EntityCenter(target);
+                if (source.Id == target.Id) g.DrawArc(pen, a.X - 16, a.Y - 24, 32, 24, 20, 320);
+                else g.DrawLine(pen, a, b);
+            }
+    }
+    private PointF EntityCenter(ProjectEntity entity)
+    {
+        if (CameraPreview.TriggerBounds(entity) is { } bounds) return new((float)(bounds.X + bounds.Width / 2), (float)(bounds.Y + bounds.Height / 2));
+        return new((float)entity.X, (float)entity.Y);
+    }
+}

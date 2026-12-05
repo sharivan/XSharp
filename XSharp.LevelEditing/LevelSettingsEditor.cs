@@ -127,6 +127,27 @@ public static class LevelSettingsEditor
         });
     }
 
+    public static CameraRegion MinimumCameraBounds(CameraRegion region, int width, int height) => region with
+    { Width = System.Math.Max(width, region.Width), Height = System.Math.Max(height, region.Height) };
+
+    public static void SetCameraLimits(MapDocument document, Guid trigger, CameraRegion region, int width = 256, int height = 224)
+    {
+        Edit(document, "Edit camera lock limits", project => ApplyCameraLimits(project, trigger, region, width, height));
+    }
+
+    public static void ApplyCameraLimits(LevelProject project, Guid trigger, CameraRegion region, int width = 256, int height = 224)
+    {
+        var entity = project.Entities.Single(e => e.Id == trigger);
+        var activation = CameraPreview.TriggerBounds(entity) ?? throw new InvalidDataException("Camera lock has no activation bounds.");
+        double ox = activation.X + activation.Width / 2, oy = activation.Y + activation.Height / 2;
+        var adjusted = MinimumCameraBounds(region, width, height);
+        // Extensions encode their edge through their sign. Keep the activation center inside the limits.
+        double left = System.Math.Min(adjusted.X, ox - 1), top = System.Math.Min(adjusted.Y, oy - 1);
+        double right = System.Math.Max(adjusted.X + adjusted.Width, ox + 1), bottom = System.Math.Max(adjusted.Y + adjusted.Height, oy + 1);
+        _ = Box(new(left, top, right - left, bottom - top));
+        entity.Properties["extensions"] = new JsonArray(ProjectTemplate.Position(left - ox, 0), ProjectTemplate.Position(right - ox, 0), ProjectTemplate.Position(0, top - oy), ProjectTemplate.Position(0, bottom - oy));
+    }
+
     public static void SetPoint(MapDocument document, int checkpoint, string key, double x, double y)
     {
         Edit(document, "Move checkpoint " + key, p =>

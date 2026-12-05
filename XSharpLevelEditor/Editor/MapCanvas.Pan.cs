@@ -2,7 +2,7 @@ namespace XSharp.Editor;
 
 internal sealed partial class MapCanvas
 {
-    private MapTool selectedTool = MapTool.Pencil;
+    private MapTool selectedTool = MapTool.Select;
     private bool temporaryPan;
     internal MapTool ActiveTool => temporaryPan || panning ? MapTool.Pan : selectedTool;
     internal event Action? ActiveToolChanged;
@@ -17,6 +17,7 @@ internal sealed partial class MapCanvas
     {
         // Keep already-painted cells in their existing undoable stroke; abandon
         // uncommitted line/entity/camera previews. A pan must never paint cells.
+        previewDragging = false;
         cameraDrag = null;
         Document?.EndStroke();
         drawing = panning = false;

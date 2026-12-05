@@ -57,7 +57,7 @@ solid ground, player spawn, a checkpoint and camera bounds as a playable startin
 point. Save and Save As write source documents; Build writes a separate runtime
 package without changing the source.
 
-The canvas supports pencil, erase, line, rectangle, flood fill, four-edge terrain,
+`Select` is the initial tool. The canvas supports pencil, erase, line, rectangle, flood fill, four-edge terrain,
 tile selection/stamps and entity placement. Mouse wheel zooms around the pointer;
 middle drag/Alt+drag pans. The `Pan` button sits immediately after `Select`.
 With the map focused, hold Space for temporary Pan; release it to restore the
@@ -280,3 +280,106 @@ the same failures reproduce with this milestone temporarily removed (2798
 passed, 34 skipped at baseline; 2818 passed, 34 skipped with the twenty new
 entity-I/O tests). This milestone does not claim those unrelated actor fixtures
 are repaired.
+
+
+## Camera, background and trigger previews
+
+The central **Foreground** and **Background** tabs edit separate tile layers.
+Switching either the tab or the Layer selector keeps the other control in sync;
+each layer retains its own pan/zoom. Foreground editing draws no background by
+default. The background tab exposes its own dimensions, tiles, visibility, lock,
+opacity, painting, terrain, selection, resource editing and undo/redo. Gameplay
+placement tools are disabled there; changing tabs does not move gameplay entities.
+
+**View > Trigger bounds** starts enabled. Area triggers show their actual bounds;
+all catalog classes derived from `SplitterTrigger` show purple lines rather than
+boxes. For `trigger_change_dynamic_property`, horizontal means a horizontal line
+crossed downward for Forward, upward for Backward; vertical means a vertical line
+crossed rightward for Forward, leftward for Backward. Both changes exist in the
+runtime. Arrows show these directions; selecting the line displays its forward
+and backward values. The default centered activation extent matches
+`BaseEngine.AddChangeDynamicPropertyTrigger` (256x224).
+
+Selecting a camera lock displays its **resulting world limits in yellow** and
+its independent activation area as a dashed box. Extensions are offsets from the
+activation box center, as in `BaseEngine.UpdateCameraConstraintsBox`; the
+activation rectangle is not itself the camera limit. The result is evaluated
+against the selected preview checkpoint (zero after opening a project).
+Use **Level settings > Camera lock regions > Camera limits** for numeric X/Y/
+Width/Height editing, or **CameraBounds** to drag/resize the effective limits.
+These operations clamp width/height to the preview camera dimensions and preserve
+the activation box. Because extension signs encode their edges, authored limits
+also contain the activation center; vertical zero offsets are avoided because
+`(0,0)` encodes the right edge. Existing imported activation areas may remain
+narrower than the camera. Numeric raw activation-box fields remain available for
+editing the trigger itself, separately from the effective limits.
+
+Choose **CameraPreview**, then click/drag a virtual target in the foreground.
+The solid gold frame shows the camera viewport and a dashed frame shows the
+current effective limits. Crossing camera-lock activation areas updates those
+limits in traversal order. Fast pointer movements test the entire segment, so
+thin triggers are not skipped. **View > Reset preview to selected checkpoint**
+restarts the preview; choosing a checkpoint in Level settings resets it too.
+The editable **Camera** toolbar size defaults to 256x224 and accepts other sizes,
+including wide viewports; it changes editor visualization, not runtime settings.
+
+With **View > Camera preview** enabled, the foreground composites background only
+inside that viewport. The Background tab outlines the source region sampled by
+the same camera, splitting the outline across wrapped edges where applicable.
+Parallax, direct-scroll bit 0x02 and the two-scene horizontal repeat bit 0x10
+follow `BackgroundLayout.Render` and the checkpoint camera/background offsets.
+
+The same preview target crosses `trigger_change_dynamic_property` lines in both
+directions, respecting their activation extent. The status bar shows objectTile,
+backgroundTile and palette. Imported `resources/index.json` states and their
+packaged palette/tileset/tilemap snapshots update rendered tiles without modifying
+authored assets. Reset restores the checkpoint selectors; disabling preview
+restores authored base graphics. A missing resource state shows a status warning
+and base graphics rather than inventing resources. Object-bank selectors are
+reported; entity previews continue using their own extracted presentation assets.
+The preview is geometric: it does not run physics, enemy controllers, output Lua,
+camera easing, native loading side effects or full gameplay. Dynamic events other
+than the imported camera/resource rules require running the level in Sandbox.
+
+**View > Selected entity connections** draws directional green arrows for incoming
+and outgoing outputs and typed entity-reference properties involving the selected
+entity. Named targets, wildcards and authored GUIDs are resolved from the current
+project; contextual `!activator`/`!picker` targets cannot be predicted statically.
+`!self`/`!caller` are shown as self-links. Other compatible Hammer-style aids are
+entity/bounds/connection visibility toggles, collision overlay, tile grid, optional
+256-pixel scene grid and fit/center camera commands.
+
+## Window persistence and designer organization
+
+Normal position/size and maximization are saved atomically in
+`%LOCALAPPDATA%/XSharp/LevelEditor/window.json` after an accepted close. Minimized
+state is never restored. Startup checks current monitor working areas, preserves
+valid negative monitor coordinates, fits oversized windows, and brings bounds
+from a removed monitor back onto a visible screen. Invalid/unreadable settings
+fall back to ordinary startup and cannot prevent opening the editor.
+
+Forms retain the `.cs`, `.Designer.cs` and `.resx` structure, `SubType=Form` and
+`DependentUpon` metadata. Behavior/test partials are nested under their main form.
+Design-time construction exits before runtime catalog/configuration work.
+`InitializeComponent` contains conventional WinForms construction, assignments and
+control collections; command handlers live in behavior partials. Inferred locals,
+local UI factories, anonymous handlers and collection expressions are kept out of
+the Designer method. The reported Visual Studio CodeDOM parsing failure was fixed
+by this separation; the user confirmed that the main form opens correctly in the
+Visual Studio Designer. The same cleanup covers the music, resource, terrain and
+text dialogs. Source guards validate all five form/resource/project associations
+and reject the previous incompatible constructs; native construction and UI/audio
+picker tests remain separate from that source check.
+
+### Future property descriptions from engine documentation
+
+Generate XML documentation from engine `///` comments and resolve property member
+IDs through the editor's shared `EntitySchema`, including inherited members and
+optional content assemblies. Ordinary C# reflection does not expose source
+comments. Ship the XML files or a generated schema/documentation asset beside each
+module, and support equivalent descriptions for future script-defined entities.
+Use that data for PropertyGrid descriptions/tooltips without initializing a game,
+render device or audio device. This documentation integration is a future feature;
+existing explicit `DescriptionAttribute` and editor descriptions remain available.
+
+Validation for this milestone is recorded in [the camera/Designer receipt](editor-camera-preview-validation.json).

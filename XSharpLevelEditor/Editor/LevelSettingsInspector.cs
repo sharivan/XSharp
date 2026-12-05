@@ -10,8 +10,9 @@ internal sealed record SettingsSelection(string Kind, int Checkpoint = -1, Guid?
 
 /// <summary>Expandable, typed settings over live document paths, never detached JSON text.</summary>
 [TypeConverter(typeof(ExpandableObjectConverter))]
-internal sealed class LevelSettingsInspector(MapDocument document, SettingsSelection selection, string[]? path = null) : CustomTypeDescriptor
+internal sealed class LevelSettingsInspector(MapDocument document, SettingsSelection selection, string[]? path = null, CameraPreview? cameraPreview = null) : CustomTypeDescriptor
 {
+    private readonly CameraPreview cameraPreview = cameraPreview ?? new();
     private readonly MapDocument document = document;
     private readonly SettingsSelection selection = selection;
     private readonly string[] path = path ?? [];
@@ -84,6 +85,7 @@ internal sealed class LevelSettingsInspector(MapDocument document, SettingsSelec
                 Add(typeof(uint), "scroll");
                 Add(typeof(byte), "teleportCollisionDelay");
             }
+            if (selection.Kind == "trigger") Add(typeof(CameraLimitsInspector), "Camera limits");
             if (selection.Kind != "trigger")
                 Add(typeof(int), "objectTile", "backgroundTile", "palette");
         }
@@ -106,7 +108,7 @@ internal sealed class LevelSettingsInspector(MapDocument document, SettingsSelec
             path.Length != 0 ? last : k.Key is "objectTile" or "backgroundTile" or "palette" ? "Resource selectors" : "Settings")).ToArray());
     }
     internal sealed class Field(LevelSettingsInspector owner, string key, Type type, string category)
-        : PropertyDescriptor(key, [new CategoryAttribute(category), new DescriptionAttribute(Help(key)), new RefreshPropertiesAttribute(RefreshProperties.All)])
+        : PropertyDescriptor(key, [new CategoryAttribute(category), new DescriptionAttribute(owner.selection.Kind == "trigger" && key is "boundingBox" or "boudingBox" ? "Trigger activation area. Camera world limits are configured separately under Camera limits." : Help(key)), new RefreshPropertiesAttribute(RefreshProperties.All)])
     {
         private readonly string key = key;
         private static string Help(string key)
@@ -134,7 +136,7 @@ internal sealed class LevelSettingsInspector(MapDocument document, SettingsSelec
         public override bool IsReadOnly => key is "version" or "sourceSha1" or "nativeRecord" || key == "id" && owner.selection.Kind == "checkpoint";
         public override bool CanResetValue(object component)
         {
-            return !IsReadOnly && key != "Project name";
+            return !IsReadOnly && key is not ("Project name" or "Camera limits");
         }
 
         public override bool ShouldSerializeValue(object component)
@@ -144,10 +146,11 @@ internal sealed class LevelSettingsInspector(MapDocument document, SettingsSelec
 
         public override object? GetValue(object? component)
         {
+            if (key == "Camera limits") return new CameraLimitsInspector(owner.document, owner.selection.Trigger!.Value, owner.cameraPreview);
             if (key == "Project name")
                 return owner.document.Project.Name;
             if (type == typeof(LevelSettingsInspector))
-                return new LevelSettingsInspector(owner.document, owner.selection, [.. owner.path, key]);
+                return new LevelSettingsInspector(owner.document, owner.selection, [.. owner.path, key], owner.cameraPreview);
             var node = owner.Node?[key];
             if (type == typeof(string))
                 return node?.ToString() ?? "";
@@ -174,6 +177,11 @@ internal sealed class LevelSettingsInspector(MapDocument document, SettingsSelec
                 if (node is JsonValue numeric && numeric.TryGetValue<double>(out double n) && !double.IsFinite(n))
                     throw new InvalidDataException("A finite number is required.");
                 obj[key] = node;
+                if (owner.selection.Trigger is Guid cameraLock && owner.path.FirstOrDefault() == "extensions")
+                {
+                    var entity = project.Entities.Single(e => e.Id == cameraLock);
+                    LevelSettingsEditor.ApplyCameraLimits(project, cameraLock, owner.cameraPreview.SelectedLock(project, entity), owner.cameraPreview.Width, owner.cameraPreview.Height);
+                }
                 if (owner.selection.Trigger is Guid id && owner.path.Length == 2 && owner.path[1] == "origin" && owner.path[0] is "boundingBox" or "boudingBox")
                 {
                     var entity = project.Entities.Single(e => e.Id == id);

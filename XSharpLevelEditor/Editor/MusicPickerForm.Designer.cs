@@ -1,41 +1,189 @@
-#nullable enable annotations
-namespace XSharp.Editor;
-
-partial class MusicPickerForm
+#nullable disable
+namespace XSharp.Editor
 {
-    private System.ComponentModel.IContainer? components;
-    private TextBox root = null!, search = null!;
-    private ComboBox kind = null!, folders = null!;
-    private ListView tracks = null!;
-    private Label details = null!, status = null!, position = null!;
-    private Button refresh = null!, play = null!, stop = null!, accept = null!, cancel = null!;
-    private CheckBox loopPreview = null!;
-    private TrackBar volume = null!;
-    private System.Windows.Forms.Timer timer = null!;
-    protected override void Dispose(bool disposing) { if (disposing) { ReleasePreview(); components?.Dispose(); } base.Dispose(disposing); }
-    private void InitializeComponent()
+    partial class MusicPickerForm
     {
-        components = new System.ComponentModel.Container(); root = new TextBox(); search = new TextBox(); kind = new ComboBox(); folders = new ComboBox(); tracks = new ListView();
-        details = new Label(); status = new Label(); position = new Label(); refresh = new Button(); play = new Button(); stop = new Button(); accept = new Button(); cancel = new Button(); loopPreview = new CheckBox(); volume = new TrackBar(); timer = new System.Windows.Forms.Timer(components);
-        SuspendLayout(); Text = "Choose level music"; ClientSize = new Size(940, 610); MinimumSize = new Size(700, 460); StartPosition = FormStartPosition.CenterParent;
-        var layout = new TableLayoutPanel { Dock = DockStyle.Fill, Padding = new Padding(10), ColumnCount = 1, RowCount = 6 };
-        foreach (var height in new[] { 32, 36, -1, 62, 52, 44 }) layout.RowStyles.Add(height < 0 ? new RowStyle(SizeType.Percent, 100) : new RowStyle(SizeType.Absolute, height));
-        root.ReadOnly = true; root.TabStop = false; root.Dock = DockStyle.Fill; root.AccessibleName = "Sound assets folder"; layout.Controls.Add(root, 0, 0);
-        var filters = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 4 }; filters.ColumnStyles.Add(new(SizeType.Percent, 45)); filters.ColumnStyles.Add(new(SizeType.Absolute, 115)); filters.ColumnStyles.Add(new(SizeType.Percent, 55)); filters.ColumnStyles.Add(new(SizeType.Absolute, 80));
-        search.Dock = kind.Dock = folders.Dock = DockStyle.Fill; search.PlaceholderText = "Search name or path..."; search.AccessibleName = "Search audio assets"; kind.DropDownStyle = folders.DropDownStyle = ComboBoxStyle.DropDownList; kind.AccessibleName = "Audio category"; folders.AccessibleName = "Audio folder";
-        search.TextChanged += (_, _) => FilterTracks(); kind.SelectedIndexChanged += (_, _) => FilterTracks(); folders.SelectedIndexChanged += (_, _) => FilterTracks(); refresh.Text = "Refresh"; refresh.Click += async (_, _) => await LoadLibrary();
-        filters.Controls.Add(search, 0, 0); filters.Controls.Add(kind, 1, 0); filters.Controls.Add(folders, 2, 0); filters.Controls.Add(refresh, 3, 0); layout.Controls.Add(filters, 0, 1);
-        tracks.Dock = DockStyle.Fill; tracks.View = View.Details; tracks.FullRowSelect = true; tracks.MultiSelect = false; tracks.HideSelection = false; tracks.AccessibleName = "Available audio assets";
-        tracks.Columns.Add("Name", 240); tracks.Columns.Add("Folder", 375); tracks.Columns.Add("Format", 65); tracks.Columns.Add("Duration", 90); tracks.Columns.Add("Loop", 50);
-        tracks.SelectedIndexChanged += SelectedChanged; tracks.DoubleClick += PreviewClick; layout.Controls.Add(tracks, 0, 2);
-        details.Dock = DockStyle.Fill; details.AutoEllipsis = true; details.Padding = new Padding(0, 6, 0, 0); layout.Controls.Add(details, 0, 3);
-        var previewBar = new FlowLayoutPanel { Dock = DockStyle.Fill, WrapContents = false }; play.Text = "Preview"; play.Enabled = false; play.Click += PreviewClick; stop.Text = "Stop"; stop.Click += (_, _) => { StopPreview(); status.Text = "Preview stopped."; };
-        loopPreview.Text = "Manifest loop"; loopPreview.Checked = true; loopPreview.AutoSize = true; loopPreview.CheckedChanged += (_, _) => StopPreview();
-        volume.Minimum = 0; volume.Maximum = 100; volume.Value = 50; volume.TickFrequency = 25; volume.Width = 145; volume.AccessibleName = "Preview volume"; volume.ValueChanged += (_, _) => preview.Volume = volume.Value / 100f;
-        position.AutoSize = true; position.Text = "Stopped"; previewBar.Controls.AddRange([play, stop, loopPreview, new Label { Text = "Volume", AutoSize = true, Padding = new Padding(8, 5, 0, 0) }, volume, position]); layout.Controls.Add(previewBar, 0, 4);
-        var bottom = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 3 }; bottom.ColumnStyles.Add(new(SizeType.Percent, 100)); bottom.ColumnStyles.Add(new(SizeType.Absolute, 115)); bottom.ColumnStyles.Add(new(SizeType.Absolute, 85));
-        status.Dock = DockStyle.Fill; status.AutoEllipsis = true; accept.Text = "Use selected"; accept.Enabled = false; accept.Dock = DockStyle.Fill; accept.Click += AcceptClick; cancel.Text = "Cancel"; cancel.DialogResult = DialogResult.Cancel; cancel.Dock = DockStyle.Fill;
-        bottom.Controls.Add(status, 0, 0); bottom.Controls.Add(accept, 1, 0); bottom.Controls.Add(cancel, 2, 0); layout.Controls.Add(bottom, 0, 5);
-        timer.Interval = 150; timer.Tick += UpdatePosition; timer.Start(); Controls.Add(layout); CancelButton = cancel; AcceptButton = accept; ResumeLayout(false);
+        private System.ComponentModel.IContainer components = null;
+        protected override void Dispose(bool disposing)
+        {
+            if (disposing)
+            {
+                ReleasePreview();
+                if (components != null) components.Dispose();
+            }
+            base.Dispose(disposing);
+        }
+        private void InitializeComponent()
+        {
+            this.components = new System.ComponentModel.Container();
+            this.root = new System.Windows.Forms.TextBox();
+            this.search = new System.Windows.Forms.TextBox();
+            this.kind = new System.Windows.Forms.ComboBox();
+            this.folders = new System.Windows.Forms.ComboBox();
+            this.tracks = new System.Windows.Forms.ListView();
+            this.details = new System.Windows.Forms.Label();
+            this.status = new System.Windows.Forms.Label();
+            this.position = new System.Windows.Forms.Label();
+            this.refresh = new System.Windows.Forms.Button();
+            this.play = new System.Windows.Forms.Button();
+            this.stop = new System.Windows.Forms.Button();
+            this.accept = new System.Windows.Forms.Button();
+            this.cancel = new System.Windows.Forms.Button();
+            this.loopPreview = new System.Windows.Forms.CheckBox();
+            this.volume = new System.Windows.Forms.TrackBar();
+            this.timer = new System.Windows.Forms.Timer(this.components);
+            this.layout = new System.Windows.Forms.TableLayoutPanel();
+            this.filters = new System.Windows.Forms.TableLayoutPanel();
+            this.previewBar = new System.Windows.Forms.FlowLayoutPanel();
+            this.bottom = new System.Windows.Forms.TableLayoutPanel();
+            this.volumeLabel = new System.Windows.Forms.Label();
+            this.nameHeader = new System.Windows.Forms.ColumnHeader();
+            this.folderHeader = new System.Windows.Forms.ColumnHeader();
+            this.formatHeader = new System.Windows.Forms.ColumnHeader();
+            this.durationHeader = new System.Windows.Forms.ColumnHeader();
+            this.loopHeader = new System.Windows.Forms.ColumnHeader();
+            this.SuspendLayout();
+            ((System.ComponentModel.ISupportInitialize)this.volume).BeginInit();
+            this.layout.SuspendLayout();
+            this.filters.SuspendLayout();
+            this.previewBar.SuspendLayout();
+            this.bottom.SuspendLayout();
+            this.layout.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.layout.Padding = new System.Windows.Forms.Padding(10);
+            this.layout.ColumnCount = 1;
+            this.layout.RowCount = 6;
+            this.layout.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 32F));
+            this.layout.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 36F));
+            this.layout.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Percent, 100F));
+            this.layout.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 62F));
+            this.layout.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 52F));
+            this.layout.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 44F));
+            this.root.ReadOnly = true;
+            this.root.TabStop = false;
+            this.root.AccessibleName = "Sound assets folder";
+            this.root.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.layout.Controls.Add(this.root, 0, 0);
+            this.filters.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.filters.ColumnCount = 4;
+            this.filters.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 45F));
+            this.filters.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Absolute, 115F));
+            this.filters.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 55F));
+            this.filters.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Absolute, 80F));
+            this.search.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.kind.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.folders.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.search.PlaceholderText = "Search name or path...";
+            this.search.AccessibleName = "Search audio assets";
+            this.kind.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
+            this.kind.AccessibleName = "Audio category";
+            this.folders.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
+            this.folders.AccessibleName = "Audio folder";
+            this.refresh.Text = "Refresh";
+            this.filters.Controls.Add(this.search, 0, 0);
+            this.filters.Controls.Add(this.kind, 1, 0);
+            this.filters.Controls.Add(this.folders, 2, 0);
+            this.filters.Controls.Add(this.refresh, 3, 0);
+            this.layout.Controls.Add(this.filters, 0, 1);
+            this.tracks.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.tracks.View = System.Windows.Forms.View.Details;
+            this.tracks.FullRowSelect = true;
+            this.tracks.MultiSelect = false;
+            this.tracks.HideSelection = false;
+            this.tracks.AccessibleName = "Available audio assets";
+            this.nameHeader.Text = "Name";
+            this.nameHeader.Width = 240;
+            this.folderHeader.Text = "Folder";
+            this.folderHeader.Width = 375;
+            this.formatHeader.Text = "Format";
+            this.formatHeader.Width = 65;
+            this.durationHeader.Text = "Duration";
+            this.durationHeader.Width = 90;
+            this.loopHeader.Text = "Loop";
+            this.loopHeader.Width = 50;
+            this.tracks.Columns.AddRange(new System.Windows.Forms.ColumnHeader[] { this.nameHeader, this.folderHeader, this.formatHeader, this.durationHeader, this.loopHeader });
+            this.layout.Controls.Add(this.tracks, 0, 2);
+            this.details.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.details.AutoEllipsis = true;
+            this.details.Padding = new System.Windows.Forms.Padding(0, 6, 0, 0);
+            this.layout.Controls.Add(this.details, 0, 3);
+            this.previewBar.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.previewBar.WrapContents = false;
+            this.play.Text = "Preview";
+            this.play.Enabled = false;
+            this.stop.Text = "Stop";
+            this.loopPreview.Text = "Manifest loop";
+            this.loopPreview.Checked = true;
+            this.loopPreview.AutoSize = true;
+            this.volume.Maximum = 100;
+            this.volume.Value = 50;
+            this.volume.TickFrequency = 25;
+            this.volume.Size = new System.Drawing.Size(145, 45);
+            this.volume.AccessibleName = "Preview volume";
+            this.volumeLabel.Text = "Volume";
+            this.volumeLabel.AutoSize = true;
+            this.volumeLabel.Padding = new System.Windows.Forms.Padding(8, 5, 0, 0);
+            this.position.Text = "Stopped";
+            this.position.AutoSize = true;
+            this.previewBar.Controls.AddRange(new System.Windows.Forms.Control[] { this.play, this.stop, this.loopPreview, this.volumeLabel, this.volume, this.position });
+            this.layout.Controls.Add(this.previewBar, 0, 4);
+            this.bottom.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.bottom.ColumnCount = 3;
+            this.bottom.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 100F));
+            this.bottom.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Absolute, 115F));
+            this.bottom.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Absolute, 85F));
+            this.status.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.status.AutoEllipsis = true;
+            this.accept.Text = "Use selected";
+            this.accept.Enabled = false;
+            this.accept.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.cancel.Text = "Cancel";
+            this.cancel.DialogResult = System.Windows.Forms.DialogResult.Cancel;
+            this.cancel.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.bottom.Controls.Add(this.status, 0, 0);
+            this.bottom.Controls.Add(this.accept, 1, 0);
+            this.bottom.Controls.Add(this.cancel, 2, 0);
+            this.layout.Controls.Add(this.bottom, 0, 5);
+            this.timer.Interval = 150;
+            this.Controls.Add(this.layout);
+            this.CancelButton = this.cancel;
+            this.AcceptButton = this.accept;
+            this.ClientSize = new System.Drawing.Size(940, 610);
+            this.MinimumSize = new System.Drawing.Size(700, 460);
+            this.StartPosition = System.Windows.Forms.FormStartPosition.CenterParent;
+            this.Text = "Choose level music";
+            ((System.ComponentModel.ISupportInitialize)this.volume).EndInit();
+            this.layout.ResumeLayout(false);
+            this.filters.ResumeLayout(false);
+            this.previewBar.ResumeLayout(false);
+            this.bottom.ResumeLayout(false);
+            this.ResumeLayout(false);
+            this.PerformLayout();
+        }
+        private System.Windows.Forms.TextBox root;
+        private System.Windows.Forms.TextBox search;
+        private System.Windows.Forms.ComboBox kind;
+        private System.Windows.Forms.ComboBox folders;
+        private System.Windows.Forms.ListView tracks;
+        private System.Windows.Forms.Label details;
+        private System.Windows.Forms.Label status;
+        private System.Windows.Forms.Label position;
+        private System.Windows.Forms.Button refresh;
+        private System.Windows.Forms.Button play;
+        private System.Windows.Forms.Button stop;
+        private System.Windows.Forms.Button accept;
+        private System.Windows.Forms.Button cancel;
+        private System.Windows.Forms.CheckBox loopPreview;
+        private System.Windows.Forms.TrackBar volume;
+        private System.Windows.Forms.Timer timer;
+        private System.Windows.Forms.TableLayoutPanel layout;
+        private System.Windows.Forms.TableLayoutPanel filters;
+        private System.Windows.Forms.FlowLayoutPanel previewBar;
+        private System.Windows.Forms.TableLayoutPanel bottom;
+        private System.Windows.Forms.Label volumeLabel;
+        private System.Windows.Forms.ColumnHeader nameHeader;
+        private System.Windows.Forms.ColumnHeader folderHeader;
+        private System.Windows.Forms.ColumnHeader formatHeader;
+        private System.Windows.Forms.ColumnHeader durationHeader;
+        private System.Windows.Forms.ColumnHeader loopHeader;
     }
 }

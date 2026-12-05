@@ -13,6 +13,7 @@ internal partial class TerrainEditorForm : Form
     public TerrainEditorForm()
     {
         InitializeComponent();
+        if (System.ComponentModel.LicenseManager.UsageMode != System.ComponentModel.LicenseUsageMode.Designtime) InitializeBindings();
     }
     internal TerrainEditorForm(TerrainSet terrain, MapImages images, int selected)
     {
@@ -20,6 +21,7 @@ internal partial class TerrainEditorForm : Form
         this.images = images;
         this.selected = selected;
         InitializeComponent();
+        if (System.ComponentModel.LicenseManager.UsageMode != System.ComponentModel.LicenseUsageMode.Designtime) InitializeBindings();
         terrainName.Text = Result.Name;
         for (int mask = 0; mask < 16; mask++)
         {

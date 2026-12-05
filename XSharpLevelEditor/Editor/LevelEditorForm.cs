@@ -33,17 +33,17 @@ public partial class LevelEditorForm : Form
         }
     }
     public LevelEditorForm() : this(null) { }
-    public LevelEditorForm(string? path) : this(path, new RecentProjectStore()) { }
-    internal LevelEditorForm(string? path, RecentProjectStore recentProjects)
+    public LevelEditorForm(string? path) : this(path, new RecentProjectStore(), new WindowStateStore()) { }
+    internal LevelEditorForm(string? path, RecentProjectStore recentProjects, WindowStateStore? windowState = null)
     {
         this.recentProjects = recentProjects;
         InitializeComponent();
         initialPath = path;
         if (LicenseManager.UsageMode == LicenseUsageMode.Designtime)
             return;
+        InitializeEditorCommands();
+        InitializeWindowState(windowState);
         RefreshRecentProjects();
-        outputs.Columns.Add(new DataGridViewTextBoxColumn { Name = "MaxFireCount", HeaderText = "Max fires", ToolTipText = "Blank = use Once; -1 = unlimited; positive = maximum firings per source entity.", Width = 80 });
-        outputs.Columns.Add(new DataGridViewCheckBoxColumn { Name = "OverrideParameter", HeaderText = "Override", ToolTipText = "Checked: always send the parameter, even if empty.", Width = 65 });
         canvas.EntitySelected += SelectEntity;
         canvas.PlaceEntity += PlaceEntity;
         canvas.SetSpawn += SetSpawn;
@@ -51,6 +51,7 @@ public partial class LevelEditorForm : Form
         canvas.ActiveToolChanged += UpdateToolPresentation;
         Deactivate += (_, _) => canvas.ReleaseTemporaryPan();
         canvas.PositionChanged += UpdatePositionPresentation;
+        canvas.PreviewChanged += () => { palette.Invalidate(); state.Text = images?.PreviewWarning ?? $"Preview: objectTile={canvas.Preview.Resources.ObjectTile}, backgroundTile={canvas.Preview.Resources.BackgroundTile}, palette={canvas.Preview.Resources.Palette}"; };
         Shown += (_, _) => Safe(() => { catalog = EditorCatalog.Load(); FilterCatalog(); if (initialPath != null) LoadProject(initialPath); else state.Text = "New (Ctrl+N), open (Ctrl+O), or import a runtime level."; });
     }
     private ToolStripMenuItem MenuAction(string text, Keys shortcut, EventHandler action)
@@ -83,6 +84,7 @@ public partial class LevelEditorForm : Form
     {
         if (!ConfirmClose())
             e.Cancel = true;
+        else SaveWindowState();
     }
     private void NewProject()
     {
@@ -125,6 +127,8 @@ public partial class LevelEditorForm : Form
         images = nextImages;
         document.Changed += DocumentChanged;
         canvas.Document = document;
+        canvas.NewProjectView();
+        cameraPreviewItem.Checked = false;
         canvas.Images = images;
         canvas.SelectedEntity = null;
         updating = true;
@@ -291,6 +295,7 @@ public partial class LevelEditorForm : Form
     private void SelectTool(MapTool tool)
     {
         canvas.Tool = tool;
+        if (tool == MapTool.CameraPreview) cameraPreviewItem.Checked = true;
         UpdateToolPresentation();
         canvas.Focus();
     }
@@ -309,6 +314,7 @@ public partial class LevelEditorForm : Form
         {
             MapTool.Entity => "Choose a catalog entry, then click the map to place it.",
             MapTool.CameraBounds => "Drag handles to resize, inside to move, outside to draw. Ctrl: 1 pixel. Esc: cancel.",
+            MapTool.CameraPreview => "Drag a virtual target in Foreground to preview camera locks and dynamic property crossings. Reset to restart from the selected checkpoint.",
             MapTool.CheckpointSpawn => "Click to place the selected checkpoint's spawn.",
             MapTool.CheckpointCamera => "Click to place the selected checkpoint's initial camera.",
             _ => tool.ToString()
@@ -318,7 +324,8 @@ public partial class LevelEditorForm : Form
     {
         if (updating || document == null || layers.SelectedItem is not string name)
             return;
-        canvas.Layer = document.Project.Layers.Single(l => l.Name == name);
+        canvas.SwitchLayer(document.Project.Layers.Single(l => l.Name == name));
+        SyncViewport();
         updating = true;
         visible.Checked = canvas.Layer.Visible;
         locked.Checked = canvas.Layer.Locked;
@@ -405,7 +412,7 @@ public partial class LevelEditorForm : Form
     {
         updating = true;
         var selected = Selected;
-        inspector.SelectedObject = SettingsMode && document != null ? new LevelSettingsInspector(document, settingsSelection)
+        inspector.SelectedObject = SettingsMode && document != null ? new LevelSettingsInspector(document, settingsSelection, cameraPreview: canvas.Preview)
             : selected == null || document == null ? null : new EntityInspector(document, selected.Id, Definition(selected)?.Schema);
         outputs.Rows.Clear();
         if (selected != null && !SettingsMode)
