@@ -58,7 +58,7 @@ public static partial class PlayerWeaponExtractor
          Span(0x02D636,0x02D67A,"Native320x288 draw window, offset32 from camera; next ordinary update removes a previously undrawn shot."),
          Span(0x02D78E,0x02D810,"Signed16.8 integration and byte acceleration service."),
          Span(0x04CEDE,0x04D025,"Receiver row damage, negative response handlers, drill victim cooldown and weapon contact states."),
-         Span(0x06E4A5,0x06E55D,"Receiver directory and common damage row; column0E reflects for the common row, column17 is0F."),
+         Span(0x06E4A5,0x06E55D,"Receiver directory and common damage row; column0E reflects for the common row, column17 is01."),
          Span(0x00D651,0x00D681,"Selection10 requests palette50 with destination offset30."),
          Span(0x04B6D6,0x04B723,"Selected player palette resource100 +selection."),
          Span(0x0697AD+0x4E,0x0697AD+0x5A,"Selection resident program27 and charged graphic requests29..2C."),

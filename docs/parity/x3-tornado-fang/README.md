@@ -24,7 +24,7 @@ not a per-image upload. Charged rendering additionally cycles programs29..2C.
 The exporter resolves these four phases into a separate16-frame atlas, retaining
 native pivots and verifying that no OAM part samples an unloaded tile. Projectile
 palette50 uses destination offset30; player palette110 uses the common player
-loader. The common receiver reflects ordinary0E and accepts charged17 for15
+loader. The common receiver reflects ordinary0E and accepts charged17 for1
 damage; this is a receiver policy, not a universal ordinary damage value.
 
 Regenerate the complete device-free packet and art with:
