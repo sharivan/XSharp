@@ -30,6 +30,7 @@ public partial class LevelEditorForm
             form.catalog = EditorCatalog.Load();
             form.FilterCatalog();
             form.LoadProject(path);
+            RunPanSmoke(form);
             var document = form.document!;
             foreach (var data in XSharp.Enemies.X1.X1EnemyRoster.Definitions.Concat(XSharp.Enemies.X2.X2EnemyRoster.Definitions).Concat(XSharp.Enemies.X3.X3EnemyRoster.Definitions))
                 Need(form.catalog.Any(c => c.Schema?.Type == data.ActorType), "Catalog misses " + data.ActorType.Name);
@@ -121,7 +122,7 @@ public partial class LevelEditorForm
             form.DrawToBitmap(bitmap, new Rectangle(0, 0, bitmap.Width, bitmap.Height));
             form.SelectEntity(null);
             form.document!.Save(); // Disposal must not show an unsaved-work prompt.
-            return $"Passed: {form.catalog.Count} catalog entries, entity/tile category filters, neutral subtype, pencil/history, entity placement, typed PropertyGrid edits, editable input dropdown/custom names, output-grid edits, Save/Save As/reopen/runtime preflight, resource dialogs/full-form painting, sixteen dev tiles pixel/alpha equivalence, bundled library import/undo/redo/build with notices; visual metadata/music/point properties, checkpoint add/duplicate/remove, camera resize/undo/cancel gestures, checkpoint point placement and settings persistence; ambient and attributed entity audio property pickers, atomic selection, cache identity and undo/save/build; public entity classes, typed native behavior/undo, opaque import flags, legacy Penguin native placements, visible idle pixels and route-specific previews. No engine/audio/render devices were initialized.";
+            return $"Passed: {form.catalog.Count} catalog entries, entity/tile category filters, neutral subtype, pencil/history, entity placement, typed PropertyGrid edits, editable input dropdown/custom names, output-grid edits, Save/Save As/reopen/runtime preflight, resource dialogs/full-form painting, sixteen dev tiles pixel/alpha equivalence, bundled library import/undo/redo/build with notices; visual metadata/music/point properties, checkpoint add/duplicate/remove, camera resize/undo/cancel gestures, checkpoint point placement and settings persistence; ambient and attributed entity audio property pickers, atomic selection, cache identity and undo/save/build; public entity classes, typed native behavior/undo, opaque import flags, legacy Penguin native placements, visible idle pixels and route-specific previews; Pan toolbar order, held Space/repeat/release, hand cursor, viewport drag without document changes, permanent Pan, focus/deactivation cleanup and text input isolation. No engine/audio/render devices were initialized.";
         }
         finally
         {

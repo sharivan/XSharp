@@ -63,9 +63,11 @@ partial class LevelEditorForm
         var collisions = new ToolStripMenuItem("&Collision overlay") { CheckOnClick = true }; collisions.CheckedChanged += (_, _) => { canvas.Collisions = collisions.Checked; canvas.Invalidate(); };
         view.DropDownItems.AddRange([grid, collisions, MenuAction("Center on &spawn", Keys.Control | Keys.Home, (_, _) => CenterOnSpawn())]);
         menu.Items.AddRange([file, edit, projectMenu, view]); menu.Dock = DockStyle.Top; MainMenuStrip = menu;
-        foreach (MapTool tool in Enum.GetValues<MapTool>())
+        MapTool[] toolOrder = [MapTool.Select, MapTool.Pan, .. Enum.GetValues<MapTool>().Where(tool => tool is not (MapTool.Select or MapTool.Pan))];
+        foreach (MapTool tool in toolOrder)
         {
-            var button = new ToolStripButton(tool.ToString()) { Tag = tool, CheckOnClick = false, Checked = tool == MapTool.Pencil };
+            var button = new ToolStripButton(tool.ToString()) { Tag = tool, CheckOnClick = false, Checked = tool == MapTool.Pencil,
+                ToolTipText = tool == MapTool.Pan ? "Pan: drag the map, or hold Space temporarily." : tool.ToString() };
             button.Click += ToolClick; tools.Items.Add(button);
         }
         tools.Items.Add(new ToolStripSeparator()); var zoomOut = new ToolStripButton("-"); var zoomIn = new ToolStripButton("+");

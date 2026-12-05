@@ -59,7 +59,13 @@ package without changing the source.
 
 The canvas supports pencil, erase, line, rectangle, flood fill, four-edge terrain,
 tile selection/stamps and entity placement. Mouse wheel zooms around the pointer;
-middle drag/Alt+drag pans. Right-click picks a map tile. Select drags entities in
+middle drag/Alt+drag pans. The `Pan` button sits immediately after `Select`.
+With the map focused, hold Space for temporary Pan; release it to restore the
+selected tool. Pan uses a hand cursor, including while dragging. Releasing Space
+during a drag ends capture without painting; losing focus or deactivating the
+editor also clears temporary Pan. A Pan selected explicitly by its button stays
+selected after a Space press/release. Space in text fields remains ordinary text.
+Right-click picks a map tile. Select drags entities in
 eight-pixel steps (Ctrl for one-pixel movement), or selects a tile rectangle.
 Ctrl+C/X/V copy/cut/paste tiles; Ctrl+D duplicates an entity. Ctrl+Z/Y undo/redo.
 Layer controls provide visibility, lock and opacity; foreground/background

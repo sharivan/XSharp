@@ -16,6 +16,7 @@ public partial class LevelEditorForm : Form
     private EntitySprites? entitySprites;
     private IReadOnlyList<CatalogItem> catalog = [];
     private bool updating;
+    private Point canvasPosition;
     private readonly string? initialPath;
     private record TerrainChoice(Guid Id, string Name)
     {
@@ -44,7 +45,9 @@ public partial class LevelEditorForm : Form
         canvas.PlaceEntity += PlaceEntity;
         canvas.SetSpawn += SetSpawn;
         canvas.EditError += ShowError;
-        canvas.PositionChanged += p => position.Text = $"X: {p.X}  Y: {p.Y}  Tile: {System.Math.Floor(p.X / 16.0)}, {System.Math.Floor(p.Y / 16.0)}  Zoom: {canvas.Zoom:P0}  Tool: {canvas.Tool}";
+        canvas.ActiveToolChanged += UpdateToolPresentation;
+        Deactivate += (_, _) => canvas.ReleaseTemporaryPan();
+        canvas.PositionChanged += UpdatePositionPresentation;
         Shown += (_, _) => Safe(() => { catalog = EditorCatalog.Load(); FilterCatalog(); if (initialPath != null) LoadProject(initialPath); else state.Text = "New (Ctrl+N), open (Ctrl+O), or import a runtime level."; });
     }
     private ToolStripMenuItem MenuAction(string text, Keys shortcut, EventHandler action)
@@ -283,6 +286,18 @@ public partial class LevelEditorForm : Form
     private void SelectTool(MapTool tool)
     {
         canvas.Tool = tool;
+        UpdateToolPresentation();
+        canvas.Focus();
+    }
+    private void UpdatePositionPresentation(Point point)
+    {
+        canvasPosition = point;
+        position.Text = $"X: {point.X}  Y: {point.Y}  Tile: {System.Math.Floor(point.X / 16.0)}, {System.Math.Floor(point.Y / 16.0)}  Zoom: {canvas.Zoom:P0}  Tool: {canvas.ActiveTool}";
+    }
+    private void UpdateToolPresentation()
+    {
+        var tool = canvas.ActiveTool;
+        UpdatePositionPresentation(canvasPosition);
         foreach (var button in tools.Items.OfType<ToolStripButton>().Where(b => b.Tag is MapTool))
             button.Checked = (MapTool) button.Tag! == tool;
         state.Text = tool switch
@@ -293,7 +308,6 @@ public partial class LevelEditorForm : Form
             MapTool.CheckpointCamera => "Click to place the selected checkpoint's initial camera.",
             _ => tool.ToString()
         };
-        canvas.Focus();
     }
     private void LayerChanged(object? sender, EventArgs e)
     {

@@ -32,7 +32,17 @@ internal sealed partial class MapCanvas : Control
         get; set;
     }
     [System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)]
-    internal MapTool Tool { get; set; } = MapTool.Pencil;
+    internal MapTool Tool
+    {
+        get => selectedTool;
+        set
+        {
+            if (selectedTool == value) return;
+            CancelPointerGesture();
+            selectedTool = value;
+            UpdateToolPresentation();
+        }
+    }
     [System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)]
     internal int Tile { get; set; } = 1;
     [System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)]
@@ -228,11 +238,12 @@ internal sealed partial class MapCanvas : Control
             return;
         screenStart = e.Location;
         start = last = Cell(e.Location);
-        if (e.Button == MouseButtons.Middle || Tool == MapTool.Pan || e.Button == MouseButtons.Left && ModifierKeys == Keys.Alt)
+        if (e.Button == MouseButtons.Middle || ActiveTool == MapTool.Pan || e.Button == MouseButtons.Left && ModifierKeys == Keys.Alt)
         {
             panning = true;
             initialOffset = Offset;
             Capture = true;
+            UpdateToolPresentation();
             return;
         }
         if (e.Button == MouseButtons.Right)
@@ -351,6 +362,7 @@ internal sealed partial class MapCanvas : Control
         drawing = false;
         dragEntity = null;
         Capture = false;
+        UpdateToolPresentation();
         Invalidate();
     }
     protected override void OnMouseCaptureChanged(EventArgs e)
@@ -358,11 +370,7 @@ internal sealed partial class MapCanvas : Control
         base.OnMouseCaptureChanged(e);
         if (!Capture)
         {
-            cameraDrag = null;
-            Document?.EndStroke();
-            drawing = panning = false;
-            dragEntity = null;
-            Invalidate();
+            CancelPointerGesture();
         }
     }
     protected override void OnMouseWheel(MouseEventArgs e)
