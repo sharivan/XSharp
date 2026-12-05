@@ -26,7 +26,7 @@ public partial class LevelEditorForm
             }
             string path = Path.Combine(root, "Source.xproject");
             ProjectTemplate.Create(path, "Editor smoke", 32, 16);
-            using var form = new LevelEditorForm();
+            using var form = new LevelEditorForm(null, new RecentProjectStore(Path.Combine(root, "recent-projects.json")));
             form.catalog = EditorCatalog.Load();
             form.FilterCatalog();
             form.LoadProject(path);
@@ -118,11 +118,12 @@ public partial class LevelEditorForm
             RunSettingsSmoke(form);
             RunEntityAudioSmoke(form);
             RunEntitySpriteSmoke(form);
+            RunWorkflowSmoke(form, root);
             using var bitmap = new Bitmap(form.Width, form.Height);
             form.DrawToBitmap(bitmap, new Rectangle(0, 0, bitmap.Width, bitmap.Height));
             form.SelectEntity(null);
             form.document!.Save(); // Disposal must not show an unsaved-work prompt.
-            return $"Passed: {form.catalog.Count} catalog entries, entity/tile category filters, neutral subtype, pencil/history, entity placement, typed PropertyGrid edits, editable input dropdown/custom names, output-grid edits, Save/Save As/reopen/runtime preflight, resource dialogs/full-form painting, sixteen dev tiles pixel/alpha equivalence, bundled library import/undo/redo/build with notices; visual metadata/music/point properties, checkpoint add/duplicate/remove, camera resize/undo/cancel gestures, checkpoint point placement and settings persistence; ambient and attributed entity audio property pickers, atomic selection, cache identity and undo/save/build; public entity classes, typed native behavior/undo, opaque import flags, legacy Penguin native placements, visible idle pixels and route-specific previews; Pan toolbar order, held Space/repeat/release, hand cursor, viewport drag without document changes, permanent Pan, focus/deactivation cleanup and text input isolation. No engine/audio/render devices were initialized.";
+            return $"Passed: {form.catalog.Count} catalog entries, entity/tile category filters, neutral subtype, pencil/history, entity placement, typed PropertyGrid edits, editable input dropdown/custom names, output-grid edits, Save/Save As/reopen/runtime preflight, resource dialogs/full-form painting, sixteen dev tiles pixel/alpha equivalence, bundled library import/undo/redo/build with notices; visual metadata/music/point properties, checkpoint add/duplicate/remove, camera resize/undo/cancel gestures, checkpoint point placement and settings persistence; ambient and attributed entity audio property pickers, atomic selection, cache identity and undo/save/build; public entity classes, typed native behavior/undo, opaque import flags, legacy Penguin native placements, visible idle pixels and route-specific previews; Pan toolbar order, held Space/repeat/release, hand cursor, viewport drag without document changes, permanent Pan, focus/deactivation cleanup and text input isolation. persistent recent-project menu/order/limit/dedup/missing-file handling, typed unset enum/Boolean choices and JSON round trips, checked flags/composites/unknown bits, source output suggestions and dropdown width limits. No engine/audio/render devices were initialized.";
         }
         finally
         {

@@ -71,6 +71,24 @@ Ctrl+C/X/V copy/cut/paste tiles; Ctrl+D duplicates an entity. Ctrl+Z/Y undo/redo
 Layer controls provide visibility, lock and opacity; foreground/background
 dimensions remain independent.
 
+File > Recent projects keeps the ten most recent successfully opened or saved
+projects in `%LOCALAPPDATA%/XSharp/LevelEditor/recent-projects.json`. The list is
+ordered, deduplicated without case sensitivity and saved atomically. Missing
+projects remain listed but disabled; tooltips show the complete path. Clear list
+removes history without touching projects. Editor self-tests use isolated history.
+
+Entity enum and Boolean properties retain their real types even before an
+override is configured: enums offer their named choices, and Booleans offer
+True/False. Reset removes the override. Flag enums use a checkbox dropdown with
+synchronized individual/composite values, preserve unnamed imported bits and
+support Escape to cancel / Enter to accept. Opening an unchanged flag editor
+does not dirty the project. Boolean values are stored as JSON Booleans.
+
+The Outputs grid offers editable dropdowns for output, target, input and
+parameter. Output suggestions come from the selected entity; input/parameter
+suggestions follow the target. Custom names remain allowed. Suggestion widths
+are measured from the items and capped at250 pixels.
+
 The searchable catalog includes all currently exposed built-in package classes,
 attributed entities, enemy rosters and registered object/subtype placements from
 installed X1/X2/X3 content modules (173 public entries in the validated build).

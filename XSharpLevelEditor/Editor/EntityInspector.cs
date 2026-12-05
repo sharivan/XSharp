@@ -67,7 +67,8 @@ internal sealed class EntityInspector(MapDocument document, Guid id, EntityClass
             var property = schema?.Properties.FirstOrDefault(p => (p.GetCustomAttribute<PropertyAttribute>()?.Name ?? p.Name).Equals(key, StringComparison.OrdinalIgnoreCase));
             Type? type = property?.PropertyType;
             bool present = Entity.Properties.Any(p => p.Key.Equals(key, StringComparison.OrdinalIgnoreCase));
-            fields.Add(new Field(this, key, present ? "Configured properties" : "Engine defaults (unset)", present && type != null && (type.IsEnum || type == typeof(bool)) ? type : typeof(string), property: property));
+            Type? choice = type == null ? null : Nullable.GetUnderlyingType(type) ?? type;
+            fields.Add(new Field(this, key, present ? "Configured properties" : "Engine defaults (unset)", choice != null && (choice.IsEnum || choice == typeof(bool)) ? choice : typeof(string), property: property));
         }
         return new(fields.ToArray());
     }
@@ -129,6 +130,8 @@ internal sealed class EntityInspector(MapDocument document, Guid id, EntityClass
         public override Type ComponentType => typeof(EntityInspector);
         public override object? GetEditor(Type editorBaseType)
         {
+            if (!readOnly && editorBaseType == typeof(System.Drawing.Design.UITypeEditor) && type?.IsEnum == true && type.IsDefined(typeof(FlagsAttribute), false))
+                return new FlagsEnumEditor(type);
             return !readOnly && editorBaseType == typeof(System.Drawing.Design.UITypeEditor)
             && EntityAudioAssets.IsAudioProperty(owner.Entity.ClassName, name, property) ? new EntityAudioAssetEditor(owner.document) : base.GetEditor(editorBaseType);
         }
@@ -160,7 +163,7 @@ internal sealed class EntityInspector(MapDocument document, Guid id, EntityClass
             if (node == null)
                 return type == typeof(string) ? "" : null;
             if (type == typeof(bool))
-                return node.GetValue<bool>();
+                return node.ToString() switch { "1" => true, "0" => false, var booleanText => bool.Parse(booleanText) };
             if (type?.IsEnum == true)
                 return Enum.Parse(type, node.ToString(), true);
             return node is JsonValue value && value.TryGetValue<string>(out var text) ? text : node.ToJsonString();
@@ -185,7 +188,10 @@ internal sealed class EntityInspector(MapDocument document, Guid id, EntityClass
                 return;
             }
             Type? target = property?.PropertyType;
-            if (target == typeof(string) || typeof(Entity).IsAssignableFrom(target ?? typeof(object)) || name == "targetname")
+            Type? scalar = target == null ? null : Nullable.GetUnderlyingType(target) ?? target;
+            if (scalar == typeof(bool))
+                node = JsonValue.Create(Convert.ToBoolean(value, CultureInfo.InvariantCulture));
+            else if (scalar?.IsEnum == true || target == typeof(string) || typeof(Entity).IsAssignableFrom(target ?? typeof(object)) || name == "targetname")
                 node = JsonValue.Create(text);
             else
             {

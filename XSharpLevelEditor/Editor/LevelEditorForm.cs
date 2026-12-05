@@ -33,12 +33,15 @@ public partial class LevelEditorForm : Form
         }
     }
     public LevelEditorForm() : this(null) { }
-    public LevelEditorForm(string? path)
+    public LevelEditorForm(string? path) : this(path, new RecentProjectStore()) { }
+    internal LevelEditorForm(string? path, RecentProjectStore recentProjects)
     {
+        this.recentProjects = recentProjects;
         InitializeComponent();
         initialPath = path;
         if (LicenseManager.UsageMode == LicenseUsageMode.Designtime)
             return;
+        RefreshRecentProjects();
         outputs.Columns.Add(new DataGridViewTextBoxColumn { Name = "MaxFireCount", HeaderText = "Max fires", ToolTipText = "Blank = use Once; -1 = unlimited; positive = maximum firings per source entity.", Width = 80 });
         outputs.Columns.Add(new DataGridViewCheckBoxColumn { Name = "OverrideParameter", HeaderText = "Override", ToolTipText = "Checked: always send the parameter, even if empty.", Width = 65 });
         canvas.EntitySelected += SelectEntity;
@@ -136,6 +139,7 @@ public partial class LevelEditorForm : Form
         RefreshDocument();
         var camera = document.Project.Metadata["camera"];
         canvas.ViewAt(LevelSettingsEditor.Number(camera?["x"]), LevelSettingsEditor.Number(camera?["y"]));
+        RecordRecentProject();
     }
     private bool SaveProject(bool saveAs)
     {
@@ -152,6 +156,7 @@ public partial class LevelEditorForm : Form
         try
         {
             document.Save(path);
+            RecordRecentProject();
             state.Text = "Source project and external assets saved.";
             return true;
         }

@@ -1,0 +1,24 @@
+{
+  "schema": 1,
+  "method": "Production STA editor self-test, including persisted project edits and isolated user history; no engine/audio/render device initialization.",
+  "build": {
+    "project": "XSharpLevelEditor",
+    "warnings": 0,
+    "errors": 0,
+    "installedOutputValidated": true
+  },
+  "coverage": [
+    "10-entry recent project menu, persistence, case-insensitive dedup and missing-file disabling",
+    "Typed unset enum and Boolean properties; actual JSON Boolean round-trip and reset",
+    "Flag checkboxes, composite synchronization and preservation of unknown imported bits",
+    "Editable output/target/input/parameter dropdowns and entity-specific output suggestions",
+    "Content-measured dropdown width capped at250 pixels",
+    "Existing full editor suite and held-space Pan/cursor regressions"
+  ],
+  "sourceSha256": {
+    "XSharpLevelEditor/Editor/EntityInspector.cs": "1B3C90CBE2ABD986DFEECC5B5F3301BBCBCE1506EFFC0E824176FAFDA6285C28",
+    "XSharpLevelEditor/Editor/FlagsEnumEditor.cs": "F8147ABA0EBAE5693851EE099B0C08436088CE3AE41C3D347C7FB95770A59749",
+    "XSharpLevelEditor/Editor/RecentProjectStore.cs": "C088FD08B0F319DFE4E208CDAEA20A9669332E78864761AD8B07341ECAEC643D",
+    "XSharpLevelEditor/Editor/InputChoiceCell.cs": "6B0FC78F4551EBD8FCC67EB20E54175FCC362E0D98DE777B60EC24A756461D13"
+  }
+}

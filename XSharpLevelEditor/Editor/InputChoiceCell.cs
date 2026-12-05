@@ -35,6 +35,7 @@ internal sealed class InputChoiceControl : ComboBox, IDataGridViewEditingControl
         loading = true;
         Items.Clear();
         Items.AddRange(values.Distinct(StringComparer.OrdinalIgnoreCase).OrderBy(v => v).Cast<object>().ToArray());
+        DropDownWidth = DropDownSizing.Width(Font, Items.Cast<string>());
         Text = text;
         loading = false;
     }

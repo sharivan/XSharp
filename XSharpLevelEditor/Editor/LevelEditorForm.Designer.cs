@@ -5,6 +5,7 @@ partial class LevelEditorForm
 {
     private System.ComponentModel.IContainer? components;
     private MenuStrip menu = null!;
+    private ToolStripMenuItem recentProjectsMenu = null!;
     private ToolStrip tools = null!;
     private StatusStrip status = null!;
     private ToolStripStatusLabel position = null!, state = null!;
@@ -38,6 +39,8 @@ partial class LevelEditorForm
         var file = new ToolStripMenuItem("&File");
         file.DropDownItems.Add(MenuAction("&New project...", Keys.Control | Keys.N, (_, _) => NewProject()));
         file.DropDownItems.Add(MenuAction("&Open project...", Keys.Control | Keys.O, (_, _) => OpenProject()));
+        recentProjectsMenu = new ToolStripMenuItem("Recent projects");
+        file.DropDownItems.Add(recentProjectsMenu);
         file.DropDownItems.Add(MenuAction("&Import runtime level...", Keys.None, (_, _) => ImportProject()));
         file.DropDownItems.Add(new ToolStripSeparator());
         file.DropDownItems.Add(MenuAction("&Save", Keys.Control | Keys.S, (_, _) => SaveProject(false)));
@@ -109,9 +112,9 @@ partial class LevelEditorForm
         tabs.SelectedIndexChanged += (_, _) => { if (document != null) { SyncSettingsCanvas(); RefreshSelection(); canvas.Invalidate(); } };
         var propertyTabs = new TabControl { Dock = DockStyle.Fill }; var props = new TabPage("Properties"); inspector.Dock = DockStyle.Fill; inspector.PropertyValueChanged += (_, _) => RefreshSelection(); props.Controls.Add(inspector);
         var io = new TabPage("Outputs"); outputs.Dock = DockStyle.Fill; outputs.AutoGenerateColumns = false; outputs.AllowUserToAddRows = false; outputs.RowHeadersVisible = false; outputs.SelectionMode = DataGridViewSelectionMode.FullRowSelect; outputs.MultiSelect = false; outputs.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.DisplayedCells;
-        outputs.Columns.Add(new DataGridViewTextBoxColumn { Name = "Output", HeaderText = "Output" }); outputs.Columns.Add(new DataGridViewTextBoxColumn { Name = "Target", HeaderText = "Target / GUID" });
+        outputs.Columns.Add(new DataGridViewColumn(new InputChoiceCell()) { Name = "Output", HeaderText = "Output" }); outputs.Columns.Add(new DataGridViewColumn(new InputChoiceCell()) { Name = "Target", HeaderText = "Target / GUID" });
         outputs.Columns.Add(new DataGridViewColumn(new InputChoiceCell()) { Name = "Input", HeaderText = "Input" });
-        outputs.Columns.Add(new DataGridViewTextBoxColumn { Name = "Parameter", HeaderText = "Parameter" }); outputs.Columns.Add(new DataGridViewTextBoxColumn { Name = "Delay", HeaderText = "Delay (s)" }); outputs.Columns.Add(new DataGridViewCheckBoxColumn { Name = "Once", HeaderText = "Once" });
+        outputs.Columns.Add(new DataGridViewColumn(new InputChoiceCell()) { Name = "Parameter", HeaderText = "Parameter" }); outputs.Columns.Add(new DataGridViewTextBoxColumn { Name = "Delay", HeaderText = "Delay (s)" }); outputs.Columns.Add(new DataGridViewCheckBoxColumn { Name = "Once", HeaderText = "Once" });
         outputs.CellEndEdit += OutputEdited; outputs.EditingControlShowing += OutputEditingControl; outputs.DataError += (_, e) => { state.Text = e.Exception?.Message ?? "Invalid output value"; e.ThrowException = false; };
         var ioTools = new FlowLayoutPanel { Dock = DockStyle.Bottom, Height = 34 }; var addOutput = new Button { Text = "Add output", AutoSize = true }; var removeOutput = new Button { Text = "Remove", AutoSize = true };
         addOutput.Click += (_, _) => AddOutput(); removeOutput.Click += (_, _) => RemoveOutput(); ioTools.Controls.AddRange([addOutput, removeOutput]); io.Controls.Add(outputs); io.Controls.Add(ioTools); propertyTabs.TabPages.AddRange([props, io]); sidebar.Panel2.Controls.Add(propertyTabs); workspace.Panel2.Controls.Add(sidebar);
