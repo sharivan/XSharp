@@ -26,6 +26,13 @@ internal static class Program
             DevTileLibrary.Build(args[1], args[2]);
             return;
         }
+        if (args.FirstOrDefault() == "--self-test-load")
+        {
+            string log = args[2];
+            try { File.WriteAllText(log, LevelEditorForm.RunProjectLoadSmoke(args[1])); }
+            catch (Exception error) { File.WriteAllText(log, error.ToString()); Environment.ExitCode = 1; }
+            return;
+        }
         if (args.FirstOrDefault() == "--self-test")
         {
             string log = args.ElementAtOrDefault(1) ?? Path.Combine(Path.GetTempPath(), "xsharp-editor-smoke.log");

@@ -35,6 +35,13 @@ public sealed class TilemapPreview
     {
         get;
     }
+    public static TilemapPreview Empty(string name) => new(name);
+    private TilemapPreview(string name)
+    {
+        Name = name; Entry = "tilemaps/" + name + ".json"; Maps = [];
+        TilesetEntry = ""; PaletteEntry = "";
+        Tileset = new() { ["tiles"] = new JsonArray() }; Palette = new() { ["colors"] = new JsonArray() };
+    }
     public TilemapPreview(IReadOnlyDictionary<string, byte[]> assets, string name)
     {
         (string Key, JsonObject Value) Find(string prefix, string wanted) => assets.Where(a => a.Key.StartsWith(prefix, StringComparison.OrdinalIgnoreCase))

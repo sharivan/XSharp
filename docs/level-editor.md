@@ -383,3 +383,26 @@ render device or audio device. This documentation integration is a future featur
 existing explicit `DescriptionAttribute` and editor descriptions remain available.
 
 Validation for this milestone is recorded in [the camera/Designer receipt](editor-camera-preview-validation.json).
+
+### Recoverable loading, property defaults and tile moves
+
+The Output pane below the viewport records recoverable project/asset/entity errors.
+Double-click an entity diagnostic to select its source. Loading and editing preserve
+invalid authored values; building remains strict. Missing assets remain declared,
+and Save As refuses to relocate an incomplete project. Invalid root geometry or
+unreadable source JSON still prevents opening.
+
+Properties show their effective authored/constructor defaults. Overrides that differ
+from those defaults appear in bold and Reset removes the override. Context-dependent
+values without a safe construction-time default are labeled accordingly.
+
+Map edit shortcuts apply only while the canvas has keyboard focus. Delete in an
+output row removes that output; Delete while editing text remains a text operation.
+Move follows Pan in the toolbar. Hold V for temporary Move, drag a tile selection,
+and release to commit one undo step; Escape cancels. Paste selects the pasted region
+and activates Move. Moves preserve terrain bindings and handle overlapping regions.
+
+Validation: 49 shared authoring tests passed; the full editor self-test passed,
+including diagnostics, default/reset/bold properties, focused shortcuts and Move.
+The reported X1/08 source opened read-only with 93 entities and a warning for the
+legacy `objectTile  ` spelling. Its source SHA256 remained unchanged.

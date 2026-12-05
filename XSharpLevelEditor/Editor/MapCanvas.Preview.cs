@@ -60,6 +60,7 @@ internal sealed partial class MapCanvas
         for (int y = System.Math.Max(0, top.Y / 16); y <= System.Math.Min(height - 1, bottom.Y / 16); y++)
             for (int x = System.Math.Max(0, top.X / 16); x <= System.Math.Min(width - 1, bottom.X / 16); x++)
             {
+                if (HideMovingCell(layer, x, y)) continue;
                 var image = Images.Get(layer.Tilemap, layer.Cells[y * width + x]);
                 if (image == null) continue;
                 g.DrawImage(image, new Rectangle(x * 16, y * 16, 16, 16), 0, 0, 16, 16, GraphicsUnit.Pixel, attributes);

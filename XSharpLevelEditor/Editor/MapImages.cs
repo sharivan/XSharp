@@ -16,14 +16,26 @@ internal sealed class MapImages : IDisposable
     private readonly Dictionary<LevelResourceState, string?> resourceIndex = [];
     private string? currentSnapshot;
     internal string? PreviewWarning { get; private set; }
-    public MapImages(MapDocument document)
+    private readonly Action<ProjectDiagnostic>? report;
+    private readonly HashSet<string> reported = [];
+    private void Report(string source, Exception error) { if (reported.Add(source + error.Message)) report?.Invoke(new(DiagnosticSeverity.Error, source, error.Message)); }
+    public MapImages(MapDocument document, Action<ProjectDiagnostic>? report = null)
     {
-        this.document = document;
+        this.document = document; this.report = report;
         if (document.Assets.TryGetValue("resources/index.json", out var index))
-            foreach (var entry in JsonNode.Parse(index)!.AsArray())
-                resourceIndex[new((int)LevelSettingsEditor.Number(entry?["objectTile"]), (int)LevelSettingsEditor.Number(entry?["backgroundTile"]), (int)LevelSettingsEditor.Number(entry?["palette"]))] = entry?["path"]?.ToString();
-        foreach (string tilemap in document.Assets.Where(a => a.Key.StartsWith("tilemaps/")).Select(a => ProjectStorage.ReadJsonAsset(a.Value)["name"]!.ToString()).Distinct())
-            previews[tilemap] = new(document.Assets, tilemap);
+            try
+            {
+                foreach (var entry in JsonNode.Parse(System.Text.Encoding.UTF8.GetString(index).TrimStart('\uFEFF'))!.AsArray())
+                    resourceIndex[new((int)LevelSettingsEditor.Number(entry?["objectTile"]), (int)LevelSettingsEditor.Number(entry?["backgroundTile"]), (int)LevelSettingsEditor.Number(entry?["palette"]))] = entry?["path"]?.ToString();
+            }
+            catch (Exception error) when (report != null && ProjectDiagnostics.Recoverable(error)) { Report("resources/index.json", error); }
+        var names = new HashSet<string>(document.Project.Layers.Select(l => l.Tilemap));
+        foreach (var asset in document.Assets.Where(a => a.Key.StartsWith("tilemaps/")))
+            try { names.Add(ProjectStorage.ReadJsonAsset(asset.Value)["name"]!.ToString()); }
+            catch (Exception error) when (report != null && ProjectDiagnostics.Recoverable(error)) { Report(asset.Key, error); }
+        foreach (string name in names)
+            try { previews[name] = new(document.Assets, name); }
+            catch (Exception error) when (report != null && ProjectDiagnostics.Recoverable(error)) { Report(name, error); previews[name] = TilemapPreview.Empty(name); }
     }
     internal void SelectResources(LevelResourceState? state)
     {
@@ -50,7 +62,9 @@ internal sealed class MapImages : IDisposable
             { PreviewWarning = "Cannot preview resource snapshot: " + e.Message; return; }
         }
         var next = new Dictionary<string, TilemapPreview>();
-        foreach (string name in previews.Keys) next[name] = new(assets, name);
+        foreach (string name in previews.Keys)
+            try { next[name] = new(assets, name); }
+            catch (Exception error) when (report != null && ProjectDiagnostics.Recoverable(error)) { Report(name, error); next[name] = TilemapPreview.Empty(name); }
         foreach (var image in images.Values) image.Dispose(); images.Clear();
         previews.Clear(); foreach (var pair in next) previews.Add(pair.Key, pair.Value);
         currentSnapshot = snapshot;
@@ -58,7 +72,10 @@ internal sealed class MapImages : IDisposable
     public IEnumerable<string> Names => previews.Keys.OrderBy(k => k);
     public TilemapPreview Preview(string name)
     {
-        return previews[name];
+        if (previews.TryGetValue(name, out var preview)) return preview;
+        if (report == null) throw new KeyNotFoundException("Missing tilemap: " + name);
+        Report(name, new InvalidDataException("Tilemap is unavailable."));
+        return previews[name] = TilemapPreview.Empty(name);
     }
 
     public Bitmap? Get(string tilemap, int id)
@@ -68,11 +85,15 @@ internal sealed class MapImages : IDisposable
             return null;
         if (!images.TryGetValue((tilemap, id), out var bitmap))
         {
+            uint[] pixels;
+            try { pixels = preview.Pixels(id); }
+            catch (Exception error) when (report != null && ProjectDiagnostics.Recoverable(error))
+            { Report(tilemap + " / map " + id, error); pixels = new uint[256]; }
             bitmap = new(16, 16, PixelFormat.Format32bppArgb);
             var data = bitmap.LockBits(new(0, 0, 16, 16), ImageLockMode.WriteOnly, bitmap.PixelFormat);
             try
             {
-                Marshal.Copy(preview.Pixels(id).Select(p => unchecked((int) p)).ToArray(), 0, data.Scan0, 256);
+                Marshal.Copy(pixels.Select(p => unchecked((int) p)).ToArray(), 0, data.Scan0, 256);
             }
             finally { bitmap.UnlockBits(data); }
             images.Add((tilemap, id), bitmap);

@@ -105,10 +105,10 @@ public sealed class CameraPreview
             {
                 string key = forward ? "forward" : "backward";
                 int value = (int)LevelSettingsEditor.Number(hit.Entity.Properties[key]);
-                Resources = hit.Entity.Properties["prop"]?.ToString() switch
+                Resources = hit.Entity.Properties["prop"]?.ToString().Trim().ToLowerInvariant() switch
                 {
-                    "objectTile" => Resources with { ObjectTile = value },
-                    "backgroundTile" => Resources with { BackgroundTile = value },
+                    "objecttile" or "object_tile" => Resources with { ObjectTile = value },
+                    "backgroundtile" or "background_tile" => Resources with { BackgroundTile = value },
                     "palette" => Resources with { Palette = value },
                     _ => Resources
                 };

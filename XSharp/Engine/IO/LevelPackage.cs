@@ -39,6 +39,31 @@ public sealed class LevelPackage
         _ = new JsonLevelLoader(this);
     }
 
+    /// <summary>Checks authored entities independently for editing diagnostics. No prepared action is executed.</summary>
+    public IReadOnlyList<(Guid? EntityId, string ClassName, string Message)> InspectEntities()
+    {
+        var diagnostics = new List<(Guid?, string, string)>();
+        if (!Entries.TryGetValue("entities/entities.json", out var entities)) return diagnostics;
+        foreach (var entity in entities.EnumerateArray())
+        {
+            Guid? id = entity.TryGetProperty("EditorId", out var value) && Guid.TryParse(value.GetString(), out var parsed) ? parsed : null;
+            string name = entity.TryGetProperty("EditorClassName", out value) ? value.GetString() : entity.GetProperty("ClassName").GetString();
+            try
+            {
+                var subset = Entries.ToDictionary(p => p.Key, p => p.Value, StringComparer.Ordinal);
+                subset["entities/entities.json"] = JsonSerializer.SerializeToElement(new[] { entity });
+                var isolated = new LevelPackage(subset, snapshots, ScriptSources.ToDictionary(p => p.Key, p => p.Value),
+                    DialogueSources.ToDictionary(p => p.Key, p => p.Value), DialogueImages.ToDictionary(p => p.Key, p => p.Value));
+                _ = LevelEntityLoader.Prepare(isolated);
+            }
+            catch (Exception error) when (error is System.IO.InvalidDataException or System.IO.IOException or JsonException or ArgumentException or InvalidOperationException or KeyNotFoundException or FormatException or OverflowException)
+            { diagnostics.Add((id, name, error.Message)); }
+        }
+        return diagnostics;
+    }
+
+    public static void ValidateMusicDefinition(JsonElement definition) => _ = LevelSoundDefinition.Read(definition);
+
     public LevelPackage ForResources(LevelResourceState state)
     {
         if (state == DefaultResources)

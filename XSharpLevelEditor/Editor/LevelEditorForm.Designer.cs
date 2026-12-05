@@ -16,6 +16,13 @@ namespace XSharp.Editor
         #region Windows Form Designer generated code
         private void InitializeComponent()
         {
+            editorViewSplit = new SplitContainer();
+            outputTabs = new TabControl();
+            diagnosticTab = new TabPage();
+            diagnosticGrid = new DataGridView();
+            severityColumn = new DataGridViewTextBoxColumn();
+            sourceColumn = new DataGridViewTextBoxColumn();
+            messageColumn = new DataGridViewTextBoxColumn();
             menu = new MenuStrip();
             fileMenu = new ToolStripMenuItem();
             newProjectItem = new ToolStripMenuItem();
@@ -62,6 +69,7 @@ namespace XSharp.Editor
             tools = new ToolStrip();
             toolSelect = new ToolStripButton();
             toolPan = new ToolStripButton();
+            toolMove = new ToolStripButton();
             toolPencil = new ToolStripButton();
             toolErase = new ToolStripButton();
             toolLine = new ToolStripButton();
@@ -472,7 +480,7 @@ namespace XSharp.Editor
             //
             // tools
             //
-            tools.Items.AddRange(new ToolStripItem[] { toolSelect, toolPan, toolPencil, toolErase, toolLine, toolRectangle, toolFill, toolTerrain, toolEntity, toolSpawn, toolCameraBounds, toolCheckpointSpawn, toolCheckpointCamera, toolCameraPreview, toolSeparator, zoomOut, zoomIn, cameraLabel, cameraSize });
+            tools.Items.AddRange(new ToolStripItem[] { toolSelect, toolPan, toolMove, toolPencil, toolErase, toolLine, toolRectangle, toolFill, toolTerrain, toolEntity, toolSpawn, toolCameraBounds, toolCheckpointSpawn, toolCheckpointCamera, toolCameraPreview, toolSeparator, zoomOut, zoomIn, cameraLabel, cameraSize });
             tools.Location = new Point(0, 24);
             tools.Name = "tools";
             tools.Size = new Size(1440, 25);
@@ -489,6 +497,9 @@ namespace XSharp.Editor
             //
             // toolPan
             //
+            toolMove.Name = "toolMove";
+            toolMove.Text = "Move";
+            toolMove.ToolTipText = "Move a tile selection, or hold V temporarily.";
             toolPan.Name = "toolPan";
             toolPan.Size = new Size(31, 22);
             toolPan.Text = "Pan";
@@ -661,7 +672,7 @@ namespace XSharp.Editor
             //
             // center.Panel2
             //
-            center.Panel2.Controls.Add(viewportTabs);
+            center.Panel2.Controls.Add(editorViewSplit);
             center.Size = new Size(1040, 829);
             center.SplitterDistance = 240;
             center.TabIndex = 0;
@@ -1248,6 +1259,43 @@ namespace XSharp.Editor
             //
             // LevelEditorForm
             //
+            ((System.ComponentModel.ISupportInitialize)editorViewSplit).BeginInit();
+            editorViewSplit.SuspendLayout();
+            ((System.ComponentModel.ISupportInitialize)diagnosticGrid).BeginInit();
+            editorViewSplit.Dock = DockStyle.Fill;
+            editorViewSplit.Orientation = Orientation.Horizontal;
+            editorViewSplit.Size = new Size(796, 829);
+            editorViewSplit.FixedPanel = FixedPanel.Panel2;
+            editorViewSplit.SplitterDistance = 650;
+            editorViewSplit.Panel2MinSize = 80;
+            editorViewSplit.Name = "editorViewSplit";
+            editorViewSplit.Panel1.Controls.Add(viewportTabs);
+            editorViewSplit.Panel2.Controls.Add(outputTabs);
+            outputTabs.Dock = DockStyle.Fill;
+            outputTabs.Name = "outputTabs";
+            outputTabs.Controls.Add(diagnosticTab);
+            outputTabs.SelectedIndex = 0;
+            diagnosticTab.Text = "Output";
+            diagnosticTab.Name = "diagnosticTab";
+            diagnosticTab.Controls.Add(diagnosticGrid);
+            diagnosticGrid.Dock = DockStyle.Fill;
+            diagnosticGrid.Name = "diagnosticGrid";
+            diagnosticGrid.ReadOnly = true;
+            diagnosticGrid.AllowUserToAddRows = false;
+            diagnosticGrid.AllowUserToDeleteRows = false;
+            diagnosticGrid.RowHeadersVisible = false;
+            diagnosticGrid.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
+            diagnosticGrid.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
+            diagnosticGrid.Columns.AddRange(new DataGridViewColumn[] { severityColumn, sourceColumn, messageColumn });
+            severityColumn.HeaderText = "Severity";
+            severityColumn.FillWeight = 15F;
+            sourceColumn.HeaderText = "Source / entity";
+            sourceColumn.FillWeight = 25F;
+            messageColumn.HeaderText = "Message";
+            messageColumn.FillWeight = 60F;
+            ((System.ComponentModel.ISupportInitialize)diagnosticGrid).EndInit();
+            ((System.ComponentModel.ISupportInitialize)editorViewSplit).EndInit();
+            editorViewSplit.ResumeLayout(false);
             AutoScaleDimensions = new SizeF(7F, 15F);
             AutoScaleMode = AutoScaleMode.Font;
             ClientSize = new Size(1440, 900);
@@ -1310,6 +1358,13 @@ namespace XSharp.Editor
         private System.Windows.Forms.SplitContainer workspace;
         private System.Windows.Forms.SplitContainer center;
         private System.Windows.Forms.SplitContainer sidebar;
+        private System.Windows.Forms.SplitContainer editorViewSplit;
+        private System.Windows.Forms.TabControl outputTabs;
+        private System.Windows.Forms.TabPage diagnosticTab;
+        private System.Windows.Forms.DataGridView diagnosticGrid;
+        private System.Windows.Forms.DataGridViewTextBoxColumn severityColumn;
+        private System.Windows.Forms.DataGridViewTextBoxColumn sourceColumn;
+        private System.Windows.Forms.DataGridViewTextBoxColumn messageColumn;
         private System.Windows.Forms.TabControl viewportTabs;
         private System.Windows.Forms.TabPage foregroundView;
         private System.Windows.Forms.TabPage backgroundView;
@@ -1397,6 +1452,7 @@ namespace XSharp.Editor
         private System.Windows.Forms.ToolStripMenuItem centerSpawnItem;
         private System.Windows.Forms.ToolStripButton toolSelect;
         private System.Windows.Forms.ToolStripButton toolPan;
+        private System.Windows.Forms.ToolStripButton toolMove;
         private System.Windows.Forms.ToolStripButton toolPencil;
         private System.Windows.Forms.ToolStripButton toolErase;
         private System.Windows.Forms.ToolStripButton toolLine;

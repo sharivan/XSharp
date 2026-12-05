@@ -281,12 +281,12 @@ internal static class LevelEntityLoader
             else if (name == "trigger_change_dynamic_property")
             {
                 var position = JsonLevelLoader.Position(properties.GetProperty("origin"));
-                var prop = properties.GetProperty("prop").GetString() switch
+                var prop = properties.GetProperty("prop").GetString()?.Trim().ToLowerInvariant() switch
                 {
-                    "objectTile" => Entities.Triggers.DynamicProperty.OBJECT_TILE,
-                    "backgroundTile" => Entities.Triggers.DynamicProperty.BACKGROUND_TILE,
+                    "objecttile" or "object_tile" => Entities.Triggers.DynamicProperty.OBJECT_TILE,
+                    "backgroundtile" or "background_tile" => Entities.Triggers.DynamicProperty.BACKGROUND_TILE,
                     "palette" => Entities.Triggers.DynamicProperty.PALETTE,
-                    _ => throw new InvalidDataException("Unknown dynamic level property.")
+                    _ => throw new InvalidDataException($"Unknown dynamic level property '{properties.GetProperty("prop").GetString()}'. Expected objectTile, backgroundTile or palette.")
                 };
                 var orientation = Enum.Parse<Entities.Triggers.SplitterTriggerOrientation>(properties.GetProperty("orientation").GetString(), true);
                 int forward = properties.GetProperty("forward").GetInt32(), backward = properties.GetProperty("backward").GetInt32();

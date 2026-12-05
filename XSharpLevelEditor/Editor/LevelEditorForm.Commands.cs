@@ -7,6 +7,10 @@ public partial class LevelEditorForm
     private void Command(Control item, Action action) => item.Click += (_, _) => Safe(action);
     private void InitializeEditorCommands()
     {
+        foreach (var item in new[] { undoItem, redoItem, copyItem, pasteItem, cutItem, duplicateItem, deleteItem })
+        { item.ShortcutKeyDisplayString = new KeysConverter().ConvertToString(item.ShortcutKeys); item.ShortcutKeys = Keys.None; }
+        outputs.AllowUserToDeleteRows = false;
+        outputs.KeyDown += OutputKeyDown;
 
         Command(newProjectItem, () => NewProject());
         Command(openProjectItem, () => OpenProject());
@@ -81,6 +85,7 @@ public partial class LevelEditorForm
         outputs.DataError += (_, e) => { state.Text = e.Exception?.Message ?? "Invalid output value"; e.ThrowException = false; };
         outputMaxFireCountColumn.ToolTipText = "Blank = use Once; -1 = unlimited; positive = maximum firings per source entity.";
         outputOverrideParameterColumn.ToolTipText = "Checked: always send the parameter, even if empty.";
+        diagnosticGrid.CellDoubleClick += DiagnosticSelected;
         FormClosing += EditorClosing;
     }
     private void SetPreviewCameraSize() => Safe(() =>

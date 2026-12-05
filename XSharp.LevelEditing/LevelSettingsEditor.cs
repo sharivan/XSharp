@@ -52,7 +52,9 @@ public static class LevelSettingsEditor
         var after = Copy();
         change(after);
         Validate(after);
-        ProjectCompiler.Compile(after, document.Assets);
+        after.Validate(); // Editing must allow repairing one issue while unrelated runtime diagnostics remain.
+        if (!JsonNode.DeepEquals(before.Metadata["music"], after.Metadata["music"]) && after.Metadata["music"] is { } music)
+            XSharp.Engine.IO.LevelPackage.ValidateMusicDefinition(System.Text.Json.JsonSerializer.SerializeToElement(music));
         if (before.Name == after.Name && JsonNode.DeepEquals(before.Metadata, after.Metadata) && JsonNode.DeepEquals(before.Checkpoints, after.Checkpoints)
             && System.Text.Json.JsonSerializer.Serialize(before.Entities) == System.Text.Json.JsonSerializer.Serialize(after.Entities))
             return;

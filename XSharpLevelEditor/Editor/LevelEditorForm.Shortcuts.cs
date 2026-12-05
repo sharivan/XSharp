@@ -1,0 +1,32 @@
+namespace XSharp.Editor;
+
+public partial class LevelEditorForm
+{
+    protected override bool ProcessCmdKey(ref Message msg, Keys keyData)
+    {
+        if (DispatchCanvasShortcut(keyData, canvas.ContainsFocus)) return true;
+        return base.ProcessCmdKey(ref msg, keyData);
+    }
+    internal bool DispatchCanvasShortcut(Keys keys, bool canvasFocused)
+    {
+        if (!canvasFocused) return false;
+        Action? action = keys switch
+        {
+            Keys.Delete => DeleteSelection,
+            Keys.Control | Keys.C => canvas.Copy,
+            Keys.Control | Keys.V => canvas.Paste,
+            Keys.Control | Keys.X => () => { canvas.Copy(); canvas.EraseSelection(); },
+            Keys.Control | Keys.D => DuplicateEntity,
+            Keys.Control | Keys.Z => () => document?.Undo(),
+            Keys.Control | Keys.Y => () => document?.Redo(),
+            _ => null
+        };
+        if (action == null) return false;
+        Safe(action); return true;
+    }
+    private void OutputKeyDown(object? sender, KeyEventArgs e)
+    {
+        if (e.KeyCode != Keys.Delete || outputs.IsCurrentCellInEditMode) return;
+        RemoveOutput(); e.Handled = e.SuppressKeyPress = true;
+    }
+}

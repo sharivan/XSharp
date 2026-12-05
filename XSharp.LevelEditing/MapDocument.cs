@@ -30,12 +30,12 @@ public sealed class MapDocument
     public bool CanRedo => redo.Count != 0;
     public string UndoName => undo.TryPeek(out var c) ? c.Name : "";
     public string RedoName => redo.TryPeek(out var c) ? c.Name : "";
-    public MapDocument(LevelProject project, string path)
+    public MapDocument(LevelProject project, string path, Action<ProjectDiagnostic>? report = null)
     {
         project.Validate();
         Project = project;
         FilePath = Path.GetFullPath(path);
-        Assets = ProjectStorage.ReadAssets(project, path);
+        Assets = ProjectStorage.ReadAssets(project, path, report);
         saved = revision;
     }
     public static MapDocument Open(string path)
@@ -50,6 +50,8 @@ public sealed class MapDocument
         if (path != FilePath)
         {
             string root = Path.GetDirectoryName(path)!, folder = Path.GetFileNameWithoutExtension(path) + ".assets";
+            if (Project.Assets.Any(asset => !Assets.ContainsKey(asset.Entry)))
+                throw new IOException("Repair missing asset references before using Save As. The original project can still be saved in place.");
             foreach (var asset in Project.Assets)
             {
                 string relative = folder + "/" + asset.Entry;
@@ -62,6 +64,7 @@ public sealed class MapDocument
         else
             foreach (var asset in Project.Assets)
             {
+                if (!Assets.ContainsKey(asset.Entry)) continue; // Preserve unresolved references without deleting or replacing them.
                 string target = ProjectStorage.AssetPath(FilePath, asset);
                 if (!File.Exists(target) || !File.ReadAllBytes(target).AsSpan().SequenceEqual(Assets[asset.Entry]))
                     ProjectStorage.AtomicWrite(target, s => s.Write(Assets[asset.Entry]));
@@ -313,6 +316,22 @@ public sealed class MapDocument
         for (int cy = 0; cy < stamp.Height; cy++)
             for (int cx = 0; cx < stamp.Width; cx++)
                 Paint(layer, x + cx, y + cy, stamp.Cells[cy * stamp.Width + cx]);
+        EndStroke();
+    }
+    /// <summary>Moves a rectangular cell snapshot and terrain bindings atomically, including overlapping destinations.</summary>
+    public void MoveTiles(string layerName, int x, int y, int width, int height, int destinationX, int destinationY)
+    {
+        var layer = Layer(layerName); var size = Size(layer);
+        if (layer.Locked) throw new InvalidOperationException("The selected layer is locked.");
+        if (width <= 0 || height <= 0 || x < 0 || y < 0 || destinationX < 0 || destinationY < 0 ||
+            (long)x + width > size.Width || (long)y + height > size.Height || (long)destinationX + width > size.Width || (long)destinationY + height > size.Height)
+            throw new ArgumentOutOfRangeException(nameof(destinationX), "The complete selection must fit inside the layer.");
+        if (x == destinationX && y == destinationY) return;
+        var snapshot = new (int Tile, Guid? Terrain)[width * height];
+        for (int row = 0; row < height; row++) for (int col = 0; col < width; col++) snapshot[row * width + col] = State(layer, (y + row) * size.Width + x + col);
+        BeginStroke("Move tiles");
+        for (int row = 0; row < height; row++) for (int col = 0; col < width; col++) Set(layer, x + col, y + row, -1, null);
+        for (int row = 0; row < height; row++) for (int col = 0; col < width; col++) { var cell = snapshot[row * width + col]; Set(layer, destinationX + col, destinationY + row, cell.Tile, cell.Terrain); }
         EndStroke();
     }
     public void AddEntity(ProjectEntity entity, EntityClassDefinition? definition = null)

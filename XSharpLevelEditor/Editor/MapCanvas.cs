@@ -5,7 +5,7 @@ namespace XSharp.Editor;
 
 internal enum MapTool
 {
-    Select, Pencil, Erase, Line, Rectangle, Fill, Terrain, Entity, Spawn, CameraBounds, CheckpointSpawn, CheckpointCamera, Pan, CameraPreview
+    Select, Pencil, Erase, Line, Rectangle, Fill, Terrain, Entity, Spawn, CameraBounds, CheckpointSpawn, CheckpointCamera, Pan, CameraPreview, Move
 }
 
 /// <summary>Visible-cell-only canvas. Document commands own all persisted changes and undo history.</summary>
@@ -136,6 +136,7 @@ internal sealed partial class MapCanvas : Control
         if (!IsBackground && PreviewCamera) DrawBackgroundPreview(g);
         if (Layer is { Visible: true } activeLayer) DrawLayer(g, activeLayer, top, bottom);
         var size = Layer == null ? (Document.Project.Width, Document.Project.Height) : Document.Size(Layer);
+        DrawTileMove(g);
         int pw = size.Item1 * 16, ph = size.Item2 * 16;
         using var border = new Pen(Color.LightSlateGray, 1 / Zoom);
         g.DrawRectangle(border, 0, 0, pw, ph);
@@ -234,6 +235,7 @@ internal sealed partial class MapCanvas : Control
             if (!IsBackground) { PreviewCamera = true; MovePreview(World(e.Location)); previewDragging = true; Capture = true; }
             return;
         }
+        if (e.Button == MouseButtons.Left && ActiveTool == MapTool.Move && BeginTileMove(e.Location, allowSelection: true)) return;
         if (e.Button == MouseButtons.Right)
         {
             if (Layer != null)
@@ -263,6 +265,7 @@ internal sealed partial class MapCanvas : Control
         {
             var world = World(e.Location);
             var hit = IsBackground || !ShowEntities ? null : Document.Project.Entities.LastOrDefault(t => EntityBounds(t, EntitySprites?.Get(t, Document.Project), (float) t.X, (float) t.Y).Contains(world));
+            if (hit == null && BeginTileMove(e.Location, allowSelection: false)) return;
             SelectedEntity = hit?.Id;
             EntitySelected?.Invoke(hit?.Id);
             if (hit != null)
@@ -300,6 +303,7 @@ internal sealed partial class MapCanvas : Control
         base.OnMouseMove(e);
         var cell = Cell(e.Location);
         PositionChanged?.Invoke(World(e.Location));
+        if (UpdateTileMove(e.Location)) return;
         if (previewDragging) { MovePreview(World(e.Location)); return; }
         if (MoveCameraEdit(e.Location))
             return;
@@ -329,6 +333,7 @@ internal sealed partial class MapCanvas : Control
     protected override void OnMouseUp(MouseEventArgs e)
     {
         base.OnMouseUp(e);
+        if (EndTileMove()) return;
         previewDragging = false;
         if (EndCameraEdit())
             return;
@@ -384,8 +389,15 @@ internal sealed partial class MapCanvas : Control
     }
     public void Paste()
     {
-        if (Document != null && Layer != null && ClipboardStamp != null)
-            TryEdit(() => Document.Paste(Layer.Name, last.X, last.Y, ClipboardStamp));
+        if (Document == null || Layer == null || ClipboardStamp == null) return;
+        var size = Document.Size(Layer);
+        var region = Rectangle.Intersect(new(last.X, last.Y, ClipboardStamp.Width, ClipboardStamp.Height), new(0, 0, size.Width, size.Height));
+        if (region.IsEmpty) return;
+        TryEdit(() => {
+            Document.Paste(Layer.Name, last.X, last.Y, ClipboardStamp);
+            Selection = region; SelectedEntity = null; EntitySelected?.Invoke(null);
+            Tool = MapTool.Move;
+        });
         Invalidate();
     }
     public void EraseSelection()

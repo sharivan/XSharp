@@ -33,17 +33,22 @@ public static class ProjectStorage
         return Path.GetFullPath(Path.Combine(Path.GetDirectoryName(Path.GetFullPath(projectFile))!, asset.File));
     }
 
-    public static Dictionary<string, byte[]> ReadAssets(LevelProject project, string projectFile)
+    public static Dictionary<string, byte[]> ReadAssets(LevelProject project, string projectFile, Action<ProjectDiagnostic>? report = null)
     {
         var result = new Dictionary<string, byte[]>(StringComparer.Ordinal);
         long size = 0;
         foreach (var asset in project.Assets)
         {
+            try
+            {
             string path = AssetPath(projectFile, asset);
             long length = new FileInfo(path).Length;
             if (length > 64 * 1024 * 1024 || (size += length) > 256 * 1024 * 1024)
                 throw new InvalidDataException("Project assets exceed runtime package limits.");
             result.Add(asset.Entry, File.ReadAllBytes(path));
+            }
+            catch (Exception error) when (report != null && ProjectDiagnostics.Recoverable(error))
+            { report(new(DiagnosticSeverity.Error, asset.Entry, error.Message)); }
         }
         return result;
     }

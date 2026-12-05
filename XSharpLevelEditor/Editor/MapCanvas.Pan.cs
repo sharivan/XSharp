@@ -3,13 +3,13 @@ namespace XSharp.Editor;
 internal sealed partial class MapCanvas
 {
     private MapTool selectedTool = MapTool.Select;
-    private bool temporaryPan;
-    internal MapTool ActiveTool => temporaryPan || panning ? MapTool.Pan : selectedTool;
+    private bool temporaryPan, temporaryMove;
+    internal MapTool ActiveTool => temporaryPan || panning ? MapTool.Pan : temporaryMove || movingTiles ? MapTool.Move : selectedTool;
     internal event Action? ActiveToolChanged;
 
     private void UpdateToolPresentation()
     {
-        Cursor = ActiveTool == MapTool.Pan ? Cursors.Hand : Cursors.Default;
+        Cursor = ActiveTool == MapTool.Pan ? Cursors.Hand : ActiveTool == MapTool.Move ? Cursors.SizeAll : Cursors.Default;
         ActiveToolChanged?.Invoke();
     }
 
@@ -17,6 +17,7 @@ internal sealed partial class MapCanvas
     {
         // Keep already-painted cells in their existing undoable stroke; abandon
         // uncommitted line/entity/camera previews. A pan must never paint cells.
+        movingTiles = selectingForMove = false; moveStamp = null;
         previewDragging = false;
         cameraDrag = null;
         Document?.EndStroke();
@@ -36,7 +37,7 @@ internal sealed partial class MapCanvas
     }
 
     protected override bool IsInputKey(Keys keyData)
-        => (keyData & Keys.KeyCode) == Keys.Space || base.IsInputKey(keyData);
+        => (keyData & Keys.KeyCode) is Keys.Space or Keys.V || base.IsInputKey(keyData);
 
     protected override void OnKeyDown(KeyEventArgs e)
     {
@@ -52,6 +53,11 @@ internal sealed partial class MapCanvas
             }
             e.Handled = e.SuppressKeyPress = true;
         }
+        if (e.KeyCode == Keys.V && e.Modifiers == Keys.None)
+        {
+            if (!temporaryMove) { CancelPointerGesture(); temporaryMove = true; UpdateToolPresentation(); }
+            e.Handled = e.SuppressKeyPress = true;
+        }
         base.OnKeyDown(e);
     }
 
@@ -62,12 +68,20 @@ internal sealed partial class MapCanvas
             ReleaseTemporaryPan();
             e.Handled = e.SuppressKeyPress = true;
         }
+        if (e.KeyCode == Keys.V && temporaryMove) { ReleaseTemporaryMove(); e.Handled = e.SuppressKeyPress = true; }
         base.OnKeyUp(e);
     }
 
+    internal void ReleaseTemporaryMove()
+    {
+        if (!temporaryMove) return; temporaryMove = false;
+        if (movingTiles || selectingForMove) CancelPointerGesture();
+        UpdateToolPresentation();
+    }
     protected override void OnLostFocus(EventArgs e)
     {
-        ReleaseTemporaryPan();
+        ReleaseTemporaryPan(); ReleaseTemporaryMove();
+        if (movingTiles || selectingForMove) CancelPointerGesture();
         if (panning) CancelPointerGesture();
         base.OnLostFocus(e);
     }

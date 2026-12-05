@@ -39,6 +39,8 @@ public partial class LevelEditorForm
         }
         foreach (var asset in document.Assets.Where(a => a.Key.EndsWith(TileDefinitions.Extension, StringComparison.OrdinalIgnoreCase)).OrderBy(a => a.Key))
         {
+            try
+            {
             var definitions = TileDefinitions.Read(asset.Value);
             if (definitions.Tilemap != canvas.Layer.Tilemap)
                 continue;
@@ -51,6 +53,8 @@ public partial class LevelEditorForm
             }
             foreach (var name in definitions.Names)
                 tileNames[name.Key] = name.Value;
+            }
+            catch (Exception error) when (ProjectDiagnostics.Recoverable(error)) { ReportDiagnostic(new(DiagnosticSeverity.Error, asset.Key, error.Message)); }
         }
         bool before = updating;
         updating = true;
@@ -153,7 +157,7 @@ public partial class LevelEditorForm
         string entry = "authoring/tiles/" + Guid.NewGuid().ToString("N") + TileDefinitions.Extension;
         next[entry] = definition.Bytes();
         proposed[entry] = next[entry];
-        ProjectCompiler.Compile(document.Project, proposed);
+        // The selected library is checked above; unrelated runtime diagnostics must not block repairing it.
         var files = next.Keys.Select(key => new ProjectAsset { Entry = key, File = Path.GetFileNameWithoutExtension(document.FilePath) + ".assets/" + key }).ToArray();
         document.Edit("Import tile definitions", () => { foreach (var file in files) { document.Project.Assets.Remove(file); document.Assets.Remove(file.Entry); } RebuildImages(); },
             () => { foreach (var file in files) { document.Project.Assets.Add(file); document.Assets[file.Entry] = next[file.Entry]; } RebuildImages(); });

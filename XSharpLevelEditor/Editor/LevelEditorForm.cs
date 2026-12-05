@@ -49,7 +49,7 @@ public partial class LevelEditorForm : Form
         canvas.SetSpawn += SetSpawn;
         canvas.EditError += ShowError;
         canvas.ActiveToolChanged += UpdateToolPresentation;
-        Deactivate += (_, _) => canvas.ReleaseTemporaryPan();
+        Deactivate += (_, _) => { canvas.ReleaseTemporaryPan(); canvas.ReleaseTemporaryMove(); };
         canvas.PositionChanged += UpdatePositionPresentation;
         canvas.PreviewChanged += () => { palette.Invalidate(); state.Text = images?.PreviewWarning ?? $"Preview: objectTile={canvas.Preview.Resources.ObjectTile}, backgroundTile={canvas.Preview.Resources.BackgroundTile}, palette={canvas.Preview.Resources.Palette}"; };
         Shown += (_, _) => Safe(() => { catalog = EditorCatalog.Load(); FilterCatalog(); if (initialPath != null) LoadProject(initialPath); else state.Text = "New (Ctrl+N), open (Ctrl+O), or import a runtime level."; });
@@ -71,7 +71,7 @@ public partial class LevelEditorForm : Form
     private void ShowError(Exception error)
     {
         state.Text = error.Message;
-        MessageBox.Show(this, error.Message, "Level editor", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+        ReportDiagnostic(new(DiagnosticSeverity.Error, "Editor", error.Message));
     }
     private bool ConfirmClose()
     {
@@ -117,9 +117,12 @@ public partial class LevelEditorForm : Form
     {
         var project = ProjectStorage.Load(path);
         EditorCatalog.ResolveImportedClasses(project, catalog);
-        var next = new MapDocument(project, path);
-        ProjectCompiler.Compile(next.Project, next.Assets);
-        var nextImages = new MapImages(next);
+        var loadDiagnostics = new List<ProjectDiagnostic>();
+        var next = new MapDocument(project, path, loadDiagnostics.Add);
+        var nextImages = new MapImages(next, loadDiagnostics.Add);
+        reportedDiagnostics.Clear(); diagnosticGrid.Rows.Clear(); diagnosticTab.Text = "Output";
+        ReportDiagnostic(new(DiagnosticSeverity.Info, path, "Opening project."));
+        foreach (var diagnostic in loadDiagnostics) ReportDiagnostic(diagnostic);
         images?.Dispose();
         if (document != null)
             document.Changed -= DocumentChanged;
@@ -144,6 +147,8 @@ public partial class LevelEditorForm : Form
         var camera = document.Project.Metadata["camera"];
         canvas.ViewAt(LevelSettingsEditor.Number(camera?["x"]), LevelSettingsEditor.Number(camera?["y"]));
         RecordRecentProject();
+        InspectProject();
+        ReportDiagnostic(new(DiagnosticSeverity.Info, path, $"Loaded {project.Layers.Count} layers and {project.Entities.Count} entities. Double-click an entity diagnostic to select it."));
     }
     private bool SaveProject(bool saveAs)
     {
@@ -176,7 +181,13 @@ public partial class LevelEditorForm : Form
     }
     private void ValidateProject()
     {
-        Safe(() => { if (document == null) return; ProjectCompiler.Compile(document.Project, document.Assets); state.Text = "Production runtime preflight passed."; });
+        Safe(() => {
+            if (document == null) return;
+            InspectProject();
+            ProjectCompiler.Compile(document.Project, document.Assets);
+            state.Text = "Production runtime preflight passed.";
+            ReportDiagnostic(new(DiagnosticSeverity.Info, "Build", state.Text));
+        });
     }
 
     private void RunProject()
@@ -314,6 +325,7 @@ public partial class LevelEditorForm : Form
         {
             MapTool.Entity => "Choose a catalog entry, then click the map to place it.",
             MapTool.CameraBounds => "Drag handles to resize, inside to move, outside to draw. Ctrl: 1 pixel. Esc: cancel.",
+            MapTool.Move => "Drag a tile selection to move it. Hold V temporarily. Esc cancels; release the mouse to commit one undo step.",
             MapTool.CameraPreview => "Drag a virtual target in Foreground to preview camera locks and dynamic property crossings. Reset to restart from the selected checkpoint.",
             MapTool.CheckpointSpawn => "Click to place the selected checkpoint's spawn.",
             MapTool.CheckpointCamera => "Click to place the selected checkpoint's initial camera.",
@@ -682,7 +694,7 @@ public partial class LevelEditorForm : Form
             var proposed = new Dictionary<string, byte[]>(document.Assets);
             foreach (var item in next)
                 proposed[item.Key] = item.Value;
-            ProjectCompiler.Compile(document.Project, proposed);
+            // Editing is incremental; unrelated runtime errors are reported in Output, not used to veto this asset repair.
             var before = next.Keys.ToDictionary(k => k, k => document.Assets[k]);
             void Apply(Dictionary<string, byte[]> assets)
             {
@@ -782,14 +794,17 @@ public partial class LevelEditorForm : Form
             return;
         }
         string raw = Encoding.UTF8.GetString(before).TrimStart('\uFEFF');
-        string text = entry.EndsWith(".json", StringComparison.OrdinalIgnoreCase) ? JsonNode.Parse(raw)!.ToJsonString(LevelProject.JsonOptions) : raw;
+        string text = raw;
+        if (entry.EndsWith(".json", StringComparison.OrdinalIgnoreCase))
+            try { text = JsonNode.Parse(raw)!.ToJsonString(LevelProject.JsonOptions); }
+            catch (System.Text.Json.JsonException) { /* Show malformed JSON as text so it can be repaired. */ }
         using var form = new TextAssetForm(entry, text, value => { if (entry.EndsWith(".json", StringComparison.OrdinalIgnoreCase)) JsonNode.Parse(value); });
         if (form.ShowDialog(this) == DialogResult.OK)
             Safe(() =>
         {
             byte[] next = Encoding.UTF8.GetBytes(form.SourceText);
             var proposed = new Dictionary<string, byte[]>(document.Assets) { [entry] = next };
-            ProjectCompiler.Compile(document.Project, proposed);
+            // Editing is incremental; unrelated runtime errors are reported in Output, not used to veto this asset repair.
             document.Edit("Edit " + entry, () => { document.Assets[entry] = before; RebuildImages(); }, () => { document.Assets[entry] = next; RebuildImages(); });
         });
     }
@@ -797,7 +812,7 @@ public partial class LevelEditorForm : Form
     {
         if (document == null)
             return;
-        var next = new MapImages(document);
+        var next = new MapImages(document, ReportDiagnostic);
         images?.Dispose();
         images = next;
         canvas.Images = images;

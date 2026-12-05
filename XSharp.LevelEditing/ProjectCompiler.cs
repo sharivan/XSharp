@@ -23,7 +23,7 @@ public static class ProjectCompiler
         var entries = Compile(project, ProjectStorage.ReadAssets(project, projectFile));
         ProjectStorage.AtomicWrite(outputFile, stream => WriteArchive(entries, stream));
     }
-    public static Dictionary<string, byte[]> Compile(LevelProject project, IReadOnlyDictionary<string, byte[]> assets)
+    public static Dictionary<string, byte[]> Compile(LevelProject project, IReadOnlyDictionary<string, byte[]> assets, bool validateForRuntime = true)
     {
         project.Validate();
         foreach (var file in assets.Where(a => a.Key.EndsWith(TileDefinitions.Extension, StringComparison.OrdinalIgnoreCase)))
@@ -130,7 +130,7 @@ public static class ProjectCompiler
         using var check = new MemoryStream();
         WriteArchive(entries, check);
         check.Position = 0;
-        LevelPackage.Read(check).ValidateForRuntime();
+        if (validateForRuntime) LevelPackage.Read(check).ValidateForRuntime();
         return entries;
     }
     public static void WriteArchive(IReadOnlyDictionary<string, byte[]> entries, Stream stream)

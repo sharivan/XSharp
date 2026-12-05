@@ -14,7 +14,17 @@ internal sealed class EntityInspector(MapDocument document, Guid id, EntityClass
 {
     private readonly MapDocument document = document;
     private readonly Guid id = id;
+    private bool TryDefault(string name, PropertyInfo? property, out JsonNode? value)
+    {
+        var definition = document.Project.EntityClasses.FirstOrDefault(c => c.Name == Entity.ClassName);
+        var authored = definition?.Defaults.FirstOrDefault(p => p.Key.Equals(name, StringComparison.OrdinalIgnoreCase));
+        if (authored.HasValue && authored.Value.Key != null) { value = authored.Value.Value?.DeepClone(); return true; }
+        if (name == "targetname") { value = JsonValue.Create(""); return true; }
+        return EntityDefaultValues.TryGet(schema, property, out value);
+    }
     private ProjectEntity Entity => document.Project.Entities.Single(e => e.Id == id);
+    private string PropertyKey(PropertyInfo property) => Entity.ClassName == "trigger_change_dynamic_property" && property.Name == "Property"
+        ? "prop" : property.GetCustomAttribute<PropertyAttribute>()?.Name ?? property.Name;
     public override string GetClassName()
     {
         return Entity.ClassName;
@@ -55,7 +65,7 @@ internal sealed class EntityInspector(MapDocument document, Guid id, EntityClass
                 continue;
             if (property.Name == "UpsideDown" && definition?.KeyValues.Any(k => k.Name == "upside_down") == true)
                 continue;
-            string key = property.GetCustomAttribute<PropertyAttribute>()?.Name ?? property.Name;
+            string key = PropertyKey(property);
             if (definition?.KeyValues.Any(k => k.Name.Equals(key, StringComparison.OrdinalIgnoreCase)) == true)
                 continue;
             if (!key.Equals("origin", StringComparison.OrdinalIgnoreCase) && !key.Equals("targetname", StringComparison.OrdinalIgnoreCase)
@@ -64,11 +74,11 @@ internal sealed class EntityInspector(MapDocument document, Guid id, EntityClass
         }
         foreach (string key in existing.OrderBy(k => k))
         {
-            var property = schema?.Properties.FirstOrDefault(p => (p.GetCustomAttribute<PropertyAttribute>()?.Name ?? p.Name).Equals(key, StringComparison.OrdinalIgnoreCase));
+            var property = schema?.Properties.FirstOrDefault(p => PropertyKey(p).Equals(key, StringComparison.OrdinalIgnoreCase));
             Type? type = property?.PropertyType;
             bool present = Entity.Properties.Any(p => p.Key.Equals(key, StringComparison.OrdinalIgnoreCase));
             Type? choice = type == null ? null : Nullable.GetUnderlyingType(type) ?? type;
-            fields.Add(new Field(this, key, present ? "Configured properties" : "Engine defaults (unset)", choice != null && (choice.IsEnum || choice == typeof(bool)) ? choice : typeof(string), property: property));
+            fields.Add(new Field(this, key, "Properties", choice != null && (choice.IsEnum || choice == typeof(bool)) && (present || TryDefault(key, property, out _)) ? choice : typeof(string), property: property));
         }
         return new(fields.ToArray());
     }
@@ -96,14 +106,12 @@ internal sealed class EntityInspector(MapDocument document, Guid id, EntityClass
         public override Type PropertyType => key.Type == "bool" ? typeof(bool) : key.Type == "choice" ? typeof(string) : typeof(int);
         public override TypeConverter Converter => key.Type == "choice" ? new ChoiceConverter(key) : base.Converter;
         public override bool IsReadOnly => false;
-        public override bool CanResetValue(object component)
-        {
-            return true;
-        }
+        public override bool CanResetValue(object component) => ShouldSerializeValue(component) || owner.Entity.Properties.ContainsKey(key.Name);
 
         public override bool ShouldSerializeValue(object component)
         {
-            return false;
+            var baseline = new ProjectEntity { ClassName = owner.Entity.ClassName };
+            return !Equals(GetValue(component), EntityClassKeyValues.Value(baseline, definition, key));
         }
 
         public override object GetValue(object? component)
@@ -120,7 +128,10 @@ internal sealed class EntityInspector(MapDocument document, Guid id, EntityClass
         }
         public override void ResetValue(object component)
         {
-            owner.document.UpdateEntity(owner.id, e => e.Properties.Remove(key.Name));
+            owner.document.UpdateEntity(owner.id, e => {
+                e.Properties.Remove(key.Name);
+                if (e.RuntimeProperties.ContainsKey("subid")) e.RuntimeProperties["subid"] = ((int)LevelSettingsEditor.Number(e.RuntimeProperties["subid"]) & ~key.Mask) | ((int)LevelSettingsEditor.Number(definition.Defaults["subid"]) & key.Mask);
+            });
         }
     }
     private sealed class Field(EntityInspector owner, string name, string category, Type? type, bool readOnly = false, PropertyInfo? property = null)
@@ -140,12 +151,29 @@ internal sealed class EntityInspector(MapDocument document, Guid id, EntityClass
         public override bool IsReadOnly => readOnly;
         public override bool CanResetValue(object component)
         {
-            return !readOnly && name is not "X" and not "Y";
+            return !readOnly && name is not "X" and not "Y" && owner.Entity.Properties.Any(p => p.Key.Equals(name, StringComparison.OrdinalIgnoreCase));
         }
 
         public override bool ShouldSerializeValue(object component)
         {
-            return false;
+            if (readOnly || name is "X" or "Y") return false;
+            var configured = owner.Entity.Properties.FirstOrDefault(p => p.Key.Equals(name, StringComparison.OrdinalIgnoreCase));
+            if (configured.Key == null) return false;
+            if (!owner.TryDefault(name, property, out var baseline)) return true;
+            return !Equals(Display(configured.Value), Display(baseline));
+        }
+        private object? Display(JsonNode? node)
+        {
+            if (node == null) return type == typeof(string) ? "" : null;
+            if (type == typeof(bool)) return node.ToString() switch { "1" => true, "0" => false, var text => bool.Parse(text) };
+            if (type == typeof(XSharp.Engine.Entities.Triggers.DynamicProperty))
+            {
+                string token = node.ToString().Trim().Replace("_", "");
+                string? match = Enum.GetNames(type).FirstOrDefault(n => n.Replace("_", "").Equals(token, StringComparison.OrdinalIgnoreCase));
+                return match == null ? node.ToString() : Enum.Parse(type, match);
+            }
+            if (type?.IsEnum == true) return Enum.Parse(type, node.ToString(), true);
+            return node is JsonValue value && value.TryGetValue<string>(out var textValue) ? textValue : node.ToJsonString();
         }
 
         public override object? GetValue(object? component)
@@ -159,14 +187,9 @@ internal sealed class EntityInspector(MapDocument document, Guid id, EntityClass
                 return entity.X;
             if (name == "Y")
                 return entity.Y;
-            var node = entity.Properties.FirstOrDefault(p => p.Key.Equals(name, StringComparison.OrdinalIgnoreCase)).Value;
-            if (node == null)
-                return type == typeof(string) ? "" : null;
-            if (type == typeof(bool))
-                return node.ToString() switch { "1" => true, "0" => false, var booleanText => bool.Parse(booleanText) };
-            if (type?.IsEnum == true)
-                return Enum.Parse(type, node.ToString(), true);
-            return node is JsonValue value && value.TryGetValue<string>(out var text) ? text : node.ToJsonString();
+            var configured = entity.Properties.FirstOrDefault(p => p.Key.Equals(name, StringComparison.OrdinalIgnoreCase));
+            if (configured.Key != null) return Display(configured.Value);
+            return owner.TryDefault(name, property, out var value) ? Display(value) : "<runtime default>";
         }
         public override void SetValue(object? component, object? value)
         {
