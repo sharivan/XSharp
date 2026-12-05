@@ -54,6 +54,36 @@ public class LevelReaderTests : IDisposable
         typeof(BaseEngine).GetField(name, BindingFlags.Instance | BindingFlags.NonPublic)!.SetValue(engine.Object, value);
     }
 
+    [Theory]
+    [InlineData("aboveActors")]
+    [InlineData("visible")]
+    [InlineData("downLayerVisible")]
+    [InlineData("upLayerVisible")]
+    public void InvalidLayerFlagsFailBeforeAllocatingGraphics(string flag)
+    {
+        var fixture = LevelPackageTests.Fixture(); fixture["layouts/layouts.json"][0]![flag] = "true";
+        using var stream = LevelPackageTests.Archive(fixture);
+        Assert.Throws<InvalidDataException>(() => new LevelReader().Load(stream)); Assert.Empty(textures);
+    }
+
+    [Fact]
+    public void AdditionalTileGridsOwnTheirGeometryGraphicsAndUnloadLifetime()
+    {
+        var fixture = LevelPackageTests.Fixture();
+        var layouts = fixture["layouts/layouts.json"].AsArray();
+        var extra = layouts[0]!.DeepClone(); extra["name"] = "Clouds"; extra["parentLayout"] = "ForegroundLayout"; extra["aboveActors"] = true; extra["downLayerVisible"] = false; extra["opacity"] = 0.5;
+        layouts.Add(extra);
+        using var stream = LevelPackageTests.Archive(fixture);
+        var loader = new JsonLevelLoader(LevelPackage.Read(stream)); loader.Apply(engine.Object);
+        var grid = Assert.Single(engine.Object.World.DecorativeLayers);
+        Assert.Equal("Clouds", grid.Name); Assert.True(grid.AboveActors); Assert.False(grid.Background); Assert.False(grid.DownLayerVisible);
+        Assert.NotNull(grid[0,0]); Assert.NotNull(grid.Tilemap); Assert.NotSame(grid.Tilemap,engine.Object.ForegroundTilemap);
+        Assert.Equal(0.5f, grid.FadingControl.FadingLevel.W);
+        var originalTexture = grid.Tilemap; loader.ApplyGraphics(engine.Object);
+        Assert.NotSame(originalTexture,grid.Tilemap); Assert.NotNull(engine.Object.ForegroundTilemap);
+        engine.Object.World.Clear(); Assert.Empty(engine.Object.World.DecorativeLayers); Assert.Null(grid.Tilemap);
+    }
+
     [Fact]
     public void SourceMapLookupAccountsForReservedTransparentAtlasSlotAndChecksTheSourceExtent()
     {

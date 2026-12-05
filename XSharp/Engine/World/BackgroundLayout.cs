@@ -1,4 +1,4 @@
-﻿using XSharp.Engine.Entities;
+using XSharp.Engine.Entities;
 using XSharp.Engine.Graphics;
 using XSharp.Graphics;
 using XSharp.Math.Fixed.Geometry;
@@ -22,8 +22,11 @@ public class BackgroundLayout : Layout
     {
     }
 
-    public void Render(int layer)
+    public void Render(int layer) => RenderGrid(this, layer);
+
+    internal static void RenderGrid(Layout grid, int layer)
     {
+        if (!grid.Visible || layer == 0 && !grid.DownLayerVisible || layer == 1 && !grid.UpLayerVisible || grid.Tilemap == null || grid.Palette == null) return;
         Checkpoint checkpoint = Engine.CurrentCheckpoint;
         if (checkpoint == null)
             return;
@@ -46,22 +49,22 @@ public class BackgroundLayout : Layout
             if (col < 0)
                 continue;
 
-            if ((checkpoint.Scroll & 0x10) == 0 && col >= SceneColCount)
+            if ((checkpoint.Scroll & 0x10) == 0 && col >= grid.SceneColCount)
                 continue;
 
-            int bkgCol = (checkpoint.Scroll & 0x10) != 0 ? col % 2 : col;
+            int bkgCol = (checkpoint.Scroll & 0x10) != 0 ? col % System.Math.Min(2, grid.SceneColCount) : col;
 
             for (int row = start.Row; row <= end.Row + 1; row++)
             {
-                if (row < 0 || row >= SceneRowCount)
+                if (row < 0 || row >= grid.SceneRowCount)
                     continue;
 
-                Scene scene = scenes[row, bkgCol];
+                Scene scene = grid[row, bkgCol];
                 if (scene != null)
                 {
                     Vector sceneLT = GetSceneLeftTop(row, col);
                     Box sceneBox = GetSceneBoundingBoxFromPos(sceneLT);
-                    scene.RenderLayer(layer, Tilemap, Palette, FadingControl, sceneBox + screenDelta);
+                    scene.RenderLayer(layer, grid.Tilemap, grid.Palette, grid.FadingControl, sceneBox + screenDelta);
                 }
             }
         }

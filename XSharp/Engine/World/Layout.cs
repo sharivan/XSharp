@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections;
 using System.Collections.Generic;
 
@@ -106,6 +106,10 @@ public abstract partial class Layout(int sceneRowCount, int sceneColCount) : IRe
         get;
         private set;
     } = new FadingControl();
+
+    public bool Visible { get; set; } = true;
+    public bool DownLayerVisible { get; set; } = true;
+    public bool UpLayerVisible { get; set; } = true;
 
     public abstract Palette Palette
     {

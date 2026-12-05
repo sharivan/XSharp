@@ -1,4 +1,4 @@
-﻿using XSharp.Engine.Graphics;
+using XSharp.Engine.Graphics;
 using XSharp.Graphics;
 using XSharp.Math.Fixed.Geometry;
 using static XSharp.Engine.Functions;
@@ -21,8 +21,11 @@ public class ForegroundLayout : Layout
     {
     }
 
-    public void Render(int layer)
+    public void Render(int layer) => RenderGrid(this, layer);
+
+    internal static void RenderGrid(Layout grid, int layer)
     {
+        if (!grid.Visible || layer == 0 && !grid.DownLayerVisible || layer == 1 && !grid.UpLayerVisible || grid.Tilemap == null || grid.Palette == null) return;
         var camera = Engine.Camera;
         if (camera == null)
             return;
@@ -35,20 +38,20 @@ public class ForegroundLayout : Layout
 
         for (int col = start.Col; col <= end.Col + 1; col++)
         {
-            if (col < 0 || col >= SceneColCount)
+            if (col < 0 || col >= grid.SceneColCount)
                 continue;
 
             for (int row = start.Row; row <= end.Row + 1; row++)
             {
-                if (row < 0 || row >= SceneRowCount)
+                if (row < 0 || row >= grid.SceneRowCount)
                     continue;
 
-                Scene scene = scenes[row, col];
+                Scene scene = grid[row, col];
                 if (scene != null)
                 {
                     var sceneLT = GetSceneLeftTop(row, col);
                     Box sceneBox = GetSceneBoundingBoxFromPos(sceneLT);
-                    scene.RenderLayer(layer, Tilemap, Palette, FadingControl, sceneBox);
+                    scene.RenderLayer(layer, grid.Tilemap, grid.Palette, grid.FadingControl, sceneBox);
                 }
             }
         }

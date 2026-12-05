@@ -274,6 +274,7 @@ public partial class LevelEditorForm : Form
         updating = false;
         RefreshTileCategories();
         RefreshSettingsTree();
+        RefreshLayerTree();
         RefreshSelection();
         canvas.Invalidate();
         palette.Invalidate();
@@ -337,6 +338,7 @@ public partial class LevelEditorForm : Form
         if (updating || document == null || layers.SelectedItem is not string name)
             return;
         canvas.SwitchLayer(document.Project.Layers.Single(l => l.Name == name));
+        RefreshLayerTree();
         SyncViewport();
         updating = true;
         visible.Checked = canvas.Layer.Visible;
@@ -396,7 +398,7 @@ public partial class LevelEditorForm : Form
             palette.Invalidate();
             state.Text = $"Selected map {canvas.Tile}: {tileNames.GetValueOrDefault(canvas.Tile, "unnamed")}";
             if (e.Clicks > 1)
-                EditSelectedMap();
+                BrowseResources();
         }
     }
     private CatalogItem? Definition(ProjectEntity entity)
@@ -408,7 +410,7 @@ public partial class LevelEditorForm : Form
     {
         canvas.SelectedEntity = id;
         if (id.HasValue && SettingsMode)
-            tabs.SelectedIndex = 1;
+            tabs.SelectedTab = entitiesTab;
         updating = true;
         entityList.SelectedItem = entityList.Items.Cast<EntityChoice>().FirstOrDefault(e => e.Id == id);
         updating = false;
@@ -680,30 +682,6 @@ public partial class LevelEditorForm : Form
             document.UpdateTerrain(form.Result);
             LayerChanged(this, EventArgs.Empty);
         }
-    }
-    private void EditSelectedMap()
-    {
-        if (document == null || canvas.Layer == null || images == null || canvas.Tile < 0)
-            return;
-        using var form = new ResourceEditorForm(document.Assets, canvas.Layer.Tilemap, canvas.Tile);
-        if (form.ShowDialog(this) != DialogResult.OK)
-            return;
-        Safe(() =>
-        {
-            var next = form.Result;
-            var proposed = new Dictionary<string, byte[]>(document.Assets);
-            foreach (var item in next)
-                proposed[item.Key] = item.Value;
-            // Editing is incremental; unrelated runtime errors are reported in Output, not used to veto this asset repair.
-            var before = next.Keys.ToDictionary(k => k, k => document.Assets[k]);
-            void Apply(Dictionary<string, byte[]> assets)
-            {
-                foreach (var item in assets)
-                    document.Assets[item.Key] = item.Value;
-                RebuildImages();
-            }
-            document.Edit("Edit tile resources", () => Apply(before), () => Apply(next));
-        });
     }
     private void ImportTilesheet()
     {

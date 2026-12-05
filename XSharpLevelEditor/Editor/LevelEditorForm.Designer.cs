@@ -138,6 +138,15 @@ namespace XSharp.Editor
             removeExtensionButton = new Button();
             propertyTabs = new TabControl();
             propertiesTab = new TabPage();
+            layerTab = new TabPage();
+            layerTree = new TreeView();
+            layerButtons = new FlowLayoutPanel();
+            addLayerButton = new Button();
+            removeLayerButton = new Button();
+            layerEarlierButton = new Button();
+            layerLaterButton = new Button();
+            layerAboveActors = new CheckBox();
+            browseResourcesItem = new ToolStripMenuItem();
             inspector = new PropertyGrid();
             outputsTab = new TabPage();
             outputs = new DataGridView();
@@ -837,7 +846,7 @@ namespace XSharp.Editor
             editTileButton.Name = "editTileButton";
             editTileButton.Size = new Size(234, 22);
             editTileButton.TabIndex = 10;
-            editTileButton.Text = "Edit selected tile / resources";
+            editTileButton.Text = "Browse / edit visual resources";
             //
             // viewportTabs
             //
@@ -896,6 +905,32 @@ namespace XSharp.Editor
             //
             // tabs
             //
+            layerTab.Text = "Layers";
+            layerTab.Name = "layerTab";
+            layerTree.Dock = DockStyle.Fill;
+            layerTree.CheckBoxes = true;
+            layerTree.LabelEdit = true;
+            layerTree.HideSelection = false;
+            layerButtons.Dock = DockStyle.Bottom;
+            layerButtons.Height = 65;
+            addLayerButton.Text = "Add layer";
+            removeLayerButton.Text = "Remove";
+            layerEarlierButton.Text = "Earlier";
+            layerLaterButton.Text = "Later";
+            layerAboveActors.Text = "Above actors";
+            layerAboveActors.AutoSize = true;
+            layerButtons.Controls.Add(addLayerButton);
+            layerButtons.Controls.Add(removeLayerButton);
+            layerButtons.Controls.Add(layerEarlierButton);
+            layerButtons.Controls.Add(layerLaterButton);
+            layerButtons.Controls.Add(layerAboveActors);
+            layerTab.Controls.Add(layerTree);
+            layerTab.Controls.Add(layerButtons);
+            tabs.Controls.Add(layerTab);
+            browseResourcesItem.Text = "Visual resources (palettes, tiles, blocks, scenes)...";
+            browseResourcesItem.Name = "browseResourcesItem";
+            browseResourcesItem.ShortcutKeys = Keys.Control | Keys.Shift | Keys.R;
+            levelMenu.DropDownItems.Add(browseResourcesItem);
             tabs.Controls.Add(catalogTab);
             tabs.Controls.Add(entitiesTab);
             tabs.Controls.Add(assetsTab);
@@ -1399,6 +1434,15 @@ namespace XSharp.Editor
         private System.Windows.Forms.FlowLayoutPanel settingsTools;
         private System.Windows.Forms.TabControl propertyTabs;
         private System.Windows.Forms.TabPage propertiesTab;
+        private System.Windows.Forms.TabPage layerTab;
+        private System.Windows.Forms.TreeView layerTree;
+        private System.Windows.Forms.FlowLayoutPanel layerButtons;
+        private System.Windows.Forms.Button addLayerButton;
+        private System.Windows.Forms.Button removeLayerButton;
+        private System.Windows.Forms.Button layerEarlierButton;
+        private System.Windows.Forms.Button layerLaterButton;
+        private System.Windows.Forms.CheckBox layerAboveActors;
+        private System.Windows.Forms.ToolStripMenuItem browseResourcesItem;
         private System.Windows.Forms.TabPage outputsTab;
         private System.Windows.Forms.FlowLayoutPanel outputTools;
         private System.Windows.Forms.Button addOutputButton;

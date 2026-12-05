@@ -406,3 +406,57 @@ Validation: 49 shared authoring tests passed; the full editor self-test passed,
 including diagnostics, default/reset/bold properties, focused shortcuts and Move.
 The reported X1/08 source opened read-only with 93 entities and a warning for the
 legacy `objectTile  ` spelling. Its source SHA256 remained unchanged.
+
+### Tile layers and visual resource browser
+
+The **Layers** tab exposes each foreground/background layout's native `downlayer`
+and `uplayer` priority planes. Their checkboxes control visibility independently.
+Use the active-grid dropdown at the left or select a grid in the tree to paint it.
+The original tile priority bit is retained; editing a map's quadrant in the visual
+resource editor chooses whether that tile belongs to downlayer or uplayer.
+
+**Add layer** creates an independent tile grid in the current layout. Additional
+grids can be renamed in the tree, hidden, locked, assigned an opacity or another
+tilemap, removed, and reordered with **Earlier/Later**. **Above actors** selects
+which side of the gameplay actor pass contains that grid; the list orders grids
+within each pass. All these document edits support Undo/Redo and Save/Save As.
+There is no fixed two-grid authoring limit. Additional grids are decorative:
+foreground map collision remains owned by the main ForegroundLayout, so decorative
+art cannot accidentally introduce a second floor. Background grids use the native
+background camera/parallax and two-scene repeat rule. The foreground/background
+viewport tabs remain separate.
+
+Open **Level > Visual resources (palettes, tiles, blocks, scenes)** or press
+**Ctrl+Shift+R**. The browser works with the active grid's tilemap; use the tilemap
+selector at the left to choose another resource family. Each category has a
+thumbnail list and a larger preview:
+
+- **Palettes:** select a 16-color bank and Edit; right-click a nontransparent color
+  in the palette to change it. New/Duplicate can add banks within the indexed
+  palette capacity.
+- **Tilesets:** inspect 8x8 indexed tiles; Edit opens the pixel canvas. Left-click
+  paints the selected palette index and right-click clears to transparent.
+- **Tilemaps:** inspect 16x16 maps; Edit chooses each 8x8 quadrant, tile ID, palette,
+  reflection, priority and collision. New/Duplicate create new definitions.
+- **Blocks:** edit 32x32 reusable templates by painting their four 16x16 map cells.
+- **Scenes:** edit 256x256 reusable templates by painting their 16x16 map grid. The
+  compiler reconstructs/deduplicates the underlying 32x32 blocks automatically.
+
+For a block or scene, choose the map ID beside the name and paint the preview;
+right-click erases. New/Duplicate and the name field manage templates. **Use as
+brush** copies the selected map/block/scene to the canvas clipboard: move the
+pointer to the desired location, Ctrl+V, then drag using Move if needed. Placement
+copies cells; changing a template later does not rewrite its earlier placements.
+
+The browser edits a detached copy. Apply commits resource/library changes as one
+undoable command; Cancel discards them. Native imports retain blocks/scenes as
+editable reusable templates. Older flat projects derive templates on first browse
+without modifying the source until Apply/Save. Compiled levels preserve the library
+in `authoring/compositions.json`, so importing a newly built package retains names,
+IDs and cell definitions even for templates that are not placed in the level.
+
+Runtime additions: optional layout records carry `parentLayout`, `aboveActors`,
+`visible`, `downLayerVisible`, `upLayerVisible` and `opacity`. Old two-layout packages
+remain valid. Extra grids own their map/block/scene storage and prepared texture;
+level unload releases geometry and textures, and device/resource reload rebuilds
+their graphics. These data/editor APIs remain independent of WinForms.

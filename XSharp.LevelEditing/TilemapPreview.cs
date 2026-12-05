@@ -62,7 +62,7 @@ public sealed class TilemapPreview
         return map >= 0 && map < Count ? Maps[map]?["collision"]?.GetValue<int>() ?? 0 : 0;
     }
 
-    public uint[] Pixels(int map)
+    public uint[] Pixels(int map, bool downLayer = true, bool upLayer = true)
     {
         var output = new uint[256];
         if (map < 0 || map >= Count)
@@ -74,6 +74,8 @@ public sealed class TilemapPreview
             for (int cx = 0; cx < 2; cx++)
             {
                 var cell = cells[cy]![cx]!;
+                bool upper = cell["upLayer"]?.GetValue<bool>() ?? false;
+                if (upper ? !upLayer : !downLayer) continue;
                 int tile = cell["tile"]!.GetValue<int>(), bank = cell["palette"]?.GetValue<int>() ?? 0;
                 if (tile < 0 || tile >= tiles.Count)
                     continue;

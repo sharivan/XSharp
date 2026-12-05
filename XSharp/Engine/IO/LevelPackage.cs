@@ -352,13 +352,22 @@ public sealed class LevelPackage
         foreach (var layout in layouts)
         {
             string name = layout.GetProperty("name").GetString();
-            Require(name is "ForegroundLayout" or "BackgroundLayout" && names.Add(name), "Unknown or duplicate layout.");
+            Require(!string.IsNullOrWhiteSpace(name) && names.Add(name), "Invalid or duplicate layout.");
+            if (name is not ("ForegroundLayout" or "BackgroundLayout"))
+                Require(layout.TryGetProperty("parentLayout", out var parent) && parent.GetString() is "ForegroundLayout" or "BackgroundLayout", "Additional tile grids require a foreground/background parent.");
+            if (name is "ForegroundLayout" or "BackgroundLayout" && layout.TryGetProperty("parentLayout", out var ownParent))
+                Require(ownParent.GetString() == name, "A base layout must own its native priority planes.");
+            foreach (string flag in new[] { "aboveActors", "visible", "downLayerVisible", "upLayerVisible" })
+                if (layout.TryGetProperty(flag, out var value)) Require(value.ValueKind is JsonValueKind.True or JsonValueKind.False, "Invalid layer flag: " + flag);
+            if (layout.TryGetProperty("opacity", out var opacity)) Require(opacity.GetSingle() is >= 0 and <= 1, "Invalid layer opacity.");
             int width = layout.GetProperty("width").GetInt32();
             int height = layout.GetProperty("height").GetInt32();
             Require(width is > 0 and <= 256 && height is > 0 and <= 256, "Invalid layout dimensions.");
             References(layout.GetProperty("scenes"), height, width, scenes.Length);
         }
         Require(names.Contains("ForegroundLayout"), "A foreground layout is required.");
+        foreach (var layout in layouts)
+            if (layout.TryGetProperty("parentLayout", out var parent)) Require(names.Contains(parent.GetString()), "Missing parent layout.");
         if (Entries.TryGetValue("entities/entities.json", out var entities))
         {
             Require(entities.GetArrayLength() <= Consts.MAX_ENTITIES - 260, "The package contains too many entities.");

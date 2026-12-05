@@ -11,6 +11,7 @@ public sealed class DesignerSourceTests
     [InlineData("LevelEditorForm")]
     [InlineData("MusicPickerForm")]
     [InlineData("ResourceEditorForm")]
+    [InlineData("ResourceBrowserForm")]
     [InlineData("TerrainEditorForm")]
     [InlineData("TextAssetForm")]
     public void FormsHaveDesignerResourcesMetadataAndConventionalInitialization(string name)

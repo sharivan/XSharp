@@ -26,6 +26,6 @@ public partial class LevelEditorForm
         {
             viewportTabs.SelectedTab = foregroundView; SelectEntity(id); CenterOnSelection();
         }
-        else if (assetList.Items.Contains(diagnostic.Source)) { tabs.SelectedIndex = 2; assetList.SelectedItem = diagnostic.Source; }
+        else if (assetList.Items.Contains(diagnostic.Source)) { tabs.SelectedTab = assetsTab; assetList.SelectedItem = diagnostic.Source; }
     }
 }

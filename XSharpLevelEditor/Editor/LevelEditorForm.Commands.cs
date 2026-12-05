@@ -12,6 +12,9 @@ public partial class LevelEditorForm
         outputs.AllowUserToDeleteRows = false;
         outputs.KeyDown += OutputKeyDown;
 
+        InitializeLayerCommands();
+        Command(browseResourcesItem, BrowseResources);
+        Command(editTileButton, BrowseResources);
         Command(newProjectItem, () => NewProject());
         Command(openProjectItem, () => OpenProject());
         Command(importProjectItem, () => ImportProject());

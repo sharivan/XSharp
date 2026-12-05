@@ -1,0 +1,37 @@
+{
+  "feature": "Editor resource browser and independent tile layers",
+  "date": "2026-12-05",
+  "branch": "feature/editor-resource-layers",
+  "validation": {
+    "editorBuild": "passed; zero warnings and errors",
+    "authoringTests": { "passed": 54, "failed": 0 },
+    "runtimePackageTests": { "passed": 54, "failed": 0, "filter": "LevelReaderTests, LevelPackageTests, LevelResourcePackageTests, LevelExporterGraphicsTests" },
+    "editorSmoke": "passed; complete 197-entry catalog suite, native plane/layer controls, detached browser edits and priority overlap pixel check",
+    "visualSmoke": "passed; offscreen nonactivating windows, actual child controls drawn and inspected",
+    "reportedPenguinProject": "passed; 2 layouts, 93 entities, legacy property whitespace warning only; source SHA256 unchanged"
+  },
+  "coverage": [
+    "More than two grids, independent geometry and atlas ownership",
+    "Project/build/import/rebuild layer flags, opacity, cells and library identity",
+    "Native package block and scene template import",
+    "Downlayer/uplayer pixel partition and upper-plane overlap ordering",
+    "Layer add/remove/reorder/visibility and undo",
+    "Palettes, tilesets, tilemaps, blocks and scenes browser controls",
+    "Composition paint, rename and clipboard brush creation without changing the source document before Apply",
+    "Graphics replacement and level unload lifetime",
+    "Malformed layer flags rejected before allocating graphics",
+    "Six forms retain Designer.cs/resx/project grouping metadata"
+  ],
+  "reproduce": [
+    "dotnet build XSharpLevelEditor/XSharpLevelEditor.csproj --no-restore",
+    "dotnet test XSharp.LevelEditing.Tests/XSharp.LevelEditing.Tests.csproj --no-restore",
+    "dotnet test XSharp.Tests/XSharp.Tests.csproj --no-restore --filter FullyQualifiedName~LevelReaderTests|FullyQualifiedName~LevelPackageTests|FullyQualifiedName~LevelResourcePackageTests|FullyQualifiedName~LevelExporterGraphicsTests",
+    "XSharpLevelEditor.exe --self-test <log>; XSHARP_EDITOR_VISUAL_SMOKE=1 enables nonactivating offscreen form rendering on an interactive desktop"
+  ],
+  "limits": [
+    "Additional grids are decorative; collision belongs to ForegroundLayout",
+    "Reusable block/scene placement copies cells, without live links to existing placements",
+    "Runtime tests use in-memory textures, not a real GPU device",
+    "Native indexed atlas capacities remain unchanged"
+  ]
+}

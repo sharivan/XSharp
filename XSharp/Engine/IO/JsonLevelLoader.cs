@@ -174,11 +174,26 @@ internal sealed class JsonLevelLoader
 
     internal void Apply(BaseEngine engine)
     {
+        engine.World.ClearDecorativeLayers();
         foreach (var definition in package.Entries["layouts/layouts.json"].EnumerateArray())
         {
             string name = definition.GetProperty("name").GetString();
             bool background = name == "BackgroundLayout";
-            var layout = background ? (Layout) engine.World.BackgroundLayout : engine.World.ForegroundLayout;
+            Layout layout;
+            if (name == "ForegroundLayout") layout = engine.World.ForegroundLayout;
+            else if (background) layout = engine.World.BackgroundLayout;
+            else
+            {
+                var extra = new DecorativeLayout(name, definition.GetProperty("parentLayout").GetString() == "BackgroundLayout", definition.TryGetProperty("aboveActors", out var above) && above.GetBoolean());
+                engine.World.DecorativeLayers.Add(extra); layout = extra;
+            }
+            layout.Visible = !definition.TryGetProperty("visible", out var visible) || visible.GetBoolean();
+            layout.DownLayerVisible = !definition.TryGetProperty("downLayerVisible", out var down) || down.GetBoolean();
+            layout.UpLayerVisible = !definition.TryGetProperty("upLayerVisible", out var up) || up.GetBoolean();
+            float opacity = definition.TryGetProperty("opacity", out var alpha) ? alpha.GetSingle() : 1;
+            layout.FadingControl.Flags = FadingFlags.ALPHA;
+            layout.FadingControl.FadingColor = Color.Transparent;
+            layout.FadingControl.FadingLevel = new XSharp.Math.Geometry.Vector4(0, 0, 0, 1 - opacity);
             var atlas = atlases[name];
             layout.Clear();
             layout.Resize(definition.GetProperty("height").GetInt32(), definition.GetProperty("width").GetInt32());
@@ -255,15 +270,15 @@ internal sealed class JsonLevelLoader
                     layout.SetScene(new Vector(col * SCENE_SIZE, row * SCENE_SIZE), scene);
                 }
 
-            ApplyGraphicsForLayout(engine, background, atlas);
+            ApplyGraphicsForLayout(engine, name, atlas);
         }
     }
     internal void ApplyGraphics(BaseEngine engine)
     {
         foreach (var item in atlases)
-            ApplyGraphicsForLayout(engine, item.Key == "BackgroundLayout", item.Value);
+            ApplyGraphicsForLayout(engine, item.Key, item.Value);
     }
-    private void ApplyGraphicsForLayout(BaseEngine engine, bool background, LevelAtlas atlas)
+    private void ApplyGraphicsForLayout(BaseEngine engine, string name, LevelAtlas atlas)
     {
         var texture = engine.CreateEmptyTexture(LevelAtlas.Width, LevelAtlas.Height);
         try
@@ -293,7 +308,12 @@ internal sealed class JsonLevelLoader
             string hash = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(source.GetRawText())));
             palette = engine.PrecachePalette("$level." + hash, colors, raiseExceptionIfNameAlreadyExists: false);
         }
-        if (background)
+        if (name is not ("ForegroundLayout" or "BackgroundLayout"))
+        {
+            var extra = engine.World.DecorativeLayers.Single(l => l.Name == name);
+            extra.ReleaseGraphics(); extra.PreparedTexture = texture; extra.PreparedPalette = palette;
+        }
+        else if (name == "BackgroundLayout")
         {
             engine.BackgroundTilemap?.Dispose();
             engine.BackgroundTilemap = texture;

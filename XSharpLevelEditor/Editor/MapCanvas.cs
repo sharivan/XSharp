@@ -134,7 +134,7 @@ internal sealed partial class MapCanvas : Control
         var top = World(Point.Empty);
         var bottom = World(new(Width, Height));
         if (!IsBackground && PreviewCamera) DrawBackgroundPreview(g);
-        if (Layer is { Visible: true } activeLayer) DrawLayer(g, activeLayer, top, bottom);
+        if (Layer != null) DrawLayoutGrids(g, IsBackground ? "BackgroundLayout" : "ForegroundLayout", top, bottom);
         var size = Layer == null ? (Document.Project.Width, Document.Project.Height) : Document.Size(Layer);
         DrawTileMove(g);
         int pw = size.Item1 * 16, ph = size.Item2 * 16;

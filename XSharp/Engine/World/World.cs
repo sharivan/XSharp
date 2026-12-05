@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 
 using XSharp.Engine.Collision;
@@ -49,10 +49,21 @@ public partial class World : IDisposable
         collisionChecker = new PixelCollisionChecker();
     }
 
+    public List<DecorativeLayout> DecorativeLayers { get; } = [];
+
     public void Clear()
     {
+        ClearDecorativeLayers();
+        ForegroundLayout.Visible = ForegroundLayout.DownLayerVisible = ForegroundLayout.UpLayerVisible = true;
+        BackgroundLayout.Visible = BackgroundLayout.DownLayerVisible = BackgroundLayout.UpLayerVisible = true;
         ForegroundLayout.Clear();
         BackgroundLayout.Clear();
+    }
+
+    internal void ClearDecorativeLayers()
+    {
+        foreach (var layer in DecorativeLayers) { layer.Clear(); layer.ReleaseGraphics(); }
+        DecorativeLayers.Clear();
     }
 
     public void Dispose()
@@ -70,29 +81,36 @@ public partial class World : IDisposable
     public void RenderBackground(int layer)
     {
         BackgroundLayout.Render(layer);
+        foreach (var extra in DecorativeLayers)
+            if (extra.Background && extra.AboveActors == (layer == 1)) extra.Render(Engine);
     }
 
     public void RenderForeground(int layer)
     {
         ForegroundLayout.Render(layer);
+        foreach (var extra in DecorativeLayers)
+            if (!extra.Background && extra.AboveActors == (layer == 1)) extra.Render(Engine);
     }
 
     internal void OnFrame()
     {
         ForegroundLayout.OnFrame();
         BackgroundLayout.OnFrame();
+        foreach (var extra in DecorativeLayers) extra.OnFrame();
     }
 
     internal void Tessellate()
     {
         ForegroundLayout.Tesselate();
         BackgroundLayout.Tesselate();
+        foreach (var extra in DecorativeLayers) extra.Tesselate();
     }
 
     internal void OnDisposeDevice()
     {
         ForegroundLayout.OnDisposeDevice();
         BackgroundLayout.OnDisposeDevice();
+        foreach (var extra in DecorativeLayers) extra.OnDisposeDevice();
     }
 
     public CollisionFlags GetCollisionFlags(Box collisionBox, CollisionFlags ignore = CollisionFlags.NONE, bool checkWithWorld = true, bool checknWithSolidSprites = false, params Sprite[] ignoreSprites)

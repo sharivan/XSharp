@@ -10,7 +10,7 @@ namespace XSharp.Editor;
 /// <summary>Disposable GDI adapter; the shared authoring API only produces ARGB pixels.</summary>
 internal sealed class MapImages : IDisposable
 {
-    private readonly Dictionary<(string, int), Bitmap> images = [];
+    private readonly Dictionary<(string, int, bool, bool), Bitmap> images = [];
     private readonly Dictionary<string, TilemapPreview> previews = [];
     private readonly MapDocument document;
     private readonly Dictionary<LevelResourceState, string?> resourceIndex = [];
@@ -78,15 +78,15 @@ internal sealed class MapImages : IDisposable
         return previews[name] = TilemapPreview.Empty(name);
     }
 
-    public Bitmap? Get(string tilemap, int id)
+    public Bitmap? Get(string tilemap, int id, bool down = true, bool up = true)
     {
         var preview = Preview(tilemap);
         if (id < 0 || id >= preview.Count)
             return null;
-        if (!images.TryGetValue((tilemap, id), out var bitmap))
+        if (!images.TryGetValue((tilemap, id, down, up), out var bitmap))
         {
             uint[] pixels;
-            try { pixels = preview.Pixels(id); }
+            try { pixels = preview.Pixels(id, down, up); }
             catch (Exception error) when (report != null && ProjectDiagnostics.Recoverable(error))
             { Report(tilemap + " / map " + id, error); pixels = new uint[256]; }
             bitmap = new(16, 16, PixelFormat.Format32bppArgb);
@@ -96,7 +96,7 @@ internal sealed class MapImages : IDisposable
                 Marshal.Copy(pixels.Select(p => unchecked((int) p)).ToArray(), 0, data.Scan0, 256);
             }
             finally { bitmap.UnlockBits(data); }
-            images.Add((tilemap, id), bitmap);
+            images.Add((tilemap, id, down, up), bitmap);
         }
         return bitmap;
     }

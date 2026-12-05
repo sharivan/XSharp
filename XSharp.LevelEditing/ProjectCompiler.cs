@@ -33,6 +33,11 @@ public static class ProjectCompiler
             if (definitions.Notices.Any(n => !assets.ContainsKey(n)) || definitions.SourceImage != null && !assets.ContainsKey(definitions.SourceImage))
                 throw new InvalidDataException("Tile definitions reference a missing notice or source image.");
         }
+        foreach (var group in project.Compositions.GroupBy(c => c.Tilemap))
+        {
+            int count = new TilemapPreview(assets, group.Key).Count;
+            if (group.Any(c => c.Cells.Any(id => id >= count))) throw new InvalidDataException("Composition references an unknown map in " + group.Key);
+        }
         var entries = assets.ToDictionary(p => p.Key, p => p.Value, StringComparer.Ordinal);
         var blocks = new JsonArray();
         var scenes = new JsonArray();
@@ -88,7 +93,7 @@ public static class ProjectCompiler
                     sceneRow.Add(sceneId);
                 }
             }
-            layouts.Add(new JsonObject { ["name"] = layer.Name, ["width"] = sw, ["height"] = sh, ["scenes"] = sceneRows });
+            layouts.Add(new JsonObject { ["name"] = layer.Name, ["width"] = sw, ["height"] = sh, ["scenes"] = sceneRows, ["parentLayout"] = layer.ParentLayout, ["aboveActors"] = layer.AboveActors, ["visible"] = layer.Visible, ["downLayerVisible"] = layer.DownLayerVisible, ["upLayerVisible"] = layer.UpLayerVisible, ["opacity"] = layer.Opacity });
         }
         var metadata = project.Metadata.DeepClone().AsObject();
         metadata["version"] = 1;
@@ -118,6 +123,7 @@ public static class ProjectCompiler
             entries["authoring/entities/classes.json"] = JsonSerializer.SerializeToUtf8Bytes(project.EntityClasses, LevelProject.JsonOptions);
         else
             entries.Remove("authoring/entities/classes.json");
+        entries["authoring/compositions.json"] = JsonSerializer.SerializeToUtf8Bytes(project.Compositions, LevelProject.JsonOptions);
         entries["level.json"] = Bytes(metadata);
         entries["blocks/blocks.json"] = Bytes(blocks);
         entries["scenes/scenes.json"] = Bytes(scenes);

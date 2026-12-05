@@ -19,14 +19,20 @@ internal sealed class ResourceCanvas : Control
         var pixels = Pixels?.Invoke();
         if (pixels == null)
             return;
-        for (int y = 0; y < GridSize; y++)
-            for (int x = 0; x < GridSize; x++)
-            {
-                uint value = pixels[y * GridSize + x];
-                using var brush = new SolidBrush((value >> 24) == 0 ? ((x + y) % 2 == 0 ? Color.DarkGray : Color.Gray) : Color.FromArgb(unchecked((int) value)));
-                e.Graphics.FillRectangle(brush, x * PixelSize, y * PixelSize, PixelSize, PixelSize);
-                e.Graphics.DrawRectangle(Pens.DimGray, x * PixelSize, y * PixelSize, PixelSize, PixelSize);
-            }
+        if (pixels.Length != GridSize * GridSize) return;
+        using var bitmap = new Bitmap(GridSize, GridSize, System.Drawing.Imaging.PixelFormat.Format32bppArgb);
+        var data = bitmap.LockBits(new(0, 0, GridSize, GridSize), System.Drawing.Imaging.ImageLockMode.WriteOnly, bitmap.PixelFormat);
+        try { System.Runtime.InteropServices.Marshal.Copy(pixels.Select(p => unchecked((int)p)).ToArray(), 0, data.Scan0, pixels.Length); }
+        finally { bitmap.UnlockBits(data); }
+        e.Graphics.Clear(Color.DimGray);
+        e.Graphics.InterpolationMode = System.Drawing.Drawing2D.InterpolationMode.NearestNeighbor;
+        e.Graphics.PixelOffsetMode = System.Drawing.Drawing2D.PixelOffsetMode.Half;
+        e.Graphics.DrawImage(bitmap, new Rectangle(0, 0, GridSize * PixelSize, GridSize * PixelSize));
+        if (PixelSize >= 8)
+        {
+            for (int x = 0; x <= GridSize; x++) e.Graphics.DrawLine(Pens.Gray, x * PixelSize, 0, x * PixelSize, GridSize * PixelSize);
+            for (int y = 0; y <= GridSize; y++) e.Graphics.DrawLine(Pens.Gray, 0, y * PixelSize, GridSize * PixelSize, y * PixelSize);
+        }
     }
     private void PaintAt(MouseEventArgs e)
     {

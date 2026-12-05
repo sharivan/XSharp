@@ -129,6 +129,12 @@ public static class ProjectStorage
                                     layer.Cells[(sy * 16 + by * 2 + my) * lw + sx * 16 + bx * 2 + mx] = blocks[block].GetProperty("maps")[my][mx].GetInt32();
                         }
                 }
+            if (layout.TryGetProperty("parentLayout", out var parent)) layer.ParentLayout = parent.GetString()!;
+            if (layout.TryGetProperty("aboveActors", out var above)) layer.AboveActors = above.GetBoolean();
+            if (layout.TryGetProperty("visible", out var visible)) layer.Visible = visible.GetBoolean();
+            if (layout.TryGetProperty("downLayerVisible", out var down)) layer.DownLayerVisible = down.GetBoolean();
+            if (layout.TryGetProperty("upLayerVisible", out var up)) layer.UpLayerVisible = up.GetBoolean();
+            if (layout.TryGetProperty("opacity", out var alpha)) layer.Opacity = alpha.GetSingle();
             layer.Tilemap = tilemap ?? package.Resources("tilemaps").First().GetProperty("name").GetString()!;
             project.Layers.Add(layer);
         }
@@ -153,6 +159,24 @@ public static class ProjectStorage
             project.EntityClasses = JsonSerializer.Deserialize<List<EntityClassDefinition>>(classDefinitions.GetRawText(), LevelProject.JsonOptions) ?? [];
         if (package.Entries.TryGetValue("checkpoints/checkpoints.json", out var checkpoints))
             project.Checkpoints = JsonNode.Parse(checkpoints.GetRawText())!.AsArray();
+        if (package.Entries.TryGetValue("authoring/compositions.json", out var library))
+            project.Compositions = JsonSerializer.Deserialize<List<TileComposition>>(library.GetRawText(), LevelProject.JsonOptions) ?? [];
+        else
+        {
+            foreach (var block in blocks)
+                project.Compositions.Add(new() { Name = "Block " + block.GetProperty("id").GetInt32(), Tilemap = block.GetProperty("tilemap").GetString()!, Cells = block.GetProperty("maps").EnumerateArray().SelectMany(row => row.EnumerateArray().Select(v => v.GetInt32())).ToArray() });
+            foreach (var scene in scenes)
+            {
+                var ids = scene.GetProperty("blocks").EnumerateArray().SelectMany(row => row.EnumerateArray().Select(v => v.GetInt32())).ToArray();
+                var mapsUsed = ids.Where(id => id >= 0).Select(id => blocks[id].GetProperty("tilemap").GetString()!).Distinct().ToArray();
+                if (mapsUsed.Length > 1) continue;
+                int[] cells = Enumerable.Repeat(-1, 256).ToArray();
+                for (int by = 0; by < 8; by++) for (int bx = 0; bx < 8; bx++)
+                    if (ids[by * 8 + bx] is var id && id >= 0)
+                        for (int y = 0; y < 2; y++) for (int x = 0; x < 2; x++) cells[(by * 2 + y) * 16 + bx * 2 + x] = blocks[id].GetProperty("maps")[y][x].GetInt32();
+                project.Compositions.Add(new() { Name = "Scene " + scene.GetProperty("id").GetInt32(), Tilemap = mapsUsed.FirstOrDefault() ?? project.Layers[0].Tilemap, Size = 16, Cells = cells });
+            }
+        }
         EnsureTileDefinitions(project, projectPath);
         project.Validate();
         Save(project, projectPath);

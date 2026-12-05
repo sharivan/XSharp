@@ -40,6 +40,9 @@
     <Compile Update="Editor/ResourceEditorForm.Bindings.cs"><DependentUpon>ResourceEditorForm.cs</DependentUpon></Compile>
     <Compile Update="Editor/ResourceEditorForm.Designer.cs"><DependentUpon>ResourceEditorForm.cs</DependentUpon></Compile>
     <EmbeddedResource Update="Editor/ResourceEditorForm.resx"><DependentUpon>ResourceEditorForm.cs</DependentUpon></EmbeddedResource>
+    <Compile Update="Editor/ResourceBrowserForm.cs"><SubType>Form</SubType></Compile>
+    <Compile Update="Editor/ResourceBrowserForm.Designer.cs"><DependentUpon>ResourceBrowserForm.cs</DependentUpon></Compile>
+    <EmbeddedResource Update="Editor/ResourceBrowserForm.resx"><DependentUpon>ResourceBrowserForm.cs</DependentUpon></EmbeddedResource>
     <Compile Update="Editor/TerrainEditorForm.cs"><SubType>Form</SubType></Compile>
     <Compile Update="Editor/TerrainEditorForm.Bindings.cs"><DependentUpon>TerrainEditorForm.cs</DependentUpon></Compile>
     <Compile Update="Editor/TerrainEditorForm.Designer.cs"><DependentUpon>TerrainEditorForm.cs</DependentUpon></Compile>

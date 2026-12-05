@@ -5,7 +5,7 @@ namespace XSharp.LevelEditing;
 public sealed record TileStamp(int Width, int Height, int[] Cells);
 
 /// <summary>Editor commands and sparse stroke history, independent of any UI or render device.</summary>
-public sealed class MapDocument
+public sealed partial class MapDocument
 {
     private sealed record Change(string Name, Guid Before, Guid After, Action Undo, Action Redo, int Weight);
     private readonly Stack<Change> undo = [], redo = [];

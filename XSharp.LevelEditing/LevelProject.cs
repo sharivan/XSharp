@@ -20,6 +20,7 @@ public sealed class LevelProject
     /// <summary>Public editor classnames and their runtime adapters, independent of CLR type names.</summary>
     public List<EntityClassDefinition> EntityClasses { get; set; } = [];
     public List<TerrainSet> Terrains { get; set; } = [];
+    public List<TileComposition> Compositions { get; set; } = [];
     public JsonArray Checkpoints { get; set; } = [];
     public static JsonSerializerOptions JsonOptions
     {
@@ -46,11 +47,15 @@ public sealed class LevelProject
         Need(!string.IsNullOrWhiteSpace(Name), "A project name is required.");
         Need(Width is > 0 and <= 4096 && Height is > 0 and <= 4096 && (long) Width * Height <= 1048576, "Invalid or oversized map dimensions.");
         Need(Assets != null && Layers != null && Entities != null && Terrains != null && Metadata != null && Checkpoints != null, "Incomplete level project.");
-        Need(Layers!.Count is > 0 and <= 2 && Layers.Any(l => l.Name == "ForegroundLayout"), "A foreground layer is required; the engine supports foreground/background layouts.");
+        Need(Layers!.Count > 0 && Layers.Any(l => l.Name == "ForegroundLayout"), "A foreground layout is required.");
         Need(Layers.Select(l => l.Name).Distinct().Count() == Layers.Count, "Duplicate layer name.");
         foreach (var layer in Layers)
         {
-            Need(layer.Name is "ForegroundLayout" or "BackgroundLayout" && !string.IsNullOrWhiteSpace(layer.Tilemap), "Invalid layer identity.");
+            Need(!string.IsNullOrWhiteSpace(layer.Name) && !string.IsNullOrWhiteSpace(layer.Tilemap), "Invalid layer identity.");
+            Need(layer.ParentLayout is "ForegroundLayout" or "BackgroundLayout" &&
+                Layers.Any(l => l.Name == layer.ParentLayout), "A tile layer must belong to an existing foreground/background layout.");
+            Need(layer.Name is not ("ForegroundLayout" or "BackgroundLayout") || layer.Name == layer.ParentLayout, "Base layouts must own their native priority planes.");
+            Need(float.IsFinite(layer.Opacity) && layer.Opacity is >= 0 and <= 1, "Invalid layer opacity.");
             int lw = layer.Width == 0 ? Width : layer.Width, lh = layer.Height == 0 ? Height : layer.Height;
             Need(lw is > 0 and <= 4096 && lh is > 0 and <= 4096 && (long) lw * lh <= 1048576, "Invalid layer dimensions.");
             Need(layer.Cells != null && layer.Cells.Length == lw * lh && layer.Cells.All(v => v >= -1), "Invalid layer cells.");
@@ -92,6 +97,10 @@ public sealed class LevelProject
         var outputIds = Entities.SelectMany(e => e.Outputs).Select(o => o.Id).ToArray();
         Need(outputIds.Length <= 4096 && outputIds.Distinct().Count() == outputIds.Length, "Duplicate output IDs or too many outputs.");
         Need(Terrains!.Select(t => t.Id).Distinct().Count() == Terrains.Count, "Duplicate terrain IDs.");
+        Need(Compositions != null && Compositions.Select(c => c.Id).Distinct().Count() == Compositions.Count, "Duplicate composition IDs.");
+        foreach (var composition in Compositions!)
+            Need(composition.Id != Guid.Empty && !string.IsNullOrWhiteSpace(composition.Name) && !string.IsNullOrWhiteSpace(composition.Tilemap) &&
+                composition.Size is 2 or 16 && composition.Cells.Length == composition.Size * composition.Size && composition.Cells.All(v => v >= -1), "Invalid block or scene composition.");
         foreach (var terrain in Terrains)
             Need(terrain.Id != Guid.Empty && !string.IsNullOrWhiteSpace(terrain.Name) && terrain.Tiles.All(p => p.Key is >= 0 and <= 15 && p.Value >= 0), "Invalid four-edge terrain set.");
     }
@@ -135,6 +144,13 @@ public sealed class EntityKeyValueDefinition
 public sealed class TileLayer
 {
     public string Name { get; set; } = "ForegroundLayout";
+    /// <summary>Additional grids are decorative; collision remains owned by the foreground layout.</summary>
+    private string? parentLayout;
+    public string ParentLayout { get => parentLayout ?? (Name == "BackgroundLayout" ? "BackgroundLayout" : "ForegroundLayout"); set => parentLayout = value; }
+    /// <summary>Additional grids render below actors (0) or above actors (1), in list order.</summary>
+    public bool AboveActors { get; set; }
+    public bool DownLayerVisible { get; set; } = true;
+    public bool UpLayerVisible { get; set; } = true;
     public int Width
     {
         get; set;

@@ -59,6 +59,14 @@ internal partial class ResourceEditorForm : Form
         paletteView.EditPixel = PickColor;
         LoadMap();
     }
+    internal void SelectResource(string kind, int id)
+    {
+        updating = true;
+        if (kind == "Tilesets") tileId.Value = System.Math.Clamp(id, 0, tileId.Maximum);
+        if (kind == "Palettes") bank.Value = System.Math.Clamp(id, 0, bank.Maximum);
+        updating = false;
+        RefreshViews();
+    }
     private uint[] PalettePixels()
     {
         var colors = preview.Palette["colors"]!.AsArray();

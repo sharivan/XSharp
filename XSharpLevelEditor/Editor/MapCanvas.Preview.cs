@@ -17,7 +17,7 @@ internal sealed partial class MapCanvas
     [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
     internal bool PreviewCamera { get; set; }
     [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
-    internal bool IsBackground => Layer?.Name == "BackgroundLayout";
+    internal bool IsBackground => Layer != null && (Layer.Name == "BackgroundLayout" || Layer.ParentLayout == "BackgroundLayout");
     internal CameraPreview Preview { get; } = new();
     internal event Action? PreviewChanged;
     private bool previewDragging;
@@ -51,7 +51,7 @@ internal sealed partial class MapCanvas
         PreviewChanged?.Invoke();
         Invalidate();
     }
-    private void DrawLayer(System.Drawing.Graphics g, TileLayer layer, Point top, Point bottom)
+    private void DrawLayer(System.Drawing.Graphics g, TileLayer layer, Point top, Point bottom, bool? upperPlane = null)
     {
         if (Document == null || Images == null) return;
         var (width, height) = Document.Size(layer);
@@ -61,15 +61,26 @@ internal sealed partial class MapCanvas
             for (int x = System.Math.Max(0, top.X / 16); x <= System.Math.Min(width - 1, bottom.X / 16); x++)
             {
                 if (HideMovingCell(layer, x, y)) continue;
-                var image = Images.Get(layer.Tilemap, layer.Cells[y * width + x]);
+                var image = Images.Get(layer.Tilemap, layer.Cells[y * width + x], layer.DownLayerVisible && upperPlane != true, layer.UpLayerVisible && upperPlane != false);
                 if (image == null) continue;
                 g.DrawImage(image, new Rectangle(x * 16, y * 16, 16, 16), 0, 0, 16, 16, GraphicsUnit.Pixel, attributes);
-                if (Collisions && ReferenceEquals(layer, Layer) && Images.Preview(layer.Tilemap).Collision(layer.Cells[y * width + x]) != 0)
+                if (upperPlane != true && Collisions && ReferenceEquals(layer, Layer) && Images.Preview(layer.Tilemap).Collision(layer.Cells[y * width + x]) != 0)
                 {
                     using var brush = new SolidBrush(Color.FromArgb(80, Color.Orange));
                     g.FillRectangle(brush, x * 16, y * 16, 16, 16);
                 }
             }
+    }
+    private void DrawLayoutGrids(System.Drawing.Graphics g, string parent, Point top, Point bottom)
+    {
+        if (Document == null) return;
+        var owner = Document.Project.Layers.FirstOrDefault(l => l.Name == parent);
+        var extra = Document.Project.Layers.Where(l => l.Name != parent && l.ParentLayout == parent && l.Visible).ToArray();
+        // Match the runtime passes even when the author reorders a grid before its owner in the source list.
+        if (owner?.Visible == true) DrawLayer(g, owner, top, bottom, false);
+        foreach (var layer in extra.Where(l => !l.AboveActors)) DrawLayer(g, layer, top, bottom);
+        if (owner?.Visible == true) DrawLayer(g, owner, top, bottom, true);
+        foreach (var layer in extra.Where(l => l.AboveActors)) DrawLayer(g, layer, top, bottom);
     }
     private void DrawBackgroundPreview(System.Drawing.Graphics g)
     {
@@ -87,7 +98,7 @@ internal sealed partial class MapCanvas
         {
             var state = g.Save(); g.TranslateTransform(copy * 512, 0);
             if (repeat) g.SetClip(new Rectangle(0, 0, System.Math.Min(512, size.Width * 16), size.Height * 16), CombineMode.Intersect);
-            DrawLayer(g, background, new((int)source.X - copy * 512, (int)source.Y), new((int)(source.X + source.Width) - copy * 512, (int)(source.Y + source.Height)));
+            DrawLayoutGrids(g, "BackgroundLayout", new((int)source.X - copy * 512, (int)source.Y), new((int)(source.X + source.Width) - copy * 512, (int)(source.Y + source.Height)));
             g.Restore(state);
         }
         g.Restore(saved);
