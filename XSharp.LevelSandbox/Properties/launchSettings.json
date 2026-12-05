@@ -92,7 +92,8 @@
         "XSHARP_ARMOR_LEGS": "x2",
         "XSHARP_ARMOR_BODY": "x2",
         "XSHARP_SHORYUKEN": "1",
-        "XSHARP_PLAYER_MAX_HEALTH": "32"
+        "XSHARP_PLAYER_MAX_HEALTH": "32",
+        "XSHARP_WEAPONS": "x2"
       }
     },
     "X2 Moth": {
