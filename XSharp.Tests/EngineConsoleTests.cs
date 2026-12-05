@@ -53,6 +53,24 @@ public partial class LadderGapPhysicsTests
     }
 
     [Fact]
+    public void WindowPausePressesToggleEveryTimeWithoutReleasesOrDirectInputDoubleDelivery()
+    {
+        var console=ConsoleForTest();engine.UsesWindowPauseKeyEvents=true;
+        for(int i=0;i<10;i++)
+        {
+            engine.NotifyWindowPauseKeyPress();
+            Assert.Equal((i&1)!=0,PollFrameAdvance(Key.Pause));
+            engine.NotifyWindowPauseKeyPress(repeated:true);
+            Assert.Equal((i&1)!=0,PollFrameAdvance(Key.Pause));
+        }
+        Assert.False(engine.Paused);
+        Execute(console,"unbind pause");engine.NotifyWindowPauseKeyPress();
+        Assert.True(PollFrameAdvance(Key.Pause));
+        Execute(console,"bind pause host_frameadvance");engine.NotifyWindowPauseKeyPress();
+        Assert.False(PollFrameAdvance(Key.Pause));
+    }
+
+    [Fact]
     public void PipeStepsOncePerPressWithoutHoldAutorepeatAndCanBeRebound()
     {
         var c = ConsoleForTest();

@@ -2700,36 +2700,27 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
     {
         shots++;
 
-        Vector shotOrigin = GetShotOrigin() + new Vector(LEMON_HITBOX.Width * 0.5, LEMON_HITBOX.Height * 0.5);
-        Direction direction = Direction;
-        if (state == PlayerState.WALL_SLIDE)
-            direction = direction == Direction.RIGHT ? Direction.LEFT : Direction.RIGHT;
+        Vector shotOrigin = FiringGunOrigin;
 
-        Engine.ShootLemon(this, direction == Direction.RIGHT ? Hitbox.RightTop + shotOrigin : Hitbox.LeftTop + new Vector(-shotOrigin.X, shotOrigin.Y), baseHSpeed == Physics.DashSpeed);
+        Engine.ShootLemon(this, shotOrigin, baseHSpeed == Physics.DashSpeed);
     }
 
     public void ShootSemiCharged()
     {
         shots++;
 
-        Vector shotOrigin = GetShotOrigin() + new Vector(LEMON_HITBOX.Width * 0.5, LEMON_HITBOX.Height * 0.5);
-        Direction direction = Direction;
-        if (state == PlayerState.WALL_SLIDE)
-            direction = direction == Direction.RIGHT ? Direction.LEFT : Direction.RIGHT;
+        Vector shotOrigin = FiringGunOrigin;
 
-        Engine.ShootSemiCharged(this, direction == Direction.RIGHT ? Hitbox.RightTop + shotOrigin : Hitbox.LeftTop + new Vector(-shotOrigin.X, shotOrigin.Y));
+        Engine.ShootSemiCharged(this, shotOrigin);
     }
 
     public void ShootCharged()
     {
         shots++;
 
-        Vector shotOrigin = GetShotOrigin() + new Vector(LEMON_HITBOX.Width * 0.5, LEMON_HITBOX.Height * 0.5);
-        Direction direction = Direction;
-        if (state == PlayerState.WALL_SLIDE)
-            direction = direction == Direction.RIGHT ? Direction.LEFT : Direction.RIGHT;
+        Vector shotOrigin = FiringGunOrigin;
 
-        Engine.ShootCharged(this, direction == Direction.RIGHT ? Hitbox.RightTop + shotOrigin : Hitbox.LeftTop + new Vector(-shotOrigin.X, shotOrigin.Y));
+        Engine.ShootCharged(this, shotOrigin);
     }
 
     private bool HasWallJumpHeadroom()
@@ -3962,15 +3953,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
             }
         }
 
-        if (Shooting)
-        {
-            shotFrameCounter++;
-            if (shotFrameCounter > SHOT_DURATION)
-            {
-                Shooting = false;
-                RefreshAnimation();
-            }
-        }
+        AdvanceWeaponFiringPoseClock();
     }
 
     private void UpdateBusterChargeEffects()

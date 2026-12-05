@@ -24,7 +24,11 @@ public partial class Player
             return new(Velocity,Vector.NULL_VECTOR,PlayerState.JUMP);
         }
         bool grounded=reason==SpeedBurnerExit.GroundRecovery;
-        Velocity=grounded?Vector.NULL_VECTOR:reason==SpeedBurnerExit.SupportLost?incoming:incoming.YVector;
+        // X2 AD8F installs +5C=0475. BA25/BA79 preserve that air-control
+        // magnitude. Native56's transient recovery stop is a separate clock.
+        bool preserveAirSpeed=reason is SpeedBurnerExit.SupportLost or SpeedBurnerExit.AirRecovery;
+        if(preserveAirSpeed)baseHSpeed=FixedSingle.FromSubpixels(X2SpeedBurnerDashControl.Speed);
+        Velocity=grounded?Vector.NULL_VECTOR:preserveAirSpeed?incoming:incoming.YVector;
         SetState(grounded?PlayerState.POST_DASH:PlayerState.FALL,0);
         return new(Velocity,Vector.NULL_VECTOR,grounded?PlayerState.POST_DASH:PlayerState.FALL);
     }

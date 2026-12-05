@@ -65,7 +65,14 @@ public partial class Player
         if (weaponSwitchConsumed) return;
         weaponSwitchConsumed = true;
         if (!TakingDamage && !InputLocked && (PressedLWeaponSwitch || PressedRWeaponSwitch))
-            Engine.CycleSpecialWeapon(PressedLWeaponSwitch ? -1 : 1);
+        {
+            // Include an already-held shoulder: the second press completes the
+            // chord just as simultaneous L/R edges do. Holding it must not cycle.
+            if (PressingLWeaponSwitch && PressingRWeaponSwitch)
+                Engine.TrySelectWeapon(null);
+            else
+                Engine.CycleSpecialWeapon(PressedLWeaponSwitch ? -1 : 1);
+        }
     }
 
     internal void CancelSaberAction()

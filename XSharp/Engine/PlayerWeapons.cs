@@ -73,7 +73,8 @@ public abstract partial class BaseEngine
             !IsEquipmentActionAvailable(selected.Definition)))
             return false;
 
-        if (session.SelectedWeaponId != id && (NativeHyperChargeSelected || nativeHyperChargeRegistered && id == HyperChargeWeaponId))
+        bool changed=session.SelectedWeaponId!=id;
+        if (changed && (NativeHyperChargeSelected || nativeHyperChargeRegistered && id == HyperChargeWeaponId))
             Player?.ResetHyperCharge();
         if (session.SelectedWeaponId != id)
         {
@@ -81,6 +82,10 @@ public abstract partial class BaseEngine
             Player?.CancelBusterCharge();
         }
         session.SelectedWeaponId = id;
+        // CancelBusterCharge runs before selection and therefore restores the
+        // previous weapon's palette. Publish the newly selected palette now,
+        // including while gameplay is frozen behind a menu or console.
+        if(changed&&Player is {} player&&!player.TakingDamage)player.PaletteName=NormalPlayerPalette;
         return true;
     }
 

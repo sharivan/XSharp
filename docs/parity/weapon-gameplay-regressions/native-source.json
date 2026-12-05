@@ -1,0 +1,27 @@
+{
+  "schema": 1,
+  "game": "X2",
+  "romSha1": "637079014421563283CDED6AEAA0604597B2E33C",
+  "source": [
+    {
+      "address": "089634",
+      "length": 98,
+      "meaning": "Player state directory including Speed Burner5C/5E and recovery56",
+      "hex": "9A964A97B1972798A298799932A6CD998C9AA69B709C26A734A7ADB035A73EA7859DDCA545B282B2C1B2F6B2A4B3B2B3B4B3B4B5B5B512B613B634B6B3B3B5B3B6B33AB422B53EA7A0A7BAA734A8ACADFCAEACB0049DD29D219E9DA87EACFDAC5FAD"
+    },
+    {
+      "address": "089DD2",
+      "length": 79,
+      "meaning": "Native56 recovery clock and stored-speed reset",
+      "hex": "A603D021E603C220A953A18520641A641CE220641FA940851EA908854EA91718656F205AC6A559D006A53B8940F005A917209AB7C64ED009644FA90404874C25BAA5378903D0F1201AC6A9504C57B9"
+    },
+    {
+      "address": "08C43E",
+      "length": 20,
+      "bytes": "A533C90CD00DA535F009AD351FF004A940043B60",
+      "sha256": "37E44FDD7F5676D8A01FDFC4611D0485E90DC57ADDB984B8FD6B1A0089B08D3C",
+      "meaning": "Selected chain0C with active shot count and1F35 ownership synthesizes Shot to retain the firing pose."
+    }
+  ],
+  "scope": "Reviewed native transition and firing-ownership references; not a full player-controller parity claim"
+}

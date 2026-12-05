@@ -69,6 +69,7 @@ def extract(path):
                     span(0x019816, 0x019C7A, "Ordinary chain dispatch and shared rope/player/terrain helpers."),
                     span(0x01A6A4, 0x01A8DE, "Charged chain dispatch, debit/refund and attachment paths."),
                     span(0x06AF22, 0x06AF82, "Admission/cost/actor routing tables."),
+                    span(0x08C43E, 0x08C452, "Selected chain0C with active shot count and1F35 ownership synthesizes Shot to retain the firing pose."),
                     span(0x01892B, 0x018963, "Shared gun placement."),
                     span(0x01849D, 0x0184E7, "Small actor03 rope link: animation, shared coordinates and removal sentinel."),
                     span(0x08B888, 0x08B902, "Common initial base and additional charge subtraction, with distinct armor discounts."),

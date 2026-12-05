@@ -86,6 +86,13 @@
       "meaning": "Admission/cost/actor routing tables."
     },
     {
+      "address": "08C43E",
+      "length": 20,
+      "bytes": "A533C90CD00DA535F009AD351FF004A940043B60",
+      "sha256": "37E44FDD7F5676D8A01FDFC4611D0485E90DC57ADDB984B8FD6B1A0089B08D3C",
+      "meaning": "Selected chain0C with active shot count and1F35 ownership synthesizes Shot to retain the firing pose."
+    },
+    {
       "address": "01892B",
       "length": 56,
       "bytes": "A63CBDF6B58D00009C01009C0300BDF7B58D02001003CE0300C220AD00002410700449FFFF1A186DDD098505ADE009186D02008508E2206B",

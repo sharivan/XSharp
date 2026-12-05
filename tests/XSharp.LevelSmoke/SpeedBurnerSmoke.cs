@@ -20,6 +20,20 @@ internal static class SpeedBurnerSmoke
         engine.PlayerGodMode=true;
         Require(engine.LevelAssetsPrecached&&engine.Player.Landed,"Speed Burner requires grounded precached startup.");
         Require(engine.TryUnlockWeapon("speed_burner")&&engine.TrySelectWeapon("speed_burner"),"Speed Burner package was not registered.");
+        foreach(string id in new[]{"spin_wheel","strike_chain","speed_burner","crystal_hunter"})
+        {
+            engine.TryUnlockWeapon(id);Require(engine.TrySelectWeapon(id),"Cannot select palette fixture weapon "+id);
+            var definition=engine.SelectedSpecialWeapon!;
+            Require(engine.Player.PaletteName==definition.PlayerPaletteName,"Selection retained the previous player palette: "+id);
+            Require(ReferenceEquals(engine.Player.Palette,engine.GetPaletteByName(definition.PlayerPaletteName)),"Player did not bind the selected palette: "+id);
+            engine.TrySetWeaponEnergy(id,definition.EnergyCapacity/2);Tick();
+            var meter=engine.Entities.OfType<XSharp.Engine.Entities.HUD.WeaponEnergyHUD>().Single();
+            Require(meter.Alive&&meter.Visible&&meter.Value==14&&meter.Capacity==28,"Weapon energy HUD missing or incorrect: "+id);
+            Capture("palette-"+id);Tick();
+        }
+        engine.TrySelectWeapon(null!);Tick();
+        Require(!engine.Entities.OfType<XSharp.Engine.Entities.HUD.WeaponEnergyHUD>().Single().Visible,"Buster retained a weapon meter.");
+        engine.TrySelectWeapon("speed_burner");engine.TrySetWeaponEnergy("speed_burner",7168);Tick();
         var cues=new List<NativeSoundRequest>();engine.NativeSoundRequested+=cues.Add;
         int sounds=Cached("precachedSounds"),sheets=Cached("spriteSheets");
         Tick(Keys.RIGHT);Tick();Tick(Keys.SHOT);

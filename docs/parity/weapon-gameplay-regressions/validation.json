@@ -1,0 +1,66 @@
+{
+  "schema": 1,
+  "engineTests": {
+    "passed": 6672,
+    "skipped": 34,
+    "failed": 0
+  },
+  "extractorTests": {
+    "passed": 93,
+    "skipped": 0,
+    "failed": 0
+  },
+  "hostResults": {
+    "speed-burner": [
+      {
+        "speedBurner": true,
+        "ordinaryContact": true,
+        "groundFlames": true,
+        "charged": true,
+        "dryTrails": true,
+        "trailSaveUpdates": 20,
+        "trailBk2Updates": 20,
+        "correctAuraSheet": true,
+        "finiteMovement": true,
+        "submergedPlumes": true,
+        "waterVapor": true,
+        "wetSaveUpdates": 20,
+        "wetBk2Updates": 20,
+        "failedAllocationPreservesRng": null,
+        "saveUpdates": 80,
+        "bk2Updates": 80,
+        "noLateAssets": true,
+        "muted": true,
+        "noRom": true
+      }
+    ],
+    "strike-chain": [
+      {
+        "strikeChain": true,
+        "ropeLinks": 9,
+        "ordinaryContact": true,
+        "itemRetrieval": true,
+        "charged": true,
+        "saveUpdates": 40,
+        "bk2Updates": 40,
+        "noLateAssets": true,
+        "muted": true,
+        "noRom": true
+      }
+    ],
+    "ui-bindings": [
+      {
+        "uiBindings": true,
+        "checks": 36,
+        "consoleOpenClose": true,
+        "repeatSuppressed": true,
+        "disabledGrave": true,
+        "reboundSelector": true,
+        "configurationExport": true,
+        "noGraphicsDevice": true,
+        "noAudioDevice": true
+      }
+    ]
+  },
+  "scope": "Engine regression checks and rendered palette/HUD captures; no original-game movie parity claim"
+}

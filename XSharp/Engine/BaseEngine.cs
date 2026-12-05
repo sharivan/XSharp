@@ -2484,6 +2484,7 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
         ApplyPlayerConsoleSettings();
         DispatchLevelScriptEvent("OnPlayerSpawned");
         HP?.Spawn();
+        SpawnWeaponEnergyHUD();
 
         Camera.FocusOn = Player;
         if (romLoaded)

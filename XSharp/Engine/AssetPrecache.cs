@@ -70,6 +70,7 @@ public abstract partial class BaseEngine
 
     private void CompleteLevelPrecache()
     {
+        PrecacheEntityAssets<XSharp.Engine.Entities.HUD.WeaponEnergyHUD>();
         PrepareNativeArmorWeapons();
         PrepareNativeSpinWheel();
         PrepareNativeStrikeChain();

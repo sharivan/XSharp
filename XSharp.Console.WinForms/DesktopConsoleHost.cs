@@ -17,6 +17,7 @@ public sealed class DesktopConsoleHost : IMessageFilter, IDisposable
     {
         this.game = game;
         this.engine = engine;
+        engine.UsesWindowPauseKeyEvents=true;
         Window = new DeveloperConsoleForm();
         Window.Attach(game, engine.Console);
         Application.AddMessageFilter(this);
@@ -58,6 +59,11 @@ public sealed class DesktopConsoleHost : IMessageFilter, IDisposable
             _ => DeveloperConsole.NormalizeKey(((Keys)(int)m.WParam).ToString())
         };
         bool configured = engine.Console.Bindings.TryGetValue(keyName, out string command);
+        if(m.Msg==KeyDown&&(Keys)(int)m.WParam is Keys.Pause or Keys.Cancel)
+        {
+            engine.NotifyWindowPauseKeyPress((((long)m.LParam>>30)&1)!=0);
+            return true;
+        }
         bool toggle = configured ? command.Equals("toggleconsole", StringComparison.OrdinalIgnoreCase) : keyName == "grave";
         if (!toggle || !engine.Console.Variables["con_enable"].Bool || (Control.ModifierKeys & (Keys.Control | Keys.Alt)) != 0)
             return false;
@@ -69,6 +75,7 @@ public sealed class DesktopConsoleHost : IMessageFilter, IDisposable
     public void Dispose()
     {
         Application.RemoveMessageFilter(this);
+        engine.UsesWindowPauseKeyEvents=false;
         game.Disposed -= GameDisposed;
         Window.Dispose();
     }

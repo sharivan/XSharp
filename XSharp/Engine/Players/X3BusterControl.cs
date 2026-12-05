@@ -145,7 +145,7 @@ public sealed class X3BusterControl
         x = ((cameraX + (right ? -128 : 384)) << 8) | (x & 255);
     }
 
-    public void Step(Vector player, byte playerImage, int cameraX, int cameraY)
+    public void Step(Vector player, byte playerImage, int cameraX, int cameraY,Vector? gunOverride=null)
     {
         if (!Alive)
             return;
@@ -228,7 +228,8 @@ public sealed class X3BusterControl
                 substate = 0;
             }
             AdvanceAnimation();
-            if (TryGunOrigin(player, playerImage, right, out Vector gun))
+            Vector gun=gunOverride.GetValueOrDefault();
+            if (gunOverride.HasValue||TryGunOrigin(player, playerImage, right, out gun))
             {
                 x = (gun.X.Floor() << 8) | (x & 255);
                 // Semi charges leave Y at its initial value; full charges follow both axes.

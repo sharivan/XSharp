@@ -13,7 +13,7 @@ using XSharp.Math.Fixed.Geometry;
 namespace XSharp.Engine.Entities.Weapons;
 
 [NativeSoundGame(OriginalGame.X2)]
-public sealed class X2StrikeChainWeapon : Weapon, INativeWeaponAttack, IX2StrikeChainWorld, IPlayerUpdateObserver
+public sealed class X2StrikeChainWeapon : Weapon, INativeWeaponAttack, IX2StrikeChainWorld, IPlayerUpdateObserver,IPlayerFiringPoseSource
 {
     [Precache] internal new static void Precache()
     {
@@ -30,6 +30,9 @@ public sealed class X2StrikeChainWeapon : Weapon, INativeWeaponAttack, IX2Strike
     public OriginalGame WeaponGame => OriginalGame.X2;
     public byte NativeWeaponIndex => Charged ? (byte)0x15 : (byte)0x0C;
     public X2StrikeChainControl Control => control;
+    public bool HoldsFiringPose(Player player)=>player==PlayerOwner&&control.Alive&&
+        Engine.SelectedSpecialWeapon?.Id==BaseEngine.StrikeChainWeaponId&&!player.Dying&&!player.TakingDamage&&
+        !player.Teleporting&&!player.CrossingBossDoor&&!player.NoClip&&!player.IsCaptured;
     public override bool InitializeInCurrentUpdate => true;
     protected override FixedSingle GetBaseDamage() => Charged ? 4 : 2;
     protected override void OnCreate() { base.OnCreate(); SpriteSheetName = BaseEngine.StrikeChainSheet; SetAnimationNames("Original"); }

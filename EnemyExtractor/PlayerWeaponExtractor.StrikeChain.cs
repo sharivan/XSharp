@@ -54,6 +54,7 @@ public static partial class PlayerWeaponExtractor
             Span(0x019816,0x019C7A,"Ordinary chain, shared placement, rope, player/target movement, debit/refund and cleanup."),
             Span(0x01A6A4,0x01A8DE,"Charged chain state machine, extended range, target movement and native energy debit/refund."),
             Span(0x06AF22,0x06AF82,"Player admission, costs and weapon actor mappings."),
+            Span(0x08C43E,0x08C452,"Selected chain0C with active player shot count and1F35 ownership synthesizes Shot to retain the firing pose."),
             Span(0x06B790,0x06B794,"Ordinary chain collision box."),
             Span(0x06BA17,0x06BA1B,"Charged chain collision box."),
             Span(0x01892B,0x018963,"Shared gun placement."),

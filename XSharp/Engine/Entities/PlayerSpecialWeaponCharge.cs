@@ -4,15 +4,7 @@ namespace XSharp.Engine.Entities;
 
 public partial class Player
 {
-    internal XSharp.Math.Fixed.Geometry.Vector SpecialWeaponGunOrigin
-    {
-        get
-        {
-            var offset = GetShotOrigin() + new XSharp.Math.Fixed.Geometry.Vector(Consts.LEMON_HITBOX.Width * .5, Consts.LEMON_HITBOX.Height * .5);
-            var direction = WallSliding ? Direction.Oposite() : Direction;
-            return direction == Direction.RIGHT ? Hitbox.RightTop + offset : Hitbox.LeftTop + new XSharp.Math.Fixed.Geometry.Vector(-offset.X, offset.Y);
-        }
-    }
+    internal XSharp.Math.Fixed.Geometry.Vector SpecialWeaponGunOrigin=>FiringGunOrigin;
     private void UpdateChargedSpecialWeaponInput()
     {
         bool available = !Dying && !NoClip && !teleporting && MountedVehicle == null;
@@ -34,7 +26,6 @@ public partial class Player
             }
             if (Standing || PreWalking) RefreshStandingShotAnimation(); else RefreshAnimation();
         }
-        if (Shooting && ++shotFrameCounter > Consts.SHOT_DURATION)
-        { Shooting = false; RefreshAnimation(); }
+        AdvanceWeaponFiringPoseClock();
     }
 }

@@ -83,6 +83,7 @@ internal static class StrikeChainSmoke
             for(int i=0;i<40;i++)
             {
                 Tick(); if(i==0) Require(Roots() is [{Charged:true}],"Full release did not create a charged chain.");
+                if(Roots().Any(w=>w.Control.Alive))Require(engine.Player.Shooting,"Player lowered the gun before the charged chain returned.");
                 Require(engine.GetWeaponEnergy("strike_chain")==7168-256,"Charged chain waived its base cost or charged more than its zero additional cost.");
                 chargedRope |= Links()==9;
                 if(i==18) Capture("charged");

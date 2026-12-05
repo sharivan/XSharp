@@ -93,9 +93,11 @@ public sealed class NativeX3Buster : BusterWeapon
         CheckCollisionWithWorld = false;
         CheckCollisionWithSolidSprites = false;
         KillOnOffscreen = false;
-        if (!suppliedOrigin && X3BusterControl.TryGunOrigin(PlayerOwner.RequestedPhysicsOrigin, PlayerImage,
-            Direction == Direction.RIGHT, out Vector gun))
-            Origin = gun;
+        if (!suppliedOrigin)
+        {
+            if(PlayerOwner.TryGetAirborneGunOrigin(Direction,out Vector sharedGun))Origin=sharedGun;
+            else if(X3BusterControl.TryGunOrigin(PlayerOwner.RequestedPhysicsOrigin,PlayerImage,Direction==Direction.RIGHT,out Vector gun))Origin=gun;
+        }
         control.Initialize(WeaponId, Direction == Direction.RIGHT, Origin);
         Sync();
         if (IsStoredArmShot)
@@ -113,7 +115,8 @@ public sealed class NativeX3Buster : BusterWeapon
         base.OnThink();
         if (FrameCounter != 0)
         {
-            control.Step(PlayerOwner.RequestedPhysicsOrigin, PlayerImage, Engine.Camera.Left.Floor(), Engine.Camera.Top.Floor());
+            Vector? sharedGun=PlayerOwner.TryGetAirborneGunOrigin(Direction,out Vector gun)?gun:null;
+            control.Step(PlayerOwner.RequestedPhysicsOrigin, PlayerImage, Engine.Camera.Left.Floor(), Engine.Camera.Top.Floor(),sharedGun);
             if (WeaponId == 3 && control.Alive && control.OriginalState.Routine == 2 && Engine.FrameCounter > SpawnFrame &&
                 X3BusterTrailControl.ShouldEmit(unchecked((byte) Engine.FrameCounter)))
             {

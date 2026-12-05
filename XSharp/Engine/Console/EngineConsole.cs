@@ -524,13 +524,23 @@ public abstract partial class BaseEngine
             Player.ApplyConsolePhysics(PlayerPhysics);
         }
     }
+    /// <summary>The desktop message host supplies Pause as press events because
+    /// Windows keyboards need not send its release. DirectInput can retain it.</summary>
+    public bool UsesWindowPauseKeyEvents {get;set;}
+    public void NotifyWindowPauseKeyPress(bool repeated=false)
+    {
+        if(repeated)return;
+        Console.KeyState("pause",false);
+        Console.KeyState("pause",true);
+        Console.KeyState("pause",false);
+    }
     private Keys PollConsoleBindings(IKeyboardState state)
     {
         foreach (string name in Console.Bindings.Keys.ToArray())
             // The desktop filter owns console toggle keys, including while the
             // console captures input. Do not toggle twice on its closing key.
             if (!Console.Bindings[name].Equals("toggleconsole", StringComparison.OrdinalIgnoreCase) &&
-                Enum.TryParse<Key>(name, true, out var key))
+                Enum.TryParse<Key>(name, true, out var key)&&!(UsesWindowPauseKeyEvents&&key==Key.Pause))
                 Console.KeyState(name, state.IsPressed(key));
         Console.Flush();
         return ConsoleButtonState;

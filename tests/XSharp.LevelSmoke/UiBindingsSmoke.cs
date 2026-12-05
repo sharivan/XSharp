@@ -27,6 +27,14 @@ internal static class UiBindingsSmoke
                 return Application.FilterMessage(ref message);
             }
             var c = engine.Console;
+            var frozen=typeof(BaseEngine).GetField("frameAdvance",System.Reflection.BindingFlags.Instance|System.Reflection.BindingFlags.NonPublic)!;
+            for(int i=0;i<6;i++)
+            {
+                Require(Key(System.Windows.Forms.Keys.Pause));c.Flush();
+                Require((bool)frozen.GetValue(engine)! == ((i&1)==0));
+                Require(Key(System.Windows.Forms.Keys.Pause,true));c.Flush();
+                Require((bool)frozen.GetValue(engine)! == ((i&1)==0));
+            }
             Require(Key(System.Windows.Forms.Keys.Oemtilde) && c.IsOpen);
             Require(Key(System.Windows.Forms.Keys.Oemtilde, true) && c.IsOpen);
             c.SetBinding("grave", ""); c.SetBinding("f6", "toggleconsole");
