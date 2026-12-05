@@ -521,6 +521,13 @@ public class MMXCoreLoader(LevelWriter writer) : MMXCore
                             writer.AddEntity("enemy_aclanda", props);
                             break;
                         }
+                        if (Type == 1 && XSharp.Engine.Levels.NativeBreakableCatalog.TryGetX2(info.eventId, out _))
+                        {
+                            foreach (var property in XSharp.Engine.Levels.NativeBreakableCatalog.GetX2Properties(info.eventId, info.eventSubId))
+                                ((IDictionary<string, object>)props)[property.Key] = XSharp.Engine.Levels.NativeBreakableCatalog.PropertyValue(property.Value);
+                            writer.AddEntity("func_breakable", props);
+                            break;
+                        }
                         props.id = info.eventId;
                         props.subid = info.eventSubId;
                         writer.AddEntity("original_object", props);

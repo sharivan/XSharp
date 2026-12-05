@@ -1,0 +1,70 @@
+{
+  "schema": 1,
+  "scope": "Configurable breakables, native X2 import families, X1 igloo resistance and Spin Wheel slope regression. Not whole-game parity.",
+  "engineTests": {
+    "passed": 6750,
+    "skipped": 17,
+    "failed": 0,
+    "enabledRomChecks": [
+      "X2",
+      "X3"
+    ]
+  },
+  "slopeRegression": {
+    "isolatedCases": 24,
+    "fullRampCases": 8,
+    "passed": 32,
+    "failedBeforeFix": 12,
+    "sourceDescriptor": "06B754:00000909000000080808",
+    "sideProbeService": "08CE4C"
+  },
+  "regeneration": {
+    "game": "X2",
+    "runtimePackages": 13,
+    "editableProjects": 13,
+    "smallReceivers": 17,
+    "largeReceivers": 14,
+    "semanticFields": true,
+    "sourceIdsOnlyInProvenance": true
+  },
+  "breakableHost": {
+    "breakables": true,
+    "stage": "X2/03",
+    "importedReceivers": 3,
+    "proximity": true,
+    "busterRejected": true,
+    "spinWheelCollision": true,
+    "mapLocal": true,
+    "chargedOneContact": true,
+    "saveContinuation": true,
+    "noLateAssets": true,
+    "muted": true
+  },
+  "weaponHost": {
+    "spinWheel": true,
+    "ordinaryTerrain": true,
+    "enemyDamage": true,
+    "chargedFragments": 8,
+    "saveUpdates": 32,
+    "bk2Updates": 32,
+    "noLateAssets": true,
+    "muted": true,
+    "noRom": true
+  },
+  "builds": {
+    "LevelSmoke": "passed, zero warnings/errors",
+    "LevelSandbox": "passed, zero warnings/errors",
+    "Demo": "passed, zero warnings/errors"
+  },
+  "pending": [
+    "Native block debris rendering and exact allocation/RNG protocol",
+    "Full original tile-probe scratch/slot timing",
+    "X2 Ice/Crystal Block/Wall individual controller completion",
+    "X3 Tornado Fang playable controller and individual destructible-map adaptations"
+  ],
+  "sourceSha256": {
+    "docs/parity/x1-breakables-source.json": "55B1B76D8B8F037A9F1640B67CC1B171143E5383F1BF86B8C2369B18B658A4C3",
+    "docs/parity/x2-spin-wheel/drillable-block-source.json": "FF537BB62C9D04A9A3922C1674E5B55247BE4C471BD1A9A85D7DE4DD33D38254",
+    "tools/levels/x2-breakables.json": "4F6DF1C19C17E685AFD5834A916184E1FC10C3005880CB9F9F4ED667202BFAAD"
+  }
+}

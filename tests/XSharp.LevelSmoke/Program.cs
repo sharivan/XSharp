@@ -72,7 +72,7 @@ internal static class Program
             Action<BaseEngine> configure = host =>
             {
                 host.ConsoleAutoConfig = false;
-                if (args.Contains("--spin-wheel") || args.Contains("--strike-chain") || args.Contains("--speed-burner") || args.Contains("--crystal-hunter"))
+                if (args.Contains("--breakables") || args.Contains("--spin-wheel") || args.Contains("--strike-chain") || args.Contains("--speed-burner") || args.Contains("--crystal-hunter"))
                 {
                     host.PlayerProfile = XSharp.Engine.Players.PlayerProfile.X2;
                     host.EquipArmor(ArmorParts.Arms, new(OriginalGame.X2));
@@ -182,6 +182,8 @@ internal static class Program
                 return CapsuleMovieSmoke.Run(engine, movie[16..], args.Contains("--diagnostic-cross-build"));
             if (args.Contains("--penguin-capsule-walkout"))
                 return PenguinCapsuleWalkoutSmoke.Run(engine, keys => ((ScriptedLevelEngine)engine).Input = keys, args.Contains("--hold-right"));
+            if (args.Contains("--breakables"))
+                return BreakableSmoke.Run(engine, keys => ((ScriptedLevelEngine)engine).Input = keys);
             if (args.Contains("--spin-wheel"))
                 return SpinWheelSmoke.Run(engine, keys => ((ScriptedLevelEngine)engine).Input = keys,
                     capturePath, callback => ((ScriptedLevelEngine)engine).BeforePresent = callback);

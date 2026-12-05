@@ -16,6 +16,7 @@ public sealed class X2ShoryukenWeapon : Weapon, INativeWeaponAttack
     public Player PlayerOwner { get => (Player)Shooter; set => Shooter = value; }
     public OriginalGame WeaponGame => OriginalGame.X2;
     public byte NativeWeaponIndex => 4;
+    public override WeaponAttackIdentity AttackIdentity=>new("shoryuken");
     public override bool InitializeInCurrentUpdate => true;
     protected override FixedSingle GetBaseDamage() => X2ShoryukenData.CommonDamage;
     protected override void OnCreate()

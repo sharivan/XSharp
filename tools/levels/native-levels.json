@@ -5,6 +5,7 @@
     "X3": { "rom": "ZeroIsJegue.mmx", "sha1": "B226F7EC59283B05C1E276E2F433893F45027CAC", "stages": 15 }
   },
   "hooks": {
+    "X2/*": ["x2_breakables.py"],
     "X1/02": ["chameleon.py"],
     "X1/08": ["penguin.py"]
   },

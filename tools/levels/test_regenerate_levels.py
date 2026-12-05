@@ -9,6 +9,33 @@ import regenerate_levels as tool
 
 
 class RegenerationTests(unittest.TestCase):
+    def test_x2_breakable_hook_is_idempotent_and_preserves_unreviewed_actors(self):
+        catalog=json.loads((tool.ROOT/"tools/levels/x2-breakables.json").read_text())
+        entries={"level.json":json.dumps({"game":"X2","stageId":3,"id":"X2/03","sourceSha1":catalog["sourceSha1"]}).encode(),
+                 "entities/entities.json":json.dumps([
+                     {"ClassName":"original_object","Properties":{"origin":{"x":"696","y":"376"},"id":100,"subid":36}},
+                     {"ClassName":"original_object","Properties":{"origin":{"x":"900","y":"376"},"id":101,"subid":0}}]).encode()}
+        config={"hooks":{"X2/*":["x2_breakables.py"]}}
+        tool.apply_hooks(entries,"X2/03",config);expected=dict(entries)
+        tool.apply_hooks(entries,"X2/03",config);self.assertEqual(expected,entries)
+        rows=json.loads(entries["entities/entities.json"])
+        self.assertEqual("func_breakable",rows[0]["ClassName"])
+        self.assertNotIn("subid",rows[0]["Properties"])
+        self.assertEqual("Reflect",rows[0]["Properties"]["RejectedWeapons"])
+        self.assertEqual("original_object",rows[1]["ClassName"])
+
+    def test_large_breakable_hook_uses_material_specific_recipe_after_direct_export(self):
+        catalog=json.loads((tool.ROOT/"tools/levels/x2-breakables.json").read_text())
+        entries={"level.json":json.dumps({"game":"X2","stageId":7,"sourceSha1":catalog["sourceSha1"]}).encode(),
+                 "events/native.json":b'[{"type":3,"id":102,"subtype":30,"x":6959,"y":4831}]',
+                 "entities/entities.json":b'[{"ClassName":"func_breakable","Properties":{"origin":{"x":6959,"y":4831}}}]'}
+        config={"hooks":{"X2/*":["x2_breakables.py"]}}
+        tool.apply_hooks(entries,"X2/07",config);expected=dict(entries)
+        tool.apply_hooks(entries,"X2/07",config);self.assertEqual(expected,entries)
+        props=json.loads(entries["entities/entities.json"])[0]["Properties"]
+        self.assertEqual("0,0,14;0,16,14;16,0,14;16,16,14",props["MapReplacements"])
+        self.assertEqual(-17,props["Bounds"]["mins"]["x"])
+
     def entries(self):
         return {"level.json": json.dumps({"game": "X1", "stageId": 8, "id": "X1/08"}).encode(),
                 "entities/entities.json": b'[{"ClassName":"enemy_gunvolt","Properties":{"KillOnOffscreen":true,"SpawnOnlyOnDirection":"RIGHT, BOTH_VERTICAL"}}]'}

@@ -52,6 +52,7 @@ public sealed class X1ArmBusterWeapon : BusterWeapon
     }
     public override BusterProfile Profile => BusterProfile.X1;
     public override byte NativeWeaponIndex => 2;
+    public override WeaponAttackIdentity AttackIdentity=>new("buster","super_charged");
     protected override PlayerWeaponKind Kind => PlayerWeaponKind.Charged;
     protected override FixedSingle GetBaseDamage()
     {

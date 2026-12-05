@@ -41,7 +41,8 @@ def write_package(path, entries):
 
 
 def apply_hooks(entries, identity, config, repo=ROOT):
-    for name in config.get("hooks", {}).get(identity, []):
+    hooks=config.get("hooks", {})
+    for name in hooks.get(identity.split("/")[0]+"/*", [])+hooks.get(identity, []):
         path = (CONFIG.parent / "hooks" / name).resolve()
         if not path.is_relative_to((CONFIG.parent / "hooks").resolve()):
             raise ValueError("Hook escapes the versioned hook directory")

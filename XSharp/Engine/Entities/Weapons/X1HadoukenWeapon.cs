@@ -20,6 +20,7 @@ public sealed class X1HadoukenWeapon : Weapon, INativeWeaponAttack
     public Direction? InitialDirection { get; set; }
     public OriginalGame WeaponGame => OriginalGame.X1;
     public byte NativeWeaponIndex => 4;
+    public override WeaponAttackIdentity AttackIdentity=>new("hadouken");
     public override bool InitializeInCurrentUpdate => true;
     protected override FixedSingle GetBaseDamage() => 32;
     protected override void OnCreate()

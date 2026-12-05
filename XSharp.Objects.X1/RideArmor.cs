@@ -11,7 +11,7 @@ namespace XSharp.Objects.X1;
 
 /// <summary>The optional X1 vehicle, independent of hostile actors and ROM loading.
 /// Original global vehicle controller: $83:8000. Armor Soldier owns its separate AI.</summary>
-public sealed class RideArmor : OriginalObjectSprite, IPlayerVehicle, INativeWeaponAttack
+public sealed class RideArmor : OriginalObjectSprite, IPlayerVehicle, INativeWeaponAttack, IWeaponAttackIdentity
 {
     public static OriginalObjectDefinition Data { get; } = new(typeof(RideArmor));
     public override OriginalObjectDefinition Definition => Data;
@@ -24,6 +24,7 @@ public sealed class RideArmor : OriginalObjectSprite, IPlayerVehicle, INativeWea
     public Player Rider => rider;
     public XSharp.Engine.Content.OriginalGame WeaponGame => XSharp.Engine.Content.OriginalGame.X1;
     public byte NativeWeaponIndex => (byte) Control.PunchKind;
+    public WeaponAttackIdentity AttackIdentity => new("ride_armor", Control.PunchKind == 0x1A ? "dash_punch" : "punch");
     private EntityReference<Player> rider;
     private EntityReference<RideArmorRider> riderSprite;
     private Keys held, pressed;

@@ -29,6 +29,7 @@ public sealed class X2StrikeChainWeapon : Weapon, INativeWeaponAttack, IX2Strike
     public Direction InitialDirection { get; set; }
     public OriginalGame WeaponGame => OriginalGame.X2;
     public byte NativeWeaponIndex => Charged ? (byte)0x15 : (byte)0x0C;
+    public override WeaponAttackIdentity AttackIdentity=>new("strike_chain",Charged?"charged":"normal");
     public X2StrikeChainControl Control => control;
     public bool HoldsFiringPose(Player player)=>player==PlayerOwner&&control.Alive&&
         Engine.SelectedSpecialWeapon?.Id==BaseEngine.StrikeChainWeaponId&&!player.Dying&&!player.TakingDamage&&

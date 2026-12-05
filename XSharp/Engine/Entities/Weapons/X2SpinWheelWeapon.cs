@@ -32,6 +32,7 @@ public sealed class X2SpinWheelWeapon : Weapon, INativeWeaponAttack, IX2SpinWhee
     public int FragmentNumber { get; set; }
     public OriginalGame WeaponGame => OriginalGame.X2;
     public byte NativeWeaponIndex => Charged ? (byte)0x13 : (byte)0x0A;
+    public override WeaponAttackIdentity AttackIdentity=>new("spin_wheel",Charged?"charged":"normal");
     public X2SpinWheelControl.State OrdinaryState => wheel.Snapshot;
     public X2ChargedSpinWheelControl.State ChargedState => charge.Snapshot;
     public override bool InitializeInCurrentUpdate => true;
@@ -93,8 +94,17 @@ public sealed class X2SpinWheelWeapon : Weapon, INativeWeaponAttack, IX2SpinWhee
     }
     private void PlayCue(byte cue) => Engine.PlayNativeSound(OriginalGame.X2, cue, "Spin Wheel", GetType().FullName);
     protected override Box GetHitbox() => Charged ? charge.Hitbox : wheel.Hitbox;
-    protected override Box GetCollisionBox() => new(Vector.NULL_VECTOR, (-9, -9), (9, 9));
+    // $06:B754 has distinct receiver and terrain geometry: damage half-size9,
+    // terrain half-size8, and side inset8. $08:CE4C consequently tests the
+    // horizontal centerline, not the entire foot band against a rising slope.
+    protected override Box GetCollisionBox() => new(Vector.NULL_VECTOR, (-8, -8), (8, 8));
+    protected override FixedSingle GetCollisionBoxHeadHeight() => 8;
+    protected override FixedSingle GetCollisionBoxLegsHeight() => 7; // One engine pixel at native center Y after WORLD_OFFSET.
+    protected internal override bool UseInclusiveWorldFloorProbes => true;
     public override bool CanHit(Enemy enemy) => Damage > 0 && X2BusterControl.Intersects(Hitbox, enemy.Hitbox);
+    // The native receiver includes the bottom/right contact edges. The generic
+    // half-open touching test would discard a wheel resting exactly on a block.
+    protected override bool CheckTouching(Entity entity) => entity is Enemy enemy ? CanHit(enemy) : base.CheckTouching(entity);
     protected override void OnStartTouch(Entity entity) { if (entity is Enemy enemy && CanHit(enemy)) Hit(enemy); }
     protected override void OnTouching(Entity entity) { if (entity is Enemy enemy && CanHit(enemy)) Hit(enemy); }
     protected override void OnHit(Enemy enemy, FixedSingle damage)
@@ -117,7 +127,7 @@ public sealed class X2SpinWheelWeapon : Weapon, INativeWeaponAttack, IX2SpinWhee
         var collider = WorldCollider;
         Origin += Move(collider, requested - Origin, true, !falling);
         bool floor = collider.Landed;
-        floorMaterial = Material(Origin + (0, 9));
+        floorMaterial = Material(Origin + (0, 8));
         return new(Origin, floor, collider.BlockedLeft || collider.BlockedRight, floorMaterial, requested.Y.Floor());
     }
     private void UpdateDust()

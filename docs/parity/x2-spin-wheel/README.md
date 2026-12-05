@@ -180,6 +180,19 @@ placement; verify wheel-specific breakable terrain interactions; compare an
 original-game trace across slopes, walls and target resistance rows. The source
 stage0E floor override remains explicit in the controller and is not inferred
 by the general terrain adapter. No new BizHawk session was required here.
+
+Slope regression: the host previously reused the damage half-size9 for terrain
+and let the entire side rectangle touch the supporting slope. This incorrectly
+set a wall flag and entered the native stall branch. Source descriptor06:B754
+(`00 00 09 09 00 00 00 08 08 08`) instead specifies terrain half-size8 and
+side inset8. Service08:CE4C tests center Y and top+inset/bottom-inset, so all
+three horizontal probes are on the wheel's centerline. The host now preserves
+that thin side band, inclusive floor probes and separate inclusive damage box.
+It reads floor material at the actual terrain foot rather than the damage foot.
+`SpinWheelSlopeIntegrationTests` exercises all12 slope materials both ways and
+eight complete ascending/descending half/quarter ramps through the production
+adapter and native wheel controller. These32 tests pass; complete original
+tile-probe scratch/slot semantics remain separate precision work.
 The existing [recomp audit](../../megaman-x2-recomp-audit.md) remains relevant:
 that project's generated code executes original routines, rather than providing
 a library of semantic weapon controllers.

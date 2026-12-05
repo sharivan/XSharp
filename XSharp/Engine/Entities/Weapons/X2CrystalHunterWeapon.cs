@@ -21,6 +21,7 @@ public sealed class X2CrystalHunterWeapon : Weapon,INativeWeaponAttack,IX2Crysta
     public Direction InitialDirection {get;set;}
     public OriginalGame WeaponGame=>OriginalGame.X2;
     public byte NativeWeaponIndex=>7;
+    public override WeaponAttackIdentity AttackIdentity=>new("crystal_hunter");
     public X2CrystalHunterControl.State OriginalState=>control.Snapshot;
     internal Enemy CapturedEnemy=>captured?.Target;
     public bool CountsAsOutgoing=>captured is null||control.Phase==CrystalHunterPhase.Capture;

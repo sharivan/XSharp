@@ -1,0 +1,64 @@
+{
+  "schema": 1,
+  "game": "X2",
+  "sourceSha1": "637079014421563283CDED6AEAA0604597B2E33C",
+  "profiles": [
+    {
+      "actor": 100,
+      "entry": "02D218",
+      "damageRow": "06F727",
+      "review": "Invisible single-map receiver;2 HP, row19, metatile increment. Debris presentation remains a separate pass.",
+      "properties": {
+        "StartingHealth": 2,
+        "AcceptedWeapons": "spin_wheel,shoryuken,giga_crush",
+        "RejectedWeapons": "Reflect",
+        "WeaponDamage": "spin_wheel=1;spin_wheel:charged=5;shoryuken=16;giga_crush=1",
+        "ReplacementMapOffset": 1,
+        "ReplaceMapOnBreak": true,
+        "SpawnOnNear": true,
+        "Respawnable": true,
+        "KillOnOffscreen": true,
+        "SoundProfile": "X2"
+      }
+    },
+    {
+      "actor": 102,
+      "entry": "02D2AA",
+      "damageRow": "06F727",
+      "review": "Invisible 2x2-map receiver, HP2/row19; recipe09 or0B selected by the source debris material.",
+      "properties": {
+        "StartingHealth": 2,
+        "AcceptedWeapons": "spin_wheel,shoryuken,giga_crush",
+        "RejectedWeapons": "Reflect",
+        "WeaponDamage": "spin_wheel=1;spin_wheel:charged=5;shoryuken=16;giga_crush=1",
+        "ReplaceMapOnBreak": true,
+        "SpawnOnNear": true,
+        "Respawnable": true,
+        "KillOnOffscreen": true,
+        "Bounds": {
+          "origin": {
+            "x": 0,
+            "y": 0
+          },
+          "mins": {
+            "x": -17,
+            "y": -17
+          },
+          "maxs": {
+            "x": 17,
+            "y": 17
+          }
+        },
+        "SoundProfile": "X2"
+      },
+      "variants": {
+        "30": {
+          "MapReplacements": "0,0,14;0,16,14;16,0,14;16,16,14"
+        },
+        "33": {
+          "MapReplacements": "0,0,32;0,16,32;16,0,32;16,16,32"
+        }
+      }
+    }
+  ]
+}

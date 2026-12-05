@@ -151,3 +151,11 @@ enemy module's `Assets/Enemies/Slidame.exit.json` resource. The game uses
 prepared IDs from the imported stage and leaves the reader in the toolset.
 The [exit research](../docs/enemies/native/slidame-encounter-source.json)
 documents the table addresses, ordered-write hashes and BizHawk captures.
+
+`Mmx2MapRecipes.ReadForeground(romBytes, stage, selector)` exposes the same
+stage-relative foreground decoder independently of an encounter. Coordinates
+are relative to the caller's anchor. The importer uses the reviewed stage07
+recipes09/0B for the larger X2 drilling blocks; the ROM-backed tests verify
+their emitted `func_breakable.MapReplacements`. Keep this reader in the
+toolset: the runtime consumes prepared maps and never needs the ROM.
+See [the breakable family audit](../docs/parity/x2-spin-wheel/drillable-blocks.md).

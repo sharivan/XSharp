@@ -13,6 +13,12 @@ public abstract class BusterWeapon : Weapon, INativeWeaponAttack
         get;
     }
     public PlayerWeaponKind BusterKind => Kind;
+    public override WeaponAttackIdentity AttackIdentity=>new("buster",Kind switch
+    {
+        PlayerWeaponKind.Lemon=>IsDashBuster?"dash":"normal",
+        PlayerWeaponKind.SemiCharged=>"semi_charged",
+        _=>"charged"
+    });
     public virtual bool IsDashBuster => this is BusterLemon { DashLemon: true };
     public OriginalGame WeaponGame => Profile.SourceGame ?? Engine.CurrentGame;
     public bool UsesOriginalWeaponDamage => Profile.SourceGame.HasValue;

@@ -30,6 +30,7 @@ public sealed class X2PurpleBuster : BusterWeapon
     public X2ArmBusterState OriginalState => control.OriginalState;
     public override BusterProfile Profile => BusterProfile.X2;
     public override byte NativeWeaponIndex => 29;
+    public override WeaponAttackIdentity AttackIdentity=>new("buster","super_charged");
     public override bool InitializeInCurrentUpdate => true;
     protected override PlayerWeaponKind Kind => PlayerWeaponKind.Charged;
     protected override FixedSingle GetBaseDamage()

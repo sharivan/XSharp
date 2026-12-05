@@ -22,6 +22,7 @@ public sealed class X2SpeedBurnerWeapon : Weapon,INativeWeaponAttack,IX2SpeedBur
     public Direction InitialDirection {get;set;}
     public OriginalGame WeaponGame=>OriginalGame.X2;
     public byte NativeWeaponIndex=>Charged?(byte)0x17:(byte)0x0E;
+    public override WeaponAttackIdentity AttackIdentity=>new("speed_burner",Charged?"charged":"normal");
     public X2SpeedBurnerControl.State OrdinaryState=>fire.Snapshot;
     public bool Burning=>Charged&&dash.Active;
     public byte BurningTimer=>dash.Timer;

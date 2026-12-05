@@ -57,6 +57,7 @@ public sealed class X3CrossShotWeapon : BusterWeapon
     public override BusterProfile Profile => BusterProfile.X3;
     protected override PlayerWeaponKind Kind => PlayerWeaponKind.Charged;
     public override byte NativeWeaponIndex => Variant == 0 ? (byte) 31 : (byte) 32;
+    public override WeaponAttackIdentity AttackIdentity=>new("buster","cross");
     public X3CrossShotState OriginalState => control.OriginalState;
     protected override FixedSingle GetBaseDamage()
     {

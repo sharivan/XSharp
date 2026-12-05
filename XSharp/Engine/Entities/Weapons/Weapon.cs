@@ -6,8 +6,9 @@ using static XSharp.Engine.Consts;
 
 namespace XSharp.Engine.Entities.Weapons;
 
-public abstract class Weapon : Sprite
+public abstract class Weapon : Sprite,IWeaponAttackIdentity
 {
+    public virtual WeaponAttackIdentity AttackIdentity=>new(GetType().Name);
     #region Precache
     [Precache]
     internal static void Precache()

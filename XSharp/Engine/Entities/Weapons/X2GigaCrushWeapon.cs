@@ -24,6 +24,7 @@ public sealed class X2GigaCrushWeapon : Weapon, INativeWeaponAttack
     }
     public OriginalGame WeaponGame => OriginalGame.X2;
     public byte NativeWeaponIndex => 15;
+    public override WeaponAttackIdentity AttackIdentity=>new("giga_crush");
     public X2GigaCrushBlastControl OriginalControl { get; } = new();
     public override bool InitializeInCurrentUpdate => true;
     protected override void OnCreate()

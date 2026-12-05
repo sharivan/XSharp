@@ -33,6 +33,7 @@ public sealed class X1ArmMuzzleWeapon : Weapon, INativeWeaponAttack
     public byte NativeWeaponIndex => 29;
     public override bool InitializeInCurrentUpdate => true;
     public X1ArmMuzzleControl.State OriginalState => control.Snapshot;
+    public override WeaponAttackIdentity AttackIdentity => new("buster", "super_charged");
     protected override void OnCreate()
     {
         base.OnCreate();

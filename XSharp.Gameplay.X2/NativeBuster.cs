@@ -22,6 +22,7 @@ public sealed class NativeBuster : Weapon, INativeWeaponAttack
     }
     public XSharp.Engine.Content.OriginalGame WeaponGame => XSharp.Engine.Content.OriginalGame.X2;
     public byte NativeWeaponIndex => WeaponId;
+    public override WeaponAttackIdentity AttackIdentity=>new("buster",WeaponId switch{1=>"semi_charged",3=>"charged",6=>"dash",_=>"normal"});
     public bool UsesOriginalWeaponDamage => Engine.PlayerBuster.SourceGame == WeaponGame;
     public XSharp.Engine.Content.PlayerWeaponKind BusterKind => WeaponId switch
     {

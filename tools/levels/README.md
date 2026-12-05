@@ -79,3 +79,12 @@ the reviewed body at the source position for testing while the RT-55J room's
 defeat/output gate remains pending. This temporary admission is explicit and
 regenerable. See `docs/development/configurable-capsules-and-dialogues.md`.
 Other native controllers are migrated as their individual options are reviewed.
+
+Game-wide hooks such as `X2/*` run before the exact stage's hooks. The
+`x2_breakables.py` hook uses `x2-breakables.json`, also embedded by the C#
+importer, to emit `func_breakable` for reviewed X2 actors64/66. Source variant
+bits become damage policy, bounds and relative map replacements; they do not
+become runtime entity properties. All31 placements across13 X2 stages are
+covered. Other objects retain their own controllers until reviewed. Check the
+ROM-derived resistance and recipes with
+`python tools/parity/extract_breakable_source.py --check`.

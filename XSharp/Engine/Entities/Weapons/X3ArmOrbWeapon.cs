@@ -64,6 +64,7 @@ public sealed class X3ArmOrbWeapon : BusterWeapon
     public override BusterProfile Profile => BusterProfile.X3;
     protected override PlayerWeaponKind Kind => PlayerWeaponKind.Charged;
     public override byte NativeWeaponIndex => 29;
+    public override WeaponAttackIdentity AttackIdentity=>new("buster","super_charged");
     public X3ArmOrbState OriginalState => control.OriginalState;
     protected override FixedSingle GetBaseDamage()
     {

@@ -51,7 +51,7 @@ public class Igloo : Enemy
     {
         base.OnSpawn();
 
-        HitResponse = HitResponse.REFLECT; // TODO : This enemy should only reflect shots but Fire Wave (or another desired weapon).
+        HitResponse = HitResponse.REFLECT;
         ContactDamage = 0;
         Health = HP;
         SpawnFacedToPlayer = false;
@@ -104,13 +104,21 @@ public class Igloo : Enemy
 
     protected override bool OnTakeDamage(Sprite attacker, ref FixedSingle damage)
     {
-        if (attacker is INativeWeaponAttack { WeaponGame: OriginalGame.X1, NativeWeaponIndex: 0x19 or 0x1A } attack)
+        // $86:EF37 + row11 offset0226 = $86:F15D. Positive columns
+        // are Hadouken04=32, Fire Wave0A=3/14=4 and fists19=5/1A=10.
+        // Keep this receiver's own policy; a weapon's fallback damage is not
+        // the native resistance of the igloo.
+        int acceptedDamage = attacker is INativeWeaponAttack { WeaponGame: OriginalGame.X1 } attack
+            ? attack.NativeWeaponIndex switch { 0x04 => 32, 0x0A => 3, 0x14 => 4, 0x19 => 5, 0x1A => 10, _ => 0 }
+            : attacker is IWeaponAttackIdentity { AttackIdentity.Weapon: "fire_wave" } named
+                ? named.AttackIdentity.Variant == "charged" ? 4 : 3 : 0;
+        if (acceptedDamage != 0)
         {
-            // Class 11 reflects buster fire, but accepts fist columns 19/1A as 5/10 damage.
+            // Class 11 reflects buster fire, but accepts the named fire/fist columns.
             // There is no per-swing immunity: the movie's frames 368..371 apply four successive 5-HP hits.
             HitResponse previous = HitResponse;
             HitResponse = HitResponse.ACCEPT;
-            damage = attack.NativeWeaponIndex == 0x1A ? 10 : 5;
+            damage = acceptedDamage;
             try
             {
                 return base.OnTakeDamage(attacker, ref damage);

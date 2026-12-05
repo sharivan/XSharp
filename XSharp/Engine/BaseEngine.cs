@@ -4392,6 +4392,7 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
                 0x06 when CurrentGame == XSharp.Engine.Content.OriginalGame.X1 => AddPlanty(subid, origin),
                 0x07 when CurrentGame == XSharp.Engine.Content.OriginalGame.X1 => AddLaunchOctupus(subid, origin),
                 0x09 when CurrentGame == XSharp.Engine.Content.OriginalGame.X2 => null, // Scriver belongs to the optional X2 enemies module.
+                0x64 or 0x66 when CurrentGame == XSharp.Engine.Content.OriginalGame.X2 => AddNativeX2Breakable(origin, id, subid),
                 0x0A when CurrentGame == XSharp.Engine.Content.OriginalGame.X1 => AddStingChameleon(subid, origin),
                 0x0B when CurrentGame == XSharp.Engine.Content.OriginalGame.X1 => AddAxeMax(subid, origin),
                 0x0C when CurrentGame == XSharp.Engine.Content.OriginalGame.X1 => AddFlameMammoth(origin),
