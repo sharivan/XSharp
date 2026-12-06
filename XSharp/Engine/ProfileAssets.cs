@@ -301,7 +301,8 @@ public abstract partial class BaseEngine
             NativeEnergyCosts = root.TryGetProperty("nativeEnergyCosts", out var nativeCosts) && nativeCosts.GetBoolean(),
             ChargeGame = root.TryGetProperty("chargeGame",out var chargeGame)?Enum.Parse<OriginalGame>(chargeGame.GetString(),true):null,
             MinimumShotEnergy = root.TryGetProperty("minimumShotEnergy",out var minimum)?minimum.GetInt32():null,
-            PlayerPaletteName = root.TryGetProperty("playerPaletteName",out var playerPalette)?playerPalette.GetString():null
+            PlayerPaletteName = root.TryGetProperty("playerPaletteName",out var playerPalette)?playerPalette.GetString():null,
+            HudIconAsset = root.TryGetProperty("hudIconAsset",out var hudIcon)?hudIcon.GetString():null
         };
         definition.Validate();
         if ((kind == "armor-ability") != (definition.ArmorAbility != null))

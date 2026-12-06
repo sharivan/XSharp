@@ -72,6 +72,8 @@ internal static class Program
             Action<BaseEngine> configure = host =>
             {
                 host.ConsoleAutoConfig = false;
+                if(args.Contains("--weapon-hud"))host.RegisterSpecialWeapon(
+                    new("shotgun_ice","HUD-only X1 selection fixture",28,1){SourceGame=OriginalGame.X1},_=>false);
                 if (args.Contains("--breakables") || args.Contains("--spin-wheel") || args.Contains("--strike-chain") || args.Contains("--speed-burner") || args.Contains("--crystal-hunter"))
                 {
                     host.PlayerProfile = XSharp.Engine.Players.PlayerProfile.X2;
@@ -195,6 +197,9 @@ internal static class Program
                 return PenguinCapsuleWalkoutSmoke.Run(engine, keys => ((ScriptedLevelEngine)engine).Input = keys, args.Contains("--hold-right"));
             if (args.Contains("--breakables"))
                 return BreakableSmoke.Run(engine, keys => ((ScriptedLevelEngine)engine).Input = keys);
+            if (args.Contains("--weapon-hud"))
+                return WeaponHudSmoke.Run(engine, keys => ((ScriptedLevelEngine)engine).Input = keys,
+                    capturePath, callback => ((ScriptedLevelEngine)engine).BeforePresent = callback);
             if (args.Contains("--spin-wheel"))
                 return SpinWheelSmoke.Run(engine, keys => ((ScriptedLevelEngine)engine).Input = keys,
                     capturePath, callback => ((ScriptedLevelEngine)engine).BeforePresent = callback);

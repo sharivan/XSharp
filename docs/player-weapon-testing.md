@@ -201,3 +201,33 @@ The startup grant variables are explicit engine startup options, not aliases for
 new convars. The existing armor, HP and sound convars retain their own environment
 bindings. See [armor configuration](development/player-armors.md) and
 [Spin Wheel implementation status](parity/x2-spin-wheel/README.md).
+
+## Gameplay weapon-meter symbols
+
+The meter below the energy segments now displays the selected weapon's native
+symbol. Its source is the weapon definition's `SourceGame`, independently of
+the current stage, player profile or pause-menu profile. X1/X2/X3 each carry
+their own small `HUD/<game>/WeaponIcons.png` atlas and matching manifest in their
+data-only asset assembly; displaying an icon does not mount another game or
+initialize its pause menu. Symbols reuse the retained native equipment glyphs,
+with their source VRAM/CGRAM and original tile/palette descriptors.
+
+All registered weapon icons are loaded during level precache, before console
+grants or weapon cycling can select them. Selection and state restoration only
+look up prepared frames. A custom weapon can override its symbol with
+`SpecialWeaponDefinition.HudIconAsset` or `"hudIconAsset": "HUD/Custom/drill.png"`
+in its profile asset. The image must be packaged, at most64x64 pixels, and present
+at level load. A custom weapon without a defined symbol keeps the legacy W
+fallback; native weapons use their extracted glyphs when their updated game
+package is mounted.
+
+Regenerate the three tiny atlases from the retained native menu packages with:
+
+```powershell
+python tools/Export-WeaponHudIcons.py
+```
+
+The command requires no ROM, emulator, Pillow, graphics or audio device. Each
+manifest retains the source ROM identity and source package SHA256. The pixel
+tests compare regenerated PNGs byte for byte, including all30 native symbols.
+See [the validation receipt](weapon-hud-icons-validation.json).

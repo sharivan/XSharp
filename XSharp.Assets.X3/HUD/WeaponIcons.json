@@ -1,0 +1,78 @@
+{
+  "schema": 1,
+  "game": "X3",
+  "sourceRomSha1": "B226F7EC59283B05C1E276E2F433893F45027CAC",
+  "icons": [
+    {
+      "weapon": "acid_burst",
+      "x": 0,
+      "y": 0,
+      "width": 16,
+      "height": 16
+    },
+    {
+      "weapon": "parasitic_bomb",
+      "x": 16,
+      "y": 0,
+      "width": 16,
+      "height": 16
+    },
+    {
+      "weapon": "triad_thunder",
+      "x": 32,
+      "y": 0,
+      "width": 16,
+      "height": 16
+    },
+    {
+      "weapon": "spinning_blade",
+      "x": 48,
+      "y": 0,
+      "width": 16,
+      "height": 16
+    },
+    {
+      "weapon": "ray_splasher",
+      "x": 64,
+      "y": 0,
+      "width": 16,
+      "height": 16
+    },
+    {
+      "weapon": "gravity_well",
+      "x": 80,
+      "y": 0,
+      "width": 16,
+      "height": 16
+    },
+    {
+      "weapon": "frost_shield",
+      "x": 96,
+      "y": 0,
+      "width": 16,
+      "height": 16
+    },
+    {
+      "weapon": "tornado_fang",
+      "x": 112,
+      "y": 0,
+      "width": 16,
+      "height": 16
+    },
+    {
+      "weapon": "hyper_charge",
+      "x": 128,
+      "y": 0,
+      "width": 16,
+      "height": 16
+    },
+    {
+      "weapon": "buster",
+      "x": 144,
+      "y": 0,
+      "width": 16,
+      "height": 16
+    }
+  ],
+  "sourcePackageSha256": "BAFCACC53E9B5726755CA5344046EC117B670C661C30124338C5ACD621D37295"
+}

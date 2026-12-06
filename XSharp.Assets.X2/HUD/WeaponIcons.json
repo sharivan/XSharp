@@ -1,0 +1,85 @@
+{
+  "schema": 1,
+  "game": "X2",
+  "sourceRomSha1": "637079014421563283CDED6AEAA0604597B2E33C",
+  "icons": [
+    {
+      "weapon": "crystal_hunter",
+      "x": 0,
+      "y": 0,
+      "width": 16,
+      "height": 16
+    },
+    {
+      "weapon": "bubble_splash",
+      "x": 16,
+      "y": 0,
+      "width": 16,
+      "height": 16
+    },
+    {
+      "weapon": "silk_shot",
+      "x": 32,
+      "y": 0,
+      "width": 16,
+      "height": 16
+    },
+    {
+      "weapon": "spin_wheel",
+      "x": 48,
+      "y": 0,
+      "width": 16,
+      "height": 16
+    },
+    {
+      "weapon": "sonic_slicer",
+      "x": 64,
+      "y": 0,
+      "width": 16,
+      "height": 16
+    },
+    {
+      "weapon": "strike_chain",
+      "x": 80,
+      "y": 0,
+      "width": 16,
+      "height": 16
+    },
+    {
+      "weapon": "magnet_mine",
+      "x": 96,
+      "y": 0,
+      "width": 16,
+      "height": 16
+    },
+    {
+      "weapon": "speed_burner",
+      "x": 112,
+      "y": 0,
+      "width": 16,
+      "height": 16
+    },
+    {
+      "weapon": "giga_crush",
+      "x": 128,
+      "y": 0,
+      "width": 16,
+      "height": 16
+    },
+    {
+      "weapon": "item_tracer",
+      "x": 144,
+      "y": 0,
+      "width": 16,
+      "height": 16
+    },
+    {
+      "weapon": "buster",
+      "x": 160,
+      "y": 0,
+      "width": 16,
+      "height": 16
+    }
+  ],
+  "sourcePackageSha256": "F838D4B099F861FFF33F62437B18284489539CD932FCBEBE3DB36DA4333EB00B"
+}

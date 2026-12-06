@@ -33,6 +33,9 @@ public sealed record SpecialWeaponDefinition(string Id, string Name, int EnergyC
     /// admission while a discounted shot costs less, or a charged shot costs more.</summary>
     public int? MinimumShotEnergy { get; init; }
     public string PlayerPaletteName { get; init; }
+    /// <summary>Optional packaged image overriding the source game's HUD symbol.
+    /// Prepared at level load; a custom weapon without an icon retains the W fallback.</summary>
+    public string HudIconAsset { get; init; }
     public void Validate()
     {
         ArmorAbility?.Validate();
@@ -45,7 +48,8 @@ public sealed record SpecialWeaponDefinition(string Id, string Name, int EnergyC
             NativeEnergyCosts && (!SourceGame.HasValue || ArmorAbility != null || ChargedShotCost is { } total && total < ShotCost) ||
             MinimumShotEnergy is { } minimum && (minimum < 0 || minimum > EnergyCapacity) ||
             ChargeGame.HasValue != ChargedShotCost.HasValue || ChargeGame is OriginalGame.X1 ||
-            ChargeGame.HasValue && !Enum.IsDefined(ChargeGame.Value) || PlayerPaletteName is { Length: 0 })
+            ChargeGame.HasValue && !Enum.IsDefined(ChargeGame.Value) || PlayerPaletteName is { Length: 0 } ||
+            HudIconAsset!=null && string.IsNullOrWhiteSpace(HudIconAsset))
             throw new ArgumentException("Invalid special weapon definition.");
     }
 }

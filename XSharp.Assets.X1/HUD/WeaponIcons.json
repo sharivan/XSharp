@@ -1,0 +1,71 @@
+{
+  "schema": 1,
+  "game": "X1",
+  "sourceRomSha1": "449A00631208FBCC8D58209E66D0D488674B7FB1",
+  "icons": [
+    {
+      "weapon": "buster",
+      "x": 0,
+      "y": 0,
+      "width": 16,
+      "height": 16
+    },
+    {
+      "weapon": "homing_torpedo",
+      "x": 16,
+      "y": 0,
+      "width": 16,
+      "height": 16
+    },
+    {
+      "weapon": "chameleon_sting",
+      "x": 32,
+      "y": 0,
+      "width": 16,
+      "height": 16
+    },
+    {
+      "weapon": "rolling_shield",
+      "x": 48,
+      "y": 0,
+      "width": 16,
+      "height": 16
+    },
+    {
+      "weapon": "fire_wave",
+      "x": 64,
+      "y": 0,
+      "width": 16,
+      "height": 16
+    },
+    {
+      "weapon": "storm_tornado",
+      "x": 80,
+      "y": 0,
+      "width": 16,
+      "height": 16
+    },
+    {
+      "weapon": "electric_spark",
+      "x": 96,
+      "y": 0,
+      "width": 16,
+      "height": 16
+    },
+    {
+      "weapon": "boomerang_cutter",
+      "x": 112,
+      "y": 0,
+      "width": 16,
+      "height": 16
+    },
+    {
+      "weapon": "shotgun_ice",
+      "x": 128,
+      "y": 0,
+      "width": 16,
+      "height": 16
+    }
+  ],
+  "sourcePackageSha256": "2E1CD297BC022D6C8D62AEA3A357126979AA18C5DDF951E21CDCA18E3077868A"
+}

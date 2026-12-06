@@ -7,6 +7,10 @@
     <Nullable>annotations</Nullable>
   </PropertyGroup>
   <ItemGroup>
+    <EmbeddedResource Include="../XSharp.Assets.X1/HUD/*" LogicalName="HUD/X1/%(Filename)%(Extension)" />
+    <EmbeddedResource Include="../XSharp.Assets.X2/HUD/*" LogicalName="HUD/X2/%(Filename)%(Extension)" />
+    <EmbeddedResource Include="../XSharp.Assets.X3/HUD/*" LogicalName="HUD/X3/%(Filename)%(Extension)" />
+    <EmbeddedResource Include="Fixtures/Profiles/custom-weapon-hud.png" LogicalName="HUD/Tests/custom.png" />
     <None Include="../docs/parity/x2-crystal-hunter/native-warp.json" Link="Fixtures/CrystalHunter/native-warp.json" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../docs/parity/x2-speed-burner/native-trails.json" Link="Fixtures/SpeedBurner/native-trails.json" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../docs/parity/x2-speed-burner/native-water.json" Link="Fixtures/SpeedBurner/native-water.json" CopyToOutputDirectory="PreserveNewest" />

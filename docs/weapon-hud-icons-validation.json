@@ -1,0 +1,38 @@
+{
+  "date": "2026-12-06",
+  "branch": "fix/weapon-hud-icons",
+  "reportedProblem": "WeaponEnergyHUD always rendered HUDImage.W instead of the selected weapon symbol",
+  "source": "Retained X1/X2/X3 native equipment icon tables and VRAM/CGRAM in the revision-identified equipment.xmenu assets",
+  "regenerate": "python tools/Export-WeaponHudIcons.py",
+  "nativeSymbols": {"X1": 9, "X2": 11, "X3": 10},
+  "tests": {
+    "pixelRegenerationTests": 2,
+    "focusedEngineTests": 5,
+    "fullEngineSuite": {"passed": 6771, "skipped": 35, "failed": 0},
+    "coreTestAndD3D9HostDllSha256": "78345C3251F6A069A03015B46131DD6EBC28356830158BA3BE76073B8F38F296",
+    "sandboxBuild": "passed; zero warnings and errors"
+  },
+  "host": {
+    "backend": "Direct3D9",
+    "muted": true,
+    "weapons": ["shotgun_ice", "spin_wheel", "strike_chain", "speed_burner", "crystal_hunter", "tornado_fang"],
+    "distinctPreparedFrames": 6,
+    "visibleWeaponMeter": true,
+    "saveStateRestoration": true,
+    "noLateAssets": true,
+    "inspectedActualScreenshots": ["shotgun_ice", "spin_wheel", "tornado_fang"],
+    "note": "Shotgun Ice is a HUD selection fixture, not a new firing-controller implementation"
+  },
+  "coverage": [
+    "All30 built-in glyphs regenerate byte-identically, with retained source identities",
+    "Per-weapon game identity, independently of player and menu profiles",
+    "One prepared native texture per game and custom packaged image overrides",
+    "Only cached frame lookups during grants, selection and state restoration",
+    "W fallback for custom definitions without a symbol",
+    "Invalid manifests, duplicate IDs and mismatched game identities rejected at precache"
+  ],
+  "limits": [
+    "This reuses native equipment glyphs with the existing gameplay meter; it does not replace the entire meter with each game's original HUD",
+    "The GPU host checks use Direct3D9; other renderer implementations share the frame-override path but were not exercised here"
+  ]
+}

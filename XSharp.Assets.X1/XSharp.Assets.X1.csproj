@@ -4,6 +4,7 @@
     <Description>Data-only X1 profile resources; no engine, audio backend, renderer or gameplay dependencies.</Description>
   </PropertyGroup>
   <ItemGroup>
+    <EmbeddedResource Include="HUD/*.png;HUD/*.json"><LogicalName>HUD/X1/%(Filename)%(Extension)</LogicalName></EmbeddedResource>
     <EmbeddedResource Include="Techniques/*.png;Techniques/*.json"><LogicalName>Techniques/X1/%(Filename)%(Extension)</LogicalName></EmbeddedResource>
     <EmbeddedResource Include="Capsules/*.png;Capsules/*.json;Capsules/*.bin"><LogicalName>Capsules/X1/%(Filename)%(Extension)</LogicalName></EmbeddedResource>
     <EmbeddedResource Include="../XSharp/Assets/Sounds/Native/X1/**/*.json;../XSharp/Assets/Sounds/Native/X1/**/*.flac;../XSharp/Assets/Sounds/Native/X1/**/*.wav;../XSharp/Assets/Sounds/Native/X1/**/*.mp3"><LogicalName>Sounds/Native/X1/%(RecursiveDir)%(Filename)%(Extension)</LogicalName></EmbeddedResource>

@@ -100,6 +100,7 @@ public abstract partial class BaseEngine
         PrecacheHUDLayoutImages();
         foreach (var weapon in specialWeapons.Values.ToArray())
             weapon.Precache?.Invoke(this);
+        PrecacheWeaponHudIcons();
 
         // Snapshot: precache callbacks may register further dependencies, but must not spawn actors.
         // Keep OnLoaded/data-factory declarations even when their actors are not placed yet.
