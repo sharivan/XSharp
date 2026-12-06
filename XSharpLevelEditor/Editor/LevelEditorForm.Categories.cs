@@ -8,6 +8,9 @@ public partial class LevelEditorForm
     private readonly List<int> visibleTiles = [];
     private readonly Dictionary<string, HashSet<int>> tileGroups = new(StringComparer.OrdinalIgnoreCase);
     private readonly Dictionary<int, string> tileNames = [];
+    private object? categoryPreview;
+    private (string Key, byte[] Value)[] categoryAssets = [];
+    internal int TileCategoryBuilds { get; private set; }
     private static bool InCategory(string name, string category)
     {
         return name.Equals(category, StringComparison.OrdinalIgnoreCase) || name.StartsWith(category + "/", StringComparison.OrdinalIgnoreCase);
@@ -28,6 +31,10 @@ public partial class LevelEditorForm
             return;
         string? previous = tileCategory.SelectedItem?.ToString();
         var preview = images.Preview(canvas.Layer.Tilemap);
+        var definitionsAssets = document.Assets.Where(a => a.Key.EndsWith(TileDefinitions.Extension, StringComparison.OrdinalIgnoreCase))
+            .OrderBy(a => a.Key).Select(a => (a.Key, a.Value)).ToArray();
+        if (ReferenceEquals(categoryPreview, preview) && categoryAssets.SequenceEqual(definitionsAssets)) return;
+        categoryPreview = preview; categoryAssets = definitionsAssets; TileCategoryBuilds++;
         tileGroups.Clear();
         tileNames.Clear();
         for (int id = 0; id < preview.Count; id++)
@@ -37,7 +44,7 @@ public partial class LevelEditorForm
                 tileGroups[category] = set = [];
             set.Add(id);
         }
-        foreach (var asset in document.Assets.Where(a => a.Key.EndsWith(TileDefinitions.Extension, StringComparison.OrdinalIgnoreCase)).OrderBy(a => a.Key))
+        foreach (var asset in definitionsAssets)
         {
             try
             {

@@ -31,7 +31,7 @@ public partial class LevelEditorForm
         using(var pixels=new Bitmap(16,16))
         using(var graphics=System.Drawing.Graphics.FromImage(pixels))
         {
-            typeof(MapCanvas).GetMethod("DrawLayoutGrids",System.Reflection.BindingFlags.Instance|System.Reflection.BindingFlags.NonPublic)!.Invoke(form.canvas,[graphics,"ForegroundLayout",new Point(0,0),new Point(15,15)]);
+            typeof(MapCanvas).GetMethod("DrawLayoutGrids",System.Reflection.BindingFlags.Instance|System.Reflection.BindingFlags.NonPublic)!.Invoke(form.canvas,[new ViewportGraphics(graphics),"ForegroundLayout",new Point(0,0),new Point(15,15)]);
             Need(unchecked((uint)pixels.GetPixel(1,1).ToArgb())==map.Pixels(1)[17],"Decorative lower grid covered native upper-plane pixels.");
         }
         using var browser=new ResourceBrowserForm(form.document,"ForegroundTilemap");if (visual) browser.ShowForSmoke(form);browser.RunSmoke();

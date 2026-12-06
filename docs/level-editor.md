@@ -1,8 +1,11 @@
 # Level editor implementation
 
 The level editor provides a Windows editing host over the portable
-XSharp.LevelEditing API. The editor itself initializes no game or graphics
-device. The music picker opens audio output only on an explicit Preview request.
+XSharp.LevelEditing API. Graphics viewports initialize an editor-only hardware
+Direct2D target, with GDI+ as a fallback; no gameplay engine is initialized. The
+music picker opens audio output only on an explicit Preview request. See
+[editor rendering](editor-rendering.md) for cache behavior, troubleshooting and
+validation.
 F5 builds the current document and opens a separate muted
 LevelSandbox process.
 

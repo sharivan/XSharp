@@ -50,7 +50,7 @@ internal sealed partial class MapCanvas
             (new PointF((float)r.X, (float)cy), 1), (new PointF((float)right, (float)cy), 2), (new PointF((float)r.X, (float)bottom), 9),
             (new PointF((float)cx, (float)bottom), 8), (new PointF((float)right, (float)bottom), 10) };
     }
-    private void DrawCameraOverlay(System.Drawing.Graphics graphics)
+    private void DrawCameraOverlay(ViewportGraphics graphics)
     {
         if (Document == null)
             return;

@@ -16,6 +16,7 @@ public partial class LevelEditorForm : Form
     private EntitySprites? entitySprites;
     private IReadOnlyList<CatalogItem> catalog = [];
     private bool updating;
+    private bool documentRefreshQueued;
     private Point canvasPosition;
     private readonly string? initialPath;
     private record TerrainChoice(Guid Id, string Name)
@@ -242,8 +243,11 @@ public partial class LevelEditorForm : Form
     private void DocumentChanged()
     {
         // Defer rebuilding controls until an active PropertyGrid/DataGridView edit has returned.
-        if (IsHandleCreated && !IsDisposed)
-            BeginInvoke((Action) (() => { if (!IsDisposed) RefreshDocument(); }));
+        if (IsHandleCreated && !IsDisposed && !documentRefreshQueued)
+        {
+            documentRefreshQueued = true;
+            BeginInvoke((Action) (() => { documentRefreshQueued = false; if (!IsDisposed) RefreshDocument(); }));
+        }
     }
     private void RefreshDocument()
     {
@@ -268,9 +272,13 @@ public partial class LevelEditorForm : Form
             entityList.Items.Add(new EntityChoice(entity.Id, $"{entity.ClassName}  {entity.TargetName}  ({entity.X}, {entity.Y})"));
         entityList.SelectedItem = entityList.Items.Cast<EntityChoice>().FirstOrDefault(e => e.Id == selected);
         entityList.EndUpdate();
-        assetList.Items.Clear();
-        foreach (string key in document.Assets.Keys.OrderBy(k => k))
-            assetList.Items.Add(key);
+        var assetKeys = document.Assets.Keys.OrderBy(k => k).ToArray();
+        if (!assetList.Items.Cast<string>().SequenceEqual(assetKeys))
+        {
+            string? selectedAsset = assetList.SelectedItem as string;
+            assetList.BeginUpdate(); assetList.Items.Clear(); assetList.Items.AddRange(assetKeys);
+            assetList.SelectedItem = selectedAsset; assetList.EndUpdate();
+        }
         updating = false;
         RefreshTileCategories();
         RefreshSettingsTree();
@@ -367,12 +375,11 @@ public partial class LevelEditorForm : Form
         float oo = layer.Opacity, no = (float) opacity.Value / 100;
         document.Edit("Layer presentation", () => { layer.Visible = ov; layer.Locked = ol; layer.Opacity = oo; }, () => { layer.Visible = nv; layer.Locked = nl; layer.Opacity = no; });
     }
-    private void PalettePaint(object? sender, PaintEventArgs e)
+    private void PalettePaint(ViewportGraphics graphics)
     {
         if (images == null || canvas.Layer == null)
             return;
-        e.Graphics.InterpolationMode = System.Drawing.Drawing2D.InterpolationMode.NearestNeighbor;
-        e.Graphics.PixelOffsetMode = System.Drawing.Drawing2D.PixelOffsetMode.Half;
+        palette.Surface.UseImageSet(images, images.Generation);
         int count = visibleTiles.Count, scroll = palette.AutoScrollPosition.Y;
         int first = System.Math.Max(0, -scroll / 36), last = System.Math.Min((count + 5) / 6, (-scroll + palette.Height) / 36 + 1);
         for (int row = first; row < last; row++)
@@ -384,9 +391,9 @@ public partial class LevelEditorForm : Form
                 int id = visibleTiles[slot];
                 var image = images.Get(canvas.Layer.Tilemap, id);
                 if (image != null)
-                    e.Graphics.DrawImage(image, col * 36, row * 36 + scroll, 32, 32);
+                    graphics.DrawImage(image, col * 36, row * 36 + scroll, 32, 32);
                 if (canvas.Tile == id)
-                    e.Graphics.DrawRectangle(Pens.Yellow, col * 36, row * 36 + scroll, 33, 33);
+                    graphics.DrawRectangle(Pens.Yellow, col * 36, row * 36 + scroll, 33, 33);
             }
     }
     private void PaletteMouseDown(object? sender, MouseEventArgs e)
@@ -791,6 +798,7 @@ public partial class LevelEditorForm : Form
         if (document == null)
             return;
         var next = new MapImages(document, ReportDiagnostic);
+        canvas.Surface.ClearImages(); palette.Surface.ClearImages();
         images?.Dispose();
         images = next;
         canvas.Images = images;

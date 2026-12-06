@@ -43,7 +43,7 @@ internal sealed partial class MapCanvas
         moveStamp = null; Capture = false; UpdateToolPresentation(); Invalidate(); return true;
     }
     private bool HideMovingCell(TileLayer layer, int x, int y) => movingTiles && ReferenceEquals(layer, Layer) && (moveSource.Contains(x, y) || moveDestination.Contains(x, y));
-    private void DrawTileMove(System.Drawing.Graphics graphics)
+    private void DrawTileMove(ViewportGraphics graphics)
     {
         if (!movingTiles || moveStamp == null || Images == null || Layer == null) return;
         for (int y = 0; y < moveStamp.Height; y++) for (int x = 0; x < moveStamp.Width; x++)

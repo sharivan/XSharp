@@ -15,6 +15,7 @@ internal sealed class MapImages : IDisposable
     private readonly MapDocument document;
     private readonly Dictionary<LevelResourceState, string?> resourceIndex = [];
     private string? currentSnapshot;
+    internal int Generation { get; private set; }
     internal string? PreviewWarning { get; private set; }
     private readonly Action<ProjectDiagnostic>? report;
     private readonly HashSet<string> reported = [];
@@ -68,6 +69,7 @@ internal sealed class MapImages : IDisposable
         foreach (var image in images.Values) image.Dispose(); images.Clear();
         previews.Clear(); foreach (var pair in next) previews.Add(pair.Key, pair.Value);
         currentSnapshot = snapshot;
+        Generation++;
     }
     public IEnumerable<string> Names => previews.Keys.OrderBy(k => k);
     public TilemapPreview Preview(string name)

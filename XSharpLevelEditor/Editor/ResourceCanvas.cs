@@ -1,38 +1,45 @@
 namespace XSharp.Editor;
 
-internal sealed class ResourceCanvas : Control
+internal sealed class ResourceCanvas : AcceleratedViewport
 {
     internal Func<uint[]>? Pixels;
     internal int PixelSize = 16;
     internal int GridSize = 16;
     internal Action<int, int, MouseButtons>? EditPixel;
     private bool painting;
+    private Bitmap? bitmap;
+    private uint[]? previousPixels;
     public ResourceCanvas()
     {
-        DoubleBuffered = true;
         Width = Height = 256;
         BackColor = Color.DimGray;
     }
-    protected override void OnPaint(PaintEventArgs e)
+    private protected override void DrawViewport(ViewportGraphics graphics)
     {
-        base.OnPaint(e);
         var pixels = Pixels?.Invoke();
         if (pixels == null)
             return;
         if (pixels.Length != GridSize * GridSize) return;
-        using var bitmap = new Bitmap(GridSize, GridSize, System.Drawing.Imaging.PixelFormat.Format32bppArgb);
-        var data = bitmap.LockBits(new(0, 0, GridSize, GridSize), System.Drawing.Imaging.ImageLockMode.WriteOnly, bitmap.PixelFormat);
-        try { System.Runtime.InteropServices.Marshal.Copy(pixels.Select(p => unchecked((int)p)).ToArray(), 0, data.Scan0, pixels.Length); }
-        finally { bitmap.UnlockBits(data); }
-        e.Graphics.Clear(Color.DimGray);
-        e.Graphics.InterpolationMode = System.Drawing.Drawing2D.InterpolationMode.NearestNeighbor;
-        e.Graphics.PixelOffsetMode = System.Drawing.Drawing2D.PixelOffsetMode.Half;
-        e.Graphics.DrawImage(bitmap, new Rectangle(0, 0, GridSize * PixelSize, GridSize * PixelSize));
+        if (bitmap == null || bitmap.Width != GridSize || previousPixels == null || !pixels.AsSpan().SequenceEqual(previousPixels))
+        {
+            Surface.ClearImages(); bitmap?.Dispose();
+            bitmap = new Bitmap(GridSize, GridSize, System.Drawing.Imaging.PixelFormat.Format32bppArgb);
+            var data = bitmap.LockBits(new(0, 0, GridSize, GridSize), System.Drawing.Imaging.ImageLockMode.WriteOnly, bitmap.PixelFormat);
+            try { System.Runtime.InteropServices.Marshal.Copy(pixels.Select(p => unchecked((int)p)).ToArray(), 0, data.Scan0, pixels.Length); }
+            finally { bitmap.UnlockBits(data); }
+            previousPixels = (uint[])pixels.Clone();
+        }
+        graphics.DrawImage(bitmap, 0, 0, GridSize * PixelSize, GridSize * PixelSize);
         if (PixelSize >= 8)
         {
-            for (int x = 0; x <= GridSize; x++) e.Graphics.DrawLine(Pens.Gray, x * PixelSize, 0, x * PixelSize, GridSize * PixelSize);
-            for (int y = 0; y <= GridSize; y++) e.Graphics.DrawLine(Pens.Gray, 0, y * PixelSize, GridSize * PixelSize, y * PixelSize);
+            for (int x = 0; x <= GridSize; x++) graphics.DrawLine(Pens.Gray, x * PixelSize, 0, x * PixelSize, GridSize * PixelSize);
+            for (int y = 0; y <= GridSize; y++) graphics.DrawLine(Pens.Gray, 0, y * PixelSize, GridSize * PixelSize, y * PixelSize);
         }
+    }
+    protected override void Dispose(bool disposing)
+    {
+        if (disposing) { Surface.ClearImages(); bitmap?.Dispose(); bitmap = null; }
+        base.Dispose(disposing);
     }
     private void PaintAt(MouseEventArgs e)
     {

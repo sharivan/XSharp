@@ -51,19 +51,17 @@ internal sealed partial class MapCanvas
         PreviewChanged?.Invoke();
         Invalidate();
     }
-    private void DrawLayer(System.Drawing.Graphics g, TileLayer layer, Point top, Point bottom, bool? upperPlane = null)
+    private void DrawLayer(ViewportGraphics g, TileLayer layer, Point top, Point bottom, bool? upperPlane = null)
     {
         if (Document == null || Images == null) return;
         var (width, height) = Document.Size(layer);
-        using var attributes = new System.Drawing.Imaging.ImageAttributes();
-        attributes.SetColorMatrix(new System.Drawing.Imaging.ColorMatrix { Matrix33 = layer.Opacity });
         for (int y = System.Math.Max(0, top.Y / 16); y <= System.Math.Min(height - 1, bottom.Y / 16); y++)
             for (int x = System.Math.Max(0, top.X / 16); x <= System.Math.Min(width - 1, bottom.X / 16); x++)
             {
                 if (HideMovingCell(layer, x, y)) continue;
                 var image = Images.Get(layer.Tilemap, layer.Cells[y * width + x], layer.DownLayerVisible && upperPlane != true, layer.UpLayerVisible && upperPlane != false);
                 if (image == null) continue;
-                g.DrawImage(image, new Rectangle(x * 16, y * 16, 16, 16), 0, 0, 16, 16, GraphicsUnit.Pixel, attributes);
+                g.DrawImage(image, x * 16, y * 16, 16, 16, layer.Opacity);
                 if (upperPlane != true && Collisions && ReferenceEquals(layer, Layer) && Images.Preview(layer.Tilemap).Collision(layer.Cells[y * width + x]) != 0)
                 {
                     using var brush = new SolidBrush(Color.FromArgb(80, Color.Orange));
@@ -71,7 +69,7 @@ internal sealed partial class MapCanvas
                 }
             }
     }
-    private void DrawLayoutGrids(System.Drawing.Graphics g, string parent, Point top, Point bottom)
+    private void DrawLayoutGrids(ViewportGraphics g, string parent, Point top, Point bottom)
     {
         if (Document == null) return;
         var owner = Document.Project.Layers.FirstOrDefault(l => l.Name == parent);
@@ -82,7 +80,7 @@ internal sealed partial class MapCanvas
         if (owner?.Visible == true) DrawLayer(g, owner, top, bottom, true);
         foreach (var layer in extra.Where(l => l.AboveActors)) DrawLayer(g, layer, top, bottom);
     }
-    private void DrawBackgroundPreview(System.Drawing.Graphics g)
+    private void DrawBackgroundPreview(ViewportGraphics g)
     {
         if (Document == null || Images == null || Document.Project.Layers.FirstOrDefault(l => l.Name == "BackgroundLayout" && l.Visible) is not { } background) return;
         var source = Preview.BackgroundSource(Document.Project); var view = Preview.View;
@@ -103,7 +101,7 @@ internal sealed partial class MapCanvas
         }
         g.Restore(saved);
     }
-    private void DrawPreviewOverlay(System.Drawing.Graphics g)
+    private void DrawPreviewOverlay(ViewportGraphics g)
     {
         if (!PreviewCamera || Document == null) return;
         using var pen = new Pen(Color.Gold, 2 / Zoom);
@@ -131,7 +129,7 @@ internal sealed partial class MapCanvas
             g.DrawLine(pen, x - 6, y, x + 6, y); g.DrawLine(pen, x, y - 6, x, y + 6);
         }
     }
-    private void DrawSceneGrid(System.Drawing.Graphics g, int width, int height, Point top, Point bottom)
+    private void DrawSceneGrid(ViewportGraphics g, int width, int height, Point top, Point bottom)
     {
         if (!SceneGrid) return;
         using var pen = new Pen(Color.FromArgb(120, Color.LightSteelBlue), 1 / Zoom);
@@ -147,7 +145,7 @@ internal sealed partial class MapCanvas
         return horizontal ? (new((float)box.X, (float)entity.Y), new((float)(box.X + box.Width), (float)entity.Y), true)
             : (new((float)entity.X, (float)box.Y), new((float)entity.X, (float)(box.Y + box.Height)), false);
     }
-    private void DrawSplitter(System.Drawing.Graphics g, ProjectEntity entity)
+    private void DrawSplitter(ViewportGraphics g, ProjectEntity entity)
     {
         var (a, b, horizontal) = SplitterLine(entity);
         using var pen = new Pen(Color.MediumPurple, 2 / Zoom);
@@ -169,7 +167,7 @@ internal sealed partial class MapCanvas
         if (!checkpoint || !backwardOnly) Arrow(1);
         if (!checkpoint || backwardOnly) Arrow(-1);
     }
-    private void DrawRelationships(System.Drawing.Graphics g)
+    private void DrawRelationships(ViewportGraphics g)
     {
         if (!ShowConnections || !ShowEntities || IsBackground || Document == null || SelectedEntity is not Guid selected) return;
         using var pen = new Pen(Color.LimeGreen, 1.5f / Zoom);

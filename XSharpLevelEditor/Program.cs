@@ -11,6 +11,13 @@ internal static class Program
         // To customize application configuration such as set high DPI settings or default font,
         // see https://aka.ms/applicationconfiguration.
         ApplicationConfiguration.Initialize();
+        if (args.FirstOrDefault() == "--self-test-rendering")
+        {
+            string log = args.ElementAtOrDefault(1) ?? Path.Combine(Path.GetTempPath(), "xsharp-editor-rendering.log");
+            try { File.WriteAllText(log, LevelEditorForm.RunRenderingSmoke(args.Contains("--require-hardware"))); }
+            catch (Exception error) { File.WriteAllText(log, error.ToString()); Environment.ExitCode = 1; }
+            return;
+        }
         if (args.FirstOrDefault() == "--self-test-music")
         {
             string log = Path.Combine(Path.GetTempPath(), "xsharp-editor-music-smoke.log");

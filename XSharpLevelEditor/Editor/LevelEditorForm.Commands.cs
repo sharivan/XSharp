@@ -75,7 +75,7 @@ public partial class LevelEditorForm
         visible.CheckedChanged += LayerOptionsChanged; locked.CheckedChanged += LayerOptionsChanged; opacity.ValueChanged += LayerOptionsChanged;
         terrains.SelectedIndexChanged += (_, _) => canvas.Terrain = terrains.SelectedItem is TerrainChoice choice ? choice.Id : null;
         tilemaps.SelectedIndexChanged += TilemapChanged; tileCategory.SelectedIndexChanged += (_, _) => FilterTiles(); tileSearch.TextChanged += (_, _) => FilterTiles();
-        palette.Paint += PalettePaint; palette.MouseDown += PaletteMouseDown;
+        palette.Render = PalettePaint; palette.MouseDown += PaletteMouseDown;
         viewportTabs.SelectedIndexChanged += (_, _) => ViewportChanged();
         catalogSearch.TextChanged += (_, _) => FilterCatalog(); catalogCategory.SelectedIndexChanged += (_, _) => FilterCatalog();
         catalogList.DoubleClick += (_, _) => SelectTool(MapTool.Entity);

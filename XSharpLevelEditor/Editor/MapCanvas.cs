@@ -9,7 +9,7 @@ internal enum MapTool
 }
 
 /// <summary>Visible-cell-only canvas. Document commands own all persisted changes and undo history.</summary>
-internal sealed partial class MapCanvas : Control
+internal sealed partial class MapCanvas : AcceleratedViewport
 {
     [System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)]
     internal MapDocument? Document
@@ -86,7 +86,6 @@ internal sealed partial class MapCanvas : Control
     private double oldX, oldY;
     public MapCanvas()
     {
-        DoubleBuffered = true;
         BackColor = Color.FromArgb(34, 38, 44);
         Dock = DockStyle.Fill;
         TabStop = true;
@@ -120,15 +119,12 @@ internal sealed partial class MapCanvas : Control
         Offset = new(screen.X - w.X * Zoom, screen.Y - w.Y * Zoom);
         Invalidate();
     }
-    protected override void OnPaint(PaintEventArgs e)
+    private protected override void DrawViewport(ViewportGraphics g)
     {
-        base.OnPaint(e);
         if (Document == null || Images == null)
             return;
         Images.SelectResources(PreviewCamera ? Preview.Resources : null);
-        var g = e.Graphics;
-        g.InterpolationMode = InterpolationMode.NearestNeighbor;
-        g.PixelOffsetMode = PixelOffsetMode.Half;
+        Surface.UseImageSet(Images, Images.Generation);
         g.TranslateTransform(Offset.X, Offset.Y);
         g.ScaleTransform(Zoom, Zoom);
         var top = World(Point.Empty);

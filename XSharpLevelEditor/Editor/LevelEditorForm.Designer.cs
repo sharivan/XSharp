@@ -105,7 +105,7 @@ namespace XSharp.Editor
             tileCategory = new ComboBox();
             tileSearch = new TextBox();
             tileLabel = new Label();
-            palette = new Panel();
+            palette = new TilePalettePanel();
             editTileButton = new Button();
             viewportTabs = new TabControl();
             foregroundView = new TabPage();
@@ -1418,7 +1418,7 @@ namespace XSharp.Editor
         private System.Windows.Forms.TextBox catalogSearch;
         private System.Windows.Forms.PropertyGrid inspector;
         private System.Windows.Forms.DataGridView outputs;
-        private System.Windows.Forms.Panel palette;
+        private TilePalettePanel palette;
         private System.Windows.Forms.TabControl tabs;
         private System.Windows.Forms.TabPage settingsTab;
         private System.Windows.Forms.TreeView settingsTree;
