@@ -28,14 +28,18 @@ internal static class CrystalHunterSmoke
         Tick(Keys.RIGHT);Tick();Tick(Keys.SHOT);
         Require(Roots().Length==1,"Ordinary input did not emit a crystal projectile.");
         Require(engine.GetWeaponEnergy("crystal_hunter")==7168-256,"Ordinary shot did not pay one point.");
-        var shot=Roots().Single();var target=engine.Entities.Create<SpinWheelSmoke.Target>(new{Origin=shot.Origin+(12,0)});target.Target.Spawn();
+        var shot=Roots().Single();var target=engine.Entities.Create<FrozenVisualTarget>(new{Origin=shot.Origin+(12,0)});target.Target.Spawn();
         for(int i=0;i<8&&!target.Target.IsCrystallized;i++)Tick();
-        Require(target.Target.IsCrystallized&&!target.Target.Visible&&target.Target.Health==31,"Accepted hit did not capture the surviving enemy.");
+        Require(target.Target.IsCrystallized&&target.Target.Visible&&target.Target.Health==31,"Accepted hit did not retain the visible enemy and native one-HP capture debit.");
+        string frozenAnimation=target.Target.CurrentAnimationName,frozenPalette=target.Target.PaletteName;
+        int frozenImage=target.Target.CurrentAnimation.CurrentFrame;
+        Require(frozenPalette=="spikyPalette"&&target.Target.DamageReactions==0,"Capture retained damage flashing or let a damage reaction replace the pose.");
         for(int i=0;i<60&&Roots().Single().OriginalState.Phase!=CrystalHunterPhase.Settled;i++)Tick();
         Require(Roots().Single().CollisionData==CollisionData.SOLID,"Formed crystal was not a solid platform.");
         Capture("frozen");
         long targetAge=target.Target.FrameCounter;for(int i=0;i<5;i++)Tick();
         Require(target.Target.FrameCounter==targetAge,"Frozen enemy kept executing its controller.");
+        Require(target.Target.CurrentAnimationName==frozenAnimation&&target.Target.CurrentAnimation.CurrentFrame==frozenImage&&target.Target.PaletteName==frozenPalette&&target.Target.Visible,"Frozen actor lost its captured pose, color or visibility.");
         using var state=new MemoryStream();
         Save();var expected=Trace(40);Restore();Require(expected.SequenceEqual(Trace(40)),"Frozen crystal save-state continuation diverged.");
         Restore();string movie=Path.Combine(Path.GetTempPath(),"xsharp-crystal-"+Guid.NewGuid().ToString("N")+".bk2");
@@ -61,7 +65,7 @@ internal static class CrystalHunterSmoke
                 crystal=Roots().Select(w=>new{w.Alive,w.Spawning,w.FrameCounter,canUpdate=typeof(BaseEngine).GetMethod("CanUpdateGameplayEntity",BindingFlags.NonPublic|BindingFlags.Instance)!.Invoke(engine,[w]),w.OriginalState})});
         }
         Require(shattered&&!Roots().Any(),"Player dash did not shatter the solid crystal: "+JsonSerializer.Serialize(dashTrace));
-        Require(cues.Any(c=>c.Command==0x43)&&cues.Any(c=>c.Command==0x2C),"Crystal formation/shatter native sounds were missing.");
+        Require(cues.Any(c=>c.Command==0x20)&&cues.Any(c=>c.Command==0x43)&&cues.Any(c=>c.Command==0x2C),"Accepted-hit, formation or shatter native sounds were missing.");
         Tick();engine.TrySetWeaponEnergy("crystal_hunter",7168);
         for(int i=0;i<141;i++)Tick(Keys.SHOT);
         foreach(var ordinary in Roots())ordinary.Kill();Tick();
@@ -139,5 +143,26 @@ internal static class CrystalHunterSmoke
                 }
             });Tick();
         }
+    }
+    // Reuse graphics already precached by the Penguin map; the receiver's capture policy is explicitly authored.
+    public sealed class FrozenVisualTarget : XSharp.Engine.Entities.Enemies.Enemy
+    {
+        public int DamageReactions { get;private set; }
+        public override bool CanBeCrystallized=>true;
+        public override XSharp.Engine.Content.OriginalGame SoundGame=>XSharp.Engine.Content.OriginalGame.X2;
+        protected override void OnCreate()
+        {
+            base.OnCreate();SpriteSheetName="Spiky";PaletteName="spikyPalette";SetAnimationNames("Wheeling");InitialAnimationName="Wheeling";
+        }
+        protected override void OnSpawn()
+        {
+            base.OnSpawn();Health=32;ContactDamage=0;Visible=true;Animating=true;CurrentAnimation.CurrentFrame=1;
+            CheckCollisionWithWorld=CheckCollisionWithSolidSprites=false;KillOnOffscreen=false;
+        }
+        protected override XSharp.Math.Fixed.Geometry.Box GetHitbox()=>new(XSharp.Math.Fixed.Geometry.Vector.NULL_VECTOR,(-8,-8),(8,8));
+        protected override XSharp.Math.Fixed.Geometry.Box GetCollisionBox()=>GetHitbox();
+        protected override void DoPhysics(){ }
+        protected override void OnDamaged(XSharp.Engine.Entities.Sprite attacker,XSharp.Math.Fixed.FixedSingle damage)
+        { DamageReactions++;CurrentAnimation.CurrentFrame=0;PaletteName="flashingPalette"; } // Must not replace a pose after capture.
     }
 }

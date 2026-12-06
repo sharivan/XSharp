@@ -1,0 +1,46 @@
+{
+  "date": "2026-12-06",
+  "scope": "Crystal Hunter incompatible receivers, retained target presentation and accepted-contact sound",
+  "sourceEvidence": "contact-source.json",
+  "romSha1": "637079014421563283CDED6AEAA0604597B2E33C",
+  "newLiveOriginalCapture": false,
+  "userConfirmedNativeHpDebit": true,
+  "engineTests": { "passed": 6784, "skipped": 35, "failed": 0 },
+  "focusedCases": 31,
+  "receiverChecks": [
+    "Unreviewed and explicit incompatible targets reflect without damage at HP1 and HP32",
+    "Ignored receiver contacts remain ignored",
+    "An explicit damage-only weakness can pass the receiver gate without opting into capture",
+    "Compatible nonlethal capture retains the source's one-HP debit"
+  ],
+  "presentationChecks": [
+    "The captured target remains visible",
+    "Current animation/frame and original palette remain unchanged while captive",
+    "The temporary damage-flash palette is restored before freezing",
+    "Normal damage reactions cannot replace the retained pose after attachment",
+    "Target AI frame counter remains frozen"
+  ],
+  "host": {
+    "backend": "direct3d9",
+    "allocationModesPassed": ["normal", "original-object-slots"],
+    "solidPlatform": true,
+    "dashShatter": true,
+    "acceptedHitCue20": true,
+    "formationCue43": true,
+    "shatterCue2C": true,
+    "crystalSaveUpdates": 40,
+    "crystalBk2Updates": 40,
+    "slowSaveOpportunities": 40,
+    "slowBk2Opportunities": 40,
+    "noLateAssets": true,
+    "muted": true,
+    "noRomAtRuntime": true
+  },
+  "strictX1Demo": { "passed": true, "totalUpdates": 2588, "snapshots": 4, "noLateAssets": true, "muted": true, "noRomAtRuntime": true },
+  "image": "host-frozen.png",
+  "limits": [
+    "The visible host receiver uses an already-precached enemy skin to test retained presentation; it is not an original-game rendered-frame comparison",
+    "Command-call fidelity does not establish a new BizHawk audio waveform comparison",
+    "Overdrive Ostrich is not implemented by this milestone; its damage-only hook is reserved for that future controller"
+  ]
+}

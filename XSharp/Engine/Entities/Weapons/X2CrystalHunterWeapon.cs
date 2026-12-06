@@ -81,6 +81,7 @@ public sealed class X2CrystalHunterWeapon : Weapon,INativeWeaponAttack,IX2Crysta
         if(enemy.Invincible){Reflect();return;}
         if(enemy.CanBeCrystallized&&enemy.Health>damage)
         {
+            base.OnHit(enemy,damage); // $08:DB0D queues the accepted-hit cue before capture/formation.
             captured=Engine.Entities.GetReferenceTo(enemy);enemy.BindCrystal(this);
             control.Capture(enemy.Origin,LimitedCrystalLifetime);Damage=0;
         }

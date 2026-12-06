@@ -27,10 +27,18 @@ public abstract class Enemy : Sprite
     /// <summary>Reviewed native receivers with response80 reverse Crystal Hunter
     /// without damage. This is independent of geometric size and other weapons.</summary>
     public virtual bool ReflectCrystalHunter => false;
+    /// <summary>Explicit damage-only weakness, reserved for receivers such as X2 Overdrive Ostrich. Ordinary incompatible targets reflect.</summary>
+    public virtual bool TakesCrystalHunterDamageWithoutCapture => false;
     internal void BindCrystal(X2CrystalHunterWeapon controller)
     {
         Engine.TrackCrystalHunterCapture(controller);
-        Visible=false;
+        // Capture retains the current pose and visibility. Do not freeze the temporary damage flash into the crystal.
+        if (flashing && lastPaletteName != null)
+        {
+            PaletteName = lastPaletteName;
+            lastPaletteName = null;
+            flashing = false;
+        }
     }
     private static readonly ConcurrentDictionary<Type, OriginalGame> defaultSoundGames = new();
     public virtual OriginalGame SoundGame => GetDefaultSoundGame(GetType());
@@ -232,7 +240,7 @@ public abstract class Enemy : Sprite
         if (IsCrystallized) return false;
         if (IgnoreShots)
             return false;
-        if (ReflectCrystalHunter && attacker is X2CrystalHunterWeapon crystal)
+        if (attacker is X2CrystalHunterWeapon crystal && (ReflectCrystalHunter || !CanBeCrystallized && !TakesCrystalHunterDamageWithoutCapture))
         {
             crystal.ReflectionSoundGame=SoundGame;
             crystal.Reflect();damage=0;return false;
@@ -283,7 +291,8 @@ public abstract class Enemy : Sprite
         // Physical native weapons do not pass through Weapon.NotifyHit.
         if (attacker is INativeWeaponAttack && attacker is not Weapon && damage > 0)
             PlayNativeDamageSound(attacker, damage);
-        OnDamaged(attacker, damage);
+        // Native capture replaces the normal damaged-enemy dispatcher. Its HP debit still occurs in ApplyHurt.
+        if (!IsCrystallized) OnDamaged(attacker, damage);
         base.OnTakeDamagePost(attacker, damage);
     }
 

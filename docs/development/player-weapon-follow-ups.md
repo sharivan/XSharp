@@ -7,12 +7,14 @@ These remain active work; unchecked entries are not completion claims.
   different native-to-carrier white-index mappings of X2 and X3.
 - [x] Cycle L upward and R downward through the current pause menu's weapon
   order, skipping unavailable entries rather than alphabetizing IDs.
-- [ ] Audit/correct the Crystal Hunter shot cue from original source.
-- [ ] Crystal Hunter must not directly damage ordinary enemies/nonweak bosses.
-  Reserve the native damage exception for Overdrive Ostrich when implemented.
-- [ ] A target which cannot be frozen must repel Crystal Hunter, including
-  low-health targets; freezing must not silently subtract an ordinary hit.
-- [ ] Confirm the original frozen actor's retained pose and display the enemy
+- [x] Audit Crystal Hunter audio: retain the silent ordinary launch and cue43
+  formation; restore the missing native accepted-hit cue20.
+- [x] Reflect Crystal Hunter from incompatible enemies/nonweak bosses. Reserve
+  damage-only weakness for Overdrive Ostrich when implemented. Preserve the
+  native internal HP debit before compatible capture, as the user confirmed.
+- [x] Incompatible targets repel Crystal Hunter even at one HP. Compatible
+  targets retain the ROM response01 and its lethal branch when applicable.
+- [x] Confirm the original frozen actor's retained pose and display the enemy
   inside the crystal in the state it had at capture.
 - [x] Block shoulder cycling while any player weapon shot, including buster,
   remains active by default. Add a convar opt-in for simultaneous weapon families
