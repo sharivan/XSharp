@@ -38,6 +38,7 @@ there is no entity/asset creation or first-use asset loading in these commands.
 | `strike_chain` | Optional X2 asset package. Ordinary hook needs no armor; hold/release with an arm upgrade for the longer charged chain. |
 | `speed_burner` | Optional X2 asset package. Ordinary fireball needs no armor; charge with an arm upgrade for the ground/air burning dash. |
 | `crystal_hunter` | Optional X2 asset package. Ordinary shots crystallize suitable surviving enemies; charge with an arm upgrade for the transition/distortion and gameplay slowdown. The distortion supports Direct3D9, Direct3D11 and OpenGL. |
+| `tornado_fang` | Optional X3 asset package. First drill, then split volley; charge/release with arms and hold Shot again to sustain the attached drill. Sustain repeats the native charged cost every64 updates. Detailed receiver/wall/breakable parity remains in progress. |
 | `giga_crush` | Armor ability: X2 body. Starts empty; recharge by absorbing projectiles or explicitly set its test energy. |
 | `item_tracer` | Armor ability: X2 helmet. |
 | `hyper_charge` | Armor ability: X3 enhanced arms (`x3:enhanced`). |

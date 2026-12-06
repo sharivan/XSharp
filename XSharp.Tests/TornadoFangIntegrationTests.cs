@@ -1,0 +1,85 @@
+using System.Reflection;
+using XSharp.Engine;
+using XSharp.Engine.Content;
+using XSharp.Engine.Entities;
+using XSharp.Engine.Entities.Weapons;
+using XSharp.Engine.Games;
+using XSharp.Engine.Graphics;
+using XSharp.Engine.Levels;
+using XSharp.Engine.Players;
+using XSharp.Engine.Sound;
+using XSharp.Math.Fixed.Geometry;
+using Xunit;
+
+namespace XSharp.Tests;
+
+public sealed partial class LadderGapPhysicsTests
+{
+    private Probe PrepareTornadoFang()
+    {
+        var player=PrepareNativeChargeHost();player.Origin=(100,100);
+        var flags=BindingFlags.Instance|BindingFlags.NonPublic;
+        typeof(BaseEngine).GetProperty(nameof(BaseEngine.GameManager))!.SetValue(engine,
+            new DemoGameManager("fang",new LevelDefinition("test",()=>new MemoryStream())));
+        var sheets=(List<SpriteSheet>)typeof(BaseEngine).GetField("spriteSheets",flags)!.GetValue(engine)!;
+        var names=(Dictionary<string,int>)typeof(BaseEngine).GetField("spriteSheetsByName",flags)!.GetValue(engine)!;
+        foreach(var (name,count) in new[]{(BaseEngine.TornadoFangSheet,42),(BaseEngine.TornadoFangChargeSheet,48)})
+        {
+            var sheet=new Sheet();var sequence=sheet.AddFrameSquence("Original");
+            for(int i=0;i<count;i++)sequence.AddFrame(new Box(0,0,32,32),Box.EMPTY_BOX,1,i==0);
+            names[name]=sheets.Count;sheets.Add(sheet);
+        }
+        var actions=(Dictionary<string,PrecacheAction>)typeof(BaseEngine).GetField("precacheActions",flags)!.GetValue(engine)!;
+        actions[typeof(X3TornadoFangWeapon).AssemblyQualifiedName!]=new PrecacheAction(typeof(X3TornadoFangWeapon)){Called=true};
+        engine.RegisterSpecialWeapon(new("tornado_fang","Tornado Fang",7168,256)
+        {SourceGame=OriginalGame.X3,ChargeGame=OriginalGame.X3,ChargedShotCost=768,MinimumShotEnergy=256,EnergyUnitsPerPoint=256,NativeEnergyCosts=true},
+            new(p=>Fire(p,false)){ChargedFire=p=>Fire(p,true)});
+        engine.TryUnlockWeapon("tornado_fang");engine.TrySelectWeapon("tornado_fang");
+        return player;
+        bool Fire(Player p,bool charged)=>(bool)typeof(BaseEngine).GetMethod("FireTornadoFang",flags)!.Invoke(engine,[p,charged])!;
+    }
+    private X3TornadoFangWeapon[] FangShots()=>engine.Entities.OfType<X3TornadoFangWeapon>().Where(w=>!w.MarkedToRemove&&(w.Alive||w.Spawning)).ToArray();
+    [Fact]
+    public void FangFirstAndSplitRequestsUseThreeActorsButOnlyTwoEnergyDebits()
+    {
+        var player=PrepareTornadoFang();
+        Assert.True(engine.TryFireSelectedWeapon(player,false));
+        var first=Assert.Single(FangShots());Assert.True(first.AdmissionMarker);
+        first.CreateResources();first.NotifySpawn();first.PostSpawn();
+        Assert.True(engine.TryFireSelectedWeapon(player,false));
+        var shots=FangShots();Assert.Equal(3,shots.Length);
+        Assert.Equal(2,shots.Count(w=>w.SplitVolley));Assert.Single(shots,w=>w.LowerDrill);
+        Assert.Equal(6656,engine.GetWeaponEnergy("tornado_fang"));
+        Assert.False(engine.TryFireSelectedWeapon(player,false));Assert.Equal(6656,engine.GetWeaponEnergy("tornado_fang"));
+    }
+    [Fact]
+    public void ChargedFangInitializesWithoutDevicesRetainsFiringPoseAndKeepsItsSourceIdentity()
+    {
+        var player=PrepareTornadoFang();var requests=new List<NativeSoundRequest>();engine.NativeSoundRequested+=requests.Add;
+        Assert.True(engine.TryFireSelectedWeapon(player,true));var shot=Assert.Single(FangShots());
+        shot.CreateResources();shot.NotifySpawn();shot.PostSpawn();
+        Assert.True(shot.ChargedState.Attached);Assert.True(shot.HoldsFiringPose(player));
+        Assert.Equal((byte)0x17,shot.NativeWeaponIndex);Assert.Equal(OriginalGame.X3,shot.WeaponGame);
+        Assert.Equal(new WeaponAttackIdentity("tornado_fang","charged"),shot.AttackIdentity);
+        Assert.Equal(6400,engine.GetWeaponEnergy("tornado_fang"));
+        Assert.Contains(requests,r=>r.Game==OriginalGame.X3&&r.Command==0x44);
+        Assert.False(engine.TryFireSelectedWeapon(player,false));
+    }
+    [Fact]
+    public void FangProjectileDoesNotDeclareAnotherGamesAssetDependency()
+    {
+        var dependencies=EntityAssetDependencies.For(typeof(X3TornadoFangWeapon));
+        Assert.DoesNotContain(dependencies,t=>t==typeof(X2CrystalHunterWeapon));
+    }
+    [Theory]
+    [InlineData(false,false,768)] [InlineData(true,false,512)] [InlineData(false,true,768)] [InlineData(true,true,384)]
+    public void FangSustainRepeatsTheChargedRequestWithSeparateNativeArmorDiscounts(bool helmet,bool body,int price)
+    {
+        PrepareTornadoFang();
+        if(helmet)engine.EquipArmor(ArmorParts.Helmet,new(OriginalGame.X3));
+        if(body)engine.EquipArmor(ArmorParts.Body,new(OriginalGame.X3));
+        engine.DebitTornadoFang();Assert.Equal(7168-price,engine.GetWeaponEnergy("tornado_fang"));
+        engine.TrySetWeaponEnergy("tornado_fang",1);engine.DebitTornadoFang();
+        Assert.Equal(0,engine.GetWeaponEnergy("tornado_fang"));
+    }
+}

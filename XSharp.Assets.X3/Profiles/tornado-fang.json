@@ -1,0 +1,15 @@
+{
+  "schema": 1,
+  "kind": "special-weapon",
+  "id": "tornado_fang",
+  "name": "Tornado Fang",
+  "sourceGame": "X3",
+  "energyCapacity": 7168,
+  "energyUnitsPerPoint": 256,
+  "shotCost": 256,
+  "chargedShotCost": 768,
+  "nativeEnergyCosts": true,
+  "minimumShotEnergy": 256,
+  "chargeGame": "X3",
+  "playerPaletteName": "X3 Tornado Fang Player"
+}

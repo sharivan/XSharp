@@ -1,0 +1,49 @@
+using System.Linq;
+using XSharp.Engine.Content;
+using XSharp.Engine.Entities;
+using XSharp.Engine.Entities.Weapons;
+using XSharp.Engine.Players;
+
+namespace XSharp.Engine;
+
+public abstract partial class BaseEngine
+{
+    public const string TornadoFangWeaponId = "tornado_fang";
+    internal const string TornadoFangSheet = "X3 Tornado Fang", TornadoFangChargeSheet = "X3 Tornado Fang Charge";
+    private void PrepareNativeTornadoFang()
+    {
+        if (specialWeapons.ContainsKey(TornadoFangWeaponId) || !AssetExistsForPrecache("Weapons/X3/TornadoFangX3.json")) return;
+        RegisterSpecialWeapon(LoadSpecialWeaponAsset("Profiles/X3/tornado-fang.json"),new SpecialWeaponController(
+            player=>FireTornadoFang(player,false),engine=>engine.PrecacheEntityAssets<X3TornadoFangWeapon>())
+            { ChargedFire=player=>FireTornadoFang(player,true) });
+    }
+    internal void PrecacheTornadoFangArt()
+    {
+        CapsuleAtlasPresentation.Precache(this,"TornadoFangX3",TornadoFangSheet,0x13,42,category:"Weapons");
+        CapsuleAtlasPresentation.Precache(this,"TornadoFangChargeX3",TornadoFangChargeSheet,0x13,48,category:"Weapons");
+        PrecacheNativeWeaponPlayerPalette("Weapons/X3/TornadoFangX3.json","X3 Tornado Fang Player");
+        PrecacheEntityAssets<Entities.Effects.ExplosionEffect>();
+    }
+    private bool FireTornadoFang(Player player,bool charged)
+    {
+        if(player==null || player.Dying || player.NoClip || player.IsCaptured || player.MountedVehicle!=null || !CanAllocateSpinPart(player))return false;
+        var active=Entities.OfType<X3TornadoFangWeapon>().Where(w=>w.PlayerOwner==player && !w.MarkedToRemove && (w.Alive||w.Spawning)).ToArray();
+        // Source A4CA admits three regular slots. The split's second allocation
+        // may fail independently; do not charge twice or turn it into a new first shot.
+        if(active.Length>=3 || active.Any(w=>w.Charged))return false;
+        bool split=!charged && active.Any(w=>w.AdmissionMarker);
+        var direction=player.WallSliding?player.Direction.Oposite():player.Direction;
+        int count=split?System.Math.Min(2,3-active.Length):1;
+        for(int i=0;i<count;i++)
+        {
+            if(i>0 && !CanAllocateSpinPart(player))break;
+            X3TornadoFangWeapon drill=Entities.Create<X3TornadoFangWeapon>(new { PlayerOwner=player,Charged=charged,
+                SplitVolley=split,LowerDrill=i==1,InitialDirection=direction,Origin=player.SpecialWeaponGunOrigin });
+            drill.Spawn();
+        }
+        return true;
+    }
+    internal void DebitTornadoFang()=>TrySetWeaponEnergy(TornadoFangWeaponId,
+        System.Math.Max(0,GetWeaponEnergy(TornadoFangWeaponId)-GetNativeWeaponEnergyCost(OriginalGame.X3,
+            X3TornadoFangData.BaseCost,X3TornadoFangData.ChargedExtraCost,charged:true)));
+}

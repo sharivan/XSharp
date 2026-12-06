@@ -1,0 +1,196 @@
+using System;
+using XSharp.Math.Fixed;
+using XSharp.Math.Fixed.Geometry;
+using SerializableAttribute = XSharp.Serialization.SerializableAttribute;
+
+namespace XSharp.Engine.Players;
+
+/// <summary>X3 USA01:A9F6. The first drill advances, waits, then accelerates;
+/// the next request splits into opposite vertical paths. Native motion is16.8,
+/// with positive vertical velocity upward. No device or ROM is used at runtime.</summary>
+[Serializable]
+public sealed class X3TornadoFangControl
+{
+    private X3WeaponAnimation animation = new();
+    private int x, y;
+    private short vx, vy, limit;
+    private byte phase, motionRow, motionTimer, timer, admission, contacts, disabled;
+    private bool right, split, lower, reflected;
+    public readonly record struct State(bool Alive, bool Right, bool Split, bool Lower, bool Reflected,
+        int X, int Y, short Vx, short NativeVy, byte Phase, byte MotionRow, byte MotionTimer,
+        byte Timer, byte Admission, byte Contacts, byte Disabled, byte Image, ushort Animation, byte Remaining);
+    public State Snapshot => new(Alive,right,split,lower,reflected,x,y,vx,vy,phase,motionRow,motionTimer,
+        timer,admission,contacts,disabled,Image,animation.Remaining==0?(ushort)0:animation.Address,animation.Remaining);
+    public bool Alive { get; private set; }
+    public bool AdmissionMarker => Alive && !split && admission != 0;
+    public bool CanDamage => Alive && !reflected && disabled == 0;
+    public bool Visible { get; private set; }
+    public bool ExplosionRequested { get; private set; }
+    public bool DebrisRequested { get; private set; }
+    public byte? SoundRequested { get; private set; }
+    public byte Image => animation.Remaining==0?(byte)0:animation.Frame;
+    public Vector Origin => new(FixedSingle.FromSubpixels(x),FixedSingle.FromSubpixels(y));
+    public Vector Velocity => new(FixedSingle.FromSubpixels(vx),FixedSingle.FromSubpixels(-vy));
+    public Box Hitbox => new((right ? 5 : -5,0),(-9,-7),(9,7));
+
+    public void Begin(Vector gun, bool facingRight, bool splitVolley = false, bool lowerDrill = false, bool fastSurface = false)
+    {
+        if (Alive) throw new InvalidOperationException("Tornado Fang is already active.");
+        right=facingRight;split=splitVolley;lower=lowerDrill;reflected=false;
+        x=gun.X.RawValue>>8;y=gun.Y.RawValue>>8;phase=motionRow=disabled=0;
+        timer=admission=60;contacts=7;limit=(short)((right?1:-1)*(fastSurface?1024:768));
+        Alive=true;Visible=true;ClearRequests();SetMotion();animation.Set(0x13,13);
+    }
+    private void ClearRequests() { ExplosionRequested=DebrisRequested=false;SoundRequested=null; }
+    private void SetMotion()
+    {
+        int variant=phase==6?2:split?1:0;
+        int at=X3TornadoFangData.Motion[variant]+motionRow*5;
+        motionTimer=X3TornadoFangData.Motion[at];
+        if(motionTimer==0) { vx=vy=0;return; }
+        short Word(int i)=>(short)(X3TornadoFangData.Motion[i]|X3TornadoFangData.Motion[i+1]<<8);
+        vx=(short)(Word(at+1)*(right?-1:1));vy=(short)(Word(at+3)*(lower?-1:1));
+    }
+    private void StartAcceleration()
+    {
+        phase=4;vx=vy=0;disabled=0;animation.Set(0x13,1);SoundRequested=0x44;
+    }
+    /// <summary>Native reflection enters AC4A: half horizontal momentum and an
+    /// upward arc. Accepted native drilling responses enter AC1D instead.</summary>
+    public void Reflect()
+    {
+        if (!CanDamage) return;
+        reflected=true;phase=4;vx=(short)(vx/2);vy=768;animation.Set(0x13,3);
+    }
+    public void DrillContact()
+    {
+        if (!CanDamage) return;
+        if (--contacts==0) { ExplosionRequested=true;Alive=Visible=false;return; }
+        disabled=16;phase=6;motionRow=0;SetMotion();animation.Set(0x13,2);
+        DebrisRequested=true;SoundRequested=0x45;
+    }
+    public void Retire() { Alive=Visible=false; }
+    public void Step(int cameraX, int cameraY, int width=256, int height=224)
+    {
+        ClearRequests();if (!Alive) return;
+        // AB43 tests last update's draw flag before redrawing. Its320x288
+        // window is wider than the viewport by32 on every side.
+        if (!Visible) { Retire();return; }
+        if (phase==6 && --disabled==0) StartAcceleration();
+        else if (phase is 0 or 6)
+        {
+            timer=unchecked((byte)(timer-1));Integrate();
+            if (motionTimer!=0 && --motionTimer==0)
+            {
+                motionRow++;SetMotion();
+                if (motionTimer==0 && phase!=6) { phase=2;animation.Set(0x13,0); }
+            }
+        }
+        else if (phase==2)
+        {
+            if (--timer==0) StartAcceleration();
+        }
+        else
+        {
+            if (reflected) vy=unchecked((short)(vy-16));
+            else vx=unchecked((short)(vx+(right?32:-32)));
+            // D7C2 integrates before AB23 clamps speed for the NEXT update.
+            Integrate();
+            if (!reflected && (right?vx>limit:vx<limit)) vx=limit;
+        }
+        if (admission!=0) admission--;
+        animation.Advance();
+        Visible=Origin.X.Floor()>=cameraX-32 && Origin.X.Floor()<cameraX+width+32 &&
+            Origin.Y.Floor()>=cameraY-32 && Origin.Y.Floor()<cameraY+height+32;
+    }
+    private void Integrate() { x=(x+vx)&0xFFFFFF;y=(y-vy)&0xFFFFFF; }
+}
+
+/// <summary>X3 USA01:BE58. Held drill follows image-specific native gun/OAM
+/// offsets, changes pose on wall contact and repeats charged request04 each64
+/// updates. A55A interprets04 as a request kind, not a fractional energy amount.
+/// Releasing does not remove it instantly: BF1B launches the detached drill.</summary>
+[Serializable]
+public sealed class X3ChargedTornadoFangControl
+{
+    private X3WeaponAnimation animation = new();
+    private int x, y;
+    private short vx, vy;
+    private byte age, graphicsClock, graphicsPhase, image, contactClock;
+    private bool right, detached;
+    public bool ChargedGraphicsReady { get; private set; }
+    public bool Alive { get; private set; }
+    public bool Attached => Alive && !detached;
+    public bool Visible { get; private set; }
+    public bool DebrisRequested { get; private set; }
+    public int EnergyDebit { get; private set; }
+    public byte Image => detached ? animation.Frame : image;
+    public byte GraphicsPhase => graphicsPhase;
+    public Vector Origin => new(FixedSingle.FromSubpixels(x),FixedSingle.FromSubpixels(y));
+    public Vector Velocity => new(FixedSingle.FromSubpixels(vx),FixedSingle.FromSubpixels(-vy));
+    public readonly record struct State(bool Alive, bool Attached, bool Right, int X,int Y,short Vx,short NativeVy,
+        byte Age,byte GraphicsClock,byte GraphicsPhase,bool ChargedGraphicsReady,byte Image,byte ContactClock,ushort Animation,byte Remaining);
+    public State Snapshot => new(Alive,Attached,right,x,y,vx,vy,age,graphicsClock,graphicsPhase,ChargedGraphicsReady,Image,contactClock,
+        detached?animation.Address:(ushort)0,detached?animation.Remaining:(byte)0);
+    public Box Hitbox
+    {
+        get
+        {
+            if(!Alive) return Box.EMPTY_BOX;
+            // BF1B retains20 from the final attachment. Its release script
+            // changes only the OAM image, not this collision-box pointer.
+            int at=(image-12)*4;
+            byte[] b=X3TornadoFangData.Hitboxes;
+            return new(((sbyte)b[at]*(right?-1:1),(sbyte)b[at+1]),(-b[at+2],-b[at+3]),(b[at+2],b[at+3]));
+        }
+    }
+    public static bool TryAttachment(Vector player,byte playerImage,bool facingRight,out Vector gun,out byte pose)
+    {
+        int key=playerImage&127;
+        int at=key<100?X3TornadoFangData.Gun[key]:0;
+        if(at==0) { gun=default;pose=0;return false; }
+        int index=100+at;
+        gun=new(player.X.Floor()+(sbyte)X3TornadoFangData.Gun[index+1]*(facingRight?-1:1),
+            player.Y.Floor()+(sbyte)X3TornadoFangData.Gun[index]);
+        pose=X3TornadoFangData.Gun[index+2];return true;
+    }
+    public static int AtlasFrame(byte nativeImage,byte phase)
+    {
+        int index=nativeImage is >=12 and <=17 ? nativeImage-12 : nativeImage is >=36 and <=41 ? nativeImage-30 : -1;
+        if(index<0 || phase>3) throw new ArgumentOutOfRangeException(nameof(nativeImage));
+        return phase*12+index;
+    }
+    public void Begin(Vector gun,bool facingRight,byte pose=12)
+    {
+        if(Alive)throw new InvalidOperationException("Charged Tornado Fang is already active.");
+        if(pose is <12 or >17)throw new ArgumentOutOfRangeException(nameof(pose));
+        x=gun.X.RawValue>>8;y=gun.Y.RawValue>>8;right=facingRight;image=pose;
+        vx=vy=0;age=graphicsClock=graphicsPhase=contactClock=0;detached=false;Alive=Visible=true;
+        EnergyDebit=0;DebrisRequested=ChargedGraphicsReady=false;
+    }
+    public void Step(Vector gun,bool facingRight,byte pose,bool held,bool wallContact=false)
+    {
+        EnergyDebit=0;DebrisRequested=false;if(!Alive)return;
+        if(detached)
+        {
+            if(!Visible) { Retire();return; }
+            vy=unchecked((short)(vy-64));x=(x+vx)&0xFFFFFF;y=(y-vy)&0xFFFFFF;animation.Advance();return;
+        }
+        if(!held) { Detach();return; }
+        age++;if((age&63)==0)EnergyDebit=X3TornadoFangData.BaseCost+X3TornadoFangData.ChargedExtraCost;
+        right=facingRight;x=gun.X.RawValue>>8;y=gun.Y.RawValue>>8;image=pose;
+        if(image==14 && wallContact)
+        {
+            image=15;contactClock++;DebrisRequested=(contactClock&15)==0;
+        }
+        // BF00 changes the raw upload on even updates; other updates retain it.
+        if((age&1)==0) { graphicsPhase=(byte)(graphicsClock++&3);ChargedGraphicsReady=true; }
+    }
+    public void SetVisible(bool value)=>Visible=value;
+    public void Detach()
+    {
+        if(!Attached)return;
+        detached=true;vx=(short)(right?768:-768);vy=768;animation.Set(0x13,14);
+    }
+    public void Retire() { Alive=Visible=false; }
+}

@@ -1,8 +1,10 @@
-# Tornado Fang source packet
+# Tornado Fang source packet and functional controller
 
 X3 USA, headerless SHA1 `B226F7EC59283B05C1E276E2F433893F45027CAC`.
-This milestone prepares extraction for the weapon adapter; it does not yet
-register a playable Tornado Fang in the engine.
+The optional X3 asset package registers the playable `tornado_fang` controller.
+Simulation, native indexed art and audio remain separate; an X1-only host does
+not mount or precache this weapon. This is a functional source-based port, not
+a claim of complete original-game movie or per-receiver parity.
 
 The player-weapon directory is `80:F7A8`, reached by `00:DC03`. Its ordinary
 actor `0E` calls `01:A9F6` and charged actor `17` calls `01:BE58`.
@@ -21,8 +23,13 @@ See the retained instructions and `source.json` for the surrounding services.
 All42 OAM images and15 animation selectors use sprite13. Ordinary poses0..35
 have a zero DMA descriptor: their tiles come from selection's raw program27,
 not a per-image upload. Charged rendering additionally cycles programs29..2C.
-The exporter resolves these four phases into a separate16-frame atlas, retaining
-native pivots and verifying that no OAM part samples an unloaded tile. Projectile
+The exporter resolves these four phases into a separate48-frame atlas, retaining
+native pivots and verifying that no OAM part samples an unloaded tile. Charged
+attachment writes an OAM image directly: poses16/17 are additional air poses,
+not animation selectors. Release14 uses images12/36/13/37/40/39/41/38 and retains
+the final attached collision-box pointer. All these images have four upload
+phases. Before the first29 upload, rendering retains the resident27 graphics.
+Projectile
 palette50 uses destination offset30; player palette110 uses the common player
 loader. The common receiver reflects ordinary0E and accepts charged17 for1
 damage; this is a receiver policy, not a universal ordinary damage value.
@@ -35,6 +42,62 @@ dotnet run --project EnemyExtractor -- --rom XSharp/Assets/ROMs/ZeroIsJegue.mmx 
 
 Validation:93 EnemyExtractor tests passed with the local X2 and X3 ROMs enabled,
 including dispatch/palette/script checks and byte-identical repeated exports of
-all14 files. Both the42-frame ordinary atlas and16-frame charged phase atlas
-contain no missing tiles. Runtime collision, sound, ownership, firing pose and
-frame-by-frame original gameplay comparisons remain separate work.
+all14 files. The current extraction regression checks the42-frame ordinary and
+48-frame charged atlases with no missing tiles and byte-identical exports.
+
+## Functional host adapter
+
+The ordinary shot uses the native eight-update advance, remaining wait to60,
+signed32/256 acceleration and3-pixel cap (4 in water). A second request while the
+first admission marker is active creates two opposite vertical motion paths,
+with at most three active Fang actors. Child allocation does not charge energy
+twice. Reflection has a separate non-damaging arc. Accepted custom receiver
+contacts use a bounded drilling/backoff policy and16-update contact cooldown.
+
+The charged drill follows gun-image offsets, retains X's firing pose, cycles
+raw uploads every other accepted update, and launches a detached arc when Shot
+is released, the selection changes, the owner is interrupted or energy expires.
+The wall-contact pose uses its source collision box, including its zero extent.
+All graphics/player palettes and native Common audio are prepared during level
+loading. Cue44 also serves Blady; cue45 now has a regenerable semantic clip name
+and matching individual manifest. The rename map retains the original hash name.
+
+The initial charged price is0100 base plus0200 extra, with the shared X3 armor
+discounts. At BEBA..BEC4, every64 accepted updates repeat request04 through
+04:A556/A55A. **04 is a request kind, not four fractional energy units.** That
+helper reads the same base/extra tables, discounts them separately and clamps
+remaining energy to zero. The generated data retains both costs; functional
+tests cover no helmet, helmet, body alone and matching helmet+body.
+
+In Sandbox, use:
+
+```text
+weapon_give tornado_fang
+weapon_select tornado_fang
+player_armor_arms x3
+```
+
+Or start with `XSHARP_WEAPONS=tornado_fang`; the X3 data package must be mounted.
+An initial press fires an ordinary shot. Hold/release to create the charged
+drill, then hold Shot again to sustain it. The ordinary shot's price is separate.
+
+## Validation and remaining fidelity
+
+The focused device-free tests cover launch paths, waiting/acceleration, bounded
+admission, reflected arcs, attachment, hitboxes, upload clock, native periodic
+cost/discounts, cached creation and binary continuation. ROM-enabled extraction
+tests check dispatch, deterministic exports, all phase/pose tiles and cost data.
+The muted D3D9 smoke exercises real input, energy, ordinary/split/charged shots,
+receiver damage, detached motion,40-update save continuation and ordinary BK2
+continuation. The smoke also checks that no sheets or sounds load during play.
+Use `tests/XSharp.LevelSmoke --penguin 0 --tornado-fang` with the X3 asset package;
+`--original-object-slots` repeats the checks with constrained weapon allocation.
+
+Remaining work is explicit: native per-receiver damage/negative-response
+handlers, victim shared cooldown semantics, exact host subframe gun projection,
+charged wall-slide player control, small-pool0B debris emission and its pressure
+behavior, X3 destructible-map import recipes and full original movie/PPU parity.
+The adapter exposes native weapon columns0E/17 for reviewed receivers; its generic
+fallback damage is2/1 and must not be mistaken for every original target's row.
+The headless debris request is retained, but its native visual actor is not yet
+bound. These limits remain part of the broad active goal.

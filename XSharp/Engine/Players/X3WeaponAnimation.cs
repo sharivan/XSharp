@@ -8,7 +8,7 @@ internal sealed class X3WeaponAnimation
 {
     private byte sheet;
     private int entry;
-    private X3BusterAnimationScript Script => X3BusterAnimationData.Get(sheet, Selector);
+    private X3BusterAnimationScript Script => sheet == 0x13 ? X3TornadoFangData.Get(Selector) : X3BusterAnimationData.Get(sheet, Selector);
     internal byte Remaining
     {
         get; private set;

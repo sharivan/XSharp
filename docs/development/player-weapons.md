@@ -134,6 +134,15 @@ weapon definitions into the policy; custom prices/callbacks remain supported.
 The retained sources and equipment/admission tests are described in
 [player-weapon-energy.md](../player-weapon-energy.md).
 
+## Tornado Fang controller
+
+Tornado Fang now has a functional registered controller with its own X3 data-only
+assets, ordinary/split and held/detached charged forms, native audio and player
+palette. Extraction includes all48 charged phase/pose combinations. Source
+analysis distinguishes request04 from a raw debit: sustain repeats the full
+discounted charged price every64 updates. See [the implementation and explicit
+remaining fidelity work](../parity/x3-tornado-fang/README.md).
+
 ## Deferred Electric Spark investigation
 
 Electric Spark was being investigated before this priority update. It remains

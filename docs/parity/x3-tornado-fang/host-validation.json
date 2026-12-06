@@ -1,0 +1,51 @@
+{
+  "date": "2026-12-06",
+  "source": "Static revision-pinned X3 USA code and tables; no new BizHawk run",
+  "romSha1": "B226F7EC59283B05C1E276E2F433893F45027CAC",
+  "finalFocusedEngineTests": 46,
+  "romEnabledExtractionTests": 2,
+  "audioNamingTests": 14,
+  "soundEvidenceTests": 4,
+  "earlierBroadEngineRegression": {
+    "passed": 6762,
+    "skipped": 35,
+    "scope": "Before final native sustain-price correction; final correction covered by the46 focused tests and both real-host passes"
+  },
+  "host": {
+    "ordinary": {
+      "tornadoFang": true,
+      "ordinary": true,
+      "splitVolley": true,
+      "charged": true,
+      "sourceGraphicsPhases": 4,
+      "saveUpdates": 40,
+      "bk2Updates": 40,
+      "noLateAssets": true,
+      "muted": true,
+      "originalSlots": false
+    },
+    "constrained": {
+      "tornadoFang": true,
+      "ordinary": true,
+      "splitVolley": true,
+      "charged": true,
+      "sourceGraphicsPhases": 4,
+      "saveUpdates": 40,
+      "bk2Updates": 40,
+      "noLateAssets": true,
+      "muted": true,
+      "originalSlots": true
+    }
+  },
+  "x1Isolation": {
+    "startup": "Passed with X1/common-only packages; Crystal Hunter not precached",
+    "strictDemo": "Passed2588-update placed capsule/upgrade test; no late assets and muted",
+    "scope": "Optional-asset regression; not an original-movie comparison"
+  },
+  "sourceSha256": {
+    "XSharp/Engine/Players/X3TornadoFangControl.cs": "D1BADDCAD96CF29BE2BAEF369509B6753328D8A45A66C4B277E5C24798B552B8",
+    "XSharp/Engine/Players/X3TornadoFangData.g.cs": "09F95BE4A6D636F7860B56F4FC2954D130CC6BB047814D069D6F96B0AAE75AAF",
+    "XSharp/Engine/Entities/Weapons/X3TornadoFangWeapon.cs": "1A3524BFDEADD8F9DA788CBA2607B04953E9EB5DBD0580BDF5D5B8655CC1B06B"
+  },
+  "remaining": "See README.md: native receiver responses, shared victim cooldown, exact host poses, charged wall-slide control, debris actor, X3 destructible imports and original movie parity."
+}

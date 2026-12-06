@@ -95,7 +95,8 @@ internal static class Program
                     host.EquipArmor(ArmorParts.Arms, new(OriginalGame.X3));
                     host.EquipArmor(ArmorParts.Legs, new(OriginalGame.X3));
                 }
-                if(args.Contains("--player-techniques") || args.Contains("--saber-contact") || args.Contains("--saber-neon"))host.PlayerProfile=XSharp.Engine.Players.PlayerProfile.X3;
+                if(args.Contains("--player-techniques") || args.Contains("--saber-contact") || args.Contains("--saber-neon") || args.Contains("--tornado-fang"))host.PlayerProfile=XSharp.Engine.Players.PlayerProfile.X3;
+                if(args.Contains("--tornado-fang"))host.EquipArmor(ArmorParts.Arms,new(OriginalGame.X3));
                 if (args.Contains("--saber-neon"))
                     host.RegisterSpecialWeapon(new("saber-smoke", "Saber cancellation fixture", 28, 1), _ => true);
                 if (args.Contains("--x1-capsule-overlay") || args.Contains("--x1-capsule-hologram") ||
@@ -205,6 +206,9 @@ internal static class Program
                     capturePath, callback => ((ScriptedLevelEngine)engine).BeforePresent = callback);
             if (args.Contains("--crystal-hunter"))
                 return CrystalHunterSmoke.Run(engine, keys => ((ScriptedLevelEngine)engine).Input = keys,
+                    capturePath, callback => ((ScriptedLevelEngine)engine).BeforePresent = callback);
+            if (args.Contains("--tornado-fang"))
+                return TornadoFangSmoke.Run(engine, keys => ((ScriptedLevelEngine)engine).Input = keys,
                     capturePath, callback => ((ScriptedLevelEngine)engine).BeforePresent = callback);
             if (args.Contains("--saber-neon"))
                 return SaberNeonSmoke.Run(engine, keys => ((ScriptedLevelEngine)engine).Input = keys);

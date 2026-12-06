@@ -144,10 +144,14 @@ public static partial class PlayerWeaponExtractor
         if(weapon==TornadoFangId)
         {
             var phases=Enumerable.Range(0,4).Select(p=>ReadTornadoFangPose(rom,p)).ToArray();
-            var chargeFrames=Enumerable.Range(0,16).Select(i=>frames[12+i%4] with {Index=i}).ToArray();
+            // BF62 writes an OAM image, not an animation selector. The two
+            // additional air poses16/17 and the detached release36..41 must use
+            // the retained charged upload phase as well as poses12..15.
+            int[] chargeImages=[12,13,14,15,16,17,36,37,38,39,40,41];
+            var chargeFrames=Enumerable.Range(0,48).Select(i=>frames[chargeImages[i%12]] with {Index=i}).ToArray();
             TechniqueArtExporter.Write(rom,output,"TornadoFangChargeX3",0x13,
-                SpriteExtractor.ComposeSheet(chargeFrames,i=>phases[i/4].Tiles,nativeColors),nativeColors,
-                new {Images=new[]{12,13,14,15},Requests=new[]{0x29,0x2A,0x2B,0x2C},Uploads=phases.Select(p=>p.Uploads)});
+                SpriteExtractor.ComposeSheet(chargeFrames,i=>phases[i/12].Tiles,nativeColors),nativeColors,
+                new {Images=chargeImages,Requests=new[]{0x29,0x2A,0x2B,0x2C},Uploads=phases.Select(p=>p.Uploads)});
         }
         foreach (var (name,entry) in weapon == WaterVaporId ? new[]{("ordinary",0x01F177)} :
             weapon == CrystalHunterId ? new[]{("ordinary",0x018D1C),("charged",0x019CCF)} :
@@ -199,6 +203,8 @@ public static partial class PlayerWeaponExtractor
         {
             byte[] motion=Convert.FromHexString(packet.Source.Single(s=>s.Address==0x06BA32).Hex);
             text.Append("        _ => throw new System.ArgumentOutOfRangeException(nameof(selector))\n    };\n");
+            byte[] costs=Convert.FromHexString(packet.Source.Single(s=>s.Address==0x06B352).Hex);
+            text.Append(CultureInfo.InvariantCulture,$"    internal const int BaseCost = {costs[16]|costs[17]<<8};\n    internal const int ChargedExtraCost = {costs[38]|costs[39]<<8};\n");
             text.Append("    internal static readonly byte[] Motion = ["+string.Join(",",motion.Skip(4).Take(38))+"];\n");
             foreach(var (name,address) in new[]{("Gun",0x3990A0),("Hitboxes",0x06BAEE)})
                 text.Append("    internal static readonly byte[] "+name+" = ["+string.Join(",",Convert.FromHexString(packet.Source.Single(s=>s.Address==address).Hex))+"];\n");

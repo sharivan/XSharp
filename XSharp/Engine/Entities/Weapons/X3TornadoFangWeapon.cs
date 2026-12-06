@@ -1,0 +1,157 @@
+using System.Collections.Generic;
+using XSharp.Engine.Content;
+using XSharp.Engine.Collision;
+using XSharp.Engine.Entities.Enemies;
+using XSharp.Engine.Graphics;
+using XSharp.Engine.Players;
+using XSharp.Engine.Sound;
+using XSharp.Gameplay.X2;
+using XSharp.Math.Fixed;
+using XSharp.Math.Fixed.Geometry;
+
+namespace XSharp.Engine.Entities.Weapons;
+
+[NativeSoundGame(OriginalGame.X3)]
+public sealed class X3TornadoFangWeapon : Weapon, INativeWeaponAttack, IPlayerFiringPoseSource
+{
+    [Precache] internal new static void Precache()=>Engine.PrecacheTornadoFangArt();
+    private X3TornadoFangControl normal = new();
+    private X3ChargedTornadoFangControl charge = new();
+    private long initializedFrame;
+    private long reflectionDeadline;
+    // Equivalent to the receiver's16-update drilling cooldown without changing
+    // unrelated enemies' damage/blink policies. Entity references survive states.
+    private readonly List<EntityReference<Enemy>> victims = [];
+    private readonly List<long> victimDeadlines = [];
+    public Player PlayerOwner { get=>(Player)Shooter;set=>Shooter=value; }
+    public bool Charged { get;set; }
+    public bool SplitVolley { get;set; }
+    public bool LowerDrill { get;set; }
+    public Direction InitialDirection { get;set; }
+    public bool AdmissionMarker=>!Charged && (normal.AdmissionMarker || Spawning && !SplitVolley);
+    public OriginalGame WeaponGame=>OriginalGame.X3;
+    public byte NativeWeaponIndex=>Charged?(byte)0x17:(byte)0x0E;
+    public override WeaponAttackIdentity AttackIdentity=>new(BaseEngine.TornadoFangWeaponId,Charged?"charged":"normal");
+    public X3TornadoFangControl.State OrdinaryState=>normal.Snapshot;
+    public X3ChargedTornadoFangControl.State ChargedState=>charge.Snapshot;
+    public override bool InitializeInCurrentUpdate=>true;
+    public bool HoldsFiringPose(Player player)=>Charged && player==PlayerOwner && charge.Attached &&
+        Engine.SelectedSpecialWeapon?.Id==BaseEngine.TornadoFangWeaponId && !player.Dying && !player.TakingDamage &&
+        !player.Teleporting && !player.CrossingBossDoor && !player.NoClip && !player.IsCaptured;
+    protected override FixedSingle GetBaseDamage()=>Charged?1:2;
+    protected override void OnCreate() { base.OnCreate();SpriteSheetName=BaseEngine.TornadoFangSheet;SetAnimationNames("Original"); }
+    protected override void OnSpawn()
+    {
+        base.OnSpawn();initializedFrame=Engine.FrameCounter;DefaultDirection=Direction.LEFT;Direction=InitialDirection;
+        Layer=PlayerOwner.Layer;KillOnOffscreen=false;CheckCollisionWithWorld=false;CheckCollisionWithSolidSprites=false;
+        ReflectionSoundGame=OriginalGame.X3;victims.Clear();victimDeadlines.Clear();reflectionDeadline=0;
+        if(Charged)
+        {
+            Attachment(out var gun,out byte image);
+            charge.Begin(gun,Direction==Direction.RIGHT,image);PlayCue(0x44);
+        }
+        else
+        {
+            var layout=Engine.World.ForegroundLayout;var point=Origin+Consts.WORLD_OFFSET;
+            var material=point.X<0 || point.Y<0 || point.X>=layout.Width || point.Y>=layout.Height ? CollisionData.NONE :
+                layout.GetMapFrom(point)?.CollisionData??CollisionData.NONE;
+            normal.Begin(Origin,Direction==Direction.RIGHT,SplitVolley,LowerDrill,((CollisionData)((int)material&127)).IsWater());
+        }
+        Sync();
+    }
+    protected override void OnPostSpawn() { base.OnPostSpawn();Sync(); }
+    private void Attachment(out Vector gun,out byte image)
+    {
+        // Shared art is an X2-based projection, not an X3 OAM clock. Select a
+        // source gun-bearing image for the host state; exact subframe projection
+        // remains separate from the source controller and its tested lookup.
+        byte pose=(byte)(PlayerOwner.State switch
+        {
+            PlayerState.WALL_SLIDE=>41, PlayerState.LADDER=>40,
+            PlayerState.JUMP or PlayerState.GOING_UP or PlayerState.WALL_JUMP=>32,
+            PlayerState.FALL=>34,
+            PlayerState.PRE_DASH or PlayerState.DASH or PlayerState.POST_DASH=>57,
+            PlayerState.WALK or PlayerState.PRE_WALK=>13,
+            _=>49
+        });
+        bool right=(PlayerOwner.WallSliding?PlayerOwner.Direction.Oposite():PlayerOwner.Direction)==Direction.RIGHT;
+        X3ChargedTornadoFangControl.TryAttachment(PlayerOwner.Origin,pose,right,out gun,out image);
+    }
+    protected override void OnThink()
+    {
+        base.OnThink();
+        if(PlayerOwner==null || !PlayerOwner.Alive || PlayerOwner.Dying) { Kill();return; }
+        if(initializedFrame!=Engine.FrameCounter)
+        {
+            if(Charged)
+            {
+                Attachment(out var gun,out byte image);
+                bool held=PlayerOwner.Keys.HasFlag(Keys.SHOT) && HoldsFiringPose(PlayerOwner) && Engine.GetWeaponEnergy(BaseEngine.TornadoFangWeaponId)>0;
+                if(charge.Attached)Direction=PlayerOwner.WallSliding?PlayerOwner.Direction.Oposite():PlayerOwner.Direction;
+                charge.Step(gun,Direction==Direction.RIGHT,image,held,PlayerOwner.WallSliding);
+                if(charge.EnergyDebit!=0)Engine.DebitTornadoFang();
+                bool drawn=charge.Origin.X>=Engine.Camera.Left-32 && charge.Origin.X<Engine.Camera.Right+32 &&
+                    charge.Origin.Y>=Engine.Camera.Top-32 && charge.Origin.Y<Engine.Camera.Bottom+32;
+                charge.SetVisible(drawn);
+            }
+            else
+            {
+                normal.Step(Engine.Camera.Left.Floor(),Engine.Camera.Top.Floor(),Engine.Camera.Width.Floor(),Engine.Camera.Height.Floor());
+                if(normal.SoundRequested is {} sound)PlayCue(sound);
+            }
+        }
+        Sync();if(!(Charged?charge.Alive:normal.Alive))Kill();
+    }
+    private void Sync()
+    {
+        Origin=Charged?charge.Origin:normal.Origin;Velocity=Charged?charge.Velocity:normal.Velocity;
+        Damage=(Charged?charge.Alive:normal.CanDamage)?BaseDamage:0;Visible=Charged?charge.Visible:normal.Visible;
+        PaletteName=BaseEngine.TornadoFangSheet;
+        SetCurrentAnimationByName("Original",Charged?charge.Image:normal.Image);Animating=false;
+    }
+    protected override void RenderAnimation(IRenderTarget target,Animation animation)
+    {
+        if(Charged && charge.ChargedGraphicsReady)
+        {
+            int frame=X3ChargedTornadoFangControl.AtlasFrame(charge.Image,charge.GraphicsPhase);
+            animation.Render(target,Engine.GetSpriteSheetByName(BaseEngine.TornadoFangChargeSheet).GetFrameSequence("Original")[frame]);
+        }
+        else base.RenderAnimation(target,animation);
+    }
+    protected override Box GetHitbox()=>Charged?charge.Hitbox:normal.Hitbox;
+    protected override Box GetCollisionBox()=>GetHitbox();
+    public override bool CanHit(Enemy enemy)
+    {
+        if(Damage<=0 || Engine.FrameCounter<reflectionDeadline || Hitbox.Width<=0 || Hitbox.Height<=0 ||
+            !X2BusterControl.Intersects(Hitbox,enemy.Hitbox))return false;
+        for(int i=victims.Count-1;i>=0;i--)
+        {
+            if(victimDeadlines[i]<=Engine.FrameCounter || victims[i]?.Target is not {Alive:true})
+            {victims.RemoveAt(i);victimDeadlines.RemoveAt(i);}
+            else if(victims[i].Target==enemy)return false;
+        }
+        return true;
+    }
+    protected override void OnStartTouch(Entity entity) { if(entity is Enemy enemy && CanHit(enemy))Hit(enemy); }
+    protected override void OnTouching(Entity entity) { if(entity is Enemy enemy && CanHit(enemy))Hit(enemy); }
+    protected override void OnHit(Enemy enemy,FixedSingle damage)
+    {
+        base.OnHit(enemy,damage);
+        victims.Add(Engine.Entities.GetReferenceTo(enemy));victimDeadlines.Add(Engine.FrameCounter+16);
+        if(!Charged)
+        {
+            normal.DrillContact();if(normal.SoundRequested is {} sound)PlayCue(sound);
+            if(normal.ExplosionRequested)Engine.CreateExplosionEffect(normal.Origin,nativeGame:OriginalGame.X3);
+        }
+        Sync();
+    }
+    public override void Reflect()
+    {
+        if(!Charged)normal.Reflect();
+        else reflectionDeadline=Engine.FrameCounter+16;
+        PlayReflectionSound();Sync();
+    }
+    private void PlayCue(byte command)=>Engine.PlayNativeSound(OriginalGame.X3,command,"Tornado Fang",GetType().FullName);
+    protected override void DoPhysics() { }
+    protected override void OnDeath() { normal.Retire();charge.Retire();base.OnDeath(); }
+}

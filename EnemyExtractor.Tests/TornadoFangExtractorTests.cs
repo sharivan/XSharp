@@ -32,13 +32,15 @@ public sealed class TornadoFangExtractorTests
             var names=Directory.GetFiles(a).Select(Path.GetFileName).Order().ToArray();
             Assert.Equal(14,names.Length);
             foreach(string name in names!)Assert.Equal(File.ReadAllBytes(Path.Combine(a,name)),File.ReadAllBytes(Path.Combine(b,name)));
-            foreach(var (stem,count) in new[]{("TornadoFangX3",42),("TornadoFangChargeX3",16)})
+            foreach(var (stem,count) in new[]{("TornadoFangX3",42),("TornadoFangChargeX3",48)})
             {
                 using var json=System.Text.Json.JsonDocument.Parse(File.ReadAllText(Path.Combine(a,stem+".json")));
                 var frames=json.RootElement.GetProperty("Frames");Assert.Equal(count,frames.GetArrayLength());
                 foreach(var frame in frames.EnumerateArray())Assert.Equal(0,frame.GetProperty("MissingTiles").GetArrayLength());
             }
             Assert.Contains("namespace XSharp.Engine.Players;",File.ReadAllText(Path.Combine(a,"X3TornadoFangData.g.cs")));
+            Assert.Contains("BaseCost = 256;",File.ReadAllText(Path.Combine(a,"X3TornadoFangData.g.cs")));
+            Assert.Contains("ChargedExtraCost = 512;",File.ReadAllText(Path.Combine(a,"X3TornadoFangData.g.cs")));
         }
         finally{if(Directory.Exists(root))Directory.Delete(root,true);}
     }
