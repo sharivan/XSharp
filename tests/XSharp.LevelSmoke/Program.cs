@@ -74,7 +74,7 @@ internal static class Program
                 host.ConsoleAutoConfig = false;
                 if(args.Contains("--weapon-hud"))host.RegisterSpecialWeapon(
                     new("shotgun_ice","HUD-only X1 selection fixture",28,1){SourceGame=OriginalGame.X1},_=>false);
-                if (args.Contains("--breakables") || args.Contains("--spin-wheel") || args.Contains("--strike-chain") || args.Contains("--speed-burner") || args.Contains("--crystal-hunter"))
+                if (args.Contains("--weapon-switch") || args.Contains("--breakables") || args.Contains("--spin-wheel") || args.Contains("--strike-chain") || args.Contains("--speed-burner") || args.Contains("--crystal-hunter"))
                 {
                     host.PlayerProfile = XSharp.Engine.Players.PlayerProfile.X2;
                     host.EquipArmor(ArmorParts.Arms, new(OriginalGame.X2));
@@ -200,6 +200,8 @@ internal static class Program
             if (args.Contains("--weapon-hud"))
                 return WeaponHudSmoke.Run(engine, keys => ((ScriptedLevelEngine)engine).Input = keys,
                     capturePath, callback => ((ScriptedLevelEngine)engine).BeforePresent = callback);
+            if (args.Contains("--weapon-switch"))
+                return WeaponSwitchSmoke.Run(engine, keys => ((ScriptedLevelEngine)engine).Input = keys);
             if (args.Contains("--spin-wheel"))
                 return SpinWheelSmoke.Run(engine, keys => ((ScriptedLevelEngine)engine).Input = keys,
                     capturePath, callback => ((ScriptedLevelEngine)engine).BeforePresent = callback);

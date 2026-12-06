@@ -4574,7 +4574,10 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
         if (PlayerBuster.UseRegisteredFactories && (!PlayerBuster.SourceGame.HasValue || PlayerBuster.SourceGame == CurrentGame) && Content.TryCreatePlayerWeapon(CurrentGame, XSharp.Engine.Content.PlayerWeaponKind.Lemon, this, shooter, origin, dashLemon, out var custom))
         {
             if (custom != null)
+            {
+                custom.InventoryFamily = "buster";
                 custom.Spawn();
+            }
             else
                 shooter.NotifyShotEnded(false);
             return Entities.GetReferenceTo<Weapon>(custom);
@@ -4597,7 +4600,10 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
         if (PlayerBuster.UseRegisteredFactories && (!PlayerBuster.SourceGame.HasValue || PlayerBuster.SourceGame == CurrentGame) && Content.TryCreatePlayerWeapon(CurrentGame, XSharp.Engine.Content.PlayerWeaponKind.SemiCharged, this, shooter, origin, false, out var custom))
         {
             if (custom != null)
+            {
+                custom.InventoryFamily = "buster";
                 custom.Spawn();
+            }
             else
                 shooter.NotifyShotEnded(true);
             return Entities.GetReferenceTo<Weapon>(custom);
@@ -4619,7 +4625,10 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
         if (PlayerBuster.UseRegisteredFactories && (!PlayerBuster.SourceGame.HasValue || PlayerBuster.SourceGame == CurrentGame) && Content.TryCreatePlayerWeapon(CurrentGame, XSharp.Engine.Content.PlayerWeaponKind.Charged, this, shooter, origin, false, out var custom))
         {
             if (custom != null)
+            {
+                custom.InventoryFamily = "buster";
                 custom.Spawn();
+            }
             else
                 shooter.NotifyShotEnded(true);
             return Entities.GetReferenceTo<Weapon>(custom);

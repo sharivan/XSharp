@@ -5,7 +5,7 @@ These remain active work; unchecked entries are not completion claims.
 
 - [x] Correct the selected-weapon palette on X, especially X2; retain the
   different native-to-carrier white-index mappings of X2 and X3.
-- [ ] Cycle L upward and R downward through the current pause menu's weapon
+- [x] Cycle L upward and R downward through the current pause menu's weapon
   order, skipping unavailable entries rather than alphabetizing IDs.
 - [ ] Audit/correct the Crystal Hunter shot cue from original source.
 - [ ] Crystal Hunter must not directly damage ordinary enemies/nonweak bosses.
@@ -14,10 +14,10 @@ These remain active work; unchecked entries are not completion claims.
   low-health targets; freezing must not silently subtract an ordinary hit.
 - [ ] Confirm the original frozen actor's retained pose and display the enemy
   inside the crystal in the state it had at capture.
-- [ ] Block shoulder cycling while any player weapon shot, including buster,
+- [x] Block shoulder cycling while any player weapon shot, including buster,
   remains active by default. Add a convar opt-in for simultaneous weapon families
   and a configurable distinct-family limit, counting buster as a family.
-- [ ] Menu selection removes previous weapon shots immediately under the default
+- [x] Menu selection removes previous weapon shots immediately under the default
   policy; preserve them only when simultaneous weapon families are enabled.
 - [ ] Add configurable charge preservation when changing weapons, enabled by
   default as requested. Keep the X1/X2 versus native X3 difference documented.

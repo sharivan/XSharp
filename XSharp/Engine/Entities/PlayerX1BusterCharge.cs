@@ -30,6 +30,7 @@ public partial class Player
     private void UpdateX1BusterInput()
     {
         bool canFire = !TakingDamage && !InputLocked && !spawning && shots < Engine.PlayerBuster.MaximumShots &&
+            Engine.CanEmitPlayerWeaponFamily(this, "buster") &&
             !PreLadderClimbing && !TopLadderClimbing && !TopLadderDescending;
         // USA81:97C8 reads charged ownership(+7D), not total shots(+35).
         // Normal pellets may coexist; strict X1 freezes for semi/full/wave shots.

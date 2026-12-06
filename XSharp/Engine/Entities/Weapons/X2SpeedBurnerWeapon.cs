@@ -58,7 +58,7 @@ public sealed class X2SpeedBurnerWeapon : Weapon,INativeWeaponAttack,IX2SpeedBur
         base.OnThink();
         if(Charged)
         {
-            if(OwnerInvalid||Engine.SelectedSpecialWeapon?.Id!=BaseEngine.SpeedBurnerWeaponId){Kill();return;}
+            if(OwnerInvalid||!Engine.AllowSimultaneousWeaponFamilies&&Engine.SelectedSpecialWeapon?.Id!=BaseEngine.SpeedBurnerWeaponId){Kill();return;}
             if(Engine.FrameCounter!=initializedFrame)aura.Step(dash.Active,Water(PlayerOwner.Origin),Engine.FrameCounter);
             if(aura.BubbleRequested)Engine.EmitX2WaterVapor(PlayerOwner.Origin,Direction,Layer,scatter:true);
             if(!aura.Alive){Kill();return;}
@@ -84,12 +84,12 @@ public sealed class X2SpeedBurnerWeapon : Weapon,INativeWeaponAttack,IX2SpeedBur
         PaletteName=Charged?BaseEngine.SpeedBurnerAuraSheet:BaseEngine.SpeedBurnerSheet;
     }
     public bool ControlsPlayer(Player player)=>Charged&&dash.Active&&!OwnerInvalid&&ReferenceEquals(player,PlayerOwner)&&
-        Engine.SelectedSpecialWeapon?.Id==BaseEngine.SpeedBurnerWeaponId&&!player.InputLocked;
+        (Engine.AllowSimultaneousWeaponFamilies||Engine.SelectedSpecialWeapon?.Id==BaseEngine.SpeedBurnerWeaponId)&&!player.InputLocked;
     public PlayerControlFrame AdvancePlayerControl(Player player)
     {
         player.ReadExternalActionInput();
         if(Engine.Paused)return new(player.Velocity,Vector.NULL_VECTOR,PlayerState.DASH);
-        if(Engine.SelectedSpecialWeapon?.Id!=BaseEngine.SpeedBurnerWeaponId)
+        if(!Engine.AllowSimultaneousWeaponFamilies&&Engine.SelectedSpecialWeapon?.Id!=BaseEngine.SpeedBurnerWeaponId)
         {dash.Cancel();return player.FinishSpeedBurnerAction(SpeedBurnerExit.Interrupted,dash.Velocity);}
         bool right=Direction==Direction.RIGHT;
         dash.Step(new(player.HasFloorContact,right?player.BlockedRight:player.BlockedLeft,

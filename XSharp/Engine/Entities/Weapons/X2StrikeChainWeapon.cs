@@ -32,7 +32,7 @@ public sealed class X2StrikeChainWeapon : Weapon, INativeWeaponAttack, IX2Strike
     public override WeaponAttackIdentity AttackIdentity=>new("strike_chain",Charged?"charged":"normal");
     public X2StrikeChainControl Control => control;
     public bool HoldsFiringPose(Player player)=>player==PlayerOwner&&control.Alive&&
-        Engine.SelectedSpecialWeapon?.Id==BaseEngine.StrikeChainWeaponId&&!player.Dying&&!player.TakingDamage&&
+        (Engine.AllowSimultaneousWeaponFamilies || Engine.SelectedSpecialWeapon?.Id==BaseEngine.StrikeChainWeaponId)&&!player.Dying&&!player.TakingDamage&&
         !player.Teleporting&&!player.CrossingBossDoor&&!player.NoClip&&!player.IsCaptured;
     public override bool InitializeInCurrentUpdate => true;
     protected override FixedSingle GetBaseDamage() => Charged ? 4 : 2;
@@ -54,7 +54,7 @@ public sealed class X2StrikeChainWeapon : Weapon, INativeWeaponAttack, IX2Strike
     protected override void OnThink()
     {
         base.OnThink();
-        if (PlayerOwner == null || !PlayerOwner.Alive || PlayerOwner.MarkedToRemove || Engine.SelectedSpecialWeapon?.Id != BaseEngine.StrikeChainWeaponId)
+        if (PlayerOwner == null || !PlayerOwner.Alive || PlayerOwner.MarkedToRemove || (!Engine.AllowSimultaneousWeaponFamilies && Engine.SelectedSpecialWeapon?.Id != BaseEngine.StrikeChainWeaponId))
         { control.Cancel(this); Kill(); return; }
         if (initializedFrame != Engine.FrameCounter)
         {

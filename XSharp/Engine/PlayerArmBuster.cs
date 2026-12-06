@@ -10,7 +10,7 @@ public abstract partial class BaseEngine
 {
     internal bool CanAllocateX3ArmPart(Player owner)
     {
-        return Entities.Count < Consts.MAX_ENTITIES &&
+        return CanEmitPlayerWeaponFamily(owner, "buster") && Entities.Count < Consts.MAX_ENTITIES &&
         (!UseOriginalObjectSlots || Entities.OfType<Weapon>().Count(weapon =>
             weapon.Shooter == owner && !weapon.MarkedToRemove && (weapon.Alive || weapon.Spawning)) < 9);
     }

@@ -41,6 +41,7 @@ public partial class Player
             return;
         }
         bool canFire = !TakingDamage && !InputLocked && !spawning && shots < Engine.PlayerBuster.MaximumShots &&
+            Engine.CanEmitPlayerWeaponFamily(this, "buster") &&
             !PreLadderClimbing && !TopLadderClimbing && !TopLadderDescending;
         var result = NativeCharge.Step(PressingShot || PressedShot, PressedShot,
             shootingCharged || Engine.SaberWeaponsActive || TakingDamage || InputLocked, canFire, HasNativeArmUpgrade, NativeArmFiring.Active,

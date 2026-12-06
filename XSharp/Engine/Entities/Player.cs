@@ -2698,6 +2698,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
 
     public void ShootLemon()
     {
+        if (!Engine.CanEmitPlayerWeaponFamily(this, "buster")) return;
         shots++;
 
         Vector shotOrigin = FiringGunOrigin;
@@ -2707,6 +2708,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
 
     public void ShootSemiCharged()
     {
+        if (!Engine.CanEmitPlayerWeaponFamily(this, "buster")) return;
         shots++;
 
         Vector shotOrigin = FiringGunOrigin;
@@ -2716,6 +2718,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
 
     public void ShootCharged()
     {
+        if (!Engine.CanEmitPlayerWeaponFamily(this, "buster")) return;
         shots++;
 
         Vector shotOrigin = FiringGunOrigin;
@@ -3866,7 +3869,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
             {
                 if (PressedShot)
                 {
-                    if (!spawning && shots < Engine.PlayerBuster.MaximumShots && !PreLadderClimbing && !TopLadderClimbing && !TopLadderDescending)
+                    if (!spawning && shots < Engine.PlayerBuster.MaximumShots && Engine.CanEmitPlayerWeaponFamily(this, "buster") && !PreLadderClimbing && !TopLadderClimbing && !TopLadderDescending)
                     {
                         Shooting = true;
                         shotFrameCounter = 0;
@@ -3919,7 +3922,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
                     chargingEffect = null;
                 }
 
-                if (!spawning && charging && chargingFrameCounter >= Engine.PlayerBuster.MinimumChargeFrames && shots < Engine.PlayerBuster.MaximumShots && !PreLadderClimbing && !TopLadderClimbing && !TopLadderDescending)
+                if (!spawning && charging && chargingFrameCounter >= Engine.PlayerBuster.MinimumChargeFrames && shots < Engine.PlayerBuster.MaximumShots && Engine.CanEmitPlayerWeaponFamily(this, "buster") && !PreLadderClimbing && !TopLadderClimbing && !TopLadderDescending)
                 {
                     Shooting = true;
                     shootingCharged = true;

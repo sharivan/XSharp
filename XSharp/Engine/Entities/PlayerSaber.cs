@@ -69,7 +69,7 @@ public partial class Player
             // Include an already-held shoulder: the second press completes the
             // chord just as simultaneous L/R edges do. Holding it must not cycle.
             if (PressingLWeaponSwitch && PressingRWeaponSwitch)
-                Engine.TrySelectWeapon(null);
+                Engine.TrySelectWeaponFromShoulder(null);
             else
                 Engine.CycleSpecialWeapon(PressedLWeaponSwitch ? -1 : 1);
         }

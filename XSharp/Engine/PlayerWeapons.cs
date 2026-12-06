@@ -54,9 +54,8 @@ public abstract partial class BaseEngine
     }
 
     public IEnumerable<SpecialWeaponDefinition> UnlockedSpecialWeapons =>
-        specialWeapons.Values.Select(weapon => weapon.Definition)
-            .Where(definition => GameManager?.Context.WeaponEnergy.ContainsKey(definition.Id) == true && IsEquipmentActionAvailable(definition))
-            .OrderBy(definition => definition.Id, StringComparer.Ordinal);
+        OrderWeaponsForMenu(specialWeapons.Values.Select(weapon => weapon.Definition)
+            .Where(definition => GameManager?.Context.WeaponEnergy.ContainsKey(definition.Id) == true && IsEquipmentActionAvailable(definition)));
 
     public bool TryUnlockWeapon(string id)
     {
@@ -74,6 +73,7 @@ public abstract partial class BaseEngine
             return false;
 
         bool changed=session.SelectedWeaponId!=id;
+        if (changed && !AllowSimultaneousWeaponFamilies) RemovePreviousPlayerShots();
         if (changed && (NativeHyperChargeSelected || nativeHyperChargeRegistered && id == HyperChargeWeaponId))
             Player?.ResetHyperCharge();
         if (session.SelectedWeaponId != id)
@@ -110,8 +110,9 @@ public abstract partial class BaseEngine
         return true;
     }
 
-    internal void CycleSpecialWeapon(int direction)
+    internal void CycleSpecialWeapon(int direction, bool fromGameplay = true)
     {
+        if (fromGameplay && !AllowSimultaneousWeaponFamilies && HasSwitchBlockingPlayerShot) return;
         string[] choices = UnlockedSpecialWeapons.Select(weapon => weapon.Id).Prepend(null).ToArray();
         int selected = Array.IndexOf(choices, SelectedSpecialWeapon?.Id);
         TrySelectWeapon(choices[(selected + direction + choices.Length) % choices.Length]);
@@ -124,6 +125,7 @@ public abstract partial class BaseEngine
     {
         if (SelectedSpecialWeapon is not { } weapon || GameManager?.Context is not { } session)
             return false;
+        if (!CanEmitPlayerWeaponFamily(player, weapon.Id)) return false;
         int energy = GetWeaponEnergy(weapon.Id);
         var registration=specialWeapons[weapon.Id];
         var fire=charged?registration.ChargedFire:registration.Fire;
@@ -133,8 +135,11 @@ public abstract partial class BaseEngine
                 (weapon.ChargedShotCost ?? weapon.ShotCost) - weapon.ShotCost, charged) :
             charged?weapon.ChargedShotCost.Value:weapon.ShotCost);
         if(cost<0 || cost>weapon.EnergyCapacity) throw new InvalidOperationException("Invalid weapon cost callback.");
-        if (energy < (weapon.MinimumShotEnergy ?? cost) || !fire(player))
-            return false;
+        if (energy < (weapon.MinimumShotEnergy ?? cost)) return false;
+        var preceding = ActivePlayerWeapons(player).ToHashSet();
+        if (!fire(player)) return false;
+        foreach (var emitted in ActivePlayerWeapons(player).Where(emitted => !preceding.Contains(emitted)))
+            emitted.InventoryFamily = weapon.Id;
         session.WeaponEnergy[weapon.Id] = System.Math.Max(0,energy-cost);
         return true;
     }

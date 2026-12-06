@@ -73,7 +73,7 @@ public abstract partial class BaseEngine
                 TryUseSubTank(ids[selectedSubTank]);
         }
         else if (direction != 0)
-            CycleSpecialWeapon(direction);
+            CycleSpecialWeapon(direction, fromGameplay: false);
     }
 
     /// <summary>Advance the paused interface domain without ticking gameplay.

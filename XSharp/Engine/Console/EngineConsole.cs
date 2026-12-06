@@ -72,6 +72,11 @@ public abstract partial class BaseEngine
         Var("volume", "1", "Master sound gain, independent of channel volume.", ConVarType.Float, ConFlags.Archive, min: 0, max: 1);
         RegisterGamepadSettings(c);
         RegisterNeonJumpSettings(c);
+        Var("sv_weapon_multi", "0", "Allow shoulder switches and coexistence of different player weapon families.",
+            get: () => AllowSimultaneousWeaponFamilies ? "1" : "0", set: s => AllowSimultaneousWeaponFamilies = B(s));
+        Var("sv_weapon_max_active_families", "2", "Maximum simultaneous shot families when sv_weapon_multi is enabled; buster counts as one.",
+            ConVarType.Integer, get: () => MaximumActiveWeaponFamilies.ToString(CultureInfo.InvariantCulture),
+            set: s => MaximumActiveWeaponFamilies = int.Parse(s, CultureInfo.InvariantCulture), min: 1, max: 32);
         Var("r_filter_linear", Consts.SAMPLER_STATE_LINEAR ? "1" : "0", "Use linear stage texture filtering instead of nearest pixels.", ConVarType.Boolean, ConFlags.Archive);
         Var("r_pause_original", PauseMenu?.NativeLayout == XSharp.Engine.Menus.NativePauseLayoutMode.Original ? "1" : "0",
             "Use the original pause panel composition instead of responsive reflow.", ConVarType.Boolean, ConFlags.Archive,

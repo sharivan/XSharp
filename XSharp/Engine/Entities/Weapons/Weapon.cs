@@ -9,6 +9,10 @@ namespace XSharp.Engine.Entities.Weapons;
 public abstract class Weapon : Sprite,IWeaponAttackIdentity
 {
     public virtual WeaponAttackIdentity AttackIdentity=>new(GetType().Name);
+    /// <summary>True for shots that occupy the native shoulder-switch gate. Melee actions may opt out.</summary>
+    public virtual bool BlocksWeaponSwitch => true;
+    /// <summary>Inventory family assigned by a firing registration. Delayed custom children can inherit this value.</summary>
+    public string InventoryFamily { get; protected internal set; }
     #region Precache
     [Precache]
     internal static void Precache()
