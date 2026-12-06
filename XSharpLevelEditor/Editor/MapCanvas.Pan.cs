@@ -20,6 +20,7 @@ internal sealed partial class MapCanvas
         movingTiles = selectingForMove = false; moveStamp = null;
         previewDragging = false;
         cameraDrag = null;
+        resizeBounds = null;
         Document?.EndStroke();
         drawing = panning = false;
         dragEntity = null;

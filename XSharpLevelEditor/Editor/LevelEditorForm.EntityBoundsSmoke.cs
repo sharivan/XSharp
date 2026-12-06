@@ -1,0 +1,46 @@
+using System.ComponentModel;
+using System.Reflection;
+using XSharp.LevelEditing;
+
+namespace XSharp.Editor;
+
+public partial class LevelEditorForm
+{
+    private static void RunEntityBoundsSmoke(string root)
+    {
+        void Need(bool ok, string message) { if (!ok) throw new InvalidOperationException(message); }
+        string path = Path.Combine(root, "Bounds.xproject"); ProjectTemplate.Create(path);
+        using var form = new LevelEditorForm(null, new RecentProjectStore(Path.Combine(root, "bounds-recent.json")));
+        form.catalog = EditorCatalog.Load(); form.LoadProject(path);
+        var doc = form.document!; var canvas = form.canvas;
+        var actor = new ProjectEntity { ClassName = "func_breakable", X = 128, Y = 128 };
+        doc.AddEntity(actor); form.SelectEntity(actor.Id); canvas.ViewAt(0, 0);
+        var schema = form.Definition(form.Selected!)!.Schema;
+        var bounds = EditableEntityBounds.Read(form.Selected!, schema)!;
+        Need(bounds.Key == "Bounds" && bounds.Region == new CameraRegion(119, 119, 18, 18), "Configurable local bounds were not discovered from the engine schema.");
+        Point Screen(double x, double y) => new((int)(canvas.Offset.X + x * canvas.Zoom), (int)(canvas.Offset.Y + y * canvas.Zoom));
+        void Mouse(string name, Point at) => typeof(MapCanvas).GetMethod(name, BindingFlags.Instance | BindingFlags.NonPublic)!.Invoke(canvas, [new MouseEventArgs(MouseButtons.Left, 1, at.X, at.Y, 0)]);
+        Mouse("OnMouseDown", Screen(137, 137)); Mouse("OnMouseMove", Screen(153, 145));
+        Need(!doc.Project.Entities.Single(e=>e.Id==actor.Id).Properties.ContainsKey("Bounds"), "Resize preview mutated the document.");
+        Mouse("OnMouseUp", Screen(153, 145));
+        var resized = EditableEntityBounds.Read(form.Selected!, schema)!.Region;
+        Need(resized == new CameraRegion(119,119,34,26) && form.Selected!.X == 128 && form.Selected.Y == 128, "Edge resizing moved the entity or wrote world bounds as local coordinates.");
+        doc.Undo(); Need(EditableEntityBounds.Read(doc.Project.Entities.Single(e=>e.Id==actor.Id), schema)!.Region == bounds.Region, "Resize undo did not restore the default."); doc.Redo();
+        Mouse("OnMouseDown", Screen(153,145)); Mouse("OnMouseMove",Screen(185,177));
+        typeof(MapCanvas).GetMethod("ProcessCmdKey",BindingFlags.Instance|BindingFlags.NonPublic)!.Invoke(canvas,[new Message(),Keys.Escape]); Mouse("OnMouseUp",Screen(185,177));
+        Need(EditableEntityBounds.Read(form.Selected!, schema)!.Region == resized,"Escape committed a cancelled hitbox drag.");
+        var camera = new ProjectEntity { ClassName="trigger_camera_lock",X=300,Y=0,Properties=new(){["boundingBox"]=LevelSettingsEditor.Box(new(300,0,20,512)),["extensions"]=new System.Text.Json.Nodes.JsonArray(ProjectTemplate.Position(-54,0),ProjectTemplate.Position(458,0))}};
+        doc.AddEntity(camera); form.SelectEntity(camera.Id);
+        var view=(EntityInspector)form.inspector.SelectedObject!; var fields=view.GetProperties();
+        var limits=(CameraLimitsInspector)fields["Camera limits"]!.GetValue(view)!;
+        limits.GetProperties()["Width"]!.SetValue(limits,1d);
+        Need(canvas.Preview.SelectedLock(doc.Project,doc.Project.Entities.Single(e=>e.Id==camera.Id)).Width>=canvas.Preview.Width,"Normal entity inspector bypassed minimum camera dimensions.");
+        view=new EntityInspector(doc,camera.Id,form.Definition(form.Selected!)?.Schema,canvas.Preview);
+        var extensions=(LevelSettingsInspector)view.GetProperties()["Extensions"]!.GetValue(view)!;
+        Need(extensions.GetProperties().Count>=2,"Camera extensions are not expandable in the normal entity inspector.");
+        form.UpdatePositionPresentation(new(600,200)); form.DuplicateEntity();
+        Need(form.Selected!.X==600&&CameraPreview.TriggerBounds(form.Selected)?.X==600,"Duplicating a camera lock left its activation box at the source position.");
+        doc.Save(); var reopened=MapDocument.Open(path);
+        Need(EditableEntityBounds.Read(reopened.Project.Entities.Single(e=>e.Id==actor.Id),schema)!.Region==resized,"Resized hitbox did not survive saving.");
+    }
+}

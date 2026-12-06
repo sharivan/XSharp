@@ -188,6 +188,7 @@ internal sealed partial class MapCanvas : AcceleratedViewport
         }
         if (!IsBackground) DrawCameraOverlay(g);
         DrawPreviewOverlay(g);
+        DrawEntityBounds(g);
         if (!Selection.IsEmpty)
         {
             using var pen = new Pen(Color.Yellow, 1 / Zoom);
@@ -244,6 +245,7 @@ internal sealed partial class MapCanvas : AcceleratedViewport
         }
         if (e.Button != MouseButtons.Left)
             return;
+        if (BeginBoundsResize(e.Location)) return;
         if (IsBackground && Tool is MapTool.Entity or MapTool.Spawn or MapTool.CameraBounds or MapTool.CheckpointSpawn or MapTool.CheckpointCamera) return;
         if (BeginCameraEdit(e.Location))
             return;
@@ -299,6 +301,7 @@ internal sealed partial class MapCanvas : AcceleratedViewport
         base.OnMouseMove(e);
         var cell = Cell(e.Location);
         PositionChanged?.Invoke(World(e.Location));
+        if (MoveBoundsResize(e.Location)) return;
         if (UpdateTileMove(e.Location)) return;
         if (previewDragging) { MovePreview(World(e.Location)); return; }
         if (MoveCameraEdit(e.Location))
@@ -311,6 +314,7 @@ internal sealed partial class MapCanvas : AcceleratedViewport
         }
         if (!drawing || Document == null)
         {
+            UpdateBoundsCursor(e.Location);
             last = cell;
             return;
         }
@@ -329,6 +333,7 @@ internal sealed partial class MapCanvas : AcceleratedViewport
     protected override void OnMouseUp(MouseEventArgs e)
     {
         base.OnMouseUp(e);
+        if (EndBoundsResize()) return;
         if (EndTileMove()) return;
         previewDragging = false;
         if (EndCameraEdit())
@@ -390,7 +395,7 @@ internal sealed partial class MapCanvas : AcceleratedViewport
         var region = Rectangle.Intersect(new(last.X, last.Y, ClipboardStamp.Width, ClipboardStamp.Height), new(0, 0, size.Width, size.Height));
         if (region.IsEmpty) return;
         TryEdit(() => {
-            Document.Paste(Layer.Name, last.X, last.Y, ClipboardStamp);
+            movablePaste = Document.PasteMovable(Layer.Name, last.X, last.Y, ClipboardStamp);
             Selection = region; SelectedEntity = null; EntitySelected?.Invoke(null);
             Tool = MapTool.Move;
         });

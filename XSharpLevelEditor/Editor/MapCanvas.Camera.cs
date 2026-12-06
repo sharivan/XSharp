@@ -205,6 +205,7 @@ internal sealed partial class MapCanvas
     }
     protected override bool ProcessCmdKey(ref Message msg, Keys keyData)
     {
+        if (keyData == Keys.Escape && resizeBounds != null) { CancelPointerGesture(); return true; }
         if (keyData == Keys.Escape && (movingTiles || selectingForMove)) { CancelPointerGesture(); return true; }
         if (keyData == Keys.Escape && cameraDrag.HasValue)
         {

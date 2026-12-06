@@ -10,7 +10,7 @@ using XSharp.LevelEditing;
 namespace XSharp.Editor;
 
 /// <summary>PropertyGrid descriptors edit the document instead of detached UI state.</summary>
-internal sealed class EntityInspector(MapDocument document, Guid id, EntityClassSchema? schema) : CustomTypeDescriptor
+internal sealed class EntityInspector(MapDocument document, Guid id, EntityClassSchema? schema, CameraPreview? cameraPreview = null) : CustomTypeDescriptor
 {
     private readonly MapDocument document = document;
     private readonly Guid id = id;
@@ -49,6 +49,14 @@ internal sealed class EntityInspector(MapDocument document, Guid id, EntityClass
             new Field(this, "targetname", "Identity", typeof(string))
         };
         var existing = Entity.Properties.Select(p => p.Key).Where(k => !k.Equals("origin", StringComparison.OrdinalIgnoreCase) && !k.Equals("targetname", StringComparison.OrdinalIgnoreCase)).ToHashSet(StringComparer.OrdinalIgnoreCase);
+        if (Entity.ClassName == "trigger_camera_lock")
+        {
+            fields.Add(new NestedField("Camera limits", typeof(CameraLimitsInspector), () => new CameraLimitsInspector(document, id, cameraPreview ?? new())));
+            fields.Add(new NestedField("Extensions", typeof(LevelSettingsInspector), () => new LevelSettingsInspector(document, new("trigger", Trigger: id), ["extensions"], cameraPreview)));
+            existing.Remove("extensions");
+        }
+        if (EditableEntityBounds.Read(Entity, schema) != null)
+            fields.Add(new NestedField("Editable hitbox", typeof(EntityBoundsInspector), () => new EntityBoundsInspector(document, id, schema)));
         var definition = document.Project.EntityClasses.FirstOrDefault(c => c.Name == Entity.ClassName);
         foreach (var key in definition?.KeyValues ?? [])
         {
@@ -81,6 +89,17 @@ internal sealed class EntityInspector(MapDocument document, Guid id, EntityClass
             fields.Add(new Field(this, key, "Properties", choice != null && (choice.IsEnum || choice == typeof(bool)) && (present || TryDefault(key, property, out _)) ? choice : typeof(string), property: property));
         }
         return new(fields.ToArray());
+    }
+    private sealed class NestedField(string name, Type type, Func<object> get) : PropertyDescriptor(name, [new CategoryAttribute("Geometry"), new TypeConverterAttribute(typeof(ExpandableObjectConverter))])
+    {
+        public override Type ComponentType => typeof(EntityInspector);
+        public override Type PropertyType => type;
+        public override bool IsReadOnly => true;
+        public override object GetValue(object? component) => get();
+        public override bool CanResetValue(object component) => false;
+        public override bool ShouldSerializeValue(object component) => false;
+        public override void ResetValue(object component) { }
+        public override void SetValue(object? component, object? value) { }
     }
     private sealed class ChoiceConverter(EntityKeyValueDefinition key) : StringConverter
     {

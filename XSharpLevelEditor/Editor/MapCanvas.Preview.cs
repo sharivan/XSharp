@@ -31,7 +31,7 @@ internal sealed partial class MapCanvas
     internal void SwitchLayer(TileLayer layer)
     {
         if (ReferenceEquals(Layer, layer)) return;
-        CancelPointerGesture();
+        CancelPointerGesture(); movablePaste = null;
         if (Layer != null) layerViews[Layer.Name] = (Zoom, Offset);
         Layer = layer;
         if (layerViews.TryGetValue(layer.Name, out var view)) { Zoom = view.Zoom; Offset = view.Offset; }
@@ -41,7 +41,7 @@ internal sealed partial class MapCanvas
     }
     internal void NewProjectView()
     {
-        layerViews.Clear(); Layer = null; PreviewCamera = false; ResetPreview();
+        movablePaste = null; layerViews.Clear(); Layer = null; PreviewCamera = false; ResetPreview();
     }
     private void MovePreview(Point world)
     {

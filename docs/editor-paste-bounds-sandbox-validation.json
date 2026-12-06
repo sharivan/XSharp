@@ -1,0 +1,50 @@
+{
+  "date": "2026-12-06",
+  "scope": "Editor pasted-selection underlay, configurable entity bounds, camera extensions, cursor duplication and Sandbox launching",
+  "builds": {
+    "editorDebug": "passed; zero warnings and errors",
+    "sandboxDebug": "passed; zero warnings and errors"
+  },
+  "sharedAuthoringTests": { "passed": 58, "failed": 0 },
+  "engineContentAndPackageTests": { "passed": 48, "failed": 0 },
+  "editorWorkflowSmoke": {
+    "passed": true,
+    "catalogEntries": 197,
+    "addedChecks": [
+      "Moving a pasted selection restores preexisting destination tiles",
+      "Repeated overlapping paste relocation preserves terrain bindings and undo/redo",
+      "Intervening document edits finalize the movable paste without overwriting later work",
+      "Configurable local bounds: corner drag, nonmutating preview, stable origin, cancel, undo/redo and save/reopen",
+      "Normal entity inspector: expandable camera limits/extensions and viewport minimum dimensions",
+      "Entity duplication selects a new identity at the cursor and translates world activation bounds",
+      "Packaged Sandbox resolution, missing configured executable, argument boundaries and muted launch parameters"
+    ]
+  },
+  "actualSandboxLaunches": [
+    {
+      "source": "Generated test project containing explicit X1/51 original_object (Ray Bit)",
+      "backend": "DX9",
+      "frames": 120,
+      "muted": true,
+      "windowShown": false,
+      "exitCode": 0
+    },
+    {
+      "source": "C:/Users/miste/Documents/XSharp Level Examples/LevelSources/X1/08/08.xproject",
+      "reproducedFailure": "No content module provides X1/51",
+      "fix": "Use the existing core dispatcher for explicit source-game actors belonging to the current map when an optional registry factory is absent",
+      "backend": "DX9",
+      "framesAfterFix": 120,
+      "muted": true,
+      "windowShown": false,
+      "exitCodeAfterFix": 0,
+      "sourceProjectModified": false
+    }
+  ],
+  "renderingRegression": "Direct2D hardware map, tile palette and resource viewports passed after the editing changes",
+  "limits": [
+    "The user has not yet confirmed these editor gestures manually in their running editor",
+    "The Sandbox tests cover initialization and 120 frames, not a complete stage playthrough",
+    "No original-ROM parity or broad weapon pending work is claimed by this editor milestone"
+  ]
+}

@@ -79,9 +79,9 @@ public sealed partial class MapDocument
         redoAction();
         Push(name, undoAction, redoAction);
     }
-    private void Push(string name, Action undoAction, Action redoAction, int weight = 1)
+    private void Push(string name, Action undoAction, Action redoAction, int weight = 1, Guid? nextRevision = null)
     {
-        Guid next = Guid.NewGuid();
+        Guid next = nextRevision ?? Guid.NewGuid();
         undo.Push(new(name, revision, next, undoAction, redoAction, weight));
         revision = next;
         redo.Clear();

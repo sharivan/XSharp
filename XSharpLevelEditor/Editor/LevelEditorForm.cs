@@ -46,6 +46,7 @@ public partial class LevelEditorForm : Form
         InitializeWindowState(windowState);
         RefreshRecentProjects();
         canvas.EntitySelected += SelectEntity;
+        canvas.EntitySchema = entity => Definition(entity)?.Schema;
         canvas.PlaceEntity += PlaceEntity;
         canvas.SetSpawn += SetSpawn;
         canvas.EditError += ShowError;
@@ -191,45 +192,34 @@ public partial class LevelEditorForm : Form
         });
     }
 
-    private void RunProject()
+    private async void RunProject()
     {
-        Safe(() =>
+        if (document == null) return;
+        SandboxLaunch? launch = null;
+        try
         {
-            if (document == null)
-                return;
-            string? root = FindRepository();
-            if (root == null)
-                throw new IOException("Cannot locate XSharp.LevelSandbox. Open the editor from the XSharp checkout.");
-            string output = Path.Combine(Path.GetTempPath(), "XSharpEditor", Path.GetFileNameWithoutExtension(document.FilePath) + "-" + Guid.NewGuid().ToString("N") + ".xlevel");
-            Directory.CreateDirectory(Path.GetDirectoryName(output)!);
-            document.Build(output);
-            string sandbox = Path.Combine(root, "XSharp.LevelSandbox/bin/Debug/net9.0-windows7.0/XSharp.LevelSandbox.exe");
-            if (!File.Exists(sandbox))
-                throw new IOException("Build XSharp.LevelSandbox first: dotnet build XSharp.LevelSandbox");
-            var start = new ProcessStartInfo(sandbox) { WorkingDirectory = Path.Combine(root, "XSharp"), UseShellExecute = false };
-            start.ArgumentList.Add("--level=" + output);
-            start.ArgumentList.Add("--mute");
-            start.ArgumentList.Add("--content-root=" + Path.Combine(root, "XSharp"));
-            var process = Process.Start(start) ?? throw new IOException("Sandbox did not start.");
-            process.Exited += (_, _) =>
-            {
-                int exit = process.ExitCode;
-                try
-                {
-                    File.Delete(output);
-                }
-                catch (IOException) { }
-                process.Dispose();
-                if (exit != 0 && IsHandleCreated && !IsDisposed)
-                    try
-                    {
-                        BeginInvoke((Action) (() => state.Text = $"Sandbox exited with code {exit}. Rebuild XSharp.LevelSandbox with package restore and check its runtime diagnostics."));
-                    }
-                    catch (InvalidOperationException) { }
-            };
-            process.EnableRaisingEvents = true;
-            state.Text = "Opened compiled level in muted Sandbox.";
-        });
+            launch = SandboxLaunch.Prepare(document, AppContext.BaseDirectory, FindRepository(), Environment.GetEnvironmentVariable("XSHARP_SANDBOX_EXE"));
+            await ExecuteSandbox(launch);
+        }
+        catch (Exception error) { launch?.Cleanup(keepLog: true); if (!IsDisposed) ShowError(error); }
+    }
+    private async Task<int> ExecuteSandbox(SandboxLaunch launch)
+    {
+        ReportDiagnostic(new(DiagnosticSeverity.Info, "Sandbox", "Starting " + launch.Start.FileName + " with " + launch.LevelPath));
+        using var process = Process.Start(launch.Start) ?? throw new IOException("Sandbox did not start.");
+        var stderr = process.StandardError.ReadToEndAsync(); var stdout = process.StandardOutput.ReadToEndAsync();
+        state.Text = "Opened compiled level in muted Sandbox.";
+        await process.WaitForExitAsync();
+        string details = string.Join(Environment.NewLine, new[] { await stderr, await stdout, File.Exists(launch.LogPath) ? await File.ReadAllTextAsync(launch.LogPath) : "" }.Where(s => !string.IsNullOrWhiteSpace(s)));
+        int exit = process.ExitCode;
+        if (exit != 0 && !File.Exists(launch.LogPath)) await File.WriteAllTextAsync(launch.LogPath, details);
+        launch.Cleanup(keepLog: exit != 0);
+        if (!IsDisposed)
+        {
+            state.Text = exit == 0 ? "Sandbox closed." : $"Sandbox exited with code {exit}. See Output.";
+            ReportDiagnostic(new(exit == 0 ? DiagnosticSeverity.Info : DiagnosticSeverity.Error, "Sandbox", state.Text + (exit == 0 ? "" : " " + details + " Log: " + launch.LogPath)));
+        }
+        return exit;
     }
 
     private static string? FindRepository()
@@ -434,7 +424,7 @@ public partial class LevelEditorForm : Form
         updating = true;
         var selected = Selected;
         inspector.SelectedObject = SettingsMode && document != null ? new LevelSettingsInspector(document, settingsSelection, cameraPreview: canvas.Preview)
-            : selected == null || document == null ? null : new EntityInspector(document, selected.Id, Definition(selected)?.Schema);
+            : selected == null || document == null ? null : new EntityInspector(document, selected.Id, Definition(selected)?.Schema, canvas.Preview);
         outputs.Rows.Clear();
         if (selected != null && !SettingsMode)
             foreach (var o in selected.Outputs)
@@ -508,8 +498,15 @@ public partial class LevelEditorForm : Form
             return;
         var clone = LevelProject.Clone(source);
         clone.Id = Guid.NewGuid();
-        clone.X += 16;
-        clone.Y += 16;
+        clone.X = canvasPosition.X;
+        clone.Y = canvasPosition.Y;
+        // Imported camera locks carry world-space activation bounds; other configurable hitboxes are local.
+        foreach (string key in new[] { "boundingBox", "boudingBox", "Hitbox" })
+            if (clone.Properties[key] is JsonObject box)
+            {
+                var bounds = LevelSettingsEditor.Bounds(box);
+                clone.Properties[key] = LevelSettingsEditor.Box(bounds with { X = bounds.X + clone.X - source.X, Y = bounds.Y + clone.Y - source.Y });
+            }
         foreach (var o in clone.Outputs)
             o.Id = Guid.NewGuid();
         document.AddEntity(clone);

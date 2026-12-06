@@ -36,6 +36,17 @@ internal static class Program
     [STAThread]
     static void Main(string[] args)
     {
+        string diagnostics = args.FirstOrDefault(a => a.StartsWith("--editor-diagnostics=", StringComparison.OrdinalIgnoreCase))?[21..];
+        if (diagnostics == null) { MainCore(args); return; }
+        try { MainCore(args); }
+        catch (Exception error)
+        {
+            try { File.WriteAllText(diagnostics, error.ToString()); } catch (IOException) { }
+            Environment.ExitCode = 1;
+        }
+    }
+    static void MainCore(string[] args)
+    {
         string callerDirectory = Environment.CurrentDirectory;
         const string contentRootOption = "--content-root=";
         string contentRoot = args.FirstOrDefault(arg => arg.StartsWith(contentRootOption, StringComparison.OrdinalIgnoreCase))?[contentRootOption.Length..];
@@ -141,6 +152,13 @@ internal static class Program
                     if (BaseEngine.Engine.GetSoundChannelByIndex(channel) is XSharp.Engine.Sound.NAudioSoundChannel audio)
                         audio.Muted = true; // Host mute must survive console/config volume updates.
 #if LEVEL_SANDBOX
+            // The editor launch smoke exercises the real host/device/level initialization without showing a game window.
+            if (args.FirstOrDefault(a => a.StartsWith("--editor-smoke-frames=")) is { } smoke)
+            {
+                int count = int.Parse(smoke[22..]);
+                for (int frame = 0; frame < count; frame++) BaseEngine.RunSingleFrame();
+                return;
+            }
             using var levelSelector = new LevelSandbox.SandboxLevelSelector(form, levelAssets);
 #endif
             BaseEngine.Run();
@@ -148,6 +166,7 @@ internal static class Program
 #if !DEBUG
         catch (Exception e)
         {
+            if (args.Any(a => a.StartsWith("--editor-diagnostics=", StringComparison.OrdinalIgnoreCase))) throw;
             Console.WriteLine(e.ToString());
             Console.WriteLine(e.StackTrace);
         }

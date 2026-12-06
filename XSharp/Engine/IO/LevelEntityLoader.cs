@@ -264,7 +264,12 @@ internal static class LevelEntityLoader
                     if (sourceGame.HasValue)
                     {
                         if (!engine.Content.TryCreate(sourceGame.Value, id, engine, subtype, position, out var native))
-                            throw new InvalidDataException($"No content module provides {sourceGame}/{id:X2}.");
+                        {
+                            // Editor class definitions retain the source game even for legacy engine factories.
+                            // Keep cross-game content optional: only the map's own game may use that dispatcher.
+                            native = sourceGame.Value == engine.CurrentGame ? engine.AddObjectEvent(id, subtype, position) : null;
+                            if (native == null) throw new InvalidDataException($"No content module provides {sourceGame}/{id:X2}.");
+                        }
                         actor = native;
                     }
                     else

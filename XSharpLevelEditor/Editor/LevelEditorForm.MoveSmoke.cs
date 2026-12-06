@@ -25,12 +25,13 @@ public partial class LevelEditorForm
         // Make a two-cell source selection and paste it at a different pointer location.
         document.Line(layer.Name,1,1,2,1,2); form.SelectTool(MapTool.Select); canvas.ViewAt(0,0);
         Mouse("OnMouseDown",Screen(17,17)); Mouse("OnMouseMove",Screen(47,31)); Mouse("OnMouseUp",Screen(47,31));
+        document.Paint(layer.Name,5,3,3); document.Paint(layer.Name,6,3,1);
         canvas.Copy(); Mouse("OnMouseMove",Screen(81,49)); canvas.Paste();
         Need(canvas.Tool==MapTool.Move&&canvas.Selection==new Rectangle(5,3,2,1)&&buttons[2].Checked,"Paste did not select the pasted cells and activate Move.");
         var before=layer.Cells.ToArray(); Mouse("OnMouseDown",Screen(81,49)); Mouse("OnMouseMove",Screen(113,65));
         Need(before.SequenceEqual(layer.Cells),"Dragging changed source cells before commit.");
         Mouse("OnMouseUp",Screen(113,65));
-        Need(canvas.Selection==new Rectangle(7,4,2,1)&&layer.Cells[4*32+7]==2&&layer.Cells[3*32+5]==-1,"Tile move did not commit at the preview destination.");
+        Need(canvas.Selection==new Rectangle(7,4,2,1)&&layer.Cells[4*32+7]==2&&layer.Cells[3*32+5]==3&&layer.Cells[3*32+6]==1,"Moving pasted cells erased the covered destination.");
         document.Undo(); Need(before.SequenceEqual(layer.Cells),"One undo did not restore the entire tile move."); document.Redo();
         var moved=layer.Cells.ToArray(); Mouse("OnMouseDown",Screen(113,65)); Mouse("OnMouseMove",Screen(145,97));
         typeof(MapCanvas).GetMethod("ProcessCmdKey",BindingFlags.Instance|BindingFlags.NonPublic)!.Invoke(canvas,[new Message(),Keys.Escape]); Mouse("OnMouseUp",Screen(145,97));
@@ -39,6 +40,9 @@ public partial class LevelEditorForm
         Need(canvas.ActiveTool==MapTool.Move&&canvas.Cursor==Cursors.SizeAll,"Held V did not activate temporary Move.");
         Key("OnKeyUp",Keys.V); Need(canvas.ActiveTool==MapTool.Pencil,"Release V did not restore the chosen tool.");
         Key("OnKeyDown",Keys.Control|Keys.V); Need(canvas.ActiveTool==MapTool.Pencil,"Ctrl+V was intercepted as held Move.");
+        form.SelectEntity(entity.Id); form.UpdatePositionPresentation(new(224,176)); form.DuplicateEntity();
+        var duplicate=form.Selected!; Need(duplicate.Id!=entity.Id&&duplicate.X==224&&duplicate.Y==176&&document.Project.Entities.Single(e=>e.Id==entity.Id).X==400,"Duplicate did not appear selected at the cursor position.");
+        document.Undo(); Need(document.Project.Entities.All(e=>e.Id!=duplicate.Id),"Duplicate was not one undoable insertion.");
         document.Save();
     }
 }

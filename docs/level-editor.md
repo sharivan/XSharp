@@ -11,6 +11,23 @@ LevelSandbox process.
 
 ## Source projects and assets
 
+Pasted tile selections retain their covered tiles and terrain bindings while they
+are repositioned. Moving a pasted selection restores its previous underlay;
+ordinary moves of existing map tiles still clear their source. Undo/redo preserves
+the pasted selection's underlay. An unrelated document edit finalizes the paste.
+
+Duplicate Entity places and selects the copy at the last map-cursor position.
+World-space camera/trigger activation boxes move with the copy; the original and
+its output identities are preserved.
+
+With Select active, a selected entity with configurable bounds has orange resize
+handles. Drag edges or corners, hold Ctrl for single-pixel adjustment, or press
+Esc to cancel. The entity's origin stays fixed. The **Editable hitbox** property
+group also offers numeric world bounds. Read-only gameplay hitboxes do not gain
+arbitrary overrides. Camera-lock entities expose separate expandable **Camera
+limits** and **Extensions** groups in their normal property grid; camera limits
+remain at least as large as the selected viewport.
+
 `XSharp.LevelEditing` provides a UI-independent .NET API. A `.xproject` is a
 UTF-8 JSON document with format `xsharp.level-project`, version 1. It contains
 map dimensions, linear foreground/background tile layers, metadata/checkpoints,
@@ -59,6 +76,17 @@ an existing .xlevel to an editable source tree. File > New creates indexed art,
 solid ground, player spawn, a checkpoint and camera bounds as a playable starting
 point. Save and Save As write source documents; Build writes a separate runtime
 package without changing the source.
+
+File > Run in Sandbox (F5) builds a temporary runtime level and opens it in a
+separate muted Sandbox. The host is resolved beside the editor or from a Debug/
+Release checkout build. Set `XSHARP_SANDBOX_EXE` to an explicit executable path
+for another installation. The editor uses that host's asset directory. Startup,
+exit status and runtime exceptions are recorded in Output; failed runs retain a
+diagnostic log whose path is included in the error. Temporary levels are removed
+after exit. This also supports older editor class definitions that still export
+core actors as `original_object` with an explicit source game: actors belonging to
+the current map can use the engine's existing factories when absent from an
+optional roster; cross-game actors still require the appropriate content module.
 
 `Select` is the initial tool. The canvas supports pencil, erase, line, rectangle, flood fill, four-edge terrain,
 tile selection/stamps and entity placement. Mouse wheel zooms around the pointer;
