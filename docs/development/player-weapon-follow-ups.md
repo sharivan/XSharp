@@ -1,0 +1,35 @@
+# Weapon regression and behavior follow-ups
+
+User observations and requirements from2026-12-06, after the HUD icon fix.
+These remain active work; unchecked entries are not completion claims.
+
+- [x] Correct the selected-weapon palette on X, especially X2; retain the
+  different native-to-carrier white-index mappings of X2 and X3.
+- [ ] Cycle L upward and R downward through the current pause menu's weapon
+  order, skipping unavailable entries rather than alphabetizing IDs.
+- [ ] Audit/correct the Crystal Hunter shot cue from original source.
+- [ ] Crystal Hunter must not directly damage ordinary enemies/nonweak bosses.
+  Reserve the native damage exception for Overdrive Ostrich when implemented.
+- [ ] A target which cannot be frozen must repel Crystal Hunter, including
+  low-health targets; freezing must not silently subtract an ordinary hit.
+- [ ] Confirm the original frozen actor's retained pose and display the enemy
+  inside the crystal in the state it had at capture.
+- [ ] Block shoulder cycling while any player weapon shot, including buster,
+  remains active by default. Add a convar opt-in for simultaneous weapon families
+  and a configurable distinct-family limit, counting buster as a family.
+- [ ] Menu selection removes previous weapon shots immediately under the default
+  policy; preserve them only when simultaneous weapon families are enabled.
+- [ ] Add configurable charge preservation when changing weapons, enabled by
+  default as requested. Keep the X1/X2 versus native X3 difference documented.
+- [ ] Recheck X1 buster damage/receiver HP policies for the actual Penguin demo
+  enemy roster; the user reports multiple enemies take more shots than native.
+
+Prefer retained source packets and ROM tables to a live emulator investigation.
+Use new live-original evidence only for a concrete ambiguity that remains after
+source review. Preserve small focused tests, local commits/merges and no push.
+
+Palette validation: the carrier recipe in `EnemyExtractor/CapsuleWaitArtExporter.cs`
+and `TechniqueArtExporter.PlayerCarrierPalette` remaps1/13 for X3 only. The old
+weapon loader applied that remap to X2 as well. Four focused palette cases and
+five HUD/cache cases pass; a muted six-weapon D3D9 selection/save smoke passes
+with the corrected loader. Sandbox was rebuilt with zero warnings/errors.

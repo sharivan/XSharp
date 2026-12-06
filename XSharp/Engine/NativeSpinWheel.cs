@@ -35,15 +35,23 @@ public abstract partial class BaseEngine
         using var json = JsonDocument.Parse(source);
         var row = json.RootElement.GetProperty("Source").GetProperty("Palettes").EnumerateArray().Single(p => p.GetProperty("Role").GetString() == role);
         byte[] raw = Convert.FromHexString(row.GetProperty("Hex").GetString());
-        if (raw.Length != 32) throw new System.IO.InvalidDataException("Invalid native weapon player palette.");
+        if(!System.Enum.TryParse<OriginalGame>(json.RootElement.GetProperty("Game").GetString(),out var game))
+            throw new System.IO.InvalidDataException("Invalid native weapon palette game.");
+        PrecachePalette(name,BuildNativeWeaponPlayerPalette(raw,game));
+    }
+    internal static Color[] BuildNativeWeaponPlayerPalette(byte[] raw,OriginalGame game)
+    {
+        if (raw?.Length != 32) throw new System.IO.InvalidDataException("Invalid native weapon player palette.");
         var colors = (Color[])XSharp.Engine.Entities.Player.PALETTE.Clone();
         for (int i = 1; i < 16; i++)
         {
             int v = raw[i * 2] | raw[i * 2 + 1] << 8;
-            int target = i switch { 1 => 13, 13 => 1, _ => i };
+            // The authored carrier is X1/X2 indexed. Only X3's native player
+            // whites exchange slots1/13 (TechniqueArtExporter uses the same rule).
+            int target = game==OriginalGame.X3 ? i switch { 1 => 13, 13 => 1, _ => i } : i;
             colors[target] = new((v & 31) * 8, (v >> 5 & 31) * 8, (v >> 10 & 31) * 8, 255);
         }
-        PrecachePalette(name, colors);
+        return colors;
     }
     internal bool CanAllocateSpinPart(Player player) => Entities.Count < Consts.MAX_ENTITIES &&
         (!UseOriginalObjectSlots || Entities.OfType<Weapon>().Count(w => w.Shooter == player && !w.MarkedToRemove && (w.Alive || w.Spawning)) < 9);
