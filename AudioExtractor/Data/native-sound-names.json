@@ -1,10 +1,18 @@
 [
   {
+    "Game": "X3",
+    "Context": "Common",
+    "Command": 69,
+    "Name": "Drill Contact Debris",
+    "Evidence": "01AC17;01C08F",
+    "EvidenceNotes": "Ordinary Tornado Fang contact and charged wall drilling request45 when allocating native small actor0B debris. Deployment44 also serves Blady and keeps its existing shared filename."
+  },
+  {
     "Game": "X2",
     "Context": "Common",
     "Command": 67,
     "Name": "Crystal Hunter Formation",
-    "Evidence": "018E75",
+    "Evidence": "018E77",
     "EvidenceNotes": "Actor07 requests43 after its forming animation marker, before selecting the frozen crystal loop."
   },
   {
@@ -12,7 +20,7 @@
     "Context": "Common",
     "Command": 69,
     "Name": "Crystal Hunter Time Pulse",
-    "Evidence": "019EDC",
+    "Evidence": "019EDE",
     "EvidenceNotes": "Charged actor10 requests45 when its remaining slowdown update timer is a multiple of64."
   },
   {
@@ -502,7 +510,7 @@
     "Context": "Common",
     "Command": 44,
     "Name": "Transformation Burst",
-      "Evidence": "02C0B8;018F5E",
+      "Evidence": "02C0B8;018F60",
       "EvidenceNotes": "Transformation effects and Crystal Hunter shattering share command2C."
   },
   {

@@ -148,10 +148,11 @@ Another format, encoder or quality may change original cache filenames; game/con
 | X3 | `ca86d8ef2f3c6de109dbb52da0231b9122cf5145f6864537bdf6a50617945eb2.flac` | `x3-38-crablaster-spark-shot.flac` |
 | X3 | `ab863426b91abe46152ff22525a081d84446316912413428562a4dbecb6cab5e.flac` | `x3-42-heavy-projectile-launch.flac` |
 | X3 | `da6b60c6a3a25df475ce5e8fbf6e929585e4ed04be43d136e6d4941f6e69e5e8.flac` | `x3-44-blady-blade-deployment.flac` |
+| X3 | `c1f52cfabfbedd4cefa84962173766873e181204305e800b9c02636cd4c5b162.flac` | `x3-45-drill-contact-debris.flac` |
 | X3 | `4318a24a2dbc8fb0db65af2e8974ebe293d2c9c4188dc12c56f3e5123db4d6a6.flac` | `x3-46-z-saber-slash.flac` |
 | X3 | `1d254c6a2062e1e2c1fb39190ad6f146a7ee7dade06b89a39adc32a6330f52ac.flac` | `x3-47-wall-cancer-volley.flac` |
 | X3 | `89e37c18f06cd1207525fa0a680e7e6c06338a2c44c191ba43bd1a59449af02b.flac` | `x3-58-notor-banger-shot.flac` |
 | X3 | `f6289acf865f9556b1ac9d519ba9f077e438e6daa520299d0dc0044adde71f00.flac` | `x3-5A-stage-exit-unavailable.flac` |
 | X3 | `38a8cd9738337c2609c8af1d35200b031020b65c84b545a65df0f66111a9fcd6.flac` | `x3-5B-dr-light-capsule-theme.flac` |
 
-Current inventory: 141 renamed audio files and 141 renamed individual manifests.
+Current inventory: 142 renamed audio files and 142 renamed individual manifests.

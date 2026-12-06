@@ -1366,6 +1366,16 @@
     },
     {
       "game": "X3",
+      "originalFile": "X3/Sfx/Clips/c1f52cfabfbedd4cefa84962173766873e181204305e800b9c02636cd4c5b162.flac",
+      "renamedFile": "X3/Sfx/Clips/x3-45-drill-contact-debris.flac",
+      "originalManifest": "X3/Sfx/Clips/c1f52cfabfbedd4cefa84962173766873e181204305e800b9c02636cd4c5b162.flac.clip.json",
+      "renamedManifest": "X3/Sfx/Clips/x3-45-drill-contact-debris.flac.clip.json",
+      "sha256": "78D0FD5F8D933E582478ACC746373A1E596BA5D792DAA8738E50409836DAA46F",
+      "pcmSha256": "20D7015636D90AAD4AE3A021078315F953936FB09414A76FEFED5E2226BA0BFE",
+      "deduplicationKey": "c1f52cfabfbedd4cefa84962173766873e181204305e800b9c02636cd4c5b162"
+    },
+    {
+      "game": "X3",
       "originalFile": "X3/Sfx/Clips/4318a24a2dbc8fb0db65af2e8974ebe293d2c9c4188dc12c56f3e5123db4d6a6.flac",
       "renamedFile": "X3/Sfx/Clips/x3-46-z-saber-slash.flac",
       "originalManifest": "X3/Sfx/Clips/4318a24a2dbc8fb0db65af2e8974ebe293d2c9c4188dc12c56f3e5123db4d6a6.flac.clip.json",

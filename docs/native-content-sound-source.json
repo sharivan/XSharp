@@ -3,6 +3,64 @@
   "method": "tools/Export-NativeSoundEvidence.py; revision and queue-target validation",
   "mappings": [
     {
+      "game": "X3",
+      "romSha1": "B226F7EC59283B05C1E276E2F433893F45027CAC",
+      "context": "Common",
+      "command": 69,
+      "name": "Drill Contact Debris",
+      "calls": [
+        {
+          "address": "01AC17",
+          "target": "01802B",
+          "spanStart": "01AC07",
+          "bytes": "00C220A5339D0500A5359D0800A94500222B80012860C627",
+          "sha256": "5FA27E97667CDC87FCF9C9C83FFF3095C321AD8C63E145A5EDC151032C9E3885"
+        },
+        {
+          "address": "01C08F",
+          "target": "01802B",
+          "spanStart": "01C07F",
+          "bytes": "059D0500A5081869FCFF9D0800A94500222B80012860A601",
+          "sha256": "DD9B6C2C6E9DB34D782AF44B17D9982B0FD1BA511B0F4EF769CD87152E8060DD"
+        }
+      ],
+      "evidenceNotes": "Ordinary Tornado Fang contact and charged wall drilling request45 when allocating native small actor0B debris. Deployment44 also serves Blady and keeps its existing shared filename."
+    },
+    {
+      "game": "X2",
+      "romSha1": "637079014421563283CDED6AEAA0604597B2E33C",
+      "context": "Common",
+      "command": 67,
+      "name": "Crystal Hunter Formation",
+      "calls": [
+        {
+          "address": "018E77",
+          "target": "00851E",
+          "spanStart": "018E67",
+          "bytes": "C60860A50F102AA9088502CE0D0AA943221E8500A9032290",
+          "sha256": "FAAD6E0AB27A2840BEB5181C6A0E136242451C97EB811034418A2FCDCD8A8242"
+        }
+      ],
+      "evidenceNotes": "Actor07 requests43 after its forming animation marker, before selecting the frozen crystal loop."
+    },
+    {
+      "game": "X2",
+      "romSha1": "637079014421563283CDED6AEAA0604597B2E33C",
+      "context": "Common",
+      "command": 69,
+      "name": "Crystal Hunter Time Pulse",
+      "calls": [
+        {
+          "address": "019EDE",
+          "target": "008549",
+          "spanStart": "019ECE",
+          "bytes": "E2206B20189FD010A53C293FD006A94522498500C63CD004",
+          "sha256": "2125BF2B1A291744094B37C6A65C8D26924C40DF66486F75E2EBF9A93756A5E5"
+        }
+      ],
+      "evidenceNotes": "Charged actor10 requests45 when its remaining slowdown update timer is a multiple of64."
+    },
+    {
       "game": "X2",
       "romSha1": "637079014421563283CDED6AEAA0604597B2E33C",
       "context": "Common",
@@ -1310,8 +1368,16 @@
           "spanStart": "02C0A8",
           "bytes": "228DD900225ECD08A52B8904F055A92C221E8500A50B1869",
           "sha256": "4B3713ECFCE8A75AB87EA3A4F326ACDDF7905EAFACD02F6B1A8FDD5009020260"
+        },
+        {
+          "address": "018F60",
+          "target": "00851E",
+          "spanStart": "018F50",
+          "bytes": "0500A5089D0800E2208810C5E210A92C221E8500A90822F5",
+          "sha256": "24E5BCA47CB884D214ECF6B304820CCB64EEA2B3BF4EF592EFF23DAAACC0DC71"
         }
-      ]
+      ],
+      "evidenceNotes": "Transformation effects and Crystal Hunter shattering share command2C."
     },
     {
       "game": "X3",
