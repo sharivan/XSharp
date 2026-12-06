@@ -42,6 +42,8 @@ public sealed partial class OutputRestartTests
             typeof(BaseEngine).GetField("soundChannels", flags)!.SetValue(engine, new List<SoundChannel> { channel, channel, channel });
             void Invoke(string name, params object[] args) => typeof(BaseEngine).GetMethod(name, flags)!.Invoke(engine, args);
             channel.Play(cue); Assert.Equal(1, channel.OutputVolume); // Source normalization exceeds unity.
+            // Pin this envelope scenario; the user-facing default can evolve independently.
+            engine.Console.Variables["snd_buster_charge_fade_time"].Set("0.5");
             Invoke("BindBusterChargeSound");
             Assert.Equal(.5f, channel.OutputVolume); // Attenuation follows the normalized/clamped mix.
             var envelope = (BusterChargeSoundEnvelope)typeof(BaseEngine).GetField("chargeSoundEnvelope", flags)!.GetValue(engine)!;

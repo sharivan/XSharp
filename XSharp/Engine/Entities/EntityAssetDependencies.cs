@@ -28,38 +28,45 @@ internal static class EntityAssetDependencies
         var dependencies = new HashSet<Type>();
         void Add(Type type)
         {
-            if (type == null || type.ContainsGenericParameters)
+            if (type == null || type.ContainsGenericParameters || type.HasElementType)
                 return;
-            if (type.HasElementType)
-            {
-                Add(type.GetElementType());
-                return;
-            }
             if (typeof(Entity).IsAssignableFrom(type) && !type.IsAbstract && type != entityType)
                 dependencies.Add(type);
-            if (type.IsGenericType)
+            if (type.IsGenericType && typeof(EntityReference).IsAssignableFrom(type))
                 foreach (var argument in type.GetGenericArguments())
                     Add(argument);
         }
-        void Member(MemberInfo member)
+        void Member(MemberInfo member, short opcode, List<Type> typeLiterals)
         {
             switch (member)
             {
                 case Type type:
-                    Add(type);
+                    // A typeof literal is only a dependency when consumed by a known
+                    // non-generic factory/precache call in this method. Casts and arrays
+                    // merely describe receivers/storage and do not create an actor.
+                    if (opcode == OpCodes.Ldtoken.Value) typeLiterals.Add(type);
                     break;
-                case FieldInfo field:
-                    Add(field.FieldType);
+                case FieldInfo:
+                    // A stored owner, target or projectile reference does not allocate it.
                     break;
                 case MethodInfo method:
                     // Factory helpers can return a concrete actor or EntityReference<T>, regardless
                     // of their name (e.g. DropSmallAmmoRecover). A property getter or conversion
                     // returning an existing actor alone does not declare a child dependency.
-                    if (!method.IsSpecialName || method.ReturnType.IsGenericType)
+                    // EntityFactory lookups return existing actors; only Create declares
+                    // a dependency. Enumerable<T> queries likewise do not spawn T.
+                    bool factory = method.DeclaringType == typeof(EntityFactory);
+                    string ownerNamespace = method.DeclaringType?.Namespace;
+                    bool collectionQuery = ownerNamespace == "System.Linq" ||
+                        ownerNamespace?.StartsWith("System.Collections.", StringComparison.Ordinal) == true;
+                    if ((!factory || method.Name == "Create") && !collectionQuery && !method.IsSpecialName)
                         Add(method.ReturnType);
-                    if (method.DeclaringType == typeof(EntityFactory) || method.Name is "CallPrecacheAction" or "PrecacheEntityAssets")
-                        foreach (var argument in method.GetGenericArguments())
-                            Add(argument);
+                    if (factory && method.Name == "Create" || method.Name is "CallPrecacheAction" or "PrecacheEntityAssets")
+                    {
+                        foreach (var argument in method.GetGenericArguments()) Add(argument);
+                        if (!method.IsGenericMethod && typeLiterals.Count != 0) Add(typeLiterals[^1]);
+                        typeLiterals.Clear();
+                    }
                     break;
                 case ConstructorInfo constructor:
                     Add(constructor.DeclaringType);
@@ -69,13 +76,12 @@ internal static class EntityAssetDependencies
         void Scan(Type type)
         {
             const BindingFlags flags = BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance | BindingFlags.Static | BindingFlags.DeclaredOnly;
-            foreach (var field in type.GetFields(flags))
-                Add(field.FieldType);
             foreach (var method in type.GetMethods(flags).Cast<MethodBase>().Concat(type.GetConstructors(flags)))
             {
                 var body = method.GetMethodBody();
                 if (body == null)
                     continue;
+                var typeLiterals = new List<Type>();
                 byte[] il = body.GetILAsByteArray();
                 for (int offset = 0; offset < il.Length;)
                 {
@@ -91,7 +97,7 @@ internal static class EntityAssetDependencies
                         case OperandType.InlineType:
                             Member(method.Module.ResolveMember(BitConverter.ToInt32(il, offset),
                                 type.IsGenericType ? type.GetGenericArguments() : null,
-                                method.IsGenericMethod ? method.GetGenericArguments() : null));
+                                method.IsGenericMethod ? method.GetGenericArguments() : null), code, typeLiterals);
                             offset += 4;
                             break;
                         case OperandType.InlineSwitch:

@@ -144,7 +144,7 @@ internal static class Program
 
                 if (level.PrepareSubTanks)
                     host.PauseMenu = host.LoadPauseMenuAsset("Profiles/Custom/pause-menu.json");
-                if (args.Contains("--demo-strict-x1") || args.Contains("--x1-charge-admission"))
+                if (args.Contains("--demo-strict-x1") || args.Contains("--x1-charge-admission") || args.Contains("--demo-assets-only"))
                     XSharp.Demo.PenguinDemoConfiguration.ConfigurePlayer(host);
                 if (args.Contains("--x1-relaxed-charge"))
                     host.PlayerBuster = XSharp.Engine.Players.BusterProfile.X1;
@@ -156,14 +156,24 @@ internal static class Program
             };
             if (args.Contains("--controller-hotplug"))
                 controllerSmokeProvider = new();
-            BaseEngine.Initialize(typeof(ScriptedLevelEngine), init, new IGameContentModule[]
-            {
-                new XSharp.Enemies.X1.X1EnemiesModule(), new XSharp.Objects.X1.X1ObjectsModule(),
-                new XSharp.Bosses.X1.X1BossesModule(), new XSharp.Enemies.X2.X2EnemiesModule { EnableAclanda = true },
-                new XSharp.Objects.X2.X2ObjectsModule(), new XSharp.Enemies.X3.X3EnemiesModule(),
-                new XSharp.Gameplay.X2.X2GameplayModule { EnableNativePlayerAnimation = args.Contains("--native-player-animation") }
-            }, manager, configure);
+            IGameContentModule[] modules = args.Contains("--demo-assets-only")
+                ? [new XSharp.Enemies.X1.X1EnemiesModule(), new XSharp.Objects.X1.X1ObjectsModule(), new XSharp.Bosses.X1.X1BossesModule()]
+                : [new XSharp.Enemies.X1.X1EnemiesModule(), new XSharp.Objects.X1.X1ObjectsModule(),
+                   new XSharp.Bosses.X1.X1BossesModule(), new XSharp.Enemies.X2.X2EnemiesModule { EnableAclanda = true },
+                   new XSharp.Objects.X2.X2ObjectsModule(), new XSharp.Enemies.X3.X3EnemiesModule(),
+                   new XSharp.Gameplay.X2.X2GameplayModule { EnableNativePlayerAnimation = args.Contains("--native-player-animation") }];
+            BaseEngine.Initialize(typeof(ScriptedLevelEngine), init, modules, manager, configure);
             var engine = BaseEngine.Engine;
+            if (args.Contains("--demo-assets-only"))
+            {
+                const System.Reflection.BindingFlags flags = System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic;
+                var packages = (XSharp.Assets.AssetPackageCollection)typeof(BaseEngine).GetField("assetPackages", flags)!.GetValue(engine)!;
+                var types = (HashSet<Type>)typeof(BaseEngine).GetField("preparedEntityAssets", flags)!.GetValue(engine)!;
+                if (packages.Packages.Any(p => p.Name.StartsWith("XSharp.Assets.X2") || p.Name.StartsWith("XSharp.Assets.X3")) ||
+                    types.Contains(typeof(XSharp.Engine.Entities.Weapons.X2CrystalHunterWeapon)))
+                    throw new InvalidOperationException("The X1-only demo acquired an optional X2/X3 asset dependency.");
+                Console.WriteLine("PASS X1/common-only asset mounts; Crystal Hunter not precached.");
+            }
             if (engine.ROMPath != null || typeof(BaseEngine).Assembly.GetReferencedAssemblies().Any(a => a.Name == "MegaEDX"))
                 throw new InvalidOperationException("Production level load acquired a ROM dependency.");
             for (int channel = 0; channel < 8; channel++)
@@ -887,6 +897,7 @@ internal static class Program
         var actions = (Dictionary<string, XSharp.Engine.Graphics.PrecacheAction>) typeof(BaseEngine).GetField("precacheActions", flags)!.GetValue(engine)!;
         int soundCount = sounds.Count;
         int actionCount = actions.Count;
+        var originalActionTypes = actions.Keys.ToHashSet();
         if (!engine.LevelAssetsPrecached || !engine.HasNativeSoundAssets(engine.CurrentGame))
             throw new InvalidOperationException("The level became playable before preparing native audio.");
         // Test the very first shot, then charge/release and the shared explosion/native command.
@@ -919,7 +930,7 @@ internal static class Program
         if (sounds.Count != soundCount)
             throw new InvalidOperationException("Gameplay added an audio asset after level precache.");
         if (actions.Count != actionCount)
-            throw new InvalidOperationException("Gameplay discovered an entity dependency after level precache.");
+            throw new InvalidOperationException("Gameplay discovered an entity dependency after level precache: " + string.Join(", ", actions.Keys.Except(originalActionTypes)));
         using var saved = new MemoryStream();
         using (var writer = new BinaryWriter(saved, System.Text.Encoding.UTF8, true))
             engine.Serialize(writer);

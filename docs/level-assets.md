@@ -275,3 +275,35 @@ Runtime placed-map changes now have an isolated path and persist in the terrain-
 state envelope, including authored Penguin doors and Igloo destruction. Source IDs
 resolve through prepared atlas offsets. See [local terrain/state details](local-terrain-state.md)
 for the API, compatibility boundaries and 2026-11-17 validation.
+
+## Optional entity asset dependencies
+
+The dependency scanner prepares actors that an entity actually creates: generic
+EntityFactory.Create calls, explicit precache declarations, concrete factory/helper
+results, and constructors. It walks inherited code and compiler-generated bodies
+without running constructors or gameplay.
+
+An enemy recognizing an incoming weapon is not a declaration to load that weapon.
+In particular, Enemy.OnTakeDamage's Crystal Hunter type check must not pull the X2
+weapon atlas into an X1-only Penguin host. Casts, is checks, owner/target fields,
+EntityFactory reference lookups and generic container queries do not declare
+child actors. Explicit Type literals remain supported for Type-based factory and
+precache calls. Runtime-selected factory types still require explicit precache
+in the level or entity callback. Configurable entities can retain the existing
+ExplicitAssetDependencies contract and declare only their mounted content.
+
+This preserves the modular host boundary: the Penguin demo can use X1/common
+asset packages without mounting X2 or X3. Missing required assets still fail;
+this correction does not catch or ignore FileNotFoundException. Shared enemy
+health/ammo/life drops remain discovered from their factory helpers and are
+prepared before gameplay, including after state restoration. The three concrete
+common busters are declared explicitly because their player factory helpers return
+the abstract Weapon reference; this avoids relying on incidental receiver casts.
+
+Regression coverage includes receiver-only types whose precache deliberately
+throws, ordinary/generic and Type-based factories, helper returns, inherited
+callbacks, lambdas/cycles, all five common drops, and the production Enemy graph.
+The muted LevelSmoke --penguin 0 --demo-assets-only probe uses only X1 modules,
+checks mounted packages and the prepared type set. Use --asset-precache for
+shots/drops/save restoration. Separate runs with --demo-native-menu or
+--demo-strict-x1 cover the native menu and capsule/equipment sequence.

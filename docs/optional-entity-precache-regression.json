@@ -1,0 +1,39 @@
+{
+  "date": "2026-12-06",
+  "failure": "X1 Penguin demo precache requested the unmounted X2 Crystal Hunter atlas",
+  "cause": "Entity dependency discovery treated receiver type checks, reference storage and container queries as actor creation",
+  "changes": [
+    "Discover generic factories, explicit precache declarations, concrete actor/reference helper returns and constructors",
+    "Ignore isinst/castclass, owner/target fields, reference lookups and collection queries",
+    "Retain literal Type factory/precache declarations",
+    "Explicitly prepare the three common busters behind abstract Weapon-returning player helpers",
+    "Keep required-asset failures and runtime late-load guards active"
+  ],
+  "validation": {
+    "build": "LevelSmoke and XSharpDemo succeeded with zero warnings/errors using the user's X1/common-only demo project references",
+    "audioTests": { "passed": 110, "failed": 0, "skipped": 7, "skips": "Opt-in physical output and external native audio collection tests" },
+    "declaredEnemyBankTests": { "passed": 3, "failed": 0 },
+    "mutedX1OnlyDX9": {
+      "mountedOptionalX2X3Assets": false,
+      "crystalHunterPrecached": false,
+      "startupAndNativeLegsAcquisition": true,
+      "nativeX1MenuAndResponsiveGpuReadback": true,
+      "normalAndChargedShots": true,
+      "explosion": true,
+      "weaponImpactVariants": 3,
+      "enemyDropTypes": 5,
+      "enemyDropsAfterStateRestore": true,
+      "stateRoundTrip": true,
+      "soundCacheEntries": 359,
+      "entityPrecacheActions": 112,
+      "gameplayAssetCacheGrowth": 0,
+      "gameplayEntityActionGrowth": 0
+    }
+  },
+  "testFixtureCorrection": "The existing charge-sound ownership test now explicitly selects its 0.5-second envelope instead of assuming it is the user-facing default; the engine default remains 1.75 seconds",
+  "limits": [
+    "This verifies the X1-only mounted package boundary, not exhaustive per-file pruning of the X1/common assemblies",
+    "Runtime-selected actor factories still require explicit precache declarations",
+    "The Visual Studio snapshot was not needed; no usable dump of the current demo failure was located"
+  ]
+}

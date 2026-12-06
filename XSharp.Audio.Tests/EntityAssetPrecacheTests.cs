@@ -41,6 +41,58 @@ public sealed partial class ManifestIntegrationTests
     }
 
     [Fact]
+    public void TypeChecksFieldsAndQueriesDoNotPrecacheOptionalContent()
+    {
+        Set("precacheActions", new Dictionary<string, PrecacheAction>());
+        prepared.Clear();
+        engine.PrecacheEntityAssets<ReceiverOnlyActor>();
+        Assert.Equal(new[] { "receiver" }, prepared);
+    }
+
+    [Fact]
+    public void LiteralFactoryAndExplicitPrecacheTypesStillDeclareDependencies()
+    {
+        Set("precacheActions", new Dictionary<string, PrecacheAction>());
+        prepared.Clear();
+        engine.PrecacheEntityAssets<LiteralFactoryActor>();
+        Assert.Equal(new[] { "drop", "effect" }.Order(), prepared.Order());
+    }
+    private sealed class LiteralFactoryActor : PrecacheActor
+    {
+        public void Fire() => Engine.Entities.Create(typeof(PrecacheDrop), null!);
+        public void Prepare() => Engine.PrecacheEntityAssets(typeof(PrecacheEffect));
+    }
+
+    [Fact]
+    public void EnemyReceiversDoNotPullCrystalHunterOrOtherWeaponAssets()
+    {
+        var discovery = typeof(BaseEngine).Assembly.GetType("XSharp.Engine.Entities.EntityAssetDependencies")!
+            .GetMethod("For", System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.NonPublic)!;
+        var dependencies = (Type[])discovery.Invoke(null, new object[] { typeof(Enemy) })!;
+        Assert.DoesNotContain(typeof(XSharp.Engine.Entities.Weapons.X2CrystalHunterWeapon), dependencies);
+        Assert.DoesNotContain(dependencies, type => typeof(XSharp.Engine.Entities.Weapons.Weapon).IsAssignableFrom(type));
+    }
+
+    private sealed class ReceiverOnlyActor : PrecacheActor
+    {
+        private OptionalActor? target;
+        private EntityReference<OptionalActor>? targetReference;
+        [Precache] private static void Precache() => prepared.Add("receiver");
+        public bool Recognize(Entity actor) => actor is OptionalActor;
+        public bool RecognizeType(Type type) => type == typeof(OptionalActor);
+        public OptionalActor Cast(Entity actor) => (OptionalActor)actor;
+        public void Remember(OptionalActor actor) { target = actor; targetReference = Engine.Entities.GetReferenceTo(actor); }
+        public object[] Observe() => new object[] { target!, targetReference!, Engine.Entities.GetReferenceTo<OptionalActor>(0), Engine.Entities.OfType<OptionalActor>() };
+        public OptionalActor[] Empty() => Array.Empty<OptionalActor>();
+        public OptionalActor? First() => Engine.Entities.OfType<OptionalActor>().FirstOrDefault();
+        public OptionalActor? Find(List<OptionalActor> actors) => actors.Find(actor => actor == target);
+    }
+    private sealed class OptionalActor : PrecacheActor
+    {
+        [Precache] private static void Precache() => throw new InvalidOperationException("Referenced optional content must not be precached.");
+    }
+
+    [Fact]
     public void NewLeafCallsAnExistingButUncalledParentPrecache()
     {
         Set("precacheActions", new Dictionary<string, PrecacheAction>());
