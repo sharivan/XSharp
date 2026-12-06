@@ -384,6 +384,9 @@ jobs:
               Output = $env:DEMO_OUTPUT_PATH
               Archive = "XSharp-$env:RELEASE_TAG.zip"
               NativeMusic = $false
+              NativeGames = @('X1')
+              Assemblies = @('XSharp.Assets.Common.dll', 'XSharp.Assets.X1.dll', 'XSharp.Assets.X1.Menus.dll')
+              ExcludedGames = @('X2', 'X3')
               RequiredAssets = @('Assets/Sounds/OST/X1/12 - Chill Penguin.mp3')
             },
             @{
@@ -391,15 +394,17 @@ jobs:
               Output = $env:SANDBOX_OUTPUT_PATH
               Archive = "XSharp-LevelSandbox-$env:RELEASE_TAG.zip"
               NativeMusic = $true
+              NativeGames = @('X1', 'X2', 'X3')
+              Assemblies = @('XSharp.Assets.Common.dll', 'XSharp.Assets.X1.dll', 'XSharp.Assets.X2.dll', 'XSharp.Assets.X3.dll', 'XSharp.Assets.X1.Menus.dll')
+              ExcludedGames = @()
               RequiredAssets = @()
             }
           )
           foreach ($package in $packages) {
             $name = $package.Name
             $output = $package.Output
-            foreach ($file in "$name.exe", "$name.dll", "$name.deps.json",
-                "$name.runtimeconfig.json", 'XSharp.Assets.X1.dll',
-                'XSharp.Assets.X2.dll', 'XSharp.Assets.X3.dll', 'XSharp.Assets.X1.Menus.dll') {
+            $requiredFiles = @("$name.exe", "$name.dll", "$name.deps.json", "$name.runtimeconfig.json") + $package.Assemblies
+            foreach ($file in $requiredFiles) {
               $path = Join-Path $output $file
               if (-not (Test-Path -LiteralPath $path -PathType Leaf)) {
                 throw "Missing release file: $path"
@@ -411,11 +416,24 @@ jobs:
                 throw "Missing required release asset: $path"
               }
             }
+            # Reject foreign content instead of accidentally making it mandatory.
+            foreach ($game in $package.ExcludedGames) {
+              foreach ($kind in 'Assets', 'Enemies', 'Objects', 'Bosses', 'Gameplay') {
+                $path = Join-Path $output "XSharp.$kind.$game.dll"
+                if (Test-Path -LiteralPath $path -PathType Leaf) {
+                  throw "Unused game assembly must not be included in the $name release: $path"
+                }
+              }
+              $audio = Join-Path $output "Assets/Sounds/Native/$game"
+              if ((Test-Path -LiteralPath $audio) -and @(Get-ChildItem -LiteralPath $audio -File -Recurse).Count -gt 0) {
+                throw "Unused game audio must not be included in the $name release: $audio"
+              }
+            }
             # Demo deliberately excludes native Music (NativeAudioAssets.targets).
             # Validate its declared Penguin OST instead; Sandbox needs all games.
             $manifests = @('source-catalog.json', 'Sfx/context-aliases.json', 'Sfx/Common/manifest.json')
             if ($package.NativeMusic) { $manifests += 'Music/manifest.json' }
-            foreach ($game in 'X1', 'X2', 'X3') {
+            foreach ($game in $package.NativeGames) {
               foreach ($manifest in $manifests) {
                 $path = Join-Path $output "Assets/Sounds/Native/$game/$manifest"
                 if (-not (Test-Path -LiteralPath $path -PathType Leaf)) {

@@ -4,13 +4,20 @@
   <PropertyGroup>
     <XSharpNativeAudioRoot Condition="'$(XSharpNativeAudioRoot)' == ''">$(MSBuildThisFileDirectory)../XSharp/Assets/Sounds/Native/</XSharpNativeAudioRoot>
     <XSharpNativeAudioIncludeMusic Condition="'$(XSharpNativeAudioIncludeMusic)' == ''">true</XSharpNativeAudioIncludeMusic>
+    <XSharpNativeAudioGames Condition="'$(XSharpNativeAudioGames)' == ''">X1;X2;X3</XSharpNativeAudioGames>
     <_XSharpNativeAudioSourceRoot>$([MSBuild]::EnsureTrailingSlash('$(XSharpNativeAudioRoot)'))</_XSharpNativeAudioSourceRoot>
     <_XSharpNativeAudioExcludedAssets Condition="'$(XSharpNativeAudioIncludeMusic)' != 'true'">$(_XSharpNativeAudioSourceRoot)**/Music/**/*</_XSharpNativeAudioExcludedAssets>
   </PropertyGroup>
   <ItemGroup Condition="'$(DesignTimeBuild)' != 'true'">
-    <_XSharpNativeAudioAsset Include="$(_XSharpNativeAudioSourceRoot)**/*" Exclude="$(_XSharpNativeAudioExcludedAssets)" />
+    <_XSharpNativeAudioSupportedGame Include="X1;X2;X3" />
+    <_XSharpNativeAudioSelectedGame Include="$(XSharpNativeAudioGames)" />
+    <_XSharpNativeAudioExcludedGame Include="@(_XSharpNativeAudioSupportedGame)" Exclude="@(_XSharpNativeAudioSelectedGame)" />
+    <_XSharpNativeAudioInvalidGame Include="@(_XSharpNativeAudioSelectedGame)" Exclude="@(_XSharpNativeAudioSupportedGame)" />
+    <_XSharpNativeAudioAsset Include="$(_XSharpNativeAudioSourceRoot)**/*"
+        Exclude="$(_XSharpNativeAudioExcludedAssets);@(_XSharpNativeAudioExcludedGame->'$(_XSharpNativeAudioSourceRoot)%(Identity)/**/*')" />
   </ItemGroup>
   <Target Name="ValidateXSharpNativeAudioDestination">
+    <Error Condition="'@(_XSharpNativeAudioInvalidGame)' != ''" Text="Unsupported native audio games: @(_XSharpNativeAudioInvalidGame). Choose X1, X2 and/or X3." />
     <PropertyGroup>
       <_XSharpNativeSourceFull>$([MSBuild]::EnsureTrailingSlash($([System.IO.Path]::GetFullPath('$(_XSharpNativeAudioSourceRoot)').ToUpperInvariant())))</_XSharpNativeSourceFull>
       <_XSharpNativeOutputFull Condition="'$(TargetDir)' != ''">$([MSBuild]::EnsureTrailingSlash($([System.IO.Path]::GetFullPath('$(TargetDir)Assets/Sounds/Native/').ToUpperInvariant())))</_XSharpNativeOutputFull>
@@ -23,7 +30,10 @@
   </Target>
   <Target Name="CopyXSharpNativeAudioToOutput" AfterTargets="CopyFilesToOutputDirectory"
           DependsOnTargets="ValidateXSharpNativeAudioDestination"
-          Condition="'$(DesignTimeBuild)' != 'true' and '@(_XSharpNativeAudioAsset)' != ''">
+          Condition="'$(DesignTimeBuild)' != 'true'">
+    <!-- Excluded identities come exclusively from the fixed supported-game list.
+         The destination/source full paths above are checked before any pruning. -->
+    <RemoveDir Directories="@(_XSharpNativeAudioExcludedGame->'$(TargetDir)Assets/Sounds/Native/%(Identity)')" />
     <!-- These are generated host output directories. Remove tracks copied by
          an earlier build when the host changes to effects-only distribution. -->
     <RemoveDir Condition="'$(XSharpNativeAudioIncludeMusic)' != 'true'"
@@ -37,7 +47,8 @@
   </Target>
   <Target Name="CopyXSharpNativeAudioToPublish" AfterTargets="Publish"
           DependsOnTargets="ValidateXSharpNativeAudioDestination"
-          Condition="'$(DesignTimeBuild)' != 'true' and '$(PublishDir)' != '' and '@(_XSharpNativeAudioAsset)' != ''">
+          Condition="'$(DesignTimeBuild)' != 'true' and '$(PublishDir)' != ''">
+    <RemoveDir Directories="@(_XSharpNativeAudioExcludedGame->'$(PublishDir)Assets/Sounds/Native/%(Identity)')" />
     <RemoveDir Condition="'$(XSharpNativeAudioIncludeMusic)' != 'true'"
                Directories="$(PublishDir)Assets/Sounds/Native/X1/Music;$(PublishDir)Assets/Sounds/Native/X2/Music;$(PublishDir)Assets/Sounds/Native/X3/Music" />
     <Copy SourceFiles="@(_XSharpNativeAudioAsset)"

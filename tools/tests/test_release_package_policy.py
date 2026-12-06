@@ -39,9 +39,13 @@ class ReleasePackagePolicyTests(unittest.TestCase):
         for name, output in (("XSharpDemo", self.demo), ("XSharp.LevelSandbox", self.sandbox)):
             for suffix in ("exe", "dll", "deps.json", "runtimeconfig.json"):
                 self.write(output / f"{name}.{suffix}")
-            for asset in ("XSharp.Assets.X1.dll", "XSharp.Assets.X2.dll", "XSharp.Assets.X3.dll", "XSharp.Assets.X1.Menus.dll"):
+            assets = ["XSharp.Assets.Common.dll", "XSharp.Assets.X1.dll", "XSharp.Assets.X1.Menus.dll"]
+            games = ("X1",) if output == self.demo else ("X1", "X2", "X3")
+            if output == self.sandbox:
+                assets += ["XSharp.Assets.X2.dll", "XSharp.Assets.X3.dll"]
+            for asset in assets:
                 self.write(output / asset)
-            for game in ("X1", "X2", "X3"):
+            for game in games:
                 for manifest in ("source-catalog.json", "Sfx/context-aliases.json", "Sfx/Common/manifest.json"):
                     self.write(output / "Assets/Sounds/Native" / game / manifest)
                 if output == self.sandbox:
@@ -83,8 +87,29 @@ class ReleasePackagePolicyTests(unittest.TestCase):
         self.rejected("Missing packaged audio manifest")
 
     def test_demo_still_requires_common_sfx_metadata(self):
-        (self.demo / "Assets/Sounds/Native/X2/Sfx/Common/manifest.json").unlink()
+        (self.demo / "Assets/Sounds/Native/X1/Sfx/Common/manifest.json").unlink()
         self.rejected("Missing packaged audio manifest")
+
+    def test_demo_requires_common_and_x1_asset_assemblies(self):
+        (self.demo / "XSharp.Assets.Common.dll").unlink()
+        self.rejected("Missing release file")
+
+    def test_sandbox_still_requires_x2_asset_assembly(self):
+        (self.sandbox / "XSharp.Assets.X2.dll").unlink()
+        self.rejected("Missing release file")
+
+    def test_demo_rejects_foreign_game_assemblies(self):
+        for game in ("X2", "X3"):
+            for kind in ("Assets", "Enemies", "Objects", "Bosses", "Gameplay"):
+                with self.subTest(game=game, kind=kind):
+                    path = self.demo / f"XSharp.{kind}.{game}.dll"
+                    self.write(path)
+                    self.rejected("Unused game assembly")
+                    path.unlink()
+
+    def test_demo_rejects_foreign_game_audio(self):
+        self.write(self.demo / "Assets/Sounds/Native/X2/Sfx/Common/manifest.json")
+        self.rejected("Unused game audio")
 
     def test_demo_requires_its_actual_penguin_soundtrack(self):
         self.ost.unlink()
@@ -102,11 +127,26 @@ class ReleasePackagePolicyTests(unittest.TestCase):
         self.write(self.sandbox / "Assets/Levels/X1/00.xlevel", "changed")
         self.rejected("Packaged LevelSandbox level differs from source")
 
+    def test_reported_release_validator_incorrectly_required_x2_for_minimal_demo(self):
+        source = subprocess.run(["git", "show", "eac70a95:.github/workflows/msbuild.yml"], cwd=REPO, capture_output=True, text=True)
+        if source.returncode:
+            self.skipTest("The reported workflow revision is not present")
+        result = self.run_policy(source.stdout)
+        self.assertNotEqual(0, result.returncode)
+        self.assertIn("Missing release file", result.stdout + result.stderr)
+        self.assertIn("XSharp.Assets.X2.dll", result.stdout + result.stderr)
+
     def test_v104_validation_reproduces_the_remote_failure(self):
         source = subprocess.run(["git", "show", "v1.0.4:.github/workflows/msbuild.yml"],
             cwd=REPO, capture_output=True, text=True)
         if source.returncode:
             self.skipTest("The historical v1.0.4 tag is not present")
+        # Restore the historical all-game Demo fixture so this older test still
+        # isolates the obsolete music requirement, rather than the newer X1 boundary.
+        for game in ("X2", "X3"):
+            self.write(self.demo / f"XSharp.Assets.{game}.dll")
+            for manifest in ("source-catalog.json", "Sfx/context-aliases.json", "Sfx/Common/manifest.json"):
+                self.write(self.demo / "Assets/Sounds/Native" / game / manifest)
         result = self.run_policy(source.stdout)
         self.assertNotEqual(0, result.returncode)
         self.assertIn("Missing packaged audio manifest", result.stdout + result.stderr)

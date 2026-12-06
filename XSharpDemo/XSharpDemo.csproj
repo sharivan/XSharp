@@ -8,9 +8,10 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <RootNamespace>XSharp.Demo</RootNamespace>
     <ApplicationIcon>xsharp-logo_256x256_.ico</ApplicationIcon>
-    <!-- Penguin's embedded level uses its declared OST file. Native SFX remain
-         available for mixed player/buster/armor profiles; other stage music is unused. -->
+    <!-- Penguin uses X1/common content and its declared OST. Optional game
+         packages and their loose native audio belong to the Sandbox host. -->
     <XSharpNativeAudioIncludeMusic Condition="'$(XSharpNativeAudioIncludeMusic)' == ''">false</XSharpNativeAudioIncludeMusic>
+    <XSharpNativeAudioGames>X1</XSharpNativeAudioGames>
   </PropertyGroup>
 
   <ItemGroup>
