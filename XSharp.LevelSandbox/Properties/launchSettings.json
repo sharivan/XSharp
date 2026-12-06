@@ -64,7 +64,8 @@
         "XSHARP_ARMOR_BODY": "x3",
         "XSHARP_ARMOR_ARMS": "x3",
         "XSHARP_ARMOR_LEGS": "x3",
-        "XSHARP_Z_SABER": "1"
+        "XSHARP_Z_SABER": "1",
+        "XSHARP_WEAPONS": "x3"
       }
     },
     "X2 Gator": {
@@ -107,7 +108,8 @@
         "XSHARP_BUSTER": "x2",
         "XSHARP_ARMOR_HELMET": "x2",
         "XSHARP_ARMOR_ARMS": "x2",
-        "XSHARP_ARMOR_LEGS": "x2"
+        "XSHARP_ARMOR_LEGS": "x2",
+        "XSHARP_WEAPONS": "x2"
       }
     },
     "X3 Buffalo": {
