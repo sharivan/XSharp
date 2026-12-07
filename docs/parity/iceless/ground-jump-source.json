@@ -1,0 +1,69 @@
+{
+  "romSha1": "449A00631208FBCC8D58209E66D0D488674B7FB1",
+  "secondRevisionSha1": "C65216760BA99178100A10D98457CF11496C2097",
+  "normalizedLocalCallsEqualAcrossRevisions": true,
+  "spans": [
+    {
+      "address": "8195E2",
+      "bytes": "E2 30 A9 08 85 2F A5 02 C9 04 F0 26 A5 55 D0 54 A9 06 85 02 64 03 20 2A 99 C2 20 A9 78 01 85 5C AF 3B 85 81 C9 9E 1F F0 06 A9 80 00 0C 9E 1F E2 20 60 A9 06 85 02 64 03 C2 20 A5 1A 10 04 49 FF FF 1A 85 5C C9 C8 01 F0 0A C9 98 01 F0 0A E2 20 4C 2A 99 A9 21 06 80 03 A9 C9 05 85 1C E2 20 A9 40 85 1E 60 A9 06 85 02 64 03 C2 20 A9 75 03 85 5C E2 20 4C 2A 99",
+      "meaning": "Jump request selects06/00 and vector table; accepted dash stores0375 air speed without moving"
+    },
+    {
+      "address": "818440",
+      "bytes": "20 E2 95 4C 81 84",
+      "meaning": "Full walking calls the jump request then dispatches06 initialization immediately"
+    },
+    {
+      "address": "81848C",
+      "bytes": "A9 02 85 03 20 78 99 A9 06 22 CD 88 80 A9 01 18 65 6F 22 07 8F 84",
+      "meaning": "Jump initialization selects06/02, held horizontal direction and jump animation/sound"
+    },
+    {
+      "address": "8184D9",
+      "bytes": "64 1A 64 1B 64 1F 20 78 99 A5 1D 10 06 20 58 96 4C 1D 85 A5 37 89 80 D0 06 20 58 96 4C 1D 85 89 08 F0 0C 20 B1 9F D0 07 A9 2A 85 4E 4C E5 96 22 74 81 82 20 00 9D A9 23 4C 36 95",
+      "meaning": "Jump control clears VX, reapplies held horizontal direction, checks ascent/Jump release, then integrates motion"
+    },
+    {
+      "address": "86B9C3",
+      "bytes": "00 00 53 05 40 00",
+      "meaning": "DB86 six-byte jump vector: VX0000, VY0553, AY40"
+    }
+  ],
+  "secondRevisionSpans": [
+    {
+      "address": "8195EC",
+      "bytes": "E2 30 A9 08 85 2F A5 02 C9 04 F0 26 A5 55 D0 54 A9 06 85 02 64 03 20 34 99 C2 20 A9 78 01 85 5C AF 45 85 81 C9 9E 1F F0 06 A9 80 00 0C 9E 1F E2 20 60 A9 06 85 02 64 03 C2 20 A5 1A 10 04 49 FF FF 1A 85 5C C9 C8 01 F0 0A C9 98 01 F0 0A E2 20 4C 34 99 A9 21 06 80 03 A9 C9 05 85 1C E2 20 A9 40 85 1E 60 A9 06 85 02 64 03 C2 20 A9 75 03 85 5C E2 20 4C 34 99",
+      "meaning": "Jump request selects06/00 and vector table; accepted dash stores0375 air speed without moving"
+    },
+    {
+      "address": "818445",
+      "bytes": "20 EC 95 4C 86 84",
+      "meaning": "Full walking calls the jump request then dispatches06 initialization immediately"
+    },
+    {
+      "address": "818491",
+      "bytes": "A9 02 85 03 20 82 99 A9 06 22 CD 88 80 A9 01 18 65 6F 22 07 8F 84",
+      "meaning": "Jump initialization selects06/02, held horizontal direction and jump animation/sound"
+    },
+    {
+      "address": "8184DE",
+      "bytes": "64 1A 64 1B 64 1F 20 82 99 A5 1D 10 06 20 62 96 4C 22 85 A5 37 89 80 D0 06 20 62 96 4C 22 85 89 08 F0 0C 20 BB 9F D0 07 A9 2A 85 4E 4C EF 96 22 74 81 82 20 0A 9D A9 23 4C 40 95",
+      "meaning": "Jump control clears VX, reapplies held horizontal direction, checks ascent/Jump release, then integrates motion"
+    },
+    {
+      "address": "86B9C3",
+      "bytes": "00 00 53 05 40 00",
+      "meaning": "DB86 six-byte jump vector: VX0000, VY0553, AY40"
+    }
+  ],
+  "sourceOrdering": "Jump request selects velocity without moving; next update initializes jump control, reads held direction and applies gravity/motion",
+  "reviewedOperandRelocations": [
+    {
+      "address": "819602",
+      "opcode": "AF",
+      "operandOffset": 33,
+      "width": 3,
+      "revisionDelta": 10
+    }
+  ]
+}

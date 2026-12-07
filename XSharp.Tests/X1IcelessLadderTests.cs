@@ -17,6 +17,50 @@ public sealed partial class LadderGapPhysicsTests
     public void X1GroundWalkingStartFollowsTheNativeRequestAndInitializationAfterLadderExit()
         =>ReplayX1InitialClip("iceless-walking.json");
 
+    [Fact]
+    public void X1StrictDashJumpPreparesTheCapturedImpulseBeforeItsFirstDisplacement()
+    {
+        using var data=JsonDocument.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory,"Fixtures/X1/iceless-ground-jump.json")));
+        foreach(var cell in data.RootElement.GetProperty("cells").EnumerateArray())
+            engine.World.ForegroundLayout.AddMap((cell[0].GetInt32(),cell[1].GetInt32()),(CollisionData)cell[2].GetInt32());
+        Probe player=engine.Entities.Create<Probe>();
+        player.Prepare(PlayerPhysicsProfile.MegaManXStrict);
+        var rows=data.RootElement.GetProperty("frames").EnumerateArray().ToArray();
+        var first=rows[0];
+        player.Origin=(FixedSingle.FromSubpixels(first.GetProperty("x").GetInt32()),FixedSingle.FromSubpixels(first.GetProperty("y").GetInt32()));
+        player.Dash(Direction.LEFT,31);
+        player.Velocity=(FixedSingle.FromSubpixels(first.GetProperty("vx").GetInt32()),-FixedSingle.FromSubpixels(first.GetProperty("vy").GetInt32()));
+        player.PushKeys((Keys)first.GetProperty("input").GetInt32());
+        player.PushKeys((Keys)first.GetProperty("input").GetInt32());
+        for(int index=1;index<rows.Length;index++)
+        {
+            var row=rows[index];player.Tick((Keys)row.GetProperty("input").GetInt32());
+            int frame=row.GetProperty("frame").GetInt32();
+            Assert.True(player.Origin.X==FixedSingle.FromSubpixels(row.GetProperty("x").GetInt32()),$"Frame{frame}: X={player.Origin.X}");
+            Assert.True(player.Origin.Y==FixedSingle.FromSubpixels(row.GetProperty("y").GetInt32()),$"Frame{frame}: Y={player.Origin.Y}");
+            Assert.True(player.Velocity.X==FixedSingle.FromSubpixels(row.GetProperty("vx").GetInt32()),$"Frame{frame}: VX={player.Velocity.X}");
+            Assert.True(player.Velocity.Y==-FixedSingle.FromSubpixels(row.GetProperty("vy").GetInt32()),$"Frame{frame}: VY={player.Velocity.Y}");
+            Assert.True(player.Jumping || player.GoingUp);
+        }
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void X1StrictFullWalkingJumpDispatchesImmediatelyButPrewalkingPrepares(bool preparing)
+    {
+        var player=StandingPlayer(PlayerPhysicsProfile.MegaManXStrict);
+        player.Walk(Direction.RIGHT,preparing);
+        player.PushKeys(Keys.RIGHT);
+        player.PushKeys(Keys.RIGHT);
+        var origin=player.Origin;
+        player.Tick(Keys.RIGHT|Keys.JUMP);
+        Assert.True(player.Jumping);
+        Assert.Equal(preparing ? origin : origin+new XSharp.Math.Fixed.Geometry.Vector(player.Physics.WalkingSpeed,-player.Physics.JumpSpeed+player.Physics.Gravity),player.Origin);
+        Assert.Equal(preparing ? FixedSingle.ZERO : player.Physics.WalkingSpeed,player.Velocity.X);
+        Assert.Equal(-player.Physics.JumpSpeed+(preparing ? FixedSingle.ZERO : player.Physics.Gravity),player.Velocity.Y);
+    }
+
     private void ReplayX1InitialClip(string file)
     {
         using var data=JsonDocument.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory,"Fixtures/X1",file)));
@@ -61,6 +105,8 @@ public sealed partial class LadderGapPhysicsTests
         Assert.True(strict.UseOriginalWalkingResumeTiming);Assert.True(strict.PreserveWalkingTransitionVelocity);
         Assert.True(strict.PauseAfterWalkingAnimation);Assert.False(strict.PauseOnGroundTurn);
         Assert.Equal(0,strict.MovementInputLatency);
+        Assert.True(strict.PrepareGroundJumpImpulse);Assert.True(strict.LaunchWalkingJumpImmediately);
+        Assert.False(x1.PrepareGroundJumpImpulse);Assert.False(x1.LaunchWalkingJumpImmediately);
         Assert.False(x1.UseOriginalWalkingStartTiming);Assert.False(x1.UseOriginalWalkingStopTiming);
         Assert.False(x1.UseOriginalWalkingResumeTiming);Assert.False(x1.PreserveWalkingTransitionVelocity);
         Assert.False(x1.PauseAfterWalkingAnimation);Assert.True(x1.PauseOnGroundTurn);

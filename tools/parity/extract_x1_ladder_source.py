@@ -23,7 +23,7 @@ def load(path):
     return data,sha
 
 
-def extract(path,revision=None,spans=SPANS,revision_offsets=None,local_target_offsets=(10,)):
+def extract(path,revision=None,spans=SPANS,revision_offsets=None,local_target_offsets=(10,),operand_relocations=None):
     data,sha=load(path)
     def read(a,n,b=data):
         o=((a>>16)&127)*32768+(a&32767)
@@ -40,6 +40,11 @@ def extract(path,revision=None,spans=SPANS,revision_offsets=None,local_target_of
             for i in range(1,n-1):
                 if original[i-1] in (0x20,0x4C) and int.from_bytes(raw[i:i+2],'little')-int.from_bytes(original[i:i+2],'little') in local_target_offsets:
                     normalized[i:i+2]=original[i:i+2]
+            for offset,width,shift in (operand_relocations or {}).get(a,()):
+                expected=int.from_bytes(original[offset:offset+width],'little')+shift
+                if int.from_bytes(raw[offset:offset+width],'little')!=expected:
+                    raise ValueError(f'Unexpected reviewed operand relocation at{a+offset:06X}')
+                normalized[offset:offset+width]=original[offset:offset+width]
             if normalized!=original:raise ValueError(f'Unreviewed revision change at{a:06X}')
             otherRows.append(dict(address=f'{a+delta:06X}',bytes=raw.hex(' ').upper(),meaning=meaning))
     return dict(romSha1=sha,secondRevisionSha1=other,normalizedLocalCallsEqualAcrossRevisions=other is not None,spans=rows,secondRevisionSpans=otherRows,

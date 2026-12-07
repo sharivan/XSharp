@@ -21,6 +21,7 @@ separate from optional original CPU/loading/lag compatibility.
 | Four one-pixel pre-walking steps, stationary full-walk request, then normal speed | X1 `$81:83A1`, `$81:840C`, frames74..80; existing X2 transition tests | Verify X2/X3 countdown, initializer ordering and retained velocity independently |
 | Walking release retains stored velocity while displacement stops | X1 controller source; existing X2 captured walking-release tests | Confirm X3; include shot, reverse direction and obstruction cases |
 | Known idle floor support must not trigger another landing on the next step | Production X1 ladder-exit/walking regression fixture | Check ordinary support/contact semantics and moving supports in all profiles before sharing the latch policy |
+| Ground-jump request prepares velocity without displacement; full walking dispatches jump initialization immediately | X1 `$81:95E2`, `$81:8440`, Iceless112..120; X2 already has separate preparation/immediate-walk policies | Confirm X3 and all release/slope/obstruction cases before promoting defaults |
 | Top-ladder alignment, request speed and move-before-timer ordering | X1 ladder source and Iceless frames0..72; separate X2 calibration | Preserve actual game differences; specifically check X3 before changing common ordering |
 
 Prefer existing retained ROM/source/capture evidence. Obtain live emulator traces

@@ -10,6 +10,8 @@ public sealed record StrictMegaManXPhysicsProfile : MegaManXPhysicsProfile
         Name = "x1-strict";
         AllowHeldDashGroundJumps = false;
         MovementInputLatency = 0;
+        PrepareGroundJumpImpulse = true;
+        LaunchWalkingJumpImmediately = true;
         PauseOnGroundTurn = false;
         PauseAfterWalkingAnimation = true;
         UseOriginalWalkingStopTiming = true;
