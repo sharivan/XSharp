@@ -1,5 +1,17 @@
 # Codex commit attribution
 
+## Current policy
+
+The current [repository instructions](../../AGENTS.md) supersede the historical
+coauthor convention below. New Codex commits use the actual Git author
+`Codex <noreply@openai.com>` without changing the configured user/committer.
+Their last paragraph is `Authored-by: Codex <noreply@openai.com>` followed by
+`Codex-Account: personal` or `Codex-Account: business`, selected from the current
+host metadata. User-only commits retain the user's authorship. Do not rewrite
+historical commits without explicit authorization.
+
+## Historical coauthor convention and audit
+
 The primary Git author remains the user. Commits created by Codex identify the
 coding agent as a coauthor and record which account category was used for the
 work. Keep both trailers in the final paragraph of the commit message:
