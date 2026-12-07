@@ -1,0 +1,161 @@
+{
+  "romSha1": "449A00631208FBCC8D58209E66D0D488674B7FB1",
+  "secondRevisionSha1": "C65216760BA99178100A10D98457CF11496C2097",
+  "normalizedLocalCallsEqualAcrossRevisions": true,
+  "spans": [
+    {
+      "address": "818561",
+      "bytes": "A5 5E 89 04 F0 06 20 65 96 4C F6 85",
+      "meaning": "Falling consumes preceding floor contact and dispatches landing"
+    },
+    {
+      "address": "8185FF",
+      "bytes": "A9 02 85 03 C2 20 A9 78 01 85 5C E2 20 A9 04 85 4E A9 07 22 CD 88 80 A9 07 18 65 6F 22 07 8F 84 A5 59 D0 06 A5 3B 89 40 F0 05 A9 07 20 A8 93 C6 4E D0 05 64 4F 4C CC 95",
+      "meaning": "Landing initializes countdown4, consumes one tick immediately, returns idle at zero"
+    },
+    {
+      "address": "849242",
+      "bytes": "E2 20 A0 04 00 AD 1C 1F F0 03 A0 06 00 B5 2F F0 03 A0 00 00 98 09 80 85 08 B4 20 B9 06 00 18 79 08 00 95 2A B9 05 00 34 11 50 03 49 FF 1A 95 29 20 C4 95 D0 32 A5 08 29 7F 85 08 B4 20 B9 05 00 34 11 50 03 49 FF 1A 38 F9 07 00 95 29 20 C4 95 D0 15 B4 20 B9 05 00 34 11 50 03 49 FF 1A 18 79 07 00 95 29 20 C4 95 C2",
+      "meaning": "Floor probes center then left and right at current integer position"
+    },
+    {
+      "address": "8495C4",
+      "bytes": "B5 2A 48 A5 08 29 7F 18 75 2A 95 2A 20 B3 90 95 2E 85 18 29 3F 0A EB A9 00 EB A8 84 28 86 2C 68 95 2A A6 2C A9 FB 35 2B 95 2B 64 01 B5 2A 85 02 64 03 B4 05 84 10 B4 08 84 12 A6 28 FC 1C 96 F0 11 A6 2C A9 04 15 2B 95 2B 20 4C 99 20 08 93 A9 01 60 A6 2C 20 08 93 60",
+      "meaning": "Floor dispatch records contact for the following controller update"
+    },
+    {
+      "address": "8496B5",
+      "bytes": "A6 2C A5 0E 85 00 64 01 C2 20 A5 08 29 7F 00 18 75 08 38 E5 00 95 08 E2 20 74 2F A9 01 60",
+      "meaning": "Flat floor pushout writes integer Y, preserving fractional position and stored velocity"
+    },
+    {
+      "address": "8797B0",
+      "bytes": "22 7D 82 82 A9 01 85 27 85 30 A9 04 85 12 85 2F 64 28 64 35 64 36 A5 0B C2 20 30 07 A9 80 01 85 1A 80 09 A9 80 FE 85 1A A5 05 85 37 64 1C A9 3F CA 85 20 E2 20 64 1F 64 1E A9 00 22 07 8F 84 A9 02 85 01 20 E5 98 60",
+      "meaning": "Hover Platform initializer does not clear the reused slot contact byte2C"
+    },
+    {
+      "address": "8797F7",
+      "bytes": "A5 35 D0 02 64 36 A5 36 D0 08 22 3E 82 82 22 BE 91 84 22 EA 8E 84 22 77 AB",
+      "meaning": "Platform moves before the rider helper consumes old contact"
+    },
+    {
+      "address": "84AB77",
+      "bytes": "08 E2 30 A5 2C F0 26 AD D4 0B 0D D3 0B 29 04 D0 1C C2 20 A5 05 38 E5 22 18 6D AD 0B 8D AD 0B A5 08 38 E5 24 18 6D B0 0B 8D B0 0B E2",
+      "meaning": "Rider helper adds object integer displacement before refreshing overlap/contact"
+    }
+  ],
+  "secondRevisionSpans": [
+    {
+      "address": "81856B",
+      "bytes": "A5 5E 89 04 F0 06 20 6F 96 4C 00 86",
+      "meaning": "Falling consumes preceding floor contact and dispatches landing"
+    },
+    {
+      "address": "818609",
+      "bytes": "A9 02 85 03 C2 20 A9 78 01 85 5C E2 20 A9 04 85 4E A9 07 22 CD 88 80 A9 07 18 65 6F 22 07 8F 84 A5 59 D0 06 A5 3B 89 40 F0 05 A9 07 20 B2 93 C6 4E D0 05 64 4F 4C D6 95",
+      "meaning": "Landing initializes countdown4, consumes one tick immediately, returns idle at zero"
+    },
+    {
+      "address": "849242",
+      "bytes": "E2 20 A0 04 00 AD 1C 1F F0 03 A0 06 00 B5 2F F0 03 A0 00 00 98 09 80 85 08 B4 20 B9 06 00 18 79 08 00 95 2A B9 05 00 34 11 50 03 49 FF 1A 95 29 20 C4 95 D0 32 A5 08 29 7F 85 08 B4 20 B9 05 00 34 11 50 03 49 FF 1A 38 F9 07 00 95 29 20 C4 95 D0 15 B4 20 B9 05 00 34 11 50 03 49 FF 1A 18 79 07 00 95 29 20 C4 95 C2",
+      "meaning": "Floor probes center then left and right at current integer position"
+    },
+    {
+      "address": "8495C4",
+      "bytes": "B5 2A 48 A5 08 29 7F 18 75 2A 95 2A 20 B3 90 95 2E 85 18 29 3F 0A EB A9 00 EB A8 84 28 86 2C 68 95 2A A6 2C A9 FB 35 2B 95 2B 64 01 B5 2A 85 02 64 03 B4 05 84 10 B4 08 84 12 A6 28 FC 1C 96 F0 11 A6 2C A9 04 15 2B 95 2B 20 4C 99 20 08 93 A9 01 60 A6 2C 20 08 93 60",
+      "meaning": "Floor dispatch records contact for the following controller update"
+    },
+    {
+      "address": "8496B5",
+      "bytes": "A6 2C A5 0E 85 00 64 01 C2 20 A5 08 29 7F 00 18 75 08 38 E5 00 95 08 E2 20 74 2F A9 01 60",
+      "meaning": "Flat floor pushout writes integer Y, preserving fractional position and stored velocity"
+    },
+    {
+      "address": "8797B0",
+      "bytes": "22 7D 82 82 A9 01 85 27 85 30 A9 04 85 12 85 2F 64 28 64 35 64 36 A5 0B C2 20 30 07 A9 80 01 85 1A 80 09 A9 80 FE 85 1A A5 05 85 37 64 1C A9 3F CA 85 20 E2 20 64 1F 64 1E A9 00 22 07 8F 84 A9 02 85 01 20 E5 98 60",
+      "meaning": "Hover Platform initializer does not clear the reused slot contact byte2C"
+    },
+    {
+      "address": "8797F7",
+      "bytes": "A5 35 D0 02 64 36 A5 36 D0 08 22 3E 82 82 22 BE 91 84 22 EA 8E 84 22 81 AB",
+      "meaning": "Platform moves before the rider helper consumes old contact"
+    },
+    {
+      "address": "84AB81",
+      "bytes": "08 E2 30 A5 2C F0 26 AD D4 0B 0D D3 0B 29 04 D0 1C C2 20 A5 05 38 E5 22 18 6D AD 0B 8D AD 0B A5 08 38 E5 24 18 6D B0 0B 8D B0 0B E2",
+      "meaning": "Rider helper adds object integer displacement before refreshing overlap/contact"
+    }
+  ],
+  "sourceOrdering": "Integrate falling; resolve integer-only floor contact; consume it next controller update; four stationary landing updates then initialize idle",
+  "reviewedLongOperandRelocations": [
+    {
+      "span": "8797F7",
+      "offset": 23,
+      "width": 2,
+      "revisionDelta": 10
+    }
+  ],
+  "reusedPlatformSlot": "000EA8",
+  "nativePlatformStates": [
+    {
+      "frame": 228,
+      "active": 0,
+      "routine": 0,
+      "type": 63,
+      "variant": 1,
+      "oldContact": 128,
+      "x": 392246,
+      "y": 345138,
+      "oldX": 1532,
+      "oldY": 1348
+    },
+    {
+      "frame": 229,
+      "active": 1,
+      "routine": 0,
+      "type": 22,
+      "variant": 1,
+      "oldContact": 128,
+      "x": 374326,
+      "y": 191794,
+      "oldX": 1532,
+      "oldY": 1348
+    },
+    {
+      "frame": 318,
+      "active": 1,
+      "routine": 2,
+      "type": 22,
+      "variant": 1,
+      "oldContact": 128,
+      "x": 374326,
+      "y": 191794,
+      "oldX": 1462,
+      "oldY": 749
+    },
+    {
+      "frame": 319,
+      "active": 1,
+      "routine": 2,
+      "type": 22,
+      "variant": 1,
+      "oldContact": 0,
+      "x": 374710,
+      "y": 191794,
+      "oldX": 1462,
+      "oldY": 749
+    },
+    {
+      "frame": 320,
+      "active": 1,
+      "routine": 2,
+      "type": 22,
+      "variant": 1,
+      "oldContact": 0,
+      "x": 375094,
+      "y": 191794,
+      "oldX": 1463,
+      "oldY": 749
+    }
+  ]
+}

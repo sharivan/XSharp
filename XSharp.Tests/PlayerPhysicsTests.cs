@@ -114,17 +114,17 @@ public class PlayerPhysicsTests
     }
 
     [Theory]
-    [InlineData("legacy", false, false)]
-    [InlineData("x1", false, false)]
-    [InlineData("x1-strict", true, false)]
-    [InlineData("x2", true, true)]
-    [InlineData("x3", false, false)]
-    public void PresetsSelectOnlyTheirReviewedWalkingAndLandingPolicies(string name, bool walking, bool landing)
+    [InlineData("legacy", false, false, 0)]
+    [InlineData("x1", false, false, 0)]
+    [InlineData("x1-strict", true, true, 0)]
+    [InlineData("x2", true, true, 6)]
+    [InlineData("x3", false, false, 0)]
+    public void PresetsSelectOnlyTheirReviewedWalkingAndLandingPolicies(string name, bool walking, bool landing, int slideSnap)
     {
         var profile = PlayerPhysicsProfile.FromName(name);
         Assert.Equal(walking, profile.UseOriginalWalkingStopTiming);
         Assert.Equal(landing, profile.UseOriginalLandingTiming);
-        Assert.Equal(landing ? 6 : 0, profile.WallSlideFloorSnapDistance);
+        Assert.Equal(slideSnap, profile.WallSlideFloorSnapDistance);
     }
 
     [Theory]

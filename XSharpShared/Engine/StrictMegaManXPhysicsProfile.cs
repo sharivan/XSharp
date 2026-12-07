@@ -4,6 +4,7 @@ namespace XSharp.Engine;
 public sealed record StrictMegaManXPhysicsProfile : MegaManXPhysicsProfile
 {
     public override bool UseOriginalWalkingStartTiming => true;
+    public override XSharp.Math.Fixed.Geometry.Box GroundDashCollisionBox => ((0,-1),(-9,-17),(9,17));
 
     public StrictMegaManXPhysicsProfile()
     {
@@ -17,6 +18,11 @@ public sealed record StrictMegaManXPhysicsProfile : MegaManXPhysicsProfile
         PauseOnAirTurn = false;
         UseOriginalWallSlideTiming = true;
         DeferWorldCeilingContact = true;
+        DeferFlatFloorContact = true;
+        DeferTopLadderContact = true;
+        UseInclusiveWorldFloorProbes = true;
+        UseOriginalLandingTiming = true;
+        UseOriginalDashStopTiming = true;
         UseOriginalWallJumpTiming = true;
         WallJumpDuration = 13;
         PauseAfterWalkingAnimation = true;

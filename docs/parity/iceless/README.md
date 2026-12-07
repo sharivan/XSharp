@@ -7,7 +7,9 @@ advances it to111. The [strict X1 jump correction](ground-jump-fix/README.md)
 extends the exact-motion prefix to122. The [strict X1 wall timing correction](wall-fix/README.md)
 advances it to197. The [strict X1 ceiling correction](ceiling-fix/README.md)
 extends it to229. The [strict X1 heart acquisition correction](heart-fix/README.md)
-extends it to318 and matches HP/RNG throughout; full-movie parity remains incomplete.
+extends it to318 and matches HP/RNG throughout. The [strict X1 floor/landing correction](landing-fix/README.md)
+matches all Y/VX/VY results; a native stale-slot platform carry leaves a one-pixel
+X difference from319, and full-movie parity remains incomplete.
 
 **The current XSharp execution does not reproduce this recording exactly.**
 At the original baseline below, the engine stayed below Kuwanger's heart.
@@ -84,5 +86,7 @@ from the ladder rather than being a frame-zero coordinate mismatch.
   movie frame, with different presentation scales.
 
 See [the X1 movie host](../../../tools/XSharp.X1MovieParity/README.md) for its
-commands and explicit initialization. The next physics work should start with
-the X1 top-ladder exit controller and then remeasure the wall-jump segment.
+commands and explicit initialization. The original baseline motivated the
+ladder and wall-jump repairs linked above. Current open comparisons concern the
+native platform slot-residue carry, camera control and complete actor-state
+initialization; they must not be disguised as further player trajectory offsets.

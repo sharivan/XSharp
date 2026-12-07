@@ -1,0 +1,31 @@
+{
+  "date": "2026-12-07",
+  "nativeFixtureStates": 1150,
+  "terrainClipInputResults": 698,
+  "terrainClips": [
+    [
+      1,
+      605
+    ],
+    [
+      741,
+      833
+    ]
+  ],
+  "assertions": [
+    "X",
+    "Y",
+    "VX",
+    "VY",
+    "locomotion state",
+    "animation sequence name"
+  ],
+  "crossProfileWallStopCases": 20,
+  "mainSuite": {
+    "passed": 6886,
+    "failed": 0,
+    "skipped": 0
+  },
+  "fullMovieParity": false,
+  "fullHostLimitation": "Partial actor-state initialization takes damage at frame3; no full-scene equivalence claimed"
+}

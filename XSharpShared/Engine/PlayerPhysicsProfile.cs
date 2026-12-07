@@ -161,6 +161,9 @@ public record PlayerPhysicsProfile
         get; init;
     }
     public Box CollisionBox { get; init; } = Consts.COLLISION_BOX;
+    /// <summary>World-collision hull during grounded dash and its post-dash request.
+    /// Profiles retain the ordinary hull until a distinct native hull is verified.</summary>
+    public virtual Box GroundDashCollisionBox => CollisionBox;
     /// <summary>Insets for the world's horizontal contact probes, interpreted by SpriteCollider.</summary>
     public FixedSingle SideCollisionHeadHeight { get; init; } = 8;
     public FixedSingle SideCollisionLegsHeight { get; init; } = 8;

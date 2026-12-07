@@ -151,13 +151,15 @@ public sealed partial class LadderGapPhysicsTests : IDisposable
         typeof(BaseEngine).GetProperty("World")!.SetValue(engine, new World(3, 3));
         Set("precachedPalettesByName", new Dictionary<string, int>());
         var sheet = new Sheet();
-        foreach (string name in new[] { "Spawn", "SpawnEnd", "Standing", "PreWalking", "Walking", "Jumping", "GoingUp", "Falling", "Landing", "LadderMoving", "PreLadderClimbing", "TopLadderClimbing", "TopLadderDescending", "WallSliding", "WallJumping", "PreDashing", "Dashing", "PostDashing", "Dying" })
+        foreach (string name in new[] { "Spawn", "SpawnEnd", "Stand", "PreWalking", "Walking", "Jumping", "GoingUp", "Falling", "Landing", "LadderMoving", "PreLadderClimbing", "TopLadderClimbing", "TopLadderDescending", "WallSliding", "WallJumping", "PreDashing", "Dashing", "PostDashing", "Dying" })
             sheet.AddFrameSquence(name).AddFrame(new Box(0, 0, 32, 34), Consts.HITBOX,
                 name is "PreLadderClimbing" or "PostDashing" or "TopLadderDescending" or "TopLadderClimbing" ? 8 : name == "PreWalking" ? 5 : 4,
                 name is not ("PreLadderClimbing" or "PostDashing" or "TopLadderDescending" or "TopLadderClimbing"));
         var effects = new Sheet();
         effects.AddFrameSquence("DashSmokeEffect").AddFrame(new Box(0, 0, 16, 16), Consts.HITBOX, 4, true);
         effects.AddFrameSquence("WallKickEffect").AddFrame(new Box(0, 0, 16, 16), Consts.HITBOX, 4, true);
+        effects.AddFrameSquence("PreDashSparkEffect").AddFrame(new Box(0, 0, 16, 16), Consts.HITBOX, 2, true);
+        effects.AddFrameSquence("DashSparkEffect").AddFrame(new Box(0, 0, 16, 16), Consts.HITBOX, 4, true);
         Set("spriteSheetsByName", new Dictionary<string, int> { ["X"] = 0, ["X Effects"] = 1 });
         Set("spriteSheets", new List<SpriteSheet> { sheet, effects });
         Set("spawnedEntities", new EntitySet<Entity>());
@@ -168,7 +170,9 @@ public sealed partial class LadderGapPhysicsTests : IDisposable
             [typeof(Probe).AssemblyQualifiedName!] = new PrecacheAction(typeof(Probe)) { Called = true },
             [typeof(Camera).AssemblyQualifiedName!] = new PrecacheAction(typeof(Camera)) { Called = true },
             [typeof(DashSmokeEffect).AssemblyQualifiedName!] = new PrecacheAction(typeof(DashSmokeEffect)) { Called = true },
-            [typeof(WallKickEffect).AssemblyQualifiedName!] = new PrecacheAction(typeof(WallKickEffect)) { Called = true }
+            [typeof(WallKickEffect).AssemblyQualifiedName!] = new PrecacheAction(typeof(WallKickEffect)) { Called = true },
+            [typeof(SpriteEffect).AssemblyQualifiedName!] = new PrecacheAction(typeof(SpriteEffect)) { Called = true },
+            [typeof(DashSparkEffect).AssemblyQualifiedName!] = new PrecacheAction(typeof(DashSparkEffect)) { Called = true }
         });
         Camera camera = engine.Entities.Create<Camera>(new
         {

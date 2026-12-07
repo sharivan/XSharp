@@ -25,6 +25,8 @@ def main():
     for name in ("movie", "rom", "bizhawk", "output"):
         parser.add_argument("--" + name, required=True, type=Path)
     parser.add_argument("--timeout", type=int, default=240)
+    parser.add_argument("--position-write-window", type=int, nargs=2, metavar=("FIRST", "LAST"),
+                        help="Read-only CPU write callbacks for player position during this movie interval")
     args = parser.parse_args()
     movie, rom, emulator, output = (p.resolve() for p in (args.movie, args.rom, args.bizhawk, args.output))
     with zipfile.ZipFile(movie) as archive:
@@ -66,6 +68,28 @@ def main():
     shutil.copyfile(movie, private_movie)
     template = Path(__file__).resolve().parent.parent / "bizhawk/MMX1_RideArmor_Capture.lua"
     script = template.read_text().replace("@OUTPUT@", output.as_posix()).replace("@FRAMES@", str(count))
+    if args.position_write_window:
+        first, last = args.position_write_window
+        if not 1 <= first <= last <= count:
+            raise ValueError("Position write interval must be within the movie")
+        setup = r'''
+ local positionWrites=assert(io.open(root..'position-writes.csv','w'))
+ positionWrites:write('frame,address,value,pc,dp,x,y,state,substate\n')
+ local positionCallback=nil
+ local function startPositionTrace()
+  positionCallback=event.on_bus_write(function(address,value)
+   local lo=address%65536
+   if lo<0xBAC or lo>0xBB1 then return end
+   positionWrites:write(string.format('%d,%06X,%X,%06X,%04X,%d,%d,%d,%d\n',
+    emu.framecount()+1,address,value,emu.getregister('PC'),emu.getregister('D'),
+    memory.read_u24_le(0xBAC,'WRAM'),memory.read_u24_le(0xBAF,'WRAM'),
+    memory.read_u8(0xBAA,'WRAM'),memory.read_u8(0xBAB,'WRAM')))
+  end,nil,'X1 player position writes','System Bus')
+ end
+'''
+        script = script.replace(" client.unpause()", setup + "\n client.unpause()")
+        script = script.replace("  emu.frameadvance();", f"  if frame=={first} then startPositionTrace() end\n  emu.frameadvance();")
+        script = script.replace("  sample()", f"  if frame=={last} then event.unregisterbyid(positionCallback);positionWrites:close() end\n  sample()")
     if "]]" in output.as_posix():
         raise ValueError("Output path contains Lua delimiters.")
     (output / "capture.lua").write_text(script, encoding="utf-8")
@@ -86,6 +110,9 @@ def main():
                     core=header["Core"], frames=count, trace_sha256=digest(output / "frames.csv"),
                     scene_sha256=digest(output / "scene.bin"), scene_bytes_per_frame=8192,
                     scope="Original input playback and read-only low WRAM; no memory writes or input replacement.")
+    if args.position_write_window:
+        metadata['position_write_window'] = args.position_write_window
+        metadata['position_writes_sha256'] = digest(output / 'position-writes.csv')
     (output / "metadata.json").write_text(json.dumps(metadata, indent=2) + "\n")
     print(json.dumps(metadata))
 

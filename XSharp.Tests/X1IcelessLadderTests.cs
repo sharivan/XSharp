@@ -29,6 +29,9 @@ public sealed partial class LadderGapPhysicsTests
         var first=rows[0];
         player.Origin=(FixedSingle.FromSubpixels(first.GetProperty("x").GetInt32()),FixedSingle.FromSubpixels(first.GetProperty("y").GetInt32()));
         player.Dash(Direction.LEFT,31);
+        // Native111 has floor contact04 in both current and retained flags.
+        // A clip initialized mid-dash must import that latch as well as velocity.
+        player.ConfirmFloorContact();
         player.Velocity=(FixedSingle.FromSubpixels(first.GetProperty("vx").GetInt32()),-FixedSingle.FromSubpixels(first.GetProperty("vy").GetInt32()));
         player.PushKeys((Keys)first.GetProperty("input").GetInt32());
         player.PushKeys((Keys)first.GetProperty("input").GetInt32());
@@ -172,6 +175,34 @@ public sealed partial class LadderGapPhysicsTests
     }
 
     [Fact]
+    public void X1StrictFallAndLandingPreserveTheOriginalFractionAndStoredSpeedUntilIdle()
+    {
+        using var data=JsonDocument.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory,"Fixtures/X1/iceless-landing.json")));
+        foreach(var cell in data.RootElement.GetProperty("cells").EnumerateArray())
+            engine.World.ForegroundLayout.AddMap((cell[0].GetInt32(),cell[1].GetInt32()),(CollisionData)cell[2].GetInt32());
+        Probe player=engine.Entities.Create<Probe>();
+        player.Prepare(PlayerPhysicsProfile.MegaManXStrict);
+        var rows=data.RootElement.GetProperty("frames").EnumerateArray().ToArray();
+        var first=rows[0];
+        // The native platform's stale-slot carry on319 is an actor-pool effect,
+        // not a falling-controller displacement. Initialize this clip after it.
+        player.Origin=(FixedSingle.FromSubpixels(first.GetProperty("x").GetInt32()),FixedSingle.FromSubpixels(first.GetProperty("y").GetInt32()));
+        player.Fall();
+        player.Velocity=(FixedSingle.FromSubpixels(first.GetProperty("vx").GetInt32()),-FixedSingle.FromSubpixels(first.GetProperty("vy").GetInt32()));
+        player.PushKeys(Keys.NONE);player.PushKeys(Keys.NONE);
+        for(int i=1;i<rows.Length;i++)
+        {
+            var row=rows[i];player.Tick((Keys)row.GetProperty("input").GetInt32(),animate:true);
+            int frame=row.GetProperty("frame").GetInt32();
+            Assert.True(player.Origin.X==FixedSingle.FromSubpixels(row.GetProperty("x").GetInt32()),$"Frame{frame}: X={player.Origin.X}");
+            Assert.True(player.Origin.Y==FixedSingle.FromSubpixels(row.GetProperty("y").GetInt32()),$"Frame{frame}: Y={player.Origin.Y}");
+            Assert.True(player.Velocity.X==FixedSingle.FromSubpixels(row.GetProperty("vx").GetInt32()),$"Frame{frame}: VX={player.Velocity.X}");
+            Assert.True(player.Velocity.Y==-FixedSingle.FromSubpixels(row.GetProperty("vy").GetInt32()),$"Frame{frame}: VY={player.Velocity.Y}");
+            Assert.Equal(row.GetProperty("state").GetInt32()==10,player.Landing);
+        }
+    }
+
+    [Fact]
     public void X1LadderPolicyHasImmediateInputAndMoveBeforeTimerWithoutChangingOtherProfiles()
     {
         var x1=PlayerPhysicsProfile.MegaManX;
@@ -193,6 +224,10 @@ public sealed partial class LadderGapPhysicsTests
         Assert.Equal(13,strict.WallJumpDuration);Assert.False(strict.PauseOnAirTurn);
         Assert.True(strict.DeferWorldCeilingContact);Assert.False(x1.DeferWorldCeilingContact);
         Assert.True(strict.CompletePlayerPhysicsBeforeActors);Assert.False(x1.CompletePlayerPhysicsBeforeActors);
+        Assert.True(strict.UseOriginalLandingTiming);Assert.False(x1.UseOriginalLandingTiming);
+        Assert.True(strict.DeferFlatFloorContact);Assert.False(x1.DeferFlatFloorContact);
+        Assert.True(strict.DeferTopLadderContact);Assert.False(x1.DeferTopLadderContact);
+        Assert.True(strict.UseInclusiveWorldFloorProbes);Assert.False(x1.UseInclusiveWorldFloorProbes);
         Assert.False(x1.UseOriginalWallSlideTiming);Assert.False(x1.UseOriginalWallJumpTiming);
         Assert.Equal(14,x1.WallJumpDuration);Assert.True(x1.PauseOnAirTurn);
         Assert.False(x1.PrepareGroundJumpImpulse);Assert.False(x1.LaunchWalkingJumpImmediately);

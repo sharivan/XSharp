@@ -1,0 +1,16 @@
+{
+  "movie": "Iceless.bk2",
+  "movie_sha256": "690C286E9D5C13BA36126C255EDEA7D624F21DA3D5D95ECB71FC28FD42DF753F",
+  "rom_sha1": "C65216760BA99178100A10D98457CF11496C2097",
+  "core": "BSNESv115+",
+  "frames": 418,
+  "trace_sha256": "6F6FFC5BE5199595CE470C923AD24FF382AACC61F2EBD8C598FFA8F845BF558C",
+  "scene_sha256": "875310E5544F4BC8BD4856375918CB7233CE9C19F60780625A5877CCC6377ED2",
+  "scene_bytes_per_frame": 8192,
+  "scope": "Original input playback and read-only low WRAM; no memory writes or input replacement.",
+  "position_write_window": [
+    318,
+    324
+  ],
+  "position_writes_sha256": "999CCA87097D71823F07461B099411581F72F146FCFB575C71945B89545187DE"
+}

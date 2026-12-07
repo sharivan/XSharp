@@ -898,7 +898,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
 
     protected override Box GetCollisionBox()
     {
-        return Physics.CollisionBox;
+        return Dashing || PostDashing && dashFrameCounter == 0 ? Physics.GroundDashCollisionBox : Physics.CollisionBox;
     }
 
     protected override Box GetHitbox()
@@ -1624,6 +1624,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
         }
         bool originalIdleLadderControl = Standing;
         bool originalIdleWalkingRequest = Physics.UseOriginalWalkingStartTiming && Standing && Landed;
+        bool idleTurnBlockedByPreviousFacing = false;
         bool delayWalkingRequestAfterTurn = !Engine.Paused && idleWallTurnPending;
         if (!Engine.Paused)
             idleWallTurnPending = false;
@@ -1767,7 +1768,12 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
                     // $08:D60C tests the preceding sprite orientation, whereas
                     // B96A has already selected the requested/gun direction.
                     if (Direction != lastDirection && oldFacingBlocked && !PressedJump && !PressedDash)
-                        idleWallTurnPending = true;
+                    {
+                        if (Physics.UseOriginalWalkingStartTiming)
+                            idleTurnBlockedByPreviousFacing = true;
+                        else
+                            idleWallTurnPending = true;
+                    }
                     if (Direction != lastDirection)
                         RefreshAnimation();
                 }
@@ -1817,7 +1823,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
                     {
                         if (!OnLadder)
                         {
-                            if (PressingLeft)
+                            if (PressingLeft && !idleTurnBlockedByPreviousFacing)
                             {
                                 Direction = Direction.LEFT;
 
@@ -1870,7 +1876,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
                                     }
                                 }
                             }
-                            else if (PressingRight)
+                            else if (PressingRight && !idleTurnBlockedByPreviousFacing)
                             {
                                 Direction = Direction.RIGHT;
 
@@ -2263,6 +2269,19 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
                                 }
                             }
                         }
+                    }
+
+                    // Native dash control consumes the preceding side contact
+                    // before movement, retaining speed while requesting post-dash.
+                    if (Physics.UseOriginalDashStopTiming && Dashing && !jumping && Landed &&
+                        (PreviousHorizontalContact & stateDirection) != 0)
+                    {
+                        dashSparkEffect?.Target?.KillOnNextFrame();
+                        dashSparkEffect = null;
+                        baseHSpeed = Physics.WalkingSpeed;
+                        dashFrameCounter = 0;
+                        SetState(PlayerState.POST_DASH, 0);
+                        skipDashTransitionMotion = true;
                     }
 
                     if (Dashing && !jumping)
@@ -3311,6 +3330,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
 
     protected override bool ClearHorizontalVelocityOnBlockedMotion =>
         !(Physics.UseOriginalWalkingStopTiming && Walking) &&
+        !(Physics.UseOriginalDashStopTiming && (Dashing || PostDashing)) &&
         !(Physics.UseOriginalWallSlideTiming && !spawning && !teleporting && !CrossingBossDoor &&
           !NoClip && !TakingDamage && !Dying && !Landed && !OnLadder);
 

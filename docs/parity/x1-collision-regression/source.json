@@ -1,0 +1,60 @@
+{
+  "romSha1": "449A00631208FBCC8D58209E66D0D488674B7FB1",
+  "secondRevisionSha1": "C65216760BA99178100A10D98457CF11496C2097",
+  "normalizedLocalCallsEqualAcrossRevisions": true,
+  "spans": [
+    {
+      "address": "81834E",
+      "bytes": "20 76 95 F0 15 22 AF 99 84 B0 0F A9 02 85 02 64 03 A5 4F F0 05 A9 04 85 02 60",
+      "meaning": "Idle direction request tests the preceding sprite facing"
+    },
+    {
+      "address": "8499AF",
+      "bytes": "C2 11 A6 20 BD 07 00 1A 24 11 70 03 49 FF 1A 7D 05 00 85 29 BD 06 00 18 7D 08 00 38 FD 09 00 85 2A 20 A4 90 29 3F C9 34 B0 26",
+      "meaning": "Blocked-direction helper"
+    },
+    {
+      "address": "818973",
+      "bytes": "A9 01 24 69 70 02 A9 02 24 5E D0 05 20 1A 9D D0 03 4C 09 97 22 3E 82 82 C6 52 10 03 4C",
+      "meaning": "Dash consumes prior side contact and requests post-dash before movement"
+    },
+    {
+      "address": "8189A0",
+      "bytes": "A6 03 D0 1D E6 03 C2 20 A9 78 01 85 5C A9 52 A5 85 20 E2 20 A9 08 85 4E A9 16 18 65 6F 22 07 8F 84 A5 59 D0 06 A5 3B 89 40 F0 05 A9 16 20 2B 94 C6 4E D0 05 64 4F 4C CC 95 A5 3B 89 80 F0 03 4C E2 95 A5 37 89 03 F0 03 4C D7 95 A9",
+      "meaning": "Post-dash countdown8 with early direction and jump requests"
+    },
+    {
+      "address": "86BB38",
+      "bytes": "00 05 06 08 00 00 FF 09 11 08",
+      "meaning": "Dash world hull: center00/FF, half-width09, half-height11, side inset08"
+    }
+  ],
+  "secondRevisionSpans": [
+    {
+      "address": "818353",
+      "bytes": "20 80 95 F0 15 22 AF 99 84 B0 0F A9 02 85 02 64 03 A5 4F F0 05 A9 04 85 02 60",
+      "meaning": "Idle direction request tests the preceding sprite facing"
+    },
+    {
+      "address": "8499AF",
+      "bytes": "C2 11 A6 20 BD 07 00 1A 24 11 70 03 49 FF 1A 7D 05 00 85 29 BD 06 00 18 7D 08 00 38 FD 09 00 85 2A 20 A4 90 29 3F C9 34 B0 26",
+      "meaning": "Blocked-direction helper"
+    },
+    {
+      "address": "81897D",
+      "bytes": "A9 01 24 69 70 02 A9 02 24 5E D0 05 20 24 9D D0 03 4C 13 97 22 3E 82 82 C6 52 10 03 4C",
+      "meaning": "Dash consumes prior side contact and requests post-dash before movement"
+    },
+    {
+      "address": "8189AA",
+      "bytes": "A6 03 D0 1D E6 03 C2 20 A9 78 01 85 5C A9 52 A5 85 20 E2 20 A9 08 85 4E A9 16 18 65 6F 22 07 8F 84 A5 59 D0 06 A5 3B 89 40 F0 05 A9 16 20 35 94 C6 4E D0 05 64 4F 4C D6 95 A5 3B 89 80 F0 03 4C EC 95 A5 37 89 03 F0 03 4C E1 95 A9",
+      "meaning": "Post-dash countdown8 with early direction and jump requests"
+    },
+    {
+      "address": "86BB38",
+      "bytes": "00 05 06 08 00 00 FF 09 11 08",
+      "meaning": "Dash world hull: center00/FF, half-width09, half-height11, side inset08"
+    }
+  ],
+  "sourceOrdering": "World collision retains speed and side contact; next controller update requests idle/post-dash before movement; native dash hull extends two pixels further per side"
+}

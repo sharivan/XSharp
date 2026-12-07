@@ -1,0 +1,18 @@
+{
+  "date": "2026-12-07",
+  "fixtureStates": 30,
+  "originalInputs": 418,
+  "exactY": 418,
+  "exactVX": 418,
+  "exactVY": 418,
+  "exactHpAndRng": 418,
+  "exactJointMotion": 318,
+  "firstHorizontalDifference": 319,
+  "nativeStaleSlotCarryIdentified": true,
+  "wholeSceneParity": false,
+  "mainSuite": {
+    "passed": 6886,
+    "failed": 0,
+    "skipped": 0
+  }
+}
