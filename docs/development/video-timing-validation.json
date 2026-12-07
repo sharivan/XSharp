@@ -1,0 +1,98 @@
+{
+  "date": "2026-12-07",
+  "scope": "Refresh-independent 60 Hz host scheduling and configurable VSync, not a GPU throughput guarantee",
+  "managedProjects": [
+    {
+      "project": "AudioExtractor.Tests",
+      "passed": 60,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "project": "EnemyExtractor.Tests",
+      "passed": 93,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "project": "XSharp.Audio.Tests",
+      "passed": 120,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "project": "XSharp.Console.Tests",
+      "passed": 52,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "project": "XSharp.LevelEditing.Tests",
+      "passed": 58,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "project": "XSharp.Physics.Tests",
+      "passed": 50,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "project": "XSharp.Render.Tests",
+      "passed": 73,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "project": "XSharp.Scripting.Tests",
+      "passed": 31,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "project": "XSharp.Tests",
+      "passed": 6980,
+      "failed": 0,
+      "skipped": 0
+    }
+  ],
+  "managedPassed": 7517,
+  "pythonPassed": 164,
+  "iceless": "Existing contract retained: Y/VX/VY/HP/RNG418; X318; later X and camera remain open",
+  "focusedTimingCases": 20,
+  "nativeSwapToggleCases": 2,
+  "syntheticClockRefreshHz": [
+    30,
+    50,
+    59.94,
+    60,
+    75,
+    90,
+    120,
+    144,
+    165,
+    240
+  ],
+  "productionSchedulerRefreshHz": [
+    30,
+    50,
+    75,
+    144,
+    165
+  ],
+  "userMovieReceipt": "docs/development/video-timing/user-movie-scheduler.json",
+  "userMovieFramesPerCadence": 1232,
+  "sourceReference": {
+    "repository": "https://github.com/snes9xgit/snes9x",
+    "revision": "7b9f6dfff2b0cd0581878821feb17030b90b10a0"
+  },
+  "evidenceDirectory": "C:\\Users\\miste\\AppData\\Local\\Temp\\XSharp-regressions\\20261207-190738-613",
+  "remaining": [
+    "D3D11/OpenGL hidden-window presentation throughput remains below60FPS; fixed simulation rate is separately validated",
+    "No physical monitor refresh modes were changed; arbitrary refresh scheduling is tested using synthetic timestamps",
+    "Graphics driver selection/restart requested subsequently is a separate pending milestone",
+    "Cross-build user movie requires two verified diagnostic closure ordinal migrations; original remains untouched",
+    "No new original-game or pixel/acoustic equivalence established"
+  ]
+}

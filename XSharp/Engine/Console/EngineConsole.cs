@@ -57,6 +57,8 @@ public abstract partial class BaseEngine
         Var("host_timescale", "1", "Simulation rate multiplier; 0 freezes simulation but keeps the console responsive.", ConVarType.Float,
             ConFlags.Cheat, set: _ => consoleTimeAccumulator = 0, min: 0, max: 10);
         Var("r_drawsprites", "1", "Draw sprites.", get: () => drawSprites ? "1" : "0", set: s => drawSprites = B(s));
+        Var("r_vsync", "0", "Synchronize presentation with the display; 0 uses the engine frame clock.",
+            flags: ConFlags.Archive, get: () => VerticalSync ? "1" : "0", set: s => VerticalSync = B(s));
         Var("r_drawplayer", "1", "Draw the player.", get: () => drawX ? "1" : "0", set: s => drawX = B(s));
         Var("r_drawhitboxes", "0", "Draw collision hitboxes.", get: () => drawHitbox ? "1" : "0", set: s => drawHitbox = B(s));
         Var("r_drawcolliders", "0", "Draw collision sensors.", get: () => showColliders ? "1" : "0", set: s => showColliders = B(s));
@@ -479,12 +481,16 @@ public abstract partial class BaseEngine
         int ticks = (int) consoleTimeAccumulator;
         consoleTimeAccumulator -= ticks;
         consoleSkipSimulation = ticks == 0;
+        bool outerSuppressPresentation = suppressPresentation;
         try
         {
             for (int i = 0; i < System.Math.Max(1, ticks); i++)
+            {
+                suppressPresentation = outerSuppressPresentation || i < ticks - 1;
                 RenderSingleFrame();
+            }
         }
-        finally { consoleSkipSimulation = false; }
+        finally { consoleSkipSimulation = false; suppressPresentation = outerSuppressPresentation; }
     }
     private bool replayingConsole;
     private string CaptureConsoleSnapshot()

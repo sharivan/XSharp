@@ -15,7 +15,7 @@ public class Consts
     public const int TICKRATE = 60;
     public const double TICK = 1D / TICKRATE;
     public static readonly bool DOUBLE_BUFFERED = false;
-    public static readonly bool VSYNC = true; // TODO : When false the refresh rate doesn't work fine, taking about half of frames. Please fix it!
+    public static readonly bool VSYNC = false; // Host preference is exposed through r_vsync.
     public static readonly bool SAMPLER_STATE_LINEAR = true;
     public static readonly bool FULL_SCREEN = false; // TODO : When true the app crash on device creating. Please fix it!
 

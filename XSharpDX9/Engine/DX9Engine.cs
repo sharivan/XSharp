@@ -151,6 +151,8 @@ public partial class DX9Engine : BaseEngine
 
     protected override void InitGraphicDevice()
     {
+        presentationParams.PresentationInterval = VerticalSync ? PresentInterval.One : PresentInterval.Immediate;
+        presentationParams.PresentFlags = VerticalSync ? PresentFlags.LockableBackBuffer : PresentFlags.None;
         presentationParams.BackBufferWidth = System.Math.Max(1, Control.ClientSize.Width);
         presentationParams.BackBufferHeight = System.Math.Max(1, Control.ClientSize.Height);
         // Creates the Device
@@ -229,7 +231,7 @@ public partial class DX9Engine : BaseEngine
         {
             Windowed = !FULL_SCREEN,
             SwapEffect = SwapEffect.Discard,
-            PresentationInterval = VSYNC ? PresentInterval.One : PresentInterval.Immediate,
+            PresentationInterval = VerticalSync ? PresentInterval.One : PresentInterval.Immediate,
             FullScreenRefreshRateInHz = FULL_SCREEN ? TICKRATE : 0,
             AutoDepthStencilFormat = DX9Format.D16,
             EnableAutoDepthStencil = true,
@@ -237,7 +239,7 @@ public partial class DX9Engine : BaseEngine
             BackBufferFormat = DX9Format.X8R8G8B8,
             BackBufferHeight = Control.ClientSize.Height,
             BackBufferWidth = Control.ClientSize.Width,
-            PresentFlags = VSYNC ? PresentFlags.LockableBackBuffer : PresentFlags.None
+            PresentFlags = VerticalSync ? PresentFlags.LockableBackBuffer : PresentFlags.None
         };
 
         Direct3D = new Direct3D();
@@ -530,6 +532,13 @@ public partial class DX9Engine : BaseEngine
         return new DX9Scene(id);
     }
 
+    public override bool? ActiveVerticalSync => Device == null ? null : presentationParams.PresentationInterval == PresentInterval.One;
+    protected override void PrepareFrame()
+    {
+        var requested = VerticalSync ? PresentInterval.One : PresentInterval.Immediate;
+        if (Device != null && presentationParams.PresentationInterval != requested)
+            ResetDevice();
+    }
     protected override bool BeginScene()
     {
         if (Device == null)

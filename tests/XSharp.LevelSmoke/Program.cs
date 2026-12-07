@@ -15,6 +15,7 @@ internal static class Program
     {
         try
         {
+            if(args.Any(a=>a.StartsWith("--video-timing=")))return VideoTimingSmoke.Run(args);
             if (args.FirstOrDefault(a => a.StartsWith("--ui-bindings-only=")) is { } uiBindings)
                 return UiBindingsSmoke.Run(uiBindings[19..]);
             if (args.Any(arg => arg.StartsWith("--native-sdl=")))
@@ -194,6 +195,8 @@ internal static class Program
             if (args.FirstOrDefault(a => a.StartsWith("--capsule-movie=")) is { } movie)
                 return CapsuleMovieSmoke.Run(engine, movie[16..], args.Contains("--diagnostic-cross-build"));
             const string wallMovieOption = "--wall-contact-movie=";
+            if (args.FirstOrDefault(a => a.StartsWith("--timing-movie=")) is { } timingMovie)
+                return VideoTimingMovieSmoke.Run(engine, timingMovie[15..], args.Contains("--diagnostic-cross-build"));
             if (args.FirstOrDefault(a => a.StartsWith(wallMovieOption)) is { } wallMovie)
                 return WallContactMovieSmoke.Run(engine, wallMovie[wallMovieOption.Length..], args.Contains("--diagnostic-cross-build"));
             if (args.Contains("--penguin-capsule-walkout"))

@@ -22,7 +22,8 @@ public sealed class SdlRenderDevice : IDisposable
         get;
     }
 
-    public SdlRenderDevice(IntPtr windowHandle, string driver, bool vsync = true)
+    public bool VerticalSync { get; private set; }
+    public SdlRenderDevice(IntPtr windowHandle, string driver, bool vsync = false)
     {
         SDL_SetMainReady();
         Check(SDL_InitSubSystem(SDL_INIT_VIDEO));
@@ -47,6 +48,7 @@ public sealed class SdlRenderDevice : IDisposable
                 flags |= SDL_RendererFlags.SDL_RENDERER_PRESENTVSYNC;
             Renderer = SDL_CreateRenderer(window, index, flags);
             Require(Renderer);
+            VerticalSync = vsync;
             Check(SDL_GetRendererInfo(Renderer, out var actual));
             Driver = Marshal.PtrToStringUTF8(actual.name);
             Check(SDL_SetRenderDrawBlendMode(Renderer, SDL_BlendMode.SDL_BLENDMODE_BLEND));
@@ -64,6 +66,13 @@ public sealed class SdlRenderDevice : IDisposable
         var texture = new SdlTexture(this, width, height, format, target);
         textures.Add(texture);
         return texture;
+    }
+    public void SetVerticalSync(bool enabled)
+    {
+        ObjectDisposedException.ThrowIf(Renderer == IntPtr.Zero, this);
+        if (enabled == VerticalSync) return;
+        Check(SDL_RenderSetVSync(Renderer, enabled ? 1 : 0));
+        VerticalSync = enabled;
     }
 
     internal void Release(SdlTexture texture)

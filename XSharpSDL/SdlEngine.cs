@@ -75,7 +75,7 @@ public abstract partial class SdlEngine : BaseEngine
 
     protected override void InitGraphicDevice()
     {
-        Device = new SdlRenderDevice(Control.Handle, RendererDriver, VSYNC);
+        Device = new SdlRenderDevice(Control.Handle, RendererDriver, VerticalSync);
         deviceClientSize = Control.ClientSize;
     }
     protected override void DisposeDeviceResources()
@@ -234,6 +234,17 @@ public abstract partial class SdlEngine : BaseEngine
         MessageBox.Show(Control, message, "X#");
     }
 
+    public override bool? ActiveVerticalSync => Device?.VerticalSync;
+    protected override void PrepareFrame()
+    {
+        if (Device == null || Device.VerticalSync == VerticalSync) return;
+        try { Device.SetVerticalSync(VerticalSync); }
+        catch (InvalidOperationException error)
+        {
+            VerticalSync = Device.VerticalSync;
+            Console.Print("Cannot change VSync: " + error.Message, XSharp.CommandConsole.ConsoleLineKind.Warning);
+        }
+    }
     protected override bool BeginScene()
     {
         if (Control.ClientSize.Width <= 0 || Control.ClientSize.Height <= 0)

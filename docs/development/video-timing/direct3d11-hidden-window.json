@@ -1,0 +1,55 @@
+{
+  "videoTiming": true,
+  "driver": "direct3d11",
+  "defaultVSync": false,
+  "results": [
+    {
+      "vsync": false,
+      "frames": 120,
+      "seconds": 2.43986,
+      "fps": 49.18314985286041,
+      "completedUpdates": 146,
+      "simulationHz": 59.839498987646834
+    },
+    {
+      "vsync": true,
+      "frames": 120,
+      "seconds": 2.4815562,
+      "fps": 48.35675291174143,
+      "completedUpdates": 149,
+      "simulationHz": 60.04296819874561
+    },
+    {
+      "vsync": false,
+      "frames": 120,
+      "seconds": 3.4560288,
+      "fps": 34.721932872781615,
+      "completedUpdates": 209,
+      "simulationHz": 60.47403308676132
+    }
+  ],
+  "synthetic": [
+    {
+      "refresh": 30,
+      "updates": 61,
+      "partialUpdates": 0
+    },
+    {
+      "refresh": 75,
+      "updates": 61,
+      "partialUpdates": 0
+    },
+    {
+      "refresh": 144,
+      "updates": 61,
+      "partialUpdates": 0
+    },
+    {
+      "refresh": 165,
+      "updates": 61,
+      "partialUpdates": 0
+    }
+  ],
+  "muted": true,
+  "partialUpdates": 0
+}

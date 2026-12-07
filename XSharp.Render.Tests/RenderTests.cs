@@ -331,6 +331,24 @@ public partial class RenderTests
     });
     }
 
+    [Theory]
+    [InlineData("direct3d11")]
+    [InlineData("opengl")]
+    public void NativeVSyncCanBeChangedWithoutRecreatingTheRenderer(string driver)
+    {
+        WithDevice(driver, device =>
+        {
+            IntPtr original=device.Renderer;
+            Assert.False(device.VerticalSync);
+            device.SetVerticalSync(true);Assert.True(device.VerticalSync);
+            Assert.Equal(original,device.Renderer);
+            device.SetVerticalSync(false);Assert.False(device.VerticalSync);
+            Assert.Equal(original,device.Renderer);
+            Assert.Equal(0,SDL_GetRendererInfo(device.Renderer,out var info));
+            Assert.Equal(driver,Marshal.PtrToStringUTF8(info.name));
+        });
+    }
+
     [Fact]
     public void NativeStreamUsesAccessFlagsAndDoesNotOwnCallerMemory()
     {

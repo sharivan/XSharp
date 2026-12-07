@@ -89,6 +89,7 @@ public abstract partial class BaseEngine
             case 2:
                 if (selection == 0) ToggleSettingsVariable("r_filter_linear");
                 else if (selection == 1) ToggleSettingsVariable("r_pause_original");
+                else if (selection == 2) ToggleSettingsVariable("r_vsync");
                 else if (accept) { hud.Section = 0; hud.Selection = 0; }
                 break;
             case 3:
@@ -172,7 +173,8 @@ public abstract partial class BaseEngine
         0 => ["Controls", "Graphics", "Sound", "Back to equipment"],
         1 => ["Keyboard", "Controller", "Back"],
         2 => [$"Filtering: {(Console.Variables["r_filter_linear"].Bool ? "Linear" : "Nearest")}",
-            $"Pause layout: {(Console.Variables["r_pause_original"].Bool ? "Original" : "Responsive")}", "Back"],
+            $"Pause layout: {(Console.Variables["r_pause_original"].Bool ? "Original" : "Responsive")}",
+            $"VSync: {(Console.Variables["r_vsync"].Bool ? "On" : "Off")}", "Back"],
         3 => [$"Master volume: {Console.Variables["volume"].Float:P0}", $"Mute: {(Console.Variables["snd_mute"].Bool ? "On" : "Off")}",
             $"Charge volume: {Console.Variables["snd_buster_charge_volume"].Float:P0}",
             "Full charge: " + new[] { "Keep volume", "Fade quieter", "Fade silent" }[Console.Variables["snd_buster_charge_full_mode"].Int],

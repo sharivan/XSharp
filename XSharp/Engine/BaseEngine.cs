@@ -411,9 +411,8 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
 
     // Create Clock and FPS counters
     private readonly Stopwatch clock = new();
-    private long previousElapsedTicks;
+    private readonly Timing.FrameDeadlineClock videoFrameClock = new(Stopwatch.Frequency, TICKRATE);
     private long lastMeasuringFPSElapsedTicks;
-    private long targetElapsedTime;
     private long renderFrameCounter;
     private long lastRenderFrameCounter;
 
@@ -1012,10 +1011,8 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
         FrameCounter = 0;
         renderFrameCounter = 0;
         lastRenderFrameCounter = 0;
-        previousElapsedTicks = 0;
-        targetElapsedTime = Stopwatch.Frequency / TICKRATE;
-
         clock.Start();
+        videoFrameClock.Reset(clock.ElapsedTicks);
         lastMeasuringFPSElapsedTicks = clock.ElapsedTicks;
 
         RegisterInputsAndOutputs();
@@ -1277,6 +1274,7 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
         if (nativePausePackage != null)
             PrecacheNativePauseMenu();
         PrecacheHUDLayoutImages();
+        if (clock.IsRunning) simulationClock.Reset();
     }
 
     public void SetCheckpoint(Checkpoint value, int objectTile = -1, int backgroundTile = -1, int palette = -1)
@@ -3078,25 +3076,23 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
         #endregion
 
         Render(this);
-        renderFrameCounter++;
     }
 
     private void Render()
     {
-        RenderConsoleTimedFrame();
+        PrepareFrame();
+        RenderVideoFrame(clock.ElapsedTicks);
 
-        long elapsedTicks = clock.ElapsedTicks;
-        long remainingTicks = targetElapsedTime - (elapsedTicks - previousElapsedTicks);
-
-        if (remainingTicks > 0)
+        if (ActiveVerticalSync == true)
         {
-            int msRemaining = (int) (1000 * remainingTicks / Stopwatch.Frequency);
-            if (msRemaining > 0)
-                Thread.Sleep(msRemaining);
+            // The device paces presentation. Its refresh rate does not select
+            // the number of logical updates; RenderVideoFrame does that above.
+            videoFrameClock.Reset(clock.ElapsedTicks);
+            return;
         }
 
-        elapsedTicks = clock.ElapsedTicks;
-        previousElapsedTicks = elapsedTicks;
+        (frameWaiter ??= new()).Wait(clock, videoFrameClock);
+        videoFrameClock.Complete(clock.ElapsedTicks);
     }
 
     public abstract bool IsFocused();
@@ -3113,9 +3109,72 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
 
     protected abstract void PrepareRender();
 
+    // The native lifecycle splits Think and PostThink around world drawing.
+    // Catch-up updates retain the same completion order without GPU submission.
+    private void CompleteLogicalFrame(bool nextFrame)
+    {
+        if (nextFrame)
+        {
+            if (Freezing || Player == null || !Player.Freezed)
+            {
+                if (FreezingSprites)
+                {
+                    foreach (var entity in aliveEntities)
+                    {
+                        if (CanUpdateGameplayEntity(entity) && entity != Camera && !entity.UpdateAfterCamera && (entity is not Sprite sprite || freezingSpriteExceptions.Contains(sprite)) && (entity is not HUD hud || freezingSpriteExceptions.Contains(hud)))
+                            CompleteEntityPostThink(entity);
+                    }
+                }
+                else
+                {
+                    foreach (var entity in aliveEntities)
+                    {
+                        if (CanUpdateGameplayEntity(entity) && entity != Camera && entity is not HUD && !entity.UpdateAfterCamera)
+                            CompleteEntityPostThink(entity);
+                    }
+                }
+            }
+            else
+            {
+                if (Player != null)
+                    CompleteEntityPostThink(Player);
+            }
+
+            if (CrystalHunterAllowsUpdate(Camera)) Camera?.PostThink();
+
+            if (!Paused && !Freezing && !loadingLevel && (Player == null || !Player.Freezed))
+            {
+                NotifyCameraUpdated();
+                AdvanceAfterCameraControllers(FreezingSprites);
+                foreach (var entity in aliveEntities.Where(entity => !IsInterfaceEntity(entity) && entity.UpdateAfterCamera && entity != Camera && entity is not HUD).ToArray())
+                    if (CrystalHunterAllowsUpdate(entity) && (!FreezingSprites || entity is not Sprite sprite || freezingSpriteExceptions.Contains(sprite)))
+                        CompleteEntityPostThink(entity);
+            }
+
+            foreach (var layer in huds)
+            {
+                foreach (var hud in layer)
+                    if (CanUpdateGameplayEntity(hud)) hud.PostThink();
+            }
+        }
+
+        if (nextFrame && !Editing)
+        {
+            levelOutputSystem?.Bind();
+            levelOutputSystem?.Drain();
+        }
+        CompleteDemoFrame();
+    }
+
     public virtual void Render(IRenderTarget target)
     {
-        bool nextFrame = OnFrame();
+        PrepareFrame();
+        bool nextFrame = !presentationOnly && OnFrame();
+        if (suppressPresentation)
+        {
+            CompleteLogicalFrame(nextFrame);
+            return;
+        }
 
         if (!BeginScene())
             return;
@@ -3210,57 +3269,7 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
                 FillRectangle(RenderRectangle, new Color(0, 0, 0, 255 - brightness * 17));
         }
 
-        if (nextFrame)
-        {
-            if (Freezing || Player == null || !Player.Freezed)
-            {
-                if (FreezingSprites)
-                {
-                    foreach (var entity in aliveEntities)
-                    {
-                        if (CanUpdateGameplayEntity(entity) && entity != Camera && !entity.UpdateAfterCamera && (entity is not Sprite sprite || freezingSpriteExceptions.Contains(sprite)) && (entity is not HUD hud || freezingSpriteExceptions.Contains(hud)))
-                            CompleteEntityPostThink(entity);
-                    }
-                }
-                else
-                {
-                    foreach (var entity in aliveEntities)
-                    {
-                        if (CanUpdateGameplayEntity(entity) && entity != Camera && entity is not HUD && !entity.UpdateAfterCamera)
-                            CompleteEntityPostThink(entity);
-                    }
-                }
-            }
-            else
-            {
-                if (Player != null)
-                    CompleteEntityPostThink(Player);
-            }
-
-            if (CrystalHunterAllowsUpdate(Camera)) Camera?.PostThink();
-
-            if (!Paused && !Freezing && !loadingLevel && (Player == null || !Player.Freezed))
-            {
-                NotifyCameraUpdated();
-                AdvanceAfterCameraControllers(FreezingSprites);
-                foreach (var entity in aliveEntities.Where(entity => !IsInterfaceEntity(entity) && entity.UpdateAfterCamera && entity != Camera && entity is not HUD).ToArray())
-                    if (CrystalHunterAllowsUpdate(entity) && (!FreezingSprites || entity is not Sprite sprite || freezingSpriteExceptions.Contains(sprite)))
-                        CompleteEntityPostThink(entity);
-            }
-
-            foreach (var layer in huds)
-            {
-                foreach (var hud in layer)
-                    if (CanUpdateGameplayEntity(hud)) hud.PostThink();
-            }
-        }
-
-        if (nextFrame && !Editing)
-        {
-            levelOutputSystem?.Bind();
-            levelOutputSystem?.Drain();
-        }
-        CompleteDemoFrame();
+        CompleteLogicalFrame(nextFrame);
 
         if (!Editing && (respawning || SpawningBlackScreen))
             FillRectangle(Camera != null ? WorldBoxToScreen(Camera.BoundingBox) : RenderRectangle, Color.Black, FadingControl);
@@ -3544,7 +3553,11 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
         try
         {
             EndScene();
-            Present();
+            if (!suppressPresentation)
+            {
+                Present();
+                renderFrameCounter++;
+            }
         }
         catch (Exception)
         {
@@ -6607,6 +6620,7 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
     public void Dispose()
     {
         Running = false;
+        frameWaiter?.Dispose();
         Unload();
         GC.SuppressFinalize(this);
     }

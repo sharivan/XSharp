@@ -3,9 +3,9 @@
   "hashing": "SHA256 of UTF-8 text without BOM and with normalized LF line endings",
   "scope": "Discovery of named historical validation receipts and managed test files; not a completeness claim or semantic coverage proof",
   "command": "pwsh -NoProfile -File tools/Test-Regressions.ps1 -NoRestore",
-  "historicalReceiptCount": 65,
+  "historicalReceiptCount": 66,
   "managedTestProjectCount": 9,
-  "managedTestFileCount": 427,
+  "managedTestFileCount": 428,
   "records": [
     {
       "artifact": "docs/audio-extractor-validation.json",
@@ -50,6 +50,14 @@
       "sha256": "D1BF45DA7680BCC9B2E3230EC1EC3BC3C7D02114D6A784F54CA8CC76760CC390",
       "coverageReview": "pending",
       "automatedCases": []
+    },
+    {
+      "artifact": "docs/development/video-timing-validation.json",
+      "sha256": "1CEA6CDB927E6A96D99B3E0684ACDEDAF7E5EC539204B1A2ED7AC82D892FF9A1",
+      "coverageReview": "mapped-partial",
+      "automatedCases": [
+        "refresh-independent-video-clock"
+      ]
     },
     {
       "artifact": "docs/dialogue-input-validation.json",
@@ -455,7 +463,7 @@
     },
     {
       "project": "XSharp.Tests/XSharp.Tests.csproj",
-      "testFileCount": 371
+      "testFileCount": 372
     }
   ],
   "managedTestFiles": [
@@ -760,6 +768,7 @@
     "XSharp.Tests/TrapperScanTests.cs",
     "XSharp.Tests/UnreviewedContentIdleTests.cs",
     "XSharp.Tests/VerticalScanlineScrollTests.cs",
+    "XSharp.Tests/VideoTimingTests.cs",
     "XSharp.Tests/WallJumpPreparationInputTests.cs",
     "XSharp.Tests/WeaponChargeSwitchingTests.cs",
     "XSharp.Tests/WeaponGameplayRegressionTests.cs",

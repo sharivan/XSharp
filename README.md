@@ -133,6 +133,10 @@ The Windows demo selects a renderer with `--renderer=dx9`, `--renderer=dx11`, or
 `--renderer=opengl`. The `XSHARP_RENDERER` environment variable accepts the same
 values. Direct3D 9 is the default when neither option is supplied.
 
+VSync defaults off. Use `r_vsync 0|1` in the console, the Graphics settings page,
+or `XSHARP_CVAR_R_VSYNC` at startup. Realtime simulation keeps its 60 Hz clock
+independently of presentation refresh; see [video timing and validation limits](docs/development/video-timing.md).
+
 Direct3D 11 and OpenGL share the `XSharpSDL` implementation. SDL creates the
 explicitly requested native renderer. Indexed pixels, mutable palettes, fading,
 sprites, scene layers, render targets and debug drawing use the existing engine

@@ -1,0 +1,67 @@
+{
+  "videoTimingMovie": true,
+  "movie": "C:\\Users\\miste\\AppData\\Local\\Temp\\xsharp-sandbox-fps-report-20261207\\diagnostic-callback-migration.bk2",
+  "FrameCount": 1232,
+  "movieSha256": "0BD9850710FB1A87C75A2F38A86E115E44EC6DAF3901B2CDF26AE5B2BC2B9F95",
+  "EngineBuild": "072eaf7d-56df-44cd-b167-458d57630a31",
+  "runtimeBuild": "91de66e7-0b3f-49b4-a3ad-f503069efbff",
+  "crossBuild": true,
+  "results": [
+    {
+      "refresh": 30,
+      "displays": 617,
+      "movieFrames": 1232,
+      "identical": true
+    },
+    {
+      "refresh": 50,
+      "displays": 1027,
+      "movieFrames": 1232,
+      "identical": true
+    },
+    {
+      "refresh": 75,
+      "displays": 1540,
+      "movieFrames": 1232,
+      "identical": true
+    },
+    {
+      "refresh": 144,
+      "displays": 2956,
+      "movieFrames": 1232,
+      "identical": true
+    },
+    {
+      "refresh": 165,
+      "displays": 3387,
+      "movieFrames": 1232,
+      "identical": true
+    }
+  ],
+  "traceHash": "1043838E37BF46C9914B78CA6EA9ECB3A120CFB33C6C732B7C3F64E7C91FEB37",
+  "muted": true,
+  "inputOrPositionCorrection": false,
+  "scope": "Input, frame, RNG, camera, entity origins, velocities, states and animation frames; not original-game parity or pixel/acoustic equivalence",
+  "originalMovieSha256": "9DCA9CFF10A9C8E461F0040E1D41922B80780E497F5422713134AB5FC2D45073",
+  "snapshotMigration": {
+    "originalSha256": "9DCA9CFF10A9C8E461F0040E1D41922B80780E497F5422713134AB5FC2D45073",
+    "diagnosticSha256": "0BD9850710FB1A87C75A2F38A86E115E44EC6DAF3901B2CDF26AE5B2BC2B9F95",
+    "changes": [
+      {
+        "old": "XSharp.Engine.BaseEngine+<>c__DisplayClass727_0",
+        "new": "XSharp.Engine.BaseEngine+<>c__DisplayClass728_0",
+        "occurrences": 12,
+        "verifiedSignature": "AddBossDoor; this and secondDoor; b__0/b__1"
+      },
+      {
+        "old": "XSharp.Engine.BaseEngine+<>c__DisplayClass719_0",
+        "new": "XSharp.Engine.BaseEngine+<>c__DisplayClass720_0",
+        "occurrences": 3,
+        "verifiedSignature": "HealthRecoveringStep; this and amount; b__0"
+      }
+    ],
+    "notProductionCompatibility": true
+  },
+  "originalSnapshotVSync": "0",
+  "note": "Cross-build diagnostic copy changes only two verified compiler-generated callback type ordinals; original movie retained untouched. No original-game parity claim."
+}

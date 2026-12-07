@@ -161,6 +161,24 @@
       "coverageReview": "mapped-partial",
       "assertionsReviewed": "Native initializer bytes, all30 damage columns through Weapon.Hit, size contact, full buster kill sequences, legacy HP/contact migration and custom/other-game admission guards",
       "notEstablished": "Headless combat assertions do not establish complete native movement, growth, bounce, culling, randomized debris, rendered composition or acoustic parity."
+    },
+    {
+      "id": "refresh-independent-video-clock",
+      "receipt": "docs/development/video-timing-validation.json",
+      "receiptSha256": "1CEA6CDB927E6A96D99B3E0684ACDEDAF7E5EC539204B1A2ED7AC82D892FF9A1",
+      "testSource": "XSharp.Tests/VideoTimingTests.cs",
+      "testSourceSha256": "72E4BDA375340806059603909AC66A9F5A643CE6B20403872D0FD6743D153AF2",
+      "methods": [
+        "SixtyLogicalTicksPerSecondRegardlessOfRefresh",
+        "HighRefreshRepeatsWithoutConsumingInputAndLowRefreshCatchesUp",
+        "HostDiscontinuitiesDoNotReplayAnUnboundedBacklog",
+        "FractionalPeriodsDoNotAccumulateMillisecondRoundingDrift",
+        "VSyncDefaultsOffAndIsAnArchivedPresentationPreference",
+        "GraphicsMenuShowsTheCurrentVSyncPreference"
+      ],
+      "coverageReview": "mapped-partial",
+      "assertionsReviewed": "Pure clock arithmetic, fixed logical rate across ten presentation rates, rational deadlines, host discontinuities and console/menu startup policy",
+      "notEstablished": "This mapping does not prove GPU throughput or full engine input behavior; separate native/device and user movie scheduler receipts retain their measured scope."
     }
   ],
   "hashing": "SHA256 of UTF-8 text without BOM and with normalized LF line endings"

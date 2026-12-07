@@ -1,0 +1,55 @@
+{
+  "videoTiming": true,
+  "driver": "opengl",
+  "defaultVSync": false,
+  "results": [
+    {
+      "vsync": false,
+      "frames": 120,
+      "seconds": 2.8697913,
+      "fps": 41.81488737525966,
+      "completedUpdates": 172,
+      "simulationHz": 59.93467190453884
+    },
+    {
+      "vsync": true,
+      "frames": 120,
+      "seconds": 4.5222201,
+      "fps": 26.5356389884694,
+      "completedUpdates": 272,
+      "simulationHz": 60.14744837386397
+    },
+    {
+      "vsync": false,
+      "frames": 120,
+      "seconds": 3.271382,
+      "fps": 36.68174490169598,
+      "completedUpdates": 197,
+      "simulationHz": 60.219197880284234
+    }
+  ],
+  "synthetic": [
+    {
+      "refresh": 30,
+      "updates": 61,
+      "partialUpdates": 0
+    },
+    {
+      "refresh": 75,
+      "updates": 61,
+      "partialUpdates": 0
+    },
+    {
+      "refresh": 144,
+      "updates": 61,
+      "partialUpdates": 0
+    },
+    {
+      "refresh": 165,
+      "updates": 61,
+      "partialUpdates": 0
+    }
+  ],
+  "muted": true,
+  "partialUpdates": 0
+}
