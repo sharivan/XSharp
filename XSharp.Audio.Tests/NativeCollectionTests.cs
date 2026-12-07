@@ -113,11 +113,24 @@ public sealed class NativeCollectionTests
     {
         var manifest = AudioAssetManifest.Load(Environment.GetEnvironmentVariable("XSHARP_TEST_NATIVE_MP3_MANIFEST")!);
         var factory = new NAudioWaveStreamFactory();
+        int loops = 0;
         foreach (var entry in manifest.Entries.Values)
         {
             using var sound = new PrecachedSound("native", entry.FilePath, factory.FromFile(entry.FilePath), entry);
             entry.ValidateContent(sound.Stream);
             var range = entry.GetByteRange(sound.Stream);
+            if (entry.Loop == null)
+            {
+                // Long duration-capped fixtures also exercise reservoir wraps.
+                // Their exact decoded length remains checked above; they must
+                // end normally rather than acquiring an invented loop point.
+                using var finite = new SoundStreamHelper(sound, range.Stop, range.Loop);
+                finite.Position = range.Stop;
+                Assert.Equal(0, finite.Read(new byte[1024], 0, 1024));
+                Assert.False(finite.Playing);
+                continue;
+            }
+            loops++;
             Assert.True(range.Loop >= 0);
             using var helper = new SoundStreamHelper(sound, range.Stop, range.Loop);
             helper.Position = range.Stop;
@@ -127,5 +140,6 @@ public sealed class NativeCollectionTests
             Assert.Equal(1024, helper.Read(actual, 0, actual.Length));
             Assert.Equal(expected, actual);
         }
+        Assert.True(loops > 0, "The real MP3 fixture collection must include a native loop.");
     }
 }

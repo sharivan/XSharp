@@ -1,0 +1,47 @@
+{
+  "date": "2026-12-07",
+  "dependency": {
+    "upstreamCommit": "046c7ce422970f8f0f0bc205d6c6341bcb7debf1",
+    "localVersion": "3.0.0-xsharp.1",
+    "license": "MIT"
+  },
+  "before": "Synthetic wrap read stale byte7 instead of frame8; long extracted MP3 failed existing gapless length check",
+  "after": {
+    "audioSuitePassed": 120,
+    "failed": 0,
+    "skipped": 0,
+    "syntheticReservoirCases": 3,
+    "nativeUniqueFilesDecoded": 555
+  },
+  "realMp3Manifest": {
+    "romSha1": "449A00631208FBCC8D58209E66D0D488674B7FB1",
+    "coreSha256": "BCA53F9A6995FFFB642BAE1DB3355D15605104160660049C350095F2B73B0CA2",
+    "encoderSha256": "3256173F3F8BFFD7DF12227C68ADF68025EDB1832273A9530688A7BB1ED8EDEC",
+    "entries": [
+      {
+        "id": 17,
+        "sha256": "DC51F763874DF7B28FADE063C2494A69248CA4A565535D21B8E92BDBF6946D28",
+        "audioFrames": 1954891,
+        "sampleRate": 44100,
+        "loop": {
+          "startFrame": 59901,
+          "endFrameExclusive": 1954891,
+          "introTicks": 194,
+          "periodTicks": 6144,
+          "precisionFrames": 705,
+          "method": "native-sequence-rhythm; timer-grid; first-audible alignment"
+        },
+        "end": "native-sequence-loop"
+      },
+      {
+        "id": 39,
+        "sha256": "4FD7B15E41BCF35DA39338EBB7A08C28F0CF17C4DBAD3BC90F37C363493B9ADA",
+        "audioFrames": 5291257,
+        "sampleRate": 44100,
+        "loop": null,
+        "end": "duration-limit"
+      }
+    ]
+  },
+  "scope": "Exact decoded manifest lengths, finite EOF and PCM cache loop reads; lossy waveform is not bit-identical to lossless source; no acoustic comparison"
+}

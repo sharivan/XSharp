@@ -8,6 +8,6 @@
   <ItemGroup>
     <ProjectReference Include="../XSharp/XSharp.csproj" />
     <PackageReference Include="NAudio" Version="2.2.1" />
-    <PackageReference Include="NLayer" Version="3.0.0" />
+    <ProjectReference Include="../ThirdParty/NLayer/NLayer.csproj" />
   </ItemGroup>
 </Project>

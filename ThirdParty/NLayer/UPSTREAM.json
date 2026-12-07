@@ -1,0 +1,80 @@
+{
+  "repository": "https://github.com/naudio/NLayer",
+  "commit": "046c7ce422970f8f0f0bc205d6c6341bcb7debf1",
+  "packageVersion": "3.0.0",
+  "license": "MIT",
+  "files": [
+    {
+      "path": "LICENSE",
+      "upstreamGitBlobSha1": "6b97289a6cc840defab345bd8794d47ce1691bb8"
+    },
+    {
+      "path": "Decoder/BitReservoir.cs",
+      "upstreamGitBlobSha1": "5d2c8d571aa4e181af5574fc913dfb5b82a475ff"
+    },
+    {
+      "path": "Decoder/FrameBase.cs",
+      "upstreamGitBlobSha1": "c8d00af87c37d711571254f4c2a675d476379d2c"
+    },
+    {
+      "path": "Decoder/Huffman.cs",
+      "upstreamGitBlobSha1": "e472c410906f9077d72e0cb0070edf7deb4e5941"
+    },
+    {
+      "path": "Decoder/ID3Frame.cs",
+      "upstreamGitBlobSha1": "2e3338cbcf768f2c4f7ae0d584275b6d45b521f4"
+    },
+    {
+      "path": "Decoder/LayerDecoderBase.cs",
+      "upstreamGitBlobSha1": "aa5973b4fdd4ee3d913a87d9eeac9d90ed2e5f3b"
+    },
+    {
+      "path": "Decoder/LayerIDecoder.cs",
+      "upstreamGitBlobSha1": "ade8c5befd0dcd0ee5b3b051fcd60cf58c1006ee"
+    },
+    {
+      "path": "Decoder/LayerIIDecoder.cs",
+      "upstreamGitBlobSha1": "046363520653886fd9da8fd2ba765ea8650dfa5a"
+    },
+    {
+      "path": "Decoder/LayerIIDecoderBase.cs",
+      "upstreamGitBlobSha1": "2a2ee69e805917550cf7e94f1ae0403ae89b6f64"
+    },
+    {
+      "path": "Decoder/LayerIIIDecoder.cs",
+      "upstreamGitBlobSha1": "1b0f8a5ba8e1654718310ac9991e116b6d4d5dea"
+    },
+    {
+      "path": "Decoder/MpegFrame.cs",
+      "upstreamGitBlobSha1": "493eb34afa2b6dec6ea0ad6db50054ef31245549"
+    },
+    {
+      "path": "Decoder/MpegStreamReader.cs",
+      "upstreamGitBlobSha1": "11c9a65c7ec1edb3420890fe7cc356ffddd11e20"
+    },
+    {
+      "path": "Decoder/RiffHeaderFrame.cs",
+      "upstreamGitBlobSha1": "13299b89f295aa6502c91d8d7bc5f80f5a971123"
+    },
+    {
+      "path": "Decoder/VBRInfo.cs",
+      "upstreamGitBlobSha1": "d66521cf73355d09c0924aae01ea70bbb0edb178"
+    },
+    {
+      "path": "Enums.cs",
+      "upstreamGitBlobSha1": "14cb46d2dc5dd81c22b8eccf14d20eccb2d08cd4"
+    },
+    {
+      "path": "IMpegFrame.cs",
+      "upstreamGitBlobSha1": "fed4d97848d556cae24c00dec5d66ea089b4c692"
+    },
+    {
+      "path": "MpegFile.cs",
+      "upstreamGitBlobSha1": "fecc700074ec2f653d717828ad49d355b21bc2f9"
+    },
+    {
+      "path": "MpegFrameDecoder.cs",
+      "upstreamGitBlobSha1": "c6c3f584e63a91b2114f2d8733d9c40fb33b71dc"
+    }
+  ]
+}
