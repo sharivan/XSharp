@@ -8,6 +8,7 @@ public sealed record StrictMegaManXPhysicsProfile : MegaManXPhysicsProfile
     public StrictMegaManXPhysicsProfile()
     {
         Name = "x1-strict";
+        CompletePlayerPhysicsBeforeActors = true;
         AllowHeldDashGroundJumps = false;
         MovementInputLatency = 0;
         PrepareGroundJumpImpulse = true;

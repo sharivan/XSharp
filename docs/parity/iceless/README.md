@@ -6,11 +6,13 @@ prefix from52 to73 input results. The subsequent [native walking correction](wal
 advances it to111. The [strict X1 jump correction](ground-jump-fix/README.md)
 extends the exact-motion prefix to122. The [strict X1 wall timing correction](wall-fix/README.md)
 advances it to197. The [strict X1 ceiling correction](ceiling-fix/README.md)
-extends it to229; full-movie parity remains incomplete.
+extends it to229. The [strict X1 heart acquisition correction](heart-fix/README.md)
+extends it to318 and matches HP/RNG throughout; full-movie parity remains incomplete.
 
 **The current XSharp execution does not reproduce this recording exactly.**
-The original reaches and collects Kuwanger's heart; the engine stays on the
-lower platform. This is a measured baseline, not a completed physics repair.
+At the original baseline below, the engine stayed below Kuwanger's heart.
+The linked corrections now reach and collect it, but remaining motion and camera
+differences still prevent a complete parity claim.
 
 The user's `Iceless.bk2` contains418 input frames and begins from a BSNESv115+
 save state in X1 USA Rev1, stage7/checkpoint1. Its SHA256 is

@@ -1,0 +1,94 @@
+{
+  "romSha1": "449A00631208FBCC8D58209E66D0D488674B7FB1",
+  "secondRevisionSha1": "C65216760BA99178100A10D98457CF11496C2097",
+  "normalizedLocalCallsEqualAcrossRevisions": true,
+  "spans": [
+    {
+      "address": "80D22C",
+      "bytes": "22 2E 81 81",
+      "meaning": "Player controller dispatch precedes the small-object pool"
+    },
+    {
+      "address": "80D25A",
+      "bytes": "AE 16 1F F0 05 20 16 D3 80 03 20 F4 D2",
+      "meaning": "Small-object pool selection follows the player controller"
+    },
+    {
+      "address": "81EAD3",
+      "bytes": "AD CF 0B 29 7F F0 0C A5 0B 0C 9C 1F AD 9A 1F C9 20 90 05 A9 04 85 01 6B A9 02 85 03 A9 01 8D 13 1F 8D 14 1F 8D 15 1F 8D 16 1F 8D 17 1F 8D 18 1F 8D B6 0B A9 80 04 00 A9 04 85 26 22 85 9F 84 A9 50 85 27 A9 29 22 CD 88 80 6B",
+      "meaning": "Heart setup: capacity/dead guard, freeze pools, save player state, tick4 and wait80"
+    },
+    {
+      "address": "81EB1D",
+      "bytes": "C6 27 D0 08 A9 04 85 03 A9 02 85 27 6B",
+      "meaning": "Decrement wait80, then enter the two-point recovery phase"
+    },
+    {
+      "address": "81EB2A",
+      "bytes": "AD CF 0B 29 7F F0 2B C6 26 D0 2B A9 04 85 26 AD 9A 1F 1A C9 20 90 06 A9 06 85 03 A9 20 8D 9A 1F EE CF 0B A9 80 0C CF 0B A9 0C 22 CD 88 80 C6 27 D0 04 A9 06 85 03 80 27",
+      "meaning": "Increment capacity and HP every four updates before recovery audio; cap32"
+    },
+    {
+      "address": "81EB62",
+      "bytes": "9C 13 1F 9C 14 1F 9C 15 1F 9C 16 1F 9C 17 1F 9C 18 1F A9 04 85 01 A9 80 14 00 22 AD 9F 84 80 18",
+      "meaning": "Restore dispatchers and saved player state on the following update"
+    },
+    {
+      "address": "849FAD",
+      "bytes": "AD 12 0C 8D AA 0B 9C 16 0C 22 86 90 84 AA BF 00 80 00 DF 00 80 40 F0 03 9C 81 1F 6B",
+      "meaning": "Player state restoration performs an RNG draw before the ROM-mirror check"
+    }
+  ],
+  "secondRevisionSpans": [
+    {
+      "address": "80D216",
+      "bytes": "22 2E 81 81",
+      "meaning": "Player controller dispatch precedes the small-object pool"
+    },
+    {
+      "address": "80D244",
+      "bytes": "AE 16 1F F0 05 20 00 D3 80 03 20 DE D2",
+      "meaning": "Small-object pool selection follows the player controller"
+    },
+    {
+      "address": "81EAE3",
+      "bytes": "AD CF 0B 29 7F F0 0C A5 0B 0C 9C 1F AD 9A 1F C9 20 90 05 A9 04 85 01 6B A9 02 85 03 A9 01 8D 13 1F 8D 14 1F 8D 15 1F 8D 16 1F 8D 17 1F 8D 18 1F 8D B6 0B A9 80 04 00 A9 04 85 26 22 8A 9F 84 A9 50 85 27 A9 29 22 CD 88 80 6B",
+      "meaning": "Heart setup: capacity/dead guard, freeze pools, save player state, tick4 and wait80"
+    },
+    {
+      "address": "81EB2D",
+      "bytes": "C6 27 D0 08 A9 04 85 03 A9 02 85 27 6B",
+      "meaning": "Decrement wait80, then enter the two-point recovery phase"
+    },
+    {
+      "address": "81EB3A",
+      "bytes": "AD CF 0B 29 7F F0 2B C6 26 D0 2B A9 04 85 26 AD 9A 1F 1A C9 20 90 06 A9 06 85 03 A9 20 8D 9A 1F EE CF 0B A9 80 0C CF 0B A9 0C 22 CD 88 80 C6 27 D0 04 A9 06 85 03 80 27",
+      "meaning": "Increment capacity and HP every four updates before recovery audio; cap32"
+    },
+    {
+      "address": "81EB72",
+      "bytes": "9C 13 1F 9C 14 1F 9C 15 1F 9C 16 1F 9C 17 1F 9C 18 1F A9 04 85 01 A9 80 14 00 22 B2 9F 84 80 18",
+      "meaning": "Restore dispatchers and saved player state on the following update"
+    },
+    {
+      "address": "849FB2",
+      "bytes": "AD 12 0C 8D AA 0B 9C 16 0C 22 86 90 84 AA BF 00 80 00 DF 00 80 40 F0 03 9C 81 1F 6B",
+      "meaning": "Player state restoration performs an RNG draw before the ROM-mirror check"
+    }
+  ],
+  "sourceOrdering": "Player moves before small-item contact; ticks at contact+84/+88; cleanup at+89 restores player state after its frozen pass and consumes one RNG draw",
+  "reviewedLongOperandRelocations": [
+    {
+      "span": "81EAD3",
+      "offset": 60,
+      "width": 3,
+      "revisionDelta": 5
+    },
+    {
+      "span": "81EB62",
+      "offset": 27,
+      "width": 3,
+      "revisionDelta": 5
+    }
+  ]
+}

@@ -192,6 +192,7 @@ public sealed partial class LadderGapPhysicsTests
         Assert.True(strict.UseOriginalWallSlideTiming);Assert.True(strict.UseOriginalWallJumpTiming);
         Assert.Equal(13,strict.WallJumpDuration);Assert.False(strict.PauseOnAirTurn);
         Assert.True(strict.DeferWorldCeilingContact);Assert.False(x1.DeferWorldCeilingContact);
+        Assert.True(strict.CompletePlayerPhysicsBeforeActors);Assert.False(x1.CompletePlayerPhysicsBeforeActors);
         Assert.False(x1.UseOriginalWallSlideTiming);Assert.False(x1.UseOriginalWallJumpTiming);
         Assert.Equal(14,x1.WallJumpDuration);Assert.True(x1.PauseOnAirTurn);
         Assert.False(x1.PrepareGroundJumpImpulse);Assert.False(x1.LaunchWalkingJumpImmediately);

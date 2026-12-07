@@ -1,0 +1,18 @@
+{
+  "date": "2026-12-07",
+  "nativeFixtureStates": 92,
+  "newClockTests": 9,
+  "fullSuite": {
+    "passed": 6863,
+    "failed": 0,
+    "skipped": 0
+  },
+  "movieHostBuild": "0 warnings/errors",
+  "sandboxBuild": "0 warnings/errors",
+  "exactHealthInputResults": 418,
+  "exactRngInputResults": 418,
+  "strictOnlyCalibration": true,
+  "nativeOriginalNotRecaptured": true,
+  "engineUsesReferenceCadence": false,
+  "completeNativeStateImported": false
+}

@@ -909,7 +909,7 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
 
     internal void CompleteEntityPostThink(Entity entity)
     {
-        if (!earlyPostThinkEntities.Contains(entity))
+        if (!IsPlayerUpdateHeld(entity) && !earlyPostThinkEntities.Contains(entity))
             entity.PostThink();
     }
 
@@ -2074,8 +2074,9 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
 
         // X2's player creates shots before the $10D8 dispatcher and enemy collision pass in this same update.
         var playerObservers = aliveEntities.Where(CanUpdateGameplayEntity).OfType<IPlayerUpdateObserver>().ToArray();
-        foreach (var observer in playerObservers)
-            observer.BeforePlayerUpdate(Player);
+        if (CanUpdateGameplayEntity(Player))
+            foreach (var observer in playerObservers)
+                observer.BeforePlayerUpdate(Player);
         if (CanUpdateGameplayEntity(Player)) Player.DoFrame();
         if (UpdatePlayerPhysicsBeforeActors && CanUpdateGameplayEntity(Player))
         {
@@ -2131,7 +2132,7 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
 
     protected virtual bool OnFrame()
     {
-        earlyPostThinkEntities.Clear();
+        BeginEntityUpdateFrame();
         demoFramePending = false;
         // Hardware discovery must continue while paused, at movie EOF, or with the console open.
         UpdateControllerConnections(Environment.TickCount64);
@@ -2251,10 +2252,10 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
 
             if (paused || Player != null && Player.Freezed && (!FreezingSprites || freezingSpriteExceptions.Contains(Player)))
             {
-                Player?.PreThink();
+                if (!holdPlayerForCurrentUpdate) Player?.PreThink();
                 Camera?.PreThink();
 
-                Player?.DoFrame();
+                if (!holdPlayerForCurrentUpdate) Player?.DoFrame();
             }
             else
             {
@@ -2269,7 +2270,7 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
                         }
                     }
 
-                    Player?.PreThink();
+                    if (!holdPlayerForCurrentUpdate) Player?.PreThink();
                     Camera?.PreThink();
 
                     AdvanceEntityControllers(spritesFrozen: true);
@@ -2282,7 +2283,7 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
                             entity.PreThink();
                     }
 
-                    Player?.PreThink();
+                    if (!holdPlayerForCurrentUpdate) Player?.PreThink();
                     Camera?.PreThink();
 
                     AdvanceEntityControllers(spritesFrozen: false);
@@ -6104,6 +6105,11 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
 
     internal void StartHeartTankAcquiring()
     {
+        if (PlayerProfile.UseOriginalX1HeartTankTiming)
+        {
+            StartNativeX1HeartTankAcquiring();
+            return;
+        }
         PlayCollectionSound(Players.CollectionAudioAction.HeartTank);
         Freeze(84, () => HeartTankAcquiringStep(2));
     }

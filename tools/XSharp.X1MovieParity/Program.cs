@@ -87,7 +87,7 @@ internal static class Program
             int? firstPosition=null,firstVelocity=null,firstCamera=null,firstRng=null;
             long maxXError=0,maxYError=0;
             using var csv=new StreamWriter(Path.Combine(output,"comparison.csv"));
-            csv.WriteLine("frame,input,original_x,original_y,original_vx,original_vy,xsharp_x,xsharp_y,xsharp_vx,xsharp_vy,dx,dy,dvx,dvy,x_residue,y_residue,vx_residue,vy_residue,original_state,original_substate,xsharp_state,original_camera_x,original_camera_y,xsharp_camera_x,xsharp_camera_y,original_rng,xsharp_rng,original_health,xsharp_health,alive");
+            csv.WriteLine("frame,input,original_x,original_y,original_vx,original_vy,xsharp_x,xsharp_y,xsharp_vx,xsharp_vy,dx,dy,dvx,dvy,x_residue,y_residue,vx_residue,vy_residue,original_state,original_substate,xsharp_state,original_camera_x,original_camera_y,xsharp_camera_x,xsharp_camera_y,original_rng,xsharp_rng,original_health,xsharp_health,alive,freezing,freeze_counter,freeze_duration,health_capacity");
             foreach(var expected in rows)
             {
                 int frame=expected["frame"];
@@ -112,7 +112,7 @@ internal static class Program
                     maxXError=System.Math.Max(maxXError,System.Math.Abs(player.Origin.X.RawValue-((long)expected["x"]<<8)));
                     maxYError=System.Math.Max(maxYError,System.Math.Abs(player.Origin.Y.RawValue-((long)expected["y"]<<8)));
                 }
-                csv.WriteLine(string.Join(',',frame,frame==0?0:(int)movie[frame-1],expected["x"],expected["y"],expected["vx"],expected["vy"],x,y,vx,vy,x-expected["x"],y-expected["y"],vx-expected["vx"],vy-expected["vy"],xr,yr,vxr,vyr,expected["state"],expected["substate"],player.State,expected["camera_x"],expected["camera_y"],(double)engine.Camera.Left,(double)engine.Camera.Top,expected["rng"],engine.RNG.Value,expected["health"]&127,(double)player.Health,player.Alive));
+                csv.WriteLine(string.Join(',',frame,frame==0?0:(int)movie[frame-1],expected["x"],expected["y"],expected["vx"],expected["vy"],x,y,vx,vy,x-expected["x"],y-expected["y"],vx-expected["vx"],vy-expected["vy"],xr,yr,vxr,vyr,expected["state"],expected["substate"],player.State,expected["camera_x"],expected["camera_y"],(double)engine.Camera.Left,(double)engine.Camera.Top,expected["rng"],engine.RNG.Value,expected["health"]&127,(double)player.Health,player.Alive,engine.Freezing,engine.FreezingFrameCounter,engine.FreezingFrames,engine.HealthCapacity));
                 if(frame>0&&(frame%30==0||frame==movie.FrameCount))
                 {
                     using var surface=engine.Device.GetRenderTarget(0);
@@ -124,7 +124,7 @@ internal static class Program
                 firstPositionDifference=firstPosition,firstVelocityDifference=firstVelocity,firstDifference=firstPosition==null?firstVelocity:firstVelocity==null?firstPosition:System.Math.Min(firstPosition.Value,firstVelocity.Value),exactFrames=exactMotion+1,
                 engineBuild=new{coreSha256=Hash(typeof(BaseEngine).Assembly.Location),toolSha256=Hash(Assembly.GetExecutingAssembly().Location)},timingAssistance=new{enabled=nativeCadence,heldUpdates},
                 configuration=new{playerProfile=engine.PlayerProfile.Name,physicsProfile=player.Physics.Name,busterProfile=engine.PlayerBuster.Name,
-                    originalObjectSlots=engine.UseOriginalObjectSlots,player.Physics.UseOriginalLadderTiming,player.Physics.TopLadderClimbMovesBeforeTimer,
+                    originalObjectSlots=engine.UseOriginalObjectSlots,engine.PlayerProfile.UseOriginalX1HeartTankTiming,player.Physics.CompletePlayerPhysicsBeforeActors,player.Physics.UseOriginalLadderTiming,player.Physics.TopLadderClimbMovesBeforeTimer,
                     player.Physics.UseOriginalWallJumpTiming,player.Physics.UseOriginalWallSlideTiming,player.Physics.UseOriginalWalkingStopTiming,
                     player.Physics.UseOriginalWalkingStartTiming,player.Physics.UseOriginalWalkingResumeTiming,
                     player.Physics.PrepareGroundJumpImpulse,player.Physics.LaunchWalkingJumpImmediately,

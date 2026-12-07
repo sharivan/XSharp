@@ -10,7 +10,7 @@ using Xunit;
 
 namespace XSharp.Tests;
 
-public sealed class PlayerWeaponSchedulingTests : IDisposable
+public sealed partial class PlayerWeaponSchedulingTests : IDisposable
 {
     public sealed class Pilot : Player
     {
