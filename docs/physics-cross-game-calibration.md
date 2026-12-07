@@ -1,8 +1,8 @@
-# Cross-game review of original movement nuances
+# Cross-game review of original gameplay nuances
 
 ## Required follow-up
 
-The user requested on2026-12-07 that newly observed X1 movement nuances also be
+The user requested on2026-12-07 that newly observed X1 movement and gameplay nuances also be
 checked against original X2 and X3 code. A behavior must not remain restricted to
 a high-precision game preset merely because X1 supplied the first reference.
 Shared corrections should become ordinary engine behavior when original evidence
@@ -12,6 +12,11 @@ Until that review is complete, the new Iceless walking calibration is isolated i
 `StrictMegaManXPhysicsProfile` (`x1-strict`). General `x1`, the already calibrated
 `x2`, and `x3` preserve their current movement defaults. Physics profiles remain
 separate from optional original CPU/loading/lag compatibility.
+
+This requirement also covers discoveries made after the initial walking review,
+including item acquisition, controller scheduling, RNG side effects and camera
+behavior. A single movie or one game is not sufficient evidence for a global
+change. Keep unverified behavior explicit and provisional in the relevant preset.
 
 ## Review inventory
 
@@ -24,6 +29,7 @@ separate from optional original CPU/loading/lag compatibility.
 | Ground-jump request prepares velocity without displacement; full walking dispatches jump initialization immediately | X1 `$81:95E2`, `$81:8440`, Iceless112..120; X2 already has separate preparation/immediate-walk policies | Confirm X3 and all release/slope/obstruction cases before promoting defaults |
 | Wall-slide initial hold, retained request velocity and kick preparation/active/terminal updates | X1 `$81:883D`, `$81:8745`, `$81:87FC`, Iceless120..142; existing X2 fixtures | Confirm X3 and collision-probe differences before promoting timing defaults |
 | Ceiling probes after both axes, integer-only pushout and next-update ceiling response | X1 `$84:91CE`, `$84:91F5`, `$84:9542`, Iceless197..219; existing X2 policy | Confirm X3 and edge inclusivity before promoting common collision defaults |
+| Heart-tank collection order, acquisition countdown, capacity/HP increments, player resume update and RNG draw during state restoration | X1 source investigation at `$81:EAD3..EB81` and `$84:9FAD`; strict-profile implementation under validation | Verify X2/X3 item handlers and restoration paths independently, including capacity limits and ordering relative to other actors; promote only the confirmed shared parts |
 | Top-ladder alignment, request speed and move-before-timer ordering | X1 ladder source and Iceless frames0..72; separate X2 calibration | Preserve actual game differences; specifically check X3 before changing common ordering |
 
 Prefer existing retained ROM/source/capture evidence. Obtain live emulator traces
