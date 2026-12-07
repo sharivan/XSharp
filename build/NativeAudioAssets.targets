@@ -10,7 +10,9 @@
   </PropertyGroup>
   <ItemGroup Condition="'$(DesignTimeBuild)' != 'true'">
     <_XSharpNativeAudioSupportedGame Include="X1;X2;X3" />
-    <_XSharpNativeAudioSelectedGame Include="$(XSharpNativeAudioGames)" />
+    <!-- Command-line MSBuild properties escape list delimiters as %3B. Expand
+         those delimiters before item splitting, otherwise X1;X3 is one invalid game. -->
+    <_XSharpNativeAudioSelectedGame Include="$([MSBuild]::Unescape('$(XSharpNativeAudioGames)'))" />
     <_XSharpNativeAudioExcludedGame Include="@(_XSharpNativeAudioSupportedGame)" Exclude="@(_XSharpNativeAudioSelectedGame)" />
     <_XSharpNativeAudioInvalidGame Include="@(_XSharpNativeAudioSelectedGame)" Exclude="@(_XSharpNativeAudioSupportedGame)" />
     <_XSharpNativeAudioAsset Include="$(_XSharpNativeAudioSourceRoot)**/*"
