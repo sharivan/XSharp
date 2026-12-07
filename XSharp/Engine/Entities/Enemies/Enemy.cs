@@ -4,6 +4,7 @@ using System.Reflection;
 using XSharp.Engine.Content;
 using XSharp.Engine.Entities.Weapons;
 using XSharp.Engine.Graphics;
+using XSharp.Engine.Players;
 using XSharp.Engine.Sound;
 using XSharp.Graphics;
 using XSharp.Math.Fixed;
@@ -383,6 +384,10 @@ public abstract class Enemy : Sprite
     // X1 damage-table selector 3, used by the reviewed ordinary enemies.
     protected virtual bool UseX1StandardBusterDamage => false;
 
+    /// <summary>Use the native common receiver row for reviewed X1 actors.
+    /// Other-game/custom attacks retain their own damage contract.</summary>
+    protected virtual bool UsesX1CommonResistance => false;
+
     protected virtual FixedSingle LegacyHealthScale => UseX1StandardBusterDamage ? 0.5 : 1;
 
     protected virtual FixedSingle LegacyContactDamage => ContactDamage;
@@ -395,6 +400,10 @@ public abstract class Enemy : Sprite
 
     protected virtual FixedSingle GetWeaponDamage(Sprite attacker, FixedSingle damage)
     {
+        if (damage > 0 && UsesX1CommonResistance && attacker is INativeWeaponAttack
+            { UsesOriginalWeaponDamage: true, WeaponGame: OriginalGame.X1, NativeWeaponIndex: < 30 } attack)
+            return X1EnemyDamageData.Common[attack.NativeWeaponIndex];
+
         if (!UseX1StandardBusterDamage || damage <= 0)
             return damage;
 

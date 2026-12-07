@@ -1,0 +1,30 @@
+{
+  "date": "2026-12-07",
+  "source": "penguin-damage-source.json",
+  "sourceScript": "tools/parity/extract_x1_penguin_damage.py",
+  "focusedCases": 108,
+  "fullSuite": {
+    "passed": 6820,
+    "skipped": 18,
+    "failed": 0
+  },
+  "sourceRomTestsEnabled": true,
+  "host": {
+    "strictX1Demo": true,
+    "updates": 2588,
+    "snapshots": 4,
+    "muted": true,
+    "noLateAssets": true,
+    "noRomAtRuntime": true
+  },
+  "builds": {
+    "LevelSmoke": "0 warnings/errors",
+    "LevelSandbox": "0 warnings/errors"
+  },
+  "scope": "Native X1 common receiver damage and Spiky shell damage/HP transitions; no new original runtime combat trace",
+  "remaining": [
+    "Snowball HP and growth-dependent contact controller audit",
+    "Other placed receiver exceptions",
+    "Configurable charge preservation on weapon change"
+  ]
+}

@@ -44,7 +44,58 @@ public class X1EnemyCombatTests
 
     public static IEnumerable<object[]> BusterCases => Initializers.SelectMany(initializer =>
         new[] { ("lemon", 2, 1), ("dash", 4, 2), ("semi", 4, 2), ("charged", 6, 4) }
-            .Select(shot => new object[] { initializer[0], shot.Item1, shot.Item2, (int) initializer[4] == 3 ? shot.Item3 : shot.Item2 }));
+            .Select(shot => new object[] { initializer[0], shot.Item1, shot.Item2,
+                (int) initializer[4] == 3 ? shot.Item3 : shot.Item1 == "charged" ? 5 : shot.Item2 }));
+
+    public static IEnumerable<object[]> CommonReceivers =>
+        new[]{typeof(DigLabour),typeof(Tombot),typeof(SnowShooter),typeof(XSharp.Engine.Entities.Enemies.RayBit.RayBit)}
+        .SelectMany(type=>new[]{("lemon",2),("dash",4),("semi",4),("charged",5)}
+            .Select(shot=>new object[]{type,shot.Item1,shot.Item2}));
+
+    [Theory]
+    [MemberData(nameof(CommonReceivers))]
+    public void CommonReceiversResolveTheIncomingX1ColumnAndPreserveCustomDamage(Type type,string shot,int expected)
+    {
+        var enemy=(Enemy)Activator.CreateInstance(type)!;
+        Assert.Equal((FixedSingle)expected,TakeDamage(enemy,Shot(shot),1).damage);
+        Assert.Equal((FixedSingle)7,TakeDamage(enemy,new OtherWeapon(),7).damage);
+        Assert.Equal(FixedSingle.ZERO,TakeDamage(enemy,Shot(shot),0).damage);
+    }
+
+    private sealed class SpikyDamageProbe : Spiky
+    {
+        public SpikyDamageProbe()
+        {
+            SetupStateArray<SpikyState>();
+            State=SpikyState.WHEELING;
+        }
+        public void NotifyDamage()=>base.OnDamaged(null,1);
+    }
+
+    [Theory]
+    [InlineData("lemon",1)]
+    [InlineData("semi",2)]
+    [InlineData("charged",4)]
+    public void SpikyDepletesItsTwoHpShellBeforeEnteringTheOneHpBareWheel(string shot,int damage)
+    {
+        Assert.Equal(2,Spiky.HEALTH);
+        var enemy=new SpikyDamageProbe{Health=Spiky.HEALTH};
+        var weapon=Shot(shot);weapon.Damage=damage;
+        typeof(Entity).GetProperty(nameof(Entity.Alive))!.SetValue(enemy,true);
+        typeof(Entity).GetProperty(nameof(Entity.Alive))!.SetValue(weapon,true);
+        weapon.Hit(enemy);
+        if(damage==1)
+        {
+            Assert.Equal(1,enemy.Health.Floor());
+            Assert.Equal(SpikyState.WHEELING,enemy.State);
+            weapon.Hit(enemy);
+        }
+        Assert.True(enemy.Alive);
+        Assert.Equal(1,enemy.Health.Floor());
+        Assert.Equal(SpikyState.SKIDDING,enemy.State);
+        enemy.Health=0;enemy.NotifyDamage();
+        Assert.Equal(FixedSingle.ZERO,enemy.Health); // No second shell/reset for the bare wheel.
+    }
 
     private sealed class QuietLemon : BusterLemon
     {

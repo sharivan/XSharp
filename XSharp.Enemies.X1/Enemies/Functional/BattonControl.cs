@@ -15,7 +15,7 @@ public abstract class BattonControl : OriginalAnimatedEnemy
     // at $87:A132. $86:EF39 resolves that row to $86:EF7D. The closed M-501
     // keeps its invulnerability; do not compensate by changing every buster.
     internal static ReadOnlySpan<byte> NativeDamageTable =>
-        [2, 4, 6, 5, 32, 8, 4, 2, 8, 8, 1, 1, 6, 6, 4, 4, 8, 0, 6, 1, 1, 3, 10, 8, 4, 5, 10, 127, 16, 1];
+        XSharp.Engine.Players.X1EnemyDamageData.Common;
 
     protected override FixedSingle GetWeaponDamage(Sprite attacker, FixedSingle damage)
     {

@@ -15,6 +15,7 @@ public enum RayBitState
 
 public class RayBit : Enemy, IFSMEntity<RayBitState>
 {
+    protected override bool UsesX1CommonResistance => true; // X1 USA87:D65F.
     #region StaticFields
     public static readonly Color[] RAYBIT_PALETTE =
     [

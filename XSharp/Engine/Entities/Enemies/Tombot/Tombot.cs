@@ -15,6 +15,7 @@ public enum TombotState
 
 public class Tombot : Enemy, IFSMEntity<TombotState>
 {
+    protected override bool UsesX1CommonResistance => true; // X1 USA83:E4AA.
     #region StaticFields
     public static readonly Color[] PALETTE =
     [

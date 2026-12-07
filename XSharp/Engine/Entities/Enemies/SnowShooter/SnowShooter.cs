@@ -13,6 +13,7 @@ public enum SnowShooterState
 
 public class SnowShooter : Enemy, IFSMEntity<SnowShooterState>
 {
+    protected override bool UsesX1CommonResistance => true; // X1 USA87:DF11.
     #region StaticFields
     public static readonly Color[] PALETTE =
     [

@@ -1,5 +1,38 @@
 # X1 enemy combat audit
 
+## 2026-12-07 Penguin receiver correction
+
+The earlier selector1 tests accidentally treated the legacy outgoing constants
+as the native receiver row. The complete common row at86:EF7D instead supplies
+lemon2, dash lemon4, semi4, ordinary charged5 and upgraded wave6. Ray Bit,
+Snow Shooter, Dig Labour and Tombot now opt into that row for native X1 attacks.
+Custom/unidentified attacks and other games retain their configured damage.
+The modular X1 Battons already used this row; they now share the same extracted
+constant data. The legacy X2 Batton controller is unchanged.
+
+Spiky's initializer82:9C75 supplies HP2 rather than the previous HP5. Its
+82:9BE1..9C18 contact branch keeps the carapace on nonlethal hits and changes a
+depleted shell into a one-HP bare wheel. `OnDamaged` now restores that one HP
+before the engine's final death check. The existing movement/animation/timer
+controller is retained; this is a combat correction, not a full movement-parity
+claim. Tests exercise ordinary, semi and charged hits through `Weapon.Hit`,
+including two ordinary hits to strip the shell and no second HP reset after it.
+
+Regenerate and verify the shared row and source receipt with:
+
+```powershell
+python tools/parity/extract_x1_penguin_damage.py --rom XSharp/Assets/ROMs/ShittyDash.mmx
+python tools/parity/extract_x1_penguin_damage.py --rom XSharp/Assets/ROMs/ShittyDash.mmx --check
+```
+
+The receipt is `docs/enemies/native/penguin-damage-source.json`. This pass uses
+the pinned ROM bytes, not a new original-game live trace. Existing versioned
+states retain already-saved actor HP; start a fresh level for corrected spawn HP.
+Snowball's HP/growth-dependent contact values and the remaining placed receiver
+exceptions still require their own complete controller audit.
+
+## Earlier combat audit
+
 The reviewed combat values come from the headerless Mega Man X USA ROM with SHA-1 `449A00631208FBCC8D58209E66D0D488674B7FB1`. ROM offsets below are file offsets for this revision. The local bank disassembly was checked against the ROM bytes. The FredYeye disassembly used for navigation targets Rockman X Japan and has different addresses.
 
 | Enemy | HP | Contact damage | Damage table selector | HP write offset |

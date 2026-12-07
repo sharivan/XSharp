@@ -39,7 +39,7 @@ public class Spiky : Enemy, IFSMEntity<SpikyState>
     public static readonly FixedSingle TURNING_SPEED_Y = 1344 / 256.0;
     public static readonly FixedSingle TURNING_GRAVITY = 192 / 256.0;
     public static readonly FixedSingle SKIDDING_DECELERATION = 5 / 256.0;
-    public const int HEALTH = 5;
+    public const int HEALTH = 2; // X1 USA82:9C75; the shell has its own two-HP budget.
     public static readonly FixedSingle CONTACT_DAMAGE = 2;
     public static readonly Box HITBOX = ((0, 0), (-12, -13), (12, 13));
     public static readonly Box SKIDDING_HITBOX = ((0, 9), (-13, -11), (13, 11));
@@ -181,7 +181,12 @@ public class Spiky : Enemy, IFSMEntity<SpikyState>
     {
         base.OnDamaged(attacker, damage);
 
-        if (Health == 1)
+        // 82:9BE1..9C18: only a depleted shell switches to the bare wheel.
+        // Restore its one HP before Sprite.ApplyHurt's final death check.
+        if (Health == 0 && State != SpikyState.SKIDDING)
+        {
+            Health = 1;
             State = SpikyState.SKIDDING;
+        }
     }
 }

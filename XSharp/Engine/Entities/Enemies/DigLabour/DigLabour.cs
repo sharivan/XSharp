@@ -15,6 +15,7 @@ public enum DigLabourState
 
 public class DigLabour : Enemy, IFSMEntity<DigLabourState>
 {
+    protected override bool UsesX1CommonResistance => true; // X1 USA83:CE7B.
     #region StaticFields
     public static readonly Color[] PALETTE =
     [

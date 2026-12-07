@@ -1,0 +1,73 @@
+{
+  "romSha1": "449A00631208FBCC8D58209E66D0D488674B7FB1",
+  "spans": [
+    {
+      "address": "829C75",
+      "bytes": "A9 02 85 27 A9 03 85 28",
+      "meaning": "Spiky initializes HP2 and resistance row3"
+    },
+    {
+      "address": "87D65B",
+      "bytes": "A9 04 85 27 A9 01 85 28",
+      "meaning": "Ray Bit initializes HP4 and resistance row1"
+    },
+    {
+      "address": "87DF0D",
+      "bytes": "A9 08 85 27 A9 01 85 28",
+      "meaning": "Snow Shooter initializes HP8 and resistance row1"
+    },
+    {
+      "address": "83CE77",
+      "bytes": "A9 08 85 27 A9 01 85 28",
+      "meaning": "Dig Labour initializes HP8 and resistance row1"
+    },
+    {
+      "address": "83E4A6",
+      "bytes": "A9 01 85 27 A9 01 85 28",
+      "meaning": "Tombot initializes HP1 and resistance row1"
+    },
+    {
+      "address": "829BE1",
+      "bytes": "A5 27 29 7F D0 33 A5 01 C9 04 F0 04 A9 01 85 27 A5 27 C9 80 D0 06 A9 01 85 34 E6 3B C2 20 A9 35 CA 85 20 E2 20 A5 01 C9 04 F0 08 64 02 A9 02 22 07 8F 84 A9 04 85 01 80 20",
+      "meaning": "Depleted Spiky shell retains one HP and switches to routine4"
+    },
+    {
+      "address": "87A13C",
+      "bytes": "A9 02 85 27",
+      "meaning": "Batton initializes HP2"
+    },
+    {
+      "address": "87A132",
+      "bytes": "A9 01 85 28",
+      "meaning": "Batton Bone selects row1 at initialization"
+    },
+    {
+      "address": "87A1D4",
+      "bytes": "A9 01 85 28",
+      "meaning": "Both Battons select row1 in flight"
+    },
+    {
+      "address": "86EF39",
+      "bytes": "46 00",
+      "meaning": "Row1 offset is0046 relative to86EF37"
+    },
+    {
+      "address": "86EF7D",
+      "bytes": "02 04 06 05 20 08 04 02 08 08 01 01 06 06 04 04 08 00 06 01 01 03 0A 08 04 05 0A 7F 10 01",
+      "meaning": "Complete common receiver row1"
+    },
+    {
+      "address": "86EFD7",
+      "bytes": "01 02 04 04 20 04 02 03 02 04 01 01 02 02 02 04 03 00 04 01 04 06 06 08 04 05 0A 7F 10 01",
+      "meaning": "Spiky receiver row3"
+    }
+  ],
+  "busterColumns": {
+    "lemon": 0,
+    "dash": 6,
+    "semi": 1,
+    "charged": 3,
+    "upgradedWave": 2
+  },
+  "diagnosis": "Spiky had HP5 instead of2 and stripped its shell after a nonlethal hit rather than a depleted shell. Ray Bit/Snow Shooter/Dig Labour/Tombot ignored native common row1. The modular X1 Battons already used the correct row; the legacy X2 Batton is unchanged."
+}
