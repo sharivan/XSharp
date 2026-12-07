@@ -23,6 +23,7 @@ public class PlayerPhysicsTests
     [InlineData(" Legacy ", "legacy")]
     [InlineData(" Common ", "common")]
     [InlineData("X1", "x1")]
+    [InlineData("X1-Strict", "x1-strict")]
     [InlineData(" x2 ", "x2")]
     [InlineData("x3", "x3")]
     public void NamesResolveToCanonicalPresets(string? input, string expected)
@@ -113,16 +114,17 @@ public class PlayerPhysicsTests
     }
 
     [Theory]
-    [InlineData("legacy", false)]
-    [InlineData("x1", false)]
-    [InlineData("x2", true)]
-    [InlineData("x3", false)]
-    public void OriginalGroundTransitionTimingIsEnabledOnlyInTheX2Preset(string name, bool enabled)
+    [InlineData("legacy", false, false)]
+    [InlineData("x1", false, false)]
+    [InlineData("x1-strict", true, false)]
+    [InlineData("x2", true, true)]
+    [InlineData("x3", false, false)]
+    public void PresetsSelectOnlyTheirReviewedWalkingAndLandingPolicies(string name, bool walking, bool landing)
     {
         var profile = PlayerPhysicsProfile.FromName(name);
-        Assert.Equal(enabled, profile.UseOriginalWalkingStopTiming);
-        Assert.Equal(enabled, profile.UseOriginalLandingTiming);
-        Assert.Equal(enabled ? 6 : 0, profile.WallSlideFloorSnapDistance);
+        Assert.Equal(walking, profile.UseOriginalWalkingStopTiming);
+        Assert.Equal(landing, profile.UseOriginalLandingTiming);
+        Assert.Equal(landing ? 6 : 0, profile.WallSlideFloorSnapDistance);
     }
 
     [Theory]
@@ -161,9 +163,10 @@ public class PlayerPhysicsTests
     }
 
     [Fact]
-    public void PresetsExposeExistingX1AndX2X3CollisionAndWalkingConventions()
+    public void PresetsExposeReviewedPrewalkTransitionAndGameCollisionWidths()
     {
         Assert.False(PlayerPhysicsProfile.MegaManX.PauseAfterWalkingAnimation);
+        Assert.True(PlayerPhysicsProfile.MegaManXStrict.PauseAfterWalkingAnimation);
         Assert.True(PlayerPhysicsProfile.MegaManX2.PauseAfterWalkingAnimation);
         Assert.True(PlayerPhysicsProfile.MegaManX3.PauseAfterWalkingAnimation);
         Assert.Equal(14, (int) PlayerPhysicsProfile.MegaManX.CollisionBox.Width);

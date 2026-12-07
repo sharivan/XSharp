@@ -1,0 +1,70 @@
+{
+  "romSha1": "449A00631208FBCC8D58209E66D0D488674B7FB1",
+  "secondRevisionSha1": "C65216760BA99178100A10D98457CF11496C2097",
+  "normalizedLocalCallsEqualAcrossRevisions": true,
+  "spans": [
+    {
+      "address": "8182F2",
+      "bytes": "A9 02 85 03 C2 20 A9 78 01 85 5C A9 52 A5 85 20 A9 97 A5 85 31 20 2A 99 E2 20 20 88 95 A9 00 18 65 6F 18 65 73 22 07 8F 84",
+      "meaning": "Idle initializes standing speed/pointers before its control checks"
+    },
+    {
+      "address": "81831B",
+      "bytes": "20 45 9E A5 5E 89 04 D0 03 4C 58 96 A5 59 D0 06 A5 3B 89 40 F0 08 A9 00 18 65 73 20 2B 94 A5 3B 89 80 F0 09 22 58 99 84 B0 03 4C E2 95 A5 4F F0 02 C6 4F 20 76 95 F0 15 22 AF 99 84 B0 0F A9 02 85 02 64 03 A5 4F F0 05 A9 04 85 02 60 A5 37 89 04 F0 10 64 29 A9 18 85 2A 20 70 9D C9 13 D0 03 4C F7 96 A5 37 89 08 F0 0C 20 B1 9F D0 07 A9 2A 85 4E 4C E5 96 A9 22 18 65 73 4C 60 95",
+      "meaning": "Idle reads held direction, requests02/00 without moving, and uses4F only for a quick restart"
+    },
+    {
+      "address": "8183A1",
+      "bytes": "A9 02 85 03 20 2A 99 A9 05 85 4E A9 1C 18 65 6F 22 07 8F 84 A5 59 D0 06 A5 3B 89 40 F0 05 A9 1C 20 2B 94 A5 3B 89 80 F0 09 22 58 99 84 B0 03 4C E2 95 A5 37 29 03 24 5E F0 03 4C CC 95 A5 5E 89 04 D0 03 4C 58 96 20 76 95 D0 03 4C CC 95 C6 4E D0 07 A9 04 85 02 64 03 60 22 3E 82 82 A9 3E 4C 60 95",
+      "meaning": "Pre-walk initializes timer5; four0100 steps precede the stationary full-walk request"
+    },
+    {
+      "address": "81840C",
+      "bytes": "A9 02 85 03 C2 20 A9 78 01 85 5C E2 20 20 2A 99 A9 09 18 65 6F 22 07 8F 84 A5 59 D0 06 A5 3B 89 40 F0 05 A9 09 20 A8 93 A5 3B 89 80 F0 0C 22 58 99 84 B0 06 20 E2 95 4C 81 84 A5 37 29 03 24 5E F0 05 64 4F 4C CC 95 A5 5E 89 04 D0 03 4C 58 96 20 76 95 D0 07 A9 0A 85 4F 4C CC 95 20 60 99 22 3E 82 82 A5 7E 89 08 F0 06 AD 9C 0B 4A 90 05 A9 2B 4C 36 95 60",
+      "meaning": "Full walking selects0178; release/blocked/support checks precede motion"
+    },
+    {
+      "address": "819576",
+      "bytes": "A5 37 89 02 F0 03 64 69 60 89 01 F0 04 A9 40 85 69 60",
+      "meaning": "Held Left clears facing69; Right sets40; no generic extra stationary turn"
+    },
+    {
+      "address": "8195CC",
+      "bytes": "E2 30 64 55 64 2F 64 02 64 03 60 E2 30 64 55 A9 04 85 02 64 03 60",
+      "meaning": "Idle request clears state/substate; full-walk release supplies counter10 before calling it"
+    }
+  ],
+  "secondRevisionSpans": [
+    {
+      "address": "8182F7",
+      "bytes": "A9 02 85 03 C2 20 A9 78 01 85 5C A9 52 A5 85 20 A9 97 A5 85 31 20 34 99 E2 20 20 92 95 A9 00 18 65 6F 18 65 73 22 07 8F 84",
+      "meaning": "Idle initializes standing speed/pointers before its control checks"
+    },
+    {
+      "address": "818320",
+      "bytes": "20 4F 9E A5 5E 89 04 D0 03 4C 62 96 A5 59 D0 06 A5 3B 89 40 F0 08 A9 00 18 65 73 20 35 94 A5 3B 89 80 F0 09 22 58 99 84 B0 03 4C EC 95 A5 4F F0 02 C6 4F 20 80 95 F0 15 22 AF 99 84 B0 0F A9 02 85 02 64 03 A5 4F F0 05 A9 04 85 02 60 A5 37 89 04 F0 10 64 29 A9 18 85 2A 20 7A 9D C9 13 D0 03 4C 01 97 A5 37 89 08 F0 0C 20 BB 9F D0 07 A9 2A 85 4E 4C EF 96 A9 22 18 65 73 4C 6A 95",
+      "meaning": "Idle reads held direction, requests02/00 without moving, and uses4F only for a quick restart"
+    },
+    {
+      "address": "8183A6",
+      "bytes": "A9 02 85 03 20 34 99 A9 05 85 4E A9 1C 18 65 6F 22 07 8F 84 A5 59 D0 06 A5 3B 89 40 F0 05 A9 1C 20 35 94 A5 3B 89 80 F0 09 22 58 99 84 B0 03 4C EC 95 A5 37 29 03 24 5E F0 03 4C D6 95 A5 5E 89 04 D0 03 4C 62 96 20 80 95 D0 03 4C D6 95 C6 4E D0 07 A9 04 85 02 64 03 60 22 3E 82 82 A9 3E 4C 6A 95",
+      "meaning": "Pre-walk initializes timer5; four0100 steps precede the stationary full-walk request"
+    },
+    {
+      "address": "818411",
+      "bytes": "A9 02 85 03 C2 20 A9 78 01 85 5C E2 20 20 34 99 A9 09 18 65 6F 22 07 8F 84 A5 59 D0 06 A5 3B 89 40 F0 05 A9 09 20 B2 93 A5 3B 89 80 F0 0C 22 58 99 84 B0 06 20 EC 95 4C 86 84 A5 37 29 03 24 5E F0 05 64 4F 4C D6 95 A5 5E 89 04 D0 03 4C 62 96 20 80 95 D0 07 A9 0A 85 4F 4C D6 95 20 6A 99 22 3E 82 82 A5 7E 89 08 F0 06 AD 9C 0B 4A 90 05 A9 2B 4C 40 95 60",
+      "meaning": "Full walking selects0178; release/blocked/support checks precede motion"
+    },
+    {
+      "address": "819580",
+      "bytes": "A5 37 89 02 F0 03 64 69 60 89 01 F0 04 A9 40 85 69 60",
+      "meaning": "Held Left clears facing69; Right sets40; no generic extra stationary turn"
+    },
+    {
+      "address": "8195D6",
+      "bytes": "E2 30 64 55 64 2F 64 02 64 03 60 E2 30 64 55 A9 04 85 02 64 03 60",
+      "meaning": "Idle request clears state/substate; full-walk release supplies counter10 before calling it"
+    }
+  ],
+  "sourceOrdering": "Current held direction requests pre-walk without motion; initializer starts timer5; zero timer requests full walk without motion while retaining VX; following update initializes0178"
+}

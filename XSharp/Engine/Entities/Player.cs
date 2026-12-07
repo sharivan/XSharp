@@ -996,7 +996,9 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
             Velocity = Vector.NULL_VECTOR;
 
         SetState(PlayerState.STAND, direction, startAnimationIndex);
-        if (Physics.DeferFlatFloorContact || Physics.DeferTopLadderContact)
+        // Native idle already confirms support, including the stationary ladder
+        // exit. Its first walking step must not dispatch a second landing.
+        if (Physics.DeferFlatFloorContact || Physics.DeferTopLadderContact || Physics.UseOriginalWalkingStartTiming)
             WasLanded = base.Landed;
     }
 
@@ -1621,6 +1623,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
             return;
         }
         bool originalIdleLadderControl = Standing;
+        bool originalIdleWalkingRequest = Physics.UseOriginalWalkingStartTiming && Standing && Landed;
         bool delayWalkingRequestAfterTurn = !Engine.Paused && idleWallTurnPending;
         if (!Engine.Paused)
             idleWallTurnPending = false;
@@ -1832,7 +1835,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
                                         : frameCounter - lastMovingFrame > Physics.WalkingSpeedPreservationFrames)
                                         ? Physics.PreWalkingSpeed : Physics.WalkingSpeed;
                                     TryMoveLeft(mirrored);
-                                    if (delayWalkingRequestAfterTurn && Walking)
+                                    if ((delayWalkingRequestAfterTurn || originalIdleWalkingRequest) && Walking)
                                     {
                                         Velocity = Vector.NULL_VECTOR;
                                         initializeWalkingAfterTransition = true;
@@ -1885,7 +1888,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
                                         : frameCounter - lastMovingFrame > Physics.WalkingSpeedPreservationFrames)
                                         ? Physics.PreWalkingSpeed : Physics.WalkingSpeed;
                                     TryMoveRight(mirrored);
-                                    if (delayWalkingRequestAfterTurn && Walking)
+                                    if ((delayWalkingRequestAfterTurn || originalIdleWalkingRequest) && Walking)
                                     {
                                         Velocity = Vector.NULL_VECTOR;
                                         initializeWalkingAfterTransition = true;

@@ -1,0 +1,70 @@
+{
+  "schema": "xsharp-player-motion-audit-v1",
+  "movie": "Iceless.bk2",
+  "movie_sha256": "690C286E9D5C13BA36126C255EDEA7D624F21DA3D5D95ECB71FC28FD42DF753F",
+  "rom_sha1": "C65216760BA99178100A10D98457CF11496C2097",
+  "engine_build": {
+    "coreSha256": "38CC9AAEE29A248C57261228F00A21FFA08E633AD6726538BF0EEDC537322EE4",
+    "toolSha256": "3CBC7631AD21DC1C1BF92D5694D861B6583F9DF51977DA9F79C2BD9A6F86FD90"
+  },
+  "input_results": 418,
+  "compared_states": 419,
+  "reference_cadence_assistance": false,
+  "method": "Exact X/Y and VX/VY equality, including all four extra engine fractional-byte residues. Native units are 1/256 pixel; VY is normalized positive upward. Frame zero is checked but excluded from percentages. Velocity coincidences after a positional divergence do not repair the trajectory.",
+  "original_frames_sha256": "6F6FFC5BE5199595CE470C923AD24FF382AACC61F2EBD8C598FFA8F845BF558C",
+  "original_metadata_sha256": "14954E8E7C7E10E5D2FE4E8C692CCECC17D06F0E728CCCF40E43EDEF95F1773E",
+  "comparison_csv_sha256": "B5A0E623C56DFC6A9C1D639D46EA48CBFC5B87BD45494032C816CF2947297439",
+  "comparison_report_sha256": "EBC91188E72E3BC351C2CCB617F83F5DA3899541BB69FD3215E269AF3E160AF1",
+  "metrics": {
+    "position": {
+      "exact_input_results": 111,
+      "percentage": 26.555023923444978,
+      "first_difference": 112,
+      "every_state_equal": false
+    },
+    "velocity": {
+      "exact_input_results": 241,
+      "percentage": 57.655502392344495,
+      "first_difference": 112,
+      "every_state_equal": false
+    },
+    "joint": {
+      "exact_input_results": 111,
+      "percentage": 26.555023923444978,
+      "first_difference": 112,
+      "every_state_equal": false
+    }
+  },
+  "first_difference_observation": {
+    "frame": "112",
+    "input": "97",
+    "original_x": "411257",
+    "original_y": "278526",
+    "original_vx": "0",
+    "original_vy": "1363",
+    "xsharp_x": "410372",
+    "xsharp_y": "278526",
+    "xsharp_vx": "-885",
+    "xsharp_vy": "0",
+    "dx": "-885",
+    "dy": "0",
+    "dvx": "-885",
+    "dvy": "-1363",
+    "x_residue": "0",
+    "y_residue": "0",
+    "vx_residue": "0",
+    "vy_residue": "0",
+    "original_state": "6",
+    "original_substate": "0",
+    "xsharp_state": "DASH",
+    "original_camera_x": "1478",
+    "original_camera_y": "991",
+    "xsharp_camera_x": "1536",
+    "xsharp_camera_y": "959",
+    "original_rng": "49969",
+    "xsharp_rng": "49969",
+    "original_health": "11",
+    "xsharp_health": "11",
+    "alive": "True"
+  }
+}

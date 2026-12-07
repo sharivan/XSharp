@@ -19,7 +19,7 @@ public sealed class PlayerProfileTests
         profile.Validate();
         Assert.IsType(type, profile);
         Assert.Equal(game, profile.SourceGame);
-        Assert.Equal(name == "x1-strict" ? "x1" : name, profile.Physics.Name);
+        Assert.Equal(name, profile.Physics.Name);
         Assert.Equal(game, profile.Buster.SourceGame);
         Assert.Equal(game, profile.Audio.SourceGame);
         var engine = new Mock<BaseEngine>().Object;

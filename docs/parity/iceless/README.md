@@ -2,7 +2,8 @@
 
 The table below preserves the original baseline. The subsequent
 [source-backed X1 ladder repair](ladder-fix/README.md) advances the exact-motion
-prefix from52 to73 input results; full-movie parity remains incomplete.
+prefix from52 to73 input results. The subsequent [native walking correction](walking-fix/README.md)
+advances it to111; full-movie parity remains incomplete.
 
 **The current XSharp execution does not reproduce this recording exactly.**
 The original reaches and collects Kuwanger's heart; the engine stays on the

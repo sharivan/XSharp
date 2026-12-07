@@ -23,22 +23,22 @@ def load(path):
     return data,sha
 
 
-def extract(path,revision=None):
+def extract(path,revision=None,spans=SPANS,revision_offsets=None,local_target_offsets=(10,)):
     data,sha=load(path)
     def read(a,n,b=data):
         o=((a>>16)&127)*32768+(a&32767)
         return b[o:o+n]
-    rows=[dict(address=f'{a:06X}',bytes=read(a,n).hex(' ').upper(),meaning=m)for a,n,m in SPANS]
+    rows=[dict(address=f'{a:06X}',bytes=read(a,n).hex(' ').upper(),meaning=m)for a,n,m in spans]
     other=None;otherRows=[]
     if revision:
         b,other=load(revision)
-        for a,n,meaning in SPANS:
-            # USA Rev1 inserts ten bytes earlier in bank81. Its local JSR/JMP
-            # targets relocate too; comparing the same raw address is invalid.
-            delta=10 if a>>16==0x81 else 0
+        for a,n,meaning in spans:
+            # USA Rev1 bank81 relocation depends on the reviewed source region.
+            # Local JSR/JMP operands relocate too; raw-address comparison is invalid.
+            delta=revision_offsets.get(a,0) if revision_offsets is not None else 10 if a>>16==0x81 else 0
             raw=read(a+delta,n,b);normalized=bytearray(raw);original=read(a,n)
             for i in range(1,n-1):
-                if original[i-1] in (0x20,0x4C) and int.from_bytes(raw[i:i+2],'little')==int.from_bytes(original[i:i+2],'little')+delta:
+                if original[i-1] in (0x20,0x4C) and int.from_bytes(raw[i:i+2],'little')-int.from_bytes(original[i:i+2],'little') in local_target_offsets:
                     normalized[i:i+2]=original[i:i+2]
             if normalized!=original:raise ValueError(f'Unreviewed revision change at{a:06X}')
             otherRows.append(dict(address=f'{a+delta:06X}',bytes=raw.hex(' ').upper(),meaning=meaning))
@@ -46,7 +46,7 @@ def extract(path,revision=None):
                 sourceOrdering='Request retains selected VY without motion; initialization aligns and moves; zero timer still moves before VY is cleared; animation restarts the following update')
 
 
-def fixture():
+def fixture(last_frame=72):
     root=ROOT/'docs/parity/iceless'
     native=list(csv.DictReader((root/'native/frames.csv').open()))
     inputs={int(r['frame']):int(r['input'])for r in csv.DictReader((root/'comparison.csv').open())}
@@ -64,9 +64,9 @@ def fixture():
             collision=maps[block['maps'][y%32//16][x%32//16]]['collision']
             if collision:cells.append([x-1536,y-768,collision])
     rows=[dict(frame=int(r['frame']),input=inputs[int(r['frame'])],x=int(r['x'])-1536*256,
-               y=int(r['y'])-768*256,vx=int(r['vx']),vy=int(r['vy']),state=int(r['state']),substate=int(r['substate']))for r in native[:73]]
+               y=int(r['y'])-768*256,vx=int(r['vx']),vy=int(r['vy']),state=int(r['state']),substate=int(r['substate']))for r in native[:last_frame+1]]
     return dict(movieSha256=json.loads((root/'native/metadata.json').read_text(encoding='utf-8-sig'))['movie_sha256'],
-                translation=[1536,768],scope='Native frames0..72; translated by whole map cells into the headless world; no trajectory corrections',cells=cells,frames=rows)
+                translation=[1536,768],scope=f'Native frames0..{last_frame}; translated by whole map cells into the headless world; no trajectory corrections',cells=cells,frames=rows)
 
 
 if __name__=='__main__':

@@ -76,7 +76,7 @@ public class Consts
     public static readonly FixedSingle UNDERWATER_WALL_SLIDE_SPEED = 1;
     public static readonly FixedSingle PRE_WALKING_SPEED = 1;
     public const int MAX_FRAMES_TO_PRESERVE_WALKING_SPEED = 10;
-    public const bool PAUSE_AFTER_WALKING_SPEED_ENDS = true; // X2 and X3 use this, but X1 not.
+    public const bool PAUSE_AFTER_WALKING_SPEED_ENDS = true; // Native pre-walk completion requests full walking before its next initialization.
     public static readonly FixedSingle WALKING_SPEED = FixedSingle.FromSubpixels(376);
     public static readonly FixedSingle SLOPE_DOWNWARD_WALKING_SPEED_1 = FixedSingle.FromSubpixels(408);
     public static readonly FixedSingle SLOPE_DOWNWARD_WALKING_SPEED_2 = FixedSingle.FromSubpixels(456);

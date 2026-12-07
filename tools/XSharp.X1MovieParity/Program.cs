@@ -66,6 +66,8 @@ internal static class Program
             Require(engine.CurrentGame==OriginalGame.X1&&engine.CurrentLevel==rows[0]["stage"]&&engine.Player.Alive&&!engine.Player.NoClip&&!engine.Player.GodMode,"Wrong initial host/player configuration");
             var initial=rows[0];var player=engine.Player;
             Direction direction=(scene[0xBB9]&0x40)!=0?Direction.RIGHT:Direction.LEFT;
+            player.Direction=direction;
+            typeof(Player).GetProperty(nameof(Player.WalkingResumeUpdatesRemaining))!.SetValue(player,(int)scene[0xBF7]);
             player.SetStandState(direction);
             typeof(Player).GetMethod("ResetKeys",Private)!.Invoke(player,null);
             if(initial["state"]==42)
@@ -124,13 +126,14 @@ internal static class Program
                 configuration=new{playerProfile=engine.PlayerProfile.Name,physicsProfile=player.Physics.Name,busterProfile=engine.PlayerBuster.Name,
                     originalObjectSlots=engine.UseOriginalObjectSlots,player.Physics.UseOriginalLadderTiming,player.Physics.TopLadderClimbMovesBeforeTimer,
                     player.Physics.UseOriginalWallJumpTiming,player.Physics.UseOriginalWallSlideTiming,player.Physics.UseOriginalWalkingStopTiming,
+                    player.Physics.UseOriginalWalkingStartTiming,player.Physics.UseOriginalWalkingResumeTiming,
                     player.Physics.UseOriginalLandingTiming,player.Physics.MovementInputLatency,player.Physics.LadderMovementInputLatency,
                     completeNativeStateImported=false,nativeX1CameraController=false},
                 levelSourceSha1,movieRomSha1=movie.Headers.GetValueOrDefault("SHA1"),comparedInputFrames=movie.FrameCount,excludedAlignedFrameZero=true,exactPosition,exactVelocity,exactMotion,exactCamera,exactRng,firstPosition,firstVelocity,firstCamera,firstRng,
                 positionPercent=100.0*exactPosition/movie.FrameCount,velocityPercent=100.0*exactVelocity/movie.FrameCount,motionPercent=100.0*exactMotion/movie.FrameCount,
                 maximumPositionErrorPixels=new{x=maxXError/65536.0,y=maxYError/65536.0},nativeCadenceAssistance=nativeCadence,heldUpdates,
                 automaticWholeSceneParity=false,muted=true,noRomAtRuntime=true,
-                initialization="One-time X1 strict profile/boots, paused-ladder or stand pose, player motion/health, camera and RNG alignment. No per-frame correction. Native actor pools, pending engine events and complete SNES state are not imported; normal checkpoint warmup remains."};
+                initialization="One-time X1 strict profile/boots, facing, walking restart counter, paused-ladder or stand pose, player motion/health, camera and RNG alignment. No per-frame correction. Native actor pools, pending engine events and complete SNES state are not imported; normal checkpoint warmup remains."};
             File.WriteAllText(Path.Combine(output,"report.json"),JsonSerializer.Serialize(report,new JsonSerializerOptions{WriteIndented=true}));
             Console.WriteLine(JsonSerializer.Serialize(report));return 0;
         }

@@ -1987,13 +1987,17 @@ public sealed partial class LadderGapPhysicsTests : IDisposable
     }
 
     [Theory]
-    [InlineData(false, false)]
-    [InlineData(true, false)]
-    [InlineData(false, true)]
-    [InlineData(true, true)]
-    public void X2WalkingReleaseStopsOnItsInputFrameAndRetainsSpeedUntilTheNextIdleUpdate(bool left, bool preparing)
+    [InlineData("x1-strict", false, false)]
+    [InlineData("x1-strict", true, false)]
+    [InlineData("x1-strict", false, true)]
+    [InlineData("x1-strict", true, true)]
+    [InlineData("x2", false, false)]
+    [InlineData("x2", true, false)]
+    [InlineData("x2", false, true)]
+    [InlineData("x2", true, true)]
+    public void NativeWalkingReleaseStopsOnItsInputFrameAndRetainsSpeedUntilTheNextIdleUpdate(string profile, bool left, bool preparing)
     {
-        var player = StandingPlayer(PlayerPhysicsProfile.MegaManX2);
+        var player = StandingPlayer(PlayerPhysicsProfile.FromName(profile));
         var direction = left ? Direction.LEFT : Direction.RIGHT;
         var input = left ? Keys.LEFT : Keys.RIGHT;
         player.Walk(direction, preparing);
@@ -2114,9 +2118,10 @@ public sealed partial class LadderGapPhysicsTests : IDisposable
     }
 
     [Theory]
+    [InlineData("x1-strict", true)]
     [InlineData("x2", true)]
     [InlineData("legacy", false)]
-    public void WalkingTransitionPausesMotionAndPreservesSpeedOnlyForX2(string profile, bool preserve)
+    public void ReviewedWalkingTransitionPausesMotionAndPreservesSpeed(string profile, bool preserve)
     {
         var player = StandingPlayer(PlayerPhysicsProfile.FromName(profile));
         var origin = player.Origin;

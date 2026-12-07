@@ -46,3 +46,9 @@ flags. `X1Strict` enforces available X1 preset and upgrade/buster rules; it is
 not proof that every X1 controller has been calibrated or that a complete native
 camera/animation/state importer exists. X2-only content controllers are not
 substituted to label an X1 run as fully faithful.
+
+New X1 walking calibration is isolated in `x1-strict`, implemented by
+`StrictMegaManXPhysicsProfile` derived from the general X1 preset. The effective
+physics name now identifies strict mode explicitly. General `x1` and the X2/X3
+presets retain their existing defaults. See the [cross-game review requirement](../../docs/physics-cross-game-calibration.md)
+before promoting newly observed timing to shared engine behavior.

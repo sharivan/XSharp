@@ -1,0 +1,24 @@
+{
+  "date": "2026-12-07",
+  "fixtureStates": 81,
+  "fullSuite": {
+    "passed": 6848,
+    "skipped": 0,
+    "failed": 0
+  },
+  "pythonMotionAuditTests": 6,
+  "movieHostBuild": "0 warnings/errors",
+  "sandboxBuild": "0 warnings/errors",
+  "nativeOriginalNotRecaptured": true,
+  "engineUsesReferenceCadence": false,
+  "completeNativeStateImported": false,
+  "priorLadderExtractionIdentical": true,
+  "strictOnlyCalibration": true,
+  "unchangedMovementPresets": [
+    "x1",
+    "x2",
+    "x3",
+    "common",
+    "legacy"
+  ]
+}

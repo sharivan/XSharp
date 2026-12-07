@@ -12,7 +12,7 @@ public record PlayerPhysicsProfile
     public static PlayerPhysicsProfile Common { get; } = new() { Name = "common" };
     public static PlayerPhysicsProfile Legacy { get; } = new();
     public static PlayerPhysicsProfile MegaManX { get; } = new MegaManXPhysicsProfile();
-    public static PlayerPhysicsProfile MegaManXStrict { get; } = new MegaManXPhysicsProfile { AllowHeldDashGroundJumps = false };
+    public static PlayerPhysicsProfile MegaManXStrict { get; } = new StrictMegaManXPhysicsProfile();
     public static PlayerPhysicsProfile MegaManX2 { get; } = new MegaManX2PhysicsProfile();
     public static PlayerPhysicsProfile MegaManX3 { get; } = new MegaManX3PhysicsProfile();
 
@@ -92,6 +92,9 @@ public record PlayerPhysicsProfile
     {
         get; init;
     }
+    /// <summary>Request walking from current idle input without displacement;
+    /// initialize its selected speed and animation on the following update (X1).</summary>
+    public virtual bool UseOriginalWalkingStartTiming => false;
 
     /// <summary>Enter falling without displacement on the update after grounded walking loses support.</summary>
     public bool UseOriginalGroundSupportLossTiming
