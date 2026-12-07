@@ -1,0 +1,49 @@
+{
+  "movie": "Iceless.bk2",
+  "movieSha256": "690C286E9D5C13BA36126C255EDEA7D624F21DA3D5D95ECB71FC28FD42DF753F",
+  "referenceTraceSha256": "6F6FFC5BE5199595CE470C923AD24FF382AACC61F2EBD8C598FFA8F845BF558C",
+  "referenceSceneSha256": "875310E5544F4BC8BD4856375918CB7233CE9C19F60780625A5877CCC6377ED2",
+  "levelSha256": "60C0C3878035150A7227FF4E848EDA656D0026FBEBEC8AF2E7F4B630B0F8B339",
+  "referenceSha256": "6F6FFC5BE5199595CE470C923AD24FF382AACC61F2EBD8C598FFA8F845BF558C",
+  "romSha1": "C65216760BA99178100A10D98457CF11496C2097",
+  "firstComparedFrame": 0,
+  "lastComparedFrame": 418,
+  "firstPositionDifference": 54,
+  "firstVelocityDifference": 53,
+  "firstDifference": 53,
+  "exactFrames": 53,
+  "engineBuild": {
+    "coreSha256": "14FD1515260007390FAC800FE048FEAA54B45C0480B485968A9C89E41C832481",
+    "toolSha256": "BB89EFCFC193DB445C0CE9B4FDDB9F526AEBE2DC9C04A36D9B9562E74DAFB67D"
+  },
+  "timingAssistance": {
+    "enabled": false,
+    "heldUpdates": 0
+  },
+  "levelSourceSha1": "449A00631208FBCC8D58209E66D0D488674B7FB1",
+  "movieRomSha1": "C65216760BA99178100A10D98457CF11496C2097",
+  "comparedInputFrames": 418,
+  "excludedAlignedFrameZero": true,
+  "exactPosition": 53,
+  "exactVelocity": 230,
+  "exactMotion": 52,
+  "exactCamera": 0,
+  "exactRng": 317,
+  "firstPosition": 54,
+  "firstVelocity": 53,
+  "firstCamera": 1,
+  "firstRng": 318,
+  "positionPercent": 12.679425837320574,
+  "velocityPercent": 55.02392344497608,
+  "motionPercent": 12.440191387559809,
+  "maximumPositionErrorPixels": {
+    "x": 54.5546875,
+    "y": 225.94140625
+  },
+  "nativeCadenceAssistance": false,
+  "heldUpdates": 0,
+  "automaticWholeSceneParity": false,
+  "muted": true,
+  "noRomAtRuntime": true,
+  "initialization": "One-time X1 strict profile/boots, paused-ladder or stand pose, player motion/health, camera and RNG alignment. No per-frame correction. Native actor pools, pending engine events and complete SNES state are not imported; normal checkpoint warmup remains."
+}

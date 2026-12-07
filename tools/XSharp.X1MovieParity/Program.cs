@@ -1,0 +1,145 @@
+using System.Dynamic;
+using System.Globalization;
+using System.Reflection;
+using System.IO.Compression;
+using System.Security.Cryptography;
+using System.Text.Json;
+using XSharp.Engine;
+using XSharp.Engine.Content;
+using XSharp.Engine.Demos;
+using XSharp.Engine.Entities;
+using XSharp.Engine.Games;
+using XSharp.Engine.Levels;
+using XSharp.Engine.Players;
+using XSharp.Math.Fixed;
+using XSharp.Math.Fixed.Geometry;
+using Keys=XSharp.Engine.Keys;
+
+// This is an explicit diagnostic clip adapter, not a general SNES-state importer.
+internal static class Program
+{
+    private const BindingFlags Private=BindingFlags.Instance|BindingFlags.NonPublic;
+    [STAThread]
+    private static int Main(string[] args)
+    {
+        string caller=Environment.CurrentDirectory;
+        try
+        {
+            if(args.Length<4)throw new ArgumentException("movie.bk2 reference-directory imported-level.xlevel empty-output-directory [--native-cadence]");
+            string moviePath=Path.GetFullPath(args[0]),reference=Path.GetFullPath(args[1]),levelPath=Path.GetFullPath(args[2]),output=Path.GetFullPath(args[3]);
+            bool nativeCadence=args.Contains("--native-cadence");
+            var movie=Bk2MovieFile.Read(moviePath);
+            using var metadata=JsonDocument.Parse(File.ReadAllText(Path.Combine(reference,"metadata.json")));
+            var meta=metadata.RootElement;
+            Require(movie.Headers.GetValueOrDefault("SHA1") is "449A00631208FBCC8D58209E66D0D488674B7FB1" or "C65216760BA99178100A10D98457CF11496C2097","Unsupported X1 movie revision");
+            Require(meta.GetProperty("movie_sha256").GetString()==Hash(moviePath),"Reference movie hash differs");
+            string trace=Path.Combine(reference,"frames.csv"),scenePath=Path.Combine(reference,"scene.bin");
+            Require(meta.GetProperty("trace_sha256").GetString()==Hash(trace)&&meta.GetProperty("scene_sha256").GetString()==Hash(scenePath),"Reference data hash differs");
+            var lines=File.ReadAllLines(trace);var columns=lines[0].Split(',');
+            var rows=lines.Skip(1).Select(line=>line.Split(',')).Select(values=>columns.Select((key,index)=>(key,values[index])).ToDictionary(p=>p.key,p=>int.Parse(p.Item2,CultureInfo.InvariantCulture))).ToArray();
+            byte[] scene=File.ReadAllBytes(scenePath);
+            Require(rows.Length==movie.FrameCount+1&&rows.Select((r,i)=>r["frame"]==i).All(v=>v)&&scene.Length==rows.Length*8192,"Expected consecutive complete frame-zero reference");
+            Require(rows[0]["state"] is 0 or 42,"Only idle/paused-ladder initial states have an explicit adapter");
+            using var package=ZipFile.OpenRead(levelPath);
+            using var levelHeader=JsonDocument.Parse(package.GetEntry("level.json")!.Open());
+            Require(levelHeader.RootElement.GetProperty("game").GetString()=="X1"&&levelHeader.RootElement.GetProperty("stageId").GetInt32()==rows[0]["stage"],"Imported level does not match the reference stage");
+            string? levelSourceSha1=levelHeader.RootElement.GetProperty("sourceSha1").GetString();
+            Require(!Directory.Exists(output)||!Directory.EnumerateFileSystemEntries(output).Any(),"Use an empty output directory");
+            Directory.CreateDirectory(output);
+            Environment.CurrentDirectory=AppContext.BaseDirectory;
+            using var form=new Form{ClientSize=new System.Drawing.Size(768,672),ShowInTaskbar=false};
+            dynamic init=new ExpandoObject();init.control=form;
+            BaseEngine.Initialize(typeof(ReplayEngine),init,
+                new IGameContentModule[]{new XSharp.Enemies.X1.X1EnemiesModule(),new XSharp.Objects.X1.X1ObjectsModule(),new XSharp.Bosses.X1.X1BossesModule()},
+                new DemoGameManager("X1.MovieParity",LevelDefinition.FromFile(levelPath)){InitialCheckpoint=(ushort)rows[0]["checkpoint"]},
+                (Action<BaseEngine>)(engine=>
+                {
+                    engine.ConsoleAutoConfig=false;
+                    engine.PlayerProfile=PlayerProfile.X1Strict;
+                    engine.UseOriginalObjectSlots=true;
+                    engine.RegisterAssetAssembly(Assembly.Load("XSharp.Assets.X1"));
+                    if((scene[0x1F99]&8)!=0)engine.EquipArmor(ArmorParts.Legs,new(OriginalGame.X1));
+                }));
+            var engine=(ReplayEngine)BaseEngine.Engine;
+            for(int channel=0;channel<8;channel++)engine.GetSoundChannelByIndex(channel).Volume=0;
+            for(int i=0;i<420;i++)BaseEngine.RunSingleFrame();
+            Require(engine.CurrentGame==OriginalGame.X1&&engine.CurrentLevel==rows[0]["stage"]&&engine.Player.Alive&&!engine.Player.NoClip&&!engine.Player.GodMode,"Wrong initial host/player configuration");
+            var initial=rows[0];var player=engine.Player;
+            Direction direction=(scene[0xBB9]&0x40)!=0?Direction.RIGHT:Direction.LEFT;
+            player.SetStandState(direction);
+            typeof(Player).GetMethod("ResetKeys",Private)!.Invoke(player,null);
+            if(initial["state"]==42)
+                typeof(Player).GetMethod("SetState",Private,null,[typeof(PlayerState),typeof(Direction),typeof(int)],null)!
+                    .Invoke(player,[PlayerState.LADDER,direction,-1]);
+            player.Origin=Position(initial["x"],initial["y"]);
+            player.Velocity=Position(initial["vx"],-initial["vy"]);
+            player.Health=initial["health"]&127;
+            engine.RNG.UpdateSeed((ushort)initial["rng"]);
+            // Camera.Origin uses the square render projection; Center includes
+            // the vertical viewport inset. Match MoveToLeftTop's conversion.
+            engine.Camera.SetOrigin(new Vector(initial["camera_x"],initial["camera_y"])+new Vector(engine.Camera.Width,engine.Camera.Width)*FixedSingle.HALF,false);
+            engine.Camera.StopMoving();
+            Require(SP(player.Origin.X)==initial["x"]&&SP(player.Origin.Y)==initial["y"]&&SP(player.Velocity.X)==initial["vx"]&&-SP(player.Velocity.Y)==initial["vy"],"Initial motion alignment failed");
+            Require(engine.Camera.Left==initial["camera_x"]&&engine.Camera.Top==initial["camera_y"],"Initial camera alignment failed");
+            int exactPosition=0,exactVelocity=0,exactMotion=0,exactCamera=0,exactRng=0,heldUpdates=0;
+            int? firstPosition=null,firstVelocity=null,firstCamera=null,firstRng=null;
+            long maxXError=0,maxYError=0;
+            using var csv=new StreamWriter(Path.Combine(output,"comparison.csv"));
+            csv.WriteLine("frame,input,original_x,original_y,original_vx,original_vy,xsharp_x,xsharp_y,xsharp_vx,xsharp_vy,dx,dy,dvx,dvy,x_residue,y_residue,vx_residue,vy_residue,original_state,original_substate,xsharp_state,original_camera_x,original_camera_y,xsharp_camera_x,xsharp_camera_y,original_rng,xsharp_rng,original_health,xsharp_health,alive");
+            foreach(var expected in rows)
+            {
+                int frame=expected["frame"];
+                if(frame>0)
+                {
+                    if(nativeCadence&&scene[frame*8192+0xB9C]==scene[(frame-1)*8192+0xB9C])heldUpdates++;
+                    else{engine.Input=movie[frame-1];BaseEngine.RunSingleFrame();}
+                }
+                int x=SP(player.Origin.X),y=SP(player.Origin.Y),vx=SP(player.Velocity.X),vy=-SP(player.Velocity.Y);
+                int xr=Residue(player.Origin.X),yr=Residue(player.Origin.Y),vxr=Residue(player.Velocity.X),vyr=Residue(player.Velocity.Y);
+                bool position=x==expected["x"]&&y==expected["y"]&&xr==0&&yr==0;
+                bool velocity=vx==expected["vx"]&&vy==expected["vy"]&&vxr==0&&vyr==0;
+                bool camera=engine.Camera.Left==expected["camera_x"]&&engine.Camera.Top==expected["camera_y"];
+                bool rng=engine.RNG.Value==expected["rng"];
+                if(frame>0)
+                {
+                    if(position)exactPosition++;else firstPosition??=frame;
+                    if(velocity)exactVelocity++;else firstVelocity??=frame;
+                    if(position&&velocity)exactMotion++;
+                    if(camera)exactCamera++;else firstCamera??=frame;
+                    if(rng)exactRng++;else firstRng??=frame;
+                    maxXError=System.Math.Max(maxXError,System.Math.Abs(player.Origin.X.RawValue-((long)expected["x"]<<8)));
+                    maxYError=System.Math.Max(maxYError,System.Math.Abs(player.Origin.Y.RawValue-((long)expected["y"]<<8)));
+                }
+                csv.WriteLine(string.Join(',',frame,frame==0?0:(int)movie[frame-1],expected["x"],expected["y"],expected["vx"],expected["vy"],x,y,vx,vy,x-expected["x"],y-expected["y"],vx-expected["vx"],vy-expected["vy"],xr,yr,vxr,vyr,expected["state"],expected["substate"],player.State,expected["camera_x"],expected["camera_y"],(double)engine.Camera.Left,(double)engine.Camera.Top,expected["rng"],engine.RNG.Value,expected["health"]&127,(double)player.Health,player.Alive));
+                if(frame>0&&(frame%30==0||frame==movie.FrameCount))
+                {
+                    using var surface=engine.Device.GetRenderTarget(0);
+                    SharpDX.Direct3D9.Surface.ToFile(surface,Path.Combine(output,$"xsharp-{frame}.png"),SharpDX.Direct3D9.ImageFileFormat.Png);
+                }
+            }
+            var report=new{movie=Path.GetFileName(moviePath),movieSha256=Hash(moviePath),referenceTraceSha256=Hash(trace),referenceSceneSha256=Hash(scenePath),levelSha256=Hash(levelPath),
+                referenceSha256=Hash(trace),romSha1=movie.Headers.GetValueOrDefault("SHA1"),firstComparedFrame=0,lastComparedFrame=movie.FrameCount,
+                firstPositionDifference=firstPosition,firstVelocityDifference=firstVelocity,firstDifference=firstPosition==null?firstVelocity:firstVelocity==null?firstPosition:System.Math.Min(firstPosition.Value,firstVelocity.Value),exactFrames=exactMotion+1,
+                engineBuild=new{coreSha256=Hash(typeof(BaseEngine).Assembly.Location),toolSha256=Hash(Assembly.GetExecutingAssembly().Location)},timingAssistance=new{enabled=nativeCadence,heldUpdates},
+                levelSourceSha1,movieRomSha1=movie.Headers.GetValueOrDefault("SHA1"),comparedInputFrames=movie.FrameCount,excludedAlignedFrameZero=true,exactPosition,exactVelocity,exactMotion,exactCamera,exactRng,firstPosition,firstVelocity,firstCamera,firstRng,
+                positionPercent=100.0*exactPosition/movie.FrameCount,velocityPercent=100.0*exactVelocity/movie.FrameCount,motionPercent=100.0*exactMotion/movie.FrameCount,
+                maximumPositionErrorPixels=new{x=maxXError/65536.0,y=maxYError/65536.0},nativeCadenceAssistance=nativeCadence,heldUpdates,
+                automaticWholeSceneParity=false,muted=true,noRomAtRuntime=true,
+                initialization="One-time X1 strict profile/boots, paused-ladder or stand pose, player motion/health, camera and RNG alignment. No per-frame correction. Native actor pools, pending engine events and complete SNES state are not imported; normal checkpoint warmup remains."};
+            File.WriteAllText(Path.Combine(output,"report.json"),JsonSerializer.Serialize(report,new JsonSerializerOptions{WriteIndented=true}));
+            Console.WriteLine(JsonSerializer.Serialize(report));return 0;
+        }
+        catch(Exception e){Console.Error.WriteLine(e);return 1;}
+        finally{BaseEngine.DisposeEngine();Environment.CurrentDirectory=caller;}
+    }
+    private static Vector Position(int x,int y)=>(FixedSingle.FromSubpixels(x),FixedSingle.FromSubpixels(y));
+    private static int SP(FixedSingle n)=>n.RawValue>>8;
+    private static int Residue(FixedSingle n)=>n.RawValue&255;
+    private static string Hash(string path)=>Convert.ToHexString(SHA256.HashData(File.ReadAllBytes(path)));
+    private static void Require(bool condition,string message){if(!condition)throw new InvalidDataException(message);}
+    private sealed class ReplayEngine:DX9Engine
+    {
+        public Keys Input{get;set;}
+        protected override Keys ReadFrameInput(out bool nextFrame){nextFrame=true;return Input;}
+    }
+}

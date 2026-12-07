@@ -1,0 +1,5 @@
+# These evidence files are hashed as bytes, including their original newlines.
+native/* -text whitespace=cr-at-eol
+comparison.csv -text whitespace=cr-at-eol
+report.json -text whitespace=cr-at-eol
+motion-audit.json -text whitespace=cr-at-eol

@@ -27,8 +27,8 @@ def audit(capture, comparison):
     reference_path, comparison_path = capture / "frames.csv", comparison / "comparison.csv"
     require(sha256(reference_path) == metadata["trace_sha256"] == report["referenceSha256"], "Original frame hash mismatch.")
     require(report["movieSha256"] == metadata["movie_sha256"] and report["romSha1"] == metadata["rom_sha1"], "Different movie or ROM provenance.")
-    n = metadata["input_frames"]
-    require(metadata["first_captured_frame"] == 0 and report["firstComparedFrame"] == 0 and report["lastComparedFrame"] == n,
+    n = metadata.get("input_frames", metadata.get("frames"))
+    require(metadata.get("first_captured_frame", 0) == 0 and report["firstComparedFrame"] == 0 and report["lastComparedFrame"] == n,
             "Only complete movies from frame zero are accepted.")
     with reference_path.open(encoding="utf-8-sig", newline="") as stream:
         original = list(csv.DictReader(stream))

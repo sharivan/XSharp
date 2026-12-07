@@ -1,0 +1,78 @@
+# Iceless movie baseline —2026-12-07
+
+**The current XSharp execution does not reproduce this recording exactly.**
+The original reaches and collects Kuwanger's heart; the engine stays on the
+lower platform. This is a measured baseline, not a completed physics repair.
+
+The user's `Iceless.bk2` contains418 input frames and begins from a BSNESv115+
+save state in X1 USA Rev1, stage7/checkpoint1. Its SHA256 is
+`690C286E9D5C13BA36126C255EDEA7D624F21DA3D5D95ECB71FC28FD42DF753F`.
+The exact movie/core/ROM were replayed privately with sound muted. The original
+capture only reads state and advances ordinary movie input; no RAM writes,
+input replacement, stage teleport or overclock was used. There were zero lagged
+frames and zero held gameplay-clock updates.
+
+The engine used the production X1 strict profile, X1 boots and the current
+standalone Kuwanger asset. Frame zero was aligned once: paused ladder state,
+position, velocity, health, camera and RNG. The replay thereafter applied the
+unchanged BK2 inputs without positional/velocity/lag corrections.
+
+| Exact equality across418 input results | Frames | Percent |
+| --- | ---: | ---: |
+| X and Y together |53 |12.6794% |
+| VX and VY together |230 |55.0239% |
+| Position and velocity together |52 |12.4402% |
+
+Equality includes all four extra engine fractional-byte residues. The artificially
+aligned frame zero is excluded. The52 joint matches are the initial stationary
+ladder interval; later coincident velocities do not recover the trajectory.
+
+## First divergences
+
+- **Frame53, velocity/state:** the original requests top-ladder exit `$26/00`
+  with VY376/256 upward. XSharp still has LADDER and VY0.
+- **Frame54, position:** native Y becomes1095.9921875 after its16-pixel
+  transition. XSharp Y is1110.5234375, having moved only376/256 upward.
+- By native frame67, X is standing at Y1087.9921875. The engine stands at
+  Y1087.5234375. Subsequent movement, jumping and wall jumps diverge further.
+- Camera matches the aligned frame zero, then diverges at frame1: native
+  `(1536,991)`, engine `(1536,983)`. Camera adaptation is a separate deficiency.
+- RNG first differs at frame318 in this initialized replay. No whole-entity
+  fidelity claim follows from the preceding matching seeds.
+- Native frame229 begins heart acquisition; at frame300 the original is on
+  the upper ledge while the engine remains below. Final HP is13 versus11.
+
+The largest observed trajectory errors are54.5546875 horizontal pixels and
+225.94140625 vertical pixels. The complete per-frame data, source hashes and
+independent audit are retained here.
+
+## Revision and initialization limits
+
+The shipped stage asset identifies USA1.0; the movie identifies USA Rev1.
+Kuwanger was additionally exported from the matching Rev1 ROM in both binary
+and editable form outside the repository. All uncompressed map/entity/checkpoint
+data and nested resource-snapshot contents match the shipped asset; only the
+top-level source-ROM SHA1 differs (ZIP encoding/order can differ). The observed
+motion discrepancy is therefore not explained by a changed imported map.
+
+The diagnostic imports only the listed player/camera/RNG initial conditions,
+not all actor pools, saved animation clocks or pending native events. Percentages
+describe this conditional **player-motion** test; they are not percentages of
+whole-scene fidelity. Rendered entities, palette animation and all native locals
+remain outside this baseline's proof. The first52 exact stationary player frames
+do establish that the first velocity/position divergences occur during departure
+from the ladder rather than being a frame-zero coordinate mismatch.
+
+## Evidence and reproduction
+
+- `native/metadata.json` and `native/frames.csv`: original playback identity/data.
+- `native/scene.bin.gz`: all419 sampled8KiB low-WRAM states; decompress to
+  `scene.bin` to reuse the unchanged source hash and existing tooling.
+- `comparison.csv` and `report.json`: production-engine outputs.
+- `motion-audit.json`: independently recomputed exact-motion counts.
+- `native-300.png` / `xsharp-300.png`: actual original/engine captures at the same
+  movie frame, with different presentation scales.
+
+See [the X1 movie host](../../../tools/XSharp.X1MovieParity/README.md) for its
+commands and explicit initialization. The next physics work should start with
+the X1 top-ladder exit controller and then remeasure the wall-jump segment.

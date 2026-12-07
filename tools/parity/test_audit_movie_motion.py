@@ -49,6 +49,17 @@ class MotionAuditTests(unittest.TestCase):
         with (self.source/"frames.csv").open("a") as stream:stream.write("3,1,1,0,0\n")
         with self.assertRaisesRegex(ValueError,"hash mismatch"):audit(self.source,self.comparison)
 
+    def test_accepts_x1_capture_frame_count_with_verified_consecutive_zero_state(self):
+        path=self.source/"metadata.json"
+        meta=json.loads(path.read_text())
+        meta['frames']=meta.pop('input_frames')
+        meta.pop('first_captured_frame')
+        path.write_text(json.dumps(meta))
+        self.assertEqual(100,audit(self.source,self.comparison)['metrics']['joint']['percentage'])
+        self.rows[0]['frame']=1
+        self.write()
+        with self.assertRaisesRegex(ValueError,'Nonconsecutive'):audit(self.source,self.comparison)
+
     def test_rejects_a_false_zero_delta(self):
         self.rows[1]["xsharp_x"] += 1
         self.write()
