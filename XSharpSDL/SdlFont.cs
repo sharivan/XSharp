@@ -14,6 +14,16 @@ internal sealed class SdlFont : IFont
     private readonly SdlEngine engine;
     private readonly System.Drawing.Font font;
     private readonly Bitmap measurementBitmap = new(1, 1);
+    private const int CacheWidth = 4096, CacheHeight = 128;
+    private sealed class CachedText(SdlTexture texture)
+    {
+        internal readonly SdlTexture Texture = texture;
+        internal (string Text, FontDrawFlags Flags, int Color, int Width, int Height) Key;
+        internal long LastUse;
+    }
+    private readonly List<CachedText> cachedText = [];
+    private readonly Bitmap rasterBitmap = new(CacheWidth, CacheHeight, PixelFormat.Format32bppArgb);
+    private long useCounter;
 
     internal SdlFont(SdlEngine engine, FontDescription description)
     {
@@ -22,6 +32,14 @@ internal sealed class SdlFont : IFont
         if ((int) description.Weight >= 700)
             style |= FontStyle.Bold;
         font = new System.Drawing.Font(description.FaceName, System.Math.Max(1, System.Math.Abs(description.Height)), style, GraphicsUnit.Pixel);
+        // Reserve bounded CPU/GPU storage while fonts are precached. Ordinary
+        // debug/HUD text changes never allocate a texture during gameplay.
+        for (int i = 0; i < 4; i++)
+        {
+            var texture = engine.Device.CreateTexture(CacheWidth, CacheHeight);
+            texture.PrepareUpload();
+            cachedText.Add(new(texture));
+        }
     }
 
     public void PreloadText(string text)
@@ -76,6 +94,23 @@ internal sealed class SdlFont : IFont
             return;
         int width = System.Math.Max(1, (int) System.Math.Ceiling(dimensions.Width));
         int height = System.Math.Max(1, (int) System.Math.Ceiling(dimensions.Height));
+        if (width <= CacheWidth && height <= CacheHeight)
+        {
+            var key = (text, flags, color.ToBgra(), width, height);
+            var entry = cachedText.FirstOrDefault(e => e.LastUse != 0 && e.Key == key);
+            if (entry == null)
+            {
+                entry = cachedText.OrderBy(e => e.LastUse).First();
+                RasterizeCached(entry, text, flags, color, width, height);
+                entry.Key = key;
+            }
+            entry.LastUse = ++useCounter;
+            engine.DrawQuad(entry.Texture, dimensions.Left, dimensions.Top, width, height, transform, null, fading,
+                true, width / (float)CacheWidth, height / (float)CacheHeight);
+            return;
+        }
+        // Preserve multiline/large authored text behavior beyond the bounded
+        // diagnostic canvas. This path generates pixels, never reads assets.
         using var bitmap = new Bitmap(width, height, PixelFormat.Format32bppArgb);
         using (var graphics = System.Drawing.Graphics.FromImage(bitmap))
         using (var brush = new SolidBrush(System.Drawing.Color.FromArgb(color.A, color.R, color.G, color.B)))
@@ -89,9 +124,34 @@ internal sealed class SdlFont : IFont
         engine.DrawQuad(texture, dimensions.Left, dimensions.Top, width, height, transform, null, fading, true);
     }
 
+    private unsafe void RasterizeCached(CachedText entry, string text, FontDrawFlags flags, Color color, int width, int height)
+    {
+        using (var graphics = System.Drawing.Graphics.FromImage(rasterBitmap))
+        using (var brush = new SolidBrush(System.Drawing.Color.FromArgb(color.A, color.R, color.G, color.B)))
+        using (var format = Format(flags))
+        {
+            graphics.Clear(System.Drawing.Color.Transparent);
+            graphics.CompositingMode = CompositingMode.SourceCopy;
+            graphics.TextRenderingHint = TextRenderingHint.AntiAliasGridFit;
+            graphics.DrawString(text, font, brush, new System.Drawing.RectangleF(0, 0, width, height), format);
+        }
+        var source = rasterBitmap.LockBits(new System.Drawing.Rectangle(0, 0, CacheWidth, CacheHeight), ImageLockMode.ReadOnly, PixelFormat.Format32bppArgb);
+        var destination = entry.Texture.LockRectangle();
+        try
+        {
+            for (int row = 0; row < CacheHeight; row++)
+                new ReadOnlySpan<byte>((byte*)source.Scan0 + row * source.Stride, CacheWidth * 4)
+                    .CopyTo(new Span<byte>((byte*)destination.DataPointer + row * destination.Pitch, CacheWidth * 4));
+        }
+        finally { entry.Texture.UnlockRectangle(); rasterBitmap.UnlockBits(source); }
+    }
+
     public void Dispose()
     {
         font.Dispose();
         measurementBitmap.Dispose();
+        rasterBitmap.Dispose();
+        foreach (var entry in cachedText) entry.Texture.Dispose();
+        cachedText.Clear();
     }
 }

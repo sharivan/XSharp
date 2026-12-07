@@ -68,7 +68,7 @@ public abstract partial class BaseEngine
         if ((pressed & (Keys.LWS | Keys.SELECT)) != 0)
         {
             if (hud.Section == 0) hud.Open = false;
-            else { hud.Section = 0; hud.Selection = 0; }
+            else { hud.Section = hud.Section == 6 ? 2 : 0; hud.Selection = 0; }
             return true;
         }
         var rows = SettingsRows(hud);
@@ -90,6 +90,14 @@ public abstract partial class BaseEngine
                 if (selection == 0) ToggleSettingsVariable("r_filter_linear");
                 else if (selection == 1) ToggleSettingsVariable("r_pause_original");
                 else if (selection == 2) ToggleSettingsVariable("r_vsync");
+                else if (selection == 3)
+                {
+                    var drivers = new[] { "auto" }.Concat(AvailableGraphicsDrivers).ToArray();
+                    int index = Array.IndexOf(drivers, RequestedGraphicsDriver);
+                    try { Console.Variables["r_driver"].Set(drivers[(index + change + drivers.Length) % drivers.Length]); }
+                    catch (XSharp.CommandConsole.ConsoleCommandException error) { hud.Notice = error.Message; }
+                }
+                else if (selection == 4 && accept) { hud.Section = 6; hud.Selection = 0; }
                 else if (accept) { hud.Section = 0; hud.Selection = 0; }
                 break;
             case 3:
@@ -124,6 +132,18 @@ public abstract partial class BaseEngine
                     Console.Variables["joy_layout"].Set("auto"); SaveConsolePreferences();
                 }
                 else if (accept) { hud.Section = 1; hud.Selection = 0; }
+                break;
+            case 6: // Physical graphics device
+                if (accept)
+                {
+                    var devices = GraphicsDevices.Where(d => d.Driver == GraphicsDriver).GroupBy(d => d.Id).Select(g => g.First()).ToArray();
+                    if (selection <= devices.Length)
+                    {
+                        try { Console.Variables["r_device"].Set(selection == 0 ? "auto" : devices[selection - 1].Id); }
+                        catch (XSharp.CommandConsole.ConsoleCommandException error) { hud.Notice = error.Message; }
+                    }
+                    hud.Section = 2; hud.Selection = 4;
+                }
                 break;
         }
         SaveConsolePreferences();
@@ -174,7 +194,10 @@ public abstract partial class BaseEngine
         1 => ["Keyboard", "Controller", "Back"],
         2 => [$"Filtering: {(Console.Variables["r_filter_linear"].Bool ? "Linear" : "Nearest")}",
             $"Pause layout: {(Console.Variables["r_pause_original"].Bool ? "Original" : "Responsive")}",
-            $"VSync: {(Console.Variables["r_vsync"].Bool ? "On" : "Off")}", "Back"],
+            $"VSync: {(Console.Variables["r_vsync"].Bool ? "On" : "Off")}",
+            $"Driver: {RequestedGraphicsDriver}", "Graphics device...", "Back"],
+        6 => new[] { "Auto (best compatible)" }.Concat(GraphicsDevices.Where(d => d.Driver == GraphicsDriver)
+            .GroupBy(d => d.Id).Select(g => g.First()).Select(d => (d.Id == ActiveGraphicsDevice?.Id ? "* " : "") + d.Name)).Append("Back").ToArray(),
         3 => [$"Master volume: {Console.Variables["volume"].Float:P0}", $"Mute: {(Console.Variables["snd_mute"].Bool ? "On" : "Off")}",
             $"Charge volume: {Console.Variables["snd_buster_charge_volume"].Float:P0}",
             "Full charge: " + new[] { "Keep volume", "Fade quieter", "Fade silent" }[Console.Variables["snd_buster_charge_full_mode"].Int],
@@ -202,7 +225,7 @@ public abstract partial class BaseEngine
         var selection = layout.Elements.OfType<MenuPanelHUD>().First(e => e.TargetName == "settings_selection");
         selection.X = x + (native ? 16 : 10); selection.Y = 38 + hud.Selection * 13; selection.Width = width - (native ? 32 : 20); selection.Height = 13;
         selection.Color = new Color(49,78,111,255).ToAbgr();
-        string heading = hud.Section switch { 1 => "Controls", 2 => "Graphics", 3 => "Sound", 4 => "Keyboard", 5 => "Controller", _ => "Settings" };
+        string heading = hud.Section switch { 1 => "Controls", 2 => "Graphics", 3 => "Sound", 4 => "Keyboard", 5 => "Controller", 6 => "Graphics device", _ => "Settings" };
         string footer = hud.CaptureAction >= 0 ? (hud.CaptureGamepad ? "Press button. Esc: cancel" : "Press key. Esc: cancel") :
             hud.Notice.Length > 0 ? hud.Notice : native ? "Shot/Jump: OK   L: back" : "Up/Down: select   Shot/Jump: choose   L: back";
         var labels = layout.Elements.OfType<MenuTextHUD>().ToArray();

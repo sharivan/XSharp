@@ -13,7 +13,7 @@ namespace XSharp.Rendering;
 internal sealed class SdlScene(int id) : Scene(id)
 {
     private const int VertexCount = SIDE_BLOCKS_PER_SCENE * SIDE_BLOCKS_PER_SCENE * SIDE_MAPS_PER_BLOCK * SIDE_MAPS_PER_BLOCK * SIDE_TILES_PER_MAP * SIDE_TILES_PER_MAP * 6;
-    private readonly float[][] layers = new float[2][];
+    private readonly SdlSceneMesh[] layers = new SdlSceneMesh[2];
 
     protected override void RefreshLayersImpl(int startRow, int startCol, int endRow, int endCol)
     {
@@ -52,8 +52,8 @@ internal sealed class SdlScene(int id) : Scene(id)
                 }
             }
             downStream.Position = upStream.Position = 0;
-            layers[0] = downStream.ReadRange<float>(VertexCount * 4);
-            layers[1] = upStream.ReadRange<float>(VertexCount * 4);
+            layers[0] = new(downStream.ReadRange<float>(VertexCount * 4));
+            layers[1] = new(upStream.ReadRange<float>(VertexCount * 4));
         }
         finally
         {
@@ -69,14 +69,7 @@ internal sealed class SdlScene(int id) : Scene(id)
         var engine = (SdlEngine) Engine;
         var scale = engine.GetDrawScale();
         var dest = engine.WorldBoxToScreen(sceneBox, false);
-        var vertices = new SDL_Vertex[VertexCount];
-        var data = layers[layer];
-        for (int i = 0; i < vertices.Length; i++)
-        {
-            int offset = i * 4;
-            vertices[i] = SdlRenderDevice.Vertex((dest.Left + data[offset]) * (float) scale.X,
-                (dest.Top - data[offset + 1]) * (float) scale.Y, data[offset + 2], data[offset + 3], Color.White);
-        }
+        var vertices = layers[layer].Update(dest.Left, dest.Top, (float)scale.X, (float)scale.Y);
         engine.Device.Draw((SdlTexture) tilemap, vertices, palette, fadingControl);
     }
 

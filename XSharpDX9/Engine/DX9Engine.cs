@@ -156,8 +156,11 @@ public partial class DX9Engine : BaseEngine
         presentationParams.BackBufferWidth = System.Math.Max(1, Control.ClientSize.Width);
         presentationParams.BackBufferHeight = System.Math.Max(1, Control.ClientSize.Height);
         // Creates the Device
-        var device = new Device9(Direct3D, 0, DeviceType.Hardware, Control.Handle, CreateFlags.HardwareVertexProcessing | CreateFlags.FpuPreserve | CreateFlags.Multithreaded, presentationParams);
+        var route = ResolveGraphicsDevice("dx9");
+        int adapter = route?.BackendIndex ?? 0;
+        var device = new Device9(Direct3D, adapter, DeviceType.Hardware, Control.Handle, CreateFlags.HardwareVertexProcessing | CreateFlags.FpuPreserve | CreateFlags.Multithreaded, presentationParams);
         Device = device;
+        ActiveGraphicsDevice = route ?? new("system", Direct3D.GetAdapterIdentifier(adapter).Description, "dx9", adapter, 0, 0);
 
         var function = ShaderBytecode.CompileFromFile("PixelShader.hlsl", "main", "ps_2_0");
         PixelShader = new PixelShader(device, function);
@@ -532,6 +535,14 @@ public partial class DX9Engine : BaseEngine
         return new DX9Scene(id);
     }
 
+    public override string GraphicsDriver => "dx9";
+    protected override bool TryRestartGraphicsDevice(string driver)
+    {
+        if (driver != "dx9") return false;
+        try { ResetDevice(); }
+        catch { RollBackGraphicsDevicePreference(); ResetDevice(); throw; }
+        return true;
+    }
     public override bool? ActiveVerticalSync => Device == null ? null : presentationParams.PresentationInterval == PresentInterval.One;
     protected override void PrepareFrame()
     {
@@ -607,7 +618,10 @@ public partial class DX9Engine : BaseEngine
         if (surface == null)
             return null;
 
-        result = new DX9RenderTarget(Device.GetRenderTarget(level), false);
+        // GetRenderTarget returns an owned COM reference. Keep that single
+        // reference and release it with the device; a borrowed wrapper here
+        // leaves the old swap chain attached to the HWND during driver changes.
+        result = new DX9RenderTarget(surface);
         renderTargets[level] = result;
         return result;
     }
@@ -633,7 +647,8 @@ public partial class DX9Engine : BaseEngine
 
     protected override void DoRenderLoop(Action action)
     {
-        RenderLoop.Run(Control, () => action());
+        using var loop = new RenderLoop(Control);
+        while (Running && loop.NextFrame()) action();
     }
 
     public override void DrawLine(Vector2 from, Vector2 to, float width, Color color, FadingControl fadingControl = null)

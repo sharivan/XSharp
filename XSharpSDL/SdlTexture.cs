@@ -115,10 +115,14 @@ public sealed unsafe class SdlTexture : ITexture, IRenderTarget
     }
 
     public void UnlockRectangle()
+        => UnlockRectangle(true);
+
+    internal void UnlockRectangle(bool modified)
     {
         if (!locked)
             throw new InvalidOperationException("The texture is not locked.");
         locked = false;
+        if (!modified) return;
         Revision++;
         if (target)
             SdlRenderDevice.Check(SDL_UpdateTexture(handle, IntPtr.Zero, Pixels, Pitch));
@@ -230,14 +234,30 @@ public sealed unsafe class SdlTexture : ITexture, IRenderTarget
         else
         {
             var colors = uploadPixels;
-            for (int i = 0; i < colors.Length; i++)
+            if (Format == Format.L8)
             {
-                var color = Format == Format.L8
-                    ? sdlPalette?.GetColor(((byte*) Pixels)[i]) ?? new Color(((byte*) Pixels)[i])
-                    : Color.FromBgra(((int*) Pixels)[i]);
-                if (Format == Format.X8R8G8B8)
-                    color.A = 255;
-                colors[i] = SdlRenderDevice.Fade(color, fading).ToBgra();
+                // Palette/fade work scales with the palette, not with every
+                // texel in a potentially large level atlas. Preserve exact
+                // byte rounding by using the same Fade operation once per entry.
+                Span<int> lookup = stackalloc int[256];
+                int capacity = sdlPalette == null ? 256 : System.Math.Min(256, sdlPalette.Capacity);
+                for (int i = 0; i < capacity; i++)
+                    lookup[i] = SdlRenderDevice.Fade(sdlPalette?.GetColor(i) ?? new Color((byte)i), fading).ToBgra();
+                for (int i = 0; i < colors.Length; i++)
+                {
+                    byte index = ((byte*)Pixels)[i];
+                    if (index >= capacity) throw new ArgumentOutOfRangeException(nameof(palette));
+                    colors[i] = lookup[index];
+                }
+            }
+            else
+            {
+                for (int i = 0; i < colors.Length; i++)
+                {
+                    var color = Color.FromBgra(((int*) Pixels)[i]);
+                    if (Format == Format.X8R8G8B8) color.A = 255;
+                    colors[i] = SdlRenderDevice.Fade(color, fading).ToBgra();
+                }
             }
             fixed (int* pointer = colors)
                 SdlRenderDevice.Check(SDL_UpdateTexture(uploadHandle, IntPtr.Zero, (IntPtr) pointer, Width * 4));

@@ -53,13 +53,19 @@ public sealed class SdlPalette : Palette
         if ((uint) index >= (uint) (texture.Width * texture.Height))
             throw new ArgumentOutOfRangeException(nameof(index));
         var rectangle = texture.LockRectangle();
+        bool modified = false;
         try
         {
-            ((int*) rectangle.DataPointer)[index] = color.ToBgra();
+            int value = color.ToBgra();
+            if (((int*) rectangle.DataPointer)[index] != value)
+            {
+                ((int*) rectangle.DataPointer)[index] = value;
+                modified = true;
+            }
         }
         finally
         {
-            texture.UnlockRectangle();
+            texture.UnlockRectangle(modified);
         }
     }
 }

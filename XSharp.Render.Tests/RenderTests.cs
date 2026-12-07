@@ -15,7 +15,7 @@ namespace XSharp.Render.Tests;
 
 public partial class RenderTests
 {
-    private sealed class FrameEngine : SdlEngine
+    private sealed partial class FrameEngine : SdlEngine
     {
         protected override string RendererDriver => "direct3d11";
         private readonly BaseEngine previous = Engine;

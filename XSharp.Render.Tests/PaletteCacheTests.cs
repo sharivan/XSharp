@@ -1,0 +1,59 @@
+using System.Runtime.InteropServices;
+using XSharp.Engine;
+using XSharp.Graphics;
+using XSharp.Rendering;
+using XSharp.Math.Geometry;
+using Xunit;
+using Color = XSharp.Graphics.Color;
+
+namespace XSharp.Render.Tests;
+
+public partial class RenderTests
+{
+    [Theory]
+    [InlineData("direct3d11")]
+    [InlineData("opengl")]
+    public void IdenticalPaletteWritesDoNotInvalidateTheExpandedAtlas(string driver)
+    {
+        WithDevice(driver, device =>
+        {
+            using var source = device.CreateTexture(1, 1, Format.L8);
+            var memory = source.LockRectangle(); Marshal.WriteByte(memory.DataPointer, 1); source.UnlockRectangle();
+            using var colors = device.CreateTexture(256, 1);
+            using var palette = new SdlPalette(colors, 0, "dirty", 256);
+            palette.SetColor(colors, 1, Color.Red); long revision = palette.Revision;
+            device.Clear(Color.Black); device.Draw(source, Quad(Color.White), palette);
+            for (int i = 0; i < 20; i++) palette.SetColor(colors, 1, Color.Red);
+            Assert.Equal(revision, palette.Revision);
+            Assert.Equal(Color.Red.ToBgra(), device.ReadPixels(32, 32)[0]);
+            palette.SetColor(colors, 1, Color.Blue); Assert.True(palette.Revision > revision);
+            device.Draw(source, Quad(Color.White), palette);
+            Assert.Equal(Color.Blue.ToBgra(), device.ReadPixels(32, 32)[0]);
+        });
+    }
+    [Theory]
+    [InlineData("direct3d11")]
+    [InlineData("opengl")]
+    public void PaletteLookupPreservesAll256IndicesAndExactFadeRounding(string driver)
+    {
+        WithDevice(driver, device =>
+        {
+            using var source = device.CreateTexture(16, 16, Format.L8);
+            var memory = source.LockRectangle();
+            Marshal.Copy(Enumerable.Range(0, 256).Select(i => (byte)i).ToArray(), 0, memory.DataPointer, 256);
+            source.UnlockRectangle();
+            using var colors = device.CreateTexture(256, 1);
+            using var palette = new SdlPalette(colors, 0, "all-indices", 256);
+            for (int i = 0; i < 256; i++) palette.SetColor(colors, i, new Color((byte)i, (byte)(255 - i), (byte)(i ^ 85), (byte)255));
+            var fade = new FadingControl { FadingColor = new Color(16, 32, 64, 255), FadingLevel = new Vector4(.25f, .5f, .75f, 0) };
+            device.Clear(Color.Black); device.Draw(source, Quad(Color.White), palette, fade);
+            var pixels = device.ReadPixels(32, 32);
+            for (int i = 0; i < 256; i++)
+            {
+                var expected = new Color((byte)System.Math.Round(i * .75 + 4), (byte)System.Math.Round((255 - i) * .5 + 16),
+                    (byte)System.Math.Round((i ^ 85) * .25 + 48), (byte)255);
+                Assert.Equal(expected.ToBgra(), pixels[(i / 16 * 2) * 32 + i % 16 * 2]);
+            }
+        });
+    }
+}

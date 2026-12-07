@@ -6,10 +6,17 @@
     <Nullable>annotations</Nullable>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <RootNamespace>XSharp</RootNamespace>
+    <XSharpBuildNativeSDL Condition="'$(XSharpBuildNativeSDL)' == '' and '$(OS)' == 'Windows_NT'">true</XSharpBuildNativeSDL>
+    <XSharpNativeArchitecture Condition="'$(XSharpNativeArchitecture)' == '' and ('$(RuntimeIdentifier)' == 'win-arm64' or '$(PlatformTarget)' == 'ARM64')">arm64</XSharpNativeArchitecture>
+    <XSharpNativeArchitecture Condition="'$(XSharpNativeArchitecture)' == '' and ('$(RuntimeIdentifier)' == 'win-x86' or '$(PlatformTarget)' == 'x86')">x86</XSharpNativeArchitecture>
+    <XSharpNativeArchitecture Condition="'$(XSharpNativeArchitecture)' == ''">x64</XSharpNativeArchitecture>
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="../XSharp/XSharp.csproj" />
-    <PackageReference Include="ppy.SDL2-CS" Version="1.0.741-alpha" />
+    <PackageReference Include="ppy.SDL2-CS" Version="1.0.741-alpha">
+      <ExcludeAssets Condition="'$(XSharpBuildNativeSDL)' == 'true'">native</ExcludeAssets>
+    </PackageReference>
+    <PackageReference Include="SharpDX.DXGI" Version="4.2.0" />
     <PackageReference Include="SharpDX.DirectInput" Version="4.2.0" />
     <ProjectReference Include="../XSharp.Audio.NAudio/XSharp.Audio.NAudio.csproj" />
     <ProjectReference Include="../XSharp.Console.WinForms/XSharp.Console.WinForms.csproj" />
@@ -19,4 +26,11 @@
     <Compile Include="../XSharpDX9/Interop/KeyExtensions.cs" Link="Input/KeyExtensions.cs" />
     <Compile Include="../XSharpDX9/Engine/ProgramConfiguratinSection.cs" Link="ProgramConfiguratinSection.cs" />
   </ItemGroup>
+  <ItemGroup Condition="'$(XSharpBuildNativeSDL)' == 'true'">
+    <Content Include="native/win-$(XSharpNativeArchitecture)/SDL2.dll" Link="SDL2.dll" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <Content Include="native/win-$(XSharpNativeArchitecture)/SDL2-LICENSE.txt" Link="SDL2-LICENSE.txt" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+  </ItemGroup>
+  <Target Name="BuildXSharpNativeSDL" BeforeTargets="PrepareForBuild" Condition="'$(XSharpBuildNativeSDL)' == 'true' and '$(DesignTimeBuild)' != 'true'">
+    <Exec Command="pwsh -NoProfile -File &quot;$(MSBuildThisFileDirectory)../tools/Build-NativeSDL.ps1&quot; -Architecture $(XSharpNativeArchitecture)" StandardOutputImportance="Low" />
+  </Target>
 </Project>

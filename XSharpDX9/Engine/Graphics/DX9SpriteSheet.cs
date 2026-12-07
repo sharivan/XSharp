@@ -51,8 +51,8 @@ public class DX9SpriteSheet : SpriteSheet
             {
                 texture = new DX9Texture(Engine.Device, width1, height1, 1, Usage.None, description.Format.ToFormat(), Pool.Default);
 
-                Surface src = CurrentTexture.GetSurfaceLevel(0);
-                Surface dst = texture.GetSurfaceLevel(0);
+                using Surface src = CurrentTexture.GetSurfaceLevel(0);
+                using Surface dst = texture.GetSurfaceLevel(0);
 
                 Engine.Device.UpdateSurface(src, boudingBox.ToRectangleF().ToDX9RectangleF(), dst, new DX9Point(0, 0));
             }

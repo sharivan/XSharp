@@ -403,7 +403,7 @@ jobs:
           foreach ($package in $packages) {
             $name = $package.Name
             $output = $package.Output
-            $requiredFiles = @("$name.exe", "$name.dll", "$name.deps.json", "$name.runtimeconfig.json") + $package.Assemblies
+            $requiredFiles = @("$name.exe", "$name.dll", "$name.deps.json", "$name.runtimeconfig.json", 'SDL2.dll', 'SDL2-LICENSE.txt') + $package.Assemblies
             foreach ($file in $requiredFiles) {
               $path = Join-Path $output $file
               if (-not (Test-Path -LiteralPath $path -PathType Leaf)) {

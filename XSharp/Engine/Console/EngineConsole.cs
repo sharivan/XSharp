@@ -59,6 +59,19 @@ public abstract partial class BaseEngine
         Var("r_drawsprites", "1", "Draw sprites.", get: () => drawSprites ? "1" : "0", set: s => drawSprites = B(s));
         Var("r_vsync", "0", "Synchronize presentation with the display; 0 uses the engine frame clock.",
             flags: ConFlags.Archive, get: () => VerticalSync ? "1" : "0", set: s => VerticalSync = B(s));
+        Var("r_driver", "auto", "Graphics driver or auto; changing it asks for restart confirmation.", ConVarType.String,
+            ConFlags.Archive, get: () => RequestedGraphicsDriver, set: RequestGraphicsDriver);
+        Var("r_driver_active", GraphicsDriver ?? "unknown", "Currently active graphics driver.", ConVarType.String,
+            ConFlags.ReadOnly, get: () => GraphicsDriver ?? "unknown");
+        Var("r_device", "auto", "Physical graphics device ID or auto. Changing it asks for restart confirmation.", ConVarType.String,
+            ConFlags.Archive, get: () => RequestedGraphicsDevice, set: RequestGraphicsDevice);
+        Var("r_device_active", "unknown", "Currently active graphics device.", ConVarType.String,
+            ConFlags.ReadOnly, get: () => ActiveGraphicsDevice?.Name ?? "System default");
+        Cmd("r_device_list", "List hardware routes and stable device IDs.", _ =>
+        {
+            foreach (var device in GraphicsDevices)
+                c.Print($"{device.Driver}: {device.Id} — {device.Name}" + (device.Id == ActiveGraphicsDevice?.Id && device.Driver == GraphicsDriver ? " [active]" : ""));
+        }, mutation: false);
         Var("r_drawplayer", "1", "Draw the player.", get: () => drawX ? "1" : "0", set: s => drawX = B(s));
         Var("r_drawhitboxes", "0", "Draw collision hitboxes.", get: () => drawHitbox ? "1" : "0", set: s => drawHitbox = B(s));
         Var("r_drawcolliders", "0", "Draw collision sensors.", get: () => showColliders ? "1" : "0", set: s => showColliders = B(s));
@@ -452,6 +465,7 @@ public abstract partial class BaseEngine
         InitializeDeveloperConsole();
         Console.AdvanceFrame();
         InitializeConsoleHistory();
+        PreserveStartupGraphicsPreferences();
         DrainEngineLogs();
         if (soundChannels != null)
             foreach (var channel in soundChannels)
@@ -504,6 +518,7 @@ public abstract partial class BaseEngine
         restoringConsolePreferences = true;
         try { Console.RestoreState(state.Registry); }
         finally { restoringConsolePreferences = false; }
+        if (!string.IsNullOrEmpty(GraphicsDriver) && GraphicsDriver != "unknown") SynchronizeGraphicsPreferenceVariables();
         delayedConsoleInputs.Clear();
         delayedConsoleInputs.AddRange(state.DelayedInputs ?? []);
         if (Demo.RestoringState)

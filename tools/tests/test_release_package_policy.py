@@ -39,7 +39,7 @@ class ReleasePackagePolicyTests(unittest.TestCase):
         for name, output in (("XSharpDemo", self.demo), ("XSharp.LevelSandbox", self.sandbox)):
             for suffix in ("exe", "dll", "deps.json", "runtimeconfig.json"):
                 self.write(output / f"{name}.{suffix}")
-            assets = ["XSharp.Assets.Common.dll", "XSharp.Assets.X1.dll", "XSharp.Assets.X1.Menus.dll"]
+            assets = ["XSharp.Assets.Common.dll", "XSharp.Assets.X1.dll", "XSharp.Assets.X1.Menus.dll", "SDL2.dll", "SDL2-LICENSE.txt"]
             games = ("X1",) if output == self.demo else ("X1", "X2", "X3")
             if output == self.sandbox:
                 assets += ["XSharp.Assets.X2.dll", "XSharp.Assets.X3.dll"]
@@ -81,6 +81,14 @@ class ReleasePackagePolicyTests(unittest.TestCase):
         result = self.run_policy()
         self.assertEqual(0, result.returncode, result.stdout + result.stderr)
         self.assertEqual(4, result.stdout.count("archive-check"))
+
+    def test_demo_requires_the_native_sdl_library(self):
+        (self.demo / "SDL2.dll").unlink()
+        self.rejected("Missing release file")
+
+    def test_sandbox_requires_the_native_sdl_license(self):
+        (self.sandbox / "SDL2-LICENSE.txt").unlink()
+        self.rejected("Missing release file")
 
     def test_sandbox_still_requires_each_native_music_manifest(self):
         (self.sandbox / "Assets/Sounds/Native/X3/Music/manifest.json").unlink()

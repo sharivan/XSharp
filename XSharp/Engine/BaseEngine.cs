@@ -3080,6 +3080,7 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
 
     private void Render()
     {
+        if (ApplyGraphicsRestart()) return;
         PrepareFrame();
         RenderVideoFrame(clock.ElapsedTicks);
 

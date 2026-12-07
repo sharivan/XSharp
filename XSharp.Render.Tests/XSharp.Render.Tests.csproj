@@ -8,6 +8,8 @@
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
   </PropertyGroup>
   <ItemGroup>
+    <Compile Include="../XSharpDemo/DesktopGraphicsSession.cs" Link="Host/DesktopGraphicsSession.cs" />
+    <Compile Include="../XSharpDemo/DesktopGraphicsDevices.cs" Link="Host/DesktopGraphicsDevices.cs" />
     <None Include="../XSharp.Assets.X1/Capsules/*;../XSharp.Assets.X2/Capsules/*" Link="Fixtures/Capsules/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../docs/parity/common-armor-crops.json" Link="Fixtures/common-armor-crops.json" CopyToOutputDirectory="PreserveNewest" />
     <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.12.0" />

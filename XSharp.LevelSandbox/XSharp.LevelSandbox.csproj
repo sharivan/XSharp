@@ -53,6 +53,8 @@
 
   <ItemGroup>
     <Compile Include="../XSharpDemo/Program.cs" Link="Program.cs" />
+    <Compile Include="../XSharpDemo/DesktopGraphicsSession.cs" Link="DesktopGraphicsSession.cs" />
+    <Compile Include="../XSharpDemo/DesktopGraphicsDevices.cs" Link="DesktopGraphicsDevices.cs" />
     <Compile Update="LevelSelectionDialog.cs"><SubType>Form</SubType></Compile>
     <Compile Update="LevelSelectionDialog.Designer.cs"><DependentUpon>LevelSelectionDialog.cs</DependentUpon></Compile>
     <EmbeddedResource Update="LevelSelectionDialog.resx"><DependentUpon>LevelSelectionDialog.cs</DependentUpon></EmbeddedResource>

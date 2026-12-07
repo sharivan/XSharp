@@ -3,9 +3,9 @@
   "hashing": "SHA256 of UTF-8 text without BOM and with normalized LF line endings",
   "scope": "Discovery of named historical validation receipts and managed test files; not a completeness claim or semantic coverage proof",
   "command": "pwsh -NoProfile -File tools/Test-Regressions.ps1 -NoRestore",
-  "historicalReceiptCount": 66,
+  "historicalReceiptCount": 67,
   "managedTestProjectCount": 9,
-  "managedTestFileCount": 428,
+  "managedTestFileCount": 437,
   "records": [
     {
       "artifact": "docs/audio-extractor-validation.json",
@@ -50,6 +50,21 @@
       "sha256": "D1BF45DA7680BCC9B2E3230EC1EC3BC3C7D02114D6A784F54CA8CC76760CC390",
       "coverageReview": "pending",
       "automatedCases": []
+    },
+    {
+      "artifact": "docs/development/graphics-devices-validation.json",
+      "sha256": "6290BE137D258D46A632BFE68B9BF91ACEBE4A11BF04ADA2795CD6FC62809CD9",
+      "coverageReview": "mapped-partial",
+      "automatedCases": [
+        "graphics-device-policy",
+        "graphics-startup-preferences",
+        "graphics-owned-dx9-surfaces",
+        "graphics-font-caches",
+        "graphics-palette-caches",
+        "graphics-scene-mesh-caches",
+        "graphics-controller-discovery",
+        "graphics-console-preferences-and-restart"
+      ]
     },
     {
       "artifact": "docs/development/video-timing-validation.json",
@@ -443,7 +458,7 @@
     },
     {
       "project": "XSharp.Console.Tests/XSharp.Console.Tests.csproj",
-      "testFileCount": 4
+      "testFileCount": 5
     },
     {
       "project": "XSharp.LevelEditing.Tests/XSharp.LevelEditing.Tests.csproj",
@@ -455,7 +470,7 @@
     },
     {
       "project": "XSharp.Render.Tests/XSharp.Render.Tests.csproj",
-      "testFileCount": 3
+      "testFileCount": 8
     },
     {
       "project": "XSharp.Scripting.Tests/XSharp.Scripting.Tests.csproj",
@@ -463,7 +478,7 @@
     },
     {
       "project": "XSharp.Tests/XSharp.Tests.csproj",
-      "testFileCount": 372
+      "testFileCount": 375
     }
   ],
   "managedTestFiles": [
@@ -509,6 +524,7 @@
     "XSharp.Console.Tests/ConVarPolicyTests.cs",
     "XSharp.Console.Tests/EnvironmentBindingTests.cs",
     "XSharp.Console.Tests/HistoryTests.cs",
+    "XSharp.Console.Tests/HostPreferenceTests.cs",
     "XSharp.LevelEditing.Tests/DesignerSourceTests.cs",
     "XSharp.LevelEditing.Tests/MovablePasteTests.cs",
     "XSharp.LevelEditing.Tests/ProjectDiagnosticsTests.cs",
@@ -518,8 +534,13 @@
     "XSharp.Physics.Tests/ObliqueLaunchTests.cs",
     "XSharp.Physics.Tests/VerticalPhysicsTests.cs",
     "XSharp.Physics.Tests/X2VerticalTraceTests.cs",
+    "XSharp.Render.Tests/Dx9ResourceLifetimeTests.cs",
     "XSharp.Render.Tests/Dx9SpriteImageTests.cs",
+    "XSharp.Render.Tests/FontCacheTests.cs",
+    "XSharp.Render.Tests/GraphicsStartupTests.cs",
+    "XSharp.Render.Tests/PaletteCacheTests.cs",
     "XSharp.Render.Tests/RenderTests.cs",
+    "XSharp.Render.Tests/SceneMeshTests.cs",
     "XSharp.Render.Tests/VerticalScrollTests.cs",
     "XSharp.Scripting.Tests/ScriptSessionTests.cs",
     "XSharp.Scripting.Tests/ScriptSourceFileTests.cs",
@@ -556,6 +577,7 @@
     "XSharp.Tests/BreakableTests.cs",
     "XSharp.Tests/BusterChargeSoundEnvelopeTests.cs",
     "XSharp.Tests/BusterProfileTests.cs",
+    "XSharp.Tests/CachedJoystickDiscoveryTests.cs",
     "XSharp.Tests/CameraConstraintObserverTests.cs",
     "XSharp.Tests/CannonDriverAmbientMotionTests.cs",
     "XSharp.Tests/CannonDriverBodyMotionTests.cs",
@@ -632,6 +654,8 @@
     "XSharp.Tests/GamepadSettingsTests.cs",
     "XSharp.Tests/GarakutaRobotMotionTests.cs",
     "XSharp.Tests/GodConsoleSnapshotTests.cs",
+    "XSharp.Tests/GraphicsDriverSettingsTests.cs",
+    "XSharp.Tests/GraphicsSelectionPolicyTests.cs",
     "XSharp.Tests/GroundSineFallerSourceTests.cs",
     "XSharp.Tests/GroundSineFallerTests.cs",
     "XSharp.Tests/GulpferSourceTests.cs",

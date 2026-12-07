@@ -129,9 +129,17 @@ Future additions:
 
 ## Render backends
 
-The Windows demo selects a renderer with `--renderer=dx9`, `--renderer=dx11`, or
-`--renderer=opengl`. The `XSHARP_RENDERER` environment variable accepts the same
-values. Direct3D 9 is the default when neither option is supplied.
+The Windows demo and Sandbox accept `--renderer=auto|dx9|dx11|gl`
+(`opengl` remains an alias) and `--graphics-device=auto|<id>`. With no explicit
+saved preference or startup override, compatible hardware is selected in the
+operating system's high-performance order. `XSHARP_RENDERER` and
+`XSHARP_GRAPHICS_DEVICE` provide temporary startup overrides.
+
+The Graphics settings page and archived `r_driver` / `r_device` console variables
+expose the same choices. Changes ask for confirmation, then restart the supported
+graphics boundary while preserving the current level state. `r_device_list`
+lists compatible GPUs and their IDs. See [device selection, restart boundaries
+and platform limits](docs/development/graphics-devices.md).
 
 VSync defaults off. Use `r_vsync 0|1` in the console, the Graphics settings page,
 or `XSHARP_CVAR_R_VSYNC` at startup. Realtime simulation keeps its 60 Hz clock
@@ -141,7 +149,9 @@ Direct3D 11 and OpenGL share the `XSharpSDL` implementation. SDL creates the
 explicitly requested native renderer. Indexed pixels, mutable palettes, fading,
 sprites, scene layers, render targets and debug drawing use the existing engine
 contracts. Palette expansion and fading currently run on the CPU before texture
-upload. SDL native libraries are supplied by the referenced NuGet package.
+upload. The C# binding is supplied by NuGet; the pinned SDL native build adds
+verified D3D11 adapter selection. Its first build needs the Visual Studio C++
+workload, Windows SDK and CMake; subsequent builds reuse the checked local cache.
 
 Run the native rendering regressions on Windows with
 `dotnet test XSharp.Render.Tests/XSharp.Render.Tests.csproj`.

@@ -179,6 +179,126 @@
       "coverageReview": "mapped-partial",
       "assertionsReviewed": "Pure clock arithmetic, fixed logical rate across ten presentation rates, rational deadlines, host discontinuities and console/menu startup policy",
       "notEstablished": "This mapping does not prove GPU throughput or full engine input behavior; separate native/device and user movie scheduler receipts retain their measured scope."
+    },
+    {
+      "id": "graphics-device-policy",
+      "receipt": "docs/development/graphics-devices-validation.json",
+      "receiptSha256": "6290BE137D258D46A632BFE68B9BF91ACEBE4A11BF04ADA2795CD6FC62809CD9",
+      "testSource": "XSharp.Tests/GraphicsSelectionPolicyTests.cs",
+      "testSourceSha256": "61638B8C1312C940D40214B66C0F4CDCCF7F5DD679368F84B7F2D3CCB9E86A89",
+      "methods": [
+        "AutomaticSelectionPrefersCompatibleHighPerformanceHardware",
+        "ExplicitPreferencesConstrainSelection",
+        "IncompatibleOrUnavailableDevicesAreNeverSilentlySubstitutedByThePolicy",
+        "NativeIndicesCanChangeWithoutChangingTheSavedPhysicalPreference"
+      ],
+      "coverageReview": "mapped-partial",
+      "assertionsReviewed": "Hardware/software ordering, explicit compatibility constraints and boot-index/LUID independence",
+      "notEstablished": "Does not establish complete GUI interaction, physical unplug/replug, arbitrary display hardware modes, browser rendering or original-game frame/pixel/acoustic parity."
+    },
+    {
+      "id": "graphics-startup-preferences",
+      "receipt": "docs/development/graphics-devices-validation.json",
+      "receiptSha256": "6290BE137D258D46A632BFE68B9BF91ACEBE4A11BF04ADA2795CD6FC62809CD9",
+      "testSource": "XSharp.Render.Tests/GraphicsStartupTests.cs",
+      "testSourceSha256": "31570E820CCB3F0D574C4F0BE0ABCEAF55A836EA6C7F60FE2BC3502D6381BE87",
+      "methods": [
+        "StartupUsesAutomaticChoiceOnlyWhenPreferencesPermitIt",
+        "CommandLineAndEnvironmentOverridesRetainTheArchivedPreference",
+        "MissingSavedDeviceProducesABoundedStartupFallbackAndRetainsTheOriginalPreference",
+        "NativeD3D11CanReleaseAndRecreateItsSwapChainOnTheSameWindow",
+        "NativeD3D11RendererUsesTheRequestedDxgiAdapter"
+      ],
+      "coverageReview": "mapped-partial",
+      "assertionsReviewed": "Config syntax, source precedence, saved preference preservation, native GPU identity and repeated same-HWND swap-chain recreation",
+      "notEstablished": "Does not establish complete GUI interaction, physical unplug/replug, arbitrary display hardware modes, browser rendering or original-game frame/pixel/acoustic parity."
+    },
+    {
+      "id": "graphics-owned-dx9-surfaces",
+      "receipt": "docs/development/graphics-devices-validation.json",
+      "receiptSha256": "6290BE137D258D46A632BFE68B9BF91ACEBE4A11BF04ADA2795CD6FC62809CD9",
+      "testSource": "XSharp.Render.Tests/Dx9ResourceLifetimeTests.cs",
+      "testSourceSha256": "A2C50765EB31E3DF4FEEDF153D57A7BB67EDBFF4E7D11781515C456094053DE4",
+      "methods": [
+        "DisposingTextureReleasesItsOwnedSurfaceEvenWhenTheTextureIsBorrowed"
+      ],
+      "coverageReview": "mapped-partial",
+      "assertionsReviewed": "Owned surface release for owned and borrowed textures, idempotent disposal",
+      "notEstablished": "Does not establish complete GUI interaction, physical unplug/replug, arbitrary display hardware modes, browser rendering or original-game frame/pixel/acoustic parity."
+    },
+    {
+      "id": "graphics-font-caches",
+      "receipt": "docs/development/graphics-devices-validation.json",
+      "receiptSha256": "6290BE137D258D46A632BFE68B9BF91ACEBE4A11BF04ADA2795CD6FC62809CD9",
+      "testSource": "XSharp.Render.Tests/FontCacheTests.cs",
+      "testSourceSha256": "09A84A15C02192AABDB299924B7D43AD4AE6410E551C8F0EE7AEA15AF98555B3",
+      "methods": [
+        "DynamicTextReusesPrecachedTexturesAndPreservesRasterizationAfterEviction"
+      ],
+      "coverageReview": "mapped-partial",
+      "assertionsReviewed": "Native exact-size raster equivalence, bounded texture allocation and cache eviction",
+      "notEstablished": "Does not establish complete GUI interaction, physical unplug/replug, arbitrary display hardware modes, browser rendering or original-game frame/pixel/acoustic parity."
+    },
+    {
+      "id": "graphics-palette-caches",
+      "receipt": "docs/development/graphics-devices-validation.json",
+      "receiptSha256": "6290BE137D258D46A632BFE68B9BF91ACEBE4A11BF04ADA2795CD6FC62809CD9",
+      "testSource": "XSharp.Render.Tests/PaletteCacheTests.cs",
+      "testSourceSha256": "F6519F4853D13950AFF7C1D6CCAAE427A1B1F8F61141656EB4CF11CE6E85608F",
+      "methods": [
+        "IdenticalPaletteWritesDoNotInvalidateTheExpandedAtlas",
+        "PaletteLookupPreservesAll256IndicesAndExactFadeRounding"
+      ],
+      "coverageReview": "mapped-partial",
+      "assertionsReviewed": "Unchanged palette revision retention, all256 indexed colors and exact fade rounding on both SDL drivers",
+      "notEstablished": "Does not establish complete GUI interaction, physical unplug/replug, arbitrary display hardware modes, browser rendering or original-game frame/pixel/acoustic parity."
+    },
+    {
+      "id": "graphics-scene-mesh-caches",
+      "receipt": "docs/development/graphics-devices-validation.json",
+      "receiptSha256": "6290BE137D258D46A632BFE68B9BF91ACEBE4A11BF04ADA2795CD6FC62809CD9",
+      "testSource": "XSharp.Render.Tests/SceneMeshTests.cs",
+      "testSourceSha256": "96A76C12C71A8024969BCFC2E1A8B71101CA596B8CE95A3939BCDDA327C9C4BF",
+      "methods": [
+        "SceneMeshReusesGeometryWhileTrackingCameraTranslationAndScale"
+      ],
+      "coverageReview": "mapped-partial",
+      "assertionsReviewed": "Storage reuse and exact native pixel placement after camera translation/scale",
+      "notEstablished": "Does not establish complete GUI interaction, physical unplug/replug, arbitrary display hardware modes, browser rendering or original-game frame/pixel/acoustic parity."
+    },
+    {
+      "id": "graphics-controller-discovery",
+      "receipt": "docs/development/graphics-devices-validation.json",
+      "receiptSha256": "6290BE137D258D46A632BFE68B9BF91ACEBE4A11BF04ADA2795CD6FC62809CD9",
+      "testSource": "XSharp.Tests/CachedJoystickDiscoveryTests.cs",
+      "testSourceSha256": "644F2B125432FA9E654848BAA4BA6529102BB4BFD9236F133624AC60D5175394",
+      "methods": [
+        "InitialInventoryIsSynchronousAndSlowRefreshNeverBlocksOrDuplicatesWork",
+        "FailedRefreshIsReportedOnceAndRetainsTheLastGoodInventory",
+        "InitialDiscoveryFailureCanBeRetriedWithoutPublishingAnEmptyDisconnect"
+      ],
+      "coverageReview": "mapped-partial",
+      "assertionsReviewed": "Initial synchronous inventory, pending refresh without blocking or duplicate work, failure retention and retry",
+      "notEstablished": "Does not establish complete GUI interaction, physical unplug/replug, arbitrary display hardware modes, browser rendering or original-game frame/pixel/acoustic parity."
+    },
+    {
+      "id": "graphics-console-preferences-and-restart",
+      "receipt": "docs/development/graphics-devices-validation.json",
+      "receiptSha256": "6290BE137D258D46A632BFE68B9BF91ACEBE4A11BF04ADA2795CD6FC62809CD9",
+      "testSource": "XSharp.Tests/GraphicsDriverSettingsTests.cs",
+      "testSourceSha256": "3D73C4EE79BE3AD601A430E531307837FC3E16395F148C170A489B27817991C1",
+      "methods": [
+        "HeadlessGraphicsDefaultsRoundTripThroughTheConsoleRegistryWithoutRequestingHardware",
+        "GraphicsDriverChangeRequiresConfirmationAndWaitsForACompleteFrame",
+        "CancellingGraphicsRestartPreservesDriverAndArchivedPreference",
+        "DesktopDriverSelectionRejectsWebGlAndHostsWithoutConfirmation",
+        "RestoringGameStateDoesNotSelectAnotherHostDriver",
+        "GraphicsDeviceChangeIsConfirmedAndSameDriverSelectionDoesNotLoseItsPendingRestart",
+        "FailedDeviceRestartRestoresItsPreferenceWithoutAdvancingTheWorld"
+      ],
+      "coverageReview": "mapped-partial",
+      "assertionsReviewed": "Archived/non-simulation settings, explicit confirmation/cancellation, pending device retention, failed-device preference rollback, host-safe state restore and headless registry defaults",
+      "notEstablished": "Native complete-engine transitions are separately recorded; these headless tests do not establish interactive GUI confirmation or all host failures."
     }
   ],
   "hashing": "SHA256 of UTF-8 text without BOM and with normalized LF line endings"

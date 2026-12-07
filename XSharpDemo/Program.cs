@@ -94,17 +94,21 @@ internal static class Program
                 .Select(arg => Path.GetFullPath(arg[assetPackageOption.Length..], callerDirectory)).ToArray();
             string profileArgument = args.FirstOrDefault(arg => arg.StartsWith(profileAssetOption, StringComparison.OrdinalIgnoreCase));
             string playerProfileAsset = profileArgument?[profileAssetOption.Length..];
-            string renderer = args.FirstOrDefault(argument => argument.StartsWith("--renderer=", StringComparison.OrdinalIgnoreCase))?[11..]
-                ?? Environment.GetEnvironmentVariable("XSHARP_RENDERER") ?? "dx9";
-            Type engineType = renderer.ToLowerInvariant() switch
-            {
-                "dx9" => typeof(DX9Engine),
-                "dx11" => typeof(DX11Engine),
-                "opengl" => typeof(OpenGLEngine),
-                _ => throw new ArgumentException($"Unknown renderer '{renderer}'. Expected dx9, dx11 or opengl.")
-            };
+            var graphicsDevices = DesktopGraphicsDevices.Discover();
+            var graphicsStartup = DesktopGraphicsSession.Startup(args, graphicsDevices);
+            string driverPreference = graphicsStartup.DriverPreference;
+            string devicePreference = graphicsStartup.DevicePreference;
+            bool initialAdapter = true;
             Action<BaseEngine> configure = engine =>
             {
+                engine.GraphicsPreferencesResolvedAtStartup = true;
+                engine.ConfigureGraphicsPreferences(driverPreference, devicePreference, graphicsDevices,
+                    initialAdapter ? graphicsStartup.SavedDriver : driverPreference,
+                    initialAdapter ? graphicsStartup.SavedDevice : devicePreference);
+                engine.ConfirmGraphicsRestart = next => MessageBox.Show(form,
+                    $"Switch to '{next}'? Graphics resources must be restarted. The current level state will be preserved.\n\nRestart now?",
+                    "Restart graphics", MessageBoxButtons.YesNo, MessageBoxIcon.Question,
+                    MessageBoxDefaultButton.Button2) == DialogResult.Yes;
 #if LEVEL_SANDBOX
                 engine.ConsoleCheatsByDefault = true;
 #endif
@@ -135,22 +139,31 @@ internal static class Program
                     engine.PlayerArmor = engine.LoadArmorProfileAsset(armorProfileArgument[armorProfileOption.Length..]);
 #endif
             };
-            BaseEngine.Initialize(engineType, initializers, new XSharp.Engine.Content.IGameContentModule[]
+            void InitializeEngine(string driver, string selectedDriverPreference, string selectedDevicePreference)
             {
-                new XSharp.Enemies.X1.X1EnemiesModule(),
-                new XSharp.Objects.X1.X1ObjectsModule(),
+                driverPreference = selectedDriverPreference;
+                devicePreference = selectedDevicePreference;
+                BaseEngine.Initialize(DesktopGraphicsSession.EngineType(driver), (object) initializers, new XSharp.Engine.Content.IGameContentModule[]
+                {
+                    new XSharp.Enemies.X1.X1EnemiesModule(),
+                    new XSharp.Objects.X1.X1ObjectsModule(),
 #if LEVEL_SANDBOX
-                new XSharp.Objects.X2.X2ObjectsModule(),
-                new XSharp.Enemies.X2.X2EnemiesModule { EnableAclanda = true },
-                new XSharp.Enemies.X3.X3EnemiesModule(),
-                new XSharp.Gameplay.X2.X2GameplayModule(),
+                    new XSharp.Objects.X2.X2ObjectsModule(),
+                    new XSharp.Enemies.X2.X2EnemiesModule { EnableAclanda = true },
+                    new XSharp.Enemies.X3.X3EnemiesModule(),
+                    new XSharp.Gameplay.X2.X2GameplayModule(),
 #endif
-                new XSharp.Bosses.X1.X1BossesModule()
-            }, manager, configure);
-            if (args.Any(arg => arg.Equals("--mute", StringComparison.OrdinalIgnoreCase)))
-                for (int channel = 0; channel < 8; channel++)
-                    if (BaseEngine.Engine.GetSoundChannelByIndex(channel) is XSharp.Engine.Sound.NAudioSoundChannel audio)
-                        audio.Muted = true; // Host mute must survive console/config volume updates.
+                    new XSharp.Bosses.X1.X1BossesModule()
+                }, manager, configure);
+                if (args.Any(arg => arg.Equals("--mute", StringComparison.OrdinalIgnoreCase)))
+                    for (int channel = 0; channel < 8; channel++)
+                        if (BaseEngine.Engine.GetSoundChannelByIndex(channel) is XSharp.Engine.Sound.NAudioSoundChannel audio)
+                            audio.Muted = true; // Host mute must survive console/config volume updates.
+            }
+            InitializeEngine(graphicsStartup.Selection.Driver, driverPreference, devicePreference);
+            initialAdapter = false;
+            if (graphicsStartup.Warning != null) BaseEngine.Engine.Console.Print(graphicsStartup.Warning, XSharp.CommandConsole.ConsoleLineKind.Warning);
+            BaseEngine.Engine.Console.Print($"Graphics active: {BaseEngine.Engine.GraphicsDriver} / {BaseEngine.Engine.ActiveGraphicsDevice?.Name}.");
 #if LEVEL_SANDBOX
             // The editor launch smoke exercises the real host/device/level initialization without showing a game window.
             if (args.FirstOrDefault(a => a.StartsWith("--editor-smoke-frames=")) is { } smoke)
@@ -159,9 +172,19 @@ internal static class Program
                 for (int frame = 0; frame < count; frame++) BaseEngine.RunSingleFrame();
                 return;
             }
-            using var levelSelector = new LevelSandbox.SandboxLevelSelector(form, levelAssets);
 #endif
-            BaseEngine.Run();
+            while (!form.IsDisposed)
+            {
+#if LEVEL_SANDBOX
+                using (var levelSelector = new LevelSandbox.SandboxLevelSelector(form, levelAssets))
+                    BaseEngine.Run();
+#else
+                BaseEngine.Run();
+#endif
+                if (form.IsDisposed || BaseEngine.Engine?.GraphicsRestartTarget == null) break;
+                DesktopGraphicsSession.Restart(InitializeEngine, message => MessageBox.Show(form, message,
+                    "Graphics restart", MessageBoxButtons.OK, MessageBoxIcon.Warning));
+            }
         }
 #if !DEBUG
         catch (Exception e)

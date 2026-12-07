@@ -87,6 +87,9 @@ public sealed class ConVar
         get; private set;
     }
     internal string ArchiveString => environmentArchiveValue ?? String;
+    /// <summary>Keep a host's saved preference while using a temporary startup
+    /// override. The next explicit Set clears this override, as environment import does.</summary>
+    public void PreserveArchivedValue(string value) => environmentArchiveValue = Normalize(value);
     public event Action<ConVar, string>? Changed;
     public string String => Getter?.Invoke() ?? StoredValue;
     public double Float => double.TryParse(String, NumberStyles.Float, CultureInfo.InvariantCulture, out double n) && double.IsFinite(n) ? n : 0;

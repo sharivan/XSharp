@@ -2,6 +2,7 @@ using System.Runtime.InteropServices;
 using XSharp.Engine;
 using XSharp.Engine.Graphics;
 using XSharp.Graphics;
+using XSharp.Math.Geometry;
 using static SDL2.SDL;
 using Color = XSharp.Graphics.Color;
 
@@ -13,6 +14,7 @@ public sealed class SdlRenderDevice : IDisposable
     private IntPtr window;
     private bool videoInitialized;
     private readonly HashSet<SdlTexture> textures = [];
+    public long TextureCreationCount { get; private set; }
     public IntPtr Renderer
     {
         get; private set;
@@ -23,13 +25,22 @@ public sealed class SdlRenderDevice : IDisposable
     }
 
     public bool VerticalSync { get; private set; }
-    public SdlRenderDevice(IntPtr windowHandle, string driver, bool vsync = false)
+    public long AdapterRuntimeId { get; private set; }
+    public string DeviceName { get; private set; }
+    public SdlRenderDevice(IntPtr windowHandle, string driver, bool vsync = false, int? adapterIndex = null)
     {
         SDL_SetMainReady();
+        // SDL disables automatic batching for an explicitly selected renderer.
+        // Every draw here goes through SDL, so batching is safe and avoids a
+        // GPU submission for every tile/sprite primitive.
+        SDL_SetHint("SDL_RENDER_BATCHING", "1");
         Check(SDL_InitSubSystem(SDL_INIT_VIDEO));
         videoInitialized = true;
         try
         {
+            string requestedAdapter = (adapterIndex ?? 0).ToString(System.Globalization.CultureInfo.InvariantCulture);
+            SDL_SetHint("XSHARP_D3D11_ADAPTER", requestedAdapter);
+            SDL_SetHint("XSHARP_D3D11_ADAPTER_ACTIVE", "pending");
             // OpenGL needs a pixel format when SDL wraps an existing WinForms HWND.
             SDL_SetHint("SDL_VIDEO_FOREIGN_WINDOW_OPENGL", driver == "opengl" ? "1" : "0");
             window = SDL_CreateWindowFrom(windowHandle);
@@ -51,6 +62,33 @@ public sealed class SdlRenderDevice : IDisposable
             VerticalSync = vsync;
             Check(SDL_GetRendererInfo(Renderer, out var actual));
             Driver = Marshal.PtrToStringUTF8(actual.name);
+            if (driver == "direct3d11")
+            {
+                if (adapterIndex.HasValue && SDL_GetHint("XSHARP_D3D11_ADAPTER_ACTIVE") != requestedAdapter)
+                    throw new NotSupportedException("The loaded SDL2 does not support explicit adapter selection. Build the pinned XSharp native SDL library.");
+                var iid = new Guid("54ec77fa-1377-44e6-8c32-88fd5f44c84c");
+                // SDL_RenderGetD3D11Device adds a reference. Balance it even
+                // though QueryInterface gives us a separate owned DXGI reference.
+                nint nativeDevice = SDL_RenderGetD3D11Device(Renderer);
+                Require(nativeDevice);
+                nint pointer;
+                try
+                {
+                    int hr = Marshal.QueryInterface(nativeDevice, in iid, out pointer);
+                    if (hr < 0) Marshal.ThrowExceptionForHR(hr);
+                }
+                finally { Marshal.Release(nativeDevice); }
+                using var device = new SharpDX.DXGI.Device(pointer);
+                using var adapter = device.Adapter;
+                var description = adapter.Description;
+                AdapterRuntimeId = description.Luid;
+                DeviceName = description.Description.TrimEnd('\0', ' ');
+            }
+            else
+            {
+                var getString = Marshal.GetDelegateForFunctionPointer<GetGlString>(SDL_GL_GetProcAddress("glGetString"));
+                DeviceName = Marshal.PtrToStringAnsi(getString(0x1F01)) ?? "System-selected OpenGL device";
+            }
             Check(SDL_SetRenderDrawBlendMode(Renderer, SDL_BlendMode.SDL_BLENDMODE_BLEND));
         }
         catch
@@ -60,11 +98,15 @@ public sealed class SdlRenderDevice : IDisposable
         }
     }
 
+    [UnmanagedFunctionPointer(CallingConvention.Winapi)]
+    private delegate IntPtr GetGlString(uint name);
+
     public SdlTexture CreateTexture(int width, int height, Format format = Format.A8R8G8B8, bool target = false)
     {
         ObjectDisposedException.ThrowIf(Renderer == IntPtr.Zero, this);
         var texture = new SdlTexture(this, width, height, format, target);
         textures.Add(texture);
+        TextureCreationCount++;
         return texture;
     }
     public void SetVerticalSync(bool enabled)
@@ -170,7 +212,7 @@ public sealed class SdlRenderDevice : IDisposable
 
     internal static Color Fade(Color color, FadingControl fading)
     {
-        if (fading == null)
+        if (fading == null || fading.FadingLevel == Vector4.Zero)
             return color;
         var levels = fading.FadingLevel;
         var target = fading.FadingColor;

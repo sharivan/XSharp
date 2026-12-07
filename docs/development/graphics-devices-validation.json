@@ -1,0 +1,460 @@
+{
+  "date": "2026-12-07",
+  "scope": "Desktop driver/GPU selection, resource lifetime, cached rendering and nonblocking controller discovery; not complete native-game or browser rendering parity",
+  "focusedNativeRenderTestsPassed": 93,
+  "focusedCoreSelectionAndControllerTestsPassed": 36,
+  "nativeSwapChainRegressionFailedBeforeFix": true,
+  "nativeDx9OwnedSurfaceCasesFailedBeforeFix": 2,
+  "performance": [
+    {
+      "videoTiming": true,
+      "driver": "direct3d9",
+      "device": {
+        "Id": "pci:8086:0166:10E81462:08",
+        "Name": "Intel(R) HD Graphics 4000",
+        "Driver": "dx9",
+        "BackendIndex": 0,
+        "PerformanceRank": 1,
+        "DedicatedMemory": 33554432,
+        "Software": false,
+        "RuntimeId": 47569
+      },
+      "defaultVSync": false,
+      "results": [
+        {
+          "vsync": false,
+          "frames": 121,
+          "seconds": 2.0164446,
+          "fps": 60.00660766975696,
+          "completedUpdates": 121,
+          "simulationHz": 60.00660766975696,
+          "costs": {
+            "renderMs": 7.05428347107438,
+            "presentMs": 0.23003305785123968,
+            "logicalMs": 4.7944702479338845,
+            "controllerDiscoveryMs": 0.0007785123966942149,
+            "discoveryCalls": 4,
+            "discoveryMaxMs": 30.6587
+          }
+        },
+        {
+          "vsync": true,
+          "frames": 120,
+          "seconds": 2.0049891,
+          "fps": 59.850699437717644,
+          "completedUpdates": 121,
+          "simulationHz": 60.34945526636529,
+          "costs": {
+            "renderMs": 16.690316666666668,
+            "presentMs": 10.445422500000001,
+            "logicalMs": 4.4004916666666665,
+            "controllerDiscoveryMs": 0.0010991666666666665,
+            "discoveryCalls": 4,
+            "discoveryMaxMs": 30.6587
+          }
+        },
+        {
+          "vsync": false,
+          "frames": 121,
+          "seconds": 2.016664,
+          "fps": 60.000079338947884,
+          "completedUpdates": 121,
+          "simulationHz": 60.000079338947884,
+          "costs": {
+            "renderMs": 6.279342975206612,
+            "presentMs": 0.20932727272727275,
+            "logicalMs": 4.21113305785124,
+            "controllerDiscoveryMs": 0.0008322314049586777,
+            "discoveryCalls": 4,
+            "discoveryMaxMs": 30.6587
+          }
+        }
+      ],
+      "synthetic": [
+        {
+          "refresh": 30,
+          "updates": 61,
+          "partialUpdates": 0
+        },
+        {
+          "refresh": 75,
+          "updates": 61,
+          "partialUpdates": 0
+        },
+        {
+          "refresh": 144,
+          "updates": 61,
+          "partialUpdates": 0
+        },
+        {
+          "refresh": 165,
+          "updates": 61,
+          "partialUpdates": 0
+        }
+      ],
+      "muted": true,
+      "partialUpdates": 0
+    },
+    {
+      "videoTiming": true,
+      "driver": "direct3d11",
+      "device": {
+        "Id": "pci:10DE:11E0:10E81462:A1",
+        "Name": "NVIDIA GeForce GTX 770M",
+        "Driver": "dx11",
+        "BackendIndex": 1,
+        "PerformanceRank": 0,
+        "DedicatedMemory": 3176988672,
+        "Software": false,
+        "RuntimeId": 48419
+      },
+      "defaultVSync": false,
+      "results": [
+        {
+          "vsync": false,
+          "frames": 121,
+          "seconds": 2.0164202,
+          "fps": 60.00733378886007,
+          "completedUpdates": 121,
+          "simulationHz": 60.00733378886007,
+          "costs": {
+            "renderMs": 8.91262644628099,
+            "presentMs": 0.6959809917355372,
+            "logicalMs": 4.2541049586776865,
+            "controllerDiscoveryMs": 0.0007826446280991736,
+            "discoveryCalls": 4,
+            "discoveryMaxMs": 31.5948
+          }
+        },
+        {
+          "vsync": true,
+          "frames": 120,
+          "seconds": 2.0058755,
+          "fps": 59.8242513057266,
+          "completedUpdates": 120,
+          "simulationHz": 59.8242513057266,
+          "costs": {
+            "renderMs": 16.6990575,
+            "presentMs": 9.1372675,
+            "logicalMs": 4.198451666666667,
+            "controllerDiscoveryMs": 0.0007516666666666667,
+            "discoveryCalls": 4,
+            "discoveryMaxMs": 31.5948
+          }
+        },
+        {
+          "vsync": false,
+          "frames": 121,
+          "seconds": 2.0166019,
+          "fps": 60.00192700403585,
+          "completedUpdates": 121,
+          "simulationHz": 60.00192700403585,
+          "costs": {
+            "renderMs": 8.375095041322314,
+            "presentMs": 0.6293867768595042,
+            "logicalMs": 4.078188429752066,
+            "controllerDiscoveryMs": 0.0006991735537190082,
+            "discoveryCalls": 4,
+            "discoveryMaxMs": 31.5948
+          }
+        }
+      ],
+      "synthetic": [
+        {
+          "refresh": 30,
+          "updates": 61,
+          "partialUpdates": 0
+        },
+        {
+          "refresh": 75,
+          "updates": 61,
+          "partialUpdates": 0
+        },
+        {
+          "refresh": 144,
+          "updates": 61,
+          "partialUpdates": 0
+        },
+        {
+          "refresh": 165,
+          "updates": 61,
+          "partialUpdates": 0
+        }
+      ],
+      "muted": true,
+      "partialUpdates": 0
+    },
+    {
+      "videoTiming": true,
+      "driver": "opengl",
+      "device": {
+        "Id": "system",
+        "Name": "Intel(R) HD Graphics 4000",
+        "Driver": "gl",
+        "BackendIndex": 0,
+        "PerformanceRank": 20000,
+        "DedicatedMemory": 0,
+        "Software": false,
+        "RuntimeId": 0
+      },
+      "defaultVSync": false,
+      "results": [
+        {
+          "vsync": false,
+          "frames": 120,
+          "seconds": 2.0001774,
+          "fps": 59.99467847201953,
+          "completedUpdates": 120,
+          "simulationHz": 59.99467847201953,
+          "costs": {
+            "renderMs": 8.972728333333333,
+            "presentMs": 0.37486416666666666,
+            "logicalMs": 4.03564,
+            "controllerDiscoveryMs": 0.0007141666666666667,
+            "discoveryCalls": 4,
+            "discoveryMaxMs": 31.9716
+          }
+        },
+        {
+          "vsync": true,
+          "frames": 120,
+          "seconds": 2.0153631,
+          "fps": 59.54262038438632,
+          "completedUpdates": 120,
+          "simulationHz": 59.54262038438632,
+          "costs": {
+            "renderMs": 16.772835,
+            "presentMs": 8.413181666666667,
+            "logicalMs": 3.8108591666666665,
+            "controllerDiscoveryMs": 0.00076,
+            "discoveryCalls": 4,
+            "discoveryMaxMs": 31.9716
+          }
+        },
+        {
+          "vsync": false,
+          "frames": 121,
+          "seconds": 2.0167117,
+          "fps": 59.99866019520787,
+          "completedUpdates": 120,
+          "simulationHz": 59.5028034993797,
+          "costs": {
+            "renderMs": 8.877492561983471,
+            "presentMs": 0.38455371900826446,
+            "logicalMs": 3.9262,
+            "controllerDiscoveryMs": 0.000784297520661157,
+            "discoveryCalls": 4,
+            "discoveryMaxMs": 31.9716
+          }
+        }
+      ],
+      "synthetic": [
+        {
+          "refresh": 30,
+          "updates": 61,
+          "partialUpdates": 0
+        },
+        {
+          "refresh": 75,
+          "updates": 61,
+          "partialUpdates": 0
+        },
+        {
+          "refresh": 144,
+          "updates": 61,
+          "partialUpdates": 0
+        },
+        {
+          "refresh": 165,
+          "updates": 61,
+          "partialUpdates": 0
+        }
+      ],
+      "muted": true,
+      "partialUpdates": 0
+    }
+  ],
+  "performanceLimits": [
+    "Hidden-window, muted Penguin fixture on this computer; not all maps, physical display refresh changes or throughput guarantees",
+    "discoveryMaxMs includes initialization; controllerDiscoveryMs measures frame-thread time per presentation during the phase"
+  ],
+  "nativeSDL": {
+    "sourceRevision": "release-2.32.10",
+    "sourceSha256": "7A3C207B8509EDC487D658DF357AD764CD852D68FE248D307B25C0741D52FDF0",
+    "patch": "xsharp-dxgi-adapter-v1",
+    "architecture": "x64",
+    "binarySha256": "6371491FB649B8E21238E6E231A4476C691D81AD3DE5937BDFAAE88027767FA0",
+    "sourceUrl": "https://github.com/libsdl-org/SDL/archive/refs/tags/release-2.32.10.zip"
+  },
+  "remaining": [
+    "Working WebGL adapter",
+    "Physical arbitrary GPU selection for WGL/Optimus",
+    "Identical PCI GPU identity disambiguation",
+    "Physical controller unplug/replug not re-tested"
+  ],
+  "managedProjects": [
+    {
+      "project": "AudioExtractor.Tests",
+      "passed": 60,
+      "failed": 0,
+      "notExecuted": 0
+    },
+    {
+      "project": "EnemyExtractor.Tests",
+      "passed": 93,
+      "failed": 0,
+      "notExecuted": 0
+    },
+    {
+      "project": "XSharp.Audio.Tests",
+      "passed": 120,
+      "failed": 0,
+      "notExecuted": 0
+    },
+    {
+      "project": "XSharp.Console.Tests",
+      "passed": 53,
+      "failed": 0,
+      "notExecuted": 0
+    },
+    {
+      "project": "XSharp.LevelEditing.Tests",
+      "passed": 58,
+      "failed": 0,
+      "notExecuted": 0
+    },
+    {
+      "project": "XSharp.Physics.Tests",
+      "passed": 50,
+      "failed": 0,
+      "notExecuted": 0
+    },
+    {
+      "project": "XSharp.Render.Tests",
+      "passed": 93,
+      "failed": 0,
+      "notExecuted": 0
+    },
+    {
+      "project": "XSharp.Scripting.Tests",
+      "passed": 31,
+      "failed": 0,
+      "notExecuted": 0
+    },
+    {
+      "project": "XSharp.Tests",
+      "passed": 6997,
+      "failed": 0,
+      "notExecuted": 0
+    }
+  ],
+  "managedPassed": 7555,
+  "pythonSuites": [
+    {
+      "suite": "coverage-inventory",
+      "passed": 4
+    },
+    {
+      "suite": "tools",
+      "passed": 39
+    },
+    {
+      "suite": "parity",
+      "passed": 63
+    },
+    {
+      "suite": "levels",
+      "passed": 27
+    },
+    {
+      "suite": "bizhawk-tools",
+      "passed": 33
+    }
+  ],
+  "pythonPassed": 166,
+  "regressionEvidenceDirectory": "C:\\Users\\miste\\AppData\\Local\\Temp\\XSharp-regressions\\20261207-203454-435",
+  "nativeDriverAndDeviceTransitions": {
+    "graphicsRestart": true,
+    "results": [
+      {
+        "from": "dx9",
+        "target": "dx11",
+        "hostRestart": true,
+        "samePlayer": false,
+        "simulationPreserved": true
+      },
+      {
+        "from": "dx11",
+        "target": "gl",
+        "hostRestart": false,
+        "samePlayer": true,
+        "simulationPreserved": true
+      },
+      {
+        "from": "gl",
+        "target": "dx9",
+        "hostRestart": true,
+        "samePlayer": false,
+        "simulationPreserved": true
+      },
+      {
+        "from": "dx9",
+        "target": "dx11",
+        "hostRestart": true,
+        "samePlayer": false,
+        "simulationPreserved": true
+      },
+      {
+        "target": "dx11",
+        "device": "pci:8086:0166:10E81462:08",
+        "Name": "Intel(R) HD Graphics 4000",
+        "hostRestart": false,
+        "samePlayer": true,
+        "simulationPreserved": true
+      },
+      {
+        "target": "dx11",
+        "device": "pci:10DE:11E0:10E81462:A1",
+        "Name": "NVIDIA GeForce GTX 770M",
+        "hostRestart": false,
+        "samePlayer": true,
+        "simulationPreserved": true
+      }
+    ],
+    "muted": true
+  },
+  "releasePublish": {
+    "published": true,
+    "nativeSDLHash": "6371491FB649B8E21238E6E231A4476C691D81AD3DE5937BDFAAE88027767FA0",
+    "excludedGames": [
+      "X2",
+      "X3"
+    ],
+    "requiredFiles": [
+      "XSharpDemo.dll",
+      "XSharpDemo.exe",
+      "XSharpSDL.dll",
+      "XSharpDX9.dll",
+      "XSharpDX11.dll",
+      "XSharpOpenGL.dll",
+      "SDL2.dll",
+      "SDL2-LICENSE.txt",
+      "Assets/Sounds/OST/X1/12 - Chill Penguin.mp3"
+    ],
+    "files": 454
+  },
+  "icelessContract": "Validated existing418-input Y/VX/VY/HP/RNG contract and X through318; later X and camera remain outside this contract.",
+  "scopeNotes": [
+    "The current FPS fixture is Chill Penguin, not a new throughput replay of the reported Sponge movie.",
+    "Snapshot/Neon/armor registry regressions are protected with the full suite, including the newly added headless automatic-driver default round trip.",
+    "No physical monitor refresh mode or USB connection was changed; native device identity, pixels and programmatic restart were tested."
+  ],
+  "commands": {
+    "fullGate": "pwsh -NoProfile -File tools/Test-Regressions.ps1 -NoRestore",
+    "nativeRenderTests": "dotnet test XSharp.Render.Tests/XSharp.Render.Tests.csproj --no-restore",
+    "nativeTiming": "dotnet tests/XSharp.LevelSmoke/bin/Debug/net9.0-windows7.0/XSharp.LevelSmoke.dll --video-timing=direct3d11 --graphics-device=auto --content-root=XSharpDemo/bin/Debug/net9.0-windows7.0 (repeat with direct3d9 and opengl)",
+    "nativeRestart": "Same LevelSmoke command with --video-timing=direct3d9 --graphics-restart --graphics-device=auto",
+    "sandboxBuild": "dotnet build XSharp.LevelSandbox/XSharp.LevelSandbox.csproj --no-restore",
+    "demoPublish": "dotnet publish XSharpDemo/XSharpDemo.csproj -c Release --no-restore --self-contained false -o <new temporary directory>"
+  }
+}

@@ -289,3 +289,6 @@ SpriteBatchTest2/
 
 # Regenerable editable snapshots; copy a project elsewhere before authoring edits.
 /XSharp.LevelSandbox/Assets/LevelSources/
+
+# Rebuilt from pinned SDL sources by tools/Build-NativeSDL.ps1.
+/XSharpSDL/native/

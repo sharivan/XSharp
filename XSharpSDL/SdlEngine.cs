@@ -75,7 +75,12 @@ public abstract partial class SdlEngine : BaseEngine
 
     protected override void InitGraphicDevice()
     {
-        Device = new SdlRenderDevice(Control.Handle, RendererDriver, VerticalSync);
+        string native = runtimeRendererDriver ?? RendererDriver;
+        var route = ResolveGraphicsDevice(GraphicsDriverNames.Normalize(native));
+        Device = new SdlRenderDevice(Control.Handle, native, VerticalSync, native == "direct3d11" ? route?.BackendIndex : null);
+        if (route?.RuntimeId is not (null or 0) && Device.AdapterRuntimeId != route.RuntimeId)
+            throw new InvalidOperationException("The graphics device does not match the requested physical adapter.");
+        ActiveGraphicsDevice = route is null ? new("system", Device.DeviceName, GraphicsDriverNames.Normalize(native), 0, 0, 0) : route with { Name = Device.DeviceName };
         deviceClientSize = Control.ClientSize;
     }
     protected override void DisposeDeviceResources()
@@ -234,7 +239,24 @@ public abstract partial class SdlEngine : BaseEngine
         MessageBox.Show(Control, message, "X#");
     }
 
+    private string runtimeRendererDriver;
+    public override string GraphicsDriver => GraphicsDriverNames.Normalize(Device?.Driver ?? runtimeRendererDriver ?? RendererDriver);
     public override bool? ActiveVerticalSync => Device?.VerticalSync;
+    protected override bool TryRestartGraphicsDevice(string driver)
+    {
+        if (driver is not ("dx11" or "gl")) return false;
+        string previous = runtimeRendererDriver;
+        runtimeRendererDriver = driver == "dx11" ? "direct3d11" : "opengl";
+        try { ResetDevice(); }
+        catch
+        {
+            RollBackGraphicsDevicePreference();
+            runtimeRendererDriver = previous;
+            ResetDevice();
+            throw;
+        }
+        return true;
+    }
     protected override void PrepareFrame()
     {
         if (Device == null || Device.VerticalSync == VerticalSync) return;
@@ -349,12 +371,12 @@ public abstract partial class SdlEngine : BaseEngine
         return true;
     }
 
-    internal void DrawQuad(SdlTexture texture, float x, float y, float width, float height, Matrix transform, Palette palette, FadingControl fading, bool linear = false)
+    internal void DrawQuad(SdlTexture texture, float x, float y, float width, float height, Matrix transform, Palette palette, FadingControl fading, bool linear = false, float u1 = 1, float v1 = 1)
     {
         var vertices = new[]
         {
-            TransformVertex(x,y,0,0,transform), TransformVertex(x+width,y,1,0,transform), TransformVertex(x+width,y+height,1,1,transform),
-            TransformVertex(x,y,0,0,transform), TransformVertex(x+width,y+height,1,1,transform), TransformVertex(x,y+height,0,1,transform)
+            TransformVertex(x,y,0,0,transform), TransformVertex(x+width,y,u1,0,transform), TransformVertex(x+width,y+height,u1,v1,transform),
+            TransformVertex(x,y,0,0,transform), TransformVertex(x+width,y+height,u1,v1,transform), TransformVertex(x,y+height,0,v1,transform)
         };
         Device.Draw(texture, vertices, palette, fading, linear);
     }

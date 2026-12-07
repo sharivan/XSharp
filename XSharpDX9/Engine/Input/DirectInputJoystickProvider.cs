@@ -3,11 +3,30 @@ using SharpDX.DirectInput;
 namespace XSharp.Engine.Input;
 
 /// <summary>Shared by the DX9 and SDL hosts. Installed-but-absent devices are excluded.</summary>
-public sealed class DirectInputJoystickProvider(DirectInput directInput) : IJoystickProvider
+public sealed class DirectInputJoystickProvider : IJoystickProvider
 {
-    public IReadOnlyList<JoystickDevice> GetDevices()
+    private readonly DirectInput directInput;
+    private readonly CachedJoystickDiscovery discovery;
+
+    public DirectInputJoystickProvider(DirectInput directInput)
     {
-        return directInput
+        this.directInput = directInput;
+        discovery = new(() => Enumerate(directInput), RefreshInventory);
+    }
+
+    public IReadOnlyList<JoystickDevice> GetDevices() => discovery.ReadLatest();
+
+    private static IReadOnlyList<JoystickDevice> RefreshInventory()
+    {
+        // The worker owns and disposes its own COM interface. The main-thread
+        // interface and acquired controller are never shared across threads.
+        using var discoveryInput = new DirectInput();
+        return Enumerate(discoveryInput);
+    }
+
+    private static IReadOnlyList<JoystickDevice> Enumerate(DirectInput input)
+    {
+        return input
         .GetDevices(DeviceClass.GameControl, DeviceEnumerationFlags.AttachedOnly)
         .OrderBy(device => device.Type == DeviceType.Gamepad ? 0 : 1)
         .ThenBy(device => device.InstanceName, StringComparer.Ordinal)

@@ -34,11 +34,13 @@ public class DX9Texture : ITexture
 
     public void Dispose()
     {
-        if (canDispose)
-        {
-            impl?.Dispose();
-            GC.SuppressFinalize(this);
-        }
+        // GetSurfaceLevel adds its own COM reference, even for a borrowed
+        // texture. Release it before releasing our optional texture ownership.
+        renderTargetImpl?.Dispose();
+        renderTargetImpl = null;
+        if (canDispose) impl?.Dispose();
+        impl = null;
+        GC.SuppressFinalize(this);
     }
 
     public SurfaceDescription GetLevelDescription(int level)
