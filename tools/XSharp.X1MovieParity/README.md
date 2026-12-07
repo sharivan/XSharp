@@ -39,3 +39,10 @@ records core/tool assembly hashes, level source revision and package hash, every
 input result and periodic actual render-target captures. Independent Python
 auditing rejects changed reference data, missing frames, false deltas, low-byte
 differences hidden by rounding and inconsistent percentages/reports.
+
+The report's `configuration` object records the effective X1 player/physics/
+buster profiles, original slot policy and native ladder/walk/wall/landing timing
+flags. `X1Strict` enforces available X1 preset and upgrade/buster rules; it is
+not proof that every X1 controller has been calibrated or that a complete native
+camera/animation/state importer exists. X2-only content controllers are not
+substituted to label an X1 run as fully faithful.

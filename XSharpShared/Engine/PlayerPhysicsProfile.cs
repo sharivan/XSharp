@@ -74,6 +74,9 @@ public record PlayerPhysicsProfile
     {
         get; init;
     }
+    /// <summary>Complete the top-exit controller's final displacement before
+    /// clearing its stored velocity when its movement timer expires (X1).</summary>
+    public virtual bool TopLadderClimbMovesBeforeTimer => false;
     /// <summary>Retain the dash-stop speed while motion pauses, and accept a walking transition on its input frame (X2).</summary>
     public bool UseOriginalDashStopTiming
     {

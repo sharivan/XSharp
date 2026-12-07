@@ -1,0 +1,24 @@
+{
+  "date": "2026-12-07",
+  "fixtureStates": 73,
+  "focused": {
+    "passed": 1046,
+    "skipped": 4,
+    "failed": 0
+  },
+  "fullSuite": {
+    "passed": 6840,
+    "skipped": 0,
+    "failed": 0
+  },
+  "movieHostBuild": "0 warnings/errors",
+  "sandboxBuild": "0 warnings/errors",
+  "nativeOriginalNotRecaptured": true,
+  "engineUsesReferenceCadence": false,
+  "completeNativeStateImported": false,
+  "unchangedGamePresets": [
+    "X2 top-climb motion order",
+    "X3 top-climb motion order",
+    "legacy custom ladder timing"
+  ]
+}

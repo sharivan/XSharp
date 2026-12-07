@@ -7,6 +7,7 @@
     <Nullable>annotations</Nullable>
   </PropertyGroup>
   <ItemGroup>
+    <None Include="../docs/parity/iceless/ladder-fixture.json" Link="Fixtures/X1/iceless-ladder.json" CopyToOutputDirectory="PreserveNewest" />
     <EmbeddedResource Include="../XSharp.Assets.X1/HUD/*" LogicalName="HUD/X1/%(Filename)%(Extension)" />
     <EmbeddedResource Include="../XSharp.Assets.X2/HUD/*" LogicalName="HUD/X2/%(Filename)%(Extension)" />
     <EmbeddedResource Include="../XSharp.Assets.X3/HUD/*" LogicalName="HUD/X3/%(Filename)%(Extension)" />

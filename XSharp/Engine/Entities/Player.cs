@@ -1977,6 +1977,10 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
                                                 Origin += delta;
                                                 Velocity = Vector.NULL_VECTOR;
                                             }
+                                            else
+                                                // Native ladder control selects VY before requesting
+                                                // top exit; the request itself does not move X.
+                                                Velocity = new Vector(0, -EffectiveLadderSpeed);
                                             SetState(PlayerState.TOP_LADDER_CLIMB, 0);
                                         }
                                     }
@@ -2620,7 +2624,8 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
                     topLadderClimbMoveFrames--;
                 else
                 {
-                    Velocity = Vector.NULL_VECTOR;
+                    if (!Physics.TopLadderClimbMovesBeforeTimer)
+                        Velocity = Vector.NULL_VECTOR;
                     topLadderClimbPhase = TopLadderClimbPhase.START_ANIMATION;
                 }
                 break;
@@ -3333,6 +3338,11 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
         Vector before = Origin;
         resolvedWallContact = Direction.NONE;
         base.DoPhysics();
+        // X1 $81:8D8E moves first, then $8D96 clears VY on the zero-timer
+        // update. Keep the final displacement without retaining speed afterward.
+        if (Physics.TopLadderClimbMovesBeforeTimer && TopLadderClimbing &&
+            topLadderClimbPhase == TopLadderClimbPhase.START_ANIMATION)
+            Velocity = Vector.NULL_VECTOR;
         originalWallContact = resolvedWallContact;
         if (allowLadderMountAfterMotion && CanRequestOriginalLadderMount && !InputLocked && Keys.HasFlag(Keys.UP) &&
             TryGetLadderMountOrigin(out Vector mount))

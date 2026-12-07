@@ -1,0 +1,60 @@
+{
+  "romSha1": "449A00631208FBCC8D58209E66D0D488674B7FB1",
+  "secondRevisionSha1": "C65216760BA99178100A10D98457CF11496C2097",
+  "normalizedLocalCallsEqualAcrossRevisions": true,
+  "spans": [
+    {
+      "address": "818D69",
+      "bytes": "A6 03 D0 21 E6 03 C2 21 A5 08 29 F0 FF 69 F9 FF 85 08 A9 00 02 85 1C E2 20 64 50 A9 04 85 4E A9 41 22 07 8F 84 22 5D 82 82 A5 4E D0 12 64 1C 64 1D A5 0F 10 05 64 64 4C CC 95 A9 41 4C 60 95 C6 4E 60",
+      "meaning": "Top exit aligns integer Y to cell boundary minus7, retains fraction, moves before testing/decrementing timer4"
+    },
+    {
+      "address": "818DAB",
+      "bytes": "A6 03 D0 18 E6 03 C2 21 A5 05 29 F0 FF 69 08 00 85 05 E2 20 64 50 A9 42 22 07 8F 84 A5 0F 10 11 C2 21 A5 08 69 18 00 85 08 E2 20 20 00 97 4C E1 8D A9 42 4C 60 95",
+      "meaning": "Top descent aligns integer X and adds24 to integer Y after its animation"
+    },
+    {
+      "address": "818DE1",
+      "bytes": "A6 03 D0 1F E6 03 E6 64 64 5E 64 2B 64 2C 20 2A 99 C2 20 A9 78 01 85 5C E2 20 A9 21 18 65 6F 22 07 8F 84 A5 59 D0 06 A5 3B 89 40 F0 08 20 76 95 A9 21 20 2B 94 C2 10 64 1C 64 1D A2 88 FE A5 37 89 0C F0 09 89 04 D0 03 A2 78 01 86 1C E2 10 64 29 64 2A 20 70 9D C9 00 F0 13 C9 13 D0 09 A5 37 89 08 F0 03 4C EE 96 A5 3B 89 80 F0 05 64 64 4C 58 96 A9 10 85 2A 20 70 9D C9 3B D0 05 64 64 4C CC 95",
+      "meaning": "Ladder initializes0178 speed; current held Up/Down selects VY before the center collision/top-exit request"
+    },
+    {
+      "address": "8196EE",
+      "bytes": "E2 30 A9 26 85 02 64 03 60 E2 30 A9 28 85 02 64 03 60 E2 30 A9 2A 85 02 64 03 60",
+      "meaning": "Requests top exit26/00, descent28/00 and ladder2A/00"
+    },
+    {
+      "address": "AFA30B",
+      "bytes": "06 00 43 FF 80 43 FD FF 04 00 48 04 00 49 FF 80 49 FD FF 04 00 49 04 00 48 FF 80 48 FD FF",
+      "meaning": "Player mount40, top exit41 and descent42 scripts; same timing bytes as the X2 counterparts"
+    }
+  ],
+  "secondRevisionSpans": [
+    {
+      "address": "818D73",
+      "bytes": "A6 03 D0 21 E6 03 C2 21 A5 08 29 F0 FF 69 F9 FF 85 08 A9 00 02 85 1C E2 20 64 50 A9 04 85 4E A9 41 22 07 8F 84 22 5D 82 82 A5 4E D0 12 64 1C 64 1D A5 0F 10 05 64 64 4C D6 95 A9 41 4C 6A 95 C6 4E 60",
+      "meaning": "Top exit aligns integer Y to cell boundary minus7, retains fraction, moves before testing/decrementing timer4"
+    },
+    {
+      "address": "818DB5",
+      "bytes": "A6 03 D0 18 E6 03 C2 21 A5 05 29 F0 FF 69 08 00 85 05 E2 20 64 50 A9 42 22 07 8F 84 A5 0F 10 11 C2 21 A5 08 69 18 00 85 08 E2 20 20 0A 97 4C EB 8D A9 42 4C 6A 95",
+      "meaning": "Top descent aligns integer X and adds24 to integer Y after its animation"
+    },
+    {
+      "address": "818DEB",
+      "bytes": "A6 03 D0 1F E6 03 E6 64 64 5E 64 2B 64 2C 20 34 99 C2 20 A9 78 01 85 5C E2 20 A9 21 18 65 6F 22 07 8F 84 A5 59 D0 06 A5 3B 89 40 F0 08 20 80 95 A9 21 20 35 94 C2 10 64 1C 64 1D A2 88 FE A5 37 89 0C F0 09 89 04 D0 03 A2 78 01 86 1C E2 10 64 29 64 2A 20 7A 9D C9 00 F0 13 C9 13 D0 09 A5 37 89 08 F0 03 4C F8 96 A5 3B 89 80 F0 05 64 64 4C 62 96 A9 10 85 2A 20 7A 9D C9 3B D0 05 64 64 4C D6 95",
+      "meaning": "Ladder initializes0178 speed; current held Up/Down selects VY before the center collision/top-exit request"
+    },
+    {
+      "address": "8196F8",
+      "bytes": "E2 30 A9 26 85 02 64 03 60 E2 30 A9 28 85 02 64 03 60 E2 30 A9 2A 85 02 64 03 60",
+      "meaning": "Requests top exit26/00, descent28/00 and ladder2A/00"
+    },
+    {
+      "address": "AFA30B",
+      "bytes": "06 00 43 FF 80 43 FD FF 04 00 48 04 00 49 FF 80 49 FD FF 04 00 49 04 00 48 FF 80 48 FD FF",
+      "meaning": "Player mount40, top exit41 and descent42 scripts; same timing bytes as the X2 counterparts"
+    }
+  ],
+  "sourceOrdering": "Request retains selected VY without motion; initialization aligns and moves; zero timer still moves before VY is cleared; animation restarts the following update"
+}
