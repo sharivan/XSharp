@@ -91,6 +91,59 @@ public sealed partial class LadderGapPhysicsTests
         }
     }
 
+    [Fact]
+    public void X1StrictLedgeClearanceUsesTheFinalHorizontalPositionBeforeTheCeilingProbe()
+    {
+        using var data=JsonDocument.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory,"Fixtures/X1/iceless-ceiling.json")));
+        foreach(var cell in data.RootElement.GetProperty("cells").EnumerateArray())
+            engine.World.ForegroundLayout.AddMap((cell[0].GetInt32(),cell[1].GetInt32()),(CollisionData)cell[2].GetInt32());
+        Probe player=engine.Entities.Create<Probe>();
+        player.Prepare(PlayerPhysicsProfile.MegaManXStrict);
+        var rows=data.RootElement.GetProperty("frames").EnumerateArray().ToArray();
+        var first=rows[0];
+        player.Origin=(FixedSingle.FromSubpixels(first.GetProperty("x").GetInt32()),FixedSingle.FromSubpixels(first.GetProperty("y").GetInt32()));
+        player.AscendingJump(23);
+        player.Direction=Direction.RIGHT;
+        player.SetAirSpeed(player.Physics.DashSpeed);
+        player.Velocity=(FixedSingle.FromSubpixels(first.GetProperty("vx").GetInt32()),-FixedSingle.FromSubpixels(first.GetProperty("vy").GetInt32()));
+        player.PushKeys((Keys)first.GetProperty("input").GetInt32());
+        player.PushKeys((Keys)first.GetProperty("input").GetInt32());
+        for(int index=1;index<rows.Length;index++)
+        {
+            var row=rows[index];player.Tick((Keys)row.GetProperty("input").GetInt32());
+            int frame=row.GetProperty("frame").GetInt32();
+            Assert.True(player.Origin.X==FixedSingle.FromSubpixels(row.GetProperty("x").GetInt32()),$"Frame{frame}: X={player.Origin.X}");
+            Assert.True(player.Origin.Y==FixedSingle.FromSubpixels(row.GetProperty("y").GetInt32()),$"Frame{frame}: Y={player.Origin.Y}");
+            Assert.True(player.Velocity.X==FixedSingle.FromSubpixels(row.GetProperty("vx").GetInt32()),$"Frame{frame}: VX={player.Velocity.X}");
+            Assert.True(player.Velocity.Y==-FixedSingle.FromSubpixels(row.GetProperty("vy").GetInt32()),$"Frame{frame}: VY={player.Velocity.Y}");
+        }
+    }
+
+    [Fact]
+    public void X1StrictActualCeilingContactStillStopsTheJumpOnTheNextControllerUpdate()
+    {
+        engine.World.ForegroundLayout.AddMap((64,256),CollisionData.SOLID);
+        Probe player=engine.Entities.Create<Probe>();
+        player.Prepare(PlayerPhysicsProfile.MegaManXStrict);
+        player.Origin=(72,292);
+        player.AscendingJump(5);
+        player.Velocity=(0,-3);
+        player.PushKeys(Keys.JUMP);
+        player.PushKeys(Keys.JUMP);
+        player.Tick(Keys.JUMP);
+        var contact=player.Origin;
+        var retained=player.Velocity;
+        Assert.True(retained.Y<0);
+        Assert.True(contact.Y>292+retained.Y);
+        player.Tick(Keys.JUMP);
+        Assert.Equal(contact,player.Origin);
+        Assert.Equal(retained,player.Velocity);
+        Assert.True(player.Falling);
+        player.Tick(Keys.JUMP);
+        Assert.True(player.Velocity.Y>=0);
+        Assert.True(player.Origin.Y>=contact.Y);
+    }
+
     private void ReplayX1InitialClip(string file)
     {
         using var data=JsonDocument.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory,"Fixtures/X1",file)));
@@ -138,6 +191,7 @@ public sealed partial class LadderGapPhysicsTests
         Assert.True(strict.PrepareGroundJumpImpulse);Assert.True(strict.LaunchWalkingJumpImmediately);
         Assert.True(strict.UseOriginalWallSlideTiming);Assert.True(strict.UseOriginalWallJumpTiming);
         Assert.Equal(13,strict.WallJumpDuration);Assert.False(strict.PauseOnAirTurn);
+        Assert.True(strict.DeferWorldCeilingContact);Assert.False(x1.DeferWorldCeilingContact);
         Assert.False(x1.UseOriginalWallSlideTiming);Assert.False(x1.UseOriginalWallJumpTiming);
         Assert.Equal(14,x1.WallJumpDuration);Assert.True(x1.PauseOnAirTurn);
         Assert.False(x1.PrepareGroundJumpImpulse);Assert.False(x1.LaunchWalkingJumpImmediately);

@@ -15,6 +15,7 @@ public sealed record StrictMegaManXPhysicsProfile : MegaManXPhysicsProfile
         PauseOnGroundTurn = false;
         PauseOnAirTurn = false;
         UseOriginalWallSlideTiming = true;
+        DeferWorldCeilingContact = true;
         UseOriginalWallJumpTiming = true;
         WallJumpDuration = 13;
         PauseAfterWalkingAnimation = true;

@@ -5,7 +5,8 @@ The table below preserves the original baseline. The subsequent
 prefix from52 to73 input results. The subsequent [native walking correction](walking-fix/README.md)
 advances it to111. The [strict X1 jump correction](ground-jump-fix/README.md)
 extends the exact-motion prefix to122. The [strict X1 wall timing correction](wall-fix/README.md)
-advances it to197; full-movie parity remains incomplete.
+advances it to197. The [strict X1 ceiling correction](ceiling-fix/README.md)
+extends it to229; full-movie parity remains incomplete.
 
 **The current XSharp execution does not reproduce this recording exactly.**
 The original reaches and collects Kuwanger's heart; the engine stays on the

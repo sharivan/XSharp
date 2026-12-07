@@ -1,0 +1,121 @@
+{
+  "romSha1": "449A00631208FBCC8D58209E66D0D488674B7FB1",
+  "secondRevisionSha1": "C65216760BA99178100A10D98457CF11496C2097",
+  "normalizedLocalCallsEqualAcrossRevisions": true,
+  "spans": [
+    {
+      "address": "8491CE",
+      "bytes": "B5 2B 29 00 FF 95 2B 20 AC 92 20 ED 91",
+      "meaning": "Collision phase tests horizontal contact then vertical contact after the controller has moved both axes"
+    },
+    {
+      "address": "8491F5",
+      "bytes": "E2 20 B4 20 B9 06 00 38 F9 08 00 95 2A B9 05 00 34 11 50 03 49 FF 1A 95 29 20 73 94 D0 2C B4 20 B9 05 00 34 11 50 03 49 FF 1A 38 F9 07 00 95 29 20 73 94 D0 15 B4 20 B9 05 00 34 11 50 03 49 FF 1A 18 79 07 00 95 29 20 73 94",
+      "meaning": "Ceiling probes use current integer X/Y at center, left and right"
+    },
+    {
+      "address": "849542",
+      "bytes": "A6 2C A9 11 38 E5 0E 18 75 08 95 08 B5 09 69 00 95 09 A9 01 60",
+      "meaning": "Solid ceiling corrects integer Y only, preserving the fractional byte"
+    },
+    {
+      "address": "86A552",
+      "bytes": "00 FF 06 0E 00 00 FF 07 11 08",
+      "meaning": "X1 collision record: center00/FF, half-width07, half-height11, side inset08"
+    },
+    {
+      "address": "8184BC",
+      "bytes": "A5 5E 89 08 F0 17 20 97 9E F0 0F A9 04 85 03 A9 02 85 84 A9 0F 22 33 A3 84 60 4C 58 96",
+      "meaning": "Jump consumes preceding ceiling contact and requests fall before movement when helmet interaction does not retain the jump"
+    }
+  ],
+  "secondRevisionSpans": [
+    {
+      "address": "8491CE",
+      "bytes": "B5 2B 29 00 FF 95 2B 20 AC 92 20 ED 91",
+      "meaning": "Collision phase tests horizontal contact then vertical contact after the controller has moved both axes"
+    },
+    {
+      "address": "8491F5",
+      "bytes": "E2 20 B4 20 B9 06 00 38 F9 08 00 95 2A B9 05 00 34 11 50 03 49 FF 1A 95 29 20 73 94 D0 2C B4 20 B9 05 00 34 11 50 03 49 FF 1A 38 F9 07 00 95 29 20 73 94 D0 15 B4 20 B9 05 00 34 11 50 03 49 FF 1A 18 79 07 00 95 29 20 73 94",
+      "meaning": "Ceiling probes use current integer X/Y at center, left and right"
+    },
+    {
+      "address": "849542",
+      "bytes": "A6 2C A9 11 38 E5 0E 18 75 08 95 08 B5 09 69 00 95 09 A9 01 60",
+      "meaning": "Solid ceiling corrects integer Y only, preserving the fractional byte"
+    },
+    {
+      "address": "86A552",
+      "bytes": "00 FF 06 0E 00 00 FF 07 11 08",
+      "meaning": "X1 collision record: center00/FF, half-width07, half-height11, side inset08"
+    },
+    {
+      "address": "8184C1",
+      "bytes": "A5 5E 89 08 F0 17 20 A1 9E F0 0F A9 04 85 03 A9 02 85 84 A9 0F 22 38 A3 84 60 4C 62 96",
+      "meaning": "Jump consumes preceding ceiling contact and requests fall before movement when helmet interaction does not retain the jump"
+    }
+  ],
+  "sourceOrdering": "Move both axes; resolve horizontal and current-position ceiling probes; consume retained ceiling contact on the following controller update",
+  "reviewedOperandRelocations": [
+    {
+      "address": "8184D1",
+      "opcode": "22",
+      "operandOffset": 22,
+      "width": 3,
+      "revisionDelta": 5
+    }
+  ],
+  "nativeSideFlags": [
+    {
+      "frame": 197,
+      "flags": 0,
+      "ceiling": false
+    },
+    {
+      "frame": 198,
+      "flags": 0,
+      "ceiling": false
+    },
+    {
+      "frame": 199,
+      "flags": 0,
+      "ceiling": false
+    },
+    {
+      "frame": 200,
+      "flags": 0,
+      "ceiling": false
+    },
+    {
+      "frame": 201,
+      "flags": 0,
+      "ceiling": false
+    },
+    {
+      "frame": 202,
+      "flags": 0,
+      "ceiling": false
+    },
+    {
+      "frame": 203,
+      "flags": 0,
+      "ceiling": false
+    },
+    {
+      "frame": 204,
+      "flags": 0,
+      "ceiling": false
+    },
+    {
+      "frame": 205,
+      "flags": 0,
+      "ceiling": false
+    },
+    {
+      "frame": 206,
+      "flags": 0,
+      "ceiling": false
+    }
+  ]
+}

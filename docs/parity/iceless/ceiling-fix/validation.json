@@ -1,0 +1,16 @@
+{
+  "date": "2026-12-07",
+  "fixtureStates": 23,
+  "focusedPassed": 2,
+  "fullSuite": {
+    "passed": 6854,
+    "failed": 0,
+    "skipped": 0
+  },
+  "movieHostBuild": "0 warnings/errors",
+  "sandboxBuild": "0 warnings/errors",
+  "strictOnlyCalibration": true,
+  "nativeOriginalNotRecaptured": true,
+  "engineUsesReferenceCadence": false,
+  "completeNativeStateImported": false
+}

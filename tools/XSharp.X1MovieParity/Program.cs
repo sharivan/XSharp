@@ -128,7 +128,7 @@ internal static class Program
                     player.Physics.UseOriginalWallJumpTiming,player.Physics.UseOriginalWallSlideTiming,player.Physics.UseOriginalWalkingStopTiming,
                     player.Physics.UseOriginalWalkingStartTiming,player.Physics.UseOriginalWalkingResumeTiming,
                     player.Physics.PrepareGroundJumpImpulse,player.Physics.LaunchWalkingJumpImmediately,
-                    player.Physics.WallJumpDuration,player.Physics.PauseOnAirTurn,
+                    player.Physics.WallJumpDuration,player.Physics.PauseOnAirTurn,player.Physics.DeferWorldCeilingContact,
                     player.Physics.UseOriginalLandingTiming,player.Physics.MovementInputLatency,player.Physics.LadderMovementInputLatency,
                     completeNativeStateImported=false,nativeX1CameraController=false},
                 levelSourceSha1,movieRomSha1=movie.Headers.GetValueOrDefault("SHA1"),comparedInputFrames=movie.FrameCount,excludedAlignedFrameZero=true,exactPosition,exactVelocity,exactMotion,exactCamera,exactRng,firstPosition,firstVelocity,firstCamera,firstRng,
