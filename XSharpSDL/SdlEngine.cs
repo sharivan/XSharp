@@ -428,9 +428,10 @@ public abstract partial class SdlEngine : BaseEngine
         ((SdlFont) font).Draw(text, rect, flags, color, transform, fading, out dimensions);
     }
 
-    public void LoadConfig()
+    public void LoadConfig() => LoadConfig(ConfigurationManager.OpenExeConfiguration(ConfigurationUserLevel.None));
+
+    internal void LoadConfig(Configuration config)
     {
-        Configuration config = ConfigurationManager.OpenExeConfiguration(ConfigurationUserLevel.None);
         if (config.Sections["ProgramConfiguratinSection"] is not ProgramConfiguratinSection section)
         {
             section = new ProgramConfiguratinSection();
@@ -460,9 +461,10 @@ public abstract partial class SdlEngine : BaseEngine
         CurrentSaveSlot = section.CurrentSaveSlot;
     }
 
-    public void SaveConfig()
+    public void SaveConfig() => SaveConfig(ConfigurationManager.OpenExeConfiguration(ConfigurationUserLevel.None));
+
+    internal void SaveConfig(Configuration config)
     {
-        Configuration config = ConfigurationManager.OpenExeConfiguration(ConfigurationUserLevel.None);
         if (config.Sections["ProgramConfiguratinSection"] is not ProgramConfiguratinSection section)
         {
             section = new ProgramConfiguratinSection();

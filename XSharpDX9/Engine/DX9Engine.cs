@@ -869,9 +869,10 @@ public partial class DX9Engine : BaseEngine
         MessageBox.Show(message);
     }
 
-    public void LoadConfig()
+    public void LoadConfig() => LoadConfig(ConfigurationManager.OpenExeConfiguration(ConfigurationUserLevel.None));
+
+    internal void LoadConfig(Configuration config)
     {
-        Configuration config = ConfigurationManager.OpenExeConfiguration(ConfigurationUserLevel.None);
         if (config.Sections["ProgramConfiguratinSection"] is not ProgramConfiguratinSection section)
         {
             section = new ProgramConfiguratinSection();
@@ -901,9 +902,10 @@ public partial class DX9Engine : BaseEngine
         CurrentSaveSlot = section.CurrentSaveSlot;
     }
 
-    public void SaveConfig()
+    public void SaveConfig() => SaveConfig(ConfigurationManager.OpenExeConfiguration(ConfigurationUserLevel.None));
+
+    internal void SaveConfig(Configuration config)
     {
-        Configuration config = ConfigurationManager.OpenExeConfiguration(ConfigurationUserLevel.None);
         if (config.Sections["ProgramConfiguratinSection"] is not ProgramConfiguratinSection section)
         {
             section = new ProgramConfiguratinSection();

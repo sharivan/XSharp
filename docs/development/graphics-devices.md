@@ -178,3 +178,13 @@ its executable package-admission tests cover missing files. Publication checks
 do not substitute for an installed GUI/cold-launch test. See the
 [dated validation receipt](graphics-devices-validation.json) for measurements,
 commands, counts and limits.
+
+## Existing executable settings
+
+The window/debug/save-slot section keeps its historical
+`ProgramConfiguratinSection` name. Its single type now lives in the Core assembly;
+DX9 and SDL forward their former public type names to that definition. This
+allows either renderer to read an existing `.dll.config` created by the other
+without adding a duplicate section, deleting the file or resetting its settings.
+New files use the Core type; both old assembly-qualified names remain supported.
+See the [configuration regression receipt](renderer-config-validation.json).

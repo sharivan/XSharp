@@ -299,6 +299,21 @@
       "coverageReview": "mapped-partial",
       "assertionsReviewed": "Archived/non-simulation settings, explicit confirmation/cancellation, pending device retention, failed-device preference rollback, host-safe state restore and headless registry defaults",
       "notEstablished": "Native complete-engine transitions are separately recorded; these headless tests do not establish interactive GUI confirmation or all host failures."
+    },
+    {
+      "id": "renderer-legacy-configuration",
+      "receipt": "docs/development/renderer-config-validation.json",
+      "receiptSha256": "AC0903395944C96F5F11BDCC0B66D2600A2DCAD5D45EAED7C204179FAD197EF1",
+      "testSource": "XSharp.Render.Tests/GraphicsConfigurationTests.cs",
+      "testSourceSha256": "247AFBD3FC7D06969F445B149DA4780A782B3FE9BE5DFBE81C08D834BAFE280B",
+      "methods": [
+        "ExistingRendererConfigurationsLoadRepeatedlyAndKeepTheirValues",
+        "ANewConfigurationCreatesOnlyOneSectionAcrossRepeatedLoadAndSave",
+        "LegacyAssemblyQualifiedNamesResolveToOneSharedSectionType"
+      ],
+      "coverageReview": "mapped-partial",
+      "assertionsReviewed": "Both legacy type names, renderer cross-load, repeated reads/save, one section, preserved user values and unrelated settings",
+      "notEstablished": "Complete host startup/gameplay, malformed configuration handling and OS permissions."
     }
   ],
   "hashing": "SHA256 of UTF-8 text without BOM and with normalized LF line endings"

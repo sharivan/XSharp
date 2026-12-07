@@ -3,9 +3,9 @@
   "hashing": "SHA256 of UTF-8 text without BOM and with normalized LF line endings",
   "scope": "Discovery of named historical validation receipts and managed test files; not a completeness claim or semantic coverage proof",
   "command": "pwsh -NoProfile -File tools/Test-Regressions.ps1 -NoRestore",
-  "historicalReceiptCount": 67,
+  "historicalReceiptCount": 68,
   "managedTestProjectCount": 9,
-  "managedTestFileCount": 437,
+  "managedTestFileCount": 438,
   "records": [
     {
       "artifact": "docs/audio-extractor-validation.json",
@@ -64,6 +64,14 @@
         "graphics-scene-mesh-caches",
         "graphics-controller-discovery",
         "graphics-console-preferences-and-restart"
+      ]
+    },
+    {
+      "artifact": "docs/development/renderer-config-validation.json",
+      "sha256": "AC0903395944C96F5F11BDCC0B66D2600A2DCAD5D45EAED7C204179FAD197EF1",
+      "coverageReview": "mapped-partial",
+      "automatedCases": [
+        "renderer-legacy-configuration"
       ]
     },
     {
@@ -470,7 +478,7 @@
     },
     {
       "project": "XSharp.Render.Tests/XSharp.Render.Tests.csproj",
-      "testFileCount": 8
+      "testFileCount": 9
     },
     {
       "project": "XSharp.Scripting.Tests/XSharp.Scripting.Tests.csproj",
@@ -537,6 +545,7 @@
     "XSharp.Render.Tests/Dx9ResourceLifetimeTests.cs",
     "XSharp.Render.Tests/Dx9SpriteImageTests.cs",
     "XSharp.Render.Tests/FontCacheTests.cs",
+    "XSharp.Render.Tests/GraphicsConfigurationTests.cs",
     "XSharp.Render.Tests/GraphicsStartupTests.cs",
     "XSharp.Render.Tests/PaletteCacheTests.cs",
     "XSharp.Render.Tests/RenderTests.cs",

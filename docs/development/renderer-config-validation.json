@@ -1,0 +1,38 @@
+{
+  "date": "2026-12-07",
+  "scope": "Renderer configuration type identity and preservation across DX9 and SDL hosts",
+  "reportedFailure": "Cannot add a ConfigurationSection with the same name that already exists.",
+  "cause": "The renderer assemblies compiled different classes with the same full name; the existing section failed the receiving renderer type check.",
+  "fix": "One Core definition, with type forwarders in both original renderer assemblies. Existing XML section keys and assembly-qualified names remain supported.",
+  "before": {
+    "passed": 4,
+    "failed": 3,
+    "crossDriverFailures": "ArgumentException in both directions; separate type identity assertion also failed"
+  },
+  "after": {
+    "passed": 7,
+    "failed": 0,
+    "skipped": 0
+  },
+  "coverage": [
+    "Real LoadConfig/SaveConfig bodies with isolated mapped Configuration files and STA WinForms controls",
+    "Both legacy assembly-qualified names, both renderer readers, repeated load/save",
+    "Byte-identical file after existing-config loads; retained unrelated appSettings and window/debug/save-slot properties",
+    "New configurations create exactly one section; legacy names resolve to the same Core type"
+  ],
+  "limits": [
+    "Does not render gameplay or validate every OS/permission/malformed-configuration failure.",
+    "Tests do not write the user executable configuration."
+  ],
+  "broaderValidation": {
+    "command": "pwsh -NoProfile -File tools/Test-Regressions.ps1 -NoRestore",
+    "managedProjects": 9,
+    "managedPassed": 7562,
+    "pythonPassed": 166,
+    "failures": 0,
+    "skipped": 0,
+    "iceless": "Retained validated Y/VX/VY/HP/RNG contract over 418 inputs and X through 318; no camera/later-X parity claim.",
+    "builds": "Normal Debug Sandbox and Demo: zero warnings/errors.",
+    "sandboxConfiguration": "SHA256 unchanged across normal output builds."
+  }
+}
