@@ -147,7 +147,9 @@ Tap shot for the ordinary wheel. With an equipped arm upgrade, hold shot until
 the140-update source threshold and release for the charged burst. Early releases
 remain ordinary shots; the special weapon does not create buster stocks. The
 shared20/80/140/200 clock and charge-audio envelope survive snapshots and demos.
-Changing weapons cancels the old charge and its sound before switching source.
+Active charge now follows the configurable shared selection policy, preserving
+progress by default. `sv_weapon_preserve_charge 0` selects cancellation; see
+[charge on selection](../../player-weapon-switching.md#charge-on-selection).
 
 Ordinary cost is1 point, charged cost2. X2 helmet plus X2 body halves either
 cost. Admission still requires a whole point; a charged shot accepted with only

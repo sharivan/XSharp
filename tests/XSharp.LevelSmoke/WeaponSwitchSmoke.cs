@@ -19,6 +19,10 @@ internal static class WeaponSwitchSmoke
         bool Fire()=>(bool)typeof(BaseEngine).GetMethod("TryFireSelectedWeapon",System.Reflection.BindingFlags.Instance|System.Reflection.BindingFlags.NonPublic,null,[typeof(XSharp.Engine.Entities.Player)],null)!.Invoke(engine,[engine.Player])!;
         int sheets=Count("spriteSheets"),sounds=Count("precachedSounds");
         int Count(string field)=>((System.Collections.ICollection)typeof(BaseEngine).GetField(field,System.Reflection.BindingFlags.NonPublic|System.Reflection.BindingFlags.Instance)!.GetValue(engine)!).Count;
+        WeaponChargeSwitchSmoke.Run(engine,input);
+        // Movie restoration reconstructs entities; do not emit through the old
+        // player instance when continuing the surrounding weapon-policy checks.
+        player=engine.Player;
         engine.AllowSimultaneousWeaponFamilies=false;engine.TrySelectWeapon(null!);
         player.ShootLemon();Need(Active().Any(w=>w.BlocksWeaponSwitch),"Buster did not enter the shoulder gate.");
         Tick(Keys.RWS);Need(engine.SelectedSpecialWeapon==null,"Shoulder switched past a live buster shot.");

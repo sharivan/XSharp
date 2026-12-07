@@ -3,9 +3,9 @@
   "hashing": "SHA256 of UTF-8 text without BOM and with normalized LF line endings",
   "scope": "Discovery of named historical validation receipts and managed test files; not a completeness claim or semantic coverage proof",
   "command": "pwsh -NoProfile -File tools/Test-Regressions.ps1 -NoRestore",
-  "historicalReceiptCount": 63,
+  "historicalReceiptCount": 64,
   "managedTestProjectCount": 9,
-  "managedTestFileCount": 425,
+  "managedTestFileCount": 426,
   "records": [
     {
       "artifact": "docs/audio-extractor-validation.json",
@@ -380,6 +380,14 @@
       "automatedCases": []
     },
     {
+      "artifact": "docs/player-weapon-charge-validation.json",
+      "sha256": "8994E9A3EF0C1BC1BD3118035A148F893DA58E5FC11F3F25E222145457960339",
+      "coverageReview": "mapped-partial",
+      "automatedCases": [
+        "weapon-charge-selection"
+      ]
+    },
+    {
       "artifact": "docs/profile-asset-assemblies-validation.json",
       "sha256": "4B8D728717AACE3A50AF3A800024CFB1822C3F58FFEC095FFCF7ECDD1A0F55BB",
       "coverageReview": "pending",
@@ -439,7 +447,7 @@
     },
     {
       "project": "XSharp.Tests/XSharp.Tests.csproj",
-      "testFileCount": 369
+      "testFileCount": 370
     }
   ],
   "managedTestFiles": [
@@ -744,6 +752,7 @@
     "XSharp.Tests/UnreviewedContentIdleTests.cs",
     "XSharp.Tests/VerticalScanlineScrollTests.cs",
     "XSharp.Tests/WallJumpPreparationInputTests.cs",
+    "XSharp.Tests/WeaponChargeSwitchingTests.cs",
     "XSharp.Tests/WeaponGameplayRegressionTests.cs",
     "XSharp.Tests/WeaponHudIconTests.cs",
     "XSharp.Tests/WeaponOptionsTests.cs",

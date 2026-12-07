@@ -74,6 +74,15 @@ public abstract partial class BaseEngine
         RegisterNeonJumpSettings(c);
         Var("sv_weapon_multi", "0", "Allow shoulder switches and coexistence of different player weapon families.",
             get: () => AllowSimultaneousWeaponFamilies ? "1" : "0", set: s => AllowSimultaneousWeaponFamilies = B(s));
+        c.Register(new ConVar("sv_weapon_preserve_charge", "1",
+            "Preserve active charge when switching chargeable weapons; 0 cancels as in native X3.",
+            ConVarType.Boolean, ConFlags.Archive)
+        {
+            Getter = () => PreserveChargeOnWeaponSwitch ? "1" : "0",
+            Setter = s => PreserveChargeOnWeaponSwitch = B(s),
+            EnvironmentVariable = "XSHARP_CVAR_SV_WEAPON_PRESERVE_CHARGE",
+            AffectsSimulation = true
+        });
         Var("sv_weapon_max_active_families", "2", "Maximum simultaneous shot families when sv_weapon_multi is enabled; buster counts as one.",
             ConVarType.Integer, get: () => MaximumActiveWeaponFamilies.ToString(CultureInfo.InvariantCulture),
             set: s => MaximumActiveWeaponFamilies = int.Parse(s, CultureInfo.InvariantCulture), min: 1, max: 32);

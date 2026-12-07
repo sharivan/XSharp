@@ -23,8 +23,9 @@ These remain active work; unchecked entries are not completion claims.
   and a configurable distinct-family limit, counting buster as a family.
 - [x] Menu selection removes previous weapon shots immediately under the default
   policy; preserve them only when simultaneous weapon families are enabled.
-- [ ] Add configurable charge preservation when changing weapons, enabled by
-  default as requested. Keep the X1/X2 versus native X3 difference documented.
+- [x] Add configurable charge preservation when changing weapons, enabled by
+  default as requested. `sv_weapon_preserve_charge` also supports native X3-style
+  cancellation. See [selection and charge](../player-weapon-switching.md).
 - [ ] Recheck X1 buster damage/receiver HP policies for the actual Penguin demo
   enemy roster; the user reports multiple enemies take more shots than native.
   Common row1 is now restored for Ray Bit/Snow Shooter/Dig Labour/Tombot;

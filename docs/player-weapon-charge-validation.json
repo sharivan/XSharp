@@ -1,0 +1,134 @@
+{
+  "date": "2026-12-07",
+  "scope": "Engine active-charge selection policy; no new original-game movie equivalence",
+  "convar": {
+    "name": "sv_weapon_preserve_charge",
+    "default": 1,
+    "startupEnvironment": "XSHARP_CVAR_SV_WEAPON_PRESERVE_CHARGE",
+    "archivedAcrossSessions": true,
+    "affectsRecordedSimulation": true,
+    "environmentOverrideDoesNotOverwriteSavedPreference": true
+  },
+  "focusedCases": 18,
+  "managedProjects": [
+    {
+      "project": "AudioExtractor.Tests",
+      "passed": 60,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "project": "EnemyExtractor.Tests",
+      "passed": 93,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "project": "XSharp.Audio.Tests",
+      "passed": 120,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "project": "XSharp.Console.Tests",
+      "passed": 52,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "project": "XSharp.LevelEditing.Tests",
+      "passed": 58,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "project": "XSharp.Physics.Tests",
+      "passed": 50,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "project": "XSharp.Render.Tests",
+      "passed": 71,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "project": "XSharp.Scripting.Tests",
+      "passed": 31,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "project": "XSharp.Tests",
+      "passed": 6914,
+      "failed": 0,
+      "skipped": 0
+    }
+  ],
+  "managedTotals": {
+    "passed": 7449,
+    "failed": 0,
+    "skipped": 0
+  },
+  "pythonSuites": {
+    "coverage-inventory": 4,
+    "tools": 37,
+    "parity": 63,
+    "levels": 27,
+    "bizhawk-tools": 33
+  },
+  "pythonPassed": 164,
+  "productionHost": {
+    "renderer": "Direct3D9",
+    "muted": true,
+    "results": [
+      {
+        "chargeSwitch": true,
+        "busterToSpecial": true,
+        "specialToSpecial": true,
+        "particlesRetained": true,
+        "audioNotRestarted": true,
+        "bk2Updates": 20,
+        "cancellationOption": true,
+        "muted": true
+      },
+      {
+        "weaponSwitch": true,
+        "shoulderGate": true,
+        "menuCleanup": true,
+        "multipleFamilies": true,
+        "maximumFamilies": 2,
+        "busterCounted": true,
+        "saveState": true,
+        "noLateAssets": true,
+        "muted": true
+      }
+    ],
+    "traceCompared": "Charge state and charged Strike Chain projectile positions across 20 recorded/restored updates"
+  },
+  "existingPhysicsRegression": {
+    "iceless": "Y/VX/VY/HP/RNG retained across 418 inputs; X retained through input 318",
+    "scope": "Known later X and camera differences remain open; no source-assisted cadence"
+  },
+  "builds": {
+    "XSharp.LevelSmoke": {
+      "warnings": 0,
+      "errors": 0
+    },
+    "XSharpDemo": {
+      "warnings": 0,
+      "errors": 0
+    },
+    "XSharp.LevelSandbox": {
+      "warnings": 0,
+      "errors": 0
+    }
+  },
+  "evidenceRun": "20261207-152418-263",
+  "remaining": [
+    "Native per-game switching transition movie comparisons",
+    "Unimplemented X1 chargeable weapons",
+    "Full native-menu scrolling for arbitrary mixed inventories"
+  ]
+}

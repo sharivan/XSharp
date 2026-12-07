@@ -124,6 +124,25 @@
       "coverageReview": "mapped-partial",
       "assertionsReviewed": "Actual reported slope/wall collision terrain, source and mirrored sides, five profiles, prompt standing transition, Stand animation and stable fixed-point X/Y for held direction",
       "notEstablished": "These headless assertions do not cover complete rendered movie, acoustic output or original-game slope timing; separate full user-movie diagnostic trace is retained"
+    },
+    {
+      "id": "weapon-charge-selection",
+      "receipt": "docs/player-weapon-charge-validation.json",
+      "receiptSha256": "8994E9A3EF0C1BC1BD3118035A148F893DA58E5FC11F3F25E222145457960339",
+      "testSource": "XSharp.Tests/WeaponChargeSwitchingTests.cs",
+      "testSourceSha256": "DF98D1783FB935B36CD801C5DFC804498EF7129837FC0FE677E5E37A17ED2B8C",
+      "methods": [
+        "SwitchingFromBusterPreservesTheChargeClockAndReleasesTheSelectedWeapon",
+        "SwitchingBetweenSpecialWeaponsAndBackRestoresBusterStocksOnlyWhileStillCharging",
+        "PreservedSpecialChargeSurvivesRuntimeSnapshotAndFiresOnRelease",
+        "SameFamilySelectionKeepsTheParticleActorAndDoesNotRestartTheChargeCue",
+        "MixedFamilySelectionRetiresOldParticlesBeforeStartingTheNewCue",
+        "MixedChargeCanReturnToTheStrictX1BusterWithoutMovingOrFiring",
+        "ChargeSwitchPolicyCanBeConfiguredAtStartupAndIsArchived"
+      ],
+      "coverageReview": "mapped-partial",
+      "assertionsReviewed": "Charge clocks, equipment admission, released stock exclusion, emission classification, particle/cue lifecycle, mixed-clock transfer, console/runtime state and startup/archive policy",
+      "notEstablished": "This mapping covers headless assertions; separate production-host receipt covers real charge release/BK2 continuation. Native-game full transition and pixel/acoustic equivalence remain unproven."
     }
   ],
   "hashing": "SHA256 of UTF-8 text without BOM and with normalized LF line endings"

@@ -79,11 +79,14 @@ public abstract partial class BaseEngine
         if (session.SelectedWeaponId != id)
         {
             Player?.CancelSaberAction();
-            Player?.CancelBusterCharge();
+            if (Player is { } owner)
+                owner.ChangeWeaponSelection(() => session.SelectedWeaponId = id, PreserveChargeOnWeaponSwitch,
+                    id == null || specialWeapons[id].Definition is { ChargeGame: not null, ArmorAbility: null } &&
+                    PlayerArmorEquipment.Arms != null);
+            else
+                session.SelectedWeaponId = id;
         }
-        session.SelectedWeaponId = id;
-        // CancelBusterCharge runs before selection and therefore restores the
-        // previous weapon's palette. Publish the newly selected palette now,
+        // Charge cancellation/transfer runs around selection. Publish the new palette now,
         // including while gameplay is frozen behind a menu or console.
         if(changed&&Player is {} player&&!player.TakingDamage)player.PaletteName=NormalPlayerPalette;
         return true;

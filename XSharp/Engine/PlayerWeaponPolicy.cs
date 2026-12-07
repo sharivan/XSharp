@@ -11,6 +11,9 @@ public abstract partial class BaseEngine
 {
     /// <summary>Opt-in coexistence of different player weapon families. Native-style selection clears old shots by default.</summary>
     public bool AllowSimultaneousWeaponFamilies { get; set; }
+    /// <summary>Keep active charge progress when selecting another chargeable
+    /// weapon. Disable to use the original X3 cancellation policy.</summary>
+    public bool PreserveChargeOnWeaponSwitch { get; set; } = true;
     private int maximumActiveWeaponFamilies = 2;
     public int MaximumActiveWeaponFamilies
     {
