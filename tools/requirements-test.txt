@@ -1,0 +1,2 @@
+# Lua execution in tools/bizhawk/tests. No emulator or audio output is started.
+lupa==2.8

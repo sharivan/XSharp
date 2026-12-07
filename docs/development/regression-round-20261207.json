@@ -1,0 +1,110 @@
+{
+  "date": "2026-12-07",
+  "managedProjects": [
+    {
+      "project": "AudioExtractor.Tests",
+      "passed": 60,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "project": "EnemyExtractor.Tests",
+      "passed": 93,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "project": "XSharp.Audio.Tests",
+      "passed": 120,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "project": "XSharp.Console.Tests",
+      "passed": 52,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "project": "XSharp.LevelEditing.Tests",
+      "passed": 58,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "project": "XSharp.Physics.Tests",
+      "passed": 50,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "project": "XSharp.Render.Tests",
+      "passed": 71,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "project": "XSharp.Scripting.Tests",
+      "passed": 31,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "project": "XSharp.Tests",
+      "passed": 6886,
+      "failed": 0,
+      "skipped": 0
+    }
+  ],
+  "managedTotals": {
+    "passed": 7421,
+    "failed": 0,
+    "skipped": 0
+  },
+  "pythonSuites": {
+    "tools": 37,
+    "parity": 63,
+    "levels": 27,
+    "bizhawkTools": 33,
+    "coverageInventory": 4
+  },
+  "productionIceless": {
+    "inputs": 418,
+    "exactY": 418,
+    "exactVX": 418,
+    "exactVY": 418,
+    "exactHealth": 418,
+    "exactRng": 418,
+    "exactJointMotion": 318,
+    "firstHorizontalDifference": 319,
+    "maximumHorizontalErrorPixels": 1,
+    "cameraExactInputResults": 0,
+    "sourceAssistedCadence": false,
+    "completeNativeStateImported": false,
+    "wholeSceneParity": false
+  },
+  "historicalCoverage": "Eight inspected receipt mappings are partial; remaining receipts and unnamed evidence still need semantic review",
+  "externalChecks": {
+    "nativeRoms": [
+      "X1",
+      "X2",
+      "X3"
+    ],
+    "nativeAudio": true,
+    "mutedOutputDevice": true,
+    "nativeExtractedMp3": true
+  },
+  "scope": "Local automated assertions and muted device/production checks; not full native-game parity or acoustic loopback",
+  "builds": {
+    "XSharpDemo": {
+      "warnings": 0,
+      "errors": 0,
+      "decoderLicensePresent": true
+    },
+    "XSharp.LevelSandbox": {
+      "warnings": 0,
+      "errors": 0,
+      "decoderLicensePresent": true
+    }
+  }
+}

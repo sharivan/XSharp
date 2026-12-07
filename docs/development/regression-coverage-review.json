@@ -1,0 +1,117 @@
+{
+  "schema": 1,
+  "date": "2026-12-07",
+  "scope": "Manual review of specific assertions against historical receipts; broad receipts remain partial, not wholly covered",
+  "cases": [
+    {
+      "id": "x1-ladder-exit",
+      "receipt": "docs/parity/iceless/ladder-fix/validation.json",
+      "receiptSha256": "C85D028309F9CC496F8F52E2AEFC41A3647369DF3A08D124085884971517D805",
+      "testSource": "XSharp.Tests/X1IcelessLadderTests.cs",
+      "testSourceSha256": "8C61FBC57F5F30003EC9AA1395F2A53B5318C3310594B3D2C248227035111918",
+      "methods": [
+        "X1TopLadderExitFollowsTheOriginalIcelessClipIncludingRequestAndFinalMotion"
+      ],
+      "coverageReview": "mapped-partial",
+      "assertionsReviewed": "Consecutive original inputs, X/Y/VX/VY and ladder/controller transitions on imported collision geometry",
+      "notEstablished": "Rendered pixel/frame composition and full actor/camera parity"
+    },
+    {
+      "id": "x1-walking-start",
+      "receipt": "docs/parity/iceless/walking-fix/validation.json",
+      "receiptSha256": "16382858BB44BF110DE147F2D1D0ABE88ACEC16D32ED5FFC6C338F2D55D779DE",
+      "testSource": "XSharp.Tests/X1IcelessLadderTests.cs",
+      "testSourceSha256": "8C61FBC57F5F30003EC9AA1395F2A53B5318C3310594B3D2C248227035111918",
+      "methods": [
+        "X1GroundWalkingStartFollowsTheNativeRequestAndInitializationAfterLadderExit"
+      ],
+      "coverageReview": "mapped-partial",
+      "assertionsReviewed": "Stationary request, prewalking, normal walk, native motion and controller-state progression",
+      "notEstablished": "Cross-game promotion and rendered animation pixels"
+    },
+    {
+      "id": "x1-ground-jump",
+      "receipt": "docs/parity/iceless/ground-jump-fix/validation.json",
+      "receiptSha256": "AE643C97C837418A1DB141EE391543CFD67631287EDB9546BD22EFD51BF0D721",
+      "testSource": "XSharp.Tests/X1IcelessLadderTests.cs",
+      "testSourceSha256": "8C61FBC57F5F30003EC9AA1395F2A53B5318C3310594B3D2C248227035111918",
+      "methods": [
+        "X1StrictDashJumpPreparesTheCapturedImpulseBeforeItsFirstDisplacement",
+        "X1StrictFullWalkingJumpDispatchesImmediatelyButPrewalkingPrepares"
+      ],
+      "coverageReview": "mapped-partial",
+      "assertionsReviewed": "Original dash-jump trajectory and synthetic dispatch difference between full walking and prewalking",
+      "notEstablished": "Other launch contexts and autonomous whole-scene replay"
+    },
+    {
+      "id": "x1-wall-kick",
+      "receipt": "docs/parity/iceless/wall-fix/validation.json",
+      "receiptSha256": "9BCB20DC6C9388A4C1E3B60472868F67416AD80929BE4492E7913E3E087D091F",
+      "testSource": "XSharp.Tests/X1IcelessLadderTests.cs",
+      "testSourceSha256": "8C61FBC57F5F30003EC9AA1395F2A53B5318C3310594B3D2C248227035111918",
+      "methods": [
+        "X1StrictWallSlideRequestAndKickFollowTheOriginalConsecutiveMotion"
+      ],
+      "coverageReview": "mapped-partial",
+      "assertionsReviewed": "Original consecutive X/Y/VX/VY plus wallslide/kick state changes",
+      "notEstablished": "Frame atlas pixels and all wall geometry cases"
+    },
+    {
+      "id": "x1-ceiling-order",
+      "receipt": "docs/parity/iceless/ceiling-fix/validation.json",
+      "receiptSha256": "E6D0C7A2238F3A46B0630A9E49DB2931470BE5F3FCF4EA1A7C9E6F27CF1D7518",
+      "testSource": "XSharp.Tests/X1IcelessLadderTests.cs",
+      "testSourceSha256": "8C61FBC57F5F30003EC9AA1395F2A53B5318C3310594B3D2C248227035111918",
+      "methods": [
+        "X1StrictLedgeClearanceUsesTheFinalHorizontalPositionBeforeTheCeilingProbe",
+        "X1StrictActualCeilingContactStillStopsTheJumpOnTheNextControllerUpdate"
+      ],
+      "coverageReview": "mapped-partial",
+      "assertionsReviewed": "Original ledge trajectory and real ceiling contact retaining speed until the next controller update",
+      "notEstablished": "X2/X3 promotion and complete scene parity"
+    },
+    {
+      "id": "x1-heart-clock",
+      "receipt": "docs/parity/iceless/heart-fix/validation.json",
+      "receiptSha256": "9ED5ED21A4BCD5D0E6164CBB0F7D9D221317E81A6F9DB1DC55ACD53C700669E0",
+      "testSource": "XSharp.Tests/X1HeartTankTimingTests.cs",
+      "testSourceSha256": "85B81BB658E78A450C7DE3065659392AB0644CC8C8F3F4106532E1C87A1258EB",
+      "methods": [
+        "NativeX1HeartTicksAt84And88ThenRestoresActorsAndRngOn89WithoutMovingPlayer",
+        "NativeHeartRespectsTheOriginalCapacityLimit",
+        "LegacyFreezeAndIndefiniteFreezeKeepTheirExistingCounterConvention"
+      ],
+      "coverageReview": "mapped-partial",
+      "assertionsReviewed": "Original health/capacity/RNG clock, actor restoration, player-only resume hold and unchanged legacy freeze convention",
+      "notEstablished": "Original actor pool reconstruction and rendered pickup sequence"
+    },
+    {
+      "id": "native-audio-collection",
+      "receipt": "docs/native-audio-playback-validation.json",
+      "receiptSha256": "524D4D8E864897187BD2BE251592C32E430076C38D70B992EC6CC5BA2C41CA96",
+      "testSource": "XSharp.Audio.Tests/NativeCollectionTests.cs",
+      "testSourceSha256": "81E2C21F33C91F6ED22298459D4B8B677CB08E9C2B0D1F2AD9D7D87B4F1E35F9",
+      "methods": [
+        "ActualNativeCollectionDecodesLosslesslyAndLoopsOnTheDeclaredSample"
+      ],
+      "coverageReview": "mapped-partial",
+      "assertionsReviewed": "Every present X1/X2/X3 manifest unique file decoded; declared rate/length/checksums and lossless PCM hash, declared-loop boundary bytes",
+      "notEstablished": "Acoustic output comparison, original sequencer loop correctness and missing local collections"
+    },
+    {
+      "id": "audio-finite-restart-device",
+      "receipt": "docs/audio-restart-validation.json",
+      "receiptSha256": "EA2584719A3BB1A8F88391098E837CBC9587C21B6DC7E8B6D4AEB0303CE4E5C1",
+      "testSource": "XSharp.Audio.Tests/DevicePlaybackTests.cs",
+      "testSourceSha256": "B0BE06FA33BDEDC5F650E3C1F0E313A51AF0E0B670B13FDD40BDD151F4062511",
+      "methods": [
+        "RapidReplacementPlaysEveryFiniteTargetThroughThePhysicalOutputQueue",
+        "VictoryToTeleportClipPlaysToCompletionOnRepeatedDeviceRuns"
+      ],
+      "coverageReview": "mapped-partial",
+      "assertionsReviewed": "Muted physical output queue reaches the final finite payload after rapid replacement and victory-to-teleport changes",
+      "notEstablished": "Acoustic loopback and complete manual boss encounter; requires local device/assets"
+    }
+  ],
+  "hashing": "SHA256 of UTF-8 text without BOM and with normalized LF line endings"
+}

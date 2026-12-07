@@ -1,0 +1,92 @@
+param(
+    [string]$OutputDirectory = (Join-Path ([IO.Path]::GetTempPath()) ("XSharp-regressions/" + [DateTime]::UtcNow.ToString('yyyyMMdd-HHmmss-fff'))),
+    [switch]$NoRestore
+)
+
+$ErrorActionPreference = 'Stop'
+$repo = Split-Path $PSScriptRoot -Parent
+$output = [IO.Path]::GetFullPath($OutputDirectory)
+if (Test-Path -LiteralPath $output) { throw 'Choose a new regression output directory.' }
+New-Item -ItemType Directory -Path $output -Force | Out-Null
+$results = [Collections.Generic.List[object]]::new()
+$saved = @{}
+Push-Location $repo
+try {
+    # Existing explicit source paths take priority. Local native checks must not
+    # silently lose their source coverage when the supported ROMs are available.
+    foreach ($game in 'X1', 'X2', 'X3') {
+        $key = "XSHARP_TEST_ROM_$game"
+        $saved[$key] = [Environment]::GetEnvironmentVariable($key, 'Process')
+        $name = @{ X1 = 'ShittyDash.mmx'; X2 = 'BestGame.mmx'; X3 = 'ZeroIsJegue.mmx' }[$game]
+        $path = Join-Path $repo "XSharp/Assets/ROMs/$name"
+        if (-not $saved[$key] -and (Test-Path -LiteralPath $path -PathType Leaf)) {
+            [Environment]::SetEnvironmentVariable($key, $path, 'Process')
+        }
+    }
+    # Exercise real files and the output device when locally available. Device
+    # tests use zero volume/silent PCM. An explicit value of 0 opts out.
+    $defaults = @{
+        XSHARP_TEST_NATIVE_AUDIO = (Join-Path $repo 'XSharp/Assets/Sounds/Native')
+        XSHARP_TEST_NATIVE_MP3_MANIFEST = (Join-Path $env:LOCALAPPDATA 'XSharp/Tests/NativeMp3/X1-regression-v1/manifest.json')
+        XSHARP_TEST_NATIVE_AUDIO_REPORT = (Join-Path $output 'native-audio.json')
+        XSHARP_TEST_AUDIO_DEVICE = '1'
+    }
+    foreach ($key in $defaults.Keys) {
+        $saved[$key] = [Environment]::GetEnvironmentVariable($key, 'Process')
+        if ($saved[$key]) { continue }
+        $value = $defaults[$key]
+        if ($key -in 'XSHARP_TEST_NATIVE_AUDIO', 'XSHARP_TEST_NATIVE_MP3_MANIFEST' -and -not (Test-Path -LiteralPath $value)) {
+            $results.Add([pscustomobject]@{ name = $key; skipped = $true; reason = "External asset unavailable: $value" })
+            Write-Warning "External coverage unavailable: $key ($value)"
+            continue
+        }
+        [Environment]::SetEnvironmentVariable($key, $value, 'Process')
+    }
+    function Invoke-RegressionPhase([string]$Name, [string]$Program, [string[]]$CommandArguments) {
+        $log = Join-Path $output "$Name.log"
+        Write-Host "Running $Name..."
+        & $Program @CommandArguments > $log 2>&1
+        $code = $LASTEXITCODE
+        $results.Add([pscustomobject]@{ name = $Name; exitCode = $code; log = $log })
+        if ($code -ne 0) { Get-Content -LiteralPath $log -Tail 35; throw "$Name failed ($code). See $log" }
+        Get-Content -LiteralPath $log -Tail 3
+    }
+    Invoke-RegressionPhase 'python-dependencies' 'python' @('-c', 'import lupa; print("Lua tool tests use lupa " + lupa.__version__)')
+    Invoke-RegressionPhase 'coverage-inventory' 'python' @('-m', 'unittest', 'discover', '-s', 'tools/validation', '-p', 'test_*.py')
+    $projects = Get-ChildItem -LiteralPath $repo -Filter '*.csproj' -Recurse |
+        Where-Object { $_.FullName -notmatch '[\\/](bin|obj|\.git)[\\/]' } |
+        Where-Object {
+            [xml]$definition = Get-Content -LiteralPath $_.FullName -Raw
+            @($definition.SelectNodes("//*[local-name()='IsTestProject']") | Where-Object { $_.InnerText -eq 'true' }).Count -gt 0
+        } | Sort-Object FullName
+    if (-not $projects) { throw 'No managed test projects were discovered.' }
+    foreach ($project in $projects) {
+        $name = 'dotnet-' + $project.BaseName
+        $arguments = @('test', $project.FullName, '--verbosity', 'quiet', '--logger', 'trx;LogFileName=regressions.trx', '--results-directory', (Join-Path $output $name))
+        if ($NoRestore) { $arguments += '--no-restore' }
+        Invoke-RegressionPhase $name 'dotnet' $arguments
+    }
+    foreach ($suite in @(
+        @{ name = 'tools'; directory = 'tools/tests' },
+        @{ name = 'parity'; directory = 'tools/parity' },
+        @{ name = 'levels'; directory = 'tools/levels' },
+        @{ name = 'bizhawk-tools'; directory = 'tools/bizhawk/tests' }
+    )) {
+        Invoke-RegressionPhase $suite.name 'python' @('-m', 'unittest', 'discover', '-s', $suite.directory, '-p', 'test_*.py')
+    }
+    $movies = if ($env:XSHARP_TEST_MOVIES) { $env:XSHARP_TEST_MOVIES } else { Join-Path $env:ProgramFiles 'BizHawk/Movies' }
+    $iceless = Join-Path $movies 'Iceless.bk2'
+    if (Test-Path -LiteralPath $iceless -PathType Leaf) {
+        Invoke-RegressionPhase 'iceless-production' 'python' @('tools/parity/run_x1_validated_replay.py', '--movie', $iceless, '--output', (Join-Path $output 'iceless'))
+    }
+    else {
+        $results.Add([pscustomobject]@{ name = 'iceless-production'; skipped = $true; reason = "External movie not found: $iceless" })
+        Write-Warning 'Production Iceless replay skipped: the external movie is unavailable. Native headless clips still run; this does not establish device replay coverage.'
+    }
+}
+finally {
+    foreach ($key in $saved.Keys) { [Environment]::SetEnvironmentVariable($key, $saved[$key], 'Process') }
+    $results | ConvertTo-Json -Depth 5 | Set-Content -LiteralPath (Join-Path $output 'phases.json') -Encoding utf8
+    Pop-Location
+    Write-Host "Regression evidence: $output"
+}

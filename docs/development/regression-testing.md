@@ -1,0 +1,101 @@
+# Regression protection across the engine and tools
+
+Validated behavior must remain repeatable through automated checks, including
+work validated before this policy and future changes. A historical screenshot,
+manual playthrough, passing unrelated test, or generated inventory is not proof
+that the behavior has automated protection. Gaps remain explicitly open until
+an assertion exercises the actual behavior.
+
+## Run the repository checks
+
+From the repository root on Windows, with .NET 9, Python and restored packages:
+
+```powershell
+python -m pip install -r tools/requirements-test.txt
+pwsh -NoProfile -File tools/Test-Regressions.ps1 -NoRestore
+```
+
+Omit `-NoRestore` when restoring dependencies is required. Each execution creates
+a new directory below `%TEMP%/XSharp-regressions`, prints its path and retains
+phase logs, TRX results and `phases.json`. It stops at the first failed phase.
+The inventory checks also protect review invalidation and platform-independent
+text identities before the managed test phases start.
+It discovers every project declaring `IsTestProject=true`, rather than assuming
+that `XSharp.Tests` is the entire test suite. It also runs Python tests for
+extraction/distribution, parity tooling, level processing and BizHawk tools.
+Lua tool checks require `lupa` but do not launch an emulator.
+
+Supported ROMs in the ignored `XSharp/Assets/ROMs` directory are selected for
+source-backed tests when explicit `XSHARP_TEST_ROM_X1`, `XSHARP_TEST_ROM_X2` or
+`XSHARP_TEST_ROM_X3` paths have not been supplied. Tests retain revision/hash
+checks; a ROM's mere presence is not proof of original-game parity.
+
+The runner enables complete native-file decoding if the ignored
+`XSharp/Assets/Sounds/Native` collection exists. Muted/silent device tests are
+enabled by default; set `XSHARP_TEST_AUDIO_DEVICE=0` to opt out on a machine
+without an audio device. Explicit environment paths take precedence and the
+runner restores the process environment afterward. Missing external fixtures
+are reported as unavailable coverage, not as passes.
+
+## Real MP3 regression fixtures
+
+The synthetic MPEG reservoir wrap tests always run, without ROMs or encoders.
+For real-file checks, extract a short looping track and a long duration-capped
+track using the existing console tool. The long track exposed an upstream
+decoder defect that omitted an entire 1152-sample MPEG frame.
+
+```powershell
+dotnet build AudioExtractor
+dotnet AudioExtractor/bin/Debug/net9.0/XSharp.Tools.Audio.dll `
+  --rom XSharp/Assets/ROMs/ShittyDash.mmx `
+  --core "$env:LOCALAPPDATA/XSharp/AudioExtractor/core/snes9x_libretro.dll" `
+  --ffmpeg "$env:LOCALAPPDATA/XSharp/AudioExtractor/ffmpeg/ffmpeg-9.0.2-essentials_build/bin/ffmpeg.exe" `
+  --output "$env:LOCALAPPDATA/XSharp/Tests/NativeMp3/X1-regression-v1" `
+  --music --format mp3 --ids 17,39 --seconds 120
+```
+
+The output directory must be absent; explicit compatible core/encoder paths may
+be substituted. No audio is played and the regenerable files stay outside Git.
+The runner discovers this manifest automatically. A different location can be
+provided through `XSHARP_TEST_NATIVE_MP3_MANIFEST`. Validation checks actual
+decoded length for both entries, natural EOF for the capped entry and exact
+PCM loop reads for the entry with a native loop. Lossy MP3 is not compared
+bit-for-bit against the lossless waveform. The source fork and its narrow fix
+are documented in `ThirdParty/NLayer/README.md`.
+
+## Original-game regression references
+
+The strict X1 clips preserve reviewed source receipts, original controller
+states/animation transitions, stored velocities, subpixel position and imported
+collision geometry. This includes wall stops from the user's Kuwanger movie,
+not merely a test of whether a sprite eventually stops moving.
+
+When `Iceless.bk2` is present under `%ProgramFiles%/BizHawk/Movies` (or
+`XSHARP_TEST_MOVIES`), the runner additionally executes the muted production
+engine using the retained original trace and the imported level. No emulator,
+ROM playback, source-assisted cadence or per-frame correction is involved.
+The contract preserves Y/VX/VY/HP/RNG across all 418 input results and X through
+318. Camera fidelity and the independently identified one-pixel native
+slot-residue carry from 319 remain open; the gate does not bless those gaps.
+The aligned frame zero is excluded from parity percentages.
+
+## Historical coverage audit
+
+Run `python tools/validation/build_regression_inventory.py` to regenerate
+`regression-inventory.json`. It lists named validation receipts and test files
+across all managed test projects. Discovered receipts initially have
+`coverageReview=pending`: discovery is not a semantic coverage assessment.
+`regression-coverage-review.json` maps inspected assertions and their limits to
+historical receipts. These mappings currently remain partial. Regeneration
+invalidates the review if either the receipt or test source hash changes.
+Review hashes normalize UTF-8 BOMs and line endings, so a Git checkout changing
+LF to CRLF does not falsely invalidate unchanged assertions.
+Unnamed evidence, visual presentation, live-game interactions and cross-game
+differences must also be reviewed. Full historical coverage is not complete.
+
+For each validated case, retain the original evidence and configuration, add a
+behavioral regression using the real controller/component, and record what the
+assertions prove and exclude. Reported bugs should first fail that regression.
+Run affected cases and shared-component checks before a local commit/merge.
+Do not promote a strict X1 observation to X2/X3 defaults without verifying the
+other games; preserve their already calibrated clips throughout.

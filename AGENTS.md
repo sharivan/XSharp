@@ -6,6 +6,17 @@
 - A consistent feature branch may be merged locally into `master`. Do not push
   unless the user explicitly requests it.
 - Preserve unrelated user edits, including local launch settings.
+- Preserve every validated behavior with repeatable automated regression coverage,
+  across all subsystems, including previously validated work and future changes.
+  Audit historical manual evidence and record uncovered cases explicitly; do not
+  claim manual checks or missing tests as automated protection. Before committing
+  or merging, run the affected regressions and broader shared-component checks.
+  Add a failing regression for newly reported discrepancies before fixing them.
+  For original-game fidelity, retain source/capture fixtures and check controller
+  states/animation transitions as well as position and stored velocity. Keep
+  X1/X2/X3 differences explicit and preserve existing calibrated movie clips.
+  `tools/Test-Regressions.ps1` runs the managed projects and Python suites; see
+  `docs/development/regression-testing.md` for external fixtures and coverage gaps.
 - Launch automated BizHawk instances through `tools/bizhawk/background_process.py`.
   Keep them on a private non-input desktop so startup/forms cannot interrupt the
   user's foreground work. Preserve the user's emulator configuration and movies.
