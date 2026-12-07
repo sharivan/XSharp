@@ -36,9 +36,9 @@ public abstract partial class BaseEngine
                     {
                         if(icon.X+icon.Width>sheet.CurrentTexture.Width || icon.Y+icon.Height>sheet.CurrentTexture.Height)
                             throw new InvalidDataException("Weapon HUD icon leaves its atlas.");
-                        // The legacy14-pixel meter puts its12x11 letter at(1,6).
-                        // A16x16 native symbol is centered over that bottom cap.
-                        sheet.AddFrame(new Box(icon.X+2,icon.Y+2,icon.X,icon.Y,icon.Width,icon.Height),Box.EMPTY_BOX);
+                        // Native gameplay glyphs occupy the same12x11 lower-cap area
+                        // as the legacy letter. Equipment-menu icons are larger.
+                        sheet.AddFrame(new Box(icon.X,icon.Y,icon.X,icon.Y,icon.Width,icon.Height),Box.EMPTY_BOX);
                     }
                 }
                 finally { sheet.ReleaseCurrentTexture(); }
@@ -76,8 +76,8 @@ internal sealed class WeaponHudIconAtlas
     public WeaponHudIconEntry[] Icons {get;set;}
     internal void Validate(string game)
     {
-        if(Schema!=1 || Game!=game || Icons==null || Icons.Length is <1 or >64 ||
-            Icons.Any(icon=>icon==null || string.IsNullOrWhiteSpace(icon.Weapon) || icon.X is <0 or >4096 || icon.Y is <0 or >4096 || icon.Width!=16 || icon.Height!=16) ||
+        if(Schema!=2 || Game!=game || Icons==null || Icons.Length is <1 or >64 ||
+            Icons.Any(icon=>icon==null || string.IsNullOrWhiteSpace(icon.Weapon) || icon.X is <0 or >4096 || icon.Y is <0 or >4096 || icon.Width!=12 || icon.Height!=11) ||
             Icons.Select(icon=>icon.Weapon).Distinct(StringComparer.Ordinal).Count()!=Icons.Length)
             throw new InvalidDataException("Invalid native weapon HUD icon manifest.");
     }

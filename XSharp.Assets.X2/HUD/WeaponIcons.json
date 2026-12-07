@@ -1,85 +1,86 @@
 {
-  "schema": 1,
+  "schema": 2,
   "game": "X2",
   "sourceRomSha1": "637079014421563283CDED6AEAA0604597B2E33C",
+  "sourceCore": "BSNESv115+",
   "icons": [
     {
       "weapon": "crystal_hunter",
       "x": 0,
       "y": 0,
-      "width": 16,
-      "height": 16
+      "width": 12,
+      "height": 11
     },
     {
       "weapon": "bubble_splash",
-      "x": 16,
+      "x": 12,
       "y": 0,
-      "width": 16,
-      "height": 16
+      "width": 12,
+      "height": 11
     },
     {
       "weapon": "silk_shot",
-      "x": 32,
+      "x": 24,
       "y": 0,
-      "width": 16,
-      "height": 16
+      "width": 12,
+      "height": 11
     },
     {
       "weapon": "spin_wheel",
-      "x": 48,
+      "x": 36,
       "y": 0,
-      "width": 16,
-      "height": 16
+      "width": 12,
+      "height": 11
     },
     {
       "weapon": "sonic_slicer",
-      "x": 64,
+      "x": 48,
       "y": 0,
-      "width": 16,
-      "height": 16
+      "width": 12,
+      "height": 11
     },
     {
       "weapon": "strike_chain",
-      "x": 80,
+      "x": 60,
       "y": 0,
-      "width": 16,
-      "height": 16
+      "width": 12,
+      "height": 11
     },
     {
       "weapon": "magnet_mine",
-      "x": 96,
+      "x": 72,
       "y": 0,
-      "width": 16,
-      "height": 16
+      "width": 12,
+      "height": 11
     },
     {
       "weapon": "speed_burner",
-      "x": 112,
+      "x": 84,
       "y": 0,
-      "width": 16,
-      "height": 16
+      "width": 12,
+      "height": 11
     },
     {
       "weapon": "giga_crush",
-      "x": 128,
+      "x": 96,
       "y": 0,
-      "width": 16,
-      "height": 16
+      "width": 12,
+      "height": 11
     },
     {
       "weapon": "item_tracer",
-      "x": 144,
+      "x": 108,
       "y": 0,
-      "width": 16,
-      "height": 16
+      "width": 12,
+      "height": 11
     },
     {
       "weapon": "buster",
-      "x": 160,
+      "x": 120,
       "y": 0,
-      "width": 16,
-      "height": 16
+      "width": 12,
+      "height": 11
     }
   ],
-  "sourcePackageSha256": "F838D4B099F861FFF33F62437B18284489539CD932FCBEBE3DB36DA4333EB00B"
+  "sourcePacketSha256": "FF6C9715158DC995388FE23CBB4EA0852E03BFA12E850BB27AC4CF47AB3FD30A"
 }

@@ -3,6 +3,8 @@
 User observations and requirements from2026-12-06, after the HUD icon fix.
 These remain active work; unchecked entries are not completion claims.
 
+- [x] Replace oversized equipment-menu HUD symbols with the compact gameplay
+  glyphs captured in all three original games; preserve their native12x11 cap.
 - [x] Correct the selected-weapon palette on X, especially X2; retain the
   different native-to-carrier white-index mappings of X2 and X3.
 - [x] Cycle L upward and R downward through the current pause menu's weapon

@@ -1,78 +1,79 @@
 {
-  "schema": 1,
+  "schema": 2,
   "game": "X3",
   "sourceRomSha1": "B226F7EC59283B05C1E276E2F433893F45027CAC",
+  "sourceCore": "BSNESv115+",
   "icons": [
     {
       "weapon": "acid_burst",
       "x": 0,
       "y": 0,
-      "width": 16,
-      "height": 16
+      "width": 12,
+      "height": 11
     },
     {
       "weapon": "parasitic_bomb",
-      "x": 16,
+      "x": 12,
       "y": 0,
-      "width": 16,
-      "height": 16
+      "width": 12,
+      "height": 11
     },
     {
       "weapon": "triad_thunder",
-      "x": 32,
+      "x": 24,
       "y": 0,
-      "width": 16,
-      "height": 16
+      "width": 12,
+      "height": 11
     },
     {
       "weapon": "spinning_blade",
-      "x": 48,
+      "x": 36,
       "y": 0,
-      "width": 16,
-      "height": 16
+      "width": 12,
+      "height": 11
     },
     {
       "weapon": "ray_splasher",
-      "x": 64,
+      "x": 48,
       "y": 0,
-      "width": 16,
-      "height": 16
+      "width": 12,
+      "height": 11
     },
     {
       "weapon": "gravity_well",
-      "x": 80,
+      "x": 60,
       "y": 0,
-      "width": 16,
-      "height": 16
+      "width": 12,
+      "height": 11
     },
     {
       "weapon": "frost_shield",
-      "x": 96,
+      "x": 72,
       "y": 0,
-      "width": 16,
-      "height": 16
+      "width": 12,
+      "height": 11
     },
     {
       "weapon": "tornado_fang",
-      "x": 112,
+      "x": 84,
       "y": 0,
-      "width": 16,
-      "height": 16
+      "width": 12,
+      "height": 11
     },
     {
       "weapon": "hyper_charge",
-      "x": 128,
+      "x": 96,
       "y": 0,
-      "width": 16,
-      "height": 16
+      "width": 12,
+      "height": 11
     },
     {
       "weapon": "buster",
-      "x": 144,
+      "x": 108,
       "y": 0,
-      "width": 16,
-      "height": 16
+      "width": 12,
+      "height": 11
     }
   ],
-  "sourcePackageSha256": "BAFCACC53E9B5726755CA5344046EC117B670C661C30124338C5ACD621D37295"
+  "sourcePacketSha256": "2C2D77084720DAF3EA1D6353A640B84E92CC40B885F499846CBE5ED442731E12"
 }

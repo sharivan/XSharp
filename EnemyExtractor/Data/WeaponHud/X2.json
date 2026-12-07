@@ -1,0 +1,144 @@
+{
+  "schema": 1,
+  "game": "X2",
+  "romSha1": "637079014421563283CDED6AEAA0604597B2E33C",
+  "core": "BSNESv115+",
+  "captureScript": "tools/parity/capture_weapon_meter.py",
+  "width": 12,
+  "height": 11,
+  "entries": [
+    {
+      "weapon": "crystal_hunter",
+      "sourceImage": "meter-01.png",
+      "sourceImageSha256": "6694981D65D46C7EDCA1068199525243FD529F2C09ACFF2E2FBE1ADCC531BB0C",
+      "sourceRectangle": [
+        26,
+        82,
+        12,
+        11
+      ],
+      "rgba": "/////xgYGP8YGBj/GBgY/xgYGP8YGBj/GBgY/xgYGP8YGBj/GBgY/xgYGP///////////xgYGP8YGBj/GBgY/2NS9/9jUvf/Y1L3/2NS9/8YGBj/GBgY/xgYGP///////////xgYGP8YGBj/1s73/6Wc9/+lnPf/pZz3/6Wc9/9CMff/GBgY/xgYGP///////////xgYGP+lnPf//////6Wc9/+lnPf/pZz3/6Wc9//Wzvf/QjH3/xgYGP///////////xgYGP+Ec/f/1s73///////Wzvf/1s73/9bO9/9jUvf/QjH3/xgYGP///////////xgYGP+Ec/f/pZz3/9bO9///////hHP3/0Ix9/9jUvf/QjH3/xgYGP///////////xgYGP8YGBj/hHP3/6Wc9///////QjH3/2NS9/9jUvf/GBgY/xgYGP///////////xgYGP8YGBj/hHP3/4Rz9//Wzvf/Y1L3/2NS9/9CMff/GBgY/xgYGP///////////xgYGP8YGBj/GBgY/4Rz9/+lnPf/Y1L3/0Ix9/8YGBj/GBgY/xgYGP///////////xgYGP8YGBj/GBgY/xgYGP+lnPf/Y1L3/xgYGP8YGBj/GBgY/xgYGP///////////xgYGP8YGBj/GBgY/xgYGP8YGBj/GBgY/xgYGP8YGBj/GBgY/xgYGP//////"
+    },
+    {
+      "weapon": "bubble_splash",
+      "sourceImage": "meter-02.png",
+      "sourceImageSha256": "DF05FE1B798711158127C6EF70B83BB56AE765DD9983D3EFD00E396F3FCA5390",
+      "sourceRectangle": [
+        26,
+        82,
+        12,
+        11
+      ],
+      "rgba": "/////xgYGP8YGBj/GBgY/xgYGP8YGBj/GBgY/xgYGP8YGBj/GBgY/xgYGP///////////xgYGP8YGBj/GBgY/973GP/e9xj/3vcY/973GP8YGBj/GBgY/xgYGP///////////xgYGP8YGBj/3vcY/71aSv8YGBj/GBgY/71aSv/e9xj/GBgY/xgYGP///////////xgYGP/e9xj/vVpK////////////GBgY/xgYGP+9Wkr/3vcY/xgYGP///////////xgYGP/e9xj/GBgY////////////GBgY/xgYGP8YGBj/3vcY/xgYGP///////////xgYGP/e9xj/GBgY/xgYGP8YGBj/GBgY/71aSv8YGBj/3vcY/xgYGP///////////xgYGP/e9xj/GBgY/xgYGP8YGBj/vVpK/9alAP8YGBj/3vcY/xgYGP///////////xgYGP/e9xj/vVpK/xgYGP+9Wkr/1qUA/xgYGP+9Wkr/3vcY/xgYGP///////////xgYGP8YGBj/3vcY/71aSv8YGBj/GBgY/71aSv/e9xj/GBgY/xgYGP///////////xgYGP8YGBj/GBgY/973GP/e9xj/3vcY/973GP8YGBj/GBgY/xgYGP///////////xgYGP8YGBj/GBgY/xgYGP8YGBj/GBgY/xgYGP8YGBj/GBgY/xgYGP//////"
+    },
+    {
+      "weapon": "silk_shot",
+      "sourceImage": "meter-03.png",
+      "sourceImageSha256": "9A0E2BC537662A7699D0E39DF31C24B63CE96E649DA28AA329EDD1C0A70C44C0",
+      "sourceRectangle": [
+        26,
+        82,
+        12,
+        11
+      ],
+      "rgba": "/////xgYGP8YGBj/GBgY/xgYGP8YGBj/GBgY/xgYGP8YGBj/GBgY/xgYGP///////////xgYGP8YGBj/GBgY//+9Qv8YGBj/GBgY//+9Qv8YGBj/GBgY/xgYGP///////////xgYGP8YGBj/GBgY/xgYGP8YGBj/GBgY/xgYGP8YGBj/GBgY/xgYGP///////////xgYGP//vUL/GBgY/xgYGP/GSkL/xkpC/xgYGP8YGBj//71C/xgYGP///////////xgYGP8YGBj/GBgY/8ZKQv///////////8ZKQv8YGBj/GBgY/xgYGP///////////xgYGP//vUL/GBgY//+9Qv////////////+9Qv8YGBj//71C/xgYGP///////////xgYGP8YGBj/GBgY/8ZKQv///////////8ZKQv8YGBj/GBgY/xgYGP///////////xgYGP//vUL/GBgY/xgYGP/GSkL/xkpC/xgYGP8YGBj//71C/xgYGP///////////xgYGP8YGBj/GBgY/xgYGP8YGBj/GBgY/xgYGP8YGBj/GBgY/xgYGP///////////xgYGP8YGBj/GBgY//+9Qv8YGBj/GBgY//+9Qv8YGBj/GBgY/xgYGP///////////xgYGP8YGBj/GBgY/xgYGP8YGBj/GBgY/xgYGP8YGBj/GBgY/xgYGP//////"
+    },
+    {
+      "weapon": "spin_wheel",
+      "sourceImage": "meter-04.png",
+      "sourceImageSha256": "2F94FB070AB9F94336957D0F1C43860C35EC7FDBE17822345C5981672534034D",
+      "sourceRectangle": [
+        26,
+        82,
+        12,
+        11
+      ],
+      "rgba": "/////xgYGP8YGBj/GBgY/xgYGP8YGBj/GBgY/xgYGP8YGBj/GBgY/xgYGP///////////xgYGP8YGBj/GBgY/xgYGP+U98b/GBgY/xgYGP8YGBj/GBgY/xgYGP///////////xgYGP+U98b/Spxz/2vGnP//////a8ac/0qcc/+U98b/GBgY/xgYGP///////////xgYGP9KnHP//////0pKSv9KSkr/SkpK//////9KnHP/GBgY/xgYGP///////////xgYGP9rxpz/SkpK/4yMjP/Gxsb/jIyM/0pKSv9rxpz/GBgY/xgYGP///////////5T3xv//////SkpK/8bGxv8YGBj/xsbG/0pKSv//////lPfG/xgYGP///////////xgYGP9rxpz/SkpK/4yMjP/Gxsb/jIyM/0pKSv9rxpz/GBgY/xgYGP///////////xgYGP9KnHP//////0pKSv9KSkr/SkpK//////9KnHP/GBgY/xgYGP///////////xgYGP+U98b/Spxz/2vGnP//////a8ac/0qcc/+U98b/GBgY/xgYGP///////////xgYGP8YGBj/GBgY/xgYGP+U98b/GBgY/xgYGP8YGBj/GBgY/xgYGP///////////xgYGP8YGBj/GBgY/xgYGP8YGBj/GBgY/xgYGP8YGBj/GBgY/xgYGP//////"
+    },
+    {
+      "weapon": "sonic_slicer",
+      "sourceImage": "meter-05.png",
+      "sourceImageSha256": "21B7624D831BD0C16D1BD3EB9A2D41D7116ECA3BE955DD5408E273863550912B",
+      "sourceRectangle": [
+        26,
+        82,
+        12,
+        11
+      ],
+      "rgba": "/////xgYGP8YGBj/GBgY/xgYGP8YGBj/GBgY/xgYGP8YGBj/GBgY/xgYGP///////////xgYGP8YGBj/GBgY/xgYGP8YGBj/GBgY/xgYGP8YGBj/GBgY/xgYGP///////////xgYGP8YGBj/GBgY/3uU7/+ctf//nLX//2Nz3v8YGBj/GBgY/xgYGP///////////xgYGP8YGBj/GBgY/xgYGP8YGBj/nLX///////9jc97/GBgY/xgYGP///////////xgYGP8YGBj/GBgY/xgYGP8YGBj/GBgY////////////Y3Pe/xgYGP///////////xgYGP8YGBj/GBgY/xgYGP8YGBj/GBgY////////////Y3Pe/xgYGP///////////xgYGP8YGBj/GBgY/xgYGP8YGBj/GBgY////////////Y3Pe/xgYGP///////////xgYGP8YGBj/GBgY/xgYGP9jc97/nLX///////97lO//GBgY/xgYGP///////////xgYGP8YGBj/e5Tv/5y1//+ctf//e5Tv/2Nz3v8YGBj/GBgY/xgYGP///////////xgYGP8YGBj/GBgY/xgYGP8YGBj/GBgY/xgYGP8YGBj/GBgY/xgYGP///////////xgYGP8YGBj/GBgY/xgYGP8YGBj/GBgY/xgYGP8YGBj/GBgY/xgYGP//////"
+    },
+    {
+      "weapon": "strike_chain",
+      "sourceImage": "meter-06.png",
+      "sourceImageSha256": "CF3E6DA359D875BF18EF2CD8C99641EDDDB38AC50A92C019E4DF96D618D155B3",
+      "sourceRectangle": [
+        26,
+        82,
+        12,
+        11
+      ],
+      "rgba": "5+fn/xgYGP8YGBj/GBgY/xgYGP8YGBj/GBgY/xgYGP8YGBj/GBgY/xgYGP/n5+f/5+fn/xgYGP8YGBj/GBgY/xgYGP8YGBj/GBgY/xgYGP8YGBj/GBgY/xgYGP/n5+f/5+fn/2s5xv9rOcb/aznG/2s5xv9rOcb/aznG/2s5xv9rOcb/aznG/2s5xv/n5+f/5+fn/+fn5//n5+f/aznG/2s5xv/n5+f/5+fn/2s5xv9rOcb/5+fn/+fn5//n5+f/5+fn/5xa1v+cWtb/5+fn/+fn5/+cWtb/nFrW/+fn5//n5+f/nFrW/5xa1v/n5+f/5+fn/3tCxv97Qsb/Ifec/yH3nP97Qsb/e0LG/yH3nP8h95z/e0LG/3tCxv/n5+f/5+fn/5xa1v+cWtb/Ifec/yH3nP+cWtb/nFrW/yH3nP8h95z/nFrW/5xa1v/n5+f/5+fn/yH3nP8h95z/aznG/2s5xv8h95z/Ifec/2s5xv9rOcb/Ifec/yH3nP/n5+f/5+fn/2s5xv9rOcb/aznG/2s5xv9rOcb/aznG/2s5xv9rOcb/aznG/2s5xv/n5+f/5+fn/xgYGP8YGBj/GBgY/xgYGP8YGBj/GBgY/xgYGP8YGBj/GBgY/xgYGP/n5+f/5+fn/xgYGP8YGBj/GBgY/xgYGP8YGBj/GBgY/xgYGP8YGBj/GBgY/xgYGP/n5+f/"
+    },
+    {
+      "weapon": "magnet_mine",
+      "sourceImage": "meter-07.png",
+      "sourceImageSha256": "10858EB653169B4571529FAEC282EACAD5C0E0A9AEB8EBA9F154D24443E32F06",
+      "sourceRectangle": [
+        26,
+        82,
+        12,
+        11
+      ],
+      "rgba": "9/f3/zEpIf8xKSH/MSkh/zEpIf8xKSH/MSkh/zEpIf8xKSH/MSkh/zEpIf/39/f/9/f3/zEpIf8xKSH/MSkh/zEpIf8xKSH/MSkh/zEpIf8xKSH/MSkh/zEpIf/39/f/9/f3/zEpIf+9jPf/lFre/5Ra3v8xKSH/MSkh/1Jr5/9Sa+f/jL3//zEpIf/39/f/9/f3/zEpIf+UWt7/vYz3/zEpIf/3c0r/93NK/zEpIf+Mvf//Umvn/zEpIf/39/f/9/f3/zEpIf+UWt7/MSkh//dzSv/39/f/zkIp//dzSv8xKSH/Umvn/zEpIf/39/f/9/f3/zEpIf8xKSH/MSkh/85CKf/OQin/zkIp/85CKf8xKSH/MSkh/zEpIf/39/f/9/f3/zEpIf9Sa+f/MSkh//dzSv/OQin/zkIp//dzSv8xKSH/lFre/zEpIf/39/f/9/f3/zEpIf9Sa+f/jL3//zEpIf/3c0r/93NK/zEpIf+9jPf/lFre/zEpIf/39/f/9/f3/zEpIf+Mvf//Umvn/1Jr5/8xKSH/MSkh/5Ra3v+UWt7/vYz3/zEpIf/39/f/9/f3/zEpIf8xKSH/MSkh/zEpIf8xKSH/MSkh/zEpIf8xKSH/MSkh/zEpIf/39/f/9/f3/zEpIf8xKSH/MSkh/zEpIf8xKSH/MSkh/zEpIf8xKSH/MSkh/zEpIf/39/f/"
+    },
+    {
+      "weapon": "speed_burner",
+      "sourceImage": "meter-08.png",
+      "sourceImageSha256": "825688D8797848136254712BFFD65FD0BF51F4F74D1835CF83B8BCCEA298DD0D",
+      "sourceRectangle": [
+        26,
+        82,
+        12,
+        11
+      ],
+      "rgba": "/////xgYGP8YGBj/GBgY/xgYGP8YGBj/GBgY/xgYGP8YGBj/GBgY/xgYGP///////////xgYGP8YGBj/GBgY/xgYGP8YGBj/GBgY/xgYGP8YGBj/GBgY/xgYGP///////////xgYGP8YGBj/1jkA/+dzAP8YGBj/GBgY/7UAAP8YGBj/GBgY/xgYGP///////////xgYGP+1AAD/97UA//e1AP/WOQD/GBgY/xgYGP/WOQD/GBgY/xgYGP///////////xgYGP/WOQD/97UA/+dzAP+1AAD/GBgY/xgYGP/WOQD/tQAA/xgYGP///////////xgYGP/WOQD/53MA/7UAAP8YGBj/GBgY/7UAAP/ncwD/1jkA/xgYGP///////////xgYGP+1AAD/1jkA/xgYGP8YGBj/tQAA/+dzAP/3tQD/1jkA/xgYGP///////////xgYGP8YGBj/1jkA/xgYGP8YGBj/1jkA//e1AP/3tQD/tQAA/xgYGP///////////xgYGP8YGBj/GBgY/7UAAP8YGBj/GBgY/+dzAP/WOQD/GBgY/xgYGP///////////xgYGP8YGBj/GBgY/xgYGP8YGBj/GBgY/xgYGP8YGBj/GBgY/xgYGP///////////xgYGP8YGBj/GBgY/xgYGP8YGBj/GBgY/xgYGP8YGBj/GBgY/xgYGP//////"
+    },
+    {
+      "weapon": "giga_crush",
+      "sourceImage": "meter-09.png",
+      "sourceImageSha256": "3E97C48A491EABCC425D79B50322895561EA8D8D38E8E0FC0A8C50AFF930B333",
+      "sourceRectangle": [
+        26,
+        82,
+        12,
+        11
+      ],
+      "rgba": "9/f3/zEpIf8xKSH/MSkh/zEpIf/OQin/MSkh/zEpIf8xKSH/MSkh/zEpIf/39/f/9/f3/85CKf8xKSH/MSkh/zEpIf/vrUr/MSkh/zEpIf8xKSH/MSkh/85CKf/39/f/9/f3/zEpIf/vrUr/zkIp/zEpIf/v3oT/761K/zEpIf/OQin/761K/zEpIf/39/f/9/f3/zEpIf/OQin/796E/+/ehP/vexj/73sY/+/ehP/v3oT/zkIp/zEpIf/39/f/9/f3/zEpIf8xKSH/761K/85CKf8xKSH/MSkh/85CKf/vrUr/MSkh/zEpIf/39/f/9/f3/85CKf/v3oT/761K/zEpIf8xKSH/MSkh/zEpIf/vrUr/796E/85CKf/39/f/9/f3/zEpIf8xKSH/761K/85CKf8xKSH/MSkh/85CKf/vrUr/MSkh/zEpIf/39/f/9/f3/zEpIf/OQin/796E/+/ehP/vexj/73sY/+/ehP/v3oT/zkIp/zEpIf/39/f/9/f3/zEpIf/vrUr/zkIp/zEpIf/vrUr/796E/zEpIf/OQin/761K/zEpIf/39/f/9/f3/85CKf8xKSH/MSkh/zEpIf8xKSH/761K/zEpIf8xKSH/MSkh/85CKf/39/f/9/f3/zEpIf8xKSH/MSkh/zEpIf8xKSH/zkIp/zEpIf8xKSH/MSkh/zEpIf/39/f/"
+    },
+    {
+      "weapon": "item_tracer",
+      "sourceImage": "meter-10.png",
+      "sourceImageSha256": "23FEF0CE74BA4E62B10489648C8639FE929EA32931A176F2151479F691B4A4B1",
+      "sourceRectangle": [
+        26,
+        82,
+        12,
+        11
+      ],
+      "rgba": "/////xgYGP8YGBj/GBgY/xgYGP8YGBj/GBgY/xgYGP8YGBj/GBgY/xgYGP///////////xgYGP//c+f//3Pn/xgYGP8YGBj/GBgY/xgYGP//c+f//3Pn/xgYGP///////////xgYGP//c+f/GBgY/xgYGP8hzpz/Ic6c/xgYGP8YGBj//3Pn/xgYGP///////////xgYGP8YGBj/GBgY/xgYGP8YGBj/GBgY/xgYGP8YGBj/GBgY/xgYGP///////////xgYGP8YGBj/Ic6c/xgYGP8YGBj/GBgY/xgYGP8hzpz/GBgY/xgYGP///////////xgYGP8YGBj/Ic6c/yHOnP8YGBj/GBgY/yHOnP8hzpz/GBgY/xgYGP///////////xgYGP8YGBj/Ic6c/xgYGP8YGBj/GBgY/xgYGP8hzpz/GBgY/xgYGP///////////xgYGP8YGBj/GBgY/xgYGP8YGBj/GBgY/xgYGP8YGBj/GBgY/xgYGP///////////xgYGP//c+f/GBgY/xgYGP8hzpz/Ic6c/xgYGP8YGBj//3Pn/xgYGP///////////xgYGP//c+f//3Pn/xgYGP8YGBj/GBgY/xgYGP//c+f//3Pn/xgYGP///////////xgYGP8YGBj/GBgY/xgYGP8YGBj/GBgY/xgYGP8YGBj/GBgY/xgYGP//////"
+    },
+    {
+      "weapon": "buster",
+      "sourceImage": "before.png",
+      "sourceImageSha256": "8A97D194A9F5AC5652E856A76A70C43B8276038A8E7A2C08FF8D86F25609FF36",
+      "sourceRectangle": [
+        10,
+        82,
+        12,
+        11
+      ],
+      "rgba": "/////////////////////////////////////////////////////////////////////4yMjP8YGBj/GBgY/xgYGP////////////////8YGBj/GBgY/xgYGP+MjIz///////////8YGBj/Kdb//ynW//8YGBj//////xgYGP8p1v//Kdb//xgYGP/////////////////Gxsb/GBgY/ynW//8YGBj/GBgY/ynW//8p1v//GBgY////////////////////////////jIyM/yl7xv8p1v//KXvG/ynW//8YGBj/////////////////////////////////xsbG/xgYGP8p1v//Kdb//xgYGP/Gxsb/////////////////////////////////GBgY/ynW//8pe8b/Kdb//yl7xv+MjIz///////////////////////////8YGBj/Kdb//ynW//8YGBj/GBgY/ynW//8YGBj/xsbG/////////////////xgYGP8p1v//Kdb//xgYGP//////GBgY/ynW//8p1v//GBgY////////////jIyM/xgYGP8YGBj/GBgY/////////////////xgYGP8YGBj/GBgY/4yMjP//////////////////////////////////////////////////////////////////////"
+    }
+  ],
+  "scope": "Unscaled opaque interior of the native gameplay meter lower cap; not equipment-menu artwork"
+}

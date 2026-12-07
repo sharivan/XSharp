@@ -26,6 +26,9 @@ internal static class WeaponHudSmoke
             Tick();
             var icon=Icon(engine.SelectedSpecialWeapon);
             Require(icon!=null&&frames.Add(icon),"Native weapon did not resolve to its own prepared icon: "+id);
+            var frame=(XSharp.Engine.Graphics.SpriteSheet.Frame)icon!;
+            Require(frame.BoundingBox.Width==12&&frame.BoundingBox.Height==11&&frame.BoundingBox.Left==0&&frame.BoundingBox.Top==0,
+                "Gameplay symbol must fit the unshifted12x11 lower cap: "+id);
             Require(engine.Entities.OfType<WeaponEnergyHUD>().Any(h=>h.Alive&&h.Visible),"Weapon meter was not visible: "+id);
             if(capturePath!=null)
             {

@@ -209,8 +209,9 @@ symbol. Its source is the weapon definition's `SourceGame`, independently of
 the current stage, player profile or pause-menu profile. X1/X2/X3 each carry
 their own small `HUD/<game>/WeaponIcons.png` atlas and matching manifest in their
 data-only asset assembly; displaying an icon does not mount another game or
-initialize its pause menu. Symbols reuse the retained native equipment glyphs,
-with their source VRAM/CGRAM and original tile/palette descriptors.
+initialize its pause menu. Symbols use the compact native gameplay glyphs,
+captured through ordinary shoulder selection. Their12x11 lower-cap pixels fit
+the meter without the larger16x16 equipment-menu frame or a scaling filter.
 
 All registered weapon icons are loaded during level precache, before console
 grants or weapon cycling can select them. Selection and state restoration only
@@ -221,13 +222,13 @@ at level load. A custom weapon without a defined symbol keeps the legacy W
 fallback; native weapons use their extracted glyphs when their updated game
 package is mounted.
 
-Regenerate the three tiny atlases from the retained native menu packages with:
+Regenerate the three tiny atlases from the retained gameplay HUD packets with:
 
 ```powershell
 python tools/Export-WeaponHudIcons.py
 ```
 
 The command requires no ROM, emulator, Pillow, graphics or audio device. Each
-manifest retains the source ROM identity and source package SHA256. The pixel
+manifest retains the source ROM identity, core and source packet SHA256. The pixel
 tests compare regenerated PNGs byte for byte, including all30 native symbols.
-See [the validation receipt](weapon-hud-icons-validation.json).
+See [the original-game reference and recapture workflow](parity/weapon-hud-icons/README.md).

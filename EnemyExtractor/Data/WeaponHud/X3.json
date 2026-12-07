@@ -1,0 +1,132 @@
+{
+  "schema": 1,
+  "game": "X3",
+  "romSha1": "B226F7EC59283B05C1E276E2F433893F45027CAC",
+  "core": "BSNESv115+",
+  "captureScript": "tools/parity/capture_weapon_meter.py",
+  "width": 12,
+  "height": 11,
+  "entries": [
+    {
+      "weapon": "acid_burst",
+      "sourceImage": "meter-01.png",
+      "sourceImageSha256": "8CD8B8FEDF1FAE721E2D52F7E15A80E4F8C5A8BCB995EB7B021C75A151E71082",
+      "sourceRectangle": [
+        26,
+        82,
+        12,
+        11
+      ],
+      "rgba": "5+fn/yEhIf8hISH/ISEh/yEhIf8hISH/ISEh/yEhIf8hISH/ISEh/yEhIf/n5+f/5+fn/yEhIf8hISH/ISEh/yEhIf8hISH/ISEh/yEhIf8hISH/ISEh/yEhIf/n5+f/5+fn/yEhIf8hISH/ISEh/yEhIf/n56X/5+el/yEhIf8hISH/ISEh/yEhIf/n5+f/5+fn/yEhIf8hISH/ISEh/+fnpf/n5+f/5+fn/+fnpf8hISH/ISEh/yEhIf/n5+f/5+fn/yEhIf8hISH/5+el/+fnY//n5+f/5+fn/+fnY//n56X/ISEh/yEhIf/n5+f/5+fn/yEhIf8hISH/5+el/+fnY//n5+f/5+fn/+fnY//n56X/ISEh/yEhIf/n5+f/5+fn/yEhIf8hISH/5+el/4TnAP/n52P/5+dj/4TnAP/n56X/ISEh/yEhIf/n5+f/5+fn/yEhIf8hISH/ISEh/+fn5/+E5wD/hOcA/+fn5/8hISH/ISEh/yEhIf/n5+f/5+fn/yEhIf8hISH/ISEh/yEhIf/n5+f/5+fn/yEhIf8hISH/ISEh/yEhIf/n5+f/5+fn/yEhIf8hISH/ISEh/yEhIf8hISH/ISEh/yEhIf8hISH/ISEh/yEhIf/n5+f/5+fn/yEhIf8hISH/ISEh/yEhIf8hISH/ISEh/yEhIf8hISH/ISEh/yEhIf/n5+f/"
+    },
+    {
+      "weapon": "parasitic_bomb",
+      "sourceImage": "meter-02.png",
+      "sourceImageSha256": "9C09229EEEED6790E046B93A7D7ACB861D943B61990A9AD8ABDA76D4DCDBF95B",
+      "sourceRectangle": [
+        26,
+        82,
+        12,
+        11
+      ],
+      "rgba": "5+fn/yEhIf8hISH/ISEh/yEhIf8hISH/ISEh/yEhIf8hISH/ISEh/yEhIf/n5+f/5+fn/yEhIf8hISH/AKUA/yEhIf/nQoT/50KE/yEhIf8ApQD/ISEh/yEhIf/n5+f/5+fn/yEhIf8ApQD/QueE/yEhIf8hISH/ISEh/yEhIf9C54T/AKUA/yEhIf/n5+f/5+fn/yEhIf8hISH/ISEh/yEhIf8hISH/ISEh/yEhIf8hISH/ISEh/yEhIf/n5+f/5+fn/yEhIf/nQoT/ISEh/yEhIf8hISH/ISEh/yEhIf8hISH/50KE/yEhIf/n5+f/5+fn/yEhIf/nQoT/ISEh/yEhIf8hISH/ISEh/yEhIf8hISH/50KE/yEhIf/n5+f/5+fn/yEhIf8hISH/ISEh/yEhIf8hISH/ISEh/yEhIf8hISH/ISEh/yEhIf/n5+f/5+fn/yEhIf8ApQD/QueE/yEhIf8hISH/ISEh/yEhIf9C54T/AKUA/yEhIf/n5+f/5+fn/yEhIf8hISH/AKUA/yEhIf/nQoT/50KE/yEhIf8ApQD/ISEh/yEhIf/n5+f/5+fn/yEhIf8hISH/ISEh/yEhIf8hISH/ISEh/yEhIf8hISH/ISEh/yEhIf/n5+f/5+fn/yEhIf8hISH/ISEh/yEhIf8hISH/ISEh/yEhIf8hISH/ISEh/yEhIf/n5+f/"
+    },
+    {
+      "weapon": "triad_thunder",
+      "sourceImage": "meter-03.png",
+      "sourceImageSha256": "51E9CF81B3C3AA8160138CF7C78176911A778209C3DEB3CEC9B3BD0015BAC901",
+      "sourceRectangle": [
+        26,
+        82,
+        12,
+        11
+      ],
+      "rgba": "5+fn/yEhIf8hISH/ISEh/yEhIf8hISH/ISEh/yEhIf8hISH/ISEh/yEhIf/n5+f/5+fn/yEhIf8hISH/ISEh/yEhIf8hISH/ISEh/yEhIf8hISH/ISEh/yEhIf/n5+f/5+fn/yEhIf+EQsb/ISEh/yEhIf8hISH/ISEh/yEhIf8hISH/hELG/yEhIf/n5+f/5+fn/yEhIf9CAIT/5+fn/2NjY/+lpaX/Y2Nj/0JCQv/n5+f/QgCE/yEhIf/n5+f/5+fn/yEhIf8hISH/Y2Nj/+fn5//n5+f/paWl/2NjY/9CQkL/ISEh/yEhIf/n5+f/5+fn/yEhIf8hISH/QoTn/4TG5/+Exuf/hMbn/0KE5/8hY+f/ISEh/yEhIf/n5+f/5+fn/yEhIf8hISH/IWPn/0KE5/9ChOf/QoTn/yFj5/8AQuf/ISEh/yEhIf/n5+f/5+fn/yEhIf8hISH/QkJC/2NjY/+lpaX/Y2Nj/0JCQv9CQkL/ISEh/yEhIf/n5+f/5+fn/yEhIf8hISH/5+fn/0JCQv9CQkL/QkJC/0JCQv/n5+f/ISEh/yEhIf/n5+f/5+fn/yEhIf+EQsb/QgCE/yEhIf8hISH/ISEh/yEhIf9CAIT/hELG/yEhIf/n5+f/5+fn/yEhIf8hISH/ISEh/yEhIf8hISH/ISEh/yEhIf8hISH/ISEh/yEhIf/n5+f/"
+    },
+    {
+      "weapon": "spinning_blade",
+      "sourceImage": "meter-04.png",
+      "sourceImageSha256": "D94B6C98A2C984F4B796D0C9B23562E4ADDA407060AA1AA10C217713A92A668C",
+      "sourceRectangle": [
+        26,
+        82,
+        12,
+        11
+      ],
+      "rgba": "5+fn/yEhIf8hISH/ISEh/yEhIf8hISH/ISEh/yEhIf8hISH/ISEh/yEhIf/n5+f/5+fn/yEhIf8hISH/ISEh/yEhIf8hISH/ISEh/yEhIf8hISH/ISEh/yEhIf/n5+f/5+fn/yEhIf8hISH/ISEh/yEhIf/nAAD/5wAA/4SEhP/n5+f/xsbG/yEhIf/n5+f/5+fn/yEhIf8hISH/ISEh/+dCQv/nhIT/AOcA/+cAAP/Gxsb/ISEh/yEhIf/n5+f/5+fn/yEhIf8hISH/5wAA/wDnAP/nhIT/54SE/+dCQv/nAAD/ISEh/yEhIf/n5+f/5+fn/yEhIf8hISH/5wAA/+dCQv/nhIT/50JC/wDnAP/nAAD/ISEh/yEhIf/n5+f/5+fn/yEhIf8hISH/xsbG/+cAAP8A5wD/50JC/+cAAP8hISH/ISEh/yEhIf/n5+f/5+fn/yEhIf/Gxsb/5+fn/4SEhP/nAAD/5wAA/yEhIf8hISH/ISEh/yEhIf/n5+f/5+fn/yEhIf8hISH/ISEh/yEhIf8hISH/ISEh/yEhIf8hISH/ISEh/yEhIf/n5+f/5+fn/yEhIf8hISH/ISEh/yEhIf8hISH/ISEh/yEhIf8hISH/ISEh/yEhIf/n5+f/5+fn/yEhIf8hISH/ISEh/yEhIf8hISH/ISEh/yEhIf8hISH/ISEh/yEhIf/n5+f/"
+    },
+    {
+      "weapon": "ray_splasher",
+      "sourceImage": "meter-05.png",
+      "sourceImageSha256": "D9BD0487DC2A7CF956F25DD8764E2EFEC4783F203206F5F8CB3BF9CBE315F15C",
+      "sourceRectangle": [
+        26,
+        82,
+        12,
+        11
+      ],
+      "rgba": "5+fn/yEhIf8hISH/ISEh/yEhIf8hISH/ISEh/yEhIf8hISH/ISEh/yEhIf/n5+f/5+fn/yEhIf8hISH/ISEh/yEhIf8hISH/ISEh/yEhIf8hISH/ISEh/yEhIf/n5+f/5+fn/yEhIf8hISH/ISEh/4SE5//Gxuf/xsbn/4SE5/8hISH/ISEh/yEhIf/n5+f/5+fn/yEhIf8hISH/hITn/+fn5//n5+f/ISEh/0JC5/+EhOf/ISEh/yEhIf/n5+f/5+fn/yEhIf+EhIT/xsbn/+fn5//n58b/5+fG/yEhIf/Gxuf/hISE/yEhIf/n5+f/5+fn/yEhIf/Gxsb/xsbn/yEhIf/n58b/5+fG/yEhIf/Gxuf/xsbG/yEhIf/n5+f/5+fn/yEhIf9CQkL/xsbn/yEhIf/GxgD/xsYA/yEhIf/Gxuf/QkJC/yEhIf/n5+f/5+fn/yEhIf8hISH/hITn/0JC5/8hISH/ISEh/0JC5/+EhOf/ISEh/yEhIf/n5+f/5+fn/yEhIf8hISH/ISEh/4SE5//Gxuf/xsbn/4SE5/8hISH/ISEh/yEhIf/n5+f/5+fn/yEhIf8hISH/ISEh/yEhIf8hISH/ISEh/yEhIf8hISH/ISEh/yEhIf/n5+f/5+fn/yEhIf8hISH/ISEh/yEhIf8hISH/ISEh/yEhIf8hISH/ISEh/yEhIf/n5+f/"
+    },
+    {
+      "weapon": "gravity_well",
+      "sourceImage": "meter-06.png",
+      "sourceImageSha256": "C93F0EAF81928661CEFF9024EB57493EA98EC526B8983FBB900583A467C8C1AB",
+      "sourceRectangle": [
+        26,
+        82,
+        12,
+        11
+      ],
+      "rgba": "5+fn/yEhIf8hISH/ISEh/yEhIf8hISH/ISEh/yEhIf8hISH/ISEh/yEhIf/n5+f/5+fn/yEhIf8hISH/ISEh/4SEhP8hISH/QkJC/0JCQv8hISH/ISEh/yEhIf/n5+f/5+fn/yEhIf8hISH/hISE/yEhIf/Gxsb/xsbG/4SEhP9CQkL/ISEh/yEhIf/n5+f/5+fn/yEhIf+EhIT/xsbG/yEhIf/n5+f/5+fn/8bGxv+EhIT/QkJC/yEhIf/n5+f/5+fn/yEhIf/nhEL/ISEh/4RCxv9jIcb/ISEh/+eEQv/nhEL/50Ih/yEhIf/n5+f/5+fn/yEhIf8hISH/hELG/6WE5/+EQsb/YyHG/yEhIf8hISH/ISEh/yEhIf/n5+f/5+fn/yEhIf/nhEL/ISEh/4RCxv9jIcb/ISEh/+eEQv/nhEL/50Ih/yEhIf/n5+f/5+fn/yEhIf9CQkL/hISE/yEhIf/Gxsb/xsbG/4SEhP9CQkL/QkJC/yEhIf/n5+f/5+fn/yEhIf8hISH/QkJC/yEhIf+EhIT/hISE/0JCQv9CQkL/ISEh/yEhIf/n5+f/5+fn/yEhIf8hISH/ISEh/0JCQv8hISH/QkJC/0JCQv8hISH/ISEh/yEhIf/n5+f/5+fn/yEhIf8hISH/ISEh/yEhIf8hISH/ISEh/yEhIf8hISH/ISEh/yEhIf/n5+f/"
+    },
+    {
+      "weapon": "frost_shield",
+      "sourceImage": "meter-07.png",
+      "sourceImageSha256": "5DBC740A1C0EDDB16BE1B05EA3113B27A4E6E68948421B5B515F25EAD016E498",
+      "sourceRectangle": [
+        26,
+        82,
+        12,
+        11
+      ],
+      "rgba": "5+fn/yEhIf8hISH/ISEh/yEhIf8hISH/ISEh/yEhIf8hISH/ISEh/yEhIf/n5+f/5+fn/yEhIf8hISH/ISEh/yEhIf8hISH/ISEh/yEhIf8hISH/ISEh/yEhIf/n5+f/5+fn/yEhIf8hISH/ISEh/yEhIf8hISH/ISEh/yEhIf8hISH/ISEh/yEhIf/n5+f/5+fn/yEhIf8hISH/AELn/4TG5/+Exuf/QoTn/yEhIf8hISH/ISEh/yEhIf/n5+f/5+fn/yEhIf8AQuf/hMbn/+fn5//n5+f/5+fn/4TG5/9ChOf/ISEh/yEhIf/n5+f/5+fn/wBC5/+Exuf/5+fn/+fn5//n5+f/5+fn/+fn5//n5+f/hMbn/yFj5//n5+f/5+fn/yEhIf8AIef/QoTn/4TG5/+Exuf/hMbn/0KE5/8hY+f/ISEh/yEhIf/n5+f/5+fn/yEhIf8hISH/ACHn/yFj5/8hY+f/IWPn/yEhIf8hISH/ISEh/yEhIf/n5+f/5+fn/yEhIf8hISH/ISEh/yEhIf8hISH/ISEh/yEhIf8hISH/ISEh/yEhIf/n5+f/5+fn/yEhIf8hISH/ISEh/yEhIf8hISH/ISEh/yEhIf8hISH/ISEh/yEhIf/n5+f/5+fn/yEhIf8hISH/ISEh/yEhIf8hISH/ISEh/yEhIf8hISH/ISEh/yEhIf/n5+f/"
+    },
+    {
+      "weapon": "tornado_fang",
+      "sourceImage": "meter-08.png",
+      "sourceImageSha256": "B48D55196EE911AF3C2BB9690EAEF30CADE6BBFA6AC81DE64C4012D34031C5A4",
+      "sourceRectangle": [
+        26,
+        82,
+        12,
+        11
+      ],
+      "rgba": "5+fn/wAhIf8AISH/ACEh/wAhIf8AISH/ACEh/wAhIf8AISH/ACEh/wAhIf/n5+f/5+fn/wAhIf8AISH/ACEh/wAhIf8AISH/ACEh/wAhIf8AISH/5+fn/wAhIf/n5+f/5+fn/wAhIf8AISH/ACEh/wAhIf8AISH/ACEh/4SEhP/n5+f/ACEh/wAhIf/n5+f/5+fn/wAhIf8AISH/ACEh/wAhIf+EhIT/5+fn/wAhIf+EhIT/ACEh/wAhIf/n5+f/5+fn/wAhIf8AISH/pSEA/+dCAP8AISH/hISE/+fn5/8AISH/ACEh/wAhIf/n5+f/5+fn/wAhIf8AISH/50IA/+eEY//nhGP/ACEh/4SEhP8AISH/ACEh/wAhIf/n5+f/5+fn/wAhIf8AISH/ACEh/+eEY//nhGP/50IA/wAhIf8AISH/ACEh/wAhIf/n5+f/5+fn/wAhIf9CY+f/hKXn/wAhIf/nQgD/pSEA/wAhIf8AISH/ACEh/wAhIf/n5+f/5+fn/wAhIf9CIcb/QmPn/wAhIf8AISH/ACEh/wAhIf8AISH/ACEh/wAhIf/n5+f/5+fn/wAhIf8AISH/ACEh/wAhIf8AISH/ACEh/wAhIf8AISH/ACEh/wAhIf/n5+f/5+fn/wAhIf8AISH/ACEh/wAhIf8AISH/ACEh/wAhIf8AISH/ACEh/wAhIf/n5+f/"
+    },
+    {
+      "weapon": "hyper_charge",
+      "sourceImage": "meter-09.png",
+      "sourceImageSha256": "7461514627324ACD9F626CA5244267360F1C56727FE84D97DAB591255970174C",
+      "sourceRectangle": [
+        26,
+        82,
+        12,
+        11
+      ],
+      "rgba": "/////xgYGP8YGBj/GBgY/xgYGP8YGBj/GBgY/xgYGP8YGBj/GBgY/xgYGP///////////xgYGP///////1Kt/xgYGP8YGBj/GBgY/xgYGP8YGBj/GBgY/xgYGP///////////xgYGP//Uq3/3ikY/xgYGP8YGBj/GBgY////////Uq3/GBgY/xgYGP///////////xgYGP8YGBj/GBgY/xgYGP8YGBj/GBgY//9Srf/eKRj/GBgY/xgYGP///////////xgYGP8YGBj/GBgY/xgYGP8YGBj/GBgY/xgYGP8YGBj/GBgY/xgYGP///////////xgYGP8YGBj/GBgY/xgYGP//Uq3/GBgY/xgYGP8YGBj/GBgY/xgYGP///////////xgYGP8YGBj/GBgY/xgYGP8YGBj/GBgY/94pGP8YGBj/GBgY/xgYGP///////////xgYGP8YGBj/GBgY/xgYGP8YGBj/GBgY/xgYGP8YGBj/GBgY/xgYGP///////////xgYGP8YGBj/3ikY/xgYGP8YGBj/GBgY/xgYGP///////1Kt/xgYGP///////////xgYGP8YGBj/GBgY/xgYGP8YGBj/GBgY/xgYGP//Uq3/3ikY/xgYGP///////////xgYGP8YGBj/GBgY/xgYGP8YGBj/GBgY/xgYGP8YGBj/GBgY/xgYGP//////"
+    },
+    {
+      "weapon": "buster",
+      "sourceImage": "before.png",
+      "sourceImageSha256": "545C1E341B1F05ED58F3B02C6B46E6BFD6EB4411378EC630394C55F2711ADA33",
+      "sourceRectangle": [
+        10,
+        82,
+        12,
+        11
+      ],
+      "rgba": "/////////////////////////////////////////////////////////////////////4yMjP8YGBj/GBgY/xgYGP////////////////8YGBj/GBgY/xgYGP+MjIz///////////8YGBj/Kdb//ynW//8YGBj//////xgYGP8p1v//Kdb//xgYGP/////////////////Gxsb/GBgY/ynW//8YGBj/GBgY/ynW//8p1v//GBgY////////////////////////////jIyM/yl7xv8p1v//KXvG/ynW//8YGBj/////////////////////////////////xsbG/xgYGP8p1v//Kdb//xgYGP/Gxsb/////////////////////////////////GBgY/ynW//8pe8b/Kdb//yl7xv+MjIz///////////////////////////8YGBj/Kdb//ynW//8YGBj/GBgY/ynW//8YGBj/xsbG/////////////////xgYGP8p1v//Kdb//xgYGP//////GBgY/ynW//8p1v//GBgY////////////jIyM/xgYGP8YGBj/GBgY/////////////////xgYGP8YGBj/GBgY/4yMjP//////////////////////////////////////////////////////////////////////"
+    }
+  ],
+  "scope": "Unscaled opaque interior of the native gameplay meter lower cap; not equipment-menu artwork"
+}

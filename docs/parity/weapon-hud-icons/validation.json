@@ -1,0 +1,210 @@
+{
+  "date": "2026-12-07",
+  "problem": "Equipment-menu icons were larger than the native gameplay glyphs",
+  "nativeSources": {
+    "X1": {
+      "core": "Snes9x",
+      "icons": 9
+    },
+    "X2": {
+      "core": "BSNESv115+",
+      "icons": 11
+    },
+    "X3": {
+      "core": "BSNESv115+",
+      "icons": 10
+    }
+  },
+  "oldExtent": [
+    16,
+    16
+  ],
+  "newExtent": [
+    12,
+    11
+  ],
+  "scaledMenuArtwork": false,
+  "tests": {
+    "sourceAndRegeneration": 3,
+    "engineHud": 5,
+    "smokeBuild": "0 warnings/errors",
+    "sandboxBuild": "0 warnings/errors"
+  },
+  "host": {
+    "weaponHudIcons": true,
+    "games": [
+      "X1",
+      "X2",
+      "X3"
+    ],
+    "weapons": [
+      "shotgun_ice",
+      "spin_wheel",
+      "strike_chain",
+      "speed_burner",
+      "crystal_hunter",
+      "tornado_fang"
+    ],
+    "nativeFrames": 6,
+    "stateRestore": true,
+    "noLateAssets": true,
+    "muted": true
+  },
+  "pixelCorrespondence": [
+    {
+      "weapon": "shotgun_ice",
+      "matches": [
+        [
+          79,
+          247,
+          3
+        ],
+        [
+          80,
+          247,
+          3
+        ],
+        [
+          79,
+          248,
+          3
+        ],
+        [
+          80,
+          248,
+          3
+        ]
+      ]
+    },
+    {
+      "weapon": "spin_wheel",
+      "matches": [
+        [
+          79,
+          247,
+          3
+        ],
+        [
+          80,
+          247,
+          3
+        ],
+        [
+          79,
+          248,
+          3
+        ],
+        [
+          80,
+          248,
+          3
+        ]
+      ]
+    },
+    {
+      "weapon": "strike_chain",
+      "matches": [
+        [
+          79,
+          247,
+          3
+        ],
+        [
+          80,
+          247,
+          3
+        ],
+        [
+          79,
+          248,
+          3
+        ],
+        [
+          80,
+          248,
+          3
+        ]
+      ]
+    },
+    {
+      "weapon": "speed_burner",
+      "matches": [
+        [
+          79,
+          247,
+          3
+        ],
+        [
+          80,
+          247,
+          3
+        ],
+        [
+          79,
+          248,
+          3
+        ],
+        [
+          80,
+          248,
+          3
+        ]
+      ]
+    },
+    {
+      "weapon": "crystal_hunter",
+      "matches": [
+        [
+          79,
+          247,
+          3
+        ],
+        [
+          80,
+          247,
+          3
+        ],
+        [
+          79,
+          248,
+          3
+        ],
+        [
+          80,
+          248,
+          3
+        ]
+      ]
+    },
+    {
+      "weapon": "tornado_fang",
+      "matches": [
+        [
+          79,
+          247,
+          3
+        ],
+        [
+          80,
+          247,
+          3
+        ],
+        [
+          79,
+          248,
+          3
+        ],
+        [
+          80,
+          248,
+          3
+        ]
+      ]
+    }
+  ],
+  "limits": [
+    "The six GPU cases compare all132 source-pixel sample colors at window scale3, not entire gameplay frames",
+    "The complete HUD remains the engine meter; only its native symbols and alignment are replaced",
+    "Other renderer backends share the frame data but this host check exercised Direct3D9"
+  ]
+}

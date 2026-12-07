@@ -42,7 +42,9 @@ public sealed partial class LadderGapPhysicsTests
         Assert.Equal(3,textureLoads);
         Assert.NotNull(engine.WeaponHudIcon(wheel));Assert.NotNull(engine.WeaponHudIcon(fang));Assert.NotNull(engine.WeaponHudIcon(custom));
         Assert.NotSame(engine.WeaponHudIcon(wheel),engine.WeaponHudIcon(chain));
-        Assert.Equal(16,engine.WeaponHudIcon(wheel).SourceBox.Width.Floor());
+        Assert.Equal(12,engine.WeaponHudIcon(wheel).SourceBox.Width.Floor());
+        Assert.Equal(11,engine.WeaponHudIcon(wheel).SourceBox.Height.Floor());
+        Assert.Equal(engine.WeaponHudIcon(wheel).SourceBox.Origin,engine.WeaponHudIcon(wheel).SourceBox.LeftTop);
         Assert.Null(engine.WeaponHudIcon(new("missing","Missing",28,1)));Assert.Null(engine.WeaponHudIcon(null));
         typeof(BaseEngine).GetProperty(nameof(BaseEngine.LevelAssetsPrecached))!.SetValue(engine,true);
         foreach(var weapon in new[]{wheel,chain,fang,custom})
