@@ -13,6 +13,10 @@ public sealed record StrictMegaManXPhysicsProfile : MegaManXPhysicsProfile
         PrepareGroundJumpImpulse = true;
         LaunchWalkingJumpImmediately = true;
         PauseOnGroundTurn = false;
+        PauseOnAirTurn = false;
+        UseOriginalWallSlideTiming = true;
+        UseOriginalWallJumpTiming = true;
+        WallJumpDuration = 13;
         PauseAfterWalkingAnimation = true;
         UseOriginalWalkingStopTiming = true;
         UseOriginalWalkingResumeTiming = true;

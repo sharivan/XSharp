@@ -10,6 +10,7 @@
     <None Include="../docs/parity/iceless/ladder-fixture.json" Link="Fixtures/X1/iceless-ladder.json" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../docs/parity/iceless/walking-fixture.json" Link="Fixtures/X1/iceless-walking.json" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../docs/parity/iceless/ground-jump-fixture.json" Link="Fixtures/X1/iceless-ground-jump.json" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../docs/parity/iceless/wall-fixture.json" Link="Fixtures/X1/iceless-wall.json" CopyToOutputDirectory="PreserveNewest" />
     <EmbeddedResource Include="../XSharp.Assets.X1/HUD/*" LogicalName="HUD/X1/%(Filename)%(Extension)" />
     <EmbeddedResource Include="../XSharp.Assets.X2/HUD/*" LogicalName="HUD/X2/%(Filename)%(Extension)" />
     <EmbeddedResource Include="../XSharp.Assets.X3/HUD/*" LogicalName="HUD/X3/%(Filename)%(Extension)" />

@@ -51,7 +51,7 @@ def extract(path,revision=None,spans=SPANS,revision_offsets=None,local_target_of
                 sourceOrdering='Request retains selected VY without motion; initialization aligns and moves; zero timer still moves before VY is cleared; animation restarts the following update')
 
 
-def fixture(last_frame=72):
+def fixture(last_frame=72,first_y=1024):
     root=ROOT/'docs/parity/iceless'
     native=list(csv.DictReader((root/'native/frames.csv').open()))
     inputs={int(r['frame']):int(r['input'])for r in csv.DictReader((root/'comparison.csv').open())}
@@ -62,7 +62,7 @@ def fixture(last_frame=72):
         blocks={r['id']:r for r in json.loads(z.read('blocks/blocks.json'))}
         maps={r['id']:r for r in json.loads(z.read('tilemaps/ForegroundTilemap.json'))['maps']}
     cells=[]
-    for y in range(1024,1248,16):
+    for y in range(first_y,1248,16):
         for x in range(1536,1792,16):
             scene=scenes[layout['scenes'][y//256][x//256]]
             block=blocks[scene['blocks'][y%256//32][x%256//32]]
