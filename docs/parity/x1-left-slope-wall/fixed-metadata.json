@@ -1,0 +1,13 @@
+{
+  "wallContactMovie": true,
+  "frames": 1211,
+  "EngineBuild": "408a8560-21d7-4beb-8e41-cd967965ba57",
+  "runtimeBuild": "085da0f4-4c08-47dd-9334-39716b3aa949",
+  "crossBuild": true,
+  "muted": true,
+  "inputOrPositionCorrection": false,
+  "maximumBlockedWalkingStreak": 1,
+  "passed": true,
+  "movieSha256": "6F43077F10F15350C34F83BD5317AC7FFEBCE5FFE6F89A574383750D3C814655",
+  "traceSha256": "EE7D5285736A235F022E97B8E08F3138D6EC40DF4D66F3B4CB44F8F466425B19"
+}

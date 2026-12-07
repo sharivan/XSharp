@@ -9,6 +9,64 @@ namespace XSharp.Tests;
 
 public sealed partial class LadderGapPhysicsTests
 {
+    [Theory]
+    [InlineData("x1-strict", false)] [InlineData("x1-strict", true)]
+    [InlineData("x2", false)] [InlineData("x2", true)]
+    [InlineData("x1", false)] [InlineData("x1", true)]
+    [InlineData("x3", false)] [InlineData("x3", true)]
+    [InlineData("legacy", false)] [InlineData("legacy", true)]
+    public void PenguinSlopeWallContactStopsWalkingAndRemainsStationaryWhileDirectionIsHeld(string profile, bool mirror)
+    {
+        using var data = JsonDocument.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Fixtures/X1/left-slope-wall.json")));
+        foreach (var cell in data.RootElement.GetProperty("cells").EnumerateArray())
+        {
+            int material = cell[2].GetInt32();
+            if (mirror)
+                material = material switch
+                {
+                    1 => 3, 2 => 4, 3 => 1, 4 => 2, 5 => 9, 6 => 10,
+                    7 => 11, 8 => 12, 9 => 5, 10 => 6, 11 => 7, 12 => 8,
+                    0x39 => 0x3A, 0x3A => 0x39, _ => material
+                };
+            engine.World.ForegroundLayout.AddMap((mirror ? 176 - cell[0].GetInt32() : cell[0].GetInt32(), cell[1].GetInt32()), (CollisionData)material);
+        }
+        var row = data.RootElement.GetProperty("initialState");
+        Probe player = engine.Entities.Create<Probe>();
+        player.Prepare(PlayerPhysicsProfile.FromName(profile));
+        player.Origin = (FixedSingle.FromRawValue(row.GetProperty("x").GetInt32()) - 4480,
+            FixedSingle.FromRawValue(row.GetProperty("y").GetInt32()) - 832);
+        if (mirror) player.Origin = (192 - player.Origin.X, player.Origin.Y);
+        var direction = mirror ? Direction.RIGHT : Direction.LEFT;
+        var key = mirror ? Keys.RIGHT : Keys.LEFT;
+        player.ConfirmFloorContact();
+        player.Walk(direction);
+        player.PushKeys(key); player.PushKeys(key);
+        bool stopped = false;
+        int firstContact = -1;
+        XSharp.Math.Fixed.Geometry.Vector stoppedAt = default;
+        for (int tick = 0; tick < 100; tick++)
+        {
+            player.Tick(key, animate: true);
+            bool blocked = mirror ? player.BlockedRight : player.BlockedLeft;
+            if (firstContact < 0 && blocked && player.Landed) firstContact = tick;
+            if (firstContact >= 0 && tick > firstContact + 1)
+                Assert.True(player.Standing, $"{profile}: slope/wall contact did not stop walking promptly.");
+            if (!stopped && player.Standing && blocked)
+            {
+                stopped = true;
+                stoppedAt = player.Origin;
+            }
+            else if (stopped)
+            {
+                Assert.True(player.Standing, $"Walking resumed at update {tick}.");
+                Assert.Equal("Stand", player.CurrentAnimation?.Name);
+                Assert.Equal(stoppedAt.X, player.Origin.X);
+                Assert.Equal(stoppedAt.Y, player.Origin.Y);
+            }
+        }
+        Assert.True(stopped, "The player kept walking against the wall at the top of the Penguin slope.");
+    }
+
     public static IEnumerable<object[]> GroundWallStopProfiles()
     {
         foreach(string name in new[]{"legacy","x1","x1-strict","x2","x3"})

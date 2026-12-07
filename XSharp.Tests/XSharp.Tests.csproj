@@ -15,6 +15,7 @@
     <None Include="../docs/parity/iceless/heart-fixture.json" Link="Fixtures/X1/iceless-heart.json" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../docs/parity/iceless/landing-fixture.json" Link="Fixtures/X1/iceless-landing.json" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../docs/parity/x1-collision-regression/fixture.json" Link="Fixtures/X1/collision-regression.json" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../docs/parity/x1-left-slope-wall/fixture.json" Link="Fixtures/X1/left-slope-wall.json" CopyToOutputDirectory="PreserveNewest" />
     <EmbeddedResource Include="../XSharp.Assets.X1/HUD/*" LogicalName="HUD/X1/%(Filename)%(Extension)" />
     <EmbeddedResource Include="../XSharp.Assets.X2/HUD/*" LogicalName="HUD/X2/%(Filename)%(Extension)" />
     <EmbeddedResource Include="../XSharp.Assets.X3/HUD/*" LogicalName="HUD/X3/%(Filename)%(Extension)" />

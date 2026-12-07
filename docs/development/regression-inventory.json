@@ -3,7 +3,7 @@
   "hashing": "SHA256 of UTF-8 text without BOM and with normalized LF line endings",
   "scope": "Discovery of named historical validation receipts and managed test files; not a completeness claim or semantic coverage proof",
   "command": "pwsh -NoProfile -File tools/Test-Regressions.ps1 -NoRestore",
-  "historicalReceiptCount": 62,
+  "historicalReceiptCount": 63,
   "managedTestProjectCount": 9,
   "managedTestFileCount": 425,
   "records": [
@@ -292,6 +292,14 @@
       "sha256": "FC65800E21288F3C65916DE5D8069356397DE708D1C2EF068F8677DFAFEC2CD0",
       "coverageReview": "pending",
       "automatedCases": []
+    },
+    {
+      "artifact": "docs/parity/x1-left-slope-wall/validation.json",
+      "sha256": "BECDF5B9E914FACE7464A38061A9D2848F42A4CDE44AEA2FAF31152B39154853",
+      "coverageReview": "mapped-partial",
+      "automatedCases": [
+        "penguin-slope-wall-contact"
+      ]
     },
     {
       "artifact": "docs/parity/x1-unarmored-charge-particles-validation.json",

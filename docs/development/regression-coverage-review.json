@@ -111,6 +111,19 @@
       "coverageReview": "mapped-partial",
       "assertionsReviewed": "Muted physical output queue reaches the final finite payload after rapid replacement and victory-to-teleport changes",
       "notEstablished": "Acoustic loopback and complete manual boss encounter; requires local device/assets"
+    },
+    {
+      "id": "penguin-slope-wall-contact",
+      "receipt": "docs/parity/x1-left-slope-wall/validation.json",
+      "receiptSha256": "BECDF5B9E914FACE7464A38061A9D2848F42A4CDE44AEA2FAF31152B39154853",
+      "testSource": "XSharp.Tests/X1WallStopRegressionTests.cs",
+      "testSourceSha256": "D1553BBFFECD4E6D591F2224721C6FE7EB46CCDE0BFB204D6135E0F45BE3C094",
+      "methods": [
+        "PenguinSlopeWallContactStopsWalkingAndRemainsStationaryWhileDirectionIsHeld"
+      ],
+      "coverageReview": "mapped-partial",
+      "assertionsReviewed": "Actual reported slope/wall collision terrain, source and mirrored sides, five profiles, prompt standing transition, Stand animation and stable fixed-point X/Y for held direction",
+      "notEstablished": "These headless assertions do not cover complete rendered movie, acoustic output or original-game slope timing; separate full user-movie diagnostic trace is retained"
     }
   ],
   "hashing": "SHA256 of UTF-8 text without BOM and with normalized LF line endings"

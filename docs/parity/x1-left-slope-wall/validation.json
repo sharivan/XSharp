@@ -1,0 +1,136 @@
+{
+  "date": "2026-12-07",
+  "movieFrames": 1211,
+  "reportedEngineRegression": true,
+  "originalGameGoldenTrace": false,
+  "baseline": {
+    "blockedLeftWalkingFrames": 157,
+    "interval": [
+      141,
+      297
+    ],
+    "matchingBuild": true
+  },
+  "fixed": {
+    "contactFrame": 141,
+    "standFrame": 142,
+    "standingInterval": [
+      142,
+      297
+    ],
+    "maximumSustainedPositionSpreadRaw": {
+      "x": 0,
+      "y": 0
+    },
+    "maximumBlockedWalkingStreak": 1,
+    "crossBuildDiagnostic": true,
+    "positionOrInputCorrection": false
+  },
+  "terrainCases": 10,
+  "profiles": [
+    "legacy",
+    "x1",
+    "x1-strict",
+    "x2",
+    "x3"
+  ],
+  "fullRegressionSuite": {
+    "status": "passed",
+    "evidenceRun": "20261207-150913-567",
+    "managedProjects": [
+      {
+        "project": "AudioExtractor.Tests",
+        "passed": 60,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "project": "EnemyExtractor.Tests",
+        "passed": 93,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "project": "XSharp.Audio.Tests",
+        "passed": 120,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "project": "XSharp.Console.Tests",
+        "passed": 52,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "project": "XSharp.LevelEditing.Tests",
+        "passed": 58,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "project": "XSharp.Physics.Tests",
+        "passed": 50,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "project": "XSharp.Render.Tests",
+        "passed": 71,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "project": "XSharp.Scripting.Tests",
+        "passed": 31,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "project": "XSharp.Tests",
+        "passed": 6896,
+        "failed": 0,
+        "skipped": 0
+      }
+    ],
+    "managedPassed": 7431,
+    "managedFailed": 0,
+    "managedSkipped": 0,
+    "pythonSuites": {
+      "coverage-inventory": 4,
+      "tools": 37,
+      "parity": 63,
+      "levels": 27,
+      "bizhawk-tools": 33
+    },
+    "pythonPassed": 164,
+    "icelessProduction": "Validated Y/VX/VY/HP/RNG across all 418 inputs and X through input 318; existing later X and camera differences remain open"
+  },
+  "finalProductionMovieCheck": {
+    "frames": 1211,
+    "passed": true,
+    "maximumBlockedWalkingStreak": 1,
+    "traceMatchesEarlierCorrectedReplay": true,
+    "muted": true
+  },
+  "strengthenedPositionAssertions": {
+    "cases": 10,
+    "passed": 10,
+    "checks": "Standing animation and both X/Y remain stable while direction is held"
+  },
+  "fixtureRegeneration": "byte-identical",
+  "builds": {
+    "XSharp.LevelSmoke": {
+      "warnings": 0,
+      "errors": 0
+    },
+    "XSharpDemo": {
+      "warnings": 0,
+      "errors": 0
+    },
+    "XSharp.LevelSandbox": {
+      "warnings": 0,
+      "errors": 0
+    }
+  }
+}

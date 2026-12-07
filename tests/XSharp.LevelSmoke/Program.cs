@@ -193,6 +193,9 @@ internal static class Program
                 return SaberContactSmoke.Run(engine);
             if (args.FirstOrDefault(a => a.StartsWith("--capsule-movie=")) is { } movie)
                 return CapsuleMovieSmoke.Run(engine, movie[16..], args.Contains("--diagnostic-cross-build"));
+            const string wallMovieOption = "--wall-contact-movie=";
+            if (args.FirstOrDefault(a => a.StartsWith(wallMovieOption)) is { } wallMovie)
+                return WallContactMovieSmoke.Run(engine, wallMovie[wallMovieOption.Length..], args.Contains("--diagnostic-cross-build"));
             if (args.Contains("--penguin-capsule-walkout"))
                 return PenguinCapsuleWalkoutSmoke.Run(engine, keys => ((ScriptedLevelEngine)engine).Input = keys, args.Contains("--hold-right"));
             if (args.Contains("--breakables"))

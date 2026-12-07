@@ -1174,8 +1174,9 @@ public abstract class Sprite : Entity, IRenderable
         return base.CheckTouching(entity);
     }
 
-    private static void MoveAlongSlope(SpriteCollider collider, RightTriangle slope, FixedSingle dx, bool gravity, bool autoAdjustOnTheFloor)
+    private void MoveAlongSlope(SpriteCollider collider, RightTriangle slope, FixedSingle dx, bool gravity, bool autoAdjustOnTheFloor)
     {
+        Vector requestedOrigin = collider.Box.Origin;
         var lastLeftCollider = collider.LeftCollider;
         var lastRightCollider = collider.RightCollider;
 
@@ -1186,6 +1187,7 @@ public abstract class Sprite : Entity, IRenderable
 
         var dy = (FixedSingle) (((FixedDouble) slope.VCathetus * dx / slope.HCathetus).Abs * dxs * slopeSign);
         Vector delta = (dx, dy);
+        requestedOrigin += delta;
 
         collider.Translate(delta);
 
@@ -1203,6 +1205,15 @@ public abstract class Sprite : Entity, IRenderable
 
         if (collider.Landed && autoAdjustOnTheFloor)
             collider.AdjustOnTheFloor();
+
+        // Slope following uses a diagonal sweep rather than MoveX's flat-wall
+        // path. Publish its final horizontal contact too, including contact
+        // reached by a full step. Otherwise native player control never sees
+        // the wall and keeps walking/rounding against it on following updates.
+        if (dx < 0 && collider.BlockedLeft)
+            OnHorizontalCollision(collider, requestedOrigin, Direction.LEFT);
+        else if (dx > 0 && collider.BlockedRight)
+            OnHorizontalCollision(collider, requestedOrigin, Direction.RIGHT);
     }
 
     // TODO : Slope collision detection inside this method must be refined and some trash code should be removed.
