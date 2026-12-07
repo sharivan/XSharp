@@ -1,0 +1,82 @@
+{
+  "schema": 1,
+  "game": "X1",
+  "actor": "Snowball",
+  "romSha1": "449A00631208FBCC8D58209E66D0D488674B7FB1",
+  "spans": [
+    {
+      "address": "87E037",
+      "bytes": "A5 35 04 11 A6 01 7C 40 E0 46 E0 97 E0 C5 E1 C2 20 A5 05 38 ED AD 0B E2 20 B0 04 5C 87 83 82 22 7D 82 82 A5 11 29 0E 85 35 A9 01 85 26 A9 04 85 27 A9 0C 85 1F A9 40 85 1E C2 20 A9 80 FF 85 1A 64 1C A9 39 D4 85 20 E2 20 A9 00 22 07 8F 84 A9 02 85 01 64 02 64 33 64 34 64 2B 64 2F 64 30 6B A5 34 C9 1C D0 46 64 34 E6 33 A5 33 C9 02 F0 20 C9 01 D0 38 C2 21 A5 08 E9 03 00 85 08 A9 43 D4 85 20 E2 20 A9 02 85 26 A9 01 22 07 8F 84 80 25 C2 21 A5 08 E9 07 00 85 08 A9 4D D4 85 20 E2 20 A9 03 85 26 A9 02 22 07 8F 84 80 09 A6 02 FC 1B E1 22 EA 8E 84 22 BE 91 84 A5 2B 89 02 D0 0C 22 03 9B 84 22 43 9B 84 F0 0D 10 07 A9 04 85 01 64 02 6B A9 0E 14 11 22 6E 80 82 90 04 5C 87 83 82 5C B4 80 82 1F E1 67 E1 C2 20 A5 1C 10 0A C9 00 F8 B0 05 A9 40 F8 85 1C E2 20 22 E8 81 82 A5 1D 10 2B A5 2B 89 04 F0 25 A9 02 85 02 C2 20 A5 1C C9 00 FC 90 04 64 1C 80 07 49 FF FF 1A 4A 85 1C C9 00 FD B0 08 E2 20 A9 57 22 A2 88 80 E2 20 60 C2 20 A5 1A C9 00 FC B0 05 A9 18 FC 85 1A E2 20 22 74 81 82 A5 2B 89 04 D0 04 64 02 80 3F C2 10 A6 1C 10 04 64 1C 64 1D A5 34 29 03 D0 2B 22 D3 82 82 D0 25 FE 00 00 A9 10 9D 0A 00 A9 27 9D 0B 00 A5 11 9D 11 00 C2 21 A5 05 69 10 00 9D 05 00 A5 08 18 69 04 00 9D 08 00 E2 30 E6 34 60 C2 10 A5 33 29 03 0A 69 06 85 33 22 D3 82 82 D0 58 FE 00 00 A9 2B 9D 0A 00 A5 11 9D 11 00 22 86 90 84 A9 00 EB 29 03 18 69 48 9D 0B 00 C2 20 22 86 90 84 29 FF 07 4A 90 04 49 FF FF 1A 9D 1A 00 22 86 90 84 29 FF 03 18 69 00 02 9D 1C 00 A5 05 9D 05 00 A5 08 9D 08 00 9E 0C 00 E2 20 9E 1F 00 A9 40 9D 1E 00 C6 33 D0 A2 E2 30 A9 57 22 A2 88 80 5C 87 83 82",
+      "sha256": "9C3B82C4C8B5760FCE44B154B2A66DF5C5DF1DA12AB6FC69E6ED296403CBF8F9",
+      "meaning": "Snowball dispatcher, initialization, growth, motion and breakup"
+    },
+    {
+      "address": "82827D",
+      "bytes": "A9 02 85 01 A9 03 85 28 A5 0A 3A 0A AA BD E4 A5 85 16 BD E5 A5 AA BF 00 82 7F 85 18 BF 00 83 7F 85 11 64 30 C2 20 64 1A 64 1C 64 1E E2 20 6B",
+      "sha256": "83864F1AFF56B1CB4892A03F3D4E25DA8AAFD71D2B92602D3E0FF5CEDF0AC6B5",
+      "meaning": "Common initialization selects resistance row3 before the actor writes HP/contact"
+    },
+    {
+      "address": "86EF3D",
+      "bytes": "A0 00",
+      "sha256": "20B64B56F584EC6C5184846CBEB974347B5E4C25CB49628CE1426FD0D2128AE7",
+      "meaning": "Resistance row3 offset relative to86EF37"
+    },
+    {
+      "address": "86EFD7",
+      "bytes": "01 02 04 04 20 04 02 03 02 04 01 01 02 02 02 04 03 00 04 01 04 06 06 08 04 05 0A 7F 10 01",
+      "sha256": "FEBFFC196546713E6C6F289E6D2843802811331CC77B9001D862574742BC9BC1",
+      "meaning": "Complete resistance row3"
+    }
+  ],
+  "combat": {
+    "health": 4,
+    "contactBySize": [
+      1,
+      2,
+      3
+    ],
+    "resistanceSelector": 3,
+    "resistance": [
+      1,
+      2,
+      4,
+      4,
+      32,
+      4,
+      2,
+      3,
+      2,
+      4,
+      1,
+      1,
+      2,
+      2,
+      2,
+      4,
+      3,
+      0,
+      4,
+      1,
+      4,
+      6,
+      6,
+      8,
+      4,
+      5,
+      10,
+      127,
+      16,
+      1
+    ]
+  },
+  "remainingControllerReview": [
+    "87E097: growth tests grounded counter34 against1C (28), not the adapter's36 state updates.",
+    "87E0AB/E0C7: growth subtracts4 then8 integer Y units (REP21 clears carry before SBC03/07).",
+    "87E072: initial signed8.8 VX isFF80; gravity40 and horizontal acceleration0C.",
+    "87E11F/E167: native fall/ground dispatch, speed clamp and bounce differ from the existing collider adapter.",
+    "87E1C5: debris attempts equal6+2*(growth step33&3); native RNG trajectories differ from the fixed ten-debris adapter.",
+    "Native culling, one-sided initialization and complete actor/animation timing remain separate review work."
+  ],
+  "scope": "Static pinned-ROM evidence; combat correction only. No live-original trajectory or full controller parity claim."
+}

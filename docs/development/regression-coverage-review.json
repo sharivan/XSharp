@@ -143,6 +143,24 @@
       "coverageReview": "mapped-partial",
       "assertionsReviewed": "Charge clocks, equipment admission, released stock exclusion, emission classification, particle/cue lifecycle, mixed-clock transfer, console/runtime state and startup/archive policy",
       "notEstablished": "This mapping covers headless assertions; separate production-host receipt covers real charge release/BK2 continuation. Native-game full transition and pixel/acoustic equivalence remain unproven."
+    },
+    {
+      "id": "x1-snowball-combat",
+      "receipt": "docs/enemies/native/snowball-combat-validation.json",
+      "receiptSha256": "3308D188FFB53D753EDC6072C35DDA85851287A97304E09ECBB8F4C8258B31DF",
+      "testSource": "XSharp.Tests/SnowballCombatTests.cs",
+      "testSourceSha256": "CA8E6A856C792D2DA4395A41AB2E0BD9FBD3B79975E755DA8942939F46CDF9BD",
+      "methods": [
+        "SnowballSpawnsWithFourHpAndOneContactDamage",
+        "SnowballContactDamageFollowsItsSizeWithoutRefillingHealth",
+        "SnowballUsesItsNativeResistanceColumnThroughWeaponHit",
+        "SnowballBreaksAfterItsNativeBusterHitSequence",
+        "LegacySnowballCombatMigrationRetainsLostHealthAndRestoresSizeDamage",
+        "OriginalRomConfirmsSnowballHpContactAndInheritedResistance"
+      ],
+      "coverageReview": "mapped-partial",
+      "assertionsReviewed": "Native initializer bytes, all30 damage columns through Weapon.Hit, size contact, full buster kill sequences, legacy HP/contact migration and custom/other-game admission guards",
+      "notEstablished": "Headless combat assertions do not establish complete native movement, growth, bounce, culling, randomized debris, rendered composition or acoustic parity."
     }
   ],
   "hashing": "SHA256 of UTF-8 text without BOM and with normalized LF line endings"

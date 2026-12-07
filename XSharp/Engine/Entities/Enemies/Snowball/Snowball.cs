@@ -1,5 +1,7 @@
 ﻿using XSharp.Engine.Graphics;
 using XSharp.Graphics;
+using XSharp.Engine.Content;
+using XSharp.Engine.Players;
 using XSharp.Math.Fixed;
 using XSharp.Math.Fixed.Geometry;
 
@@ -35,8 +37,8 @@ public class Snowball : Enemy, IFSMEntity<SnowballState>
         Color.FromBgra(0xFF182018)  // F
     ];
 
-    public const int HEALTH = 8;
-    public static readonly FixedSingle CONTACT_DAMAGE = 2;
+    public const int HEALTH = 4; // X1 USA87:E064; unchanged when the ball grows.
+    public static readonly FixedSingle CONTACT_DAMAGE = 1;
 
     public static readonly FixedSingle SPEED = 332 / 256.0;
     public static readonly FixedSingle TERMINAL_SPEED = 824 / 256.0;
@@ -103,11 +105,39 @@ public class Snowball : Enemy, IFSMEntity<SnowballState>
     public SnowballState State
     {
         get => GetState<SnowballState>();
-        set => SetState(value);
+        set
+        {
+            SetState(value);
+            // USA87:E060/E0BB/E0D7 changes contact damage, not HP, with size.
+            ContactDamage = value switch
+            {
+                SnowballState.MEDIUM => 2,
+                SnowballState.BIG => 3,
+                _ => CONTACT_DAMAGE
+            };
+        }
     }
 
     public Snowball()
     {
+    }
+
+    protected override FixedSingle LegacyHealthScale => 0.5;
+    protected override FixedSingle LegacyContactDamage => State switch
+    {
+        SnowballState.MEDIUM => 2,
+        SnowballState.BIG => 3,
+        _ => CONTACT_DAMAGE
+    };
+
+    protected override FixedSingle GetWeaponDamage(Sprite attacker, FixedSingle damage)
+    {
+        // The common initializer82827D selects row3; Snowball never overrides it.
+        // Preserve disabled attacks and the damage contract of custom/other games.
+        if (damage > 0 && attacker is INativeWeaponAttack
+            { UsesOriginalWeaponDamage: true, WeaponGame: OriginalGame.X1, NativeWeaponIndex: < 30 } attack)
+            return X1EnemyDamageData.Standard[attack.NativeWeaponIndex];
+        return base.GetWeaponDamage(attacker, damage);
     }
 
     protected override void OnCreate()

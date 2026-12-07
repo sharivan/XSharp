@@ -3,9 +3,9 @@
   "hashing": "SHA256 of UTF-8 text without BOM and with normalized LF line endings",
   "scope": "Discovery of named historical validation receipts and managed test files; not a completeness claim or semantic coverage proof",
   "command": "pwsh -NoProfile -File tools/Test-Regressions.ps1 -NoRestore",
-  "historicalReceiptCount": 64,
+  "historicalReceiptCount": 65,
   "managedTestProjectCount": 9,
-  "managedTestFileCount": 426,
+  "managedTestFileCount": 427,
   "records": [
     {
       "artifact": "docs/audio-extractor-validation.json",
@@ -116,6 +116,14 @@
       "sha256": "A862AF3A8B68A297F14CEC27DEBCE85B34F74828E3034DEBF8E5299AE1D11710",
       "coverageReview": "pending",
       "automatedCases": []
+    },
+    {
+      "artifact": "docs/enemies/native/snowball-combat-validation.json",
+      "sha256": "3308D188FFB53D753EDC6072C35DDA85851287A97304E09ECBB8F4C8258B31DF",
+      "coverageReview": "mapped-partial",
+      "automatedCases": [
+        "x1-snowball-combat"
+      ]
     },
     {
       "artifact": "docs/entity-io-runtime-validation.json",
@@ -447,7 +455,7 @@
     },
     {
       "project": "XSharp.Tests/XSharp.Tests.csproj",
-      "testFileCount": 370
+      "testFileCount": 371
     }
   ],
   "managedTestFiles": [
@@ -737,6 +745,7 @@
     "XSharp.Tests/SnesObjectSlotPoolTests.cs",
     "XSharp.Tests/SnesTileRendererTests.cs",
     "XSharp.Tests/SnesWindowColorTests.cs",
+    "XSharp.Tests/SnowballCombatTests.cs",
     "XSharp.Tests/SnowballNativeSoundTests.cs",
     "XSharp.Tests/SourceBranchListenerTests.cs",
     "XSharp.Tests/SourceLineToTests.cs",

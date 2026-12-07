@@ -1,0 +1,63 @@
+{
+  "date": "2026-12-07",
+  "source": "snowball-combat-source.json",
+  "sourceSha256": "C3B92DB353AA1C927A027B92FE37A99F2680C324C856D83390B08A73B58CE7F0",
+  "baseline": {
+    "spawnAndSizeCases": {
+      "failed": 3,
+      "passed": 1
+    },
+    "nativeColumns": {
+      "failed": 30,
+      "passed": 0
+    }
+  },
+  "focusedCases": {
+    "passed": 57,
+    "newCombatCases": 46,
+    "retainedSoundLifecycleCases": 11,
+    "failed": 0,
+    "skipped": 0
+  },
+  "coreRegressionSuite": {
+    "passed": 6960,
+    "failed": 0,
+    "skipped": 0,
+    "sourceRoms": [
+      "X1",
+      "X2",
+      "X3"
+    ]
+  },
+  "pythonParityCases": 63,
+  "regeneration": {
+    "sharedDamageRows": "verified with --check",
+    "snowballSource": "verified with --check"
+  },
+  "productionIceless": {
+    "inputs": 418,
+    "validatedYVelocityHealthRng": "preserved across all inputs",
+    "validatedXPrefix": 318,
+    "maximumXErrorPixels": 1,
+    "cameraAndLaterX": "existing open differences",
+    "sourceAssistedCadence": false
+  },
+  "builds": {
+    "XSharpDemo": {
+      "warnings": 0,
+      "errors": 0
+    },
+    "XSharp.LevelSandbox": {
+      "warnings": 0,
+      "errors": 0
+    }
+  },
+  "scope": "Pinned-ROM combat arithmetic, actual Weapon.Hit damage and death sequences, size contact and old state conversion. No full native Snowball trajectory, growth, bounce, culling, debris or acoustic parity claim.",
+  "remaining": [
+    "Original growth dispatch and timing",
+    "Original fall, rolling and bounce motion/collision",
+    "Size and RNG dependent native debris",
+    "Culling and one-sided initialization",
+    "Other placed Penguin receiver exceptions"
+  ]
+}

@@ -229,7 +229,7 @@
         }
       ],
       "Code": "XSharp/Engine/Entities/Enemies/Snowball/Snowball.cs",
-      "SoundReview": "Snowball impact/breakup 57; existing movement, growth, bounce/debris and combat remain adapters. docs/enemies/native/snowball-sound-source.json"
+      "SoundReview": "Snowball impact/breakup57 retained. Combat now uses native4HP, size contact1/2/3 and full resistance row3; movement, growth, bounce/debris and culling remain adapters. See snowball-sound-source.json and snowball-combat-source.json."
     },
     {
       "Game": "X1",

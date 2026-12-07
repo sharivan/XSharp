@@ -28,8 +28,41 @@ python tools/parity/extract_x1_penguin_damage.py --rom XSharp/Assets/ROMs/Shitty
 The receipt is `docs/enemies/native/penguin-damage-source.json`. This pass uses
 the pinned ROM bytes, not a new original-game live trace. Existing versioned
 states retain already-saved actor HP; start a fresh level for corrected spawn HP.
-Snowball's HP/growth-dependent contact values and the remaining placed receiver
-exceptions still require their own complete controller audit.
+Snowball combat is corrected in the follow-up below. Remaining placed receiver
+exceptions and full native controller behavior remain separate audits.
+
+## Snowball combat follow-up (2026-12-07)
+
+USA87:E060..E067 initializes contact1 and HP4. The shared initializer82827D
+sets resistance selector3 at828281; Snowball does not overwrite it. Growth at
+87:E0BB/E0D7 changes contact to2/3 without refilling HP. The previous adapter
+used HP8, constant contact2 and the outgoing weapon's fallback damage.
+
+Snowball now uses the complete extracted row3 for native X1 attacks. Ordinary
+lemon/dash lemon/semi/full/wave columns resolve to1/2/2/4/4, respectively. Custom,
+other-game, unknown-column and disabled attacks retain their existing contracts.
+The source retainer stores all30 columns, initialization and the whole bounded
+Snowball routine, with revision hashes. Regenerate and verify it with:
+
+```powershell
+python tools/parity/extract_x1_snowball_source.py --rom XSharp/Assets/ROMs/ShittyDash.mmx
+python tools/parity/extract_x1_snowball_source.py --rom XSharp/Assets/ROMs/ShittyDash.mmx --check
+```
+
+The common receiver generator also emits the shared `Standard` row3. The older
+pre-native-combat state migration halves legacy HP while retaining the lost
+fraction and restores contact according to the saved size. Newer snapshots that
+already declare native combat stats retain their saved HP; start a fresh level
+for the corrected initial4HP.
+
+This is a combat correction. Native grounded growth uses counter1C (28), while
+the existing adapter still uses36 state updates. Initial velocity, ground/fall
+substates, bouncing, growth origin shifts, culling and size/RNG-dependent debris
+remain to be ported. These findings are explicitly retained in
+`docs/enemies/native/snowball-combat-source.json`; the older ten-debris audio
+lifecycle tests remain protection for the current adapter, not native debris
+parity proof. No new live-emulator measurement was necessary for this source
+review.
 
 ## Earlier combat audit
 

@@ -30,8 +30,10 @@ These remain active work; unchecked entries are not completion claims.
   enemy roster; the user reports multiple enemies take more shots than native.
   Common row1 is now restored for Ray Bit/Snow Shooter/Dig Labour/Tombot;
   modular Battons retain it, and Spiky has its native two-HP shell and one-HP
-  bare-wheel transition. Snowball/growth contact and remaining exceptions are
-  still pending; see `XSharp.Tests/X1EnemyCombatParity.md`.
+  bare-wheel transition. Snowball now has native4HP, size-dependent1/2/3
+  contact and complete X1 resistance row3. Its movement/growth/debris controller
+  and remaining receiver exceptions still need review; see
+  `XSharp.Tests/X1EnemyCombatParity.md`.
 
 Prefer retained source packets and ROM tables to a live emulator investigation.
 Use new live-original evidence only for a concrete ambiguity that remains after

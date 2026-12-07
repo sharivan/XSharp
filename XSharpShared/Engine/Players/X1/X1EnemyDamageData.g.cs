@@ -3,9 +3,12 @@ using System;
 
 namespace XSharp.Engine.Players;
 
-/// <summary>Native X1 common receiver row1; indexed by the incoming attack column.</summary>
+/// <summary>Native X1 receiver rows; indexed by the incoming attack column.</summary>
 public static class X1EnemyDamageData
 {
     public static ReadOnlySpan<byte> Common =>
         [2, 4, 6, 5, 32, 8, 4, 2, 8, 8, 1, 1, 6, 6, 4, 4, 8, 0, 6, 1, 1, 3, 10, 8, 4, 5, 10, 127, 16, 1];
+    /// <summary>Row3 inherited from the common enemy initializer82827D.</summary>
+    public static ReadOnlySpan<byte> Standard =>
+        [1, 2, 4, 4, 32, 4, 2, 3, 2, 4, 1, 1, 2, 2, 2, 4, 3, 0, 4, 1, 4, 6, 6, 8, 4, 5, 10, 127, 16, 1];
 }
