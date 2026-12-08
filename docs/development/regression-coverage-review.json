@@ -540,7 +540,7 @@
       "receipt": "docs/development/editor-native-preview-validation.json",
       "receiptSha256": "AA2F2CD940B593EBE97D01D7254E9CDF23C49AF4D131C7B55995D33FBCF508C3",
       "testSource": "tools/tests/test_editor_native_previews.py",
-      "testSourceSha256": "F64740CBC062B373CE5B2FDFDA29A51ADFB3D928A179C413ABFF96CECCB18A10",
+      "testSourceSha256": "C8738920262907F8BAEE13F9B823142B9ACFED1D59A016C231A53250170EA1DF",
       "methods": [
         "test_snow_shooter_preview_uses_the_native_idle_crop_and_origin",
         "test_snowball_preview_uses_the_native_small_crop_and_origin",
@@ -669,7 +669,7 @@
       "receipt": "docs/enemies/native/tombot-controller-validation.json",
       "receiptSha256": "187FDB699F7D83A27B9E8A14C0047CC22E2C8CD22C9BDD778C2D49AC59550DC4",
       "testSource": "tools/tests/test_editor_native_previews.py",
-      "testSourceSha256": "F64740CBC062B373CE5B2FDFDA29A51ADFB3D928A179C413ABFF96CECCB18A10",
+      "testSourceSha256": "C8738920262907F8BAEE13F9B823142B9ACFED1D59A016C231A53250170EA1DF",
       "methods": [
         "test_tombot_preview_uses_the_native_initial_frame_and_origin"
       ],
@@ -786,7 +786,7 @@
       "receipt": "docs/enemies/native/raybit-controller-validation.json",
       "receiptSha256": "ED3541432CDB6D9EA4E3DA5862BDC989149E4BF9FD010B2E44BCC00D288F5DBB",
       "testSource": "tools/tests/test_editor_native_previews.py",
-      "testSourceSha256": "F64740CBC062B373CE5B2FDFDA29A51ADFB3D928A179C413ABFF96CECCB18A10",
+      "testSourceSha256": "C8738920262907F8BAEE13F9B823142B9ACFED1D59A016C231A53250170EA1DF",
       "methods": [
         "test_raybit_preview_uses_the_native_idle_frame"
       ],
@@ -889,13 +889,122 @@
       "receipt": "docs/enemies/native/jamminger-controller-validation.json",
       "receiptSha256": "FC3BA2FDF768F4345B75460E90AB6B2DA80182289A3632E242C68721CE40F05E",
       "testSource": "tools/tests/test_editor_native_previews.py",
-      "testSourceSha256": "F64740CBC062B373CE5B2FDFDA29A51ADFB3D928A179C413ABFF96CECCB18A10",
+      "testSourceSha256": "C8738920262907F8BAEE13F9B823142B9ACFED1D59A016C231A53250170EA1DF",
       "methods": [
         "test_jamminger_preview_uses_native_first_idle_image"
       ],
       "coverageReview": "mapped-partial",
       "assertionsReviewed": "Original idle crop/origin and regenerable editor preview",
       "notEstablished": "Complete original movie/PPU/acoustic parity and whole native pool/task/lag/contact scheduling remain open."
+    },
+    {
+      "id": "x1-spiky-shared",
+      "receipt": "docs/enemies/native/spiky-controller-validation.json",
+      "receiptSha256": "ECF35B69FBB4543C5F28F1678A861BA744EA42706A0773DC31C81F0D495E4004",
+      "testSource": "XSharp.Tests/X1SpikyControlTests.cs",
+      "testSourceSha256": "7CAB32F54271EDDD40C0CC60FE72EAB3852074DEC6E3E6A061BED2E0303EB043",
+      "methods": [
+        "FlatRollingRetainsTheConstantNativeSpeedAndFrameProgram",
+        "GroundWallStartsAStationarySixPixelHopAndReversesOnLanding",
+        "WallWithoutGroundReversesWithoutInventingAJump",
+        "SlopesUseTheirOwnAccelerationAndAdvanceAnimationTwice",
+        "SlopeSpeedGuardComparesTheHighByteRatherThanClampingTheWord",
+        "ExposedWheelUsesAnimationFlagFrictionAndItsTerminalMarkerThenThreeUpdateDelay",
+        "UnsupportedWheelAndHazardHaveDistinctNativeDeathDelaysAndDropPolicy",
+        "SaveResumeRetainsSlopeAndExposedMotionAndDeathClocks"
+      ],
+      "coverageReview": "mapped-partial",
+      "assertionsReviewed": "Constant rolling, ground/air wall decisions, gravity-first hop, slope acceleration/double animation/high-byte guard, wheel friction/marker/death and serialized continuation",
+      "notEstablished": "New original-game movie/PPU/acoustic parity, native slot/task/lag/contact ordering and independently captured final29/2A bytes remain open."
+    },
+    {
+      "id": "x1-spiky-adapter",
+      "receipt": "docs/enemies/native/spiky-controller-validation.json",
+      "receiptSha256": "ECF35B69FBB4543C5F28F1678A861BA744EA42706A0773DC31C81F0D495E4004",
+      "testSource": "XSharp.Tests/SpikyNativeTests.cs",
+      "testSourceSha256": "4C93950E5C0FD9BF97289876DF640260967BD8B73241A91ED6D5803C6B02E5A7",
+      "methods": [
+        "SpikyUsesTheOriginalConstantFallingSpeedInsteadOfGenericGravity",
+        "ReceiveFatalHit",
+        "SpikyFatalHitsDepleteTheShellThenDeferBareDestructionOnce",
+        "SpikyRespawnRestoresItsPlacementShellAndDrawableAnimation",
+        "SpikyRuntimePaletteMatchesEveryOpaqueNativeAtlasColor"
+      ],
+      "coverageReview": "mapped-partial",
+      "assertionsReviewed": "Failed-before4-pixel falling, shell depletion/deferred fatal break once, respawn and exact runtime palette",
+      "notEstablished": "New original-game movie/PPU/acoustic parity, native slot/task/lag/contact ordering and independently captured final29/2A bytes remain open."
+    },
+    {
+      "id": "x1-spiky-terrain",
+      "receipt": "docs/enemies/native/spiky-controller-validation.json",
+      "receiptSha256": "ECF35B69FBB4543C5F28F1678A861BA744EA42706A0773DC31C81F0D495E4004",
+      "testSource": "XSharp.Tests/X1EnemyTerrainTests.cs",
+      "testSourceSha256": "F9F88DB7B10E97E6AE5B2827810362E7A0FEDBED7649EEFC5F38F507860B52EE",
+      "methods": [
+        "FullIntegerDisplacementStillTriggersSidesWhenItsLowByteIsZero",
+        "FractionalMovementWithoutIntegerDisplacementSkipsSideProbes",
+        "EveryGroundTerrainQueryMatchesNativeOriginsProbeOrderCodesAndContact",
+        "AllTileBytesMatchNativeSideHeadFloorAndConveyorBranches",
+        "FinalProbeOffsetsRemainRelativeToTheCorrectedOrigin"
+      ],
+      "coverageReview": "mapped-partial",
+      "assertionsReviewed": "Existing native terrain probe/origin/contact fixtures retained; final relative offsets have a code-derived focused case",
+      "notEstablished": "New original-game movie/PPU/acoustic parity, native slot/task/lag/contact ordering and independently captured final29/2A bytes remain open."
+    },
+    {
+      "id": "x1-spiky-art",
+      "receipt": "docs/enemies/native/spiky-controller-validation.json",
+      "receiptSha256": "ECF35B69FBB4543C5F28F1678A861BA744EA42706A0773DC31C81F0D495E4004",
+      "testSource": "EnemyExtractor.Tests/SpikyArtTests.cs",
+      "testSourceSha256": "790AAA39E9C684F6D681117FF66E73C98EA955EB864685D70DCE84012BD57650",
+      "methods": [
+        "AllTwentyEightReviewedFramesAndSevenScriptsExportDeterministically",
+        "RegenerationMatchesTheCheckedInRuntimeAtlasFramesAndMetadata",
+        "AnUnsupportedRevisionIsRejectedBeforeWritingArt"
+      ],
+      "coverageReview": "mapped-partial",
+      "assertionsReviewed": "All28 reviewed OAM frames, seven scripts, exact regeneration and revision rejection",
+      "notEstablished": "New original-game movie/PPU/acoustic parity, native slot/task/lag/contact ordering and independently captured final29/2A bytes remain open."
+    },
+    {
+      "id": "x1-spiky-production",
+      "receipt": "docs/enemies/native/spiky-controller-validation.json",
+      "receiptSha256": "ECF35B69FBB4543C5F28F1678A861BA744EA42706A0773DC31C81F0D495E4004",
+      "testSource": "XSharp.Render.Tests/SpikyProductionTests.cs",
+      "testSourceSha256": "A55BB1FCE356408E70E97B43896F65D0883A5045CA39DA604F695F68D2A05E2D",
+      "methods": [
+        "SpikyShedsItsShellAndRetainsItsNativeWheelAndDeathClocks"
+      ],
+      "coverageReview": "mapped-partial",
+      "assertionsReviewed": "Muted host in both slot modes,40 resumed wheel updates, terminal retirement, one explosion cue and prepared sound count",
+      "notEstablished": "New original-game movie/PPU/acoustic parity, native slot/task/lag/contact ordering and independently captured final29/2A bytes remain open."
+    },
+    {
+      "id": "x1-spiky-production-observer",
+      "receipt": "docs/enemies/native/spiky-controller-validation.json",
+      "receiptSha256": "ECF35B69FBB4543C5F28F1678A861BA744EA42706A0773DC31C81F0D495E4004",
+      "testSource": "tests/XSharp.LevelSmoke/SpikySmoke.cs",
+      "testSourceSha256": "2DE398C192528375912F2854FDB7F184EDE440341605A18C4638B8783CFE8640",
+      "methods": [
+        "PrepareTerrain",
+        "Run"
+      ],
+      "coverageReview": "mapped-partial",
+      "assertionsReviewed": "Native flat movement, shellHP transition, draw crop and full-host wheel/lifetime observer",
+      "notEstablished": "New original-game movie/PPU/acoustic parity, native slot/task/lag/contact ordering and independently captured final29/2A bytes remain open."
+    },
+    {
+      "id": "x1-spiky-editor",
+      "receipt": "docs/enemies/native/spiky-controller-validation.json",
+      "receiptSha256": "ECF35B69FBB4543C5F28F1678A861BA744EA42706A0773DC31C81F0D495E4004",
+      "testSource": "tools/tests/test_editor_native_previews.py",
+      "testSourceSha256": "C8738920262907F8BAEE13F9B823142B9ACFED1D59A016C231A53250170EA1DF",
+      "methods": [
+        "test_spiky_preview_uses_its_native_initial_frame"
+      ],
+      "coverageReview": "mapped-partial",
+      "assertionsReviewed": "Regenerable original starting crop/origin for editor preview",
+      "notEstablished": "New original-game movie/PPU/acoustic parity, native slot/task/lag/contact ordering and independently captured final29/2A bytes remain open."
     }
   ],
   "hashing": "SHA256 of UTF-8 text without BOM and with normalized LF line endings"

@@ -1,4 +1,5 @@
 ﻿using XSharp.Engine.Graphics;
+using XSharp.Gameplay.X1;
 using XSharp.Graphics;
 using XSharp.Math.Fixed;
 using XSharp.Math.Fixed.Geometry;
@@ -57,136 +58,115 @@ public class Spiky : Enemy, IFSMEntity<SpikyState>
         spriteSheet.CurrentTexture = Engine.CreateImageTextureFromEmbeddedResource("Sprites.Enemies.X1.Spiky.png");
         spriteSheet.CurrentPalette = palette;
 
-        var sequence = spriteSheet.AddFrameSquence("Wheeling");
-        sequence.OriginOffset = -HITBOX.Origin - HITBOX.Mins;
-        sequence.Hitbox = HITBOX;
-        sequence.AddFrame(6, 5, 4, 14, 37, 37, 3, true);
-        sequence.AddFrame(5, 4, 105, 15, 35, 35, 3);
-        sequence.AddFrame(5, 5, 4, 14, 37, 37, 3);
-
-        sequence = spriteSheet.AddFrameSquence("Turning");
-        sequence.OriginOffset = -HITBOX.Origin - HITBOX.Mins;
-        sequence.Hitbox = HITBOX;
-        sequence.AddFrame(5, 6, 444, 0, 33, 37, 3);
-        sequence.AddFrame(6, 5, 4, 14, 37, 37, 3);
-        sequence.AddFrame(3, 5, 479, 27, 33, 37, 4);
-        sequence.AddFrame(6, 5, 4, 14, 37, 37, 1, true);
-
-        sequence = spriteSheet.AddFrameSquence("Skidding");
-        sequence.OriginOffset = -SKIDDING_HITBOX.Origin - SKIDDING_HITBOX.Mins;
-        sequence.Hitbox = SKIDDING_HITBOX;
-        sequence.AddFrame(5, 11, 154, 17, 37, 32, 3);
-        sequence.AddFrame(5, -2, 204, 24, 37, 18, 3);
-        sequence.AddFrame(-1, -3, 306, 24, 34, 18, 3);
-        sequence.AddFrame(6, -2, 254, 24, 38, 18, 3);
-        sequence.AddFrame(9, -3, 356, 24, 34, 18, 3);
-        sequence.AddFrame(5, -2, 204, 24, 37, 18, 3);
-        sequence.AddFrame(-1, -3, 306, 24, 34, 18, 3);
-        sequence.AddFrame(6, -4, 404, 24, 38, 17, 23); // total of 44 frames     
+        foreach (string name in new[] { "Wheeling", "Turning", "Skidding" })
+        {
+            var sequence = spriteSheet.AddFrameSquence(name);
+            sequence.Hitbox = name == "Skidding" ? SKIDDING_HITBOX : HITBOX;
+            foreach (var frame in X1SpikyArtData.Frames)
+                sequence.AddFrame(frame.OriginX, frame.OriginY, frame.Left, frame.Top, frame.Width, frame.Height);
+        }
 
         spriteSheet.ReleaseCurrentTexture();
     }
     #endregion
 
+    private long initializedFrame;
+    private bool deferFatalBreak, finishingDestruction;
+    public X1SpikyControl OriginalControl { get; } = new();
     public SpikyState State
     {
         get => GetState<SpikyState>();
-        set => SetState(value);
+        set
+        {
+            if (value == SpikyState.SKIDDING && OriginalControl.Alive) OriginalControl.ShedShell();
+            SetState(value);
+        }
     }
-
-    public Spiky()
-    {
-    }
-
+    protected override bool AutomaticallyRetireOffscreen => false;
     protected override void OnCreate()
     {
-        base.OnCreate();
-
-        PaletteName = "spikyPalette";
-        SpriteSheetName = "Spiky";
-
+        base.OnCreate(); SpawnFacedToPlayer = false; DefaultDirection = Direction.LEFT;
+        PaletteName = "spikyPalette"; SpriteSheetName = "Spiky";
         SetAnimationNames("Wheeling", "Turning", "Skidding");
-
         SetupStateArray<SpikyState>();
-        RegisterState(SpikyState.WHEELING, OnWheeling, "Wheeling");
-        RegisterState(SpikyState.TURNING, OnTurning, "Turning");
-        RegisterState(SpikyState.SKIDDING, OnSkidding, "Skidding");
+        RegisterState(SpikyState.WHEELING, OnOriginalThink, "Wheeling");
+        RegisterState(SpikyState.TURNING, OnOriginalThink, "Turning");
+        RegisterState(SpikyState.SKIDDING, OnOriginalThink, "Skidding");
     }
-
-    private void OnWheeling(EntityState state, long frameCounter)
+    private byte ReadTerrain(XSharp.Enemies.X1.X1TerrainSample point) =>
+        (byte) (Engine.World.ForegroundLayout.GetMapFrom(new Vector(point.X, point.Y) + Consts.WORLD_OFFSET)?.CollisionData ?? 0);
+    private void OnOriginalThink(EntityState state, long frameCounter)
     {
-        Velocity = (Direction.GetHorizontalSignal() * SPEED, Velocity.Y);
-        if (Velocity.X > 0 && BlockedRight || Velocity.X < 0 && BlockedLeft)
+        if (Engine.FrameCounter != initializedFrame) OriginalControl.Advance(ReadTerrain);
+        OriginalControl.UpdateViewport(Engine.Camera.Left.Floor(), Engine.Camera.Top.Floor(),
+            Engine.Camera.Width.Floor(), Engine.Camera.Height.Floor(), KillOnOffscreen);
+        Sync();
+        if (!OriginalControl.Alive)
         {
-            Velocity = (0, -TURNING_SPEED_Y);
-            State = SpikyState.TURNING;
+            if (OriginalControl.Destruction)
+            {
+                finishingDestruction = true; deferFatalBreak = false; Break();
+            }
+            else RetireForProximity();
         }
     }
-
-    private void OnTurning(EntityState state, long frameCounter)
+    private void Sync()
     {
-        if (Velocity.Y > 0 && Landed)
-        {
-            Direction = Direction.Oposite();
-            State = SpikyState.WHEELING;
-        }
+        Origin = OriginalControl.Origin; Velocity = OriginalControl.Velocity;
+        Direction = OriginalControl.Right ? Direction.RIGHT : Direction.LEFT;
+        var state = OriginalControl.Bare ? SpikyState.SKIDDING : OriginalControl.Subphase == 4 ? SpikyState.TURNING : SpikyState.WHEELING;
+        SetState(state);
+        SetCurrentAnimationByName(state switch { SpikyState.SKIDDING => "Skidding", SpikyState.TURNING => "Turning", _ => "Wheeling" }, OriginalControl.Animation.Frame);
+        Animating = false; Visible = OriginalControl.Visible;
     }
-
-    private void OnSkidding(EntityState state, long frameCounter)
-    {
-        if (frameCounter == 44)
-            Break();
-        else
-            Velocity = (Direction.GetHorizontalSignal() * (Velocity.X.Abs - SKIDDING_DECELERATION), Velocity.Y);
-    }
-
-    public override FixedSingle GetGravity()
-    {
-        return State == SpikyState.TURNING ? TURNING_GRAVITY : base.GetGravity();
-    }
-
-    protected override FixedSingle GetCollisionBoxLegsHeight()
-    {
-        return COLLISION_BOX_LEGS_HEIGHT;
-    }
-
-    protected override Box GetCollisionBox()
-    {
-        return COLLISION_BOX;
-    }
-
-    protected override Box GetHitbox()
-    {
-        return State == SpikyState.WHEELING ? HITBOX : SKIDDING_HITBOX;
-    }
-
+    public override FixedSingle GetGravity() => FixedSingle.FromSubpixels(OriginalControl.Gravity);
+    protected override void DoPhysics() { }
+    protected override FixedSingle GetCollisionBoxLegsHeight() => COLLISION_BOX_LEGS_HEIGHT;
+    protected override Box GetCollisionBox() => COLLISION_BOX;
+    protected override Box GetHitbox() => State == SpikyState.SKIDDING ? SKIDDING_HITBOX : HITBOX;
     protected override void OnSpawn()
     {
-        base.OnSpawn();
-
-        Health = HEALTH;
-        ContactDamage = CONTACT_DAMAGE;
-
-        NothingDropOdd = 9000; // 90%
-        SmallHealthDropOdd = 300; // 3%
-        BigHealthDropOdd = 100; // 1%
-        SmallAmmoDropOdd = 400; // 4%
-        BigAmmoDropOdd = 175; // 1.75%
-        LifeUpDropOdd = 25; // 0.25%
-
-        State = SpikyState.WHEELING;
+        base.OnSpawn(); Health = HEALTH; ContactDamage = CONTACT_DAMAGE;
+        CheckCollisionWithWorld = CheckCollisionWithSolidSprites = false;
+        Animating = false; deferFatalBreak = finishingDestruction = false;
+        NothingDropOdd = 9000; SmallHealthDropOdd = 300; BigHealthDropOdd = 100;
+        SmallAmmoDropOdd = 400; BigAmmoDropOdd = 175; LifeUpDropOdd = 25;
+        SetState(SpikyState.WHEELING);
     }
-
+    protected override void OnPostSpawn()
+    {
+        base.OnPostSpawn(); bool bare = State == SpikyState.SKIDDING;
+        OriginalControl.Initialize(Origin, Engine.Player?.Origin ?? Origin, ReadTerrain, Direction == Direction.RIGHT);
+        if (bare) OriginalControl.ShedShell();
+        initializedFrame = Engine.FrameCounter;
+        OriginalControl.UpdateViewport(Engine.Camera.Left.Floor(), Engine.Camera.Top.Floor(),
+            Engine.Camera.Width.Floor(), Engine.Camera.Height.Floor(), false);
+        Sync();
+    }
     protected override void OnDamaged(Sprite attacker, FixedSingle damage)
     {
         base.OnDamaged(attacker, damage);
-
-        // 82:9BE1..9C18: only a depleted shell switches to the bare wheel.
-        // Restore its one HP before Sprite.ApplyHurt's final death check.
-        if (Health == 0 && State != SpikyState.SKIDDING)
+        if (Health != 0) return;
+        if (State != SpikyState.SKIDDING)
         {
-            Health = 1;
-            State = SpikyState.SKIDDING;
+            Health = 1; State = SpikyState.SKIDDING;
+            if (OriginalControl.Alive) Sync();
         }
+        else if (OriginalControl.Alive)
+        {
+            OriginalControl.BeginDestruction(); deferFatalBreak = true;
+        }
+    }
+    protected override bool OnBreak() => (!deferFatalBreak || finishingDestruction) && base.OnBreak();
+    protected override void DropItems()
+    {
+        if (!OriginalControl.SuppressDrop) base.DropItems();
+    }
+    protected override FixedSingle GetWeaponDamage(Sprite attacker, FixedSingle damage)
+    {
+        if (damage > 0 && attacker is INativeWeaponAttack
+            { UsesOriginalWeaponDamage: true, WeaponGame: XSharp.Engine.Content.OriginalGame.X1, NativeWeaponIndex: < 30 } attack)
+            return XSharp.Engine.Players.X1EnemyDamageData.Standard[attack.NativeWeaponIndex];
+        return base.GetWeaponDamage(attacker, damage);
     }
 }

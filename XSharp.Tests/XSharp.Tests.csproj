@@ -172,4 +172,5 @@
     <None Include="../XSharp.Enemies.X1/Enemies/Functional/CreeperCode.g.cs" Link="Fixtures/Enemies/CreeperCode.g.cs.txt" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
   <ItemGroup><ProjectReference Include="../XSharp.RomCompatibility/XSharp.RomCompatibility.csproj" /></ItemGroup>
+  <ItemGroup><None Include="../docs/enemies/native/spiky-art.json" Link="Fixtures/Enemies/Spiky.art.json" CopyToOutputDirectory="PreserveNewest" /></ItemGroup>
 </Project>

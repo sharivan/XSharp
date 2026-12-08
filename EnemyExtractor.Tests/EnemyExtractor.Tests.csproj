@@ -25,6 +25,9 @@
     <None Include="../XSharp/Assets/Sprites/Enemies/X1/Snowball.png" Link="Fixtures/Snowball/Snowball.png" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../XSharpShared/Engine/Enemies/X1/X1SnowballArtData.g.cs" Link="Fixtures/Snowball/X1SnowballArtData.g.cs" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../docs/enemies/native/snowball-art.json" Link="Fixtures/Snowball/Snowball.art.json" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../XSharp/Assets/Sprites/Enemies/X1/Spiky.png" Link="Fixtures/Spiky/Spiky.png" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../XSharpShared/Engine/Enemies/X1/X1SpikyArtData.g.cs" Link="Fixtures/Spiky/X1SpikyArtData.g.cs" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../docs/enemies/native/spiky-art.json" Link="Fixtures/Spiky/Spiky.art.json" CopyToOutputDirectory="PreserveNewest" />
     <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.12.0" />
     <PackageReference Include="xunit" Version="2.9.2" />
     <PackageReference Include="xunit.runner.visualstudio" Version="2.8.2" PrivateAssets="all" />

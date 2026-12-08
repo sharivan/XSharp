@@ -16,6 +16,7 @@ bool x1SnowShooterArt = false;
 bool x1TombotArt = false;
 bool x1RayBitArt = false;
 bool x1JammingerArt = false;
+bool x1SpikyArt = false;
 bool x3CapsuleArt = false;
 bool x1CapsuleArt = false;
 bool x2CapsuleArt = false;
@@ -35,6 +36,9 @@ try
         string Next() => ++index < args.Length ? args[index] : throw new ArgumentException("Missing option value.");
         switch (args[index])
         {
+            case "--x1-spiky-art":
+                x1SpikyArt = true;
+                break;
             case "--x1-jamminger-art":
                 x1JammingerArt = true;
                 break;
@@ -131,6 +135,14 @@ try
             default:
                 throw new ArgumentException($"Unknown option {args[index]}.");
         }
+    }
+    if (x1SpikyArt)
+    {
+        if (roms.Count != 1 || output == null || args.Length != 5)
+            throw new ArgumentException("Spiky art requires --x1-spiky-art, one --rom and --output directory.");
+        X1SpikyArtExporter.Export(RomImage.Load(roms[0]), output);
+        Console.WriteLine("Extracted Spiky native OAM, palette and seven animation selectors.");
+        return 0;
     }
     if (x1JammingerArt)
     {
@@ -362,6 +374,8 @@ static void Help() => Console.WriteLine("""
       Inspects native queue calls without graphics extraction; default call depth 0. No inferred silence or AI translation.
       --sound-pool enemy-projectile selects the separate projectile table (IDs 00..32; default 01..32).
       The default enemy pool retains IDs 01..6A. Equal IDs across pools do not identify the same actor.
+    EnemyExtractor --rom <X1-USA.sfc> --x1-spiky-art --output <directory>
+      Export the28 Spiky frames used by its seven original animation selectors.
     EnemyExtractor --rom <X1-USA.sfc> --x1-jamminger-art --output <directory>
       Export the ten Jamminger frames and both original animation selectors.
     EnemyExtractor --rom <X1-USA.sfc> --x1-raybit-art --output <directory>

@@ -11,6 +11,9 @@ metadata=importlib.util.module_from_spec(spec)
 spec.loader.exec_module(metadata)
 
 class EditorNativePreviewTests(unittest.TestCase):
+    def test_spiky_preview_uses_its_native_initial_frame(self):
+        self.check("Spiky","spiky-art.json","Wheeling")
+
     def test_jamminger_preview_uses_native_first_idle_image(self):
         self.check("Jamminger","jamminger-art.json","Idle")
 

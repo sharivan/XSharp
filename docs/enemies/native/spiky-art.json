@@ -1,0 +1,373 @@
+{
+  "schema": 1,
+  "romSha1": "449A00631208FBCC8D58209E66D0D488674B7FB1",
+  "graphics": 31,
+  "assembly": 34,
+  "palette": 62,
+  "paletteAddress": 8763968,
+  "paletteBytes": "D0350641C569007F947FFF7FBE3BFE018F0192005C189F7294528C315702A514",
+  "pngSha256": "6105CC49C6CBFD8B8B7D01C7894D77309B7BC7B67CEE552E0AA4B7AD2F4679C5",
+  "frames": [
+    {
+      "Index": 0,
+      "Left": 0,
+      "Top": 0,
+      "Width": 47,
+      "Height": 47,
+      "Origin": [
+        24,
+        23
+      ],
+      "MissingTiles": []
+    },
+    {
+      "Index": 1,
+      "Left": 49,
+      "Top": 0,
+      "Width": 49,
+      "Height": 47,
+      "Origin": [
+        25,
+        23
+      ],
+      "MissingTiles": []
+    },
+    {
+      "Index": 2,
+      "Left": 98,
+      "Top": 0,
+      "Width": 45,
+      "Height": 47,
+      "Origin": [
+        23,
+        24
+      ],
+      "MissingTiles": []
+    },
+    {
+      "Index": 3,
+      "Left": 147,
+      "Top": 0,
+      "Width": 38,
+      "Height": 47,
+      "Origin": [
+        16,
+        23
+      ],
+      "MissingTiles": []
+    },
+    {
+      "Index": 4,
+      "Left": 196,
+      "Top": 0,
+      "Width": 38,
+      "Height": 47,
+      "Origin": [
+        23,
+        23
+      ],
+      "MissingTiles": []
+    },
+    {
+      "Index": 5,
+      "Left": 245,
+      "Top": 0,
+      "Width": 47,
+      "Height": 32,
+      "Origin": [
+        24,
+        13
+      ],
+      "MissingTiles": []
+    },
+    {
+      "Index": 6,
+      "Left": 294,
+      "Top": 0,
+      "Width": 47,
+      "Height": 24,
+      "Origin": [
+        24,
+        6
+      ],
+      "MissingTiles": []
+    },
+    {
+      "Index": 7,
+      "Left": 343,
+      "Top": 0,
+      "Width": 39,
+      "Height": 24,
+      "Origin": [
+        22,
+        5
+      ],
+      "MissingTiles": []
+    },
+    {
+      "Index": 8,
+      "Left": 0,
+      "Top": 47,
+      "Width": 39,
+      "Height": 24,
+      "Origin": [
+        17,
+        5
+      ],
+      "MissingTiles": []
+    },
+    {
+      "Index": 9,
+      "Left": 49,
+      "Top": 47,
+      "Width": 48,
+      "Height": 24,
+      "Origin": [
+        24,
+        0
+      ],
+      "MissingTiles": []
+    },
+    {
+      "Index": 10,
+      "Left": 98,
+      "Top": 47,
+      "Width": 48,
+      "Height": 24,
+      "Origin": [
+        24,
+        -2
+      ],
+      "MissingTiles": []
+    },
+    {
+      "Index": 11,
+      "Left": 147,
+      "Top": 47,
+      "Width": 45,
+      "Height": 47,
+      "Origin": [
+        23,
+        24
+      ],
+      "MissingTiles": []
+    },
+    {
+      "Index": 12,
+      "Left": 196,
+      "Top": 47,
+      "Width": 49,
+      "Height": 47,
+      "Origin": [
+        25,
+        23
+      ],
+      "MissingTiles": []
+    },
+    {
+      "Index": 13,
+      "Left": 245,
+      "Top": 47,
+      "Width": 47,
+      "Height": 47,
+      "Origin": [
+        24,
+        23
+      ],
+      "MissingTiles": []
+    },
+    {
+      "Index": 14,
+      "Left": 294,
+      "Top": 47,
+      "Width": 49,
+      "Height": 47,
+      "Origin": [
+        25,
+        23
+      ],
+      "MissingTiles": []
+    },
+    {
+      "Index": 15,
+      "Left": 343,
+      "Top": 47,
+      "Width": 45,
+      "Height": 47,
+      "Origin": [
+        23,
+        24
+      ],
+      "MissingTiles": []
+    },
+    {
+      "Index": 16,
+      "Left": 0,
+      "Top": 94,
+      "Width": 49,
+      "Height": 47,
+      "Origin": [
+        25,
+        23
+      ],
+      "MissingTiles": []
+    },
+    {
+      "Index": 17,
+      "Left": 49,
+      "Top": 94,
+      "Width": 45,
+      "Height": 47,
+      "Origin": [
+        23,
+        24
+      ],
+      "MissingTiles": []
+    },
+    {
+      "Index": 18,
+      "Left": 98,
+      "Top": 94,
+      "Width": 49,
+      "Height": 47,
+      "Origin": [
+        25,
+        23
+      ],
+      "MissingTiles": []
+    },
+    {
+      "Index": 19,
+      "Left": 147,
+      "Top": 94,
+      "Width": 45,
+      "Height": 47,
+      "Origin": [
+        23,
+        24
+      ],
+      "MissingTiles": []
+    },
+    {
+      "Index": 20,
+      "Left": 196,
+      "Top": 94,
+      "Width": 47,
+      "Height": 47,
+      "Origin": [
+        24,
+        23
+      ],
+      "MissingTiles": []
+    },
+    {
+      "Index": 21,
+      "Left": 245,
+      "Top": 94,
+      "Width": 49,
+      "Height": 47,
+      "Origin": [
+        25,
+        23
+      ],
+      "MissingTiles": []
+    },
+    {
+      "Index": 22,
+      "Left": 294,
+      "Top": 94,
+      "Width": 45,
+      "Height": 47,
+      "Origin": [
+        23,
+        24
+      ],
+      "MissingTiles": []
+    },
+    {
+      "Index": 23,
+      "Left": 343,
+      "Top": 94,
+      "Width": 47,
+      "Height": 47,
+      "Origin": [
+        24,
+        23
+      ],
+      "MissingTiles": []
+    },
+    {
+      "Index": 24,
+      "Left": 0,
+      "Top": 141,
+      "Width": 49,
+      "Height": 47,
+      "Origin": [
+        25,
+        23
+      ],
+      "MissingTiles": []
+    },
+    {
+      "Index": 25,
+      "Left": 49,
+      "Top": 141,
+      "Width": 45,
+      "Height": 47,
+      "Origin": [
+        23,
+        24
+      ],
+      "MissingTiles": []
+    },
+    {
+      "Index": 26,
+      "Left": 98,
+      "Top": 141,
+      "Width": 49,
+      "Height": 47,
+      "Origin": [
+        25,
+        23
+      ],
+      "MissingTiles": []
+    },
+    {
+      "Index": 27,
+      "Left": 147,
+      "Top": 141,
+      "Width": 45,
+      "Height": 47,
+      "Origin": [
+        23,
+        24
+      ],
+      "MissingTiles": []
+    }
+  ],
+  "animations": {
+    "RomSha1": "449A00631208FBCC8D58209E66D0D488674B7FB1",
+    "AssemblyId": 34,
+    "Table": 11514749,
+    "Entries": [
+      11514765,
+      11514776,
+      11514790,
+      11514822,
+      11514851,
+      11514862,
+      11514891
+    ],
+    "Segments": [
+      {
+        "Address": 11514749,
+        "Bytes": "EAAbACkASQBmAHEAjgA="
+      },
+      {
+        "Address": 11514765,
+        "Bytes": "AwAAAwABA4AC9/8EAAMDAAAEAAQQgAD0/wMBAAMBBQMBBgMBBwMBCQMBCAMBBgMBBxMBCgOACv3/AwAABQAMBAALBAANAwAOAwAPAwAAAwAQA4AR5f8DABIDABMDgBT3/wMAAAUAFQQAFgQAFwMAGAMAGQMAAAMAGgOAG+X/AwAAAwAMAwALAwANAwAOBAAPBAAABQAQBQARBYAA4v8="
+      }
+    ]
+  },
+  "scope": "Raw original OAM/tiles/palette and seven reviewed animation selectors. No AI translation or runtime capture."
+}

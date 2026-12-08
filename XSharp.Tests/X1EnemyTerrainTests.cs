@@ -98,6 +98,14 @@ public sealed class X1EnemyTerrainTests
         Assert.All(groups, g => Assert.Equal(Enumerable.Range(0, 256), g.Select(r => r["code"]).Order()));
     }
 
+    [Fact]
+    public void FinalProbeOffsetsRemainRelativeToTheCorrectedOrigin()
+    {
+        var result=X1EnemyTerrain.Resolve((100,109),100,109,-1024,0,255,false,new(0,3,13,16,13),p=>(byte)(p.Y>=128?0x13:0));
+        Assert.Equal((FixedSingle)108,result.Origin.Y);Assert.Equal((sbyte)0,result.ProbeOffsetX);Assert.Equal((sbyte)19,result.ProbeOffsetY);
+        Assert.Equal((FixedSingle)127,result.Origin.Y+result.ProbeOffsetY);
+    }
+
     private static Dictionary<string, int>[] Read(string part)
     {
         var lines = File.ReadAllLines(Path.Combine(AppContext.BaseDirectory, $"Fixtures/Enemies/amenhopper-terrain-{part}.csv"));

@@ -1,0 +1,148 @@
+{
+  "date": "2026-12-08",
+  "scope": "Functional source-derived Spiky shell/slope/hop/exposed wheel and native art; retained final terrain-probe offsets",
+  "source": "spiky-source.json",
+  "sourceSha256": "C4F82B030E51058158C0C59ACC68389CFCC65909D5C9C8ECE790456DC30B2675",
+  "failingBefore": {
+    "test": "SpikyUsesTheOriginalConstantFallingSpeedInsteadOfGenericGravity",
+    "expected": [
+      101.5,
+      104
+    ],
+    "actual": [
+      101.5,
+      100.25
+    ],
+    "failed": 1,
+    "log": "%TEMP%/xsharp-spiky-before.log"
+  },
+  "focused": {
+    "coreCombatTerrainPassed": 127,
+    "artPassed": 3,
+    "sourcePythonPassed": 3,
+    "editorPythonPassed": 10,
+    "failed": 0,
+    "skipped": 0,
+    "additionalPaletteCase": "Passed in full gate"
+  },
+  "productionHost": {
+    "muted": true,
+    "saveResumeFrames": 40,
+    "preparedSounds": true,
+    "nativeFrameWidth": 47,
+    "explosionCues": 1,
+    "log": "%TEMP%/xsharp-spiky-production.log",
+    "slotModes": [
+      "general",
+      "original"
+    ],
+    "productionCasesPassed": 2
+  },
+  "fullGate": {
+    "status": "passed",
+    "command": "pwsh -NoProfile -File tools/Test-Regressions.ps1 -NoRestore",
+    "evidenceDirectory": "C:\\Users\\miste\\AppData\\Local\\Temp\\XSharp-regressions\\20261208-074603-754",
+    "managedProjects": [
+      {
+        "project": "dotnet-AudioExtractor.Tests",
+        "passed": 60,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "project": "dotnet-EnemyExtractor.Tests",
+        "passed": 111,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "project": "dotnet-XSharp.Audio.Tests",
+        "passed": 120,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "project": "dotnet-XSharp.Console.Tests",
+        "passed": 53,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "project": "dotnet-XSharp.LevelEditing.Tests",
+        "passed": 58,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "project": "dotnet-XSharp.Physics.Tests",
+        "passed": 50,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "project": "dotnet-XSharp.Render.Tests",
+        "passed": 124,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "project": "dotnet-XSharp.Scripting.Tests",
+        "passed": 31,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "project": "dotnet-XSharp.Tests",
+        "passed": 7120,
+        "failed": 0,
+        "skipped": 0
+      }
+    ],
+    "managedPassed": 7727,
+    "pythonSuites": [
+      {
+        "suite": "coverage-inventory",
+        "passed": 4
+      },
+      {
+        "suite": "tools",
+        "passed": 49
+      },
+      {
+        "suite": "parity",
+        "passed": 82
+      },
+      {
+        "suite": "levels",
+        "passed": 27
+      },
+      {
+        "suite": "bizhawk-tools",
+        "passed": 33
+      }
+    ],
+    "pythonPassed": 195,
+    "failed": 0,
+    "skipped": 0,
+    "iceless": "Y/VX/VY/HP/RNG418 inputs and X through318 retained; camera and later X remain open"
+  },
+  "limits": [
+    "No new original-game movie/PPU/acoustic comparison.",
+    "Final native slot29/2A offsets follow static source and focused tests; historical terrain captures do not independently retain those bytes.",
+    "Full native slot/task/contact ordering, inherited scratch state, OAM priority, global drop timing and lag remain precision work."
+  ],
+  "hostBuilds": {
+    "configuration": "Debug",
+    "projects": [
+      "XSharp.LevelSandbox",
+      "XSharpDemo",
+      "XSharpLevelEditor"
+    ],
+    "warnings": 0,
+    "errors": 0,
+    "normalOutputUpdated": true,
+    "matchingCoreAssemblies": true,
+    "coreAssemblySha256": "2A47CDB377350F158BC30C7AF45D2BEBB4CE29C86645624219F1A0009970C6E2",
+    "editorSelfTest": "Passed197 catalog entries and complete editor workflows without engine/audio devices"
+  }
+}

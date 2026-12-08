@@ -3,9 +3,9 @@
   "hashing": "SHA256 of UTF-8 text without BOM and with normalized LF line endings",
   "scope": "Discovery of named historical validation receipts and managed test files; not a completeness claim or semantic coverage proof",
   "command": "pwsh -NoProfile -File tools/Test-Regressions.ps1 -NoRestore",
-  "historicalReceiptCount": 76,
+  "historicalReceiptCount": 77,
   "managedTestProjectCount": 9,
-  "managedTestFileCount": 463,
+  "managedTestFileCount": 467,
   "records": [
     {
       "artifact": "docs/audio-extractor-validation.json",
@@ -233,6 +233,20 @@
         "snowball-native-adapter",
         "snowball-native-art",
         "snowball-production-integration"
+      ]
+    },
+    {
+      "artifact": "docs/enemies/native/spiky-controller-validation.json",
+      "sha256": "ECF35B69FBB4543C5F28F1678A861BA744EA42706A0773DC31C81F0D495E4004",
+      "coverageReview": "mapped-partial",
+      "automatedCases": [
+        "x1-spiky-shared",
+        "x1-spiky-adapter",
+        "x1-spiky-terrain",
+        "x1-spiky-art",
+        "x1-spiky-production",
+        "x1-spiky-production-observer",
+        "x1-spiky-editor"
       ]
     },
     {
@@ -550,7 +564,7 @@
     },
     {
       "project": "EnemyExtractor.Tests/EnemyExtractor.Tests.csproj",
-      "testFileCount": 16
+      "testFileCount": 17
     },
     {
       "project": "XSharp.Audio.Tests/XSharp.Audio.Tests.csproj",
@@ -570,7 +584,7 @@
     },
     {
       "project": "XSharp.Render.Tests/XSharp.Render.Tests.csproj",
-      "testFileCount": 18
+      "testFileCount": 19
     },
     {
       "project": "XSharp.Scripting.Tests/XSharp.Scripting.Tests.csproj",
@@ -578,7 +592,7 @@
     },
     {
       "project": "XSharp.Tests/XSharp.Tests.csproj",
-      "testFileCount": 386
+      "testFileCount": 388
     }
   ],
   "managedTestFiles": [
@@ -599,6 +613,7 @@
     "EnemyExtractor.Tests/RuntimeArtExporterTests.cs",
     "EnemyExtractor.Tests/SnowballArtTests.cs",
     "EnemyExtractor.Tests/SnowShooterArtTests.cs",
+    "EnemyExtractor.Tests/SpikyArtTests.cs",
     "EnemyExtractor.Tests/TombotArtTests.cs",
     "EnemyExtractor.Tests/TornadoFangExtractorTests.cs",
     "EnemyExtractor.Tests/X1DynamicSpriteTilesTests.cs",
@@ -655,6 +670,7 @@
     "XSharp.Render.Tests/SceneMeshTests.cs",
     "XSharp.Render.Tests/SnowballProductionTests.cs",
     "XSharp.Render.Tests/SnowShooterProductionTests.cs",
+    "XSharp.Render.Tests/SpikyProductionTests.cs",
     "XSharp.Render.Tests/TombotDustArtTests.cs",
     "XSharp.Render.Tests/VerticalScrollTests.cs",
     "XSharp.Scripting.Tests/ScriptSessionTests.cs",
@@ -904,6 +920,7 @@
     "XSharp.Tests/SourceRelayTests.cs",
     "XSharp.Tests/SpawnCancellationTests.cs",
     "XSharp.Tests/SpecialWeaponChargeTests.cs",
+    "XSharp.Tests/SpikyNativeTests.cs",
     "XSharp.Tests/SpinWheelDamageTests.cs",
     "XSharp.Tests/SpinWheelSlopeIntegrationTests.cs",
     "XSharp.Tests/StageMusicEffectTests.cs",
@@ -955,6 +972,7 @@
     "XSharp.Tests/X1ReserveBankTests.cs",
     "XSharp.Tests/X1SnowballControlTests.cs",
     "XSharp.Tests/X1SnowShooterControlTests.cs",
+    "XSharp.Tests/X1SpikyControlTests.cs",
     "XSharp.Tests/X1TerrainDebrisTests.cs",
     "XSharp.Tests/X1TombotControlTests.cs",
     "XSharp.Tests/X1WallStopRegressionTests.cs",

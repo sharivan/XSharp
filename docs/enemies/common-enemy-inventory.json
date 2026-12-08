@@ -414,7 +414,8 @@
       "Actor": "XSharp.Engine.Entities.Enemies.Spiky, XSharp",
       "EventId": 21,
       "Status": "existing implementation retained",
-      "Implementation": "legacy core content"
+      "Implementation": "legacy core content",
+      "ControllerReview": "Source-derived Shared shell/slope/hop/exposed-wheel, standard receiver and native atlas: docs/enemies/native/spiky-controller.md. Complete original runtime/PPU parity and global scheduling remain precision work."
     },
     {
       "Game": "X1",

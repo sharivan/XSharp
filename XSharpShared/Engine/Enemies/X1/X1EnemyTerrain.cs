@@ -7,7 +7,13 @@ namespace XSharp.Enemies.X1;
 /// <summary>Five terrain bytes at a native descriptor+5; the preceding combat box is independent.</summary>
 public readonly record struct X1TerrainCollider(sbyte X, sbyte Y, byte HalfWidth, byte HalfHeight, byte Inset);
 public readonly record struct X1TerrainSample(byte Phase, ushort X, ushort Y);
-public readonly record struct X1TerrainResult(Vector Origin, byte Contact, byte Below, byte Side, byte Airborne, byte Gravity);
+public readonly record struct X1TerrainResult(Vector Origin, byte Contact, byte Below, byte Side, byte Airborne, byte Gravity)
+{
+    // Native slot29/2A retain the last probe offsets after the integer correction.
+    // A subsequent8490A0 lookup uses the corrected origin plus these offsets.
+    public sbyte ProbeOffsetX { get; init; }
+    public sbyte ProbeOffsetY { get; init; }
+}
 
 /// <summary>
 /// X1 USA $84:91BE..9957, non-player context ($1F1C=0). Integer corrections
@@ -23,7 +29,8 @@ public static class X1EnemyTerrain
     {
         var service = new Resolver(moved, previousX, previousY, upward, gravity, airborne, mirrored, box, sample, previousBelow, previousSide);
         service.Run();
-        return new(service.Origin, service.Contact, service.Below, service.Side, service.Airborne, service.Gravity);
+        return new(service.Origin, service.Contact, service.Below, service.Side, service.Airborne, service.Gravity)
+        { ProbeOffsetX = service.ProbeOffsetX, ProbeOffsetY = service.ProbeOffsetY };
     }
 
     private sealed class Resolver(Vector origin, ushort previousX, ushort previousY, short upward,
@@ -36,6 +43,8 @@ public static class X1EnemyTerrain
         private int CenterX => mirrored ? unchecked((sbyte) -box.X) : box.X;
         private int probeX, probeY, tileTop, column, row, padMask, depth;
         private byte raw;
+        internal sbyte ProbeOffsetX => unchecked((sbyte) probeX);
+        internal sbyte ProbeOffsetY => unchecked((sbyte) probeY);
 
         internal void Run()
         {
