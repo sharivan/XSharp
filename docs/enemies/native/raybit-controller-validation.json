@@ -1,0 +1,138 @@
+{
+  "date": "2026-12-08",
+  "scope": "Functional source-derived Ray Bit body and laser, native art/palette and editor preview",
+  "source": "raybit-source.json",
+  "sourceSha256": "CF20B067583EB40933BD2B4E1A93254247996A12311C7417F790C715D2ABB210",
+  "failingBefore": {
+    "test": "RayBitWaitsForTheNativePrejumpMarkerBeforeItsFirstMove",
+    "failed": 1,
+    "log": "%TEMP%/xsharp-raybit-before.log"
+  },
+  "focused": {
+    "corePassed": 15,
+    "artPassed": 3,
+    "productionCasesPassed": 2,
+    "sourcePythonPassed": 3,
+    "editorPythonPassed": 8,
+    "failed": 0,
+    "skipped": 0
+  },
+  "productionHost": {
+    "muted": true,
+    "slotModes": [
+      "general",
+      "original"
+    ],
+    "armCueOnce": true,
+    "preparedSounds": true,
+    "saveResumeFrames": 40,
+    "log": "%TEMP%/xsharp-raybit-production.log"
+  },
+  "icelessPrecheck": "Y/VX/VY/HP/RNG418 inputs, X through318 retained; camera and later X remain open",
+  "fullGate": {
+    "status": "passed",
+    "command": "pwsh -NoProfile -File tools/Test-Regressions.ps1 -NoRestore",
+    "evidenceDirectory": "C:\\Users\\miste\\AppData\\Local\\Temp\\XSharp-regressions\\20261208-064320-232",
+    "managedProjects": [
+      {
+        "project": "dotnet-AudioExtractor.Tests",
+        "passed": 60,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "project": "dotnet-EnemyExtractor.Tests",
+        "passed": 105,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "project": "dotnet-XSharp.Audio.Tests",
+        "passed": 120,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "project": "dotnet-XSharp.Console.Tests",
+        "passed": 53,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "project": "dotnet-XSharp.LevelEditing.Tests",
+        "passed": 58,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "project": "dotnet-XSharp.Physics.Tests",
+        "passed": 50,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "project": "dotnet-XSharp.Render.Tests",
+        "passed": 120,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "project": "dotnet-XSharp.Scripting.Tests",
+        "passed": 31,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "project": "dotnet-XSharp.Tests",
+        "passed": 7091,
+        "failed": 0,
+        "skipped": 0
+      }
+    ],
+    "managedPassed": 7688,
+    "pythonSuites": [
+      {
+        "suite": "coverage-inventory",
+        "passed": 4
+      },
+      {
+        "suite": "tools",
+        "passed": 47
+      },
+      {
+        "suite": "parity",
+        "passed": 76
+      },
+      {
+        "suite": "levels",
+        "passed": 27
+      },
+      {
+        "suite": "bizhawk-tools",
+        "passed": 33
+      }
+    ],
+    "pythonPassed": 187,
+    "failed": 0,
+    "skipped": 0,
+    "iceless": "Y/VX/VY/HP/RNG418 inputs and X through318 retained; camera and later X remain open"
+  },
+  "limits": [
+    "No new original-game movie/PPU/acoustic comparison.",
+    "Complete native slot occupancy/order/lag, inherited slot attributes and contact scheduling remain separate precision work."
+  ],
+  "hostBuilds": {
+    "configuration": "Debug",
+    "projects": [
+      "XSharp.LevelSandbox",
+      "XSharpDemo",
+      "XSharpLevelEditor"
+    ],
+    "warnings": 0,
+    "errors": 0,
+    "normalOutputUpdated": true,
+    "coreAssemblySha256": "245117C8B21F5CC144162685D0FD3889D8BFD13AB05E9DA32C546E0DDB2B333C",
+    "matchingCoreAssemblies": true,
+    "editorSelfTest": "Passed:197 catalog entries, property and viewport/edit workflows; no engine/audio devices initialized"
+  }
+}

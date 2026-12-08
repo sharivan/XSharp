@@ -14,6 +14,7 @@ bool x1TerrainArt = false;
 bool x1SnowballArt = false;
 bool x1SnowShooterArt = false;
 bool x1TombotArt = false;
+bool x1RayBitArt = false;
 bool x3CapsuleArt = false;
 bool x1CapsuleArt = false;
 bool x2CapsuleArt = false;
@@ -33,6 +34,9 @@ try
         string Next() => ++index < args.Length ? args[index] : throw new ArgumentException("Missing option value.");
         switch (args[index])
         {
+            case "--x1-raybit-art":
+                x1RayBitArt = true;
+                break;
             case "--x1-tombot-art":
                 x1TombotArt = true;
                 break;
@@ -123,6 +127,14 @@ try
             default:
                 throw new ArgumentException($"Unknown option {args[index]}.");
         }
+    }
+    if (x1RayBitArt)
+    {
+        if (roms.Count != 1 || output == null || args.Length != 5)
+            throw new ArgumentException("Ray Bit art requires --x1-raybit-art, one --rom and --output directory.");
+        X1RayBitArtExporter.Export(RomImage.Load(roms[0]),output);
+        Console.WriteLine("Extracted native Ray Bit body and laser OAM, palette and animation scripts.");
+        return 0;
     }
     if (x1TombotArt)
     {
@@ -338,6 +350,7 @@ static void Help() => Console.WriteLine("""
       Inspects native queue calls without graphics extraction; default call depth 0. No inferred silence or AI translation.
       --sound-pool enemy-projectile selects the separate projectile table (IDs 00..32; default 01..32).
       The default enemy pool retains IDs 01..6A. Equal IDs across pools do not identify the same actor.
+    EnemyExtractor --rom <X1-USA.sfc> --x1-raybit-art --output <directory>
     EnemyExtractor --rom <X1-USA.sfc> --x1-tombot-art --output <directory>
     EnemyExtractor --rom <X1-USA.sfc> --x1-snow-shooter-art --output <directory>
       Extracts eleven Snow Shooter body/projectile frames and three animation selectors.

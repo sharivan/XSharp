@@ -1,4 +1,5 @@
-﻿using XSharp.Engine.Graphics;
+﻿using XSharp.Gameplay.X1;
+using XSharp.Engine.Graphics;
 using XSharp.Graphics;
 using XSharp.Math.Fixed;
 using XSharp.Math.Fixed.Geometry;
@@ -19,22 +20,22 @@ public class RayBit : Enemy, IFSMEntity<RayBitState>
     #region StaticFields
     public static readonly Color[] RAYBIT_PALETTE =
     [
-        Color.Transparent, // 0
-        Color.FromBgra(0xFF208050), // 1
-        Color.FromBgra(0xFF38A060), // 2
-        Color.FromBgra(0xFF70E070), // 3
-        Color.FromBgra(0xFF70E070), // 4
-        Color.FromBgra(0xFFB83060), // 5           
-        Color.FromBgra(0xFFE83858), // 6
-        Color.FromBgra(0xFF402010), // 7
-        Color.FromBgra(0xFFA86848), // 8
-        Color.FromBgra(0xFFE0A058), // 9
-        Color.FromBgra(0xFFF0D070), // A
-        Color.FromBgra(0xFFF8F8F8), // B
-        Color.FromBgra(0xFFB0C0E8), // C
-        Color.FromBgra(0xFF8890E8), // D
-        Color.FromBgra(0xFF7058C0), // E
-        Color.FromBgra(0xFF402028) // F
+        Color.Transparent,
+        Color.FromBgra(0xFF208050),
+        Color.FromBgra(0xFF38A060),
+        Color.FromBgra(0xFF70E070),
+        Color.FromBgra(0xFF982840),
+        Color.FromBgra(0xFFB83060),
+        Color.FromBgra(0xFFE83858),
+        Color.FromBgra(0xFF402010),
+        Color.FromBgra(0xFFA86848),
+        Color.FromBgra(0xFFE0A058),
+        Color.FromBgra(0xFFF0D070),
+        Color.FromBgra(0xFFF8F8F8),
+        Color.FromBgra(0xFFB0C0E8),
+        Color.FromBgra(0xFF8890E8),
+        Color.FromBgra(0xFF7058C0),
+        Color.FromBgra(0xFF402028)
     ];
 
     public static readonly FixedSingle HP = 4;
@@ -51,196 +52,84 @@ public class RayBit : Enemy, IFSMEntity<RayBitState>
     public static readonly FixedSingle SHOT_OFFSET_ORIGIN_Y = -21;
     #endregion
 
-    #region Precache
     [Precache]
     new internal static void Precache()
     {
-        var palette = Engine.PrecachePalette("rayBitPalette", RAYBIT_PALETTE);
-        var spriteSheet = Engine.CreateSpriteSheet("RayBit", true, true);
-
-        spriteSheet.CurrentTexture = Engine.CreateImageTextureFromEmbeddedResource("Sprites.Enemies.X1.RayBit.png");
-        spriteSheet.CurrentPalette = palette;
-
-        var sequence = spriteSheet.AddFrameSquence("Idle");
-        sequence.OriginOffset = -HITBOX.Origin - HITBOX.Mins;
-        sequence.Hitbox = HITBOX;
-        sequence.AddFrame(2, 10, 6, 4, 27, 31, 1, true);
-
-        sequence = spriteSheet.AddFrameSquence("PreJumping");
-        sequence.OriginOffset = -HITBOX.Origin - HITBOX.Mins;
-        sequence.Hitbox = HITBOX;
-        sequence.AddFrame(1, -1, 56, 10, 28, 20, 8);
-        sequence.AddFrame(3, 2, 104, 6, 31, 27, 1, true);
-
-        sequence = spriteSheet.AddFrameSquence("Jumping");
-        sequence.OriginOffset = -HITBOX.Origin - HITBOX.Mins;
-        sequence.Hitbox = HITBOX;
-        sequence.AddFrame(2, 4, 156, 0, 28, 39, 1, true);
-
-        sequence = spriteSheet.AddFrameSquence("Falling");
-        sequence.OriginOffset = -HITBOX.Origin - HITBOX.Mins;
-        sequence.Hitbox = HITBOX;
-        sequence.AddFrame(3, 2, 104, 6, 31, 27, 1, true);
-
-        sequence = spriteSheet.AddFrameSquence("Shooting");
-        sequence.OriginOffset = -HITBOX.Origin - HITBOX.Mins;
-        sequence.Hitbox = HITBOX;
-        sequence.AddFrame(1, -1, 56, 10, 28, 20, 8);
-        sequence.AddFrame(3, 2, 104, 6, 31, 27, 1);
-        sequence.AddFrame(-2, 3, 207, 4, 26, 32, 14);
-        sequence.AddFrame(-2, 3, 257, 4, 26, 32, 1, true);
-
-        spriteSheet.CurrentPalette = null;
-
-        sequence = spriteSheet.AddFrameSquence("Shot");
-        sequence.OriginOffset = Vector.NULL_VECTOR;
-        sequence.Hitbox = Box.EMPTY_BOX;
-        sequence.AddFrame(317, 36, 6, 6, 2);
-        sequence.AddFrame(315, 16, 10, 8, 2);
-        sequence.OriginOffset = -RayBitShot.HITBOX.Origin - RayBitShot.HITBOX.Mins;
-        sequence.Hitbox = RayBitShot.HITBOX;
-        sequence.AddFrame(0, -2, 363, 34, 14, 10, 3);
-        sequence.AddFrame(1, -1, 362, 14, 16, 12, 4);
-        sequence.AddFrame(0, -2, 363, 34, 14, 10, 2, true);
-        sequence.AddFrame(1, -1, 362, 14, 16, 12, 2);
-
-        spriteSheet.ReleaseCurrentTexture();
+        var palette=Engine.PrecachePalette("rayBitPalette",RAYBIT_PALETTE);
+        var sheet=Engine.CreateSpriteSheet("RayBit",true,true);
+        sheet.CurrentTexture=Engine.CreateImageTextureFromEmbeddedResource("Sprites.Enemies.X1.RayBit.png");
+        sheet.CurrentPalette=palette;
+        foreach(string name in new[]{"Idle","PreJumping","Jumping","Falling","Shooting","Shot"})
+        {
+            var seq=sheet.AddFrameSquence(name);seq.Hitbox=name=="Shot"?RayBitShot.HITBOX:HITBOX;
+            foreach(var frame in X1RayBitArtData.Frames)
+                seq.AddFrame(frame.OriginX,frame.OriginY,frame.Left,frame.Top,frame.Width,frame.Height);
+        }
+        Engine.PrecacheEntityAssets<RayBitShot>();Engine.PrecacheEntityAssets<SnesObjectPoolController>();
+        sheet.ReleaseCurrentTexture();
     }
-    #endregion
-
+    private long initializedFrame;
+    public X1RayBitControl OriginalControl { get; } = new();
     public RayBitState State
     {
-        get => GetState<RayBitState>();
-        set => SetState(value);
+        get=>GetState<RayBitState>();
+        set { if(value==RayBitState.SHOOTING)OriginalControl.StartShooting();SetState(value); }
     }
-
-    private int jumpCounter = 0;
-
-    public RayBit()
-    {
-    }
-
+    protected override bool AutomaticallyRetireOffscreen=>false;
     protected override void OnCreate()
     {
-        base.OnCreate();
-
-        PaletteName = "rayBitPalette";
-        SpriteSheetName = "RayBit";
-        DefaultDirection = Direction.LEFT;
-
-        SetAnimationNames("Idle", "PreJumping", "Jumping", "Falling", "Shooting");
-
-        SetupStateArray<RayBitState>();
-        RegisterState(RayBitState.IDLE, OnStartIdle, OnIdle, null, "Idle");
-        RegisterState(RayBitState.JUMPING, OnStartJumping, OnJumping, null, "PreJumping");
-        RegisterState(RayBitState.FALLING, "Falling");
-        RegisterState(RayBitState.SHOOTING, OnShooting, "Shooting");
+        base.OnCreate();DefaultDirection=Direction.LEFT;SpawnFacedToPlayer=false;
+        PaletteName="rayBitPalette";SpriteSheetName="RayBit";
+        SetAnimationNames("Idle","PreJumping","Jumping","Falling","Shooting");SetupStateArray<RayBitState>();
+        RegisterState(RayBitState.IDLE,OnOriginalThink,"Idle");
+        RegisterState(RayBitState.JUMPING,OnOriginalThink,"Jumping");
+        RegisterState(RayBitState.FALLING,OnOriginalThink,"Falling");
+        RegisterState(RayBitState.SHOOTING,OnOriginalThink,"Shooting");
     }
-
-    protected override Box GetHitbox()
+    private void OnOriginalThink(EntityState state,long frameCounter)
     {
-        return HITBOX;
+        if(Engine.FrameCounter!=initializedFrame)OriginalControl.Advance(Engine.Player?.Origin??Origin,
+            p=>(byte)(Engine.World.ForegroundLayout.GetMapFrom(new Vector(p.X,p.Y)+Consts.WORLD_OFFSET)?.CollisionData??0),
+            ()=>Engine.RNG.NextAccumulatorValue(),Emit);
+        OriginalControl.UpdateViewport(Engine.Camera.Left.Floor(),Engine.Camera.Top.Floor(),Engine.Camera.Width.Floor(),Engine.Camera.Height.Floor(),KillOnOffscreen);
+        Sync();if(!OriginalControl.Alive)RetireForProximity();
     }
-
-    protected override Box GetCollisionBox()
+    private void Sync()
     {
-        return COLLISION_BOX;
+        Origin=OriginalControl.Origin;Velocity=OriginalControl.Velocity;Direction=OriginalControl.Right?Direction.RIGHT:Direction.LEFT;
+        SetState(OriginalControl.Phase==6?RayBitState.SHOOTING:OriginalControl.Phase==4?
+            OriginalControl.Upward<0?RayBitState.FALLING:RayBitState.JUMPING:RayBitState.IDLE);
+        string name=State switch { RayBitState.SHOOTING=>"Shooting",RayBitState.JUMPING=>"Jumping",RayBitState.FALLING=>"Falling",_=>"Idle" };
+        SetCurrentAnimationByName(name,OriginalControl.Animation.Frame);Animating=false;Visible=OriginalControl.Visible;
     }
-
-    protected override FixedSingle GetCollisionBoxLegsHeight()
+    private void Emit(X1RayBitEmission emission)
     {
-        return COLLISION_BOX_LEGS_HEIGHT;
+        if(Engine.Entities.Count>=Consts.MAX_ENTITIES)return;
+        var pool=Engine.UseOriginalObjectSlots?SnesObjectPoolController.GetOrCreate(Engine,0x1428,64,8).Pool:null;
+        if(pool is {HasFree:false} || Engine.Entities.Count>=Consts.MAX_ENTITIES)return;
+        RayBitShot shot=Engine.Entities.Create<RayBitShot>(new{Shooter=this,Origin=emission.Origin,Direction=emission.Right?Direction.RIGHT:Direction.LEFT,Layer});
+        if(pool!=null)
+        {
+            if(!pool.TryAllocate(shot.Index,out var slot))throw new System.InvalidOperationException("Ray Bit projectile allocation changed.");
+            shot.NativeSlot=slot;
+        }
+        shot.Spawn();
     }
-
+    protected override Box GetHitbox()=>HITBOX;
+    protected override Box GetCollisionBox()=>COLLISION_BOX;
+    protected override FixedSingle GetCollisionBoxLegsHeight()=>COLLISION_BOX_LEGS_HEIGHT;
+    public override FixedSingle GetGravity()=>FixedSingle.FromSubpixels(OriginalControl.Gravity);
+    protected override void DoPhysics() { }
     protected override void OnSpawn()
     {
-        base.OnSpawn();
-
-        jumpCounter = 0;
-        Direction = DefaultDirection;
-        Health = HP;
-        ContactDamage = CONTACT_DAMAGE;
-
-        State = RayBitState.IDLE;
+        base.OnSpawn();Health=HP;ContactDamage=CONTACT_DAMAGE;
+        CheckCollisionWithWorld=CheckCollisionWithSolidSprites=false;SetState(RayBitState.IDLE);Animating=false;
     }
-
-    protected override void OnLanded()
+    protected override void OnPostSpawn()
     {
-        base.OnLanded();
-
-        if (State is RayBitState.JUMPING or RayBitState.FALLING)
-            State = RayBitState.IDLE;
-    }
-
-    private RayBitState RandomNonIdleState()
-    {
-        var random = Engine.RNG.NextValue(16);
-        return random % 2 == 0 ? RayBitState.JUMPING : RayBitState.SHOOTING;
-    }
-
-    private void OnStartIdle(EntityState state, EntityState lastState)
-    {
-        Velocity = Vector.NULL_VECTOR;
-    }
-
-    private void OnIdle(EntityState state, long frameCounter)
-    {
-        if (frameCounter == 14)
-        {
-            if (jumpCounter >= 3)
-                Direction = Direction.Oposite();
-        }
-        else if (frameCounter == 38)
-            State = jumpCounter < 3 ? RayBitState.JUMPING : RandomNonIdleState();
-    }
-
-    private void OnStartJumping(EntityState state, EntityState lastState)
-    {
-        Velocity = Vector.NULL_VECTOR;
-        jumpCounter++;
-    }
-
-    private void OnJumping(EntityState state, long frameCounter)
-    {
-        if (frameCounter < 16)
-        {
-            Velocity = Vector.NULL_VECTOR;
-        }
-        else if (frameCounter == 16)
-        {
-            SetCurrentAnimationByName("Jumping");
-            Velocity = (Direction == Direction.LEFT ? -JUMPING_SPEED_X : JUMPING_SPEED_X, JUMPING_SPEED_Y);
-        }
-    }
-
-    private void OnShooting(EntityState state, long frameCounter)
-    {
-        Velocity = Vector.NULL_VECTOR;
-
-        if (frameCounter == 12)
-            Shoot();
-        else if (frameCounter == 32)
-            State = RayBitState.IDLE;
-    }
-
-    protected override void OnThink()
-    {
-        base.OnThink();
-
-        if (State != RayBitState.FALLING && Velocity.Y >= 0.5)
-            State = RayBitState.FALLING;
-    }
-
-    private EntityReference<RayBitShot> Shoot()
-    {
-        RayBitShot shoot = Engine.Entities.Create<RayBitShot>(new
-        {
-            Shooter = this,
-            Origin = Origin + (Direction == Direction.LEFT ? -SHOT_OFFSET_ORIGIN_X : SHOT_OFFSET_ORIGIN_X, SHOT_OFFSET_ORIGIN_Y),
-            Direction
-        });
-
-        shoot.Spawn();
-        return shoot;
+        base.OnPostSpawn();initializedFrame=Engine.FrameCounter;
+        OriginalControl.Initialize(Origin,Engine.Player?.Origin??Origin);
+        OriginalControl.UpdateViewport(Engine.Camera.Left.Floor(),Engine.Camera.Top.Floor(),Engine.Camera.Width.Floor(),Engine.Camera.Height.Floor(),false);
+        Sync();
     }
 }

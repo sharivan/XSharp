@@ -540,7 +540,7 @@
       "receipt": "docs/development/editor-native-preview-validation.json",
       "receiptSha256": "AA2F2CD940B593EBE97D01D7254E9CDF23C49AF4D131C7B55995D33FBCF508C3",
       "testSource": "tools/tests/test_editor_native_previews.py",
-      "testSourceSha256": "2CA0F40888EEB2102AFDF340E20EF63CFDDCC86061C4A9E0632EE0BC9A5851FF",
+      "testSourceSha256": "B95BF5083D035DB5C211F99EAE74131A936A1412E387AED81481E17AC361862E",
       "methods": [
         "test_snow_shooter_preview_uses_the_native_idle_crop_and_origin",
         "test_snowball_preview_uses_the_native_small_crop_and_origin",
@@ -669,7 +669,7 @@
       "receipt": "docs/enemies/native/tombot-controller-validation.json",
       "receiptSha256": "187FDB699F7D83A27B9E8A14C0047CC22E2C8CD22C9BDD778C2D49AC59550DC4",
       "testSource": "tools/tests/test_editor_native_previews.py",
-      "testSourceSha256": "2CA0F40888EEB2102AFDF340E20EF63CFDDCC86061C4A9E0632EE0BC9A5851FF",
+      "testSourceSha256": "B95BF5083D035DB5C211F99EAE74131A936A1412E387AED81481E17AC361862E",
       "methods": [
         "test_tombot_preview_uses_the_native_initial_frame_and_origin"
       ],
@@ -702,6 +702,97 @@
       "coverageReview": "mapped-partial",
       "assertionsReviewed": "Child-host assertions invoked by IglooProductionTests: force full turn, compare displayed/native images, verify effect creation, compare100 resumed state/RNG samples and stable sound precache count.",
       "notEstablished": "No complete original-game replay/PPU/acoustic equivalence or complete native slot/lag admission."
+    },
+    {
+      "id": "x1-raybit-shared",
+      "receipt": "docs/enemies/native/raybit-controller-validation.json",
+      "receiptSha256": "ED3541432CDB6D9EA4E3DA5862BDC989149E4BF9FD010B2E44BCC00D288F5DBB",
+      "testSource": "XSharp.Tests/X1RayBitControlTests.cs",
+      "testSourceSha256": "3AAD57A9DEABFB99085BB1CB33AD94A4FD840FB66D0A409B535EEE29C89FD6D5",
+      "methods": [
+        "FirstJumpIsMarkerDrivenAndDoesNotDrawRandomness",
+        "LandingUsesNativeTerrainAndOnlySamplesChoiceAtTheThirtyUpdateBoundary",
+        "RandomJumpChoicesEventuallyForceShootingAndPatrolReversesAtHomeLimit",
+        "PatrolUsesUnsignedWordOrderingRatherThanSignedShortestDistance",
+        "ShootingUsesTheAnimationMarkerAndEmitsOnlyOnceAtTheUnshiftedBodyOrigin",
+        "MuzzleArmsAtElevenBeforeAnyMotionThenExpiresBeforeMoveSixtyFour",
+        "MuzzleOutsideTheViewportSurvivesUntilActiveAndRetirementUsesStoredOrigin",
+        "SaveResumeRetainsTerrainAnimationAndChoiceClocksAndLaserArming"
+      ],
+      "coverageReview": "mapped-partial",
+      "assertionsReviewed": "Native first movement, original terrain landing, timer/mask03 choice and cap, unsigned patrol, shot event/offset/lifetime/culling and serialization",
+      "notEstablished": "Complete original movie/PPU/acoustic parity and whole native pool/task/lag/contact scheduling remain open."
+    },
+    {
+      "id": "x1-raybit-adapter",
+      "receipt": "docs/enemies/native/raybit-controller-validation.json",
+      "receiptSha256": "ED3541432CDB6D9EA4E3DA5862BDC989149E4BF9FD010B2E44BCC00D288F5DBB",
+      "testSource": "XSharp.Tests/RayBitNativeTests.cs",
+      "testSourceSha256": "F0CE5D6E2B322CF74AF8A4D2DCF206658E0445526E4E98926F5F23A18B2E0833",
+      "methods": [
+        "RayBitWaitsForTheNativePrejumpMarkerBeforeItsFirstMove",
+        "RayBitLaserUsesItsOwnFramesAndArmsOnceAtTheNativeOffset",
+        "RayBitFullProjectilePoolSkipsEmissionWithoutRepeatingOrConsumingRng",
+        "RayBitRespawnReinitializesAtItsRestoredPlacementAndAllBodyStatesHaveImages",
+        "RayBitRecycledProjectileSlotsRetainFractionsBeforeNativeMuzzleInitialization"
+      ],
+      "coverageReview": "mapped-partial",
+      "assertionsReviewed": "Failed-before initial movement, both laser directions, delayed contact/cue, drawable states, native palette, pool exhaustion/reuse and respawn placement",
+      "notEstablished": "Complete original movie/PPU/acoustic parity and whole native pool/task/lag/contact scheduling remain open."
+    },
+    {
+      "id": "x1-raybit-art",
+      "receipt": "docs/enemies/native/raybit-controller-validation.json",
+      "receiptSha256": "ED3541432CDB6D9EA4E3DA5862BDC989149E4BF9FD010B2E44BCC00D288F5DBB",
+      "testSource": "EnemyExtractor.Tests/RayBitArtTests.cs",
+      "testSourceSha256": "8DA73A3A1B4933E5FE6C5E9A01BA3A448280394AD2614D6B2391AAC3983D821D",
+      "methods": [
+        "AllTwelveNativeFramesAndSixScriptsExportDeterministically",
+        "RegenerationMatchesTheCheckedInRuntimeAtlasFramesAndMetadata",
+        "AnUnsupportedRevisionIsRejectedBeforeWritingArt"
+      ],
+      "coverageReview": "mapped-partial",
+      "assertionsReviewed": "All12 body/laser OAM frames, six scripts, exact regeneration and revision rejection",
+      "notEstablished": "Complete original movie/PPU/acoustic parity and whole native pool/task/lag/contact scheduling remain open."
+    },
+    {
+      "id": "x1-raybit-production",
+      "receipt": "docs/enemies/native/raybit-controller-validation.json",
+      "receiptSha256": "ED3541432CDB6D9EA4E3DA5862BDC989149E4BF9FD010B2E44BCC00D288F5DBB",
+      "testSource": "XSharp.Render.Tests/RayBitProductionTests.cs",
+      "testSourceSha256": "C26EE46E83BE2DA4978DE95A9AAB9D6D2837B4751B5F9503480C28742A9FDE46",
+      "methods": [
+        "RayBitFiresNativeProjectilesAndRetainsThemAcrossSaveResume"
+      ],
+      "coverageReview": "mapped-partial",
+      "assertionsReviewed": "Muted complete host with both slot modes, own16-pixel shot, one cue, prepared sounds and40 resumed updates",
+      "notEstablished": "Complete original movie/PPU/acoustic parity and whole native pool/task/lag/contact scheduling remain open."
+    },
+    {
+      "id": "x1-raybit-production-observer",
+      "receipt": "docs/enemies/native/raybit-controller-validation.json",
+      "receiptSha256": "ED3541432CDB6D9EA4E3DA5862BDC989149E4BF9FD010B2E44BCC00D288F5DBB",
+      "testSource": "tests/XSharp.LevelSmoke/RayBitSmoke.cs",
+      "testSourceSha256": "2DFC48EABB041A70BFC4510CB7208686F2BE24E9D8E899846CEDFA1E67006E21",
+      "methods": [
+        "Run"
+      ],
+      "coverageReview": "mapped-partial",
+      "assertionsReviewed": "Actual child-host assertions for cue/position/shape/pool, saved body/projectile/slot/RNG trajectory and sound precache count",
+      "notEstablished": "Complete original movie/PPU/acoustic parity and whole native pool/task/lag/contact scheduling remain open."
+    },
+    {
+      "id": "x1-raybit-editor",
+      "receipt": "docs/enemies/native/raybit-controller-validation.json",
+      "receiptSha256": "ED3541432CDB6D9EA4E3DA5862BDC989149E4BF9FD010B2E44BCC00D288F5DBB",
+      "testSource": "tools/tests/test_editor_native_previews.py",
+      "testSourceSha256": "B95BF5083D035DB5C211F99EAE74131A936A1412E387AED81481E17AC361862E",
+      "methods": [
+        "test_raybit_preview_uses_the_native_idle_frame"
+      ],
+      "coverageReview": "mapped-partial",
+      "assertionsReviewed": "Initial native selector5 crop/origin and ROM-free preview regeneration",
+      "notEstablished": "Complete original movie/PPU/acoustic parity and whole native pool/task/lag/contact scheduling remain open."
     }
   ],
   "hashing": "SHA256 of UTF-8 text without BOM and with normalized LF line endings"

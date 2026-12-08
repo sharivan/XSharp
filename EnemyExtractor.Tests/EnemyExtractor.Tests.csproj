@@ -7,6 +7,9 @@
     <Nullable>enable</Nullable>
   </PropertyGroup>
   <ItemGroup>
+    <None Include="../XSharp/Assets/Sprites/Enemies/X1/RayBit.png" Link="Fixtures/RayBit/RayBit.png" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../XSharpShared/Engine/Enemies/X1/X1RayBitArtData.g.cs" Link="Fixtures/RayBit/X1RayBitArtData.g.cs" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../docs/enemies/native/raybit-art.json" Link="Fixtures/RayBit/RayBit.art.json" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../XSharp/Assets/Sprites/Enemies/X1/TombotDust.png" Link="Fixtures/Tombot/TombotDust.png" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../XSharpShared/Engine/Enemies/X1/X1TombotDustArtData.g.cs" Link="Fixtures/Tombot/X1TombotDustArtData.g.cs" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../docs/enemies/native/tombot-dust-art.json" Link="Fixtures/Tombot/TombotDust.art.json" CopyToOutputDirectory="PreserveNewest" />

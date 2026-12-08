@@ -40,6 +40,7 @@ internal static class Program
                 PrepareAmenhopper = args.Contains("--amenhopper-splash") || args.Contains("--amenhopper-body"),
                 PrepareFlamer = args.Contains("--flamer"),
                 PrepareIgloo = args.Contains("--igloo"),
+                PrepareRayBit = args.Contains("--raybit"),
                 PrepareSnowball = args.Contains("--snowball"),
                 PrepareSnowShooter = args.Contains("--snow-shooter"),
                 PrepareScripts = args.Contains("--scripting"),
@@ -193,6 +194,7 @@ internal static class Program
                 BaseEngine.RunSingleFrame();
             if (!engine.Player.Alive)
                 throw new InvalidOperationException("The player did not survive normal level startup.");
+            if (args.Contains("--raybit")) return RayBitSmoke.Run(engine);
             if (args.Contains("--igloo")) return IglooSmoke.Run(engine);
             if (args.Contains("--snowball")) return SnowballSmoke.Run(engine);
             if (args.Contains("--snow-shooter")) return SnowShooterSmoke.Run(engine);
@@ -1594,6 +1596,7 @@ internal static class Program
         {
             get; init;
         }
+        public bool PrepareRayBit { get; init; }
         public bool PrepareIgloo { get; init; }
         public bool PrepareSnowball { get; init; }
         public bool PrepareSnowShooter { get; init; }
@@ -1681,6 +1684,7 @@ internal static class Program
                 engine.PrecacheEntityAssets<XSharp.Enemies.X1.Amenhopper>();
             if (PrepareFlamer)
                 engine.PrecacheEntityAssets<XSharp.Enemies.X1.Flamer>();
+            if (PrepareRayBit)engine.PrecacheEntityAssets<XSharp.Engine.Entities.Enemies.RayBit.RayBit>();
             if (PrepareIgloo)engine.PrecacheEntityAssets<XSharp.Engine.Entities.Enemies.Igloo>();
             if (PrepareSnowShooter)engine.PrecacheEntityAssets<XSharp.Engine.Entities.Enemies.SnowShooter.SnowShooter>();
             if (PrepareSnowball)

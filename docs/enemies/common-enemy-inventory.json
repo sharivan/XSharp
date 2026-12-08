@@ -292,7 +292,8 @@
       "Actor": "XSharp.Engine.Entities.Enemies.RayBit.RayBit, XSharp",
       "EventId": 81,
       "Status": "existing implementation retained",
-      "Implementation": "legacy core content"
+      "Implementation": "legacy core content",
+      "ControllerReview": "Source-derived Shared body, enemy-projectile22 and regenerated native art: docs/enemies/native/raybit-controller.md. Native occupancy/lag, OAM priority and contact scheduling remain precision work."
     },
     {
       "Game": "X1",
