@@ -1,0 +1,98 @@
+{
+  "schema": 1,
+  "romSha1": "449A00631208FBCC8D58209E66D0D488674B7FB1",
+  "actor": "Jamminger",
+  "entry": "83DD67",
+  "source": [
+    {
+      "address": "83DD67",
+      "bytes": "A5 33 04 11 A6 01 FC A5 DD 22 EA 8E 84 64 35 22 03 9B 84 F0 02 E6 35 22 43 9B 84 F0 14 10 0E 22 AB A4 84 A9 01 22 7F A3 84 5C 87 83 82 A9 0E 14 11 22 6E 80 82 B0 F2 20 5E DF 5C B4 80 82 B3 DD DF DD 5C DE A6 DE D6 DE F3 DE 17 DF 22 7D 82 82 A5 11 29 0E 85 33 A9 02 85 27 A9 01 85 26 A9 04 85 12 64 34 A9 00 22 07 8F 84 C2 20 A9 C2 D0 85 20 A5 05 85 37 E2 20 60 22 7C A0 84 0A 0A AA 20 35 DF 22 0A 82 82 C2 20 AD AD 0B 38 E5 05 B0 04 49 FF FF 1A C9 40 00 B0 59 AD B0 0B 38 E5 08 B0 04 49 FF FF 1A C9 40 00 B0 48 E2 20 22 7C A0 84 8D 00 00 0A 0A AA C2 20 BD 37 EE 4A 4A 4A 4A 89 80 00 F0 04 49 FF FF 1A A8 84 1F BD 39 EE 4A 4A 4A 4A 89 80 00 F0 04 49 FF FF 1A A8 84 1E 20 35 DF AD 00 00 4A 4A 29 06 85 36 A9 04 85 01 A9 20 85 34 E2 30 60 A6 36 7C 61 DE 69 DE 6F DE 75 DE 7B DE 22 74 81 82 80 10 22 B2 81 82 80 0A 22 CF 81 82 80 04 22 95 81 82 C6 34 D0 08 A9 06 85 01 A9 1E 85 34 A5 35 F0 16 A9 01 22 07 8F 84 A9 04 85 1D 64 1C A9 0C 85 34 A9 0A 85 01 64 02 60 C6 34 D0 2B A9 08 85 01 22 7C A0 84 0A 0A AA C2 20 BD 37 EE 4A 89 00 40 F0 03 09 00 80 85 1A BD 39 EE 4A 89 00 40 F0 03 09 00 80 85 1C E2 20 60 22 0A 82 82 A5 35 F0 14 A9 01 22 07 8F 84 A9 04 85 1D 64 1C A9 0C 85 34 A9 0A 85 01 60 A5 02 D0 0F 22 5D 82 82 C6 34 D0 06 E6 02 A9 3C 85 34 60 C6 34 D0 0C A9 00 22 07 8F 84 A9 02 85 01 64 02 60 A5 02 D0 11 A9 00 22 07 8F 84 C2 20 A9 00 03 85 1C E2 20 E6 02 22 EA 8E 84 22 5D 82 82 60 C2 20 BD 37 EE 4A 89 00 40 F0 03 09 00 80 18 7D 37 EE 85 1A BD 39 EE 4A 89 00 40 F0 03 09 00 80 18 7D 39 EE 85 1C E2 20 60 A5 01 C9 0C F0 1A C2 20 A5 05 38 E5 37 B0 04 49 FF FF 1A C9 A0 00 E2 20 90 06 A9 0C 85 01 64 02 60",
+      "sha256": "7BAFC5557D9CBD54EDBEE0BCE128AB995DFE830C6BA205E324A6318AE5EFE61E",
+      "interpretation": "Body36 states,32-update quadrant deceleration,30 wait,12/60 contact reaction and160 horizontal escape."
+    },
+    {
+      "address": "848EEA",
+      "bytes": "08 8B E2 30 C6 13 D0 5D A9 AF 48 AB C2 21 A5 14 69 03 00 A4 0F 10 37 85 14 72 14 80 31",
+      "sha256": "31656331B4617CC375406319DE0E50AE330C952B1B582D07C823A86C8465331F",
+      "interpretation": "Common animation advance invoked after every state and an additional time by leaving."
+    },
+    {
+      "address": "84A07C",
+      "bytes": "08 C2 20 A5 05 8D 00 00 A5 08 8D 02 00 AD AD 0B 8D 04 00 AD B0 0B 8D 06 00 80 03 08 C2 20 E2 10 0B A9 00 00 5B A2 00 A5 04 38 E5 00 85 08 10 0C 49 FF FF 1A 85 08 8A 18 69 20 00 AA A5 02 38 E5 06 85 0A 10 0C 49 FF FF 1A 85 0A 8A 18 69 10 00 AA A5 0A C5 08 B0 0E 48 A5 08 85 0A 68 85 08 8A 18 69 08 00 AA A5 08 0A 0A 0A 85 08 A5 0A 0A 85 0C A0 04 A5 0A C5 08 B0 0B A5 0A 18 65 0C 85 0A E8 88 D0 EF 2B E2 20 BD 5A BB 28 6B",
+      "sha256": "A3CBFB4622DC442735FC25200FE806DADAFDC3C7FABF9CC7C83E9742133262F7",
+      "interpretation": "Integer32-sector player aim wrapper and selector; data bank86."
+    },
+    {
+      "address": "828174",
+      "bytes": "08 C2 20 38 A5 1E 29 FF 00 E5 1C 49 FF FF 1A 85 1C 38 A5 1F 29 FF 00 E5 1A 49 FF FF 1A 85 1A 80 76 08 C2 20 38 A5 1E 29 FF 00 E5 1C 49 FF FF 1A 85 1C 18 A5 1F 29 FF 00 65 1A 85 1A 80 59 08 C2 20 18 A5 1E 29 FF 00 65 1C 85 1C 38 A5 1F 29 FF 00 E5 1A 49 FF FF 1A 85 1A 80 3C 08 C2 20 18 A5 1E 29 FF 00 65 1C 85 1C 18 A5 1F 29 FF 00 65 1A 85 1A 80 23 08 C2 20 38 A5 1E 29 FF 00 E5 1C 49 FF FF 1A 85 1C 80 10 08 C2 20 18 A5 1E 29 FF 00 65 1C 85 1C 80 01 08 C2 21 A5 04 65 1A 85 04 E2 20 A9 00 24 1B 10 01 3A 65 06 85 06 C2 20 38 A5 07 E5 1C 85 07 E2 20 9C 00 00 24 1D 10 03 CE 00 00 A5 09 ED 00 00 85 09 28 6B",
+      "sha256": "27D6A5CF0D96C4BFBBB448852E74BC0452F2E56859CEE3E68CF6B37CAD1AA61F",
+      "interpretation": "Quadrant acceleration and signed8.8 movement helpers; vertical velocity is stored upward."
+    },
+    {
+      "address": "82825D",
+      "bytes": "08 C2 20 A5 07 38 E5 1C 85 07 E2 20 24 1D 30 08 A5 09 E9 00 85 09 28 6B A5 09 E9 FF 85 09 28 6B",
+      "sha256": "E6858B13A7D4C5B5FA10FB4CC82DD4B240A9D76A2C3A7FC7B5DEDC69645A0146",
+      "interpretation": "Vertical-only motion preserves stored horizontal velocity."
+    },
+    {
+      "address": "86EFD7",
+      "bytes": "01 02 04 04 20 04 02 03 02 04 01 01 02 02 02 04 03 00 04 01 04 06 06 08 04 05 0A 7F 10 01",
+      "sha256": "FEBFFC196546713E6C6F289E6D2843802811331CC77B9001D862574742BC9BC1",
+      "interpretation": "Standard receiver3, thirty incoming weapon columns."
+    },
+    {
+      "address": "86D0C2",
+      "bytes": "01 04 0B 09 00",
+      "sha256": "D56309EF99C0D8678F78F35F323AA47B5C65DAF33C0F089DCD12DE8B6891D8C8",
+      "interpretation": "Combat descriptor(1,4,11,9),receiver row3."
+    },
+    {
+      "address": "86BB5A",
+      "bytes": "00 01 02 03 04 00 00 00 08 07 06 05 04 00 00 00 10 0F 0E 0D 0C 00 00 00 08 09 0A 0B 0C 00 00 00 00 1F 1E 1D 1C 00 00 00 18 19 1A 1B 1C 00 00 00 10 11 12 13 14 00 00 00 18 17 16 15 14 00 00 00",
+      "sha256": "F638D4CF27A30ADB194614BE6ECB799E446467D33D18F2D97D8C02AE7E2DFD2F",
+      "interpretation": "Aim octant lookup."
+    },
+    {
+      "address": "86EE37",
+      "bytes": "00 00 00 02 7C 00 F0 01 E4 00 C9 01 33 01 99 01 69 01 69 01 99 01 33 01 C9 01 E4 00 F0 01 7C 00 00 02 00 00 F0 01 84 FF C9 01 1C FF 99 01 CD FE 69 01 97 FE 33 01 67 FE E4 00 37 FE 7C 00 10 FE 00 00 00 FE 84 FF 10 FE 1C FF 37 FE CD FE 67 FE 97 FE 97 FE 67 FE CD FE 37 FE 1C FF 10 FE 84 FF 00 FE 00 00 10 FE 7C 00 37 FE E4 00 67 FE 33 01 97 FE 69 01 CD FE 99 01 1C FF C9 01 84 FF F0 01",
+      "sha256": "FC1F9F572DBDDE7BF520DDB365DB2D42F08F80C12DAFE50ED94762043DEBAFF7",
+      "interpretation": "32 signed8.8 direction vectors."
+    },
+    {
+      "address": "AFCA9C",
+      "bytes": "04 00 15 00 01 00 00 01 00 01 01 00 02 01 00 03 01 80 04 F1 FF 02 00 05 02 00 06 02 00 07 02 00 08 02 80 09 F1 FF",
+      "sha256": "DD342506847CB5288C4E4C68E6091862EF6DFD408AB77A7CCB2700F7F1967BBB",
+      "interpretation": "Two original animation selectors and ten image indices."
+    }
+  ],
+  "octants": "00010203040000000807060504000000100F0E0D0C00000008090A0B0C000000001F1E1D1C00000018191A1B1C00000010111213140000001817161514000000",
+  "speeds": "000000027C00F001E400C901330199016901690199013301C901E400F0017C0000020000F00184FFC9011CFF9901CDFE690197FE330167FEE40037FE7C0010FE000000FE84FF10FE1CFF37FECDFE67FE97FE97FE67FECDFE37FE1CFF10FE84FF00FE000010FE7C0037FEE40067FE330197FE6901CDFE99011CFFC90184FFF001",
+  "script": "04001500010000010001010002010003018004F1FF020005020006020007020008028009F1FF",
+  "behavior": {
+    "health": 2,
+    "contactDamage": 1,
+    "resistanceRow": 3,
+    "fastMultiplier": "v + arithmetic(v >>1)",
+    "nearDistance": 64,
+    "deceleration": 32,
+    "wait": 30,
+    "slowMultiplier": "arithmetic(v >>1)",
+    "laughEscape": 12,
+    "laughWait": 60,
+    "homeDistance": 160,
+    "contact": "Only deceleration and slow pursuit react to successful contact recorded after the previous state dispatch. Initial pursuit and waiting ignore this latch.",
+    "movement": "Table aim is recalculated each initial pursuit update; near test follows motion. Deceleration subtracts unsigned byte magnitudes in four quadrants. Laughter/escape only apply Y, retaining VX. Leaving advances animation twice.",
+    "initialization": "Root animation advances once after selector0 initialization; subtype is not interpreted by this body routine."
+  },
+  "art": {
+    "graphics": 88,
+    "assembly": 89,
+    "palette": 276,
+    "frames": 10,
+    "selectors": 2
+  },
+  "limits": [
+    "No new original-game movie/PPU capture.",
+    "Complete original slot occupancy, contact ordering, lag and inherited scratch attributes remain precision work."
+  ]
+}

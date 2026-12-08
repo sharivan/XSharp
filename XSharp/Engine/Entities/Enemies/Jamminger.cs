@@ -1,4 +1,5 @@
-using XSharp.Engine.Graphics;
+﻿using XSharp.Engine.Graphics;
+using XSharp.Gameplay.X1;
 using XSharp.Graphics;
 using XSharp.Math.Fixed;
 using XSharp.Math.Fixed.Geometry;
@@ -68,211 +69,101 @@ public class Jamminger : Enemy, IFSMEntity<JammingerState, JammingerSubState>
         spriteSheet.CurrentTexture = Engine.CreateImageTextureFromEmbeddedResource("Sprites.Enemies.X1.Jamminger.png");
         spriteSheet.CurrentPalette = palette;
 
-        var sequence = spriteSheet.AddFrameSquence("Idle");
-        sequence.OriginOffset = -HITBOX.Origin - HITBOX.Mins;
-        sequence.Hitbox = HITBOX;
-        sequence.AddFrame(5, 11, 7, 5, 31, 32, 1, true);
-        sequence.AddFrame(4, 11, 108, 5, 29, 32, 1);
-        sequence.AddFrame(4, 11, 58, 5, 29, 32, 1);
-        sequence.AddFrame(4, 11, 158, 5, 29, 32, 1);
-        sequence.AddFrame(4, 11, 208, 5, 29, 32, 1);
-
-        sequence = spriteSheet.AddFrameSquence("Laughing1");
-        sequence.OriginOffset = -HITBOX.Origin - HITBOX.Mins;
-        sequence.Hitbox = HITBOX;
-        sequence.AddFrame(5, 11, 7, 48, 31, 32, 1, true);
-        sequence.AddFrame(4, 11, 108, 48, 29, 32, 1);
-        sequence.AddFrame(4, 11, 58, 48, 29, 32, 1);
-        sequence.AddFrame(4, 11, 158, 48, 29, 32, 1);
-        sequence.AddFrame(4, 11, 208, 48, 29, 32, 1);
-
-        sequence = spriteSheet.AddFrameSquence("Laughing2");
-        sequence.OriginOffset = -HITBOX.Origin - HITBOX.Mins;
-        sequence.Hitbox = HITBOX;
-        sequence.AddFrame(5, 11, 7, 92, 31, 32, 1, true);
-        sequence.AddFrame(4, 11, 108, 92, 29, 32, 1);
-        sequence.AddFrame(4, 11, 58, 92, 29, 32, 1);
-        sequence.AddFrame(4, 11, 158, 92, 29, 32, 1);
-        sequence.AddFrame(4, 11, 208, 92, 29, 32, 1);
+        foreach (string name in new[] { "Idle", "Laughing1", "Laughing2" })
+        {
+            var sequence = spriteSheet.AddFrameSquence(name);
+            sequence.Hitbox = HITBOX;
+            foreach (var frame in X1JammingerArtData.Frames)
+                sequence.AddFrame(frame.OriginX, frame.OriginY, frame.Left, frame.Top, frame.Width, frame.Height);
+        }
 
         spriteSheet.ReleaseCurrentTexture();
     }
     #endregion
 
-    private Vector playerOrigin;
-    private Vector chasingDirection;
-    private FixedSingle lastDistance;
-
-    public JammingerState State
-    {
-        get => GetState<JammingerState>();
-        set => SetState(value);
-    }
-
-    public JammingerSubState SubState
-    {
-        get => GetSubState<JammingerSubState>();
-        set => SetSubState(value);
-    }
-
-    public Jamminger()
-    {
-    }
+    private long initializedFrame;
+    private bool pendingContact;
+    public X1JammingerControl OriginalControl { get; } = new();
+    public JammingerState State { get => GetState<JammingerState>(); set => SetState(value); }
+    public JammingerSubState SubState { get => GetSubState<JammingerSubState>(); set => SetSubState(value); }
+    protected override bool AutomaticallyRetireOffscreen => false;
+    protected override bool UseX1StandardBusterDamage => true;
+    protected override FixedSingle LegacyContactDamage => CONTACT_DAMAGE;
 
     protected override void OnCreate()
     {
         base.OnCreate();
-
         SpawnFacedToPlayer = false;
-
-        PaletteName = "jammingerPalette";
-        SpriteSheetName = "Jamminger";
-
+        PaletteName = "jammingerPalette"; SpriteSheetName = "Jamminger";
         SetAnimationNames("Idle", "Laughing1", "Laughing2");
-
         SetupStateArray<JammingerState>();
-        var state = (SpriteState) RegisterState<JammingerState, JammingerSubState>(JammingerState.CHASING, OnStartChasing, OnChasing, null);
-        state.RegisterSubState(JammingerSubState.IDLE, "Idle");
-        state.RegisterSubState(JammingerSubState.LAUGHING1, "Laughing1");
-        state.RegisterSubState(JammingerSubState.LAUGHING2, "Laughing2");
-
-        state = (SpriteState) RegisterState<JammingerState, JammingerSubState>(JammingerState.LAUGHING, OnLaughing);
-        state.RegisterSubState(JammingerSubState.IDLE, "Idle");
-        state.RegisterSubState(JammingerSubState.LAUGHING1, "Laughing1");
-        state.RegisterSubState(JammingerSubState.LAUGHING2, "Laughing2");
-
-        state = (SpriteState) RegisterState<JammingerState, JammingerSubState>(JammingerState.SMOOTH_CHASING, OnSmoothChasing);
-        state.RegisterSubState(JammingerSubState.IDLE, "Idle");
-        state.RegisterSubState(JammingerSubState.LAUGHING1, "Laughing1");
-        state.RegisterSubState(JammingerSubState.LAUGHING2, "Laughing2");
-
-        state = (SpriteState) RegisterState<JammingerState, JammingerSubState>(JammingerState.LEAVING, OnStartLeaving);
-        state.RegisterSubState(JammingerSubState.IDLE, "Idle");
-        state.RegisterSubState(JammingerSubState.LAUGHING1, "Laughing1");
-        state.RegisterSubState(JammingerSubState.LAUGHING2, "Laughing2");
-    }
-
-    private void OnStartChasing(EntityState state, EntityState lastState)
-    {
-        var player = Engine.Player;
-        if (player == null)
+        foreach (JammingerState id in System.Enum.GetValues<JammingerState>())
         {
-            SetState(JammingerState.LEAVING, JammingerSubState.IDLE);
-            return;
-        }
-
-        playerOrigin = player.Origin;
-        chasingDirection = playerOrigin - Origin;
-        Velocity = CHASING_SPEED * chasingDirection.Versor();
-    }
-
-    private void OnChasing(EntityState state, long frameCounter)
-    {
-        var distance = Origin.DistanceTo(playerOrigin, Metric.MAX);
-        if (distance <= CHASING_DECELERATION_DISTANCE)
-        {
-            Velocity -= CHASING_DECELERATION * chasingDirection.Versor();
-
-            if (chasingDirection.X.Signal * Velocity.X.Signal <= 0
-                && chasingDirection.Y.Signal * Velocity.Y.Signal <= 0
-                && Velocity.Length >= CHASING_DECELERATION_STOP_SPEED)
-                SetState(JammingerState.SMOOTH_CHASING, JammingerSubState.IDLE);
+            var state = (SpriteState) RegisterState<JammingerState, JammingerSubState>(id, OnOriginalThink);
+            state.RegisterSubState(JammingerSubState.IDLE, "Idle");
+            state.RegisterSubState(JammingerSubState.LAUGHING1, "Laughing1");
+            state.RegisterSubState(JammingerSubState.LAUGHING2, "Laughing2");
         }
     }
-
-    private void OnLaughing(EntityState state, long frameCounter)
+    private void OnOriginalThink(EntityState state, long frameCounter)
     {
-        if (frameCounter >= LAUGHING_ESCAPE_FRAMES + LAUGHING_PAUSE_FRAMES)
+        if (Engine.FrameCounter != initializedFrame)
         {
-            SetState(JammingerState.SMOOTH_CHASING, JammingerSubState.IDLE);
+            OriginalControl.Advance(Engine.Player?.Origin ?? Origin, pendingContact);
+            pendingContact = false;
         }
-        else
-        {
-            Velocity = frameCounter < LAUGHING_ESCAPE_FRAMES ? (Vector) (0, -LAUGHING_ESCAPE_SPEED) : Vector.NULL_VECTOR;
-
-            long frame = frameCounter % 10;
-            SubState = frame switch
-            {
-                >= 0 and < 2 => JammingerSubState.IDLE,
-                >= 2 and < 4 => JammingerSubState.LAUGHING1,
-                >= 4 and < 8 => JammingerSubState.LAUGHING2,
-                _ => JammingerSubState.LAUGHING1,
-            };
-        }
+        OriginalControl.UpdateViewport(Engine.Camera.Left.Floor(), Engine.Camera.Top.Floor(),
+            Engine.Camera.Width.Floor(), Engine.Camera.Height.Floor(), KillOnOffscreen);
+        Sync();
+        if (!OriginalControl.Alive) RetireForProximity();
     }
-
-    private void OnSmoothChasing(EntityState state, long frameCounter)
+    private void Sync()
     {
-        if (frameCounter < PRE_SMOOTH_CHASING_FRAMES)
+        Origin = OriginalControl.Origin; Velocity = OriginalControl.Velocity;
+        var state = OriginalControl.Phase switch
         {
-            Velocity = Vector.NULL_VECTOR;
-        }
-        else if (frameCounter == PRE_SMOOTH_CHASING_FRAMES)
-        {
-            var player = Engine.Player;
-            if (player == null)
-            {
-                SetState(JammingerState.LEAVING, JammingerSubState.IDLE);
-                return;
-            }
-
-            playerOrigin = player.Origin;
-            chasingDirection = playerOrigin - Origin;
-            lastDistance = chasingDirection.Length;
-            Velocity = SMOOTH_CHASING_SPEED * chasingDirection.Versor();
-        }
-        else
-        {
-            var distance = Origin.DistanceTo(playerOrigin, Metric.MAX);
-            if (distance >= lastDistance)
-                SetState(JammingerState.LEAVING, JammingerSubState.IDLE);
-
-            lastDistance = distance;
-        }
+            6 or 8 => JammingerState.SMOOTH_CHASING,
+            10 => JammingerState.LAUGHING,
+            12 => JammingerState.LEAVING,
+            _ => JammingerState.CHASING
+        };
+        bool laughing = OriginalControl.Animation.Frame >= 5;
+        SetState(state, laughing ? JammingerSubState.LAUGHING1 : JammingerSubState.IDLE);
+        SetCurrentAnimationByName(laughing ? "Laughing1" : "Idle", OriginalControl.Animation.Frame);
+        Animating = false; Visible = OriginalControl.Visible;
     }
-
-    private void OnStartLeaving(EntityState state, EntityState lastState)
-    {
-        Velocity = (0, -LEAVING_SPEED);
-    }
-
-    public override FixedSingle GetGravity()
-    {
-        return 0;
-    }
-
-    protected override Box GetHitbox()
-    {
-        return HITBOX;
-    }
-
+    public override FixedSingle GetGravity() => 0;
+    protected override Box GetHitbox() => HITBOX;
+    protected override void DoPhysics() { }
     protected override void OnSpawn()
     {
         base.OnSpawn();
-
-        CheckCollisionWithWorld = false;
-
-        Health = HEALTH;
-        ContactDamage = CONTACT_DAMAGE;
-
-        NothingDropOdd = 9000; // 90%
-        SmallHealthDropOdd = 300; // 3%
-        BigHealthDropOdd = 100; // 1%
-        SmallAmmoDropOdd = 400; // 4%
-        BigAmmoDropOdd = 175; // 1.75%
-        LifeUpDropOdd = 25; // 0.25%
-
+        CheckCollisionWithWorld = CheckCollisionWithSolidSprites = false;
+        Health = HEALTH; ContactDamage = CONTACT_DAMAGE;
+        NothingDropOdd = 9000; SmallHealthDropOdd = 300; BigHealthDropOdd = 100;
+        SmallAmmoDropOdd = 400; BigAmmoDropOdd = 175; LifeUpDropOdd = 25;
+        pendingContact = false; Animating = false;
         SetState(JammingerState.CHASING, JammingerSubState.IDLE);
     }
-
-    protected override void OnContactDamage(Player player)
+    protected override void OnPostSpawn()
     {
-        base.OnContactDamage(player);
-
-        if (State is JammingerState.CHASING or JammingerState.SMOOTH_CHASING)
-            SetState(JammingerState.LAUGHING, JammingerSubState.IDLE);
+        base.OnPostSpawn();
+        initializedFrame = Engine.FrameCounter;
+        OriginalControl.Initialize(Origin);
+        OriginalControl.UpdateViewport(Engine.Camera.Left.Floor(), Engine.Camera.Top.Floor(),
+            Engine.Camera.Width.Floor(), Engine.Camera.Height.Floor(), false);
+        Sync();
     }
-
-    protected override bool UseX1StandardBusterDamage => true;
-    protected override FixedSingle LegacyContactDamage => CONTACT_DAMAGE;
+    protected override FixedSingle GetWeaponDamage(Sprite attacker, FixedSingle damage)
+    {
+        if (damage > 0 && attacker is INativeWeaponAttack
+            { UsesOriginalWeaponDamage: true, WeaponGame: XSharp.Engine.Content.OriginalGame.X1, NativeWeaponIndex: < 30 } attack)
+            return XSharp.Engine.Players.X1EnemyDamageData.Standard[attack.NativeWeaponIndex];
+        return base.GetWeaponDamage(attacker, damage);
+    }
+    protected override void OnHurt(Sprite victim, FixedSingle damage)
+    {
+        base.OnHurt(victim, damage);
+        if (victim is Player && damage > 0) pendingContact = true;
+    }
 }

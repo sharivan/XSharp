@@ -540,7 +540,7 @@
       "receipt": "docs/development/editor-native-preview-validation.json",
       "receiptSha256": "AA2F2CD940B593EBE97D01D7254E9CDF23C49AF4D131C7B55995D33FBCF508C3",
       "testSource": "tools/tests/test_editor_native_previews.py",
-      "testSourceSha256": "B95BF5083D035DB5C211F99EAE74131A936A1412E387AED81481E17AC361862E",
+      "testSourceSha256": "F64740CBC062B373CE5B2FDFDA29A51ADFB3D928A179C413ABFF96CECCB18A10",
       "methods": [
         "test_snow_shooter_preview_uses_the_native_idle_crop_and_origin",
         "test_snowball_preview_uses_the_native_small_crop_and_origin",
@@ -669,7 +669,7 @@
       "receipt": "docs/enemies/native/tombot-controller-validation.json",
       "receiptSha256": "187FDB699F7D83A27B9E8A14C0047CC22E2C8CD22C9BDD778C2D49AC59550DC4",
       "testSource": "tools/tests/test_editor_native_previews.py",
-      "testSourceSha256": "B95BF5083D035DB5C211F99EAE74131A936A1412E387AED81481E17AC361862E",
+      "testSourceSha256": "F64740CBC062B373CE5B2FDFDA29A51ADFB3D928A179C413ABFF96CECCB18A10",
       "methods": [
         "test_tombot_preview_uses_the_native_initial_frame_and_origin"
       ],
@@ -786,12 +786,115 @@
       "receipt": "docs/enemies/native/raybit-controller-validation.json",
       "receiptSha256": "ED3541432CDB6D9EA4E3DA5862BDC989149E4BF9FD010B2E44BCC00D288F5DBB",
       "testSource": "tools/tests/test_editor_native_previews.py",
-      "testSourceSha256": "B95BF5083D035DB5C211F99EAE74131A936A1412E387AED81481E17AC361862E",
+      "testSourceSha256": "F64740CBC062B373CE5B2FDFDA29A51ADFB3D928A179C413ABFF96CECCB18A10",
       "methods": [
         "test_raybit_preview_uses_the_native_idle_frame"
       ],
       "coverageReview": "mapped-partial",
       "assertionsReviewed": "Initial native selector5 crop/origin and ROM-free preview regeneration",
+      "notEstablished": "Complete original movie/PPU/acoustic parity and whole native pool/task/lag/contact scheduling remain open."
+    },
+    {
+      "id": "x1-jamminger-shared",
+      "receipt": "docs/enemies/native/jamminger-controller-validation.json",
+      "receiptSha256": "FC3BA2FDF768F4345B75460E90AB6B2DA80182289A3632E242C68721CE40F05E",
+      "testSource": "XSharp.Tests/X1JammingerControlTests.cs",
+      "testSourceSha256": "AF3B389419EAAE4DCC73A677914884E9A90F53D808890A4AD08F6888BCA5C487",
+      "methods": [
+        "InitialPursuitRetargetsEveryUpdateAndUsesNativeImageClock",
+        "NearPursuitDeceleratesForThirtyTwoUpdatesThenWaitsThirtyBeforeOneShotAim",
+        "DecelerationUsesTheNativeQuadrantAndByteMagnitudes",
+        "ContactIsIgnoredInInitialPursuitAndWaitButLaughsAfterMovementInDeceleration",
+        "EscapeStartsAtOneHundredSixtyHorizontalPixelsAndOnlyAppliesVerticalMotion",
+        "SaveResumePreservesAimDecelerationContactWaitAndAnimation"
+      ],
+      "coverageReview": "mapped-partial",
+      "assertionsReviewed": "Native retarget,32 quadrant updates,30 wait,12/60 contact reaction,160 home bound, animation clocks and serialized continuation",
+      "notEstablished": "Complete original movie/PPU/acoustic parity and whole native pool/task/lag/contact scheduling remain open."
+    },
+    {
+      "id": "x1-jamminger-adapter",
+      "receipt": "docs/enemies/native/jamminger-controller-validation.json",
+      "receiptSha256": "FC3BA2FDF768F4345B75460E90AB6B2DA80182289A3632E242C68721CE40F05E",
+      "testSource": "XSharp.Tests/JammingerNativeTests.cs",
+      "testSourceSha256": "3803BC971B8E8241982150767A8E30F2AB30D8045C871AE7D72E1DEB3C7286C3",
+      "methods": [
+        "JammingerUsesNativeQuantizedAimRatherThanANormalizedVector",
+        "JammingerContactLatchEntersTheNativeLaughAndRespawnRestoresItsPlacement",
+        "JammingerDoesNotLaughWhenInvulnerabilityRejectsContactDamage",
+        "JammingerUsesItsStandardNativeWeaponRowAndPreservesCustomAttackDamage"
+      ],
+      "coverageReview": "mapped-partial",
+      "assertionsReviewed": "Failed-before quantized movement, accepted versus rejected contact, respawn placement/art and full standard resistance with custom attack preservation",
+      "notEstablished": "Complete original movie/PPU/acoustic parity and whole native pool/task/lag/contact scheduling remain open."
+    },
+    {
+      "id": "x1-jamminger-laugh-regression",
+      "receipt": "docs/enemies/native/jamminger-controller-validation.json",
+      "receiptSha256": "FC3BA2FDF768F4345B75460E90AB6B2DA80182289A3632E242C68721CE40F05E",
+      "testSource": "XSharp.Tests/JammingerTests.cs",
+      "testSourceSha256": "71347564C3277BED15F04DB3C99BF19811AEA0EA2378B800D630D317181C99C2",
+      "methods": [
+        "HealthMatchesOriginalInitialization",
+        "LaughingAppliesOriginalEscapeThenPause",
+        "LaughingUsesTwelveEscapeFramesAndSixtyPauseFrames"
+      ],
+      "coverageReview": "mapped-partial",
+      "assertionsReviewed": "Original12/60 displacement intervals and retained stored horizontal velocity",
+      "notEstablished": "Complete original movie/PPU/acoustic parity and whole native pool/task/lag/contact scheduling remain open."
+    },
+    {
+      "id": "x1-jamminger-art",
+      "receipt": "docs/enemies/native/jamminger-controller-validation.json",
+      "receiptSha256": "FC3BA2FDF768F4345B75460E90AB6B2DA80182289A3632E242C68721CE40F05E",
+      "testSource": "EnemyExtractor.Tests/JammingerArtTests.cs",
+      "testSourceSha256": "1EC8FA26CAE45C932636AFBC8056430A5FCDC3B7FCC08C12E92C3CD357984AEA",
+      "methods": [
+        "AllTenNativeFramesAndBothScriptsExportDeterministically",
+        "RegenerationMatchesTheCheckedInRuntimeAtlasFramesAndMetadata",
+        "AnUnsupportedRevisionIsRejectedBeforeWritingArt"
+      ],
+      "coverageReview": "mapped-partial",
+      "assertionsReviewed": "Ten original OAM frames, two animation programs, exact regeneration and revision rejection",
+      "notEstablished": "Complete original movie/PPU/acoustic parity and whole native pool/task/lag/contact scheduling remain open."
+    },
+    {
+      "id": "x1-jamminger-production",
+      "receipt": "docs/enemies/native/jamminger-controller-validation.json",
+      "receiptSha256": "FC3BA2FDF768F4345B75460E90AB6B2DA80182289A3632E242C68721CE40F05E",
+      "testSource": "XSharp.Render.Tests/JammingerProductionTests.cs",
+      "testSourceSha256": "47C2E70423BC8D1881DF025A2CBDA65C841C67F0063BF02967DC68063D1290AD",
+      "methods": [
+        "JammingerPursuesLaughsAndRetainsPendingContactAcrossSaveResume"
+      ],
+      "coverageReview": "mapped-partial",
+      "assertionsReviewed": "Muted complete host in both slot modes and80 resumed updates including pending accepted contact",
+      "notEstablished": "Complete original movie/PPU/acoustic parity and whole native pool/task/lag/contact scheduling remain open."
+    },
+    {
+      "id": "x1-jamminger-production-observer",
+      "receipt": "docs/enemies/native/jamminger-controller-validation.json",
+      "receiptSha256": "FC3BA2FDF768F4345B75460E90AB6B2DA80182289A3632E242C68721CE40F05E",
+      "testSource": "tests/XSharp.LevelSmoke/JammingerSmoke.cs",
+      "testSourceSha256": "714E10D5764899A3B0FA31AB2A064E69B576077095C1F62370C62899ABEE8B32",
+      "methods": [
+        "Run"
+      ],
+      "coverageReview": "mapped-partial",
+      "assertionsReviewed": "Observer asserts native movement/image and pending-contact consumption across complete serialization",
+      "notEstablished": "Complete original movie/PPU/acoustic parity and whole native pool/task/lag/contact scheduling remain open."
+    },
+    {
+      "id": "x1-jamminger-editor",
+      "receipt": "docs/enemies/native/jamminger-controller-validation.json",
+      "receiptSha256": "FC3BA2FDF768F4345B75460E90AB6B2DA80182289A3632E242C68721CE40F05E",
+      "testSource": "tools/tests/test_editor_native_previews.py",
+      "testSourceSha256": "F64740CBC062B373CE5B2FDFDA29A51ADFB3D928A179C413ABFF96CECCB18A10",
+      "methods": [
+        "test_jamminger_preview_uses_native_first_idle_image"
+      ],
+      "coverageReview": "mapped-partial",
+      "assertionsReviewed": "Original idle crop/origin and regenerable editor preview",
       "notEstablished": "Complete original movie/PPU/acoustic parity and whole native pool/task/lag/contact scheduling remain open."
     }
   ],

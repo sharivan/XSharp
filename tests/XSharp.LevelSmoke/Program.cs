@@ -41,6 +41,7 @@ internal static class Program
                 PrepareFlamer = args.Contains("--flamer"),
                 PrepareIgloo = args.Contains("--igloo"),
                 PrepareRayBit = args.Contains("--raybit"),
+                PrepareJamminger = args.Contains("--jamminger"),
                 PrepareSnowball = args.Contains("--snowball"),
                 PrepareSnowShooter = args.Contains("--snow-shooter"),
                 PrepareScripts = args.Contains("--scripting"),
@@ -195,6 +196,7 @@ internal static class Program
             if (!engine.Player.Alive)
                 throw new InvalidOperationException("The player did not survive normal level startup.");
             if (args.Contains("--raybit")) return RayBitSmoke.Run(engine);
+            if (args.Contains("--jamminger")) return JammingerSmoke.Run(engine);
             if (args.Contains("--igloo")) return IglooSmoke.Run(engine);
             if (args.Contains("--snowball")) return SnowballSmoke.Run(engine);
             if (args.Contains("--snow-shooter")) return SnowShooterSmoke.Run(engine);
@@ -1597,6 +1599,7 @@ internal static class Program
             get; init;
         }
         public bool PrepareRayBit { get; init; }
+        public bool PrepareJamminger { get; init; }
         public bool PrepareIgloo { get; init; }
         public bool PrepareSnowball { get; init; }
         public bool PrepareSnowShooter { get; init; }
@@ -1685,6 +1688,7 @@ internal static class Program
             if (PrepareFlamer)
                 engine.PrecacheEntityAssets<XSharp.Enemies.X1.Flamer>();
             if (PrepareRayBit)engine.PrecacheEntityAssets<XSharp.Engine.Entities.Enemies.RayBit.RayBit>();
+            if (PrepareJamminger)engine.PrecacheEntityAssets<XSharp.Engine.Entities.Enemies.Jamminger>();
             if (PrepareIgloo)engine.PrecacheEntityAssets<XSharp.Engine.Entities.Enemies.Igloo>();
             if (PrepareSnowShooter)engine.PrecacheEntityAssets<XSharp.Engine.Entities.Enemies.SnowShooter.SnowShooter>();
             if (PrepareSnowball)

@@ -1,0 +1,138 @@
+{
+  "date": "2026-12-08",
+  "scope": "Functional source-derived Jamminger pursuit, deceleration, successful-contact reaction, escape, art and standard weapon receiver",
+  "source": "jamminger-source.json",
+  "sourceSha256": "AA36A0E3D9D819321C4C1D385C9FE1819095FF07181848B44CC04A72AAEA3B0B",
+  "failingBefore": {
+    "test": "JammingerUsesNativeQuantizedAimRatherThanANormalizedVector",
+    "failed": 1,
+    "log": "%TEMP%/xsharp-jamminger-before.log"
+  },
+  "focused": {
+    "coreAndCombatPassed": 133,
+    "artPassed": 3,
+    "sourcePythonPassed": 3,
+    "editorPythonPassed": 9,
+    "failed": 0,
+    "skipped": 0
+  },
+  "productionHost": {
+    "muted": true,
+    "saveResumeFrames": 80,
+    "pendingSuccessfulContact": true,
+    "preparedSounds": true,
+    "log": "%TEMP%/xsharp-jamminger-production.log",
+    "slotModes": [
+      "general",
+      "original"
+    ],
+    "productionCasesPassed": 2,
+    "nativeFrameWidth": 31
+  },
+  "fullGate": {
+    "status": "passed",
+    "command": "pwsh -NoProfile -File tools/Test-Regressions.ps1 -NoRestore",
+    "evidenceDirectory": "C:\\Users\\miste\\AppData\\Local\\Temp\\XSharp-regressions\\20261208-071249-973",
+    "managedProjects": [
+      {
+        "project": "dotnet-AudioExtractor.Tests",
+        "passed": 60,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "project": "dotnet-EnemyExtractor.Tests",
+        "passed": 108,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "project": "dotnet-XSharp.Audio.Tests",
+        "passed": 120,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "project": "dotnet-XSharp.Console.Tests",
+        "passed": 53,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "project": "dotnet-XSharp.LevelEditing.Tests",
+        "passed": 58,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "project": "dotnet-XSharp.Physics.Tests",
+        "passed": 50,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "project": "dotnet-XSharp.Render.Tests",
+        "passed": 122,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "project": "dotnet-XSharp.Scripting.Tests",
+        "passed": 31,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "project": "dotnet-XSharp.Tests",
+        "passed": 7104,
+        "failed": 0,
+        "skipped": 0
+      }
+    ],
+    "managedPassed": 7706,
+    "pythonSuites": [
+      {
+        "suite": "coverage-inventory",
+        "passed": 4
+      },
+      {
+        "suite": "tools",
+        "passed": 48
+      },
+      {
+        "suite": "parity",
+        "passed": 79
+      },
+      {
+        "suite": "levels",
+        "passed": 27
+      },
+      {
+        "suite": "bizhawk-tools",
+        "passed": 33
+      }
+    ],
+    "pythonPassed": 191,
+    "failed": 0,
+    "skipped": 0,
+    "iceless": "Y/VX/VY/HP/RNG418 inputs and X through318 retained; camera and later X remain open"
+  },
+  "limits": [
+    "No new original-game movie/PPU/acoustic comparison.",
+    "Complete native slot occupancy/order/lag, inherited scratch attributes, contact scheduling and OAM priority remain separate precision work."
+  ],
+  "hostBuilds": {
+    "configuration": "Debug",
+    "projects": [
+      "XSharp.LevelSandbox",
+      "XSharpDemo",
+      "XSharpLevelEditor"
+    ],
+    "warnings": 0,
+    "errors": 0,
+    "normalOutputUpdated": true,
+    "matchingCoreAssemblies": true,
+    "coreAssemblySha256": "63FAC38EF3A7E72879D49EC8C730A94E879979115CDFC8BDA96E6CF75123ED80",
+    "editorSelfTest": "Passed197 catalog entries and complete editor workflows without engine/audio devices"
+  }
+}

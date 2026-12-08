@@ -212,7 +212,8 @@
       "Actor": "XSharp.Engine.Entities.Enemies.Jamminger, XSharp",
       "EventId": 54,
       "Status": "existing implementation retained",
-      "Implementation": "legacy core content"
+      "Implementation": "legacy core content",
+      "ControllerReview": "Source-derived Shared pursuit/deceleration/contact/escape, standard receiver and native atlas: docs/enemies/native/jamminger-controller.md. Complete native scheduling/lag and PPU parity remain precision work."
     },
     {
       "Game": "X1",

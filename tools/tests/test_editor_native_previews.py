@@ -11,6 +11,9 @@ metadata=importlib.util.module_from_spec(spec)
 spec.loader.exec_module(metadata)
 
 class EditorNativePreviewTests(unittest.TestCase):
+    def test_jamminger_preview_uses_native_first_idle_image(self):
+        self.check("Jamminger","jamminger-art.json","Idle")
+
     def test_raybit_preview_uses_the_native_idle_frame(self):
         self.check("RayBit.RayBit","raybit-art.json","Idle")
 
