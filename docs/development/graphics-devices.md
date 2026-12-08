@@ -107,6 +107,19 @@ the generated DLL, license and receipt stay in ignored `XSharpSDL/native`.
 The source archive, patch identity and output hash are recorded in `build.json`.
 Neither the native binary nor a complete vendor repository is committed.
 
+On Windows the MSBuild target launches the system Windows PowerShell by its
+absolute path, so Visual Studio does not need an optional `pwsh` installation
+in its inherited PATH. The script supports Windows PowerShell5.1 and PowerShell7;
+`XSharpNativePowerShell` can select another interpreter by full executable path.
+The process runs without profiles or interaction; its execution-policy override
+is scoped to that child process. Matching built-in modules are preferred when a
+PowerShell7 parent supplies its module path to Windows PowerShell5.1.
+The receipt is written as UTF-8 without BOM through .NET on both shells.
+`NativeSDL.Patch.ps1` normalizes only line endings for strict/idempotent patch
+matching; unexpected vendor code is still rejected without rewriting it.
+See [the shell/build regression receipt](native-sdl-powershell-validation.json).
+
+
 The SDL project builds/caches this dependency before copying output. The root
 `SDL2.dll` and its license flow to build and publish output; NuGet supplies the C#
 binding without its older native DLL. Desktop SDL development now needs the C++

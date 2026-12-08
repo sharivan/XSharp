@@ -1005,6 +1005,22 @@
       "coverageReview": "mapped-partial",
       "assertionsReviewed": "Regenerable original starting crop/origin for editor preview",
       "notEstablished": "New original-game movie/PPU/acoustic parity, native slot/task/lag/contact ordering and independently captured final29/2A bytes remain open."
+    },
+    {
+      "id": "native-sdl-system-powershell",
+      "receipt": "docs/development/native-sdl-powershell-validation.json",
+      "receiptSha256": "F96358CCB53F02F3A9A2F331FBC5C7A9344F02456976AEA5DF278AB8059BA14F",
+      "testSource": "tools/tests/test_native_sdl_powershell.py",
+      "testSourceSha256": "127F11FACAD61F20E4C252D546896023ECF620A2D7C89CD9CA9BA12CC9C36C80",
+      "methods": [
+        "test_release_native_target_uses_system_powershell_without_pwsh_on_path",
+        "test_explicit_interpreter_override_is_not_silently_ignored",
+        "test_adapter_patch_is_idempotent_across_lf_and_crlf",
+        "test_unreviewed_native_source_is_rejected_without_rewriting"
+      ],
+      "coverageReview": "mapped-partial",
+      "assertionsReviewed": "Actual MSBuild launcher/script cache admission without pwsh plus strict LF/CRLF patch behavior under Windows PowerShell5.1",
+      "notEstablished": "Full fresh C++ compilation and the user Visual Studio GUI build are not automated by these four isolated cases."
     }
   ],
   "hashing": "SHA256 of UTF-8 text without BOM and with normalized LF line endings"

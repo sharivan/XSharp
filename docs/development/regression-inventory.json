@@ -3,7 +3,7 @@
   "hashing": "SHA256 of UTF-8 text without BOM and with normalized LF line endings",
   "scope": "Discovery of named historical validation receipts and managed test files; not a completeness claim or semantic coverage proof",
   "command": "pwsh -NoProfile -File tools/Test-Regressions.ps1 -NoRestore",
-  "historicalReceiptCount": 77,
+  "historicalReceiptCount": 78,
   "managedTestProjectCount": 9,
   "managedTestFileCount": 467,
   "records": [
@@ -85,6 +85,14 @@
         "graphics-scene-mesh-caches",
         "graphics-controller-discovery",
         "graphics-console-preferences-and-restart"
+      ]
+    },
+    {
+      "artifact": "docs/development/native-sdl-powershell-validation.json",
+      "sha256": "F96358CCB53F02F3A9A2F331FBC5C7A9344F02456976AEA5DF278AB8059BA14F",
+      "coverageReview": "mapped-partial",
+      "automatedCases": [
+        "native-sdl-system-powershell"
       ]
     },
     {

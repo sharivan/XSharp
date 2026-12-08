@@ -1,0 +1,62 @@
+{
+  "date": "2026-12-08",
+  "scope": "Native SDL build entry point works from Visual Studio-like PATH without optional PowerShell7",
+  "cause": "MSBuild invoked bare pwsh, available to the agent shell but not the failing build environment; the target failed before running the script.",
+  "failingBefore": {
+    "command": "dotnet msbuild XSharpSDL/XSharpSDL.csproj -t:BuildXSharpNativeSDL -p:Configuration=Release",
+    "environment": "PATH entries containing pwsh.exe removed in the child process only",
+    "error": "MSB3073 / command exit9009",
+    "log": "%TEMP%/xsharp-sdl-pwsh-path-before.log"
+  },
+  "changes": [
+    "Windows default is the absolute system Windows PowerShell path; XSharpNativePowerShell can explicitly override it.",
+    "NoProfile/NonInteractive and process-scoped execution policy; matching Windows PowerShell modules precede inherited PowerShell7 modules.",
+    "Classic web-request mode/TLS12 and UTF8-no-BOM receipt writing work with Windows PowerShell5.1.",
+    "Reviewed native patch matching normalizes only line endings; unmatched vendor code remains rejected without mutation."
+  ],
+  "automated": {
+    "command": "python -m unittest discover -s tools/tests -p test_*.py",
+    "toolsPassed": 53,
+    "newNativeShellCases": 4,
+    "failed": 0,
+    "skipped": 0,
+    "log": "%TEMP%/xsharp-sdl-build-tools-regressions.log",
+    "cases": [
+      "Real copied MSBuild target and script consume a hash-valid cached fixture without pwsh in PATH.",
+      "Explicit interpreter override is honored.",
+      "Patch is idempotent across LF/CRLF.",
+      "Unreviewed source is rejected without rewriting."
+    ]
+  },
+  "nativeGeneration": {
+    "shell": "Windows PowerShell5.1.19041.7844",
+    "newOutputDirectory": true,
+    "sourceAndCmakeCacheReused": true,
+    "configureAndBuildTargetPassed": true,
+    "receiptHasNoBom": true,
+    "binarySha256": "6371491FB649B8E21238E6E231A4476C691D81AD3DE5937BDFAAE88027767FA0",
+    "binaryMatchesPreparedProject": true,
+    "log": "%TEMP%/xsharp-sdl-windows-powershell-build.log"
+  },
+  "releaseDemo": {
+    "command": "dotnet build XSharpDemo/XSharpDemo.csproj -c Release -p:Platform=x64 --no-restore --verbosity quiet",
+    "pwshRemovedFromPath": true,
+    "exitCode": 0,
+    "warnings": 0,
+    "errors": 0,
+    "packagedNativeHashMatches": true,
+    "nativeLicensePresent": true,
+    "log": "%TEMP%/xsharp-demo-release-without-pwsh.log"
+  },
+  "sourceSha256": {
+    "XSharpSDL/XSharpSDL.csproj": "E331E895EDBF782360C34017494FF0D1BE1A74768D7C82A8D8FD227EED52657D",
+    "tools/Build-NativeSDL.ps1": "60E5F0726B72AAB2783CCA34B6AF36C8C4E26DE2AC85234E5C949309E235BEA5",
+    "tools/NativeSDL.Patch.ps1": "0636E6C1F7E8720660E9376E7CF0A45FC6F3E0B4C24C78724E0D475ED30B2C6E"
+  },
+  "limits": [
+    "The isolated launcher regression uses a tiny cached binary fixture and does not load it as SDL.",
+    "The actual SDL build reuses existing trusted source/CMake cache; no new archive download or entirely clean C++ compilation is claimed.",
+    "Release CLI compilation reproduces the missing-pwsh environment; the user Visual Studio GUI was not driven.",
+    "Native DLL hash is unchanged, so existing graphics/runtime validation remains applicable; no new original-game parity is claimed."
+  ]
+}

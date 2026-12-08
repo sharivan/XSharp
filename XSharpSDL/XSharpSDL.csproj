@@ -7,6 +7,9 @@
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <RootNamespace>XSharp</RootNamespace>
     <XSharpBuildNativeSDL Condition="'$(XSharpBuildNativeSDL)' == '' and '$(OS)' == 'Windows_NT'">true</XSharpBuildNativeSDL>
+    <!-- Visual Studio need not inherit an optional PowerShell7 installation in PATH. -->
+    <XSharpNativePowerShell Condition="'$(XSharpNativePowerShell)' == '' and '$(OS)' == 'Windows_NT'">$(SystemRoot)\System32\WindowsPowerShell\v1.0\powershell.exe</XSharpNativePowerShell>
+    <XSharpNativePowerShell Condition="'$(XSharpNativePowerShell)' == ''">pwsh</XSharpNativePowerShell>
     <XSharpNativeArchitecture Condition="'$(XSharpNativeArchitecture)' == '' and ('$(RuntimeIdentifier)' == 'win-arm64' or '$(PlatformTarget)' == 'ARM64')">arm64</XSharpNativeArchitecture>
     <XSharpNativeArchitecture Condition="'$(XSharpNativeArchitecture)' == '' and ('$(RuntimeIdentifier)' == 'win-x86' or '$(PlatformTarget)' == 'x86')">x86</XSharpNativeArchitecture>
     <XSharpNativeArchitecture Condition="'$(XSharpNativeArchitecture)' == ''">x64</XSharpNativeArchitecture>
@@ -31,6 +34,6 @@
     <Content Include="native/win-$(XSharpNativeArchitecture)/SDL2-LICENSE.txt" Link="SDL2-LICENSE.txt" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
   </ItemGroup>
   <Target Name="BuildXSharpNativeSDL" BeforeTargets="PrepareForBuild" Condition="'$(XSharpBuildNativeSDL)' == 'true' and '$(DesignTimeBuild)' != 'true'">
-    <Exec Command="pwsh -NoProfile -File &quot;$(MSBuildThisFileDirectory)../tools/Build-NativeSDL.ps1&quot; -Architecture $(XSharpNativeArchitecture)" StandardOutputImportance="Low" />
+    <Exec Command="&quot;$(XSharpNativePowerShell)&quot; -NoProfile -NonInteractive -ExecutionPolicy Bypass -File &quot;$(MSBuildThisFileDirectory)../tools/Build-NativeSDL.ps1&quot; -Architecture $(XSharpNativeArchitecture)" StandardOutputImportance="Low" />
   </Target>
 </Project>
