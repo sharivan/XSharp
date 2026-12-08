@@ -15,6 +15,7 @@ public sealed class SdlRenderDevice : IDisposable
     private bool videoInitialized;
     private readonly HashSet<SdlTexture> textures = [];
     public long TextureCreationCount { get; private set; }
+    public long PixelConversionCount { get; internal set; }
     public IntPtr Renderer
     {
         get; private set;

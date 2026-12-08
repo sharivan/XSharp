@@ -33,7 +33,11 @@ It does not modify Windows or vendor-wide GPU preferences.
 - `r_vsync 0|1`: change VSync without requesting an engine-host restart.
 
 The pause settings Graphics page exposes the same preferences. Its Graphics
-device page lists the devices available to that API and marks the active device.
+driver row opens a list before changing a preference: Auto, Direct3D9 (dx9),
+Direct3D11 (dx11) and OpenGL (gl) on the desktop. Its device page lists the
+devices available to that API and marks the active device. Both lists label and
+highlight Auto (recommended). Opening a list never requests a restart; choosing
+a different preference still requires confirmation.
 An interactive restart defaults to **No** in the confirmation dialog. Recording
 or playing a demo must stop before changing the backend/device; the ordinary
 movie build/host checks remain in force.
@@ -49,13 +53,17 @@ Requests are applied at a complete-frame boundary, before polling input/starting
 AI. Compatible SDL switches (D3D11/OpenGL and D3D11 device changes) recreate the
 device/resources in the same engine instance and retain player/session objects.
 The existing graphics reset lifecycle also rebuilds the keyboard handle; sound
-channels remain live.
+channels remain live. Native X1/X2/X3 settings frames and glyphs are
+precached again after reset, preserving the open settings page, selection and
+slide state alongside the main pause menu skin.
 
 Crossing the D3D9/SDL adapter boundary currently requires replacing the concrete
 engine adapter because graphics methods still reside on its subclass. The host
 keeps its window/process and optional content configuration, captures a same-build
 snapshot, rebuilds the adapter and restores the session/world/entity/audio state.
-Host frame-advance mode is retained separately. An initialization failure attempts
+Host frame-advance mode is retained separately. The DX9 host explicitly shows
+its existing Form before entering the manually controlled render loop, including
+cold startup and a switch from an SDL host. An initialization failure attempts
 to restore the previous adapter and snapshot. This is the smallest supported
 boundary in the present inheritance architecture; it is not yet a renderer service
 that can be detached from every engine adapter. Further composition can reduce
@@ -122,7 +130,7 @@ lookup, preserving byte rounding, and identical palette writes do not invalidate
 expanded atlases. Palette expansion remains CPU preparation; SDL performs native
 geometry submission and presentation. Pixel tests protect both drivers.
 
-See [video timing](video-timing.md) for independent 60 Hz simulation, presentation
+See [video timing](video-timing.md) for the 60 Hz simulation limit without skipped updates, presentation
 deadlines, refresh tests and the limits of hidden-window performance measurements.
 
 ## Input discovery and frame stalls
@@ -188,3 +196,12 @@ allows either renderer to read an existing `.dll.config` created by the other
 without adding a duplicate section, deleting the file or resetting its settings.
 New files use the Core type; both old assembly-qualified names remain supported.
 See the [configuration regression receipt](renderer-config-validation.json).
+
+## Subsequent frame stalls and restart regressions
+
+The [frame-presentation receipt](frame-presentation-validation.json) records the
+short-text fade regression, the no-frame-skip policy, DX9 form visibility, native
+settings reset coverage and selectors. The central regression runner prepares
+six complete-engine X1/X2/X3 settings-reset cases across D3D11/OpenGL when the
+built Sandbox data assemblies and native audio are available. It records missing
+external fixtures explicitly; renderer pixel/lifecycle unit tests still run.

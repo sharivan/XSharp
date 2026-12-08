@@ -1273,6 +1273,8 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
         }
         if (nativePausePackage != null)
             PrecacheNativePauseMenu();
+        if (PauseMenu?.SettingsEnabled == true)
+            PrecacheNativeSettingsPresentation();
         PrecacheHUDLayoutImages();
         if (clock.IsRunning) simulationClock.Reset();
     }
@@ -3111,7 +3113,7 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
     protected abstract void PrepareRender();
 
     // The native lifecycle splits Think and PostThink around world drawing.
-    // Catch-up updates retain the same completion order without GPU submission.
+    // Every admitted update completes this order before its presentation.
     private void CompleteLogicalFrame(bool nextFrame)
     {
         if (nextFrame)
@@ -3170,15 +3172,11 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
     public virtual void Render(IRenderTarget target)
     {
         PrepareFrame();
-        bool nextFrame = !presentationOnly && OnFrame();
-        if (suppressPresentation)
-        {
-            CompleteLogicalFrame(nextFrame);
-            return;
-        }
-
+        // Minimized/lost/resizing devices cannot display this update. Do not
+        // consume gameplay input or advance half an entity update in that case.
         if (!BeginScene())
             return;
+        bool nextFrame = !presentationOnly && OnFrame();
 
         PrepareRender();
 
@@ -3554,11 +3552,8 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
         try
         {
             EndScene();
-            if (!suppressPresentation)
-            {
-                Present();
-                renderFrameCounter++;
-            }
+            Present();
+            renderFrameCounter++;
         }
         catch (Exception)
         {

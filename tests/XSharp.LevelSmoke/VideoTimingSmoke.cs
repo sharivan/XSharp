@@ -1,4 +1,6 @@
 using System.Diagnostics;
+using System.Configuration;
+using System.Globalization;
 using System.Dynamic;
 using System.Reflection;
 using System.Text.Json;
@@ -79,36 +81,66 @@ internal static class VideoTimingSmoke
             return 0;
         }
         string? devicePreference=args.FirstOrDefault(a=>a.StartsWith("--graphics-device="))?[18..];
-        var devices=devicePreference==null?Array.Empty<GraphicsDeviceInfo>():XSharp.DesktopGraphicsDevices.Discover().ToArray();
+        string? deviceSnapshot=args.FirstOrDefault(a=>a.StartsWith("--timing-devices="))?[17..];
+        var devices=devicePreference==null?Array.Empty<GraphicsDeviceInfo>():deviceSnapshot==null?XSharp.DesktopGraphicsDevices.Discover().ToArray():
+            JsonSerializer.Deserialize<GraphicsDeviceInfo[]>(JsonDocument.Parse(File.ReadAllText(deviceSnapshot)).RootElement.GetProperty("devices").GetRawText())!;
         int frames=args.FirstOrDefault(a=>a.StartsWith("--timing-frames=")) is {} f?int.Parse(f[16..]):120;
         if(frames is <30 or >600)throw new ArgumentOutOfRangeException(nameof(frames));
         Environment.CurrentDirectory=Path.GetFullPath(args.Single(a=>a.StartsWith("--content-root="))[15..]);
-        using var form=new Form{ClientSize=new System.Drawing.Size(768,672),ShowInTaskbar=false};
+        string? timingLevel=args.FirstOrDefault(a=>a.StartsWith("--timing-level="))?[15..];
+        string? hostConfig=args.FirstOrDefault(a=>a.StartsWith("--timing-host-config="))?[21..];
+        ushort checkpoint=ushort.Parse(args.FirstOrDefault(a=>a.StartsWith("--timing-checkpoint="))?[20..]??"0");
+        using var form=new SharpDX.Windows.RenderForm{ClientSize=timingLevel==null?new System.Drawing.Size(768,672):new System.Drawing.Size(1024,896),ShowInTaskbar=false};
         dynamic init=new ExpandoObject();init.control=form;
-        var level=LevelDefinition.FromResource("video-test",Assembly.Load("XSharpDemo"),"XSharp.Demo.Assets.Levels.Penguin.xlevel");
+        var level=timingLevel==null?LevelDefinition.FromResource("video-test",Assembly.Load("XSharpDemo"),"XSharp.Demo.Assets.Levels.Penguin.xlevel"):LevelDefinition.FromFile(Path.GetFullPath(timingLevel));
         void Initialize(string name, string? driverPreference = null, string? selectedDevice = null)
         {
         Type type=name switch{"direct3d9"=>typeof(D3D9),"direct3d11"=>typeof(D3D11),"opengl"=>typeof(GL),_=>throw new ArgumentException("Unknown video driver.")};
-        BaseEngine.Initialize(type,(object)init,[new XSharp.Enemies.X1.X1EnemiesModule(),new XSharp.Objects.X1.X1ObjectsModule(),new XSharp.Bosses.X1.X1BossesModule()],
-            new DemoGameManager("video-test",level),host=>
+        var modules=new List<XSharp.Engine.Content.IGameContentModule>{new XSharp.Enemies.X1.X1EnemiesModule(),new XSharp.Objects.X1.X1ObjectsModule(),new XSharp.Bosses.X1.X1BossesModule()};
+        if(timingLevel!=null)modules.AddRange([new XSharp.Enemies.X2.X2EnemiesModule{EnableAclanda=true},new XSharp.Objects.X2.X2ObjectsModule(),new XSharp.Gameplay.X2.X2GameplayModule()]);
+        BaseEngine.Initialize(type,(object)init,modules,
+            timingLevel==null?(GameManager)new DemoGameManager("video-test",level):new LevelTestGameManager(level){InitialCheckpoint=checkpoint},host=>
             {
                 host.ConsoleAutoConfig=false;host.PlayerGodMode=true;host.ConfirmGraphicsRestart=_=>true;
                 if(devicePreference!=null)host.ConfigureGraphicsPreferences(driverPreference ?? GraphicsDriverNames.Normalize(name),selectedDevice ?? devicePreference,devices);
                 host.RegisterAssetAssembly(Assembly.Load("XSharp.Assets.X1"));
-                XSharp.Demo.PenguinDemoConfiguration.ConfigurePlayer(host);
+                if(timingLevel==null)XSharp.Demo.PenguinDemoConfiguration.ConfigurePlayer(host);
+                else host.RegisterAssetAssembly(Assembly.LoadFrom(Path.Combine(Environment.CurrentDirectory,"XSharp.Assets.X2.dll")));
             });
         }
         Initialize(driver);
         var engine=BaseEngine.Engine;
+        bool window=args.Contains("--timing-window");
+        if(window)form.Show();
+        if(hostConfig!=null)
+        {
+            var config=ConfigurationManager.OpenMappedExeConfiguration(new ExeConfigurationFileMap{ExeConfigFilename=Path.GetFullPath(hostConfig)},ConfigurationUserLevel.None);
+            var adapter=engine is SdlEngine?typeof(SdlEngine):typeof(DX9Engine);
+            adapter.GetMethod("LoadConfig",BindingFlags.Instance|BindingFlags.NonPublic,null,[typeof(Configuration)],null)!.Invoke(engine,[config]);
+        }
         for(int i=0;i<420;i++)BaseEngine.RunSingleFrame();
+        if(args.FirstOrDefault(a=>a.StartsWith("--timing-position=")) is {} position)
+        {
+            var parts=position[18..].Split(',').Select(v=>double.Parse(v,CultureInfo.InvariantCulture)).ToArray();
+            engine.Player.Origin=new Vector(parts[0],parts[1]);
+            for(int i=0;i<60;i++)BaseEngine.RunSingleFrame();
+        }
         if(args.Contains("--graphics-restart"))return GraphicsRestartSmoke.Run((name, preference, device)=>Initialize(name switch{"dx9"=>"direct3d9","dx11"=>"direct3d11","gl"=>"opengl",_=>throw new ArgumentException(name)},preference,device));
         Probe probe=engine.Entities.Create<Probe>();probe.Spawn();BaseEngine.RunSingleFrame();
         var render=typeof(BaseEngine).GetMethod("Render",BindingFlags.Instance|BindingFlags.NonPublic,null,Type.EmptyTypes,null)!;
         var results=new List<object>();
+        var exceptions=new System.Collections.Concurrent.ConcurrentDictionary<string,int>();
+        EventHandler<System.Runtime.ExceptionServices.FirstChanceExceptionEventArgs> onException=(_,e)=>exceptions.AddOrUpdate(e.Exception.GetType().FullName!,1,(_,n)=>n+1);
+        AppDomain.CurrentDomain.FirstChanceException+=onException;
         try
         {
             foreach(bool enabled in new[]{false,true,false})
             {
+                if(args.Contains("--timing-notification"))
+                {
+                    engine.ShowInfoMessage("Camera constraints deactivated.", 100000, 50000);
+                    typeof(BaseEngine).GetField("infoMessageStartTime",BindingFlags.Instance|BindingFlags.NonPublic)!.SetValue(engine,DateTimeOffset.Now.ToUnixTimeMilliseconds()-60000);
+                }
                 long musicRevision=engine.GetSoundChannelByIndex(3).PlaybackRevision;
                 engine.Console.Enqueue("r_vsync "+(enabled?"1":"0"));engine.Console.Flush();
                 for(int i=0;i<10;i++)Step();
@@ -120,7 +152,28 @@ internal static class VideoTimingSmoke
                 var watch=Stopwatch.StartNew();
                 long startFrame=engine.FrameCounter;
                 int presentations=0;
-                do { Step();presentations++; }
+                var samples=new List<double>();
+                var slowFrames=new List<object>();
+                long allocated=GC.GetTotalAllocatedBytes();
+                do
+                {
+                    var previousTiming=timing.Copy();
+                    long pixels=(engine as SdlEngine)?.Device.PixelConversionCount??0;
+                    long textures=(engine as SdlEngine)?.Device.TextureCreationCount??0;
+                    var pause=GC.GetTotalPauseDuration();
+                    int gen0=GC.CollectionCount(0),gen1=GC.CollectionCount(1),gen2=GC.CollectionCount(2);
+                    long stamp=Stopwatch.GetTimestamp();Step();double elapsed=(Stopwatch.GetTimestamp()-stamp)*1000.0/Stopwatch.Frequency;
+                    samples.Add(elapsed);presentations++;
+                    if(elapsed>40 && slowFrames.Count<32)
+                        slowFrames.Add(new{frame=engine.FrameCounter,ms=elapsed,
+                            renderMs=(timing.RenderTicks-previousTiming.RenderTicks)*1000.0/Stopwatch.Frequency,
+                            logicMs=(timing.LogicTicks-previousTiming.LogicTicks)*1000.0/Stopwatch.Frequency,
+                            presentMs=(timing.PresentTicks-previousTiming.PresentTicks)*1000.0/Stopwatch.Frequency,
+                            convertedPixels=((engine as SdlEngine)?.Device.PixelConversionCount??0)-pixels,
+                            createdTextures=((engine as SdlEngine)?.Device.TextureCreationCount??0)-textures,
+                            gcPauseMs=(GC.GetTotalPauseDuration()-pause).TotalMilliseconds,
+                            gc0=GC.CollectionCount(0)-gen0,gc1=GC.CollectionCount(1)-gen1,gc2=GC.CollectionCount(2)-gen2});
+                }
                 while(presentations<frames || watch.Elapsed.TotalSeconds<2);
                 watch.Stop();
                 double fps=presentations/watch.Elapsed.TotalSeconds;
@@ -128,8 +181,10 @@ internal static class VideoTimingSmoke
                 double simulationHz=updates/watch.Elapsed.TotalSeconds;
                 double Ms(long ticks)=>ticks*1000.0/Stopwatch.Frequency/presentations;
                 var costs=new{renderMs=Ms(timing.RenderTicks-timingStart.RenderTicks),presentMs=Ms(timing.PresentTicks-timingStart.PresentTicks),logicalMs=Ms(timing.LogicTicks-timingStart.LogicTicks),controllerDiscoveryMs=Ms(timing.DiscoveryTicks-timingStart.DiscoveryTicks),discoveryCalls=timing.DiscoveryCalls-timingStart.DiscoveryCalls,discoveryMaxMs=timing.DiscoveryMax*1000.0/Stopwatch.Frequency};
-                results.Add(new{vsync=enabled,frames=presentations,seconds=watch.Elapsed.TotalSeconds,fps,completedUpdates=updates,simulationHz,costs});
-                Console.WriteLine(JsonSerializer.Serialize(new{driver,vsync=enabled,fps,simulationHz,costs}));
+                samples.Sort();
+                var latency=new{maxMs=samples[^1],p95Ms=samples[(int)((samples.Count-1)*0.95)],allocatedBytesPerFrame=(GC.GetTotalAllocatedBytes()-allocated)/presentations,slowFrames};
+                results.Add(new{vsync=enabled,frames=presentations,seconds=watch.Elapsed.TotalSeconds,fps,completedUpdates=updates,simulationHz,costs,latency});
+                Console.WriteLine(JsonSerializer.Serialize(new{driver,vsync=enabled,fps,simulationHz,costs,latency}));
                 if(args.Contains("--require-timed-rate")&&!enabled&&(fps<57||fps>61))
                     throw new InvalidOperationException($"Unpaced or slow non-VSync rate: {fps:F3} FPS.");
                 if(args.Contains("--require-timed-rate")&&(simulationHz<57||simulationHz>62))
@@ -139,7 +194,7 @@ internal static class VideoTimingSmoke
             engine.VerticalSync=false;Step();
             var scheduler=typeof(BaseEngine).GetField("simulationClock",BindingFlags.Instance|BindingFlags.NonPublic)!.GetValue(engine)!;
             var scheduledRender=typeof(BaseEngine).GetMethod("RenderVideoFrame",BindingFlags.Instance|BindingFlags.NonPublic)!;
-            foreach(int refresh in new[]{30,75,144,165})
+            foreach(int refresh in args.Contains("--timing-skip-synthetic")?Array.Empty<int>():new[]{30,75,144,165})
             {
                 scheduler.GetType().GetMethod("Reset")!.Invoke(scheduler,null);
                 long beforeFrame=engine.FrameCounter;
@@ -152,20 +207,21 @@ internal static class VideoTimingSmoke
                         throw new InvalidOperationException("A repeated presentation advanced RNG.");
                 }
                 long updates=engine.FrameCounter-beforeFrame;
-                if(updates!=61 || probe.Completed-before!=updates)
+                if(updates!=System.Math.Min(60,refresh)+1 || probe.Completed-before!=updates)
                     throw new InvalidOperationException($"Refresh {refresh} changed simulation updates: {updates}.");
                 synthetic.Add(new{refresh,updates,partialUpdates=0});
             }
-            Console.WriteLine(JsonSerializer.Serialize(new{videoTiming=true,driver,device=engine.ActiveGraphicsDevice,defaultVSync=Consts.VSYNC,results,synthetic,muted=true,partialUpdates=0}));
+            Console.WriteLine(JsonSerializer.Serialize(new{videoTiming=true,driver,device=engine.ActiveGraphicsDevice,defaultVSync=Consts.VSYNC,results,synthetic,exceptions,focused=engine.IsFocused(),debugger=Debugger.IsAttached,window,muted=true,partialUpdates=0}));
             return 0;
         }
-        finally{engine.Dispose();}
+        finally{AppDomain.CurrentDomain.FirstChanceException-=onException;engine.Dispose();}
         void Step()
         {
             int before=probe.Completed;
             long beforeFrame=engine.FrameCounter;
+            if(window){Application.DoEvents();SDL2.SDL.SDL_PumpEvents();}
             render.Invoke(engine,null);
-            if(probe.Completed-before!=engine.FrameCounter-beforeFrame)
+            if(engine.FrameCounter-beforeFrame>1 || probe.Completed-before!=engine.FrameCounter-beforeFrame)
                 throw new InvalidOperationException("A presentation update discarded or duplicated entity PostThink.");
         }
     }

@@ -3,26 +3,22 @@ namespace XSharp.Engine;
 public abstract partial class BaseEngine
 {
     private readonly Timing.FixedRateClock simulationClock = new(System.Diagnostics.Stopwatch.Frequency, Consts.TICKRATE);
-    private bool presentationOnly, suppressPresentation;
+    private bool presentationOnly;
     private Timing.FrameWaiter frameWaiter;
 
-    /// <summary>Run all due complete updates, presenting only the final result.
-    /// A repeated display frame must not poll input, consume a movie row, advance
-    /// RNG, or run either half of the entity lifecycle.</summary>
+    /// <summary>Present every admitted simulation update. Slow presentation slows
+    /// gameplay rather than skipping its intermediate images. Faster displays
+    /// repeat without polling input, consuming a movie row or advancing RNG.</summary>
     private void RenderVideoFrame(long timestamp)
     {
         int ticks = simulationClock.Consume(timestamp);
         try
         {
             presentationOnly = ticks == 0;
-            for (int i = 0; i < System.Math.Max(1, ticks); i++)
-            {
-                suppressPresentation = i < ticks - 1;
-                if (presentationOnly) RenderSingleFrame();
-                else RenderConsoleTimedFrame();
-            }
+            if (presentationOnly) RenderSingleFrame();
+            else RenderConsoleTimedFrame();
         }
-        finally { presentationOnly = false; suppressPresentation = false; }
+        finally { presentationOnly = false; }
     }
 
     /// <summary>Presentation preference, applied by the renderer at the next

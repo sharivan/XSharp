@@ -13,6 +13,33 @@ public partial class LadderGapPhysicsTests
         .GetMethod(method, BindingFlags.NonPublic | BindingFlags.Instance)!.Invoke(engine, values);
     [Theory]
     [InlineData("x1")] [InlineData("x2")] [InlineData("x3")] [InlineData("custom")]
+    public void GraphicsDriverOpensAListBeforeAnyRestartAndSelectionStillConfirms(string profile)
+    {
+        PrepareMenuHost(); engine.ConsoleAutoConfig=false; engine.PauseMenu=PauseMenuProfile.FromName(profile);
+        PrepareGraphicsDriver();
+        SettingsCall("PrecachePauseSettings"); Set("paused",true);
+        var hud=engine.Stage.GetMenuLayout("pause.settings").Elements.OfType<PauseSettingsHUD>().Single();
+        hud.Open=true;hud.Slide=115;hud.Section=2;hud.Selection=3;
+        int confirmations=0;engine.ConfirmGraphicsRestart=_=>{confirmations++;return true;};
+        SettingsCall("UpdatePauseSettings",Keys.SHOT);
+        Assert.Equal(7,hud.Section);Assert.Equal(0,confirmations);Assert.Null(engine.GraphicsRestartTarget);
+        var rows=(string[])typeof(BaseEngine).GetMethod("SettingsRows",BindingFlags.Instance|BindingFlags.NonPublic)!.Invoke(engine,[hud])!;
+        Assert.Contains("recommended",rows[0]);Assert.Contains(rows,r=>r.Contains("dx9"));
+        Assert.Contains(rows,r=>r.Contains("dx11"));Assert.Contains(rows,r=>r.Contains("gl"));
+        hud.Selection=2;SettingsCall("UpdatePauseSettings",Keys.SHOT);
+        Assert.Equal(1,confirmations);Assert.Equal("dx11",engine.GraphicsRestartTarget);
+        Assert.Equal(2,hud.Section);Assert.Equal(3,hud.Selection);
+    }
+    [Fact]
+    public void GraphicsDeviceListMarksAutomaticSelectionAsRecommended()
+    {
+        var hud=new PauseSettingsHUD{Section=6};
+        var rows=(string[])typeof(BaseEngine).GetMethod("SettingsRows",BindingFlags.Instance|BindingFlags.NonPublic)!.Invoke(engine,[hud])!;
+        Assert.Contains("recommended",rows[0]);
+    }
+
+    [Theory]
+    [InlineData("x1")] [InlineData("x2")] [InlineData("x3")] [InlineData("custom")]
     public void ChargeAudioSettingsUsePersistentConvarsAndTheSoundPage(string profile)
     {
         PrepareMenuHost(); engine.ConsoleAutoConfig = false;

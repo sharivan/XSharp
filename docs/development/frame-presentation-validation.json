@@ -1,0 +1,270 @@
+{
+  "date": "2026-12-07",
+  "scope": "No hidden simulation catch-up; fading-text work; DX9 form entry; native settings reset and explicit graphics lists",
+  "policy": "Every admitted simulation update is presented. Below 60 presentations per second gameplay slows. Faster refresh can repeat images without advancing input/AI/RNG.",
+  "supersedesPolicyIn": "docs/development/video-timing-validation.json",
+  "failingBefore": {
+    "fontFade": "xsharp-text-fade-before-tests.log",
+    "clock": "SlowPresentationNeverRunsUnshownSimulationUpdates: six hidden updates admitted after 100 ms",
+    "dx9": "xsharp-dx9-window-before-detail.log",
+    "settingsReset": "xsharp-menu-reset-before.log",
+    "driverList": "xsharp-driver-menu-before.log"
+  },
+  "focusedValidation": {
+    "renderPassed": 106,
+    "clockAndMenuPassed": 24,
+    "nativeSettingsResetCasesPassed": 6,
+    "nativeSettingsResetDrivers": [
+      "direct3d11",
+      "opengl"
+    ],
+    "nativeSettingsResetProfiles": [
+      "x1",
+      "x2",
+      "x3"
+    ]
+  },
+  "spongeFixture": {
+    "level": "X2/02.xlevel",
+    "checkpoint": 1,
+    "position": [
+      2832.390625,
+      367.375
+    ],
+    "size": [
+      1024,
+      896
+    ],
+    "notificationFade": true,
+    "muted": true,
+    "hiddenWindow": true
+  },
+  "performance": [
+    {
+      "case": "Before fade correction, Intel DX11",
+      "vsync": false,
+      "presentationFps": 13.538,
+      "maxFrameMs": 286.934,
+      "log": "xsharp-sponge-text-fade-before.log"
+    },
+    {
+      "case": "After corrections, Intel DX11",
+      "vsync": false,
+      "presentationFps": 59.98453,
+      "maxFrameMs": 22.6964,
+      "log": "xsharp-graphics-native-fixed/timing-0-direct3d11.log"
+    },
+    {
+      "case": "After corrections, NVIDIA DX11 rerun",
+      "vsync": false,
+      "presentationFps": 60.01995,
+      "maxFrameMs": 17.24,
+      "log": "xsharp-graphics-native-fixed/diagnostic-0-direct3d11.log"
+    },
+    {
+      "case": "After corrections, Intel DX9",
+      "vsync": false,
+      "presentationFps": 59.99457,
+      "maxFrameMs": 17.36,
+      "log": "xsharp-graphics-native-fixed/diagnostic-1-direct3d9.log"
+    },
+    {
+      "case": "After corrections, OpenGL",
+      "vsync": false,
+      "presentationFps": 59.9968,
+      "maxFrameMs": 19.16,
+      "log": "xsharp-graphics-native-fixed/diagnostic-2-opengl.log"
+    }
+  ],
+  "limits": [
+    "Managed-debugger probe after correction used a shown/focused window on a private non-input desktop and measured near60FPS with notification fade. The exact user Visual Studio F5 session remains unverified.",
+    "An earlier NVIDIA run after correction measured54.77FPS with198.24ms maximum. Cause remains unclassified; a clean rerun does not prove this outlier fixed.",
+    "Hidden-window DX9 VSync-on measured45.62FPS, with slow frames predominantly in Present (~30ms). Default VSync-off was near60FPS. No physical monitor modes changed.",
+    "Native reset cases protect skin/resource/navigation state, not a manual visual review of every menu or every physical GPU transition.",
+    "Existing Iceless contract and per-step physics must remain unchanged; these graphics tests do not establish new original-game parity."
+  ],
+  "fullGate": {
+    "command": "pwsh -NoProfile -File tools/Test-Regressions.ps1 -NoRestore",
+    "evidenceDirectory": "C:\\Users\\miste\\AppData\\Local\\Temp\\XSharp-regressions\\20261208-002603-043",
+    "managedProjects": [
+      {
+        "project": "dotnet-AudioExtractor.Tests",
+        "passed": 60,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "project": "dotnet-EnemyExtractor.Tests",
+        "passed": 93,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "project": "dotnet-XSharp.Audio.Tests",
+        "passed": 120,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "project": "dotnet-XSharp.Console.Tests",
+        "passed": 53,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "project": "dotnet-XSharp.LevelEditing.Tests",
+        "passed": 58,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "project": "dotnet-XSharp.Physics.Tests",
+        "passed": 50,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "project": "dotnet-XSharp.Render.Tests",
+        "passed": 112,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "project": "dotnet-XSharp.Scripting.Tests",
+        "passed": 31,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "project": "dotnet-XSharp.Tests",
+        "passed": 7003,
+        "failed": 0,
+        "skipped": 0
+      }
+    ],
+    "managedPassed": 7580,
+    "pythonSuites": [
+      {
+        "suite": "coverage-inventory",
+        "passed": 4
+      },
+      {
+        "suite": "tools",
+        "passed": 39
+      },
+      {
+        "suite": "parity",
+        "passed": 63
+      },
+      {
+        "suite": "levels",
+        "passed": 27
+      },
+      {
+        "suite": "bizhawk-tools",
+        "passed": 33
+      }
+    ],
+    "pythonPassed": 166,
+    "failed": 0,
+    "skipped": 0,
+    "iceless": "Retained Y/VX/VY/HP/RNG418 inputs, X through318; camera and later X remain open"
+  },
+  "managedDebuggerProbe": {
+    "debugger": "netcoredbg3.2.0-1092",
+    "log": "C:\\Users\\miste\\AppData\\Local\\Temp\\xsharp-sponge-managed-window-fade-after.log",
+    "driver": "direct3d11",
+    "device": "Intel HD Graphics4000",
+    "privateNonInputDesktop": true,
+    "debuggerAttached": true,
+    "windowShown": true,
+    "focused": true,
+    "muted": true,
+    "exceptions": {},
+    "partialUpdates": 0,
+    "results": [
+      {
+        "vsync": false,
+        "fps": 60.02488800521671,
+        "simulationHz": 60.02488800521671,
+        "maximumFrameMs": 18.984,
+        "p95FrameMs": 17.0452
+      },
+      {
+        "vsync": true,
+        "fps": 59.74556455152266,
+        "simulationHz": 59.74556455152266,
+        "maximumFrameMs": 20.6207,
+        "p95FrameMs": 16.8979
+      },
+      {
+        "vsync": false,
+        "fps": 60.00006743809233,
+        "simulationHz": 60.00006743809233,
+        "maximumFrameMs": 21.2295,
+        "p95FrameMs": 17.0475
+      }
+    ]
+  },
+  "graphicsRestart": {
+    "graphicsRestart": true,
+    "results": [
+      {
+        "from": "dx11",
+        "target": "dx11",
+        "hostRestart": false,
+        "samePlayer": true,
+        "simulationPreserved": true
+      },
+      {
+        "from": "dx11",
+        "target": "gl",
+        "hostRestart": false,
+        "samePlayer": true,
+        "simulationPreserved": true
+      },
+      {
+        "from": "gl",
+        "target": "dx9",
+        "hostRestart": true,
+        "samePlayer": false,
+        "simulationPreserved": true
+      },
+      {
+        "from": "dx9",
+        "target": "dx11",
+        "hostRestart": true,
+        "samePlayer": false,
+        "simulationPreserved": true
+      },
+      {
+        "target": "dx11",
+        "device": "pci:8086:0166:10E81462:08",
+        "Name": "Intel(R) HD Graphics 4000",
+        "hostRestart": false,
+        "samePlayer": true,
+        "simulationPreserved": true
+      },
+      {
+        "target": "dx11",
+        "device": "pci:10DE:11E0:10E81462:A1",
+        "Name": "NVIDIA GeForce GTX 770M",
+        "hostRestart": false,
+        "samePlayer": true,
+        "simulationPreserved": true
+      }
+    ],
+    "muted": true,
+    "log": "C:\\Users\\miste\\AppData\\Local\\Temp\\xsharp-graphics-restart-frame-fix.log"
+  },
+  "hostBuilds": {
+    "configuration": "Debug",
+    "projects": [
+      "XSharp.LevelSandbox",
+      "XSharpDemo"
+    ],
+    "warnings": 0,
+    "errors": 0,
+    "normalOutputUpdated": true
+  }
+}

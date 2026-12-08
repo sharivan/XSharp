@@ -68,7 +68,12 @@ public abstract partial class BaseEngine
         if ((pressed & (Keys.LWS | Keys.SELECT)) != 0)
         {
             if (hud.Section == 0) hud.Open = false;
-            else { hud.Section = hud.Section == 6 ? 2 : 0; hud.Selection = 0; }
+            else
+            {
+                int previous = hud.Section;
+                hud.Section = previous is 6 or 7 ? 2 : 0;
+                hud.Selection = previous == 7 ? 3 : previous == 6 ? 4 : 0;
+            }
             return true;
         }
         var rows = SettingsRows(hud);
@@ -90,13 +95,7 @@ public abstract partial class BaseEngine
                 if (selection == 0) ToggleSettingsVariable("r_filter_linear");
                 else if (selection == 1) ToggleSettingsVariable("r_pause_original");
                 else if (selection == 2) ToggleSettingsVariable("r_vsync");
-                else if (selection == 3)
-                {
-                    var drivers = new[] { "auto" }.Concat(AvailableGraphicsDrivers).ToArray();
-                    int index = Array.IndexOf(drivers, RequestedGraphicsDriver);
-                    try { Console.Variables["r_driver"].Set(drivers[(index + change + drivers.Length) % drivers.Length]); }
-                    catch (XSharp.CommandConsole.ConsoleCommandException error) { hud.Notice = error.Message; }
-                }
+                else if (selection == 3 && accept) { hud.Section = 7; hud.Selection = 0; }
                 else if (selection == 4 && accept) { hud.Section = 6; hud.Selection = 0; }
                 else if (accept) { hud.Section = 0; hud.Selection = 0; }
                 break;
@@ -132,6 +131,18 @@ public abstract partial class BaseEngine
                     Console.Variables["joy_layout"].Set("auto"); SaveConsolePreferences();
                 }
                 else if (accept) { hud.Section = 1; hud.Selection = 0; }
+                break;
+            case 7: // Choose from the complete driver list before confirmation.
+                if (accept)
+                {
+                    var drivers = SettingsDriverChoices;
+                    if (selection < drivers.Length)
+                    {
+                        try { Console.Variables["r_driver"].Set(drivers[selection]); }
+                        catch (XSharp.CommandConsole.ConsoleCommandException error) { hud.Notice = error.Message; }
+                    }
+                    hud.Section = 2; hud.Selection = 3;
+                }
                 break;
             case 6: // Physical graphics device
                 if (accept)
@@ -188,6 +199,13 @@ public abstract partial class BaseEngine
         settingsSuppressUntilRelease = true;
         hud.CaptureAction = -1; hud.Notice = "Binding saved."; SaveConsolePreferences();
     }
+    private string[] SettingsDriverChoices => new[] { "auto" }.Concat(AvailableGraphicsDrivers).Distinct().ToArray();
+    private static string SettingsDriverLabel(string driver) => driver switch
+    {
+        "auto" => "Auto (recommended)", "dx9" => "Direct3D 9 (dx9)",
+        "dx11" => "Direct3D 11 (dx11)", "gl" => "OpenGL (gl)",
+        "webgl" => "WebGL (webgl)", _ => driver
+    };
     private string[] SettingsRows(PauseSettingsHUD hud) => hud.Section switch
     {
         0 => ["Controls", "Graphics", "Sound", "Back to equipment"],
@@ -195,8 +213,9 @@ public abstract partial class BaseEngine
         2 => [$"Filtering: {(Console.Variables["r_filter_linear"].Bool ? "Linear" : "Nearest")}",
             $"Pause layout: {(Console.Variables["r_pause_original"].Bool ? "Original" : "Responsive")}",
             $"VSync: {(Console.Variables["r_vsync"].Bool ? "On" : "Off")}",
-            $"Driver: {RequestedGraphicsDriver}", "Graphics device...", "Back"],
-        6 => new[] { "Auto (best compatible)" }.Concat(GraphicsDevices.Where(d => d.Driver == GraphicsDriver)
+            $"Driver: {SettingsDriverLabel(RequestedGraphicsDriver)}", "Graphics device...", "Back"],
+        7 => SettingsDriverChoices.Select(d => (d == GraphicsDriver ? "* " : "") + SettingsDriverLabel(d)).Append("Back").ToArray(),
+        6 => new[] { "Auto (recommended)" }.Concat(GraphicsDevices.Where(d => d.Driver == GraphicsDriver)
             .GroupBy(d => d.Id).Select(g => g.First()).Select(d => (d.Id == ActiveGraphicsDevice?.Id ? "* " : "") + d.Name)).Append("Back").ToArray(),
         3 => [$"Master volume: {Console.Variables["volume"].Float:P0}", $"Mute: {(Console.Variables["snd_mute"].Bool ? "On" : "Off")}",
             $"Charge volume: {Console.Variables["snd_buster_charge_volume"].Float:P0}",
@@ -225,7 +244,7 @@ public abstract partial class BaseEngine
         var selection = layout.Elements.OfType<MenuPanelHUD>().First(e => e.TargetName == "settings_selection");
         selection.X = x + (native ? 16 : 10); selection.Y = 38 + hud.Selection * 13; selection.Width = width - (native ? 32 : 20); selection.Height = 13;
         selection.Color = new Color(49,78,111,255).ToAbgr();
-        string heading = hud.Section switch { 1 => "Controls", 2 => "Graphics", 3 => "Sound", 4 => "Keyboard", 5 => "Controller", 6 => "Graphics device", _ => "Settings" };
+        string heading = hud.Section switch { 1 => "Controls", 2 => "Graphics", 3 => "Sound", 4 => "Keyboard", 5 => "Controller", 6 => "Graphics device", 7 => "Graphics driver", _ => "Settings" };
         string footer = hud.CaptureAction >= 0 ? (hud.CaptureGamepad ? "Press button. Esc: cancel" : "Press key. Esc: cancel") :
             hud.Notice.Length > 0 ? hud.Notice : native ? "Shot/Jump: OK   L: back" : "Up/Down: select   Shot/Jump: choose   L: back";
         var labels = layout.Elements.OfType<MenuTextHUD>().ToArray();
@@ -235,7 +254,9 @@ public abstract partial class BaseEngine
             labels[i].X = x + (native ? 24 : 14); labels[i].Width = width - (native ? 48 : 28); labels[i].Height = 14;
             labels[i].Y = i == 0 ? (native ? 20 : 12) : i <= rows.Length ? 40 + (i - 1) * 13 : height - 23;
             labels[i].Text = i == 0 ? heading : i <= rows.Length ? rows[i - 1] : footer;
-            if (labels[i] is ProfileSettingsTextHUD styled) styled.Selected = i == 0 || i == hud.Selection + 1;
+            bool recommended = i > 0 && i <= rows.Length && rows[i - 1].Contains("(recommended)", StringComparison.Ordinal);
+            labels[i].Color = recommended ? new Color(255,224,96,255).ToAbgr() : Color.White.ToAbgr();
+            if (labels[i] is ProfileSettingsTextHUD styled) styled.Selected = i == 0 || i == hud.Selection + 1 || recommended;
         }
     }
     private float SettingsSlideFraction => SettingsHUD?.Slide / 115f ?? 0;

@@ -51,6 +51,31 @@ try {
         if ($code -ne 0) { Get-Content -LiteralPath $log -Tail 35; throw "$Name failed ($code). See $log" }
         Get-Content -LiteralPath $log -Tail 3
     }
+    # Native menu/resource lifecycle tests use the host's existing assets rather
+    # than duplicating regenerated audio into every test output directory.
+    foreach ($key in 'XSHARP_TEST_GRAPHICS_HOST','XSHARP_TEST_LEVEL_SMOKE') {
+        $saved[$key] = [Environment]::GetEnvironmentVariable($key, 'Process')
+    }
+    $graphicsHost = if ($saved['XSHARP_TEST_GRAPHICS_HOST']) { $saved['XSHARP_TEST_GRAPHICS_HOST'] } else {
+        Join-Path $repo 'XSharp.LevelSandbox/bin/Debug/net9.0-windows7.0'
+    }
+    $graphicsReady = (Test-Path -LiteralPath (Join-Path $graphicsHost 'Assets/Sounds/Native') -PathType Container)
+    foreach ($game in 'X1','X2','X3') {
+        $graphicsReady = $graphicsReady -and (Test-Path -LiteralPath (Join-Path $graphicsHost "XSharp.Assets.$game.dll") -PathType Leaf)
+    }
+    if ($graphicsReady) {
+        if (-not $saved['XSHARP_TEST_LEVEL_SMOKE']) {
+            $build = @('build', (Join-Path $repo 'tests/XSharp.LevelSmoke/XSharp.LevelSmoke.csproj'), '--verbosity', 'quiet')
+            if ($NoRestore) { $build += '--no-restore' }
+            Invoke-RegressionPhase 'native-graphics-host-build' 'dotnet' $build
+            [Environment]::SetEnvironmentVariable('XSHARP_TEST_LEVEL_SMOKE', (Join-Path $repo 'tests/XSharp.LevelSmoke/bin/Debug/net9.0-windows7.0/XSharp.LevelSmoke.dll'), 'Process')
+        }
+        [Environment]::SetEnvironmentVariable('XSHARP_TEST_GRAPHICS_HOST', $graphicsHost, 'Process')
+    }
+    else {
+        $results.Add([pscustomobject]@{ name = 'native-graphics-fixture'; skipped = $true; reason = 'Built Sandbox data assemblies/native audio are unavailable; renderer unit tests still run.' })
+        Write-Warning 'Native settings reset coverage unavailable: build Sandbox with its native audio/assets, or provide XSHARP_TEST_GRAPHICS_HOST.'
+    }
     Invoke-RegressionPhase 'python-dependencies' 'python' @('-c', 'import lupa; print("Lua tool tests use lupa " + lupa.__version__)')
     Invoke-RegressionPhase 'coverage-inventory' 'python' @('-m', 'unittest', 'discover', '-s', 'tools/validation', '-p', 'test_*.py')
     $projects = Get-ChildItem -LiteralPath $repo -Filter '*.csproj' -Recurse |

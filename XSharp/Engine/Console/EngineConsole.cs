@@ -495,16 +495,14 @@ public abstract partial class BaseEngine
         int ticks = (int) consoleTimeAccumulator;
         consoleTimeAccumulator -= ticks;
         consoleSkipSimulation = ticks == 0;
-        bool outerSuppressPresentation = suppressPresentation;
         try
         {
             for (int i = 0; i < System.Math.Max(1, ticks); i++)
             {
-                suppressPresentation = outerSuppressPresentation || i < ticks - 1;
                 RenderSingleFrame();
             }
         }
-        finally { consoleSkipSimulation = false; suppressPresentation = outerSuppressPresentation; }
+        finally { consoleSkipSimulation = false; }
     }
     private bool replayingConsole;
     private string CaptureConsoleSnapshot()

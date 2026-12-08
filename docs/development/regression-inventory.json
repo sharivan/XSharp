@@ -3,9 +3,9 @@
   "hashing": "SHA256 of UTF-8 text without BOM and with normalized LF line endings",
   "scope": "Discovery of named historical validation receipts and managed test files; not a completeness claim or semantic coverage proof",
   "command": "pwsh -NoProfile -File tools/Test-Regressions.ps1 -NoRestore",
-  "historicalReceiptCount": 68,
+  "historicalReceiptCount": 69,
   "managedTestProjectCount": 9,
-  "managedTestFileCount": 438,
+  "managedTestFileCount": 441,
   "records": [
     {
       "artifact": "docs/audio-extractor-validation.json",
@@ -52,6 +52,19 @@
       "automatedCases": []
     },
     {
+      "artifact": "docs/development/frame-presentation-validation.json",
+      "sha256": "4633D5C0683CA778BAE7CDE47AAD6863F7DC335EA5B53A42AC5D83C5A2CC4636",
+      "coverageReview": "mapped-partial",
+      "automatedCases": [
+        "no-frame-skip-clock",
+        "unavailable-target",
+        "bounded-fading-text",
+        "dx9-window-entry",
+        "native-settings-reset",
+        "explicit-graphics-lists"
+      ]
+    },
+    {
       "artifact": "docs/development/graphics-devices-validation.json",
       "sha256": "6290BE137D258D46A632BFE68B9BF91ACEBE4A11BF04ADA2795CD6FC62809CD9",
       "coverageReview": "mapped-partial",
@@ -77,10 +90,8 @@
     {
       "artifact": "docs/development/video-timing-validation.json",
       "sha256": "1CEA6CDB927E6A96D99B3E0684ACDEDAF7E5EC539204B1A2ED7AC82D892FF9A1",
-      "coverageReview": "mapped-partial",
-      "automatedCases": [
-        "refresh-independent-video-clock"
-      ]
+      "coverageReview": "review-stale",
+      "automatedCases": []
     },
     {
       "artifact": "docs/dialogue-input-validation.json",
@@ -478,7 +489,7 @@
     },
     {
       "project": "XSharp.Render.Tests/XSharp.Render.Tests.csproj",
-      "testFileCount": 9
+      "testFileCount": 12
     },
     {
       "project": "XSharp.Scripting.Tests/XSharp.Scripting.Tests.csproj",
@@ -544,10 +555,13 @@
     "XSharp.Physics.Tests/X2VerticalTraceTests.cs",
     "XSharp.Render.Tests/Dx9ResourceLifetimeTests.cs",
     "XSharp.Render.Tests/Dx9SpriteImageTests.cs",
+    "XSharp.Render.Tests/Dx9WindowLoopTests.cs",
     "XSharp.Render.Tests/FontCacheTests.cs",
     "XSharp.Render.Tests/GraphicsConfigurationTests.cs",
     "XSharp.Render.Tests/GraphicsStartupTests.cs",
+    "XSharp.Render.Tests/NativeSettingsResetTests.cs",
     "XSharp.Render.Tests/PaletteCacheTests.cs",
+    "XSharp.Render.Tests/PresentationAvailabilityTests.cs",
     "XSharp.Render.Tests/RenderTests.cs",
     "XSharp.Render.Tests/SceneMeshTests.cs",
     "XSharp.Render.Tests/VerticalScrollTests.cs",

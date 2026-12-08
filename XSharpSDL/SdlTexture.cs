@@ -29,6 +29,7 @@ public sealed unsafe class SdlTexture : ITexture, IRenderTarget
     private Vector4 uploadedFade;
     private Color uploadedFadeColor;
     private readonly int bytesPerPixel;
+    private int contentWidth, contentHeight;
     public int Width
     {
         get;
@@ -69,6 +70,7 @@ public sealed unsafe class SdlTexture : ITexture, IRenderTarget
         Device = device;
         Width = width;
         Height = height;
+        contentWidth = width; contentHeight = height;
         Format = format;
         this.target = target;
         bytesPerPixel = format == Format.L8 ? 1 : 4;
@@ -202,6 +204,24 @@ public sealed unsafe class SdlTexture : ITexture, IRenderTarget
         new ReadOnlySpan<int>((void*) Pixels, destination.Length).CopyTo(destination);
     }
 
+    // Font cache textures reserve capacity during precache but only sample their
+    // current text plus a transparent filtering border. Keep CPU conversion and
+    // GPU upload proportional to that content, rather than the reserved canvas.
+    internal void SetContentSize(int width, int height)
+    {
+        if (target || width < 1 || height < 1 || width > Width || height > Height)
+            throw new ArgumentOutOfRangeException(nameof(width));
+        if (contentWidth == width && contentHeight == height) return;
+        contentWidth = width; contentHeight = height;
+        uploadedRevision = -1;
+    }
+
+    private void UploadContent(IntPtr source)
+    {
+        var rect = new SDL_Rect { w = contentWidth, h = contentHeight };
+        SdlRenderDevice.Check(SDL_UpdateTexture(uploadHandle, (IntPtr)(&rect), source, Width * 4));
+    }
+
     internal IntPtr GetHandle(Palette palette, FadingControl fading)
     {
         ObjectDisposedException.ThrowIf(Pixels == IntPtr.Zero, this);
@@ -229,11 +249,12 @@ public sealed unsafe class SdlTexture : ITexture, IRenderTarget
         {
             // Composition passes already contain final BGRA pixels. Upload the
             // prepared native storage directly, avoiding a second color walk.
-            SdlRenderDevice.Check(SDL_UpdateTexture(uploadHandle, IntPtr.Zero, Pixels, Pitch));
+            UploadContent(Pixels);
         }
         else
         {
             var colors = uploadPixels;
+            Device.PixelConversionCount += (long)contentWidth * contentHeight;
             if (Format == Format.L8)
             {
                 // Palette/fade work scales with the palette, not with every
@@ -243,8 +264,10 @@ public sealed unsafe class SdlTexture : ITexture, IRenderTarget
                 int capacity = sdlPalette == null ? 256 : System.Math.Min(256, sdlPalette.Capacity);
                 for (int i = 0; i < capacity; i++)
                     lookup[i] = SdlRenderDevice.Fade(sdlPalette?.GetColor(i) ?? new Color((byte)i), fading).ToBgra();
-                for (int i = 0; i < colors.Length; i++)
+                for (int row = 0; row < contentHeight; row++)
+                for (int column = 0; column < contentWidth; column++)
                 {
+                    int i = row * Width + column;
                     byte index = ((byte*)Pixels)[i];
                     if (index >= capacity) throw new ArgumentOutOfRangeException(nameof(palette));
                     colors[i] = lookup[index];
@@ -252,15 +275,17 @@ public sealed unsafe class SdlTexture : ITexture, IRenderTarget
             }
             else
             {
-                for (int i = 0; i < colors.Length; i++)
+                for (int row = 0; row < contentHeight; row++)
+                for (int column = 0; column < contentWidth; column++)
                 {
+                    int i = row * Width + column;
                     var color = Color.FromBgra(((int*) Pixels)[i]);
                     if (Format == Format.X8R8G8B8) color.A = 255;
                     colors[i] = SdlRenderDevice.Fade(color, fading).ToBgra();
                 }
             }
             fixed (int* pointer = colors)
-                SdlRenderDevice.Check(SDL_UpdateTexture(uploadHandle, IntPtr.Zero, (IntPtr) pointer, Width * 4));
+                UploadContent((IntPtr)pointer);
         }
         uploadedRevision = Revision;
         uploadedPalette = sdlPalette;

@@ -126,22 +126,27 @@ internal sealed class SdlFont : IFont
 
     private unsafe void RasterizeCached(CachedText entry, string text, FontDrawFlags flags, Color color, int width, int height)
     {
+        int activeWidth = System.Math.Min(CacheWidth, width + 1);
+        int activeHeight = System.Math.Min(CacheHeight, height + 1);
+        entry.Texture.SetContentSize(activeWidth, activeHeight);
         using (var graphics = System.Drawing.Graphics.FromImage(rasterBitmap))
         using (var brush = new SolidBrush(System.Drawing.Color.FromArgb(color.A, color.R, color.G, color.B)))
         using (var format = Format(flags))
         {
-            graphics.Clear(System.Drawing.Color.Transparent);
             graphics.CompositingMode = CompositingMode.SourceCopy;
+            // Clear one extra texel for linear sampling, including when a cache
+            // entry previously held a wider/taller string.
+            graphics.FillRectangle(System.Drawing.Brushes.Transparent, 0, 0, activeWidth, activeHeight);
             graphics.TextRenderingHint = TextRenderingHint.AntiAliasGridFit;
             graphics.DrawString(text, font, brush, new System.Drawing.RectangleF(0, 0, width, height), format);
         }
-        var source = rasterBitmap.LockBits(new System.Drawing.Rectangle(0, 0, CacheWidth, CacheHeight), ImageLockMode.ReadOnly, PixelFormat.Format32bppArgb);
+        var source = rasterBitmap.LockBits(new System.Drawing.Rectangle(0, 0, activeWidth, activeHeight), ImageLockMode.ReadOnly, PixelFormat.Format32bppArgb);
         var destination = entry.Texture.LockRectangle();
         try
         {
-            for (int row = 0; row < CacheHeight; row++)
-                new ReadOnlySpan<byte>((byte*)source.Scan0 + row * source.Stride, CacheWidth * 4)
-                    .CopyTo(new Span<byte>((byte*)destination.DataPointer + row * destination.Pitch, CacheWidth * 4));
+            for (int row = 0; row < activeHeight; row++)
+                new ReadOnlySpan<byte>((byte*)source.Scan0 + row * source.Stride, activeWidth * 4)
+                    .CopyTo(new Span<byte>((byte*)destination.DataPointer + row * destination.Pitch, activeWidth * 4));
         }
         finally { entry.Texture.UnlockRectangle(); rasterBitmap.UnlockBits(source); }
     }

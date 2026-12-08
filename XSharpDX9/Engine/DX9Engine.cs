@@ -647,6 +647,9 @@ public partial class DX9Engine : BaseEngine
 
     protected override void DoRenderLoop(Action action)
     {
+        // SDL can hide its wrapped HWND while disposing the old renderer. A new
+        // DX9 host also starts hidden; the loop constructor does not show it.
+        if (Control is Form form) form.Show();
         using var loop = new RenderLoop(Control);
         while (Running && loop.NextFrame()) action();
     }

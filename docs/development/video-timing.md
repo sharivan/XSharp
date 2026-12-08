@@ -9,18 +9,19 @@ still explicitly select VSync on.
 The realtime host now schedules fixed 60 Hz logical attempts independently of
 presentation. This retains each profile's existing per-tick physics, input,
 animation, demo and RNG behavior. A presentation-only refresh does not call
-`OnFrame`, poll gameplay input, consume a movie row or advance entities. A missed
-display refresh can require several complete Think/PostThink updates; only the
-last is drawn and presented. Logical attempts still honor pause, host timescale,
+`OnFrame`, poll gameplay input, consume a movie row or advance entities. Every admitted Think/PostThink update is drawn and presented. A slow display
+or expensive frame slows gameplay; the scheduler never runs hidden catch-up
+updates to discard their images. This policy supersedes the earlier catch-up
+policy recorded in video-timing-validation.json. Logical attempts still honor pause, host timescale,
 frame advance and intentional original-game update admission. They do not imply
 that gameplay advances while paused.
 
 With VSync off, a separate rational deadline clock limits presentation to 60 Hz.
 Windows uses a high-resolution waitable timer when available, with a short final
 monotonic-clock wait and a fallback for unsupported hosts. With VSync on, the
-graphics device paces presentation, while the simulation accumulator retains its
-60 Hz rate. Noninteger ratios such as 75/60 or 144/60 require repeated display
-images; lower display rates require multiple logical updates per presentation.
+graphics device paces presentation, with a maximum of one logical update per presentation and 60 updates per second.
+Noninteger ratios such as 75/60 or 144/60 require repeated display images;
+a 30 Hz presentation stream advances gameplay at 30 updates per second.
 Pixel-art frames are repeated without interpolation.
 
 Manual `RunSingleFrame` remains one deterministic attempt without a realtime
@@ -33,8 +34,9 @@ Changing VSync is applied before input and AI, so the DX9 device recreation does
 not discard the physics half of a started update. SDL's D3D11/OpenGL backends
 change the swap setting without recreating the renderer or its textures. The
 setting does not restart music. The FPS in the window title counts successful
-presentations, not catch-up logical updates: low display FPS and slow simulation
-are different measurements and must be reported separately.
+presentations. Repeated high-refresh images do not consume simulation updates.
+An unavailable render target does not start input/AI or consume a movie row.
+Explicit host_timescale fast-forward presents every requested update as well.
 
 ## Snes9x reference
 
@@ -70,7 +72,8 @@ off/on/off measurements report **both** presentation FPS and logical updates/s.
 Synthetic refresh checks go through the real engine scheduler and require all
 entity PostThink updates to complete. Hidden-window rates are not a guarantee
 of visible-window throughput or of every physical monitor/driver combination.
-GPU load and backend rendering cost can still reduce presentation FPS.
+GPU load and backend rendering cost can still reduce presentation FPS and
+therefore slow gameplay below 60 logical updates per second.
 
 `--timing-movie=<bk2>` compares manual movie stepping with the production
 scheduler at 30, 50, 75, 144 and 165 Hz. It compares per-input frame/RNG, entity
@@ -79,3 +82,20 @@ equivalence inside XSharp, not original-game or pixel/acoustic equivalence.
 Snapshots normally require the same build. Diagnostic cross-build experiments
 must preserve the original movie and explicitly document any snapshot migration;
 they never relax the engine's production build-identity guard.
+
+## Regression fixes on 2026-12-07
+
+Fading short text previously converted the whole prepared 4096x128 texture on
+every fade step. The cache now clears, copies, converts and uploads only the
+active text rectangle plus its transparent sampling border, retaining prepared
+storage. Pixel tests compare the faded result against the full-canvas reference
+after wide/narrow cache evictions. A conversion-work counter protects the bound.
+
+The muted Sponge fixture supports --timing-level, --timing-checkpoint,
+--timing-position, --timing-host-config and --timing-notification to reproduce
+the level, debug overlays and sustained notification fade. Timing diagnostics
+separate logic, presentation, texture conversion and GC pauses.
+
+See [the regression receipt](frame-presentation-validation.json) for measured
+rates, observed outliers and limits. A clean hidden-window benchmark does not
+establish the user's exact Visual Studio F5 scenario or every VSync/display mode.

@@ -176,9 +176,9 @@
         "VSyncDefaultsOffAndIsAnArchivedPresentationPreference",
         "GraphicsMenuShowsTheCurrentVSyncPreference"
       ],
-      "coverageReview": "mapped-partial",
+      "coverageReview": "superseded-policy",
       "assertionsReviewed": "Pure clock arithmetic, fixed logical rate across ten presentation rates, rational deadlines, host discontinuities and console/menu startup policy",
-      "notEstablished": "This mapping does not prove GPU throughput or full engine input behavior; separate native/device and user movie scheduler receipts retain their measured scope."
+      "notEstablished": "Historical catch-up policy superseded by explicit no-frame-skip user requirement; original receipt retained. Its old method/source mapping is deliberately stale."
     },
     {
       "id": "graphics-device-policy",
@@ -231,7 +231,7 @@
       "receipt": "docs/development/graphics-devices-validation.json",
       "receiptSha256": "6290BE137D258D46A632BFE68B9BF91ACEBE4A11BF04ADA2795CD6FC62809CD9",
       "testSource": "XSharp.Render.Tests/FontCacheTests.cs",
-      "testSourceSha256": "09A84A15C02192AABDB299924B7D43AD4AE6410E551C8F0EE7AEA15AF98555B3",
+      "testSourceSha256": "EDBF061180E476BF2246C3CA8C9FBB212EBC91E0BC395DAFDA142DA65DDABBD8",
       "methods": [
         "DynamicTextReusesPrecachedTexturesAndPreservesRasterizationAfterEviction"
       ],
@@ -314,6 +314,88 @@
       "coverageReview": "mapped-partial",
       "assertionsReviewed": "Both legacy type names, renderer cross-load, repeated reads/save, one section, preserved user values and unrelated settings",
       "notEstablished": "Complete host startup/gameplay, malformed configuration handling and OS permissions."
+    },
+    {
+      "id": "no-frame-skip-clock",
+      "receipt": "docs/development/frame-presentation-validation.json",
+      "receiptSha256": "4633D5C0683CA778BAE7CDE47AAD6863F7DC335EA5B53A42AC5D83C5A2CC4636",
+      "testSource": "XSharp.Tests/VideoTimingTests.cs",
+      "testSourceSha256": "86C4DB90D3C0600EB0B41ECC1EDAA0B0427F68925088C81F9E094532525E77F3",
+      "methods": [
+        "LogicalRateNeverExceedsAvailablePresentationsOrSixtyHertz",
+        "HighRefreshRepeatsWithoutConsumingInputAndLowRefreshSlowsGameplay",
+        "SlowPresentationNeverRunsUnshownSimulationUpdates"
+      ],
+      "coverageReview": "mapped-partial",
+      "assertionsReviewed": "One logical update per presentation, maximum60Hz, repeat images without consuming input, slower gameplay on slower presentation",
+      "notEstablished": "No full original-game parity, arbitrary display mode, exact user Visual Studio session, or all-hardware throughput claim."
+    },
+    {
+      "id": "unavailable-target",
+      "receipt": "docs/development/frame-presentation-validation.json",
+      "receiptSha256": "4633D5C0683CA778BAE7CDE47AAD6863F7DC335EA5B53A42AC5D83C5A2CC4636",
+      "testSource": "XSharp.Render.Tests/PresentationAvailabilityTests.cs",
+      "testSourceSha256": "168B4EAB68C7FEB91F065B1B1481BA1E2CB557025224376EBB955616D80689F3",
+      "methods": [
+        "AnUnavailableRenderTargetDoesNotAdvanceAnUnshownSimulationFrame"
+      ],
+      "coverageReview": "mapped-partial",
+      "assertionsReviewed": "BeginScene failure never starts an unseen logical update",
+      "notEstablished": "No full original-game parity, arbitrary display mode, exact user Visual Studio session, or all-hardware throughput claim."
+    },
+    {
+      "id": "bounded-fading-text",
+      "receipt": "docs/development/frame-presentation-validation.json",
+      "receiptSha256": "4633D5C0683CA778BAE7CDE47AAD6863F7DC335EA5B53A42AC5D83C5A2CC4636",
+      "testSource": "XSharp.Render.Tests/FontCacheTests.cs",
+      "testSourceSha256": "EDBF061180E476BF2246C3CA8C9FBB212EBC91E0BC395DAFDA142DA65DDABBD8",
+      "methods": [
+        "FadingShortTextDoesNotConvertTheWholePreallocatedCanvas",
+        "FadedTextMatchesTheFullCanvasReferenceAcrossWideAndNarrowEvictions"
+      ],
+      "coverageReview": "mapped-partial",
+      "assertionsReviewed": "Bounded converted text region and native pixel equivalence to full-canvas faded raster after evictions",
+      "notEstablished": "No full original-game parity, arbitrary display mode, exact user Visual Studio session, or all-hardware throughput claim."
+    },
+    {
+      "id": "dx9-window-entry",
+      "receipt": "docs/development/frame-presentation-validation.json",
+      "receiptSha256": "4633D5C0683CA778BAE7CDE47AAD6863F7DC335EA5B53A42AC5D83C5A2CC4636",
+      "testSource": "XSharp.Render.Tests/Dx9WindowLoopTests.cs",
+      "testSourceSha256": "E4156C209C4DB963081ED12A2C35BCED50C0EE8D62417FB409AF192F63CB547B",
+      "methods": [
+        "ANewOrRestartedDx9LoopExplicitlyShowsItsHostWindow"
+      ],
+      "coverageReview": "mapped-partial",
+      "assertionsReviewed": "The actual DX9 loop requests Show before its first delegate; fixture suppresses actual desktop display",
+      "notEstablished": "No full original-game parity, arbitrary display mode, exact user Visual Studio session, or all-hardware throughput claim."
+    },
+    {
+      "id": "native-settings-reset",
+      "receipt": "docs/development/frame-presentation-validation.json",
+      "receiptSha256": "4633D5C0683CA778BAE7CDE47AAD6863F7DC335EA5B53A42AC5D83C5A2CC4636",
+      "testSource": "XSharp.Render.Tests/NativeSettingsResetTests.cs",
+      "testSourceSha256": "C35BC67814B42444528485E508C8DC695452DD69FB3A20100DE25711A8B2BCCB",
+      "methods": [
+        "NativeSettingsKeepTheirSkinAndNavigationAcrossDeviceRecreation"
+      ],
+      "coverageReview": "mapped-partial",
+      "assertionsReviewed": "Six complete-engine native settings skin and navigation resets: X1/X2/X3 on D3D11/OpenGL, muted",
+      "notEstablished": "No full original-game parity, arbitrary display mode, exact user Visual Studio session, or all-hardware throughput claim."
+    },
+    {
+      "id": "explicit-graphics-lists",
+      "receipt": "docs/development/frame-presentation-validation.json",
+      "receiptSha256": "4633D5C0683CA778BAE7CDE47AAD6863F7DC335EA5B53A42AC5D83C5A2CC4636",
+      "testSource": "XSharp.Tests/PauseSettingsTests.cs",
+      "testSourceSha256": "25533D6E38C29CB506123842972636398084A3B7A10C2D7D1D02EF9685C3D543",
+      "methods": [
+        "GraphicsDriverOpensAListBeforeAnyRestartAndSelectionStillConfirms",
+        "GraphicsDeviceListMarksAutomaticSelectionAsRecommended"
+      ],
+      "coverageReview": "mapped-partial",
+      "assertionsReviewed": "Driver row opens list without restart; selection confirms; Auto recommendation in both lists",
+      "notEstablished": "No full original-game parity, arbitrary display mode, exact user Visual Studio session, or all-hardware throughput claim."
     }
   ],
   "hashing": "SHA256 of UTF-8 text without BOM and with normalized LF line endings"

@@ -33,6 +33,7 @@ internal static class SdlNativePauseMenuSmoke
             new IGameContentModule[] { new XSharp.Enemies.X1.X1EnemiesModule(), new XSharp.Objects.X1.X1ObjectsModule(), new XSharp.Bosses.X1.X1BossesModule() },
             new CampaignGameManager("native-sdl-smoke", [level], level.Id), engine =>
             {
+                ((ProbeEngine)engine).Driver = driver;
                 engine.ConsoleAutoConfig = false;
                 foreach (string arg in args.Where(arg => arg.StartsWith("--asset-package=")))
                     engine.RegisterAssetAssembly(Assembly.LoadFrom(Path.GetFullPath(arg[16..])));
@@ -42,7 +43,13 @@ internal static class SdlNativePauseMenuSmoke
                     engine.EquipArmor(ArmorParts.Arms,new(OriginalGame.X2));
                     engine.UseOriginalObjectSlots=args.Contains("--original-object-slots");
                 }
-                else NativePauseMenuSmoke.Configure(engine, game);
+                else
+                {
+                    NativePauseMenuSmoke.Configure(engine, game);
+                    // The general X3 fixture adds a host extension pane. This
+                    // regression targets the normal settings page instead.
+                    if(args.Contains("--settings-reset"))engine.PauseMenu=engine.PauseMenu with{ExtensionPages=[]};
+                }
             });
         var engine = (ProbeEngine) BaseEngine.Engine;
         void Tick(GameKeys keys)
@@ -54,6 +61,25 @@ internal static class SdlNativePauseMenuSmoke
             Tick(GameKeys.NONE);
         Require(engine.Device.Driver == driver && engine.Player.Alive, "Wrong driver or failed level startup.");
         engine.Player.Invincible = true;
+        if(args.Contains("--settings-reset"))
+        {
+            Tick(GameKeys.START);
+            for(int i=0;i<240 && engine.NativePausePhase!=NativePauseMenuPhase.Active;i++)Tick(GameKeys.NONE);
+            Tick(GameKeys.RWS);
+            for(int i=0;i<40;i++)Tick(GameKeys.NONE);
+            Tick(GameKeys.DOWN);Tick(GameKeys.NONE);Tick(GameKeys.SHOT);Tick(GameKeys.NONE);
+            var hud=engine.Stage.GetMenuLayout("pause.settings").Elements.OfType<XSharp.Engine.Entities.HUD.PauseSettingsHUD>().Single();
+            Require(hud.Open && hud.Section==2,"Graphics settings were not open before device reset.");
+            int slide=hud.Slide,selection=hud.Selection;
+            Require(typeof(BaseEngine).GetField("nativeSettingsFrame",Hidden)!.GetValue(engine)!=null,"Missing initial native settings skin.");
+            typeof(BaseEngine).GetMethod("ResetDevice",Hidden)!.Invoke(engine,null);
+            Require(typeof(BaseEngine).GetField("nativeSettingsFrame",Hidden)!.GetValue(engine)!=null,"Device reset lost the native settings frame and fell back to the generic menu.");
+            Require(typeof(BaseEngine).GetField("nativeSettingsGlyphs",Hidden)!.GetValue(engine)!=null,"Device reset lost the native settings font.");
+            Tick(GameKeys.NONE);
+            Require(hud.Open && hud.Section==2 && hud.Slide==slide && hud.Selection==selection,"Device reset changed settings navigation.");
+            Console.WriteLine(System.Text.Json.JsonSerializer.Serialize(new{nativeSettingsReset=true,driver,game=game.ToString(),skinRetained=true,navigationRetained=true,muted=true}));
+            engine.Dispose();return 0;
+        }
         if(args.Contains("--crystal-hunter"))
         {
             string? capture=args.FirstOrDefault(a=>a.StartsWith("--capture="))?[10..];
@@ -161,8 +187,8 @@ internal static class SdlNativePauseMenuSmoke
 
     private sealed class ProbeEngine : SdlEngine
     {
-        private string driver = "";
-        protected override string RendererDriver => driver;
+        internal string Driver { get; set; } = "direct3d11";
+        protected override string RendererDriver => Driver;
         public GameKeys Input
         {
             get; set;
@@ -173,7 +199,7 @@ internal static class SdlNativePauseMenuSmoke
         }
         protected override void Initialize(dynamic initializers)
         {
-            driver = initializers.rendererDriver;
+            Driver = initializers.rendererDriver;
             base.Initialize((object) initializers);
         }
         protected override GameKeys ReadFrameInput(out bool nextFrame)

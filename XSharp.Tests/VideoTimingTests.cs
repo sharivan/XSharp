@@ -13,7 +13,7 @@ public sealed class FixedRateClockTests
     [InlineData(30)] [InlineData(50)] [InlineData(59.94)] [InlineData(60)]
     [InlineData(75)] [InlineData(90)] [InlineData(120)] [InlineData(144)]
     [InlineData(165)] [InlineData(240)]
-    public void SixtyLogicalTicksPerSecondRegardlessOfRefresh(double refresh)
+    public void LogicalRateNeverExceedsAvailablePresentationsOrSixtyHertz(double refresh)
     {
         const long frequency = 10_000_000;
         var clock = new FixedRateClock(frequency, 60);
@@ -24,25 +24,35 @@ public sealed class FixedRateClockTests
         {
             long now = System.Math.Min(frequency * 10, (long) (display * frequency / refresh));
             int due = clock.Consume(now);
-            Assert.InRange(due, 0, 3);
+            Assert.InRange(due, 0, 1);
             total += due;
             previous = now;
             if (now == frequency * 10) break;
         }
         Assert.Equal(frequency * 10, previous);
-        Assert.Equal(600, total);
+        Assert.Equal((int)System.Math.Min(600,System.Math.Ceiling(refresh*10)), total);
     }
 
     [Fact]
-    public void HighRefreshRepeatsWithoutConsumingInputAndLowRefreshCatchesUp()
+    public void HighRefreshRepeatsWithoutConsumingInputAndLowRefreshSlowsGameplay()
     {
         var clock = new FixedRateClock(1000, 60);
         Assert.Equal(1, clock.Consume(0));
         Assert.Equal(0, clock.Consume(6));
         Assert.Equal(0, clock.Consume(13));
         Assert.Equal(1, clock.Consume(20));
-        Assert.Equal(2, clock.Consume(54));
+        Assert.Equal(1, clock.Consume(54));
         Assert.Equal(0, clock.Consume(54));
+    }
+
+    [Fact]
+    public void SlowPresentationNeverRunsUnshownSimulationUpdates()
+    {
+        var clock = new FixedRateClock(1000, 60);
+        Assert.Equal(1, clock.Consume(0));
+        Assert.Equal(1, clock.Consume(100));
+        Assert.Equal(0, clock.Consume(100));
+        Assert.Equal(1, clock.Consume(200));
     }
 
     [Fact]
