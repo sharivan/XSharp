@@ -56,6 +56,18 @@ for base in ("XSharp", "XSharp.Enemies.X1", "XSharp.Enemies.X2", "XSharp.Bosses.
                 record.update(type=namespace[1] + "." + actor[1] + ":" + name, x=args2[2], y=args2[3], width=args2[4], height=args2[5], pivotX=args2[0], pivotY=args2[1], origin=origin2[1], sequence=name)
                 records.append(record)
 
+# Native atlas replacement invalidates hand-cropped legacy coordinates. Read
+# audited initial selectors from the same OAM/script receipt as the runtime art.
+from editor_sprite_metadata import native_preview, merge_previews
+for actor, manifest, image, selector, sequence in (
+    ("Snowball/Snowball.cs", "snowball-art.json", "Snowball.png", 0, "Small"),
+    ("SnowShooter/SnowShooter.cs", "snow-shooter-art.json", "Snow Shooter.png", 1, "Idle"),
+):
+    record = native_preview(root, "XSharp/Engine/Entities/Enemies/"+actor,
+        "docs/enemies/native/"+manifest, "XSharp/Assets/Sprites/Enemies/X1/"+image, selector, sequence)
+    records = [row for row in records if row["type"] != record["type"]]
+    records.append(record)
+
 # Pickups share the weapon sheet; their first stationary frame is declared in Weapon.cs.
 # Parse those declarations too rather than duplicating sprite coordinates in the editor.
 weapon = root / "XSharp/Engine/Entities/Weapons/Weapon.cs"
@@ -77,6 +89,12 @@ for actor, sequence_name in (("SmallHealthRecover", "SmallHealthRecoverIdle"),
                     "source": weapon.relative_to(root).as_posix(), "sequence": sequence_name})
 
 target = root / "XSharpLevelEditor/Assets/Entities/LegacySprites.json"
+if target.exists():
+    existing = json.loads(target.read_text(encoding="utf-8-sig"))
+    retained = {row["type"] for row in existing} - {row["type"] for row in records}
+    records = merge_previews(existing, records)
+    if retained:
+        print("Retained legacy previews outside the current declarative parser: " + ", ".join(sorted(retained)))
 target.parent.mkdir(parents=True, exist_ok=True)
 target.write_text(json.dumps(records, indent=2) + "\n", encoding="utf-8")
 print(f"Exported {len(records)} legacy frame declarations to {target}")

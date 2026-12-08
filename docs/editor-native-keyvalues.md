@@ -77,3 +77,14 @@ source/factory provenance. This includes pre-roster actors such as Axe Max,
 Bomb Been, Ray Bit and Snow Shooter. Logical entities, tile-based scenery and actor stubs without a
 declared sprite retain editor markers. This is a placement preview, not a
 simulation of player-relative targeting or of every native animation phase.
+
+
+Native replacement atlases: Export-EditorSpriteMetadata.py now reads the reviewed
+initial animation selector and OAM frame from each registered native art receipt
+instead of retaining coordinates from the obsolete hand-cropped PNG. The helper
+checks the PNG hash, script coverage and crop bounds before replacing metadata.
+Snowball uses selector0/Small and Snow Shooter selector1/Idle. New source ports
+should register their own reviewed initial selector in this same exporter.
+Unrecognized legacy declarations are preserved and reported during refresh;
+this avoids dropping the existing Player preview. See the
+[validation receipt](development/editor-native-preview-validation.json).

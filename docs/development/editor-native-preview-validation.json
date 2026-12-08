@@ -1,0 +1,38 @@
+{
+  "date": "2026-12-07",
+  "scope": "Regenerable editor idle previews for native Snowball/Snow Shooter atlases; preserve unrelated legacy entries",
+  "failingBefore": {
+    "tests": 2,
+    "log": "%TEMP%/xsharp-editor-native-previews-before.log",
+    "finding": "Snow Shooter crop began atx309 outside its new304-pixel atlas; Snowball retained its obsolete sheet crop/origin expression."
+  },
+  "python": {
+    "passed": 6,
+    "failed": 0,
+    "skipped": 0,
+    "command": "python -m unittest discover -s tools/tests -p test_editor_native_previews.py"
+  },
+  "editorBuild": {
+    "warnings": 0,
+    "errors": 0
+  },
+  "editorSmoke": {
+    "command": "dotnet XSharpLevelEditor/bin/Debug/net9.0-windows7.0/XSharpLevelEditor.dll --self-test <log>",
+    "result": "Passed",
+    "catalogEntries": 197,
+    "log": "%TEMP%/xsharp-editor-native-previews-smoke.log",
+    "engineAudioRenderDevicesInitialized": false,
+    "visiblePreviews": 137,
+    "diagnostics": []
+  },
+  "limits": [
+    "This source/preview regression is independent of complete original gameplay pixel parity.",
+    "The Player declaration remains outside the numeric declaration parser; refresh preserves its existing preview and reports it rather than silently dropping it.",
+    "The full WinForms smoke is repeatable through the executable flag but is not automatically run by the central managed/Python runner."
+  ],
+  "levelEditingTests": {
+    "passed": 58,
+    "failed": 0,
+    "skipped": 0
+  }
+}

@@ -3,7 +3,7 @@
   "hashing": "SHA256 of UTF-8 text without BOM and with normalized LF line endings",
   "scope": "Discovery of named historical validation receipts and managed test files; not a completeness claim or semantic coverage proof",
   "command": "pwsh -NoProfile -File tools/Test-Regressions.ps1 -NoRestore",
-  "historicalReceiptCount": 71,
+  "historicalReceiptCount": 72,
   "managedTestProjectCount": 9,
   "managedTestFileCount": 449,
   "records": [
@@ -50,6 +50,14 @@
       "sha256": "D1BF45DA7680BCC9B2E3230EC1EC3BC3C7D02114D6A784F54CA8CC76760CC390",
       "coverageReview": "pending",
       "automatedCases": []
+    },
+    {
+      "artifact": "docs/development/editor-native-preview-validation.json",
+      "sha256": "AA2F2CD940B593EBE97D01D7254E9CDF23C49AF4D131C7B55995D33FBCF508C3",
+      "coverageReview": "mapped-partial",
+      "automatedCases": [
+        "editor-native-atlas-previews"
+      ]
     },
     {
       "artifact": "docs/development/frame-presentation-validation.json",

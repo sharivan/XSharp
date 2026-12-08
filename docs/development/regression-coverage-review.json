@@ -534,6 +534,24 @@
       "coverageReview": "mapped-partial",
       "assertionsReviewed": "Final init parameter restoration precedes native controller initialization: emitted debris velocity and respawn body origin",
       "notEstablished": "No complete original Snow Shooter/Snowball movie, pixel/acoustic parity or complete native pool/task/lag scheduling."
+    },
+    {
+      "id": "editor-native-atlas-previews",
+      "receipt": "docs/development/editor-native-preview-validation.json",
+      "receiptSha256": "AA2F2CD940B593EBE97D01D7254E9CDF23C49AF4D131C7B55995D33FBCF508C3",
+      "testSource": "tools/tests/test_editor_native_previews.py",
+      "testSourceSha256": "C7F97890888AD5D7D2F4CA1553EA9F001479753793E3B115F6A29E5CBA374E20",
+      "methods": [
+        "test_snow_shooter_preview_uses_the_native_idle_crop_and_origin",
+        "test_snowball_preview_uses_the_native_small_crop_and_origin",
+        "test_native_preview_regenerates_without_rom_or_engine_startup",
+        "test_unretained_native_preview_selector_is_rejected",
+        "test_unmatched_native_atlas_is_rejected",
+        "test_refresh_preserves_unrecognized_previews_and_existing_order"
+      ],
+      "coverageReview": "mapped-partial",
+      "assertionsReviewed": "Checked-in native crops/origins, ROM-free metadata regeneration, selector/hash validation and preservation of unsupported preview declarations",
+      "notEstablished": "No full original gameplay pixel parity; WinForms smoke is separately invoked and the legacy Player declaration remains outside this parser."
     }
   ],
   "hashing": "SHA256 of UTF-8 text without BOM and with normalized LF line endings"
