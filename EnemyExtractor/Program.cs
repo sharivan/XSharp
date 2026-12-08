@@ -12,6 +12,7 @@ bool allPalettes = false;
 bool soundCalls = false;
 bool x1TerrainArt = false;
 bool x1SnowballArt = false;
+bool x1SnowShooterArt = false;
 bool x3CapsuleArt = false;
 bool x1CapsuleArt = false;
 bool x2CapsuleArt = false;
@@ -31,6 +32,9 @@ try
         string Next() => ++index < args.Length ? args[index] : throw new ArgumentException("Missing option value.");
         switch (args[index])
         {
+            case "--x1-snow-shooter-art":
+                x1SnowShooterArt = true;
+                break;
             case "--x1-snowball-art":
                 x1SnowballArt = true;
                 break;
@@ -115,6 +119,14 @@ try
             default:
                 throw new ArgumentException($"Unknown option {args[index]}.");
         }
+    }
+    if (x1SnowShooterArt)
+    {
+        if (roms.Count != 1 || output == null || args.Length != 5)
+            throw new ArgumentException("Snow Shooter art requires --x1-snow-shooter-art, one --rom and --output directory.");
+        X1SnowShooterArtExporter.Export(RomImage.Load(roms[0]), output);
+        Console.WriteLine("Extracted native Snow Shooter body/projectile OAM, palette and animation scripts.");
+        return 0;
     }
     if (x1SnowballArt)
     {
@@ -314,6 +326,8 @@ static void Help() => Console.WriteLine("""
       Inspects native queue calls without graphics extraction; default call depth 0. No inferred silence or AI translation.
       --sound-pool enemy-projectile selects the separate projectile table (IDs 00..32; default 01..32).
       The default enemy pool retains IDs 01..6A. Equal IDs across pools do not identify the same actor.
+    EnemyExtractor --rom <X1-USA.sfc> --x1-snow-shooter-art --output <directory>
+      Extracts eleven Snow Shooter body/projectile frames and three animation selectors.
     EnemyExtractor --rom <X1-USA.sfc> --x1-snowball-art --output <directory>
       Extracts fourteen Snowball body/debris/dust frames, native origins, palette and animation scripts.
     EnemyExtractor --rom <X1-USA.sfc> --x1-terrain-art --output <directory>

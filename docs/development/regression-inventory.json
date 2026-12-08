@@ -3,9 +3,9 @@
   "hashing": "SHA256 of UTF-8 text without BOM and with normalized LF line endings",
   "scope": "Discovery of named historical validation receipts and managed test files; not a completeness claim or semantic coverage proof",
   "command": "pwsh -NoProfile -File tools/Test-Regressions.ps1 -NoRestore",
-  "historicalReceiptCount": 70,
+  "historicalReceiptCount": 71,
   "managedTestProjectCount": 9,
-  "managedTestFileCount": 445,
+  "managedTestFileCount": 449,
   "records": [
     {
       "artifact": "docs/audio-extractor-validation.json",
@@ -158,6 +158,18 @@
       "sha256": "A862AF3A8B68A297F14CEC27DEBCE85B34F74828E3034DEBF8E5299AE1D11710",
       "coverageReview": "pending",
       "automatedCases": []
+    },
+    {
+      "artifact": "docs/enemies/native/snow-shooter-validation.json",
+      "sha256": "98C0D06B4CF3EA1DC550619AB635F74713E86B41749100112D4B472AAF90DFE1",
+      "coverageReview": "mapped-partial",
+      "automatedCases": [
+        "snow-shooter-native-controller",
+        "snow-shooter-native-adapter",
+        "snow-shooter-native-art",
+        "snow-shooter-production-integration",
+        "native-snow-actor-spawn-lifecycle"
+      ]
     },
     {
       "artifact": "docs/enemies/native/snowball-combat-validation.json",
@@ -480,7 +492,7 @@
     },
     {
       "project": "EnemyExtractor.Tests/EnemyExtractor.Tests.csproj",
-      "testFileCount": 12
+      "testFileCount": 13
     },
     {
       "project": "XSharp.Audio.Tests/XSharp.Audio.Tests.csproj",
@@ -500,7 +512,7 @@
     },
     {
       "project": "XSharp.Render.Tests/XSharp.Render.Tests.csproj",
-      "testFileCount": 13
+      "testFileCount": 14
     },
     {
       "project": "XSharp.Scripting.Tests/XSharp.Scripting.Tests.csproj",
@@ -508,7 +520,7 @@
     },
     {
       "project": "XSharp.Tests/XSharp.Tests.csproj",
-      "testFileCount": 377
+      "testFileCount": 379
     }
   ],
   "managedTestFiles": [
@@ -526,6 +538,7 @@
     "EnemyExtractor.Tests/PlayerWeaponExtractorTests.cs",
     "EnemyExtractor.Tests/RuntimeArtExporterTests.cs",
     "EnemyExtractor.Tests/SnowballArtTests.cs",
+    "EnemyExtractor.Tests/SnowShooterArtTests.cs",
     "EnemyExtractor.Tests/TornadoFangExtractorTests.cs",
     "EnemyExtractor.Tests/X1DynamicSpriteTilesTests.cs",
     "EnemyExtractor.Tests/X2CapsuleArtTests.cs",
@@ -577,6 +590,7 @@
     "XSharp.Render.Tests/RenderTests.cs",
     "XSharp.Render.Tests/SceneMeshTests.cs",
     "XSharp.Render.Tests/SnowballProductionTests.cs",
+    "XSharp.Render.Tests/SnowShooterProductionTests.cs",
     "XSharp.Render.Tests/VerticalScrollTests.cs",
     "XSharp.Scripting.Tests/ScriptSessionTests.cs",
     "XSharp.Scripting.Tests/ScriptSourceFileTests.cs",
@@ -816,6 +830,7 @@
     "XSharp.Tests/SnowballCombatTests.cs",
     "XSharp.Tests/SnowballIntegrationTests.cs",
     "XSharp.Tests/SnowballNativeSoundTests.cs",
+    "XSharp.Tests/SnowShooterNativeTests.cs",
     "XSharp.Tests/SourceBranchListenerTests.cs",
     "XSharp.Tests/SourceLineToTests.cs",
     "XSharp.Tests/SourceMathRemapTests.cs",
@@ -868,6 +883,7 @@
     "XSharp.Tests/X1PlayerWaitNativeTests.cs",
     "XSharp.Tests/X1ReserveBankTests.cs",
     "XSharp.Tests/X1SnowballControlTests.cs",
+    "XSharp.Tests/X1SnowShooterControlTests.cs",
     "XSharp.Tests/X1TerrainDebrisTests.cs",
     "XSharp.Tests/X1WallStopRegressionTests.cs",
     "XSharp.Tests/X2ArmBusterTests.cs",

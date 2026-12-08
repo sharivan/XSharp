@@ -1596,6 +1596,38 @@
     },
     {
       "game": "X1",
+      "actor": "SnowShooter",
+      "sourceSpans": [
+        {
+          "address": "87DE93",
+          "length": 420,
+          "sha256": "E7F8252A336566EAA5B0E2CDE8277C48D251063893E4A3284C1A1898B49DADFF",
+          "source": "docs/enemies/native/direct-control-source.json"
+        },
+        {
+          "address": "878968",
+          "length": 87,
+          "sha256": "4A0B6BC2B84F065CC2D561CCAEF2155091E3B2892CA08E8E8C7F252DE7FAC630",
+          "source": "docs/enemies/native/direct-control-source.json"
+        }
+      ],
+      "queueCandidates": [
+        {
+          "address": "87899D",
+          "target": "8088A2",
+          "catalogMappings": [
+            {
+              "command": 52,
+              "context": "Common",
+              "name": "Snow Shooter Projectile Launch"
+            }
+          ]
+        }
+      ],
+      "reviewStatus": "needs semantic/control-flow and runtime review"
+    },
+    {
+      "game": "X1",
       "actor": "Snowball",
       "sourceSpans": [
         {
@@ -3903,8 +3935,8 @@
     }
   ],
   "summary": {
-    "entries": 119,
-    "entriesWithSourceSpans": 64,
-    "queueCandidateReferences": 71
+    "entries": 120,
+    "entriesWithSourceSpans": 65,
+    "queueCandidateReferences": 72
   }
 }

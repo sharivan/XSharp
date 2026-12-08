@@ -1,0 +1,155 @@
+{
+  "schema": 1,
+  "game": "X1",
+  "actor": "Snow Shooter",
+  "enemyId": 83,
+  "romSha1": "449A00631208FBCC8D58209E66D0D488674B7FB1",
+  "source": [
+    {
+      "address": "87DE93",
+      "length": 420,
+      "bytes": "A6 01 FC F9 DE A5 27 F0 36 22 43 9B 84 F0 26 A5 27 29 7F D0 18 C2 20 A5 08 18 69 20 00 85 08 E2 20 22 AB A4 84 A9 01 22 7F A3 84 80 34 A9 F1 25 11 85 11 80 06 A5 34 05 11 85 11 22 03 9B 84 C2 20 A5 08 18 69 20 00 85 08 E2 20 22 B4 80 82 C2 20 A5 08 38 E9 20 00 85 08 E2 20 22 6E 80 82 90 04 22 87 83 82 6B FF DE 31 DF B0 DF 22 7D 82 82 A5 11 29 0E 85 34 22 D4 9E 87 A9 08 85 27 A9 01 85 28 A9 03 85 26 A9 04 85 12 C2 20 A9 2F D4 85 20 E2 20 A9 14 85 33 A9 01 22 07 8F 84 60 A5 33 C9 15 30 04 22 D4 9E 87 A5 33 C9 14 F0 15 C6 33 D0 6A A9 04 85 01 A9 30 85 33 A9 00 22 07 8F 84 4C AF DF C6 33 22 7C A0 84 85 35 A5 11 29 40 D0 0D A9 14 8D 00 00 A9 1C 8D 02 00 4C 7B DF A9 04 8D 00 00 A9 0C 8D 02 00 A5 35 CD 00 00 30 29 A5 35 CD 02 00 10 22 A5 35 0A 0A AA C2 20 BD 37 EE 0A 10 03 09 00 F0 85 1A BD 39 EE 0A 10 03 09 00 F0 85 1C E2 20 4C AF DF A9 5A 85 33 60 C6 33 D0 14 A9 02 85 01 A9 5A 85 33 20 CD DF A9 01 22 07 8F 84 4C CC DF 22 EA 8E 84 60 C2 10 22 58 83 82 D0 5F FE 00 00 A9 23 9D 0A 00 A5 18 9D 18 00 A5 34 05 11 9D 11 00 A5 16 9D 16 00 A9 02 9D 0B 00 A5 11 29 40 F0 11 C2 20 A9 F0 FF 8D 00 00 A9 00 00 8D 02 00 4C 18 E0 C2 20 A9 F0 FF 8D 00 00 A9 00 00 8D 02 00 A5 05 18 6D 02 00 9D 05 00 A5 08 38 ED 00 00 9D 08 00 A5 1A 9D 1A 00 A5 1C 9D 1C 00 E2 30 60",
+      "sha256": "E7F8252A336566EAA5B0E2CDE8277C48D251063893E4A3284C1A1898B49DADFF",
+      "interpretation": "Body53: primary state dispatch, initial20/retry90 counters, stored integer aim,48-update windup and projectile allocation."
+    },
+    {
+      "address": "879ED4",
+      "length": 30,
+      "bytes": "C2 20 AD AD 0B 38 E5 05 90 0B E2 20 A9 40 05 11 85 11 4C F1 9E E2 20 A9 BF 25 11 85 11 6B",
+      "sha256": "D5ED6D5CF9FF19564A0D266608C232154E2C60577FA02085F561AC0328FFBA6C",
+      "interpretation": "Unsigned integer horizontal facing helper; equal coordinates face right."
+    },
+    {
+      "address": "84A07C",
+      "length": 140,
+      "bytes": "08 C2 20 A5 05 8D 00 00 A5 08 8D 02 00 AD AD 0B 8D 04 00 AD B0 0B 8D 06 00 80 03 08 C2 20 E2 10 0B A9 00 00 5B A2 00 A5 04 38 E5 00 85 08 10 0C 49 FF FF 1A 85 08 8A 18 69 20 00 AA A5 02 38 E5 06 85 0A 10 0C 49 FF FF 1A 85 0A 8A 18 69 10 00 AA A5 0A C5 08 B0 0E 48 A5 08 85 0A 68 85 08 8A 18 69 08 00 AA A5 08 0A 0A 0A 85 08 A5 0A 0A 85 0C A0 04 A5 0A C5 08 B0 0B A5 0A 18 65 0C 85 0A E8 88 D0 EF 2B E2 20 BD 5A BB 28 6B",
+      "sha256": "A3CBFB4622DC442735FC25200FE806DADAFDC3C7FABF9CC7C83E9742133262F7",
+      "interpretation": "Integer32-direction selection, native word wrap and octant lookup."
+    },
+    {
+      "address": "878968",
+      "length": 87,
+      "bytes": "A6 01 FC 6E 89 6B 72 89 A2 89 A9 02 85 01 85 27 A9 02 85 26 A9 06 85 12 A9 01 85 28 C2 20 A9 A2 C3 85 20 E2 20 22 B4 80 82 A5 0B 22 07 8F 84 A9 40 85 38 A9 34 22 A2 88 80 60 C6 38 F0 14 22 03 9B 84 22 0A 82 82 22 EA 8E 84 22 B4 80 82 A5 0E D0 04 22 A3 83 82 60",
+      "sha256": "4A0B6BC2B84F065CC2D561CCAEF2155091E3B2892CA08E8E8C7F252DE7FAC630",
+      "interpretation": "Enemy-projectile23: HP2/contact2, descriptorC3A2, palette/script, cue34, lifetime64 before contact/movement and draw-bound removal."
+    },
+    {
+      "address": "82833B",
+      "length": 55,
+      "bytes": "E2 22 6B C2 30 A2 28 12 BD 00 00 F0 F3 8A 18 69 40 00 AA E0 28 14 90 F0 E2 20 A9 01 6B C2 30 A2 28 14 BD 00 00 F0 D9 8A 18 69 40 00 AA E0 28 16 90 F0 E2 20 A9 01 6B",
+      "sha256": "97A5F18177D3B8BF7D4AAB95F11ECFA3C33767FDDA566ECBCFCFD89DD528DFE3",
+      "interpretation": "Success flags and first-free allocation in eight64-byte projectile slots1428..1628."
+    },
+    {
+      "address": "82806E",
+      "length": 113,
+      "bytes": "C2 20 38 A5 05 ED 4D 1E 18 69 40 00 C9 80 01 B0 0D 38 A5 08 ED 50 1E 18 69 40 00 C9 60 01 E2 20 6B C2 20 38 A5 05 ED 4D 1E 18 69 60 00 C9 C0 01 B0 0F 38 A5 08 ED 50 1E 18 69 50 00 C9 80 01 90 2A E2 20 64 0E 6B C2 20 38 A5 05 ED 4D 1E 18 69 20 00 C9 40 01 B0 0F 38 A5 08 ED 50 1E 18 69 10 00 C9 00 01 90 05 E2 20 64 0E 6B E2 20 A9 81 85 0E",
+      "sha256": "8C6E7ED9514142DF92C56CC58D6ED39AF010650FF9F0DF9B9A8F8D39A0A22652",
+      "interpretation": "Retirement64 pixels; draw bounds32 horizontal/16 vertical. The body temporarily offsets Y by32 only while checking draw visibility."
+    },
+    {
+      "address": "86D42F",
+      "length": 5,
+      "bytes": "00 20 07 11 00",
+      "sha256": "0D5BCB8B0070C52920D483455DA94B9D1D6A84972EFBF5D0A391B5F7C171233C",
+      "interpretation": "Body combat box: center(0,32), half-width7 and half-height17."
+    },
+    {
+      "address": "86C3A2",
+      "length": 5,
+      "bytes": "00 F0 05 05 00",
+      "sha256": "63B53BE7532E94A94E1BD69A1F8CF2FF8BB261DBAB2DD811AA52603E53A5D332",
+      "interpretation": "Projectile combat box: center(0,-16), half-width/height5."
+    },
+    {
+      "address": "86BB5A",
+      "length": 64,
+      "bytes": "00 01 02 03 04 00 00 00 08 07 06 05 04 00 00 00 10 0F 0E 0D 0C 00 00 00 08 09 0A 0B 0C 00 00 00 00 1F 1E 1D 1C 00 00 00 18 19 1A 1B 1C 00 00 00 10 11 12 13 14 00 00 00 18 17 16 15 14 00 00 00",
+      "sha256": "F638D4CF27A30ADB194614BE6ECB799E446467D33D18F2D97D8C02AE7E2DFD2F",
+      "interpretation": "Original octant ratio lookup."
+    },
+    {
+      "address": "86EE37",
+      "length": 128,
+      "bytes": "00 00 00 02 7C 00 F0 01 E4 00 C9 01 33 01 99 01 69 01 69 01 99 01 33 01 C9 01 E4 00 F0 01 7C 00 00 02 00 00 F0 01 84 FF C9 01 1C FF 99 01 CD FE 69 01 97 FE 33 01 67 FE E4 00 37 FE 7C 00 10 FE 00 00 00 FE 84 FF 10 FE 1C FF 37 FE CD FE 67 FE 97 FE 97 FE 67 FE CD FE 37 FE 1C FF 10 FE 84 FF 00 FE 00 00 10 FE 7C 00 37 FE E4 00 67 FE 33 01 97 FE 69 01 CD FE 99 01 1C FF C9 01 84 FF F0 01",
+      "sha256": "FC1F9F572DBDDE7BF520DDB365DB2D42F08F80C12DAFE50ED94762043DEBAFF7",
+      "interpretation": "Thirty-two signed8.8 velocity pairs, doubled by the body before emission."
+    },
+    {
+      "address": "AFDAE8",
+      "length": 51,
+      "bytes": "06 00 29 00 2E 00 08 00 00 09 00 01 08 00 02 08 00 03 05 00 04 06 00 05 07 00 06 05 00 07 06 00 08 05 00 09 06 80 08 FD FF 08 80 00 FD FF 08 80 0A FD FF",
+      "sha256": "22DBB5C1270D3038DEF7D1F394E89EF9B973807D310FDF9C14676082D5AF703F",
+      "interpretation": "Sheet88: windup selector0, idle selector1 and projectile selector2."
+    }
+  ],
+  "tables": {
+    "Octants": "00010203040000000807060504000000100F0E0D0C00000008090A0B0C000000001F1E1D1C00000018191A1B1C00000010111213140000001817161514000000",
+    "Speeds": "000000027C00F001E400C901330199016901690199013301C901E400F0017C0000020000F00184FFC9011CFF9901CDFE690197FE330167FEE40037FE7C0010FE000000FE84FF10FE1CFF37FECDFE67FE97FE97FE67FECDFE37FE1CFF10FE84FF00FE000010FE7C0037FEE40067FE330197FE6901CDFE99011CFFC90184FFF001",
+    "Script": "060029002E00080000090001080002080003050004060005070006050007060008050009068008FDFF088000FDFF08800AFDFF"
+  },
+  "body": {
+    "health": 8,
+    "contactDamage": 3,
+    "resistanceRow": 1,
+    "initialCounter": 20,
+    "retryCounter": 90,
+    "windupCounter": 48,
+    "rightCone": [
+      4,
+      12
+    ],
+    "leftCone": [
+      20,
+      28
+    ],
+    "coneUpperExclusive": true,
+    "aim": "Counter20 is sampled once before the19 remaining idle updates and48 windup updates. Facing follows X only above20. The stored velocity does not retarget on release.",
+    "firstShotAfterInitialization": 68,
+    "subsequentInterval": 138,
+    "drawYOffset": 32,
+    "explosionAndDropYOffset": 32,
+    "retirement": "Stored origin for64-pixel bounds; temporary Y+32 only for draw visibility, not an artwork shift."
+  },
+  "projectile": {
+    "pool": "enemy-projectile",
+    "objectId": 35,
+    "entry": "878968",
+    "nativePoolStart": 5160,
+    "slotSize": 64,
+    "nativeCapacity": 8,
+    "storedOriginOffset": [
+      0,
+      16
+    ],
+    "hitboxOffset": [
+      0,
+      -16
+    ],
+    "hitboxHalfSize": [
+      5,
+      5
+    ],
+    "health": 2,
+    "contactDamage": 2,
+    "soundCommand": 52,
+    "soundCall": "87899D",
+    "initialLifetime": 64,
+    "movingUpdates": 63,
+    "order": "Initialization checks visibility and queues34 without moving. Later updates decrement64 before contact/movement; reaching zero removes without moving. Offscreen draw failure also retires.",
+    "allocation": "Reserve before spawning. Failure resets the body to idle/retry90 without a launch cue or RNG. Optional native slots retain recycled coordinate fractions."
+  },
+  "art": {
+    "graphics": 129,
+    "assembly": 136,
+    "palette": 364,
+    "frameCount": 11,
+    "selectors": 3
+  },
+  "architecture": "Shared controller plus shared integer aim/script clocks; legacy Core host and art retained. Old public Common helper identities are forwarded to Shared.",
+  "limits": [
+    "No new original-emulator whole-body/projectile movie, pixel or acoustic comparison.",
+    "The optional pool covers its registered users, not a complete native actor/lag scheduler.",
+    "Generic engine combat/drop admission remains outside this controller port; reviewed HP/contact/resistance and explosion/drop origin are retained."
+  ]
+}

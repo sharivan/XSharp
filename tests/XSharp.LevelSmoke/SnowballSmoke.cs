@@ -72,7 +72,10 @@ internal static class SnowballSmoke
         engine.RNG.Advanced -= CountDraw;
         var debris = engine.Entities.OfType<SnowballDebrisEffect>().Where(e => e.Alive || e.Spawning).ToArray();
         Require(debris.Length == expected && draws == expected * 3, "Breakup allocation/RNG ordering differs from the reviewed source.");
-        for (int tick = 0; tick < 8; tick++) BaseEngine.RunSingleFrame();
+        var emittedVelocities=debris.Select(e=>e.Velocity).ToArray();
+        BaseEngine.RunSingleFrame();
+        for(int i=0;i<debris.Length;i++)Require(debris[i].OriginalControl.Velocity==emittedVelocities[i],"Sprite initialization discarded the emitted fragment velocity.");
+        for (int tick = 1; tick < 8; tick++) BaseEngine.RunSingleFrame();
         Require(debris.Where(e => e.Alive).All(e => e.CurrentAnimation.CurrentFrameBoundingBox.Width <= 16), "Debris reused a full body frame.");
         Require(cues.Any(c => c.Command == 0x57 && c.Action == "Snowball breakup"), "Breakup did not queue native57.");
         Require(((System.Collections.ICollection)cache.GetValue(engine)!).Count == cached, "Snowball loaded an unprepared sound during gameplay.");

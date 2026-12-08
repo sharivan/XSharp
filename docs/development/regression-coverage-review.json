@@ -418,7 +418,7 @@
       "receipt": "docs/enemies/native/snowball-controller-validation.json",
       "receiptSha256": "93C05718A385528AE7861F7D2AE40B3B6AA1E3243FB8B4C5A0BA7F1D64ED2842",
       "testSource": "XSharp.Tests/SnowballIntegrationTests.cs",
-      "testSourceSha256": "A991F41D960233D154D4D3369E418B94BE13CA2FB21E596606EA4B96B299319B",
+      "testSourceSha256": "034381121889AB65ABE1CDA8014B54B8B1AD739C3D36DC80BEBAAD04C80C7EC9",
       "methods": [
         "SnowballFragmentsAndBootFragmentsShareTheSameFreeSlotOrdering",
         "SnowballDoesNotConsumeRngWhenTheSharedOriginalSmallPoolIsFull",
@@ -455,6 +455,85 @@
       "coverageReview": "mapped-partial",
       "assertionsReviewed": "Complete muted host: fixture growth, dust, prepared assets, original debris crops,30 resumed updates and RNG allocation order",
       "notEstablished": "No complete original Snowball replay/pixel/acoustic parity or all-slot scheduler coverage."
+    },
+    {
+      "id": "snow-shooter-native-controller",
+      "receipt": "docs/enemies/native/snow-shooter-validation.json",
+      "receiptSha256": "98C0D06B4CF3EA1DC550619AB635F74713E86B41749100112D4B472AAF90DFE1",
+      "testSource": "XSharp.Tests/X1SnowShooterControlTests.cs",
+      "testSourceSha256": "895F1D15655DA875914D3BDCC215D2AD11AD12005FC21CA9F1C064C202A4BA5A",
+      "methods": [
+        "FirstShotUsesTwentyPlusFortyEightUpdatesAndFurtherShotsUseNinetyPlusFortyEight",
+        "AimAndFacingAreLockedDuringTheWindupAndFailureStillResetsTheCycle",
+        "ForwardAngleWindowUsesTheOriginalHalfOpenSectors",
+        "WindupSelectsNativeFramesWithoutAnExtraAdvanceOnTheTransition",
+        "ProjectileHasSixtyThreeMovesThenExpiresAndCanEnterTheVisibleBoundsAfterInitialization",
+        "SaveResumeRetainsTheStoredAimTimersAndNativeAnimationClock",
+        "NativeHelpersRemainPublicThroughTheirFormerAssemblyAndAreHostIndependent"
+      ],
+      "coverageReview": "mapped-partial",
+      "assertionsReviewed": "Native timing/aim sectors, animation clock, stored velocity, projectile life/visibility, serialized state and forwarded helper identities",
+      "notEstablished": "No complete original Snow Shooter/Snowball movie, pixel/acoustic parity or complete native pool/task/lag scheduling."
+    },
+    {
+      "id": "snow-shooter-native-adapter",
+      "receipt": "docs/enemies/native/snow-shooter-validation.json",
+      "receiptSha256": "98C0D06B4CF3EA1DC550619AB635F74713E86B41749100112D4B472AAF90DFE1",
+      "testSource": "XSharp.Tests/SnowShooterNativeTests.cs",
+      "testSourceSha256": "BC07ADDCB21CB89F4A21963DBB782CB37A4E19C5FCD566AAF66FD8E18F609EB0",
+      "methods": [
+        "SnowShooterUsesTheNativeInitialDelayAndStoredAimRatherThanAReleaseTimeVersor",
+        "SnowShooterProjectileUsesItsOriginalOffsetCollisionBox",
+        "SnowShooterProjectileExpiresBeforeMovementOnItsSixtyFourthUpdate",
+        "SnowShooterRespawnRestoresPlacementBeforeInitializingItsAimOrigin",
+        "SnowShooterLaunchCueBelongsToProjectileInitializationAndDoesNotRepeat",
+        "AFullNativeProjectilePoolSuppressesTheShotAndReuseRetainsItsFractions"
+      ],
+      "coverageReview": "mapped-partial",
+      "assertionsReviewed": "Engine body/child lifecycle, cue ownership, hitbox origin/extent, capacity/RNG and recycled fractions",
+      "notEstablished": "No complete original Snow Shooter/Snowball movie, pixel/acoustic parity or complete native pool/task/lag scheduling."
+    },
+    {
+      "id": "snow-shooter-native-art",
+      "receipt": "docs/enemies/native/snow-shooter-validation.json",
+      "receiptSha256": "98C0D06B4CF3EA1DC550619AB635F74713E86B41749100112D4B472AAF90DFE1",
+      "testSource": "EnemyExtractor.Tests/SnowShooterArtTests.cs",
+      "testSourceSha256": "03AEB125EAFA336DB753541A8E58419A94209C6B5A20CC0A8C815F38332749D8",
+      "methods": [
+        "AllElevenNativeFramesAndThreeScriptsExportDeterministically",
+        "RegenerationMatchesTheCheckedInRuntimeAtlasFramesAndMetadata",
+        "AnUnsupportedRevisionIsRejectedBeforeWritingArt"
+      ],
+      "coverageReview": "mapped-partial",
+      "assertionsReviewed": "Regenerable ROM/OAM atlas, all crops/origins/scripts and revision rejection before writes",
+      "notEstablished": "No complete original Snow Shooter/Snowball movie, pixel/acoustic parity or complete native pool/task/lag scheduling."
+    },
+    {
+      "id": "snow-shooter-production-integration",
+      "receipt": "docs/enemies/native/snow-shooter-validation.json",
+      "receiptSha256": "98C0D06B4CF3EA1DC550619AB635F74713E86B41749100112D4B472AAF90DFE1",
+      "testSource": "XSharp.Render.Tests/SnowShooterProductionTests.cs",
+      "testSourceSha256": "24590909D4FF7847F94D9C19FCBB0FF7D04AC46153002710EDED4123A837BD04",
+      "methods": [
+        "SnowShooterFiresNativeProjectilesAndRetainsThemAcrossSaveResume"
+      ],
+      "coverageReview": "mapped-partial",
+      "assertionsReviewed": "Muted complete host in normal/native-slot modes: first shot68, child8x8 image, one cue, prepared assets and40 resumed controller/projectile/slot/RNG updates",
+      "notEstablished": "No complete original Snow Shooter/Snowball movie, pixel/acoustic parity or complete native pool/task/lag scheduling."
+    },
+    {
+      "id": "native-snow-actor-spawn-lifecycle",
+      "receipt": "docs/enemies/native/snow-shooter-validation.json",
+      "receiptSha256": "98C0D06B4CF3EA1DC550619AB635F74713E86B41749100112D4B472AAF90DFE1",
+      "testSource": "XSharp.Tests/SnowballIntegrationTests.cs",
+      "testSourceSha256": "034381121889AB65ABE1CDA8014B54B8B1AD739C3D36DC80BEBAAD04C80C7EC9",
+      "methods": [
+        "SnowballFragmentRetainsItsEmittedVelocityThroughSpriteInitialization",
+        "SnowballRespawnInitializesItsControllerAtTheRestoredPlacement"
+      ],
+      "coverageReview": "mapped-partial",
+      "assertionsReviewed": "Final init parameter restoration precedes native controller initialization: emitted debris velocity and respawn body origin",
+      "notEstablished": "No complete original Snow Shooter/Snowball movie, pixel/acoustic parity or complete native pool/task/lag scheduling."
     }
   ],
   "hashing": "SHA256 of UTF-8 text without BOM and with normalized LF line endings"

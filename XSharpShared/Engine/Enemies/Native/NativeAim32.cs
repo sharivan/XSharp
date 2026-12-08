@@ -1,3 +1,4 @@
+using System;
 namespace XSharp.Enemies.Common.Native;
 
 /// <summary>Integer 32-direction selector from X1 USA $84:A09A..A107.

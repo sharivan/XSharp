@@ -35,6 +35,25 @@ public partial class CommonEnemyIntegrationTests
     }
 
     [Fact]
+    public void SnowballFragmentRetainsItsEmittedVelocityThroughSpriteInitialization()
+    {
+        var ball=PrepareSnowballAudioActor();ball.Break();
+        var piece=engine.Entities.OfType<SnowballDebrisEffect>().First();
+        var emitted=piece.Velocity;Assert.NotEqual(XSharp.Math.Fixed.Geometry.Vector.NULL_VECTOR,emitted);
+        piece.CreateResources();piece.NotifySpawn();piece.PostSpawn();
+        Assert.Equal(emitted,piece.OriginalControl.Velocity);
+    }
+
+    [Fact]
+    public void SnowballRespawnInitializesItsControllerAtTheRestoredPlacement()
+    {
+        var ball=PrepareSnowballAudioActor();ball.Origin=(300,180);ball.Kill();ball.Spawn();
+        ball.NotifySpawn();ball.PostSpawn();
+        Assert.Equal(new XSharp.Math.Fixed.Geometry.Vector(100,100),ball.Origin);
+        Assert.Equal(ball.Origin,ball.OriginalControl.Origin);
+    }
+
+    [Fact]
     public void SnowballDoesNotConsumeRngWhenTheSharedOriginalSmallPoolIsFull()
     {
         var ball = PrepareSnowballAudioActor();

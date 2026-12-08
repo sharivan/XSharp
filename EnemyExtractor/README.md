@@ -447,3 +447,22 @@ regenerate pure controller data. They do not synthesize C# AI. The reviewed C#
 ports and independent retained-instruction tests cover initialization, animation
 markers, reward requests, RNG/movement and retirement. Rendering, original task
 ordering and finite native pools require their own comparisons.
+
+## X1 Snow Shooter body and projectile
+
+`--x1-snow-shooter-art` exports all eleven frames and three native animation
+programs from the supported X1 USA revision, including the separate projectile
+image10. It validates every referenced tile before writing the atlas.
+
+```powershell
+dotnet run --project EnemyExtractor -- --rom XSharp/Assets/ROMs/ShittyDash.mmx --x1-snow-shooter-art --output "$env:TEMP/x1-snow-shooter-art"
+python tools/parity/extract_x1_snow_shooter_source.py --rom XSharp/Assets/ROMs/ShittyDash.mmx --check
+```
+
+Map SnowShooter.png to XSharp/Assets/Sprites/Enemies/X1/Snow Shooter.png,
+X1SnowShooterArtData.g.cs to XSharpShared/Engine/Enemies/X1/, and
+SnowShooter.art.json to docs/enemies/native/snow-shooter-art.json.
+The Python command retains pinned assembly spans, aim/velocity tables and the
+original animation bytecode; omit --check to regenerate those data products.
+The extraction tools do not automatically transpile AI. See the reviewed port
+and validation scope in docs/enemies/native/snow-shooter-controller.md.

@@ -7,6 +7,9 @@
     <Nullable>enable</Nullable>
   </PropertyGroup>
   <ItemGroup>
+    <None Include="../XSharp/Assets/Sprites/Enemies/X1/Snow Shooter.png" Link="Fixtures/SnowShooter/SnowShooter.png" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../XSharpShared/Engine/Enemies/X1/X1SnowShooterArtData.g.cs" Link="Fixtures/SnowShooter/X1SnowShooterArtData.g.cs" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../docs/enemies/native/snow-shooter-art.json" Link="Fixtures/SnowShooter/SnowShooter.art.json" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../XSharp/Assets/Sprites/Enemies/X1/Snowball.png" Link="Fixtures/Snowball/Snowball.png" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../XSharpShared/Engine/Enemies/X1/X1SnowballArtData.g.cs" Link="Fixtures/Snowball/X1SnowballArtData.g.cs" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../docs/enemies/native/snowball-art.json" Link="Fixtures/Snowball/Snowball.art.json" CopyToOutputDirectory="PreserveNewest" />

@@ -1,3 +1,4 @@
+using System;
 namespace XSharp.Enemies.Common.Native;
 
 /// <summary>Native three-byte duration/flags/frame scripts, including relative end-marker loops.

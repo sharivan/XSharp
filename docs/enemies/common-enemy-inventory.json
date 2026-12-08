@@ -394,8 +394,8 @@
       "Name": "SnowShooter",
       "Actor": "XSharp.Engine.Entities.Enemies.SnowShooter.SnowShooter, XSharp",
       "EventId": 83,
-      "Status": "existing implementation retained",
-      "Implementation": "legacy core content"
+      "Status": "reviewed native body and projectile controller",
+      "Implementation": "legacy Core adapter with host-independent X1 aim/script controllers and regenerable native atlas"
     },
     {
       "Game": "X1",

@@ -1,3 +1,4 @@
+using XSharp.Gameplay.X1;
 using XSharp.Engine.Graphics;
 using XSharp.Graphics;
 using XSharp.Math.Fixed;
@@ -41,10 +42,10 @@ public class SnowShooter : Enemy, IFSMEntity<SnowShooterState>
 
     public static readonly FixedSingle SHOT_SPEED = 1024 / 256.0;
     public static readonly FixedSingle SHOT_MAX_SPEED_Y = 614 / 256.0;
-    public const int FRAMES_BETWEEN_SHOOTS = 128;
-    public const int FRAMES_TO_SHOT = 40;
+    public const int FRAMES_BETWEEN_SHOOTS = 90;
+    public const int FRAMES_TO_SHOT = 48;
     public static readonly FixedSingle SHOT_DAMAGE = 2;
-    public static readonly Box SHOT_HITBOX = ((0, 0), (-5, -5), (5, 5));
+    public static readonly Box SHOT_HITBOX = ((0, -16), (-5, -5), (5, 5));
 
     public static readonly FixedSingle ATTACK_DISTANCE_X = 150;
     public static readonly RightTriangle LEFT_SHOT_SENSOR = new((-ATTACK_DISTANCE_X, 0), ATTACK_DISTANCE_X, ATTACK_DISTANCE_X);
@@ -63,26 +64,18 @@ public class SnowShooter : Enemy, IFSMEntity<SnowShooterState>
         spriteSheet.CurrentTexture = Engine.CreateImageTextureFromEmbeddedResource("Sprites.Enemies.X1.Snow Shooter.png");
         spriteSheet.CurrentPalette = palette;
 
-        var sequence = spriteSheet.AddFrameSquence("Idle");
-        sequence.OriginOffset = -HITBOX.Origin - HITBOX.Mins;
-        sequence.Hitbox = HITBOX;
-        sequence.AddFrame(3, 8, 309, 5, 21, 43, 1, true);
-
-        sequence = spriteSheet.AddFrameSquence("Shooting");
-        sequence.OriginOffset = -HITBOX.Origin - HITBOX.Mins;
-        sequence.Hitbox = HITBOX;
-        sequence.AddFrame(1, 5, 10, 5, 19, 43, 9);
-        sequence.AddFrame(1, 9, 61, 3, 18, 47, 8);
-        sequence.AddFrame(1, 13, 104, 2, 32, 50, 8);
-        sequence.AddFrame(1, 15, 152, 0, 36, 50, 5);
-        sequence.AddFrame(1, 10, 202, 4, 35, 45, 6);
-        sequence.AddFrame(1, 18, 256, 0, 27, 53, 4); // total of 40 frames
-
-        sequence = spriteSheet.AddFrameSquence("Shot");
-        sequence.OriginOffset = -SHOT_HITBOX.Origin - SHOT_HITBOX.Mins;
-        sequence.Hitbox = SHOT_HITBOX;
-        sequence.AddFrame(-1, -1, 365, 17, 8, 8, 1, true);
-
+        foreach (string name in new[] { "Idle", "Shooting", "Shot" })
+        {
+            var sequence=spriteSheet.AddFrameSquence(name);
+            sequence.Hitbox=name=="Shot"?SHOT_HITBOX:HITBOX;
+            foreach(int image in name=="Idle"?new[]{0}:name=="Shot"?new[]{10}:System.Linq.Enumerable.Range(0,10))
+            {
+                var frame=X1SnowShooterArtData.Frames[image];
+                sequence.AddFrame(frame.OriginX,frame.OriginY,frame.Left,frame.Top,frame.Width,frame.Height);
+            }
+        }
+        Engine.PrecacheEntityAssets<SnowShooterShot>();
+        Engine.PrecacheEntityAssets<SnesObjectPoolController>();
         spriteSheet.ReleaseCurrentTexture();
     }
     #endregion
@@ -90,7 +83,7 @@ public class SnowShooter : Enemy, IFSMEntity<SnowShooterState>
     public SnowShooterState State
     {
         get => GetState<SnowShooterState>();
-        set => SetState(value);
+        set { if(value==SnowShooterState.SHOOTING)OriginalControl.StartWindup();else OriginalControl.RestartIdleCycle();SetState(value); }
     }
 
     public SnowShooter()
@@ -102,6 +95,7 @@ public class SnowShooter : Enemy, IFSMEntity<SnowShooterState>
         base.OnCreate();
 
         DefaultDirection = Direction.LEFT;
+        SpawnFacedToPlayer = false;
 
         PaletteName = "snowShooterPalette";
         SpriteSheetName = "SnowShooter";
@@ -109,76 +103,43 @@ public class SnowShooter : Enemy, IFSMEntity<SnowShooterState>
         SetAnimationNames("Idle", "Shooting");
 
         SetupStateArray<SnowShooterState>();
-        RegisterState(SnowShooterState.IDLE, OnIdle, "Idle");
-        RegisterState(SnowShooterState.SHOOTING, OnShooting, "Shooting");
+        RegisterState(SnowShooterState.IDLE, OnOriginalThink, "Idle");
+        RegisterState(SnowShooterState.SHOOTING, OnOriginalThink, "Shooting");
     }
 
-    private void OnIdle(EntityState state, long frameCounter)
+    private long initializedFrame;
+    public X1SnowShooterControl OriginalControl { get; } = new();
+    protected override bool AutomaticallyRetireOffscreen => false;
+    private void OnOriginalThink(EntityState state,long frameCounter)
     {
-        var player = Engine.Player;
-        if (player != null)
-        {
-            if (GetHorizontalDirection(player) != Direction)
-                Direction = Direction.Oposite();
-
-            if (frameCounter >= FRAMES_BETWEEN_SHOOTS)
-            {
-                var sensor = Origin + (Direction == Direction.LEFT ? LEFT_SHOT_SENSOR : RIGHT_SHOT_SENSOR);
-                if (sensor.HasIntersectionWith(player.CollisionBox))
-                    State = SnowShooterState.SHOOTING;
-            }
-        }
+        if(Engine.FrameCounter!=initializedFrame)OriginalControl.Advance(Engine.Player?.Origin??Origin,Emit);
+        OriginalControl.UpdateViewport(Engine.Camera.Left.Floor(),Engine.Camera.Top.Floor(),Engine.Camera.Width.Floor(),Engine.Camera.Height.Floor(),KillOnOffscreen);
+        Direction=OriginalControl.Right?Direction.RIGHT:Direction.LEFT;
+        SetState(OriginalControl.Phase==4?SnowShooterState.SHOOTING:SnowShooterState.IDLE);
+        SetCurrentAnimationByName(State==SnowShooterState.SHOOTING?"Shooting":"Idle",State==SnowShooterState.SHOOTING?OriginalControl.Animation.Frame:0);
+        Animating=false;Visible=OriginalControl.Visible;Velocity=Vector.NULL_VECTOR;
+        if(!OriginalControl.Alive)RetireForProximity();
     }
-
-    private void OnShooting(EntityState state, long frameCounter)
+    private void Emit(X1SnowShooterEmission emission)
     {
-        if (frameCounter >= FRAMES_TO_SHOT)
+        if(Engine.Entities.Count>=Consts.MAX_ENTITIES)return;
+        var pool=Engine.UseOriginalObjectSlots?SnesObjectPoolController.GetOrCreate(Engine,0x1428,64,8).Pool:null;
+        if(pool is { HasFree:false } || Engine.Entities.Count>=Consts.MAX_ENTITIES)return;
+        SnowShooterShot shot=Engine.Entities.Create<SnowShooterShot>(new { Origin=emission.Origin,
+            Velocity=new Vector(FixedSingle.FromSubpixels(emission.Horizontal),FixedSingle.FromSubpixels(-emission.Upward)),
+            Direction=emission.Right?Direction.RIGHT:Direction.LEFT,Layer });
+        if(pool!=null)
         {
-            Shoot();
-            State = SnowShooterState.IDLE;
+            if(!pool.TryAllocate(shot.Index,out var slot))throw new System.InvalidOperationException("Snow Shooter projectile allocation changed.");
+            shot.NativeSlot=slot;shot.Origin=slot.ApplyFractions(emission.Origin);
         }
-    }
-
-    private EntityReference<SnowShooterShot> Shoot()
-    {
-        FixedSingle vx;
-        FixedSingle vy;
-
-        var player = Engine.Player;
-        if (player == null)
-        {
-            vx = SHOT_SPEED * Direction.GetHorizontalSignal();
-            vy = 0;
-        }
-        else
-        {
-            var delta = player.Origin - Origin;
-            var velocity = SHOT_SPEED * delta.Versor();
-
-            var velocityLengthSquare = velocity.GetLengthSquare();
-            if (velocity.Y.Abs > SHOT_MAX_SPEED_Y)
-            {
-                vy = SHOT_MAX_SPEED_Y * velocity.Y.Signal;
-                vx = System.Math.Sqrt(velocityLengthSquare - (FixedDouble) vy * vy) * delta.X.Signal;
-            }
-            else
-            {
-                vy = velocity.Y;
-                vx = velocity.X;
-            }
-        }
-
-        SnowShooterShot shot = Engine.Entities.Create<SnowShooterShot>(new
-        {
-            Origin,
-            Velocity = (vx, vy)
-        });
-
-        if (!PlayNativeSound(0x34, "Snow Shooter projectile launch"))
-            Engine.PlaySound(5, "Beam Pulse"); // $87899D.
-
         shot.Spawn();
-        return shot;
+    }
+    protected override void DoPhysics() { }
+    protected override void OnBroke()
+    {
+        Origin+=(0,32); //87:DEAA..DEBA centers the native explosion and drop at the body.
+        base.OnBroke();
     }
 
     public override FixedSingle GetGravity()
@@ -205,6 +166,19 @@ public class SnowShooter : Enemy, IFSMEntity<SnowShooterState>
         BigAmmoDropOdd = 175; // 1.75%
         LifeUpDropOdd = 25; // 0.25%
 
-        State = SnowShooterState.IDLE;
+        CheckCollisionWithWorld=CheckCollisionWithSolidSprites=false;
+        SetState(SnowShooterState.IDLE);Animating=false;
+    }
+
+    protected override void OnPostSpawn()
+    {
+        // Entity restores authored placement/properties in its post-spawn callback.
+        base.OnPostSpawn();
+        var state=State;
+        initializedFrame=Engine.FrameCounter;
+        OriginalControl.Initialize(Origin,Engine.Player?.Origin??Origin);
+        Direction=OriginalControl.Right?Direction.RIGHT:Direction.LEFT;
+        if(state==SnowShooterState.SHOOTING)OriginalControl.StartWindup();
+        SetState(state);Animating=false;
     }
 }

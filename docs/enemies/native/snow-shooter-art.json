@@ -1,0 +1,161 @@
+{
+  "schema": 1,
+  "romSha1": "449A00631208FBCC8D58209E66D0D488674B7FB1",
+  "graphics": 129,
+  "assembly": 136,
+  "palette": 364,
+  "paletteAddress": 8767360,
+  "paletteBytes": "CC3D3062B36E9C7F0322C336CE434331B7095D0A3F0BFF7FDF515C0C5010C314",
+  "pngSha256": "D2BEBBC5C50A790984F38C1383C95617A8062BD2BBB307919374CF600C00607D",
+  "frames": [
+    {
+      "Index": 0,
+      "Left": 0,
+      "Top": 0,
+      "Width": 21,
+      "Height": 44,
+      "Origin": [
+        10,
+        -6
+      ],
+      "MissingTiles": []
+    },
+    {
+      "Index": 1,
+      "Left": 38,
+      "Top": 0,
+      "Width": 19,
+      "Height": 45,
+      "Origin": [
+        8,
+        -9
+      ],
+      "MissingTiles": []
+    },
+    {
+      "Index": 2,
+      "Left": 76,
+      "Top": 0,
+      "Width": 18,
+      "Height": 48,
+      "Origin": [
+        8,
+        -6
+      ],
+      "MissingTiles": []
+    },
+    {
+      "Index": 3,
+      "Left": 114,
+      "Top": 0,
+      "Width": 35,
+      "Height": 52,
+      "Origin": [
+        8,
+        -1
+      ],
+      "MissingTiles": []
+    },
+    {
+      "Index": 4,
+      "Left": 152,
+      "Top": 0,
+      "Width": 38,
+      "Height": 51,
+      "Origin": [
+        8,
+        1
+      ],
+      "MissingTiles": []
+    },
+    {
+      "Index": 5,
+      "Left": 190,
+      "Top": 0,
+      "Width": 37,
+      "Height": 47,
+      "Origin": [
+        8,
+        -3
+      ],
+      "MissingTiles": []
+    },
+    {
+      "Index": 6,
+      "Left": 228,
+      "Top": 0,
+      "Width": 34,
+      "Height": 54,
+      "Origin": [
+        8,
+        4
+      ],
+      "MissingTiles": []
+    },
+    {
+      "Index": 7,
+      "Left": 266,
+      "Top": 0,
+      "Width": 35,
+      "Height": 47,
+      "Origin": [
+        14,
+        -3
+      ],
+      "MissingTiles": []
+    },
+    {
+      "Index": 8,
+      "Left": 0,
+      "Top": 54,
+      "Width": 28,
+      "Height": 44,
+      "Origin": [
+        17,
+        -6
+      ],
+      "MissingTiles": []
+    },
+    {
+      "Index": 9,
+      "Left": 38,
+      "Top": 54,
+      "Width": 28,
+      "Height": 44,
+      "Origin": [
+        17,
+        -6
+      ],
+      "MissingTiles": []
+    },
+    {
+      "Index": 10,
+      "Left": 76,
+      "Top": 54,
+      "Width": 8,
+      "Height": 8,
+      "Origin": [
+        4,
+        20
+      ],
+      "MissingTiles": []
+    }
+  ],
+  "animations": {
+    "RomSha1": "449A00631208FBCC8D58209E66D0D488674B7FB1",
+    "AssemblyId": 136,
+    "Table": 11524840,
+    "Entries": [
+      11524846,
+      11524881,
+      11524886
+    ],
+    "Segments": [
+      {
+        "Address": 11524840,
+        "Bytes": "BgApAC4ACAAACQABCAACCAADBQAEBgAFBwAGBQAHBgAIBQAJBoAI/f8IgAD9/wiACv3/"
+      }
+    ]
+  },
+  "scope": "Raw original OAM/tiles/palette and three reviewed animation selectors. No AI translation or runtime capture."
+}

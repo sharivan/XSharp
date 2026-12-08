@@ -290,6 +290,29 @@
       ],
       "Code": "XSharp/Engine/Entities/Enemies/AxeMax/AxeMaxTrunk.cs",
       "SoundReview": "Log formation 7D, base and movable logs on initialization, including regeneration. Existing host controller remains an adapter. axe-max-sound-source.json"
+    },
+    {
+      "Game": "X1",
+      "Name": "SnowShooter",
+      "RomSha1": "449A00631208FBCC8D58209E66D0D488674B7FB1",
+      "Address": "87DE93",
+      "Length": 420,
+      "Sha256": "E7F8252A336566EAA5B0E2CDE8277C48D251063893E4A3284C1A1898B49DADFF",
+      "SourceReceipt": "snow-shooter-source.json",
+      "Code": "XSharp/Engine/Entities/Enemies/SnowShooter/SnowShooter.cs",
+      "SoundReview": "Projectile23 initializes cue34 once at87899D; allocation failure emits no cue/RNG. Body and child source, native scripts/aim and atlas are reviewed; complete original runtime parity remains unverified.",
+      "Spans": [
+        {
+          "Address": "87DE93",
+          "Length": 420,
+          "Sha256": "E7F8252A336566EAA5B0E2CDE8277C48D251063893E4A3284C1A1898B49DADFF"
+        },
+        {
+          "Address": "878968",
+          "Length": 87,
+          "Sha256": "4A0B6BC2B84F065CC2D561CCAEF2155091E3B2892CA08E8E8C7F252DE7FAC630"
+        }
+      ]
     }
   ]
 }

@@ -543,7 +543,7 @@ and paired manifest, all 555 installed files passed checksum and decode
 validation. The selected core regression run passed 469 with one skipped
 case. The audio suite passed 101 with one optional fixture skipped.
 
-The [actor sound worklist](native-sound-audit.json) contains 119 entries
+The [actor sound worklist](native-sound-audit.json) contains 120 entries
 with semantic or runtime review still open. Its candidates include already
 reviewed actions, and an empty candidate list cannot establish silence.
 Core legacy actors, boss actions and indirect sound helpers need additional
@@ -707,3 +707,11 @@ actor or stage state before an engine cue can be assigned:
 - **X3 Mine Tortoise** calls the shared 23 helper and queues a second 23 at
   `$07:CD82`. The dispatch table at `$07:CBC2` places this routine in active
   substate `0A`. The separate removal path starts at `$07:D000`.
+
+
+Snow Shooter body/projectile adaptation (2026-12-07): cue34 is requested only
+when projectile23 completes initialization, never on an unsuccessful body
+allocation attempt. The bounded audit now includes body87:DE93 and child87:8968
+spans. The regenerated atlas uses the child image10, and complete muted host
+tests protect prepared sounds and one-time cue ownership across save/resume.
+See [source and validation limits](enemies/native/snow-shooter-controller.md).

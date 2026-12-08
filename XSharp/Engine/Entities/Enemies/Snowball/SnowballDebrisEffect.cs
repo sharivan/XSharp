@@ -66,6 +66,12 @@ public class SnowballDebrisEffect : SpriteEffect, IX1SmallPoolEffect
         HasGravity = false;
         KillOnOffscreen = false;
         Blinking = false;
+        Visible = false; Animating = false;
+    }
+
+    protected override void OnPostSpawn()
+    {
+        base.OnPostSpawn();
         initializedFrame = Engine.FrameCounter;
         OriginalControl.InitializeSnowball((byte)DebrisType, NativeSlot, Origin,
             unchecked((short)(Velocity.X.RawValue >> 8)), unchecked((short)(-Velocity.Y.RawValue >> 8)));

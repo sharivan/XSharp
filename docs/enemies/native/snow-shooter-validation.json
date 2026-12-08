@@ -1,0 +1,155 @@
+{
+  "date": "2026-12-07",
+  "scope": "Reviewed Snow Shooter body/projectile/art adaptation and Snowball spawn lifecycle follow-up; functional integration, not full original-game replay parity",
+  "source": "snow-shooter-source.json",
+  "sourceSha256": "24DC56450F29A9AB7BBA92D1B84D360A9107923932D61F536A115672EB6C17FC",
+  "failingBefore": {
+    "respawnPlacement": {
+      "log": "%TEMP%/xsharp-native-controller-respawn-before.log",
+      "failed": 2,
+      "expected": [
+        100,
+        100
+      ],
+      "actual": [
+        300,
+        180
+      ],
+      "finding": "Both body controllers initialized before authored placement was restored."
+    },
+    "snowballFragmentVelocity": {
+      "log": "%TEMP%/xsharp-snowball-velocity-before.log",
+      "failed": 1,
+      "finding": "Sprite.OnSpawn zeroed emitted fragment velocity before native initialization."
+    }
+  },
+  "focused": {
+    "controllerAndAdapter": {
+      "passed": 223,
+      "skipped": 2,
+      "failed": 0,
+      "log": "%TEMP%/xsharp-snow-shooter-lifecycle-after.log",
+      "note": "Broad filtered tests included external source cases skipped without their environment overrides. The complete gate supplies all supported local ROMs."
+    },
+    "nativeArt": {
+      "passed": 3,
+      "failed": 0,
+      "skipped": 0,
+      "log": "%TEMP%/xsharp-snow-shooter-art-final.log"
+    }
+  },
+  "fullGate": {
+    "command": "pwsh -NoProfile -File tools/Test-Regressions.ps1 -NoRestore",
+    "evidenceDirectory": "C:\\Users\\miste\\AppData\\Local\\Temp\\XSharp-regressions\\20261208-014559-106",
+    "managedProjects": [
+      {
+        "project": "dotnet-AudioExtractor.Tests",
+        "passed": 60,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "project": "dotnet-EnemyExtractor.Tests",
+        "passed": 99,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "project": "dotnet-XSharp.Audio.Tests",
+        "passed": 120,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "project": "dotnet-XSharp.Console.Tests",
+        "passed": 53,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "project": "dotnet-XSharp.LevelEditing.Tests",
+        "passed": 58,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "project": "dotnet-XSharp.Physics.Tests",
+        "passed": 50,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "project": "dotnet-XSharp.Render.Tests",
+        "passed": 115,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "project": "dotnet-XSharp.Scripting.Tests",
+        "passed": 31,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "project": "dotnet-XSharp.Tests",
+        "passed": 7053,
+        "failed": 0,
+        "skipped": 0
+      }
+    ],
+    "managedPassed": 7639,
+    "pythonSuites": [
+      {
+        "suite": "coverage-inventory",
+        "passed": 4
+      },
+      {
+        "suite": "tools",
+        "passed": 39
+      },
+      {
+        "suite": "parity",
+        "passed": 69
+      },
+      {
+        "suite": "levels",
+        "passed": 27
+      },
+      {
+        "suite": "bizhawk-tools",
+        "passed": 33
+      }
+    ],
+    "pythonPassed": 172,
+    "failed": 0,
+    "skipped": 0,
+    "iceless": "Retained Y/VX/VY/HP/RNG418 inputs, X through318; camera and later X remain open"
+  },
+  "limits": [
+    "No new original-emulator whole-body/projectile movie, pixel or acoustic comparison.",
+    "Combat/drop admission, complete native pools/task scheduling/console lag remain separate precision work.",
+    "Legacy Core adapter/art remain Core content; host-independent controller/helper/data reuse is implemented, HunterBaseStudio integration is not."
+  ],
+  "productionHost": {
+    "result": "Both normal and original-slot modes passed in the full regression TRX",
+    "testSource": "XSharp.Render.Tests/SnowShooterProductionTests.cs",
+    "firstShot": 68,
+    "projectileFrame": 10,
+    "projectileWidth": 8,
+    "saveResumeFrames": 40,
+    "launchCues": 1,
+    "preparedSounds": true,
+    "muted": true,
+    "snowballFollowUp": "Strengthened complete-host test verifies initialized fragment velocities retain their emitted values."
+  },
+  "hostBuilds": {
+    "configuration": "Debug",
+    "projects": [
+      "XSharp.LevelSandbox",
+      "XSharpDemo"
+    ],
+    "warnings": 0,
+    "errors": 0,
+    "normalOutputUpdated": true
+  }
+}

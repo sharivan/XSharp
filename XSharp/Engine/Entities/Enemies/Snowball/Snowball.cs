@@ -228,9 +228,6 @@ public class Snowball : Enemy, IFSMEntity<SnowballState>
         ContactDamage = CONTACT_DAMAGE;
 
         CheckCollisionWithWorld = CheckCollisionWithSolidSprites = false;
-        OriginalControl.Initialize(Origin);
-        initializedFrame = Engine.FrameCounter;
-        Velocity = OriginalControl.Velocity;
         Animating = false;
         Visible = false;
 
@@ -242,6 +239,19 @@ public class Snowball : Enemy, IFSMEntity<SnowballState>
         LifeUpDropOdd = 0; // 0%
 
         State = SnowballState.SMALL;
+    }
+
+    protected override void OnPostSpawn()
+    {
+        base.OnPostSpawn();
+        // Respawn placement and any authored size are restored by Entity here.
+        var size = State;
+        OriginalControl.Initialize(Origin);
+        State = size;
+        initializedFrame = Engine.FrameCounter;
+        Velocity = OriginalControl.Velocity;
+        Animating = false;
+        Visible = false;
     }
 
     protected override void OnExplode()

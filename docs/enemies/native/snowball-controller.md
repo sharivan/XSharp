@@ -88,3 +88,14 @@ replay. Native combat admission, complete slot scheduling/lag and recycled-slot
 position fractions remain future precision work. See
 [snowball-controller-validation.json](snowball-controller-validation.json) for
 actual results and the failing-before visibility regression.
+
+## Spawn lifecycle follow-up
+
+The Snow Shooter port exposed two integration gaps in the earlier Snowball
+milestone: Sprite.OnSpawn cleared emitted debris velocity before controller
+initialization, and body initialization preceded restoration of respawn placement.
+Native body/debris initialization now follows base.OnPostSpawn. New failing-before
+regressions protect both cases, and the complete-host breakup test now checks
+that each initialized fragment retains its emitted velocity. The earlier green
+receipt did not cover these gaps; see snow-shooter-validation.json for this
+follow-up's evidence. No prior original-game parity claim is expanded.
