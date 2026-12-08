@@ -3,9 +3,9 @@
   "hashing": "SHA256 of UTF-8 text without BOM and with normalized LF line endings",
   "scope": "Discovery of named historical validation receipts and managed test files; not a completeness claim or semantic coverage proof",
   "command": "pwsh -NoProfile -File tools/Test-Regressions.ps1 -NoRestore",
-  "historicalReceiptCount": 72,
+  "historicalReceiptCount": 73,
   "managedTestProjectCount": 9,
-  "managedTestFileCount": 449,
+  "managedTestFileCount": 452,
   "records": [
     {
       "artifact": "docs/audio-extractor-validation.json",
@@ -160,6 +160,16 @@
       "sha256": "E92F2E81FA153CFAB7FCF27FFC597B36EBAAB46F9CB5089B5CDE3323D5709787",
       "coverageReview": "pending",
       "automatedCases": []
+    },
+    {
+      "artifact": "docs/enemies/native/igloo-spawner-validation.json",
+      "sha256": "390AAF845130678907593F514090361E1AB1EE5E10BDF691E8CA343F8888BFF4",
+      "coverageReview": "mapped-partial",
+      "automatedCases": [
+        "x1-igloo-native-generator",
+        "x1-igloo-generator-adapter",
+        "x1-igloo-generator-production"
+      ]
     },
     {
       "artifact": "docs/enemies/native/penguin-damage-validation.json",
@@ -520,7 +530,7 @@
     },
     {
       "project": "XSharp.Render.Tests/XSharp.Render.Tests.csproj",
-      "testFileCount": 14
+      "testFileCount": 15
     },
     {
       "project": "XSharp.Scripting.Tests/XSharp.Scripting.Tests.csproj",
@@ -528,7 +538,7 @@
     },
     {
       "project": "XSharp.Tests/XSharp.Tests.csproj",
-      "testFileCount": 379
+      "testFileCount": 381
     }
   ],
   "managedTestFiles": [
@@ -592,6 +602,7 @@
     "XSharp.Render.Tests/FontCacheTests.cs",
     "XSharp.Render.Tests/GraphicsConfigurationTests.cs",
     "XSharp.Render.Tests/GraphicsStartupTests.cs",
+    "XSharp.Render.Tests/IglooProductionTests.cs",
     "XSharp.Render.Tests/NativeSettingsResetTests.cs",
     "XSharp.Render.Tests/PaletteCacheTests.cs",
     "XSharp.Render.Tests/PresentationAvailabilityTests.cs",
@@ -848,6 +859,7 @@
     "XSharp.Tests/SpinWheelDamageTests.cs",
     "XSharp.Tests/SpinWheelSlopeIntegrationTests.cs",
     "XSharp.Tests/StageMusicEffectTests.cs",
+    "XSharp.Tests/TombotNativeTests.cs",
     "XSharp.Tests/TornadoFangIntegrationTests.cs",
     "XSharp.Tests/TrapperScanTests.cs",
     "XSharp.Tests/UnreviewedContentIdleTests.cs",
@@ -887,6 +899,7 @@
     "XSharp.Tests/X1EnemyTerrainTests.cs",
     "XSharp.Tests/X1HeartTankTimingTests.cs",
     "XSharp.Tests/X1IcelessLadderTests.cs",
+    "XSharp.Tests/X1IglooSpawnerControlTests.cs",
     "XSharp.Tests/X1PauseMenuTests.cs",
     "XSharp.Tests/X1PlayerWaitNativeTests.cs",
     "XSharp.Tests/X1ReserveBankTests.cs",

@@ -1,4 +1,6 @@
-﻿using XSharp.Engine.Content;
+﻿using System.Linq;
+using XSharp.Gameplay.X1;
+using XSharp.Engine.Content;
 using XSharp.Engine.Graphics;
 using XSharp.Math.Fixed;
 using XSharp.Math.Fixed.Geometry;
@@ -12,7 +14,7 @@ public class Igloo : Enemy
     public static readonly Box HITBOX = ((0, 0), (-48, -24), (48, 24));
 
     public static readonly FixedSingle TOMBOT_SPAWN_OFFSET_Y = 38;
-    public const int TOMBOT_FIRST_SPAWN_INTERVAL = 166;
+    public const int TOMBOT_FIRST_SPAWN_INTERVAL = 156;
     public const int TOMBOT_SPAWN_INTERVAL = 96;
     #endregion
 
@@ -24,7 +26,8 @@ public class Igloo : Enemy
     }
     #endregion
 
-    private bool firstSpawn;
+    private long initializedFrame;
+    public X1IglooSpawnerControl OriginalSpawner { get; } = new();
     private bool destructionPending;
     private long destructionFrame;
 
@@ -56,9 +59,15 @@ public class Igloo : Enemy
         Health = HP;
         SpawnFacedToPlayer = false;
 
-        firstSpawn = true;
         destructionPending = false;
         destructionFrame = -1;
+    }
+
+    protected override void OnPostSpawn()
+    {
+        base.OnPostSpawn();
+        OriginalSpawner.Initialize();
+        initializedFrame = Engine.FrameCounter;
     }
 
     protected override void OnThink()
@@ -74,22 +83,15 @@ public class Igloo : Enemy
             return;
         }
 
-        if (firstSpawn)
-        {
-            if (FrameCounter == TOMBOT_FIRST_SPAWN_INTERVAL)
-            {
-                firstSpawn = false;
-                SpawnTombot();
-            }
-        }
-        else if ((FrameCounter - TOMBOT_FIRST_SPAWN_INTERVAL) % TOMBOT_SPAWN_INTERVAL == 0)
-        {
-            SpawnTombot();
-        }
+        if (Engine.FrameCounter == initializedFrame) return;
+        int active = Engine.Entities.OfType<Tombot.Tombot>()
+            .Count(actor => (actor.Alive || actor.Spawning) && !actor.MarkedToRemove);
+        OriginalSpawner.Advance(active, () => SpawnTombot());
     }
 
     public EntityReference<Tombot.Tombot> SpawnTombot()
     {
+        if (Engine.Entities.Count >= Consts.MAX_ENTITIES) return null;
         var player = Engine.Player;
 
         Tombot.Tombot tombot = Engine.Entities.Create<Tombot.Tombot>(new

@@ -110,6 +110,7 @@ public class Tombot : Enemy, IFSMEntity<TombotState>
         sequence.AddFrame(0, 1, 414, 49, 18, 9, 2);
         sequence.AddFrame(0, 0, 414, 37, 18, 10, 1, true);
 
+        Engine.PrecacheEntityAssets<TombotLoad>();
         spriteSheet.ReleaseCurrentTexture();
     }
     #endregion

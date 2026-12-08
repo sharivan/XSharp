@@ -195,7 +195,8 @@
       "Actor": "XSharp.Engine.Entities.Enemies.Igloo, XSharp",
       "EventId": 87,
       "Status": "existing implementation retained",
-      "Implementation": "legacy core content"
+      "Implementation": "legacy core content",
+      "GeneratorReview": "Source-derived timers/admission: docs/enemies/native/igloo-spawner-controller.md. Existing receiver retained; Tombot body and native cosmetic refinement remain separate."
     },
     {
       "Game": "X1",

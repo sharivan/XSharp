@@ -1,0 +1,209 @@
+{
+  "schema": 1,
+  "game": "X1",
+  "romSha1": "449A00631208FBCC8D58209E66D0D488674B7FB1",
+  "source": [
+    {
+      "address": "83E404",
+      "length": 989,
+      "bytes": "A6 01 FC 44 E4 A5 27 F0 26 22 43 9B 84 F0 1A A5 27 29 7F D0 0C 22 AB A4 84 A9 01 22 7F A3 84 80 1A A9 F1 25 11 85 11 80 06 A5 33 05 11 85 11 22 03 9B 84 22 B4 80 82 A5 0E D0 04 22 98 83 82 6B 50 E4 F0 E4 14 E5 01 E6 31 E6 63 E6 22 7D 82 82 A5 0B C9 80 D0 02 64 09 A5 0B 29 02 C9 02 F0 0D A5 11 09 10 85 11 29 0E 85 33 4C 77 E4 A5 11 29 0E 85 33 A5 0B 29 10 F0 1D C2 20 AD AD 0B 38 E5 05 90 0B E2 20 A5 0B 09 01 85 0B 4C 9A E4 E2 20 A5 0B 09 00 85 0B A5 0B 29 01 F0 06 A9 40 05 11 85 11 A9 01 85 27 A9 01 85 28 A9 02 85 26 A9 06 85 12 64 35 64 37 64 3B 64 39 C2 20 A9 6A D1 85 20 A9 80 01 85 1C A5 05 85 3C E2 20 A5 0B 29 10 F0 0F A9 02 85 34 A9 04 85 01 64 1A 64 1C 4C E9 E4 A9 10 85 34 A9 00 22 07 8F 84 60 C6 34 F0 07 22 5D 82 82 4C 0F E5 A9 04 85 01 A9 00 85 02 C2 20 64 1A 64 1C E2 20 A9 02 85 34 22 EA 8E 84 60 A6 02 FC 1A E5 60 20 E5 3B E5 C0 E5 C6 34 D0 16 A9 02 85 02 A9 10 85 34 A9 10 85 1F A9 2C 85 35 A9 01 22 07 8F 84 60 C6 35 D0 15 E2 20 A9 04 85 02 A9 10 85 34 A9 18 85 1F A9 10 85 1E 4C BB E5 E2 20 C6 34 D0 15 A9 01 85 34 A9 08 85 1E C2 20 A5 1C C9 00 FF D0 04 E2 20 64 1E E2 20 A5 34 C9 01 F0 07 29 05 D0 03 20 75 E7 E2 20 A5 0B 29 01 F0 0B C2 20 A9 00 02 8D 00 00 4C 99 E5 C2 20 A9 00 FE 8D 00 00 C2 20 A5 1A CD 00 00 D0 04 E2 20 64 1F E2 20 A5 0B 29 01 D0 07 22 B2 81 82 4C B9 E5 22 CF 81 82 E2 20 22 EA 8E 84 60 C6 34 F0 14 A5 0B 29 01 D0 07 22 95 81 82 4C 00 E6 22 74 81 82 4C 00 E6 A9 03 22 07 8F 84 A9 06 85 01 A9 00 85 12 A9 10 05 11 85 11 A9 01 85 39 20 C4 E6 20 8F E6 20 6C E6 20 C9 E7 A9 07 85 2C 60 A5 37 F0 0F A9 08 85 01 A9 02 22 07 8F 84 64 37 4C 30 E6 C6 34 D0 0D 20 8F E6 A5 37 D0 03 20 6C E6 20 C9 E7 22 0A 82 82 20 A4 E7 22 EA 8E 84 60 22 EA 8E 84 A5 0F C9 81 D0 23 A5 11 29 40 F0 09 A5 11 29 BF 85 11 4C 50 E6 A5 11 09 40 85 11 A9 03 22 07 8F 84 A9 06 85 01 A9 01 85 34 22 0A 82 82 60 22 5D 82 82 22 EA 8E 84 60 C2 20 BD 37 EE 10 07 4A 09 00 F0 4C 7B E6 4A 85 1A BD 39 EE 10 07 4A 09 00 F0 4C 8A E6 4A 85 1C E2 20 60 22 7C A0 84 85 36 A5 36 85 38 0A 0A AA C9 40 30 13 A5 11 29 40 F0 1D A9 02 22 07 8F 84 A9 01 85 37 4C C3 E6 A5 11 29 40 D0 0A A9 02 22 07 8F 84 A9 01 85 37 60 C2 10 22 D3 82 82 F0 03 4C 70 E7 FE 00 00 A9 30 9D 0A 00 A5 33 05 11 9D 11 00 A5 18 9D 18 00 A5 16 9D 16 00 9E 02 00 A5 11 29 40 F0 17 C2 20 A9 F7 FF 8D 00 00 A9 FF FF 8D 02 00 A9 80 00 9D 1A 00 4C 1C E7 C2 20 A9 09 00 8D 00 00 A9 01 00 8D 02 00 A9 80 FF 9D 1A 00 E2 20 A5 39 D0 0E C2 20 A5 05 38 ED 00 00 9D 05 00 4C 3B E7 C2 20 A5 05 38 ED 02 00 9D 05 00 A5 08 18 69 09 00 9D 08 00 9E 1C 00 E2 20 A9 30 9D 1E 00 A5 39 F0 0D A9 06 9D 0B 00 A9 06 9D 12 00 4C 69 E7 A9 05 9D 0B 00 A9 04 9D 12 00 C6 39 30 03 4C C6 E6 64 39 E2 10 60 C2 10 22 D3 82 82 D0 24 FE 00 00 A9 31 9D 0A 00 A5 33 05 11 9D 11 00 9E 0B 00 C2 20 A5 08 18 69 0B 00 9D 08 00 A5 05 9D 05 00 E2 20 E2 10 60 C2 20 A9 28 01 8D 00 00 A5 3C 8D 02 00 E2 20 22 EC A3 87 F0 0F C2 20 64 1A A9 00 01 85 1C E2 20 A9 0A 85 01 60 C2 20 7B 4A 4A 4A 4A 4A 18 6D 9C 0B 29 07 00 18 69 20 00 E2 20 85 34 60",
+      "sha256": "4F4A350948644D290EEDC13234D5ED3C32B29E442151C831AE6126AC1CEC276E",
+      "interpretation": "Tombot3A: primary/nested state dispatch, launch options, integer aim, turn marker, helper emission, horizontal home limit and phase-staggered retarget timing."
+    },
+    {
+      "address": "87E354",
+      "length": 341,
+      "bytes": "A6 01 FC 8D E3 A5 3A D0 2B A5 27 F0 20 22 43 9B 84 F0 14 A5 27 29 7F D0 06 A9 08 85 01 80 19 A9 F1 25 11 85 11 80 06 A5 37 05 11 85 11 22 B4 80 82 4C 8C E3 22 98 83 82 6B 97 E3 C8 E3 E3 E3 46 E4 62 E4 22 7D 82 82 A5 11 29 0E 85 37 64 3A A9 10 85 27 A9 11 85 28 A9 08 85 12 A9 CB 85 3B C2 20 A9 3C 00 85 33 A9 65 D4 85 20 E2 20 A9 06 22 07 8F 84 60 C2 20 C6 33 D0 12 A9 20 01 85 33 E2 20 A9 04 85 01 A9 60 85 35 4C E2 E3 E2 20 60 C2 20 C6 33 D0 10 C2 20 A9 20 01 85 33 E2 20 A9 06 85 01 4C 43 E4 E2 20 A9 3A 85 0A 22 D0 A1 84 A9 57 85 0A A9 0C 8D 00 00 98 CD 00 00 10 D7 C6 35 D0 2D A9 60 85 35 E2 20 22 21 83 82 D0 21 C2 20 A5 05 9D 05 00 A5 08 18 69 26 00 9D 08 00 E2 20 A9 3A 9D 0A 00 FE 00 00 A5 0B A9 12 9D 0B 00 E2 30 60 C2 20 C6 33 D0 13 A9 80 01 85 33 E2 20 A9 04 85 01 A9 11 85 28 A9 60 85 35 E2 20 60 A9 10 A2 03 A0 01 22 1A A3 84 20 A9 E4 20 04 E5 C2 20 A5 05 38 E9 30 00 8D 2C 00 A5 08 38 E9 20 00 8D 2E 00 E2 20 A9 00 85 0B 22 11 80 84 A9 01 85 3A 22 AB A4 84 C2 20 A5 05 38 E9 20 00 85 05 E2 20 22 AB A4 84 60",
+      "sha256": "D2363B4C9C2E5B0AB49506A106830D376D1FCA588AF8604A86BF85D534929975",
+      "interpretation": "Igloo57: HP16/row11,60-update initial wait,288 initial active interval,288 cooldown,384 later active intervals,96-update attempts, global six-Tombot admission and deferred map destruction."
+    },
+    {
+      "address": "84A1D0",
+      "length": 53,
+      "bytes": "C2 30 A0 00 00 A2 68 0E BD 00 00 F0 1A E2 20 BD 0A 00 C5 0A C2 20 D0 0F 8A 99 00 00 7B 8D 2C 00 EC 2C 00 F0 02 C8 C8 8A 18 69 40 00 AA C9 28 12 90 D6 E2 30 6B",
+      "sha256": "F254EB2345619292EE57B33AEADB1A9F9D410C0F621EE0D53B93AF774525CD6D",
+      "interpretation": "Count matching active native enemies in15 slots0E68..1228; returns two bytes per actor, not an actor count."
+    },
+    {
+      "address": "828321",
+      "length": 29,
+      "bytes": "C2 30 A2 68 0E BD 00 00 F0 10 8A 18 69 40 00 AA E0 28 12 90 F0 E2 20 A9 01 6B E2 22 6B",
+      "sha256": "8A6AF0B92C84940E1AF8B0847F744CA724426BE3E6BC3577625AF83C2A1D8F48",
+      "interpretation": "First-free common-enemy allocation and success flags."
+    },
+    {
+      "address": "8282D3",
+      "length": 26,
+      "bytes": "C2 30 A2 28 19 BD 00 00 F0 5E 8A 18 69 20 00 AA E0 08 1D 90 F0 E2 20 A9 01 6B",
+      "sha256": "D0F02B27EAAF79DC38014D776F51EF0F2C97C4587B50AD81D65141994D802937",
+      "interpretation": "First-free31 small-effect slots1928..1D08,32 bytes each."
+    },
+    {
+      "address": "80F42F",
+      "length": 4,
+      "bytes": "3B F5 40 F5",
+      "sha256": "E8B69FBB6DF446FF109E556FD8E2955C23EB9927D211136EB8FDB23769B87739",
+      "interpretation": "Small-effect30/31 dispatcher pointers, separate from enemy IDs."
+    },
+    {
+      "address": "80F53B",
+      "length": 10,
+      "bytes": "22 33 EA 88 60 22 FE F8 82 60",
+      "sha256": "64CD58681E03968A6F0C20EC89D692EC66FAA7CD29550E0B80C3A1E2317762B8",
+      "interpretation": "Small-effect30 and31 wrappers to88EA33 and82F8FE."
+    },
+    {
+      "address": "88EA33",
+      "length": 49,
+      "bytes": "A5 01 D0 0C E6 01 A5 0B 22 07 8F 84 A9 01 85 0B C6 02 F0 18 22 EA 8E 84 22 E8 81 82 A5 0B 49 01 85 0B F0 0C 22 B4 80 82 A5 0E D0 04 5C 98 83 82 6B",
+      "sha256": "2E28F814BE35510082C7110172529372BC9243BAC7D79EC29829C18C8425A464",
+      "interpretation": "Effect30: caller-selected frame, byte lifetime initialized0 then decremented on birth, downward acceleration30 and per-update alternating draw/cull."
+    },
+    {
+      "address": "82F8FE",
+      "length": 68,
+      "bytes": "A5 01 D0 2C E6 01 64 18 A5 11 29 70 09 04 85 11 64 12 C2 20 64 1A 64 1C A9 10 00 A6 0B F0 03 A9 08 00 85 1E E2 20 A9 17 85 16 A5 0B 5C 07 8F 84 A5 0F 10 04 5C 98 83 82 22 EA 8E 84 22 B2 81 82 5C B4 80 82",
+      "sha256": "9E642EA5D90273852C3A8FD8E77634623A22805BEDF8B7355574F48D23E10781",
+      "interpretation": "Effect31: sprite17, expansion/compact selectors0/1, upward acceleration10/08 and old-terminal-marker retirement."
+    },
+    {
+      "address": "828174",
+      "length": 265,
+      "bytes": "08 C2 20 38 A5 1E 29 FF 00 E5 1C 49 FF FF 1A 85 1C 38 A5 1F 29 FF 00 E5 1A 49 FF FF 1A 85 1A 80 76 08 C2 20 38 A5 1E 29 FF 00 E5 1C 49 FF FF 1A 85 1C 18 A5 1F 29 FF 00 65 1A 85 1A 80 59 08 C2 20 18 A5 1E 29 FF 00 65 1C 85 1C 38 A5 1F 29 FF 00 E5 1A 49 FF FF 1A 85 1A 80 3C 08 C2 20 18 A5 1E 29 FF 00 65 1C 85 1C 18 A5 1F 29 FF 00 65 1A 85 1A 80 23 08 C2 20 38 A5 1E 29 FF 00 E5 1C 49 FF FF 1A 85 1C 80 10 08 C2 20 18 A5 1E 29 FF 00 65 1C 85 1C 80 01 08 C2 21 A5 04 65 1A 85 04 E2 20 A9 00 24 1B 10 01 3A 65 06 85 06 C2 20 38 A5 07 E5 1C 85 07 E2 20 9C 00 00 24 1D 10 03 CE 00 00 A5 09 ED 00 00 85 09 28 6B 08 C2 21 A5 04 65 1A 85 04 E2 20 24 1B 30 08 A5 06 69 00 85 06 28 6B A5 06 69 FF 85 06 28 6B 08 C2 20 A5 07 38 E5 1C 85 07 E2 20 24 1D 30 08 A5 09 E9 00 85 09 28 6B A5 09 E9 FF 85 09 28 6B",
+      "sha256": "3B0A7BC7DEB635ED04E8FF3508E9C97E6971BAB4E59CF742634D947F3139FC33",
+      "interpretation": "Signed8.8 acceleration/movement service variants; positive vertical speed moves upward."
+    },
+    {
+      "address": "84A07C",
+      "length": 140,
+      "bytes": "08 C2 20 A5 05 8D 00 00 A5 08 8D 02 00 AD AD 0B 8D 04 00 AD B0 0B 8D 06 00 80 03 08 C2 20 E2 10 0B A9 00 00 5B A2 00 A5 04 38 E5 00 85 08 10 0C 49 FF FF 1A 85 08 8A 18 69 20 00 AA A5 02 38 E5 06 85 0A 10 0C 49 FF FF 1A 85 0A 8A 18 69 10 00 AA A5 0A C5 08 B0 0E 48 A5 08 85 0A 68 85 08 8A 18 69 08 00 AA A5 08 0A 0A 0A 85 08 A5 0A 0A 85 0C A0 04 A5 0A C5 08 B0 0B A5 0A 18 65 0C 85 0A E8 88 D0 EF 2B E2 20 BD 5A BB 28 6B",
+      "sha256": "A3CBFB4622DC442735FC25200FE806DADAFDC3C7FABF9CC7C83E9742133262F7",
+      "interpretation": "Integer32-direction target helper; preserve word wrap."
+    },
+    {
+      "address": "87A3EC",
+      "length": 76,
+      "bytes": "C2 20 A5 05 38 ED 02 00 90 08 CD 00 00 B0 38 4C 09 A4 C2 20 49 FF FF 1A CD 00 00 B0 2A E2 20 A5 0B 29 80 F0 1D C2 20 A5 08 38 ED 08 00 90 08 CD 04 00 B0 13 4C 2E A4 C2 20 49 FF FF 1A CD 04 00 B0 05 E2 20 A9 00 6B E2 20 A9 01 6B",
+      "sha256": "CC456F39A384586E50A269B2B86583DA6EC28513F396E8746C5397391D8B3080",
+      "interpretation": "Escape bounds: unsigned absolute X; optional native80 also reads caller-scratch Y range/anchor."
+    },
+    {
+      "address": "86D16A",
+      "length": 5,
+      "bytes": "00 00 0C 07 00",
+      "sha256": "2B20863CAB5D06A372CCBC2548254D48D2B334814946176A1321005F460D3E51",
+      "interpretation": "Tombot body collision center0,0; half extents12,7."
+    },
+    {
+      "address": "86D465",
+      "length": 5,
+      "bytes": "00 00 30 18 00",
+      "sha256": "15681924BDFF441DCAE95F75C5E4FBC370226DDBCFDD52FE08271E54B250A2BB",
+      "interpretation": "Igloo collision center0,0; half extents48,24."
+    },
+    {
+      "address": "86BB5A",
+      "length": 64,
+      "bytes": "00 01 02 03 04 00 00 00 08 07 06 05 04 00 00 00 10 0F 0E 0D 0C 00 00 00 08 09 0A 0B 0C 00 00 00 00 1F 1E 1D 1C 00 00 00 18 19 1A 1B 1C 00 00 00 10 11 12 13 14 00 00 00 18 17 16 15 14 00 00 00",
+      "sha256": "F638D4CF27A30ADB194614BE6ECB799E446467D33D18F2D97D8C02AE7E2DFD2F",
+      "interpretation": "Integer octant lookup."
+    },
+    {
+      "address": "86EE37",
+      "length": 128,
+      "bytes": "00 00 00 02 7C 00 F0 01 E4 00 C9 01 33 01 99 01 69 01 69 01 99 01 33 01 C9 01 E4 00 F0 01 7C 00 00 02 00 00 F0 01 84 FF C9 01 1C FF 99 01 CD FE 69 01 97 FE 33 01 67 FE E4 00 37 FE 7C 00 10 FE 00 00 00 FE 84 FF 10 FE 1C FF 37 FE CD FE 67 FE 97 FE 97 FE 67 FE CD FE 37 FE 1C FF 10 FE 84 FF 00 FE 00 00 10 FE 7C 00 37 FE E4 00 67 FE 33 01 97 FE 69 01 CD FE 99 01 1C FF C9 01 84 FF F0 01",
+      "sha256": "FC1F9F572DBDDE7BF520DDB365DB2D42F08F80C12DAFE50ED94762043DEBAFF7",
+      "interpretation": "Native32-direction velocity pairs; Tombot halves these, with the originalF000 sign fill."
+    },
+    {
+      "address": "AFCE65",
+      "length": 131,
+      "bytes": "10 00 15 00 26 00 58 00 66 00 74 00 79 00 7E 00 10 80 00 FD FF 01 00 00 01 00 01 01 00 02 01 00 03 01 80 04 F1 FF 01 00 05 01 00 06 01 00 07 01 00 08 01 00 09 01 00 0A 01 00 0B 01 00 0C 01 00 0D 01 00 0E 01 00 0F 01 00 10 01 00 11 01 00 12 01 00 13 01 81 14 FD FF 01 00 05 01 00 06 01 00 07 01 80 08 F4 FF 01 00 0D 01 00 0E 01 00 0F 01 80 10 F4 FF 02 80 15 FD FF 02 80 16 FD FF 04 80 17 FD FF",
+      "sha256": "EFA826C6857E571DE30D806F5BC2848077B4226A29439E20F13BE462B1B71CE8",
+      "interpretation": "Tombot sprite64: all eight scripts and native duration/flags/frame bytes."
+    },
+    {
+      "address": "AFAE30",
+      "length": 4,
+      "bytes": "10 00 27 00",
+      "sha256": "70C2D55484DEA49ED4221B75E09CE75879BB1105E4E4866185E45868A9BE4C6A",
+      "interpretation": "Sprite17 expansion/compact script pointers."
+    },
+    {
+      "address": "AFAE40",
+      "length": 34,
+      "bytes": "06 00 03 05 00 04 05 00 05 03 00 06 03 00 07 02 00 1F 02 80 1F FD FF 05 00 00 02 00 01 02 80 02 FD FF",
+      "sha256": "AEBC9A8B7D9F30EA31E088194159F53BF27C7878D4CEE63704F89C0F4EBE3C05",
+      "interpretation": "Sprite17 expansion/compact scripts for small31."
+    }
+  ],
+  "igloo": {
+    "enemyId": 87,
+    "entry": "87E354",
+    "initialWait": 60,
+    "initialBurst": 288,
+    "cooldown": 288,
+    "laterBurst": 384,
+    "spawnInterval": 96,
+    "globalActiveLimit": 6,
+    "firstAttempt": 156,
+    "order": "Decrement the word timer first. A zero boundary changes phase without attempting a spawn. Then count all active3A actors; six ends the burst before decrementing the spawn byte. Reset the spawn byte before attempting allocation.",
+    "child": {
+      "enemyId": 58,
+      "storedIntegerOffset": [
+        0,
+        38
+      ],
+      "nativeSubtype": 18
+    },
+    "mapAndDamage": "Existing receiver, deferred destruction and foreground recipe are separately retained in docs/parity/x1-breakables-source.json."
+  },
+  "tombot": {
+    "enemyId": 58,
+    "entry": "83E404",
+    "health": 1,
+    "contactDamage": 2,
+    "resistanceRow": 1,
+    "launch": "Ordinary spawn starts phase2/counter16/upward0180. Native10 starts phase4/subphase0/counter2; its byte STZ clears only the low byte of0180, retaining upward0100.",
+    "takeoff": "Subphase0 waits2, then starts44-update subphase2 with accelerationX10 and counter16. The transition to subphase4 skips motion and changes decelerationX18/Y10 for16 updates.",
+    "pursuit": "Use the integer32-direction helper and halve the native signed velocity pairs. Preserve previous velocity on a pending turn. Turning advances selector2 and flips only at flags81; it is not a fixed11-update transition.",
+    "retarget": "32+(((nativeDirectPage>>5)+globalFrame)&7), not RNG.",
+    "horizontalHomeLimit": 296,
+    "facing": "Native01 presets right;10 ORs01 when X is at/right but does not clear an existing01 when X is left.",
+    "native80": "Exact subtype80 clears the stored Y high byte. Bit80 also activates a Y escape test whose scratch parameters are not written by this caller; do not invent an editable interpretation without more execution context."
+  },
+  "effects": {
+    "pool": "small",
+    "capacity": 31,
+    "recordSize": 32,
+    "fragmentId": 48,
+    "takeoffDustId": 49,
+    "fragment": "Release two pieces with selectors6/5, integer Y+9 and X offsets+1/+9 when right or-1/-9 when left; VX is+0080/-0080 and upward starts0. Allocation precedes each child, with no RNG. Effect30 moves on initialization, starts with a hidden update, alternates visibility and tests its byte expiry before motion.",
+    "dust": "Takeoff attempts31 when the source countdown is not1 and (counter&5)==0, at integer Y+11. It initializes without drawing. Source31 checks the previous terminal flag before advancing, accelerates upward10, moves and draws. Its native graphics/palette binding is separate presentation work."
+  },
+  "resources": {
+    "tombot": {
+      "graphics": 95,
+      "assembly": 100,
+      "palette": 286,
+      "frames": 24,
+      "selectors": 8
+    },
+    "dust": {
+      "assembly": 23,
+      "selectors": [
+        0,
+        1
+      ]
+    }
+  },
+  "implementation": {
+    "igloo": "Shared source-derived generator with legacy Core adapter; source receipt is not by itself a runtime validation.",
+    "tombot": "Legacy body/helper adaptation remains a separate follow-up; source discovery does not certify its current controller."
+  },
+  "limits": [
+    "No new original-emulator movie, PPU or acoustic comparison.",
+    "Complete native pool occupants/order/lag remain separate precision work.",
+    "Tombot body/effects source is retained for the next adapter; do not mark the existing legacy controller as fully converted."
+  ]
+}

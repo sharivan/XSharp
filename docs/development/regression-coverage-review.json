@@ -552,6 +552,50 @@
       "coverageReview": "mapped-partial",
       "assertionsReviewed": "Checked-in native crops/origins, ROM-free metadata regeneration, selector/hash validation and preservation of unsupported preview declarations",
       "notEstablished": "No full original gameplay pixel parity; WinForms smoke is separately invoked and the legacy Player declaration remains outside this parser."
+    },
+    {
+      "id": "x1-igloo-native-generator",
+      "receipt": "docs/enemies/native/igloo-spawner-validation.json",
+      "receiptSha256": "390AAF845130678907593F514090361E1AB1EE5E10BDF691E8CA343F8888BFF4",
+      "testSource": "XSharp.Tests/X1IglooSpawnerControlTests.cs",
+      "testSourceSha256": "283C11645BD164A05ECE814F4FECB09EBD6FF04CD83B6D4ADB58CEBEEE4230D0",
+      "methods": [
+        "InitialAndLaterBurstsUseNativeWordTimersAndSkipBoundarySpawns",
+        "SixActiveTombotsEndTheBurstBeforeDecrementingTheSpawnCounter",
+        "FailedAllocationsStillWaitNinetySixUpdatesBeforeAnotherAttempt",
+        "SaveResumeRetainsAllWordAndByteCountdowns"
+      ],
+      "coverageReview": "mapped-partial",
+      "assertionsReviewed": "Word/byte countdowns, ordering of phase/capacity/attempt, failed allocation delay and serialized continuation",
+      "notEstablished": "No complete native Tombot body/effect adaptation, original movie/pixel/acoustic parity or whole native pool/lag scheduling."
+    },
+    {
+      "id": "x1-igloo-generator-adapter",
+      "receipt": "docs/enemies/native/igloo-spawner-validation.json",
+      "receiptSha256": "390AAF845130678907593F514090361E1AB1EE5E10BDF691E8CA343F8888BFF4",
+      "testSource": "XSharp.Tests/TombotNativeTests.cs",
+      "testSourceSha256": "B14CD31B6FBEB7ABB190E518E0A92C21340432FCE877A45E1D64327E06B789F7",
+      "methods": [
+        "IglooFirstNativeReleaseIsAfterSixtyPlusNinetySixUpdates",
+        "IglooCountsTombotsAcrossGeneratorsAndStopsAtSixQueuedOrLivingActors",
+        "IglooRespawnRestartsItsNativeInitialWait"
+      ],
+      "coverageReview": "mapped-partial",
+      "assertionsReviewed": "Complete actor update156, initial placement, global queued/live admission and respawn initialization",
+      "notEstablished": "No complete native Tombot body/effect adaptation, original movie/pixel/acoustic parity or whole native pool/lag scheduling."
+    },
+    {
+      "id": "x1-igloo-generator-production",
+      "receipt": "docs/enemies/native/igloo-spawner-validation.json",
+      "receiptSha256": "390AAF845130678907593F514090361E1AB1EE5E10BDF691E8CA343F8888BFF4",
+      "testSource": "XSharp.Render.Tests/IglooProductionTests.cs",
+      "testSourceSha256": "7904CDC787F2A2B3F1A1381796265BB39E25166054FDBE339F1D628F64D04650",
+      "methods": [
+        "IglooUsesNativeBurstsAndRetainsSpawnerAndChildrenAcrossSaveResume"
+      ],
+      "coverageReview": "mapped-partial",
+      "assertionsReviewed": "Muted complete host: first attempt156, prepared assets and100 resumed generator/child/RNG updates",
+      "notEstablished": "No complete native Tombot body/effect adaptation, original movie/pixel/acoustic parity or whole native pool/lag scheduling."
     }
   ],
   "hashing": "SHA256 of UTF-8 text without BOM and with normalized LF line endings"

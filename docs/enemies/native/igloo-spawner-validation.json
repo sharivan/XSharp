@@ -1,0 +1,128 @@
+{
+  "date": "2026-12-08",
+  "scope": "Source-derived Igloo generator and precache dependency; Tombot body/effect controller adaptation remains pending",
+  "source": "tombot-source.json",
+  "sourceSha256": "A94F404FC1489D9A9FA8830662BF588AB29D7CF36A1E897961F036040FC62551",
+  "failingBefore": {
+    "log": "%TEMP%/xsharp-tombot-igloo-before-detail.log",
+    "failed": 1,
+    "finding": "After156 admitted updates no Tombot existed; the legacy generator waited166."
+  },
+  "focused": {
+    "passed": 16,
+    "failed": 0,
+    "skipped": 0,
+    "log": "%TEMP%/xsharp-tombot-igloo-after.log"
+  },
+  "fullGate": {
+    "command": "pwsh -NoProfile -File tools/Test-Regressions.ps1 -NoRestore",
+    "evidenceDirectory": "C:\\Users\\miste\\AppData\\Local\\Temp\\XSharp-regressions\\20261208-051317-415",
+    "managedProjects": [
+      {
+        "project": "dotnet-AudioExtractor.Tests",
+        "passed": 60,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "project": "dotnet-EnemyExtractor.Tests",
+        "passed": 99,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "project": "dotnet-XSharp.Audio.Tests",
+        "passed": 120,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "project": "dotnet-XSharp.Console.Tests",
+        "passed": 53,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "project": "dotnet-XSharp.LevelEditing.Tests",
+        "passed": 58,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "project": "dotnet-XSharp.Physics.Tests",
+        "passed": 50,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "project": "dotnet-XSharp.Render.Tests",
+        "passed": 116,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "project": "dotnet-XSharp.Scripting.Tests",
+        "passed": 31,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "project": "dotnet-XSharp.Tests",
+        "passed": 7060,
+        "failed": 0,
+        "skipped": 0
+      }
+    ],
+    "managedPassed": 7647,
+    "pythonSuites": [
+      {
+        "suite": "coverage-inventory",
+        "passed": 4
+      },
+      {
+        "suite": "tools",
+        "passed": 45
+      },
+      {
+        "suite": "parity",
+        "passed": 72
+      },
+      {
+        "suite": "levels",
+        "passed": 27
+      },
+      {
+        "suite": "bizhawk-tools",
+        "passed": 33
+      }
+    ],
+    "pythonPassed": 181,
+    "failed": 0,
+    "skipped": 0,
+    "iceless": "Retained Y/VX/VY/HP/RNG418 inputs, X through318; camera and later X remain open"
+  },
+  "limits": [
+    "No complete native Tombot body/effect adaptation in this milestone.",
+    "No new original-emulator movie, PPU or acoustic comparison.",
+    "Exact whole-pool ordering, slot occupancy and original lag remain separate precision work.",
+    "Legacy proximity/offscreen policy and detailed death presentation were not newly calibrated by this generator change."
+  ],
+  "productionHost": {
+    "result": "Passed directly and in the full-gate TRX",
+    "firstAttempt": 156,
+    "saveResumeFrames": 100,
+    "preparedAssets": true,
+    "muted": true,
+    "log": "%TEMP%/xsharp-igloo-production.log"
+  },
+  "hostBuilds": {
+    "configuration": "Debug",
+    "projects": [
+      "XSharp.LevelSandbox",
+      "XSharpDemo"
+    ],
+    "warnings": 0,
+    "errors": 0,
+    "normalOutputUpdated": true
+  }
+}
