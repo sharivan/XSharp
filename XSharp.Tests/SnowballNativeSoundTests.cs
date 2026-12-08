@@ -6,6 +6,7 @@ using XSharp.Engine.Entities.Enemies.Snowball;
 using XSharp.Engine.Graphics;
 using XSharp.Engine.Sound;
 using XSharp.Math.Fixed.Geometry;
+using XSharp.Math.Fixed;
 using Xunit;
 
 namespace XSharp.Tests;
@@ -22,10 +23,13 @@ public partial class CommonEnemyIntegrationTests
     [InlineData(7.75, true)]
     public void SnowballLandingSoundHasStrictNativeDownwardSpeedThreshold(double speed, bool audible)
     {
-        var snow = new Snowball { Velocity = (0, speed) };
+        var snow = PrepareSnowballAudioActor();
+        snow.OriginalControl.Restore(snow.OriginalControl.Snapshot with
+        { Contact=4, Upward=unchecked((short)(64-(((FixedSingle)speed).RawValue>>8))) });
         var requests = new List<NativeSoundRequest>();
         engine.NativeSoundRequested += requests.Add;
-        typeof(Snowball).GetMethod("OnLanded", BindingFlags.Instance | BindingFlags.NonPublic)!.Invoke(snow, null);
+        typeof(BaseEngine).GetProperty(nameof(BaseEngine.FrameCounter))!.SetValue(engine, engine.FrameCounter + 1);
+        typeof(Snowball).GetMethod("OnRolling", BindingFlags.Instance | BindingFlags.NonPublic)!.Invoke(snow, [null, 0L]);
         if (!audible)
             Assert.Empty(requests);
         else
@@ -38,11 +42,15 @@ public partial class CommonEnemyIntegrationTests
 
     private Snowball PrepareSnowballAudioActor()
     {
-        foreach (var type in new[] { typeof(Snowball), typeof(SnowballDebrisEffect) })
+        foreach (var type in new[] { typeof(Snowball), typeof(SnowballDebrisEffect), typeof(SnowballDustEffect) })
             Get<Dictionary<string, PrecacheAction>>("precacheActions")[type.AssemblyQualifiedName!] = new PrecacheAction(type) { Called = true };
         var sheet = new MemorySheet();
-        foreach (string name in new[] { "Small", "Medium", "Big", "SmallestDebris", "SmallDebris", "MediumDebris", "BigDebris" })
-            sheet.AddFrameSquence(name).AddFrame(new Box(0, 0, 8, 8), new Box(-4, -4, 8, 8));
+        foreach (string name in new[] { "Small", "Medium", "Big", "SmallestDebris", "SmallDebris", "MediumDebris", "BigDebris", "Dust" })
+        {
+            var sequence=sheet.AddFrameSquence(name);
+            for(int i=0;i<(name is "Small" or "Medium" or "Big" ? 3 : 1);i++)
+                sequence.AddFrame(new Box(0, 0, 8, 8), new Box(-4, -4, 8, 8));
+        }
         var sheets = Get<List<SpriteSheet>>("spriteSheets");
         Get<Dictionary<string, int>>("spriteSheetsByName")["Snowball"] = sheets.Count;
         sheets.Add(sheet);
@@ -59,7 +67,7 @@ public partial class CommonEnemyIntegrationTests
     }
 
     [Theory]
-    [InlineData(null, 10)]
+    [InlineData(null, 6)]
     [InlineData(4, 4)]
     [InlineData(0, 0)]
     public void SnowballBreakupQueuesAfterDebrisAttemptsEvenWhenSlotsAreExhausted(int? availableSlots, int expectedDebris)
@@ -94,6 +102,6 @@ public partial class CommonEnemyIntegrationTests
         snow.Break();
         Assert.True(snow.MarkedToRemove);
         Assert.Equal(0x57, Assert.Single(requests).Command);
-        Assert.Equal(10, engine.Entities.OfType<SnowballDebrisEffect>().Count());
+        Assert.Equal(6, engine.Entities.OfType<SnowballDebrisEffect>().Count());
     }
 }

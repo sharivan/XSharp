@@ -39,11 +39,22 @@ public class RNG : ISerializable
     {
         ushort previous = Value;
         // Verified against X2 USA $08:CB42..CB5B. Call scheduling belongs to the game/actors, not this generator.
-        byte next_rng_H = (byte) (((3 * Value) >> 8) & 0xff);
-        byte next_rng_L = (byte) ((next_rng_H + Value) & 0xff);
-        Value = (ushort) ((next_rng_H << 8) | next_rng_L);
+        byte next_rng_H = (byte)(((3 * Value) >> 8) & 0xff);
+        byte next_rng_L = (byte)((next_rng_H + Value) & 0xff);
+        Value = (ushort)((next_rng_H << 8) | next_rng_L);
         Advanced?.Invoke(previous, Value);
         return Value;
+    }
+
+    /// <summary>Advance the same seed but return the original X1/X2 helper's
+    /// full accumulator. XBA leaves the low byte of three times the old seed
+    /// in B; this is not the high byte of the committed seed. Callers masking
+    /// more than eight bits, such as Snowball debris, must retain that value.</summary>
+    public ushort NextAccumulatorValue()
+    {
+        ushort previous = Value;
+        ushort next = NextValue();
+        return (ushort)(((3 * previous & 255) << 8) | (next & 255));
     }
 
     public ushort NextValue(ushort count)
@@ -53,14 +64,14 @@ public class RNG : ISerializable
 
     public ushort NextValue(ushort start, ushort end)
     {
-        return (ushort) (start + Value % (end - start)); // This one will change the distribution by using modulus, but original game does the same thing.
+        return (ushort)(start + Value % (end - start)); // This one will change the distribution by using modulus, but original game does the same thing.
     }
 
     public uint NextInt()
     {
         ushort hi = Value;
         ushort lo = NextValue();
-        return (uint) (hi << 16) | lo;
+        return (uint)(hi << 16) | lo;
     }
 
     public uint NextInt(uint count)
@@ -77,7 +88,7 @@ public class RNG : ISerializable
     {
         uint hi = NextInt();
         uint lo = NextInt();
-        return (ulong) (hi << 32) | lo;
+        return (ulong)(hi << 32) | lo;
     }
 
     public ulong NextLong(ulong count)
@@ -92,6 +103,6 @@ public class RNG : ISerializable
 
     public float NextFloat()
     {
-        return (float) Value / ushort.MaxValue;
+        return (float)Value / ushort.MaxValue;
     }
 }

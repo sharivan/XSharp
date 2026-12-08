@@ -396,6 +396,65 @@
       "coverageReview": "mapped-partial",
       "assertionsReviewed": "Driver row opens list without restart; selection confirms; Auto recommendation in both lists",
       "notEstablished": "No full original-game parity, arbitrary display mode, exact user Visual Studio session, or all-hardware throughput claim."
+    },
+    {
+      "id": "snowball-native-controller",
+      "receipt": "docs/enemies/native/snowball-controller-validation.json",
+      "receiptSha256": "93C05718A385528AE7861F7D2AE40B3B6AA1E3243FB8B4C5A0BA7F1D64ED2842",
+      "testSource": "XSharp.Tests/X1SnowballControlTests.cs",
+      "testSourceSha256": "36B854DFCDDB7C0836D095F0D68F6A526630EAFCFA3F3C69DEEA9CC3BD687210",
+      "methods": [
+        "GrowthAtTwentyEightGroundUpdatesSkipsMotionAndAnimationAdvance",
+        "LandingMovesWithFallingSpeedBeforeStoppingOrBouncing",
+        "WallContactStopsDrawingBeforeBreakupOnTheFollowingUpdate",
+        "NativeAccumulatorReturnPreservesBWithoutChangingTheSeedRecurrence"
+      ],
+      "coverageReview": "mapped-partial",
+      "assertionsReviewed": "Motion/growth dispatch, bounce threshold, deferred breakup/no draw, accumulator and serialized pure state",
+      "notEstablished": "No complete original Snowball replay/pixel/acoustic parity or all-slot scheduler coverage."
+    },
+    {
+      "id": "snowball-native-adapter",
+      "receipt": "docs/enemies/native/snowball-controller-validation.json",
+      "receiptSha256": "93C05718A385528AE7861F7D2AE40B3B6AA1E3243FB8B4C5A0BA7F1D64ED2842",
+      "testSource": "XSharp.Tests/SnowballIntegrationTests.cs",
+      "testSourceSha256": "A991F41D960233D154D4D3369E418B94BE13CA2FB21E596606EA4B96B299319B",
+      "methods": [
+        "SnowballFragmentsAndBootFragmentsShareTheSameFreeSlotOrdering",
+        "SnowballDoesNotConsumeRngWhenTheSharedOriginalSmallPoolIsFull",
+        "NativeDustInitializesWithoutDrawingThenDrawsEightUpdatesBeforeRemoval",
+        "BodyOwnsItsNativeMotionWithoutASecondGenericPhysicsStep"
+      ],
+      "coverageReview": "mapped-partial",
+      "assertionsReviewed": "Shared first-free allocation before RNG, dust lifecycle, no duplicate generic physics",
+      "notEstablished": "No complete original Snowball replay/pixel/acoustic parity or all-slot scheduler coverage."
+    },
+    {
+      "id": "snowball-native-art",
+      "receipt": "docs/enemies/native/snowball-controller-validation.json",
+      "receiptSha256": "93C05718A385528AE7861F7D2AE40B3B6AA1E3243FB8B4C5A0BA7F1D64ED2842",
+      "testSource": "EnemyExtractor.Tests/SnowballArtTests.cs",
+      "testSourceSha256": "FE93750BD8F884BC408AAAC9B721F9368EF44A312CE946DF0F5D5436101D62B6",
+      "methods": [
+        "RegenerationMatchesTheCheckedInRuntimeAtlasFramesAndMetadata",
+        "AllFourteenNativeFramesAndEightScriptsExportDeterministically"
+      ],
+      "coverageReview": "mapped-partial",
+      "assertionsReviewed": "Regenerated native OAM atlas/crops/origins/palette/scripts match checked-in runtime data",
+      "notEstablished": "No complete original Snowball replay/pixel/acoustic parity or all-slot scheduler coverage."
+    },
+    {
+      "id": "snowball-production-integration",
+      "receipt": "docs/enemies/native/snowball-controller-validation.json",
+      "receiptSha256": "93C05718A385528AE7861F7D2AE40B3B6AA1E3243FB8B4C5A0BA7F1D64ED2842",
+      "testSource": "XSharp.Render.Tests/SnowballProductionTests.cs",
+      "testSourceSha256": "85C1F3C22FC06A36ECBF178F9744ECE6FDEB135BB62D00D22A5E07CD0F9D23DA",
+      "methods": [
+        "SnowballGrowsWithPreparedArtAndAudioAndRetainsHelpersAndRngAcrossSaveResume"
+      ],
+      "coverageReview": "mapped-partial",
+      "assertionsReviewed": "Complete muted host: fixture growth, dust, prepared assets, original debris crops,30 resumed updates and RNG allocation order",
+      "notEstablished": "No complete original Snowball replay/pixel/acoustic parity or all-slot scheduler coverage."
     }
   ],
   "hashing": "SHA256 of UTF-8 text without BOM and with normalized LF line endings"

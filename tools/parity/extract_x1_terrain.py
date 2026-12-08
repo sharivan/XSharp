@@ -24,10 +24,10 @@ def extract(rom):
         return b
     def num(a,n):return int.from_bytes(rd(a,n),"little")
     params=[]; animations=[]
-    for variant in [0,*range(0x2E,0x36)]:
+    for variant in [0,*range(0x2E,0x36),*range(0x48,0x4C)]:
         gfx,sheet,selector,layer=rd(0x86E025+variant*4,4)
         params.append(dict(variant=variant,gfx=gfx,sheet=sheet,selector=selector,layer=layer))
-    for sheet,selector in [(67,4),*[(127,i) for i in range(4)]]:
+    for sheet,selector in [(67,4),*[(127,i) for i in range(4)],*[(139,i) for i in range(3,7)]]:
         t=num(0xAFA000+sheet*3,3); a=(t&0xFF0000)|((t+num(t+selector*2,2))&65535)
         duration,flags,image=rd(a,3)
         if not flags&128 or int.from_bytes(rd(a+3,2),"little",signed=True)!=-3: raise ValueError("Expected a self-looping debris image")

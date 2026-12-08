@@ -1,6 +1,6 @@
 {
   "Schema": 1,
-  "Method": "Direct semantic C# adaptation of extracted original assembly and metadata; no AI transpilation.",
+  "Method": "Extracted original assembly and metadata are adapted into semantic C# controllers; this provenance manifest does not imply automatic assembly-to-C# transpilation.",
   "Validation": "Compilation plus individually documented focused projectile/wind regressions; broad behavior and native runtime parity remain unverified. See projectile-review.md for per-actor scope.",
   "Actors": [
     {
@@ -229,7 +229,9 @@
         }
       ],
       "Code": "XSharp/Engine/Entities/Enemies/Snowball/Snowball.cs",
-      "SoundReview": "Snowball impact/breakup57 retained. Combat now uses native4HP, size contact1/2/3 and full resistance row3; movement, growth, bounce/debris and culling remain adapters. See snowball-sound-source.json and snowball-combat-source.json."
+      "SoundReview": "Native57 landing/breakup retained. Shared controller now owns native initialization, growth at28 grounded updates, speed clamp/bounce, three-image scripts, terrain probes and retirement. Original dust/debris, allocation-before-RNG and source palette/OAM atlas are adapted. See snowball-controller-source.json and snowball-art.json; no full original replay/acoustic parity claim.",
+      "Controller": "XSharpShared/Engine/Enemies/X1/X1SnowballControl.cs",
+      "SourceReceipt": "docs/enemies/native/snowball-controller-source.json"
     },
     {
       "Game": "X1",

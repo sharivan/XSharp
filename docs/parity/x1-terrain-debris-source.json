@@ -118,6 +118,34 @@
       "sheet": 127,
       "selector": 3,
       "layer": 0
+    },
+    {
+      "variant": 72,
+      "gfx": 133,
+      "sheet": 139,
+      "selector": 3,
+      "layer": 0
+    },
+    {
+      "variant": 73,
+      "gfx": 133,
+      "sheet": 139,
+      "selector": 4,
+      "layer": 0
+    },
+    {
+      "variant": 74,
+      "gfx": 133,
+      "sheet": 139,
+      "selector": 5,
+      "layer": 0
+    },
+    {
+      "variant": 75,
+      "gfx": 133,
+      "sheet": 139,
+      "selector": 6,
+      "layer": 0
     }
   ],
   "animations": [
@@ -160,6 +188,38 @@
       "duration": 8,
       "flags": 128,
       "image": 3
+    },
+    {
+      "sheet": 139,
+      "selector": 3,
+      "address": 11525239,
+      "duration": 8,
+      "flags": 128,
+      "image": 9
+    },
+    {
+      "sheet": 139,
+      "selector": 4,
+      "address": 11525244,
+      "duration": 8,
+      "flags": 128,
+      "image": 10
+    },
+    {
+      "sheet": 139,
+      "selector": 5,
+      "address": 11525249,
+      "duration": 8,
+      "flags": 128,
+      "image": 11
+    },
+    {
+      "sheet": 139,
+      "selector": 6,
+      "address": 11525254,
+      "duration": 8,
+      "flags": 128,
+      "image": 12
     }
   ],
   "vx": [

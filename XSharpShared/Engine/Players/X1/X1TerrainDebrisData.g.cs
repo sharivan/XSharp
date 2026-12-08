@@ -16,6 +16,10 @@ internal static class X1TerrainDebrisData
         51 => new(119, 127, 1, 0),
         52 => new(119, 127, 2, 0),
         53 => new(119, 127, 3, 0),
+        72 => new(133, 139, 3, 0),
+        73 => new(133, 139, 4, 0),
+        74 => new(133, 139, 5, 0),
+        75 => new(133, 139, 6, 0),
         _ => throw new System.ArgumentOutOfRangeException(nameof(variant))
     };
     internal static Animation Script(byte sheet, byte selector) => (sheet, selector) switch
@@ -25,6 +29,10 @@ internal static class X1TerrainDebrisData
         (127, 1) => new(0xD936, 8, 128, 1),
         (127, 2) => new(0xD93B, 8, 128, 2),
         (127, 3) => new(0xD940, 8, 128, 3),
+        (139, 3) => new(0xDC77, 8, 128, 9),
+        (139, 4) => new(0xDC7C, 8, 128, 10),
+        (139, 5) => new(0xDC81, 8, 128, 11),
+        (139, 6) => new(0xDC86, 8, 128, 12),
         _ => throw new System.ArgumentOutOfRangeException(nameof(sheet))
     };
     internal static readonly byte[] Variants = [0, 0, 0, 0, 0, 0, 0, 0, 46, 47, 48, 49, 50, 51, 52, 53, 50, 51, 52, 53, 50, 51, 52, 53, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];

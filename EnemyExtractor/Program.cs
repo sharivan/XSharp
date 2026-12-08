@@ -11,6 +11,7 @@ int limit = 2048, depth = 1;
 bool allPalettes = false;
 bool soundCalls = false;
 bool x1TerrainArt = false;
+bool x1SnowballArt = false;
 bool x3CapsuleArt = false;
 bool x1CapsuleArt = false;
 bool x2CapsuleArt = false;
@@ -30,6 +31,9 @@ try
         string Next() => ++index < args.Length ? args[index] : throw new ArgumentException("Missing option value.");
         switch (args[index])
         {
+            case "--x1-snowball-art":
+                x1SnowballArt = true;
+                break;
             case "--player-weapon":
                 playerWeapon = Next();
                 break;
@@ -111,6 +115,14 @@ try
             default:
                 throw new ArgumentException($"Unknown option {args[index]}.");
         }
+    }
+    if (x1SnowballArt)
+    {
+        if (roms.Count != 1 || output == null || args.Length != 5)
+            throw new ArgumentException("Snowball art requires --x1-snowball-art, one --rom and --output directory.");
+        X1SnowballArtExporter.Export(RomImage.Load(roms[0]), output);
+        Console.WriteLine("Extracted all fourteen native X1 Snowball body/debris/dust frames.");
+        return 0;
     }
     if (playerWeapon != null)
     {
@@ -302,6 +314,8 @@ static void Help() => Console.WriteLine("""
       Inspects native queue calls without graphics extraction; default call depth 0. No inferred silence or AI translation.
       --sound-pool enemy-projectile selects the separate projectile table (IDs 00..32; default 01..32).
       The default enemy pool retains IDs 01..6A. Equal IDs across pools do not identify the same actor.
+    EnemyExtractor --rom <X1-USA.sfc> --x1-snowball-art --output <directory>
+      Extracts fourteen Snowball body/debris/dust frames, native origins, palette and animation scripts.
     EnemyExtractor --rom <X1-USA.sfc> --x1-terrain-art --output <directory>
       Extracts actor2B terrain fragments with original per-stage palettes and source provenance.
     EnemyExtractor --rom <X3-USA.sfc> --x3-capsule-art --output <directory>

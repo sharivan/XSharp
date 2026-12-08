@@ -1,4 +1,3 @@
-using System.Linq;
 using XSharp.Engine.Content;
 using XSharp.Engine.Entities;
 using XSharp.Engine.Entities.Effects;
@@ -28,18 +27,12 @@ public abstract partial class BaseEngine
     {
         // Reserve before drawing random values. Native31-slot ordering supplies
         // flicker parity; unrelated general-engine entities retain their own pool.
-        bool[] occupied = new bool[31];
-        foreach (var effect in Entities.OfType<X1TerrainDebrisEffect>())
-            if ((effect.Alive || effect.Spawning) && !effect.MarkedToRemove && effect.NativeSlot is >= 0 and < 31)
-                occupied[effect.NativeSlot] = true;
         EntityReference<X1TerrainDebrisEffect> last = null;
         int stage = CurrentGame == OriginalGame.X1 && CurrentStage < 13 ? CurrentStage : 0;
         for (int i = 0; i < 5; i++)
         {
-            int slot = System.Array.FindIndex(occupied, value => !value);
-            if (slot < 0 || Entities.Count >= Consts.MAX_ENTITIES)
+            if (FindFreeX1SmallEffectSlot(31) is not { } slot)
                 break;
-            occupied[slot] = true;
             var emission = X1TerrainDebrisControl.Emit(stage, boots, right, player.Origin, RNG.NextValue);
             X1TerrainDebrisEffect effect = Entities.Create<X1TerrainDebrisEffect>(new
             {

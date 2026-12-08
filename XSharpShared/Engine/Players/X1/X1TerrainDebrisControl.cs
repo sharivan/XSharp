@@ -59,6 +59,17 @@ public sealed class X1TerrainDebrisControl
             throw new ArgumentOutOfRangeException(nameof(slot));
         if (sourceStage < 0 || sourceStage >= 13 || !X1TerrainDebrisData.Variants.AsSpan(sourceStage * 4, 4).Contains(sub))
             throw new ArgumentException("Fragment variant does not belong to the source stage.");
+        InitializeCore(sourceStage, sub, slot, origin, velocityX, velocityY);
+    }
+    /// <summary>Snowball emits the same actor2B with variants48..4B. Its caller
+    /// chooses slot capacity; use Image, rather than the terrain-only AtlasCell.</summary>
+    public void InitializeSnowball(byte size, int slot, Vector origin, short velocityX, short velocityY)
+    {
+        if(size>3 || slot<0)throw new ArgumentOutOfRangeException(nameof(size));
+        InitializeCore(7,(byte)(0x4B-size),slot,origin,velocityX,velocityY);
+    }
+    private void InitializeCore(int sourceStage, byte sub, int slot, Vector origin, short velocityX, short velocityY)
+    {
         _ = X1TerrainDebrisData.Get(sub);
         stage = (byte) sourceStage;
         Variant = sub;
@@ -84,7 +95,9 @@ public sealed class X1TerrainDebrisControl
             Alive = false;
             return;
         }
-        vy = unchecked((short) (vy - 0x30));
+        // Snowball writes40 at87:E225. Its ordinary2B initialization retains
+        // the caller's acceleration; boot/head fragments use30 instead.
+        vy = unchecked((short) (vy - (Variant is >= 0x48 and <= 0x4B ? 0x40 : 0x30)));
         x = Wrap(x + vx);
         y = Wrap(y - vy);
         if (--Remaining == 0)

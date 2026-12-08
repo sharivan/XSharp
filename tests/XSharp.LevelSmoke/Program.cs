@@ -39,6 +39,7 @@ internal static class Program
                 PrepareTrapperAudio = args.Contains("--trapper-native-audio"),
                 PrepareAmenhopper = args.Contains("--amenhopper-splash") || args.Contains("--amenhopper-body"),
                 PrepareFlamer = args.Contains("--flamer"),
+                PrepareSnowball = args.Contains("--snowball"),
                 PrepareScripts = args.Contains("--scripting"),
                 PrepareMenuLayout = args.Contains("--hud-layout"),
                 PrepareGroundSineFaller = args.Contains("--ground-sine-faller"),
@@ -190,6 +191,7 @@ internal static class Program
                 BaseEngine.RunSingleFrame();
             if (!engine.Player.Alive)
                 throw new InvalidOperationException("The player did not survive normal level startup.");
+            if (args.Contains("--snowball")) return SnowballSmoke.Run(engine);
             if (args.Contains("--saber-contact"))
                 return SaberContactSmoke.Run(engine);
             if (args.FirstOrDefault(a => a.StartsWith("--capsule-movie=")) is { } movie)
@@ -1588,6 +1590,7 @@ internal static class Program
         {
             get; init;
         }
+        public bool PrepareSnowball { get; init; }
         public bool PrepareFlamer
         {
             get; init;
@@ -1672,6 +1675,11 @@ internal static class Program
                 engine.PrecacheEntityAssets<XSharp.Enemies.X1.Amenhopper>();
             if (PrepareFlamer)
                 engine.PrecacheEntityAssets<XSharp.Enemies.X1.Flamer>();
+            if (PrepareSnowball)
+            {
+                engine.PrecacheEntityAssets<XSharp.Engine.Entities.Enemies.Snowball.Snowball>();
+                SnowballSmoke.PrepareTerrain(engine);
+            }
             if (PrepareGroundSineFaller)
                 engine.PrecacheEntityAssets<XSharp.Enemies.X1.GroundSineFaller>();
             if (PrepareSubTanks)

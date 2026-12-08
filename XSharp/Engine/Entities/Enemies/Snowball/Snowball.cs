@@ -1,4 +1,6 @@
-﻿using XSharp.Engine.Graphics;
+using System;
+using XSharp.Gameplay.X1;
+using XSharp.Engine.Graphics;
 using XSharp.Graphics;
 using XSharp.Engine.Content;
 using XSharp.Engine.Players;
@@ -40,11 +42,11 @@ public class Snowball : Enemy, IFSMEntity<SnowballState>
     public const int HEALTH = 4; // X1 USA87:E064; unchanged when the ball grows.
     public static readonly FixedSingle CONTACT_DAMAGE = 1;
 
-    public static readonly FixedSingle SPEED = 332 / 256.0;
-    public static readonly FixedSingle TERMINAL_SPEED = 824 / 256.0;
+    public static readonly FixedSingle SPEED = 128 / 256.0;
+    public static readonly FixedSingle TERMINAL_SPEED = 4;
     public static readonly FixedSingle ACCELERATION = 12 / 256.0;
 
-    public const int FRAMES_TO_GROW = 36;
+    public const int FRAMES_TO_GROW = 28;
 
     public static readonly Box SMALL_HITBOX = ((0, 0), (-8, -8), (8, 8));
     public static readonly Box SMALL_COLLISION_BOX = ((0, 8), (-8, -8), (8, 8));
@@ -68,37 +70,22 @@ public class Snowball : Enemy, IFSMEntity<SnowballState>
         spriteSheet.CurrentTexture = Engine.CreateImageTextureFromEmbeddedResource("Sprites.Enemies.X1.Snowball.png");
         spriteSheet.CurrentPalette = palette;
 
-        var sequence = spriteSheet.AddFrameSquence("Small");
-        sequence.OriginOffset = -SMALL_HITBOX.Origin - SMALL_HITBOX.Mins;
-        sequence.Hitbox = SMALL_HITBOX;
-        sequence.AddFrame(4, 4, 11, 20, 24, 24, 6, true);
-        sequence.AddFrame(4, 4, 61, 20, 24, 24, 4);
-
-        sequence = spriteSheet.AddFrameSquence("Medium");
-        sequence.OriginOffset = -SMALL_HITBOX.Origin - SMALL_HITBOX.Mins;
-        sequence.Hitbox = SMALL_HITBOX;
-        sequence.AddFrame(5, 5, 107, 16, 32, 32, 6, true);
-        sequence.AddFrame(5, 5, 157, 16, 32, 32, 4);
-
-        sequence = spriteSheet.AddFrameSquence("Big");
-        sequence.OriginOffset = -SMALL_HITBOX.Origin - SMALL_HITBOX.Mins;
-        sequence.Hitbox = SMALL_HITBOX;
-        sequence.AddFrame(6, 6, 203, 12, 40, 40, 6, true);
-        sequence.AddFrame(6, 6, 259, 12, 40, 40, 4);
-
-        sequence = spriteSheet.AddFrameSquence("SmallestDebris");
-        sequence.AddFrame(319, 5, 8, 8, 1, true);
-
-        sequence = spriteSheet.AddFrameSquence("SmallDebris");
-        sequence.AddFrame(335, 26, 12, 8, 1, true);
-
-        sequence = spriteSheet.AddFrameSquence("MediumDebris");
-        sequence.AddFrame(319, 20, 10, 14, 1, true);
-
-        sequence = spriteSheet.AddFrameSquence("BigDebris");
-        sequence.AddFrame(335, 5, 16, 16, 1, true);
+        string[] names = ["Small", "Medium", "Big", "BigDebris", "MediumDebris", "SmallDebris", "SmallestDebris", "Dust"];
+        int[][] images = [[0, 1, 2], [3, 4, 5], [6, 7, 8], [9], [10], [11], [12], [13]];
+        for (int i = 0; i < names.Length; i++)
+        {
+            var sequence = spriteSheet.AddFrameSquence(names[i]);
+            sequence.Hitbox = i == 0 ? SMALL_HITBOX : i == 1 ? MEDIUM_HITBOX : BIG_HITBOX;
+            foreach (int image in images[i])
+            {
+                var frame = X1SnowballArtData.Frames[image];
+                sequence.AddFrame(frame.OriginX, frame.OriginY, frame.Left, frame.Top, frame.Width, frame.Height);
+            }
+        }
 
         spriteSheet.ReleaseCurrentTexture();
+        Engine.PrecacheEntityAssets<SnowballDebrisEffect>();
+        Engine.PrecacheEntityAssets<SnowballDustEffect>();
     }
     #endregion
 
@@ -107,6 +94,7 @@ public class Snowball : Enemy, IFSMEntity<SnowballState>
         get => GetState<SnowballState>();
         set
         {
+            OriginalControl.SelectSize((byte)value);
             SetState(value);
             // USA87:E060/E0BB/E0D7 changes contact damage, not HP, with size.
             ContactDamage = value switch
@@ -146,6 +134,7 @@ public class Snowball : Enemy, IFSMEntity<SnowballState>
 
         DefaultDirection = Direction.LEFT;
         SpawnFacedToPlayer = false;
+        SpawnOnlyOnDirection = Direction.RIGHT | Direction.BOTH_VERTICAL;
 
         PaletteName = "snowballPalette";
         SpriteSheetName = "Snowball";
@@ -158,38 +147,50 @@ public class Snowball : Enemy, IFSMEntity<SnowballState>
         RegisterState(SnowballState.BIG, OnRolling, "Big");
     }
 
+    private long initializedFrame;
+    public X1SnowballControl OriginalControl { get; } = new();
+    protected override bool AutomaticallyRetireOffscreen => false;
+    public override bool CanSpawnFromProximity()
+    {
+        var side = Engine.Player == null || X1SnowballControl.CanInitialize(ProximitySpawnOrigin.X.Floor(), Engine.Player.Origin.X.Floor())
+            ? Direction.RIGHT : Direction.LEFT;
+        return (SpawnOnlyOnDirection & side) != 0;
+    }
+    public override bool Landed => !NoClip && (OriginalControl.Snapshot.Contact & 4) != 0 && OriginalControl.Snapshot.Upward <= 0;
+    public override bool BlockedLeft => (OriginalControl.Snapshot.Contact & 2) != 0;
+    public override bool BlockedRight => (OriginalControl.Snapshot.Contact & 1) != 0;
+    public override bool BlockedUp => (OriginalControl.Snapshot.Contact & 8) != 0;
+
     private void OnRolling(EntityState state, long frameCounter)
     {
-        if (BlockedLeft || BlockedRight)
-        {
-            Break();
-            return;
-        }
+        // Native initialization returns without motion, animation advance or draw.
+        if (Engine.FrameCounter == initializedFrame) return;
+        var result = OriginalControl.Advance(p => (byte)(Engine.World.ForegroundLayout.GetMapFrom(
+            new Vector(p.X, p.Y) + Consts.WORLD_OFFSET)?.CollisionData ?? 0),
+            Engine.Camera.Left.Floor(), Engine.Camera.Top.Floor(), CreateDust,
+            Engine.Camera.Width.Floor(), Engine.Camera.Height.Floor(), KillOnOffscreen);
+        Origin = OriginalControl.Origin;
+        Velocity = OriginalControl.Velocity;
+        SetState((SnowballState)OriginalControl.Snapshot.Size);
+        ContactDamage = OriginalControl.Snapshot.Size + 1;
+        SetCurrentAnimationByName(State switch { SnowballState.SMALL => "Small", SnowballState.MEDIUM => "Medium", _ => "Big" }, OriginalControl.Snapshot.Image % 3);
+        Animating = false;
+        Visible = OriginalControl.Snapshot.Visible;
+        if (result.HardLanding) PlayNativeSound(0x57, "Snowball hard landing");
+        if (result.Explode) Break();
+        else if (result.Retired && KillOnOffscreen) RetireForProximity();
+    }
+    protected override void DoPhysics() { } // The shared native terrain service already moved/resolved this update.
+    public override FixedSingle GetGravity() => FixedSingle.FromSubpixels(OriginalControl.Snapshot.Gravity);
 
-        if (!Landed)
-            return;
-
-        var vx = Velocity.X;
-        vx += ACCELERATION * Direction.GetHorizontalSignal();
-
-        if (vx.Abs > TERMINAL_SPEED)
-            vx = TERMINAL_SPEED * vx.Signal;
-
-        Velocity = (vx, Velocity.Y);
-
-        if (frameCounter == FRAMES_TO_GROW)
-        {
-            switch (State)
-            {
-                case SnowballState.SMALL:
-                    State = SnowballState.MEDIUM;
-                    break;
-
-                case SnowballState.MEDIUM:
-                    State = SnowballState.BIG;
-                    break;
-            }
-        }
+    private int? ReserveSmallSlot() => Engine.FindFreeX1SmallEffectSlot(
+        Engine.UseOriginalObjectSlots ? 31 : Consts.MAX_ENTITIES);
+    private void CreateDust(Vector origin)
+    {
+        if (ReserveSmallSlot() is not { } slot) return;
+        SnowballDustEffect dust = Engine.Entities.Create<SnowballDustEffect>(new { Origin = origin, NativeSlot = slot, Layer });
+        dust.NativeSlot = slot;
+        dust.Spawn();
     }
 
     protected override Box GetHitbox()
@@ -226,7 +227,12 @@ public class Snowball : Enemy, IFSMEntity<SnowballState>
         Health = HEALTH;
         ContactDamage = CONTACT_DAMAGE;
 
-        Velocity = Vector.NULL_VECTOR;
+        CheckCollisionWithWorld = CheckCollisionWithSolidSprites = false;
+        OriginalControl.Initialize(Origin);
+        initializedFrame = Engine.FrameCounter;
+        Velocity = OriginalControl.Velocity;
+        Animating = false;
+        Visible = false;
 
         NothingDropOdd = 100; // 100%
         SmallHealthDropOdd = 0; // 0%
@@ -238,48 +244,22 @@ public class Snowball : Enemy, IFSMEntity<SnowballState>
         State = SnowballState.SMALL;
     }
 
-    private EntityReference<SnowballDebrisEffect> CreateDebris(SnowballDebrisType type, int initialBlinkFrame, Direction direction, bool fast)
-    {
-        if (Engine.Entities.Count >= Consts.MAX_ENTITIES)
-            return null;
-        SnowballDebrisEffect debris = Engine.Entities.Create<SnowballDebrisEffect>(new
-        {
-            DebrisType = type,
-            Origin,
-            Velocity = (fast ? DEBRIS_FAST_SPEED : DEBRIS_SLOW_SPEED) * direction.GetUnitaryVector()
-        });
-
-        debris.initialBlinkFrame = initialBlinkFrame;
-        debris.Spawn();
-        return debris;
-    }
-
-    protected override void OnLanded()
-    {
-        base.OnLanded();
-        // $87:E135..E160 tests downward native 8.8 speed. After its bounce/stop
-        // calculation the strict sound threshold is an impact faster than 3 px/update.
-        // The engine still owns this actor's existing movement and landing response.
-        if (Velocity.Y > 3)
-            PlayNativeSound(0x57, "Snowball hard landing");
-    }
-
     protected override void OnExplode()
     {
-        CreateDebris(SnowballDebrisType.SMALLEST, 3, Direction.UP, false);
-        CreateDebris(SnowballDebrisType.SMALL, 3, Direction.LEF_TUP, false);
-        CreateDebris(SnowballDebrisType.MEDIUM, 3, Direction.RIGHT_UP, false);
-        CreateDebris(SnowballDebrisType.BIG, 3, Direction.LEFT, false);
-        CreateDebris(SnowballDebrisType.BIG, 3, Direction.RIGHT, false);
-
-        CreateDebris(SnowballDebrisType.SMALLEST, 4, Direction.UP, true);
-        CreateDebris(SnowballDebrisType.SMALLEST, 4, Direction.LEF_TUP, true);
-        CreateDebris(SnowballDebrisType.SMALL, 4, Direction.RIGHT_UP, true);
-        CreateDebris(SnowballDebrisType.MEDIUM, 4, Direction.LEFT, true);
-        CreateDebris(SnowballDebrisType.BIG, 4, Direction.RIGHT, true);
-
-        // $87:E22E runs after debris attempts, including allocator failure.
-        // Keep the existing snow-debris visual and legacy silence when native assets are absent.
+        OriginalControl.EmitDebris(ReserveSmallSlot, Engine.RNG.NextAccumulatorValue, piece =>
+        {
+            SnowballDebrisEffect debris = Engine.Entities.Create<SnowballDebrisEffect>(new
+            {
+                DebrisType = (SnowballDebrisType)(12 - piece.Image),
+                NativeSlot = piece.Slot,
+                Origin = new Vector(Origin.X.Floor(), Origin.Y.Floor()),
+                Velocity = new Vector(FixedSingle.FromSubpixels(piece.Horizontal), FixedSingle.FromSubpixels(-piece.Upward)),
+                Layer
+            });
+            debris.NativeSlot = piece.Slot;
+            debris.Spawn();
+        });
+        // Source87:E232 queues this once after all successful/failed allocations.
         PlayNativeSound(0x57, "Snowball breakup");
     }
 }

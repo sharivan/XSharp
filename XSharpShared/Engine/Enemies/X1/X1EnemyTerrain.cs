@@ -1,12 +1,13 @@
+using System;
 using XSharp.Math.Fixed;
 using XSharp.Math.Fixed.Geometry;
 
 namespace XSharp.Enemies.X1;
 
 /// <summary>Five terrain bytes at a native descriptor+5; the preceding combat box is independent.</summary>
-internal readonly record struct X1TerrainCollider(sbyte X, sbyte Y, byte HalfWidth, byte HalfHeight, byte Inset);
-internal readonly record struct X1TerrainSample(byte Phase, ushort X, ushort Y);
-internal readonly record struct X1TerrainResult(Vector Origin, byte Contact, byte Below, byte Side, byte Airborne, byte Gravity);
+public readonly record struct X1TerrainCollider(sbyte X, sbyte Y, byte HalfWidth, byte HalfHeight, byte Inset);
+public readonly record struct X1TerrainSample(byte Phase, ushort X, ushort Y);
+public readonly record struct X1TerrainResult(Vector Origin, byte Contact, byte Below, byte Side, byte Airborne, byte Gravity);
 
 /// <summary>
 /// X1 USA $84:91BE..9957, non-player context ($1F1C=0). Integer corrections
@@ -14,9 +15,9 @@ internal readonly record struct X1TerrainResult(Vector Origin, byte Contact, byt
 /// masked tile dispatches are explicit; original player damage/movement side
 /// effects belong to the player controller, not this enemy terrain service.
 /// </summary>
-internal static class X1EnemyTerrain
+public static class X1EnemyTerrain
 {
-    internal static X1TerrainResult Resolve(Vector moved, ushort previousX, ushort previousY,
+    public static X1TerrainResult Resolve(Vector moved, ushort previousX, ushort previousY,
         short upward, byte gravity, byte airborne, bool mirrored, X1TerrainCollider box,
         Func<X1TerrainSample, byte> sample, byte previousBelow = 0, byte previousSide = 0)
     {

@@ -1,5 +1,6 @@
-﻿using XSharp.Engine.Entities.Effects;
+using XSharp.Engine.Entities.Effects;
 using XSharp.Engine.Graphics;
+using XSharp.Gameplay.X1;
 
 namespace XSharp.Engine.Entities.Enemies.Snowball;
 
@@ -11,7 +12,7 @@ public enum SnowballDebrisType
     BIG = 3
 }
 
-public class SnowballDebrisEffect : SpriteEffect
+public class SnowballDebrisEffect : SpriteEffect, IX1SmallPoolEffect
 {
     #region StaticFields
     private static readonly string[] ANIMATION_NAMES = ["SmallestDebris", "SmallDebris", "MediumDebris", "BigDebris"];
@@ -25,7 +26,10 @@ public class SnowballDebrisEffect : SpriteEffect
     }
     #endregion
 
-    internal int initialBlinkFrame = 3;
+    private long initializedFrame;
+    public int NativeSlot { get; set; }
+    public X1TerrainDebrisControl OriginalControl { get; } = new();
+    public override bool InitializeInCurrentUpdate => true;
 
     public SnowballDebrisType DebrisType
     {
@@ -35,7 +39,7 @@ public class SnowballDebrisEffect : SpriteEffect
             field = value;
 
             if (ResourcesCreated)
-                SetCurrentAnimationByName(ANIMATION_NAMES[(int) value]);
+                SetCurrentAnimationByName(ANIMATION_NAMES[(int)value]);
         }
     } = SnowballDebrisType.SMALL;
 
@@ -59,18 +63,25 @@ public class SnowballDebrisEffect : SpriteEffect
     {
         base.OnSpawn();
 
-        HasGravity = true;
-        KillOnOffscreen = true;
+        HasGravity = false;
+        KillOnOffscreen = false;
         Blinking = false;
-
-        SetCurrentAnimationByName(ANIMATION_NAMES[(int) DebrisType]);
+        initializedFrame = Engine.FrameCounter;
+        OriginalControl.InitializeSnowball((byte)DebrisType, NativeSlot, Origin,
+            unchecked((short)(Velocity.X.RawValue >> 8)), unchecked((short)(-Velocity.Y.RawValue >> 8)));
+        Visible = false; Animating = false;
+        SetCurrentAnimationByName(ANIMATION_NAMES[(int)DebrisType]);
     }
 
     protected override void OnThink()
     {
         base.OnThink();
+        if (Engine.Paused) return;
 
-        if (FrameCounter == initialBlinkFrame)
-            Blinking = true;
+        if (Engine.FrameCounter != initializedFrame)
+            OriginalControl.Advance(Engine.Camera.Left.Floor(), Engine.Camera.Top.Floor());
+        Origin = OriginalControl.Origin; Velocity = OriginalControl.Velocity; Visible = OriginalControl.Visible;
+        if (!OriginalControl.Alive) Kill();
     }
+    protected override void DoPhysics() { }
 }

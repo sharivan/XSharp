@@ -56,6 +56,22 @@ as raw tiles. The runtime asset package remains independent of enemy modules.
 See [the Spin Wheel source receipt](../docs/parity/x2-spin-wheel/README.md) for
 regeneration, artifact layout, residency discoveries and validation limits.
 
+For the reviewed Snowball body and its small-pool effects:
+
+```powershell
+dotnet run --project EnemyExtractor -- --rom 'C:\ROMs\Megaman X (USA).sfc' `
+    --x1-snowball-art --output "$env:TEMP\x1-snowball-art"
+```
+
+This produces `Snowball.png` (all fourteen original OAM frames),
+`X1SnowballArtData.g.cs` (native crops/origins) and `Snowball.art.json` (palette,
+graphics, animation programs and hashes). It reads graphics85, assembly8B and
+palette180 directly from the supported USA ROM. The mode accepts exactly one
+ROM/output pair and rejects unsupported revisions before writing. The reusable
+API is `X1SnowballArtExporter.Export`; it has no engine/renderer dependency.
+See [the controller notes](../docs/enemies/native/snowball-controller.md) for
+runtime behavior, source regeneration and validation limits.
+
 For reviewed X1 terrain actor2B artwork, an independent export mode reads the
 original compressed graphics and sprite assemblies directly:
 

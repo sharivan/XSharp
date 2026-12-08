@@ -8,7 +8,7 @@ namespace XSharp.Engine.Entities.Effects;
 /// <summary>Native actor2B terrain fragment. Its controller owns motion,
 /// animation, lifetime and slot-parity flicker; rendering never advances them.</summary>
 [NativeSoundGame(OriginalGame.X1)]
-public sealed class X1TerrainDebrisEffect : SpriteEffect
+public sealed class X1TerrainDebrisEffect : SpriteEffect, IX1SmallPoolEffect
 {
     [Precache]
     internal new static void Precache()

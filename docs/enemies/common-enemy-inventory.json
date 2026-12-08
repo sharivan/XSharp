@@ -402,8 +402,8 @@
       "Name": "Snowball",
       "Actor": "XSharp.Engine.Entities.Enemies.Snowball.Snowball, XSharp",
       "EventId": 84,
-      "Status": "existing implementation retained",
-      "Implementation": "legacy core content"
+      "Status": "reviewed native controller and helper effects",
+      "Implementation": "legacy Core adapter with host-independent X1 controller/terrain and regenerable native atlas"
     },
     {
       "Game": "X1",

@@ -1,0 +1,143 @@
+{
+  "date": "2026-12-07",
+  "scope": "Reviewed Snowball controller/art/helper source port; functional integration, not complete original-game replay parity",
+  "source": "snowball-controller-source.json",
+  "sourceSha256": "8AE57EB15B4C254910770F241C9A980B0EB865C6B004D3FD32F5E5D0ABC7A898",
+  "failingBefore": {
+    "wallDisplay": {
+      "failed": 1,
+      "log": "%TEMP%/xsharp-snowball-wall-before.log",
+      "finding": "Phase4 retained prior Visible despite returning before the native display helper."
+    }
+  },
+  "focused": {
+    "controllerAdapterTerrainAndCombat": {
+      "passed": 95,
+      "failed": 0,
+      "skipped": 0
+    },
+    "nativeArt": {
+      "passed": 3,
+      "failed": 0,
+      "skipped": 0
+    },
+    "sourceRegenerationPython": {
+      "passed": 3,
+      "failed": 0,
+      "skipped": 0
+    }
+  },
+  "fullGate": {
+    "command": "pwsh -NoProfile -File tools/Test-Regressions.ps1 -NoRestore",
+    "evidenceDirectory": "C:\\Users\\miste\\AppData\\Local\\Temp\\XSharp-regressions\\20261208-004924-357",
+    "managedProjects": [
+      {
+        "project": "dotnet-AudioExtractor.Tests",
+        "passed": 60,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "project": "dotnet-EnemyExtractor.Tests",
+        "passed": 96,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "project": "dotnet-XSharp.Audio.Tests",
+        "passed": 120,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "project": "dotnet-XSharp.Console.Tests",
+        "passed": 53,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "project": "dotnet-XSharp.LevelEditing.Tests",
+        "passed": 58,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "project": "dotnet-XSharp.Physics.Tests",
+        "passed": 50,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "project": "dotnet-XSharp.Render.Tests",
+        "passed": 113,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "project": "dotnet-XSharp.Scripting.Tests",
+        "passed": 31,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "project": "dotnet-XSharp.Tests",
+        "passed": 7034,
+        "failed": 0,
+        "skipped": 0
+      }
+    ],
+    "managedPassed": 7615,
+    "pythonSuites": [
+      {
+        "suite": "coverage-inventory",
+        "passed": 4
+      },
+      {
+        "suite": "tools",
+        "passed": 39
+      },
+      {
+        "suite": "parity",
+        "passed": 66
+      },
+      {
+        "suite": "levels",
+        "passed": 27
+      },
+      {
+        "suite": "bizhawk-tools",
+        "passed": 33
+      }
+    ],
+    "pythonPassed": 169,
+    "failed": 0,
+    "skipped": 0,
+    "iceless": "Y/VX/VY/HP/RNG418; X through318. Camera and later X remain open."
+  },
+  "limits": [
+    "No new original-emulator body/helper trajectory or rendered/acoustic capture.",
+    "Shared slot ordering covers reviewed users only; native scheduling/lag and recycled-slot coordinate fractions are not complete.",
+    "Legacy Snowball Core content modularization remains separate work."
+  ],
+  "productionSmoke": {
+    "snowball": true,
+    "ticksToLarge": 101,
+    "dustSeen": true,
+    "debris": 10,
+    "randomDraws": 30,
+    "saveResumeFrames": 30,
+    "preparedSounds": true,
+    "muted": true,
+    "log": "C:\\Users\\miste\\AppData\\Local\\Temp\\xsharp-snowball-production-final.log"
+  },
+  "hostBuilds": {
+    "configuration": "Debug",
+    "projects": [
+      "XSharp.LevelSandbox",
+      "XSharpDemo"
+    ],
+    "warnings": 0,
+    "errors": 0,
+    "normalOutputsUpdated": true
+  }
+}

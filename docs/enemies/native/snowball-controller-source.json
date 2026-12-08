@@ -1,0 +1,197 @@
+{
+  "schema": 1,
+  "game": "X1",
+  "actor": "Snowball",
+  "enemyId": 84,
+  "romSha1": "449A00631208FBCC8D58209E66D0D488674B7FB1",
+  "source": [
+    {
+      "address": "87E037",
+      "length": 515,
+      "bytes": "A5 35 04 11 A6 01 7C 40 E0 46 E0 97 E0 C5 E1 C2 20 A5 05 38 ED AD 0B E2 20 B0 04 5C 87 83 82 22 7D 82 82 A5 11 29 0E 85 35 A9 01 85 26 A9 04 85 27 A9 0C 85 1F A9 40 85 1E C2 20 A9 80 FF 85 1A 64 1C A9 39 D4 85 20 E2 20 A9 00 22 07 8F 84 A9 02 85 01 64 02 64 33 64 34 64 2B 64 2F 64 30 6B A5 34 C9 1C D0 46 64 34 E6 33 A5 33 C9 02 F0 20 C9 01 D0 38 C2 21 A5 08 E9 03 00 85 08 A9 43 D4 85 20 E2 20 A9 02 85 26 A9 01 22 07 8F 84 80 25 C2 21 A5 08 E9 07 00 85 08 A9 4D D4 85 20 E2 20 A9 03 85 26 A9 02 22 07 8F 84 80 09 A6 02 FC 1B E1 22 EA 8E 84 22 BE 91 84 A5 2B 89 02 D0 0C 22 03 9B 84 22 43 9B 84 F0 0D 10 07 A9 04 85 01 64 02 6B A9 0E 14 11 22 6E 80 82 90 04 5C 87 83 82 5C B4 80 82 1F E1 67 E1 C2 20 A5 1C 10 0A C9 00 F8 B0 05 A9 40 F8 85 1C E2 20 22 E8 81 82 A5 1D 10 2B A5 2B 89 04 F0 25 A9 02 85 02 C2 20 A5 1C C9 00 FC 90 04 64 1C 80 07 49 FF FF 1A 4A 85 1C C9 00 FD B0 08 E2 20 A9 57 22 A2 88 80 E2 20 60 C2 20 A5 1A C9 00 FC B0 05 A9 18 FC 85 1A E2 20 22 74 81 82 A5 2B 89 04 D0 04 64 02 80 3F C2 10 A6 1C 10 04 64 1C 64 1D A5 34 29 03 D0 2B 22 D3 82 82 D0 25 FE 00 00 A9 10 9D 0A 00 A9 27 9D 0B 00 A5 11 9D 11 00 C2 21 A5 05 69 10 00 9D 05 00 A5 08 18 69 04 00 9D 08 00 E2 30 E6 34 60 C2 10 A5 33 29 03 0A 69 06 85 33 22 D3 82 82 D0 58 FE 00 00 A9 2B 9D 0A 00 A5 11 9D 11 00 22 86 90 84 A9 00 EB 29 03 18 69 48 9D 0B 00 C2 20 22 86 90 84 29 FF 07 4A 90 04 49 FF FF 1A 9D 1A 00 22 86 90 84 29 FF 03 18 69 00 02 9D 1C 00 A5 05 9D 05 00 A5 08 9D 08 00 9E 0C 00 E2 20 9E 1F 00 A9 40 9D 1E 00 C6 33 D0 A2 E2 30 A9 57 22 A2 88 80 5C 87 83 82",
+      "sha256": "9C3B82C4C8B5760FCE44B154B2A66DF5C5DF1DA12AB6FC69E6ED296403CBF8F9",
+      "interpretation": "Enemy54: one-sided initialization, grounded growth, falling/rolling, deferred breakup and allocation/RNG order."
+    },
+    {
+      "address": "86D439",
+      "length": 30,
+      "bytes": "00 00 08 08 00 00 08 08 08 08 00 00 0B 0B 00 00 04 0B 0B 08 00 00 0E 0E 00 00 00 0E 0E 08",
+      "sha256": "8382D22A483BB9445941C461FB9CD82219C74A37D37D08AE0216C4273ADD7CAD",
+      "interpretation": "Three independent combat+terrain descriptors, ten bytes each."
+    },
+    {
+      "address": "82827D",
+      "length": 47,
+      "bytes": "A9 02 85 01 A9 03 85 28 A5 0A 3A 0A AA BD E4 A5 85 16 BD E5 A5 AA BF 00 82 7F 85 18 BF 00 83 7F 85 11 64 30 C2 20 64 1A 64 1C 64 1E E2 20 6B",
+      "sha256": "83864F1AFF56B1CB4892A03F3D4E25DA8AAFD71D2B92602D3E0FF5CEDF0AC6B5",
+      "interpretation": "Common enemy initializer: resistance row3, initial direction/graphics flags and standard collision flags."
+    },
+    {
+      "address": "828174",
+      "length": 202,
+      "bytes": "08 C2 20 38 A5 1E 29 FF 00 E5 1C 49 FF FF 1A 85 1C 38 A5 1F 29 FF 00 E5 1A 49 FF FF 1A 85 1A 80 76 08 C2 20 38 A5 1E 29 FF 00 E5 1C 49 FF FF 1A 85 1C 18 A5 1F 29 FF 00 65 1A 85 1A 80 59 08 C2 20 18 A5 1E 29 FF 00 65 1C 85 1C 38 A5 1F 29 FF 00 E5 1A 49 FF FF 1A 85 1A 80 3C 08 C2 20 18 A5 1E 29 FF 00 65 1C 85 1C 18 A5 1F 29 FF 00 65 1A 85 1A 80 23 08 C2 20 38 A5 1E 29 FF 00 E5 1C 49 FF FF 1A 85 1C 80 10 08 C2 20 18 A5 1E 29 FF 00 65 1C 85 1C 80 01 08 C2 21 A5 04 65 1A 85 04 E2 20 A9 00 24 1B 10 01 3A 65 06 85 06 C2 20 38 A5 07 E5 1C 85 07 E2 20 9C 00 00 24 1D 10 03 CE 00 00 A5 09 ED 00 00 85 09 28 6B",
+      "sha256": "27D6A5CF0D96C4BFBBB448852E74BC0452F2E56859CEE3E68CF6B37CAD1AA61F",
+      "interpretation": "Signed8.8 accelerate/move helpers; Snowball calls174 for rolling and1E8 for falling."
+    },
+    {
+      "address": "848EEA",
+      "length": 104,
+      "bytes": "08 8B E2 30 C6 13 D0 5D A9 AF 48 AB C2 21 A5 14 69 03 00 A4 0F 10 37 85 14 72 14 80 31 08 8B C2 30 8D 0E 00 A5 16 29 FF 00 8D 0C 00 0A 18 6D 0C 00 AA BF 00 A0 AF 85 14 E2 20 BF 02 A0 AF 48 AB C2 20 AD 0E 00 29 FF 00 0A A8 B1 14 65 14 85 14 E2 30 B2 14 85 13 A0 01 B1 14 85 0F C8 B1 14 85 17 A9 80 04 17 AB 28 6B",
+      "sha256": "7366F9B23F5FCB3541E841787B6FFEA4CCFC00DDFE008ECDCA62587A142079B8",
+      "interpretation": "Three-byte animation clock and explicit selector initialization."
+    },
+    {
+      "address": "849086",
+      "length": 26,
+      "bytes": "08 C2 20 AD A6 0B 0A 18 6D A6 0B EB E2 20 8D A7 0B 18 6D A6 0B 8D A6 0B 28 6B",
+      "sha256": "B002B6A934AC62A1AA74860CFFFC267D750316FF7FAF75E23EA42976E691AF39",
+      "interpretation": "Seed recurrence and full accumulator; XBA preserves a B byte different from the stored seed high byte."
+    },
+    {
+      "address": "82806E",
+      "length": 113,
+      "bytes": "C2 20 38 A5 05 ED 4D 1E 18 69 40 00 C9 80 01 B0 0D 38 A5 08 ED 50 1E 18 69 40 00 C9 60 01 E2 20 6B C2 20 38 A5 05 ED 4D 1E 18 69 60 00 C9 C0 01 B0 0F 38 A5 08 ED 50 1E 18 69 50 00 C9 80 01 90 2A E2 20 64 0E 6B C2 20 38 A5 05 ED 4D 1E 18 69 20 00 C9 40 01 B0 0F 38 A5 08 ED 50 1E 18 69 10 00 C9 00 01 90 05 E2 20 64 0E 6B E2 20 A9 81 85 0E",
+      "sha256": "8C6E7ED9514142DF92C56CC58D6ED39AF010650FF9F0DF9B9A8F8D39A0A22652",
+      "interpretation": "Separate retirement64-pixel and display32x16-pixel bounds."
+    },
+    {
+      "address": "8282D3",
+      "length": 26,
+      "bytes": "C2 30 A2 28 19 BD 00 00 F0 5E 8A 18 69 20 00 AA E0 08 1D 90 F0 E2 20 A9 01 6B",
+      "sha256": "D0F02B27EAAF79DC38014D776F51EF0F2C97C4587B50AD81D65141994D802937",
+      "interpretation": "First-free allocation of31 small slots1928..1CE8, before any random draws."
+    },
+    {
+      "address": "80F3EF",
+      "length": 2,
+      "bytes": "A7 F4",
+      "sha256": "24AC680E2EDBB1FAD7F272FFD58B3F642526BBE0B55014DA9BB4BA1028A8913B",
+      "interpretation": "Small-pool10 dispatch pointer (not an enemy-pool actor)."
+    },
+    {
+      "address": "80F4A7",
+      "length": 5,
+      "bytes": "22 9E ED 82 60",
+      "sha256": "CB1B9F64CAE81332BE97923372D07269067E28550544D9E53B66C46C6AB9DF17",
+      "interpretation": "Small-pool10 wrapper calls82:ED9E."
+    },
+    {
+      "address": "82ED9E",
+      "length": 123,
+      "bytes": "A5 01 D0 30 E6 01 A5 0B 0A 0A A8 B9 21 DD AA BF 00 82 7F 85 18 A5 11 29 70 85 11 BF 00 83 7F 29 0F 04 11 B9 24 DD 85 12 B9 22 DD 85 16 B9 23 DD 5C 07 8F 84 A6 02 7C D7 ED DF ED F9 ED 05 EE 0D EE A5 0F 10 04 5C 98 83 82 22 EA 8E 84 A5 0B C9 1D F0 04 5C B4 80 82 5C 8F 80 82 A5 0F 30 04 22 EA 8E 84 5C B4 80 82 22 EA 8E 84 5C B4 80 82 A5 0F 30 04 22 EA 8E 84 5C 8F 80 82",
+      "sha256": "58D547B0544EA1B772B383A8083FFE2777763DFF46C799DDF5F0590E1FC3917C",
+      "interpretation": "Small-pool10 initialization, four-mode dispatch table and mode0 terminal animation/removal."
+    },
+    {
+      "address": "86DDBD",
+      "length": 4,
+      "bytes": "85 8B 07 00",
+      "sha256": "2A8E13E9310E26AE4C6FFCFEEBE649B0C94999A854442D9FA145469C725E53B7",
+      "interpretation": "Program27 parameters in data bank86: graphics85, sheet8B, selector7, layer0."
+    },
+    {
+      "address": "AFDC46",
+      "length": 77,
+      "bytes": "10 00 1B 00 26 00 31 00 36 00 3B 00 40 00 45 00 03 00 00 04 00 01 03 80 02 F7 FF 03 00 03 04 00 04 03 80 05 F7 FF 04 00 06 05 00 07 04 80 08 F7 FF 08 80 09 FD FF 08 80 0A FD FF 08 80 0B FD FF 08 80 0C FD FF 08 00 0D 7F 80 0D FD FF",
+      "sha256": "6A6422F97383BDF242F9A9BECA6A7B6C5C28734CEBDB61F955F9DA5828DC5C38",
+      "interpretation": "Sheet8B: eight selector offsets, three rolling programs, four debris loops and the dust terminal program."
+    }
+  ],
+  "state": {
+    "primaryPhase": {
+      "address": "01",
+      "values": [
+        0,
+        2,
+        4
+      ]
+    },
+    "motionPhase": {
+      "address": "02",
+      "values": [
+        0,
+        2
+      ]
+    },
+    "originInteger": [
+      "05",
+      "08"
+    ],
+    "originFraction": [
+      "04",
+      "07"
+    ],
+    "horizontal": "1A",
+    "upward": "1C",
+    "gravity": "1E",
+    "acceleration": "1F",
+    "contact": "2B",
+    "below": "2F",
+    "side": "30",
+    "growth": "33",
+    "groundedUpdates": "34"
+  },
+  "behavior": {
+    "initialHorizontal": -128,
+    "gravity": 64,
+    "horizontalAcceleration": 12,
+    "groundedUpdatesToGrow": 28,
+    "growthYSubtract": [
+      4,
+      8
+    ],
+    "contactDamageBySize": [
+      1,
+      2,
+      3
+    ],
+    "health": 4,
+    "fallClamp": "F800/F840 before gravity; resulting downward magnitude alternates8 and8.25.",
+    "rollingClamp": "FC00/FC18 before acceleration0C; horizontal magnitudes cycle1036/1012/1024 subpixels.",
+    "growthOrder": "Only grounded updates increment34. Resize updates initialize the next script and skip motion/animation advance, then resolve terrain.",
+    "landingOrder": "Move using falling speed, inspect the preceding terrain contact, then stop or half-bounce; command57 requires strictly more than3 pixels/update downward.",
+    "wallOrder": "Contact bit2 sets primary phase4 and returns without drawing; the next admitted update emits debris and removes the body.",
+    "combat": "Core enemy/weapon hooks retain native4HP, size contact1/2/3 and full resistance row3. Complete native combat admission/scheduling is not claimed here."
+  },
+  "dust": {
+    "pool": "small",
+    "objectId": 16,
+    "program": 39,
+    "wrapper": "80F4A7",
+    "entry": "82ED9E",
+    "parameterAddress": "86DDBD",
+    "graphics": 133,
+    "assembly": 139,
+    "selector": 7,
+    "drawnUpdates": 8,
+    "removalUpdate": 9,
+    "consumesRandom": false,
+    "binding": "The parameter table is in data bank86, not program bank82. Mode0 checks old terminal flags before advancing the script. Initialization does not draw."
+  },
+  "debris": {
+    "pool": "small",
+    "objectId": 43,
+    "variants": [
+      72,
+      73,
+      74,
+      75
+    ],
+    "randomDrawsPerSuccessfulAllocation": 3,
+    "attempts": "6+2*(growthCounter&3); stop at the first failed reservation; no RNG on failure.",
+    "random": "First draw takes B&3 for variant. Second takes A16&07FF, shifts right, and negates if the discarded bit was set. Third takes A16&03FF plus0200.",
+    "rendering": "Four original debris frames; caller gravity40; actor2B bounds before motion and native slot-parity flicker. Integer spawn coordinates currently clear recycled-slot fractions."
+  },
+  "architecture": {
+    "controller": "XSharpShared/Engine/Enemies/X1/X1SnowballControl.cs",
+    "terrain": "XSharpShared/Engine/Enemies/X1/X1EnemyTerrain.cs",
+    "adapter": "XSharp/Engine/Entities/Enemies/Snowball/Snowball.cs",
+    "optionalNativeSlots": "31 for reviewed small-pool users when UseOriginalObjectSlots is enabled; otherwise engine capacity. This is not yet a complete original pool scheduler.",
+    "modularization": "The existing Snowball host/art remain legacy Core content; the new controller/terrain are host-independent. Moving all legacy X1 content into optional assemblies remains separate work."
+  },
+  "remaining": [
+    "No new original-emulator Snowball body/helper trajectory or rendered/acoustic capture was taken.",
+    "Existing enemy-terrain native capture fixtures remain the collision reference; current Snowball body integration tests are functional, not full original replay proof.",
+    "Complete native actor scheduling, generic combat timing, all other small-pool occupants and recycled-slot position fractions remain outside this milestone."
+  ]
+}
