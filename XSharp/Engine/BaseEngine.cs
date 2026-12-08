@@ -5248,7 +5248,9 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
     {
         Tombot entity = Entities.Create<Tombot>(new
         {
-            Origin = origin
+            Origin = subid == 0x80 ? new Vector(origin.X, origin.Y - ((origin.Y.Floor() >> 8) << 8)) : origin,
+            ImmediateTakeoff = (subid & 0x10) != 0,
+            Direction = (subid & 1) != 0 ? Direction.RIGHT : Direction.LEFT
         });
 
         entity.Place(false);

@@ -7,7 +7,7 @@ namespace XSharp.Render.Tests;
 
 public sealed class IglooProductionTests
 {
-    private sealed class NativeHostFactAttribute : FactAttribute
+    private sealed class NativeHostFactAttribute : TheoryAttribute
     {
         public NativeHostFactAttribute()
         {
@@ -18,7 +18,8 @@ public sealed class IglooProductionTests
     }
 
     [NativeHostFact]
-    public async Task IglooUsesNativeBurstsAndRetainsSpawnerAndChildrenAcrossSaveResume()
+    [InlineData(false)] [InlineData(true)]
+    public async Task IglooUsesNativeBurstsAndRetainsSpawnerAndChildrenAcrossSaveResume(bool originalSlots)
     {
         string root=Environment.GetEnvironmentVariable("XSHARP_TEST_GRAPHICS_HOST")!;
         var start=new ProcessStartInfo("dotnet") { UseShellExecute=false, CreateNoWindow=true,
@@ -27,6 +28,7 @@ public sealed class IglooProductionTests
             !k.StartsWith("XSHARP_TEST_",StringComparison.OrdinalIgnoreCase)).ToArray()) start.Environment.Remove(key);
         foreach(string arg in new[]{Environment.GetEnvironmentVariable("XSHARP_TEST_LEVEL_SMOKE")!,"--penguin","0","--igloo",
             "--content-root="+root,"--asset-package="+Path.Combine(root,"XSharp.Assets.X1.dll")}) start.ArgumentList.Add(arg);
+        if(originalSlots)start.ArgumentList.Add("--original-object-slots");
         using var process=Process.Start(start)!;
         Task<string> output=process.StandardOutput.ReadToEndAsync(),error=process.StandardError.ReadToEndAsync();
         using var timeout=new CancellationTokenSource(TimeSpan.FromSeconds(120));
@@ -37,6 +39,8 @@ public sealed class IglooProductionTests
         using var result=JsonDocument.Parse(stdout.Split('\n',StringSplitOptions.RemoveEmptyEntries).Last(line=>line.StartsWith('{')));
         var data=result.RootElement;
         Assert.True(data.GetProperty("igloo").GetBoolean());
+        Assert.True(data.GetProperty("nativeBodyAndEffects").GetBoolean());
+        Assert.Equal(originalSlots,data.GetProperty("originalSlots").GetBoolean());
         Assert.Equal(156,data.GetProperty("firstAttempt").GetInt32());
         Assert.Equal(100,data.GetProperty("saveResumeFrames").GetInt32());
         Assert.True(data.GetProperty("preparedAssets").GetBoolean());

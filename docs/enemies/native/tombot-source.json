@@ -179,7 +179,7 @@
     "fragmentId": 48,
     "takeoffDustId": 49,
     "fragment": "Release two pieces with selectors6/5, integer Y+9 and X offsets+1/+9 when right or-1/-9 when left; VX is+0080/-0080 and upward starts0. Allocation precedes each child, with no RNG. Effect30 moves on initialization, starts with a hidden update, alternates visibility and tests its byte expiry before motion.",
-    "dust": "Takeoff attempts31 when the source countdown is not1 and (counter&5)==0, at integer Y+11. It initializes without drawing. Source31 checks the previous terminal flag before advancing, accelerates upward10, moves and draws. Its native graphics/palette binding is separate presentation work."
+    "dust": "Takeoff attempts31 when the source countdown is not1 and (counter&5)==0, at integer Y+11. It initializes without drawing. Source31 checks the previous terminal flag before advancing, accelerates upward10, moves and draws. Sprite17 uses common graphics0A/palette1C with tile bias80; its six expansion images match the retained common atlas shapes/colors exactly."
   },
   "resources": {
     "tombot": {
@@ -199,11 +199,11 @@
   },
   "implementation": {
     "igloo": "Shared source-derived generator with legacy Core adapter; source receipt is not by itself a runtime validation.",
-    "tombot": "Legacy body/helper adaptation remains a separate follow-up; source discovery does not certify its current controller."
+    "tombot": "Shared native body, two small30 fragments and small31 motion/lifetime are adapted. Native body/fragment art and six smoke OAM frames are regenerated; smoke shapes/colors match the retained common atlas exactly."
   },
   "limits": [
     "No new original-emulator movie, PPU or acoustic comparison.",
     "Complete native pool occupants/order/lag remain separate precision work.",
-    "Tombot body/effects source is retained for the next adapter; do not mark the existing legacy controller as fully converted."
+    "Native OAM layer mapping and optional native80 scratch-Y escape context remain presentation/context work; no new live PPU capture was made."
   ]
 }

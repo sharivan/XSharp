@@ -8,6 +8,8 @@
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
   </PropertyGroup>
   <ItemGroup>
+    <None Include="../XSharp/Assets/Sprites/Enemies/X1/TombotDust.png" Link="Fixtures/TombotDust.png" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../XSharp/Assets/Sprites/X/Effects.png" Link="Fixtures/CommonEffects.png" CopyToOutputDirectory="PreserveNewest" />
     <Compile Include="../XSharpDemo/DesktopGraphicsSession.cs" Link="Host/DesktopGraphicsSession.cs" />
     <Compile Include="../XSharpDemo/DesktopGraphicsDevices.cs" Link="Host/DesktopGraphicsDevices.cs" />
     <None Include="../XSharp.Assets.X1/Capsules/*;../XSharp.Assets.X2/Capsules/*" Link="Fixtures/Capsules/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />

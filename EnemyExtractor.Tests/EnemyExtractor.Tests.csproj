@@ -7,6 +7,12 @@
     <Nullable>enable</Nullable>
   </PropertyGroup>
   <ItemGroup>
+    <None Include="../XSharp/Assets/Sprites/Enemies/X1/TombotDust.png" Link="Fixtures/Tombot/TombotDust.png" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../XSharpShared/Engine/Enemies/X1/X1TombotDustArtData.g.cs" Link="Fixtures/Tombot/X1TombotDustArtData.g.cs" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../docs/enemies/native/tombot-dust-art.json" Link="Fixtures/Tombot/TombotDust.art.json" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../XSharp/Assets/Sprites/Enemies/X1/Tombot.png" Link="Fixtures/Tombot/Tombot.png" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../XSharpShared/Engine/Enemies/X1/X1TombotArtData.g.cs" Link="Fixtures/Tombot/X1TombotArtData.g.cs" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../docs/enemies/native/tombot-art.json" Link="Fixtures/Tombot/Tombot.art.json" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../XSharp/Assets/Sprites/Enemies/X1/Snow Shooter.png" Link="Fixtures/SnowShooter/SnowShooter.png" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../XSharpShared/Engine/Enemies/X1/X1SnowShooterArtData.g.cs" Link="Fixtures/SnowShooter/X1SnowShooterArtData.g.cs" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../docs/enemies/native/snow-shooter-art.json" Link="Fixtures/SnowShooter/SnowShooter.art.json" CopyToOutputDirectory="PreserveNewest" />

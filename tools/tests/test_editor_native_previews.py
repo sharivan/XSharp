@@ -11,6 +11,9 @@ metadata=importlib.util.module_from_spec(spec)
 spec.loader.exec_module(metadata)
 
 class EditorNativePreviewTests(unittest.TestCase):
+    def test_tombot_preview_uses_the_native_initial_frame_and_origin(self):
+        self.check('Tombot.Tombot','tombot-art.json','LiftOff')
+
     def test_snow_shooter_preview_uses_the_native_idle_crop_and_origin(self):
         self.check('SnowShooter.SnowShooter','snow-shooter-art.json','Idle')
 

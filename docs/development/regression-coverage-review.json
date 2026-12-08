@@ -540,7 +540,7 @@
       "receipt": "docs/development/editor-native-preview-validation.json",
       "receiptSha256": "AA2F2CD940B593EBE97D01D7254E9CDF23C49AF4D131C7B55995D33FBCF508C3",
       "testSource": "tools/tests/test_editor_native_previews.py",
-      "testSourceSha256": "C7F97890888AD5D7D2F4CA1553EA9F001479753793E3B115F6A29E5CBA374E20",
+      "testSourceSha256": "2CA0F40888EEB2102AFDF340E20EF63CFDDCC86061C4A9E0632EE0BC9A5851FF",
       "methods": [
         "test_snow_shooter_preview_uses_the_native_idle_crop_and_origin",
         "test_snowball_preview_uses_the_native_small_crop_and_origin",
@@ -556,7 +556,7 @@
     {
       "id": "x1-igloo-native-generator",
       "receipt": "docs/enemies/native/igloo-spawner-validation.json",
-      "receiptSha256": "390AAF845130678907593F514090361E1AB1EE5E10BDF691E8CA343F8888BFF4",
+      "receiptSha256": "4E3E05741BD485F9CEA013D7A8C57B7090AF65A36B20C890AAFBA822E03377AE",
       "testSource": "XSharp.Tests/X1IglooSpawnerControlTests.cs",
       "testSourceSha256": "283C11645BD164A05ECE814F4FECB09EBD6FF04CD83B6D4ADB58CEBEEE4230D0",
       "methods": [
@@ -572,9 +572,9 @@
     {
       "id": "x1-igloo-generator-adapter",
       "receipt": "docs/enemies/native/igloo-spawner-validation.json",
-      "receiptSha256": "390AAF845130678907593F514090361E1AB1EE5E10BDF691E8CA343F8888BFF4",
+      "receiptSha256": "4E3E05741BD485F9CEA013D7A8C57B7090AF65A36B20C890AAFBA822E03377AE",
       "testSource": "XSharp.Tests/TombotNativeTests.cs",
-      "testSourceSha256": "B14CD31B6FBEB7ABB190E518E0A92C21340432FCE877A45E1D64327E06B789F7",
+      "testSourceSha256": "BAC9622145A32869790F1599FFF78C0D1396E5DA1554E9563043DD09E4CC4573",
       "methods": [
         "IglooFirstNativeReleaseIsAfterSixtyPlusNinetySixUpdates",
         "IglooCountsTombotsAcrossGeneratorsAndStopsAtSixQueuedOrLivingActors",
@@ -587,15 +587,121 @@
     {
       "id": "x1-igloo-generator-production",
       "receipt": "docs/enemies/native/igloo-spawner-validation.json",
-      "receiptSha256": "390AAF845130678907593F514090361E1AB1EE5E10BDF691E8CA343F8888BFF4",
+      "receiptSha256": "4E3E05741BD485F9CEA013D7A8C57B7090AF65A36B20C890AAFBA822E03377AE",
       "testSource": "XSharp.Render.Tests/IglooProductionTests.cs",
-      "testSourceSha256": "7904CDC787F2A2B3F1A1381796265BB39E25166054FDBE339F1D628F64D04650",
+      "testSourceSha256": "1ABDD2674B55BE3B3A3E1B3F3BC89B6F6D1C687D198D4106135D40967EC58001",
       "methods": [
         "IglooUsesNativeBurstsAndRetainsSpawnerAndChildrenAcrossSaveResume"
       ],
       "coverageReview": "mapped-partial",
       "assertionsReviewed": "Muted complete host: first attempt156, prepared assets and100 resumed generator/child/RNG updates",
       "notEstablished": "No complete native Tombot body/effect adaptation, original movie/pixel/acoustic parity or whole native pool/lag scheduling."
+    },
+    {
+      "id": "x1-tombot-body-effects",
+      "receipt": "docs/enemies/native/tombot-controller-validation.json",
+      "receiptSha256": "187FDB699F7D83A27B9E8A14C0047CC22E2C8CD22C9BDD778C2D49AC59550DC4",
+      "testSource": "XSharp.Tests/X1TombotControlTests.cs",
+      "testSourceSha256": "0DE6E3353ED66A1721E71A756F3966B0D9AEC5A08AE9C8DEE7A00AF641CF17CE",
+      "methods": [
+        "OrdinaryAndImmediateLaunchRetainDifferentNativeVerticalSpeeds",
+        "TakeoffReleasesTwoDirectedPiecesAtUpdateSixtyTwoAndEmitsThreeDustEvents",
+        "TurningWaitsForNativeMarkerAndKeepsItsPreviousVelocity",
+        "RetargetUsesTheNativePhaseAndGlobalFrameWithoutRandomDraws",
+        "HorizontalHomeLimitChangesToStraightUpEscapeAtTwoHundredNinetySixPixels",
+        "FragmentsMoveOnHiddenBirthAndExpireBeforeTheirTwoHundredFiftySixthMove",
+        "DustHasNoBirthMotionAndRetiresOnThePreviousTerminalFlag",
+        "BodyAndBothEffectKindsResumeTheirExactStoredClocksAndMotion"
+      ],
+      "coverageReview": "mapped-partial",
+      "assertionsReviewed": "Reviewed birth/takeoff motion, emission cadence, retarget phase, turn marker/old velocity, escape, both effect lifetimes and exact serialized continuation",
+      "notEstablished": "Complete original movie/PPU/acoustic parity, OAM priority, complete native slot/lag scheduling and optional80 Y-scratch context remain open."
+    },
+    {
+      "id": "x1-tombot-core-adapter",
+      "receipt": "docs/enemies/native/tombot-controller-validation.json",
+      "receiptSha256": "187FDB699F7D83A27B9E8A14C0047CC22E2C8CD22C9BDD778C2D49AC59550DC4",
+      "testSource": "XSharp.Tests/TombotNativeTests.cs",
+      "testSourceSha256": "BAC9622145A32869790F1599FFF78C0D1396E5DA1554E9563043DD09E4CC4573",
+      "methods": [
+        "IglooCountsTombotsAcrossGeneratorsAndStopsAtSixQueuedOrLivingActors",
+        "OrdinaryTombotUsesFifteenNativeLiftUpdatesBeforeTakeoff",
+        "NativeTombotReleasesTwoDistinctPiecesAndThreeTakeoffDustWithoutRng",
+        "NativeTombotFactoryTranslatesLaunchAndPageOptionsWithoutAnEntitySubid",
+        "NativeTombotSmallPoolExhaustionDropsEffectsWithoutStallingTheBodyOrDrawingRng",
+        "NativeTombotArtworkIsEmbeddedInTheRuntimeAssembly",
+        "NativeTombotHasDrawableFramesThroughoutItsMarkerDrivenTurn"
+      ],
+      "coverageReview": "mapped-partial",
+      "assertionsReviewed": "Failed-before lift and drawable turn, two pieces/three dust attempts, no RNG, semantic import translation, small-pool exhaustion and both PNGs embedded with valid signatures.",
+      "notEstablished": "Complete original movie/PPU/acoustic parity, OAM priority, complete native slot/lag scheduling and optional80 Y-scratch context remain open."
+    },
+    {
+      "id": "x1-tombot-native-art",
+      "receipt": "docs/enemies/native/tombot-controller-validation.json",
+      "receiptSha256": "187FDB699F7D83A27B9E8A14C0047CC22E2C8CD22C9BDD778C2D49AC59550DC4",
+      "testSource": "EnemyExtractor.Tests/TombotArtTests.cs",
+      "testSourceSha256": "FF223CF9D350AD113DD26DF8414CE6F87DB6E8A816EFA715223AC2764FAF7552",
+      "methods": [
+        "AllTwentyFourNativeFramesAndEightScriptsExportDeterministically",
+        "RegenerationMatchesTheCheckedInRuntimeAtlasFramesAndMetadata",
+        "AnUnsupportedRevisionIsRejectedBeforeWritingArt"
+      ],
+      "coverageReview": "mapped-partial",
+      "assertionsReviewed": "All24 original OAM frames/eight scripts, deterministic PNG and frame metadata regeneration and revision rejection before writes",
+      "notEstablished": "Complete original movie/PPU/acoustic parity, OAM priority, complete native slot/lag scheduling and optional80 Y-scratch context remain open."
+    },
+    {
+      "id": "x1-tombot-production",
+      "receipt": "docs/enemies/native/tombot-controller-validation.json",
+      "receiptSha256": "187FDB699F7D83A27B9E8A14C0047CC22E2C8CD22C9BDD778C2D49AC59550DC4",
+      "testSource": "XSharp.Render.Tests/IglooProductionTests.cs",
+      "testSourceSha256": "1ABDD2674B55BE3B3A3E1B3F3BC89B6F6D1C687D198D4106135D40967EC58001",
+      "methods": [
+        "IglooUsesNativeBurstsAndRetainsSpawnerAndChildrenAcrossSaveResume"
+      ],
+      "coverageReview": "mapped-partial",
+      "assertionsReviewed": "Muted complete host with general and original small-slot modes; first attempt156, body/effect creation, prepared assets and100 exact resumed generator/body/effect/RNG updates; forces a full turn and checks the displayed image on every body update",
+      "notEstablished": "Complete original movie/PPU/acoustic parity, OAM priority, complete native slot/lag scheduling and optional80 Y-scratch context remain open."
+    },
+    {
+      "id": "x1-tombot-editor-preview",
+      "receipt": "docs/enemies/native/tombot-controller-validation.json",
+      "receiptSha256": "187FDB699F7D83A27B9E8A14C0047CC22E2C8CD22C9BDD778C2D49AC59550DC4",
+      "testSource": "tools/tests/test_editor_native_previews.py",
+      "testSourceSha256": "2CA0F40888EEB2102AFDF340E20EF63CFDDCC86061C4A9E0632EE0BC9A5851FF",
+      "methods": [
+        "test_tombot_preview_uses_the_native_initial_frame_and_origin"
+      ],
+      "coverageReview": "mapped-partial",
+      "assertionsReviewed": "Verified initial native Tombot crop/origin and ROM-free editor metadata regeneration",
+      "notEstablished": "Complete original movie/PPU/acoustic parity, OAM priority, complete native slot/lag scheduling and optional80 Y-scratch context remain open."
+    },
+    {
+      "id": "x1-tombot-smoke-pixels",
+      "receipt": "docs/enemies/native/tombot-controller-validation.json",
+      "receiptSha256": "187FDB699F7D83A27B9E8A14C0047CC22E2C8CD22C9BDD778C2D49AC59550DC4",
+      "testSource": "XSharp.Render.Tests/TombotDustArtTests.cs",
+      "testSourceSha256": "F7561B18830ADC7BA954EFD93C6F408CCD615E1DF59A4E8D6ED4B7D90AB93C84",
+      "methods": [
+        "AllSixExtractedSmokeImagesMatchTheRetainedCommonShapesAndColors"
+      ],
+      "coverageReview": "mapped-partial",
+      "assertionsReviewed": "All six source-derived smoke shapes/colors match the retained common atlas after transparent trimming; original OAM extents/origins retained separately.",
+      "notEstablished": "No new original-game PPU capture or complete original movie parity."
+    },
+    {
+      "id": "x1-tombot-production-observer",
+      "receipt": "docs/enemies/native/tombot-controller-validation.json",
+      "receiptSha256": "187FDB699F7D83A27B9E8A14C0047CC22E2C8CD22C9BDD778C2D49AC59550DC4",
+      "testSource": "tests/XSharp.LevelSmoke/IglooSmoke.cs",
+      "testSourceSha256": "A7CBEE2781592CABA972A3532D8E65E93982D9F8EFD6A3EF277D81BD8DE77819",
+      "methods": [
+        "Run"
+      ],
+      "coverageReview": "mapped-partial",
+      "assertionsReviewed": "Child-host assertions invoked by IglooProductionTests: force full turn, compare displayed/native images, verify effect creation, compare100 resumed state/RNG samples and stable sound precache count.",
+      "notEstablished": "No complete original-game replay/PPU/acoustic equivalence or complete native slot/lag admission."
     }
   ],
   "hashing": "SHA256 of UTF-8 text without BOM and with normalized LF line endings"

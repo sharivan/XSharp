@@ -1,4 +1,5 @@
-﻿using XSharp.Engine.Graphics;
+﻿using XSharp.Gameplay.X1;
+using XSharp.Engine.Graphics;
 using XSharp.Graphics;
 using XSharp.Math.Fixed;
 using XSharp.Math.Fixed.Geometry;
@@ -60,226 +61,92 @@ public class Tombot : Enemy, IFSMEntity<TombotState>
     public static readonly Box LOAD_HITBOX = ((0, 0), (-9, -5), (9, 5));
     #endregion
 
-    private Vector spawnPos;
+    public bool ImmediateTakeoff { get; set; }
+    public X1TombotControl OriginalControl { get; } = new();
+    private long initializedFrame;
+    internal EntityReference<Igloo> igloo = null;
+    public Igloo Igloo => igloo;
+    public TombotState State { get => GetState<TombotState>(); set => SetState(value); }
+    public override bool InitializeInCurrentUpdate => true;
+    protected override bool AutomaticallyRetireOffscreen => false;
 
-    #region Precache
     [Precache]
     new internal static void Precache()
     {
-        var palette = Engine.PrecachePalette("tombotPalette", PALETTE);
-        var spriteSheet = Engine.CreateSpriteSheet("Tombot", true, true);
-
-        spriteSheet.CurrentTexture = Engine.CreateImageTextureFromEmbeddedResource("Sprites.Enemies.X1.Tombot.png");
-        spriteSheet.CurrentPalette = palette;
-
-        var sequence = spriteSheet.AddFrameSquence("LiftOff");
-        sequence.OriginOffset = -HITBOX.Origin - HITBOX.Mins;
-        sequence.Hitbox = HITBOX;
-        sequence.AddFrame(11, -2, 3, 23, 39, 17, 1, true);
-        sequence.AddFrame(11, -2, 3, 46, 39, 17, 1);
-        sequence.AddFrame(11, -2, 53, 46, 42, 19, 1);
-        sequence.AddFrame(11, -2, 102, 22, 41, 19, 1);
-        sequence.AddFrame(11, -2, 53, 22, 40, 19, 1);
-
-        sequence = spriteSheet.AddFrameSquence("Chasing");
-        sequence.OriginOffset = -HITBOX.Origin - HITBOX.Mins;
-        sequence.Hitbox = HITBOX;
-        sequence.AddFrame(9, 5, 154, 23, 37, 18, 1, true);
-        sequence.AddFrame(11, 2, 203, 24, 40, 15, 1);
-        sequence.AddFrame(10, -1, 304, 25, 38, 13, 1);
-        sequence.AddFrame(4, -3, 407, 16, 32, 11, 1);
-
-        sequence = spriteSheet.AddFrameSquence("Turning");
-        sequence.OriginOffset = -HITBOX.Origin - HITBOX.Mins;
-        sequence.Hitbox = HITBOX;
-        sequence.AddFrame(11, 4, 254, 22, 37, 18, 1);
-        sequence.AddFrame(12, 2, 253, 46, 39, 16, 1);
-        sequence.AddFrame(12, -2, 253, 72, 38, 11, 1);
-        sequence.AddFrame(4, -3, 261, 92, 23, 11, 1);
-        sequence.AddFrame(13, 6, 353, 22, 40, 20, 1);
-        sequence.AddFrame(16, 1, 350, 47, 45, 16, 1);
-        sequence.AddFrame(13, -2, 352, 72, 40, 14, 1);
-        sequence.AddFrame(0, -3, 365, 92, 14, 11, 1);
-        sequence.AddFrame(11, 4, 458, 22, 37, 18, 1);
-        sequence.AddFrame(12, 2, 457, 46, 39, 16, 1);
-        sequence.AddFrame(11, -2, 458, 72, 38, 11, 1); // total of 11 frames
-
-        sequence = spriteSheet.AddFrameSquence("Load");
-        sequence.OriginOffset = -LOAD_HITBOX.Origin - LOAD_HITBOX.Mins;
-        sequence.Hitbox = LOAD_HITBOX;
-        sequence.AddFrame(0, 1, 414, 49, 18, 9, 2);
-        sequence.AddFrame(0, 0, 414, 37, 18, 10, 1, true);
-
+        var palette=Engine.PrecachePalette("tombotPalette",PALETTE);
+        var sheet=Engine.CreateSpriteSheet("Tombot",true,true);
+        sheet.CurrentTexture=Engine.CreateImageTextureFromEmbeddedResource("Sprites.Enemies.X1.Tombot.png");
+        sheet.CurrentPalette=palette;
+        foreach(string name in new[]{"LiftOff","Chasing","Turning","Load"})
+        {
+            var sequence=sheet.AddFrameSquence(name);sequence.Hitbox=name=="Load"?LOAD_HITBOX:HITBOX;
+            foreach(var frame in X1TombotArtData.Frames)
+                sequence.AddFrame(frame.OriginX,frame.OriginY,frame.Left,frame.Top,frame.Width,frame.Height);
+        }
         Engine.PrecacheEntityAssets<TombotLoad>();
-        spriteSheet.ReleaseCurrentTexture();
+        Engine.PrecacheEntityAssets<TombotTakeoffDust>();
+        sheet.ReleaseCurrentTexture();
     }
-    #endregion
-
-    internal EntityReference<Igloo> igloo = null;
-
-    public TombotState State
-    {
-        get => GetState<TombotState>();
-        set => SetState(value);
-    }
-
-    public Igloo Igloo => igloo;
-
-    public Tombot()
-    {
-    }
-
     protected override void OnCreate()
     {
-        base.OnCreate();
-
-        DefaultDirection = Direction.LEFT;
-        SpawnFacedToPlayer = false;
-
-        PaletteName = "tombotPalette";
-        SpriteSheetName = "Tombot";
-
-        SetAnimationNames("LiftOff", "Chasing");
-
-        SetupStateArray<TombotState>();
-        RegisterState(TombotState.LIFT_OFF, null, OnLiftOff, OnEndLiftOff, "LiftOff");
-        RegisterState(TombotState.CHASING, OnChasing, "Chasing");
-        RegisterState(TombotState.TURNING, OnTurning, "Turning");
-        RegisterState(TombotState.LEAVING, OnLeaving, "Chasing");
+        base.OnCreate();DefaultDirection=Direction.LEFT;SpawnFacedToPlayer=false;
+        PaletteName="tombotPalette";SpriteSheetName="Tombot";
+        SetAnimationNames("LiftOff","Chasing","Turning");SetupStateArray<TombotState>();
+        RegisterState(TombotState.LIFT_OFF,OnOriginalThink,"LiftOff");
+        RegisterState(TombotState.CHASING,OnOriginalThink,"Chasing");
+        RegisterState(TombotState.TURNING,OnOriginalThink,"Turning");
+        RegisterState(TombotState.LEAVING,OnOriginalThink,"Chasing");
     }
-
-    private void OnLiftOff(EntityState state, long frameCounter)
+    private void OnOriginalThink(EntityState state,long frameCounter)
     {
-        if (frameCounter >= LIFT_OFF_FRAMES)
+        // The native direct-page phase staggers retargeting, independently of RNG.
+        // Until all common-enemy slots are bound, the host index supplies that phase.
+        int phase=(0x0E68+Index*64)>>5;
+        if(Engine.FrameCounter!=initializedFrame)
+            OriginalControl.Advance(Engine.Player?.Origin??Origin,Engine.FrameCounter,phase,Emit);
+        OriginalControl.UpdateViewport(Engine.Camera.Left.Floor(),Engine.Camera.Top.Floor(),Engine.Camera.Width.Floor(),Engine.Camera.Height.Floor(),KillOnOffscreen);
+        Sync();if(!OriginalControl.Alive)RetireForProximity();
+    }
+    private void Sync()
+    {
+        Origin=OriginalControl.Origin;Velocity=OriginalControl.Velocity;
+        Direction=OriginalControl.Right?Direction.RIGHT:Direction.LEFT;
+        SetState(OriginalControl.Phase switch { 6=>TombotState.CHASING,8=>TombotState.TURNING,10=>TombotState.LEAVING,_=>TombotState.LIFT_OFF });
+        SetCurrentAnimationByName(State switch { TombotState.CHASING or TombotState.LEAVING=>"Chasing",TombotState.TURNING=>"Turning",_=>"LiftOff" },OriginalControl.Animation.Frame);
+        Animating=false;Visible=OriginalControl.Visible;
+    }
+    private void Emit(X1TombotEmission emission)
+    {
+        if(Engine.FindFreeX1SmallEffectSlot(Engine.UseOriginalObjectSlots?31:Consts.MAX_ENTITIES) is not {} slot)return;
+        if(emission.Kind==X1TombotEffectKind.TakeoffDust)
         {
-            State = TombotState.CHASING;
-            return;
-        }
-
-        if (frameCounter < 4)
-        {
-            Velocity = Vector.NULL_VECTOR;
-        }
-        else if (frameCounter < LIFT_OFF_FRAMES_TO_START_DECELERATION)
-        {
-            var signal = Direction.GetHorizontalSignal();
-            var vx = Velocity.X + LIFT_OFF_ACCELERATION_X * signal;
-            if (vx.Abs > LIFT_OFF_TERMINAL_SPEED_X)
-                vx = LIFT_OFF_TERMINAL_SPEED_X * signal;
-
-            Velocity = (vx, -LIFT_OFF_SPEED_Y);
+            TombotTakeoffDust dust=Engine.Entities.Create<TombotTakeoffDust>(new{Origin=emission.Origin,NativeSlot=slot,Layer});
+            dust.NativeSlot=slot;dust.Spawn();
         }
         else
         {
-            var signal = Direction.GetHorizontalSignal();
-            var vx = Velocity.X - LIFT_OFF_DECELERATION_X * signal;
-            Velocity = (vx, -LIFT_OFF_SPEED_Y);
+            TombotLoad piece=Engine.Entities.Create<TombotLoad>(new{Origin=emission.Origin,NativeSlot=slot,
+                Fragment=emission.Kind,Direction=emission.Right?Direction.RIGHT:Direction.LEFT,Layer});
+            piece.NativeSlot=slot;piece.Spawn();
         }
     }
-
-    private void OnEndLiftOff(EntityState state)
-    {
-        DropLoad();
-    }
-
-    private void OnChasing(EntityState state, long frameCounter)
-    {
-        if (frameCounter % FRAMES_TO_UPDATE_CHASING_SPEED != 0)
-            return;
-
-        var player = Engine.Player;
-        if (player == null)
-        {
-            State = TombotState.LEAVING;
-            return;
-        }
-
-        var distanceFromSpawn = Origin.DistanceTo(spawnPos, Metric.MAX);
-        if (distanceFromSpawn >= CHASING_MAX_DISTANCE_FROM_SPAWN)
-        {
-            State = TombotState.LEAVING;
-            return;
-        }
-
-        var playerOrigin = player.Origin;
-        var chasingDirection = playerOrigin - Origin;
-
-        if (chasingDirection.X.Signal * Direction.GetHorizontalSignal() < 0)
-        {
-            State = TombotState.TURNING;
-            return;
-        }
-
-        Velocity = CHASING_SPEED * chasingDirection.Versor();
-    }
-
-    private void OnTurning(EntityState state, long frameCounter)
-    {
-        var player = Engine.Player;
-        if (player == null)
-        {
-            State = TombotState.LEAVING;
-            return;
-        }
-
-        var playerOrigin = player.Origin;
-        var chasingDirection = playerOrigin - Origin;
-        Velocity = CHASING_SPEED * chasingDirection.Versor();
-
-        if (frameCounter >= TURNING_FRAMES)
-        {
-            Direction = Direction.Oposite();
-            State = TombotState.CHASING;
-        }
-    }
-
-    private void OnLeaving(EntityState state, long frameCounter)
-    {
-        Velocity = (0, -LEAVING_SPEED);
-    }
-
-    private EntityReference<TombotLoad> DropLoad()
-    {
-        TombotLoad load = Engine.Entities.Create<TombotLoad>(new
-        {
-            Origin = Origin + LOAD_ORIGIN_OFFSET_Y * Vector.DOWN_VECTOR,
-            Direction
-        });
-
-        load.Spawn();
-        return load;
-    }
-
-    public override FixedSingle GetGravity()
-    {
-        return 0;
-    }
-
-    protected override Box GetHitbox()
-    {
-        return HITBOX;
-    }
-
+    public override FixedSingle GetGravity() => 0;
+    protected override Box GetHitbox() => HITBOX;
+    protected override void DoPhysics() { }
     protected override void OnSpawn()
     {
-        base.OnSpawn();
-
-        CheckCollisionWithWorld = false;
-
-        Health = HEALTH;
-        ContactDamage = CONTACT_DAMAGE;
-
-        NothingDropOdd = 9000; // 90%
-        SmallHealthDropOdd = 300; // 3%
-        BigHealthDropOdd = 100; // 1%
-        SmallAmmoDropOdd = 400; // 4%
-        BigAmmoDropOdd = 175; // 1.75%
-        LifeUpDropOdd = 25; // 0.25%
-
-        spawnPos = Origin;
-
-        State = TombotState.LIFT_OFF;
+        base.OnSpawn();CheckCollisionWithWorld=CheckCollisionWithSolidSprites=false;
+        Health=HEALTH;ContactDamage=CONTACT_DAMAGE;
+        NothingDropOdd=9000;SmallHealthDropOdd=300;BigHealthDropOdd=100;
+        SmallAmmoDropOdd=400;BigAmmoDropOdd=175;LifeUpDropOdd=25;
+        SetState(TombotState.LIFT_OFF);Animating=false;
     }
-
+    protected override void OnPostSpawn()
+    {
+        base.OnPostSpawn();initializedFrame=Engine.FrameCounter;
+        OriginalControl.Initialize(Origin,Engine.Player?.Origin??Origin,Direction==Direction.RIGHT,ImmediateTakeoff);
+        OriginalControl.UpdateViewport(Engine.Camera.Left.Floor(),Engine.Camera.Top.Floor(),Engine.Camera.Width.Floor(),Engine.Camera.Height.Floor(),false);
+        Sync();
+    }
     protected override FixedSingle LegacyHealthScale => 0.5;
 }

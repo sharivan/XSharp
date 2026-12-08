@@ -1,0 +1,113 @@
+{
+  "schema": 1,
+  "romSha1": "449A00631208FBCC8D58209E66D0D488674B7FB1",
+  "graphics": 10,
+  "assembly": 23,
+  "palette": 28,
+  "tileBias": 128,
+  "paletteAddress": 8763328,
+  "paletteBytes": "F23DFF7F9F3BDE1E5E32DF1D7F089452457FE56103591F031A0518633146630C",
+  "nativeImages": [
+    3,
+    4,
+    5,
+    6,
+    7,
+    31
+  ],
+  "pngSha256": "EE6341ABC4D12552E5039B70FC9DCF902A990B7757D81A16A3B03ABE75D88C59",
+  "frames": [
+    {
+      "Index": 0,
+      "Left": 0,
+      "Top": 0,
+      "Width": 8,
+      "Height": 8,
+      "Origin": [
+        4,
+        4
+      ],
+      "MissingTiles": []
+    },
+    {
+      "Index": 1,
+      "Left": 16,
+      "Top": 0,
+      "Width": 16,
+      "Height": 16,
+      "Origin": [
+        8,
+        8
+      ],
+      "MissingTiles": []
+    },
+    {
+      "Index": 2,
+      "Left": 32,
+      "Top": 0,
+      "Width": 16,
+      "Height": 16,
+      "Origin": [
+        8,
+        8
+      ],
+      "MissingTiles": []
+    },
+    {
+      "Index": 3,
+      "Left": 48,
+      "Top": 0,
+      "Width": 16,
+      "Height": 16,
+      "Origin": [
+        8,
+        8
+      ],
+      "MissingTiles": []
+    },
+    {
+      "Index": 4,
+      "Left": 64,
+      "Top": 0,
+      "Width": 16,
+      "Height": 16,
+      "Origin": [
+        8,
+        8
+      ],
+      "MissingTiles": []
+    },
+    {
+      "Index": 5,
+      "Left": 80,
+      "Top": 0,
+      "Width": 16,
+      "Height": 9,
+      "Origin": [
+        8,
+        8
+      ],
+      "MissingTiles": []
+    }
+  ],
+  "animations": {
+    "RomSha1": "449A00631208FBCC8D58209E66D0D488674B7FB1",
+    "AssemblyId": 23,
+    "Table": 11513392,
+    "Entries": [
+      11513408,
+      11513431
+    ],
+    "Segments": [
+      {
+        "Address": 11513392,
+        "Bytes": "EAAnAA=="
+      },
+      {
+        "Address": 11513408,
+        "Bytes": "BgADBQAEBQAFAwAGAwAHAgAfAoAf/f8FAAACAAECgAL9/w=="
+      }
+    ]
+  },
+  "scope": "Static global OBJ association checked against six exact common smoke shapes/colors, with original OAM origins. No new runtime PPU capture."
+}

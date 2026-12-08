@@ -15,7 +15,7 @@ public partial class CommonEnemyIntegrationTests
     {
         PrepareArmorContent();
         var actions=Get<Dictionary<string,PrecacheAction>>("precacheActions");
-        foreach(var type in new[]{typeof(Igloo),typeof(Tombot),typeof(TombotLoad)})
+        foreach(var type in new[]{typeof(Igloo),typeof(Tombot),typeof(TombotLoad),typeof(TombotTakeoffDust)})
             actions[type.AssemblyQualifiedName!]=new PrecacheAction(type){Called=true};
         var sheet=new MemorySheet();
         foreach(string name in new[]{"LiftOff","Chasing","Turning","Load"})
@@ -26,6 +26,9 @@ public partial class CommonEnemyIntegrationTests
         var sheets=Get<List<SpriteSheet>>("spriteSheets");
         Get<Dictionary<string,int>>("spriteSheetsByName")["Tombot"]=sheets.Count;sheets.Add(sheet);
         Get<Dictionary<string,int>>("precachedPalettesByName")["tombotPalette"]=0;
+        var smokeSheet=new MemorySheet();var smoke=smokeSheet.AddFrameSquence("Expand");
+        for(int i=0;i<11;i++)smoke.AddFrame(new Box(0,0,8,8),new Box(-4,-4,8,8));
+        Get<Dictionary<string,int>>("spriteSheetsByName")["TombotDust"]=sheets.Count;sheets.Add(smokeSheet);
         engine.Camera.SetOrigin((128,128),false);Target().Origin=(200,100);
         Igloo igloo=engine.Entities.Create<Igloo>(new{Origin=new Vector(100,100)});
         igloo.Spawn();igloo.NotifySpawn();igloo.PostSpawn();typeof(Sprite).GetProperty(nameof(Sprite.CheckCollisionWithWorld))!.SetValue(igloo,false);
@@ -69,5 +72,88 @@ public partial class CommonEnemyIntegrationTests
         TickTombotActor(igloo);
         var body=Assert.Single(engine.Entities.OfType<Tombot>());
         Assert.Equal(new Vector(100,138),body.Origin);
+    }
+    [Fact]
+    public void OrdinaryTombotUsesFifteenNativeLiftUpdatesBeforeTakeoff()
+    {
+        PrepareIglooGenerator();
+        Tombot body=engine.Entities.Create<Tombot>(new{Origin=new Vector(100,100)});
+        body.Spawn();body.NotifySpawn();body.PostSpawn();
+        for(int i=0;i<15;i++)TickTombotActor(body);
+        Assert.Equal(new Vector(100,77.5),body.Origin);
+        TickTombotActor(body);
+        Assert.Equal(new Vector(100,77.5),body.Origin);
+        Assert.Equal(Vector.NULL_VECTOR,body.Velocity);
+    }
+    [Fact]
+    public void NativeTombotReleasesTwoDistinctPiecesAndThreeTakeoffDustWithoutRng()
+    {
+        PrepareIglooGenerator();ushort seed=engine.RNG.Value;
+        Tombot body=engine.Entities.Create<Tombot>(new{Origin=new Vector(100,100),ImmediateTakeoff=true,Direction=Direction.RIGHT});
+        body.Spawn();body.NotifySpawn();body.PostSpawn();
+        for(int i=0;i<62;i++)TickTombotActor(body);
+        Assert.Equal(2,engine.Entities.OfType<TombotLoad>().Count());
+        Assert.Equal(3,engine.Entities.OfType<TombotTakeoffDust>().Count());
+        Assert.Equal(5,engine.Entities.Where(e=>e is TombotLoad or TombotTakeoffDust).Cast<IX1SmallPoolEffect>().Select(e=>e.NativeSlot).Distinct().Count());
+        Assert.Equal(seed,engine.RNG.Value);
+    }
+    [Fact]
+    public void NativeTombotFactoryTranslatesLaunchAndPageOptionsWithoutAnEntitySubid()
+    {
+        PrepareIglooGenerator();
+        Tombot immediate=engine.AddTombot(0x12,(100,100));
+        Assert.True(immediate.ImmediateTakeoff);
+        Tombot page=engine.AddTombot(0x80,(100.25,356.5));
+        Assert.Equal(new Vector(100.25,100.5),page.Origin);
+        Assert.False(page.ImmediateTakeoff);
+        Assert.DoesNotContain(typeof(Tombot).GetProperties(),p=>p.Name.Equals("subid",StringComparison.OrdinalIgnoreCase));
+    }
+    [Fact]
+    public void NativeTombotSmallPoolExhaustionDropsEffectsWithoutStallingTheBodyOrDrawingRng()
+    {
+        PrepareIglooGenerator();engine.UseOriginalObjectSlots=true;
+        for(int i=0;i<31;i++)
+        {
+            TombotLoad piece=engine.Entities.Create<TombotLoad>(new{Origin=new Vector(100,100),NativeSlot=i});
+            piece.NativeSlot=i;piece.Spawn();
+        }
+        ushort seed=engine.RNG.Value;
+        Tombot body=engine.Entities.Create<Tombot>(new{Origin=new Vector(100,100),ImmediateTakeoff=true});
+        body.Spawn();body.NotifySpawn();body.PostSpawn();
+        for(int i=0;i<62;i++)TickTombotActor(body);
+        Assert.Equal((byte)6,body.OriginalControl.Phase);
+        Assert.Equal(31,engine.Entities.OfType<TombotLoad>().Count());
+        Assert.Empty(engine.Entities.OfType<TombotTakeoffDust>());
+        Assert.Equal(seed,engine.RNG.Value);
+    }
+    [Theory]
+    [InlineData("Tombot")] [InlineData("TombotDust")]
+    public void NativeTombotArtworkIsEmbeddedInTheRuntimeAssembly(string image)
+    {
+        using var stream=typeof(BaseEngine).Assembly.GetManifestResourceStream($"XSharp.Assets.Sprites.Enemies.X1.{image}.png");
+        Assert.NotNull(stream);
+        byte[] header=new byte[8];Assert.Equal(8,stream.Read(header));
+        Assert.Equal(new byte[]{137,80,78,71,13,10,26,10},header);
+    }
+    [Fact]
+    public void NativeTombotHasDrawableFramesThroughoutItsMarkerDrivenTurn()
+    {
+        PrepareIglooGenerator();engine.Player.Origin=(0,100);
+        Tombot body=engine.Entities.Create<Tombot>(new{Origin=new Vector(150,100),ImmediateTakeoff=true,Direction=Direction.RIGHT});
+        body.Spawn();body.NotifySpawn();body.PostSpawn();
+        for(int i=0;i<63;i++)TickTombotActor(body);
+        Assert.Equal(TombotState.TURNING,body.State);
+        Assert.NotNull(body.CurrentAnimation);
+        Assert.True(body.GetAnimationIndexByName("Turning")>=0);
+        for(int i=0;i<14;i++)
+        {
+            Assert.Equal((int)body.OriginalControl.Animation.Frame,body.CurrentAnimation.CurrentFrame);
+            Assert.False(body.Animating);TickTombotActor(body);
+        }
+        Assert.Equal(Direction.RIGHT,body.Direction);
+        TickTombotActor(body);
+        Assert.Equal(TombotState.CHASING,body.State);Assert.Equal(Direction.LEFT,body.Direction);
+        Assert.NotNull(body.CurrentAnimation);
+        Assert.Equal((int)body.OriginalControl.Animation.Frame,body.CurrentAnimation.CurrentFrame);
     }
 }

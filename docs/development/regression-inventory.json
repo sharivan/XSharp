@@ -3,9 +3,9 @@
   "hashing": "SHA256 of UTF-8 text without BOM and with normalized LF line endings",
   "scope": "Discovery of named historical validation receipts and managed test files; not a completeness claim or semantic coverage proof",
   "command": "pwsh -NoProfile -File tools/Test-Regressions.ps1 -NoRestore",
-  "historicalReceiptCount": 73,
+  "historicalReceiptCount": 74,
   "managedTestProjectCount": 9,
-  "managedTestFileCount": 452,
+  "managedTestFileCount": 455,
   "records": [
     {
       "artifact": "docs/audio-extractor-validation.json",
@@ -163,7 +163,7 @@
     },
     {
       "artifact": "docs/enemies/native/igloo-spawner-validation.json",
-      "sha256": "390AAF845130678907593F514090361E1AB1EE5E10BDF691E8CA343F8888BFF4",
+      "sha256": "4E3E05741BD485F9CEA013D7A8C57B7090AF65A36B20C890AAFBA822E03377AE",
       "coverageReview": "mapped-partial",
       "automatedCases": [
         "x1-igloo-native-generator",
@@ -206,6 +206,19 @@
         "snowball-native-adapter",
         "snowball-native-art",
         "snowball-production-integration"
+      ]
+    },
+    {
+      "artifact": "docs/enemies/native/tombot-controller-validation.json",
+      "sha256": "187FDB699F7D83A27B9E8A14C0047CC22E2C8CD22C9BDD778C2D49AC59550DC4",
+      "coverageReview": "review-stale",
+      "automatedCases": [
+        "x1-tombot-body-effects",
+        "x1-tombot-core-adapter",
+        "x1-tombot-production",
+        "x1-tombot-editor-preview",
+        "x1-tombot-smoke-pixels",
+        "x1-tombot-production-observer"
       ]
     },
     {
@@ -510,7 +523,7 @@
     },
     {
       "project": "EnemyExtractor.Tests/EnemyExtractor.Tests.csproj",
-      "testFileCount": 13
+      "testFileCount": 14
     },
     {
       "project": "XSharp.Audio.Tests/XSharp.Audio.Tests.csproj",
@@ -530,7 +543,7 @@
     },
     {
       "project": "XSharp.Render.Tests/XSharp.Render.Tests.csproj",
-      "testFileCount": 15
+      "testFileCount": 16
     },
     {
       "project": "XSharp.Scripting.Tests/XSharp.Scripting.Tests.csproj",
@@ -538,7 +551,7 @@
     },
     {
       "project": "XSharp.Tests/XSharp.Tests.csproj",
-      "testFileCount": 381
+      "testFileCount": 382
     }
   ],
   "managedTestFiles": [
@@ -557,6 +570,7 @@
     "EnemyExtractor.Tests/RuntimeArtExporterTests.cs",
     "EnemyExtractor.Tests/SnowballArtTests.cs",
     "EnemyExtractor.Tests/SnowShooterArtTests.cs",
+    "EnemyExtractor.Tests/TombotArtTests.cs",
     "EnemyExtractor.Tests/TornadoFangExtractorTests.cs",
     "EnemyExtractor.Tests/X1DynamicSpriteTilesTests.cs",
     "EnemyExtractor.Tests/X2CapsuleArtTests.cs",
@@ -610,6 +624,7 @@
     "XSharp.Render.Tests/SceneMeshTests.cs",
     "XSharp.Render.Tests/SnowballProductionTests.cs",
     "XSharp.Render.Tests/SnowShooterProductionTests.cs",
+    "XSharp.Render.Tests/TombotDustArtTests.cs",
     "XSharp.Render.Tests/VerticalScrollTests.cs",
     "XSharp.Scripting.Tests/ScriptSessionTests.cs",
     "XSharp.Scripting.Tests/ScriptSourceFileTests.cs",
@@ -906,6 +921,7 @@
     "XSharp.Tests/X1SnowballControlTests.cs",
     "XSharp.Tests/X1SnowShooterControlTests.cs",
     "XSharp.Tests/X1TerrainDebrisTests.cs",
+    "XSharp.Tests/X1TombotControlTests.cs",
     "XSharp.Tests/X1WallStopRegressionTests.cs",
     "XSharp.Tests/X2ArmBusterTests.cs",
     "XSharp.Tests/X2BusterControlTests.cs",

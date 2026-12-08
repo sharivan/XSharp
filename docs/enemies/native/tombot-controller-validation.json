@@ -1,0 +1,170 @@
+{
+  "date": "2026-12-08",
+  "scope": "Source-derived Tombot body, two detached fragments and dust motion/lifetime; native body/fragment atlas and editor preview",
+  "source": "tombot-source.json",
+  "sourceSha256": "5A4B9EB8D9CBF0F48C226D332A94597B7A3C459CE213F25E4F1FBA1230DF34E2",
+  "failingBefore": {
+    "test": "OrdinaryTombotUsesFifteenNativeLiftUpdatesBeforeTakeoff",
+    "failed": 1,
+    "log": "%TEMP%/xsharp-tombot-before.log",
+    "finding": "Legacy body does not move upward1.5 for the native first15 updates.",
+    "embeddedResource": {
+      "test": "NativeTombotArtworkIsEmbeddedInTheRuntimeAssembly",
+      "failed": 1,
+      "passed": 1,
+      "log": "%TEMP%/xsharp-tombot-embedded-before.log",
+      "finding": "The new dust atlas existed on disk but was absent from the explicitly declared runtime resources."
+    },
+    "turnPresentation": {
+      "test": "NativeTombotHasDrawableFramesThroughoutItsMarkerDrivenTurn",
+      "failed": 1,
+      "log": "%TEMP%/xsharp-tombot-turn-before.log",
+      "finding": "The sprite instance created LiftOff/Chasing animations but omitted Turning, despite retained atlas frames."
+    }
+  },
+  "focused": {
+    "corePassed": 32,
+    "artPassed": 3,
+    "sourcePythonPassed": 4,
+    "editorPythonPassed": 7,
+    "failed": 0,
+    "skipped": 0,
+    "smokePixelPassed": 1
+  },
+  "productionHost": {
+    "directMutedRunPassed": true,
+    "firstAttempt": 156,
+    "saveResumeFrames": 100,
+    "nativeBodyAndEffects": true,
+    "preparedAssets": true,
+    "log": "%TEMP%/xsharp-tombot-production-final.log",
+    "slotModeTestsPassed": 2,
+    "forcedCompleteTurn": true
+  },
+  "fullGate": {
+    "command": "pwsh -NoProfile -File tools/Test-Regressions.ps1 -NoRestore",
+    "evidenceDirectory": "C:\\Users\\miste\\AppData\\Local\\Temp\\XSharp-regressions\\20261208-060836-123",
+    "managedProjects": [
+      {
+        "project": "dotnet-AudioExtractor.Tests",
+        "passed": 60,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "project": "dotnet-EnemyExtractor.Tests",
+        "passed": 102,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "project": "dotnet-XSharp.Audio.Tests",
+        "passed": 120,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "project": "dotnet-XSharp.Console.Tests",
+        "passed": 53,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "project": "dotnet-XSharp.LevelEditing.Tests",
+        "passed": 58,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "project": "dotnet-XSharp.Physics.Tests",
+        "passed": 50,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "project": "dotnet-XSharp.Render.Tests",
+        "passed": 118,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "project": "dotnet-XSharp.Scripting.Tests",
+        "passed": 31,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "project": "dotnet-XSharp.Tests",
+        "passed": 7076,
+        "failed": 0,
+        "skipped": 0
+      }
+    ],
+    "managedPassed": 7668,
+    "pythonSuites": [
+      {
+        "suite": "coverage-inventory",
+        "passed": 4
+      },
+      {
+        "suite": "tools",
+        "passed": 46
+      },
+      {
+        "suite": "parity",
+        "passed": 73
+      },
+      {
+        "suite": "levels",
+        "passed": 27
+      },
+      {
+        "suite": "bizhawk-tools",
+        "passed": 33
+      }
+    ],
+    "pythonPassed": 183,
+    "failed": 0,
+    "skipped": 0,
+    "iceless": "Retained Y/VX/VY/HP/RNG418 inputs, X through318; camera and later X remain open"
+  },
+  "limits": [
+    "No new complete original-emulator movie, pixel or acoustic parity.",
+    "Complete common-enemy slot occupancy/ordering and lag remain open; retarget phase currently uses host entity index.",
+    "Native OAM layer/priority mapping and optional native80 scratch-Y context remain unverified.",
+    "Igloo offscreen/death presentation are outside this body milestone.",
+    "Smoke graphics/palette association is checked statically and against retained common pixels; no new live PPU capture."
+  ],
+  "artifacts": [
+    "tombot-art.json",
+    "tombot-dust-art.json"
+  ],
+  "editorSelfTest": {
+    "passed": true,
+    "catalogEntries": 197,
+    "log": "%TEMP%/xsharp-editor-smoke.log",
+    "engineDevicesInitialized": false
+  },
+  "fullGateBeforePackagingFix": {
+    "evidenceDirectory": "%TEMP%/XSharp-regressions/20261208-055450-366",
+    "renderPassed": 107,
+    "renderFailed": 11,
+    "cause": "All failures reached TombotTakeoffDust.Precache with a missing embedded PNG stream (SDL argument-null or DX9 image-stream null reference)."
+  },
+  "fullGateBeforeTurnFix": {
+    "status": "intentionally cancelled after identifying missing instance animation",
+    "evidenceDirectory": "%TEMP%/XSharp-regressions/20261208-060244-618",
+    "reason": "Do not wait for a known incomplete implementation to finish its broad gate. Owned process tree was stopped and confirmed terminal before source edits."
+  },
+  "hostBuilds": {
+    "configuration": "Debug",
+    "projects": [
+      "XSharp.LevelSandbox",
+      "XSharpDemo",
+      "XSharpLevelEditor"
+    ],
+    "warnings": 0,
+    "errors": 0,
+    "normalOutputUpdated": true
+  }
+}

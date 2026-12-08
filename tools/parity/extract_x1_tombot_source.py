@@ -53,19 +53,29 @@ def extract(data):
             native80='Exact subtype80 clears the stored Y high byte. Bit80 also activates a Y escape test whose scratch parameters are not written by this caller; do not invent an editable interpretation without more execution context.'),
         effects=dict(pool='small',capacity=31,recordSize=32,fragmentId=0x30,takeoffDustId=0x31,
             fragment='Release two pieces with selectors6/5, integer Y+9 and X offsets+1/+9 when right or-1/-9 when left; VX is+0080/-0080 and upward starts0. Allocation precedes each child, with no RNG. Effect30 moves on initialization, starts with a hidden update, alternates visibility and tests its byte expiry before motion.',
-            dust='Takeoff attempts31 when the source countdown is not1 and (counter&5)==0, at integer Y+11. It initializes without drawing. Source31 checks the previous terminal flag before advancing, accelerates upward10, moves and draws. Its native graphics/palette binding is separate presentation work.'),
+            dust='Takeoff attempts31 when the source countdown is not1 and (counter&5)==0, at integer Y+11. It initializes without drawing. Source31 checks the previous terminal flag before advancing, accelerates upward10, moves and draws. Sprite17 uses common graphics0A/palette1C with tile bias80; its six expansion images match the retained common atlas shapes/colors exactly.'),
         resources=dict(tombot=dict(graphics=0x5F,assembly=0x64,palette=0x11E,frames=24,selectors=8),dust=dict(assembly=0x17,selectors=[0,1])),
-        implementation=dict(igloo='Shared source-derived generator with legacy Core adapter; source receipt is not by itself a runtime validation.',tombot='Legacy body/helper adaptation remains a separate follow-up; source discovery does not certify its current controller.'),
-        limits=['No new original-emulator movie, PPU or acoustic comparison.','Complete native pool occupants/order/lag remain separate precision work.','Tombot body/effects source is retained for the next adapter; do not mark the existing legacy controller as fully converted.'])
+        implementation=dict(igloo='Shared source-derived generator with legacy Core adapter; source receipt is not by itself a runtime validation.',tombot='Shared native body, two small30 fragments and small31 motion/lifetime are adapted. Native body/fragment art and six smoke OAM frames are regenerated; smoke shapes/colors match the retained common atlas exactly.'),
+        limits=['No new original-emulator movie, PPU or acoustic comparison.','Complete native pool occupants/order/lag remain separate precision work.','Native OAM layer mapping and optional native80 scratch-Y escape context remain presentation/context work; no new live PPU capture was made.'])
+
+TEMPLATE='// Generated from the supported X1 USA ROM; see docs/enemies/native/tombot-source.json.\nusing System;\nnamespace XSharp.Gameplay.X1;\npublic static class X1TombotData\n{\n    public const int AnimationTable = 0xAFCE65;\n    public const int DustAnimationTable = 0xAFAE30;\n    private static readonly byte[] Octants = Convert.FromHexString("@Octants@");\n    private static readonly byte[] Speeds = Convert.FromHexString("@Speeds@");\n    private static readonly byte[] Script = Convert.FromHexString("@Script@");\n    private static readonly byte[] DustPointers = Convert.FromHexString("@DustPointers@");\n    private static readonly byte[] DustScript = Convert.FromHexString("@DustScript@");\n    public static byte Octant(int index) => Octants[index];\n    public static short Horizontal(byte angle) => (short)((short)Read(0x86EE37+angle*4,false)>>1);\n    public static short Upward(byte angle) => (short)((short)Read(0x86EE39+angle*4,false)>>1);\n    public static int Read(int address,bool single)\n    {\n        byte Get(int a) => a>=AnimationTable && a<AnimationTable+Script.Length ? Script[a-AnimationTable]\n            : a>=0x86EE37 && a<0x86EE37+Speeds.Length ? Speeds[a-0x86EE37]\n            : a>=DustAnimationTable && a<DustAnimationTable+DustPointers.Length ? DustPointers[a-DustAnimationTable]\n            : a>=0xAFAE40 && a<0xAFAE40+DustScript.Length ? DustScript[a-0xAFAE40]\n            : throw new ArgumentOutOfRangeException(nameof(address));\n        return Get(address)|(single?0:Get(address+1)<<8);\n    }\n}\n'
+
+def render(data):
+    spans={int(row['address'],16):bytes.fromhex(row['bytes']) for row in data['source']}
+    result=TEMPLATE
+    for name,address in [('Octants',0x86BB5A),('Speeds',0x86EE37),('Script',0xAFCE65),('DustPointers',0xAFAE30),('DustScript',0xAFAE40)]:
+        result=result.replace('@'+name+'@',spans[address].hex().upper())
+    return result
 
 
 def main():
     p=argparse.ArgumentParser(description=__doc__);p.add_argument('--rom',type=Path,required=True);p.add_argument('--check',action='store_true');a=p.parse_args()
     result=json.dumps(extract(a.rom.read_bytes()),indent=2)+'\n'
     path=ROOT/'docs/enemies/native/tombot-source.json'
-    if a.check:
-        if path.read_text(encoding='utf-8-sig')!=result:raise ValueError('Stale Tombot source receipt')
-    else:path.write_text(result,encoding='utf-8')
+    for path,text in [(path,result),(ROOT/'XSharpShared/Engine/Enemies/X1/X1TombotData.g.cs',render(extract(a.rom.read_bytes())))]:
+        if a.check:
+            if path.read_text(encoding='utf-8-sig')!=text:raise ValueError('Stale Tombot output: '+str(path))
+        else:path.write_text(text,encoding='utf-8')
     print('Verified Tombot/Igloo source' if a.check else 'Extracted Tombot/Igloo source')
 
 if __name__=='__main__':main()

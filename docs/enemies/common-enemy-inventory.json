@@ -196,7 +196,7 @@
       "EventId": 87,
       "Status": "existing implementation retained",
       "Implementation": "legacy core content",
-      "GeneratorReview": "Source-derived timers/admission: docs/enemies/native/igloo-spawner-controller.md. Existing receiver retained; Tombot body and native cosmetic refinement remain separate."
+      "GeneratorReview": "Source-derived generator: docs/enemies/native/igloo-spawner-controller.md. Tombot body/helpers: docs/enemies/native/tombot-controller.md. Detailed death/priority refinement remains separate."
     },
     {
       "Game": "X1",
@@ -420,7 +420,8 @@
       "Actor": "XSharp.Engine.Entities.Enemies.Tombot.Tombot, XSharp",
       "EventId": 58,
       "Status": "existing implementation retained",
-      "Implementation": "legacy core content"
+      "Implementation": "legacy core content",
+      "ControllerReview": "Source-derived Shared body and small30/31 motion/art: docs/enemies/native/tombot-controller.md. Complete native slot/lag scheduling and OAM priority remain open."
     },
     {
       "Game": "X1",

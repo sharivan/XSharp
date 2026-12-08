@@ -31,11 +31,13 @@ wait after respawn. Existing HP16/row11 Fire Wave/fist resistance, deferred deat
 and the foreground destruction recipe remain in the original receiver adapter.
 Tombot now declares its existing TombotLoad effect as a precache dependency.
 
-## Tombot body/effects follow-up
+## Tombot body/effects adaptation
 
-The body remains the legacy controller in this milestone. Do not label its
-existing pursuit, turn or particles as a completed native conversion. The source
-review has established these requirements for the next adapter:
+The generator milestone initially retained the legacy body. The subsequent
+[Tombot adapter](tombot-controller.md) now implements the reviewed body and
+small30/small31 motion/lifetimes below, with regenerated sprite64 and smoke17
+art. The six smoke images match the retained common atlas pixel for pixel; native
+OAM priority/layer mapping remains separate presentation work:
 
 - Ordinary initialization selects phase2/counter16/upward0180. Native10 starts
   phase4/subphase0/counter2; clearing only the low byte retains upward0100.
@@ -53,8 +55,8 @@ review has established these requirements for the next adapter:
   load. The source allocates31 small slots1928..1D08,32 bytes each.
 - Takeoff emits small31 at Y+11 on selected countdown bits. Its sprite17 program
   initializes without drawing, checks the previous terminal marker, accelerates
-  upward10 and then moves/draws. Its graphics/palette association still requires
-  presentation review. Tombot sprite64 has24 retained frames and8 scripts.
+  upward10 and then moves/draws. Its graphics0A/palette1C/tile-bias80 association is crosschecked
+  against all six retained common smoke images. Tombot sprite64 has24 retained frames and8 scripts.
 - Native01 presets right. Native10 ORs that bit if X is at/right but does not clear
   an existing right bit when X is left. Exact native80 clears Y's high byte; its
   optional Y escape check reads scratch parameters not set by this caller.

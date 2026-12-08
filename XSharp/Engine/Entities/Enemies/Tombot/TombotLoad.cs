@@ -1,54 +1,90 @@
-﻿using XSharp.Engine.Entities.Effects;
+using XSharp.Engine.Entities.Effects;
 using XSharp.Engine.Graphics;
+using XSharp.Gameplay.X1;
 using XSharp.Math.Fixed.Geometry;
 
 namespace XSharp.Engine.Entities.Enemies.Tombot;
 
-public class TombotLoad : SpriteEffect
+/// <summary>Detached native small30, with its own motion/lifetime and no terrain physics.</summary>
+public class TombotLoad : SpriteEffect, IX1SmallPoolEffect
 {
-    #region Precache
+    [Precache]
+    new internal static void Precache() => Engine.CallPrecacheAction<Tombot>();
+    public int NativeSlot { get; set; }
+    public X1TombotEffectKind Fragment { get; set; }
+    public X1TombotEffectControl OriginalControl { get; } = new();
+    private long initializedFrame;
+    public override bool InitializeInCurrentUpdate => true;
+    protected override bool AutomaticallyRetireOffscreen => false;
+    protected override void OnCreate()
+    {
+        base.OnCreate();DefaultDirection=Direction.LEFT;
+        PaletteName="tombotPalette";SpriteSheetName="Tombot";SetAnimationNames("Load");InitialAnimationName="Load";
+    }
+    protected override Box GetHitbox() => Tombot.LOAD_HITBOX;
+    protected override void DoPhysics() { }
+    protected override void OnSpawn()
+    {
+        base.OnSpawn();CheckCollisionWithSolidSprites=false;Animating=false;HasGravity=false;Blinking=false;
+    }
+    protected override void OnPostSpawn()
+    {
+        base.OnPostSpawn();initializedFrame=Engine.FrameCounter;
+        OriginalControl.Initialize(new(Fragment,Origin,Direction==Direction.RIGHT));
+        //88:EA33 falls through its init into the first hidden gravity/motion step.
+        Advance();
+    }
+    private void Advance()
+    {
+        OriginalControl.Advance(Engine.Camera.Left.Floor(),Engine.Camera.Top.Floor(),Engine.Camera.Width.Floor(),Engine.Camera.Height.Floor(),KillOnOffscreen);
+        Origin=OriginalControl.Origin;Velocity=OriginalControl.Velocity;Visible=OriginalControl.Visible;Animating=false;
+        SetCurrentAnimationByName("Load",OriginalControl.Animation.Frame);
+        if(!OriginalControl.Alive)Kill();
+    }
+    protected override void OnThink()
+    {
+        base.OnThink();if(!Engine.Paused && Engine.FrameCounter!=initializedFrame)Advance();
+    }
+}
+
+/// <summary>Small31: source-derived lifetime/motion and original sprite17 OAM frames.</summary>
+public class TombotTakeoffDust : SpriteEffect, IX1SmallPoolEffect
+{
     [Precache]
     new internal static void Precache()
     {
-        Engine.CallPrecacheAction<Tombot>();
+        var sheet=Engine.CreateSpriteSheet("TombotDust",true,true);
+        sheet.CurrentTexture=Engine.CreateImageTextureFromEmbeddedResource("Sprites.Enemies.X1.TombotDust.png");
+        var sequence=sheet.AddFrameSquence("Expand");
+        foreach(var frame in X1TombotDustArtData.Frames)
+            sequence.AddFrame(frame.OriginX,frame.OriginY,frame.Left,frame.Top,frame.Width,frame.Height);
+        sheet.ReleaseCurrentTexture();
     }
-    #endregion
-
-    public TombotLoad()
-    {
-    }
-
+    public int NativeSlot { get; set; }
+    public X1TombotEffectControl OriginalControl { get; } = new();
+    private long initializedFrame;
+    public override bool InitializeInCurrentUpdate => true;
+    protected override bool AutomaticallyRetireOffscreen => false;
     protected override void OnCreate()
     {
-        base.OnCreate();
-
-        DefaultDirection = Direction.LEFT;
-
-        PaletteName = "tombotPalette";
-        SpriteSheetName = "Tombot";
-
-        SetAnimationNames("Load");
-        InitialAnimationName = "Load";
+        base.OnCreate();SpriteSheetName="TombotDust";SetAnimationNames("Expand");InitialAnimationName="Expand";
     }
-
-    protected override Box GetHitbox()
-    {
-        return Tombot.LOAD_HITBOX;
-    }
-
-    protected override void OnStopMoving()
-    {
-        base.OnStopMoving();
-
-        Break();
-    }
-
+    protected override void DoPhysics() { }
     protected override void OnSpawn()
     {
-        base.OnSpawn();
-
-        HasGravity = true;
-        KillOnOffscreen = true;
-        Blinking = true;
+        base.OnSpawn();CheckCollisionWithSolidSprites=false;Animating=false;HasGravity=false;
+    }
+    protected override void OnPostSpawn()
+    {
+        base.OnPostSpawn();initializedFrame=Engine.FrameCounter;
+        OriginalControl.Initialize(new(X1TombotEffectKind.TakeoffDust,Origin,false));Visible=false;
+    }
+    protected override void OnThink()
+    {
+        base.OnThink();if(Engine.Paused || Engine.FrameCounter==initializedFrame)return;
+        OriginalControl.Advance(Engine.Camera.Left.Floor(),Engine.Camera.Top.Floor(),Engine.Camera.Width.Floor(),Engine.Camera.Height.Floor(),KillOnOffscreen);
+        Origin=OriginalControl.Origin;Velocity=OriginalControl.Velocity;Visible=OriginalControl.Visible;Animating=false;
+        SetCurrentAnimationByName("Expand",OriginalControl.Animation.Frame==31?5:System.Math.Max(0,OriginalControl.Animation.Frame-3));
+        if(!OriginalControl.Alive)Kill();
     }
 }

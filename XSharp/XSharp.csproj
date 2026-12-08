@@ -43,6 +43,7 @@
     <None Remove="Assets\Sprites\Enemies\X1\SnowShooter.png" />
     <None Remove="Assets\Sprites\Enemies\X1\Spiky.png" />
     <None Remove="Assets\Sprites\Enemies\X1\Tombot.png" />
+    <None Remove="Assets\Sprites\Enemies\X1\TombotDust.png" />
     <None Remove="Assets\Sprites\Enemies\X1\Turn Cannon.png" />
     <None Remove="Assets\Sprites\Objects\Boomer Kuwanger Elevator.png" />
     <None Remove="Assets\Sprites\Objects\Hover Platform.png" />
@@ -182,6 +183,7 @@
     <EmbeddedResource Include="Assets\Sprites\Enemies\X1\Spiky.png">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </EmbeddedResource>
+    <EmbeddedResource Include="Assets\Sprites\Enemies\X1\TombotDust.png" />
     <EmbeddedResource Include="Assets\Sprites\Enemies\X1\Tombot.png">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </EmbeddedResource>

@@ -26,6 +26,11 @@ internal static class EditorNativeKeyValues
         // Source-reviewed masks: see docs/editor-native-keyvalues.md. No inferred generic subtype field.
         if (actor.Name is "DodgeBlaster" or "Scriver" or "BariteLaser" or "GasPipe" or "Morgun" or "PararoidR5" or "PararoidV1" or "Crusher")
             Choice("facing", 0x40, "Initial horizontal facing.", "Left", "Right");
+        if (actor.Name == "Tombot")
+        {
+            Choice("facing", 1, "Preset horizontal facing. Immediate takeoff can also face right toward X.", "Left", "Right");
+            Flag("immediate_takeoff", 16, "Skip the initial 16-update lift, as when released by an igloo.");
+        }
         if (actor.Name == "Scriver")
             Choice("behavior", 0x0F, "X2 native initialization selects jumping for zero and proximity drilling for nonzero.", "Jumping", "Proximity drilling");
         if (actor.Name == "ArmorSoldier")
