@@ -16,6 +16,15 @@ public sealed class SdlRenderDevice : IDisposable
     private readonly HashSet<SdlTexture> textures = [];
     public long TextureCreationCount { get; private set; }
     public long PixelConversionCount { get; internal set; }
+    public long RenderTargetReadbackCount { get; internal set; }
+    public bool SupportsColorLookup { get; private set; }
+    public long ColorLookupDrawCount { get; private set; }
+    private SdlTexture colorLookup;
+    private readonly int[] lookupPixels = new int[256];
+    private string lookupHandleHint;
+    private Vector4 lookupFade;
+    private Color lookupColor;
+    private int lookupBrightness = -2;
     public IntPtr Renderer
     {
         get; private set;
@@ -58,8 +67,11 @@ public sealed class SdlRenderDevice : IDisposable
             var flags = SDL_RendererFlags.SDL_RENDERER_ACCELERATED | SDL_RendererFlags.SDL_RENDERER_TARGETTEXTURE;
             if (vsync)
                 flags |= SDL_RendererFlags.SDL_RENDERER_PRESENTVSYNC;
+            SDL_SetHintWithPriority("XSHARP_COLOR_LUT", "", SDL_HintPriority.SDL_HINT_OVERRIDE);
+            SDL_SetHint("XSHARP_COLOR_LUT_SUPPORTED", "0");
             Renderer = SDL_CreateRenderer(window, index, flags);
             Require(Renderer);
+            SupportsColorLookup = SDL_GetHint("XSHARP_COLOR_LUT_SUPPORTED") == "1";
             VerticalSync = vsync;
             Check(SDL_GetRendererInfo(Renderer, out var actual));
             Driver = Marshal.PtrToStringUTF8(actual.name);
@@ -91,6 +103,12 @@ public sealed class SdlRenderDevice : IDisposable
                 DeviceName = Marshal.PtrToStringAnsi(getString(0x1F01)) ?? "System-selected OpenGL device";
             }
             Check(SDL_SetRenderDrawBlendMode(Renderer, SDL_BlendMode.SDL_BLENDMODE_BLEND));
+            if (SupportsColorLookup)
+            {
+                colorLookup = CreateTexture(256, 1);
+                colorLookup.PrepareUpload();
+                lookupHandleHint = colorLookup.GetHandle(null, null).ToInt64().ToString("X");
+            }
         }
         catch
         {
@@ -141,6 +159,11 @@ public sealed class SdlRenderDevice : IDisposable
         ObjectDisposedException.ThrowIf(Renderer == IntPtr.Zero, this);
         if (texture != null && texture.Device != this)
             throw new ArgumentException("The texture belongs to another device.", nameof(texture));
+        if (texture != null && SupportsColorLookup && fading != null && fading.FadingLevel != Vector4.Zero)
+        {
+            DrawColorLookup(texture, vertices, palette, fading, -1, linear);
+            return;
+        }
         var handle = texture?.GetHandle(palette, fading) ?? IntPtr.Zero;
         if (handle != IntPtr.Zero)
             Check(SDL_SetTextureScaleMode(handle, linear ? SDL_ScaleMode.SDL_ScaleModeLinear : SDL_ScaleMode.SDL_ScaleModeNearest));
@@ -151,9 +174,51 @@ public sealed class SdlRenderDevice : IDisposable
     {
         if (texture.Device != this)
             throw new ArgumentException("The texture belongs to another renderer.", nameof(texture));
+        if ((uint) brightness > 15) throw new ArgumentOutOfRangeException(nameof(brightness));
+        if (SupportsColorLookup)
+        {
+            DrawColorLookup(texture, vertices, null, null, brightness, false);
+            return;
+        }
         var handle = texture.GetSnesBrightnessHandle(brightness);
         Check(SDL_SetTextureScaleMode(handle, SDL_ScaleMode.SDL_ScaleModeNearest));
         Check(SDL_RenderGeometry(Renderer, handle, vertices, vertices.Length, null, 0));
+    }
+
+    private void DrawColorLookup(SdlTexture texture, SDL_Vertex[] vertices, Palette palette,
+        FadingControl fading, int brightness, bool linear)
+    {
+        // Submit the scene before changing the pass state. RenderFlush does not
+        // read pixels or wait for completion, unlike RenderReadPixels.
+        Check(SDL_RenderFlush(Renderer));
+        Vector4 fade = fading?.FadingLevel ?? Vector4.Zero;
+        Color color = fading?.FadingColor ?? Color.Transparent;
+        if (lookupBrightness != brightness || lookupFade != fade || lookupColor != color)
+        {
+            for (int i = 0; i < 256; i++)
+                lookupPixels[i] = Fade(new Color((byte)i, (byte)i, (byte)i, (byte)i), fading).ToBgra();
+            if (brightness >= 0)
+                XSharp.Graphics.Snes.SnesMasterBrightness.Apply(MemoryMarshal.Cast<int, uint>(lookupPixels), brightness);
+            var memory = colorLookup.LockRectangle(true);
+            try { Marshal.Copy(lookupPixels, 0, memory.DataPointer, 256); }
+            finally { colorLookup.UnlockRectangle(); }
+            colorLookup.GetHandle(null, null);
+            lookupBrightness = brightness; lookupFade = fade; lookupColor = color;
+        }
+        var handle = texture.GetHandle(palette, null);
+        Check(SDL_SetTextureScaleMode(handle, linear ? SDL_ScaleMode.SDL_ScaleModeLinear : SDL_ScaleMode.SDL_ScaleModeNearest));
+        string previous = SDL_GetHint("XSHARP_COLOR_LUT");
+        try
+        {
+            SDL_SetHintWithPriority("XSHARP_COLOR_LUT", lookupHandleHint, SDL_HintPriority.SDL_HINT_OVERRIDE);
+            Check(SDL_RenderGeometry(Renderer, handle, vertices, vertices.Length, null, 0));
+            Check(SDL_RenderFlush(Renderer));
+            ColorLookupDrawCount++;
+        }
+        finally
+        {
+            SDL_SetHintWithPriority("XSHARP_COLOR_LUT", previous ?? "", SDL_HintPriority.SDL_HINT_OVERRIDE);
+        }
     }
 
     public int[] ReadPixels(int width, int height)

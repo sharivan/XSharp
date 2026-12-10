@@ -231,7 +231,7 @@
       "receipt": "docs/development/graphics-devices-validation.json",
       "receiptSha256": "6290BE137D258D46A632BFE68B9BF91ACEBE4A11BF04ADA2795CD6FC62809CD9",
       "testSource": "XSharp.Render.Tests/FontCacheTests.cs",
-      "testSourceSha256": "EDBF061180E476BF2246C3CA8C9FBB212EBC91E0BC395DAFDA142DA65DDABBD8",
+      "testSourceSha256": "9396E9E2B84D3B5979FE0FAC9F33F54D22604A8031343AC5B64A08A49EECD820",
       "methods": [
         "DynamicTextReusesPrecachedTexturesAndPreservesRasterizationAfterEviction"
       ],
@@ -348,7 +348,7 @@
       "receipt": "docs/development/frame-presentation-validation.json",
       "receiptSha256": "4633D5C0683CA778BAE7CDE47AAD6863F7DC335EA5B53A42AC5D83C5A2CC4636",
       "testSource": "XSharp.Render.Tests/FontCacheTests.cs",
-      "testSourceSha256": "EDBF061180E476BF2246C3CA8C9FBB212EBC91E0BC395DAFDA142DA65DDABBD8",
+      "testSourceSha256": "9396E9E2B84D3B5979FE0FAC9F33F54D22604A8031343AC5B64A08A49EECD820",
       "methods": [
         "FadingShortTextDoesNotConvertTheWholePreallocatedCanvas",
         "FadedTextMatchesTheFullCanvasReferenceAcrossWideAndNarrowEvictions"
@@ -1021,6 +1021,33 @@
       "coverageReview": "mapped-partial",
       "assertionsReviewed": "Actual MSBuild launcher/script cache admission without pwsh plus strict LF/CRLF patch behavior under Windows PowerShell5.1",
       "notEstablished": "Full fresh C++ compilation and the user Visual Studio GUI build are not automated by these four isolated cases."
+    },
+    {
+      "id": "gpu-byte-color-effects",
+      "receipt": "docs/development/gpu-color-effects-validation.json",
+      "receiptSha256": "45D32161BFE804016BB42B7AE32ADFA684DA312E65039A087C6885C352D98503",
+      "testSource": "XSharp.Render.Tests/GpuFadeTests.cs",
+      "testSourceSha256": "60B2D10F35199F6BA7EE7F597F79AE704F2EDA38089D79B293A58A090D82C9A2",
+      "methods": [
+        "SceneFadesAndNativeBrightnessNeverReadTheSceneBackToTheCpu",
+        "LookupRestoresOrdinaryDrawingAndPreservesAlphaAndChangingPalettes"
+      ],
+      "coverageReview": "mapped-partial",
+      "assertionsReviewed": "Both native SDL drivers: exact byte/brightness/alpha/state composition or complete-host zero scene readbacks and no discarded logical updates.",
+      "notEstablished": "All-map performance, physical refresh/display transitions and separate windowed SNES color math."
+    },
+    {
+      "id": "gpu-scene-fades-production",
+      "receipt": "docs/development/gpu-color-effects-validation.json",
+      "receiptSha256": "45D32161BFE804016BB42B7AE32ADFA684DA312E65039A087C6885C352D98503",
+      "testSource": "XSharp.Render.Tests/SceneFadeProductionTests.cs",
+      "testSourceSha256": "917FB141B5348D7E74772627A0E2A5ED0C1BD3A90D39F5F07F60125FC12C4DC4",
+      "methods": [
+        "CompleteEngineFadesKeepTheSceneOnTheGpuWithoutSkippingLogic"
+      ],
+      "coverageReview": "mapped-partial",
+      "assertionsReviewed": "Both native SDL drivers: exact byte/brightness/alpha/state composition or complete-host zero scene readbacks and no discarded logical updates.",
+      "notEstablished": "All-map performance, physical refresh/display transitions and separate windowed SNES color math."
     }
   ],
   "hashing": "SHA256 of UTF-8 text without BOM and with normalized LF line endings"

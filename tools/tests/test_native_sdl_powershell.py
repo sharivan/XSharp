@@ -30,6 +30,9 @@ class NativeSdlPowerShellTests(unittest.TestCase):
         shutil.copyfile(ROOT / "XSharpSDL/XSharpSDL.csproj", self.project)
         shutil.copyfile(ROOT / "tools/Build-NativeSDL.ps1", tools / "Build-NativeSDL.ps1")
         shutil.copyfile(ROOT / "tools/NativeSDL.Patch.ps1", tools / "NativeSDL.Patch.ps1")
+        shutil.copyfile(ROOT / "tools/NativeSDL.ColorLookup.ps1", tools / "NativeSDL.ColorLookup.ps1")
+        (tools / "native").mkdir()
+        shutil.copyfile(ROOT / "tools/native/ColorLookup.hlsl", tools / "native/ColorLookup.hlsl")
         native = project / "native/win-x64"
         native.mkdir(parents=True)
         binary = b"cached binary fixture; not a distributable SDL library"
@@ -37,7 +40,9 @@ class NativeSdlPowerShellTests(unittest.TestCase):
         (native / "SDL2-LICENSE.txt").write_text("fixture", encoding="utf-8")
         (native / "build.json").write_text(json.dumps({
             "sourceSha256": "7A3C207B8509EDC487D658DF357AD764CD852D68FE248D307B25C0741D52FDF0",
-            "patch": "xsharp-dxgi-adapter-v1", "architecture": "x64",
+            "patch": "xsharp-color-lut-v2", "architecture": "x64",
+            "patchSourceFingerprint": ":".join(hashlib.sha256((tools / name).read_bytes()).hexdigest().upper()
+                for name in ("NativeSDL.Patch.ps1", "NativeSDL.ColorLookup.ps1", "native/ColorLookup.hlsl")),
             "binarySha256": hashlib.sha256(binary).hexdigest().upper(),
         }), encoding="utf-8")
         self.environment = dict(os.environ)
@@ -90,6 +95,37 @@ class NativeSdlPowerShellTests(unittest.TestCase):
         self.assertNotEqual(0, result.returncode)
         self.assertIn("Unexpected SDL adapter-selection source", result.stdout + result.stderr)
         self.assertEqual(text.encode("utf-8"), source.read_bytes())
+
+    def test_color_patch_replacement_is_strict_and_idempotent(self):
+        source = self.root / "color source.c"
+        source.write_text("before\nold marker\nafter\n", encoding="utf-8")
+        helper = (self.root / "tools/NativeSDL.ColorLookup.ps1").as_posix().replace("'", "''")
+        target = source.as_posix().replace("'", "''")
+        code = (f"$ErrorActionPreference='Stop'; . '{helper}'; "
+                f"Update-XSharpNativeSource '{target}' 'old marker' 'new reviewed marker'; "
+                f"Update-XSharpNativeSource '{target}' 'old marker' 'new reviewed marker'")
+        result = subprocess.run([str(WINDOWS_PS), "-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-Command", code],
+                                capture_output=True, text=True, timeout=30)
+        self.assertEqual(0, result.returncode, result.stdout + result.stderr)
+        self.assertEqual("before\nnew reviewed marker\nafter\n", source.read_text(encoding="utf-8"))
+        ambiguous = b"old marker\nold marker\n"
+        source.write_bytes(ambiguous)
+        result = subprocess.run([str(WINDOWS_PS), "-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-Command", code],
+                                capture_output=True, text=True, timeout=30)
+        self.assertNotEqual(0, result.returncode)
+        self.assertEqual(ambiguous, source.read_bytes())
+
+    def test_changed_shader_invalidates_the_native_binary_receipt(self):
+        (self.root / "tools/native/ColorLookup.hlsl").write_text("changed shader fixture", encoding="utf-8")
+        cache = self.root / "cache"
+        cache.mkdir()
+        (cache / "release-2.32.10.zip").write_bytes(b"invalid offline archive fixture")
+        result = subprocess.run([str(WINDOWS_PS), "-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass",
+            "-File", str(self.root / "tools/Build-NativeSDL.ps1"), "-CacheDirectory", str(cache)],
+            env=self.environment, capture_output=True, text=True, timeout=30)
+        self.assertNotEqual(0, result.returncode)
+        self.assertIn("SDL source archive hash mismatch", result.stdout + result.stderr)
+        self.assertNotIn("Using cached SDL2", result.stdout)
 
 
 if __name__ == "__main__":

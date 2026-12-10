@@ -74,8 +74,8 @@ public partial class RenderTests
                 var bounds = new RectangleF(0, 0, 32, 32);
                 const string text = "X:12";
                 var measured = font.MeasureText(text, bounds, FontDrawFlags.Left | FontDrawFlags.Top);
-                long maximumPixels = ((long)System.Math.Ceiling(measured.Width) + 1) * ((long)System.Math.Ceiling(measured.Height) + 1);
                 long before = device.PixelConversionCount;
+                long passes = device.ColorLookupDrawCount;
                 for (int tick = 0; tick < 8; tick++)
                 {
                     var fade = new FadingControl { FadingColor = Color.Transparent,
@@ -83,7 +83,8 @@ public partial class RenderTests
                     device.Clear(Color.Black);
                     engine.DrawText(text, font, bounds, FontDrawFlags.Left | FontDrawFlags.Top, Matrix.Identity, Color.White, fade);
                 }
-                Assert.InRange(device.PixelConversionCount - before, 1, maximumPixels * 8);
+                Assert.Equal(before, device.PixelConversionCount);
+                Assert.Equal(7, device.ColorLookupDrawCount - passes);
             }
             finally { engine.Detach(); }
         });

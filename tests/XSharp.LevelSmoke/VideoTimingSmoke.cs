@@ -13,6 +13,7 @@ using XSharp.Engine.Graphics;
 using XSharp.Engine.Input;
 using XSharp.Graphics;
 using XSharp.Math.Fixed.Geometry;
+using Color = XSharp.Graphics.Color;
 
 internal static class VideoTimingSmoke
 {
@@ -129,6 +130,8 @@ internal static class VideoTimingSmoke
         Probe probe=engine.Entities.Create<Probe>();probe.Spawn();BaseEngine.RunSingleFrame();
         var render=typeof(BaseEngine).GetMethod("Render",BindingFlags.Instance|BindingFlags.NonPublic,null,Type.EmptyTypes,null)!;
         var results=new List<object>();
+        bool fadeStress=args.Contains("--timing-fades");
+        int fadeTick=0;
         var exceptions=new System.Collections.Concurrent.ConcurrentDictionary<string,int>();
         EventHandler<System.Runtime.ExceptionServices.FirstChanceExceptionEventArgs> onException=(_,e)=>exceptions.AddOrUpdate(e.Exception.GetType().FullName!,1,(_,n)=>n+1);
         AppDomain.CurrentDomain.FirstChanceException+=onException;
@@ -211,12 +214,26 @@ internal static class VideoTimingSmoke
                     throw new InvalidOperationException($"Refresh {refresh} changed simulation updates: {updates}.");
                 synthetic.Add(new{refresh,updates,partialUpdates=0});
             }
-            Console.WriteLine(JsonSerializer.Serialize(new{videoTiming=true,driver,device=engine.ActiveGraphicsDevice,defaultVSync=Consts.VSYNC,results,synthetic,exceptions,focused=engine.IsFocused(),debugger=Debugger.IsAttached,window,muted=true,partialUpdates=0}));
+            var gpu=(engine as SdlEngine)?.Device;
+            if(fadeStress && !args.Contains("--timing-allow-cpu-fades") && gpu!=null && (!gpu.SupportsColorLookup || gpu.RenderTargetReadbackCount!=0 || gpu.ColorLookupDrawCount<30))
+                throw new InvalidOperationException("Scene fades bypassed GPU composition or read the scene back to the CPU.");
+            Console.WriteLine(JsonSerializer.Serialize(new{videoTiming=true,driver,device=engine.ActiveGraphicsDevice,defaultVSync=Consts.VSYNC,results,synthetic,exceptions,focused=engine.IsFocused(),debugger=Debugger.IsAttached,window,muted=true,partialUpdates=0,
+                fadeStress,gpuColorLookup=gpu?.SupportsColorLookup,sceneReadbacks=gpu?.RenderTargetReadbackCount,lookupDraws=gpu?.ColorLookupDrawCount,
+                processBits=IntPtr.Size*8,configuration=typeof(VideoTimingSmoke).Assembly.GetCustomAttribute<AssemblyConfigurationAttribute>()?.Configuration}));
             return 0;
         }
         finally{AppDomain.CurrentDomain.FirstChanceException-=onException;engine.Dispose();}
         void Step()
         {
+            if(fadeStress)
+            {
+                engine.FadingControl.Reset();
+                int step=fadeTick++ % 96;
+                float amount=(step % 32)/31f;
+                engine.FadingControl.FadingColor=step<32?Color.Black:Color.White;
+                engine.FadingControl.FadingLevel=step<64?new XSharp.Math.Geometry.Vector4(amount,amount,amount,0):XSharp.Math.Geometry.Vector4.Zero;
+                engine.SceneBrightness=step<64?15:step%16;
+            }
             int before=probe.Completed;
             long beforeFrame=engine.FrameCounter;
             if(window){Application.DoEvents();SDL2.SDL.SDL_PumpEvents();}

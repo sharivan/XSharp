@@ -1,0 +1,707 @@
+{
+  "date": "2026-12-10",
+  "scope": "SDL scene fades, native master brightness and cached texture fades; existing scheduling and D3D9 shaders preserved",
+  "nativeBuild": {
+    "sourceRevision": "release-2.32.10",
+    "sourceSha256": "7A3C207B8509EDC487D658DF357AD764CD852D68FE248D307B25C0741D52FDF0",
+    "patch": "xsharp-color-lut-v2",
+    "architecture": "x64",
+    "patchSourceFingerprint": "9E83BE04C14B56196500C21AE272EA117BE381F2C5CDDCB21DF1C92BE8DF8490:5DB0A09E2FE599197E6CDFF3FEE417BE440A229B64336A1AC1BFECD803F363D7:7B50B65547A35951FEA25D1F543051591F2BB1FC3E82C791118E4DB62681519C",
+    "binarySha256": "E8CDBC506A8C79135AAB03D1C0365A7082F1E050598FDC044F298E043A10EAE6",
+    "sourceUrl": "https://github.com/libsdl-org/SDL/archive/refs/tags/release-2.32.10.zip"
+  },
+  "failedBefore": {
+    "tests": [
+      "SceneFadesAndNativeBrightnessNeverReadTheSceneBackToTheCpu: direct3d11",
+      "SceneFadesAndNativeBrightnessNeverReadTheSceneBackToTheCpu: opengl"
+    ],
+    "sceneReadbacksPerCase": 32,
+    "pixelAssertionsPassedBeforeCounterFailure": true
+  },
+  "fixture": {
+    "level": "X2/02.xlevel",
+    "checkpoint": 1,
+    "position": [
+      2832.390625,
+      367.375
+    ],
+    "windowSize": [
+      1024,
+      896
+    ],
+    "framesPerVsyncSample": 180,
+    "processBits": 64,
+    "configuration": "Release",
+    "debugger": false,
+    "hidden": true,
+    "muted": true,
+    "effects": "Cycle black/white general fades and all native brightness levels"
+  },
+  "measurements": [
+    {
+      "videoTiming": true,
+      "driver": "direct3d11",
+      "device": {
+        "Id": "pci:10DE:11E0:10E81462:A1",
+        "Name": "NVIDIA GeForce GTX 770M",
+        "Driver": "dx11",
+        "BackendIndex": 1,
+        "PerformanceRank": 0,
+        "DedicatedMemory": 3176988672,
+        "Software": false,
+        "RuntimeId": 48646
+      },
+      "defaultVSync": false,
+      "results": [
+        {
+          "vsync": false,
+          "frames": 180,
+          "seconds": 6.4681205,
+          "fps": 27.828795088155825,
+          "completedUpdates": 180,
+          "simulationHz": 27.828795088155825,
+          "costs": {
+            "renderMs": 34.880406666666666,
+            "presentMs": 0.6116094444444444,
+            "logicalMs": 0.569975,
+            "controllerDiscoveryMs": 0.0013633333333333334,
+            "discoveryCalls": 13,
+            "discoveryMaxMs": 24.6279
+          },
+          "latency": {
+            "maxMs": 201.1176,
+            "p95Ms": 46.2513,
+            "allocatedBytesPerFrame": 58065
+          }
+        },
+        {
+          "vsync": true,
+          "frames": 180,
+          "seconds": 6.5859805,
+          "fps": 27.330782409695868,
+          "completedUpdates": 178,
+          "simulationHz": 27.02710704958814,
+          "costs": {
+            "renderMs": 36.568174444444445,
+            "presentMs": 1.3517994444444446,
+            "logicalMs": 0.6103605555555556,
+            "controllerDiscoveryMs": 0.0022283333333333335,
+            "discoveryCalls": 13,
+            "discoveryMaxMs": 24.6279
+          },
+          "latency": {
+            "maxMs": 52.8481,
+            "p95Ms": 50.2138,
+            "allocatedBytesPerFrame": 57569
+          }
+        },
+        {
+          "vsync": false,
+          "frames": 180,
+          "seconds": 6.5332988,
+          "fps": 27.55116603575517,
+          "completedUpdates": 180,
+          "simulationHz": 27.55116603575517,
+          "costs": {
+            "renderMs": 35.20754,
+            "presentMs": 0.6221038888888889,
+            "logicalMs": 0.5557083333333334,
+            "controllerDiscoveryMs": 0.0010383333333333334,
+            "discoveryCalls": 13,
+            "discoveryMaxMs": 24.6279
+          },
+          "latency": {
+            "maxMs": 64.5311,
+            "p95Ms": 47.5293,
+            "allocatedBytesPerFrame": 58111
+          }
+        }
+      ],
+      "synthetic": [],
+      "exceptions": {},
+      "focused": false,
+      "debugger": false,
+      "window": false,
+      "muted": true,
+      "partialUpdates": 0,
+      "fadeStress": true,
+      "gpuColorLookup": false,
+      "sceneReadbacks": 574,
+      "lookupDraws": 0,
+      "processBits": 64,
+      "configuration": "Release",
+      "case": "Legacy CPU / D3D11 Auto",
+      "log": "C:\\Users\\miste\\AppData\\Local\\Temp\\xsharp-gpu-fades-baseline-dx11-auto.log"
+    },
+    {
+      "videoTiming": true,
+      "driver": "direct3d11",
+      "device": {
+        "Id": "pci:10DE:11E0:10E81462:A1",
+        "Name": "NVIDIA GeForce GTX 770M",
+        "Driver": "dx11",
+        "BackendIndex": 1,
+        "PerformanceRank": 0,
+        "DedicatedMemory": 3176988672,
+        "Software": false,
+        "RuntimeId": 48646
+      },
+      "defaultVSync": false,
+      "results": [
+        {
+          "vsync": false,
+          "frames": 180,
+          "seconds": 2.9996457,
+          "fps": 60.007086836955445,
+          "completedUpdates": 180,
+          "simulationHz": 60.007086836955445,
+          "costs": {
+            "renderMs": 4.344528888888889,
+            "presentMs": 0.6226061111111112,
+            "logicalMs": 0.6368388888888888,
+            "controllerDiscoveryMs": 0.0007772222222222222,
+            "discoveryCalls": 6,
+            "discoveryMaxMs": 26.2226
+          },
+          "latency": {
+            "maxMs": 17.2601,
+            "p95Ms": 17.1338,
+            "allocatedBytesPerFrame": 58060
+          }
+        },
+        {
+          "vsync": true,
+          "frames": 180,
+          "seconds": 3.008613,
+          "fps": 59.82823314264746,
+          "completedUpdates": 179,
+          "simulationHz": 59.49585406963275,
+          "costs": {
+            "renderMs": 16.689560555555556,
+            "presentMs": 10.501793333333334,
+            "logicalMs": 1.0036572222222222,
+            "controllerDiscoveryMs": 0.0010222222222222221,
+            "discoveryCalls": 6,
+            "discoveryMaxMs": 26.2226
+          },
+          "latency": {
+            "maxMs": 16.9499,
+            "p95Ms": 16.8283,
+            "allocatedBytesPerFrame": 57785
+          }
+        },
+        {
+          "vsync": false,
+          "frames": 180,
+          "seconds": 2.9999761,
+          "fps": 60.0004780038081,
+          "completedUpdates": 180,
+          "simulationHz": 60.0004780038081,
+          "costs": {
+            "renderMs": 4.960047222222222,
+            "presentMs": 0.706455,
+            "logicalMs": 0.7420466666666666,
+            "controllerDiscoveryMs": 0.0009572222222222223,
+            "discoveryCalls": 6,
+            "discoveryMaxMs": 26.2226
+          },
+          "latency": {
+            "maxMs": 17.2674,
+            "p95Ms": 17.1412,
+            "allocatedBytesPerFrame": 57977
+          }
+        }
+      ],
+      "synthetic": [],
+      "exceptions": {},
+      "focused": false,
+      "debugger": false,
+      "window": false,
+      "muted": true,
+      "partialUpdates": 0,
+      "fadeStress": true,
+      "gpuColorLookup": true,
+      "sceneReadbacks": 0,
+      "lookupDraws": 574,
+      "processBits": 64,
+      "configuration": "Release",
+      "case": "GPU / D3D11 Auto",
+      "log": "C:\\Users\\miste\\AppData\\Local\\Temp\\xsharp-gpu-fades-release-dx11-auto.log"
+    },
+    {
+      "videoTiming": true,
+      "driver": "direct3d11",
+      "device": {
+        "Id": "pci:8086:0166:10E81462:08",
+        "Name": "Intel(R) HD Graphics 4000",
+        "Driver": "dx11",
+        "BackendIndex": 0,
+        "PerformanceRank": 1,
+        "DedicatedMemory": 33554432,
+        "Software": false,
+        "RuntimeId": 47796
+      },
+      "defaultVSync": false,
+      "results": [
+        {
+          "vsync": false,
+          "frames": 180,
+          "seconds": 2.9998365,
+          "fps": 60.00327017822472,
+          "completedUpdates": 180,
+          "simulationHz": 60.00327017822472,
+          "costs": {
+            "renderMs": 4.078373333333333,
+            "presentMs": 0.20756166666666667,
+            "logicalMs": 0.6974288888888889,
+            "controllerDiscoveryMs": 0.0009272222222222222,
+            "discoveryCalls": 6,
+            "discoveryMaxMs": 25.2425
+          },
+          "latency": {
+            "maxMs": 17.2043,
+            "p95Ms": 17.0752,
+            "allocatedBytesPerFrame": 58054
+          }
+        },
+        {
+          "vsync": true,
+          "frames": 180,
+          "seconds": 3.0085246,
+          "fps": 59.829991085996106,
+          "completedUpdates": 180,
+          "simulationHz": 59.829991085996106,
+          "costs": {
+            "renderMs": 16.684326666666667,
+            "presentMs": 10.92235,
+            "logicalMs": 0.9067727777777778,
+            "controllerDiscoveryMs": 0.0010188888888888888,
+            "discoveryCalls": 6,
+            "discoveryMaxMs": 25.2425
+          },
+          "latency": {
+            "maxMs": 17.0004,
+            "p95Ms": 16.8144,
+            "allocatedBytesPerFrame": 58056
+          }
+        },
+        {
+          "vsync": false,
+          "frames": 180,
+          "seconds": 3.0175944,
+          "fps": 59.65016371981602,
+          "completedUpdates": 169,
+          "simulationHz": 56.004875936938376,
+          "costs": {
+            "renderMs": 4.038343888888889,
+            "presentMs": 0.2116422222222222,
+            "logicalMs": 0.62097,
+            "controllerDiscoveryMs": 0.0008738888888888889,
+            "discoveryCalls": 6,
+            "discoveryMaxMs": 25.2425
+          },
+          "latency": {
+            "maxMs": 34.1562,
+            "p95Ms": 17.0948,
+            "allocatedBytesPerFrame": 55159
+          }
+        }
+      ],
+      "synthetic": [],
+      "exceptions": {},
+      "focused": false,
+      "debugger": false,
+      "window": false,
+      "muted": true,
+      "partialUpdates": 0,
+      "fadeStress": true,
+      "gpuColorLookup": true,
+      "sceneReadbacks": 0,
+      "lookupDraws": 574,
+      "processBits": 64,
+      "configuration": "Release",
+      "case": "GPU / D3D11 Intel",
+      "log": "C:\\Users\\miste\\AppData\\Local\\Temp\\xsharp-gpu-fades-release-dx11-intel.log"
+    },
+    {
+      "videoTiming": true,
+      "driver": "opengl",
+      "device": {
+        "Id": "system",
+        "Name": "Intel(R) HD Graphics 4000",
+        "Driver": "gl",
+        "BackendIndex": 0,
+        "PerformanceRank": 20000,
+        "DedicatedMemory": 0,
+        "Software": false,
+        "RuntimeId": 0
+      },
+      "defaultVSync": false,
+      "results": [
+        {
+          "vsync": false,
+          "frames": 180,
+          "seconds": 2.9997508,
+          "fps": 60.00498441403866,
+          "completedUpdates": 180,
+          "simulationHz": 60.00498441403866,
+          "costs": {
+            "renderMs": 4.766273888888889,
+            "presentMs": 0.24515555555555554,
+            "logicalMs": 0.6342599999999999,
+            "controllerDiscoveryMs": 0.0009516666666666667,
+            "discoveryCalls": 6,
+            "discoveryMaxMs": 24.1001
+          },
+          "latency": {
+            "maxMs": 17.2669,
+            "p95Ms": 17.1937,
+            "allocatedBytesPerFrame": 58053
+          }
+        },
+        {
+          "vsync": true,
+          "frames": 180,
+          "seconds": 3.0058255,
+          "fps": 59.883715804526915,
+          "completedUpdates": 180,
+          "simulationHz": 59.883715804526915,
+          "costs": {
+            "renderMs": 16.667334444444442,
+            "presentMs": 12.166812222222221,
+            "logicalMs": 0.6326755555555555,
+            "controllerDiscoveryMs": 0.0006816666666666667,
+            "discoveryCalls": 6,
+            "discoveryMaxMs": 24.1001
+          },
+          "latency": {
+            "maxMs": 17.0751,
+            "p95Ms": 16.8749,
+            "allocatedBytesPerFrame": 58061
+          }
+        },
+        {
+          "vsync": false,
+          "frames": 180,
+          "seconds": 2.9997125,
+          "fps": 60.005750551094486,
+          "completedUpdates": 180,
+          "simulationHz": 60.005750551094486,
+          "costs": {
+            "renderMs": 4.752711111111111,
+            "presentMs": 0.247565,
+            "logicalMs": 0.6423405555555556,
+            "controllerDiscoveryMs": 0.0007050000000000001,
+            "discoveryCalls": 6,
+            "discoveryMaxMs": 24.1001
+          },
+          "latency": {
+            "maxMs": 17.2701,
+            "p95Ms": 17.0411,
+            "allocatedBytesPerFrame": 58011
+          }
+        }
+      ],
+      "synthetic": [],
+      "exceptions": {},
+      "focused": false,
+      "debugger": false,
+      "window": false,
+      "muted": true,
+      "partialUpdates": 0,
+      "fadeStress": true,
+      "gpuColorLookup": true,
+      "sceneReadbacks": 0,
+      "lookupDraws": 574,
+      "processBits": 64,
+      "configuration": "Release",
+      "case": "GPU / OpenGL",
+      "log": "C:\\Users\\miste\\AppData\\Local\\Temp\\xsharp-gpu-fades-release-gl.log"
+    },
+    {
+      "videoTiming": true,
+      "driver": "direct3d9",
+      "device": {
+        "Id": "pci:8086:0166:10E81462:08",
+        "Name": "Intel(R) HD Graphics 4000",
+        "Driver": "dx9",
+        "BackendIndex": 0,
+        "PerformanceRank": 1,
+        "DedicatedMemory": 33554432,
+        "Software": false,
+        "RuntimeId": 47796
+      },
+      "defaultVSync": false,
+      "results": [
+        {
+          "vsync": false,
+          "frames": 180,
+          "seconds": 2.9998061,
+          "fps": 60.00387825066427,
+          "completedUpdates": 180,
+          "simulationHz": 60.00387825066427,
+          "costs": {
+            "renderMs": 2.134238888888889,
+            "presentMs": 0.2952872222222222,
+            "logicalMs": 1.0735744444444444,
+            "controllerDiscoveryMs": 0.0011005555555555556,
+            "discoveryCalls": 6,
+            "discoveryMaxMs": 28.1953
+          },
+          "latency": {
+            "maxMs": 17.4837,
+            "p95Ms": 16.7899,
+            "allocatedBytesPerFrame": 59335
+          }
+        },
+        {
+          "vsync": true,
+          "frames": 180,
+          "seconds": 3.042194,
+          "fps": 59.16782427419159,
+          "completedUpdates": 180,
+          "simulationHz": 59.16782427419159,
+          "costs": {
+            "renderMs": 16.873337777777778,
+            "presentMs": 15.323294444444446,
+            "logicalMs": 0.8821144444444444,
+            "controllerDiscoveryMs": 0.000865,
+            "discoveryCalls": 6,
+            "discoveryMaxMs": 28.1953
+          },
+          "latency": {
+            "maxMs": 32.3469,
+            "p95Ms": 17.5722,
+            "allocatedBytesPerFrame": 54876
+          }
+        },
+        {
+          "vsync": false,
+          "frames": 180,
+          "seconds": 2.9999368,
+          "fps": 60.00126402662883,
+          "completedUpdates": 180,
+          "simulationHz": 60.00126402662883,
+          "costs": {
+            "renderMs": 2.201905555555556,
+            "presentMs": 0.2822988888888889,
+            "logicalMs": 1.1077905555555556,
+            "controllerDiscoveryMs": 0.0010388888888888889,
+            "discoveryCalls": 6,
+            "discoveryMaxMs": 28.1953
+          },
+          "latency": {
+            "maxMs": 17.194,
+            "p95Ms": 17.0753,
+            "allocatedBytesPerFrame": 54816
+          }
+        }
+      ],
+      "synthetic": [],
+      "exceptions": {},
+      "focused": false,
+      "debugger": false,
+      "window": false,
+      "muted": true,
+      "partialUpdates": 0,
+      "fadeStress": true,
+      "gpuColorLookup": null,
+      "sceneReadbacks": null,
+      "lookupDraws": null,
+      "processBits": 64,
+      "configuration": "Release",
+      "case": "D3D9 existing GPU shaders",
+      "log": "C:\\Users\\miste\\AppData\\Local\\Temp\\xsharp-gpu-fades-release-dx9.log"
+    }
+  ],
+  "regressions": {
+    "evidence": "C:\\Users\\miste\\AppData\\Local\\Temp\\XSharp-regressions\\20261210-165259-108",
+    "managed": {
+      "dotnet-AudioExtractor.Tests": {
+        "total": "60",
+        "executed": "60",
+        "passed": "60",
+        "failed": "0",
+        "error": "0",
+        "timeout": "0",
+        "aborted": "0",
+        "inconclusive": "0",
+        "passedButRunAborted": "0",
+        "notRunnable": "0",
+        "notExecuted": "0",
+        "disconnected": "0",
+        "warning": "0",
+        "completed": "0",
+        "inProgress": "0",
+        "pending": "0"
+      },
+      "dotnet-EnemyExtractor.Tests": {
+        "total": "111",
+        "executed": "111",
+        "passed": "111",
+        "failed": "0",
+        "error": "0",
+        "timeout": "0",
+        "aborted": "0",
+        "inconclusive": "0",
+        "passedButRunAborted": "0",
+        "notRunnable": "0",
+        "notExecuted": "0",
+        "disconnected": "0",
+        "warning": "0",
+        "completed": "0",
+        "inProgress": "0",
+        "pending": "0"
+      },
+      "dotnet-XSharp.Audio.Tests": {
+        "total": "120",
+        "executed": "120",
+        "passed": "120",
+        "failed": "0",
+        "error": "0",
+        "timeout": "0",
+        "aborted": "0",
+        "inconclusive": "0",
+        "passedButRunAborted": "0",
+        "notRunnable": "0",
+        "notExecuted": "0",
+        "disconnected": "0",
+        "warning": "0",
+        "completed": "0",
+        "inProgress": "0",
+        "pending": "0"
+      },
+      "dotnet-XSharp.Console.Tests": {
+        "total": "53",
+        "executed": "53",
+        "passed": "53",
+        "failed": "0",
+        "error": "0",
+        "timeout": "0",
+        "aborted": "0",
+        "inconclusive": "0",
+        "passedButRunAborted": "0",
+        "notRunnable": "0",
+        "notExecuted": "0",
+        "disconnected": "0",
+        "warning": "0",
+        "completed": "0",
+        "inProgress": "0",
+        "pending": "0"
+      },
+      "dotnet-XSharp.LevelEditing.Tests": {
+        "total": "58",
+        "executed": "58",
+        "passed": "58",
+        "failed": "0",
+        "error": "0",
+        "timeout": "0",
+        "aborted": "0",
+        "inconclusive": "0",
+        "passedButRunAborted": "0",
+        "notRunnable": "0",
+        "notExecuted": "0",
+        "disconnected": "0",
+        "warning": "0",
+        "completed": "0",
+        "inProgress": "0",
+        "pending": "0"
+      },
+      "dotnet-XSharp.Physics.Tests": {
+        "total": "50",
+        "executed": "50",
+        "passed": "50",
+        "failed": "0",
+        "error": "0",
+        "timeout": "0",
+        "aborted": "0",
+        "inconclusive": "0",
+        "passedButRunAborted": "0",
+        "notRunnable": "0",
+        "notExecuted": "0",
+        "disconnected": "0",
+        "warning": "0",
+        "completed": "0",
+        "inProgress": "0",
+        "pending": "0"
+      },
+      "dotnet-XSharp.Render.Tests": {
+        "total": "130",
+        "executed": "130",
+        "passed": "130",
+        "failed": "0",
+        "error": "0",
+        "timeout": "0",
+        "aborted": "0",
+        "inconclusive": "0",
+        "passedButRunAborted": "0",
+        "notRunnable": "0",
+        "notExecuted": "0",
+        "disconnected": "0",
+        "warning": "0",
+        "completed": "0",
+        "inProgress": "0",
+        "pending": "0"
+      },
+      "dotnet-XSharp.Scripting.Tests": {
+        "total": "31",
+        "executed": "31",
+        "passed": "31",
+        "failed": "0",
+        "error": "0",
+        "timeout": "0",
+        "aborted": "0",
+        "inconclusive": "0",
+        "passedButRunAborted": "0",
+        "notRunnable": "0",
+        "notExecuted": "0",
+        "disconnected": "0",
+        "warning": "0",
+        "completed": "0",
+        "inProgress": "0",
+        "pending": "0"
+      },
+      "dotnet-XSharp.Tests": {
+        "total": "7120",
+        "executed": "7120",
+        "passed": "7120",
+        "failed": "0",
+        "error": "0",
+        "timeout": "0",
+        "aborted": "0",
+        "inconclusive": "0",
+        "passedButRunAborted": "0",
+        "notRunnable": "0",
+        "notExecuted": "0",
+        "disconnected": "0",
+        "warning": "0",
+        "completed": "0",
+        "inProgress": "0",
+        "pending": "0"
+      }
+    },
+    "managedPassed": 7733,
+    "pythonPassed": 201,
+    "pythonSuites": {
+      "tools-corrected": 55,
+      "parity-with-roms": 82,
+      "levels": 27,
+      "bizhawk-tools": 33,
+      "coverage-inventory": 4
+    },
+    "initialToolsFailure": "One newly added PowerShell fixture omitted its process-only ExecutionPolicy Bypass. Corrected the fixture and reran all55 tool tests successfully. Production code unchanged after managed gate.",
+    "parityContinuation": "Repeated with X1/X2/X3 ROM variables restored; all82 passed without skips. Initial continuation without these variables skipped6 external-ROM cases.",
+    "iceless": "Y/VX/VY/HP/RNG across418 inputs and X through318 passed. Camera and later X remain open."
+  },
+  "builds": {
+    "SandboxReleaseX64": "passed, zero warnings/errors",
+    "SandboxDebugX64": "passed, zero warnings/errors",
+    "DemoReleaseX64": "passed, zero warnings/errors"
+  },
+  "limits": [
+    "Hidden-window automated measurements, not a manual replay inside Visual Studio.",
+    "Frame times include the 60Hz limiter; VSync render totals include present wait.",
+    "Timing is not a flaky CI assertion; structural no-readback/no-skipped-update assertions are automated.",
+    "Separate windowed SNES color-math/Giga compositor remains outside this optimization; no all-map throughput claim."
+  ]
+}

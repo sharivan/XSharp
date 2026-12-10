@@ -100,6 +100,7 @@ public sealed unsafe class SdlTexture : ITexture, IRenderTarget
             throw new InvalidOperationException("The texture is already locked.");
         if (target && !discard)
         {
+            Device.RenderTargetReadbackCount++;
             var previous = SDL_GetRenderTarget(Device.Renderer);
             try
             {
@@ -144,6 +145,7 @@ public sealed unsafe class SdlTexture : ITexture, IRenderTarget
     {
         if (!target)
             throw new InvalidOperationException("SNES scene brightness requires a render target.");
+        if (Device.SupportsColorLookup) return;
         if (brightnessHandle != IntPtr.Zero)
             return;
         brightnessPixels = new uint[checked(Width * Height)];
@@ -173,6 +175,7 @@ public sealed unsafe class SdlTexture : ITexture, IRenderTarget
         // SDL2 exposes no portable fragment-shader hook. Read the completed scene
         // into the existing target buffer and use the same five-bit calculation
         // as native equipment rendering, without changing the unfaded target.
+        Device.RenderTargetReadbackCount++;
         var previous = SDL_GetRenderTarget(Device.Renderer);
         try
         {
@@ -193,6 +196,7 @@ public sealed unsafe class SdlTexture : ITexture, IRenderTarget
         ObjectDisposedException.ThrowIf(Pixels == IntPtr.Zero, this);
         if (!target || locked || destination.Length != checked(Width * Height))
             throw new ArgumentException("Expected an unlocked render target and a complete pixel buffer.");
+        Device.RenderTargetReadbackCount++;
         var previous = SDL_GetRenderTarget(Device.Renderer);
         try
         {

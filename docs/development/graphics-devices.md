@@ -130,6 +130,12 @@ D3D11 adapter selection. Do not use that mode to claim such selection works.
 
 ## Rendering preparation
 
+Scene fades and native master brightness now use the pinned SDL GPU color-lookup
+extension, avoiding synchronous full-scene CPU readback/conversion. See
+[GPU color effects](gpu-color-effects.md) for lifecycle, native build requirements,
+pixel regression coverage and repeatable Release measurements. D3D9 retains its
+existing shader path.
+
 SDL batching is explicitly enabled because the host selects a driver explicitly.
 Text uses bounded CPU/GPU canvases prepared with the fonts, rather than allocating
 and destroying a texture for every ordinary debug string. Oversized authored text
