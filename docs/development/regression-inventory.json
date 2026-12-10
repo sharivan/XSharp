@@ -3,9 +3,9 @@
   "hashing": "SHA256 of UTF-8 text without BOM and with normalized LF line endings",
   "scope": "Discovery of named historical validation receipts and managed test files; not a completeness claim or semantic coverage proof",
   "command": "pwsh -NoProfile -File tools/Test-Regressions.ps1 -NoRestore",
-  "historicalReceiptCount": 79,
+  "historicalReceiptCount": 80,
   "managedTestProjectCount": 9,
-  "managedTestFileCount": 469,
+  "managedTestFileCount": 470,
   "records": [
     {
       "artifact": "docs/audio-extractor-validation.json",
@@ -101,6 +101,15 @@
       "sha256": "F96358CCB53F02F3A9A2F331FBC5C7A9344F02456976AEA5DF278AB8059BA14F",
       "coverageReview": "review-stale",
       "automatedCases": []
+    },
+    {
+      "artifact": "docs/development/pause-settings-sounds-validation.json",
+      "sha256": "D3E44136462204F6974086F15268A869FD8844FDBFFDC62C53653A22CF0EC838",
+      "coverageReview": "mapped-partial",
+      "automatedCases": [
+        "pause-settings-sound-routing",
+        "pause-settings-sound-production"
+      ]
     },
     {
       "artifact": "docs/development/renderer-config-validation.json",
@@ -607,7 +616,7 @@
     },
     {
       "project": "XSharp.Tests/XSharp.Tests.csproj",
-      "testFileCount": 388
+      "testFileCount": 389
     }
   ],
   "managedTestFiles": [
@@ -865,6 +874,7 @@
     "XSharp.Tests/PauseMenuPageCompositorTests.cs",
     "XSharp.Tests/PauseMenuPageFlowTests.cs",
     "XSharp.Tests/PauseMenuProfileTests.cs",
+    "XSharp.Tests/PauseSettingsSoundTests.cs",
     "XSharp.Tests/PauseSettingsTests.cs",
     "XSharp.Tests/PauseSoundTests.cs",
     "XSharp.Tests/PlayerArmFiringTests.cs",

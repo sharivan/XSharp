@@ -63,11 +63,19 @@ internal static class SdlNativePauseMenuSmoke
         engine.Player.Invincible = true;
         if(args.Contains("--settings-reset"))
         {
+            var settingCues = new List<XSharp.Engine.Sound.NativeSoundRequest>();
+            engine.NativeSoundRequested += cue => { if(cue.Source == nameof(XSharp.Engine.Entities.HUD.PauseSettingsHUD)) settingCues.Add(cue); };
+            int CachedSounds() => ((System.Collections.ICollection)typeof(BaseEngine).GetField("precachedSounds",Hidden)!.GetValue(engine)!).Count;
+            int soundsBefore = CachedSounds();
             Tick(GameKeys.START);
             for(int i=0;i<240 && engine.NativePausePhase!=NativePauseMenuPhase.Active;i++)Tick(GameKeys.NONE);
             Tick(GameKeys.RWS);
             for(int i=0;i<40;i++)Tick(GameKeys.NONE);
             Tick(GameKeys.DOWN);Tick(GameKeys.NONE);Tick(GameKeys.SHOT);Tick(GameKeys.NONE);
+            Require(settingCues.Count==2 && settingCues.All(c=>c.Game==game && c.Context=="Common" && !c.Loop && !c.Deduplicate),"Settings cues did not follow the menu profile or were repeated.");
+            Require(settingCues[0].Command==(game==OriginalGame.X1?0x2C:0x1C) && settingCues[1].Command==(game==OriginalGame.X1?0x2D:0x1D),"Wrong settings cursor/arm-raise cue.");
+            Require(engine.HasNativeSoundAssets(game),"Settings common audio was not precached.");
+            Require(soundsBefore==CachedSounds(),"Settings interaction loaded audio after precache.");
             var hud=engine.Stage.GetMenuLayout("pause.settings").Elements.OfType<XSharp.Engine.Entities.HUD.PauseSettingsHUD>().Single();
             Require(hud.Open && hud.Section==2,"Graphics settings were not open before device reset.");
             int slide=hud.Slide,selection=hud.Selection;
@@ -77,7 +85,7 @@ internal static class SdlNativePauseMenuSmoke
             Require(typeof(BaseEngine).GetField("nativeSettingsGlyphs",Hidden)!.GetValue(engine)!=null,"Device reset lost the native settings font.");
             Tick(GameKeys.NONE);
             Require(hud.Open && hud.Section==2 && hud.Slide==slide && hud.Selection==selection,"Device reset changed settings navigation.");
-            Console.WriteLine(System.Text.Json.JsonSerializer.Serialize(new{nativeSettingsReset=true,driver,game=game.ToString(),skinRetained=true,navigationRetained=true,muted=true}));
+            Console.WriteLine(System.Text.Json.JsonSerializer.Serialize(new{nativeSettingsReset=true,driver,game=game.ToString(),skinRetained=true,navigationRetained=true,muted=true,settingsSoundCues=settingCues.Select(c=>(int)c.Command).ToArray(),lateSoundPrecache=0}));
             engine.Dispose();return 0;
         }
         if(args.Contains("--crystal-hunter"))

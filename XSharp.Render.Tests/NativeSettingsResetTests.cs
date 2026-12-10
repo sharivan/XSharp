@@ -52,5 +52,8 @@ public sealed class NativeSettingsResetTests
         Assert.True(result.RootElement.GetProperty("muted").GetBoolean());
         Assert.Equal(game.ToUpperInvariant(),result.RootElement.GetProperty("game").GetString());
         Assert.Equal(driver,result.RootElement.GetProperty("driver").GetString());
+        Assert.Equal(game=="x1" ? new[]{0x2C,0x2D} : new[]{0x1C,0x1D},
+            result.RootElement.GetProperty("settingsSoundCues").EnumerateArray().Select(c=>c.GetInt32()).ToArray());
+        Assert.Equal(0,result.RootElement.GetProperty("lateSoundPrecache").GetInt32());
     }
 }

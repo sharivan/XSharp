@@ -1,5 +1,6 @@
 using System;
 using System.Linq;
+using XSharp.Engine.Content;
 using XSharp.Engine.Entities.HUD;
 using XSharp.Engine.Input;
 using XSharp.Engine.Menus;
@@ -31,6 +32,7 @@ public abstract partial class BaseEngine
     private void PrecachePauseSettings()
     {
         if (PauseMenu?.SettingsEnabled != true) return;
+        PrecacheNativeSoundContext(PauseSettingsSoundGame);
         PrecacheNativeSettingsPresentation();
         var layout = Stage.GetMenuLayout("pause.settings");
         layout.Order = 100;
@@ -78,10 +80,13 @@ public abstract partial class BaseEngine
         }
         var rows = SettingsRows(hud);
         int move = (pressed & Keys.UP) != 0 ? -1 : (pressed & Keys.DOWN) != 0 ? 1 : 0;
+        int previousSelection = hud.Selection;
         hud.Selection = (hud.Selection + move + rows.Length) % rows.Length;
+        if (hud.Selection != previousSelection) PlayPauseSettingsSound(false);
         bool accept = (pressed & (Keys.SHOT | Keys.JUMP)) != 0;
         int change = (pressed & Keys.LEFT) != 0 ? -1 : (pressed & Keys.RIGHT) != 0 || accept ? 1 : 0;
         if (change == 0) return true;
+        if (accept) PlayPauseSettingsSound(true);
         int selection = hud.Selection;
         switch (hud.Section)
         {
@@ -159,6 +164,19 @@ public abstract partial class BaseEngine
         }
         SaveConsolePreferences();
         return true;
+    }
+    private OriginalGame PauseSettingsSoundGame => PauseMenu?.SourceGame ?? CurrentGame;
+    private void PlayPauseSettingsSound(bool selection)
+    {
+        var game = PauseSettingsSoundGame;
+        // Same cursor cue as the equipment menu; confirmation is also the
+        // reviewed capsule arm-raise cue. Paused gameplay has a stationary
+        // FrameCounter, so independent menu presses must not be deduplicated.
+        byte command = game == OriginalGame.X1
+            ? (selection ? (byte)0x2D : (byte)0x2C)
+            : (selection ? (byte)0x1D : (byte)0x1C);
+        PlayNativeSound(game, command, selection ? "Pause settings selection" : "Pause settings cursor",
+            nameof(PauseSettingsHUD), deduplicate: false);
     }
     private void ToggleSettingsVariable(string name) => Console.Variables[name].Set(Console.Variables[name].Bool ? "0" : "1");
     private void AdjustSoundSetting(string name, double change, double maximum)

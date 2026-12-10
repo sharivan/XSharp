@@ -375,7 +375,7 @@
       "receipt": "docs/development/frame-presentation-validation.json",
       "receiptSha256": "4633D5C0683CA778BAE7CDE47AAD6863F7DC335EA5B53A42AC5D83C5A2CC4636",
       "testSource": "XSharp.Render.Tests/NativeSettingsResetTests.cs",
-      "testSourceSha256": "C35BC67814B42444528485E508C8DC695452DD69FB3A20100DE25711A8B2BCCB",
+      "testSourceSha256": "825F8DE890D5B522705957D6344D806A2EA974DD64198D37B79DA05748B27EB4",
       "methods": [
         "NativeSettingsKeepTheirSkinAndNavigationAcrossDeviceRecreation"
       ],
@@ -1048,6 +1048,34 @@
       "coverageReview": "mapped-partial",
       "assertionsReviewed": "Both native SDL drivers: exact byte/brightness/alpha/state composition or complete-host zero scene readbacks and no discarded logical updates.",
       "notEstablished": "All-map performance, physical refresh/display transitions and separate windowed SNES color math."
+    },
+    {
+      "id": "pause-settings-sound-routing",
+      "receipt": "docs/development/pause-settings-sounds-validation.json",
+      "receiptSha256": "D3E44136462204F6974086F15268A869FD8844FDBFFDC62C53653A22CF0EC838",
+      "testSource": "XSharp.Tests/PauseSettingsSoundTests.cs",
+      "testSourceSha256": "1C9DBEDF544BE48B18A09CC969612DF93296DE00773C29415C5C25657196CDE4",
+      "methods": [
+        "SettingsUseTheMenuProfilesCursorAndArmRaiseCues",
+        "SettingsSlideAndBindingCaptureDoNotRepeatNavigationOrSelectionSounds",
+        "CustomSettingsUseOnlyTheCurrentGamesCommonSoundBank"
+      ],
+      "coverageReview": "mapped-partial",
+      "assertionsReviewed": "Profile-specific cursor and celebration requests, slide/capture isolation, prepared common bank and no late sound cache growth in the real muted host.",
+      "notEstablished": "Live subjective listening and custom authored audio banks."
+    },
+    {
+      "id": "pause-settings-sound-production",
+      "receipt": "docs/development/pause-settings-sounds-validation.json",
+      "receiptSha256": "D3E44136462204F6974086F15268A869FD8844FDBFFDC62C53653A22CF0EC838",
+      "testSource": "XSharp.Render.Tests/NativeSettingsResetTests.cs",
+      "testSourceSha256": "825F8DE890D5B522705957D6344D806A2EA974DD64198D37B79DA05748B27EB4",
+      "methods": [
+        "NativeSettingsKeepTheirSkinAndNavigationAcrossDeviceRecreation"
+      ],
+      "coverageReview": "mapped-partial",
+      "assertionsReviewed": "Profile-specific cursor and celebration requests, slide/capture isolation, prepared common bank and no late sound cache growth in the real muted host.",
+      "notEstablished": "Live subjective listening and custom authored audio banks."
     }
   ],
   "hashing": "SHA256 of UTF-8 text without BOM and with normalized LF line endings"
