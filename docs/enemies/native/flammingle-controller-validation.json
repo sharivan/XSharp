@@ -1,0 +1,143 @@
+{
+  "date": "2026-12-10",
+  "scope": "Source-derived Flammingle body, flame, animation programs, compound combat boxes and native art",
+  "source": "flammingle-source.json",
+  "sourceSha256": "90F0B161976933A47C3769CEC21FC21B34D63A407978729ED4571C3DF8140E64",
+  "failingBefore": {
+    "test": "FlammingleWaitsForTheNative120TickCounterBeforeRequestingAnAttack",
+    "expected": "IDLE throughout the first120 active updates",
+    "actual": "ATTACKING before120 updates",
+    "log": "%TEMP%/xsharp-flammingle-before.log"
+  },
+  "focused": {
+    "initialCoreCombatPassed": 124,
+    "additionalFocusedPassed": 18,
+    "artPassed": 3,
+    "sourcePythonPassed": 3,
+    "editorPythonPassed": 11,
+    "failed": 0,
+    "skipped": 0
+  },
+  "productionHost": {
+    "status": "passed",
+    "muted": true,
+    "saveResumeFrames": 60,
+    "nativeFrames": 23,
+    "preparedSounds": true,
+    "explosionCues": 2,
+    "slotModes": [
+      "general",
+      "original"
+    ],
+    "productionCasesPassed": 2,
+    "damage": "Actual Sprite.Hurt receiver, health, OnDamaged and deferred Break path",
+    "log": "%TEMP%/xsharp-flammingle-production2.log"
+  },
+  "fullGate": {
+    "status": "passed",
+    "command": "& ./tools/Test-Regressions.ps1 -NoRestore",
+    "evidenceDirectory": "C:\\Users\\miste\\AppData\\Local\\Temp\\XSharp-regressions\\20261210-175251-409",
+    "managedProjects": [
+      {
+        "project": "dotnet-AudioExtractor.Tests",
+        "passed": 60,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "project": "dotnet-EnemyExtractor.Tests",
+        "passed": 114,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "project": "dotnet-XSharp.Audio.Tests",
+        "passed": 120,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "project": "dotnet-XSharp.Console.Tests",
+        "passed": 53,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "project": "dotnet-XSharp.LevelEditing.Tests",
+        "passed": 58,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "project": "dotnet-XSharp.Physics.Tests",
+        "passed": 50,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "project": "dotnet-XSharp.Render.Tests",
+        "passed": 132,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "project": "dotnet-XSharp.Scripting.Tests",
+        "passed": 31,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "project": "dotnet-XSharp.Tests",
+        "passed": 7145,
+        "failed": 0,
+        "skipped": 0
+      }
+    ],
+    "managedPassed": 7763,
+    "pythonSuites": [
+      {
+        "suite": "coverage-inventory",
+        "passed": 4
+      },
+      {
+        "suite": "tools",
+        "passed": 56
+      },
+      {
+        "suite": "parity",
+        "passed": 85
+      },
+      {
+        "suite": "levels",
+        "passed": 27
+      },
+      {
+        "suite": "bizhawk-tools",
+        "passed": 33
+      }
+    ],
+    "pythonPassed": 205,
+    "failed": 0,
+    "skipped": 0,
+    "iceless": "Y/VX/VY/HP/RNG across418 inputs and X through318 retained; camera and later X remain outside the contract."
+  },
+  "limits": [
+    "No new original-game movie, PPU or acoustic comparison.",
+    "Shared drop probabilities/RNG order, parent-slot reuse and full task/contact ordering remain precision work.",
+    "Secondary death effects reuse prepared generic art, not native08/sub05 art and allocation.",
+    "Body retains configurable engine offscreen retirement; projectile uses source culling."
+  ],
+  "hostBuilds": {
+    "architecture": "x64",
+    "configurations": [
+      "XSharp.LevelSandbox Debug",
+      "XSharp.LevelSandbox Release",
+      "XSharpDemo Release",
+      "XSharpLevelEditor Debug"
+    ],
+    "warnings": 0,
+    "errors": 0,
+    "normalOutputUpdated": true,
+    "editorSelfTest": "Passed197 catalog entries and editor workflows; no engine/audio/render devices initialized."
+  }
+}

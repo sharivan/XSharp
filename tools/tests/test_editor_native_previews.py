@@ -11,6 +11,8 @@ metadata=importlib.util.module_from_spec(spec)
 spec.loader.exec_module(metadata)
 
 class EditorNativePreviewTests(unittest.TestCase):
+    def test_flammingle_uses_the_body_idle_frame_instead_of_the_first_flame_image(self):
+        self.check('Flammingle.Flammingle','flammingle-art.json','Idle',3)
     def test_spiky_preview_uses_its_native_initial_frame(self):
         self.check("Spiky","spiky-art.json","Wheeling")
 
@@ -57,11 +59,11 @@ class EditorNativePreviewTests(unittest.TestCase):
         self.assertEqual([old[0],found[0],found[1]],metadata.merge_previews(old,found))
         self.assertEqual(2,old[1]['x'])
 
-    def check(self,actor,manifest,sequence):
+    def check(self,actor,manifest,sequence,index=0):
         frames=json.loads((ROOT/'XSharpLevelEditor/Assets/Entities/LegacySprites.json').read_text(encoding='utf-8-sig'))
         preview=next(r for r in frames if r['type']=='XSharp.Engine.Entities.Enemies.'+actor)
         art=json.loads((ROOT/'docs/enemies/native'/manifest).read_text(encoding='utf-8-sig'))
-        frame=art['frames'][0]
+        frame=art['frames'][index]
         expected=[frame[k] for k in ['Left','Top','Width','Height']]+frame['Origin']+['',sequence]
         actual=[preview[k] for k in ['x','y','width','height','pivotX','pivotY','origin','sequence']]
         self.assertEqual(expected,actual)

@@ -540,7 +540,7 @@
       "receipt": "docs/development/editor-native-preview-validation.json",
       "receiptSha256": "AA2F2CD940B593EBE97D01D7254E9CDF23C49AF4D131C7B55995D33FBCF508C3",
       "testSource": "tools/tests/test_editor_native_previews.py",
-      "testSourceSha256": "C8738920262907F8BAEE13F9B823142B9ACFED1D59A016C231A53250170EA1DF",
+      "testSourceSha256": "49A6A65E1430DBC809E844402F705595A224B845D34551C78A2EFBF0AD146CAB",
       "methods": [
         "test_snow_shooter_preview_uses_the_native_idle_crop_and_origin",
         "test_snowball_preview_uses_the_native_small_crop_and_origin",
@@ -669,7 +669,7 @@
       "receipt": "docs/enemies/native/tombot-controller-validation.json",
       "receiptSha256": "187FDB699F7D83A27B9E8A14C0047CC22E2C8CD22C9BDD778C2D49AC59550DC4",
       "testSource": "tools/tests/test_editor_native_previews.py",
-      "testSourceSha256": "C8738920262907F8BAEE13F9B823142B9ACFED1D59A016C231A53250170EA1DF",
+      "testSourceSha256": "49A6A65E1430DBC809E844402F705595A224B845D34551C78A2EFBF0AD146CAB",
       "methods": [
         "test_tombot_preview_uses_the_native_initial_frame_and_origin"
       ],
@@ -786,7 +786,7 @@
       "receipt": "docs/enemies/native/raybit-controller-validation.json",
       "receiptSha256": "ED3541432CDB6D9EA4E3DA5862BDC989149E4BF9FD010B2E44BCC00D288F5DBB",
       "testSource": "tools/tests/test_editor_native_previews.py",
-      "testSourceSha256": "C8738920262907F8BAEE13F9B823142B9ACFED1D59A016C231A53250170EA1DF",
+      "testSourceSha256": "49A6A65E1430DBC809E844402F705595A224B845D34551C78A2EFBF0AD146CAB",
       "methods": [
         "test_raybit_preview_uses_the_native_idle_frame"
       ],
@@ -889,7 +889,7 @@
       "receipt": "docs/enemies/native/jamminger-controller-validation.json",
       "receiptSha256": "FC3BA2FDF768F4345B75460E90AB6B2DA80182289A3632E242C68721CE40F05E",
       "testSource": "tools/tests/test_editor_native_previews.py",
-      "testSourceSha256": "C8738920262907F8BAEE13F9B823142B9ACFED1D59A016C231A53250170EA1DF",
+      "testSourceSha256": "49A6A65E1430DBC809E844402F705595A224B845D34551C78A2EFBF0AD146CAB",
       "methods": [
         "test_jamminger_preview_uses_native_first_idle_image"
       ],
@@ -998,7 +998,7 @@
       "receipt": "docs/enemies/native/spiky-controller-validation.json",
       "receiptSha256": "ECF35B69FBB4543C5F28F1678A861BA744EA42706A0773DC31C81F0D495E4004",
       "testSource": "tools/tests/test_editor_native_previews.py",
-      "testSourceSha256": "C8738920262907F8BAEE13F9B823142B9ACFED1D59A016C231A53250170EA1DF",
+      "testSourceSha256": "49A6A65E1430DBC809E844402F705595A224B845D34551C78A2EFBF0AD146CAB",
       "methods": [
         "test_spiky_preview_uses_its_native_initial_frame"
       ],
@@ -1076,6 +1076,110 @@
       "coverageReview": "mapped-partial",
       "assertionsReviewed": "Profile-specific cursor and celebration requests, slide/capture isolation, prepared common bank and no late sound cache growth in the real muted host.",
       "notEstablished": "Live subjective listening and custom authored audio banks."
+    },
+    {
+      "id": "x1-flammingle-control",
+      "receipt": "docs/enemies/native/flammingle-controller-validation.json",
+      "receiptSha256": "FCEB054C5963F0E541EF9E7E437F20DCF2FCC4F62FD9E22C506BE8A819BC97F2",
+      "testSource": "XSharp.Tests/X1FlammingleControlTests.cs",
+      "testSourceSha256": "03600D661BB2AD8F92C4B661128E27B994F4CF35CD5C6988164AC070571840C9",
+      "methods": [
+        "SourceWaitMarkerAndEmissionHaveTheNativeOrder",
+        "PlayerBehindTheBodyDoesNotCauseTheUnreachableAutomaticTurn",
+        "ChildFeedbackPlaysBothReactionProgramsWithoutEmitting",
+        "FlameUsesTheFacingRestrictionAndTheOriginalFixedVelocity",
+        "ParentDistanceRetiresAt288AndTheNextUpdatePerformsCleanup",
+        "DeathPairUsesTwoDrawsAndReusesTheSameHorizontalOffset"
+      ],
+      "coverageReview": "mapped-partial",
+      "assertionsReviewed": "Static-source clocks, animation markers, restricted integer aim, fractions, retirement and death RNG draws",
+      "notEstablished": "Original-game movie/PPU/acoustic parity, exact global drop/task/contact ordering and full native effect-slot occupancy"
+    },
+    {
+      "id": "x1-flammingle-core",
+      "receipt": "docs/enemies/native/flammingle-controller-validation.json",
+      "receiptSha256": "FCEB054C5963F0E541EF9E7E437F20DCF2FCC4F62FD9E22C506BE8A819BC97F2",
+      "testSource": "XSharp.Tests/FlammingleNativeTests.cs",
+      "testSourceSha256": "A05F19466D7655E69BD06576B4CD8F73FB94C05DB4807E355B7DAEC0D80735EE",
+      "methods": [
+        "FlammingleWaitsForTheNative120TickCounterBeforeRequestingAnAttack",
+        "FlammingleHeadAndBaseDoNotTurnTheirEmptyBroadBoundIntoAWeaponReceiver",
+        "FlammingleRespawnRestoresTheNativeIdleScriptRatherThanTheLastAttackPose",
+        "FlammingleEmissionRetainsNativeSlotFractionsWithoutConsumingRng"
+      ],
+      "coverageReview": "mapped-partial",
+      "assertionsReviewed": "Engine wait, moving component combat geometry, respawn and full/recycled projectile pool",
+      "notEstablished": "Original-game movie/PPU/acoustic parity, exact global drop/task/contact ordering and full native effect-slot occupancy"
+    },
+    {
+      "id": "x1-flammingle-production",
+      "receipt": "docs/enemies/native/flammingle-controller-validation.json",
+      "receiptSha256": "FCEB054C5963F0E541EF9E7E437F20DCF2FCC4F62FD9E22C506BE8A819BC97F2",
+      "testSource": "XSharp.Render.Tests/FlammingleProductionTests.cs",
+      "testSourceSha256": "402903FB14084D568CCE9A3A6CCF786EC106E202ED0BBDA75F0F21ADCDECB1AA",
+      "methods": [
+        "FlammingleEmitsKillableFlamesAndResumesTheNativeAttackAndProjectileState"
+      ],
+      "coverageReview": "mapped-partial",
+      "assertionsReviewed": "Complete muted host, both slot modes, real damage dispatcher, exact60-frame save/resume state sequence and no late audio cache growth",
+      "notEstablished": "Original-game movie/PPU/acoustic parity, exact global drop/task/contact ordering and full native effect-slot occupancy"
+    },
+    {
+      "id": "x1-flammingle-art",
+      "receipt": "docs/enemies/native/flammingle-controller-validation.json",
+      "receiptSha256": "FCEB054C5963F0E541EF9E7E437F20DCF2FCC4F62FD9E22C506BE8A819BC97F2",
+      "testSource": "EnemyExtractor.Tests/FlammingleArtTests.cs",
+      "testSourceSha256": "7DC0D0443F73304F0F827FF8CD043B5C600BEA15D320E5AE8A1D2CCE0DF756E2",
+      "methods": [
+        "All23NativeFramesAndFourScriptsExportDeterministically",
+        "RegenerationMatchesTheCheckedInRuntimeAtlasFramesAndMetadata",
+        "AnUnsupportedRevisionIsRejectedBeforeWritingArt"
+      ],
+      "coverageReview": "mapped-partial",
+      "assertionsReviewed": "Pinned-ROM deterministic atlas and metadata, retained files and missing-tile checks",
+      "notEstablished": "Original-game movie/PPU/acoustic parity, exact global drop/task/contact ordering and full native effect-slot occupancy"
+    },
+    {
+      "id": "x1-flammingle-source",
+      "receipt": "docs/enemies/native/flammingle-controller-validation.json",
+      "receiptSha256": "FCEB054C5963F0E541EF9E7E437F20DCF2FCC4F62FD9E22C506BE8A819BC97F2",
+      "testSource": "tools/parity/test_x1_flammingle_source.py",
+      "testSourceSha256": "3D789EC484D77F00B831BA132288D3BDA9933C855A720579819DBBC5AC07C3EC",
+      "methods": [
+        "test_unsupported_revision_is_rejected",
+        "test_retained_data_matches_runtime_tables",
+        "test_rom_regenerates_the_exact_receipt"
+      ],
+      "coverageReview": "mapped-partial",
+      "assertionsReviewed": "Pinned-ROM byte receipts and generated runtime tables",
+      "notEstablished": "Original-game movie/PPU/acoustic parity, exact global drop/task/contact ordering and full native effect-slot occupancy"
+    },
+    {
+      "id": "x1-flammingle-editor",
+      "receipt": "docs/enemies/native/flammingle-controller-validation.json",
+      "receiptSha256": "FCEB054C5963F0E541EF9E7E437F20DCF2FCC4F62FD9E22C506BE8A819BC97F2",
+      "testSource": "tools/tests/test_editor_native_previews.py",
+      "testSourceSha256": "49A6A65E1430DBC809E844402F705595A224B845D34551C78A2EFBF0AD146CAB",
+      "methods": [
+        "test_flammingle_uses_the_body_idle_frame_instead_of_the_first_flame_image"
+      ],
+      "coverageReview": "mapped-partial",
+      "assertionsReviewed": "Native first idle rectangle and pivot, excluding the first flame image",
+      "notEstablished": "Original-game movie/PPU/acoustic parity, exact global drop/task/contact ordering and full native effect-slot occupancy"
+    },
+    {
+      "id": "compound-hitbox-components",
+      "receipt": "docs/enemies/native/flammingle-controller-validation.json",
+      "receiptSha256": "FCEB054C5963F0E541EF9E7E437F20DCF2FCC4F62FD9E22C506BE8A819BC97F2",
+      "testSource": "XSharp.Tests/CompoundHitboxTests.cs",
+      "testSourceSha256": "2AA9C268FAB75758C649FFAFCC856346DB381EE2DA7D6431C44AED1E3F80898E",
+      "methods": [
+        "CompoundContactChecksEveryComponentPairRatherThanOverlappingBroadBounds",
+        "SinglePartContactRetainsExistingFlooredOriginAndEdgeRules"
+      ],
+      "coverageReview": "mapped-partial",
+      "assertionsReviewed": "Component-pair narrow phase, union broad bounds and retained default one-box origin/edge rules",
+      "notEstablished": "Original-game movie/PPU/acoustic parity, exact global drop/task/contact ordering and full native effect-slot occupancy"
     }
   ],
   "hashing": "SHA256 of UTF-8 text without BOM and with normalized LF line endings"

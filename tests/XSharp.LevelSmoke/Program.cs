@@ -42,6 +42,7 @@ internal static class Program
                 PrepareIgloo = args.Contains("--igloo"),
                 PrepareRayBit = args.Contains("--raybit"),
                 PrepareJamminger = args.Contains("--jamminger"),
+                PrepareFlammingle = args.Contains("--flammingle"),
                 PrepareSpiky = args.Contains("--spiky"),
                 PrepareSnowball = args.Contains("--snowball"),
                 PrepareSnowShooter = args.Contains("--snow-shooter"),
@@ -198,6 +199,7 @@ internal static class Program
                 throw new InvalidOperationException("The player did not survive normal level startup.");
             if (args.Contains("--raybit")) return RayBitSmoke.Run(engine);
             if (args.Contains("--jamminger")) return JammingerSmoke.Run(engine);
+            if (args.Contains("--flammingle")) return FlammingleSmoke.Run(engine);
             if (args.Contains("--spiky")) return SpikySmoke.Run(engine);
             if (args.Contains("--igloo")) return IglooSmoke.Run(engine);
             if (args.Contains("--snowball")) return SnowballSmoke.Run(engine);
@@ -1602,6 +1604,7 @@ internal static class Program
         }
         public bool PrepareRayBit { get; init; }
         public bool PrepareJamminger { get; init; }
+        public bool PrepareFlammingle { get; init; }
         public bool PrepareSpiky { get; init; }
         public bool PrepareIgloo { get; init; }
         public bool PrepareSnowball { get; init; }
@@ -1692,6 +1695,7 @@ internal static class Program
                 engine.PrecacheEntityAssets<XSharp.Enemies.X1.Flamer>();
             if (PrepareRayBit)engine.PrecacheEntityAssets<XSharp.Engine.Entities.Enemies.RayBit.RayBit>();
             if (PrepareJamminger)engine.PrecacheEntityAssets<XSharp.Engine.Entities.Enemies.Jamminger>();
+            if (PrepareFlammingle)engine.PrecacheEntityAssets<XSharp.Engine.Entities.Enemies.Flammingle.Flammingle>();
             if (PrepareSpiky)
             {
                 engine.PrecacheEntityAssets<XSharp.Engine.Entities.Enemies.Spiky>();

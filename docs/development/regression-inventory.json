@@ -3,9 +3,9 @@
   "hashing": "SHA256 of UTF-8 text without BOM and with normalized LF line endings",
   "scope": "Discovery of named historical validation receipts and managed test files; not a completeness claim or semantic coverage proof",
   "command": "pwsh -NoProfile -File tools/Test-Regressions.ps1 -NoRestore",
-  "historicalReceiptCount": 80,
+  "historicalReceiptCount": 81,
   "managedTestProjectCount": 9,
-  "managedTestFileCount": 470,
+  "managedTestFileCount": 475,
   "records": [
     {
       "artifact": "docs/audio-extractor-validation.json",
@@ -172,6 +172,20 @@
       "sha256": "21103D1DE6A342E599944D35E4549D6C35ADEF83D88DE659BB0A67FBED59315A",
       "coverageReview": "pending",
       "automatedCases": []
+    },
+    {
+      "artifact": "docs/enemies/native/flammingle-controller-validation.json",
+      "sha256": "FCEB054C5963F0E541EF9E7E437F20DCF2FCC4F62FD9E22C506BE8A819BC97F2",
+      "coverageReview": "mapped-partial",
+      "automatedCases": [
+        "x1-flammingle-control",
+        "x1-flammingle-core",
+        "x1-flammingle-production",
+        "x1-flammingle-art",
+        "x1-flammingle-source",
+        "x1-flammingle-editor",
+        "compound-hitbox-components"
+      ]
     },
     {
       "artifact": "docs/enemies/native/garakuta-robot-validation.md",
@@ -588,7 +602,7 @@
     },
     {
       "project": "EnemyExtractor.Tests/EnemyExtractor.Tests.csproj",
-      "testFileCount": 17
+      "testFileCount": 18
     },
     {
       "project": "XSharp.Audio.Tests/XSharp.Audio.Tests.csproj",
@@ -608,7 +622,7 @@
     },
     {
       "project": "XSharp.Render.Tests/XSharp.Render.Tests.csproj",
-      "testFileCount": 21
+      "testFileCount": 22
     },
     {
       "project": "XSharp.Scripting.Tests/XSharp.Scripting.Tests.csproj",
@@ -616,7 +630,7 @@
     },
     {
       "project": "XSharp.Tests/XSharp.Tests.csproj",
-      "testFileCount": 389
+      "testFileCount": 392
     }
   ],
   "managedTestFiles": [
@@ -629,6 +643,7 @@
     "AudioExtractor.Tests/SnesAudioStateTests.cs",
     "EnemyExtractor.Tests/CapsuleWaitArtTests.cs",
     "EnemyExtractor.Tests/ExtractionTests.cs",
+    "EnemyExtractor.Tests/FlammingleArtTests.cs",
     "EnemyExtractor.Tests/JammingerArtTests.cs",
     "EnemyExtractor.Tests/NativeControllerTranspilerTests.cs",
     "EnemyExtractor.Tests/NativeSoundInspectorTests.cs",
@@ -681,6 +696,7 @@
     "XSharp.Render.Tests/Dx9ResourceLifetimeTests.cs",
     "XSharp.Render.Tests/Dx9SpriteImageTests.cs",
     "XSharp.Render.Tests/Dx9WindowLoopTests.cs",
+    "XSharp.Render.Tests/FlammingleProductionTests.cs",
     "XSharp.Render.Tests/FontCacheTests.cs",
     "XSharp.Render.Tests/GpuFadeTests.cs",
     "XSharp.Render.Tests/GraphicsConfigurationTests.cs",
@@ -768,6 +784,7 @@
     "XSharp.Tests/CommonEnemyBrainTests.cs",
     "XSharp.Tests/CommonEnemyIntegrationTests.cs",
     "XSharp.Tests/CommonEnemyInventoryTests.cs",
+    "XSharp.Tests/CompoundHitboxTests.cs",
     "XSharp.Tests/CompressorIntegrationTests.cs",
     "XSharp.Tests/CompressorMotionTests.cs",
     "XSharp.Tests/CompressorSourceTests.cs",
@@ -807,6 +824,7 @@
     "XSharp.Tests/FlamePillarControlTests.cs",
     "XSharp.Tests/FlamerSourceTests.cs",
     "XSharp.Tests/FlamerTests.cs",
+    "XSharp.Tests/FlammingleNativeTests.cs",
     "XSharp.Tests/GameManagerTests.cs",
     "XSharp.Tests/GamepadSettingsTests.cs",
     "XSharp.Tests/GarakutaRobotMotionTests.cs",
@@ -989,6 +1007,7 @@
     "XSharp.Tests/X1CapsuleWorldTests.cs",
     "XSharp.Tests/X1EnemyCombatTests.cs",
     "XSharp.Tests/X1EnemyTerrainTests.cs",
+    "XSharp.Tests/X1FlammingleControlTests.cs",
     "XSharp.Tests/X1HeartTankTimingTests.cs",
     "XSharp.Tests/X1IcelessLadderTests.cs",
     "XSharp.Tests/X1IglooSpawnerControlTests.cs",

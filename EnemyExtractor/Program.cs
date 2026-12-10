@@ -17,6 +17,7 @@ bool x1TombotArt = false;
 bool x1RayBitArt = false;
 bool x1JammingerArt = false;
 bool x1SpikyArt = false;
+bool x1FlammingleArt = false;
 bool x3CapsuleArt = false;
 bool x1CapsuleArt = false;
 bool x2CapsuleArt = false;
@@ -38,6 +39,9 @@ try
         {
             case "--x1-spiky-art":
                 x1SpikyArt = true;
+                break;
+            case "--x1-flammingle-art":
+                x1FlammingleArt = true;
                 break;
             case "--x1-jamminger-art":
                 x1JammingerArt = true;
@@ -135,6 +139,14 @@ try
             default:
                 throw new ArgumentException($"Unknown option {args[index]}.");
         }
+    }
+    if (x1FlammingleArt)
+    {
+        if (roms.Count != 1 || output == null || args.Length != 5)
+            throw new ArgumentException("Flammingle art requires --x1-flammingle-art, one --rom and --output directory.");
+        X1FlammingleArtExporter.Export(RomImage.Load(roms[0]),output);
+        Console.WriteLine("Extracted native Flammingle body/flame OAM, palette and four animation selectors.");
+        return 0;
     }
     if (x1SpikyArt)
     {
@@ -376,6 +388,7 @@ static void Help() => Console.WriteLine("""
       The default enemy pool retains IDs 01..6A. Equal IDs across pools do not identify the same actor.
     EnemyExtractor --rom <X1-USA.sfc> --x1-spiky-art --output <directory>
       Export the28 Spiky frames used by its seven original animation selectors.
+    EnemyExtractor --rom <X1-USA.sfc> --x1-flammingle-art --output <directory>
     EnemyExtractor --rom <X1-USA.sfc> --x1-jamminger-art --output <directory>
       Export the ten Jamminger frames and both original animation selectors.
     EnemyExtractor --rom <X1-USA.sfc> --x1-raybit-art --output <directory>

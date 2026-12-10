@@ -7,6 +7,9 @@
     <Nullable>enable</Nullable>
   </PropertyGroup>
   <ItemGroup>
+    <None Include="../XSharp/Assets/Sprites/Enemies/X1/Flammingle.png" Link="Fixtures/Flammingle/Flammingle.png" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../XSharpShared/Engine/Enemies/X1/X1FlammingleArtData.g.cs" Link="Fixtures/Flammingle/X1FlammingleArtData.g.cs" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../docs/enemies/native/flammingle-art.json" Link="Fixtures/Flammingle/Flammingle.art.json" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../XSharp/Assets/Sprites/Enemies/X1/Jamminger.png" Link="Fixtures/Jamminger/Jamminger.png" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../XSharpShared/Engine/Enemies/X1/X1JammingerArtData.g.cs" Link="Fixtures/Jamminger/X1JammingerArtData.g.cs" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../docs/enemies/native/jamminger-art.json" Link="Fixtures/Jamminger/Jamminger.art.json" CopyToOutputDirectory="PreserveNewest" />

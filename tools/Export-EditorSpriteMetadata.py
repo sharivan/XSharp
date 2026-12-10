@@ -60,6 +60,7 @@ for base in ("XSharp", "XSharp.Enemies.X1", "XSharp.Enemies.X2", "XSharp.Bosses.
 # audited initial selectors from the same OAM/script receipt as the runtime art.
 from editor_sprite_metadata import native_preview, merge_previews
 for actor, manifest, image, selector, sequence in (
+    ("Flammingle/Flammingle.cs", "flammingle-art.json", "Flammingle.png", 1, "Idle"),
     ("Spiky.cs", "spiky-art.json", "Spiky.png", 0, "Wheeling"),
     ("Jamminger.cs", "jamminger-art.json", "Jamminger.png", 0, "Idle"),
     ("RayBit/RayBit.cs", "raybit-art.json", "RayBit.png", 5, "Idle"),

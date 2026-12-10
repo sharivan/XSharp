@@ -232,6 +232,25 @@ public abstract partial class Entity : IIndexedNamedFactoryItem
         }
     }
 
+    /// <summary>World-space components of the hitbox. Hitbox remains their broad
+    /// bound for spatial queries; ordinary entities retain one unchanged box.</summary>
+    public virtual int HitboxPartCount => 1;
+    public virtual Box GetHitboxPart(int index)
+        => index==0 ? Hitbox : throw new ArgumentOutOfRangeException(nameof(index));
+    public bool IntersectsHitbox(Box box)
+    {
+        box=box.RoundOriginToFloor();
+        for(int i=0;i<HitboxPartCount;i++)
+            if(GetHitboxPart(i).RoundOriginToFloor().IsOverlaping(box))return true;
+        return false;
+    }
+    public bool IntersectsHitboxes(Entity other)
+    {
+        for(int i=0;i<other.HitboxPartCount;i++)
+            if(IntersectsHitbox(other.GetHitboxPart(i)))return true;
+        return false;
+    }
+
     public bool Alive
     {
         get;
@@ -863,10 +882,12 @@ public abstract partial class Entity : IIndexedNamedFactoryItem
         if (TouchingKind == TouchingKind.VECTOR)
         {
             Vector v = entity.GetVector(TouchingVectorKind).RoundToFloor();
-            return Hitbox.RoundOriginToFloor().Contains(v);
+            for(int i=0;i<HitboxPartCount;i++)
+                if(GetHitboxPart(i).RoundOriginToFloor().Contains(v))return true;
+            return false;
         }
 
-        return Hitbox.RoundOriginToFloor().IsOverlaping(entity.Hitbox.RoundOriginToFloor());
+        return IntersectsHitboxes(entity);
     }
 
     internal void DoFrame()

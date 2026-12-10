@@ -147,7 +147,8 @@
       "Actor": "XSharp.Engine.Entities.Enemies.Flammingle.Flammingle, XSharp",
       "EventId": 4,
       "Status": "existing implementation retained",
-      "Implementation": "legacy core content"
+      "Implementation": "legacy core content",
+      "ControllerReview": "X1 USA body81:C02A/projectile81:AB24 adapted with120-tick wait, native programs/aim, killable flame, parent feedback and separate base/head combat regions; see native/flammingle-controller.md. Functional port, precision gaps retained explicitly."
     },
     {
       "Game": "X1",

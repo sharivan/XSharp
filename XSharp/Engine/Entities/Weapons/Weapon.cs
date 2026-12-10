@@ -267,7 +267,7 @@ public abstract class Weapon : Sprite,IWeaponAttackIdentity
     public virtual bool CanHit(Enemy enemy)
     {
         return Damage > 0 &&
-        Hitbox.RoundOriginToFloor().IsOverlaping(enemy.Hitbox.RoundOriginToFloor());
+        enemy.IntersectsHitboxes(this);
     }
 
     public void Hit(Enemy enemy)

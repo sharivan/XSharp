@@ -1,4 +1,5 @@
-﻿using XSharp.Engine.Graphics;
+using XSharp.Engine.Graphics;
+using XSharp.Gameplay.X1;
 using XSharp.Graphics;
 using XSharp.Math.Fixed;
 using XSharp.Math.Fixed.Geometry;
@@ -8,7 +9,9 @@ namespace XSharp.Engine.Entities.Enemies.Flammingle;
 public enum FlammingleState
 {
     IDLE = 0,
-    ATTACKING = 1
+    ATTACKING = 1,
+    TURNING = 2,
+    REACTING = 3
 }
 
 public class Flammingle : Enemy, IFSMEntity<FlammingleState>
@@ -36,188 +39,138 @@ public class Flammingle : Enemy, IFSMEntity<FlammingleState>
 
     public const int HEALTH = 8;
     public static readonly FixedSingle CONTACT_DAMAGE = 3;
-    public static readonly Box HITBOX = ((1, 14), (-5, -22), (5, 22));
-    public static readonly Box IDLE_HITBOX = ((1, 0), (-5, -36), (5, 36));
-
+    public static readonly Box HITBOX = ((1,14),(-5,-22),(5,22));
+    public static readonly Box IDLE_HITBOX = ((0,0),(-6,-36),(6,36));
     public static readonly FixedSingle ATTACK_DISTANCE_X = 104;
-    public const int ATTACKING_FRAMES = 80;
-    public const int FRAME_TO_SHOOT = 38;
-
-    public static readonly FixedSingle SHOT_OFFSET_X = 16;
-    public static readonly FixedSingle SHOT_OFFSET_Y = 16;
-    public static readonly FixedSingle SHOT_SPEED = 2;
-    public static readonly Box SHOT_HITBOX = ((0, 0), (-8, -8), (8, 8));
+    public const int ATTACKING_FRAMES = 80, FRAME_TO_SHOOT = 38; // Legacy API; native script owns timing.
+    public static readonly FixedSingle SHOT_OFFSET_X = 16, SHOT_OFFSET_Y = 16, SHOT_SPEED = 2;
+    public static readonly Box SHOT_HITBOX = ((0,0),(-8,-8),(8,8));
     public const int SHOT_DAMAGE = 2;
     #endregion
 
-    #region Precache
     [Precache]
     new internal static void Precache()
     {
-        var palette = Engine.PrecachePalette("flamminglePalette", PALETTE);
-        var spriteSheet = Engine.CreateSpriteSheet("Flammingle", true, true);
-
-        spriteSheet.CurrentTexture = Engine.CreateImageTextureFromEmbeddedResource("Sprites.Enemies.X1.Flammingle.png");
-        spriteSheet.CurrentPalette = palette;
-
-        var sequence = spriteSheet.AddFrameSquence("Idle");
-        sequence.OriginOffset = -HITBOX.Origin - HITBOX.Mins;
-        sequence.Hitbox = HITBOX;
-        sequence.AddFrame(8, 30, 6, 1, 27, 74, 32, true);
-        sequence.AddFrame(8, 30, 56, 1, 27, 74, 2);
-        sequence.AddFrame(8, 30, 106, 1, 27, 74, 4);
-        sequence.AddFrame(8, 30, 56, 1, 27, 74, 2);
-        sequence.AddFrame(8, 30, 6, 1, 27, 74, 4);
-        sequence.AddFrame(8, 30, 56, 1, 27, 74, 2);
-        sequence.AddFrame(8, 30, 106, 1, 27, 74, 4);
-        sequence.AddFrame(8, 30, 56, 1, 27, 74, 2);
-        sequence.AddFrame(8, 30, 6, 1, 27, 74, 16);
-        sequence.AddFrame(8, 25, 156, 3, 27, 69, 4);
-        sequence.AddFrame(8, 21, 206, 5, 27, 65, 32);
-        sequence.AddFrame(8, 25, 156, 3, 27, 69, 4);
-        sequence.AddFrame(8, 30, 6, 1, 27, 74, 34);
-        sequence.AddFrame(8, 30, 56, 163, 27, 74, 1);
-        sequence.AddFrame(8, 30, 6, 163, 27, 74, 1);
-        sequence.AddFrame(8, 30, 306, 1, 27, 74, 32);
-        sequence.AddFrame(8, 30, 6, 163, 27, 74, 1);
-        sequence.AddFrame(8, 30, 56, 163, 27, 74, 1);
-        sequence.AddFrame(8, 30, 6, 1, 27, 74, 32);
-        sequence.AddFrame(8, 30, 56, 163, 27, 74, 1);
-        sequence.AddFrame(8, 30, 6, 163, 27, 74, 1);
-        sequence.AddFrame(8, 30, 306, 1, 27, 74, 32);
-        sequence.AddFrame(8, 30, 6, 163, 27, 74, 1);
-        sequence.AddFrame(8, 30, 56, 163, 27, 74, 1);
-
-        sequence = spriteSheet.AddFrameSquence("Attacking");
-        sequence.OriginOffset = -HITBOX.Origin - HITBOX.Mins;
-        sequence.Hitbox = HITBOX;
-        sequence.AddFrame(8, 31, 256, 0, 27, 75, 32);
-        sequence.AddFrame(8, 30, 6, 1, 27, 74, 4);
-        sequence.AddFrame(19, 14, 2, 89, 37, 58, 4); // at second frame (38 frames in total) the shot is spawned
-        sequence.AddFrame(24, 7, 50, 92, 39, 51, 4);
-        sequence.AddFrame(17, 6, 104, 93, 32, 50, 4);
-        sequence.AddFrame(11, -1, 157, 96, 26, 43, 4);
-        sequence.AddFrame(10, -1, 201, 96, 37, 43, 4);
-        sequence.AddFrame(8, 2, 250, 95, 39, 46, 4);
-        sequence.AddFrame(8, 16, 303, 88, 34, 60, 4);
-        sequence.AddFrame(8, 22, 356, 85, 27, 66, 4);
-        sequence.AddFrame(8, 22, 113, 171, 27, 66, 1);
-        sequence.AddFrame(8, 22, 356, 85, 27, 66, 1);
-        sequence.AddFrame(8, 22, 160, 171, 27, 66, 1);
-        sequence.AddFrame(8, 22, 356, 85, 27, 66, 1);
-        sequence.AddFrame(8, 22, 113, 171, 27, 66, 1);
-        sequence.AddFrame(8, 22, 356, 85, 27, 66, 1);
-        sequence.AddFrame(8, 22, 160, 171, 27, 66, 1);
-        sequence.AddFrame(8, 22, 356, 85, 27, 66, 1);
-        sequence.AddFrame(8, 27, 406, 82, 27, 71, 4); // total of 80 frames
-
-        sequence = spriteSheet.AddFrameSquence("Shot");
-        sequence.OriginOffset = -SHOT_HITBOX.Origin - SHOT_HITBOX.Mins;
-        sequence.Hitbox = SHOT_HITBOX;
-        sequence.AddFrame(-1, -1, 362, 30, 15, 15, 1, true);
-        sequence.AddFrame(-1, -1, 412, 30, 15, 15, 1);
-
-        spriteSheet.ReleaseCurrentTexture();
+        var palette=Engine.PrecachePalette("flamminglePalette",PALETTE);
+        var sheet=Engine.CreateSpriteSheet("Flammingle",true,true);
+        sheet.CurrentTexture=Engine.CreateImageTextureFromEmbeddedResource("Sprites.Enemies.X1.Flammingle.png");
+        sheet.CurrentPalette=palette;
+        foreach(string name in new[]{"Idle","Attacking","Turning","Reaction","Shot"})
+        {
+            var sequence=sheet.AddFrameSquence(name);sequence.Hitbox=name=="Shot"?SHOT_HITBOX:IDLE_HITBOX;
+            foreach(var frame in X1FlammingleArtData.Frames)
+                sequence.AddFrame(frame.OriginX,frame.OriginY,frame.Left,frame.Top,frame.Width,frame.Height);
+        }
+        Engine.PrecacheEntityAssets<FlammingleShot>();Engine.PrecacheEntityAssets<SnesObjectPoolController>();
+        sheet.ReleaseCurrentTexture();
     }
-    #endregion
-
-    private bool shooting;
-
+    private long initializedFrame;
+    private bool deferFatalBreak,finishingDestruction;
+    public X1FlammingleControl OriginalControl { get; }=new();
     public FlammingleState State
     {
-        get => GetState<FlammingleState>();
-        set => SetState(value);
+        get=>GetState<FlammingleState>();
+        set
+        {
+            if(value==FlammingleState.ATTACKING)OriginalControl.StartAttack();
+            else if(value==FlammingleState.TURNING)OriginalControl.StartTurning();
+            SetState(value);
+        }
     }
-
-    public Flammingle()
-    {
-    }
-
+    protected override bool UseX1StandardBusterDamage=>true;
     protected override void OnCreate()
     {
-        base.OnCreate();
-
-        DefaultDirection = Direction.LEFT;
-        SpawnFacedToPlayer = false;
-
-        PaletteName = "flamminglePalette";
-        SpriteSheetName = "Flammingle";
-
-        SetAnimationNames("Idle", "Attacking");
-
-        SetupStateArray<FlammingleState>();
-        RegisterState(FlammingleState.IDLE, OnIdle, "Idle");
-        RegisterState(FlammingleState.ATTACKING, OnStartAttacking, OnAttacking, null, "Attacking");
+        base.OnCreate();DefaultDirection=Direction.LEFT;SpawnFacedToPlayer=false;
+        PaletteName="flamminglePalette";SpriteSheetName="Flammingle";
+        SetAnimationNames("Idle","Attacking","Turning","Reaction");SetupStateArray<FlammingleState>();
+        RegisterState(FlammingleState.IDLE,OnOriginalThink,"Idle");
+        RegisterState(FlammingleState.ATTACKING,OnOriginalThink,"Attacking");
+        RegisterState(FlammingleState.TURNING,OnOriginalThink,"Turning");
+        RegisterState(FlammingleState.REACTING,OnOriginalThink,"Reaction");
     }
-
-    private void OnIdle(EntityState state, long frameCounter)
-    {
-        var player = Engine.Player;
-        if (frameCounter >= 4
-            && player != null
-            && GetHorizontalDirection(player) == Direction
-            && (player.Origin.X - Origin.X).Abs <= ATTACK_DISTANCE_X
-            && Hitbox.VerticallInterval.IsOverlaping(player.CollisionBox.VerticallInterval))
-            State = FlammingleState.ATTACKING;
-    }
-
-    private void OnStartAttacking(EntityState state, EntityState lastState)
-    {
-        shooting = false;
-    }
-
-    private void OnAttacking(EntityState state, long frameCounter)
-    {
-        if (frameCounter >= ATTACKING_FRAMES)
-            State = FlammingleState.IDLE;
-        else if (frameCounter == FRAME_TO_SHOOT)
-            Shoot();
-    }
-
-    private EntityReference<FlammingleShot> Shoot()
-    {
-        shooting = true;
-
-        var player = Engine.Player;
-        if (player != null)
-        {
-            var delta = Engine.Player.Origin - Origin;
-            FlammingleShot shot = Engine.Entities.Create<FlammingleShot>(new
-            {
-                Origin = Origin + (SHOT_OFFSET_X * Direction.GetHorizontalSignal(), -SHOT_OFFSET_Y),
-                Velocity = SHOT_SPEED * delta.Versor()
-            });
-
-            shot.Spawn();
-            return shot;
-        }
-
-        return null;
-    }
-
-    protected override Box GetHitbox()
-    {
-        return State == FlammingleState.IDLE || State == FlammingleState.ATTACKING && !shooting ? IDLE_HITBOX : HITBOX;
-    }
-
     protected override void OnSpawn()
     {
-        base.OnSpawn();
-
-        Health = HEALTH;
-        ContactDamage = CONTACT_DAMAGE;
-
-        NothingDropOdd = 9000; // 90%
-        SmallHealthDropOdd = 300; // 3%
-        BigHealthDropOdd = 100; // 1%
-        SmallAmmoDropOdd = 400; // 4%
-        BigAmmoDropOdd = 175; // 1.75%
-        LifeUpDropOdd = 25; // 0.25%
-
-        shooting = false;
-
-        State = FlammingleState.IDLE;
+        base.OnSpawn();Health=HEALTH;ContactDamage=CONTACT_DAMAGE;
+        CheckCollisionWithWorld=CheckCollisionWithSolidSprites=CheckTouchingEntities=false;Animating=false;
+        deferFatalBreak=finishingDestruction=false;SetState(FlammingleState.IDLE);
+        NothingDropOdd=9000;SmallHealthDropOdd=300;BigHealthDropOdd=100;SmallAmmoDropOdd=400;BigAmmoDropOdd=175;LifeUpDropOdd=25;
     }
-
-    protected override bool UseX1StandardBusterDamage => true;
+    protected override void OnPostSpawn()
+    {
+        base.OnPostSpawn();initializedFrame=Engine.FrameCounter;OriginalControl.Initialize(Origin);
+        OriginalControl.UpdateViewport(Engine.Camera.Left.Floor(),Engine.Camera.Top.Floor(),Engine.Camera.Width.Floor(),Engine.Camera.Height.Floor());Sync();
+    }
+    private void OnOriginalThink(EntityState state,long frameCounter)
+    {
+        if(Engine.FrameCounter!=initializedFrame)
+            OriginalControl.Advance(Engine.Player?.Hitbox.RoundOriginToFloor()??Box.EMPTY_BOX,Emit);
+        OriginalControl.UpdateViewport(Engine.Camera.Left.Floor(),Engine.Camera.Top.Floor(),Engine.Camera.Width.Floor(),Engine.Camera.Height.Floor());Sync();
+        if(!OriginalControl.Alive)
+        {
+            if(OriginalControl.Destruction) { finishingDestruction=true;Break(); }
+            return;
+        }
+        if(Visible && Health>0 && Engine.Player is {Alive:true} player && IntersectsHitboxes(player))OnContactDamage(player);
+    }
+    private void Sync()
+    {
+        Origin=OriginalControl.Origin;Velocity=Vector.NULL_VECTOR;Direction=OriginalControl.Right?Direction.RIGHT:Direction.LEFT;
+        var state=OriginalControl.Phase switch {2=>FlammingleState.ATTACKING,4=>FlammingleState.TURNING,6=>FlammingleState.REACTING,_=>FlammingleState.IDLE};
+        SetState(state);SetCurrentAnimationByName(state switch {FlammingleState.ATTACKING=>"Attacking",FlammingleState.TURNING=>"Turning",FlammingleState.REACTING=>"Reaction",_=>"Idle"},OriginalControl.Animation.Frame);
+        Animating=false;Visible=OriginalControl.Visible;ContactDamage=Health>0?CONTACT_DAMAGE:0;UpdatePartition();
+    }
+    private void Emit(X1FlammingleEmission emission)
+    {
+        if(Engine.Entities.Count>=Consts.MAX_ENTITIES)return;
+        var pool=Engine.UseOriginalObjectSlots?SnesObjectPoolController.GetOrCreate(Engine,0x1428,64,8).Pool:null;
+        if(pool is {HasFree:false})return;
+        FlammingleShot shot=Engine.Entities.Create<FlammingleShot>(new{Shooter=this,Origin=emission.Origin,Direction=emission.Right?Direction.RIGHT:Direction.LEFT,Layer});
+        if(pool!=null)
+        {
+            if(!pool.TryAllocate(shot.Index,out var slot))throw new System.InvalidOperationException("Flammingle projectile allocation changed.");
+            shot.NativeSlot=slot;
+        }
+        shot.Spawn();
+    }
+    public override int HitboxPartCount=>Alive?2:1;
+    public override Box GetHitboxPart(int index)
+    {
+        if(!Alive)return base.GetHitboxPart(index);
+        Box box=index switch {0=>OriginalControl.LocalBaseBox,1=>OriginalControl.LocalHeadBox,_=>throw new System.ArgumentOutOfRangeException(nameof(index))};
+        box+=Origin;if(Direction!=DefaultDirection)box=box.Mirror(Origin);
+        if(UpsideDown)box=box.Flip(Origin);
+        if(Rotation!=NinetyRotation.ANGLE_0)box=box.Rotate(Origin,Rotation);
+        return box;
+    }
+    protected override Box GetHitbox()=>OriginalControl.LocalHitbox;
+    public override FixedSingle GetGravity()=>0;
+    protected override void DoPhysics() { }
+    protected override bool OnTakeDamage(Sprite attacker,ref FixedSingle damage)
+    {
+        // Native weapon implementations with their own broad-box pass still
+        // reject the empty space between the moving head and fixed base.
+        if(Alive && attacker is Weapons.Weapon && !IntersectsHitboxes(attacker))return false;
+        return base.OnTakeDamage(attacker,ref damage);
+    }
+    protected override FixedSingle GetWeaponDamage(Sprite attacker,FixedSingle damage)
+    {
+        if(damage>0 && attacker is INativeWeaponAttack {UsesOriginalWeaponDamage:true,WeaponGame:Content.OriginalGame.X1,NativeWeaponIndex:<30} attack)
+            return Players.X1EnemyDamageData.Standard[attack.NativeWeaponIndex];
+        return base.GetWeaponDamage(attacker,damage);
+    }
+    protected override void OnDamaged(Sprite attacker,FixedSingle damage)
+    {
+        base.OnDamaged(attacker,damage);
+        if(Health==0 && OriginalControl.Alive) { OriginalControl.BeginDestruction();deferFatalBreak=true;ContactDamage=0; }
+    }
+    protected override bool OnBreak()=>(!deferFatalBreak || finishingDestruction) && base.OnBreak();
+    protected override void DropItems() { } // The native body calls the drop helper before its explosion.
+    protected override void OnExplode()
+    {
+        base.DropItems();base.OnExplode();
+        var locations=OriginalControl.DeathEffects(()=>Engine.RNG.NextAccumulatorValue());
+        foreach(var p in new[]{locations.Above,locations.Below})
+            if(Engine.Entities.Count<Consts.MAX_ENTITIES)
+                Engine.CreateExplosionEffect(p,Effects.ExplosionEffectSound.NONE,Content.OriginalGame.X1);
+    }
 }
