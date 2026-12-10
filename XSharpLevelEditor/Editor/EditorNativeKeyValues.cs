@@ -59,6 +59,8 @@ internal static class EditorNativeKeyValues
                 },
                 Description = "Original charge detection range."
             });
+        if (actor.Name == "SeaAttacker")
+            Flag("extended_rise", 255, "Use the alternate native rise table. Spawned groups then contain two fish instead of three.");
         if (actor.Name == "MetalWing")
             Flag("immediate_flight", 128, "Use the one-tick cruise wait instead of the original randomized wait.");
         if (actor.Name == "BallDeVoux")

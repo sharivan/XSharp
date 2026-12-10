@@ -11,7 +11,6 @@
     "XSharp.Enemies.X1.RoadAttacker",
     "XSharp.Enemies.X1.Scrap",
     "XSharp.Enemies.X1.ScrapRobo",
-    "XSharp.Enemies.X1.SeaAttacker",
     "XSharp.Enemies.X1.SkyClaw",
     "XSharp.Enemies.X1.SlideCannon",
     "XSharp.Enemies.X1.SlideCannonBase",
@@ -69,7 +68,7 @@
     "XSharp.Objects.X2.LiftPlatform"
   ],
   "validation": {
-    "idleActorCount": 58,
+    "idleActorCount": 57,
     "runtimeActorVariants": 103,
     "updatesPerActor": 240,
     "conditions": [
@@ -83,13 +82,15 @@
       "No action audio requests"
     ],
     "dx9": "Explicit introductory Cannon Driver subtype0 remains idle for240 updates in the imported Morph Moth asset scene. Imported subtype1/2 now have their own native active-body adapter.",
-    "fullSuite": {
+    "activeCannonDriver": "Subtype1/2 are reviewed; subtype0 remains idle until scene/floor/ambient integration is complete.",
+    "historicalFullSuite": {
       "passed": 2595,
       "skipped": 8,
       "failed": 25,
-      "comparison": "Pinned X2 source checks enabled; exactly the same preceding25 failure names."
+      "comparison": "Pinned X2 source checks enabled; exactly the same preceding25 failure names.",
+      "status": "Historical idle-policy introduction snapshot, not the current regression status."
     },
-    "activeCannonDriver": "Subtype1/2 are reviewed; subtype0 remains idle until scene/floor/ambient integration is complete."
+    "currentValidation": "See native/sea-attacker-controller-validation.json for the latest full regression gate."
   },
   "subtypePolicies": {
     "XSharp.Enemies.X2.CannonDriver": "Subtype0 remains idle pending its scene bridge; subtypes1/2 use reviewed native controls."

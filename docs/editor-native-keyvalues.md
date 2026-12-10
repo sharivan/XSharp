@@ -35,6 +35,7 @@ when enabled and preserves an imported noncanonical encoding until edited.
 | X3 NotorBanger | `jump_after_burst` | `01` | Enter the jump/recovery phase after the firing burst. |
 | X3 Trapper | `attack_range` | `7F` | Values 0/1/2 select 128/96/64 pixels in the charge detector. Other imported values remain unchanged. |
 | X1 MetalWing | `immediate_flight` | `80` | One-tick cruise wait instead of the randomized wait, passed to `MetalWingControl.Step`. |
+| X1 SeaAttacker | `extended_rise` | `FF` | Native zero/nonzero choice of rise tables; the logical group emitter selects two fish when enabled, three otherwise. Child bands are named `RiseBand` settings. |
 | X1 BallDeVoux | `starts_grounded` | `80` | Mode 6, Airborne=0 instead of mode 2, Airborne=255, in `BallDeVouxMotion`. Other subtype effects on facing are preserved. |
 | X1 BattonBone, BattonM501 | `vertical_escape_limit` | `80` | Also escape at 192 pixels of vertical displacement from home, in `BattonControl`. |
 | X1 RayField | `beam_pattern` | `0E`, shifted 1 | Original indices 0..4, the last alternating. `RayField.InitializeOriginalControl` rejects larger indices. |

@@ -126,6 +126,12 @@ public class LevelWriter
             set.Add(Convert.ToInt32(values["forward"]));
             set.Add(Convert.ToInt32(values["backward"]));
         }
+        //82:FC7E creates a palette splitter (native type2/id17, subtype01).
+        // Retain its indirect resource dependency before snapshot enumeration.
+        if(entityClass == "logic_sea_attacker_spawner")
+        {
+            paletteIds.Add(0);paletteIds.Add(1);
+        }
         var entity = new EntityProperties(entityClass, properties);
         entities.Add(entity);
         return entity;

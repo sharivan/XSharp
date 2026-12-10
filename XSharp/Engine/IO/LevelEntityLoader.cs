@@ -13,6 +13,9 @@ internal static class LevelEntityLoader
 {
     private static readonly Dictionary<string, Func<BaseEngine, ushort, Vector, Entity>> Factories = new(StringComparer.Ordinal)
     {
+        ["logic_sea_attacker_spawner"] = (engine, _, origin) =>
+            engine.Content.TryCreateEntity("logic_sea_attacker_spawner", engine, origin, out var entity)
+                ? entity : throw new InvalidDataException("Sea Attacker emitters require the X1 enemy content module."),
         ["info_item_tracer_target"] = (engine, subid, origin) => engine.AddItemTracerTarget(origin),
         ["big_ammo_recover"] = (engine, subid, origin) => Resolve(engine.AddBigAmmoRecover(origin)),
         ["big_health_recover"] = (engine, subid, origin) => Resolve(engine.AddBigHealthRecover(origin)),

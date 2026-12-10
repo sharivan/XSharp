@@ -9,6 +9,11 @@ public sealed class X1EnemiesModule : IGameContentModule
     public void Register(EnemyContentRegistry registry)
     {
         X1EnemyRoster.Register(registry);
+        registry.RegisterEntityFactory("logic_sea_attacker_spawner", (engine, origin) =>
+        {
+            SeaAttackerSpawner emitter=engine.Entities.Create<SeaAttackerSpawner>(new { Origin=origin });
+            emitter.Place();return emitter;
+        });
         registry.RegisterLegacyType("XSharp", typeof(XSharp.Engine.Entities.Enemies.SineFaller));
         registry.RegisterLegacyType("XSharp", typeof(XSharp.Engine.Entities.Enemies.SineFallerMotion));
         registry.RegisterLegacyType("XSharp", typeof(XSharp.Engine.Entities.Enemies.SineFallerState));

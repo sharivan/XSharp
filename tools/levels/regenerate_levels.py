@@ -63,6 +63,16 @@ def validate_identity(entries, game, stage):
                 entity["ClassName"] == "func_capsule" and "Game" in entity["Properties"]):
             if any(k.lower() in ("id", "subid", "subtype") for k in entity["Properties"]):
                 raise ValueError("Reviewed placement leaked packed native fields")
+    if game == "X1" and "events/native.json" in entries:
+        native = json.loads(entries["events/native.json"])
+        expected = sorted((e["x"], e["y"], e["subtype"] != 0) for e in native if e["type"] == 2 and e["id"] == 15)
+        actual = sorted((int(float(e["Properties"]["origin"]["x"])), int(float(e["Properties"]["origin"]["y"])), e["Properties"]["ExtendedRise"])
+                        for e in entities if e["ClassName"] == "logic_sea_attacker_spawner")
+        if expected != actual:
+            raise ValueError("Sea Attacker emitters disagree with native type2/0F events")
+        for entity in entities:
+            if entity["ClassName"] == "logic_sea_attacker_spawner" and any(k.lower() in ("id", "subid", "subtype") for k in entity["Properties"]):
+                raise ValueError("Sea Attacker emitter leaked native fields")
     if ((game == "X1" and stage in (2, 4, 5, 8)) or
             (game == "X2" and stage in (1, 6, 7, 8)) or
             (game == "X3" and (1 <= stage <= 8 or stage == 10))) and "events/native.json" in entries:

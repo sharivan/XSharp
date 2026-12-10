@@ -3,9 +3,9 @@
   "hashing": "SHA256 of UTF-8 text without BOM and with normalized LF line endings",
   "scope": "Discovery of named historical validation receipts and managed test files; not a completeness claim or semantic coverage proof",
   "command": "pwsh -NoProfile -File tools/Test-Regressions.ps1 -NoRestore",
-  "historicalReceiptCount": 81,
+  "historicalReceiptCount": 82,
   "managedTestProjectCount": 9,
-  "managedTestFileCount": 475,
+  "managedTestFileCount": 479,
   "records": [
     {
       "artifact": "docs/audio-extractor-validation.json",
@@ -240,6 +240,19 @@
         "x1-raybit-production",
         "x1-raybit-production-observer",
         "x1-raybit-editor"
+      ]
+    },
+    {
+      "artifact": "docs/enemies/native/sea-attacker-controller-validation.json",
+      "sha256": "516935E71BB33472BC23A744D71DA303DB9CF47A8A32CE660546063CB7795E4A",
+      "coverageReview": "mapped-partial",
+      "automatedCases": [
+        "x1-sea-attacker-control",
+        "x1-sea-attacker-core",
+        "x1-sea-attacker-rom-art",
+        "x1-sea-attacker-production",
+        "x1-sea-attacker-source",
+        "x1-sea-attacker-regeneration"
       ]
     },
     {
@@ -622,7 +635,7 @@
     },
     {
       "project": "XSharp.Render.Tests/XSharp.Render.Tests.csproj",
-      "testFileCount": 22
+      "testFileCount": 23
     },
     {
       "project": "XSharp.Scripting.Tests/XSharp.Scripting.Tests.csproj",
@@ -630,7 +643,7 @@
     },
     {
       "project": "XSharp.Tests/XSharp.Tests.csproj",
-      "testFileCount": 392
+      "testFileCount": 395
     }
   ],
   "managedTestFiles": [
@@ -710,6 +723,7 @@
     "XSharp.Render.Tests/RenderTests.cs",
     "XSharp.Render.Tests/SceneFadeProductionTests.cs",
     "XSharp.Render.Tests/SceneMeshTests.cs",
+    "XSharp.Render.Tests/SeaAttackerProductionTests.cs",
     "XSharp.Render.Tests/SnowballProductionTests.cs",
     "XSharp.Render.Tests/SnowShooterProductionTests.cs",
     "XSharp.Render.Tests/SpikyProductionTests.cs",
@@ -937,6 +951,8 @@
     "XSharp.Tests/ScriptErrorContextTests.cs",
     "XSharp.Tests/ScriverControlTests.cs",
     "XSharp.Tests/ScriverSpriteFramesTests.cs",
+    "XSharp.Tests/SeaAttackerNativeTests.cs",
+    "XSharp.Tests/SeaAttackerSourceTests.cs",
     "XSharp.Tests/SeaCanthllerProjectileTests.cs",
     "XSharp.Tests/SeaCanthllerRouteTests.cs",
     "XSharp.Tests/SeaCanthllerSearchlightTests.cs",
@@ -1016,6 +1032,7 @@
     "XSharp.Tests/X1PlayerWaitNativeTests.cs",
     "XSharp.Tests/X1RayBitControlTests.cs",
     "XSharp.Tests/X1ReserveBankTests.cs",
+    "XSharp.Tests/X1SeaAttackerControlTests.cs",
     "XSharp.Tests/X1SnowballControlTests.cs",
     "XSharp.Tests/X1SnowShooterControlTests.cs",
     "XSharp.Tests/X1SpikyControlTests.cs",

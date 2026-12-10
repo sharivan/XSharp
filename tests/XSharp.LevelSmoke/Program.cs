@@ -43,6 +43,7 @@ internal static class Program
                 PrepareRayBit = args.Contains("--raybit"),
                 PrepareJamminger = args.Contains("--jamminger"),
                 PrepareFlammingle = args.Contains("--flammingle"),
+                PrepareSeaAttacker = args.Contains("--sea-attacker"),
                 PrepareSpiky = args.Contains("--spiky"),
                 PrepareSnowball = args.Contains("--snowball"),
                 PrepareSnowShooter = args.Contains("--snow-shooter"),
@@ -200,6 +201,7 @@ internal static class Program
             if (args.Contains("--raybit")) return RayBitSmoke.Run(engine);
             if (args.Contains("--jamminger")) return JammingerSmoke.Run(engine);
             if (args.Contains("--flammingle")) return FlammingleSmoke.Run(engine);
+            if (args.Contains("--sea-attacker")) return SeaAttackerSmoke.Run(engine);
             if (args.Contains("--spiky")) return SpikySmoke.Run(engine);
             if (args.Contains("--igloo")) return IglooSmoke.Run(engine);
             if (args.Contains("--snowball")) return SnowballSmoke.Run(engine);
@@ -1605,6 +1607,7 @@ internal static class Program
         public bool PrepareRayBit { get; init; }
         public bool PrepareJamminger { get; init; }
         public bool PrepareFlammingle { get; init; }
+        public bool PrepareSeaAttacker { get; init; }
         public bool PrepareSpiky { get; init; }
         public bool PrepareIgloo { get; init; }
         public bool PrepareSnowball { get; init; }
@@ -1696,6 +1699,7 @@ internal static class Program
             if (PrepareRayBit)engine.PrecacheEntityAssets<XSharp.Engine.Entities.Enemies.RayBit.RayBit>();
             if (PrepareJamminger)engine.PrecacheEntityAssets<XSharp.Engine.Entities.Enemies.Jamminger>();
             if (PrepareFlammingle)engine.PrecacheEntityAssets<XSharp.Engine.Entities.Enemies.Flammingle.Flammingle>();
+            if (PrepareSeaAttacker)engine.PrecacheEntityAssets<XSharp.Enemies.X1.SeaAttackerSpawner>();
             if (PrepareSpiky)
             {
                 engine.PrecacheEntityAssets<XSharp.Engine.Entities.Enemies.Spiky>();

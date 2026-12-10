@@ -127,6 +127,7 @@ def build(rom_root):
         "docs/enemies/native/flamer-source.json",
         "docs/enemies/native/ground-sine-faller-source.json",
         "docs/enemies/native/gulpfer-source.json",
+        "docs/enemies/native/sea-attacker-source.json",
     ):
         review = json.loads((REPO / source).read_text(encoding="utf-8-sig"))
         game, name = review["game"], review["actor"]
@@ -135,7 +136,7 @@ def build(rom_root):
         row = actor(game, name)
         row["reviewStatus"] = review.get("auditStatus", "partial semantic review")
         row["semanticReview"] = source
-        for span in review["spans"]:
+        for span in review.get("spans", review.get("source", [])):
             add_span(game, name, source, {"Address": span["address"], "Length": span["length"], "Sha256": span["sha256"]})
     rows = [actors[key] for key in sorted(actors)]
     return {"schema": 1, "method": __doc__.strip(), "scope": "Optional common-enemy art inventory plus existing reviewed control/projectile/object source records; core legacy/boss and indirect helper coverage is not exhaustive.",

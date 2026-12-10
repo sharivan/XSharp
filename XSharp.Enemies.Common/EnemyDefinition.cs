@@ -116,6 +116,9 @@ public sealed class EnemyDefinition
     {
         get;
     }
+    /// <summary>Optional import-boundary translation from native placement data
+    /// to named entity properties. The source byte need not become runtime state.</summary>
+    public Func<ushort, Vector, object> PlacementParameters { get; init; }
     public string Key => ActorType.FullName;
     public Box Hitbox => new(0, 0, Art.Hitbox[0], Art.Hitbox[1],
         Art.Hitbox[2] - Art.Hitbox[0], Art.Hitbox[3] - Art.Hitbox[1]);

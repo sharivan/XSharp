@@ -9,6 +9,19 @@ import regenerate_levels as tool
 
 
 class RegenerationTests(unittest.TestCase):
+    def test_sea_attacker_emitters_must_match_native_positions_and_named_meanings(self):
+        entries={"level.json":b'{"game":"X1","stageId":1,"id":"X1/01"}',
+                 "events/native.json":b'[{"type":2,"id":15,"subtype":1,"x":1775,"y":677}]'}
+        props={"origin":{"x":"1775","y":"677"},"ExtendedRise":True}
+        def write():entries["entities/entities.json"]=json.dumps([{"ClassName":"logic_sea_attacker_spawner","Properties":props}]).encode()
+        write();tool.validate_identity(entries,"X1",1)
+        props["ExtendedRise"]=False;write()
+        with self.assertRaisesRegex(ValueError,"Sea Attacker"):tool.validate_identity(entries,"X1",1)
+        props["ExtendedRise"]=True;props["subid"]=1;write()
+        with self.assertRaisesRegex(ValueError,"native fields"):tool.validate_identity(entries,"X1",1)
+        entries["entities/entities.json"]=b'[]'
+        with self.assertRaisesRegex(ValueError,"Sea Attacker"):tool.validate_identity(entries,"X1",1)
+
     def test_x2_breakable_hook_is_idempotent_and_preserves_unreviewed_actors(self):
         catalog=json.loads((tool.ROOT/"tools/levels/x2-breakables.json").read_text())
         entries={"level.json":json.dumps({"game":"X2","stageId":3,"id":"X2/03","sourceSha1":catalog["sourceSha1"]}).encode(),

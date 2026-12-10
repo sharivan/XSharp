@@ -1,0 +1,179 @@
+{
+  "schema": 1,
+  "game": "X1",
+  "romSha1": "449A00631208FBCC8D58209E66D0D488674B7FB1",
+  "actor": "SeaAttacker",
+  "auditStatus": "Body/emitter reviewed: no own action cue; shared destruction23; native palette-child action retained",
+  "body": "82A189",
+  "emitter": "82FB6D",
+  "event": {
+    "type": 2,
+    "id": 15
+  },
+  "source": [
+    {
+      "address": "82A189",
+      "length": 433,
+      "bytes": "A6 01 FC CD A1 A5 27 F0 2C 22 43 9B 84 F0 1A A5 27 29 7F D0 08 A9 06 85 01 64 02 80 18 A5 01 85 03 A9 F1 25 11 85 11 80 06 A5 34 05 11 85 11 22 03 9B 84 F0 00 22 B4 80 82 22 6E 80 82 90 04 22 98 83 82 6B D5 A1 06 A2 54 A2 CF A2 22 7D 82 82 A5 11 29 0E 85 34 A9 02 85 27 A9 02 85 26 A9 04 85 12 A9 3C 85 37 20 E0 A2 C2 20 A9 24 CB 85 20 A5 05 85 3C E2 20 A9 00 22 07 8F 84 60 A6 02 FC 0C A2 60 10 A2 32 A2 A9 04 85 12 A6 33 A5 0B F0 07 C2 20 BD 16 CB 80 05 C2 20 BD 10 CB 18 65 08 85 38 E2 20 A9 02 85 02 60 22 5D 82 82 C2 20 A5 08 C5 38 D0 0F A9 04 00 85 01 A9 00 00 85 02 A9 3C 00 85 3A E2 20 22 EA 8E 84 60 A6 02 FC 5A A2 60 60 A2 82 A2 A7 A2 C6 3A A5 3A C9 28 D0 19 A9 01 22 07 8F 84 A9 04 85 02 A5 11 09 30 85 11 C2 20 A9 29 CB 85 20 E2 20 60 C2 20 A9 80 00 8D 00 00 A5 3C 8D 02 00 E2 20 22 EC A3 87 F0 03 20 24 A3 22 3E 82 82 22 5D 82 82 22 EA 8E 84 60 C6 3A D0 13 20 E0 A2 64 1C 64 1D A9 02 85 02 A9 03 22 07 8F 84 80 10 A5 0F C9 80 D0 06 A9 02 22 07 8F 84 22 EA 8E 84 60 22 AB A4 84 22 98 83 82 E2 10 A9 01 22 7F A3 84 60 C2 20 AD AD 0B 38 E5 05 B0 05 A9 00 00 80 07 A5 11 09 40 00 85 11 F0 07 A9 00 04 85 1A 80 0C A5 11 29 BF 00 85 11 A9 00 FC 85 1A A6 33 E2 20 A5 0B F0 07 C2 20 BD 20 CB 80 05 C2 20 BD 1A CB 85 1C E2 20 60 C2 20 A9 00 00 85 1A A9 00 FA 85 1C A9 02 00 22 07 8F 84 E2 20 60",
+      "sha256": "B4EBBE5DB53BF215C815549EC306C53D9928F61CF03CF840328DB3FD56854F22",
+      "interpretation": "Body1C: rise,60-update transformation, home-distance128 exit and damage/death."
+    },
+    {
+      "address": "82FB6D",
+      "length": 316,
+      "bytes": "A6 01 FC 7D FB A2 00 A0 00 22 41 FC 82 4C 73 FC 85 FB A0 FB ED FB F6 FB A9 02 85 01 A9 01 85 03 A5 0B F0 06 A9 04 85 02 80 04 A9 06 85 02 A9 01 85 0F 60 A2 00 A0 00 22 41 FC 82 F0 03 4C EC FB A5 02 F0 3B A5 0B F0 08 A5 02 C9 04 D0 22 80 06 A5 02 C9 06 D0 1A C6 03 D0 25 A9 80 85 03 22 86 90 84 29 0F C9 0D 10 08 C6 0F D0 13 A9 03 85 0F A9 04 85 01 20 7E FC A9 24 85 03 80 02 C6 0F 60 C6 03 D0 04 A9 06 85 01 60 22 21 83 82 D0 2C C6 02 C6 02 A5 02 9D 33 00 C2 20 7B 9D 0C 00 A5 05 9D 05 00 A5 08 9D 08 00 E2 20 A9 1C 9D 0A 00 FE 00 00 A5 0B 9D 0B 00 A5 02 D0 CE E2 10 A9 3C 85 03 A5 0B F0 06 A9 04 85 02 80 04 A9 06 85 02 A9 02 85 01 60 C2 20 A5 05 38 ED AD 0B B0 04 49 FF FF 1A DD 7B E4 B0 1A C0 00 F0 11 A5 08 38 ED B0 0B B0 04 49 FF FF 1A DD 7B E4 B0 05 E2 20 A9 00 6B E2 20 A9 01 6B 22 6E 80 82 90 04 5C 87 83 82 6B C2 10 22 D3 82 82 D0 20 FE 00 00 A9 17 9D 0A 00 A9 01 9D 0B 00 A5 11 29 40 9D 11 00 C2 20 A5 05 9D 05 00 A5 08 9D 08 00 E2 30 60",
+      "sha256": "81625CA8A5062019524DB4E2AF7A69A9FFAD54DE5E9257DF0C5D831CF7EB932E",
+      "interpretation": "Type2/0F emitter: proximity128, RNG admission,36-update preparation, grouped allocation and retirement."
+    },
+    {
+      "address": "80F5B0",
+      "length": 70,
+      "bytes": "F6 F5 FB F5 00 F6 05 F6 0A F6 0F F6 14 F6 19 F6 1E F6 23 F6 28 F6 2D F6 32 F6 37 F6 3C F6 41 F6 46 F6 4B F6 50 F6 55 F6 5A F6 5F F6 64 F6 69 F6 6E F6 73 F6 78 F6 7D F6 82 F6 87 F6 8C F6 91 F6 96 F6 9B F6 A0 F6",
+      "sha256": "F9F938A437DC5C80DE9757D9EB287503469131E8A217FA669D0BBBFD550036A7",
+      "interpretation": "Type2 handler directory; index0F resolves to80:F641."
+    },
+    {
+      "address": "80F641",
+      "length": 5,
+      "bytes": "22 6D FB 82 60",
+      "sha256": "0DF11A0F894A62EB00EC8FFB8DC161182370587B921DD65024AC87E6E2F87059",
+      "interpretation": "Type2/0F stub calls82:FB6D."
+    },
+    {
+      "address": "828321",
+      "length": 27,
+      "bytes": "C2 30 A2 68 0E BD 00 00 F0 10 8A 18 69 40 00 AA E0 28 12 90 F0 E2 20 A9 01 6B E2",
+      "sha256": "76AF2629A07B10B119BB4B84357AFC60F2F43E7B06D0A0E118DBF6C81C9D5CED",
+      "interpretation": "Regular enemy allocation;15 slots at0E68..1227."
+    },
+    {
+      "address": "82823E",
+      "length": 63,
+      "bytes": "08 C2 21 A5 04 65 1A 85 04 E2 20 24 1B 30 08 A5 06 69 00 85 06 28 6B A5 06 69 FF 85 06 28 6B 08 C2 20 A5 07 38 E5 1C 85 07 E2 20 24 1D 30 08 A5 09 E9 00 85 09 28 6B A5 09 E9 FF 85 09 28 6B",
+      "sha256": "0AC192E2D769C1608D14FC2C2323F16EABE5C14099E465184DF5FBBB3F8A463B",
+      "interpretation": "Independent signed8.8 X and upward-Y movement helpers."
+    },
+    {
+      "address": "82806E",
+      "length": 116,
+      "bytes": "C2 20 38 A5 05 ED 4D 1E 18 69 40 00 C9 80 01 B0 0D 38 A5 08 ED 50 1E 18 69 40 00 C9 60 01 E2 20 6B C2 20 38 A5 05 ED 4D 1E 18 69 60 00 C9 C0 01 B0 0F 38 A5 08 ED 50 1E 18 69 50 00 C9 80 01 90 2A E2 20 64 0E 6B C2 20 38 A5 05 ED 4D 1E 18 69 20 00 C9 40 01 B0 0F 38 A5 08 ED 50 1E 18 69 10 00 C9 00 01 90 05 E2 20 64 0E 6B E2 20 A9 81 85 0E E2 30 A6",
+      "sha256": "3F10CF0B047A667195BF0E4CB63F48D1D4310B2B561F55830E4DD1663B4BDB8A",
+      "interpretation": "Retirement64 and visibility32/16."
+    },
+    {
+      "address": "87A3EC",
+      "length": 76,
+      "bytes": "C2 20 A5 05 38 ED 02 00 90 08 CD 00 00 B0 38 4C 09 A4 C2 20 49 FF FF 1A CD 00 00 B0 2A E2 20 A5 0B 29 80 F0 1D C2 20 A5 08 38 ED 08 00 90 08 CD 04 00 B0 13 4C 2E A4 C2 20 49 FF FF 1A CD 04 00 B0 05 E2 20 A9 00 6B E2 20 A9 01 6B",
+      "sha256": "CC456F39A384586E50A269B2B86583DA6EC28513F396E8746C5397391D8B3080",
+      "interpretation": "Horizontal home-distance test; optional bit80 reads caller-supplied vertical scratch."
+    },
+    {
+      "address": "86CB10",
+      "length": 29,
+      "bytes": "F0 FF D0 FF 90 FF E0 FF A8 FF 00 02 00 06 00 0E 00 04 00 0B 02 FC 07 13 00 00 00 08 08",
+      "sha256": "CA6EA40CB5B06BB13EE82AEE1C90C1736C5804A6D3AA19FC3632B7EC8DAC57B3",
+      "interpretation": "Rise offsets, initial upward speeds and both combat boxes."
+    },
+    {
+      "address": "83FD7B",
+      "length": 201,
+      "bytes": "08 C2 20 E2 10 A6 01 FC 91 FD 22 6E 80 82 90 04 22 87 83 82 28 6B 95 FD A2 FD A2 02 86 01 20 D3 FD 10 04 A2 02 86 02 A6 02 7C A7 FD AB FD C0 FD 20 D3 FD 10 0F A2 02 86 02 A5 0A 38 E9 15 00 0A AA FC ED FD 60 20 D3 FD 30 0D 64 02 A5 0A 38 E9 15 00 0A AA FC F9 FD 60 A5 0A 38 E9 15 00 AA BD DC E4 AA BD A8 0B D5 00 60 A5 0B 29 F0 4A 4A 4A 4A 60 05 FE 1A FE 2F FE 05 FE 1A FE 2F FE 0C FE 21 FE 36 FE 0C FE 21 FE 36 FE E2 30 20 E4 FD 80 06 E2 30 A5 0B 29 0F 8D 08 1F 22 87 B0 80 60 E2 30 20 E4 FD 80 06 E2 30 A5 0B 29 0F 8D 09 1F 22 2C B4 80 60 E2 30 20 E4 FD 80 06 E2 30 A5 0B 29 0F 8D 0A 1F 22 F3 B4 80 60",
+      "sha256": "22F0C8FA2780BD9683A7E440B7578D4D8B5636E56C6B4196FF7FA40F0F036BFE",
+      "interpretation": "Native dynamic-property event15..1A; event17 changes palette on X-axis crossing."
+    },
+    {
+      "address": "84A4AB",
+      "length": 24,
+      "bytes": "08 A9 23 22 A2 88 80 C2 20 A5 05 8D 00 00 A5 08 8D 02 00 A9 08 05 8D 04",
+      "sha256": "9ACF9E6E583520E1E08EE368BF4FCBE80F52D16CCBEB21C0E42E138AD08C6B66",
+      "interpretation": "Shared destruction queues sound23 before visual allocation."
+    },
+    {
+      "address": "86E47B",
+      "length": 4,
+      "bytes": "80 00 80 00",
+      "sha256": "4F286C85A120DE9771DC69B8BB19286ACF3A1BC5DE86FF06FD26BCD9691D8A7F",
+      "interpretation": "Emitter proximity thresholds128."
+    },
+    {
+      "address": "86EFD7",
+      "length": 30,
+      "bytes": "01 02 04 04 20 04 02 03 02 04 01 01 02 02 02 04 03 00 04 01 04 06 06 08 04 05 0A 7F 10 01",
+      "sha256": "FEBFFC196546713E6C6F289E6D2843802811331CC77B9001D862574742BC9BC1",
+      "interpretation": "Standard damage row3."
+    },
+    {
+      "address": "86BBA7",
+      "length": 8,
+      "bytes": "9E 20 20 10 10 02 00 00",
+      "sha256": "B570C453CF52C7E0974A891455B5ED386034DB18CD408F8010716D151E02F992",
+      "interpretation": "Drop argument1 weights."
+    }
+  ],
+  "animationTable": 11516327,
+  "entries": [
+    11516335,
+    11516343,
+    11516357,
+    11516368
+  ],
+  "tables": {
+    "script": {
+      "address": 11516327,
+      "bytes": "080010001E002900040000048001FAFF0A0002040000040003048004F4FF020005020006028007F7FF02000802000902000A02000B02000C02800DEEFF"
+    },
+    "geometry": {
+      "address": 8833808,
+      "bytes": "F0FFD0FF90FFE0FFA8FF00020006000E0004000B02FC07130000000808"
+    }
+  },
+  "placements": [
+    {
+      "level": 1,
+      "x": 1775,
+      "y": 677,
+      "extendedRise": true,
+      "nativeSubtype": 1
+    },
+    {
+      "level": 1,
+      "x": 1907,
+      "y": 664,
+      "extendedRise": true,
+      "nativeSubtype": 1
+    },
+    {
+      "level": 1,
+      "x": 2143,
+      "y": 704,
+      "extendedRise": false,
+      "nativeSubtype": 0
+    },
+    {
+      "level": 1,
+      "x": 2272,
+      "y": 704,
+      "extendedRise": true,
+      "nativeSubtype": 1
+    },
+    {
+      "level": 1,
+      "x": 2384,
+      "y": 680,
+      "extendedRise": true,
+      "nativeSubtype": 1
+    }
+  ],
+  "meanings": {
+    "extendedRise": "Native zero/nonzero subtype selects3/2 children and the alternate rise table; all five native placements use0 or1.",
+    "riseBand": "The emitter writes child33 as4/2/0 or2/0. Public RiseBand names these three source-table positions.",
+    "body": "HP2/contact2, fixed-point rise for8 moves, wait20 then transform40, turn toward X and travel horizontally4 pixels/update; home distance128 starts downward6-pixel exit.",
+    "paletteChild": "82FC7E creates native type2/id17 with subtype01: a vertical palette splitter, forward1/backward0; it is not a visual telegraph.",
+    "emitter": "Only horizontal proximity128 gates the idle timer. RNG low4>=13 bypasses the decrementing three-roll admission. Preparation36, then spawn next update; allocation failure still rearms60."
+  },
+  "limits": [
+    "Functional source-derived controls; no new original-game movie or PPU comparison.",
+    "Noncanonical subtype bit80 depends on global vertical scratch not initialized by this body; it is not offered as a working placement option.",
+    "Complete native task/effect occupancy, contact ordering and dynamic-palette timing remain precision work."
+  ]
+}

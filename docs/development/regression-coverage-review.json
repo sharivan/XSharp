@@ -1180,6 +1180,97 @@
       "coverageReview": "mapped-partial",
       "assertionsReviewed": "Component-pair narrow phase, union broad bounds and retained default one-box origin/edge rules",
       "notEstablished": "Original-game movie/PPU/acoustic parity, exact global drop/task/contact ordering and full native effect-slot occupancy"
+    },
+    {
+      "id": "x1-sea-attacker-control",
+      "receipt": "docs/enemies/native/sea-attacker-controller-validation.json",
+      "receiptSha256": "516935E71BB33472BC23A744D71DA303DB9CF47A8A32CE660546063CB7795E4A",
+      "testSource": "XSharp.Tests/X1SeaAttackerControlTests.cs",
+      "testSourceSha256": "03D92FE0AAF29849A8D994B5F31170223F1186D1FFA387EF6111E28D30876412",
+      "methods": [
+        "EachNativeGroupBandRisesForEightMovesThenWaitsBeforeTransforming",
+        "HomeDistanceIsCheckedBeforeTheNextHorizontalMoveAndThenFallsAtSixPixels",
+        "EmitterPreparesFor36UpdatesAndAllocatesBandsInDescendingOrder",
+        "FarPlayerDoesNotConsumeTheCooldownOrRngAndFailedAllocationStillRearms",
+        "SubsequentAdmissionUsesThreeLowRollsButHighRollBypassesTheCountdown",
+        "BodyRetirementAndDestructionAreDistinctAndInvalidNativeBandIsRejected"
+      ],
+      "coverageReview": "mapped-partial",
+      "assertionsReviewed": "Five source rise bands, fixed-point motion, native image/shape transitions, RNG admission, group order and failure/cull behavior",
+      "notEstablished": "Original-game movie/PPU/acoustic parity, exact global task/contact/drop ordering and full native task/effect-slot occupancy"
+    },
+    {
+      "id": "x1-sea-attacker-core",
+      "receipt": "docs/enemies/native/sea-attacker-controller-validation.json",
+      "receiptSha256": "516935E71BB33472BC23A744D71DA303DB9CF47A8A32CE660546063CB7795E4A",
+      "testSource": "XSharp.Tests/SeaAttackerNativeTests.cs",
+      "testSourceSha256": "8782077DEFF67C986BD89FC216F5FC70BFDD268F97AA4DE08203E1B45361DA62",
+      "methods": [
+        "SeaAttackerUsesItsOriginalTwoPixelRiseInsteadOfRemainingInGenericIdle",
+        "SeaAttackerEmitterCreatesOnlyNativeBodiesWithSemanticRiseBands",
+        "SeaAttackerNamedFactoryIsOptionalAndRegisteredTransactionallyWithItsModule",
+        "FailedModuleDoesNotPublishItsNamedEntityFactories",
+        "SeaAttackerEmitterHonorsTheFifteenSlotPoolAndPreservesRecycledFractions"
+      ],
+      "coverageReview": "mapped-partial",
+      "assertionsReviewed": "Real adapter motion/emission, semantic placement settings, nonempty proximity bounds, optional transactional factories and full/partial/recycled15-slot allocation",
+      "notEstablished": "Original-game movie/PPU/acoustic parity, exact global task/contact/drop ordering and full native task/effect-slot occupancy"
+    },
+    {
+      "id": "x1-sea-attacker-rom-art",
+      "receipt": "docs/enemies/native/sea-attacker-controller-validation.json",
+      "receiptSha256": "516935E71BB33472BC23A744D71DA303DB9CF47A8A32CE660546063CB7795E4A",
+      "testSource": "XSharp.Tests/SeaAttackerSourceTests.cs",
+      "testSourceSha256": "C3BC68C81A0B7115362EAF155EB979D2A226D87BF686CD24F73D094FBFEF4DF4",
+      "methods": [
+        "NativeProgramsAndAllFourteenAtlasFramesMatchTheSupportedRom",
+        "ExporterTranslatesAllFiveNativeEmitterEventsWithoutLeakingPackedFields",
+        "BothBodyFormsRetainTheNativeStandardResistanceRow"
+      ],
+      "coverageReview": "mapped-partial",
+      "assertionsReviewed": "Pinned ROM animation bytes, geometry/pivots and decoded atlas pixels; all five emitter placements, indirect palette resource closure and both damage forms",
+      "notEstablished": "Original-game movie/PPU/acoustic parity, exact global task/contact/drop ordering and full native task/effect-slot occupancy"
+    },
+    {
+      "id": "x1-sea-attacker-production",
+      "receipt": "docs/enemies/native/sea-attacker-controller-validation.json",
+      "receiptSha256": "516935E71BB33472BC23A744D71DA303DB9CF47A8A32CE660546063CB7795E4A",
+      "testSource": "XSharp.Render.Tests/SeaAttackerProductionTests.cs",
+      "testSourceSha256": "1CA4D2F303756DE530B72C026AD899CF3BA298D5CAC2FFB6922B0EC341DEF8EE",
+      "methods": [
+        "ImportedOctopusEmittersCreateNativeSeaAttackersAndRetainTheirStateAcrossSaveResume"
+      ],
+      "coverageReview": "mapped-partial",
+      "assertionsReviewed": "Complete muted imported Octopus host in both slot modes, natural proximity group spawn, real input palette crossing both directions,80-frame save/resume and no late sound preparation",
+      "notEstablished": "Original-game movie/PPU/acoustic parity, exact global task/contact/drop ordering and full native task/effect-slot occupancy"
+    },
+    {
+      "id": "x1-sea-attacker-source",
+      "receipt": "docs/enemies/native/sea-attacker-controller-validation.json",
+      "receiptSha256": "516935E71BB33472BC23A744D71DA303DB9CF47A8A32CE660546063CB7795E4A",
+      "testSource": "tools/parity/test_x1_sea_attacker_source.py",
+      "testSourceSha256": "D2C73E73A4EA62469015391F136358F4638F32ED7F233DF2CFFB3BE37E2BB4B2",
+      "methods": [
+        "test_bad_revision_is_rejected",
+        "test_retained_data_and_five_native_emitters",
+        "test_rom_regenerates_source"
+      ],
+      "coverageReview": "mapped-partial",
+      "assertionsReviewed": "Pinned ROM byte receipts, generated runtime table identity and all five source event placements",
+      "notEstablished": "Original-game movie/PPU/acoustic parity, exact global task/contact/drop ordering and full native task/effect-slot occupancy"
+    },
+    {
+      "id": "x1-sea-attacker-regeneration",
+      "receipt": "docs/enemies/native/sea-attacker-controller-validation.json",
+      "receiptSha256": "516935E71BB33472BC23A744D71DA303DB9CF47A8A32CE660546063CB7795E4A",
+      "testSource": "tools/levels/test_regenerate_levels.py",
+      "testSourceSha256": "0E4385C60510C8AA9A1390E293ABF94F847C6E0727160B45C497FEF9DB84B0D5",
+      "methods": [
+        "test_sea_attacker_emitters_must_match_native_positions_and_named_meanings"
+      ],
+      "coverageReview": "mapped-partial",
+      "assertionsReviewed": "Regeneration rejects missing emitter placements, wrong semantic rise settings and leaked packed fields",
+      "notEstablished": "Original-game movie/PPU/acoustic parity, exact global task/contact/drop ordering and full native task/effect-slot occupancy"
     }
   ],
   "hashing": "SHA256 of UTF-8 text without BOM and with normalized LF line endings"

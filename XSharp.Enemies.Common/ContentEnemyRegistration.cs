@@ -18,7 +18,7 @@ public static class ContentEnemyRegistration
     }
     public static ContentEnemy Create(BaseEngine engine, EnemyDefinition definition, ushort subtype, Vector origin)
     {
-        var enemy = (ContentEnemy) engine.Entities.Create(definition.ActorType, new
+        var enemy = (ContentEnemy) engine.Entities.Create(definition.ActorType, definition.PlacementParameters?.Invoke(subtype, origin) ?? new
         {
             Origin = origin,
             Subtype = subtype

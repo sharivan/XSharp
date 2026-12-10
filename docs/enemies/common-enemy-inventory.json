@@ -359,7 +359,8 @@
       "Actor": "XSharp.Enemies.X1.SeaAttacker, XSharp.Enemies.X1",
       "EventId": 28,
       "Status": "functional approximation",
-      "Implementation": "optional content module"
+      "Implementation": "optional content module",
+      "ControllerReview": "Source-derived body82:A189 and recurring type2/0F emitter82:FB6D, native rise bands/transform/travel, palette boundary and original15-slot optional pool; see native/sea-attacker-controller.md. Full native task/PPU parity is not established."
     },
     {
       "Game": "X1",

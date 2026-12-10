@@ -1,0 +1,160 @@
+{
+  "date": "2026-12-10",
+  "scope": "Source-derived Sea Attacker body, native type2/0F group emitter and indirect palette boundary; binary/editable Octopus regeneration",
+  "source": "sea-attacker-source.json",
+  "failingBefore": {
+    "test": "SeaAttackerUsesItsOriginalTwoPixelRiseInsteadOfRemainingInGenericIdle",
+    "expected": [
+      100,
+      98
+    ],
+    "actual": [
+      100,
+      100
+    ],
+    "log": "%TEMP%/xsharp-sea-attacker-before.log"
+  },
+  "focused": {
+    "sourcePythonPassed": 3,
+    "initialCoreAndFactoryChecksPassed": 116,
+    "finalBodyEmitterSourceAndRegistryChecksPassed": 23,
+    "levelRegenerationUnitChecksPassed": 21,
+    "failed": 0,
+    "skipped": 0
+  },
+  "levelRegeneration": {
+    "status": "passed",
+    "stage": "X1/01",
+    "nativeEmitters": 5,
+    "runtime": "XSharp.LevelSandbox/Assets/Levels/X1/01.xlevel",
+    "editable": "XSharp.LevelSandbox/Assets/LevelSources/X1/01/01.xproject",
+    "log": "%TEMP%/xsharp-sea-attacker-level-regeneration3.log"
+  },
+  "productionHost": {
+    "status": "passed",
+    "cases": 2,
+    "slotModes": [
+      "general engine capacity",
+      "native15-slot regular enemy range"
+    ],
+    "emitters": 5,
+    "normalGroupBodies": 3,
+    "nativeFrames": 14,
+    "saveResumeFrames": 80,
+    "paletteCrossing": "Actual Right/Left input traverses the spawned boundary and selects palette1/0.",
+    "explosionCues": 1,
+    "lateSoundPrecache": 0,
+    "muted": true,
+    "trx": "%TEMP%/xsharp-sea-attacker-production9/sea-attacker.trx",
+    "integrationFindings": [
+      "Logical emitter requires nonempty2x2 bounds for proximity admission; a factory unit assertion protects this.",
+      "Relocated fixture disables initial-checkpoint camera locks and allows input sampling/facing turnaround before requiring the return crossing. Production trigger behavior was not bypassed."
+    ]
+  },
+  "fullGate": {
+    "status": "passed",
+    "output": "%TEMP%/xsharp-sea-attacker-regressions-final",
+    "projects": [
+      {
+        "project": "dotnet-AudioExtractor.Tests",
+        "passed": 60,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "project": "dotnet-EnemyExtractor.Tests",
+        "passed": 114,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "project": "dotnet-XSharp.Audio.Tests",
+        "passed": 120,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "project": "dotnet-XSharp.Console.Tests",
+        "passed": 53,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "project": "dotnet-XSharp.LevelEditing.Tests",
+        "passed": 58,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "project": "dotnet-XSharp.Physics.Tests",
+        "passed": 50,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "project": "dotnet-XSharp.Render.Tests",
+        "passed": 134,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "project": "dotnet-XSharp.Scripting.Tests",
+        "passed": 31,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "project": "dotnet-XSharp.Tests",
+        "passed": 7168,
+        "failed": 0,
+        "skipped": 0
+      }
+    ],
+    "managedPassed": 7788,
+    "pythonSuites": [
+      {
+        "suite": "coverage-inventory",
+        "passed": 4
+      },
+      {
+        "suite": "tools",
+        "passed": 56
+      },
+      {
+        "suite": "parity",
+        "passed": 88
+      },
+      {
+        "suite": "levels",
+        "passed": 28
+      },
+      {
+        "suite": "bizhawk-tools",
+        "passed": 33
+      }
+    ],
+    "pythonPassed": 209,
+    "failed": 0,
+    "skipped": 0,
+    "iceless": "Y/VX/VY/HP/RNG across418 inputs and X through318 retained; camera and later X remain outside the contract."
+  },
+  "limits": [
+    "No new original-game movie/PPU/audio comparison.",
+    "Complete original task/contact ordering, inherited scratch, palette-transition timing and native effect/task-slot occupancy remain precision work.",
+    "Legacy common-base Subtype remains unused on this actor; migrating all older adapters is separate."
+  ],
+  "hostBuilds": {
+    "architecture": "x64",
+    "configurations": [
+      "XSharp.LevelSandbox Debug",
+      "XSharp.LevelSandbox Release",
+      "XSharpDemo Release",
+      "XSharpLevelEditor Debug"
+    ],
+    "warnings": 0,
+    "errors": 0,
+    "normalOutputUpdated": true,
+    "editorSelfTest": "Passed198 catalog entries and editor workflows; no engine/audio/render devices initialized.",
+    "editorLog": "%TEMP%/xsharp-sea-attacker-editor-selftest-final.log"
+  }
+}

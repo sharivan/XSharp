@@ -397,6 +397,14 @@ public class MMXCoreLoader(LevelWriter writer) : MMXCore
                                 break;
                             }
 
+                            case 0x0F when Type == 0:
+                                // X1 80:F641 ->82:FB6D: a recurring Sea Attacker
+                                // group emitter, not a camera/palette crossing.
+                                props.origin = new Vector(info.xpos, info.ypos);
+                                props.ExtendedRise = info.eventSubId != 0;
+                                writer.AddEntity("logic_sea_attacker_spawner", props);
+                                break;
+
                             case 0x15: // dynamic change object/enemy tiles (vertical)
                             {
                                 props.origin = new Vector(info.xpos, info.ypos);

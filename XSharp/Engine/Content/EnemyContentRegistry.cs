@@ -46,6 +46,7 @@ public sealed class EnemyContentRegistry
     private Dictionary<(OriginalGame Game, PlayerWeaponKind Kind), PlayerWeaponFactory> playerWeapons = [];
     private Dictionary<(OriginalGame Game, PlayerEffectKind Kind), PlayerEffectFactory> playerEffects = [];
     private Dictionary<(OriginalGame Game, string Id), Func<BaseEngine, Entity>> gameControllers = [];
+    private Dictionary<string, Func<BaseEngine, Vector, Entity>> namedEntities = new(StringComparer.Ordinal);
     private readonly HashSet<string> modules = new(StringComparer.Ordinal);
     public IReadOnlyCollection<string> Modules => modules;
     /// <summary>Metadata for tools; enumerating placements never constructs a gameplay entity.</summary>
@@ -81,7 +82,7 @@ public sealed class EnemyContentRegistry
         ArgumentNullException.ThrowIfNull(module);
         if (string.IsNullOrWhiteSpace(module.Id) || modules.Contains(module.Id))
             throw new InvalidOperationException("The module ID is empty or already registered.");
-        var staged = new EnemyContentRegistry { factories = new(factories), subtypeFactories = new(subtypeFactories), legacyTypes = new(legacyTypes), levelControllers = new(levelControllers), playerWeapons = new(playerWeapons), playerEffects = new(playerEffects), gameControllers = new(gameControllers) };
+        var staged = new EnemyContentRegistry { factories = new(factories), subtypeFactories = new(subtypeFactories), legacyTypes = new(legacyTypes), levelControllers = new(levelControllers), playerWeapons = new(playerWeapons), playerEffects = new(playerEffects), gameControllers = new(gameControllers), namedEntities = new(namedEntities) };
         staged.modules.UnionWith(modules);
         staged.modules.Add(module.Id);
         module.Register(staged);
@@ -92,6 +93,7 @@ public sealed class EnemyContentRegistry
         playerWeapons = staged.playerWeapons;
         playerEffects = staged.playerEffects;
         gameControllers = staged.gameControllers;
+        namedEntities = staged.namedEntities;
         modules.Clear();
         modules.UnionWith(staged.modules);
     }
@@ -103,6 +105,23 @@ public sealed class EnemyContentRegistry
         if (!subtypeFactories.TryGetValue((game, eventId, subtype), out var factory) && !factories.TryGetValue((game, eventId), out factory))
             return false;
         entity = factory(engine, subtype, origin);
+        return true;
+    }
+
+    /// <summary>Optional logical/scenery factories addressed by public classname,
+    /// without assigning them an enemy ID or mounting their assembly globally.</summary>
+    public void RegisterEntityFactory(string className, Func<BaseEngine, Vector, Entity> factory)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(className);
+        ArgumentNullException.ThrowIfNull(factory);
+        if(!namedEntities.TryAdd(className,factory))
+            throw new InvalidOperationException("An entity classname factory already exists.");
+    }
+    public bool TryCreateEntity(string className, BaseEngine engine, Vector origin, out Entity entity)
+    {
+        entity=null;
+        if(!namedEntities.TryGetValue(className,out var factory))return false;
+        entity=factory(engine,origin) ?? throw new InvalidOperationException("Entity factory returned null.");
         return true;
     }
 

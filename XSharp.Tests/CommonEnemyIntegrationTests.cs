@@ -177,7 +177,12 @@ public partial class CommonEnemyIntegrationTests : IDisposable
         Assert.True(registry.TryCreate(Enum.Parse<OriginalGame>(d.Art.Game, true), (ushort) d.Art.EventId, engine, 0x40, (120, 130), out var result));
         var enemy = Assert.IsAssignableFrom<ContentEnemy>(result);
         Assert.Equal(type, enemy.GetType());
-        Assert.Equal((ushort) 0x40, enemy.Subtype);
+        if(enemy is XSharp.Enemies.X1.SeaAttacker sea)
+        {
+            Assert.True(sea.ExtendedRise);
+            Assert.Equal((ushort)0,sea.Subtype); // Source byte was translated at the import boundary.
+        }
+        else Assert.Equal((ushort) 0x40, enemy.Subtype);
         Assert.Equal(new Vector(120, 130), enemy.Origin);
         Assert.True(enemy.SpawnOnNear);
     }
