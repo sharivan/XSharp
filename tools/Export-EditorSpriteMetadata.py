@@ -63,6 +63,7 @@ for actor, manifest, image, selector, sequence in (
     ("Flammingle/Flammingle.cs", "flammingle-art.json", "Flammingle.png", 1, "Idle"),
     ("Spiky.cs", "spiky-art.json", "Spiky.png", 0, "Wheeling"),
     ("Jamminger.cs", "jamminger-art.json", "Jamminger.png", 0, "Idle"),
+    ("AxeMax/AxeMax.cs", "axemax-art.json", "AxeMax.png", 5, "Idle"),
     ("RayBit/RayBit.cs", "raybit-art.json", "RayBit.png", 5, "Idle"),
     ("Tombot/Tombot.cs", "tombot-art.json", "Tombot.png", 0, "LiftOff"),
     ("Snowball/Snowball.cs", "snowball-art.json", "Snowball.png", 0, "Small"),
@@ -71,6 +72,14 @@ for actor, manifest, image, selector, sequence in (
     record = native_preview(root, "XSharp/Engine/Entities/Enemies/"+actor,
         "docs/enemies/native/"+manifest, "XSharp/Assets/Sprites/Enemies/X1/"+image, selector, sequence)
     records = [row for row in records if row["type"] != record["type"]]
+    records.append(record)
+
+# Composite base/log previews use their own native selectors, not old atlas crops.
+for selector,sequence in ((2,"TrunkBase"),(3,"TrunkIdle")):
+    record=native_preview(root,"XSharp/Engine/Entities/Enemies/AxeMax/AxeMax.cs",
+        "docs/enemies/native/axemax-art.json","XSharp/Assets/Sprites/Enemies/X1/AxeMax.png",selector,sequence)
+    record["type"]+=":"+sequence
+    records=[row for row in records if row["type"]!=record["type"]]
     records.append(record)
 
 # Pickups share the weapon sheet; their first stationary frame is declared in Weapon.cs.

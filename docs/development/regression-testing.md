@@ -124,3 +124,19 @@ allocation exhaustion and invalid arguments. Automatic projectile delivery is
 tested in both player-first and legacy order; existing direct-hit combat tests
 protect the public damage API. The first remaining RNG discrepancy is420.
 See `docs/parity/penguin-stage-begin/raybit-fix/validation.json` for run boundaries.
+
+The Axe Max follow-up extends actual production motion through403, velocity
+through404 and camera through403 while preserving the Ray Bit and RNG guards.
+It checks live Axe Max admission292/293, phase/subphase/action timer through364,
+regeneration through336 and HP through338. Its independent106-update native
+clock fixture declares external child/fatal-hit inputs; passing that fixture
+does not certify autonomous scene parity. A complete-host test saves mid-burst
+and compares120 resumed updates, native displayed frames, prepared sound count,
+positions, velocities, HP and RNG with all eight outputs muted. Native art and
+source regeneration cover both supported USA revisions. The receipt explicitly
+keeps the child-contact337, ordinary-buster and solid-log differences open.
+
+Final Axe Max shared validation:8,089 managed and272 Python cases passed with
+no failures/skips in the completed phases. The initial new-receipt hash failure
+and shared-build lock are preserved in the receipt; Python/replay phases were
+completed separately. Do not describe this as one clean full-runner invocation.

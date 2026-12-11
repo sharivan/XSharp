@@ -253,6 +253,46 @@ partially mapped,54 pending and3 stale. Historical coverage gaps remain explicit
 All automated XSharp parity playback remains output-muted from channel creation;
 logical cue volume changes cannot unmute it, and user audio settings are intact.
 
+## Penguin begin: Axe Max native controller and graphics
+
+Axe Max now uses source-derived action and regeneration clocks rather than the
+old approximate delays. Its body has native8 HP/contact3, row3 weapon resistance,
+and no item-drop selection on death. Rising replacement logs accept weapons and
+preserve damage when reaching their sixteenth movement update. The original
+14-image OAM atlas and six animation scripts replace manual crops; editor
+previews use the same source selectors. Both native placements in Penguin are
+semantic `enemy_axe_max` entities using the existing camera-column admission.
+All41 runtime/editable maps were regenerated and ownership/package/converter
+hashes verified. Runtime entities do not acquire packed native id/subid fields.
+
+The unassisted muted production comparison moves the first position/camera
+difference from381 to404 and stored velocity from398 to405. Exact motion covers
+245 of833 compared input results159..991 (29.4117647059% of this suffix), with a
+separately aligned initial state. This is not whole-movie or complete-scene
+fidelity. Native admission292/293 and action clocks293..364 are protected;
+regeneration is certified only through336 and body HP through338. Child contact
+already differs at337, body HP at339, and body death is370 versus native365.
+The remaining404 motion difference involves a solid log, following different
+ordinary-buster placement/contact timing. No per-frame correction is applied.
+
+Seven revision-specific source spans and1,378 bytes per USA revision are retained
+in MegaEDX. HunterBaseStudio commit6a1aa2f exposes the identical research catalog
+and revision-aware addresses; it does not implement a Studio controller/replay.
+See [the source port and its limits](../enemies/native/axemax-controller.md) and
+[its receipt](../parity/penguin-stage-begin/axemax-fix/validation.json).
+
+
+The final shared validation completed in phases:8,089 managed and272 Python
+cases passed, with0 failures/skips in the completed phases. The original runner
+stopped on a stale hash in the new evidence receipt; the reviewed annotation
+was repinned and the affected Python phases and both production replays rerun.
+A parallel replay build hit an intermediate-file lock; its sequential retry
+passed. These attempts remain recorded rather than being described as a single
+clean runner invocation. Final Penguin motion CSV is byte-identical to the
+retained comparison; the report records the final binaries. Demo/Sandbox
+Release builds passed without warnings/errors. Coverage inventory:97 receipts,
+524 managed test files,40 partially mapped receipts,54 pending and3 stale.
+
 ## Remaining work and historical boundaries
 
 The main goal remains active. The requested Penguin begin comparison has identified

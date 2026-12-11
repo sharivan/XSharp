@@ -78,5 +78,5 @@ insufficient one-time Volume=0 assignment and preserves the user's configuration
 
 Optional `--trace-first-difference` retains nearby solid contacts at the first
 position discrepancy. `--trace-actors` retains Ray Bit/Axe Max/weapon lifecycle,
-facing and native Ray Bit phase for200..220 and300..400. Both are read-only diagnostics, declared in the report, and disabled
+facing and native Ray Bit/Axe Max clocks for200..220 and292..430. Both are read-only diagnostics, declared in the report, and disabled
 by default. The actor trace reproduced the same834-state motion CSV.

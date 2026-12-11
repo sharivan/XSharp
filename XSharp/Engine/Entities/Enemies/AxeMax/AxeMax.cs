@@ -1,4 +1,5 @@
-﻿using XSharp.Engine.Graphics;
+﻿using XSharp.Gameplay.X1;
+using XSharp.Engine.Graphics;
 using XSharp.Graphics;
 using XSharp.Math.Fixed;
 using XSharp.Math.Fixed.Geometry;
@@ -43,56 +44,29 @@ public class AxeMax : Sprite
         spriteSheet.CurrentTexture = Engine.CreateImageTextureFromEmbeddedResource("Sprites.Enemies.X1.AxeMax.png");
         spriteSheet.CurrentPalette = palette;
 
-        var sequence = spriteSheet.AddFrameSquence("Idle");
-        sequence.OriginOffset = -AxeMaxLumberjack.HITBOX.Origin - AxeMaxLumberjack.HITBOX.Mins;
-        sequence.Hitbox = AxeMaxLumberjack.HITBOX;
-        sequence.AddFrame(-4, 4, 200, 4, 39, 40, 1, true);
-
-        sequence = spriteSheet.AddFrameSquence("Laughing");
-        sequence.OriginOffset = -AxeMaxLumberjack.HITBOX.Origin - AxeMaxLumberjack.HITBOX.Mins;
-        sequence.Hitbox = AxeMaxLumberjack.HITBOX;
-        sequence.AddFrame(-4, 4, 200, 4, 39, 40, 6, true);
-        sequence.AddFrame(-4, 4, 250, 4, 39, 40, 6);
-        sequence.AddFrame(-4, 4, 300, 4, 39, 40, 6);
-        sequence.AddFrame(-4, 4, 250, 4, 39, 40, 6); // total of 24 frames
-
-        sequence = spriteSheet.AddFrameSquence("Throwing");
-        sequence.OriginOffset = -AxeMaxLumberjack.HITBOX.Origin - AxeMaxLumberjack.HITBOX.Mins;
-        sequence.Hitbox = AxeMaxLumberjack.HITBOX;
-        sequence.AddFrame(-7, 4, 298, 54, 43, 40, 3);
-        sequence.AddFrame(-7, 4, 254, 54, 32, 40, 3);
-        sequence.AddFrame(-7, 4, 298, 54, 43, 40, 3);
-        sequence.AddFrame(-6, 4, 5, 54, 29, 40, 3);
-        sequence.AddFrame(-2, 4, 58, 54, 23, 40, 3);
-        sequence.AddFrame(3, 4, 105, 54, 29, 40, 3);
-        sequence.AddFrame(5, 4, 153, 54, 33, 40, 3); // <= start throwing trunks here
-        sequence.AddFrame(-9, 4, 210, 54, 20, 40, 3);
-        sequence.AddFrame(-10, 4, 355, 54, 23, 40, 3);
-        sequence.AddFrame(-7, 4, 298, 54, 43, 40, 3);
-        sequence.AddFrame(-6, 4, 5, 54, 29, 40, 3);
-        sequence.AddFrame(-2, 4, 58, 54, 23, 40, 3);
-        sequence.AddFrame(-6, 4, 5, 54, 29, 40, 3);
-        sequence.AddFrame(-2, 4, 58, 54, 23, 40, 3);
-        sequence.AddFrame(-6, 4, 5, 54, 29, 40, 3);
-        sequence.AddFrame(-7, 4, 298, 54, 43, 40, 2);
-        sequence.AddFrame(-4, 4, 200, 4, 39, 40, 1); // total of 48 frames
-
-        sequence = spriteSheet.AddFrameSquence("TrunkBase");
-        sequence.OriginOffset = -AxeMaxTrunkBase.HITBOX.Origin - AxeMaxTrunkBase.HITBOX.Mins;
-        sequence.Hitbox = AxeMaxTrunkBase.HITBOX;
-        sequence.AddFrame(1, -3, 106, 16, 28, 16, 1, true);
-
-        sequence = spriteSheet.AddFrameSquence("TrunkIdle");
-        sequence.OriginOffset = -AxeMaxTrunk.IDLE_HITBOX.Origin - AxeMaxTrunk.IDLE_HITBOX.Mins;
-        sequence.Hitbox = AxeMaxTrunk.IDLE_HITBOX;
-        sequence.AddFrame(-1, -3, 58, 8, 24, 16, 1, true);
-
-        sequence = spriteSheet.AddFrameSquence("TrunkThrown");
-        sequence.OriginOffset = -AxeMaxTrunk.IDLE_HITBOX.Origin - AxeMaxTrunk.IDLE_HITBOX.Mins;
-        sequence.Hitbox = AxeMaxTrunk.IDLE_HITBOX;
-        sequence.AddFrame(3, -2, 154, 15, 32, 18, 1, true);
+        foreach (string name in new[] { "Idle", "Laughing", "Throwing" })
+        {
+            var sequence = spriteSheet.AddFrameSquence(name);
+            sequence.Hitbox = AxeMaxLumberjack.HITBOX;
+            foreach (var frame in X1AxeMaxArtData.Frames)
+                sequence.AddFrame(frame.OriginX, frame.OriginY, frame.Left, frame.Top, frame.Width, frame.Height);
+        }
+        foreach (var part in new[] {
+            (Name: "TrunkBase", Index: 11, Hitbox: AxeMaxTrunkBase.HITBOX),
+            (Name: "TrunkIdle", Index: 12, Hitbox: AxeMaxTrunk.IDLE_HITBOX),
+            (Name: "TrunkThrown", Index: 13, Hitbox: AxeMaxTrunk.IDLE_HITBOX) })
+        {
+            var sequence = spriteSheet.AddFrameSquence(part.Name);
+            sequence.Hitbox = part.Hitbox;
+            var frame = X1AxeMaxArtData.Frames[part.Index];
+            sequence.AddFrame(frame.OriginX, frame.OriginY, frame.Left, frame.Top, frame.Width, frame.Height, 1, true);
+        }
 
         spriteSheet.ReleaseCurrentTexture();
+        Engine.PrecacheEntityAssets<AxeMaxTrunkBase>();
+        Engine.PrecacheEntityAssets<AxeMaxLumberjack>();
+        Engine.PrecacheEntityAssets<AxeMaxTrunk>();
+        Engine.PrecacheEntityAssets<AxeMaxTrunkHurtbox>();
     }
     #endregion
 

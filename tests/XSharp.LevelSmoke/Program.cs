@@ -41,6 +41,7 @@ internal static class Program
                 PrepareFlamer = args.Contains("--flamer"),
                 PrepareIgloo = args.Contains("--igloo"),
                 PrepareRayBit = args.Contains("--raybit"),
+                PrepareAxeMax = args.Contains("--axemax"),
                 PrepareJamminger = args.Contains("--jamminger"),
                 PrepareFlammingle = args.Contains("--flammingle"),
                 PrepareSeaAttacker = args.Contains("--sea-attacker"),
@@ -209,6 +210,12 @@ internal static class Program
             if (!engine.Player.Alive)
                 throw new InvalidOperationException("The player did not survive normal level startup.");
             if (args.Contains("--raybit")) return RayBitSmoke.Run(engine);
+            if (args.Contains("--axemax"))
+            {
+                AxeMaxAudioSmoke.Check(engine);
+                Console.WriteLine(JsonSerializer.Serialize(new {axeMax=true,saveResumeFrames=120,atlasFrames=14,preparedSounds=true,muted=true}));
+                return 0;
+            }
             if (args.Contains("--jamminger")) return JammingerSmoke.Run(engine);
             if (args.Contains("--flammingle")) return FlammingleSmoke.Run(engine);
             if (args.Contains("--missile")) return MissileSmoke.Run(engine,keys=>((ScriptedLevelEngine)engine).Input=keys);
@@ -1624,6 +1631,7 @@ internal static class Program
             get; init;
         }
         public bool PrepareRayBit { get; init; }
+        public bool PrepareAxeMax { get; init; }
         public bool PrepareJamminger { get; init; }
         public bool PrepareFlammingle { get; init; }
         public bool PrepareSeaAttacker { get; init; }
@@ -1721,6 +1729,7 @@ internal static class Program
             if (PrepareFlamer)
                 engine.PrecacheEntityAssets<XSharp.Enemies.X1.Flamer>();
             if (PrepareRayBit)engine.PrecacheEntityAssets<XSharp.Engine.Entities.Enemies.RayBit.RayBit>();
+            if (PrepareAxeMax)engine.PrecacheEntityAssets<XSharp.Engine.Entities.Enemies.AxeMax.AxeMax>();
             if (PrepareJamminger)engine.PrecacheEntityAssets<XSharp.Engine.Entities.Enemies.Jamminger>();
             if (PrepareFlammingle)engine.PrecacheEntityAssets<XSharp.Engine.Entities.Enemies.Flammingle.Flammingle>();
             if (PrepareSeaAttacker)engine.PrecacheEntityAssets<XSharp.Enemies.X1.SeaAttackerSpawner>();

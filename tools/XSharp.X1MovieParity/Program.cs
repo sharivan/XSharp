@@ -110,7 +110,7 @@ internal static class Program
                     else{engine.Input=movie[frame-1];BaseEngine.RunSingleFrame();}
                 }
                 RequireMutedOutput(engine);
-                if(traceActors&&(frame>=200&&frame<=220||frame>=300&&frame<=400))TraceActors(engine,frame,output);
+                if(traceActors&&(frame>=200&&frame<=220||frame>=292&&frame<=430))TraceActors(engine,frame,output);
                 int x=SP(player.Origin.X),y=SP(player.Origin.Y),vx=SP(player.Velocity.X),vy=-SP(player.Velocity.Y);
                 int xr=Residue(player.Origin.X),yr=Residue(player.Origin.Y),vxr=Residue(player.Velocity.X),vyr=Residue(player.Velocity.Y);
                 bool position=x==expected["x"]&&y==expected["y"]&&xr==0&&yr==0;
@@ -192,7 +192,14 @@ internal static class Program
         var actors=engine.Entities.OfType<Sprite>().Where(s=>(s.GetType().Name.StartsWith("AxeMax",StringComparison.Ordinal)||s.GetType().Name.StartsWith("RayBit",StringComparison.Ordinal))||s is XSharp.Engine.Entities.Weapons.Weapon).Select(s=>new{
             type=s.GetType().Name,s.Index,s.Alive,s.Spawning,s.MarkedToRemove,s.Invincible,
             health=(double)s.Health,parent=s.Parent?.Index,
-            direction=s.Direction.ToString(),nativePhase=s is XSharp.Engine.Entities.Enemies.RayBit.RayBit body ? (byte?)body.OriginalControl.Phase : null,
+            direction=s.Direction.ToString(),actorFrame=s.FrameCounter,
+            nativePhase=s switch {
+                XSharp.Engine.Entities.Enemies.RayBit.RayBit body => (byte?)body.OriginalControl.Phase,
+                XSharp.Engine.Entities.Enemies.AxeMax.AxeMaxLumberjack lumberjack => (byte?)lumberjack.OriginalControl.Phase,
+                _ => null },
+            nativeSubphase=s is XSharp.Engine.Entities.Enemies.AxeMax.AxeMaxLumberjack lum ? (byte?)lum.OriginalControl.Subphase : null,
+            nativeActionTimer=s is XSharp.Engine.Entities.Enemies.AxeMax.AxeMaxLumberjack clock ? (byte?)clock.OriginalControl.Timer : null,
+            nativeRegenerationTimer=s is XSharp.Engine.Entities.Enemies.AxeMax.AxeMaxTrunkBase pile ? (byte?)pile.NativeRegeneration.Timer : null,
             x=(double)s.Origin.X,y=(double)s.Origin.Y,vx=(double)s.Velocity.X,vy=(double)s.Velocity.Y,
             hitbox=new{left=(double)s.Hitbox.Left,top=(double)s.Hitbox.Top,right=(double)s.Hitbox.Right,bottom=(double)s.Hitbox.Bottom}
         }).ToArray();

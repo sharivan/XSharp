@@ -9,6 +9,17 @@ import regenerate_levels as tool
 
 
 class RegenerationTests(unittest.TestCase):
+    def test_axemax_requires_native_column_policy_and_semantic_class(self):
+        entries={"level.json":b'{"game":"X1","stageId":8,"id":"X1/08"}',"events/native.json":b'[{"type":3,"id":11,"subtype":0,"x":469,"y":1160}]',"entities/entities.json":b'[]'}
+        with self.assertRaisesRegex(ValueError,"Axe Max"):tool.validate_identity(entries,"X1",8)
+        props={"origin":{"x":"469","y":"1160"},"SpawnOnNear":True,"SpawnOnCameraColumn":True,"Respawnable":True}
+        def write():entries["entities/entities.json"]=json.dumps([{"ClassName":"enemy_axe_max","Properties":props}]).encode()
+        write();tool.validate_identity(entries,"X1",8)
+        props['SpawnOnCameraColumn']=False;write()
+        with self.assertRaisesRegex(ValueError,"Axe Max"):tool.validate_identity(entries,"X1",8)
+        props['SpawnOnCameraColumn']=True;props['subid']=0;write()
+        with self.assertRaisesRegex(ValueError,"native fields"):tool.validate_identity(entries,"X1",8)
+
     def test_raybit_requires_semantic_column_activation_and_native_reentry(self):
         entries={"level.json":b'{"game":"X1","stageId":8,"id":"X1/08"}',
                  "events/native.json":b'[{"type":3,"id":81,"subtype":0,"x":347,"y":1173}]',

@@ -3,9 +3,9 @@
   "hashing": "SHA256 of UTF-8 text without BOM and with normalized LF line endings",
   "scope": "Discovery of named historical validation receipts and managed test files; not a completeness claim or semantic coverage proof",
   "command": "pwsh -NoProfile -File tools/Test-Regressions.ps1 -NoRestore",
-  "historicalReceiptCount": 96,
+  "historicalReceiptCount": 97,
   "managedTestProjectCount": 9,
-  "managedTestFileCount": 519,
+  "managedTestFileCount": 524,
   "records": [
     {
       "artifact": "docs/audio-extractor-validation.json",
@@ -582,6 +582,24 @@
       "automatedCases": []
     },
     {
+      "artifact": "docs/parity/penguin-stage-begin/axemax-fix/validation.json",
+      "sha256": "FDEAA4E933BBA42AEFDE32285AECC1A3A32579F7AC015840AA94ACCC7A8B0154",
+      "coverageReview": "mapped-partial",
+      "automatedCases": [
+        "axemax-native-cycle",
+        "axemax-native-clocks",
+        "axemax-megaedx-research",
+        "axemax-art-regeneration",
+        "axemax-production-save",
+        "axemax-native-source",
+        "axemax-penguin-contract",
+        "axemax-research-sync",
+        "axemax-semantic-export",
+        "axemax-regeneration-policy",
+        "axemax-production-prefix"
+      ]
+    },
+    {
       "artifact": "docs/parity/penguin-stage-begin/ground-contact-validation.json",
       "sha256": "10EFA8480274D38E34748264814B52373C49936F4259A59F3DA2A4D521DF6446",
       "coverageReview": "mapped-partial",
@@ -785,7 +803,7 @@
     },
     {
       "project": "EnemyExtractor.Tests/EnemyExtractor.Tests.csproj",
-      "testFileCount": 23
+      "testFileCount": 24
     },
     {
       "project": "XSharp.Audio.Tests/XSharp.Audio.Tests.csproj",
@@ -805,7 +823,7 @@
     },
     {
       "project": "XSharp.Render.Tests/XSharp.Render.Tests.csproj",
-      "testFileCount": 33
+      "testFileCount": 34
     },
     {
       "project": "XSharp.Scripting.Tests/XSharp.Scripting.Tests.csproj",
@@ -813,7 +831,7 @@
     },
     {
       "project": "XSharp.Tests/XSharp.Tests.csproj",
-      "testFileCount": 420
+      "testFileCount": 423
     }
   ],
   "managedTestFiles": [
@@ -824,6 +842,7 @@
     "AudioExtractor.Tests/NativeSoundNamingTests.cs",
     "AudioExtractor.Tests/NativeSoundRepeatProbeTests.cs",
     "AudioExtractor.Tests/SnesAudioStateTests.cs",
+    "EnemyExtractor.Tests/AxeMaxArtTests.cs",
     "EnemyExtractor.Tests/CapsuleWaitArtTests.cs",
     "EnemyExtractor.Tests/ExtractionTests.cs",
     "EnemyExtractor.Tests/FlammingleArtTests.cs",
@@ -881,6 +900,7 @@
     "XSharp.Physics.Tests/ObliqueLaunchTests.cs",
     "XSharp.Physics.Tests/VerticalPhysicsTests.cs",
     "XSharp.Physics.Tests/X2VerticalTraceTests.cs",
+    "XSharp.Render.Tests/AxeMaxProductionTests.cs",
     "XSharp.Render.Tests/CameraPresentationProductionTests.cs",
     "XSharp.Render.Tests/Dx9ResourceLifetimeTests.cs",
     "XSharp.Render.Tests/Dx9SpriteImageTests.cs",
@@ -937,6 +957,7 @@
     "XSharp.Tests/ArmorSoldierCombatRegressionTests.cs",
     "XSharp.Tests/ArmorSoldierIntegrationTests.cs",
     "XSharp.Tests/ArmorTerrainTests.cs",
+    "XSharp.Tests/AxeMaxNativeCycleTests.cs",
     "XSharp.Tests/AxeMaxNativeSoundTests.cs",
     "XSharp.Tests/BallDeVouxIntegrationTests.cs",
     "XSharp.Tests/BallDeVouxMotionTests.cs",
@@ -1062,6 +1083,7 @@
     "XSharp.Tests/LogicScriptEntityTests.cs",
     "XSharp.Tests/MissileNativeTests.cs",
     "XSharp.Tests/MixedCapsulePoseTests.cs",
+    "XSharp.Tests/Mmx1AxeMaxResearchTests.cs",
     "XSharp.Tests/Mmx1ItemDropResearchTests.cs",
     "XSharp.Tests/Mmx1SlopeResearchTests.cs",
     "XSharp.Tests/Mmx2RuntimeResearchTests.cs",
@@ -1200,6 +1222,7 @@
     "XSharp.Tests/WeaponOptionsTests.cs",
     "XSharp.Tests/X1ArmBusterTests.cs",
     "XSharp.Tests/X1ArmMuzzleTests.cs",
+    "XSharp.Tests/X1AxeMaxSourceTests.cs",
     "XSharp.Tests/X1BaseChargeAdmissionTests.cs",
     "XSharp.Tests/X1BusterChargeTests.cs",
     "XSharp.Tests/X1BusterProfileAssetTests.cs",

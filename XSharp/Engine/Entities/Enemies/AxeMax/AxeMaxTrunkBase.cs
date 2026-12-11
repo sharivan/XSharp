@@ -1,4 +1,5 @@
-﻿using System.Collections.Generic;
+﻿using XSharp.Gameplay.X1;
+using System.Collections.Generic;
 
 using XSharp.Engine.Collision;
 using XSharp.Engine.Graphics;
@@ -25,6 +26,7 @@ public class AxeMaxTrunkBase : Sprite
     private EntityReference<AxeMax> axeMax;
     private List<EntityReference<AxeMaxTrunk>> trunkPile;
     internal BitSet readyTrunks;
+    public X1AxeMaxRegeneration NativeRegeneration { get; } = new();
 
     public bool IsReady => trunkPile.Count == TrunkCount && IsAllTrunksReady();
 
@@ -106,6 +108,7 @@ public class AxeMaxTrunkBase : Sprite
         FirstRegenerating = true;
         Regenerating = true;
         ThrownTrunkCount = 0;
+        NativeRegeneration.Initialize();
 
         trunkPile.Clear();
         readyTrunks.Clear();
@@ -137,21 +140,13 @@ public class AxeMaxTrunkBase : Sprite
     {
         base.OnThink();
 
-        if (!Regenerating)
+        bool throwing = AxeMax.Lumberjack is { Alive: true, MarkedToRemove: false, Throwing: true };
+        if (NativeRegeneration.Advance(trunkPile.Count >= TrunkCount, throwing, trunkPile.Count > 0))
         {
-            if (trunkPile.Count < TrunkCount && ThrownTrunkCount == 0 && !AxeMax.Lumberjack.Throwing && IsAllTrunksReady())
-            {
-                Regenerating = true;
-                SpawnTrunk(trunkPile.Count);
-            }
+            Regenerating = true;
+            SpawnTrunk(trunkPile.Count);
         }
-        else if (IsAllTrunksReady())
-        {
-            if (trunkPile.Count == TrunkCount)
-                Regenerating = false;
-            else
-                SpawnTrunk(trunkPile.Count);
-        }
+        if (IsReady) Regenerating = false;
     }
 
     protected override void OnDeath()

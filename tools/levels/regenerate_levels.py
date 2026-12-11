@@ -78,18 +78,19 @@ def validate_identity(entries, game, stage):
                 if sum(e["ClassName"] == name for e in entities) != 1:
                     raise ValueError("Gator stage is missing its unique presentation controller: " + name)
     for entity in entities:
-        if entity["ClassName"] in ("enemy_gunvolt", "enemy_raybit", "enemy_aclanda", "func_capsule_x1", "func_capsule_x3") or (
+        if entity["ClassName"] in ("enemy_gunvolt", "enemy_raybit", "enemy_axe_max", "enemy_aclanda", "func_capsule_x1", "func_capsule_x3") or (
                 entity["ClassName"] == "func_capsule" and "Game" in entity["Properties"]):
             if any(k.lower() in ("id", "subid", "subtype") for k in entity["Properties"]):
                 raise ValueError("Reviewed placement leaked packed native fields")
     if game == "X1" and "events/native.json" in entries:
         native = json.loads(entries["events/native.json"])
-        expected_raybits = Counter((e["x"], e["y"]) for e in native if e["type"] == 3 and e["id"] == 0x51)
-        raybits = [e["Properties"] for e in entities if e["ClassName"] == "enemy_raybit"]
-        actual_raybits = Counter((int(float(p["origin"]["x"])), int(float(p["origin"]["y"]))) for p in raybits)
-        if expected_raybits != actual_raybits or any(
-                p.get(name) is not True for p in raybits for name in ("SpawnOnNear", "SpawnOnCameraColumn", "Respawnable")):
-            raise ValueError("Ray Bit placements must preserve native column activation and re-entry")
+        for event_id, class_name, label in ((0x51,"enemy_raybit","Ray Bit"),(0x0B,"enemy_axe_max","Axe Max")):
+            expected_actors = Counter((e["x"], e["y"]) for e in native if e["type"] == 3 and e["id"] == event_id)
+            actors = [e["Properties"] for e in entities if e["ClassName"] == class_name]
+            actual_actors = Counter((int(float(p["origin"]["x"])), int(float(p["origin"]["y"]))) for p in actors)
+            if expected_actors != actual_actors or any(
+                    p.get(name) is not True for p in actors for name in ("SpawnOnNear", "SpawnOnCameraColumn", "Respawnable")):
+                raise ValueError(label+" placements must preserve native column activation and re-entry")
         expected = sorted((e["x"], e["y"], e["subtype"] != 0) for e in native if e["type"] == 2 and e["id"] == 15)
         actual = sorted((int(float(e["Properties"]["origin"]["x"])), int(float(e["Properties"]["origin"]["y"])), e["Properties"]["ExtendedRise"])
                         for e in entities if e["ClassName"] == "logic_sea_attacker_spawner")

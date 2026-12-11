@@ -82,11 +82,17 @@ public class AxeMaxTrunk : Sprite, IFSMEntity<AxeMaxTrunkState>
 
     private void OnStartIdle(EntityState state, EntityState lastState)
     {
+        EnsureHurtbox();
+        TrunkBase?.NotifyTrunkReady(this);
+    }
+
+    private void EnsureHurtbox()
+    {
+        if ((Hurtbox.Alive || Hurtbox.Spawning) && !Hurtbox.MarkedToRemove)
+            return;
         Hurtbox.Origin = Origin;
         Hurtbox.Trunk = this;
         Hurtbox.Spawn();
-
-        TrunkBase?.NotifyTrunkReady(this);
     }
 
     private void OnIdle(EntityState state, long frameCounter)
@@ -103,10 +109,10 @@ public class AxeMaxTrunk : Sprite, IFSMEntity<AxeMaxTrunkState>
         var origin = PixelOrigin;
         var targetOrigin = TrunkBase.GetTrunkPositionFromIndex(TrunkIndex);
 
-        if (origin.Y <= targetOrigin.Y)
-            State = AxeMaxTrunkState.IDLE;
-        else
+        if (origin.Y > targetOrigin.Y)
             Origin += Vector.UP_VECTOR;
+        if (PixelOrigin.Y <= targetOrigin.Y)
+            State = AxeMaxTrunkState.IDLE;
     }
 
     private void OnStartThrown(EntityState state, EntityState lastState)
@@ -156,6 +162,9 @@ public class AxeMaxTrunk : Sprite, IFSMEntity<AxeMaxTrunkState>
             Origin = (Origin.X, Origin.Y + 16);
             State = AxeMaxTrunkState.RISING;
         }
+
+        // Projectile08 receives weapons while rising; reaching idle must not refill HP.
+        EnsureHurtbox();
 
         // $81:B201 queues 7D on log initialization, including regenerated logs;
         // the later throwing state does not request this formation sound again.

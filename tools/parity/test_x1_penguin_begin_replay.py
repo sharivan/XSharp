@@ -6,12 +6,41 @@ import shutil
 import tempfile
 from pathlib import Path
 import unittest
-from run_x1_penguin_begin_replay import verify_contract, verify_raybit_contacts
+from run_x1_penguin_begin_replay import verify_contract, verify_raybit_contacts, verify_axemax_clocks
 
 ROOT = Path(__file__).resolve().parents[2]/'docs/parity/penguin-stage-begin/engine'
 
 
 class PenguinBeginContractTests(unittest.TestCase):
+    def test_axemax_receipt_preserves_its_exact_reviewed_evidence_bytes(self):
+        root=ROOT.parent/'axemax-fix'
+        receipt=json.loads((root/'validation.json').read_text())
+        for relative,expected in receipt['artifacts'].items():
+            self.assertEqual(expected,hashlib.sha256((root/relative).read_bytes()).hexdigest().upper(),relative)
+
+    def test_axemax_repair_protects_extended_motion_and_actual_controller_prefixes(self):
+        current=ROOT.parent/'axemax-fix/engine'
+        with (current/'comparison.csv').open(encoding='utf-8-sig') as stream:rows=list(csv.DictReader(stream))
+        report=json.loads((current/'report.json').read_text())
+        verify_contract(rows,report,motion_last=403,velocity_last=404,camera_last=403)
+        self.assertEqual(404,report['firstPosition']);self.assertEqual(405,report['firstVelocity'])
+        scene=gzip.decompress((ROOT.parent/'native/scene.bin.gz').read_bytes())
+        verify_axemax_clocks(scene,current/'actors')
+        rows[400-158]['dx']='1'
+        with self.assertRaisesRegex(ValueError,'400.*dx'):verify_contract(rows,report,motion_last=403,velocity_last=404,camera_last=403)
+
+    def test_axemax_clock_or_admission_corruption_is_rejected_without_certifying_later_contact(self):
+        current=ROOT.parent/'axemax-fix/engine/actors'
+        scene=gzip.decompress((ROOT.parent/'native/scene.bin.gz').read_bytes())
+        for frame,actor_type,field,value,message in [(292,'AxeMax','Spawning',False,'admission'),
+            (323,'AxeMaxLumberjack','nativePhase',2,'nativePhase'),(330,'AxeMaxLumberjack','nativeActionTimer',99,'nativeActionTimer'),
+            (336,'AxeMaxTrunkBase','nativeRegenerationTimer',16,'regeneration'),(330,'AxeMaxLumberjack','health',4,'HP')]:
+            with self.subTest(field=field),tempfile.TemporaryDirectory() as temporary:
+                target=Path(temporary)/'actors';shutil.copytree(current,target);p=target/f'{frame}.json';data=json.loads(p.read_text())
+                actor=next(a for a in data['actors'] if a['type']==actor_type and a['Index'] in (8,9,10));actor[field]=value
+                p.write_text(json.dumps(data))
+                with self.assertRaisesRegex(ValueError,message):verify_axemax_clocks(scene,target)
+
     def setUp(self):
         with (ROOT/'comparison.csv').open(encoding='utf-8-sig') as stream:
             self.rows = list(csv.DictReader(stream))

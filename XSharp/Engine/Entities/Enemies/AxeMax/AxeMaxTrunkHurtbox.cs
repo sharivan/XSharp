@@ -53,6 +53,14 @@ public class AxeMaxTrunkHurtbox : Enemy
         return COLLISION_BOX_LEGS_HEIGHT;
     }
 
+    protected override FixedSingle GetWeaponDamage(Sprite attacker, FixedSingle damage)
+    {
+        if (damage > 0 && attacker is INativeWeaponAttack
+            { UsesOriginalWeaponDamage: true, WeaponGame: Content.OriginalGame.X1, NativeWeaponIndex: < 30 } attack)
+            return Players.X1EnemyDamageData.Standard[attack.NativeWeaponIndex];
+        return base.GetWeaponDamage(attacker, damage);
+    }
+
     protected override Box GetHitbox()
     {
         return HITBOX;

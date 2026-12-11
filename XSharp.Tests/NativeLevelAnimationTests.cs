@@ -8,6 +8,25 @@ namespace XSharp.Tests;
 
 public sealed class NativeLevelAnimationTests
 {
+    [SupportedRomFact(0)]
+    public void PenguinAxeMaxPlacementsExportSemanticColumnAdmissionWithoutPackedFields()
+    {
+        var writer=new LevelWriter();writer.Load(RomPath(0),8);
+        using var stream=new MemoryStream();writer.Save(stream,false);stream.Position=0;
+        using var zip=new ZipArchive(stream);
+        using var json=JsonDocument.Parse(zip.GetEntry("entities/entities.json")!.Open());
+        var rows=json.RootElement.EnumerateArray().Where(e=>e.GetProperty("ClassName").GetString()=="enemy_axe_max").ToArray();
+        Assert.Equal(2,rows.Length);
+        Assert.All(rows,row=>
+        {
+            var p=row.GetProperty("Properties");
+            Assert.True(p.GetProperty("SpawnOnNear").GetBoolean());Assert.True(p.GetProperty("SpawnOnCameraColumn").GetBoolean());Assert.True(p.GetProperty("Respawnable").GetBoolean());
+            Assert.False(p.TryGetProperty("id",out _));Assert.False(p.TryGetProperty("subid",out _));
+        });
+        using var native=JsonDocument.Parse(zip.GetEntry("events/native.json")!.Open());
+        Assert.Equal(2,native.RootElement.EnumerateArray().Count(e=>e.GetProperty("type").GetInt32()==3 && e.GetProperty("id").GetInt32()==0x0B));
+    }
+
     private static readonly string[] RomNames = ["ShittyDash.mmx", "BestGame.mmx", "ZeroIsJegue.mmx"];
     private static string RomPath(int game) => Environment.GetEnvironmentVariable("XSHARP_TEST_ROM_X" + (game + 1)) ??
         Path.Combine(Root, "XSharp/Assets/ROMs", RomNames[game]);

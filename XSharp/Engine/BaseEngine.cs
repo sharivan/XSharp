@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
@@ -4916,7 +4916,8 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
     {
         AxeMax entity = Entities.Create<AxeMax>(new
         {
-            Origin = origin
+            Origin = origin,
+            SpawnOnCameraColumn = true
         });
 
         entity.Place();

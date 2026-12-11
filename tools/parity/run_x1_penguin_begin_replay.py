@@ -11,7 +11,7 @@ from audit_movie_motion import audit, require
 ROOT = Path(__file__).resolve().parents[2]
 
 
-def verify_contract(rows, report, *, motion_last=380, rng_last=419):
+def verify_contract(rows, report, *, motion_last=380, rng_last=419, velocity_last=397, camera_last=380):
     require(len(rows) == 834 and [int(r['frame']) for r in rows] == list(range(158, 992)),
             'Expected original frame158 and all833 subsequent input results.')
     require(report['firstComparedFrame'] == 158 and not report['completeMovie'] and
@@ -29,10 +29,10 @@ def verify_contract(rows, report, *, motion_last=380, rng_last=419):
             native = 0 if frame == 158 else 2 if frame <= 163 else 4
             require(row['xsharp_state'] == state and int(row['original_state']) == native,
                     f'Penguin{frame}: validated standing/walking transition regressed.')
-        if frame <= 397:
+        if frame <= velocity_last:
             for field in ('dvx', 'dvy', 'vx_residue', 'vy_residue'):
                 require(int(row[field]) == 0, f'Penguin{frame}: validated velocity regressed.')
-        if frame <= 380:
+        if frame <= camera_last:
             for axis in ('x', 'y'):
                 require(float(row['original_camera_'+axis]) == float(row['xsharp_camera_'+axis]),
                         f'Penguin{frame}: validated camera prefix regressed.')
@@ -60,6 +60,31 @@ def verify_raybit_contacts(scene, directory):
             require(actor['direction']==('RIGHT' if source[0x11]&64 else 'LEFT'),f'Ray Bit{frame}: native facing regressed')
             for axis,offset in [('x',4),('y',7)]:
                 require(actor[axis]==int.from_bytes(source[offset:offset+3],'little')/256,f'Ray Bit{frame}: {axis} regressed')
+
+
+def verify_axemax_clocks(scene, directory):
+    """Protect live native admission/clocks; do not bless the later projectile/contact differences."""
+    for frame in range(292,365):
+        source=scene[frame*8192+0xE68:frame*8192+0xE68+64]
+        require(source[0]!=0 and source[10]==0x0B,f'Axe Max{frame}: native slot is not the reviewed actor')
+        data=json.loads((Path(directory)/f'{frame}.json').read_text(encoding='utf-8-sig'))['actors']
+        root=next(a for a in data if a['type']=='AxeMax' and a['x']==469 and a['y']==1160)
+        require(root['Alive']==(source[1]!=0) and root['Spawning']==(source[1]==0),f'Axe Max{frame}: native admission regressed')
+        if frame>=293:
+            body=next(a for a in data if a['type']=='AxeMaxLumberjack' and a['parent']==root['Index'])
+            pile=next(a for a in data if a['type']=='AxeMaxTrunkBase' and a['parent']==root['Index'])
+            # The first child-contact difference is337. Later equal timer values
+            # cannot certify a contiguous native regeneration prefix beyond336.
+            if frame<=336:
+                require(pile['nativeRegenerationTimer']==source[11],f'Axe Max{frame}: regeneration clock regressed')
+        if 293<=frame<=364:
+            require(body['Alive'],f'Axe Max{frame}: body retired before its reviewed clock window')
+            for name,offset in [('nativePhase',1),('nativeSubphase',2),('nativeActionTimer',0x3B)]:
+                require(body[name]==source[offset],f'Axe Max{frame}: {name} regressed')
+            for axis,offset in [('x',4),('y',7)]:
+                require(body[axis]==int.from_bytes(source[offset:offset+3],'little')/256,f'Axe Max{frame}: body {axis} regressed')
+            if frame<=338:
+                require(body['health']==(source[0x27]&127),f'Axe Max{frame}: validated HP regressed')
 
 
 def main():
@@ -99,10 +124,11 @@ def main():
     with (comparison/'comparison.csv').open(encoding='utf-8-sig') as stream:
         rows = list(csv.DictReader(stream))
     report = json.loads((comparison/'report.json').read_text(encoding='utf-8-sig'))
-    verify_contract(rows, report)
+    verify_contract(rows, report, motion_last=403, velocity_last=404, camera_last=403)
     verify_raybit_contacts((reference/'scene.bin').read_bytes(), comparison/'actors')
+    verify_axemax_clocks((reference/'scene.bin').read_bytes(), comparison/'actors')
     (output/'motion-audit.json').write_text(json.dumps(result, indent=2)+'\n', encoding='utf-8')
-    print('Validated Penguin begin motion159..380, velocity through397, camera through380, RNG through419, HP through412 and Ray Bit admission/HP/phase/facing200..220; startup and later discrepancies remain open.')
+    print('Validated Penguin begin motion159..403, velocity through404, camera through403, RNG through419, HP through412, Ray Bit200..220 and bounded Axe Max admission/action clocks292..364 (regeneration through336); startup and later discrepancies remain open.')
 
 
 if __name__ == '__main__':

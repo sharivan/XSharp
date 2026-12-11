@@ -1,4 +1,4 @@
-<Project Sdk="Microsoft.NET.Sdk">
+﻿<Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <TargetFramework>net9.0</TargetFramework>
     <IsTestProject>true</IsTestProject>
@@ -7,6 +7,9 @@
     <Nullable>enable</Nullable>
   </PropertyGroup>
   <ItemGroup>
+    <None Include="../XSharp/Assets/Sprites/Enemies/X1/AxeMax.png" Link="Fixtures/AxeMax/AxeMax.png" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../XSharpShared/Engine/Enemies/X1/X1AxeMaxArtData.g.cs" Link="Fixtures/AxeMax/X1AxeMaxArtData.g.cs" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../docs/enemies/native/axemax-art.json" Link="Fixtures/AxeMax/AxeMax.art.json" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../XSharp.Enemies.X1/Assets/Enemies/LiftCannon.png;../XSharp.Enemies.X1/Assets/Enemies/LiftCannon.json" Link="Fixtures/LiftCannon/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../XSharp/Assets/Sprites/Enemies/X1/Flammingle.png" Link="Fixtures/Flammingle/Flammingle.png" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../XSharpShared/Engine/Enemies/X1/X1FlammingleArtData.g.cs" Link="Fixtures/Flammingle/X1FlammingleArtData.g.cs" CopyToOutputDirectory="PreserveNewest" />

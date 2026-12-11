@@ -1,0 +1,255 @@
+{
+  "date": "2026-12-11",
+  "scope": "Functional source-derived Axe Max cycle, native art, admission and regeneration; bounded Penguin comparison, not full scene parity",
+  "source": {
+    "catalog": "MegaEDXCore/Research/mmx1-axemax.json",
+    "catalogSha256": "80E58DE8A5A17AFA7AF6BE3D2E978E4F3D4D9F892D591DE1A1BA7B8D832BCFCA",
+    "symbolsPerRevision": 7,
+    "retainedBytesPerRevision": 1378,
+    "revisions": [
+      "449A00631208FBCC8D58209E66D0D488674B7FB1",
+      "C65216760BA99178100A10D98457CF11496C2097"
+    ],
+    "bodyEntries": [
+      "81D023",
+      "81D033"
+    ],
+    "logEntries": [
+      "81B187",
+      "81B191"
+    ],
+    "animationTable": "AFB08D",
+    "animationBytesEqual": true,
+    "captureCore": "BSNESv115+",
+    "newLiveEmulatorRun": false
+  },
+  "failedBefore": {
+    "bodyStatsAndPrematureRegeneration": {
+      "passed": 8,
+      "failed": 2,
+      "notExecuted": 0,
+      "trx": "%TEMP%/xsharp-axemax-source-before/before.trx"
+    },
+    "risingReceiverAndTransition": {
+      "passed": 0,
+      "failed": 1,
+      "notExecuted": 0,
+      "trx": "%TEMP%/xsharp-axemax-rising-before-valid/before.trx"
+    }
+  },
+  "validation": {
+    "focused": {
+      "passed": 19,
+      "failed": 0,
+      "notExecuted": 0,
+      "trx": "%TEMP%/xsharp-axemax-custom-pile-preserved/focused.trx"
+    },
+    "extractor": {
+      "passed": 124,
+      "failed": 0,
+      "notExecuted": 0,
+      "trx": "%TEMP%/xsharp-axemax-art-full-with-sources/art.trx"
+    },
+    "production": {
+      "passed": 1,
+      "failed": 0,
+      "notExecuted": 0,
+      "trx": "%TEMP%/xsharp-axemax-mid-burst-production/render.trx"
+    },
+    "studio": {
+      "passed": 74,
+      "failed": 0,
+      "notExecuted": 3,
+      "trx": "%TEMP%/hunterbase-axemax-source-full/studio.trx"
+    },
+    "sharedGate": {
+      "state": "passed in phases after reviewed evidence hash refresh",
+      "path": "%TEMP%/xsharp-axemax-native-full-regressions",
+      "managedPassed": 8089,
+      "managedFailed": 0,
+      "managedSkipped": 0,
+      "pythonPassed": 272,
+      "pythonFailed": 0,
+      "pythonSkipped": 0,
+      "completedInPhases": true,
+      "initialFailure": "New projectile-follow-up equality annotation changed its raw artifact bytes after receipt creation. Other pinned evidence unchanged.",
+      "replayBuildRetry": "Parallel replay builds initially collided on their shared intermediate DLL; sequential retry passed.",
+      "replays": [
+        "Iceless bounded existing contract",
+        "Penguin begin extended bounded contract"
+      ],
+      "scope": "Retained full managed TRX results; inventory4/tools56/parity147/levels32/bizhawk-tools33 Python cases; final production replays muted from construction. Not a single clean full-runner invocation."
+    },
+    "releaseBuilds": {
+      "demo": true,
+      "sandbox": true,
+      "warnings": 0,
+      "errors": 0
+    }
+  },
+  "movie": {
+    "completeMovie": false,
+    "completeScene": false,
+    "firstPosition": 404,
+    "firstVelocity": 405,
+    "firstCamera": 404,
+    "firstRng": 420,
+    "exactMotion": 245,
+    "comparedInputFrames": 833,
+    "motionPercent": 29.41176470588235,
+    "motionGuard": [
+      159,
+      403
+    ],
+    "velocityThrough": 404,
+    "cameraThrough": 403,
+    "rngThrough": 419,
+    "hpThrough": 412,
+    "actorAdmission": [
+      292,
+      293
+    ],
+    "actorActionClocks": [
+      293,
+      364
+    ],
+    "actorRegenerationClock": [
+      293,
+      336
+    ],
+    "actorHealth": [
+      293,
+      338
+    ],
+    "firstChildContactDifference": 337,
+    "firstBodyHealthDifference": 339,
+    "nativeBodyDeath": 365,
+    "engineBodyDeath": 370,
+    "muted": true,
+    "noRomAtRuntime": true,
+    "nativeCadenceAssistance": false,
+    "heldUpdates": 0
+  },
+  "controllerFixture": {
+    "frames": 106,
+    "range": [
+      293,
+      398
+    ],
+    "externalInputs": "Declared child-update and fatal-hit inputs from retained native capture; not autonomous scene parity"
+  },
+  "completeHost": {
+    "saveAfter": "First released log, during throw animation",
+    "saveResumeFrames": 120,
+    "checks": [
+      "Native displayed body frame",
+      "Body/log positions, velocities and HP",
+      "Animation, phase, subphase and action timer",
+      "Regeneration clock",
+      "RNG",
+      "Prepared sounds and no repeated formation cue",
+      "All eight output channels muted"
+    ]
+  },
+  "regeneration": {
+    "state": "passed",
+    "maps": 41,
+    "runtimeClass": "enemy_axe_max",
+    "packedFields": false,
+    "converterSha256": "e02cb81b2dc9b9274d0a4a5a5ef217feae8d60b7ed4ea40723d81bc903a8c894",
+    "ownershipAndRuntimeHashesVerified": true,
+    "editableRoot": "XSharp.LevelSandbox/Assets/LevelSources",
+    "catalogAndDemoAliasVerified": true
+  },
+  "studio": {
+    "commit": "6a1aa2f",
+    "branch": "feature/x1-axemax-research",
+    "scope": "Byte-identical research catalog and revision-aware symbols only"
+  },
+  "remaining": [
+    "Ordinary X1 buster00/01/03 placement, acceleration, animation-dependent collision and hit lifecycle",
+    "Log solid-contact/pushing/carrying and exact retirement/slot occupancy",
+    "Native startup and full actor/event/pool state import",
+    "RNG from420 and later player HP/scene parity",
+    "Remaining Penguin movies in requested order after begin is resolved",
+    "Other incomplete requirements in goal-status-2026-12-11.md"
+  ],
+  "artifacts": {
+    "engine/actors/292.json": "66A94749B674A070508A3B5EE80C405C01F323A93C3C7AFB8A7F8ED41F90F3FA",
+    "engine/actors/293.json": "54F2AC9AF4BF3BD678E48BD51CD5C2948FF5D5B6CE626588E5EF94FC92AB4542",
+    "engine/actors/294.json": "9E8DCE4D026B9237D11B5E213789F11AEEB4F44295021F280B00987D23FBB53B",
+    "engine/actors/295.json": "ECC7F9AF716E7D6A4BF6D1969DEF23E4E36CB2259644DE61D4136435BEAFCC30",
+    "engine/actors/296.json": "90252648B7B6DE862F0FC37362AF96FC9AD4E3C00B327607B06623765005A161",
+    "engine/actors/297.json": "64A62CDCCBACCB243AA8D14319D5952E824A24A514C996848301D447ACEAE2AF",
+    "engine/actors/298.json": "E50B5CC861A823E3DA81B5A83DB9BD697123FBF6FDC7C34AB62D179407ECD7BC",
+    "engine/actors/299.json": "C0DFFE2CA5BF8A7FDAC56A038521D2FB157BC6973BD742422A5B681915338078",
+    "engine/actors/300.json": "1B01E0C69E9305E668724E95193FDF43C807679C425D48A6882CFCAE44F15532",
+    "engine/actors/301.json": "18684CCCB6BA166744681D4F35664279467D193C0F20EDA7D60184BFEB9D3E55",
+    "engine/actors/302.json": "B44C242B905AEDBA0F0BDA0BD1A162AF7D379658A0A171D106E37C54C8AC9C02",
+    "engine/actors/303.json": "4699F24CC09B4139C8A93BBBB1E01797E24D49A7CDC4519F9AA38D4AE4554294",
+    "engine/actors/304.json": "74E3554A8274A625DF1EBE70102D19369DFBE7A6B7CA367DE41BEDAB9ABC3C1A",
+    "engine/actors/305.json": "663E333E217C989DEFB3541FE5B4A41B3DCA732C287C1614E339820A52CEBA18",
+    "engine/actors/306.json": "1B505939237387D837AFCB86E0C739C346BC0E0EADE1E8B3A65D1ACEBD1F7EE9",
+    "engine/actors/307.json": "097E7999F64C078647FF8ABCC62A69AFF1A1B1E7558EBC6F969394C91E8BE85B",
+    "engine/actors/308.json": "06D477316559E7DBD0C71C75EF70DA2196FF5297CA7FB9B04E8A892EF04D4957",
+    "engine/actors/309.json": "152405AC9EAE61090086897C376A5A07454B549CF8F7A1C29CF002AFB1FB97C2",
+    "engine/actors/310.json": "DEA240A87E9007B827B9D50B8BBF6E666D8E7F280370FFCD8335296225C9D103",
+    "engine/actors/311.json": "8B726DAEE56B6AD909B4933C399683EB2EDC82152B27890C1D17E220D00833CA",
+    "engine/actors/312.json": "C5B775DB59B93BF3FEB175918DDA3D17ABA6E113980C0449A2FD96E396467168",
+    "engine/actors/313.json": "2055492F01507668841C6E67559BD649CA59BD2F8DB3FABFADB4E80FF51F64A3",
+    "engine/actors/314.json": "3068D94A5387308562BBF0B6599C24ABBA824A623D74F434CDC35160BE3E221E",
+    "engine/actors/315.json": "B33D69DC0C8C44230A08C8091623C719A2E4D44184D30E7284F35315E29CA41F",
+    "engine/actors/316.json": "FB700BE528429EA93A236C64CEAB91E29F6D422EDC0E8F56CE62C28160C63C54",
+    "engine/actors/317.json": "1D0F1696A15CC615F858E2F961E01B07C8C0311F6712795569C0F0EF545A8F58",
+    "engine/actors/318.json": "7543EE63DD10E9D49AFB9BC806DC2ADE3C51581B21076D3484DC32CC67754235",
+    "engine/actors/319.json": "7BDC63DA37EDA3921E6B0D74820B55734ACD024935AAAB5F237D4D12CE463E0C",
+    "engine/actors/320.json": "DE4B3EA2C84D86FE5335B9E1B50207FAABF1A1012F1806BBD53F6B327A5D7D56",
+    "engine/actors/321.json": "15B76017B12432F510A9B175E60F6B4601910545964B0D2071C9C8E27A8845B5",
+    "engine/actors/322.json": "0DC97D7F14B3834FA546BA952987B572B961B877D831EC7387292C2E9CC65675",
+    "engine/actors/323.json": "F39C8CF5C2D1DBC098A516C4F7573F4412D3109BB8B0335DDFCAD1F8D382D7D2",
+    "engine/actors/324.json": "578B31FCE9BF5138A611017C3EDDBE711419939DB91D336EAD897310CBDA3D3E",
+    "engine/actors/325.json": "5146E8FBC0FB429C9A20D0D666370D01911526C4B2C079F612D1C9D1FEE91034",
+    "engine/actors/326.json": "55266DE77010DAD80997826442F1DBD1013BEB4C28B5EA1C79CB7C87F236C14E",
+    "engine/actors/327.json": "CA7F4054CECC5CA33B24DC830314876F72E6D3D91FAA897A0968EBCEA821B81B",
+    "engine/actors/328.json": "AADC36C4F4AB01B5C79D16B05C693230461B4518E5155E7BBD417297CE3D049D",
+    "engine/actors/329.json": "CBEC3F96284CC0594A71BAA734D05A4387E7E4D7D7DFF7605164665132B39629",
+    "engine/actors/330.json": "4E048674EEFACA2716DCC847E7BB056E30A8B7F68937839E7344F967AA833341",
+    "engine/actors/331.json": "8DAF159C13D2BFE40AE6369A2807A048E3186B02D6293BDF1AD106E40E06C377",
+    "engine/actors/332.json": "2867C4CE5B6F61CD383856C2ED33A802414C0B48EF501D0B9130AE4624F87B51",
+    "engine/actors/333.json": "31F928ED664A4A93D4441CF511F85C7DEBC86B790D5B67654D58D3A2A3C4B29F",
+    "engine/actors/334.json": "06284F37D0DDAB3C1F66670B7BBA2AA23C100CAACD29128A77D166D36991A26D",
+    "engine/actors/335.json": "EB9A04D7E6E6C146496AC4014F3AAF25A1330542B8D75266897ECFA8672BCE29",
+    "engine/actors/336.json": "AE1115991A2643AD32E782359FAAB4DBCB99A81DA267EDA874C795C2E92B1599",
+    "engine/actors/337.json": "5FFF23DF58AB4985A32ACD93E34D8CC517C3055F16112DF29B654CC9D75301DC",
+    "engine/actors/338.json": "6B97EDB0472CB1F8C51BBA4847BE05765E978F1839353BFF780DB03B15BB35F6",
+    "engine/actors/339.json": "8FA38220827C8FB7B3F532C389B86BE99F4D0761A317A86D70C3489BE854233A",
+    "engine/actors/340.json": "B615175DD23241C342E18D40FAABFFAFCD0A5EC1A912B80923650681A4E00873",
+    "engine/actors/341.json": "0A9E1B845CA19E84D0C1B025620AA676BAB7845E5AE0AAAC3EF209345997D30D",
+    "engine/actors/342.json": "4954B47E65BF805181CA185915A929725A7FA4DC87E0C238C7719A49E5AC0E85",
+    "engine/actors/343.json": "8CE716B0E401958A36A6871E94B4F5D74B1D773C5FF14479B960180AC7539C33",
+    "engine/actors/344.json": "FCD29E31916BFE6E196DF3FBE7896A2B6088AA403DF929C72A8662C8B3DB0317",
+    "engine/actors/345.json": "BF3204EC8A7C2C444368B3C64C41DE8661EAFE5385A7DE842B2A3C0B9EF60F53",
+    "engine/actors/346.json": "A34F9B0A2D5DACEBFC41B0FA94CEF8477ECDDAC48A4294515E2450EFDEF03C9E",
+    "engine/actors/347.json": "E535A2501294EB94CFD07EC70459FCD0E33C36BAE4A38D45A2C1398E3074EE56",
+    "engine/actors/348.json": "B28618C7F3DD1F72107DED6942985C68E869A5EF6940BDC135C44CD266C61380",
+    "engine/actors/349.json": "E4EBB8DEDAF132FC3D9F4FB1B1B10A30E13B21207ED1C181F4023C55A4BFBFD2",
+    "engine/actors/350.json": "BA15BFC0105F2795DCDC4DA6C648051672F1D59B80E1F2730189408A96BC7D52",
+    "engine/actors/351.json": "FAAA6EE820BC722C43766505D5FA1FB97B2CF08848E95C5FE92ACB604D5CC833",
+    "engine/actors/352.json": "B96C2514A192F05EB612500AD3141171B4B1DDBE56EF428A008411AD2F99EFB1",
+    "engine/actors/353.json": "AEC58B2EF1B55811AE895C6868F8074EE5C8CD95CD302487839AC90BDE4597D6",
+    "engine/actors/354.json": "3C1B15CEEE6F52FF9F6A82317FF301289688A55B80B9D9609860A47C81720BED",
+    "engine/actors/355.json": "BCBF2A7E9D41143B84C6EBA0033B68E0B6BF82367C3BE59A619EF76E1D0B113E",
+    "engine/actors/356.json": "354D3EEEF3C7F6B2E46F9731547D67D01EB6E8C76537F090351FC3759A7C2B8B",
+    "engine/actors/357.json": "AE62F708576D2A261E8C617E3FF966B79DA01074320B49C7610AA3483B46A44C",
+    "engine/actors/358.json": "29E93743D453D5AF3F74ACAF4EBE4DC4B8A19B9A5E88EDE00DCDAD194E0A2A9B",
+    "engine/actors/359.json": "D9D29D883040B70DDE2568F1A703476010DE5DA43B8046F03451B43193F56475",
+    "engine/actors/360.json": "F50080F27E2D681570029B176F5D34A4867838328283D216C04FF30F6C88FA3A",
+    "engine/actors/361.json": "EDFE87C4B5640C8E5D89ECEBCE9EB9133DD08048686D8305B31AED4551763ED7",
+    "engine/actors/362.json": "F20F07B60F630FC4F7D7E753FCB7F7A1B65EDDD7A56C4CAFF40122334D894360",
+    "engine/actors/363.json": "A3B3E50AC0D48A10833FBF674389BF0C92614FC6BBD98A6D174EA42F8FEF81AE",
+    "engine/actors/364.json": "824BE1840E57703183DACD6F99A3C70F235D2157346EE73FC9E92BA1E6973700",
+    "engine/comparison.csv": "59A9BA3EB73728CB704789362CEB71D5E6B28F9FF434D07F8F15CA1EB9C7B785",
+    "engine/report.json": "5D224053C9A6B7B0710F69340AC4962C198D4E988D07448045A785E2C8DF200A",
+    "projectile-follow-up.json": "5BAB902E0D7BAE5E3DA30321B5E2959920433DC2E700D3566F300732EEBEF2A2"
+  }
+}

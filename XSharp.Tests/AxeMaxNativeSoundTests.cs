@@ -17,7 +17,11 @@ public partial class CommonEnemyIntegrationTests
             Get<Dictionary<string, PrecacheAction>>("precacheActions")[type.AssemblyQualifiedName!] = new PrecacheAction(type) { Called = true };
         var sheet = new MemorySheet();
         foreach (string name in new[] { "TrunkBase", "TrunkIdle", "TrunkThrown", "Idle", "Laughing", "Throwing" })
-            sheet.AddFrameSquence(name).AddFrame(new Box(0, 0, 8, 8), new Box(-4, -4, 8, 8));
+        {
+            var sequence=sheet.AddFrameSquence(name);
+            for(int i=0;i<(name.StartsWith("Trunk")?1:14);i++)
+                sequence.AddFrame(new Box(0, 0, 8, 8), new Box(-4, -4, 8, 8));
+        }
         var sheets = Get<List<SpriteSheet>>("spriteSheets");
         Get<Dictionary<string, int>>("spriteSheetsByName")["AxeMax"] = sheets.Count;
         sheets.Add(sheet);

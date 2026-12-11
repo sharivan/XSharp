@@ -1,4 +1,4 @@
-using System.Globalization;
+﻿using System.Globalization;
 using System.Text.Json;
 using XSharp.Tools.Enemies;
 
@@ -15,6 +15,7 @@ bool x1SnowballArt = false;
 bool x1SnowShooterArt = false;
 bool x1TombotArt = false;
 bool x1RayBitArt = false;
+bool x1AxeMaxArt = false;
 bool x1JammingerArt = false;
 bool x1SpikyArt = false;
 bool x1FlammingleArt = false;
@@ -49,6 +50,9 @@ try
                 break;
             case "--x1-jamminger-art":
                 x1JammingerArt = true;
+                break;
+            case "--x1-axemax-art":
+                x1AxeMaxArt = true;
                 break;
             case "--x1-raybit-art":
                 x1RayBitArt = true;
@@ -174,6 +178,14 @@ try
             throw new ArgumentException("Jamminger art requires --x1-jamminger-art, one --rom and --output directory.");
         X1JammingerArtExporter.Export(RomImage.Load(roms[0]), output);
         Console.WriteLine("Extracted native Jamminger OAM, palette and both animation selectors.");
+        return 0;
+    }
+    if (x1AxeMaxArt)
+    {
+        if (roms.Count != 1 || output == null || args.Length != 5)
+            throw new ArgumentException("Axe Max art requires --x1-axemax-art, one --rom and --output directory.");
+        X1AxeMaxArtExporter.Export(RomImage.Load(roms[0]), output);
+        Console.WriteLine("Extracted native Axe Max body/log OAM, palette and animation scripts.");
         return 0;
     }
     if (x1RayBitArt)
@@ -405,6 +417,7 @@ static void Help() => Console.WriteLine("""
       Export the twelve small17 bubble frames and both original programs.
     EnemyExtractor --rom <X1-USA.sfc> --x1-jamminger-art --output <directory>
       Export the ten Jamminger frames and both original animation selectors.
+    EnemyExtractor --rom <X1-USA.sfc> --x1-axemax-art --output <directory>
     EnemyExtractor --rom <X1-USA.sfc> --x1-raybit-art --output <directory>
     EnemyExtractor --rom <X1-USA.sfc> --x1-tombot-art --output <directory>
     EnemyExtractor --rom <X1-USA.sfc> --x1-snow-shooter-art --output <directory>

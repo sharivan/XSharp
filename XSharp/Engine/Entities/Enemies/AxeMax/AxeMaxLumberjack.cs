@@ -1,4 +1,7 @@
-﻿using XSharp.Engine.Graphics;
+﻿using System.Linq;
+using XSharp.Gameplay.X1;
+using XSharp.Engine.Entities.Weapons;
+using XSharp.Engine.Graphics;
 using XSharp.Math.Fixed;
 using XSharp.Math.Fixed.Geometry;
 
@@ -14,8 +17,8 @@ public enum AxeMaxLumberjackState
 public class AxeMaxLumberjack : Enemy, IFSMEntity<AxeMaxLumberjackState>
 {
     #region StaticFields
-    public static readonly FixedSingle HP = 16;
-    public static readonly FixedSingle CONTACT_DAMAGE = 4;
+    public static readonly FixedSingle HP = 8;
+    public static readonly FixedSingle CONTACT_DAMAGE = 3;
 
     public static readonly Box HITBOX = ((-6, 0), (-12, -16), (12, 16));
     public static readonly Box COLLISION_BOX = ((-6, 0), (-12, -16), (12, 16));
@@ -31,8 +34,8 @@ public class AxeMaxLumberjack : Enemy, IFSMEntity<AxeMaxLumberjackState>
     #endregion
 
     private EntityReference<AxeMax> axeMax;
-    private int throwCounter;
-    private bool laughOnIdle;
+    private long initializedFrame;
+    public X1AxeMaxCycle OriginalControl { get; } = new();
 
     public AxeMax AxeMax
     {
@@ -43,7 +46,7 @@ public class AxeMaxLumberjack : Enemy, IFSMEntity<AxeMaxLumberjackState>
     public AxeMaxLumberjackState State
     {
         get => GetState<AxeMaxLumberjackState>();
-        set => SetState(value);
+        set { if (value == AxeMaxLumberjackState.THROWING) OriginalControl.BeginThrow(); SetState(value); }
     }
 
     public bool Throwing => State == AxeMaxLumberjackState.THROWING;
@@ -64,46 +67,44 @@ public class AxeMaxLumberjack : Enemy, IFSMEntity<AxeMaxLumberjackState>
         SetAnimationNames("Idle", "Laughing", "Throwing");
 
         SetupStateArray<AxeMaxLumberjackState>();
-        RegisterState(AxeMaxLumberjackState.IDLE, OnStartIdle, OnIdle, null, "Idle");
-        RegisterState(AxeMaxLumberjackState.LAUGHING, OnLaughing, "Laughing");
-        RegisterState(AxeMaxLumberjackState.THROWING, OnThrowing, "Throwing");
+        RegisterState(AxeMaxLumberjackState.IDLE, OnOriginalThink, "Idle");
+        RegisterState(AxeMaxLumberjackState.LAUGHING, OnOriginalThink, "Laughing");
+        RegisterState(AxeMaxLumberjackState.THROWING, OnOriginalThink, "Throwing");
     }
 
-    private void OnStartIdle(EntityState state, EntityState lastState)
+    private void OnOriginalThink(EntityState state, long frameCounter)
     {
-        if (lastState != null && (AxeMaxLumberjackState) lastState.ID == AxeMaxLumberjackState.THROWING && throwCounter < AxeMax.TrunkCount)
-            State = AxeMaxLumberjackState.THROWING;
-        else if (laughOnIdle)
-        {
-            laughOnIdle = false;
-            State = AxeMaxLumberjackState.LAUGHING;
-        }
+        if (Engine.FrameCounter != initializedFrame && OriginalControl.Advance(
+            AxeMax.TrunkBase.IsReady, AxeMax.TrunkBase.TrunkPile.Count > 0, AxeMax.TrunkBase.ThrowTrunk))
+            AxeMax.TrunkBase.NativeRegeneration.DelayAfterThrow();
+        SetState(OriginalControl.Throwing ? AxeMaxLumberjackState.THROWING :
+            OriginalControl.Subphase == 4 ? AxeMaxLumberjackState.LAUGHING : AxeMaxLumberjackState.IDLE);
+        string sequence = State == AxeMaxLumberjackState.THROWING ? "Throwing" : State == AxeMaxLumberjackState.LAUGHING ? "Laughing" : "Idle";
+        SetCurrentAnimationByName(sequence, OriginalControl.Animation.Frame);
+        Animating = false;
+        if (OwnsWeaponCollisionPass)
+            foreach (var shot in Engine.Entities.OfType<Weapon>().ToArray())
+            {
+                if (!shot.Alive || shot.MarkedToRemove || shot.Shooter != Engine.Player || !shot.CanHit(this)) continue;
+                var health = Health;
+                shot.Hit(this);
+                if (Health != health || MarkedToRemove || IsCrystallized) break;
+            }
     }
 
-    private void OnIdle(EntityState state, long frameCounter)
+    public override bool OwnsWeaponCollisionPass => Engine?.UpdatePlayerPhysicsBeforeActors == true;
+    protected override FixedSingle GetWeaponDamage(Sprite attacker, FixedSingle damage)
     {
-        if (frameCounter >= 50 && AxeMax.TrunkBase.IsReady)
-        {
-            throwCounter = 0;
-            State = AxeMaxLumberjackState.THROWING;
-        }
+        if (damage > 0 && attacker is INativeWeaponAttack
+            { UsesOriginalWeaponDamage: true, WeaponGame: Content.OriginalGame.X1, NativeWeaponIndex: < 30 } attack)
+            return Players.X1EnemyDamageData.Standard[attack.NativeWeaponIndex];
+        return base.GetWeaponDamage(attacker, damage);
     }
-
-    private void OnLaughing(EntityState state, long frameCounter)
+    protected override void DropItems() { } // Native D046..D058 explodes without invoking item selection.
+    protected override void OnDeath()
     {
-        if (frameCounter >= 122)
-            State = AxeMaxLumberjackState.IDLE;
-    }
-
-    private void OnThrowing(EntityState state, long frameCounter)
-    {
-        if (frameCounter == 18)
-        {
-            throwCounter++;
-            AxeMax.TrunkBase.ThrowTrunk();
-        }
-        else if (frameCounter >= 48)
-            State = AxeMaxLumberjackState.IDLE;
+        OriginalControl.BodyDied();
+        base.OnDeath();
     }
 
     public override FixedSingle GetGravity()
@@ -135,14 +136,15 @@ public class AxeMaxLumberjack : Enemy, IFSMEntity<AxeMaxLumberjackState>
         Health = HP;
         ContactDamage = CONTACT_DAMAGE;
 
-        throwCounter = 0;
-        laughOnIdle = false;
+        OriginalControl.Initialize(AxeMax.TrunkCount);
+        initializedFrame = Engine.FrameCounter;
 
         State = AxeMaxLumberjackState.IDLE;
+        Animating = false;
     }
 
     internal void MakeLaughing()
     {
-        laughOnIdle = true;
+        OriginalControl.LaughRequested = true;
     }
 }
