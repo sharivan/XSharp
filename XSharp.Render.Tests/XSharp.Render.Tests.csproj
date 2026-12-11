@@ -19,6 +19,8 @@
     <PackageReference Include="xunit.runner.visualstudio" Version="2.8.2" PrivateAssets="all" />
     <ProjectReference Include="../XSharpDX9/XSharpDX9.csproj" />
     <ProjectReference Include="../XSharp.Enemies.X2/XSharp.Enemies.X2.csproj" />
+    <ProjectReference Include="../XSharp.Enemies.X1/XSharp.Enemies.X1.csproj" />
+    <ProjectReference Include="../XSharp.Objects.X1/XSharp.Objects.X1.csproj" />
     <ProjectReference Include="../XSharp.Bosses.X1/XSharp.Bosses.X1.csproj" />
     <ProjectReference Include="../XSharpDX11/XSharpDX11.csproj" />
     <ProjectReference Include="../XSharpOpenGL/XSharpOpenGL.csproj" />

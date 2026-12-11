@@ -1,0 +1,51 @@
+{
+  "date": "2026-12-11",
+  "scope": "Coherent player/camera presentation in strict Penguin motion; not complete original-camera or PPU parity",
+  "source": "manifest.json",
+  "before": {
+    "failed": 6,
+    "trx": "%TEMP%/xsharp-camera-presentation/camera-before.trx",
+    "walking": "Presented player X129 with camera X0; the same logical update subsequently committed camera X1.",
+    "dash": "Presented player X131.45703125 with camera X0; the same logical update subsequently committed camera X3."
+  },
+  "repair": "Complete the existing Think/PostThink/camera/late-observer/HUD/I/O pass before drawing when player physics is completed before actors. Execute the logical update once and preserve its order.",
+  "production": {
+    "passed": 6,
+    "failed": 0,
+    "skipped": 0,
+    "drivers": ["direct3d11", "opengl"],
+    "motions": ["walk", "dash", "jump"],
+    "updatesPerCase": 80,
+    "profile": "X1Strict with X1 boots",
+    "level": "Imported X1/08 Penguin package",
+    "assertions": ["Presented player equals completed player position", "Presented camera equals completed camera position", "Unconstrained horizontal player anchor remains128"],
+    "muted": true,
+    "trx": "%TEMP%/xsharp-camera-presentation/camera-after.trx"
+  },
+  "nativeReference": {
+    "core": "Snes9x",
+    "cases": 3,
+    "rows": 420,
+    "assertedWindow": "Steps40..68 in each motion case:87 rows, horizontal CPU-state anchor128",
+    "screenshots": 27,
+    "cameraFields": ["1E4D", "1E50"],
+    "runtimeWrites": "C13 safety request only; armor inventory initialized before stage resources",
+    "route": "Original Stage Select then ordinary directional/dash/jump input"
+  },
+  "sharedGate": {
+    "status": "passed",
+    "output": "%TEMP%/xsharp-native-level-animation-full-regressions",
+    "managedPassed": 8002,
+    "pythonPassed": 232,
+    "failed": 0,
+    "skipped": 0,
+    "renderSuitePassed": 166,
+    "iceless": "Existing bounded contract preserved: Y/VX/VY/HP/RNG across418 inputs and X through318."
+  },
+  "limits": [
+    "The production anchor checks use an unconstrained camera; they do not certify every original boundary, lock or transition.",
+    "CPU-state rows and actual PPU screenshots have separate timing. No OAM domain is fabricated from WRAM.",
+    "The focused presentation regression uses D3D11/OpenGL. DX9 has the shared repair and broader host coverage, but no new dedicated anchor case.",
+    "Movement, acceleration, collision and camera-follow constants were not changed. Complete movie/scene/RNG and pixel parity remain separate work."
+  ]
+}

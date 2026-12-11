@@ -1,0 +1,77 @@
+{
+  "schema": 1,
+  "game": "X1",
+  "romSha1": "449A00631208FBCC8D58209E66D0D488674B7FB1",
+  "core": "Snes9x",
+  "controlledFullInventory": false,
+  "accurateVideoRequested": false,
+  "bufferingProbe": null,
+  "controlledGigaCrush": false,
+  "controlledGigaRaster": false,
+  "controlledGigaWindowBoundaries": false,
+  "controlledGigaPoseArmor": null,
+  "controlledHyperCharge": false,
+  "controlledSaberNeon": false,
+  "controlledItemTracer": false,
+  "controlledRestoreContexts": false,
+  "controlledPlayerArmorPoseInventory": false,
+  "controlledPlayerArmorPoseReload": false,
+  "controlledPlayerArmorPoseCheckpoint": null,
+  "controlledChargeParticleInventory": false,
+  "scriptSha256": "4E5F02898637BD1544F7DF90ABBE806264A193067E86B16FA3BD8BB74DAB11FE",
+  "reference": {
+    "width": 256,
+    "height": 224,
+    "pngSha256": "FF693B046363C278C76EA76763893A5C6E98BFB182957977262B24CE568CD768",
+    "bgraSha256": "6B8C5F19F1812BDEFB896D12D78A3DA51E7EA62E1E2B724D7067204A460FFB2A"
+  },
+  "files": {
+    "camera-dash-60.png": "106e6207094558d06c4aa16313f5122a2539eb501b341b8e149817cce31e0b2c",
+    "camera-dash-61.png": "7b7dc410ef02ac7ec0da08d932d5b668ffabc6b5b35db5434f708cf5b7b4a620",
+    "camera-dash-62.png": "69e94451e25f9f1110b21ba9c5220aaf468755fcbf82eb904908147fd6309263",
+    "camera-dash-63.png": "335adaf3a15ec99530846f3c057883648759ac769da8167589d6224ee87273df",
+    "camera-dash-64.png": "1c3e40ef5d1bd9082f93c1868b5dcc200ea3c84fc1d943eaa9f2dd8d1732b67e",
+    "camera-dash-65.png": "f758a183e9e49ea200084cb4a806ea4dfb52cbd93c1bbf6d309cb8dc463511ee",
+    "camera-dash-66.png": "bc415541df747422ccdd1dba94342ed79f03d62042fb61326ba42d4d497154db",
+    "camera-dash-67.png": "6a8d8ce6722bf8455d85530b5ea18aa58b23c5cef036c6f2788ea915af62707d",
+    "camera-dash-68.png": "5132a7eb4917f6c1ab79e2737f3c46741ae1025047b3ff945b6022bd053bdcf2",
+    "camera-jump-60.png": "edd6cc4c4359940967a15b4130eb0611ebd4d82e540acbef407a19b148d6d496",
+    "camera-jump-61.png": "1cc53b5ce92e9e05c95de2917c8861a053894f443589eb28d72199bc7b039be8",
+    "camera-jump-62.png": "e4c85eb108cc1cc7180bab8c6ada17ad53daca6cc511d592fcb4668bfa25d1f6",
+    "camera-jump-63.png": "4c4231d37e68caaec01e4ac5a2248cce40af7b26301c1e30a13152b086048005",
+    "camera-jump-64.png": "dc36794e3124110037d8e523de99da039306daf592a535cbc0221c6205d22c84",
+    "camera-jump-65.png": "43a6be1138e990a7f324dac0fc6a45da062ff0c56adcf96f2ecdccca396a5917",
+    "camera-jump-66.png": "ebc4abaf7336bea0e8c03cdd0b20d32be02fdf5d2f699dc1603d76f20e1a9e19",
+    "camera-jump-67.png": "6f56c7789850f7f213bea85988932e7b2512b336b0594d8a03a9cf6685f20c25",
+    "camera-jump-68.png": "3cb64903fbfe761c880a45eb2e470eaa5caca8c3372e939efbafb730bfd53bee",
+    "camera-presentation.csv": "ed89410c1dadb6ae99baeeea29292a2090ee7c2a334d319685c354ae909d3e1b",
+    "camera-walk-60.png": "ae0b75f3aa58b7a4b651292a81cd7df8fac6f45dadd62c0552e0beb8a30272f9",
+    "camera-walk-61.png": "1cc53b5ce92e9e05c95de2917c8861a053894f443589eb28d72199bc7b039be8",
+    "camera-walk-62.png": "d18311385db839652c1556961d5a0791f3bd4ae396e40ee3383c3944e6b7454c",
+    "camera-walk-63.png": "4c4231d37e68caaec01e4ac5a2248cce40af7b26301c1e30a13152b086048005",
+    "camera-walk-64.png": "7b6af4bcb80a113e875381a1c7b0ac39d10f9616bae681bf905c535762ffdcb4",
+    "camera-walk-65.png": "43a6be1138e990a7f324dac0fc6a45da062ff0c56adcf96f2ecdccca396a5917",
+    "camera-walk-66.png": "952d6989d2ec0a3acc6c8c7bbffe41132058a57335b673e7c39c555065c6e9bf",
+    "camera-walk-67.png": "6f56c7789850f7f213bea85988932e7b2512b336b0594d8a03a9cf6685f20c25",
+    "camera-walk-68.png": "b2ebca68872454f589a468b2c3fb367ad451ed6c07147fb754c5668cbc90b20a",
+    "memory-domains.txt": "11639af6e04443604d11759293f4ac5b9ca4da14c3dd949292474c0c54fa2bd5"
+  },
+  "traces": {
+    "camera-presentation.csv": "ED89410C1DADB6AE99BAEEEA29292A2090EE7C2A334D319685C354AE909D3E1B",
+    "frames.csv": "1C5FE58B9085684A9C8F5A73D8E57371D89868957970C2147AE176C1D648531F"
+  },
+  "scope": "Native input-only walk/dash/jump motion after Stage Select; invulnerability only. Camera/PPU association reference, not full XSharp parity.",
+  "framebufferAssociation": "Native screenshots are retained by emulator video frame. Camera/player rows are completed CPU state, not a substituted OAM domain; Snes9x exposes VRAM and WRAM here.",
+  "validatedWindow": {
+    "steps": [
+      40,
+      68
+    ],
+    "screenAnchorX": 128,
+    "cases": [
+      "walk",
+      "dash",
+      "jump"
+    ]
+  }
+}

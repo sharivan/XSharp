@@ -3112,8 +3112,9 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
 
     protected abstract void PrepareRender();
 
-    // The native lifecycle splits Think and PostThink around world drawing.
-    // Every admitted update completes this order before its presentation.
+    // Preserve the established Think/PostThink/camera/I/O order. Profiles with
+    // early player physics complete this same update before drawing as well,
+    // so a new player position is never paired with the previous camera.
     private void CompleteLogicalFrame(bool nextFrame)
     {
         if (nextFrame)
@@ -3177,6 +3178,10 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
         if (!BeginScene())
             return;
         bool nextFrame = !presentationOnly && OnFrame();
+
+        bool completeBeforeDrawing = UpdatePlayerPhysicsBeforeActors;
+        if (completeBeforeDrawing)
+            CompleteLogicalFrame(nextFrame);
 
         PrepareRender();
 
@@ -3274,7 +3279,8 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
                 FillRectangle(RenderRectangle, new Color(0, 0, 0, 255 - brightness * 17));
         }
 
-        CompleteLogicalFrame(nextFrame);
+        if (!completeBeforeDrawing)
+            CompleteLogicalFrame(nextFrame);
 
         if (!Editing && (respawning || SpawningBlackScreen))
             FillRectangle(Camera != null ? WorldBoxToScreen(Camera.BoundingBox) : RenderRectangle, Color.Black, FadingControl);
