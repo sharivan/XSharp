@@ -3,9 +3,9 @@
   "hashing": "SHA256 of UTF-8 text without BOM and with normalized LF line endings",
   "scope": "Discovery of named historical validation receipts and managed test files; not a completeness claim or semantic coverage proof",
   "command": "pwsh -NoProfile -File tools/Test-Regressions.ps1 -NoRestore",
-  "historicalReceiptCount": 98,
+  "historicalReceiptCount": 99,
   "managedTestProjectCount": 9,
-  "managedTestFileCount": 526,
+  "managedTestFileCount": 528,
   "records": [
     {
       "artifact": "docs/audio-extractor-validation.json",
@@ -467,6 +467,18 @@
       "automatedCases": []
     },
     {
+      "artifact": "docs/native-music-distribution-validation.json",
+      "sha256": "477386CD73B9592A9E9C759779328BABBE420DD9846F801DF40ED12A7448E869",
+      "coverageReview": "mapped-partial",
+      "automatedCases": [
+        "music-mp3-overlay",
+        "music-mp3-profile",
+        "music-mp3-runtime",
+        "music-mp3-boundaries",
+        "music-mp3-hosts"
+      ]
+    },
+    {
       "artifact": "docs/objects/x1-armor-soldier-regression-validation.json",
       "sha256": "899C8D8894E3B50EB571E5BEEF90AF566561A26A0DD8F8F085A7A23402031341",
       "coverageReview": "pending",
@@ -812,7 +824,7 @@
   "managedTestProjects": [
     {
       "project": "AudioExtractor.Tests/AudioExtractor.Tests.csproj",
-      "testFileCount": 7
+      "testFileCount": 8
     },
     {
       "project": "EnemyExtractor.Tests/EnemyExtractor.Tests.csproj",
@@ -820,7 +832,7 @@
     },
     {
       "project": "XSharp.Audio.Tests/XSharp.Audio.Tests.csproj",
-      "testFileCount": 20
+      "testFileCount": 21
     },
     {
       "project": "XSharp.Console.Tests/XSharp.Console.Tests.csproj",
@@ -851,6 +863,7 @@
     "AudioExtractor.Tests/AudioTests.cs",
     "AudioExtractor.Tests/ContextAliasVerificationTests.cs",
     "AudioExtractor.Tests/MusicSequenceTests.cs",
+    "AudioExtractor.Tests/NativeMusicDistributionTests.cs",
     "AudioExtractor.Tests/NativeMusicLoopProbeTests.cs",
     "AudioExtractor.Tests/NativeSoundNamingTests.cs",
     "AudioExtractor.Tests/NativeSoundRepeatProbeTests.cs",
@@ -891,6 +904,7 @@
     "XSharp.Audio.Tests/NativeCollectionTests.cs",
     "XSharp.Audio.Tests/NativeContentSoundTests.cs",
     "XSharp.Audio.Tests/NativeContextAliasTests.cs",
+    "XSharp.Audio.Tests/NativeDistributionPackageTests.cs",
     "XSharp.Audio.Tests/NativePlayerJumpSoundTests.cs",
     "XSharp.Audio.Tests/NativeRecoverySoundTests.cs",
     "XSharp.Audio.Tests/NativeSoundGainTests.cs",

@@ -1,0 +1,325 @@
+{
+  "schema": 1,
+  "date": "2026-12-11",
+  "scope": "Local Release builds on Windows. Audio waveforms only, excluding metadata, assemblies, duplicate copies and authored OST. No device or remote release run.",
+  "musicOnly": {
+    "files": 96,
+    "sourceBytes": 285945461,
+    "distributedBytes": 91712883
+  },
+  "includingCapsuleThemes": {
+    "reused": false,
+    "convertedFiles": 99,
+    "sourceBytes": 288801293,
+    "mp3Bytes": 92653493,
+    "overrides": 202
+  },
+  "staticSourceAudit": {
+    "schema": 1,
+    "extractorSha256": "CCF4BF3A00435373F540B37B32A6546481D6B45E3E6743D0742DDDC9E6F090E3",
+    "games": [
+      {
+        "game": "X1",
+        "romSha1": "449A00631208FBCC8D58209E66D0D488674B7FB1",
+        "manifestSha256": "B4C2FFBA2C4144F33B2E7C27E5C63A50EE045172F1F84C14479F73F0D76D1B27",
+        "presets": 33,
+        "loopedPresets": 27,
+        "finitePresets": 6,
+        "silentPresets": 0,
+        "uniqueFiles": 33,
+        "bytes": 142023314,
+        "nativeTimingMatches": true,
+        "singleCycleBoundariesChecked": 27,
+        "storedFramesAfterLoop": 0,
+        "longest": [
+          {
+            "id": 45,
+            "file": "x1-music-2D.flac",
+            "seconds": 522.3550561797753,
+            "introTicks": 1536,
+            "periodTicks": 50688,
+            "voicePeriods": [
+              1536,
+              768,
+              768,
+              1536,
+              4608,
+              4608,
+              384,
+              792
+            ],
+            "extraFramesAfterLoop": 0
+          }
+        ]
+      },
+      {
+        "game": "X2",
+        "romSha1": "637079014421563283CDED6AEAA0604597B2E33C",
+        "manifestSha256": "DB6717D94577A15C8ED00DC269CA6A054BB4E287BFFD837A9326A46B2865EFFD",
+        "presets": 34,
+        "loopedPresets": 26,
+        "finitePresets": 6,
+        "silentPresets": 2,
+        "uniqueFiles": 31,
+        "bytes": 63829971,
+        "nativeTimingMatches": true,
+        "singleCycleBoundariesChecked": 26,
+        "storedFramesAfterLoop": 0,
+        "longest": [
+          {
+            "id": 47,
+            "file": "x2-music-2F.flac",
+            "seconds": 110.1778401997503,
+            "introTicks": 10416,
+            "periodTicks": 0,
+            "voicePeriods": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "extraFramesAfterLoop": null
+          }
+        ]
+      },
+      {
+        "game": "X3",
+        "romSha1": "B226F7EC59283B05C1E276E2F433893F45027CAC",
+        "manifestSha256": "1E0B039AF061AA3EF98908CFFDC6B95D14B9F3DF30A3645A32C42FDDEC2210C5",
+        "presets": 34,
+        "loopedPresets": 29,
+        "finitePresets": 4,
+        "silentPresets": 1,
+        "uniqueFiles": 32,
+        "bytes": 80092176,
+        "nativeTimingMatches": true,
+        "singleCycleBoundariesChecked": 29,
+        "storedFramesAfterLoop": 0,
+        "longest": [
+          {
+            "id": 38,
+            "file": "x3-music-26.flac",
+            "seconds": 98.1812734082397,
+            "introTicks": 3072,
+            "periodTicks": 4608,
+            "voicePeriods": [
+              4608,
+              4608,
+              4608,
+              4608,
+              4608,
+              4608,
+              4608,
+              4608
+            ],
+            "extraFramesAfterLoop": 0
+          }
+        ]
+      }
+    ],
+    "scope": "Current static native sequence control flow versus installed manifest timing; actual PCM decoding is a separate check",
+    "shortestAudibleLoopProven": false,
+    "limitation": "Joint voice control-flow cycles can exceed one melody. This audit does not prove a shorter perceptual loop or exact DSP-state recurrence."
+  },
+  "canonicalVerification": [
+    {
+      "game": "X1",
+      "musicFiles": 33,
+      "uniqueEffectFiles": 135,
+      "audioFiles": 168,
+      "bytes": 147896360,
+      "references": 3641,
+      "silentEntries": 22,
+      "loopReferences": 49,
+      "durationLimitedEntries": 22,
+      "musicDurationLimitedEntries": 0,
+      "canonicalStateSha256": "ACD17FB475F0E30B60799EE19836F70230FD18DB01996F03C26410AF3A54F18C",
+      "decodedPcmAndHashesValid": true
+    },
+    {
+      "game": "X2",
+      "musicFiles": 31,
+      "uniqueEffectFiles": 180,
+      "audioFiles": 211,
+      "bytes": 70656317,
+      "references": 4276,
+      "silentEntries": 46,
+      "loopReferences": 69,
+      "durationLimitedEntries": 43,
+      "musicDurationLimitedEntries": 0,
+      "canonicalStateSha256": "D697455448C5CF8AC024DBC5779980F015A1E8222AD1C0E74299C7F456371D11",
+      "decodedPcmAndHashesValid": true
+    },
+    {
+      "game": "X3",
+      "musicFiles": 32,
+      "uniqueEffectFiles": 144,
+      "audioFiles": 176,
+      "bytes": 89197028,
+      "references": 3574,
+      "silentEntries": 101,
+      "loopReferences": 61,
+      "durationLimitedEntries": 70,
+      "musicDurationLimitedEntries": 0,
+      "canonicalStateSha256": "1F2788400659EF8C556618015AB0021F01B72FB9A5DEC566555039CBCF1E37B5",
+      "decodedPcmAndHashesValid": true
+    }
+  ],
+  "distributedVerification": [
+    {
+      "game": "X1",
+      "musicFiles": 33,
+      "uniqueEffectFiles": 135,
+      "audioFiles": 168,
+      "bytes": 53877203,
+      "references": 3641,
+      "silentEntries": 22,
+      "loopReferences": 49,
+      "durationLimitedEntries": 22,
+      "musicDurationLimitedEntries": 0,
+      "canonicalStateSha256": "ACD17FB475F0E30B60799EE19836F70230FD18DB01996F03C26410AF3A54F18C",
+      "decodedPcmAndHashesValid": true
+    },
+    {
+      "game": "X2",
+      "musicFiles": 31,
+      "uniqueEffectFiles": 180,
+      "audioFiles": 211,
+      "bytes": 26346003,
+      "references": 4276,
+      "silentEntries": 46,
+      "loopReferences": 69,
+      "durationLimitedEntries": 43,
+      "musicDurationLimitedEntries": 0,
+      "canonicalStateSha256": "D697455448C5CF8AC024DBC5779980F015A1E8222AD1C0E74299C7F456371D11",
+      "decodedPcmAndHashesValid": true
+    },
+    {
+      "game": "X3",
+      "musicFiles": 32,
+      "uniqueEffectFiles": 144,
+      "audioFiles": 176,
+      "bytes": 31378699,
+      "references": 3574,
+      "silentEntries": 101,
+      "loopReferences": 61,
+      "durationLimitedEntries": 70,
+      "musicDurationLimitedEntries": 0,
+      "canonicalStateSha256": "1F2788400659EF8C556618015AB0021F01B72FB9A5DEC566555039CBCF1E37B5",
+      "decodedPcmAndHashesValid": true
+    }
+  ],
+  "runtime": {
+    "decoder": "XSharp.Audio.NAudio: PCM WAV / Windows FLAC / NLayer 3.0.0 MP3",
+    "scope": "Complete encoded checksums, actual decoded rates/lengths, lossless PCM hashes and PCM loop boundary reads; no audio device or acoustic comparison",
+    "games": [
+      {
+        "game": "X1",
+        "music": 33,
+        "effects": 135,
+        "loopFiles": 28,
+        "decodedFiles": 168
+      },
+      {
+        "game": "X2",
+        "music": 31,
+        "effects": 180,
+        "loopFiles": 26,
+        "decodedFiles": 211
+      },
+      {
+        "game": "X3",
+        "music": 32,
+        "effects": 144,
+        "loopFiles": 29,
+        "decodedFiles": 176
+      }
+    ]
+  },
+  "mutedCapsule": {
+    "worldX3Capsule": true,
+    "sequence": "Legs",
+    "refusal": false,
+    "dialogue": true,
+    "waitInitializations": 1,
+    "stationaryWaitUpdates": 405,
+    "waitReleases": 1,
+    "waitContinuation": true,
+    "waitImages": [
+      27,
+      0,
+      1,
+      2
+    ],
+    "nativeWaitPresentation": true,
+    "faceLeft": false,
+    "fadeOutSeen": true,
+    "fadeInSeen": true,
+    "themeMasked": true,
+    "fadeOutSaved": true,
+    "fadeInSaved": true,
+    "stageMusicPreserved": true,
+    "backgroundTrack": "Native\\X2\\Music\\x2-music-12.mp3",
+    "waitPhases": [
+      "Pending",
+      "Air",
+      "Grounded",
+      "Releasing",
+      "Done"
+    ],
+    "particles": true,
+    "reward": true,
+    "binaryStateAndRngContinuation": true,
+    "hologramCallbackContinuation": true,
+    "collectedCapsuleHidden": true,
+    "hyperChip": false,
+    "goldenPlayerPalette": false,
+    "pulseSelectors": 4,
+    "preparedPaletteColors": true,
+    "sceneBankIsolation": true,
+    "celebration": true,
+    "mixedArmor": false,
+    "airborneEntry": false,
+    "settledDuringAcquisition": true,
+    "settlingContinuation": true,
+    "crystal": true,
+    "celebrationContinuation": true,
+    "loopingTheme": true,
+    "noLateAssets": true,
+    "noRom": true,
+    "muted": true,
+    "physicsProfile": "x3",
+    "scope": "Functional placed capsule with native wait presentation/motion, solid contacts, celebration, looping theme and optional music-control checks; original PPU/scheduling equivalence, general sweeps, auxiliary bank and instruction-scheduled/per-voice APU mixing remain pending."
+  },
+  "tests": {
+    "extractor-final": {
+      "total": 65,
+      "passed": 65,
+      "failed": 0,
+      "skipped": 0
+    },
+    "embedded-before": {
+      "total": 1,
+      "passed": 0,
+      "failed": 1,
+      "skipped": 0
+    },
+    "embedded-after": {
+      "total": 1,
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0
+    },
+    "runtime-final": {
+      "total": 121,
+      "passed": 117,
+      "failed": 0,
+      "skipped": 4
+    }
+  },
+  "limitations": "Lossy MP3 does not preserve the sample values of lossless sources. No determination of shortest perceptual loops or exact DSP recurrence. Native-resource playback is a future task."
+}

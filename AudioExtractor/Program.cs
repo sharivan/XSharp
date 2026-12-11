@@ -16,11 +16,20 @@ try
     {
         Console.WriteLine("AudioExtractor --rom <ROM> [--catalog | --core <DLL> --output <empty directory> [--music] [--format wav|flac|mp3] [--ffmpeg <exe>] [--mp3-quality 0..9] [--ids <decimal IDs>] [--seconds <cap>] [--clip-store <shared SFX directory>]]\nAudioExtractor --rom <ROM> --core <DLL> --probe-sfx <decimal ID> [--context Common|Song-15] [--repeat-every 8] [--repeat-count 8] [--probe-frames 180] [--report <JSON>]\nMusic defaults to intro + one native sequence cycle; --no-loop-trim restores duration mode.\nAudioExtractor --verify-assets <root> [--ffmpeg <exe>] [--report <JSON>] [--game X1|X2|X3]\nAudioExtractor --name-assets <root> [--name-map <JSON>] (rename identified SFX and update manifest/cache references)");
         Console.WriteLine("AudioExtractor --rom <ROM> --analyze-music [--report <JSON>] (static native voice/tempo/loop analysis; no core required)");
+        Console.WriteLine("AudioExtractor --prepare-distribution <lossless-root> --output <owned-cache> [--games X1,X2,X3] [--effects-only] [--ffmpeg <exe>] [--mp3-quality 2] (MP3 music overlay; preserves source assets and ordinary effects)");
         Console.WriteLine("AudioExtractor --rom <ROM> --core <DLL> --probe-music <decimal ID> [--probe-frames 5500] [--report <JSON>] (muted original-driver cursor/control observations)");
         Console.WriteLine("AudioExtractor --rom <ROM> --analyze-effect <decimal ID> [--report <JSON>]\nReviewed X2/X3 effect5B uses its native sequence loop and --effect-sequence-seconds cap (default1800), independently of the short --seconds effect cap.");
         return 0;
     }
     string? encoder = Option("--ffmpeg", Environment.GetEnvironmentVariable("XSHARP_FFMPEG") ?? "");
+    if (args.Contains("--prepare-distribution"))
+    {
+        var result = NativeMusicDistribution.Prepare(Option("--prepare-distribution"), Option("--output"),
+            Option("--games", "X1,X2,X3").Split(',', StringSplitOptions.RemoveEmptyEntries),
+            !args.Contains("--effects-only"), encoder, int.Parse(Option("--mp3-quality", "2"), CultureInfo.InvariantCulture));
+        Console.WriteLine(JsonSerializer.Serialize(result, json));
+        return 0;
+    }
     if (args.Contains("--name-assets"))
     {
         string nativeRoot = Option("--name-assets");

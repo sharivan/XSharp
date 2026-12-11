@@ -20,7 +20,7 @@ try {
         foreach ($mode in @('Output', 'Publish')) {
             $destination = Join-Path $testRoot "$project-$mode"
             $arguments = @('msbuild', (Join-Path $repo "$project/$project.csproj"), '-nologo', '-v:q',
-                "-t:CopyXSharpNativeAudioTo$mode", "-p:XSharpNativeAudioRoot=$source")
+                "-t:CopyXSharpNativeAudioTo$mode", "-p:XSharpNativeAudioRoot=$source", '-p:XSharpNativeMusicFormat=source')
             if ($mode -eq 'Output') { $arguments += "-p:TargetDir=$destination/" }
             else { $arguments += "-p:PublishDir=$destination/" }
             & dotnet @arguments

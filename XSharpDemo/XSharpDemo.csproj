@@ -12,6 +12,7 @@
          packages and their loose native audio belong to the Sandbox host. -->
     <XSharpNativeAudioIncludeMusic Condition="'$(XSharpNativeAudioIncludeMusic)' == ''">false</XSharpNativeAudioIncludeMusic>
     <XSharpNativeAudioGames>X1</XSharpNativeAudioGames>
+    <XSharpNativeMusicFormat Condition="'$(XSharpNativeMusicFormat)' == ''">mp3</XSharpNativeMusicFormat>
   </PropertyGroup>
 
   <ItemGroup>

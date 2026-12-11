@@ -1,0 +1,86 @@
+# MP3 music distribution
+
+Executable hosts request `XSharpNativeMusicFormat=mp3` when importing
+`build/NativeAudioAssets.targets`. Canonical local extraction remains lossless
+FLAC. Ordinary effects retain their original files and PCM. Stage music and
+reviewed musical effects (X1 AE, X2/X3 5B capsule themes) are distributed as
+44,100 Hz LAME VBR MP3, quality 2 by default.
+
+Conversion occurs during build/publish. Playback still decodes once during
+level precache into the normal PCM cache. MP3 is lossy; exact original PCM
+remains available in canonical FLAC. Runtime needs no encoder, extractor or ROM.
+
+## Build and regeneration
+
+Provide FFmpeg through `XSHARP_FFMPEG`, `XSharpNativeMusicEncoder`, the existing
+local AudioExtractor encoder installation, or PATH. Missing encoders fail the
+build explicitly. The release workflow installs FFmpeg on its build runner.
+
+```powershell
+dotnet build XSharp.LevelSandbox/XSharp.LevelSandbox.csproj -c Release
+dotnet build XSharpDemo/XSharpDemo.csproj -c Release
+```
+
+`XSharpNativeMusicQuality` accepts LAME VBR values 0..9 (lower is higher quality).
+`-p:XSharpNativeMusicFormat=source` retains the canonical format. Reusable targets
+default to `source`; executable projects opt in to MP3. Penguin's Demo still
+excludes foreign games and bulk native Music banks, using its declared existing
+OST plus X1/common effects and its capsule theme. Sandbox includes all selected
+games. The engine library does not propagate native audio transitively.
+
+Prepare the sparse overlay separately with the standalone tool:
+
+```powershell
+dotnet run --project AudioExtractor -c Release -- --prepare-distribution XSharp/Assets/Sounds/Native --output XSharp/Assets/Sounds/NativeMusicMp3/manual-all --games X1,X2,X3 --mp3-quality 2
+```
+
+Add `--effects-only` for capsule music without bulk stage tracks. Output must
+be absent or a cache owned by this tool, outside the source root. Ignored
+`NativeMusicMp3` caches separate game scope, stage music inclusion and quality.
+Fingerprints include tool, source manifests and encoder hashes. Cached outputs
+are hash-checked before reuse; corrupt payloads rebuild. Locking and staged
+publication prevent partial caches.
+
+Each waveform is verified against its lossless PCM and encoded hash before
+conversion. Context aliases share one converted file. Changed manifests and
+matching clip sidecars reference MP3 names, hashes, decoded lengths and rescaled
+loop coordinates. Build/publish replace only validated source-relative paths
+and remove obsolete converted waveforms instead of shipping both formats.
+Canonical sources and ordinary effects are never rewritten.
+
+The X1/X2/X3 profile assemblies embed only their reusable effects, with the
+same converted capsule themes as the loose distribution. Bulk native stage
+music is available from the host's loose Music directory, so Penguin's X1
+profile assembly no longer hides the entire soundtrack inside its DLL. This
+also prevents embedded lossless manifests from overriding the MP3 manifests.
+
+## Loop audit and current limits
+
+The conversion preserves each intro and one declared loop, rescaling from
+32,040 to 44,100 Hz. Endpoints address gapless decoded PCM frames, with an
+exclusive end. A source tail after that endpoint is omitted and counted in
+`distributionTrimmedSourceFrames`. Regressions cover this synthetic case.
+The current real sources had no such extra frames; no native sequence was
+silently shortened during this conversion.
+
+```powershell
+python tools/parity/audit_native_music.py --report native-music-boundaries.json
+dotnet AudioExtractor/bin/Release/net9.0/XSharp.Tools.Audio.dll --verify-assets XSharp/Assets/Sounds/Native --ffmpeg $env:XSHARP_FFMPEG --report canonical-audio.json
+dotnet AudioExtractor/bin/Release/net9.0/XSharp.Tools.Audio.dll --verify-assets XSharp.LevelSandbox/bin/Release/net9.0-windows7.0/Assets/Sounds/Native --ffmpeg $env:XSHARP_FFMPEG --report distributed-audio.json
+```
+
+The static audit compares all 101 presets with current ROM sequence analysis,
+including voice timing and tempo values. It rejects extra frames after loop
+endpoints, capped music and mismatched native loop ticks. It also integrates
+tempo changes to verify both PCM boundaries independently of the declared file
+length, catching a duplicated cycle even if the manifest ends there. Actual encoded hashes
+and full decoded lengths are checked separately by `--verify-assets`.
+
+Long X1 sequences 19, 27 and 2D have differing native voice periods. The
+[original driver review](native-music-driver-review.md) retains source and
+original-driver cursor observations. A repeated melody does not prove all voices
+can restart there. The shortest perceptual loop, isolated-voice audibility and
+sample-exact DSP recurrence remain unproven.
+
+Future compact native-resource playback is recorded in
+[the native audio runtime roadmap](native-audio-runtime-roadmap.md).

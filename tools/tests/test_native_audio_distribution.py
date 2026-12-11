@@ -4,11 +4,22 @@ import subprocess
 import tempfile
 import unittest
 import xml.etree.ElementTree as ET
+import hashlib
+import json
+import os
+import shutil
+import struct
+import wave
 
 REPO = Path(__file__).resolve().parents[2]
 
 
 class NativeAudioDistributionTests(unittest.TestCase):
+    def test_executable_hosts_request_mp3_music_without_changing_lossless_source_assets(self):
+        for name in ("XSharpDemo", "XSharp.LevelSandbox"):
+            project = ET.parse(REPO / name / (name + ".csproj"))
+            self.assertEqual("mp3", project.findtext(".//XSharpNativeMusicFormat"))
+
     def setUp(self):
         self.temporary = tempfile.TemporaryDirectory(prefix="xsharp-audio-distribution-")
         self.addCleanup(self.temporary.cleanup)
@@ -32,7 +43,7 @@ class NativeAudioDistributionTests(unittest.TestCase):
         self.project = self.root / "fixture.proj"
         ET.ElementTree(project).write(self.project, encoding="utf-8")
 
-    def build(self, music=None, source=None, games=None):
+    def build(self, music=None, source=None, games=None, distribution=None):
         args = ["dotnet", "msbuild", str(self.project), "-nologo", "-v:quiet",
                 "-t:CopyXSharpNativeAudioToOutput;CopyXSharpNativeAudioToPublish"]
         if music is not None:
@@ -41,7 +52,12 @@ class NativeAudioDistributionTests(unittest.TestCase):
             args.append("-p:XSharpNativeAudioGames=" + games.replace(";", "%3B"))
         if source is not None:
             args.append("-p:XSharpNativeAudioRoot=" + str(source))
-        subprocess.run(args, check=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+        if distribution is not None:
+            args.extend(["-p:XSharpNativeMusicFormat=" + distribution,
+                         "-p:XSharpNativeMusicCacheRoot=" + str(self.root / "mp3-cache")])
+        result = subprocess.run(args, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+        if result.returncode:
+            raise subprocess.CalledProcessError(result.returncode, args, output=result.stdout, stderr=result.stdout)
 
     def assets(self, root):
         return root / "Assets/Sounds/Native"
@@ -123,6 +139,58 @@ class NativeAudioDistributionTests(unittest.TestCase):
         with self.assertRaises(subprocess.CalledProcessError):
             self.build(False, source=self.assets(self.output))
         self.assertTrue((self.assets(self.output) / "X1/Music/song.flac").is_file())
+
+    def test_mp3_overlay_updates_build_publish_and_shared_theme_without_touching_source(self):
+        local = Path(os.getenv("LOCALAPPDATA", ".")) / "XSharp/AudioExtractor/ffmpeg"
+        if not (os.getenv("XSHARP_FFMPEG") or shutil.which("ffmpeg") or any(local.rglob("ffmpeg.exe"))):
+            self.skipTest("FFmpeg encoder is unavailable")
+        # Real short lossless source: exercise encoding, validated overrides and
+        # both copy targets. Ordinary effect bytes must remain byte-identical.
+        pcm = b"".join(struct.pack("<hh", (i % 32 - 16) * 100, (i % 32 - 16) * 100) for i in range(3204))
+        for context, command in (("Music", 17), ("Sfx/Common", 0x5B)):
+            directory = self.source / "X2" / context
+            if (directory / "song.flac").exists():
+                (directory / "song.flac").unlink()
+            path = directory / "song.wav"
+            with wave.open(str(path), "wb") as audio:
+                audio.setparams((2, 2, 32040, 0, "NONE", "not compressed"))
+                audio.writeframes(pcm)
+            entry = dict(id=command, file="song.wav", sha256=hashlib.sha256(path.read_bytes()).hexdigest().upper(),
+                         pcmSha256=hashlib.sha256(pcm).hexdigest().upper(), sampleRate=32040, audioFrames=3204,
+                         lossless=True, sequence={"periodTicks": 8},
+                         loop=dict(startFrame=512, endFrameExclusive=3204, introTicks=1, periodTicks=8, precisionFrames=512))
+            (directory / "manifest.json").write_text(json.dumps(dict(schema=3, game="x2", format="wav", entries=[entry])))
+            if command == 0x5B:
+                (directory / "song.clip.json").write_text(json.dumps(entry))
+        original = {p: p.read_bytes() for p in self.source.rglob("*") if p.is_file()}
+        self.build(True, games="X2")
+        self.build(True, games="X2", distribution="mp3")
+        for destination in (self.output, self.publish):
+            for context in ("Music", "Sfx/Common"):
+                directory = self.assets(destination) / "X2" / context
+                self.assertTrue((directory / "song.mp3").is_file())
+                self.assertFalse((directory / "song.wav").exists())
+                entry = json.loads((directory / "manifest.json").read_text())["entries"][0]
+                self.assertEqual("song.mp3", entry["file"])
+                self.assertEqual(44100, entry["sampleRate"])
+                self.assertEqual(entry["audioFrames"], entry["loop"]["endFrameExclusive"])
+            self.assertFalse((self.assets(destination) / ".native-music-cache.json").exists())
+            self.assertFalse((self.assets(destination) / "X1").exists())
+            clip = self.assets(destination) / "X2/Sfx/Clips/jump.flac"
+            self.assertEqual(original[self.source / "X2/Sfx/Clips/jump.flac"], clip.read_bytes())
+        self.build(False, games="X2", distribution="mp3")
+        for destination in (self.output, self.publish):
+            self.assertFalse((self.assets(destination) / "X2/Music").exists())
+            self.assertTrue((self.assets(destination) / "X2/Sfx/Common/song.mp3").is_file())
+        self.build(True, games="X2", distribution="source")
+        for destination in (self.output, self.publish):
+            for context in ("Music", "Sfx/Common"):
+                directory = self.assets(destination) / "X2" / context
+                self.assertTrue((directory / "song.wav").is_file())
+                self.assertFalse((directory / "song.mp3").exists())
+                self.assertEqual(original[self.source / "X2" / context / "manifest.json"],
+                                 (directory / "manifest.json").read_bytes())
+        self.assertEqual(original, {p: p.read_bytes() for p in self.source.rglob("*") if p.is_file()})
 
 
 if __name__ == "__main__":

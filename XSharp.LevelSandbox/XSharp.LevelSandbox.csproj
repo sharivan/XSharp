@@ -8,6 +8,7 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <RootNamespace>XSharp.LevelSandbox</RootNamespace>
     <DefineConstants>$(DefineConstants);LEVEL_SANDBOX</DefineConstants>
+    <XSharpNativeMusicFormat Condition="'$(XSharpNativeMusicFormat)' == ''">mp3</XSharpNativeMusicFormat>
     <ApplicationIcon>../XSharpDemo/xsharp-logo_256x256_.ico</ApplicationIcon>
   </PropertyGroup>
 

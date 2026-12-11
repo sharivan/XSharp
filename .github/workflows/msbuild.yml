@@ -358,6 +358,18 @@ jobs:
             }
           }
 
+      - name: Prepare MP3 distribution encoder
+        shell: pwsh
+        run: |
+          $encoderRoot = Join-Path $env:RUNNER_TEMP 'xsharp-distribution-ffmpeg'
+          & ./tools/Get-AudioEncoder.ps1 -Destination $encoderRoot
+          $encoder = Get-ChildItem -LiteralPath $encoderRoot -Filter ffmpeg.exe -Recurse | Select-Object -First 1
+          if (-not $encoder) { throw 'MP3 distribution encoder is missing.' }
+          "XSHARP_FFMPEG=$($encoder.FullName)" >> $env:GITHUB_ENV
+          dotnet build ./AudioExtractor/AudioExtractor.csproj -c Release --nologo
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          "XSharpNativeAudioExtractorPath=$env:GITHUB_WORKSPACE/AudioExtractor/bin/Release/net9.0/XSharp.Tools.Audio.dll" >> $env:GITHUB_ENV
+
       # Build the executable project and its transitive ProjectReferences.
       # XSharp.sln excludes the three asset projects from its Build.0 entries.
       - name: Restore and build XSharpDemo and dependencies
@@ -372,6 +384,21 @@ jobs:
         shell: pwsh
         run: |
           dotnet msbuild $env:SANDBOX_PROJECT /restore /m /p:BuildProjectReferences=true /p:AllowUnsafeBlocks=true "/p:Configuration=$env:BUILD_CONFIGURATION" /verbosity:minimal /p:NoWarn=1591
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Verify distributed MP3 music and decoded loops
+        shell: pwsh
+        run: |
+          $extractor = Join-Path $env:GITHUB_WORKSPACE 'AudioExtractor/bin/Release/net9.0/XSharp.Tools.Audio.dll'
+          foreach ($game in 'X1', 'X2', 'X3') {
+            $manifest = Join-Path $env:SANDBOX_OUTPUT_PATH "Assets/Sounds/Native/$game/Music/manifest.json"
+            $music = Get-Content -LiteralPath $manifest -Raw | ConvertFrom-Json
+            if ($music.format -ne 'mp3') { throw "Stage music is not distributed as MP3: $game" }
+          }
+          $env:XSHARP_TEST_NATIVE_DISTRIBUTION_HOST = Join-Path $env:GITHUB_WORKSPACE $env:SANDBOX_OUTPUT_PATH
+          dotnet test ./XSharp.Audio.Tests/XSharp.Audio.Tests.csproj -c Release --filter FullyQualifiedName~NativeDistributionPackageTests
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          dotnet $extractor --verify-assets (Join-Path $env:SANDBOX_OUTPUT_PATH 'Assets/Sounds/Native') --ffmpeg $env:XSHARP_FFMPEG --report (Join-Path $env:RUNNER_TEMP 'distributed-audio-verification.json')
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
       - name: Verify and pack both builds
@@ -483,7 +510,7 @@ jobs:
             }
 
             $archive = $package.Archive
-            # FLAC and embedded audio already compress well; favor speed.
+            # MP3 music, lossless effects and embedded audio compress well; favor speed.
             & 7z a -tzip -mx=1 $archive "$output/*"
             if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
             & 7z t $archive

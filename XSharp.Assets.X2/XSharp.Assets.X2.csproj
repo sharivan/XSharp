@@ -1,4 +1,4 @@
-<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk" TreatAsLocalProperty="XSharpNativeAudioGames;XSharpNativeAudioIncludeMusic">
   <PropertyGroup>
     <TargetFramework>net9.0</TargetFramework><EnableDefaultCompileItems>false</EnableDefaultCompileItems>
     <Description>Data-only X2 profile resources; no engine, audio backend, renderer or gameplay dependencies.</Description>
@@ -8,10 +8,16 @@
     <EmbeddedResource Include="Weapons/*.png;Weapons/*.json"><LogicalName>Weapons/X2/%(Filename)%(Extension)</LogicalName></EmbeddedResource>
     <EmbeddedResource Include="Techniques/*.png;Techniques/*.json"><LogicalName>Techniques/X2/%(Filename)%(Extension)</LogicalName></EmbeddedResource>
     <EmbeddedResource Include="Capsules/*.png;Capsules/*.json;Capsules/*.bin"><LogicalName>Capsules/X2/%(Filename)%(Extension)</LogicalName></EmbeddedResource>
-    <EmbeddedResource Include="../XSharp/Assets/Sounds/Native/X2/**/*.json;../XSharp/Assets/Sounds/Native/X2/**/*.flac;../XSharp/Assets/Sounds/Native/X2/**/*.wav;../XSharp/Assets/Sounds/Native/X2/**/*.mp3"><LogicalName>Sounds/Native/X2/%(RecursiveDir)%(Filename)%(Extension)</LogicalName></EmbeddedResource>
     <EmbeddedResource Include="Profiles/*.json"><LogicalName>Profiles/X2/%(Filename)%(Extension)</LogicalName></EmbeddedResource>
     <EmbeddedResource Include="Menus/*.xmenu"><LogicalName>Menus/X2/%(Filename)%(Extension)</LogicalName></EmbeddedResource>
   </ItemGroup>
+  <PropertyGroup>
+    <XSharpNativeAudioGames>X2</XSharpNativeAudioGames>
+    <XSharpNativeAudioIncludeMusic>false</XSharpNativeAudioIncludeMusic>
+    <XSharpNativeMusicFormat Condition="'$(XSharpNativeMusicFormat)' == ''">mp3</XSharpNativeMusicFormat>
+    <XSharpNativeAudioEmbedResources>true</XSharpNativeAudioEmbedResources>
+  </PropertyGroup>
+  <Import Project="../build/NativeAudioAssets.targets" />
   <Target Name="RequireExtractedAudio" BeforeTargets="PrepareForBuild" Condition="!Exists('../XSharp/Assets/Sounds/Native/X2/Sfx/Common/manifest.json')">
     <Error Text="Regenerate the ignored native X2 audio collection with AudioExtractor before building this optional asset package." />
   </Target>

@@ -22,6 +22,11 @@ native audio as transitive content: libraries and tests must not receive a
 complete copy merely because they reference the engine. An external asset
 root can be supplied with the `XSharpNativeAudioRoot` MSBuild property.
 
+Both executable hosts now distribute music as MP3 while preserving canonical
+FLAC captures and ordinary sound effects. See [build options and loop audit
+limits](native-music-distribution.md). Future direct playback of native sequence
+and instrument resources is tracked in [the runtime roadmap](native-audio-runtime-roadmap.md).
+
 ```csharp
 engine.PrecacheSoundFromManifest("Native Track", @"Native\X2\Music\manifest.json", 0x19);
 engine.PlayOST("Native Track");

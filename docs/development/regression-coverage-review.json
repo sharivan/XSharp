@@ -2587,6 +2587,82 @@
       "coverageReview": "mapped-partial",
       "assertionsReviewed": "Byte-identical ordinary buster catalog sync preserves all three older catalogs",
       "notEstablished": "Native ordinary full/semi charge, dash/reflection/impact/retirement fidelity, original startup/complete pools, full scene/PPU parity and the later movies; Studio integration remains metadata only."
+    },
+    {
+      "id": "music-mp3-overlay",
+      "receipt": "docs/native-music-distribution-validation.json",
+      "receiptSha256": "477386CD73B9592A9E9C759779328BABBE420DD9846F801DF40ED12A7448E869",
+      "testSource": "AudioExtractor.Tests/NativeMusicDistributionTests.cs",
+      "testSourceSha256": "9CF42EEFF2FB835CB6BB318A4BD0F285A1A04921EF1E94DB168618567CE36D30",
+      "methods": [
+        "DistributionConvertsOnlyMusicRescalesLoopsAndPreservesCanonicalBytes",
+        "TamperedCacheIsRebuiltAndEffectsOnlyStillConvertsItsCapsuleTheme",
+        "UnusedAudioBeyondDeclaredLoopEndIsOmittedWithoutModifyingItsLosslessSource",
+        "UnownedDirectoriesAndEscapingGameSelectionsAreNotDeleted",
+        "ForgedCacheOverrideCannotEscapeSelectedSourceGames"
+      ],
+      "coverageReview": "mapped-partial",
+      "assertionsReviewed": "Selective conversion, rescaled decoded boundaries, synthetic trailing samples, unmodified source, cache integrity and containment.",
+      "notEstablished": "Shortest audible loop, DSP equivalence, physical device playback and hosted release. Full collection and package checks require local assets."
+    },
+    {
+      "id": "music-mp3-profile",
+      "receipt": "docs/native-music-distribution-validation.json",
+      "receiptSha256": "477386CD73B9592A9E9C759779328BABBE420DD9846F801DF40ED12A7448E869",
+      "testSource": "XSharp.Audio.Tests/NativeDistributionPackageTests.cs",
+      "testSourceSha256": "97E6632C4C9F605ABFDEC776F335F365EF51C46B0E8DA03AFD231AAEEA59CD80",
+      "methods": [
+        "ProfilePackagesExcludeBulkStageMusicAndEmbedTheSameMp3CapsuleCuesAsTheHost"
+      ],
+      "coverageReview": "mapped-partial",
+      "assertionsReviewed": "Profile resource scope and matching MP3 capsule hashes in assemblies and host.",
+      "notEstablished": "Shortest audible loop, DSP equivalence, physical device playback and hosted release. Full collection and package checks require local assets."
+    },
+    {
+      "id": "music-mp3-runtime",
+      "receipt": "docs/native-music-distribution-validation.json",
+      "receiptSha256": "477386CD73B9592A9E9C759779328BABBE420DD9846F801DF40ED12A7448E869",
+      "testSource": "XSharp.Audio.Tests/NativeCollectionTests.cs",
+      "testSourceSha256": "81E2C21F33C91F6ED22298459D4B8B677CB08E9C2B0D1F2AD9D7D87B4F1E35F9",
+      "methods": [
+        "ActualNativeCollectionDecodesLosslesslyAndLoopsOnTheDeclaredSample",
+        "RealExtractedMp3RetainsItsGaplessManifestLengthAndLoopOrigin"
+      ],
+      "coverageReview": "mapped-partial",
+      "assertionsReviewed": "Decoded collection with loop-boundary buffer readback and real MP3 origin.",
+      "notEstablished": "Shortest audible loop, DSP equivalence, physical device playback and hosted release. Full collection and package checks require local assets."
+    },
+    {
+      "id": "music-mp3-boundaries",
+      "receipt": "docs/native-music-distribution-validation.json",
+      "receiptSha256": "477386CD73B9592A9E9C759779328BABBE420DD9846F801DF40ED12A7448E869",
+      "testSource": "tools/parity/test_audit_native_music.py",
+      "testSourceSha256": "149A1C6D6412D82623266BEB7E292D25DFBA92C3657F21FD4D60C42B14841198",
+      "methods": [
+        "test_matching_native_timing_and_single_cycle_are_recorded",
+        "test_extra_encoded_tail_and_shortened_native_loop_are_rejected",
+        "test_second_cycle_inside_declared_loop_and_wrong_intro_are_rejected",
+        "test_native_voice_tempo_revision_and_preset_drift_are_rejected",
+        "test_tempo_source_annotation_does_not_change_actual_timing"
+      ],
+      "coverageReview": "mapped-partial",
+      "assertionsReviewed": "Source timing checks reject extra tails, duplicated periods and shifted intro frames, tolerating equal-tempo annotations.",
+      "notEstablished": "Shortest audible loop, DSP equivalence, physical device playback and hosted release. Full collection and package checks require local assets."
+    },
+    {
+      "id": "music-mp3-hosts",
+      "receipt": "docs/native-music-distribution-validation.json",
+      "receiptSha256": "477386CD73B9592A9E9C759779328BABBE420DD9846F801DF40ED12A7448E869",
+      "testSource": "tools/tests/test_native_audio_distribution.py",
+      "testSourceSha256": "2CD0A144011EF221023029B1931E84412BE6C610B568ADB0FD90F86CBF4B67BD",
+      "methods": [
+        "test_executable_hosts_request_mp3_music_without_changing_lossless_source_assets",
+        "test_mp3_overlay_updates_build_publish_and_shared_theme_without_touching_source",
+        "test_scope_change_prunes_generated_foreign_audio_and_preserves_source"
+      ],
+      "coverageReview": "mapped-partial",
+      "assertionsReviewed": "Build and publish with both source and MP3 formats, selected games, scope changes, manifest and effect preservation.",
+      "notEstablished": "Shortest audible loop, DSP equivalence, physical device playback and hosted release. Full collection and package checks require local assets."
     }
   ],
   "hashing": "SHA256 of UTF-8 text without BOM and with normalized LF line endings"

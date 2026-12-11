@@ -1719,7 +1719,7 @@ internal static class Program
             if (PrepareCapsuleWorld)
                 engine.PrecacheEntityAssets<XSharp.Engine.Entities.Objects.ArmorCapsule>();
             if (PrepareCapsuleAudio)
-                engine.PrecacheSound("$capsule.audio-stage-fixture", "Native/X2/Music/x2-music-12.flac", out _);
+                engine.PrecacheSoundFromManifest("$capsule.audio-stage-fixture", "Native/X2/Music/manifest.json", 0x12);
             if (PrepareLiftThrusters)
                 engine.PrecacheEntityAssets<XSharp.Objects.X2.LiftPlatform>();
             if (PrepareScripts)
