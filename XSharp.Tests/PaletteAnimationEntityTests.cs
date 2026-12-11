@@ -1,0 +1,82 @@
+using XSharp.Engine.Entities.Logical;
+using XSharp.Engine.Graphics;
+using XSharp.Engine.Levels;
+using XSharp.Math.Fixed.Geometry;
+using Xunit;
+
+namespace XSharp.Tests;
+
+public partial class CommonEnemyIntegrationTests
+{
+    [Fact]
+    public void PaletteControllerKeepsTheExistingPositionalSnapshotFieldContract()
+    {
+        var fields = typeof(PaletteAnimation).GetFields(System.Reflection.BindingFlags.Instance |
+            System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.DeclaredOnly)
+            .Where(f => !f.IsDefined(typeof(XSharp.Serialization.NotSerializableAttribute), true)).Select(f => f.Name);
+        Assert.Equal(new[] { "data", "clock", "<Program>k__BackingField", "<ActivationBounds>k__BackingField", "<GateByCamera>k__BackingField",
+            "<InitializeImmediately>k__BackingField", "<RetireBeforeLeftBoundary>k__BackingField", "<AffectForeground>k__BackingField",
+            "<AffectBackground>k__BackingField", "<StartEnabled>k__BackingField" }, fields);
+    }
+
+    private PaletteAnimation StagePalette(bool livingPlayerRequired = false)
+    {
+        Get<Dictionary<string, PrecacheAction>>("precacheActions")[typeof(PaletteAnimation).AssemblyQualifiedName!] =
+            new(typeof(PaletteAnimation)) { Called = true };
+        var actor = engine.Entities.Create<PaletteAnimation>(new {
+            ActivationBounds = new Box(0xA00, 0, 0x14C0 - 0xA00, 32767),
+            PresenceBounds = new Box(0x5C0, 0, 0x1CE0 - 0x5C0, 32767),
+            InitializeImmediately = true, AdvanceOnInitialization = true, RequireLivingPlayer = livingPlayerRequired,
+            RetireBeforeLeftBoundary = true, Respawnable = false,
+            Program = "stage-palette"
+        }).Target;
+        actor.Prepare(new PaletteAnimationData { Frames = [
+            new() { Duration = 5, Colors = [1, 2, 3] }, new() { Duration = 5, Colors = [4, 5, 6] },
+            new() { Duration = 5, Colors = [7, 8, 9] } ] });
+        actor.Spawn(); actor.NotifySpawn(); actor.PostSpawn();
+        return actor;
+    }
+    private void TickPalette(PaletteAnimation actor)
+    {
+        typeof(XSharp.Engine.BaseEngine).GetProperty(nameof(XSharp.Engine.BaseEngine.FrameCounter))!.SetValue(engine, engine.FrameCounter + 1);
+        actor.PreThink(); actor.DoFrame(); actor.PostThink();
+    }
+
+    [Fact]
+    public void StagePaletteInitializesOutsideTheActiveBandAndPreservesItsCountdownUntilEntry()
+    {
+        var player = Target(); player.Origin = (2432, 4992);
+        var actor = StagePalette(); TickPalette(actor);
+        Assert.Equal(5, actor.Remaining);
+        for (int i = 0; i < 9; i++) TickPalette(actor);
+        Assert.Equal(5, actor.Remaining); Assert.Equal(0, actor.AnimationFrame);
+        player.Origin = (0xA00, 4992); TickPalette(actor);
+        Assert.Equal(4, actor.Remaining);
+        for (int i = 0; i < 4; i++) TickPalette(actor);
+        Assert.Equal(1, actor.AnimationFrame); Assert.Equal(5, actor.Remaining);
+        player.Origin = (0x14C0, 4992); TickPalette(actor);
+        Assert.Equal(5, actor.Remaining); Assert.False(actor.MarkedToRemove);
+    }
+
+    [Theory]
+    [InlineData(false, 3)] [InlineData(true, 5)]
+    public void StagePaletteCanAdvanceOnItsInitializationUpdateWithoutTheSmall33HealthGate(bool requireHealth, int remaining)
+    {
+        var player = Target(); player.Origin = (3000, 4992); player.Health = 0;
+        var actor = StagePalette(requireHealth); TickPalette(actor); TickPalette(actor);
+        Assert.Equal(remaining, actor.Remaining);
+        Assert.Equal(0, actor.AnimationFrame);
+    }
+
+    [Theory]
+    [InlineData(1471, true, true)] [InlineData(1472, false, false)] [InlineData(7391, false, false)] [InlineData(7392, true, false)]
+    public void StagePaletteRetiresAtItsSeparateHalfOpenPresenceBounds(int x, bool retired, bool rearmed)
+    {
+        var player = Target(); player.Origin = (2432, 4992);
+        var actor = StagePalette(); TickPalette(actor);
+        player.Origin = (x, 4992); TickPalette(actor);
+        Assert.Equal(retired, actor.MarkedToRemove);
+        Assert.Equal(rearmed, actor.KilledOnOffscreen);
+        Assert.False(actor.Respawnable);
+    }
+}

@@ -1,0 +1,124 @@
+{
+  "date": "2026-12-11",
+  "scope": "Functional palette sub-behavior of X2 stage07 controller03:F55D; not a full overlay or native replay certificate",
+  "source": "x2-stage07-overlay-source.json",
+  "stageIdentity": "The first working name Stag was corrected using the retained movie trace, which records stage04. The analyzed controller, source event and exported package are stage07.",
+  "failingBinding": {
+    "trx": "%TEMP%/xsharp-stag-stage-palette-before/binding-absent.trx",
+    "failed": 1,
+    "reason": "The stage07 export lacked the palette21 placement outside small33.",
+    "note": "The retained test initially used the incorrect Stag name; its actual loaded stage was7."
+  },
+  "focused": {
+    "passed": 24,
+    "failed": 0,
+    "skipped": 0,
+    "trx": "%TEMP%/xsharp-stage07-palette-final-focused/focused.trx",
+    "covers": [
+      "Semantic palette21 export",
+      "Separate activation/presence bounds",
+      "Initialization then active decrement",
+      "Optional health gate",
+      "Left proximity rearm and right permanent completion",
+      "Existing positional field contract",
+      "Revision-pinned metadata"
+    ]
+  },
+  "production": {
+    "passed": 3,
+    "failed": 0,
+    "skipped": 0,
+    "drivers": [
+      "dx9",
+      "direct3d11",
+      "opengl"
+    ],
+    "trx": "%TEMP%/xsharp-stage07-palette-hosts-final/hosts.trx",
+    "paletteFrames": 3,
+    "snapshotUpdates": 80,
+    "naturalColumnAdmission": true,
+    "leftRearm": true,
+    "rightPermanentCompletion": true,
+    "muted": true,
+    "runtimeRomAccess": false,
+    "controlledSetup": "Actual imported stage07 package; other enemy placements disabled, player NoClip/GodMode, camera moved in16-pixel steps. This tests engine streaming rather than original-game admission parity."
+  },
+  "configuration": {
+    "presenceBounds": [
+      1472,
+      7392
+    ],
+    "activationBounds": [
+      2560,
+      5312
+    ],
+    "halfOpen": true,
+    "initializeImmediately": true,
+    "advanceOnInitialization": true,
+    "requireLivingPlayer": false,
+    "retireBeforeLeftBoundary": true,
+    "respawnable": false,
+    "snapshotStorage": "Optional settings reuse the entity's existing serialized placement dictionary; no positional fields added."
+  },
+  "sourceChecks": {
+    "paletteSourceTests": 4,
+    "rawEventRootTests": 3,
+    "paritySuite": {
+      "passed": 117,
+      "failed": 0,
+      "skipped": 0
+    },
+    "parityLog": "%TEMP%/xsharp-event-handler-parity-tests-native.log",
+    "levelSuite": {
+      "passed": 30,
+      "failed": 0,
+      "skipped": 0
+    }
+  },
+  "sharedGate": {
+    "status": "passed",
+    "output": "%TEMP%/xsharp-stage07-palette-full-regressions",
+    "managedPassed": 8014,
+    "managedProjects": 9,
+    "pythonPassed": 240,
+    "failed": 0,
+    "skipped": 0,
+    "rendererPassed": 169,
+    "corePassed": 7352,
+    "boundedIceless": "Y/VX/VY/HP/RNG across418 inputs; X through318; camera and laterX remain outside the established contract"
+  },
+  "researchSynchronization": {
+    "repository": "HunterBaseStudio",
+    "branch": "feature/x2-runtime-research",
+    "metadataTestsPassed": 5,
+    "metadataTestsSkipped": 0,
+    "broaderTestsPassed": 71,
+    "broaderTestsNotExecuted": 3,
+    "unavailable": "Optional local-ROM roundtrip fixtures",
+    "limit": "Metadata and source provenance; no Studio stage codec, renderer or replay implementation added.",
+    "commit": "75b0c7e"
+  },
+  "remaining": [
+    "Stage07 BG3 raster/window offsets, masks, periodic sound74 and native1F53 lifecycle gating are not implemented here.",
+    "Global palette freeze and native graphics-work/cadence integration remain separate work.",
+    "No new original emulator capture or full movie/PPU/RNG parity is certified.",
+    "The105 type2 roots and1619 placements are a raw inventory; semantic/extra-trigger action coverage remains open.",
+    "The existing palette snapshot field order is protected, but every historical snapshot archive has not been replayed."
+  ],
+  "regeneration": {
+    "command": "python tools/levels/regenerate_levels.py --no-build",
+    "levelsValidated": 41,
+    "updatedDestinations": 41,
+    "editableManifestsVerified": 41,
+    "packageHashesVerified": 41,
+    "finalConverterHashesVerified": 41,
+    "log": "%TEMP%/xsharp-stage07-palette-final-converter-regeneration.log"
+  },
+  "builds": {
+    "demoRelease": true,
+    "sandboxRelease": true,
+    "sandboxDebug": true,
+    "editorDebug": true,
+    "editorSelftestPassed": 201
+  }
+}

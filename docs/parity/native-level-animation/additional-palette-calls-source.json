@@ -1,0 +1,79 @@
+{
+  "schema": 1,
+  "date": "2026-12-11",
+  "method": "Existing Cpu65816.Recover, native M8/X8 entry assumption, instructionLimit3500,callDepth0; inspect explicit JSL/JML palette-init/step targets on distinct placed type1 roots excluding33",
+  "scope": "Bounded discovery hints, not a complete three-game frame-work/graphics-program census; unresolved dispatches and helper calls remain possible.",
+  "romSha1": {
+    "X1": "449A00631208FBCC8D58209E66D0D488674B7FB1",
+    "X2": "637079014421563283CDED6AEAA0604597B2E33C",
+    "X3": "B226F7EC59283B05C1E276E2F433893F45027CAC"
+  },
+  "hits": [
+    {
+      "game": "X1",
+      "stage": 1,
+      "eventType": 1,
+      "eventId": "16",
+      "entry": "81F483",
+      "initializations": [
+        {
+          "site": "81F499",
+          "program": "01"
+        },
+        {
+          "site": "81F4E1",
+          "program": "00"
+        },
+        {
+          "site": "81F531",
+          "program": "01"
+        }
+      ],
+      "advances": [
+        "81F4CC",
+        "81F550"
+      ],
+      "spanAddress": "81F483",
+      "spanLength": 230,
+      "status": "Controller and its coupled player/child/effect behavior still require adaptation.",
+      "spanBytes": "A601D017E601A9F0850B641FA902851E641A641BA901227D8F846BC220ADAD0BC95C1190F5C90018B0F0ADB00BC95003B0E8E220ADCF0BC980D00420E9F56B297FF0FB9CE40B20FEF522528F84A6027CD5F4DBF42BF543F5C60BD04BA900227D8F84A93C850BA9028502A206A00CC220B913DE8D2C00BD23DE8D2E00E220A90BDA5A221180847AFA88888888CACA10DEA92585166417A9018503A908850CC220A94900851C64086BC60BD013A901227D8F84A9048502A9FF850BA210208BF66BAD9C0B290FD006A97522CD888022528F84C60BD00FA9F0850BA20C208BF69CC40B64026BC210",
+      "spanSha256": "BA9C81FF5DF300307DB375C03635D9ACC3D4639B038D9DF11ACD2A372D43B884"
+    },
+    {
+      "game": "X2",
+      "stage": 7,
+      "eventType": 1,
+      "eventId": "32",
+      "entry": "03F55D",
+      "initializations": [
+        {
+          "site": "03F586",
+          "program": "21"
+        }
+      ],
+      "advances": [
+        "03F5E3"
+      ],
+      "spanAddress": "03F55D",
+      "spanLength": 139,
+      "status": "Palette sub-behavior imported; raster/window/audio/world lifecycle parts remain open.",
+      "spanBytes": "A601D029E601A9138DC200A9028DC900A9448DCA00C22064056408A90004851AA90002851CE220A9212256C908C220AE531FD008ADDD09C9E01C9009A2138EC1005C5CDB00C9C005B0045C4BDB00A213ADDD09C9000A9007C9C014B002A2178EC100E22022AFD900A5058DBD00A5088DBF00ADC1008904F011ADCC09297FD006A974224985005C2BC9086B",
+      "spanSha256": "510249210AC825B22920A84DD5407F28A39296FB419C65D5FEC8FA1F1CFF9A9B"
+    }
+  ],
+  "stageIdentity": "Retained Stag Final Climb frames.csv identifies stage04; X2/07 is recorded by numeric identity here.",
+  "remaining": [
+    "Regular enemies and type2-created stage controllers can invoke additional effects.",
+    "Do not infer absence of tile-pixel animation from an unsuccessful call-target sweep.",
+    "The Gator240..400 capture has no observed changes below VRAM8000; that bounded window is not every stage or camera position."
+  ],
+  "boundedGatorVramObservation": {
+    "firstFrame": 240,
+    "lastFrame": 400,
+    "bytesPerFrame": 65536,
+    "changedBytesBelow8000": 0,
+    "sourceFile": "vram.bin",
+    "sourceSha256": "8632CA44C1881E634429A21B6DB90EDD39FFDB0684D365A7ABFAB9727E415BF0",
+    "scope": "Consecutive retained source window only; not a proof about other camera positions/stages"
+  }
+}

@@ -32,9 +32,10 @@ internal static class SdlNativePauseMenuSmoke
         if(args.Contains("--hotarion")) level = new HotarionLevel(level);
         if(args.Contains("--missile")) level=LevelDefinition.FromFile(Path.Combine(Environment.CurrentDirectory,"Assets/Levels/X1/05.xlevel"));
         if(args.Contains("--level-animation")) level=LevelDefinition.FromFile(Path.Combine(Environment.CurrentDirectory,"Assets/Levels/X2/08.xlevel"));
+        if(args.Contains("--stage07-palette")) level=LevelDefinition.FromFile(Path.Combine(Environment.CurrentDirectory,"Assets/Levels/X2/07.xlevel"));
         BaseEngine.Initialize(typeof(ProbeEngine), (object) init,
             new IGameContentModule[] { new XSharp.Enemies.X1.X1EnemiesModule(), new XSharp.Objects.X1.X1ObjectsModule(), new XSharp.Bosses.X1.X1BossesModule(),
-                new XSharp.Enemies.X2.X2EnemiesModule(), new XSharp.Objects.X2.X2ObjectsModule() },
+                new XSharp.Enemies.X2.X2EnemiesModule { EnableAclanda = args.Contains("--stage07-palette") }, new XSharp.Objects.X2.X2ObjectsModule() },
             new CampaignGameManager("native-sdl-smoke", [level], level.Id), engine =>
             {
                 ((ProbeEngine)engine).Driver = driver;
@@ -73,6 +74,7 @@ internal static class SdlNativePauseMenuSmoke
         engine.Player.Invincible = true;
         if(args.Contains("--missile")) return MissileSmoke.Run(engine,keys=>engine.Input=keys);
         if(args.Contains("--level-animation")) return LevelAnimationSmoke.Run(engine);
+        if(args.Contains("--stage07-palette")) return X2Stage07PaletteSmoke.Run(engine);
         if(args.Contains("--hotarion"))
             return HotarionSmoke.Run(engine,keys=>engine.Input=keys,
                 ()=>engine.Device.ReadPixels(768,672),callback=>engine.BeforePresent=callback);

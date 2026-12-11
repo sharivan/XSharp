@@ -49,5 +49,10 @@
       "14"
     ]
   },
-  "scope": "Native small33 palette programs only; not a full census of every stage-specific graphical effect"
+  "scope": "Native small33 palette programs only; not a full census of every stage-specific graphical effect",
+  "stageSpecificPlacements": {
+    "X2/07": 1
+  },
+  "totalPalettePlacements": 341,
+  "uniqueProgramsIncludingStageSpecific": 172
 }

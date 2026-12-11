@@ -16,8 +16,24 @@ public sealed class PaletteAnimation : LogicalEntity
     [XSharp.Serialization.NotSerializable] private Palette lastForeground, lastBackground;
     [Property] public string Program { get; set; }
     [Property] public Box ActivationBounds { get; set; } = new(0, 0, 32767, 32767);
+    /// <summary>Optional lifetime region, independent of the animation's active region. Empty keeps the controller alive.</summary>
+    [Property] public Box PresenceBounds
+    {
+        get => GetConfigurationValue(nameof(PresenceBounds), Box.EMPTY_BOX);
+        set => SetConfigurationValue(nameof(PresenceBounds), value);
+    }
     [Property] public bool GateByCamera { get; set; }
     [Property] public bool InitializeImmediately { get; set; }
+    [Property] public bool AdvanceOnInitialization
+    {
+        get => GetConfigurationValue(nameof(AdvanceOnInitialization), false);
+        set => SetConfigurationValue(nameof(AdvanceOnInitialization), value);
+    }
+    [Property] public bool RequireLivingPlayer
+    {
+        get => GetConfigurationValue(nameof(RequireLivingPlayer), true);
+        set => SetConfigurationValue(nameof(RequireLivingPlayer), value);
+    }
     [Property] public bool RetireBeforeLeftBoundary { get; set; }
     [Property] public bool AffectForeground { get; set; } = true;
     [Property] public bool AffectBackground { get; set; } = true;
@@ -43,11 +59,22 @@ public sealed class PaletteAnimation : LogicalEntity
         if (!Enabled || data == null) return;
         var player = Engine.Player;
         var point = GateByCamera ? Engine.Camera.LeftTop : player?.Origin ?? Vector.NULL_VECTOR;
-        if (clock.Started && RetireBeforeLeftBoundary && point.X < ActivationBounds.Left) { RetireForProximity(); return; }
+        var retirementLeft = PresenceBounds != Box.EMPTY_BOX ? PresenceBounds.Left : ActivationBounds.Left;
+        if (clock.Started && RetireBeforeLeftBoundary && point.X < retirementLeft) { RetireForProximity(); return; }
         bool inside = point.X >= ActivationBounds.Left && point.X < ActivationBounds.Right &&
             (GateByCamera || point.Y >= ActivationBounds.Top && point.Y < ActivationBounds.Bottom);
-        bool changed = clock.Advance(data, !clock.Started && InitializeImmediately || inside && player is { Alive: true } && player.Health > 0);
+        bool running = inside && (!RequireLivingPlayer || player is { Alive: true } && player.Health > 0);
+        bool initializing = !clock.Started;
+        bool changed = clock.Advance(data, initializing && InitializeImmediately || running);
+        if (initializing && clock.Started && AdvanceOnInitialization && running)
+            changed |= clock.Advance(data, true);
         if (!clock.Started) return;
+        if (PresenceBounds != Box.EMPTY_BOX && !PresenceBounds.Contains(point))
+        {
+            if (RetireBeforeLeftBoundary && point.X < retirementLeft) RetireForProximity();
+            else Kill();
+            return;
+        }
         var foreground = Engine.ForegroundPalette; var background = Engine.BackgroundPalette;
         if (AffectForeground && (changed || foreground != lastForeground)) Apply(foreground);
         if (AffectBackground && (changed || background != lastBackground) && (!AffectForeground || background != foreground)) Apply(background);

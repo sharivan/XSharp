@@ -36,6 +36,30 @@ public sealed class NativeLevelAnimationTests
     }
 
     [SupportedRomFact(1)]
+    public void Stage07ExportIncludesItsStageSpecificPaletteOutsideTheSmall33Directory()
+    {
+        var writer = new LevelWriter(); writer.Load(RomPath(1), 7);
+        using var stream = new MemoryStream(); writer.Save(stream, false); stream.Position = 0;
+        using var zip = new ZipArchive(stream);
+        using var json = JsonDocument.Parse(zip.GetEntry("entities/entities.json")!.Open());
+        var entity = Assert.Single(json.RootElement.EnumerateArray(), e =>
+            e.GetProperty("ClassName").GetString() == "env_palette_animation" &&
+            e.GetProperty("Properties").TryGetProperty("TargetName", out var name) && name.GetString() == "x2_stage07_overlay_palette");
+        var props = entity.GetProperty("Properties");
+        Assert.Equal("animations/palette-21.json", props.GetProperty("Program").GetString());
+        Assert.True(props.GetProperty("InitializeImmediately").GetBoolean());
+        Assert.True(props.GetProperty("AdvanceOnInitialization").GetBoolean());
+        Assert.False(props.GetProperty("RequireLivingPlayer").GetBoolean());
+        Assert.True(props.GetProperty("RetireBeforeLeftBoundary").GetBoolean());
+        Assert.False(props.GetProperty("Respawnable").GetBoolean());
+        Assert.Equal("2560", props.GetProperty("ActivationBounds").GetProperty("origin").GetProperty("x").GetString());
+        Assert.Equal("1472", props.GetProperty("PresenceBounds").GetProperty("origin").GetProperty("x").GetString());
+        using var data = JsonDocument.Parse(zip.GetEntry("animations/palette-21.json")!.Open());
+        Assert.Equal(5, data.RootElement.GetProperty("FirstColor").GetInt32());
+        Assert.Equal(new[] {5,5,5}, data.RootElement.GetProperty("Frames").EnumerateArray().Select(f=>f.GetProperty("Duration").GetInt32()));
+    }
+
+    [SupportedRomFact(1)]
     public void GatorExportContainsNativePaletteScrollAndShakeControllers()
     {
         var writer = new LevelWriter();

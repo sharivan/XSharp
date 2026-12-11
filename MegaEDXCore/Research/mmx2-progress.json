@@ -2,7 +2,7 @@
   "schema": "mmx2-research-progress-v1",
   "updated": "2026-12-11",
   "rom_sha256": "F3246755F608A1E1DC9C848B61DA3B824C7853B29B3BE40DF6FC7F2793A887ED",
-  "catalog_sha256": "9FF08F2E91B78BEACFCDE33F0E32F08E2F2A2945AD0B0726D6F7CB96F08B1C43",
+  "catalog_sha256": "3AEFA49EEC6CCE77A300B7E840389C7A41CE45330AF2E01FE37C4F0835D81DF6",
   "research_register": "docs/x2-runtime-research.md",
   "source_engine_base_commit": "7c9d49f",
   "source_note": "Partial camera-request correction dc363e8 on base 7c9d49f. Four fresh complete Gap/Stag runs retain 100% motion/camera equality under explicit native cadence; remaining autonomous differences begin at Gap 2185 / Stag 216. The compiled source is pinned by portable archives. Earlier calibration milestones and pre-fix verification retain their historical provenance.",
@@ -550,6 +550,41 @@
       "Gator palette stepping additionally stalls on1F38; the general engine does not emulate the complete native transfer queue.",
       "Global RNG/task/object-slot timing and whole-movie parity remain incomplete.",
       "Previous Gap/Stag measurements keep their original provenance and are not superseded by this component study."
-    ]
+    ],
+    "constructor_identity_note": "The former type2/id12-to-actor16 label is not certified. The measured03:EA4B update stays verified; hexadecimal type2 selector12 resolves to04:DDB0 and requires a separate full-flow review."
+  },
+  "x2_stage07_overlay_palette_research": {
+    "date": "2026-12-11",
+    "source_engine_base_commit": "0ec3f8cf",
+    "source": "docs/parity/native-level-animation/x2-stage07-overlay-source.json",
+    "method": "Revision-pinned static assembly/data review; not a new emulator capture",
+    "palette_program": 33,
+    "frames": 3,
+    "durations": [
+      5,
+      5,
+      5
+    ],
+    "color_indices": [
+      5,
+      6,
+      7
+    ],
+    "activation_x_half_open": [
+      2560,
+      5312
+    ],
+    "presence_x_half_open": [
+      1472,
+      7392
+    ],
+    "whole_scene_parity": false,
+    "remaining": [
+      "BG3 raster/window offsets and masks",
+      "Periodic sound74",
+      "Native1F53 lifecycle gate and global palette freeze/transfer scheduling"
+    ],
+    "stage": 7,
+    "stage_id_mapping_note": "This controller is stage07. The retained Stag Final Climb movie records stage04; this palette port does not recalibrate that movie."
   }
 }

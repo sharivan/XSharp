@@ -1264,7 +1264,7 @@
       "receipt": "docs/enemies/native/sea-attacker-controller-validation.json",
       "receiptSha256": "516935E71BB33472BC23A744D71DA303DB9CF47A8A32CE660546063CB7795E4A",
       "testSource": "tools/levels/test_regenerate_levels.py",
-      "testSourceSha256": "34EBB646E72F821CB62657F62DAC1DA64DD281CEAE49E1A47295DF0D57F17E7F",
+      "testSourceSha256": "684600450F6C613AFF228F1048B4759458E7C8D90C7AE9B787624BFB1B957518",
       "methods": [
         "test_sea_attacker_emitters_must_match_native_positions_and_named_meanings"
       ],
@@ -1904,7 +1904,7 @@
       "receipt": "docs/parity/native-level-animation/validation.json",
       "receiptSha256": "AF4FA5B2FB576A928F11337FD609914AA2A12CA1F0EE011153BD5BB89E6960EB",
       "testSource": "XSharp.Tests/NativeLevelAnimationTests.cs",
-      "testSourceSha256": "93F6CE988E4E6C623F3E1C5A64BFADA99B91FE2E2D48CEB32BE9D6679663FE8D",
+      "testSourceSha256": "A878A8F2ACF3FD658B431C2544E09FF3F030D94FDE68124219E8A604259E239B",
       "methods": [
         "GatorExportContainsNativePaletteScrollAndShakeControllers",
         "NativeProgramsHaveBoundedDurationsColorsAndLoops",
@@ -1937,7 +1937,7 @@
       "receipt": "docs/parity/native-level-animation/validation.json",
       "receiptSha256": "AF4FA5B2FB576A928F11337FD609914AA2A12CA1F0EE011153BD5BB89E6960EB",
       "testSource": "XSharp.Render.Tests/LevelAnimationProductionTests.cs",
-      "testSourceSha256": "A47CA1AFB7A5690EF690F6197472A8956E44FF72F34DD8410FB4C8F3692C5EE3",
+      "testSourceSha256": "34A028EAF3AFE92F2D64F04A6D087A461F3BDCED3F59105CD74F189B80F25B3C",
       "methods": [
         "GatorPaletteScrollShakeAndFullSnapshotRunWithoutTheRom"
       ],
@@ -1963,7 +1963,7 @@
       "receipt": "docs/parity/native-level-animation/validation.json",
       "receiptSha256": "AF4FA5B2FB576A928F11337FD609914AA2A12CA1F0EE011153BD5BB89E6960EB",
       "testSource": "tools/levels/test_regenerate_levels.py",
-      "testSourceSha256": "34EBB646E72F821CB62657F62DAC1DA64DD281CEAE49E1A47295DF0D57F17E7F",
+      "testSourceSha256": "684600450F6C613AFF228F1048B4759458E7C8D90C7AE9B787624BFB1B957518",
       "methods": [
         "test_palette_programs_and_placements_are_mandatory_and_semantic"
       ],
@@ -1984,6 +1984,92 @@
       "coverageReview": "mapped-partial",
       "assertionsReviewed": "Six real D3D11/OpenGL imported Penguin motion cases compare presented player/camera with completed state and anchor128 for80 updates;87 retained native walk/dash/jump CPU rows preserve anchor128. Before-repair six cases failed.",
       "notEstablished": "Production camera is unconstrained; exact native boundaries, all sprite pixels/poses, OAM timing, DX9 anchor and full movie/scene/RNG parity are not established."
+    },
+    {
+      "id": "stage07-palette-entity",
+      "receipt": "docs/parity/native-level-animation/x2-stage07-validation.json",
+      "receiptSha256": "07FFC3F10D864B0692AB89708E52630214DD6B9E3638FF3530E2B78B59CC3862",
+      "testSource": "XSharp.Tests/PaletteAnimationEntityTests.cs",
+      "testSourceSha256": "44EEC78FDB3002B158EAEED810B279D658197706356A0102F06FA39F81C0566E",
+      "methods": [
+        "PaletteControllerKeepsTheExistingPositionalSnapshotFieldContract",
+        "StagePaletteInitializesOutsideTheActiveBandAndPreservesItsCountdownUntilEntry",
+        "StagePaletteCanAdvanceOnItsInitializationUpdateWithoutTheSmall33HealthGate",
+        "StagePaletteRetiresAtItsSeparateHalfOpenPresenceBounds"
+      ],
+      "coverageReview": "mapped-partial",
+      "assertionsReviewed": "Real entity lifecycle, existing snapshot field order, activation/presence ranges, optional living-player gate, init then decrement, left rearm and right completion",
+      "notEstablished": "Complete stage07 overlay/raster/audio/world gates, graphics queue and original full movie/PPU/RNG parity; raw event roots do not complete extra-trigger semantics."
+    },
+    {
+      "id": "stage07-palette-export",
+      "receipt": "docs/parity/native-level-animation/x2-stage07-validation.json",
+      "receiptSha256": "07FFC3F10D864B0692AB89708E52630214DD6B9E3638FF3530E2B78B59CC3862",
+      "testSource": "XSharp.Tests/NativeLevelAnimationTests.cs",
+      "testSourceSha256": "A878A8F2ACF3FD658B431C2544E09FF3F030D94FDE68124219E8A604259E239B",
+      "methods": [
+        "Stage07ExportIncludesItsStageSpecificPaletteOutsideTheSmall33Directory"
+      ],
+      "coverageReview": "mapped-partial",
+      "assertionsReviewed": "Supported-ROM export preserves semantic program21, lifetime/active bounds, initial advancement and native color durations",
+      "notEstablished": "Complete stage07 overlay/raster/audio/world gates, graphics queue and original full movie/PPU/RNG parity; raw event roots do not complete extra-trigger semantics."
+    },
+    {
+      "id": "stage07-palette-hosts",
+      "receipt": "docs/parity/native-level-animation/x2-stage07-validation.json",
+      "receiptSha256": "07FFC3F10D864B0692AB89708E52630214DD6B9E3638FF3530E2B78B59CC3862",
+      "testSource": "XSharp.Render.Tests/LevelAnimationProductionTests.cs",
+      "testSourceSha256": "34A028EAF3AFE92F2D64F04A6D087A461F3BDCED3F59105CD74F189B80F25B3C",
+      "methods": [
+        "Stage07PaletteStreamsNaturallyStallsOutsideItsActiveBandAndRearms"
+      ],
+      "coverageReview": "mapped-partial",
+      "assertionsReviewed": "Actual DX9/D3D11/OpenGL imported package, natural camera-column admission, all3 color frames, left rearm, right permanent completion and80-update full snapshot continuation",
+      "notEstablished": "Complete stage07 overlay/raster/audio/world gates, graphics queue and original full movie/PPU/RNG parity; raw event roots do not complete extra-trigger semantics."
+    },
+    {
+      "id": "stage07-palette-regeneration",
+      "receipt": "docs/parity/native-level-animation/x2-stage07-validation.json",
+      "receiptSha256": "07FFC3F10D864B0692AB89708E52630214DD6B9E3638FF3530E2B78B59CC3862",
+      "testSource": "tools/levels/test_regenerate_levels.py",
+      "testSourceSha256": "684600450F6C613AFF228F1048B4759458E7C8D90C7AE9B787624BFB1B957518",
+      "methods": [
+        "test_stage07_palette_is_required_in_addition_to_small33_programs"
+      ],
+      "coverageReview": "mapped-partial",
+      "assertionsReviewed": "Final-package validator requires the stage-specific placement and palette resource",
+      "notEstablished": "Complete stage07 overlay/raster/audio/world gates, graphics queue and original full movie/PPU/RNG parity; raw event roots do not complete extra-trigger semantics."
+    },
+    {
+      "id": "stage07-palette-source",
+      "receipt": "docs/parity/native-level-animation/x2-stage07-validation.json",
+      "receiptSha256": "07FFC3F10D864B0692AB89708E52630214DD6B9E3638FF3530E2B78B59CC3862",
+      "testSource": "tools/parity/test_x2_stage07_presentation_source.py",
+      "testSourceSha256": "99125121452CB4C300CB3277D8058E7503DD31AD7FE0EA8AF922E89352280108",
+      "methods": [
+        "test_unsupported_source_is_rejected",
+        "test_retained_palette_and_source_spans_have_explicit_scope_and_identity",
+        "test_supported_rom_regenerates_every_retained_byte_and_program",
+        "test_additional_controller_call_receipts_match_pinned_source_spans"
+      ],
+      "coverageReview": "mapped-partial",
+      "assertionsReviewed": "Revision rejection, retained source/program identity and exact supported-ROM byte regeneration; additional bounded call-site spans",
+      "notEstablished": "Complete stage07 overlay/raster/audio/world gates, graphics queue and original full movie/PPU/RNG parity; raw event roots do not complete extra-trigger semantics."
+    },
+    {
+      "id": "native-event-root-source",
+      "receipt": "docs/parity/native-level-animation/x2-stage07-validation.json",
+      "receiptSha256": "07FFC3F10D864B0692AB89708E52630214DD6B9E3638FF3530E2B78B59CC3862",
+      "testSource": "tools/parity/test_native_event_handlers.py",
+      "testSourceSha256": "23476F68D25061B204A5D0AA131927A845ECFB2430679FD11F04A8AFA0D80952",
+      "methods": [
+        "test_unreviewed_rom_is_rejected",
+        "test_retained_directories_and_known_shared_roots_have_explicit_scope",
+        "test_supported_roms_and_imported_events_regenerate_the_inventory"
+      ],
+      "coverageReview": "mapped-partial",
+      "assertionsReviewed": "Three-game revision-pinned raw dispatcher directories, shared roots, source spans and41-map placement census; semantics intentionally unreviewed",
+      "notEstablished": "Complete stage07 overlay/raster/audio/world gates, graphics queue and original full movie/PPU/RNG parity; raw event roots do not complete extra-trigger semantics."
     }
   ],
   "hashing": "SHA256 of UTF-8 text without BOM and with normalized LF line endings"

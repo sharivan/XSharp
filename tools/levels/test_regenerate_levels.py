@@ -9,6 +9,16 @@ import regenerate_levels as tool
 
 
 class RegenerationTests(unittest.TestCase):
+    def test_stage07_palette_is_required_in_addition_to_small33_programs(self):
+        entries={"level.json":b'{"game":"X2","stageId":7,"id":"X2/07"}',
+                 "events/native.json":b'[{"type":1,"id":50,"subtype":0,"x":2432,"y":4992}]',
+                 "entities/entities.json":b'[]'}
+        with self.assertRaisesRegex(ValueError,"Palette animation placements"):
+            tool.validate_identity(entries,"X2",7)
+        entries["entities/entities.json"]=b'[{"ClassName":"env_palette_animation","Properties":{"origin":{"x":2432,"y":4992},"Program":"animations/palette-21.json"}}]'
+        entries["animations/palette-21.json"]=b'{}'
+        tool.validate_identity(entries,"X2",7)
+
     def test_palette_programs_and_placements_are_mandatory_and_semantic(self):
         entries={"level.json":b'{"game":"X2","stageId":0,"id":"X2/00"}',
                  "events/native.json":b'[{"type":1,"id":51,"subtype":34,"x":128,"y":512}]',

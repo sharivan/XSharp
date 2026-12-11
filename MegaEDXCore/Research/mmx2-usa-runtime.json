@@ -528,7 +528,7 @@
       "kind": "Code",
       "bytes": 0,
       "encoding": "65816-entry",
-      "description": "Native type2/id12 creates regular actor16: background +1px, Y=prior cameraY/2; below playerX0F00, every64 logic updates requests a32..63-update horizontal tremor using RNG."
+      "description": "Measured stage presentation controller at03:EA4B: background +1px, Y=prior cameraY/2; below playerX0F00, every64 logic updates requests a32..63-update horizontal tremor using RNG."
     },
     {
       "name": "Camera.RequestHorizontalShake",
@@ -577,6 +577,22 @@
       "bytes": 1,
       "encoding": "u8-sign-phase",
       "description": "Horizontal phase toggles bit80; negative suppresses the offset, nonnegative adds amplitude while active."
+    },
+    {
+      "name": "Stage.Stage07OverlayController",
+      "address": "03:F55D",
+      "kind": "Code",
+      "bytes": 139,
+      "encoding": "65816-entry",
+      "description": "Type1/id32: initializes palette21 immediately, active X A00..14BF, presence X5C0..1CDF, BG3 mask/offset work and periodic sound74. Static source receipt: docs/parity/native-level-animation/x2-stage07-overlay-source.json; raster/audio/world gate remain separate."
+    },
+    {
+      "name": "Stage.Stage07OverlayPaletteProgram",
+      "address": "05:833B",
+      "kind": "Data",
+      "bytes": 14,
+      "encoding": "palette-bytecode",
+      "description": "Three five-update frames, CGRAM colors5..7, loops to frame0. Program21 is requested by the stage controller, not a small33 placement."
     }
   ],
   "source_project": "XSharp"

@@ -213,6 +213,7 @@ internal static class Program
             if (args.Contains("--flammingle")) return FlammingleSmoke.Run(engine);
             if (args.Contains("--missile")) return MissileSmoke.Run(engine,keys=>((ScriptedLevelEngine)engine).Input=keys);
             if (args.Contains("--level-animation")) return LevelAnimationSmoke.Run(engine);
+            if (args.Contains("--stage07-palette")) return X2Stage07PaletteSmoke.Run(engine);
             if (args.Contains("--god-abyss")) return GodRecoverySmoke.Run(engine,keys=>((ScriptedLevelEngine)engine).Input=keys);
             if (args.Contains("--sea-attacker")) return SeaAttackerSmoke.Run(engine);
             if (args.Contains("--sky-claw")) return SkyClawSmoke.Run(engine,keys=>((ScriptedLevelEngine)engine).Input=keys);

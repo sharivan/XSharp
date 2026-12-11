@@ -30,6 +30,8 @@ public sealed class Mmx2RuntimeResearchTests
         Assert.Equal(0x01F1BBu, symbols.Single(s => s.Name == "Palette.Actor").Address);
         Assert.Equal(0x08C92Bu, symbols.Single(s => s.Name == "Palette.Advance").Address);
         Assert.Equal(0x03EA4Bu, symbols.Single(s => s.Name == "Stage.GatorPresentation").Address);
+        Assert.Equal(0x03F55Du, symbols.Single(s => s.Name == "Stage.Stage07OverlayController").Address);
+        Assert.Equal(0x05833Bu, symbols.Single(s => s.Name == "Stage.Stage07OverlayPaletteProgram").Address);
         Assert.Equal(0x7E1F38u, symbols.Single(s => s.Name == "Graphics.QueuedWorkCounter").Address);
         Assert.All(symbols.Where(s => s.Kind == "Ram"), s => Assert.InRange(s.Address, 0x7E0000u, 0x7E1FFFu));
     }

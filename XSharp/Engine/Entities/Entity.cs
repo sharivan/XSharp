@@ -491,6 +491,13 @@ public abstract partial class Entity : IIndexedNamedFactoryItem
         initParams[name] = value;
     }
 
+    /// <summary>Read optional entity configuration from the existing, serialized placement parameters.</summary>
+    protected T GetConfigurationValue<T>(string name, T defaultValue)
+        => initParams.TryGetValue(name, out var value) ? (T)value : defaultValue;
+
+    /// <summary>Persist configuration for both snapshot continuation and proximity respawn without adding positional snapshot fields.</summary>
+    protected void SetConfigurationValue<T>(string name, T value) => initParams[name] = value;
+
     protected internal void ResetFromInitParams()
     {
         var type = GetType();

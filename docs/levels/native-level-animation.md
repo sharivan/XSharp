@@ -65,8 +65,7 @@ imported counter phase rather than guessing it from an unrelated host timer.
 
 ## Wheel Gator
 
-Native type2/id12 creates regular actor16 at `03:EA4B..EABE`. This is a stage
-object, rather than a special universal background-scroll mode. It enables a
+The measured stage presentation controller is at `03:EA4B..EABE`. It enables a
 custom background controller, moves X by0100 (one pixel per update), masks the
 visible X to1FFF, and sets background Y to camera Y shifted right once. The
 camera value is sampled **before** that update's camera-follow pass. This order
@@ -79,6 +78,13 @@ update. The background continues its own scroll, without that horizontal shake.
 The importer emits one `env_background_scroll` and one configured `env_shake`;
 the renderer contains no Gator stage-number check.
 
+The earlier pool/selector label linking this update to a type2/id12 constructor
+is not established by the retained capture. The raw event-directory inventory
+identifies hexadecimal selector12 at04:DDB0, a distinct entry requiring its own
+review. The presentation port is pinned to the executed03:EA4B code and measured
+outputs; the historical validation receipt's older identity label must not be
+used as a certified constructor/child mapping.
+
 The read-only original reference is the first1200 frames of
 `Gator Capsule.bk2`, using its BSNESv115+ core in BizHawk2.11. No player/WRAM
 writes or direct scene teleport were used. Source hashes and reduced consecutive
@@ -86,6 +92,51 @@ fixtures live in `docs/parity/native-level-animation`. The palette fixture
 distinguishes WRAM palette data, actual CGRAM data, lag and queued graphics work.
 
 ## Regeneration
+
+### Additional stage-controller palettes
+
+The common small33 corpus remains340 placements/171 programs. A further palette
+is owned by X2 stage07's type1/id32 controller, at `03:F55D..F5E7`. Its separate
+program21 at `05:833B` rotates colors5..7 in three five-update frames. The runtime
+corpus now contains341 palette placements and172 distinct game/program pairs.
+
+The controller initializes immediately and can consume its first active tick
+in that same update. It advances only for player X in `[2560,5312)`, remains
+present in `[1472,7392)`, rearms after leaving to the left, and completes
+permanently on the right. Its palette branch has no player-health gate.
+The importer translates these conditions to the existing palette entity:
+
+- `PresenceBounds` supplies an optional lifetime rectangle, independent of
+  `ActivationBounds`; an empty rectangle leaves lifetime unconstrained.
+- `RetireBeforeLeftBoundary` uses the presence left edge when configured,
+  otherwise its existing activation left edge. Left retirement preserves the
+  existing proximity-rearm marker. Other presence exits use ordinary `Kill` and
+  the entity's existing `Respawnable` policy; this stage placement sets it false.
+- `AdvanceOnInitialization` enables the source init-then-step case.
+  `RequireLivingPlayer` can be disabled for this stage controller. Their defaults
+  preserve the existing small33 behavior.
+
+The optional configuration uses the entity's already serialized placement
+dictionary. It adds no positional snapshot fields. The old field order has a
+regression, alongside real full-snapshot continuation tests; this is not a claim
+that every historical snapshot archive has been replayed.
+
+The source receipt/extractor are
+`docs/parity/native-level-animation/x2-stage07-overlay-source.json` and
+`tools/parity/extract_x2_stage07_presentation.py`. The first working note named
+this controller Stag incorrectly. The retained `Stag Final Climb` trace actually
+records stage04; stage07 is kept under its verified numeric identity. No player
+physics or historical Stag movie results are changed by this palette port.
+
+`additional-palette-calls-source.json` also retains the X1 stage01/type1/id16
+calls at `81:F499/F4E1/F531` (initialize programs1/0/1) and `81:F4CC/F550`
+(advance). Its player/child/effect state machine still needs adaptation. The
+bounded placed-type1 call sweep is not an exhaustive proof about every enemy,
+type2-created controller or direct-VRAM graphics effect.
+
+BG3 raster/window offsets, masks, sound74 and the native `1F53` lifecycle gate
+of the stage07 controller remain separate work. Importing its palette does not
+port the complete overlay or certify native PPU/cadence parity.
 
 ```powershell
 python tools/levels/regenerate_levels.py

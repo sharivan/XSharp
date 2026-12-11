@@ -62,6 +62,10 @@ def validate_identity(entries, game, stage):
         native = json.loads(entries["events/native.json"])
         expected = sorted((e["x"], e["y"], f'animations/palette-{e["subtype"]:02X}.json')
                           for e in native if e["type"] == 1 and e["id"] == 0x33)
+        if game == "X2" and stage == 7:
+            expected += [(e["x"], e["y"], "animations/palette-21.json")
+                         for e in native if e["type"] == 1 and e["id"] == 0x32]
+            expected.sort()
         actual = sorted((int(float(e["Properties"]["origin"]["x"])), int(float(e["Properties"]["origin"]["y"])), e["Properties"]["Program"])
                         for e in entities if e["ClassName"] == "env_palette_animation")
         if expected != actual:

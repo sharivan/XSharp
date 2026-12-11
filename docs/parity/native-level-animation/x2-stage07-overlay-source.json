@@ -1,0 +1,107 @@
+{
+  "schema": 1,
+  "game": "X2",
+  "romSha1": "637079014421563283CDED6AEAA0604597B2E33C",
+  "source": "Type1/id32 at03:F55D; its own palette program21, not small33",
+  "scope": "Static reviewed palette sub-behavior; not full overlay, native execution or PPU parity",
+  "policy": {
+    "initialization": "Initialize then execute the active branch in the same update",
+    "activationX": [
+      2560,
+      5312
+    ],
+    "presenceX": [
+      1472,
+      7392
+    ],
+    "upperBoundsExclusive": true,
+    "requiresLivingPlayer": false,
+    "leftExit": "Retire and rearm via00:DB4B",
+    "rightExit": "Permanent completion via00:DB5C"
+  },
+  "palette": {
+    "FirstColor": 5,
+    "LoopFrame": 0,
+    "Frames": [
+      {
+        "Duration": 5,
+        "Colors": [
+          22264,
+          16022,
+          11860
+        ]
+      },
+      {
+        "Duration": 5,
+        "Colors": [
+          11860,
+          22264,
+          16022
+        ]
+      },
+      {
+        "Duration": 5,
+        "Colors": [
+          16022,
+          11860,
+          22264
+        ]
+      }
+    ]
+  },
+  "spans": [
+    {
+      "address": "80F6B7",
+      "length": 2,
+      "bytes": "D1F7",
+      "sha256": "C7E02C0F0AEECE1BC098B7AB59AE3CD2FEBA40DCFF9A5258C4EC5B4986BA5AE2"
+    },
+    {
+      "address": "80F7D1",
+      "length": 5,
+      "bytes": "225DF50360",
+      "sha256": "4DF6777BD9ADAD053D275AEC51C337B0AD6558DE4FCA96321D56E4037AA6978A"
+    },
+    {
+      "address": "03F55D",
+      "length": 139,
+      "bytes": "A601D029E601A9138DC200A9028DC900A9448DCA00C22064056408A90004851AA90002851CE220A9212256C908C220AE531FD008ADDD09C9E01C9009A2138EC1005C5CDB00C9C005B0045C4BDB00A213ADDD09C9000A9007C9C014B002A2178EC100E22022AFD900A5058DBD00A5088DBF00ADC1008904F011ADCC09297FD006A974224985005C2BC9086B",
+      "sha256": "510249210AC825B22920A84DD5407F28A39296FB419C65D5FEC8FA1F1CFF9A9B"
+    },
+    {
+      "address": "058042",
+      "length": 2,
+      "bytes": "3B83",
+      "sha256": "0C74379B8CF8DA4150E2D36021359BB8F4972EB74465E2984F934D06CB9DCA17"
+    },
+    {
+      "address": "05833B",
+      "length": 14,
+      "bytes": "0A030566EA056CEA0572EA00F6FF",
+      "sha256": "A685AB193CCD6B0CC32AEC9A7633CCAFF3CEFF23D17CF44BB66C53F883AE7B36"
+    },
+    {
+      "address": "05EA66",
+      "length": 6,
+      "bytes": "F856963E542E",
+      "sha256": "6CC9C9DB18B2C6D57A6DFF8EC645BE46BC8B84ADC6BA5917FBB687D949991ADB"
+    },
+    {
+      "address": "05EA6C",
+      "length": 6,
+      "bytes": "542EF856963E",
+      "sha256": "1EEE94ED579B7F34E1E2714FB9059E9E8164E77239E23C49216CD0AF08C4D8C6"
+    },
+    {
+      "address": "05EA72",
+      "length": 6,
+      "bytes": "963E542EF856",
+      "sha256": "F1CB09880CAC954FA6F9475B0D2D4020824E82498529109C46E454383AD18AA7"
+    }
+  ],
+  "remaining": [
+    "Source1F53 lifecycle gate is not mapped to a game policy.",
+    "BG3 raster/window offsets, mask selection and periodic sound74 remain separate work.",
+    "Native global palette freeze1F2C/graphics scheduling is not emulated by this source receipt."
+  ]
+}

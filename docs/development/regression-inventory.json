@@ -3,9 +3,9 @@
   "hashing": "SHA256 of UTF-8 text without BOM and with normalized LF line endings",
   "scope": "Discovery of named historical validation receipts and managed test files; not a completeness claim or semantic coverage proof",
   "command": "pwsh -NoProfile -File tools/Test-Regressions.ps1 -NoRestore",
-  "historicalReceiptCount": 92,
+  "historicalReceiptCount": 93,
   "managedTestProjectCount": 9,
-  "managedTestFileCount": 513,
+  "managedTestFileCount": 514,
   "records": [
     {
       "artifact": "docs/audio-extractor-validation.json",
@@ -563,6 +563,19 @@
       ]
     },
     {
+      "artifact": "docs/parity/native-level-animation/x2-stage07-validation.json",
+      "sha256": "07FFC3F10D864B0692AB89708E52630214DD6B9E3638FF3530E2B78B59CC3862",
+      "coverageReview": "mapped-partial",
+      "automatedCases": [
+        "stage07-palette-entity",
+        "stage07-palette-export",
+        "stage07-palette-hosts",
+        "stage07-palette-regeneration",
+        "stage07-palette-source",
+        "native-event-root-source"
+      ]
+    },
+    {
       "artifact": "docs/parity/native-music-driver-validation.json",
       "sha256": "C9FF0A6C4714E17B77CA3F99E8FEA28EC7369805FC2D869501A09F19EFE16BB6",
       "coverageReview": "pending",
@@ -760,7 +773,7 @@
     },
     {
       "project": "XSharp.Tests/XSharp.Tests.csproj",
-      "testFileCount": 414
+      "testFileCount": 415
     }
   ],
   "managedTestFiles": [
@@ -1036,6 +1049,7 @@
     "XSharp.Tests/OriginalRngTests.cs",
     "XSharp.Tests/OriginalWallContactRomTests.cs",
     "XSharp.Tests/PackagedScriptFileTests.cs",
+    "XSharp.Tests/PaletteAnimationEntityTests.cs",
     "XSharp.Tests/PararoidR5MotionTests.cs",
     "XSharp.Tests/PararoidS38ComponentTests.cs",
     "XSharp.Tests/PararoidS38DebrisTests.cs",

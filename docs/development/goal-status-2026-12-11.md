@@ -4,7 +4,7 @@ Baseline inspected: local master `bb4ab207`. This is a status audit, not a claim
 that every historical request has complete original-game parity. Implemented
 means working infrastructure or a functional controller with the stated tests;
 partial means the full requested scope still has missing behavior or evidence.
-The user's latest priority is regenerable original-level tile/palette animation.
+The current animation milestone is complete. The user's next priority is the Penguin begin movie comparison; the full goal remains active.
 
 ## Baseline evidence
 
@@ -36,8 +36,8 @@ The user's latest priority is regenerable original-level tile/palette animation.
 | Neon and Saber Neon nuances/options | Implemented with bounded comparisons | Per-game/direction convars, press/release/pre-dash handling and source traces; complete all-context parity remains broader work. |
 | Armor ownership through startup/console | Implemented | Armor convars/environment bridge and Sandbox support. |
 | Proximity spawn/respawn, sides and one-shot events | Partial | Native event-activation source, semantic placement mappings and existing entity properties are reused. Exact behavior of every unreviewed actor is not certified. |
-| All native triggers that execute additional actions | Pending comprehensive census/integration | Dynamic-property and known special emitters are handled; a complete three-game action inventory with generated no-op outputs and filled scripts is not present. |
-| Original animated map tiles and palettes | Partial; implemented source palette mechanism in this round |340 placements/171 unique palette programs across36 stages, prepared env_palette_animation, native durations/loops and binary/editable regeneration. Separate direct-VRAM effects, campaign variants and precision freeze/transfer gates remain open. |
+| All native triggers that execute additional actions | Raw roots inventoried; semantic census/integration pending |105 revision-pinned type2 roots and1,619 placements across41 maps are retained. Dynamic-property and known special emitters are handled; a complete three-game action inventory with generated no-op outputs and filled scripts is not present. |
+| Original animated map tiles and palettes | Partial; implemented source palette mechanism in this round |341 placements/172 unique palette programs across36 stages (340 common small33 plus one stage07 controller), prepared env_palette_animation, native durations/loops and binary/editable regeneration. Separate direct-VRAM effects, campaign variants and precision freeze/transfer gates remain open. |
 | Environment variables linked to convars | Implemented | Shared XSHARP_CVAR bridge plus declared host/equipment/weapon startup options; archived preferences and launch overrides have separate policies. |
 | Regenerable binary and editable maps | Implemented pipeline; content coverage partial | `tools/levels/regenerate_levels.py`, per-level hooks, project compilation, freshness/ownership manifests and ROMExporter. Missing native behaviors still need to be added to that pipeline. |
 | Native subid translated into meaningful entity properties | Partial | Reviewed factories/capsules/emitters expose named behavior. Unreviewed extracted records still retain compatibility metadata; every native byte has not been semantically decoded. |
@@ -117,7 +117,7 @@ The user's latest priority is regenerable original-level tile/palette animation.
   fresh Snes9x reference, and repaired early-physics presentation without changing
   movement or collision constants. The full shared gate checks older contracts.
 
-## Current validated delivery
+## Previous animation milestone
 
 - Complete shared gate:8,002 managed tests across nine projects and232 Python
   tests; no failures or skips. Renderer166, core7,343. The bounded Iceless
@@ -135,11 +135,36 @@ The user's latest priority is regenerable original-level tile/palette animation.
 - Evidence: [palette/Gator validation](../parity/native-level-animation/validation.json)
   and [Penguin presentation validation](../parity/x1-camera-presentation/validation.json).
 
+## Follow-up: stage07 palette and event-root inventory
+
+The next palette port belongs to X2/07, not Stag. The retained Stag movie records
+stage04; the first working name was corrected without changing historical replay
+measurements. Source03:F55D uses program21 with separate active/presence ranges,
+left rearm and right permanent completion. It is imported using existing entity
+respawn policy and optional palette configuration, with no new snapshot fields.
+The three complete DX9/D3D11/OpenGL component cases passed, including natural
+column admission, all three color frames and80-update full snapshot continuation.
+The complete shared gate passed8,014 managed tests and240 Python tests with no failures or skips. All169 renderer cases passed. Bounded Iceless invariants remain intact. All41 editable manifests, package hashes and final converter hashes match. Demo/Sandbox Release and the editor build passed; editor workflow self-test passed201 entries. HunterBaseStudio metadata is synchronized at75b0c7e. See `../parity/native-level-animation/x2-stage07-validation.json` for scope and evidence.
+
+The refreshed inventory has93 receipts and514 managed test files:36 receipts
+partially mapped,54 pending and3 stale. Existing uncovered history is preserved.
+
+The standalone event-root extractor retains105 selectors and1,619 placements
+across41 maps. This is a raw source inventory, with semantic review explicitly
+pending; it does not complete extra Trigger outputs/scripts. The tool/data/docs
+are committed locally as `c2eb66c1`.
+
+The user's next requested priority after this stage is the991-input movie
+`Penguin Stage (begin).bk2`: X1 USA Rev1, original BSNESv115+ starting state.
+The supplied state's core/revision must be preserved in its replay reference.
+The rest of the full main goal remains active.
+
 ## Remaining work and historical boundaries
 
-The main goal remains active. Next are the direct tile-pixel/stage-effect census,
-native world/freeze/transfer-policy integration,
-and the other incomplete rows above. These deliveries do not complete all native
+The main goal remains active. After finishing this stage, the requested Penguin
+begin movie comparison takes priority. The direct tile-pixel/stage-effect census,
+native world/freeze/transfer-policy integration and the other incomplete rows
+above remain open. These deliveries do not complete all native
 triggers, enemies, bosses, weapons, animation effects or original-movie parity.
 
 Earlier disk/cache cleanup and arras relocation are outside this XSharp audit;

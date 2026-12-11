@@ -12,6 +12,21 @@ public partial class LevelWriter
         foreach (var list in loader.NativeEvents)
         foreach (var record in list)
         {
+            if (loader.Type == 1 && loader.Level == 7 && record.type == 1 && record.eventId == 0x32)
+            {
+                // $03:F55D initializes21 immediately, advances only with BG3
+                // enabled (playerX A00..14BF), and retires outside5C0..1CDF.
+                const string overlay = "animations/palette-21.json";
+                palettePrograms.TryAdd(overlay, NativePalettePrograms.Read(rom, 1, 0x21));
+                AddEntity("env_palette_animation", new {
+                    origin = new Vector(record.xpos, record.ypos), TargetName = "x2_stage07_overlay_palette", Program = overlay,
+                    ActivationBounds = new Box(0xA00, 0, 0x14C0 - 0xA00, 32767),
+                    PresenceBounds = new Box(0x5C0, 0, 0x1CE0 - 0x5C0, 32767),
+                    InitializeImmediately = true, AdvanceOnInitialization = true, RequireLivingPlayer = false,
+                    RetireBeforeLeftBoundary = true,
+                    SpawnOnNear = true, SpawnOnCameraColumn = true, Respawnable = false, KillOnOffscreen = false
+                });
+            }
             if (record.type != 1 || record.eventId != 0x33) continue;
             string path = $"animations/palette-{record.eventSubId:X2}.json";
             if (!palettePrograms.ContainsKey(path))
@@ -39,8 +54,8 @@ public partial class LevelWriter
         }
         if (loader.Type == 1 && loader.Level == 8)
         {
-            // Native type2/12 creates regular actor16 ($03:EA4B). It is a
-            // persistent stage controller, not an enemy or a palette trigger.
+            // Measured stage presentation update at $03:EA4B. Keep this
+            // persistent controller separate from event-constructor identities.
             AddEntity("env_background_scroll", new { Speed = new Vector(1, 0), CameraScale = new Vector(0, .5f),
                 WrapSize = new Vector(8192, 0), CheckpointHorizontalOrigin = true, RepeatHorizontally = true, SampleBeforeCameraUpdate = true });
             AddEntity("env_shake", new { Duration = 32, DurationVariationMask = 31, Period = 1,
