@@ -87,6 +87,29 @@ def verify_axemax_clocks(scene, directory):
                 require(body['health']==(source[0x27]&127),f'Axe Max{frame}: validated HP regressed')
 
 
+def verify_normal_buster_flight(scene, directory):
+    """Two native normal shots before their first impact; contact presentation is separate."""
+    compared = 0
+    for frame in range(200, 211):
+        native = []
+        for slot in range(0x1228, 0x1428, 64):
+            source = scene[frame * 8192 + slot:frame * 8192 + slot + 64]
+            if source[0] and source[1] == 2 and source[10] == 0:
+                native.append(source)
+        actors = json.loads((Path(directory) / f'{frame}.json').read_text(encoding='utf-8-sig'))['actors']
+        host = sorted((a for a in actors if a['type'] == 'BusterLemon' and a['Alive'] and not a['MarkedToRemove']), key=lambda a: a['Index'])
+        require(len(native) == len(host) == 2, f'Normal buster{frame}: native flight admission regressed')
+        for source, shot in zip(native, host):
+            for axis, offset in [('x', 4), ('y', 7)]:
+                require(shot[axis] == int.from_bytes(source[offset:offset + 3], 'little') / 256,
+                        f'Normal buster{frame}: {axis} regressed')
+            for axis, offset, sign in [('vx', 26, 1), ('vy', 28, -1)]:
+                require(shot[axis] == sign * int.from_bytes(source[offset:offset + 2], 'little', signed=True) / 256,
+                        f'Normal buster{frame}: {axis} regressed')
+            compared += 1
+    require(compared == 22, 'Expected22 native pre-impact projectile states')
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--movie', type=Path, required=True)
@@ -124,11 +147,12 @@ def main():
     with (comparison/'comparison.csv').open(encoding='utf-8-sig') as stream:
         rows = list(csv.DictReader(stream))
     report = json.loads((comparison/'report.json').read_text(encoding='utf-8-sig'))
-    verify_contract(rows, report, motion_last=403, velocity_last=404, camera_last=403)
+    verify_contract(rows, report, motion_last=403, velocity_last=405, camera_last=403)
     verify_raybit_contacts((reference/'scene.bin').read_bytes(), comparison/'actors')
     verify_axemax_clocks((reference/'scene.bin').read_bytes(), comparison/'actors')
+    verify_normal_buster_flight((reference/'scene.bin').read_bytes(), comparison/'actors')
     (output/'motion-audit.json').write_text(json.dumps(result, indent=2)+'\n', encoding='utf-8')
-    print('Validated Penguin begin motion159..403, velocity through404, camera through403, RNG through419, HP through412, Ray Bit200..220 and bounded Axe Max admission/action clocks292..364 (regeneration through336); startup and later discrepancies remain open.')
+    print('Validated Penguin begin motion159..403, velocity through405, camera through403, RNG through419, HP through412, normal buster200..210, Ray Bit200..220 and bounded Axe Max admission/action clocks292..364 (regeneration through336); startup and later discrepancies remain open.')
 
 
 if __name__ == '__main__':

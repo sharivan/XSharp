@@ -1,0 +1,382 @@
+{
+  "schema": "mmx1-basic-buster-source-v1",
+  "romSha1": "449A00631208FBCC8D58209E66D0D488674B7FB1",
+  "entryMode": "M8/X8; track REP/SEP and callee contracts; never decode inline pointer tables as instructions",
+  "normalMotion": {
+    "initialVelocity": 1024,
+    "acceleration": 64,
+    "storedMaximum": 1536,
+    "maximumDisplacement": 1600,
+    "units": "8.8",
+    "clamp": "after displacement"
+  },
+  "fullCharge": {
+    "entry": "838C3E",
+    "initialize": "838C4E",
+    "prepare": "838CA1",
+    "flight": "838CC0",
+    "initialGun": "839518",
+    "preparationGun": "838D82",
+    "collision": "838D71",
+    "flightSpeed": 2048,
+    "preparationFollowsY": false
+  },
+  "animations": [
+    {
+      "assembly": 8,
+      "selector": 4,
+      "table": "AFA835",
+      "address": "AFA855",
+      "entries": [
+        [
+          2,
+          0,
+          12
+        ],
+        [
+          2,
+          128,
+          4
+        ]
+      ],
+      "loop": 0
+    },
+    {
+      "assembly": 14,
+      "selector": 0,
+      "table": "AFAB2D",
+      "address": "AFAB41",
+      "entries": [
+        [
+          2,
+          0,
+          0
+        ],
+        [
+          2,
+          4,
+          1
+        ],
+        [
+          2,
+          8,
+          2
+        ],
+        [
+          2,
+          12,
+          3
+        ],
+        [
+          2,
+          140,
+          3
+        ]
+      ],
+      "loop": 4
+    },
+    {
+      "assembly": 14,
+      "selector": 1,
+      "table": "AFAB2D",
+      "address": "AFAB52",
+      "entries": [
+        [
+          2,
+          0,
+          4
+        ],
+        [
+          1,
+          0,
+          5
+        ],
+        [
+          2,
+          0,
+          6
+        ],
+        [
+          1,
+          128,
+          5
+        ]
+      ],
+      "loop": 0
+    },
+    {
+      "assembly": 14,
+      "selector": 2,
+      "table": "AFAB2D",
+      "address": "AFAB60",
+      "entries": [
+        [
+          2,
+          0,
+          0
+        ],
+        [
+          4,
+          0,
+          1
+        ],
+        [
+          2,
+          0,
+          0
+        ],
+        [
+          2,
+          128,
+          0
+        ]
+      ],
+      "loop": 3
+    },
+    {
+      "assembly": 14,
+      "selector": 3,
+      "table": "AFAB2D",
+      "address": "AFAB6E",
+      "entries": [
+        [
+          2,
+          0,
+          7
+        ],
+        [
+          2,
+          0,
+          8
+        ],
+        [
+          2,
+          0,
+          7
+        ],
+        [
+          2,
+          0,
+          9
+        ],
+        [
+          2,
+          0,
+          10
+        ],
+        [
+          2,
+          0,
+          11
+        ],
+        [
+          2,
+          128,
+          11
+        ]
+      ],
+      "loop": 6
+    },
+    {
+      "assembly": 158,
+      "selector": 0,
+      "table": "AFE4E7",
+      "address": "AFE4EF",
+      "entries": [
+        [
+          2,
+          0,
+          0
+        ],
+        [
+          2,
+          1,
+          1
+        ],
+        [
+          4,
+          129,
+          1
+        ]
+      ],
+      "loop": 2
+    },
+    {
+      "assembly": 158,
+      "selector": 1,
+      "table": "AFE4E7",
+      "address": "AFE4FA",
+      "entries": [
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          1,
+          2,
+          3
+        ],
+        [
+          2,
+          3,
+          4
+        ],
+        [
+          1,
+          130,
+          3
+        ]
+      ],
+      "loop": 0
+    },
+    {
+      "assembly": 158,
+      "selector": 2,
+      "table": "AFE4E7",
+      "address": "AFE508",
+      "entries": [
+        [
+          2,
+          0,
+          5
+        ],
+        [
+          2,
+          0,
+          6
+        ],
+        [
+          2,
+          0,
+          5
+        ],
+        [
+          2,
+          128,
+          5
+        ]
+      ],
+      "loop": 3
+    },
+    {
+      "assembly": 158,
+      "selector": 3,
+      "table": "AFE4E7",
+      "address": "AFE516",
+      "entries": [
+        [
+          2,
+          0,
+          7
+        ],
+        [
+          2,
+          0,
+          8
+        ],
+        [
+          2,
+          0,
+          7
+        ],
+        [
+          2,
+          0,
+          9
+        ],
+        [
+          2,
+          0,
+          10
+        ],
+        [
+          2,
+          0,
+          11
+        ],
+        [
+          2,
+          128,
+          11
+        ]
+      ],
+      "loop": 6
+    }
+  ],
+  "source": [
+    {
+      "name": "Buster.NormalAndSemi",
+      "kind": "Code",
+      "address": "81A21E",
+      "length": 490,
+      "bytes": "A601FC24A26B2EA25FA294A2BAA2BAA2204CA5C220A9000424107003A900FC851A641CA91DBE8520E220642FA940851F641E22B48082A9088516A90422078F84602411701322748182C220A900FAC51A3002851AE220801122958182C220A90006C51A1002851AE22022B48082A50EF03122EA8E8460C220A51A49FFFF1A851AA90003851C641EE22022B48082AD9D1F10038D231FE630A902850160E630221AA584CEDD0B22A3838260A601FCD2A222CA8F846BDCA224A38BA320A3C4A3204CA5EE250CA9FF8510C221ADB00B6D02008508A921BE8520A9F3AA8531A9000624107003A900FA851A641CAE9F1F1002641AE22022B48082A90E8516A90022078F8460A9028501A602FC3CA322B48082A50ED00AA9088501A904850285306040A36DA3A603D008E603A90022078F84A50F1006A9028502640322EA8E84206EA5C220A50F297F00186921BE8520E22060A603D011E603C220A931BE8520E220A90122078F84220A828222EA8E8460A602FC95A322B480826099A3B2A3C231A5338505A5358508E230A9028502E630A90322078F8460A50F1009A9088501A90485026022EA8E8460A6027CC9A3CFA3ECA3FDA3C231A5338505A5358508E230E630A902850222B48082A90222078F8460A50F1004A904850222B4808222EA8E8460CEDD0BCE250C22A3838260",
+      "sha256": "78D81BB2C503DA8B405579AB295D54848E9271EE9D2A7109EA81AD86A133DD8A",
+      "interpretation": "Ordinary normal00 and semi01 dispatch, preparation, movement, reflection and retirement; inline dispatch words are data."
+    },
+    {
+      "name": "Buster.GunInitialization",
+      "kind": "Code",
+      "address": "81A54C",
+      "length": 96,
+      "bytes": "A90285016418A004A50AC901D002A0068C0000AE7A1FADB90B29700D000085116430A63CBD39BE8D00009C01009C0300BD3ABE8D02001003CE0300C220AD00002410700449FFFF1A186DAD0B8505A60AE001F009ADB00B186D02008508E22060",
+      "sha256": "54E720E65BB9A6D5B08D2C43F6689198DAB418D79100934186E4CC92FB2FF427",
+      "interpretation": "Common normal/semi initialization and integer gun positioning; semi01 retains slot Y."
+    },
+    {
+      "name": "Buster.FullCharge",
+      "kind": "Code",
+      "address": "838C3E",
+      "length": 369,
+      "bytes": "A601FC448C6B4E8C7F8C348D798CE88CA90285018530EE250CA9FF851064186412ADB90B29700906851122189583A99A8531A9AB8532A99E851660A90285016430A602FC9D8C22CA8F8422B48082A50ED00AA9088501A904850285304C718DA18CC08CA603D00AE6036430A90022078F84A50F1006A9028502640322EA8E844C828DA603D01BE6036430C221A9000824107003A900F8851AE220A90122078F8460223E828222EA8E8460A6027CED8CF38C148D298DC230A5338505A5358508E230E630A902850222B48082A90222078F8422CA8F8460A50F1004A904850222B4808222CA8F8422EA8E8460CEDD0BCE250C22A3838260A602FC428D22CA8F8422B4808260468D5F8DC230A5338505A5358508E230A9028502E630A90322078F8460A50F1009A9088501A90485026022EA8E8460C221A50F290F000A0A699CBE8520E22060A63CBD39BE8D00009C01009C0300BD3ABE8D02001003CE0300C220AD00002410700449FFFF1A186DAD0B850560",
+      "sha256": "C25FF26E0F28F021CBC06A72618406E51D833DFF000EC677B65BEE2667EE8655",
+      "interpretation": "Ordinary full03; inline dispatch words are data. Preparation follows only integer X and retains initialized Y/fractions."
+    },
+    {
+      "name": "Buster.FullGun",
+      "kind": "Code",
+      "address": "839518",
+      "length": 56,
+      "bytes": "A63CBD39BE8D00009C01009C0300BD3ABE8D02001003CE0300C220AD00002410700449FFFF1A186DAD0B8505ADB00B186D02008508E2206B",
+      "sha256": "CA8547297AB8A35C22BDDA6C669C6B5CA3B561FC9CA8597F0189C41E321DCCD6",
+      "interpretation": "Full03 initial integer gun XY, retaining coordinate fractions."
+    },
+    {
+      "name": "Buster.Integrate",
+      "kind": "Code",
+      "address": "828174",
+      "length": 202,
+      "bytes": "08C22038A51E29FF00E51C49FFFF1A851C38A51F29FF00E51A49FFFF1A851A807608C22038A51E29FF00E51C49FFFF1A851C18A51F29FF00651A851A805908C22018A51E29FF00651C851C38A51F29FF00E51A49FFFF1A851A803C08C22018A51E29FF00651C851C18A51F29FF00651A851A802308C22038A51E29FF00E51C49FFFF1A851C801008C22018A51E29FF00651C851C800108C221A504651A8504E220A900241B10013A65068506C22038A507E51C8507E2209C0000241D1003CE0000A509ED00008509286B",
+      "sha256": "27D6A5CF0D96C4BFBBB448852E74BC0452F2E56859CEE3E68CF6B37CAD1AA61F",
+      "interpretation": "Signed acceleration followed by 24-bit displacement. The caller caps stored normal velocity after this returns."
+    },
+    {
+      "name": "Buster.SmallHitboxes",
+      "kind": "Data",
+      "address": "86BE1D",
+      "length": 28,
+      "bytes": "000004040005090900000D0DFF001009FA001309FB00160C00000B0B",
+      "sha256": "C5A00D1DE38DEFE74058AAD56563D7AB5DB2368124931321A550649C1FCE01B9",
+      "interpretation": "Normal and semi collision descriptors."
+    },
+    {
+      "name": "Buster.GunOffsets",
+      "kind": "Data",
+      "address": "86BE39",
+      "length": 68,
+      "bytes": "10FD19FA19F819F819F819F919FA19FB19FC1BFB1BFA1BFB1BFC1BFC1BFB1BFA1BFC1BFC1BFC1DFD1DFD24011EFD12F70FFB13FE0FFB12F70EFD0EFD10FA10FA10FA10FA",
+      "sha256": "35EE6B646FD0D2F062667A7A4D6BC5DEABC3DB3C379C4AC895D918782FEC714E",
+      "interpretation": "Byte-pair gun offsets indexed by weapon+3C."
+    },
+    {
+      "name": "Buster.FullHitboxes",
+      "kind": "Data",
+      "address": "86BE9C",
+      "length": 16,
+      "bytes": "0000090BFC000D0B0400121101001511",
+      "sha256": "1C3DCFBDCBDA2C17C873734053DB18B615F238759B478B45E168EF667E3D727A",
+      "interpretation": "Full03 collision descriptors indexed by low animation-flag nibble times four."
+    }
+  ],
+  "scope": "Static USA1.0 source evidence; normal motion also matches retained Rev1 capture. Full03 source is retained for the next controller port, not claimed implemented or visually calibrated."
+}

@@ -5,6 +5,16 @@ from sync_x1_slope_research import sync
 
 
 class X1SlopeResearchSyncTests(unittest.TestCase):
+    def test_basic_buster_catalog_preserves_the_previous_three_packets(self):
+        with tempfile.TemporaryDirectory() as directory:
+            p=Path(directory);(p/'HunterBaseStudio.sln').touch();(p/'.git').mkdir()
+            for catalog in ('slopes','item-drops','axemax'):sync(p,True,catalog)
+            research=p/'src/HunterBaseStudio.Games.Mmx1/Research'
+            previous={f.name:f.read_bytes() for f in research.glob('*.json')}
+            sync(p,True,'basic-buster');sync(p,False,'basic-buster')
+            self.assertTrue((research/'mmx1-basic-buster.json').is_file())
+            for name,raw in previous.items():self.assertEqual(raw,(research/name).read_bytes())
+
     def test_axemax_catalog_preserves_the_other_two_research_packets(self):
         with tempfile.TemporaryDirectory() as directory:
             p=Path(directory);(p/'HunterBaseStudio.sln').touch();(p/'.git').mkdir()

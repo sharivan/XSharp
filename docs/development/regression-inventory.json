@@ -3,9 +3,9 @@
   "hashing": "SHA256 of UTF-8 text without BOM and with normalized LF line endings",
   "scope": "Discovery of named historical validation receipts and managed test files; not a completeness claim or semantic coverage proof",
   "command": "pwsh -NoProfile -File tools/Test-Regressions.ps1 -NoRestore",
-  "historicalReceiptCount": 97,
+  "historicalReceiptCount": 98,
   "managedTestProjectCount": 9,
-  "managedTestFileCount": 524,
+  "managedTestFileCount": 526,
   "records": [
     {
       "artifact": "docs/audio-extractor-validation.json",
@@ -600,6 +600,19 @@
       ]
     },
     {
+      "artifact": "docs/parity/penguin-stage-begin/basic-buster-fix/validation.json",
+      "sha256": "296DA78F74905CC43FEB3D5CE382360B00D22C48CAD70E1F5510A5AC9AD79724",
+      "coverageReview": "mapped-partial",
+      "automatedCases": [
+        "x1-normal-buster-motion",
+        "x1-basic-buster-megaedx",
+        "x1-basic-buster-source",
+        "x1-normal-buster-production",
+        "x1-normal-buster-retained-contract",
+        "x1-basic-buster-sync"
+      ]
+    },
+    {
       "artifact": "docs/parity/penguin-stage-begin/ground-contact-validation.json",
       "sha256": "10EFA8480274D38E34748264814B52373C49936F4259A59F3DA2A4D521DF6446",
       "coverageReview": "mapped-partial",
@@ -831,7 +844,7 @@
     },
     {
       "project": "XSharp.Tests/XSharp.Tests.csproj",
-      "testFileCount": 423
+      "testFileCount": 425
     }
   ],
   "managedTestFiles": [
@@ -1084,6 +1097,7 @@
     "XSharp.Tests/MissileNativeTests.cs",
     "XSharp.Tests/MixedCapsulePoseTests.cs",
     "XSharp.Tests/Mmx1AxeMaxResearchTests.cs",
+    "XSharp.Tests/Mmx1BasicBusterResearchTests.cs",
     "XSharp.Tests/Mmx1ItemDropResearchTests.cs",
     "XSharp.Tests/Mmx1SlopeResearchTests.cs",
     "XSharp.Tests/Mmx2RuntimeResearchTests.cs",
@@ -1224,6 +1238,7 @@
     "XSharp.Tests/X1ArmMuzzleTests.cs",
     "XSharp.Tests/X1AxeMaxSourceTests.cs",
     "XSharp.Tests/X1BaseChargeAdmissionTests.cs",
+    "XSharp.Tests/X1BasicBusterMotionTests.cs",
     "XSharp.Tests/X1BusterChargeTests.cs",
     "XSharp.Tests/X1BusterProfileAssetTests.cs",
     "XSharp.Tests/X1CapsuleAcquisitionSceneTests.cs",

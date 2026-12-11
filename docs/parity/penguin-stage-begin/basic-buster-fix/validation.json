@@ -1,0 +1,131 @@
+{
+  "date": "2026-12-11",
+  "scope": "Ordinary X1 normal-shot initialization and integration; full/semi charge and complete scene parity remain open",
+  "source": {
+    "catalog": "MegaEDXCore/Research/mmx1-basic-buster.json",
+    "sha256": "E0E8D28CAAADE76F89D235F882731B55C3EB5BFC237475D0B0443A299F90DB76",
+    "romSha1": "449A00631208FBCC8D58209E66D0D488674B7FB1",
+    "spans": 8,
+    "retainedBytes": 1325,
+    "animationScripts": 9,
+    "nativeCaptureRomSha1": "C65216760BA99178100A10D98457CF11496C2097",
+    "nativeCaptureCore": "BSNESv115+",
+    "newLiveEmulatorRun": false
+  },
+  "failedBefore": {
+    "motion": {
+      "failed": 4,
+      "passed": 0,
+      "trx": "%TEMP%/xsharp-x1-basic-buster-before-valid/before.trx"
+    },
+    "initialization": {
+      "failed": 2,
+      "passed": 0,
+      "trx": "%TEMP%/xsharp-x1-basic-buster-birth-before/before.trx"
+    },
+    "intermediateProduction": "Speed-only correction violated the retained RNG guard at215. Repaired native initialization without weakening the419 guard."
+  },
+  "validation": {
+    "state": "passed for the declared scopes",
+    "focused": {
+      "passed": 298,
+      "failed": 0,
+      "skipped": 0,
+      "trx": "%TEMP%/xsharp-x1-basic-buster-birth-focused/focused.trx"
+    },
+    "core": {
+      "passed": 7434,
+      "failed": 0,
+      "skipped": 0,
+      "trx": "%TEMP%/xsharp-x1-basic-buster-final-core/core.trx"
+    },
+    "studio": {
+      "passed": 75,
+      "failed": 0,
+      "skipped": 3,
+      "trx": "%TEMP%/hunterbase-basic-buster-source-final/studio.trx",
+      "initialAttempt": "Aborted before testhost connection at90 seconds; sequential no-build retry passed with VSTEST_CONNECTION_TIMEOUT180."
+    },
+    "physics": {
+      "passed": 50,
+      "failed": 0,
+      "skipped": 0,
+      "trx": "%TEMP%/xsharp-x1-basic-buster-final-physics/physics.trx"
+    },
+    "python": {
+      "parityPassed": 152,
+      "inventoryPassed": 4,
+      "failed": 0,
+      "skipped": 0
+    },
+    "production": {
+      "penguin": "passed; new velocity405 and normal-flight22 assertions additionally checked against the fresh output",
+      "iceless": "passed existing bounded contract",
+      "muted": true
+    },
+    "releaseBuilds": {
+      "demo": true,
+      "sandbox": true,
+      "warnings": 0,
+      "errors": 0,
+      "output": "%TEMP%/xsharp-x1-basic-buster-release-validated",
+      "normalDemo": "Running XSharpDemo19320 blocked normal Release output; isolated outputs built successfully without stopping the user process. Normal output installation remains pending until the process closes."
+    },
+    "scope": "7434 Core and50 Physics cases;152 parity-tool and4 inventory cases. Both bounded production contracts passed muted. This milestone did not repeat the previous full170-case renderer/shared gate."
+  },
+  "movie": {
+    "completeMovie": false,
+    "completeScene": false,
+    "firstPosition": 404,
+    "firstVelocity": 406,
+    "firstRng": 420,
+    "exactMotion": 245,
+    "comparedInputFrames": 833,
+    "protectedMotion": [
+      159,
+      403
+    ],
+    "protectedVelocityThrough": 405,
+    "protectedRngThrough": 419,
+    "normalShots": 2,
+    "normalFlightRange": [
+      200,
+      210
+    ],
+    "normalStatesCompared": 22,
+    "muted": true,
+    "noRomAtRuntime": true,
+    "nativeCadenceAssistance": false,
+    "firstBodyHealthDifference": 339,
+    "firstRegenerationDifference": 337,
+    "nativeBodyDeath": 365,
+    "engineBodyDeath": 371
+  },
+  "remaining": [
+    "Native full03/semi01 controller, animation-dependent geometry and lifecycle",
+    "Normal impact/retirement, dash and reflected behavior",
+    "Log solid contacts and full native state/pool import",
+    "RNG from420 and full Penguin movie parity",
+    "Other active goal requirements"
+  ],
+  "artifacts": {
+    "engine/comparison.csv": "DA6B8D8E9A538F505B128310A366DF1757C59AFEB90D1BAA9DB03FB4DFB04155",
+    "engine/report.json": "AC15BF340C2FE4AE57D49D461F7BDC3310D6ABABD9E9FB15B05EDA2B41F1B254",
+    "engine/actors/200.json": "465A9008C3B7C1BAA350B4057C25072EA470D92EC6B9BD417D8946DCAB7B7BEA",
+    "engine/actors/201.json": "E94B47ADA72AE64022D405FDFA4ADE910C6626E4A0CD23B7BEF296D78BEF9EEA",
+    "engine/actors/202.json": "050D813BE15B425C575D8C7921F3CBA194B7EC4F812A7A09472C6EDC71D6D4F0",
+    "engine/actors/203.json": "ECC31EF5A6BD58ED3411F573728A92A13418D2610F1652D948BB0AFD9A45E047",
+    "engine/actors/204.json": "EB519C8CE0BD3292583223D65C74C5BBB85075D68686E621BC2B41788D470970",
+    "engine/actors/205.json": "502DB5DEE8DE509E167FBEB2F2AF666F7BC06A9E7BBB8F56ACE808EED57CA018",
+    "engine/actors/206.json": "249AD3E6FE3F69137EB97A897B568F8E486E1B9E6963CDB151E269AB01E22AB9",
+    "engine/actors/207.json": "E2AF4DA3318D5F37BBCDA998ADF620075F772A832EE1498EC61E6E7324D72336",
+    "engine/actors/208.json": "4F9354D31EB8B1A2BC5669AB0F8F43818009CD52938A4121A2E0DBE98B34DCC0",
+    "engine/actors/209.json": "DD28C8AF825101993F5031F80F4A682A4317743742D1ED75773B7A844CAD935E",
+    "engine/actors/210.json": "B1680F979252ABA709C075B4059789A1601DD6F2E7A69F87E3892455AE8CFD76"
+  },
+  "studio": {
+    "commit": "bcf1d40",
+    "branch": "feature/x1-basic-buster-research",
+    "scope": "Byte-identical catalog, eight USA1.0 source symbols; no runtime controller or replay integration"
+  }
+}

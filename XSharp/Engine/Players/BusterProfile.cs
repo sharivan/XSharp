@@ -28,6 +28,9 @@ public abstract record BusterProfile
     public FixedSingle LemonInitialSpeed { get; init; } = Consts.LEMON_INITIAL_SPEED;
     public FixedSingle LemonAcceleration { get; init; } = Consts.LEMON_ACCELERATION;
     public FixedSingle LemonMaximumSpeed { get; init; } = Consts.LEMON_TERMINAL_SPEED;
+    /// <summary>Apply the speed cap to stored velocity after displacement.
+    /// Native X1's integration can move a capped normal shot by6.25 pixels.</summary>
+    public virtual bool ClampLemonSpeedAfterMovement => false;
     public FixedSingle ChargedInitialSpeed { get; init; } = Consts.SEMI_CHARGED_INITIAL_SPEED;
     public FixedSingle ChargedSpeed { get; init; } = Consts.CHARGED_SPEED;
     public FixedSingle LemonDamage { get; init; } = Consts.LEMON_DAMAGE;
@@ -90,6 +93,7 @@ public record CustomBusterProfile : BusterProfile;
 [Serializable]
 public record MegaManXBusterProfile : BusterProfile
 {
+    public override bool ClampLemonSpeedAfterMovement => true;
     /// <summary>Computed policy keeps existing serialized profile fields intact.
     /// The relaxed profile uses X2/X3 charge times and permits projectile coexistence.</summary>
     public virtual bool UseOriginalChargeRules => false;

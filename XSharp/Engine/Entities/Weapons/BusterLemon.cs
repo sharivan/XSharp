@@ -2,6 +2,7 @@ using XSharp.Engine.Entities.Enemies;
 using XSharp.Engine.Graphics;
 using XSharp.Math.Fixed;
 using XSharp.Math.Fixed.Geometry;
+using XSharp.Gameplay.X1;
 using static XSharp.Engine.Consts;
 
 namespace XSharp.Engine.Entities.Weapons;
@@ -15,6 +16,14 @@ public enum LemonState
 public class BusterLemon : BusterWeapon, IFSMEntity<LemonState>
 {
     private bool reflected;
+
+    /// <summary>Spawn-only native gun attachment captured at the firing request.
+    /// Direct callers may retain an explicitly supplied world origin.</summary>
+    [field: XSharp.Serialization.NotSerializable]
+    public byte? InitialX1GunPose { get; set; }
+
+    [XSharp.Serialization.NotSerializable]
+    private long? nativeInitializationFrame;
 
     protected override XSharp.Engine.Content.PlayerWeaponKind Kind => XSharp.Engine.Content.PlayerWeaponKind.Lemon;
 
@@ -75,7 +84,11 @@ public class BusterLemon : BusterWeapon, IFSMEntity<LemonState>
     {
         base.OnSpawn();
 
-        Direction = Shooter.WallSliding ? Shooter.Direction.Oposite() : Shooter.Direction;
+        Direction = InitialDirection ?? (Shooter.WallSliding ? Shooter.Direction.Oposite() : Shooter.Direction);
+        nativeInitializationFrame = InitialX1GunPose.HasValue && Profile is XSharp.Engine.Players.MegaManXBusterProfile
+            ? Engine.FrameCounter : null;
+        if (nativeInitializationFrame.HasValue)
+            Origin = X1ArmBusterControl.GunOrigin(Shooter.RequestedPhysicsOrigin, InitialX1GunPose.Value, Direction == Direction.RIGHT);
         CheckCollisionWithWorld = false;
         Velocity = new Vector(Direction == Direction.LEFT ? (DashLemon ? -Profile.LemonMaximumSpeed : -Profile.LemonInitialSpeed) : (DashLemon ? Profile.LemonMaximumSpeed : Profile.LemonInitialSpeed), 0);
 
@@ -90,9 +103,37 @@ public class BusterLemon : BusterWeapon, IFSMEntity<LemonState>
 
     private void OnShooting(EntityState state, long frameCounter)
     {
+        if (nativeInitializationFrame == Engine.FrameCounter)
+            return;
         Velocity += new Vector(Velocity.X > 0 ? Profile.LemonAcceleration : -Profile.LemonAcceleration, 0);
+        if (!Profile.ClampLemonSpeedAfterMovement || reflected || DashLemon)
+            ClampSpeed();
+    }
+
+    private void ClampSpeed()
+    {
         if (Velocity.X.Abs > Profile.LemonMaximumSpeed)
             Velocity = new Vector(Velocity.X > 0 ? Profile.LemonMaximumSpeed : -Profile.LemonMaximumSpeed, Velocity.Y);
+    }
+
+    protected override void DoPhysics()
+    {
+        if (nativeInitializationFrame == Engine.FrameCounter)
+            return;
+        // X1 $81:A25F..A285 calls the signed accelerator/mover before capping
+        // +1A. Keep the displacement's overshoot, then expose the capped speed
+        // to later actor passes. Other profiles and reflected shots retain
+        // their existing integration policy.
+        base.DoPhysics();
+        if (Profile.ClampLemonSpeedAfterMovement && !reflected && !DashLemon && State == LemonState.SHOOTING)
+            ClampSpeed();
+    }
+
+    protected override void OnPostThink()
+    {
+        base.OnPostThink();
+        if (nativeInitializationFrame == Engine.FrameCounter && InitialX1GunPose is { } pose)
+            Origin = X1ArmBusterControl.GunOrigin(Shooter.Origin, pose, Direction == Direction.RIGHT);
     }
 
     private void OnExploding(EntityState state, long frameCounter)

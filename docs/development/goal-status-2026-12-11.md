@@ -293,6 +293,40 @@ retained comparison; the report records the final binaries. Demo/Sandbox
 Release builds passed without warnings/errors. Coverage inventory:97 receipts,
 524 managed test files,40 partially mapped receipts,54 pending and3 stale.
 
+## Penguin begin: ordinary X1 normal-shot follow-up
+
+The normal-shot adapter now initializes from integer completed player XY and the
+captured native gun attachment, without moving/accelerating on that first update.
+X1 profiles integrate acceleration/displacement before the stored velocity cap:
+6.25 pixels of displacement with stored speed6. Other profiles and existing
+dash/reflection integration policies remain unchanged. An intermediate speed-only
+fix regressed the RNG guard at215; native initialization was then repaired and
+the419 guard preserved, rather than weakened.
+
+The final muted replay preserves motion159..403, camera403, HP412 and RNG419.
+Velocity now matches through405, with the first difference406; position first
+differs at404. Two normal projectiles match all22 pre-impact X/Y/VX/VY states
+200..210. Exact X motion remains245/833 input results,29.4117647059% of that
+explicit suffix, not whole-movie or scene fidelity. Full03 still damages Axe Max
+early at339; native body death365 now compares with engine371. Regeneration
+first differs at337. These unverified contacts remain open.
+
+The reusable MegaEDX catalog retains1,325 source/data bytes, nine scripts and
+eight named symbols restricted to the verified USA1.0 addresses. HunterBaseStudio
+commitbcf1d40 embeds the identical catalog and exposes those symbols only for
+USA1.0. Its75 tests passed, with3 optional-ROM cases not run; no Studio controller
+or replay integration is claimed. See [the normal-shot research](../parity/x1-basic-buster.md)
+and [the bounded receipt](../parity/penguin-stage-begin/basic-buster-fix/validation.json).
+
+Final validation for this follow-up:7,434 Core and50 Physics cases passed with
+no failures/skips;152 parity-tool and4 inventory cases passed. Both existing
+production movie contracts passed with all outputs muted. Demo/Sandbox Release
+builds passed with0 warnings/errors in isolated output directories, because the
+user's running Demo blocked normal Release DLL replacement. The running process
+was preserved; normal Demo output installation is still pending. This follow-up
+did not repeat the earlier full renderer/shared gate. Coverage inventory:98
+receipts,526 managed test files,41 partially mapped,54 pending and3 stale.
+
 ## Remaining work and historical boundaries
 
 The main goal remains active. The requested Penguin begin comparison has identified

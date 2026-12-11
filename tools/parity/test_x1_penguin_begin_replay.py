@@ -6,12 +6,33 @@ import shutil
 import tempfile
 from pathlib import Path
 import unittest
-from run_x1_penguin_begin_replay import verify_contract, verify_raybit_contacts, verify_axemax_clocks
+from run_x1_penguin_begin_replay import verify_contract, verify_raybit_contacts, verify_axemax_clocks, verify_normal_buster_flight
 
 ROOT = Path(__file__).resolve().parents[2]/'docs/parity/penguin-stage-begin/engine'
 
 
 class PenguinBeginContractTests(unittest.TestCase):
+    def test_normal_buster_flight_matches_all_retained_preimpact_states_and_rejects_corruption(self):
+        milestone = ROOT.parent / 'basic-buster-fix'
+        receipt = json.loads((milestone / 'validation.json').read_text())
+        for relative, expected in receipt['artifacts'].items():
+            self.assertEqual(expected, hashlib.sha256((milestone / relative).read_bytes()).hexdigest().upper(), relative)
+        with (milestone / 'engine/comparison.csv').open(encoding='utf-8-sig') as stream:
+            rows = list(csv.DictReader(stream))
+        report = json.loads((milestone / 'engine/report.json').read_text())
+        verify_contract(rows, report, motion_last=403, velocity_last=405, camera_last=403)
+        self.assertEqual(406, report['firstVelocity'])
+        current = milestone / 'engine/actors'
+        scene = gzip.decompress((ROOT.parent / 'native/scene.bin.gz').read_bytes())
+        verify_normal_buster_flight(scene, current)
+        for field in ('x', 'y', 'vx', 'vy'):
+            with self.subTest(field=field), tempfile.TemporaryDirectory() as temporary:
+                target = Path(temporary) / 'actors'; shutil.copytree(current, target)
+                path = target / '205.json'; data = json.loads(path.read_text())
+                next(a for a in data['actors'] if a['type'] == 'BusterLemon')[field] += 0.25
+                path.write_text(json.dumps(data))
+                with self.assertRaisesRegex(ValueError, field): verify_normal_buster_flight(scene, target)
+
     def test_axemax_receipt_preserves_its_exact_reviewed_evidence_bytes(self):
         root=ROOT.parent/'axemax-fix'
         receipt=json.loads((root/'validation.json').read_text())

@@ -2733,7 +2733,8 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
 
         Vector shotOrigin = FiringGunOrigin;
 
-        Engine.ShootLemon(this, shotOrigin, baseHSpeed == Physics.DashSpeed);
+        Engine.ShootLemon(this, shotOrigin, baseHSpeed == Physics.DashSpeed,
+            Engine.PlayerBuster is XSharp.Engine.Players.MegaManXBusterProfile ? X1ArmGunPose : (byte?)null);
     }
 
     public void ShootSemiCharged()

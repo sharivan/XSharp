@@ -140,3 +140,11 @@ Final Axe Max shared validation:8,089 managed and272 Python cases passed with
 no failures/skips in the completed phases. The initial new-receipt hash failure
 and shared-build lock are preserved in the receipt; Python/replay phases were
 completed separately. Do not describe this as one clean full-runner invocation.
+
+The ordinary X1 normal-shot follow-up preserves native integer gun initialization
+and the post-displacement stored-speed clamp. Its pre-fix hosted cases failed
+(four motion and two birth cases). Production additionally compares both normal
+shots200..210:22 exact X/Y/VX/VY states before impacts. Corrupting any coordinate
+or velocity is rejected. The strengthened X velocity bound is405; camera403,
+X motion403, RNG419 and HP412 retain their previous bounds. Impact/retirement
+and ordinary full/semi charge are explicitly outside this flight certificate.

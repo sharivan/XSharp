@@ -4597,7 +4597,7 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
         cameraConstraints.Clear();
     }
 
-    internal EntityReference<Weapon> ShootLemon(Player shooter, Vector origin, bool dashLemon)
+    internal EntityReference<Weapon> ShootLemon(Player shooter, Vector origin, bool dashLemon, byte? originalX1GunPose = null)
     {
         if (PlayerBuster is XSharp.Engine.Players.MegaManX3BusterProfile)
             return ShootNativeX3Buster(shooter, origin, dashLemon ? (byte) 6 : (byte) 0);
@@ -4616,7 +4616,9 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
         {
             Shooter = shooter,
             Origin = origin,
-            DashLemon = dashLemon
+            DashLemon = dashLemon,
+            InitialX1GunPose = originalX1GunPose,
+            InitialDirection = originalX1GunPose.HasValue ? (Direction?)shooter.NativeArmShotDirection : null
         });
 
         lemon.Spawn();

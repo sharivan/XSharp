@@ -2076,7 +2076,7 @@
       "receipt": "docs/parity/penguin-stage-begin/validation.json",
       "receiptSha256": "A3CCC35D3DA7BB8C08296DA0E12A73B5BFD72A724F63CB87C01B58657FAD9E1A",
       "testSource": "tools/parity/run_x1_penguin_begin_replay.py",
-      "testSourceSha256": "3C046F32A6A321F1EDB7771145104F3C9207D2F1E74AA27DF8F900584E90B861",
+      "testSourceSha256": "0F902FBCA91C9DA42641E42B89B01AFAB8204A63867936791B3CA31AD1E6291A",
       "methods": [
         "verify_contract",
         "main"
@@ -2090,7 +2090,7 @@
       "receipt": "docs/parity/penguin-stage-begin/validation.json",
       "receiptSha256": "A3CCC35D3DA7BB8C08296DA0E12A73B5BFD72A724F63CB87C01B58657FAD9E1A",
       "testSource": "tools/parity/test_x1_penguin_begin_replay.py",
-      "testSourceSha256": "12112178EBAC69E34911F59052ACFE99F60AC1679262C171A051BF7FBC3C139A",
+      "testSourceSha256": "6D26EBFB689988D4F7080FBD06AB890D5B1F833AE018DBC116805A685FEB8CD6",
       "methods": [
         "test_retained_production_prefix_keeps_its_bounds_and_excludes_the_later_discrepancy",
         "test_regressed_subpixel_position_or_walking_state_is_not_hidden_by_later_frames",
@@ -2178,7 +2178,7 @@
       "receipt": "docs/parity/penguin-stage-begin/ground-contact-validation.json",
       "receiptSha256": "10EFA8480274D38E34748264814B52373C49936F4259A59F3DA2A4D521DF6446",
       "testSource": "tools/parity/test_sync_x1_slope_research.py",
-      "testSourceSha256": "287AF832E2A25FE031ADE36E88F6D2393FFFF95BB39F4382F4CC64E5D52A453F",
+      "testSourceSha256": "CBB26574FFE07E7071F4691DAAD3B7CF3CB7CB5257F6D0F6B003A7B4D06C0155",
       "methods": [
         "test_unrecognized_destination_is_rejected_before_writing",
         "test_check_reports_missing_metadata_without_publishing_it",
@@ -2193,7 +2193,7 @@
       "receipt": "docs/parity/penguin-stage-begin/ground-contact-validation.json",
       "receiptSha256": "10EFA8480274D38E34748264814B52373C49936F4259A59F3DA2A4D521DF6446",
       "testSource": "tools/parity/run_x1_penguin_begin_replay.py",
-      "testSourceSha256": "3C046F32A6A321F1EDB7771145104F3C9207D2F1E74AA27DF8F900584E90B861",
+      "testSourceSha256": "0F902FBCA91C9DA42641E42B89B01AFAB8204A63867936791B3CA31AD1E6291A",
       "methods": [
         "verify_contract",
         "main"
@@ -2207,7 +2207,7 @@
       "receipt": "docs/parity/penguin-stage-begin/ground-contact-validation.json",
       "receiptSha256": "10EFA8480274D38E34748264814B52373C49936F4259A59F3DA2A4D521DF6446",
       "testSource": "tools/parity/test_x1_penguin_begin_replay.py",
-      "testSourceSha256": "12112178EBAC69E34911F59052ACFE99F60AC1679262C171A051BF7FBC3C139A",
+      "testSourceSha256": "6D26EBFB689988D4F7080FBD06AB890D5B1F833AE018DBC116805A685FEB8CD6",
       "methods": [
         "test_repaired_production_prefix_protects_every_motion_result_through380",
         "test_slope_repair_evidence_keeps_pinned_bytes_and_original_log_lifecycle"
@@ -2308,7 +2308,7 @@
       "receipt": "docs/parity/penguin-stage-begin/raybit-fix/validation.json",
       "receiptSha256": "A0C20DB5665C6179A9753391360F0BCB7C56FD0976E438322F40ACEEC6293306",
       "testSource": "tools/parity/test_sync_x1_slope_research.py",
-      "testSourceSha256": "287AF832E2A25FE031ADE36E88F6D2393FFFF95BB39F4382F4CC64E5D52A453F",
+      "testSourceSha256": "CBB26574FFE07E7071F4691DAAD3B7CF3CB7CB5257F6D0F6B003A7B4D06C0155",
       "methods": [
         "test_item_drop_catalog_is_explicit_and_preserves_the_slope_catalog"
       ],
@@ -2321,7 +2321,7 @@
       "receipt": "docs/parity/penguin-stage-begin/raybit-fix/validation.json",
       "receiptSha256": "A0C20DB5665C6179A9753391360F0BCB7C56FD0976E438322F40ACEEC6293306",
       "testSource": "tools/parity/run_x1_penguin_begin_replay.py",
-      "testSourceSha256": "3C046F32A6A321F1EDB7771145104F3C9207D2F1E74AA27DF8F900584E90B861",
+      "testSourceSha256": "0F902FBCA91C9DA42641E42B89B01AFAB8204A63867936791B3CA31AD1E6291A",
       "methods": [
         "verify_contract",
         "verify_raybit_contacts",
@@ -2336,7 +2336,7 @@
       "receipt": "docs/parity/penguin-stage-begin/raybit-fix/validation.json",
       "receiptSha256": "A0C20DB5665C6179A9753391360F0BCB7C56FD0976E438322F40ACEEC6293306",
       "testSource": "tools/parity/test_x1_penguin_begin_replay.py",
-      "testSourceSha256": "12112178EBAC69E34911F59052ACFE99F60AC1679262C171A051BF7FBC3C139A",
+      "testSourceSha256": "6D26EBFB689988D4F7080FBD06AB890D5B1F833AE018DBC116805A685FEB8CD6",
       "methods": [
         "test_native_drop_repair_protects_the_rng_prefix_through419",
         "test_native_raybit_admission_damage_phase_and_facing_are_checked",
@@ -2439,7 +2439,7 @@
       "receipt": "docs/parity/penguin-stage-begin/axemax-fix/validation.json",
       "receiptSha256": "FDEAA4E933BBA42AEFDE32285AECC1A3A32579F7AC015840AA94ACCC7A8B0154",
       "testSource": "tools/parity/test_x1_penguin_begin_replay.py",
-      "testSourceSha256": "12112178EBAC69E34911F59052ACFE99F60AC1679262C171A051BF7FBC3C139A",
+      "testSourceSha256": "6D26EBFB689988D4F7080FBD06AB890D5B1F833AE018DBC116805A685FEB8CD6",
       "methods": [
         "test_axemax_receipt_preserves_its_exact_reviewed_evidence_bytes",
         "test_axemax_repair_protects_extended_motion_and_actual_controller_prefixes",
@@ -2454,7 +2454,7 @@
       "receipt": "docs/parity/penguin-stage-begin/axemax-fix/validation.json",
       "receiptSha256": "FDEAA4E933BBA42AEFDE32285AECC1A3A32579F7AC015840AA94ACCC7A8B0154",
       "testSource": "tools/parity/test_sync_x1_slope_research.py",
-      "testSourceSha256": "287AF832E2A25FE031ADE36E88F6D2393FFFF95BB39F4382F4CC64E5D52A453F",
+      "testSourceSha256": "CBB26574FFE07E7071F4691DAAD3B7CF3CB7CB5257F6D0F6B003A7B4D06C0155",
       "methods": [
         "test_axemax_catalog_preserves_the_other_two_research_packets"
       ],
@@ -2493,7 +2493,7 @@
       "receipt": "docs/parity/penguin-stage-begin/axemax-fix/validation.json",
       "receiptSha256": "FDEAA4E933BBA42AEFDE32285AECC1A3A32579F7AC015840AA94ACCC7A8B0154",
       "testSource": "tools/parity/run_x1_penguin_begin_replay.py",
-      "testSourceSha256": "3C046F32A6A321F1EDB7771145104F3C9207D2F1E74AA27DF8F900584E90B861",
+      "testSourceSha256": "0F902FBCA91C9DA42641E42B89B01AFAB8204A63867936791B3CA31AD1E6291A",
       "methods": [
         "verify_contract",
         "verify_raybit_contacts",
@@ -2503,6 +2503,90 @@
       "coverageReview": "mapped-partial",
       "assertionsReviewed": "Muted unassisted replay: motion159..403/velocity404/camera403/RNG419/HP412, Ray Bit200..220 and bounded native Axe Max clocks; unsupported startup explicitly rejected",
       "notEstablished": "Native startup/full scene import; ordinary buster placement and contact; log pushing/carrying and retirement; child contact from337, HP from339, RNG from420; complete movie/PPU/audio equivalence and other movies."
+    },
+    {
+      "id": "x1-normal-buster-motion",
+      "receipt": "docs/parity/penguin-stage-begin/basic-buster-fix/validation.json",
+      "receiptSha256": "296DA78F74905CC43FEB3D5CE382360B00D22C48CAD70E1F5510A5AC9AD79724",
+      "testSource": "XSharp.Tests/X1BasicBusterMotionTests.cs",
+      "testSourceSha256": "228C6608EF7674576C6183718B3F90A87FDF1728CDD6AE458E7CE816ABA4789B",
+      "methods": [
+        "X1NormalBusterMatchesNativeCapturedDisplacementBeforeStoredVelocityClamp",
+        "NativeX1NormalShotInitializesAtTheCompletedIntegerGunWithoutMovingOrAccelerating",
+        "UnmodifiedBusterVariantsRetainTheirExistingClampBeforeMovement"
+      ],
+      "coverageReview": "mapped-partial",
+      "assertionsReviewed": "Actual hosted projectile displacement/stored velocity across captured335..342, signed direction paths, native birth coordinates without initial movement and preserved legacy/dash cap policy",
+      "notEstablished": "Native ordinary full/semi charge, dash/reflection/impact/retirement fidelity, original startup/complete pools, full scene/PPU parity and the later movies; Studio integration remains metadata only."
+    },
+    {
+      "id": "x1-basic-buster-megaedx",
+      "receipt": "docs/parity/penguin-stage-begin/basic-buster-fix/validation.json",
+      "receiptSha256": "296DA78F74905CC43FEB3D5CE382360B00D22C48CAD70E1F5510A5AC9AD79724",
+      "testSource": "XSharp.Tests/Mmx1BasicBusterResearchTests.cs",
+      "testSourceSha256": "3AA51F4A6F403898C921B8017A698D723B7A01533C0345A414FF0684749A57E4",
+      "methods": [
+        "OrdinaryBusterSymbolsExposeOnlyTheirVerifiedRevisionAndRetainedSpanSizes"
+      ],
+      "coverageReview": "mapped-partial",
+      "assertionsReviewed": "Eight named spans,1325 bytes, correct source addresses and explicit rejection of unverified revisions",
+      "notEstablished": "Native ordinary full/semi charge, dash/reflection/impact/retirement fidelity, original startup/complete pools, full scene/PPU parity and the later movies; Studio integration remains metadata only."
+    },
+    {
+      "id": "x1-basic-buster-source",
+      "receipt": "docs/parity/penguin-stage-begin/basic-buster-fix/validation.json",
+      "receiptSha256": "296DA78F74905CC43FEB3D5CE382360B00D22C48CAD70E1F5510A5AC9AD79724",
+      "testSource": "tools/parity/test_x1_basic_buster_source.py",
+      "testSourceSha256": "1401015CE4EE733023C2897AC182F1EA8AA4213309404846466AF33E283FE0CB",
+      "methods": [
+        "test_native_normal_movement_precedes_its_stored_speed_cap",
+        "test_unknown_revision_is_rejected_before_decoding",
+        "test_supported_rom_regenerates_all_retained_code_and_scripts"
+      ],
+      "coverageReview": "mapped-partial",
+      "assertionsReviewed": "Pinned original opcode order, source hashes, unknown-ROM rejection and supported-ROM regeneration of code and nine scripts",
+      "notEstablished": "Native ordinary full/semi charge, dash/reflection/impact/retirement fidelity, original startup/complete pools, full scene/PPU parity and the later movies; Studio integration remains metadata only."
+    },
+    {
+      "id": "x1-normal-buster-production",
+      "receipt": "docs/parity/penguin-stage-begin/basic-buster-fix/validation.json",
+      "receiptSha256": "296DA78F74905CC43FEB3D5CE382360B00D22C48CAD70E1F5510A5AC9AD79724",
+      "testSource": "tools/parity/run_x1_penguin_begin_replay.py",
+      "testSourceSha256": "0F902FBCA91C9DA42641E42B89B01AFAB8204A63867936791B3CA31AD1E6291A",
+      "methods": [
+        "verify_normal_buster_flight",
+        "verify_contract",
+        "main"
+      ],
+      "coverageReview": "mapped-partial",
+      "assertionsReviewed": "Fresh muted replay retains all old guards, strengthens X velocity to405 and verifies22 pre-impact normal-shot states",
+      "notEstablished": "Native ordinary full/semi charge, dash/reflection/impact/retirement fidelity, original startup/complete pools, full scene/PPU parity and the later movies; Studio integration remains metadata only."
+    },
+    {
+      "id": "x1-normal-buster-retained-contract",
+      "receipt": "docs/parity/penguin-stage-begin/basic-buster-fix/validation.json",
+      "receiptSha256": "296DA78F74905CC43FEB3D5CE382360B00D22C48CAD70E1F5510A5AC9AD79724",
+      "testSource": "tools/parity/test_x1_penguin_begin_replay.py",
+      "testSourceSha256": "6D26EBFB689988D4F7080FBD06AB890D5B1F833AE018DBC116805A685FEB8CD6",
+      "methods": [
+        "test_normal_buster_flight_matches_all_retained_preimpact_states_and_rejects_corruption"
+      ],
+      "coverageReview": "mapped-partial",
+      "assertionsReviewed": "Pinned evidence hashes, native22 flight states, stronger player velocity guard and rejection of quarter-pixel/velocity corruption",
+      "notEstablished": "Native ordinary full/semi charge, dash/reflection/impact/retirement fidelity, original startup/complete pools, full scene/PPU parity and the later movies; Studio integration remains metadata only."
+    },
+    {
+      "id": "x1-basic-buster-sync",
+      "receipt": "docs/parity/penguin-stage-begin/basic-buster-fix/validation.json",
+      "receiptSha256": "296DA78F74905CC43FEB3D5CE382360B00D22C48CAD70E1F5510A5AC9AD79724",
+      "testSource": "tools/parity/test_sync_x1_slope_research.py",
+      "testSourceSha256": "CBB26574FFE07E7071F4691DAAD3B7CF3CB7CB5257F6D0F6B003A7B4D06C0155",
+      "methods": [
+        "test_basic_buster_catalog_preserves_the_previous_three_packets"
+      ],
+      "coverageReview": "mapped-partial",
+      "assertionsReviewed": "Byte-identical ordinary buster catalog sync preserves all three older catalogs",
+      "notEstablished": "Native ordinary full/semi charge, dash/reflection/impact/retirement fidelity, original startup/complete pools, full scene/PPU parity and the later movies; Studio integration remains metadata only."
     }
   ],
   "hashing": "SHA256 of UTF-8 text without BOM and with normalized LF line endings"
