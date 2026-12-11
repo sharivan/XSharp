@@ -63,6 +63,18 @@ public partial class CommonEnemyIntegrationTests : IDisposable
         var definition = (EnemyDefinition) actorType.GetProperty("Data")!.GetValue(null)!;
         if (actorType == typeof(XSharp.Enemies.X1.Gulpfer)) PrepareGulpferBubble();
         if (actorType == typeof(XSharp.Enemies.X1.SkyClaw)) PrepareSkyClawEffects();
+        if (actorType == typeof(XSharp.Enemies.X1.LiftCannon))
+        {
+            foreach (var type in new[] { typeof(XSharp.Enemies.X1.LiftCannonGun), typeof(XSharp.Enemies.X1.LiftCannonColumn), typeof(XSharp.Enemies.X1.LiftCannonShot), typeof(XSharp.Enemies.X1.LiftCannonSmoke) })
+                Get<Dictionary<string, PrecacheAction>>("precacheActions")[type.AssemblyQualifiedName!] = new(type) { Called = true };
+            var liftSheets=Get<List<SpriteSheet>>("spriteSheets");var liftNames=Get<Dictionary<string,int>>("spriteSheetsByName");
+            if(!liftNames.ContainsKey("TombotDust"))
+            {
+                var dust=new MemorySheet();var frames=dust.AddFrameSquence("Expand");
+                for(int i=0;i<6;i++)frames.AddFrame(new Box(0,0,8,8),new Box(-4,-4,8,8));
+                liftNames["TombotDust"]=liftSheets.Count;liftSheets.Add(dust);
+            }
+        }
         if (actorType == typeof(XSharp.Enemies.X1.Hotarion))
             foreach (var type in new[] { typeof(XSharp.Enemies.X1.HotarionTrail), typeof(XSharp.Enemies.X1.HotarionLightMask) })
                 Get<Dictionary<string, PrecacheAction>>("precacheActions")[type.AssemblyQualifiedName!] = new(type) { Called = true };
@@ -187,7 +199,7 @@ public partial class CommonEnemyIntegrationTests : IDisposable
             Assert.True(sea.ExtendedRise);
             Assert.Equal((ushort)0,sea.Subtype); // Source byte was translated at the import boundary.
         }
-        else if(enemy is XSharp.Enemies.X1.Gulpfer or XSharp.Enemies.X1.LadderYadder or XSharp.Enemies.X1.SkyClaw or XSharp.Enemies.X1.Hotarion)Assert.Equal((ushort)0,enemy.Subtype); // Packed fields were translated at import or are unused by the native body.
+        else if(enemy is XSharp.Enemies.X1.Gulpfer or XSharp.Enemies.X1.LadderYadder or XSharp.Enemies.X1.SkyClaw or XSharp.Enemies.X1.Hotarion or XSharp.Enemies.X1.LiftCannon)Assert.Equal((ushort)0,enemy.Subtype); // Packed fields were translated at import or are unused by the native body.
         else Assert.Equal((ushort) 0x40, enemy.Subtype);
         Assert.Equal(new Vector(120, 130), enemy.Origin);
         Assert.True(enemy.SpawnOnNear);

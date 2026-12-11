@@ -93,8 +93,9 @@
       "Shot": [
         6
       ],
-      "Status": "visual inspection performed; native projectile selection/control review pending",
-      "NativeRuntimeParity": "not verified"
+      "Status": "Source hostile13/27 use copied group8D selector5 image6; horizontal/diagonal native velocity/lifetime/culling, separate fixed small09 smoke and independent pool admission enabled",
+      "NativeRuntimeParity": "not verified",
+      "SourceReview": "native/lift-cannon-controller.md"
     },
     {
       "Game": "X1",

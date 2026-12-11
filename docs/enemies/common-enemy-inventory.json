@@ -236,7 +236,8 @@
       "Actor": "XSharp.Enemies.X1.LiftCannon, XSharp.Enemies.X1",
       "EventId": 89,
       "Status": "functional approximation",
-      "Implementation": "optional content module"
+      "Implementation": "optional content module",
+      "OriginalControl": "Direct source-derived platform/gun/column with separate hostile13/27 and small09; native/lift-cannon-controller.md; whole-stage parity not verified"
     },
     {
       "Game": "X1",

@@ -2,7 +2,6 @@
   "schema": 1,
   "policy": "Extracted actors that still depend on the common generic brain are held in Idle until their own native controller is reviewed. This is independent of art/HP/audio source review and is not a native parity claim.",
   "idleActors": [
-    "XSharp.Enemies.X1.LiftCannon",
     "XSharp.Enemies.X1.Missile",
     "XSharp.Enemies.X1.MoleBorer",
     "XSharp.Enemies.X1.RoadAttacker",
@@ -86,9 +85,10 @@
       "comparison": "Pinned X2 source checks enabled; exactly the same preceding25 failure names.",
       "status": "Historical idle-policy introduction snapshot, not the current regression status."
     },
-    "currentValidation": "See native/sky-claw-controller-validation.json for the latest full regression gate."
+    "currentValidation": "Latest controller milestone: native/lift-cannon-controller-validation.json (core and affected/shared checks). Previous complete all-project gate: native/hotarion-controller-validation.json."
   },
   "subtypePolicies": {
     "XSharp.Enemies.X2.CannonDriver": "Subtype0 remains idle pending its scene bridge; subtypes1/2 use reviewed native controls."
-  }
+  },
+  "idleActorCount": 52
 }

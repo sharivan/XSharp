@@ -604,26 +604,20 @@
     "Packet": "x1/59-lift-cannon",
     "Sheet": "sprites-0182",
     "Idle": [
-      0
+      8
     ],
     "Move": [
-      0,
-      1
+      8
     ],
-    "Attack": [
-      2,
-      3,
-      4,
-      5
-    ],
+    "Attack": [],
     "Shot": [
       6
     ],
     "Hitbox": [
-      -14,
-      -9,
-      14,
-      9
+      -17,
+      -6,
+      17,
+      6
     ]
   },
   {

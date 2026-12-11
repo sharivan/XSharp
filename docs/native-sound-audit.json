@@ -1286,11 +1286,103 @@
     {
       "game": "X1",
       "actor": "LiftCannon",
-      "sourceSpans": [],
+      "sourceSpans": [
+        {
+          "address": "87E547",
+          "length": 653,
+          "sha256": "125E1A6011A89FF3907F5AE38D890FEBA4A0558767FF232F187C9A2B4381B7DB",
+          "source": "docs/enemies/native/lift-cannon-controller-source.json"
+        },
+        {
+          "address": "87E7D4",
+          "length": 821,
+          "sha256": "8A45BC589096528E3A0B88D57C0DB9473E0889EF69C48102BF0E740CCA38BA83",
+          "source": "docs/enemies/native/lift-cannon-controller-source.json"
+        },
+        {
+          "address": "87EB09",
+          "length": 245,
+          "sha256": "B0F3BBB673BA982B125B50A204DFC970217EFBC7502411674887585D0A0AEEDE",
+          "source": "docs/enemies/native/lift-cannon-controller-source.json"
+        },
+        {
+          "address": "83A652",
+          "length": 98,
+          "sha256": "ECFB5A65E5B61FA5445C1C8959B6D3373C135BF3C240BC1EF88D091C0B18BDB8",
+          "source": "docs/enemies/native/lift-cannon-controller-source.json"
+        },
+        {
+          "address": "83AE3F",
+          "length": 66,
+          "sha256": "07534AA64FE422A0B39450671D83A919DCFC880D95AC5BA83EB7EBBF763A717A",
+          "source": "docs/enemies/native/lift-cannon-controller-source.json"
+        },
+        {
+          "address": "81EFF1",
+          "length": 106,
+          "sha256": "C5410F798C9C3B2FBA55C3C67A5DFA0CA8808432862553F8D9605EC4A6B2C342",
+          "source": "docs/enemies/native/lift-cannon-controller-source.json"
+        },
+        {
+          "address": "80F3E1",
+          "length": 2,
+          "sha256": "61A0ECE4F7FB2BC4FEA9063B8EE03F069F82174C628334E48E427DDADE1E74B7",
+          "source": "docs/enemies/native/lift-cannon-controller-source.json"
+        },
+        {
+          "address": "80F484",
+          "length": 5,
+          "sha256": "BE7D361F08379E54077A6106315792D49E009918AF8F879B79B941AA1EA79CCD",
+          "source": "docs/enemies/native/lift-cannon-controller-source.json"
+        },
+        {
+          "address": "86D4BA",
+          "length": 34,
+          "sha256": "378719268A1819846063D5D0A2D53B5FACBD970336DA1DD623FD45AA0D6A40CF",
+          "source": "docs/enemies/native/lift-cannon-controller-source.json"
+        },
+        {
+          "address": "86EF37",
+          "length": 10,
+          "sha256": "55378A94663E63AEB5820BD2925E4DB0A587EDAB5FD715F779F6A9FCEF9601CB",
+          "source": "docs/enemies/native/lift-cannon-controller-source.json"
+        },
+        {
+          "address": "86EF7D",
+          "length": 30,
+          "sha256": "B705A9A9B3A7C79D4DD664E4B7408F5391C1BF29244E9F99028878F26C08D4F4",
+          "source": "docs/enemies/native/lift-cannon-controller-source.json"
+        },
+        {
+          "address": "86EFB9",
+          "length": 30,
+          "sha256": "37A80B24EEDFFCAEB70E529AD7E7A975B11DC28051C6995F493BCC40E80F4427",
+          "source": "docs/enemies/native/lift-cannon-controller-source.json"
+        },
+        {
+          "address": "82808F",
+          "length": 80,
+          "sha256": "7EB0252B54916568140F4A5074F7398346989AC6CEF44B0C374038EB5471E360",
+          "source": "docs/enemies/native/lift-cannon-controller-source.json"
+        },
+        {
+          "address": "82823E",
+          "length": 63,
+          "sha256": "0AC192E2D769C1608D14FC2C2323F16EABE5C14099E465184DF5FBBB3F8A463B",
+          "source": "docs/enemies/native/lift-cannon-controller-source.json"
+        },
+        {
+          "address": "82C70E",
+          "length": 31,
+          "sha256": "79EA89BDD303DCC9840C2CD2F85E957C86DF91CE058A31224DF5FB2C727EBB52",
+          "source": "docs/enemies/native/lift-cannon-controller-source.json"
+        }
+      ],
       "queueCandidates": [],
-      "reviewStatus": "needs semantic/control-flow and runtime review",
+      "reviewStatus": "partial semantic review",
       "eventId": 89,
-      "art": "XSharp.Enemies.X1/Assets/Enemies/LiftCannon.json"
+      "art": "XSharp.Enemies.X1/Assets/Enemies/LiftCannon.json",
+      "semanticReview": "docs/enemies/native/lift-cannon-controller-source.json"
     },
     {
       "game": "X1",
@@ -4309,7 +4401,7 @@
   ],
   "summary": {
     "entries": 120,
-    "entriesWithSourceSpans": 69,
+    "entriesWithSourceSpans": 70,
     "queueCandidateReferences": 77
   }
 }

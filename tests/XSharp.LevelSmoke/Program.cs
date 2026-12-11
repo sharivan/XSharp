@@ -48,6 +48,7 @@ internal static class Program
                 PrepareLadderYadder = args.Contains("--ladder-yadder"),
                 PrepareSkyClaw = args.Contains("--sky-claw"),
                 PrepareHotarion = args.Contains("--hotarion"),
+                PrepareLiftCannon = args.Contains("--lift-cannon"),
                 PrepareSpiky = args.Contains("--spiky"),
                 PrepareSnowball = args.Contains("--snowball"),
                 PrepareSnowShooter = args.Contains("--snow-shooter"),
@@ -101,7 +102,7 @@ internal static class Program
                         host.EquipArmor(ArmorParts.Arms, new(name.StartsWith("x1") ? OriginalGame.X1 :
                             name == "x2" ? OriginalGame.X2 : OriginalGame.X3));
                 }
-                if(args.Contains("--gulpfer") || args.Contains("--ladder-yadder") || args.Contains("--sky-claw") || args.Contains("--hotarion"))
+                if(args.Contains("--gulpfer") || args.Contains("--ladder-yadder") || args.Contains("--sky-claw") || args.Contains("--hotarion") || args.Contains("--lift-cannon"))
                 {
                     host.PlayerProfile=XSharp.Engine.Players.PlayerProfile.X1;
                     host.PlayerBuster=XSharp.Engine.Players.BusterProfile.X1;
@@ -213,6 +214,7 @@ internal static class Program
             if (args.Contains("--sea-attacker")) return SeaAttackerSmoke.Run(engine);
             if (args.Contains("--sky-claw")) return SkyClawSmoke.Run(engine,keys=>((ScriptedLevelEngine)engine).Input=keys);
             if (args.Contains("--hotarion")) return HotarionSmoke.Run(engine,keys=>((ScriptedLevelEngine)engine).Input=keys);
+            if (args.Contains("--lift-cannon")) return LiftCannonSmoke.Run(engine,keys=>((ScriptedLevelEngine)engine).Input=keys);
             if (args.Contains("--ladder-yadder")) return LadderYadderSmoke.Run(engine);
             if (args.Contains("--gulpfer")) return GulpferSmoke.Run(engine,keys=>((ScriptedLevelEngine)engine).Input=keys);
             if (args.Contains("--spiky")) return SpikySmoke.Run(engine);
@@ -1625,6 +1627,7 @@ internal static class Program
         public bool PrepareLadderYadder { get; init; }
         public bool PrepareSkyClaw { get; init; }
         public bool PrepareHotarion { get; init; }
+        public bool PrepareLiftCannon { get; init; }
         public bool PrepareSpiky { get; init; }
         public bool PrepareIgloo { get; init; }
         public bool PrepareSnowball { get; init; }
@@ -1721,6 +1724,7 @@ internal static class Program
             if (PrepareLadderYadder)engine.PrecacheEntityAssets<XSharp.Enemies.X1.LadderYadder>();
             if (PrepareSkyClaw)engine.PrecacheEntityAssets<XSharp.Enemies.X1.SkyClaw>();
             if (PrepareHotarion)engine.PrecacheEntityAssets<XSharp.Enemies.X1.Hotarion>();
+            if (PrepareLiftCannon)engine.PrecacheEntityAssets<XSharp.Enemies.X1.LiftCannon>();
             if (PrepareSpiky)
             {
                 engine.PrecacheEntityAssets<XSharp.Engine.Entities.Enemies.Spiky>();

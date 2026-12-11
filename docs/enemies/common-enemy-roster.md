@@ -81,7 +81,7 @@ entity factory; they are not additional original object-event IDs.
 | Hotarion | `37` | Native horizontal flight / cosmetic small30 / light windows; no projectile attack |
 | Iworm | `06` | Patrol / None |
 | LadderYadder | `3B` | [Native ladder controller](native/ladder-yadder-controller.md), no projectile |
-| LiftCannon | `59` | Lift / Aimed |
+| LiftCannon | `59` | Native coupled platform/gun/column; hostile13/27 and stationary muzzle smoke |
 | MadPecker | `1E` | ROM-derived proximity, held Creeper, animation release and RNG |
 | MetalWing | `35` | ROM-derived live flight; activation/death pending |
 | Missile | `46` | Fly / None |

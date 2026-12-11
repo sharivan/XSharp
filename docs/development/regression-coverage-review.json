@@ -1700,6 +1700,84 @@
       "coverageReview": "mapped-partial",
       "assertionsReviewed": "Revision rejection, exact retained source/Shared/sidecar regeneration,24 opcode fixture regeneration and native leading blank-row anchor",
       "notEstablished": "Original whole-stage movie/PPU/acoustic parity, native color math/window lanes/task/priority/pool residue and all camera contexts are not established."
+    },
+    {
+      "id": "lift-cannon-model",
+      "receipt": "docs/enemies/native/lift-cannon-controller-validation.json",
+      "receiptSha256": "4BEB517CD56DD1A49085E00CBB717E0AA2A14EE89D83048A02E96419D23375F7",
+      "testSource": "XSharp.Tests/X1LiftCannonControlTests.cs",
+      "testSourceSha256": "1903A681452906E710D5E8ECB484A7023965828C47DA3B114CCEC13D550C5635",
+      "methods": [
+        "NativeTargetSelectionUsesOneUpdateBeforeOneAndHalfPixelMotion",
+        "GunAlternatesHorizontalAndDiagonalPairsWithItsOwnMuzzlePositions",
+        "AFailedLeftShotStopsItsPairButStillAttemptsTheTwoIndependentSmokeSlots",
+        "HeadLossSelectsNativeGravityAndNinetyConsecutiveRiderUpdatesBeforeRecovery",
+        "SourceUpperBoundAddsOneColumnAndWaitsForItsRider",
+        "SerializedCoupledClocksAndAnimationReproduceTheSameEmissionsAndCoordinates",
+        "HostileThirteenAndTwentySevenUseTheirNativeLaunchAndNinetySixUpdateLifetime"
+      ],
+      "coverageReview": "mapped-partial",
+      "assertionsReviewed": "Native targeting/one-update delay, alternating shot/smoke offsets, failed left allocation, gun loss/terrain landing, ninety-contact recovery, upper limit, lifetime and serialized clocks",
+      "notEstablished": "Original movie/PPU/acoustic parity, exact native regular-pool task/contact/pushout scheduling, special-weapon row0 effects and composite editor preview are not established."
+    },
+    {
+      "id": "lift-cannon-runtime",
+      "receipt": "docs/enemies/native/lift-cannon-controller-validation.json",
+      "receiptSha256": "4BEB517CD56DD1A49085E00CBB717E0AA2A14EE89D83048A02E96419D23375F7",
+      "testSource": "XSharp.Tests/LiftCannonNativeTests.cs",
+      "testSourceSha256": "9ABC81D8035D1DEE1D997FB6D185702032F425722ABE39CE1796B8341C2111AE",
+      "methods": [
+        "LiftCannonUsesTheNativePlatformFrameRatherThanTheGenericGunPose",
+        "LiftCannonCreatesItsOwnGunAndColumnAndFiresOnlyCopiedBulletFramesWithoutRng",
+        "LiftCannonGunDiesAfterTwoNormalNativeHitsButItsPlatformSurvivesAndFallsWithoutDrops",
+        "LiftCannonNativeRecoveryCountsSideContactAsWellAsTopSupport",
+        "LiftCannonAdmitsHostileAndSmallPairsIndependentlyWithoutAllocationRng"
+      ],
+      "coverageReview": "mapped-partial",
+      "assertionsReviewed": "Correct platform frame, independent parts/copied bullet, row1 two-hit gun destruction, no drops or firing RNG, side-contact timer and independent hostile/small pressure",
+      "notEstablished": "Original movie/PPU/acoustic parity, exact native regular-pool task/contact/pushout scheduling, special-weapon row0 effects and composite editor preview are not established."
+    },
+    {
+      "id": "lift-cannon-art",
+      "receipt": "docs/enemies/native/lift-cannon-controller-validation.json",
+      "receiptSha256": "4BEB517CD56DD1A49085E00CBB717E0AA2A14EE89D83048A02E96419D23375F7",
+      "testSource": "EnemyExtractor.Tests/LiftCannonArtTests.cs",
+      "testSourceSha256": "640AA0090A51D081C3EDB6EEFA267D9C4CA9AA13272AD2A1AE6C42C36299FC20",
+      "methods": [
+        "GunPlatformColumnAndBulletHaveAllFifteenNativePixelsAndOrigins"
+      ],
+      "coverageReview": "mapped-partial",
+      "assertionsReviewed": "All fifteen RGBA atlas frames, dimensions and pivots against pinned ROM composition",
+      "notEstablished": "Original movie/PPU/acoustic parity, exact native regular-pool task/contact/pushout scheduling, special-weapon row0 effects and composite editor preview are not established."
+    },
+    {
+      "id": "lift-cannon-production",
+      "receipt": "docs/enemies/native/lift-cannon-controller-validation.json",
+      "receiptSha256": "4BEB517CD56DD1A49085E00CBB717E0AA2A14EE89D83048A02E96419D23375F7",
+      "testSource": "XSharp.Render.Tests/LiftCannonProductionTests.cs",
+      "testSourceSha256": "9D057B557A2291A05B47F127ACC4EA3E44E7FB5561BE66F3E1EC7BA27F95C08E",
+      "methods": [
+        "NativeLiftCannonPartsShotsSaveResumeBoardingAndJumpWorkInTheCompleteHost"
+      ],
+      "coverageReview": "mapped-partial",
+      "assertionsReviewed": "Complete muted DX9 host, event59 factory, own parts and shots, thirty-two-update exact state continuation, head loss, falling, ninety-update boarding, stable carry, held jump, ownership and precache in both slot modes",
+      "notEstablished": "Original movie/PPU/acoustic parity, exact native regular-pool task/contact/pushout scheduling, special-weapon row0 effects and composite editor preview are not established."
+    },
+    {
+      "id": "lift-cannon-source",
+      "receipt": "docs/enemies/native/lift-cannon-controller-validation.json",
+      "receiptSha256": "4BEB517CD56DD1A49085E00CBB717E0AA2A14EE89D83048A02E96419D23375F7",
+      "testSource": "tools/parity/test_x1_lift_cannon_source.py",
+      "testSourceSha256": "826095AA9A0C9634728E21187D78E250B89A9D5D80E75212931B14C70AF0B448",
+      "methods": [
+        "test_rejects_an_unsupported_rom",
+        "test_retained_programs_and_runtime_sidecar_regenerate_without_a_rom",
+        "test_separate_pools_and_projectile_identity_are_pinned",
+        "test_supported_original_source_regenerates_exactly"
+      ],
+      "coverageReview": "mapped-partial",
+      "assertionsReviewed": "Unsupported revision rejection, retained source/Shared/animation consistency, distinct hostile/small allocators and child IDs, exact supported-ROM regeneration",
+      "notEstablished": "Original movie/PPU/acoustic parity, exact native regular-pool task/contact/pushout scheduling, special-weapon row0 effects and composite editor preview are not established."
     }
   ],
   "hashing": "SHA256 of UTF-8 text without BOM and with normalized LF line endings"

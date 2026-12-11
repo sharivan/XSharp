@@ -1,0 +1,156 @@
+{
+  "date": "2026-12-11",
+  "scope": "Source-derived functional X1 Lift Cannon composite; not complete original-game parity",
+  "source": "lift-cannon-controller-source.json",
+  "adaptation": "Manual C# adaptation of revision-pinned platform59, gun58, column5A, hostile13/27 and small09 assembly",
+  "failingBefore": {
+    "test": "LiftCannonUsesTheNativePlatformFrameRatherThanTheGenericGunPose",
+    "result": "Failed: platform used generic gun image0 instead of native platform image8.",
+    "trx": "%TEMP%/xsharp-lift-cannon-before/before.trx"
+  },
+  "focused": {
+    "passed": 1374,
+    "failed": 0,
+    "skipped": 0,
+    "trx": "%TEMP%/xsharp-lift-cannon-integration4/focused.trx"
+  },
+  "broader": {
+    "core": {
+      "passed": 7299,
+      "failed": 0,
+      "skipped": 0,
+      "trx": "%TEMP%/xsharp-lift-cannon-core/core.trx"
+    },
+    "extractor": {
+      "passed": 121,
+      "failed": 0,
+      "skipped": 0,
+      "trx": "%TEMP%/xsharp-lift-cannon-extractor/art.trx"
+    },
+    "physics": {
+      "passed": 50,
+      "failed": 0,
+      "skipped": 0,
+      "trx": "%TEMP%/xsharp-lift-cannon-physics/physics.trx"
+    },
+    "pythonParity": {
+      "passed": 106,
+      "failed": 0,
+      "skipped": 0,
+      "log": "%TEMP%/xsharp-lift-cannon-python-parity.log"
+    },
+    "pythonTools": {
+      "passed": 56,
+      "failed": 0,
+      "skipped": 0,
+      "log": "%TEMP%/xsharp-lift-cannon-python-tools.log"
+    },
+    "wholeRepositoryGate": "Previous complete baseline recorded in hotarion-controller-validation.json; this milestone runs affected and broader shared checks, not a fresh all-project gate.",
+    "coverageInventory": {
+      "passed": 4,
+      "failed": 0,
+      "skipped": 0,
+      "note": "Five new explicitly partial assertion mappings; pre-existing unmapped/stale historical evidence remains separate."
+    }
+  },
+  "production": {
+    "passed": 10,
+    "failed": 0,
+    "skipped": 0,
+    "trx": "%TEMP%/xsharp-lift-cannon-hosts/host.trx",
+    "liftCannon": {
+      "passed": 2,
+      "driver": "dx9",
+      "modes": [
+        "general",
+        "original-object-slots"
+      ],
+      "sourceFactory": true,
+      "atlasFrames": 15,
+      "gunHp": 4,
+      "normalHits": 2,
+      "saveResumeFrames": 32,
+      "boardingUpdates": 90,
+      "stableCarry": true,
+      "heldJumpImpulse": true,
+      "ownerCleanup": true,
+      "lateSoundPrecache": 0,
+      "muted": true
+    },
+    "nativeSettings": {
+      "passed": 6,
+      "drivers": [
+        "direct3d11",
+        "opengl"
+      ],
+      "profiles": [
+        "x1",
+        "x2",
+        "x3"
+      ],
+      "cursorAndArmRaiseCues": true,
+      "lateSoundPrecache": 0,
+      "muted": true
+    },
+    "sceneFades": {
+      "passed": 2,
+      "drivers": [
+        "direct3d11",
+        "opengl"
+      ],
+      "sceneReadbacks": 0,
+      "partialUpdates": 0,
+      "gpuColorLookup": true,
+      "muted": true,
+      "limit": "Checks functional GPU path and logical-update completeness, not sustained FPS under every device/workload."
+    },
+    "fixtureCorrections": "Initial boarding fixture used a camera-top value as its center and put the legitimate landing below the camera-relative abyss boundary. Correct center restored a living boarding fixture. Jump check now holds Jump for nine updates rather than expecting continued ascent after a one-update variable-height tap. Neither correction changed global physics."
+  },
+  "iceless": {
+    "status": "passed",
+    "output": "%TEMP%/xsharp-lift-cannon-iceless",
+    "validatedInputs": 418,
+    "equalAcrossInputs": [
+      "Y",
+      "VX",
+      "VY",
+      "HP",
+      "RNG"
+    ],
+    "equalXThroughFrame": 318,
+    "outsideContract": [
+      "camera",
+      "X after318"
+    ],
+    "nativeCadenceAssistance": false
+  },
+  "limits": [
+    "Functional manual source adaptation; no live-original movie/PPU/acoustic certification.",
+    "Exact regular-pool retention/task ordering, native player pushout/contact timing and special-weapon effects on row0 platform/column remain open.",
+    "Existing solid-sprite carry/jump physics is reused without global player physics changes.",
+    "Editor previews the platform Idle frame; composite child preview is not implemented.",
+    "No native level regeneration required: existing event59 factory translates the unused source placement byte. Art/animation/source extraction remains regenerable.",
+    "The artificial invalid-camera fixture exposed a possible separate GodMode/camera-relative abyss interaction; not a confirmed native-world replay regression and not fixed by this milestone."
+  ],
+  "hostBuilds": {
+    "architecture": "x64",
+    "configurations": [
+      "XSharp.LevelSandbox Debug",
+      "XSharp.LevelSandbox Release",
+      "XSharpDemo Release",
+      "XSharpLevelEditor Debug",
+      "XSharp.LevelSmoke Debug"
+    ],
+    "warnings": 0,
+    "errors": 0,
+    "normalOutputUpdated": true,
+    "editorSelfTest": "Passed198 catalog entries and editor workflows; no engine/audio/render devices initialized.",
+    "editorLog": "%TEMP%/xsharp-lift-cannon-editor.log"
+  },
+  "finalFocused": {
+    "passed": 1383,
+    "failed": 0,
+    "skipped": 0,
+    "trx": "%TEMP%/xsharp-lift-cannon-final-focused/focused.trx"
+  }
+}

@@ -265,3 +265,9 @@ cosmetic afterimages, row1 weapon damage and eighteen-update light collapse.
 Twenty-four isolated opcode contexts validate window bytes. A prepared scene
 overlay integrates the light into rendering before HUD; exact original SNES
 color/layer composition and whole-stage parity remain separate precision work.
+
+[Lift Cannon](lift-cannon-controller.md) now uses coupled platform59, gun58 and
+column5A, separate hostile13/27 and stationary small09 smoke. Native targeting,
+shooting holds, gun death/fall/recovery, pressure and save/resume have focused
+coverage; existing engine carry/jump physics is retained. Full contact/task/PPU
+parity and the editor composite preview remain separate work.

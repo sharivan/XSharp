@@ -3,12 +3,16 @@
 Extracting art, identifying a sound or correcting HP does not establish an actor's
 AI. At the user's request, actors that still use the shared generic controller
 remain in `Idle` until their own logic is reviewed against the original game.
-The tested [inventory](generic-idle-policy.json) currently contains 53 actor types
+The tested [inventory](generic-idle-policy.json) currently contains 52 actor types
 and variants from the optional X1/X2/X3 enemy modules.
 
 Hotarion now uses its reviewed horizontal flight, native cosmetic small30 and
 light-window controller, rather than the generic wave/drop profile. It is
 excluded from the idle list; see [the source review](native/hotarion-controller.md).
+
+Lift Cannon now uses its own coupled platform, gun and column control, with
+separate horizontal/diagonal projectiles and stationary muzzle smoke. It is
+excluded from the idle list; see [the source review](native/lift-cannon-controller.md).
 
 Flamer now uses its reviewed body and independently animated four-link flame
 controller. It no longer belongs to the generic idle list; source timing/combat
@@ -45,7 +49,7 @@ This is not a claim that every original object has already been implemented.
 
 ## Validation
 
-Each of the 54 idle actor types executes 240 complete lifecycle updates with solid
+Each of the 52 idle actor types executes 240 complete lifecycle updates with solid
 terrain, initial nonzero velocity and a player moving between its sides. Checks
 require unchanged position, zero velocity, idle animation, no generic projectile
 or child, no player input capture and no action sound. A separate inventory check
