@@ -3,9 +3,9 @@
   "hashing": "SHA256 of UTF-8 text without BOM and with normalized LF line endings",
   "scope": "Discovery of named historical validation receipts and managed test files; not a completeness claim or semantic coverage proof",
   "command": "pwsh -NoProfile -File tools/Test-Regressions.ps1 -NoRestore",
-  "historicalReceiptCount": 83,
+  "historicalReceiptCount": 84,
   "managedTestProjectCount": 9,
-  "managedTestFileCount": 485,
+  "managedTestFileCount": 489,
   "records": [
     {
       "artifact": "docs/audio-extractor-validation.json",
@@ -236,6 +236,18 @@
         "x1-jamminger-production",
         "x1-jamminger-production-observer",
         "x1-jamminger-editor"
+      ]
+    },
+    {
+      "artifact": "docs/enemies/native/ladder-yadder-controller-validation.json",
+      "sha256": "652724A8BF99C47E2870E32B769E59AC431803D0028F7CFD2E20308B92AC4D4C",
+      "coverageReview": "mapped-partial",
+      "automatedCases": [
+        "x1-ladder-yadder-control",
+        "x1-ladder-yadder-core",
+        "x1-ladder-yadder-art",
+        "x1-ladder-yadder-production",
+        "x1-ladder-yadder-source"
       ]
     },
     {
@@ -630,7 +642,7 @@
     },
     {
       "project": "EnemyExtractor.Tests/EnemyExtractor.Tests.csproj",
-      "testFileCount": 19
+      "testFileCount": 20
     },
     {
       "project": "XSharp.Audio.Tests/XSharp.Audio.Tests.csproj",
@@ -650,7 +662,7 @@
     },
     {
       "project": "XSharp.Render.Tests/XSharp.Render.Tests.csproj",
-      "testFileCount": 24
+      "testFileCount": 25
     },
     {
       "project": "XSharp.Scripting.Tests/XSharp.Scripting.Tests.csproj",
@@ -658,7 +670,7 @@
     },
     {
       "project": "XSharp.Tests/XSharp.Tests.csproj",
-      "testFileCount": 399
+      "testFileCount": 401
     }
   ],
   "managedTestFiles": [
@@ -674,6 +686,7 @@
     "EnemyExtractor.Tests/FlammingleArtTests.cs",
     "EnemyExtractor.Tests/GulpferArtTests.cs",
     "EnemyExtractor.Tests/JammingerArtTests.cs",
+    "EnemyExtractor.Tests/LadderYadderArtTests.cs",
     "EnemyExtractor.Tests/NativeControllerTranspilerTests.cs",
     "EnemyExtractor.Tests/NativeSoundInspectorTests.cs",
     "EnemyExtractor.Tests/PlayerWeaponExtractorTests.cs",
@@ -733,6 +746,7 @@
     "XSharp.Render.Tests/GulpferProductionTests.cs",
     "XSharp.Render.Tests/IglooProductionTests.cs",
     "XSharp.Render.Tests/JammingerProductionTests.cs",
+    "XSharp.Render.Tests/LadderYadderProductionTests.cs",
     "XSharp.Render.Tests/NativeSettingsResetTests.cs",
     "XSharp.Render.Tests/PaletteCacheTests.cs",
     "XSharp.Render.Tests/PresentationAvailabilityTests.cs",
@@ -878,6 +892,7 @@
     "XSharp.Tests/JammingerTests.cs",
     "XSharp.Tests/JellySeekerControlTests.cs",
     "XSharp.Tests/LadderGapPhysicsTests.cs",
+    "XSharp.Tests/LadderYadderNativeTests.cs",
     "XSharp.Tests/LayoutEntityTests.cs",
     "XSharp.Tests/LevelAudioTests.cs",
     "XSharp.Tests/LevelExporterGraphicsTests.cs",
@@ -1049,6 +1064,7 @@
     "XSharp.Tests/X1IcelessLadderTests.cs",
     "XSharp.Tests/X1IglooSpawnerControlTests.cs",
     "XSharp.Tests/X1JammingerControlTests.cs",
+    "XSharp.Tests/X1LadderYadderControlTests.cs",
     "XSharp.Tests/X1PauseMenuTests.cs",
     "XSharp.Tests/X1PlayerWaitNativeTests.cs",
     "XSharp.Tests/X1RayBitControlTests.cs",

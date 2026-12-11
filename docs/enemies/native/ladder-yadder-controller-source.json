@@ -1,0 +1,74 @@
+{
+  "schema": 1,
+  "game": "X1",
+  "actor": "LadderYadder",
+  "romSha1": "449A00631208FBCC8D58209E66D0D488674B7FB1",
+  "animation": {
+    "table": 11524012,
+    "entries": [
+      11524020,
+      11524034,
+      11524048,
+      11524062
+    ],
+    "segments": [
+      {
+        "address": 11524012,
+        "bytes": "0800160024003200040000040001040000048002F4FF0A00030A41040A42050AC205FDFF04400604400704400604C008F4FF0A42050A41040A00030A8003FDFF"
+      }
+    ]
+  },
+  "tables": [
+    {
+      "address": 8835439,
+      "bytes": "0000070C0A0F0E"
+    },
+    {
+      "address": 8843223,
+      "bytes": "01020404200402030204010102020204030004010406060804050A7F1001"
+    }
+  ],
+  "spans": [
+    {
+      "address": "87A9DF",
+      "length": 452,
+      "bytes": "A6 01 7C E4 A9 EA A9 0C AA 6A AB 22 7D 82 82 A9 03 85 27 A9 03 85 28 A9 02 85 26 A9 20 85 33 64 29 C2 20 A5 05 85 35 A9 6F D1 85 20 6B 22 6E 80 82 90 04 5C 87 83 82 AF 6C 83 7F 29 0F 05 34 85 11 A6 02 FC 4E AA A9 04 85 12 24 0F 70 1D A9 02 85 12 22 43 9B 84 F0 0F 10 09 22 AB A4 84 A9 04 85 01 6B A9 0E 14 11 22 03 9B 84 5C B4 80 82 56 AA A8 AA DB AA 35 AB A6 03 7C 5B AA 61 AA 80 AA 89 AA A9 02 85 03 A9 20 85 37 A9 30 85 34 C2 20 A5 35 85 05 A9 00 01 85 1C E2 20 A9 00 22 07 8F 84 C6 37 D0 04 A9 04 85 03 60 C6 33 D0 0F A9 20 85 33 A9 02 85 03 A9 20 85 37 4C 73 AB 20 80 AB 22 5D 82 82 22 EA 8E 84 60 A6 03 D0 08 E6 03 A9 01 22 07 8F 84 22 EA 8E 84 A5 0F 10 05 A9 04 4C 6E AB 29 0F AA C9 02 D0 04 A9 00 85 34 C2 21 BD 73 D1 29 FF 00 65 35 85 05 E2 20 60 A6 03 7C E0 AA E6 AA 04 AB 0D AB A9 02 85 03 A5 35 85 05 A5 36 85 06 A9 3C 85 38 A9 40 85 34 A9 20 85 37 A9 02 22 07 8F 84 C6 37 D0 04 A9 04 85 03 60 C6 38 D0 05 A9 06 4C 6E AB C6 33 D0 0F A9 20 85 33 A9 02 85 03 A9 20 85 37 4C 73 AB 20 80 AB 22 5D 82 82 22 EA 8E 84 60 A6 03 D0 08 E6 03 A9 03 22 07 8F 84 22 EA 8E 84 A5 0F 10 05 A9 00 4C 6E AB 29 0F AA D0 04 A9 70 85 34 C2 20 BD 73 D1 29 FF 00 49 FF FF 1A 65 35 85 05 E2 20 60 5C 87 83 82 85 02 64 03 60 C2 20 A5 1C 49 FF FF 1A 85 1C E2 20 60 A9 10 A6 1D 30 02 A9 F0 85 2A 22 A0 90 84 C9 12 F0 10 C2 20 A5 1C 49 FF FF 1A 85 1C E2 20 A9 20 85 33 60",
+      "sha256": "5B80BB493F096BD638E2944C959AE5498563EA9D82170C6DB2385C60D65D796E",
+      "meaning": "Initialization, four phases, ladder probes and death"
+    },
+    {
+      "address": "8490A0",
+      "length": 161,
+      "bytes": "20 A4 90 6B 0B DA 08 C2 30 7B AA A9 00 00 5B E2 20 80 07 0B DA 08 E2 20 C2 10 64 01 B5 29 10 02 C6 01 18 75 05 85 00 B5 06 65 01 85 01 64 03 B5 2A 10 02 C6 03 18 75 08 85 02 29 F0 85 0A B5 09 65 03 85 03 85 0B A5 00 29 0F 1A 85 0C A5 02 29 0F 1A 85 0E C2 20 20 6A 91 BF 00 20 7E A8 AD 92 0B 85 10 AD 94 0B 85 12 B7 10 29 FF 00 28 FA 2B 60 20 15 91 6B 08 0B C2 30 A9 00 00 5B 20 6A 91 A5 08 9F 00 20 7E 2B 28 60 20 2D 91 6B 08 0B C2 30 A9 00 00 5B 20 6A 91 BF 00 20 7E 1A 9F 00 20 7E",
+      "sha256": "183EF911F039E4083E7ED20C561E2B192A331AA4144305D3E6B1FF2960DD2689",
+      "meaning": "Signed point offsets and original map collision lookup prefix"
+    },
+    {
+      "address": "86D16F",
+      "length": 7,
+      "bytes": "00 00 07 0C 0A 0F 0E",
+      "sha256": "547BEE87394FB17F91F296EFA50E61BD7E6B4BF734F83BFE399F4A05B95BBEE5",
+      "meaning": "Combat center/half-extents and extension X offsets"
+    },
+    {
+      "address": "86EFD7",
+      "length": 30,
+      "bytes": "01 02 04 04 20 04 02 03 02 04 01 01 02 02 02 04 03 00 04 01 04 06 06 08 04 05 0A 7F 10 01",
+      "sha256": "FEBFFC196546713E6C6F289E6D2843802811331CC77B9001D862574742BC9BC1",
+      "meaning": "Weapon resistance row3"
+    },
+    {
+      "address": "84A4AB",
+      "length": 29,
+      "bytes": "08 A9 23 22 A2 88 80 C2 20 A5 05 8D 00 00 A5 08 8D 02 00 A9 08 05 8D 04 00 80 9D 08 E2",
+      "sha256": "05A630F9C4C6BC5604A0AE689B30892DED29482D29C364535859EEB58801A485",
+      "meaning": "Shared explosion helper entry queues23; no pickup helper in body"
+    }
+  ],
+  "auditStatus": "Four ladder/extension phases reviewed; no projectile, RNG draw or direct action sound. Shared death23.",
+  "placement": "Body does not read the packed placement byte; fixed cycle independent of player side.",
+  "limitations": [
+    "No new original-game movie/PPU comparison.",
+    "Native priority relative to background, task/contact ordering and native slot residue remain precision work."
+  ]
+}

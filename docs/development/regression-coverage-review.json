@@ -1392,6 +1392,80 @@
       "coverageReview": "mapped-partial",
       "assertionsReviewed": "ROM revision rejection, exact source regeneration and runtime byte-array generation",
       "notEstablished": "Original-game movie/PPU/acoustic parity, global task/contact and temporary weapon allocation/firing timing, regular enemy-slot occupancy and reused small-slot fractions"
+    },
+    {
+      "id": "x1-ladder-yadder-control",
+      "receipt": "docs/enemies/native/ladder-yadder-controller-validation.json",
+      "receiptSha256": "652724A8BF99C47E2870E32B769E59AC431803D0028F7CFD2E20308B92AC4D4C",
+      "testSource": "XSharp.Tests/X1LadderYadderControlTests.cs",
+      "testSourceSha256": "C91DA6F6A547B93C74BE1063BD07F8BA2B4C90DF97BE305F4CD59FF915B0F37E",
+      "methods": [
+        "NativeAnimationSidecarAndRuntimeTablesRegenerateFromThePinnedRom",
+        "NativeClimbWaitsThirtyTwoUpdatesThenMovesThirtyOneBeforeTurning",
+        "OnlyRawLadder12AllowsMotionTowardTheProbe",
+        "SubpixelCoordinatesSurviveClimbAndBothIntegerExtensionAssignments",
+        "NativeExtensionUsesAnimationFlagsForOffsetsAndCollisionAdmission",
+        "ReturnBranchCountsOnlyActiveMotionAndRetractsToItsOtherSide",
+        "AnimationProgramsGeometryAndDamageRowsRetainTheirNativeIdentity",
+        "NativeDrawWindowAndRetirementMarginsAreIndependent"
+      ],
+      "coverageReview": "mapped-partial",
+      "assertionsReviewed": "Pinned native tables/programs,32-update holds,31 moves, raw12 ladder reversal, fractions, dormant source branches and independent draw/retirement margins",
+      "notEstablished": "Original movie/PPU/acoustic parity; external activation of dormant branches; exact task/contact/priority/destruction, proximity admission and native slot residue"
+    },
+    {
+      "id": "x1-ladder-yadder-core",
+      "receipt": "docs/enemies/native/ladder-yadder-controller-validation.json",
+      "receiptSha256": "652724A8BF99C47E2870E32B769E59AC431803D0028F7CFD2E20308B92AC4D4C",
+      "testSource": "XSharp.Tests/LadderYadderNativeTests.cs",
+      "testSourceSha256": "9A82DA7026AB6ECFA0CB8D4323FDDFFE031CC0B8B08AD43BD8364E443A9F10B4",
+      "methods": [
+        "LadderYadderLeavesItsNativeHoldAndReversesAtMissingLadderTerrain"
+      ],
+      "coverageReview": "mapped-partial",
+      "assertionsReviewed": "Actual actor leaves its hold and reverses at missing ladder terrain instead of remaining generic idle",
+      "notEstablished": "Original movie/PPU/acoustic parity; external activation of dormant branches; exact task/contact/priority/destruction, proximity admission and native slot residue"
+    },
+    {
+      "id": "x1-ladder-yadder-art",
+      "receipt": "docs/enemies/native/ladder-yadder-controller-validation.json",
+      "receiptSha256": "652724A8BF99C47E2870E32B769E59AC431803D0028F7CFD2E20308B92AC4D4C",
+      "testSource": "EnemyExtractor.Tests/LadderYadderArtTests.cs",
+      "testSourceSha256": "51536DEB7B16A7FC6D2D22A7C1101DA638C7A681BA2C777AEA18BD0FF5A832AD",
+      "methods": [
+        "NineExistingAtlasFramesRegeneratePixelForPixelWithNativePaletteAndOrigins"
+      ],
+      "coverageReview": "mapped-partial",
+      "assertionsReviewed": "All nine atlas frames regenerate from ROM with exact RGBA pixels and frame geometry/origins",
+      "notEstablished": "Original movie/PPU/acoustic parity; external activation of dormant branches; exact task/contact/priority/destruction, proximity admission and native slot residue"
+    },
+    {
+      "id": "x1-ladder-yadder-production",
+      "receipt": "docs/enemies/native/ladder-yadder-controller-validation.json",
+      "receiptSha256": "652724A8BF99C47E2870E32B769E59AC431803D0028F7CFD2E20308B92AC4D4C",
+      "testSource": "XSharp.Render.Tests/LadderYadderProductionTests.cs",
+      "testSourceSha256": "D8CF97C06E34AC18ABEA6F72B9F81F273C066964A1BAA27434255A5481AF79BB",
+      "methods": [
+        "ImportedKuwangerLadderYadderClimbsTakesNativeDamageAndResumesItsState"
+      ],
+      "coverageReview": "mapped-partial",
+      "assertionsReviewed": "Imported Kuwanger host sees four native placements, native climb,120-update exact state/animation/velocity/RNG save-resume, three native buster hits, one explosion, no pickup and no late sound preparation",
+      "notEstablished": "Original movie/PPU/acoustic parity; external activation of dormant branches; exact task/contact/priority/destruction, proximity admission and native slot residue"
+    },
+    {
+      "id": "x1-ladder-yadder-source",
+      "receipt": "docs/enemies/native/ladder-yadder-controller-validation.json",
+      "receiptSha256": "652724A8BF99C47E2870E32B769E59AC431803D0028F7CFD2E20308B92AC4D4C",
+      "testSource": "tools/parity/test_x1_ladder_yadder_source.py",
+      "testSourceSha256": "CC5DCC8A49F2E400F533F6BC22BF9DD52F897106319AE7A363D66D6CDEF725EC",
+      "methods": [
+        "test_rejects_unsupported_rom",
+        "test_retained_programs_and_generated_runtime_are_consistent",
+        "test_exact_source_regenerates"
+      ],
+      "coverageReview": "mapped-partial",
+      "assertionsReviewed": "Unsupported ROM rejection and exact source, Shared tables and four-program sidecar regeneration",
+      "notEstablished": "Original movie/PPU/acoustic parity; external activation of dormant branches; exact task/contact/priority/destruction, proximity admission and native slot residue"
     }
   ],
   "hashing": "SHA256 of UTF-8 text without BOM and with normalized LF line endings"

@@ -80,7 +80,7 @@ entity factory; they are not additional original object-event IDs.
 | Gulpfer | `1D` | Source drift, suction/capture, swallowed struggle/shooting and own death/bubbles; [review](native/gulpfer-controller.md) |
 | Hotarion | `37` | Wave / Drop |
 | Iworm | `06` | Patrol / None |
-| LadderYadder | `3B` | Extend / Horizontal |
+| LadderYadder | `3B` | [Native ladder controller](native/ladder-yadder-controller.md), no projectile |
 | LiftCannon | `59` | Lift / Aimed |
 | MadPecker | `1E` | ROM-derived proximity, held Creeper, animation release and RNG |
 | MetalWing | `35` | ROM-derived live flight; activation/death pending |

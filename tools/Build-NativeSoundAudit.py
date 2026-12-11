@@ -128,6 +128,7 @@ def build(rom_root):
         "docs/enemies/native/ground-sine-faller-source.json",
         "docs/enemies/native/gulpfer-source.json",
         "docs/enemies/native/gulpfer-controller-source.json",
+        "docs/enemies/native/ladder-yadder-controller-source.json",
         "docs/enemies/native/sea-attacker-source.json",
     ):
         review = json.loads((REPO / source).read_text(encoding="utf-8-sig"))

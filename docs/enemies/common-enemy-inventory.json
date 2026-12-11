@@ -223,7 +223,8 @@
       "Actor": "XSharp.Enemies.X1.LadderYadder, XSharp.Enemies.X1",
       "EventId": 59,
       "Status": "functional approximation",
-      "Implementation": "optional content module"
+      "Implementation": "optional content module",
+      "ControllerReview": "native/ladder-yadder-controller.md"
     },
     {
       "Game": "X1",

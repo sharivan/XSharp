@@ -1,0 +1,143 @@
+{
+  "date": "2026-12-10",
+  "scope": "Source-derived X1 Ladder Yadder body, ladder probes and native programs",
+  "failingBefore": {
+    "test": "LadderYadderLeavesItsNativeHoldAndReversesAtMissingLadderTerrain",
+    "result": "Failed: expected100,101 after33 updates, generic idle stayed100,100.",
+    "trx": "%TEMP%/xsharp-ladder-before/before.trx"
+  },
+  "focused": {
+    "initialPassed": 114,
+    "latestPassed": 124,
+    "artPassed": 1,
+    "failed": 0,
+    "skipped": 0,
+    "trx": "%TEMP%/xsharp-ladder-focused3/focused.trx"
+  },
+  "source": {
+    "pythonChecksPassed": 3,
+    "atlas": "Fresh ROM composition and retained PNG decompression match all256x64 RGBA pixels and all9 frame rectangles/origins in an automated test."
+  },
+  "productionHost": {
+    "status": "passed",
+    "map": "Imported X1/07 Kuwanger",
+    "placements": 4,
+    "nativeFrames": 9,
+    "saveResumeFrames": 120,
+    "normalBusterHits": 3,
+    "explosionCues": 1,
+    "drops": 0,
+    "lateSoundPrecache": 0,
+    "muted": true,
+    "log": "%TEMP%/xsharp-ladder-host.log",
+    "weaponPath": "Native normal-buster identity receiver probe; this does not certify input-driven projectile timing or flight.",
+    "trx": "%TEMP%/xsharp-ladder-regressions-final/dotnet-XSharp.Render.Tests/regressions.trx"
+  },
+  "fullGate": {
+    "status": "passed",
+    "command": "tools/Test-Regressions.ps1 -NoRestore",
+    "output": "%TEMP%/xsharp-ladder-regressions-final",
+    "managedProjects": [
+      {
+        "project": "dotnet-AudioExtractor.Tests",
+        "passed": 60,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "project": "dotnet-EnemyExtractor.Tests",
+        "passed": 117,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "project": "dotnet-XSharp.Audio.Tests",
+        "passed": 120,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "project": "dotnet-XSharp.Console.Tests",
+        "passed": 53,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "project": "dotnet-XSharp.LevelEditing.Tests",
+        "passed": 58,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "project": "dotnet-XSharp.Physics.Tests",
+        "passed": 50,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "project": "dotnet-XSharp.Render.Tests",
+        "passed": 137,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "project": "dotnet-XSharp.Scripting.Tests",
+        "passed": 31,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "project": "dotnet-XSharp.Tests",
+        "passed": 7214,
+        "failed": 0,
+        "skipped": 0
+      }
+    ],
+    "managedPassed": 7840,
+    "pythonSuites": [
+      {
+        "suite": "coverage-inventory",
+        "passed": 4
+      },
+      {
+        "suite": "tools",
+        "passed": 56
+      },
+      {
+        "suite": "parity",
+        "passed": 94
+      },
+      {
+        "suite": "levels",
+        "passed": 28
+      },
+      {
+        "suite": "bizhawk-tools",
+        "passed": 33
+      }
+    ],
+    "pythonPassed": 215,
+    "failed": 0,
+    "skipped": 0,
+    "iceless": "Y/VX/VY/HP/RNG across418 inputs and X through318 retained; camera and later X remain outside the contract."
+  },
+  "limits": [
+    "No new original-game movie/PPU/acoustic comparison.",
+    "Dormant extension branches use controlled phase contexts, not a newly established native activation route.",
+    "Exact task/contact/priority/destruction ordering, admission and slot residue remain precision work."
+  ],
+  "hostBuilds": {
+    "architecture": "x64",
+    "configurations": [
+      "XSharp.LevelSandbox Debug",
+      "XSharp.LevelSandbox Release",
+      "XSharpDemo Release",
+      "XSharpLevelEditor Debug"
+    ],
+    "warnings": 0,
+    "errors": 0,
+    "normalOutputUpdated": true,
+    "editorSelfTest": "Passed198 catalog entries and editor workflows; no engine/audio/render devices initialized.",
+    "editorLog": "%TEMP%/xsharp-ladder-editor-final.log"
+  }
+}

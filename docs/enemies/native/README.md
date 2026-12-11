@@ -241,3 +241,10 @@ or player overlap explode; draw culling removes silently. Source firing paths
 have no direct action queue; common damage/explosion cues apply. Generic drops
 are disabled. Muzzle/death cosmetics and allocation-dependent debris RNG remain
 explicit deferred integration, distinct from functional control delivery.
+
+[Ladder Yadder](ladder-yadder-controller.md) uses source32-update holds,
+one-pixel ladder motion, raw12 probes, native group78 programs, row3 damage,
+separate draw/retirement windows and shared explosion23 without generic drops.
+Its source extension/return branches are retained; no automatic transition is
+invented where the normal source climb has none. Original task/contact/priority
+and whole-stage parity remain separate precision work.

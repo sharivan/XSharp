@@ -183,7 +183,7 @@ public partial class CommonEnemyIntegrationTests : IDisposable
             Assert.True(sea.ExtendedRise);
             Assert.Equal((ushort)0,sea.Subtype); // Source byte was translated at the import boundary.
         }
-        else if(enemy is XSharp.Enemies.X1.Gulpfer)Assert.Equal((ushort)0,enemy.Subtype); // The original body never reads the placement byte.
+        else if(enemy is XSharp.Enemies.X1.Gulpfer or XSharp.Enemies.X1.LadderYadder)Assert.Equal((ushort)0,enemy.Subtype); // The original body never reads the placement byte.
         else Assert.Equal((ushort) 0x40, enemy.Subtype);
         Assert.Equal(new Vector(120, 130), enemy.Origin);
         Assert.True(enemy.SpawnOnNear);

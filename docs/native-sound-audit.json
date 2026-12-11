@@ -1165,11 +1165,55 @@
     {
       "game": "X1",
       "actor": "LadderYadder",
-      "sourceSpans": [],
-      "queueCandidates": [],
-      "reviewStatus": "needs semantic/control-flow and runtime review",
+      "sourceSpans": [
+        {
+          "address": "87A9DF",
+          "length": 452,
+          "sha256": "5B80BB493F096BD638E2944C959AE5498563EA9D82170C6DB2385C60D65D796E",
+          "source": "docs/enemies/native/ladder-yadder-controller-source.json"
+        },
+        {
+          "address": "8490A0",
+          "length": 161,
+          "sha256": "183EF911F039E4083E7ED20C561E2B192A331AA4144305D3E6B1FF2960DD2689",
+          "source": "docs/enemies/native/ladder-yadder-controller-source.json"
+        },
+        {
+          "address": "86D16F",
+          "length": 7,
+          "sha256": "547BEE87394FB17F91F296EFA50E61BD7E6B4BF734F83BFE399F4A05B95BBEE5",
+          "source": "docs/enemies/native/ladder-yadder-controller-source.json"
+        },
+        {
+          "address": "86EFD7",
+          "length": 30,
+          "sha256": "FEBFFC196546713E6C6F289E6D2843802811331CC77B9001D862574742BC9BC1",
+          "source": "docs/enemies/native/ladder-yadder-controller-source.json"
+        },
+        {
+          "address": "84A4AB",
+          "length": 29,
+          "sha256": "05A630F9C4C6BC5604A0AE689B30892DED29482D29C364535859EEB58801A485",
+          "source": "docs/enemies/native/ladder-yadder-controller-source.json"
+        }
+      ],
+      "queueCandidates": [
+        {
+          "address": "84A4AE",
+          "target": "8088A2",
+          "catalogMappings": [
+            {
+              "command": 35,
+              "context": "Common",
+              "name": "Enemy Explosion"
+            }
+          ]
+        }
+      ],
+      "reviewStatus": "Four ladder/extension phases reviewed; no projectile, RNG draw or direct action sound. Shared death23.",
       "eventId": 59,
-      "art": "XSharp.Enemies.X1/Assets/Enemies/LadderYadder.json"
+      "art": "XSharp.Enemies.X1/Assets/Enemies/LadderYadder.json",
+      "semanticReview": "docs/enemies/native/ladder-yadder-controller-source.json"
     },
     {
       "game": "X1",
@@ -4094,7 +4138,7 @@
   ],
   "summary": {
     "entries": 120,
-    "entriesWithSourceSpans": 66,
-    "queueCandidateReferences": 73
+    "entriesWithSourceSpans": 67,
+    "queueCandidateReferences": 74
   }
 }
