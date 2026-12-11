@@ -79,6 +79,16 @@ The contract preserves Y/VX/VY/HP/RNG across all 418 input results and X through
 slot-residue carry from 319 remain open; the gate does not bless those gaps.
 The aligned frame zero is excluded from parity percentages.
 
+When `Penguin Stage (begin).bk2` is available in the same movie directory, the
+runner also checks its explicitly bounded production suffix159..991, after
+one-time alignment at158. It protects motion through270, stored velocity
+through397, camera through380, RNG through215 and HP through412. Standing,
+walking preparation and walking transitions through270 are included. The
+pre-spawn/teleport opening is unsupported by this gameplay adapter and must be
+rejected; later terrain/scene discrepancies remain open. See
+`docs/parity/penguin-stage-begin/README.md`; these prefixes are not a certificate
+for the entire movie or actor scene.
+
 ## Historical coverage audit
 
 Run `python tools/validation/build_regression_inventory.py` to regenerate

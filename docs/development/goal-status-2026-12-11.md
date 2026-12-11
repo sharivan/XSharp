@@ -4,7 +4,7 @@ Baseline inspected: local master `bb4ab207`. This is a status audit, not a claim
 that every historical request has complete original-game parity. Implemented
 means working infrastructure or a functional controller with the stated tests;
 partial means the full requested scope still has missing behavior or evidence.
-The current animation milestone is complete. The user's next priority is the Penguin begin movie comparison; the full goal remains active.
+The animation milestone and requested Penguin begin comparison are complete with the precision limits below; the full goal remains active.
 
 ## Baseline evidence
 
@@ -154,15 +154,17 @@ across41 maps. This is a raw source inventory, with semantic review explicitly
 pending; it does not complete extra Trigger outputs/scripts. The tool/data/docs
 are committed locally as `c2eb66c1`.
 
-The user's next requested priority after this stage is the991-input movie
-`Penguin Stage (begin).bk2`: X1 USA Rev1, original BSNESv115+ starting state.
-The supplied state's core/revision must be preserved in its replay reference.
-The rest of the full main goal remains active.
+The requested991-input `Penguin Stage (begin).bk2` comparison was performed next using the exact X1 USA Rev1 ROM and recorded BSNESv115+ core. Its complete native trace is retained. The bounded gameplay comparison found the first Y difference at271, RNG at216, camera at381, stored velocity at398 and HP at413. The127 held pre-spawn updates and teleport require a separate initial-state adapter. After one-time alignment at158,112 of833 input results have exact position and velocity; this is not a whole-movie fidelity percentage. See [Penguin begin results](../parity/penguin-stage-begin/README.md).
+
+The comparator rejects unsupported pre-spawn state and supports explicitly declared suffix ranges. Eight audit tests and three retained-contract tests are included in the122-case passing parity suite. Actual production replay repeated identically across834 states, the confirmed prefixes are now in the shared runner, and bounded Iceless invariants still pass. No gameplay physics was modified by this diagnostic. The rest of the full main goal remains active.
+
+After this diagnostic, the inventory has94 receipts and514 managed test files:
+37 partially mapped receipts,54 pending and3 stale. The historical gaps remain.
 
 ## Remaining work and historical boundaries
 
-The main goal remains active. After finishing this stage, the requested Penguin
-begin movie comparison takes priority. The direct tile-pixel/stage-effect census,
+The main goal remains active. The requested Penguin begin comparison has identified
+additional calibration work. The direct tile-pixel/stage-effect census,
 native world/freeze/transfer-policy integration and the other incomplete rows
 above remain open. These deliveries do not complete all native
 triggers, enemies, bosses, weapons, animation effects or original-movie parity.

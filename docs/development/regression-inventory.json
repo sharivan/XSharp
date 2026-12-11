@@ -3,7 +3,7 @@
   "hashing": "SHA256 of UTF-8 text without BOM and with normalized LF line endings",
   "scope": "Discovery of named historical validation receipts and managed test files; not a completeness claim or semantic coverage proof",
   "command": "pwsh -NoProfile -File tools/Test-Regressions.ps1 -NoRestore",
-  "historicalReceiptCount": 93,
+  "historicalReceiptCount": 94,
   "managedTestProjectCount": 9,
   "managedTestFileCount": 514,
   "records": [
@@ -580,6 +580,16 @@
       "sha256": "C9FF0A6C4714E17B77CA3F99E8FEA28EC7369805FC2D869501A09F19EFE16BB6",
       "coverageReview": "pending",
       "automatedCases": []
+    },
+    {
+      "artifact": "docs/parity/penguin-stage-begin/validation.json",
+      "sha256": "FB58246EB420F40081DD002D04C3FD1F3AA498550EA94FAA5C0AC4F2E5210A70",
+      "coverageReview": "mapped-partial",
+      "automatedCases": [
+        "penguin-begin-production",
+        "penguin-begin-prefix-contract",
+        "movie-motion-explicit-clips"
+      ]
     },
     {
       "artifact": "docs/parity/weapon-gameplay-regressions/validation.json",

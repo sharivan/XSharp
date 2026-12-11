@@ -1,0 +1,127 @@
+{
+  "date": "2026-12-11",
+  "scope": "Original Penguin begin capture and explicitly bounded strict-X1 production motion comparison; no full-scene parity certificate or gameplay repair",
+  "original": {
+    "movie": "Penguin Stage (begin).bk2",
+    "inputFrames": 991,
+    "capturedStates": 992,
+    "core": "BSNESv115+",
+    "bizhawk": "2.11",
+    "romSha1": "C65216760BA99178100A10D98457CF11496C2097",
+    "metadata": "native/metadata.json",
+    "lagFrames": 0,
+    "preInitializationHeldPlayerUpdates": 127,
+    "teleportStartFrame": 128,
+    "postTeleportIdleFrame": 158,
+    "readOnlyCapture": true,
+    "privateDesktop": true,
+    "muted": true,
+    "userConfigAndMoviePreserved": true
+  },
+  "comparison": {
+    "referenceAlignedFrame": 158,
+    "inputRange": [
+      159,
+      991
+    ],
+    "inputResults": 833,
+    "fullMovie": false,
+    "perFrameCorrections": false,
+    "sourceCadenceAssistance": false,
+    "profiles": [
+      "x1-strict",
+      "x1-strict",
+      "x1-strict"
+    ],
+    "originalSlots": true,
+    "godMode": false,
+    "noClip": false,
+    "runtimeRomAccess": false,
+    "backend": "dx9",
+    "mapSourceSha1": "449A00631208FBCC8D58209E66D0D488674B7FB1",
+    "report": "engine/report.json",
+    "audit": "motion-audit.json",
+    "firstPositionDifference": 271,
+    "firstVelocityDifference": 398,
+    "firstCameraDifference": 381,
+    "firstRngDifference": 216,
+    "firstHpDifference": 413,
+    "exactPositionResults": 112,
+    "exactVelocityResults": 448,
+    "exactJointResults": 112,
+    "exactCameraResults": 222,
+    "exactRngResults": 127,
+    "firstPositionDifferencePixels": {
+      "x": 0,
+      "y": -1
+    }
+  },
+  "regressions": {
+    "parityPythonPassed": 122,
+    "parityPythonSkipped": 0,
+    "parityPythonFailed": 0,
+    "log": "%TEMP%/xsharp-penguin-begin-parity-tests-final.log",
+    "newClipAuditCasesFailedBeforeImplementation": 2,
+    "beforeLog": "%TEMP%/xsharp-penguin-begin-clip-audit-before.log",
+    "productionReplayPassed": true,
+    "productionLog": "%TEMP%/xsharp-penguin-begin-production-guard.log",
+    "repeatedComparisonCsvIdentical": true,
+    "comparedRepeatedStates": 834,
+    "prefixContract": {
+      "motion": [
+        159,
+        270
+      ],
+      "standingWalkingCategories": [
+        158,
+        270
+      ],
+      "storedVelocity": [
+        158,
+        397
+      ],
+      "camera": [
+        158,
+        380
+      ],
+      "rng": [
+        158,
+        215
+      ],
+      "hp": [
+        158,
+        412
+      ]
+    },
+    "unsupportedStartupRejectionPassed": true,
+    "existingIcelessProductionContractPassed": true,
+    "icelessLog": "%TEMP%/xsharp-penguin-begin-iceless-guard.log",
+    "runnerPowerShellSyntaxPassed": true
+  },
+  "precedingMilestoneGate": {
+    "commit": "d3010c0b",
+    "managedPassed": 8014,
+    "pythonPassed": 240,
+    "failed": 0,
+    "skipped": 0,
+    "scope": "Complete native-level-animation milestone gate before this diagnostic tool extension; not a claim that the full gate was rerun after it."
+  },
+  "limitations": [
+    "The opening127 held updates and teleport are captured natively but not translated by the gameplay adapter.",
+    "The actual imported map uses the supported USA revision; the movie uses USA Rev1. Collision-data equivalence has not been established here.",
+    "Native actor/event/animation state is not imported; normal engine checkpoint warmup remains. RNG and later enemy interactions are conditional.",
+    "The first terrain/contact discrepancy at271 is measured, not fixed.",
+    "Full native sprite/PPU/audio/scene parity is not certified; images have different host output sizes."
+  ],
+  "artifacts": {
+    "engine/comparison.csv": "3690D69DBD3311D8B0330702F157B746BE540858C22EEB8F1131B662684255E6",
+    "engine/frame-300.png": "6EF286246A8112F42866AEB82E83F2557561245397A9ED39FB60FB69802750C3",
+    "engine/report.json": "D77ADAF4D99B797846C7A16C2AFA4333539B00353CBD7F9C193F3AE1372CC3A2",
+    "motion-audit.json": "599DCE8BADA128B8CC514BA0829D097220A410D901B96FB6BF0B254A90CDC19E",
+    "native/frame-300.png": "D1D658C452D5CDE805EA606C5DBFAB1AF29DC2280008FF2A6B400168B365B00A",
+    "native/frames.csv": "FA1EFEB36D06B3E85FECD6D519B901081AD3BFCD4FBCDFB4C1E10A79CC971B81",
+    "native/metadata.json": "5DC0E3C3CBC6C4D62E19C9E9A1581AD803C44BDA53A33B82CECA7295EF340D8F",
+    "native/scene.bin.gz": "2B44F2C583FAF2466BA663C141504D3EB0EF73F0A6BD189846DCCC7C7A10D7C2",
+    "README.md": "0C1C6D359557572688EE34EBD0E4AF81A8EB93A6B9A1D2AEF8D79339E624B2C1"
+  }
+}

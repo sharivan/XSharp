@@ -108,6 +108,14 @@ try {
         $results.Add([pscustomobject]@{ name = 'iceless-production'; skipped = $true; reason = "External movie not found: $iceless" })
         Write-Warning 'Production Iceless replay skipped: the external movie is unavailable. Native headless clips still run; this does not establish device replay coverage.'
     }
+    $penguinBegin = Join-Path $movies 'Penguin Stage (begin).bk2'
+    if (Test-Path -LiteralPath $penguinBegin -PathType Leaf) {
+        Invoke-RegressionPhase 'penguin-begin-production' 'python' @('tools/parity/run_x1_penguin_begin_replay.py', '--movie', $penguinBegin, '--output', (Join-Path $output 'penguin-begin'))
+    }
+    else {
+        $results.Add([pscustomobject]@{ name = 'penguin-begin-production'; skipped = $true; reason = "External movie not found: $penguinBegin" })
+        Write-Warning 'Production Penguin begin prefix skipped: the external movie is unavailable. Its retained fixture checks do not replace a new engine replay.'
+    }
 }
 finally {
     foreach ($key in $saved.Keys) { [Environment]::SetEnvironmentVariable($key, $saved[$key], 'Process') }

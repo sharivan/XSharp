@@ -74,6 +74,34 @@ class MotionAuditTests(unittest.TestCase):
         self.write()
         with self.assertRaisesRegex(ValueError,"velocity audit"):audit(self.source,self.comparison)
 
+    def test_bounded_suffix_requires_explicit_opt_in_and_preserves_original_frame_numbers(self):
+        self.rows = self.rows[1:]
+        self.report.update(firstComparedFrame=1,comparedInputFrames=1,exactFrames=2)
+        self.write()
+        with self.assertRaisesRegex(ValueError,"explicit clip"):
+            audit(self.source,self.comparison)
+        result = audit(self.source,self.comparison,allow_clip=True)
+        self.assertEqual(1,result['first_compared_frame'])
+        self.assertEqual(1,result['input_results'])
+        self.assertEqual(2,result['original_input_results'])
+        self.assertFalse(result['complete_movie'])
+        self.report['completeMovie']=True;self.write()
+        with self.assertRaisesRegex(ValueError,'cannot claim'):
+            audit(self.source,self.comparison,allow_clip=True)
+        self.report['completeMovie']=False
+        self.rows[1]['x_residue']=1
+        self.report.update(firstPositionDifference=2,firstDifference=2,exactFrames=1)
+        self.write()
+        self.assertEqual(2,audit(self.source,self.comparison,allow_clip=True)['metrics']['joint']['first_difference'])
+
+    def test_clip_cannot_hide_a_missing_source_or_result_frame(self):
+        self.rows = self.rows[1:]
+        self.report.update(firstComparedFrame=1,comparedInputFrames=1,exactFrames=2)
+        self.rows[1]['frame']=3
+        self.write()
+        with self.assertRaisesRegex(ValueError,'Nonconsecutive'):
+            audit(self.source,self.comparison,allow_clip=True)
+
 
 if __name__ == "__main__":
     unittest.main()

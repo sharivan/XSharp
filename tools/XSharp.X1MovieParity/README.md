@@ -25,6 +25,21 @@ state/position/velocity/health, camera and RNG. Native coordinates/velocities us
 additional fractional byte. The aligned frame zero is verified and excluded
 from percentages. Nothing is corrected from the reference after initialization.
 
+Pre-spawn states with an uninitialized player slot are rejected even when their
+state byte is zero. `Penguin Stage (begin).bk2` contains127 held pre-spawn updates
+and the subsequent teleport; those are not an idle-player physics clip. For a
+separately declared gameplay suffix, pass `--start-frame=158`. The tool uses that
+original frame for its single initial alignment, consumes the unchanged input
+suffix159..991 and keeps original frame numbers. Run the independent auditor
+with `--allow-clip`; its default still rejects partial comparisons. Reports mark
+`completeMovie=false` and exclude only the aligned initial state from their
+833-input denominator. This does not certify the skipped opening sequence.
+
+`tools/parity/run_x1_penguin_begin_replay.py` protects only the established
+prefixes recorded in `docs/parity/penguin-stage-begin/README.md`. It also checks
+that the unsupported full startup is rejected. Later differences remain visible
+in the retained comparison; the regression does not bless those differences.
+
 This does **not** translate a complete SNES state: actor pools, pending events,
 native animation clocks and every controller's saved locals are not imported.
 The level has normal checkpoint warmup history. Reports therefore keep

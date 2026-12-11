@@ -2070,6 +2070,49 @@
       "coverageReview": "mapped-partial",
       "assertionsReviewed": "Three-game revision-pinned raw dispatcher directories, shared roots, source spans and41-map placement census; semantics intentionally unreviewed",
       "notEstablished": "Complete stage07 overlay/raster/audio/world gates, graphics queue and original full movie/PPU/RNG parity; raw event roots do not complete extra-trigger semantics."
+    },
+    {
+      "id": "penguin-begin-production",
+      "receipt": "docs/parity/penguin-stage-begin/validation.json",
+      "receiptSha256": "FB58246EB420F40081DD002D04C3FD1F3AA498550EA94FAA5C0AC4F2E5210A70",
+      "testSource": "tools/parity/run_x1_penguin_begin_replay.py",
+      "testSourceSha256": "3D860E4667451675F69C80DD9B526B6F69D16A8E5DAFD6D572BCDBADE819F3DB",
+      "methods": [
+        "verify_contract",
+        "main"
+      ],
+      "coverageReview": "mapped-partial",
+      "assertionsReviewed": "Actual repeated strict-X1 DX9 input suffix with retained native reference; bounded motion/velocity/camera/RNG/HP and standing/walking transitions; explicit rejection of uninitialized full startup; independent audit",
+      "notEstablished": "Startup/teleport translation, matching-revision collision geometry, complete actor/event import, later terrain/enemy/RNG/camera behavior and full native animation/PPU/audio parity remain open."
+    },
+    {
+      "id": "penguin-begin-prefix-contract",
+      "receipt": "docs/parity/penguin-stage-begin/validation.json",
+      "receiptSha256": "FB58246EB420F40081DD002D04C3FD1F3AA498550EA94FAA5C0AC4F2E5210A70",
+      "testSource": "tools/parity/test_x1_penguin_begin_replay.py",
+      "testSourceSha256": "0112B7F87987E80A33B4E7943F76C3E0C695999B0DDE8E6980E943FA7D1955C8",
+      "methods": [
+        "test_retained_production_prefix_keeps_its_bounds_and_excludes_the_later_discrepancy",
+        "test_regressed_subpixel_position_or_walking_state_is_not_hidden_by_later_frames",
+        "test_velocity_or_source_assistance_cannot_be_mislabeled_as_the_validated_contract"
+      ],
+      "coverageReview": "mapped-partial",
+      "assertionsReviewed": "Retained actual production prefix accepts its bounded contract and rejects mutated subpixel/state/velocity/source-assistance claims; later mismatch remains explicit",
+      "notEstablished": "Startup/teleport translation, matching-revision collision geometry, complete actor/event import, later terrain/enemy/RNG/camera behavior and full native animation/PPU/audio parity remain open."
+    },
+    {
+      "id": "movie-motion-explicit-clips",
+      "receipt": "docs/parity/penguin-stage-begin/validation.json",
+      "receiptSha256": "FB58246EB420F40081DD002D04C3FD1F3AA498550EA94FAA5C0AC4F2E5210A70",
+      "testSource": "tools/parity/test_audit_movie_motion.py",
+      "testSourceSha256": "DB8D7DFE7AF86EB37E6CD02662D4F57BFCEF89B3EC023ED74D3076F06B951BF0",
+      "methods": [
+        "test_bounded_suffix_requires_explicit_opt_in_and_preserves_original_frame_numbers",
+        "test_clip_cannot_hide_a_missing_source_or_result_frame"
+      ],
+      "coverageReview": "mapped-partial",
+      "assertionsReviewed": "Explicit opt-in for suffixes, preserved source frame numbers/denominators, complete reference continuity, low-byte differences and rejection of a false complete-movie claim; six earlier audit tests remain passing",
+      "notEstablished": "Startup/teleport translation, matching-revision collision geometry, complete actor/event import, later terrain/enemy/RNG/camera behavior and full native animation/PPU/audio parity remain open."
     }
   ],
   "hashing": "SHA256 of UTF-8 text without BOM and with normalized LF line endings"
