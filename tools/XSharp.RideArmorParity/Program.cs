@@ -115,6 +115,8 @@ internal static class Program
     private static int SP(FixedSingle n) => n.RawValue >> 8;
     private sealed class ReplayEngine : DX9Engine
     {
+        protected override XSharp.Engine.Sound.SoundChannel CreateSoundChannel(float volume = 1)
+            => new XSharp.Engine.Sound.NAudioSoundChannel(volume) { Muted = true };
         public Keys Input { get; set; }
         protected override Keys ReadFrameInput(out bool nextFrame) { nextFrame = true; return Input; }
     }

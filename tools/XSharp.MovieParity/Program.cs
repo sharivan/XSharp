@@ -15,6 +15,8 @@ using Keys = XSharp.Engine.Keys;
 
 public sealed class MovieParityEngine : DX9Engine
 {
+    protected override XSharp.Engine.Sound.SoundChannel CreateSoundChannel(float volume = 1)
+        => new XSharp.Engine.Sound.NAudioSoundChannel(volume) { Muted = true };
     public static string SourceRom { get; set; } = "";
     public static ushort SourceStage { get; set; }
     public static ushort SourceCheckpoint { get; set; }

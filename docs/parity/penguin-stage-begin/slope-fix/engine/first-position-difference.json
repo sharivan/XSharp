@@ -1,0 +1,75 @@
+{
+  "frame": 381,
+  "origin": {
+    "x": 449.71875,
+    "y": 1141.71875
+  },
+  "requested": {
+    "x": 450.71875,
+    "y": 1141.71875
+  },
+  "worldLeft": false,
+  "worldRight": false,
+  "spriteLeft": false,
+  "spriteRight": true,
+  "solids": [
+    {
+      "type": "XSharp.Engine.Entities.Enemies.AxeMax.AxeMaxTrunkBase",
+      "Index": 8,
+      "origin": {
+        "x": 469,
+        "y": 1160
+      },
+      "velocity": {
+        "x": 0,
+        "y": 0
+      },
+      "material": "SOLID",
+      "hitbox": {
+        "left": 456,
+        "top": 1149,
+        "right": 482,
+        "bottom": 1166
+      }
+    },
+    {
+      "type": "XSharp.Engine.Entities.Enemies.AxeMax.AxeMaxTrunk",
+      "Index": 157,
+      "origin": {
+        "x": 469,
+        "y": 1144
+      },
+      "velocity": {
+        "x": 0,
+        "y": 0
+      },
+      "material": "SOLID",
+      "hitbox": {
+        "left": 456,
+        "top": 1133,
+        "right": 482,
+        "bottom": 1149
+      }
+    },
+    {
+      "type": "XSharp.Engine.Entities.Enemies.AxeMax.AxeMaxTrunk",
+      "Index": 150,
+      "origin": {
+        "x": 469,
+        "y": 1128
+      },
+      "velocity": {
+        "x": 0,
+        "y": 0
+      },
+      "material": "SOLID",
+      "hitbox": {
+        "left": 456,
+        "top": 1117,
+        "right": 482,
+        "bottom": 1133
+      }
+    }
+  ],
+  "scope": "Optional read-only engine-side diagnostic at the first divergent position; not an import or comparison of native actors."
+}

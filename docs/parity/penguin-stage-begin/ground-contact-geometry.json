@@ -1,0 +1,39 @@
+{
+  "roms": [
+    "449A00631208FBCC8D58209E66D0D488674B7FB1",
+    "C65216760BA99178100A10D98457CF11496C2097"
+  ],
+  "scope": "Actual stage08 direct exports: identical collision-bearing graphs, checkpoints and raw events; not an entity-controller revision equivalence claim",
+  "identicalEntries": [
+    {
+      "entry": "layouts/layouts.json",
+      "bytes": 4266,
+      "sha256": "D94AB2E90266532C0B2041ACF3C869F8AF51E5EC9EF0DAF62C99C9FA3BA6110C"
+    },
+    {
+      "entry": "scenes/scenes.json",
+      "bytes": 337620,
+      "sha256": "CFA24D8AE14F18A48471F88AC37964D223FFA4EE21E3CE8E4FD9670EE6436195"
+    },
+    {
+      "entry": "blocks/blocks.json",
+      "bytes": 3098841,
+      "sha256": "D8B628167EF5A109E86C57BEBCB61DC188CBB61B621BBE34B06E4D859A1399DA"
+    },
+    {
+      "entry": "tilemaps/ForegroundTilemap.json",
+      "bytes": 834345,
+      "sha256": "8EC913DAFD23F5C4B64FD1EDA471826D2A7524F808C113F3F9DE98998E81B112"
+    },
+    {
+      "entry": "checkpoints/checkpoints.json",
+      "bytes": 1222,
+      "sha256": "B94667B40DDCDB0C9820F0E5404A4F9FCDD208B3F88F6D18FC824FB10FD2CCF0"
+    },
+    {
+      "entry": "events/native.json",
+      "bytes": 7295,
+      "sha256": "E69EB6F7EEB76516C7C90DF665B7CEFEAF723BC5D1F82EA1284814AB77E391EC"
+    }
+  ]
+}

@@ -2076,13 +2076,13 @@
       "receipt": "docs/parity/penguin-stage-begin/validation.json",
       "receiptSha256": "A3CCC35D3DA7BB8C08296DA0E12A73B5BFD72A724F63CB87C01B58657FAD9E1A",
       "testSource": "tools/parity/run_x1_penguin_begin_replay.py",
-      "testSourceSha256": "3D860E4667451675F69C80DD9B526B6F69D16A8E5DAFD6D572BCDBADE819F3DB",
+      "testSourceSha256": "69E2DFE7BD6ED7A0377A373D40EAF6BF8912E91593925391324A2D94F8B0E233",
       "methods": [
         "verify_contract",
         "main"
       ],
       "coverageReview": "mapped-partial",
-      "assertionsReviewed": "Actual repeated strict-X1 DX9 input suffix with retained native reference; bounded motion/velocity/camera/RNG/HP and standing/walking transitions; explicit rejection of uninitialized full startup; independent audit",
+      "assertionsReviewed": "Actual repeated strict-X1 DX9 input suffix with retained native reference; bounded motion/velocity/camera/RNG/HP and standing/walking transitions; explicit rejection of uninitialized full startup; independent audit; motion guard extended to380 for current production; retained historical baseline uses its explicit270 bound",
       "notEstablished": "Startup/teleport translation, matching-revision collision geometry, complete actor/event import, later terrain/enemy/RNG/camera behavior and full native animation/PPU/audio parity remain open."
     },
     {
@@ -2090,7 +2090,7 @@
       "receipt": "docs/parity/penguin-stage-begin/validation.json",
       "receiptSha256": "A3CCC35D3DA7BB8C08296DA0E12A73B5BFD72A724F63CB87C01B58657FAD9E1A",
       "testSource": "tools/parity/test_x1_penguin_begin_replay.py",
-      "testSourceSha256": "347EAE80E87E410873B7227E15C3A94BDFC1BCDBAEB041D526C2073FD7E8916E",
+      "testSourceSha256": "0F4F08E671D920738A5F3A5B8253CC12FBE2B0B67A22F4B90A66700156663337",
       "methods": [
         "test_retained_production_prefix_keeps_its_bounds_and_excludes_the_later_discrepancy",
         "test_regressed_subpixel_position_or_walking_state_is_not_hidden_by_later_frames",
@@ -2098,7 +2098,7 @@
         "test_retained_source_and_reports_preserve_their_pinned_bytes"
       ],
       "coverageReview": "mapped-partial",
-      "assertionsReviewed": "Retained actual production prefix accepts its bounded contract and rejects mutated subpixel/state/velocity/source-assistance claims; later mismatch remains explicit; exact archived artifact hashes and decompressed992-state WRAM identity",
+      "assertionsReviewed": "Retained actual production prefix accepts its bounded contract and rejects mutated subpixel/state/velocity/source-assistance claims; later mismatch remains explicit; exact archived artifact hashes and decompressed992-state WRAM identity; motion guard extended to380 for current production; retained historical baseline uses its explicit270 bound",
       "notEstablished": "Startup/teleport translation, matching-revision collision geometry, complete actor/event import, later terrain/enemy/RNG/camera behavior and full native animation/PPU/audio parity remain open."
     },
     {
@@ -2114,6 +2114,122 @@
       "coverageReview": "mapped-partial",
       "assertionsReviewed": "Explicit opt-in for suffixes, preserved source frame numbers/denominators, complete reference continuity, low-byte differences and rejection of a false complete-movie claim; six earlier audit tests remain passing",
       "notEstablished": "Startup/teleport translation, matching-revision collision geometry, complete actor/event import, later terrain/enemy/RNG/camera behavior and full native animation/PPU/audio parity remain open."
+    },
+    {
+      "id": "penguin-ground-contact",
+      "receipt": "docs/parity/penguin-stage-begin/ground-contact-validation.json",
+      "receiptSha256": "10EFA8480274D38E34748264814B52373C49936F4259A59F3DA2A4D521DF6446",
+      "testSource": "XSharp.Tests/X1PenguinGroundContactTests.cs",
+      "testSourceSha256": "EE2694418DD2DB33BE1E19C2DE999E162CD863C9ADF6597DA5E2E2848A2F9A3D",
+      "methods": [
+        "DefaultGroundContactMatchesThePenguinWalkingClipWithoutActorsOrRenderers",
+        "StrictX1SlopeSideHandlersDoNotBlockRisingMotion"
+      ],
+      "coverageReview": "mapped-partial",
+      "assertionsReviewed": "Real player/world clip260..294 under six default profiles; delayed input release stays profile-specific; source-backed twelve-material two-direction rising side cases",
+      "notEstablished": "Whole-movie startup, actor pool/event import, Axe Max contact/regeneration, earlier RNG and later position/HP differences; not complete X1/X2/X3 collision/animation/PPU parity."
+    },
+    {
+      "id": "native-slope-heights",
+      "receipt": "docs/parity/penguin-stage-begin/ground-contact-validation.json",
+      "receiptSha256": "10EFA8480274D38E34748264814B52373C49936F4259A59F3DA2A4D521DF6446",
+      "testSource": "XSharp.Tests/SnesSlopeSurfaceTests.cs",
+      "testSourceSha256": "82BA083AEA7003706ABBEE2BB33397365FB1C4CB586E12673C0B781769B7AF9A",
+      "methods": [
+        "SurfaceSamplesKeepTheNativeOneBasedRoundingAndInclusiveRightPixel",
+        "MaterialAttributesDoNotChangeGeometryAndOrdinaryBlocksHaveNoSlopeHeight",
+        "CenterFootSlopeContactIsTheDefaultForCommonAndGameProfiles"
+      ],
+      "coverageReview": "mapped-partial",
+      "assertionsReviewed": "Native one-based shape samples, final pixel16, material attribute geometry, bounds and shared default inheritance",
+      "notEstablished": "Whole-movie startup, actor pool/event import, Axe Max contact/regeneration, earlier RNG and later position/HP differences; not complete X1/X2/X3 collision/animation/PPU parity."
+    },
+    {
+      "id": "x1-slope-research-api",
+      "receipt": "docs/parity/penguin-stage-begin/ground-contact-validation.json",
+      "receiptSha256": "10EFA8480274D38E34748264814B52373C49936F4259A59F3DA2A4D521DF6446",
+      "testSource": "XSharp.Tests/Mmx1SlopeResearchTests.cs",
+      "testSourceSha256": "358ABBEB01F96F975831210D2E42E40BE0A0FE7145218259FC964400DEDFA2DA",
+      "methods": [
+        "BothReviewedUsaRevisionsExposeTheSameSlopeSymbolsWithoutADevice"
+      ],
+      "coverageReview": "mapped-partial",
+      "assertionsReviewed": "Eleven embedded source symbols for both USA revisions; unsupported revisions rejected without a device",
+      "notEstablished": "Whole-movie startup, actor pool/event import, Axe Max contact/regeneration, earlier RNG and later position/HP differences; not complete X1/X2/X3 collision/animation/PPU parity."
+    },
+    {
+      "id": "x1-slope-source",
+      "receipt": "docs/parity/penguin-stage-begin/ground-contact-validation.json",
+      "receiptSha256": "10EFA8480274D38E34748264814B52373C49936F4259A59F3DA2A4D521DF6446",
+      "testSource": "tools/parity/test_x1_slope_contact.py",
+      "testSourceSha256": "5E6CCF805C23BD2EC76CB725F1AFC9AD5B66562BC0592FAFC2967472D864F7E8",
+      "methods": [
+        "test_unreviewed_source_is_rejected",
+        "test_retained_one_based_sampler_and_separate_slope_entries_have_pinned_bytes",
+        "test_supported_source_regenerates_every_retained_byte",
+        "test_native_walking_fixture_regenerates_from_the_original_trace_and_imported_cells"
+      ],
+      "coverageReview": "mapped-partial",
+      "assertionsReviewed": "Source revision rejection, pinned sampler/side/floor bytes and supported-ROM regeneration; walking fixture regenerated from retained trace/collision",
+      "notEstablished": "Whole-movie startup, actor pool/event import, Axe Max contact/regeneration, earlier RNG and later position/HP differences; not complete X1/X2/X3 collision/animation/PPU parity."
+    },
+    {
+      "id": "x1-slope-research-sync",
+      "receipt": "docs/parity/penguin-stage-begin/ground-contact-validation.json",
+      "receiptSha256": "10EFA8480274D38E34748264814B52373C49936F4259A59F3DA2A4D521DF6446",
+      "testSource": "tools/parity/test_sync_x1_slope_research.py",
+      "testSourceSha256": "03268011FBCA42E4C76C634A0FD890F336E013BFF1DA3FC23042B774574251A0",
+      "methods": [
+        "test_unrecognized_destination_is_rejected_before_writing",
+        "test_check_reports_missing_metadata_without_publishing_it",
+        "test_apply_copies_only_the_catalog_and_check_rejects_a_changed_copy"
+      ],
+      "coverageReview": "mapped-partial",
+      "assertionsReviewed": "Safe single-catalog synchronization: invalid destination, dry check and changed catalog detected",
+      "notEstablished": "Whole-movie startup, actor pool/event import, Axe Max contact/regeneration, earlier RNG and later position/HP differences; not complete X1/X2/X3 collision/animation/PPU parity."
+    },
+    {
+      "id": "penguin-slope-production",
+      "receipt": "docs/parity/penguin-stage-begin/ground-contact-validation.json",
+      "receiptSha256": "10EFA8480274D38E34748264814B52373C49936F4259A59F3DA2A4D521DF6446",
+      "testSource": "tools/parity/run_x1_penguin_begin_replay.py",
+      "testSourceSha256": "69E2DFE7BD6ED7A0377A373D40EAF6BF8912E91593925391324A2D94F8B0E233",
+      "methods": [
+        "verify_contract",
+        "main"
+      ],
+      "coverageReview": "mapped-partial",
+      "assertionsReviewed": "Actual production suffix motion159..380, velocity397, camera380, RNG215, HP412 and reviewed walking states270; pre-spawn rejection",
+      "notEstablished": "Whole-movie startup, actor pool/event import, Axe Max contact/regeneration, earlier RNG and later position/HP differences; not complete X1/X2/X3 collision/animation/PPU parity."
+    },
+    {
+      "id": "penguin-slope-contract",
+      "receipt": "docs/parity/penguin-stage-begin/ground-contact-validation.json",
+      "receiptSha256": "10EFA8480274D38E34748264814B52373C49936F4259A59F3DA2A4D521DF6446",
+      "testSource": "tools/parity/test_x1_penguin_begin_replay.py",
+      "testSourceSha256": "0F4F08E671D920738A5F3A5B8253CC12FBE2B0B67A22F4B90A66700156663337",
+      "methods": [
+        "test_repaired_production_prefix_protects_every_motion_result_through380",
+        "test_slope_repair_evidence_keeps_pinned_bytes_and_original_log_lifecycle"
+      ],
+      "coverageReview": "mapped-partial",
+      "assertionsReviewed": "Retained repaired production accepted, deliberate frame379 motion corruption rejected; historical evidence immutable",
+      "notEstablished": "Whole-movie startup, actor pool/event import, Axe Max contact/regeneration, earlier RNG and later position/HP differences; not complete X1/X2/X3 collision/animation/PPU parity."
+    },
+    {
+      "id": "penguin-parity-silent-output",
+      "receipt": "docs/parity/penguin-stage-begin/ground-contact-validation.json",
+      "receiptSha256": "10EFA8480274D38E34748264814B52373C49936F4259A59F3DA2A4D521DF6446",
+      "testSource": "tools/XSharp.X1MovieParity/Program.cs",
+      "testSourceSha256": "025200A161CF3A57BE547AB2D6C453534BBCF7EF2FB83E3D0580541A45B1013C",
+      "methods": [
+        "VerifyMutedChannelFactory",
+        "RequireMutedOutput",
+        "Main"
+      ],
+      "coverageReview": "mapped-partial",
+      "assertionsReviewed": "No-playback factory preflight fails with old factory and passes repaired construction/volume restore. Production runner calls preflight; actual replay asserts all eight output channels muted at init and every compared update. Actual834-state CSV unchanged.",
+      "notEstablished": "X2/RideArmor parity hosts compile with the same factory mute policy but were not replayed in this milestone; complete native scene parity remains open."
     }
   ],
   "hashing": "SHA256 of UTF-8 text without BOM and with normalized LF line endings"

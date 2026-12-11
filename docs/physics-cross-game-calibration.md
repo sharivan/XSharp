@@ -52,3 +52,15 @@ and never use reference-assisted cadence as proof of autonomous timing.
 
 See [Iceless walking investigation](parity/iceless/walking-fix/README.md) for the
 current source receipt, exact fixture and production replay evidence.
+
+## Shared native slope contact (2026-12-11)
+
+The user explicitly requested the source-derived slope collision resolution as
+the XSharp default. PlayerPhysicsProfile.UseOriginalSlopeContact therefore defaults
+to true for common/custom and all three game profiles. A derived custom profile
+may override it. The retained sampler/floor/side-handler code is verified against
+X1 USA1.0 and USA Rev1. This engine policy is not a claim that the corresponding
+X2/X3 assembly and every material/water/airborne nuance have already been reviewed.
+Keep differences in their specific profiles if subsequent source review finds
+them. The existing cross-game regression clips must keep passing. See
+[the native slope source and limits](parity/penguin-stage-begin/slope-fix/README.md).

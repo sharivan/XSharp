@@ -6,6 +6,7 @@ using System.Security.Cryptography;
 using System.Text.Json;
 using XSharp.Engine;
 using XSharp.Engine.Content;
+using XSharp.Engine.Collision;
 using XSharp.Engine.Demos;
 using XSharp.Engine.Entities;
 using XSharp.Engine.Games;
@@ -25,9 +26,17 @@ internal static class Program
         string caller=Environment.CurrentDirectory;
         try
         {
+            if(args is ["--verify-muted-channel-factory"])
+            {
+                ReplayEngine.VerifyMutedChannelFactory();
+                Console.WriteLine("Parity channel factory stays muted before startup and after logical volume restore; no playback started.");
+                return 0;
+            }
             if(args.Length<4)throw new ArgumentException("movie.bk2 reference-directory imported-level.xlevel empty-output-directory [--native-cadence] [--start-frame=N]");
             string moviePath=Path.GetFullPath(args[0]),reference=Path.GetFullPath(args[1]),levelPath=Path.GetFullPath(args[2]),output=Path.GetFullPath(args[3]);
             bool nativeCadence=args.Contains("--native-cadence");
+            bool traceFirstDifference=args.Contains("--trace-first-difference");
+            bool traceActors=args.Contains("--trace-actors");
             var movie=Bk2MovieFile.Read(moviePath);
             int startFrame=int.Parse(args.FirstOrDefault(a=>a.StartsWith("--start-frame=",StringComparison.Ordinal))?.Split('=')[1]??"0",CultureInfo.InvariantCulture);
             Require(startFrame>=0&&startFrame<movie.FrameCount,"Start frame must leave at least one input result");
@@ -65,7 +74,7 @@ internal static class Program
                     if((scene[initialOffset+0x1F99]&8)!=0)engine.EquipArmor(ArmorParts.Legs,new(OriginalGame.X1));
                 }));
             var engine=(ReplayEngine)BaseEngine.Engine;
-            for(int channel=0;channel<8;channel++)engine.GetSoundChannelByIndex(channel).Volume=0;
+            RequireMutedOutput(engine);
             for(int i=0;i<420;i++)BaseEngine.RunSingleFrame();
             Require(engine.CurrentGame==OriginalGame.X1&&engine.CurrentLevel==rows[startFrame]["stage"]&&engine.Player.Alive&&!engine.Player.NoClip&&!engine.Player.GodMode,"Wrong initial host/player configuration");
             var initial=rows[startFrame];var player=engine.Player;
@@ -100,6 +109,8 @@ internal static class Program
                     if(nativeCadence&&scene[frame*8192+0xB9C]==scene[(frame-1)*8192+0xB9C])heldUpdates++;
                     else{engine.Input=movie[frame-1];BaseEngine.RunSingleFrame();}
                 }
+                RequireMutedOutput(engine);
+                if(traceActors&&frame>=300&&frame<=400)TraceActors(engine,frame,output);
                 int x=SP(player.Origin.X),y=SP(player.Origin.Y),vx=SP(player.Velocity.X),vy=-SP(player.Velocity.Y);
                 int xr=Residue(player.Origin.X),yr=Residue(player.Origin.Y),vxr=Residue(player.Velocity.X),vyr=Residue(player.Velocity.Y);
                 bool position=x==expected["x"]&&y==expected["y"]&&xr==0&&yr==0;
@@ -108,7 +119,13 @@ internal static class Program
                 bool rng=engine.RNG.Value==expected["rng"];
                 if(frame>startFrame)
                 {
-                    if(position)exactPosition++;else firstPosition??=frame;
+                    if(position)exactPosition++;
+                    else
+                    {
+                        if(firstPosition==null&&traceFirstDifference)
+                            TraceFirstPositionDifference(engine,player,frame,output);
+                        firstPosition??=frame;
+                    }
                     if(velocity)exactVelocity++;else firstVelocity??=frame;
                     if(position&&velocity)exactMotion++;
                     if(camera)exactCamera++;else firstCamera??=frame;
@@ -137,7 +154,7 @@ internal static class Program
                     completeNativeStateImported=false,nativeX1CameraController=false},
                 levelSourceSha1,movieRomSha1=movie.Headers.GetValueOrDefault("SHA1"),comparedInputFrames=comparedInputs,excludedAlignedFrameZero=startFrame==0,excludedAlignedInitialState=true,exactPosition,exactVelocity,exactMotion,exactCamera,exactRng,firstPosition,firstVelocity,firstCamera,firstRng,
                 positionPercent=100.0*exactPosition/comparedInputs,velocityPercent=100.0*exactVelocity/comparedInputs,motionPercent=100.0*exactMotion/comparedInputs,
-                maximumPositionErrorPixels=new{x=maxXError/65536.0,y=maxYError/65536.0},nativeCadenceAssistance=nativeCadence,heldUpdates,
+                maximumPositionErrorPixels=new{x=maxXError/65536.0,y=maxYError/65536.0},nativeCadenceAssistance=nativeCadence,heldUpdates,diagnostics=new{traceFirstDifference,traceActors},
                 automaticWholeSceneParity=false,muted=true,noRomAtRuntime=true,
                 initialization="One-time X1 strict profile/boots, facing, walking restart counter, paused-ladder or stand pose, player motion/health, camera and RNG alignment. No per-frame correction. Native actor pools, pending engine events and complete SNES state are not imported; normal checkpoint warmup remains."};
             File.WriteAllText(Path.Combine(output,"report.json"),JsonSerializer.Serialize(report,new JsonSerializerOptions{WriteIndented=true}));
@@ -147,12 +164,56 @@ internal static class Program
         finally{BaseEngine.DisposeEngine();Environment.CurrentDirectory=caller;}
     }
     private static Vector Position(int x,int y)=>(FixedSingle.FromSubpixels(x),FixedSingle.FromSubpixels(y));
+    private static void TraceFirstPositionDifference(ReplayEngine engine,Player player,int frame,string output)
+    {
+        static object Point(Vector value)=>new{x=(double)value.X,y=(double)value.Y};
+        var world=player.WorldCollider;
+        bool worldLeft=world.BlockedLeft,worldRight=world.BlockedRight;
+        var sprites=player.SpriteCollider;
+        var solids=engine.Entities.OfType<Sprite>().Where(s=>s.Alive&&s.CollisionData.IsSolidBlock()&&
+            (s.Origin.X-player.Origin.X).Abs<96&&(s.Origin.Y-player.Origin.Y).Abs<96).Select(s=>new {
+                type=s.GetType().FullName,s.Index,origin=Point(s.Origin),velocity=Point(s.Velocity),
+                material=s.CollisionData.ToString(),
+                hitbox=new{left=(double)s.Hitbox.Left,top=(double)s.Hitbox.Top,right=(double)s.Hitbox.Right,bottom=(double)s.Hitbox.Bottom}
+            }).ToArray();
+        var data=new{frame,origin=Point(player.Origin),requested=Point(player.RequestedPhysicsOrigin),
+            worldLeft,worldRight,spriteLeft=sprites.BlockedLeft,spriteRight=sprites.BlockedRight,solids,
+            scope="Optional read-only engine-side diagnostic at the first divergent position; not an import or comparison of native actors."};
+        File.WriteAllText(Path.Combine(output,"first-position-difference.json"),JsonSerializer.Serialize(data,new JsonSerializerOptions{WriteIndented=true}));
+    }
+    private static void RequireMutedOutput(BaseEngine engine)
+    {
+        for(int channel=0;channel<8;channel++)
+            Require(engine.GetSoundChannelByIndex(channel) is XSharp.Engine.Sound.NAudioSoundChannel { Muted:true,OutputVolume:0 },
+                $"Parity output channel{channel} became audible");
+    }
+    private static void TraceActors(ReplayEngine engine,int frame,string output)
+    {
+        var actors=engine.Entities.OfType<Sprite>().Where(s=>s.GetType().Name.StartsWith("AxeMax",StringComparison.Ordinal)||s is XSharp.Engine.Entities.Weapons.Weapon).Select(s=>new{
+            type=s.GetType().Name,s.Index,s.Alive,s.Spawning,s.MarkedToRemove,s.Invincible,
+            health=(double)s.Health,parent=s.Parent?.Index,
+            x=(double)s.Origin.X,y=(double)s.Origin.Y,vx=(double)s.Velocity.X,vy=(double)s.Velocity.Y,
+            hitbox=new{left=(double)s.Hitbox.Left,top=(double)s.Hitbox.Top,right=(double)s.Hitbox.Right,bottom=(double)s.Hitbox.Bottom}
+        }).ToArray();
+        string directory=Path.Combine(output,"actors");Directory.CreateDirectory(directory);
+        File.WriteAllText(Path.Combine(directory,$"{frame}.json"),JsonSerializer.Serialize(new{frame,actors}));
+    }
     private static int SP(FixedSingle n)=>n.RawValue>>8;
     private static int Residue(FixedSingle n)=>n.RawValue&255;
     private static string Hash(string path)=>Convert.ToHexString(SHA256.HashData(File.ReadAllBytes(path)));
     private static void Require(bool condition,string message){if(!condition)throw new InvalidDataException(message);}
     private sealed class ReplayEngine:DX9Engine
     {
+        protected override XSharp.Engine.Sound.SoundChannel CreateSoundChannel(float volume = 1)
+            => new XSharp.Engine.Sound.NAudioSoundChannel(volume) { Muted = true };
+        internal static void VerifyMutedChannelFactory()
+        {
+            var host=new ReplayEngine();
+            using var channel=host.CreateSoundChannel(1);
+            Require(channel is XSharp.Engine.Sound.NAudioSoundChannel { Muted:true,OutputVolume:0 },"Parity factory output was not muted before startup");
+            channel.Volume=1;channel.MasterVolume=1;channel.TransitionGain=1;channel.ConsoleMuted=false;
+            Require(((XSharp.Engine.Sound.NAudioSoundChannel)channel).OutputVolume==0,"Logical volume restore overrode parity host mute");
+        }
         public Keys Input{get;set;}
         protected override Keys ReadFrameInput(out bool nextFrame){nextFrame=true;return Input;}
     }

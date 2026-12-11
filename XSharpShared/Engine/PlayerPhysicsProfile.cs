@@ -96,6 +96,9 @@ public record PlayerPhysicsProfile
     /// initialize its selected speed and animation on the following update (X1).</summary>
     public virtual bool UseOriginalWalkingStartTiming => false;
 
+    /// <summary>Use the native center-foot probe and integer surface height when following world slopes.</summary>
+    public virtual bool UseOriginalSlopeContact => true;
+
     /// <summary>Enter falling without displacement on the update after grounded walking loses support.</summary>
     public bool UseOriginalGroundSupportLossTiming
     {

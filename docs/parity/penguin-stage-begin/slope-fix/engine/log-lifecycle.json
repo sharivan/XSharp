@@ -1,0 +1,1950 @@
+{
+  "scope": "Optional read-only engine actor trace; original CSV trajectory unchanged. Logs are destroyed and regenerated, not permanently invincible.",
+  "frames": [
+    {
+      "frame": 300,
+      "actors": [
+        {
+          "type": "AxeMax",
+          "Index": 7,
+          "Alive": true,
+          "Spawning": false,
+          "MarkedToRemove": false,
+          "Invincible": false,
+          "health": 16,
+          "parent": null,
+          "x": 469,
+          "y": 1160,
+          "vx": 0,
+          "vy": 0,
+          "hitbox": {
+            "left": 456,
+            "top": 1149,
+            "right": 482,
+            "bottom": 1166
+          }
+        },
+        {
+          "type": "AxeMaxTrunkBase",
+          "Index": 8,
+          "Alive": true,
+          "Spawning": false,
+          "MarkedToRemove": false,
+          "Invincible": false,
+          "health": 16,
+          "parent": 7,
+          "x": 469,
+          "y": 1160,
+          "vx": 0,
+          "vy": 0,
+          "hitbox": {
+            "left": 456,
+            "top": 1149,
+            "right": 482,
+            "bottom": 1166
+          }
+        },
+        {
+          "type": "AxeMaxLumberjack",
+          "Index": 9,
+          "Alive": true,
+          "Spawning": false,
+          "MarkedToRemove": false,
+          "Invincible": false,
+          "health": 16,
+          "parent": 7,
+          "x": 501,
+          "y": 1146,
+          "vx": 0,
+          "vy": 0,
+          "hitbox": {
+            "left": 483,
+            "top": 1130,
+            "right": 507,
+            "bottom": 1162
+          }
+        },
+        {
+          "type": "AxeMax",
+          "Index": 15,
+          "Alive": false,
+          "Spawning": false,
+          "MarkedToRemove": false,
+          "Invincible": false,
+          "health": 0,
+          "parent": null,
+          "x": 981,
+          "y": 1128,
+          "vx": 0,
+          "vy": 0,
+          "hitbox": {
+            "left": 968,
+            "top": 1117,
+            "right": 994,
+            "bottom": 1134
+          }
+        },
+        {
+          "type": "AxeMaxTrunkBase",
+          "Index": 16,
+          "Alive": false,
+          "Spawning": false,
+          "MarkedToRemove": false,
+          "Invincible": false,
+          "health": 0,
+          "parent": null,
+          "x": 0,
+          "y": 0,
+          "vx": 0,
+          "vy": 0,
+          "hitbox": {
+            "left": -13,
+            "top": -11,
+            "right": 13,
+            "bottom": 6
+          }
+        },
+        {
+          "type": "AxeMaxLumberjack",
+          "Index": 17,
+          "Alive": false,
+          "Spawning": false,
+          "MarkedToRemove": false,
+          "Invincible": false,
+          "health": 1,
+          "parent": null,
+          "x": 0,
+          "y": 0,
+          "vx": 0,
+          "vy": 0,
+          "hitbox": {
+            "left": -6,
+            "top": -16,
+            "right": 18,
+            "bottom": 16
+          }
+        },
+        {
+          "type": "AxeMaxTrunk",
+          "Index": 148,
+          "Alive": true,
+          "Spawning": false,
+          "MarkedToRemove": false,
+          "Invincible": false,
+          "health": 16,
+          "parent": null,
+          "x": 469,
+          "y": 1144,
+          "vx": 0,
+          "vy": 0,
+          "hitbox": {
+            "left": 456,
+            "top": 1133,
+            "right": 482,
+            "bottom": 1149
+          }
+        },
+        {
+          "type": "AxeMaxTrunkHurtbox",
+          "Index": 150,
+          "Alive": true,
+          "Spawning": false,
+          "MarkedToRemove": false,
+          "Invincible": false,
+          "health": 3,
+          "parent": 148,
+          "x": 469,
+          "y": 1144,
+          "vx": 0,
+          "vy": 0,
+          "hitbox": {
+            "left": 456,
+            "top": 1138,
+            "right": 482,
+            "bottom": 1150
+          }
+        },
+        {
+          "type": "AxeMaxTrunk",
+          "Index": 151,
+          "Alive": true,
+          "Spawning": false,
+          "MarkedToRemove": false,
+          "Invincible": false,
+          "health": 16,
+          "parent": null,
+          "x": 469,
+          "y": 1142,
+          "vx": 0,
+          "vy": 0,
+          "hitbox": {
+            "left": 456,
+            "top": 1131,
+            "right": 482,
+            "bottom": 1147
+          }
+        },
+        {
+          "type": "AxeMaxTrunkHurtbox",
+          "Index": 153,
+          "Alive": false,
+          "Spawning": false,
+          "MarkedToRemove": false,
+          "Invincible": true,
+          "health": 1,
+          "parent": null,
+          "x": 0,
+          "y": 0,
+          "vx": 0,
+          "vy": 0,
+          "hitbox": {
+            "left": -13,
+            "top": -6,
+            "right": 13,
+            "bottom": 6
+          }
+        }
+      ]
+    },
+    {
+      "frame": 330,
+      "actors": [
+        {
+          "type": "AxeMax",
+          "Index": 7,
+          "Alive": true,
+          "Spawning": false,
+          "MarkedToRemove": false,
+          "Invincible": false,
+          "health": 16,
+          "parent": null,
+          "x": 469,
+          "y": 1160,
+          "vx": 0,
+          "vy": 0,
+          "hitbox": {
+            "left": 456,
+            "top": 1149,
+            "right": 482,
+            "bottom": 1166
+          }
+        },
+        {
+          "type": "AxeMaxTrunkBase",
+          "Index": 8,
+          "Alive": true,
+          "Spawning": false,
+          "MarkedToRemove": false,
+          "Invincible": false,
+          "health": 16,
+          "parent": 7,
+          "x": 469,
+          "y": 1160,
+          "vx": 0,
+          "vy": 0,
+          "hitbox": {
+            "left": 456,
+            "top": 1149,
+            "right": 482,
+            "bottom": 1166
+          }
+        },
+        {
+          "type": "AxeMaxLumberjack",
+          "Index": 9,
+          "Alive": true,
+          "Spawning": false,
+          "MarkedToRemove": false,
+          "Invincible": false,
+          "health": 16,
+          "parent": 7,
+          "x": 501,
+          "y": 1146,
+          "vx": 0,
+          "vy": 0,
+          "hitbox": {
+            "left": 483,
+            "top": 1130,
+            "right": 507,
+            "bottom": 1162
+          }
+        },
+        {
+          "type": "AxeMax",
+          "Index": 15,
+          "Alive": false,
+          "Spawning": false,
+          "MarkedToRemove": false,
+          "Invincible": false,
+          "health": 0,
+          "parent": null,
+          "x": 981,
+          "y": 1128,
+          "vx": 0,
+          "vy": 0,
+          "hitbox": {
+            "left": 968,
+            "top": 1117,
+            "right": 994,
+            "bottom": 1134
+          }
+        },
+        {
+          "type": "AxeMaxTrunkBase",
+          "Index": 16,
+          "Alive": false,
+          "Spawning": false,
+          "MarkedToRemove": false,
+          "Invincible": false,
+          "health": 0,
+          "parent": null,
+          "x": 0,
+          "y": 0,
+          "vx": 0,
+          "vy": 0,
+          "hitbox": {
+            "left": -13,
+            "top": -11,
+            "right": 13,
+            "bottom": 6
+          }
+        },
+        {
+          "type": "AxeMaxLumberjack",
+          "Index": 17,
+          "Alive": false,
+          "Spawning": false,
+          "MarkedToRemove": false,
+          "Invincible": false,
+          "health": 1,
+          "parent": null,
+          "x": 0,
+          "y": 0,
+          "vx": 0,
+          "vy": 0,
+          "hitbox": {
+            "left": -6,
+            "top": -16,
+            "right": 18,
+            "bottom": 16
+          }
+        },
+        {
+          "type": "AxeMaxTrunk",
+          "Index": 148,
+          "Alive": true,
+          "Spawning": false,
+          "MarkedToRemove": false,
+          "Invincible": false,
+          "health": 16,
+          "parent": null,
+          "x": 469,
+          "y": 1144,
+          "vx": 0,
+          "vy": 0,
+          "hitbox": {
+            "left": 456,
+            "top": 1133,
+            "right": 482,
+            "bottom": 1149
+          }
+        },
+        {
+          "type": "AxeMaxTrunkHurtbox",
+          "Index": 150,
+          "Alive": true,
+          "Spawning": false,
+          "MarkedToRemove": false,
+          "Invincible": false,
+          "health": 3,
+          "parent": 148,
+          "x": 469,
+          "y": 1144,
+          "vx": 0,
+          "vy": 0,
+          "hitbox": {
+            "left": 456,
+            "top": 1138,
+            "right": 482,
+            "bottom": 1150
+          }
+        },
+        {
+          "type": "AxeMaxTrunk",
+          "Index": 151,
+          "Alive": true,
+          "Spawning": false,
+          "MarkedToRemove": false,
+          "Invincible": false,
+          "health": 16,
+          "parent": null,
+          "x": 469,
+          "y": 1128,
+          "vx": 0,
+          "vy": 0,
+          "hitbox": {
+            "left": 456,
+            "top": 1117,
+            "right": 482,
+            "bottom": 1133
+          }
+        },
+        {
+          "type": "AxeMaxTrunkHurtbox",
+          "Index": 153,
+          "Alive": true,
+          "Spawning": false,
+          "MarkedToRemove": false,
+          "Invincible": false,
+          "health": 3,
+          "parent": 151,
+          "x": 469,
+          "y": 1128,
+          "vx": 0,
+          "vy": 0,
+          "hitbox": {
+            "left": 456,
+            "top": 1122,
+            "right": 482,
+            "bottom": 1134
+          }
+        },
+        {
+          "type": "BusterCharged",
+          "Index": 154,
+          "Alive": true,
+          "Spawning": false,
+          "MarkedToRemove": false,
+          "Invincible": false,
+          "health": 16,
+          "parent": null,
+          "x": 394,
+          "y": 1128,
+          "vx": 0,
+          "vy": 0,
+          "hitbox": {
+            "left": 370,
+            "top": 1110,
+            "right": 418,
+            "bottom": 1146
+          }
+        }
+      ]
+    },
+    {
+      "frame": 337,
+      "actors": [
+        {
+          "type": "AxeMax",
+          "Index": 7,
+          "Alive": true,
+          "Spawning": false,
+          "MarkedToRemove": false,
+          "Invincible": false,
+          "health": 16,
+          "parent": null,
+          "x": 469,
+          "y": 1160,
+          "vx": 0,
+          "vy": 0,
+          "hitbox": {
+            "left": 456,
+            "top": 1149,
+            "right": 482,
+            "bottom": 1166
+          }
+        },
+        {
+          "type": "AxeMaxTrunkBase",
+          "Index": 8,
+          "Alive": true,
+          "Spawning": false,
+          "MarkedToRemove": false,
+          "Invincible": false,
+          "health": 16,
+          "parent": 7,
+          "x": 469,
+          "y": 1160,
+          "vx": 0,
+          "vy": 0,
+          "hitbox": {
+            "left": 456,
+            "top": 1149,
+            "right": 482,
+            "bottom": 1166
+          }
+        },
+        {
+          "type": "AxeMaxLumberjack",
+          "Index": 9,
+          "Alive": true,
+          "Spawning": false,
+          "MarkedToRemove": false,
+          "Invincible": false,
+          "health": 16,
+          "parent": 7,
+          "x": 501,
+          "y": 1146,
+          "vx": 0,
+          "vy": 0,
+          "hitbox": {
+            "left": 483,
+            "top": 1130,
+            "right": 507,
+            "bottom": 1162
+          }
+        },
+        {
+          "type": "AxeMax",
+          "Index": 15,
+          "Alive": false,
+          "Spawning": false,
+          "MarkedToRemove": false,
+          "Invincible": false,
+          "health": 0,
+          "parent": null,
+          "x": 981,
+          "y": 1128,
+          "vx": 0,
+          "vy": 0,
+          "hitbox": {
+            "left": 968,
+            "top": 1117,
+            "right": 994,
+            "bottom": 1134
+          }
+        },
+        {
+          "type": "AxeMaxTrunkBase",
+          "Index": 16,
+          "Alive": false,
+          "Spawning": false,
+          "MarkedToRemove": false,
+          "Invincible": false,
+          "health": 0,
+          "parent": null,
+          "x": 0,
+          "y": 0,
+          "vx": 0,
+          "vy": 0,
+          "hitbox": {
+            "left": -13,
+            "top": -11,
+            "right": 13,
+            "bottom": 6
+          }
+        },
+        {
+          "type": "AxeMaxLumberjack",
+          "Index": 17,
+          "Alive": false,
+          "Spawning": false,
+          "MarkedToRemove": false,
+          "Invincible": false,
+          "health": 1,
+          "parent": null,
+          "x": 0,
+          "y": 0,
+          "vx": 0,
+          "vy": 0,
+          "hitbox": {
+            "left": -6,
+            "top": -16,
+            "right": 18,
+            "bottom": 16
+          }
+        },
+        {
+          "type": "BusterCharged",
+          "Index": 154,
+          "Alive": true,
+          "Spawning": false,
+          "MarkedToRemove": false,
+          "Invincible": false,
+          "health": 16,
+          "parent": null,
+          "x": 446,
+          "y": 1128,
+          "vx": 8,
+          "vy": 0,
+          "hitbox": {
+            "left": 422,
+            "top": 1110,
+            "right": 470,
+            "bottom": 1146
+          }
+        },
+        {
+          "type": "BusterLemon",
+          "Index": 152,
+          "Alive": true,
+          "Spawning": false,
+          "MarkedToRemove": false,
+          "Invincible": false,
+          "health": 16,
+          "parent": null,
+          "x": 431.25,
+          "y": 1145,
+          "vx": 5.5,
+          "vy": 0,
+          "hitbox": {
+            "left": 427.25,
+            "top": 1141,
+            "right": 435.25,
+            "bottom": 1149
+          }
+        },
+        {
+          "type": "AxeMaxTrunk",
+          "Index": 157,
+          "Alive": false,
+          "Spawning": true,
+          "MarkedToRemove": false,
+          "Invincible": false,
+          "health": 0,
+          "parent": null,
+          "x": 469,
+          "y": 1144,
+          "vx": 0,
+          "vy": 0,
+          "hitbox": {
+            "left": 456,
+            "top": 1133,
+            "right": 482,
+            "bottom": 1149
+          }
+        },
+        {
+          "type": "AxeMaxTrunkHurtbox",
+          "Index": 158,
+          "Alive": false,
+          "Spawning": false,
+          "MarkedToRemove": false,
+          "Invincible": true,
+          "health": 1,
+          "parent": null,
+          "x": 0,
+          "y": 0,
+          "vx": 0,
+          "vy": 0,
+          "hitbox": {
+            "left": -13,
+            "top": -6,
+            "right": 13,
+            "bottom": 6
+          }
+        }
+      ]
+    },
+    {
+      "frame": 338,
+      "actors": [
+        {
+          "type": "AxeMax",
+          "Index": 7,
+          "Alive": true,
+          "Spawning": false,
+          "MarkedToRemove": false,
+          "Invincible": false,
+          "health": 16,
+          "parent": null,
+          "x": 469,
+          "y": 1160,
+          "vx": 0,
+          "vy": 0,
+          "hitbox": {
+            "left": 456,
+            "top": 1149,
+            "right": 482,
+            "bottom": 1166
+          }
+        },
+        {
+          "type": "AxeMaxTrunkBase",
+          "Index": 8,
+          "Alive": true,
+          "Spawning": false,
+          "MarkedToRemove": false,
+          "Invincible": false,
+          "health": 16,
+          "parent": 7,
+          "x": 469,
+          "y": 1160,
+          "vx": 0,
+          "vy": 0,
+          "hitbox": {
+            "left": 456,
+            "top": 1149,
+            "right": 482,
+            "bottom": 1166
+          }
+        },
+        {
+          "type": "AxeMaxLumberjack",
+          "Index": 9,
+          "Alive": true,
+          "Spawning": false,
+          "MarkedToRemove": false,
+          "Invincible": false,
+          "health": 16,
+          "parent": 7,
+          "x": 501,
+          "y": 1146,
+          "vx": 0,
+          "vy": 0,
+          "hitbox": {
+            "left": 483,
+            "top": 1130,
+            "right": 507,
+            "bottom": 1162
+          }
+        },
+        {
+          "type": "AxeMax",
+          "Index": 15,
+          "Alive": false,
+          "Spawning": false,
+          "MarkedToRemove": false,
+          "Invincible": false,
+          "health": 0,
+          "parent": null,
+          "x": 981,
+          "y": 1128,
+          "vx": 0,
+          "vy": 0,
+          "hitbox": {
+            "left": 968,
+            "top": 1117,
+            "right": 994,
+            "bottom": 1134
+          }
+        },
+        {
+          "type": "AxeMaxTrunkBase",
+          "Index": 16,
+          "Alive": false,
+          "Spawning": false,
+          "MarkedToRemove": false,
+          "Invincible": false,
+          "health": 0,
+          "parent": null,
+          "x": 0,
+          "y": 0,
+          "vx": 0,
+          "vy": 0,
+          "hitbox": {
+            "left": -13,
+            "top": -11,
+            "right": 13,
+            "bottom": 6
+          }
+        },
+        {
+          "type": "AxeMaxLumberjack",
+          "Index": 17,
+          "Alive": false,
+          "Spawning": false,
+          "MarkedToRemove": false,
+          "Invincible": false,
+          "health": 1,
+          "parent": null,
+          "x": 0,
+          "y": 0,
+          "vx": 0,
+          "vy": 0,
+          "hitbox": {
+            "left": -6,
+            "top": -16,
+            "right": 18,
+            "bottom": 16
+          }
+        },
+        {
+          "type": "BusterCharged",
+          "Index": 154,
+          "Alive": true,
+          "Spawning": false,
+          "MarkedToRemove": false,
+          "Invincible": false,
+          "health": 16,
+          "parent": null,
+          "x": 454,
+          "y": 1128,
+          "vx": 8,
+          "vy": 0,
+          "hitbox": {
+            "left": 430,
+            "top": 1110,
+            "right": 478,
+            "bottom": 1146
+          }
+        },
+        {
+          "type": "BusterLemon",
+          "Index": 152,
+          "Alive": true,
+          "Spawning": false,
+          "MarkedToRemove": false,
+          "Invincible": false,
+          "health": 16,
+          "parent": null,
+          "x": 437,
+          "y": 1145,
+          "vx": 5.75,
+          "vy": 0,
+          "hitbox": {
+            "left": 433,
+            "top": 1141,
+            "right": 441,
+            "bottom": 1149
+          }
+        },
+        {
+          "type": "AxeMaxTrunk",
+          "Index": 157,
+          "Alive": true,
+          "Spawning": false,
+          "MarkedToRemove": false,
+          "Invincible": false,
+          "health": 16,
+          "parent": null,
+          "x": 469,
+          "y": 1159,
+          "vx": 0,
+          "vy": 0,
+          "hitbox": {
+            "left": 456,
+            "top": 1148,
+            "right": 482,
+            "bottom": 1164
+          }
+        },
+        {
+          "type": "AxeMaxTrunkHurtbox",
+          "Index": 158,
+          "Alive": false,
+          "Spawning": false,
+          "MarkedToRemove": false,
+          "Invincible": true,
+          "health": 1,
+          "parent": null,
+          "x": 0,
+          "y": 0,
+          "vx": 0,
+          "vy": 0,
+          "hitbox": {
+            "left": -13,
+            "top": -6,
+            "right": 13,
+            "bottom": 6
+          }
+        }
+      ]
+    },
+    {
+      "frame": 340,
+      "actors": [
+        {
+          "type": "AxeMax",
+          "Index": 7,
+          "Alive": true,
+          "Spawning": false,
+          "MarkedToRemove": false,
+          "Invincible": false,
+          "health": 16,
+          "parent": null,
+          "x": 469,
+          "y": 1160,
+          "vx": 0,
+          "vy": 0,
+          "hitbox": {
+            "left": 456,
+            "top": 1149,
+            "right": 482,
+            "bottom": 1166
+          }
+        },
+        {
+          "type": "AxeMaxTrunkBase",
+          "Index": 8,
+          "Alive": true,
+          "Spawning": false,
+          "MarkedToRemove": false,
+          "Invincible": false,
+          "health": 16,
+          "parent": 7,
+          "x": 469,
+          "y": 1160,
+          "vx": 0,
+          "vy": 0,
+          "hitbox": {
+            "left": 456,
+            "top": 1149,
+            "right": 482,
+            "bottom": 1166
+          }
+        },
+        {
+          "type": "AxeMaxLumberjack",
+          "Index": 9,
+          "Alive": true,
+          "Spawning": false,
+          "MarkedToRemove": false,
+          "Invincible": false,
+          "health": 12,
+          "parent": 7,
+          "x": 501,
+          "y": 1146,
+          "vx": 0,
+          "vy": 0,
+          "hitbox": {
+            "left": 483,
+            "top": 1130,
+            "right": 507,
+            "bottom": 1162
+          }
+        },
+        {
+          "type": "AxeMax",
+          "Index": 15,
+          "Alive": false,
+          "Spawning": false,
+          "MarkedToRemove": false,
+          "Invincible": false,
+          "health": 0,
+          "parent": null,
+          "x": 981,
+          "y": 1128,
+          "vx": 0,
+          "vy": 0,
+          "hitbox": {
+            "left": 968,
+            "top": 1117,
+            "right": 994,
+            "bottom": 1134
+          }
+        },
+        {
+          "type": "AxeMaxTrunkBase",
+          "Index": 16,
+          "Alive": false,
+          "Spawning": false,
+          "MarkedToRemove": false,
+          "Invincible": false,
+          "health": 0,
+          "parent": null,
+          "x": 0,
+          "y": 0,
+          "vx": 0,
+          "vy": 0,
+          "hitbox": {
+            "left": -13,
+            "top": -11,
+            "right": 13,
+            "bottom": 6
+          }
+        },
+        {
+          "type": "AxeMaxLumberjack",
+          "Index": 17,
+          "Alive": false,
+          "Spawning": false,
+          "MarkedToRemove": false,
+          "Invincible": false,
+          "health": 1,
+          "parent": null,
+          "x": 0,
+          "y": 0,
+          "vx": 0,
+          "vy": 0,
+          "hitbox": {
+            "left": -6,
+            "top": -16,
+            "right": 18,
+            "bottom": 16
+          }
+        },
+        {
+          "type": "BusterCharged",
+          "Index": 154,
+          "Alive": true,
+          "Spawning": false,
+          "MarkedToRemove": false,
+          "Invincible": false,
+          "health": 16,
+          "parent": null,
+          "x": 483,
+          "y": 1130,
+          "vx": 0,
+          "vy": 0,
+          "hitbox": {
+            "left": 459,
+            "top": 1112,
+            "right": 507,
+            "bottom": 1148
+          }
+        },
+        {
+          "type": "BusterLemon",
+          "Index": 152,
+          "Alive": true,
+          "Spawning": false,
+          "MarkedToRemove": false,
+          "Invincible": false,
+          "health": 16,
+          "parent": null,
+          "x": 449,
+          "y": 1145,
+          "vx": 6,
+          "vy": 0,
+          "hitbox": {
+            "left": 445,
+            "top": 1141,
+            "right": 453,
+            "bottom": 1149
+          }
+        },
+        {
+          "type": "AxeMaxTrunk",
+          "Index": 157,
+          "Alive": true,
+          "Spawning": false,
+          "MarkedToRemove": false,
+          "Invincible": false,
+          "health": 16,
+          "parent": null,
+          "x": 469,
+          "y": 1157,
+          "vx": 0,
+          "vy": 0,
+          "hitbox": {
+            "left": 456,
+            "top": 1146,
+            "right": 482,
+            "bottom": 1162
+          }
+        },
+        {
+          "type": "AxeMaxTrunkHurtbox",
+          "Index": 158,
+          "Alive": false,
+          "Spawning": false,
+          "MarkedToRemove": false,
+          "Invincible": true,
+          "health": 1,
+          "parent": null,
+          "x": 0,
+          "y": 0,
+          "vx": 0,
+          "vy": 0,
+          "hitbox": {
+            "left": -13,
+            "top": -6,
+            "right": 13,
+            "bottom": 6
+          }
+        },
+        {
+          "type": "BusterLemon",
+          "Index": 148,
+          "Alive": true,
+          "Spawning": false,
+          "MarkedToRemove": false,
+          "Invincible": false,
+          "health": 16,
+          "parent": null,
+          "x": 419.28125,
+          "y": 1163.6171875,
+          "vx": 4.25,
+          "vy": 0,
+          "hitbox": {
+            "left": 415.28125,
+            "top": 1159.6171875,
+            "right": 423.28125,
+            "bottom": 1167.6171875
+          }
+        }
+      ]
+    },
+    {
+      "frame": 350,
+      "actors": [
+        {
+          "type": "AxeMax",
+          "Index": 7,
+          "Alive": true,
+          "Spawning": false,
+          "MarkedToRemove": false,
+          "Invincible": false,
+          "health": 16,
+          "parent": null,
+          "x": 469,
+          "y": 1160,
+          "vx": 0,
+          "vy": 0,
+          "hitbox": {
+            "left": 456,
+            "top": 1149,
+            "right": 482,
+            "bottom": 1166
+          }
+        },
+        {
+          "type": "AxeMaxTrunkBase",
+          "Index": 8,
+          "Alive": true,
+          "Spawning": false,
+          "MarkedToRemove": false,
+          "Invincible": false,
+          "health": 16,
+          "parent": 7,
+          "x": 469,
+          "y": 1160,
+          "vx": 0,
+          "vy": 0,
+          "hitbox": {
+            "left": 456,
+            "top": 1149,
+            "right": 482,
+            "bottom": 1166
+          }
+        },
+        {
+          "type": "AxeMaxLumberjack",
+          "Index": 9,
+          "Alive": true,
+          "Spawning": false,
+          "MarkedToRemove": false,
+          "Invincible": false,
+          "health": 11,
+          "parent": 7,
+          "x": 501,
+          "y": 1146,
+          "vx": 0,
+          "vy": 0,
+          "hitbox": {
+            "left": 483,
+            "top": 1130,
+            "right": 507,
+            "bottom": 1162
+          }
+        },
+        {
+          "type": "AxeMax",
+          "Index": 15,
+          "Alive": false,
+          "Spawning": false,
+          "MarkedToRemove": false,
+          "Invincible": false,
+          "health": 0,
+          "parent": null,
+          "x": 981,
+          "y": 1128,
+          "vx": 0,
+          "vy": 0,
+          "hitbox": {
+            "left": 968,
+            "top": 1117,
+            "right": 994,
+            "bottom": 1134
+          }
+        },
+        {
+          "type": "AxeMaxTrunkBase",
+          "Index": 16,
+          "Alive": false,
+          "Spawning": false,
+          "MarkedToRemove": false,
+          "Invincible": false,
+          "health": 0,
+          "parent": null,
+          "x": 0,
+          "y": 0,
+          "vx": 0,
+          "vy": 0,
+          "hitbox": {
+            "left": -13,
+            "top": -11,
+            "right": 13,
+            "bottom": 6
+          }
+        },
+        {
+          "type": "AxeMaxLumberjack",
+          "Index": 17,
+          "Alive": false,
+          "Spawning": false,
+          "MarkedToRemove": false,
+          "Invincible": false,
+          "health": 1,
+          "parent": null,
+          "x": 0,
+          "y": 0,
+          "vx": 0,
+          "vy": 0,
+          "hitbox": {
+            "left": -6,
+            "top": -16,
+            "right": 18,
+            "bottom": 16
+          }
+        },
+        {
+          "type": "BusterLemon",
+          "Index": 152,
+          "Alive": true,
+          "Spawning": false,
+          "MarkedToRemove": false,
+          "Invincible": false,
+          "health": 16,
+          "parent": null,
+          "x": 483,
+          "y": 1145,
+          "vx": 0,
+          "vy": 0,
+          "hitbox": {
+            "left": 479,
+            "top": 1141,
+            "right": 487,
+            "bottom": 1149
+          }
+        },
+        {
+          "type": "AxeMaxTrunk",
+          "Index": 157,
+          "Alive": true,
+          "Spawning": false,
+          "MarkedToRemove": false,
+          "Invincible": false,
+          "health": 16,
+          "parent": null,
+          "x": 469,
+          "y": 1147,
+          "vx": 0,
+          "vy": 0,
+          "hitbox": {
+            "left": 456,
+            "top": 1136,
+            "right": 482,
+            "bottom": 1152
+          }
+        },
+        {
+          "type": "AxeMaxTrunkHurtbox",
+          "Index": 158,
+          "Alive": false,
+          "Spawning": false,
+          "MarkedToRemove": false,
+          "Invincible": true,
+          "health": 1,
+          "parent": null,
+          "x": 0,
+          "y": 0,
+          "vx": 0,
+          "vy": 0,
+          "hitbox": {
+            "left": -13,
+            "top": -6,
+            "right": 13,
+            "bottom": 6
+          }
+        },
+        {
+          "type": "BusterLemon",
+          "Index": 148,
+          "Alive": true,
+          "Spawning": false,
+          "MarkedToRemove": false,
+          "Invincible": false,
+          "health": 16,
+          "parent": null,
+          "x": 474.03125,
+          "y": 1163.6171875,
+          "vx": 6,
+          "vy": 0,
+          "hitbox": {
+            "left": 470.03125,
+            "top": 1159.6171875,
+            "right": 478.03125,
+            "bottom": 1167.6171875
+          }
+        }
+      ]
+    },
+    {
+      "frame": 360,
+      "actors": [
+        {
+          "type": "AxeMax",
+          "Index": 7,
+          "Alive": true,
+          "Spawning": false,
+          "MarkedToRemove": false,
+          "Invincible": false,
+          "health": 16,
+          "parent": null,
+          "x": 469,
+          "y": 1160,
+          "vx": 0,
+          "vy": 0,
+          "hitbox": {
+            "left": 456,
+            "top": 1149,
+            "right": 482,
+            "bottom": 1166
+          }
+        },
+        {
+          "type": "AxeMaxTrunkBase",
+          "Index": 8,
+          "Alive": true,
+          "Spawning": false,
+          "MarkedToRemove": false,
+          "Invincible": false,
+          "health": 16,
+          "parent": 7,
+          "x": 469,
+          "y": 1160,
+          "vx": 0,
+          "vy": 0,
+          "hitbox": {
+            "left": 456,
+            "top": 1149,
+            "right": 482,
+            "bottom": 1166
+          }
+        },
+        {
+          "type": "AxeMaxLumberjack",
+          "Index": 9,
+          "Alive": true,
+          "Spawning": false,
+          "MarkedToRemove": false,
+          "Invincible": false,
+          "health": 10,
+          "parent": 7,
+          "x": 501,
+          "y": 1146,
+          "vx": 0,
+          "vy": 0,
+          "hitbox": {
+            "left": 483,
+            "top": 1130,
+            "right": 507,
+            "bottom": 1162
+          }
+        },
+        {
+          "type": "AxeMax",
+          "Index": 15,
+          "Alive": false,
+          "Spawning": false,
+          "MarkedToRemove": false,
+          "Invincible": false,
+          "health": 0,
+          "parent": null,
+          "x": 981,
+          "y": 1128,
+          "vx": 0,
+          "vy": 0,
+          "hitbox": {
+            "left": 968,
+            "top": 1117,
+            "right": 994,
+            "bottom": 1134
+          }
+        },
+        {
+          "type": "AxeMaxTrunkBase",
+          "Index": 16,
+          "Alive": false,
+          "Spawning": false,
+          "MarkedToRemove": false,
+          "Invincible": false,
+          "health": 0,
+          "parent": null,
+          "x": 0,
+          "y": 0,
+          "vx": 0,
+          "vy": 0,
+          "hitbox": {
+            "left": -13,
+            "top": -11,
+            "right": 13,
+            "bottom": 6
+          }
+        },
+        {
+          "type": "AxeMaxLumberjack",
+          "Index": 17,
+          "Alive": false,
+          "Spawning": false,
+          "MarkedToRemove": false,
+          "Invincible": false,
+          "health": 1,
+          "parent": null,
+          "x": 0,
+          "y": 0,
+          "vx": 0,
+          "vy": 0,
+          "hitbox": {
+            "left": -6,
+            "top": -16,
+            "right": 18,
+            "bottom": 16
+          }
+        },
+        {
+          "type": "AxeMaxTrunk",
+          "Index": 157,
+          "Alive": true,
+          "Spawning": false,
+          "MarkedToRemove": false,
+          "Invincible": false,
+          "health": 16,
+          "parent": null,
+          "x": 469,
+          "y": 1144,
+          "vx": 0,
+          "vy": 0,
+          "hitbox": {
+            "left": 456,
+            "top": 1133,
+            "right": 482,
+            "bottom": 1149
+          }
+        },
+        {
+          "type": "AxeMaxTrunkHurtbox",
+          "Index": 158,
+          "Alive": true,
+          "Spawning": false,
+          "MarkedToRemove": false,
+          "Invincible": false,
+          "health": 3,
+          "parent": 157,
+          "x": 469,
+          "y": 1144,
+          "vx": 0,
+          "vy": 0,
+          "hitbox": {
+            "left": 456,
+            "top": 1138,
+            "right": 482,
+            "bottom": 1150
+          }
+        },
+        {
+          "type": "AxeMaxTrunk",
+          "Index": 150,
+          "Alive": true,
+          "Spawning": false,
+          "MarkedToRemove": false,
+          "Invincible": false,
+          "health": 16,
+          "parent": null,
+          "x": 469,
+          "y": 1139,
+          "vx": 0,
+          "vy": 0,
+          "hitbox": {
+            "left": 456,
+            "top": 1128,
+            "right": 482,
+            "bottom": 1144
+          }
+        },
+        {
+          "type": "AxeMaxTrunkHurtbox",
+          "Index": 151,
+          "Alive": false,
+          "Spawning": false,
+          "MarkedToRemove": false,
+          "Invincible": true,
+          "health": 1,
+          "parent": null,
+          "x": 0,
+          "y": 0,
+          "vx": 0,
+          "vy": 0,
+          "hitbox": {
+            "left": -13,
+            "top": -6,
+            "right": 13,
+            "bottom": 6
+          }
+        },
+        {
+          "type": "BusterLemon",
+          "Index": 152,
+          "Alive": true,
+          "Spawning": false,
+          "MarkedToRemove": false,
+          "Invincible": false,
+          "health": 16,
+          "parent": null,
+          "x": 458.5,
+          "y": 1157.6171875,
+          "vx": 5,
+          "vy": 0,
+          "hitbox": {
+            "left": 454.5,
+            "top": 1153.6171875,
+            "right": 462.5,
+            "bottom": 1161.6171875
+          }
+        }
+      ]
+    },
+    {
+      "frame": 370,
+      "actors": [
+        {
+          "type": "AxeMax",
+          "Index": 7,
+          "Alive": true,
+          "Spawning": false,
+          "MarkedToRemove": false,
+          "Invincible": false,
+          "health": 16,
+          "parent": null,
+          "x": 469,
+          "y": 1160,
+          "vx": 0,
+          "vy": 0,
+          "hitbox": {
+            "left": 456,
+            "top": 1149,
+            "right": 482,
+            "bottom": 1166
+          }
+        },
+        {
+          "type": "AxeMaxTrunkBase",
+          "Index": 8,
+          "Alive": true,
+          "Spawning": false,
+          "MarkedToRemove": false,
+          "Invincible": false,
+          "health": 16,
+          "parent": 7,
+          "x": 469,
+          "y": 1160,
+          "vx": 0,
+          "vy": 0,
+          "hitbox": {
+            "left": 456,
+            "top": 1149,
+            "right": 482,
+            "bottom": 1166
+          }
+        },
+        {
+          "type": "AxeMaxLumberjack",
+          "Index": 9,
+          "Alive": true,
+          "Spawning": false,
+          "MarkedToRemove": false,
+          "Invincible": false,
+          "health": 9,
+          "parent": 7,
+          "x": 501,
+          "y": 1146,
+          "vx": 0,
+          "vy": 0,
+          "hitbox": {
+            "left": 483,
+            "top": 1130,
+            "right": 507,
+            "bottom": 1162
+          }
+        },
+        {
+          "type": "AxeMax",
+          "Index": 15,
+          "Alive": false,
+          "Spawning": false,
+          "MarkedToRemove": false,
+          "Invincible": false,
+          "health": 0,
+          "parent": null,
+          "x": 981,
+          "y": 1128,
+          "vx": 0,
+          "vy": 0,
+          "hitbox": {
+            "left": 968,
+            "top": 1117,
+            "right": 994,
+            "bottom": 1134
+          }
+        },
+        {
+          "type": "AxeMaxTrunkBase",
+          "Index": 16,
+          "Alive": false,
+          "Spawning": false,
+          "MarkedToRemove": false,
+          "Invincible": false,
+          "health": 0,
+          "parent": null,
+          "x": 0,
+          "y": 0,
+          "vx": 0,
+          "vy": 0,
+          "hitbox": {
+            "left": -13,
+            "top": -11,
+            "right": 13,
+            "bottom": 6
+          }
+        },
+        {
+          "type": "AxeMaxLumberjack",
+          "Index": 17,
+          "Alive": false,
+          "Spawning": false,
+          "MarkedToRemove": false,
+          "Invincible": false,
+          "health": 1,
+          "parent": null,
+          "x": 0,
+          "y": 0,
+          "vx": 0,
+          "vy": 0,
+          "hitbox": {
+            "left": -6,
+            "top": -16,
+            "right": 18,
+            "bottom": 16
+          }
+        },
+        {
+          "type": "AxeMaxTrunk",
+          "Index": 157,
+          "Alive": true,
+          "Spawning": false,
+          "MarkedToRemove": false,
+          "Invincible": false,
+          "health": 16,
+          "parent": null,
+          "x": 469,
+          "y": 1144,
+          "vx": 0,
+          "vy": 0,
+          "hitbox": {
+            "left": 456,
+            "top": 1133,
+            "right": 482,
+            "bottom": 1149
+          }
+        },
+        {
+          "type": "AxeMaxTrunkHurtbox",
+          "Index": 158,
+          "Alive": true,
+          "Spawning": false,
+          "MarkedToRemove": false,
+          "Invincible": false,
+          "health": 3,
+          "parent": 157,
+          "x": 469,
+          "y": 1144,
+          "vx": 0,
+          "vy": 0,
+          "hitbox": {
+            "left": 456,
+            "top": 1138,
+            "right": 482,
+            "bottom": 1150
+          }
+        },
+        {
+          "type": "AxeMaxTrunk",
+          "Index": 150,
+          "Alive": true,
+          "Spawning": false,
+          "MarkedToRemove": false,
+          "Invincible": false,
+          "health": 16,
+          "parent": null,
+          "x": 469,
+          "y": 1129,
+          "vx": 0,
+          "vy": 0,
+          "hitbox": {
+            "left": 456,
+            "top": 1118,
+            "right": 482,
+            "bottom": 1134
+          }
+        },
+        {
+          "type": "AxeMaxTrunkHurtbox",
+          "Index": 151,
+          "Alive": false,
+          "Spawning": false,
+          "MarkedToRemove": false,
+          "Invincible": true,
+          "health": 1,
+          "parent": null,
+          "x": 0,
+          "y": 0,
+          "vx": 0,
+          "vy": 0,
+          "hitbox": {
+            "left": -13,
+            "top": -6,
+            "right": 13,
+            "bottom": 6
+          }
+        },
+        {
+          "type": "BusterLemon",
+          "Index": 152,
+          "Alive": true,
+          "Spawning": false,
+          "MarkedToRemove": false,
+          "Invincible": false,
+          "health": 16,
+          "parent": null,
+          "x": 483,
+          "y": 1157.6171875,
+          "vx": 0,
+          "vy": 0,
+          "hitbox": {
+            "left": 479,
+            "top": 1153.6171875,
+            "right": 487,
+            "bottom": 1161.6171875
+          }
+        },
+        {
+          "type": "BusterLemon",
+          "Index": 148,
+          "Alive": true,
+          "Spawning": false,
+          "MarkedToRemove": false,
+          "Invincible": false,
+          "health": 16,
+          "parent": null,
+          "x": 481,
+          "y": 1154.6171875,
+          "vx": 5.5,
+          "vy": 0,
+          "hitbox": {
+            "left": 477,
+            "top": 1150.6171875,
+            "right": 485,
+            "bottom": 1158.6171875
+          }
+        }
+      ]
+    },
+    {
+      "frame": 381,
+      "actors": [
+        {
+          "type": "AxeMax",
+          "Index": 7,
+          "Alive": true,
+          "Spawning": false,
+          "MarkedToRemove": false,
+          "Invincible": false,
+          "health": 16,
+          "parent": null,
+          "x": 469,
+          "y": 1160,
+          "vx": 0,
+          "vy": 0,
+          "hitbox": {
+            "left": 456,
+            "top": 1149,
+            "right": 482,
+            "bottom": 1166
+          }
+        },
+        {
+          "type": "AxeMaxTrunkBase",
+          "Index": 8,
+          "Alive": true,
+          "Spawning": false,
+          "MarkedToRemove": false,
+          "Invincible": false,
+          "health": 16,
+          "parent": 7,
+          "x": 469,
+          "y": 1160,
+          "vx": 0,
+          "vy": 0,
+          "hitbox": {
+            "left": 456,
+            "top": 1149,
+            "right": 482,
+            "bottom": 1166
+          }
+        },
+        {
+          "type": "AxeMaxLumberjack",
+          "Index": 9,
+          "Alive": true,
+          "Spawning": false,
+          "MarkedToRemove": false,
+          "Invincible": false,
+          "health": 8,
+          "parent": 7,
+          "x": 501,
+          "y": 1146,
+          "vx": 0,
+          "vy": 0,
+          "hitbox": {
+            "left": 483,
+            "top": 1130,
+            "right": 507,
+            "bottom": 1162
+          }
+        },
+        {
+          "type": "AxeMax",
+          "Index": 15,
+          "Alive": false,
+          "Spawning": false,
+          "MarkedToRemove": false,
+          "Invincible": false,
+          "health": 0,
+          "parent": null,
+          "x": 981,
+          "y": 1128,
+          "vx": 0,
+          "vy": 0,
+          "hitbox": {
+            "left": 968,
+            "top": 1117,
+            "right": 994,
+            "bottom": 1134
+          }
+        },
+        {
+          "type": "AxeMaxTrunkBase",
+          "Index": 16,
+          "Alive": false,
+          "Spawning": false,
+          "MarkedToRemove": false,
+          "Invincible": false,
+          "health": 0,
+          "parent": null,
+          "x": 0,
+          "y": 0,
+          "vx": 0,
+          "vy": 0,
+          "hitbox": {
+            "left": -13,
+            "top": -11,
+            "right": 13,
+            "bottom": 6
+          }
+        },
+        {
+          "type": "AxeMaxLumberjack",
+          "Index": 17,
+          "Alive": false,
+          "Spawning": false,
+          "MarkedToRemove": false,
+          "Invincible": false,
+          "health": 1,
+          "parent": null,
+          "x": 0,
+          "y": 0,
+          "vx": 0,
+          "vy": 0,
+          "hitbox": {
+            "left": -6,
+            "top": -16,
+            "right": 18,
+            "bottom": 16
+          }
+        },
+        {
+          "type": "AxeMaxTrunk",
+          "Index": 157,
+          "Alive": true,
+          "Spawning": false,
+          "MarkedToRemove": false,
+          "Invincible": false,
+          "health": 16,
+          "parent": null,
+          "x": 469,
+          "y": 1144,
+          "vx": 0,
+          "vy": 0,
+          "hitbox": {
+            "left": 456,
+            "top": 1133,
+            "right": 482,
+            "bottom": 1149
+          }
+        },
+        {
+          "type": "AxeMaxTrunkHurtbox",
+          "Index": 158,
+          "Alive": true,
+          "Spawning": false,
+          "MarkedToRemove": false,
+          "Invincible": false,
+          "health": 2,
+          "parent": 157,
+          "x": 469,
+          "y": 1144,
+          "vx": 0,
+          "vy": 0,
+          "hitbox": {
+            "left": 456,
+            "top": 1138,
+            "right": 482,
+            "bottom": 1150
+          }
+        },
+        {
+          "type": "AxeMaxTrunk",
+          "Index": 150,
+          "Alive": true,
+          "Spawning": false,
+          "MarkedToRemove": false,
+          "Invincible": false,
+          "health": 16,
+          "parent": null,
+          "x": 469,
+          "y": 1128,
+          "vx": 0,
+          "vy": 0,
+          "hitbox": {
+            "left": 456,
+            "top": 1117,
+            "right": 482,
+            "bottom": 1133
+          }
+        },
+        {
+          "type": "AxeMaxTrunkHurtbox",
+          "Index": 151,
+          "Alive": true,
+          "Spawning": false,
+          "MarkedToRemove": false,
+          "Invincible": false,
+          "health": 3,
+          "parent": 150,
+          "x": 469,
+          "y": 1128,
+          "vx": 0,
+          "vy": 0,
+          "hitbox": {
+            "left": 456,
+            "top": 1122,
+            "right": 482,
+            "bottom": 1134
+          }
+        }
+      ]
+    }
+  ]
+}

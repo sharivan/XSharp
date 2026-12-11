@@ -20,6 +20,9 @@
 - Launch automated BizHawk instances through `tools/bizhawk/background_process.py`.
   Keep them on a private non-input desktop so startup/forms cannot interrupt the
   user's foreground work. Preserve the user's emulator configuration and movies.
+- Keep automated XSharp playback muted from sound-channel construction using
+  output-only mute. A one-time Volume=0 assignment is insufficient because cue
+  playback can restore logical volume. Preserve the user's audio configuration.
 - Reuse existing reverse-engineering notes, source receipts, ROM code/tables and
   captures before starting another live-original investigation. Use BizHawk only
   for a concrete unresolved behavior/PPU association or a necessary regression

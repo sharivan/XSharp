@@ -161,6 +161,55 @@ The comparator rejects unsupported pre-spawn state and supports explicitly decla
 After this diagnostic, the inventory has94 receipts and514 managed test files:
 37 partially mapped receipts,54 pending and3 stale. The historical gaps remain.
 
+## Penguin begin: native slope contact follow-up
+
+The first ground-contact discrepancy is repaired from X1 USA1.0/Rev1 source.
+All1,026 retained source bytes and the six default collision/checkpoint/event
+resources agree across those revisions. The native one-based center-foot sample,
+integer Y rounding and non-blocking slope side handlers are preserved. At the
+user's request this is now the shared player-physics default, inherited by common,
+custom and all three game profiles; source certification is still X1-specific.
+
+The new default initially failed six of seven new cross-profile assertions before
+being enabled. The final45 focused contact/source/shape cases pass, including
+walking over the same native slope clip under common/custom/X1/X2/X3 and strict
+X1. Independent movement-input release delays remain profile-specific. The first
+production position difference moves from271 to381;222 of833 input results now
+have exact X/Y/VX/VY (26.6506602641% of the explicit159..991 suffix). This is not a
+whole-movie fidelity percentage. RNG216, camera381, velocity398 and HP413 still
+differ; startup and native actor/event initialization remain incomplete.
+
+The381 contact diagnostic identifies two prematurely regenerated solid Axe Max logs, while the
+original WRAM shows those movable logs retired at338 with HP80. The base survives; at381 the native replacement is only initializing at its
+base height. The engine actor trace confirms rapid destruction/replacement.
+The cause in damage/contact/regeneration is under investigation; the creation-time
+Invincible flag is cleared by Sprite.OnSpawn and is not an established cause.
+
+MegaEDX and HunterBaseStudio expose the same11 named research symbols for the two
+USA revisions. Studio local commitd2b344b has72 passing tests,3 optional-ROM cases
+not run,0 failures; runtime animation/physics integration there remains separate.
+All41 regenerated editable ownership manifests and package/converter hashes have
+been verified. The complete shared gate passed8,059 managed and255 Python tests, with0 failures
+and0 skips, after adopting the global default. All169 renderer cases and both
+production replay contracts passed. The final Penguin CSV repeats identically
+across834 states. Demo/Sandbox Release builds passed with0 warnings/errors.
+The earlier strict-only gate was interrupted during renderer testing and is not
+recorded as a complete passing run.
+
+After resolving `Penguin Stage (begin).bk2`, follow the exact user-requested order:
+entering the cave, capsule, post capsule, ride armor, ending, then Penguin Fight.
+See [the source/evidence and explicit queue](../parity/penguin-stage-begin/slope-fix/README.md).
+These follow-up movies have not yet been certified.
+
+The refreshed coverage inventory has95 receipts and517 managed test files:
+38 partially mapped receipts,54 pending and3 stale. Historical gaps remain.
+
+All three parity hosts now set output-only host mute at channel construction,
+before music/level startup. The X1 host asserts all eight outputs remain muted
+after initialization and every compared update; the repaired production CSV is
+byte-identical across all834 states. Logical channel volume alone was inadequate
+because cue playback can restore it. User audio configuration remains intact.
+
 ## Remaining work and historical boundaries
 
 The main goal remains active. The requested Penguin begin comparison has identified

@@ -1174,6 +1174,16 @@ public abstract class Sprite : Entity, IRenderable
         return base.CheckTouching(entity);
     }
 
+    /// <summary>Optional controller-defined slope motion; the shared sweep still resolves solid walls.</summary>
+    protected virtual bool TryGetSlopeMotion(SpriteCollider collider, FixedSingle dx, out Vector motion)
+    {
+        motion = Vector.NULL_VECTOR;
+        return false;
+    }
+
+    /// <summary>Materials ignored by this actor's horizontal world/sprite probes.</summary>
+    protected internal virtual CollisionFlags GetHorizontalCollisionIgnoreFlags(SpriteCollider collider) => CollisionFlags.NONE;
+
     private void MoveAlongSlope(SpriteCollider collider, RightTriangle slope, FixedSingle dx, bool gravity, bool autoAdjustOnTheFloor)
     {
         Vector requestedOrigin = collider.Box.Origin;
@@ -1185,14 +1195,18 @@ public abstract class Sprite : Entity, IRenderable
         int dxs = dx.Signal;
         bool goingDown = dxs == slopeSign;
 
-        var dy = (FixedSingle) (((FixedDouble) slope.VCathetus * dx / slope.HCathetus).Abs * dxs * slopeSign);
-        Vector delta = (dx, dy);
+        bool controllerMotion = TryGetSlopeMotion(collider, dx, out Vector delta);
+        if (!controllerMotion)
+        {
+            var dy = (FixedSingle) (((FixedDouble) slope.VCathetus * dx / slope.HCathetus).Abs * dxs * slopeSign);
+            delta = (dx, dy);
+        }
         requestedOrigin += delta;
 
         collider.Translate(delta);
 
         var boxCollider = dx > 0 ? lastRightCollider | collider.RightCollider : lastLeftCollider | collider.LeftCollider;
-        var collisionFlags = Engine.World.GetCollisionFlags(boxCollider, collider.IgnoreSprites, CollisionFlags.NONE, collider.CheckCollisionWithWorld, collider.CheckCollisionWithSolidSprites);
+        var collisionFlags = Engine.World.GetCollisionFlags(boxCollider, collider.IgnoreSprites, GetHorizontalCollisionIgnoreFlags(collider), collider.CheckCollisionWithWorld, collider.CheckCollisionWithSolidSprites);
 
         if (collisionFlags.CanBlockTheMove(delta.GetDirection()))
         {
@@ -1200,10 +1214,10 @@ public abstract class Sprite : Entity, IRenderable
             collider.MoveContactSolid(delta, dx.Abs.Ceil(), (goingDown ? Direction.NONE : Direction.UP) | (dxs > 0 ? Direction.RIGHT : Direction.LEFT), CollisionFlags.SLOPE);
         }
 
-        if (gravity)
+        if (gravity && !controllerMotion)
             collider.TryMoveContactFloor();
 
-        if (collider.Landed && autoAdjustOnTheFloor)
+        if (!controllerMotion && collider.Landed && autoAdjustOnTheFloor)
             collider.AdjustOnTheFloor();
 
         // Slope following uses a diagonal sweep rather than MoveX's flat-wall
@@ -1231,7 +1245,7 @@ public abstract class Sprite : Entity, IRenderable
         collider.Translate(delta);
 
         var boxCollider = dx > 0 ? lastRightCollider | collider.RightCollider : lastLeftCollider | collider.LeftCollider;
-        var collisionFlags = Engine.World.GetCollisionFlags(boxCollider, collider.IgnoreSprites, CollisionFlags.NONE, collider.CheckCollisionWithWorld, collider.CheckCollisionWithSolidSprites);
+        var collisionFlags = Engine.World.GetCollisionFlags(boxCollider, collider.IgnoreSprites, GetHorizontalCollisionIgnoreFlags(collider), collider.CheckCollisionWithWorld, collider.CheckCollisionWithSolidSprites);
 
         if (collisionFlags.CanBlockTheMove(delta.GetDirection()))
         {
@@ -1381,6 +1395,11 @@ public abstract class Sprite : Entity, IRenderable
 
         if (delta.Y >= 0)
         {
+            if (TryGetSlopeMotion(collider, 0, out Vector supportMotion))
+            {
+                collider.Translate(supportMotion);
+                return;
+            }
             if (collider.Landed)
             {
                 if (autoAdjustOnTheFloor)

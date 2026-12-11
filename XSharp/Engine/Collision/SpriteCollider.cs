@@ -307,8 +307,9 @@ public class SpriteCollider
 
         downCollisionChecker.Setup(DownCollider, CollisionFlags.NONE, checkCollisionWithWorld, checkCollisionWithSolidSprites, UseCollisionPlacements);
         upCollisionChecker.Setup(UpCollider, CollisionFlags.TOP_LADDER | CollisionFlags.SLOPE, checkCollisionWithWorld, checkCollisionWithSolidSprites, UseCollisionPlacements);
-        leftCollisionChecker.Setup(LeftCollider, CollisionFlags.TOP_LADDER, checkCollisionWithWorld, checkCollisionWithSolidSprites, UseCollisionPlacements);
-        rightCollisionChecker.Setup(RightCollider, CollisionFlags.TOP_LADDER, checkCollisionWithWorld, checkCollisionWithSolidSprites, UseCollisionPlacements);
+        var horizontalIgnore = CollisionFlags.TOP_LADDER | (Owner?.GetHorizontalCollisionIgnoreFlags(this) ?? CollisionFlags.NONE);
+        leftCollisionChecker.Setup(LeftCollider, horizontalIgnore, checkCollisionWithWorld, checkCollisionWithSolidSprites, UseCollisionPlacements);
+        rightCollisionChecker.Setup(RightCollider, horizontalIgnore, checkCollisionWithWorld, checkCollisionWithSolidSprites, UseCollisionPlacements);
         innerCollisionChecker.Setup(box, CollisionFlags.NONE, checkCollisionWithWorld, checkCollisionWithSolidSprites, UseCollisionPlacements);
 
         UpdateFlags();
@@ -352,7 +353,8 @@ public class SpriteCollider
         if (dir.X > 0)
         {
             lastBox = rightCollisionChecker.TestBox;
-            rightCollisionChecker.IgnoreFlags = ignore | CollisionFlags.LADDER | CollisionFlags.TOP_LADDER | CollisionFlags.WATER | CollisionFlags.WATER_SURFACE;
+            rightCollisionChecker.IgnoreFlags = ignore | CollisionFlags.LADDER | CollisionFlags.TOP_LADDER | CollisionFlags.WATER | CollisionFlags.WATER_SURFACE |
+                (Owner?.GetHorizontalCollisionIgnoreFlags(this) ?? CollisionFlags.NONE);
             if (masks.HasFlag(Direction.RIGHT))
                 contact |= rightCollisionChecker.MoveContactSolid(dir, maxDistance);
             else
@@ -363,7 +365,8 @@ public class SpriteCollider
         else if (dir.X < 0)
         {
             lastBox = leftCollisionChecker.TestBox;
-            leftCollisionChecker.IgnoreFlags = ignore | CollisionFlags.LADDER | CollisionFlags.TOP_LADDER | CollisionFlags.WATER | CollisionFlags.WATER_SURFACE;
+            leftCollisionChecker.IgnoreFlags = ignore | CollisionFlags.LADDER | CollisionFlags.TOP_LADDER | CollisionFlags.WATER | CollisionFlags.WATER_SURFACE |
+                (Owner?.GetHorizontalCollisionIgnoreFlags(this) ?? CollisionFlags.NONE);
             if (masks.HasFlag(Direction.LEFT))
                 contact |= leftCollisionChecker.MoveContactSolid(dir, maxDistance);
             else

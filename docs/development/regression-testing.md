@@ -81,12 +81,12 @@ The aligned frame zero is excluded from parity percentages.
 
 When `Penguin Stage (begin).bk2` is available in the same movie directory, the
 runner also checks its explicitly bounded production suffix159..991, after
-one-time alignment at158. It protects motion through270, stored velocity
+one-time alignment at158. It protects motion through380, stored velocity
 through397, camera through380, RNG through215 and HP through412. Standing,
 walking preparation and walking transitions through270 are included. The
 pre-spawn/teleport opening is unsupported by this gameplay adapter and must be
 rejected; later terrain/scene discrepancies remain open. See
-`docs/parity/penguin-stage-begin/README.md`; these prefixes are not a certificate
+`docs/parity/penguin-stage-begin/slope-fix/README.md`; these prefixes are not a certificate
 for the entire movie or actor scene.
 
 ## Historical coverage audit
@@ -109,3 +109,10 @@ assertions prove and exclude. Reported bugs should first fail that regression.
 Run affected cases and shared-component checks before a local commit/merge.
 Do not promote a strict X1 observation to X2/X3 defaults without verifying the
 other games; preserve their already calibrated clips throughout.
+
+The shared native slope-contact default is explicitly requested engine policy.
+Its source receipt covers the two X1 USA revisions. Six-profile player/world
+walking tests and all-game shared regressions protect the adoption; they do not
+replace future X2/X3 original-code comparison. Production parity hosts must mute
+output channels from construction. The Penguin runner performs the no-playback
+factory preflight and checks mute after every compared update.

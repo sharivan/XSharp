@@ -36,7 +36,7 @@ with `--allow-clip`; its default still rejects partial comparisons. Reports mark
 833-input denominator. This does not certify the skipped opening sequence.
 
 `tools/parity/run_x1_penguin_begin_replay.py` protects only the established
-prefixes recorded in `docs/parity/penguin-stage-begin/README.md`. It also checks
+prefixes recorded in `docs/parity/penguin-stage-begin/slope-fix/README.md`. It also checks
 that the unsupported full startup is rejected. Later differences remain visible
 in the retained comparison; the regression does not bless those differences.
 
@@ -65,5 +65,18 @@ substituted to label an X1 run as fully faithful.
 New X1 walking calibration is isolated in `x1-strict`, implemented by
 `StrictMegaManXPhysicsProfile` derived from the general X1 preset. The effective
 physics name now identifies strict mode explicitly. General `x1` and the X2/X3
-presets retain their existing defaults. See the [cross-game review requirement](../../docs/physics-cross-game-calibration.md)
+presets retain their existing timing defaults. Native center-foot slope contact
+is now a shared default at the user's request; see the slope-fix evidence above
+for its X1 source scope. See the [cross-game review requirement](../../docs/physics-cross-game-calibration.md)
 before promoting newly observed timing to shared engine behavior.
+
+The host creates every sound channel with output-only Muted=true before startup.
+It verifies all eight channels remain muted after initialization and each compared
+update. `--verify-muted-channel-factory` checks this construction policy and logical
+volume restoration without starting playback or a level. This replaces the
+insufficient one-time Volume=0 assignment and preserves the user's configuration.
+
+Optional `--trace-first-difference` retains nearby solid contacts at the first
+position discrepancy. `--trace-actors` retains Axe Max/weapon lifecycle details
+for300..400. Both are read-only diagnostics, declared in the report, and disabled
+by default. The actor trace reproduced the same834-state motion CSV.

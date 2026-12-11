@@ -3,9 +3,9 @@
   "hashing": "SHA256 of UTF-8 text without BOM and with normalized LF line endings",
   "scope": "Discovery of named historical validation receipts and managed test files; not a completeness claim or semantic coverage proof",
   "command": "pwsh -NoProfile -File tools/Test-Regressions.ps1 -NoRestore",
-  "historicalReceiptCount": 94,
+  "historicalReceiptCount": 95,
   "managedTestProjectCount": 9,
-  "managedTestFileCount": 514,
+  "managedTestFileCount": 517,
   "records": [
     {
       "artifact": "docs/audio-extractor-validation.json",
@@ -582,6 +582,21 @@
       "automatedCases": []
     },
     {
+      "artifact": "docs/parity/penguin-stage-begin/ground-contact-validation.json",
+      "sha256": "10EFA8480274D38E34748264814B52373C49936F4259A59F3DA2A4D521DF6446",
+      "coverageReview": "mapped-partial",
+      "automatedCases": [
+        "penguin-ground-contact",
+        "native-slope-heights",
+        "x1-slope-research-api",
+        "x1-slope-source",
+        "x1-slope-research-sync",
+        "penguin-slope-production",
+        "penguin-slope-contract",
+        "penguin-parity-silent-output"
+      ]
+    },
+    {
       "artifact": "docs/parity/penguin-stage-begin/validation.json",
       "sha256": "A3CCC35D3DA7BB8C08296DA0E12A73B5BFD72A724F63CB87C01B58657FAD9E1A",
       "coverageReview": "mapped-partial",
@@ -783,7 +798,7 @@
     },
     {
       "project": "XSharp.Tests/XSharp.Tests.csproj",
-      "testFileCount": 415
+      "testFileCount": 418
     }
   ],
   "managedTestFiles": [
@@ -1032,6 +1047,7 @@
     "XSharp.Tests/LogicScriptEntityTests.cs",
     "XSharp.Tests/MissileNativeTests.cs",
     "XSharp.Tests/MixedCapsulePoseTests.cs",
+    "XSharp.Tests/Mmx1SlopeResearchTests.cs",
     "XSharp.Tests/Mmx2RuntimeResearchTests.cs",
     "XSharp.Tests/MoleBorerSoundTests.cs",
     "XSharp.Tests/MorphMothEnemyIntegrationTests.cs",
@@ -1137,6 +1153,7 @@
     "XSharp.Tests/SnesDmaTimingTests.cs",
     "XSharp.Tests/SnesNtscCpuClockTests.cs",
     "XSharp.Tests/SnesObjectSlotPoolTests.cs",
+    "XSharp.Tests/SnesSlopeSurfaceTests.cs",
     "XSharp.Tests/SnesTileRendererTests.cs",
     "XSharp.Tests/SnesWindowColorTests.cs",
     "XSharp.Tests/SnowballCombatTests.cs",
@@ -1203,6 +1220,7 @@
     "XSharp.Tests/X1LiftCannonControlTests.cs",
     "XSharp.Tests/X1MissileControlTests.cs",
     "XSharp.Tests/X1PauseMenuTests.cs",
+    "XSharp.Tests/X1PenguinGroundContactTests.cs",
     "XSharp.Tests/X1PlayerWaitNativeTests.cs",
     "XSharp.Tests/X1RayBitControlTests.cs",
     "XSharp.Tests/X1ReserveBankTests.cs",

@@ -1,0 +1,50 @@
+using XSharp.Engine.Collision;
+using XSharp.Math.Fixed;
+using XSharp.Math.Fixed.Geometry;
+using static XSharp.Engine.Consts;
+using static XSharp.Engine.Functions;
+
+namespace XSharp.Engine.Entities;
+
+public partial class Player
+{
+    // $84:935D maps all twelve slope side handlers to LDA00/RTS at977A.
+    protected internal override CollisionFlags GetHorizontalCollisionIgnoreFlags(SpriteCollider collider)
+        => Physics.UseOriginalSlopeContact && collider == worldCollider
+            ? CollisionFlags.SLOPE : base.GetHorizontalCollisionIgnoreFlags(collider);
+
+    protected override bool TryGetSlopeMotion(SpriteCollider collider, FixedSingle dx, out Vector motion)
+    {
+        motion = (dx, 0);
+        if (!Physics.UseOriginalSlopeContact || collider != worldCollider || Velocity.Y != 0 ||
+            !(Walking || Standing || Dashing || PostDashing))
+            return false;
+
+        // $84:9242..92AB marks only the center probe for slope contact. The
+        // side probes may support blocks, but must not lift X onto a slope.
+        // Grounded probing extends by four pixels (six in the native water mode).
+        int reach = collider.Underwater ? 6 : 4;
+        var point = new Vector((collider.Box.Origin.X + dx).Floor(), collider.Box.Bottom.Floor() + reach);
+        var map = Engine.World.ForegroundLayout.GetMapFrom(point);
+        if (map?.CollisionData is CollisionData.UP_SLOPE_BASE or CollisionData.DOWN_SLOPE_BASE or CollisionData.SLIPPERY_SLOPE_BASE)
+        {
+            point -= (0, MAP_SIZE);
+            map = Engine.World.ForegroundLayout.GetMapFrom(point);
+        }
+        if (map == null) return collider.LandedOnSlope;
+        var cell = GetMapBoundingBox(GetMapCellFromPos(point));
+        int pixelX = (int)(point.X - cell.Left);
+        if (SnesSlopeSurface.TryGetHeight(map.CollisionData, pixelX, out int height))
+        {
+            var correction = cell.Top + height - collider.Box.Bottom.Floor();
+            if (correction.Abs <= reach)
+            {
+                motion = (dx, correction);
+                return true;
+            }
+        }
+        // The integer correction preserves the incoming fractional Y byte.
+        // A slope underneath the leading edge cannot replace center support.
+        return collider.LandedOnSlope;
+    }
+}

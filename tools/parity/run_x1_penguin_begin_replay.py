@@ -11,7 +11,7 @@ from audit_movie_motion import audit, require
 ROOT = Path(__file__).resolve().parents[2]
 
 
-def verify_contract(rows, report):
+def verify_contract(rows, report, *, motion_last=380):
     require(len(rows) == 834 and [int(r['frame']) for r in rows] == list(range(158, 992)),
             'Expected original frame158 and all833 subsequent input results.')
     require(report['firstComparedFrame'] == 158 and not report['completeMovie'] and
@@ -19,9 +19,10 @@ def verify_contract(rows, report):
             'Expected an explicit unassisted gameplay suffix, not complete-movie parity.')
     for row in rows:
         frame = int(row['frame'])
-        if frame <= 270:
+        if frame <= motion_last:
             for field in ('dx', 'dy', 'dvx', 'dvy', 'x_residue', 'y_residue', 'vx_residue', 'vy_residue'):
                 require(int(row[field]) == 0, f'Penguin{frame}: validated {field} regressed.')
+        if frame <= 270:
             # Native init/standing, walking preparation and walking have distinct
             # engine FSM phases; preserve the reviewed transition categories.
             state = 'STAND' if frame == 158 else 'PRE_WALK' if frame <= 163 else 'WALK'
@@ -61,6 +62,9 @@ def main():
     startup = subprocess.STARTUPINFO()
     startup.dwFlags |= subprocess.STARTF_USESHOWWINDOW
     startup.wShowWindow = 0
+    with (output/'mute-factory.log').open('w', encoding='utf-8') as log:
+        subprocess.run([str(host), '--verify-muted-channel-factory'], cwd=ROOT, startupinfo=startup,
+                       stdout=log, stderr=subprocess.STDOUT, check=True, timeout=30)
     comparison = output/'engine'
     command = [str(host), str(args.movie.resolve()), str(reference),
                str(ROOT/'XSharp.LevelSandbox/Assets/Levels/X1/08.xlevel')]
@@ -78,7 +82,7 @@ def main():
     report = json.loads((comparison/'report.json').read_text(encoding='utf-8-sig'))
     verify_contract(rows, report)
     (output/'motion-audit.json').write_text(json.dumps(result, indent=2)+'\n', encoding='utf-8')
-    print('Validated Penguin begin motion159..270, velocity through397, camera through380, RNG through215, HP through412; startup and later discrepancies remain open.')
+    print('Validated Penguin begin motion159..380, velocity through397, camera through380, RNG through215, HP through412; startup and later discrepancies remain open.')
 
 
 if __name__ == '__main__':

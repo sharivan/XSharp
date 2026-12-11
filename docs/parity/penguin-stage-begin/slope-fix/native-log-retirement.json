@@ -1,0 +1,128 @@
+{
+  "schema": 1,
+  "reference": "native/scene.bin.gz",
+  "rawSha256": "13F73F482A7B5144211F28B4B66BAC6CFB33DEF243E06058081B38F6CAB47039",
+  "scope": "Read-only retained original WRAM observation; two movable logs retire at338 with HP80 while the base survives. Does not by itself identify the complete native damage/resistance algorithm.",
+  "slots": [
+    {
+      "frame": 300,
+      "slot": "1428",
+      "bytes": "0104000000D501008804080002048180002F04FFDCB01C8B9000000000000000D6C0D50188040203000000000000000001000000000000680E0078040E010000",
+      "lifecyclePrefix": "01040000",
+      "healthByte": 3,
+      "presenceByte": 128
+    },
+    {
+      "frame": 300,
+      "slot": "1468",
+      "bytes": "0104000000D501007804080003048180002F04FFE1B01C8C9000000000000000D6C0D50178040203000000000000000000000000000000680E0078040E010000",
+      "lifecyclePrefix": "01040000",
+      "healthByte": 3,
+      "presenceByte": 128
+    },
+    {
+      "frame": 300,
+      "slot": "14A8",
+      "bytes": "0104000000D501006804080003048180002F04FFE1B01C8C9000000000000000D6C0D50168040203000000000000000000000000000000680E0078040E010000",
+      "lifecyclePrefix": "01040000",
+      "healthByte": 3,
+      "presenceByte": 128
+    },
+    {
+      "frame": 337,
+      "slot": "1428",
+      "bytes": "0104000000D501008804080002048180002F04FFDCB01C8B9000000000000000D6C0D50188040203000000000000000001000000000000680E0078040E010000",
+      "lifecyclePrefix": "01040000",
+      "healthByte": 3,
+      "presenceByte": 128
+    },
+    {
+      "frame": 337,
+      "slot": "1468",
+      "bytes": "0104000000D501007804080003048180002F04FFE1B01C8C9000000000000000D6C0D50178040203000000000000000000000000000000680E0078040E010000",
+      "lifecyclePrefix": "01040000",
+      "healthByte": 3,
+      "presenceByte": 128
+    },
+    {
+      "frame": 337,
+      "slot": "14A8",
+      "bytes": "0104000000D501006804080003048180002F04FFE1B01C8C9000000000000000D6C0D50168040203000000000000000000000000000000680E0078040E010000",
+      "lifecyclePrefix": "01040000",
+      "healthByte": 3,
+      "presenceByte": 128
+    },
+    {
+      "frame": 338,
+      "slot": "1428",
+      "bytes": "0104000000D501008804080002048180002F04FFDCB01C8B9000000000000000D6C0D50188040203000000000000000001000000000000680E0078040E010000",
+      "lifecyclePrefix": "01040000",
+      "healthByte": 3,
+      "presenceByte": 128
+    },
+    {
+      "frame": 338,
+      "slot": "1468",
+      "bytes": "0000000000D501007804080003040000002104FFE1B01C8C9000000000000000D6C0D50178040280000000000000000000000000000000680E0078040E010000",
+      "lifecyclePrefix": "00000000",
+      "healthByte": 128,
+      "presenceByte": 0
+    },
+    {
+      "frame": 338,
+      "slot": "14A8",
+      "bytes": "0000000000D501006804080003040000002104FFE1B01C8C9000000000000000D6C0D50168040280000000000000000000000000000000680E0078040E010000",
+      "lifecyclePrefix": "00000000",
+      "healthByte": 128,
+      "presenceByte": 0
+    },
+    {
+      "frame": 370,
+      "slot": "1428",
+      "bytes": "0104000000D501008804080002048180002F04FFDCB01C8B9000000000000000D6C0D50188040203000000000000000001000000000000680E0078040E010000",
+      "lifecyclePrefix": "01040000",
+      "healthByte": 3,
+      "presenceByte": 128
+    },
+    {
+      "frame": 370,
+      "slot": "1468",
+      "bytes": "0000000000D501007804080003040000002104FFE1B01C8C9000000000000000D6C0D50178040280000000000000000000000000000000680E0078040E010000",
+      "lifecyclePrefix": "00000000",
+      "healthByte": 128,
+      "presenceByte": 0
+    },
+    {
+      "frame": 370,
+      "slot": "14A8",
+      "bytes": "0000000000D501006804080003040000002104FFE1B01C8C9000000000000000D6C0D50168040280000000000000000000000000000000680E0078040E010000",
+      "lifecyclePrefix": "00000000",
+      "healthByte": 128,
+      "presenceByte": 0
+    },
+    {
+      "frame": 381,
+      "slot": "1428",
+      "bytes": "0104000000D501008804080002048180002F04FFDCB01C8B9000000000000000D6C0D50188040203000000000000000001000000000000680E0078040E010000",
+      "lifecyclePrefix": "01040000",
+      "healthByte": 3,
+      "presenceByte": 128
+    },
+    {
+      "frame": 381,
+      "slot": "1468",
+      "bytes": "0100000000D501008804080003020000002104FFE1B01C8C9000000000000000D6C0D50178040280000000000000000000000000000000680E0078040E010000",
+      "lifecyclePrefix": "01000000",
+      "healthByte": 128,
+      "presenceByte": 0
+    },
+    {
+      "frame": 381,
+      "slot": "14A8",
+      "bytes": "0000000000D501006804080003040000002104FFE1B01C8C9000000000000000D6C0D50168040280000000000000000000000000000000680E0078040E010000",
+      "lifecyclePrefix": "00000000",
+      "healthByte": 128,
+      "presenceByte": 0
+    }
+  ]
+}

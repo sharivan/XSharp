@@ -1,0 +1,200 @@
+{
+  "date": "2026-12-11",
+  "scope": "Native X1 slope source and shared player-contact default; bounded Penguin begin replay, not full movie/scene parity",
+  "source": {
+    "revisions": [
+      "449A00631208FBCC8D58209E66D0D488674B7FB1",
+      "C65216760BA99178100A10D98457CF11496C2097"
+    ],
+    "retainedBytes": 1026,
+    "sourceBytesIdentical": true,
+    "geometryComparison": "ground-contact-geometry.json",
+    "symbols": 11
+  },
+  "policy": {
+    "defaultFor": [
+      "common",
+      "custom",
+      "x1",
+      "x1-strict",
+      "x2",
+      "x3"
+    ],
+    "customProfileOverride": "UseOriginalSlopeContact",
+    "originalX2X3SourceCertified": false,
+    "priorStrictOnlyGate": "Interrupted during Render when user requested shared default; not a passing full gate"
+  },
+  "regressions": {
+    "originalGroundBefore": "Frame271 Y158 vs159",
+    "sideBefore": {
+      "failed": 20,
+      "passed": 4
+    },
+    "sharedDefaultBefore": {
+      "failed": 6,
+      "passed": 1
+    },
+    "focused": {
+      "passed": 45,
+      "failed": 0,
+      "skipped": 0,
+      "trx": "%TEMP%/xsharp-default-native-slopes-focused-final/focused.trx"
+    },
+    "sharedGate": {
+      "state": "passed",
+      "path": "%TEMP%/xsharp-default-native-slopes-full-regressions",
+      "managedPassed": 8059,
+      "pythonPassed": 255,
+      "failed": 0,
+      "skipped": 0,
+      "managed": [
+        {
+          "project": "dotnet-AudioExtractor.Tests",
+          "passed": 60
+        },
+        {
+          "project": "dotnet-EnemyExtractor.Tests",
+          "passed": 121
+        },
+        {
+          "project": "dotnet-XSharp.Audio.Tests",
+          "passed": 120
+        },
+        {
+          "project": "dotnet-XSharp.Console.Tests",
+          "passed": 53
+        },
+        {
+          "project": "dotnet-XSharp.LevelEditing.Tests",
+          "passed": 58
+        },
+        {
+          "project": "dotnet-XSharp.Physics.Tests",
+          "passed": 50
+        },
+        {
+          "project": "dotnet-XSharp.Render.Tests",
+          "passed": 169
+        },
+        {
+          "project": "dotnet-XSharp.Scripting.Tests",
+          "passed": 31
+        },
+        {
+          "project": "dotnet-XSharp.Tests",
+          "passed": 7397
+        }
+      ],
+      "python": [
+        {
+          "suite": "coverage-inventory",
+          "passed": 4
+        },
+        {
+          "suite": "tools",
+          "passed": 56
+        },
+        {
+          "suite": "parity",
+          "passed": 132
+        },
+        {
+          "suite": "levels",
+          "passed": 30
+        },
+        {
+          "suite": "bizhawk-tools",
+          "passed": 33
+        }
+      ],
+      "icelessProduction": true,
+      "penguinBeginProduction": true,
+      "all834RepeatedStatesIdentical": true
+    },
+    "silentProduction": {
+      "allEightOutputsMutedAtInitializationAndEveryComparedUpdate": true,
+      "repeatedCsvIdenticalStates": 834,
+      "path": "%TEMP%/xsharp-default-slopes-muted-production",
+      "otherParityHostsBuilds": [
+        "MovieParity",
+        "RideArmorParity"
+      ],
+      "existingAudioRegression": "OutputMuteSurvivesVolumeRestoreAndFormatChangesWithoutStoppingPlayback"
+    },
+    "earlyCore": {
+      "passed": 7397,
+      "failed": 0,
+      "skipped": 0,
+      "path": "%TEMP%/xsharp-default-native-slopes-early-core/core.trx"
+    },
+    "silentFactoryBefore": {
+      "failedAsExpected": true,
+      "log": "%TEMP%/xsharp-parity-mute-factory-before.log",
+      "noLevelOrMediaPlaybackStarted": true
+    },
+    "silentFactoryAfter": {
+      "passed": true,
+      "entryPoint": "XSharp.X1MovieParity --verify-muted-channel-factory"
+    }
+  },
+  "comparison": {
+    "referenceAlignedFrame": 158,
+    "inputRange": [
+      159,
+      991
+    ],
+    "inputResults": 833,
+    "exactMotion": 222,
+    "motionPercent": 26.650660264105642,
+    "firstPositionDifference": 381,
+    "firstVelocityDifference": 398,
+    "firstCameraDifference": 381,
+    "firstRngDifference": 216,
+    "firstHpDifference": 413,
+    "nativeCadenceAssistance": false,
+    "completeMovie": false,
+    "wholeSceneParity": false,
+    "firstContactDiagnostic": "slope-fix/engine/first-position-difference.json",
+    "nativeLogs": "slope-fix/native-log-retirement.json"
+  },
+  "regeneration": {
+    "levels": 41,
+    "ownershipAndPackageHashesVerified": true,
+    "converterSha256": "d7da7b43626bed60e235ac7804ab61fa4be91bf75af29b8ceeeb13322b1edee6",
+    "log": "%TEMP%/xsharp-default-native-slopes-regeneration.log"
+  },
+  "hunterBaseStudio": {
+    "commit": "d2b344b",
+    "branch": "feature/x1-slope-research",
+    "passed": 72,
+    "optionalNotExecuted": 3,
+    "failed": 0,
+    "metadataIdentical": true,
+    "runtimePhysicsPort": false
+  },
+  "artifacts": {
+    "slope-fix/actor-follow-up.json": "133E0D8FC90C8FAECE524FE0955BDD1BA65D72A7535E68028D8D15DA827D2705",
+    "slope-fix/engine/comparison.csv": "E614D7D5C24C828C60188002357B602B77E1239F82C05596B4CA822804D30849",
+    "slope-fix/engine/first-position-difference.json": "07613E599CB6BD1425471E9BC4AFBD2D5FE258A871127A303DAE10AA29FDD1C4",
+    "slope-fix/engine/log-lifecycle.json": "62AD955697641732E4C79D35D3FC25B499AAE6624D553DD6CE0C6CA36B3F5CB5",
+    "slope-fix/engine/report.json": "C79BBB1F0D293B7B2CE67A8DE8DDBDAB952B399C9B1B442E6302D7F0F62484E7",
+    "slope-fix/native-log-retirement.json": "DE1DDCB9F0BF33388E144B2D6C43DA3E047387B4170CD28257E5C3F412049893",
+    "slope-fix/README.md": "1DDB53947E484A74DBC694AD102ADCE2FCC9B143FBA8C13B64704CF155DF6CB1",
+    "ground-contact-source.json": "A9927C29F5A6BC6AD34C6E947FB14DAE6726D5D07517C8C1D660EB29E35D730D",
+    "ground-contact-fixture.json": "1F9470BA3FC967FC4E5D38A7C383FD57C4D9DF526B5564DD89B6DC004DBEE780",
+    "ground-contact-geometry.json": "3D42E74596B3C18CDC437F5F7654845246FEAB1602C24E482D2BD922F755A145"
+  },
+  "releaseBuilds": {
+    "demo": true,
+    "sandbox": true,
+    "warnings": 0,
+    "errors": 0
+  },
+  "finalReplayAssemblies": {
+    "XSharp.X1MovieParity.dll": "509994CB8C0C354BC3AC0D67AB41CD08E2010E3F83A9D0FE38E6DCFED7DC5CA9",
+    "XSharp.dll": "F47B32CF2ECDB4A8D0C2BC072860343CD91C3FF0B6C6A14CE483070DE4CDD84D",
+    "XSharpShared.dll": "103EA95CB4D2169411428B0E74A6575CB61AA9385D1BBC281424D25B8499AD8D",
+    "XSharpDX9.dll": "3052856D543E16EA28D34DC8A34A692DD35841B6C2B5C2E997C85F4E52EEAACE",
+    "XSharp.Audio.NAudio.dll": "A4AFF2578C193964A34A0EEFFA9940AF1DBD520F64DC8FB9354729A4893974F7"
+  }
+}

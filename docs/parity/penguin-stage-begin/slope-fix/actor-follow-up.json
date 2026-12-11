@@ -1,0 +1,244 @@
+{
+  "schema": 1,
+  "sourceRomSha1": "449A00631208FBCC8D58209E66D0D488674B7FB1",
+  "originalMovieRomSha1": "C65216760BA99178100A10D98457CF11496C2097",
+  "scope": "Follow-up research, not an implemented Axe Max/drops correction or complete actor initialization certificate",
+  "sourceSpans": [
+    {
+      "address": "81D070",
+      "bytes": "227D8282A511290E853CA9038526A9088527643D",
+      "sha256": "C870B90EB880E5F839D834BD094CEF7C48CF4D4084C80FD5CFA72B290AE685D5",
+      "meaning": "Axe Max initialization writes resistance3 and HP8"
+    },
+    {
+      "address": "81D168",
+      "bytes": "202AD2A6027C70D1",
+      "sha256": "5FB00A37831F273D968FD43E825956B59908C35E4F9EA883FA3A2E19FC42B660",
+      "meaning": "Throw dispatch goes directly through its action handler; regeneration is not advanced here"
+    },
+    {
+      "address": "81D1EA",
+      "bytes": "202AD24C72D2",
+      "sha256": "4D4FA3DB9B3AA6110EC3E871F6A8665EA70D65969F479BC3D771CBABB88FB57B",
+      "meaning": "Body-dead/remaining-base path calls maintenance and regeneration"
+    },
+    {
+      "address": "81D22A",
+      "bytes": "A50BD004A910850BC210A637F01ABD0000F015A639F00ABD0000F005C210640B606439643AE21060A639F011BD0000F00C8637A9089D01009E02008004643764386439643AE21060A50BF037C60BD033C230A5338D0000A903028D0400A637F010A53538E910008D020020F0D185398010A5358D020020F0D18537E220A910850BE23060",
+      "sha256": "2BD9AECC9104AB147FF262A5C235834AC71F70B773009CC7023E7D3BA625AD16",
+      "meaning": "Child liveness maintenance and16-update regeneration countdown; source decoding must preserve M8 and separate entry points"
+    },
+    {
+      "address": "87D61C",
+      "bytes": "22ABA484A901227FA384801C",
+      "sha256": "C7B885BA283B681E2A85725C9F3A5CEFA0CAE16B073D65976A10E25F93DC9058",
+      "meaning": "Ray Bit fatal branch explodes, calls drop argument1, and retires"
+    },
+    {
+      "address": "84A37F",
+      "bytes": "0A0A0A3AAA22869084E838FD9FBBB0F98A29070AAA7C97A3",
+      "sha256": "D3CDCC9554191EB2BD05752B306057C66E926FF8FE4C7A30EEBD4B635E2D47FA",
+      "meaning": "Shared drop argument sampler calls RNG849086 at84A384 before selection/allocation; existing Amenhopper model preserves its byte weights."
+    }
+  ],
+  "nativeAxeMax": [
+    {
+      "frame": 320,
+      "slot": "0E68",
+      "bytes": "0102000000F501007A040B0007FA8180002F04E4EBB01C8090000000000040002FC8F5017A04030803000000000000FF000000D50188046814A814030E000000",
+      "phase": 2,
+      "subphase": 0,
+      "health": 8,
+      "regenerationTimer": 0,
+      "actionTimer": 3
+    },
+    {
+      "frame": 330,
+      "slot": "0E68",
+      "bytes": "0104020000F501007A040B0007FA8100002F040CA7B01C8090000000000040002FC8F5017A04030803000000000000FF000000D50188046814A8141D0E000000",
+      "phase": 4,
+      "subphase": 2,
+      "health": 8,
+      "regenerationTimer": 0,
+      "actionTimer": 29
+    },
+    {
+      "frame": 337,
+      "slot": "0E68",
+      "bytes": "0104020000F501007A040B0007FA8100002F0405A7B01C8090000000000040002FC8F5017A04030803000000000000FF000000D50188046814A814160E000000",
+      "phase": 4,
+      "subphase": 2,
+      "health": 8,
+      "regenerationTimer": 0,
+      "actionTimer": 22
+    },
+    {
+      "frame": 338,
+      "slot": "0E68",
+      "bytes": "0104020000F501007A040B1007FA8100002F0404A7B01C8090000000000040002FC8F5017A04030803000000000000FF000000D501880400000000150E000000",
+      "phase": 4,
+      "subphase": 2,
+      "health": 8,
+      "regenerationTimer": 16,
+      "actionTimer": 21
+    },
+    {
+      "frame": 339,
+      "slot": "0E68",
+      "bytes": "0104020000F501007A040B1007FA8100002F0403A7B01C8090000000000040002FC8F5017A04030803000000000000FF000000D501880400000000140E000000",
+      "phase": 4,
+      "subphase": 2,
+      "health": 8,
+      "regenerationTimer": 16,
+      "actionTimer": 20
+    },
+    {
+      "frame": 350,
+      "slot": "0E68",
+      "bytes": "0104020000F501007A040B1007FA8100002F0401B0B01C8390000000000040002FC8F5017A04030303000000000000FF000000D501880400000000090E000000",
+      "phase": 4,
+      "subphase": 2,
+      "health": 3,
+      "regenerationTimer": 16,
+      "actionTimer": 9
+    },
+    {
+      "frame": 360,
+      "slot": "0E68",
+      "bytes": "01040C0000F501007A040B1007FA8100002F0403BCB01C8890000000000040002FC8F5017A04030103000000000000FF000000D501880400000000000E000000",
+      "phase": 4,
+      "subphase": 12,
+      "health": 1,
+      "regenerationTimer": 16,
+      "actionTimer": 0
+    },
+    {
+      "frame": 365,
+      "slot": "0E68",
+      "bytes": "01060C0000D5010088040B1007FA010000210401BFB01C8990000000000040002FC8F5017A04038003000000000000FF000000D501880400000000000E000000",
+      "phase": 6,
+      "subphase": 12,
+      "health": 128,
+      "regenerationTimer": 16,
+      "actionTimer": 0
+    },
+    {
+      "frame": 366,
+      "slot": "0E68",
+      "bytes": "01060C0000D5010088040B0F07FA0100002F0401BFB01C8990000000000040002FC8D5018804030003000000000000FF000000D501880400000000000E000000",
+      "phase": 6,
+      "subphase": 12,
+      "health": 0,
+      "regenerationTimer": 15,
+      "actionTimer": 0
+    },
+    {
+      "frame": 370,
+      "slot": "0E68",
+      "bytes": "01060C0000D5010088040B0B07FA0100002F0401BFB01C8990000000000040002FC8D5018804030003000000000000FF000000D501880400000000000E000000",
+      "phase": 6,
+      "subphase": 12,
+      "health": 0,
+      "regenerationTimer": 11,
+      "actionTimer": 0
+    },
+    {
+      "frame": 380,
+      "slot": "0E68",
+      "bytes": "01060C0000D5010088040B0107FA0100002F0401BFB01C8990000000000040002FC8D5018804030003000000000000FF000000D501880400000000000E000000",
+      "phase": 6,
+      "subphase": 12,
+      "health": 0,
+      "regenerationTimer": 1,
+      "actionTimer": 0
+    },
+    {
+      "frame": 381,
+      "slot": "0E68",
+      "bytes": "01060C0000D5010088040B1007FA0100002F0401BFB01C8990000000000040002FC8D5018804030003000000000000FF000000D501880468140000000E000000",
+      "phase": 6,
+      "subphase": 12,
+      "health": 0,
+      "regenerationTimer": 16,
+      "actionTimer": 0
+    },
+    {
+      "frame": 390,
+      "slot": "0E68",
+      "bytes": "01060C0000D5010088040B0707FA0100002F0401BFB01C8990000000000040002FC8D5018804030003000000000000FF000000D501880468140000000E000000",
+      "phase": 6,
+      "subphase": 12,
+      "health": 0,
+      "regenerationTimer": 7,
+      "actionTimer": 0
+    },
+    {
+      "frame": 400,
+      "slot": "0E68",
+      "bytes": "01060C0000D5010088040B0007FA0100002F0401BFB01C8990000000000040002FC8D5018804030003000000000000FF000000D50188046814A814000E000000",
+      "phase": 6,
+      "subphase": 12,
+      "health": 0,
+      "regenerationTimer": 0,
+      "actionTimer": 0
+    }
+  ],
+  "rayBit": {
+    "firstRngDifference": 216,
+    "observedNativeActorSlot": "0E68",
+    "eventId": "51",
+    "actorRetiresAt": 216,
+    "dropArgument": 1,
+    "engineLegacyDropReadsSeedWithoutAdvancing": true,
+    "comparison": [
+      {
+        "frame": "213",
+        "original_rng": "44955",
+        "xsharp_rng": "44955"
+      },
+      {
+        "frame": "214",
+        "original_rng": "3753",
+        "xsharp_rng": "3753"
+      },
+      {
+        "frame": "215",
+        "original_rng": "11220",
+        "xsharp_rng": "11220"
+      },
+      {
+        "frame": "216",
+        "original_rng": "35553",
+        "xsharp_rng": "33623"
+      },
+      {
+        "frame": "217",
+        "original_rng": "41089",
+        "xsharp_rng": "35553"
+      },
+      {
+        "frame": "218",
+        "original_rng": "57698",
+        "xsharp_rng": "41089"
+      },
+      {
+        "frame": "219",
+        "original_rng": "41990",
+        "xsharp_rng": "57698"
+      },
+      {
+        "frame": "220",
+        "original_rng": "60658",
+        "xsharp_rng": "41990"
+      }
+    ],
+    "nativeDropRngCall": "84A384 -> 849086",
+    "firstGlobalStepSeed": 33623,
+    "additionalDropStepSeed": 35553
+  },
+  "followUp": [
+    "Port Axe Max HP/action/regeneration from source on feature/new-enemies; retain physical base after body death as native.",
+    "Reuse reviewed native drop argument1 selection/RNG behavior for Ray Bit without introducing a Core dependency on optional enemy modules.",
+    "Rerun actual input suffix; preserve existing physics contracts and do not patch per-frame positions or RNG seeds."
+  ]
+}

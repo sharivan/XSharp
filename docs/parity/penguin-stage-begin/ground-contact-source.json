@@ -1,0 +1,198 @@
+{
+  "schema": "mmx1-slope-contact-research-v1",
+  "supportedRomSha1": [
+    "449A00631208FBCC8D58209E66D0D488674B7FB1",
+    "C65216760BA99178100A10D98457CF11496C2097"
+  ],
+  "symbols": [
+    {
+      "name": "Collision.TileSampler",
+      "address": "84:90B3",
+      "kind": "Code",
+      "bytes": 70,
+      "description": "Signed probe offsets, map cell origin, one-based local X/Y bytes"
+    },
+    {
+      "name": "Collision.FloorProbes",
+      "address": "84:9242",
+      "kind": "Code",
+      "bytes": 106,
+      "description": "Center floor probe has bit80; left/right probes clear it; grounded reach4 or water6"
+    },
+    {
+      "name": "Collision.SideProbe",
+      "address": "84:9315",
+      "kind": "Code",
+      "bytes": 72,
+      "description": "Side-contact dispatch masks low six material bits"
+    },
+    {
+      "name": "Collision.SideHandlers",
+      "address": "84:935D",
+      "kind": "Data",
+      "bytes": 128,
+      "description": "Side-handler directory; the twelve slope entries all return no contact"
+    },
+    {
+      "name": "Collision.NoSlopeSideContact",
+      "address": "84:977A",
+      "kind": "Code",
+      "bytes": 3,
+      "description": "Shared no-contact LDA00/RTS handler for slope side probes"
+    },
+    {
+      "name": "Collision.FloorDispatch",
+      "address": "84:95C4",
+      "kind": "Code",
+      "bytes": 88,
+      "description": "Dispatch low six material bits and preserve fractional entity coordinates"
+    },
+    {
+      "name": "Collision.FloorHandlers",
+      "address": "84:961C",
+      "kind": "Data",
+      "bytes": 128,
+      "description": "64 floor-handler addresses; only slope/base entries are interpreted here"
+    },
+    {
+      "name": "Collision.HalfSlopeHeights",
+      "address": "84:96D3",
+      "kind": "Code",
+      "bytes": 170,
+      "description": "Half slopes use one LSR; rising and descending routines retain integer Y only"
+    },
+    {
+      "name": "Collision.QuarterSlopeHeights",
+      "address": "84:977D",
+      "kind": "Code",
+      "bytes": 152,
+      "description": "Quarter slopes use two LSR operations; separate rising/descending origins"
+    },
+    {
+      "name": "Collision.SlopeBaseResample",
+      "address": "84:9816",
+      "kind": "Code",
+      "bytes": 104,
+      "description": "Slope-base resampling prefix; not a complete port of every material handler"
+    },
+    {
+      "name": "Collision.PlayerProbeShape",
+      "address": "86:A557",
+      "kind": "Data",
+      "bytes": 5,
+      "description": "Player world probes: centerX0, centerY-1, halfWidth7, halfHeight17, sideInset8"
+    }
+  ],
+  "scope": "X1 floor/slope geometry only; not whole controller, conveyor motion, actor state or cross-game parity",
+  "romSha1": "449A00631208FBCC8D58209E66D0D488674B7FB1",
+  "secondRevisionSha1": "C65216760BA99178100A10D98457CF11496C2097",
+  "retainedSpansEqualAcrossRevisions": true,
+  "sampler": "Center only; local X=(integerX&15)+1, including16 at the rightmost pixel; LSR rounds this sample before integer Y correction; preserve fractional Y",
+  "slopeEntries": [
+    "8496D3",
+    "8496EB",
+    "849733",
+    "849745",
+    "84977D",
+    "849781",
+    "849785",
+    "849789",
+    "8497CD",
+    "8497D1",
+    "8497D5",
+    "8497D9"
+  ],
+  "sideSlopeEntries": [
+    "84977A",
+    "84977A",
+    "84977A",
+    "84977A",
+    "84977A",
+    "84977A",
+    "84977A",
+    "84977A",
+    "84977A",
+    "84977A",
+    "84977A",
+    "84977A"
+  ],
+  "spans": [
+    {
+      "address": "8490B3",
+      "bytes": "0BDA08E220C2106401B5291002C6011875058500B506650185016403B52A1002C603187508850229F0850AB50965038503850BA500290F1A850CA502290F1A850EC220206A91",
+      "length": 70,
+      "sha256": "6DCD7212511ACFA48D76161079D98E1CD821C2AEDA780EEA7748E3A73A6BA37C",
+      "meaning": "Signed probe offsets, map cell origin, one-based local X/Y bytes"
+    },
+    {
+      "address": "849242",
+      "bytes": "E220A00400AD1C1FF003A00600B52FF003A000009809808508B420B9060018790800952AB905003411500349FF1A952920C495D032A508297F8508B420B905003411500349FF1A38F90700952920C495D015B420B905003411500349FF1A18790700952920C495C23060",
+      "length": 106,
+      "sha256": "1A7FD27177ABB89FBA32E1F7C43A1C503E8B1F539CFC1E676146FD96447AF058",
+      "meaning": "Center floor probe has bit80; left/right probes clear it; grounded reach4 or water6"
+    },
+    {
+      "address": "849315",
+      "bytes": "20B390B4058410B4088412952D862C293F0AEBA900EBAAFC5D9308A62CA90134291002A90228F00C3016152B952B200893A9016049FF352B952B200893A9006049FF352B952B80E6",
+      "length": 72,
+      "sha256": "E826699000596F37DFF267F300CC4E70EAD04CC97FBF0365C0279908E5496A08",
+      "meaning": "Side-contact dispatch masks low six material bits"
+    },
+    {
+      "address": "84935D",
+      "bytes": "7A977A977A977A977A977A977A977A977A977A977A977A977A977A977A977A977A97FF937A977A977A977A977A977A977A977A977A977A977A977A977A977A977A977A977A977A977A977A977A977A977A977A977A977A977A977A977A977A977A977A977A972B94DD93DD93DD93DD93DD93DD93DD93DD93DD93DD933F944B94",
+      "length": 128,
+      "sha256": "C3D57BF777C44F87CD78F3F3EA4CEE79E226F91D89AD623BE19475E470913D5C",
+      "meaning": "Side-handler directory; the twelve slope entries all return no contact"
+    },
+    {
+      "address": "84977A",
+      "bytes": "A90060",
+      "length": 3,
+      "sha256": "34831B59F82B9703E0C7F9A85EB844B64D755AA7A58150A3DEBD249F82C76324",
+      "meaning": "Shared no-contact LDA00/RTS handler for slope side probes"
+    },
+    {
+      "address": "8495C4",
+      "bytes": "B52A48A508297F18752A952A20B390952E8518293F0AEBA900EBA88428862C68952AA62CA9FB352B952B6401B52A85026403B4058410B4088412A628FC1C96F011A62CA904152B952B204C99200893A90160A62C20089360",
+      "length": 88,
+      "sha256": "F0D2DA5137B88CE8C9D5845A79FE82DA0143E1A530AB88BC5AFBDD9BD4DF2BA4",
+      "meaning": "Dispatch low six material bits and preserve fractional entity coordinates"
+    },
+    {
+      "address": "84961C",
+      "bytes": "9C96D396EB96339745977D97819785978997CD97D197D597D9977E987E989C969C962C997A97B5967A977A977A977A977A977A977A977A977A977A977A977A977A977A977A977A977A977A977A977A977A977A977A977A977A977A977A977A977A977A977A979C98B596B596B5960899FA9816981698B596B596B596B098BC98",
+      "length": 128,
+      "sha256": "DBDE3CBAD7F77D7B81DE4CD55D15CB3B8EBB68F1F60B77053C700C6087014573",
+      "meaning": "64 floor-handler addresses; only slope/base entries are interpreted here"
+    },
+    {
+      "address": "8496D3",
+      "bytes": "A50830034C7A97A50C4A8500A91038E500C50E901E4C7A97A50830034C7A97A50C4A1869088500A91038E500C50E90034C7A97C221A62CA50A690F0038E50038E502950824175013B5041869E0FE9504E220B50669FF950620AC92E220A90160A5081043A50C4A1869088500C50EB037800DA5081031A50C4A8500C50EB028C221A62CA50A6500E502950824175013B504186920019504E220B5066900950620AC92E220A90160A90060",
+      "length": 170,
+      "sha256": "647854B690DE7FF6A49540F5E545E551054C82CB63D398336F61D0806F06F5ED",
+      "meaning": "Half slopes use one LSR; rising and descending routines retain integer Y only"
+    },
+    {
+      "address": "84977D",
+      "bytes": "A910800AA90C8006A9088002A90485066407A50810E7A50C4A4A8500A50638E500C50EB0D8C221A62CA50A6506E50038E502950824175013B504186900FF9504E220B50669FF950620AC92E220A90160A90C800AA9088006A9048002A9008506A5081099A50C4A4A1865068500C50EB08CC221A62CA50A6500E502950824175013B504186900019504E220B5066900950620AC92E220A901",
+      "length": 152,
+      "sha256": "F40FBDAE3741F00220AF061701A2CCBC0D3E1F3BE9F79467E7BAE1EC78438426",
+      "meaning": "Quarter slopes use two LSR operations; separate rising/descending origins"
+    },
+    {
+      "address": "849816",
+      "bytes": "A508297F85006401C221A62CB508650038E910009508E220A518851A20B390952E8518293F0AEBA900EBA88428A508302DA508297F85006401C221A62CB50869100038E5009508E220241A500EA51A293FC93AD0034CFA984C08994CB596A980850E20E695A90160",
+      "length": 104,
+      "sha256": "7D33643D339DF04485C69602ACBAEF6F6D82BAEB1CB9390C1D4DED371C29F362",
+      "meaning": "Slope-base resampling prefix; not a complete port of every material handler"
+    },
+    {
+      "address": "86A557",
+      "bytes": "00FF071108",
+      "length": 5,
+      "sha256": "F41EB310D2F5A5A505442F1888F1C0DBDE0D7ED839867BE2AF8F533CE4ABCB68",
+      "meaning": "Player world probes: centerX0, centerY-1, halfWidth7, halfHeight17, sideInset8"
+    }
+  ]
+}

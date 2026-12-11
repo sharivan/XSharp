@@ -3329,7 +3329,8 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
     }
 
     protected override bool AutoAdjustOnTheFloorDuringPhysics =>
-        base.AutoAdjustOnTheFloorDuringPhysics && !(Physics.UseOriginalLadderTiming && TopLadderClimbing);
+        base.AutoAdjustOnTheFloorDuringPhysics && !(Physics.UseOriginalLadderTiming && TopLadderClimbing) &&
+        !(Physics.UseOriginalSlopeContact && worldCollider?.LandedOnSlope == true);
 
     protected override bool ClearHorizontalVelocityOnBlockedMotion =>
         !(Physics.UseOriginalWalkingStopTiming && Walking) &&
