@@ -63,6 +63,11 @@ public partial class CommonEnemyIntegrationTests : IDisposable
         var definition = (EnemyDefinition) actorType.GetProperty("Data")!.GetValue(null)!;
         if (actorType == typeof(XSharp.Enemies.X1.Gulpfer)) PrepareGulpferBubble();
         if (actorType == typeof(XSharp.Enemies.X1.SkyClaw)) PrepareSkyClawEffects();
+        if (actorType == typeof(XSharp.Enemies.X1.Missile))
+        {
+            var shake=actorType.Assembly.GetType("XSharp.Enemies.X1.MissileTremor")!;
+            Get<Dictionary<string,PrecacheAction>>("precacheActions")[shake.AssemblyQualifiedName!] = new(shake) {Called=true};
+        }
         if (actorType == typeof(XSharp.Enemies.X1.LiftCannon))
         {
             foreach (var type in new[] { typeof(XSharp.Enemies.X1.LiftCannonGun), typeof(XSharp.Enemies.X1.LiftCannonColumn), typeof(XSharp.Enemies.X1.LiftCannonShot), typeof(XSharp.Enemies.X1.LiftCannonSmoke) })
@@ -199,7 +204,7 @@ public partial class CommonEnemyIntegrationTests : IDisposable
             Assert.True(sea.ExtendedRise);
             Assert.Equal((ushort)0,sea.Subtype); // Source byte was translated at the import boundary.
         }
-        else if(enemy is XSharp.Enemies.X1.Gulpfer or XSharp.Enemies.X1.LadderYadder or XSharp.Enemies.X1.SkyClaw or XSharp.Enemies.X1.Hotarion or XSharp.Enemies.X1.LiftCannon)Assert.Equal((ushort)0,enemy.Subtype); // Packed fields were translated at import or are unused by the native body.
+        else if(enemy is XSharp.Enemies.X1.Gulpfer or XSharp.Enemies.X1.LadderYadder or XSharp.Enemies.X1.SkyClaw or XSharp.Enemies.X1.Hotarion or XSharp.Enemies.X1.LiftCannon or XSharp.Enemies.X1.Missile)Assert.Equal((ushort)0,enemy.Subtype); // Packed fields were translated at import or are unused by the native body.
         else Assert.Equal((ushort) 0x40, enemy.Subtype);
         Assert.Equal(new Vector(120, 130), enemy.Origin);
         Assert.True(enemy.SpawnOnNear);
@@ -752,6 +757,14 @@ public partial class CommonEnemyIntegrationTests : IDisposable
         var enemy = Spawn(type);
         enemy.SmallHealthDropOdd = enemy.SmallAmmoDropOdd = enemy.BigHealthDropOdd = enemy.BigAmmoDropOdd = enemy.LifeUpDropOdd = 0;
         enemy.NothingDropOdd = 100;
+        if (enemy is XSharp.Enemies.X1.Missile receiver)
+        {
+            PrepareMissileDestruction();receiver.Break();
+            Assert.Equal(2,receiver.OriginalControl.Phase);Assert.False(receiver.MarkedToRemove);Assert.Empty(engine.Entities.OfType<ExplosionEffect>());
+            for(int i=0;i<37;i++)StepMissile(receiver);
+            Assert.True(receiver.MarkedToRemove);Assert.Equal(0,receiver.Health.Floor());
+            Assert.Equal(12,engine.Entities.OfType<ExplosionEffect>().Count());return;
+        }
         if (enemy is XSharp.Enemies.X1.Hotarion firefly)
         {
             firefly.Break(); Assert.True(firefly.OriginalControl.Closing); Assert.False(firefly.MarkedToRemove);

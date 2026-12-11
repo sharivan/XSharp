@@ -148,6 +148,10 @@ public partial class LevelEditorForm
         foreach (var item in form.catalog)
         {
             var image = form.entitySprites!.Get(new ProjectEntity { ClassName = item.ClassName }, project);
+            bool invisibleReceiver = item.Schema?.Type.GetProperty("Data")?.GetValue(null)
+                is XSharp.Enemies.Common.EnemyDefinition { HasSpriteBody: false };
+            if (invisibleReceiver && image != null)
+                throw new InvalidOperationException("Invisible map receiver has a fictitious sprite: " + item.ClassName);
             if (image != null)
             {
                 bool visible = false;
@@ -158,12 +162,13 @@ public partial class LevelEditorForm
                     throw new InvalidOperationException("Idle preview contains no visible pixels: " + item.ClassName);
                 drawn++;
             }
-            if (item.Art != null && image == null)
+            if (item.Art != null && image == null && !invisibleReceiver)
                 throw new InvalidOperationException("Native idle preview is missing: " + item.ClassName);
             report.Add(new
             {
                 item.ClassName,
                 Type = item.Schema?.Type.FullName,
+                HasSpriteBody = !invisibleReceiver,
                 Drawn = image != null
             });
         }

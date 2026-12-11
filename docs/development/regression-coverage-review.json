@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "date": "2026-12-07",
+  "date": "2026-12-11",
   "scope": "Manual review of specific assertions against historical receipts; broad receipts remain partial, not wholly covered",
   "cases": [
     {
@@ -1811,6 +1811,93 @@
       "coverageReview": "mapped-partial",
       "assertionsReviewed": "Complete muted DX9 Penguin host changes the safe anchor after saving, restores it through full engine snapshot, preserves HP and accepts an ordinary jump after abyss recovery",
       "notEstablished": "World/script/camera-lock rollback or safety after removal of the saved support is not established; this is engine cheat behavior, not original-game parity."
+    },
+    {
+      "id": "missile-model",
+      "receipt": "docs/enemies/native/missile-controller-validation.json",
+      "receiptSha256": "3D47E425E2501CAE6A1871594255C368F0BF3D7D1881A89251EAA44D3B0530F2",
+      "testSource": "XSharp.Tests/X1MissileControlTests.cs",
+      "testSourceSha256": "A4530376679690AA1CFF91E76B67331F21921D8A3C7731C5B1ED16A2DB384D1C",
+      "methods": [
+        "NativeVariantsWaitForDamageThenRemoveOneStripEverySixUpdates",
+        "EachPairConsumesFourWordDrawsBeforeTheIndependentVisualAttempts",
+        "DestructionClockAndPartialStripStateResumeWithoutChangingTheRngSchedule",
+        "CustomReplacementColumnsAreCopiedInsteadOfMutatingTheNativeTables",
+        "HorizontalCameraRequestUsesTheSourceSixUpdateToggleAndResetsOnAnotherRequest"
+      ],
+      "coverageReview": "mapped-partial",
+      "assertionsReviewed": "Six table variants, damage preparation/countdowns and native column sequences, independent four-draw ordering under visual failure, serialized controller continuation, copied custom columns and6/5/2 tremor clock/restart",
+      "notEstablished": "Complete original movie/PPU/acoustic parity, exact native common02/subtype05 art/lifetime/SRAM bookkeeping, regular-pool task ordering and allocation residue are not established."
+    },
+    {
+      "id": "missile-runtime",
+      "receipt": "docs/enemies/native/missile-controller-validation.json",
+      "receiptSha256": "3D47E425E2501CAE6A1871594255C368F0BF3D7D1881A89251EAA44D3B0530F2",
+      "testSource": "XSharp.Tests/MissileNativeTests.cs",
+      "testSourceSha256": "9B0161E28F12FB9C15CEC91021B104F71FBE060D5EF8FFD0D411E86FB355B514",
+      "methods": [
+        "MissileIsAnInvisibleStationaryMapReceiverWithoutContactDamage",
+        "MissileImportTranslatesItsNativeSelectorWithoutMovingTheProximityActivationPoint",
+        "NativeMissileDamageThenStripsUseRowThreeTwoCuesAndFourRngDrawsEvenWhenSmallSlotsAreFull"
+      ],
+      "coverageReview": "mapped-partial",
+      "assertionsReviewed": "Actual optional actor initialization and translated source placements, HP32/normal damage1, no body/contact/respawn/projectile, delayed strip writes, paired source23 requests/four RNG words despite full31-small pool",
+      "notEstablished": "Complete original movie/PPU/acoustic parity, exact native common02/subtype05 art/lifetime/SRAM bookkeeping, regular-pool task ordering and allocation residue are not established."
+    },
+    {
+      "id": "missile-render-offset",
+      "receipt": "docs/enemies/native/missile-controller-validation.json",
+      "receiptSha256": "3D47E425E2501CAE6A1871594255C368F0BF3D7D1881A89251EAA44D3B0530F2",
+      "testSource": "XSharp.Tests/CameraShakeSourceTests.cs",
+      "testSourceSha256": "C4A5F15D6ACA357AEF5F82D50A03252B5D382A8DFED32A79853B390EB562BD89",
+      "methods": [
+        "EntityShakeIsSampledOnceForWorldTransformsWithoutMovingCameraOrHud"
+      ],
+      "coverageReview": "mapped-partial",
+      "assertionsReviewed": "One source read for100 world transforms, expected world offset, untouched logical camera/HUD coordinates and cleanup after the source dies",
+      "notEstablished": "Complete original movie/PPU/acoustic parity, exact native common02/subtype05 art/lifetime/SRAM bookkeeping, regular-pool task ordering and allocation residue are not established."
+    },
+    {
+      "id": "missile-production",
+      "receipt": "docs/enemies/native/missile-controller-validation.json",
+      "receiptSha256": "3D47E425E2501CAE6A1871594255C368F0BF3D7D1881A89251EAA44D3B0530F2",
+      "testSource": "XSharp.Render.Tests/MissileProductionTests.cs",
+      "testSourceSha256": "56DE730131BD56F597A75C0DE1B27C528A559F126E90AF2F328ACD06461E943E",
+      "methods": [
+        "ImportedStormEagleMapReceiverHandlesRealShotsStripsShakeAndFullSnapshot"
+      ],
+      "coverageReview": "mapped-partial",
+      "assertionsReviewed": "Muted imported stage05 complete hosts, three backends/two budgets, actual normal-buster contact,20-update exact receiver/maps/slots/tremor/RNG full snapshot continuation, delayed removal and no late sound precache",
+      "notEstablished": "Complete original movie/PPU/acoustic parity, exact native common02/subtype05 art/lifetime/SRAM bookkeeping, regular-pool task ordering and allocation residue are not established."
+    },
+    {
+      "id": "missile-source",
+      "receipt": "docs/enemies/native/missile-controller-validation.json",
+      "receiptSha256": "3D47E425E2501CAE6A1871594255C368F0BF3D7D1881A89251EAA44D3B0530F2",
+      "testSource": "tools/parity/test_x1_missile_source.py",
+      "testSourceSha256": "8BC04FE4EA5FC3026418D19F71F80EC40B8EC40BB58162F4C334BDD478ADF963",
+      "methods": [
+        "test_unsupported_revision_is_rejected",
+        "test_retained_data_regenerates_and_patterns_are_native_vertical_columns",
+        "test_body_clears_draw_flag_and_uses_two_random_explosions_without_a_projectile",
+        "test_all_source_and_pattern_bytes_regenerate_from_the_rom"
+      ],
+      "coverageReview": "mapped-partial",
+      "assertionsReviewed": "Unsupported revision rejection, retained data/Shared output consistency and column identity, source draw/paired-effect/tremor anchors, exact supported-ROM regeneration",
+      "notEstablished": "Complete original movie/PPU/acoustic parity, exact native common02/subtype05 art/lifetime/SRAM bookkeeping, regular-pool task ordering and allocation residue are not established."
+    },
+    {
+      "id": "missile-editor",
+      "receipt": "docs/enemies/native/missile-controller-validation.json",
+      "receiptSha256": "3D47E425E2501CAE6A1871594255C368F0BF3D7D1881A89251EAA44D3B0530F2",
+      "testSource": "XSharpLevelEditor/Editor/LevelEditorForm.Smoke.cs",
+      "testSourceSha256": "25A7427A9039791CA53F26FDAC66E5FAD0730B305D353C39F4A6AEAADEF01241",
+      "methods": [
+        "RunEntitySpriteSmoke"
+      ],
+      "coverageReview": "mapped-partial",
+      "assertionsReviewed": "Production editor catalog requires invisible map receivers to have no fictitious sprite and retains visible-pixel checks for actors with a sprite body",
+      "notEstablished": "Complete original movie/PPU/acoustic parity, exact native common02/subtype05 art/lifetime/SRAM bookkeeping, regular-pool task ordering and allocation residue are not established."
     }
   ],
   "hashing": "SHA256 of UTF-8 text without BOM and with normalized LF line endings"

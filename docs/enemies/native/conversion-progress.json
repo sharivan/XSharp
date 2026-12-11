@@ -301,9 +301,13 @@
       "RomSha1": "449A00631208FBCC8D58209E66D0D488674B7FB1",
       "SourcePacket": "x1/46-missiles",
       "Entry": "87BC8B",
-      "Status": "pending native translation",
+      "Status": "Source-derived invisible map receiver, native damage row, timed strip replacement, paired explosion requests and horizontal tremor enabled; exact subtype05 PPU and native task timing remain deferred",
       "Recipe": null,
-      "NativeRuntimeParity": "not verified"
+      "NativeRuntimeParity": "not verified",
+      "SourceReview": "missile-controller.md",
+      "ControllerPacket": "missile-controller-source.json",
+      "Adaptation": "manual C# adaptation of original assembly",
+      "FocusedValidation": "Six source variants, clocks, full-word RNG under visual pressure, imported stage05 real buster hit, maps and twenty-update full snapshot continuation across three backends/two slot modes; see validation receipt."
     },
     {
       "Game": "X1",
@@ -1273,7 +1277,7 @@
   ],
   "GeneratedControllerActors": 1,
   "NativeRuntimeVerifiedActors": 0,
-  "RomDerivedControllerActors": 25,
-  "ManuallyAdaptedControllerActors": 24,
+  "RomDerivedControllerActors": 26,
+  "ManuallyAdaptedControllerActors": 25,
   "RuntimeIdlePolicy": "../generic-idle-policy.json"
 }

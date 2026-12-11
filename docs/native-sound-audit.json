@@ -1521,11 +1521,67 @@
     {
       "game": "X1",
       "actor": "Missile",
-      "sourceSpans": [],
-      "queueCandidates": [],
-      "reviewStatus": "needs semantic/control-flow and runtime review",
+      "sourceSpans": [
+        {
+          "address": "87BC8B",
+          "length": 229,
+          "sha256": "ADA2FF0595AC90C92CD3B84E0EE37025AE95D6383AF080CA88494B9299F3A01D",
+          "source": "docs/enemies/native/missile-controller-source.json"
+        },
+        {
+          "address": "86D234",
+          "length": 78,
+          "sha256": "39F568221DA4361ADCDB19FEF91CF3D9A10288D492E37AAB824F6B5CDC6FA76F",
+          "source": "docs/enemies/native/missile-controller-source.json"
+        },
+        {
+          "address": "86EFD7",
+          "length": 30,
+          "sha256": "FEBFFC196546713E6C6F289E6D2843802811331CC77B9001D862574742BC9BC1",
+          "source": "docs/enemies/native/missile-controller-source.json"
+        },
+        {
+          "address": "84A31A",
+          "length": 25,
+          "sha256": "5CC9BFA49B823EB60C00C99924E795D6FBC0B394A2A6474B07F2C5E48FC2BB7B",
+          "source": "docs/enemies/native/missile-controller-source.json"
+        },
+        {
+          "address": "80E169",
+          "length": 49,
+          "sha256": "FD60B8DFE0BE4CC48D58CBA012406DD06470A4DCBC17DC978C72E0CB5AFD6915",
+          "source": "docs/enemies/native/missile-controller-source.json"
+        },
+        {
+          "address": "848011",
+          "length": 220,
+          "sha256": "A151FD043B5A3E8AE934CCECCB7ADE27D9820D124E66BA496A4E007AA1139CD5",
+          "source": "docs/enemies/native/missile-controller-source.json"
+        },
+        {
+          "address": "84A462",
+          "length": 73,
+          "sha256": "92EDF9B136855F664000DEC589D38BCEC230898DE645DA66513C31764A5FE178",
+          "source": "docs/enemies/native/missile-controller-source.json"
+        }
+      ],
+      "queueCandidates": [
+        {
+          "address": "87BD62",
+          "target": "8088A2",
+          "catalogMappings": [
+            {
+              "command": 35,
+              "context": "Common",
+              "name": "Enemy Explosion"
+            }
+          ]
+        }
+      ],
+      "reviewStatus": "Source-derived map receiver, strip/paired-cue/RNG control reviewed; common explosion05 PPU and complete stage parity remain open",
       "eventId": 70,
-      "art": "XSharp.Enemies.X1/Assets/Enemies/Missile.json"
+      "art": "XSharp.Enemies.X1/Assets/Enemies/Missile.json",
+      "semanticReview": "docs/enemies/native/missile-controller-source.json"
     },
     {
       "game": "X1",
@@ -4401,7 +4457,7 @@
   ],
   "summary": {
     "entries": 120,
-    "entriesWithSourceSpans": 70,
-    "queueCandidateReferences": 77
+    "entriesWithSourceSpans": 71,
+    "queueCandidateReferences": 78
   }
 }

@@ -1,0 +1,156 @@
+{
+  "date": "2026-12-11",
+  "scope": "Functional source-derived X1 event46 foreground receiver and horizontal presentation tremor; not complete native parity",
+  "source": "missile-controller-source.json",
+  "adaptation": "Manual C# adaptation of revision-pinned assembly, no added transpiler",
+  "failingBefore": {
+    "test": "MissileIsAnInvisibleStationaryMapReceiverWithoutContactDamage",
+    "result": "Failed: generic body remained visible rather than the native invisible receiver",
+    "trx": "%TEMP%/xsharp-missile-before/before.trx"
+  },
+  "focused": {
+    "passed": 28,
+    "failed": 0,
+    "skipped": 0,
+    "trx": "%TEMP%/xsharp-missile-focused-final/focused.trx"
+  },
+  "production": {
+    "passed": 6,
+    "failed": 0,
+    "skipped": 0,
+    "trx": "%TEMP%/xsharp-missile-hosts/host.trx",
+    "drivers": [
+      "dx9",
+      "direct3d11",
+      "opengl"
+    ],
+    "slotModes": [
+      "general",
+      "original-object-slots"
+    ],
+    "importedStage": 5,
+    "nativePlacement": true,
+    "realNormalBusterDamage": 1,
+    "health": 32,
+    "strips": 7,
+    "saveResumeUpdates": 20,
+    "mapsEffectsTremorRng": true,
+    "lateSoundPrecache": 0,
+    "muted": true,
+    "fullGateRetest": "All six Missile host cases pass again in the complete render suite after the final custom-column configuration change."
+  },
+  "fullGate": {
+    "status": "passed",
+    "command": "tools/Test-Regressions.ps1 -NoRestore",
+    "output": "%TEMP%/xsharp-missile-full-regressions",
+    "managedProjects": [
+      {
+        "project": "dotnet-AudioExtractor.Tests",
+        "passed": 60,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "project": "dotnet-EnemyExtractor.Tests",
+        "passed": 121,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "project": "dotnet-XSharp.Audio.Tests",
+        "passed": 120,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "project": "dotnet-XSharp.Console.Tests",
+        "passed": 53,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "project": "dotnet-XSharp.LevelEditing.Tests",
+        "passed": 58,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "project": "dotnet-XSharp.Physics.Tests",
+        "passed": 50,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "project": "dotnet-XSharp.Render.Tests",
+        "passed": 154,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "project": "dotnet-XSharp.Scripting.Tests",
+        "passed": 31,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "project": "dotnet-XSharp.Tests",
+        "passed": 7330,
+        "failed": 0,
+        "skipped": 0
+      }
+    ],
+    "managedPassed": 7977,
+    "pythonSuites": [
+      {
+        "suite": "coverage-inventory",
+        "passed": 4
+      },
+      {
+        "suite": "tools",
+        "passed": 56
+      },
+      {
+        "suite": "parity",
+        "passed": 110
+      },
+      {
+        "suite": "levels",
+        "passed": 28
+      },
+      {
+        "suite": "bizhawk-tools",
+        "passed": 33
+      }
+    ],
+    "pythonPassed": 231,
+    "failed": 0,
+    "skipped": 0,
+    "iceless": "Y/VX/VY/HP/RNG across418 inputs and X through318 retained; camera and later X remain outside the contract."
+  },
+  "limits": [
+    "Common02 assembly08/subtype05 uses the existing prepared shared explosion adapter; exact native PPU/art/lifetime and SRAM bookkeeping remain open.",
+    "Original regular-pool scheduling, allocation residue, complete movie/acoustic parity and other stages are not certified.",
+    "ICameraShakeSource is reusable, but this does not finish configurable env_shake or X2 Gator tremor.",
+    "No player physics fields were changed; existing bounded original-reference clips are a separate contract.",
+    "Legacy snapshots containing the former generic Missile field layout are not certified compatible.",
+    "Legacy generic atlas remains precached for compatibility; body is invisible and editor shows bounds/placeholder.",
+    "Existing exported event46 and prepared maps use the corrected factory automatically; no hand-edited level patch or runtime ROM is required."
+  ],
+  "hostBuilds": {
+    "architecture": "x64",
+    "configurations": [
+      "XSharp.LevelSandbox Debug",
+      "XSharp.LevelSandbox Release",
+      "XSharpDemo Release",
+      "XSharpLevelEditor Debug",
+      "XSharp.LevelSmoke Debug"
+    ],
+    "warnings": 0,
+    "errors": 0,
+    "normalOutputUpdated": true,
+    "editorSelfTest": "Passed198 catalog entries and existing workflows; invisible receivers explicitly require no fictitious sprite while visual actors still require visible idle pixels.",
+    "editorLog": "%TEMP%/xsharp-missile-editor-final.log",
+    "editorBefore": "Native idle preview is missing: enemy_missile; generic all-events-have-art assumption replaced by explicit body semantics."
+  },
+  "audioCatalog": "Common23 keeps its existing Enemy Explosion name/filename/manifest; source evidence87BD62 added to the regenerable naming catalog and scoped actor audit."
+}

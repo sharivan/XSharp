@@ -1,0 +1,243 @@
+{
+  "schema": 1,
+  "game": "X1",
+  "actor": "Missile",
+  "romSha1": "449A00631208FBCC8D58209E66D0D488674B7FB1",
+  "variants": [
+    {
+      "target": [
+        848,
+        1632
+      ],
+      "stripStart": [
+        800,
+        1600
+      ],
+      "halfWidth": 52,
+      "halfHeight": 32,
+      "strips": 6,
+      "blank": false
+    },
+    {
+      "target": [
+        848,
+        1376
+      ],
+      "stripStart": [
+        800,
+        1344
+      ],
+      "halfWidth": 52,
+      "halfHeight": 32,
+      "strips": 6,
+      "blank": false
+    },
+    {
+      "target": [
+        848,
+        1120
+      ],
+      "stripStart": [
+        800,
+        1088
+      ],
+      "halfWidth": 52,
+      "halfHeight": 32,
+      "strips": 7,
+      "blank": false
+    },
+    {
+      "target": [
+        904,
+        1120
+      ],
+      "stripStart": [
+        896,
+        1088
+      ],
+      "halfWidth": 12,
+      "halfHeight": 32,
+      "strips": 1,
+      "blank": false
+    },
+    {
+      "target": [
+        3312,
+        928
+      ],
+      "stripStart": [
+        3200,
+        896
+      ],
+      "halfWidth": 116,
+      "halfHeight": 32,
+      "strips": 22,
+      "blank": false
+    },
+    {
+      "target": [
+        3792,
+        552
+      ],
+      "stripStart": [
+        3744,
+        528
+      ],
+      "halfWidth": 52,
+      "halfHeight": 24,
+      "strips": 4,
+      "blank": true
+    }
+  ],
+  "patches": [
+    {
+      "action": 7,
+      "address": "84BD39",
+      "program": "018900000000090000",
+      "mapSegments": [
+        {
+          "address": "84BD42",
+          "bytes": "38003A003A003D00"
+        }
+      ],
+      "writes": [
+        {
+          "x": 0,
+          "y": 0,
+          "map": 56
+        },
+        {
+          "x": 0,
+          "y": 16,
+          "map": 58
+        },
+        {
+          "x": 0,
+          "y": 32,
+          "map": 58
+        },
+        {
+          "x": 0,
+          "y": 48,
+          "map": 61
+        }
+      ]
+    },
+    {
+      "action": 8,
+      "address": "84BD4A",
+      "program": "018900000000090000",
+      "mapSegments": [
+        {
+          "address": "84BD53",
+          "bytes": "39003B003B003D00"
+        }
+      ],
+      "writes": [
+        {
+          "x": 0,
+          "y": 0,
+          "map": 57
+        },
+        {
+          "x": 0,
+          "y": 16,
+          "map": 59
+        },
+        {
+          "x": 0,
+          "y": 32,
+          "map": 59
+        },
+        {
+          "x": 0,
+          "y": 48,
+          "map": 61
+        }
+      ]
+    },
+    {
+      "action": 9,
+      "address": "84BD5B",
+      "program": "018700000000090000",
+      "mapSegments": [
+        {
+          "address": "84BD64",
+          "bytes": "000000000000"
+        }
+      ],
+      "writes": [
+        {
+          "x": 0,
+          "y": 0,
+          "map": 0
+        },
+        {
+          "x": 0,
+          "y": 16,
+          "map": 0
+        },
+        {
+          "x": 0,
+          "y": 32,
+          "map": 0
+        }
+      ]
+    }
+  ],
+  "spans": [
+    {
+      "address": "87BC8B",
+      "length": 229,
+      "bytes": "A6 01 D0 26 E6 01 A9 20 85 27 A9 03 85 28 64 30 C2 21 A5 0B 29 FF 00 0A 0A AA 69 34 D2 85 20 BD 6A D2 85 05 BD 6C D2 85 08 6B A9 01 85 0E 22 43 9B 84 F0 06 10 04 A9 02 85 02 64 0E A6 02 7C CC BC 36 BD D2 BC DD BC A9 04 85 02 A9 06 85 10 64 33 6B C6 10 D0 55 A9 06 85 10 A2 05 A0 02 A9 06 22 1A A3 84 C2 20 A5 0B 29 FF 00 0A 0A AA A5 33 29 FF 00 0A 0A 0A 0A 18 7D 4C D2 8D 2C 00 BD 4E D2 8D 2E 00 20 37 BD E2 20 A9 09 A6 0B E0 05 F0 07 A5 33 29 01 18 69 07 22 11 80 84 E6 33 A6 0B BD 64 D2 C5 33 D0 04 5C 98 83 82 6B A9 08 05 8D 04 00 A0 01 22 86 90 84 29 0F 00 18 6D 2C 00 8D 00 00 85 05 22 86 90 84 29 3F 00 18 6D 2E 00 8D 02 00 85 08 A9 23 00 22 A2 88 80 5A 22 62 A4 84 7A 88 10 D0 60",
+      "sha256": "ADA2FF0595AC90C92CD3B84E0EE37025AE95D6383AF080CA88494B9299F3A01D",
+      "meaning": "Event46: fixed targets, HP32/row3, death preparation, six-update strip removal and paired explosions"
+    },
+    {
+      "address": "86D234",
+      "length": 78,
+      "bytes": "00 00 34 20 00 00 34 20 00 00 34 20 00 00 0C 20 00 00 74 20 00 00 34 18 20 03 40 06 20 03 40 05 20 03 40 04 80 03 40 04 80 0C 80 03 A0 0E 10 02 06 06 07 01 16 04 50 03 60 06 50 03 60 05 50 03 60 04 88 03 60 04 F0 0C A0 03 D0 0E 28 02",
+      "sha256": "39F568221DA4361ADCDB19FEF91CF3D9A10288D492E37AAB824F6B5CDC6FA76F",
+      "meaning": "Six contact boxes, strip starts/counts and target coordinates"
+    },
+    {
+      "address": "86EFD7",
+      "length": 30,
+      "bytes": "01 02 04 04 20 04 02 03 02 04 01 01 02 02 02 04 03 00 04 01 04 06 06 08 04 05 0A 7F 10 01",
+      "sha256": "FEBFFC196546713E6C6F289E6D2843802811331CC77B9001D862574742BC9BC1",
+      "meaning": "Receiver resistance row3"
+    },
+    {
+      "address": "84A31A",
+      "length": 25,
+      "bytes": "08 E2 30 8D 79 1E 8E 82 1E 8C 7E 1E 8C 80 1E 9C 84 1E A9 01 0C 78 1E 28 6B",
+      "sha256": "5CC9BFA49B823EB60C00C99924E795D6FBC0B394A2A6474B07F2C5E48FC2BB7B",
+      "meaning": "Horizontal tremor request: duration6, amplitude5, period2"
+    },
+    {
+      "address": "80E169",
+      "length": 49,
+      "bytes": "E2 20 C6 31 F0 24 C6 38 D0 0A A5 3C 49 80 85 3C A5 36 85 38 A5 3C 30 16 A5 3A 8D 00 00 9C 01 00 C2 21 A5 05 6D 00 00 85 05 60 A9 01 14 30 C2 20 60",
+      "sha256": "FD60B8DFE0BE4CC48D58CBA012406DD06470A4DCBC17DC978C72E0CB5AFD6915",
+      "meaning": "Horizontal camera tremor decrement/toggle/offset"
+    },
+    {
+      "address": "848011",
+      "length": 220,
+      "bytes": "08 E2 30 EB A9 00 EB 0A A8 0B 8B A9 84 48 AB F4 00 00 2B 98 AE 7A 1F 7D A2 B8 AA BD A2 B8 85 20 BD A3 B8 85 21 C2 10 A2 00 50 8E A1 1F AE 95 0B 8E AD 1F A2 00 00 B2 20 D0 03 4C E9 80 4A B0 0F A2 00 58 8E A1 1F AE 98 0B 8E AD 1F A2 00 86 86 28 A0 01 00 C2 20 9C A5 1F 9C A3 1F A2 20 00 9C A9 1F B1 20 29 7F 00 F0 6F 4A 90 09 A2 01 00 EE A9 1F EE A9 1F 86 08 85 0A B1 20 29 81 00 8D A7 1F C8 B1 20 18 65 2C 85 00 C8 C8 B1 20 18 65 2E 85 02 C8 C8 B1 20 18 65 20 85 24 C8 C8 5A A5 28 D0 05 20 6A 91 80 03 20 5E 91 7A 18 65 28 AA B2 24 9F 00 20 7E 20 ED 80 E6 24 E6 24 DA AE A9 1F B5 00 18 69 10 00 95 00 FA C6 0A D0 D0 AD A3 1F F0 03 20 58 81 4C 67 80 AB 2B 28 6B",
+      "sha256": "A151FD043B5A3E8AE934CCECCB7ADE27D9820D124E66BA496A4E007AA1139CD5",
+      "meaning": "Foreground/background map-pattern decoder"
+    },
+    {
+      "address": "84A462",
+      "length": 73,
+      "bytes": "08 C2 10 E2 20 22 D3 82 82 D0 3C 8F 00 10 70 CF 00 10 70 F0 0A CE 9D 1F 10 08 9C 9D 1F 80 03 EE 9D 1F FE 00 00 A9 02 9D 0A 00 AD 04 00 9D 16 00 AD 05 00 9D 0B 00 9E 18 00 C2 20 AD 00 00 9D 05 00 AD 02 00 9D 08 00 28 6B",
+      "sha256": "92EDF9B136855F664000DEC589D38BCEC230898DE645DA66513C31764A5FE178",
+      "meaning": "Small02 visual allocation, assembly08/subtype05 supplied by the receiver"
+    }
+  ],
+  "auditStatus": "Source-derived map receiver, strip/paired-cue/RNG control reviewed; common explosion05 PPU and complete stage parity remain open",
+  "audio": "Two immediate command23 requests per removed strip, even if small visual allocation fails. No firing, generic death cue or item drop.",
+  "placement": "Native selector0..5 becomes CenterOffset, DamageBounds, DestructionOffset, DestructionStrips and TilePattern. Proximity retains the authored placement.",
+  "graphics": "The body clears native draw0E and has no sprite/animation setup. Its visual body is the foreground map, not group7C from the generic sprite record."
+}

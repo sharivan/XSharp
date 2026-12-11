@@ -116,6 +116,8 @@ public sealed class EnemyDefinition
     {
         get;
     }
+    /// <summary>False for logical map receivers whose visible body is authored terrain.</summary>
+    public bool HasSpriteBody { get; init; } = true;
     /// <summary>Optional import-boundary translation from native placement data
     /// to named entity properties. The source byte need not become runtime state.</summary>
     public Func<ushort, Vector, object> PlacementParameters { get; init; }

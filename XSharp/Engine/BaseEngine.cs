@@ -3186,6 +3186,7 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
         SetRenderTarget(0, stageRenderTarget);
         Clear(Color.Transparent);
 
+        RefreshEntityCameraShake();
         renderingShakenWorld = !Editing;
         try
         {
@@ -6830,5 +6831,11 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
     public void SpawnExplosion(Vector origin, ExplosionEffectSound effectSound = ExplosionEffectSound.ENEMY_DIE_1)
     {
         CreateExplosionEffect(origin, effectSound);
+    }
+
+    /// <summary>Source identity selects the native visual pool independently of the loaded level.</summary>
+    public void SpawnExplosion(Vector origin, ExplosionEffectSound effectSound, XSharp.Engine.Content.OriginalGame sourceGame)
+    {
+        CreateExplosionEffect(origin, effectSound, sourceGame);
     }
 }

@@ -277,7 +277,7 @@
       "Actor": "XSharp.Enemies.X1.Missile, XSharp.Enemies.X1",
       "EventId": 70,
       "Status": "functional approximation",
-      "Implementation": "optional content module"
+      "Implementation": "optional source-derived invisible map receiver; native strip replacement and tremor; exact effect presentation pending"
     },
     {
       "Game": "X1",

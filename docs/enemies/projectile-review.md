@@ -340,3 +340,15 @@ current one-projectile functional volley and six-update timing are retained,
 but its provisional 4/5/6/7 art is replaced by that native flight selection.
 The two allocation/order/art cases and mixed-stage DX9 smoke pass; complete body,
 native pairing/motion/damage/hitbox and emulator parity are not established.
+
+
+### Missile foreground receiver
+
+X1 event46 at `87:BC8B` never initializes a visible body or hostile projectile.
+Its generic group7C sprite record is not the live foreground missile. `Shot=[]`
+is now retained both in the asset metadata and regeneration recipe. Lethal damage
+starts six-update strip removal, with two common02/assembly08/subtype05 effect
+attempts and two immediate common23 requests per strip. Four RNG words are
+consumed even under visual-pool pressure. The prepared common visual is reused;
+exact subtype05 art/lifetime remains open. See [controller](native/missile-controller.md)
+and its separate validation receipt for source, map, sound, snapshot and complete-host coverage.

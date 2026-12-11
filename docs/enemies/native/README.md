@@ -22,13 +22,19 @@ headless regressions in the [presentation review](../projectile-review.md);
 their scope must not be generalized to full controller or native parity.
 
 [Mad Pecker and Metal Wing adaptations](x1-direct-ai-ports.md) were followed by
-[direct control batches across X1/X2/X3](direct-control-batches.md). Twenty-four actors
-now have at least part of their control derived from original code: one generated
-earlier and twenty-three adapted directly. Seventy-nine retain generic control; the
-historical RayTrapper entry is excluded after event 10 was identified as a fixed
-screen/palette controller. All 104 original batch entries remain in the ledger
-so the invalid association is recorded rather than silently counted as complete. These
-counts do not certify complete ports, complete helper coverage or native parity.
+[direct control batches across X1/X2/X3](direct-control-batches.md). The current
+ledger has 26 actors with at least part of their control derived from original
+code: one generated earlier and 25 adapted directly. The generic-idle inventory
+separately tracks 51 remaining actor types/variants across the optional modules;
+its scope differs from this original 104-entry conversion batch. The historical
+RayTrapper entry is excluded after event 10 was identified as a fixed screen/
+palette controller. All 104 original batch entries remain in the ledger so the
+invalid association is recorded rather than silently counted as complete.
+These counts do not certify complete ports, complete helper coverage or native parity.
+
+The latest [Missile source review](missile-controller.md) corrects event46 from a
+flying generic enemy to an invisible foreground receiver, with source-derived
+damage, strip replacement, paired effects/RNG and horizontal camera tremor.
 
 ## Pararoid S-38 opening
 

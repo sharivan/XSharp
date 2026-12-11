@@ -109,6 +109,7 @@ internal sealed class EntitySprites : IDisposable
     {
         if ((item.Art ?? type.GetProperty("Data", BindingFlags.Public | BindingFlags.Static)?.GetValue(null) as EnemyDefinition) is EnemyDefinition data)
         {
+            if (!data.HasSpriteBody) return null;
             if (type.Name == "ArmorSoldier" && (subtype & 128) == 0)
                 data = (EnemyDefinition) type.Assembly.GetTypes().First(t => t.Name == "ArmorSoldierPilot").GetProperty("Data", BindingFlags.Public | BindingFlags.Static)!.GetValue(null)!;
             var frame = data.Art.Frames[data.Art.Idle[0]];

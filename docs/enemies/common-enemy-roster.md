@@ -84,7 +84,7 @@ entity factory; they are not additional original object-event IDs.
 | LiftCannon | `59` | Native coupled platform/gun/column; hostile13/27 and stationary muzzle smoke |
 | MadPecker | `1E` | ROM-derived proximity, held Creeper, animation release and RNG |
 | MetalWing | `35` | ROM-derived live flight; activation/death pending |
-| Missile | `46` | Fly / None |
+| Missile | `46` | [Invisible foreground receiver](native/missile-controller.md), strip explosions and camera tremor; no shot |
 | MoleBorer | `2C` | Patrol / None |
 | Planty | `06` | Stationary / Lob |
 | RayField | `42` | Stationary / Beam |

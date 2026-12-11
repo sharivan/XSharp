@@ -102,7 +102,7 @@ internal static class Program
                         host.EquipArmor(ArmorParts.Arms, new(name.StartsWith("x1") ? OriginalGame.X1 :
                             name == "x2" ? OriginalGame.X2 : OriginalGame.X3));
                 }
-                if(args.Contains("--gulpfer") || args.Contains("--ladder-yadder") || args.Contains("--sky-claw") || args.Contains("--hotarion") || args.Contains("--lift-cannon"))
+                if(args.Contains("--gulpfer") || args.Contains("--ladder-yadder") || args.Contains("--sky-claw") || args.Contains("--hotarion") || args.Contains("--lift-cannon") || args.Contains("--missile"))
                 {
                     host.PlayerProfile=XSharp.Engine.Players.PlayerProfile.X1;
                     host.PlayerBuster=XSharp.Engine.Players.BusterProfile.X1;
@@ -211,6 +211,7 @@ internal static class Program
             if (args.Contains("--raybit")) return RayBitSmoke.Run(engine);
             if (args.Contains("--jamminger")) return JammingerSmoke.Run(engine);
             if (args.Contains("--flammingle")) return FlammingleSmoke.Run(engine);
+            if (args.Contains("--missile")) return MissileSmoke.Run(engine,keys=>((ScriptedLevelEngine)engine).Input=keys);
             if (args.Contains("--god-abyss")) return GodRecoverySmoke.Run(engine,keys=>((ScriptedLevelEngine)engine).Input=keys);
             if (args.Contains("--sea-attacker")) return SeaAttackerSmoke.Run(engine);
             if (args.Contains("--sky-claw")) return SkyClawSmoke.Run(engine,keys=>((ScriptedLevelEngine)engine).Input=keys);

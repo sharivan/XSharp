@@ -3,9 +3,9 @@
   "hashing": "SHA256 of UTF-8 text without BOM and with normalized LF line endings",
   "scope": "Discovery of named historical validation receipts and managed test files; not a completeness claim or semantic coverage proof",
   "command": "pwsh -NoProfile -File tools/Test-Regressions.ps1 -NoRestore",
-  "historicalReceiptCount": 89,
+  "historicalReceiptCount": 90,
   "managedTestProjectCount": 9,
-  "managedTestFileCount": 505,
+  "managedTestFileCount": 509,
   "records": [
     {
       "artifact": "docs/audio-extractor-validation.json",
@@ -281,6 +281,19 @@
         "lift-cannon-art",
         "lift-cannon-production",
         "lift-cannon-source"
+      ]
+    },
+    {
+      "artifact": "docs/enemies/native/missile-controller-validation.json",
+      "sha256": "3D47E425E2501CAE6A1871594255C368F0BF3D7D1881A89251EAA44D3B0530F2",
+      "coverageReview": "mapped-partial",
+      "automatedCases": [
+        "missile-model",
+        "missile-runtime",
+        "missile-render-offset",
+        "missile-production",
+        "missile-source",
+        "missile-editor"
       ]
     },
     {
@@ -719,7 +732,7 @@
     },
     {
       "project": "XSharp.Render.Tests/XSharp.Render.Tests.csproj",
-      "testFileCount": 29
+      "testFileCount": 30
     },
     {
       "project": "XSharp.Scripting.Tests/XSharp.Scripting.Tests.csproj",
@@ -727,7 +740,7 @@
     },
     {
       "project": "XSharp.Tests/XSharp.Tests.csproj",
-      "testFileCount": 410
+      "testFileCount": 413
     }
   ],
   "managedTestFiles": [
@@ -810,6 +823,7 @@
     "XSharp.Render.Tests/JammingerProductionTests.cs",
     "XSharp.Render.Tests/LadderYadderProductionTests.cs",
     "XSharp.Render.Tests/LiftCannonProductionTests.cs",
+    "XSharp.Render.Tests/MissileProductionTests.cs",
     "XSharp.Render.Tests/NativeSettingsResetTests.cs",
     "XSharp.Render.Tests/PaletteCacheTests.cs",
     "XSharp.Render.Tests/PresentationAvailabilityTests.cs",
@@ -861,6 +875,7 @@
     "XSharp.Tests/BusterProfileTests.cs",
     "XSharp.Tests/CachedJoystickDiscoveryTests.cs",
     "XSharp.Tests/CameraConstraintObserverTests.cs",
+    "XSharp.Tests/CameraShakeSourceTests.cs",
     "XSharp.Tests/CannonDriverAmbientMotionTests.cs",
     "XSharp.Tests/CannonDriverBodyMotionTests.cs",
     "XSharp.Tests/CannonDriverDeathCaptureTests.cs",
@@ -969,6 +984,7 @@
     "XSharp.Tests/LiftPlatformRespawnTests.cs",
     "XSharp.Tests/LocalMapChangesTests.cs",
     "XSharp.Tests/LogicScriptEntityTests.cs",
+    "XSharp.Tests/MissileNativeTests.cs",
     "XSharp.Tests/MixedCapsulePoseTests.cs",
     "XSharp.Tests/Mmx2RuntimeResearchTests.cs",
     "XSharp.Tests/MoleBorerSoundTests.cs",
@@ -1137,6 +1153,7 @@
     "XSharp.Tests/X1JammingerControlTests.cs",
     "XSharp.Tests/X1LadderYadderControlTests.cs",
     "XSharp.Tests/X1LiftCannonControlTests.cs",
+    "XSharp.Tests/X1MissileControlTests.cs",
     "XSharp.Tests/X1PauseMenuTests.cs",
     "XSharp.Tests/X1PlayerWaitNativeTests.cs",
     "XSharp.Tests/X1RayBitControlTests.cs",
