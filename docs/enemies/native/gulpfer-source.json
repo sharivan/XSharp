@@ -63,13 +63,14 @@
       "purpose": "Periodic captured-player damage: armor mitigation and HP/death only; no nonlethal hurt state/knockback/sound"
     }
   ],
-  "auditStatus": "Preparatory source review and scripts/data preserved. Gulpfer remains in generic idle; native coupled player-capture controller and its audio timing are pending.",
+  "auditStatus": "Native body/capture/struggle/death and silent small17 adapted; direct own deaths23 and normal shared damage cues retained.",
   "implementationState": {
-    "usesGenericController": true,
-    "nativeControllerEnabled": false,
-    "preparedOnly": "Group2A selectors0..7 and reached bytes, native shape/vector/sector/damage tables; metadata does not activate native animation or AI.",
-    "pending": "Port the complete body/suction/captured-player/shooting/struggle/death and small-pool17 cosmetic adapters before removing idle policy.",
-    "capturePrerequisite": "Generic core Player.TryCapture/SetCapturedPose/ReleaseCapture API is available in29d3415 and docs/player-capture.md;313 headless checks and X1/X2/X3 DX9 buster/pause/save/RNG smoke pass. The Gulpfer-specific adapter remains pending."
+    "usesGenericController": false,
+    "nativeControllerEnabled": true,
+    "capturePrerequisite": "Generic core Player.TryCapture/SetCapturedPose/ReleaseCapture API is available in29d3415 and docs/player-capture.md;313 headless checks and X1/X2/X3 DX9 buster/pause/save/RNG smoke pass. The Gulpfer-specific adapter remains pending.",
+    "initialPreparation": "Group2A selectors0..7 and reached bytes, native shape/vector/sector/damage tables; metadata does not activate native animation or AI.",
+    "controller": "X1GulpferControl, Gulpfer and GulpferBubble; see gulpfer-controller.md",
+    "precisionRemaining": "Full native task/contact order, temporary weapon allocator/firing timing, regular body-slot occupancy and reused small-slot fractions."
   },
   "initialization": {
     "health": 10,
@@ -86,7 +87,7 @@
     "suction": "Helper82A6A1 moves player using negated full vectors86EE37; restores horizontal velocity and cancels previously downward vertical velocity. Expanded mouth box86CB38 determines transition to capture.",
     "mouthCapture": "Marks native player lock, mode4/phase4, script1, small-pool17/sub1 at mouth offset16 and player-state suspend849F85. Script completion hides/swallows player, changes shape toCB3C and starts180-update damage timer.",
     "mode6": "Roaming segments use target vector divided arithmetically by4 for30 updates, bounded by NPC terrain; upward water-surface probe can suppress vertical movement. Segment counter and849086 bit0 decide periodic return to mode4 after counter reaches8.",
-    "mode8": "Swallowed player follows integer fish origin. Fish patrols horizontally0.5px, flips at side contacts / outward anchor limit128, and requests common player damage2 each180 updates. Native directional/current input and pressed80 select struggle scripts3/4; physical button meaning must be confirmed before binding.",
+    "mode8": "Swallowed player follows integer fish origin. Fish patrols horizontally0.5px, flips at side contacts / outward anchor limit128, and requests common player damage2 each180 updates. Native directional/current input and pressed80 select struggle scripts3/4; pressed80 is the remapped logical jump action (80E559..E60C, ordinary jump818339).",
     "struggle": "Helper82A6E4 subtracts2 from fish HP on the pressed80 escape action. Lethal struggle selects own script6 and cue23; it does not run the generic centered-explosion/drop path.",
     "mode10": "Own script6 (struggle death) or7 (weapon death) advances until end, then source removal and final small-pool17/sub1 at offset0."
   },
@@ -122,18 +123,10 @@
     "hostRecovery": "Capture must restore player visibility/input/state on owner removal, culling, death and save restore."
   },
   "limits": [
-    "Gulpfer native body/capture/struggle/death and effect17 adapters remain unimplemented; generic idle is retained.",
-    "The generic captured-player API is validated, but its Gulpfer-specific integration and silent periodic damage path are pending.",
-    "The exact pressed80 physical/logical mapping and swallowed weapon-request adaptation still need confirmation/integration.",
-    "No new Gulpfer original-game runtime or frame-paired fidelity certification."
+    "No new original-game movie/PPU/acoustic comparison.",
+    "Complete original task/contact ordering, temporary weapon-request allocator/firing feedback timing, regular enemy slot budget and reused small-slot fractions remain precision work.",
+    "Inherited ContentEnemy.Subtype remains unused; broad legacy packed-field cleanup is separate."
   ],
-  "validation": {
-    "selectedTests": 275,
-    "failed": 0,
-    "skipped": 0,
-    "scope": "Prepared Gulpfer source/animation/data checks plus previous Flamer/SineFaller/terrain/art/inventory/native-audio checks and all58 remaining generic-idle actors; no new Gulpfer native-controller/runtime validation.",
-    "latestHelperReview": "All9 pinned source spans and all retained animation/data segments rechecked against the original ROM after adding the complete bubble17 and silent periodic-damage helper."
-  },
   "periodicPlayerDamage": {
     "entry": "849F25",
     "request": "Gulpfer82A60C writes damage2 then calls849F25 each180 swallowed updates.",
@@ -147,9 +140,17 @@
     "group": 43,
     "resource": 41,
     "scripts": "Selector equals subtype0/1; own group2B art, never Gulpfer body art.",
-    "subtype0": "Retains body pointer0C, animates while parent phase byte03 is nonzero; otherwise removes silently.",
+    "subtype0": "Anchored at its emitted coordinates, retains the body pointer only for lifetime; animates while parent phase byte03 is nonzero, otherwise removes silently.",
     "subtype1": "Initial upward speed0100. Moves upward1px, samples raw terrain at X,Y-18, and animates/draws only on0D/0E water. Non-water or failed draw window removes silently.",
     "audio": "No direct sound queue or RNG call in the reviewed complete helper.",
-    "pending": "Own group2B/resource29 asset export and live effect adapter."
-  }
+    "implementation": "Own12-frame group2B/graphics29/palette82 exporter and live effect adapter; shared31-entry small-effect limit is optional."
+  },
+  "historicalPreparationValidation": {
+    "selectedTests": 275,
+    "failed": 0,
+    "skipped": 0,
+    "scope": "Prepared Gulpfer source/animation/data checks plus previous Flamer/SineFaller/terrain/art/inventory/native-audio checks and all58 remaining generic-idle actors; no new Gulpfer native-controller/runtime validation.",
+    "latestHelperReview": "All9 pinned source spans and all retained animation/data segments rechecked against the original ROM after adding the complete bubble17 and silent periodic-damage helper."
+  },
+  "validation": "See gulpfer-controller-validation.json for current focused, complete-host and full-gate evidence."
 }

@@ -53,10 +53,40 @@ ownership, flag/velocity restoration, owner loss, no-clip, death/new-life cleanu
 independent special-weapon input/ammo, and unchanged RNG/entity counts. The DX9
 `XSharp.LevelSmoke --player-capture` path additionally exercises real normal/full
 charge buster input, hidden pose, engine save/restore continuation, release,
-owner removal and prepared sound reuse. This generic API does not itself enable
-Gulpfer's native AI; its complete actor adapter remains a separate milestone.
+owner removal and prepared sound reuse. The generic API remains independent of any enemy module. Gulpfer now has its
+[source-derived adapter](enemies/native/gulpfer-controller.md), including the
+additional damage and new-weapon reception operations below.
 
 The final focused run passed 313 checks with no failures/skips. The DX9 smoke
 passed with each of the X1, X2 and X3 player/physics/buster/common-audio profiles,
 including pause/resume and complete engine save/restore. See
 [player-capture-validation.json](player-capture-validation.json) for scope and limits.
+
+
+## Authorized periodic damage and new weapon requests
+
+`CanBeCapturedBy(owner)` performs the same eligibility checks as `TryCapture`
+without changing state. Captors can use it before applying suction; GodMode,
+NoClip, occupied vehicles and conflicting ownership remain excluded.
+
+`DamageCaptured(owner, damage)` accepts only the current live owner and a
+positive request. It applies the selected armor profile and changes HP directly,
+without ordinary invincibility gating, hurt pose, knockback, hurt audio or body
+barrier feedback. Zero HP takes the normal player death/ownership cleanup path.
+GodMode and NoClip veto the request even before the next player update releases
+an existing capture. This operation is separate from ordinary `Hurt`.
+
+A captor may implement `ICapturedPlayerWeaponReceiver`. A newly initialized
+weapon offers itself on its first complete pre-think, after derived spawn
+initialization. The request is offered once. Returning true consumes it; false
+allows normal behavior. Shots already running before capture and shots owned
+by another player remain independent. The check state participates in normal
+entity serialization. Gulpfer can therefore receive the native weapon request
+without requiring its visible muzzle frame to have become damaging first.
+
+These additions have separate unit and complete-host coverage in the
+[Gulpfer validation receipt](enemies/native/gulpfer-controller-validation.json).
+The313-check result above is the historical generic-API milestone, not the
+current combined regression count. Original global weapon allocation/firing
+feedback timing and compatibility with every historical external snapshot
+remain outside the new actor's functional validation claim.

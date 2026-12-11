@@ -236,6 +236,7 @@ public abstract class Weapon : Sprite,IWeaponAttackIdentity
 
         KillOnOffscreen = true;
         Damage = GetBaseDamage();
+        captureEmissionChecked = false;
     }
 
     internal void NotifyHit(Enemy enemy, FixedSingle damage)
@@ -287,4 +288,21 @@ public abstract class Weapon : Sprite,IWeaponAttackIdentity
     public virtual void Reflect()
     {
     }
+    // Append capture integration after legacy callbacks to preserve their member order.
+    private bool captureEmissionChecked;
+
+    protected override bool OnPreThink()
+    {
+        if (!base.OnPreThink()) return false;
+        if (captureEmissionChecked) return true;
+        captureEmissionChecked = true;
+        if (Shooter is Player { CaptureOwner: ICapturedPlayerWeaponReceiver receiver } player &&
+            receiver.ReceiveCapturedWeapon(player, this))
+        {
+            Kill();
+            return false;
+        }
+        return true;
+    }
+
 }

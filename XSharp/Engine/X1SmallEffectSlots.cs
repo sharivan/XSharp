@@ -6,7 +6,7 @@ namespace XSharp.Engine;
 
 /// <summary>Reviewed users of the X1 small-effect pool. Slot identity controls
 /// allocation order and alternating debris visibility, not the general entity ID.</summary>
-internal interface IX1SmallPoolEffect
+public interface IX1SmallPoolEffect
 {
     int NativeSlot { get; }
 }
@@ -15,7 +15,7 @@ public abstract partial class BaseEngine
 {
     /// <summary>Find the first free effect index before drawing RNG. The caller
     /// must publish NativeSlot and queue Spawn before requesting another slot.</summary>
-    internal int? FindFreeX1SmallEffectSlot(int capacity)
+    public int? FindFreeX1SmallEffectSlot(int capacity)
     {
         if (capacity < 1 || capacity > Consts.MAX_ENTITIES)
             throw new ArgumentOutOfRangeException(nameof(capacity));

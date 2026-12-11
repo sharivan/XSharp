@@ -1058,6 +1058,66 @@
           "length": 84,
           "sha256": "5B2CA5F12412134C244FE6ECD20AA79D1DDE675200EAD9125E343200859574FD",
           "source": "docs/enemies/native/gulpfer-source.json"
+        },
+        {
+          "address": "82A33A",
+          "length": 1178,
+          "sha256": "7C64F2CB2DDCC731718D6A07C07FEEB40050F2C4B9ED88117F5737AC943CC41F",
+          "source": "docs/enemies/native/gulpfer-controller-source.json"
+        },
+        {
+          "address": "82EE62",
+          "length": 171,
+          "sha256": "FFC4FD51E96F0DBA38FC77840FF06882EDCD15CD11E3CB0A02C212704A3ACB8F",
+          "source": "docs/enemies/native/gulpfer-controller-source.json"
+        },
+        {
+          "address": "849F25",
+          "length": 164,
+          "sha256": "09C8BB672854E05889EF6C2C27EE5214CE21C322E110CE66E47F380D8F63F57B",
+          "source": "docs/enemies/native/gulpfer-controller-source.json"
+        },
+        {
+          "address": "849DC8",
+          "length": 72,
+          "sha256": "292EE23E4B548B84CEBA4AF17126DA128CF7911BE2EB4E682F1E00D76CAD09E2",
+          "source": "docs/enemies/native/gulpfer-controller-source.json"
+        },
+        {
+          "address": "80E559",
+          "length": 180,
+          "sha256": "B5564F40199DB9FA64599E52275252632EFBC631162742B39401035A4F06537B",
+          "source": "docs/enemies/native/gulpfer-controller-source.json"
+        },
+        {
+          "address": "818339",
+          "length": 15,
+          "sha256": "CFF5536670A969A6A3839859F33E3F6E5F23C43BA4152F6695D01F54FB8E83CD",
+          "source": "docs/enemies/native/gulpfer-controller-source.json"
+        },
+        {
+          "address": "86CB2E",
+          "length": 24,
+          "sha256": "B17BDE72E42F9F5F5E9637B255DD20ED353E04624B50D81D23684B3AD5736141",
+          "source": "docs/enemies/native/gulpfer-controller-source.json"
+        },
+        {
+          "address": "86EE37",
+          "length": 128,
+          "sha256": "FC1F9F572DBDDE7BF520DDB365DB2D42F08F80C12DAFE50ED94762043DEBAFF7",
+          "source": "docs/enemies/native/gulpfer-controller-source.json"
+        },
+        {
+          "address": "86BB5A",
+          "length": 64,
+          "sha256": "F638D4CF27A30ADB194614BE6ECB799E446467D33D18F2D97D8C02AE7E2DFD2F",
+          "source": "docs/enemies/native/gulpfer-controller-source.json"
+        },
+        {
+          "address": "86EFD7",
+          "length": 30,
+          "sha256": "FEBFFC196546713E6C6F289E6D2843802811331CC77B9001D862574742BC9BC1",
+          "source": "docs/enemies/native/gulpfer-controller-source.json"
         }
       ],
       "queueCandidates": [
@@ -1072,10 +1132,10 @@
           "catalogMappings": []
         }
       ],
-      "reviewStatus": "Preparatory source review and scripts/data preserved. Gulpfer remains in generic idle; native coupled player-capture controller and its audio timing are pending.",
+      "reviewStatus": "Source-derived body/capture/death and silent small17 reviewed; only own death23 is directly queued.",
       "eventId": 29,
       "art": "XSharp.Enemies.X1/Assets/Enemies/Gulpfer.json",
-      "semanticReview": "docs/enemies/native/gulpfer-source.json"
+      "semanticReview": "docs/enemies/native/gulpfer-controller-source.json"
     },
     {
       "game": "X1",

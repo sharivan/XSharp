@@ -1,0 +1,147 @@
+{
+  "date": "2026-12-10",
+  "scope": "Source-derived Gulpfer coupled body/player and small17 effects",
+  "failingBefore": {
+    "tests": [
+      "GulpferBeginsItsNativeHalfPixelDriftInsteadOfRemainingInGenericIdle",
+      "AuthorizedCapturedDamageDebitsHpWithoutHurtPoseKnockbackOrAudio"
+    ],
+    "result": "Both failed: idle origin100,100 instead of101,100; missing captured damage API.",
+    "log": "%TEMP%/xsharp-gulpfer-before.log"
+  },
+  "focused": {
+    "coreFactoryDeathChecksPassed": 226,
+    "latestControllerApiSourceChecksPassed": 25,
+    "artChecksPassed": 2,
+    "pythonSourceChecksPassed": 3,
+    "failed": 0,
+    "skipped": 0
+  },
+  "productionHost": {
+    "status": "passed",
+    "cases": 2,
+    "slotModes": [
+      "general capacity",
+      "31-entry small-effect compatibility limit"
+    ],
+    "bodyFrames": 30,
+    "bubbleFrames": 12,
+    "saveResumeFrames": 64,
+    "periodicDamageInterval": 180,
+    "normalSwallowedShot": true,
+    "harmlessChargedRequest": true,
+    "jumpStruggles": 5,
+    "ownDeaths": 2,
+    "forcedOwnerRemoval": true,
+    "lateSoundPrecache": 0,
+    "muted": true,
+    "trx": "%TEMP%/xsharp-gulpfer-production2/host.trx"
+  },
+  "fullGate": {
+    "status": "passed",
+    "command": "tools/Test-Regressions.ps1 -NoRestore",
+    "output": "%TEMP%/xsharp-gulpfer-regressions-final",
+    "managedProjects": [
+      {
+        "project": "dotnet-AudioExtractor.Tests",
+        "passed": 60,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "project": "dotnet-EnemyExtractor.Tests",
+        "passed": 116,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "project": "dotnet-XSharp.Audio.Tests",
+        "passed": 120,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "project": "dotnet-XSharp.Console.Tests",
+        "passed": 53,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "project": "dotnet-XSharp.LevelEditing.Tests",
+        "passed": 58,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "project": "dotnet-XSharp.Physics.Tests",
+        "passed": 50,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "project": "dotnet-XSharp.Render.Tests",
+        "passed": 136,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "project": "dotnet-XSharp.Scripting.Tests",
+        "passed": 31,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "project": "dotnet-XSharp.Tests",
+        "passed": 7196,
+        "failed": 0,
+        "skipped": 0
+      }
+    ],
+    "managedPassed": 7820,
+    "pythonSuites": [
+      {
+        "suite": "coverage-inventory",
+        "passed": 4
+      },
+      {
+        "suite": "tools",
+        "passed": 56
+      },
+      {
+        "suite": "parity",
+        "passed": 91
+      },
+      {
+        "suite": "levels",
+        "passed": 28
+      },
+      {
+        "suite": "bizhawk-tools",
+        "passed": 33
+      }
+    ],
+    "pythonPassed": 212,
+    "failed": 0,
+    "skipped": 0,
+    "iceless": "Y/VX/VY/HP/RNG across418 inputs and X through318 retained; camera and later X remain outside the contract."
+  },
+  "limits": [
+    "No new original-game movie/PPU/acoustic comparison.",
+    "Exact native task/contact and temporary weapon-request/firing timing, regular enemy-slot occupancy and reused small-slot fractions remain open.",
+    "Unused inherited packed-field compatibility property is separate legacy work."
+  ],
+  "hostBuilds": {
+    "architecture": "x64",
+    "configurations": [
+      "XSharp.LevelSandbox Debug",
+      "XSharp.LevelSandbox Release",
+      "XSharpDemo Release",
+      "XSharpLevelEditor Debug"
+    ],
+    "warnings": 0,
+    "errors": 0,
+    "normalOutputUpdated": true,
+    "editorSelfTest": "Passed198 catalog entries and editor workflows; no engine/audio/render devices initialized.",
+    "editorLog": "%TEMP%/xsharp-gulpfer-editor-final.json"
+  }
+}

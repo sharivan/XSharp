@@ -164,7 +164,8 @@
       "Actor": "XSharp.Enemies.X1.Gulpfer, XSharp.Enemies.X1",
       "EventId": 29,
       "Status": "functional approximation",
-      "Implementation": "optional content module"
+      "Implementation": "optional content module",
+      "ControllerReview": "Source-derived Shared body/capture/struggle, logical jump, periodic damage and own small17 art; native code and precision limits in native/gulpfer-controller.md."
     },
     {
       "Game": "X1",

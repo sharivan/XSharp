@@ -213,14 +213,13 @@ The ten-byte descriptor keeps combat geometry `(0,-2;11,11)` separate from
 terrain geometry `(0,3;11,7;inset0)` at descriptor+5. The live terrain adapter is
 checked directly against those five ROM bytes; it does not reuse the damage box.
 
-[Gulpfer](gulpfer-source.json) has a **preparatory source review only**. Its
-eight group2A scripts and the suction vectors, sectors, independent combat/terrain
-boxes and weapon row are retained with pinned spans. It still uses generic idle.
-The pending adapter must cover the player-state suspend, suction/capture,
-swallowed shooting and struggle inputs, 180-update damage cycle, own script6/7
-death and small-pool17 effects together. Both source death paths queue23; neither
-calls the generic pickup-drop helper. This extraction is not an enabled AI or
-proof of original-game runtime parity.
+[Gulpfer](gulpfer-controller.md) now uses source-derived drift/open/roam,
+suction/mouth capture, swallowed movement/shooting/jump struggle and its own
+script6/7 deaths. Silent periodic player damage is owner-authorized and respects
+GodMode/NoClip; small17 has its own12-frame group2B art and water lifetime.
+State-restore RNG, weapon resistance and no-drop death paths are retained.
+Pinned code/tables and exact functional validation are documented; complete
+native scheduling/PPU/acoustic parity remains a separate precision pass.
 
 [Flamer](flamer-source.json) now runs its source facing/proximity body and four
 separate object38 flame links using group5A scripts0..3. The body waits3, attacks

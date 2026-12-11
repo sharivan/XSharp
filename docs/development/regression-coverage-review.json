@@ -1271,6 +1271,127 @@
       "coverageReview": "mapped-partial",
       "assertionsReviewed": "Regeneration rejects missing emitter placements, wrong semantic rise settings and leaked packed fields",
       "notEstablished": "Original-game movie/PPU/acoustic parity, exact global task/contact/drop ordering and full native task/effect-slot occupancy"
+    },
+    {
+      "id": "x1-gulpfer-control",
+      "receipt": "docs/enemies/native/gulpfer-controller-validation.json",
+      "receiptSha256": "25E95EEEBE5337227B153A1495445E9300DBE6D2C48433BB51554B52B18CD858",
+      "testSource": "XSharp.Tests/X1GulpferControlTests.cs",
+      "testSourceSha256": "8716A775C559CE268F41931D35A83153FA32B775338547CC7163F8313D9873C0",
+      "methods": [
+        "InitialDriftIsExactlyThirtyHalfPixelMovesAndThenAllocatesTheAnchoredBubble",
+        "SuctionRetainsTheAsymmetricNativeHorizontalBoundaries",
+        "CaptureSuspendsOnceThenSwallowsAndDealsSilentPeriodicDamageEvery180Updates",
+        "FiveJumpStrugglesUseOwnDeathAnimationReleasePlayerAndEmitOnlyOneDeathCue",
+        "WeaponDeathDuringMouthAnimationRestoresSuspendedStateAndDrawsRngOnlyOnce",
+        "RoamingUpwardMotionRequiresTheOriginalWaterProbe",
+        "UnavailablePlayerCannotBePulledAndLostOwnershipCannotLeaveAnInvisiblePlayer",
+        "BothBubbleProgramsHaveOwnImagesAndRisingBubblesEndOutsideWaterOrTheDrawWindow",
+        "RoamingConsumesRngOnlyAfterFourThirtyUpdateSegments"
+      ],
+      "coverageReview": "mapped-partial",
+      "assertionsReviewed": "Source30-update half-pixel drift, asymmetric capture cone, swallow and180-update damage, jump-struggle death, water gating, conditional roaming RNG and both bubble lifetimes",
+      "notEstablished": "Original-game movie/PPU/acoustic parity, global task/contact and temporary weapon allocation/firing timing, regular enemy-slot occupancy and reused small-slot fractions"
+    },
+    {
+      "id": "x1-gulpfer-core",
+      "receipt": "docs/enemies/native/gulpfer-controller-validation.json",
+      "receiptSha256": "25E95EEEBE5337227B153A1495445E9300DBE6D2C48433BB51554B52B18CD858",
+      "testSource": "XSharp.Tests/GulpferNativeTests.cs",
+      "testSourceSha256": "F747502A3BF50CAF7B10F1994A0BD80C08EB0FD7F9220A15A3BDE7CAFD883192",
+      "methods": [
+        "GulpferBeginsItsNativeHalfPixelDriftInsteadOfRemainingInGenericIdle",
+        "GulpferCombatBoxIsMirroredExactlyOnceByTheEntity"
+      ],
+      "coverageReview": "mapped-partial",
+      "assertionsReviewed": "Real actor drift and ordinary combat box mirrored exactly once; factory fixture prepares independent bubble art",
+      "notEstablished": "Original-game movie/PPU/acoustic parity, global task/contact and temporary weapon allocation/firing timing, regular enemy-slot occupancy and reused small-slot fractions"
+    },
+    {
+      "id": "x1-gulpfer-captured-damage",
+      "receipt": "docs/enemies/native/gulpfer-controller-validation.json",
+      "receiptSha256": "25E95EEEBE5337227B153A1495445E9300DBE6D2C48433BB51554B52B18CD858",
+      "testSource": "XSharp.Tests/CapturedPlayerDamageTests.cs",
+      "testSourceSha256": "2544B1BC720DFEF26475D4E7FCA843DA2C93011C88F8D94DD4A08BB851019B67",
+      "methods": [
+        "AuthorizedCapturedDamageDebitsHpWithoutHurtPoseKnockbackOrAudio",
+        "CapturedDamageCannotBypassGodModeOrNoClip",
+        "CapturedDamageRequiresTheLiveOwnerAndLethalDamageRestoresVisibilityBeforeDeath"
+      ],
+      "coverageReview": "mapped-partial",
+      "assertionsReviewed": "Owner-authorized HP debit without pose/velocity/native-audio side effects; GodMode/NoClip veto, foreign owner, zero damage and visible lethal cleanup",
+      "notEstablished": "Original-game movie/PPU/acoustic parity, global task/contact and temporary weapon allocation/firing timing, regular enemy-slot occupancy and reused small-slot fractions"
+    },
+    {
+      "id": "x1-gulpfer-weapon-dispatch",
+      "receipt": "docs/enemies/native/gulpfer-controller-validation.json",
+      "receiptSha256": "25E95EEEBE5337227B153A1495445E9300DBE6D2C48433BB51554B52B18CD858",
+      "testSource": "XSharp.Tests/CapturedWeaponDispatchTests.cs",
+      "testSourceSha256": "02882EEF798B737CAA89B8189F63742A5358A62EE9EBBEC4FF156BBB9239FD91",
+      "methods": [
+        "NewCapturedWeaponIsOfferedOnceAndOnlyAnAcceptedRequestIsConsumed",
+        "CaptureDoesNotRedirectAWeaponThatWasAlreadyRunningOutsideTheCaptor",
+        "CaptorDoesNotReceiveAnotherPlayersNewWeapon"
+      ],
+      "coverageReview": "mapped-partial",
+      "assertionsReviewed": "First completed update offers new shots once, consumes only accepted requests and preserves previous external and other-player shots",
+      "notEstablished": "Original-game movie/PPU/acoustic parity, global task/contact and temporary weapon allocation/firing timing, regular enemy-slot occupancy and reused small-slot fractions"
+    },
+    {
+      "id": "x1-gulpfer-rom",
+      "receipt": "docs/enemies/native/gulpfer-controller-validation.json",
+      "receiptSha256": "25E95EEEBE5337227B153A1495445E9300DBE6D2C48433BB51554B52B18CD858",
+      "testSource": "XSharp.Tests/GulpferSourceTests.cs",
+      "testSourceSha256": "B30E78A20BCDE1E58E4A28D12CDAA4B382B122BBF7EE6830CD33ECF30550C172",
+      "methods": [
+        "RuntimeBodyBubbleProgramsAndLogicalJumpMappingMatchThePinnedSource",
+        "PreparedCaptureScriptsAndDataMatchThePinnedSource"
+      ],
+      "coverageReview": "mapped-partial",
+      "assertionsReviewed": "Pinned body/helpers/animation/table hashes and runtime byte equality; normal jump and remapped input use the reviewed logical bit",
+      "notEstablished": "Original-game movie/PPU/acoustic parity, global task/contact and temporary weapon allocation/firing timing, regular enemy-slot occupancy and reused small-slot fractions"
+    },
+    {
+      "id": "x1-gulpfer-art",
+      "receipt": "docs/enemies/native/gulpfer-controller-validation.json",
+      "receiptSha256": "25E95EEEBE5337227B153A1495445E9300DBE6D2C48433BB51554B52B18CD858",
+      "testSource": "EnemyExtractor.Tests/GulpferArtTests.cs",
+      "testSourceSha256": "F61DBF8E4615D399802C9A1AE9D091A07B28396291FD874367E1966848BC87FA",
+      "methods": [
+        "TwelveBubbleFramesAndBothProgramsRegenerateWithTheirOwnGraphicsAndPalette",
+        "UnsupportedRomDoesNotPublishBubbleAssets"
+      ],
+      "coverageReview": "mapped-partial",
+      "assertionsReviewed": "Deterministic12-frame own bubble atlas/palette/both programs and rejection before publication for unsupported revisions",
+      "notEstablished": "Original-game movie/PPU/acoustic parity, global task/contact and temporary weapon allocation/firing timing, regular enemy-slot occupancy and reused small-slot fractions"
+    },
+    {
+      "id": "x1-gulpfer-production",
+      "receipt": "docs/enemies/native/gulpfer-controller-validation.json",
+      "receiptSha256": "25E95EEEBE5337227B153A1495445E9300DBE6D2C48433BB51554B52B18CD858",
+      "testSource": "XSharp.Render.Tests/GulpferProductionTests.cs",
+      "testSourceSha256": "FBBBA57077F862747C1EB4D917EED7F8B92A61B3FF16685EE15E0B9B8D2DDDBB",
+      "methods": [
+        "ImportedOctopusGulpferCapturesFightsReleasesAndResumesItsPlayerAndOwnEffects"
+      ],
+      "coverageReview": "mapped-partial",
+      "assertionsReviewed": "Complete muted imported Octopus host in both effect-pool modes: normal capture,64-update body/player/effect save-resume, periodic damage, swallowed buster, harmless charged request, five jump struggles, both own deaths, forced owner removal and no late audio preparation",
+      "notEstablished": "Original-game movie/PPU/acoustic parity, global task/contact and temporary weapon allocation/firing timing, regular enemy-slot occupancy and reused small-slot fractions"
+    },
+    {
+      "id": "x1-gulpfer-source",
+      "receipt": "docs/enemies/native/gulpfer-controller-validation.json",
+      "receiptSha256": "25E95EEEBE5337227B153A1495445E9300DBE6D2C48433BB51554B52B18CD858",
+      "testSource": "tools/parity/test_x1_gulpfer_source.py",
+      "testSourceSha256": "50107B602ABA0712FF6002826E11C64ED7F1F05CBE9B2EA139355731FFD8E03A",
+      "methods": [
+        "test_rejects_unsupported_rom_before_generating_data",
+        "test_retained_body_bubble_and_runtime_data_are_consistent",
+        "test_exact_source_and_tables_regenerate_from_the_supported_rom"
+      ],
+      "coverageReview": "mapped-partial",
+      "assertionsReviewed": "ROM revision rejection, exact source regeneration and runtime byte-array generation",
+      "notEstablished": "Original-game movie/PPU/acoustic parity, global task/contact and temporary weapon allocation/firing timing, regular enemy-slot occupancy and reused small-slot fractions"
     }
   ],
   "hashing": "SHA256 of UTF-8 text without BOM and with normalized LF line endings"

@@ -3,7 +3,7 @@
 Extracting art, identifying a sound or correcting HP does not establish an actor's
 AI. At the user's request, actors that still use the shared generic controller
 remain in `Idle` until their own logic is reviewed against the original game.
-The tested [inventory](generic-idle-policy.json) currently contains 57 actor types
+The tested [inventory](generic-idle-policy.json) currently contains 56 actor types
 and variants from the optional X1/X2/X3 enemy modules.
 
 Flamer now uses its reviewed body and independently animated four-link flame
@@ -41,7 +41,7 @@ This is not a claim that every original object has already been implemented.
 
 ## Validation
 
-Each of the 57 idle actor types executes 240 complete lifecycle updates with solid
+Each of the 56 idle actor types executes 240 complete lifecycle updates with solid
 terrain, initial nonzero velocity and a player moving between its sides. Checks
 require unchanged position, zero velocity, idle animation, no generic projectile
 or child, no player input capture and no action sound. A separate inventory check
@@ -77,3 +77,5 @@ Death Rogumer Cannon now uses its reviewed preparation/turn/reload script and
 separate hostile-pool13 projectile; detailed native cosmetics/timing remain deferred.
 
 Sea Attacker now uses its source-derived rise/transform/swim controller and recurring native type2/0F emitter. It is excluded from the generic-idle list; see `native/sea-attacker-controller.md`.
+
+Gulpfer is excluded after adapting its coupled source body/capture/death and own small17 effects. See [controller](native/gulpfer-controller.md) and its validation receipt; unrelated generic actors remain idle.

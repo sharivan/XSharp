@@ -44,6 +44,7 @@ internal static class Program
                 PrepareJamminger = args.Contains("--jamminger"),
                 PrepareFlammingle = args.Contains("--flammingle"),
                 PrepareSeaAttacker = args.Contains("--sea-attacker"),
+                PrepareGulpfer = args.Contains("--gulpfer"),
                 PrepareSpiky = args.Contains("--spiky"),
                 PrepareSnowball = args.Contains("--snowball"),
                 PrepareSnowShooter = args.Contains("--snow-shooter"),
@@ -96,6 +97,11 @@ internal static class Program
                     if (args.Contains("--charge-audio-arms"))
                         host.EquipArmor(ArmorParts.Arms, new(name.StartsWith("x1") ? OriginalGame.X1 :
                             name == "x2" ? OriginalGame.X2 : OriginalGame.X3));
+                }
+                if(args.Contains("--gulpfer"))
+                {
+                    host.PlayerProfile=XSharp.Engine.Players.PlayerProfile.X1;
+                    host.PlayerBuster=XSharp.Engine.Players.BusterProfile.X1;
                 }
                 if (args.FirstOrDefault(a => a.StartsWith("--settings-profile=")) is { } settingsProfile)
                     host.PlayerProfile = XSharp.Engine.Players.PlayerProfile.FromName(settingsProfile[19..]);
@@ -202,6 +208,7 @@ internal static class Program
             if (args.Contains("--jamminger")) return JammingerSmoke.Run(engine);
             if (args.Contains("--flammingle")) return FlammingleSmoke.Run(engine);
             if (args.Contains("--sea-attacker")) return SeaAttackerSmoke.Run(engine);
+            if (args.Contains("--gulpfer")) return GulpferSmoke.Run(engine,keys=>((ScriptedLevelEngine)engine).Input=keys);
             if (args.Contains("--spiky")) return SpikySmoke.Run(engine);
             if (args.Contains("--igloo")) return IglooSmoke.Run(engine);
             if (args.Contains("--snowball")) return SnowballSmoke.Run(engine);
@@ -1608,6 +1615,7 @@ internal static class Program
         public bool PrepareJamminger { get; init; }
         public bool PrepareFlammingle { get; init; }
         public bool PrepareSeaAttacker { get; init; }
+        public bool PrepareGulpfer { get; init; }
         public bool PrepareSpiky { get; init; }
         public bool PrepareIgloo { get; init; }
         public bool PrepareSnowball { get; init; }
@@ -1700,6 +1708,7 @@ internal static class Program
             if (PrepareJamminger)engine.PrecacheEntityAssets<XSharp.Engine.Entities.Enemies.Jamminger>();
             if (PrepareFlammingle)engine.PrecacheEntityAssets<XSharp.Engine.Entities.Enemies.Flammingle.Flammingle>();
             if (PrepareSeaAttacker)engine.PrecacheEntityAssets<XSharp.Enemies.X1.SeaAttackerSpawner>();
+            if (PrepareGulpfer)engine.PrecacheEntityAssets<XSharp.Enemies.X1.Gulpfer>();
             if (PrepareSpiky)
             {
                 engine.PrecacheEntityAssets<XSharp.Engine.Entities.Enemies.Spiky>();

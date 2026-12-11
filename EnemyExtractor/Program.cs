@@ -18,6 +18,7 @@ bool x1RayBitArt = false;
 bool x1JammingerArt = false;
 bool x1SpikyArt = false;
 bool x1FlammingleArt = false;
+bool x1GulpferArt = false;
 bool x3CapsuleArt = false;
 bool x1CapsuleArt = false;
 bool x2CapsuleArt = false;
@@ -37,6 +38,9 @@ try
         string Next() => ++index < args.Length ? args[index] : throw new ArgumentException("Missing option value.");
         switch (args[index])
         {
+            case "--x1-gulpfer-art":
+                x1GulpferArt = true;
+                break;
             case "--x1-spiky-art":
                 x1SpikyArt = true;
                 break;
@@ -139,6 +143,14 @@ try
             default:
                 throw new ArgumentException($"Unknown option {args[index]}.");
         }
+    }
+    if (x1GulpferArt)
+    {
+        if (roms.Count != 1 || output == null || args.Length != 5)
+            throw new ArgumentException("Gulpfer art requires --x1-gulpfer-art, one --rom and --output directory.");
+        X1GulpferArtExporter.Export(RomImage.Load(roms[0]),output);
+        Console.WriteLine("Extracted native Gulpfer bubble art and animation scripts.");
+        return 0;
     }
     if (x1FlammingleArt)
     {
@@ -389,6 +401,8 @@ static void Help() => Console.WriteLine("""
     EnemyExtractor --rom <X1-USA.sfc> --x1-spiky-art --output <directory>
       Export the28 Spiky frames used by its seven original animation selectors.
     EnemyExtractor --rom <X1-USA.sfc> --x1-flammingle-art --output <directory>
+    EnemyExtractor --rom <X1-USA.sfc> --x1-gulpfer-art --output <directory>
+      Export the twelve small17 bubble frames and both original programs.
     EnemyExtractor --rom <X1-USA.sfc> --x1-jamminger-art --output <directory>
       Export the ten Jamminger frames and both original animation selectors.
     EnemyExtractor --rom <X1-USA.sfc> --x1-raybit-art --output <directory>

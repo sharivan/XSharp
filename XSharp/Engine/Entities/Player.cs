@@ -3745,9 +3745,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
     /// retained; the captor may separately permit the normal buster/special-weapon controller.</summary>
     public bool TryCapture(Entity owner)
     {
-        if (owner == null || owner == this || !owner.Alive || owner.MarkedToRemove || IsCaptured ||
-            !Alive || Health <= 0 || Dying || spawning || teleporting || CrossingBossDoor || VictoryPosing ||
-            InputLocked || NoClip || GodMode || MountedVehicle != null)
+        if (!CanBeCapturedBy(owner))
             return false;
         captureOwner = Engine.Entities.GetReferenceTo(owner);
         captureVisible = Visible;

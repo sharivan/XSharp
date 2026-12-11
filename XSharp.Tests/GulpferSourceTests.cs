@@ -2,12 +2,25 @@ using System.Security.Cryptography;
 using System.Text.Json;
 using XSharp.Enemies.X1;
 using XSharp.Tools.Enemies;
+using XSharp.Gameplay.X1;
 using Xunit;
 
 namespace XSharp.Tests;
 
 public sealed class GulpferSourceTests
 {
+    [SourceRomFact]
+    public void RuntimeBodyBubbleProgramsAndLogicalJumpMappingMatchThePinnedSource()
+    {
+        var rom=RomImage.Load(Environment.GetEnvironmentVariable("XSHARP_TEST_ROM_X1")!);
+        foreach(var animation in new[]{NativeAnimationExtractor.Extract(rom,0x2A,8),NativeAnimationExtractor.Extract(rom,0x2B,2)})
+            foreach(var segment in animation.Segments)
+                for(int i=0;i<segment.Bytes.Length;i++)Assert.Equal(segment.Bytes[i],X1GulpferData.Read(segment.Address+i,true));
+        Assert.Equal(new byte[]{0xA5,0x3B,0x89,0x80},rom.Read(0x818339,4));
+        Assert.Equal(new byte[]{0xAF,0xC1,0xFF,0x7E},rom.Read(0x80E5F7,4));
+        var shape=rom.Read(0x86CB2E,24);
+        for(int i=0;i<shape.Length;i++)Assert.Equal(shape[i],X1GulpferData.Read(0x86CB2E+i,true));
+    }
     private sealed class SourceRomFactAttribute : FactAttribute
     {
         public SourceRomFactAttribute()

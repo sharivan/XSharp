@@ -204,10 +204,11 @@
       "RomSha1": "449A00631208FBCC8D58209E66D0D488674B7FB1",
       "SourcePacket": "x1/1d-gulpfer",
       "Entry": "82A33A",
-      "Status": "Static coupled capture/suction/struggle/death paths and native scripts/data preserved; native adapter pending, generic idle retained",
+      "Status": "Live source-derived body, coupled capture/struggle/weapon reception, silent periodic damage, own deaths and small17 effects enabled; fine precision pending",
       "Recipe": null,
       "NativeRuntimeParity": "not verified",
-      "SourceReview": "gulpfer-source.json"
+      "SourceReview": "gulpfer-controller.md",
+      "ControllerPacket": "gulpfer-controller-source.json"
     },
     {
       "Game": "X1",

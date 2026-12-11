@@ -3,9 +3,9 @@
   "hashing": "SHA256 of UTF-8 text without BOM and with normalized LF line endings",
   "scope": "Discovery of named historical validation receipts and managed test files; not a completeness claim or semantic coverage proof",
   "command": "pwsh -NoProfile -File tools/Test-Regressions.ps1 -NoRestore",
-  "historicalReceiptCount": 82,
+  "historicalReceiptCount": 83,
   "managedTestProjectCount": 9,
-  "managedTestFileCount": 479,
+  "managedTestFileCount": 485,
   "records": [
     {
       "artifact": "docs/audio-extractor-validation.json",
@@ -192,6 +192,21 @@
       "sha256": "C505EAF193FB7551180AB2184C03A7EB952FD6BB8100A1A9E171BEF0F65D4D80",
       "coverageReview": "pending",
       "automatedCases": []
+    },
+    {
+      "artifact": "docs/enemies/native/gulpfer-controller-validation.json",
+      "sha256": "25E95EEEBE5337227B153A1495445E9300DBE6D2C48433BB51554B52B18CD858",
+      "coverageReview": "mapped-partial",
+      "automatedCases": [
+        "x1-gulpfer-control",
+        "x1-gulpfer-core",
+        "x1-gulpfer-captured-damage",
+        "x1-gulpfer-weapon-dispatch",
+        "x1-gulpfer-rom",
+        "x1-gulpfer-art",
+        "x1-gulpfer-production",
+        "x1-gulpfer-source"
+      ]
     },
     {
       "artifact": "docs/enemies/native/hanged-reploid-validation.md",
@@ -615,7 +630,7 @@
     },
     {
       "project": "EnemyExtractor.Tests/EnemyExtractor.Tests.csproj",
-      "testFileCount": 18
+      "testFileCount": 19
     },
     {
       "project": "XSharp.Audio.Tests/XSharp.Audio.Tests.csproj",
@@ -635,7 +650,7 @@
     },
     {
       "project": "XSharp.Render.Tests/XSharp.Render.Tests.csproj",
-      "testFileCount": 23
+      "testFileCount": 24
     },
     {
       "project": "XSharp.Scripting.Tests/XSharp.Scripting.Tests.csproj",
@@ -643,7 +658,7 @@
     },
     {
       "project": "XSharp.Tests/XSharp.Tests.csproj",
-      "testFileCount": 395
+      "testFileCount": 399
     }
   ],
   "managedTestFiles": [
@@ -657,6 +672,7 @@
     "EnemyExtractor.Tests/CapsuleWaitArtTests.cs",
     "EnemyExtractor.Tests/ExtractionTests.cs",
     "EnemyExtractor.Tests/FlammingleArtTests.cs",
+    "EnemyExtractor.Tests/GulpferArtTests.cs",
     "EnemyExtractor.Tests/JammingerArtTests.cs",
     "EnemyExtractor.Tests/NativeControllerTranspilerTests.cs",
     "EnemyExtractor.Tests/NativeSoundInspectorTests.cs",
@@ -714,6 +730,7 @@
     "XSharp.Render.Tests/GpuFadeTests.cs",
     "XSharp.Render.Tests/GraphicsConfigurationTests.cs",
     "XSharp.Render.Tests/GraphicsStartupTests.cs",
+    "XSharp.Render.Tests/GulpferProductionTests.cs",
     "XSharp.Render.Tests/IglooProductionTests.cs",
     "XSharp.Render.Tests/JammingerProductionTests.cs",
     "XSharp.Render.Tests/NativeSettingsResetTests.cs",
@@ -790,6 +807,8 @@
     "XSharp.Tests/CannonDriverTrailCaptureTests.cs",
     "XSharp.Tests/CannonDriverTrailMotionTests.cs",
     "XSharp.Tests/CapsuleWaitPoseTests.cs",
+    "XSharp.Tests/CapturedPlayerDamageTests.cs",
+    "XSharp.Tests/CapturedWeaponDispatchTests.cs",
     "XSharp.Tests/CheckpointTeleportMetadataTests.cs",
     "XSharp.Tests/CollectionAudioProfileTests.cs",
     "XSharp.Tests/CommandDashTests.cs",
@@ -847,6 +866,7 @@
     "XSharp.Tests/GraphicsSelectionPolicyTests.cs",
     "XSharp.Tests/GroundSineFallerSourceTests.cs",
     "XSharp.Tests/GroundSineFallerTests.cs",
+    "XSharp.Tests/GulpferNativeTests.cs",
     "XSharp.Tests/GulpferSourceTests.cs",
     "XSharp.Tests/HadoukenControlTests.cs",
     "XSharp.Tests/HangedReploidDamageTests.cs",
@@ -1024,6 +1044,7 @@
     "XSharp.Tests/X1EnemyCombatTests.cs",
     "XSharp.Tests/X1EnemyTerrainTests.cs",
     "XSharp.Tests/X1FlammingleControlTests.cs",
+    "XSharp.Tests/X1GulpferControlTests.cs",
     "XSharp.Tests/X1HeartTankTimingTests.cs",
     "XSharp.Tests/X1IcelessLadderTests.cs",
     "XSharp.Tests/X1IglooSpawnerControlTests.cs",
