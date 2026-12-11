@@ -77,6 +77,27 @@
       "meaning": "Deferred regular-pool blast4A allocation"
     },
     {
+      "address": "84A462",
+      "length": 100,
+      "bytes": "08 C2 10 E2 20 22 D3 82 82 D0 3C 8F 00 10 70 CF 00 10 70 F0 0A CE 9D 1F 10 08 9C 9D 1F 80 03 EE 9D 1F FE 00 00 A9 02 9D 0A 00 AD 04 00 9D 16 00 AD 05 00 9D 0B 00 9E 18 00 C2 20 AD 00 00 9D 05 00 AD 02 00 9D 08 00 28 6B 08 A9 23 22 A2 88 80 C2 20 A5 05 8D 00 00 A5 08 8D 02 00 A9 08 05 8D 04 00 80 9D",
+      "sha256": "54838490E836B1CA7099A0763690906D8CFE8D0D87229A7B4EA5581B3B22DC3C",
+      "meaning": "Shared immediate cue23 and small effect02 reservation before debris"
+    },
+    {
+      "address": "8282D3",
+      "length": 26,
+      "bytes": "C2 30 A2 28 19 BD 00 00 F0 5E 8A 18 69 20 00 AA E0 08 1D 90 F0 E2 20 A9 01 6B",
+      "sha256": "D0F02B27EAAF79DC38014D776F51EF0F2C97C4587B50AD81D65141994D802937",
+      "meaning": "First-free small allocator scans1928..1CE8 in32-byte steps;31 slots"
+    },
+    {
+      "address": "82833B",
+      "length": 3,
+      "bytes": "E2 22 6B",
+      "sha256": "75E8AABEF516DA8053A45D6133042356EEA6304B6E26CE7AFF7CE62E3105C3CE",
+      "meaning": "Small allocator success returns zero to its caller"
+    },
+    {
       "address": "80E559",
       "length": 180,
       "bytes": "C2 20 AD DE 0B 8D E0 0B E2 30 A5 A7 4A 4A 29 3C 85 02 A5 A8 29 C0 04 02 A5 A8 4A 4A 4A 4A 29 03 04 02 A5 A8 29 0F 8D DF 0B 20 96 E5 C2 20 AD E0 0B 49 FF FF 2D DE 0B 8D E2 0B E2 20 60 64 00 64 01 AF C4 FF 7E D0 03 18 80 06 25 02 CF C4 FF 7E 66 00 AF C3 FF 7E D0 03 18 80 06 25 02 CF C3 FF 7E 66 00 46 00 AF C2 FF 7E D0 03 18 80 06 25 02 CF C2 FF 7E A5 00 6A 8D DE 0B AF C5 FF 7E D0 03 18 80 06 25 02 CF C5 FF 7E 66 01 46 01 AF C0 FF 7E D0 03 18 80 06 25 02 CF C0 FF 7E 66 01 AF C1 FF 7E D0 03 18 80 06 25 02 CF C1 FF 7E A5 01 6A 0C DF 0B 60",

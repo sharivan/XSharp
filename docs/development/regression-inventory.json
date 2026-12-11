@@ -3,9 +3,9 @@
   "hashing": "SHA256 of UTF-8 text without BOM and with normalized LF line endings",
   "scope": "Discovery of named historical validation receipts and managed test files; not a completeness claim or semantic coverage proof",
   "command": "pwsh -NoProfile -File tools/Test-Regressions.ps1 -NoRestore",
-  "historicalReceiptCount": 85,
+  "historicalReceiptCount": 86,
   "managedTestProjectCount": 9,
-  "managedTestFileCount": 494,
+  "managedTestFileCount": 495,
   "records": [
     {
       "artifact": "docs/audio-extractor-validation.json",
@@ -284,7 +284,7 @@
     },
     {
       "artifact": "docs/enemies/native/sky-claw-controller-validation.json",
-      "sha256": "736210948EAE3F1FE7B94B49B997CB9EACC653A8A9ED7CE57E03FDC854A40214",
+      "sha256": "D9AB9B33B4BD7CF04C9369494381ED971D30ADC69B002FE2BAFEB7AA60503D01",
       "coverageReview": "mapped-partial",
       "automatedCases": [
         "x1-sky-claw-control",
@@ -351,6 +351,17 @@
         "x1-tombot-editor-preview",
         "x1-tombot-smoke-pixels",
         "x1-tombot-production-observer"
+      ]
+    },
+    {
+      "artifact": "docs/enemies/native/x1-small-explosion-slots-validation.json",
+      "sha256": "CA9414C0056C892E8E14295504259964AF574DCF9A875620D44F5A9CDC6C5C23",
+      "coverageReview": "mapped-partial",
+      "automatedCases": [
+        "x1-small-explosion-slots",
+        "x1-small-explosion-pressure",
+        "x1-small-explosion-production",
+        "x1-small-explosion-source"
       ]
     },
     {
@@ -683,7 +694,7 @@
     },
     {
       "project": "XSharp.Tests/XSharp.Tests.csproj",
-      "testFileCount": 404
+      "testFileCount": 405
     }
   ],
   "managedTestFiles": [
@@ -1075,6 +1086,7 @@
     "XSharp.Tests/X1CapsuleWorldTests.cs",
     "XSharp.Tests/X1EnemyCombatTests.cs",
     "XSharp.Tests/X1EnemyTerrainTests.cs",
+    "XSharp.Tests/X1ExplosionSlotTests.cs",
     "XSharp.Tests/X1FlammingleControlTests.cs",
     "XSharp.Tests/X1GulpferControlTests.cs",
     "XSharp.Tests/X1HeartTankTimingTests.cs",

@@ -46,5 +46,6 @@ public sealed class SkyClawProductionTests
         Assert.Equal(8,data.GetProperty("fragments").GetInt32());Assert.Equal(20,data.GetProperty("saveResumeFrames").GetInt32());
         Assert.Equal(15,data.GetProperty("escapePresses").GetInt32());Assert.Equal(3,data.GetProperty("blastDamage").GetInt32());
         Assert.Equal(2,data.GetProperty("explosionCues").GetInt32());Assert.Equal(originalSlots,data.GetProperty("originalSlots").GetBoolean());
+        Assert.Equal(9,data.GetProperty("smallSlotsAfterWeaponDeath").GetInt32());
     }
 }

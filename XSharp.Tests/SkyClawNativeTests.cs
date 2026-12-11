@@ -64,20 +64,22 @@ public partial class CommonEnemyIntegrationTests
         for(int i=2;i<8;i++)
             Assert.Equal((expected.NextValue()&1)==0 ? SkyClawFragmentKind.AmberChip : SkyClawFragmentKind.GrayChip,children[i].Kind);
         Assert.Equal(expected.Value,engine.RNG.Value);
-        foreach(var child in children)
+        for(int i=0;i<children.Length;i++)
         {
+            var child=children[i];
             child.NotifySpawn();child.PostSpawn();
             child.PreThink();child.DoFrame();child.PostThink();
             expected.NextValue();expected.NextValue();
             Assert.True(child.OriginalControl.Initialized);
             Assert.InRange(child.CurrentAnimation.CurrentFrame,12,14);
-            Assert.Equal(child.NativeSlot==0 ? Direction.RIGHT : Direction.LEFT,child.Direction);
+            Assert.Equal(i==0 ? Direction.RIGHT : Direction.LEFT,child.Direction);
         }
         Assert.Equal(expected.Value,engine.RNG.Value);
     }
 
     [Theory]
-    [InlineData(0)] [InlineData(1)] [InlineData(2)] [InlineData(3)] [InlineData(7)] [InlineData(8)]
+    [InlineData(0)] [InlineData(1)] [InlineData(2)] [InlineData(3)] [InlineData(4)]
+    [InlineData(7)] [InlineData(8)] [InlineData(9)] [InlineData(31)]
     public void SkyClawFragmentAllocationFailureConsumesNoUnadmittedChipRng(int freeSlots)
     {
         Prepare(typeof(Claw));engine.UseOriginalObjectSlots=true;
@@ -91,9 +93,24 @@ public partial class CommonEnemyIntegrationTests
         var body=(Claw)Spawn(typeof(Claw));body.KillOnOffscreen=false;body.Break();
         typeof(BaseEngine).GetProperty(nameof(BaseEngine.FrameCounter))!.SetValue(engine,engine.FrameCounter+1);
         body.PreThink();body.DoFrame();body.PostThink();
-        Assert.Equal(31,engine.Entities.OfType<XSharp.Enemies.X1.SkyClawFragment>().Count());
+        int admitted=System.Math.Min(8,System.Math.Max(0,freeSlots-1));
+        Assert.Equal(31-freeSlots+admitted,engine.Entities.OfType<XSharp.Enemies.X1.SkyClawFragment>().Count());
+        var explosion=engine.Entities.OfType<XSharp.Engine.Entities.Effects.ExplosionEffect>().SingleOrDefault();
+        if(freeSlots==0)Assert.Null(explosion);
+        else Assert.Equal(31-freeSlots,Assert.IsAssignableFrom<IX1SmallPoolEffect>(explosion).NativeSlot);
         var expected=new RNG(1);
-        for(int i=0;i<System.Math.Max(0,freeSlots-2);i++)expected.NextValue();
+        for(int i=0;i<System.Math.Max(0,admitted-2);i++)expected.NextValue();
+        Assert.Equal(expected.Value,engine.RNG.Value);
+        var children=engine.Entities.OfType<XSharp.Enemies.X1.SkyClawFragment>()
+            .Where(f=>f.NativeSlot>31-freeSlots).OrderBy(f=>f.NativeSlot).ToArray();
+        Assert.Equal(admitted,children.Length);
+        for(int i=0;i<children.Length;i++)
+        {
+            var child=children[i];child.NotifySpawn();child.PostSpawn();
+            child.PreThink();child.DoFrame();child.PostThink();
+            expected.NextValue();expected.NextValue();
+            Assert.Equal(i==0 ? Direction.RIGHT : Direction.LEFT,child.Direction);
+        }
         Assert.Equal(expected.Value,engine.RNG.Value);
     }
 

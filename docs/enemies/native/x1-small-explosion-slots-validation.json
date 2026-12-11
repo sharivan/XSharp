@@ -1,0 +1,144 @@
+{
+  "date": "2026-12-10",
+  "scope": "X1 shared explosion small-pool reservation and Sky Claw pressure/RNG",
+  "source": {
+    "receipt": "sky-claw-controller-source.json",
+    "romSha1": "449A00631208FBCC8D58209E66D0D488674B7FB1",
+    "commonHelper": "84:A4AB queues23 then branches to84:A463;84:A467 calls82:82D3 and successful initialization selects small02.",
+    "allocator": "82:82D3 scans1928 through1CE8 inclusive, stride32,31 first-free entries.",
+    "regularBlast": "84:A445 calls82:8321 to allocate regular4A; Mega Tortoise deferred blast explicitly retains that path."
+  },
+  "failingBefore": {
+    "test": "X1SharedExplosionReservesItsPendingSlotAndReleasesItOnRemoval",
+    "result": "Failed: legacy ExplosionEffect did not implement the reviewed small-pool reservation contract.",
+    "trx": "%TEMP%/xsharp-explosion-slots-before/before.trx"
+  },
+  "focused": {
+    "passed": 1379,
+    "failed": 0,
+    "skipped": 0,
+    "trx": "%TEMP%/xsharp-explosion-slots-focused3/focused.trx"
+  },
+  "production": {
+    "status": "passed",
+    "cases": 2,
+    "modes": [
+      "general",
+      "original-object-slots"
+    ],
+    "muted": true,
+    "smallSlotsAfterWeaponDeath": 9,
+    "slotSaveResumeFrames": 16,
+    "lateSoundPrecache": 0,
+    "trx": "%TEMP%/xsharp-explosion-slots-production/production.trx"
+  },
+  "fullGate": {
+    "status": "passed",
+    "command": "tools/Test-Regressions.ps1 -NoRestore",
+    "output": "%TEMP%/xsharp-explosion-slots-regressions-final",
+    "managedProjects": [
+      {
+        "project": "dotnet-AudioExtractor.Tests",
+        "passed": 60,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "project": "dotnet-EnemyExtractor.Tests",
+        "passed": 119,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "project": "dotnet-XSharp.Audio.Tests",
+        "passed": 120,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "project": "dotnet-XSharp.Console.Tests",
+        "passed": 53,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "project": "dotnet-XSharp.LevelEditing.Tests",
+        "passed": 58,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "project": "dotnet-XSharp.Physics.Tests",
+        "passed": 50,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "project": "dotnet-XSharp.Render.Tests",
+        "passed": 139,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "project": "dotnet-XSharp.Scripting.Tests",
+        "passed": 31,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "project": "dotnet-XSharp.Tests",
+        "passed": 7266,
+        "failed": 0,
+        "skipped": 0
+      }
+    ],
+    "managedPassed": 7896,
+    "pythonSuites": [
+      {
+        "suite": "coverage-inventory",
+        "passed": 4
+      },
+      {
+        "suite": "tools",
+        "passed": 56
+      },
+      {
+        "suite": "parity",
+        "passed": 98
+      },
+      {
+        "suite": "levels",
+        "passed": 28
+      },
+      {
+        "suite": "bizhawk-tools",
+        "passed": 33
+      }
+    ],
+    "pythonPassed": 219,
+    "failed": 0,
+    "skipped": 0,
+    "iceless": "Y/VX/VY/HP/RNG across418 inputs and X through318 retained; camera and later X remain outside the contract."
+  },
+  "limits": [
+    "Only reviewed IX1SmallPoolEffect members are counted; unreviewed small actors and native slot residue remain open.",
+    "Common explosion keeps the existing visual, animation and retirement adapter; native small02 PPU/lifetime precision is not newly established.",
+    "Legacy ExplosionEffect serialized field layout is unchanged. New common X1 effects use a derived type with its own slot field; old snapshots containing the legacy type retain their legacy behavior.",
+    "Regular fifteen-slot occupancy is not newly emulated. Mega Tortoise keeps its existing deferred regular-blast visual/damage adapter.",
+    "No new live-original movie/PPU/acoustic capture; pinned source, controlled host and existing calibrated replay are the evidence."
+  ],
+  "hostBuilds": {
+    "architecture": "x64",
+    "configurations": [
+      "XSharp.LevelSandbox Debug",
+      "XSharp.LevelSandbox Release",
+      "XSharpDemo Release",
+      "XSharpLevelEditor Debug"
+    ],
+    "warnings": 0,
+    "errors": 0,
+    "normalOutputUpdated": true,
+    "editorSelfTest": "Passed198 catalog entries and editor workflows; no engine/audio/render devices initialized.",
+    "editorLog": "%TEMP%/xsharp-explosion-slots-editor-final.log"
+  }
+}

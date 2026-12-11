@@ -310,7 +310,8 @@ public abstract class Enemy : Sprite
             nativeGame: SoundGame);
         // Keep the prepared legacy fallback when native assets are absent,
         // without retrying the same native request in ExplosionEffect.OnSpawn.
-        effect.Target.NativeSoundGame = null;
+        if (effect?.Target is { } visual)
+            visual.NativeSoundGame = null;
     }
 
     protected override void OnBroke()

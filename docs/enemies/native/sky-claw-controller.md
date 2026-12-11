@@ -71,11 +71,12 @@ use body images12..14 and never become a full-body projectile. Halves restore
 their separately configured facing after the normal entity spawn reset.
 Native-slot mode limits these reviewed small effects to31 entries. Full regular
 15-slot occupancy and retained fractions are not newly implemented by this port.
-The legacy shared weapon-death ExplosionEffect is not yet a member of this
-reviewed small-effect pool. Native84:A4AB reserves that common explosion before
-the halves/chips: near exhaustion its occupancy can change fragment admission
-and RNG. Pool-pressure checks here cover registered reviewed effects, not that
-remaining common-explosion interaction.
+The shared weapon-death helper now reserves a common explosion slot before
+the halves/chips. With one free slot it creates only that explosion; with four
+it admits the explosion, two halves and one random chip. The first admitted
+fragment follows the explosion slot, which also determines flicker parity.
+See [shared explosion slots](x1-small-explosion-slots.md) for the source,
+legacy-save boundary, pressure tests and remaining unreviewed pool members.
 
 There is no firing cue. Shared weapon-death explosion and the deferred blast
 both use known common23. No new audio file names or duplicate clips are needed;

@@ -39,6 +39,10 @@ internal static class SkyClawSmoke
         Require(!player.IsCaptured && !player.Static,"Weapon death stranded its held player.");
         var fragments=engine.Entities.OfType<Fragment>().Where(e=>e.Alive && !e.MarkedToRemove).ToArray();
         Require(fragments.Length==8 && fragments.All(f=>f.CurrentAnimation.CurrentFrame is >=12 and <=14),"Death did not create the eight own-image fragments.");
+        var sharedExplosion=engine.Entities.Single(e=>e is IX1SmallPoolEffect && e is not Fragment && !e.MarkedToRemove);
+        int explosionSlot=((IX1SmallPoolEffect)sharedExplosion).NativeSlot;
+        Require(fragments.Select(f=>f.NativeSlot).Order().SequenceEqual(Enumerable.Range(explosionSlot+1,8)),
+            "Common explosion did not reserve its small slot before the eight fragments.");
         using var debrisSaved=new MemoryStream();using(var w=new BinaryWriter(debrisSaved,Encoding.UTF8,true))engine.Serialize(w);
         string[] debrisFirst=ObserveEffects(16);debrisSaved.Position=0;using(var r=new BinaryReader(debrisSaved,Encoding.UTF8,true))engine.Deserialize(r);
         string[] debrisSecond=ObserveEffects(16);Require(debrisFirst.SequenceEqual(debrisSecond),"Fragment positions/velocities/frames/facing/slots/RNG changed after save/resume.");
@@ -59,7 +63,7 @@ internal static class SkyClawSmoke
         Require(!player.IsCaptured && !player.Static && player.Visible,"Forced removal stranded its player.");
         Require(Sounds()==prepared,"Gameplay loaded an unprepared sound.");
         Console.WriteLine(JsonSerializer.Serialize(new{skyClaw=true,bodyFrames=15,blastFrames=10,fragments=8,saveResumeFrames=20,fragmentSaveResumeFrames=16,
-            escapePresses=15,blastDamage=3,explosionCues=2,godModeRelease=true,forcedRelease=true,preparedSounds=true,muted=true,originalSlots=engine.UseOriginalObjectSlots}));
+            escapePresses=15,blastDamage=3,explosionCues=2,smallSlotsAfterWeaponDeath=9,godModeRelease=true,forcedRelease=true,preparedSounds=true,muted=true,originalSlots=engine.UseOriginalObjectSlots}));
         return 0;
 
         void Tick()=>BaseEngine.RunSingleFrame();
@@ -81,7 +85,11 @@ internal static class SkyClawSmoke
             var rows=new List<string>();
             for(int i=0;i<count;i++)
             {
-                Tick();rows.Add(JsonSerializer.Serialize(new{rng=engine.RNG.Value,parts=engine.Entities.OfType<Fragment>().Where(f=>f.Alive && !f.MarkedToRemove)
+                Tick();rows.Add(JsonSerializer.Serialize(new{rng=engine.RNG.Value,
+                    firstFree=engine.FindFreeX1SmallEffectSlot(engine.UseOriginalObjectSlots?31:Consts.MAX_ENTITIES),
+                    slots=engine.Entities.Where(e=>e is IX1SmallPoolEffect && (e.Alive || e.Spawning) && !e.MarkedToRemove)
+                        .Select(e=>new{e.Index,type=e.GetType().FullName,slot=((IX1SmallPoolEffect)e).NativeSlot}).OrderBy(e=>e.slot).ToArray(),
+                    parts=engine.Entities.OfType<Fragment>().Where(f=>f.Alive && !f.MarkedToRemove)
                     .OrderBy(f=>f.NativeSlot).Select(f=>new{f.NativeSlot,f.Kind,f.Facing,f.Direction,x=f.Origin.X.RawValue,y=f.Origin.Y.RawValue,
                         vx=f.Velocity.X.RawValue,vy=f.Velocity.Y.RawValue,f.Visible,f.OriginalControl.Tick,frame=f.CurrentAnimation.CurrentFrame}).ToArray()}));
             }

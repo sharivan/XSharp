@@ -1773,6 +1773,24 @@
           "source": "docs/enemies/native/sky-claw-controller-source.json"
         },
         {
+          "address": "84A462",
+          "length": 100,
+          "sha256": "54838490E836B1CA7099A0763690906D8CFE8D0D87229A7B4EA5581B3B22DC3C",
+          "source": "docs/enemies/native/sky-claw-controller-source.json"
+        },
+        {
+          "address": "8282D3",
+          "length": 26,
+          "sha256": "D0F02B27EAAF79DC38014D776F51EF0F2C97C4587B50AD81D65141994D802937",
+          "source": "docs/enemies/native/sky-claw-controller-source.json"
+        },
+        {
+          "address": "82833B",
+          "length": 3,
+          "sha256": "75E8AABEF516DA8053A45D6133042356EEA6304B6E26CE7AFF7CE62E3105C3CE",
+          "source": "docs/enemies/native/sky-claw-controller-source.json"
+        },
+        {
           "address": "80E559",
           "length": 180,
           "sha256": "B5564F40199DB9FA64599E52275252632EFBC631162742B39401035A4F06537B",
@@ -1806,6 +1824,17 @@
       "queueCandidates": [
         {
           "address": "87C73B",
+          "target": "8088A2",
+          "catalogMappings": [
+            {
+              "command": 35,
+              "context": "Common",
+              "name": "Enemy Explosion"
+            }
+          ]
+        },
+        {
+          "address": "84A4AE",
           "target": "8088A2",
           "catalogMappings": [
             {
@@ -4213,6 +4242,6 @@
   "summary": {
     "entries": 120,
     "entriesWithSourceSpans": 68,
-    "queueCandidateReferences": 75
+    "queueCandidateReferences": 76
   }
 }

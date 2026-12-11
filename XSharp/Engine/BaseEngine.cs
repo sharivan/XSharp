@@ -4755,13 +4755,29 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
     }
 
     internal EntityReference<ExplosionEffect> CreateExplosionEffect(Vector origin, ExplosionEffectSound effectSound = ExplosionEffectSound.ENEMY_DIE_1,
-        XSharp.Engine.Content.OriginalGame? nativeGame = null)
+        XSharp.Engine.Content.OriginalGame? nativeGame = null, bool useX1SmallEffectPool = true)
     {
+        var source = nativeGame ?? CurrentGame;
+        if (source == XSharp.Engine.Content.OriginalGame.X1 && useX1SmallEffectPool)
+        {
+            if (FindFreeX1SmallEffectSlot(UseOriginalObjectSlots ? 31 : MAX_ENTITIES) is not { } slot)
+                return null;
+            ExplosionEffect smallEffect = Entities.Create<X1SmallExplosionEffect>(new
+            {
+                Origin = origin,
+                EffectSound = effectSound,
+                NativeSoundGame = (XSharp.Engine.Content.OriginalGame?) source,
+                NativeSlot = slot
+            });
+            smallEffect.Spawn();
+            return Entities.GetReferenceTo(smallEffect);
+        }
+
         ExplosionEffect effect = Entities.Create<ExplosionEffect>(new
         {
             Origin = origin,
             EffectSound = effectSound,
-            NativeSoundGame = nativeGame ?? CurrentGame
+            NativeSoundGame = (XSharp.Engine.Content.OriginalGame?) source
         });
 
         effect.Spawn();

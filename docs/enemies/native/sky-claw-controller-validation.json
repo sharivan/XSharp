@@ -126,7 +126,7 @@
     "Visible held pose uses the engine hurt pose; original player pose/hurt immunity and global contact/task timing remain precision work.",
     "Atlas/blast palette342 association covers source stage4/5; other-stage common-blast/dynamic palette/priority associations remain open.",
     "Exact regular-slot occupancy and reused slot residue remain open.",
-    "Legacy common ExplosionEffect is not yet counted by the reviewed X1 small-effect allocator. Near native pool exhaustion its earlier allocation can change fragment admission/RNG; current pressure assertions cover registered reviewed effects only."
+    "Historical limitation of feecb992, addressed for newly created common effects in x1-small-explosion-slots-validation.json: Legacy common ExplosionEffect is not yet counted by the reviewed X1 small-effect allocator. Near native pool exhaustion its earlier allocation can change fragment admission/RNG; current pressure assertions cover registered reviewed effects only."
   ],
   "pauseSettingsSoundRevalidation": {
     "coreCasesPassed": 7,
@@ -156,5 +156,6 @@
     "normalOutputUpdated": true,
     "editorSelfTest": "Passed198 catalog entries and editor workflows; no engine/audio/render devices initialized.",
     "editorLog": "%TEMP%/xsharp-sky-claw-editor-final.log"
-  }
+  },
+  "followUp": "The common-explosion occupancy gap recorded by this milestone is addressed for newly created X1 common effects in x1-small-explosion-slots-validation.json. That receipt also revalidates pressure RNG and save/resume slot occupancy."
 }

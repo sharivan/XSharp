@@ -254,3 +254,8 @@ semantic emergence/travel/respawn settings, own hostile blast4A and eight
 independently animated small2B fragments. Allocation-gated RNG, native clocks,
 three-point blast contact, player cleanup and save/resume are covered. Exact
 player/native scheduling/PPU and other-stage blast palettes remain precision work.
+
+[Common X1 explosion slots](x1-small-explosion-slots.md) reserve small02 before
+debris, preserve sound23 even on allocation failure and keep regular4A distinct.
+Pressure RNG and save/resume occupancy have explicit coverage; unreviewed pool
+members and common02 visual/lifetime precision remain separate work.
