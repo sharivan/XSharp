@@ -69,7 +69,13 @@
       "warnings": 0,
       "errors": 0,
       "output": "%TEMP%/xsharp-x1-basic-buster-release-validated",
-      "normalDemo": "Running XSharpDemo19320 blocked normal Release output; isolated outputs built successfully without stopping the user process. Normal output installation remains pending until the process closes."
+      "normalDemo": "Installed successfully after the user closed Demo19320: Demo and Sandbox normal Release outputs built with0 warnings/errors. No running user process stopped.",
+      "installed": true,
+      "installedLogs": [
+        "%TEMP%/xsharp-x1-basic-buster-demo-installed.log",
+        "%TEMP%/xsharp-x1-basic-buster-sandbox-installed.log"
+      ],
+      "isolatedArtifacts": "Disposable binaries/duplicate assets removed after normal installation; build logs, canonical assets, sources and evidence retained."
     },
     "scope": "7434 Core and50 Physics cases;152 parity-tool and4 inventory cases. Both bounded production contracts passed muted. This milestone did not repeat the previous full170-case renderer/shared gate."
   },

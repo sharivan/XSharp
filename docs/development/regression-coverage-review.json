@@ -2507,7 +2507,7 @@
     {
       "id": "x1-normal-buster-motion",
       "receipt": "docs/parity/penguin-stage-begin/basic-buster-fix/validation.json",
-      "receiptSha256": "296DA78F74905CC43FEB3D5CE382360B00D22C48CAD70E1F5510A5AC9AD79724",
+      "receiptSha256": "62CF9323B0430732FD0911D5232E32D412A6A20C02CFFBE122F4037DA58D80A2",
       "testSource": "XSharp.Tests/X1BasicBusterMotionTests.cs",
       "testSourceSha256": "228C6608EF7674576C6183718B3F90A87FDF1728CDD6AE458E7CE816ABA4789B",
       "methods": [
@@ -2522,7 +2522,7 @@
     {
       "id": "x1-basic-buster-megaedx",
       "receipt": "docs/parity/penguin-stage-begin/basic-buster-fix/validation.json",
-      "receiptSha256": "296DA78F74905CC43FEB3D5CE382360B00D22C48CAD70E1F5510A5AC9AD79724",
+      "receiptSha256": "62CF9323B0430732FD0911D5232E32D412A6A20C02CFFBE122F4037DA58D80A2",
       "testSource": "XSharp.Tests/Mmx1BasicBusterResearchTests.cs",
       "testSourceSha256": "3AA51F4A6F403898C921B8017A698D723B7A01533C0345A414FF0684749A57E4",
       "methods": [
@@ -2535,7 +2535,7 @@
     {
       "id": "x1-basic-buster-source",
       "receipt": "docs/parity/penguin-stage-begin/basic-buster-fix/validation.json",
-      "receiptSha256": "296DA78F74905CC43FEB3D5CE382360B00D22C48CAD70E1F5510A5AC9AD79724",
+      "receiptSha256": "62CF9323B0430732FD0911D5232E32D412A6A20C02CFFBE122F4037DA58D80A2",
       "testSource": "tools/parity/test_x1_basic_buster_source.py",
       "testSourceSha256": "1401015CE4EE733023C2897AC182F1EA8AA4213309404846466AF33E283FE0CB",
       "methods": [
@@ -2550,7 +2550,7 @@
     {
       "id": "x1-normal-buster-production",
       "receipt": "docs/parity/penguin-stage-begin/basic-buster-fix/validation.json",
-      "receiptSha256": "296DA78F74905CC43FEB3D5CE382360B00D22C48CAD70E1F5510A5AC9AD79724",
+      "receiptSha256": "62CF9323B0430732FD0911D5232E32D412A6A20C02CFFBE122F4037DA58D80A2",
       "testSource": "tools/parity/run_x1_penguin_begin_replay.py",
       "testSourceSha256": "0F902FBCA91C9DA42641E42B89B01AFAB8204A63867936791B3CA31AD1E6291A",
       "methods": [
@@ -2565,7 +2565,7 @@
     {
       "id": "x1-normal-buster-retained-contract",
       "receipt": "docs/parity/penguin-stage-begin/basic-buster-fix/validation.json",
-      "receiptSha256": "296DA78F74905CC43FEB3D5CE382360B00D22C48CAD70E1F5510A5AC9AD79724",
+      "receiptSha256": "62CF9323B0430732FD0911D5232E32D412A6A20C02CFFBE122F4037DA58D80A2",
       "testSource": "tools/parity/test_x1_penguin_begin_replay.py",
       "testSourceSha256": "6D26EBFB689988D4F7080FBD06AB890D5B1F833AE018DBC116805A685FEB8CD6",
       "methods": [
@@ -2578,7 +2578,7 @@
     {
       "id": "x1-basic-buster-sync",
       "receipt": "docs/parity/penguin-stage-begin/basic-buster-fix/validation.json",
-      "receiptSha256": "296DA78F74905CC43FEB3D5CE382360B00D22C48CAD70E1F5510A5AC9AD79724",
+      "receiptSha256": "62CF9323B0430732FD0911D5232E32D412A6A20C02CFFBE122F4037DA58D80A2",
       "testSource": "tools/parity/test_sync_x1_slope_research.py",
       "testSourceSha256": "CBB26574FFE07E7071F4691DAAD3B7CF3CB7CB5257F6D0F6B003A7B4D06C0155",
       "methods": [

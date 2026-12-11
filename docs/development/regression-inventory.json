@@ -601,7 +601,7 @@
     },
     {
       "artifact": "docs/parity/penguin-stage-begin/basic-buster-fix/validation.json",
-      "sha256": "296DA78F74905CC43FEB3D5CE382360B00D22C48CAD70E1F5510A5AC9AD79724",
+      "sha256": "62CF9323B0430732FD0911D5232E32D412A6A20C02CFFBE122F4037DA58D80A2",
       "coverageReview": "mapped-partial",
       "automatedCases": [
         "x1-normal-buster-motion",
