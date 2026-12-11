@@ -225,6 +225,18 @@ public class BombBeen : Enemy, IFSMEntity<BombBeenState>
         return 0;
     }
 
+    public override bool OwnsWeaponCollisionPass => SpawnOnCameraColumn && Engine.UpdatePlayerPhysicsBeforeActors;
+
+    protected override void DoPhysics()
+    {
+        // The original event initializes velocity on admission and moves on
+        // the following update. Ordinary editor placements keep their timing.
+        if (!SpawnOnCameraColumn || FrameCounter > 1)
+            base.DoPhysics();
+        if (Alive && !MarkedToRemove && OwnsWeaponCollisionPass)
+            CheckOriginalWeapons();
+    }
+
     protected override Box GetHitbox()
     {
         return HITBOX;

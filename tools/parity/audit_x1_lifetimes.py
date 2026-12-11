@@ -1,0 +1,113 @@
+"""Compare X1 actor lifetimes from WRAM and post-update XSharp snapshots.
+
+Only map reviewed pools and types. Slots and entity indexes are local identities,
+never cross-engine join keys. A missing boundary is not an observed event.
+"""
+from collections import Counter
+import json
+from pathlib import Path
+
+PLACEMENTS = {0x51: 'RayBit', 0x0B: 'AxeMax', 0x19: 'BombBeen'}
+POOLS = [
+    ('enemy', range(0xE68, 0x1228, 64), PLACEMENTS),
+    ('shot', range(0x1228, 0x1428, 64), {0: 'BusterLemon', 1: 'BusterSemiCharged', 3: 'X1FullCharge'}),
+    ('child', range(0x1428, 0x1628, 64), {0x0B: 'BombBeenBomb'}),
+    ('item', range(0x1628, 0x1928, 48), {}),
+    ('effect', range(0x1928, 0x1D08, 32), {2: 'X1SmallExplosionEffect', 9: 'X1LemonImpact'}),
+]
+TYPES = {kind for _, _, mapping in POOLS for kind in mapping.values()} | {
+    'AxeMaxTrunkBase', 'AxeMaxTrunk', 'SmallAmmoRecover', 'BigAmmoRecover', 'BigHealthRecover', 'SmallHealthRecover'}
+
+
+def native_actors(frame):
+    for pool, slots, mapping in POOLS:
+        for slot in slots:
+            if not frame[slot]:
+                continue
+            data = frame[slot:slot+32]
+            kind = mapping.get(data[10])
+            if pool == 'child' and data[10] == 8:
+                kind = {2: 'AxeMaxTrunkBase', 3: 'AxeMaxTrunk'}.get(data[12])
+            if pool == 'item' and data[10] == 1:
+                kind = {0: 'BigAmmoRecover', 1: 'SmallAmmoRecover'}.get(data[11])
+            if pool == 'item' and data[10] == 2:
+                kind = {0: 'BigHealthRecover', 1: 'SmallHealthRecover'}.get(data[11])
+            kind = kind or f'{pool}/{data[10]:02X}'
+            yield f'{slot:04X}', kind, bool(data[1]), int.from_bytes(data[5:7], 'little'), int.from_bytes(data[8:10], 'little')
+
+
+def host_actors(snapshot):
+    for a in snapshot['actors']:
+        if (a['Alive'] or a['Spawning']) and not a['MarkedToRemove']:
+            yield a['Index'], a['type'], a['Alive'], int(a['x'] // 1), int(a['y'] // 1)
+
+
+class Lifetimes:
+    def __init__(self):
+        self.live = {}
+        self.records = []
+
+    def update(self, frame, actors, camera, initial):
+        current = {}
+        for slot, kind, active, x, y in actors:
+            key = (slot, kind)
+            if key in current:
+                raise ValueError(f'Duplicate actor at frame {frame}: {key}')
+            entry = self.live.get(key)
+            if entry is None:
+                entry = dict(slot=slot, kind=kind, x=x, y=y, spawn=None if initial else frame,
+                             active=None, despawn=None, firstInside=None, lastInside=None)
+                self.records.append(entry)
+            if active and entry['active'] is None and not initial and not entry.get('alreadyActive'):
+                entry['active'] = frame
+            if initial and active:
+                entry['alreadyActive'] = True
+            if active and 0 <= x - camera[0] < 256 and 0 <= y - camera[1] < 224:
+                if entry['firstInside'] is None:
+                    entry['firstInside'] = frame
+                entry['lastInside'] = frame
+            current[key] = entry
+        for key in self.live.keys() - current.keys():
+            self.live[key]['despawn'] = frame
+        self.live = current
+
+
+def compare(native, host):
+    # Match placed enemies by exact map coordinates. Compare transient events
+    # as multisets to avoid pairing a missed shot with the next one.
+    def key(entry):
+        if entry['kind'] in PLACEMENTS.values():
+            return entry['kind'], entry['x'], entry['y']
+        return (entry['kind'],)
+
+    def events(records, field):
+        return Counter((*key(a), a[field]) for a in records if a[field] is not None and a['kind'] in TYPES)
+
+    result = {}
+    for field in ('spawn', 'active', 'despawn'):
+        source, actual = events(native, field), events(host, field)
+        result[field] = dict(original=source.total(), xsharp=actual.total(), sameFrame=(source & actual).total(),
+                             onlyOriginal=sorted((source - actual).elements(), key=lambda event: event[-1]),
+                             onlyXSharp=sorted((actual - source).elements(), key=lambda event: event[-1]))
+    return result
+
+
+def audit_lifetimes(scene, directory, rows):
+    native, host = Lifetimes(), Lifetimes()
+    start = int(rows[0]['frame'])
+    for offset, row in enumerate(rows):
+        frame = start + offset
+        snapshot = json.loads((Path(directory) / f'{frame}.json').read_text(encoding='utf-8-sig'))
+        block = scene[frame*8192:(frame+1)*8192]
+        if len(block) != 8192 or int(row['frame']) != frame or snapshot['frame'] != frame:
+            raise ValueError(f'Incomplete or misaligned actor trace at {frame}')
+        for prefix, trace, actors in [('original', native, native_actors(block)), ('xsharp', host, host_actors(snapshot))]:
+            camera = tuple(float(row[f'{prefix}_camera_{axis}']) for axis in ('x', 'y'))
+            trace.update(frame, actors, camera, offset == 0)
+    return dict(firstFrame=start, lastFrame=int(rows[-1]['frame']),
+                criterion='Placed enemies by type and initial XY. Other events by type and frame, with multiplicity.',
+                visibility='First and last active origin inside a 256x224 camera rectangle, not pixel visibility.',
+                events=compare(native.records, host.records),
+                unclassifiedOriginal=sorted({a['kind'] for a in native.records} - TYPES),
+                unclassifiedXSharp=sorted({a['kind'] for a in host.records} - TYPES),
+                original=native.records, xsharp=host.records)

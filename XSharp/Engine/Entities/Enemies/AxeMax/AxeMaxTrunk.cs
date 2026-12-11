@@ -1,5 +1,6 @@
 ﻿using XSharp.Engine.Collision;
 using XSharp.Engine.Graphics;
+using XSharp.Engine.Players;
 using XSharp.Math.Fixed;
 using XSharp.Math.Fixed.Geometry;
 
@@ -82,6 +83,7 @@ public class AxeMaxTrunk : Sprite, IFSMEntity<AxeMaxTrunkState>
 
     private void OnStartIdle(EntityState state, EntityState lastState)
     {
+        CollisionData = CollisionData.SOLID;
         EnsureHurtbox();
         TrunkBase?.NotifyTrunkReady(this);
     }
@@ -106,13 +108,33 @@ public class AxeMaxTrunk : Sprite, IFSMEntity<AxeMaxTrunkState>
 
     private void OnRising(EntityState state, long frameCounter)
     {
+        if (Engine.UpdatePlayerPhysicsBeforeActors && FrameCounter == 0)
+            return;
         var origin = PixelOrigin;
         var targetOrigin = TrunkBase.GetTrunkPositionFromIndex(TrunkIndex);
 
         if (origin.Y > targetOrigin.Y)
             Origin += Vector.UP_VECTOR;
+        if (Engine.UpdatePlayerPhysicsBeforeActors && Engine.Player is { Alive: true, NoClip: false,
+                CheckCollisionWithSolidSprites: true, PlayerSpawning: false, Dying: false, MountedVehicle: null } player)
+            player.Origin += RisingDisplacement(Origin, player.Origin, player.Hitbox);
         if (PixelOrigin.Y <= targetOrigin.Y)
             State = AxeMaxTrunkState.IDLE;
+    }
+
+    // $81:B2B6 uses the narrow $86:C0CE body, then $86:C0D2 for side flags.
+    // Equal penetration pushes horizontally. Only the integer position changes.
+    internal static Vector RisingDisplacement(Vector log, Vector player, Box hitbox)
+    {
+        var contact = X3CapsuleCollisionControl.Intersect((ushort)log.X.Floor(), (ushort)log.Y.Floor(),
+            new(0, -4, 10, 7), (ushort)player.X.Floor(), (ushort)player.Y.Floor(),
+            new((short)(hitbox.Center.X.Floor() - player.X.Floor()), (short)(hitbox.Center.Y.Floor() - player.Y.Floor()),
+                (byte)(hitbox.Width.Floor() / 2), (byte)(hitbox.Height.Floor() / 2)));
+        if (!contact.Touching)
+            return Vector.NULL_VECTOR;
+        if (contact.DepthX <= contact.DepthY)
+            return (contact.SignedX, 0);
+        return (0, contact.SignedY < 0 ? contact.SignedY + 1 : contact.SignedY);
     }
 
     private void OnStartThrown(EntityState state, EntityState lastState)
@@ -161,6 +183,8 @@ public class AxeMaxTrunk : Sprite, IFSMEntity<AxeMaxTrunkState>
         {
             Origin = (Origin.X, Origin.Y + 16);
             State = AxeMaxTrunkState.RISING;
+            if (Engine.UpdatePlayerPhysicsBeforeActors)
+                CollisionData = CollisionData.NONE;
         }
 
         // Projectile08 receives weapons while rising; reaching idle must not refill HP.

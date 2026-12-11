@@ -50,7 +50,7 @@ Two hosted birth tests first failed before this correction. The retained motion,
 source and production assertions continue to protect previously reviewed state;
 see the milestone validation receipt for final executed bounds and limitations.
 
-## Full/semi charge work remains
+## Ordinary full charge
 
 The source packet also retains full03 initialization838C4E, preparation838CA1,
 flight838CC0, initial gun839518, preparation gun838D82 and collision838D71.
@@ -60,8 +60,11 @@ The collision descriptor is86:BE9C + (animation flags &15)*4. Captured flags2/3
 select BEA4/BEA8: offsets4,0 and1,0 with radii18x17 and21x17, respectively.
 Do not substitute a fixed8x8 collision box or the current generic24x18 box.
 
-This source extraction does not yet implement the ordinary full/semi charge
-controller, native impact/retirement, complete OAM presentation or slot/lag
-policy. The full03 offset discrepancy near Axe Max and solid-log pushing remain
-separate work. No new live-original emulator run was needed for this analysis;
-the retained Rev1 capture used BSNESv115+.
+The X1 player path now uses X1FullCharge. It keeps the captured gun pose,
+applies horizontal attachment during preparation, and selects contact bounds
+before actor processing. The first shot in Penguin matches frames 327..350
+including the deferred impact at 343 and retirement at 351. Preparation leaves
+unused speed bytes in recycled native slots. The engine uses zero there.
+Normal shots now release their weapon slot on the update after contact and
+use a separate small effect. See the [gameplay audit](penguin-stage-begin/gameplay/README.md).
+Semi charge, recycled slot fractions, complete presentation and lag remain open.

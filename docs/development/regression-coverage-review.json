@@ -2076,7 +2076,7 @@
       "receipt": "docs/parity/penguin-stage-begin/validation.json",
       "receiptSha256": "A3CCC35D3DA7BB8C08296DA0E12A73B5BFD72A724F63CB87C01B58657FAD9E1A",
       "testSource": "tools/parity/run_x1_penguin_begin_replay.py",
-      "testSourceSha256": "0F902FBCA91C9DA42641E42B89B01AFAB8204A63867936791B3CA31AD1E6291A",
+      "testSourceSha256": "032BAD9F96E7B10226E0765F936DB0E00B32E85EE0077D310B0BE469EBAE1A31",
       "methods": [
         "verify_contract",
         "main"
@@ -2193,7 +2193,7 @@
       "receipt": "docs/parity/penguin-stage-begin/ground-contact-validation.json",
       "receiptSha256": "10EFA8480274D38E34748264814B52373C49936F4259A59F3DA2A4D521DF6446",
       "testSource": "tools/parity/run_x1_penguin_begin_replay.py",
-      "testSourceSha256": "0F902FBCA91C9DA42641E42B89B01AFAB8204A63867936791B3CA31AD1E6291A",
+      "testSourceSha256": "032BAD9F96E7B10226E0765F936DB0E00B32E85EE0077D310B0BE469EBAE1A31",
       "methods": [
         "verify_contract",
         "main"
@@ -2221,7 +2221,7 @@
       "receipt": "docs/parity/penguin-stage-begin/ground-contact-validation.json",
       "receiptSha256": "10EFA8480274D38E34748264814B52373C49936F4259A59F3DA2A4D521DF6446",
       "testSource": "tools/XSharp.X1MovieParity/Program.cs",
-      "testSourceSha256": "3876FA1E96A272346102400AE137E7F86C751EEEB19DF4FD67F27466DF1AAC7E",
+      "testSourceSha256": "94B4D2CC3D8C6B7A5B573AE4DE76DE1D8CD740EE0A4C5DE37A11C1D6AAA28EA8",
       "methods": [
         "VerifyMutedChannelFactory",
         "RequireMutedOutput",
@@ -2321,7 +2321,7 @@
       "receipt": "docs/parity/penguin-stage-begin/raybit-fix/validation.json",
       "receiptSha256": "A0C20DB5665C6179A9753391360F0BCB7C56FD0976E438322F40ACEEC6293306",
       "testSource": "tools/parity/run_x1_penguin_begin_replay.py",
-      "testSourceSha256": "0F902FBCA91C9DA42641E42B89B01AFAB8204A63867936791B3CA31AD1E6291A",
+      "testSourceSha256": "032BAD9F96E7B10226E0765F936DB0E00B32E85EE0077D310B0BE469EBAE1A31",
       "methods": [
         "verify_contract",
         "verify_raybit_contacts",
@@ -2493,7 +2493,7 @@
       "receipt": "docs/parity/penguin-stage-begin/axemax-fix/validation.json",
       "receiptSha256": "FDEAA4E933BBA42AEFDE32285AECC1A3A32579F7AC015840AA94ACCC7A8B0154",
       "testSource": "tools/parity/run_x1_penguin_begin_replay.py",
-      "testSourceSha256": "0F902FBCA91C9DA42641E42B89B01AFAB8204A63867936791B3CA31AD1E6291A",
+      "testSourceSha256": "032BAD9F96E7B10226E0765F936DB0E00B32E85EE0077D310B0BE469EBAE1A31",
       "methods": [
         "verify_contract",
         "verify_raybit_contacts",
@@ -2552,7 +2552,7 @@
       "receipt": "docs/parity/penguin-stage-begin/basic-buster-fix/validation.json",
       "receiptSha256": "62CF9323B0430732FD0911D5232E32D412A6A20C02CFFBE122F4037DA58D80A2",
       "testSource": "tools/parity/run_x1_penguin_begin_replay.py",
-      "testSourceSha256": "0F902FBCA91C9DA42641E42B89B01AFAB8204A63867936791B3CA31AD1E6291A",
+      "testSourceSha256": "032BAD9F96E7B10226E0765F936DB0E00B32E85EE0077D310B0BE469EBAE1A31",
       "methods": [
         "verify_normal_buster_flight",
         "verify_contract",

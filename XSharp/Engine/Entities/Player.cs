@@ -800,7 +800,8 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
         !spawning && !teleporting && !CrossingBossDoor;
 
     private bool UsesDeferredWorldFloorContact => UsesOriginalFloorTiming && CheckCollisionWithWorld && !OnLadder &&
-        (Physics.DeferFlatFloorContact && WorldCollider.LandedOnBlock && !worldCollider.LandedOnTopLadder ||
+        (Physics.DeferFlatFloorContact && (WorldCollider.LandedOnBlock && !worldCollider.LandedOnTopLadder ||
+            Physics is StrictMegaManXPhysicsProfile && worldCollider.LandedOnSlope) ||
             Physics.DeferTopLadderContact && WorldCollider.LandedOnTopLadder) &&
         !HasSolidContact(Direction.DOWN) && !(CheckCollisionWithSolidSprites && SpriteCollider.Landed);
 
@@ -820,6 +821,16 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
     {
         base.OnVerticalCollision(collider, requestedOrigin, direction);
         // Do not access WorldCollider here: its getter resets the in-flight collider to the entity's old origin.
+        if (direction == Direction.DOWN && UsesOriginalFloorTiming && collider == worldCollider &&
+            Physics is StrictMegaManXPhysicsProfile && Physics.UseOriginalSlopeContact && !OnLadder &&
+            TrySampleSlope(collider, 0, out _, out var slopeCorrection))
+        {
+            collider.Translate((0, slopeCorrection +
+                FixedSingle.FromRawValue((int)requestedOrigin.Y.RawFracPart) -
+                FixedSingle.FromRawValue((int)collider.Box.Origin.Y.RawFracPart)));
+            WasLanded = true;
+            return;
+        }
         if (direction != Direction.DOWN || !UsesOriginalFloorTiming || collider != worldCollider ||
             OnLadder || !(Physics.DeferFlatFloorContact && collider.LandedOnBlock && !collider.LandedOnTopLadder ||
                 Physics.DeferTopLadderContact && collider.LandedOnTopLadder))
@@ -1476,6 +1487,28 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
 
     private FixedSingle GetWalkingSpeed()
     {
+        // At a seam the rear foot can still report a flat support. X1 selects
+        // downhill speed from the previous center contact, before moving.
+        if (Walking && Physics is StrictMegaManXPhysicsProfile && Physics.UseOriginalSlopeContact)
+        {
+            if (TrySampleSlope(WorldCollider, 0, out var material, out var correction) && correction == 0)
+            {
+                SnesSlopeSurface.TryGetHeight(material, 0, out int left);
+                SnesSlopeSurface.TryGetHeight(material, 15, out int right);
+                return ((right - left) * Velocity.X.Signal) switch
+                {
+                    4 => Physics.SlopeWalkingSpeed1,
+                    8 => Physics.SlopeWalkingSpeed2,
+                    _ => Physics.WalkingSpeed
+                };
+            }
+            // Leaving a descending lip, the trailing probe can still support
+            // the previous speed while the center is already over empty space.
+            if (material == CollisionData.NONE && (baseHSpeed == Physics.SlopeWalkingSpeed1 ||
+                baseHSpeed == Physics.SlopeWalkingSpeed2) && WorldCollider.Landed)
+                return baseHSpeed;
+            return Physics.WalkingSpeed;
+        }
         if (Walking && LandedOnSlope && LandedSlope.HCathetusSign == Velocity.X.Signal)
         {
             RightTriangle slope = LandedSlope;
@@ -2754,7 +2787,8 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
 
         Vector shotOrigin = FiringGunOrigin;
 
-        Engine.ShootCharged(this, shotOrigin);
+        Engine.ShootCharged(this, shotOrigin,
+            Engine.PlayerBuster is XSharp.Engine.Players.MegaManXBusterProfile ? X1ArmGunPose : (byte?)null);
     }
 
     private bool HasWallJumpHeadroom()

@@ -68,7 +68,7 @@ public class BusterCharged : BusterWeapon, IFSMEntity<ChargedState>
     {
         base.OnSpawn();
 
-        Direction = Shooter.WallSliding ? Shooter.Direction.Oposite() : Shooter.Direction;
+        Direction = InitialDirection ?? (Shooter.WallSliding ? Shooter.Direction.Oposite() : Shooter.Direction);
         CheckCollisionWithWorld = false;
         Velocity = Vector.NULL_VECTOR;
 
@@ -80,7 +80,7 @@ public class BusterCharged : BusterWeapon, IFSMEntity<ChargedState>
         PlayShotSound();
     }
 
-    private void OnStartShooting(EntityState state, EntityState lastState)
+    protected virtual void OnStartShooting(EntityState state, EntityState lastState)
     {
         if (Direction == Direction.LEFT)
         {
@@ -129,11 +129,16 @@ public class BusterCharged : BusterWeapon, IFSMEntity<ChargedState>
         if (!enemy.Broke && enemy.Health > damage)
         {
             Damage = 0;
-            hitEntity = enemy;
-            SetState(ChargedState.HITTING);
+            BeginImpact(enemy);
 
             base.OnHit(enemy, damage);
         }
+    }
+
+    protected virtual void BeginImpact(Enemy enemy)
+    {
+        hitEntity = enemy;
+        SetState(ChargedState.HITTING);
     }
 
     protected override void OnDeath()

@@ -1,0 +1,42 @@
+{
+  "schema": "xsharp-player-motion-audit-v1",
+  "movie": "Penguin Stage (begin).bk2",
+  "movie_sha256": "D3C26899BB8EB596FE4368D5E4B24B9B92F87BB10E582591FE5C7387F6D4CD8D",
+  "rom_sha1": "C65216760BA99178100A10D98457CF11496C2097",
+  "engine_build": {
+    "coreSha256": "66750FA030569A2404552DD46E38B307E97180B89E9AF9D269EE4185588F125A",
+    "toolSha256": "2811227CF7693B73D622DD8812C6523854FF7FC397243FE069571E6A467C736A"
+  },
+  "input_results": 833,
+  "original_input_results": 991,
+  "first_compared_frame": 158,
+  "complete_movie": false,
+  "compared_states": 834,
+  "reference_cadence_assistance": false,
+  "method": "Exact X/Y and VX/VY equality, including all four extra engine fractional-byte residues. Native units are 1/256 pixel; VY is normalized positive upward. The aligned initial state is checked but excluded from percentages; original frame numbers are preserved. A bounded suffix does not certify the excluded prefix. Velocity coincidences after a positional divergence do not repair the trajectory.",
+  "original_frames_sha256": "FA1EFEB36D06B3E85FECD6D519B901081AD3BFCD4FBCDFB4C1E10A79CC971B81",
+  "original_metadata_sha256": "5DC0E3C3CBC6C4D62E19C9E9A1581AD803C44BDA53A33B82CECA7295EF340D8F",
+  "comparison_csv_sha256": "9151E566E71DDD6172A5C05CA2F18631EBDEB8492CD7D2B0FA1BF38164595E72",
+  "comparison_report_sha256": "BC7863AE20936058ECC76F68E48068C65037C3543B93ADAD37F71A3F40921D82",
+  "metrics": {
+    "position": {
+      "exact_input_results": 833,
+      "percentage": 100.0,
+      "first_difference": null,
+      "every_state_equal": true
+    },
+    "velocity": {
+      "exact_input_results": 833,
+      "percentage": 100.0,
+      "first_difference": null,
+      "every_state_equal": true
+    },
+    "joint": {
+      "exact_input_results": 833,
+      "percentage": 100.0,
+      "first_difference": null,
+      "every_state_equal": true
+    }
+  },
+  "first_difference_observation": null
+}

@@ -110,7 +110,7 @@ internal static class Program
                     else{engine.Input=movie[frame-1];BaseEngine.RunSingleFrame();}
                 }
                 RequireMutedOutput(engine);
-                if(traceActors&&(frame>=200&&frame<=220||frame>=292&&frame<=430))TraceActors(engine,frame,output);
+                if(traceActors)TraceActors(engine,frame,output);
                 int x=SP(player.Origin.X),y=SP(player.Origin.Y),vx=SP(player.Velocity.X),vy=-SP(player.Velocity.Y);
                 int xr=Residue(player.Origin.X),yr=Residue(player.Origin.Y),vxr=Residue(player.Velocity.X),vyr=Residue(player.Velocity.Y);
                 bool position=x==expected["x"]&&y==expected["y"]&&xr==0&&yr==0;
@@ -189,8 +189,13 @@ internal static class Program
     }
     private static void TraceActors(ReplayEngine engine,int frame,string output)
     {
-        var actors=engine.Entities.OfType<Sprite>().Where(s=>(s.GetType().Name.StartsWith("AxeMax",StringComparison.Ordinal)||s.GetType().Name.StartsWith("RayBit",StringComparison.Ordinal))||s is XSharp.Engine.Entities.Weapons.Weapon).Select(s=>new{
+        // Keep inactive placements needed by the original admission checks.
+        // HUD sprites use a separate layout and have no world-space lifecycle.
+        var actors=engine.Entities.OfType<Sprite>().Where(s=>s is not XSharp.Engine.Entities.HUD.HUD &&
+            (s.Alive || s.Spawning || s.MarkedToRemove || s is XSharp.Engine.Entities.Enemies.RayBit.RayBit
+                or XSharp.Engine.Entities.Enemies.AxeMax.AxeMax)).Select(s=>new{
             type=s.GetType().Name,s.Index,s.Alive,s.Spawning,s.MarkedToRemove,s.Invincible,
+            s.SpawnOnNear,s.KilledOnOffscreen,s.Visible,offscreen=s.IsOffscreen(VectorKind.ORIGIN),
             health=(double)s.Health,parent=s.Parent?.Index,
             direction=s.Direction.ToString(),actorFrame=s.FrameCounter,
             nativePhase=s switch {

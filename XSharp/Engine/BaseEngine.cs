@@ -4650,7 +4650,7 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
         return Entities.GetReferenceTo<Weapon>(semiCharged);
     }
 
-    internal EntityReference<Weapon> ShootCharged(Player shooter, Vector origin)
+    internal EntityReference<Weapon> ShootCharged(Player shooter, Vector origin, byte? originalX1GunPose = null)
     {
         if (PlayerBuster is XSharp.Engine.Players.MegaManX3BusterProfile)
             return ShootNativeX3Buster(shooter, origin, 3);
@@ -4665,11 +4665,15 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
                 shooter.NotifyShotEnded(true);
             return Entities.GetReferenceTo<Weapon>(custom);
         }
-        BusterCharged charged = Entities.Create<BusterCharged>(new
-        {
-            Shooter = shooter,
-            Origin = origin
-        });
+        BusterCharged charged = originalX1GunPose is byte pose && PlayerBuster is XSharp.Engine.Players.MegaManXBusterProfile
+            ? Entities.Create<X1FullCharge>(new
+            {
+                Shooter = shooter,
+                Origin = origin,
+                GunPose = pose,
+                InitialDirection = (Direction?)shooter.NativeArmShotDirection
+            })
+            : Entities.Create<BusterCharged>(new { Shooter = shooter, Origin = origin });
 
         charged.Spawn();
         return Entities.GetReferenceTo<Weapon>(charged);
@@ -5037,7 +5041,8 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
     {
         BombBeen entity = Entities.Create<BombBeen>(new
         {
-            Origin = origin
+            Origin = origin,
+            SpawnOnCameraColumn = true
         });
 
         entity.Place();

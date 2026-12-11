@@ -1,0 +1,57 @@
+# Penguin Stage (begin) gameplay and object lifetime audit
+
+Run the muted original-input replay from the repository root with the original
+movie available locally. Choose a new output directory.
+
+```powershell
+python tools/parity/run_x1_penguin_begin_replay.py --movie "C:\Program Files\BizHawk\Movies\Penguin Stage (begin).bk2" --output "$env:TEMP/penguin-begin-check"
+```
+
+The comparison uses the retained Rev 1 WRAM sample in ../native and the
+imported X1 stage 08. The movie and level use distinct US revisions, identified
+in report.json. The host initializes X, camera and RNG once at frame 158.
+No original actor state is injected, no update is held, and no per-frame
+correction is applied. Frames 159 through 991 match X/Y, VX/VY including
+fractional residues, camera XY, HP and RNG on all 833 input results.
+Pre-spawn startup, all animation states, rendered pixels and audio are outside
+that claim. The original reference came from BSNESv115+ and was reused offline.
+
+## Contact evidence
+
+* The first two ordinary shots hit Ray Bit at 211 and 216. Slots 1228 and
+  1268 are free on 212 and 217. Small effects 09 persist separately.
+* Ordinary full shot 03 tracks X horizontally through frame 332. It destroys
+  both upper logs at 338, hits the lumberjack at 342 and retires at 351.
+  Releasing ordinary shot slots permits the shot at 348. The lumberjack dies
+  at 365 while the root remains allocated through 510. New logs enter at
+  381 and 397. At 404 the rising log pushes X right by two integer pixels.
+  The signed contact uses 81:B2B6, 84:9C0E and the narrow 86:C0CE record in
+  the retained Axe Max and capsule source packets. The actor uses X's hurtbox,
+  distinct from the wider world probes. Full rider and wall-flag parity is open.
+* Bomb Been at (570,1091) is admitted at camera X=288 on frame 358, becomes
+  active at 359 and retires at 401. The earlier proximity path admitted it at
+  366. Ray Bit at (881,1139) initializes on 555 and takes damage on 556.
+* Strict X1 uses the center sample for downhill speed at 423, 463 and 482.
+  Slope landings at 641 and 677 preserve the incoming fraction and falling
+  velocity until the next update. The trailing support at 830..831 keeps the
+  previous downhill speed for the jump at 832. Other profiles need separate
+  evidence before sharing these timing changes.
+
+## Reading actor-lifetimes.json
+
+The audit tracks post-update WRAM allocations in the X1 enemy, shot, child,
+item and small effect pools and corresponding live or queued XSharp sprites.
+Spawn means first allocated frame. Active means the first initialized frame.
+Despawn means the first frame absent, including removal requests in XSharp.
+Null boundaries are unobserved. A slot reused with another type starts a new
+record. Reuse of the same type within a single frame can be invisible.
+First/last inside compare integer origins against each camera independently.
+They do not establish sprite visibility or distinguish every offscreen interval.
+
+Placed enemies match by class and initial position. The remaining metrics
+compare counts by type and frame, including duplicate simultaneous events.
+The host's separate lumberjack and trunk hurtboxes have no extra native slots.
+Unclassified host objects are listed separately. The snapshot archive retains
+the fields used by the assertions. All 11 placed enemies spawn and activate
+on the same frames. Two Bomb Been departures, some transient lifetimes and
+secondary effects remain different. The full report lists each discrepancy.

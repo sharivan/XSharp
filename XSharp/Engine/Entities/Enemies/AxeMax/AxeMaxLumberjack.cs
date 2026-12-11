@@ -83,13 +83,7 @@ public class AxeMaxLumberjack : Enemy, IFSMEntity<AxeMaxLumberjackState>
         SetCurrentAnimationByName(sequence, OriginalControl.Animation.Frame);
         Animating = false;
         if (OwnsWeaponCollisionPass)
-            foreach (var shot in Engine.Entities.OfType<Weapon>().ToArray())
-            {
-                if (!shot.Alive || shot.MarkedToRemove || shot.Shooter != Engine.Player || !shot.CanHit(this)) continue;
-                var health = Health;
-                shot.Hit(this);
-                if (Health != health || MarkedToRemove || IsCrystallized) break;
-            }
+            CheckOriginalWeapons();
     }
 
     public override bool OwnsWeaponCollisionPass => Engine?.UpdatePlayerPhysicsBeforeActors == true;

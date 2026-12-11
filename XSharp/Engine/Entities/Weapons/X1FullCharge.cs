@@ -1,0 +1,90 @@
+using XSharp.Engine.Entities.Enemies;
+using XSharp.Engine.Graphics;
+using XSharp.Gameplay.X1;
+using XSharp.Gameplay.X2;
+using XSharp.Math.Fixed.Geometry;
+
+namespace XSharp.Engine.Entities.Weapons;
+
+/// <summary>X1 ordinary full charge ($03). The muzzle and collision clocks
+/// are independent of the presentation sheet's animation lengths.</summary>
+public sealed class X1FullCharge : BusterCharged
+{
+    private const int LaunchAge = 6;
+    private byte boxIndex;
+    private Vector? pendingImpact;
+
+    public byte GunPose { get; set; }
+
+    protected override void OnSpawn()
+    {
+        base.OnSpawn();
+        DefaultDirection = Direction.RIGHT;
+        Origin = Muzzle();
+        Damage = 0;
+        boxIndex = 0;
+        pendingImpact = null;
+    }
+
+    private Vector Muzzle() => X1ArmBusterControl.GunOrigin(Shooter.Origin, GunPose, Direction == Direction.RIGHT);
+
+    protected override void OnFrame()
+    {
+        // $83:8C4E..8CC0. Update before contacts, including enemy-owned passes.
+        if (pendingImpact is Vector point)
+        {
+            pendingImpact = null;
+            Origin = point;
+            SetState(ChargedState.HITTING);
+        }
+        else if (Firing && FrameCounter < LaunchAge)
+        {
+            Vector muzzle = Muzzle();
+            Origin = FrameCounter == 0 ? muzzle : new Vector(muzzle.X, Origin.Y);
+            if (FrameCounter == 1)
+                Damage = BaseDamage;
+            boxIndex = (byte)(FrameCounter < 2 ? 0 : 1);
+        }
+        else if (Firing || State == ChargedState.SHOOTING)
+        {
+            if (Firing)
+                SetState(ChargedState.SHOOTING);
+            else
+                Origin += Velocity;
+            boxIndex = (byte)((FrameCounter - LaunchAge) % 6 is 3 or 4 ? 3 : 2);
+        }
+
+        base.OnFrame();
+    }
+
+    protected override void OnStartShooting(EntityState state, EntityState lastState)
+    {
+        Velocity = Profile.ChargedSpeed * (Direction == Direction.RIGHT ? Vector.RIGHT_VECTOR : Vector.LEFT_VECTOR);
+    }
+
+    protected override void DoPhysics()
+    {
+        // Motion already ran in OnFrame. Launch sets speed without advancing.
+    }
+
+    protected override Box GetHitbox() => boxIndex switch
+    {
+        0 => new((0, 0), (-9, -11), (9, 11)),
+        1 => new((4, 0), (-13, -11), (13, 11)),
+        2 => new((-4, 0), (-18, -17), (18, 17)),
+        _ => new((-1, 0), (-21, -17), (21, 17))
+    };
+
+    public override bool CanHit(Enemy enemy) => Damage > 0 && X2BusterControl.Intersects(Hitbox, enemy.Hitbox);
+
+    protected override void BeginImpact(Enemy enemy)
+    {
+        pendingImpact = X2BusterControl.ContactPoint(enemy.Hitbox, Hitbox, Origin);
+    }
+
+    protected override void OnAnimationEnd(Animation animation)
+    {
+        if (!Firing)
+            base.OnAnimationEnd(animation);
+    }
+}

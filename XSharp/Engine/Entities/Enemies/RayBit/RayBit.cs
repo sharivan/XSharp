@@ -1,6 +1,4 @@
 ﻿using XSharp.Gameplay.X1;
-using System.Linq;
-using XSharp.Engine.Entities.Weapons;
 using XSharp.Engine.Graphics;
 using XSharp.Graphics;
 using XSharp.Math.Fixed;
@@ -94,7 +92,7 @@ public class RayBit : Enemy, IFSMEntity<RayBitState>
             p=>(byte)(Engine.World.ForegroundLayout.GetMapFrom(new Vector(p.X,p.Y)+Consts.WORLD_OFFSET)?.CollisionData??0),
             ()=>Engine.RNG.NextAccumulatorValue(),Emit);
         Sync();
-        if (OwnsWeaponCollisionPass)
+        if (OwnsWeaponCollisionPass && Engine.FrameCounter != initializedFrame)
             CheckOriginalWeapons();
         if (!Alive || MarkedToRemove)
             return;
@@ -145,16 +143,4 @@ public class RayBit : Enemy, IFSMEntity<RayBitState>
     // $87:D607..D625 checks completed player shots after the native controller.
     public override bool OwnsWeaponCollisionPass => Engine?.UpdatePlayerPhysicsBeforeActors == true;
 
-    private void CheckOriginalWeapons()
-    {
-        foreach (var shot in Engine.Entities.OfType<Weapon>().ToArray())
-        {
-            if (!shot.Alive || shot.MarkedToRemove || shot.Shooter != Engine.Player || !shot.CanHit(this))
-                continue;
-            var health = Health;
-            shot.Hit(this);
-            if (Health != health || MarkedToRemove || IsCrystallized)
-                break;
-        }
-    }
 }

@@ -1,0 +1,2370 @@
+{
+  "firstFrame": 158,
+  "lastFrame": 991,
+  "criterion": "Placed enemies by type and initial XY. Other events by type and frame, with multiplicity.",
+  "visibility": "First and last active origin inside a 256x224 camera rectangle, not pixel visibility.",
+  "events": {
+    "spawn": {
+      "original": 81,
+      "xsharp": 80,
+      "sameFrame": 72,
+      "onlyOriginal": [
+        [
+          "BombBeenBomb",
+          632
+        ],
+        [
+          "BombBeenBomb",
+          656
+        ],
+        [
+          "X1SmallExplosionEffect",
+          682
+        ],
+        [
+          "X1SmallExplosionEffect",
+          682
+        ],
+        [
+          "BombBeenBomb",
+          757
+        ],
+        [
+          "BombBeenBomb",
+          781
+        ],
+        [
+          "BombBeenBomb",
+          888
+        ],
+        [
+          "BombBeenBomb",
+          912
+        ],
+        [
+          "BombBeenBomb",
+          960
+        ]
+      ],
+      "onlyXSharp": [
+        [
+          "BombBeenBomb",
+          635
+        ],
+        [
+          "X1SmallExplosionEffect",
+          683
+        ],
+        [
+          "X1SmallExplosionEffect",
+          683
+        ],
+        [
+          "BombBeenBomb",
+          760
+        ],
+        [
+          "BombBeenBomb",
+          784
+        ],
+        [
+          "BombBeenBomb",
+          891
+        ],
+        [
+          "BombBeenBomb",
+          915
+        ],
+        [
+          "BombBeenBomb",
+          973
+        ]
+      ]
+    },
+    "active": {
+      "original": 81,
+      "xsharp": 80,
+      "sameFrame": 65,
+      "onlyOriginal": [
+        [
+          "AxeMaxTrunkBase",
+          294
+        ],
+        [
+          "AxeMaxTrunk",
+          294
+        ],
+        [
+          "AxeMaxTrunk",
+          294
+        ],
+        [
+          "X1SmallExplosionEffect",
+          401
+        ],
+        [
+          "AxeMaxTrunkBase",
+          621
+        ],
+        [
+          "AxeMaxTrunk",
+          621
+        ],
+        [
+          "AxeMaxTrunk",
+          621
+        ],
+        [
+          "BombBeenBomb",
+          633
+        ],
+        [
+          "BombBeenBomb",
+          657
+        ],
+        [
+          "X1SmallExplosionEffect",
+          682
+        ],
+        [
+          "X1SmallExplosionEffect",
+          682
+        ],
+        [
+          "BombBeenBomb",
+          758
+        ],
+        [
+          "BombBeenBomb",
+          782
+        ],
+        [
+          "BombBeenBomb",
+          889
+        ],
+        [
+          "BombBeenBomb",
+          913
+        ],
+        [
+          "BombBeenBomb",
+          961
+        ]
+      ],
+      "onlyXSharp": [
+        [
+          "AxeMaxTrunkBase",
+          293
+        ],
+        [
+          "AxeMaxTrunk",
+          293
+        ],
+        [
+          "AxeMaxTrunk",
+          293
+        ],
+        [
+          "X1SmallExplosionEffect",
+          402
+        ],
+        [
+          "AxeMaxTrunkBase",
+          620
+        ],
+        [
+          "AxeMaxTrunk",
+          620
+        ],
+        [
+          "AxeMaxTrunk",
+          620
+        ],
+        [
+          "BombBeenBomb",
+          636
+        ],
+        [
+          "X1SmallExplosionEffect",
+          683
+        ],
+        [
+          "X1SmallExplosionEffect",
+          683
+        ],
+        [
+          "BombBeenBomb",
+          761
+        ],
+        [
+          "BombBeenBomb",
+          785
+        ],
+        [
+          "BombBeenBomb",
+          892
+        ],
+        [
+          "BombBeenBomb",
+          916
+        ],
+        [
+          "BombBeenBomb",
+          974
+        ]
+      ]
+    },
+    "despawn": {
+      "original": 79,
+      "xsharp": 76,
+      "sameFrame": 57,
+      "onlyOriginal": [
+        [
+          "BusterLemon",
+          402
+        ],
+        [
+          "X1SmallExplosionEffect",
+          423
+        ],
+        [
+          "SmallAmmoRecover",
+          441
+        ],
+        [
+          "BigHealthRecover",
+          452
+        ],
+        [
+          "BusterLemon",
+          455
+        ],
+        [
+          "X1FullCharge",
+          562
+        ],
+        [
+          "BusterLemon",
+          567
+        ],
+        [
+          "BigAmmoRecover",
+          572
+        ],
+        [
+          "BigHealthRecover",
+          645
+        ],
+        [
+          "AxeMaxTrunk",
+          682
+        ],
+        [
+          "AxeMaxTrunk",
+          682
+        ],
+        [
+          "X1SmallExplosionEffect",
+          704
+        ],
+        [
+          "X1SmallExplosionEffect",
+          704
+        ],
+        [
+          "BombBeenBomb",
+          783
+        ],
+        [
+          "BombBeen",
+          1010,
+          1059,
+          795
+        ],
+        [
+          "BombBeenBomb",
+          807
+        ],
+        [
+          "BombBeenBomb",
+          823
+        ],
+        [
+          "X1FullCharge",
+          840
+        ],
+        [
+          "BusterLemon",
+          910
+        ],
+        [
+          "BombBeenBomb",
+          925
+        ],
+        [
+          "BombBeenBomb",
+          979
+        ],
+        [
+          "BombBeen",
+          1205,
+          1068,
+          981
+        ]
+      ],
+      "onlyXSharp": [
+        [
+          "BusterLemon",
+          410
+        ],
+        [
+          "X1SmallExplosionEffect",
+          424
+        ],
+        [
+          "SmallAmmoRecover",
+          440
+        ],
+        [
+          "BigHealthRecover",
+          443
+        ],
+        [
+          "BusterLemon",
+          463
+        ],
+        [
+          "X1FullCharge",
+          566
+        ],
+        [
+          "BigAmmoRecover",
+          566
+        ],
+        [
+          "BusterLemon",
+          576
+        ],
+        [
+          "BigHealthRecover",
+          644
+        ],
+        [
+          "BombBeenBomb",
+          669
+        ],
+        [
+          "AxeMaxTrunk",
+          683
+        ],
+        [
+          "AxeMaxTrunk",
+          683
+        ],
+        [
+          "X1SmallExplosionEffect",
+          705
+        ],
+        [
+          "X1SmallExplosionEffect",
+          705
+        ],
+        [
+          "BombBeen",
+          1010,
+          1059,
+          794
+        ],
+        [
+          "BombBeenBomb",
+          802
+        ],
+        [
+          "BombBeenBomb",
+          815
+        ],
+        [
+          "X1FullCharge",
+          844
+        ],
+        [
+          "BusterLemon",
+          916
+        ]
+      ]
+    }
+  },
+  "unclassifiedOriginal": [],
+  "unclassifiedXSharp": [
+    "AxeMaxLumberjack",
+    "AxeMaxTrunkHurtbox",
+    "BossDoorSprite",
+    "ChargingEffect",
+    "Player"
+  ],
+  "original": [
+    {
+      "slot": "1228",
+      "kind": "BusterLemon",
+      "x": 192,
+      "y": 1179,
+      "spawn": 187,
+      "active": 187,
+      "despawn": 212,
+      "firstInside": 187,
+      "lastInside": 210
+    },
+    {
+      "slot": "1268",
+      "kind": "BusterLemon",
+      "x": 201,
+      "y": 1178,
+      "spawn": 193,
+      "active": 193,
+      "despawn": 217,
+      "firstInside": 193,
+      "lastInside": 216
+    },
+    {
+      "slot": "0E68",
+      "kind": "RayBit",
+      "x": 347,
+      "y": 1173,
+      "spawn": 205,
+      "active": 206,
+      "despawn": 216,
+      "firstInside": null,
+      "lastInside": null
+    },
+    {
+      "slot": "1928",
+      "kind": "X1LemonImpact",
+      "x": 336,
+      "y": 1179,
+      "spawn": 212,
+      "active": 212,
+      "despawn": 219,
+      "firstInside": 217,
+      "lastInside": 218
+    },
+    {
+      "slot": "1628",
+      "kind": "SmallAmmoRecover",
+      "x": 347,
+      "y": 1173,
+      "spawn": 216,
+      "active": 217,
+      "despawn": 441,
+      "firstInside": 224,
+      "lastInside": 398
+    },
+    {
+      "slot": "1948",
+      "kind": "X1SmallExplosionEffect",
+      "x": 347,
+      "y": 1173,
+      "spawn": 216,
+      "active": 216,
+      "despawn": 238,
+      "firstInside": 224,
+      "lastInside": 237
+    },
+    {
+      "slot": "1968",
+      "kind": "X1LemonImpact",
+      "x": 335,
+      "y": 1178,
+      "spawn": 217,
+      "active": 217,
+      "despawn": 224,
+      "firstInside": 217,
+      "lastInside": 223
+    },
+    {
+      "slot": "0E68",
+      "kind": "AxeMax",
+      "x": 469,
+      "y": 1160,
+      "spawn": 292,
+      "active": 293,
+      "despawn": 511,
+      "firstInside": 329,
+      "lastInside": 473
+    },
+    {
+      "slot": "1428",
+      "kind": "AxeMaxTrunkBase",
+      "x": 469,
+      "y": 1160,
+      "spawn": 293,
+      "active": 294,
+      "despawn": 511,
+      "firstInside": 307,
+      "lastInside": 473
+    },
+    {
+      "slot": "1468",
+      "kind": "AxeMaxTrunk",
+      "x": 469,
+      "y": 1144,
+      "spawn": 293,
+      "active": 294,
+      "despawn": 338,
+      "firstInside": 307,
+      "lastInside": 337
+    },
+    {
+      "slot": "14A8",
+      "kind": "AxeMaxTrunk",
+      "x": 469,
+      "y": 1128,
+      "spawn": 293,
+      "active": 294,
+      "despawn": 338,
+      "firstInside": 307,
+      "lastInside": 337
+    },
+    {
+      "slot": "1228",
+      "kind": "X1FullCharge",
+      "x": 396,
+      "y": 1131,
+      "spawn": 327,
+      "active": 327,
+      "despawn": 351,
+      "firstInside": 327,
+      "lastInside": 350
+    },
+    {
+      "slot": "1268",
+      "kind": "BusterLemon",
+      "x": 403,
+      "y": 1149,
+      "spawn": 332,
+      "active": 332,
+      "despawn": 347,
+      "firstInside": 332,
+      "lastInside": 346
+    },
+    {
+      "slot": "1928",
+      "kind": "X1SmallExplosionEffect",
+      "x": 469,
+      "y": 1144,
+      "spawn": 338,
+      "active": 338,
+      "despawn": 360,
+      "firstInside": 338,
+      "lastInside": 359
+    },
+    {
+      "slot": "1948",
+      "kind": "X1SmallExplosionEffect",
+      "x": 469,
+      "y": 1128,
+      "spawn": 338,
+      "active": 338,
+      "despawn": 360,
+      "firstInside": 338,
+      "lastInside": 359
+    },
+    {
+      "slot": "12A8",
+      "kind": "BusterLemon",
+      "x": 417,
+      "y": 1160,
+      "spawn": 340,
+      "active": 340,
+      "despawn": 353,
+      "firstInside": 340,
+      "lastInside": 352
+    },
+    {
+      "slot": "1968",
+      "kind": "X1LemonImpact",
+      "x": 485,
+      "y": 1149,
+      "spawn": 347,
+      "active": 347,
+      "despawn": 354,
+      "firstInside": 347,
+      "lastInside": 353
+    },
+    {
+      "slot": "1268",
+      "kind": "BusterLemon",
+      "x": 429,
+      "y": 1159,
+      "spawn": 348,
+      "active": 348,
+      "despawn": 359,
+      "firstInside": 348,
+      "lastInside": 358
+    },
+    {
+      "slot": "1988",
+      "kind": "X1LemonImpact",
+      "x": 483,
+      "y": 1160,
+      "spawn": 353,
+      "active": 353,
+      "despawn": 360,
+      "firstInside": 353,
+      "lastInside": 359
+    },
+    {
+      "slot": "1228",
+      "kind": "BusterLemon",
+      "x": 442,
+      "y": 1156,
+      "spawn": 357,
+      "active": 357,
+      "despawn": 366,
+      "firstInside": 357,
+      "lastInside": 365
+    },
+    {
+      "slot": "0EA8",
+      "kind": "BombBeen",
+      "x": 570,
+      "y": 1091,
+      "spawn": 358,
+      "active": 359,
+      "despawn": 401,
+      "firstInside": 368,
+      "lastInside": 400
+    },
+    {
+      "slot": "1968",
+      "kind": "X1LemonImpact",
+      "x": 485,
+      "y": 1159,
+      "spawn": 359,
+      "active": 359,
+      "despawn": 366,
+      "firstInside": 359,
+      "lastInside": 365
+    },
+    {
+      "slot": "1268",
+      "kind": "BusterLemon",
+      "x": 454,
+      "y": 1152,
+      "spawn": 365,
+      "active": 365,
+      "despawn": 385,
+      "firstInside": 365,
+      "lastInside": 384
+    },
+    {
+      "slot": "1928",
+      "kind": "X1SmallExplosionEffect",
+      "x": 501,
+      "y": 1146,
+      "spawn": 365,
+      "active": 365,
+      "despawn": 387,
+      "firstInside": 365,
+      "lastInside": 386
+    },
+    {
+      "slot": "1948",
+      "kind": "X1LemonImpact",
+      "x": 483,
+      "y": 1156,
+      "spawn": 366,
+      "active": 366,
+      "despawn": 373,
+      "firstInside": 366,
+      "lastInside": 372
+    },
+    {
+      "slot": "1228",
+      "kind": "BusterLemon",
+      "x": 464,
+      "y": 1149,
+      "spawn": 372,
+      "active": 372,
+      "despawn": 402,
+      "firstInside": 372,
+      "lastInside": 395
+    },
+    {
+      "slot": "0EE8",
+      "kind": "RayBit",
+      "x": 579,
+      "y": 1167,
+      "spawn": 380,
+      "active": 381,
+      "despawn": 420,
+      "firstInside": 382,
+      "lastInside": 419
+    },
+    {
+      "slot": "1468",
+      "kind": "AxeMaxTrunk",
+      "x": 469,
+      "y": 1160,
+      "spawn": 381,
+      "active": 382,
+      "despawn": 511,
+      "firstInside": 382,
+      "lastInside": 473
+    },
+    {
+      "slot": "1948",
+      "kind": "X1LemonImpact",
+      "x": 568,
+      "y": 1156,
+      "spawn": 385,
+      "active": 385,
+      "despawn": 392,
+      "firstInside": 385,
+      "lastInside": 391
+    },
+    {
+      "slot": "1268",
+      "kind": "BusterLemon",
+      "x": 490,
+      "y": 1099,
+      "spawn": 391,
+      "active": 391,
+      "despawn": 397,
+      "firstInside": 391,
+      "lastInside": 396
+    },
+    {
+      "slot": "14A8",
+      "kind": "AxeMaxTrunk",
+      "x": 469,
+      "y": 1144,
+      "spawn": 397,
+      "active": 398,
+      "despawn": 511,
+      "firstInside": 398,
+      "lastInside": 473
+    },
+    {
+      "slot": "1928",
+      "kind": "X1LemonImpact",
+      "x": 517,
+      "y": 1099,
+      "spawn": 397,
+      "active": 397,
+      "despawn": 404,
+      "firstInside": 397,
+      "lastInside": 403
+    },
+    {
+      "slot": "1268",
+      "kind": "BusterLemon",
+      "x": 503,
+      "y": 1100,
+      "spawn": 400,
+      "active": 400,
+      "despawn": 402,
+      "firstInside": 400,
+      "lastInside": 401
+    },
+    {
+      "slot": "1948",
+      "kind": "X1SmallExplosionEffect",
+      "x": 517,
+      "y": 1091,
+      "spawn": 401,
+      "active": 401,
+      "despawn": 423,
+      "firstInside": 401,
+      "lastInside": 422
+    },
+    {
+      "slot": "1968",
+      "kind": "X1LemonImpact",
+      "x": 511,
+      "y": 1100,
+      "spawn": 402,
+      "active": 402,
+      "despawn": 409,
+      "firstInside": 402,
+      "lastInside": 408
+    },
+    {
+      "slot": "1228",
+      "kind": "BusterLemon",
+      "x": 532,
+      "y": 1146,
+      "spawn": 417,
+      "active": 417,
+      "despawn": 421,
+      "firstInside": 417,
+      "lastInside": 420
+    },
+    {
+      "slot": "1658",
+      "kind": "BigHealthRecover",
+      "x": 559,
+      "y": 1137,
+      "spawn": 420,
+      "active": 421,
+      "despawn": 452,
+      "firstInside": 421,
+      "lastInside": 451
+    },
+    {
+      "slot": "1928",
+      "kind": "X1SmallExplosionEffect",
+      "x": 559,
+      "y": 1137,
+      "spawn": 420,
+      "active": 420,
+      "despawn": 442,
+      "firstInside": 420,
+      "lastInside": 441
+    },
+    {
+      "slot": "1968",
+      "kind": "X1LemonImpact",
+      "x": 549,
+      "y": 1146,
+      "spawn": 421,
+      "active": 421,
+      "despawn": 428,
+      "firstInside": 421,
+      "lastInside": 427
+    },
+    {
+      "slot": "1228",
+      "kind": "BusterLemon",
+      "x": 543,
+      "y": 1147,
+      "spawn": 424,
+      "active": 424,
+      "despawn": 455,
+      "firstInside": 424,
+      "lastInside": 447
+    },
+    {
+      "slot": "0EA8",
+      "kind": "RayBit",
+      "x": 787,
+      "y": 1199,
+      "spawn": 498,
+      "active": 499,
+      "despawn": 539,
+      "firstInside": 509,
+      "lastInside": 538
+    },
+    {
+      "slot": "0E68",
+      "kind": "BombBeen",
+      "x": 809,
+      "y": 1101,
+      "spawn": 516,
+      "active": 517,
+      "despawn": 659,
+      "firstInside": 520,
+      "lastInside": 614
+    },
+    {
+      "slot": "1228",
+      "kind": "X1FullCharge",
+      "x": 729,
+      "y": 1154,
+      "spawn": 534,
+      "active": 534,
+      "despawn": 562,
+      "firstInside": 534,
+      "lastInside": 556
+    },
+    {
+      "slot": "1268",
+      "kind": "BusterLemon",
+      "x": 735,
+      "y": 1168,
+      "spawn": 537,
+      "active": 537,
+      "despawn": 567,
+      "firstInside": 537,
+      "lastInside": 560
+    },
+    {
+      "slot": "1628",
+      "kind": "BigAmmoRecover",
+      "x": 766,
+      "y": 1169,
+      "spawn": 539,
+      "active": 540,
+      "despawn": 572,
+      "firstInside": 540,
+      "lastInside": 571
+    },
+    {
+      "slot": "1928",
+      "kind": "X1SmallExplosionEffect",
+      "x": 766,
+      "y": 1169,
+      "spawn": 539,
+      "active": 539,
+      "despawn": 561,
+      "firstInside": 539,
+      "lastInside": 560
+    },
+    {
+      "slot": "0EA8",
+      "kind": "RayBit",
+      "x": 881,
+      "y": 1139,
+      "spawn": 554,
+      "active": 555,
+      "despawn": 556,
+      "firstInside": null,
+      "lastInside": null
+    },
+    {
+      "slot": "1658",
+      "kind": "BigHealthRecover",
+      "x": 881,
+      "y": 1139,
+      "spawn": 556,
+      "active": 557,
+      "despawn": 645,
+      "firstInside": 566,
+      "lastInside": 644
+    },
+    {
+      "slot": "1948",
+      "kind": "X1SmallExplosionEffect",
+      "x": 881,
+      "y": 1139,
+      "spawn": 556,
+      "active": 556,
+      "despawn": 578,
+      "firstInside": 566,
+      "lastInside": 577
+    },
+    {
+      "slot": "0EA8",
+      "kind": "AxeMax",
+      "x": 981,
+      "y": 1128,
+      "spawn": 619,
+      "active": 620,
+      "despawn": 843,
+      "firstInside": 656,
+      "lastInside": 805
+    },
+    {
+      "slot": "1428",
+      "kind": "AxeMaxTrunkBase",
+      "x": 981,
+      "y": 1128,
+      "spawn": 620,
+      "active": 621,
+      "despawn": 843,
+      "firstInside": 634,
+      "lastInside": 805
+    },
+    {
+      "slot": "1468",
+      "kind": "AxeMaxTrunk",
+      "x": 981,
+      "y": 1112,
+      "spawn": 620,
+      "active": 621,
+      "despawn": 682,
+      "firstInside": 634,
+      "lastInside": 681
+    },
+    {
+      "slot": "14A8",
+      "kind": "AxeMaxTrunk",
+      "x": 981,
+      "y": 1096,
+      "spawn": 620,
+      "active": 621,
+      "despawn": 682,
+      "firstInside": 634,
+      "lastInside": 681
+    },
+    {
+      "slot": "14E8",
+      "kind": "BombBeenBomb",
+      "x": 696,
+      "y": 1111,
+      "spawn": 632,
+      "active": 633,
+      "despawn": 783,
+      "firstInside": null,
+      "lastInside": null
+    },
+    {
+      "slot": "0EE8",
+      "kind": "BombBeen",
+      "x": 1010,
+      "y": 1059,
+      "spawn": 641,
+      "active": 642,
+      "despawn": 795,
+      "firstInside": 649,
+      "lastInside": 751
+    },
+    {
+      "slot": "1528",
+      "kind": "BombBeenBomb",
+      "x": 696,
+      "y": 1111,
+      "spawn": 656,
+      "active": 657,
+      "despawn": 807,
+      "firstInside": null,
+      "lastInside": null
+    },
+    {
+      "slot": "1228",
+      "kind": "X1FullCharge",
+      "x": 939,
+      "y": 1109,
+      "spawn": 675,
+      "active": 675,
+      "despawn": 694,
+      "firstInside": 675,
+      "lastInside": 693
+    },
+    {
+      "slot": "1268",
+      "kind": "BusterLemon",
+      "x": 947,
+      "y": 1117,
+      "spawn": 679,
+      "active": 679,
+      "despawn": 689,
+      "firstInside": 679,
+      "lastInside": 688
+    },
+    {
+      "slot": "1928",
+      "kind": "X1SmallExplosionEffect",
+      "x": 981,
+      "y": 1112,
+      "spawn": 682,
+      "active": 682,
+      "despawn": 704,
+      "firstInside": 682,
+      "lastInside": 703
+    },
+    {
+      "slot": "1948",
+      "kind": "X1SmallExplosionEffect",
+      "x": 981,
+      "y": 1096,
+      "spawn": 682,
+      "active": 682,
+      "despawn": 704,
+      "firstInside": 682,
+      "lastInside": 703
+    },
+    {
+      "slot": "12A8",
+      "kind": "BusterLemon",
+      "x": 959,
+      "y": 1115,
+      "spawn": 687,
+      "active": 687,
+      "despawn": 695,
+      "firstInside": 687,
+      "lastInside": 694
+    },
+    {
+      "slot": "1968",
+      "kind": "X1LemonImpact",
+      "x": 997,
+      "y": 1117,
+      "spawn": 689,
+      "active": 689,
+      "despawn": 696,
+      "firstInside": 689,
+      "lastInside": 695
+    },
+    {
+      "slot": "1268",
+      "kind": "BusterLemon",
+      "x": 969,
+      "y": 1114,
+      "spawn": 694,
+      "active": 694,
+      "despawn": 700,
+      "firstInside": 694,
+      "lastInside": 699
+    },
+    {
+      "slot": "1988",
+      "kind": "X1LemonImpact",
+      "x": 997,
+      "y": 1115,
+      "spawn": 695,
+      "active": 695,
+      "despawn": 702,
+      "firstInside": 695,
+      "lastInside": 701
+    },
+    {
+      "slot": "1968",
+      "kind": "X1LemonImpact",
+      "x": 996,
+      "y": 1114,
+      "spawn": 700,
+      "active": 700,
+      "despawn": 707,
+      "firstInside": 700,
+      "lastInside": 706
+    },
+    {
+      "slot": "1228",
+      "kind": "BusterLemon",
+      "x": 979,
+      "y": 1115,
+      "spawn": 701,
+      "active": 701,
+      "despawn": 705,
+      "firstInside": 701,
+      "lastInside": 704
+    },
+    {
+      "slot": "1988",
+      "kind": "X1SmallExplosionEffect",
+      "x": 1013,
+      "y": 1114,
+      "spawn": 704,
+      "active": 704,
+      "despawn": 726,
+      "firstInside": 704,
+      "lastInside": 725
+    },
+    {
+      "slot": "1928",
+      "kind": "X1LemonImpact",
+      "x": 996,
+      "y": 1115,
+      "spawn": 705,
+      "active": 705,
+      "despawn": 712,
+      "firstInside": 705,
+      "lastInside": 711
+    },
+    {
+      "slot": "1468",
+      "kind": "AxeMaxTrunk",
+      "x": 981,
+      "y": 1128,
+      "spawn": 720,
+      "active": 721,
+      "despawn": 843,
+      "firstInside": 721,
+      "lastInside": 805
+    },
+    {
+      "slot": "14A8",
+      "kind": "AxeMaxTrunk",
+      "x": 981,
+      "y": 1112,
+      "spawn": 736,
+      "active": 737,
+      "despawn": 843,
+      "firstInside": 737,
+      "lastInside": 805
+    },
+    {
+      "slot": "0E68",
+      "kind": "RayBit",
+      "x": 1176,
+      "y": 1193,
+      "spawn": 750,
+      "active": 751,
+      "despawn": 817,
+      "firstInside": 767,
+      "lastInside": 816
+    },
+    {
+      "slot": "1568",
+      "kind": "BombBeenBomb",
+      "x": 898,
+      "y": 1069,
+      "spawn": 757,
+      "active": 758,
+      "despawn": 823,
+      "firstInside": null,
+      "lastInside": null
+    },
+    {
+      "slot": "0F28",
+      "kind": "BombBeen",
+      "x": 1205,
+      "y": 1068,
+      "spawn": 772,
+      "active": 773,
+      "despawn": 981,
+      "firstInside": 780,
+      "lastInside": 868
+    },
+    {
+      "slot": "15A8",
+      "kind": "BombBeenBomb",
+      "x": 898,
+      "y": 1069,
+      "spawn": 781,
+      "active": 782,
+      "despawn": 925,
+      "firstInside": null,
+      "lastInside": null
+    },
+    {
+      "slot": "1228",
+      "kind": "X1FullCharge",
+      "x": 1146,
+      "y": 1130,
+      "spawn": 811,
+      "active": 811,
+      "despawn": 840,
+      "firstInside": 811,
+      "lastInside": 833
+    },
+    {
+      "slot": "1628",
+      "kind": "SmallAmmoRecover",
+      "x": 1150,
+      "y": 1156,
+      "spawn": 817,
+      "active": 818,
+      "despawn": 824,
+      "firstInside": 818,
+      "lastInside": 823
+    },
+    {
+      "slot": "1928",
+      "kind": "X1SmallExplosionEffect",
+      "x": 1150,
+      "y": 1156,
+      "spawn": 817,
+      "active": 817,
+      "despawn": 839,
+      "firstInside": 817,
+      "lastInside": 838
+    },
+    {
+      "slot": "1228",
+      "kind": "BusterLemon",
+      "x": 1266,
+      "y": 1148,
+      "spawn": 880,
+      "active": 880,
+      "despawn": 910,
+      "firstInside": 880,
+      "lastInside": 903
+    },
+    {
+      "slot": "1428",
+      "kind": "BombBeenBomb",
+      "x": 1092,
+      "y": 1078,
+      "spawn": 888,
+      "active": 889,
+      "despawn": null,
+      "firstInside": null,
+      "lastInside": null
+    },
+    {
+      "slot": "1468",
+      "kind": "BombBeenBomb",
+      "x": 1092,
+      "y": 1078,
+      "spawn": 912,
+      "active": 913,
+      "despawn": 979,
+      "firstInside": null,
+      "lastInside": null
+    },
+    {
+      "slot": "14A8",
+      "kind": "BombBeenBomb",
+      "x": 1092,
+      "y": 1078,
+      "spawn": 960,
+      "active": 961,
+      "despawn": null,
+      "firstInside": 981,
+      "lastInside": 991
+    }
+  ],
+  "xsharp": [
+    {
+      "slot": 1,
+      "kind": "Player",
+      "x": 128,
+      "y": 1183,
+      "spawn": null,
+      "active": null,
+      "despawn": null,
+      "firstInside": 158,
+      "lastInside": 991,
+      "alreadyActive": true
+    },
+    {
+      "slot": 98,
+      "kind": "BossDoorSprite",
+      "x": 7416,
+      "y": 390,
+      "spawn": null,
+      "active": null,
+      "despawn": null,
+      "firstInside": null,
+      "lastInside": null,
+      "alreadyActive": true
+    },
+    {
+      "slot": 101,
+      "kind": "BossDoorSprite",
+      "x": 7672,
+      "y": 390,
+      "spawn": null,
+      "active": null,
+      "despawn": null,
+      "firstInside": null,
+      "lastInside": null,
+      "alreadyActive": true
+    },
+    {
+      "slot": 149,
+      "kind": "BusterLemon",
+      "x": 192,
+      "y": 1179,
+      "spawn": 187,
+      "active": 187,
+      "despawn": 212,
+      "firstInside": 187,
+      "lastInside": 210
+    },
+    {
+      "slot": 151,
+      "kind": "BusterLemon",
+      "x": 201,
+      "y": 1178,
+      "spawn": 193,
+      "active": 193,
+      "despawn": 217,
+      "firstInside": 193,
+      "lastInside": 216
+    },
+    {
+      "slot": 6,
+      "kind": "RayBit",
+      "x": 347,
+      "y": 1173,
+      "spawn": 205,
+      "active": 206,
+      "despawn": 216,
+      "firstInside": null,
+      "lastInside": null
+    },
+    {
+      "slot": 152,
+      "kind": "X1LemonImpact",
+      "x": 336,
+      "y": 1179,
+      "spawn": 212,
+      "active": 212,
+      "despawn": 219,
+      "firstInside": 217,
+      "lastInside": 218
+    },
+    {
+      "slot": 149,
+      "kind": "X1SmallExplosionEffect",
+      "x": 347,
+      "y": 1173,
+      "spawn": 216,
+      "active": 216,
+      "despawn": 238,
+      "firstInside": 224,
+      "lastInside": 237
+    },
+    {
+      "slot": 153,
+      "kind": "SmallAmmoRecover",
+      "x": 347,
+      "y": 1173,
+      "spawn": 216,
+      "active": 217,
+      "despawn": 440,
+      "firstInside": 224,
+      "lastInside": 398
+    },
+    {
+      "slot": 154,
+      "kind": "X1LemonImpact",
+      "x": 335,
+      "y": 1178,
+      "spawn": 217,
+      "active": 217,
+      "despawn": 224,
+      "firstInside": 217,
+      "lastInside": 223
+    },
+    {
+      "slot": 151,
+      "kind": "ChargingEffect",
+      "x": 218,
+      "y": 1183,
+      "spawn": 223,
+      "active": 223,
+      "despawn": 328,
+      "firstInside": 223,
+      "lastInside": 327
+    },
+    {
+      "slot": 8,
+      "kind": "AxeMax",
+      "x": 469,
+      "y": 1160,
+      "spawn": 292,
+      "active": 293,
+      "despawn": 511,
+      "firstInside": 307,
+      "lastInside": 473
+    },
+    {
+      "slot": 9,
+      "kind": "AxeMaxTrunkBase",
+      "x": 469,
+      "y": 1160,
+      "spawn": 293,
+      "active": 293,
+      "despawn": 511,
+      "firstInside": 307,
+      "lastInside": 473
+    },
+    {
+      "slot": 10,
+      "kind": "AxeMaxLumberjack",
+      "x": 501,
+      "y": 1146,
+      "spawn": 293,
+      "active": 293,
+      "despawn": 365,
+      "firstInside": 329,
+      "lastInside": 364
+    },
+    {
+      "slot": 149,
+      "kind": "AxeMaxTrunk",
+      "x": 469,
+      "y": 1144,
+      "spawn": 293,
+      "active": 293,
+      "despawn": 338,
+      "firstInside": 307,
+      "lastInside": 337
+    },
+    {
+      "slot": 152,
+      "kind": "AxeMaxTrunkHurtbox",
+      "x": 469,
+      "y": 1144,
+      "spawn": 293,
+      "active": 293,
+      "despawn": 338,
+      "firstInside": 307,
+      "lastInside": 337
+    },
+    {
+      "slot": 154,
+      "kind": "AxeMaxTrunk",
+      "x": 469,
+      "y": 1144,
+      "spawn": 293,
+      "active": 293,
+      "despawn": 338,
+      "firstInside": 307,
+      "lastInside": 337
+    },
+    {
+      "slot": 155,
+      "kind": "AxeMaxTrunkHurtbox",
+      "x": 469,
+      "y": 1144,
+      "spawn": 293,
+      "active": 293,
+      "despawn": 338,
+      "firstInside": 307,
+      "lastInside": 337
+    },
+    {
+      "slot": 156,
+      "kind": "X1FullCharge",
+      "x": 396,
+      "y": 1131,
+      "spawn": 327,
+      "active": 327,
+      "despawn": 351,
+      "firstInside": 327,
+      "lastInside": 350
+    },
+    {
+      "slot": 151,
+      "kind": "BusterLemon",
+      "x": 403,
+      "y": 1149,
+      "spawn": 332,
+      "active": 332,
+      "despawn": 347,
+      "firstInside": 332,
+      "lastInside": 346
+    },
+    {
+      "slot": 157,
+      "kind": "X1SmallExplosionEffect",
+      "x": 469,
+      "y": 1144,
+      "spawn": 338,
+      "active": 338,
+      "despawn": 360,
+      "firstInside": 338,
+      "lastInside": 359
+    },
+    {
+      "slot": 158,
+      "kind": "X1SmallExplosionEffect",
+      "x": 469,
+      "y": 1128,
+      "spawn": 338,
+      "active": 338,
+      "despawn": 360,
+      "firstInside": 338,
+      "lastInside": 359
+    },
+    {
+      "slot": 149,
+      "kind": "BusterLemon",
+      "x": 417,
+      "y": 1161,
+      "spawn": 340,
+      "active": 340,
+      "despawn": 353,
+      "firstInside": 340,
+      "lastInside": 352
+    },
+    {
+      "slot": 152,
+      "kind": "X1LemonImpact",
+      "x": 484,
+      "y": 1149,
+      "spawn": 347,
+      "active": 347,
+      "despawn": 354,
+      "firstInside": 347,
+      "lastInside": 353
+    },
+    {
+      "slot": 151,
+      "kind": "BusterLemon",
+      "x": 429,
+      "y": 1158,
+      "spawn": 348,
+      "active": 348,
+      "despawn": 359,
+      "firstInside": 348,
+      "lastInside": 358
+    },
+    {
+      "slot": 154,
+      "kind": "X1LemonImpact",
+      "x": 483,
+      "y": 1161,
+      "spawn": 353,
+      "active": 353,
+      "despawn": 360,
+      "firstInside": 353,
+      "lastInside": 359
+    },
+    {
+      "slot": 149,
+      "kind": "BusterLemon",
+      "x": 442,
+      "y": 1155,
+      "spawn": 357,
+      "active": 357,
+      "despawn": 366,
+      "firstInside": 357,
+      "lastInside": 365
+    },
+    {
+      "slot": 11,
+      "kind": "BombBeen",
+      "x": 570,
+      "y": 1091,
+      "spawn": 358,
+      "active": 359,
+      "despawn": 401,
+      "firstInside": 368,
+      "lastInside": 400
+    },
+    {
+      "slot": 152,
+      "kind": "X1LemonImpact",
+      "x": 485,
+      "y": 1158,
+      "spawn": 359,
+      "active": 359,
+      "despawn": 366,
+      "firstInside": 359,
+      "lastInside": 365
+    },
+    {
+      "slot": 151,
+      "kind": "BusterLemon",
+      "x": 454,
+      "y": 1151,
+      "spawn": 365,
+      "active": 365,
+      "despawn": 385,
+      "firstInside": 365,
+      "lastInside": 384
+    },
+    {
+      "slot": 154,
+      "kind": "X1SmallExplosionEffect",
+      "x": 501,
+      "y": 1146,
+      "spawn": 365,
+      "active": 365,
+      "despawn": 387,
+      "firstInside": 365,
+      "lastInside": 386
+    },
+    {
+      "slot": 155,
+      "kind": "X1LemonImpact",
+      "x": 483,
+      "y": 1155,
+      "spawn": 366,
+      "active": 366,
+      "despawn": 373,
+      "firstInside": 366,
+      "lastInside": 372
+    },
+    {
+      "slot": 149,
+      "kind": "BusterLemon",
+      "x": 464,
+      "y": 1150,
+      "spawn": 372,
+      "active": 372,
+      "despawn": 410,
+      "firstInside": 372,
+      "lastInside": 395
+    },
+    {
+      "slot": 12,
+      "kind": "RayBit",
+      "x": 579,
+      "y": 1167,
+      "spawn": 380,
+      "active": 381,
+      "despawn": 420,
+      "firstInside": 382,
+      "lastInside": 419
+    },
+    {
+      "slot": 152,
+      "kind": "AxeMaxTrunk",
+      "x": 469,
+      "y": 1144,
+      "spawn": 381,
+      "active": 382,
+      "despawn": 511,
+      "firstInside": 382,
+      "lastInside": 473
+    },
+    {
+      "slot": 155,
+      "kind": "AxeMaxTrunkHurtbox",
+      "x": 469,
+      "y": 1160,
+      "spawn": 382,
+      "active": 382,
+      "despawn": 511,
+      "firstInside": 382,
+      "lastInside": 473
+    },
+    {
+      "slot": 156,
+      "kind": "X1LemonImpact",
+      "x": 567,
+      "y": 1155,
+      "spawn": 385,
+      "active": 385,
+      "despawn": 392,
+      "firstInside": 385,
+      "lastInside": 391
+    },
+    {
+      "slot": 151,
+      "kind": "BusterLemon",
+      "x": 490,
+      "y": 1099,
+      "spawn": 391,
+      "active": 391,
+      "despawn": 397,
+      "firstInside": 391,
+      "lastInside": 396
+    },
+    {
+      "slot": 154,
+      "kind": "X1LemonImpact",
+      "x": 517,
+      "y": 1099,
+      "spawn": 397,
+      "active": 397,
+      "despawn": 404,
+      "firstInside": 397,
+      "lastInside": 403
+    },
+    {
+      "slot": 156,
+      "kind": "AxeMaxTrunk",
+      "x": 469,
+      "y": 1128,
+      "spawn": 397,
+      "active": 398,
+      "despawn": 511,
+      "firstInside": 398,
+      "lastInside": 473
+    },
+    {
+      "slot": 157,
+      "kind": "AxeMaxTrunkHurtbox",
+      "x": 469,
+      "y": 1144,
+      "spawn": 398,
+      "active": 398,
+      "despawn": 511,
+      "firstInside": 398,
+      "lastInside": 473
+    },
+    {
+      "slot": 151,
+      "kind": "BusterLemon",
+      "x": 503,
+      "y": 1099,
+      "spawn": 400,
+      "active": 400,
+      "despawn": 402,
+      "firstInside": 400,
+      "lastInside": 401
+    },
+    {
+      "slot": 158,
+      "kind": "X1SmallExplosionEffect",
+      "x": 517,
+      "y": 1091,
+      "spawn": 401,
+      "active": 402,
+      "despawn": 424,
+      "firstInside": 402,
+      "lastInside": 423
+    },
+    {
+      "slot": 159,
+      "kind": "X1LemonImpact",
+      "x": 507,
+      "y": 1099,
+      "spawn": 402,
+      "active": 402,
+      "despawn": 409,
+      "firstInside": 402,
+      "lastInside": 408
+    },
+    {
+      "slot": 151,
+      "kind": "BusterLemon",
+      "x": 532,
+      "y": 1145,
+      "spawn": 417,
+      "active": 417,
+      "despawn": 421,
+      "firstInside": 417,
+      "lastInside": 420
+    },
+    {
+      "slot": 154,
+      "kind": "X1SmallExplosionEffect",
+      "x": 559,
+      "y": 1137,
+      "spawn": 420,
+      "active": 420,
+      "despawn": 442,
+      "firstInside": 420,
+      "lastInside": 441
+    },
+    {
+      "slot": 159,
+      "kind": "BigHealthRecover",
+      "x": 559,
+      "y": 1137,
+      "spawn": 420,
+      "active": 421,
+      "despawn": 443,
+      "firstInside": 421,
+      "lastInside": 442
+    },
+    {
+      "slot": 160,
+      "kind": "X1LemonImpact",
+      "x": 548,
+      "y": 1145,
+      "spawn": 421,
+      "active": 421,
+      "despawn": 428,
+      "firstInside": 421,
+      "lastInside": 427
+    },
+    {
+      "slot": 151,
+      "kind": "BusterLemon",
+      "x": 543,
+      "y": 1148,
+      "spawn": 424,
+      "active": 424,
+      "despawn": 463,
+      "firstInside": 424,
+      "lastInside": 447
+    },
+    {
+      "slot": 154,
+      "kind": "ChargingEffect",
+      "x": 563,
+      "y": 1164,
+      "spawn": 454,
+      "active": 454,
+      "despawn": 535,
+      "firstInside": 454,
+      "lastInside": 534
+    },
+    {
+      "slot": 13,
+      "kind": "RayBit",
+      "x": 787,
+      "y": 1199,
+      "spawn": 498,
+      "active": 499,
+      "despawn": 539,
+      "firstInside": 509,
+      "lastInside": 538
+    },
+    {
+      "slot": 14,
+      "kind": "BombBeen",
+      "x": 809,
+      "y": 1101,
+      "spawn": 516,
+      "active": 517,
+      "despawn": 659,
+      "firstInside": 520,
+      "lastInside": 614
+    },
+    {
+      "slot": 152,
+      "kind": "X1FullCharge",
+      "x": 729,
+      "y": 1154,
+      "spawn": 534,
+      "active": 534,
+      "despawn": 566,
+      "firstInside": 534,
+      "lastInside": 556
+    },
+    {
+      "slot": 154,
+      "kind": "BusterLemon",
+      "x": 735,
+      "y": 1168,
+      "spawn": 537,
+      "active": 537,
+      "despawn": 576,
+      "firstInside": 537,
+      "lastInside": 560
+    },
+    {
+      "slot": 155,
+      "kind": "X1SmallExplosionEffect",
+      "x": 766,
+      "y": 1169,
+      "spawn": 539,
+      "active": 539,
+      "despawn": 561,
+      "firstInside": 539,
+      "lastInside": 560
+    },
+    {
+      "slot": 156,
+      "kind": "BigAmmoRecover",
+      "x": 766,
+      "y": 1169,
+      "spawn": 539,
+      "active": 540,
+      "despawn": 566,
+      "firstInside": 540,
+      "lastInside": 565
+    },
+    {
+      "slot": 15,
+      "kind": "RayBit",
+      "x": 881,
+      "y": 1139,
+      "spawn": 554,
+      "active": 555,
+      "despawn": 556,
+      "firstInside": null,
+      "lastInside": null
+    },
+    {
+      "slot": 157,
+      "kind": "X1SmallExplosionEffect",
+      "x": 881,
+      "y": 1139,
+      "spawn": 556,
+      "active": 556,
+      "despawn": 578,
+      "firstInside": 566,
+      "lastInside": 577
+    },
+    {
+      "slot": 158,
+      "kind": "BigHealthRecover",
+      "x": 881,
+      "y": 1139,
+      "spawn": 556,
+      "active": 557,
+      "despawn": 644,
+      "firstInside": 566,
+      "lastInside": 643
+    },
+    {
+      "slot": 155,
+      "kind": "ChargingEffect",
+      "x": 799,
+      "y": 1199,
+      "spawn": 597,
+      "active": 597,
+      "despawn": 676,
+      "firstInside": 597,
+      "lastInside": 675
+    },
+    {
+      "slot": 16,
+      "kind": "AxeMax",
+      "x": 981,
+      "y": 1128,
+      "spawn": 619,
+      "active": 620,
+      "despawn": 843,
+      "firstInside": 634,
+      "lastInside": 805
+    },
+    {
+      "slot": 17,
+      "kind": "AxeMaxTrunkBase",
+      "x": 981,
+      "y": 1128,
+      "spawn": 620,
+      "active": 620,
+      "despawn": 843,
+      "firstInside": 634,
+      "lastInside": 805
+    },
+    {
+      "slot": 18,
+      "kind": "AxeMaxLumberjack",
+      "x": 1013,
+      "y": 1114,
+      "spawn": 620,
+      "active": 620,
+      "despawn": 704,
+      "firstInside": 656,
+      "lastInside": 703
+    },
+    {
+      "slot": 156,
+      "kind": "AxeMaxTrunk",
+      "x": 981,
+      "y": 1112,
+      "spawn": 620,
+      "active": 620,
+      "despawn": 683,
+      "firstInside": 634,
+      "lastInside": 682
+    },
+    {
+      "slot": 157,
+      "kind": "AxeMaxTrunkHurtbox",
+      "x": 981,
+      "y": 1112,
+      "spawn": 620,
+      "active": 620,
+      "despawn": 683,
+      "firstInside": 634,
+      "lastInside": 682
+    },
+    {
+      "slot": 159,
+      "kind": "AxeMaxTrunk",
+      "x": 981,
+      "y": 1112,
+      "spawn": 620,
+      "active": 620,
+      "despawn": 683,
+      "firstInside": 634,
+      "lastInside": 682
+    },
+    {
+      "slot": 160,
+      "kind": "AxeMaxTrunkHurtbox",
+      "x": 981,
+      "y": 1112,
+      "spawn": 620,
+      "active": 620,
+      "despawn": 683,
+      "firstInside": 634,
+      "lastInside": 682
+    },
+    {
+      "slot": 161,
+      "kind": "BombBeenBomb",
+      "x": 696,
+      "y": 1109,
+      "spawn": 635,
+      "active": 636,
+      "despawn": 669,
+      "firstInside": null,
+      "lastInside": null
+    },
+    {
+      "slot": 19,
+      "kind": "BombBeen",
+      "x": 1010,
+      "y": 1059,
+      "spawn": 641,
+      "active": 642,
+      "despawn": 794,
+      "firstInside": 649,
+      "lastInside": 750
+    },
+    {
+      "slot": 158,
+      "kind": "X1FullCharge",
+      "x": 939,
+      "y": 1109,
+      "spawn": 675,
+      "active": 675,
+      "despawn": 694,
+      "firstInside": 675,
+      "lastInside": 693
+    },
+    {
+      "slot": 155,
+      "kind": "BusterLemon",
+      "x": 947,
+      "y": 1115,
+      "spawn": 679,
+      "active": 679,
+      "despawn": 689,
+      "firstInside": 679,
+      "lastInside": 688
+    },
+    {
+      "slot": 162,
+      "kind": "X1SmallExplosionEffect",
+      "x": 981,
+      "y": 1112,
+      "spawn": 683,
+      "active": 683,
+      "despawn": 705,
+      "firstInside": 683,
+      "lastInside": 704
+    },
+    {
+      "slot": 163,
+      "kind": "X1SmallExplosionEffect",
+      "x": 981,
+      "y": 1096,
+      "spawn": 683,
+      "active": 683,
+      "despawn": 705,
+      "firstInside": 683,
+      "lastInside": 704
+    },
+    {
+      "slot": 156,
+      "kind": "BusterLemon",
+      "x": 959,
+      "y": 1115,
+      "spawn": 687,
+      "active": 687,
+      "despawn": 695,
+      "firstInside": 687,
+      "lastInside": 694
+    },
+    {
+      "slot": 157,
+      "kind": "X1LemonImpact",
+      "x": 997,
+      "y": 1115,
+      "spawn": 689,
+      "active": 689,
+      "despawn": 696,
+      "firstInside": 689,
+      "lastInside": 695
+    },
+    {
+      "slot": 155,
+      "kind": "BusterLemon",
+      "x": 969,
+      "y": 1115,
+      "spawn": 694,
+      "active": 694,
+      "despawn": 700,
+      "firstInside": 694,
+      "lastInside": 699
+    },
+    {
+      "slot": 158,
+      "kind": "X1LemonImpact",
+      "x": 997,
+      "y": 1115,
+      "spawn": 695,
+      "active": 695,
+      "despawn": 702,
+      "firstInside": 695,
+      "lastInside": 701
+    },
+    {
+      "slot": 156,
+      "kind": "X1LemonImpact",
+      "x": 996,
+      "y": 1115,
+      "spawn": 700,
+      "active": 700,
+      "despawn": 707,
+      "firstInside": 700,
+      "lastInside": 706
+    },
+    {
+      "slot": 155,
+      "kind": "BusterLemon",
+      "x": 979,
+      "y": 1115,
+      "spawn": 701,
+      "active": 701,
+      "despawn": 705,
+      "firstInside": 701,
+      "lastInside": 704
+    },
+    {
+      "slot": 157,
+      "kind": "X1SmallExplosionEffect",
+      "x": 1013,
+      "y": 1114,
+      "spawn": 704,
+      "active": 704,
+      "despawn": 726,
+      "firstInside": 704,
+      "lastInside": 725
+    },
+    {
+      "slot": 158,
+      "kind": "X1LemonImpact",
+      "x": 992,
+      "y": 1115,
+      "spawn": 705,
+      "active": 705,
+      "despawn": 712,
+      "firstInside": 705,
+      "lastInside": 711
+    },
+    {
+      "slot": 155,
+      "kind": "AxeMaxTrunk",
+      "x": 981,
+      "y": 1112,
+      "spawn": 720,
+      "active": 721,
+      "despawn": 843,
+      "firstInside": 721,
+      "lastInside": 805
+    },
+    {
+      "slot": 156,
+      "kind": "AxeMaxTrunkHurtbox",
+      "x": 981,
+      "y": 1128,
+      "spawn": 721,
+      "active": 721,
+      "despawn": 843,
+      "firstInside": 721,
+      "lastInside": 805
+    },
+    {
+      "slot": 157,
+      "kind": "ChargingEffect",
+      "x": 996,
+      "y": 1071,
+      "spawn": 731,
+      "active": 731,
+      "despawn": 812,
+      "firstInside": 731,
+      "lastInside": 811
+    },
+    {
+      "slot": 158,
+      "kind": "AxeMaxTrunk",
+      "x": 981,
+      "y": 1096,
+      "spawn": 736,
+      "active": 737,
+      "despawn": 843,
+      "firstInside": 737,
+      "lastInside": 805
+    },
+    {
+      "slot": 159,
+      "kind": "AxeMaxTrunkHurtbox",
+      "x": 981,
+      "y": 1112,
+      "spawn": 737,
+      "active": 737,
+      "despawn": 843,
+      "firstInside": 737,
+      "lastInside": 805
+    },
+    {
+      "slot": 20,
+      "kind": "RayBit",
+      "x": 1176,
+      "y": 1193,
+      "spawn": 750,
+      "active": 751,
+      "despawn": 817,
+      "firstInside": 767,
+      "lastInside": 816
+    },
+    {
+      "slot": 160,
+      "kind": "BombBeenBomb",
+      "x": 897,
+      "y": 1067,
+      "spawn": 760,
+      "active": 761,
+      "despawn": 802,
+      "firstInside": null,
+      "lastInside": null
+    },
+    {
+      "slot": 21,
+      "kind": "BombBeen",
+      "x": 1205,
+      "y": 1068,
+      "spawn": 772,
+      "active": 773,
+      "despawn": null,
+      "firstInside": 780,
+      "lastInside": 868
+    },
+    {
+      "slot": 162,
+      "kind": "BombBeenBomb",
+      "x": 897,
+      "y": 1067,
+      "spawn": 784,
+      "active": 785,
+      "despawn": 815,
+      "firstInside": null,
+      "lastInside": null
+    },
+    {
+      "slot": 163,
+      "kind": "X1FullCharge",
+      "x": 1146,
+      "y": 1130,
+      "spawn": 811,
+      "active": 811,
+      "despawn": 844,
+      "firstInside": 811,
+      "lastInside": 833
+    },
+    {
+      "slot": 157,
+      "kind": "X1SmallExplosionEffect",
+      "x": 1150,
+      "y": 1156,
+      "spawn": 817,
+      "active": 817,
+      "despawn": 839,
+      "firstInside": 817,
+      "lastInside": 838
+    },
+    {
+      "slot": 164,
+      "kind": "SmallAmmoRecover",
+      "x": 1150,
+      "y": 1156,
+      "spawn": 817,
+      "active": 818,
+      "despawn": 824,
+      "firstInside": 818,
+      "lastInside": 823
+    },
+    {
+      "slot": 155,
+      "kind": "BusterLemon",
+      "x": 1266,
+      "y": 1148,
+      "spawn": 880,
+      "active": 880,
+      "despawn": 916,
+      "firstInside": 880,
+      "lastInside": 903
+    },
+    {
+      "slot": 156,
+      "kind": "BombBeenBomb",
+      "x": 1092,
+      "y": 1076,
+      "spawn": 891,
+      "active": 892,
+      "despawn": null,
+      "firstInside": null,
+      "lastInside": null
+    },
+    {
+      "slot": 157,
+      "kind": "BombBeenBomb",
+      "x": 1092,
+      "y": 1076,
+      "spawn": 915,
+      "active": 916,
+      "despawn": null,
+      "firstInside": null,
+      "lastInside": null
+    },
+    {
+      "slot": 158,
+      "kind": "BombBeenBomb",
+      "x": 1092,
+      "y": 1076,
+      "spawn": 973,
+      "active": 974,
+      "despawn": null,
+      "firstInside": null,
+      "lastInside": null
+    }
+  ]
+}

@@ -1,4 +1,5 @@
 using XSharp.Engine.Entities.Enemies;
+using XSharp.Engine.Entities.Effects;
 using XSharp.Engine.Graphics;
 using XSharp.Math.Fixed;
 using XSharp.Math.Fixed.Geometry;
@@ -141,6 +142,29 @@ public class BusterLemon : BusterWeapon, IFSMEntity<LemonState>
         Velocity = Vector.NULL_VECTOR;
     }
 
+    private bool UsesX1Impact => Profile is XSharp.Engine.Players.MegaManXBusterProfile && !DashLemon && !reflected;
+
+    public override bool CanHit(Enemy enemy) => UsesX1Impact
+        ? Damage > 0 && XSharp.Gameplay.X2.X2BusterControl.Intersects(Hitbox, enemy.Hitbox)
+        : base.CanHit(enemy);
+
+    protected override void OnFrame()
+    {
+        // Routines 06/08 return the player shot slot on the next update.
+        // The remaining animation lives in the small effect pool (09).
+        if (Alive && !MarkedToRemove && State == LemonState.EXPLODING && UsesX1Impact)
+        {
+            Kill();
+            if (Engine.FindFreeX1SmallEffectSlot(Engine.UseOriginalObjectSlots ? 31 : MAX_ENTITIES) is int slot)
+            {
+                X1LemonImpact impact = Engine.Entities.Create<X1LemonImpact>(new { Origin, NativeSlot = slot });
+                impact.Spawn();
+            }
+            return;
+        }
+        base.OnFrame();
+    }
+
     private void OnExploded(EntityState state)
     {
         KillOnNextFrame();
@@ -159,7 +183,12 @@ public class BusterLemon : BusterWeapon, IFSMEntity<LemonState>
         {
             Damage = 0;
 
-            if (entity != null)
+            if (UsesX1Impact && entity is Enemy enemy)
+            {
+                if (enemy.Health > BaseDamage)
+                    Origin = XSharp.Gameplay.X2.X2BusterControl.ContactPoint(enemy.Hitbox, Hitbox, Origin);
+            }
+            else if (entity != null)
             {
                 Box otherHitbox = entity.Hitbox;
                 Vector center = Hitbox.Center;

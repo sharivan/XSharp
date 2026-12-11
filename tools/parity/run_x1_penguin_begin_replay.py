@@ -7,11 +7,12 @@ import shutil
 import subprocess
 from pathlib import Path
 from audit_movie_motion import audit, require
+from audit_x1_lifetimes import audit_lifetimes
 
 ROOT = Path(__file__).resolve().parents[2]
 
 
-def verify_contract(rows, report, *, motion_last=380, rng_last=419, velocity_last=397, camera_last=380):
+def verify_contract(rows, report, *, motion_last=380, rng_last=419, velocity_last=397, camera_last=380, hp_last=412):
     require(len(rows) == 834 and [int(r['frame']) for r in rows] == list(range(158, 992)),
             'Expected original frame158 and all833 subsequent input results.')
     require(report['firstComparedFrame'] == 158 and not report['completeMovie'] and
@@ -38,7 +39,7 @@ def verify_contract(rows, report, *, motion_last=380, rng_last=419, velocity_las
                         f'Penguin{frame}: validated camera prefix regressed.')
         if frame <= rng_last:
             require(row['original_rng'] == row['xsharp_rng'], f'Penguin{frame}: validated RNG prefix regressed.')
-        if frame <= 412:
+        if frame <= hp_last:
             require(float(row['original_health']) == float(row['xsharp_health']),
                     f'Penguin{frame}: validated HP prefix regressed.')
 
@@ -62,8 +63,8 @@ def verify_raybit_contacts(scene, directory):
                 require(actor[axis]==int.from_bytes(source[offset:offset+3],'little')/256,f'Ray Bit{frame}: {axis} regressed')
 
 
-def verify_axemax_clocks(scene, directory):
-    """Protect live native admission/clocks; do not bless the later projectile/contact differences."""
+def verify_axemax_clocks(scene, directory, *, regeneration_last=336, health_last=338):
+    """Defaults retain the bounds of the historical partial capture."""
     for frame in range(292,365):
         source=scene[frame*8192+0xE68:frame*8192+0xE68+64]
         require(source[0]!=0 and source[10]==0x0B,f'Axe Max{frame}: native slot is not the reviewed actor')
@@ -73,9 +74,7 @@ def verify_axemax_clocks(scene, directory):
         if frame>=293:
             body=next(a for a in data if a['type']=='AxeMaxLumberjack' and a['parent']==root['Index'])
             pile=next(a for a in data if a['type']=='AxeMaxTrunkBase' and a['parent']==root['Index'])
-            # The first child-contact difference is337. Later equal timer values
-            # cannot certify a contiguous native regeneration prefix beyond336.
-            if frame<=336:
+            if frame<=regeneration_last:
                 require(pile['nativeRegenerationTimer']==source[11],f'Axe Max{frame}: regeneration clock regressed')
         if 293<=frame<=364:
             require(body['Alive'],f'Axe Max{frame}: body retired before its reviewed clock window')
@@ -83,7 +82,7 @@ def verify_axemax_clocks(scene, directory):
                 require(body[name]==source[offset],f'Axe Max{frame}: {name} regressed')
             for axis,offset in [('x',4),('y',7)]:
                 require(body[axis]==int.from_bytes(source[offset:offset+3],'little')/256,f'Axe Max{frame}: body {axis} regressed')
-            if frame<=338:
+            if frame<=health_last:
                 require(body['health']==(source[0x27]&127),f'Axe Max{frame}: validated HP regressed')
 
 
@@ -110,6 +109,56 @@ def verify_normal_buster_flight(scene, directory):
     require(compared == 22, 'Expected22 native pre-impact projectile states')
 
 
+def verify_first_encounters(scene, directory):
+    """Shield specific projectile and placement lifetimes, including the first absent frame."""
+    for frame in range(186, 402):
+        actors = json.loads((Path(directory) / f'{frame}.json').read_text(encoding='utf-8-sig'))['actors']
+        live = [a for a in actors if (a['Alive'] or a['Spawning']) and not a['MarkedToRemove']]
+        base = frame * 8192
+        if frame <= 365:
+            for kind, name in [(0, 'BusterLemon'), (3, 'X1FullCharge')]:
+                slots = [slot for slot in range(base + 0x1228, base + 0x1428, 64)
+                         if scene[slot] and scene[slot + 10] == kind]
+                shots = [a for a in live if a['type'] == name]
+                require(len(slots) == len(shots), f'{name} count at {frame}: expected {len(slots)}, got {len(shots)}')
+                if kind != 3 or not slots:
+                    continue
+                source = scene[slots[0]:slots[0]+64]
+                shot = shots[0]
+                for axis, offset in [('x', 4), ('y', 7)]:
+                    require(shot[axis] == int.from_bytes(source[offset:offset+3], 'little') / 256,
+                            f'Full charge {axis} at {frame}')
+                if 333 <= frame <= 342:
+                    require(shot['vx'] == int.from_bytes(source[26:28], 'little', signed=True) / 256 and
+                            shot['vy'] == 0, f'Full charge velocity at {frame}')
+        if 350 <= frame <= 401:
+            bomb = [a for a in live if a['type'] == 'BombBeen']
+            source = scene[base+0xEA8:base+0xEE8]
+            allocated = bool(source[0] and source[10] == 0x19)
+            require(len(bomb) == int(allocated), f'Bomb Been allocation at {frame}')
+            if allocated:
+                require(bomb[0]['Alive'] == bool(source[1]), f'Bomb Been activation at {frame}')
+
+
+def verify_gameplay(rows, report, lifetimes):
+    verify_contract(rows, report, motion_last=991, velocity_last=991, camera_last=991, rng_last=991, hp_last=991)
+    for field in ('exactMotion', 'exactPosition', 'exactVelocity', 'exactCamera', 'exactRng'):
+        require(report[field] == 833, f'Unexpected {field} in gameplay report')
+    require(report['muted'] and report['configuration']['playerProfile'] == 'x1-strict',
+            'Expected muted strict X1 gameplay')
+    # Exact multiset equality through the first known discrepancy per event.
+    for event, last in [('spawn', 631), ('active', 292), ('despawn', 401)]:
+        for side in ('onlyOriginal', 'onlyXSharp'):
+            for item in lifetimes['events'][event][side]:
+                require(item[-1] > last, f'{event} {side} regression: {item}')
+    for event in ('spawn', 'active', 'despawn'):
+        for side in ('onlyOriginal', 'onlyXSharp'):
+            for item in lifetimes['events'][event][side]:
+                if item[0] in ('RayBit', 'AxeMax', 'BombBeen'):
+                    require(event == 'despawn' and item[0] == 'BombBeen' and item[1] in (1010, 1205),
+                            f'Enemy {event} {side} regression: {item}')
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--movie', type=Path, required=True)
@@ -124,7 +173,7 @@ def main():
         shutil.copyfile(source/name, reference/name)
     (reference/'scene.bin').write_bytes(gzip.decompress((source/'scene.bin.gz').read_bytes()))
     subprocess.run(['dotnet', 'build', str(ROOT/'tools/XSharp.X1MovieParity/XSharp.X1MovieParity.csproj'),
-                    '--no-restore', '--verbosity', 'quiet'], cwd=ROOT, check=True)
+                    '--verbosity', 'quiet'], cwd=ROOT, check=True)
     host = ROOT/'tools/XSharp.X1MovieParity/bin/Debug/net9.0-windows7.0/XSharp.X1MovieParity.exe'
     startup = subprocess.STARTUPINFO()
     startup.dwFlags |= subprocess.STARTF_USESHOWWINDOW
@@ -147,12 +196,16 @@ def main():
     with (comparison/'comparison.csv').open(encoding='utf-8-sig') as stream:
         rows = list(csv.DictReader(stream))
     report = json.loads((comparison/'report.json').read_text(encoding='utf-8-sig'))
-    verify_contract(rows, report, motion_last=403, velocity_last=405, camera_last=403)
+    lifetimes = audit_lifetimes((reference/'scene.bin').read_bytes(), comparison/'actors', rows)
+    (output/'actor-lifetimes.json').write_text(json.dumps(lifetimes, indent=2)+'\n', encoding='utf-8')
+    verify_gameplay(rows, report, lifetimes)
     verify_raybit_contacts((reference/'scene.bin').read_bytes(), comparison/'actors')
-    verify_axemax_clocks((reference/'scene.bin').read_bytes(), comparison/'actors')
+    verify_axemax_clocks((reference/'scene.bin').read_bytes(), comparison/'actors', regeneration_last=364, health_last=364)
     verify_normal_buster_flight((reference/'scene.bin').read_bytes(), comparison/'actors')
+    verify_first_encounters((reference/'scene.bin').read_bytes(), comparison/'actors')
     (output/'motion-audit.json').write_text(json.dumps(result, indent=2)+'\n', encoding='utf-8')
-    print('Validated Penguin begin motion159..403, velocity through405, camera through403, RNG through419, HP through412, normal buster200..210, Ray Bit200..220 and bounded Axe Max admission/action clocks292..364 (regeneration through336); startup and later discrepancies remain open.')
+    print('Validated Penguin begin motion, velocity, camera, RNG and HP on all 833 inputs after frame 158. '
+          'See actor-lifetimes.json for remaining actor differences. Startup excluded.')
 
 
 if __name__ == '__main__':

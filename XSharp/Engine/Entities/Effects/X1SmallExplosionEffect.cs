@@ -6,4 +6,5 @@ namespace XSharp.Engine.Entities.Effects;
 internal sealed class X1SmallExplosionEffect : ExplosionEffect, IX1SmallPoolEffect
 {
     public int NativeSlot { get; set; } = -1;
+    public override bool InitializeInCurrentUpdate => Engine.UpdatePlayerPhysicsBeforeActors;
 }

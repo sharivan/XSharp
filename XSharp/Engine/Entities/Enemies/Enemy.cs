@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Concurrent;
+using System.Linq;
 using System.Reflection;
 using XSharp.Engine.Content;
 using XSharp.Engine.Entities.Weapons;
@@ -426,5 +427,18 @@ public abstract class Enemy : Sprite
     /// <summary>Suppress automatic projectile-touch delivery when this controller owns its collision phase.
     /// Explicit Weapon.Hit/Hurt calls retain their normal damage semantics.</summary>
     public virtual bool OwnsWeaponCollisionPass => false;
+
+    protected void CheckOriginalWeapons()
+    {
+        foreach (var shot in Engine.Entities.OfType<Weapon>().ToArray())
+        {
+            if (!shot.Alive || shot.MarkedToRemove || shot.Shooter != Engine.Player || !shot.CanHit(this))
+                continue;
+            var health = Health;
+            shot.Hit(this);
+            if (Health != health || MarkedToRemove || IsCrystallized)
+                break;
+        }
+    }
 
 }
