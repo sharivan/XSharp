@@ -1,0 +1,160 @@
+{
+  "date": "2026-12-10",
+  "scope": "Source-derived X1 Sky Claw body/capture, hostile blast4A and small2B fragments",
+  "failingBefore": {
+    "test": "SkyClawBeginsTheNativeOneAndHalfPixelPatrolInsteadOfRemainingIdle",
+    "result": "Failed: generic idle stayed100,100 instead of103,100 after three updates.",
+    "trx": "%TEMP%/xsharp-sky-claw-before/before.trx"
+  },
+  "focused": {
+    "coreAndCommonIntegrationPassed": 1365,
+    "artPassed": 2,
+    "pythonSourcePassed": 3,
+    "failed": 0,
+    "skipped": 0,
+    "trx": "%TEMP%/xsharp-sky-claw-focused5/focused.trx"
+  },
+  "productionHost": {
+    "status": "passed",
+    "context": "Controlled encounter in imported Octopus room, not an original-game capture",
+    "bodyFrames": 15,
+    "blastFrames": 10,
+    "fragments": 8,
+    "saveResumeFrames": 20,
+    "fragmentSaveResumeFrames": 16,
+    "escapePresses": 15,
+    "blastDamage": 3,
+    "explosionCues": 2,
+    "godModeRelease": true,
+    "forcedRelease": true,
+    "lateSoundPrecache": 0,
+    "muted": true,
+    "log": "%TEMP%/xsharp-sky-claw-host4.log",
+    "bothSlotModes": "passed: general and original-object-slots",
+    "trx": "%TEMP%/xsharp-sky-claw-regressions-final/dotnet-XSharp.Render.Tests/regressions.trx"
+  },
+  "fullGate": {
+    "status": "passed",
+    "command": "tools/Test-Regressions.ps1 -NoRestore",
+    "output": "%TEMP%/xsharp-sky-claw-regressions-final",
+    "managedProjects": [
+      {
+        "project": "dotnet-AudioExtractor.Tests",
+        "passed": 60,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "project": "dotnet-EnemyExtractor.Tests",
+        "passed": 119,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "project": "dotnet-XSharp.Audio.Tests",
+        "passed": 120,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "project": "dotnet-XSharp.Console.Tests",
+        "passed": 53,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "project": "dotnet-XSharp.LevelEditing.Tests",
+        "passed": 58,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "project": "dotnet-XSharp.Physics.Tests",
+        "passed": 50,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "project": "dotnet-XSharp.Render.Tests",
+        "passed": 139,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "project": "dotnet-XSharp.Scripting.Tests",
+        "passed": 31,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "project": "dotnet-XSharp.Tests",
+        "passed": 7252,
+        "failed": 0,
+        "skipped": 0
+      }
+    ],
+    "managedPassed": 7882,
+    "pythonSuites": [
+      {
+        "suite": "coverage-inventory",
+        "passed": 4
+      },
+      {
+        "suite": "tools",
+        "passed": 56
+      },
+      {
+        "suite": "parity",
+        "passed": 97
+      },
+      {
+        "suite": "levels",
+        "passed": 28
+      },
+      {
+        "suite": "bizhawk-tools",
+        "passed": 33
+      }
+    ],
+    "pythonPassed": 218,
+    "failed": 0,
+    "skipped": 0,
+    "iceless": "Y/VX/VY/HP/RNG across418 inputs and X through318 retained; camera and later X remain outside the contract."
+  },
+  "limits": [
+    "No new original movie/PPU/acoustic comparison.",
+    "Visible held pose uses the engine hurt pose; original player pose/hurt immunity and global contact/task timing remain precision work.",
+    "Atlas/blast palette342 association covers source stage4/5; other-stage common-blast/dynamic palette/priority associations remain open.",
+    "Exact regular-slot occupancy and reused slot residue remain open.",
+    "Legacy common ExplosionEffect is not yet counted by the reviewed X1 small-effect allocator. Near native pool exhaustion its earlier allocation can change fragment admission/RNG; current pressure assertions cover registered reviewed effects only."
+  ],
+  "pauseSettingsSoundRevalidation": {
+    "coreCasesPassed": 7,
+    "productionCasesPassed": 6,
+    "profiles": [
+      "X1",
+      "X2",
+      "X3"
+    ],
+    "drivers": [
+      "D3D11",
+      "OpenGL"
+    ],
+    "muted": true,
+    "implementationCommit": "9588baab"
+  },
+  "hostBuilds": {
+    "architecture": "x64",
+    "configurations": [
+      "XSharp.LevelSandbox Debug",
+      "XSharp.LevelSandbox Release",
+      "XSharpDemo Release",
+      "XSharpLevelEditor Debug"
+    ],
+    "warnings": 0,
+    "errors": 0,
+    "normalOutputUpdated": true,
+    "editorSelfTest": "Passed198 catalog entries and editor workflows; no engine/audio/render devices initialized.",
+    "editorLog": "%TEMP%/xsharp-sky-claw-editor-final.log"
+  }
+}

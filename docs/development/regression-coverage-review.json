@@ -1466,6 +1466,103 @@
       "coverageReview": "mapped-partial",
       "assertionsReviewed": "Unsupported ROM rejection and exact source, Shared tables and four-program sidecar regeneration",
       "notEstablished": "Original movie/PPU/acoustic parity; external activation of dormant branches; exact task/contact/priority/destruction, proximity admission and native slot residue"
+    },
+    {
+      "id": "x1-sky-claw-control",
+      "receipt": "docs/enemies/native/sky-claw-controller-validation.json",
+      "receiptSha256": "736210948EAE3F1FE7B94B49B997CB9EACC653A8A9ED7CE57E03FDC854A40214",
+      "testSource": "XSharp.Tests/X1SkyClawControlTests.cs",
+      "testSourceSha256": "89367870A484D6DCDF0219F0AEE71C6C44480C9BA525CE01C5DE19029721857F",
+      "methods": [
+        "InitialPatrolChoosesThePlayerSideAndStoresNativeOneAndHalfPixelSpeed",
+        "DiveGateUsesTheNativeAsymmetricFourPixelWindow",
+        "PatrolUndoesTheOvershootingStepAtItsNativeAnchorBoundary",
+        "EmergenceMovesOnItsFirstUpdateAndRisesFortyEightPixelsInThirtyTwoUpdates",
+        "DiveAndRetreatRetainTheirDistinctInitializationAndLastMovementUpdates",
+        "CapturedCarryUsesTheNamedDirectionAndFifteenNewPressesAllowEscape",
+        "TimeoutSpawnsOneDeferredBlastThenReleasesAfterFourUpdatesAndDestroysWithoutAnotherExplosion",
+        "CapturedSideCollisionTriggersTheSameBlastPathAndOwnerLossCannotKeepCaptureAlive",
+        "WeaponDeathReleasesItsPlayerAndRequestsTheOrdinaryExplosionOnlyOnce",
+        "CapturedIntegerAssignmentsKeepPlayerFractionsAndFacingOffset",
+        "CaptureRequiresThePlayerStrictlyMoreThanSixteenPixelsBelowTheBody",
+        "EachFragmentUsesItsOwnImageAndDrawsTwoVelocityValuesOnlyDuringInitialization",
+        "NativeBlastDamagesOnlyItsFlaggedImagesAndRetiresAtTheEndMarker"
+      ],
+      "coverageReview": "mapped-partial",
+      "assertionsReviewed": "Patrol/dive/emergence clocks and asymmetric gates, held positioning/fractions,15 new-input escape, deferred blast/death, independent fragment images/velocity RNG/gravity/flicker and blast contact/lifetime",
+      "notEstablished": "Original movie/PPU/acoustic parity, exact player pose/immunity and native contact/task/priority, other-stage blast palettes, regular-slot occupancy and slot residue; native common-explosion small-slot occupancy"
+    },
+    {
+      "id": "x1-sky-claw-core",
+      "receipt": "docs/enemies/native/sky-claw-controller-validation.json",
+      "receiptSha256": "736210948EAE3F1FE7B94B49B997CB9EACC653A8A9ED7CE57E03FDC854A40214",
+      "testSource": "XSharp.Tests/SkyClawNativeTests.cs",
+      "testSourceSha256": "870F449D22DA376B0CA17A2D913AEC7F5E197EF822A2FB65CE5EC933D8E40B07",
+      "methods": [
+        "SkyClawBeginsTheNativeOneAndHalfPixelPatrolInsteadOfRemainingIdle",
+        "SkyClawPlacementBitsBecomeNamedBehaviorProperties",
+        "SkyClawNativePlacementUsesTheExistingRespawnProperty",
+        "SkyClawDeathAllocatesTwoHalvesBeforeSixChipChoicesAndDefersVelocityRngToEachChild",
+        "SkyClawFragmentAllocationFailureConsumesNoUnadmittedChipRng",
+        "SkyClawAdmitsTwoConcurrentBodiesAndAllowsAnExplicitContentOverride"
+      ],
+      "coverageReview": "mapped-partial",
+      "assertionsReviewed": "Actual actor patrol, semantic import and existing Respawnable mapping, two-body admission, first-free small allocation and failure-gated caller/child RNG/facing",
+      "notEstablished": "Original movie/PPU/acoustic parity, exact player pose/immunity and native contact/task/priority, other-stage blast palettes, regular-slot occupancy and slot residue; native common-explosion small-slot occupancy"
+    },
+    {
+      "id": "x1-sky-claw-source",
+      "receipt": "docs/enemies/native/sky-claw-controller-validation.json",
+      "receiptSha256": "736210948EAE3F1FE7B94B49B997CB9EACC653A8A9ED7CE57E03FDC854A40214",
+      "testSource": "XSharp.Tests/SkyClawSourceTests.cs",
+      "testSourceSha256": "6DD95B53A4AC0D877F6AA5F8FBB53D6A5B61ED57E45A2FCB319164CA74F80C32",
+      "methods": [
+        "BodyBlastFragmentsGeometryAndDamageUseThePinnedNativeProgramsAndTables"
+      ],
+      "coverageReview": "mapped-partial",
+      "assertionsReviewed": "Pinned body/blast/fragment programs, geometry, resistance, random-vector and pressed-input bytes",
+      "notEstablished": "Original movie/PPU/acoustic parity, exact player pose/immunity and native contact/task/priority, other-stage blast palettes, regular-slot occupancy and slot residue; native common-explosion small-slot occupancy"
+    },
+    {
+      "id": "x1-sky-claw-art",
+      "receipt": "docs/enemies/native/sky-claw-controller-validation.json",
+      "receiptSha256": "736210948EAE3F1FE7B94B49B997CB9EACC653A8A9ED7CE57E03FDC854A40214",
+      "testSource": "EnemyExtractor.Tests/SkyClawArtTests.cs",
+      "testSourceSha256": "42CDD8B9799EF1177B5FF56B91A2FAD1AB85C0A9D2E1572E6AEF43AB164C8119",
+      "methods": [
+        "BodyAndBlastRegenerateTheirOwnPixelsPaletteAndOrigins"
+      ],
+      "coverageReview": "mapped-partial",
+      "assertionsReviewed": "Both independent native atlases recompose all RGBA pixels and frame origins",
+      "notEstablished": "Original movie/PPU/acoustic parity, exact player pose/immunity and native contact/task/priority, other-stage blast palettes, regular-slot occupancy and slot residue; native common-explosion small-slot occupancy"
+    },
+    {
+      "id": "x1-sky-claw-production",
+      "receipt": "docs/enemies/native/sky-claw-controller-validation.json",
+      "receiptSha256": "736210948EAE3F1FE7B94B49B997CB9EACC653A8A9ED7CE57E03FDC854A40214",
+      "testSource": "XSharp.Render.Tests/SkyClawProductionTests.cs",
+      "testSourceSha256": "D10EF34941AC98FD8F3F1383B2538FD3505304C30D149FF83B8C247BE1BFA134",
+      "methods": [
+        "ImportedOctopusSkyClawCapturesEscapesExplodesAndRestoresItsPlayer"
+      ],
+      "coverageReview": "mapped-partial",
+      "assertionsReviewed": "Complete muted imported-map capture/escape/weapon death/deferred blast, actual damage, body/player and fragment save-resume, GodMode/forced release and no late audio",
+      "notEstablished": "Original movie/PPU/acoustic parity, exact player pose/immunity and native contact/task/priority, other-stage blast palettes, regular-slot occupancy and slot residue; native common-explosion small-slot occupancy"
+    },
+    {
+      "id": "x1-sky-claw-regeneration",
+      "receipt": "docs/enemies/native/sky-claw-controller-validation.json",
+      "receiptSha256": "736210948EAE3F1FE7B94B49B997CB9EACC653A8A9ED7CE57E03FDC854A40214",
+      "testSource": "tools/parity/test_x1_sky_claw_source.py",
+      "testSourceSha256": "4CF2D5B32947606591BE536C51BACF023C1C0877C5A5D9AD946DB19188081825",
+      "methods": [
+        "test_rejects_unsupported_rom_before_generating_data",
+        "test_retained_body_blast_and_runtime_data_are_consistent",
+        "test_exact_source_and_tables_regenerate_from_the_supported_rom"
+      ],
+      "coverageReview": "mapped-partial",
+      "assertionsReviewed": "Exact source and Shared regeneration with unsupported-ROM rejection",
+      "notEstablished": "Original movie/PPU/acoustic parity, exact player pose/immunity and native contact/task/priority, other-stage blast palettes, regular-slot occupancy and slot residue; native common-explosion small-slot occupancy"
     }
   ],
   "hashing": "SHA256 of UTF-8 text without BOM and with normalized LF line endings"

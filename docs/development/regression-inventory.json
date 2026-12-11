@@ -3,9 +3,9 @@
   "hashing": "SHA256 of UTF-8 text without BOM and with normalized LF line endings",
   "scope": "Discovery of named historical validation receipts and managed test files; not a completeness claim or semantic coverage proof",
   "command": "pwsh -NoProfile -File tools/Test-Regressions.ps1 -NoRestore",
-  "historicalReceiptCount": 84,
+  "historicalReceiptCount": 85,
   "managedTestProjectCount": 9,
-  "managedTestFileCount": 489,
+  "managedTestFileCount": 494,
   "records": [
     {
       "artifact": "docs/audio-extractor-validation.json",
@@ -280,6 +280,19 @@
         "x1-sea-attacker-production",
         "x1-sea-attacker-source",
         "x1-sea-attacker-regeneration"
+      ]
+    },
+    {
+      "artifact": "docs/enemies/native/sky-claw-controller-validation.json",
+      "sha256": "736210948EAE3F1FE7B94B49B997CB9EACC653A8A9ED7CE57E03FDC854A40214",
+      "coverageReview": "mapped-partial",
+      "automatedCases": [
+        "x1-sky-claw-control",
+        "x1-sky-claw-core",
+        "x1-sky-claw-source",
+        "x1-sky-claw-art",
+        "x1-sky-claw-production",
+        "x1-sky-claw-regeneration"
       ]
     },
     {
@@ -642,7 +655,7 @@
     },
     {
       "project": "EnemyExtractor.Tests/EnemyExtractor.Tests.csproj",
-      "testFileCount": 20
+      "testFileCount": 21
     },
     {
       "project": "XSharp.Audio.Tests/XSharp.Audio.Tests.csproj",
@@ -662,7 +675,7 @@
     },
     {
       "project": "XSharp.Render.Tests/XSharp.Render.Tests.csproj",
-      "testFileCount": 25
+      "testFileCount": 26
     },
     {
       "project": "XSharp.Scripting.Tests/XSharp.Scripting.Tests.csproj",
@@ -670,7 +683,7 @@
     },
     {
       "project": "XSharp.Tests/XSharp.Tests.csproj",
-      "testFileCount": 401
+      "testFileCount": 404
     }
   ],
   "managedTestFiles": [
@@ -692,6 +705,7 @@
     "EnemyExtractor.Tests/PlayerWeaponExtractorTests.cs",
     "EnemyExtractor.Tests/RayBitArtTests.cs",
     "EnemyExtractor.Tests/RuntimeArtExporterTests.cs",
+    "EnemyExtractor.Tests/SkyClawArtTests.cs",
     "EnemyExtractor.Tests/SnowballArtTests.cs",
     "EnemyExtractor.Tests/SnowShooterArtTests.cs",
     "EnemyExtractor.Tests/SpikyArtTests.cs",
@@ -755,6 +769,7 @@
     "XSharp.Render.Tests/SceneFadeProductionTests.cs",
     "XSharp.Render.Tests/SceneMeshTests.cs",
     "XSharp.Render.Tests/SeaAttackerProductionTests.cs",
+    "XSharp.Render.Tests/SkyClawProductionTests.cs",
     "XSharp.Render.Tests/SnowballProductionTests.cs",
     "XSharp.Render.Tests/SnowShooterProductionTests.cs",
     "XSharp.Render.Tests/SpikyProductionTests.cs",
@@ -997,6 +1012,8 @@
     "XSharp.Tests/ShoryukenControlTests.cs",
     "XSharp.Tests/SineFallerIntegrationTests.cs",
     "XSharp.Tests/SineFallerTests.cs",
+    "XSharp.Tests/SkyClawNativeTests.cs",
+    "XSharp.Tests/SkyClawSourceTests.cs",
     "XSharp.Tests/SlidameControlTests.cs",
     "XSharp.Tests/SlidameExitMapsTests.cs",
     "XSharp.Tests/SlidameFieldContactTests.cs",
@@ -1070,6 +1087,7 @@
     "XSharp.Tests/X1RayBitControlTests.cs",
     "XSharp.Tests/X1ReserveBankTests.cs",
     "XSharp.Tests/X1SeaAttackerControlTests.cs",
+    "XSharp.Tests/X1SkyClawControlTests.cs",
     "XSharp.Tests/X1SnowballControlTests.cs",
     "XSharp.Tests/X1SnowShooterControlTests.cs",
     "XSharp.Tests/X1SpikyControlTests.cs",

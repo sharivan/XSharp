@@ -3,7 +3,7 @@
 Extracting art, identifying a sound or correcting HP does not establish an actor's
 AI. At the user's request, actors that still use the shared generic controller
 remain in `Idle` until their own logic is reviewed against the original game.
-The tested [inventory](generic-idle-policy.json) currently contains 55 actor types
+The tested [inventory](generic-idle-policy.json) currently contains 54 actor types
 and variants from the optional X1/X2/X3 enemy modules.
 
 Flamer now uses its reviewed body and independently animated four-link flame
@@ -41,7 +41,7 @@ This is not a claim that every original object has already been implemented.
 
 ## Validation
 
-Each of the 55 idle actor types executes 240 complete lifecycle updates with solid
+Each of the 54 idle actor types executes 240 complete lifecycle updates with solid
 terrain, initial nonzero velocity and a player moving between its sides. Checks
 require unchanged position, zero velocity, idle animation, no generic projectile
 or child, no player input capture and no action sound. A separate inventory check
@@ -83,3 +83,7 @@ Gulpfer is excluded after adapting its coupled source body/capture/death and own
 Ladder Yadder now uses the source ladder probe, climb timers and four retained
 animation programs; the normal path stays in its native climbing phase.
 See `native/ladder-yadder-controller.md` for dormant branches and precision gaps.
+
+Sky Claw now uses its source patrol/dive/capture and independently animated
+blast/fragments. See `native/sky-claw-controller.md` for semantic placement flags
+and the remaining precision boundaries.

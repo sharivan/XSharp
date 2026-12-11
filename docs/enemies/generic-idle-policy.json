@@ -9,7 +9,6 @@
     "XSharp.Enemies.X1.RoadAttacker",
     "XSharp.Enemies.X1.Scrap",
     "XSharp.Enemies.X1.ScrapRobo",
-    "XSharp.Enemies.X1.SkyClaw",
     "XSharp.Enemies.X1.SlideCannon",
     "XSharp.Enemies.X1.SlideCannonBase",
     "XSharp.Enemies.X2.BarWaying",
@@ -66,7 +65,7 @@
     "XSharp.Objects.X2.LiftPlatform"
   ],
   "validation": {
-    "idleActorCount": 55,
+    "idleActorCount": 54,
     "runtimeActorVariants": 103,
     "updatesPerActor": 240,
     "conditions": [
@@ -88,7 +87,7 @@
       "comparison": "Pinned X2 source checks enabled; exactly the same preceding25 failure names.",
       "status": "Historical idle-policy introduction snapshot, not the current regression status."
     },
-    "currentValidation": "See native/ladder-yadder-controller-validation.json for the latest full regression gate."
+    "currentValidation": "See native/sky-claw-controller-validation.json for the latest full regression gate."
   },
   "subtypePolicies": {
     "XSharp.Enemies.X2.CannonDriver": "Subtype0 remains idle pending its scene bridge; subtypes1/2 use reviewed native controls."

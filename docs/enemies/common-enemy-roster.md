@@ -94,7 +94,7 @@ entity factory; they are not additional original object-event IDs.
 | Scrap | `32` | Patrol / contact |
 | ScrapRobo | `32` | Patrol / Beam |
 | SeaAttacker | `1C` | Native rise/transform/swim and recurring type2/0F group emitter; calibration deferred |
-| SkyClaw | `49` | Dive / None |
+| SkyClaw | `49` | [Native patrol, capture and own blast/fragments](native/sky-claw-controller.md) |
 | SlideCannon | `3F` | Slide / Aimed |
 | SlideCannonBase | `3F` | Stationary / contact |
 

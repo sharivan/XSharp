@@ -378,7 +378,8 @@
       "Actor": "XSharp.Enemies.X1.SkyClaw, XSharp.Enemies.X1",
       "EventId": 73,
       "Status": "functional approximation",
-      "Implementation": "optional content module"
+      "Implementation": "optional content module",
+      "ControllerReview": "native/sky-claw-controller.md"
     },
     {
       "Game": "X1",

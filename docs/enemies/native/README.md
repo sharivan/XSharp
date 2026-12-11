@@ -248,3 +248,9 @@ separate draw/retirement windows and shared explosion23 without generic drops.
 Its source extension/return branches are retained; no automatic transition is
 invented where the normal source climb has none. Original task/contact/priority
 and whole-stage parity remain separate precision work.
+
+[Sky Claw](sky-claw-controller.md) now uses source patrol/dive/carry/escape,
+semantic emergence/travel/respawn settings, own hostile blast4A and eight
+independently animated small2B fragments. Allocation-gated RNG, native clocks,
+three-point blast contact, player cleanup and save/resume are covered. Exact
+player/native scheduling/PPU and other-stage blast palettes remain precision work.

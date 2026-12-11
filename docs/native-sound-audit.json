@@ -1741,11 +1741,85 @@
     {
       "game": "X1",
       "actor": "SkyClaw",
-      "sourceSpans": [],
-      "queueCandidates": [],
-      "reviewStatus": "needs semantic/control-flow and runtime review",
+      "sourceSpans": [
+        {
+          "address": "87C387",
+          "length": 899,
+          "sha256": "151380E6DD8EADED57C03D37A8F637D794DA700C242538B17B9E3EFFBBCD79ED",
+          "source": "docs/enemies/native/sky-claw-controller-source.json"
+        },
+        {
+          "address": "87C70A",
+          "length": 84,
+          "sha256": "8DEE0F63254FCDBA4D6E3A157ADA89CA4232CAB2B913FB35306A9BD2E7165574",
+          "source": "docs/enemies/native/sky-claw-controller-source.json"
+        },
+        {
+          "address": "83F945",
+          "length": 175,
+          "sha256": "216BD56E6AE19CD44E6A79A75E2D1062B9394DC931C7FD6775F71FA40077177A",
+          "source": "docs/enemies/native/sky-claw-controller-source.json"
+        },
+        {
+          "address": "84A1D0",
+          "length": 55,
+          "sha256": "661D067767239D0C508CAEBF9679878573D8EACC516D90206673DE2C7795F970",
+          "source": "docs/enemies/native/sky-claw-controller-source.json"
+        },
+        {
+          "address": "84A445",
+          "length": 29,
+          "sha256": "754D4BDAC3BD359F849B14598751BB0D8F7B670BE09E5BB5E6562F4C0DA3C384",
+          "source": "docs/enemies/native/sky-claw-controller-source.json"
+        },
+        {
+          "address": "80E559",
+          "length": 180,
+          "sha256": "B5564F40199DB9FA64599E52275252632EFBC631162742B39401035A4F06537B",
+          "source": "docs/enemies/native/sky-claw-controller-source.json"
+        },
+        {
+          "address": "86D2E8",
+          "length": 17,
+          "sha256": "971C211526FDEDD9F0403FF5B0780A43C20083F841287D82513901FAAB0F2018",
+          "source": "docs/enemies/native/sky-claw-controller-source.json"
+        },
+        {
+          "address": "86E109",
+          "length": 12,
+          "sha256": "AE8549B3825D4C0A62FFF0EB049212C5572898521FC6C883682200D68E57426D",
+          "source": "docs/enemies/native/sky-claw-controller-source.json"
+        },
+        {
+          "address": "86E1D5",
+          "length": 32,
+          "sha256": "9EF262759E3406DC29CBC3FE1827094E9FE601358DF4567C57BF9551C94C767C",
+          "source": "docs/enemies/native/sky-claw-controller-source.json"
+        },
+        {
+          "address": "86EFD7",
+          "length": 30,
+          "sha256": "FEBFFC196546713E6C6F289E6D2843802811331CC77B9001D862574742BC9BC1",
+          "source": "docs/enemies/native/sky-claw-controller-source.json"
+        }
+      ],
+      "queueCandidates": [
+        {
+          "address": "87C73B",
+          "target": "8088A2",
+          "catalogMappings": [
+            {
+              "command": 35,
+              "context": "Common",
+              "name": "Enemy Explosion"
+            }
+          ]
+        }
+      ],
+      "reviewStatus": "Body, captured player and own blast/fragment source reviewed; only shared/deferred explosion23.",
       "eventId": 73,
-      "art": "XSharp.Enemies.X1/Assets/Enemies/SkyClaw.json"
+      "art": "XSharp.Enemies.X1/Assets/Enemies/SkyClaw.json",
+      "semanticReview": "docs/enemies/native/sky-claw-controller-source.json"
     },
     {
       "game": "X1",
@@ -4138,7 +4212,7 @@
   ],
   "summary": {
     "entries": 120,
-    "entriesWithSourceSpans": 67,
-    "queueCandidateReferences": 74
+    "entriesWithSourceSpans": 68,
+    "queueCandidateReferences": 75
   }
 }

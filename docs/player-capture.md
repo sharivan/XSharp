@@ -90,3 +90,9 @@ The313-check result above is the historical generic-API milestone, not the
 current combined regression count. Original global weapon allocation/firing
 feedback timing and compatibility with every historical external snapshot
 remain outside the new actor's functional validation claim.
+
+Sky Claw uses this API for its visible held sequence and15-edge escape control;
+its content adapter rebinds the hurt state/pose after loading a snapshot and
+selects falling with a zero horizontal impulse when explicitly releasing X.
+See [its source review](enemies/native/sky-claw-controller.md); original player
+hurt-immunity/pose timing remains outside the current functional receipt.

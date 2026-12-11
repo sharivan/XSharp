@@ -62,6 +62,7 @@ public partial class CommonEnemyIntegrationTests : IDisposable
     {
         var definition = (EnemyDefinition) actorType.GetProperty("Data")!.GetValue(null)!;
         if (actorType == typeof(XSharp.Enemies.X1.Gulpfer)) PrepareGulpferBubble();
+        if (actorType == typeof(XSharp.Enemies.X1.SkyClaw)) PrepareSkyClawEffects();
         if (actorType == typeof(XSharp.Enemies.X1.Flamer))
             Get<Dictionary<string, PrecacheAction>>("precacheActions")[typeof(XSharp.Enemies.X1.FlamerFlame).AssemblyQualifiedName!] =
                 new PrecacheAction(typeof(XSharp.Enemies.X1.FlamerFlame)) { Called = true };
@@ -183,7 +184,7 @@ public partial class CommonEnemyIntegrationTests : IDisposable
             Assert.True(sea.ExtendedRise);
             Assert.Equal((ushort)0,sea.Subtype); // Source byte was translated at the import boundary.
         }
-        else if(enemy is XSharp.Enemies.X1.Gulpfer or XSharp.Enemies.X1.LadderYadder)Assert.Equal((ushort)0,enemy.Subtype); // The original body never reads the placement byte.
+        else if(enemy is XSharp.Enemies.X1.Gulpfer or XSharp.Enemies.X1.LadderYadder or XSharp.Enemies.X1.SkyClaw)Assert.Equal((ushort)0,enemy.Subtype); // Packed fields were translated at import or are unused by the native body.
         else Assert.Equal((ushort) 0x40, enemy.Subtype);
         Assert.Equal(new Vector(120, 130), enemy.Origin);
         Assert.True(enemy.SpawnOnNear);
@@ -736,6 +737,14 @@ public partial class CommonEnemyIntegrationTests : IDisposable
         var enemy = Spawn(type);
         enemy.SmallHealthDropOdd = enemy.SmallAmmoDropOdd = enemy.BigHealthDropOdd = enemy.BigAmmoDropOdd = enemy.LifeUpDropOdd = 0;
         enemy.NothingDropOdd = 100;
+        if(enemy is XSharp.Enemies.X1.SkyClaw claw)
+        {
+            claw.Break(); Assert.True(claw.OriginalControl.DeathPending); Assert.False(claw.MarkedToRemove); Assert.Equal(0,claw.ContactDamage.Floor());
+            typeof(BaseEngine).GetProperty(nameof(BaseEngine.FrameCounter))!.SetValue(engine,engine.FrameCounter+1);
+            claw.PreThink();claw.DoFrame();claw.PostThink();
+            Assert.True(claw.MarkedToRemove); Assert.Single(engine.Entities.OfType<ExplosionEffect>());
+            Assert.Equal(8,engine.Entities.OfType<XSharp.Enemies.X1.SkyClawFragment>().Count()); return;
+        }
         if(enemy is XSharp.Enemies.X1.Gulpfer gulpfer)
         {
             gulpfer.Break();Assert.True(gulpfer.OriginalControl.Dying);Assert.False(gulpfer.MarkedToRemove);
