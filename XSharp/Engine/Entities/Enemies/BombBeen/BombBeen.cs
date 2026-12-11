@@ -39,7 +39,7 @@ public class BombBeen : Enemy, IFSMEntity<BombBeenState>
     public static readonly FixedSingle FIRST_BOMB_SPEED_X = 128 / 256.0;
     public static readonly FixedSingle SECOND_BOMB_SPEED_X = 384 / 256.0;
     public static readonly FixedSingle THIRD_BOMB_SPEED_X = 768 / 256.0;
-    public static readonly FixedSingle BOMB_DROP_OFFSET = 8;
+    public static readonly FixedSingle BOMB_DROP_OFFSET = 10;
     public const int HEALTH = 2;
     public const int BOMB_HEALTH = 1;
     public static readonly FixedSingle CONTACT_DAMAGE = 2;
@@ -57,6 +57,7 @@ public class BombBeen : Enemy, IFSMEntity<BombBeenState>
     [Precache]
     new internal static void Precache()
     {
+        Engine.PrecacheEntityAssets<SnesObjectPoolController>();
         var palette = Engine.PrecachePalette("bombBeenPalette", PALETTE);
         var spriteSheet = Engine.CreateSpriteSheet("BombBeen", true, true);
 
@@ -190,34 +191,39 @@ public class BombBeen : Enemy, IFSMEntity<BombBeenState>
         var player = Engine.Player;
         int signal = player != null ? (Origin.X - player.Origin.X > 0 ? -1 : 1) : Direction.GetHorizontalSignal();
 
-        if (frameCounter == 27)
+        if (frameCounter == 24)
             DropBomb(FIRST_BOMB_SPEED_X * signal);
-        else if (frameCounter == 51)
+        else if (frameCounter == 48)
             DropBomb(SECOND_BOMB_SPEED_X * signal);
-        else if (frameCounter == 109)
+        else if (frameCounter == 96)
+        {
             DropBomb(THIRD_BOMB_SPEED_X * signal);
-        else if (frameCounter >= 116)
             State = BombBeenState.POST_DROPPING_BOMBS;
+        }
     }
 
     private void OnPostDroppingBombs(EntityState stte, long frameCounter)
     {
         Velocity = Vector.NULL_VECTOR;
 
-        if (frameCounter >= 9)
+        if (frameCounter >= 15)
             State = BombBeenState.FLYING;
     }
 
-    private EntityReference<BombBeenBomb> DropBomb(FixedSingle speed)
+    private void DropBomb(FixedSingle speed)
     {
+        var pool = Engine.UseOriginalObjectSlots ? SnesObjectPoolController.GetOrCreate(Engine, 0x1428, 64, 8) : null;
+        if (pool is { Pool.HasFree: false } || Engine.Entities.Count >= Consts.MAX_ENTITIES)
+            return;
         BombBeenBomb bomb = Engine.Entities.Create<BombBeenBomb>(new
         {
-            Origin = (Origin.X, Origin.Y + BOMB_DROP_OFFSET),
+            Origin = (Origin.X.Floor(), Origin.Y.Floor() + BOMB_DROP_OFFSET),
             Velocity = (speed, 0)
         });
 
+        if (pool != null && !pool.TryReserveUntilDeath(bomb, out _))
+            throw new System.InvalidOperationException("Bomb Been projectile allocation changed.");
         bomb.Spawn();
-        return bomb;
     }
 
     public override FixedSingle GetGravity()
@@ -226,6 +232,7 @@ public class BombBeen : Enemy, IFSMEntity<BombBeenState>
     }
 
     public override bool OwnsWeaponCollisionPass => SpawnOnCameraColumn && Engine.UpdatePlayerPhysicsBeforeActors;
+    protected override bool AutomaticallyRetireOffscreen => !OwnsWeaponCollisionPass;
 
     protected override void DoPhysics()
     {
@@ -234,7 +241,12 @@ public class BombBeen : Enemy, IFSMEntity<BombBeenState>
         if (!SpawnOnCameraColumn || FrameCounter > 1)
             base.DoPhysics();
         if (Alive && !MarkedToRemove && OwnsWeaponCollisionPass)
+        {
             CheckOriginalWeapons();
+            if (Alive && !MarkedToRemove && KillOnOffscreen && FrameCounter >= MinimumIntervalToKillOnOffScreen
+                && !IsInLiveArea(VectorKind.ORIGIN))
+                RetireForProximity();
+        }
     }
 
     protected override Box GetHitbox()

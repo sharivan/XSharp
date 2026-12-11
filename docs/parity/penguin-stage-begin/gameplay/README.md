@@ -52,6 +52,33 @@ Placed enemies match by class and initial position. The remaining metrics
 compare counts by type and frame, including duplicate simultaneous events.
 The host's separate lumberjack and trunk hurtboxes have no extra native slots.
 Unclassified host objects are listed separately. The snapshot archive retains
-the fields used by the assertions. All 11 placed enemies spawn and activate
-on the same frames. Two Bomb Been departures, some transient lifetimes and
-secondary effects remain different. The full report lists each discrepancy.
+the fields used by the assertions. All 11 placed enemies spawn, activate and
+depart on the same frames. The complete mapped sample has 79/81 matching
+allocations, 72/81 activations and 64/79 retirements. Two explosions spawn
+one frame late. Remaining retirement differences affect shots, pickups,
+trunks and explosions. The full report lists each discrepancy.
+
+## Bomb Been and reused slots
+
+The original enemy record at $0EE8 ends Ray Bit at frame 420 with position
+559.5,1137.75. The camera event at 641 writes only integer coordinates,
+leaving Bomb Been at 1010.5,1059.75. Its hover at 898,1059.75 lasts through
+794. Starting from whole pixels instead retires it one frame early. The
+last flyer resumes motion at 977 and retires after moving on 981. With
+original slots enabled, X1 camera events share the first-free enemy pool
+with other reviewed X1 actors. The placement stays unchanged for re-entry.
+
+The frame checks compare active flags and full coordinates of Ray Bit,
+Bomb Been and its bombs throughout the capture. Seven bombs appear at
+632, 656, 757, 781, 888, 912 and 960. Five leave at 783, 807, 823, 925
+and 979. The two remaining lifetimes extend past the last sample.
+
+X1 USA $82:8C4C..8D99 dispatches projectile $0B. Its $86:C111 descriptor
+has terrain offsets (0,2), half-extents (4,4) and inset 3. Speed magnitudes
+at $86:C11F are 0.5, 1.5 and 3 pixels per update. Free flight integrates
+gravity before testing $82:806E and resolving terrain through $84:91BE.
+The floor and wall phases probe support at +12 Y or signed 8 X and
+detonate on a value below $34 or after 40+20+10+10 updates. The blast
+keeps the projectile slot for 42 updates in the capture. XSharp uses a
+separate visual helper, excluded from the mapped pool. The film shows
+floor contacts and does not establish wall attachment or blast damage.

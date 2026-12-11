@@ -111,11 +111,21 @@ def verify_normal_buster_flight(scene, directory):
 
 def verify_first_encounters(scene, directory):
     """Shield specific projectile and placement lifetimes, including the first absent frame."""
-    for frame in range(186, 402):
+    for frame in range(158, 992):
         actors = json.loads((Path(directory) / f'{frame}.json').read_text(encoding='utf-8-sig'))['actors']
         live = [a for a in actors if (a['Alive'] or a['Spawning']) and not a['MarkedToRemove']]
         base = frame * 8192
-        if frame <= 365:
+        for kind, name, start, end in [(0x19, 'BombBeen', 0xE68, 0x1228),
+                                        (0x51, 'RayBit', 0xE68, 0x1228),
+                                        (0x0B, 'BombBeenBomb', 0x1428, 0x1628)]:
+            # Include both retained subpixels and pending (not yet active) slots.
+            expected = sorted((int.from_bytes(scene[i+4:i+7], 'little') / 256,
+                               int.from_bytes(scene[i+7:i+10], 'little') / 256,
+                               bool(scene[i+1])) for i in range(base + start, base + end, 64)
+                              if scene[i] and scene[i+10] == kind)
+            actual = sorted((a['x'], a['y'], a['Alive']) for a in live if a['type'] == name)
+            require(actual == expected, f'{name} at {frame}: expected {expected}, got {actual}')
+        if 186 <= frame <= 365:
             for kind, name in [(0, 'BusterLemon'), (3, 'X1FullCharge')]:
                 slots = [slot for slot in range(base + 0x1228, base + 0x1428, 64)
                          if scene[slot] and scene[slot + 10] == kind]
@@ -131,13 +141,6 @@ def verify_first_encounters(scene, directory):
                 if 333 <= frame <= 342:
                     require(shot['vx'] == int.from_bytes(source[26:28], 'little', signed=True) / 256 and
                             shot['vy'] == 0, f'Full charge velocity at {frame}')
-        if 350 <= frame <= 401:
-            bomb = [a for a in live if a['type'] == 'BombBeen']
-            source = scene[base+0xEA8:base+0xEE8]
-            allocated = bool(source[0] and source[10] == 0x19)
-            require(len(bomb) == int(allocated), f'Bomb Been allocation at {frame}')
-            if allocated:
-                require(bomb[0]['Alive'] == bool(source[1]), f'Bomb Been activation at {frame}')
 
 
 def verify_gameplay(rows, report, lifetimes):
@@ -147,16 +150,15 @@ def verify_gameplay(rows, report, lifetimes):
     require(report['muted'] and report['configuration']['playerProfile'] == 'x1-strict',
             'Expected muted strict X1 gameplay')
     # Exact multiset equality through the first known discrepancy per event.
-    for event, last in [('spawn', 631), ('active', 292), ('despawn', 401)]:
+    for event, last in [('spawn', 681), ('active', 292), ('despawn', 401)]:
         for side in ('onlyOriginal', 'onlyXSharp'):
             for item in lifetimes['events'][event][side]:
                 require(item[-1] > last, f'{event} {side} regression: {item}')
     for event in ('spawn', 'active', 'despawn'):
         for side in ('onlyOriginal', 'onlyXSharp'):
             for item in lifetimes['events'][event][side]:
-                if item[0] in ('RayBit', 'AxeMax', 'BombBeen'):
-                    require(event == 'despawn' and item[0] == 'BombBeen' and item[1] in (1010, 1205),
-                            f'Enemy {event} {side} regression: {item}')
+                require(item[0] not in ('RayBit', 'AxeMax', 'BombBeen', 'BombBeenBomb'),
+                        f'Enemy {event} {side} regression: {item}')
 
 
 def main():

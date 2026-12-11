@@ -83,6 +83,32 @@ public partial class CommonEnemyIntegrationTests
         Assert.Equal((ushort)33623, engine.RNG.Value);
         Assert.Empty(engine.Entities.OfType<XSharp.Engine.Entities.Items.Item>());
     }
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void ColumnEventsRecycleRetiredSubpixelsOnlyWithNativeSlots(bool useSlots)
+    {
+        PrepareEventSpawning();
+        PrepareNativeRayBit();
+        engine.UseOriginalObjectSlots = useSlots;
+        engine.Camera.SetOrigin(128, 128, false);
+        var first = engine.AddRayBit(0, (347, 100)).Target;
+        var next = engine.AddRayBit(0, (411, 110)).Target;
+        var spawner = Assert.Single(engine.Entities.OfType<XSharp.Engine.Entities.CameraEventSpawner>());
+        spawner.OnCameraUpdated();
+        engine.Camera.SetOrigin(192, 128, false);
+        spawner.OnCameraUpdated();
+        Assert.True(first.Spawning);
+        Assert.False(next.Spawning);
+        first.Origin = (311.5, 80.75);
+        first.Kill();
+        engine.Camera.SetOrigin(256, 128, false);
+        spawner.OnCameraUpdated();
+        Assert.True(next.Spawning);
+        FinishSpawn(next);
+        Assert.Equal(new XSharp.Math.Fixed.Geometry.Vector(useSlots ? 411.5 : 411, useSlots ? 110.75 : 110), next.Origin);
+    }
+
     [Fact]
     public void RayBitPlacementUsesTheNativeEnteringColumnBeforeItsBoundsReachTheViewport()
     {

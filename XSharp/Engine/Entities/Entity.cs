@@ -293,6 +293,7 @@ public abstract partial class Entity : IIndexedNamedFactoryItem
         }
     }
     internal Vector ProximitySpawnOrigin => initParams.TryGetValue("Origin", out var value) ? (Vector) value : Origin;
+    internal bool UseX1CameraEventSlot => SpawnOnCameraColumn && Engine.UseOriginalObjectSlots && Engine.CurrentGame == Content.OriginalGame.X1;
     public virtual bool CanSpawnFromProximity()
     {
         var direction = Engine.Camera.GetDirection(this);
@@ -498,12 +499,16 @@ public abstract partial class Entity : IIndexedNamedFactoryItem
     /// <summary>Persist configuration for both snapshot continuation and proximity respawn without adding positional snapshot fields.</summary>
     protected void SetConfigurationValue<T>(string name, T value) => initParams[name] = value;
 
-    protected internal void ResetFromInitParams()
+    protected internal void ResetFromInitParams() => ApplyInitParams(preserveOrigin: false);
+
+    private void ApplyInitParams(bool preserveOrigin)
     {
         var type = GetType();
         foreach (var kv in initParams)
         {
             string name = kv.Key;
+            if (preserveOrigin && name == nameof(Origin))
+                continue;
             object value = kv.Value;
 
             var properties = type.GetProperties(BindingFlags.Instance | BindingFlags.Public).Where(prop => prop.Name == name);
@@ -1144,7 +1149,9 @@ public abstract partial class Entity : IIndexedNamedFactoryItem
         Alive = true;
         Dead = false;
 
-        ResetFromInitParams();
+        // The camera event has already set the placement and any reused
+        // subpixels. The map origin remains unchanged for the next spawn.
+        ApplyInitParams(preserveOrigin: UseX1CameraEventSlot);
 
         UpdatePartition(true);
     }

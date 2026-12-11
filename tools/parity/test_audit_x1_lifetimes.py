@@ -31,6 +31,10 @@ class LifecycleTests(unittest.TestCase):
             verify_axemax_clocks(scene, temp, regeneration_last=364, health_last=364)
             verify_normal_buster_flight(scene, temp)
             verify_first_encounters(scene, temp)
+            lifetimes['events']['despawn']['onlyXSharp'].append(['BombBeenBomb', 824])
+            with self.assertRaisesRegex(ValueError, 'Enemy despawn'):
+                verify_gameplay(rows, report, lifetimes)
+            lifetimes['events']['despawn']['onlyXSharp'].pop()
             lifetimes['events']['spawn']['onlyOriginal'].append(['RayBit', 1176, 1193, 750])
             with self.assertRaisesRegex(ValueError, 'Enemy spawn'):
                 verify_gameplay(rows, report, lifetimes)

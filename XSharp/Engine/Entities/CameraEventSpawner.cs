@@ -8,6 +8,7 @@ namespace XSharp.Engine.Entities;
 public sealed class CameraEventSpawner : Entity, ICameraUpdateObserver
 {
     private CameraEventScanner scanner = new();
+
     protected override Box GetHitbox()
     {
         return Box.EMPTY_BOX;
@@ -34,6 +35,15 @@ public sealed class CameraEventSpawner : Entity, ICameraUpdateObserver
             entity.Origin = position;
             if (!entity.CanSpawnFromProximity())
                 continue;
+            // X1's camera events overwrite the integer coordinates of the
+            // first free enemy slot, leaving both subpixels from its owner.
+            if (entity.UseX1CameraEventSlot)
+            {
+                var enemies = SnesObjectPoolController.GetOrCreate(Engine, 0x0E68, 64, 15);
+                if (!enemies.TryReserveUntilDeath(entity, out var slot))
+                    continue;
+                entity.Origin = slot.ApplyFractions(position);
+            }
             entity.Spawn();
         }
     }
