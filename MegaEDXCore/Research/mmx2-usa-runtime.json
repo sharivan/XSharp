@@ -12,7 +12,10 @@
     "docs/physics-stag-calibration.md",
     "docs/physics-camera-bound-transitions.md",
     "docs/enemies/native/sea-canthller-source.json",
-    "docs/enemies/native/pararoid-s38-source.json"
+    "docs/enemies/native/pararoid-s38-source.json",
+    "docs/levels/native-level-animation.md",
+    "docs/parity/native-level-animation/gator-source.json",
+    "tools/parity/capture_level_presentation.py"
   ],
   "symbols": [
     {
@@ -462,6 +465,118 @@
       "bytes": 0,
       "encoding": "65816-entry",
       "description": "First slide controller update calls C669 before testing Jump. Stag 2985 initializes VX 0100/VY FE00 before the wall-kick request, retaining them through 2989."
+    },
+    {
+      "name": "Background.PositionX",
+      "address": "7E:1E9D",
+      "kind": "Ram",
+      "bytes": 2,
+      "encoding": "u16le-visible-13bit",
+      "description": "Gator background X, written by03:EA92 after one-pixel integration and1FFF mask; separate from foreground camera X."
+    },
+    {
+      "name": "Background.PositionY",
+      "address": "7E:1EA0",
+      "kind": "Ram",
+      "bytes": 2,
+      "encoding": "u16le",
+      "description": "Gator background Y is the prior camera Y shifted right once; actor runs before camera following."
+    },
+    {
+      "name": "Graphics.QueuedWorkCounter",
+      "address": "7E:1F38",
+      "kind": "Ram",
+      "bytes": 1,
+      "encoding": "u8-native-work-counter",
+      "description": "Gator small33 palette actor stalls while nonzero. Captured239/242 demonstrate a stall with the joypad lag flag clear; not itself a lag-frame oracle."
+    },
+    {
+      "name": "Palette.FreezeGate",
+      "address": "7E:1F2C",
+      "kind": "Ram",
+      "bytes": 1,
+      "encoding": "u8-nonzero-inhibits-step",
+      "description": "08:C92B returns without decrementing a palette program when this gate is nonzero. Broader cutscene semantics are not fully mapped."
+    },
+    {
+      "name": "Palette.Actor",
+      "address": "01:F1BB",
+      "kind": "Code",
+      "bytes": 0,
+      "encoding": "65816-entry",
+      "description": "Small33 palette controller: duplicate-program check, player XY activation rectangles at06:EE5B, initialization and gated stepping."
+    },
+    {
+      "name": "Palette.Initialize",
+      "address": "08:C956",
+      "kind": "Code",
+      "bytes": 0,
+      "encoding": "65816-entry",
+      "description": "Program directory05:8000; destination-byte/color-count header, duration/source-word frames; copies bank05 BGR555 words into0300+destination."
+    },
+    {
+      "name": "Palette.Advance",
+      "address": "08:C92B",
+      "kind": "Code",
+      "bytes": 0,
+      "encoding": "65816-entry",
+      "description": "Decrements duration, advances a three-byte record and follows a zero-duration signed-relative loop. Honors1F2C."
+    },
+    {
+      "name": "Stage.GatorPresentation",
+      "address": "03:EA4B",
+      "kind": "Code",
+      "bytes": 0,
+      "encoding": "65816-entry",
+      "description": "Native type2/id12 creates regular actor16: background +1px, Y=prior cameraY/2; below playerX0F00, every64 logic updates requests a32..63-update horizontal tremor using RNG."
+    },
+    {
+      "name": "Camera.RequestHorizontalShake",
+      "address": "08:DF90",
+      "kind": "Code",
+      "bytes": 0,
+      "encoding": "65816-entry",
+      "description": "A=duration, X=amplitude, Y=period; initializes1E89/1E92/1E8E/1E90/1E94 and horizontal bit1E88."
+    },
+    {
+      "name": "Camera.AdvanceHorizontalShake",
+      "address": "00:E104",
+      "kind": "Code",
+      "bytes": 0,
+      "encoding": "65816-entry",
+      "description": "Decrement duration, toggle phase at the period, add amplitude only in the nonnegative phase; no random draw in the camera clock."
+    },
+    {
+      "name": "Camera.ShakeFlags",
+      "address": "7E:1E88",
+      "kind": "Ram",
+      "bytes": 1,
+      "encoding": "u8-bits",
+      "description": "Bit0 horizontal, bit1 vertical shake. Presentation fields must not be confused with requested camera bounds."
+    },
+    {
+      "name": "Camera.HorizontalShakeRemaining",
+      "address": "7E:1E89",
+      "kind": "Ram",
+      "bytes": 1,
+      "encoding": "u8-countdown",
+      "description": "Horizontal duration consumed by00:E104, including the first decrement in the request update."
+    },
+    {
+      "name": "Camera.HorizontalShakeAmplitude",
+      "address": "7E:1E92",
+      "kind": "Ram",
+      "bytes": 1,
+      "encoding": "u8-pixels",
+      "description": "Horizontal offset added in the active phase; Gator supplies2."
+    },
+    {
+      "name": "Camera.HorizontalShakePhase",
+      "address": "7E:1E94",
+      "kind": "Ram",
+      "bytes": 1,
+      "encoding": "u8-sign-phase",
+      "description": "Horizontal phase toggles bit80; negative suppresses the offset, nonnegative adds amplitude while active."
     }
   ],
   "source_project": "XSharp"

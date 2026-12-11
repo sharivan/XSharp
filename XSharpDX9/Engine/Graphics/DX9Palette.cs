@@ -133,4 +133,24 @@ public class DX9Palette : Palette
             dxPallete.UnlockRectangle(0);
         }
     }
+
+    public override void SetColors(int first, ReadOnlySpan<Color> colors)
+    {
+        if (first < 0 || first > Capacity - colors.Length) throw new ArgumentOutOfRangeException(nameof(first));
+        // A partial palette update must preserve the other banks. Discard is
+        // appropriate only when replacing the entire texture.
+        DataRectangle rectangle = Texture.LockRectangle(0, D3D9LockFlags.None);
+        try
+        {
+            using var stream = new DX9DataStream(rectangle.DataPointer, Width * Height * sizeof(int), true, true);
+            for (int i = 0; i < colors.Length; i++)
+            {
+                int index = first + i;
+                stream.Position = index / Width * rectangle.Pitch + index % Width * sizeof(int);
+                stream.Write(colors[i].ToBgra());
+            }
+            Count = System.Math.Max(Count, first + colors.Length);
+        }
+        finally { Texture.UnlockRectangle(0); }
+    }
 }

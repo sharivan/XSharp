@@ -58,6 +58,21 @@ def validate_identity(entries, game, stage):
         raise ValueError("Extracted package identity mismatch")
     # Reviewed actors expose semantic properties; raw records remain in events/native.json.
     entities = json.loads(entries["entities/entities.json"])
+    if "events/native.json" in entries:
+        native = json.loads(entries["events/native.json"])
+        expected = sorted((e["x"], e["y"], f'animations/palette-{e["subtype"]:02X}.json')
+                          for e in native if e["type"] == 1 and e["id"] == 0x33)
+        actual = sorted((int(float(e["Properties"]["origin"]["x"])), int(float(e["Properties"]["origin"]["y"])), e["Properties"]["Program"])
+                        for e in entities if e["ClassName"] == "env_palette_animation")
+        if expected != actual:
+            raise ValueError("Palette animation placements disagree with native small33 events")
+        for _, _, program in expected:
+            if program not in entries:
+                raise ValueError("Missing extracted palette animation program: " + program)
+        if game == "X2" and stage == 8 and any(e["type"] == 2 and e["id"] == 0x12 for e in native):
+            for name in ("env_background_scroll", "env_shake"):
+                if sum(e["ClassName"] == name for e in entities) != 1:
+                    raise ValueError("Gator stage is missing its unique presentation controller: " + name)
     for entity in entities:
         if entity["ClassName"] in ("enemy_gunvolt", "enemy_aclanda", "func_capsule_x1", "func_capsule_x3") or (
                 entity["ClassName"] == "func_capsule" and "Game" in entity["Properties"]):

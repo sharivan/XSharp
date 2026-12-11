@@ -9,11 +9,12 @@ using XSharp.Math.Fixed.Geometry;
 
 namespace XSharp.Exporter;
 
-public class LevelWriter
+public partial class LevelWriter
 {
     private MMXCoreLoader loader;
     private string sourceRom;
     private object metadata;
+    private readonly Dictionary<string, XSharp.Engine.Levels.PaletteAnimationData> palettePrograms = [];
     private readonly Dictionary<string, TileProperties> uniqueTiles = [];
     private readonly List<object> checkpoints = [];
     private readonly List<object> originalEvents = [];
@@ -248,6 +249,7 @@ public class LevelWriter
         uniqueTiles.Clear();
         checkpoints.Clear();
         originalEvents.Clear();
+        palettePrograms.Clear();
         objects.Clear();
         backgrounds.Clear();
         paletteIds.Clear();
@@ -289,6 +291,7 @@ public class LevelWriter
             sourceSha1 = Convert.ToHexString(System.Security.Cryptography.SHA1.HashData(romBytes.AsSpan(header)))
         };
         loader.LoadEventsToEngine();
+        LoadPaletteAnimations(romBytes);
         loader.LoadToWorld(false);
 
         loader.LoadBackground();
@@ -457,6 +460,7 @@ public class LevelWriter
         SaveScenes(archive);
         SaveLayouts(archive);
         SaveEntities(archive);
+        foreach (var program in palettePrograms) WriteJson(archive, program.Key, program.Value);
         WriteJson(archive, "level.json", metadata);
         WriteJson(archive, "checkpoints/checkpoints.json", checkpoints);
         WriteJson(archive, "events/native.json", originalEvents);

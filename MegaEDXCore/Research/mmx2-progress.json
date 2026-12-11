@@ -1,8 +1,8 @@
 {
   "schema": "mmx2-research-progress-v1",
-  "updated": "2026-11-08",
+  "updated": "2026-12-11",
   "rom_sha256": "F3246755F608A1E1DC9C848B61DA3B824C7853B29B3BE40DF6FC7F2793A887ED",
-  "catalog_sha256": "D392727567798341C2369A3BADFCBB39B65DF363AD759BBBAE26AB125CAD4FAD",
+  "catalog_sha256": "9FF08F2E91B78BEACFCDE33F0E32F08E2F2A2945AD0B0726D6F7CB96F08B1C43",
   "research_register": "docs/x2-runtime-research.md",
   "source_engine_base_commit": "7c9d49f",
   "source_note": "Partial camera-request correction dc363e8 on base 7c9d49f. Four fresh complete Gap/Stag runs retain 100% motion/camera equality under explicit native cadence; remaining autonomous differences begin at Gap 2185 / Stag 216. The compiled source is pinned by portable archives. Earlier calibration milestones and pre-fix verification retain their historical provenance.",
@@ -527,5 +527,29 @@
       },
       "source_engine_base_commit": "168f812"
     }
-  ]
+  ],
+  "level_presentation_research": {
+    "date": "2026-12-11",
+    "source_engine_base_commit": "bb4ab207",
+    "source": "docs/parity/native-level-animation/gator-source.json",
+    "native_movie_prefix_inputs": 1200,
+    "palette_sample_frames": [
+      240,
+      400
+    ],
+    "background_speed_pixels_per_update": 1,
+    "background_vertical_scale": 0.5,
+    "shake_period_updates": 64,
+    "shake_duration_range": [
+      32,
+      63
+    ],
+    "shake_amplitude_pixels": 2,
+    "whole_scene_parity": false,
+    "limits": [
+      "Gator palette stepping additionally stalls on1F38; the general engine does not emulate the complete native transfer queue.",
+      "Global RNG/task/object-slot timing and whole-movie parity remain incomplete.",
+      "Previous Gap/Stag measurements keep their original provenance and are not superseded by this component study."
+    ]
+  }
 }

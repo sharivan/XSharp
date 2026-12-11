@@ -1,5 +1,13 @@
 # Reusable X2 USA runtime investigation
 
+The2026-12-11 extension adds the source palette interpreter, Gator background
+controller and stepped camera tremor. See [native level animation](levels/native-level-animation.md)
+and the retained Gator source/fixtures. The catalog distinguishes1F38 graphics
+work from lag and exposes this metadata through the existing MegaEDX API and
+the synchronized USA-only HunterBaseStudio profile. Earlier Gap/Stag movie
+statistics retain their original provenance; this component study does not
+replace them with a whole-scene parity claim.
+
 This is the entry point for research shared by XSharp, its internal MegaEDX API
 (used by level import/export), HunterBaseStudio and other hosts. Observations are
 revision-specific facts or explicitly bounded diagnostics, not a claim that the

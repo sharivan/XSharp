@@ -1,4 +1,5 @@
 using XSharp.Engine.Entities;
+using System.Linq;
 using XSharp.Engine.Graphics;
 using XSharp.Graphics;
 using XSharp.Math.Fixed.Geometry;
@@ -40,6 +41,11 @@ public class BackgroundLayout : Layout
         Vector backgroundPos = checkpoint.BackgroundPos;
 
         Vector screenDelta = (checkpoint.Scroll & 0x2) != 0 ? Vector.NULL_VECTOR : (screenLT + checkpoint.CameraPos).Scale(0.5f) - backgroundPos;
+        var scroll = Engine.Entities.OfType<IBackgroundScrollSource>().FirstOrDefault(s =>
+            s is Entity { Alive: true, MarkedToRemove: false } && s.ControlsBackground);
+        if (scroll != null) screenDelta = screenLT - scroll.BackgroundCameraPosition;
+        bool repeat = scroll?.RepeatHorizontally ?? (checkpoint.Scroll & 0x10) != 0;
+        screenDelta += Engine.BackgroundShakeCorrection;
 
         Cell start = GetSceneCellFromPos(screenLT - screenDelta);
         Cell end = GetSceneCellFromPos(screenRB - screenDelta);
@@ -49,10 +55,10 @@ public class BackgroundLayout : Layout
             if (col < 0)
                 continue;
 
-            if ((checkpoint.Scroll & 0x10) == 0 && col >= grid.SceneColCount)
+            if (!repeat && col >= grid.SceneColCount)
                 continue;
 
-            int bkgCol = (checkpoint.Scroll & 0x10) != 0 ? col % System.Math.Min(2, grid.SceneColCount) : col;
+            int bkgCol = repeat ? col % System.Math.Min(2, grid.SceneColCount) : col;
 
             for (int row = start.Row; row <= end.Row + 1; row++)
             {

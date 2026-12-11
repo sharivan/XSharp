@@ -1,0 +1,167 @@
+using System.IO.Compression;
+using System.Text.Json;
+using XSharp.Engine.Levels;
+using XSharp.Exporter;
+using Xunit;
+
+namespace XSharp.Tests;
+
+public sealed class NativeLevelAnimationTests
+{
+    private static readonly string[] RomNames = ["ShittyDash.mmx", "BestGame.mmx", "ZeroIsJegue.mmx"];
+    private static string RomPath(int game) => Environment.GetEnvironmentVariable("XSHARP_TEST_ROM_X" + (game + 1)) ??
+        Path.Combine(Root, "XSharp/Assets/ROMs", RomNames[game]);
+    private sealed class SupportedRomFactAttribute : FactAttribute
+    {
+        public SupportedRomFactAttribute(params int[] games)
+        {
+            if (games.Any(game => !File.Exists(RomPath(game)))) Skip = "Provide the supported source ROMs; the regression runner discovers local sources.";
+        }
+    }
+    private sealed class SupportedRomTheoryAttribute : TheoryAttribute
+    {
+        public SupportedRomTheoryAttribute()
+        {
+            if (Enumerable.Range(0, 3).Any(game => !File.Exists(RomPath(game)))) Skip = "Provide the supported source ROMs; offline clock/fixture checks still run.";
+        }
+    }
+    private static string Root
+    {
+        get
+        {
+            var directory = new DirectoryInfo(AppContext.BaseDirectory);
+            while (directory != null && !File.Exists(Path.Combine(directory.FullName, "ROMExporter/LevelWriter.cs"))) directory = directory.Parent;
+            return directory?.FullName ?? throw new DirectoryNotFoundException("Source checkout required by native extraction regressions.");
+        }
+    }
+
+    [SupportedRomFact(1)]
+    public void GatorExportContainsNativePaletteScrollAndShakeControllers()
+    {
+        var writer = new LevelWriter();
+        writer.Load(RomPath(1), 8);
+        using var stream = new MemoryStream(); writer.Save(stream, false); stream.Position = 0;
+        using var zip = new ZipArchive(stream);
+        using var json = JsonDocument.Parse(zip.GetEntry("entities/entities.json")!.Open());
+        var classes = json.RootElement.EnumerateArray().Select(e => e.GetProperty("ClassName").GetString()).ToArray();
+        Assert.Contains("env_palette_animation", classes);
+        Assert.Contains("env_background_scroll", classes);
+        Assert.Contains("env_shake", classes);
+        var scroll = json.RootElement.EnumerateArray().Single(e => e.GetProperty("ClassName").GetString() == "env_background_scroll").GetProperty("Properties");
+        Assert.Equal("0.5", scroll.GetProperty("CameraScale").GetProperty("y").GetString());
+        Assert.True(scroll.GetProperty("SampleBeforeCameraUpdate").GetBoolean());
+    }
+
+    [SupportedRomTheory]
+    [InlineData(0, 2)]
+    [InlineData(1, 34)]
+    [InlineData(2, 0)]
+    public void NativeProgramsHaveBoundedDurationsColorsAndLoops(int game, int program)
+    {
+        var data = NativePalettePrograms.Read(File.ReadAllBytes(RomPath(game)), game, program);
+        data.Validate();
+        Assert.All(data.Frames, frame => Assert.All(frame.Colors, color => Assert.InRange(color, (ushort)0, (ushort)32767)));
+    }
+
+    [Fact]
+    public void PaletteClockPreservesVariableDurationsGatedProgressAndIntro()
+    {
+        var data = new PaletteAnimationData { LoopFrame = 1, Frames = [new() { Duration = 2, Colors = [1] }, new() { Duration = 3, Colors = [2] }, new() { Duration = 1, Colors = [3] }] };
+        var clock = new PaletteSequenceControl();
+        Assert.True(clock.Advance(data, true)); Assert.Equal(0, clock.Frame);
+        for (int i = 0; i < 10; i++) Assert.False(clock.Advance(data, false));
+        Assert.Equal(2, clock.Remaining);
+        Assert.False(clock.Advance(data, true)); Assert.True(clock.Advance(data, true)); Assert.Equal(1, clock.Frame);
+        Assert.False(clock.Advance(data, true)); Assert.False(clock.Advance(data, true));
+        Assert.True(clock.Advance(data, true)); Assert.Equal(2, clock.Frame);
+        Assert.True(clock.Advance(data, true)); Assert.Equal(1, clock.Frame);
+    }
+
+    [Theory]
+    [InlineData(0)] [InlineData(1)] [InlineData(2)]
+    public void DecoderPreservesNativeHeaderBanksAndAnIntroBeforeTheRelativeLoop(int game)
+    {
+        var rom = new byte[0x70000];
+        void Put(int address, ushort value) => System.Buffers.Binary.BinaryPrimitives.WriteUInt16LittleEndian(
+            rom.AsSpan((address >> 16 & 127) * 32768 + (address & 32767), 2), value);
+        Put(game == 0 ? 0x858022 : 0x058000, 0x8100);
+        int header = 0x28000 + 0x100;
+        rom[header] = game == 0 ? (byte)16 : (byte)32;
+        if (game != 0) rom[header + 1] = 2;
+        int first = game == 0 ? 0x858101 : 0x058102;
+        Put(first, 2); Put(first + 1, 0x9000);
+        Put(first + 3, 3); Put(first + 4, 0x9040);
+        Put(first + 6, 0); Put(first + 7, unchecked((ushort)-4));
+        int colors = game == 2 ? 0x0C9000 : 0x059000;
+        for (int i = 0; i < 16; i++) { Put(colors + i * 2, (ushort)(0x1234 + i)); Put(colors + 0x40 + i * 2, (ushort)(0x2345 + i)); }
+        if (game == 2) Put(0x059000, 0x7777);
+        var data = NativePalettePrograms.Read(rom, game, 0);
+        Assert.Equal(16, data.FirstColor); Assert.Equal(1, data.LoopFrame);
+        Assert.Equal(new[] { 2, 3 }, data.Frames.Select(frame => frame.Duration));
+        Assert.Equal(game == 0 ? 16 : 2, data.Frames[0].Colors.Length);
+        Assert.Equal((ushort)0x1234, data.Frames[0].Colors[0]); Assert.Equal((ushort)0x2345, data.Frames[1].Colors[0]);
+    }
+
+    [SupportedRomFact(0, 1, 2)]
+    public void EveryPlacedTrilogyPaletteProgramDecodesWithoutADevice()
+    {
+        int count = 0;
+        for (int game = 0; game < 3; game++)
+        {
+            var rom = File.ReadAllBytes(RomPath(game));
+            foreach (var file in Directory.GetFiles(Path.Combine(Root, "XSharp.LevelSandbox/Assets/Levels", "X" + (game + 1)), "*.xlevel"))
+            {
+                using var zip = ZipFile.OpenRead(file);
+                using var doc = JsonDocument.Parse(zip.GetEntry("events/native.json")!.Open());
+                foreach (var item in doc.RootElement.EnumerateArray())
+                    if (item.GetProperty("type").GetInt32() == 1 && item.GetProperty("id").GetInt32() == 0x33)
+                    {
+                        int program = item.GetProperty("subtype").GetInt32();
+                        var data = NativePalettePrograms.Read(rom, game, program); data.Validate();
+                        Assert.InRange(data.FirstColor + data.Frames[0].Colors.Length, 1, 128);
+                        count++;
+                    }
+            }
+        }
+        Assert.Equal(340, count);
+    }
+
+    [Fact]
+    public void PaletteClockMatchesConsecutiveNativeGatorUpdatesIncludingLag()
+    {
+        var data = JsonSerializer.Deserialize<PaletteAnimationData>(File.ReadAllText(Path.Combine(Root, "docs/parity/native-level-animation/gator-program.json")))!;
+        var clock = new PaletteSequenceControl(); bool first = true;
+        foreach (var line in File.ReadLines(Path.Combine(Root, "docs/parity/native-level-animation/gator-palette.csv")).Skip(1))
+        {
+            var row = line.Split(','); int frame = int.Parse(row[4]), remaining = int.Parse(row[3]);
+            if (first) { clock.Restore(data, frame, remaining); first = false; }
+            else clock.Advance(data, row[1] == "0" && row[7] == "0");
+            Assert.Equal(frame, clock.Frame); Assert.Equal(remaining, clock.Remaining);
+            var words = Convert.FromHexString(row[5]);
+            for (int i = 0; i < data.Frames[frame].Colors.Length; i++)
+                Assert.Equal(data.Frames[frame].Colors[i], System.Buffers.Binary.BinaryPrimitives.ReadUInt16LittleEndian(words.AsSpan(i * 2)));
+        }
+    }
+
+    [Fact]
+    public void NativeGatorScrollAndSteppedShakeMatchRetainedStageTrace()
+    {
+        var clock = new SteppedShakeControl(); int previousX = -1, previousY = -1, requests = 0;
+        foreach (var line in File.ReadLines(Path.Combine(Root, "docs/parity/native-level-animation/gator-presentation.csv")).Skip(1))
+        {
+            var r = line.Split(',').Select(int.Parse).ToArray();
+            if (r[9] != 0)
+            {
+                Assert.Equal(0, r[1] & 63); Assert.True(r[2] < 3840);
+                Assert.InRange(r[9], 32, 63); clock.Begin((byte)r[9], 2, 1); requests++;
+            }
+            if (r[10] == 0 && previousX >= 0) clock.Advance();
+            Assert.Equal(r[6], clock.Remaining);
+            Assert.Equal(r[6] != 0 && r[8] < 128 ? 2 : 0, clock.Offset);
+            if (previousY >= 0 && r[10] == 0) Assert.Equal(previousY / 2, r[5]);
+            if (previousX >= 0) Assert.Equal((previousX + (r[10] == 0 ? 1 : 0)) & 8191, r[4]);
+            previousX = r[4]; previousY = r[3];
+        }
+        Assert.Equal(16, requests);
+    }
+}

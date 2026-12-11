@@ -1,0 +1,148 @@
+# Active goal and parallel-request status, 2026-12-11
+
+Baseline inspected: local master `bb4ab207`. This is a status audit, not a claim
+that every historical request has complete original-game parity. Implemented
+means working infrastructure or a functional controller with the stated tests;
+partial means the full requested scope still has missing behavior or evidence.
+The user's latest priority is regenerable original-level tile/palette animation.
+
+## Baseline evidence
+
+- The complete baseline gate passed: 7,977 managed cases across nine projects,
+  231 Python cases, no failures or skips. Source:
+  [Missile validation](../enemies/native/missile-controller-validation.json).
+- Editor self-test passed 198 catalog entries and its existing workflows.
+- Debug/Release x64 Sandbox, Release Demo and Debug editor built without warnings/errors.
+- Bounded Iceless replay retains Y/VX/VY/HP/RNG for 418 inputs and X through318.
+  Camera and later X are explicitly outside that established contract.
+- Historical coverage inventory: 90 named receipts, 509 managed test files;
+  33 receipts partially mapped to inspected assertions, 54 pending review,
+  three stale reviews. Green tests do not establish coverage of every old claim.
+- `master`, `feature/new-enemies`, `feature/physics` and `feature/player-armors`
+  were synchronized at the baseline. Work remains local; no push is authorized.
+
+## Main goal requirements
+
+| Requirement | Status | Evidence and work still required |
+| --- | --- | --- |
+| Repair failing tests and synchronize player-armors/master | Implemented at baseline | Complete gate above and matching branch heads; future changes still require regression checks. |
+| Compact native audio, aliases and single musical loops | Implemented with documented precision limits | AudioExtractor sequence analysis, shared clips, FLAC/WAV/MP3, loop manifests and ignored regenerable assets. Musical grid boundaries do not certify identical DSP/echo state. See `native-audio-loops.md` and audio tests. |
+| Penguin Demo contains only required source-game audio/assets | Implemented | XSharpDemo project restricts native audio to X1 and declared music; optional X2/X3 packages belong to Sandbox. Packaging checks cover the dependency boundary. |
+| Source-inspired inputs/outputs | Partial | Entity inputs/outputs, context, delayed dispatch, special targets, logic entities and tolerant error isolation exist. Full equivalence with every Source entity/rule is not established. |
+| Common and X1/X2/X3/custom player/buster/audio profiles | Implemented foundation; native precision partial | Shared base profiles, per-game data/assets, startup/convar selection and save state are present. Per-action graphics, damage and source timing retain individual limits. |
+| Mixed armor parts and X3 normal/enhanced equipment | Implemented; exact presentation/behavior partial | Mixed loadouts, boots/arms/body/head actions, chips and source controllers exist. Every pose/equipment combination has not been certified against original PPU output. |
+| Strict X1 dash unlocked by boots | Implemented/configurable | Strict player profile and host launch presets; changing a Sandbox level preserves explicit profiles. |
+| X3 ordinary buster | Implemented | NativeX3Buster, native damage/art/trail sources and regressions; no blanket certification of all targets/poses. |
+| Neon and Saber Neon nuances/options | Implemented with bounded comparisons | Per-game/direction convars, press/release/pre-dash handling and source traces; complete all-context parity remains broader work. |
+| Armor ownership through startup/console | Implemented | Armor convars/environment bridge and Sandbox support. |
+| Proximity spawn/respawn, sides and one-shot events | Partial | Native event-activation source, semantic placement mappings and existing entity properties are reused. Exact behavior of every unreviewed actor is not certified. |
+| All native triggers that execute additional actions | Pending comprehensive census/integration | Dynamic-property and known special emitters are handled; a complete three-game action inventory with generated no-op outputs and filled scripts is not present. |
+| Original animated map tiles and palettes | Partial; implemented source palette mechanism in this round |340 placements/171 unique palette programs across36 stages, prepared env_palette_animation, native durations/loops and binary/editable regeneration. Separate direct-VRAM effects, campaign variants and precision freeze/transfer gates remain open. |
+| Environment variables linked to convars | Implemented | Shared XSHARP_CVAR bridge plus declared host/equipment/weapon startup options; archived preferences and launch overrides have separate policies. |
+| Regenerable binary and editable maps | Implemented pipeline; content coverage partial | `tools/levels/regenerate_levels.py`, per-level hooks, project compilation, freshness/ownership manifests and ROMExporter. Missing native behaviors still need to be added to that pipeline. |
+| Native subid translated into meaningful entity properties | Partial | Reviewed factories/capsules/emitters expose named behavior. Unreviewed extracted records still retain compatibility metadata; every native byte has not been semantically decoded. |
+| All special weapons of the trilogy | Partial | Functional ordinary/charged Spin Wheel, Strike Chain, Speed Burner, Crystal Hunter and Tornado Fang. Remaining weapon gameplay cannot be inferred from menu/inventory entries. |
+| All common enemies/objects adapted from original code | Partial | Original104-entry conversion ledger:26 source-derived actors (25 manual adaptations,1 generated),0 complete native certifications. Separate idle inventory:51 remaining types/variants. Scope/counts differ. Vehicles, elevators, helper effects and legacy actors retain their own gaps. |
+| All remaining bosses | Pending substantial implementation | X1 has functional Penguin/Bosspider/Jedi Sigma content plus many stubs; optional X2/X3 boss modules register no bosses. Class names alone are not implementations. |
+| Physics calibrated against original movies | Partial | Reviewed strict-profile clips and regressions exist. Gap Jumps, Stag Final Climb, Gator Capsule, Iceless and full-scene/RNG/camera parity are not all complete. |
+| Prefer retained ROM/source research; document reusable discoveries | Implemented workflow, incomplete research | Revision-pinned source/data/extraction tools and receipts are retained. New work uses static evidence first; no new BizHawk session was needed for the last controller milestones. |
+
+## Parallel requests
+
+| Request/group | Status | Evidence or remaining boundary |
+| --- | --- | --- |
+| Ride Armor and Armor Soldier boarding, combat, sound and presentation | Functional implementation; original replay polish pending | Optional X1 object/enemy controllers and source receipts. Full user movie/PPU certification is not complete. Vile's separate armor fight remains a boss task. |
+| Native enemy/object action sounds, naming and matching manifests | Partial | Reviewed actions use named native clips and regeneration catalog. All remaining actors/actions have not been reviewed. |
+| Audio format/manifest playback, loop endpoints, precache and cancellation regressions | Implemented with bounded tests | Native audio regression suites; corrected capsule themes and prepared asset enforcement. Every track's subjective/experimental loop is not certified. |
+| Buster charge color/volume/fade options | Implemented | Per-profile charge stages and persistent sound options; default volume reduced and longer fade retained. |
+| Weapon muzzle positions, palettes, icons, cycling and charge-preserving selection | Implemented for current weapon controllers; further weapons pending | Gameplay regression/source receipts. New weapons require their own admission, pose, damage and palette review. |
+| Crystal Hunter freeze/resistance/captured appearance | Functional implementation; exact native/glitch work partial | Native normal/charged controllers and source regression. CSG option remains future work; no claim of full glitch compatibility. |
+| func_breakable and weapon/armor interactions | Implemented generic entity; native map coverage partial | Configurable accepted attacks, rejection behavior and X2 regeneration hook. Complete X1/X2/X3 breakable census and missing weapons remain work. |
+| Hadouken, Shoryuken and Z-Saber | Implemented; source-specific precision partial | Actions, ownership/startup controls, direction/damage/recovery and Neon regressions exist; all target/pose interactions still need their own evidence. |
+| Generic extracted actors remain idle until their native review | Implemented policy | Runtime inventory and lifecycle tests;51 types/variants currently held idle. |
+| Document discoveries and synchronize reusable research | Partial | XSharp source receipts/tool APIs are maintained. HunterBaseStudio runtime integration is not established by those mirrors; revalidate its checkout before claiming synchronization. MegaEDXCore remains the exporter dependency. |
+| ROM-independent runtime levels, embedded Lua and removal of PenguinLevel | Implemented | Packaged level loader, scripts/dialogues/assets, Penguin Lua example and runtime/editable export. |
+| GameManager collection/equipment/session state | Implemented foundation | SessionContext/campaign/demo managers track ownership, sub-tanks and persistent items. A complete finished campaign or multiplayer authority model is not implemented. |
+| Capsules, celebration, music and conditional visibility | X1/X3 implemented; X2 partial | One configurable func_capsule, dialogue entities and source controllers. X2 device-free components/art exist, complete scene adapter pending. |
+| Localized file/plain-text dialogue entities | Implemented foundation | Configurable dialogue source, language resolution and US-English fallback. Translation content is separate. |
+| Pause menus, entity layouts, responsive presentation and extension page | Implemented; detailed parity partial | Native X1/X2/X3 profiles, stage/layout entities, per-game source timings and wide/portrait fixtures. Zero gameplay remains deliberately disabled. |
+| Pause cancels effects, ducks/restores stage music and buffers held commands | Implemented with bounded source/capture checks | Pause audio/input tests, Gator transition traces and restore-workload fixtures. All original contexts are not certified. |
+| Side-menu cursor/arm-raise confirmation sounds | Implemented | Commit9588baab;7 focused cases and6 complete D3D11/OpenGL profile cases revalidated by the complete baseline gate. |
+| Sub-tank display, charge/use and persistent collected items | Implemented foundation | SubTanks.cs, GameManager ownership and native menu reserve-transfer fixtures. Complete original item/capsule behavior is broader content work. |
+| Gamepad hotplug notices in console and game | Implemented adapter/tests | Shared discovery on DX9/DX11/OpenGL; every physical controller/driver combination is not certified. |
+| Keyboard/pad binds, optional automatic layouts and input settings page | Implemented | Persistent binds/configuration, input settings and shared device provider. |
+| GodMode, convar synchronization, boss-door invincibility and abyss recovery | Implemented with tests | Persistent GodMode and map-supported recovery, camera anchor, NoClip separation and optional snapshot envelope. |
+| Cheat gating for noclip/loadstate, Sandbox/Demo defaults | Implemented | Console policy/startup tests; future campaign/server administrator restrictions remain explicitly deferred. |
+| Persistent console history, history convars and dock state | Implemented | Console preference/configuration code and regressions. |
+| Frame advance and bindable extra shortcuts | Implemented | Pause/Break toggle and advance bindings through the shared input system. |
+| Gator platform arrow and offscreen lifecycle | Corrections implemented; thrusters pending | Source flip mapping and lifecycle use existing properties. Opposite-side native propulsor helpers remain unported. |
+| Moving-solid support/jump, ladders, slopes and left/right wall-stop regressions | Bounded corrections implemented; universal native parity pending | Source clips and automatic physics checks. Each unreviewed moving-object interaction still needs verification. |
+| X1/X3 spawn/checkpoint anomalies | Bounded fixes/source mappings implemented; complete stage certification pending | Checkpoint import/source and strict-profile regressions; not all native cutscenes/spawn paths are ported. |
+| VSync off default, fixed logical clock, DX9/DX11/GL settings/device selection | Implemented, runtime/performance limits retained | SDL configuration/driver fixes, backend tests and no-hidden-catch-up scheduler. All hardware/refresh-rate workloads are not certified. |
+| Fade/brightness renderer slowdown | GPU path correction implemented | Commitea004e26 removes scene readbacks for native brightness/fades; D3D11/OpenGL complete-host tests pass. Sustained FPS on every user's device remains distinct from those assertions. |
+| Release native-SDL build when pwsh is absent | Implemented | Commitdcdc0a28 and source/build tests. Old receipt's coverage review still needs reconciliation. |
+| Editor metadata/checkpoints/camera locks/background previews/connections | Implemented | Production WinForms/Direct2D workflows and self-test; source-native extra trigger actions remain separate. |
+| Editor palettes/tilesets/tilemaps/blocks/scenes/layers | Implemented editing foundation | Resource/layer dialogs, native priority planes and hardware viewports. Runtime animated-resource preview is not yet implemented. |
+| Editor Pan/Move/copy-paste underlay/shortcuts/duplication/bounds resizing | Implemented | Pasted-underlay and configurable-bounds regression receipts;198-entry workflow smoke passes. |
+| Editor recent files/window state/designer/property/output dropdowns | Implemented | WinForms designer compatibility, typed default/bold inspector, flags, editable choices, tolerant diagnostics/output pane. |
+| Editor audio pickers/previews and run-in-Sandbox | Implemented | Music/entity selectors and actual muted Sandbox launch checks; authored project preserved. |
+| Complete automatic protection of all historical manual validation | Pending |54 named receipts still lack assertion review;3 reviews are stale. Existing passing tests must not be reported as total historical coverage. |
+| Full console lag/scheduler/entity-list precision option | Partial foundation | Optional object budgets and native tasks exist; not a complete cycle-accurate SNES scheduler. Accurate player physics remains independent of this optional policy. |
+| env_shake and moving Gator background | Functional source-derived implementation in this round | Configurable stepped shake and independent scroll/parallax entities; Gator parameters come from03:EA4B. Full snapshot continuation passes DX9/D3D11/OpenGL. Global native RNG/task/transfer ordering remains broader work. |
+| Penguin camera/player rendering tremor | Repaired and broad gate passed | Six real D3D11/OpenGL walk/dash/jump regressions first failed, then passed after coherent completed-update presentation; all166 renderer cases and the complete shared gate passed. Native Snes9x reference retained; all original camera boundaries are not certified. |
+| All-game weapon inventory in a scrolling native pause list | Pending | Native menus and implemented weapon subsets exist; full mixed-game scrolling presentation is not complete. |
+| Future shader language, CSG/Phantom Grab and boss/miniboss skips | Deferred requirements | Preserve as future work; request original movies when implementing the relevant glitches. |
+| Sigma Fortress ExecutionEngineException | Deferred at user's request | Await a reproducible Sandbox movie if it recurs; no claim of a verified crash repair. |
+| Mole Borer review started immediately before reprioritization | Pending | Read-only extraction identifies60 HP, dual receiver regions, terrain excavation and staged breakup. No active controller change was made or counted complete. |
+
+## Work performed after this audit began
+
+- Decoded the three small33 palette interpreters, their per-game headers,
+  color banks, activation bounds and relative loops. Source byte spans, ROM/core
+  provenance and reduced consecutive fixtures are retained.
+- Added reusable env_palette_animation, env_background_scroll and env_shake.
+  Gator's background advances one pixel/update, samples the previous camera Y
+  at half scale, and requests the native randomized32..63-update tremor every64
+  logic updates before X3840. Foreground-only shake leaves background/HUD intact.
+- Regenerated and validated all41 runtime maps and their editable counterparts.
+  Source palette placements/resources and Gator controller presence are checked
+  by the repeatable extraction script. Final regeneration validated all41 maps;
+  the final converter/package/editable-file manifests match. The complete shared
+  gate passed.
+- Repaired fractional vector/fixed serialization in the exporter. A0.5 parallax
+  value previously became0. Added a failing-then-passing round-trip regression.
+- Removed unnecessary exclusive/write access when MegaEDX reads the source ROM;
+  shared read-only imports have their own regression.
+- Reproduced Penguin's stale-camera drawing in both SDL backends, retained a
+  fresh Snes9x reference, and repaired early-physics presentation without changing
+  movement or collision constants. The full shared gate checks older contracts.
+
+## Current validated delivery
+
+- Complete shared gate:8,002 managed tests across nine projects and232 Python
+  tests; no failures or skips. Renderer166, core7,343. The bounded Iceless
+  production replay retained its existing contract.
+- Final focused exporter/animation rerun:15 passed after removing an unused
+  test-data argument. Sandbox Debug/Release, Demo Release, editor Debug and
+  LevelSmoke Debug builds passed; editor workflow self-test passed201 entries.
+- Regeneration and final converter/package/editable-file hash verification
+  passed for all41 maps.36 runtime maps contain new palette placements/resources.
+- MegaEDX research is synchronized byte-for-byte to HunterBaseStudio's research
+  branch, local commit `f04b2d1`. Its tests:71 passed,3 optional local-ROM cases
+  not executed,0 failed. Runtime Studio animation integration is separate.
+- Current coverage inventory:92 receipts and513 test files;35 receipts partially
+  mapped,54 pending and3 stale. Historical coverage is still incomplete.
+- Evidence: [palette/Gator validation](../parity/native-level-animation/validation.json)
+  and [Penguin presentation validation](../parity/x1-camera-presentation/validation.json).
+
+## Remaining work and historical boundaries
+
+The main goal remains active. Next are the direct tile-pixel/stage-effect census,
+native world/freeze/transfer-policy integration,
+and the other incomplete rows above. These deliveries do not complete all native
+triggers, enemies, bosses, weapons, animation effects or original-movie parity.
+
+Earlier disk/cache cleanup and arras relocation are outside this XSharp audit;
+their current filesystem result has not been re-audited here. Earlier remote
+pushes/releases also are not re-certified from local commits; the active goal
+explicitly requests local commits/merges without push.

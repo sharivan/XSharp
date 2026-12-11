@@ -322,6 +322,25 @@ internal static class LevelEntityLoader
                 var extensions = properties.GetProperty("extensions").EnumerateArray().Select(JsonLevelLoader.Position).ToArray();
                 result.Add(engine => ApplyMetadata(engine.AddCameraLockTrigger(bounds, extensions), properties, editorTarget, outputIdentity));
             }
+            else if (name == "env_palette_animation")
+            {
+                var schema = genericClasses[name];
+                var values = EntitySchema.ReadProperties(schema, properties);
+                string program = values.TryGetValue(nameof(Entities.Logical.PaletteAnimation.Program), out var programValue) ? programValue as string : null;
+                if (program == null || !package.Entries.TryGetValue(program, out var definition))
+                    throw new InvalidDataException("Missing palette animation program: " + program);
+                var data = JsonSerializer.Deserialize<Levels.PaletteAnimationData>(definition.GetRawText());
+                data.Validate();
+                result.Add(engine =>
+                {
+                    var animation = engine.Entities.Create<Entities.Logical.PaletteAnimation>().Target;
+                    animation.ApplyLevelProperties(values); animation.Prepare(data);
+                    if (editorTarget != null) animation.TargetName = editorTarget;
+                    if (outputIdentity.HasValue) engine.EntityOutputs.RegisterEntity(outputIdentity.Value, animation);
+                    if (animation.SpawnOnNear) animation.Place(animation.Respawnable, animation.SpawnOnlyOnDirection);
+                    else animation.Spawn();
+                });
+            }
             else if (genericClasses.TryGetValue(name, out var schema))
             {
                 var values = EntitySchema.ReadProperties(schema, properties);

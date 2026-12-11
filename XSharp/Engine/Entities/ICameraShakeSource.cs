@@ -7,4 +7,5 @@ namespace XSharp.Engine.Entities;
 public interface ICameraShakeSource
 {
     Vector CameraShakeOffset { get; }
+    bool ShakeBackground => true;
 }

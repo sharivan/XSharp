@@ -1264,12 +1264,12 @@
       "receipt": "docs/enemies/native/sea-attacker-controller-validation.json",
       "receiptSha256": "516935E71BB33472BC23A744D71DA303DB9CF47A8A32CE660546063CB7795E4A",
       "testSource": "tools/levels/test_regenerate_levels.py",
-      "testSourceSha256": "0E4385C60510C8AA9A1390E293ABF94F847C6E0727160B45C497FEF9DB84B0D5",
+      "testSourceSha256": "34EBB646E72F821CB62657F62DAC1DA64DD281CEAE49E1A47295DF0D57F17E7F",
       "methods": [
         "test_sea_attacker_emitters_must_match_native_positions_and_named_meanings"
       ],
       "coverageReview": "mapped-partial",
-      "assertionsReviewed": "Regeneration rejects missing emitter placements, wrong semantic rise settings and leaked packed fields",
+      "assertionsReviewed": "Regeneration rejects missing emitter placements, wrong semantic rise settings and leaked packed fields Re-reviewed2026-12-11: the existing emitter assertion is unchanged; the file adds an independent palette-program test, and the full29-case level suite passes.",
       "notEstablished": "Original-game movie/PPU/acoustic parity, exact global task/contact/drop ordering and full native task/effect-slot occupancy"
     },
     {
@@ -1898,6 +1898,92 @@
       "coverageReview": "mapped-partial",
       "assertionsReviewed": "Production editor catalog requires invisible map receivers to have no fictitious sprite and retains visible-pixel checks for actors with a sprite body",
       "notEstablished": "Complete original movie/PPU/acoustic parity, exact native common02/subtype05 art/lifetime/SRAM bookkeeping, regular-pool task ordering and allocation residue are not established."
+    },
+    {
+      "id": "native-level-animation-source",
+      "receipt": "docs/parity/native-level-animation/validation.json",
+      "receiptSha256": "AF4FA5B2FB576A928F11337FD609914AA2A12CA1F0EE011153BD5BB89E6960EB",
+      "testSource": "XSharp.Tests/NativeLevelAnimationTests.cs",
+      "testSourceSha256": "93F6CE988E4E6C623F3E1C5A64BFADA99B91FE2E2D48CEB32BE9D6679663FE8D",
+      "methods": [
+        "GatorExportContainsNativePaletteScrollAndShakeControllers",
+        "NativeProgramsHaveBoundedDurationsColorsAndLoops",
+        "PaletteClockPreservesVariableDurationsGatedProgressAndIntro",
+        "DecoderPreservesNativeHeaderBanksAndAnIntroBeforeTheRelativeLoop",
+        "EveryPlacedTrilogyPaletteProgramDecodesWithoutADevice",
+        "PaletteClockMatchesConsecutiveNativeGatorUpdatesIncludingLag",
+        "NativeGatorScrollAndSteppedShakeMatchRetainedStageTrace"
+      ],
+      "coverageReview": "mapped-partial",
+      "assertionsReviewed": "Synthetic three-game headers/banks/intro/loop; all340 placed native programs decode; native consecutive Gator palette gates and1058 scroll/shake rows with16 requests; semantic Gator export and fractional parallax.",
+      "notEstablished": "Full native PPU/movie/RNG/cadence, transfer queue and global/world gates, separate direct-VRAM animations and editor timed preview are not established."
+    },
+    {
+      "id": "native-level-animation-exporter",
+      "receipt": "docs/parity/native-level-animation/validation.json",
+      "receiptSha256": "AF4FA5B2FB576A928F11337FD609914AA2A12CA1F0EE011153BD5BB89E6960EB",
+      "testSource": "XSharp.Tests/LevelExporterGraphicsTests.cs",
+      "testSourceSha256": "1F310FFEC3976A7AD4DBD73F590918984E6C8DD763C66D6526C70927E7BDD911",
+      "methods": [
+        "NativeReaderCanShareAReadOnlyRomWithoutAcquiringWriteAccess",
+        "ExportedVectorsPreserveFractionalCoordinatesAndParallax"
+      ],
+      "coverageReview": "mapped-partial",
+      "assertionsReviewed": "Actual shared read-only source opening and negative/positive fractional vector/fixed JSON round trips.",
+      "notEstablished": "Full native PPU/movie/RNG/cadence, transfer queue and global/world gates, separate direct-VRAM animations and editor timed preview are not established."
+    },
+    {
+      "id": "native-level-animation-hosts",
+      "receipt": "docs/parity/native-level-animation/validation.json",
+      "receiptSha256": "AF4FA5B2FB576A928F11337FD609914AA2A12CA1F0EE011153BD5BB89E6960EB",
+      "testSource": "XSharp.Render.Tests/LevelAnimationProductionTests.cs",
+      "testSourceSha256": "A47CA1AFB7A5690EF690F6197472A8956E44FF72F34DD8410FB4C8F3692C5EE3",
+      "methods": [
+        "GatorPaletteScrollShakeAndFullSnapshotRunWithoutTheRom"
+      ],
+      "coverageReview": "mapped-partial",
+      "assertionsReviewed": "Three muted production backends load imported Gator, animate palettes, independently scroll background, expose foreground-only stepped shake and exactly resume80 updates of colors/clocks/coordinates/RNG from a full snapshot.",
+      "notEstablished": "Full native PPU/movie/RNG/cadence, transfer queue and global/world gates, separate direct-VRAM animations and editor timed preview are not established."
+    },
+    {
+      "id": "native-level-animation-pixels",
+      "receipt": "docs/parity/native-level-animation/validation.json",
+      "receiptSha256": "AF4FA5B2FB576A928F11337FD609914AA2A12CA1F0EE011153BD5BB89E6960EB",
+      "testSource": "XSharp.Render.Tests/PaletteAnimationRangeTests.cs",
+      "testSourceSha256": "EE2EF272141C510E239A884A4A43A794F698BB245F9A5AD7B8A2C7AB731CFBFA",
+      "methods": [
+        "AnimatedPaletteRangeUpdatesRenderedPixelsWithoutChangingNeighborBanks"
+      ],
+      "coverageReview": "mapped-partial",
+      "assertionsReviewed": "Actual D3D11/OpenGL rendered pixels respond to a batched palette range and preserve neighboring banks.",
+      "notEstablished": "DX9 has production animation coverage but no dedicated range-pixel case. Full native PPU/movie/RNG/cadence, transfer queue and global/world gates, separate direct-VRAM animations and editor timed preview are not established."
+    },
+    {
+      "id": "native-level-animation-regeneration",
+      "receipt": "docs/parity/native-level-animation/validation.json",
+      "receiptSha256": "AF4FA5B2FB576A928F11337FD609914AA2A12CA1F0EE011153BD5BB89E6960EB",
+      "testSource": "tools/levels/test_regenerate_levels.py",
+      "testSourceSha256": "34EBB646E72F821CB62657F62DAC1DA64DD281CEAE49E1A47295DF0D57F17E7F",
+      "methods": [
+        "test_palette_programs_and_placements_are_mandatory_and_semantic"
+      ],
+      "coverageReview": "mapped-partial",
+      "assertionsReviewed": "Final package validation rejects missing palette placements/program resources.",
+      "notEstablished": "Structural hook test alone does not prove extraction; all41 actual binary/editable regeneration and final manifest hashes are separately recorded. Full native PPU/movie/RNG/cadence, transfer queue and global/world gates, separate direct-VRAM animations and editor timed preview are not established."
+    },
+    {
+      "id": "penguin-camera-presentation",
+      "receipt": "docs/parity/x1-camera-presentation/validation.json",
+      "receiptSha256": "4587A1FABD431AB216B71B3DAE5B29489ADA8ABB43A94A781232D0E152EDDB55",
+      "testSource": "XSharp.Render.Tests/CameraPresentationProductionTests.cs",
+      "testSourceSha256": "C20790B10BEFFA55A728BBA2F0FD50F8D41EC392C82FB4D59362A84B77CFB45D",
+      "methods": [
+        "StrictPenguinPresentsThePlayerAndCameraFromTheSameCompletedUpdate",
+        "RetainedNativePenguinWindowKeepsTheHorizontalPlayerAnchorAt128"
+      ],
+      "coverageReview": "mapped-partial",
+      "assertionsReviewed": "Six real D3D11/OpenGL imported Penguin motion cases compare presented player/camera with completed state and anchor128 for80 updates;87 retained native walk/dash/jump CPU rows preserve anchor128. Before-repair six cases failed.",
+      "notEstablished": "Production camera is unconstrained; exact native boundaries, all sprite pixels/poses, OAM timing, DX9 anchor and full movie/scene/RNG parity are not established."
     }
   ],
   "hashing": "SHA256 of UTF-8 text without BOM and with normalized LF line endings"

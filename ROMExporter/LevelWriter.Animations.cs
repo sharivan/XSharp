@@ -1,0 +1,50 @@
+using System.Dynamic;
+using XSharp.Math.Fixed.Geometry;
+
+namespace XSharp.Exporter;
+
+public partial class LevelWriter
+{
+    private void LoadPaletteAnimations(byte[] rom)
+    {
+        // Native records stay available for research; authored actors expose
+        // the decoded program, bounds and policy instead of a packed subtype.
+        foreach (var list in loader.NativeEvents)
+        foreach (var record in list)
+        {
+            if (record.type != 1 || record.eventId != 0x33) continue;
+            string path = $"animations/palette-{record.eventSubId:X2}.json";
+            if (!palettePrograms.ContainsKey(path))
+                palettePrograms.Add(path, NativePalettePrograms.Read(rom, loader.Type, record.eventSubId));
+            var bounds = NativePalettePrograms.Bounds(rom, loader.Type, record.eventSubId);
+            // The original unsigned upper sentinel is beyond this engine's
+            // signed16.16 world. Keep the full representable positive domain.
+            int right = System.Math.Min(32767, bounds.Right), bottom = System.Math.Min(32767, bounds.Bottom);
+            dynamic properties = new ExpandoObject();
+            properties.origin = new Vector(record.xpos, record.ypos);
+            properties.Program = path;
+            properties.ActivationBounds = new Box(bounds.Left, bounds.Top, right - bounds.Left, bottom - bounds.Top);
+            properties.GateByCamera = loader.Type == 0;
+            properties.InitializeImmediately = loader.Type == 0;
+            properties.RetireBeforeLeftBoundary = loader.Type == 0;
+            properties.SpawnOnNear = true;
+            properties.SpawnOnCameraColumn = true;
+            properties.Respawnable = true;
+            properties.KillOnOffscreen = false;
+            // Stage02's alternate-world palette programs remain available to
+            // authored I/O, but do not run simultaneously in the fresh stage.
+            properties.StartEnabled = !(loader.Type == 2 && loader.Level == 2 &&
+                (record.eventSubId is >= 0x11 and < 0x20 || record.eventSubId >= 0x58));
+            AddEntity("env_palette_animation", properties);
+        }
+        if (loader.Type == 1 && loader.Level == 8)
+        {
+            // Native type2/12 creates regular actor16 ($03:EA4B). It is a
+            // persistent stage controller, not an enemy or a palette trigger.
+            AddEntity("env_background_scroll", new { Speed = new Vector(1, 0), CameraScale = new Vector(0, .5f),
+                WrapSize = new Vector(8192, 0), CheckpointHorizontalOrigin = true, RepeatHorizontally = true, SampleBeforeCameraUpdate = true });
+            AddEntity("env_shake", new { Duration = 32, DurationVariationMask = 31, Period = 1,
+                Amplitude = new Vector(2, 0), RepeatInterval = 64, MaximumPlayerX = 3840, AffectBackground = false, UseSourceLogicClock = true });
+        }
+    }
+}

@@ -7,6 +7,32 @@ namespace XSharp.Tests;
 
 public class LevelExporterGraphicsTests
 {
+    [Fact]
+    public void NativeReaderCanShareAReadOnlyRomWithoutAcquiringWriteAccess()
+    {
+        string path = Path.Combine(Path.GetTempPath(), "xsharp-rom-read-" + Guid.NewGuid().ToString("N") + ".sfc");
+        File.WriteAllBytes(path, new byte[0x8000]);
+        try
+        {
+            File.SetAttributes(path, FileAttributes.ReadOnly);
+            using var otherReader = File.OpenRead(path);
+            using var core = new XSharp.MegaEDX.MegaEDCore();
+            Assert.True(core.LoadNewRom(path));
+        }
+        finally { File.SetAttributes(path, FileAttributes.Normal); File.Delete(path); }
+    }
+    [Fact]
+    public void ExportedVectorsPreserveFractionalCoordinatesAndParallax()
+    {
+        var options = new JsonSerializerOptions();
+        options.Converters.Add(new XSharp.Exporter.JSON.VectorConverter());
+        options.Converters.Add(new XSharp.Exporter.JSON.FixedSingleConverter());
+        var vector = new XSharp.Math.Fixed.Geometry.Vector(-0.75, 0.5);
+        string json = JsonSerializer.Serialize(vector, options);
+        Assert.Equal(vector, JsonSerializer.Deserialize<XSharp.Math.Fixed.Geometry.Vector>(json, options));
+        Assert.Equal((XSharp.Math.Fixed.FixedSingle)0.5, JsonSerializer.Deserialize<XSharp.Math.Fixed.FixedSingle>(
+            JsonSerializer.Serialize((XSharp.Math.Fixed.FixedSingle)0.5, options), options));
+    }
     [Theory]
     [InlineData(false)]
     [InlineData(true)]

@@ -3,9 +3,9 @@
   "hashing": "SHA256 of UTF-8 text without BOM and with normalized LF line endings",
   "scope": "Discovery of named historical validation receipts and managed test files; not a completeness claim or semantic coverage proof",
   "command": "pwsh -NoProfile -File tools/Test-Regressions.ps1 -NoRestore",
-  "historicalReceiptCount": 90,
+  "historicalReceiptCount": 92,
   "managedTestProjectCount": 9,
-  "managedTestFileCount": 509,
+  "managedTestFileCount": 513,
   "records": [
     {
       "artifact": "docs/audio-extractor-validation.json",
@@ -551,6 +551,18 @@
       ]
     },
     {
+      "artifact": "docs/parity/native-level-animation/validation.json",
+      "sha256": "AF4FA5B2FB576A928F11337FD609914AA2A12CA1F0EE011153BD5BB89E6960EB",
+      "coverageReview": "mapped-partial",
+      "automatedCases": [
+        "native-level-animation-source",
+        "native-level-animation-exporter",
+        "native-level-animation-hosts",
+        "native-level-animation-pixels",
+        "native-level-animation-regeneration"
+      ]
+    },
+    {
       "artifact": "docs/parity/native-music-driver-validation.json",
       "sha256": "C9FF0A6C4714E17B77CA3F99E8FEA28EC7369805FC2D869501A09F19EFE16BB6",
       "coverageReview": "pending",
@@ -567,6 +579,14 @@
       "sha256": "DE8A24311C6B422D3E0C95F37CB3678E237CC8798892759D467E8CD5535A000F",
       "coverageReview": "pending",
       "automatedCases": []
+    },
+    {
+      "artifact": "docs/parity/x1-camera-presentation/validation.json",
+      "sha256": "4587A1FABD431AB216B71B3DAE5B29489ADA8ABB43A94A781232D0E152EDDB55",
+      "coverageReview": "mapped-partial",
+      "automatedCases": [
+        "penguin-camera-presentation"
+      ]
     },
     {
       "artifact": "docs/parity/x1-capsule-walkout-validation.json",
@@ -732,7 +752,7 @@
     },
     {
       "project": "XSharp.Render.Tests/XSharp.Render.Tests.csproj",
-      "testFileCount": 30
+      "testFileCount": 33
     },
     {
       "project": "XSharp.Scripting.Tests/XSharp.Scripting.Tests.csproj",
@@ -740,7 +760,7 @@
     },
     {
       "project": "XSharp.Tests/XSharp.Tests.csproj",
-      "testFileCount": 413
+      "testFileCount": 414
     }
   ],
   "managedTestFiles": [
@@ -808,6 +828,7 @@
     "XSharp.Physics.Tests/ObliqueLaunchTests.cs",
     "XSharp.Physics.Tests/VerticalPhysicsTests.cs",
     "XSharp.Physics.Tests/X2VerticalTraceTests.cs",
+    "XSharp.Render.Tests/CameraPresentationProductionTests.cs",
     "XSharp.Render.Tests/Dx9ResourceLifetimeTests.cs",
     "XSharp.Render.Tests/Dx9SpriteImageTests.cs",
     "XSharp.Render.Tests/Dx9WindowLoopTests.cs",
@@ -822,9 +843,11 @@
     "XSharp.Render.Tests/IglooProductionTests.cs",
     "XSharp.Render.Tests/JammingerProductionTests.cs",
     "XSharp.Render.Tests/LadderYadderProductionTests.cs",
+    "XSharp.Render.Tests/LevelAnimationProductionTests.cs",
     "XSharp.Render.Tests/LiftCannonProductionTests.cs",
     "XSharp.Render.Tests/MissileProductionTests.cs",
     "XSharp.Render.Tests/NativeSettingsResetTests.cs",
+    "XSharp.Render.Tests/PaletteAnimationRangeTests.cs",
     "XSharp.Render.Tests/PaletteCacheTests.cs",
     "XSharp.Render.Tests/PresentationAvailabilityTests.cs",
     "XSharp.Render.Tests/RayBitProductionTests.cs",
@@ -996,6 +1019,7 @@
     "XSharp.Tests/NativeEnemyDamageSoundTests.cs",
     "XSharp.Tests/NativeEnemyExplosionSoundTests.cs",
     "XSharp.Tests/NativeEventActivationTests.cs",
+    "XSharp.Tests/NativeLevelAnimationTests.cs",
     "XSharp.Tests/NativeMusicFadeTests.cs",
     "XSharp.Tests/NativePauseMenuClockTests.cs",
     "XSharp.Tests/NativePauseMenuLayoutTests.cs",

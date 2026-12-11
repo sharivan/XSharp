@@ -12,15 +12,23 @@ public abstract partial class BaseEngine
     private readonly X1HeadImpactShakeControl headImpactShake = new();
     private bool renderingShakenWorld;
     private Vector entityCameraShakeOffset;
+    private Vector entityBackgroundShakeOffset;
+    internal Vector BackgroundShakeOffset => HeadImpactShakeOffset + entityBackgroundShakeOffset;
+    internal Vector BackgroundShakeCorrection => renderingShakenWorld ? WorldShakeOffset - BackgroundShakeOffset : Vector.NULL_VECTOR;
     internal Vector HeadImpactShakeOffset => new(0, headImpactShake.OffsetY);
     internal Vector WorldShakeOffset => HeadImpactShakeOffset + entityCameraShakeOffset;
     private Vector RenderCameraLeftTop => Camera.LeftTop + (renderingShakenWorld ? WorldShakeOffset : Vector.NULL_VECTOR);
     private void RefreshEntityCameraShake()
     {
         entityCameraShakeOffset = Vector.NULL_VECTOR;
+        entityBackgroundShakeOffset = Vector.NULL_VECTOR;
         foreach (var entity in aliveEntities)
             if (entity.Alive && !entity.MarkedToRemove && !IsInterfaceEntity(entity) && entity is ICameraShakeSource source)
-                entityCameraShakeOffset += source.CameraShakeOffset;
+            {
+                var offset = source.CameraShakeOffset;
+                entityCameraShakeOffset += offset;
+                if (source.ShakeBackground) entityBackgroundShakeOffset += offset;
+            }
     }
     internal void BeginHeadImpactShake()
     {

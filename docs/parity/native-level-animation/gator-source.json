@@ -1,0 +1,137 @@
+{
+  "scope": "Read-only original Gator stage presentation; not a whole-movie XSharp parity claim",
+  "romSha1": "637079014421563283CDED6AEAA0604597B2E33C",
+  "movie": "Gator Capsule.bk2",
+  "sourceCapture": {
+    "movie": "Gator Capsule.bk2",
+    "movie_sha256": "12E79D69ACAFB68953E14CD8464B14AC717D13104CBDC780CA9C59F16F781B15",
+    "header": {
+      "MovieVersion": "BizHawk v2.0.0",
+      "Author": "Sharivan",
+      "StartsFromSavestate": "True",
+      "Core": "BSNESv115+",
+      "Platform": "SNES",
+      "emuVersion": "Version 2.11",
+      "OriginalEmuVersion": "Version 2.11",
+      "GameName": "Mega Man X2 (USA)",
+      "SHA1": "637079014421563283CDED6AEAA0604597B2E33C",
+      "BoardName": "HITACHI-LOROM",
+      "SNES_Firmware_CX4": "A002F4EFBA42775A31185D443F3ED1790B0E949A"
+    },
+    "sync_settings": {
+      "o": {
+        "$type": "BizHawk.Emulation.Cores.Nintendo.BSNES.BsnesCore+SnesSyncSettings, BizHawk.Emulation.Cores",
+        "LeftPort": 1,
+        "RightPort": 0,
+        "LimitAnalogChangeSensitivity": true,
+        "Entropy": 1,
+        "RegionOverride": 0,
+        "Hotfixes": true,
+        "FastPPU": true,
+        "FastDSP": true,
+        "FastCoprocessors": true,
+        "UseSGB2": true,
+        "SatellaviewCartridge": 0,
+        "UseRealTime": true,
+        "InitialTime": "2010-01-01T00:00:00"
+      }
+    },
+    "input_frames": 1200,
+    "first_captured_frame": 0,
+    "rom_sha1": "637079014421563283CDED6AEAA0604597B2E33C",
+    "executable_sha256": "B2D4BE5E2A766A5161CC26F3AF2A90753C39D64C91C54A9884171AED09E21DF3",
+    "trace_sha256": "3F938026080132DB6FE3A131370C316A5067844E9FFE85EFE1CF4B47B3F96AA1",
+    "coordinates": "X/Y are 24-bit 8-fractional-bit values; positive VY is upward.",
+    "indexing": "Frame n follows zero-based input line n-1. CLI startup may omit frame 0; never shift the remaining rows.",
+    "probe": {
+      "frames": 1200,
+      "sourceMovieFrames": 7395,
+      "writes": "stage-writes.csv",
+      "memory": "stage-memory.bin",
+      "readOnly": true
+    }
+  },
+  "sourceSha256": {
+    "stage-memory.bin": "4ff9c2e398be5edb80f14f9b8405e607eed3f71a78633cd7e6f0afa5ed1c04b1",
+    "stage-writes.csv": "c0713228b8ffea1331905ef9d5212f5e596311f843e6bd4616bb8e0f0f1f67fe"
+  },
+  "fixtureSha256": "8535ad6d37692bbd343109eccc46efbe69085604cd7c0ece3c5f214d64d8ed83",
+  "source": {
+    "actor": "03:EA4B..EABE",
+    "movement": "00:D9E3",
+    "shakeRequest": "08:DF90..DFA8",
+    "horizontalClock": "00:E104..E134",
+    "smallPaletteActor": "01:F1BB..F259",
+    "paletteClock": "08:C92B..C9B7"
+  },
+  "limits": [
+    "Source frame and PPU consumption clocks remain distinct.",
+    "Global native lag, boss and world-variant freeze gates are not certified by this capture."
+  ],
+  "paletteFixtureSha256": "3fb2cdf4f096e78271327735881fab6fb3ff9921cf1589c0200eace701881e49",
+  "sourceSpans": [
+    {
+      "game": "X1",
+      "address": "82F9DA",
+      "length": 240,
+      "sha256": "04dfb99c1a65f0650afc3e460d1bdf96834dd4559c25f2f002221f58368c57ab",
+      "bytes": "a601d066c230a22819bd0000f0147b8d0000ec0000f00bbd0a00c50ad0045c8783828a18692000aac9081d90dce230a9800400e6019c0000add200c902f021ad7a1fc904f010c906d0162c901f5011a90e8d0000800a2c961f5005a90a8d0000a50b186d00005c7d8f84adcf0b297ff01ac230a50b29ff000aaaadad0bdd24e3900add60e3b0045c528f846b5c878382a6017c6ffa75fa91fae6faa9028501a90285126418af25837f8511c220641a641ee220a9268516a602fc9afa5cb480829efad3faa9028502c2202286908429ff078d0000a50b29ff000aaabdeae338ed0000851ca50818692800850ca9400085"
+    },
+    {
+      "game": "X1",
+      "address": "848F52",
+      "length": 120,
+      "sha256": "811a4db047e579a7bedcde9bfe9d32c78b8a34593a8019db44659411bd2455d0",
+      "bytes": "08e230ad1a1fd06ec613d06af48586abc221a5146903008514b21429ff00d02ae614a5141872148514801f08f48586abc23029ff000aaabd22808514e220b2140a850fc220a5141a8514e230b2148513a001c220b1148d0000a60fa0000bf400002bb1009d0003e8e8c8c8c020d0f32be220eea100ab286b"
+    },
+    {
+      "game": "X2",
+      "address": "01F1BB",
+      "length": 160,
+      "sha256": "4219300bccf80f7f171d9f1a0b36423a51445e16dfbf8cdae45f9dff92b1b324",
+      "bytes": "a6017cc0f1c6f1faf10af2c230a21818bd0000f0147b8d0000ec0000f00bbd0a00c50ad0045c4bdb008a18692000aac9181d90dce230a9800400a90285016b2024f2b0016ba9048501a50b5c56c908adad1fc908d005ad381fd0092024f290045c2bc9086b5c4bdb00e220adff09297ff028c230a50b29ff000a0a0aaaaddd09dd5bee9015dd5deeb010ade009dd5fee9008dd61eeb003e23160e230c20160a6"
+    },
+    {
+      "game": "X2",
+      "address": "08C92B",
+      "length": 141,
+      "sha256": "28033d3dd3ad2fa6ef174dc43ebc8169a66b4fbb71782e48ccd6a1cc64c87a99",
+      "bytes": "08e230ad2c1fd0f6c613d0f2f40506abc221a5146903008514b21429ff00d036e614a5141872148514802b08f40506abc23029ff000aaabd00808514e220b214850fc220a5141a8514e220b2148518c220a5141a8514e230b2148513a001c220b1148d0000a51829ff008d0200a60fa0000bf400002bb1009d0003e8e8c8c8ce0200d0f22be220eea100ab286b"
+    },
+    {
+      "game": "X2",
+      "address": "03EA4B",
+      "length": 120,
+      "sha256": "c4e28dc5bb6891fdc2f0d9b218cc4543f2755d6e2afc931001dc7a633925bcf3",
+      "bytes": "a6017c50ea56ea7beabfea227fde0898f0045c5cdb00a90285012209e000ee981ec220ad9d1e8505a90001851ae2206bc220ad9d1e8dba1eada01e8dbc1e22e3d900a50529ff1f8d9d1ead601e4a8da01eaddd09c9000fe220b018adcc09293fd0112242cb08291f186920a202a0012290df086b5c5cdb00"
+    },
+    {
+      "game": "X2",
+      "address": "08DF90",
+      "length": 25,
+      "sha256": "8ea34c2898e803bd46837df5293fa5f099602dae1663a76f972a03dcc744f028",
+      "bytes": "08e2308d891e8e921e8c8e1e8c901e9c941ea9010c881e286b"
+    },
+    {
+      "game": "X2",
+      "address": "00E104",
+      "length": 49,
+      "sha256": "fd60b8dfe0be4cc48d58cba012406dd06470a4dcbc17dc978c72e0cb5afd6915",
+      "bytes": "e220c631f024c638d00aa53c4980853ca5368538a53c3016a53a8d00009c0100c221a5056d0000850560a9011430c22060"
+    },
+    {
+      "game": "X3",
+      "address": "02FE6C",
+      "length": 240,
+      "sha256": "188e2578d1075052949192819b48395b0e3a9b4e799a909ffc624d346de68e21",
+      "bytes": "a6017c71fe77fed1fee1fee230adae1fc902d01d2cc01f7012a50bc9119012c958b004c920b00a5c02d902a50bc91190f6c230a21818bd0000f0147b8d0000ec0000f00bbd0a00c50ad0045c17d9028a18692000aac9181d90dce230a9800400a90285016b20effeb0016ba9048501a50b5c2dbc0420effe90045c02bc046b5c17d902e220adff09297ff02d2c5f1f3028c230a50b29ff000a0a0aaaaddd09dde1db9015dde3dbb010ade009dde5db9008dde7dbb003e23160e230c20160a601fc30ff6b36ff47ff6effe230a9028501a5032267b904a512851e60e2202236d602c230a50229ff00aabfa0cd7f29ff00"
+    },
+    {
+      "game": "X3",
+      "address": "04BC02",
+      "length": 147,
+      "sha256": "d1dd169ea36a86844e915332041d4ca9f525db58ada2239b537d2ddefded9c4b",
+      "bytes": "08e230ad2c1fd0f6c613d0f2f40506abc221a5146903008514b21429ff00d036e614a5141872148514802b08f40506abc23029ff000aaabd00808514e220b214850fc220a5141a8514e220b2148518c220a5141a8514e230b2148513a001c220b1148d1000a90c008d1200a51829ff008d0200a60fa0000bf400002bb7109d0003e8e8c8c8ce0200d0f22be220eea100ab286b"
+    }
+  ]
+}

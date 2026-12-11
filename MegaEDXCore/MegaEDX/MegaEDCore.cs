@@ -49,7 +49,9 @@ public class MegaEDCore : IDisposable
         if (fileName == null)
             return false;
 
-        using FileStream fs = File.Open(fileName, FileMode.Open);
+        // Editing takes place in the private memory buffer. Reading the
+        // source must not request write access or exclude other readers.
+        using FileStream fs = File.OpenRead(fileName);
         return LoadNewRom(fs);
     }
 

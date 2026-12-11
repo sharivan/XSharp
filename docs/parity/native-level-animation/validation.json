@@ -1,0 +1,124 @@
+{
+  "date": "2026-12-11",
+  "scope": "Source-derived trilogy palette bytecode and Gator stage presentation; not complete native scheduler, direct-VRAM animation or movie parity",
+  "source": "gator-source.json",
+  "sourceIndependentDecoder": "Synthetic X1/X2/X3 programs preserve distinct headers, X3 color bank, durations, intro and relative loop target.",
+  "census": {
+    "mapsValidated": 41,
+    "mapsWithPalettePrograms": 36,
+    "placements": {
+      "X1": 28,
+      "X2": 123,
+      "X3": 189
+    },
+    "totalPlacements": 340,
+    "uniquePrograms": 171,
+    "format": "Prepared animations/palette-XX.json resources and semantic env_palette_animation placements"
+  },
+  "gator": {
+    "stage": "X2/08",
+    "sourceActor": "03:EA4B..EABE, original type2/id12 creates regular actor16",
+    "background": "One pixel/update horizontally, mask1FFF; previous camera Y divided by2 vertically",
+    "shake": "Every64 source logic ticks while player X<3840: duration32..63 from one RNG draw, amplitude2, period1; first decrement/toggle in request update",
+    "presentation": "Foreground-only shake does not change collision, tracking camera, HUD or independently moving background",
+    "consecutiveSourceRows": 1058,
+    "sourceShakeRequests": 16,
+    "consecutivePaletteRows": 161,
+    "graphicsQueueGate": "Retained1F38 observations explain stalled palette progress without a joypad lag frame; supplied explicitly to the component regression."
+  },
+  "production": {
+    "passed": 3,
+    "failed": 0,
+    "skipped": 0,
+    "drivers": [
+      "dx9",
+      "direct3d11",
+      "opengl"
+    ],
+    "paletteChanges": true,
+    "independentBackgroundScroll": true,
+    "foregroundOnlyShake": true,
+    "fullSnapshotContinuationUpdates": 80,
+    "snapshotIncludes": [
+      "Palette colors",
+      "Palette sequence frame/countdown",
+      "Background coordinates",
+      "Shake state",
+      "RNG"
+    ],
+    "runtimeRomAccess": false,
+    "muted": true,
+    "trx": "%TEMP%/xsharp-native-animation-render/animation-fixed.trx"
+  },
+  "paletteRange": {
+    "passed": 2,
+    "drivers": [
+      "direct3d11",
+      "opengl"
+    ],
+    "assertions": "Actual rendered pixels change in the requested range and preserve neighboring palette banks. Batched writes avoid repeated range locks and GPU scene readback."
+  },
+  "exporterRegressions": [
+    "A fractional vector/parallax value0.5 previously serialized as0; decimal serialization now round-trips negative and positive fractional coordinates.",
+    "Source ROM reads no longer request exclusive write access; a concurrent read-only source regression passes."
+  ],
+  "finalFocused": {
+    "passed": 15,
+    "failed": 0,
+    "skipped": 0,
+    "trx": "%TEMP%/xsharp-native-animation-final-focused/focused.trx",
+    "note": "Rerun after removing an unused test-data argument; no production behavior changed after the shared gate."
+  },
+  "sharedGate": {
+    "status": "passed",
+    "command": "pwsh -NoProfile -File tools/Test-Regressions.ps1 -NoRestore",
+    "output": "%TEMP%/xsharp-native-level-animation-full-regressions",
+    "managedProjects": 9,
+    "managedPassed": 8002,
+    "pythonPassed": 232,
+    "failed": 0,
+    "skipped": 0,
+    "renderSuitePassed": 166,
+    "coreSuitePassed": 7343,
+    "iceless": "Y/VX/VY/HP/RNG across418 inputs and X through318 retained; later X and camera are outside that existing contract."
+  },
+  "builds": {
+    "sandboxDebug": "passed",
+    "sandboxRelease": "passed",
+    "demoRelease": "passed",
+    "editorDebug": "passed",
+    "smokeDebug": "passed",
+    "hostBuildWarnings": 0,
+    "hostBuildErrors": 0,
+    "editorSelfTest": "Passed201 catalog entries and existing workflows",
+    "editorLog": "%TEMP%/xsharp-native-animation-editor-selftest.log"
+  },
+  "researchSynchronization": {
+    "target": "HunterBaseStudio feature/x2-runtime-research",
+    "commit": "f04b2d1",
+    "catalogAndProgress": "Exact copy of the revision-pinned MegaEDX research files",
+    "testsPassed": 71,
+    "testsNotExecuted": 3,
+    "testsFailed": 0,
+    "unavailable": "Optional local-ROM roundtrip cases for HBS_MMX1_US10, HBS_MMX1_US11 and HBS_MMX1_JP",
+    "limit": "Research metadata synchronization, not a HunterBaseStudio runtime animation implementation"
+  },
+  "limits": [
+    "Direct-VRAM tile-pixel programs and editor timed-animation preview still need their own census/port.",
+    "Native global/cutscene freeze, world variants, transfer queue and slot/admission phase are not fully integrated. X3 stage02 alternate programs are initially disabled; X1 completed-world remapping remains open.",
+    "The original capture distinguishes CPU palette and PPU/CGRAM timing. The tests do not certify every PPU frame or full stage RNG/cadence.",
+    "Generated editable snapshots are protected against manual overwrites; this regeneration does not update external user-authored example projects."
+  ],
+  "regeneration": {
+    "command": "python tools/levels/regenerate_levels.py --no-build",
+    "mapsValidated": 41,
+    "binaryMapsChanged": 36,
+    "initialUpdatedDestinations": 76,
+    "finalUpdatedDestinations": 41,
+    "finalUpdateMeaning": "Editable generation manifests refreshed for the final converter; runtime map bytes were already current.",
+    "finalLog": "%TEMP%/xsharp-native-animation-final-regeneration.log",
+    "priorFullCheck": "python tools/levels/regenerate_levels.py --check --no-build:41 validated,0 stale",
+    "finalHashVerification": "All41 converter/package/editable-file manifests match after final regeneration",
+    "converterSha256": "33104b3032730cd56cb531520dbbc341bedafb6e26ffe750213130fe28c49338"
+  }
+}

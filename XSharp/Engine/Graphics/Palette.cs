@@ -92,4 +92,10 @@ public abstract class Palette : IDisposable, ISerializable
     public abstract Color GetColor(int index);
 
     public abstract void SetColor(ITexture palette, int index, Color color);
+
+    public virtual void SetColors(int first, ReadOnlySpan<Color> colors)
+    {
+        if (first < 0 || first > Capacity - colors.Length) throw new ArgumentOutOfRangeException(nameof(first));
+        for (int i = 0; i < colors.Length; i++) SetColor(Texture, first + i, colors[i]);
+    }
 }

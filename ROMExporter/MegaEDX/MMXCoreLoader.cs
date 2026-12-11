@@ -13,6 +13,7 @@ namespace XSharp.Exporter.MegaEDX;
 
 public class MMXCoreLoader(LevelWriter writer) : MMXCore
 {
+    internal IEnumerable<List<EventInfo>> NativeEvents => eventTable;
     private LevelWriter writer = writer;
 
     private MapProperties[] maps = new MapProperties[0x400];

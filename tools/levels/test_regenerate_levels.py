@@ -9,6 +9,18 @@ import regenerate_levels as tool
 
 
 class RegenerationTests(unittest.TestCase):
+    def test_palette_programs_and_placements_are_mandatory_and_semantic(self):
+        entries={"level.json":b'{"game":"X2","stageId":0,"id":"X2/00"}',
+                 "events/native.json":b'[{"type":1,"id":51,"subtype":34,"x":128,"y":512}]',
+                 "entities/entities.json":b'[]'}
+        with self.assertRaisesRegex(ValueError,"Palette animation placements"):
+            tool.validate_identity(entries,"X2",0)
+        entries["entities/entities.json"]=b'[{"ClassName":"env_palette_animation","Properties":{"origin":{"x":128,"y":512},"Program":"animations/palette-22.json"}}]'
+        with self.assertRaisesRegex(ValueError,"Missing extracted palette"):
+            tool.validate_identity(entries,"X2",0)
+        entries["animations/palette-22.json"]=b'{}'
+        tool.validate_identity(entries,"X2",0)
+
     def test_sea_attacker_emitters_must_match_native_positions_and_named_meanings(self):
         entries={"level.json":b'{"game":"X1","stageId":1,"id":"X1/01"}',
                  "events/native.json":b'[{"type":2,"id":15,"subtype":1,"x":1775,"y":677}]'}

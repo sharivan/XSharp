@@ -68,4 +68,22 @@ public sealed class SdlPalette : Palette
             texture.UnlockRectangle(modified);
         }
     }
+
+    public override unsafe void SetColors(int first, ReadOnlySpan<Color> colors)
+    {
+        if (first < 0 || first > Capacity - colors.Length) throw new ArgumentOutOfRangeException(nameof(first));
+        var texture = (SdlTexture)Texture;
+        var rectangle = texture.LockRectangle(); bool modified = false;
+        try
+        {
+            for (int i = 0; i < colors.Length; i++)
+            {
+                int index = first + i;
+                int* pixel = (int*)(rectangle.DataPointer + index / texture.Width * rectangle.Pitch) + index % texture.Width;
+                int value = colors[i].ToBgra();
+                if (*pixel != value) { *pixel = value; modified = true; }
+            }
+        }
+        finally { texture.UnlockRectangle(modified); }
+    }
 }
