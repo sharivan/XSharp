@@ -10,6 +10,7 @@
   <ItemGroup>
     <EmbeddedResource Include="Research/mmx2-usa-runtime.json" LogicalName="MegaEDX.Mmx2RuntimeResearch.json" />
     <EmbeddedResource Include="Research/mmx1-slope-contact.json" LogicalName="MegaEDX.Mmx1SlopeResearch.json" />
+    <EmbeddedResource Include="Research/mmx1-item-drops.json" LogicalName="MegaEDX.Mmx1ItemDropResearch.json" />
   </ItemGroup>
 
 </Project>

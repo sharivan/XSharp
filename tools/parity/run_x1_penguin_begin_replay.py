@@ -11,7 +11,7 @@ from audit_movie_motion import audit, require
 ROOT = Path(__file__).resolve().parents[2]
 
 
-def verify_contract(rows, report, *, motion_last=380):
+def verify_contract(rows, report, *, motion_last=380, rng_last=419):
     require(len(rows) == 834 and [int(r['frame']) for r in rows] == list(range(158, 992)),
             'Expected original frame158 and all833 subsequent input results.')
     require(report['firstComparedFrame'] == 158 and not report['completeMovie'] and
@@ -36,11 +36,30 @@ def verify_contract(rows, report, *, motion_last=380):
             for axis in ('x', 'y'):
                 require(float(row['original_camera_'+axis]) == float(row['xsharp_camera_'+axis]),
                         f'Penguin{frame}: validated camera prefix regressed.')
-        if frame <= 215:
+        if frame <= rng_last:
             require(row['original_rng'] == row['xsharp_rng'], f'Penguin{frame}: validated RNG prefix regressed.')
         if frame <= 412:
             require(float(row['original_health']) == float(row['xsharp_health']),
                     f'Penguin{frame}: validated HP prefix regressed.')
+
+
+def verify_raybit_contacts(scene, directory):
+    """Compare the reviewed first Ray Bit window, not every native actor slot."""
+    for frame in range(200,221):
+        source=scene[frame*8192+0xE68:frame*8192+0xE68+64]
+        allocated=source[0]!=0 and source[10]==0x51
+        active=allocated and source[1]!=0
+        data=json.loads((Path(directory)/f'{frame}.json').read_text(encoding='utf-8-sig'))
+        candidates=[a for a in data['actors'] if a['type']=='RayBit' and a['x']==347 and a['y']==1173]
+        require(len(candidates)==1,f'Ray Bit{frame}: expected one matching placement')
+        actor=candidates[0]
+        require(actor['Alive']==active and actor['Spawning']==(allocated and not active),f'Ray Bit{frame}: native admission/lifecycle regressed')
+        if active:
+            require(actor['health']==(source[0x27]&127),f'Ray Bit{frame}: normalized HP regressed')
+            require(actor['nativePhase']==source[1],f'Ray Bit{frame}: native controller phase regressed')
+            require(actor['direction']==('RIGHT' if source[0x11]&64 else 'LEFT'),f'Ray Bit{frame}: native facing regressed')
+            for axis,offset in [('x',4),('y',7)]:
+                require(actor[axis]==int.from_bytes(source[offset:offset+3],'little')/256,f'Ray Bit{frame}: {axis} regressed')
 
 
 def main():
@@ -74,15 +93,16 @@ def main():
     require(rejected.returncode == 1 and 'not initialized' in (output/'startup-rejection.log').read_text(),
             'The gameplay adapter must explicitly reject this unsupported pre-spawn state.')
     with (output/'host.log').open('w', encoding='utf-8') as log:
-        subprocess.run(command+[str(comparison), '--start-frame=158'], cwd=ROOT, startupinfo=startup,
+        subprocess.run(command+[str(comparison), '--start-frame=158', '--trace-actors'], cwd=ROOT, startupinfo=startup,
                        stdout=log, stderr=subprocess.STDOUT, check=True, timeout=240)
     result = audit(reference, comparison, allow_clip=True)
     with (comparison/'comparison.csv').open(encoding='utf-8-sig') as stream:
         rows = list(csv.DictReader(stream))
     report = json.loads((comparison/'report.json').read_text(encoding='utf-8-sig'))
     verify_contract(rows, report)
+    verify_raybit_contacts((reference/'scene.bin').read_bytes(), comparison/'actors')
     (output/'motion-audit.json').write_text(json.dumps(result, indent=2)+'\n', encoding='utf-8')
-    print('Validated Penguin begin motion159..380, velocity through397, camera through380, RNG through215, HP through412; startup and later discrepancies remain open.')
+    print('Validated Penguin begin motion159..380, velocity through397, camera through380, RNG through419, HP through412 and Ray Bit admission/HP/phase/facing200..220; startup and later discrepancies remain open.')
 
 
 if __name__ == '__main__':

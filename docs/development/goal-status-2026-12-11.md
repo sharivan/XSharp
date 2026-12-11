@@ -210,6 +210,49 @@ after initialization and every compared update; the repaired production CSV is
 byte-identical across all834 states. Logical channel volume alone was inadequate
 because cue playback can restore it. User audio configuration remains intact.
 
+## Penguin begin: Ray Bit admission and drop RNG follow-up
+
+The first RNG discrepancy moved from216 to420. Ray Bit now enters through the
+existing native camera-column scanner, checks completed player shots in its
+actor pass under player-first physics, and uses the reviewed X1 item-drop
+selector with one RNG draw before allocation. Explicit damage APIs remain
+compatible. The selector is shared with Amenhopper, whose reviewed bands and
+exhaustive cases remain protected. All five Penguin placements are exported as
+`enemy_raybit` with semantic admission/reentry properties, without id/subid.
+
+The actual muted replay protects native Ray Bit admission/lifecycle, masked HP,
+controller phase, facing and8.8 coordinates200..220, as well as the previous
+motion159..380, stored velocity397, camera380 and HP412 bounds. Its RNG guard now
+extends through419. The first position/camera difference381, velocity398 and HP413
+remain. Exact motion is still222/833 input results; startup is still separately
+aligned and full movie/scene parity is not established. Axe Max's prematurely
+regenerated solid logs are the next known motion discrepancy.
+
+All7,412 Core tests passed with all three supported ROM references available,
+without failures/skips. Both Ray Bit complete-host slot modes passed, including
+40 resumed updates. The139 parity-tool and31 regeneration-tool cases passed;
+Demo/Sandbox Release builds passed with0 warnings/errors. Bounded Iceless and
+Penguin production contracts passed with all audio outputs muted. This milestone
+does not claim a new complete169-case renderer or complete shared-gate run.
+
+All41 runtime/editable maps were regenerated through the shared importer. Their
+generated ownership manifests, editable files, final converter identity, runtime
+packages and catalog hashes were verified, including the Penguin demo alias.
+Editable snapshots are under `XSharp.LevelSandbox/Assets/LevelSources`; unrelated
+user-authored projects are preserved.
+
+Eight revision-specific research symbols and160 source bytes per USA revision
+are embedded in MegaEDX and synchronized byte-for-byte to HunterBaseStudio.
+Studio local commite43a913 exposes metadata only;73 tests passed and3 optional
+ROM cases were not run. No runtime Studio controller or replay integration is
+claimed. Source/catalog and bounded results are recorded in
+[the Ray Bit receipt](../parity/penguin-stage-begin/raybit-fix/validation.json).
+
+The refreshed inventory has96 receipts and519 managed test files:39 receipts
+partially mapped,54 pending and3 stale. Historical coverage gaps remain explicit.
+All automated XSharp parity playback remains output-muted from channel creation;
+logical cue volume changes cannot unmute it, and user audio settings are intact.
+
 ## Remaining work and historical boundaries
 
 The main goal remains active. The requested Penguin begin comparison has identified

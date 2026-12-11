@@ -1,4 +1,6 @@
 ﻿using XSharp.Gameplay.X1;
+using System.Linq;
+using XSharp.Engine.Entities.Weapons;
 using XSharp.Engine.Graphics;
 using XSharp.Graphics;
 using XSharp.Math.Fixed;
@@ -91,8 +93,14 @@ public class RayBit : Enemy, IFSMEntity<RayBitState>
         if(Engine.FrameCounter!=initializedFrame)OriginalControl.Advance(Engine.Player?.Origin??Origin,
             p=>(byte)(Engine.World.ForegroundLayout.GetMapFrom(new Vector(p.X,p.Y)+Consts.WORLD_OFFSET)?.CollisionData??0),
             ()=>Engine.RNG.NextAccumulatorValue(),Emit);
+        Sync();
+        if (OwnsWeaponCollisionPass)
+            CheckOriginalWeapons();
+        if (!Alive || MarkedToRemove)
+            return;
         OriginalControl.UpdateViewport(Engine.Camera.Left.Floor(),Engine.Camera.Top.Floor(),Engine.Camera.Width.Floor(),Engine.Camera.Height.Floor(),KillOnOffscreen);
-        Sync();if(!OriginalControl.Alive)RetireForProximity();
+        Visible = OriginalControl.Visible;
+        if(!OriginalControl.Alive)RetireForProximity();
     }
     private void Sync()
     {
@@ -131,5 +139,22 @@ public class RayBit : Enemy, IFSMEntity<RayBitState>
         OriginalControl.Initialize(Origin,Engine.Player?.Origin??Origin);
         OriginalControl.UpdateViewport(Engine.Camera.Left.Floor(),Engine.Camera.Top.Floor(),Engine.Camera.Width.Floor(),Engine.Camera.Height.Floor(),false);
         Sync();
+    }
+    // $87:D620..D625 calls the shared drop helper with argument1.
+    protected override void DropItems() => Engine.DropOriginalX1Item(Origin, 1);
+    // $87:D607..D625 checks completed player shots after the native controller.
+    public override bool OwnsWeaponCollisionPass => Engine?.UpdatePlayerPhysicsBeforeActors == true;
+
+    private void CheckOriginalWeapons()
+    {
+        foreach (var shot in Engine.Entities.OfType<Weapon>().ToArray())
+        {
+            if (!shot.Alive || shot.MarkedToRemove || shot.Shooter != Engine.Player || !shot.CanHit(this))
+                continue;
+            var health = Health;
+            shot.Hit(this);
+            if (Health != health || MarkedToRemove || IsCrystallized)
+                break;
+        }
     }
 }

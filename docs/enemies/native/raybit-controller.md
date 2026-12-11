@@ -32,8 +32,13 @@ a fifty-fifty choice or sample RNG every standing frame.
 
 Shooting emits once on flags01 and returns to standing on the old negative
 terminal marker. Allocation failure still consumes that emission event. HP4,
-contact4, resistance row1 and the existing shared combat/drop receiver remain
-in the Core adapter. No generic sprite gravity or animation clock moves or
+contact4 and resistance row1 remain in the Core adapter. Fatal damage now uses
+the reviewed X1 argument1 item-drop helper, including one RNG advance before
+allocation. Native player-first ordering uses an actor-owned weapon contact pass;
+legacy ordering and explicit damage APIs retain their existing dispatch. See the
+[Penguin follow-up](../../parity/penguin-stage-begin/raybit-fix/README.md) for
+original admission/hit timing, source revisions and remaining precision limits.
+No generic sprite gravity or animation clock moves or
 advances the actor a second time. Authored placement is restored before native
 initialization, including respawn. Every displayed native body image is available
 on each registered body animation.

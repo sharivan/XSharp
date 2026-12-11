@@ -305,4 +305,7 @@ public abstract class Weapon : Sprite,IWeaponAttackIdentity
         return true;
     }
 
+    protected override bool CheckTouching(Entity entity)
+        => entity is not Enemy { OwnsWeaponCollisionPass: true } && base.CheckTouching(entity);
+
 }

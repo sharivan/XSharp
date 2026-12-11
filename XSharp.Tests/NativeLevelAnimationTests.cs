@@ -35,6 +35,28 @@ public sealed class NativeLevelAnimationTests
         }
     }
 
+    [SupportedRomFact(0)]
+    public void PenguinRayBitPlacementsExportTheirNativeColumnAndReentryPolicyWithoutPackedFields()
+    {
+        var writer = new LevelWriter(); writer.Load(RomPath(0), 8);
+        using var stream = new MemoryStream(); writer.Save(stream, false); stream.Position = 0;
+        using var zip = new ZipArchive(stream);
+        using var json = JsonDocument.Parse(zip.GetEntry("entities/entities.json")!.Open());
+        var rows = json.RootElement.EnumerateArray().Where(e => e.GetProperty("ClassName").GetString() == "enemy_raybit").ToArray();
+        Assert.Equal(5, rows.Length);
+        Assert.All(rows, row =>
+        {
+            var properties = row.GetProperty("Properties");
+            Assert.True(properties.GetProperty("SpawnOnNear").GetBoolean());
+            Assert.True(properties.GetProperty("SpawnOnCameraColumn").GetBoolean());
+            Assert.True(properties.GetProperty("Respawnable").GetBoolean());
+            Assert.False(properties.TryGetProperty("id", out _));
+            Assert.False(properties.TryGetProperty("subid", out _));
+        });
+        using var native = JsonDocument.Parse(zip.GetEntry("events/native.json")!.Open());
+        Assert.Equal(5, native.RootElement.EnumerateArray().Count(e => e.GetProperty("type").GetInt32() == 3 && e.GetProperty("id").GetInt32() == 0x51));
+    }
+
     [SupportedRomFact(1)]
     public void Stage07ExportIncludesItsStageSpecificPaletteOutsideTheSmall33Directory()
     {

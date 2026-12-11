@@ -9,6 +9,22 @@ import regenerate_levels as tool
 
 
 class RegenerationTests(unittest.TestCase):
+    def test_raybit_requires_semantic_column_activation_and_native_reentry(self):
+        entries={"level.json":b'{"game":"X1","stageId":8,"id":"X1/08"}',
+                 "events/native.json":b'[{"type":3,"id":81,"subtype":0,"x":347,"y":1173}]',
+                 "entities/entities.json":b'[]'}
+        with self.assertRaisesRegex(ValueError,"Ray Bit"):
+            tool.validate_identity(entries,"X1",8)
+        props={"origin":{"x":"347","y":"1173"},"SpawnOnNear":True,"SpawnOnCameraColumn":True,"Respawnable":True}
+        def write():entries["entities/entities.json"]=json.dumps([{"ClassName":"enemy_raybit","Properties":props}]).encode()
+        write();tool.validate_identity(entries,"X1",8)
+        for name in ("SpawnOnNear","SpawnOnCameraColumn","Respawnable"):
+            props[name]=False;write()
+            with self.assertRaisesRegex(ValueError,"Ray Bit"):tool.validate_identity(entries,"X1",8)
+            props[name]=True
+        props["subid"]=0;write()
+        with self.assertRaisesRegex(ValueError,"native fields"):tool.validate_identity(entries,"X1",8)
+
     def test_stage07_palette_is_required_in_addition_to_small33_programs(self):
         entries={"level.json":b'{"game":"X2","stageId":7,"id":"X2/07"}',
                  "events/native.json":b'[{"type":1,"id":50,"subtype":0,"x":2432,"y":4992}]',

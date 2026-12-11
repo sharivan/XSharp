@@ -423,4 +423,8 @@ public abstract class Enemy : Sprite
         return GetWeaponDamage(attacker, fallback);
     }
 
+    /// <summary>Suppress automatic projectile-touch delivery when this controller owns its collision phase.
+    /// Explicit Weapon.Hit/Hurt calls retain their normal damage semantics.</summary>
+    public virtual bool OwnsWeaponCollisionPass => false;
+
 }

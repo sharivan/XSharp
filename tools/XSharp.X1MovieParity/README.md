@@ -77,6 +77,6 @@ volume restoration without starting playback or a level. This replaces the
 insufficient one-time Volume=0 assignment and preserves the user's configuration.
 
 Optional `--trace-first-difference` retains nearby solid contacts at the first
-position discrepancy. `--trace-actors` retains Axe Max/weapon lifecycle details
-for300..400. Both are read-only diagnostics, declared in the report, and disabled
+position discrepancy. `--trace-actors` retains Ray Bit/Axe Max/weapon lifecycle,
+facing and native Ray Bit phase for200..220 and300..400. Both are read-only diagnostics, declared in the report, and disabled
 by default. The actor trace reproduced the same834-state motion CSV.

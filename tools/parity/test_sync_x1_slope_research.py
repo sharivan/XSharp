@@ -26,3 +26,13 @@ class X1SlopeResearchSyncTests(unittest.TestCase):
             target=p/'src/HunterBaseStudio.Games.Mmx1/Research/mmx1-slope-contact.json'
             target.write_bytes(b'changed')
             with self.assertRaisesRegex(ValueError,'differs'):sync(p)
+
+    def test_item_drop_catalog_is_explicit_and_preserves_the_slope_catalog(self):
+        with tempfile.TemporaryDirectory() as directory:
+            p=Path(directory);(p/'HunterBaseStudio.sln').touch();(p/'.git').mkdir()
+            sync(p,True);slope=p/'src/HunterBaseStudio.Games.Mmx1/Research/mmx1-slope-contact.json'
+            before=slope.read_bytes()
+            sync(p,True,'item-drops');sync(p,False,'item-drops')
+            self.assertEqual(before,slope.read_bytes())
+            self.assertTrue((slope.parent/'mmx1-item-drops.json').is_file())
+            with self.assertRaisesRegex(ValueError,'catalog'):sync(p,True,'unknown')

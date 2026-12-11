@@ -1,0 +1,168 @@
+{
+  "schema": "mmx1-item-drop-research-v1",
+  "scope": "Reviewed X1 drop selection/RNG and Ray Bit contact ordering; not complete item movement or scene parity",
+  "semanticOrder": [
+    "None",
+    "SmallHealth",
+    "BigHealth",
+    "SmallAmmo",
+    "BigAmmo",
+    "Life"
+  ],
+  "variants": [
+    {
+      "romSha1": "449A00631208FBCC8D58209E66D0D488674B7FB1",
+      "symbols": [
+        {
+          "name": "Drops.Selector",
+          "address": "84:A37F",
+          "kind": "Code",
+          "length": 24,
+          "description": "M8 argument/index arithmetic, one RNG call and subtractive selection before allocation",
+          "bytes": "0A0A0A3AAA22869084E838FD9FBBB0F98A29070AAA7C97A3",
+          "sha256": "D3CDCC9554191EB2BD05752B306057C66E926FF8FE4C7A30EEBD4B635E2D47FA"
+        },
+        {
+          "name": "Drops.RngAdvance",
+          "address": "84:9086",
+          "kind": "Code",
+          "length": 26,
+          "description": "Commit the seed and return the native accumulator",
+          "bytes": "08C220ADA60B0A186DA60BEBE2208DA70B186DA60B8DA60B286B",
+          "sha256": "B002B6A934AC62A1AA74860CFFFC267D750316FF7FAF75E23EA42976E691AF39"
+        },
+        {
+          "name": "RayBit.Entry",
+          "address": "87:D607",
+          "kind": "Code",
+          "length": 66,
+          "description": "Advance AI, check player weapons, explosion/drop, player contact and viewport retirement",
+          "bytes": "A601FC49D6A527F02622439B84F01AA527297FD00C22ABA484A901227FA384801CA9F1251185118006A5340511851122039B8422B48082226E80829004228783826B",
+          "sha256": "F6A5ECBBD48F5D827FFE6F4A105628AE835896454380A271F9D977A763C7A146"
+        },
+        {
+          "name": "RayBit.FatalWeaponHit",
+          "address": "87:D61C",
+          "kind": "Code",
+          "length": 12,
+          "description": "Explosion, drop argument1, then retirement; helper targets differ by revision",
+          "bytes": "22ABA484A901227FA384801C",
+          "sha256": "C7B885BA283B681E2A85725C9F3A5CEFA0CAE16B073D65976A10E25F93DC9058"
+        },
+        {
+          "name": "Drops.Weights.Sparse",
+          "address": "86:BB9F",
+          "kind": "Data",
+          "length": 8,
+          "description": "Argument0 byte weights",
+          "bytes": "CF10100808010000",
+          "sha256": "19AABCA3293FBDE8677A76AA98536C84B2748C6FE99A372A4694F7264101C1E4"
+        },
+        {
+          "name": "Drops.Weights.Standard",
+          "address": "86:BBA7",
+          "kind": "Data",
+          "length": 8,
+          "description": "Argument1 byte weights used by Ray Bit and other reviewed bodies",
+          "bytes": "9E20201010020000",
+          "sha256": "B570C453CF52C7E0974A891455B5ED386034DB18CD408F8010716D151E02F992"
+        },
+        {
+          "name": "Drops.Weights.HealthOnly",
+          "address": "86:BBB7",
+          "kind": "Data",
+          "length": 8,
+          "description": "Argument3 byte weights",
+          "bytes": "8040400000000000",
+          "sha256": "F2BBD9C4F680E7F72C31844B9254B4C5EA85EE1CF501E306B5F6E24AECDCFFBB"
+        },
+        {
+          "name": "Drops.Weights.ProjectileOverflow",
+          "address": "86:BC97",
+          "kind": "Data",
+          "length": 8,
+          "description": "ArgumentFF byte-index wrap; preserve these unnormalized bytes",
+          "bytes": "3E06621FDB05751F",
+          "sha256": "29207B088F9DCB71FABDFC5D16FFB34FC7C27A2AED18009ECED8005D979C08A1"
+        }
+      ]
+    },
+    {
+      "romSha1": "C65216760BA99178100A10D98457CF11496C2097",
+      "symbols": [
+        {
+          "name": "Drops.Selector",
+          "address": "84:A384",
+          "kind": "Code",
+          "length": 24,
+          "description": "M8 argument/index arithmetic, one RNG call and subtractive selection before allocation",
+          "bytes": "0A0A0A3AAA22869084E838FD9FBBB0F98A29070AAA7C9CA3",
+          "sha256": "D08B12726EE4F074AB11797F4249F8C2FD51B1644E54F40F8C1817C4EA358CA5"
+        },
+        {
+          "name": "Drops.RngAdvance",
+          "address": "84:9086",
+          "kind": "Code",
+          "length": 26,
+          "description": "Commit the seed and return the native accumulator",
+          "bytes": "08C220ADA60B0A186DA60BEBE2208DA70B186DA60B8DA60B286B",
+          "sha256": "B002B6A934AC62A1AA74860CFFFC267D750316FF7FAF75E23EA42976E691AF39"
+        },
+        {
+          "name": "RayBit.Entry",
+          "address": "87:D607",
+          "kind": "Code",
+          "length": 66,
+          "description": "Advance AI, check player weapons, explosion/drop, player contact and viewport retirement",
+          "bytes": "A601FC49D6A527F02622439B84F01AA527297FD00C22B5A484A9012284A384801CA9F1251185118006A5340511851122039B8422B48082226E80829004228783826B",
+          "sha256": "BF834047CA0689E19097D1E57430B82FDF788D1A2A898BC790200FAA4A310CD1"
+        },
+        {
+          "name": "RayBit.FatalWeaponHit",
+          "address": "87:D61C",
+          "kind": "Code",
+          "length": 12,
+          "description": "Explosion, drop argument1, then retirement; helper targets differ by revision",
+          "bytes": "22B5A484A9012284A384801C",
+          "sha256": "3F5D330E1848A24F207FE571D50879A6AF570C3DEDB7E4F7E6C4690BC34CAAD8"
+        },
+        {
+          "name": "Drops.Weights.Sparse",
+          "address": "86:BB9F",
+          "kind": "Data",
+          "length": 8,
+          "description": "Argument0 byte weights",
+          "bytes": "CF10100808010000",
+          "sha256": "19AABCA3293FBDE8677A76AA98536C84B2748C6FE99A372A4694F7264101C1E4"
+        },
+        {
+          "name": "Drops.Weights.Standard",
+          "address": "86:BBA7",
+          "kind": "Data",
+          "length": 8,
+          "description": "Argument1 byte weights used by Ray Bit and other reviewed bodies",
+          "bytes": "9E20201010020000",
+          "sha256": "B570C453CF52C7E0974A891455B5ED386034DB18CD408F8010716D151E02F992"
+        },
+        {
+          "name": "Drops.Weights.HealthOnly",
+          "address": "86:BBB7",
+          "kind": "Data",
+          "length": 8,
+          "description": "Argument3 byte weights",
+          "bytes": "8040400000000000",
+          "sha256": "F2BBD9C4F680E7F72C31844B9254B4C5EA85EE1CF501E306B5F6E24AECDCFFBB"
+        },
+        {
+          "name": "Drops.Weights.ProjectileOverflow",
+          "address": "86:BC97",
+          "kind": "Data",
+          "length": 8,
+          "description": "ArgumentFF byte-index wrap; preserve these unnormalized bytes",
+          "bytes": "3E06621FDB05751F",
+          "sha256": "29207B088F9DCB71FABDFC5D16FFB34FC7C27A2AED18009ECED8005D979C08A1"
+        }
+      ]
+    }
+  ]
+}

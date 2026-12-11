@@ -82,7 +82,7 @@ The aligned frame zero is excluded from parity percentages.
 When `Penguin Stage (begin).bk2` is available in the same movie directory, the
 runner also checks its explicitly bounded production suffix159..991, after
 one-time alignment at158. It protects motion through380, stored velocity
-through397, camera through380, RNG through215 and HP through412. Standing,
+through397, camera through380, RNG through419 and HP through412. Standing,
 walking preparation and walking transitions through270 are included. The
 pre-spawn/teleport opening is unsupported by this gameplay adapter and must be
 rejected; later terrain/scene discrepancies remain open. See
@@ -116,3 +116,11 @@ walking tests and all-game shared regressions protect the adoption; they do not
 replace future X2/X3 original-code comparison. Production parity hosts must mute
 output channels from construction. The Penguin runner performs the no-playback
 factory preflight and checks mute after every compared update.
+
+The Ray Bit follow-up adds original admission/lifecycle, normalized HP, native
+phase, facing and8.8 position checks for200..220. Its source-derived item selector
+is exercised through the actual adapter for all five drop kinds, empty bands,
+allocation exhaustion and invalid arguments. Automatic projectile delivery is
+tested in both player-first and legacy order; existing direct-hit combat tests
+protect the public damage API. The first remaining RNG discrepancy is420.
+See `docs/parity/penguin-stage-begin/raybit-fix/validation.json` for run boundaries.

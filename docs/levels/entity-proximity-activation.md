@@ -107,6 +107,15 @@ slot pressure, complete native event ordering across mixed adapter families,
 bootstrap timing and original frame-by-frame activation remain distinct checks.
 No new BizHawk capture was needed for these source-backed branches.
 
+Ray Bit's five Penguin placements now also use the existing entering-column
+scanner. The exporter emits `enemy_raybit` with `SpawnOnNear`,
+`SpawnOnCameraColumn` and `Respawnable` enabled, without packed id/subid fields.
+The legacy factory applies the same admission policy. A retained native window
+protects allocation205, first active206 and fatal retirement216 for the first
+placement; the source event inventory and all five exported coordinates/options
+are checked during regeneration. This does not certify the remaining actors'
+proximity/slot ordering. See the Penguin Ray Bit evidence for the bounded scope.
+
 Validation includes column-boundary and stationary-camera tests, both Gun Volt
 approach sides/equality/bit80, its distance retirement, Aclanda destruction versus
 camera re-entry and restoration of the original placement, shared X2 scanner

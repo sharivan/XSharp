@@ -119,28 +119,6 @@ internal static class AmenhopperRuntime
 
     internal static void Drop(Vector origin, byte row)
     {
-        var engine = BaseEngine.Engine;
-        // A failed item allocation must still consume the source RNG call.
-        var kind = AmenhopperDrops.Select(row, unchecked((byte) engine.RNG.NextValue()));
-        if (engine.Entities.Count >= Consts.MAX_ENTITIES - 1)
-            return;
-        switch (kind)
-        {
-            case AmenhopperDropKind.SmallHealth:
-                engine.DropSmallHealthRecover(origin, Consts.ITEM_DURATION_FRAMES);
-                break;
-            case AmenhopperDropKind.BigHealth:
-                engine.DropBigHealthRecover(origin, Consts.ITEM_DURATION_FRAMES);
-                break;
-            case AmenhopperDropKind.SmallAmmo:
-                engine.DropSmallAmmoRecover(origin, Consts.ITEM_DURATION_FRAMES);
-                break;
-            case AmenhopperDropKind.BigAmmo:
-                engine.DropBigAmmoRecover(origin, Consts.ITEM_DURATION_FRAMES);
-                break;
-            case AmenhopperDropKind.Life:
-                engine.DropLifeUp(origin, Consts.ITEM_DURATION_FRAMES);
-                break;
-        }
+        BaseEngine.Engine.DropOriginalX1Item(origin, row);
     }
 }

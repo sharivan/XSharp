@@ -1,3 +1,5 @@
+using XSharp.Gameplay.X1;
+
 namespace XSharp.Enemies.X1;
 
 internal enum AmenhopperDropKind : byte
@@ -12,28 +14,10 @@ internal enum AmenhopperDropKind : byte
 /// </summary>
 internal static class AmenhopperDrops
 {
-    internal static ReadOnlySpan<byte> BodyWeights => [158, 32, 32, 16, 16, 2, 0, 0]; // $86:BBA7
-    internal static ReadOnlySpan<byte> ProjectileWeights => [62, 6, 98, 31, 219, 5, 117, 31]; // $86:BC97
-    internal static ReadOnlySpan<byte> CrusherWeights => [128, 64, 64, 0, 0, 0, 0, 0]; // $86:BBB7, argument3.
-    internal static ReadOnlySpan<byte> FlamerWeights => [207, 16, 16, 8, 8, 1, 0, 0]; // $86:BB9F, argument0.
-
+    internal static ReadOnlySpan<byte> BodyWeights => X1ItemDrops.GetWeights(1);
+    internal static ReadOnlySpan<byte> ProjectileWeights => X1ItemDrops.GetWeights(255);
+    internal static ReadOnlySpan<byte> CrusherWeights => X1ItemDrops.GetWeights(3);
+    internal static ReadOnlySpan<byte> FlamerWeights => X1ItemDrops.GetWeights(0);
     internal static AmenhopperDropKind Select(byte argument, byte random)
-    {
-        ReadOnlySpan<byte> weights = argument switch
-        {
-            0 => FlamerWeights,
-            1 => BodyWeights,
-            3 => CrusherWeights,
-            255 => ProjectileWeights,
-            _ => throw new ArgumentOutOfRangeException(nameof(argument), "Unreviewed native drop argument.")
-        };
-        int remaining = random;
-        for (int choice = 0; choice < weights.Length; choice++)
-        {
-            if (remaining < weights[choice])
-                return (AmenhopperDropKind) choice;
-            remaining -= weights[choice];
-        }
-        throw new InvalidDataException("Native drop subtraction did not reach a dispatch.");
-    }
+        => (AmenhopperDropKind) X1ItemDrops.Select(argument, random);
 }

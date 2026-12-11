@@ -5429,7 +5429,8 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
     {
         RayBit entity = Entities.Create<RayBit>(new
         {
-            Origin = origin
+            Origin = origin,
+            SpawnOnCameraColumn = true
         });
 
         entity.Place();

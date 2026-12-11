@@ -524,6 +524,14 @@ public class MMXCoreLoader(LevelWriter writer) : MMXCore
                             writer.AddEntity("enemy_gunvolt", props);
                             break;
                         }
+                        if (Type == 0 && info.eventId == 0x51)
+                        {
+                            props.SpawnOnNear = true;
+                            props.SpawnOnCameraColumn = true;
+                            props.Respawnable = true;
+                            writer.AddEntity("enemy_raybit", props);
+                            break;
+                        }
                         if (Type == 1 && info.eventId == 0x5B && (info.eventSubId & 15) == 0)
                         {
                             props.FacesRight = (info.eventSubId & 0x40) != 0;

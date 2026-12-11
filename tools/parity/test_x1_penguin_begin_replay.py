@@ -2,9 +2,11 @@ import csv
 import gzip
 import hashlib
 import json
+import shutil
+import tempfile
 from pathlib import Path
 import unittest
-from run_x1_penguin_begin_replay import verify_contract
+from run_x1_penguin_begin_replay import verify_contract, verify_raybit_contacts
 
 ROOT = Path(__file__).resolve().parents[2]/'docs/parity/penguin-stage-begin/engine'
 
@@ -26,25 +28,25 @@ class PenguinBeginContractTests(unittest.TestCase):
         self.assertEqual(metadata['scene_sha256'],hashlib.sha256(raw).hexdigest().upper())
 
     def test_retained_production_prefix_keeps_its_bounds_and_excludes_the_later_discrepancy(self):
-        verify_contract(self.rows, self.report, motion_last=270)
+        verify_contract(self.rows, self.report, motion_last=270, rng_last=215)
         self.assertEqual('-256', next(r for r in self.rows if r['frame']=='271')['dy'])
         self.assertFalse(self.report['automaticWholeSceneParity'])
 
     def test_regressed_subpixel_position_or_walking_state_is_not_hidden_by_later_frames(self):
         self.rows[1]['y_residue']='1'
         with self.assertRaisesRegex(ValueError, '159.*y_residue'):
-            verify_contract(self.rows, self.report, motion_last=270)
+            verify_contract(self.rows, self.report, motion_last=270, rng_last=215)
         self.rows[1]['y_residue']='0'; self.rows[1]['xsharp_state']='STAND'
         with self.assertRaisesRegex(ValueError, '159.*transition'):
-            verify_contract(self.rows, self.report, motion_last=270)
+            verify_contract(self.rows, self.report, motion_last=270, rng_last=215)
 
     def test_velocity_or_source_assistance_cannot_be_mislabeled_as_the_validated_contract(self):
         self.rows[200]['dvx']='1'
         with self.assertRaisesRegex(ValueError, 'velocity'):
-            verify_contract(self.rows, self.report, motion_last=270)
+            verify_contract(self.rows, self.report, motion_last=270, rng_last=215)
         self.rows[200]['dvx']='0'; self.report['nativeCadenceAssistance']=True
         with self.assertRaisesRegex(ValueError, 'unassisted'):
-            verify_contract(self.rows, self.report, motion_last=270)
+            verify_contract(self.rows, self.report, motion_last=270, rng_last=215)
 
     def test_slope_repair_evidence_keeps_pinned_bytes_and_original_log_lifecycle(self):
         root=ROOT.parent
@@ -67,11 +69,48 @@ class PenguinBeginContractTests(unittest.TestCase):
         with (current/'comparison.csv').open(encoding='utf-8-sig') as stream:
             rows=list(csv.DictReader(stream))
         report=json.loads((current/'report.json').read_text())
-        verify_contract(rows,report)
+        verify_contract(rows,report,rng_last=215)
         self.assertEqual(381,report['firstPosition'])
         rows[379-158]['dy']='1'
         with self.assertRaisesRegex(ValueError,'379.*dy'):
+            verify_contract(rows,report,rng_last=215)
+
+    def test_native_drop_repair_protects_the_rng_prefix_through419(self):
+        current=ROOT.parent/'raybit-fix/engine'
+        with (current/'comparison.csv').open(encoding='utf-8-sig') as stream:
+            rows=list(csv.DictReader(stream))
+        report=json.loads((current/'report.json').read_text())
+        verify_contract(rows,report)
+        self.assertEqual(420,report['firstRng'])
+        rows[418-158]['xsharp_rng']='0'
+        with self.assertRaisesRegex(ValueError,'418.*RNG'):
             verify_contract(rows,report)
+
+    def test_raybit_followup_retains_the_exact_reviewed_evidence_bytes(self):
+        root=ROOT.parent/'raybit-fix'
+        receipt=json.loads((root/'validation.json').read_text())
+        for relative,expected in receipt['artifacts'].items():
+            self.assertEqual(expected,hashlib.sha256((root/relative).read_bytes()).hexdigest().upper(),relative)
+
+    def test_native_raybit_admission_damage_phase_and_facing_are_checked(self):
+        root=ROOT.parent
+        scene=gzip.decompress((root/'native/scene.bin.gz').read_bytes())
+        source=root/'raybit-fix/engine/actors'
+        verify_raybit_contacts(scene,source)
+        for frame,field,value,message in [(205,'Spawning',False,'lifecycle'),
+                                          (211,'health',4,'HP'),
+                                          (211,'nativePhase',4,'phase'),
+                                          (211,'direction','RIGHT','facing')]:
+            with self.subTest(field=field), tempfile.TemporaryDirectory() as temporary:
+                target=Path(temporary)/'actors'
+                shutil.copytree(source,target)
+                path=target/f'{frame}.json'
+                data=json.loads(path.read_text())
+                actor=next(a for a in data['actors'] if a['type']=='RayBit' and a['x']==347 and a['y']==1173)
+                actor[field]=value
+                path.write_text(json.dumps(data),encoding='utf-8')
+                with self.assertRaisesRegex(ValueError,message):
+                    verify_raybit_contacts(scene,target)
 
 
 if __name__ == '__main__':

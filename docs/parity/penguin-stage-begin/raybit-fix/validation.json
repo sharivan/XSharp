@@ -1,0 +1,153 @@
+{
+  "date": "2026-12-11",
+  "scope": "Ray Bit source-derived admission, weapon phase and item-drop RNG; bounded Penguin begin suffix, not whole-scene parity",
+  "source": {
+    "catalog": "MegaEDXCore/Research/mmx1-item-drops.json",
+    "catalogSha256": "D2400097A42288D67707A5A76D7D6643FACD7AC05C591FCC054048E269B07027",
+    "symbolsPerRevision": 8,
+    "retainedBytesPerRevision": 160,
+    "revisions": [
+      "449A00631208FBCC8D58209E66D0D488674B7FB1",
+      "C65216760BA99178100A10D98457CF11496C2097"
+    ],
+    "captureCore": "BSNESv115+",
+    "newLiveEmulatorRun": false
+  },
+  "regressionsBefore": {
+    "missingDropRng": {
+      "passed": 0,
+      "failed": 2,
+      "notExecuted": 0,
+      "trx": "%TEMP%/xsharp-raybit-native-drop-before/before.trx"
+    },
+    "lateColumnAdmission": {
+      "passed": 0,
+      "failed": 1,
+      "notExecuted": 0,
+      "trx": "%TEMP%/xsharp-raybit-native-column-before/before.trx"
+    },
+    "automaticProjectileContact": {
+      "passed": 1,
+      "failed": 1,
+      "notExecuted": 0,
+      "trx": "%TEMP%/xsharp-raybit-automatic-contact-before/before.trx"
+    }
+  },
+  "validation": {
+    "core": {
+      "passed": 7412,
+      "failed": 0,
+      "notExecuted": 0,
+      "trx": "%TEMP%/xsharp-raybit-contact-api-final-core-with-source/core.trx"
+    },
+    "render": {
+      "passed": 2,
+      "failed": 0,
+      "notExecuted": 0,
+      "trx": "%TEMP%/xsharp-raybit-contact-render/render.trx"
+    },
+    "studio": {
+      "passed": 73,
+      "failed": 0,
+      "notExecuted": 3,
+      "trx": "%TEMP%/hunterbase-x1-item-drop-full/research.trx"
+    },
+    "python": {
+      "parity": 139,
+      "levels": 31,
+      "state": "passed"
+    },
+    "releaseBuilds": {
+      "demo": true,
+      "sandbox": true,
+      "warnings": 0,
+      "errors": 0
+    },
+    "completeSharedGateRerun": false
+  },
+  "production": {
+    "path": "%TEMP%/xsharp-raybit-final-frozen-production",
+    "muted": true,
+    "noRomAtRuntime": true,
+    "nativeCadenceAssistance": false,
+    "heldUpdates": 0,
+    "firstPosition": 381,
+    "firstVelocity": 398,
+    "firstCamera": 381,
+    "firstRng": 420,
+    "firstHp": 413,
+    "exactMotion": 222,
+    "comparedInputFrames": 833,
+    "motionPrefix": [
+      159,
+      380
+    ],
+    "velocityThrough": 397,
+    "cameraThrough": 380,
+    "rngThrough": 419,
+    "hpThrough": 412,
+    "rayBitWindow": [
+      200,
+      220
+    ],
+    "completeMovie": false,
+    "completeScene": false,
+    "iceless": "Passed existing Y/VX/VY/HP/RNG418-input and X-through318 contract; camera and later X remain open",
+    "repeatedComparisonCsvIdentical": true
+  },
+  "regeneration": {
+    "state": "passed",
+    "levelCount": 41,
+    "semanticClass": "enemy_raybit",
+    "penguinPlacements": 5,
+    "options": [
+      "SpawnOnNear",
+      "SpawnOnCameraColumn",
+      "Respawnable"
+    ],
+    "rawPackedFields": false,
+    "converterSha256": "60395a16e31b2fc7c613baec08524111c0d0823a59e2bc5832ddcacaac5afb19",
+    "editableRoot": "XSharp.LevelSandbox/Assets/LevelSources",
+    "ownershipFilesAndRuntimePackagesVerified": true,
+    "catalogVerified": true,
+    "penguinDemoAliasVerified": true
+  },
+  "hunterBaseStudio": {
+    "commit": "e43a913",
+    "branch": "feature/x1-item-drop-research",
+    "scope": "Research catalog and revision-specific symbols only; not a Studio controller or replay integration"
+  },
+  "remaining": [
+    "Native startup and complete actor/event/pool state import",
+    "Axe Max damage/contact/regeneration: first motion difference381",
+    "Complete player-contact ordering and animation/OAM parity",
+    "RNG from420 and HP from413",
+    "Remaining requested Penguin movies in exact user order",
+    "Other incomplete rows in goal-status-2026-12-11.md"
+  ],
+  "artifacts": {
+    "engine/actors/200.json": "56E30C6F3C31CBA31CD5CFE9EA58220CD64763F79561B6A53A316BFAB7F76B79",
+    "engine/actors/201.json": "A3013F17BBE7DD1E792EC7ED08BDF2254E1A435F836681C4CC4FA36833D8814A",
+    "engine/actors/202.json": "F13171409481E5289B431DE2AFB3BD195361EDEFB63767DDD374AA1368646A28",
+    "engine/actors/203.json": "ACDC61C1E0793789A6017AEC97C78D7EDD5AD417A3E4857F3AE80D9FFAA49B32",
+    "engine/actors/204.json": "81DA02357F7A1FCA01966A05F1AAA5E64FC41CC4A3EC3E9A1FEFDB76D228FBA3",
+    "engine/actors/205.json": "106DB6EBA43750727B1180F2D9BA20FA5655B82428F67F1322DF103AD823444A",
+    "engine/actors/206.json": "92A840026281B7C47112E1211A46FDC17FBCF1076F012580A63FCD11495FEE1A",
+    "engine/actors/207.json": "79800CC7186966B923287A2E08F1E9D6A1E3A384E22252A5E7AA1C59BB641B4A",
+    "engine/actors/208.json": "C671A2BC81933955821A26F5A4DE4DF22063FDDCA74E7BFB7F7A7DA69895CFEF",
+    "engine/actors/209.json": "8C144C306F676F6FCD7DAA0B102A340426745C695B5F3B5244F1F3B58877BAB0",
+    "engine/actors/210.json": "288B5F9469BBB296101E63041B2D3EE1D38B9482579E5D4EB37B9E95AAD71DE7",
+    "engine/actors/211.json": "D4F53C048D0B343DDBA400BD247F56800051D778A986686EB9D0A1F557D7A34D",
+    "engine/actors/212.json": "9B718F78A24D8285370C5A0EE2AFAF49660EFB7F4C59EFCA91539FCEB3C7BD2A",
+    "engine/actors/213.json": "8326BDDDDE744874B8AE067B9222776BD5D7C28DECE592485234184DFC20BA74",
+    "engine/actors/214.json": "54DA0CFFBBBCB096FDA6DBEE99E04A7E4C2D8F3EB91189D4B692DAA3BAE09A86",
+    "engine/actors/215.json": "0A4555F1643C6B591E9B4711918055D7396316E9F8420D9704343A7A542205DF",
+    "engine/actors/216.json": "C055EB9A1E48C0AA0EF227805BC970D2C73018CB324AB286C5BBC0182F48E0CC",
+    "engine/actors/217.json": "F52EE8A89E314CFB15A0F2E1C9D796069B99630A799080E4919AA4A8375BAFE1",
+    "engine/actors/218.json": "09D940CF7E8BE1CCCEFDD4511330BBBF3EDF2E5BA1545677F968609FB5615DFB",
+    "engine/actors/219.json": "A2B91C5266C1CB12D06374BD0F4C8EAAEC2D6EE0DB2D6CC68DB3AFFB94F83321",
+    "engine/actors/220.json": "2DCA362FDD9764F0224C19D68ED82885C4A5B885BBB65435A74F00FE51613EFA",
+    "engine/comparison.csv": "187EDD6CEE4CE5D94D94E1E9FFB6B9C9FF8415A8444AA77CF6482F6D9C6CE407",
+    "engine/report.json": "388706B5A3960C6E46396A6C3C6327BD8AF3EDF6786342EDF60659FA2711C5EA"
+  }
+}

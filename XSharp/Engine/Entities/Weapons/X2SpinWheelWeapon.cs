@@ -104,7 +104,7 @@ public sealed class X2SpinWheelWeapon : Weapon, INativeWeaponAttack, IX2SpinWhee
     public override bool CanHit(Enemy enemy) => Damage > 0 && X2BusterControl.Intersects(Hitbox, enemy.Hitbox);
     // The native receiver includes the bottom/right contact edges. The generic
     // half-open touching test would discard a wheel resting exactly on a block.
-    protected override bool CheckTouching(Entity entity) => entity is Enemy enemy ? CanHit(enemy) : base.CheckTouching(entity);
+    protected override bool CheckTouching(Entity entity) => entity is Enemy enemy ? !enemy.OwnsWeaponCollisionPass && CanHit(enemy) : base.CheckTouching(entity);
     protected override void OnStartTouch(Entity entity) { if (entity is Enemy enemy && CanHit(enemy)) Hit(enemy); }
     protected override void OnTouching(Entity entity) { if (entity is Enemy enemy && CanHit(enemy)) Hit(enemy); }
     protected override void OnHit(Enemy enemy, FixedSingle damage)

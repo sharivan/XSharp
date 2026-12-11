@@ -3,6 +3,7 @@
 ###############################################################################
 * text=auto
 /MegaEDXCore/Research/mmx1-slope-contact.json text eol=lf
+/MegaEDXCore/Research/mmx1-item-drops.json text eol=lf
 
 # Preserve the extracted PCM payloads byte for byte on every checkout.
 /XSharp/Assets/Sounds/Native/**/*.wav binary
