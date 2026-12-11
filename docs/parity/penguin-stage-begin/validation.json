@@ -57,10 +57,10 @@
     }
   },
   "regressions": {
-    "parityPythonPassed": 122,
+    "parityPythonPassed": 123,
     "parityPythonSkipped": 0,
     "parityPythonFailed": 0,
-    "log": "%TEMP%/xsharp-penguin-begin-parity-tests-final.log",
+    "log": "%TEMP%/xsharp-penguin-begin-parity-tests-byte-preservation.log",
     "newClipAuditCasesFailedBeforeImplementation": 2,
     "beforeLog": "%TEMP%/xsharp-penguin-begin-clip-audit-before.log",
     "productionReplayPassed": true,
@@ -96,7 +96,9 @@
     "unsupportedStartupRejectionPassed": true,
     "existingIcelessProductionContractPassed": true,
     "icelessLog": "%TEMP%/xsharp-penguin-begin-iceless-guard.log",
-    "runnerPowerShellSyntaxPassed": true
+    "runnerPowerShellSyntaxPassed": true,
+    "exactEvidenceBytesVerifiedAgainstIndex": true,
+    "evidenceNewlineNormalizationPrevented": true
   },
   "precedingMilestoneGate": {
     "commit": "d3010c0b",
@@ -122,6 +124,7 @@
     "native/frames.csv": "FA1EFEB36D06B3E85FECD6D519B901081AD3BFCD4FBCDFB4C1E10A79CC971B81",
     "native/metadata.json": "5DC0E3C3CBC6C4D62E19C9E9A1581AD803C44BDA53A33B82CECA7295EF340D8F",
     "native/scene.bin.gz": "2B44F2C583FAF2466BA663C141504D3EB0EF73F0A6BD189846DCCC7C7A10D7C2",
-    "README.md": "0C1C6D359557572688EE34EBD0E4AF81A8EB93A6B9A1D2AEF8D79339E624B2C1"
+    "README.md": "0C1C6D359557572688EE34EBD0E4AF81A8EB93A6B9A1D2AEF8D79339E624B2C1",
+    ".gitattributes": "23B23A8BC4034E82D0C93FFBB5A4F796E0E90E9262272535F4B839652CF30841"
   }
 }

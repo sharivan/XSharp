@@ -1,4 +1,6 @@
 import csv
+import gzip
+import hashlib
 import json
 from pathlib import Path
 import unittest
@@ -12,6 +14,16 @@ class PenguinBeginContractTests(unittest.TestCase):
         with (ROOT/'comparison.csv').open(encoding='utf-8-sig') as stream:
             self.rows = list(csv.DictReader(stream))
         self.report = json.loads((ROOT/'report.json').read_text())
+
+    def test_retained_source_and_reports_preserve_their_pinned_bytes(self):
+        root=ROOT.parent
+        receipt=json.loads((root/'validation.json').read_text())
+        for relative,expected in receipt['artifacts'].items():
+            self.assertEqual(expected,hashlib.sha256((root/relative).read_bytes()).hexdigest().upper(),relative)
+        raw=gzip.decompress((root/'native/scene.bin.gz').read_bytes())
+        metadata=json.loads((root/'native/metadata.json').read_text())
+        self.assertEqual(992*8192,len(raw))
+        self.assertEqual(metadata['scene_sha256'],hashlib.sha256(raw).hexdigest().upper())
 
     def test_retained_production_prefix_keeps_its_bounds_and_excludes_the_later_discrepancy(self):
         verify_contract(self.rows, self.report)

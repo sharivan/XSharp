@@ -583,7 +583,7 @@
     },
     {
       "artifact": "docs/parity/penguin-stage-begin/validation.json",
-      "sha256": "FB58246EB420F40081DD002D04C3FD1F3AA498550EA94FAA5C0AC4F2E5210A70",
+      "sha256": "A3CCC35D3DA7BB8C08296DA0E12A73B5BFD72A724F63CB87C01B58657FAD9E1A",
       "coverageReview": "mapped-partial",
       "automatedCases": [
         "penguin-begin-production",

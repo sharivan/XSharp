@@ -2074,7 +2074,7 @@
     {
       "id": "penguin-begin-production",
       "receipt": "docs/parity/penguin-stage-begin/validation.json",
-      "receiptSha256": "FB58246EB420F40081DD002D04C3FD1F3AA498550EA94FAA5C0AC4F2E5210A70",
+      "receiptSha256": "A3CCC35D3DA7BB8C08296DA0E12A73B5BFD72A724F63CB87C01B58657FAD9E1A",
       "testSource": "tools/parity/run_x1_penguin_begin_replay.py",
       "testSourceSha256": "3D860E4667451675F69C80DD9B526B6F69D16A8E5DAFD6D572BCDBADE819F3DB",
       "methods": [
@@ -2088,22 +2088,23 @@
     {
       "id": "penguin-begin-prefix-contract",
       "receipt": "docs/parity/penguin-stage-begin/validation.json",
-      "receiptSha256": "FB58246EB420F40081DD002D04C3FD1F3AA498550EA94FAA5C0AC4F2E5210A70",
+      "receiptSha256": "A3CCC35D3DA7BB8C08296DA0E12A73B5BFD72A724F63CB87C01B58657FAD9E1A",
       "testSource": "tools/parity/test_x1_penguin_begin_replay.py",
-      "testSourceSha256": "0112B7F87987E80A33B4E7943F76C3E0C695999B0DDE8E6980E943FA7D1955C8",
+      "testSourceSha256": "347EAE80E87E410873B7227E15C3A94BDFC1BCDBAEB041D526C2073FD7E8916E",
       "methods": [
         "test_retained_production_prefix_keeps_its_bounds_and_excludes_the_later_discrepancy",
         "test_regressed_subpixel_position_or_walking_state_is_not_hidden_by_later_frames",
-        "test_velocity_or_source_assistance_cannot_be_mislabeled_as_the_validated_contract"
+        "test_velocity_or_source_assistance_cannot_be_mislabeled_as_the_validated_contract",
+        "test_retained_source_and_reports_preserve_their_pinned_bytes"
       ],
       "coverageReview": "mapped-partial",
-      "assertionsReviewed": "Retained actual production prefix accepts its bounded contract and rejects mutated subpixel/state/velocity/source-assistance claims; later mismatch remains explicit",
+      "assertionsReviewed": "Retained actual production prefix accepts its bounded contract and rejects mutated subpixel/state/velocity/source-assistance claims; later mismatch remains explicit; exact archived artifact hashes and decompressed992-state WRAM identity",
       "notEstablished": "Startup/teleport translation, matching-revision collision geometry, complete actor/event import, later terrain/enemy/RNG/camera behavior and full native animation/PPU/audio parity remain open."
     },
     {
       "id": "movie-motion-explicit-clips",
       "receipt": "docs/parity/penguin-stage-begin/validation.json",
-      "receiptSha256": "FB58246EB420F40081DD002D04C3FD1F3AA498550EA94FAA5C0AC4F2E5210A70",
+      "receiptSha256": "A3CCC35D3DA7BB8C08296DA0E12A73B5BFD72A724F63CB87C01B58657FAD9E1A",
       "testSource": "tools/parity/test_audit_movie_motion.py",
       "testSourceSha256": "DB8D7DFE7AF86EB37E6CD02662D4F57BFCEF89B3EC023ED74D3076F06B951BF0",
       "methods": [
