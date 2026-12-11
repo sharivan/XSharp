@@ -236,17 +236,25 @@ public class BombBeen : Enemy, IFSMEntity<BombBeenState>
 
     protected override void DoPhysics()
     {
-        // The original event initializes velocity on admission and moves on
-        // the following update. Ordinary editor placements keep their timing.
-        if (!SpawnOnCameraColumn || FrameCounter > 1)
+        if (!OwnsWeaponCollisionPass && (!SpawnOnCameraColumn || FrameCounter > 1))
             base.DoPhysics();
-        if (Alive && !MarkedToRemove && OwnsWeaponCollisionPass)
-        {
-            CheckOriginalWeapons();
-            if (Alive && !MarkedToRemove && KillOnOffscreen && FrameCounter >= MinimumIntervalToKillOnOffScreen
-                && !IsInLiveArea(VectorKind.ORIGIN))
-                RetireForProximity();
-        }
+    }
+
+    protected override void OnFrame()
+    {
+        base.OnFrame();
+        if (!OwnsWeaponCollisionPass || !Alive || MarkedToRemove || Engine.Paused || !Engine.EntityPhysicsEnabled(this))
+            return;
+        // Move and check hits before the small effects pass. The initialization
+        // frame sets velocity without integrating it.
+        if (FrameCounter > 1)
+            base.DoPhysics();
+        if (!Alive || MarkedToRemove)
+            return;
+        CheckOriginalWeapons();
+        if (Alive && !MarkedToRemove && KillOnOffscreen && FrameCounter >= MinimumIntervalToKillOnOffScreen
+            && !IsInLiveArea(VectorKind.ORIGIN))
+            RetireForProximity();
     }
 
     protected override Box GetHitbox()

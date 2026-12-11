@@ -140,6 +140,20 @@ public class AxeMaxTrunkBase : Sprite
     {
         base.OnThink();
 
+        // A hit removes the log synchronously. Count the new gap in this
+        // update's regeneration clock and visit the next log at the same index.
+        if (Engine.UpdatePlayerPhysicsBeforeActors && !Engine.Paused)
+        {
+            for (int i = 0; i < trunkPile.Count;)
+            {
+                AxeMaxTrunk trunk = trunkPile[i];
+                int count = trunkPile.Count;
+                trunk?.Hurtbox?.CheckPileContact();
+                if (trunkPile.Count == count)
+                    i++;
+            }
+        }
+
         bool throwing = AxeMax.Lumberjack is { Alive: true, MarkedToRemove: false, Throwing: true };
         if (NativeRegeneration.Advance(trunkPile.Count >= TrunkCount, throwing, trunkPile.Count > 0))
         {

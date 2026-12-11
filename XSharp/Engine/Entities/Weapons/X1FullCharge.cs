@@ -30,16 +30,21 @@ public sealed class X1FullCharge : BusterCharged
 
     protected override void OnFrame()
     {
+        if (frameToKill > 0 && LifecycleFrame >= frameToKill)
+        {
+            base.OnFrame();
+            return;
+        }
         // $83:8C4E..8CC0. Update before contacts, including enemy-owned passes.
         if (pendingImpact is Vector point)
         {
             pendingImpact = null;
-            Origin = point;
+            Origin = WithX1ShotFractions(point);
             SetState(ChargedState.HITTING);
         }
         else if (Firing && FrameCounter < LaunchAge)
         {
-            Vector muzzle = Muzzle();
+            Vector muzzle = WithX1ShotFractions(Muzzle());
             Origin = FrameCounter == 0 ? muzzle : new Vector(muzzle.X, Origin.Y);
             if (FrameCounter == 1)
                 Damage = BaseDamage;
@@ -52,6 +57,14 @@ public sealed class X1FullCharge : BusterCharged
             else
                 Origin += Velocity;
             boxIndex = (byte)((FrameCounter - LaunchAge) % 6 is 3 or 4 ? 3 : 2);
+            // $83:8C88 selects the terminal phase. $83:8D29 releases the
+            // projectile on the next update without another movement step.
+            if (HasLeftX1Viewport())
+            {
+                Damage = 0;
+                Visible = false;
+                KillOnNextFrame();
+            }
         }
 
         base.OnFrame();

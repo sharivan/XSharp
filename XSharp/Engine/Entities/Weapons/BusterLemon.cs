@@ -128,13 +128,16 @@ public class BusterLemon : BusterWeapon, IFSMEntity<LemonState>
         base.DoPhysics();
         if (Profile.ClampLemonSpeedAfterMovement && !reflected && !DashLemon && State == LemonState.SHOOTING)
             ClampSpeed();
+        // $81:A287 releases the slot in this same update, before enemy AI.
+        if (UsesX1Impact && State == LemonState.SHOOTING && HasLeftX1Viewport())
+            Kill();
     }
 
     protected override void OnPostThink()
     {
         base.OnPostThink();
         if (nativeInitializationFrame == Engine.FrameCounter && InitialX1GunPose is { } pose)
-            Origin = X1ArmBusterControl.GunOrigin(Shooter.Origin, pose, Direction == Direction.RIGHT);
+            Origin = WithX1ShotFractions(X1ArmBusterControl.GunOrigin(Shooter.Origin, pose, Direction == Direction.RIGHT));
     }
 
     private void OnExploding(EntityState state, long frameCounter)
@@ -186,7 +189,7 @@ public class BusterLemon : BusterWeapon, IFSMEntity<LemonState>
             if (UsesX1Impact && entity is Enemy enemy)
             {
                 if (enemy.Health > BaseDamage)
-                    Origin = XSharp.Gameplay.X2.X2BusterControl.ContactPoint(enemy.Hitbox, Hitbox, Origin);
+                    Origin = WithX1ShotFractions(XSharp.Gameplay.X2.X2BusterControl.ContactPoint(enemy.Hitbox, Hitbox, Origin));
             }
             else if (entity != null)
             {

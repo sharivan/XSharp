@@ -80,6 +80,7 @@ public abstract partial class BaseEngine
         // Player shot helpers return the abstract Weapon reference. Declare the
         // concrete common busters here instead of inferring them from receiver casts.
         PrecacheEntityAssets<XSharp.Engine.Entities.Weapons.BusterLemon>();
+        PrecacheEntityAssets<XSharp.Engine.Entities.SnesObjectPoolController>();
         PrecacheEntityAssets<XSharp.Engine.Entities.Effects.X1LemonImpact>();
         PrecacheEntityAssets<XSharp.Engine.Entities.Weapons.BusterSemiCharged>();
         PrecacheEntityAssets<XSharp.Engine.Entities.Weapons.BusterCharged>();

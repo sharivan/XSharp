@@ -12,6 +12,20 @@ namespace XSharp.Tests;
 public partial class CommonEnemyIntegrationTests
 {
     [Theory]
+    [InlineData(-32, -16, 256, 224, false)]
+    [InlineData(-33, 0, 256, 224, true)]
+    [InlineData(0, -17, 256, 224, true)]
+    [InlineData(287, 239, 256, 224, false)]
+    [InlineData(288, 0, 256, 224, true)]
+    [InlineData(0, 240, 256, 224, true)]
+    [InlineData(288, 240, 320, 240, false)]
+    [InlineData(352, 0, 320, 240, true)]
+    public void X1ProjectileBoundsUseTheCameraSizeAndHalfOpenMargins(int dx, int dy, int width, int height, bool outside)
+    {
+        Assert.Equal(outside, BusterWeapon.OutsideX1ShotBounds(dx, dy, width, height));
+    }
+
+    [Theory]
     [InlineData(15, 2)]
     [InlineData(-15, -2)]
     [InlineData(17, 0)]

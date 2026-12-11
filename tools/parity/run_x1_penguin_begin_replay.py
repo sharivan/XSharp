@@ -150,7 +150,7 @@ def verify_gameplay(rows, report, lifetimes):
     require(report['muted'] and report['configuration']['playerProfile'] == 'x1-strict',
             'Expected muted strict X1 gameplay')
     # Exact multiset equality through the first known discrepancy per event.
-    for event, last in [('spawn', 681), ('active', 292), ('despawn', 401)]:
+    for event, last in [('spawn', 991), ('active', 292), ('despawn', 439)]:
         for side in ('onlyOriginal', 'onlyXSharp'):
             for item in lifetimes['events'][event][side]:
                 require(item[-1] > last, f'{event} {side} regression: {item}')
@@ -159,6 +159,9 @@ def verify_gameplay(rows, report, lifetimes):
             for item in lifetimes['events'][event][side]:
                 require(item[0] not in ('RayBit', 'AxeMax', 'BombBeen', 'BombBeenBomb'),
                         f'Enemy {event} {side} regression: {item}')
+                require(item[0] not in ('BusterLemon', 'X1FullCharge'),
+                        f'Buster {event} {side} regression: {item}')
+                require(item[0] != 'X1SmallExplosionEffect', f'Explosion {event} {side} regression: {item}')
 
 
 def main():

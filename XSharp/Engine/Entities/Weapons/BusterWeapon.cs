@@ -1,5 +1,6 @@
 using XSharp.Engine.Content;
 using XSharp.Engine.Players;
+using XSharp.Math.Fixed.Geometry;
 
 namespace XSharp.Engine.Entities.Weapons;
 
@@ -8,6 +9,40 @@ namespace XSharp.Engine.Entities.Weapons;
 public abstract class BusterWeapon : Weapon, INativeWeaponAttack
 {
     public virtual BusterProfile Profile => Engine.PlayerBuster;
+
+    private bool UsesX1ShotSlot => Engine.UseOriginalObjectSlots &&
+        (this is X1FullCharge || this is BusterLemon { InitialX1GunPose: not null } && Profile is MegaManXBusterProfile);
+
+    protected override void OnPostSpawn()
+    {
+        base.OnPostSpawn();
+        if (!UsesX1ShotSlot || MarkedToRemove)
+            return;
+        var shots = SnesObjectPoolController.GetOrCreate(Engine, 0x1228, 64, 8);
+        if (!shots.TryReserveUntilDeath(this, out var slot))
+        {
+            Kill();
+            return;
+        }
+        Origin = slot.ApplyFractions(Origin);
+    }
+
+    // The original muzzle and impact writes change only the two pixel words.
+    protected Vector WithX1ShotFractions(Vector point) => UsesX1ShotSlot
+        ? point.RoundToFloor() + (Origin - Origin.RoundToFloor()) : point;
+
+    // $82:80B4 tests the integer origin against the viewport with a
+    // 32-pixel horizontal and 16-pixel vertical margin, upper bound excluded.
+    internal static bool OutsideX1ShotBounds(int dx, int dy, int width, int height)
+        => dx < -32 || dx >= width + 32 || dy < -16 || dy >= height + 16;
+
+    protected bool HasLeftX1Viewport()
+    {
+        var camera = Engine.Camera;
+        return KillOnOffscreen && camera != null && OutsideX1ShotBounds(
+            Origin.X.Floor() - camera.Left.Floor(), Origin.Y.Floor() - camera.Top.Floor(),
+            camera.Width.Floor(), camera.Height.Floor());
+    }
     protected abstract PlayerWeaponKind Kind
     {
         get;

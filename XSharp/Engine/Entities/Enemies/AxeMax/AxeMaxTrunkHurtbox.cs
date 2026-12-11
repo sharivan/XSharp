@@ -104,6 +104,15 @@ public class AxeMaxTrunkHurtbox : Enemy
         return base.OnPreThink();
     }
 
+    public override bool OwnsWeaponCollisionPass => Engine?.UpdatePlayerPhysicsBeforeActors == true && Trunk is { Thrown: false };
+
+    internal void CheckPileContact()
+    {
+        // The original projectile pass counts an edge contact as a hit.
+        if (OwnsWeaponCollisionPass && Alive && !MarkedToRemove)
+            CheckOriginalWeapons();
+    }
+
     protected override bool OnTakeDamage(Sprite attacker, ref FixedSingle damage)
     {
         if (Trunk.PaletteName != null)

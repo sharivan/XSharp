@@ -36,7 +36,7 @@ class LifecycleTests(unittest.TestCase):
                 verify_gameplay(rows, report, lifetimes)
             lifetimes['events']['despawn']['onlyXSharp'].pop()
             lifetimes['events']['spawn']['onlyOriginal'].append(['RayBit', 1176, 1193, 750])
-            with self.assertRaisesRegex(ValueError, 'Enemy spawn'):
+            with self.assertRaisesRegex(ValueError, 'spawn onlyOriginal'):
                 verify_gameplay(rows, report, lifetimes)
             rows[-1]['dx'] = '1'
             with self.assertRaisesRegex(ValueError, '991'):
