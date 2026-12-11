@@ -1,8 +1,7 @@
 ﻿namespace XSharp.Engine.Entities.Enemies.Bosses.Vile;
 
-public class RideArmorVile : Boss
+public class RideArmorVile : FortressBoss
 {
-    public override bool UsesSigmaBossMusic => true;
     public RideArmorVile()
     {
     }

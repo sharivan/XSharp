@@ -52,6 +52,8 @@ class ReleasePackagePolicyTests(unittest.TestCase):
                     self.write(output / "Assets/Sounds/Native" / game / "Music/manifest.json")
         self.ost = self.demo / "Assets/Sounds/OST/X1/12 - Chill Penguin.mp3"
         self.write(self.ost)
+        for track in ("19 - Boss Intro.mp3", "20 - Boss Battle.mp3", "21 - Boss Defeated.mp3"):
+            self.write(self.ost.parent / track)
         catalog = json.dumps({"levels": [{"asset": "X1/00.xlevel"}]})
         for root in (self.levels, self.sandbox / "Assets/Levels"):
             self.write(root / "catalog.json", catalog)
@@ -81,6 +83,12 @@ class ReleasePackagePolicyTests(unittest.TestCase):
         result = self.run_policy()
         self.assertEqual(0, result.returncode, result.stdout + result.stderr)
         self.assertEqual(4, result.stdout.count("archive-check"))
+
+    def test_demo_rejects_unused_fortress_music(self):
+        self.write(self.ost.parent / "05 - Sigma Intro 1.mp3")
+        result = self.run_policy()
+        self.assertNotEqual(0, result.returncode)
+        self.assertIn("Unused Demo OST", result.stderr)
 
     def test_demo_requires_the_native_sdl_library(self):
         (self.demo / "SDL2.dll").unlink()

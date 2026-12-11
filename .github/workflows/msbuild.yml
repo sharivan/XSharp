@@ -414,7 +414,9 @@ jobs:
               NativeGames = @('X1')
               Assemblies = @('XSharp.Assets.Common.dll', 'XSharp.Assets.X1.dll', 'XSharp.Assets.X1.Menus.dll')
               ExcludedGames = @('X2', 'X3')
-              RequiredAssets = @('Assets/Sounds/OST/X1/12 - Chill Penguin.mp3')
+              RequiredAssets = @('Assets/Sounds/OST/X1/12 - Chill Penguin.mp3',
+                'Assets/Sounds/OST/X1/19 - Boss Intro.mp3', 'Assets/Sounds/OST/X1/20 - Boss Battle.mp3',
+                'Assets/Sounds/OST/X1/21 - Boss Defeated.mp3')
             },
             @{
               Name = 'XSharp.LevelSandbox'
@@ -441,6 +443,12 @@ jobs:
               $path = Join-Path $output $asset
               if (-not (Test-Path -LiteralPath $path -PathType Leaf)) {
                 throw "Missing required release asset: $path"
+              }
+            }
+            if ($name -eq 'XSharpDemo') {
+              foreach ($track in Get-ChildItem -LiteralPath (Join-Path $output 'Assets/Sounds/OST') -File -Recurse -Filter '*.mp3') {
+                $relative = [IO.Path]::GetRelativePath($output, $track.FullName).Replace('\', '/')
+                if ($relative -notin $package.RequiredAssets) { throw "Unused Demo OST: $relative" }
               }
             }
             # Reject foreign content instead of accidentally making it mandatory.

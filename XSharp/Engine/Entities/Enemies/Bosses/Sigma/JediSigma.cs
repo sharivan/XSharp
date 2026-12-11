@@ -111,6 +111,7 @@ public class JediSigma : Boss, IFSMEntity<JediSigmaState>
     [Precache]
     new internal static void Precache()
     {
+        FortressBoss.PrecacheIntroduction();
         Engine.PrecacheSound("Sigma Stage", @"OST\X1\27 - Sigma Intro 2.mp3");
         Engine.PrecacheSound("Jedi Sigma Battle", @"OST\X1\28 - Sigma Battle.mp3");
         Engine.PrecacheSound("Wolf Sigma Intro", @"OST\X1\29 - Stigma Defeated.mp3");

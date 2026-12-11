@@ -49,4 +49,21 @@
 
   <ItemGroup><EmbeddedResource Include="Assets/Levels/Penguin.xlevel" LogicalName="XSharp.Demo.Assets.Levels.Penguin.xlevel" /></ItemGroup>
   <Import Project="../build/NativeAudioAssets.targets" />
+  <!-- XSharp also supplies fortress music to full game hosts. Filter those
+       transitive items only for the single-stage Demo and its publish list. -->
+  <ItemGroup>
+    <_FortressTrack Include="05 - Sigma Intro 1.mp3;06 - Sigma Boss Battle.mp3;27 - Sigma Intro 2.mp3;28 - Sigma Battle.mp3;29 - Stigma Defeated.mp3;30 - Sigma Battle 2.mp3" />
+    <_FortressSource Include="@(_FortressTrack->'$(MSBuildProjectDirectory)/../XSharp/Assets/Sounds/OST/X1/%(Identity)')" />
+  </ItemGroup>
+  <Target Name="FilterPenguinBuildMusic" AfterTargets="GetCopyToOutputDirectoryItems">
+    <ItemGroup>
+      <_SourceItemsToCopyToOutputDirectory Remove="@(_FortressSource)" MatchOnMetadata="FullPath" MatchOnMetadataOptions="PathLike" />
+      <AllItemsFullPathWithTargetPath Remove="@(_FortressSource)" MatchOnMetadata="FullPath" MatchOnMetadataOptions="PathLike" />
+    </ItemGroup>
+  </Target>
+  <Target Name="FilterPenguinPublishMusic" AfterTargets="ComputeFilesToPublish">
+    <ItemGroup>
+      <ResolvedFileToPublish Remove="@(_FortressSource)" MatchOnMetadata="FullPath" MatchOnMetadataOptions="PathLike" />
+    </ItemGroup>
+  </Target>
 </Project>

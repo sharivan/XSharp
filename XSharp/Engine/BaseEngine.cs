@@ -5947,7 +5947,8 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
     public void StopBossBattleOST()
     {
         StopOST("Boss Battle");
-        StopOST("Sigma Boss Battle");
+        if (precachedSoundsByName.ContainsKey("Sigma Boss Battle"))
+            StopOST("Sigma Boss Battle");
     }
 
     public void StopSound(int channelIndex)

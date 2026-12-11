@@ -18,10 +18,8 @@ public enum BosspiderState
     DYING
 }
 
-public class Bosspider : Boss, IFSMEntity<BosspiderState>
+public class Bosspider : FortressBoss, IFSMEntity<BosspiderState>
 {
-    public override bool UsesSigmaBossMusic => true;
-
     public const int ROUTE_ROWS = 8;
     public const int WAIT_FRAMES = 48;
     public const int ROUTE_PREVIEW_FRAMES = 60;

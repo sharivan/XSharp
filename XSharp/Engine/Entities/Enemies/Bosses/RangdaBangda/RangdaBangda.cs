@@ -1,6 +1,5 @@
 ﻿namespace XSharp.Engine.Entities.Enemies.Bosses.RangdaBangda;
 
-public class RangdaBangda : Boss
+public class RangdaBangda : FortressBoss
 {
-    public override bool UsesSigmaBossMusic => true;
 }

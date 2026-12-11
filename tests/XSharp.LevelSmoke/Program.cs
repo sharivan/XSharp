@@ -836,12 +836,14 @@ internal static class Program
         });
         snow.Spawn();
         BaseEngine.RunSingleFrame();
+        int expectedPieces = snow.OriginalControl.DebrisCount;
         snow.Break();
         snow.Break();
         if (requests.Count(r => r.Action == "Snowball breakup" && r.Command == 0x57 && r.Game == OriginalGame.X1) != 1 ||
-            engine.Entities.OfType<XSharp.Engine.Entities.Enemies.Snowball.SnowballDebrisEffect>().Count() != 10 ||
+            expectedPieces != 6 ||
+            engine.Entities.OfType<XSharp.Engine.Entities.Enemies.Snowball.SnowballDebrisEffect>().Count() != expectedPieces ||
             !new[] { 4, 6, 7 }.Any(i => engine.GetSoundChannelByIndex(i).Stream.Source?.Names.Contains("Native/X1/Common/57") == true))
-            throw new InvalidOperationException("Snowball breakup did not prepare its ten debris actors and native sound exactly once.");
+            throw new InvalidOperationException("Small snowball breakup did not prepare its six debris actors and native sound exactly once.");
         BaseEngine.RunSingleFrame();
         var boss = (XSharp.Engine.Entities.Enemies.Bosses.ChillPenguin.ChillPenguin) engine.Boss;
         boss.Origin = engine.Player.Origin + (96, -32);

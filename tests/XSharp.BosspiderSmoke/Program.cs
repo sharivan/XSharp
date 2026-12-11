@@ -10,6 +10,8 @@ public sealed class ScriptedBossEngine : DX9Engine
 {
     public static string SourceLevel { get; set; } = "";
     protected override void LoadInitialLevel() => LoadLevelPackage(SourceLevel);
+    protected override XSharp.Engine.Sound.SoundChannel CreateSoundChannel(float volume = 1)
+        => new XSharp.Engine.Sound.NAudioSoundChannel(volume) { Muted = true };
     public Keys Input { get; set; }
     protected override Keys ReadFrameInput(out bool nextFrame) { nextFrame = true; return Input; }
 }

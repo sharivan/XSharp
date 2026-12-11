@@ -25,7 +25,10 @@ dotnet build XSharpDemo/XSharpDemo.csproj -c Release
 `-p:XSharpNativeMusicFormat=source` retains the canonical format. Reusable targets
 default to `source`; executable projects opt in to MP3. Penguin's Demo still
 excludes foreign games and bulk native Music banks, using its declared existing
-OST plus X1/common effects and its capsule theme. Sandbox includes all selected
+OST (Chill Penguin, Boss Intro, Boss Battle and Boss Defeated) plus X1/common
+effects and its capsule theme. The six authored fortress tracks stay out of
+the Demo build and publish lists. Fortress bosses prepare their shared cues
+independently of Penguin and Jedi Sigma. Sandbox includes all selected
 games. The engine library does not propagate native audio transitively.
 
 Prepare the sparse overlay separately with the standalone tool:
@@ -84,3 +87,24 @@ sample-exact DSP recurrence remain unproven.
 
 Future compact native-resource playback is recorded in
 [the native audio runtime roadmap](native-audio-runtime-roadmap.md).
+
+## Penguin release checks
+
+The local Release build and publish both contained four authored tracks
+(5,024,510 bytes). Sandbox retained all ten (17,696,224 bytes). These legacy
+OST files are counted separately from the native music conversion in the
+[distribution report](native-music-distribution-validation.json).
+
+After building the Demo, run the muted room and audio checks against its own
+reduced asset tree. The first test covers enemy sounds and restored effects.
+The second enters the boss room, checks both tracks, defeats Penguin and
+returns to checkpoint zero. The separate fortress probe checks Sigma intro
+and battle loop coordinates and a 180-frame state round trip.
+
+```powershell
+$demo = (Resolve-Path XSharpDemo/bin/Release/net9.0-windows7.0).Path
+dotnet run --project tests/XSharp.LevelSmoke -c Release -- --penguin 0 "--content-root=$demo" --penguin-native-audio
+dotnet run --project tests/XSharp.LevelSmoke -c Release -- --penguin 2 "--content-root=$demo" --boss-victory
+dotnet run --project tests/XSharp.BosspiderSmoke -c Release
+python -m unittest tools.tests.test_release_package_policy
+```

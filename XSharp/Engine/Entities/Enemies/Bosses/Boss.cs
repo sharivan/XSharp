@@ -10,6 +10,24 @@ namespace XSharp.Engine.Entities.Enemies.Bosses;
 
 public delegate void BossDefeatedEvent(Boss boss, Player killer);
 
+/// <summary>Prepares the shared fortress encounter tracks only for their consumers.</summary>
+public abstract class FortressBoss : Boss
+{
+    public override bool UsesSigmaBossMusic => true;
+
+    internal static void PrecacheIntroduction()
+    {
+        Engine.PrecacheSound("Sigma Boss Intro", @"OST\X1\05 - Sigma Intro 1.mp3");
+    }
+
+    [Precache]
+    internal static void PrecacheFortressMusic()
+    {
+        PrecacheIntroduction();
+        Engine.PrecacheSound("Sigma Boss Battle", @"OST\X1\06 - Sigma Boss Battle.mp3");
+    }
+}
+
 public abstract class Boss : Enemy
 {
     protected override byte NativeDamageCommand => SoundGame == XSharp.Engine.Content.OriginalGame.X1
@@ -111,9 +129,6 @@ public abstract class Boss : Enemy
     {
         Engine.PrecacheSound("Boss Intro", @"OST\X1\19 - Boss Intro.mp3");
         Engine.PrecacheSound("Boss Battle", @"OST\X1\20 - Boss Battle.mp3");
-        // Shared with fortress bosses; these tracks must not depend on Jedi Sigma being present.
-        Engine.PrecacheSound("Sigma Boss Intro", @"OST\X1\05 - Sigma Intro 1.mp3");
-        Engine.PrecacheSound("Sigma Boss Battle", @"OST\X1\06 - Sigma Boss Battle.mp3");
         Engine.PrecacheSound("Boss Defeated", @"OST\X1\21 - Boss Defeated.mp3");
         Engine.PrecacheSound("Boss Explosion", @"X1\Boss Explosion.wav");
         Engine.PrecacheSound("Boss Final Explode", @"X1\Boss Final Explode.wav");

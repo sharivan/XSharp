@@ -55,8 +55,18 @@ public sealed class BossMusicTests : IDisposable
         channel.Protected().Setup<ISoundStream>("CreateSoundStream").Returns(stream.Object);
         Set("soundChannels", new List<SoundChannel> { channel.Object, channel.Object, channel.Object, channel.Object });
         Set("romLoaded", true);
-        // These tracks must be available from Boss itself, even when Jedi Sigma was never precached.
         Boss.Precache();
+    }
+
+    [Fact]
+    public void StandardBossPrecacheDoesNotLoadFortressMusic()
+    {
+        var cues = (Dictionary<string, int>)typeof(BaseEngine)
+            .GetField("precachedSoundsByName", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(engine)!;
+        Assert.Contains("Boss Battle", cues.Keys);
+        Assert.DoesNotContain("Sigma Boss Intro", cues.Keys);
+        Assert.DoesNotContain("Sigma Boss Battle", cues.Keys);
+        engine.StopBossBattleOST();
     }
 
     private void Set(string name, object value)
@@ -81,6 +91,10 @@ public sealed class BossMusicTests : IDisposable
     {
         Set("romLoaded", directRom);
         var boss = (Boss) Activator.CreateInstance(bossType)!;
+        if (boss is FortressBoss)
+            FortressBoss.PrecacheFortressMusic();
+        if (boss is JediSigma)
+            FortressBoss.PrecacheIntroduction();
         Set("boss", new DirectBossReference(boss));
         if (boss is JediSigma)
             engine.StartSigmaBossBattle();
@@ -121,6 +135,8 @@ public sealed class BossMusicTests : IDisposable
     public void RoomEntryAndHealthFillSelectMatchingTracksAndExistingLoops(Type bossType, bool sigmaMusic)
     {
         var boss = (Boss) Activator.CreateInstance(bossType)!;
+        if (boss is FortressBoss)
+            FortressBoss.PrecacheFortressMusic();
         Set("boss", new DirectBossReference(boss));
         engine.StartBossBattle();
         Assert.Equal(sigmaMusic
@@ -141,6 +157,7 @@ public sealed class BossMusicTests : IDisposable
     public void JediSigmaRetainsItsSharedIntroductionAndSpecializedBattleTrack()
     {
         var boss = new JediSigma();
+        FortressBoss.PrecacheIntroduction();
         Set("boss", new DirectBossReference(boss));
         engine.PrecacheSound("Jedi Sigma Battle", @"OST\X1\28 - Sigma Battle.mp3");
         engine.StartSigmaBossBattle();

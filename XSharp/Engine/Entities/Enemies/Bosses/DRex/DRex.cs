@@ -1,6 +1,5 @@
 ﻿namespace XSharp.Engine.Entities.Enemies.Bosses.DRex;
 
-public class DRex : Boss
+public class DRex : FortressBoss
 {
-    public override bool UsesSigmaBossMusic => true;
 }
