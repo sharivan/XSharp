@@ -3,9 +3,9 @@
   "hashing": "SHA256 of UTF-8 text without BOM and with normalized LF line endings",
   "scope": "Discovery of named historical validation receipts and managed test files; not a completeness claim or semantic coverage proof",
   "command": "pwsh -NoProfile -File tools/Test-Regressions.ps1 -NoRestore",
-  "historicalReceiptCount": 88,
+  "historicalReceiptCount": 89,
   "managedTestProjectCount": 9,
-  "managedTestFileCount": 503,
+  "managedTestFileCount": 505,
   "records": [
     {
       "artifact": "docs/audio-extractor-validation.json",
@@ -70,6 +70,15 @@
         "dx9-window-entry",
         "native-settings-reset",
         "explicit-graphics-lists"
+      ]
+    },
+    {
+      "artifact": "docs/development/god-mode-abyss-recovery-validation.json",
+      "sha256": "7AD7C14589F2DCB8843018C1F62A86D00702705C3D75BA350E1E931966569A6D",
+      "coverageReview": "mapped-partial",
+      "automatedCases": [
+        "god-abyss-player",
+        "god-abyss-production"
       ]
     },
     {
@@ -710,7 +719,7 @@
     },
     {
       "project": "XSharp.Render.Tests/XSharp.Render.Tests.csproj",
-      "testFileCount": 28
+      "testFileCount": 29
     },
     {
       "project": "XSharp.Scripting.Tests/XSharp.Scripting.Tests.csproj",
@@ -718,7 +727,7 @@
     },
     {
       "project": "XSharp.Tests/XSharp.Tests.csproj",
-      "testFileCount": 409
+      "testFileCount": 410
     }
   ],
   "managedTestFiles": [
@@ -791,6 +800,7 @@
     "XSharp.Render.Tests/Dx9WindowLoopTests.cs",
     "XSharp.Render.Tests/FlammingleProductionTests.cs",
     "XSharp.Render.Tests/FontCacheTests.cs",
+    "XSharp.Render.Tests/GodRecoveryProductionTests.cs",
     "XSharp.Render.Tests/GpuFadeTests.cs",
     "XSharp.Render.Tests/GraphicsConfigurationTests.cs",
     "XSharp.Render.Tests/GraphicsStartupTests.cs",
@@ -1007,6 +1017,7 @@
     "XSharp.Tests/PlayerControlSourceTests.cs",
     "XSharp.Tests/PlayerGigaCrushTests.cs",
     "XSharp.Tests/PlayerGodModeTests.cs",
+    "XSharp.Tests/PlayerGodRecoveryTests.cs",
     "XSharp.Tests/PlayerHadoukenTests.cs",
     "XSharp.Tests/PlayerHealthSettingsTests.cs",
     "XSharp.Tests/PlayerHelmetRecoveryTests.cs",

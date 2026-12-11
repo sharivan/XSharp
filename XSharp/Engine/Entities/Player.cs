@@ -1289,6 +1289,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
         CanGoOutOfCameraBounds = false;
         DeadByAbiss = false;
         TakingDamageFrameCounter = 0;
+        ResetGodRecovery();
 
         ResetKeys();
 
@@ -1731,6 +1732,8 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
             // Keep the ordinary abyss boundary and the no-clip exemption during spawn.
             if (!NoClip && Origin.Y >= Engine.Camera.Top + SCENE_SIZE)
             {
+                if (TryRecoverGodFromAbyss())
+                    return;
                 DeadByAbiss = true;
                 Die();
                 return;
@@ -3379,6 +3382,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
         ResolveWorldCeilingPenetration();
         if (Physics.UseOriginalWallSlideTiming && WallSliding)
             ResolveWallSlideFloorSnap();
+        RememberGodRecoveryGround();
         if (armorAirDashMotionPrepared || !Physics.UseOriginalWallSlideTiming || Static || NoClip || spawning || teleporting ||
             CrossingBossDoor || TakingDamage || Dying || OnLadder || Landed || WallJumping || WallSliding || Velocity.Y <= 0)
             return;

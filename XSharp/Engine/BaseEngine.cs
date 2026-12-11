@@ -3971,7 +3971,7 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
         BossIntroducing = serializer.ReadBool();
 
         string stageLayoutsState = null;
-        string consoleState = null, outputState = null, pauseMenuState = null, armorRuntimeState = null, busterRuntimeState = null, busterTrailState = null, techniqueRuntimeState = null, chargeAudioState = null;
+        string consoleState = null, outputState = null, pauseMenuState = null, armorRuntimeState = null, busterRuntimeState = null, busterTrailState = null, techniqueRuntimeState = null, chargeAudioState = null, godRecoveryState = null;
         int restoredSceneBrightness = 15;
         while (reader.BaseStream.CanSeek && reader.BaseStream.Position < reader.BaseStream.Length)
         {
@@ -3986,6 +3986,8 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
                 busterRuntimeState = payload;
             else if (extension == "xsharp-player-techniques:v1")
                 techniqueRuntimeState = payload;
+            else if (extension == "xsharp-player-god-recovery:v1")
+                godRecoveryState = payload;
             else if (extension == "xsharp-buster-charge-audio:v1")
                 chargeAudioState = payload;
             else if (extension == "xsharp-buster-trails:v1")
@@ -4006,6 +4008,7 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
         RestorePlayerBusterRuntime(busterRuntimeState);
         RestoreBusterChargeSoundRuntime(chargeAudioState);
         RestorePlayerTechniqueRuntime(techniqueRuntimeState);
+        RestorePlayerGodRecoveryRuntime(godRecoveryState);
         RestoreNativeBusterTrails(busterTrailState);
         SceneBrightness = restoredSceneBrightness;
         if (pauseMenuState != null)
@@ -4284,6 +4287,11 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
         {
             serializer.WriteString("xsharp-buster-trails:v1", false);
             serializer.WriteString(busterTrailState, false);
+        }
+        if (CapturePlayerGodRecoveryRuntime() is { } godRecoveryState)
+        {
+            serializer.WriteString("xsharp-player-god-recovery:v1", false);
+            serializer.WriteString(godRecoveryState, false);
         }
         writer.Flush();
     }

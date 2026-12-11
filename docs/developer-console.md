@@ -63,6 +63,9 @@ combines god, temporary invincibility and noclip for damage/spike checks.
 
 God mode persists across player replacement and is restored through the console
 snapshot; temporary immunity remains owned by the entity's binary state.
+God mode also recovers from an abyss to the last safe map-supported position,
+preserving HP and ordinary physics. See [abyss recovery](development/god-mode-abyss-recovery.md).
+
 Temporary immunity alone never enables `sv_god`. Enabling god releases an enemy
 capture and blocks further capture; normal physics and scripted scenes continue.
 Disabling cheats clears god mode. Save/restore regression checks retain the

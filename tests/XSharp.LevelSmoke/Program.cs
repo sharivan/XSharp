@@ -211,6 +211,7 @@ internal static class Program
             if (args.Contains("--raybit")) return RayBitSmoke.Run(engine);
             if (args.Contains("--jamminger")) return JammingerSmoke.Run(engine);
             if (args.Contains("--flammingle")) return FlammingleSmoke.Run(engine);
+            if (args.Contains("--god-abyss")) return GodRecoverySmoke.Run(engine,keys=>((ScriptedLevelEngine)engine).Input=keys);
             if (args.Contains("--sea-attacker")) return SeaAttackerSmoke.Run(engine);
             if (args.Contains("--sky-claw")) return SkyClawSmoke.Run(engine,keys=>((ScriptedLevelEngine)engine).Input=keys);
             if (args.Contains("--hotarion")) return HotarionSmoke.Run(engine,keys=>((ScriptedLevelEngine)engine).Input=keys);

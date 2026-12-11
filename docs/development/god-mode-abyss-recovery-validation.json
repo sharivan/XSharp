@@ -1,0 +1,105 @@
+{
+  "date": "2026-12-11",
+  "scope": "Engine GodMode abyss recovery; ordinary profile physics and fatal abyss behavior retained",
+  "before": {
+    "baselineCommit": "cd4cc693",
+    "failed": 6,
+    "profiles": [
+      "x1",
+      "x2",
+      "x3",
+      "legacy"
+    ],
+    "additionalCases": [
+      "NoClip followed by God recovery",
+      "spike exclusion"
+    ],
+    "failure": "Direct abyss Die() set Dying despite GodMode; no last-map-support recovery existed.",
+    "trx": "%TEMP%/xsharp-god-abyss-before/before.trx"
+  },
+  "focused": {
+    "passed": 1098,
+    "failed": 0,
+    "skipped": 0,
+    "trx": "%TEMP%/xsharp-god-abyss-focused-final/focused.trx"
+  },
+  "core": {
+    "passed": 7311,
+    "failed": 0,
+    "skipped": 0,
+    "trx": "%TEMP%/xsharp-god-abyss-core/core.trx"
+  },
+  "newRecoveryCases": {
+    "passed": 12,
+    "failed": 0,
+    "skipped": 0,
+    "scope": "Five profile cases including strict X1, NoClip, spikes, moving support, respawn, camera, ordinary temporary-immunity death and optional/absent snapshot state"
+  },
+  "physics": {
+    "passed": 50,
+    "failed": 0,
+    "skipped": 0,
+    "trx": "%TEMP%/xsharp-god-abyss-physics/physics.trx"
+  },
+  "production": {
+    "passed": 3,
+    "failed": 0,
+    "skipped": 0,
+    "trx": "%TEMP%/xsharp-god-abyss-hosts-final/host.trx",
+    "driver": "dx9",
+    "godRecovery": {
+      "passed": 1,
+      "anchorMutatedBeforeRestore": true,
+      "fullEngineSnapshot": true,
+      "healthPreserved": true,
+      "normalJumpAfterRecovery": true
+    },
+    "liftCannon": {
+      "passed": 2,
+      "modes": [
+        "general",
+        "original-object-slots"
+      ],
+      "scope": "Existing boarding/carry/jump and32-update snapshot continuation retained"
+    },
+    "muted": true
+  },
+  "iceless": {
+    "status": "passed",
+    "output": "%TEMP%/xsharp-god-abyss-iceless",
+    "equalYVxVyHpRngInputs": 418,
+    "equalXThroughFrame": 318,
+    "outsideContract": [
+      "camera",
+      "X after318"
+    ],
+    "nativeCadenceAssistance": false
+  },
+  "compatibility": {
+    "playerPositionalFieldsAdded": 0,
+    "optionalEnvelope": "xsharp-player-god-recovery:v1",
+    "payload": "Initialization plus raw fixed-point player/camera coordinates",
+    "absentEnvelope": "Restored position/camera fallback until map support is found",
+    "godConvar": "Remains independently owned/restored by console state"
+  },
+  "hostBuilds": {
+    "architecture": "x64",
+    "configurations": [
+      "XSharp.LevelSandbox Debug",
+      "XSharp.LevelSandbox Release",
+      "XSharpDemo Release",
+      "XSharpLevelEditor Debug",
+      "XSharp.LevelSmoke Debug"
+    ],
+    "warnings": 0,
+    "errors": 0,
+    "normalOutputUpdated": true,
+    "editorSelfTest": "Passed198 catalog entries and editor workflows; no engine/audio/render devices initialized.",
+    "editorLog": "%TEMP%/xsharp-god-abyss-editor.log"
+  },
+  "limits": [
+    "Position/camera recovery is not a rollback of scripts, trigger outputs, camera locks or removed map geometry.",
+    "No new original-ROM physics rule or whole-movie parity claim. Existing bounded replay contracts remain independently verified.",
+    "No new renderer/audio behavior introduced; tests run muted."
+  ]
+}

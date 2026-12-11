@@ -24,6 +24,12 @@ the independence of menu/general sprites and their static asset dependencies.
 Existing god/noclip capture restrictions are enforced at admission and active
 capture updates; enabling god also releases an already-held player immediately.
 
+The camera-relative abyss path now restores the last supported map position and
+camera while retaining health and ordinary physics. Moving sprites, spikes and
+NoClip do not become recovery anchors. The optional snapshot envelope preserves
+legacy Player field order; see [abyss recovery](god-mode-abyss-recovery.md) for
+behavior, fallback policy and current validation.
+
 ## Verification
 
 - Production `StartBossDoorCrossing` / `StopBossDoorCrossing` unit tests verify

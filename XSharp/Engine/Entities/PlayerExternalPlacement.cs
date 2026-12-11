@@ -24,7 +24,10 @@ public partial class Player
     {
         base.OnPostThink();
         if (!Engine.Paused && Alive && externalPlacementOwner?.Target is { Alive: true, MarkedToRemove: false } && !Dying && !NoClip)
+        {
             ApplyExternalPlacement(externalPlacement);
+            RememberGodRecoveryGround();
+        }
         externalPlacementOwner = null;
     }
 }
