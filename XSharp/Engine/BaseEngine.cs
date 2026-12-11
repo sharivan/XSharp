@@ -3247,6 +3247,11 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
         }
         finally { renderingShakenWorld = false; }
 
+        if (!Editing)
+            foreach (var entity in aliveEntities)
+                if (entity.Alive && !entity.MarkedToRemove && !IsInterfaceEntity(entity) && entity is ISceneOverlayEntity overlay)
+                    overlay.RenderSceneOverlay(this);
+
         foreach (var layer in huds)
         {
             for (int i = layer.Count - 1; i >= 0; i--)

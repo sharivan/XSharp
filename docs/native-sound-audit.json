@@ -1140,11 +1140,79 @@
     {
       "game": "X1",
       "actor": "Hotarion",
-      "sourceSpans": [],
-      "queueCandidates": [],
-      "reviewStatus": "needs semantic/control-flow and runtime review",
+      "sourceSpans": [
+        {
+          "address": "87A45F",
+          "length": 1408,
+          "sha256": "484A11D7A90D67E343F04440D3C91F1BD74C5FA0F5AF0887D41ED7FF152DE696",
+          "source": "docs/enemies/native/hotarion-controller-source.json"
+        },
+        {
+          "address": "88EA33",
+          "length": 49,
+          "sha256": "2E28F814BE35510082C7110172529372BC9243BAC7D79EC29829C18C8425A464",
+          "source": "docs/enemies/native/hotarion-controller-source.json"
+        },
+        {
+          "address": "8281E8",
+          "length": 86,
+          "sha256": "2C565E3C2082B06C18C3D86C030F89D823A99886290655D14D1E54CA52BEB6F2",
+          "source": "docs/enemies/native/hotarion-controller-source.json"
+        },
+        {
+          "address": "879ED4",
+          "length": 30,
+          "sha256": "D5ED6D5CF9FF19564A0D266608C232154E2C60577FA02085F561AC0328FFBA6C",
+          "source": "docs/enemies/native/hotarion-controller-source.json"
+        },
+        {
+          "address": "84A1D0",
+          "length": 55,
+          "sha256": "661D067767239D0C508CAEBF9679878573D8EACC516D90206673DE2C7795F970",
+          "source": "docs/enemies/native/hotarion-controller-source.json"
+        },
+        {
+          "address": "86D0C6",
+          "length": 624,
+          "sha256": "32E60D3BD193637F0F58E2DF482CB2AC58937BF456323A04E27BAF57F2A54D43",
+          "source": "docs/enemies/native/hotarion-controller-source.json"
+        },
+        {
+          "address": "80F53B",
+          "length": 5,
+          "sha256": "A173365A4FD2407BD4CF4BE3294B16554819D48D6C86A5050AA0AD6D80E383FC",
+          "source": "docs/enemies/native/hotarion-controller-source.json"
+        },
+        {
+          "address": "86EF37",
+          "length": 10,
+          "sha256": "55378A94663E63AEB5820BD2925E4DB0A587EDAB5FD715F779F6A9FCEF9601CB",
+          "source": "docs/enemies/native/hotarion-controller-source.json"
+        },
+        {
+          "address": "86EF7D",
+          "length": 30,
+          "sha256": "B705A9A9B3A7C79D4DD664E4B7408F5391C1BF29244E9F99028878F26C08D4F4",
+          "source": "docs/enemies/native/hotarion-controller-source.json"
+        },
+        {
+          "address": "849E10",
+          "length": 67,
+          "sha256": "6274C3F74B791CF8395A45428FFFDD37F7D503A60FBCAD0B2EEEC5BD1E2F4371",
+          "source": "docs/enemies/native/hotarion-controller-source.json"
+        }
+      ],
+      "queueCandidates": [
+        {
+          "address": "87A6A3",
+          "target": "8088A2",
+          "catalogMappings": []
+        }
+      ],
+      "reviewStatus": "partial semantic review",
       "eventId": 55,
-      "art": "XSharp.Enemies.X1/Assets/Enemies/Hotarion.json"
+      "art": "XSharp.Enemies.X1/Assets/Enemies/Hotarion.json",
+      "semanticReview": "docs/enemies/native/hotarion-controller-source.json"
     },
     {
       "game": "X1",
@@ -4241,7 +4309,7 @@
   ],
   "summary": {
     "entries": 120,
-    "entriesWithSourceSpans": 68,
-    "queueCandidateReferences": 76
+    "entriesWithSourceSpans": 69,
+    "queueCandidateReferences": 77
   }
 }

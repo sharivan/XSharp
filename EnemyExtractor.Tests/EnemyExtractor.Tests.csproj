@@ -38,6 +38,8 @@
     <None Include="../XSharp.Enemies.X1/Assets/Enemies/LadderYadder.json" Link="Fixtures/LadderYadder/LadderYadder.json" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../XSharp.Enemies.X1/Assets/Enemies/SkyClaw*.png" Link="Fixtures/SkyClaw/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../XSharp.Enemies.X1/Assets/Enemies/SkyClaw*.json" Link="Fixtures/SkyClaw/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../XSharp.Enemies.X1/Assets/Enemies/Hotarion.png" Link="Fixtures/Hotarion/Hotarion.png" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../XSharp.Enemies.X1/Assets/Enemies/Hotarion.json" Link="Fixtures/Hotarion/Hotarion.json" CopyToOutputDirectory="PreserveNewest" />
     <PackageReference Include="xunit" Version="2.9.2" />
     <PackageReference Include="xunit.runner.visualstudio" Version="2.8.2" PrivateAssets="all" />
     <ProjectReference Include="../EnemyExtractor/EnemyExtractor.csproj" />

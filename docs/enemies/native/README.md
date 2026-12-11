@@ -259,3 +259,9 @@ player/native scheduling/PPU and other-stage blast palettes remain precision wor
 debris, preserve sound23 even on allocation failure and keep regular4A distinct.
 Pressure RNG and save/resume occupancy have explicit coverage; unreviewed pool
 members and common02 visual/lifetime precision remain separate work.
+
+[Hotarion](hotarion-controller.md) now uses six-pixel source flight, small30
+cosmetic afterimages, row1 weapon damage and eighteen-update light collapse.
+Twenty-four isolated opcode contexts validate window bytes. A prepared scene
+overlay integrates the light into rendering before HUD; exact original SNES
+color/layer composition and whole-stage parity remain separate precision work.

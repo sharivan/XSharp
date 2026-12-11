@@ -189,7 +189,11 @@
       "Actor": "XSharp.Enemies.X1.Hotarion, XSharp.Enemies.X1",
       "EventId": 55,
       "Status": "functional approximation",
-      "Implementation": "optional content module"
+      "Implementation": "optional content module",
+      "SourceReview": "native/hotarion-controller.md",
+      "ControllerPacket": "native/hotarion-controller-source.json",
+      "NativeRuntimeParity": "not verified",
+      "ControllerReview": "Source-derived functional body, cosmetic trail and window geometry integrated; exact SNES color composition remains pending"
     },
     {
       "Game": "X1",

@@ -9,7 +9,7 @@
   "TransparentTiles": null,
   "ResolvedContextLevel": -1,
   "ResolvedContextLoadSet": -1,
-  "Fidelity": "Original geometry and palette; approximate animation",
+  "Fidelity": "Original geometry and palette; source animation programs",
   "Diagnostics": [],
   "Palette": [
     [
@@ -177,25 +177,20 @@
   ],
   "Idle": [
     0,
-    1
+    1,
+    2
   ],
   "Move": [
     0,
     1,
-    2,
-    3
+    2
   ],
-  "Attack": [
-    2,
-    3
-  ],
-  "Shot": [
-    4
-  ],
+  "Attack": [],
+  "Shot": [],
   "Hitbox": [
+    -10,
     -8,
-    -22,
-    20,
-    22
+    10,
+    8
   ]
 }

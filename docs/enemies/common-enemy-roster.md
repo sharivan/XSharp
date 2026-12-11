@@ -78,7 +78,7 @@ entity factory; they are not additional original object-event IDs.
 | Flamer | `38` | Native player-facing body, linked four-part flames and independent fade; calibration deferred |
 | GroundSineFaller | `10` | Native pursuit, terrain fall/settling and own 25-frame ground variant; calibration deferred |
 | Gulpfer | `1D` | Source drift, suction/capture, swallowed struggle/shooting and own death/bubbles; [review](native/gulpfer-controller.md) |
-| Hotarion | `37` | Wave / Drop |
+| Hotarion | `37` | Native horizontal flight / cosmetic small30 / light windows; no projectile attack |
 | Iworm | `06` | Patrol / None |
 | LadderYadder | `3B` | [Native ladder controller](native/ladder-yadder-controller.md), no projectile |
 | LiftCannon | `59` | Lift / Aimed |

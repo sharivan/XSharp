@@ -1,0 +1,487 @@
+{
+  "romSha1": "449A00631208FBCC8D58209E66D0D488674B7FB1",
+  "entry": "87A7F6",
+  "scope": "Actual opcode execution of the isolated window rasterizer; controlled scratch contexts, not full-game PPU or activation parity.",
+  "cases": [
+    {
+      "rightFacing": false,
+      "top": -100,
+      "closing": false,
+      "state": {
+        "52": 128,
+        "54": 65436,
+        "56": 100,
+        "57": 1,
+        "59": 49,
+        "62": 12,
+        "31": 0,
+        "3": 0,
+        "11": 0
+      },
+      "left": "jIyMjIyMjIyMjIyMjIyMjIyMjI2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2Njo6Ojo6Ojo6Ojo6OjYyNjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY6Ojo6Ojo6Ojo6Ojo6Ojo6Ojo6Ojo6Ojo6Oj4+Pj4+Pj4+Pj4+Pjo2MjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIz//////////////////////////////////wAA",
+      "right": "//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+      "radius": 12,
+      "clipped": 0
+    },
+    {
+      "rightFacing": false,
+      "top": -100,
+      "closing": true,
+      "state": {
+        "52": 128,
+        "54": 65436,
+        "56": 100,
+        "57": 1,
+        "59": 19,
+        "62": 0,
+        "31": 48,
+        "3": 1,
+        "11": 0
+      },
+      "left": "gICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgID//////////////////////////////////////////////////////////////////////////wAA",
+      "right": "z8/Pz8/Pz8/Pz8/Pz8/Pz8/Pz8/Pz8/Pz8/Pz8/Pz8/Pz8/Pz8/Pz8/Pz8/Pz8/Pz8/Pz8/Pz8/Pz8/Pz8/Pz8/Pz8/Pz8/Pz8/Pz8/Pz8/Pz8/Pz8/Pz8/Pz8/Pz8/Pz8/Pz8/Pz8/Pz8/Pz8/Pz8/Pz8/Pz8/Pz8/Pz8/Pz8/Pz8/Pz8/Pz8/Pz8/Pz8/Pz8/Pz8/Pz8/Pz8/Pz8/Pz8/Pz8/Pz8/Pz8/Pz8/Pz88AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+      "radius": 0,
+      "clipped": 0
+    },
+    {
+      "rightFacing": false,
+      "top": -24,
+      "closing": false,
+      "state": {
+        "52": 128,
+        "54": 65512,
+        "56": 24,
+        "57": 1,
+        "59": 49,
+        "62": 12,
+        "31": 0,
+        "3": 0,
+        "11": 0
+      },
+      "left": "gICAgIGBgYGCgoKCg4ODhISFhYaHiImKi4z//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////wAA",
+      "right": "//////////////////////////////////8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+      "radius": 11,
+      "clipped": 0
+    },
+    {
+      "rightFacing": false,
+      "top": -24,
+      "closing": true,
+      "state": {
+        "52": 128,
+        "54": 65512,
+        "56": 24,
+        "57": 1,
+        "59": 19,
+        "62": 0,
+        "31": 48,
+        "3": 1,
+        "11": 0
+      },
+      "left": "gICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICA",
+      "right": "z8/Pz8/Pz8/Pz8/Pz8/Pz8/Pz8/Pz8/Pz8/Pz8/Pz8/Pz8/Pz8/Pz8/Pz8/Pz8/Pz8/Pz8/Pz8/Pz8/Pz8/Pz8/Pz8/Pz8/Pz8/Pz8/Pz8/Pz8/Pz8/Pz8/Pz8/Pz8/Pz8/Pz8/Pz8/Pz8/Pz8/Pz8/Pz8/Pz8/Pz8/Pz8/Pz8/Pz8/Pz8/Pz8/Pz8/Pz8/Pz8/Pz8/Pz8/Pz8/Pz8/Pz8/Pz8/Pz8/Pz8/Pz8/Pz8/Pz8/Pz8/Pz8/Pz8/Pz8/Pz8/Pz8/Pz8/Pz8/Pz8/Pz8/Pz8/Pz8/Pz8/Pz8/Pz8/Pz8/Pz8/Pz8/P",
+      "radius": 0,
+      "clipped": 0
+    },
+    {
+      "rightFacing": false,
+      "top": 0,
+      "closing": false,
+      "state": {
+        "52": 128,
+        "54": 0,
+        "56": 0,
+        "57": 0,
+        "59": 49,
+        "62": 12,
+        "31": 0,
+        "3": 0,
+        "11": 0
+      },
+      "left": "//+Mi4qJiIeGhYWEhIODg4KCgoKBgYGBgICAgICBgYGBgoKCgoODg4SEhYWGh4iJiouM//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////8A",
+      "right": "AAD/////////////////////////////////////////////////////////////////AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+      "radius": 11,
+      "clipped": 0
+    },
+    {
+      "rightFacing": false,
+      "top": 0,
+      "closing": true,
+      "state": {
+        "52": 128,
+        "54": 0,
+        "56": 0,
+        "57": 0,
+        "59": 19,
+        "62": 0,
+        "31": 48,
+        "3": 1,
+        "11": 0
+      },
+      "left": "//+AgICAgICAgICAgICAgICAgICA//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////8A",
+      "right": "AADPz8/Pz8/Pz8/Pz8/Pz8/Pz8/PAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+      "radius": 0,
+      "clipped": 0
+    },
+    {
+      "rightFacing": false,
+      "top": 76,
+      "closing": false,
+      "state": {
+        "52": 128,
+        "54": 76,
+        "56": 0,
+        "57": 0,
+        "59": 49,
+        "62": 12,
+        "31": 0,
+        "3": 0,
+        "11": 0
+      },
+      "left": "/////////////////////////////////////////////////////////////////////////////////////////////////////4yLiomIh4aFhYSEg4ODgoKCgoGBgYGAgICAgIGBgYGCgoKCg4ODhISFhYaHiImKi4z///////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////8A",
+      "right": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAP////////////////////////////////////////////////////////////////8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+      "radius": 11,
+      "clipped": 0
+    },
+    {
+      "rightFacing": false,
+      "top": 76,
+      "closing": true,
+      "state": {
+        "52": 128,
+        "54": 76,
+        "56": 0,
+        "57": 0,
+        "59": 19,
+        "62": 0,
+        "31": 48,
+        "3": 1,
+        "11": 0
+      },
+      "left": "/////////////////////////////////////////////////////////////////////////////////////////////////////4CAgICAgICAgICAgICAgICAgID///////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////8A",
+      "right": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAM/Pz8/Pz8/Pz8/Pz8/Pz8/Pz88AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+      "radius": 0,
+      "clipped": 0
+    },
+    {
+      "rightFacing": false,
+      "top": 224,
+      "closing": false,
+      "state": {
+        "52": 128,
+        "54": 224,
+        "56": 0,
+        "57": 0,
+        "59": 49,
+        "62": 12,
+        "31": 0,
+        "3": 0,
+        "11": 0
+      },
+      "left": "//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////+Mi4qJiIeGhYWE",
+      "right": "goKCgoODg4SEhYWGh4iJiouM//8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD/////////////",
+      "radius": 11,
+      "clipped": 0
+    },
+    {
+      "rightFacing": false,
+      "top": 224,
+      "closing": true,
+      "state": {
+        "52": 128,
+        "54": 224,
+        "56": 0,
+        "57": 0,
+        "59": 19,
+        "62": 0,
+        "31": 48,
+        "3": 1,
+        "11": 0
+      },
+      "left": "//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////+AgICAgICAgICA",
+      "right": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADPz8/Pz8/Pz8/P",
+      "radius": 0,
+      "clipped": 0
+    },
+    {
+      "rightFacing": false,
+      "top": 276,
+      "closing": false,
+      "state": {
+        "52": 128,
+        "54": 276,
+        "56": 0,
+        "57": 0,
+        "59": 49,
+        "62": 12,
+        "31": 0,
+        "3": 0,
+        "11": 0
+      },
+      "left": "////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////",
+      "right": "////////////////////////////AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+      "radius": 12,
+      "clipped": 0
+    },
+    {
+      "rightFacing": false,
+      "top": 276,
+      "closing": true,
+      "state": {
+        "52": 128,
+        "54": 276,
+        "56": 0,
+        "57": 0,
+        "59": 19,
+        "62": 0,
+        "31": 48,
+        "3": 1,
+        "11": 0
+      },
+      "left": "////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////",
+      "right": "////////////////////////////AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+      "radius": 0,
+      "clipped": 0
+    },
+    {
+      "rightFacing": true,
+      "top": -100,
+      "closing": false,
+      "state": {
+        "52": 128,
+        "54": 65436,
+        "56": 100,
+        "57": 1,
+        "59": 49,
+        "62": 12,
+        "31": 0,
+        "3": 0,
+        "11": 1
+      },
+      "left": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD//////////////////////////////////wAA",
+      "right": "dHR0dHR0dHR0dHR0dHR0dHR0dHNzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3NzcnJycnJycnJycnJyc3Rzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3JycnJycnJycnJycnJycnJycnJycnJycnJycXFxcXFxcXFxcXFxcnN0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHR0dHQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+      "radius": 12,
+      "clipped": 0
+    },
+    {
+      "rightFacing": true,
+      "top": -100,
+      "closing": true,
+      "state": {
+        "52": 128,
+        "54": 65436,
+        "56": 100,
+        "57": 1,
+        "59": 19,
+        "62": 0,
+        "31": 48,
+        "3": 1,
+        "11": 1
+      },
+      "left": "MDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDD//////////////////////////////////////////////////////////////////////////wAA",
+      "right": "gICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+      "radius": 0,
+      "clipped": 0
+    },
+    {
+      "rightFacing": true,
+      "top": -24,
+      "closing": false,
+      "state": {
+        "52": 128,
+        "54": 65512,
+        "56": 24,
+        "57": 1,
+        "59": 49,
+        "62": 12,
+        "31": 0,
+        "3": 0,
+        "11": 1
+      },
+      "left": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////wAA",
+      "right": "gICAgH9/f39+fn5+fX19fHx7e3p5eHd2dXQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+      "radius": 11,
+      "clipped": 0
+    },
+    {
+      "rightFacing": true,
+      "top": -24,
+      "closing": true,
+      "state": {
+        "52": 128,
+        "54": 65512,
+        "56": 24,
+        "57": 1,
+        "59": 19,
+        "62": 0,
+        "31": 48,
+        "3": 1,
+        "11": 1
+      },
+      "left": "MDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAw",
+      "right": "gICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICA",
+      "radius": 0,
+      "clipped": 0
+    },
+    {
+      "rightFacing": true,
+      "top": 0,
+      "closing": false,
+      "state": {
+        "52": 128,
+        "54": 0,
+        "56": 0,
+        "57": 0,
+        "59": 49,
+        "62": 12,
+        "31": 0,
+        "3": 0,
+        "11": 1
+      },
+      "left": "//8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////8A",
+      "right": "AAB0dXZ3eHl6e3t8fH19fX5+fn5/f39/gICAgIB/f39/fn5+fn19fXx8e3t6eXh3dnV0AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+      "radius": 11,
+      "clipped": 0
+    },
+    {
+      "rightFacing": true,
+      "top": 0,
+      "closing": true,
+      "state": {
+        "52": 128,
+        "54": 0,
+        "56": 0,
+        "57": 0,
+        "59": 19,
+        "62": 0,
+        "31": 48,
+        "3": 1,
+        "11": 1
+      },
+      "left": "//8wMDAwMDAwMDAwMDAwMDAwMDAw//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////8A",
+      "right": "AACAgICAgICAgICAgICAgICAgICAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+      "radius": 0,
+      "clipped": 0
+    },
+    {
+      "rightFacing": true,
+      "top": 76,
+      "closing": false,
+      "state": {
+        "52": 128,
+        "54": 76,
+        "56": 0,
+        "57": 0,
+        "59": 49,
+        "62": 12,
+        "31": 0,
+        "3": 0,
+        "11": 1
+      },
+      "left": "/////////////////////////////////////////////////////////////////////////////////////////////////////wAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD///////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////8A",
+      "right": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAHR1dnd4eXp7e3x8fX19fn5+fn9/f3+AgICAgH9/f39+fn5+fX19fHx7e3p5eHd2dXQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+      "radius": 11,
+      "clipped": 0
+    },
+    {
+      "rightFacing": true,
+      "top": 76,
+      "closing": true,
+      "state": {
+        "52": 128,
+        "54": 76,
+        "56": 0,
+        "57": 0,
+        "59": 19,
+        "62": 0,
+        "31": 48,
+        "3": 1,
+        "11": 1
+      },
+      "left": "/////////////////////////////////////////////////////////////////////////////////////////////////////zAwMDAwMDAwMDAwMDAwMDAwMDD///////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////8A",
+      "right": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAICAgICAgICAgICAgICAgICAgIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+      "radius": 0,
+      "clipped": 0
+    },
+    {
+      "rightFacing": true,
+      "top": 224,
+      "closing": false,
+      "state": {
+        "52": 128,
+        "54": 224,
+        "56": 0,
+        "57": 0,
+        "59": 49,
+        "62": 12,
+        "31": 0,
+        "3": 0,
+        "11": 1
+      },
+      "left": "//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////8AAAAAAAAAAAAA",
+      "right": "AAAAAAAAAAAAAAAAAAAAAAAA//8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAB0dXZ3eHl6e3t8",
+      "radius": 11,
+      "clipped": 0
+    },
+    {
+      "rightFacing": true,
+      "top": 224,
+      "closing": true,
+      "state": {
+        "52": 128,
+        "54": 224,
+        "56": 0,
+        "57": 0,
+        "59": 19,
+        "62": 0,
+        "31": 48,
+        "3": 1,
+        "11": 1
+      },
+      "left": "//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////8wMDAwMDAwMDAw",
+      "right": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACAgICAgICAgICA",
+      "radius": 0,
+      "clipped": 0
+    },
+    {
+      "rightFacing": true,
+      "top": 276,
+      "closing": false,
+      "state": {
+        "52": 128,
+        "54": 276,
+        "56": 0,
+        "57": 0,
+        "59": 49,
+        "62": 12,
+        "31": 0,
+        "3": 0,
+        "11": 1
+      },
+      "left": "////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////",
+      "right": "////////////////////////////AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+      "radius": 12,
+      "clipped": 0
+    },
+    {
+      "rightFacing": true,
+      "top": 276,
+      "closing": true,
+      "state": {
+        "52": 128,
+        "54": 276,
+        "56": 0,
+        "57": 0,
+        "59": 19,
+        "62": 0,
+        "31": 48,
+        "3": 1,
+        "11": 1
+      },
+      "left": "////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////",
+      "right": "////////////////////////////AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+      "radius": 0,
+      "clipped": 0
+    }
+  ]
+}

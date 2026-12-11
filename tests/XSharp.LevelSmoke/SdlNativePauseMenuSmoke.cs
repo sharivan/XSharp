@@ -28,7 +28,8 @@ internal static class SdlNativePauseMenuSmoke
         dynamic init = new ExpandoObject();
         init.control = form;
         init.rendererDriver = driver;
-        var level = LevelDefinition.FromResource("X1/Penguin", Assembly.Load("XSharpDemo"), "XSharp.Demo.Assets.Levels.Penguin.xlevel");
+        LevelDefinition level = LevelDefinition.FromResource("X1/Penguin", Assembly.Load("XSharpDemo"), "XSharp.Demo.Assets.Levels.Penguin.xlevel");
+        if(args.Contains("--hotarion")) level = new HotarionLevel(level);
         BaseEngine.Initialize(typeof(ProbeEngine), (object) init,
             new IGameContentModule[] { new XSharp.Enemies.X1.X1EnemiesModule(), new XSharp.Objects.X1.X1ObjectsModule(), new XSharp.Bosses.X1.X1BossesModule() },
             new CampaignGameManager("native-sdl-smoke", [level], level.Id), engine =>
@@ -37,7 +38,13 @@ internal static class SdlNativePauseMenuSmoke
                 engine.ConsoleAutoConfig = false;
                 foreach (string arg in args.Where(arg => arg.StartsWith("--asset-package=")))
                     engine.RegisterAssetAssembly(Assembly.LoadFrom(Path.GetFullPath(arg[16..])));
-                if(args.Contains("--crystal-hunter"))
+                if(args.Contains("--hotarion"))
+                {
+                    engine.PlayerProfile=XSharp.Engine.Players.PlayerProfile.X1;
+                    engine.PlayerBuster=XSharp.Engine.Players.BusterProfile.X1;
+                    engine.UseOriginalObjectSlots=args.Contains("--original-object-slots");
+                }
+                else if(args.Contains("--crystal-hunter"))
                 {
                     engine.PlayerProfile=XSharp.Engine.Players.PlayerProfile.X2;
                     engine.EquipArmor(ArmorParts.Arms,new(OriginalGame.X2));
@@ -61,6 +68,9 @@ internal static class SdlNativePauseMenuSmoke
             Tick(GameKeys.NONE);
         Require(engine.Device.Driver == driver && engine.Player.Alive, "Wrong driver or failed level startup.");
         engine.Player.Invincible = true;
+        if(args.Contains("--hotarion"))
+            return HotarionSmoke.Run(engine,keys=>engine.Input=keys,
+                ()=>engine.Device.ReadPixels(768,672),callback=>engine.BeforePresent=callback);
         if(args.Contains("--settings-reset"))
         {
             var settingCues = new List<XSharp.Engine.Sound.NativeSoundRequest>();
@@ -191,6 +201,14 @@ internal static class SdlNativePauseMenuSmoke
     {
         if (!condition)
             throw new InvalidOperationException(message);
+    }
+
+    private sealed class HotarionLevel(LevelDefinition inner) : LevelDefinition(inner.Id,inner.OpenPackage)
+    {
+        public override void OnLoaded(BaseEngine engine)
+        {
+            inner.OnLoaded(engine);engine.PrecacheEntityAssets<XSharp.Enemies.X1.Hotarion>();
+        }
     }
 
     private sealed class ProbeEngine : SdlEngine

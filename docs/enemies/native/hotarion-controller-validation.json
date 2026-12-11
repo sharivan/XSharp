@@ -1,0 +1,166 @@
+{
+  "date": "2026-12-11",
+  "scope": "Source-derived X1 Hotarion body, cosmetic small30 and native window geometry; approximate black-shadow composition",
+  "failingBefore": {
+    "test": "HotarionUsesTheNativeSixPixelHorizontalFlightInsteadOfGenericIdle",
+    "result": "Failed: generic idle stayed at100,100 instead of112,100.",
+    "trx": "%TEMP%/xsharp-hotarion-before/before.trx"
+  },
+  "focused": {
+    "coreAndCommonIntegrationAndSettingsPassed": 1380,
+    "artPassed": 1,
+    "pythonSourcePassed": 4,
+    "failed": 0,
+    "skipped": 0,
+    "trx": "%TEMP%/xsharp-hotarion-focused-final/focused.trx",
+    "artTrx": "%TEMP%/xsharp-hotarion-art/art.trx"
+  },
+  "isolatedSourceWindow": {
+    "entry": "87:A7F6",
+    "contexts": 24,
+    "leftBytesPerContext": 234,
+    "rightBytesPerContext": 234,
+    "scratchCounters": [
+      "radius",
+      "clipped"
+    ],
+    "result": "passed",
+    "scope": "Actual isolated opcode execution with controlled scratch; not full original-game activation or PPU comparison"
+  },
+  "productionHost": {
+    "status": "passed",
+    "scope": "Controlled imported-level encounters; not original-game movies",
+    "firstDirect3D11Run": "passed",
+    "saveResumeFrames": 20,
+    "collapseUpdates": 18,
+    "flightAdditionalRngDraws": 0,
+    "deathAdditionalRngDraws": 1,
+    "lightCues": 1,
+    "explosionCues": 1,
+    "lateSoundPrecache": 0,
+    "muted": true,
+    "drivers": [
+      "dx9",
+      "direct3d11",
+      "opengl"
+    ],
+    "slotModes": [
+      "general",
+      "original-object-slots"
+    ],
+    "passed": 6,
+    "failed": 0,
+    "skipped": 0,
+    "trx": "%TEMP%/xsharp-hotarion-hosts/host.trx",
+    "overlayPixelComparison": "D3D11/OpenGL: world changes and unchanged health HUD; not original PPU comparison"
+  },
+  "fullGate": {
+    "status": "passed",
+    "command": "tools/Test-Regressions.ps1 -NoRestore",
+    "output": "%TEMP%/xsharp-hotarion-regressions-final",
+    "managedProjects": [
+      {
+        "project": "dotnet-AudioExtractor.Tests",
+        "passed": 60,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "project": "dotnet-EnemyExtractor.Tests",
+        "passed": 120,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "project": "dotnet-XSharp.Audio.Tests",
+        "passed": 120,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "project": "dotnet-XSharp.Console.Tests",
+        "passed": 53,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "project": "dotnet-XSharp.LevelEditing.Tests",
+        "passed": 58,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "project": "dotnet-XSharp.Physics.Tests",
+        "passed": 50,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "project": "dotnet-XSharp.Render.Tests",
+        "passed": 145,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "project": "dotnet-XSharp.Scripting.Tests",
+        "passed": 31,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "project": "dotnet-XSharp.Tests",
+        "passed": 7283,
+        "failed": 0,
+        "skipped": 0
+      }
+    ],
+    "managedPassed": 7920,
+    "pythonSuites": [
+      {
+        "suite": "coverage-inventory",
+        "passed": 4
+      },
+      {
+        "suite": "tools",
+        "passed": 56
+      },
+      {
+        "suite": "parity",
+        "passed": 102
+      },
+      {
+        "suite": "levels",
+        "passed": 28
+      },
+      {
+        "suite": "bizhawk-tools",
+        "passed": 33
+      }
+    ],
+    "pythonPassed": 223,
+    "failed": 0,
+    "skipped": 0,
+    "iceless": "Y/VX/VY/HP/RNG across418 inputs and X through318 retained; camera and later X remain outside the contract."
+  },
+  "limits": [
+    "Black alpha composition is a functional adapter, not certified SNES CGADSUB per-layer/fixed-color rendering.",
+    "Exact window-lane coexistence, native regular pool/scheduling, contact/priority and slot residue remain open.",
+    "Controlled isolated raster contexts do not prove every camera/activation state or foreign scratch corruption.",
+    "Stage6 paletteFA and eight source atlas frames are validated; full dynamic stage palette/PPU/acoustic parity is not established.",
+    "No new live original-game capture or complete movie parity claim. Existing bounded calibrated clips remain separate contracts."
+  ],
+  "hostBuilds": {
+    "architecture": "x64",
+    "configurations": [
+      "XSharp.LevelSandbox Debug",
+      "XSharp.LevelSandbox Release",
+      "XSharpDemo Release",
+      "XSharpLevelEditor Debug"
+    ],
+    "warnings": 0,
+    "errors": 0,
+    "normalOutputUpdated": true,
+    "editorSelfTest": "Passed198 catalog entries and editor workflows; no engine/audio/render devices initialized.",
+    "editorLog": "%TEMP%/xsharp-hotarion-editor-final.log"
+  }
+}

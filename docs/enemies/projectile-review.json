@@ -73,11 +73,10 @@
       "Game": "X1",
       "Name": "Hotarion",
       "SourcePacket": "x1/37-hotarion",
-      "Shot": [
-        4
-      ],
-      "Status": "visual inspection performed; native projectile selection/control review pending",
-      "NativeRuntimeParity": "not verified"
+      "Shot": [],
+      "Status": "Source small30 is cosmetic only; own frames3..7, native animation/gravity/lifetime; no hostile firing",
+      "NativeRuntimeParity": "not verified",
+      "SourceReview": "native/hotarion-controller.md"
     },
     {
       "Game": "X1",

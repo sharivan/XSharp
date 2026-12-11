@@ -1623,6 +1623,83 @@
       "coverageReview": "mapped-partial",
       "assertionsReviewed": "Pinned helper cue23, small and regular allocator calls,31-slot bounds and exact retained source regeneration",
       "notEstablished": "Unreviewed small actors/residue, regular15 pool, native small02 PPU/lifetime and old legacy-type snapshot slot reassignment are not established."
+    },
+    {
+      "id": "hotarion-model",
+      "receipt": "docs/enemies/native/hotarion-controller-validation.json",
+      "receiptSha256": "8281D872187AD42FE8F2E9DB6894E561BC0DA192D4CB5557327ECD32C87D5A06",
+      "testSource": "XSharp.Tests/X1HotarionControlTests.cs",
+      "testSourceSha256": "2764164B5124A335E55BF5489AF9B5563FC667AFB1B9718D00C10B2CAC091FE8",
+      "methods": [
+        "WindowBytesMatchIsolatedExecutionOfTheOriginalRasterizer",
+        "InitialFacingIsChosenOnceAndFlightEmitsCosmeticTrailsEveryThirdMotionUpdate",
+        "WaitingOutsideTheEntryGateQueuesTheSourceLampCommandOnEveryAttempt",
+        "WindowScanPreservesByteGeometryAndTerminatesForClippedRows",
+        "NativeLightStartsInTwoStepsAndCollapseShrinksThenClosesWithoutStoppingFlight",
+        "BothDirectionsAndWindowScratchResumeExactlyFromSerializedControllerState",
+        "SmallThirtyTrailAcceleratesBeforeMotionAndHasNoContactOrBodyFrames"
+      ],
+      "coverageReview": "mapped-partial",
+      "assertionsReviewed": "Both directions, three-update trail emission, entry gate, light phases, eighteen-update collapse, clipped scan and serialized native windows;24 isolated actual opcode contexts",
+      "notEstablished": "Original whole-stage movie/PPU/acoustic parity, native color math/window lanes/task/priority/pool residue and all camera contexts are not established."
+    },
+    {
+      "id": "hotarion-runtime",
+      "receipt": "docs/enemies/native/hotarion-controller-validation.json",
+      "receiptSha256": "8281D872187AD42FE8F2E9DB6894E561BC0DA192D4CB5557327ECD32C87D5A06",
+      "testSource": "XSharp.Tests/HotarionNativeTests.cs",
+      "testSourceSha256": "D200A2BEB9F4384681AEFA6271A4B63241D1A1541E3A3E410EB5BED4211AD570",
+      "methods": [
+        "HotarionUsesTheNativeSixPixelHorizontalFlightInsteadOfGenericIdle",
+        "HotarionTrailsUseTheirOwnFramesWithoutProjectilesOrRng",
+        "HotarionLimitsConcurrentBodiesAndKeepsOneSceneOverlay",
+        "HotarionNormalBusterUsesRowOneAndEmitsOneExplosionAndOneDropDrawBeforeCollapse"
+      ],
+      "coverageReview": "mapped-partial",
+      "assertionsReviewed": "Live native horizontal movement, no hostile projectile, cosmetic frames/no RNG, concurrent admission, one scene mask, row1 normal buster damage and single death/drop",
+      "notEstablished": "Original whole-stage movie/PPU/acoustic parity, native color math/window lanes/task/priority/pool residue and all camera contexts are not established."
+    },
+    {
+      "id": "hotarion-art",
+      "receipt": "docs/enemies/native/hotarion-controller-validation.json",
+      "receiptSha256": "8281D872187AD42FE8F2E9DB6894E561BC0DA192D4CB5557327ECD32C87D5A06",
+      "testSource": "EnemyExtractor.Tests/HotarionArtTests.cs",
+      "testSourceSha256": "BFDA604A6CB62D339837CA1C58F03FC0B906F08E8928D441B9641CE67D1E45EF",
+      "methods": [
+        "BodyAndFiveCosmeticTrailFramesRegenerateTheirPixelsPaletteAndOrigins"
+      ],
+      "coverageReview": "mapped-partial",
+      "assertionsReviewed": "All eight native frame RGBA pixels, dimensions and pivots against pinned ROM composition",
+      "notEstablished": "Original whole-stage movie/PPU/acoustic parity, native color math/window lanes/task/priority/pool residue and all camera contexts are not established."
+    },
+    {
+      "id": "hotarion-production",
+      "receipt": "docs/enemies/native/hotarion-controller-validation.json",
+      "receiptSha256": "8281D872187AD42FE8F2E9DB6894E561BC0DA192D4CB5557327ECD32C87D5A06",
+      "testSource": "XSharp.Render.Tests/HotarionProductionTests.cs",
+      "testSourceSha256": "9F44CB4551440107B6C6A36E278B7C843920987539E2EDB2F24052C8F1BFE757",
+      "methods": [
+        "NativeFireflyFlightTrailsWindowsAndDeathSurviveSaveResume"
+      ],
+      "coverageReview": "mapped-partial",
+      "assertionsReviewed": "Muted complete hosts, three backends/two slot modes,20-update body/window/trail/RNG continuation, collapse/audio and SDL scene overlay before HUD",
+      "notEstablished": "Original whole-stage movie/PPU/acoustic parity, native color math/window lanes/task/priority/pool residue and all camera contexts are not established."
+    },
+    {
+      "id": "hotarion-source",
+      "receipt": "docs/enemies/native/hotarion-controller-validation.json",
+      "receiptSha256": "8281D872187AD42FE8F2E9DB6894E561BC0DA192D4CB5557327ECD32C87D5A06",
+      "testSource": "tools/parity/test_x1_hotarion_source.py",
+      "testSourceSha256": "BBF6921B803B30F3CFC3588129A8751F4D6D108510BB1470AAA4979E882ACB13",
+      "methods": [
+        "test_rejects_unsupported_rom_before_generating_data",
+        "test_retained_programs_tables_and_animation_sidecar_are_consistent",
+        "test_exact_source_and_window_fixture_regenerate_from_supported_rom",
+        "test_rasterizer_anchor_includes_the_native_leading_blank_write"
+      ],
+      "coverageReview": "mapped-partial",
+      "assertionsReviewed": "Revision rejection, exact retained source/Shared/sidecar regeneration,24 opcode fixture regeneration and native leading blank-row anchor",
+      "notEstablished": "Original whole-stage movie/PPU/acoustic parity, native color math/window lanes/task/priority/pool residue and all camera contexts are not established."
     }
   ],
   "hashing": "SHA256 of UTF-8 text without BOM and with normalized LF line endings"

@@ -3,9 +3,9 @@
   "hashing": "SHA256 of UTF-8 text without BOM and with normalized LF line endings",
   "scope": "Discovery of named historical validation receipts and managed test files; not a completeness claim or semantic coverage proof",
   "command": "pwsh -NoProfile -File tools/Test-Regressions.ps1 -NoRestore",
-  "historicalReceiptCount": 86,
+  "historicalReceiptCount": 87,
   "managedTestProjectCount": 9,
-  "managedTestFileCount": 495,
+  "managedTestFileCount": 499,
   "records": [
     {
       "artifact": "docs/audio-extractor-validation.json",
@@ -213,6 +213,18 @@
       "sha256": "E92F2E81FA153CFAB7FCF27FFC597B36EBAAB46F9CB5089B5CDE3323D5709787",
       "coverageReview": "pending",
       "automatedCases": []
+    },
+    {
+      "artifact": "docs/enemies/native/hotarion-controller-validation.json",
+      "sha256": "8281D872187AD42FE8F2E9DB6894E561BC0DA192D4CB5557327ECD32C87D5A06",
+      "coverageReview": "mapped-partial",
+      "automatedCases": [
+        "hotarion-model",
+        "hotarion-runtime",
+        "hotarion-art",
+        "hotarion-production",
+        "hotarion-source"
+      ]
     },
     {
       "artifact": "docs/enemies/native/igloo-spawner-validation.json",
@@ -666,7 +678,7 @@
     },
     {
       "project": "EnemyExtractor.Tests/EnemyExtractor.Tests.csproj",
-      "testFileCount": 21
+      "testFileCount": 22
     },
     {
       "project": "XSharp.Audio.Tests/XSharp.Audio.Tests.csproj",
@@ -686,7 +698,7 @@
     },
     {
       "project": "XSharp.Render.Tests/XSharp.Render.Tests.csproj",
-      "testFileCount": 26
+      "testFileCount": 27
     },
     {
       "project": "XSharp.Scripting.Tests/XSharp.Scripting.Tests.csproj",
@@ -694,7 +706,7 @@
     },
     {
       "project": "XSharp.Tests/XSharp.Tests.csproj",
-      "testFileCount": 405
+      "testFileCount": 407
     }
   ],
   "managedTestFiles": [
@@ -709,6 +721,7 @@
     "EnemyExtractor.Tests/ExtractionTests.cs",
     "EnemyExtractor.Tests/FlammingleArtTests.cs",
     "EnemyExtractor.Tests/GulpferArtTests.cs",
+    "EnemyExtractor.Tests/HotarionArtTests.cs",
     "EnemyExtractor.Tests/JammingerArtTests.cs",
     "EnemyExtractor.Tests/LadderYadderArtTests.cs",
     "EnemyExtractor.Tests/NativeControllerTranspilerTests.cs",
@@ -769,6 +782,7 @@
     "XSharp.Render.Tests/GraphicsConfigurationTests.cs",
     "XSharp.Render.Tests/GraphicsStartupTests.cs",
     "XSharp.Render.Tests/GulpferProductionTests.cs",
+    "XSharp.Render.Tests/HotarionProductionTests.cs",
     "XSharp.Render.Tests/IglooProductionTests.cs",
     "XSharp.Render.Tests/JammingerProductionTests.cs",
     "XSharp.Render.Tests/LadderYadderProductionTests.cs",
@@ -911,6 +925,7 @@
     "XSharp.Tests/HadoukenControlTests.cs",
     "XSharp.Tests/HangedReploidDamageTests.cs",
     "XSharp.Tests/HangedReploidMotionTests.cs",
+    "XSharp.Tests/HotarionNativeTests.cs",
     "XSharp.Tests/HUDStageLayoutTests.cs",
     "XSharp.Tests/IglooWeaponPolicyTests.cs",
     "XSharp.Tests/ImportedFacingTests.cs",
@@ -1090,6 +1105,7 @@
     "XSharp.Tests/X1FlammingleControlTests.cs",
     "XSharp.Tests/X1GulpferControlTests.cs",
     "XSharp.Tests/X1HeartTankTimingTests.cs",
+    "XSharp.Tests/X1HotarionControlTests.cs",
     "XSharp.Tests/X1IcelessLadderTests.cs",
     "XSharp.Tests/X1IglooSpawnerControlTests.cs",
     "XSharp.Tests/X1JammingerControlTests.cs",

@@ -63,6 +63,9 @@ public partial class CommonEnemyIntegrationTests : IDisposable
         var definition = (EnemyDefinition) actorType.GetProperty("Data")!.GetValue(null)!;
         if (actorType == typeof(XSharp.Enemies.X1.Gulpfer)) PrepareGulpferBubble();
         if (actorType == typeof(XSharp.Enemies.X1.SkyClaw)) PrepareSkyClawEffects();
+        if (actorType == typeof(XSharp.Enemies.X1.Hotarion))
+            foreach (var type in new[] { typeof(XSharp.Enemies.X1.HotarionTrail), typeof(XSharp.Enemies.X1.HotarionLightMask) })
+                Get<Dictionary<string, PrecacheAction>>("precacheActions")[type.AssemblyQualifiedName!] = new(type) { Called = true };
         if (actorType == typeof(XSharp.Enemies.X1.Flamer))
             Get<Dictionary<string, PrecacheAction>>("precacheActions")[typeof(XSharp.Enemies.X1.FlamerFlame).AssemblyQualifiedName!] =
                 new PrecacheAction(typeof(XSharp.Enemies.X1.FlamerFlame)) { Called = true };
@@ -184,7 +187,7 @@ public partial class CommonEnemyIntegrationTests : IDisposable
             Assert.True(sea.ExtendedRise);
             Assert.Equal((ushort)0,sea.Subtype); // Source byte was translated at the import boundary.
         }
-        else if(enemy is XSharp.Enemies.X1.Gulpfer or XSharp.Enemies.X1.LadderYadder or XSharp.Enemies.X1.SkyClaw)Assert.Equal((ushort)0,enemy.Subtype); // Packed fields were translated at import or are unused by the native body.
+        else if(enemy is XSharp.Enemies.X1.Gulpfer or XSharp.Enemies.X1.LadderYadder or XSharp.Enemies.X1.SkyClaw or XSharp.Enemies.X1.Hotarion)Assert.Equal((ushort)0,enemy.Subtype); // Packed fields were translated at import or are unused by the native body.
         else Assert.Equal((ushort) 0x40, enemy.Subtype);
         Assert.Equal(new Vector(120, 130), enemy.Origin);
         Assert.True(enemy.SpawnOnNear);
@@ -737,6 +740,13 @@ public partial class CommonEnemyIntegrationTests : IDisposable
         var enemy = Spawn(type);
         enemy.SmallHealthDropOdd = enemy.SmallAmmoDropOdd = enemy.BigHealthDropOdd = enemy.BigAmmoDropOdd = enemy.LifeUpDropOdd = 0;
         enemy.NothingDropOdd = 100;
+        if (enemy is XSharp.Enemies.X1.Hotarion firefly)
+        {
+            firefly.Break(); Assert.True(firefly.OriginalControl.Closing); Assert.False(firefly.MarkedToRemove);
+            Assert.Single(engine.Entities.OfType<ExplosionEffect>());
+            for (int i = 0; i < 25 && !firefly.MarkedToRemove; i++) StepHotarion(firefly);
+            Assert.True(firefly.MarkedToRemove); Assert.Single(engine.Entities.OfType<ExplosionEffect>()); return;
+        }
         if(enemy is XSharp.Enemies.X1.SkyClaw claw)
         {
             claw.Break(); Assert.True(claw.OriginalControl.DeathPending); Assert.False(claw.MarkedToRemove); Assert.Equal(0,claw.ContactDamage.Floor());
