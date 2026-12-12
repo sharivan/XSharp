@@ -58,5 +58,20 @@ for this facing. $83:8152 calls $84:9C0E before player movement. Integer
 X 4640 at 661 is outside, X 4642 at 662 reaches the inclusive boundary.
 At 663 the vehicle enters routine $14 and X enters state $2C. $83:8747
 replaces only integer coordinates. Stored VX remains $0178. The replay
-checks vehicle location and rider visibility from 652 to the end alongside
+checks vehicle location and rider visibility from 590 to the end alongside
 player motion, camera and HP. It does not assert every rider animation.
+
+## Collision and drop order
+
+At input 181, three updates after jump preparation, the full shot starts
+at Y 651. A muzzle two pixels higher kills the first Jamminger at 185
+instead of 187. Process hits after its motion. The row-one draw at 187
+advances RNG from 6029 to 18131 and creates a large health pickup that
+clears at 191. Flammingle uses row zero before drawing explosion offsets.
+
+With the reference update cadence, position, stored velocity, camera, HP
+and RNG agree for all 2,341 chained inputs. In the second clip the mapped
+events agree on 28 spawns, 28 activations and 26 removals. These counts
+exclude unmapped effects and the vehicle handoff, which has a separate
+check. The vehicle stays at Y 912 through 591. Its first floor correction
+occurs at 592. Independent playback still diverges at local input 76.

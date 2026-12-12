@@ -77,3 +77,10 @@ offscreen in X1. The original-slot mode keeps them allocated. Other modes
 retain the normal configurable retirement policy. The flame has independent
 culling. Both body and flame participate in the spatial partition so weapons
 can discover them. The body rejects hits in the gap between its two boxes.
+
+## Penguin post-capsule drop
+
+The X1 USA call at `81:C1A6` uses `84:A37F` with row 0 before the explosion and two offset draws.
+The [movie audit](../../../tools/parity/audit_x1_penguin_post_capsule.py)
+checks the RNG, the large health pickup and the actor lifetimes against
+the retained BSNES reference with native update cadence.

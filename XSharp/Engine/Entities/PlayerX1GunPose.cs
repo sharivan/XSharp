@@ -11,6 +11,11 @@ public partial class Player
     {
         get
         {
+            // X1 starts the three-update jump pose after the preparation tick.
+            // The shared animation has already advanced on that tick.
+            if (Physics is StrictMegaManXPhysicsProfile && NormalJumping && jumping && !immediateWalkingJump &&
+                jumpingFrames is >= 1 and <= 4)
+                return X1ArmBusterControl.GunPose(1, 0);
             if (OnLadder)
                 return X1ArmBusterControl.GunPose(0x21, 0);
             if (PreWalking)

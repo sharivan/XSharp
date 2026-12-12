@@ -96,7 +96,6 @@ public class Flammingle : Enemy, IFSMEntity<FlammingleState>
         base.OnSpawn();Health=HEALTH;ContactDamage=CONTACT_DAMAGE;
         CheckCollisionWithWorld=CheckCollisionWithSolidSprites=false;Animating=false;
         deferFatalBreak=finishingDestruction=false;SetState(FlammingleState.IDLE);
-        NothingDropOdd=9000;SmallHealthDropOdd=300;BigHealthDropOdd=100;SmallAmmoDropOdd=400;BigAmmoDropOdd=175;LifeUpDropOdd=25;
     }
     protected override void OnPostSpawn()
     {
@@ -171,7 +170,9 @@ public class Flammingle : Enemy, IFSMEntity<FlammingleState>
     protected override void DropItems() { } // The native body calls the drop helper before its explosion.
     protected override void OnExplode()
     {
-        base.DropItems();base.OnExplode();
+        // $81:C1A6 selects row zero before either death-effect offset is drawn.
+        Engine.DropOriginalX1Item(Origin, 0);
+        base.OnExplode();
         var locations=OriginalControl.DeathEffects(()=>Engine.RNG.NextAccumulatorValue());
         foreach(var p in new[]{locations.Above,locations.Below})
             if(Engine.Entities.Count<Consts.MAX_ENTITIES)

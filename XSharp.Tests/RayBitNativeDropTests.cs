@@ -35,7 +35,18 @@ public partial class CommonEnemyIntegrationTests
     [InlineData(253, typeof(XSharp.Engine.Entities.Items.LifeUp))]
     public void RayBitUsesTheNativeDropBandsAndCreatesTheSelectedItemAtItsOrigin(ushort seed, Type expectedType)
     {
-        var body = PrepareNativeRayBit();
+        AssertRowOneDrop(PrepareNativeRayBit(), seed, expectedType);
+    }
+
+    [Fact]
+    public void JammingerDropsLargeHealthFromPenguinPostCapsuleFrame187()
+    {
+        AssertRowOneDrop(PrepareNativeJamminger((80, 100)), 6029, typeof(XSharp.Engine.Entities.Items.BigHealthRecover));
+        Assert.Equal((ushort)18131, engine.RNG.Value);
+    }
+
+    private void AssertRowOneDrop(XSharp.Engine.Entities.Enemies.Enemy body, ushort seed, Type expectedType)
+    {
         Get<Dictionary<string, XSharp.Engine.Graphics.PrecacheAction>>("precacheActions")[expectedType.AssemblyQualifiedName!] =
             new(expectedType) { Called = true };
         var sheet = new MemorySheet();

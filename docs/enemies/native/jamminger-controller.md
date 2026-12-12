@@ -86,3 +86,10 @@ inherited scratch values, OAM priority and lag are separate precision work.
 No new original-emulator movie or PPU/acoustic comparison was performed here.
 The [validation receipt](jamminger-controller-validation.json) distinguishes
 focused tests, source/art regeneration and complete-host continuation checks.
+
+## Penguin post-capsule drop
+
+The X1 USA call at `83:DD8C` uses `84:A37F` with row 1 after the explosion.
+The [movie audit](../../../tools/parity/audit_x1_penguin_post_capsule.py)
+checks the RNG, the large health pickup and the actor lifetimes against
+the retained BSNES reference with native update cadence.

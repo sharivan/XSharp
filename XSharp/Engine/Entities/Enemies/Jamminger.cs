@@ -86,6 +86,7 @@ public class Jamminger : Enemy, IFSMEntity<JammingerState, JammingerSubState>
     public X1JammingerControl OriginalControl { get; } = new();
     public JammingerState State { get => GetState<JammingerState>(); set => SetState(value); }
     public JammingerSubState SubState { get => GetSubState<JammingerSubState>(); set => SetSubState(value); }
+    public override bool OwnsWeaponCollisionPass => SpawnOnCameraColumn && Engine.UpdatePlayerPhysicsBeforeActors;
     protected override bool AutomaticallyRetireOffscreen => false;
     protected override bool UseX1StandardBusterDamage => true;
     protected override FixedSingle LegacyContactDamage => CONTACT_DAMAGE;
@@ -116,6 +117,7 @@ public class Jamminger : Enemy, IFSMEntity<JammingerState, JammingerSubState>
             Engine.Camera.Width.Floor(), Engine.Camera.Height.Floor(), KillOnOffscreen);
         Sync();
         if (!OriginalControl.Alive) RetireForProximity();
+        else if (OwnsWeaponCollisionPass) CheckOriginalWeapons();
     }
     private void Sync()
     {
@@ -140,8 +142,6 @@ public class Jamminger : Enemy, IFSMEntity<JammingerState, JammingerSubState>
         base.OnSpawn();
         CheckCollisionWithWorld = CheckCollisionWithSolidSprites = false;
         Health = HEALTH; ContactDamage = CONTACT_DAMAGE;
-        NothingDropOdd = 9000; SmallHealthDropOdd = 300; BigHealthDropOdd = 100;
-        SmallAmmoDropOdd = 400; BigAmmoDropOdd = 175; LifeUpDropOdd = 25;
         pendingContact = false; Animating = false;
         SetState(JammingerState.CHASING, JammingerSubState.IDLE);
     }
@@ -161,6 +161,9 @@ public class Jamminger : Enemy, IFSMEntity<JammingerState, JammingerSubState>
             return XSharp.Engine.Players.X1EnemyDamageData.Standard[attack.NativeWeaponIndex];
         return base.GetWeaponDamage(attacker, damage);
     }
+    // $83:DD8C calls $84:A37F after the explosion.
+    protected override void DropItems() => Engine.DropOriginalX1Item(Origin, 1);
+
     protected override void OnHurt(Sprite victim, FixedSingle damage)
     {
         base.OnHurt(victim, damage);

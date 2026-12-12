@@ -162,7 +162,8 @@ public sealed class RideArmor : OriginalObjectSprite, IPlayerVehicle, IPlayerUpd
                 return;
             }
         }
-        if (NativeEventPlacement && Control.State == RideArmorState.Empty && FrameCounter == 1)
+        // Event handoff and fixed-slot initialization precede the first floor probe.
+        if (NativeEventPlacement && Control.State == RideArmorState.Empty && FrameCounter == 2)
         {
             var terrain = WorldCollider;
             var before = terrain.Box.Origin;
