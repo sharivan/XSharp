@@ -45,10 +45,8 @@ def audit_capsule(reference, engine):
             require(int(row[field]) == 0, f'Frame {frame}: {field} differs')
         for field in ('rng', 'health'):
             require(row['original_' + field] == row['xsharp_' + field], f'Frame {frame}: {field} differs')
-        # The lower camera bound still transitions at a different speed here.
-        require(row['original_camera_x'] == row['xsharp_camera_x'], f'Frame {frame}: camera_x differs')
-        if not 1563 <= frame <= 1577:
-            require(row['original_camera_y'] == row['xsharp_camera_y'], f'Frame {frame}: camera_y differs')
+        for field in ('camera_x', 'camera_y'):
+            require(row['original_' + field] == row['xsharp_' + field], f'Frame {frame}: {field} differs')
     require(rows[936]['xsharp_state'] == 'FALL', 'Frame 936: the player landed before the controller contact')
     require([ram(f, 0xE6B) for f in (946, 947)] == [0, 2]
             and [ram(f, 0xBAC) for f in (946, 947)] == [136, 0],
@@ -59,6 +57,14 @@ def audit_capsule(reference, engine):
             'Frame 946–947: expected released scene followed by acquisition wait')
     require(rows[1489]['xsharp_state'] == 'PRE_WALK',
             'Frame 1489: grounded walkout was interrupted by landing')
+
+    def lower_edge(frame, address):
+        return ram(frame, address) | (ram(frame, address + 1) << 8)
+
+    require([lower_edge(f, 0x1E6E) for f in range(1562, 1579)] == [1280] + [512] * 16,
+            'Unexpected lower camera request')
+    require([lower_edge(f, 0x1E5C) for f in range(1562, 1579)] ==
+            [1280, 1280, *range(538, 511, -2), 512], 'Unexpected effective lower camera limit')
 
     # This recording leaves the slope before the ground-dash counter expires.
     # These checks describe the reference tail independently of replay alignment.

@@ -175,12 +175,16 @@ the player. This preserves pre-walk at 1489 and the 256/256-pixel step at
 At 943, camera tracking discards the old movement when the focus reaches
 the same coordinate. This removes the extra two-pixel movement.
 
-Camera position matches on 1,594 frames. The 15 differences are at
-1563–1577 and limited to Y. At 1563 the reference's requested lower
+Camera position matches on all 1,609 input frames, including the previous
+vertical mismatch at 1563–1577. At 1563 the reference's requested lower
 bound ($1E6E) changes from 1280 to 512 without changing its effective
 bound ($1E5C). At 1564 the effective bound becomes 538. It contracts by
 two pixels per update until it reaches 512 at 1577, and the camera reaches
-512 at 1578. The host starts following the tighter bound on frame 1563.
+512 at 1578. Strict X1 player tracking now retains the effective bottom
+during the request update and one final follow update, then contracts it
+from the visible bottom by two pixels per tick. Other profiles and direct
+camera positioning keep their existing bounds. The audit checks both WRAM
+fields and both camera axes without a transition exception.
 
 Among the actor types covered by the lifetime audit, four allocations,
 four activations, and one removal match on the same frame. The capsule

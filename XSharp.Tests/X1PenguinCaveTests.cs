@@ -9,6 +9,37 @@ namespace XSharp.Tests;
 public sealed partial class LadderGapPhysicsTests
 {
     [Fact]
+    public void TighteningLowerBoundAllowsOneLastFollowThenClosesTwoPixelsAtATime()
+    {
+        var player = engine.Entities.Create<Probe>().Target;
+        player.Prepare(PlayerPhysicsProfile.MegaManXStrict);
+        player.Origin = (300, 411);
+        var camera = engine.Camera;
+        camera.Size = (256, 224);
+        camera.NoConstraints = false;
+        engine.NoCameraConstraints = false;
+        engine.CameraConstraintsBox = new(0, 0, 768, 768);
+        camera.SetOrigin((300, 411), false);
+        camera.FocusOn = player;
+        camera.PostThink();
+
+        // Capsule frames 1563..1578 translated up one scene.
+        engine.CameraConstraintsBox = new(0, 0, 768, 480);
+        camera.PostThink();
+        Assert.Equal((FixedSingle)283, camera.Top);
+        player.Origin = (300, 412);
+        camera.PostThink();
+        Assert.Equal((FixedSingle)284, camera.Top);
+        for (int top = 282; top >= 256; top -= 2)
+        {
+            camera.PostThink();
+            Assert.Equal((FixedSingle)top, camera.Top);
+        }
+        camera.PostThink();
+        Assert.Equal((FixedSingle)256, camera.Top);
+    }
+
+    [Fact]
     public void ReturningCameraStopsWhenTheMovingFocusMeetsIt()
     {
         var player = engine.Entities.Create<Probe>().Target;
