@@ -1,0 +1,51 @@
+# Standard vertical boss doors
+
+The item event with type 00 and ID 07 uses two foreground patterns. These
+are 16x16 map IDs including collision and four tile references. The level's
+background layer does not need to change. The addresses below are SNES
+LoROM addresses, with the source revisions in native-boss-doors-source.json.
+
+| Game | Reveal helper | Open table | Mask | Close helper | Closed table | Write map | Queue graphics |
+|---|---|---|---|---|---|---|---|
+| X1 US 1.1 | 81:E8DB | 86:D913 | 7F | 81:E83C | 86:D8CB | 84:9111 | 80:B8C1 |
+| X2 US | 81:E240 | 86:E405 | 7F | 81:E192 | 86:E375 | 88:CBCD | 00:B69A |
+| X3 US | 81:E317 | 86:D653 | 3F | 81:E269 | 86:D59F | 04:BEC0 | 00:BB6C |
+
+The pinned X1 US 1.0 source uses 81:E8CB for reveal and the same two
+tables as 1.1. X1 writes a word to indexed WRAM 7E:2000 after translating
+the world position through the layout directory at 7E:E800. X2 and X3
+use indexed 7E:2800. The graphics routines enqueue updates at 7E:F000.
+The visible VRAM destination depends on scrolling.
+
+Read six little-endian words at open table + 12 * (parameter & mask).
+The left column runs from top to bottom, then the right column.
+Sample the event X and X + 16, with Y offsets -16, 0, 16.
+Read three words at closed table + 6 * stage and repeat both columns.
+X2 and X3 alternate event families select other tables. Horizontal doors
+have separate routines. This decoder applies only to the event above.
+
+In Penguin, parameters 08 and 89 select records 8 and 9. The first
+reveals 177, 1B0, 20B on both sides. The second reveals 176, 207, 209
+on the left and the first pattern on the right. Both close with 172,
+173, 174 per column. All IDs here are hexadecimal. Compared with the old
+hand-authored 20F, 209 mirrors tile 57 (decimal) in the upper-left cell.
+The other three tile descriptors and collision match.
+
+## Reproduction and authoring
+
+Run python tools/levels/regenerate_levels.py with the pinned local inputs.
+Run python -m unittest discover -s tools/levels to check the packages.
+MMXCore.ReadBossDoorMaps supplies both import paths. The generated
+boss_door stores only OpeningMaps, ClosingMaps and the secondDoor flag
+alongside the position. The Penguin Lua hooks are optional extensions.
+
+Ready places ClosingMaps on the foreground. For imported maps the initial
+underlay is OpeningMaps because native layouts can already include closed
+doors. Omit OpeningMaps on a custom door to capture existing cells including
+empty ones. Later closings capture the live foreground. Opening restores
+the saved cells. AutoCross defaults to true for touch activation. With
+AutoCross false, or when triggered by the Open input, the door waits in
+Open until Close. OnOpen and OnClose fire on completion. The sprite uses
+the foreground atlas at both closed animation endpoints on SDL and DX9.
+Intermediate frames still use the shared animation sheet. Per-game
+animation art and exact crossing timing require separate verification.

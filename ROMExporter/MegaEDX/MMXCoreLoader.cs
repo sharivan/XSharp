@@ -275,6 +275,9 @@ public class MMXCoreLoader(LevelWriter writer) : MMXCore
                                 break;
 
                             case 0x07:
+                                var doorMaps = ReadBossDoorMaps(info.eventSubId);
+                                props.OpeningMaps = doorMaps.Opening;
+                                props.ClosingMaps = doorMaps.Closing;
                                 props.secondDoor = (info.eventSubId & 0x80) != 0;
                                 writer.AddEntity("boss_door", props);
                                 break;

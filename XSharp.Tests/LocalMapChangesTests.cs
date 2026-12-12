@@ -1,3 +1,6 @@
+using System.Text.Json;
+using XSharp.Engine.Entities.Objects;
+using XSharp.Engine.IO;
 using Moq;
 using Moq.Protected;
 using System.Reflection;
@@ -111,6 +114,83 @@ public sealed class LocalMapChangesTests : IDisposable
         var foreign = other.AddMap();
         Assert.Throws<ArgumentException>(() => layout.SetMapLocal((0, 0), foreign));
         Assert.Equal("[]", layout.CaptureMapChanges());
+    }
+
+    [Fact]
+    public void DoorAppliesColumnMajorMapsAcrossSceneBoundaryBeforeCallbacks()
+    {
+        var world = new World(2, 2);
+        typeof(BaseEngine).GetProperty("World")!.SetValue(engine.Object, world);
+        var fg = world.ForegroundLayout;
+        var maps = Enumerable.Range(0, 7).Select(_ => fg.AddMap()).ToArray();
+        var scene = fg.AddScene();
+        var block = fg.AddBlock();
+        for (int row = 0; row < 2; row++)
+            for (int col = 0; col < 2; col++)
+                block[row, col] = maps[0];
+        scene[0, 0] = scene[0, 7] = scene[1, 0] = scene[1, 7] = block;
+        fg.SetScene((0, 0), scene);
+        fg.SetScene((256, 0), scene);
+        var door = new BossDoor { Origin = (248, 23) };
+        var properties = JsonSerializer.SerializeToElement(new
+        {
+            OpeningMaps = maps.Skip(1).Select(m => m.ID).ToArray(),
+            ClosingMaps = Enumerable.Repeat(maps[0].ID, 6).ToArray()
+        });
+        door.ApplyLevelProperties(EntitySchema.ReadProperties(EntitySchema.Describe("boss_door", typeof(BossDoor)), properties));
+        Assert.Throws<ArgumentException>(() => door.OpeningMaps = [1, 2]);
+        var opened = false;
+        door.OpeningEvent += _ =>
+        {
+            for (int i = 0; i < 6; i++)
+                Assert.Same(maps[opened && i == 0 ? 6 : i + 1], fg.GetMapFrom((240 + i / 3 * 16, i % 3 * 16)));
+            opened = true;
+        };
+        door.OnStartClosed(completedClosing: false);
+        Assert.Same(maps[0], fg.GetMapFrom((240, 0)));
+        door.OnStartOpening();
+        Assert.True(opened);
+        Assert.Same(maps[0], fg.GetMapFrom((0, 0)));
+        fg.SetMapLocal((240, 0), maps[6]);
+        door.OnStartClosed(completedClosing: true);
+        for (int i = 0; i < 6; i++)
+            Assert.Same(maps[0], fg.GetMapFrom((240 + i / 3 * 16, i % 3 * 16)));
+        door.OnStartOpening();
+        Assert.Same(maps[6], fg.GetMapFrom((240, 0)));
+    }
+
+    [Fact]
+    public void AuthoredDoorCapturesTheLiveFloorAndCanWaitOpenWithoutAPlayer()
+    {
+        var world = new World(2, 2);
+        typeof(BaseEngine).GetProperty("World")!.SetValue(engine.Object, world);
+        var fg = world.ForegroundLayout;
+        var floor = fg.AddMap(CollisionData.SOLID);
+        var panel = fg.AddMap(CollisionData.DOOR);
+        fg.SetMapLocal((16, 16), floor);
+        var door = new BossDoor
+        {
+            Origin = (24, 39), AutoCross = false,
+            ClosingMaps = Enumerable.Repeat((ushort) panel.ID, 6).ToArray()
+        };
+        int opened = 0, closed = 0;
+        door.Opened += _ => opened++;
+        door.Closed += _ => closed++;
+        door.OnStartClosed(false);
+        Assert.Equal(0, closed);
+        Assert.Same(panel, fg.GetMapFrom((16, 16)));
+        Assert.Same(panel, fg.GetMapFrom((32, 48)));
+        door.OnStartOpening();
+        door.OnStartPlayerCrossing();
+        for (int frame = 0; frame <= 180; frame++)
+            door.OnPlayerCrossing(frame);
+        Assert.Equal(1, opened);
+        Assert.Same(floor, fg.GetMapFrom((16, 16)));
+        Assert.Null(fg.GetMapFrom((32, 48)));
+        door.OnEndClosing();
+        door.OnStartClosed(true);
+        Assert.Equal(1, closed);
+        Assert.Same(panel, fg.GetMapFrom((32, 48)));
     }
 
     private int Count(string field)

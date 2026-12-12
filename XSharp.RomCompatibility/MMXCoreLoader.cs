@@ -341,7 +341,10 @@ public class MMXCoreLoader : MMXCore, XSharp.Engine.IO.IRomLevelRuntime
                                 break;
 
                             case 0x07:
-                                Engine.AddBossDoor(info.eventSubId, (info.xpos, info.ypos));
+                                var door = Engine.AddBossDoor(info.eventSubId, (info.xpos, info.ypos)).Target;
+                                var doorMaps = ReadBossDoorMaps(info.eventSubId);
+                                door.OpeningMaps = doorMaps.Opening;
+                                door.ClosingMaps = doorMaps.Closing;
                                 break;
 
                             case 0x0B:

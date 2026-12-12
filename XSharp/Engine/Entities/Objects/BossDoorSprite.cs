@@ -99,10 +99,35 @@ internal class BossDoorSprite : Sprite, IFSMEntity<BossDoorState>
         SetAnimationNames("Closed", "Opening", "PlayerCrossing", "Closing");
 
         SetupStateArray<BossDoorState>();
-        RegisterState(BossDoorState.CLOSED, OnStartClosed, "Closed");
+        RegisterState(BossDoorState.READY, OnStartClosed, "Closed");
         RegisterState(BossDoorState.OPENING, OnStartOpening, OnOpening, null, "Opening");
-        RegisterState(BossDoorState.PLAYER_CROSSING, OnStartPlayerCrossing, OnPlayerCrossing, null, "PlayerCrossing");
+        RegisterState(BossDoorState.OPEN, OnStartPlayerCrossing, OnPlayerCrossing, null, "PlayerCrossing");
         RegisterState(BossDoorState.CLOSING, OnStartClosing, null, OnEndClosing, "Closing");
+    }
+
+    protected override void RenderAnimation(IRenderTarget target, Animation animation)
+    {
+        // Both endpoints use the live tiles and palette of the placed door.
+        var owner = Door;
+        if (owner?.ClosingMaps != null && Engine.ForegroundTilemap != null &&
+            ((State == BossDoorState.OPENING && animation.CurrentFrame == 0) ||
+             (State == BossDoorState.CLOSING && animation.CurrentFrame == animation.SequenceLength - 1)))
+        {
+            var transform = XSharp.Math.Geometry.Matrix.Scaling(Engine.AnimationDrawScale);
+            for (int i = 0; i < 6; i++)
+            {
+                var point = Functions.GetMapLeftTop(Functions.GetMapCellFromPos(owner.Panel(i)));
+                int id = Engine.ResolveLevelMap("ForegroundTilemap", owner.ClosingMaps[i]).ID;
+                if (!Engine.TryRenderRegion(Engine.ForegroundTilemap, Engine.ForegroundPalette, FadingControl,
+                    new Box(id % 32 * 16, id / 32 * 16, 16, 16), point, transform))
+                {
+                    base.RenderAnimation(target, animation);
+                    return;
+                }
+            }
+            return;
+        }
+        base.RenderAnimation(target, animation);
     }
 
     public override FixedSingle GetGravity()
@@ -112,11 +137,13 @@ internal class BossDoorSprite : Sprite, IFSMEntity<BossDoorState>
 
     private void OnStartClosed(EntityState state, EntityState lastState)
     {
-        Door?.OnStartClosed();
+        CollisionData = Door?.ClosingMaps != null ? CollisionData.NONE : CollisionData.SOLID;
+        Door?.OnStartClosed(lastState?.ID == (int) BossDoorState.CLOSING);
     }
 
     private void OnStartOpening(EntityState state, EntityState lastState)
     {
+        CollisionData = CollisionData.NONE;
         Door?.OnStartOpening();
     }
 
@@ -149,7 +176,7 @@ internal class BossDoorSprite : Sprite, IFSMEntity<BossDoorState>
     {
         base.OnSpawn();
 
-        State = BossDoorState.CLOSED;
+        State = BossDoorState.READY;
     }
 
     protected override void OnDeath()
@@ -165,11 +192,11 @@ internal class BossDoorSprite : Sprite, IFSMEntity<BossDoorState>
         switch (State)
         {
             case BossDoorState.OPENING when animation.Name == "Opening":
-                State = BossDoorState.PLAYER_CROSSING;
+                State = BossDoorState.OPEN;
                 break;
 
             case BossDoorState.CLOSING when animation.Name == "Closing":
-                State = BossDoorState.CLOSED;
+                State = BossDoorState.READY;
                 break;
         }
     }

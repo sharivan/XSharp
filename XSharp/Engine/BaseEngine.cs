@@ -1430,6 +1430,9 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
 
     protected abstract ILine CreateLine();
 
+    /// <summary>Draw a prepared atlas region at a world position when supported by the host.</summary>
+    public virtual bool TryRenderRegion(ITexture texture, Palette palette, FadingControl fading, Box source, Vector position, Matrix transform) => false;
+
     public abstract void RenderSprite(ITexture texture, Palette palette, FadingControl fadingControl, Box box, Matrix transform, int repeatX = 1, int repeatY = 1);
 
     public void RenderSprite(ITexture texture, FadingControl fadingControl, Box box, Matrix transform, int repeatX = 1, int repeatY = 1)

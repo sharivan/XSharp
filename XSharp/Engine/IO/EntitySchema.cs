@@ -55,7 +55,7 @@ public static class EntitySchema
     public static bool Supported(Type type)
     {
         type = Nullable.GetUnderlyingType(type) ?? type;
-        return type.IsEnum || type == typeof(string) || type == typeof(bool) || type == typeof(byte) || type == typeof(sbyte) || type == typeof(short) || type == typeof(ushort)
+        return type == typeof(ushort[]) || type.IsEnum || type == typeof(string) || type == typeof(bool) || type == typeof(byte) || type == typeof(sbyte) || type == typeof(short) || type == typeof(ushort)
             || type == typeof(int) || type == typeof(uint) || type == typeof(long) || type == typeof(ulong) || type == typeof(float) || type == typeof(double)
             || type == typeof(FixedSingle) || type == typeof(FixedDouble) || type == typeof(Vector) || type == typeof(Box)
             || type == typeof(XSharp.Math.Geometry.Vector2) || typeof(Entity).IsAssignableFrom(type);
@@ -63,11 +63,17 @@ public static class EntitySchema
     public static object ConvertValue(JsonElement value, Type type)
     {
         Type nullable = Nullable.GetUnderlyingType(type);
-        if (value.ValueKind == JsonValueKind.Null && (nullable != null || type == typeof(string) || typeof(Entity).IsAssignableFrom(type)))
+        if (value.ValueKind == JsonValueKind.Null && (nullable != null || type == typeof(string) || type == typeof(ushort[]) || typeof(Entity).IsAssignableFrom(type)))
             return null;
         type = nullable ?? type;
         if (!Supported(type))
             throw new InvalidDataException("Unsupported entity data type: " + type.Name);
+        if (type == typeof(ushort[]))
+        {
+            if (value.ValueKind != JsonValueKind.Array || value.GetArrayLength() > 4096)
+                throw new InvalidDataException("Expected a bounded array of unsigned 16-bit values.");
+            return value.EnumerateArray().Select(element => (ushort)ConvertValue(element, typeof(ushort))).ToArray();
+        }
         string text = value.ValueKind == JsonValueKind.String ? value.GetString() : value.GetRawText();
         if (type == typeof(string))
             return text;

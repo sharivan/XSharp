@@ -360,6 +360,18 @@ public partial class DX9Engine : BaseEngine
 
     public override void RenderSprite(ITexture texture, Palette palette, FadingControl fadingControl, Box box, Matrix transform, int repeatX = 1, int repeatY = 1)
     {
+        RenderSpriteCore(texture, palette, fadingControl, box, transform, repeatX, repeatY, null);
+    }
+
+    public override bool TryRenderRegion(ITexture texture, Palette palette, FadingControl fading, Box source, XSharp.Math.Fixed.Geometry.Vector position, Matrix transform)
+    {
+        var box = new Box(position.X, position.Y, source.Width, source.Height);
+        RenderSpriteCore(texture, palette, fading, box, transform, 1, 1, source);
+        return true;
+    }
+
+    private void RenderSpriteCore(ITexture texture, Palette palette, FadingControl fadingControl, Box box, Matrix transform, int repeatX, int repeatY, Box? source)
+    {
         RectangleF rDest = WorldBoxToScreen(box, false);
 
         sprite.Begin(SpriteFlags.AlphaBlend);
@@ -415,7 +427,10 @@ public partial class DX9Engine : BaseEngine
             Device.SetSamplerState(0, SamplerState.AddressU, TextureAddress.Clamp);
             Device.SetSamplerState(0, SamplerState.AddressV, TextureAddress.Clamp);
 
-            sprite.Draw((DX9Texture) texture, Color.FromRgba(0xffffffff).ToDX9Color());
+            if (source.HasValue)
+                sprite.Draw((DX9Texture) texture, Color.FromRgba(0xffffffff).ToDX9Color(), source.Value.ToRectangleF().ToDX9RectangleF());
+            else
+                sprite.Draw((DX9Texture) texture, Color.FromRgba(0xffffffff).ToDX9Color());
         }
 
         sprite.End();

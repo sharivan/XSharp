@@ -72,6 +72,8 @@ public class Animation : IIndexedNamedFactoryItem, IRenderable
         set;
     } = Vector.NULL_VECTOR;
 
+    internal int SequenceLength => Sequence.Count;
+
     public int CurrentFrame
     {
         get => currentFrame;

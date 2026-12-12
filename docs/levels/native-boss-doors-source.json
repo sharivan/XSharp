@@ -1,0 +1,26 @@
+[
+  {
+    "game": "X1",
+    "romSha1": "449A00631208FBCC8D58209E66D0D488674B7FB1",
+    "opening": "86:D913",
+    "closing": "86:D8CB",
+    "mask": "7F",
+    "placements": 28
+  },
+  {
+    "game": "X2",
+    "romSha1": "637079014421563283CDED6AEAA0604597B2E33C",
+    "opening": "86:E405",
+    "closing": "86:E375",
+    "mask": "7F",
+    "placements": 21
+  },
+  {
+    "game": "X3",
+    "romSha1": "B226F7EC59283B05C1E276E2F433893F45027CAC",
+    "opening": "86:D653",
+    "closing": "86:D59F",
+    "mask": "3F",
+    "placements": 40
+  }
+]

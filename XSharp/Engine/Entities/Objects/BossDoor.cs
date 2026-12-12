@@ -1,4 +1,6 @@
-﻿using XSharp.Engine.Content;
+﻿using System;
+using System.Linq;
+using XSharp.Engine.Content;
 using XSharp.Engine.Entities.Effects;
 using XSharp.Engine.Entities.Triggers;
 using XSharp.Engine.Graphics;
@@ -11,9 +13,9 @@ namespace XSharp.Engine.Entities.Objects;
 
 public enum BossDoorState
 {
-    CLOSED = 0,
+    READY = 0,
     OPENING = 1,
-    PLAYER_CROSSING = 2,
+    OPEN = 2,
     CLOSING = 3
 }
 
@@ -45,9 +47,11 @@ public class BossDoor : BaseTrigger, IFSMEntity<BossDoorState>
 
     private static Box GetTriggerBoudingBox(Vector origin)
     {
-        return (origin, (-13, -8), (8, 8));
+        return (origin, (-13, -13), (13, 13));
     }
 
+    [Output("OnOpen")] public event EntityEvent Opened;
+    [Output("OnClose")] public event EntityEvent Closed;
     public event BossDoorEvent OpeningEvent;
     public event BossDoorEvent PlayerCrossingEvent;
     public event BossDoorEvent ClosingEvent;
@@ -72,6 +76,96 @@ public class BossDoor : BaseTrigger, IFSMEntity<BossDoorState>
         get;
         set;
     } = BossDoorDirection.FORWARD;
+
+    /// <summary>Six foreground map IDs revealed while opening, in native column order.</summary>
+    [Property]
+    public ushort[] OpeningMaps
+    {
+        get;
+        set { ValidateMaps(value); field = value; }
+    }
+
+    /// <summary>Six foreground map IDs restored after closing, in native column order.</summary>
+    [Property]
+    public ushort[] ClosingMaps
+    {
+        get;
+        set { ValidateMaps(value); field = value; }
+    }
+
+    private static void ValidateMaps(ushort[] maps)
+    {
+        if (maps is not null && maps.Length != 6)
+            throw new ArgumentException("A standard boss door pattern contains six 16x16 foreground maps.");
+    }
+
+    [Property]
+    public bool AutoCross { get; set; } = true;
+
+    private bool crossing;
+    private int[] coveredMaps;
+
+    internal Vector Panel(int i) => Orientation == BossDoorOrientation.VERTICAL
+        ? Origin + (i / 3 * 16, (i % 3 - 1) * 16)
+        : Origin + ((i % 3 - 1) * 16, i / 3 * 16);
+
+    private void SetPanels(Map[] maps)
+    {
+        var layout = Engine.World.ForegroundLayout;
+        for (int i = 0; i < maps.Length; i++)
+        {
+            Vector point = Panel(i);
+            if (point.X >= 0 && point.Y >= 0 && point.X < layout.Width && point.Y < layout.Height
+                && layout.GetMapFrom(point) != maps[i])
+                layout.SetMapLocal(point, maps[i]);
+        }
+    }
+
+    private static Map[] ResolvePanels(ushort[] ids)
+        => ids.Select(id => Engine.ResolveLevelMap("ForegroundTilemap", id)).ToArray();
+
+    private void CoverPanels(bool completedClosing)
+    {
+        if (ClosingMaps == null || coveredMaps != null)
+            return;
+        var closed = ResolvePanels(ClosingMaps);
+        var layout = Engine.World.ForegroundLayout;
+        // A native stage can already contain the closed door at load time.
+        var under = !completedClosing && OpeningMaps != null ? ResolvePanels(OpeningMaps) : null;
+        coveredMaps = new int[6];
+        for (int i = 0; i < 6; i++)
+        {
+            var current = layout.GetMapFrom(Panel(i));
+            coveredMaps[i] = (under != null ? under[i] : current)?.ID ?? -1;
+        }
+        SetPanels(closed);
+    }
+
+    private void RevealPanels()
+    {
+        if (coveredMaps != null)
+        {
+            var layout = Engine.World.ForegroundLayout;
+            SetPanels(coveredMaps.Select(layout.GetMapByID).ToArray());
+            coveredMaps = null;
+        }
+        else if (OpeningMaps != null)
+            SetPanels(ResolvePanels(OpeningMaps));
+    }
+
+    [Input("Open")]
+    public void Open()
+    {
+        if (Effect != null && State == BossDoorState.READY)
+            State = BossDoorState.OPENING;
+    }
+
+    [Input("Close")]
+    public void Close()
+    {
+        if (Effect != null && !crossing && State == BossDoorState.OPEN)
+            State = BossDoorState.CLOSING;
+    }
 
     public bool Bidirectional
     {
@@ -129,11 +223,13 @@ public class BossDoor : BaseTrigger, IFSMEntity<BossDoorState>
         if (!AwaysVisible)
             Effect.Spawn();
 
-        State = BossDoorState.CLOSED;
+        State = BossDoorState.READY;
     }
 
     protected override void OnDeath()
     {
+        if (coveredMaps != null)
+            RevealPanels();
         if (Effect != null)
         {
             Effect.Kill();
@@ -145,10 +241,19 @@ public class BossDoor : BaseTrigger, IFSMEntity<BossDoorState>
 
     protected override void OnStartTrigger(Entity entity)
     {
+        if (State != BossDoorState.READY)
+            return;
         base.OnStartTrigger(entity);
 
-        if (entity is Player player)
+        if (entity is Player player && State == BossDoorState.READY)
         {
+            if (!AutoCross)
+            {
+                Open();
+                return;
+            }
+
+            crossing = true;
             Engine.Camera.NoConstraints = true;
             Engine.Camera.FocusOn = null;
             player.StartBossDoorCrossing();
@@ -173,16 +278,22 @@ public class BossDoor : BaseTrigger, IFSMEntity<BossDoorState>
         }
     }
 
-    internal void OnStartClosed()
+    internal void OnStartClosed(bool completedClosing)
     {
-        if (!AwaysVisible)
+        CoverPanels(completedClosing);
+        if (Effect != null && (ClosingMaps != null || !AwaysVisible))
             Effect.Visible = false;
 
         ClosedEvent?.Invoke(this);
+        if (completedClosing)
+            Closed?.Invoke(this);
     }
 
     internal void OnStartOpening()
     {
+        RevealPanels();
+        if (Effect != null)
+            Effect.Visible = true;
         OpeningEvent?.Invoke(this);
     }
 
@@ -214,6 +325,9 @@ public class BossDoor : BaseTrigger, IFSMEntity<BossDoorState>
 
     internal void OnStartPlayerCrossing()
     {
+        Opened?.Invoke(this);
+        if (!crossing)
+            return;
         Engine.Player.Animating = true;
 
         Cell sceneCell = GetSceneCellFromPos(Engine.Player.Origin);
@@ -232,6 +346,8 @@ public class BossDoor : BaseTrigger, IFSMEntity<BossDoorState>
 
     internal void OnPlayerCrossing(long frameCounter)
     {
+        if (!crossing)
+            return;
         if (frameCounter == 120)
         {
             Engine.Player.StopBossDoorCrossing();
@@ -272,6 +388,9 @@ public class BossDoor : BaseTrigger, IFSMEntity<BossDoorState>
 
     internal void OnEndClosing()
     {
+        if (!crossing)
+            return;
+        crossing = false;
         if (StartBossBattle)
         {
             Engine.StartBossBattle();

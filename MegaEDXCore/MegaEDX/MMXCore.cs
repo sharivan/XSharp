@@ -107,7 +107,7 @@ public struct PropertyInfo
     }
 };
 
-public class MMXCore : SNESCore
+public partial class MMXCore : SNESCore
 {
     public const int SCREEN_WIDTH = 256; // In pixels
     public const int SCREEN_HEIGHT = 224; // In pixels

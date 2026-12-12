@@ -340,6 +340,16 @@ public abstract partial class SdlEngine : BaseEngine
         data.Write(v);
     }
 
+    public override bool TryRenderRegion(ITexture texture, Palette palette, FadingControl fading, Box source, XSharp.Math.Fixed.Geometry.Vector position, Matrix transform)
+    {
+        var box = new Box(position.X, position.Y, source.Width, source.Height);
+        var dest = WorldBoxToScreen(box, false);
+        DrawQuad((SdlTexture) texture, dest.Left, dest.Top, (float) source.Width, (float) source.Height,
+            transform, palette, fading, false, (float) source.Right / texture.Width, (float) source.Bottom / texture.Height,
+            (float) source.Left / texture.Width, (float) source.Top / texture.Height);
+        return true;
+    }
+
     public override void RenderSprite(ITexture texture, Palette palette, FadingControl fading, Box box, Matrix transform, int repeatX = 1, int repeatY = 1)
     {
         if (repeatX <= 0 || repeatY <= 0)
@@ -371,12 +381,12 @@ public abstract partial class SdlEngine : BaseEngine
         return true;
     }
 
-    internal void DrawQuad(SdlTexture texture, float x, float y, float width, float height, Matrix transform, Palette palette, FadingControl fading, bool linear = false, float u1 = 1, float v1 = 1)
+    internal void DrawQuad(SdlTexture texture, float x, float y, float width, float height, Matrix transform, Palette palette, FadingControl fading, bool linear = false, float u1 = 1, float v1 = 1, float u0 = 0, float v0 = 0)
     {
         var vertices = new[]
         {
-            TransformVertex(x,y,0,0,transform), TransformVertex(x+width,y,u1,0,transform), TransformVertex(x+width,y+height,u1,v1,transform),
-            TransformVertex(x,y,0,0,transform), TransformVertex(x+width,y+height,u1,v1,transform), TransformVertex(x,y+height,0,v1,transform)
+            TransformVertex(x,y,u0,v0,transform), TransformVertex(x+width,y,u1,v0,transform), TransformVertex(x+width,y+height,u1,v1,transform),
+            TransformVertex(x,y,u0,v0,transform), TransformVertex(x+width,y+height,u1,v1,transform), TransformVertex(x,y+height,u0,v1,transform)
         };
         Device.Draw(texture, vertices, palette, fading, linear);
     }
