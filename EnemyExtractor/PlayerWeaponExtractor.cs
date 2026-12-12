@@ -106,6 +106,11 @@ public static partial class PlayerWeaponExtractor
     /// audio device, original level or XSharp host is needed.</summary>
     public static void Export(RomImage rom, string weapon, string output)
     {
+        if (weapon == FrostShieldId)
+        {
+            ExportFrostShieldSource(rom, output);
+            return;
+        }
         var packet = Read(rom, weapon);
         bool chain = weapon == StrikeChainId;
         var (stem,dataClass)=Names(weapon);

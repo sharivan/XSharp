@@ -85,7 +85,7 @@ public static class Cpu65816
 
     private readonly record struct Location(int Address, bool M8, bool X8, string Saved, int Depth);
 
-    public static RecoveredCode Recover(RomImage rom, int entry, int limit = 2048, int callDepth = 1)
+    public static RecoveredCode Recover(RomImage rom, int entry, int limit = 2048, int callDepth = 1, IReadOnlyDictionary<int, int>? dispatchCounts = null)
     {
         if (limit < 1 || callDepth < 0)
             throw new ArgumentOutOfRangeException(nameof(limit));
@@ -151,8 +151,10 @@ public static class Cpu65816
                 int table = (address & 0xFF0000) | value;
                 try
                 {
-                    int first = (address & 0xFF0000) | rom.Number(table, 2), count = (first - table) / 2;
-                    if (count is < 1 or > 32 || (first - table) % 2 != 0)
+                    int first = (address & 0xFF0000) | rom.Number(table, 2);
+                    bool reviewed = dispatchCounts != null && dispatchCounts.ContainsKey(table);
+                    int count = reviewed ? dispatchCounts![table] : (first - table) / 2;
+                    if (count is < 1 or > 32 || !reviewed && (first - table) % 2 != 0)
                         throw new InvalidDataException();
                     var targets = new int[count];
                     for (int index = 0; index < count; index++)
@@ -162,8 +164,8 @@ public static class Cpu65816
                         targets[index] = target;
                         work.Enqueue(new(target, m8, x8, saved, depth));
                     }
-                    tables.Add(new(address, table, targets, "inferred-from-first-target"));
-                    issues.Add($"Indexed table ${table:X6} has an inferred extent; validate against an execution trace.");
+                    tables.Add(new(address, table, targets, reviewed ? "explicit-reviewed-count" : "inferred-from-first-target"));
+                    if (!reviewed) issues.Add($"Indexed table ${table:X6} has an inferred extent; validate against an execution trace.");
                 }
                 catch (InvalidDataException) { issues.Add($"Unresolved indexed dispatch at ${address:X6} through ${table:X6}."); }
                 if (name == "JSR")
