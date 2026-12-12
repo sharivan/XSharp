@@ -1590,13 +1590,15 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
         allowLadderMountAfterMotion = false;
         bool originalLandingComplete = false;
         base.OnThink();
-        preWalkGunPose = Physics is StrictMegaManXPhysicsProfile && PreWalking;
+        jumpEntryGunPose = GetX1JumpEntryGunPose();
         AdvanceCommandDash();
         if (UpdateCapturedControl())
         {
             armorAirDashControl?.Cancel();
             return;
         }
+        if (InputLocked && ForcedState == PlayerState.STAND && Standing)
+            return;
         if (MountedVehicle is { } vehicle)
         {
             armorAirDashControl?.Cancel();
@@ -3576,6 +3578,10 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
     {
         if (!landed || State != PlayerState.STAND || Origin != capsuleFloorPosition)
             capsuleFloorPosition = null;
+        // A forced stationary pose retains stored X speed. External motion
+        // (e.g. blizzard wind) still goes through normal world collision.
+        if (InputLocked && ForcedState == PlayerState.STAND && Standing && landed)
+            return Vector.NULL_VECTOR;
         if(saberMotionPrepared)return saberMotion;
         if(shoryukenMotionPrepared)return shoryukenMotion;
         if (hadoukenMotionPrepared)

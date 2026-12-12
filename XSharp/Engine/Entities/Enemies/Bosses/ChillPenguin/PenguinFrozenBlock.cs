@@ -66,38 +66,7 @@ public class PenguinFrozenBlock : Sprite
         if (!Engine.PlayNativeSound(XSharp.Engine.Content.OriginalGame.X1, 0x4C, "Penguin frozen block break", GetType().FullName))
             Engine.PlaySound(4, "Ice Freeze"); // $81:BEBA/BEEC.
 
-        PenguinIceExplosionEffect fragment = Engine.Entities.Create<PenguinIceExplosionEffect>(new
-        {
-            Origin,
-            InitialVelocity = (-PENGUIN_ICE_FRAGMENT_SPEED, -PENGUIN_ICE_FRAGMENT_SPEED)
-        });
-
-        fragment.Spawn();
-
-        fragment = Engine.Entities.Create<PenguinIceExplosionEffect>(new
-        {
-            Origin,
-            InitialVelocity = (PENGUIN_ICE_FRAGMENT_SPEED, -PENGUIN_ICE_FRAGMENT_SPEED)
-        });
-
-        fragment.Spawn();
-
-        fragment = Engine.Entities.Create<PenguinIceExplosionEffect>(new
-        {
-            Origin,
-            InitialVelocity = (-PENGUIN_ICE_FRAGMENT_SPEED, -PENGUIN_ICE_FRAGMENT_SPEED * FixedSingle.HALF)
-        });
-
-        fragment.Spawn();
-
-        fragment = Engine.Entities.Create<PenguinIceExplosionEffect>(new
-        {
-            Origin,
-            InitialVelocity = (PENGUIN_ICE_FRAGMENT_SPEED, -PENGUIN_ICE_FRAGMENT_SPEED * FixedSingle.HALF)
-        });
-
-        fragment.Spawn();
-
+        PenguinIce.SpawnFragments(Origin);
         Kill();
     }
 
@@ -108,7 +77,7 @@ public class PenguinFrozenBlock : Sprite
         var player = Engine.Player;
         player.ForcedStateException = PlayerState.TAKING_DAMAGE;
         player.ForcedState = PlayerState.STAND;
-        player.Velocity = Vector.NULL_VECTOR;
+        player.Velocity = player.Velocity.XVector;
         player.InputLocked = true;
         player.TakeDamageEvent += OnPlayerTakedamage;
         Origin = player.Origin;
@@ -119,6 +88,7 @@ public class PenguinFrozenBlock : Sprite
 
         Exploding = false;
         Hits = 0;
+        remaining = FROZEN_BLOCK_DURATION - 1;
 
         SetCurrentAnimationByName("FrozenBlock");
     }
@@ -149,19 +119,26 @@ public class PenguinFrozenBlock : Sprite
         base.OnDeath();
     }
 
+    private int remaining;
+
+    // $81:BECE checks only the high byte of fresh SNES inputs. The low
+    // byte contains dash and the shoulder buttons. Simultaneous edges count once.
+    internal static int AdvanceTimer(int ticks, Keys current, Keys previous)
+    {
+        const Keys mask = Keys.LEFT | Keys.RIGHT | Keys.UP | Keys.DOWN | Keys.JUMP | Keys.SHOT | Keys.START | Keys.SELECT;
+        return System.Math.Max(0, ticks - 1 - ((current & ~previous & mask) != 0 ? 10 : 0));
+    }
+
     protected override void OnThink()
     {
         base.OnThink();
-
-        if ((Engine.Player.Keys.HasActionOrMovement()
-            || Engine.Player.LastKeys.HasActionOrMovement())
-            && Engine.Player.Keys != Engine.Player.LastKeys)
-        {
+        var player = Engine.Player;
+        int next = AdvanceTimer(remaining, player.Keys, player.LastKeys);
+        if (remaining - next > 1)
             Hits++;
-
-            if (Hits >= HITS_TO_BREAK_FROZEN_BLOCK)
-                Break();
-        }
+        remaining = next;
+        if (remaining == 0 || player.GodMode || player.NoClip)
+            Break();
     }
 
     private void OnPlayerTakedamage(Sprite source, Sprite attacker, FixedSingle damage)

@@ -78,12 +78,12 @@ internal class PenguinSnow : Enemy
             Kill();
     }
 
-    protected override void OnStartTouch(Entity entity)
+    protected override void DoPhysics()
     {
-        base.OnStartTouch(entity);
-
-        var player = Engine.Player;
-        if (entity == player)
+        base.DoPhysics();
+        // $81:BD16 moves snow before testing the current player box.
+        if (!MarkedToRemove && Engine.Player is { Alive: true } player &&
+            XSharp.Gameplay.X2.X2BusterControl.Intersects(Hitbox, player.Hitbox))
             Shooter.FreezePlayer();
     }
 }

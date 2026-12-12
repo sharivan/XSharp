@@ -86,7 +86,11 @@ public partial class Player
             baseHSpeed = Physics.DashSpeed;
             dashFrameCounter = 0;
             dashReleased = false;
-            Velocity = new(facing == Direction.LEFT ? -baseHSpeed : baseHSpeed, Velocity.Y);
+            // X1 accepts the direction edge before deferred floor contact.
+            // Ground dash clears the stored landing speed, so that contact
+            // cannot replace the new dash with another landing animation.
+            Velocity = new(facing == Direction.LEFT ? -baseHSpeed : baseHSpeed,
+                Physics is StrictMegaManXPhysicsProfile ? 0 : Velocity.Y);
             SetState(PlayerState.PRE_DASH, 0);
             PlaySound("X Dash");
         }

@@ -118,7 +118,7 @@ public class ChillPenguin : Boss, IFSMEntity<ChillPenguinState>
     public static readonly Box PENGUIN_LEVER_HITBOX = (Vector.NULL_VECTOR, (-13, -12), (13, 12));
     public const int PENGUIN_LEVER_MOVING_FRAMES = 16;
 
-    public const int HITS_TO_BREAK_FROZEN_BLOCK = 24;
+    public const int FROZEN_BLOCK_DURATION = 300;
     public static readonly Box PENGUIN_FROZEN_BLOCK_HITBOX = ((0, -1), (-6, -14), (6, 14));
     #endregion
 
@@ -450,6 +450,19 @@ public class ChillPenguin : Boss, IFSMEntity<ChillPenguinState>
         SetState(ChillPenguinState.INTRODUCING);
     }
 
+    protected override void OnPostSpawn()
+    {
+        base.OnPostSpawn();
+        // The boss also uses the enemy pool. Writing its integer spawn
+        // coordinates preserves the fractions of the previous occupant.
+        if (Engine.UseOriginalObjectSlots && Engine.UpdatePlayerPhysicsBeforeActors && CameraEventSlotAddress == 0 &&
+            SnesObjectPoolController.GetOrCreate(Engine, 0x0E68, 64, 15).TryReserveUntilDeath(this, out var slot))
+        {
+            CameraEventSlotAddress = slot.Address;
+            Origin = slot.ApplyFractions(Origin);
+        }
+    }
+
     protected override void OnDeath()
     {
         Sculpture1.Kill();
@@ -738,6 +751,10 @@ public class ChillPenguin : Boss, IFSMEntity<ChillPenguinState>
 
             case PENGUIN_BLOW_FRAMES + BreathRecovery:
                 ChooseAttack(ChillPenguinState.BLOWING);
+                // Breath dispatches from the state callback, before DoPhysics.
+                // Lever tick one belongs to the following actor update.
+                if (State == ChillPenguinState.HANGING)
+                    actionTicks = -1;
                 break;
         }
 
@@ -982,8 +999,8 @@ public class ChillPenguin : Boss, IFSMEntity<ChillPenguinState>
 
     public void FreezePlayer()
     {
-        if (Alive && !Exploding && !Broke && !FrozenBlock.Alive
-            && !Engine.Player.TakingDamage && !Engine.Player.Blinking)
+        if (Alive && !Exploding && !Broke && !FrozenBlock.Alive && !FrozenBlock.Spawning
+            && !Engine.Player.IsDamageImmune && !Engine.Player.TakingDamage && !Engine.Player.Blinking)
         {
             FrozenBlock.Spawn();
         }

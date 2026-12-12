@@ -211,6 +211,22 @@ public sealed partial class LadderGapPhysicsTests
         }
     }
 
+    [Fact]
+    public void StrictX1CommandDashAfterLandingConsumesStoredFallSpeed()
+    {
+        var p = CommandPlayer("x1", OriginalGame.X1);
+        p.ApplyConsolePhysics(PlayerPhysicsProfile.MegaManXStrict);
+        PutCommandPlayerOnFloor(p);
+        p.SetStandState();
+        p.Velocity = (p.Physics.DashSpeed, (XSharp.Math.Fixed.FixedSingle) 5.25);
+        p.ConfirmFloorContact();
+        p.RestoreCommandDash(new(new(Keys.RIGHT, 2), false, false, false, false, 0));
+        p.Tick(Keys.RIGHT);
+        Assert.True(p.Dashing);
+        Assert.Equal(p.Physics.DashSpeed, p.Velocity.X);
+        Assert.Equal(0, p.Velocity.Y.RawValue);
+    }
+
     private void PutCommandPlayerOnFloor(Probe p)
     {
         for (int x = 0; x < 512; x += 16)

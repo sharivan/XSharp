@@ -66,6 +66,18 @@ public sealed class ChillPenguinAttackTests
         Assert.Equal(7568, rng.Value);
     }
 
+    [Fact]
+    public void FrozenTimerCountsFreshHighByteEdgesOnceAndExpiresWithoutInput()
+    {
+        const Engine.Keys combo = Engine.Keys.LEFT | Engine.Keys.JUMP;
+        Assert.Equal(288, PenguinFrozenBlock.AdvanceTimer(299, combo, Engine.Keys.NONE));
+        Assert.Equal(287, PenguinFrozenBlock.AdvanceTimer(288, combo, combo));
+        Assert.Equal(286, PenguinFrozenBlock.AdvanceTimer(287, Engine.Keys.NONE, combo));
+        Assert.Equal(285, PenguinFrozenBlock.AdvanceTimer(286, Engine.Keys.DASH | Engine.Keys.RWS, Engine.Keys.NONE));
+        Assert.Equal(0, PenguinFrozenBlock.AdvanceTimer(1, Engine.Keys.NONE, Engine.Keys.NONE));
+        Assert.Equal(0, PenguinFrozenBlock.AdvanceTimer(5, Engine.Keys.JUMP, Engine.Keys.NONE));
+    }
+
     private sealed class SourceFactAttribute : FactAttribute
     {
         public SourceFactAttribute()

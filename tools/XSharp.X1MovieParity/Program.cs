@@ -237,6 +237,9 @@ internal static class Program
 
             var pending = (EntitySet<Entity>)typeof(BaseEngine).GetField("spawnedEntities", Private)!.GetValue(engine)!;
             Require(pending.Contains(capsule), "Initial capsule is missing from the spawn queue");
+            // Reused X1 enemy slots retain both fractional bytes. Seed the
+            // already-matched idle capsule once, before normal spawn and release.
+            capsule.Origin = Position((x << 8) | actor[4], (y << 8) | actor[7]);
             pending.Remove(capsule);
             typeof(BaseEngine).GetMethod("CompleteEntitySpawn", Private)!.Invoke(engine, [capsule]);
             Require(capsule.Alive && !capsule.MarkedToRemove &&

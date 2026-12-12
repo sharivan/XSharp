@@ -122,18 +122,47 @@ on contact at 1407. The statues first move at 1433 and break against
 the wall on 1461 and 1477. Release at 1461 sets the falling substate.
 The first gravity step follows at 1462. A full charge hits on 1481.
 
-## Verified prefix and remaining differences
+## Dash, jumping shots and frozen control
 
-The muted continuous replay matches X position and stored velocity for
-the 3783-input approach and the first 1848 fight inputs. Fight camera,
-player HP and RNG match through 1848. RNG remains aligned through 1975.
-The audit checks boss HP through 1816, including the lever hit at 1481.
-Boss positions can still differ by inherited slot fractions. Visual
-parity and all actor lifetimes are outside these numerical checks.
+The strict X1 ground command dash starts before deferred floor contact.
+The first right press at 1838 leaves two ticks in +$51 at the end of
+1848. The new right edge on 1849 enters $14 and clears the retained
+fall speed (-1344/256 in source coordinates). Keeping the fall speed
+made the contact handler request a second landing on the same update.
+The held physical dash does not extend the command after right is
+released on 1853.
 
-At 1817 the native boss has 6 HP and XSharp still has 8. At 1849 the
-second right edge follows the first at 1838. X1 still has two ticks in
-+$51, enters state $14 and moves by 885/256. XSharp returns to LAND.
-Vertical displacement first differs at 1868 and player HP at 1975.
-The original clears the player slot at 3239. The remainder of the
-fight is still open.
+The gun pair at weapon +$3C still belongs to the preceding dash on
+jump preparation. The first dash update supplies $26 (620 and 1801),
+the next supplies $28 (923). Both place the projectile at player X+29,
+Y-3. The shot from 1801 reaches the boss at 1817.
+
+$81:BD16 moves the snow before testing the player. At 1856 the original
+requests the ice block and initializes the 300-tick countdown in the
+same update. $81:BECE subtracts ten extra ticks once when the high
+byte of newly pressed buttons is nonzero. A release, held button or
+dash edge alone does not count. The original counter reads 299 at
+1856, 288 at 1857 and 20 at 1975. X retains VX=885/256 without moving
+under his own power. The next wind moves him left from 1948 until he
+reaches the wall. A moving sculpture hits on 1975 and the block
+fragments on 1976.
+
+## Slot reuse and continuous replay coverage
+
+At the start of the capsule movie, enemy slot $0E68 already holds the
+idle capsule with fractions $82,$7A. Restore those bytes with its idle
+pose once. Allocating the next actors normally then carries the fractions
+into Jamminger (approach 1732). Flammingle (1854) inherits $30,$62.
+The boss reuses those bytes after its map initialization, giving the
+first active position (7888.1875,264.6328125) at fight 403. No later
+position corrections are injected.
+
+The continuous replay matches X position and stored velocity for the
+3783 approach inputs and the first 1975 fight inputs. Boss position
+matches in both axes including fractions from 403 through 1975.
+The audit also checks the boss HP, both sculpture impacts in the first
+blizzard, and the onset of the freeze. This is not a pixel comparison.
+
+Player HP first differs at 1975. XSharp registers the sculpture hit
+at 1978, delaying recoil and fragmentation. Speed and RNG diverge at
+1976 and position at 1977. The rest of the fight remains open.

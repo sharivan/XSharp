@@ -22,8 +22,7 @@ def check_introduction(fight, memory, actors):
         require(len(bosses) == 1, f'Expected one active Penguin at {i}')
         boss = bosses[0]
         require(boss['health'] == (native[0x27] & 127), f'Boss HP mismatch at {i}')
-        # Spawn subpixels survive from a previous native actor. Compare relative
-        # movement without assuming XSharp inherits the contents of that slot.
+        # Check entrance displacement independently of the slot assertion below.
         if i == 403:
             origin = boss['y'] - 0.25
             prior = memory[offset - 8192:offset - 8192 + 64]
@@ -159,7 +158,7 @@ def verify(reference, engine):
     with (engine / 'comparison.csv').open(newline='') as stream:
         rows = list(csv.DictReader(stream))
     require(len(rows) == 7037, 'Incomplete trace')
-    for i, row in enumerate(rows[:3784+1848]):
+    for i, row in enumerate(rows[:3784+1974]):
         require(int(row['frame']) == i and all(int(row[k+'_residue']) == 0 for k in ('x', 'y', 'vx', 'vy')),
                 f'Frame sequence or motion precision changed at {i}')
     for i, row in enumerate(rows[:3784]):
@@ -169,7 +168,7 @@ def verify(reference, engine):
     for field in ('x', 'y', 'vx', 'vy', 'camera_x', 'camera_y', 'rng', 'health'):
         bad = [i for i, row in enumerate(fight) if row['original_'+field] != row['xsharp_'+field]]
         print(field, bad[0] if bad else None, len(bad))
-    for i, row in enumerate(fight[:1849]):
+    for i, row in enumerate(fight[:1975]):
         fields = ('x', 'y', 'vx', 'vy', 'camera_x', 'camera_y', 'health', 'rng')
         for field in fields:
             require(row['original_'+field] == row['xsharp_'+field],
@@ -181,18 +180,49 @@ def verify(reference, engine):
     for i, state in [(84, 24), (136, 28), (254, 30), (547, 0)]:
         require(int(fight[i]['original_state']) == state, f'Unexpected source state at {i}')
     memory = (reference / 'scene.bin').read_bytes()
+    for i, state in [(1849, 'PRE_DASH'), (1851, 'DASH'), (1853, 'POST_DASH')]:
+        require(fight[i]['xsharp_state'] == state, f'Command dash after landing at {i}')
+    for i in range(1855, 1976):
+        frame = 3783 + i
+        snapshot = json.loads((engine / 'actors' / f'{frame}.json').read_bytes())['actors']
+        frozen = memory[frame * 8192 + 0xC16] == 30
+        require(frozen == (i >= 1856), f'Native freeze at {i}')
+        blocks = [a for a in snapshot if a['type'] == 'PenguinFrozenBlock'
+                  and (a['Alive'] or a['Spawning'])]
+        require(len(blocks) == int(frozen), f'Frozen player at {i}')
+    for i in (620, 923, 1801):
+        frame = 3783 + i
+        sample = memory[frame * 8192:(frame + 1) * 8192]
+        snapshot = json.loads((engine / 'actors' / f'{frame}.json').read_bytes())['actors']
+        shot, = [a for a in snapshot if a['type'] == 'BusterLemon']
+        for axis, offset in [('x', 0x122D), ('y', 0x1230)]:
+            require(int(shot[axis]) == int.from_bytes(sample[offset:offset+2], 'little'),
+                    f'Dash jump muzzle {axis} at {i}')
+    # Each actor overwrites the integer coordinates of the same X1 slot.
+    for frame, kind in [(0, 'ArmorCapsule'), (1732, 'Jamminger'), (1854, 'Flammingle'),
+                        (3783 + 403, 'ChillPenguin')]:
+        snapshot = json.loads((engine / 'actors' / f'{frame}.json').read_bytes())['actors']
+        base = frame * 8192 + 0xE68
+        position = tuple(int.from_bytes(memory[base+k:base+k+3], 'little') for k in (4, 7))
+        require(any(a['type'] == kind and (a['x'] * 256, a['y'] * 256) == position for a in snapshot),
+                f'Enemy slot $0E68 position for {kind} at {frame}')
     check_introduction(fight, memory, engine / 'actors')
     check_reaction(memory, engine / 'actors')
     check_breath(memory, engine / 'actors')
     check_ice(memory, engine / 'actors')
     check_lever(memory, engine / 'actors')
-    for i, row in enumerate(fight[1849:1976], 1849):
-        require(row['original_rng'] == row['xsharp_rng'], f'RNG at {i}')
-    for i in range(1482, 1817):
+    require(fight[1975]['original_rng'] == fight[1975]['xsharp_rng'], 'RNG on sculpture contact')
+    for key in ('x', 'y', 'vx', 'vy'):
+        require(fight[1975]['original_'+key] == fight[1975]['xsharp_'+key], f'Motion on sculpture contact: {key}')
+    for i in range(403, 1976):
         frame = 3783 + i
         snapshot = json.loads((engine / 'actors' / f'{frame}.json').read_bytes())['actors']
         boss, = [a for a in snapshot if a['type'] == 'ChillPenguin' and a['Alive']]
-        require(boss['health'] == (memory[frame * 8192 + 0xE8F] & 127), f'Boss HP after lever at {i}')
+        slot = frame * 8192 + 0xE68
+        for axis, offset in [('x', 4), ('y', 7)]:
+            expected = int.from_bytes(memory[slot+offset:slot+offset+3], 'little')
+            require(boss[axis] * 256 == expected, f'Boss {axis} at {i}')
+        require(boss['health'] == (memory[slot + 0x27] & 127), f'Boss HP at {i}')
     for i, state in [(903, 'WALL_SLIDE'), (904, 'FALL'), (945, 'GOING_UP'),
                      (946, 'WALL_SLIDE'), (947, 'WALL_SLIDE'),
                      (1102, 'PRE_WALK'), (1103, 'PRE_WALK'), (1104, 'JUMP'),
