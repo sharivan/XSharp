@@ -203,10 +203,18 @@ acquisition update the capsule clears its player's outstanding shots.
 | Pellet | 936 | 947 |
 | Pellet | 943 | 947 |
 
-All five lifetimes match. The reference capsule starts active. The host
-queues it at viewport initialization and activates it on update 1. This
-remains an extra activation in the audit. Unmapped effects and other
-initial actor state are outside this comparison.
+All five lifetimes match. The capsule was already active at frame zero.
+The viewport adapter now matches an active idle $4D in the initial enemy
+pool to its queued X1 placement by integer X and Y. It completes that
+spawn before the first input and restores the idle animation cursor
+(+$14, $AF:B6E5 through $AF:B6EE in three-byte steps), remaining time
+(+$13) and image (+$17). The recorded starting entry is 0, image 1,
+with eight updates remaining. Initializing from scratch had delayed the
+first image change from 8 to 11 and held the wrong image during the
+camera wait. The audit compares all 1,610 body samples to the animation
+table and checks the mapped lifetime events, including extra activations.
+No later sample drives the simulation. Unmapped effects, other initial
+actor states and pixel-level rendering are outside this comparison.
 
 Reproduce with the same shell variables and built player as above, using
 a fresh output directory. The retained capture contains no movie inputs.

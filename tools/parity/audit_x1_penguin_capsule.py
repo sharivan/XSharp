@@ -42,6 +42,26 @@ def audit_capsule(reference, engine):
             'Expected five shots and three removals on capsule entry')
     require(projectiles('xsharp') == expected, f"Shot lifetime mismatch: {projectiles('xsharp')} vs {expected}")
 
+    require(report.get('restoredIdleCapsules') == 1, 'Expected one active capsule from the initial viewport')
+    for event, counts in lifetimes['events'].items():
+        require(counts['original'] == counts['sameFrame'] == counts['xsharp'],
+                f'Mapped {event} differs: {counts}')
+
+    # The captured body occupies the same enemy slot throughout this movie.
+    source = Path(__file__).resolve().parents[2] / 'docs/parity/x1-capsule-world-source.json'
+    animations = json.loads(source.read_bytes())['animations']
+    for frame in range(len(rows)):
+        scenes = snapshot(frame)['capsuleScenes']
+        require(len(scenes) == 1, f'Frame {frame}: expected one active capsule')
+        body = scenes[0]['body']
+        animation, entry = body['Animation'], body['Entry']
+        require(animation >= 0 and entry >= 0, f'Frame {frame}: capsule animation missing')
+        record = animations[animation]['entries'][entry]
+        cursor = ram(frame, 0xE7C) | ram(frame, 0xE7D) << 8
+        require(cursor == int(record['address'], 16) & 0xFFFF and ram(frame, 0xE7F) == record['image'] == scenes[0]['image']
+                and ram(frame, 0xE7B) == body['AnimationRemaining'],
+                f'Frame {frame}: capsule animation entry or timer differs')
+
     # Body at $0E68, hologram at $0EA8. Confirm the trace itself before checking the replay.
     require([ram(f, 0xE6B) for f in (158, 159, 160, 161)] == [0, 0, 2, 4],
             'Unexpected reference camera wait')
