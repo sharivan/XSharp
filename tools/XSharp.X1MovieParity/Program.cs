@@ -225,8 +225,22 @@ internal static class Program
             x=(double)s.Origin.X,y=(double)s.Origin.Y,vx=(double)s.Velocity.X,vy=(double)s.Velocity.Y,
             hitbox=new{left=(double)s.Hitbox.Left,top=(double)s.Hitbox.Top,right=(double)s.Hitbox.Right,bottom=(double)s.Hitbox.Bottom}
         }).ToArray();
+        var capsuleScenes = engine.Entities.OfType<XSharp.Engine.Entities.Objects.ArmorCapsule>()
+            .Where(capsule => capsule.Alive && capsule.X1ControlState.HasValue)
+            .Select(capsule => new
+            {
+                capsule.Index,
+                body = capsule.X1ControlState,
+                player = capsule.PlayerScene?.Phase,
+                dialogue = capsule.X1Dialogue?.TextState,
+                window = capsule.X1Dialogue?.WindowState
+            }).ToArray();
+        var holograms = engine.Entities.OfType<XSharp.Engine.Entities.Effects.X1ArmorCapsuleHologramEffect>()
+            .Where(effect => effect.Alive || effect.Spawning || effect.MarkedToRemove)
+            .Select(effect => new { effect.Index, effect.Alive, effect.Spawning, effect.MarkedToRemove, state = effect.ControlState })
+            .ToArray();
         string directory=Path.Combine(output,"actors");Directory.CreateDirectory(directory);
-        File.WriteAllText(Path.Combine(directory,$"{frame}.json"),JsonSerializer.Serialize(new{frame,actors}));
+        File.WriteAllText(Path.Combine(directory,$"{frame}.json"),JsonSerializer.Serialize(new{frame,actors,capsuleScenes,holograms}));
     }
     private static int SP(FixedSingle n)=>n.RawValue>>8;
     private static int Residue(FixedSingle n)=>n.RawValue&255;

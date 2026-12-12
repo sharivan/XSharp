@@ -36,6 +36,7 @@ public sealed partial class ArmorCapsule : ICameraUpdateObserver
     private Box x1SavedCameraBounds;
     private bool x1CameraOwned, x1Captured, x1SolidsOpen;
     private bool x1CameraEntryPending, x1CameraReturnPending;
+    private bool x1CameraAtTarget, x1CameraSettled;
     private long x1InitializedFrame;
     private Direction x1PlayerBlockingSides, x1PlayerWallJumpSide;
     private int X1Stage => Part switch
@@ -81,7 +82,7 @@ public sealed partial class ArmorCapsule : ICameraUpdateObserver
         }
         var update = x1Control.Advance(new(InteractionSuppressed: suppressed,
             OuterContact: Contact(X1CapsuleWorldData.Colliders[8]), InnerContact: Contact(X1CapsuleWorldData.Colliders[9]),
-            CameraSettled: !CameraTarget.HasValue || Engine.Camera.LeftTop == CameraTarget.Value,
+            CameraSettled: !CameraTarget.HasValue || x1CameraSettled,
             MaterialAtRiseProbe: (byte)((int)(Engine.World.ForegroundLayout.GetMapFrom(
                 Origin + new Vector(0, 44) + Consts.WORLD_OFFSET)?.CollisionData ?? CollisionData.NONE) & 0x3F),
             GlobalFrame: unchecked((byte)Engine.FrameCounter)), Allocate, Engine.RNG.NextValue,
@@ -125,6 +126,7 @@ public sealed partial class ArmorCapsule : ICameraUpdateObserver
     {
         x1SavedCameraBounds = Engine.CameraConstraintsBox;
         x1SavedCameraFocus = Engine.Entities.GetReferenceTo(Engine.Camera.FocusOn); x1CameraOwned = true;
+        x1CameraAtTarget = x1CameraSettled = false;
         x1CameraEntryPending = CameraTarget.HasValue;
     }
     // X1's camera has already tracked the player on the activation frame.
@@ -138,11 +140,18 @@ public sealed partial class ArmorCapsule : ICameraUpdateObserver
             Engine.Camera.RestoreFocus(x1SavedCameraFocus?.Target, 2);
             x1CameraOwned = false;
         }
-        else if (x1CameraEntryPending && CameraTarget is { } target)
+        else if (x1CameraOwned && CameraTarget is { } target)
         {
-            x1CameraEntryPending = false;
-            Engine.CameraConstraintsBox = new(target.X, target.Y, Engine.Camera.Width, Engine.Camera.Height);
-            Engine.Camera.MoveToLeftTop(target, (2, 2));
+            if (x1CameraEntryPending)
+            {
+                x1CameraEntryPending = false;
+                Engine.CameraConstraintsBox = new(target.X, target.Y, Engine.Camera.Width, Engine.Camera.Height);
+                Engine.Camera.MoveToLeftTop(target, (2, 2));
+            }
+            // Wait until a complete camera update has held the target position.
+            bool atTarget = Engine.Camera.LeftTop == target;
+            x1CameraSettled = atTarget && x1CameraAtTarget;
+            x1CameraAtTarget = atTarget;
         }
     }
     private void x1ReleaseScene(bool afterCamera = false)
@@ -157,6 +166,7 @@ public sealed partial class ArmorCapsule : ICameraUpdateObserver
     }
     private void x1CreateHologram()
     {
+        // Leave initialization to the next controller pass, after the body has opened.
         if (!Engine.Entities.TryCreate<X1ArmorCapsuleHologramEffect>(out var child, new
             { Stage = X1Stage, Origin = Origin.RoundToFloor() + new Vector(0, 10), Direction, Layer })) return;
         x1Hologram = child; child.Target.NativeRequest += x1OnHologramRequest; child.Target.Spawn();

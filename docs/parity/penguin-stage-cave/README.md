@@ -148,12 +148,21 @@ the standing player up one pixel. A matching center slope sample now
 preserves the standing or walking player's vertical coordinate. The
 regression test uses a slope and an adjacent solid tile.
 
-With initialization from the recorded camera bounds and the slope fix,
-position and velocity agree through frame 894. At frame 895 the camera
-begins to return two updates early and X's stored walking velocity clears.
-The first remaining position difference is 118/256 pixel on Y at 936,
-when the replay lands a frame early. All 1,609 sampled RNG values match.
-The test used no held updates and ran muted.
+The reference camera arrives at frame 158. The capsule leaves its wait
+phase at 160, queues the hologram at 167, and the child initializes at
+168. The engine now waits for two consecutive camera observations at the
+target and initializes the queued child on the next update. The camera
+returns at 897 and position, velocity, camera, HP, and RNG agree through
+frame 935. Run `python tools/parity/audit_x1_penguin_capsule.py <capture> <replay>`
+on playback using `--initial-camera-bounds --trace-actors` to check these
+boundaries. The test ran muted with no held updates.
+
+At frame 936 the engine's solid capsule base clamps the bottom of the
+player hitbox to Y 652, leaving X at Y 639 with zero vertical velocity.
+The reference preserves a downward velocity of 384/256 and places X at
+639 + 118/256. Camera position first differs at 943. Over the 1,609 frames,
+935 positions, 1,577 velocities, 1,514 camera positions, and all RNG values
+agree.
 
 Among the actor types covered by the lifetime audit, four allocations,
 four activations, and one removal match on the same frame. The capsule

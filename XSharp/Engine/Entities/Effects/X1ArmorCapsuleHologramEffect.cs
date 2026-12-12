@@ -61,7 +61,6 @@ public sealed class X1ArmorCapsuleHologramEffect : SpriteEffect, IStageMusicEffe
         }
     }
     public X1ArmorCapsuleHologramControl.State? ControlState => control?.Snapshot;
-    public override bool InitializeInCurrentUpdate => true;
     public event Action<X1ArmorCapsuleHologramEffect, X1ArmorCapsuleHologramControl.Update> NativeRequest;
 
     protected override void OnCreate()
