@@ -7,7 +7,8 @@ from collections import Counter
 import json
 from pathlib import Path
 
-PLACEMENTS = {0x51: 'RayBit', 0x0B: 'AxeMax', 0x19: 'BombBeen',
+PLACEMENTS = {0x36: 'Jamminger', 0x04: 'Flammingle',
+              0x51: 'RayBit', 0x0B: 'AxeMax', 0x19: 'BombBeen',
               0x15: 'Spiky', 0x2D: 'BattonBone', 0x4D: 'ArmorCapsule'}
 PLACED_TYPES = set(PLACEMENTS.values()) | {'BattonM501'}
 POOLS = [

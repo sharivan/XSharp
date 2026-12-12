@@ -58,6 +58,12 @@ public partial class Player
                     Direction = Direction.RIGHT;
                 RefreshAnimation();
             }
+            // A shot on the last pre-walk update must let the walking
+            // transition consume the update and retain its incoming speed.
+            else if (PreWalking && Physics is StrictMegaManXPhysicsProfile &&
+                     CurrentAnimation is { Animating: true } animation &&
+                     animation.CurrentFrame + 1 == animation.SpriteSheet.GetFrameSequence(animation.FrameSequenceName).Count)
+                RefreshAnimation();
             else if (Standing || PreWalking)
                 RefreshStandingShotAnimation();
             else
