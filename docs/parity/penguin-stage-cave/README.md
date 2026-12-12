@@ -104,9 +104,14 @@ at 1728. No per-level position exception or movie frame trigger is used.
 At 1848 the camera completes ordinary tracking at (2361,529).
 It approaches (2480,512) by two pixels per axis starting at 1849.
 The reverse movement starts at 2750. X retains Y 657 + 243/256
-through the grounded wait and return to idle. The observed action
-$1E/00 at 1848 still maps to a FALL pose before the host scene takes
-control. Motion parity alone does not establish animation parity.
+through the grounded wait and return to idle. Action $1E/00 at 1848
+retains image $1B at $0BBF from the previous falling frame. Grounded
+wait $1E/04 installs image 0 with 80 ticks left at 1849. The scene
+requests idle $00/00 at 2749 after the final wait update. Idle $00/02
+clears velocity at 2750. X1PlayerWaitNativeTests compares the controller
+image and timer ($0BBF and $0BBB) against the recorded 901 updates
+from 1849 through 2749. The assisted replay checks FALL then STAND
+through this transition. These tests do not compare rendered pixels.
 
 The unassisted replay also matches the capsule allocation and activation
 frames. With the two held updates, all 2838 input frames match for position,

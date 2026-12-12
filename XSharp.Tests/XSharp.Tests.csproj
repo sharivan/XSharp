@@ -7,6 +7,7 @@
     <Nullable>annotations</Nullable>
   </PropertyGroup>
   <ItemGroup>
+    <None Include="../docs/parity/penguin-stage-cave/native/scene.bin.gz" Link="Fixtures/X1/penguin-cave.bin.gz" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../docs/parity/penguin-stage-begin/axemax-fix/projectile-follow-up.json" Link="Fixtures/X1/basic-buster-projectiles.json" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../docs/enemies/native/axemax-penguin-window.json" Link="Fixtures/X1/axemax-penguin-window.json" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../docs/parity/penguin-stage-begin/ground-contact-fixture.json" Link="Fixtures/X1/penguin-ground-contact.json" CopyToOutputDirectory="PreserveNewest" />

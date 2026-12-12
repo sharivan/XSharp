@@ -86,6 +86,12 @@ def verify_spiky(reference, engine):
         row = rows[i]
         require((int(row['original_state']), int(row['original_substate']), row['xsharp_state'])
                 == (native, 2, state), f'Assisted frame {i}: player state')
+    for i in range(1848, 2751):
+        row = rows[i]
+        action = (30, 0) if i == 1848 else (30, 4) if i < 2749 else (0, 2 * (i - 2749))
+        require((int(row['original_state']), int(row['original_substate'])) == action
+                and row['xsharp_state'] == ('FALL' if i == 1848 else 'STAND'),
+                f'Assisted frame {i}: capsule wait transition')
     events = audit_lifetimes(scene, engine/'actors', rows, frame_origin=991)['events']
     for field, count in [('spawn', 70), ('active', 70), ('despawn', 71)]:
         event = events[field]

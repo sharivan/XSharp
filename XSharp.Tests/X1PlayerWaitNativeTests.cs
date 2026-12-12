@@ -8,6 +8,26 @@ namespace XSharp.Tests;
 public sealed class X1PlayerWaitNativeTests
 {
     [Fact]
+    public void PenguinCaveGroundWaitMatchesEveryRecordedImageAndTimer()
+    {
+        using var file = File.OpenRead(Path.Combine(AppContext.BaseDirectory, "Fixtures", "X1", "penguin-cave.bin.gz"));
+        using var trace = new System.IO.Compression.GZipStream(file, System.IO.Compression.CompressionMode.Decompress);
+        byte[] ram = new byte[8192];
+        for (int i = 0; i <= 1848; i++) trace.ReadExactly(ram);
+        // The capsule requests action 1E after the player update. The falling image survives this frame.
+        Assert.Equal((30, 0, 27), ((int)ram[0xBAA], (int)ram[0xBAB], (int)ram[0xBBF]));
+        var control = new X1PlayerWaitControl();
+        for (int frame = 1849; frame <= 2749; frame++)
+        {
+            trace.ReadExactly(ram);
+            var step = control.Advance(new(true, 456, 1344));
+            Assert.True(step.GroundPose);
+            Assert.Equal((frame, ram[0xBBF], ram[0xBBB]), (frame, step.Image, control.Snapshot.Remaining));
+            Assert.Equal((0, 0), ((int)step.MotionX, (int)step.MotionY));
+        }
+    }
+
+    [Fact]
     public void WaitActionAndTwentyFourBitMotionMatchOriginalInstructions()
     {
         int cases = 0;
