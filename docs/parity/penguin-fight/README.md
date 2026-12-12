@@ -344,7 +344,7 @@ instead of $81:B6E9, with the listed action addresses shifted by ten bytes.
 
 | Action | Entry | Reviewed timing and branching |
 |---|---|---|
-| 00 ice | B6F5 | Script 01 uses 11+11+11+11+5+6. Shoot on entering image 07, face the player on the high marker. After shot four, switch to idle for 120 ticks at the marker. |
+| 00 ice | B6F5 | Script 01 uses 11+11+11+11+5+6. Shoot on entering image 07, face the player on the high marker. After shot four, switch to idle at the marker. B77C faces X on each of the 120 recovery ticks before drawing again. |
 | 02 lever | B78C | Script 05 prepares for 16+5+5+5 before moving. Script 09 reaches the held pose after 24 ticks. Fall after another 30. Landing takes 6+6 before 30 idle ticks. |
 | 04 slide | B884 | Script 02 uses 11+11+11+11+6 before the sound and slide hitbox. Movement starts one update later. B925 decrements 30 and calls the selector on a nonzero result, consistent with the single recovery update in the capture. |
 | 06 jump | B931 | B958 captures signed integer distance times four subpixels before script 05. Upward velocity starts at $087E. B9AA caps downward speed at seven. Script 08 lands for 6+6, then B9CF/B9E6 wait 30 ticks. |

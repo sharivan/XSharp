@@ -101,6 +101,44 @@ public sealed class ChillPenguinAttackTests
         Check("Blowing", 14, 2, 44);
     }
 
+    [SourceFact]
+    public void FullVolleyFollowsTheImageMarkersAndTracksDuringRecovery()
+    {
+        var rom = RomImage.Load(Environment.GetEnvironmentVariable("XSHARP_TEST_ROM_X1")!);
+        int table = rom.Number(0xAFA000 + 3 * 0x67, 3);
+        int script = table + rom.Number(table + 2, 2);
+        int count = rom.Number(0x81B70B, 1);
+        int recovery = rom.Number(0x81B778, 1);
+        Assert.Equal(4, count);
+        Assert.Equal(120, recovery);
+        int tick = 0;
+        for (int shot = 0; shot < count; shot++)
+        {
+            for (int pose = 0; pose < 6; pose++)
+            {
+                int duration = rom.Number(script + 3 * pose, 1);
+                int marker = rom.Number(script + 3 * pose + 1, 1);
+                if (shot == count - 1 && marker == 128)
+                    break;
+                for (int j = 0; j < duration; j++, tick++)
+                {
+                    var step = ChillPenguin.IceVolley(tick);
+                    Assert.Equal(j == 0 && marker == 1, step.Fire);
+                    Assert.Equal(tick == 0 || marker == 128, step.Face);
+                    Assert.False(step.Idle || step.Select);
+                }
+            }
+        }
+        for (int j = 0; j <= recovery; j++)
+        {
+            var step = ChillPenguin.IceVolley(tick + j);
+            Assert.True(step.Face);
+            Assert.False(step.Fire);
+            Assert.Equal(j == 0, step.Idle);
+            Assert.Equal(j == recovery, step.Select);
+        }
+    }
+
     private sealed class SemiProbe : BusterSemiCharged
     {
         public bool Touches(Enemy target) => CheckTouching(target);

@@ -724,20 +724,26 @@ public class ChillPenguin : Boss, IFSMEntity<ChillPenguinState>
         return ChillPenguinState.BLOWING;
     }
 
+    internal static (bool Face, bool Fire, bool Idle, bool Select) IceVolley(long tick)
+    {
+        const int lastMarker = 3 * 55 + PENGUIN_SHOT_START_FRAME + 5;
+        // $81:B761 faces X on the high marker. $81:B77C keeps doing
+        // so every tick of recovery, including the next action draw.
+        return (tick == 0 || tick >= lastMarker || tick % 55 >= PENGUIN_SHOT_START_FRAME + 5,
+            tick < 4 * 55 && tick % 55 == PENGUIN_SHOT_START_FRAME,
+            tick == lastMarker, tick == lastMarker + 120);
+    }
+
     private void OnShootingIce(EntityState state, long frameCounter)
     {
-        if (frameCounter == 0)
+        var step = IceVolley(frameCounter);
+        if (step.Face)
             FaceToPlayer();
-
-        // $81:B761 enters recovery at the fourth marker, before the loop.
-        const int lastMarker = 3 * 55 + PENGUIN_SHOT_START_FRAME + 5;
-        if (frameCounter <= lastMarker && frameCounter % 55 >= PENGUIN_SHOT_START_FRAME + 5)
-            FaceToPlayer();
-        if (frameCounter < 4 * 55 && frameCounter % 55 == PENGUIN_SHOT_START_FRAME)
+        if (step.Fire)
             ShootIce();
-        if (frameCounter == lastMarker)
+        if (step.Idle)
             SetCurrentAnimationByName("Idle", 0);
-        if (frameCounter == lastMarker + 120)
+        if (step.Select)
             ChooseAttack(ChillPenguinState.SHOOTING_ICE);
     }
 
