@@ -24,7 +24,7 @@ public sealed class FrostShieldSourceTests
             Assert.Equal(0x0D, source.GetProperty("OrdinaryActor").GetInt32());
             Assert.Equal(0x16, source.GetProperty("ChargedActor").GetInt32());
             Assert.Equal(0x10, source.GetProperty("SpriteAssembly").GetInt32());
-            Assert.Equal(7, Directory.GetFiles(a).Length);
+            Assert.Equal(8, Directory.GetFiles(a).Length);
             // Native init instructions independently identify sprite10, not Gravity Well sprite0F.
             Assert.Equal(new byte[] { 0xA9, 0x10, 0x85, 0x16 }, rom.Read(0x01A6DF, 4));
             Assert.Equal(new byte[] { 0xA9, 0x10, 0x85, 0x16 }, rom.Read(0x01BAFC, 4));

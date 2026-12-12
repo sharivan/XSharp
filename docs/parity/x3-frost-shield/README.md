@@ -36,10 +36,36 @@ The ordinary initializer checks materials 0D/0E and retains the result in
 its variant byte. Its startup uploads requests 66, 64 and 62 when the resident flag 1F64
 is clear. The contact gate starts at 04, and completing that upload sequence
 clears it early. Existing resident graphics use the regular gate countdown.
-Initial velocity and the variant-specific
-acceleration/speed tables. The ordinary and charged forms have separate
-terrain/contact states. These branches must be adapted rather than replaced
-with generic projectile behavior.
+The ordinary actor starts at 16 subpixels per update. After windup,
+horizontal acceleration is 16 on land or 8 in water. The cap of 1024
+or 768 is applied after movement. Vertical steering samples the pad
+every eight local updates. Bubble requests follow the global clock.
+
+The first impact rebounds with a quarter of reversed horizontal speed.
+The following contact retires the ice. At 01:A899, 01:A8C1 and 01:A8FA
+losing support leads to 01:A90D. Expiry follows the same path. The
+01:A93A service requests four fragments and cue 2C. In contrast,
+01:A869 calls 04:D757 for a single child 09/01 at the saved contact
+coordinates (+33/+35). The controller emits a separate request for it.
+
+## Charged dispatch review
+
+01:BB6E samples the arm attachment through 01:8C24. Pose index zero
+in the lookup result at 39:9000 cancels the attachment. Selector 0A
+must reach its final marker with one tick remaining before 02:DF16
+tests water. This service requires bit 0 at 1F53 and checks stage 04
+at Y=03C0 or stage 0B at Y=0830 (camera X below 1000) or 0200.
+01:BE34 checks the center and 16 pixels above it separately.
+
+Dry selector 0C enters phase 04 with the initial 0168 countdown.
+01:BC07 decrements it as a word. Expiry requests debris and child
+21/80 through 01:BD43. Child initialization 01:BB25 starts the
+B4 timer, followed by ground checks every update and a new effect
+on every eighth global tick with ground contact. Wet selector 0D
+instead enters phase 08, rising until the surface, then phase 0A
+with an F0 countdown. The four velocity words at 06:BAE6 are
+0, -32, 0, 32 indexed by bits 5..6 of the global clock.
+These observations are static. No charged runtime parity is implied.
 
 ## Regeneration and validation
 
@@ -47,8 +73,12 @@ with generic projectile behavior.
 dotnet run --project EnemyExtractor -- --rom <X3-USA.sfc> --player-weapon x3-frost-shield --output <new-directory>
 ~~~
 
-Output has 7 files: source.json, frames.json, animations.json, ordinary.asm,
-ordinary-recovery.json, charged.asm and charged-recovery.json.
+The eight outputs include source.json, frames.json, animations.json,
+ordinary.asm, ordinary-recovery.json, charged.asm, charged-recovery.json
+and X3FrostShieldData.g.cs. Keep the generated C# file in
+XSharp/Engine/Players and the other seven files in native.
+The X3 ROM test checks two loops for each compiled animation against
+the original bytes, plus all 72 collision and motion bytes.
 The separate x3-gravity-well key regenerates the earlier six-file packet
 under its corrected identity.
 
@@ -58,6 +88,8 @@ sprite instructions, all 63 images, all 20 script selectors, exact source
 segments and byte-identical repeated exports. Routing the key to Gravity
 Well reproduces the regression: expected selection 14, actual 12.
 
-Gameplay registration, ordinary/charged controllers, composed graphics,
+X3FrostShieldControl implements the ordinary controller with a terrain
+callback and explicit effect requests. Gameplay registration, terrain
+integration, charged control, child allocation, composed graphics,
 native audio and movie parity remain pending. This packet does not make
 Frost Shield available as a firing weapon.
