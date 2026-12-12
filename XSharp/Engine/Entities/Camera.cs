@@ -313,6 +313,15 @@ public class Camera : Entity
                 screenPosition.Y > screenBounds.Bottom ? screenPosition.Y - screenBounds.Bottom : 0;
             dest = Origin + new Vector(dx, dy);
         }
+        else if (FocusOn is Player { Physics: StrictMegaManXPhysicsProfile, NoClip: false })
+        {
+            // X1 cave: the player can rise to screen Y 96 before scrolling
+            // up, then descend to 128 before scrolling back down at 224p.
+            var middle = Height * FixedSingle.HALF;
+            var offset = dest.Y - Top - middle;
+            var dy = offset < -16 ? offset + 16 : offset > 16 ? offset - 16 : 0;
+            dest = (dest.X, Origin.Y + dy);
+        }
         MoveToOriginInternal(dest, velocity);
     }
 

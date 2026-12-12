@@ -35,7 +35,8 @@ def native_actors(frame):
             if pool == 'item' and data[10] == 1:
                 kind = {0: 'BigAmmoRecover', 1: 'SmallAmmoRecover'}.get(data[11])
             if pool == 'item' and data[10] == 2:
-                kind = {0: 'BigHealthRecover', 1: 'SmallHealthRecover'}.get(data[11])
+                # Rev 1 $84:A3B9 loads 02 for small health, unlike small ammo (01).
+                kind = {0: 'BigHealthRecover', 1: 'SmallHealthRecover', 2: 'SmallHealthRecover'}.get(data[11])
             kind = kind or f'{pool}/{data[10]:02X}'
             yield f'{slot:04X}', kind, bool(data[1]), int.from_bytes(data[5:7], 'little'), int.from_bytes(data[8:10], 'little')
 

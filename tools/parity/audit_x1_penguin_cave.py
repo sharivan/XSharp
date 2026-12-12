@@ -9,9 +9,8 @@ from run_x1_penguin_begin_replay import verify_contract
 
 def verify_ledge(rows):
     require(len(rows) == 2839, 'Expected all cave states including the shared boundary')
-    for i, row in enumerate(rows[:335]):
+    for i, row in enumerate(rows[:469]):
         require(row['original_rng'] == row['xsharp_rng'], f'Cave frame {i}: RNG mismatch')
-    for i, row in enumerate(rows[:320]):
         for field in ('dx', 'dy', 'dvx', 'dvy', 'x_residue', 'y_residue', 'vx_residue', 'vy_residue'):
             require(int(row[field]) == 0, f'Cave frame {i}: {field} mismatch')
         for axis in ('x', 'y'):
@@ -20,7 +19,9 @@ def verify_ledge(rows):
     for i in range(271, 274):
         row = rows[i]
         require(int(row['frame']) == 991 + i, 'Incorrect cave offset')
-    for i, native, sub, state in [(271, 4, 2, 'WALK'), (272, 8, 0, 'FALL')]:
+    for i, native, sub, state in [(271, 4, 2, 'WALK'), (272, 8, 0, 'FALL'),
+                                  (273, 8, 2, 'FALL'), (320, 8, 2, 'FALL'),
+                                  (321, 8, 2, 'FALL'), (322, 4, 2, 'WALK')]:
         row = rows[i]
         require((int(row['original_state']), int(row['original_substate']), row['xsharp_state'])
                 == (native, sub, state), f'Cave frame {i}: wrong ledge transition')
@@ -66,6 +67,15 @@ def audit_cave(reference, engine):
         require(event['original'] == event['xsharp'] == event['sameFrame'] == count,
                 f'Cave {field} regressed through frame 334')
     timing['validatedThrough334'] = prefix['events']
+    before_lag = audit_lifetimes(scene, engine/'actors', cave[:469], frame_origin=991)
+    for field in ('spawn', 'active'):
+        event = before_lag['events'][field]
+        require(event['original'] == event['xsharp'] == event['sameFrame'] == 28,
+                f'Cave {field} regressed through frame 468')
+    early = audit_lifetimes(scene, engine/'actors', cave[:452], frame_origin=991)['events']['despawn']
+    require(early['original'] == early['xsharp'] == early['sameFrame'] == 28,
+            'Cave retirements regressed through frame 451')
+    timing['observedThrough468'] = before_lag['events']
     timing['globalOffset'] = 991
     for side in ('original', 'xsharp'):
         inherited = [r['despawn'] for r in timing[side]

@@ -39,15 +39,28 @@ At $87:A09E the nonzero variant selects drop row 1. The call at $87:A0A9
 targets $84:A37F on USA and $84:A384 on Rev 1. Both start with the same
 three shifts, decrement and RNG call. The first kill consumes a draw even
 without an item. The second allocates large ammo at 308, active at 309.
-All mapped events through 334 match (13 allocations, 13 activations and
-10 removals). The first RNG difference now occurs at 335, when the third
-bat dies in the reference, one frame before XSharp.
+Rev 1 $84:A3B9 loads variant 02 for small health, distinct from the 01
+used for small ammo. The item at 377 activates at 378 and leaves at 407.
+All 28 mapped allocations and activations through 468 match. All 28
+removals through 451 match. Large ammo leaves at 452 versus 453 in XSharp.
+The second bat's drop starts at X 1752 versus 1754, so its trajectory and
+retirement still need investigation.
 
 X1 walking leaves support at 271. At 272 the controller enters $08/00
 without moving and retains VX 376. At 273 it enters $08/02 and integrates
-gravity. Enabling the existing delayed fall request in strict X1 restores
-exact motion and camera through 319. At 320 XSharp's Y is one pixel lower.
-At 273 the host labels the initial descent GOING_UP, so FSM and animation
-parity remain open even when motion agrees. Later comparisons include
+gravity without returning to the rising pose. At 320 the grounded probe
+can already reach the slope but the falling center has not touched it.
+At 321 Y resolves to 1254 + 169/256, keeping the fraction from the fall.
+At 322 walking starts at VX 456. At 331 the rear foot still reaches the
+solid base of the descending slope after the center crossed the edge.
+
+The camera holds top 1135 through the jump at 333 and top 1231 at 372.
+Upward tracking at 736 places the player at screen Y 96, while downward
+tracking uses Y 128. Applying this vertical band in strict X1 prevents
+two premature bat respawns. Explicit level tracking bounds take precedence.
+
+Motion, camera and RNG match through local input 468. At 469 and 472
+video counter $0B9E advances while $0B9C, player X and RNG hold. XSharp
+keeps advancing in this unassisted run. Later comparisons include
 accumulated drift. See cave-lifetimes.json for unmatched
 events and unclassified types. This is not a whole-scene parity claim.

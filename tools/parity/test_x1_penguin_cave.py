@@ -31,13 +31,17 @@ class CaveReferenceTests(unittest.TestCase):
         self.assertFalse(actors(307, 'BigAmmoRecover'))
         self.assertFalse(actors(308, 'BigAmmoRecover')[0][0])
         self.assertTrue(actors(309, 'BigAmmoRecover')[0][0])
+        self.assertEqual(actors(377, 'SmallHealthRecover'), [(False, 1890, 1352)])
+        self.assertTrue(actors(378, 'SmallHealthRecover')[0][0])
+        self.assertFalse(actors(407, 'SmallHealthRecover'))
 
     def test_cave_rejects_early_motion_and_missed_rng_draw(self):
         with gzip.open(ROOT/'comparison.csv.gz', 'rt', encoding='utf-8-sig') as stream:
             rows = list(csv.DictReader(stream))[833:]
         self.assertEqual(len(rows), 2839)
         verify_ledge(rows)
-        for frame, field in [(272, 'dx'), (205, 'xsharp_rng'), (319, 'y_residue')]:
+        for frame, field in [(272, 'dx'), (205, 'xsharp_rng'), (319, 'y_residue'),
+                             (320, 'dy'), (333, 'xsharp_camera_y'), (468, 'dx')]:
             changed = rows.copy()
             changed[frame] = {**rows[frame], field: '-1'}
             with self.assertRaisesRegex(ValueError, f'Cave frame {frame}'):

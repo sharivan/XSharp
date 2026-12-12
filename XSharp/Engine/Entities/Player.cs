@@ -825,6 +825,14 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
             Physics is StrictMegaManXPhysicsProfile && Physics.UseOriginalSlopeContact && !OnLadder &&
             TrySampleSlope(collider, 0, out _, out var slopeCorrection))
         {
+            // The grounded probe reaches below the feet. During a fall the
+            // center must actually reach that surface before latching contact.
+            if (Falling && collider.Box.Origin.Y.Floor() + slopeCorrection > requestedOrigin.Y.Floor())
+            {
+                collider.Translate((0, requestedOrigin.Y - collider.Box.Origin.Y));
+                WasLanded = false;
+                return;
+            }
             collider.Translate((0, slopeCorrection +
                 FixedSingle.FromRawValue((int)requestedOrigin.Y.RawFracPart) -
                 FixedSingle.FromRawValue((int)collider.Box.Origin.Y.RawFracPart)));
@@ -1485,17 +1493,19 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
         }
     }
 
-    private FixedSingle GetWalkingSpeed()
+    private FixedSingle GetWalkingSpeed() => GetDirectionalWalkingSpeed(Velocity.X.Signal);
+
+    private FixedSingle GetDirectionalWalkingSpeed(int movementSign)
     {
         // At a seam the rear foot can still report a flat support. X1 selects
         // downhill speed from the previous center contact, before moving.
-        if (Walking && Physics is StrictMegaManXPhysicsProfile && Physics.UseOriginalSlopeContact)
+        if ((Walking || Landing) && Physics is StrictMegaManXPhysicsProfile && Physics.UseOriginalSlopeContact)
         {
             if (TrySampleSlope(WorldCollider, 0, out var material, out var correction) && correction == 0)
             {
                 SnesSlopeSurface.TryGetHeight(material, 0, out int left);
                 SnesSlopeSurface.TryGetHeight(material, 15, out int right);
-                return ((right - left) * Velocity.X.Signal) switch
+                return ((right - left) * movementSign) switch
                 {
                     4 => Physics.SlopeWalkingSpeed1,
                     8 => Physics.SlopeWalkingSpeed2,
@@ -1875,7 +1885,8 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
                                     baseHSpeed = Standing && (Physics.UseOriginalWalkingResumeTiming
                                         ? WalkingResumeUpdatesRemaining == 0
                                         : frameCounter - lastMovingFrame > Physics.WalkingSpeedPreservationFrames)
-                                        ? Physics.PreWalkingSpeed : Physics.WalkingSpeed;
+                                        ? Physics.PreWalkingSpeed : Landing && Physics is StrictMegaManXPhysicsProfile
+                                            ? GetDirectionalWalkingSpeed(-1) : Physics.WalkingSpeed;
                                     TryMoveLeft(mirrored);
                                     if ((delayWalkingRequestAfterTurn || originalIdleWalkingRequest) && Walking)
                                     {
@@ -1928,7 +1939,8 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
                                     baseHSpeed = Standing && (Physics.UseOriginalWalkingResumeTiming
                                         ? WalkingResumeUpdatesRemaining == 0
                                         : frameCounter - lastMovingFrame > Physics.WalkingSpeedPreservationFrames)
-                                        ? Physics.PreWalkingSpeed : Physics.WalkingSpeed;
+                                        ? Physics.PreWalkingSpeed : Landing && Physics is StrictMegaManXPhysicsProfile
+                                            ? GetDirectionalWalkingSpeed(1) : Physics.WalkingSpeed;
                                     TryMoveRight(mirrored);
                                     if ((delayWalkingRequestAfterTurn || originalIdleWalkingRequest) && Walking)
                                     {
@@ -2880,6 +2892,8 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
 
     private void SetAirStateAnimation(bool forceGoingUp = false)
     {
+        if (Physics is StrictMegaManXPhysicsProfile && Falling && !forceGoingUp && Velocity.Y >= 0)
+            return;
         if (Velocity.Y >= Physics.FallAnimationMinimumSpeed)
         {
             if (!Falling)

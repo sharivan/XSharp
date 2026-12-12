@@ -16,14 +16,37 @@ public partial class Player
     protected override bool TryGetSlopeMotion(SpriteCollider collider, FixedSingle dx, out Vector motion)
     {
         motion = (dx, 0);
+        // A side probe can touch the incline before the falling center does.
+        // Let the vertical sweep integrate the fall once, without walking downhill.
+        if (Physics is StrictMegaManXPhysicsProfile && Physics.UseOriginalSlopeContact &&
+            collider == worldCollider && collider.LandedOnSlope && Falling && Velocity.Y > 0 && !WasLanded)
+            return true;
         if (!Physics.UseOriginalSlopeContact || collider != worldCollider || Velocity.Y != 0 ||
             !(Walking || Standing || Dashing || PostDashing))
             return false;
 
-        if (TrySampleSlope(collider, dx, out _, out var correction))
+        if (TrySampleSlope(collider, dx, out var material, out var correction))
         {
             motion = (dx, correction);
             return true;
+        }
+        // At a descending lip the center has left the slope but the rear
+        // foot can still reach the solid base. Only follow it within the
+        // grounded probe depth, preserving the fractional Y coordinate.
+        if (Physics is StrictMegaManXPhysicsProfile && dx != 0 && material == CollisionData.NONE &&
+            collider.LandedOnSlope && TrySampleSlope(collider, 0, out _, out var oldCorrection) && oldCorrection == 0)
+        {
+            int reach = collider.Underwater ? 6 : 4;
+            var rear = dx > 0 ? collider.DownCollider.Left : collider.DownCollider.Right - 1;
+            var point = new Vector((rear + dx).Floor(), collider.Box.Bottom.Floor() + reach);
+            var surface = Engine.World.ForegroundLayout.GetMapFrom(point)?.CollisionData;
+            var distance = GetMapBoundingBox(GetMapCellFromPos(point)).Top - collider.Box.Bottom.Floor();
+            if (surface is CollisionData.DOWN_SLOPE_BASE or CollisionData.UP_SLOPE_BASE or CollisionData.SLIPPERY_SLOPE_BASE &&
+                distance > 0 && distance <= reach)
+            {
+                motion = (dx, distance);
+                return true;
+            }
         }
         return collider.LandedOnSlope;
     }
