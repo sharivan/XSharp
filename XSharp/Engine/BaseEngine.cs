@@ -3584,6 +3584,8 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
         levelOutputSystem?.Unbind();
         using var assetScope = BeginAssetPrecache();
         using var serializer = new EngineBinarySerializer(reader);
+        serializer.ReadSnapshotHeader();
+        serializer.CompatibilityWarning = message => LogWarning(message, "SaveState");
         using var soundRestoreScope = BeginSoundStateRestore();
         bool originalCombatStats = false;
         string managerState = null;
@@ -4052,6 +4054,7 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
     public void Serialize(BinaryWriter writer)
     {
         using var serializer = new EngineBinarySerializer(writer);
+        serializer.WriteSnapshotHeader();
 
         if (LOAD_ROM)
         {
@@ -4330,13 +4333,13 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
         {
             string fileName = @"sstates\state." + slot;
             Directory.CreateDirectory(Path.GetDirectoryName(fileName));
-            using var stream = new FileStream(fileName, FileMode.Open);
-            using var reader = new BinaryReader(stream);
-            Deserialize(reader);
+            byte[] state = File.ReadAllBytes(fileName);
+            var stateHost = (IDemoStateHost)this;
+            XSharp.Serialization.SnapshotIO.Restore(state, stateHost.CaptureDemoState, stateHost.RestoreDemoState);
 
             ShowInfoMessage($"State #{slot} loaded.");
         }
-        catch (IOException e)
+        catch (Exception e)
         {
             ShowInfoMessage($"Error on loading state #{slot}: {e.Message}", severity: EngineLogSeverity.Error);
         }
@@ -4351,13 +4354,15 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
         {
             string fileName = @"sstates\state." + slot;
             Directory.CreateDirectory(Path.GetDirectoryName(fileName));
-            using var stream = new FileStream(fileName, FileMode.Create);
-            using var writer = new BinaryWriter(stream);
-            Serialize(writer);
+            XSharp.Serialization.SnapshotIO.Save(fileName, stream =>
+            {
+                using var writer = new BinaryWriter(stream, System.Text.Encoding.UTF8, true);
+                Serialize(writer);
+            });
 
             ShowInfoMessage($"State #{slot} saved.");
         }
-        catch (IOException e)
+        catch (Exception e)
         {
             ShowInfoMessage($"Error on saving state #{slot}: {e.Message}", severity: EngineLogSeverity.Error);
         }

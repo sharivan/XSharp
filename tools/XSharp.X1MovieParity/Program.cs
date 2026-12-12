@@ -137,6 +137,22 @@ internal static class Program
                 engine.Demo.StartRecording(Path.Combine(output, "recording-smoke.bk2"));
                 var recorded = engine.Demo.StopRecording();
                 Require(recorded.HasInitialState, "Recording did not capture its initial state");
+                if (args.Contains("--verify-snapshot-restore"))
+                {
+                    var before = (engine.Player.Origin, engine.Player.Velocity, engine.Player.Health, engine.FrameCounter);
+                    var beforeActors = engine.Entities.OfType<Sprite>().Where(s => s.Alive)
+                        .Select(s => (s.Index, s.GetType().FullName, s.Origin, s.Velocity, s.Health)).OrderBy(s => s.Index).ToArray();
+                    string beforeManager = engine.GameManager.CaptureState();
+                    ((XSharp.Engine.Demos.IDemoStateHost)engine).RestoreDemoState(recorded.InitialState);
+                    Require(before == (engine.Player.Origin, engine.Player.Velocity, engine.Player.Health, engine.FrameCounter),
+                        "Snapshot restoration changed the saved player state");
+                    Require(beforeActors.SequenceEqual(engine.Entities.OfType<Sprite>().Where(s => s.Alive)
+                        .Select(s => (s.Index, s.GetType().FullName, s.Origin, s.Velocity, s.Health)).OrderBy(s => s.Index)),
+                        "Snapshot restoration changed a live sprite state");
+                    Require(beforeManager == engine.GameManager.CaptureState(), "Snapshot restoration changed game context");
+                    player = engine.Player;
+                    Console.WriteLine("Production recording and snapshot restore passed for live sprite states, player and game context.");
+                }
             }
             int exactPosition=0,exactVelocity=0,exactMotion=0,exactCamera=0,exactRng=0,heldUpdates=0;
             int? firstPosition=null,firstVelocity=null,firstCamera=null,firstRng=null;

@@ -151,7 +151,8 @@ try {
         $env:XSHARP_MUTE_AUDIO = '1'
         Invoke-RegressionPhase 'penguin-fight-production' $player @(
             (Join-Path $chain 'inputs.bk2'), $chain, 'XSharpDemo/Assets/Levels/Penguin.xlevel', $run,
-            '--initial-camera-bounds', '--trace-actors', '--native-cadence', '--end-frame=6930')
+            '--initial-camera-bounds', '--trace-actors', '--native-cadence', '--end-frame=6930',
+            '--verify-recording', '--verify-snapshot-restore')
         Invoke-RegressionPhase 'penguin-fight-audit' 'python' @('tools/parity/audit_x1_penguin_fight.py', $chain, $run)
     }
     else {

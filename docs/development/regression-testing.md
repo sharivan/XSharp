@@ -161,3 +161,8 @@ the audit, as are player motion, HP, camera, controller poses, boss attacks,
 reviewed effects and reflected dash shot lifetimes. Recorded native cadence
 is explicit assistance. Weapon demonstration screens are excluded.
 The phase is reported as skipped when neither the movies nor a joined reference are available.
+
+The continuous Penguin phase now records and restores a production snapshot
+before playback. It checks live sprite state and game context immediately,
+then uses the original full input/actor audit to detect later divergences.
+This covers the active snapshot schema along this one initial world state.

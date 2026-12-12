@@ -16,7 +16,7 @@ using TupleExtensions = XSharp.Util.TupleExtensions;
 
 namespace XSharp.Serialization;
 
-public class BinarySerializer : Serializer, IDisposable
+public partial class BinarySerializer : Serializer, IDisposable
 {
     public interface IFuture
     {
@@ -1288,9 +1288,10 @@ public class BinarySerializer : Serializer, IDisposable
 
                 obj = GetUninitializedObject(objectType);
 
+                if (MemberMetadata) ReadNamedMembers(obj, objectType);
                 var eventNames = new HashSet<string>();
 
-                for (var type = objectType; type != null; type = type.BaseType)
+                for (var type = MemberMetadata ? null : objectType; type != null; type = type.BaseType)
                 {
                     eventNames.Clear();
 
@@ -1402,9 +1403,10 @@ public class BinarySerializer : Serializer, IDisposable
                 if (!acceptNonSerializable && !objectType.Name.StartsWith("<>c__DisplayClass") && Attribute.GetCustomAttribute(objectType, typeof(SerializableAttribute)) == null)
                     throw new Exception($"Type '{objectType}' is not serializable. Use the attribute 'NotSerialize' if you dont want to serialize members of this type.");
 
+                if (MemberMetadata) WriteNamedMembers(obj, objectType);
                 var eventNames = new HashSet<string>();
 
-                for (var type = objectType; type != null; type = type.BaseType)
+                for (var type = MemberMetadata ? null : objectType; type != null; type = type.BaseType)
                 {
                     eventNames.Clear();
 

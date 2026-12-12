@@ -28,10 +28,7 @@ admission artifact, with no input frames.
 
 ## Cross-version compatibility
 
-This array fix does not change the current reflected-field positional layout
-or relax the demo build identity guard. Schema evolution is a separate active
-request. Removed fields need serialized member identity/type metadata and a
-reader that consumes obsolete values without shifting subsequent members.
-Unknown removed types, incompatible type changes, manual ISerializable layouts,
-event methods and gameplay invariants require explicit policies or migrations.
-A successful read alone cannot establish deterministic cross-build replay.
+The numeric-array change was followed by the versioned member envelope in
+[snapshot-member-format.md](snapshot-member-format.md). Its rules and remaining
+compatibility boundaries apply to new save states. The demo build identity
+guard remains active.
