@@ -124,6 +124,30 @@ public class BusterSemiCharged : BusterWeapon, IFSMEntity<SemiChargedState>
             base.DoPhysics();
     }
 
+    // At X1 fight contact the projectile and the target share a single
+    // integer X coordinate. Keep the drawn hitbox and widen only the query.
+    protected override Box GetTouchingBox()
+    {
+        Box box = base.GetTouchingBox();
+        return InitialX1GunPose.HasValue
+            ? new Box(box.Origin, box.Mins - new Vector(1, 1), box.Maxs + new Vector(1, 1))
+            : box;
+    }
+
+    protected override bool CheckTouching(Entity entity)
+    {
+        if (InitialX1GunPose.HasValue && entity is Enemy { OwnsWeaponCollisionPass: false } enemy)
+        {
+            const BoxSide closed = BoxSide.BORDERS | BoxSide.INNER;
+            var shot = Hitbox.RoundOriginToFloor();
+            for (int i = 0; i < enemy.HitboxPartCount; i++)
+                if (shot.IsOverlaping(enemy.GetHitboxPart(i).RoundOriginToFloor(), closed, closed))
+                    return true;
+            return false;
+        }
+        return base.CheckTouching(entity);
+    }
+
     // $86:BE21..BE34, signed X offsets mirrored for a right-facing shot.
     protected override Box GetHitbox() => !InitialX1GunPose.HasValue ? base.GetHitbox() : FrameCounter switch
     {

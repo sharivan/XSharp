@@ -73,11 +73,11 @@ public class ChillPenguin : Boss, IFSMEntity<ChillPenguinState>
 
     public const int PENGUIN_FRAMES_BEFORE_HANGING_JUMP = 22;
     public const int PENGUIN_FRAMES_TO_HANG = 32;
-    public const int PENGUIN_FRAMES_BEFORE_SNOW_AFTER_HANGING = 27;
-    public const int PENGUIN_FRAMES_BEFORE_STOP_HANGING = 56;
+    public const int PENGUIN_FRAMES_BEFORE_SNOW_AFTER_HANGING = 24;
+    public const int PENGUIN_FRAMES_BEFORE_STOP_HANGING = 54;
     public const int PENGUIN_MIST_FRAMES = 120;
     public static readonly FixedSingle PENGUIN_HANGING_JUMP_SPEED_Y = 2014 / 256.0;
-    public static readonly Vector PENGUIN_HANGING_OFFSET = (10, 24);
+    public const int PENGUIN_LEVER_CONTACT = 31 + PENGUIN_FRAMES_TO_HANG;
     public static readonly FixedSingle PENGUIN_HANGING_SNOWING_SPEED_X = 512 / 256.0;
 
     public static readonly FixedSingle PENGUIN_KNOCKBACK_SPEED_X = 1;
@@ -366,10 +366,10 @@ public class ChillPenguin : Boss, IFSMEntity<ChillPenguinState>
         RegisterState(ChillPenguinState.INTRODUCING, "FallingIntroducing");
         RegisterState(ChillPenguinState.SHOOTING_ICE, OnShootingIce, "ShootingIce");
         RegisterState(ChillPenguinState.BLOWING, OnStartBlowing, OnBlowing, null, "Blowing");
-        RegisterState(ChillPenguinState.SLIDING, OnStartSliding, OnSliding, OnEndSliding, "PreSliding");
+        RegisterState(ChillPenguinState.SLIDING, OnStartSliding, null, OnEndSliding, "PreSliding");
         RegisterState(ChillPenguinState.JUMPING, OnStartJumping, OnJumping, null, "PreJumping");
-        RegisterState(ChillPenguinState.HANGING, OnStartHanging, OnHanging, null, "Idle");
-        RegisterState(ChillPenguinState.TAKING_DAMAGE, OnTakingDamage, "TakingDamage");
+        RegisterState(ChillPenguinState.HANGING, OnStartHanging, null, null, "Idle");
+        RegisterState(ChillPenguinState.TAKING_DAMAGE, null, null, null, "TakingDamage");
         RegisterState(ChillPenguinState.IN_FLAMES, OnInFlames, "InFlames");
         RegisterState(ChillPenguinState.DYING, OnStartDying, "Dying");
 
@@ -417,7 +417,8 @@ public class ChillPenguin : Boss, IFSMEntity<ChillPenguinState>
         return State switch
         {
             ChillPenguinState.INTRODUCING => PENGUIN_COLLISION_BOX,
-            ChillPenguinState.SLIDING => PENGUIN_SLIDE_HITBOX,
+            ChillPenguinState.SLIDING when actionTicks >= 51 && Velocity.X != 0 => PENGUIN_SLIDE_HITBOX,
+            ChillPenguinState.HANGING when actionTicks >= 32 && !hanging => PENGUIN_JUMP_HITBOX,
             ChillPenguinState.JUMPING => CurrentAnimationName == "Jumping" ? PENGUIN_JUMP_HITBOX : PENGUIN_HITBOX,
             ChillPenguinState.TAKING_DAMAGE => PENGUIN_TAKING_DAMAGE_HITBOX,
             _ => PENGUIN_HITBOX,
@@ -465,6 +466,7 @@ public class ChillPenguin : Boss, IFSMEntity<ChillPenguinState>
             case ChillPenguinState.INTRODUCING:
                 if (introLandingTicks < 0)
                 {
+                    arenaFloor = Origin.Y;
                     introLandingTicks = 0;
                     SetCurrentAnimationByName("LandingIntroducing");
                 }
@@ -513,11 +515,79 @@ public class ChillPenguin : Boss, IFSMEntity<ChillPenguinState>
             Velocity = Vector.NULL_VECTOR;
     }
 
-    private void ApplyKnockback(Sprite attacker)
+    private FixedSingle arenaFloor;
+    private int actionTicks;
+    private bool recoilLanded;
+
+    private void ApplyKnockback()
     {
-        FaceToEntity(attacker);
-        Velocity = (Direction == DefaultDirection ? PENGUIN_KNOCKBACK_SPEED_X : -PENGUIN_KNOCKBACK_SPEED_X, -PENGUIN_KNOCKBACK_SPEED_Y);
+        FaceToPlayer();
+        hanging = wasShootingIce = firstAttack = recoilLanded = false;
+        iceCount = 0;
+        if (Landed || State == ChillPenguinState.HANGING && actionTicks < 32)
+            arenaFloor = Origin.Y;
+        actionTicks = -1;
+        Velocity = Vector.NULL_VECTOR;
         State = ChillPenguinState.TAKING_DAMAGE;
+    }
+
+    // Actions update before damage in X1. The hit tick selects the reaction,
+    // the next initializes it, then gravity precedes every airborne step.
+    protected override void DoPhysics()
+    {
+        switch (State)
+        {
+            case ChillPenguinState.TAKING_DAMAGE:
+                StepRecoil(++actionTicks);
+                return;
+            case ChillPenguinState.HANGING:
+                if (StepLeverJump(++actionTicks)) return;
+                break;
+            case ChillPenguinState.SLIDING:
+                StepSlide(++actionTicks);
+                return;
+        }
+        base.DoPhysics();
+    }
+
+    private void MoveInArena(bool bounce)
+    {
+        Vector next = Origin + Velocity;
+        int x = next.X.Floor();
+        int left = Engine.Camera.Left.Floor() + 30;
+        int right = Engine.Camera.Right.Floor() - 31;
+        int clamped = System.Math.Clamp(x, left, right);
+        PlaceWithoutCollision((next.X + (clamped - x), next.Y));
+        if (bounce && clamped != x)
+            FlipSpeedAndDirection();
+    }
+
+    private void StepRecoil(int tick)
+    {
+        if (tick == 0) return;
+        if (tick == 1)
+        {
+            Velocity = (Direction == Direction.LEFT ? PENGUIN_KNOCKBACK_SPEED_X : -PENGUIN_KNOCKBACK_SPEED_X,
+                -PENGUIN_KNOCKBACK_SPEED_Y);
+            return;
+        }
+
+        if (recoilLanded)
+        {
+            MoveInArena(false);
+            if (tick >= 22)
+                ChooseAttack(ChillPenguinState.TAKING_DAMAGE);
+            return;
+        }
+
+        Velocity += (0, (FixedSingle) 0.25);
+        MoveInArena(false);
+        if (Velocity.Y > 0 && Origin.Y >= arenaFloor)
+        {
+            PlaceWithoutCollision((Origin.X, Origin.Y + (arenaFloor.Floor() - Origin.Y.Floor())));
+            Velocity = (Velocity.X / 2, 0);
+            recoilLanded = true;
+        }
     }
 
     protected override void OnDamaged(Sprite attacker, FixedSingle damage)
@@ -525,7 +595,7 @@ public class ChillPenguin : Boss, IFSMEntity<ChillPenguinState>
         base.OnDamaged(attacker, damage);
 
         if (State is ChillPenguinState.IDLE or ChillPenguinState.JUMPING or ChillPenguinState.HANGING or ChillPenguinState.SHOOTING_ICE)
-            ApplyKnockback(attacker);
+            ApplyKnockback();
     }
 
     private void OnStartIdle(EntityState state, EntityState lastState)
@@ -554,274 +624,46 @@ public class ChillPenguin : Boss, IFSMEntity<ChillPenguinState>
                 wasShootingIce = false;
                 iceCount = 0;
 
-                if (!DONT_ATTACK)
-                {
-                    var value = Engine.RNG.NextValue(16);
-
-                    switch (lastState)
-                    {
-                        case ChillPenguinState.SHOOTING_ICE:
-                        {
-                            switch (value)
-                            {
-                                case >= 0 and < 4:
-                                    State = ChillPenguinState.SLIDING;
-                                    break;
-
-                                case >= 4 and < 8:
-                                    State = ChillPenguinState.SHOOTING_ICE;
-                                    break;
-
-                                case >= 8 and < 10:
-                                    State = ChillPenguinState.JUMPING;
-                                    break;
-
-                                case >= 10 and < 12:
-                                    if (AtLeastOneSculpturesAlive())
-                                        State = ChillPenguinState.HANGING;
-                                    else
-                                        State = ChillPenguinState.SLIDING;
-
-                                    break;
-
-                                default:
-                                    if (!AllSculpturesAlive())
-                                        State = ChillPenguinState.BLOWING;
-                                    else
-                                        State = ChillPenguinState.SHOOTING_ICE;
-
-                                    break;
-                            }
-
-                            break;
-                        }
-
-                        case ChillPenguinState.BLOWING:
-                        {
-                            switch (value)
-                            {
-                                case >= 0 and < 4:
-                                    State = ChillPenguinState.SLIDING;
-                                    break;
-
-                                case >= 4 and < 6:
-                                    State = ChillPenguinState.SHOOTING_ICE;
-                                    break;
-
-                                case >= 6 and < 10:
-                                    State = ChillPenguinState.JUMPING;
-                                    break;
-
-                                case >= 10 and < 14:
-                                    if (AtLeastOneSculpturesAlive())
-                                        State = ChillPenguinState.HANGING;
-                                    else
-                                        State = ChillPenguinState.SLIDING;
-
-                                    break;
-
-                                default:
-                                    if (!AllSculpturesAlive())
-                                        State = ChillPenguinState.BLOWING;
-                                    else
-                                        State = ChillPenguinState.SHOOTING_ICE;
-
-                                    break;
-                            }
-
-                            break;
-                        }
-
-                        case ChillPenguinState.SLIDING:
-                        {
-                            switch (value)
-                            {
-                                case >= 0 and < 2:
-                                    State = ChillPenguinState.SLIDING;
-                                    break;
-
-                                case >= 2 and < 6:
-                                    State = ChillPenguinState.SHOOTING_ICE;
-                                    break;
-
-                                case >= 6 and < 10:
-                                    State = ChillPenguinState.JUMPING;
-                                    break;
-
-                                case >= 10 and < 12:
-                                    if (AtLeastOneSculpturesAlive())
-                                        State = ChillPenguinState.HANGING;
-                                    else
-                                        State = ChillPenguinState.SLIDING;
-
-                                    break;
-
-                                default:
-                                    if (!AllSculpturesAlive())
-                                        State = ChillPenguinState.BLOWING;
-                                    else
-                                        State = ChillPenguinState.SHOOTING_ICE;
-
-                                    break;
-                            }
-
-                            break;
-                        }
-
-                        case ChillPenguinState.JUMPING:
-                        {
-                            switch (value)
-                            {
-                                case >= 0 and < 4:
-                                    State = ChillPenguinState.SLIDING;
-                                    break;
-
-                                case >= 4 and < 8:
-                                    State = ChillPenguinState.SHOOTING_ICE;
-                                    break;
-
-                                case >= 8 and < 12:
-                                    if (AtLeastOneSculpturesAlive())
-                                        State = ChillPenguinState.HANGING;
-                                    else
-                                        State = ChillPenguinState.SLIDING;
-
-                                    break;
-
-                                default:
-                                    if (!AllSculpturesAlive())
-                                        State = ChillPenguinState.BLOWING;
-                                    else
-                                        State = ChillPenguinState.SHOOTING_ICE;
-
-                                    break;
-                            }
-
-                            break;
-                        }
-
-                        case ChillPenguinState.HANGING:
-                        {
-                            switch (value)
-                            {
-                                case >= 0 and < 4:
-                                    State = ChillPenguinState.SLIDING;
-                                    break;
-
-                                case >= 4 and < 6:
-                                    State = ChillPenguinState.SHOOTING_ICE;
-                                    break;
-
-                                case >= 6 and < 10:
-                                    State = ChillPenguinState.JUMPING;
-                                    break;
-
-                                case >= 10 and < 12:
-                                    if (AtLeastOneSculpturesAlive())
-                                        State = ChillPenguinState.HANGING;
-                                    else
-                                        State = ChillPenguinState.SLIDING;
-
-                                    break;
-
-                                default:
-                                    if (!AllSculpturesAlive())
-                                        State = ChillPenguinState.BLOWING;
-                                    else
-                                        State = ChillPenguinState.SHOOTING_ICE;
-
-                                    break;
-                            }
-
-                            break;
-                        }
-
-                        case ChillPenguinState.TAKING_DAMAGE:
-                        case ChillPenguinState.IN_FLAMES:
-                        {
-                            switch (value)
-                            {
-                                case >= 0 and < 4:
-                                    State = ChillPenguinState.SLIDING;
-                                    break;
-
-                                case >= 4 and < 8:
-                                    State = ChillPenguinState.SHOOTING_ICE;
-                                    break;
-
-                                case >= 8 and < 10:
-                                    State = ChillPenguinState.JUMPING;
-                                    break;
-
-                                case >= 10 and < 12:
-                                    if (AtLeastOneSculpturesAlive())
-                                        State = ChillPenguinState.HANGING;
-                                    else
-                                        State = ChillPenguinState.SLIDING;
-
-                                    break;
-
-                                default:
-                                    if (!AllSculpturesAlive())
-                                        State = ChillPenguinState.BLOWING;
-                                    else
-                                        State = ChillPenguinState.SHOOTING_ICE;
-
-                                    break;
-                            }
-
-                            break;
-                        }
-
-                        default:
-                        {
-                            switch (value)
-                            {
-                                case >= 0 and < 4:
-                                    State = ChillPenguinState.SLIDING;
-                                    break;
-
-                                case >= 4 and < 8:
-                                    State = ChillPenguinState.SHOOTING_ICE;
-                                    break;
-
-                                case >= 8 and < 10:
-                                    State = ChillPenguinState.JUMPING;
-                                    break;
-
-                                case >= 10 and < 12:
-                                    if (AtLeastOneSculpturesAlive())
-                                        State = ChillPenguinState.HANGING;
-                                    else
-                                        State = ChillPenguinState.SLIDING;
-
-                                    break;
-
-                                default:
-                                    if (!AllSculpturesAlive())
-                                        State = ChillPenguinState.BLOWING;
-                                    else
-                                        State = ChillPenguinState.SHOOTING_ICE;
-
-                                    break;
-                            }
-
-                            break;
-                        }
-                    }
-                }
+                ChooseAttack(lastState);
             }
         }
     }
 
-    private bool AtLeastOneSculpturesAlive()
+    private void ChooseAttack(ChillPenguinState previous)
     {
-        return Sculpture1.Alive || Sculpture2.Alive;
+        Velocity = Vector.NULL_VECTOR;
+        FaceToPlayer();
+        if (DONT_ATTACK)
+        {
+            State = ChillPenguinState.IDLE;
+            return;
+        }
+
+        var next = SelectAttack(previous, Engine.RNG.NextValue());
+        // Re-enter through idle when the table picks a second consecutive slide.
+        if (State == next)
+            State = ChillPenguinState.IDLE;
+        State = next;
     }
 
-    private bool AllSculpturesAlive()
+    // X1 $81:C019. The five rows at $86:C45B contain cumulative
+    // ranges for ice, lever, slide, jump and breath. Hurt resets to row 0.
+    internal static ChillPenguinState SelectAttack(ChillPenguinState previous, ushort seed)
     {
-        return Sculpture1.Alive && Sculpture2.Alive;
+        var (ice, lever, slide, jump) = previous switch
+        {
+            ChillPenguinState.HANGING => (2, 3, 5, 12),
+            ChillPenguinState.SLIDING => (4, 6, 7, 9),
+            ChillPenguinState.JUMPING => (7, 11, 13, 14),
+            ChillPenguinState.BLOWING => (4, 11, 13, 15),
+            _ => (1, 3, 10, 12)
+        };
+        int roll = seed & 15;
+        if (roll < ice) return ChillPenguinState.SHOOTING_ICE;
+        if (roll < lever) return ChillPenguinState.HANGING;
+        if (roll < slide) return ChillPenguinState.SLIDING;
+        if (roll < jump) return ChillPenguinState.JUMPING;
+        return ChillPenguinState.BLOWING;
     }
 
     private void OnShootingIce(EntityState state, long frameCounter)
@@ -920,27 +762,29 @@ public class ChillPenguin : Boss, IFSMEntity<ChillPenguinState>
 
     private void OnStartSliding(EntityState state, EntityState lastState)
     {
+        actionTicks = 0;
         Invincible = true;
         HitResponse = HitResponse.REFLECT;
     }
 
-    private void OnSliding(EntityState state, long frameCounter)
+    private void StepSlide(int tick)
     {
-        if (frameCounter >= 30)
+        if (tick == 1)
+            Velocity = (Direction == Direction.LEFT ? -PENGUIN_SLIDE_INITIAL_SPEED : PENGUIN_SLIDE_INITIAL_SPEED, 0);
+        if (tick == 51)
         {
-            Vector v = Velocity;
-            Vector a = PENGUIN_SLIDE_DECELARATION * (Direction == DefaultDirection ? Vector.LEFT_VECTOR : Vector.RIGHT_VECTOR);
-            v -= a;
-            if (v.X > 0 && Velocity.X < 0 || v.X < 0 && Velocity.X > 0 || v.X.Abs < PENGUIN_SLIDE_DECELARATION)
-            {
-                Velocity = Vector.NULL_VECTOR;
-                State = ChillPenguinState.IDLE;
-            }
-            else
-            {
-                Velocity = v;
-            }
+            if (!PlayNativeSound(0x49, "Chill Penguin slide"))
+                Engine.PlaySound(4, "Misc. dash, jump, move (3)");
+            SetCurrentAnimationByName("Sliding");
         }
+        if (tick < 52) return;
+        if (Velocity.X == 0)
+        {
+            ChooseAttack(ChillPenguinState.SLIDING);
+            return;
+        }
+        Velocity += (Velocity.X < 0 ? PENGUIN_SLIDE_DECELARATION : -PENGUIN_SLIDE_DECELARATION, 0);
+        MoveInArena(true);
     }
 
     private void OnEndSliding(EntityState state)
@@ -961,43 +805,45 @@ public class ChillPenguin : Boss, IFSMEntity<ChillPenguinState>
 
     private void OnStartHanging(EntityState state, EntityState laststate)
     {
+        actionTicks = 0;
         FaceToScreenCenter();
     }
 
-    private void OnHanging(EntityState state, long frameCounter)
+    private bool StepLeverJump(int tick)
     {
-        switch (frameCounter)
+        if (tick == 1)
         {
-            case PENGUIN_FRAMES_BEFORE_HANGING_JUMP:
-                SetCurrentAnimationByName("PreJumping", 0);
-                break;
-
-            case PENGUIN_FRAMES_BEFORE_HANGING_JUMP + PENGUIN_FRAMES_TO_HANG:
+            int target = Engine.Camera.Center.X.Floor() + (Direction == Direction.LEFT ? 10 : -10);
+            Velocity = (((FixedSingle) target - Origin.X.Floor()) / PENGUIN_FRAMES_TO_HANG, -PENGUIN_HANGING_JUMP_SPEED_Y);
+        }
+        if (tick == PENGUIN_FRAMES_BEFORE_HANGING_JUMP)
+            SetCurrentAnimationByName("PreJumping", 0);
+        if (tick == 32)
+            SetCurrentAnimationByName("Jumping", 0);
+        if (tick >= 32 && tick < 32 + PENGUIN_FRAMES_TO_HANG)
+        {
+            Velocity += (0, (FixedSingle) 0.25);
+            PlaceWithoutCollision(Origin + Velocity);
+            if (tick == PENGUIN_LEVER_CONTACT)
+            {
                 Velocity = Vector.NULL_VECTOR;
-                Origin = Lever.Origin + (Lever.Origin.X < Origin.X ? PENGUIN_HANGING_OFFSET : (-PENGUIN_HANGING_OFFSET.X, PENGUIN_HANGING_OFFSET.Y));
                 hanging = true;
                 SetCurrentAnimationByName("Hanging", 0);
-                break;
-
-            case PENGUIN_FRAMES_BEFORE_HANGING_JUMP + PENGUIN_FRAMES_TO_HANG + PENGUIN_FRAMES_BEFORE_SNOW_AFTER_HANGING:
-                snowing = true;
-                snowingFrameCounter = 0;
-                Mist.MistDirection = Direction;
-                Mist.Play();
-                break;
-
-            case PENGUIN_FRAMES_BEFORE_HANGING_JUMP + PENGUIN_FRAMES_TO_HANG + PENGUIN_FRAMES_BEFORE_STOP_HANGING:
-                Velocity = Vector.NULL_VECTOR;
-                hanging = false;
-                SetCurrentAnimationByName("Falling", 0);
-                break;
+            }
         }
-    }
-
-    private void OnTakingDamage(EntityState state, long frameCounter)
-    {
-        hanging = false;
-        iceCount = 4;
+        if (tick == PENGUIN_LEVER_CONTACT + PENGUIN_FRAMES_BEFORE_SNOW_AFTER_HANGING)
+        {
+            snowing = true;
+            snowingFrameCounter = 0;
+            Mist.MistDirection = Direction;
+            Mist.Play();
+        }
+        if (tick == PENGUIN_LEVER_CONTACT + PENGUIN_FRAMES_BEFORE_STOP_HANGING)
+        {
+            hanging = false;
+            SetCurrentAnimationByName("Falling", 0);
+        }
+        return tick < PENGUIN_LEVER_CONTACT + PENGUIN_FRAMES_BEFORE_STOP_HANGING;
     }
 
     private void OnInFlames(EntityState state, long frameCounter)
@@ -1078,26 +924,6 @@ public class ChillPenguin : Boss, IFSMEntity<ChillPenguinState>
 
         switch (animation.Name)
         {
-            case "PreSliding":
-                if (!PlayNativeSound(0x49, "Chill Penguin slide"))
-                    Engine.PlaySound(4, "Misc. dash, jump, move (3)"); // $81:B8D2.
-                SetCurrentAnimationByName("Sliding");
-
-                if (Direction == DefaultDirection)
-                {
-                    Velocity = PENGUIN_SLIDE_INITIAL_SPEED * Vector.LEFT_VECTOR;
-                    if (WorldCollider.BlockedLeft)
-                        FlipSpeedAndDirection();
-                }
-                else
-                {
-                    Velocity = PENGUIN_SLIDE_INITIAL_SPEED * Vector.RIGHT_VECTOR;
-                    if (WorldCollider.BlockedRight)
-                        FlipSpeedAndDirection();
-                }
-
-                break;
-
             case "PreJumping":
                 switch (State)
                 {
@@ -1109,11 +935,7 @@ public class ChillPenguin : Boss, IFSMEntity<ChillPenguinState>
                     }
 
                     case ChillPenguinState.HANGING:
-                    {
-                        FixedSingle jumpSpeedX = (Lever.Origin.X - Origin.X) / PENGUIN_FRAMES_TO_HANG;
-                        Velocity = (jumpSpeedX, -PENGUIN_HANGING_JUMP_SPEED_Y);
-                        break;
-                    }
+                        return;
                 }
 
                 SetCurrentAnimationByName("Jumping");

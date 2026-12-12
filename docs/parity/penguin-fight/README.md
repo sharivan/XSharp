@@ -47,18 +47,7 @@ Landing at 438 starts 6+6 updates, followed by 6+6+5+5+5 for the gesture.
 Boss HP at +$27 increments every other update from 478 to 540. The high
 bit is masked. Input resumes after the transition at 547.
 
-## Remaining divergences
-
-Both traces lose three boss HP at 572. The native hurt controller enters
-+$02=$0A on 572, prepares VX=$0100 and VY=$0221 at 573 and moves at
-574. XSharp moved at 572. At 594 the original chooses a jump and the RNG
-diverges. XSharp takes damage at 834 and position diverges at 835. The
-first native player damage is at 1975. At 3239 the original clears the
-player slot. End-of-stage and death handling make later numerical matches
-insufficient evidence of parity. The audit prints all differences and
-enforces the observed matching prefix only.
-
-## Next controller trace
+## Attack selection and recoil
 
 X1 USA Rev 1 $81:B629 calls the current action through $81:B6F3 before
 checking damage at $81:B662. With +$38 set, an accepted hit selects
@@ -71,5 +60,47 @@ row offset in $86:C45B. For example $68E2 at 594 selects action $02
 and $6216 at 718 selects $04. At $81:B7A7 the lever jump targets camera
 center +/- 10 and derives VX by multiplying the signed integer distance
 by 8. For X=7905 and scroll=7680 the target is 7818, VX=-696 and
-initial VY=$07DE. The first movement occurs at 626. These are observations
-for the next controller revision, not yet a successful replay of that action.
+initial VY=$07DE. The first movement occurs at 626. The test compares all 80 decisions with the source table when
+`XSHARP_TEST_ROM_X1` points to a local copy. The game uses only the
+decoded ranges. No emulator memory is injected into the controller.
+
+The hit at 572 costs three HP. The first two displacements are zero.
+Positive-down gravity adds 64/256 before movement at 574. Crossing
+the arena floor at 590 retains the fractional Y and halves VX.
+The integer X clamp at scroll + 225 preserves the low byte, even
+during the grounded part of recoil. Compare relative displacement
+because the slot inherits fractional coordinates at arena entry.
+
+The second contact at 676 uses projectile slot $1228, box $86:BE2D,
+and actor $0E68, box $86:C437. Right-facing X=7783 plus 6 plus 19
+equals left edge 7818 minus 10. X1 accepts this common pixel.
+The half-open check previously deferred the hit until the projectile
+changed shape at 680. The contact interrupts the lever before snow
+starts. During the slide, $86:C43B becomes active on 769, one update
+before acceleration. Each movement reduces speed by 16/256. The
+first bounce at 799 changes direction after clamping to scroll + 30.
+
+## Strict X1 wall transitions
+
+At fight 903 state $12 is entered. Releasing left on the first update
+(904) stores VX=-256 and VY=-512 in the source convention, without
+moving. At 945 VY crosses zero during motion, from 19 to -45. State
+$06 remains active. At 946 X enters $12 with VX=-885 and VY=-64,
+then stops vertically on 947. The changes apply only to strict X1.
+
+## Verified prefix and remaining differences
+
+The continuous replay matches X position and stored velocity for the
+3783-input approach and the first 1101 fight inputs. Fight camera,
+player HP and RNG also match through 1101. Boss decisions, HP, sampled
+poses, relative movement and active speeds are checked through 1039.
+This is not a pixel comparison or a claim of exact boss subpixel origins.
+
+At 1047 the native boss loses 3 HP while releasing breath. XSharp
+applies this hit at 1048. At 1102 X1 remains in walking state $02
+at VX=256 while XSharp begins a dash at 885. Vertical divergence
+starts at 1381. The breath controller returns to attack selection
+early (RNG divergence at 1171). Native substates change at 1084,
+1144 and 1204 and the next selection occurs at 1234. Player HP first
+differs at 1761. The original clears the player slot at 3239.
+The remainder of the fight does not yet replay successfully.

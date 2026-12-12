@@ -269,6 +269,8 @@ internal static class Program
             s.SpawnOnNear,s.KilledOnOffscreen,s.Visible,offscreen=s.IsOffscreen(VectorKind.ORIGIN),
             health=(double)s.Health,parent=s.Parent?.Index,
             direction=s.Direction.ToString(),actorFrame=s.FrameCounter,
+            penguin=s is XSharp.Engine.Entities.Enemies.Bosses.ChillPenguin.ChillPenguin boss
+                ? new { state=boss.State.ToString(), animation=boss.CurrentAnimationName } : null,
             shakeY=s is ICameraShakeSource shake ? (double)shake.CameraShakeOffset.Y : 0,
             vehicleFrame=s is XSharp.Objects.X1.RideArmor armor ? (int?)armor.Control.Animation.Frame : null,
             nativePhase=s switch {

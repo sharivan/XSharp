@@ -1018,6 +1018,40 @@ public sealed partial class LadderGapPhysicsTests : IDisposable
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
+    public void StrictX1ImmediateSlideReleaseStoresSpeedsWithoutMovement(bool left)
+    {
+        for (int y = 128; y < 448; y += 16)
+            engine.World.ForegroundLayout.AddMap((left ? 96 : 224, y), CollisionData.SOLID);
+        Probe player = engine.Entities.Create<Probe>(new
+        {
+            Origin = new Vector(left ? 130 : 206, 300)
+        });
+        player.Prepare(PlayerPhysicsProfile.MegaManXStrict);
+        player.Fall();
+        var toward = left ? Keys.LEFT : Keys.RIGHT;
+        player.PushKeys(toward);
+        player.PushKeys(toward);
+        player.SetAirSpeed(player.Physics.DashSpeed);
+        player.Velocity = (left ? -player.Physics.DashSpeed : player.Physics.DashSpeed, 1);
+        // Approach from open air. Release on the first slide update,
+        // independent of the subpixel position at which contact was made.
+        for (int i = 0; i < 8 && !player.WallSliding; i++)
+            player.Tick(toward);
+        Assert.True(player.WallSliding);
+        Assert.True(left ? player.BlockedLeft : player.BlockedRight);
+        Vector contact = player.Origin;
+        player.Tick(Keys.NONE);
+        Assert.False(player.WallSliding);
+        Assert.Equal(contact, player.Origin);
+        Assert.Equal(left ? -player.Physics.PreWalkingSpeed : player.Physics.PreWalkingSpeed, player.Velocity.X);
+        Assert.Equal(player.Physics.WallSlideSpeed, player.Velocity.Y);
+        player.Tick(Keys.NONE);
+        Assert.Equal(player.Physics.Gravity, player.Velocity.Y);
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
     public void X2WallSlideHangsForEightUpdatesThenDescendsAndPausesOnRelease(bool left)
     {
         for (int y = 128; y < 448; y += 16)

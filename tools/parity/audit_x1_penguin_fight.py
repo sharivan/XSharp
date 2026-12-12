@@ -36,6 +36,49 @@ def check_introduction(fight, memory, actors):
         require(fight[i]['xsharp_state'] == state, f'Unexpected XSharp entry pose at {i}')
 
 
+def check_reaction(memory, actors):
+    # Actor slot fractions are inherited on the console. Compare deltas
+    # within each uninterrupted movement and absolute integer landings.
+    previous = None
+    for i in range(572, 1040):
+        frame = 3783 + i
+        start = frame * 8192 + 0xE68
+        slot = memory[start:start+64]
+        snapshot = json.loads((actors / f'{frame}.json').read_bytes())
+        boss, = [a for a in snapshot['actors'] if a['type'] == 'ChillPenguin' and a['Alive']]
+        require(boss['health'] == (slot[0x27] & 127), f'Boss damage at {i}')
+        if i == 676:
+            projectile = memory[frame*8192 + 0x1228:frame*8192 + 0x1268]
+            require(int.from_bytes(projectile[32:34], 'little') == 0xBE2D and
+                    int.from_bytes(projectile[5:7], 'little') + 6 + 19 ==
+                    int.from_bytes(slot[5:7], 'little') - 10, 'Expected shared pixel on second hit')
+        action = {10: 'TAKING_DAMAGE', 2: 'HANGING', 4: 'SLIDING', 8: 'BLOWING'}[slot[2]]
+        require(boss['penguin']['state'] == action, f'Boss state at {i}')
+        pose = {0xC43F: 'TakingDamage', 0xC443: 'Jumping', 0xC43B: 'Sliding'}.get(
+            int.from_bytes(slot[32:34], 'little'))
+        if pose:
+            require(boss['penguin']['animation'] == pose, f'Boss pose at {i}')
+        if slot[2:4] == b'\x02\x04':
+            require(boss['penguin']['animation'] == 'Hanging', f'Lever pose at {i}')
+        x = int.from_bytes(slot[4:7], 'little')
+        y = int.from_bytes(slot[7:10], 'little')
+        if previous:
+            last, px, py = previous
+            if slot[2:4] == b'\x0a\x06':
+                require(int(boss['y']) == y // 256, f'Recoil landing at {i}')
+            else:
+                require((boss['y'] - last['y']) * 256 == y - py, f'Boss vertical motion at {i}')
+            if x // 256 in (7710, 7905):
+                require(int(boss['x']) == x // 256, f'Arena clamp at {i}')
+            else:
+                require((boss['x'] - last['x']) * 256 == x - px, f'Boss horizontal motion at {i}')
+        if slot[3] and slot[2:4] != b'\x0a\x06':
+            vx = int.from_bytes(slot[26:28], 'little', signed=True)
+            vy = int.from_bytes(slot[28:30], 'little', signed=True)
+            require((boss['vx'] * 256, -boss['vy'] * 256) == (vx, vy), f'Boss velocity at {i}')
+        previous = boss, x, y
+
+
 def verify(reference, engine):
     meta = json.loads((reference / 'metadata.json').read_bytes())
     report = json.loads((engine / 'report.json').read_bytes())
@@ -52,7 +95,7 @@ def verify(reference, engine):
     with (engine / 'comparison.csv').open(newline='') as stream:
         rows = list(csv.DictReader(stream))
     require(len(rows) == 7037, 'Incomplete trace')
-    for i, row in enumerate(rows[:3784+833]):
+    for i, row in enumerate(rows[:3784+1101]):
         require(int(row['frame']) == i and all(int(row[k+'_residue']) == 0 for k in ('x', 'y', 'vx', 'vy')),
                 f'Frame sequence or motion precision changed at {i}')
     for i, row in enumerate(rows[:3784]):
@@ -62,10 +105,8 @@ def verify(reference, engine):
     for field in ('x', 'y', 'vx', 'vy', 'camera_x', 'camera_y', 'rng', 'health'):
         bad = [i for i, row in enumerate(fight) if row['original_'+field] != row['xsharp_'+field]]
         print(field, bad[0] if bad else None, len(bad))
-    for i, row in enumerate(fight[:834]):
-        fields = ('x', 'y', 'vx', 'vy', 'camera_x', 'camera_y', 'health')
-        if i < 594:
-            fields += ('rng',)
+    for i, row in enumerate(fight[:1102]):
+        fields = ('x', 'y', 'vx', 'vy', 'camera_x', 'camera_y', 'health', 'rng')
         for field in fields:
             require(row['original_'+field] == row['xsharp_'+field],
                     f'Fight {i}: {field} {row["original_"+field]} vs {row["xsharp_"+field]}')
@@ -75,7 +116,12 @@ def verify(reference, engine):
         require(boss['health'] == (32 if i < 572 else 29), f'First buster contact changed at {i}')
     for i, state in [(84, 24), (136, 28), (254, 30), (547, 0)]:
         require(int(fight[i]['original_state']) == state, f'Unexpected source state at {i}')
-    check_introduction(fight, (reference / 'scene.bin').read_bytes(), engine / 'actors')
+    memory = (reference / 'scene.bin').read_bytes()
+    check_introduction(fight, memory, engine / 'actors')
+    check_reaction(memory, engine / 'actors')
+    for i, state in [(903, 'WALL_SLIDE'), (904, 'FALL'), (945, 'GOING_UP'),
+                     (946, 'WALL_SLIDE'), (947, 'WALL_SLIDE')]:
+        require(fight[i]['xsharp_state'] == state, f'Wall transition at {i}')
     require(fight[548]['xsharp_state'] == 'STAND', 'Player did not return to idle')
 
 

@@ -3356,6 +3356,10 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
         bool touching = (PreviousHorizontalContact & stateDirection) != 0 && (towardLeft ? PressingLeft : PressingRight);
         if (!touching || GetWallJumpDir() != stateDirection)
         {
+            // X1 initializes the slide even when the direction is released on
+            // its first update. The transition stores both speeds without moving.
+            if (Physics is StrictMegaManXPhysicsProfile && wallSlideFrameCounter == 0)
+                PrepareOriginalWallSlideSpeeds();
             // X2 changes to falling and returns; air control resumes on the following update.
             baseHSpeed = Physics.WalkingSpeed;
             SetState(PlayerState.FALL, 0);
@@ -3437,6 +3441,15 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
             : Direction.NONE;
         if (wall != Direction.NONE && GetWallJumpDir() != wall)
             wall = Direction.NONE;
+        // Strict X1 evaluates the apex before gravity. A sign change during
+        // integration alone cannot start a slide until the next update.
+        if (Physics is StrictMegaManXPhysicsProfile && wall != Direction.NONE && GoingUp)
+        {
+            if (Velocity.Y < 0)
+                wall = Direction.NONE;
+            else if (jumping)
+                Velocity = Velocity.XVector;
+        }
         Vector before = Origin;
         resolvedWallContact = Direction.NONE;
         base.DoPhysics();
