@@ -65,6 +65,10 @@ public class CheckpointTriggerOnce : Trigger
             lastCheckpoint = Engine.CurrentCheckpoint;
             LastCameraConstraintBox = Engine.CameraConstraintsBox;
             Engine.CurrentCheckpoint = Checkpoint;
+            // Crossing the X1 checkpoint updates the respawn location.
+            // The active camera locks survive until the next lock trigger.
+            if (obj is Player { Physics: StrictMegaManXPhysicsProfile })
+                Engine.CameraConstraintsBox = LastCameraConstraintBox;
         }
     }
 }

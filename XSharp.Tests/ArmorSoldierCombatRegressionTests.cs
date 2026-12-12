@@ -42,6 +42,32 @@ public partial class CommonEnemyIntegrationTests
         Assert.Equal(29, player.Health.Floor());
     }
 
+    [Theory]
+    [InlineData(80, 232, Direction.LEFT)]
+    [InlineData(320, 168, Direction.RIGHT)]
+    public void EmptyRideArmorFacesThePlayerAndCopiesOnlyIntegerPosition(int playerX, int bodyX, Direction facing)
+    {
+        PrepareArmorContent();
+        var player = Target();
+        player.Origin = (playerX, 128);
+        var vehicle = engine.Entities.Create<XSharp.Objects.X1.RideArmor>(new
+        {
+            Origin = new Vector(200, 128), NativeEventPlacement = true
+        }).Target;
+        vehicle.Spawn();
+        vehicle.CreateResources();
+        vehicle.NotifySpawn();
+        vehicle.PostSpawn();
+        Assert.Equal(new Vector(bodyX, 112), vehicle.Origin);
+        Assert.Equal(facing, vehicle.Direction);
+        player.Origin = (bodyX + 0.25, 129.5);
+        var stored = new Vector(FixedSingle.FromSubpixels(376), 0);
+        player.Velocity = stored;
+        Assert.True(vehicle.TryMount(player));
+        Assert.Equal(new Vector(bodyX + 0.25, 112.5), player.Origin);
+        Assert.Equal(stored, player.Velocity);
+    }
+
     [Fact]
     public void OccupiedArmorPunchDamagesTheMountedVehicleInsteadOfItsProtectedRider()
     {

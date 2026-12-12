@@ -49,7 +49,19 @@ def verify(reference, engine):
         def bodies(side):
             return [(a['spawn'], a['despawn']) for a in actors[side] if a['kind'] == 'Flammingle']
         require(bodies('original') == bodies('xsharp'), f"Flammingle lifetimes: {bodies('xsharp')}")
-    motion_end = 652 if assisted else 75
+        for local in range(652, 733):
+            frame = 1609 + local
+            snapshot = json.loads((engine / 'actors' / f'{frame}.json').read_bytes())
+            armor = next(a for a in snapshot['actors'] if a['type'] == 'RideArmor')
+            player = next(a for a in snapshot['actors'] if a['type'] == 'Player')
+            slot = frame * 8192 + 0xE18
+            mounted = rows[frame]['original_state'] == '44'
+            require(player['Visible'] == (not mounted), f'Post-capsule {local}: rider visibility differs')
+            for axis, offset in [('x', 5), ('y', 8)]:
+                coordinate = int.from_bytes(memory[slot + offset:slot + offset + 2], 'little')
+                require(int(armor[axis]) == coordinate,
+                        f"Post-capsule {local}: vehicle {axis} {armor[axis]}, expected {coordinate}")
+    motion_end = 732 if assisted else 75
     actor_end = 186 if assisted else 75
     prefix = audit_lifetimes(memory, engine / 'actors', rows[1609:1610 + actor_end], frame_origin=1609)
     for field in ('spawn', 'active', 'despawn'):
@@ -62,8 +74,6 @@ def verify(reference, engine):
         if frame <= 1609 + actor_end:
             require(row['original_rng'] == row['xsharp_rng'], f'Frame {frame}: RNG differs')
         for field in ('camera_x', 'camera_y', 'health'):
-            if field.startswith('camera_') and frame > 1609 + 446:
-                continue
             require(row['original_' + field] == row['xsharp_' + field], f'Frame {frame}: {field} differs')
     for i in range(27, 51):
         row = rows[1609 + i]

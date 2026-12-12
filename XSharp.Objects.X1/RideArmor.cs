@@ -11,7 +11,7 @@ namespace XSharp.Objects.X1;
 
 /// <summary>The optional X1 vehicle, independent of hostile actors and ROM loading.
 /// Original global vehicle controller: $83:8000. Armor Soldier owns its separate AI.</summary>
-public sealed class RideArmor : OriginalObjectSprite, IPlayerVehicle, INativeWeaponAttack, IWeaponAttackIdentity
+public sealed class RideArmor : OriginalObjectSprite, IPlayerVehicle, IPlayerUpdateObserver, INativeWeaponAttack, IWeaponAttackIdentity
 {
     public static OriginalObjectDefinition Data { get; } = new(typeof(RideArmor));
     public override OriginalObjectDefinition Definition => Data;
@@ -50,8 +50,10 @@ public sealed class RideArmor : OriginalObjectSprite, IPlayerVehicle, INativeWea
         base.OnSpawn();
         if (NativeEventPlacement)
         {
-            Direction = Engine.Player != null && Engine.Player.Origin.X >= Origin.X ? Direction.LEFT : Direction.RIGHT;
-            Origin += (Engine.Player != null && Engine.Player.Origin.X >= Origin.X ? -32 : 32, -16);
+            // $83:C5FD places the body on the far side, facing the approaching player.
+            bool fromRight = Engine.Player != null && Engine.Player.Origin.X >= Origin.X;
+            Direction = fromRight ? Direction.RIGHT : Direction.LEFT;
+            Origin += (fromRight ? -32 : 32, -16);
         }
         Control = new();
         Control.Reset(Direction.GetHorizontalSignal());
@@ -77,8 +79,11 @@ public sealed class RideArmor : OriginalObjectSprite, IPlayerVehicle, INativeWea
     }
     public bool TryMount(Player player)
     {
+        var storedVelocity = player.Velocity;
         if (Rider != null || Control.Overheating || Control.Destroyed || !player.MountVehicle(this))
             return false;
+        // $83:8747 replaces integer position only. Mounted player physics is suspended.
+        player.Velocity = storedVelocity;
         rider = Engine.Entities.GetReferenceTo(player);
         Control.Mount();
         RideArmorRider head = Engine.Entities.Create<RideArmorRider>(new
@@ -117,6 +122,29 @@ public sealed class RideArmor : OriginalObjectSprite, IPlayerVehicle, INativeWea
         Kill();
         return true;
     }
+    void IPlayerUpdateObserver.BeforePlayerUpdate(Player player)
+    {
+        if (Engine.UpdatePlayerPhysicsBeforeActors && !Engine.Paused && !Engine.FreezingSprites)
+            CheckBoarding(player);
+    }
+
+    void IPlayerUpdateObserver.AfterPlayerMotion(Player player) { }
+
+    private void CheckBoarding(Player player)
+    {
+        if (Rider != null || Control.State != RideArmorState.Empty || !Landed || !player.Alive)
+            return;
+
+        // $83:8152 runs before the player. $84:9C0E compares integer centers
+        // and includes contact at the sum of the two half extents.
+        var center = Origin.RoundToFloor() + (Direction == Direction.LEFT ? 16 : -16, 0);
+        var entry = new Box(center, (-8, -6), (8, 6));
+        var target = player.Hitbox.RoundOriginToFloor();
+        if (target.Right >= entry.Left && target.Left <= entry.Right &&
+            target.Bottom >= entry.Top && target.Top <= entry.Bottom)
+            TryMount(player);
+    }
+
     protected override void OnThink()
     {
         base.OnThink();
@@ -134,13 +162,15 @@ public sealed class RideArmor : OriginalObjectSprite, IPlayerVehicle, INativeWea
                 return;
             }
         }
-        if (Rider == null && Landed && Control.State == RideArmorState.Empty && Engine.Player is { Alive: true } player && player.Velocity.Y >= 0)
+        if (NativeEventPlacement && Control.State == RideArmorState.Empty && FrameCounter == 1)
         {
-            // Empty vehicle's mount box is $86:BB4C: (16,0), half extents (8,6), mirrored with the body.
-            var entry = new Box(Origin + (Direction == Direction.LEFT ? 16 : -16, 0), (-8, -6), (8, 6));
-            if (player.Origin.Y <= Origin.Y + 6 && entry.IsOverlaping(player.Hitbox))
-                TryMount(player);
+            var terrain = WorldCollider;
+            var before = terrain.Box.Origin;
+            if (terrain.AdjustOnTheFloor())
+                Origin += terrain.Box.Origin - before;
         }
+        if (!Engine.UpdatePlayerPhysicsBeforeActors && Engine.Player is { } player)
+            CheckBoarding(player);
         previousState = Control.State;
         Control.Step(held, pressed, Landed, BlockedUp, BlockedLeft || BlockedRight);
         pressed = Keys.NONE;

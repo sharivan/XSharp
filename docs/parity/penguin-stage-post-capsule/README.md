@@ -19,9 +19,9 @@ at 27..50 starts on flat ground. The capsule leaves the pool at 35.
 The logic counter repeats at 76, 197 and 549. Independent motion matches
 through 75. The assisted diagnostic holds those updates. Its initial
 baseline matched motion through 222 and mapped actor events through 186.
-After restoring Flammingle collisions the assisted motion prefix reaches
-652 of 732, with camera through 446 and RNG through 186. The unassisted
-prefix still ends at 75.
+After restoring Flammingle collisions the assisted motion prefix reached
+652 of 732. Correcting boarding and the camera extended exact assisted
+motion and camera to all 732 inputs. The unassisted prefix still ends at 75.
 The audit writes post-capsule-lifetimes.json for the entire second movie.
 
 ## Flammingle collision and lifetime
@@ -41,3 +41,22 @@ placement. PenguinPlacementReturnsAfterRemovalAndCameraReentry tests the
 engine's camera re-entry separately, including the placed Ride Armor.
 It exercises offscreen retirement and the final Kill/removal path twice
 per placement, without simulating vehicle overheating.
+
+## Upper camera lock and neutral vehicle
+
+At 447 the camera follows to Y 747. WRAM $1E5A then progresses through
+755, 761, 766 and 768 at 448..451. Crossing the checkpoint at X 4352
+leaves this active lock in place. At 642 the next trigger requests 256.
+The observed edge retreats to 766, 764 and 762 before opening to 256.
+The camera follows the previous effective edge. The two-pixel release
+rule is inferred from this trace and scoped to strict X1.
+
+The $2F/01 event allocates at 589. $83:C5FD creates the neutral vehicle
+in $0E18 at (4640,912) with facing bit $40 clear, then terrain alignment
+settles it at Y 910 by 592. The $86:BB4C entry box is centered at X+16
+for this facing. $83:8152 calls $84:9C0E before player movement. Integer
+X 4640 at 661 is outside, X 4642 at 662 reaches the inclusive boundary.
+At 663 the vehicle enters routine $14 and X enters state $2C. $83:8747
+replaces only integer coordinates. Stored VX remains $0178. The replay
+checks vehicle location and rider visibility from 652 to the end alongside
+player motion, camera and HP. It does not assert every rider animation.

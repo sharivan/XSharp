@@ -12,6 +12,8 @@ public class Camera : Entity
     private EntityReference focusOn = null;
     private Vector moveDistance;
     private FixedSingle? focusReturnSpeed;
+    private FixedSingle? requestedTop;
+    private FixedSingle? followTop;
     private FixedSingle? requestedBottom;
     private FixedSingle? followBottom;
 
@@ -208,7 +210,7 @@ public class Camera : Entity
 
     public Vector ClampToBounds(FixedSingle x, FixedSingle y) => ClampToBounds(x, y, null);
 
-    private Vector ClampToBounds(FixedSingle x, FixedSingle y, FixedSingle? bottom)
+    private Vector ClampToBounds(FixedSingle x, FixedSingle y, FixedSingle? bottom, FixedSingle? top = null)
     {
         y -= (Width - Height) * FixedSingle.HALF;
 
@@ -219,7 +221,7 @@ public class Camera : Entity
         FixedDouble h2 = Height * 0.5;
 
         FixedDouble minX = (FixedDouble) minCameraPos.X + w2;
-        FixedDouble minY = (FixedDouble) minCameraPos.Y + h2;
+        FixedDouble minY = (FixedDouble) (top ?? minCameraPos.Y) + h2;
         FixedDouble maxX = FixedDouble.Min(maxCameraPos.X, World.ForegroundLayout.Width) - w2;
         FixedDouble maxY = FixedDouble.Min(bottom ?? maxCameraPos.Y, World.ForegroundLayout.Height) - h2;
 
@@ -283,7 +285,7 @@ public class Camera : Entity
             return false;
 
         var target = origin.RoundToFloor();
-        var moveTo = ClampToBounds(target.X, target.Y, FocusOn != null ? followBottom : null);
+        var moveTo = ClampToBounds(target.X, target.Y, FocusOn != null ? followBottom : null, FocusOn != null ? followTop : null);
         // A 31-pixel camera trigger can put a bound on a half pixel.
         // Resolve the destination on X1's integer grid before testing STEP_SIZE.
         if (FocusOn is Player { Physics: StrictMegaManXPhysicsProfile })
@@ -439,7 +441,7 @@ public class Camera : Entity
         if (FocusOn is not Player { Physics: StrictMegaManXPhysicsProfile, NoClip: false }
             || NoConstraints || Engine.NoCameraConstraints || Engine.CameraFocusScreenBounds != null)
         {
-            requestedBottom = followBottom = null;
+            requestedTop = followTop = requestedBottom = followBottom = null;
             DoMoving();
             return;
         }
@@ -447,12 +449,26 @@ public class Camera : Entity
         // X1 uses the previous effective lower edge for scrolling. A new
         // request is latched first, then closes from the visible bottom
         // after the next follow update (Penguin capsule, 1563..1578).
+        // The upper edge ($1E5A) also takes effect after scrolling. While
+        // releasing a lock, retreat by two pixels until the focus catches up.
+        var top = Engine.MinCameraPos.Y;
+        bool topChanged = requestedTop.HasValue && requestedTop != top;
+        // A restored camera may already be above a previous warm-up lock.
+        if (followTop == null || topChanged && followTop > Top)
+            followTop = top;
+        requestedTop = top;
         var bottom = Engine.MaxCameraPos.Y;
         bool tightening = requestedBottom is { } previous && bottom < previous && bottom < Top + Height;
         if (requestedBottom == null || bottom > requestedBottom.Value || Top + Height <= bottom)
             followBottom = bottom;
         requestedBottom = bottom;
         DoMoving();
+        if (!topChanged)
+        {
+            var focusTop = FocusOn.Origin.Y.Floor() - Height * FixedSingle.HALF + 16;
+            followTop = top > Top ? FixedSingle.Min(top, Top + 2)
+                : followTop > top && focusTop < Top - 2 ? FixedSingle.Max(top, Top - 2) : top;
+        }
         if (!tightening)
             followBottom = FixedSingle.Max(bottom, Top + Height - 2);
     }
