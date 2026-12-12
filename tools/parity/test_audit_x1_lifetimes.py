@@ -12,6 +12,14 @@ from run_x1_penguin_begin_replay import (
 
 
 class LifecycleTests(unittest.TestCase):
+    def test_ride_armor_dust_is_not_a_buster_impact(self):
+        root = Path(__file__).resolve().parents[2] / 'docs/parity/penguin-stage-ride-armor/native'
+        scene = gzip.decompress((root / 'scene.bin.gz').read_bytes())
+        effects = [actor for actor in native_actors(scene[83*8192:84*8192]) if actor[0] in ('1948', '1968')]
+        self.assertEqual([(a[1], a[3], a[4]) for a in effects],
+                         [('effect/09/00', 4799, 862), ('effect/09/00', 4779, 862)])
+
+
     def test_penguin_gameplay_tracks_every_frame_and_rejects_shifted_events(self):
         root = Path(__file__).resolve().parents[2] / 'docs/parity/penguin-stage-begin'
         capture = root / 'gameplay'

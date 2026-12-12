@@ -145,6 +145,26 @@ public partial class RideArmorTests
         Assert.Equal(0x178, c.ExitHorizontalSpeed);
     }
     [Fact]
+    public void FinalRecoilStepRestoresDashSpeedOnlyAfterHorizontalMovement()
+    {
+        var c = Ready();
+        c.Step(Keys.RIGHT, Keys.RIGHT, true, false, false);
+        c.Step(Keys.RIGHT, Keys.NONE, true, false, false);
+        c.Step(Keys.RIGHT | Keys.DASH, Keys.DASH, true, false, false);
+        Assert.Equal(0x400, c.VelocityX);
+        c.TakeDamage(2, -1);
+        c.Step(Keys.RIGHT, Keys.NONE, false, false, false);
+        Assert.False(c.MoveThisFrame);
+        for (int speed = -448; speed <= 0; speed += 64)
+        {
+            c.Step(Keys.RIGHT, Keys.NONE, false, false, false);
+            Assert.True(c.MoveThisFrame);
+            Assert.Equal(speed, c.MovementX);
+            Assert.Equal(speed == 0 ? 0x400 : speed, c.VelocityX);
+        }
+    }
+
+    [Fact]
     public void DamageHas121TicksOfImmunityButDoesNotLockInputForAllOfThem()
     {
         var c = Ready();

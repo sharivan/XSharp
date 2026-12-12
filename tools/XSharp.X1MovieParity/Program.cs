@@ -269,7 +269,10 @@ internal static class Program
             s.SpawnOnNear,s.KilledOnOffscreen,s.Visible,offscreen=s.IsOffscreen(VectorKind.ORIGIN),
             health=(double)s.Health,parent=s.Parent?.Index,
             direction=s.Direction.ToString(),actorFrame=s.FrameCounter,
+            shakeY=s is ICameraShakeSource shake ? (double)shake.CameraShakeOffset.Y : 0,
+            vehicleFrame=s is XSharp.Objects.X1.RideArmor armor ? (int?)armor.Control.Animation.Frame : null,
             nativePhase=s switch {
+                XSharp.Objects.X1.RideArmor vehicle => (byte?)vehicle.Control.State,
                 XSharp.Engine.Entities.Enemies.RayBit.RayBit body => (byte?)body.OriginalControl.Phase,
                 XSharp.Engine.Entities.Enemies.AxeMax.AxeMaxLumberjack lumberjack => (byte?)lumberjack.OriginalControl.Phase,
                 _ => null },

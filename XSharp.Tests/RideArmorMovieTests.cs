@@ -1,5 +1,6 @@
 using System.Text.Json;
 using XSharp.Engine;
+using XSharp.Objects.X1;
 using Xunit;
 
 namespace XSharp.Tests;
@@ -13,6 +14,7 @@ public partial class RideArmorTests
         var rows = document.RootElement.GetProperty("Frames").EnumerateArray().ToArray();
         var c = Ready();
         Keys previous = Keys.NONE;
+        bool enteringLand = false;
         for (int i = 1; i < rows.Length; i++)
         {
             var row = rows[i];
@@ -23,7 +25,10 @@ public partial class RideArmorTests
             // This is declared reference assistance, not autonomous SNES lag emulation.
             if (row.GetProperty("LogicCounter").GetInt32() != rows[i - 1].GetProperty("LogicCounter").GetInt32())
             {
+                var previousState = c.State;
                 c.Step(held, held & ~previous, (contacts & 4) != 0, (contacts & 8) != 0, (contacts & 3) != 0);
+                Assert.Equal(enteringLand, c.LandingThisFrame);
+                enteringLand = previousState != RideArmorState.Land && c.State == RideArmorState.Land;
                 previous = held;
             }
             int frame = row.GetProperty("Frame").GetInt32();

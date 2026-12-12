@@ -27,3 +27,72 @@ vehicle is five pixels too high in XSharp. The first RNG mismatch is 83.
 These precede the first counter repeat. The audit reports first differences
 and writes ride-lifetimes.json for all 604 inputs, but asserts only the
 verified prefix. Actor lifetimes after divergence remain under review.
+
+## Igloo terrain, landing effects and contact
+
+This capture is the 604-input revision (SHA256 beginning E74B9B39), not
+the older 1,695-input recording with the same name used in the isolated
+[controller tests](../../../XSharp.Tests/RideArmorMovieTests.cs).
+
+The igloo starts at X 4768. Its first roof row at Y 864 has materials
+01, 02, 3B. Side probes must ignore the incline at 68 and the rising
+foot must not follow it at 74. The solid column still blocks X at 76.
+The descending probe settles at 79. Contact byte $0E43 goes from 05 to
+00 on the transition to Fall at 80, then 04 on the next update. The
+first Fall sweep reaches (4788 + 88/256, 836 + 94/256). The stationary
+transition into Land at 82 settles on the solid edge at Y 830 + 94/256.
+The center slope sample takes over again at 86. The depth limits used
+for this transition are inferred from this passage. They are vehicle
+specific and have not been established for every slope or water mode.
+
+At 83, Rev 1 $83:82D9 enters Land. $84:A341 receives A=10, X=2, Y=1.
+The vertical shake toggles every update, with duration at $1E7A, strength
+at $1E83 and phase at $1E85. $83:CD41 allocates effect 10/0B and
+$83:CD6C requests two 09/00 particles, checking mud via $83:CDEA. Each
+successful particle allocation consumes a draw at $84:9086. The X offsets
+are +(8 + (draw & 7)) and -(8 + (draw & 7)). The particles start at
+(4799,862) and (4779,862) and both clear at 107. The shared smoke
+animation reproduces their lifetime. Pixel identity is unverified.
+The 09/01 buster impact uses a different subtype. Dash dust and the
+separate 10/0B effect are not covered by this landing-particle check.
+
+The comparison CSV uses the tracking camera. The ride audit additionally
+checks the presentation offset against the shake registers. On frame 87
+the reference still displays Y 736 when tracking plus shake yields 734.
+This remains a camera difference even with the correct oscillator phase.
+
+## Tombot, dismount and retirement
+
+At input 126 the Tombot overlaps the destination of the jump. The vehicle
+HP byte goes from 16 to $8E (14 HP plus the damage bit). Knockback starts
+at 127 without displacement. On the final recoil update at 135, the slot
+contains VX 1024, but horizontal displacement is zero. Keep the motion
+already applied separate from the restored velocity.
+
+The dismount request at 140 takes effect before player motion at 141.
+$83:8535 checks the mounted flag and calls $83:8673 before the grounded
+animation selector. That helper sets jump speed $0553 and chooses $0375
+for the dash launch. X keeps both coordinate fractions. His first sweep
+advances 885 subpixels horizontally and 1299 upward after gravity. The
+empty vehicle stays in pose 12 when the routine branches directly to Fall.
+
+There are two separate retirement checks. $83:8948 checks integer origin
+against the scrolling rectangle with a 128-pixel margin on all four sides.
+$83:87F3 compares the top of the body (Y - 32) to the lower camera lock
+($1E5C + 224), which stays at 992 through this section. Treating the
+visible bottom as the lock removed the vehicle at 244. The native slot
+clears at 250 after horizontal separation instead.
+
+## Regression boundary
+
+The cadence-assisted audit checks the approach (2,341 updates), then
+player motion and horizontal camera through ride input 371, health and
+RNG through 604. It checks vehicle coordinates, stored speeds, animation
+frame, state, health, shake phase and rider visibility from the initial
+snapshot through 249 and removal at 250. Vehicle HP comparisons mask the
+native damage bit. Visual camera Y has the documented two-pixel exception
+at 87. This is not a comparison of every entity or rendered pixel.
+
+At 372 X is already outside the vehicle. Both sides have stored VY -45
+but Y is 146113/256 on the reference and 146369/256 in XSharp. At 373
+the reference is in state 08 while XSharp has already switched to WALK.

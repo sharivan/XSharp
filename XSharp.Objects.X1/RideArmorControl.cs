@@ -40,6 +40,9 @@ public sealed class RideArmorControl
     {
         get; private set;
     }
+    // The last recoil step restores the stored speed after applying zero DX.
+    public short MovementX { get; private set; }
+    public bool LandingThisFrame { get; private set; }
     public bool EjectThisFrame
     {
         get; private set;
@@ -76,9 +79,9 @@ public sealed class RideArmorControl
     {
         State = RideArmorState.Empty;
         Facing = direction < 0 ? -1 : 1;
-        VelocityX = VelocityY = 0;
+        MovementX = VelocityX = VelocityY = 0;
         Health = 16;
-        Mounted = MoveThisFrame = EjectThisFrame = Destroyed = OverheatPulse = false;
+        Mounted = LandingThisFrame = MoveThisFrame = EjectThisFrame = Destroyed = OverheatPulse = false;
         enter = true;
         DamageCooldown = 0;
         tapTimer = tapDirection = dashTimer = overheatInterval = overheatTimer = destroyTimer = 0;
@@ -116,7 +119,7 @@ public sealed class RideArmorControl
     public void Step(Keys held, Keys pressed, bool landed, bool ceiling, bool wall)
     {
         SoundCommands.Clear();
-        MoveThisFrame = EjectThisFrame = OverheatPulse = false;
+        LandingThisFrame = MoveThisFrame = EjectThisFrame = OverheatPulse = false;
         if (Destroyed)
             return;
         if (DamageCooldown > 0)
@@ -430,10 +433,9 @@ public sealed class RideArmorControl
                 }
                 break;
             case RideArmorState.Dismount:
-                if (!landed)
-                    Move(Gravity);
-                else
+                if (landed)
                     VelocityY = 0;
+                Move(Gravity);
                 if (ended)
                     Change(RideArmorState.Empty);
                 break;
@@ -451,12 +453,22 @@ public sealed class RideArmorControl
     {
         if (State == RideArmorState.Jump)
             SoundCommands.Add(0x38); // $83828E.
-        if (State == RideArmorState.Land)
+        LandingThisFrame = State == RideArmorState.Land;
+        if (LandingThisFrame)
             SoundCommands.Add(0x39); // $8382FB.
         if (State == RideArmorState.Dash)
             SoundCommands.Add(0x3B); // $8383DB.
         if (State == RideArmorState.Dismount)
             SoundCommands.Add(0x17); // $838629.
+        // $83:8535 branches to Fall before loading the grounded exit pose.
+        if (State == RideArmorState.Dismount && !landed)
+        {
+            EjectThisFrame = Mounted;
+            Mounted = false;
+            VelocityX = VelocityY = 0;
+            Change(RideArmorState.Fall);
+            return;
+        }
         int selector = State switch
         {
             RideArmorState.Empty => 9,
@@ -494,14 +506,9 @@ public sealed class RideArmorControl
         if (State == RideArmorState.Dismount)
         {
             VelocityX = 0;
-            VelocityY = landed ? (short) 0 : (short) 0x1DC;
+            VelocityY = 0;
             EjectThisFrame = Mounted;
             Mounted = false;
-            if (!landed)
-            {
-                VelocityY = 0;
-                Change(RideArmorState.Fall);
-            }
         }
     }
     private bool CanDash()
@@ -534,6 +541,7 @@ public sealed class RideArmorControl
     private void Move(int gravity)
     {
         MoveThisFrame = true;
+        MovementX = VelocityX;
         VelocityY = (short) System.Math.Max(-FallLimit, VelocityY - gravity);
     }
     private void Change(RideArmorState state)

@@ -1,7 +1,11 @@
 using System.Reflection;
+using Moq;
+using Moq.Protected;
+using XSharp.Engine.World;
 using XSharp.Enemies.Common;
 using XSharp.Enemies.X1;
 using XSharp.Engine;
+using XSharp.Engine.Collision;
 using XSharp.Engine.Content;
 using XSharp.Engine.Entities;
 using XSharp.Engine.Graphics;
@@ -225,6 +229,55 @@ public partial class CommonEnemyIntegrationTests
         armor.DoFrame();
         Assert.Equal(removed, armor.MarkedToRemove);
     }
+    [Theory]
+    [InlineData(256, false)]
+    [InlineData(351, false)]
+    [InlineData(352, true)]
+    public void RideArmorUsesTheScrollingMarginWhenTheStageBottomIsLower(int y, bool removed)
+    {
+        PrepareArmorContent();
+        engine.Camera.NoConstraints = true;
+        engine.Camera.SetOrigin((128, 128), false);
+        RideArmor armor = engine.Entities.Create<RideArmor>(new { Origin = engine.Camera.LeftTop + (0, y) });
+        armor.Spawn();
+        armor.NotifySpawn();
+        armor.PostSpawn();
+        armor.PreThink();
+        armor.DoFrame();
+        Assert.Equal(removed, armor.MarkedToRemove);
+    }
+
+    [Theory]
+    [InlineData(1216600, 219778, -659, 1217624, 219119)] // 68: leave the side
+    [InlineData(1222744, 216784, -275, 1223768, 216509)] // 74: feet overlap the incline
+    [InlineData(1224792, 216298, -147, 1224792, 216151)] // 76: solid roof edge
+    [InlineData(1224792, 216049, 45, 1224792, 214558)]   // 79: contact on descent
+    [InlineData(1224792, 214558, 64, 1225816, 214110)]   // 81: slope after the state handoff
+    public void RideArmorSweepsThePenguinIglooCorner(int x, int y, int dy, int expectedX, int expectedY)
+    {
+        PrepareArmorContent();
+        // Localize the captured subpixel positions and the igloo's first three columns.
+        static Vector Local(int x, int y) => new(FixedSingle.FromSubpixels(x - 4672 * 256),
+            FixedSingle.FromSubpixels(y - 768 * 256));
+        Mock.Get(engine).Protected().Setup<Scene>("CreateScene", ItExpr.IsAny<int>()).Returns<int>(id => new Mock<Scene>(id).Object);
+        var layout = engine.World.ForegroundLayout;
+        for (int col = 0; col < 3; col++)
+        {
+            int left = 96 + 16 * col;
+            layout.AddMap((left, 96), (CollisionData)(col == 2 ? 59 : col + 1));
+            layout.AddMap((left, 112), (CollisionData)(col == 2 ? 59 : 57));
+            layout.AddMap((left, 128), (CollisionData)59);
+        }
+        RideArmor armor = engine.Entities.Create<RideArmor>(new { Origin = Local(x, y) });
+        armor.Spawn();
+        armor.NotifySpawn();
+        armor.PostSpawn();
+        armor.Velocity = (4, FixedSingle.FromSubpixels(dy));
+        typeof(Sprite).GetMethod("DoPhysics", BindingFlags.NonPublic | BindingFlags.Instance,
+            null, [typeof(Sprite), typeof(Vector)], null)!.Invoke(armor, [null, armor.Velocity]);
+        Assert.Equal(Local(expectedX, expectedY), armor.Origin);
+    }
+
     [Fact]
     public void RideArmorProbesKeepTheNativeFloorOffsetAndIgnoreTheFootBandAsAWall()
     {

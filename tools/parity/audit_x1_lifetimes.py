@@ -16,10 +16,10 @@ POOLS = [
     ('shot', range(0x1228, 0x1428, 64), {0: 'BusterLemon', 1: 'BusterSemiCharged', 3: 'X1FullCharge', 6: 'BusterLemon'}),
     ('child', range(0x1428, 0x1628, 64), {0x0B: 'BombBeenBomb'}),
     ('item', range(0x1628, 0x1928, 48), {}),
-    ('effect', range(0x1928, 0x1D08, 32), {2: 'X1SmallExplosionEffect', 9: 'X1LemonImpact'}),
+    ('effect', range(0x1928, 0x1D08, 32), {2: 'X1SmallExplosionEffect'}),
 ]
 TYPES = PLACED_TYPES | {kind for _, _, mapping in POOLS for kind in mapping.values()} | {
-    'AxeMaxTrunkBase', 'AxeMaxTrunk', 'SmallAmmoRecover', 'BigAmmoRecover', 'BigHealthRecover', 'SmallHealthRecover'}
+    'X1LemonImpact', 'AxeMaxTrunkBase', 'AxeMaxTrunk', 'SmallAmmoRecover', 'BigAmmoRecover', 'BigHealthRecover', 'SmallHealthRecover'}
 
 
 def native_actors(frame):
@@ -33,6 +33,9 @@ def native_actors(frame):
                 kind = 'BattonM501'
             if pool == 'child' and data[10] == 8:
                 kind = {2: 'AxeMaxTrunkBase', 3: 'AxeMaxTrunk'}.get(data[12])
+            if pool == 'effect' and data[10] == 9:
+                # $09/00 is also emitted under the vehicle during dash and landing.
+                kind = 'X1LemonImpact' if data[11] == 1 else f'effect/09/{data[11]:02X}'
             if pool == 'item' and data[10] == 1:
                 kind = {0: 'BigAmmoRecover', 1: 'SmallAmmoRecover'}.get(data[11])
             if pool == 'item' and data[10] == 2:

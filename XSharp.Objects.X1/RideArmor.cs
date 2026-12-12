@@ -1,6 +1,9 @@
 using XSharp.Engine;
+using XSharp.Engine.Collision;
 using XSharp.Engine.Entities;
+using XSharp.Engine.Entities.Effects;
 using XSharp.Engine.Entities.Enemies;
+using XSharp.Engine.Levels;
 using XSharp.Engine.Graphics;
 using XSharp.Graphics;
 using XSharp.Math.Fixed;
@@ -11,7 +14,7 @@ namespace XSharp.Objects.X1;
 
 /// <summary>The optional X1 vehicle, independent of hostile actors and ROM loading.
 /// Original global vehicle controller: $83:8000. Armor Soldier owns its separate AI.</summary>
-public sealed class RideArmor : OriginalObjectSprite, IPlayerVehicle, IPlayerUpdateObserver, INativeWeaponAttack, IWeaponAttackIdentity
+public sealed class RideArmor : OriginalObjectSprite, IPlayerVehicle, IPlayerUpdateObserver, ICameraShakeSource, INativeWeaponAttack, IWeaponAttackIdentity
 {
     public static OriginalObjectDefinition Data { get; } = new(typeof(RideArmor));
     public override OriginalObjectDefinition Definition => Data;
@@ -29,6 +32,8 @@ public sealed class RideArmor : OriginalObjectSprite, IPlayerVehicle, IPlayerUpd
     private EntityReference<RideArmorRider> riderSprite;
     private Keys held, pressed;
     private RideArmorState previousState;
+    private SteppedShakeControl landingShake = new();
+    public Vector CameraShakeOffset => (0, landingShake.Offset);
     // Retained for old XSharp save-state field compatibility; hits now use the victim's immunity.
     private List<EntityReference<Enemy>> struck = [];
 
@@ -37,6 +42,7 @@ public sealed class RideArmor : OriginalObjectSprite, IPlayerVehicle, IPlayerUpd
     {
         OriginalObjectDefinition.Precache(Data);
         Engine.CallPrecacheAction<RideArmorRider>();
+        Engine.CallPrecacheAction<RideArmorDust>();
         var green = NativeRideArmorData.GreenPalette.Select(c => new Color(c[0], c[1], c[2], c[3])).ToArray();
         Engine.PrecachePalette(Data.Key + ".Green", green);
     }
@@ -55,6 +61,7 @@ public sealed class RideArmor : OriginalObjectSprite, IPlayerVehicle, IPlayerUpd
             Direction = fromRight ? Direction.RIGHT : Direction.LEFT;
             Origin += (fromRight ? -32 : 32, -16);
         }
+        landingShake = new();
         Control = new();
         Control.Reset(Direction.GetHorizontalSignal());
         Health = 16;
@@ -124,11 +131,23 @@ public sealed class RideArmor : OriginalObjectSprite, IPlayerVehicle, IPlayerUpd
     }
     void IPlayerUpdateObserver.BeforePlayerUpdate(Player player)
     {
-        if (Engine.UpdatePlayerPhysicsBeforeActors && !Engine.Paused && !Engine.FreezingSprites)
+        if (!Engine.UpdatePlayerPhysicsBeforeActors || Engine.Paused || Engine.FreezingSprites)
+            return;
+        // $80:D229 precedes the player. Release on the dismount entry tick
+        // so the player's first airborne sweep retains both fractional bytes.
+        if (Rider == player && Control.State == RideArmorState.Dismount)
+            LaunchRider(player);
+        else
             CheckBoarding(player);
     }
 
     void IPlayerUpdateObserver.AfterPlayerMotion(Player player) { }
+
+    private void LaunchRider(Player player)
+    {
+        player.DismountVehicle((FixedSingle.FromSubpixels(Control.Facing * Control.ExitHorizontalSpeed),
+            -FixedSingle.FromSubpixels(RideArmorControl.JumpSpeed)));
+    }
 
     private void CheckBoarding(Player player)
     {
@@ -154,9 +173,12 @@ public sealed class RideArmor : OriginalObjectSprite, IPlayerVehicle, IPlayerUpd
         {
             // $838948 rejects the fixed slot outside the camera's 128-pixel margin.
             Vector delta = Origin - camera.LeftTop;
-            // $8387F3 also removes it when its top passes below the visible floor.
-            // Detachment in OnDeath lets normal player abyss/death control resume.
-            if (delta.X < -128 || delta.X >= 384 || delta.Y < -128 || delta.Y >= 256)
+            // $83:87F3 tests the lower stage lock ($1E5C + 224), not the
+            // scrolling viewport. Unconfigured levels retain a viewport floor.
+            var floor = Engine.MaxCameraPos.Y;
+            if (floor < camera.Bottom)
+                floor = camera.Bottom;
+            if (delta.X < -128 || delta.X >= 384 || delta.Y < -128 || delta.Y >= 352 || Origin.Y - 32 >= floor)
             {
                 Kill();
                 return;
@@ -172,9 +194,24 @@ public sealed class RideArmor : OriginalObjectSprite, IPlayerVehicle, IPlayerUpd
         }
         if (!Engine.UpdatePlayerPhysicsBeforeActors && Engine.Player is { } player)
             CheckBoarding(player);
+        // Jump hands off to Fall without a movement pass. The native contact
+        // byte is clear until Fall performs its own first terrain probe.
+        bool startingFall = previousState == RideArmorState.Jump && Control.State == RideArmorState.Fall;
         previousState = Control.State;
-        Control.Step(held, pressed, Landed, BlockedUp, BlockedLeft || BlockedRight);
+        bool supported = Landed || GroundTravel && TryRoofSupport(Origin, out var support) && support == Origin;
+        // An empty falling body must actually sweep into the floor to
+        // latch support. Adjacency at the end of an unobstructed step is early.
+        bool fallingFreely = !Control.Mounted && Control.State == RideArmorState.Fall &&
+            Velocity.Y > 0 && RequestedPhysicsOrigin.Y == Origin.Y;
+        Control.Step(held, pressed, !startingFall && !fallingFreely && supported, BlockedUp, BlockedLeft || BlockedRight);
         pressed = Keys.NONE;
+        // $83:82D9 requests the camera pulse and two dust particles on Land entry.
+        if (Control.LandingThisFrame || previousState == RideArmorState.Fall &&
+            Control.State == RideArmorState.Dismount && !Control.Mounted)
+            landingShake.Begin(10, 2, 1);
+        if (Control.LandingThisFrame)
+            EmitLandingDust();
+        landingShake.Advance();
         foreach (byte command in Control.SoundCommands)
             Engine.PlayNativeSound(XSharp.Engine.Content.OriginalGame.X1, command, "Ride Armor " + Control.State,
                 GetType().FullName, deduplicate: false);
@@ -188,8 +225,7 @@ public sealed class RideArmor : OriginalObjectSprite, IPlayerVehicle, IPlayerUpd
         if (Control.EjectThisFrame && Rider is { } exiting)
         {
             exiting.Origin = Origin;
-            exiting.DismountVehicle((FixedSingle.FromSubpixels(Control.Facing * Control.ExitHorizontalSpeed),
-                -FixedSingle.FromSubpixels(RideArmorControl.JumpSpeed)));
+            LaunchRider(exiting);
         }
         if (Control.Destroyed)
         {
@@ -206,6 +242,29 @@ public sealed class RideArmor : OriginalObjectSprite, IPlayerVehicle, IPlayerUpd
         if (Rider != null && Control.PunchActive)
             Punch();
     }
+    private void EmitLandingDust()
+    {
+        var layout = Engine.World.ForegroundLayout;
+        int x = Origin.X.Floor(), y = Origin.Y.Floor();
+        // $83:CDEA suppresses dust in mud. $83:CD6C allocates before drawing
+        // each independent horizontal offset, right first and then left.
+        if (layout.GetMapFrom((x, y + 34))?.CollisionData == CollisionData.MUD ||
+            layout.GetMapFrom((x, y + 16))?.CollisionData == CollisionData.MUD)
+            return;
+        for (int sign = 1; sign >= -1; sign -= 2)
+        {
+            if (Engine.FindFreeX1SmallEffectSlot(Engine.UseOriginalObjectSlots ? 31 : Consts.MAX_ENTITIES) is not int slot)
+                return;
+            int offset = 8 + (Random.NextValue() & 7);
+            RideArmorDust dust = Engine.Entities.Create<RideArmorDust>(new
+            {
+                Origin = new Vector(x + sign * offset, y + 32), NativeSlot = slot, Layer
+            });
+            dust.NativeSlot = slot;
+            dust.Spawn();
+        }
+    }
+
     private void Punch()
     {
         int index = (Control.Animation.Flags & 48) >> 4;
@@ -225,7 +284,7 @@ public sealed class RideArmor : OriginalObjectSprite, IPlayerVehicle, IPlayerUpd
     protected override void OnTouching(Entity entity)
     {
         base.OnTouching(entity);
-        if (Rider != null && entity is Enemy enemy && enemy.ContactDamage > 0)
+        if (!Engine.UpdatePlayerPhysicsBeforeActors && Rider != null && entity is Enemy enemy && enemy.ContactDamage > 0)
             enemy.Hurt(this, enemy.ContactDamage);
     }
     protected override bool OnTakeDamage(Sprite attacker, ref FixedSingle damage)
@@ -251,14 +310,78 @@ public sealed class RideArmor : OriginalObjectSprite, IPlayerVehicle, IPlayerUpd
 
     protected override Vector IntegratePhysicsVelocity(bool landed, bool blockedUp)
     {
-        return Velocity;
+        // Ground movement preserves the last stored fall speed in the slot.
+        return (FixedSingle.FromSubpixels(Control.MovementX),
+            GroundTravel && Control.DamageCooldown == 0 ? 0 : Velocity.Y);
     }
+
+    private bool GroundTravel => Control.State is RideArmorState.Land or RideArmorState.Walk
+        or RideArmorState.Dash or RideArmorState.DashPunch;
 
     protected override void DoPhysics()
     {
         if (Control.MoveThisFrame)
             base.DoPhysics();
+        else if (previousState == RideArmorState.Fall && Control.State == RideArmorState.Land &&
+            TryRoofSupport(Origin, out var support))
+            Origin = support;
     }
+    // A stationary landing can settle on a solid edge under either foot.
+    // The terrain box ends at +33 and rests one pixel above the surface.
+    private bool TryRoofSupport(Vector position, out Vector support)
+    {
+        support = position;
+        int bottom = position.Y.Floor() + 34;
+        int depth = bottom & 15;
+        if (depth > 6)
+            return false;
+        var layout = Engine.World.ForegroundLayout;
+        int x = position.X.Floor();
+        if (layout.GetMapFrom((x - 15, bottom))?.CollisionData.IsSolidBlock() != true &&
+            layout.GetMapFrom((x + 15, bottom))?.CollisionData.IsSolidBlock() != true)
+            return false;
+        support -= (0, depth);
+        return true;
+    }
+
+    protected override void OnBeforeMove(ref Vector origin)
+    {
+        base.OnBeforeMove(ref origin);
+        if (!CheckCollisionWithWorld || NoClip || Velocity.Y < 0)
+            return;
+
+        // Use the center sample for slopes and retain the incoming fraction.
+        // A grounded step can reach down four pixels. Airborne contact must
+        // already have reached the surface.
+        bool grounded = GroundTravel && Control.DamageCooldown == 0;
+        var y = Origin.Y + (grounded ? 0 : Velocity.Y);
+        int bottom = y.Floor() + 34;
+        int x = origin.X.Floor();
+        var map = Engine.World.ForegroundLayout.GetMapFrom((x, bottom));
+        if (map == null || !SnesSlopeSurface.TryGetHeight(map.CollisionData, x & 15, out int height))
+            return;
+        int correction = height - (bottom & 15);
+        if (correction >= -6 && correction <= (grounded ? 3 : 0))
+            origin = (origin.X, y + correction);
+        else if (grounded && TryRoofSupport((origin.X, y), out var support))
+            origin = support;
+    }
+
+    // $84:935D ignores slopes on the side pass. The foot can overlap a
+    // sloped corner while ascending, before the center has cleared the wall.
+    protected override CollisionFlags GetHorizontalCollisionIgnoreFlags(SpriteCollider collider)
+        => collider == worldCollider ? CollisionFlags.SLOPE : base.GetHorizontalCollisionIgnoreFlags(collider);
+
+    protected override bool TryGetSlopeMotion(SpriteCollider collider, FixedSingle dx, out Vector motion)
+    {
+        if (collider == worldCollider && Velocity.Y < 0)
+        {
+            motion = (dx, 0);
+            return true;
+        }
+        return base.TryGetSlopeMotion(collider, dx, out motion);
+    }
+
     protected override bool ClearHorizontalVelocityOnBlockedMotion => false;
     protected override Box GetHitbox()
     {
@@ -285,6 +408,21 @@ public sealed class RideArmor : OriginalObjectSprite, IPlayerVehicle, IPlayerUpd
     {
         base.OnPostThink();
         SynchronizeRider();
+        // The native vehicle receives contact damage at its destination.
+        // OnTouching runs before movement and skips the initial overlap.
+        if (Engine.UpdatePlayerPhysicsBeforeActors && Rider != null && !Invincible && !MarkedToRemove)
+        {
+            var body = Hitbox;
+            foreach (var entity in Engine.Entities)
+            {
+                if (entity is not Enemy enemy || !enemy.Alive || enemy.MarkedToRemove ||
+                    enemy.ContactDamage <= 0 || !body.IsOverlaping(enemy.Hitbox))
+                    continue;
+                enemy.Hurt(this, enemy.ContactDamage);
+                if (Control.DamageCooldown > 0 || Control.Overheating)
+                    break;
+            }
+        }
     }
     private void SynchronizeRider()
     {
@@ -371,4 +509,11 @@ internal sealed class RideArmorRider : OriginalObjectSprite
         if (Owner is not { Alive: true })
             Kill();
     }
+}
+
+/// <summary>Vehicle dust ($09/00) uses the shared 24-update smoke sequence.</summary>
+public sealed class RideArmorDust : Smoke, IX1SmallPoolEffect
+{
+    public int NativeSlot { get; set; }
+    public override bool InitializeInCurrentUpdate => true;
 }
