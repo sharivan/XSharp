@@ -1,0 +1,47 @@
+# Penguin Stage (ending)
+
+The 838-input BizHawk 2.11 BSNESv115+ Rev 1 movie starts with the same
+8192 low WRAM bytes as the last Ride Armor sample. The original capture
+is read-only. Counter $0B9C repeats at 72, 286, 290, 292, 316, 371, 382
+and 527. The diagnostic supplies this schedule and initial camera bounds.
+It does not establish independent timing or animation parity.
+
+## Reproduction
+
+Build tools/XSharp.X1MovieParity. Set MOVIES to the original movie folder
+and OUT to an empty temporary folder. Run from the repository root.
+
+```powershell
+$player = 'tools/XSharp.X1MovieParity/bin/Debug/net9.0-windows7.0/XSharp.X1MovieParity.exe'
+python tools/parity/chain_x1_movies.py --segment "$MOVIES/Penguin Stage (capsule).bk2" docs/parity/penguin-stage-capsule/native --segment "$MOVIES/Penguin Stage (post capsule).bk2" docs/parity/penguin-stage-post-capsule/native --segment "$MOVIES/Penguin Stage (ride armor).bk2" docs/parity/penguin-stage-ride-armor/native --segment "$MOVIES/Penguin Stage (ending).bk2" docs/parity/penguin-stage-ending/native --output "$OUT/join"
+& $player "$OUT/join/inputs.bk2" "$OUT/join" XSharp.LevelSandbox/Assets/Levels/X1/08.xlevel "$OUT/engine" --initial-camera-bounds --trace-actors --native-cadence
+python tools/parity/audit_x1_penguin_ending.py "$OUT/join" "$OUT/engine"
+```
+
+## Ledge jump
+
+Rev 1 dash checks the Jump edge and head clearance ($84:9958) before
+jumping to $81:95EC at $81:896E. The alternative at $81:8971 tests bit
+04 of $5E for support. Pre-walk and full walk have the same ordering at
+$81:83D5 and $81:8445. Full walk also dispatches initialization immediately.
+The check belongs to the outgoing ground state, with no extra fall timer.
+
+At local input 96 X reaches (1575331,143354) in 1/256 units. Jump on 97
+prepares (0,+1363) without moving. At 98 the native displacement is
+(+885,-1299) in screen coordinates. For a negative control, copy the movie,
+replace input 97 by input 96 (only P1 B changes), keep inputs through 105,
+then replay on the same core. The retained delayed-jump.csv shows state
+08/00 at 97 and 08/02 at 98. Jump on 98 is too late.
+
+Before the fix the first Snowball appeared at 161 instead of 141. The
+audit now protects all five Snowball spawn times, the first lifetime,
+and the first Snow Shooter spawn. Its report includes unresolved events.
+The initial three igloos are allocated in WRAM but absent from the host
+snapshot. The first Snow Shooter retires at 222 instead of 221, coinciding
+with the first RNG discrepancy at 221.
+
+Motion matches through 555. At 556 the native door retains VX 885 and
+VY -1024 while XSharp clears both. X remains position-aligned through
+726. XSharp takes two extra 116-subpixel steps and the camera returns to
+the previous room. The original stops walking at 726 and keeps the new
+camera lock. These door differences are outside the passing prefix.

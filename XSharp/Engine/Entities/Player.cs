@@ -1654,8 +1654,12 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
             return;
         if (UpdateArmorAirDash())
             return;
-        if (Physics.UseOriginalGroundSupportLossTiming && !spawning && !teleporting && !NoClip &&
-            !CrossingBossDoor && !ScriptedWalking && ForcedState == PlayerState.NONE && (Walking || Standing || Dashing) && !Landed)
+        // X1 Rev 1 $81:896E checks the Jump edge before testing contact bit
+        // $5E:04. Only the outgoing ground controller can accept this request.
+        bool lostSupport = Physics.UseOriginalGroundSupportLossTiming && !spawning && !teleporting && !NoClip &&
+            !CrossingBossDoor && !ScriptedWalking && ForcedState == PlayerState.NONE && (Walking || Standing || Dashing) && !Landed;
+        bool jumpBeforeSupportLoss = lostSupport && Physics is StrictMegaManXPhysicsProfile && PressedJump && !BlockedUp;
+        if (lostSupport && !jumpBeforeSupportLoss)
         {
             if (Dashing)
             {
@@ -1681,7 +1685,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
         // A newly accepted dash + jump therefore uses $08:BA14's prepared jump;
         // an already-held dash does not preempt the immediate walking-jump path.
         bool dashPreemptsWalkingJump = PressedDash && (Direction == Direction.LEFT ? !BlockedLeft : !BlockedRight);
-        bool walkingJumpOnEntry = Physics.LaunchWalkingJumpImmediately && WalkingOnly && Landed && !dashPreemptsWalkingJump;
+        bool walkingJumpOnEntry = Physics.LaunchWalkingJumpImmediately && WalkingOnly && (Landed || jumpBeforeSupportLoss) && !dashPreemptsWalkingJump;
         FixedSingle walkingJumpSpeed = Velocity.X;
         FixedSingle walkingJumpImpulse = GetInitialJumpSpeed();
         if (!Engine.Paused && (Physics.UseOriginalDashStopTiming || Physics.UseOriginalWalkingStopTiming || Physics.UseOriginalLandingTiming) && Standing && Landed)
@@ -1870,7 +1874,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
                     if (originalPostDash)
                         UpdateOriginalPostDash();
 
-                    if (!commandDashStarted && !originalLandingComplete && !WallJumping && !(Physics.UseOriginalWallSlideTiming && WallSliding) && !originalPostDash)
+                    if (!jumpBeforeSupportLoss && !commandDashStarted && !originalLandingComplete && !WallJumping && !(Physics.UseOriginalWallSlideTiming && WallSliding) && !originalPostDash)
                     {
                         if (!OnLadder)
                         {
@@ -2138,7 +2142,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
                         SpriteCollider spriteCollider = SpriteCollider;
 
                         bool groundContact = UsesDeferredWorldFloorContact ? Landed : worldCollider.Landed || spriteCollider.Landed;
-                        if (groundContact || (worldCollider.TouchingWaterSurface || spriteCollider.TouchingWaterSurface) && !CanWallJump)
+                        if (jumpBeforeSupportLoss || groundContact || (worldCollider.TouchingWaterSurface || spriteCollider.TouchingWaterSurface) && !CanWallJump)
                         {
                             if (Physics.PrepareGroundJumpImpulse)
                             {

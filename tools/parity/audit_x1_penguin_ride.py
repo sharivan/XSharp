@@ -18,6 +18,10 @@ def verify(reference, engine):
             'Expected a muted cadence-assisted replay')
     with (engine / 'comparison.csv').open(newline='') as stream:
         rows = list(csv.DictReader(stream))
+    verify_ride_prefix(reference, engine, rows)
+
+
+def verify_ride_prefix(reference, engine, rows):
     # A later clip can reconverge after an earlier mistake. Protect the
     # validated approach rather than only comparing the mounted section.
     for i, row in enumerate(rows[:2341]):
@@ -25,12 +29,12 @@ def verify(reference, engine):
             require(int(row[field]) == 0, f'Approach frame {i}: {field} differs')
         for field in ('camera_x', 'camera_y', 'rng', 'health'):
             require(row['original_'+field] == row['xsharp_'+field], f'Approach frame {i}: {field} differs')
-    rows = rows[2341:]
+    rows = rows[2341:2946]
     memory = (reference / 'scene.bin').read_bytes()
     actors = audit_lifetimes(memory, engine / 'actors', rows, frame_origin=2341)
     (engine / 'ride-lifetimes.json').write_text(json.dumps(actors, indent=2) + '\n')
     with (reference / 'frames.csv').open(newline='') as stream:
-        trace = list(csv.DictReader(stream))[2341:]
+        trace = list(csv.DictReader(stream))[2341:2946]
     require(len(rows) == len(trace) == 605, 'Incomplete Ride Armor trace')
     for field in ('x', 'y', 'vx', 'vy', 'camera_x', 'camera_y', 'rng', 'health'):
         first = next((i for i, r in enumerate(rows) if r['original_'+field] != r['xsharp_'+field]), None)

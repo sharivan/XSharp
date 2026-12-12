@@ -131,6 +131,40 @@ public sealed partial class LadderGapPhysicsTests : IDisposable
         }
     }
 
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void PenguinDashEdgeTestsJumpBeforeSupportLoss(bool jump)
+    {
+        // Ending input 96, translated by whole tiles. The dash has cleared the lip.
+        engine.World.ForegroundLayout.AddMap((112, 144), CollisionData.SOLID);
+        var player = engine.Entities.Create<Probe>().Target;
+        player.Prepare(PlayerPhysicsProfile.MegaManXStrict);
+        player.Dash(Direction.RIGHT, 9);
+        player.Velocity = (player.Physics.DashSpeed, 0);
+        player.Origin = (FixedSingle.FromSubpixels(1575331) - 6016, FixedSingle.FromSubpixels(143354) - 432);
+        var start = player.Origin;
+        Assert.False(player.Landed);
+        var held = Keys.RIGHT | Keys.DASH;
+        player.PushKeys(held);
+        player.PushKeys(held);
+        player.Tick(jump ? held | Keys.JUMP : held);
+        Assert.Equal(start, player.Origin);
+        if (!jump)
+        {
+            Assert.True(player.Falling);
+            player.Tick(held | Keys.JUMP);
+            Assert.True(player.Falling);
+            Assert.Equal(start + (FixedSingle.FromSubpixels(885), FixedSingle.FromSubpixels(64)), player.Origin);
+            return;
+        }
+        Assert.True(player.Jumping);
+        Assert.Equal(FixedSingle.FromSubpixels(-1363), player.Velocity.Y);
+        Assert.Equal((FixedSingle)0, player.Velocity.X);
+        player.Tick(held | Keys.JUMP);
+        Assert.Equal(start + (FixedSingle.FromSubpixels(885), FixedSingle.FromSubpixels(-1299)), player.Origin);
+    }
+
     private sealed class Sheet : SpriteSheet
     {
         public override Frame AddFrame(Box box, Box hitbox)

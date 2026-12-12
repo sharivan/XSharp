@@ -44,6 +44,7 @@ def audit(capture, comparison, *, allow_clip=False):
     original = original[first_frame:]
     exact_position, exact_velocity = [], []
     for frame, (source, row) in enumerate(zip(original, rows), start=first_frame):
+        require(None not in row and None not in row.values(), f"Invalid comparison column count at frame {frame}.")
         require(int(source["frame"]) == int(row["frame"]) == frame, "Nonconsecutive movie states.")
         for component, delta in (("x", "dx"), ("y", "dy"), ("vx", "dvx"), ("vy", "dvy")):
             expected = int(source[component])

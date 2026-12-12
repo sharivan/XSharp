@@ -163,7 +163,7 @@ internal static class Program
                     maxXError=System.Math.Max(maxXError,System.Math.Abs(player.Origin.X.RawValue-((long)expected["x"]<<8)));
                     maxYError=System.Math.Max(maxYError,System.Math.Abs(player.Origin.Y.RawValue-((long)expected["y"]<<8)));
                 }
-                csv.WriteLine(string.Join(',',frame,frame==startFrame?0:(int)movie[frame-1],expected["x"],expected["y"],expected["vx"],expected["vy"],x,y,vx,vy,x-expected["x"],y-expected["y"],vx-expected["vx"],vy-expected["vy"],xr,yr,vxr,vyr,expected["state"],expected["substate"],player.State,expected["camera_x"],expected["camera_y"],(double)engine.Camera.Left,(double)engine.Camera.Top,expected["rng"],engine.RNG.Value,expected["health"]&127,(double)player.Health,player.Alive,engine.Freezing,engine.FreezingFrameCounter,engine.FreezingFrames,engine.HealthCapacity));
+                csv.WriteLine(string.Join(',',frame,frame==startFrame?0:(int)movie[frame-1],expected["x"],expected["y"],expected["vx"],expected["vy"],x,y,vx,vy,x-expected["x"],y-expected["y"],vx-expected["vx"],vy-expected["vy"],xr,yr,vxr,vyr,expected["state"],expected["substate"],player.State,expected["camera_x"],expected["camera_y"],((double)engine.Camera.Left).ToString(CultureInfo.InvariantCulture),((double)engine.Camera.Top).ToString(CultureInfo.InvariantCulture),expected["rng"],engine.RNG.Value,expected["health"]&127,((double)player.Health).ToString(CultureInfo.InvariantCulture),player.Alive,engine.Freezing,engine.FreezingFrameCounter,engine.FreezingFrames,engine.HealthCapacity));
                 if(frame>startFrame&&(frame%30==0||frame==movie.FrameCount))
                 {
                     using var surface=engine.Device.GetRenderTarget(0);

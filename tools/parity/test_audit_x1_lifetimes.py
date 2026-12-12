@@ -12,6 +12,15 @@ from run_x1_penguin_begin_replay import (
 
 
 class LifecycleTests(unittest.TestCase):
+    def test_penguin_ending_placements_and_snow_shooter_projectile(self):
+        root = Path(__file__).resolve().parents[2] / 'docs/parity/penguin-stage-ending/native'
+        scene = gzip.decompress((root / 'scene.bin.gz').read_bytes())
+        for frame, kind, x, y in [(0, 'Igloo', 4816, 890), (141, 'Snowball', 6463, 623),
+                                  (191, 'SnowShooter', 6608, 555), (302, 'SnowShooterShot', 6750, 589)]:
+            actors = native_actors(scene[frame*8192:(frame+1)*8192])
+            self.assertIn((kind, x, y), [(k, px, py) for _, k, _, px, py in actors])
+
+
     def test_ride_armor_dust_is_not_a_buster_impact(self):
         root = Path(__file__).resolve().parents[2] / 'docs/parity/penguin-stage-ride-armor/native'
         scene = gzip.decompress((root / 'scene.bin.gz').read_bytes())

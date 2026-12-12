@@ -1,0 +1,61 @@
+"""Validate the continuous Penguin approach and report ending divergences."""
+import argparse
+import csv
+import json
+from pathlib import Path
+
+from audit_movie_motion import audit, require
+from audit_x1_lifetimes import audit_lifetimes
+from audit_x1_penguin_ride import verify_ride_prefix
+
+
+def verify(reference, engine):
+    audit(reference, engine)
+    meta = json.loads((reference / 'metadata.json').read_bytes())
+    report = json.loads((engine / 'report.json').read_bytes())
+    require([part['offset'] for part in meta['segments']] == [0, 1609, 2341, 2945]
+            and meta['frames'] == 3783, 'Expected four consecutive Penguin movies')
+    require(report['nativeCadenceAssistance'] and report['initialCameraBounds'] and report['muted'],
+            'Expected a muted cadence-assisted replay')
+    with (engine / 'comparison.csv').open(newline='') as stream:
+        rows = list(csv.DictReader(stream))
+    verify_ride_prefix(reference, engine, rows)
+    rows = rows[2945:]
+    memory = (reference / 'scene.bin').read_bytes()
+    actors = audit_lifetimes(memory, engine / 'actors', rows, frame_origin=2945)
+    (engine / 'ending-lifetimes.json').write_text(json.dumps(actors, indent=2) + '\n')
+    for field in ('x', 'y', 'vx', 'vy', 'camera_x', 'camera_y', 'rng', 'health'):
+        first = next((i for i, row in enumerate(rows) if row['original_'+field] != row['xsharp_'+field]), None)
+        print('Ending', field, first)
+    for i, row in enumerate(rows):
+        require(row['original_health'] == row['xsharp_health'], f'Ending frame {i}: HP differs')
+        require(row['original_camera_y'] == row['xsharp_camera_y'], f'Ending frame {i}: camera Y differs')
+        require(int(row['dy']) == int(row['y_residue']) == 0, f'Ending frame {i}: Y differs')
+        if i <= 726:
+            require(int(row['dx']) == int(row['x_residue']) == 0, f'Ending frame {i}: X differs')
+        if i <= 606:
+            require(row['original_camera_x'] == row['xsharp_camera_x'], f'Ending frame {i}: camera X differs')
+        if i > 555:
+            continue
+        for field in ('dvx', 'dvy', 'vx_residue', 'vy_residue'):
+            require(int(row[field]) == 0, f'Ending frame {i}: {field} differs')
+        if i <= 220:
+            require(row['original_rng'] == row['xsharp_rng'], f'Ending frame {i}: RNG differs')
+    for side in ('original', 'xsharp'):
+        snowballs = [a for a in actors[side] if a['kind'] == 'Snowball']
+        require([a['spawn'] for a in snowballs] == [141, 271, 356, 422, 446],
+                f'{side} snowball placements changed')
+        require((snowballs[0]['active'], snowballs[0]['despawn']) == (142, 216),
+                f'{side} first snowball lifetime differs')
+        require(any(a['kind'] == 'SnowShooter' and a['spawn'] == 191 for a in actors[side]),
+                f'{side} first Snow Shooter missing at 191')
+    require(rows[96]['xsharp_state'] == 'DASH' and rows[97]['xsharp_state'] == 'JUMP'
+            and rows[97]['original_state'] == '6', 'Lost the dash jump at the ledge')
+
+
+if __name__ == '__main__':
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('reference', type=Path)
+    parser.add_argument('engine', type=Path)
+    args = parser.parse_args()
+    verify(args.reference, args.engine)

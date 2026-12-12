@@ -45,6 +45,17 @@ class MotionAuditTests(unittest.TestCase):
         self.assertEqual(100,result["metrics"]["velocity"]["percentage"])
         self.assertFalse(result["metrics"]["joint"]["every_state_equal"])
 
+    def test_rejects_unquoted_decimal_comma_shifting_camera_and_health(self):
+        path = self.comparison / "comparison.csv"
+        lines = path.read_text().splitlines()
+        lines[0] += ",camera_x,health"
+        lines[1] += ",10,16"
+        lines[2] += ",10,5,16"
+        lines[3] += ",11,16"
+        path.write_text("\n".join(lines))
+        with self.assertRaisesRegex(ValueError, "column count"):
+            audit(self.source, self.comparison)
+
     def test_rejects_changed_reference_bytes(self):
         with (self.source/"frames.csv").open("a") as stream:stream.write("3,1,1,0,0\n")
         with self.assertRaisesRegex(ValueError,"hash mismatch"):audit(self.source,self.comparison)

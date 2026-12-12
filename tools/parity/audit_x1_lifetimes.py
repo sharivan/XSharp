@@ -8,13 +8,14 @@ import json
 from pathlib import Path
 
 PLACEMENTS = {0x36: 'Jamminger', 0x04: 'Flammingle',
+              0x53: 'SnowShooter', 0x54: 'Snowball', 0x57: 'Igloo',
               0x51: 'RayBit', 0x0B: 'AxeMax', 0x19: 'BombBeen',
               0x15: 'Spiky', 0x2D: 'BattonBone', 0x4D: 'ArmorCapsule'}
 PLACED_TYPES = set(PLACEMENTS.values()) | {'BattonM501'}
 POOLS = [
     ('enemy', range(0xE68, 0x1228, 64), PLACEMENTS),
     ('shot', range(0x1228, 0x1428, 64), {0: 'BusterLemon', 1: 'BusterSemiCharged', 3: 'X1FullCharge', 6: 'BusterLemon'}),
-    ('child', range(0x1428, 0x1628, 64), {0x0B: 'BombBeenBomb'}),
+    ('child', range(0x1428, 0x1628, 64), {0x0B: 'BombBeenBomb', 0x23: 'SnowShooterShot'}),
     ('item', range(0x1628, 0x1928, 48), {}),
     ('effect', range(0x1928, 0x1D08, 32), {2: 'X1SmallExplosionEffect'}),
 ]
