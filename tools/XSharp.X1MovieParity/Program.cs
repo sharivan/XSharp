@@ -10,6 +10,7 @@ using XSharp.Engine.Collision;
 using XSharp.Engine.Demos;
 using XSharp.Engine.Entities;
 using XSharp.Engine.Games;
+using XSharp.Gameplay.X1;
 using XSharp.Engine.Levels;
 using XSharp.Engine.Players;
 using XSharp.Math.Fixed;
@@ -84,6 +85,16 @@ internal static class Program
             typeof(Player).GetProperty(nameof(Player.WalkingResumeUpdatesRemaining))!.SetValue(player,(int)scene[initialOffset+0xBF7]);
             player.SetStandState(direction);
             typeof(Player).GetMethod("ResetKeys",Private)!.Invoke(player,null);
+            // X1 player +37 is the previous held mask at the movie boundary.
+            // Seed Shot alone so an ongoing charge cannot create a new press.
+            bool initialShotHeld=(scene[initialOffset+0xBDF]&0x40)!=0;
+            if(initialShotHeld)
+                typeof(Player).GetMethod("PushKeys",Private)!.Invoke(player,[Keys.SHOT]);
+            byte phase=scene[initialOffset+0xC00];
+            var initialCharge=new X1BusterChargeControl.State(scene[initialOffset+0xBFF],phase,
+                scene[initialOffset+0xC03],scene[initialOffset+0xC02],scene[initialOffset+0xC2A],phase==4);
+            if(phase!=0)
+                typeof(Player).GetMethod("RestoreX1BusterCharge",Private)!.Invoke(player,[initialCharge]);
             if(initial["state"]==42)
                 typeof(Player).GetMethod("SetState",Private,null,[typeof(PlayerState),typeof(Direction),typeof(int)],null)!
                     .Invoke(player,[PlayerState.LADDER,direction,-1]);
@@ -172,8 +183,8 @@ internal static class Program
                 positionPercent=100.0*exactPosition/comparedInputs,velocityPercent=100.0*exactVelocity/comparedInputs,motionPercent=100.0*exactMotion/comparedInputs,
                 maximumPositionErrorPixels=new{x=maxXError/65536.0,y=maxYError/65536.0},nativeCadenceAssistance=nativeCadence,heldUpdates,diagnostics=new{traceFirstDifference,traceActors},
                 automaticWholeSceneParity=false,muted=true,noRomAtRuntime=true,
-                initialCameraBounds,
-                initialization="One-time X1 strict profile/boots, facing, walking restart counter, paused-ladder or stand pose, player motion/health, camera and RNG alignment. No per-frame correction. Native actor pools, pending engine events and complete SNES state are not imported; normal checkpoint warmup remains."};
+                initialCameraBounds,initialShotHeld,initialCharge,
+                initialization="One-time X1 strict profile/boots, facing, walking restart counter, paused-ladder or stand pose, held Shot and active charge, player motion/health, camera and RNG alignment. No per-frame correction. Native actor pools, pending engine events and complete SNES state are not imported; normal checkpoint warmup remains."};
             File.WriteAllText(Path.Combine(output,"report.json"),JsonSerializer.Serialize(report,new JsonSerializerOptions{WriteIndented=true}));
             Console.WriteLine(JsonSerializer.Serialize(report));return 0;
         }

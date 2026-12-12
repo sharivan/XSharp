@@ -1,0 +1,11 @@
+{
+  "movie": "Penguin Stage (capsule).bk2",
+  "movie_sha256": "F741B429D28881A52FA2F068CD10C5C90AA07807480662B2F8DFB24D1EE22746",
+  "rom_sha1": "C65216760BA99178100A10D98457CF11496C2097",
+  "core": "BSNESv115+",
+  "frames": 1609,
+  "trace_sha256": "F68E097E2F7220CDED585888B95F65B5926CD566ED82B56EED54865B81A487D4",
+  "scene_sha256": "922A38A4A6AAB176C67EAF6AA66474CE4F3AB340331F226CF48C64724F6B7E3B",
+  "scene_bytes_per_frame": 8192,
+  "scope": "Original input playback and read-only low WRAM; no memory writes or input replacement."
+}

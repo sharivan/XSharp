@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using XSharp.Engine.Content;
 using XSharp.Engine.Games;
 using XSharp.Engine.Entities.Effects;
@@ -159,6 +160,12 @@ public sealed class X1CapsulePlayerScene : Entity, IPlayerControlSource, IPlayer
             Engine.PlayNativeSound(OriginalGame.X1, sound, "Armor capsule acquisition", GetType().FullName);
         switch (step.Boundary)
         {
+            case X1ArmorCapsuleAcquisitionControl.Boundary.BeginAcquisition:
+                // The first acquisition update retires outstanding player shots
+                // together, before the beam. Leave other shooters untouched.
+                foreach (var shot in Engine.ActivePlayerWeapons(PlayerOwner).ToArray())
+                    shot.Kill();
+                break;
             case X1ArmorCapsuleAcquisitionControl.Boundary.EndBeam: RestorePlayerPalette(); break;
             case X1ArmorCapsuleAcquisitionControl.Boundary.CreateIncomingOverlay: CreateOverlay(part, false); break;
             case X1ArmorCapsuleAcquisitionControl.Boundary.CreateOutgoingOverlay: CreateOverlay(part, true); break;
@@ -222,7 +229,10 @@ public sealed class X1CapsulePlayerScene : Entity, IPlayerControlSource, IPlayer
     }
     public void ReadPhysicalInput(Player player, Keys physical) { }
     public PlayerInputOverlay GetInputOverlay(Player player) => owned && ReferenceEquals(player, owner?.Target)
-        ? new(forcedHeld, forcedPressed, ReplaceInput: true) : default;
+        // The dialogue locks actions but X1 still samples held Shot. Releasing
+        // control must resume charging without manufacturing a fresh press.
+        ? new(Phase == ScenePhase.Waiting ? player.PhysicalKeys & Keys.SHOT : forcedHeld,
+            forcedPressed, ReplaceInput: true) : default;
     protected override void OnDeath() { Release(); crystal?.Target?.Kill(); base.OnDeath(); }
     protected override Box GetHitbox() => Box.EMPTY_BOX;
 }

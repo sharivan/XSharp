@@ -5,6 +5,7 @@ import json
 from pathlib import Path
 
 from audit_movie_motion import require
+from audit_x1_lifetimes import audit_lifetimes
 
 
 def audit_capsule(reference, engine):
@@ -21,6 +22,25 @@ def audit_capsule(reference, engine):
 
     def ram(frame, address):
         return memory[frame * 8192 + address]
+
+    # The savestate begins with Shot held and a fully charged base buster.
+    require(ram(0, 0xBDF) & 0x40 and ram(0, 0xC00) == 4 and ram(0, 0xC03) == 2,
+            'Expected a held full charge at the movie boundary')
+    def shots(frame):
+        return sorted(a['type'] for a in snapshot(frame)['actors']
+                      if a['type'] in ('BusterLemon', 'BusterSemiCharged', 'X1FullCharge')
+                      and (a['Alive'] or a['Spawning']))
+    require(not shots(1), 'Frame 1: inherited Shot was treated as a new press')
+    require(shots(85) == ['X1FullCharge'], 'Frame 85: expected a full buster release')
+
+    lifetimes = audit_lifetimes(memory, engine / 'actors', rows)
+    def projectiles(side):
+        return sorted((a['kind'], a['spawn'], a['active'], a['despawn'])
+                      for a in lifetimes[side] if a['kind'] in ('BusterLemon', 'BusterSemiCharged', 'X1FullCharge'))
+    expected = projectiles('original')
+    require(len(expected) == 5 and sum(end == 947 for _, _, _, end in expected) == 3,
+            'Expected five shots and three removals on capsule entry')
+    require(projectiles('xsharp') == expected, f"Shot lifetime mismatch: {projectiles('xsharp')} vs {expected}")
 
     # Body at $0E68, hologram at $0EA8. Confirm the trace itself before checking the replay.
     require([ram(f, 0xE6B) for f in (158, 159, 160, 161)] == [0, 0, 2, 4],

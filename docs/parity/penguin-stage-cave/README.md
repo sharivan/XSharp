@@ -186,13 +186,36 @@ from the visible bottom by two pixels per tick. Other profiles and direct
 camera positioning keep their existing bounds. The audit checks both WRAM
 fields and both camera axes without a transition exception.
 
-Among the actor types covered by the lifetime audit, four allocations,
-four activations, and one removal match on the same frame. The capsule
-starts allocated in the reference, while the replay allocates it during
-viewport initialization and activates it on update 1. At 85 the reference
-allocates a full-charge projectile and the replay allocates a semi-charged
-one. This pass did not restore charge state or the live objects from the
-save state.
+### Capsule shot lifetimes
+
+The adapter reads held Shot ($0BDF bit $40) once at startup along with the
+charge countdown ($0BFF), phase ($0C00), palette timer ($0C02), level
+($0C03) and palette index ($0C2A). Active sound is inferred from phase 4.
+The X1 dialogue masks actions but retains held Shot in input history.
+At 897 the player resumes charging without a new pellet. On the first
+acquisition update the capsule clears its player's outstanding shots.
+
+| Projectile | Allocation and first active frame | Removal |
+| --- | ---: | ---: |
+| Full | 85 | 114 |
+| Pellet | 89 | 122 |
+| Semi | 930 | 947 |
+| Pellet | 936 | 947 |
+| Pellet | 943 | 947 |
+
+All five lifetimes match. The reference capsule starts active. The host
+queues it at viewport initialization and activates it on update 1. This
+remains an extra activation in the audit. Unmapped effects and other
+initial actor state are outside this comparison.
+
+Reproduce with the same shell variables and built player as above, using
+a fresh output directory. The retained capture contains no movie inputs.
+
+```powershell
+python -c "import gzip,pathlib,shutil,sys;p=pathlib.Path('docs/parity/penguin-stage-capsule/native');d=pathlib.Path(sys.argv[1]);d.mkdir();shutil.copy(p/'metadata.json',d);shutil.copy(p/'frames.csv',d);(d/'scene.bin').write_bytes(gzip.decompress((p/'scene.bin.gz').read_bytes()))" "$OUT/capsule"
+& $player "$MOVIES/Penguin Stage (capsule).bk2" "$OUT/capsule" XSharp.LevelSandbox/Assets/Levels/X1/08.xlevel "$OUT/capsule-engine" --initial-camera-bounds --trace-actors
+python tools/parity/audit_x1_penguin_capsule.py "$OUT/capsule" "$OUT/capsule-engine"
+```
 
 ### Dash from the slope onto level ground
 

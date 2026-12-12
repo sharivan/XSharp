@@ -11,6 +11,28 @@ namespace XSharp.Tests;
 
 public sealed partial class LadderGapPhysicsTests
 {
+    [Theory]
+    [InlineData(Keys.SHOT, false)]
+    [InlineData(Keys.NONE, true)]
+    public void CapsuleDialoguePreservesShotEdgeWithoutPassingMovement(Keys held, bool expectPress)
+    {
+        var player = SolidPlayer("x1-strict");
+        var actions = (Dictionary<string, PrecacheAction>)typeof(BaseEngine)
+            .GetField("precacheActions", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(engine)!;
+        actions[typeof(X1CapsulePlayerScene).AssemblyQualifiedName!] = new(typeof(X1CapsulePlayerScene)) { Called = true };
+        var scene = engine.Entities.Create<X1CapsulePlayerScene>(new { PlayerOwner = player }).Target;
+        scene.Spawn();
+        scene.NotifySpawn();
+        scene.PostSpawn();
+        player.PushKeys(held | Keys.RIGHT);
+        Assert.False(player.PressingShot);
+        Assert.Equal(held, player.Keys);
+        scene.Release();
+        player.PushKeys(Keys.SHOT);
+        Assert.True(player.PressingShot);
+        Assert.Equal(expectPress, player.PressedShot);
+    }
+
     [Fact]
     public void GroundedCapsuleHandoffDoesNotLandAgainOnTheFirstWalkingStep()
     {
