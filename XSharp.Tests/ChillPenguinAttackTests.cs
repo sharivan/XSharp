@@ -39,6 +39,33 @@ public sealed class ChillPenguinAttackTests
         Assert.False(shot.Touches(new Target(7819)));
     }
 
+    [Theory]
+    [InlineData(23, true)]
+    [InlineData(24, false)]
+    public void FullShotUsesSharedEdgeForActorOwnedCollision(int centerDistance, bool hit)
+    {
+        // Relative to the X1 full charge at age zero (radius 9), the target
+        // has a 10 pixel radius. Fractions are discarded before the test.
+        var shot = new X1FullCharge { Damage = 3 };
+        var target = new Target(centerDistance);
+        shot.Origin = (4, 309);
+        Assert.Equal(hit, shot.CanHit(target));
+    }
+
+    [Fact]
+    public void IceBreakUsesBothAccumulatorBytesForEachFragment()
+    {
+        var rng = new Engine.RNG(26758);
+        (int X, int Y)[] expected = [(319, -364), (-244, -141), (601, -447), (-499, -400)];
+        for (int i = 0; i < expected.Length; i++)
+        {
+            var velocity = PenguinIce.FragmentVelocity(rng, i);
+            Assert.Equal(expected[i].X, velocity.X.RawValue >> (XSharp.Math.Fixed.FixedSingle.FIXED_BITS_COUNT - 8));
+            Assert.Equal(expected[i].Y, velocity.Y.RawValue >> (XSharp.Math.Fixed.FixedSingle.FIXED_BITS_COUNT - 8));
+        }
+        Assert.Equal(7568, rng.Value);
+    }
+
     private sealed class SourceFactAttribute : FactAttribute
     {
         public SourceFactAttribute()

@@ -67,10 +67,14 @@ internal class PenguinSnow : Enemy
     {
         base.OnThink();
 
+        // Initialization occupies one update at the muzzle.
+        if (frameCounter++ == 0)
+        {
+            Velocity = Vector.NULL_VECTOR;
+            return;
+        }
         Velocity = (Direction == Direction.RIGHT ? PENGUIN_SNOW_SPEED : -PENGUIN_SNOW_SPEED, 0);
-
-        frameCounter++;
-        if (frameCounter >= PENGUIN_SNOW_FRAMES)
+        if (frameCounter > PENGUIN_SNOW_FRAMES)
             Kill();
     }
 

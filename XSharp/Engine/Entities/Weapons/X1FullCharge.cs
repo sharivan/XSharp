@@ -16,6 +16,8 @@ public sealed class X1FullCharge : BusterCharged
 
     public byte GunPose { get; set; }
 
+    protected override bool UsesClosedX1Contact => true;
+
     protected override void OnSpawn()
     {
         base.OnSpawn();
@@ -87,8 +89,6 @@ public sealed class X1FullCharge : BusterCharged
         2 => new((-4, 0), (-18, -17), (18, 17)),
         _ => new((-1, 0), (-21, -17), (21, 17))
     };
-
-    public override bool CanHit(Enemy enemy) => Damage > 0 && X2BusterControl.Intersects(Hitbox, enemy.Hitbox);
 
     protected override void BeginImpact(Enemy enemy)
     {

@@ -59,39 +59,29 @@ public class PenguinIce : Enemy
         if (!PlayNativeSound(0x78, "Penguin ice projectile break"))
             Engine.PlaySound(4, "Ice"); // $81:BB90.
 
-        PenguinIceExplosionEffect fragment = Engine.Entities.Create<PenguinIceExplosionEffect>(new
-        {
-            Origin,
-            InitialVelocity = (-PENGUIN_ICE_FRAGMENT_SPEED, -PENGUIN_ICE_FRAGMENT_SPEED)
-        });
-
-        fragment.Spawn();
-
-        fragment = Engine.Entities.Create<PenguinIceExplosionEffect>(new
-        {
-            Origin,
-            InitialVelocity = (PENGUIN_ICE_FRAGMENT_SPEED, -PENGUIN_ICE_FRAGMENT_SPEED)
-        });
-
-        fragment.Spawn();
-
-        fragment = Engine.Entities.Create<PenguinIceExplosionEffect>(new
-        {
-            Origin,
-            InitialVelocity = (-PENGUIN_ICE_FRAGMENT_SPEED, -PENGUIN_ICE_FRAGMENT_SPEED * FixedSingle.HALF)
-        });
-
-        fragment.Spawn();
-
-        fragment = Engine.Entities.Create<PenguinIceExplosionEffect>(new
-        {
-            Origin,
-            InitialVelocity = (PENGUIN_ICE_FRAGMENT_SPEED, -PENGUIN_ICE_FRAGMENT_SPEED * FixedSingle.HALF)
-        });
-
-        fragment.Spawn();
-
+        SpawnFragments(Origin);
         Kill();
+    }
+
+    internal static void SpawnFragments(Vector origin)
+    {
+        for (int i = 0; i < 4; i++)
+        {
+            PenguinIceExplosionEffect fragment = Engine.Entities.Create<PenguinIceExplosionEffect>(new
+            {
+                Origin = origin + ((i & 1) == 0 ? 8 : -8, i < 2 ? 4 : -4),
+                InitialVelocity = FragmentVelocity(Engine.RNG, i)
+            });
+            fragment.Spawn();
+        }
+    }
+
+    // $81:BF99 emits subtypes 4..1, lower pair first. Native Y is positive up.
+    internal static Vector FragmentVelocity(RNG rng, int index)
+    {
+        int x = (rng.NextAccumulatorValue() & 0x1FF) + 0x80;
+        int y = rng.NextAccumulatorValue() & (index < 2 ? 0x3FF : 0x1FF);
+        return ((FixedSingle) (((index & 1) == 0 ? x : -x) / 256.0), (FixedSingle) (-y / 256.0));
     }
 
     public override FixedSingle GetGravity()
@@ -103,15 +93,30 @@ public class PenguinIce : Enemy
     {
         base.OnSpawn();
 
+        Health = 3;
         Direction = Shooter.Direction;
         Origin = Shooter.Origin + (Shooter.Direction == Shooter.DefaultDirection ? -PENGUIN_SHOT_ORIGIN_OFFSET.X : PENGUIN_SHOT_ORIGIN_OFFSET.X, PENGUIN_SHOT_ORIGIN_OFFSET.Y);
         HitResponse = HitResponse.REFLECT;
 
         Exploding = false;
         bumped = false;
+        // $81:BC33 draws once at initialization, after the spawn request.
+        Bump = (Engine.RNG.NextValue() & 15) >= 10;
+        Velocity = (0, Bump ? -PENGUIN_ICE_SPEED2_Y : 0);
         speed = Bump ? PENGUIN_ICE_SPEED2_X : PENGUIN_ICE_SPEED;
 
         SetCurrentAnimationByName("Ice");
+    }
+
+    protected override void DoPhysics()
+    {
+        if (FrameCounter > 1)
+        {
+            base.DoPhysics();
+            // $81:BBB0 checks for sculpture contact after displacement.
+            if (!Exploding && !MarkedToRemove && Shooter?.IceTouchesSculpture(this) == true)
+                Break();
+        }
     }
 
     protected override void OnLanded()
@@ -120,7 +125,7 @@ public class PenguinIce : Enemy
 
         if (!bumped)
         {
-            Velocity = (Velocity.X, -PENGUIN_ICE_SPEED2_X);
+            Velocity = (Velocity.X, (FixedSingle) (-395 / 256.0));
             bumped = true;
         }
         else

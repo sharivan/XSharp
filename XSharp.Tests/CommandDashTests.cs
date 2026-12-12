@@ -187,6 +187,30 @@ public sealed partial class LadderGapPhysicsTests
         return p;
     }
 
+    [Theory]
+    [InlineData(true, true, true)]
+    [InlineData(true, false, false)]
+    [InlineData(false, true, false)]
+    public void StrictX1OnlyReservesThePreWalkDashNearAWall(bool preparing, bool nearWall, bool reserved)
+    {
+        var p = CommandPlayer("x1", OriginalGame.X1);
+        p.ApplyConsolePhysics(PlayerPhysicsProfile.MegaManXStrict);
+        PutCommandPlayerOnFloor(p);
+        if (nearWall)
+            engine.World.ForegroundLayout.AddMap((96, 176), CollisionData.SOLID);
+        p.Origin = (122, p.Origin.Y);
+        p.Walk(Direction.RIGHT, preparing);
+        p.ConfirmFloorContact();
+        p.Tick(Keys.RIGHT | Keys.DASH);
+        Assert.Equal(reserved ? 10 : 0, (int) p.CommandDashSnapshot.WallRemaining);
+        Assert.Equal(!reserved, p.Dashing);
+        if (reserved)
+        {
+            Assert.True(p.PreWalking);
+            Assert.Equal(p.Physics.PreWalkingSpeed, p.Velocity.X);
+        }
+    }
+
     private void PutCommandPlayerOnFloor(Probe p)
     {
         for (int x = 0; x < 512; x += 16)

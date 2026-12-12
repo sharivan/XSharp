@@ -79,6 +79,70 @@ def check_reaction(memory, actors):
         previous = boss, x, y
 
 
+def check_breath(memory, actors):
+    for i in range(1039, 1235):
+        frame = 3783 + i
+        sample = memory[frame * 8192:(frame + 1) * 8192]
+        snapshot = json.loads((actors / f'{frame}.json').read_bytes())['actors']
+        boss, = [a for a in snapshot if a['type'] == 'ChillPenguin' and a['Alive']]
+        require(boss['health'] == (sample[0xE8F] & 127), f'Boss damage during breath at {i}')
+        require(boss['penguin']['state'] == ('BLOWING' if i < 1234 else 'SHOOTING_ICE'),
+                f'Breath state mismatch at {i}')
+        if 1204 <= i < 1234:
+            require(boss['penguin']['animation'] == 'Idle', f'Breath recovery at {i}')
+        for subtype, name in enumerate(('PenguinSnow', 'PenguinSculpture')):
+            native = [a for a in range(0x1428, 0x1628, 64) if sample[a] and
+                      sample[a+10] == 0x1A and sample[a+11] == subtype]
+            spawned = sum(sample[a+1] == 0 for a in native)
+            actual = [a for a in snapshot if a['type'] == name and not a['MarkedToRemove']]
+            require(sum(a['Spawning'] for a in actual) == spawned, f'{name} spawn at {i}')
+            if name == 'PenguinSnow':
+                expected = sorted((int.from_bytes(sample[a+5:a+7], 'little'),
+                                   int.from_bytes(sample[a+8:a+10], 'little'))
+                                  for a in native if sample[a+1])
+                seen = sorted((int(a['x']), int(a['y'])) for a in actual if a['Alive'])
+                require(expected == seen, f'Snow at {i}: {expected} vs {seen}')
+
+
+def check_ice(memory, actors):
+    for i in range(1235, 1345):
+        frame = 3783 + i
+        sample = memory[frame * 8192:(frame + 1) * 8192]
+        snapshot = json.loads((actors / f'{frame}.json').read_bytes())['actors']
+        boss, = [a for a in snapshot if a['type'] == 'ChillPenguin' and a['Alive']]
+        require(boss['health'] == (sample[0xE8F] & 127), f'Boss HP in ice attack at {i}')
+        action = {0: 'SHOOTING_ICE', 10: 'TAKING_DAMAGE', 2: 'HANGING'}[sample[0xE6A]]
+        require(boss['penguin']['state'] == action, f'Ice attack state at {i}')
+        native = [a for a in range(0x1428, 0x1628, 64) if sample[a] and sample[a+10] == 6]
+        actual = [a for a in snapshot if a['type'] == 'PenguinIce' and not a['MarkedToRemove']]
+        require(len(native) == len(actual), f'Ice projectile count at {i}')
+        for slot, shot in zip(native, actual):
+            require(shot['Spawning'] == (sample[slot+1] == 0), f'Ice projectile spawn at {i}')
+            if shot['Alive']:
+                require(int(shot['x']) == int.from_bytes(sample[slot+5:slot+7], 'little') and
+                        int(shot['y']) == int.from_bytes(sample[slot+8:slot+10], 'little') and
+                        shot['vx'] * 256 == int.from_bytes(sample[slot+26:slot+28], 'little', signed=True),
+                        f'Ice projectile motion at {i}')
+
+
+def check_lever(memory, actors):
+    for i in range(1345, 1482):
+        frame = 3783 + i
+        sample = memory[frame * 8192:(frame + 1) * 8192]
+        snapshot = json.loads((actors / f'{frame}.json').read_bytes())['actors']
+        boss, = [a for a in snapshot if a['type'] == 'ChillPenguin' and a['Alive']]
+        require(boss['health'] == (sample[0xE8F] & 127), f'Lever damage at {i}')
+        if i < 1481:
+            vy = int.from_bytes(sample[0xE84:0xE86], 'little', signed=True)
+            require(boss['vy'] * 256 == -vy, f'Lever vertical speed at {i}')
+        statues = sorted(int(a['x']) for a in snapshot if a['type'] == 'PenguinSculpture'
+                         and a['Alive'] and not a['MarkedToRemove'])
+        expected = sorted(int.from_bytes(sample[a+5:a+7], 'little')
+                          for a in range(0x1428, 0x1628, 64) if sample[a] and
+                          sample[a+10] == 0x1A and sample[a+11] == 1)
+        require(statues == expected, f'Sculpture motion at {i}: {statues} vs {expected}')
+
+
 def verify(reference, engine):
     meta = json.loads((reference / 'metadata.json').read_bytes())
     report = json.loads((engine / 'report.json').read_bytes())
@@ -95,7 +159,7 @@ def verify(reference, engine):
     with (engine / 'comparison.csv').open(newline='') as stream:
         rows = list(csv.DictReader(stream))
     require(len(rows) == 7037, 'Incomplete trace')
-    for i, row in enumerate(rows[:3784+1101]):
+    for i, row in enumerate(rows[:3784+1848]):
         require(int(row['frame']) == i and all(int(row[k+'_residue']) == 0 for k in ('x', 'y', 'vx', 'vy')),
                 f'Frame sequence or motion precision changed at {i}')
     for i, row in enumerate(rows[:3784]):
@@ -105,7 +169,7 @@ def verify(reference, engine):
     for field in ('x', 'y', 'vx', 'vy', 'camera_x', 'camera_y', 'rng', 'health'):
         bad = [i for i, row in enumerate(fight) if row['original_'+field] != row['xsharp_'+field]]
         print(field, bad[0] if bad else None, len(bad))
-    for i, row in enumerate(fight[:1102]):
+    for i, row in enumerate(fight[:1849]):
         fields = ('x', 'y', 'vx', 'vy', 'camera_x', 'camera_y', 'health', 'rng')
         for field in fields:
             require(row['original_'+field] == row['xsharp_'+field],
@@ -119,9 +183,21 @@ def verify(reference, engine):
     memory = (reference / 'scene.bin').read_bytes()
     check_introduction(fight, memory, engine / 'actors')
     check_reaction(memory, engine / 'actors')
+    check_breath(memory, engine / 'actors')
+    check_ice(memory, engine / 'actors')
+    check_lever(memory, engine / 'actors')
+    for i, row in enumerate(fight[1849:1976], 1849):
+        require(row['original_rng'] == row['xsharp_rng'], f'RNG at {i}')
+    for i in range(1482, 1817):
+        frame = 3783 + i
+        snapshot = json.loads((engine / 'actors' / f'{frame}.json').read_bytes())['actors']
+        boss, = [a for a in snapshot if a['type'] == 'ChillPenguin' and a['Alive']]
+        require(boss['health'] == (memory[frame * 8192 + 0xE8F] & 127), f'Boss HP after lever at {i}')
     for i, state in [(903, 'WALL_SLIDE'), (904, 'FALL'), (945, 'GOING_UP'),
-                     (946, 'WALL_SLIDE'), (947, 'WALL_SLIDE')]:
-        require(fight[i]['xsharp_state'] == state, f'Wall transition at {i}')
+                     (946, 'WALL_SLIDE'), (947, 'WALL_SLIDE'),
+                     (1102, 'PRE_WALK'), (1103, 'PRE_WALK'), (1104, 'JUMP'),
+                     (1123, 'FALL'), (1177, 'PRE_WALK'), (1178, 'JUMP')]:
+        require(fight[i]['xsharp_state'] == state, f'Player transition at {i}')
     require(fight[548]['xsharp_state'] == 'STAND', 'Player did not return to idle')
 
 

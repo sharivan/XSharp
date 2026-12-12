@@ -18,6 +18,7 @@ public class PenguinSculpture : Enemy
 
     private int frameCounter;
     private bool gravity;
+    private bool breakOnWall;
     private EntityReference<ChillPenguin> shooter;
 
     public ChillPenguin Shooter
@@ -59,51 +60,20 @@ public class PenguinSculpture : Enemy
         if (!PlayNativeSound(0x4C, "Penguin ice sculpture break"))
             Engine.PlaySound(4, "Ice Freeze"); // $81:BDAC/BDE9.
 
-        PenguinIceExplosionEffect fragment = Engine.Entities.Create<PenguinIceExplosionEffect>(new
-        {
-            Origin,
-            InitialVelocity = (-PENGUIN_ICE_FRAGMENT_SPEED, -PENGUIN_ICE_FRAGMENT_SPEED)
-        });
-
-        fragment.Spawn();
-
-        fragment = Engine.Entities.Create<PenguinIceExplosionEffect>(new
-        {
-            Origin,
-            InitialVelocity = (PENGUIN_ICE_FRAGMENT_SPEED, -PENGUIN_ICE_FRAGMENT_SPEED)
-        });
-
-        fragment.Spawn();
-
-        fragment = Engine.Entities.Create<PenguinIceExplosionEffect>(new
-        {
-            Origin,
-            InitialVelocity = (-PENGUIN_ICE_FRAGMENT_SPEED, -PENGUIN_ICE_FRAGMENT_SPEED * FixedSingle.HALF)
-        });
-
-        fragment.Spawn();
-
-        fragment = Engine.Entities.Create<PenguinIceExplosionEffect>(new
-        {
-            Origin,
-            InitialVelocity = (PENGUIN_ICE_FRAGMENT_SPEED, -PENGUIN_ICE_FRAGMENT_SPEED * FixedSingle.HALF)
-        });
-
-        fragment.Spawn();
-
+        PenguinIce.SpawnFragments(Origin);
         Kill();
     }
 
     protected override void OnBlockedLeft()
     {
         base.OnBlockedLeft();
-        Break();
+        breakOnWall = true;
     }
 
     protected override void OnBlockedRight()
     {
         base.OnBlockedRight();
-        Break();
+        breakOnWall = true;
     }
 
     protected override bool OnTakeDamage(Sprite attacker, ref FixedSingle damage)
@@ -140,6 +110,7 @@ public class PenguinSculpture : Enemy
         Exploding = false;
         frameCounter = 0;
         gravity = false;
+        breakOnWall = false;
 
         SetCurrentAnimationByName("Sculpture");
     }
@@ -147,6 +118,13 @@ public class PenguinSculpture : Enemy
     protected override void OnThink()
     {
         base.OnThink();
+
+        // $81:BDE9 breaks on the update following arrival at the wall.
+        if (breakOnWall)
+        {
+            Break();
+            return;
+        }
 
         frameCounter++;
         if (frameCounter == PENGUIN_SCULPTURE_FRAMES_TO_GRAVITY)

@@ -1590,6 +1590,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
         allowLadderMountAfterMotion = false;
         bool originalLandingComplete = false;
         base.OnThink();
+        preWalkGunPose = Physics is StrictMegaManXPhysicsProfile && PreWalking;
         AdvanceCommandDash();
         if (UpdateCapturedControl())
         {
@@ -1690,7 +1691,14 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
         // X2's global dash request runs before walking control ($08:BBB8..BBC1).
         // A newly accepted dash + jump therefore uses $08:BA14's prepared jump;
         // an already-held dash does not preempt the immediate walking-jump path.
-        bool dashPreemptsWalkingJump = PressedDash && (Direction == Direction.LEFT ? !BlockedLeft : !BlockedRight);
+        // X1 Rev 1 $81:9793 checks both walls in pre-walk ($02), even
+        // while moving away. Full walk ($04) takes the ground dash path.
+        bool reserveWallDash = Physics is StrictMegaManXPhysicsProfile && !Engine.Paused &&
+            PressedDash && !commandDashStarted && (PreWalking || Falling || WallSliding || WallJumping) &&
+            GetWallJumpDir() != Direction.NONE;
+        if (reserveWallDash)
+            commandWallDashRemaining = 10;
+        bool dashPreemptsWalkingJump = !reserveWallDash && PressedDash && (Direction == Direction.LEFT ? !BlockedLeft : !BlockedRight);
         bool walkingJumpOnEntry = Physics.LaunchWalkingJumpImmediately && WalkingOnly && (Landed || jumpBeforeSupportLoss) && !dashPreemptsWalkingJump;
         FixedSingle walkingJumpSpeed = Velocity.X;
         FixedSingle walkingJumpImpulse = GetInitialJumpSpeed();
@@ -2271,7 +2279,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
                         {
                             if (!jumping)
                             {
-                                if (PressedDash && !commandDashStarted && !Dashing)
+                                if (!reserveWallDash && PressedDash && !commandDashStarted && !Dashing)
                                 {
                                     dashReleased = false;
                                     if (Landed && (Direction == Direction.LEFT ? !BlockedLeft : !BlockedRight))
@@ -2955,6 +2963,10 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
 
     private void RefreshStandingShotAnimation()
     {
+        // X1 $81:83BA fires inside the pre-walk controller. Retain its
+        // animation clock and horizontal motion until walking or jumping.
+        if (PreWalking && Physics is StrictMegaManXPhysicsProfile)
+            return;
         // The native idle-request update retains incoming speed even when a
         // shot changes the pose. Physics consumes the existing transition latch.
         SetStandState(0, !(Standing && skipIdleTransitionMotion));
@@ -3358,8 +3370,15 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
         {
             // X1 initializes the slide even when the direction is released on
             // its first update. The transition stores both speeds without moving.
-            if (Physics is StrictMegaManXPhysicsProfile && wallSlideFrameCounter == 0)
-                PrepareOriginalWallSlideSpeeds();
+            if (Physics is StrictMegaManXPhysicsProfile)
+            {
+                if (wallSlideFrameCounter == 0)
+                    PrepareOriginalWallSlideSpeeds();
+                // The second slide pose flips the facing bit on update six
+                // ($81:8887). Carry that facing into the falling controller.
+                if (wallSlideFrameCounter >= 5 && !PressingLeft && !PressingRight)
+                    Direction = stateDirection.Oposite();
+            }
             // X2 changes to falling and returns; air control resumes on the following update.
             baseHSpeed = Physics.WalkingSpeed;
             SetState(PlayerState.FALL, 0);

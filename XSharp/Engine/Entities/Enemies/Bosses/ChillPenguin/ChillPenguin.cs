@@ -86,7 +86,7 @@ public class ChillPenguin : Boss, IFSMEntity<ChillPenguinState>
     public static readonly FixedSingle PENGUIN_SLIDE_INITIAL_SPEED = 1536 / 256.0;
     public static readonly FixedSingle PENGUIN_SLIDE_DECELARATION = 16 / 256.0;
 
-    public const int PENGUIN_SHOT_START_FRAME = 16;
+    public const int PENGUIN_SHOT_START_FRAME = 44;
     public static readonly Vector PENGUIN_SHOT_ORIGIN_OFFSET = (26, -2);
 
     public const int PENGUIN_SNOW_FRAMES = 40;
@@ -95,13 +95,16 @@ public class ChillPenguin : Boss, IFSMEntity<ChillPenguinState>
     public static readonly Box PENGUIN_BLOW_HITBOX = (Vector.NULL_VECTOR, (-13, -6), (13, 6));
     public static readonly FixedSingle PENGUIN_BLOW_DISTANCE_FROM_HITBOX = 29;
 
-    public const int PENGUIN_BLOW_FRAMES_TO_SPAWN_SCULPTURES = 56;
+    private const int BreathStartup = 44;
+    private const int BreathPhase = 60;
+    private const int BreathRecovery = 30;
+    public const int PENGUIN_BLOW_FRAMES_TO_SPAWN_SCULPTURES = BreathStartup + BreathPhase;
     public static readonly Vector PENGUIN_SCUPTURE_ORIGIN_OFFSET_1 = (48, -16);
     public static readonly Vector PENGUIN_SCUPTURE_ORIGIN_OFFSET_2 = (80, -16);
     public static readonly Box PENGUIN_SCULPTURE_HITBOX = ((0, 2), (-8, -16), (8, 16));
     public static readonly FixedSingle PENGUIN_SCULPTURE_INITIAL_DISTANCE_FROM_SNOW = 23;
-    public const int PENGUIN_SCULPTURE_FRAMES_TO_GRAVITY = 60;
-    public const int PENGUIN_BLOW_FRAMES = 116;
+    public const int PENGUIN_SCULPTURE_FRAMES_TO_GRAVITY = 56;
+    public const int PENGUIN_BLOW_FRAMES = BreathStartup + 2 * BreathPhase;
 
     public static readonly Box PENGUIN_ICE_HITBOX = (Vector.NULL_VECTOR, (-5, -5), (5, 5));
     public static readonly FixedSingle PENGUIN_ICE_SPEED = 1024 / 256.0;
@@ -305,8 +308,6 @@ public class ChillPenguin : Boss, IFSMEntity<ChillPenguinState>
     private bool hanging;
     private bool snowing;
     private int snowingFrameCounter;
-    private bool wasShootingIce;
-    private int iceCount;
 
     private EntityReference<PenguinLever> lever;
     private EntityReference<Mist> mist;
@@ -317,6 +318,10 @@ public class ChillPenguin : Boss, IFSMEntity<ChillPenguinState>
     private PenguinLever Lever => lever;
 
     private Mist Mist => mist;
+
+    internal bool IceTouchesSculpture(PenguinIce ice) =>
+        (Sculpture1 is { Alive: true, MarkedToRemove: false, Broke: false } && ice.IntersectsHitboxes(Sculpture1)) ||
+        (Sculpture2 is { Alive: true, MarkedToRemove: false, Broke: false } && ice.IntersectsHitboxes(Sculpture2));
 
     private PenguinSculpture Sculpture1 => sculpture1;
 
@@ -418,7 +423,7 @@ public class ChillPenguin : Boss, IFSMEntity<ChillPenguinState>
         {
             ChillPenguinState.INTRODUCING => PENGUIN_COLLISION_BOX,
             ChillPenguinState.SLIDING when actionTicks >= 51 && Velocity.X != 0 => PENGUIN_SLIDE_HITBOX,
-            ChillPenguinState.HANGING when actionTicks >= 32 && !hanging => PENGUIN_JUMP_HITBOX,
+            ChillPenguinState.HANGING when actionTicks >= 32 && actionTicks < PENGUIN_LEVER_CONTACT => PENGUIN_JUMP_HITBOX,
             ChillPenguinState.JUMPING => CurrentAnimationName == "Jumping" ? PENGUIN_JUMP_HITBOX : PENGUIN_HITBOX,
             ChillPenguinState.TAKING_DAMAGE => PENGUIN_TAKING_DAMAGE_HITBOX,
             _ => PENGUIN_HITBOX,
@@ -436,8 +441,6 @@ public class ChillPenguin : Boss, IFSMEntity<ChillPenguinState>
         hanging = false;
         snowing = false;
         snowingFrameCounter = 0;
-        wasShootingIce = false;
-        iceCount = 0;
         Direction = Direction.LEFT;
         MaxHealth = BOSS_HP;
 
@@ -522,8 +525,7 @@ public class ChillPenguin : Boss, IFSMEntity<ChillPenguinState>
     private void ApplyKnockback()
     {
         FaceToPlayer();
-        hanging = wasShootingIce = firstAttack = recoilLanded = false;
-        iceCount = 0;
+        hanging = firstAttack = recoilLanded = false;
         if (Landed || State == ChillPenguinState.HANGING && actionTicks < 32)
             arenaFloor = Origin.Y;
         actionTicks = -1;
@@ -548,6 +550,12 @@ public class ChillPenguin : Boss, IFSMEntity<ChillPenguinState>
                 return;
         }
         base.DoPhysics();
+        if (State == ChillPenguinState.HANGING && OwnsWeaponCollisionPass)
+        {
+            CheckOriginalWeapons();
+            if (State == ChillPenguinState.TAKING_DAMAGE)
+                actionTicks = 0;
+        }
     }
 
     private void MoveInArena(bool bounce)
@@ -594,7 +602,8 @@ public class ChillPenguin : Boss, IFSMEntity<ChillPenguinState>
     {
         base.OnDamaged(attacker, damage);
 
-        if (State is ChillPenguinState.IDLE or ChillPenguinState.JUMPING or ChillPenguinState.HANGING or ChillPenguinState.SHOOTING_ICE)
+        if (State is ChillPenguinState.IDLE or ChillPenguinState.JUMPING or ChillPenguinState.HANGING or ChillPenguinState.SHOOTING_ICE ||
+            State == ChillPenguinState.BLOWING && CurrentAnimationName == "Idle")
             ApplyKnockback();
     }
 
@@ -613,17 +622,8 @@ public class ChillPenguin : Boss, IFSMEntity<ChillPenguinState>
                 FaceToPlayer();
                 State = ChillPenguinState.SHOOTING_ICE;
             }
-            else if (wasShootingIce && iceCount < 4)
-            {
-                FaceToPlayer();
-                State = ChillPenguinState.SHOOTING_ICE;
-            }
             else
             {
-                FaceToPlayer();
-                wasShootingIce = false;
-                iceCount = 0;
-
                 ChooseAttack(lastState);
             }
         }
@@ -668,12 +668,13 @@ public class ChillPenguin : Boss, IFSMEntity<ChillPenguinState>
 
     private void OnShootingIce(EntityState state, long frameCounter)
     {
-        if (frameCounter == PENGUIN_SHOT_START_FRAME)
-        {
+        // Four 11-tick poses, then 5+6 ticks before the next windup.
+        if (frameCounter < 4 * 55 && frameCounter % 55 == PENGUIN_SHOT_START_FRAME)
             ShootIce();
-            wasShootingIce = true;
-            State = ChillPenguinState.IDLE;
-        }
+        if (frameCounter == 4 * 55 - 1)
+            SetCurrentAnimationByName("Idle", 0);
+        if (frameCounter == 4 * 55 - 1 + 120)
+            ChooseAttack(ChillPenguinState.SHOOTING_ICE);
     }
 
     private void OnStartBlowing(EntityState state, EntityState lastState)
@@ -709,7 +710,9 @@ public class ChillPenguin : Boss, IFSMEntity<ChillPenguinState>
     {
         switch (frameCounter)
         {
-            case PENGUIN_SHOT_START_FRAME:
+            // X1 $81:BA4E..BABE. Two one-second phases share a
+            // single snow emission clock. Recovery precedes the next draw.
+            case BreathStartup:
                 StartBlowingSound();
                 break;
 
@@ -730,11 +733,15 @@ public class ChillPenguin : Boss, IFSMEntity<ChillPenguinState>
 
             case PENGUIN_BLOW_FRAMES:
                 FinishBlowingSound();
-                State = ChillPenguinState.IDLE;
+                SetCurrentAnimationByName("Idle", 0);
+                break;
+
+            case PENGUIN_BLOW_FRAMES + BreathRecovery:
+                ChooseAttack(ChillPenguinState.BLOWING);
                 break;
         }
 
-        if (frameCounter >= PENGUIN_SHOT_START_FRAME && frameCounter % 8 == 0)
+        if (frameCounter >= BreathStartup && frameCounter < PENGUIN_BLOW_FRAMES && (frameCounter - BreathStartup) % 8 == 4)
             ShootSnow();
     }
 
@@ -742,12 +749,10 @@ public class ChillPenguin : Boss, IFSMEntity<ChillPenguinState>
     {
         PenguinIce ice = Engine.Entities.Create<PenguinIce>(new
         {
-            Shooter = this,
-            Bump = Engine.RNG.NextValue(2) == 1
+            Shooter = this
         });
 
         ice.Spawn();
-        iceCount++;
     }
 
     private void ShootSnow()
@@ -843,7 +848,8 @@ public class ChillPenguin : Boss, IFSMEntity<ChillPenguinState>
             hanging = false;
             SetCurrentAnimationByName("Falling", 0);
         }
-        return tick < PENGUIN_LEVER_CONTACT + PENGUIN_FRAMES_BEFORE_STOP_HANGING;
+        // Release changes the substate without applying gravity until the next update.
+        return tick <= PENGUIN_LEVER_CONTACT + PENGUIN_FRAMES_BEFORE_STOP_HANGING;
     }
 
     private void OnInFlames(EntityState state, long frameCounter)
@@ -880,6 +886,9 @@ public class ChillPenguin : Boss, IFSMEntity<ChillPenguinState>
     // X1 changes the boss controller on the update after the final HP tick.
     protected override void OnHealthFilled() => battlePending = true;
 
+    // The X1 actor pass runs after player projectiles complete movement.
+    public override bool OwnsWeaponCollisionPass => Engine?.UpdatePlayerPhysicsBeforeActors == true;
+
     protected override void OnThink()
     {
         if (snowing)
@@ -887,10 +896,10 @@ public class ChillPenguin : Boss, IFSMEntity<ChillPenguinState>
             var adictionalVelocity = (Mist.MistDirection == Direction.LEFT ? -PENGUIN_HANGING_SNOWING_SPEED_X : PENGUIN_HANGING_SNOWING_SPEED_X, 0);
             Engine.Player.AddExternalVelocity(adictionalVelocity);
 
-            if (Sculpture1.Alive && !Sculpture1.MarkedToRemove && !Sculpture1.Broke)
+            if (snowingFrameCounter > 0 && Sculpture1.Alive && !Sculpture1.MarkedToRemove && !Sculpture1.Broke)
                 Sculpture1.AddExternalVelocity(adictionalVelocity);
 
-            if (Sculpture2.Alive && !Sculpture2.MarkedToRemove && !Sculpture2.Broke)
+            if (snowingFrameCounter > 0 && Sculpture2.Alive && !Sculpture2.MarkedToRemove && !Sculpture2.Broke)
                 Sculpture2.AddExternalVelocity(adictionalVelocity);
 
             snowingFrameCounter++;
@@ -907,6 +916,10 @@ public class ChillPenguin : Boss, IFSMEntity<ChillPenguinState>
             OnStartBattle();
         }
         base.OnThink();
+        if (OwnsWeaponCollisionPass && !(State == ChillPenguinState.HANGING &&
+            actionTicks >= PENGUIN_LEVER_CONTACT + PENGUIN_FRAMES_BEFORE_STOP_HANGING) &&
+            State is not (ChillPenguinState.INTRODUCING or ChillPenguinState.DYING))
+            CheckOriginalWeapons();
 
         // X1 actor $0E68: landing lasts 6+6 updates, then the introduction
         // lasts 6+6+5+5+5. Health starts on the following actor update.

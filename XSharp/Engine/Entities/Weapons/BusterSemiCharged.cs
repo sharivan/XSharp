@@ -86,8 +86,11 @@ public class BusterSemiCharged : BusterWeapon, IFSMEntity<SemiChargedState>
 
     // X1 $81:A34A follows only the muzzle X until the launch flag.
     // $81:A377 starts moving on the following update.
+    private Box? bossContactBox;
+
     protected override void OnFrame()
     {
+        bossContactBox = null;
         // Let Entity consume a scheduled removal before another bounds check
         // can postpone it by one frame.
         if (frameToKill > 0 && LifecycleFrame >= frameToKill)
@@ -115,8 +118,15 @@ public class BusterSemiCharged : BusterWeapon, IFSMEntity<SemiChargedState>
                 }
             }
         }
+        // The boss checks the shot after FrameCounter has advanced. Preserve
+        // its current animation box without advancing to the next pose.
+        if (InitialX1GunPose.HasValue)
+            bossContactBox = Hitbox;
         base.OnFrame();
     }
+
+    protected override Box GetContactBox(Enemy enemy) =>
+        enemy is Enemies.Bosses.Boss && bossContactBox.HasValue ? bossContactBox.Value : Hitbox;
 
     protected override void DoPhysics()
     {
@@ -124,29 +134,7 @@ public class BusterSemiCharged : BusterWeapon, IFSMEntity<SemiChargedState>
             base.DoPhysics();
     }
 
-    // At X1 fight contact the projectile and the target share a single
-    // integer X coordinate. Keep the drawn hitbox and widen only the query.
-    protected override Box GetTouchingBox()
-    {
-        Box box = base.GetTouchingBox();
-        return InitialX1GunPose.HasValue
-            ? new Box(box.Origin, box.Mins - new Vector(1, 1), box.Maxs + new Vector(1, 1))
-            : box;
-    }
-
-    protected override bool CheckTouching(Entity entity)
-    {
-        if (InitialX1GunPose.HasValue && entity is Enemy { OwnsWeaponCollisionPass: false } enemy)
-        {
-            const BoxSide closed = BoxSide.BORDERS | BoxSide.INNER;
-            var shot = Hitbox.RoundOriginToFloor();
-            for (int i = 0; i < enemy.HitboxPartCount; i++)
-                if (shot.IsOverlaping(enemy.GetHitboxPart(i).RoundOriginToFloor(), closed, closed))
-                    return true;
-            return false;
-        }
-        return base.CheckTouching(entity);
-    }
+    protected override bool UsesClosedX1Contact => InitialX1GunPose.HasValue;
 
     // $86:BE21..BE34, signed X offsets mirrored for a right-facing shot.
     protected override Box GetHitbox() => !InitialX1GunPose.HasValue ? base.GetHitbox() : FrameCounter switch

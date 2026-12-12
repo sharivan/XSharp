@@ -1,4 +1,5 @@
 using XSharp.Engine.Content;
+using XSharp.Engine.Entities.Enemies;
 using XSharp.Engine.Players;
 using XSharp.Math.Fixed.Geometry;
 
@@ -9,6 +10,40 @@ namespace XSharp.Engine.Entities.Weapons;
 public abstract class BusterWeapon : Weapon, INativeWeaponAttack
 {
     public virtual BusterProfile Profile => Engine.PlayerBuster;
+
+    protected virtual bool UsesClosedX1Contact => false;
+
+    // At X1 fight contact the projectile and the target share a single
+    // integer X coordinate. Keep the drawn hitbox and widen only the query.
+    protected override Box GetTouchingBox()
+    {
+        Box box = base.GetTouchingBox();
+        return UsesClosedX1Contact
+            ? new Box(box.Origin, box.Mins - new Vector(1, 1), box.Maxs + new Vector(1, 1))
+            : box;
+    }
+
+    protected override bool CheckTouching(Entity entity)
+    {
+        if (UsesClosedX1Contact && entity is Enemy { OwnsWeaponCollisionPass: false } enemy)
+            return TouchesClosedHitbox(enemy);
+        return base.CheckTouching(entity);
+    }
+
+    protected virtual Box GetContactBox(Enemy enemy) => Hitbox;
+
+    private bool TouchesClosedHitbox(Enemy enemy)
+    {
+        var shot = GetContactBox(enemy);
+        for (int i = 0; i < enemy.HitboxPartCount; i++)
+            if (XSharp.Gameplay.X2.X2BusterControl.Intersects(shot, enemy.GetHitboxPart(i)))
+                return true;
+        return false;
+    }
+
+    public override bool CanHit(Enemy enemy) => UsesClosedX1Contact
+        ? Damage > 0 && TouchesClosedHitbox(enemy)
+        : base.CanHit(enemy);
 
     private bool UsesX1ShotSlot => Engine.UseOriginalObjectSlots &&
         (this is X1FullCharge || this is BusterSemiCharged { InitialX1GunPose: not null } ||

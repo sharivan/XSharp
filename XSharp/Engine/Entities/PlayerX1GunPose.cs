@@ -4,6 +4,8 @@ namespace XSharp.Engine.Entities;
 
 public partial class Player
 {
+    private bool preWalkGunPose;
+
     /// <summary>Bind the shared atlas's semantic poses to X1's native gun pairs.
     /// This preserves custom/base animation clocks; it does not pretend that
     /// the shared atlas timing is a complete native X1 player controller.</summary>
@@ -11,6 +13,9 @@ public partial class Player
     {
         get
         {
+            // $81:83BA samples the gun before the pre-walk to jump transition.
+            if (preWalkGunPose && NormalJumping && jumping && jumpingFrames <= 1)
+                return X1ArmBusterControl.GunPose(0x1C, 0);
             // X1 starts the three-update jump pose after the preparation tick.
             // The shared animation has already advanced on that tick.
             if (Physics is StrictMegaManXPhysicsProfile && NormalJumping && jumping && !immediateWalkingJump &&

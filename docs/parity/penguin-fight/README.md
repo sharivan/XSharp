@@ -88,19 +88,52 @@ moving. At 945 VY crosses zero during motion, from 19 to -45. State
 $06 remains active. At 946 X enters $12 with VX=-885 and VY=-64,
 then stops vertically on 947. The changes apply only to strict X1.
 
+## Pre-walk, breath and the second lever jump
+
+Rev 1 $81:9793 checks wall proximity on both sides in pre-walk ($02).
+The button edge at 1102 reserves ten ticks for a wall dash even though
+X faces away. Full walk ($04) takes the ground path. Firing at 1103
+preserves pre-walk. On 1178 the shot takes pose $38 before the jump
+transition ($81:83BA), placing it at (7719,428). This is distinct from
+a shot fired once the jump has started. The neutral slide release at
+1123 retains the facing reached after the pose flip ($81:8887).
+
+The full charge at 1047 touches on the common integer pixel 7830.
+The boss checks moved player shots. For the semi-charge that check
+uses the projectile box from the current update, before the animation
+clock advances. This keeps the earlier hit at 676 and preserves the
+separate regular-enemy collision pass during the approach.
+
+Breath ($81:BA4E..BABE) begins its active phase at 1084. Snow requests
+start at 1088 and recur every eight updates ($81:BF16). Two sculptures
+are requested at 1144 ($81:BF5C). Recovery starts at 1204 and the
+next draw occurs at 1234. The first ice request at 1279 initializes
+on 1280 ($81:BC33), moves on 1281 and breaks against the sculpture
+after movement at 1283 ($81:BBB0).
+
+Both the projectile and the sculptures call $81:BF99. The four
+fragments consume eight random draws, using the full accumulator at
+$84:9086. The seed changes from 26758 to 7568 at the first break.
+The two lower fragments use ten bits for vertical speed and the two
+upper ones use nine. The random stream determines later attack choices.
+
+The lever jump uses box $86:C443 during ascent and returns to $86:C437
+on contact at 1407. The statues first move at 1433 and break against
+the wall on 1461 and 1477. Release at 1461 sets the falling substate.
+The first gravity step follows at 1462. A full charge hits on 1481.
+
 ## Verified prefix and remaining differences
 
-The continuous replay matches X position and stored velocity for the
-3783-input approach and the first 1101 fight inputs. Fight camera,
-player HP and RNG also match through 1101. Boss decisions, HP, sampled
-poses, relative movement and active speeds are checked through 1039.
-This is not a pixel comparison or a claim of exact boss subpixel origins.
+The muted continuous replay matches X position and stored velocity for
+the 3783-input approach and the first 1848 fight inputs. Fight camera,
+player HP and RNG match through 1848. RNG remains aligned through 1975.
+The audit checks boss HP through 1816, including the lever hit at 1481.
+Boss positions can still differ by inherited slot fractions. Visual
+parity and all actor lifetimes are outside these numerical checks.
 
-At 1047 the native boss loses 3 HP while releasing breath. XSharp
-applies this hit at 1048. At 1102 X1 remains in walking state $02
-at VX=256 while XSharp begins a dash at 885. Vertical divergence
-starts at 1381. The breath controller returns to attack selection
-early (RNG divergence at 1171). Native substates change at 1084,
-1144 and 1204 and the next selection occurs at 1234. Player HP first
-differs at 1761. The original clears the player slot at 3239.
-The remainder of the fight does not yet replay successfully.
+At 1817 the native boss has 6 HP and XSharp still has 8. At 1849 the
+second right edge follows the first at 1838. X1 still has two ticks in
++$51, enters state $14 and moves by 885/256. XSharp returns to LAND.
+Vertical displacement first differs at 1868 and player HP at 1975.
+The original clears the player slot at 3239. The remainder of the
+fight is still open.
