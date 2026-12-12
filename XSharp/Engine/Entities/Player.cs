@@ -1279,6 +1279,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
         armorAirDashMotionPrepared = false;
         ReleaseCaptureCore(false);
         mountedVehicle = null; // A new life must not inherit a recycled vehicle slot.
+        pendingFrozenRecoil = null;
         CapturePhysics(Engine.PlayerPhysics);
         base.OnSpawn();
 
@@ -3424,6 +3425,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
         !HasSlopeSupportForFloorAdjustment;
 
     protected override bool ClearHorizontalVelocityOnBlockedMotion =>
+        !(Physics is StrictMegaManXPhysicsProfile && TakingDamage) &&
         !(Physics.UseOriginalWalkingStopTiming && Walking) &&
         !(Physics.UseOriginalDashStopTiming && (Dashing || PostDashing)) &&
         !(Physics.UseOriginalWallSlideTiming && !spawning && !teleporting && !CrossingBossDoor &&
@@ -3578,6 +3580,22 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
     {
         if (!landed || State != PlayerState.STAND || Origin != capsuleFloorPosition)
             capsuleFloorPosition = null;
+        if (pendingFrozenRecoil is Vector impulse)
+        {
+            pendingFrozenRecoil = null;
+            if (TakingDamage)
+            {
+                Velocity = impulse;
+                return Vector.NULL_VECTOR;
+            }
+        }
+        // $81:86ED clears downward speed on ground contact before the
+        // mover adds gravity. Integer floor correction keeps the fraction.
+        if (Physics is StrictMegaManXPhysicsProfile && TakingDamage && landed && Velocity.Y >= 0)
+        {
+            Velocity = (Velocity.X, Gravity);
+            return Velocity;
+        }
         // A forced stationary pose retains stored X speed. External motion
         // (e.g. blizzard wind) still goes through normal world collision.
         if (InputLocked && ForcedState == PlayerState.STAND && Standing && landed)
@@ -3656,6 +3674,8 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
         DoHurtAnimation(Direction);
     }
 
+    private Vector? pendingFrozenRecoil;
+
     protected override bool OnTakeDamage(Sprite attacker, ref FixedSingle damage)
     {
         if (TakingDamage || Dying || IsDamageImmune || GigaCrushInvulnerable || Shoryukening)
@@ -3671,7 +3691,14 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
             if (damage == 0)
                 return false;
         }
+        Vector incoming = Velocity;
         DoHurtAnimationCore(direction, attacker?.KnockPlayerOnHurt ?? true, hyperCue);
+        if (Physics is StrictMegaManXPhysicsProfile && ForcedState == PlayerState.STAND && InputLocked &&
+            TakingDamage && Health > damage && Engine.UpdatePlayerPhysicsBeforeActors)
+        {
+            pendingFrozenRecoil = Velocity;
+            Velocity = incoming;
+        }
 
         if (Health > 0 && Health - damage <= 0)
             Velocity = Vector.NULL_VECTOR;

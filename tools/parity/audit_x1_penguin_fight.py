@@ -158,7 +158,7 @@ def verify(reference, engine):
     with (engine / 'comparison.csv').open(newline='') as stream:
         rows = list(csv.DictReader(stream))
     require(len(rows) == 7037, 'Incomplete trace')
-    for i, row in enumerate(rows[:3784+1974]):
+    for i, row in enumerate(rows[:3784+2002]):
         require(int(row['frame']) == i and all(int(row[k+'_residue']) == 0 for k in ('x', 'y', 'vx', 'vy')),
                 f'Frame sequence or motion precision changed at {i}')
     for i, row in enumerate(rows[:3784]):
@@ -168,7 +168,7 @@ def verify(reference, engine):
     for field in ('x', 'y', 'vx', 'vy', 'camera_x', 'camera_y', 'rng', 'health'):
         bad = [i for i, row in enumerate(fight) if row['original_'+field] != row['xsharp_'+field]]
         print(field, bad[0] if bad else None, len(bad))
-    for i, row in enumerate(fight[:1975]):
+    for i, row in enumerate(fight[:2003]):
         fields = ('x', 'y', 'vx', 'vy', 'camera_x', 'camera_y', 'health', 'rng')
         for field in fields:
             require(row['original_'+field] == row['xsharp_'+field],
@@ -182,12 +182,12 @@ def verify(reference, engine):
     memory = (reference / 'scene.bin').read_bytes()
     for i, state in [(1849, 'PRE_DASH'), (1851, 'DASH'), (1853, 'POST_DASH')]:
         require(fight[i]['xsharp_state'] == state, f'Command dash after landing at {i}')
-    for i in range(1855, 1976):
+    for i in range(1855, 1977):
         frame = 3783 + i
         snapshot = json.loads((engine / 'actors' / f'{frame}.json').read_bytes())['actors']
         frozen = memory[frame * 8192 + 0xC16] == 30
-        require(frozen == (i >= 1856), f'Native freeze at {i}')
-        blocks = [a for a in snapshot if a['type'] == 'PenguinFrozenBlock'
+        require(frozen == (1856 <= i <= 1975), f'Native freeze at {i}')
+        blocks = [a for a in snapshot if a['type'] == 'PenguinFrozenBlock' and not a['MarkedToRemove']
                   and (a['Alive'] or a['Spawning'])]
         require(len(blocks) == int(frozen), f'Frozen player at {i}')
     for i in (620, 923, 1801):
@@ -211,9 +211,10 @@ def verify(reference, engine):
     check_breath(memory, engine / 'actors')
     check_ice(memory, engine / 'actors')
     check_lever(memory, engine / 'actors')
-    require(fight[1975]['original_rng'] == fight[1975]['xsharp_rng'], 'RNG on sculpture contact')
-    for key in ('x', 'y', 'vx', 'vy'):
-        require(fight[1975]['original_'+key] == fight[1975]['xsharp_'+key], f'Motion on sculpture contact: {key}')
+    for i in range(1975, 2003):
+        require(fight[i]['xsharp_state'] == 'TAKING_DAMAGE', f'Recoil state at {i}')
+    for i in range(2003, 2035):
+        require(fight[i]['original_rng'] == fight[i]['xsharp_rng'], f'RNG after contact at {i}')
     for i in range(403, 1976):
         frame = 3783 + i
         snapshot = json.loads((engine / 'actors' / f'{frame}.json').read_bytes())['actors']

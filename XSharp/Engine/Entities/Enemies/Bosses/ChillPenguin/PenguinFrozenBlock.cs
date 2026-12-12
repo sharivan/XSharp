@@ -89,6 +89,7 @@ public class PenguinFrozenBlock : Sprite
         Exploding = false;
         Hits = 0;
         remaining = FROZEN_BLOCK_DURATION - 1;
+        hitFrame = -1;
 
         SetCurrentAnimationByName("FrozenBlock");
     }
@@ -120,6 +121,7 @@ public class PenguinFrozenBlock : Sprite
     }
 
     private int remaining;
+    private long hitFrame;
 
     // $81:BECE checks only the high byte of fresh SNES inputs. The low
     // byte contains dash and the shoulder buttons. Simultaneous edges count once.
@@ -133,6 +135,12 @@ public class PenguinFrozenBlock : Sprite
     {
         base.OnThink();
         var player = Engine.Player;
+        if (hitFrame >= 0)
+        {
+            if (Engine.FrameCounter != hitFrame)
+                Explode();
+            return;
+        }
         int next = AdvanceTimer(remaining, player.Keys, player.LastKeys);
         if (remaining - next > 1)
             Hits++;
@@ -143,6 +151,10 @@ public class PenguinFrozenBlock : Sprite
 
     private void OnPlayerTakedamage(Sprite source, Sprite attacker, FixedSingle damage)
     {
-        Explode();
+        // $81:BEBA sees the freeze flag cleared by the next player update.
+        if (Engine.UpdatePlayerPhysicsBeforeActors && Engine.Player.TakingDamage)
+            hitFrame = Engine.FrameCounter;
+        else
+            Explode();
     }
 }

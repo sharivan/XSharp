@@ -135,6 +135,30 @@ public class PenguinSculpture : Enemy
         }
     }
 
+    protected override void OnContactDamage(Player player)
+    {
+        if (!Engine.UpdatePlayerPhysicsBeforeActors)
+            base.OnContactDamage(player);
+    }
+
+    protected override void DoPhysics()
+    {
+        base.DoPhysics();
+        // Moving exactly to the edge leaves the sculpture alive. Crossing
+        // it within this step breaks it immediately ($81:BDE9).
+        if (breakOnWall && RequestedPhysicsOrigin.X.Floor() != Origin.X.Floor())
+        {
+            Break();
+            return;
+        }
+        // X1 tests contact after the sculpture moves, including a shared
+        // boundary pixel. Do not wait for a second overlapping update.
+        if (Engine.UpdatePlayerPhysicsBeforeActors && ContactDamage > 0 && !MarkedToRemove && !Broke &&
+            Engine.Player is { Alive: true } player &&
+            XSharp.Gameplay.X2.X2BusterControl.Intersects(Hitbox, player.Hitbox))
+            base.OnContactDamage(player);
+    }
+
     protected override void OnBroke()
     {
         Explode();

@@ -158,11 +158,33 @@ first active position (7888.1875,264.6328125) at fight 403. No later
 position corrections are injected.
 
 The continuous replay matches X position and stored velocity for the
-3783 approach inputs and the first 1975 fight inputs. Boss position
+3783 approach inputs and the first 2002 fight inputs. Boss position
 matches in both axes including fractions from 403 through 1975.
 The audit also checks the boss HP, both sculpture impacts in the first
 blizzard, and the onset of the freeze. This is not a pixel comparison.
 
-Player HP first differs at 1975. XSharp registers the sculpture hit
-at 1978, delaying recoil and fragmentation. Speed and RNG diverge at
-1976 and position at 1977. The rest of the fight remains open.
+## Sculpture contact and recoil
+
+At 1975 the player center is X=7703 and the sculpture moves to X=7717.
+Box $86:A552 has a horizontal radius of 6, $86:C451 a radius of 8.
+This common pixel is sufficient to reduce HP from 16 to 12. Testing
+before movement and waiting for a sustained overlap loses three ticks.
+The damage request preserves the prior speeds for the rest of 1975.
+
+The X1 state table at $81:82A6 dispatches $0E to $81:865B. Its first
+update at $81:8664 clears +$6E and calls $81:9934 to initialize motion.
+The six-byte row at $86:B9DB contains FF76,0200,0040 (VX, VY, gravity).
+At 1976 the frozen block detects release and consumes eight draws for
+its debris. X first moves on 1977. The wall corrects the integer X
+coordinate without clearing VX=-138/256 or the changing fractional
+byte. At $81:86ED a grounded update zeroes downward speed before gravity.
+
+When the sculpture reaches the wall exactly at 7704 on 1460, it
+breaks on the next update. On 1982 it would move from 7705 to 7703,
+past the boundary, so the break and random draws occur immediately.
+
+The replay matches motion, camera, HP and RNG through 2002. On 2003
+XSharp leaves recoil early (native idle request at 2006). The second
+lever descent also hits the shared fall speed cap on 2000 while the
+original still accelerates to 1984/256 before landing on 2007. RNG
+first differs at 2035 and HP at 2167. The fight remains open.
