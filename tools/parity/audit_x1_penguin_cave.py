@@ -8,14 +8,15 @@ from run_x1_penguin_begin_replay import verify_contract
 
 
 def verify_ledge(rows):
+    require(len(rows) == 2839, 'Expected all cave states including the shared boundary')
+    for i, row in enumerate(rows[:335]):
+        require(row['original_rng'] == row['xsharp_rng'], f'Cave frame {i}: RNG mismatch')
     for i, row in enumerate(rows[:320]):
         for field in ('dx', 'dy', 'dvx', 'dvy', 'x_residue', 'y_residue', 'vx_residue', 'vy_residue'):
             require(int(row[field]) == 0, f'Cave frame {i}: {field} mismatch')
         for axis in ('x', 'y'):
             require(float(row['original_camera_'+axis]) == float(row['xsharp_camera_'+axis]),
                     f'Cave frame {i}: camera {axis} mismatch')
-        if i < 205:
-            require(row['original_rng'] == row['xsharp_rng'], f'Cave frame {i}: RNG mismatch')
     for i in range(271, 274):
         row = rows[i]
         require(int(row['frame']) == 991 + i, 'Incorrect cave offset')
@@ -23,6 +24,20 @@ def verify_ledge(rows):
         row = rows[i]
         require((int(row['original_state']), int(row['original_substate']), row['xsharp_state'])
                 == (native, sub, state), f'Cave frame {i}: wrong ledge transition')
+
+
+def verify_first_bat(scene, actors):
+    for local in range(157, 205):
+        frame = 991 + local
+        slot = frame * 8192 + 0xE68
+        require(scene[slot] and scene[slot+10] == 0x2D, f'Cave frame {local}: missing native bat')
+        snapshot = json.loads((actors/f'{frame}.json').read_bytes())
+        bats = [a for a in snapshot['actors'] if a['type'] == 'BattonBone'
+                and (a['Alive'] or a['Spawning']) and not a['MarkedToRemove']]
+        require(len(bats) == 1, f'Cave frame {local}: expected one Batton Bone')
+        for axis, offset in [('x', 4), ('y', 7)]:
+            expected = int.from_bytes(scene[slot+offset:slot+offset+3], 'little')
+            require(bats[0][axis] * 256 == expected, f'Cave frame {local}: bat {axis} differs')
 
 
 def audit_cave(reference, engine):
@@ -45,6 +60,12 @@ def audit_cave(reference, engine):
                 f'Opening {field} regressed')
     cave = rows[833:]
     timing = audit_lifetimes(scene, engine/'actors', cave, frame_origin=991)
+    prefix = audit_lifetimes(scene, engine/'actors', cave[:335], frame_origin=991)
+    for field, count in [('spawn', 13), ('active', 13), ('despawn', 10)]:
+        event = prefix['events'][field]
+        require(event['original'] == event['xsharp'] == event['sameFrame'] == count,
+                f'Cave {field} regressed through frame 334')
+    timing['validatedThrough334'] = prefix['events']
     timing['globalOffset'] = 991
     for side in ('original', 'xsharp'):
         inherited = [r['despawn'] for r in timing[side]
@@ -53,6 +74,17 @@ def audit_cave(reference, engine):
     (engine/'cave-lifetimes.json').write_text(json.dumps(timing, indent=2)+'\n', encoding='utf-8')
     (engine/'chain-motion.json').write_text(json.dumps(motion, indent=2)+'\n', encoding='utf-8')
     verify_ledge(cave)
+    verify_first_bat(scene, engine/'actors')
+    for side in ('original', 'xsharp'):
+        bats = [(r['x'], r['y'], r['spawn'], r['active']) for r in timing[side] if r['kind'] == 'BattonBone']
+        require(bats[:5] == [(1637, 1104, 157, 158), (1784, 1204, 244, 245),
+                             (1825, 1268, 289, 290), (1874, 1325, 311, 312),
+                             (1906, 1359, 331, 332)],
+                f'{side}: early cave Batton Bone placements diverged: {bats[:5]}')
+        first = next(r for r in timing[side] if r['kind'] == 'BattonBone')
+        require(first['despawn'] == 205, f"{side}: first Batton Bone retired at {first['despawn']}")
+        ammo = next((r for r in timing[side] if r['kind'] == 'BigAmmoRecover'), None)
+        require(ammo and (ammo['spawn'], ammo['active']) == (308, 309), f'{side}: missing ammo after second bat')
 
 
 if __name__ == '__main__':

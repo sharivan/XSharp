@@ -4,8 +4,8 @@
   "movie_sha256": "27F91A8795C9B03E99C82A8E344F821D531D86BB71BDC9865DF8D426D665C7F4",
   "rom_sha1": "C65216760BA99178100A10D98457CF11496C2097",
   "engine_build": {
-    "coreSha256": "8ED7323EA6071277364437CE0FA4B3E5E1402A37945C0B8719176D2008B28FF2",
-    "toolSha256": "1A1F5922548B78BD0BA60C74673D98578243FF863D21FCEFA3BB9B459CB3CB13"
+    "coreSha256": "27985F8396FF454CD11DB1ECC0E0F6DA4B1DE6F9CFBBF6DA8C4008CA7EBEA51B",
+    "toolSha256": "3C1F71624AD6E98F2A1AE52EFBF822949D9686B1C048FFD02D01D0C4F3CE18F1"
   },
   "input_results": 3671,
   "original_input_results": 3829,
@@ -16,8 +16,8 @@
   "method": "Exact X/Y and VX/VY equality, including all four extra engine fractional-byte residues. Native units are 1/256 pixel; VY is normalized positive upward. The aligned initial state is checked but excluded from percentages; original frame numbers are preserved. A bounded suffix does not certify the excluded prefix. Velocity coincidences after a positional divergence do not repair the trajectory.",
   "original_frames_sha256": "13B0A0C01B04EF596A8FB90372B0DEA961B20781DC2BF8170454A311D74ECD02",
   "original_metadata_sha256": "D2B8CB2D737CD0582D266292C38F2748F095EBA27F5164BE939216FA39901778",
-  "comparison_csv_sha256": "366F5E43E45746E0F51B405C90D7DA56BCE9DA88BF23AF3EE4C3E126D0A56971",
-  "comparison_report_sha256": "86F2F1AEC504D8BB28C380B38AEC2E9DAC7302C8E0A6F09D21A36B9D4540FB15",
+  "comparison_csv_sha256": "F5FA364706347A57B88BB01B28CD3CBEBA2F197C824CCEF021B14882AD2768FF",
+  "comparison_report_sha256": "0894F40FC2CEC043CFD347F54B7913847CB31F33FD82A6DEF8D427488DC62ADF",
   "metrics": {
     "position": {
       "exact_input_results": 1152,
@@ -26,8 +26,8 @@
       "every_state_equal": false
     },
     "velocity": {
-      "exact_input_results": 1994,
-      "percentage": 54.31762462544266,
+      "exact_input_results": 1857,
+      "percentage": 50.58567147916099,
       "first_difference": 1312,
       "every_state_equal": false
     },
@@ -65,7 +65,7 @@
     "xsharp_camera_x": "1613",
     "xsharp_camera_y": "1126",
     "original_rng": "2933",
-    "xsharp_rng": "58556",
+    "xsharp_rng": "2933",
     "original_health": "16",
     "xsharp_health": "16",
     "alive": "True",

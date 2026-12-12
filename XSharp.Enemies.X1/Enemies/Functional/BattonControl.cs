@@ -28,6 +28,8 @@ public abstract class BattonControl : OriginalAnimatedEnemy
     {
         get;
     }
+    public bool LimitVerticalPursuit { get; set; }
+
     private byte mode, phase, flapTimer, flapPeriod;
     private ushort timer;
     private short vx, vy;
@@ -88,7 +90,7 @@ public abstract class BattonControl : OriginalAnimatedEnemy
                 return;
             case 4:
                 PlayWingbeat();
-                if ((Origin.X - home.X).Abs >= 296 || (Subtype & 128) != 0 && (Origin.Y - home.Y).Abs >= 192)
+                if ((Origin.X - home.X).Abs >= 296 || LimitVerticalPursuit && (Origin.Y - home.Y).Abs >= 192)
                 {
                     BeginReturn(true);
                     return;

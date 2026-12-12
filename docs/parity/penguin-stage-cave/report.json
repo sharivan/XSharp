@@ -14,8 +14,8 @@
   "firstDifference": 1311,
   "exactFrames": 1153,
   "engineBuild": {
-    "coreSha256": "8ED7323EA6071277364437CE0FA4B3E5E1402A37945C0B8719176D2008B28FF2",
-    "toolSha256": "1A1F5922548B78BD0BA60C74673D98578243FF863D21FCEFA3BB9B459CB3CB13"
+    "coreSha256": "27985F8396FF454CD11DB1ECC0E0F6DA4B1DE6F9CFBBF6DA8C4008CA7EBEA51B",
+    "toolSha256": "3C1F71624AD6E98F2A1AE52EFBF822949D9686B1C048FFD02D01D0C4F3CE18F1"
   },
   "timingAssistance": {
     "enabled": false,
@@ -52,20 +52,20 @@
   "excludedAlignedFrameZero": false,
   "excludedAlignedInitialState": true,
   "exactPosition": 1152,
-  "exactVelocity": 1994,
+  "exactVelocity": 1857,
   "exactMotion": 1152,
-  "exactCamera": 1165,
-  "exactRng": 1037,
+  "exactCamera": 1162,
+  "exactRng": 1437,
   "firstPosition": 1311,
   "firstVelocity": 1312,
   "firstCamera": 1311,
-  "firstRng": 1196,
+  "firstRng": 1326,
   "positionPercent": 31.381095069463363,
-  "velocityPercent": 54.31762462544266,
+  "velocityPercent": 50.58567147916099,
   "motionPercent": 31.381095069463363,
   "maximumPositionErrorPixels": {
-    "x": 262.421875,
-    "y": 779.24609375
+    "x": 208.2890625,
+    "y": 773.9609375
   },
   "nativeCadenceAssistance": false,
   "heldUpdates": 0,
