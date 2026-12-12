@@ -19,6 +19,29 @@ public partial class CommonEnemyIntegrationTests
     }
 
     [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void IglooKeepsItsNativePlacementOffscreenUntilTheDoorClearsEnemies(bool nativeSlots)
+    {
+        PrepareArmorContent();
+        engine.UseOriginalObjectSlots = nativeSlots;
+        var actions = Get<Dictionary<string, PrecacheAction>>("precacheActions");
+        actions[typeof(Igloo).AssemblyQualifiedName!] = new PrecacheAction(typeof(Igloo)) { Called = true };
+        Igloo igloo = engine.Entities.Create<Igloo>(new { Origin = new Vector(100, 100) });
+        igloo.SpawnOnCameraColumn = true;
+        igloo.Spawn(); igloo.NotifySpawn(); igloo.PostSpawn();
+        engine.Camera.SetOrigin((2048, 128), false);
+        for (int i = 0; i <= igloo.MinimumIntervalToKillOnOffScreen + 1; i++)
+            TickPlatformSprite(igloo);
+        Assert.Equal(nativeSlots, igloo.Alive && !igloo.MarkedToRemove);
+        if (nativeSlots)
+        {
+            engine.KillAllAliveEnemiesAndWeapons();
+            Assert.True(igloo.MarkedToRemove);
+        }
+    }
+
+    [Theory]
     [InlineData(0x04, 0)]
     [InlineData(0x00, 16)]
     [InlineData(0x01, 16)]

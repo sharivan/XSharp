@@ -36,14 +36,20 @@ then replay on the same core. The retained delayed-jump.csv shows state
 Before the fix the first Snowball appeared at 161 instead of 141. The
 audit now protects all five Snowball spawn times, the first lifetime,
 and the first Snow Shooter spawn. Its report includes unresolved events.
-The initial three igloos are allocated in WRAM but absent from the host
-snapshot. The first Snow Shooter originally retired at 222 instead of 221.
+The initial three igloos now retain their native slots offscreen and clear
+at door entry (556). Rev 1 $87:E354..E38C dispatches the generator, tests
+damage and draws without an offscreen retirement call. Previously, generic
+offscreen removal freed slots $0F28, $0F68 and $0FA8. Later Snowballs inherited
+other fractions, leading to earlier terrain contacts and retirement at 497
+instead of 498. The audit now checks every Snowball's allocated XY including
+subpixels through 555, plus all five activation and retirement times.
+The first Snow Shooter originally retired at 222 instead of 221.
 Rev 1 $87:DE93 dispatches the controller, tests shots at $84:9B43 and
 on lethal damage moves the origin down 32, calls $84:A4B5 and requests
 row 1 from $84:A384. Running the collision pass after shot movement
 and using this row restores all five shooter lifetimes and RNG through
-496. The Snowball at (7226,431) retires at 497 instead of 498. RNG
-differs at 497, matches again at 498, then diverges at 608.
+607, including the Snowball retirement at 498. The next RNG difference
+is 608 during door crossing.
 
 Slot $0FE8 contains an initialized Snow Shooter at (6750,573) on 364.
 On 365 the same ID occupies the same slot, uninitialized at (7085,429).
@@ -56,3 +62,15 @@ VY -1024 while XSharp clears both. X remains position-aligned through
 726. XSharp takes two extra 116-subpixel steps and the camera returns to
 the previous room. The original stops walking at 726 and keeps the new
 camera lock. These door differences are outside the passing prefix.
+
+## Door code inspected for the next comparison
+
+Rev 1 $81:E728 saves the incoming player VX ($0BC2) in the door's $1C.
+$81:E7A3 sets VX to $0074 and the camera goal $1E60/$1E5E to the door's
+$1A + 8. $81:E7BE advances the player through the common motion helper.
+$81:E7C9 compares camera $1E4D with $1E60. Equality requests closing, calls
+$84:9FE1 (player state $1E), and updates door X to $1A + 16. Completion
+of the closing animation calls $84:A003 (idle), restores the saved VX and
+unlocks input. This supports checking camera completion instead of the
+host's fixed 120-update crossing. The original capture keeps the incoming
+VY throughout this sequence, including the first idle update at 810.

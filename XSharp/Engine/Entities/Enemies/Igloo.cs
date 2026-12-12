@@ -26,6 +26,10 @@ public class Igloo : Enemy
     }
     #endregion
 
+    // In X1 the generator keeps updating offscreen until destroyed or cleared
+    // at the door. Releasing its slot changes later enemies' spawn fractions.
+    protected override bool AutomaticallyRetireOffscreen => !UseX1CameraEventSlot;
+
     private long initializedFrame;
     public X1IglooSpawnerControl OriginalSpawner { get; } = new();
     private bool destructionPending;

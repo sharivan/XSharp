@@ -39,18 +39,35 @@ def verify(reference, engine):
             continue
         for field in ('dvx', 'dvy', 'vx_residue', 'vy_residue'):
             require(int(row[field]) == 0, f'Ending frame {i}: {field} differs')
-        if i <= 496:
+        if i <= 607:
             require(row['original_rng'] == row['xsharp_rng'], f'Ending frame {i}: RNG differs')
+    # Compare every allocated Snowball's origin, including retained subpixels.
+    for i in range(556):
+        frame = 2945 + i
+        block = memory[frame*8192:(frame+1)*8192]
+        native = []
+        for slot in range(0xE68, 0x1228, 64):
+            if block[slot] and block[slot + 10] == 0x54:
+                native.append((int.from_bytes(block[slot+4:slot+7], 'little'),
+                               int.from_bytes(block[slot+7:slot+10], 'little')))
+        snapshot = json.loads((engine / 'actors' / f'{frame}.json').read_bytes())
+        actual = [(a['x']*256, a['y']*256) for a in snapshot['actors']
+                  if a['type'] == 'Snowball' and (a['Alive'] or a['Spawning']) and not a['MarkedToRemove']]
+        require(sorted(native) == sorted(actual), f'Ending frame {i}: Snowball origins differ')
     approach = audit_lifetimes(memory, engine / 'actors', rows[:556], frame_origin=2945)
     spawns = approach['events']['spawn']
     require(spawns['original'] == spawns['xsharp'] == spawns['sameFrame'] == 32,
             'Mapped spawns before the door differ')
     for side in ('original', 'xsharp'):
+        igloos = sorted((a['x'], a['y'], a['spawn'], a['despawn']) for a in actors[side] if a['kind'] == 'Igloo')
+        require(igloos == [(4816, 890, None, 556), (5264, 682, None, 556), (5648, 602, None, 556)],
+                f'{side} igloos must retain their slots until door entry: {igloos}')
         snowballs = [a for a in actors[side] if a['kind'] == 'Snowball']
         require([a['spawn'] for a in snowballs] == [141, 271, 356, 422, 446],
                 f'{side} snowball placements changed')
-        require((snowballs[0]['active'], snowballs[0]['despawn']) == (142, 216),
-                f'{side} first snowball lifetime differs')
+        require([(a['active'], a['despawn']) for a in snowballs] ==
+                [(142, 216), (272, 360), (357, 427), (423, 498), (447, 541)],
+                f'{side} snowball lifetimes differ')
         shooters = [a for a in actors[side] if a['kind'] == 'SnowShooter' and a['spawn'] is not None and a['spawn'] <= 555]
         require([(a['spawn'], a['despawn']) for a in shooters] ==
                 [(191, 221), (230, 365), (271, 324), (365, 419), (455, 505)],
