@@ -109,6 +109,8 @@ public class SnowShooter : Enemy, IFSMEntity<SnowShooterState>
 
     private long initializedFrame;
     public X1SnowShooterControl OriginalControl { get; } = new();
+    // X1 Rev 1 $87:DE93 dispatches the body before $84:9B43 checks shots.
+    public override bool OwnsWeaponCollisionPass => SpawnOnCameraColumn && Engine.UpdatePlayerPhysicsBeforeActors;
     protected override bool AutomaticallyRetireOffscreen => false;
     private void OnOriginalThink(EntityState state,long frameCounter)
     {
@@ -118,7 +120,10 @@ public class SnowShooter : Enemy, IFSMEntity<SnowShooterState>
         SetState(OriginalControl.Phase==4?SnowShooterState.SHOOTING:SnowShooterState.IDLE);
         SetCurrentAnimationByName(State==SnowShooterState.SHOOTING?"Shooting":"Idle",State==SnowShooterState.SHOOTING?OriginalControl.Animation.Frame:0);
         Animating=false;Visible=OriginalControl.Visible;Velocity=Vector.NULL_VECTOR;
-        if(!OriginalControl.Alive)RetireForProximity();
+        if (!OriginalControl.Alive)
+            RetireForProximity();
+        else if (OwnsWeaponCollisionPass)
+            CheckOriginalWeapons();
     }
     private void Emit(X1SnowShooterEmission emission)
     {
@@ -141,6 +146,9 @@ public class SnowShooter : Enemy, IFSMEntity<SnowShooterState>
         Origin+=(0,32); //87:DEAA..DEBA centers the native explosion and drop at the body.
         base.OnBroke();
     }
+
+    // The explosion precedes the row-one item roll at $87:DEBA.
+    protected override void DropItems() => Engine.DropOriginalX1Item(Origin, 1);
 
     public override FixedSingle GetGravity()
     {

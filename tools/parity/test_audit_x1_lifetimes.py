@@ -21,6 +21,16 @@ class LifecycleTests(unittest.TestCase):
             self.assertIn((kind, x, y), [(k, px, py) for _, k, _, px, py in actors])
 
 
+    def test_ending_reuses_the_same_snow_shooter_slot_without_a_gap(self):
+        root = Path(__file__).resolve().parents[2] / 'docs/parity/penguin-stage-ending/native'
+        scene = gzip.decompress((root / 'scene.bin.gz').read_bytes())
+        trace = Lifetimes()
+        for i in range(364, 367):
+            actors = native_actors(scene[i*8192:(i+1)*8192])
+            trace.update(i, (a for a in actors if a[0] == '0FE8'), (0, 0), i == 364)
+        self.assertEqual([(a['kind'], a['x'], a['spawn'], a['active'], a['despawn']) for a in trace.records],
+                         [('SnowShooter', 6750, None, None, 365), ('SnowShooter', 7085, 365, 366, None)])
+
     def test_ride_armor_dust_is_not_a_buster_impact(self):
         root = Path(__file__).resolve().parents[2] / 'docs/parity/penguin-stage-ride-armor/native'
         scene = gzip.decompress((root / 'scene.bin.gz').read_bytes())

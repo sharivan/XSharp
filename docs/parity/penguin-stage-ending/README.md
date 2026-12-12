@@ -37,8 +37,19 @@ Before the fix the first Snowball appeared at 161 instead of 141. The
 audit now protects all five Snowball spawn times, the first lifetime,
 and the first Snow Shooter spawn. Its report includes unresolved events.
 The initial three igloos are allocated in WRAM but absent from the host
-snapshot. The first Snow Shooter retires at 222 instead of 221, coinciding
-with the first RNG discrepancy at 221.
+snapshot. The first Snow Shooter originally retired at 222 instead of 221.
+Rev 1 $87:DE93 dispatches the controller, tests shots at $84:9B43 and
+on lethal damage moves the origin down 32, calls $84:A4B5 and requests
+row 1 from $84:A384. Running the collision pass after shot movement
+and using this row restores all five shooter lifetimes and RNG through
+496. The Snowball at (7226,431) retires at 497 instead of 498. RNG
+differs at 497, matches again at 498, then diverges at 608.
+
+Slot $0FE8 contains an initialized Snow Shooter at (6750,573) on 364.
+On 365 the same ID occupies the same slot, uninitialized at (7085,429).
+It activates on 366. The audit splits the lifetimes at this replacement.
+Before the door, all 32 mapped spawns agree. The projectile allocated
+at 302 activates one tick early. This does not validate every effect.
 
 Motion matches through 555. At 556 the native door retains VX 885 and
 VY -1024 while XSharp clears both. X remains position-aligned through

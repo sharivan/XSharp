@@ -64,6 +64,13 @@ class Lifetimes:
             if key in current:
                 raise ValueError(f'Duplicate actor at frame {frame}: {key}')
             entry = self.live.get(key)
+            # A recycled native slot may hold another placement of the same
+            # type before the next snapshot (Penguin ending, $0FE8 at 365).
+            if (entry is not None and kind in PLACED_TYPES and not active
+                    and (entry.get('alreadyActive') or entry['active'] is not None)
+                    and (entry['x'], entry['y']) != (x, y)):
+                entry['despawn'] = frame
+                entry = None
             if entry is None:
                 entry = dict(slot=slot, kind=kind, x=x, y=y, spawn=None if initial else frame,
                              active=None, despawn=None, firstInside=None, lastInside=None)

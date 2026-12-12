@@ -39,16 +39,22 @@ def verify(reference, engine):
             continue
         for field in ('dvx', 'dvy', 'vx_residue', 'vy_residue'):
             require(int(row[field]) == 0, f'Ending frame {i}: {field} differs')
-        if i <= 220:
+        if i <= 496:
             require(row['original_rng'] == row['xsharp_rng'], f'Ending frame {i}: RNG differs')
+    approach = audit_lifetimes(memory, engine / 'actors', rows[:556], frame_origin=2945)
+    spawns = approach['events']['spawn']
+    require(spawns['original'] == spawns['xsharp'] == spawns['sameFrame'] == 32,
+            'Mapped spawns before the door differ')
     for side in ('original', 'xsharp'):
         snowballs = [a for a in actors[side] if a['kind'] == 'Snowball']
         require([a['spawn'] for a in snowballs] == [141, 271, 356, 422, 446],
                 f'{side} snowball placements changed')
         require((snowballs[0]['active'], snowballs[0]['despawn']) == (142, 216),
                 f'{side} first snowball lifetime differs')
-        require(any(a['kind'] == 'SnowShooter' and a['spawn'] == 191 for a in actors[side]),
-                f'{side} first Snow Shooter missing at 191')
+        shooters = [a for a in actors[side] if a['kind'] == 'SnowShooter' and a['spawn'] is not None and a['spawn'] <= 555]
+        require([(a['spawn'], a['despawn']) for a in shooters] ==
+                [(191, 221), (230, 365), (271, 324), (365, 419), (455, 505)],
+                f'{side} Snow Shooter lifetimes changed')
     require(rows[96]['xsharp_state'] == 'DASH' and rows[97]['xsharp_state'] == 'JUMP'
             and rows[97]['original_state'] == '6', 'Lost the dash jump at the ledge')
 
