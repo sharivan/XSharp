@@ -31,6 +31,10 @@ public sealed class ChillPenguinAttackTests
     [InlineData("Idle", 116, 0)]
     [InlineData("ShootingIce", 55, 0)]
     [InlineData("Blowing", 52, 44)]
+    [InlineData("Introducing", 75, 27)]
+    [InlineData("Sliding", 22, 6)]
+    [InlineData("Jumping", 12, 5)]
+    [InlineData("Hanging", 56, 24)]
     [InlineData("PreSliding", 50, -1)]
     [InlineData("PreJumping", 31, -1)]
     [InlineData("TakingDamage", 32, 16)]
@@ -66,14 +70,14 @@ public sealed class ChillPenguinAttackTests
         int table = rom.Number(0xAFA000 + 3 * 0x67, 3);
         using var sheet = new BodySheet();
         ChillPenguin.ConfigureBodyAnimations(sheet);
-        void Check(string name, int script, int poses, int start = 0)
+        void Check(string name, int script, int poses, int start = 0, int firstPose = 0)
         {
             int address = table + rom.Number(table + 2 * script, 2);
             var sequence = sheet.GetFrameSequence(name);
             int tick = start;
             for (int i = 0; i < poses; i++)
             {
-                int duration = rom.Number(address + 3 * i, 1);
+                int duration = rom.Number(address + 3 * (i + firstPose), 1);
                 var frame = sequence[tick];
                 if (tick > 0)
                     Assert.NotSame(sequence[tick - 1], frame);
@@ -86,6 +90,10 @@ public sealed class ChillPenguinAttackTests
         Check("Idle", 0, 12);
         Check("ShootingIce", 1, 6);
         Check("PreSliding", 2, 5);
+        Check("Sliding", 2, 2, firstPose: 5);
+        Check("Jumping", 5, 2, firstPose: 4);
+        Check("Hanging", 9, 4);
+        Check("Introducing", 16, 6);
         Check("TakingDamage", 4, 2);
         Check("PreJumping", 5, 4);
         Check("Landing", 8, 2);

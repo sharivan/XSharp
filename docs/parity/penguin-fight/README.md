@@ -358,3 +358,33 @@ The sheet still shares a single crop for recoil images 0B/0C and does not
 resolve every transitional image of slide and jump separately. This is
 timing coverage, not pixel equivalence. A native ordinary jump capture and
 an uninterrupted four-shot volley remain useful for end-to-end checks.
+
+## Controller and animation regression
+
+The fight audit checks the live boss at fight inputs 403 through 2171
+(1,769 samples). In slot $0E68 the 24-bit X/Y positions use offsets
+$04/$07. Signed velocity words $1A/$1C use positive Y upward. HP comes
+from $27 masked with $7F. The audit also checks the action byte $02 and
+facing bit $40 of $11 throughout combat (547 through 2171). It compares
+the animation name and current sequence tick to the image index in
+$17 & $7F. The separate source tests read the durations from assembly
+$67, including both sides of the split jump and slide sequences.
+
+* The intro loads idle on the last health tick (540). After the hold,
+  dispatch selects ice at 547. Its first image timer starts at 548.
+* An action draw preserves facing until the new handler runs. This
+  matters after the slide at 866, 1039 and 1664.
+* The landing and recoil handlers retain velocity words even during
+  stationary phases. Grounded recoil integrates only the horizontal
+  component. A hit selects the reaction before loading its first image
+  on the next actor update.
+* An earlier run passed position and HP checks despite 14 wrong actions,
+  three early turns and 481 mismatched image slots. The extended checks
+  now cover those independently. They end before the defeat controller
+  takes over at 2172. The existing defeat checks continue through exit.
+
+The 5,610-input XSharp recording is a separate diagnostic. In a muted
+replay of its saved state, the ordinary jump selected at input 2044 holds
+the preparation through 2074, takes off at 2075 and lands at 2142.
+The recording uses different inputs and object scheduling from the
+native movie. These timestamps are not independent native evidence.

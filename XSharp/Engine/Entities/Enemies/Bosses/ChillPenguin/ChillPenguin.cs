@@ -210,12 +210,12 @@ public class ChillPenguin : Boss, IFSMEntity<ChillPenguinState>
         sequence = spriteSheet.AddFrameSquence("Introducing");
         sequence.OriginOffset = -PENGUIN_COLLISION_BOX.Origin - PENGUIN_COLLISION_BOX.Mins;
         sequence.Hitbox = PENGUIN_COLLISION_BOX;
-        sequence.AddFrame(6, 2, 6, 177, 38, 36, 6);
+        sequence.AddFrame(6, 2, 6, 77, 38, 36, 6);
         sequence.AddFrame(7, 0, 136, 172, 39, 35, 6);
         sequence.AddFrame(6, -2, 96, 175, 38, 32, 5);
         sequence.AddFrame(3, 3, 48, 76, 42, 37, 5);
         sequence.AddFrame(3, 3, 94, 76, 43, 37, 5);
-        sequence.AddFrame(7, 2, 141, 77, 39, 36, 1, true);
+        sequence.AddFrame(7, 2, 141, 77, 39, 36, 48, true);
 
         sequence = spriteSheet.AddFrameSquence("IntroducingEnd");
         sequence.OriginOffset = -PENGUIN_COLLISION_BOX.Origin - PENGUIN_COLLISION_BOX.Mins;
@@ -260,7 +260,8 @@ public class ChillPenguin : Boss, IFSMEntity<ChillPenguinState>
         sequence = spriteSheet.AddFrameSquence("Sliding");
         sequence.OriginOffset = -PENGUIN_SLIDE_HITBOX.Origin - PENGUIN_SLIDE_HITBOX.Mins;
         sequence.Hitbox = PENGUIN_SLIDE_HITBOX;
-        sequence.AddFrame(0, 9, 221, 133, 40, 31, 1, true);
+        sequence.AddFrame(0, 9, 221, 133, 40, 31, 6);
+        sequence.AddFrame(0, 9, 221, 133, 40, 31, 16, true);
 
         sequence = spriteSheet.AddFrameSquence("Blowing");
         sequence.OriginOffset = -PENGUIN_HITBOX.Origin - PENGUIN_HITBOX.Mins;
@@ -283,7 +284,8 @@ public class ChillPenguin : Boss, IFSMEntity<ChillPenguinState>
         sequence = spriteSheet.AddFrameSquence("Jumping");
         sequence.OriginOffset = -PENGUIN_JUMP_HITBOX.Origin - PENGUIN_JUMP_HITBOX.Mins;
         sequence.Hitbox = PENGUIN_JUMP_HITBOX;
-        sequence.AddFrame(10, 4, 47, 127, 37, 38, 1, true);
+        sequence.AddFrame(10, 4, 47, 127, 37, 38, 5);
+        sequence.AddFrame(10, 4, 47, 127, 37, 38, 7, true);
 
         sequence = spriteSheet.AddFrameSquence("Falling");
         sequence.OriginOffset = -PENGUIN_HITBOX.Origin - PENGUIN_HITBOX.Mins;
@@ -302,7 +304,7 @@ public class ChillPenguin : Boss, IFSMEntity<ChillPenguinState>
         sequence.AddFrame(5, 19, 12, 4, 36, 60, 8);
         sequence.AddFrame(5, 19, 54, 4, 34, 58, 8);
         sequence.AddFrame(5, 19, 95, 4, 32, 60, 8);
-        sequence.AddFrame(6, 20, 131, 4, 32, 60, 1, true);
+        sequence.AddFrame(6, 20, 131, 4, 32, 60, 32, true);
 
         sequence = spriteSheet.AddFrameSquence("TakingDamage");
         sequence.OriginOffset = -PENGUIN_TAKING_DAMAGE_HITBOX.Origin - PENGUIN_TAKING_DAMAGE_HITBOX.Mins;
@@ -324,7 +326,6 @@ public class ChillPenguin : Boss, IFSMEntity<ChillPenguinState>
     #endregion
 
     private ChillPenguinState lastState;
-    private bool firstAttack;
     private bool hanging;
     private bool snowing;
     private int snowingFrameCounter;
@@ -394,7 +395,7 @@ public class ChillPenguin : Boss, IFSMEntity<ChillPenguinState>
         RegisterState(ChillPenguinState.SLIDING, OnStartSliding, null, OnEndSliding, "PreSliding");
         RegisterState(ChillPenguinState.JUMPING, OnStartJumping, OnJumping, null, "PreJumping");
         RegisterState(ChillPenguinState.HANGING, OnStartHanging, null, null, "Idle");
-        RegisterState(ChillPenguinState.TAKING_DAMAGE, null, null, null, "TakingDamage");
+        RegisterState(ChillPenguinState.TAKING_DAMAGE, -1);
         RegisterState(ChillPenguinState.IN_FLAMES, OnInFlames, "InFlames");
         RegisterState(ChillPenguinState.DYING, OnStartDying, "Dying");
 
@@ -462,7 +463,6 @@ public class ChillPenguin : Boss, IFSMEntity<ChillPenguinState>
         PaletteName = "ChillPenguinPalette";
         introLandingTicks = -1;
         battlePending = false;
-        firstAttack = true;
         hanging = false;
         snowing = false;
         snowingFrameCounter = 0;
@@ -511,7 +511,7 @@ public class ChillPenguin : Boss, IFSMEntity<ChillPenguinState>
                     introLandingTicks = 0;
                     SetCurrentAnimationByName("LandingIntroducing", 0);
                 }
-                break;
+                return;
 
             case ChillPenguinState.HANGING:
                 // The floor resolver replaces the integer word only.
@@ -571,11 +571,10 @@ public class ChillPenguin : Boss, IFSMEntity<ChillPenguinState>
     private void ApplyKnockback()
     {
         FaceToPlayer();
-        hanging = firstAttack = recoilLanded = false;
+        hanging = recoilLanded = false;
         if (Landed || State == ChillPenguinState.HANGING && actionTicks < 32)
             arenaFloor = Origin.Y;
         actionTicks = -1;
-        Velocity = Vector.NULL_VECTOR;
         State = ChillPenguinState.TAKING_DAMAGE;
     }
 
@@ -585,6 +584,13 @@ public class ChillPenguin : Boss, IFSMEntity<ChillPenguinState>
     {
         switch (State)
         {
+            // The native controller keeps the last velocity in the slot.
+            // Only movement phases integrate it into the position.
+            case ChillPenguinState.INTRODUCING when introLandingTicks >= 0:
+            case ChillPenguinState.IDLE:
+            case ChillPenguinState.SHOOTING_ICE:
+            case ChillPenguinState.BLOWING:
+                return;
             case ChillPenguinState.TAKING_DAMAGE:
                 StepRecoil(++actionTicks);
                 return;
@@ -619,9 +625,9 @@ public class ChillPenguin : Boss, IFSMEntity<ChillPenguinState>
         }
     }
 
-    private void MoveInArena(bool bounce)
+    private void MoveInArena(bool bounce, bool horizontalOnly = false)
     {
-        Vector next = Origin + Velocity;
+        Vector next = Origin + (horizontalOnly ? Velocity.XVector : Velocity);
         int x = next.X.Floor();
         int left = Engine.Camera.Left.Floor() + 30;
         int right = Engine.Camera.Right.Floor() - 31;
@@ -636,6 +642,7 @@ public class ChillPenguin : Boss, IFSMEntity<ChillPenguinState>
         if (tick == 0) return;
         if (tick == 1)
         {
+            SetCurrentAnimationByName("TakingDamage", 0);
             Velocity = (Direction == Direction.LEFT ? PENGUIN_KNOCKBACK_SPEED_X : -PENGUIN_KNOCKBACK_SPEED_X,
                 -PENGUIN_KNOCKBACK_SPEED_Y);
             return;
@@ -643,7 +650,7 @@ public class ChillPenguin : Boss, IFSMEntity<ChillPenguinState>
 
         if (recoilLanded)
         {
-            MoveInArena(false);
+            MoveInArena(false, horizontalOnly: true);
             if (tick >= 22)
                 ChooseAttack(ChillPenguinState.TAKING_DAMAGE);
             return;
@@ -654,7 +661,7 @@ public class ChillPenguin : Boss, IFSMEntity<ChillPenguinState>
         if (Velocity.Y > 0 && Origin.Y >= arenaFloor)
         {
             PlaceWithoutCollision((Origin.X, Origin.Y + (arenaFloor.Floor() - Origin.Y.Floor())));
-            Velocity = (Velocity.X / 2, 0);
+            Velocity = (Velocity.X / 2, Velocity.Y);
             recoilLanded = true;
         }
     }
@@ -675,25 +682,15 @@ public class ChillPenguin : Boss, IFSMEntity<ChillPenguinState>
 
     private void OnIdle(EntityState state, long frameCounter)
     {
-        if (frameCounter == 14)
-        {
-            if (firstAttack)
-            {
-                firstAttack = false;
-                FaceToPlayer();
-                State = ChillPenguinState.SHOOTING_ICE;
-            }
-            else
-            {
-                ChooseAttack(lastState);
-            }
-        }
+        // Select the opening volley at dispatch, before its first update.
+        if (frameCounter == 0 && lastState == ChillPenguinState.INTRODUCING)
+            State = ChillPenguinState.SHOOTING_ICE;
+        else if (frameCounter == 14)
+            ChooseAttack(lastState);
     }
 
     private void ChooseAttack(ChillPenguinState previous)
     {
-        Velocity = Vector.NULL_VECTOR;
-        FaceToPlayer();
         if (DONT_ATTACK)
         {
             State = ChillPenguinState.IDLE;
@@ -729,6 +726,9 @@ public class ChillPenguin : Boss, IFSMEntity<ChillPenguinState>
 
     private void OnShootingIce(EntityState state, long frameCounter)
     {
+        if (frameCounter == 0)
+            FaceToPlayer();
+
         // $81:B761 enters recovery at the fourth marker, before the loop.
         const int lastMarker = 3 * 55 + PENGUIN_SHOT_START_FRAME + 5;
         if (frameCounter <= lastMarker && frameCounter % 55 >= PENGUIN_SHOT_START_FRAME + 5)
@@ -776,6 +776,9 @@ public class ChillPenguin : Boss, IFSMEntity<ChillPenguinState>
 
     private void OnBlowing(EntityState state, long frameCounter)
     {
+        if (frameCounter == 0)
+            FaceToPlayer();
+
         if (RejectBreath(frameCounter, Sculpture1.Alive, Sculpture2.Alive))
         {
             State = ChillPenguinState.SHOOTING_ICE;
@@ -854,6 +857,7 @@ public class ChillPenguin : Boss, IFSMEntity<ChillPenguinState>
     {
         if (tick == 1)
         {
+            FaceToPlayer();
             SetCurrentAnimationByName("PreSliding", 0);
             Velocity = (Direction == Direction.LEFT ? -PENGUIN_SLIDE_INITIAL_SPEED : PENGUIN_SLIDE_INITIAL_SPEED, 0);
         }
@@ -889,6 +893,7 @@ public class ChillPenguin : Boss, IFSMEntity<ChillPenguinState>
 
     private void OnStartJumping(EntityState state, EntityState lastState)
     {
+        Velocity = Vector.NULL_VECTOR;
         jumpRecovery = -1;
     }
 
@@ -896,7 +901,10 @@ public class ChillPenguin : Boss, IFSMEntity<ChillPenguinState>
     {
         // $81:B958 captures integer displacement before the windup.
         if (frameCounter == 0)
+        {
+            FaceToPlayer();
             jumpSpeedX = JumpVelocityX(Engine.Player.Origin.X, Origin.X);
+        }
         if (jumpRecovery >= 0)
         {
             if (++jumpRecovery == 30)
@@ -913,13 +921,13 @@ public class ChillPenguin : Boss, IFSMEntity<ChillPenguinState>
     {
         leverLandingTicks = -1;
         actionTicks = 0;
-        FaceToScreenCenter();
     }
 
     private bool StepLeverJump(int tick)
     {
         if (tick == 1)
         {
+            FaceToScreenCenter();
             int target = Engine.Camera.Center.X.Floor() + (Direction == Direction.LEFT ? 10 : -10);
             Velocity = (((FixedSingle) target - Origin.X.Floor()) / PENGUIN_FRAMES_TO_HANG, -PENGUIN_HANGING_JUMP_SPEED_Y);
         }
@@ -986,7 +994,11 @@ public class ChillPenguin : Boss, IFSMEntity<ChillPenguinState>
     private bool battlePending;
 
     // X1 changes the boss controller on the update after the final HP tick.
-    protected override void OnHealthFilled() => battlePending = true;
+    protected override void OnHealthFilled()
+    {
+        SetCurrentAnimationByName("Idle", 0);
+        battlePending = true;
+    }
 
     // The X1 actor pass runs after player projectiles complete movement.
     public override bool OwnsWeaponCollisionPass => Engine?.UpdatePlayerPhysicsBeforeActors == true;
@@ -1033,6 +1045,20 @@ public class ChillPenguin : Boss, IFSMEntity<ChillPenguinState>
         }
     }
 
+    protected override void OnPostRender()
+    {
+        // State dispatch selects a script. Its first tick loads the initial
+        // image without decrementing the image timer on that same tick.
+        base.OnPostRender();
+        if (State is ChillPenguinState.SHOOTING_ICE or ChillPenguinState.BLOWING &&
+            CurrentState.FrameCounter <= 1)
+            CurrentAnimation.CurrentFrame = 0;
+        if (State == ChillPenguinState.INTRODUCING && introLandingTicks == 12)
+            SetCurrentAnimationByName("Introducing", 0);
+        if (State == ChillPenguinState.BLOWING && CurrentState.FrameCounter == PENGUIN_BLOW_FRAMES + 1)
+            CurrentAnimation.CurrentFrame = 0;
+    }
+
     protected override void OnAnimationEnd(Animation animation)
     {
         base.OnAnimationEnd(animation);
@@ -1053,10 +1079,6 @@ public class ChillPenguin : Boss, IFSMEntity<ChillPenguinState>
                 }
 
                 SetCurrentAnimationByName("Jumping", 0);
-                break;
-
-            case "LandingIntroducing":
-                SetCurrentAnimationByName("Introducing", 0);
                 break;
 
             case "Landing":

@@ -310,7 +310,7 @@ internal static class Program
             health=(double)s.Health,parent=s.Parent?.Index,
             direction=s.Direction.ToString(),actorFrame=s.FrameCounter,
             penguin=s is XSharp.Engine.Entities.Enemies.Bosses.ChillPenguin.ChillPenguin boss
-                ? new { state=boss.State.ToString(), animation=boss.CurrentAnimationName,
+                ? new { state=boss.State.ToString(), animation=boss.CurrentAnimationName, animationFrame=boss.CurrentAnimation?.CurrentFrame,
                     flash=engine.FadingControl.FadingLevel.X,
                     mapFade=engine.World.ForegroundLayout.FadingControl.FadingLevel.X } : null,
             shakeY=s is ICameraShakeSource shake ? (double)shake.CameraShakeOffset.Y : 0,

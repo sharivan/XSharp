@@ -9,6 +9,44 @@ from audit_x1_lifetimes import audit_lifetimes
 from audit_x1_penguin_ending import verify_ending_prefix
 
 
+# Assembly $67. Map the engine tick within each registered animation to
+# the expected native image number. Shared atlas crops are not pixel tests.
+WINDUP = (0,) * 11 + (2,) * 11 + (4,) * 11 + (5,) * 11
+LANDING = (2,) * 6 + (3,) * 6
+BODY_IMAGES = {
+    'FallingIntroducing': (16,),
+    'LandingIntroducing': LANDING,
+    'Introducing': (0,) * 6 + (2,) * 6 + (3,) * 5 + (4,) * 5 + (5,) * 5 + (42,) * 48,
+    'Idle': ((0,) * 15 + (1,) * 15) * 2 + ((0,) * 7 + (2,) * 7) * 4,
+    'PreSliding': WINDUP + (8,) * 6,
+    'Sliding': (10,) * 6 + (9,) * 16,
+    'ShootingIce': WINDUP + (7,) * 5 + (6,) * 6,
+    'Blowing': WINDUP + (6,) * 4 + (7,) * 4,
+    'PreJumping': (0,) * 16 + (2,) * 5 + (3,) * 5 + (13,) * 5,
+    'Jumping': (14,) * 5 + (15,) * 7,
+    'Falling': (16,),
+    'Landing': LANDING,
+    'Hanging': (17,) * 8 + (18,) * 8 + (19,) * 8 + (20,) * 32,
+    'TakingDamage': (11,) * 16 + (12,) * 16,
+}
+
+
+def check_boss_update(i, slot, boss):
+    if 547 <= i < 2172:
+        actions = ('SHOOTING_ICE', 'HANGING', 'SLIDING', 'JUMPING', 'BLOWING', 'TAKING_DAMAGE')
+        require(boss['penguin']['state'] == actions[slot[2] // 2], f'Boss action at {i}')
+        facing = 'RIGHT' if slot[17] & 64 else 'LEFT'
+        require(boss['direction'] == facing, f'Boss facing at {i}')
+    if i < 2172:
+        animation = boss['penguin']['animation']
+        tick = boss['penguin']['animationFrame']
+        image = BODY_IMAGES[animation][tick]
+        require(image == (slot[23] & 127), f'Boss image at {i} ({animation} tick {tick})')
+        for axis, offset, sign in [('vx', 26, 1), ('vy', 28, -1)]:
+            expected = sign * int.from_bytes(slot[offset:offset+2], 'little', signed=True)
+            require(boss[axis] * 256 == expected, f'Boss {axis} at {i}')
+
+
 def check_reflections(memory, actors, fight):
     for contact, exit_frame in ((749, 783), (942, 978), (1556, 1589)):
         for i in range(contact, exit_frame):
@@ -316,6 +354,7 @@ def verify(reference, engine):
         snapshot = json.loads((engine / 'actors' / f'{frame}.json').read_bytes())['actors']
         boss, = [a for a in snapshot if a['type'] == 'ChillPenguin' and a['Alive']]
         slot = frame * 8192 + 0xE68
+        check_boss_update(i, memory[slot:slot+64], boss)
         if 2037 <= i <= 2172:
             state = 'TAKING_DAMAGE' if i < 2059 else 'SHOOTING_ICE' if i < 2172 else 'DYING'
             require(boss['penguin']['state'] == state, f'Final boss controller at {i}')
