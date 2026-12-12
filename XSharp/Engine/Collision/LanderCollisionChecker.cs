@@ -50,8 +50,8 @@ public class LanderCollisionChecker : PixelCollisionChecker
         Box bottomMaskDisplacedHalfLeft = bottomMaskDisplaced.HalfLeft();
         Box bottomMaskDisplacedHalfRight = bottomMaskDisplaced.HalfRight();
 
-        leftChecker.Setup(bottomMaskDisplacedHalfLeft, IgnoreFlags, CheckWithWorld, CheckWithSolidSprites, ComputePlacements);
-        rightChecker.Setup(bottomMaskDisplacedHalfRight, IgnoreFlags, CheckWithWorld, CheckWithSolidSprites, ComputePlacements);
+        leftChecker.Setup(bottomMaskDisplacedHalfLeft, IgnoreFlags, IgnoreSprites, CheckWithWorld, CheckWithSolidSprites, ComputePlacements);
+        rightChecker.Setup(bottomMaskDisplacedHalfRight, IgnoreFlags, IgnoreSprites, CheckWithWorld, CheckWithSolidSprites, ComputePlacements);
 
         CollisionFlags bottomLeftDisplacedCollisionFlags = leftChecker.GetCollisionFlags();
         CollisionFlags bottomRightDisplacedCollisionFlags = rightChecker.GetCollisionFlags();

@@ -5,6 +5,9 @@ namespace XSharp.Engine.Entities;
 public interface IPlayerSolidContactSource
 {
     PlayerSolidContact GetPlayerSolidContact(Player player);
+
+    /// <summary>Geometry already resolved by this source for the given player.</summary>
+    void AddResolvedSolids(Player player, EntitySet<Sprite> solids) { }
 }
 
 /// <param name="BlockingSides">Solid contact at the player's left/right, feet

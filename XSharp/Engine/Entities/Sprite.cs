@@ -438,6 +438,8 @@ public abstract class Sprite : Entity, IRenderable
 
     public FixedSingle Gravity => GetGravity();
 
+    internal virtual void AddIgnoredSolidSprites(EntitySet<Sprite> solids) { }
+
     public FixedSingle TerminalDownwardSpeed => GetTerminalDownwardSpeed();
 
     public bool CheckCollisionWithWorld

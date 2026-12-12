@@ -2,6 +2,7 @@ using System.Reflection;
 using XSharp.Engine;
 using XSharp.Engine.Collision;
 using XSharp.Engine.Entities;
+using XSharp.Engine.Entities.Objects;
 using XSharp.Engine.Graphics;
 using XSharp.Engine.World;
 using XSharp.Math.Fixed.Geometry;
@@ -16,12 +17,18 @@ public sealed partial class LadderGapPhysicsTests
         internal PlayerSolidContact Contact;
         internal Action? AfterRead;
         internal int Reads;
+        internal Sprite? ResolvedSolid;
         public PlayerSolidContact GetPlayerSolidContact(Player player)
         {
             Reads++;
             var result = Contact;
             AfterRead?.Invoke();
             return result;
+        }
+        public void AddResolvedSolids(Player player, EntitySet<Sprite> solids)
+        {
+            if (ResolvedSolid != null)
+                solids.Add(ResolvedSolid);
         }
         protected override Box GetHitbox() => Box.EMPTY_BOX;
     }
@@ -46,6 +53,35 @@ public sealed partial class LadderGapPhysicsTests
         player.SetAirSpeed(player.Physics.WalkingSpeed);
         player.Velocity = (0, 1);
         return player;
+    }
+
+    [Fact]
+    public void OnlyControllerOwnedGeometryIsExcludedFromThePlayerSweep()
+    {
+        var actions = (Dictionary<string, PrecacheAction>)typeof(BaseEngine)
+            .GetField("precacheActions", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(engine)!;
+        actions[typeof(CapsuleSolid).AssemblyQualifiedName!] = new(typeof(CapsuleSolid)) { Called = true };
+        var floor = engine.Entities.Create<CapsuleSolid>(new
+        {
+            Origin = new Vector(256, 270),
+            Bounds = new Box(-16, 0, 32, 16)
+        }).Target;
+        floor.Spawn();
+        floor.NotifySpawn();
+        floor.PostSpawn();
+
+        var source = SolidSource(default);
+        source.ResolvedSolid = floor;
+        var controlledPlayer = SolidPlayer("x1-strict");
+        controlledPlayer.Tick(Keys.NONE);
+        Assert.Equal(controlledPlayer.RequestedPhysicsOrigin, controlledPlayer.Origin);
+        Assert.True(controlledPlayer.Velocity.Y > 0);
+
+        source.Kill();
+        var ordinaryPlayer = SolidPlayer("x1-strict");
+        ordinaryPlayer.Tick(Keys.NONE);
+        Assert.True(ordinaryPlayer.Origin.Y < ordinaryPlayer.RequestedPhysicsOrigin.Y);
+        Assert.Equal(floor.Hitbox.Top, ordinaryPlayer.Hitbox.Bottom);
     }
 
     [Theory]

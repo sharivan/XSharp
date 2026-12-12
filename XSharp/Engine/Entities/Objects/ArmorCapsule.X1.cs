@@ -217,6 +217,18 @@ public sealed partial class ArmorCapsule : ICameraUpdateObserver
     }
     private PlayerSolidContact X1SolidContact(Player player) => ReferenceEquals(player, x1Owner?.Target)
         ? new(x1PlayerBlockingSides, x1PlayerWallJumpSide) : default;
+
+    void IPlayerSolidContactSource.AddResolvedSolids(Player player, EntitySet<Sprite> solids)
+    {
+        if (Game != OriginalGame.X1 || !ReferenceEquals(player, x1Owner?.Target))
+            return;
+
+        // The body controller resolves these two parts after the player's movement.
+        if (x1Ceiling?.Target is { } upper)
+            solids.Add(upper);
+        if (x1Floor?.Target is { } lower)
+            solids.Add(lower);
+    }
     private void DeathX1()
     {
         x1ReleaseScene(); PlayerScene?.Kill(); x1Hologram?.Target?.Kill(); x1Dialogue?.Target?.Kill(); x1Portrait?.Target?.Kill();

@@ -4,7 +4,7 @@ namespace XSharp.Engine;
 
 public abstract partial class BaseEngine
 {
-    internal PlayerSolidContact GetPlayerSolidContact(Player player)
+    internal PlayerSolidContact GetPlayerSolidContact(Player player, EntitySet<Sprite> resolvedSolids)
     {
         Direction sides = Direction.NONE, wall = Direction.NONE;
         if (Entities == null) return default;
@@ -13,6 +13,7 @@ public abstract partial class BaseEngine
             if (!entity.Alive || entity.MarkedToRemove || entity is not IPlayerSolidContactSource source)
                 continue;
             var contact = source.GetPlayerSolidContact(player);
+            source.AddResolvedSolids(player, resolvedSolids);
             sides |= contact.BlockingSides & Direction.BOTH;
             if (contact.WallJumpSide is Direction.LEFT or Direction.RIGHT)
                 wall = contact.WallJumpSide;

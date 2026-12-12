@@ -286,6 +286,8 @@ public class SpriteCollider
     {
         IgnoreSprites.Clear();
         IgnoreSprites.Add(Owner);
+        if (CheckCollisionWithSolidSprites)
+            Owner?.AddIgnoredSolidSprites(IgnoreSprites);
     }
 
     public void AddIgnoredSprite(Sprite sprite)
@@ -305,12 +307,12 @@ public class SpriteCollider
         FixedSingle floorRightExtension = checkCollisionWithWorld && Owner?.UseInclusiveWorldFloorProbes == true ? STEP_SIZE : 0;
         DownCollider = ((box.Origin.X, box.Bottom), (box.Mins.X, -1), (box.Maxs.X + floorRightExtension, 0));
 
-        downCollisionChecker.Setup(DownCollider, CollisionFlags.NONE, checkCollisionWithWorld, checkCollisionWithSolidSprites, UseCollisionPlacements);
-        upCollisionChecker.Setup(UpCollider, CollisionFlags.TOP_LADDER | CollisionFlags.SLOPE, checkCollisionWithWorld, checkCollisionWithSolidSprites, UseCollisionPlacements);
+        downCollisionChecker.Setup(DownCollider, CollisionFlags.NONE, IgnoreSprites, checkCollisionWithWorld, checkCollisionWithSolidSprites, UseCollisionPlacements);
+        upCollisionChecker.Setup(UpCollider, CollisionFlags.TOP_LADDER | CollisionFlags.SLOPE, IgnoreSprites, checkCollisionWithWorld, checkCollisionWithSolidSprites, UseCollisionPlacements);
         var horizontalIgnore = CollisionFlags.TOP_LADDER | (Owner?.GetHorizontalCollisionIgnoreFlags(this) ?? CollisionFlags.NONE);
-        leftCollisionChecker.Setup(LeftCollider, horizontalIgnore, checkCollisionWithWorld, checkCollisionWithSolidSprites, UseCollisionPlacements);
-        rightCollisionChecker.Setup(RightCollider, horizontalIgnore, checkCollisionWithWorld, checkCollisionWithSolidSprites, UseCollisionPlacements);
-        innerCollisionChecker.Setup(box, CollisionFlags.NONE, checkCollisionWithWorld, checkCollisionWithSolidSprites, UseCollisionPlacements);
+        leftCollisionChecker.Setup(LeftCollider, horizontalIgnore, IgnoreSprites, checkCollisionWithWorld, checkCollisionWithSolidSprites, UseCollisionPlacements);
+        rightCollisionChecker.Setup(RightCollider, horizontalIgnore, IgnoreSprites, checkCollisionWithWorld, checkCollisionWithSolidSprites, UseCollisionPlacements);
+        innerCollisionChecker.Setup(box, CollisionFlags.NONE, IgnoreSprites, checkCollisionWithWorld, checkCollisionWithSolidSprites, UseCollisionPlacements);
 
         UpdateFlags();
     }

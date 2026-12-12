@@ -37,13 +37,31 @@ def audit_capsule(reference, engine):
     require(len(active) == 1 and active[0]['Alive'] and active[0]['state']['Phase'] == 1,
             'Frame 168: expected the first hologram controller update')
 
-    for frame in range(1, 936):
+    for frame in range(1, 946):
         row = rows[frame]
         require(int(row['frame']) == frame, f'Missing frame {frame}')
         for field in ('dx', 'dy', 'dvx', 'dvy', 'x_residue', 'y_residue', 'vx_residue', 'vy_residue'):
             require(int(row[field]) == 0, f'Frame {frame}: {field} differs')
-        for field in ('camera_x', 'camera_y', 'rng', 'health'):
+        for field in ('rng', 'health'):
             require(row['original_' + field] == row['xsharp_' + field], f'Frame {frame}: {field} differs')
+        if frame < 943:
+            for field in ('camera_x', 'camera_y'):
+                require(row['original_' + field] == row['xsharp_' + field], f'Frame {frame}: {field} differs')
+    require(rows[936]['xsharp_state'] == 'FALL', 'Frame 936: the player landed before the controller contact')
+
+    # This recording leaves the slope before the ground-dash counter expires.
+    # These checks describe the reference tail independently of replay alignment.
+    last_descent = rows[1567]
+    for frame in range(1568, 1578):
+        row = rows[frame]
+        require(row['original_y'] == last_descent['original_y']
+                and int(row['original_x']) - int(rows[frame - 1]['original_x']) == 885
+                and int(row['original_state']) == 0x14
+                and ram(frame, 0x0BFA) == 1577 - frame,
+                f'Frame {frame}: unexpected native dash timing on level ground')
+    require(int(rows[1578]['original_state']) == 0x20
+            and rows[1578]['original_x'] == rows[1577]['original_x'],
+            'Frame 1578: expected original dash exit with no displacement')
 
 
 if __name__ == '__main__':

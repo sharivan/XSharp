@@ -157,12 +157,15 @@ frame 935. Run `python tools/parity/audit_x1_penguin_capsule.py <capture> <repla
 on playback using `--initial-camera-bounds --trace-actors` to check these
 boundaries. The test ran muted with no held updates.
 
-At frame 936 the engine's solid capsule base clamps the bottom of the
-player hitbox to Y 652, leaving X at Y 639 with zero vertical velocity.
-The reference preserves a downward velocity of 384/256 and places X at
-639 + 118/256. Camera position first differs at 943. Over the 1,609 frames,
-935 positions, 1,577 velocities, 1,514 camera positions, and all RNG values
-agree.
+At frame 936 the engine used to clamp X to Y 639 with zero vertical
+velocity. The generic surface sweep now skips geometry owned and resolved
+by the player's active contact controller. The two halves of the floor
+probe inherit the same exclusions. The capsule's base no longer clamps
+X prematurely. Both runs retain 384/256 downward speed and Y 639 + 118/256
+on that frame. Motion agrees through 945. The next position divergence is
+the 8-pixel horizontal placement at 946, one frame before the reference.
+Camera position first differs at 943. Over 1,609 frames, 945 positions,
+1,571 velocities, 1,487 camera positions, and all RNG values agree.
 
 Among the actor types covered by the lifetime audit, four allocations,
 four activations, and one removal match on the same frame. The capsule
@@ -171,3 +174,21 @@ viewport initialization and activates it on update 1. At 85 the reference
 allocates a full-charge projectile and the replay allocates a semi-charged
 one. This pass did not restore charge state or the live objects from the
 save state.
+
+### Dash from the slope onto level ground
+
+The capsule recording has one ground dash. At frame 1566 the center
+collision tile in the imported layout is slope $09. At 1567 X reaches
+the level floor ($3B) at X 2656 and stops descending. Frames 1568–1577
+retain action $14 and advance by 885/256 pixel per update, for a total
+of 34.57 pixels on the level floor after the transition.
+
+The trace's $0BFA countdown decreases from 31 at 1546 to zero at 1577.
+In X1 Rev 1, $81:8994 decrements direct-page $52 (WRAM $0BFA);
+`BPL` continues the dash while the result is nonnegative, and otherwise
+the code jumps to $81:9713. The trace enters $20/00 at 1578 without
+horizontal motion. The recording establishes timer expiry for this
+pass. It does not exercise an immediate cancellation at the slope seam.
+The host loses the dash near the same seam, entering FALL at frame 1567
+in this run. Positions had already diverged, so the exact tick of the
+host transition is not a direct side-by-side contact comparison.

@@ -6,6 +6,7 @@ public partial class Player
     // cannot leak into this update's physics in the legacy dispatcher order.
     // Enum fields participate in the ordinary player save-state serialization.
     private Direction solidContactSides, solidWallJumpSide;
+    private EntitySet<Sprite> controllerResolvedSolids = new();
 
     private bool CanUseSolidContacts => CheckCollisionWithSolidSprites && !NoClip &&
         !PlayerSpawning && !Dying && !IsCaptured && MountedVehicle == null;
@@ -17,9 +18,16 @@ public partial class Player
     private void RefreshSolidContacts()
     {
         if (Engine.Paused) return;
-        var contacts = CanUseSolidContacts ? Engine.GetPlayerSolidContact(this) : default;
+        controllerResolvedSolids.Clear();
+        var contacts = CanUseSolidContacts ? Engine.GetPlayerSolidContact(this, controllerResolvedSolids) : default;
         solidContactSides = contacts.BlockingSides;
         solidWallJumpSide = contacts.WallJumpSide;
+    }
+
+    internal override void AddIgnoredSolidSprites(EntitySet<Sprite> solids)
+    {
+        if (CanUseSolidContacts)
+            solids.UnionWith(controllerResolvedSolids);
     }
 
     public override bool BlockedLeft => HasSolidContact(Direction.LEFT) || base.BlockedLeft;
