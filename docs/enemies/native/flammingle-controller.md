@@ -69,5 +69,11 @@ countdown regression, unit/source/art checks and complete muted host results.
 This is a functional source-derived port, not a new original-game movie/PPU/audio
 parity measurement. Exact shared drop probabilities/RNG ordering, parent slot reuse,
 full task/contact ordering, OAM priority, native08/sub05 secondary-effect art and
-slot capacity remain precision work. Body offscreen retirement retains the engine's
-existing configurable policy; only the projectile's own source culling is ported.
+slot capacity remain precision work.
+
+The [post-capsule trace](../../parity/penguin-stage-post-capsule/README.md)
+subsequently established that camera-placed bodies retain their enemy slots
+offscreen in X1. The original-slot mode keeps them allocated. Other modes
+retain the normal configurable retirement policy. The flame has independent
+culling. Both body and flame participate in the spatial partition so weapons
+can discover them. The body rejects hits in the gap between its two boxes.

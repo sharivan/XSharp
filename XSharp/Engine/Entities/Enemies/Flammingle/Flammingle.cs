@@ -77,6 +77,9 @@ public class Flammingle : Enemy, IFSMEntity<FlammingleState>
             SetState(value);
         }
     }
+    // Native X1 bodies remain allocated while hidden. The flame has its own culling.
+    protected override bool AutomaticallyRetireOffscreen => !UseX1CameraEventSlot;
+    public override bool OwnsWeaponCollisionPass => SpawnOnCameraColumn && Engine.UpdatePlayerPhysicsBeforeActors;
     protected override bool UseX1StandardBusterDamage=>true;
     protected override void OnCreate()
     {
@@ -91,7 +94,7 @@ public class Flammingle : Enemy, IFSMEntity<FlammingleState>
     protected override void OnSpawn()
     {
         base.OnSpawn();Health=HEALTH;ContactDamage=CONTACT_DAMAGE;
-        CheckCollisionWithWorld=CheckCollisionWithSolidSprites=CheckTouchingEntities=false;Animating=false;
+        CheckCollisionWithWorld=CheckCollisionWithSolidSprites=false;Animating=false;
         deferFatalBreak=finishingDestruction=false;SetState(FlammingleState.IDLE);
         NothingDropOdd=9000;SmallHealthDropOdd=300;BigHealthDropOdd=100;SmallAmmoDropOdd=400;BigAmmoDropOdd=175;LifeUpDropOdd=25;
     }
@@ -105,19 +108,20 @@ public class Flammingle : Enemy, IFSMEntity<FlammingleState>
         if(Engine.FrameCounter!=initializedFrame)
             OriginalControl.Advance(Engine.Player?.Hitbox.RoundOriginToFloor()??Box.EMPTY_BOX,Emit);
         OriginalControl.UpdateViewport(Engine.Camera.Left.Floor(),Engine.Camera.Top.Floor(),Engine.Camera.Width.Floor(),Engine.Camera.Height.Floor());Sync();
+        if (OwnsWeaponCollisionPass && OriginalControl.Alive && !OriginalControl.Destruction)
+            CheckOriginalWeapons();
         if(!OriginalControl.Alive)
         {
             if(OriginalControl.Destruction) { finishingDestruction=true;Break(); }
             return;
         }
-        if(Visible && Health>0 && Engine.Player is {Alive:true} player && IntersectsHitboxes(player))OnContactDamage(player);
     }
     private void Sync()
     {
         Origin=OriginalControl.Origin;Velocity=Vector.NULL_VECTOR;Direction=OriginalControl.Right?Direction.RIGHT:Direction.LEFT;
         var state=OriginalControl.Phase switch {2=>FlammingleState.ATTACKING,4=>FlammingleState.TURNING,6=>FlammingleState.REACTING,_=>FlammingleState.IDLE};
         SetState(state);SetCurrentAnimationByName(state switch {FlammingleState.ATTACKING=>"Attacking",FlammingleState.TURNING=>"Turning",FlammingleState.REACTING=>"Reaction",_=>"Idle"},OriginalControl.Animation.Frame);
-        Animating=false;Visible=OriginalControl.Visible;ContactDamage=Health>0?CONTACT_DAMAGE:0;UpdatePartition();
+        Animating=false;Visible=OriginalControl.Visible;ContactDamage=Visible && Health>0?CONTACT_DAMAGE:0;UpdatePartition();
     }
     private void Emit(X1FlammingleEmission emission)
     {

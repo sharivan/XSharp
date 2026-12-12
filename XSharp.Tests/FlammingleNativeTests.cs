@@ -10,7 +10,7 @@ namespace XSharp.Tests;
 
 public partial class CommonEnemyIntegrationTests
 {
-    private Flammingle PrepareNativeFlammingle(Vector target)
+    private void PrepareFlammingleContent(Vector target)
     {
         PrepareArmorContent();
         foreach(var type in new[]{typeof(Flammingle),typeof(FlammingleShot),typeof(SnesObjectPoolController)})
@@ -25,9 +25,69 @@ public partial class CommonEnemyIntegrationTests
         Get<Dictionary<string,int>>("spriteSheetsByName")["Flammingle"]=sheets.Count;sheets.Add(sheet);
         Get<Dictionary<string,int>>("precachedPalettesByName")["flamminglePalette"]=0;
         engine.Camera.SetOrigin((128,128),false);Target().Origin=target;
+    }
+
+    private Flammingle PrepareNativeFlammingle(Vector target)
+    {
+        PrepareFlammingleContent(target);
         Flammingle body=engine.Entities.Create<Flammingle>(new{Origin=new Vector(100,100)});
         body.Spawn();body.NotifySpawn();body.PostSpawn();return body;
     }
+    [Theory]
+    [InlineData(true, true)]
+    [InlineData(true, false)]
+    [InlineData(false, true)]
+    [InlineData(false, false)]
+    public void PenguinPlacementReturnsAfterRemovalAndCameraReentry(bool vehicle, bool offscreen)
+    {
+        PrepareEventSpawning();
+        PrepareFlammingleContent((80, 128));
+        var placement = new Vector(200, 128);
+        Sprite actor;
+        if (vehicle)
+        {
+            actor = engine.Entities.Create<XSharp.Objects.X1.RideArmor>(new { Origin = placement, NativeEventPlacement = true }).Target;
+            actor.Place();
+        }
+        else
+            actor = engine.AddFlammingle(0, placement).Target;
+
+        var scanner = Assert.Single(engine.Entities.OfType<CameraEventSpawner>());
+        scanner.OnCameraUpdated();
+        for (int pass = 0; pass < 3; pass++)
+        {
+            Assert.True(actor.Spawning);
+            FinishSpawn(actor);
+            Assert.Equal(vehicle ? placement + (32, -16) : placement, actor.Origin);
+            Assert.Equal(vehicle ? 16 : 8, actor.Health);
+            if (!vehicle)
+            {
+                var hits = new EntitySet<Entity>();
+                engine.partition.Query(hits, actor.Hitbox);
+                Assert.Contains(actor, hits.AsEnumerable());
+            }
+            if (pass == 2) break;
+            // Both destruction paths finish with Kill. Displace the vehicle
+            // first so a respawn at its last live position cannot pass.
+            if (vehicle) actor.Origin += (16, 0);
+            if (!offscreen) actor.Kill();
+            engine.Camera.SetOrigin(640, 128, false);
+            scanner.OnCameraUpdated();
+            for (int tick = 0; offscreen && tick <= actor.MinimumIntervalToKillOnOffScreen && !actor.MarkedToRemove; tick++)
+            {
+                if (actor is Flammingle body) TickFlammingle(body);
+                else TickPlatformSprite(actor);
+            }
+            Assert.True(actor.MarkedToRemove);
+            FinishRemoval(actor);
+            Assert.Contains(actor, engine.Entities);
+            Assert.Equal(placement, actor.Origin);
+            Assert.False(actor.Spawning);
+            engine.Camera.SetOrigin(320, 128, false);
+            scanner.OnCameraUpdated();
+        }
+    }
+
     private void TickFlammingle(Flammingle body)
     {
         typeof(BaseEngine).GetProperty(nameof(BaseEngine.FrameCounter))!.SetValue(engine,engine.FrameCounter+1);
@@ -88,6 +148,9 @@ public partial class CommonEnemyIntegrationTests
         {
             var shot=Assert.Single(engine.Entities.OfType<FlammingleShot>());
             shot.NotifySpawn();shot.PostSpawn();
+            var receivers = new EntitySet<Entity>();
+            engine.partition.Query(receivers, shot.Hitbox);
+            Assert.Contains(shot, receivers.AsEnumerable());
             Assert.Equal((ushort)0x1428,shot.NativeSlot.Address);
             Assert.Equal(new Vector(84.5,84.75),shot.Origin);
             Assert.Equal(4,shot.Health);Assert.False(shot.Invincible);Assert.True(shot.AcceptShots);

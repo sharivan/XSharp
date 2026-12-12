@@ -145,7 +145,10 @@ public class BusterLemon : BusterWeapon, IFSMEntity<LemonState>
         Velocity = Vector.NULL_VECTOR;
     }
 
-    private bool UsesX1Impact => Profile is XSharp.Engine.Players.MegaManXBusterProfile && !DashLemon && !reflected;
+    private bool UsesNativeDashImpact => DashLemon && InitialX1GunPose.HasValue &&
+        Profile is XSharp.Engine.Players.MegaManXBusterProfile && Engine.UpdatePlayerPhysicsBeforeActors && !reflected;
+
+    private bool UsesX1Impact => Profile is XSharp.Engine.Players.MegaManXBusterProfile && (!DashLemon || UsesNativeDashImpact) && !reflected;
 
     public override bool CanHit(Enemy enemy) => UsesX1Impact
         ? Damage > 0 && XSharp.Gameplay.X2.X2BusterControl.Intersects(Hitbox, enemy.Hitbox)
@@ -157,6 +160,7 @@ public class BusterLemon : BusterWeapon, IFSMEntity<LemonState>
         // The remaining animation lives in the small effect pool (09).
         if (Alive && !MarkedToRemove && State == LemonState.EXPLODING && UsesX1Impact)
         {
+            Damage = 0;
             Kill();
             if (Engine.FindFreeX1SmallEffectSlot(Engine.UseOriginalObjectSlots ? 31 : MAX_ENTITIES) is int slot)
             {
@@ -176,6 +180,16 @@ public class BusterLemon : BusterWeapon, IFSMEntity<LemonState>
     protected override void OnHit(Enemy enemy, FixedSingle damage)
     {
         base.OnHit(enemy, damage);
+
+        // X1 dash shots enter routine 06 on a lethal hit. Other receivers
+        // overlapping that same shot can still resolve it until the next update.
+        if (UsesNativeDashImpact && !enemy.Invincible && damage >= enemy.Health)
+        {
+            Velocity = Vector.NULL_VECTOR;
+            if (State != LemonState.EXPLODING)
+                SetState(LemonState.EXPLODING);
+            return;
+        }
 
         Explode(enemy);
     }

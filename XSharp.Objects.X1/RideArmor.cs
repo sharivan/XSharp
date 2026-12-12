@@ -63,7 +63,6 @@ public sealed class RideArmor : OriginalObjectSprite, IPlayerVehicle, INativeWea
         CheckCollisionWithWorld = true;
         CheckCollisionWithSolidSprites = true;
         KillOnOffscreen = false;
-        Respawnable = false;
         if (Engine.CurrentStage == 8)
             PaletteName = Data.Key + ".Green";
     }

@@ -31,7 +31,7 @@ public class FlammingleShot : Enemy
     protected override Box GetHitbox()=>Flammingle.SHOT_HITBOX;
     protected override void OnSpawn()
     {
-        base.OnSpawn();CheckCollisionWithWorld=CheckCollisionWithSolidSprites=CheckTouchingEntities=false;
+        base.OnSpawn();CheckCollisionWithWorld=CheckCollisionWithSolidSprites=false;
         Health=4;ContactDamage=0;HitResponse=HitResponse.ACCEPT;Invincible=false;Animating=false;
         fatalPending=finishingDestruction=exploded=false;
     }
@@ -54,7 +54,6 @@ public class FlammingleShot : Enemy
             if(fatalPending) { finishingDestruction=true;Break(); }else Kill();
             return;
         }
-        if(OriginalControl.ContactEnabled && Engine.Player is {Alive:true} player && IntersectsHitboxes(player))OnContactDamage(player);
     }
     private void Sync()
     {

@@ -36,7 +36,20 @@ def verify(reference, engine):
             'Post-capsule 26: shooting interrupted the pre-walk transition')
     assisted = report['nativeCadenceAssistance']
     require(report['heldUpdates'] == (len(repeats) if assisted else 0), 'Incorrect cadence')
-    motion_end = 222 if assisted else 75
+    if assisted:
+        # The first Flammingle occupies $0EE8. The camera allocates it one
+        # update before initialization, so compare HP only from 183 onward.
+        for local in range(183, 217):
+            frame = 1609 + local
+            slot = frame * 8192 + 0xEE8
+            expected = [memory[slot + 0x27] & 127] if memory[slot] and memory[slot + 10] == 4 else []
+            snapshot = json.loads((engine / 'actors' / f'{frame}.json').read_bytes())
+            actual = [a['health'] for a in snapshot['actors'] if a['type'] == 'Flammingle' and a['Alive']]
+            require(actual == expected, f'Post-capsule {local}: Flammingle HP {actual}, expected {expected}')
+        def bodies(side):
+            return [(a['spawn'], a['despawn']) for a in actors[side] if a['kind'] == 'Flammingle']
+        require(bodies('original') == bodies('xsharp'), f"Flammingle lifetimes: {bodies('xsharp')}")
+    motion_end = 652 if assisted else 75
     actor_end = 186 if assisted else 75
     prefix = audit_lifetimes(memory, engine / 'actors', rows[1609:1610 + actor_end], frame_origin=1609)
     for field in ('spawn', 'active', 'despawn'):
@@ -49,6 +62,8 @@ def verify(reference, engine):
         if frame <= 1609 + actor_end:
             require(row['original_rng'] == row['xsharp_rng'], f'Frame {frame}: RNG differs')
         for field in ('camera_x', 'camera_y', 'health'):
+            if field.startswith('camera_') and frame > 1609 + 446:
+                continue
             require(row['original_' + field] == row['xsharp_' + field], f'Frame {frame}: {field} differs')
     for i in range(27, 51):
         row = rows[1609 + i]
