@@ -51,6 +51,10 @@ public partial class Player
             if (Velocity != speed) Velocity = speed;
             LastVelocity = previous;
             SetState(sceneControlPose);
+            // A stationary scene may never enter the moving collision pass
+            // that latches support. Remember it before returning to locomotion.
+            if (sceneControlPose == PlayerState.STAND && HasFloorContact)
+                WasLanded = true;
         }
     }
 }

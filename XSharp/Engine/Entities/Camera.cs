@@ -336,7 +336,13 @@ public class Camera : Entity
             var dy = offset < -16 ? offset + 16 : offset > 16 ? offset - 16 : 0;
             dest = (dest.X, Origin.Y + dy);
         }
-        MoveToOriginInternal(dest, velocity);
+        if (!MoveToOriginInternal(dest, velocity))
+        {
+            // A moving focus can meet the camera before the previous return
+            // segment is exhausted. Discard that segment once aligned.
+            StopMoving();
+            Velocity = Vector.NULL_VECTOR;
+        }
     }
 
     private void MoveToFocus()

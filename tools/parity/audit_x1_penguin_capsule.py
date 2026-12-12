@@ -14,6 +14,7 @@ def audit_capsule(reference, engine):
     memory = (reference / 'scene.bin').read_bytes()
     with (engine / 'comparison.csv').open(newline='') as stream:
         rows = list(csv.DictReader(stream))
+    require(len(rows) == 1610, 'Expected initial state and all 1609 input results')
 
     def snapshot(frame):
         return json.loads((engine / 'actors' / f'{frame}.json').read_bytes())
@@ -37,16 +38,17 @@ def audit_capsule(reference, engine):
     require(len(active) == 1 and active[0]['Alive'] and active[0]['state']['Phase'] == 1,
             'Frame 168: expected the first hologram controller update')
 
-    for frame in range(1, 1490):
+    for frame in range(1, len(rows)):
         row = rows[frame]
         require(int(row['frame']) == frame, f'Missing frame {frame}')
         for field in ('dx', 'dy', 'dvx', 'dvy', 'x_residue', 'y_residue', 'vx_residue', 'vy_residue'):
             require(int(row[field]) == 0, f'Frame {frame}: {field} differs')
         for field in ('rng', 'health'):
             require(row['original_' + field] == row['xsharp_' + field], f'Frame {frame}: {field} differs')
-        if frame < 943:
-            for field in ('camera_x', 'camera_y'):
-                require(row['original_' + field] == row['xsharp_' + field], f'Frame {frame}: {field} differs')
+        # The lower camera bound still transitions at a different speed here.
+        require(row['original_camera_x'] == row['xsharp_camera_x'], f'Frame {frame}: camera_x differs')
+        if not 1563 <= frame <= 1577:
+            require(row['original_camera_y'] == row['xsharp_camera_y'], f'Frame {frame}: camera_y differs')
     require(rows[936]['xsharp_state'] == 'FALL', 'Frame 936: the player landed before the controller contact')
     require([ram(f, 0xE6B) for f in (946, 947)] == [0, 2]
             and [ram(f, 0xBAC) for f in (946, 947)] == [136, 0],
@@ -55,6 +57,8 @@ def audit_capsule(reference, engine):
     require(snapshot(946)['capsuleScenes'][0]['player'] == 4
             and snapshot(947)['capsuleScenes'][0]['player'] == 1,
             'Frame 946–947: expected released scene followed by acquisition wait')
+    require(rows[1489]['xsharp_state'] == 'PRE_WALK',
+            'Frame 1489: grounded walkout was interrupted by landing')
 
     # This recording leaves the slope before the ground-dash counter expires.
     # These checks describe the reference tail independently of replay alignment.
@@ -70,14 +74,10 @@ def audit_capsule(reference, engine):
             and rows[1578]['original_x'] == rows[1577]['original_x'],
             'Frame 1578: expected original dash exit with no displacement')
 
-    seam_offset = rows[1566]['dx']
     for frame in range(1567, 1588):
         row = rows[frame]
         expected_state = 'DASH' if frame < 1578 else 'POST_DASH' if frame < 1586 else 'STAND'
         require(row['xsharp_state'] == expected_state, f'Frame {frame}: slope exit changed the dash state')
-        require(row['dx'] == seam_offset and int(row['dy']) == 0
-                and int(row['dvx']) == 0 and int(row['dvy']) == 0,
-                f'Frame {frame}: slope exit changed the expected position delta or velocity')
 
 
 if __name__ == '__main__':

@@ -1,5 +1,6 @@
 using System.Reflection;
 using XSharp.Engine;
+using XSharp.Engine.Entities;
 using XSharp.Engine.Entities.Objects;
 using XSharp.Engine.Graphics;
 using XSharp.Engine.Players;
@@ -10,6 +11,33 @@ namespace XSharp.Tests;
 
 public sealed partial class LadderGapPhysicsTests
 {
+    [Fact]
+    public void GroundedCapsuleHandoffDoesNotLandAgainOnTheFirstWalkingStep()
+    {
+        var player = SolidPlayer("x1-strict");
+        player.Velocity = Vector.NULL_VECTOR;
+        SolidSource(new(Direction.DOWN));
+        var actions = (Dictionary<string, PrecacheAction>)typeof(BaseEngine)
+            .GetField("precacheActions", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(engine)!;
+        actions[typeof(X1CapsulePlayerScene).AssemblyQualifiedName!] = new(typeof(X1CapsulePlayerScene)) { Called = true };
+        var scene = engine.Entities.Create<X1CapsulePlayerScene>(new { PlayerOwner = player }).Target;
+        scene.Spawn();
+        scene.NotifySpawn();
+        scene.PostSpawn();
+        scene.CaptureAt(player.Origin.X);
+        player.Tick(Keys.NONE);
+        Assert.True(player.Standing);
+
+        scene.BeginWalkout();
+        scene.SetWalkoutInput(Keys.RIGHT, Keys.RIGHT);
+        player.Tick(Keys.NONE);
+        Assert.Equal(PlayerState.PRE_WALK, player.State);
+        scene.SetWalkoutInput(Keys.RIGHT, Keys.NONE);
+        player.Tick(Keys.NONE);
+        Assert.Equal(PlayerState.PRE_WALK, player.State);
+        Assert.Equal(player.Physics.PreWalkingSpeed, player.Velocity.X);
+    }
+
     [Fact]
     public void PendingCapsuleCaptureUsesTheCurrentFractionAndAppliesItsPaletteOnInitialization()
     {

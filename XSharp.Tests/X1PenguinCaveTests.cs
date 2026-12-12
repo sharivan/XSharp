@@ -8,6 +8,26 @@ namespace XSharp.Tests;
 
 public sealed partial class LadderGapPhysicsTests
 {
+    [Fact]
+    public void ReturningCameraStopsWhenTheMovingFocusMeetsIt()
+    {
+        var player = engine.Entities.Create<Probe>().Target;
+        player.Prepare(PlayerPhysicsProfile.MegaManXStrict);
+        player.Origin = (285, 300);
+        var camera = engine.Camera;
+        camera.Size = (256, 224);
+        camera.SetOrigin((300, 300), false);
+        camera.RestoreFocus(player, 2);
+
+        camera.PostThink();
+        Assert.Equal((FixedSingle)298, camera.Origin.X);
+        player.Origin = (298, 300);
+        camera.PostThink();
+
+        Assert.Equal((FixedSingle)298, camera.Origin.X);
+        Assert.False(camera.Moving);
+    }
+
     [Theory]
     [InlineData(1257, 1135)]
     [InlineData(1231, 1135)]

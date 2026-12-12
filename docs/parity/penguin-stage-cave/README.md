@@ -169,11 +169,18 @@ byte. The store at $87:CCD4 replaces only the integer X word. The host
 now centers X during the first acquisition update and retains the
 fraction supplied by that last step.
 
-Motion agrees through 1489. On 1489 the host shows LAND while the
-reference is still in pre-walk. At 1490 the host advances 376/256 while
-the reference advances 256/256. Camera position first differs at 943.
-Over 1,609 frames, 1,489 positions, 1,591 velocities, 1,490 camera
-positions, and all RNG values agree.
+The stationary scene now records confirmed floor support before releasing
+the player. This preserves pre-walk at 1489 and the 256/256-pixel step at
+1490. Position, velocity, HP and RNG match on all 1,609 input frames.
+At 943, camera tracking discards the old movement when the focus reaches
+the same coordinate. This removes the extra two-pixel movement.
+
+Camera position matches on 1,594 frames. The 15 differences are at
+1563–1577 and limited to Y. At 1563 the reference's requested lower
+bound ($1E6E) changes from 1280 to 512 without changing its effective
+bound ($1E5C). At 1564 the effective bound becomes 538. It contracts by
+two pixels per update until it reaches 512 at 1577, and the camera reaches
+512 at 1578. The host starts following the tighter bound on frame 1563.
 
 Among the actor types covered by the lifetime audit, four allocations,
 four activations, and one removal match on the same frame. The capsule
@@ -203,8 +210,7 @@ center probe leaves a slope for a solid floor within its reach, the
 movement now follows the floor and preserves the fractional Y coordinate.
 The synthetic regression covers both directions. In the uninterrupted
 replay XSharp remains in DASH through 1577, enters POST_DASH at 1578, and
-stands at 1586. Y and both velocities match from 1567 through 1587.
-X still leads the reference by 736/256 pixels across that range due to
-earlier motion. The audit checks the transitions and constant X offset.
+stands at 1586. X, Y and both velocities match throughout the dash.
+The audit checks both the motion and these state transitions.
 A separate run starting at 1538 could not reproduce the dash from movie
 inputs alone because the capsule's demonstration supplies those inputs.
