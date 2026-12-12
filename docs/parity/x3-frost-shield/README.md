@@ -78,7 +78,7 @@ ordinary.asm, ordinary-recovery.json, charged.asm, charged-recovery.json
 and X3FrostShieldData.g.cs. Keep the generated C# file in
 XSharp/Engine/Players and the other seven files in native.
 The X3 ROM test checks two loops for each compiled animation against
-the original bytes, plus all 72 collision and motion bytes.
+the original bytes, plus the 72 ordinary and 36 charged data bytes.
 The separate x3-gravity-well key regenerates the earlier six-file packet
 under its corrected identity.
 
@@ -89,7 +89,21 @@ segments and byte-identical repeated exports. Routing the key to Gravity
 Well reproduces the regression: expected selection 14, actual 12.
 
 X3FrostShieldControl implements the ordinary controller with a terrain
-callback and explicit effect requests. Gameplay registration, terrain
-integration, charged control, child allocation, composed graphics,
+callback and explicit effect requests. X3ChargedFrostShieldControl handles the held,
+floating and detached phases. The host supplies the gun pose, camera,
+water threshold, terrain and up to eight ordered projectile slots.
+The charged controller requests child creation, debris and reflection.
+It reports the intercepted slot to the caller for removal.
+
+At 01:BC29 the held shield scans projectiles before 01:BBF4 reattaches
+it to the arm. 04:CC0E checks the prior visibility flag and scans 1318
+through 1517 in steps of 40 hex. Empty slots and flag 40 are skipped.
+04:CC5C compares integer coordinates including touching edges. Response
+0D continues the scan, zero ends it without removal and other nonzero
+values clear one slot. The turn test places a projectile at the outer
+corner on the previous side of the arm and checks the following tick
+as well. These tests exercise the controller in isolation.
+
+Gameplay registration, terrain integration, child allocation, composed graphics,
 native audio and movie parity remain pending. This packet does not make
 Frost Shield available as a firing weapon.

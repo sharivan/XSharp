@@ -238,6 +238,9 @@ public sealed class X3FrostShieldTests
     {
         var rom = XSharp.Tools.Enemies.RomImage.Load(Environment.GetEnvironmentVariable("XSHARP_TEST_ROM_X3")!);
         Assert.Equal(rom.Read(0x06B9EA, 72), X3FrostShieldData.CollisionAndMotion);
+        Assert.Equal(rom.Read(0x06BACA, 36), X3FrostShieldData.Charged);
+        Assert.Equal(rom.Read(0x399000, 100), X3BusterAnimationData.GunImages);
+        Assert.Equal(rom.Read(0x399064, 60), X3BusterAnimationData.GunOffsets);
         const int table = 0x3F8B07;
         for (byte selector = 0; selector < 20; selector++)
         {

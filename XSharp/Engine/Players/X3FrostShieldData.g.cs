@@ -28,4 +28,5 @@ internal static class X3FrostShieldData
     ];
     internal static X3BusterAnimationScript Get(byte selector) => Scripts[selector];
     internal static readonly byte[] CollisionAndMotion = [0,0,5,7,0,0,0,5,5,8,249,0,14,7,0,249,0,14,7,8,243,0,17,9,0,243,0,17,9,8,0,249,15,9,0,0,0,5,5,5,0,244,23,14,0,0,0,5,5,5,16,8,32,24,0,3,0,2,1,3,0,252,0,253,0,250,0,252,64,255,255,44];
+    internal static readonly byte[] Charged = [253,0,10,17,0,0,16,24,0,0,0,16,24,5,0,0,11,7,0,0,0,11,7,5,14,17,4,8,0,0,224,255,0,0,32,0];
 }

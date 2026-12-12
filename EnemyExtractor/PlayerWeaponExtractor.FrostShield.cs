@@ -29,7 +29,10 @@ public static partial class PlayerWeaponExtractor
             Span(0x06BA60, 0x06BAEE, "Charged collision and attachment data."),
             Span(0x018B99, 0x018CC2, "Gun placement and signed facing helpers."),
             Span(0x02D636, 0x02D67A, "Drawing window and visibility flag."),
-            Span(0x02D6F8, 0x02D810, "Movement and acceleration services."),
+            Span(0x02D6F8, 0x02D832, "Movement and acceleration services."),
+            Span(0x02DF16, 0x02DF64, "Stage-specific water threshold and enable flag."),
+            Span(0x399000, 0x3990A0, "Arm image lookup and signed attachment offsets."),
+            Span(0x04CC0E, 0x04CD65, "Held shield projectile scan and inclusive overlap."),
             Span(0x04D757, 0x04D781, "Reflection child allocation at the saved contact coordinates."),
             Span(0x04A4CA, 0x04A5D9, "Player weapon admission and ordinary/charged energy."),
             Span(0x04B94A, 0x04BCB0, "Animation services. Return processor modes require review."),
@@ -92,7 +95,9 @@ public static partial class PlayerWeaponExtractor
         }
         text.Append("    ];\n    internal static X3BusterAnimationScript Get(byte selector) => Scripts[selector];\n");
         text.Append("    internal static readonly byte[] CollisionAndMotion = [" +
-            string.Join(",", rom.Read(0x06B9EA, 72)) + "];\n}\n");
+            string.Join(",", rom.Read(0x06B9EA, 72)) + "];\n");
+        text.Append("    internal static readonly byte[] Charged = [" +
+            string.Join(",", rom.Read(0x06BACA, 36)) + "];\n}\n");
         return text.ToString();
     }
 
