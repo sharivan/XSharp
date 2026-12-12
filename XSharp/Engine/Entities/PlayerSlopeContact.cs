@@ -38,6 +38,15 @@ public partial class Player
             motion = (dx, correction);
             return true;
         }
+        // The center can move from the last slope sample onto a level tile in
+        // one update. Follow its surface within the same grounded probe range.
+        if (dx != 0 && material.IsSolidBlock() && correction > 0 &&
+            correction <= (collider.Underwater ? 6 : 4) &&
+            TrySampleSlope(collider, 0, out _, out var currentCorrection) && currentCorrection == 0)
+        {
+            motion = (dx, correction);
+            return true;
+        }
         // At a descending lip the center has left the slope but the rear
         // foot can still reach the solid base. Only follow it within the
         // grounded probe depth, preserving the fractional Y coordinate.
@@ -77,12 +86,16 @@ public partial class Player
         if (map == null) return false;
         material = map.CollisionData;
         var cell = GetMapBoundingBox(GetMapCellFromPos(point));
+        var distanceToTileTop = cell.Top - collider.Box.Bottom.Floor();
         int pixelX = (int)(point.X - cell.Left);
         if (!SnesSlopeSurface.TryGetHeight(material, pixelX, out int height))
+        {
+            correction = distanceToTileTop;
             return false;
+        }
         // The integer correction preserves the incoming fractional Y byte.
         // A slope underneath the leading edge cannot replace center support.
-        correction = cell.Top + height - collider.Box.Bottom.Floor();
+        correction = distanceToTileTop + height;
         return correction.Abs <= reach;
     }
 }

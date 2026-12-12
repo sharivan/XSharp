@@ -63,6 +63,15 @@ def audit_capsule(reference, engine):
             and rows[1578]['original_x'] == rows[1577]['original_x'],
             'Frame 1578: expected original dash exit with no displacement')
 
+    seam_offset = rows[1566]['dx']
+    for frame in range(1567, 1588):
+        row = rows[frame]
+        expected_state = 'DASH' if frame < 1578 else 'POST_DASH' if frame < 1586 else 'STAND'
+        require(row['xsharp_state'] == expected_state, f'Frame {frame}: slope exit changed the dash state')
+        require(row['dx'] == seam_offset and int(row['dy']) == 0
+                and int(row['dvx']) == 0 and int(row['dvy']) == 0,
+                f'Frame {frame}: slope exit changed the expected position delta or velocity')
+
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)

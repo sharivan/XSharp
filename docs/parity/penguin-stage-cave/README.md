@@ -162,10 +162,11 @@ velocity. The generic surface sweep now skips geometry owned and resolved
 by the player's active contact controller. The two halves of the floor
 probe inherit the same exclusions. The capsule's base no longer clamps
 X prematurely. Both runs retain 384/256 downward speed and Y 639 + 118/256
-on that frame. Motion agrees through 945. The next position divergence is
-the 8-pixel horizontal placement at 946, one frame before the reference.
+on that frame. Motion agrees through 945. Both bodies enter acquisition
+at 946. The host centers X in that same frame and retains 136/256 of
+horizontal fraction. The reference centers X at 947 and clears that byte.
 Camera position first differs at 943. Over 1,609 frames, 945 positions,
-1,571 velocities, 1,487 camera positions, and all RNG values agree.
+1,590 velocities, 1,487 camera positions, and all RNG values agree.
 
 Among the actor types covered by the lifetime audit, four allocations,
 four activations, and one removal match on the same frame. The capsule
@@ -189,6 +190,14 @@ In X1 Rev 1, $81:8994 decrements direct-page $52 (WRAM $0BFA);
 the code jumps to $81:9713. The trace enters $20/00 at 1578 without
 horizontal motion. The recording establishes timer expiry for this
 pass. It does not exercise an immediate cancellation at the slope seam.
-The host loses the dash near the same seam, entering FALL at frame 1567
-in this run. Positions had already diverged, so the exact tick of the
-host transition is not a direct side-by-side contact comparison.
+
+The host previously lost ground contact near the seam. When a grounded
+center probe leaves a slope for a solid floor within its reach, the
+movement now follows the floor and preserves the fractional Y coordinate.
+The synthetic regression covers both directions. In the uninterrupted
+replay XSharp remains in DASH through 1577, enters POST_DASH at 1578, and
+stands at 1586. Y and both velocities match from 1567 through 1587.
+X still leads the reference by 872/256 pixels across that range due to
+earlier motion. The audit checks the transitions and constant X offset.
+A separate run starting at 1538 could not reproduce the dash from movie
+inputs alone because the capsule's demonstration supplies those inputs.

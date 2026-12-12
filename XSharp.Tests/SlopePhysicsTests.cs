@@ -7,6 +7,45 @@ namespace XSharp.Tests;
 
 public sealed partial class LadderGapPhysicsTests
 {
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void GroundDashContinuesFromDescendingSlopeOntoLevelFloor(bool right)
+    {
+        int slopeX = right ? 128 : 144;
+        int floorX = right ? 144 : 128;
+        var slope = right ? CollisionData.SLOPE_12_16 : CollisionData.SLOPE_16_12;
+        var foreground = engine.World.ForegroundLayout;
+        foreground.AddMap((slopeX, 128), slope);
+        foreground.AddMap((slopeX, 144), right ? CollisionData.DOWN_SLOPE_BASE : CollisionData.UP_SLOPE_BASE);
+        foreground.AddMap((floorX, 144), CollisionData.SOLID);
+        foreground.AddMap((floorX + (right ? 16 : -16), 144), CollisionData.SOLID);
+
+        var player = engine.Entities.Create<Probe>().Target;
+        player.Prepare(PlayerPhysicsProfile.MegaManXStrict);
+        var direction = right ? Direction.RIGHT : Direction.LEFT;
+        player.Dash(direction);
+        var horizontalSpeed = right ? player.Physics.DashSpeed : -player.Physics.DashSpeed;
+        player.Velocity = (horizontalSpeed, 0);
+        player.Origin = (right ? 141.75 : 147.25, 128);
+        var levelFloor = Functions.GetMapBoundingBoxFromPos((floorX, 144)).Top;
+        player.Origin += (0, levelFloor - 1 + FixedSingle.HALF - player.CollisionBox.Bottom);
+        player.ConfirmFloorContact();
+        Assert.True(player.Landed);
+
+        var input = (right ? Keys.RIGHT : Keys.LEFT) | Keys.DASH;
+        player.PushKeys(input);
+        player.PushKeys(input);
+        var start = player.Origin;
+        player.Tick(input);
+
+        Assert.Equal((start.X + horizontalSpeed, start.Y + 1), (player.Origin.X, player.Origin.Y));
+        player.Tick(input);
+        Assert.True(player.Dashing);
+        Assert.Equal((start.X + horizontalSpeed * 2, start.Y + 1), (player.Origin.X, player.Origin.Y));
+        Assert.Equal(horizontalSpeed, player.Velocity.X);
+    }
+
     [Fact]
     public void StandingOnSlopeKeepsCenterContactBesideHigherFlatTile()
     {
