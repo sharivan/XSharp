@@ -215,7 +215,37 @@ integer shot X only. Recycled shot fractions and some muzzle Y poses
 The full charge hits on 2037. Penguin enters the ice attack on 2059
 and dies on 2172. The audit protects boss HP and coordinates through
 that hit and checks the controller changes. The random stream first
-differs at 2065. In the victory sequence, XSharp still diverges in VY
+differs at 2233. In the victory sequence, XSharp still diverges in VY
 at 2233, VX at 2678, X at 2679 and Y at 3125. Camera and HP match
 through 3238, before the native player slot clears. These comparisons
 use the recorded update cadence and do not validate visual parity.
+
+## Wall dust and the last ice attack
+
+USA Rev 1 $81:88FF decrements +$77 while suppressing vertical
+movement. After movement, $81:9BBF tests water (+$70 bit 0), delay
+(+$77) and the low two bits of $0B9C. Only a successful effect
+allocation calls $84:9086 for X jitter (0..3). The position uses the
+unresolved player integer X +/-12 plus jitter and Y+12. The replay
+host seeds the low-bit phase once after checkpoint warmup.
+
+At 2065 and 2105, $0B9C is 40 and 80 respectively. Slot $1928
+contains dust at (7690,393) and (7690,360). On 2105 the seed goes
+30168 -> 24889 (game tick) -> 9052 (dust) -> 27334 (ice).
+Reversing the last two calls leaves the final seed unchanged but
+selects bouncing ice instead of straight ice at $81:BC33.
+The audit checks integer coordinates in slot $1428 through the wall
+impact at 2133, where the fragments consume eight draws.
+
+## Open investigation: defeat and stage exit
+
+The capture shows one ordinary draw per update until the explosion
+phase. At 2233 there are seven total draws, then six every fourth
+update through 2361 and four every fourth update from 2365 through
+2545. Slot $0E68 clears at 2676. The stage counter $0B9C then stops
+at 139, even though the player continues to run the $1A controller
+($81:8BB1). A comparison using only this counter as a lag signal
+will incorrectly hold the entire exit. The exit code walks toward
+camera left +128 at 376/256 until the integer distance is below two
+($81:8C3F), waits, then prepares the upward speed 2726/256
+($81:8CFB). This path still needs separate playback coverage.

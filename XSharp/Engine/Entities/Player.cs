@@ -419,6 +419,9 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
     }
     private int wallJumpFrameCounter;
     private int wallSlideFrameCounter;
+    // A replay may start between global $0B9C ticks. Only the low two bits
+    // matter to the X1 wall effect, and ordinary play starts at phase zero.
+    private byte x1WallDustPhase = 0;
 
     private PlayerState state = PlayerState.NONE;
     private Direction stateDirection;
@@ -2558,7 +2561,9 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
                             Velocity = (PressingLeft ? -baseHSpeed : PressingRight ? baseHSpeed : 0, wallSlideFrameCounter < 8 ? 0 : Underwater ? Physics.WaterWallSlideSpeed : Physics.WallSlideSpeed);
                         }
 
-                        if (WallSliding && wallSlideFrameCounter >= 11)
+                        if (WallSliding && Physics is StrictMegaManXPhysicsProfile)
+                            EmitX1WallDust();
+                        else if (WallSliding && wallSlideFrameCounter >= 11)
                         {
                             int diff = wallSlideFrameCounter - 11;
                             if (!Underwater && diff % 4 == 0)
@@ -3376,6 +3381,22 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
     private void PrepareOriginalWallSlideSpeeds()
     {
         Velocity = (stateDirection == Direction.LEFT ? -Physics.PreWalkingSpeed : Physics.PreWalkingSpeed, Physics.WallSlideSpeed);
+    }
+
+    private void EmitX1WallDust()
+    {
+        // $81:9BBF checks water, +$77 and the global tick after the slide
+        // movement, before the wall corrects X. Allocation precedes the draw.
+        if (Underwater || wallSlideFrameCounter < 8 || ((Engine.FrameCounter + x1WallDustPhase) & 3) != 0)
+            return;
+
+        var dust = Engine.StartWallSlideEffect(this)?.Target;
+        if (dust == null)
+            return;
+        Vector position = Origin + Velocity;
+        int jitter = Engine.RNG.NextValue() & 3;
+        dust.Origin = (position.X.Floor() + (stateDirection == Direction.RIGHT ? 12 : -12) + jitter,
+            position.Y.Floor() + 12);
     }
 
     private void UpdateOriginalWallSlide()

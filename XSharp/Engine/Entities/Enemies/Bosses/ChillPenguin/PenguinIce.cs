@@ -100,12 +100,22 @@ public class PenguinIce : Enemy
 
         Exploding = false;
         bumped = false;
-        // $81:BC33 draws once at initialization, after the spawn request.
+        trajectoryPending = Engine.UpdatePlayerPhysicsBeforeActors;
+        if (!trajectoryPending)
+            ChooseTrajectory();
+        SetCurrentAnimationByName("Ice");
+    }
+
+    private bool trajectoryPending;
+
+    private void ChooseTrajectory()
+    {
+        // $81:BC33 initializes the actor after player effects have drawn
+        // their random values. Spawn registration runs before that pass.
+        trajectoryPending = false;
         Bump = (Engine.RNG.NextValue() & 15) >= 10;
         Velocity = (0, Bump ? -PENGUIN_ICE_SPEED2_Y : 0);
         speed = Bump ? PENGUIN_ICE_SPEED2_X : PENGUIN_ICE_SPEED;
-
-        SetCurrentAnimationByName("Ice");
     }
 
     protected override void DoPhysics()
@@ -157,6 +167,8 @@ public class PenguinIce : Enemy
 
     protected override void OnThink()
     {
+        if (trajectoryPending)
+            ChooseTrajectory();
         base.OnThink();
 
         Velocity = (Direction == Direction.RIGHT ? speed : -speed, Velocity.Y);

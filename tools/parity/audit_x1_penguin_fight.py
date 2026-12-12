@@ -232,7 +232,24 @@ def verify(reference, engine):
             fields.append('y')
         for field in fields:
             require(fight[i]['original_'+field] == fight[i]['xsharp_'+field], f'Exit {field} at {i}')
-    for i in range(2065):
+    for i in (2065, 2105):
+        frame = 3783 + i
+        slot = frame * 8192 + 0x1928
+        snapshot = json.loads((engine / 'actors' / f'{frame}.json').read_bytes())['actors']
+        dust = [a for a in snapshot if a['type'] == 'WallSlideEffect' and not a['MarkedToRemove']]
+        require(len(dust) == 1, f'Wall dust emission at {i}')
+        for axis, offset in [('x', 5), ('y', 8)]:
+            expected = int.from_bytes(memory[slot+offset:slot+offset+2], 'little')
+            require(int(dust[0][axis]) == expected, f'Wall dust {axis} at {i}')
+    for i in range(2105, 2134):
+        frame = 3783 + i
+        snapshot = json.loads((engine / 'actors' / f'{frame}.json').read_bytes())['actors']
+        ice, = [a for a in snapshot if a['type'] == 'PenguinIce']
+        slot = frame * 8192 + 0x1428
+        for axis, offset in [('x', 5), ('y', 8)]:
+            expected = int.from_bytes(memory[slot+offset:slot+offset+2], 'little')
+            require(int(ice[axis]) == expected, f'Final straight ice {axis} at {i}')
+    for i in range(2233):
         require(fight[i]['original_rng'] == fight[i]['xsharp_rng'], f'Fight RNG at {i}')
     for i in range(403, 2173):
         frame = 3783 + i
