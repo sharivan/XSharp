@@ -336,6 +336,11 @@ public abstract class GameManager
     {
         if (engine.CurrentLevelDefinition != null)
             CompleteStage(engine.CurrentLevelDefinition.Id);
+        if (engine.Boss?.UseX1DefeatSequence == true && player.Landed)
+        {
+            player.BeginX1Victory();
+            return;
+        }
         player.StopMoving();
         player.Invincible = true;
         player.InputLocked = true;

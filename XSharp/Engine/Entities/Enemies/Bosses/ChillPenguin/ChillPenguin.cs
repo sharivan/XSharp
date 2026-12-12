@@ -126,6 +126,7 @@ public class ChillPenguin : Boss, IFSMEntity<ChillPenguinState>
     [Precache]
     new internal static void Precache()
     {
+        Engine.CallPrecacheAction<XSharp.Engine.Entities.Effects.X1BossSmoke>();
         Engine.PrecacheSound("Chill Penguin Breath", @"X1\52 - MMX - Chill Penguin Breath.wav");
         Engine.PrecacheSound("Misc. dash, jump, move (3)", @"X1\91 - MMX - Misc. dash, jump, move (3).wav");
         Engine.PrecacheSound("Ice", @"X1\34 - MMX - Ice.wav");
@@ -1015,9 +1016,15 @@ public class ChillPenguin : Boss, IFSMEntity<ChillPenguinState>
         State = ChillPenguinState.IDLE;
     }
 
+    internal override bool UseX1DefeatSequence => Engine.Player?.Physics is StrictMegaManXPhysicsProfile;
+
     protected override void OnDying()
     {
         StopBlowingSound();
+        if (UseX1DefeatSequence)
+            foreach (var actor in Engine.AliveEntities)
+                if (actor is PenguinIce ice && ice.Shooter == this)
+                    ice.KillOnNextFrame();
         hanging = false;
         snowing = false;
         Velocity = Vector.NULL_VECTOR;

@@ -158,7 +158,7 @@ first active position (7888.1875,264.6328125) at fight 403. No later
 position corrections are injected.
 
 The continuous replay matches X position and stored velocity for the
-3783 approach inputs and the first 2232 fight inputs. Boss position
+3783 approach inputs and the first 3238 fight inputs. Boss position
 matches in both axes including fractions from 403 through the lethal hit on 2172.
 The audit also checks the boss HP, both sculpture impacts in the first
 blizzard, and the onset of the freeze. This is not a pixel comparison.
@@ -214,11 +214,9 @@ integer shot X only. Recycled shot fractions and some muzzle Y poses
 
 The full charge hits on 2037. Penguin enters the ice attack on 2059
 and dies on 2172. The audit protects boss HP and coordinates through
-that hit and checks the controller changes. The random stream first
-differs at 2233. In the victory sequence, XSharp still diverges in VY
-at 2233, VX at 2678, X at 2679 and Y at 3125. Camera and HP match
-through 3238, before the native player slot clears. These comparisons
-use the recorded update cadence and do not validate visual parity.
+that hit and checks the controller changes. The motion and RNG checks now
+extend through the last sample before the player slot clears. This
+comparison uses recorded cadence and does not establish pixel parity.
 
 ## Wall dust and the last ice attack
 
@@ -237,15 +235,55 @@ selects bouncing ice instead of straight ice at $81:BC33.
 The audit checks integer coordinates in slot $1428 through the wall
 impact at 2133, where the fragments consume eight draws.
 
-## Open investigation: defeat and stage exit
+## Defeat effects (USA Rev 1)
 
-The capture shows one ordinary draw per update until the explosion
-phase. At 2233 there are seven total draws, then six every fourth
-update through 2361 and four every fourth update from 2365 through
-2545. Slot $0E68 clears at 2676. The stage counter $0B9C then stops
-at 139, even though the player continues to run the $1A controller
-($81:8BB1). A comparison using only this counter as a lag signal
-will incorrectly hold the entire exit. The exit code walks toward
-camera left +128 at 376/256 until the integer distance is below two
-($81:8C3F), waits, then prepares the upward speed 2726/256
-($81:8CFB). This path still needs separate playback coverage.
+The $84:A677 dispatch first freezes sprites for 60 updates. The
+last ice projectile is removed, without a burst of fragments. On
+2233, $84:9FB2 advances the seed once when switching back from
+the freeze. $84:9FEB requests player wait. The grounded player
+retains the incoming -1472/256 stored vertical speed (positive up).
+
+$84:AA8F emits small effect 09/80 every fourth global update.
+It draws signed offsets from the low 5 and 4 bits respectively
+(bit 0 supplies the sign, magnitudes are shifted right). The
+capture shows +192/256 initial X velocity with 6/256 deceleration
+and -2 px/update Y for a left-facing boss in screen coordinates.
+$84:AA6D calls $84:A4D0 for effect 02/05. One draw selects the
+sound and two draw offsets of (seed & 63) - 31 along X and Y.
+Total draws including the game tick are seven on 2233, six on
+every fourth tick through 2361 and four every fourth tick from
+2365 through 2545. The replay checks all 79 explosion locations.
+
+Palette samples at $0302 and $0482 show white flashes starting on
+2353, 2357 and 2361. Starting at 2365 the stage brightens and
+the boss darkens every other update until 2425. The boss turns
+white from 2516 through 2546. The map restores from 2586 through
+2646. XSharp uses its normalized fades, existing smoke artwork
+and mixed boss explosion audio. Individual palette colors, small
+effect slot fractions and the original sound mix remain unverified.
+
+## Stage exit
+
+Slot $0E68 clears at 2676. From 2677 the original stage counter
+$0B9C remains at 139 while the video counter continues. The replay
+tool therefore uses recorded lag flags after the handoff to $1A,
+instead of interpreting the stationary counter as a held update.
+The engine suspends the ordinary gameplay RNG during the exit.
+
+On 2678 $81:8BB1 selects horizontal speed 376/256 toward camera
+left +128. $81:8C3F stops walking when integer distance is below
+two. The observed move from 7804+24/256 ends at 7807+8/256 on
+2680. Stored VX persists through the wait. The victory sound
+request at 2682 precedes a 16-update hold and 360 timer updates.
+The victory pose starts at 3058, departure at 3116. $81:8CFB
+sets upward speed 2726/256 on 3124. $82:806E detects exit above
+camera top minus 64 at 3147. The position remains unchanged until
+the original clears player +01 ($0BA9) at 3239.
+
+The last 15 samples (3239..3253) have no initialized original
+player. The single-stage demo returns to checkpoint zero rather
+than transitioning to the original game's progression screens.
+The raw motion comparison matches all 3253 fight inputs, including
+those 15 cleared samples. Camera Y diverges at 3239 and RNG at 3240.
+The cleared samples are not
+evidence of equivalent post-stage gameplay.

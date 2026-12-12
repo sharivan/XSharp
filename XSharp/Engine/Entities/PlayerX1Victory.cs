@@ -1,0 +1,96 @@
+using XSharp.Math.Fixed;
+using XSharp.Math.Fixed.Geometry;
+
+namespace XSharp.Engine.Entities;
+
+public partial class Player
+{
+    private enum X1VictoryPhase { None, Request, Initialize, Walk, Wait, Pose, Depart, Rise, Gone, Fade }
+    private X1VictoryPhase victoryPhase;
+    private int victoryTimer;
+    internal bool X1VictoryActive => victoryPhase != X1VictoryPhase.None;
+
+    internal void BeginX1Victory()
+    {
+        InputLocked = Invincible = true;
+        Shooting = false;
+        victoryPhase = X1VictoryPhase.Request;
+    }
+
+    // USA Rev 1 $81:8BB1. This controller continues while $0B9C and the
+    // ordinary gameplay RNG are stopped. Requests retain the incoming speeds.
+    private void AdvanceX1Victory()
+    {
+        int center = Engine.Camera.Center.X.Floor();
+        switch (victoryPhase)
+        {
+            case X1VictoryPhase.Request:
+                victoryPhase = X1VictoryPhase.Initialize;
+                break;
+            case X1VictoryPhase.Initialize:
+                bool right = Origin.X.Floor() < center;
+                Direction = right ? Direction.RIGHT : Direction.LEFT;
+                Velocity = (right ? Physics.WalkingSpeed : -Physics.WalkingSpeed, Velocity.Y);
+                SetState(PlayerState.WALK, 0);
+                victoryPhase = X1VictoryPhase.Walk;
+                break;
+            case X1VictoryPhase.Walk:
+                if (System.Math.Abs(Origin.X.Floor() - center) >= 2)
+                {
+                    PlaceWithoutCollision(Origin + Velocity.XVector);
+                    break;
+                }
+                SetStandState(0, false);
+                victoryPhase = X1VictoryPhase.Wait;
+                // One cue request, its 16-update music hold, then $168 ticks.
+                victoryTimer = 1 + 16 + 0x168;
+                break;
+            case X1VictoryPhase.Wait:
+                if (victoryTimer == 377)
+                    Engine.PlayVictorySound();
+                if (--victoryTimer == 0)
+                {
+                    StartVictoryPosing();
+                    victoryPhase = X1VictoryPhase.Pose;
+                    victoryTimer = 58;
+                }
+                break;
+            case X1VictoryPhase.Pose:
+                if (--victoryTimer == 0)
+                {
+                    StartTeleporting(false);
+                    victoryPhase = X1VictoryPhase.Depart;
+                    victoryTimer = 8;
+                }
+                break;
+            case X1VictoryPhase.Depart:
+                if (--victoryTimer == 0)
+                {
+                    CheckCollisionWithSolidSprites = CheckCollisionWithWorld = false;
+                    Velocity = (0, -FixedSingle.FromSubpixels(0xAA6));
+                    SetState(PlayerState.TELEPORTING, 0);
+                    victoryPhase = X1VictoryPhase.Rise;
+                }
+                break;
+            case X1VictoryPhase.Rise:
+                PlaceWithoutCollision(Origin + Velocity);
+                // $82:806E tests the top of the screen minus 64 pixels.
+                if (Origin.Y.Floor() < Engine.Camera.Top.Floor() - 64)
+                {
+                    Visible = false;
+                    victoryPhase = X1VictoryPhase.Gone;
+                    // The 60-frame fade completes on the update following
+                    // its final step. Return control 92 updates after leaving.
+                    victoryTimer = 31;
+                }
+                break;
+            case X1VictoryPhase.Gone:
+                if (--victoryTimer == 0)
+                {
+                    victoryPhase = X1VictoryPhase.Fade;
+                    Engine.OnPlayerTeleported();
+                }
+                break;
+        }
+    }
+}

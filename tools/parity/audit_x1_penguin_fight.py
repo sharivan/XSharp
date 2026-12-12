@@ -158,7 +158,7 @@ def verify(reference, engine):
     with (engine / 'comparison.csv').open(newline='') as stream:
         rows = list(csv.DictReader(stream))
     require(len(rows) == 7037, 'Incomplete trace')
-    for i, row in enumerate(rows[:3784+2232]):
+    for i, row in enumerate(rows):
         require(int(row['frame']) == i and all(int(row[k+'_residue']) == 0 for k in ('x', 'y', 'vx', 'vy')),
                 f'Frame sequence or motion precision changed at {i}')
     for i, row in enumerate(rows[:3784]):
@@ -223,15 +223,19 @@ def verify(reference, engine):
         require(fight[i]['xsharp_state'] == 'TAKING_DAMAGE', f'Recoil state at {i}')
     require(fight[2006]['xsharp_state'] == 'STAND', 'Delayed recoil exit')
     for i in range(2233, 3239):
-        fields = ['camera_x', 'camera_y', 'health']
-        if i < 2678:
-            fields.append('vx')
-        if i < 2679:
-            fields.append('x')
-        if i < 3125:
-            fields.append('y')
-        for field in fields:
+        for field in ('camera_x', 'camera_y', 'health', 'x', 'y', 'vx', 'vy', 'rng'):
             require(fight[i]['original_'+field] == fight[i]['xsharp_'+field], f'Exit {field} at {i}')
+    # X1 clears the player slot. The demo returns to its own checkpoint.
+    # Both must clear motion, but the two destinations have different cameras.
+    for i in range(3239, len(fight)):
+        row = fight[i]
+        require(memory[(3783+i)*8192+0xBA9] == 0 and row['alive'] == 'False' and
+                row['xsharp_state'] == 'NONE', f'Player slot not cleared at {i}')
+        require(all(int(row[side+'_'+field]) == 0 for side in ('original', 'xsharp')
+                    for field in ('x', 'y', 'vx', 'vy', 'health')), f'Exit residue at {i}')
+    for i, state in [(2678, 'WALK'), (2681, 'STAND'), (3058, 'VICTORY'),
+                     (3116, 'PRE_TELEPORTING'), (3124, 'TELEPORTING')]:
+        require(fight[i]['xsharp_state'] == state, f'Victory pose at {i}')
     for i in (2065, 2105):
         frame = 3783 + i
         slot = frame * 8192 + 0x1928
@@ -249,6 +253,34 @@ def verify(reference, engine):
         for axis, offset in [('x', 5), ('y', 8)]:
             expected = int.from_bytes(memory[slot+offset:slot+offset+2], 'little')
             require(int(ice[axis]) == expected, f'Final straight ice {axis} at {i}')
+    for i in range(2233, 2365, 4):
+        frame = 3783 + i
+        snapshot = json.loads((engine / 'actors' / f'{frame}.json').read_bytes())['actors']
+        smoke, = [a for a in snapshot if a['type'] == 'X1BossSmoke' and a['actorFrame'] == 0]
+        slot, = [frame * 8192 + t for t in range(0x1928, 0x1d08, 32)
+                 if memory[frame*8192+t] and not memory[(frame-1)*8192+t] and memory[frame*8192+t+10] == 9]
+        # Recycled fractional slot bytes are not imported for cosmetic effects.
+        require(abs(smoke['x'] - int.from_bytes(memory[slot+5:slot+7], 'little')) < 1 and
+                smoke['y'] == int.from_bytes(memory[slot+8:slot+10], 'little'), f'Smoke origin at {i}')
+    for i in (2352, 2353, 2355, 2357, 2359, 2361, 2363, 2365, 2425, 2516, 2546, 2586, 2646):
+        frame = 3783 + i
+        snapshot = json.loads((engine / 'actors' / f'{frame}.json').read_bytes())['actors']
+        pose, = [a['penguin'] for a in snapshot if a['type'] == 'ChillPenguin']
+        require(bool(pose['flash']) == (memory[frame*8192+0x303] == 255), f'Defeat flash at {i}')
+        if i >= 2363:
+            fade = (min(31, (i-2363)//2) if i < 2586 else 30 - (i-2586)//2)
+            require(round(pose['mapFade'] * 31) == fade, f'Defeat map fade at {i}')
+    for i in range(2233, 2546, 4):
+        frame = 3783 + i
+        snapshot = json.loads((engine / 'actors' / f'{frame}.json').read_bytes())['actors']
+        effects = [a for a in snapshot if a['type'] == 'X1SmallExplosionEffect' and a['actorFrame'] == 0]
+        require(len(effects) == 1, f'Explosion count at {i}')
+        slots = [frame * 8192 + t for t in range(0x1928, 0x1D08, 32)
+                 if memory[frame*8192+t] and not memory[(frame-1)*8192+t] and memory[frame*8192+t+10] == 2]
+        require(len(slots) == 1, f'Native explosion at {i}')
+        for axis, offset in [('x', 5), ('y', 8)]:
+            expected = int.from_bytes(memory[slots[0]+offset:slots[0]+offset+2], 'little')
+            require(int(effects[0][axis]) == expected, f'Explosion {axis} at {i}')
     for i in range(2233):
         require(fight[i]['original_rng'] == fight[i]['xsharp_rng'], f'Fight RNG at {i}')
     for i in range(403, 2173):

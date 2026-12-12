@@ -422,6 +422,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
     // A replay may start between global $0B9C ticks. Only the low two bits
     // matter to the X1 wall effect, and ordinary play starts at phase zero.
     private byte x1WallDustPhase = 0;
+    internal bool X1FourTickBoundary => ((Engine.FrameCounter + x1WallDustPhase) & 3) == 0;
 
     private PlayerState state = PlayerState.NONE;
     private Direction stateDirection;
@@ -1256,12 +1257,13 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
 
     protected override void OnOutOfLiveArea()
     {
-        if (teleporting)
+        if (teleporting && !X1VictoryActive)
             Engine.OnPlayerTeleported();
     }
 
     protected override void OnSpawn()
     {
+        victoryPhase = X1VictoryPhase.None;
         hadoukenAction = null;
         saberAction=null;saberMotionPrepared=false;
         shoryukenAction=null;shoryukenCommand=null;shoryukenMotionPrepared=false;
@@ -1574,6 +1576,12 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
 
     protected override void OnThink()
     {
+        if (X1VictoryActive)
+        {
+            base.OnThink();
+            AdvanceX1Victory();
+            return;
+        }
         if (HoldDoorLanding || CrossingBossDoor && doorLanding)
         {
             base.OnThink();
@@ -3027,6 +3035,9 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
     {
         base.OnAnimationEnd(animation);
 
+        if (X1VictoryActive)
+            return;
+
         // Action 42 owns its cast clock and motion. A hidden walking/dash
         // animation must not run locomotion callbacks underneath that action.
         if (hadoukenAction?.Active == true)
@@ -3387,7 +3398,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
     {
         // $81:9BBF checks water, +$77 and the global tick after the slide
         // movement, before the wall corrects X. Allocation precedes the draw.
-        if (Underwater || wallSlideFrameCounter < 8 || ((Engine.FrameCounter + x1WallDustPhase) & 3) != 0)
+        if (Underwater || wallSlideFrameCounter < 8 || !X1FourTickBoundary)
             return;
 
         var dust = Engine.StartWallSlideEffect(this)?.Target;
@@ -3486,6 +3497,8 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
     protected override void DoPhysics()
     {
         x1ExternalMotionX = 0;
+        if (X1VictoryActive)
+            return;
         if (HoldDoorLanding) return;
         if (CrossingBossDoor)
         {

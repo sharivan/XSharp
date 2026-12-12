@@ -2184,7 +2184,8 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
         // Intentional charged Crystal Hunter timing precedes the native gameplay
         // RNG and dispatch. Video/input/menu clocks keep running on skipped updates.
         if (!Freezing && !FreezingSprites && Player?.Freezed != true && !AdmitCrystalHunterGameplay()) return false;
-        RNG.NextValue();
+        if (Player?.X1VictoryActive != true)
+            RNG.NextValue();
 
         if (Player != null)
         {

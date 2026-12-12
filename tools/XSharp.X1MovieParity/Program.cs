@@ -135,16 +135,25 @@ internal static class Program
             long maxXError=0,maxYError=0;
             using var csv=new StreamWriter(Path.Combine(output,"comparison.csv"));
             csv.WriteLine("frame,input,original_x,original_y,original_vx,original_vy,xsharp_x,xsharp_y,xsharp_vx,xsharp_vy,dx,dy,dvx,dvy,x_residue,y_residue,vx_residue,vy_residue,original_state,original_substate,xsharp_state,original_camera_x,original_camera_y,xsharp_camera_x,xsharp_camera_y,original_rng,xsharp_rng,original_health,xsharp_health,alive,freezing,freeze_counter,freeze_duration,health_capacity");
+            bool exitController=false;
             foreach(var expected in rows.Skip(startFrame))
             {
                 int frame=expected["frame"];
                 if(frame>startFrame)
                 {
-                    if(nativeCadence&&scene[frame*8192+0xB9C]==scene[(frame-1)*8192+0xB9C])heldUpdates++;
+                    // $0B9C stops during the stage exit even while the player
+                    // runs $81:8BB1. Detect the handoff from the boss slot.
+                    if(expected["state"]==0x1A && scene[(frame-1)*8192+0xE68]==0 &&
+                        scene[frame*8192+0x1F23]!=0)
+                        exitController=true;
+                    if(nativeCadence && (exitController ? expected["lag"]!=0 :
+                        scene[frame*8192+0xB9C]==scene[(frame-1)*8192+0xB9C]))heldUpdates++;
                     else{engine.Input=movie[frame-1];BaseEngine.RunSingleFrame();}
                 }
                 RequireMutedOutput(engine);
                 if(traceActors)TraceActors(engine,frame,output);
+                // The demo can replace the player on a level reload.
+                player = engine.Player ?? player;
                 int x=SP(player.Origin.X),y=SP(player.Origin.Y),vx=SP(player.Velocity.X),vy=-SP(player.Velocity.Y);
                 int xr=Residue(player.Origin.X),yr=Residue(player.Origin.Y),vxr=Residue(player.Velocity.X),vyr=Residue(player.Velocity.Y);
                 bool position=x==expected["x"]&&y==expected["y"]&&xr==0&&yr==0;
@@ -277,7 +286,9 @@ internal static class Program
             health=(double)s.Health,parent=s.Parent?.Index,
             direction=s.Direction.ToString(),actorFrame=s.FrameCounter,
             penguin=s is XSharp.Engine.Entities.Enemies.Bosses.ChillPenguin.ChillPenguin boss
-                ? new { state=boss.State.ToString(), animation=boss.CurrentAnimationName } : null,
+                ? new { state=boss.State.ToString(), animation=boss.CurrentAnimationName,
+                    flash=engine.FadingControl.FadingLevel.X,
+                    mapFade=engine.World.ForegroundLayout.FadingControl.FadingLevel.X } : null,
             shakeY=s is ICameraShakeSource shake ? (double)shake.CameraShakeOffset.Y : 0,
             vehicleFrame=s is XSharp.Objects.X1.RideArmor armor ? (int?)armor.Control.Animation.Frame : null,
             nativePhase=s switch {

@@ -322,7 +322,9 @@ public abstract class Boss : Enemy
         }
         else if (Exploding)
         {
-            if (ExplodingFrameCounter % 5 == 0)
+            if (UseX1DefeatSequence)
+                AdvanceX1Explosions();
+            else if (ExplodingFrameCounter % 5 == 0)
             {
                 int index = ExplodingFrameCounter / 5;
                 if (index < EXPLOSION_ORIGIN_OFFSETS.Length)
@@ -332,9 +334,14 @@ public abstract class Boss : Enemy
                 }
             }
 
-            if (ExplodingFrameCounter is >= (30 * 5) and < (30 * 5 + 12)) // Blink white three times between frames 150 and 162, each blink taking two frames, two frames between each blink.
+            // $84:A793..A9EE flashes for three two-tick pairs. Palette
+            // components change by one 5-bit level on each active step.
+            bool x1 = UseX1DefeatSequence;
+            int tick = ExplodingFrameCounter;
+            int flashStart = x1 ? 120 : 150;
+            if (tick >= flashStart && tick < flashStart + 12)
             {
-                int frame = ExplodingFrameCounter - 30 * 5;
+                int frame = tick - flashStart;
                 if (frame % 4 is 0 or 1)
                 {
                     Engine.FadingControl.FadingLevel = new Vector4(1, 1, 1, 0);
@@ -345,9 +352,9 @@ public abstract class Boss : Enemy
                     Engine.FadingControl.FadingLevel = Vector4.Zero;
                 }
             }
-            else if (ExplodingFrameCounter is >= (33 * 5) and < (33 * 5 + 60)) // On frame 162, start tilemaps fading to white and boss fading to black. Fading take 60 frames.
+            else if (x1 ? tick is >= 132 and <= 192 : tick is >= 165 and < 225)
             {
-                float fadingLevel = (ExplodingFrameCounter - 33 * 5) / 59f;
+                float fadingLevel = x1 ? ((tick - 130) / 2) / 31f : (tick - 165) / 59f;
 
                 var level = new Vector4(fadingLevel, fadingLevel, fadingLevel, 0);
 
@@ -360,15 +367,15 @@ public abstract class Boss : Enemy
                 FadingControl.FadingLevel = new Vector4(fadingLevel, fadingLevel, fadingLevel, 0);
                 FadingControl.FadingColor = Color.Black;
             }
-            else if (ExplodingFrameCounter is >= (71 * 5) and < (71 * 5 + 30)) // On frame 355, start fading out boss from black to transparent. This fading take 30 frames. 
+            else if (x1 ? tick is >= 283 and <= 313 : tick is >= 355 and < 385)
             {
-                float fadingLevel = (ExplodingFrameCounter - 71 * 5) / 29f;
+                float fadingLevel = x1 ? (tick - 282) / 31f : (tick - 355) / 29f;
                 FadingControl.FadingLevel = new Vector4(1, 1, 1, fadingLevel);
                 FadingControl.FadingColor = Color.Transparent;
             }
-            else if (ExplodingFrameCounter is >= (78 * 5) and < (78 * 5 + 32)) // On frame 390, fade in the tilemaps
+            else if (x1 ? tick is >= 353 and <= 413 : tick is >= 390 and < 422)
             {
-                float fadingLevel = 1 - (ExplodingFrameCounter - 78 * 5) / 31f;
+                float fadingLevel = x1 ? (30 - (tick - 353) / 2) / 31f : 1 - (tick - 390) / 31f;
                 var level = new Vector4(fadingLevel, fadingLevel, fadingLevel, 0);
 
                 Engine.World.ForegroundLayout.FadingControl.FadingLevel = level;
@@ -377,16 +384,58 @@ public abstract class Boss : Enemy
                 Engine.World.BackgroundLayout.FadingControl.FadingLevel = level;
                 Engine.World.BackgroundLayout.FadingControl.FadingColor = Color.White;
             }
-            else if (ExplodingFrameCounter >= 78 * 5 + 32 + 2 * 60)
+            else if (ExplodingFrameCounter >= (UseX1DefeatSequence ? 443 : 78 * 5 + 32 + 2 * 60))
             {
                 Exploding = false;
+                if (holdingDefeatedPlayer)
+                {
+                    holdingDefeatedPlayer = false;
+                    Engine.Player.ForcedState = PlayerState.NONE;
+                }
                 BossDefeatedEvent?.Invoke(this, Engine.Player);
+                if (UseX1DefeatSequence)
+                    KillOnNextFrame();
             }
 
             ExplodingFrameCounter++;
-            if (ExplodingFrameCounter == EXPLOSION_ORIGIN_OFFSETS.Length * 5)
+            if (ExplodingFrameCounter == (x1 ? 314 : EXPLOSION_ORIGIN_OFFSETS.Length * 5))
                 Engine.PlayBossExplosionEnd();
         }
+    }
+
+    private void AdvanceX1Explosions()
+    {
+        // $84:A762 restores player control briefly before requesting wait.
+        // $84:9FB2 also advances the generator once.
+        if (ExplodingFrameCounter == 0 && Engine.Player.Health > 0)
+            Engine.RNG.NextValue();
+
+        // $84:AA8F and $84:A4D0 share the same global four-update gate.
+        if (ExplodingFrameCounter > 312 || !Engine.Player.X1FourTickBoundary)
+            return;
+        Vector center = Origin.RoundToFloor();
+        if (ExplodingFrameCounter < 132 && Engine.FindFreeX1SmallEffectSlot(31) is { } slot)
+        {
+            X1BossSmoke smoke = Engine.Entities.Create<X1BossSmoke>();
+            if (smoke != null)
+            {
+                int dx = SignedHalf(Engine.RNG.NextValue() & 31);
+                int dy = SignedHalf(Engine.RNG.NextValue() & 15);
+                smoke.Origin = center + (dx, dy);
+                smoke.NativeSlot = slot;
+                smoke.DriftRight = Direction == Direction.LEFT;
+                smoke.Spawn();
+            }
+        }
+
+        // $84:AA6D uses a 64x64 square beginning at (-31,-31).
+        // The first draw selects the sound, even with a mixed explosion loop.
+        Engine.RNG.NextValue();
+        int x = (Engine.RNG.NextValue() & 63) - 31;
+        int y = (Engine.RNG.NextValue() & 63) - 31;
+        Engine.CreateExplosionEffect(center + (x, y), ExplosionEffectSound.NONE);
+
+        static int SignedHalf(int n) => (n & 1) == 0 ? n >> 1 : -(n >> 1);
     }
 
     protected virtual void OnPlayBossBattleOST()
@@ -421,6 +470,9 @@ public abstract class Boss : Enemy
         return false;
     }
 
+    internal virtual bool UseX1DefeatSequence => false;
+    private bool holdingDefeatedPlayer;
+
     protected virtual void OnDying()
     {
         Engine.StopAllSounds();
@@ -447,7 +499,13 @@ public abstract class Boss : Enemy
                 player.Invincible = true;
                 player.InputLocked = true;
                 player.Blinking = false;
-                player.StopMoving();
+                if (UseX1DefeatSequence && player.Landed && player.ForcedState == PlayerState.NONE)
+                {
+                    holdingDefeatedPlayer = true;
+                    player.ForcedState = PlayerState.STAND;
+                }
+                else
+                    player.StopMoving();
             }
 
             Exploding = true;
