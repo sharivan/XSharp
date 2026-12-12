@@ -2,6 +2,8 @@
 using System.Collections;
 using System.Collections.Generic;
 using System.IO;
+using BigInteger = System.Numerics.BigInteger;
+using Complex = System.Numerics.Complex;
 using System.Linq;
 using System.Reflection;
 using System.Runtime.CompilerServices;
@@ -628,6 +630,31 @@ public class BinarySerializer : Serializer, IDisposable
 
         Array result;
 
+        // Negative length is reserved for explicit nonzero lower bounds.
+        // Ordinary zero-based arrays retain their existing encoding.
+        if (count == -1)
+        {
+            var lengths = new int[rank];
+            var bounds = new int[rank];
+            for (int i = 0; i < rank; i++)
+            {
+                lengths[i] = ReadInt();
+                bounds[i] = ReadInt();
+            }
+            result = Array.CreateInstance(elementType, lengths, bounds);
+            for (int i = 0; i < result.Length; i++)
+            {
+                int[] indices = GetIndices(lengths, i);
+                for (int d = 0; d < rank; d++) indices[d] += bounds[d];
+                var value = ReadValue(elementType);
+                if (value == null && Future != null)
+                    arrayElementsToResolve.Add((result, indices, Future));
+                else
+                    result.SetValue(value, indices);
+            }
+            return result;
+        }
+
         if (rank > 1)
         {
             int[] lengths = new int[rank];
@@ -687,6 +714,18 @@ public class BinarySerializer : Serializer, IDisposable
         var elementType = arrayType.GetElementType();
 
         int rank = arrayType.GetArrayRank();
+        if (Enumerable.Range(0, rank).Any(d => array.GetLowerBound(d) != 0))
+        {
+            WriteInt(-1);
+            for (int i = 0; i < rank; i++)
+            {
+                WriteInt(array.GetLength(i));
+                WriteInt(array.GetLowerBound(i));
+            }
+            foreach (var element in array)
+                WriteValue(elementType, element);
+            return;
+        }
         if (rank > 1)
         {
             for (int i = 0; i < rank; i++)
@@ -1186,7 +1225,11 @@ public class BinarySerializer : Serializer, IDisposable
             || type == typeof(Box)
             || type == typeof(RightTriangle)
             || type.IsAssignableTo(typeof(Delegate))
-            || type.IsEnum;
+            || type.IsEnum
+            || type == typeof(decimal) || type == typeof(Half)
+            || type == typeof(Int128) || type == typeof(UInt128)
+            || type == typeof(IntPtr) || type == typeof(UIntPtr)
+            || type == typeof(BigInteger) || type == typeof(Complex);
     }
 
     public override object ReadObject(bool acceptNonSerializable = false, bool ignoreItems = false, bool nullable = true)
@@ -1204,6 +1247,9 @@ public class BinarySerializer : Serializer, IDisposable
 
         if (IsBasicType(objectType))
             return ReadValue(objectType, false, false, false);
+
+        if (objectType.IsArray)
+            return ReadArray(objectType, false);
 
         if (!ignoreItems && objectType.IsAssignableTo(typeof(IFactoryItem)))
         {
@@ -1315,6 +1361,12 @@ public class BinarySerializer : Serializer, IDisposable
         if (IsBasicType(objectType))
         {
             WriteValue(objectType, obj, false, false, false);
+            return;
+        }
+
+        if (objectType.IsArray)
+        {
+            WriteArray(objectType, (Array)obj, false);
             return;
         }
 
@@ -1436,6 +1488,25 @@ public class BinarySerializer : Serializer, IDisposable
         if (type == typeof(double))
             return ReadDouble();
 
+        if (type == typeof(decimal))
+            return new decimal(new[] { ReadInt(), ReadInt(), ReadInt(), ReadInt() });
+        if (type == typeof(Half))
+            return BitConverter.UInt16BitsToHalf(ReadUShort());
+        if (type == typeof(UInt128) || type == typeof(Int128))
+        {
+            UInt128 bits = ReadULong();
+            bits |= (UInt128)ReadULong() << 64;
+            return type == typeof(UInt128) ? (object)bits : unchecked((Int128)bits);
+        }
+        if (type == typeof(IntPtr))
+            return checked((nint)ReadLong());
+        if (type == typeof(UIntPtr))
+            return checked((nuint)ReadULong());
+        if (type == typeof(BigInteger))
+            return new BigInteger((byte[])ReadArray(typeof(byte[]), false));
+        if (type == typeof(Complex))
+            return new Complex(ReadDouble(), ReadDouble());
+
         if (type == typeof(char))
             return ReadChar();
 
@@ -1529,6 +1600,31 @@ public class BinarySerializer : Serializer, IDisposable
             WriteFloat((float) value);
         else if (type == typeof(double))
             WriteDouble((double) value);
+        else if (type == typeof(decimal))
+        {
+            foreach (int bits in decimal.GetBits((decimal)value))
+                WriteInt(bits);
+        }
+        else if (type == typeof(Half))
+            WriteUShort(BitConverter.HalfToUInt16Bits((Half)value));
+        else if (type == typeof(UInt128) || type == typeof(Int128))
+        {
+            UInt128 bits = type == typeof(UInt128) ? (UInt128)value : unchecked((UInt128)(Int128)value);
+            WriteULong((ulong)bits);
+            WriteULong((ulong)(bits >> 64));
+        }
+        else if (type == typeof(IntPtr))
+            WriteLong(((nint)value).ToInt64());
+        else if (type == typeof(UIntPtr))
+            WriteULong(((nuint)value).ToUInt64());
+        else if (type == typeof(BigInteger))
+            WriteArray(typeof(byte[]), ((BigInteger)value).ToByteArray(), false);
+        else if (type == typeof(Complex))
+        {
+            var number = (Complex)value;
+            WriteDouble(number.Real);
+            WriteDouble(number.Imaginary);
+        }
         else if (type == typeof(char))
             WriteChar((char) value);
         else if (type == typeof(string))

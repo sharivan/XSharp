@@ -132,6 +132,12 @@ internal static class Program
             }
             Require(SP(player.Origin.X)==initial["x"]&&SP(player.Origin.Y)==initial["y"]&&SP(player.Velocity.X)==initial["vx"]&&-SP(player.Velocity.Y)==initial["vy"],"Initial motion alignment failed");
             Require(engine.Camera.Left==initial["camera_x"]&&engine.Camera.Top==initial["camera_y"],"Initial camera alignment failed");
+            if (args.Contains("--verify-recording"))
+            {
+                engine.Demo.StartRecording(Path.Combine(output, "recording-smoke.bk2"));
+                var recorded = engine.Demo.StopRecording();
+                Require(recorded.HasInitialState, "Recording did not capture its initial state");
+            }
             int exactPosition=0,exactVelocity=0,exactMotion=0,exactCamera=0,exactRng=0,heldUpdates=0;
             int? firstPosition=null,firstVelocity=null,firstCamera=null,firstRng=null;
             long maxXError=0,maxYError=0;
