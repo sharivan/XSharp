@@ -32,11 +32,12 @@ internal static class Program
                 Console.WriteLine("Parity channel factory stays muted before startup and after logical volume restore; no playback started.");
                 return 0;
             }
-            if(args.Length<4)throw new ArgumentException("movie.bk2 reference-directory imported-level.xlevel empty-output-directory [--native-cadence] [--start-frame=N]");
+            if(args.Length<4)throw new ArgumentException("movie.bk2 reference-directory imported-level.xlevel empty-output-directory [--native-cadence] [--start-frame=N] [--initial-camera-bounds]");
             string moviePath=Path.GetFullPath(args[0]),reference=Path.GetFullPath(args[1]),levelPath=Path.GetFullPath(args[2]),output=Path.GetFullPath(args[3]);
             bool nativeCadence=args.Contains("--native-cadence");
             bool traceFirstDifference=args.Contains("--trace-first-difference");
             bool traceActors=args.Contains("--trace-actors");
+            bool initialCameraBounds=args.Contains("--initial-camera-bounds");
             var movie=Bk2MovieFile.Read(moviePath);
             int startFrame=int.Parse(args.FirstOrDefault(a=>a.StartsWith("--start-frame=",StringComparison.Ordinal))?.Split('=')[1]??"0",CultureInfo.InvariantCulture);
             Require(startFrame>=0&&startFrame<movie.FrameCount,"Start frame must leave at least one input result");
@@ -94,6 +95,21 @@ internal static class Program
             // the vertical viewport inset. Match MoveToLeftTop's conversion.
             engine.Camera.SetOrigin(new Vector(initial["camera_x"],initial["camera_y"])+new Vector(engine.Camera.Width,engine.Camera.Width)*FixedSingle.HALF,false);
             engine.Camera.StopMoving();
+            if(initialCameraBounds)
+            {
+                // X1 stores limits for the top-left corner. The engine constrains the entire viewport.
+                int Word(int address) => System.Buffers.Binary.BinaryPrimitives.ReadUInt16LittleEndian(scene.AsSpan(initialOffset+address));
+                int left=Word(0x1E56),right=Word(0x1E58),top=Word(0x1E5A),bottom=Word(0x1E5C);
+                Require(left<=initial["camera_x"]&&initial["camera_x"]<=right&&top<=initial["camera_y"]&&initial["camera_y"]<=bottom,
+                    "Initial camera is outside its recorded bounds; a transitioning lock needs a separate adapter.");
+                engine.CameraConstraintsBox=new(left,top,right-left+engine.Camera.Width,bottom-top+engine.Camera.Height);
+                // A jump from checkpoint warmup exposes more than one incoming column.
+                foreach(var spawner in engine.Entities.OfType<CameraEventSpawner>().ToArray())
+                {
+                    typeof(CameraEventSpawner).GetField("scanner",Private)!.SetValue(spawner,new CameraEventScanner());
+                    spawner.OnCameraUpdated();
+                }
+            }
             Require(SP(player.Origin.X)==initial["x"]&&SP(player.Origin.Y)==initial["y"]&&SP(player.Velocity.X)==initial["vx"]&&-SP(player.Velocity.Y)==initial["vy"],"Initial motion alignment failed");
             Require(engine.Camera.Left==initial["camera_x"]&&engine.Camera.Top==initial["camera_y"],"Initial camera alignment failed");
             int exactPosition=0,exactVelocity=0,exactMotion=0,exactCamera=0,exactRng=0,heldUpdates=0;
@@ -156,6 +172,7 @@ internal static class Program
                 positionPercent=100.0*exactPosition/comparedInputs,velocityPercent=100.0*exactVelocity/comparedInputs,motionPercent=100.0*exactMotion/comparedInputs,
                 maximumPositionErrorPixels=new{x=maxXError/65536.0,y=maxYError/65536.0},nativeCadenceAssistance=nativeCadence,heldUpdates,diagnostics=new{traceFirstDifference,traceActors},
                 automaticWholeSceneParity=false,muted=true,noRomAtRuntime=true,
+                initialCameraBounds,
                 initialization="One-time X1 strict profile/boots, facing, walking restart counter, paused-ladder or stand pose, player motion/health, camera and RNG alignment. No per-frame correction. Native actor pools, pending engine events and complete SNES state are not imported; normal checkpoint warmup remains."};
             File.WriteAllText(Path.Combine(output,"report.json"),JsonSerializer.Serialize(report,new JsonSerializerOptions{WriteIndented=true}));
             Console.WriteLine(JsonSerializer.Serialize(report));return 0;

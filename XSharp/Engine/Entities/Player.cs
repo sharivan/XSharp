@@ -3382,7 +3382,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
         // X1's wait action retains the landing coordinate until movement resumes.
         capsuleFloorPosition != Origin &&
         base.AutoAdjustOnTheFloorDuringPhysics && !(Physics.UseOriginalLadderTiming && TopLadderClimbing) &&
-        !(Physics.UseOriginalSlopeContact && worldCollider?.LandedOnSlope == true);
+        !HasSlopeSupportForFloorAdjustment;
 
     protected override bool ClearHorizontalVelocityOnBlockedMotion =>
         !(Physics.UseOriginalWalkingStopTiming && Walking) &&

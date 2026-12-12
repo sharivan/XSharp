@@ -8,6 +8,14 @@ namespace XSharp.Engine.Entities;
 
 public partial class Player
 {
+    // A side probe can report a block even when the center is already on the slope.
+    // With no requested motion, floor snapping would pull the player up to the neighboring tile.
+    private bool HasSlopeSupportForFloorAdjustment =>
+        Physics.UseOriginalSlopeContact && worldCollider != null &&
+        (worldCollider.LandedOnSlope ||
+         RequestedPhysicsOrigin == Origin && (Standing || Walking) &&
+         TrySampleSlope(worldCollider, 0, out _, out var correction) && correction == 0);
+
     // $84:935D maps all twelve slope side handlers to LDA00/RTS at977A.
     protected internal override CollisionFlags GetHorizontalCollisionIgnoreFlags(SpriteCollider collider)
         => Physics.UseOriginalSlopeContact && collider == worldCollider

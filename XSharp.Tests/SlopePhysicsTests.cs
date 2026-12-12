@@ -1,11 +1,35 @@
 using XSharp.Engine;
 using XSharp.Engine.Collision;
+using XSharp.Math.Fixed;
 using Xunit;
 
 namespace XSharp.Tests;
 
 public sealed partial class LadderGapPhysicsTests
 {
+    [Fact]
+    public void StandingOnSlopeKeepsCenterContactBesideHigherFlatTile()
+    {
+        var foreground = engine.World.ForegroundLayout;
+        foreground.AddMap((128, 128), CollisionData.SLOPE_4_0);
+        foreground.AddMap((144, 128), CollisionData.SOLID);
+
+        var player = engine.Entities.Create<Probe>().Target;
+        player.Prepare(PlayerPhysicsProfile.MegaManXStrict);
+        player.Origin = (FixedSingle.FromSubpixels(142 * 256 + 128), 128);
+        Assert.True(SnesSlopeSurface.TryGetHeight(CollisionData.SLOPE_4_0, 14, out int height));
+        var slopeTop = Functions.GetMapBoundingBoxFromPos((128, 128)).Top;
+        player.Origin += (0, slopeTop + height + FixedSingle.HALF - player.CollisionBox.Bottom);
+        var standingOrigin = player.Origin;
+
+        Assert.True(player.WorldCollider.LandedOnBlock);
+        player.ConfirmFloorContact();
+        player.Tick(Keys.NONE);
+
+        Assert.True(player.Standing);
+        Assert.Equal(standingOrigin, player.Origin);
+    }
+
     [Theory]
     [InlineData(true)]
     [InlineData(false)]

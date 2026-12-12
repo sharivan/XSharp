@@ -131,3 +131,34 @@ Return starts at 1456 and the first 2.5-pixel rise follows at 1457.
 $87:A0FA calls $82:806E after movement. The assisted audit compares
 both positions at 1/256 pixel through frames 411–811 and 848–1581,
 with removals at 812 and 1582.
+
+## Capsule recording and center slope contact
+
+`Penguin Stage (capsule).bk2` starts from a different save state. The
+opening position, camera, and RNG differ from the end of the cave recording.
+Run the capsule recording separately with `--initial-camera-bounds`. This
+reads the four camera limits in the first captured frame ($1E56 through
+$1E5D) and populates the visible proximity placements at the new camera
+position. The replay still inherits the object pool from checkpoint warmup.
+
+This recording exposed an overlap between the center slope sample and a
+side probe touching solid ground. The combined collision flags classified
+the support as a block, which caused the general floor adjustment to shift
+the standing player up one pixel. A matching center slope sample now
+preserves the standing or walking player's vertical coordinate. The
+regression test uses a slope and an adjacent solid tile.
+
+With initialization from the recorded camera bounds and the slope fix,
+position and velocity agree through frame 894. At frame 895 the camera
+begins to return two updates early and X's stored walking velocity clears.
+The first remaining position difference is 118/256 pixel on Y at 936,
+when the replay lands a frame early. All 1,609 sampled RNG values match.
+The test used no held updates and ran muted.
+
+Among the actor types covered by the lifetime audit, four allocations,
+four activations, and one removal match on the same frame. The capsule
+starts allocated in the reference, while the replay allocates it during
+viewport initialization and activates it on update 1. At 85 the reference
+allocates a full-charge projectile and the replay allocates a semi-charged
+one. This pass did not restore charge state or the live objects from the
+save state.
