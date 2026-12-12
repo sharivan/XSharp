@@ -827,7 +827,11 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
         {
             // The grounded probe reaches below the feet. During a fall the
             // center must actually reach that surface before latching contact.
-            if (Falling && collider.Box.Origin.Y.Floor() + slopeCorrection > requestedOrigin.Y.Floor())
+            // Gravity can reverse VY while the controller is still in GOING_UP.
+            // An uphill horizontal step may already have lifted the collider.
+            // Resolve existing penetration against the pre-step feet as well.
+            var surfaceY = collider.Box.Origin.Y.Floor() + slopeCorrection;
+            if ((Falling || GoingUp && surfaceY >= Origin.Y.Floor()) && surfaceY > requestedOrigin.Y.Floor())
             {
                 collider.Translate((0, requestedOrigin.Y - collider.Box.Origin.Y));
                 WasLanded = false;

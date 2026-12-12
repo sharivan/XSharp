@@ -7,6 +7,68 @@ namespace XSharp.Tests;
 
 public sealed partial class LadderGapPhysicsTests
 {
+    [Fact]
+    public void PenguinOpeningApexResolvesAnUphillStep()
+    {
+        // Opening movie 640..641, entering a shallow slope from the left.
+        var foreground = engine.World.ForegroundLayout;
+        foreground.AddMap((128, 128), CollisionData.SLOPE_16_12);
+        foreground.AddMap((128, 144), CollisionData.UP_SLOPE_BASE);
+        var player = engine.Entities.Create<Probe>().Target;
+        player.Prepare(PlayerPhysicsProfile.MegaManXStrict);
+        player.AscendingJump(20);
+        player.ClearFloorContact();
+        var speed = FixedSingle.FromSubpixels(376);
+        player.SetAirSpeed(speed);
+        player.Velocity = (speed, FixedSingle.FromSubpixels(-19));
+        player.Origin = (FixedSingle.FromSubpixels(220960) - 736, FixedSingle.FromSubpixels(291257) - 1008);
+        var input = Keys.RIGHT;
+        player.PushKeys(input);
+        player.PushKeys(input);
+        player.Tick(input);
+        Assert.Equal(FixedSingle.FromSubpixels(221336) - 736, player.Origin.X);
+        Assert.Equal(FixedSingle.FromSubpixels(290809) - 1008, player.Origin.Y);
+        Assert.Equal(FixedSingle.FromSubpixels(64), player.Velocity.Y);
+    }
+
+    [Fact]
+    public void PenguinSlopeAtJumpApexWaitsForCenterContact()
+    {
+        // Ride Armor movie 371..374, translated by whole tiles.
+        var foreground = engine.World.ForegroundLayout;
+        foreground.AddMap((128, 128), CollisionData.SLOPE_16_8);
+        foreground.AddMap((144, 128), CollisionData.SLOPE_8_0);
+        foreground.AddMap((160, 128), CollisionData.SOLID);
+        foreground.AddMap((128, 144), CollisionData.UP_SLOPE_BASE);
+        foreground.AddMap((144, 144), CollisionData.UP_SLOPE_BASE);
+        var player = engine.Entities.Create<Probe>().Target;
+        player.Prepare(PlayerPhysicsProfile.MegaManXStrict);
+        player.AscendingJump(20);
+        player.ClearFloorContact();
+        var speed = FixedSingle.FromSubpixels(885);
+        player.SetAirSpeed(speed);
+        player.Velocity = (speed, FixedSingle.FromSubpixels(-19));
+        player.Origin = (FixedSingle.FromSubpixels(1434692) - 5472, FixedSingle.FromSubpixels(146068) - 448);
+        var input = Keys.RIGHT | Keys.DASH | Keys.JUMP;
+        player.PushKeys(input);
+        player.PushKeys(input);
+
+        void Step(int x, int y, int vx, int vy)
+        {
+            player.Tick(input);
+            Assert.Equal(FixedSingle.FromSubpixels(x) - 5472, player.Origin.X);
+            Assert.Equal(FixedSingle.FromSubpixels(y) - 448, player.Origin.Y);
+            Assert.Equal(FixedSingle.FromSubpixels(vx), player.Velocity.X);
+            Assert.Equal(FixedSingle.FromSubpixels(vy), player.Velocity.Y);
+        }
+
+        Step(1435577, 146113, 885, 45);
+        Assert.True(player.GoingUp);
+        Step(1436462, 145665, 885, 64);
+        Step(1436838, 145665, 376, 0);
+        Assert.True(player.Walking);
+    }
+
     [Theory]
     [InlineData(true)]
     [InlineData(false)]

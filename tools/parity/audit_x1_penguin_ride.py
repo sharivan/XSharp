@@ -50,7 +50,11 @@ def verify(reference, engine):
     for i, row in enumerate(rows):
         require(row['original_rng'] == row['xsharp_rng'], f'Ride frame {i}: RNG differs')
         require(row['original_health'] == row['xsharp_health'], f'Ride frame {i}: HP differs')
-    for i, row in enumerate(rows[:372]):
+    for i, row in enumerate(rows):
+        if i in (372, 374):
+            expected = ('6', 'GOING_UP') if i == 372 else ('4', 'WALK')
+            require((row['original_state'], row['xsharp_state']) == expected,
+                    f'Ride frame {i}: slope transition differs')
         for field in ('dx', 'dy', 'dvx', 'dvy', 'x_residue', 'y_residue', 'vx_residue', 'vy_residue'):
             require(int(row[field]) == 0, f'Ride frame {i}: {field} differs')
         require(row['original_camera_x'] == row['xsharp_camera_x'], f'Ride frame {i}: horizontal camera differs')

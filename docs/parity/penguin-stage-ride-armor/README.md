@@ -86,13 +86,25 @@ clears at 250 after horizontal separation instead.
 ## Regression boundary
 
 The cadence-assisted audit checks the approach (2,341 updates), then
-player motion and horizontal camera through ride input 371, health and
+player motion and horizontal camera through ride input 604, health and
 RNG through 604. It checks vehicle coordinates, stored speeds, animation
 frame, state, health, shake phase and rider visibility from the initial
 snapshot through 249 and removal at 250. Vehicle HP comparisons mask the
 native damage bit. Visual camera Y has the documented two-pixel exception
 at 87. This is not a comparison of every entity or rendered pixel.
 
-At 372 X is already outside the vehicle. Both sides have stored VY -45
-but Y is 146113/256 on the reference and 146369/256 in XSharp. At 373
-the reference is in state 08 while XSharp has already switched to WALK.
+At 372 X is already outside the vehicle. Gravity reverses stored VY
+from +19 to -45 while the controller is still in state 06. The side
+probe overlaps an incline before the center reaches the surface. Applying
+ground following at this point gave Y 146369/256 instead of 146113/256.
+Strict X1 now waits for the center during the downward sweep. Opening
+input 641 provides the opposite case. The shallow uphill step lifts the
+collider above the surface but the feet started below it, so vertical
+resolution must still correct that overlap. Both cases are covered by
+SlopePhysicsTests using translated terrain from the imported map.
+
+At ride input 373
+the reference reports state 08 while XSharp still shows GOING_UP. The
+motion agrees and both enter WALK at 374. The audit protects the motion
+through 604 and the state at 372 and 374. It does not establish full
+animation parity or independent scheduling of the repeated inputs.
