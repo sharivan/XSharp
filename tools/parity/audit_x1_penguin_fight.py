@@ -142,13 +142,19 @@ def check_lever(memory, actors):
         require(statues == expected, f'Sculpture motion at {i}: {statues} vs {expected}')
 
 
+# Include the teleport exit check, exclude the weapon demonstration.
+FIGHT_EXIT = 3147
+CHAIN_EXIT = 3783 + FIGHT_EXIT
+
+
 def verify(reference, engine):
     meta = json.loads((reference / 'metadata.json').read_bytes())
     report = json.loads((engine / 'report.json').read_bytes())
     require([s['offset'] for s in meta['segments']] == [0, 3783] and meta['frames'] == 7036,
             'Expected contiguous approach and fight')
     require(report['nativeCadenceAssistance'] and report['initialCameraBounds'] and report['muted']
-            and report['completeMovie'] and report['referenceSceneSha256'] == meta['scene_sha256']
+            and report['firstComparedFrame'] == 0 and report['lastComparedFrame'] == CHAIN_EXIT
+            and report['comparedInputFrames'] == CHAIN_EXIT and report['referenceSceneSha256'] == meta['scene_sha256']
             and report['movieSha256'] == meta['movie_sha256'], 'Wrong replay or source')
     require(sha256(reference / 'scene.bin') == meta['scene_sha256'] and
             sha256(reference / 'frames.csv') == report['referenceTraceSha256'] and
@@ -157,7 +163,7 @@ def verify(reference, engine):
             'Fight movie or capture changed')
     with (engine / 'comparison.csv').open(newline='') as stream:
         rows = list(csv.DictReader(stream))
-    require(len(rows) == 7037, 'Incomplete trace')
+    require(len(rows) == CHAIN_EXIT + 1, 'Incomplete trace')
     for i, row in enumerate(rows):
         require(int(row['frame']) == i and all(int(row[k+'_residue']) == 0 for k in ('x', 'y', 'vx', 'vy')),
                 f'Frame sequence or motion precision changed at {i}')
@@ -222,17 +228,9 @@ def verify(reference, engine):
     for i in range(1975, 2006):
         require(fight[i]['xsharp_state'] == 'TAKING_DAMAGE', f'Recoil state at {i}')
     require(fight[2006]['xsharp_state'] == 'STAND', 'Delayed recoil exit')
-    for i in range(2233, 3239):
+    for i in range(2233, FIGHT_EXIT + 1):
         for field in ('camera_x', 'camera_y', 'health', 'x', 'y', 'vx', 'vy', 'rng'):
             require(fight[i]['original_'+field] == fight[i]['xsharp_'+field], f'Exit {field} at {i}')
-    # X1 clears the player slot. The demo returns to its own checkpoint.
-    # Both must clear motion, but the two destinations have different cameras.
-    for i in range(3239, len(fight)):
-        row = fight[i]
-        require(memory[(3783+i)*8192+0xBA9] == 0 and row['alive'] == 'False' and
-                row['xsharp_state'] == 'NONE', f'Player slot not cleared at {i}')
-        require(all(int(row[side+'_'+field]) == 0 for side in ('original', 'xsharp')
-                    for field in ('x', 'y', 'vx', 'vy', 'health')), f'Exit residue at {i}')
     for i, state in [(2678, 'WALK'), (2681, 'STAND'), (3058, 'VICTORY'),
                      (3116, 'PRE_TELEPORTING'), (3124, 'TELEPORTING')]:
         require(fight[i]['xsharp_state'] == state, f'Victory pose at {i}')

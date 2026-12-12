@@ -5,7 +5,7 @@ namespace XSharp.Engine.Entities;
 
 public partial class Player
 {
-    private enum X1VictoryPhase { None, Request, Initialize, Walk, Wait, Pose, Depart, Rise, Gone, Fade }
+    private enum X1VictoryPhase { None, AwaitLanding, Request, Initialize, Walk, Wait, Pose, Depart, Rise, Gone, Fade }
     private X1VictoryPhase victoryPhase;
     private int victoryTimer;
     internal bool X1VictoryActive => victoryPhase != X1VictoryPhase.None;
@@ -14,7 +14,7 @@ public partial class Player
     {
         InputLocked = Invincible = true;
         Shooting = false;
-        victoryPhase = X1VictoryPhase.Request;
+        victoryPhase = Landed ? X1VictoryPhase.Request : X1VictoryPhase.AwaitLanding;
     }
 
     // USA Rev 1 $81:8BB1. This controller continues while $0B9C and the
@@ -24,6 +24,10 @@ public partial class Player
         int center = Engine.Camera.Center.X.Floor();
         switch (victoryPhase)
         {
+            case X1VictoryPhase.AwaitLanding:
+                if (Landed)
+                    victoryPhase = X1VictoryPhase.Request;
+                break;
             case X1VictoryPhase.Request:
                 victoryPhase = X1VictoryPhase.Initialize;
                 break;

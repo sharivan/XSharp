@@ -4497,6 +4497,17 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
             manager.OnBossDefeated(this, killer);
             return;
         }
+        BeginBossVictory(killer);
+    }
+
+    internal void BeginBossVictory(Player killer)
+    {
+        if (killer.Physics.WalkToCenterAfterBossDefeat)
+        {
+            killer.BeginX1Victory();
+            return;
+        }
+
         killer.StopMoving();
         killer.Invincible = true;
         killer.InputLocked = true;

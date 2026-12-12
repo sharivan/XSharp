@@ -3,6 +3,7 @@ namespace XSharp.Engine;
 /// <summary>Original X1 timing calibration, isolated from the general X1 and X2/X3 presets.</summary>
 public sealed record StrictMegaManXPhysicsProfile : MegaManXPhysicsProfile
 {
+    public override bool WalkToCenterAfterBossDefeat => true;
     public override bool UseOriginalWalkingStartTiming => true;
     public override XSharp.Math.Fixed.Geometry.Box GroundDashCollisionBox => ((0,-1),(-9,-17),(9,17));
 

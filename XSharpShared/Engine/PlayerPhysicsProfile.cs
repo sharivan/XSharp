@@ -16,6 +16,9 @@ public record PlayerPhysicsProfile
     public static PlayerPhysicsProfile MegaManX2 { get; } = new MegaManX2PhysicsProfile();
     public static PlayerPhysicsProfile MegaManX3 { get; } = new MegaManX3PhysicsProfile();
 
+    /// <summary>Walk to the viewport center before playing the victory cue.</summary>
+    public virtual bool WalkToCenterAfterBossDefeat => false;
+
     /// <summary>Expose this update's resolved player/weapon motion to later actor controllers.</summary>
     public bool CompletePlayerPhysicsBeforeActors
     {

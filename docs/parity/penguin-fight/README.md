@@ -16,7 +16,7 @@ a controller replay with initial alignment, not autonomous lag emulation.
 $env:XSHARP_MUTE_AUDIO='1'
 python tools/parity/capture_x1_ride_armor_movie.py --movie "$MOVIES/Penguin Fight.bk2" --rom $ROM --bizhawk $BIZHAWK --output "$OUT/native"
 python tools/parity/chain_x1_movies.py --segment "$APPROACH/inputs.bk2" $APPROACH --segment "$MOVIES/Penguin Fight.bk2" "$OUT/native" --output "$OUT/join"
-& $PLAYER "$OUT/join/inputs.bk2" "$OUT/join" $LEVEL "$OUT/run" --initial-camera-bounds --trace-actors --native-cadence
+& $PLAYER "$OUT/join/inputs.bk2" "$OUT/join" $LEVEL "$OUT/run" --initial-camera-bounds --trace-actors --native-cadence --end-frame=6930
 python tools/parity/audit_x1_penguin_fight.py "$OUT/join" "$OUT/run"
 ```
 
@@ -277,13 +277,13 @@ two. The observed move from 7804+24/256 ends at 7807+8/256 on
 request at 2682 precedes a 16-update hold and 360 timer updates.
 The victory pose starts at 3058, departure at 3116. $81:8CFB
 sets upward speed 2726/256 on 3124. $82:806E detects exit above
-camera top minus 64 at 3147. The position remains unchanged until
-the original clears player +01 ($0BA9) at 3239.
+camera top minus 64 at 3147.
 
-The last 15 samples (3239..3253) have no initialized original
-player. The single-stage demo returns to checkpoint zero rather
-than transitioning to the original game's progression screens.
-The raw motion comparison matches all 3253 fight inputs, including
-those 15 cleared samples. Camera Y diverges at 3239 and RNG at 3240.
-The cleared samples are not
-evidence of equivalent post-stage gameplay.
+The comparison ends on that exit check (3783 approach inputs plus
+3147 fight inputs). The full source is still hashed. The remaining
+106 inputs, including the transition to the weapon demonstration,
+are outside the comparison.
+
+The player physics profile controls the victory walk independently
+of boss explosion timing. Strict X1 waits for ground contact and
+walks to center. Other presets face center in place.

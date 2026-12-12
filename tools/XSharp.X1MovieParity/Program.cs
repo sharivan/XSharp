@@ -34,7 +34,7 @@ internal static class Program
                 Console.WriteLine("Parity channel factory stays muted before startup and after logical volume restore; no playback started.");
                 return 0;
             }
-            if(args.Length<4)throw new ArgumentException("movie.bk2 reference-directory imported-level.xlevel empty-output-directory [--native-cadence] [--start-frame=N] [--initial-camera-bounds]");
+            if(args.Length<4)throw new ArgumentException("movie.bk2 reference-directory imported-level.xlevel empty-output-directory [--native-cadence] [--start-frame=N] [--end-frame=N] [--initial-camera-bounds]");
             string moviePath=Path.GetFullPath(args[0]),reference=Path.GetFullPath(args[1]),levelPath=Path.GetFullPath(args[2]),output=Path.GetFullPath(args[3]);
             bool nativeCadence=args.Contains("--native-cadence");
             bool traceFirstDifference=args.Contains("--trace-first-difference");
@@ -43,7 +43,9 @@ internal static class Program
             var movie=Bk2MovieFile.Read(moviePath);
             int startFrame=int.Parse(args.FirstOrDefault(a=>a.StartsWith("--start-frame=",StringComparison.Ordinal))?.Split('=')[1]??"0",CultureInfo.InvariantCulture);
             Require(startFrame>=0&&startFrame<movie.FrameCount,"Start frame must leave at least one input result");
-            int comparedInputs=movie.FrameCount-startFrame,initialOffset=startFrame*8192;
+            int endFrame=int.Parse(args.FirstOrDefault(a=>a.StartsWith("--end-frame=",StringComparison.Ordinal))?.Split('=')[1]??movie.FrameCount.ToString(CultureInfo.InvariantCulture),CultureInfo.InvariantCulture);
+            Require(endFrame>startFrame&&endFrame<=movie.FrameCount,"End frame must follow start and stay within the movie");
+            int comparedInputs=endFrame-startFrame,initialOffset=startFrame*8192;
             using var metadata=JsonDocument.Parse(File.ReadAllText(Path.Combine(reference,"metadata.json")));
             var meta=metadata.RootElement;
             Require(movie.Headers.GetValueOrDefault("SHA1") is "449A00631208FBCC8D58209E66D0D488674B7FB1" or "C65216760BA99178100A10D98457CF11496C2097","Unsupported X1 movie revision");
@@ -136,7 +138,7 @@ internal static class Program
             using var csv=new StreamWriter(Path.Combine(output,"comparison.csv"));
             csv.WriteLine("frame,input,original_x,original_y,original_vx,original_vy,xsharp_x,xsharp_y,xsharp_vx,xsharp_vy,dx,dy,dvx,dvy,x_residue,y_residue,vx_residue,vy_residue,original_state,original_substate,xsharp_state,original_camera_x,original_camera_y,xsharp_camera_x,xsharp_camera_y,original_rng,xsharp_rng,original_health,xsharp_health,alive,freezing,freeze_counter,freeze_duration,health_capacity");
             bool exitController=false;
-            foreach(var expected in rows.Skip(startFrame))
+            foreach(var expected in rows.Skip(startFrame).Take(comparedInputs+1))
             {
                 int frame=expected["frame"];
                 if(frame>startFrame)
@@ -177,14 +179,14 @@ internal static class Program
                     maxYError=System.Math.Max(maxYError,System.Math.Abs(player.Origin.Y.RawValue-((long)expected["y"]<<8)));
                 }
                 csv.WriteLine(string.Join(',',frame,frame==startFrame?0:(int)movie[frame-1],expected["x"],expected["y"],expected["vx"],expected["vy"],x,y,vx,vy,x-expected["x"],y-expected["y"],vx-expected["vx"],vy-expected["vy"],xr,yr,vxr,vyr,expected["state"],expected["substate"],player.State,expected["camera_x"],expected["camera_y"],((double)engine.Camera.Left).ToString(CultureInfo.InvariantCulture),((double)engine.Camera.Top).ToString(CultureInfo.InvariantCulture),expected["rng"],engine.RNG.Value,expected["health"]&127,((double)player.Health).ToString(CultureInfo.InvariantCulture),player.Alive,engine.Freezing,engine.FreezingFrameCounter,engine.FreezingFrames,engine.HealthCapacity));
-                if(frame>startFrame&&(frame%30==0||frame==movie.FrameCount))
+                if(frame>startFrame&&(frame%30==0||frame==endFrame))
                 {
                     using var surface=engine.Device.GetRenderTarget(0);
                     SharpDX.Direct3D9.Surface.ToFile(surface,Path.Combine(output,$"xsharp-{frame}.png"),SharpDX.Direct3D9.ImageFileFormat.Png);
                 }
             }
             var report=new{movie=Path.GetFileName(moviePath),movieSha256=Hash(moviePath),referenceTraceSha256=Hash(trace),referenceSceneSha256=Hash(scenePath),levelSha256=Hash(levelPath),
-                referenceSha256=Hash(trace),romSha1=movie.Headers.GetValueOrDefault("SHA1"),firstComparedFrame=startFrame,lastComparedFrame=movie.FrameCount,completeMovie=startFrame==0,
+                referenceSha256=Hash(trace),romSha1=movie.Headers.GetValueOrDefault("SHA1"),firstComparedFrame=startFrame,lastComparedFrame=endFrame,completeMovie=startFrame==0&&endFrame==movie.FrameCount,
                 firstPositionDifference=firstPosition,firstVelocityDifference=firstVelocity,firstDifference=firstPosition==null?firstVelocity:firstVelocity==null?firstPosition:System.Math.Min(firstPosition.Value,firstVelocity.Value),exactFrames=exactMotion+1,
                 engineBuild=new{coreSha256=Hash(typeof(BaseEngine).Assembly.Location),toolSha256=Hash(Assembly.GetExecutingAssembly().Location)},timingAssistance=new{enabled=nativeCadence,heldUpdates},
                 configuration=new{playerProfile=engine.PlayerProfile.Name,physicsProfile=player.Physics.Name,busterProfile=engine.PlayerBuster.Name,

@@ -336,17 +336,7 @@ public abstract class GameManager
     {
         if (engine.CurrentLevelDefinition != null)
             CompleteStage(engine.CurrentLevelDefinition.Id);
-        if (engine.Boss?.UseX1DefeatSequence == true && player.Landed)
-        {
-            player.BeginX1Victory();
-            return;
-        }
-        player.StopMoving();
-        player.Invincible = true;
-        player.InputLocked = true;
-        player.FaceToScreenCenter();
-        engine.PlayVictorySound();
-        engine.DoDelayedAction((int) (6.5 * 60), () => player.StartTeleporting(true));
+        engine.BeginBossVictory(player);
     }
     public virtual void CompleteStage(string levelId)
     {

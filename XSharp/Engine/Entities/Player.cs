@@ -3497,7 +3497,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
     protected override void DoPhysics()
     {
         x1ExternalMotionX = 0;
-        if (X1VictoryActive)
+        if (X1VictoryActive && victoryPhase != X1VictoryPhase.AwaitLanding)
             return;
         if (HoldDoorLanding) return;
         if (CrossingBossDoor)
