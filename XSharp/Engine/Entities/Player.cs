@@ -1290,6 +1290,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
         originalWallContact = Direction.NONE;
         solidContactSides = solidWallJumpSide = Direction.NONE;
         sceneControlPrepared = false;
+        capsuleFloorPosition = null;
         resolvedWallContact = Direction.NONE;
         initializeFallAfterTransition = false;
         topLadderDescentPhase = TopLadderDescentPhase.NONE;
@@ -3378,6 +3379,8 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
     }
 
     protected override bool AutoAdjustOnTheFloorDuringPhysics =>
+        // X1's wait action retains the landing coordinate until movement resumes.
+        capsuleFloorPosition != Origin &&
         base.AutoAdjustOnTheFloorDuringPhysics && !(Physics.UseOriginalLadderTiming && TopLadderClimbing) &&
         !(Physics.UseOriginalSlopeContact && worldCollider?.LandedOnSlope == true);
 
@@ -3516,6 +3519,8 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
 
     protected override Vector IntegratePhysicsVelocity(bool landed, bool blockedUp)
     {
+        if (!landed || State != PlayerState.STAND || Origin != capsuleFloorPosition)
+            capsuleFloorPosition = null;
         if(saberMotionPrepared)return saberMotion;
         if(shoryukenMotionPrepared)return shoryukenMotion;
         if (hadoukenMotionPrepared)

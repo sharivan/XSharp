@@ -7,7 +7,7 @@
     "spawn": {
       "original": 70,
       "xsharp": 73,
-      "sameFrame": 62,
+      "sameFrame": 63,
       "onlyOriginal": [
         [
           "BattonBone",
@@ -48,12 +48,6 @@
           2296,
           1330,
           1299
-        ],
-        [
-          "ArmorCapsule",
-          2528,
-          624,
-          1727
         ]
       ],
       "onlyXSharp": [
@@ -110,19 +104,13 @@
         [
           "SmallHealthRecover",
           1613
-        ],
-        [
-          "ArmorCapsule",
-          2528,
-          624,
-          1743
         ]
       ]
     },
     "active": {
       "original": 70,
       "xsharp": 73,
-      "sameFrame": 62,
+      "sameFrame": 63,
       "onlyOriginal": [
         [
           "BattonBone",
@@ -163,12 +151,6 @@
           2296,
           1330,
           1300
-        ],
-        [
-          "ArmorCapsule",
-          2528,
-          624,
-          1728
         ]
       ],
       "onlyXSharp": [
@@ -225,19 +207,13 @@
         [
           "SmallHealthRecover",
           1614
-        ],
-        [
-          "ArmorCapsule",
-          2528,
-          624,
-          1744
         ]
       ]
     },
     "despawn": {
       "original": 71,
       "xsharp": 74,
-      "sameFrame": 64,
+      "sameFrame": 65,
       "onlyOriginal": [
         [
           "BusterLemon",
@@ -268,10 +244,6 @@
           2658,
           1287,
           1582
-        ],
-        [
-          "BusterLemon",
-          1638
         ]
       ],
       "onlyXSharp": [
@@ -314,10 +286,6 @@
           2658,
           1287,
           1571
-        ],
-        [
-          "BusterLemon",
-          1637
         ],
         [
           "SmallHealthRecover",
@@ -4187,7 +4155,7 @@
       "active": 1183,
       "despawn": 1359,
       "firstInside": 1195,
-      "lastInside": 1219
+      "lastInside": 1358
     },
     {
       "slot": 152,
@@ -4220,7 +4188,7 @@
       "active": 1222,
       "despawn": 1433,
       "firstInside": 1225,
-      "lastInside": 1292
+      "lastInside": 1342
     },
     {
       "slot": 152,
@@ -4242,7 +4210,7 @@
       "active": 1253,
       "despawn": 1351,
       "firstInside": 1253,
-      "lastInside": 1292
+      "lastInside": 1350
     },
     {
       "slot": 33,
@@ -4263,8 +4231,8 @@
       "spawn": 1341,
       "active": 1342,
       "despawn": 1344,
-      "firstInside": null,
-      "lastInside": null
+      "firstInside": 1342,
+      "lastInside": 1343
     },
     {
       "slot": 152,
@@ -4274,7 +4242,7 @@
       "spawn": 1350,
       "active": 1350,
       "despawn": 1379,
-      "firstInside": 1365,
+      "firstInside": 1350,
       "lastInside": 1372
     },
     {
@@ -4285,7 +4253,7 @@
       "spawn": 1359,
       "active": 1359,
       "despawn": 1381,
-      "firstInside": 1365,
+      "firstInside": 1359,
       "lastInside": 1380
     },
     {
@@ -4296,7 +4264,7 @@
       "spawn": 1361,
       "active": 1361,
       "despawn": 1391,
-      "firstInside": 1365,
+      "firstInside": 1361,
       "lastInside": 1384
     },
     {
@@ -4460,7 +4428,7 @@
       "y": 899,
       "spawn": 1609,
       "active": 1609,
-      "despawn": 1637,
+      "despawn": 1638,
       "firstInside": 1609,
       "lastInside": 1631
     },
@@ -4520,7 +4488,40 @@
       "lastInside": 1718
     },
     {
+      "slot": 41,
+      "kind": "ArmorCapsule",
+      "x": 2528,
+      "y": 624,
+      "spawn": 1727,
+      "active": 1728,
+      "despawn": null,
+      "firstInside": 1746,
+      "lastInside": 2838
+    },
+    {
       "slot": 149,
+      "kind": "CapsuleSolid",
+      "x": 2528,
+      "y": 624,
+      "spawn": 1728,
+      "active": 1728,
+      "despawn": null,
+      "firstInside": 1746,
+      "lastInside": 2838
+    },
+    {
+      "slot": 152,
+      "kind": "CapsuleSolid",
+      "x": 2528,
+      "y": 624,
+      "spawn": 1728,
+      "active": 1728,
+      "despawn": null,
+      "firstInside": 1746,
+      "lastInside": 2838
+    },
+    {
+      "slot": 154,
       "kind": "WallKickEffect",
       "x": 2385,
       "y": 752,
@@ -4531,47 +4532,14 @@
       "lastInside": 1741
     },
     {
-      "slot": 41,
-      "kind": "ArmorCapsule",
-      "x": 2528,
-      "y": 624,
-      "spawn": 1743,
-      "active": 1744,
-      "despawn": null,
-      "firstInside": 1746,
-      "lastInside": 2838
-    },
-    {
-      "slot": 149,
-      "kind": "CapsuleSolid",
-      "x": 2528,
-      "y": 624,
-      "spawn": 1744,
-      "active": 1744,
-      "despawn": null,
-      "firstInside": 1746,
-      "lastInside": 2838
-    },
-    {
-      "slot": 152,
-      "kind": "CapsuleSolid",
-      "x": 2528,
-      "y": 624,
-      "spawn": 1744,
-      "active": 1744,
-      "despawn": null,
-      "firstInside": 1746,
-      "lastInside": 2838
-    },
-    {
       "slot": 156,
       "kind": "X1ArmorCapsuleHologramEffect",
       "x": 2528,
       "y": 634,
-      "spawn": 1871,
-      "active": 1871,
+      "spawn": 1916,
+      "active": 1916,
       "despawn": 2750,
-      "firstInside": 1871,
+      "firstInside": 1916,
       "lastInside": 2749
     }
   ],

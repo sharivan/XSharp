@@ -94,11 +94,23 @@ and moves six pixels per update. The last occupied frame is 734.
 The diagnostic checks both trajectories to 1/256 pixel. It does not
 validate the graphic displayed at each step or other weapon poses.
 
-With cadence assistance, motion matches through 1848 and health and RNG
-match throughout. Camera X diverges at 1293, camera Y at 1848. The
-capsule spawns at 1743 instead of 1727. Native player state $1E/00 at
-1848 already differs from FALL, before the one-pixel Y error at 1849.
-69/70 allocations and activations match and 68/71 removals match.
-The two Batton removals (810 vs 812 and 1578 vs 1582) and a lemon
-(1637 vs 1638) are early. Without assistance the first Spiky spawns
-at 694 and activates at 695. Its removal still falls on 714.
+## Camera and capsule
+
+The X1 minimum at the vertical shaft is 2304. The 31-pixel lock
+produces a half-pixel center. Rounding after the clamp prevents a
+subpixel remainder from stopping camera motion at 2305 on 1293.
+The capsule enters the upward camera strip at 1727 and activates
+at 1728. No per-level position exception or movie frame trigger is used.
+At 1848 the camera completes ordinary tracking at (2361,529).
+It approaches (2480,512) by two pixels per axis starting at 1849.
+The reverse movement starts at 2750. X retains Y 657 + 243/256
+through the grounded wait and return to idle. The observed action
+$1E/00 at 1848 still maps to a FALL pose before the host scene takes
+control. Motion parity alone does not establish animation parity.
+
+The unassisted replay also matches the capsule allocation and activation
+frames. With the two held updates, all 2838 input frames match for position,
+velocity, camera, HP and RNG. All 70 allocations and activations match.
+Two of 71 removals remain early (Batton Bone at 810 and 1578 instead
+of 812 and 1582). The assisted audit is separate from the archived
+unassisted CSV and checks the full motion sequence and event totals.

@@ -14,8 +14,8 @@
   "firstDifference": 1460,
   "exactFrames": 1302,
   "engineBuild": {
-    "coreSha256": "69422127E5535158518F0FB7FB51DDBA9F2EA33C419DB2EBF85817C28EE3F495",
-    "toolSha256": "BAEB9840909F4C2D65034A104F32DB2415CB7ECDFB2F3D3760572317F6966C3E"
+    "coreSha256": "8B435CC3442508E377F61ED925A1431664DFDCA6A28A2F9CFD4CF688379AD51A",
+    "toolSha256": "ECEA0508D8EA70CB741566A30F72E501C8DBC2154B2841D756452BD08F6497EA"
   },
   "timingAssistance": {
     "enabled": false,
@@ -54,7 +54,7 @@
   "exactPosition": 1301,
   "exactVelocity": 2731,
   "exactMotion": 1301,
-  "exactCamera": 2561,
+  "exactCamera": 2817,
   "exactRng": 1301,
   "firstPosition": 1460,
   "firstVelocity": 1752,

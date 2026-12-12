@@ -13,6 +13,34 @@ namespace XSharp.Tests;
 public partial class CommonEnemyIntegrationTests
 {
     [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void PenguinCapsuleUsesEnteringCameraStripRegardlessOfSlotLimits(bool limited)
+    {
+        PrepareEventSpawning();
+        engine.UseOriginalObjectSlots = limited;
+        PrepareFacingSprite<ArmorCapsule>(X1CapsulePresentation.BodyKey, "Original", 14);
+        var fixture = LevelPackageTests.Fixture();
+        fixture["entities/entities.json"].AsArray().Add(JsonSerializer.SerializeToNode(new
+        {
+            ClassName = "func_capsule",
+            Properties = new { Game = "X1", Part = "Legs", origin = new { x = 2528, y = 624 },
+                CameraTarget = new { x = 2480, y = 512 } }
+        }));
+        using var archive = LevelPackageTests.Archive(fixture);
+        foreach (var action in LevelEntityLoader.Prepare(LevelPackage.Read(archive))) action(engine);
+        var capsule = Assert.Single(engine.Entities.OfType<ArmorCapsule>());
+        Assert.True(capsule.SpawnOnCameraColumn);
+        var scanner = Assert.Single(engine.Entities.OfType<CameraEventSpawner>());
+        engine.Camera.SetOrigin(2432, 786, false);
+        scanner.OnCameraUpdated();
+        Assert.False(capsule.Spawning);
+        engine.Camera.SetOrigin(2432, 783, false);
+        scanner.OnCameraUpdated();
+        Assert.True(capsule.Spawning);
+    }
+
+    [Theory]
     [InlineData(X3CapsuleSequence.Legs, false)]
     [InlineData(X3CapsuleSequence.HelmetChip, true)]
     public void NamedCapsulePlacementUsesAuthoredPaletteAndProximityPolicyBeforeCreatingResources(X3CapsuleSequence sequence, bool enhanced)

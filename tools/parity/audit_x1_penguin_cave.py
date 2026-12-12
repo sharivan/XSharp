@@ -77,13 +77,9 @@ def verify_spiky(reference, engine):
     for i, row in enumerate(rows):
         for field in ('health', 'rng'):
             require(row['original_'+field] == row['xsharp_'+field], f'Assisted frame {i}: {field} mismatch')
-        if i > 1848:
-            continue
         for field in ('dx', 'dy', 'dvx', 'dvy', 'x_residue', 'y_residue', 'vx_residue', 'vy_residue'):
             require(int(row[field]) == 0, f'Assisted frame {i}: {field} mismatch')
-        for field, last in [('camera_x', 1292), ('camera_y', 1847)]:
-            if i > last:
-                continue
+        for field in ('camera_x', 'camera_y'):
             require(row['original_'+field] == row['xsharp_'+field], f'Assisted frame {i}: {field} mismatch')
 
     for i, native, state in [(714, 4, 'WALK'), (747, 8, 'FALL'), (1727, 6, 'GOING_UP')]:
@@ -91,7 +87,7 @@ def verify_spiky(reference, engine):
         require((int(row['original_state']), int(row['original_substate']), row['xsharp_state'])
                 == (native, 2, state), f'Assisted frame {i}: player state')
     events = audit_lifetimes(scene, engine/'actors', rows, frame_origin=991)['events']
-    for field, count, matched in [('spawn', 70, 69), ('active', 70, 69), ('despawn', 71, 68)]:
+    for field, count, matched in [('spawn', 70, 70), ('active', 70, 70), ('despawn', 71, 69)]:
         event = events[field]
         require(event['original'] == count and event['sameFrame'] >= matched and event['xsharp'] == count,
                 f'Assisted cave {field} regressed')
@@ -159,6 +155,8 @@ def audit_cave(reference, engine):
     verify_first_bat(scene, engine/'actors')
     verify_second_bat_drop(scene, engine/'actors')
     for side in ('original', 'xsharp'):
+        capsule = [(r['x'], r['y'], r['spawn'], r['active']) for r in timing[side] if r['kind'] == 'ArmorCapsule']
+        require(capsule == [(2528, 624, 1727, 1728)], f'{side}: capsule activation diverged: {capsule}')
         bats = [(r['x'], r['y'], r['spawn'], r['active']) for r in timing[side] if r['kind'] == 'BattonBone']
         require(bats[:5] == [(1637, 1104, 157, 158), (1784, 1204, 244, 245),
                              (1825, 1268, 289, 290), (1874, 1325, 311, 312),

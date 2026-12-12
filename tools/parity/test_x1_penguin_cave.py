@@ -12,6 +12,15 @@ ROOT = Path(__file__).resolve().parents[2]/'docs/parity/penguin-stage-cave'
 
 
 class CaveReferenceTests(unittest.TestCase):
+    def test_capsule_is_allocated_before_the_floor_enters_view(self):
+        scene = gzip.decompress((ROOT/'native/scene.bin.gz').read_bytes())
+        for i, top, expected in [(1726, 658, []), (1727, 655, [False]), (1728, 652, [True])]:
+            frame = scene[i*8192:(i+1)*8192]
+            self.assertEqual(int.from_bytes(frame[0x1E50:0x1E52], 'little'), top)
+            capsule = [(live, x, y) for _, kind, live, x, y in native_actors(frame)
+                       if kind == 'ArmorCapsule']
+            self.assertEqual(capsule, [(live, 2528, 624) for live in expected])
+
     def test_spiky_shell_and_exposed_wheel_are_hit_by_one_shot(self):
         scene = gzip.decompress((ROOT/'native/scene.bin.gz').read_bytes())
         def slot(i, address):

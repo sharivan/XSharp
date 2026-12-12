@@ -4,7 +4,7 @@ using XSharp.Math.Fixed.Geometry;
 
 namespace XSharp.Engine.Entities;
 
-/// <summary>Opt-in column streaming for reviewed placements. Ordinary authored proximity stays camera-area based.</summary>
+/// <summary>Stream proximity placements from the bands exposed by camera movement.</summary>
 public sealed class CameraEventSpawner : Entity, ICameraUpdateObserver
 {
     private CameraEventScanner scanner = new();
@@ -24,9 +24,14 @@ public sealed class CameraEventSpawner : Entity, ICameraUpdateObserver
     public void OnCameraUpdated()
     {
         var bands = scanner.Step((ushort) Engine.Camera.Left.Floor(), (ushort) Engine.Camera.Top.Floor());
+        if (bands.Length == 0)
+            return;
         foreach (var entity in Engine.Entities.Where(e => e.SpawnOnCameraColumn && e.SpawnOnNear && !e.Alive && !e.Spawning).ToArray())
         {
-            if (entity.Dead && !entity.Respawnable && !entity.KilledOnOffscreen)
+            // Re-entering a column is the rearm condition. The touch-mode
+            // cooldown would miss a quick reversal until the next crossing.
+            if (entity is Items.Item { Collected: true } ||
+                entity.Dead && !entity.Respawnable && !entity.KilledOnOffscreen)
                 continue;
             // Placement, not the last moving/death position, identifies the original event.
             var position = entity.ProximitySpawnOrigin;

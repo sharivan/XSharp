@@ -20,13 +20,25 @@ its reset/load timing is not certified against all native checkpoints. Widescree
 streaming and camera jumps crossing several columns are separate policies, not
 reasons to silently rescan the entire viewport each update.
 
-The core's `CameraEventSpawner` opts reviewed placements into this scheduler with
-`SpawnOnCameraColumn`. Ordinary authored `Place` entities retain camera-area touch
-activation unless this property is selected. The spawner is a saved simulation
+The core's `CameraEventSpawner` scans proximity placements by default,
+including ordinary sprites and logical entities. An explicitly authored
+`SpawnOnCameraColumn = false` keeps the camera-area touch behavior.
+Neither mode schedules entities with `SpawnOnNear = false`.
+The spawner is a saved simulation
 entity, requires no audio/graphics assets, and initializes through the existing
 deferred spawn lifecycle. It restores authored placement coordinates before
 testing approach and activation. A still-visible dead placement is not repeatedly
 activated merely because a cooldown expired.
+
+In X1 Rev 1, $00:DC92 compares the camera top with its previous value.
+The upward branch sets the strip top to camera Y minus 32 and its height
+to 32. $00:DD13 checks event Y against that strip before $00:DD26
+checks the event record and $00:DD48 selects the allocation pool.
+The boots capsule is an ordinary event in that pass. At Penguin cave input
+1726 the camera top is 658 and Y 624 is outside [626,658). At 1727 the
+top reaches 655 and [623,655) admits the event. Slot $0E68 initializes
+on 1728. The old 16-pixel touch margin admitted it on 1743. See the
+[capture and replay procedure](../parity/penguin-stage-cave/README.md).
 
 `Sprite.Place` previously spawned immediately inside the camera area without
 checking the approach restriction. Initial placement now consults the same

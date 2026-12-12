@@ -14,7 +14,7 @@ namespace XSharp.Engine.Entities.Objects;
 /// <summary>Native X1 ordinary capsule body, compound solids and scene host.
 /// WorldControl alone advances acquisition; the player scene executes its
 /// effects without starting a second acquisition clock.</summary>
-public sealed partial class ArmorCapsule
+public sealed partial class ArmorCapsule : ICameraUpdateObserver
 {
     private static void PrecacheX1()
     {
@@ -35,6 +35,7 @@ public sealed partial class ArmorCapsule
     private EntityReference x1SavedCameraFocus;
     private Box x1SavedCameraBounds;
     private bool x1CameraOwned, x1Captured, x1SolidsOpen;
+    private bool x1CameraEntryPending, x1CameraReturnPending;
     private long x1InitializedFrame;
     private Direction x1PlayerBlockingSides, x1PlayerWallJumpSide;
     private int X1Stage => Part switch
@@ -124,16 +125,33 @@ public sealed partial class ArmorCapsule
     {
         x1SavedCameraBounds = Engine.CameraConstraintsBox;
         x1SavedCameraFocus = Engine.Entities.GetReferenceTo(Engine.Camera.FocusOn); x1CameraOwned = true;
-        if (CameraTarget is { } target)
+        x1CameraEntryPending = CameraTarget.HasValue;
+    }
+    // X1's camera has already tracked the player on the activation frame.
+    // Publish the new target after tracking, for the following update.
+    void ICameraUpdateObserver.OnCameraUpdated()
+    {
+        if (x1CameraReturnPending)
         {
+            x1CameraReturnPending = false;
+            Engine.CameraConstraintsBox = x1SavedCameraBounds;
+            Engine.Camera.RestoreFocus(x1SavedCameraFocus?.Target, 2);
+            x1CameraOwned = false;
+        }
+        else if (x1CameraEntryPending && CameraTarget is { } target)
+        {
+            x1CameraEntryPending = false;
             Engine.CameraConstraintsBox = new(target.X, target.Y, Engine.Camera.Width, Engine.Camera.Height);
-            Engine.Camera.MoveToLeftTop(target);
+            Engine.Camera.MoveToLeftTop(target, (2, 2));
         }
     }
-    private void x1ReleaseScene()
+    private void x1ReleaseScene(bool afterCamera = false)
     {
         PlayerScene?.Release();
         if (!x1CameraOwned) return;
+        x1CameraEntryPending = false;
+        x1CameraReturnPending = afterCamera && CameraTarget.HasValue;
+        if (x1CameraReturnPending) return;
         Engine.CameraConstraintsBox = x1SavedCameraBounds; Engine.Camera.FocusOn = x1SavedCameraFocus?.Target;
         x1CameraOwned = false;
     }
@@ -151,7 +169,7 @@ public sealed partial class ArmorCapsule
         {
             if (step.DialogueMessage.HasValue) { custom.Show(); source.DialogueSource = custom; }
             if (step.RestorePlayerAndCamera && !x1Captured)
-            { x1ReleaseScene(); DialogueFinished?.Invoke(this, x1Owner?.Target); }
+            { x1ReleaseScene(afterCamera: true); DialogueFinished?.Invoke(this, x1Owner?.Target); }
             return;
         }
         if (step.DialogueMessage is { } message && Engine.Entities.TryCreate<X1CapsuleDialogueHUD>(out var hud,
@@ -161,7 +179,7 @@ public sealed partial class ArmorCapsule
             Engine.Entities.TryCreate<X1CapsulePortraitHUD>(out var face, new { Stage = X1Stage, DialogueSource = text, Layer = 1 }))
         { x1Portrait = face; face.Target.Spawn(); }
         if (step.RestorePlayerAndCamera && !x1Captured)
-        { x1ReleaseScene(); DialogueFinished?.Invoke(this, x1Owner?.Target); }
+        { x1ReleaseScene(afterCamera: true); DialogueFinished?.Invoke(this, x1Owner?.Target); }
     }
     private static X3CapsuleCollisionControl.Rectangle x1PlayerBox(Player player)
     {

@@ -7,6 +7,7 @@ public partial class Player
     private bool sceneControlPrepared;
     private Vector sceneControlMotion;
     private PlayerState sceneControlPose;
+    private Vector? capsuleFloorPosition;
 
     internal bool HasFloorContact => HasSolidContact(Direction.DOWN) ||
         CheckCollisionWithWorld && WorldCollider.Landed || CheckCollisionWithSolidSprites && SpriteCollider.Landed;
@@ -32,6 +33,8 @@ public partial class Player
         sceneControlPrepared = true;
         sceneControlMotion = frame.Motion;
         sceneControlPose = frame.Pose;
+        capsuleFloorPosition = source is Objects.X1CapsulePlayerScene { Phase: Objects.X1CapsulePlayerScene.ScenePhase.Waiting }
+            && frame.Pose == PlayerState.STAND && frame.Motion == Vector.NULL_VECTOR ? Origin : null;
         Velocity = frame.Velocity;
         LastVelocity = previous;
         SetState(frame.Pose, frame.AnimationStart);

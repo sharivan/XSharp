@@ -11,6 +11,7 @@ public class Camera : Entity
 {
     private EntityReference focusOn = null;
     private Vector moveDistance;
+    private FixedSingle? focusReturnSpeed;
 
     public bool NoConstraints
     {
@@ -146,6 +147,7 @@ public class Camera : Entity
         set
         {
             focusOn = value;
+            focusReturnSpeed = null;
             if (FocusOn != null)
                 MoveToFocus();
         }
@@ -259,8 +261,16 @@ public class Camera : Entity
 
     public void MoveToOrigin(Vector origin, Vector velocity)
     {
+        focusReturnSpeed = null;
         focusOn = null;
         MoveToOriginInternal(origin, velocity);
+    }
+
+    internal void RestoreFocus(Entity target, FixedSingle speed)
+    {
+        FocusOn = target;
+        if (target != null)
+            focusReturnSpeed = speed;
     }
 
     private bool MoveToOriginInternal(Vector origin, Vector velocity)
@@ -269,6 +279,10 @@ public class Camera : Entity
             return false;
 
         var moveTo = ClampToBounds(origin.RoundToFloor());
+        // A 31-pixel camera trigger can put a bound on a half pixel.
+        // Resolve the destination on X1's integer grid before testing STEP_SIZE.
+        if (FocusOn is Player { Physics: StrictMegaManXPhysicsProfile })
+            moveTo = moveTo.RoundToFloor();
         var dx = moveTo.X - Origin.X;
         var dy = moveTo.Y - Origin.Y;
         Vector moveDistance = (dx.Abs, dy.Abs);
@@ -327,7 +341,14 @@ public class Camera : Entity
 
     private void MoveToFocus()
     {
-        MoveToFocus(GetSmoothVelocity());
+        if (focusReturnSpeed is not { } speed)
+        {
+            MoveToFocus(GetSmoothVelocity());
+            return;
+        }
+        MoveToFocus((speed, speed));
+        if (moveDistance.X <= speed && moveDistance.Y <= speed)
+            focusReturnSpeed = null;
     }
 
     public void StopMoving()

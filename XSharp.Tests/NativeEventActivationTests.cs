@@ -112,6 +112,28 @@ public partial class CommonEnemyIntegrationTests
     }
 
     [Fact]
+    public void PlainPlacementsUseCameraBandsAndLeaveExplicitSpawnsAlone()
+    {
+        PrepareEventSpawning();
+        var logical = engine.Entities.Create<ColumnPlacementProbe>(new { Origin = new Vector(319, 128) }).Target;
+        var sprite = engine.Entities.Create<ColumnSpriteProbe>(new { Origin = new Vector(288, 128) }).Target;
+        var manual = engine.Entities.Create<ColumnPlacementProbe>(new { Origin = new Vector(288, 128) }).Target;
+        logical.Place();
+        sprite.Place();
+        var scanner = Assert.Single(engine.Entities.OfType<CameraEventSpawner>());
+        scanner.OnCameraUpdated();
+        engine.Camera.SetOrigin(159, 128, false);
+        scanner.OnCameraUpdated();
+        Assert.False(logical.Spawning);
+        Assert.False(sprite.Spawning);
+        engine.Camera.SetOrigin(160, 128, false);
+        scanner.OnCameraUpdated();
+        Assert.True(logical.Spawning);
+        Assert.True(sprite.Spawning);
+        Assert.False(manual.Spawning);
+    }
+
+    [Fact]
     public void GunVoltActivatesOnTheEnteringColumnAndNotByElapsedTimeOrPlayerDistance()
     {
         PrepareEventSpawning();

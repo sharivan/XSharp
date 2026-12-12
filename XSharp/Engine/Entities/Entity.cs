@@ -281,19 +281,26 @@ public abstract partial class Entity : IIndexedNamedFactoryItem
         set;
     } = false;
 
-    /// <summary>Scan newly entering SNES camera columns instead of camera touch events.</summary>
+    private bool? columnActivation;
+
+    /// <summary>Placed entities use entering camera bands by default. Explicit false selects camera touch.</summary>
     public bool SpawnOnCameraColumn
     {
-        get;
+        get => columnActivation ?? SpawnOnNear;
         set
         {
-            field = value;
+            columnActivation = value;
             if (value && SpawnOnNear && Engine?.Entities != null)
                 CameraEventSpawner.Ensure(Engine);
         }
     }
     internal Vector ProximitySpawnOrigin => initParams.TryGetValue("Origin", out var value) ? (Vector) value : Origin;
-    internal bool UseX1CameraEventSlot => SpawnOnCameraColumn && Engine.UseOriginalObjectSlots && Engine.CurrentGame == Content.OriginalGame.X1;
+    // Explicit native placements include controllers such as Axe Max, which
+    // owns an enemy slot even though its root is a Sprite. Generic logical
+    // placements must not exhaust the optional X1 enemy pool.
+    internal bool UseX1CameraEventSlot => SpawnOnCameraColumn && Engine.UseOriginalObjectSlots &&
+        Engine.CurrentGame == Content.OriginalGame.X1 &&
+        (columnActivation == true || this is Enemies.Enemy or Objects.ArmorCapsule);
     public virtual bool CanSpawnFromProximity()
     {
         var direction = Engine.Camera.GetDirection(this);
