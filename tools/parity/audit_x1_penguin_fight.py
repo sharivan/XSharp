@@ -158,7 +158,7 @@ def verify(reference, engine):
     with (engine / 'comparison.csv').open(newline='') as stream:
         rows = list(csv.DictReader(stream))
     require(len(rows) == 7037, 'Incomplete trace')
-    for i, row in enumerate(rows[:3784+2002]):
+    for i, row in enumerate(rows[:3784+2232]):
         require(int(row['frame']) == i and all(int(row[k+'_residue']) == 0 for k in ('x', 'y', 'vx', 'vy')),
                 f'Frame sequence or motion precision changed at {i}')
     for i, row in enumerate(rows[:3784]):
@@ -168,8 +168,8 @@ def verify(reference, engine):
     for field in ('x', 'y', 'vx', 'vy', 'camera_x', 'camera_y', 'rng', 'health'):
         bad = [i for i, row in enumerate(fight) if row['original_'+field] != row['xsharp_'+field]]
         print(field, bad[0] if bad else None, len(bad))
-    for i, row in enumerate(fight[:2003]):
-        fields = ('x', 'y', 'vx', 'vy', 'camera_x', 'camera_y', 'health', 'rng')
+    for i, row in enumerate(fight[:2233]):
+        fields = ('x', 'y', 'vx', 'vy', 'camera_x', 'camera_y', 'health')
         for field in fields:
             require(row['original_'+field] == row['xsharp_'+field],
                     f'Fight {i}: {field} {row["original_"+field]} vs {row["xsharp_"+field]}')
@@ -211,15 +211,40 @@ def verify(reference, engine):
     check_breath(memory, engine / 'actors')
     check_ice(memory, engine / 'actors')
     check_lever(memory, engine / 'actors')
-    for i in range(1975, 2003):
+    for i in (*range(1469, 1475), 1539, *range(2026, 2032)):
+        frame = 3783 + i
+        snapshot = json.loads((engine / 'actors' / f'{frame}.json').read_bytes())['actors']
+        kind = 'BusterLemon' if i == 1539 else 'X1FullCharge'
+        shot, = [a for a in snapshot if a['type'] == kind and a['Alive']]
+        slot = frame * 8192 + 0x1228
+        expected = int.from_bytes(memory[slot+5:slot+7], 'little')
+        require(int(shot['x']) == expected, f'Blizzard muzzle at {i}')
+    for i in range(1975, 2006):
         require(fight[i]['xsharp_state'] == 'TAKING_DAMAGE', f'Recoil state at {i}')
-    for i in range(2003, 2035):
-        require(fight[i]['original_rng'] == fight[i]['xsharp_rng'], f'RNG after contact at {i}')
-    for i in range(403, 1976):
+    require(fight[2006]['xsharp_state'] == 'STAND', 'Delayed recoil exit')
+    for i in range(2233, 3239):
+        fields = ['camera_x', 'camera_y', 'health']
+        if i < 2678:
+            fields.append('vx')
+        if i < 2679:
+            fields.append('x')
+        if i < 3125:
+            fields.append('y')
+        for field in fields:
+            require(fight[i]['original_'+field] == fight[i]['xsharp_'+field], f'Exit {field} at {i}')
+    for i in range(2065):
+        require(fight[i]['original_rng'] == fight[i]['xsharp_rng'], f'Fight RNG at {i}')
+    for i in range(403, 2173):
         frame = 3783 + i
         snapshot = json.loads((engine / 'actors' / f'{frame}.json').read_bytes())['actors']
         boss, = [a for a in snapshot if a['type'] == 'ChillPenguin' and a['Alive']]
         slot = frame * 8192 + 0xE68
+        if 2037 <= i <= 2172:
+            state = 'TAKING_DAMAGE' if i < 2059 else 'SHOOTING_ICE' if i < 2172 else 'DYING'
+            require(boss['penguin']['state'] == state, f'Final boss controller at {i}')
+        if 2006 <= i <= 2036:
+            pose = {6: 'Falling', 8: 'Landing', 10: 'Idle'}[memory[slot + 3]]
+            require(boss['penguin']['animation'] == pose, f'Lever descent pose at {i}')
         for axis, offset in [('x', 4), ('y', 7)]:
             expected = int.from_bytes(memory[slot+offset:slot+offset+3], 'little')
             require(boss[axis] * 256 == expected, f'Boss {axis} at {i}')

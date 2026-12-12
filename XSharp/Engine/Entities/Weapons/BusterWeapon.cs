@@ -45,6 +45,8 @@ public abstract class BusterWeapon : Weapon, INativeWeaponAttack
         ? Damage > 0 && TouchesClosedHitbox(enemy)
         : base.CanHit(enemy);
 
+    protected Vector X1GunAnchor => Shooter is Player player ? player.X1GunAnchor : Shooter.Origin;
+
     private bool UsesX1ShotSlot => Engine.UseOriginalObjectSlots &&
         (this is X1FullCharge || this is BusterSemiCharged { InitialX1GunPose: not null } ||
          this is BusterLemon { InitialX1GunPose: not null } && Profile is MegaManXBusterProfile);

@@ -80,7 +80,7 @@ public class BusterSemiCharged : BusterWeapon, IFSMEntity<SemiChargedState>
         if (InitialX1GunPose is byte pose)
         {
             DefaultDirection = Direction.RIGHT;
-            Origin = X1ArmBusterControl.GunOrigin(Shooter.Origin, pose, Direction == Direction.RIGHT);
+            Origin = X1ArmBusterControl.GunOrigin(X1GunAnchor, pose, Direction == Direction.RIGHT);
         }
     }
 
@@ -102,7 +102,7 @@ public class BusterSemiCharged : BusterWeapon, IFSMEntity<SemiChargedState>
         {
             if (FrameCounter < 10)
             {
-                var muzzle = X1ArmBusterControl.GunOrigin(Shooter.Origin, pose, Direction == Direction.RIGHT, Origin);
+                var muzzle = X1ArmBusterControl.GunOrigin(X1GunAnchor, pose, Direction == Direction.RIGHT, Origin);
                 Origin = FrameCounter == 0 ? muzzle : new Vector(muzzle.X, Origin.Y);
             }
             else

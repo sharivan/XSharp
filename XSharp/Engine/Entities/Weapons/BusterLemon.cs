@@ -137,7 +137,7 @@ public class BusterLemon : BusterWeapon, IFSMEntity<LemonState>
     {
         base.OnPostThink();
         if (nativeInitializationFrame == Engine.FrameCounter && InitialX1GunPose is { } pose)
-            Origin = WithX1ShotFractions(X1ArmBusterControl.GunOrigin(Shooter.Origin, pose, Direction == Direction.RIGHT));
+            Origin = WithX1ShotFractions(X1ArmBusterControl.GunOrigin(X1GunAnchor, pose, Direction == Direction.RIGHT));
     }
 
     private void OnExploding(EntityState state, long frameCounter)

@@ -28,7 +28,7 @@ public sealed class X1FullCharge : BusterCharged
         pendingImpact = null;
     }
 
-    private Vector Muzzle() => X1ArmBusterControl.GunOrigin(Shooter.Origin, GunPose, Direction == Direction.RIGHT);
+    private Vector Muzzle() => X1ArmBusterControl.GunOrigin(X1GunAnchor, GunPose, Direction == Direction.RIGHT);
 
     protected override void OnFrame()
     {

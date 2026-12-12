@@ -121,6 +121,12 @@ public sealed partial class LadderGapPhysicsTests : IDisposable
             OnAnimationEnd(CurrentAnimation);
             DoPhysics();
         }
+        internal void StartRecoil()
+        {
+            Velocity = (Physics.RecoilSpeedX, Physics.RecoilSpeedY);
+            SetState(PlayerState.TAKING_DAMAGE, Direction.RIGHT, 0);
+        }
+
         internal void Tick(Keys input, bool animate = false)
         {
             PushKeys(input);
@@ -129,6 +135,42 @@ public sealed partial class LadderGapPhysicsTests : IDisposable
                 OnPostRender();
             DoPhysics();
         }
+    }
+
+    [Fact]
+    public void StrictX1RecoilAdvancesHeldBusterCharge()
+    {
+        engine.PlayerBuster = XSharp.Engine.Players.BusterProfile.X1;
+        var player = engine.Entities.Create<Probe>().Target;
+        player.Prepare(PlayerPhysicsProfile.MegaManXStrict);
+        PutCommandPlayerOnFloor(player);
+        player.StartRecoil();
+        for (int tick = 0; tick < 10; tick++)
+            player.Tick(Keys.SHOT);
+
+        Assert.True(player.TakingDamage);
+        Assert.Equal(171, player.X1BusterChargeState.Countdown);
+    }
+
+    [Fact]
+    public void StrictX1RecoilExitUsesTheControllerClockAndRetainsIncomingSpeed()
+    {
+        var player = engine.Entities.Create<Probe>().Target;
+        player.Prepare(PlayerPhysicsProfile.MegaManXStrict);
+        PutCommandPlayerOnFloor(player);
+        player.StartRecoil();
+        for (int tick = 1; tick <= 30; tick++)
+        {
+            player.Tick(Keys.NONE, animate: true);
+            Assert.True(player.TakingDamage, $"Recoil ended at tick {tick}");
+        }
+
+        var previous = player.Origin;
+        var speed = player.Velocity;
+        player.Tick(Keys.NONE, animate: true);
+        Assert.True(player.Standing);
+        Assert.Equal(previous, player.Origin);
+        Assert.Equal(speed, player.Velocity);
     }
 
     [Theory]

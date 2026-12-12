@@ -158,8 +158,8 @@ first active position (7888.1875,264.6328125) at fight 403. No later
 position corrections are injected.
 
 The continuous replay matches X position and stored velocity for the
-3783 approach inputs and the first 2002 fight inputs. Boss position
-matches in both axes including fractions from 403 through 1975.
+3783 approach inputs and the first 2232 fight inputs. Boss position
+matches in both axes including fractions from 403 through the lethal hit on 2172.
 The audit also checks the boss HP, both sculpture impacts in the first
 blizzard, and the onset of the freeze. This is not a pixel comparison.
 
@@ -183,8 +183,39 @@ When the sculpture reaches the wall exactly at 7704 on 1460, it
 breaks on the next update. On 1982 it would move from 7705 to 7703,
 past the boundary, so the break and random draws occur immediately.
 
-The replay matches motion, camera, HP and RNG through 2002. On 2003
-XSharp leaves recoil early (native idle request at 2006). The second
-lever descent also hits the shared fall speed cap on 2000 while the
-original still accelerates to 1984/256 before landing on 2007. RNG
-first differs at 2035 and HP at 2167. The fight remains open.
+## Recoil exit and second lever descent
+
+X1 Rev 1 $81:86A3 checks the animation-end bit at +$0F before
+the floor response. On 2006 (31 updates after impact), the grounded
+branch calls $81:95D6 and requests idle without moving. The incoming
+VX=-138/256 and VY=-64/256 (positive up) remain until 2007, even
+with wind pushing X into the left wall. The airborne branch calls
+$81:9662 to request falling. Only the grounded branch is exercised
+by this capture.
+
+The held charge countdown at $0BFF stays at 124 through 1976,
+reaches 123 on 1977, 94 on 2006 and 75 on 2025. Blocking shots
+during recoil must still allow the counter to advance. X releases
+on 2026. The reference hit on 2037 takes Penguin from 6 HP to 3.
+
+Penguin's second descent reaches 1984/256 downward on 2007.
+Floor contact retains the fractional byte at Y=428+38/256. The boss
+stays in controller $02 through landing (substate $08) and the
+idle wait ($0A, timer 30 on 2019). The shot interrupts this wait.
+
+## Muzzle timing in wind and final hit
+
+On 1469 and 2026 the full charge in $1228 follows X before the
+two-pixel left wind displacement. On 2026 weapon +$3C is $2A
+(offset +36,+1), X ends at integer 7710 and the shot is at 7748.
+The same difference occurs for the pellet on 1539. The audit checks
+integer shot X only. Recycled shot fractions and some muzzle Y poses
+(e.g. the pellet on 1475) still differ.
+
+The full charge hits on 2037. Penguin enters the ice attack on 2059
+and dies on 2172. The audit protects boss HP and coordinates through
+that hit and checks the controller changes. The random stream first
+differs at 2065. In the victory sequence, XSharp still diverges in VY
+at 2233, VX at 2678, X at 2679 and Y at 3125. Camera and HP match
+through 3238, before the native player slot clears. These comparisons
+use the recorded update cadence and do not validate visual parity.

@@ -405,7 +405,7 @@ public class ChillPenguin : Boss, IFSMEntity<ChillPenguinState>
     internal override int IntroSpawnDelay => 59;
 
     protected override FixedSingle GetTerminalDownwardSpeed()
-        => State == ChillPenguinState.INTRODUCING ? 10 : base.GetTerminalDownwardSpeed();
+        => State is ChillPenguinState.INTRODUCING or ChillPenguinState.HANGING ? 10 : base.GetTerminalDownwardSpeed();
 
     public override FixedSingle GetGravity()
     {
@@ -488,6 +488,14 @@ public class ChillPenguin : Boss, IFSMEntity<ChillPenguinState>
                 }
                 break;
 
+            case ChillPenguinState.HANGING:
+                // The floor resolver replaces the integer word only.
+                PlaceWithoutCollision((Origin.X, RequestedPhysicsOrigin.Y +
+                    (Origin.Y.Floor() - RequestedPhysicsOrigin.Y.Floor())));
+                leverLandingTicks = 0;
+                SetCurrentAnimationByName("Landing");
+                return;
+
             case ChillPenguinState.TAKING_DAMAGE:
                 State = ChillPenguinState.IDLE;
                 break;
@@ -556,6 +564,21 @@ public class ChillPenguin : Boss, IFSMEntity<ChillPenguinState>
                 StepRecoil(++actionTicks);
                 return;
             case ChillPenguinState.HANGING:
+                if (leverLandingTicks >= 0)
+                {
+                    // Two six-tick landing frames, then a 30-tick pause.
+                    if (++leverLandingTicks == 12)
+                        SetCurrentAnimationByName("Idle", 0);
+                    if (leverLandingTicks == 42)
+                        ChooseAttack(ChillPenguinState.HANGING);
+                    if (OwnsWeaponCollisionPass)
+                    {
+                        CheckOriginalWeapons();
+                        if (State == ChillPenguinState.TAKING_DAMAGE)
+                            actionTicks = 0;
+                    }
+                    return;
+                }
                 if (StepLeverJump(++actionTicks)) return;
                 break;
             case ChillPenguinState.SLIDING:
@@ -825,8 +848,11 @@ public class ChillPenguin : Boss, IFSMEntity<ChillPenguinState>
             SetCurrentAnimationByName("Falling", 0);
     }
 
+    private int leverLandingTicks = -1;
+
     private void OnStartHanging(EntityState state, EntityState laststate)
     {
+        leverLandingTicks = -1;
         actionTicks = 0;
         FaceToScreenCenter();
     }
@@ -976,7 +1002,8 @@ public class ChillPenguin : Boss, IFSMEntity<ChillPenguinState>
                 break;
 
             case "Landing":
-                State = ChillPenguinState.IDLE;
+                if (State != ChillPenguinState.HANGING)
+                    State = ChillPenguinState.IDLE;
                 break;
         }
     }

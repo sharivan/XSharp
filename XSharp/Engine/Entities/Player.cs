@@ -1657,6 +1657,28 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
         if (UpdateOriginalTopLadderClimb())
             return;
         UpdateOriginalTopLadderDescent();
+        // $81:86A3 exits recoil before the floor response at $86ED.
+        // Keep both incoming speeds until the first idle controller update.
+        if (!Engine.Paused && TakingDamage && Physics is StrictMegaManXPhysicsProfile &&
+            TakingDamageFrameCounter == 30)
+        {
+            RecoverBodyBarrier();
+            MakeInvincible(60, true);
+            if (UsesX1Charge && Engine.SelectedSpecialWeapon == null)
+                UpdateX1BusterInput();
+            if (Landed)
+            {
+                SetStandState(0, false);
+                skipIdleTransitionMotion = true;
+            }
+            else
+            {
+                TakingDamageFrameCounter = 0;
+                SetState(PlayerState.FALL, 0);
+                skipGroundSupportLossMotion = true;
+            }
+            return;
+        }
         ConsumeFloorContact();
         if (ConsumeCeilingContact())
             return;
@@ -3124,7 +3146,8 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
         }
         else if (ContainsAnimation(PlayerState.TAKING_DAMAGE, animation, false))
         {
-            OnKnockbackEnd();
+            if (Physics is not StrictMegaManXPhysicsProfile)
+                OnKnockbackEnd();
         }
         else if (ContainsAnimation(PlayerState.DYING, animation, false))
         {
@@ -3425,14 +3448,23 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
         !HasSlopeSupportForFloorAdjustment;
 
     protected override bool ClearHorizontalVelocityOnBlockedMotion =>
-        !(Physics is StrictMegaManXPhysicsProfile && TakingDamage) &&
+        // Wind can push an idle request against a wall without consuming
+        // the velocity retained by its outgoing controller.
+        !(Physics is StrictMegaManXPhysicsProfile && (TakingDamage || Standing && skipIdleTransitionMotion)) &&
         !(Physics.UseOriginalWalkingStopTiming && Walking) &&
         !(Physics.UseOriginalDashStopTiming && (Dashing || PostDashing)) &&
         !(Physics.UseOriginalWallSlideTiming && !spawning && !teleporting && !CrossingBossDoor &&
           !NoClip && !TakingDamage && !Dying && !Landed && !OnLadder);
 
+    [XSharp.Serialization.NotSerializable] private FixedSingle x1ExternalMotionX;
+
+    // X1 samples the muzzle before the blizzard displaces the player.
+    internal Vector X1GunAnchor => x1ExternalMotionX == 0 ? Origin :
+        new Vector(RequestedPhysicsOrigin.X - x1ExternalMotionX, Origin.Y);
+
     protected override void DoPhysics()
     {
+        x1ExternalMotionX = 0;
         if (HoldDoorLanding) return;
         if (CrossingBossDoor)
         {
@@ -3475,7 +3507,10 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
         }
         Vector before = Origin;
         resolvedWallContact = Direction.NONE;
+        if (Physics is StrictMegaManXPhysicsProfile && !NoClip && !Static)
+            x1ExternalMotionX = ExternalVelocity.X;
         base.DoPhysics();
+        skipIdleTransitionMotion = false;
         // X1 $81:8D8E moves first, then $8D96 clears VY on the zero-timer
         // update. Keep the final displacement without retaining speed afterward.
         if (Physics.TopLadderClimbMovesBeforeTimer && TopLadderClimbing &&
@@ -3619,9 +3654,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
             skipGroundSupportLossMotion = false;
             return Vector.NULL_VECTOR;
         }
-        bool enteredIdle = skipIdleTransitionMotion && Standing;
-        skipIdleTransitionMotion = false;
-        if (enteredIdle)
+        if (skipIdleTransitionMotion && Standing)
             return Vector.NULL_VECTOR;
         if (Physics.UseOriginalLandingTiming && landed && Landing)
             return Vector.NULL_VECTOR;

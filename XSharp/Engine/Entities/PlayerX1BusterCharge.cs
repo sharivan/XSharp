@@ -36,7 +36,8 @@ public partial class Player
         // Normal pellets may coexist; strict X1 freezes for semi/full/wave shots.
         bool originalRules = OriginalX1ChargeRules;
         var result = X1Charge.Step(PressingShot || PressedShot, HasX1ArmUpgrade, canFire && Engine.CanAllocateX1ArmPart(this),
-            frozen: originalRules && shootingCharged || TakingDamage || Dying,
+            // Recoil blocks firing, but the X1 charge clock still runs.
+            frozen: originalRules && shootingCharged || TakingDamage && Physics is not StrictMegaManXPhysicsProfile || Dying,
             cancelled: spawning || teleporting || CrossingBossDoor, controlLocked: InputLocked, visible: Visible,
             originalTiming: originalRules);
         charging = X1Charge.Charging;
