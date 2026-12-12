@@ -54,6 +54,34 @@ public sealed class CameraConstraintObserverTests : IDisposable
         }
     }
 
+    public sealed class LockProbe : XSharp.Engine.Entities.Triggers.CameraLockTrigger
+    {
+        public void Enter(Entity player) => OnStartTrigger(player);
+        public void Pulse(Entity player) => OnTrigger(player);
+    }
+
+    [Fact]
+    public void NativeCameraLocksReapplyWhileInsideAfterAnOverlappingLockChangesTheBounds()
+    {
+        var observer = Add();
+        GetActions()[typeof(LockProbe).AssemblyQualifiedName!] = new PrecacheAction(typeof(LockProbe)) { Called = true };
+        LockProbe first = engine.Entities.Create<LockProbe>(new { Origin = new Vector(100, 100) });
+        LockProbe second = engine.Entities.Create<LockProbe>(new { Origin = new Vector(200, 100) });
+        first.AddConstraint((0, 200));
+        second.AddConstraint((0, 300));
+        Player player = engine.Entities.Create<Player>();
+        engine.CameraConstraintsBox = new Box(0, 0, 1024, 1024);
+        first.Enter(player); first.Pulse(player);
+        second.Enter(player); second.Pulse(player);
+        Assert.Equal((FixedSingle)400, engine.CameraConstraintsBox.Bottom);
+        first.Pulse(player);
+        Assert.Equal((FixedSingle)300, engine.CameraConstraintsBox.Bottom);
+        Assert.Equal((FixedSingle)300, observer.Requests.Last().Bottom);
+    }
+
+    private Dictionary<string, PrecacheAction> GetActions() =>
+        (Dictionary<string, PrecacheAction>)typeof(BaseEngine).GetField("precacheActions", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(engine)!;
+
     private readonly BaseEngine engine;
     private readonly EntitySet<Entity> active = [];
     public CameraConstraintObserverTests()

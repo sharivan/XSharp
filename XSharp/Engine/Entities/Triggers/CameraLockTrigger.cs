@@ -24,6 +24,13 @@ public class CameraLockTrigger : BaseTrigger
     protected override void OnStartTrigger(Entity obj)
     {
         base.OnStartTrigger(obj);
+        if (obj is Player)
+            Engine.SetCameraConstraints(ConstraintOrigin, constraints);
+    }
+
+    protected override void OnTrigger(Entity obj)
+    {
+        base.OnTrigger(obj);
 
         if (obj is Player)
             Engine.SetCameraConstraints(ConstraintOrigin, constraints);

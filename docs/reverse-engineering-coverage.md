@@ -1,0 +1,52 @@
+# Reverse engineering coverage assessment, 2026-12-12
+
+There is no audited percentage of understood original-game logic for X1,
+X2 or X3 in XSharp or in the union of the public projects surveyed here.
+Records preserved from prior sessions are included through the current
+checkout. Conversations not preserved here were not comprehensively searched.
+
+The current checkout has 176 JSON paths matching docs/**/*source*.json.
+This is a filename inventory, not a count of unique reviewed routines.
+The regression inventory records 99 historical validation receipts:
+42 mapped-partial, 54 pending, 3 review-stale. None of these proportions is
+a percentage of the ROM or of game behavior. See
+[the inventory](development/regression-inventory.json).
+The native event inventory records 105 type2 roots and 1619 placements
+across 41 maps. It explicitly leaves semantic review pending.
+
+## Public structural metric
+
+The pinned DiztinGUIsh import records classified ROM bytes as X1 95.14%,
+X2 4.62%, X3 7.60%. It identifies 85569, 32462 and 70916 instructions,
+respectively, with 9374, 1 and 1 nonempty labels. This describes the
+pinned revision b60813ef4785a2f87b1f601e4f8a2be0ee38d9a4, not a live
+measurement of the union of every project. Classification includes data.
+X1 includes 744 code labels and 3984 RAM labels. Recorded CPU modes and
+instruction boundaries do not establish semantic correctness.
+
+Source checked on 2026-12-12:
+https://github.com/mstan/MegaManXSNESRecomp/blob/main/symbols/README.md
+
+The X2/X3 ports use the same upstream metadata; their counts cannot be
+added as independent discoveries. Static recompilation can use interpreter
+fallback, so a working executable does not imply complete understanding.
+The X3 coverage survey explicitly limits stage-loader observations.
+https://github.com/mstan/MegaManX2Recomp
+https://github.com/mstan/MegamanX3SNESRecomp
+https://github.com/mstan/MegamanX3SNESRecomp/blob/master/docs/COVERAGE_2026-10-18.md
+
+Additional surveyed public work:
+https://github.com/bogaa/dizProjects
+https://github.com/MarkAlarm/MMX1-Disassembly
+https://github.com/FredYeye/Mega-Man-X-Disassembly
+https://github.com/justin3009/MMX3-ZeroProject
+
+FredYeye describes the X1 project as incomplete and excludes sound code/data
+and other data. Zero Project supplies substantial X3 modification sources,
+but no percentage denominator comparable to the DIZ classification metric.
+This survey does not claim exhaustive discovery of every public project.
+
+A meaningful semantic percentage requires revision-specific unique code/data
+ranges, deduplicated source provenance, a complete denominator, and distinct
+statuses for identified, understood, implemented and behaviorally verified.
+This assessment does not assign invented global percentages.
