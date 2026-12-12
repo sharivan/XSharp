@@ -17,6 +17,8 @@ public enum LemonState
 public class BusterLemon : BusterWeapon, IFSMEntity<LemonState>
 {
     private bool reflected;
+    private bool pendingDashReflection;
+    private long reflectionSetupFrame = -1;
 
     /// <summary>Spawn-only native gun attachment captured at the firing request.
     /// Direct callers may retain an explicitly supplied world origin.</summary>
@@ -119,7 +121,8 @@ public class BusterLemon : BusterWeapon, IFSMEntity<LemonState>
 
     protected override void DoPhysics()
     {
-        if (nativeInitializationFrame == Engine.FrameCounter)
+        if (nativeInitializationFrame == Engine.FrameCounter || pendingDashReflection ||
+            reflectionSetupFrame == Engine.FrameCounter)
             return;
         // X1 $81:A25F..A285 calls the signed accelerator/mover before capping
         // +1A. Keep the displacement's overshoot, then expose the capped speed
@@ -129,7 +132,7 @@ public class BusterLemon : BusterWeapon, IFSMEntity<LemonState>
         if (Profile.ClampLemonSpeedAfterMovement && !reflected && !DashLemon && State == LemonState.SHOOTING)
             ClampSpeed();
         // $81:A287 releases the slot in this same update, before enemy AI.
-        if (UsesX1Impact && State == LemonState.SHOOTING && HasLeftX1Viewport())
+        if ((UsesX1Impact || reflected && UsesNativeDashMotion) && State == LemonState.SHOOTING && HasLeftX1Viewport())
             Kill();
     }
 
@@ -145,8 +148,10 @@ public class BusterLemon : BusterWeapon, IFSMEntity<LemonState>
         Velocity = Vector.NULL_VECTOR;
     }
 
-    private bool UsesNativeDashImpact => DashLemon && InitialX1GunPose.HasValue &&
-        Profile is XSharp.Engine.Players.MegaManXBusterProfile && Engine.UpdatePlayerPhysicsBeforeActors && !reflected;
+    private bool UsesNativeDashMotion => DashLemon && InitialX1GunPose.HasValue &&
+        Profile is XSharp.Engine.Players.MegaManXBusterProfile && Engine.UpdatePlayerPhysicsBeforeActors;
+
+    private bool UsesNativeDashImpact => UsesNativeDashMotion && !reflected;
 
     private bool UsesX1Impact => Profile is XSharp.Engine.Players.MegaManXBusterProfile && (!DashLemon || UsesNativeDashImpact) && !reflected;
 
@@ -156,6 +161,16 @@ public class BusterLemon : BusterWeapon, IFSMEntity<LemonState>
 
     protected override void OnFrame()
     {
+        // X1 dash shot $06 enters routine $04 on contact. The following
+        // update reverses velocity without integrating motion or gravity.
+        if (pendingDashReflection)
+        {
+            pendingDashReflection = false;
+            reflectionSetupFrame = Engine.FrameCounter;
+            Velocity = new Vector(-Velocity.X, LEMON_REFLECTION_VSPEED);
+            return;
+        }
+
         // Routines 06/08 return the player shot slot on the next update.
         // The remaining animation lives in the small effect pool (09).
         if (Alive && !MarkedToRemove && State == LemonState.EXPLODING && UsesX1Impact)
@@ -224,8 +239,10 @@ public class BusterLemon : BusterWeapon, IFSMEntity<LemonState>
         if (!reflected && GetState<LemonState>() != LemonState.EXPLODING)
         {
             Damage = 0;
+            pendingDashReflection = UsesNativeDashMotion;
             reflected = true;
-            Velocity = new Vector(-Velocity.X, LEMON_REFLECTION_VSPEED);
+            if (!pendingDashReflection)
+                Velocity = new Vector(-Velocity.X, LEMON_REFLECTION_VSPEED);
             PlayReflectionSound();
         }
     }

@@ -1,0 +1,128 @@
+{
+  "engine": {
+    "movie": "inputs.bk2",
+    "movieSha256": "95FAAA5EB8F8FD77BB5CFBC47BF38A793392677F2CE62A599CFA5AA8FF4ADB44",
+    "referenceTraceSha256": "6A1964554BD8C9CF28429999E8E52A49F01E8ABF7E7D3989F34909EAFFCED4EC",
+    "referenceSceneSha256": "46E560259CE58B6B0D30AABD8E104DF2B921518C3E0FA944E78C1233EFD7F35F",
+    "levelSha256": "94DAFE5114402424493F40FBB69FDCCF0B284AD1C77931EC70BFF51EE58651D0",
+    "referenceSha256": "6A1964554BD8C9CF28429999E8E52A49F01E8ABF7E7D3989F34909EAFFCED4EC",
+    "romSha1": "C65216760BA99178100A10D98457CF11496C2097",
+    "firstComparedFrame": 0,
+    "lastComparedFrame": 6930,
+    "completeMovie": false,
+    "firstPositionDifference": null,
+    "firstVelocityDifference": null,
+    "firstDifference": null,
+    "exactFrames": 6931,
+    "engineBuild": {
+      "coreSha256": "1C6036B7574CF8BE3AFE337C04115AEAEE3C4B71E836191931CD2DF7EDB2BCEC",
+      "toolSha256": "8E4AEE4DE7603ACE5D44AD21E5D33E4574A702D5B48FD91D45082B90C66A39F1"
+    },
+    "timingAssistance": {
+      "enabled": true,
+      "heldUpdates": 27
+    },
+    "configuration": {
+      "playerProfile": "x1-strict",
+      "physicsProfile": "x1-strict",
+      "busterProfile": "x1-strict",
+      "originalObjectSlots": true,
+      "UseOriginalX1HeartTankTiming": true,
+      "CompletePlayerPhysicsBeforeActors": true,
+      "UseOriginalLadderTiming": true,
+      "TopLadderClimbMovesBeforeTimer": true,
+      "UseOriginalWallJumpTiming": true,
+      "UseOriginalWallSlideTiming": true,
+      "UseOriginalWalkingStopTiming": true,
+      "UseOriginalWalkingStartTiming": true,
+      "UseOriginalWalkingResumeTiming": true,
+      "PrepareGroundJumpImpulse": true,
+      "LaunchWalkingJumpImmediately": true,
+      "WallJumpDuration": 13,
+      "PauseOnAirTurn": false,
+      "DeferWorldCeilingContact": true,
+      "UseOriginalLandingTiming": true,
+      "MovementInputLatency": 0,
+      "LadderMovementInputLatency": 0,
+      "completeNativeStateImported": false,
+      "nativeX1CameraController": false
+    },
+    "levelSourceSha1": "449A00631208FBCC8D58209E66D0D488674B7FB1",
+    "movieRomSha1": "C65216760BA99178100A10D98457CF11496C2097",
+    "comparedInputFrames": 6930,
+    "excludedAlignedFrameZero": true,
+    "excludedAlignedInitialState": true,
+    "exactPosition": 6930,
+    "exactVelocity": 6930,
+    "exactMotion": 6930,
+    "exactCamera": 6921,
+    "exactRng": 6930,
+    "firstPosition": null,
+    "firstVelocity": null,
+    "firstCamera": 2425,
+    "firstRng": null,
+    "positionPercent": 100,
+    "velocityPercent": 100,
+    "motionPercent": 100,
+    "maximumPositionErrorPixels": {
+      "x": 0,
+      "y": 0
+    },
+    "nativeCadenceAssistance": true,
+    "heldUpdates": 27,
+    "diagnostics": {
+      "traceFirstDifference": false,
+      "traceActors": true
+    },
+    "automaticWholeSceneParity": false,
+    "muted": true,
+    "noRomAtRuntime": true,
+    "initialCameraBounds": true,
+    "initialShotHeld": true,
+    "initialCharge": {
+      "Countdown": 0,
+      "Phase": 4,
+      "PaletteLevel": 2,
+      "PaletteTimer": 1,
+      "PaletteIndex": 0,
+      "SoundActive": true
+    },
+    "restoredIdleCapsules": 1,
+    "initialization": "One-time X1 strict profile/boots, facing, walking restart counter, paused-ladder or stand pose, held Shot and active charge, player motion/health, camera and RNG alignment. No per-frame correction. Only matching idle capsule placements are activated from the initial viewport. Native actor pools, pending engine events and complete SNES state are not imported; normal checkpoint warmup remains."
+  },
+  "reviewedFightEvents": {
+    "spawn": 107,
+    "active": 107,
+    "despawn": 107
+  },
+  "reflectedDashContacts": [
+    749,
+    942,
+    1556
+  ],
+  "reflectedDashRetirements": [
+    783,
+    978,
+    1589
+  ],
+  "managedTests": {
+    "passed": 7541,
+    "failed": 0
+  },
+  "scope": "6930 inputs from capsule through teleport, recorded cadence, weapon demonstration excluded; pixel equivalence and autonomous console slowdown are not established",
+  "regressionPhases": [
+    {
+      "name": "penguin-fight-build",
+      "exitCode": 0
+    },
+    {
+      "name": "penguin-fight-production",
+      "exitCode": 0
+    },
+    {
+      "name": "penguin-fight-audit",
+      "exitCode": 0
+    }
+  ],
+  "automaticReferenceRegeneration": "Verified against reviewed scene SHA256"
+}

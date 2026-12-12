@@ -19,6 +19,11 @@ def verify(reference, engine):
             'Expected a muted cadence-assisted replay')
     with (engine / 'comparison.csv').open(newline='') as stream:
         rows = list(csv.DictReader(stream))
+    verify_ending_prefix(reference, engine, rows)
+
+
+def verify_ending_prefix(reference, engine, rows):
+    require(len(rows) == 3784, 'Expected the full approach through the boss room')
     verify_ride_prefix(reference, engine, rows)
     rows = rows[2945:]
     memory = (reference / 'scene.bin').read_bytes()

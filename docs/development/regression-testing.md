@@ -148,3 +148,16 @@ shots200..210:22 exact X/Y/VX/VY states before impacts. Corrupting any coordinat
 or velocity is rejected. The strengthened X velocity bound is405; camera403,
 X motion403, RNG419 and HP412 retain their previous bounds. Impact/retirement
 and ordinary full/semi charge are explicitly outside this flight certificate.
+
+### Continuous Penguin capsule-to-victory replay
+
+Test-Regressions.ps1 automatically chains the five recorded movies when
+they are available in the movie directory. Set XSHARP_TEST_PENGUIN_CHAIN
+to reuse an existing joined reference instead. The runner builds the parity
+host, replays 6930 inputs using the demo's current exported map and runs the
+fight audit. The reference contains the capsule, post-capsule, ride armor,
+ending and fight segments. The ride and ending contracts are included in
+the audit, as are player motion, HP, camera, controller poses, boss attacks,
+reviewed effects and reflected dash shot lifetimes. Recorded native cadence
+is explicit assistance. Weapon demonstration screens are excluded.
+The phase is reported as skipped when neither the movies nor a joined reference are available.

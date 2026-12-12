@@ -3,6 +3,7 @@
 Use the recorded BSNESv115+ state. The 8192-byte low WRAM sample at
 the end of the four-movie approach equals fight sample zero. See
 [the approach](../penguin-stage-ending/README.md) for its reproduction.
+The read-only native trace is retained under native. No emulator replay is needed to reuse it.
 The original fight movie has 3253 inputs and SHA256
 8781ECC36886D69B4ECE8D429B836584FBBD974598BC0EBDE7D50FE94DA51772.
 
@@ -14,8 +15,7 @@ a controller replay with initial alignment, not autonomous lag emulation.
 
 ```powershell
 $env:XSHARP_MUTE_AUDIO='1'
-python tools/parity/capture_x1_ride_armor_movie.py --movie "$MOVIES/Penguin Fight.bk2" --rom $ROM --bizhawk $BIZHAWK --output "$OUT/native"
-python tools/parity/chain_x1_movies.py --segment "$APPROACH/inputs.bk2" $APPROACH --segment "$MOVIES/Penguin Fight.bk2" "$OUT/native" --output "$OUT/join"
+python tools/parity/chain_x1_movies.py --segment "$APPROACH/inputs.bk2" $APPROACH --segment "$MOVIES/Penguin Fight.bk2" docs/parity/penguin-fight/native --output "$OUT/join"
 & $PLAYER "$OUT/join/inputs.bk2" "$OUT/join" $LEVEL "$OUT/run" --initial-camera-bounds --trace-actors --native-cadence --end-frame=6930
 python tools/parity/audit_x1_penguin_fight.py "$OUT/join" "$OUT/run"
 ```
@@ -215,7 +215,7 @@ integer shot X only. Recycled shot fractions and some muzzle Y poses
 The full charge hits on 2037. Penguin enters the ice attack on 2059
 and dies on 2172. The audit protects boss HP and coordinates through
 that hit and checks the controller changes. The motion and RNG checks now
-extend through the last sample before the player slot clears. This
+extend through the teleport exit check. This
 comparison uses recorded cadence and does not establish pixel parity.
 
 ## Wall dust and the last ice attack
@@ -287,3 +287,29 @@ are outside the comparison.
 The player physics profile controls the victory walk independently
 of boss explosion timing. Strict X1 waits for ground contact and
 walks to center. Other presets face center in place.
+
+## Reflected dash lemons and lifetime coverage
+
+Fight inputs 749, 942 and 1556 put dash shot $06 into routine $04.
+Contact preserves the incoming velocity. The next update sets X speed
+to -6 and Y speed to +3 in source coordinates without moving the shot.
+Later updates apply gravity before movement. The slot is released on
+783, 978 and 1589 by the native viewport test (32 pixels horizontally,
+16 vertically). A reflected shot must use that same viewport test.
+
+The audit checks these velocity transitions and subsequent displacements.
+It allows inherited slot fractions, while requiring exact integer contact
+positions. Reviewed actor allocations, activations and retirements are
+also compared with multiplicity and must occur on the same update.
+
+The regression runner automatically joins the five movies from its movie
+directory with the retained references. XSHARP_TEST_PENGUIN_CHAIN can
+select an existing join directory instead.
+The runner uses XSharpDemo/Assets/Levels/Penguin.xlevel, validates source
+hashes, forces muted output and ends at input 6930. Missing movies and reference
+configuration are recorded as skipped in phases.json. The source ROM/capture and movie
+files remain external.
+
+Validation recorded 7541 managed passes and 159 Python parity passes
+with 15 explicit skips. The automatic reference regeneration produced
+the same scene SHA256 as the reviewed chain.

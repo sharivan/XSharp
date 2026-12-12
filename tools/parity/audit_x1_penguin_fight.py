@@ -5,6 +5,37 @@ import json
 from pathlib import Path
 
 from audit_movie_motion import require, sha256
+from audit_x1_lifetimes import audit_lifetimes
+from audit_x1_penguin_ending import verify_ending_prefix
+
+
+def check_reflections(memory, actors, fight):
+    for contact, exit_frame in ((749, 783), (942, 978), (1556, 1589)):
+        for i in range(contact, exit_frame):
+            frame = 3783 + i
+            start = frame * 8192 + 0x1228
+            slot = memory[start:start + 64]
+            require(slot[0] and slot[10] == 6 and slot[1] == (4 if i == contact else 2),
+                    f'Unexpected reflected dash shot at {i}')
+            snapshot = json.loads((actors / f'{frame}.json').read_bytes())
+            shot, = [a for a in snapshot['actors'] if a['type'] == 'BusterLemon' and a['Alive']]
+            # Fractional bytes are inherited from the previous occupant of the slot.
+            for axis, pos, speed, sign in [('x', 4, 26, 1), ('y', 7, 28, -1)]:
+                native = int.from_bytes(slot[pos:pos+3], 'little')
+                if i == contact:
+                    require(int(shot[axis]) == native // 256, f'Reflection {axis} contact at {i}')
+                else:
+                    previous = int.from_bytes(memory[start-8192+pos:start-8192+pos+3], 'little')
+                    require((shot[axis] - last[axis]) * 256 == native - previous,
+                            f'Reflected {axis} motion at {i}')
+                velocity = int.from_bytes(slot[speed:speed+2], 'little', signed=True)
+                require(shot['v'+axis] * 256 == sign * velocity, f'Reflected {axis} speed at {i}')
+            last = shot
+
+    lifetimes = audit_lifetimes(memory, actors, fight, frame_origin=3783)
+    for event, counts in lifetimes['events'].items():
+        require(counts['sameFrame'] == counts['original'] == counts['xsharp'] == 107,
+                f'Fight {event} mismatch: {counts}')
 
 
 def check_introduction(fight, memory, actors):
@@ -167,9 +198,7 @@ def verify(reference, engine):
     for i, row in enumerate(rows):
         require(int(row['frame']) == i and all(int(row[k+'_residue']) == 0 for k in ('x', 'y', 'vx', 'vy')),
                 f'Frame sequence or motion precision changed at {i}')
-    for i, row in enumerate(rows[:3784]):
-        require(all(int(row[k]) == 0 for k in ('dx', 'dy', 'dvx', 'dvy'))
-                and row['original_rng'] == row['xsharp_rng'], f'Approach regression at {i}')
+    verify_ending_prefix(reference, engine, rows[:3784])
     fight = rows[3783:]
     for field in ('x', 'y', 'vx', 'vy', 'camera_x', 'camera_y', 'rng', 'health'):
         bad = [i for i, row in enumerate(fight) if row['original_'+field] != row['xsharp_'+field]]
@@ -212,6 +241,7 @@ def verify(reference, engine):
         position = tuple(int.from_bytes(memory[base+k:base+k+3], 'little') for k in (4, 7))
         require(any(a['type'] == kind and (a['x'] * 256, a['y'] * 256) == position for a in snapshot),
                 f'Enemy slot $0E68 position for {kind} at {frame}')
+    check_reflections(memory, engine / 'actors', fight)
     check_introduction(fight, memory, engine / 'actors')
     check_reaction(memory, engine / 'actors')
     check_breath(memory, engine / 'actors')

@@ -1,0 +1,11 @@
+{
+  "movie": "Penguin Fight.bk2",
+  "movie_sha256": "8781ECC36886D69B4ECE8D429B836584FBBD974598BC0EBDE7D50FE94DA51772",
+  "rom_sha1": "C65216760BA99178100A10D98457CF11496C2097",
+  "core": "BSNESv115+",
+  "frames": 3253,
+  "trace_sha256": "7955DF7F696A22C9B569055C6CF5CE87C3D695932B6B31EAC71CE9FD32EC7706",
+  "scene_sha256": "706AC2B3891B2CA4FC7058EA9948E55481B100CC8DABB913F0F7C349625A6215",
+  "scene_bytes_per_frame": 8192,
+  "scope": "Original input playback and read-only low WRAM; no memory writes or input replacement."
+}

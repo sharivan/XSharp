@@ -116,6 +116,48 @@ try {
         $results.Add([pscustomobject]@{ name = 'penguin-begin-production'; skipped = $true; reason = "External movie not found: $penguinBegin" })
         Write-Warning 'Production Penguin begin prefix skipped: the external movie is unavailable. Its retained fixture checks do not replace a new engine replay.'
     }
+    $penguinChain = $env:XSHARP_TEST_PENGUIN_CHAIN
+    if (-not $penguinChain) {
+        $segments = @(
+            @('Penguin Stage (capsule).bk2', 'penguin-stage-capsule'),
+            @('Penguin Stage (post capsule).bk2', 'penguin-stage-post-capsule'),
+            @('Penguin Stage (ride armor).bk2', 'penguin-stage-ride-armor'),
+            @('Penguin Stage (ending).bk2', 'penguin-stage-ending'),
+            @('Penguin Fight.bk2', 'penguin-fight')
+        )
+        $missing = @($segments | Where-Object { -not (Test-Path -LiteralPath (Join-Path $movies $_[0]) -PathType Leaf) })
+        if ($missing.Count -eq 0) {
+            $approach = Join-Path $output 'penguin-approach-reference'
+            $chainArgs = @('tools/parity/chain_x1_movies.py')
+            foreach ($segment in $segments[0..3]) {
+                $chainArgs += @('--segment', (Join-Path $movies $segment[0]), "docs/parity/$($segment[1])/native")
+            }
+            Invoke-RegressionPhase 'penguin-approach-reference' 'python' ($chainArgs + @('--output', $approach))
+            $penguinChain = Join-Path $output 'penguin-fight-reference'
+            Invoke-RegressionPhase 'penguin-fight-reference' 'python' @(
+                'tools/parity/chain_x1_movies.py', '--segment', (Join-Path $approach 'inputs.bk2'), $approach,
+                '--segment', (Join-Path $movies 'Penguin Fight.bk2'), 'docs/parity/penguin-fight/native',
+                '--output', $penguinChain)
+        }
+    }
+    if ($penguinChain) {
+        $chain = (Resolve-Path -LiteralPath $penguinChain).ProviderPath
+        $run = Join-Path $output 'penguin-fight'
+        $build = @('build', 'tools/XSharp.X1MovieParity', '-p:XSharpNativeMusicFormat=source', '--verbosity', 'quiet')
+        if ($NoRestore) { $build += '--no-restore' }
+        Invoke-RegressionPhase 'penguin-fight-build' 'dotnet' $build
+        $player = Join-Path $repo 'tools/XSharp.X1MovieParity/bin/Debug/net9.0-windows7.0/XSharp.X1MovieParity.exe'
+        $saved['XSHARP_MUTE_AUDIO'] = $env:XSHARP_MUTE_AUDIO
+        $env:XSHARP_MUTE_AUDIO = '1'
+        Invoke-RegressionPhase 'penguin-fight-production' $player @(
+            (Join-Path $chain 'inputs.bk2'), $chain, 'XSharpDemo/Assets/Levels/Penguin.xlevel', $run,
+            '--initial-camera-bounds', '--trace-actors', '--native-cadence', '--end-frame=6930')
+        Invoke-RegressionPhase 'penguin-fight-audit' 'python' @('tools/parity/audit_x1_penguin_fight.py', $chain, $run)
+    }
+    else {
+        $results.Add([pscustomobject]@{ name = 'penguin-fight-production'; skipped = $true; reason = 'Recorded Penguin movies unavailable and XSHARP_TEST_PENGUIN_CHAIN not configured' })
+        Write-Warning 'Penguin capsule-to-teleport replay skipped. See docs/parity/penguin-fight/README.md.'
+    }
 }
 finally {
     foreach ($key in $saved.Keys) { [Environment]::SetEnvironmentVariable($key, $saved[$key], 'Process') }
