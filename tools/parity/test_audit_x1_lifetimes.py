@@ -31,8 +31,19 @@ class LifecycleTests(unittest.TestCase):
             verify_axemax_clocks(scene, temp, regeneration_last=364, health_last=364)
             verify_normal_buster_flight(scene, temp)
             verify_first_encounters(scene, temp)
+            landing = Path(temp) / '249.json'
+            snapshot = json.loads(landing.read_text())
+            pickup = next(a for a in snapshot['actors'] if a['type'] == 'SmallAmmoRecover' and a['Alive'])
+            pickup['y'] += 1 / 256
+            landing.write_text(json.dumps(snapshot))
+            with self.assertRaisesRegex(ValueError, 'Pickup motion at 249'):
+                verify_first_encounters(scene, temp)
+            lifetimes['events']['active']['onlyXSharp'].append(['AxeMaxTrunkBase', 293])
+            with self.assertRaisesRegex(ValueError, 'active onlyXSharp'):
+                verify_gameplay(rows, report, lifetimes)
+            lifetimes['events']['active']['onlyXSharp'].pop()
             lifetimes['events']['despawn']['onlyXSharp'].append(['BombBeenBomb', 824])
-            with self.assertRaisesRegex(ValueError, 'Enemy despawn'):
+            with self.assertRaisesRegex(ValueError, 'despawn onlyXSharp'):
                 verify_gameplay(rows, report, lifetimes)
             lifetimes['events']['despawn']['onlyXSharp'].pop()
             lifetimes['events']['spawn']['onlyOriginal'].append(['RayBit', 1176, 1193, 750])

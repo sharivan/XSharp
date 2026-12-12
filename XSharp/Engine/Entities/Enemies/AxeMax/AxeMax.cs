@@ -117,12 +117,27 @@ public class AxeMax : Sprite
         TrunkBase.Respawnable = true;
         TrunkBase.Origin = Origin;
         TrunkBase.Parent = this;
-        TrunkBase.Spawn();
+        if (!DeferPile)
+            TrunkBase.Spawn();
 
         Lumberjack.Respawnable = true;
         Lumberjack.Origin = (Direction == Direction.LEFT ? Origin.X + 32 : Origin.X - 32, Origin.Y - 14);
         Lumberjack.Parent = this;
         Lumberjack.Spawn();
+    }
+
+    internal bool DeferPile => SpawnOnCameraColumn && Engine.UpdatePlayerPhysicsBeforeActors;
+
+    protected override void OnThink()
+    {
+        base.OnThink();
+        // The root allocates all three projectile records in its first
+        // update. Their initialization belongs to the next projectile pass.
+        if (DeferPile && FrameCounter == 0)
+        {
+            TrunkBase.Spawn();
+            TrunkBase.PreparePile();
+        }
     }
 
     protected override void OnDeath()

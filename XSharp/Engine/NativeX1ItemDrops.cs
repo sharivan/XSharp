@@ -1,4 +1,6 @@
 using XSharp.Gameplay.X1;
+using XSharp.Engine.Entities;
+using XSharp.Engine.Entities.Items;
 using XSharp.Math.Fixed.Geometry;
 
 namespace XSharp.Engine;
@@ -14,23 +16,27 @@ public abstract partial class BaseEngine
         if (kind == X1ItemDropKind.None || Entities.Count >= Consts.MAX_ENTITIES - 1)
             return;
 
-        switch (kind)
+        if (kind == X1ItemDropKind.Life)
         {
-            case X1ItemDropKind.SmallHealth:
-                DropSmallHealthRecover(origin, Consts.ITEM_DURATION_FRAMES);
-                break;
-            case X1ItemDropKind.BigHealth:
-                DropBigHealthRecover(origin, Consts.ITEM_DURATION_FRAMES);
-                break;
-            case X1ItemDropKind.SmallAmmo:
-                DropSmallAmmoRecover(origin, Consts.ITEM_DURATION_FRAMES);
-                break;
-            case X1ItemDropKind.BigAmmo:
-                DropBigAmmoRecover(origin, Consts.ITEM_DURATION_FRAMES);
-                break;
-            case X1ItemDropKind.Life:
-                DropLifeUp(origin, Consts.ITEM_DURATION_FRAMES);
-                break;
+            DropLifeUp(origin, Consts.ITEM_DURATION_FRAMES);
+            return;
         }
+        var slots = UseOriginalObjectSlots && UpdatePlayerPhysicsBeforeActors
+            ? SnesObjectPoolController.GetOrCreate(this, 0x1628, 48, 16) : null;
+        if (slots is { Pool.HasFree: false })
+            return;
+        Item drop = kind switch
+        {
+            X1ItemDropKind.SmallHealth => DropSmallHealthRecover(origin, Consts.ITEM_DURATION_FRAMES),
+            X1ItemDropKind.BigHealth => DropBigHealthRecover(origin, Consts.ITEM_DURATION_FRAMES),
+            X1ItemDropKind.SmallAmmo => DropSmallAmmoRecover(origin, Consts.ITEM_DURATION_FRAMES),
+            X1ItemDropKind.BigAmmo => DropBigAmmoRecover(origin, Consts.ITEM_DURATION_FRAMES),
+            _ => null
+        };
+        if (drop == null || !UpdatePlayerPhysicsBeforeActors)
+            return;
+        drop.UseX1RecoveryMotion = true;
+        if (slots != null && slots.TryReserveUntilDeath(drop, out var slot))
+            drop.ApplyLevelProperty(nameof(Item.Origin), slot.ApplyFractions(origin));
     }
 }

@@ -14,100 +14,16 @@
     "active": {
       "original": 81,
       "xsharp": 81,
-      "sameFrame": 75,
-      "onlyOriginal": [
-        [
-          "AxeMaxTrunkBase",
-          294
-        ],
-        [
-          "AxeMaxTrunk",
-          294
-        ],
-        [
-          "AxeMaxTrunk",
-          294
-        ],
-        [
-          "AxeMaxTrunkBase",
-          621
-        ],
-        [
-          "AxeMaxTrunk",
-          621
-        ],
-        [
-          "AxeMaxTrunk",
-          621
-        ]
-      ],
-      "onlyXSharp": [
-        [
-          "AxeMaxTrunkBase",
-          293
-        ],
-        [
-          "AxeMaxTrunk",
-          293
-        ],
-        [
-          "AxeMaxTrunk",
-          293
-        ],
-        [
-          "AxeMaxTrunkBase",
-          620
-        ],
-        [
-          "AxeMaxTrunk",
-          620
-        ],
-        [
-          "AxeMaxTrunk",
-          620
-        ]
-      ]
+      "sameFrame": 81,
+      "onlyOriginal": [],
+      "onlyXSharp": []
     },
     "despawn": {
       "original": 79,
       "xsharp": 79,
-      "sameFrame": 75,
-      "onlyOriginal": [
-        [
-          "SmallAmmoRecover",
-          441
-        ],
-        [
-          "BigHealthRecover",
-          452
-        ],
-        [
-          "BigAmmoRecover",
-          572
-        ],
-        [
-          "BigHealthRecover",
-          645
-        ]
-      ],
-      "onlyXSharp": [
-        [
-          "SmallAmmoRecover",
-          440
-        ],
-        [
-          "BigHealthRecover",
-          443
-        ],
-        [
-          "BigAmmoRecover",
-          566
-        ],
-        [
-          "BigHealthRecover",
-          644
-        ]
-      ]
+      "sameFrame": 79,
+      "onlyOriginal": [],
+      "onlyXSharp": []
     }
   },
   "unclassifiedOriginal": [],
@@ -1105,18 +1021,18 @@
       "lastInside": 237
     },
     {
-      "slot": 155,
+      "slot": 156,
       "kind": "SmallAmmoRecover",
       "x": 347,
       "y": 1173,
       "spawn": 216,
       "active": 217,
-      "despawn": 440,
+      "despawn": 441,
       "firstInside": 224,
       "lastInside": 398
     },
     {
-      "slot": 156,
+      "slot": 157,
       "kind": "X1LemonImpact",
       "x": 335,
       "y": 1178,
@@ -1154,7 +1070,7 @@
       "x": 469,
       "y": 1160,
       "spawn": 293,
-      "active": 293,
+      "active": 294,
       "despawn": 511,
       "firstInside": 307,
       "lastInside": 473
@@ -1176,7 +1092,18 @@
       "x": 469,
       "y": 1144,
       "spawn": 293,
-      "active": 293,
+      "active": 294,
+      "despawn": 338,
+      "firstInside": 307,
+      "lastInside": 337
+    },
+    {
+      "slot": 157,
+      "kind": "AxeMaxTrunk",
+      "x": 469,
+      "y": 1128,
+      "spawn": 293,
+      "active": 294,
       "despawn": 338,
       "firstInside": 307,
       "lastInside": 337
@@ -1186,36 +1113,25 @@
       "kind": "AxeMaxTrunkHurtbox",
       "x": 469,
       "y": 1144,
-      "spawn": 293,
-      "active": 293,
-      "despawn": 338,
-      "firstInside": 307,
-      "lastInside": 337
-    },
-    {
-      "slot": 156,
-      "kind": "AxeMaxTrunk",
-      "x": 469,
-      "y": 1144,
-      "spawn": 293,
-      "active": 293,
-      "despawn": 338,
-      "firstInside": 307,
-      "lastInside": 337
-    },
-    {
-      "slot": 157,
-      "kind": "AxeMaxTrunkHurtbox",
-      "x": 469,
-      "y": 1144,
-      "spawn": 293,
-      "active": 293,
+      "spawn": 294,
+      "active": 294,
       "despawn": 338,
       "firstInside": 307,
       "lastInside": 337
     },
     {
       "slot": 158,
+      "kind": "AxeMaxTrunkHurtbox",
+      "x": 469,
+      "y": 1144,
+      "spawn": 294,
+      "active": 294,
+      "despawn": 338,
+      "firstInside": 307,
+      "lastInside": 337
+    },
+    {
+      "slot": 159,
       "kind": "X1FullCharge",
       "x": 396,
       "y": 1131,
@@ -1237,7 +1153,7 @@
       "lastInside": 346
     },
     {
-      "slot": 159,
+      "slot": 160,
       "kind": "X1SmallExplosionEffect",
       "x": 469,
       "y": 1144,
@@ -1248,7 +1164,7 @@
       "lastInside": 359
     },
     {
-      "slot": 160,
+      "slot": 161,
       "kind": "X1SmallExplosionEffect",
       "x": 469,
       "y": 1128,
@@ -1292,7 +1208,7 @@
       "lastInside": 358
     },
     {
-      "slot": 156,
+      "slot": 157,
       "kind": "X1LemonImpact",
       "x": 483,
       "y": 1161,
@@ -1347,7 +1263,7 @@
       "lastInside": 384
     },
     {
-      "slot": 156,
+      "slot": 157,
       "kind": "X1SmallExplosionEffect",
       "x": 501,
       "y": 1146,
@@ -1358,7 +1274,7 @@
       "lastInside": 386
     },
     {
-      "slot": 157,
+      "slot": 158,
       "kind": "X1LemonImpact",
       "x": 483,
       "y": 1155,
@@ -1402,7 +1318,7 @@
       "lastInside": 473
     },
     {
-      "slot": 157,
+      "slot": 158,
       "kind": "AxeMaxTrunkHurtbox",
       "x": 469,
       "y": 1160,
@@ -1413,7 +1329,7 @@
       "lastInside": 473
     },
     {
-      "slot": 158,
+      "slot": 159,
       "kind": "X1LemonImpact",
       "x": 568,
       "y": 1155,
@@ -1435,7 +1351,7 @@
       "lastInside": 396
     },
     {
-      "slot": 156,
+      "slot": 157,
       "kind": "X1LemonImpact",
       "x": 517,
       "y": 1099,
@@ -1446,7 +1362,7 @@
       "lastInside": 403
     },
     {
-      "slot": 158,
+      "slot": 159,
       "kind": "AxeMaxTrunk",
       "x": 469,
       "y": 1128,
@@ -1457,7 +1373,7 @@
       "lastInside": 473
     },
     {
-      "slot": 159,
+      "slot": 160,
       "kind": "AxeMaxTrunkHurtbox",
       "x": 469,
       "y": 1144,
@@ -1479,7 +1395,7 @@
       "lastInside": 401
     },
     {
-      "slot": 160,
+      "slot": 161,
       "kind": "X1SmallExplosionEffect",
       "x": 517,
       "y": 1091,
@@ -1490,7 +1406,7 @@
       "lastInside": 422
     },
     {
-      "slot": 161,
+      "slot": 162,
       "kind": "X1LemonImpact",
       "x": 507,
       "y": 1099,
@@ -1523,18 +1439,18 @@
       "lastInside": 441
     },
     {
-      "slot": 156,
+      "slot": 157,
       "kind": "BigHealthRecover",
       "x": 559,
       "y": 1137,
       "spawn": 420,
       "active": 421,
-      "despawn": 443,
+      "despawn": 452,
       "firstInside": 421,
-      "lastInside": 442
+      "lastInside": 451
     },
     {
-      "slot": 161,
+      "slot": 162,
       "kind": "X1LemonImpact",
       "x": 549,
       "y": 1145,
@@ -1628,9 +1544,9 @@
       "y": 1169,
       "spawn": 539,
       "active": 540,
-      "despawn": 566,
+      "despawn": 572,
       "firstInside": 540,
-      "lastInside": 565
+      "lastInside": 571
     },
     {
       "slot": 15,
@@ -1661,9 +1577,9 @@
       "y": 1139,
       "spawn": 556,
       "active": 557,
-      "despawn": 644,
+      "despawn": 645,
       "firstInside": 566,
-      "lastInside": 643
+      "lastInside": 644
     },
     {
       "slot": 149,
@@ -1693,7 +1609,7 @@
       "x": 981,
       "y": 1128,
       "spawn": 620,
-      "active": 620,
+      "active": 621,
       "despawn": 843,
       "firstInside": 634,
       "lastInside": 805
@@ -1715,7 +1631,18 @@
       "x": 981,
       "y": 1112,
       "spawn": 620,
-      "active": 620,
+      "active": 621,
+      "despawn": 682,
+      "firstInside": 634,
+      "lastInside": 681
+    },
+    {
+      "slot": 156,
+      "kind": "AxeMaxTrunk",
+      "x": 981,
+      "y": 1096,
+      "spawn": 620,
+      "active": 621,
       "despawn": 682,
       "firstInside": 634,
       "lastInside": 681
@@ -1725,19 +1652,8 @@
       "kind": "AxeMaxTrunkHurtbox",
       "x": 981,
       "y": 1112,
-      "spawn": 620,
-      "active": 620,
-      "despawn": 682,
-      "firstInside": 634,
-      "lastInside": 681
-    },
-    {
-      "slot": 156,
-      "kind": "AxeMaxTrunk",
-      "x": 981,
-      "y": 1112,
-      "spawn": 620,
-      "active": 620,
+      "spawn": 621,
+      "active": 621,
       "despawn": 682,
       "firstInside": 634,
       "lastInside": 681
@@ -1747,8 +1663,8 @@
       "kind": "AxeMaxTrunkHurtbox",
       "x": 981,
       "y": 1112,
-      "spawn": 620,
-      "active": 620,
+      "spawn": 621,
+      "active": 621,
       "despawn": 682,
       "firstInside": 634,
       "lastInside": 681

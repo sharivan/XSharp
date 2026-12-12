@@ -54,9 +54,9 @@ The host's separate lumberjack and trunk hurtboxes have no extra native slots.
 Unclassified host objects are listed separately. The snapshot archive retains
 the fields used by the assertions. All 11 placed enemies spawn, activate and
 depart on the same frames. The mapped sample has 81/81 matching allocations,
-75/81 activations and 75/79 retirements. Both initial Axe Max piles (base
-and two logs) activate one frame early at 293 and 620. Recovery pickups
-retire at 440, 443, 566 and 644 instead of 441, 452, 572 and 645.
+81/81 activations and 79/79 retirements. The first Axe Max update creates
+each pile (base and two logs) at 293 and 620. The parts become active at
+294 and 621. Recovery pickup removals now include 441, 452, 572 and 645.
 
 ## Projectile and effect timing
 
@@ -72,8 +72,11 @@ frame 682. Inclusive collision runs before regeneration so both explosions
 are allocated and activated on that frame. Bomb Been likewise checks shots
 after motion and before effect initialization, including the kill at 401.
 
-The remaining pickup differences need the X1 drop motion and collection
-phases. $81:DF11 and $82:E3A5 initialize upward speed $02F5 and gravity
+All five tracked recovery drops match both coordinates to 1/256 pixel.
+The X1 pool at $1628 has 16 slots of 48 bytes and retains fractional
+coordinates on reuse. The first ground contact still integrates motion
+before the settling update at $81:DF70. Collection retires the item on
+the following update. $81:DF11 and $82:E3A5 initialize upward speed $02F5 and gravity
 $37. In the capture the item in $1658 rises from 1137 at 422, reaches
 1118.16015625 at 436, enters collection at 451 and disappears at 452.
 
@@ -101,3 +104,15 @@ detonate on a value below $34 or after 40+20+10+10 updates. The blast
 keeps the projectile slot for 42 updates in the capture. XSharp uses a
 separate visual helper, excluded from the mapped pool. The film shows
 floor contacts and does not establish wall attachment or blast damage.
+
+## Continuity into the cave
+
+The final 8192 decompressed bytes of `../native/scene.bin.gz` match the
+initial low WRAM in `Penguin Stage (entering the cave).bk2` (2838 inputs).
+For this specific BSNESv115+ snapshot, decompress the ZIP member
+`Core.bin.zst` with Zstandard and compare bytes [192584, 200776).
+This verifies only low WRAM at the boundary. It does not establish the
+subsequent event times or the full emulator state.
+
+- Movie SHA-256 `01cce25637469e648859d1370aefa7f3320c503441d8dd8e14ead6d09e38ad66`
+- Low WRAM SHA-256 `e41bc4b2ed107c0aad787e0d2195cf98b502feb328bd0f1da1c23e31ebe072ed`

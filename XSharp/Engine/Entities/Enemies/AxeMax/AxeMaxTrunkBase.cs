@@ -105,6 +105,13 @@ public class AxeMaxTrunkBase : Sprite
         CheckCollisionWithWorld = false;
         CollisionData = CollisionData.SOLID;
 
+        if (!AxeMax.DeferPile)
+            PreparePile();
+        Engine.PlayNativeSound(XSharp.Engine.Content.OriginalGame.X1, 0x7D, "Axe Max log formation", GetType().FullName);
+    }
+
+    internal void PreparePile()
+    {
         FirstRegenerating = true;
         Regenerating = true;
         ThrownTrunkCount = 0;
@@ -115,10 +122,6 @@ public class AxeMaxTrunkBase : Sprite
 
         for (int i = 0; i < TrunkCount; i++)
             SpawnTrunk(i);
-
-        // The native initial base is also projectile 08 (selector 02), alongside
-        // the two movable logs (selector 03). All three initialize through $81:B201.
-        Engine.PlayNativeSound(XSharp.Engine.Content.OriginalGame.X1, 0x7D, "Axe Max log formation", GetType().FullName);
     }
 
     private void SpawnTrunk(int index)

@@ -125,6 +125,14 @@ def verify_first_encounters(scene, directory):
                               if scene[i] and scene[i+10] == kind)
             actual = sorted((a['x'], a['y'], a['Alive']) for a in live if a['type'] == name)
             require(actual == expected, f'{name} at {frame}: expected {expected}, got {actual}')
+        drops = {(1, 0): 'BigAmmoRecover', (1, 1): 'SmallAmmoRecover',
+                 (2, 0): 'BigHealthRecover', (2, 1): 'SmallHealthRecover'}
+        expected = sorted((drops[scene[i+10], scene[i+11]],
+                           int.from_bytes(scene[i+4:i+7], 'little') / 256,
+                           int.from_bytes(scene[i+7:i+10], 'little') / 256)
+                          for i in range(base + 0x1628, base + 0x1928, 48) if scene[i])
+        actual = sorted((a['type'], a['x'], a['y']) for a in live if a['type'] in drops.values())
+        require(expected == actual, f'Pickup motion at {frame}: expected {expected}, got {actual}')
         if 186 <= frame <= 365:
             for kind, name in [(0, 'BusterLemon'), (3, 'X1FullCharge')]:
                 slots = [slot for slot in range(base + 0x1228, base + 0x1428, 64)
@@ -149,19 +157,13 @@ def verify_gameplay(rows, report, lifetimes):
         require(report[field] == 833, f'Unexpected {field} in gameplay report')
     require(report['muted'] and report['configuration']['playerProfile'] == 'x1-strict',
             'Expected muted strict X1 gameplay')
-    # Exact multiset equality through the first known discrepancy per event.
-    for event, last in [('spawn', 991), ('active', 292), ('despawn', 439)]:
+    for event, count in [('spawn', 81), ('active', 81), ('despawn', 79)]:
+        result = lifetimes['events'][event]
         for side in ('onlyOriginal', 'onlyXSharp'):
-            for item in lifetimes['events'][event][side]:
-                require(item[-1] > last, f'{event} {side} regression: {item}')
-    for event in ('spawn', 'active', 'despawn'):
-        for side in ('onlyOriginal', 'onlyXSharp'):
-            for item in lifetimes['events'][event][side]:
-                require(item[0] not in ('RayBit', 'AxeMax', 'BombBeen', 'BombBeenBomb'),
-                        f'Enemy {event} {side} regression: {item}')
-                require(item[0] not in ('BusterLemon', 'X1FullCharge'),
-                        f'Buster {event} {side} regression: {item}')
-                require(item[0] != 'X1SmallExplosionEffect', f'Explosion {event} {side} regression: {item}')
+            if result[side]:
+                raise ValueError(f'{event} {side} regression: {result[side][0]}')
+        require(result['original'] == result['xsharp'] == result['sameFrame'] == count,
+                f'{event} count regression: expected {count} comparable events')
 
 
 def main():
@@ -210,7 +212,7 @@ def main():
     verify_first_encounters((reference/'scene.bin').read_bytes(), comparison/'actors')
     (output/'motion-audit.json').write_text(json.dumps(result, indent=2)+'\n', encoding='utf-8')
     print('Validated Penguin begin motion, velocity, camera, RNG and HP on all 833 inputs after frame 158. '
-          'See actor-lifetimes.json for remaining actor differences. Startup excluded.')
+          'Checked 81 allocations, 81 activations and 79 retirements. Startup excluded.')
 
 
 if __name__ == '__main__':

@@ -1,5 +1,6 @@
 ﻿using XSharp.Math.Fixed.Geometry;
 using static XSharp.Engine.Consts;
+using XSharp.Enemies.X1;
 
 namespace XSharp.Engine.Entities.Items;
 
@@ -24,7 +25,86 @@ public abstract class Item : Sprite
     protected override void DoPhysics()
     {
         if (collectionCarrier?.Target is { Alive: true, MarkedToRemove: false }) return;
-        collectionCarrier = null; base.DoPhysics();
+        collectionCarrier = null;
+        if (!UseX1RecoveryMotion)
+            base.DoPhysics();
+    }
+
+    public bool UseX1RecoveryMotion
+    {
+        get => GetConfigurationValue(nameof(UseX1RecoveryMotion), false);
+        set => SetConfigurationValue(nameof(UseX1RecoveryMotion), value);
+    }
+
+    protected override bool AutomaticallyRetireOffscreen => !UseX1RecoveryMotion;
+
+    protected override bool CheckTouching(Entity entity) =>
+        !(UseX1RecoveryMotion && entity is Player && collectionCarrier is null) && base.CheckTouching(entity);
+
+    // X1 $81:DEF0 and $82:E384. Separate initialization, launch, rise,
+    // fall and supported updates. The terminal phase frees the slot one tick later.
+    private void AdvanceX1Recovery()
+    {
+        if (FrameCounter == 0 || Collected || collectionCarrier is not null)
+            return;
+        if (KillOnOffscreen && !IsInLiveArea(VectorKind.ORIGIN))
+        {
+            KillOnNextFrame();
+            return;
+        }
+        if (FrameCounter == 1)
+        {
+            Velocity = (0, -0x2F5 / 256.0);
+            return;
+        }
+
+        byte radius = (byte)(this is SmallAmmoRecover or SmallHealthRecover ? 4 : 6);
+        Vector previous = Origin;
+        // $81:DF70 consumes the previous contact flag. The first supported
+        // update still integrates once with the wider grounded floor probe.
+        bool settling = DurationFrameCounter == 1;
+        bool grounded = DurationFrameCounter > 1;
+        bool rising = Velocity.Y < 0;
+        if (!grounded)
+        {
+            Velocity += new Vector(0, 0x37 / 256.0);
+            Origin += Velocity;
+            if (rising && Velocity.Y >= 0)
+            {
+                Velocity = Vector.NULL_VECTOR;
+                return;
+            }
+            if (Velocity.Y > 5)
+                Velocity = (0, 5);
+        }
+        var terrain = X1EnemyTerrain.Resolve(Origin, (ushort)previous.X.Floor(), (ushort)previous.Y.Floor(),
+            (short)-(Velocity.Y.RawValue >> 8), 0x37, (byte)(grounded || settling ? 0 : 0x24), false,
+            new(0, 0, radius, radius, 1),
+            p => (byte)(Engine.World.ForegroundLayout.GetMapFrom(new Vector(p.X, p.Y) + WORLD_OFFSET)?.CollisionData ?? 0));
+        Origin = terrain.Origin;
+        if ((terrain.Contact & 8) != 0)
+            Velocity = Vector.NULL_VECTOR;
+        if ((terrain.Contact & 4) != 0)
+        {
+            if (settling)
+                OnLanded();
+            if (settling || grounded)
+                Velocity = Vector.NULL_VECTOR;
+            DurationFrameCounter++;
+            if (DurationFrames > 0 && DurationFrameCounter - 2 >= DurationFrames)
+            {
+                KillOnNextFrame();
+                return;
+            }
+            if (DurationFrames > 0 && DurationFrameCounter - 2 >= DurationFrames - ITEM_BLINKING_FRAMES)
+                Blinking = true;
+        }
+        else
+            DurationFrameCounter = 0;
+
+        if (Engine.Player is { Alive: true, MarkedToRemove: false } player &&
+            XSharp.Gameplay.X2.X2BusterControl.Intersects(new Box(Origin, (-radius, -radius), (radius, radius)), player.Hitbox))
+            OnStartTouch(player);
     }
     private string sessionItemId;
     private Games.PersistentItemKind? PersistentKind => this is HeartTank ? Games.PersistentItemKind.HeartTank : this is SubTankItem ? Games.PersistentItemKind.SubTank : null;
@@ -97,13 +177,27 @@ public abstract class Item : Sprite
             Collected = true;
             OnCollecting(player);
             if (RemoveAfterCollection)
-                Kill();
+            {
+                if (UseX1RecoveryMotion)
+                {
+                    Visible = false;
+                    KillOnNextFrame();
+                }
+                else
+                    Kill();
+            }
         }
     }
 
     protected override void OnThink()
     {
         base.OnThink();
+
+        if (UseX1RecoveryMotion)
+        {
+            AdvanceX1Recovery();
+            return;
+        }
 
         if (DurationFrames > 0)
         {
