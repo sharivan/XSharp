@@ -1,0 +1,5405 @@
+{
+  "firstFrame": 0,
+  "lastFrame": 2838,
+  "criterion": "Placed enemies by type and initial XY. Other events by type and frame, with multiplicity.",
+  "visibility": "First and last active origin inside a 256x224 camera rectangle, not pixel visibility.",
+  "events": {
+    "spawn": {
+      "original": 69,
+      "xsharp": 61,
+      "sameFrame": 23,
+      "onlyOriginal": [
+        [
+          "BattonBone",
+          1637,
+          1104,
+          157
+        ],
+        [
+          "X1SmallExplosionEffect",
+          205
+        ],
+        [
+          "X1LemonImpact",
+          206
+        ],
+        [
+          "BattonBone",
+          1784,
+          1204,
+          244
+        ],
+        [
+          "BattonBone",
+          1825,
+          1268,
+          289
+        ],
+        [
+          "BigAmmoRecover",
+          308
+        ],
+        [
+          "X1SmallExplosionEffect",
+          308
+        ],
+        [
+          "X1LemonImpact",
+          309
+        ],
+        [
+          "BattonBone",
+          1874,
+          1325,
+          311
+        ],
+        [
+          "BattonBone",
+          1906,
+          1359,
+          331
+        ],
+        [
+          "X1SmallExplosionEffect",
+          335
+        ],
+        [
+          "X1LemonImpact",
+          336
+        ],
+        [
+          "BattonBone",
+          1932,
+          1359,
+          349
+        ],
+        [
+          "X1SmallExplosionEffect",
+          364
+        ],
+        [
+          "X1LemonImpact",
+          365
+        ],
+        [
+          "X1SmallExplosionEffect",
+          377
+        ],
+        [
+          "X1LemonImpact",
+          378
+        ],
+        [
+          "X1SmallExplosionEffect",
+          389
+        ],
+        [
+          "X1LemonImpact",
+          390
+        ],
+        [
+          "BattonBone",
+          2046,
+          1327,
+          411
+        ],
+        [
+          "BattonBone",
+          2296,
+          1330,
+          587
+        ],
+        [
+          "Spiky",
+          2448,
+          1415,
+          696
+        ],
+        [
+          "X1SmallExplosionEffect",
+          714
+        ],
+        [
+          "Spiky",
+          2541,
+          1385,
+          762
+        ],
+        [
+          "X1LemonImpact",
+          786
+        ],
+        [
+          "BattonBone",
+          2658,
+          1287,
+          848
+        ],
+        [
+          "Spiky",
+          2664,
+          1369,
+          848
+        ],
+        [
+          "X1SmallExplosionEffect",
+          872
+        ],
+        [
+          "Spiky",
+          2614,
+          1201,
+          984
+        ],
+        [
+          "X1FullCharge",
+          1041
+        ],
+        [
+          "X1SmallExplosionEffect",
+          1044
+        ],
+        [
+          "X1SmallExplosionEffect",
+          1083
+        ],
+        [
+          "X1LemonImpact",
+          1084
+        ],
+        [
+          "Spiky",
+          2517,
+          1081,
+          1182
+        ],
+        [
+          "X1FullCharge",
+          1193
+        ],
+        [
+          "Spiky",
+          2357,
+          1150,
+          1221
+        ],
+        [
+          "X1LemonImpact",
+          1227
+        ],
+        [
+          "BattonBone",
+          2296,
+          1330,
+          1299
+        ],
+        [
+          "X1SmallExplosionEffect",
+          1359
+        ],
+        [
+          "Spiky",
+          2614,
+          1201,
+          1385
+        ],
+        [
+          "Spiky",
+          2637,
+          1020,
+          1407
+        ],
+        [
+          "BusterSemiCharged",
+          1416
+        ],
+        [
+          "X1SmallExplosionEffect",
+          1431
+        ],
+        [
+          "Spiky",
+          2365,
+          869,
+          1587
+        ],
+        [
+          "X1SmallExplosionEffect",
+          1613
+        ],
+        [
+          "ArmorCapsule",
+          2528,
+          624,
+          1727
+        ]
+      ],
+      "onlyXSharp": [
+        [
+          "BattonBone",
+          1637,
+          1104,
+          151
+        ],
+        [
+          "X1SmallExplosionEffect",
+          206
+        ],
+        [
+          "X1LemonImpact",
+          207
+        ],
+        [
+          "BattonBone",
+          1784,
+          1204,
+          251
+        ],
+        [
+          "BattonBone",
+          1825,
+          1268,
+          286
+        ],
+        [
+          "X1SmallExplosionEffect",
+          310
+        ],
+        [
+          "SmallHealthRecover",
+          310
+        ],
+        [
+          "X1LemonImpact",
+          311
+        ],
+        [
+          "BattonBone",
+          1874,
+          1325,
+          315
+        ],
+        [
+          "BattonBone",
+          1906,
+          1359,
+          335
+        ],
+        [
+          "X1SmallExplosionEffect",
+          337
+        ],
+        [
+          "X1LemonImpact",
+          338
+        ],
+        [
+          "BattonBone",
+          1932,
+          1359,
+          354
+        ],
+        [
+          "BattonBone",
+          1784,
+          1204,
+          373
+        ],
+        [
+          "X1SmallExplosionEffect",
+          380
+        ],
+        [
+          "X1SmallExplosionEffect",
+          380
+        ],
+        [
+          "X1LemonImpact",
+          381
+        ],
+        [
+          "X1LemonImpact",
+          381
+        ],
+        [
+          "X1SmallExplosionEffect",
+          397
+        ],
+        [
+          "SmallHealthRecover",
+          397
+        ],
+        [
+          "X1LemonImpact",
+          398
+        ],
+        [
+          "BattonBone",
+          2046,
+          1327,
+          423
+        ],
+        [
+          "BattonBone",
+          2296,
+          1330,
+          593
+        ],
+        [
+          "Spiky",
+          2448,
+          1415,
+          697
+        ],
+        [
+          "X1SmallExplosionEffect",
+          756
+        ],
+        [
+          "Spiky",
+          2541,
+          1385,
+          797
+        ],
+        [
+          "X1LemonImpact",
+          801
+        ],
+        [
+          "BattonBone",
+          2658,
+          1287,
+          891
+        ],
+        [
+          "Spiky",
+          2664,
+          1369,
+          895
+        ],
+        [
+          "Spiky",
+          2614,
+          1201,
+          1007
+        ],
+        [
+          "Spiky",
+          2448,
+          1415,
+          1024
+        ],
+        [
+          "X1FullCharge",
+          1067
+        ],
+        [
+          "X1SmallExplosionEffect",
+          1080
+        ],
+        [
+          "X1LemonImpact",
+          1081
+        ],
+        [
+          "X1SmallExplosionEffect",
+          1108
+        ],
+        [
+          "BusterSemiCharged",
+          1193
+        ],
+        [
+          "BattonBone",
+          2046,
+          1327,
+          1617
+        ],
+        [
+          "Spiky",
+          2448,
+          1415,
+          1858
+        ]
+      ]
+    },
+    "active": {
+      "original": 69,
+      "xsharp": 61,
+      "sameFrame": 23,
+      "onlyOriginal": [
+        [
+          "BattonBone",
+          1637,
+          1104,
+          158
+        ],
+        [
+          "X1SmallExplosionEffect",
+          205
+        ],
+        [
+          "X1LemonImpact",
+          206
+        ],
+        [
+          "BattonBone",
+          1784,
+          1204,
+          245
+        ],
+        [
+          "BattonBone",
+          1825,
+          1268,
+          290
+        ],
+        [
+          "X1SmallExplosionEffect",
+          308
+        ],
+        [
+          "BigAmmoRecover",
+          309
+        ],
+        [
+          "X1LemonImpact",
+          309
+        ],
+        [
+          "BattonBone",
+          1874,
+          1325,
+          312
+        ],
+        [
+          "BattonBone",
+          1906,
+          1359,
+          332
+        ],
+        [
+          "X1SmallExplosionEffect",
+          335
+        ],
+        [
+          "X1LemonImpact",
+          336
+        ],
+        [
+          "BattonBone",
+          1932,
+          1359,
+          350
+        ],
+        [
+          "X1SmallExplosionEffect",
+          364
+        ],
+        [
+          "X1LemonImpact",
+          365
+        ],
+        [
+          "X1SmallExplosionEffect",
+          377
+        ],
+        [
+          "X1LemonImpact",
+          378
+        ],
+        [
+          "X1SmallExplosionEffect",
+          389
+        ],
+        [
+          "X1LemonImpact",
+          390
+        ],
+        [
+          "BattonBone",
+          2046,
+          1327,
+          412
+        ],
+        [
+          "BattonBone",
+          2296,
+          1330,
+          588
+        ],
+        [
+          "Spiky",
+          2448,
+          1415,
+          697
+        ],
+        [
+          "X1SmallExplosionEffect",
+          714
+        ],
+        [
+          "Spiky",
+          2541,
+          1385,
+          763
+        ],
+        [
+          "X1LemonImpact",
+          786
+        ],
+        [
+          "BattonBone",
+          2658,
+          1287,
+          849
+        ],
+        [
+          "Spiky",
+          2664,
+          1369,
+          849
+        ],
+        [
+          "X1SmallExplosionEffect",
+          872
+        ],
+        [
+          "Spiky",
+          2614,
+          1201,
+          985
+        ],
+        [
+          "X1FullCharge",
+          1041
+        ],
+        [
+          "X1SmallExplosionEffect",
+          1044
+        ],
+        [
+          "X1SmallExplosionEffect",
+          1083
+        ],
+        [
+          "X1LemonImpact",
+          1084
+        ],
+        [
+          "Spiky",
+          2517,
+          1081,
+          1183
+        ],
+        [
+          "X1FullCharge",
+          1193
+        ],
+        [
+          "Spiky",
+          2357,
+          1150,
+          1222
+        ],
+        [
+          "X1LemonImpact",
+          1227
+        ],
+        [
+          "BattonBone",
+          2296,
+          1330,
+          1300
+        ],
+        [
+          "X1SmallExplosionEffect",
+          1359
+        ],
+        [
+          "Spiky",
+          2614,
+          1201,
+          1386
+        ],
+        [
+          "Spiky",
+          2637,
+          1020,
+          1408
+        ],
+        [
+          "BusterSemiCharged",
+          1416
+        ],
+        [
+          "X1SmallExplosionEffect",
+          1431
+        ],
+        [
+          "Spiky",
+          2365,
+          869,
+          1588
+        ],
+        [
+          "X1SmallExplosionEffect",
+          1613
+        ],
+        [
+          "ArmorCapsule",
+          2528,
+          624,
+          1728
+        ]
+      ],
+      "onlyXSharp": [
+        [
+          "BattonBone",
+          1637,
+          1104,
+          152
+        ],
+        [
+          "X1SmallExplosionEffect",
+          206
+        ],
+        [
+          "X1LemonImpact",
+          207
+        ],
+        [
+          "BattonBone",
+          1784,
+          1204,
+          252
+        ],
+        [
+          "BattonBone",
+          1825,
+          1268,
+          287
+        ],
+        [
+          "X1SmallExplosionEffect",
+          310
+        ],
+        [
+          "SmallHealthRecover",
+          311
+        ],
+        [
+          "X1LemonImpact",
+          311
+        ],
+        [
+          "BattonBone",
+          1874,
+          1325,
+          316
+        ],
+        [
+          "BattonBone",
+          1906,
+          1359,
+          336
+        ],
+        [
+          "X1SmallExplosionEffect",
+          337
+        ],
+        [
+          "X1LemonImpact",
+          338
+        ],
+        [
+          "BattonBone",
+          1932,
+          1359,
+          355
+        ],
+        [
+          "BattonBone",
+          1784,
+          1204,
+          374
+        ],
+        [
+          "X1SmallExplosionEffect",
+          380
+        ],
+        [
+          "X1SmallExplosionEffect",
+          380
+        ],
+        [
+          "X1LemonImpact",
+          381
+        ],
+        [
+          "X1LemonImpact",
+          381
+        ],
+        [
+          "X1SmallExplosionEffect",
+          397
+        ],
+        [
+          "SmallHealthRecover",
+          398
+        ],
+        [
+          "X1LemonImpact",
+          398
+        ],
+        [
+          "BattonBone",
+          2046,
+          1327,
+          424
+        ],
+        [
+          "BattonBone",
+          2296,
+          1330,
+          594
+        ],
+        [
+          "Spiky",
+          2448,
+          1415,
+          698
+        ],
+        [
+          "X1SmallExplosionEffect",
+          756
+        ],
+        [
+          "Spiky",
+          2541,
+          1385,
+          798
+        ],
+        [
+          "X1LemonImpact",
+          801
+        ],
+        [
+          "BattonBone",
+          2658,
+          1287,
+          892
+        ],
+        [
+          "Spiky",
+          2664,
+          1369,
+          896
+        ],
+        [
+          "Spiky",
+          2614,
+          1201,
+          1008
+        ],
+        [
+          "Spiky",
+          2448,
+          1415,
+          1025
+        ],
+        [
+          "X1FullCharge",
+          1067
+        ],
+        [
+          "X1SmallExplosionEffect",
+          1080
+        ],
+        [
+          "X1LemonImpact",
+          1081
+        ],
+        [
+          "X1SmallExplosionEffect",
+          1108
+        ],
+        [
+          "BusterSemiCharged",
+          1193
+        ],
+        [
+          "BattonBone",
+          2046,
+          1327,
+          1618
+        ],
+        [
+          "Spiky",
+          2448,
+          1415,
+          1859
+        ]
+      ]
+    },
+    "despawn": {
+      "original": 70,
+      "xsharp": 61,
+      "sameFrame": 6,
+      "onlyOriginal": [
+        [
+          "BattonBone",
+          1637,
+          1104,
+          205
+        ],
+        [
+          "BusterLemon",
+          206
+        ],
+        [
+          "X1LemonImpact",
+          213
+        ],
+        [
+          "X1SmallExplosionEffect",
+          227
+        ],
+        [
+          "BattonBone",
+          1784,
+          1204,
+          308
+        ],
+        [
+          "BusterLemon",
+          309
+        ],
+        [
+          "X1LemonImpact",
+          316
+        ],
+        [
+          "X1SmallExplosionEffect",
+          330
+        ],
+        [
+          "BattonBone",
+          1825,
+          1268,
+          335
+        ],
+        [
+          "BusterLemon",
+          336
+        ],
+        [
+          "X1LemonImpact",
+          343
+        ],
+        [
+          "X1SmallExplosionEffect",
+          357
+        ],
+        [
+          "BattonBone",
+          1874,
+          1325,
+          364
+        ],
+        [
+          "BusterLemon",
+          365
+        ],
+        [
+          "X1LemonImpact",
+          372
+        ],
+        [
+          "BattonBone",
+          1906,
+          1359,
+          377
+        ],
+        [
+          "BusterLemon",
+          378
+        ],
+        [
+          "X1LemonImpact",
+          385
+        ],
+        [
+          "X1SmallExplosionEffect",
+          386
+        ],
+        [
+          "BattonBone",
+          1932,
+          1359,
+          389
+        ],
+        [
+          "BusterLemon",
+          390
+        ],
+        [
+          "X1LemonImpact",
+          397
+        ],
+        [
+          "X1SmallExplosionEffect",
+          399
+        ],
+        [
+          "X1SmallExplosionEffect",
+          411
+        ],
+        [
+          "BusterLemon",
+          419
+        ],
+        [
+          "BigAmmoRecover",
+          452
+        ],
+        [
+          "Spiky",
+          2448,
+          1415,
+          714
+        ],
+        [
+          "X1SmallExplosionEffect",
+          736
+        ],
+        [
+          "BusterLemon",
+          786
+        ],
+        [
+          "X1LemonImpact",
+          793
+        ],
+        [
+          "BattonBone",
+          2046,
+          1327,
+          812
+        ],
+        [
+          "Spiky",
+          2664,
+          1369,
+          872
+        ],
+        [
+          "Spiky",
+          2541,
+          1385,
+          873
+        ],
+        [
+          "X1SmallExplosionEffect",
+          894
+        ],
+        [
+          "BusterSemiCharged",
+          900
+        ],
+        [
+          "Spiky",
+          2614,
+          1201,
+          1044
+        ],
+        [
+          "X1SmallExplosionEffect",
+          1066
+        ],
+        [
+          "X1FullCharge",
+          1071
+        ],
+        [
+          "BattonBone",
+          2296,
+          1330,
+          1083
+        ],
+        [
+          "BusterLemon",
+          1084
+        ],
+        [
+          "X1LemonImpact",
+          1091
+        ],
+        [
+          "X1SmallExplosionEffect",
+          1105
+        ],
+        [
+          "X1FullCharge",
+          1222
+        ],
+        [
+          "BusterLemon",
+          1227
+        ],
+        [
+          "X1LemonImpact",
+          1234
+        ],
+        [
+          "BattonBone",
+          2296,
+          1330,
+          1322
+        ],
+        [
+          "Spiky",
+          2517,
+          1081,
+          1359
+        ],
+        [
+          "X1FullCharge",
+          1379
+        ],
+        [
+          "X1SmallExplosionEffect",
+          1381
+        ],
+        [
+          "BusterLemon",
+          1391
+        ],
+        [
+          "Spiky",
+          2637,
+          1020,
+          1431
+        ],
+        [
+          "Spiky",
+          2357,
+          1150,
+          1433
+        ],
+        [
+          "BusterLemon",
+          1453
+        ],
+        [
+          "X1SmallExplosionEffect",
+          1453
+        ],
+        [
+          "BusterSemiCharged",
+          1456
+        ],
+        [
+          "BusterLemon",
+          1463
+        ],
+        [
+          "Spiky",
+          2614,
+          1201,
+          1482
+        ],
+        [
+          "BusterSemiCharged",
+          1554
+        ],
+        [
+          "BattonBone",
+          2658,
+          1287,
+          1582
+        ],
+        [
+          "Spiky",
+          2365,
+          869,
+          1613
+        ],
+        [
+          "X1SmallExplosionEffect",
+          1635
+        ],
+        [
+          "BusterLemon",
+          1638
+        ],
+        [
+          "BusterSemiCharged",
+          1640
+        ],
+        [
+          "BusterLemon",
+          1645
+        ]
+      ],
+      "onlyXSharp": [
+        [
+          "BattonBone",
+          1637,
+          1104,
+          206
+        ],
+        [
+          "BusterLemon",
+          207
+        ],
+        [
+          "X1LemonImpact",
+          214
+        ],
+        [
+          "X1SmallExplosionEffect",
+          228
+        ],
+        [
+          "BattonBone",
+          1784,
+          1204,
+          310
+        ],
+        [
+          "BusterLemon",
+          311
+        ],
+        [
+          "X1LemonImpact",
+          318
+        ],
+        [
+          "X1SmallExplosionEffect",
+          332
+        ],
+        [
+          "SmallHealthRecover",
+          333
+        ],
+        [
+          "BattonBone",
+          1825,
+          1268,
+          337
+        ],
+        [
+          "BusterLemon",
+          338
+        ],
+        [
+          "X1LemonImpact",
+          345
+        ],
+        [
+          "X1SmallExplosionEffect",
+          359
+        ],
+        [
+          "BattonBone",
+          1874,
+          1325,
+          380
+        ],
+        [
+          "BattonBone",
+          1906,
+          1359,
+          380
+        ],
+        [
+          "BusterLemon",
+          381
+        ],
+        [
+          "BusterLemon",
+          381
+        ],
+        [
+          "X1LemonImpact",
+          388
+        ],
+        [
+          "X1LemonImpact",
+          388
+        ],
+        [
+          "BusterLemon",
+          394
+        ],
+        [
+          "BattonBone",
+          1932,
+          1359,
+          397
+        ],
+        [
+          "BusterLemon",
+          398
+        ],
+        [
+          "BattonBone",
+          1784,
+          1204,
+          399
+        ],
+        [
+          "X1SmallExplosionEffect",
+          402
+        ],
+        [
+          "X1SmallExplosionEffect",
+          402
+        ],
+        [
+          "X1LemonImpact",
+          405
+        ],
+        [
+          "X1SmallExplosionEffect",
+          419
+        ],
+        [
+          "SmallHealthRecover",
+          426
+        ],
+        [
+          "Spiky",
+          2448,
+          1415,
+          756
+        ],
+        [
+          "X1SmallExplosionEffect",
+          778
+        ],
+        [
+          "BusterLemon",
+          801
+        ],
+        [
+          "X1LemonImpact",
+          808
+        ],
+        [
+          "BusterSemiCharged",
+          899
+        ],
+        [
+          "BattonBone",
+          2046,
+          1327,
+          904
+        ],
+        [
+          "Spiky",
+          2541,
+          1385,
+          918
+        ],
+        [
+          "BattonBone",
+          2658,
+          1287,
+          1064
+        ],
+        [
+          "Spiky",
+          2448,
+          1415,
+          1080
+        ],
+        [
+          "BusterLemon",
+          1081
+        ],
+        [
+          "Spiky",
+          2614,
+          1201,
+          1088
+        ],
+        [
+          "X1LemonImpact",
+          1088
+        ],
+        [
+          "X1FullCharge",
+          1095
+        ],
+        [
+          "X1SmallExplosionEffect",
+          1102
+        ],
+        [
+          "Spiky",
+          2664,
+          1369,
+          1108
+        ],
+        [
+          "X1SmallExplosionEffect",
+          1130
+        ],
+        [
+          "BusterSemiCharged",
+          1232
+        ],
+        [
+          "BusterLemon",
+          1235
+        ],
+        [
+          "X1FullCharge",
+          1375
+        ],
+        [
+          "BusterLemon",
+          1384
+        ],
+        [
+          "BusterLemon",
+          1448
+        ],
+        [
+          "BusterLemon",
+          1458
+        ],
+        [
+          "BusterSemiCharged",
+          1553
+        ],
+        [
+          "BusterLemon",
+          1639
+        ],
+        [
+          "BusterSemiCharged",
+          1643
+        ],
+        [
+          "BusterLemon",
+          1649
+        ],
+        [
+          "Spiky",
+          2448,
+          1415,
+          2085
+        ]
+      ]
+    }
+  },
+  "unclassifiedOriginal": [
+    "effect/10",
+    "effect/2A",
+    "enemy/5C",
+    "item/02"
+  ],
+  "unclassifiedXSharp": [
+    "BossDoorSprite",
+    "ChargingEffect",
+    "ExplosionEffect",
+    "Player"
+  ],
+  "original": [
+    {
+      "slot": "1428",
+      "kind": "BombBeenBomb",
+      "x": 1103,
+      "y": 1141,
+      "spawn": null,
+      "active": null,
+      "despawn": 42,
+      "firstInside": null,
+      "lastInside": null,
+      "alreadyActive": true
+    },
+    {
+      "slot": "14A8",
+      "kind": "BombBeenBomb",
+      "x": 1182,
+      "y": 1193,
+      "spawn": null,
+      "active": null,
+      "despawn": 122,
+      "firstInside": 0,
+      "lastInside": 25,
+      "alreadyActive": true
+    },
+    {
+      "slot": "0E68",
+      "kind": "BattonBone",
+      "x": 1637,
+      "y": 1104,
+      "spawn": 157,
+      "active": 158,
+      "despawn": 205,
+      "firstInside": 161,
+      "lastInside": 204
+    },
+    {
+      "slot": "1928",
+      "kind": "effect/10",
+      "x": 1629,
+      "y": 1107,
+      "spawn": 194,
+      "active": 194,
+      "despawn": 213,
+      "firstInside": 194,
+      "lastInside": 212
+    },
+    {
+      "slot": "1228",
+      "kind": "BusterLemon",
+      "x": 1594,
+      "y": 1093,
+      "spawn": 201,
+      "active": 201,
+      "despawn": 206,
+      "firstInside": 201,
+      "lastInside": 205
+    },
+    {
+      "slot": "1948",
+      "kind": "effect/10",
+      "x": 1622,
+      "y": 1111,
+      "spawn": 202,
+      "active": 202,
+      "despawn": 221,
+      "firstInside": 202,
+      "lastInside": 220
+    },
+    {
+      "slot": "1968",
+      "kind": "X1SmallExplosionEffect",
+      "x": 1620,
+      "y": 1112,
+      "spawn": 205,
+      "active": 205,
+      "despawn": 227,
+      "firstInside": 205,
+      "lastInside": 226
+    },
+    {
+      "slot": "1988",
+      "kind": "X1LemonImpact",
+      "x": 1613,
+      "y": 1096,
+      "spawn": 206,
+      "active": 206,
+      "despawn": 213,
+      "firstInside": 206,
+      "lastInside": 212
+    },
+    {
+      "slot": "0E68",
+      "kind": "BattonBone",
+      "x": 1784,
+      "y": 1204,
+      "spawn": 244,
+      "active": 245,
+      "despawn": 308,
+      "firstInside": 261,
+      "lastInside": 307
+    },
+    {
+      "slot": "1928",
+      "kind": "effect/10",
+      "x": 1776,
+      "y": 1200,
+      "spawn": 281,
+      "active": 281,
+      "despawn": 300,
+      "firstInside": 281,
+      "lastInside": 299
+    },
+    {
+      "slot": "0EA8",
+      "kind": "BattonBone",
+      "x": 1825,
+      "y": 1268,
+      "spawn": 289,
+      "active": 290,
+      "despawn": 335,
+      "firstInside": 301,
+      "lastInside": 334
+    },
+    {
+      "slot": "1948",
+      "kind": "effect/10",
+      "x": 1769,
+      "y": 1197,
+      "spawn": 289,
+      "active": 289,
+      "despawn": 308,
+      "firstInside": 289,
+      "lastInside": 307
+    },
+    {
+      "slot": "1968",
+      "kind": "effect/10",
+      "x": 1762,
+      "y": 1193,
+      "spawn": 297,
+      "active": 297,
+      "despawn": 316,
+      "firstInside": 297,
+      "lastInside": 315
+    },
+    {
+      "slot": "1928",
+      "kind": "effect/10",
+      "x": 1755,
+      "y": 1190,
+      "spawn": 305,
+      "active": 305,
+      "despawn": 324,
+      "firstInside": 305,
+      "lastInside": 323
+    },
+    {
+      "slot": "1228",
+      "kind": "BusterLemon",
+      "x": 1748,
+      "y": 1187,
+      "spawn": 308,
+      "active": 308,
+      "despawn": 309,
+      "firstInside": 308,
+      "lastInside": 308
+    },
+    {
+      "slot": "1628",
+      "kind": "BigAmmoRecover",
+      "x": 1752,
+      "y": 1188,
+      "spawn": 308,
+      "active": 309,
+      "despawn": 452,
+      "firstInside": 309,
+      "lastInside": 395
+    },
+    {
+      "slot": "1988",
+      "kind": "X1SmallExplosionEffect",
+      "x": 1752,
+      "y": 1188,
+      "spawn": 308,
+      "active": 308,
+      "despawn": 330,
+      "firstInside": 308,
+      "lastInside": 329
+    },
+    {
+      "slot": "1948",
+      "kind": "X1LemonImpact",
+      "x": 1748,
+      "y": 1187,
+      "spawn": 309,
+      "active": 309,
+      "despawn": 316,
+      "firstInside": 309,
+      "lastInside": 315
+    },
+    {
+      "slot": "0E68",
+      "kind": "BattonBone",
+      "x": 1874,
+      "y": 1325,
+      "spawn": 311,
+      "active": 312,
+      "despawn": 364,
+      "firstInside": 324,
+      "lastInside": 363
+    },
+    {
+      "slot": "1928",
+      "kind": "effect/10",
+      "x": 1817,
+      "y": 1266,
+      "spawn": 326,
+      "active": 326,
+      "despawn": 345,
+      "firstInside": 326,
+      "lastInside": 344
+    },
+    {
+      "slot": "0EE8",
+      "kind": "BattonBone",
+      "x": 1906,
+      "y": 1359,
+      "spawn": 331,
+      "active": 332,
+      "despawn": 377,
+      "firstInside": 352,
+      "lastInside": 376
+    },
+    {
+      "slot": "1228",
+      "kind": "BusterLemon",
+      "x": 1791,
+      "y": 1253,
+      "spawn": 333,
+      "active": 333,
+      "despawn": 336,
+      "firstInside": 333,
+      "lastInside": 335
+    },
+    {
+      "slot": "1948",
+      "kind": "effect/10",
+      "x": 1810,
+      "y": 1264,
+      "spawn": 334,
+      "active": 334,
+      "despawn": 353,
+      "firstInside": 334,
+      "lastInside": 352
+    },
+    {
+      "slot": "1968",
+      "kind": "X1SmallExplosionEffect",
+      "x": 1809,
+      "y": 1264,
+      "spawn": 335,
+      "active": 335,
+      "despawn": 357,
+      "firstInside": 335,
+      "lastInside": 356
+    },
+    {
+      "slot": "1988",
+      "kind": "X1LemonImpact",
+      "x": 1803,
+      "y": 1253,
+      "spawn": 336,
+      "active": 336,
+      "despawn": 343,
+      "firstInside": 336,
+      "lastInside": 342
+    },
+    {
+      "slot": "1928",
+      "kind": "effect/10",
+      "x": 1869,
+      "y": 1320,
+      "spawn": 348,
+      "active": 348,
+      "despawn": 367,
+      "firstInside": 348,
+      "lastInside": 366
+    },
+    {
+      "slot": "0EA8",
+      "kind": "BattonBone",
+      "x": 1932,
+      "y": 1359,
+      "spawn": 349,
+      "active": 350,
+      "despawn": 389,
+      "firstInside": 356,
+      "lastInside": 388
+    },
+    {
+      "slot": "1948",
+      "kind": "effect/10",
+      "x": 1863,
+      "y": 1314,
+      "spawn": 356,
+      "active": 356,
+      "despawn": 375,
+      "firstInside": 356,
+      "lastInside": 374
+    },
+    {
+      "slot": "1228",
+      "kind": "BusterLemon",
+      "x": 1840,
+      "y": 1311,
+      "spawn": 362,
+      "active": 362,
+      "despawn": 365,
+      "firstInside": 362,
+      "lastInside": 364
+    },
+    {
+      "slot": "1968",
+      "kind": "effect/10",
+      "x": 1856,
+      "y": 1311,
+      "spawn": 364,
+      "active": 364,
+      "despawn": 383,
+      "firstInside": 364,
+      "lastInside": 382
+    },
+    {
+      "slot": "1988",
+      "kind": "X1SmallExplosionEffect",
+      "x": 1856,
+      "y": 1311,
+      "spawn": 364,
+      "active": 364,
+      "despawn": 386,
+      "firstInside": 364,
+      "lastInside": 385
+    },
+    {
+      "slot": "19A8",
+      "kind": "X1LemonImpact",
+      "x": 1851,
+      "y": 1311,
+      "spawn": 365,
+      "active": 365,
+      "despawn": 372,
+      "firstInside": 365,
+      "lastInside": 371
+    },
+    {
+      "slot": "1928",
+      "kind": "effect/10",
+      "x": 1898,
+      "y": 1356,
+      "spawn": 368,
+      "active": 368,
+      "despawn": 387,
+      "firstInside": 368,
+      "lastInside": 386
+    },
+    {
+      "slot": "1228",
+      "kind": "BusterLemon",
+      "x": 1855,
+      "y": 1353,
+      "spawn": 371,
+      "active": 371,
+      "despawn": 378,
+      "firstInside": 371,
+      "lastInside": 377
+    },
+    {
+      "slot": "1948",
+      "kind": "effect/10",
+      "x": 1891,
+      "y": 1352,
+      "spawn": 376,
+      "active": 376,
+      "despawn": 395,
+      "firstInside": 376,
+      "lastInside": 394
+    },
+    {
+      "slot": "1658",
+      "kind": "item/02",
+      "x": 1890,
+      "y": 1352,
+      "spawn": 377,
+      "active": 378,
+      "despawn": 407,
+      "firstInside": 378,
+      "lastInside": 406
+    },
+    {
+      "slot": "19A8",
+      "kind": "X1SmallExplosionEffect",
+      "x": 1890,
+      "y": 1352,
+      "spawn": 377,
+      "active": 377,
+      "despawn": 399,
+      "firstInside": 377,
+      "lastInside": 398
+    },
+    {
+      "slot": "19C8",
+      "kind": "X1LemonImpact",
+      "x": 1885,
+      "y": 1353,
+      "spawn": 378,
+      "active": 378,
+      "despawn": 385,
+      "firstInside": 378,
+      "lastInside": 384
+    },
+    {
+      "slot": "1228",
+      "kind": "BusterLemon",
+      "x": 1868,
+      "y": 1337,
+      "spawn": 380,
+      "active": 380,
+      "despawn": 390,
+      "firstInside": 380,
+      "lastInside": 389
+    },
+    {
+      "slot": "1968",
+      "kind": "effect/10",
+      "x": 1924,
+      "y": 1357,
+      "spawn": 386,
+      "active": 386,
+      "despawn": 405,
+      "firstInside": 386,
+      "lastInside": 404
+    },
+    {
+      "slot": "1268",
+      "kind": "BusterLemon",
+      "x": 1881,
+      "y": 1360,
+      "spawn": 389,
+      "active": 389,
+      "despawn": 419,
+      "firstInside": 389,
+      "lastInside": 412
+    },
+    {
+      "slot": "1928",
+      "kind": "X1SmallExplosionEffect",
+      "x": 1921,
+      "y": 1356,
+      "spawn": 389,
+      "active": 389,
+      "despawn": 411,
+      "firstInside": 389,
+      "lastInside": 410
+    },
+    {
+      "slot": "1988",
+      "kind": "X1LemonImpact",
+      "x": 1915,
+      "y": 1340,
+      "spawn": 390,
+      "active": 390,
+      "despawn": 397,
+      "firstInside": 390,
+      "lastInside": 396
+    },
+    {
+      "slot": "0E68",
+      "kind": "BattonBone",
+      "x": 2046,
+      "y": 1327,
+      "spawn": 411,
+      "active": 412,
+      "despawn": 812,
+      "firstInside": 432,
+      "lastInside": 710
+    },
+    {
+      "slot": "1928",
+      "kind": "effect/10",
+      "x": 2040,
+      "y": 1332,
+      "spawn": 448,
+      "active": 448,
+      "despawn": 467,
+      "firstInside": 448,
+      "lastInside": 466
+    },
+    {
+      "slot": "1948",
+      "kind": "effect/10",
+      "x": 2033,
+      "y": 1337,
+      "spawn": 456,
+      "active": 456,
+      "despawn": 477,
+      "firstInside": 456,
+      "lastInside": 476
+    },
+    {
+      "slot": "1968",
+      "kind": "effect/10",
+      "x": 2028,
+      "y": 1343,
+      "spawn": 464,
+      "active": 464,
+      "despawn": 485,
+      "firstInside": 464,
+      "lastInside": 484
+    },
+    {
+      "slot": "1928",
+      "kind": "effect/10",
+      "x": 2023,
+      "y": 1349,
+      "spawn": 474,
+      "active": 474,
+      "despawn": 493,
+      "firstInside": 474,
+      "lastInside": 492
+    },
+    {
+      "slot": "1948",
+      "kind": "effect/10",
+      "x": 2018,
+      "y": 1355,
+      "spawn": 482,
+      "active": 482,
+      "despawn": 501,
+      "firstInside": 482,
+      "lastInside": 500
+    },
+    {
+      "slot": "1968",
+      "kind": "effect/10",
+      "x": 2014,
+      "y": 1363,
+      "spawn": 490,
+      "active": 490,
+      "despawn": 509,
+      "firstInside": 490,
+      "lastInside": 508
+    },
+    {
+      "slot": "1928",
+      "kind": "effect/10",
+      "x": 2011,
+      "y": 1370,
+      "spawn": 498,
+      "active": 498,
+      "despawn": 517,
+      "firstInside": 498,
+      "lastInside": 516
+    },
+    {
+      "slot": "1948",
+      "kind": "effect/10",
+      "x": 2010,
+      "y": 1377,
+      "spawn": 506,
+      "active": 506,
+      "despawn": 525,
+      "firstInside": 506,
+      "lastInside": 524
+    },
+    {
+      "slot": "1968",
+      "kind": "effect/10",
+      "x": 2012,
+      "y": 1385,
+      "spawn": 514,
+      "active": 514,
+      "despawn": 533,
+      "firstInside": 514,
+      "lastInside": 532
+    },
+    {
+      "slot": "1928",
+      "kind": "effect/10",
+      "x": 2014,
+      "y": 1393,
+      "spawn": 522,
+      "active": 522,
+      "despawn": 541,
+      "firstInside": 522,
+      "lastInside": 540
+    },
+    {
+      "slot": "1948",
+      "kind": "effect/10",
+      "x": 2020,
+      "y": 1397,
+      "spawn": 530,
+      "active": 530,
+      "despawn": 549,
+      "firstInside": 530,
+      "lastInside": 548
+    },
+    {
+      "slot": "1968",
+      "kind": "effect/10",
+      "x": 2027,
+      "y": 1402,
+      "spawn": 538,
+      "active": 538,
+      "despawn": 557,
+      "firstInside": 538,
+      "lastInside": 556
+    },
+    {
+      "slot": "1928",
+      "kind": "effect/10",
+      "x": 2034,
+      "y": 1406,
+      "spawn": 546,
+      "active": 546,
+      "despawn": 565,
+      "firstInside": 546,
+      "lastInside": 564
+    },
+    {
+      "slot": "1948",
+      "kind": "effect/10",
+      "x": 2042,
+      "y": 1408,
+      "spawn": 554,
+      "active": 554,
+      "despawn": 573,
+      "firstInside": 554,
+      "lastInside": 572
+    },
+    {
+      "slot": "1968",
+      "kind": "effect/10",
+      "x": 2049,
+      "y": 1410,
+      "spawn": 562,
+      "active": 562,
+      "despawn": 581,
+      "firstInside": 562,
+      "lastInside": 580
+    },
+    {
+      "slot": "1928",
+      "kind": "effect/10",
+      "x": 2057,
+      "y": 1411,
+      "spawn": 570,
+      "active": 570,
+      "despawn": 589,
+      "firstInside": 570,
+      "lastInside": 588
+    },
+    {
+      "slot": "1948",
+      "kind": "effect/10",
+      "x": 2065,
+      "y": 1413,
+      "spawn": 578,
+      "active": 578,
+      "despawn": 597,
+      "firstInside": 578,
+      "lastInside": 596
+    },
+    {
+      "slot": "1968",
+      "kind": "effect/10",
+      "x": 2073,
+      "y": 1415,
+      "spawn": 586,
+      "active": 586,
+      "despawn": 605,
+      "firstInside": 586,
+      "lastInside": 604
+    },
+    {
+      "slot": "0EA8",
+      "kind": "BattonBone",
+      "x": 2296,
+      "y": 1330,
+      "spawn": 587,
+      "active": 588,
+      "despawn": 1083,
+      "firstInside": 604,
+      "lastInside": 1082
+    },
+    {
+      "slot": "1928",
+      "kind": "effect/10",
+      "x": 2080,
+      "y": 1417,
+      "spawn": 594,
+      "active": 594,
+      "despawn": 613,
+      "firstInside": 594,
+      "lastInside": 612
+    },
+    {
+      "slot": "1948",
+      "kind": "effect/10",
+      "x": 2088,
+      "y": 1419,
+      "spawn": 602,
+      "active": 602,
+      "despawn": 621,
+      "firstInside": 602,
+      "lastInside": 620
+    },
+    {
+      "slot": "1968",
+      "kind": "effect/10",
+      "x": 2096,
+      "y": 1419,
+      "spawn": 610,
+      "active": 610,
+      "despawn": 629,
+      "firstInside": 610,
+      "lastInside": 628
+    },
+    {
+      "slot": "1928",
+      "kind": "effect/10",
+      "x": 2104,
+      "y": 1419,
+      "spawn": 618,
+      "active": 618,
+      "despawn": 637,
+      "firstInside": 618,
+      "lastInside": 636
+    },
+    {
+      "slot": "1228",
+      "kind": "BusterLemon",
+      "x": 2224,
+      "y": 1419,
+      "spawn": 623,
+      "active": 623,
+      "despawn": 653,
+      "firstInside": 623,
+      "lastInside": 645
+    },
+    {
+      "slot": "1948",
+      "kind": "effect/10",
+      "x": 2289,
+      "y": 1335,
+      "spawn": 624,
+      "active": 624,
+      "despawn": 643,
+      "firstInside": 624,
+      "lastInside": 642
+    },
+    {
+      "slot": "1988",
+      "kind": "effect/10",
+      "x": 2112,
+      "y": 1419,
+      "spawn": 626,
+      "active": 626,
+      "despawn": 645,
+      "firstInside": 626,
+      "lastInside": 644
+    },
+    {
+      "slot": "1968",
+      "kind": "effect/10",
+      "x": 2283,
+      "y": 1340,
+      "spawn": 632,
+      "active": 632,
+      "despawn": 651,
+      "firstInside": 632,
+      "lastInside": 650
+    },
+    {
+      "slot": "19A8",
+      "kind": "effect/10",
+      "x": 2120,
+      "y": 1419,
+      "spawn": 634,
+      "active": 634,
+      "despawn": 653,
+      "firstInside": 634,
+      "lastInside": 652
+    },
+    {
+      "slot": "1928",
+      "kind": "effect/10",
+      "x": 2277,
+      "y": 1345,
+      "spawn": 640,
+      "active": 640,
+      "despawn": 659,
+      "firstInside": 640,
+      "lastInside": 658
+    },
+    {
+      "slot": "19C8",
+      "kind": "effect/10",
+      "x": 2128,
+      "y": 1419,
+      "spawn": 642,
+      "active": 642,
+      "despawn": 661,
+      "firstInside": 642,
+      "lastInside": 660
+    },
+    {
+      "slot": "1948",
+      "kind": "effect/10",
+      "x": 2273,
+      "y": 1352,
+      "spawn": 648,
+      "active": 648,
+      "despawn": 667,
+      "firstInside": 648,
+      "lastInside": 666
+    },
+    {
+      "slot": "1988",
+      "kind": "effect/10",
+      "x": 2136,
+      "y": 1419,
+      "spawn": 650,
+      "active": 650,
+      "despawn": 669,
+      "firstInside": 650,
+      "lastInside": 668
+    },
+    {
+      "slot": "1968",
+      "kind": "effect/10",
+      "x": 2268,
+      "y": 1358,
+      "spawn": 656,
+      "active": 656,
+      "despawn": 675,
+      "firstInside": 656,
+      "lastInside": 674
+    },
+    {
+      "slot": "19A8",
+      "kind": "effect/10",
+      "x": 2144,
+      "y": 1419,
+      "spawn": 658,
+      "active": 658,
+      "despawn": 677,
+      "firstInside": 658,
+      "lastInside": 674
+    },
+    {
+      "slot": "1928",
+      "kind": "effect/10",
+      "x": 2266,
+      "y": 1366,
+      "spawn": 664,
+      "active": 664,
+      "despawn": 683,
+      "firstInside": 664,
+      "lastInside": 682
+    },
+    {
+      "slot": "19C8",
+      "kind": "effect/10",
+      "x": 2152,
+      "y": 1419,
+      "spawn": 666,
+      "active": 666,
+      "despawn": 685,
+      "firstInside": 666,
+      "lastInside": 680
+    },
+    {
+      "slot": "1948",
+      "kind": "effect/10",
+      "x": 2264,
+      "y": 1374,
+      "spawn": 672,
+      "active": 672,
+      "despawn": 691,
+      "firstInside": 672,
+      "lastInside": 690
+    },
+    {
+      "slot": "1988",
+      "kind": "effect/10",
+      "x": 2160,
+      "y": 1419,
+      "spawn": 674,
+      "active": 674,
+      "despawn": 693,
+      "firstInside": 674,
+      "lastInside": 685
+    },
+    {
+      "slot": "1968",
+      "kind": "effect/10",
+      "x": 2264,
+      "y": 1381,
+      "spawn": 680,
+      "active": 680,
+      "despawn": 699,
+      "firstInside": 680,
+      "lastInside": 698
+    },
+    {
+      "slot": "19A8",
+      "kind": "effect/10",
+      "x": 2168,
+      "y": 1419,
+      "spawn": 682,
+      "active": 682,
+      "despawn": 701,
+      "firstInside": 682,
+      "lastInside": 690
+    },
+    {
+      "slot": "1928",
+      "kind": "effect/10",
+      "x": 2266,
+      "y": 1389,
+      "spawn": 688,
+      "active": 688,
+      "despawn": 707,
+      "firstInside": 688,
+      "lastInside": 706
+    },
+    {
+      "slot": "19C8",
+      "kind": "effect/10",
+      "x": 2176,
+      "y": 1419,
+      "spawn": 690,
+      "active": 690,
+      "despawn": 709,
+      "firstInside": 690,
+      "lastInside": 696
+    },
+    {
+      "slot": "1228",
+      "kind": "BusterSemiCharged",
+      "x": 2327,
+      "y": 1407,
+      "spawn": 695,
+      "active": 695,
+      "despawn": 735,
+      "firstInside": 695,
+      "lastInside": 726
+    },
+    {
+      "slot": "0EE8",
+      "kind": "Spiky",
+      "x": 2448,
+      "y": 1415,
+      "spawn": 696,
+      "active": 697,
+      "despawn": 714,
+      "firstInside": 703,
+      "lastInside": 713
+    },
+    {
+      "slot": "1948",
+      "kind": "effect/10",
+      "x": 2268,
+      "y": 1397,
+      "spawn": 696,
+      "active": 696,
+      "despawn": 715,
+      "firstInside": 696,
+      "lastInside": 714
+    },
+    {
+      "slot": "1988",
+      "kind": "effect/10",
+      "x": 2184,
+      "y": 1419,
+      "spawn": 698,
+      "active": 698,
+      "despawn": 717,
+      "firstInside": 698,
+      "lastInside": 701
+    },
+    {
+      "slot": "1968",
+      "kind": "effect/10",
+      "x": 2275,
+      "y": 1400,
+      "spawn": 704,
+      "active": 704,
+      "despawn": 723,
+      "firstInside": 704,
+      "lastInside": 722
+    },
+    {
+      "slot": "19A8",
+      "kind": "effect/10",
+      "x": 2192,
+      "y": 1419,
+      "spawn": 706,
+      "active": 706,
+      "despawn": 725,
+      "firstInside": 706,
+      "lastInside": 707
+    },
+    {
+      "slot": "1928",
+      "kind": "effect/10",
+      "x": 2282,
+      "y": 1404,
+      "spawn": 712,
+      "active": 712,
+      "despawn": 731,
+      "firstInside": 712,
+      "lastInside": 730
+    },
+    {
+      "slot": "19C8",
+      "kind": "effect/10",
+      "x": 2200,
+      "y": 1419,
+      "spawn": 714,
+      "active": 714,
+      "despawn": 733,
+      "firstInside": null,
+      "lastInside": null
+    },
+    {
+      "slot": "19E8",
+      "kind": "X1SmallExplosionEffect",
+      "x": 2426,
+      "y": 1401,
+      "spawn": 714,
+      "active": 714,
+      "despawn": 736,
+      "firstInside": 714,
+      "lastInside": 735
+    },
+    {
+      "slot": "1948",
+      "kind": "effect/10",
+      "x": 2290,
+      "y": 1407,
+      "spawn": 720,
+      "active": 720,
+      "despawn": 739,
+      "firstInside": 720,
+      "lastInside": 738
+    },
+    {
+      "slot": "1988",
+      "kind": "effect/10",
+      "x": 2208,
+      "y": 1419,
+      "spawn": 722,
+      "active": 722,
+      "despawn": 741,
+      "firstInside": null,
+      "lastInside": null
+    },
+    {
+      "slot": "1968",
+      "kind": "effect/10",
+      "x": 2297,
+      "y": 1409,
+      "spawn": 728,
+      "active": 728,
+      "despawn": 747,
+      "firstInside": 728,
+      "lastInside": 746
+    },
+    {
+      "slot": "19A8",
+      "kind": "effect/10",
+      "x": 2216,
+      "y": 1419,
+      "spawn": 730,
+      "active": 730,
+      "despawn": 749,
+      "firstInside": null,
+      "lastInside": null
+    },
+    {
+      "slot": "1928",
+      "kind": "effect/10",
+      "x": 2305,
+      "y": 1411,
+      "spawn": 736,
+      "active": 736,
+      "despawn": 755,
+      "firstInside": 736,
+      "lastInside": 754
+    },
+    {
+      "slot": "19C8",
+      "kind": "effect/10",
+      "x": 2224,
+      "y": 1419,
+      "spawn": 738,
+      "active": 738,
+      "despawn": 757,
+      "firstInside": null,
+      "lastInside": null
+    },
+    {
+      "slot": "1948",
+      "kind": "effect/10",
+      "x": 2311,
+      "y": 1406,
+      "spawn": 744,
+      "active": 744,
+      "despawn": 763,
+      "firstInside": 744,
+      "lastInside": 762
+    },
+    {
+      "slot": "1988",
+      "kind": "effect/10",
+      "x": 2232,
+      "y": 1418,
+      "spawn": 746,
+      "active": 746,
+      "despawn": 765,
+      "firstInside": null,
+      "lastInside": null
+    },
+    {
+      "slot": "1968",
+      "kind": "effect/10",
+      "x": 2318,
+      "y": 1401,
+      "spawn": 752,
+      "active": 752,
+      "despawn": 771,
+      "firstInside": 752,
+      "lastInside": 770
+    },
+    {
+      "slot": "19A8",
+      "kind": "effect/10",
+      "x": 2240,
+      "y": 1416,
+      "spawn": 754,
+      "active": 754,
+      "despawn": 773,
+      "firstInside": null,
+      "lastInside": null
+    },
+    {
+      "slot": "1928",
+      "kind": "effect/10",
+      "x": 2325,
+      "y": 1399,
+      "spawn": 760,
+      "active": 760,
+      "despawn": 779,
+      "firstInside": 760,
+      "lastInside": 778
+    },
+    {
+      "slot": "0EE8",
+      "kind": "Spiky",
+      "x": 2541,
+      "y": 1385,
+      "spawn": 762,
+      "active": 763,
+      "despawn": 873,
+      "firstInside": 767,
+      "lastInside": 851
+    },
+    {
+      "slot": "19C8",
+      "kind": "effect/10",
+      "x": 2247,
+      "y": 1414,
+      "spawn": 762,
+      "active": 762,
+      "despawn": 781,
+      "firstInside": null,
+      "lastInside": null
+    },
+    {
+      "slot": "1948",
+      "kind": "effect/10",
+      "x": 2333,
+      "y": 1399,
+      "spawn": 768,
+      "active": 768,
+      "despawn": 787,
+      "firstInside": 768,
+      "lastInside": 786
+    },
+    {
+      "slot": "1988",
+      "kind": "effect/10",
+      "x": 2255,
+      "y": 1412,
+      "spawn": 770,
+      "active": 770,
+      "despawn": 789,
+      "firstInside": null,
+      "lastInside": null
+    },
+    {
+      "slot": "1968",
+      "kind": "effect/10",
+      "x": 2341,
+      "y": 1399,
+      "spawn": 776,
+      "active": 776,
+      "despawn": 795,
+      "firstInside": 776,
+      "lastInside": 794
+    },
+    {
+      "slot": "1228",
+      "kind": "BusterLemon",
+      "x": 2455,
+      "y": 1400,
+      "spawn": 777,
+      "active": 777,
+      "despawn": 786,
+      "firstInside": 777,
+      "lastInside": 785
+    },
+    {
+      "slot": "19A8",
+      "kind": "effect/10",
+      "x": 2263,
+      "y": 1410,
+      "spawn": 778,
+      "active": 778,
+      "despawn": 797,
+      "firstInside": null,
+      "lastInside": null
+    },
+    {
+      "slot": "1928",
+      "kind": "effect/10",
+      "x": 2349,
+      "y": 1399,
+      "spawn": 784,
+      "active": 784,
+      "despawn": 803,
+      "firstInside": 784,
+      "lastInside": 802
+    },
+    {
+      "slot": "19C8",
+      "kind": "X1LemonImpact",
+      "x": 2496,
+      "y": 1400,
+      "spawn": 786,
+      "active": 786,
+      "despawn": 793,
+      "firstInside": 786,
+      "lastInside": 792
+    },
+    {
+      "slot": "19E8",
+      "kind": "effect/10",
+      "x": 2271,
+      "y": 1409,
+      "spawn": 786,
+      "active": 786,
+      "despawn": 805,
+      "firstInside": null,
+      "lastInside": null
+    },
+    {
+      "slot": "1948",
+      "kind": "effect/10",
+      "x": 2357,
+      "y": 1399,
+      "spawn": 792,
+      "active": 792,
+      "despawn": 811,
+      "firstInside": 792,
+      "lastInside": 809
+    },
+    {
+      "slot": "1988",
+      "kind": "effect/10",
+      "x": 2278,
+      "y": 1407,
+      "spawn": 794,
+      "active": 794,
+      "despawn": 813,
+      "firstInside": null,
+      "lastInside": null
+    },
+    {
+      "slot": "1968",
+      "kind": "effect/10",
+      "x": 2364,
+      "y": 1396,
+      "spawn": 800,
+      "active": 800,
+      "despawn": 819,
+      "firstInside": 800,
+      "lastInside": 813
+    },
+    {
+      "slot": "19A8",
+      "kind": "effect/10",
+      "x": 2286,
+      "y": 1405,
+      "spawn": 802,
+      "active": 802,
+      "despawn": 821,
+      "firstInside": null,
+      "lastInside": null
+    },
+    {
+      "slot": "1928",
+      "kind": "effect/10",
+      "x": 2371,
+      "y": 1391,
+      "spawn": 808,
+      "active": 808,
+      "despawn": 827,
+      "firstInside": 808,
+      "lastInside": 817
+    },
+    {
+      "slot": "19C8",
+      "kind": "effect/10",
+      "x": 2293,
+      "y": 1401,
+      "spawn": 810,
+      "active": 810,
+      "despawn": 829,
+      "firstInside": null,
+      "lastInside": null
+    },
+    {
+      "slot": "1948",
+      "kind": "effect/10",
+      "x": 2377,
+      "y": 1387,
+      "spawn": 816,
+      "active": 816,
+      "despawn": 835,
+      "firstInside": 816,
+      "lastInside": 820
+    },
+    {
+      "slot": "1968",
+      "kind": "effect/10",
+      "x": 2385,
+      "y": 1385,
+      "spawn": 824,
+      "active": 824,
+      "despawn": 843,
+      "firstInside": 824,
+      "lastInside": 839
+    },
+    {
+      "slot": "1928",
+      "kind": "effect/10",
+      "x": 2392,
+      "y": 1383,
+      "spawn": 832,
+      "active": 832,
+      "despawn": 851,
+      "firstInside": 832,
+      "lastInside": 843
+    },
+    {
+      "slot": "1948",
+      "kind": "effect/10",
+      "x": 2400,
+      "y": 1381,
+      "spawn": 840,
+      "active": 840,
+      "despawn": 859,
+      "firstInside": 840,
+      "lastInside": 848
+    },
+    {
+      "slot": "0E68",
+      "kind": "BattonBone",
+      "x": 2658,
+      "y": 1287,
+      "spawn": 848,
+      "active": 849,
+      "despawn": 1582,
+      "firstInside": 850,
+      "lastInside": 1553
+    },
+    {
+      "slot": "0F28",
+      "kind": "Spiky",
+      "x": 2664,
+      "y": 1369,
+      "spawn": 848,
+      "active": 849,
+      "despawn": 872,
+      "firstInside": 851,
+      "lastInside": 871
+    },
+    {
+      "slot": "1968",
+      "kind": "effect/10",
+      "x": 2408,
+      "y": 1379,
+      "spawn": 848,
+      "active": 848,
+      "despawn": 867,
+      "firstInside": 848,
+      "lastInside": 852
+    },
+    {
+      "slot": "1928",
+      "kind": "effect/10",
+      "x": 2416,
+      "y": 1377,
+      "spawn": 856,
+      "active": 856,
+      "despawn": 875,
+      "firstInside": 856,
+      "lastInside": 857
+    },
+    {
+      "slot": "1228",
+      "kind": "BusterSemiCharged",
+      "x": 2575,
+      "y": 1345,
+      "spawn": 860,
+      "active": 860,
+      "despawn": 900,
+      "firstInside": 860,
+      "lastInside": 891
+    },
+    {
+      "slot": "1948",
+      "kind": "effect/10",
+      "x": 2423,
+      "y": 1375,
+      "spawn": 864,
+      "active": 864,
+      "despawn": 883,
+      "firstInside": null,
+      "lastInside": null
+    },
+    {
+      "slot": "1268",
+      "kind": "BusterLemon",
+      "x": 2585,
+      "y": 1368,
+      "spawn": 866,
+      "active": 866,
+      "despawn": 896,
+      "firstInside": 866,
+      "lastInside": 889
+    },
+    {
+      "slot": "1968",
+      "kind": "effect/10",
+      "x": 2431,
+      "y": 1373,
+      "spawn": 872,
+      "active": 872,
+      "despawn": 891,
+      "firstInside": null,
+      "lastInside": null
+    },
+    {
+      "slot": "1988",
+      "kind": "X1SmallExplosionEffect",
+      "x": 2631,
+      "y": 1356,
+      "spawn": 872,
+      "active": 872,
+      "despawn": 894,
+      "firstInside": 872,
+      "lastInside": 893
+    },
+    {
+      "slot": "1928",
+      "kind": "effect/10",
+      "x": 2439,
+      "y": 1373,
+      "spawn": 880,
+      "active": 880,
+      "despawn": 899,
+      "firstInside": null,
+      "lastInside": null
+    },
+    {
+      "slot": "1948",
+      "kind": "effect/10",
+      "x": 2653,
+      "y": 1294,
+      "spawn": 885,
+      "active": 885,
+      "despawn": 904,
+      "firstInside": 885,
+      "lastInside": 903
+    },
+    {
+      "slot": "19A8",
+      "kind": "effect/10",
+      "x": 2447,
+      "y": 1375,
+      "spawn": 888,
+      "active": 888,
+      "despawn": 907,
+      "firstInside": null,
+      "lastInside": null
+    },
+    {
+      "slot": "1968",
+      "kind": "effect/10",
+      "x": 2648,
+      "y": 1300,
+      "spawn": 893,
+      "active": 893,
+      "despawn": 912,
+      "firstInside": 893,
+      "lastInside": 911
+    },
+    {
+      "slot": "1988",
+      "kind": "effect/10",
+      "x": 2454,
+      "y": 1377,
+      "spawn": 896,
+      "active": 896,
+      "despawn": 915,
+      "firstInside": null,
+      "lastInside": null
+    },
+    {
+      "slot": "1928",
+      "kind": "effect/10",
+      "x": 2644,
+      "y": 1306,
+      "spawn": 901,
+      "active": 901,
+      "despawn": 920,
+      "firstInside": 901,
+      "lastInside": 919
+    },
+    {
+      "slot": "19C8",
+      "kind": "effect/10",
+      "x": 2462,
+      "y": 1375,
+      "spawn": 904,
+      "active": 904,
+      "despawn": 923,
+      "firstInside": null,
+      "lastInside": null
+    },
+    {
+      "slot": "1948",
+      "kind": "effect/10",
+      "x": 2639,
+      "y": 1313,
+      "spawn": 909,
+      "active": 909,
+      "despawn": 928,
+      "firstInside": 909,
+      "lastInside": 927
+    },
+    {
+      "slot": "19A8",
+      "kind": "effect/10",
+      "x": 2470,
+      "y": 1373,
+      "spawn": 912,
+      "active": 912,
+      "despawn": 931,
+      "firstInside": null,
+      "lastInside": null
+    },
+    {
+      "slot": "1968",
+      "kind": "effect/10",
+      "x": 2634,
+      "y": 1319,
+      "spawn": 917,
+      "active": 917,
+      "despawn": 936,
+      "firstInside": 917,
+      "lastInside": 935
+    },
+    {
+      "slot": "1988",
+      "kind": "effect/10",
+      "x": 2478,
+      "y": 1372,
+      "spawn": 920,
+      "active": 920,
+      "despawn": 939,
+      "firstInside": null,
+      "lastInside": null
+    },
+    {
+      "slot": "1928",
+      "kind": "effect/10",
+      "x": 2631,
+      "y": 1326,
+      "spawn": 925,
+      "active": 925,
+      "despawn": 944,
+      "firstInside": 925,
+      "lastInside": 943
+    },
+    {
+      "slot": "19C8",
+      "kind": "effect/10",
+      "x": 2486,
+      "y": 1372,
+      "spawn": 928,
+      "active": 928,
+      "despawn": 947,
+      "firstInside": null,
+      "lastInside": null
+    },
+    {
+      "slot": "1948",
+      "kind": "effect/10",
+      "x": 2635,
+      "y": 1333,
+      "spawn": 933,
+      "active": 933,
+      "despawn": 952,
+      "firstInside": 933,
+      "lastInside": 951
+    },
+    {
+      "slot": "19A8",
+      "kind": "effect/10",
+      "x": 2494,
+      "y": 1372,
+      "spawn": 936,
+      "active": 936,
+      "despawn": 955,
+      "firstInside": null,
+      "lastInside": null
+    },
+    {
+      "slot": "1968",
+      "kind": "effect/10",
+      "x": 2638,
+      "y": 1340,
+      "spawn": 941,
+      "active": 941,
+      "despawn": 960,
+      "firstInside": 941,
+      "lastInside": 959
+    },
+    {
+      "slot": "1988",
+      "kind": "effect/10",
+      "x": 2502,
+      "y": 1372,
+      "spawn": 944,
+      "active": 944,
+      "despawn": 963,
+      "firstInside": null,
+      "lastInside": null
+    },
+    {
+      "slot": "1928",
+      "kind": "effect/10",
+      "x": 2644,
+      "y": 1345,
+      "spawn": 949,
+      "active": 949,
+      "despawn": 968,
+      "firstInside": 949,
+      "lastInside": 967
+    },
+    {
+      "slot": "19C8",
+      "kind": "effect/10",
+      "x": 2510,
+      "y": 1372,
+      "spawn": 952,
+      "active": 952,
+      "despawn": 971,
+      "firstInside": null,
+      "lastInside": null
+    },
+    {
+      "slot": "1948",
+      "kind": "effect/10",
+      "x": 2651,
+      "y": 1347,
+      "spawn": 957,
+      "active": 957,
+      "despawn": 976,
+      "firstInside": 957,
+      "lastInside": 975
+    },
+    {
+      "slot": "19A8",
+      "kind": "effect/10",
+      "x": 2518,
+      "y": 1372,
+      "spawn": 960,
+      "active": 960,
+      "despawn": 979,
+      "firstInside": null,
+      "lastInside": null
+    },
+    {
+      "slot": "1968",
+      "kind": "effect/10",
+      "x": 2659,
+      "y": 1349,
+      "spawn": 965,
+      "active": 965,
+      "despawn": 984,
+      "firstInside": 965,
+      "lastInside": 983
+    },
+    {
+      "slot": "1988",
+      "kind": "effect/10",
+      "x": 2526,
+      "y": 1372,
+      "spawn": 968,
+      "active": 968,
+      "despawn": 987,
+      "firstInside": null,
+      "lastInside": null
+    },
+    {
+      "slot": "1928",
+      "kind": "effect/10",
+      "x": 2667,
+      "y": 1351,
+      "spawn": 973,
+      "active": 973,
+      "despawn": 992,
+      "firstInside": 973,
+      "lastInside": 991
+    },
+    {
+      "slot": "19C8",
+      "kind": "effect/10",
+      "x": 2534,
+      "y": 1372,
+      "spawn": 976,
+      "active": 976,
+      "despawn": 995,
+      "firstInside": null,
+      "lastInside": null
+    },
+    {
+      "slot": "1948",
+      "kind": "effect/10",
+      "x": 2675,
+      "y": 1353,
+      "spawn": 981,
+      "active": 981,
+      "despawn": 1000,
+      "firstInside": 981,
+      "lastInside": 999
+    },
+    {
+      "slot": "0EE8",
+      "kind": "Spiky",
+      "x": 2614,
+      "y": 1201,
+      "spawn": 984,
+      "active": 985,
+      "despawn": 1044,
+      "firstInside": 992,
+      "lastInside": 1043
+    },
+    {
+      "slot": "19A8",
+      "kind": "effect/10",
+      "x": 2542,
+      "y": 1372,
+      "spawn": 984,
+      "active": 984,
+      "despawn": 1003,
+      "firstInside": null,
+      "lastInside": null
+    },
+    {
+      "slot": "1968",
+      "kind": "effect/10",
+      "x": 2682,
+      "y": 1355,
+      "spawn": 989,
+      "active": 989,
+      "despawn": 1008,
+      "firstInside": 989,
+      "lastInside": 1007
+    },
+    {
+      "slot": "1988",
+      "kind": "effect/10",
+      "x": 2550,
+      "y": 1372,
+      "spawn": 992,
+      "active": 992,
+      "despawn": 1011,
+      "firstInside": null,
+      "lastInside": null
+    },
+    {
+      "slot": "1928",
+      "kind": "effect/10",
+      "x": 2690,
+      "y": 1354,
+      "spawn": 997,
+      "active": 997,
+      "despawn": 1016,
+      "firstInside": 997,
+      "lastInside": 1015
+    },
+    {
+      "slot": "19C8",
+      "kind": "effect/10",
+      "x": 2558,
+      "y": 1371,
+      "spawn": 1000,
+      "active": 1000,
+      "despawn": 1019,
+      "firstInside": null,
+      "lastInside": null
+    },
+    {
+      "slot": "1948",
+      "kind": "effect/10",
+      "x": 2697,
+      "y": 1350,
+      "spawn": 1005,
+      "active": 1005,
+      "despawn": 1024,
+      "firstInside": 1005,
+      "lastInside": 1023
+    },
+    {
+      "slot": "19A8",
+      "kind": "effect/10",
+      "x": 2565,
+      "y": 1369,
+      "spawn": 1008,
+      "active": 1008,
+      "despawn": 1027,
+      "firstInside": 1008,
+      "lastInside": 1026
+    },
+    {
+      "slot": "1968",
+      "kind": "effect/10",
+      "x": 2704,
+      "y": 1346,
+      "spawn": 1013,
+      "active": 1013,
+      "despawn": 1032,
+      "firstInside": 1013,
+      "lastInside": 1031
+    },
+    {
+      "slot": "1988",
+      "kind": "effect/10",
+      "x": 2573,
+      "y": 1367,
+      "spawn": 1016,
+      "active": 1016,
+      "despawn": 1035,
+      "firstInside": 1016,
+      "lastInside": 1034
+    },
+    {
+      "slot": "1928",
+      "kind": "effect/10",
+      "x": 2708,
+      "y": 1340,
+      "spawn": 1021,
+      "active": 1021,
+      "despawn": 1040,
+      "firstInside": 1021,
+      "lastInside": 1039
+    },
+    {
+      "slot": "19C8",
+      "kind": "effect/10",
+      "x": 2580,
+      "y": 1364,
+      "spawn": 1024,
+      "active": 1024,
+      "despawn": 1043,
+      "firstInside": 1024,
+      "lastInside": 1042
+    },
+    {
+      "slot": "1948",
+      "kind": "effect/10",
+      "x": 2713,
+      "y": 1275,
+      "spawn": 1029,
+      "active": 1029,
+      "despawn": 1032,
+      "firstInside": 1029,
+      "lastInside": 1031
+    },
+    {
+      "slot": "19A8",
+      "kind": "effect/10",
+      "x": 2712,
+      "y": 1333,
+      "spawn": 1029,
+      "active": 1029,
+      "despawn": 1048,
+      "firstInside": 1029,
+      "lastInside": 1047
+    },
+    {
+      "slot": "19E8",
+      "kind": "effect/10",
+      "x": 2587,
+      "y": 1360,
+      "spawn": 1032,
+      "active": 1032,
+      "despawn": 1051,
+      "firstInside": 1032,
+      "lastInside": 1045
+    },
+    {
+      "slot": "1948",
+      "kind": "effect/10",
+      "x": 2715,
+      "y": 1326,
+      "spawn": 1037,
+      "active": 1037,
+      "despawn": 1056,
+      "firstInside": 1037,
+      "lastInside": 1055
+    },
+    {
+      "slot": "1228",
+      "kind": "X1FullCharge",
+      "x": 2719,
+      "y": 1235,
+      "spawn": 1041,
+      "active": 1041,
+      "despawn": 1071,
+      "firstInside": 1041,
+      "lastInside": 1065
+    },
+    {
+      "slot": "1928",
+      "kind": "effect/10",
+      "x": 2592,
+      "y": 1350,
+      "spawn": 1041,
+      "active": 1041,
+      "despawn": 1060,
+      "firstInside": 1041,
+      "lastInside": 1050
+    },
+    {
+      "slot": "1968",
+      "kind": "X1SmallExplosionEffect",
+      "x": 2705,
+      "y": 1240,
+      "spawn": 1044,
+      "active": 1044,
+      "despawn": 1066,
+      "firstInside": 1044,
+      "lastInside": 1065
+    },
+    {
+      "slot": "1988",
+      "kind": "effect/10",
+      "x": 2718,
+      "y": 1318,
+      "spawn": 1045,
+      "active": 1045,
+      "despawn": 1064,
+      "firstInside": 1045,
+      "lastInside": 1063
+    },
+    {
+      "slot": "19A8",
+      "kind": "effect/10",
+      "x": 2592,
+      "y": 1330,
+      "spawn": 1049,
+      "active": 1049,
+      "despawn": 1068,
+      "firstInside": 1049,
+      "lastInside": 1067
+    },
+    {
+      "slot": "19C8",
+      "kind": "effect/10",
+      "x": 2720,
+      "y": 1310,
+      "spawn": 1053,
+      "active": 1053,
+      "despawn": 1072,
+      "firstInside": 1053,
+      "lastInside": 1071
+    },
+    {
+      "slot": "1948",
+      "kind": "effect/10",
+      "x": 2592,
+      "y": 1310,
+      "spawn": 1057,
+      "active": 1057,
+      "despawn": 1076,
+      "firstInside": 1057,
+      "lastInside": 1075
+    },
+    {
+      "slot": "1928",
+      "kind": "effect/10",
+      "x": 2721,
+      "y": 1303,
+      "spawn": 1061,
+      "active": 1061,
+      "despawn": 1080,
+      "firstInside": 1061,
+      "lastInside": 1079
+    },
+    {
+      "slot": "1988",
+      "kind": "effect/10",
+      "x": 2592,
+      "y": 1290,
+      "spawn": 1065,
+      "active": 1065,
+      "despawn": 1084,
+      "firstInside": 1065,
+      "lastInside": 1083
+    },
+    {
+      "slot": "1968",
+      "kind": "effect/10",
+      "x": 2720,
+      "y": 1295,
+      "spawn": 1069,
+      "active": 1069,
+      "despawn": 1088,
+      "firstInside": 1069,
+      "lastInside": 1087
+    },
+    {
+      "slot": "1268",
+      "kind": "BusterLemon",
+      "x": 2666,
+      "y": 1235,
+      "spawn": 1071,
+      "active": 1071,
+      "despawn": 1084,
+      "firstInside": 1071,
+      "lastInside": 1083
+    },
+    {
+      "slot": "19A8",
+      "kind": "effect/10",
+      "x": 2592,
+      "y": 1270,
+      "spawn": 1073,
+      "active": 1073,
+      "despawn": 1092,
+      "firstInside": 1073,
+      "lastInside": 1091
+    },
+    {
+      "slot": "1948",
+      "kind": "effect/10",
+      "x": 2718,
+      "y": 1287,
+      "spawn": 1077,
+      "active": 1077,
+      "despawn": 1096,
+      "firstInside": 1077,
+      "lastInside": 1095
+    },
+    {
+      "slot": "1928",
+      "kind": "effect/10",
+      "x": 2592,
+      "y": 1250,
+      "spawn": 1081,
+      "active": 1081,
+      "despawn": 1100,
+      "firstInside": 1081,
+      "lastInside": 1099
+    },
+    {
+      "slot": "19C8",
+      "kind": "X1SmallExplosionEffect",
+      "x": 2592,
+      "y": 1245,
+      "spawn": 1083,
+      "active": 1083,
+      "despawn": 1105,
+      "firstInside": 1083,
+      "lastInside": 1104
+    },
+    {
+      "slot": "19E8",
+      "kind": "X1LemonImpact",
+      "x": 2597,
+      "y": 1235,
+      "spawn": 1084,
+      "active": 1084,
+      "despawn": 1091,
+      "firstInside": 1084,
+      "lastInside": 1090
+    },
+    {
+      "slot": "1988",
+      "kind": "effect/10",
+      "x": 2715,
+      "y": 1280,
+      "spawn": 1085,
+      "active": 1085,
+      "despawn": 1104,
+      "firstInside": 1085,
+      "lastInside": 1103
+    },
+    {
+      "slot": "1968",
+      "kind": "effect/10",
+      "x": 2710,
+      "y": 1274,
+      "spawn": 1093,
+      "active": 1093,
+      "despawn": 1112,
+      "firstInside": 1093,
+      "lastInside": 1111
+    },
+    {
+      "slot": "1928",
+      "kind": "effect/10",
+      "x": 2704,
+      "y": 1269,
+      "spawn": 1101,
+      "active": 1101,
+      "despawn": 1120,
+      "firstInside": 1101,
+      "lastInside": 1119
+    },
+    {
+      "slot": "1948",
+      "kind": "effect/10",
+      "x": 2698,
+      "y": 1263,
+      "spawn": 1109,
+      "active": 1109,
+      "despawn": 1128,
+      "firstInside": 1109,
+      "lastInside": 1127
+    },
+    {
+      "slot": "1968",
+      "kind": "effect/10",
+      "x": 2691,
+      "y": 1260,
+      "spawn": 1117,
+      "active": 1117,
+      "despawn": 1136,
+      "firstInside": 1117,
+      "lastInside": 1135
+    },
+    {
+      "slot": "1928",
+      "kind": "effect/10",
+      "x": 2684,
+      "y": 1256,
+      "spawn": 1125,
+      "active": 1125,
+      "despawn": 1144,
+      "firstInside": 1125,
+      "lastInside": 1143
+    },
+    {
+      "slot": "1948",
+      "kind": "effect/10",
+      "x": 2676,
+      "y": 1253,
+      "spawn": 1133,
+      "active": 1133,
+      "despawn": 1152,
+      "firstInside": 1133,
+      "lastInside": 1151
+    },
+    {
+      "slot": "1968",
+      "kind": "effect/10",
+      "x": 2668,
+      "y": 1251,
+      "spawn": 1141,
+      "active": 1141,
+      "despawn": 1160,
+      "firstInside": 1141,
+      "lastInside": 1159
+    },
+    {
+      "slot": "1928",
+      "kind": "effect/10",
+      "x": 2661,
+      "y": 1249,
+      "spawn": 1149,
+      "active": 1149,
+      "despawn": 1168,
+      "firstInside": 1149,
+      "lastInside": 1167
+    },
+    {
+      "slot": "1948",
+      "kind": "effect/10",
+      "x": 2653,
+      "y": 1248,
+      "spawn": 1157,
+      "active": 1157,
+      "despawn": 1176,
+      "firstInside": 1157,
+      "lastInside": 1175
+    },
+    {
+      "slot": "1968",
+      "kind": "effect/10",
+      "x": 2645,
+      "y": 1246,
+      "spawn": 1165,
+      "active": 1165,
+      "despawn": 1184,
+      "firstInside": 1165,
+      "lastInside": 1183
+    },
+    {
+      "slot": "1928",
+      "kind": "effect/10",
+      "x": 2637,
+      "y": 1244,
+      "spawn": 1173,
+      "active": 1173,
+      "despawn": 1192,
+      "firstInside": 1173,
+      "lastInside": 1191
+    },
+    {
+      "slot": "1948",
+      "kind": "effect/10",
+      "x": 2630,
+      "y": 1242,
+      "spawn": 1181,
+      "active": 1181,
+      "despawn": 1200,
+      "firstInside": 1181,
+      "lastInside": 1199
+    },
+    {
+      "slot": "0EA8",
+      "kind": "Spiky",
+      "x": 2517,
+      "y": 1081,
+      "spawn": 1182,
+      "active": 1183,
+      "despawn": 1359,
+      "firstInside": 1195,
+      "lastInside": 1358
+    },
+    {
+      "slot": "1968",
+      "kind": "effect/10",
+      "x": 2622,
+      "y": 1240,
+      "spawn": 1189,
+      "active": 1189,
+      "despawn": 1208,
+      "firstInside": 1189,
+      "lastInside": 1207
+    },
+    {
+      "slot": "1228",
+      "kind": "X1FullCharge",
+      "x": 2519,
+      "y": 1160,
+      "spawn": 1193,
+      "active": 1193,
+      "despawn": 1222,
+      "firstInside": 1193,
+      "lastInside": 1215
+    },
+    {
+      "slot": "1928",
+      "kind": "effect/10",
+      "x": 2614,
+      "y": 1238,
+      "spawn": 1197,
+      "active": 1197,
+      "despawn": 1216,
+      "firstInside": 1197,
+      "lastInside": 1215
+    },
+    {
+      "slot": "1268",
+      "kind": "BusterLemon",
+      "x": 2498,
+      "y": 1150,
+      "spawn": 1205,
+      "active": 1205,
+      "despawn": 1227,
+      "firstInside": 1205,
+      "lastInside": 1226
+    },
+    {
+      "slot": "1948",
+      "kind": "effect/10",
+      "x": 2608,
+      "y": 1233,
+      "spawn": 1205,
+      "active": 1205,
+      "despawn": 1224,
+      "firstInside": 1205,
+      "lastInside": 1223
+    },
+    {
+      "slot": "1968",
+      "kind": "effect/10",
+      "x": 2602,
+      "y": 1227,
+      "spawn": 1213,
+      "active": 1213,
+      "despawn": 1232,
+      "firstInside": 1213,
+      "lastInside": 1231
+    },
+    {
+      "slot": "0EE8",
+      "kind": "Spiky",
+      "x": 2357,
+      "y": 1150,
+      "spawn": 1221,
+      "active": 1222,
+      "despawn": 1433,
+      "firstInside": 1225,
+      "lastInside": 1342
+    },
+    {
+      "slot": "1928",
+      "kind": "effect/10",
+      "x": 2597,
+      "y": 1222,
+      "spawn": 1221,
+      "active": 1221,
+      "despawn": 1240,
+      "firstInside": 1221,
+      "lastInside": 1236
+    },
+    {
+      "slot": "1948",
+      "kind": "X1LemonImpact",
+      "x": 2375,
+      "y": 1150,
+      "spawn": 1227,
+      "active": 1227,
+      "despawn": 1234,
+      "firstInside": 1227,
+      "lastInside": 1233
+    },
+    {
+      "slot": "1988",
+      "kind": "effect/10",
+      "x": 2589,
+      "y": 1221,
+      "spawn": 1229,
+      "active": 1229,
+      "despawn": 1248,
+      "firstInside": 1229,
+      "lastInside": 1242
+    },
+    {
+      "slot": "1948",
+      "kind": "effect/10",
+      "x": 2581,
+      "y": 1221,
+      "spawn": 1237,
+      "active": 1237,
+      "despawn": 1256,
+      "firstInside": 1237,
+      "lastInside": 1247
+    },
+    {
+      "slot": "1928",
+      "kind": "effect/10",
+      "x": 2573,
+      "y": 1221,
+      "spawn": 1245,
+      "active": 1245,
+      "despawn": 1264,
+      "firstInside": 1245,
+      "lastInside": 1253
+    },
+    {
+      "slot": "1968",
+      "kind": "effect/10",
+      "x": 2565,
+      "y": 1221,
+      "spawn": 1253,
+      "active": 1253,
+      "despawn": 1272,
+      "firstInside": 1253,
+      "lastInside": 1271
+    },
+    {
+      "slot": "1948",
+      "kind": "effect/10",
+      "x": 2557,
+      "y": 1221,
+      "spawn": 1261,
+      "active": 1261,
+      "despawn": 1280,
+      "firstInside": 1261,
+      "lastInside": 1279
+    },
+    {
+      "slot": "1928",
+      "kind": "effect/10",
+      "x": 2549,
+      "y": 1221,
+      "spawn": 1269,
+      "active": 1269,
+      "despawn": 1288,
+      "firstInside": 1269,
+      "lastInside": 1287
+    },
+    {
+      "slot": "1968",
+      "kind": "effect/10",
+      "x": 2542,
+      "y": 1217,
+      "spawn": 1277,
+      "active": 1277,
+      "despawn": 1296,
+      "firstInside": 1277,
+      "lastInside": 1295
+    },
+    {
+      "slot": "1948",
+      "kind": "effect/10",
+      "x": 2535,
+      "y": 1214,
+      "spawn": 1285,
+      "active": 1285,
+      "despawn": 1304,
+      "firstInside": 1285,
+      "lastInside": 1303
+    },
+    {
+      "slot": "1928",
+      "kind": "effect/10",
+      "x": 2528,
+      "y": 1210,
+      "spawn": 1293,
+      "active": 1293,
+      "despawn": 1312,
+      "firstInside": 1293,
+      "lastInside": 1311
+    },
+    {
+      "slot": "0F28",
+      "kind": "BattonBone",
+      "x": 2296,
+      "y": 1330,
+      "spawn": 1299,
+      "active": 1300,
+      "despawn": 1322,
+      "firstInside": null,
+      "lastInside": null
+    },
+    {
+      "slot": "1968",
+      "kind": "effect/10",
+      "x": 2520,
+      "y": 1206,
+      "spawn": 1301,
+      "active": 1301,
+      "despawn": 1320,
+      "firstInside": 1301,
+      "lastInside": 1319
+    },
+    {
+      "slot": "1948",
+      "kind": "effect/10",
+      "x": 2513,
+      "y": 1203,
+      "spawn": 1309,
+      "active": 1309,
+      "despawn": 1328,
+      "firstInside": 1309,
+      "lastInside": 1327
+    },
+    {
+      "slot": "1928",
+      "kind": "effect/10",
+      "x": 2506,
+      "y": 1199,
+      "spawn": 1317,
+      "active": 1317,
+      "despawn": 1336,
+      "firstInside": 1317,
+      "lastInside": 1335
+    },
+    {
+      "slot": "1968",
+      "kind": "effect/10",
+      "x": 2499,
+      "y": 1196,
+      "spawn": 1325,
+      "active": 1325,
+      "despawn": 1344,
+      "firstInside": 1325,
+      "lastInside": 1343
+    },
+    {
+      "slot": "1948",
+      "kind": "effect/10",
+      "x": 2492,
+      "y": 1192,
+      "spawn": 1333,
+      "active": 1333,
+      "despawn": 1352,
+      "firstInside": 1333,
+      "lastInside": 1351
+    },
+    {
+      "slot": "1928",
+      "kind": "effect/10",
+      "x": 2438,
+      "y": 1108,
+      "spawn": 1339,
+      "active": 1339,
+      "despawn": 1342,
+      "firstInside": 1339,
+      "lastInside": 1341
+    },
+    {
+      "slot": "1988",
+      "kind": "effect/10",
+      "x": 2485,
+      "y": 1188,
+      "spawn": 1341,
+      "active": 1341,
+      "despawn": 1360,
+      "firstInside": 1341,
+      "lastInside": 1359
+    },
+    {
+      "slot": "1928",
+      "kind": "effect/10",
+      "x": 2480,
+      "y": 1182,
+      "spawn": 1349,
+      "active": 1349,
+      "despawn": 1368,
+      "firstInside": 1349,
+      "lastInside": 1367
+    },
+    {
+      "slot": "1228",
+      "kind": "X1FullCharge",
+      "x": 2432,
+      "y": 1085,
+      "spawn": 1350,
+      "active": 1350,
+      "despawn": 1379,
+      "firstInside": 1350,
+      "lastInside": 1372
+    },
+    {
+      "slot": "1948",
+      "kind": "effect/10",
+      "x": 2474,
+      "y": 1176,
+      "spawn": 1357,
+      "active": 1357,
+      "despawn": 1376,
+      "firstInside": 1357,
+      "lastInside": 1375
+    },
+    {
+      "slot": "1968",
+      "kind": "X1SmallExplosionEffect",
+      "x": 2466,
+      "y": 1076,
+      "spawn": 1359,
+      "active": 1359,
+      "despawn": 1381,
+      "firstInside": 1359,
+      "lastInside": 1380
+    },
+    {
+      "slot": "1268",
+      "kind": "BusterLemon",
+      "x": 2454,
+      "y": 1064,
+      "spawn": 1361,
+      "active": 1361,
+      "despawn": 1391,
+      "firstInside": 1361,
+      "lastInside": 1384
+    },
+    {
+      "slot": "1988",
+      "kind": "effect/10",
+      "x": 2470,
+      "y": 1170,
+      "spawn": 1365,
+      "active": 1365,
+      "despawn": 1384,
+      "firstInside": 1365,
+      "lastInside": 1383
+    },
+    {
+      "slot": "1928",
+      "kind": "effect/10",
+      "x": 2466,
+      "y": 1163,
+      "spawn": 1373,
+      "active": 1373,
+      "despawn": 1392,
+      "firstInside": 1373,
+      "lastInside": 1391
+    },
+    {
+      "slot": "1948",
+      "kind": "effect/10",
+      "x": 2463,
+      "y": 1156,
+      "spawn": 1381,
+      "active": 1381,
+      "despawn": 1400,
+      "firstInside": 1381,
+      "lastInside": 1399
+    },
+    {
+      "slot": "0EA8",
+      "kind": "Spiky",
+      "x": 2614,
+      "y": 1201,
+      "spawn": 1385,
+      "active": 1386,
+      "despawn": 1482,
+      "firstInside": null,
+      "lastInside": null
+    },
+    {
+      "slot": "1968",
+      "kind": "effect/10",
+      "x": 2462,
+      "y": 1148,
+      "spawn": 1389,
+      "active": 1389,
+      "despawn": 1408,
+      "firstInside": 1389,
+      "lastInside": 1407
+    },
+    {
+      "slot": "1928",
+      "kind": "effect/10",
+      "x": 2462,
+      "y": 1140,
+      "spawn": 1397,
+      "active": 1397,
+      "despawn": 1416,
+      "firstInside": 1397,
+      "lastInside": 1415
+    },
+    {
+      "slot": "1948",
+      "kind": "effect/10",
+      "x": 2462,
+      "y": 1132,
+      "spawn": 1405,
+      "active": 1405,
+      "despawn": 1424,
+      "firstInside": 1405,
+      "lastInside": 1423
+    },
+    {
+      "slot": "0F28",
+      "kind": "Spiky",
+      "x": 2637,
+      "y": 1020,
+      "spawn": 1407,
+      "active": 1408,
+      "despawn": 1431,
+      "firstInside": 1412,
+      "lastInside": 1430
+    },
+    {
+      "slot": "1968",
+      "kind": "effect/10",
+      "x": 2465,
+      "y": 1125,
+      "spawn": 1413,
+      "active": 1413,
+      "despawn": 1432,
+      "firstInside": 1413,
+      "lastInside": 1431
+    },
+    {
+      "slot": "1228",
+      "kind": "BusterSemiCharged",
+      "x": 2535,
+      "y": 1046,
+      "spawn": 1416,
+      "active": 1416,
+      "despawn": 1456,
+      "firstInside": 1416,
+      "lastInside": 1447
+    },
+    {
+      "slot": "1928",
+      "kind": "effect/10",
+      "x": 2468,
+      "y": 1117,
+      "spawn": 1421,
+      "active": 1421,
+      "despawn": 1440,
+      "firstInside": 1421,
+      "lastInside": 1439
+    },
+    {
+      "slot": "1268",
+      "kind": "BusterLemon",
+      "x": 2545,
+      "y": 1047,
+      "spawn": 1423,
+      "active": 1423,
+      "despawn": 1453,
+      "firstInside": 1423,
+      "lastInside": 1446
+    },
+    {
+      "slot": "1948",
+      "kind": "effect/10",
+      "x": 2472,
+      "y": 1110,
+      "spawn": 1429,
+      "active": 1429,
+      "despawn": 1448,
+      "firstInside": 1429,
+      "lastInside": 1447
+    },
+    {
+      "slot": "1988",
+      "kind": "X1SmallExplosionEffect",
+      "x": 2605,
+      "y": 1036,
+      "spawn": 1431,
+      "active": 1431,
+      "despawn": 1453,
+      "firstInside": 1431,
+      "lastInside": 1452
+    },
+    {
+      "slot": "12A8",
+      "kind": "BusterLemon",
+      "x": 2562,
+      "y": 1066,
+      "spawn": 1433,
+      "active": 1433,
+      "despawn": 1463,
+      "firstInside": 1433,
+      "lastInside": 1455
+    },
+    {
+      "slot": "1968",
+      "kind": "effect/10",
+      "x": 2478,
+      "y": 1106,
+      "spawn": 1437,
+      "active": 1437,
+      "despawn": 1456,
+      "firstInside": 1437,
+      "lastInside": 1455
+    },
+    {
+      "slot": "1928",
+      "kind": "effect/10",
+      "x": 2485,
+      "y": 1101,
+      "spawn": 1445,
+      "active": 1445,
+      "despawn": 1464,
+      "firstInside": 1445,
+      "lastInside": 1463
+    },
+    {
+      "slot": "1948",
+      "kind": "effect/10",
+      "x": 2491,
+      "y": 1096,
+      "spawn": 1453,
+      "active": 1453,
+      "despawn": 1472,
+      "firstInside": 1453,
+      "lastInside": 1471
+    },
+    {
+      "slot": "1968",
+      "kind": "effect/10",
+      "x": 2493,
+      "y": 1080,
+      "spawn": 1462,
+      "active": 1462,
+      "despawn": 1481,
+      "firstInside": 1462,
+      "lastInside": 1480
+    },
+    {
+      "slot": "1928",
+      "kind": "effect/10",
+      "x": 2493,
+      "y": 1060,
+      "spawn": 1470,
+      "active": 1470,
+      "despawn": 1489,
+      "firstInside": 1470,
+      "lastInside": 1488
+    },
+    {
+      "slot": "1948",
+      "kind": "effect/10",
+      "x": 2493,
+      "y": 1040,
+      "spawn": 1478,
+      "active": 1478,
+      "despawn": 1497,
+      "firstInside": 1478,
+      "lastInside": 1496
+    },
+    {
+      "slot": "1968",
+      "kind": "effect/10",
+      "x": 2493,
+      "y": 1020,
+      "spawn": 1486,
+      "active": 1486,
+      "despawn": 1505,
+      "firstInside": 1486,
+      "lastInside": 1504
+    },
+    {
+      "slot": "1928",
+      "kind": "effect/10",
+      "x": 2493,
+      "y": 1000,
+      "spawn": 1494,
+      "active": 1494,
+      "despawn": 1513,
+      "firstInside": 1494,
+      "lastInside": 1512
+    },
+    {
+      "slot": "1988",
+      "kind": "effect/10",
+      "x": 2588,
+      "y": 989,
+      "spawn": 1495,
+      "active": 1495,
+      "despawn": 1498,
+      "firstInside": 1495,
+      "lastInside": 1497
+    },
+    {
+      "slot": "1948",
+      "kind": "effect/10",
+      "x": 2493,
+      "y": 980,
+      "spawn": 1502,
+      "active": 1502,
+      "despawn": 1521,
+      "firstInside": 1502,
+      "lastInside": 1520
+    },
+    {
+      "slot": "1968",
+      "kind": "effect/10",
+      "x": 2493,
+      "y": 960,
+      "spawn": 1510,
+      "active": 1510,
+      "despawn": 1529,
+      "firstInside": 1510,
+      "lastInside": 1528
+    },
+    {
+      "slot": "1228",
+      "kind": "BusterSemiCharged",
+      "x": 2577,
+      "y": 949,
+      "spawn": 1514,
+      "active": 1514,
+      "despawn": 1554,
+      "firstInside": 1514,
+      "lastInside": 1545
+    },
+    {
+      "slot": "1928",
+      "kind": "effect/10",
+      "x": 2493,
+      "y": 940,
+      "spawn": 1518,
+      "active": 1518,
+      "despawn": 1537,
+      "firstInside": 1518,
+      "lastInside": 1536
+    },
+    {
+      "slot": "1268",
+      "kind": "BusterLemon",
+      "x": 2562,
+      "y": 945,
+      "spawn": 1524,
+      "active": 1524,
+      "despawn": 1554,
+      "firstInside": 1524,
+      "lastInside": 1547
+    },
+    {
+      "slot": "1948",
+      "kind": "effect/10",
+      "x": 2493,
+      "y": 920,
+      "spawn": 1526,
+      "active": 1526,
+      "despawn": 1545,
+      "firstInside": 1526,
+      "lastInside": 1544
+    },
+    {
+      "slot": "1968",
+      "kind": "effect/10",
+      "x": 2493,
+      "y": 900,
+      "spawn": 1534,
+      "active": 1534,
+      "despawn": 1553,
+      "firstInside": 1534,
+      "lastInside": 1552
+    },
+    {
+      "slot": "1928",
+      "kind": "effect/10",
+      "x": 2493,
+      "y": 880,
+      "spawn": 1542,
+      "active": 1542,
+      "despawn": 1561,
+      "firstInside": 1542,
+      "lastInside": 1560
+    },
+    {
+      "slot": "1948",
+      "kind": "effect/10",
+      "x": 2493,
+      "y": 860,
+      "spawn": 1550,
+      "active": 1550,
+      "despawn": 1569,
+      "firstInside": 1550,
+      "lastInside": 1568
+    },
+    {
+      "slot": "1968",
+      "kind": "effect/10",
+      "x": 2493,
+      "y": 840,
+      "spawn": 1558,
+      "active": 1558,
+      "despawn": 1577,
+      "firstInside": null,
+      "lastInside": null
+    },
+    {
+      "slot": "1928",
+      "kind": "effect/10",
+      "x": 2493,
+      "y": 820,
+      "spawn": 1566,
+      "active": 1566,
+      "despawn": 1585,
+      "firstInside": null,
+      "lastInside": null
+    },
+    {
+      "slot": "1948",
+      "kind": "effect/10",
+      "x": 2493,
+      "y": 800,
+      "spawn": 1574,
+      "active": 1574,
+      "despawn": 1593,
+      "firstInside": null,
+      "lastInside": null
+    },
+    {
+      "slot": "1968",
+      "kind": "effect/10",
+      "x": 2493,
+      "y": 780,
+      "spawn": 1582,
+      "active": 1582,
+      "despawn": 1601,
+      "firstInside": null,
+      "lastInside": null
+    },
+    {
+      "slot": "0E68",
+      "kind": "Spiky",
+      "x": 2365,
+      "y": 869,
+      "spawn": 1587,
+      "active": 1588,
+      "despawn": 1613,
+      "firstInside": 1588,
+      "lastInside": 1612
+    },
+    {
+      "slot": "1228",
+      "kind": "BusterSemiCharged",
+      "x": 2446,
+      "y": 893,
+      "spawn": 1603,
+      "active": 1603,
+      "despawn": 1640,
+      "firstInside": 1603,
+      "lastInside": 1633
+    },
+    {
+      "slot": "1268",
+      "kind": "BusterLemon",
+      "x": 2438,
+      "y": 899,
+      "spawn": 1609,
+      "active": 1609,
+      "despawn": 1638,
+      "firstInside": 1609,
+      "lastInside": 1631
+    },
+    {
+      "slot": "1928",
+      "kind": "X1SmallExplosionEffect",
+      "x": 2399,
+      "y": 884,
+      "spawn": 1613,
+      "active": 1613,
+      "despawn": 1635,
+      "firstInside": 1613,
+      "lastInside": 1634
+    },
+    {
+      "slot": "12A8",
+      "kind": "BusterLemon",
+      "x": 2423,
+      "y": 921,
+      "spawn": 1619,
+      "active": 1619,
+      "despawn": 1645,
+      "firstInside": 1619,
+      "lastInside": 1639
+    },
+    {
+      "slot": "1928",
+      "kind": "effect/10",
+      "x": 2390,
+      "y": 829,
+      "spawn": 1691,
+      "active": 1691,
+      "despawn": 1694,
+      "firstInside": 1691,
+      "lastInside": 1693
+    },
+    {
+      "slot": "1928",
+      "kind": "effect/10",
+      "x": 2390,
+      "y": 802,
+      "spawn": 1714,
+      "active": 1714,
+      "despawn": 1717,
+      "firstInside": 1714,
+      "lastInside": 1716
+    },
+    {
+      "slot": "0E68",
+      "kind": "ArmorCapsule",
+      "x": 2528,
+      "y": 624,
+      "spawn": 1727,
+      "active": 1728,
+      "despawn": null,
+      "firstInside": 1745,
+      "lastInside": 2838
+    },
+    {
+      "slot": "1928",
+      "kind": "effect/10",
+      "x": 2390,
+      "y": 757,
+      "spawn": 1737,
+      "active": 1737,
+      "despawn": 1740,
+      "firstInside": 1737,
+      "lastInside": 1739
+    },
+    {
+      "slot": "0EA8",
+      "kind": "enemy/5C",
+      "x": 2528,
+      "y": 634,
+      "spawn": 1917,
+      "active": 1917,
+      "despawn": 2750,
+      "firstInside": 1917,
+      "lastInside": 2749
+    },
+    {
+      "slot": "1928",
+      "kind": "effect/2A",
+      "x": 2896,
+      "y": 560,
+      "spawn": 1954,
+      "active": 1956,
+      "despawn": 2712,
+      "firstInside": null,
+      "lastInside": null
+    },
+    {
+      "slot": "0EE8",
+      "kind": "enemy/5C",
+      "x": 2672,
+      "y": 568,
+      "spawn": 2047,
+      "active": 2047,
+      "despawn": 2623,
+      "firstInside": 2047,
+      "lastInside": 2622
+    }
+  ],
+  "xsharp": [
+    {
+      "slot": 1,
+      "kind": "Player",
+      "x": 1279,
+      "y": 1183,
+      "spawn": null,
+      "active": null,
+      "despawn": null,
+      "firstInside": 0,
+      "lastInside": 2838,
+      "alreadyActive": true
+    },
+    {
+      "slot": 98,
+      "kind": "BossDoorSprite",
+      "x": 7416,
+      "y": 390,
+      "spawn": null,
+      "active": null,
+      "despawn": null,
+      "firstInside": null,
+      "lastInside": null,
+      "alreadyActive": true
+    },
+    {
+      "slot": 101,
+      "kind": "BossDoorSprite",
+      "x": 7672,
+      "y": 390,
+      "spawn": null,
+      "active": null,
+      "despawn": null,
+      "firstInside": null,
+      "lastInside": null,
+      "alreadyActive": true
+    },
+    {
+      "slot": 154,
+      "kind": "BombBeenBomb",
+      "x": 1103,
+      "y": 1141,
+      "spawn": null,
+      "active": null,
+      "despawn": 42,
+      "firstInside": null,
+      "lastInside": null,
+      "alreadyActive": true
+    },
+    {
+      "slot": 156,
+      "kind": "BombBeenBomb",
+      "x": 1182,
+      "y": 1193,
+      "spawn": null,
+      "active": null,
+      "despawn": 122,
+      "firstInside": 0,
+      "lastInside": 25,
+      "alreadyActive": true
+    },
+    {
+      "slot": 149,
+      "kind": "ExplosionEffect",
+      "x": 1103,
+      "y": 1141,
+      "spawn": null,
+      "active": 1,
+      "despawn": 23,
+      "firstInside": null,
+      "lastInside": null
+    },
+    {
+      "slot": 149,
+      "kind": "ExplosionEffect",
+      "x": 1182,
+      "y": 1193,
+      "spawn": 80,
+      "active": 81,
+      "despawn": 103,
+      "firstInside": null,
+      "lastInside": null
+    },
+    {
+      "slot": 25,
+      "kind": "BattonBone",
+      "x": 1637,
+      "y": 1104,
+      "spawn": 151,
+      "active": 152,
+      "despawn": 206,
+      "firstInside": 161,
+      "lastInside": 205
+    },
+    {
+      "slot": 149,
+      "kind": "BusterLemon",
+      "x": 1594,
+      "y": 1093,
+      "spawn": 201,
+      "active": 201,
+      "despawn": 207,
+      "firstInside": 201,
+      "lastInside": 206
+    },
+    {
+      "slot": 152,
+      "kind": "X1SmallExplosionEffect",
+      "x": 1614,
+      "y": 1113,
+      "spawn": 206,
+      "active": 206,
+      "despawn": 228,
+      "firstInside": 206,
+      "lastInside": 227
+    },
+    {
+      "slot": 154,
+      "kind": "X1LemonImpact",
+      "x": 1613,
+      "y": 1097,
+      "spawn": 207,
+      "active": 207,
+      "despawn": 214,
+      "firstInside": 207,
+      "lastInside": 213
+    },
+    {
+      "slot": 26,
+      "kind": "BattonBone",
+      "x": 1784,
+      "y": 1204,
+      "spawn": 251,
+      "active": 252,
+      "despawn": 310,
+      "firstInside": 261,
+      "lastInside": 309
+    },
+    {
+      "slot": 27,
+      "kind": "BattonBone",
+      "x": 1825,
+      "y": 1268,
+      "spawn": 286,
+      "active": 287,
+      "despawn": 337,
+      "firstInside": 301,
+      "lastInside": 336
+    },
+    {
+      "slot": 149,
+      "kind": "BusterLemon",
+      "x": 1748,
+      "y": 1187,
+      "spawn": 308,
+      "active": 308,
+      "despawn": 311,
+      "firstInside": 308,
+      "lastInside": 310
+    },
+    {
+      "slot": 152,
+      "kind": "X1SmallExplosionEffect",
+      "x": 1759,
+      "y": 1189,
+      "spawn": 310,
+      "active": 310,
+      "despawn": 332,
+      "firstInside": 310,
+      "lastInside": 331
+    },
+    {
+      "slot": 154,
+      "kind": "SmallHealthRecover",
+      "x": 1759,
+      "y": 1189,
+      "spawn": 310,
+      "active": 311,
+      "despawn": 333,
+      "firstInside": 311,
+      "lastInside": 332
+    },
+    {
+      "slot": 156,
+      "kind": "X1LemonImpact",
+      "x": 1752,
+      "y": 1187,
+      "spawn": 311,
+      "active": 311,
+      "despawn": 318,
+      "firstInside": 311,
+      "lastInside": 317
+    },
+    {
+      "slot": 28,
+      "kind": "BattonBone",
+      "x": 1874,
+      "y": 1325,
+      "spawn": 315,
+      "active": 316,
+      "despawn": 380,
+      "firstInside": 324,
+      "lastInside": 379
+    },
+    {
+      "slot": 149,
+      "kind": "BusterLemon",
+      "x": 1787,
+      "y": 1255,
+      "spawn": 333,
+      "active": 333,
+      "despawn": 338,
+      "firstInside": 333,
+      "lastInside": 337
+    },
+    {
+      "slot": 29,
+      "kind": "BattonBone",
+      "x": 1906,
+      "y": 1359,
+      "spawn": 335,
+      "active": 336,
+      "despawn": 380,
+      "firstInside": 346,
+      "lastInside": 379
+    },
+    {
+      "slot": 152,
+      "kind": "X1SmallExplosionEffect",
+      "x": 1806,
+      "y": 1258,
+      "spawn": 337,
+      "active": 337,
+      "despawn": 359,
+      "firstInside": 337,
+      "lastInside": 358
+    },
+    {
+      "slot": 154,
+      "kind": "X1LemonImpact",
+      "x": 1801,
+      "y": 1255,
+      "spawn": 338,
+      "active": 338,
+      "despawn": 345,
+      "firstInside": 338,
+      "lastInside": 344
+    },
+    {
+      "slot": 30,
+      "kind": "BattonBone",
+      "x": 1932,
+      "y": 1359,
+      "spawn": 354,
+      "active": 355,
+      "despawn": 397,
+      "firstInside": 364,
+      "lastInside": 396
+    },
+    {
+      "slot": 149,
+      "kind": "BusterLemon",
+      "x": 1828,
+      "y": 1331,
+      "spawn": 362,
+      "active": 362,
+      "despawn": 394,
+      "firstInside": 362,
+      "lastInside": 386
+    },
+    {
+      "slot": 152,
+      "kind": "BusterLemon",
+      "x": 1843,
+      "y": 1343,
+      "spawn": 371,
+      "active": 371,
+      "despawn": 381,
+      "firstInside": 371,
+      "lastInside": 380
+    },
+    {
+      "slot": 26,
+      "kind": "BattonBone",
+      "x": 1784,
+      "y": 1204,
+      "spawn": 373,
+      "active": 374,
+      "despawn": 399,
+      "firstInside": 375,
+      "lastInside": 380
+    },
+    {
+      "slot": 154,
+      "kind": "BusterLemon",
+      "x": 1859,
+      "y": 1324,
+      "spawn": 380,
+      "active": 380,
+      "despawn": 381,
+      "firstInside": 380,
+      "lastInside": 380
+    },
+    {
+      "slot": 156,
+      "kind": "X1SmallExplosionEffect",
+      "x": 1891,
+      "y": 1359,
+      "spawn": 380,
+      "active": 380,
+      "despawn": 402,
+      "firstInside": 380,
+      "lastInside": 401
+    },
+    {
+      "slot": 157,
+      "kind": "X1SmallExplosionEffect",
+      "x": 1847,
+      "y": 1322,
+      "spawn": 380,
+      "active": 380,
+      "despawn": 402,
+      "firstInside": 380,
+      "lastInside": 401
+    },
+    {
+      "slot": 158,
+      "kind": "X1LemonImpact",
+      "x": 1884,
+      "y": 1343,
+      "spawn": 381,
+      "active": 381,
+      "despawn": 388,
+      "firstInside": 381,
+      "lastInside": 387
+    },
+    {
+      "slot": 160,
+      "kind": "X1LemonImpact",
+      "x": 1859,
+      "y": 1324,
+      "spawn": 381,
+      "active": 381,
+      "despawn": 388,
+      "firstInside": 381,
+      "lastInside": 387
+    },
+    {
+      "slot": 152,
+      "kind": "BusterLemon",
+      "x": 1875,
+      "y": 1348,
+      "spawn": 389,
+      "active": 389,
+      "despawn": 398,
+      "firstInside": 389,
+      "lastInside": 397
+    },
+    {
+      "slot": 149,
+      "kind": "X1SmallExplosionEffect",
+      "x": 1919,
+      "y": 1355,
+      "spawn": 397,
+      "active": 397,
+      "despawn": 419,
+      "firstInside": 397,
+      "lastInside": 418
+    },
+    {
+      "slot": 154,
+      "kind": "SmallHealthRecover",
+      "x": 1919,
+      "y": 1355,
+      "spawn": 397,
+      "active": 398,
+      "despawn": 426,
+      "firstInside": 398,
+      "lastInside": 425
+    },
+    {
+      "slot": 158,
+      "kind": "X1LemonImpact",
+      "x": 1913,
+      "y": 1348,
+      "spawn": 398,
+      "active": 398,
+      "despawn": 405,
+      "firstInside": 398,
+      "lastInside": 404
+    },
+    {
+      "slot": 32,
+      "kind": "BattonBone",
+      "x": 2046,
+      "y": 1327,
+      "spawn": 423,
+      "active": 424,
+      "despawn": 904,
+      "firstInside": 433,
+      "lastInside": 847
+    },
+    {
+      "slot": 33,
+      "kind": "BattonBone",
+      "x": 2296,
+      "y": 1330,
+      "spawn": 593,
+      "active": 594,
+      "despawn": null,
+      "firstInside": 603,
+      "lastInside": 2838
+    },
+    {
+      "slot": 149,
+      "kind": "BusterLemon",
+      "x": 2225,
+      "y": 1419,
+      "spawn": 623,
+      "active": 623,
+      "despawn": 653,
+      "firstInside": 623,
+      "lastInside": 646
+    },
+    {
+      "slot": 152,
+      "kind": "ChargingEffect",
+      "x": 2242,
+      "y": 1423,
+      "spawn": 653,
+      "active": 653,
+      "despawn": 696,
+      "firstInside": 653,
+      "lastInside": 695
+    },
+    {
+      "slot": 149,
+      "kind": "BusterSemiCharged",
+      "x": 2327,
+      "y": 1410,
+      "spawn": 695,
+      "active": 695,
+      "despawn": 735,
+      "firstInside": 695,
+      "lastInside": 718
+    },
+    {
+      "slot": 39,
+      "kind": "Spiky",
+      "x": 2448,
+      "y": 1415,
+      "spawn": 697,
+      "active": 698,
+      "despawn": 756,
+      "firstInside": 703,
+      "lastInside": 755
+    },
+    {
+      "slot": 152,
+      "kind": "X1SmallExplosionEffect",
+      "x": 2385,
+      "y": 1388,
+      "spawn": 756,
+      "active": 756,
+      "despawn": 778,
+      "firstInside": 756,
+      "lastInside": 777
+    },
+    {
+      "slot": 154,
+      "kind": "BusterLemon",
+      "x": 2397,
+      "y": 1385,
+      "spawn": 777,
+      "active": 777,
+      "despawn": 801,
+      "firstInside": 777,
+      "lastInside": 800
+    },
+    {
+      "slot": 42,
+      "kind": "Spiky",
+      "x": 2541,
+      "y": 1385,
+      "spawn": 797,
+      "active": 798,
+      "despawn": 918,
+      "firstInside": 803,
+      "lastInside": 895
+    },
+    {
+      "slot": 152,
+      "kind": "X1LemonImpact",
+      "x": 2529,
+      "y": 1385,
+      "spawn": 801,
+      "active": 801,
+      "despawn": 808,
+      "firstInside": 801,
+      "lastInside": 807
+    },
+    {
+      "slot": 154,
+      "kind": "ChargingEffect",
+      "x": 2414,
+      "y": 1346,
+      "spawn": 807,
+      "active": 807,
+      "despawn": 861,
+      "firstInside": 807,
+      "lastInside": 860
+    },
+    {
+      "slot": 152,
+      "kind": "BusterSemiCharged",
+      "x": 2495,
+      "y": 1365,
+      "spawn": 860,
+      "active": 860,
+      "despawn": 899,
+      "firstInside": 860,
+      "lastInside": 883
+    },
+    {
+      "slot": 154,
+      "kind": "BusterLemon",
+      "x": 2505,
+      "y": 1391,
+      "spawn": 866,
+      "active": 866,
+      "despawn": 896,
+      "firstInside": 866,
+      "lastInside": 889
+    },
+    {
+      "slot": 48,
+      "kind": "BattonBone",
+      "x": 2658,
+      "y": 1287,
+      "spawn": 891,
+      "active": 892,
+      "despawn": 1064,
+      "firstInside": 901,
+      "lastInside": 1049
+    },
+    {
+      "slot": 49,
+      "kind": "Spiky",
+      "x": 2664,
+      "y": 1369,
+      "spawn": 895,
+      "active": 896,
+      "despawn": 1108,
+      "firstInside": 901,
+      "lastInside": 1039
+    },
+    {
+      "slot": 154,
+      "kind": "ChargingEffect",
+      "x": 2574,
+      "y": 1391,
+      "spawn": 930,
+      "active": 930,
+      "despawn": 1068,
+      "firstInside": 930,
+      "lastInside": 1067
+    },
+    {
+      "slot": 43,
+      "kind": "Spiky",
+      "x": 2614,
+      "y": 1201,
+      "spawn": 1007,
+      "active": 1008,
+      "despawn": 1088,
+      "firstInside": 1009,
+      "lastInside": 1062
+    },
+    {
+      "slot": 39,
+      "kind": "Spiky",
+      "x": 2448,
+      "y": 1415,
+      "spawn": 1024,
+      "active": 1025,
+      "despawn": 1080,
+      "firstInside": 1030,
+      "lastInside": 1079
+    },
+    {
+      "slot": 156,
+      "kind": "X1FullCharge",
+      "x": 2557,
+      "y": 1382,
+      "spawn": 1067,
+      "active": 1067,
+      "despawn": 1095,
+      "firstInside": 1067,
+      "lastInside": 1089
+    },
+    {
+      "slot": 154,
+      "kind": "BusterLemon",
+      "x": 2549,
+      "y": 1385,
+      "spawn": 1071,
+      "active": 1071,
+      "despawn": 1081,
+      "firstInside": 1071,
+      "lastInside": 1080
+    },
+    {
+      "slot": 157,
+      "kind": "X1SmallExplosionEffect",
+      "x": 2523,
+      "y": 1390,
+      "spawn": 1080,
+      "active": 1080,
+      "despawn": 1102,
+      "firstInside": 1080,
+      "lastInside": 1101
+    },
+    {
+      "slot": 158,
+      "kind": "X1LemonImpact",
+      "x": 2508,
+      "y": 1385,
+      "spawn": 1081,
+      "active": 1081,
+      "despawn": 1088,
+      "firstInside": 1081,
+      "lastInside": 1087
+    },
+    {
+      "slot": 154,
+      "kind": "X1SmallExplosionEffect",
+      "x": 2354,
+      "y": 1392,
+      "spawn": 1108,
+      "active": 1108,
+      "despawn": 1130,
+      "firstInside": null,
+      "lastInside": null
+    },
+    {
+      "slot": 156,
+      "kind": "ChargingEffect",
+      "x": 2489,
+      "y": 1407,
+      "spawn": 1127,
+      "active": 1127,
+      "despawn": 1194,
+      "firstInside": 1127,
+      "lastInside": 1193
+    },
+    {
+      "slot": 154,
+      "kind": "BusterSemiCharged",
+      "x": 2400,
+      "y": 1401,
+      "spawn": 1193,
+      "active": 1193,
+      "despawn": 1232,
+      "firstInside": 1193,
+      "lastInside": 1216
+    },
+    {
+      "slot": 156,
+      "kind": "BusterLemon",
+      "x": 2380,
+      "y": 1391,
+      "spawn": 1205,
+      "active": 1205,
+      "despawn": 1235,
+      "firstInside": 1205,
+      "lastInside": 1228
+    },
+    {
+      "slot": 156,
+      "kind": "ChargingEffect",
+      "x": 2336,
+      "y": 1408,
+      "spawn": 1264,
+      "active": 1264,
+      "despawn": 1351,
+      "firstInside": 1264,
+      "lastInside": 1350
+    },
+    {
+      "slot": 157,
+      "kind": "X1FullCharge",
+      "x": 2369,
+      "y": 1417,
+      "spawn": 1350,
+      "active": 1350,
+      "despawn": 1375,
+      "firstInside": 1350,
+      "lastInside": 1369
+    },
+    {
+      "slot": 156,
+      "kind": "BusterLemon",
+      "x": 2387,
+      "y": 1419,
+      "spawn": 1361,
+      "active": 1361,
+      "despawn": 1384,
+      "firstInside": 1361,
+      "lastInside": 1378
+    },
+    {
+      "slot": 156,
+      "kind": "BusterLemon",
+      "x": 2377,
+      "y": 1417,
+      "spawn": 1423,
+      "active": 1423,
+      "despawn": 1448,
+      "firstInside": 1423,
+      "lastInside": 1442
+    },
+    {
+      "slot": 157,
+      "kind": "BusterLemon",
+      "x": 2376,
+      "y": 1420,
+      "spawn": 1433,
+      "active": 1433,
+      "despawn": 1458,
+      "firstInside": 1433,
+      "lastInside": 1452
+    },
+    {
+      "slot": 156,
+      "kind": "ChargingEffect",
+      "x": 2360,
+      "y": 1423,
+      "spawn": 1463,
+      "active": 1463,
+      "despawn": 1515,
+      "firstInside": 1463,
+      "lastInside": 1514
+    },
+    {
+      "slot": 157,
+      "kind": "BusterSemiCharged",
+      "x": 2315,
+      "y": 1420,
+      "spawn": 1514,
+      "active": 1514,
+      "despawn": 1553,
+      "firstInside": 1514,
+      "lastInside": 1537
+    },
+    {
+      "slot": 156,
+      "kind": "BusterLemon",
+      "x": 2298,
+      "y": 1417,
+      "spawn": 1524,
+      "active": 1524,
+      "despawn": 1554,
+      "firstInside": 1524,
+      "lastInside": 1547
+    },
+    {
+      "slot": 156,
+      "kind": "ChargingEffect",
+      "x": 2237,
+      "y": 1423,
+      "spawn": 1584,
+      "active": 1584,
+      "despawn": 1604,
+      "firstInside": 1584,
+      "lastInside": 1603
+    },
+    {
+      "slot": 158,
+      "kind": "BusterSemiCharged",
+      "x": 2185,
+      "y": 1381,
+      "spawn": 1603,
+      "active": 1603,
+      "despawn": 1643,
+      "firstInside": 1603,
+      "lastInside": 1626
+    },
+    {
+      "slot": 156,
+      "kind": "BusterLemon",
+      "x": 2175,
+      "y": 1383,
+      "spawn": 1609,
+      "active": 1609,
+      "despawn": 1639,
+      "firstInside": 1609,
+      "lastInside": 1632
+    },
+    {
+      "slot": 32,
+      "kind": "BattonBone",
+      "x": 2046,
+      "y": 1327,
+      "spawn": 1617,
+      "active": 1618,
+      "despawn": null,
+      "firstInside": 1627,
+      "lastInside": 2838
+    },
+    {
+      "slot": 160,
+      "kind": "BusterLemon",
+      "x": 2161,
+      "y": 1414,
+      "spawn": 1619,
+      "active": 1619,
+      "despawn": 1649,
+      "firstInside": 1619,
+      "lastInside": 1642
+    },
+    {
+      "slot": 39,
+      "kind": "Spiky",
+      "x": 2448,
+      "y": 1415,
+      "spawn": 1858,
+      "active": 1859,
+      "despawn": 2085,
+      "firstInside": 1863,
+      "lastInside": 2041
+    }
+  ],
+  "globalOffset": 991
+}

@@ -7,7 +7,9 @@ from collections import Counter
 import json
 from pathlib import Path
 
-PLACEMENTS = {0x51: 'RayBit', 0x0B: 'AxeMax', 0x19: 'BombBeen'}
+PLACEMENTS = {0x51: 'RayBit', 0x0B: 'AxeMax', 0x19: 'BombBeen',
+              0x15: 'Spiky', 0x2D: 'BattonBone', 0x4D: 'ArmorCapsule'}
+PLACED_TYPES = set(PLACEMENTS.values()) | {'BattonM501'}
 POOLS = [
     ('enemy', range(0xE68, 0x1228, 64), PLACEMENTS),
     ('shot', range(0x1228, 0x1428, 64), {0: 'BusterLemon', 1: 'BusterSemiCharged', 3: 'X1FullCharge'}),
@@ -15,7 +17,7 @@ POOLS = [
     ('item', range(0x1628, 0x1928, 48), {}),
     ('effect', range(0x1928, 0x1D08, 32), {2: 'X1SmallExplosionEffect', 9: 'X1LemonImpact'}),
 ]
-TYPES = {kind for _, _, mapping in POOLS for kind in mapping.values()} | {
+TYPES = PLACED_TYPES | {kind for _, _, mapping in POOLS for kind in mapping.values()} | {
     'AxeMaxTrunkBase', 'AxeMaxTrunk', 'SmallAmmoRecover', 'BigAmmoRecover', 'BigHealthRecover', 'SmallHealthRecover'}
 
 
@@ -26,6 +28,8 @@ def native_actors(frame):
                 continue
             data = frame[slot:slot+32]
             kind = mapping.get(data[10])
+            if pool == 'enemy' and data[10] == 0x2D and data[11] == 0:
+                kind = 'BattonM501'
             if pool == 'child' and data[10] == 8:
                 kind = {2: 'AxeMaxTrunkBase', 3: 'AxeMaxTrunk'}.get(data[12])
             if pool == 'item' and data[10] == 1:
@@ -76,7 +80,7 @@ def compare(native, host):
     # Match placed enemies by exact map coordinates. Compare transient events
     # as multisets to avoid pairing a missed shot with the next one.
     def key(entry):
-        if entry['kind'] in PLACEMENTS.values():
+        if entry['kind'] in PLACED_TYPES:
             return entry['kind'], entry['x'], entry['y']
         return (entry['kind'],)
 
@@ -92,7 +96,7 @@ def compare(native, host):
     return result
 
 
-def audit_lifetimes(scene, directory, rows):
+def audit_lifetimes(scene, directory, rows, *, frame_origin=0):
     native, host = Lifetimes(), Lifetimes()
     start = int(rows[0]['frame'])
     for offset, row in enumerate(rows):
@@ -103,8 +107,8 @@ def audit_lifetimes(scene, directory, rows):
             raise ValueError(f'Incomplete or misaligned actor trace at {frame}')
         for prefix, trace, actors in [('original', native, native_actors(block)), ('xsharp', host, host_actors(snapshot))]:
             camera = tuple(float(row[f'{prefix}_camera_{axis}']) for axis in ('x', 'y'))
-            trace.update(frame, actors, camera, offset == 0)
-    return dict(firstFrame=start, lastFrame=int(rows[-1]['frame']),
+            trace.update(frame - frame_origin, actors, camera, offset == 0)
+    return dict(firstFrame=start - frame_origin, lastFrame=int(rows[-1]['frame']) - frame_origin,
                 criterion='Placed enemies by type and initial XY. Other events by type and frame, with multiplicity.',
                 visibility='First and last active origin inside a 256x224 camera rectangle, not pixel visibility.',
                 events=compare(native.records, host.records),

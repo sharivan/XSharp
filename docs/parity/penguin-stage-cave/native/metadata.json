@@ -1,0 +1,11 @@
+{
+  "movie": "Penguin Stage (entering the cave).bk2",
+  "movie_sha256": "01CCE25637469E648859D1370AEFA7F3320C503441D8DD8E14EAD6D09E38AD66",
+  "rom_sha1": "C65216760BA99178100A10D98457CF11496C2097",
+  "core": "BSNESv115+",
+  "frames": 2838,
+  "trace_sha256": "97D2757FC52CE99183CB54549773F93048E3A297F489E5AB1C63400B65117DAD",
+  "scene_sha256": "58CAA46E81C397FF5A3C12B2E746B6D4EB975525EDCB1004133681DA44D625D6",
+  "scene_bytes_per_frame": 8192,
+  "scope": "Original input playback and read-only low WRAM; no memory writes or input replacement."
+}

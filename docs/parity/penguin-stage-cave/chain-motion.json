@@ -1,0 +1,77 @@
+{
+  "schema": "xsharp-player-motion-audit-v1",
+  "movie": "inputs.bk2",
+  "movie_sha256": "27F91A8795C9B03E99C82A8E344F821D531D86BB71BDC9865DF8D426D665C7F4",
+  "rom_sha1": "C65216760BA99178100A10D98457CF11496C2097",
+  "engine_build": {
+    "coreSha256": "8ED7323EA6071277364437CE0FA4B3E5E1402A37945C0B8719176D2008B28FF2",
+    "toolSha256": "1A1F5922548B78BD0BA60C74673D98578243FF863D21FCEFA3BB9B459CB3CB13"
+  },
+  "input_results": 3671,
+  "original_input_results": 3829,
+  "first_compared_frame": 158,
+  "complete_movie": false,
+  "compared_states": 3672,
+  "reference_cadence_assistance": false,
+  "method": "Exact X/Y and VX/VY equality, including all four extra engine fractional-byte residues. Native units are 1/256 pixel; VY is normalized positive upward. The aligned initial state is checked but excluded from percentages; original frame numbers are preserved. A bounded suffix does not certify the excluded prefix. Velocity coincidences after a positional divergence do not repair the trajectory.",
+  "original_frames_sha256": "13B0A0C01B04EF596A8FB90372B0DEA961B20781DC2BF8170454A311D74ECD02",
+  "original_metadata_sha256": "D2B8CB2D737CD0582D266292C38F2748F095EBA27F5164BE939216FA39901778",
+  "comparison_csv_sha256": "366F5E43E45746E0F51B405C90D7DA56BCE9DA88BF23AF3EE4C3E126D0A56971",
+  "comparison_report_sha256": "86F2F1AEC504D8BB28C380B38AEC2E9DAC7302C8E0A6F09D21A36B9D4540FB15",
+  "metrics": {
+    "position": {
+      "exact_input_results": 1152,
+      "percentage": 31.381095069463363,
+      "first_difference": 1311,
+      "every_state_equal": false
+    },
+    "velocity": {
+      "exact_input_results": 1994,
+      "percentage": 54.31762462544266,
+      "first_difference": 1312,
+      "every_state_equal": false
+    },
+    "joint": {
+      "exact_input_results": 1152,
+      "percentage": 31.381095069463363,
+      "first_difference": 1311,
+      "every_state_equal": false
+    }
+  },
+  "first_difference_observation": {
+    "frame": "1311",
+    "input": "4",
+    "original_x": "445760",
+    "original_y": "321001",
+    "original_vx": "376",
+    "original_vy": "-1472",
+    "xsharp_x": "445760",
+    "xsharp_y": "321257",
+    "xsharp_vx": "376",
+    "xsharp_vy": "-1472",
+    "dx": "0",
+    "dy": "256",
+    "dvx": "0",
+    "dvy": "0",
+    "x_residue": "0",
+    "y_residue": "0",
+    "vx_residue": "0",
+    "vy_residue": "0",
+    "original_state": "8",
+    "original_substate": "2",
+    "xsharp_state": "FALL",
+    "original_camera_x": "1613",
+    "original_camera_y": "1125",
+    "xsharp_camera_x": "1613",
+    "xsharp_camera_y": "1126",
+    "original_rng": "2933",
+    "xsharp_rng": "58556",
+    "original_health": "16",
+    "xsharp_health": "16",
+    "alive": "True",
+    "freezing": "False",
+    "freeze_counter": "0",
+    "freeze_duration": "0",
+    "health_capacity": "16"
+  }
+}

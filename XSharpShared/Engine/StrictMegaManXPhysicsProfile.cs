@@ -22,6 +22,7 @@ public sealed record StrictMegaManXPhysicsProfile : MegaManXPhysicsProfile
         DeferTopLadderContact = true;
         UseInclusiveWorldFloorProbes = true;
         UseOriginalLandingTiming = true;
+        UseOriginalGroundSupportLossTiming = true;
         UseOriginalDashStopTiming = true;
         UseOriginalWallJumpTiming = true;
         WallJumpDuration = 13;
