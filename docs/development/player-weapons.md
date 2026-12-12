@@ -169,3 +169,14 @@ The maximum-buster-charge audio fade defaults to1.75 seconds (105 accepted
 engine tests pass with34 existing skips; the focused equipment cases cover
 atomic groups/lists, equipment removal/reselection and retained energy. These
 are engine tests, not new original-game frame-parity claims.
+
+## Frost Shield and Gravity Well source identity
+
+The source-only packet initially labeled Frost Shield was corrected before
+gameplay registration. Native selection 0C is Gravity Well (actors 0C/15,
+sprite 0F). Frost Shield is selection 0E (actors 0D/16, sprite 10).
+Separate extractor keys retain both reviews. Frost Shield now includes all
+63 OAM images and 20 animation selectors. See
+[the corrected packet](../parity/x3-frost-shield/README.md) and
+[the preserved Gravity Well source](../parity/x3-gravity-well/README.md).
+Neither source packet registers a playable weapon controller.
