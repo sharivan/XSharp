@@ -83,6 +83,7 @@ public class Spiky : Enemy, IFSMEntity<SpikyState>
         }
     }
     protected override bool AutomaticallyRetireOffscreen => false;
+    public override bool OwnsWeaponCollisionPass => SpawnOnCameraColumn && Engine.UpdatePlayerPhysicsBeforeActors;
     protected override void OnCreate()
     {
         base.OnCreate(); SpawnFacedToPlayer = false; DefaultDirection = Direction.LEFT;
@@ -101,6 +102,10 @@ public class Spiky : Enemy, IFSMEntity<SpikyState>
         OriginalControl.UpdateViewport(Engine.Camera.Left.Floor(), Engine.Camera.Top.Floor(),
             Engine.Camera.Width.Floor(), Engine.Camera.Height.Floor(), KillOnOffscreen);
         Sync();
+        // A penetrating shot can hit the exposed wheel on the next update
+        // without first leaving the shell's hitbox.
+        if (OwnsWeaponCollisionPass && OriginalControl.Alive && !OriginalControl.Destruction)
+            CheckOriginalWeapons();
         if (!OriginalControl.Alive)
         {
             if (OriginalControl.Destruction)
@@ -160,7 +165,9 @@ public class Spiky : Enemy, IFSMEntity<SpikyState>
     protected override bool OnBreak() => (!deferFatalBreak || finishingDestruction) && base.OnBreak();
     protected override void DropItems()
     {
-        if (!OriginalControl.SuppressDrop) base.DropItems();
+        // $82:9F2E checks slot+3E, then dispatches row 1 at $84:A384.
+        if (!OriginalControl.SuppressDrop)
+            Engine.DropOriginalX1Item(Origin, 1);
     }
     protected override FixedSingle GetWeaponDamage(Sprite attacker, FixedSingle damage)
     {

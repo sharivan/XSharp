@@ -1,5 +1,6 @@
 using XSharp.Engine.Entities.Enemies;
 using XSharp.Engine.Graphics;
+using XSharp.Gameplay.X1;
 using XSharp.Math.Fixed;
 using XSharp.Math.Fixed.Geometry;
 
@@ -16,6 +17,7 @@ public enum SemiChargedState
 public class BusterSemiCharged : BusterWeapon, IFSMEntity<SemiChargedState>
 {
     private EntityReference<Entity> hitEntity;
+    public byte? InitialX1GunPose { get; set; }
 
     protected override XSharp.Engine.Content.PlayerWeaponKind Kind => XSharp.Engine.Content.PlayerWeaponKind.SemiCharged;
 
@@ -75,7 +77,62 @@ public class BusterSemiCharged : BusterWeapon, IFSMEntity<SemiChargedState>
         Velocity = Vector.NULL_VECTOR;
 
         SetState(SemiChargedState.FIRING);
+        if (InitialX1GunPose is byte pose)
+        {
+            DefaultDirection = Direction.RIGHT;
+            Origin = X1ArmBusterControl.GunOrigin(Shooter.Origin, pose, Direction == Direction.RIGHT);
+        }
     }
+
+    // X1 $81:A34A follows only the muzzle X until the launch flag.
+    // $81:A377 starts moving on the following update.
+    protected override void OnFrame()
+    {
+        // Let Entity consume a scheduled removal before another bounds check
+        // can postpone it by one frame.
+        if (frameToKill > 0 && LifecycleFrame >= frameToKill)
+        {
+            base.OnFrame();
+            return;
+        }
+        if (InitialX1GunPose is byte pose && (Firing || State == SemiChargedState.SHOOTING))
+        {
+            if (FrameCounter < 10)
+            {
+                var muzzle = X1ArmBusterControl.GunOrigin(Shooter.Origin, pose, Direction == Direction.RIGHT, Origin);
+                Origin = FrameCounter == 0 ? muzzle : new Vector(muzzle.X, Origin.Y);
+            }
+            else
+            {
+                if (Firing)
+                    SetState(SemiChargedState.SHOOTING);
+                Origin += Velocity;
+                if (HasLeftX1Viewport())
+                {
+                    Damage = 0;
+                    Visible = false;
+                    KillOnNextFrame();
+                }
+            }
+        }
+        base.OnFrame();
+    }
+
+    protected override void DoPhysics()
+    {
+        if (!InitialX1GunPose.HasValue)
+            base.DoPhysics();
+    }
+
+    // $86:BE21..BE34, signed X offsets mirrored for a right-facing shot.
+    protected override Box GetHitbox() => !InitialX1GunPose.HasValue ? base.GetHitbox() : FrameCounter switch
+    {
+        < 2 => new((0, 5), (-9, -9), (9, 9)),
+        < 4 => new((0, 0), (-13, -13), (13, 13)),
+        < 6 => new((1, 0), (-16, -9), (16, 9)),
+        < 10 => new((6, 0), (-19, -9), (19, 9)),
+        _ => new((5, 0), (-22, -12), (22, 12))
+    };
 
     private void OnStartFiring(EntityState state, EntityState lastState)
     {
@@ -84,6 +141,11 @@ public class BusterSemiCharged : BusterWeapon, IFSMEntity<SemiChargedState>
 
     private void OnStartShooting(EntityState state, EntityState lastState)
     {
+        if (InitialX1GunPose.HasValue)
+        {
+            Velocity = 6 * (Direction == Direction.LEFT ? Vector.LEFT_VECTOR : Vector.RIGHT_VECTOR);
+            return;
+        }
         if (Direction == Direction.LEFT)
         {
             Origin += 14 * Vector.LEFT_VECTOR;
@@ -98,6 +160,8 @@ public class BusterSemiCharged : BusterWeapon, IFSMEntity<SemiChargedState>
 
     private void OnShooting(EntityState state, long frameCounter)
     {
+        if (InitialX1GunPose.HasValue)
+            return;
         Velocity += new Vector(Velocity.X > 0 ? Profile.LemonAcceleration : -Profile.LemonAcceleration, 0);
         if (Velocity.X.Abs > Profile.LemonMaximumSpeed)
             Velocity = new Vector(Velocity.X > 0 ? Profile.LemonMaximumSpeed : -Profile.LemonMaximumSpeed, Velocity.Y);
@@ -155,7 +219,7 @@ public class BusterSemiCharged : BusterWeapon, IFSMEntity<SemiChargedState>
         if (animation.Name != CurrentState.AnimationName)
             return;
 
-        if (Firing)
+        if (Firing && !InitialX1GunPose.HasValue)
             SetState(SemiChargedState.SHOOTING);
         else if (Hitting || Exploding)
             KillOnNextFrame();

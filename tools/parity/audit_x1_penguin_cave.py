@@ -64,6 +64,58 @@ def verify_second_bat_drop(scene, actors):
             require(actor[axis] * 256 == expected, f'Cave frame {local}: {kind} {axis} differs')
 
 
+def verify_spiky(reference, engine):
+    """Separate timing-assisted diagnostic. Never substitute it for the unassisted report."""
+    report = json.loads((engine/'report.json').read_bytes())
+    require(report['muted'] and report['configuration']['playerProfile'] == 'x1-strict'
+            and report['timingAssistance'] == {'enabled': True, 'heldUpdates': 2},
+            'Expected a muted strict X1 diagnostic with two held updates')
+    scene = (reference/'scene.bin').read_bytes()
+    with (engine/'comparison.csv').open(encoding='utf-8-sig') as stream:
+        rows = list(csv.DictReader(stream))[833:]
+    require(len(rows) == 2839, 'Missing assisted cave rows')
+    for i, row in enumerate(rows):
+        for field in ('health', 'rng'):
+            require(row['original_'+field] == row['xsharp_'+field], f'Assisted frame {i}: {field} mismatch')
+        if i > 1848:
+            continue
+        for field in ('dx', 'dy', 'dvx', 'dvy', 'x_residue', 'y_residue', 'vx_residue', 'vy_residue'):
+            require(int(row[field]) == 0, f'Assisted frame {i}: {field} mismatch')
+        for field, last in [('camera_x', 1292), ('camera_y', 1847)]:
+            if i > last:
+                continue
+            require(row['original_'+field] == row['xsharp_'+field], f'Assisted frame {i}: {field} mismatch')
+
+    for i, native, state in [(714, 4, 'WALK'), (747, 8, 'FALL'), (1727, 6, 'GOING_UP')]:
+        row = rows[i]
+        require((int(row['original_state']), int(row['original_substate']), row['xsharp_state'])
+                == (native, 2, state), f'Assisted frame {i}: player state')
+    events = audit_lifetimes(scene, engine/'actors', rows, frame_origin=991)['events']
+    for field, count, matched in [('spawn', 70, 69), ('active', 70, 69), ('despawn', 71, 68)]:
+        event = events[field]
+        require(event['original'] == count and event['sameFrame'] >= matched and event['xsharp'] == count,
+                f'Assisted cave {field} regressed')
+
+    for i in range(695, 736):
+        frame = 991 + i
+        actors = json.loads((engine/'actors'/f'{frame}.json').read_bytes())['actors']
+        for kind, slot in [('Spiky', 0xEE8), ('BusterSemiCharged', 0x1228)]:
+            address = frame * 8192 + slot
+            live = [a for a in actors if a['type'] == kind and (a['Alive'] or a['Spawning'])
+                    and not a['MarkedToRemove']]
+            require(len(live) == int(bool(scene[address])), f'Assisted frame {i}: {kind} lifetime')
+            if not live:
+                continue
+            actor = live[0]
+            for axis, offset in [('x', 4), ('y', 7)]:
+                expected = int.from_bytes(scene[address+offset:address+offset+3], 'little')
+                require(actor[axis] * 256 == expected, f'Assisted frame {i}: {kind} {axis}')
+            if kind == 'Spiky':
+                require(actor['Alive'] == (i > 696), f'Assisted frame {i}: activation')
+                if i > 696:
+                    require(actor['health'] == scene[address+0x27] & 0x7F, f'Assisted frame {i}: shell HP')
+
+
 def audit_cave(reference, engine):
     motion = audit(reference, engine, allow_clip=True)
     metadata = json.loads((reference/'metadata.json').read_text())
@@ -123,5 +175,8 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('reference', type=Path)
     parser.add_argument('engine', type=Path)
+    parser.add_argument('--assisted', type=Path, help='Additional diagnostic replay with --native-cadence')
     args = parser.parse_args()
     audit_cave(args.reference, args.engine)
+    if args.assisted:
+        verify_spiky(args.reference, args.assisted)

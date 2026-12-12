@@ -68,3 +68,37 @@ remains byte-identical across each step. XSharp
 keeps advancing in this unassisted run. Later comparisons include
 accumulated drift. See cave-lifetimes.json for unmatched
 events and unclassified types. This is not a whole-scene parity claim.
+
+## First Spiky and semi-charged shot
+
+For a diagnostic that holds the two logic updates identified above, also run
+the following commands after the unassisted replay. Keep the outputs separate.
+
+```powershell
+& $player "$OUT/join/inputs.bk2" "$OUT/join" XSharp.LevelSandbox/Assets/Levels/X1/08.xlevel "$OUT/assisted" --start-frame=158 --trace-actors --native-cadence
+python tools/parity/audit_x1_penguin_cave.py "$OUT/join" "$OUT/engine" --assisted "$OUT/assisted"
+```
+
+Camera left 2176 at 696 admits the column containing (2448,1415).
+Slot $0EE8 retains fractions CB/2E. Spiky activates at 697. Its shell
+falls from 2 HP to the exposed wheel's 1 HP on 712. The same shot still
+overlaps at 713, setting HP byte 80. The wheel disappears at 714.
+The unsuppressed death path draws once from drop row 1 (Rev 1
+$82:9F2E to $84:A384, Rev 0 $82:9F27 to $84:A37F).
+
+The shot in $1228 starts at (2327.75,1407) on 695. Rev 1 $81:A34A
+and $81:A578 (Rev 0 $81:A340 and $81:A56E) follow the horizontal
+gun offset while preserving the initial Y. The collision descriptors
+at $86:BE21 advance in four steps. Flight uses $86:BE31 from 705
+and moves six pixels per update. The last occupied frame is 734.
+The diagnostic checks both trajectories to 1/256 pixel. It does not
+validate the graphic displayed at each step or other weapon poses.
+
+With cadence assistance, motion matches through 1848 and health and RNG
+match throughout. Camera X diverges at 1293, camera Y at 1848. The
+capsule spawns at 1743 instead of 1727. Native player state $1E/00 at
+1848 already differs from FALL, before the one-pixel Y error at 1849.
+69/70 allocations and activations match and 68/71 removals match.
+The two Batton removals (810 vs 812 and 1578 vs 1582) and a lemon
+(1637 vs 1638) are early. Without assistance the first Spiky spawns
+at 694 and activates at 695. Its removal still falls on 714.

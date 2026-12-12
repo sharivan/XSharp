@@ -11,7 +11,8 @@ public abstract class BusterWeapon : Weapon, INativeWeaponAttack
     public virtual BusterProfile Profile => Engine.PlayerBuster;
 
     private bool UsesX1ShotSlot => Engine.UseOriginalObjectSlots &&
-        (this is X1FullCharge || this is BusterLemon { InitialX1GunPose: not null } && Profile is MegaManXBusterProfile);
+        (this is X1FullCharge || this is BusterSemiCharged { InitialX1GunPose: not null } ||
+         this is BusterLemon { InitialX1GunPose: not null } && Profile is MegaManXBusterProfile);
 
     protected override void OnPostSpawn()
     {

@@ -4643,6 +4643,7 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
         BusterSemiCharged semiCharged = Entities.Create<BusterSemiCharged>(new
         {
             Shooter = shooter,
+            InitialX1GunPose = PlayerBuster is XSharp.Engine.Players.MegaManXBusterProfile ? shooter.X1ArmGunPose : (byte?)null,
             Origin = origin
         });
 
@@ -5004,7 +5005,8 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
     {
         Spiky entity = Entities.Create<Spiky>(new
         {
-            Origin = origin
+            Origin = origin,
+            SpawnOnCameraColumn = true
         });
 
         entity.Place();

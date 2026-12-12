@@ -10,12 +10,12 @@
   "lastComparedFrame": 3829,
   "completeMovie": false,
   "firstPositionDifference": 1460,
-  "firstVelocityDifference": 1738,
+  "firstVelocityDifference": 1752,
   "firstDifference": 1460,
   "exactFrames": 1302,
   "engineBuild": {
-    "coreSha256": "D983DE849768BE42B9E1ACAA30106CDC067BAA9D0362769FC364E16E8ECF5C3D",
-    "toolSha256": "2ED619B5CDAB90F40BE5881917308EE4109EB97BCA16B50CB7396CA48591669E"
+    "coreSha256": "69422127E5535158518F0FB7FB51DDBA9F2EA33C419DB2EBF85817C28EE3F495",
+    "toolSha256": "BAEB9840909F4C2D65034A104F32DB2415CB7ECDFB2F3D3760572317F6966C3E"
   },
   "timingAssistance": {
     "enabled": false,
@@ -52,20 +52,20 @@
   "excludedAlignedFrameZero": false,
   "excludedAlignedInitialState": true,
   "exactPosition": 1301,
-  "exactVelocity": 2075,
+  "exactVelocity": 2731,
   "exactMotion": 1301,
-  "exactCamera": 1301,
-  "exactRng": 1473,
+  "exactCamera": 2561,
+  "exactRng": 1301,
   "firstPosition": 1460,
-  "firstVelocity": 1738,
+  "firstVelocity": 1752,
   "firstCamera": 1460,
   "firstRng": 1460,
   "positionPercent": 35.4399346227186,
-  "velocityPercent": 56.5241078725143,
+  "velocityPercent": 74.39389812040316,
   "motionPercent": 35.4399346227186,
   "maximumPositionErrorPixels": {
-    "x": 261.734375,
-    "y": 779.9921875
+    "x": 3.5625,
+    "y": 4.37890625
   },
   "nativeCadenceAssistance": false,
   "heldUpdates": 0,

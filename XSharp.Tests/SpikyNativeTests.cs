@@ -32,6 +32,16 @@ public partial class CommonEnemyIntegrationTests
         actor.PreThink();actor.DoFrame();actor.PostThink();
     }
     [Fact]
+    public void PenguinSpikyStreamsWithItsCameraColumn()
+    {
+        PrepareNativeSpiky();
+        Spiky spiky = engine.AddSpiky(0, (2448,1415));
+        Assert.True(spiky.SpawnOnCameraColumn);
+        var scanner = new XSharp.Engine.Levels.CameraEventScanner();
+        scanner.Reset(2174,1280);
+        Assert.Contains(scanner.Step(2176,1280), band => band.Contains(2448,1415));
+    }
+    [Fact]
     public void SpikyUsesTheOriginalConstantFallingSpeedInsteadOfGenericGravity()
     {
         var body=PrepareNativeSpiky();TickSpiky(body);

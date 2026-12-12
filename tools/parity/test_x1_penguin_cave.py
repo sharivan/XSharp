@@ -12,6 +12,23 @@ ROOT = Path(__file__).resolve().parents[2]/'docs/parity/penguin-stage-cave'
 
 
 class CaveReferenceTests(unittest.TestCase):
+    def test_spiky_shell_and_exposed_wheel_are_hit_by_one_shot(self):
+        scene = gzip.decompress((ROOT/'native/scene.bin.gz').read_bytes())
+        def slot(i, address):
+            start = i * 8192 + address
+            return scene[start:start+64]
+
+        self.assertEqual([slot(i, 0xEE8)[0] for i in (695, 696, 713, 714)], [0, 1, 1, 0])
+        self.assertEqual([slot(i, 0xEE8)[0x27] for i in (711, 712, 713)], [2, 1, 0x80])
+        for i in range(695, 735):
+            shot = slot(i, 0x1228)
+            self.assertEqual((shot[0], shot[10]), (1, 1))
+            self.assertEqual(int.from_bytes(shot[7:10], 'little'), 1407 * 256)
+            if i >= 705:
+                self.assertEqual(int.from_bytes(shot[4:7], 'little'),
+                                 (2347 + 6 * (i - 705)) * 256 + 192)
+        self.assertFalse(slot(735, 0x1228)[0])
+
     def test_video_advances_twice_without_actor_updates(self):
         scene = gzip.decompress((ROOT/'native/scene.bin.gz').read_bytes())
         frames = [scene[i:i+8192] for i in range(0, len(scene), 8192)]
