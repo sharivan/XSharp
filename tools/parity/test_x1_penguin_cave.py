@@ -12,6 +12,16 @@ ROOT = Path(__file__).resolve().parents[2]/'docs/parity/penguin-stage-cave'
 
 
 class CaveReferenceTests(unittest.TestCase):
+    def test_video_advances_twice_without_actor_updates(self):
+        scene = gzip.decompress((ROOT/'native/scene.bin.gz').read_bytes())
+        frames = [scene[i:i+8192] for i in range(0, len(scene), 8192)]
+        held = [i for i in range(1, len(frames)) if frames[i][0xB9C] == frames[i-1][0xB9C]]
+        self.assertEqual(held, [469, 472])
+        for i in held:
+            before, after = frames[i-1], frames[i]
+            self.assertEqual(after[0xB9E], (before[0xB9E] + 1) & 255)
+            self.assertEqual(after[0xE68:0x1D08], before[0xE68:0x1D08])
+
     def test_capture_continues_the_opening_and_classifies_live_slots(self):
         scene = gzip.decompress((ROOT/'native/scene.bin.gz').read_bytes())
         meta = json.loads((ROOT/'native/metadata.json').read_text())

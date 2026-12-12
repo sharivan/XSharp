@@ -41,6 +41,29 @@ def verify_first_bat(scene, actors):
             require(bats[0][axis] * 256 == expected, f'Cave frame {local}: bat {axis} differs')
 
 
+def verify_second_bat_drop(scene, actors):
+    # Resolve local identity at spawn. A third bat joins this one at 289.
+    index = None
+    for local in range(244, 453):
+        frame = 991 + local
+        kind, slot = ('BattonBone', 0xE68) if local < 308 else ('BigAmmoRecover', 0x1628)
+        snapshot = json.loads((actors/f'{frame}.json').read_bytes())
+        candidates = [a for a in snapshot['actors'] if a['type'] == kind
+                      and (a['Alive'] or a['Spawning']) and not a['MarkedToRemove']
+                      and (local >= 308 or index is None or a['Index'] == index)]
+        address = frame * 8192 + slot
+        if local == 452:
+            require(not candidates and not scene[address], 'Cave frame 452: ammo still present')
+            continue
+        require(len(candidates) == 1 and scene[address], f'Cave frame {local}: missing {kind}')
+        actor = candidates[0]
+        if local == 244:
+            index = actor['Index']
+        for axis, offset in [('x', 4), ('y', 7)]:
+            expected = int.from_bytes(scene[address+offset:address+offset+3], 'little')
+            require(actor[axis] * 256 == expected, f'Cave frame {local}: {kind} {axis} differs')
+
+
 def audit_cave(reference, engine):
     motion = audit(reference, engine, allow_clip=True)
     metadata = json.loads((reference/'metadata.json').read_text())
@@ -68,13 +91,10 @@ def audit_cave(reference, engine):
                 f'Cave {field} regressed through frame 334')
     timing['validatedThrough334'] = prefix['events']
     before_lag = audit_lifetimes(scene, engine/'actors', cave[:469], frame_origin=991)
-    for field in ('spawn', 'active'):
+    for field, count in [('spawn', 28), ('active', 28), ('despawn', 29)]:
         event = before_lag['events'][field]
-        require(event['original'] == event['xsharp'] == event['sameFrame'] == 28,
+        require(event['original'] == event['xsharp'] == event['sameFrame'] == count,
                 f'Cave {field} regressed through frame 468')
-    early = audit_lifetimes(scene, engine/'actors', cave[:452], frame_origin=991)['events']['despawn']
-    require(early['original'] == early['xsharp'] == early['sameFrame'] == 28,
-            'Cave retirements regressed through frame 451')
     timing['observedThrough468'] = before_lag['events']
     timing['globalOffset'] = 991
     for side in ('original', 'xsharp'):
@@ -85,6 +105,7 @@ def audit_cave(reference, engine):
     (engine/'chain-motion.json').write_text(json.dumps(motion, indent=2)+'\n', encoding='utf-8')
     verify_ledge(cave)
     verify_first_bat(scene, engine/'actors')
+    verify_second_bat_drop(scene, engine/'actors')
     for side in ('original', 'xsharp'):
         bats = [(r['x'], r['y'], r['spawn'], r['active']) for r in timing[side] if r['kind'] == 'BattonBone']
         require(bats[:5] == [(1637, 1104, 157, 158), (1784, 1204, 244, 245),

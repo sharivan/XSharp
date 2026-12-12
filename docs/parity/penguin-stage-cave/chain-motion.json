@@ -4,8 +4,8 @@
   "movie_sha256": "27F91A8795C9B03E99C82A8E344F821D531D86BB71BDC9865DF8D426D665C7F4",
   "rom_sha1": "C65216760BA99178100A10D98457CF11496C2097",
   "engine_build": {
-    "coreSha256": "A22D8CE364DFFC2C2C8A1C9243C597FCA768F5D9A648D63A81CF6456D57A02ED",
-    "toolSha256": "87738FCC38345F5DF855D0B3904CBC94B07322ABBDA19F803A5D9B1269A8F355"
+    "coreSha256": "D983DE849768BE42B9E1ACAA30106CDC067BAA9D0362769FC364E16E8ECF5C3D",
+    "toolSha256": "2ED619B5CDAB90F40BE5881917308EE4109EB97BCA16B50CB7396CA48591669E"
   },
   "input_results": 3671,
   "original_input_results": 3829,
@@ -16,8 +16,8 @@
   "method": "Exact X/Y and VX/VY equality, including all four extra engine fractional-byte residues. Native units are 1/256 pixel; VY is normalized positive upward. The aligned initial state is checked but excluded from percentages; original frame numbers are preserved. A bounded suffix does not certify the excluded prefix. Velocity coincidences after a positional divergence do not repair the trajectory.",
   "original_frames_sha256": "13B0A0C01B04EF596A8FB90372B0DEA961B20781DC2BF8170454A311D74ECD02",
   "original_metadata_sha256": "D2B8CB2D737CD0582D266292C38F2748F095EBA27F5164BE939216FA39901778",
-  "comparison_csv_sha256": "5C4940A1FEADCDE017FD523E1845FB11AB5E433546DC6EDAB6DB8245ACA17D57",
-  "comparison_report_sha256": "A47B88822C98CFD3717E9B72267D628977160AFAEE6D6CE02729DCB1213ED9C1",
+  "comparison_csv_sha256": "E81FC4D0D881EA0CA1CEA3BC011276245ADBFF97C3181EBDC092940930731F77",
+  "comparison_report_sha256": "E6A383BFC3C939FE843CE56AF6C516CF20B00D412F4BE6C492362AAE2A6F2732",
   "metrics": {
     "position": {
       "exact_input_results": 1301,
@@ -26,8 +26,8 @@
       "every_state_equal": false
     },
     "velocity": {
-      "exact_input_results": 2070,
-      "percentage": 56.38790520294198,
+      "exact_input_results": 2075,
+      "percentage": 56.5241078725143,
       "first_difference": 1738,
       "every_state_equal": false
     },

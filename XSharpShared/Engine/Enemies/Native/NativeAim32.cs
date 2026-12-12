@@ -7,6 +7,10 @@ namespace XSharp.Enemies.Common.Native;
 /// ROM access or engine/render/audio state is required.</summary>
 public static class NativeAim32
 {
+    /// <summary>Shared X1 $86:BB5A octants already retained by the source extractor.</summary>
+    public static byte SelectX1(ushort sourceX, ushort sourceY, ushort targetX, ushort targetY) =>
+        Select(sourceX, sourceY, targetX, targetY, XSharp.Gameplay.X1.X1SnowShooterData.Octant);
+
     public static byte Select(ushort sourceX, ushort sourceY, ushort targetX, ushort targetY,
         Func<int, byte> readOctantCode)
     {

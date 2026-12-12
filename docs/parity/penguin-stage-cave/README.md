@@ -41,10 +41,12 @@ three shifts, decrement and RNG call. The first kill consumes a draw even
 without an item. The second allocates large ammo at 308, active at 309.
 Rev 1 $84:A3B9 loads variant 02 for small health, distinct from the 01
 used for small ammo. The item at 377 activates at 378 and leaves at 407.
-All 28 mapped allocations and activations through 468 match. All 28
-removals through 451 match. Large ammo leaves at 452 versus 453 in XSharp.
-The second bat's drop starts at X 1752 versus 1754, so its trajectory and
-retirement still need investigation.
+All 28 mapped allocations, 28 activations and 29 removals through 468 match.
+The second bat starts its dive at 274. Rev 1 $87:A250 calls $84:A081
+with integer coordinates. The 68/109 ratio falls below the 5/8 boundary
+in the $86:BB5A lookup, selecting direction 26 and velocity (-229,114)
+in 1/256 pixels per update. Rounding atan2 instead changed the trajectory.
+Large ammo now appears at X 1752 on 308 and disappears on 452.
 
 X1 walking leaves support at 271. At 272 the controller enters $08/00
 without moving and retains VX 376. At 273 it enters $08/02 and integrates
@@ -60,7 +62,9 @@ tracking uses Y 128. Applying this vertical band in strict X1 prevents
 two premature bat respawns. Explicit level tracking bounds take precedence.
 
 Motion, camera and RNG match through local input 468. At 469 and 472
-video counter $0B9E advances while $0B9C, player X and RNG hold. XSharp
+video counter $0B9E advances while $0B9C, player X and RNG hold. These
+are the only two such steps in the capture. WRAM $0E68..$1D07 also
+remains byte-identical across each step. XSharp
 keeps advancing in this unassisted run. Later comparisons include
 accumulated drift. See cave-lifetimes.json for unmatched
 events and unclassified types. This is not a whole-scene parity claim.

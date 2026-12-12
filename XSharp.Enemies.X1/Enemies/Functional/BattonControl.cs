@@ -105,10 +105,11 @@ public abstract class BattonControl : OriginalAnimatedEnemy
                     flapTimer = flapPeriod;
                     if (Engine.Player is { } player)
                     {
-                        Vector delta = player.Origin - Origin;
-                        // Native 32-sector direction table; exact integer angle tie rules remain unverified.
-                        int angle = (int) System.Math.Round(System.Math.Atan2((double) delta.X, -(double) delta.Y) * 16 / System.Math.PI) & 31;
                         var data = Definition.Art.OriginalAnimation;
+                        // $87:A250 calls $84:A081 with integer positions. Near a
+                        // sector boundary the 5/8 test differs from rounding atan2.
+                        int angle = NativeAim32.SelectX1((ushort)Origin.X.Floor(), (ushort)Origin.Y.Floor(),
+                            (ushort)player.Origin.X.Floor(), (ushort)player.Origin.Y.Floor());
                         vx = (short) ((short) data.Read(0x86EE37 + angle * 4, false) >> 1);
                         vy = (short) ((short) data.Read(0x86EE39 + angle * 4, false) >> 1);
                         Direction = angle < 16 ? Direction.RIGHT : Direction.LEFT;

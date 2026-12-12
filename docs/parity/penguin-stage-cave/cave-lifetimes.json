@@ -6,7 +6,7 @@
   "events": {
     "spawn": {
       "original": 70,
-      "xsharp": 59,
+      "xsharp": 60,
       "sameFrame": 44,
       "onlyOriginal": [
         [
@@ -189,15 +189,19 @@
         ],
         [
           "X1FullCharge",
-          1067
+          1066
+        ],
+        [
+          "X1SmallExplosionEffect",
+          1079
+        ],
+        [
+          "X1LemonImpact",
+          1080
         ],
         [
           "X1SmallExplosionEffect",
           1107
-        ],
-        [
-          "X1SmallExplosionEffect",
-          1121
         ],
         [
           "BusterSemiCharged",
@@ -219,7 +223,7 @@
     },
     "active": {
       "original": 70,
-      "xsharp": 58,
+      "xsharp": 59,
       "sameFrame": 44,
       "onlyOriginal": [
         [
@@ -398,15 +402,19 @@
         ],
         [
           "X1FullCharge",
-          1067
+          1066
+        ],
+        [
+          "X1SmallExplosionEffect",
+          1079
+        ],
+        [
+          "X1LemonImpact",
+          1080
         ],
         [
           "X1SmallExplosionEffect",
           1107
-        ],
-        [
-          "X1SmallExplosionEffect",
-          1121
         ],
         [
           "BusterSemiCharged",
@@ -428,13 +436,9 @@
     },
     "despawn": {
       "original": 71,
-      "xsharp": 59,
-      "sameFrame": 32,
+      "xsharp": 60,
+      "sameFrame": 33,
       "onlyOriginal": [
-        [
-          "BigAmmoRecover",
-          452
-        ],
         [
           "Spiky",
           2448,
@@ -616,10 +620,6 @@
       ],
       "onlyXSharp": [
         [
-          "BigAmmoRecover",
-          453
-        ],
-        [
           "BusterSemiCharged",
           734
         ],
@@ -664,11 +664,25 @@
           1064
         ],
         [
-          "X1FullCharge",
-          1095
+          "Spiky",
+          2448,
+          1415,
+          1079
         ],
         [
           "BusterLemon",
+          1080
+        ],
+        [
+          "X1LemonImpact",
+          1087
+        ],
+        [
+          "X1FullCharge",
+          1094
+        ],
+        [
+          "X1SmallExplosionEffect",
           1101
         ],
         [
@@ -679,12 +693,6 @@
         ],
         [
           "Spiky",
-          2448,
-          1415,
-          1121
-        ],
-        [
-          "Spiky",
           2614,
           1201,
           1122
@@ -692,10 +700,6 @@
         [
           "X1SmallExplosionEffect",
           1129
-        ],
-        [
-          "X1SmallExplosionEffect",
-          1143
         ],
         [
           "BusterSemiCharged",
@@ -715,7 +719,7 @@
         ],
         [
           "BusterLemon",
-          1456
+          1458
         ],
         [
           "BusterSemiCharged",
@@ -723,7 +727,7 @@
         ],
         [
           "BusterLemon",
-          1639
+          1640
         ],
         [
           "BusterSemiCharged",
@@ -4077,8 +4081,8 @@
     {
       "slot": 152,
       "kind": "X1SmallExplosionEffect",
-      "x": 1754,
-      "y": 1185,
+      "x": 1752,
+      "y": 1188,
       "spawn": 308,
       "active": 308,
       "despawn": 330,
@@ -4088,13 +4092,13 @@
     {
       "slot": 154,
       "kind": "BigAmmoRecover",
-      "x": 1754,
-      "y": 1185,
+      "x": 1752,
+      "y": 1188,
       "spawn": 308,
       "active": 309,
-      "despawn": 453,
+      "despawn": 452,
       "firstInside": 309,
-      "lastInside": 396
+      "lastInside": 395
     },
     {
       "slot": 156,
@@ -4187,7 +4191,7 @@
     {
       "slot": 152,
       "kind": "X1SmallExplosionEffect",
-      "x": 1857,
+      "x": 1856,
       "y": 1311,
       "spawn": 364,
       "active": 364,
@@ -4303,7 +4307,7 @@
       "active": 412,
       "despawn": 903,
       "firstInside": 432,
-      "lastInside": 850
+      "lastInside": 856
     },
     {
       "slot": 33,
@@ -4457,7 +4461,7 @@
       "active": 895,
       "despawn": 1107,
       "firstInside": 900,
-      "lastInside": 1038
+      "lastInside": 1037
     },
     {
       "slot": 48,
@@ -4468,7 +4472,7 @@
       "active": 899,
       "despawn": 1064,
       "firstInside": 900,
-      "lastInside": 1049
+      "lastInside": 1050
     },
     {
       "slot": 154,
@@ -4477,9 +4481,9 @@
       "y": 1391,
       "spawn": 931,
       "active": 931,
-      "despawn": 1068,
+      "despawn": 1067,
       "firstInside": 931,
-      "lastInside": 1067
+      "lastInside": 1066
     },
     {
       "slot": 43,
@@ -4499,31 +4503,53 @@
       "y": 1415,
       "spawn": 1025,
       "active": 1026,
-      "despawn": 1121,
+      "despawn": 1079,
       "firstInside": 1031,
-      "lastInside": 1120
+      "lastInside": 1078
     },
     {
       "slot": 156,
       "kind": "X1FullCharge",
-      "x": 2558,
-      "y": 1382,
-      "spawn": 1067,
-      "active": 1067,
-      "despawn": 1095,
-      "firstInside": 1067,
-      "lastInside": 1089
+      "x": 2560,
+      "y": 1378,
+      "spawn": 1066,
+      "active": 1066,
+      "despawn": 1094,
+      "firstInside": 1066,
+      "lastInside": 1088
     },
     {
       "slot": 154,
       "kind": "BusterLemon",
       "x": 2550,
-      "y": 1385,
+      "y": 1386,
       "spawn": 1071,
       "active": 1071,
-      "despawn": 1101,
+      "despawn": 1080,
       "firstInside": 1071,
-      "lastInside": 1094
+      "lastInside": 1079
+    },
+    {
+      "slot": 157,
+      "kind": "X1SmallExplosionEffect",
+      "x": 2521,
+      "y": 1391,
+      "spawn": 1079,
+      "active": 1079,
+      "despawn": 1101,
+      "firstInside": 1079,
+      "lastInside": 1100
+    },
+    {
+      "slot": 158,
+      "kind": "X1LemonImpact",
+      "x": 2515,
+      "y": 1386,
+      "spawn": 1080,
+      "active": 1080,
+      "despawn": 1087,
+      "firstInside": 1080,
+      "lastInside": 1086
     },
     {
       "slot": 154,
@@ -4538,24 +4564,13 @@
     },
     {
       "slot": 156,
-      "kind": "X1SmallExplosionEffect",
-      "x": 2552,
-      "y": 1388,
-      "spawn": 1121,
-      "active": 1121,
-      "despawn": 1143,
-      "firstInside": 1121,
-      "lastInside": 1142
-    },
-    {
-      "slot": 157,
       "kind": "ChargingEffect",
-      "x": 2491,
+      "x": 2492,
       "y": 1407,
-      "spawn": 1127,
-      "active": 1127,
+      "spawn": 1126,
+      "active": 1126,
       "despawn": 1194,
-      "firstInside": 1127,
+      "firstInside": 1126,
       "lastInside": 1193
     },
     {
@@ -4616,13 +4631,13 @@
     {
       "slot": 156,
       "kind": "BusterLemon",
-      "x": 2387,
-      "y": 1419,
+      "x": 2377,
+      "y": 1417,
       "spawn": 1433,
       "active": 1433,
-      "despawn": 1456,
+      "despawn": 1458,
       "firstInside": 1433,
-      "lastInside": 1450
+      "lastInside": 1452
     },
     {
       "slot": 156,
@@ -4686,7 +4701,7 @@
       "y": 1383,
       "spawn": 1609,
       "active": 1609,
-      "despawn": 1639,
+      "despawn": 1640,
       "firstInside": 1609,
       "lastInside": 1632
     },
@@ -4765,19 +4780,9 @@
     "despawn": {
       "original": 29,
       "xsharp": 29,
-      "sameFrame": 28,
-      "onlyOriginal": [
-        [
-          "BigAmmoRecover",
-          452
-        ]
-      ],
-      "onlyXSharp": [
-        [
-          "BigAmmoRecover",
-          453
-        ]
-      ]
+      "sameFrame": 29,
+      "onlyOriginal": [],
+      "onlyXSharp": []
     }
   },
   "globalOffset": 991
