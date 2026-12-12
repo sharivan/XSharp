@@ -35,8 +35,7 @@ def verify(reference, engine):
         require(row['original_camera_x'] == row['xsharp_camera_x'], f'Ending frame {i}: camera X differs')
         for field in ('dvx', 'dvy', 'vx_residue', 'vy_residue'):
             require(int(row[field]) == 0, f'Ending frame {i}: {field} differs')
-        if i <= 607:
-            require(row['original_rng'] == row['xsharp_rng'], f'Ending frame {i}: RNG differs')
+        require(row['original_rng'] == row['xsharp_rng'], f'Ending frame {i}: RNG differs')
     for index, state, scroll in [(556, 24, 7168), (608, 28, 7168), (726, 30, 7424), (810, 0, 7424)]:
         require(int(rows[index]['original_state']) == state and int(rows[index]['xsharp_camera_x']) == scroll,
                 f'Ending frame {index}: door transition changed')

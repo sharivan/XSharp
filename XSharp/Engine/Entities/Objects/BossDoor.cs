@@ -361,6 +361,10 @@ public class BossDoor : BaseTrigger, IFSMEntity<BossDoorState>, IWorldPlacement
         if (!crossing)
             return;
         var camera = Engine.Camera;
+        // X1 $81:E798 calls $84:9FB2 before handing control to the crossing.
+        // The helper advances the gameplay seed once, even without a random effect.
+        if (frameCounter == 0 && Engine.CurrentGame == OriginalGame.X1)
+            Engine.RNG.NextValue();
         var scroll = IsVerticalDoor ? camera.Left : camera.Top;
         if (scroll == destination)
         {

@@ -61,9 +61,27 @@ Position, stored velocity, both camera coordinates and HP match all 838
 ending inputs with the recorded cadence. The 3,783-input chain matches
 position and velocity throughout. Camera coordinates agree on 3,774
 inputs. The nine remaining differences occur earlier in the ride.
-RNG diverges at ending index 608. Native player states 24, 28 and 30
+The audit checks the RNG through the entire ending. Native player states 24, 28 and 30
 are still represented by the separate door controller while the XSharp
 player trace reports FALL. Animation parity remains unverified.
+
+## Door RNG observation
+
+Reproduce with capture_x1_ride_armor_movie.py using the ending movie and
+`--rng-window 605 611` on the recorded BSNES core. The read-only execution
+callback at $84:9086 recorded two entries at 608. The frame update with
+D=$0000 reads seed $E0B8. The second call with D=$1688 (door slot) reads
+$A25A. Its stack starts BE 9F 84 9B E7 81. The next update reads $E741.
+The other six frames in the window each show only the frame update.
+The resulting rng.csv SHA256 is
+41000D7281C88F8EB5EB8045CBC5DE9D93406D16F26E71FC8E9630AB4E9DE030.
+
+In X1 USA Rev 1 the door calls $84:9FB2 at $81:E798. The helper restores
+the player state, calls the generator at $84:9FBB and uses the result to
+index a ROM comparison. The next call at $81:E79C selects state $1C.
+Advance the seed on the first crossing tick, when VX changes. Entering
+the open animation is one sample too early. No equivalent call has been
+established here for X2 or X3.
 
 ## Door transition
 

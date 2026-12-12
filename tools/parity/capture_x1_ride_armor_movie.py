@@ -27,6 +27,8 @@ def main():
     parser.add_argument("--timeout", type=int, default=240)
     parser.add_argument("--position-write-window", type=int, nargs=2, metavar=("FIRST", "LAST"),
                         help="Read-only CPU write callbacks for player position during this movie interval")
+    parser.add_argument("--rng-window", type=int, nargs=2, metavar=("FIRST", "LAST"),
+                        help="Record X1 RNG entry and low WRAM return stack without modifying gameplay")
     args = parser.parse_args()
     movie, rom, emulator, output = (p.resolve() for p in (args.movie, args.rom, args.bizhawk, args.output))
     with zipfile.ZipFile(movie) as archive:
@@ -90,6 +92,24 @@ def main():
         script = script.replace(" client.unpause()", setup + "\n client.unpause()")
         script = script.replace("  emu.frameadvance();", f"  if frame=={first} then startPositionTrace() end\n  emu.frameadvance();")
         script = script.replace("  sample()", f"  if frame=={last} then event.unregisterbyid(positionCallback);positionWrites:close() end\n  sample()")
+    if args.rng_window:
+        first, last = args.rng_window
+        if not 1 <= first <= last <= count:
+            raise ValueError("RNG interval must be within the movie")
+        setup = r"""
+ local trace=assert(io.open(root..'rng.csv','w'))
+ trace:write('frame,dp,seed,stack\n')
+ event.on_bus_exec(function()
+  local f=emu.framecount()+1
+  if f<@FIRST@ or f>@LAST@ then return end
+  local regs=emu.getregisters()
+  local sp=assert(regs.S or regs.SP)
+  trace:write(string.format('%d,%04X,%04X,', f,regs.D,memory.read_u16_le(0xBA6,'WRAM')))
+  for i=1,16 do trace:write(string.format('%02X',memory.read_u8(sp+i,'WRAM'))) end
+  trace:write('\n');trace:flush()
+ end,0x849086,'X1 RNG calls','System Bus')
+"""
+        script = script.replace(" client.unpause()", setup.replace("@FIRST@", str(first)).replace("@LAST@", str(last)) + "\n client.unpause()")
     if "]]" in output.as_posix():
         raise ValueError("Output path contains Lua delimiters.")
     (output / "capture.lua").write_text(script, encoding="utf-8")
@@ -113,6 +133,9 @@ def main():
     if args.position_write_window:
         metadata['position_write_window'] = args.position_write_window
         metadata['position_writes_sha256'] = digest(output / 'position-writes.csv')
+    if args.rng_window:
+        metadata['rng_window'] = args.rng_window
+        metadata['rng_sha256'] = digest(output / 'rng.csv')
     (output / "metadata.json").write_text(json.dumps(metadata, indent=2) + "\n")
     print(json.dumps(metadata))
 
