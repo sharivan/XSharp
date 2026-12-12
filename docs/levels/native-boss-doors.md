@@ -49,3 +49,30 @@ Open until Close. OnOpen and OnClose fire on completion. The sprite uses
 the foreground atlas at both closed animation endpoints on SDL and DX9.
 Intermediate frames still use the shared animation sheet. Per-game
 animation art and exact crossing timing require separate verification.
+
+## Camera during a standard vertical crossing
+
+| Source | Write destination | Compare scroll | Requested min/max | Scroll |
+|---|---|---|---|---|
+| X1 US 1.0 | 81:E79F | 81:E7BA | 1E5E / 1E60 | 1E4D |
+| X2 US | 81:E0BD | 81:E0EC | 1E6E / 1E70 | 1E5D |
+| X3 US | 81:E199 | 81:E1C8 | 1E6E / 1E70 | 1E5D |
+
+All three read saved X at direct-page offset 1A, add eight, write the
+same result to both horizontal limits and wait for scroll equality. The
+world-space right edge includes the viewport width. Vertical limits survive.
+X2 helper 81:E306 selects an additional path on stage 08, event 07 with
+bit 80 set. X3 helper 81:E3DD always returns one. X3 bit 40 also bypasses
+part of the opening wait at 81:E167. Those special paths need separate
+controller work. The shared camera write is independent of them.
+
+In the X1 US 1.1 ending capture, the request becomes 7424. Camera X
+starts at 7168 and reaches 7424 at comparison index 725. Closing starts
+at 726. The first door's native slot at 1688 uses an 84-update closing
+sequence (cursor 169C, timer 169B). Stored velocity and integrated motion
+are distinct while the door holds the player. The original horizontal
+velocity resumes at 810. These indices refer to the ending segment alone.
+For custom maps ReapplyWhileTouching on trigger_camera_lock defaults to true.
+False applies the limits on entry only.
+
+See [reversible sprite placement](reversible-sprite-tiles.md) for planned generalization.

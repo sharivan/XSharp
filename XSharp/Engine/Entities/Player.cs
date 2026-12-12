@@ -3400,6 +3400,11 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
 
     protected override void DoPhysics()
     {
+        if (CrossingBossDoor)
+        {
+            PlaceWithoutCollision(Origin + DoorMotion);
+            return;
+        }
         if (gigaMotionPrepared)
         {
             PlaceWithoutCollision(GigaCrush.Origin);
@@ -3700,6 +3705,8 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
         chargingEffect = null;
     }
 
+    internal Vector DoorMotion { get; set; }
+
     internal void StartBossDoorCrossing()
     {
         CrossingBossDoor = true;
@@ -3710,7 +3717,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
         WallJumping = false;
         jumping = false;
         baseHSpeed = Physics.WalkingSpeed;
-        Velocity = Vector.NULL_VECTOR;
+        DoorMotion = Vector.NULL_VECTOR;
     }
 
     internal void StopBossDoorCrossing()

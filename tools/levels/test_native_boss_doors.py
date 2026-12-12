@@ -40,6 +40,26 @@ class BossDoorTests(unittest.TestCase):
                     self.assertEqual(original[key], compiled[key], level)
                     self.assertTrue(all(0 <= value < len(maps) for value in compiled[key]), level)
 
+    def test_original_camera_target_and_arrival_condition(self):
+        checked = 0
+        for name, write, compare, low, high, scroll in [
+            ("ShittyDash", 0xE79F, 0xE7BA, 0x5E, 0x60, 0x4D),
+            ("BestGame", 0xE0BD, 0xE0EC, 0x6E, 0x70, 0x5D),
+            ("ZeroIsJegue", 0xE199, 0xE1C8, 0x6E, 0x70, 0x5D),
+        ]:
+            path = ROOT / "XSharp/Assets/ROMs" / (name + ".mmx")
+            if not path.exists():
+                continue
+            data = path.read_bytes()
+            bank = data[len(data) % 32768:]
+            self.assertEqual(bank[write:write+12], bytes.fromhex("a5 1a 18 69 08 00") +
+                             bytes([0x8D, high, 0x1E, 0x8D, low, 0x1E]))
+            self.assertEqual(bank[compare:compare+9],
+                             bytes([0xAD, scroll, 0x1E, 0xCD, high, 0x1E, 0xE2, 0x20, 0xD0]))
+            checked += 1
+        if not checked:
+            self.skipTest("Original ROMs unavailable")
+
     def test_all_standard_doors(self):
         receipt = json.loads((ROOT / "docs/levels/native-boss-doors-source.json").read_text())
         checked = 0

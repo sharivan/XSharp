@@ -20,6 +20,9 @@ public class CameraLockTrigger : BaseTrigger
     /// <summary>Absolute bottom world boundary, including the viewport height in native imports.</summary>
     [Property] public FixedSingle? MaximumY { get; set; }
 
+    /// <summary>Reapply bounds while the player remains inside. Disable for entry only.</summary>
+    [Property] public bool ReapplyWhileTouching { get; set; } = true;
+
     private void ApplyLimits()
     {
         var edges = (MinimumX.HasValue ? CameraConstraintEdges.Left : 0) |
@@ -52,7 +55,7 @@ public class CameraLockTrigger : BaseTrigger
     {
         base.OnTrigger(obj);
 
-        if (obj is Player)
+        if (ReapplyWhileTouching && obj is Player)
             ApplyLimits();
     }
 

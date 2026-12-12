@@ -49,22 +49,47 @@ internal class BossDoorSprite : Sprite, IFSMEntity<BossDoorState>
         sequence = spriteSheet.AddFrameSquence("Closing");
         sequence.OriginOffset = -bossDoorHitbox.Mins;
         sequence.Hitbox = bossDoorHitbox;
-        sequence.AddFrame(0, 0, 288, 0, 32, 48, 4);
-        sequence.AddFrame(0, 0, 256, 0, 32, 48, 4);
-        sequence.AddFrame(0, 0, 96, 0, 32, 48, 2);
-        sequence.AddFrame(0, 0, 128, 0, 32, 48, 4);
-        sequence.AddFrame(0, 0, 96, 0, 32, 48, 2);
-        sequence.AddFrame(0, 0, 224, 0, 32, 48, 2);
-        sequence.AddFrame(0, 0, 192, 0, 32, 48, 4);
-        sequence.AddFrame(0, 0, 160, 0, 32, 48, 2);
-        sequence.AddFrame(0, 0, 64, 0, 32, 48, 4);
-        sequence.AddFrame(0, 0, 224, 0, 32, 48, 4);
-        sequence.AddFrame(0, 0, 192, 0, 32, 48, 4);
-        sequence.AddFrame(0, 0, 160, 0, 32, 48, 4);
-        sequence.AddFrame(0, 0, 64, 0, 32, 48, 2);
-        sequence.AddFrame(0, 0, 128, 0, 32, 48, 4);
-        sequence.AddFrame(0, 0, 96, 0, 32, 48, 2);
-        sequence.AddFrame(0, 0, 64, 0, 32, 48, 4);
+        // X1 door slot $1688, cursor $169C, closing frames $B055..$B085.
+        if (Engine.CurrentGame == XSharp.Engine.Content.OriginalGame.X1)
+        {
+            // State entry consumes the first animation tick on the crossing update.
+            sequence.AddRepeated(spriteSheet.GetFrameSequence("PlayerCrossing")[0], 1 + 16);
+            sequence.AddFrame(0, 0, 288, 0, 32, 48, 4);
+            sequence.AddFrame(0, 0, 256, 0, 32, 48, 4);
+            sequence.AddFrame(0, 0, 192, 0, 32, 48, 2);
+            sequence.AddFrame(0, 0, 224, 0, 32, 48, 4);
+            sequence.AddFrame(0, 0, 192, 0, 32, 48, 2);
+            sequence.AddFrame(0, 0, 64, 0, 32, 48, 16);
+            sequence.AddFrame(0, 0, 96, 0, 32, 48, 4);
+            sequence.AddFrame(0, 0, 128, 0, 32, 48, 4);
+            sequence.AddFrame(0, 0, 160, 0, 32, 48, 4);
+            sequence.AddFrame(0, 0, 64, 0, 32, 48, 4);
+            sequence.AddFrame(0, 0, 96, 0, 32, 48, 4);
+            sequence.AddFrame(0, 0, 128, 0, 32, 48, 4);
+            sequence.AddFrame(0, 0, 160, 0, 32, 48, 4);
+            sequence.AddFrame(0, 0, 192, 0, 32, 48, 2);
+            sequence.AddFrame(0, 0, 224, 0, 32, 48, 4);
+            sequence.AddFrame(0, 0, 192, 0, 32, 48, 2);
+        }
+        else
+        {
+            sequence.AddFrame(0, 0, 288, 0, 32, 48, 4);
+            sequence.AddFrame(0, 0, 256, 0, 32, 48, 4);
+            sequence.AddFrame(0, 0, 96, 0, 32, 48, 2);
+            sequence.AddFrame(0, 0, 128, 0, 32, 48, 4);
+            sequence.AddFrame(0, 0, 96, 0, 32, 48, 2);
+            sequence.AddFrame(0, 0, 224, 0, 32, 48, 2);
+            sequence.AddFrame(0, 0, 192, 0, 32, 48, 4);
+            sequence.AddFrame(0, 0, 160, 0, 32, 48, 2);
+            sequence.AddFrame(0, 0, 64, 0, 32, 48, 4);
+            sequence.AddFrame(0, 0, 224, 0, 32, 48, 4);
+            sequence.AddFrame(0, 0, 192, 0, 32, 48, 4);
+            sequence.AddFrame(0, 0, 160, 0, 32, 48, 4);
+            sequence.AddFrame(0, 0, 64, 0, 32, 48, 2);
+            sequence.AddFrame(0, 0, 128, 0, 32, 48, 4);
+            sequence.AddFrame(0, 0, 96, 0, 32, 48, 2);
+            sequence.AddFrame(0, 0, 64, 0, 32, 48, 4);
+        }
 
         spriteSheet.ReleaseCurrentTexture();
     }

@@ -31,16 +31,16 @@ def verify(reference, engine):
         require(row['original_health'] == row['xsharp_health'], f'Ending frame {i}: HP differs')
         require(row['original_camera_y'] == row['xsharp_camera_y'], f'Ending frame {i}: camera Y differs')
         require(int(row['dy']) == int(row['y_residue']) == 0, f'Ending frame {i}: Y differs')
-        if i <= 726:
-            require(int(row['dx']) == int(row['x_residue']) == 0, f'Ending frame {i}: X differs')
-        if i <= 606:
-            require(row['original_camera_x'] == row['xsharp_camera_x'], f'Ending frame {i}: camera X differs')
-        if i > 555:
-            continue
+        require(int(row['dx']) == int(row['x_residue']) == 0, f'Ending frame {i}: X differs')
+        require(row['original_camera_x'] == row['xsharp_camera_x'], f'Ending frame {i}: camera X differs')
         for field in ('dvx', 'dvy', 'vx_residue', 'vy_residue'):
             require(int(row[field]) == 0, f'Ending frame {i}: {field} differs')
         if i <= 607:
             require(row['original_rng'] == row['xsharp_rng'], f'Ending frame {i}: RNG differs')
+    for index, state, scroll in [(556, 24, 7168), (608, 28, 7168), (726, 30, 7424), (810, 0, 7424)]:
+        require(int(rows[index]['original_state']) == state and int(rows[index]['xsharp_camera_x']) == scroll,
+                f'Ending frame {index}: door transition changed')
+    require(rows[810]['xsharp_state'] == 'STAND', 'Door did not release the player to idle')
     # Compare every allocated Snowball's origin, including retained subpixels.
     for i in range(556):
         frame = 2945 + i

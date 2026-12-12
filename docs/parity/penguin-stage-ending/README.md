@@ -57,13 +57,15 @@ It activates on 366. The audit splits the lifetimes at this replacement.
 Before the door, all 32 mapped spawns agree. The projectile allocated
 at 302 activates one tick early. This does not validate every effect.
 
-Motion matches through 555. At 556 the native door retains VX 885 and
-VY -1024 while XSharp clears both. X remains position-aligned through
-726. XSharp takes two extra 116-subpixel steps and the camera returns to
-the previous room. The original stops walking at 726 and keeps the new
-camera lock. These door differences are outside the passing prefix.
+Position, stored velocity, both camera coordinates and HP match all 838
+ending inputs with the recorded cadence. The 3,783-input chain matches
+position and velocity throughout. Camera coordinates agree on 3,774
+inputs. The nine remaining differences occur earlier in the ride.
+RNG diverges at ending index 608. Native player states 24, 28 and 30
+are still represented by the separate door controller while the XSharp
+player trace reports FALL. Animation parity remains unverified.
 
-## Door code inspected for the next comparison
+## Door transition
 
 Rev 1 $81:E728 saves the incoming player VX ($0BC2) in the door's $1C.
 $81:E7A3 sets VX to $0074 and the camera goal $1E60/$1E5E to the door's
@@ -71,6 +73,5 @@ $1A + 8. $81:E7BE advances the player through the common motion helper.
 $81:E7C9 compares camera $1E4D with $1E60. Equality requests closing, calls
 $84:9FE1 (player state $1E), and updates door X to $1A + 16. Completion
 of the closing animation calls $84:A003 (idle), restores the saved VX and
-unlocks input. This supports checking camera completion instead of the
-host's fixed 120-update crossing. The original capture keeps the incoming
+unlocks input. The host now checks arrival at the scroll destination. The original capture keeps the incoming
 VY throughout this sequence, including the first idle update at 810.

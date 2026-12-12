@@ -5,6 +5,7 @@ using XSharp.Engine.Entities.Effects;
 using XSharp.Engine.Entities.Triggers;
 using XSharp.Engine.Graphics;
 using XSharp.Engine.World;
+using XSharp.Math.Fixed;
 using XSharp.Math.Fixed.Geometry;
 using static XSharp.Engine.Consts;
 using static XSharp.Engine.Functions;
@@ -256,6 +257,7 @@ public class BossDoor : BaseTrigger, IFSMEntity<BossDoorState>
             crossing = true;
             Engine.Camera.NoConstraints = true;
             Engine.Camera.FocusOn = null;
+            entryVelocity = player.Velocity;
             player.StartBossDoorCrossing();
             Engine.KillAllAliveEnemiesAndWeapons();
 
@@ -303,24 +305,29 @@ public class BossDoor : BaseTrigger, IFSMEntity<BossDoorState>
             PlayDoorSound(false);
     }
 
-    private Vector GetCameraMoveOffset()
+    private FixedSingle destination;
+    private FixedSingle previousFocus;
+    private FixedSingle sampledFocus;
+    private Vector entryVelocity;
+    private bool IsVerticalDoor => Orientation == BossDoorOrientation.VERTICAL;
+
+    internal void LockDestination(Camera camera)
     {
-        switch (Orientation)
-        {
-            case BossDoorOrientation.VERTICAL:
-                if (CrossDirection == BossDoorDirection.FORWARD)
-                    return (SCREEN_WIDTH, 0);
-
-                return (-SCREEN_WIDTH, 0);
-
-            case BossDoorOrientation.HORIZONTAL:
-                if (CrossDirection == BossDoorDirection.FORWARD)
-                    return (0, SCREEN_HEIGHT);
-
-                return (0, -SCREEN_HEIGHT);
-        }
-
-        return Vector.NULL_VECTOR;
+        var extent = IsVerticalDoor ? camera.Width : camera.Height;
+        var world = Engine.World.ForegroundLayout;
+        var limit = (IsVerticalDoor ? world.Width : world.Height) - extent;
+        var edge = (IsVerticalDoor ? Origin.X : Origin.Y) + 8;
+        destination = FixedSingle.Max(0, FixedSingle.Min(limit,
+            CrossDirection == BossDoorDirection.FORWARD ? edge : edge - extent));
+        var bounds = Engine.CameraConstraintsBox;
+        // Both native horizontal registers store the left scroll coordinate.
+        // Engine bounds include the viewport on their far edge.
+        var request = IsVerticalDoor
+            ? new CameraConstraintRequest(destination, destination + extent, bounds.Top, bounds.Bottom,
+                CameraConstraintEdges.Left | CameraConstraintEdges.Right)
+            : new CameraConstraintRequest(bounds.Left, bounds.Right, destination, destination + extent,
+                CameraConstraintEdges.Top | CameraConstraintEdges.Bottom);
+        Engine.SetCameraConstraints(Origin, Array.Empty<Vector>(), request);
     }
 
     internal void OnStartPlayerCrossing()
@@ -328,19 +335,12 @@ public class BossDoor : BaseTrigger, IFSMEntity<BossDoorState>
         Opened?.Invoke(this);
         if (!crossing)
             return;
+
+        var camera = Engine.Camera;
         Engine.Player.Animating = true;
-
-        Cell sceneCell = GetSceneCellFromPos(Engine.Player.Origin);
-        Box sceneBox = GetSceneBoundingBox(sceneCell);
-        Vector offset = GetCameraMoveOffset();
-        Engine.Camera.MoveToLeftTop(sceneBox.LeftTop + offset, Orientation == BossDoorOrientation.VERTICAL ? (CAMERA_BOOS_DOOR_CROSSING_SMOOTH_SPEED, 0) : (0, CAMERA_BOOS_DOOR_CROSSING_SMOOTH_SPEED));
-
-        if (StartBossBattle)
-        {
-            Engine.CameraConstraintsOrigin = Engine.CurrentCheckpoint.Origin + offset;
-            Engine.CameraConstraintsBox = Engine.CurrentCheckpoint.Hitbox + offset;
-        }
-
+        camera.StopMoving();
+        LockDestination(camera);
+        previousFocus = sampledFocus = (IsVerticalDoor ? Engine.Player.Origin.X : Engine.Player.Origin.Y).Floor();
         PlayerCrossingEvent?.Invoke(this);
     }
 
@@ -348,25 +348,32 @@ public class BossDoor : BaseTrigger, IFSMEntity<BossDoorState>
     {
         if (!crossing)
             return;
-        if (frameCounter == 120)
+        var camera = Engine.Camera;
+        var scroll = IsVerticalDoor ? camera.Left : camera.Top;
+        if (scroll == destination)
         {
-            Engine.Player.StopBossDoorCrossing();
-            Engine.UnfreezeSprites();
-            Engine.Camera.NoConstraints = false;
-            Engine.Camera.FocusOn = Engine.Player;
+            Engine.Player.DoorMotion = Vector.NULL_VECTOR;
             State = BossDoorState.CLOSING;
+            return;
         }
-        else if (frameCounter < 120)
+
+        var direction = CrossDirection == BossDoorDirection.FORWARD ? 1 : -1;
+        var speed = CROSSING_BOOS_DOOR_SPEED * direction;
+        Engine.Player.DoorMotion = IsVerticalDoor ? (speed, 0) : (0, speed);
+        Engine.Player.Velocity = IsVerticalDoor ? (speed, entryVelocity.Y) : (entryVelocity.X, speed);
+        var focus = sampledFocus;
+        sampledFocus = (IsVerticalDoor ? Engine.Player.Origin.X : Engine.Player.Origin.Y).Floor();
+        if (frameCounter > 0)
         {
-            Engine.Player.Velocity =
-                Orientation == BossDoorOrientation.VERTICAL
-                ? CrossDirection == BossDoorDirection.FORWARD
-                    ? (CROSSING_BOOS_DOOR_SPEED, 0)
-                    : (-CROSSING_BOOS_DOOR_SPEED, 0)
-                : CrossDirection == BossDoorDirection.FORWARD
-                    ? (0, CROSSING_BOOS_DOOR_SPEED)
-                    : (0, -CROSSING_BOOS_DOOR_SPEED);
+            // The leading edge also follows whole pixels of forward motion until
+            // the player reaches the center. The trailing edge advances by two.
+            var center = IsVerticalDoor ? camera.Center.X : camera.Center.Y;
+            var advance = (focus - center) * direction > 0
+                ? FixedSingle.Max(0, (focus - previousFocus) * direction) : 0;
+            var step = FixedSingle.Min((destination - scroll).Abs, 2 + advance) * (destination - scroll).Signal;
+            camera.SetOrigin(camera.Origin + (IsVerticalDoor ? new Vector(step, 0) : new Vector(0, step)), false);
         }
+        previousFocus = focus;
     }
 
     internal void OnStartClosing()
@@ -391,6 +398,11 @@ public class BossDoor : BaseTrigger, IFSMEntity<BossDoorState>
         if (!crossing)
             return;
         crossing = false;
+        Engine.Player.StopBossDoorCrossing();
+        Engine.Player.Velocity = entryVelocity;
+        Engine.UnfreezeSprites();
+        Engine.Camera.NoConstraints = false;
+        Engine.Camera.FocusOn = Engine.Player;
         if (StartBossBattle)
         {
             Engine.StartBossBattle();

@@ -100,6 +100,43 @@ public sealed class CameraConstraintObserverTests : IDisposable
         Assert.Equal(bounds, Assert.Single(observer.Requests));
     }
 
+    [Fact]
+    public void EntryOnlyLockDoesNotOverwriteAnOverlappingRequestUntilReentry()
+    {
+        var observer = Add();
+        GetActions()[typeof(LockProbe).AssemblyQualifiedName!] = new PrecacheAction(typeof(LockProbe)) { Called = true };
+        LockProbe trigger = engine.Entities.Create<LockProbe>();
+        Assert.True(trigger.ReapplyWhileTouching);
+        trigger.ReapplyWhileTouching = false;
+        trigger.MinimumX = 100;
+        Player player = engine.Entities.Create<Player>();
+        engine.CameraConstraintsBox = new Box(0, 0, 1024, 1024);
+        trigger.Enter(player);
+        engine.CameraConstraintsBox = new Box(200, 0, 824, 1024);
+        trigger.Pulse(player);
+        Assert.Equal((FixedSingle)200, engine.CameraConstraintsBox.Left);
+        Assert.Single(observer.Requests);
+        trigger.Enter(player);
+        Assert.Equal((FixedSingle)100, engine.CameraConstraintsBox.Left);
+    }
+
+    [Theory]
+    [InlineData(7416, 256, 7424)]
+    [InlineData(7672, 256, 7680)]
+    [InlineData(4088, 320, 4096)]
+    public void DoorRequestsOneViewportOnTheCrossingAxisOnly(int x, int width, int expected)
+    {
+        EdgeObserver observer = engine.Entities.Create<EdgeObserver>();
+        active.Add(observer);
+        typeof(BaseEngine).GetProperty("World")!.SetValue(engine, new World(4, 32));
+        Camera camera = engine.Entities.Create<Camera>(new { Width = (FixedSingle)width, Height = (FixedSingle)224 });
+        engine.CameraConstraintsBox = new Box(0, 256, 8192, 512);
+        var door = new XSharp.Engine.Entities.Objects.BossDoor { Origin = (x, 391) };
+        door.LockDestination(camera);
+        Assert.Equal(new Box(expected, 256, width, 512), engine.CameraConstraintsBox);
+        Assert.Equal(CameraConstraintEdges.Left | CameraConstraintEdges.Right, Assert.Single(observer.Edges));
+    }
+
     private Dictionary<string, PrecacheAction> GetActions() =>
         (Dictionary<string, PrecacheAction>)typeof(BaseEngine).GetField("precacheActions", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(engine)!;
 
