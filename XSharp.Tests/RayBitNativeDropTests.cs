@@ -100,11 +100,14 @@ public partial class CommonEnemyIntegrationTests
         spawner.OnCameraUpdated();
         Assert.True(first.Spawning);
         Assert.False(next.Spawning);
+        Assert.Equal(useSlots ? 0x0E68 : 0, first.CameraEventSlotAddress);
         first.Origin = (311.5, 80.75);
         first.Kill();
+        Assert.Equal(0, first.CameraEventSlotAddress);
         engine.Camera.SetOrigin(256, 128, false);
         spawner.OnCameraUpdated();
         Assert.True(next.Spawning);
+        Assert.Equal(useSlots ? 0x0E68 : 0, next.CameraEventSlotAddress);
         FinishSpawn(next);
         Assert.Equal(new XSharp.Math.Fixed.Geometry.Vector(useSlots ? 411.5 : 411, useSlots ? 110.75 : 110), next.Origin);
     }

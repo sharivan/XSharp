@@ -41,6 +41,8 @@ public sealed class SnesObjectPoolController : Entity
     private void ReleaseSlot(Entity actor)
     {
         actor.DeathEvent -= ReleaseSlot;
+        if (actor.CameraEventSlotAddress >= StartAddress && actor.CameraEventSlotAddress < StartAddress + SlotSize * Capacity)
+            actor.CameraEventSlotAddress = 0;
         Pool.Release(actor.Index, actor.Origin);
     }
 

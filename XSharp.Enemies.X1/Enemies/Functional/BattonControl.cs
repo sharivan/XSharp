@@ -52,10 +52,21 @@ public abstract class BattonControl : OriginalAnimatedEnemy
     private void ResetFlapClock()
     {
         flapTimer = 1;
-        // Original uses (direct-page slot >> 5) + global frame. Engine slots are not SNES slots.
-        flapPeriod = (byte) (20 + ((Index * 2 + Engine.FrameCounter) & 3));
+        // $87:A3AE uses the direct-page slot, independent of the host entity index.
+        int phaseOffset = CameraEventSlotAddress == 0 ? Index * 2 : CameraEventSlotAddress >> 5;
+        flapPeriod = (byte) (20 + ((phaseOffset + Engine.FrameCounter) & 3));
     }
     protected override void ThinkOriginalControl()
+    {
+        // $87:A0FA calls $82:806E after updating movement.
+        AdvanceFlight();
+        if (CameraEventSlotAddress != 0 && KillOnOffscreen && !MarkedToRemove && !IsInLiveArea(VectorKind.ORIGIN))
+            RetireForProximity();
+    }
+
+    protected override bool AutomaticallyRetireOffscreen => CameraEventSlotAddress == 0;
+
+    private void AdvanceFlight()
     {
         switch (mode)
         {
@@ -90,7 +101,10 @@ public abstract class BattonControl : OriginalAnimatedEnemy
                 return;
             case 4:
                 PlayWingbeat();
-                if ((Origin.X - home.X).Abs >= 296 || LimitVerticalPursuit && (Origin.Y - home.Y).Abs >= 192)
+                // $87:A3EC subtracts the integer coordinate words. At Y
+                // 1095.71875 the distance from home Y 1287 is already 192.
+                if (System.Math.Abs(Origin.X.Floor() - home.X.Floor()) >= 296 ||
+                    LimitVerticalPursuit && System.Math.Abs(Origin.Y.Floor() - home.Y.Floor()) >= 192)
                 {
                     BeginReturn(true);
                     return;

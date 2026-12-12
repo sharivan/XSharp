@@ -47,6 +47,7 @@ public sealed class CameraEventSpawner : Entity, ICameraUpdateObserver
                 var enemies = SnesObjectPoolController.GetOrCreate(Engine, 0x0E68, 64, 15);
                 if (!enemies.TryReserveUntilDeath(entity, out var slot))
                     continue;
+                entity.CameraEventSlotAddress = slot.Address;
                 entity.Origin = slot.ApplyFractions(position);
             }
             entity.Spawn();

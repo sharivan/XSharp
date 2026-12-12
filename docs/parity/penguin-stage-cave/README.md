@@ -111,6 +111,18 @@ control. Motion parity alone does not establish animation parity.
 The unassisted replay also matches the capsule allocation and activation
 frames. With the two held updates, all 2838 input frames match for position,
 velocity, camera, HP and RNG. All 70 allocations and activations match.
-Two of 71 removals remain early (Batton Bone at 810 and 1578 instead
-of 812 and 1582). The assisted audit is separate from the archived
-unassisted CSV and checks the full motion sequence and event totals.
+All 71 removals also match. The assisted audit is separate from the
+archived unassisted CSV. Without the holds, 63 allocations, 63 activations
+and 65 removals match on the same frame over the full recording.
+
+### Batton Bone pursuit and retirement
+
+X1 Rev 1 $87:A3AE uses the direct-page slot address in the flap period
+20 + (((slot >> 5) + $0B9C) & 3). Slot $0E68 initializes at 412 and
+849 with counter low bytes 41 and 220 decimal, giving 20 and 23 frames.
+At 1455, home Y 1287.703125 minus Y 1095.71875 is less than 192,
+but $87:A3EC subtracts the integer words, reaching the 192 threshold.
+Return starts at 1456 and the first 2.5-pixel rise follows at 1457.
+$87:A0FA calls $82:806E after movement. The assisted audit compares
+both positions at 1/256 pixel through frames 411–811 and 848–1581,
+with removals at 812 and 1582.

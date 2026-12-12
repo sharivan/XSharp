@@ -87,10 +87,24 @@ def verify_spiky(reference, engine):
         require((int(row['original_state']), int(row['original_substate']), row['xsharp_state'])
                 == (native, 2, state), f'Assisted frame {i}: player state')
     events = audit_lifetimes(scene, engine/'actors', rows, frame_origin=991)['events']
-    for field, count, matched in [('spawn', 70, 70), ('active', 70, 70), ('despawn', 71, 69)]:
+    for field, count in [('spawn', 70), ('active', 70), ('despawn', 71)]:
         event = events[field]
-        require(event['original'] == count and event['sameFrame'] >= matched and event['xsharp'] == count,
+        require(event['original'] == event['sameFrame'] == event['xsharp'] == count,
                 f'Assisted cave {field} regressed')
+
+    for start, removed in [(411, 812), (848, 1582)]:
+        index = None
+        for i in range(start, removed):
+            frame = 991 + i
+            actors = json.loads((engine/'actors'/f'{frame}.json').read_bytes())['actors']
+            address = frame * 8192 + 0xE68
+            require(scene[address] and scene[address+10] == 0x2D, f'Assisted frame {i}: native bat')
+            if index is None:
+                index, = [a['Index'] for a in actors if a['type'] == 'BattonBone' and a['Spawning']]
+            bat = next(a for a in actors if a['Index'] == index)
+            for axis, offset in [('x', 4), ('y', 7)]:
+                expected = int.from_bytes(scene[address+offset:address+offset+3], 'little')
+                require(bat[axis] * 256 == expected, f'Assisted frame {i}: bat {axis}')
 
     for i in range(695, 736):
         frame = 991 + i

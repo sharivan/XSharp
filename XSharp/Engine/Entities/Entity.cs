@@ -295,6 +295,7 @@ public abstract partial class Entity : IIndexedNamedFactoryItem
         }
     }
     internal Vector ProximitySpawnOrigin => initParams.TryGetValue("Origin", out var value) ? (Vector) value : Origin;
+    protected internal ushort CameraEventSlotAddress { get; internal set; }
     // Explicit native placements include controllers such as Axe Max, which
     // owns an enemy slot even though its root is a Sprite. Generic logical
     // placements must not exhaust the optional X1 enemy pool.

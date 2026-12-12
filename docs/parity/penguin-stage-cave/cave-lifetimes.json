@@ -259,7 +259,7 @@
           "BattonBone",
           2046,
           1327,
-          808
+          811
         ],
         [
           "Spiky",
@@ -285,7 +285,7 @@
           "BattonBone",
           2658,
           1287,
-          1571
+          1573
         ],
         [
           "SmallHealthRecover",
@@ -3856,9 +3856,9 @@
       "y": 1327,
       "spawn": 411,
       "active": 412,
-      "despawn": 808,
+      "despawn": 811,
       "firstInside": 432,
-      "lastInside": 705
+      "lastInside": 708
     },
     {
       "slot": 33,
@@ -3977,9 +3977,9 @@
       "y": 1287,
       "spawn": 846,
       "active": 847,
-      "despawn": 1571,
+      "despawn": 1573,
       "firstInside": 848,
-      "lastInside": 1541
+      "lastInside": 1543
     },
     {
       "slot": 49,
@@ -4117,7 +4117,7 @@
       "slot": 152,
       "kind": "X1SmallExplosionEffect",
       "x": 2592,
-      "y": 1244,
+      "y": 1231,
       "spawn": 1083,
       "active": 1083,
       "despawn": 1105,
