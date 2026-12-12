@@ -28,6 +28,7 @@ public sealed class X1CapsulePlayerScene : Entity, IPlayerControlSource, IPlayer
     }
     // Append values: existing scene phases are retained in save states/movies.
     public enum ScenePhase { Waiting, AcquisitionWait, Celebration, Walkout, Released, IdleInitialization }
+    public override bool InitializeInCurrentUpdate => pendingCaptureX.HasValue;
     private EntityReference<Player> owner;
     private EntityReference<ArmorCapsule> capsuleOwner;
     private EntityReference<X1CapsuleCrystalEffect> crystal;
@@ -42,6 +43,7 @@ public sealed class X1CapsulePlayerScene : Entity, IPlayerControlSource, IPlayer
     private bool owned, savedInputLocked, savedInvincible;
     private Keys forcedHeld, forcedPressed;
     private FixedSingle? pendingCaptureX;
+    private ushort? pendingPaletteResource;
     public Player PlayerOwner { get => owner; set => owner = Engine.Entities.GetReferenceTo(value); }
     public ArmorCapsule CapsuleOwner { get => capsuleOwner; set => capsuleOwner = Engine.Entities.GetReferenceTo(value); }
     public ScenePhase Phase { get; private set; } = ScenePhase.Released;
@@ -49,7 +51,13 @@ public sealed class X1CapsulePlayerScene : Entity, IPlayerControlSource, IPlayer
     public X1CapsulePlayerAnimation.State? CelebrationState => celebration?.Snapshot;
     public X1CapsulePaletteControl.State? PaletteState => palette?.Snapshot;
     public X1ArmorCapsuleAcquisitionControl.State? AcquisitionState => acquisition?.Snapshot;
-    public void ApplyPaletteResource(ushort resource) => palette?.Apply(resource);
+    public void ApplyPaletteResource(ushort resource)
+    {
+        if (palette != null)
+            palette.Apply(resource);
+        else if (pendingCaptureX.HasValue)
+            pendingPaletteResource = resource;
+    }
     public void RestorePlayerPalette() => palette?.RestorePlayerPalette();
     public string GetPlayerPaletteName(Player player) => owned && ReferenceEquals(player, owner?.Target) &&
         palette?.PlayerResource is { } resource ? X1CapsulePalettes.PlayerKey(resource) : null;
@@ -66,6 +74,11 @@ public sealed class X1CapsulePlayerScene : Entity, IPlayerControlSource, IPlayer
         wait = new(); celebration = null; palette = new(); acquisition = null; overlay = null;
         Phase = ScenePhase.Waiting;
         if (pendingCaptureX is { } center) { CaptureAt(center); pendingCaptureX = null; }
+        if (pendingPaletteResource is { } resource)
+        {
+            palette.Apply(resource);
+            pendingPaletteResource = null;
+        }
     }
     internal void RequestCaptureAt(FixedSingle centerX)
     { if (owned) CaptureAt(centerX); else pendingCaptureX = centerX; }

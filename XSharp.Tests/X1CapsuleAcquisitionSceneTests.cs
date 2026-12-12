@@ -11,6 +11,31 @@ namespace XSharp.Tests;
 public sealed partial class LadderGapPhysicsTests
 {
     [Fact]
+    public void PendingCapsuleCaptureUsesTheCurrentFractionAndAppliesItsPaletteOnInitialization()
+    {
+        var player = CapturePlayer();
+        var actions = (Dictionary<string, PrecacheAction>)typeof(BaseEngine)
+            .GetField("precacheActions", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(engine)!;
+        actions[typeof(X1CapsulePlayerScene).AssemblyQualifiedName!] = new(typeof(X1CapsulePlayerScene)) { Called = true };
+        var scene = engine.Entities.Create<X1CapsulePlayerScene>(new { PlayerOwner = player }).Target;
+        scene.Spawn();
+        player.Origin = (128.75, 64.5);
+        scene.RequestCaptureAt(140);
+        scene.ApplyPaletteResource(0x100);
+
+        Assert.True(scene.InitializeInCurrentUpdate);
+        Assert.Equal(new Vector(128.75, 64.5), player.Origin);
+        player.Origin = (130.25, 64.5);
+        scene.NotifySpawn();
+        scene.PostSpawn();
+
+        Assert.False(scene.InitializeInCurrentUpdate);
+        Assert.Equal(new Vector(140.25, 64.5), player.Origin);
+        Assert.Equal(X1CapsulePlayerScene.ScenePhase.AcquisitionWait, scene.Phase);
+        Assert.Equal((ushort)0x100, scene.PaletteState?.PlayerResource);
+    }
+
+    [Fact]
     public void X1CapsuleCelebrationHandsOffToIdleWithoutItsRetainedWalkingVelocity()
     {
         var player = SolidPlayer("x1");

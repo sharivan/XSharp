@@ -37,7 +37,7 @@ def audit_capsule(reference, engine):
     require(len(active) == 1 and active[0]['Alive'] and active[0]['state']['Phase'] == 1,
             'Frame 168: expected the first hologram controller update')
 
-    for frame in range(1, 946):
+    for frame in range(1, 1490):
         row = rows[frame]
         require(int(row['frame']) == frame, f'Missing frame {frame}')
         for field in ('dx', 'dy', 'dvx', 'dvy', 'x_residue', 'y_residue', 'vx_residue', 'vy_residue'):
@@ -48,6 +48,13 @@ def audit_capsule(reference, engine):
             for field in ('camera_x', 'camera_y'):
                 require(row['original_' + field] == row['xsharp_' + field], f'Frame {frame}: {field} differs')
     require(rows[936]['xsharp_state'] == 'FALL', 'Frame 936: the player landed before the controller contact')
+    require([ram(f, 0xE6B) for f in (946, 947)] == [0, 2]
+            and [ram(f, 0xBAC) for f in (946, 947)] == [136, 0],
+            'Unexpected reference capture timing or horizontal fraction')
+    require(rows[946]['xsharp_state'] == 'WALK', 'Frame 946: capture began before the next capsule update')
+    require(snapshot(946)['capsuleScenes'][0]['player'] == 4
+            and snapshot(947)['capsuleScenes'][0]['player'] == 1,
+            'Frame 946–947: expected released scene followed by acquisition wait')
 
     # This recording leaves the slope before the ground-dash counter expires.
     # These checks describe the reference tail independently of replay alignment.

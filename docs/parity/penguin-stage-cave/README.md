@@ -162,11 +162,18 @@ velocity. The generic surface sweep now skips geometry owned and resolved
 by the player's active contact controller. The two halves of the floor
 probe inherit the same exclusions. The capsule's base no longer clamps
 X prematurely. Both runs retain 384/256 downward speed and Y 639 + 118/256
-on that frame. Motion agrees through 945. Both bodies enter acquisition
-at 946. The host centers X in that same frame and retains 136/256 of
-horizontal fraction. The reference centers X at 947 and clears that byte.
-Camera position first differs at 943. Over 1,609 frames, 945 positions,
-1,590 velocities, 1,487 camera positions, and all RNG values agree.
+on that frame. The inner hitbox schedules acquisition at 946. Its first
+update is at 947, after the final free walking step. That step adds
+376/256 to the previous fraction of 136/256, leaving a zero fractional
+byte. The store at $87:CCD4 replaces only the integer X word. The host
+now centers X during the first acquisition update and retains the
+fraction supplied by that last step.
+
+Motion agrees through 1489. On 1489 the host shows LAND while the
+reference is still in pre-walk. At 1490 the host advances 376/256 while
+the reference advances 256/256. Camera position first differs at 943.
+Over 1,609 frames, 1,489 positions, 1,591 velocities, 1,490 camera
+positions, and all RNG values agree.
 
 Among the actor types covered by the lifetime audit, four allocations,
 four activations, and one removal match on the same frame. The capsule
@@ -197,7 +204,7 @@ movement now follows the floor and preserves the fractional Y coordinate.
 The synthetic regression covers both directions. In the uninterrupted
 replay XSharp remains in DASH through 1577, enters POST_DASH at 1578, and
 stands at 1586. Y and both velocities match from 1567 through 1587.
-X still leads the reference by 872/256 pixels across that range due to
+X still leads the reference by 736/256 pixels across that range due to
 earlier motion. The audit checks the transitions and constant X offset.
 A separate run starting at 1538 could not reproduce the dash from movie
 inputs alone because the capsule's demonstration supplies those inputs.

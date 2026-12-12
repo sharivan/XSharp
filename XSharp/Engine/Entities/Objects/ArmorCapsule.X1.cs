@@ -100,14 +100,18 @@ public sealed partial class ArmorCapsule : ICameraUpdateObserver
         }
         if (update.Requests.HasFlag(X1ArmorCapsuleWorldControl.Request.CreateHologram)) x1CreateHologram();
         if (update.Requests.HasFlag(X1ArmorCapsuleWorldControl.Request.CapturePlayer))
-        {
-            if (!x1EnsurePlayerScene(player)) return;
             x1Captured = true;
-            player.Origin = (Origin.X.Floor() + player.Origin.X - player.Origin.X.Floor(), player.Origin.Y);
-            PlayerScene?.RequestCaptureAt(Origin.X);
-        }
         if (update.Acquisition is { } acquisition)
+        {
+            // Inner contact selects acquisition. Its first update centers the
+            // player after the last free movement has supplied the new fraction.
+            if (acquisition.Boundary == X1ArmorCapsuleAcquisitionControl.Boundary.BeginAcquisition)
+            {
+                if (!x1EnsurePlayerScene(player)) return;
+                PlayerScene?.RequestCaptureAt(Origin.X);
+            }
             PlayerScene?.ApplyAcquisitionUpdate(acquisition, reserved, Part, Origin, Direction, Layer);
+        }
         if (update.Requests.HasFlag(X1ArmorCapsuleWorldControl.Request.CompleteAcquisition))
         { x1Captured = false; x1ReleaseScene(); AcquisitionFinished?.Invoke(this, player); }
         if (update.SoundCommand is { } sound)
