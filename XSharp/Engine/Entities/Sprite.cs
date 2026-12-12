@@ -19,7 +19,7 @@ public delegate void HurtEvent(Sprite source, Sprite victim, FixedSingle damage)
 public delegate void HealthChangedEvent(Sprite source, FixedSingle health);
 public delegate void AnimationEndEvent(Sprite source, Animation animation);
 
-public abstract class Sprite : Entity, IRenderable
+public abstract partial class Sprite : Entity, IRenderable
 {
     /// <summary>Reviewed original OAM palette0..7 for optional SNES color math.
     /// Custom/unclassified sprites have no native palette assignment.</summary>
@@ -2283,7 +2283,7 @@ public abstract class Sprite : Entity, IRenderable
 
         // Accepted-contact continuations may bypass ordinary hurt timers, but
         // cannot bypass the player's explicitly enabled cheat protection.
-        if (victim.IgnoreDamage)
+        if (IsWorldGeometry || victim.IsWorldGeometry || victim.IgnoreDamage)
             return;
 
         if (!victim.Alive || victim.broke || victim.MarkedToRemove || victim.health <= 0)

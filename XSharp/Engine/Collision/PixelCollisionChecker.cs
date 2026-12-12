@@ -20,6 +20,12 @@ public class PixelCollisionChecker : CollisionChecker
 
         if (CheckWithWorld)
         {
+            foreach (var pose in World.ForegroundLayout.StaticPoses)
+                foreach (var obstacle in pose.PlacedBoxes)
+                {
+                    var flags = TestCollision(obstacle, CollisionData.SOLID, vec, ComputePlacements ? placements : null, ref slopeTriangle, IgnoreFlags);
+                    result |= flags;
+                }
             Map map = World.ForegroundLayout.GetMapFrom(vec);
             if (map != null)
             {
@@ -94,6 +100,12 @@ public class PixelCollisionChecker : CollisionChecker
 
         if (CheckWithWorld)
         {
+            foreach (var pose in World.ForegroundLayout.StaticPoses)
+                foreach (var obstacle in pose.PlacedBoxes)
+                {
+                    var flags = TestCollision(obstacle, CollisionData.SOLID, box, ComputePlacements ? placements : null, ref slopeTriangle, IgnoreFlags);
+                    result |= flags;
+                }
             for (int row = startRow; row <= endRow; row++)
             {
                 for (int col = startCol; col <= endCol; col++)

@@ -34,7 +34,7 @@ public enum BossDoorDirection
 
 public delegate void BossDoorEvent(BossDoor source);
 
-public class BossDoor : BaseTrigger, IFSMEntity<BossDoorState>
+public class BossDoor : BaseTrigger, IFSMEntity<BossDoorState>, IWorldPlacement
 {
     #region Precache
     [Precache]
@@ -104,7 +104,13 @@ public class BossDoor : BaseTrigger, IFSMEntity<BossDoorState>
     public bool AutoCross { get; set; } = true;
 
     private bool crossing;
-    private int[] coveredMaps;
+    private long placementOrder;
+    private Vector panelOrigin;
+    private int[] closedPanels;
+
+    long IWorldPlacement.PlacementOrder => placementOrder;
+    void IWorldPlacement.RebuildGeometry() => PlacePanels();
+
 
     internal Vector Panel(int i) => Orientation == BossDoorOrientation.VERTICAL
         ? Origin + (i / 3 * 16, (i % 3 - 1) * 16)
@@ -127,28 +133,34 @@ public class BossDoor : BaseTrigger, IFSMEntity<BossDoorState>
 
     private void CoverPanels(bool completedClosing)
     {
-        if (ClosingMaps == null || coveredMaps != null)
+        if (ClosingMaps == null || placementOrder != 0)
             return;
-        var closed = ResolvePanels(ClosingMaps);
+        closedPanels = ResolvePanels(ClosingMaps).Select(map => map.ID).ToArray();
+        panelOrigin = Origin;
+        // Native stages already include the closed panels in the foreground.
+        if (!completedClosing && OpeningMaps != null)
+            SetPanels(ResolvePanels(OpeningMaps));
+        PlacePanels();
+    }
+
+    private void PlacePanels()
+    {
         var layout = Engine.World.ForegroundLayout;
-        // A native stage can already contain the closed door at load time.
-        var under = !completedClosing && OpeningMaps != null ? ResolvePanels(OpeningMaps) : null;
-        coveredMaps = new int[6];
-        for (int i = 0; i < 6; i++)
-        {
-            var current = layout.GetMapFrom(Panel(i));
-            coveredMaps[i] = (under != null ? under[i] : current)?.ID ?? -1;
-        }
-        SetPanels(closed);
+        var pattern = closedPanels.Select((id, i) =>
+            (Position: panelOrigin + (Panel(i) - Origin), Map: layout.GetMapByID(id)))
+            .Where(cell => cell.Position.X >= 0 && cell.Position.Y >= 0 &&
+                cell.Position.X < layout.Width && cell.Position.Y < layout.Height).ToArray();
+        if (pattern.Length > 0)
+            placementOrder = layout.PlaceGeometry(this, pattern, placementOrder);
     }
 
     private void RevealPanels()
     {
-        if (coveredMaps != null)
+        if (placementOrder != 0)
         {
-            var layout = Engine.World.ForegroundLayout;
-            SetPanels(coveredMaps.Select(layout.GetMapByID).ToArray());
-            coveredMaps = null;
+            Engine.World.ForegroundLayout.RemoveGeometry(this);
+            placementOrder = 0;
+            closedPanels = null;
         }
         else if (OpeningMaps != null)
             SetPanels(ResolvePanels(OpeningMaps));
@@ -229,7 +241,7 @@ public class BossDoor : BaseTrigger, IFSMEntity<BossDoorState>
 
     protected override void OnDeath()
     {
-        if (coveredMaps != null)
+        if (placementOrder != 0)
             RevealPanels();
         if (Effect != null)
         {

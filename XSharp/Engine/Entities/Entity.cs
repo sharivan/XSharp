@@ -142,6 +142,7 @@ public abstract partial class Entity : IIndexedNamedFactoryItem
         get;
         set
         {
+            if (this is Sprite { IsWorldGeometry: true }) return;
             value = value.TruncFracPart();
             LastOrigin = field;
             Vector delta = value - field;
@@ -970,7 +971,7 @@ public abstract partial class Entity : IIndexedNamedFactoryItem
 
             foreach (var entity in touchingEntities)
             {
-                bool touching = CheckTouching(entity);
+                bool touching = entity is not Sprite { IsWorldGeometry: true } && CheckTouching(entity);
 
                 if (!touching || !resultSet.Contains(entity))
                 {
@@ -989,7 +990,7 @@ public abstract partial class Entity : IIndexedNamedFactoryItem
 
             foreach (Entity entity in resultSet)
             {
-                if ((CheckTouchingWithDeadEntities || entity.Alive && !entity.MarkedToRemove) && CheckTouching(entity))
+                if (entity is not Sprite { IsWorldGeometry: true } && (CheckTouchingWithDeadEntities || entity.Alive && !entity.MarkedToRemove) && CheckTouching(entity))
                 {
                     if (!Alive || MarkedToRemove)
                         return;
@@ -1054,6 +1055,7 @@ public abstract partial class Entity : IIndexedNamedFactoryItem
 
     internal void PostThink()
     {
+        if (this is Sprite { IsWorldGeometry: true }) return;
         try
         {
             OnPostThink();
@@ -1075,11 +1077,13 @@ public abstract partial class Entity : IIndexedNamedFactoryItem
         MarkedToRemove = true;
         Engine.removedEntities.Add(this);
 
+        if (this is Sprite sprite) sprite.ReleaseGeometry();
         OnDeath();
     }
 
     internal void Cleanup()
     {
+        if (this is Sprite sprite) sprite.ReleaseGeometry();
         OnCleanup();
     }
 
@@ -1149,6 +1153,8 @@ public abstract partial class Entity : IIndexedNamedFactoryItem
     {
         if (!MarkedToRemove)
             OnPostSpawn();
+        if (!MarkedToRemove && this is Sprite { StartAsWorldGeometry: true } sprite)
+            sprite.MoveToWorld();
     }
 
     protected virtual void OnPostSpawn()

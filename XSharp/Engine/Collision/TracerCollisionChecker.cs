@@ -264,6 +264,16 @@ public class TracerCollisionChecker : CollisionChecker
 
         if (CheckWithWorld)
         {
+            foreach (var pose in World.ForegroundLayout.StaticPoses)
+                foreach (var obstacle in pose.PlacedBoxes)
+                {
+                    var flags = tracing
+                        ? TestCollision(obstacle, CollisionData.SOLID, tracingLine, ComputePlacements ? placements : null, ref slopeTriangle, IgnoreFlags)
+                        : TestCollision(obstacle, CollisionData.SOLID, TestVector, ComputePlacements ? placements : null, ref slopeTriangle, IgnoreFlags);
+                    result |= flags;
+                    if (tracing && flags != CollisionFlags.NONE)
+                        CompareVectorAndUpdateWithNearestObstacle(obstacle, slopeTriangle, CollisionData.SOLID);
+                }
             if (tracing)
             {
                 Vector stepVector = GetStepVector(TracingDirection, MAP_SIZE);
@@ -351,6 +361,16 @@ public class TracerCollisionChecker : CollisionChecker
 
         if (CheckWithWorld)
         {
+            foreach (var pose in World.ForegroundLayout.StaticPoses)
+                foreach (var obstacle in pose.PlacedBoxes)
+                {
+                    var flags = tracing && TracingBoxMode.HasFlag(TracingMode.DIAGONAL)
+                        ? TestCollision(obstacle, CollisionData.SOLID, tracingParallelogram, ComputePlacements ? placements : null, ref slopeTriangle, IgnoreFlags)
+                        : TestCollision(obstacle, CollisionData.SOLID, TestBox, ComputePlacements ? placements : null, ref slopeTriangle, IgnoreFlags);
+                    result |= flags;
+                    if (tracing && flags != CollisionFlags.NONE)
+                        CompareBoxAndUpdateWithNearestObstacle(obstacle, slopeTriangle, CollisionData.SOLID);
+                }
             if (tracing && TracingBoxMode.HasFlag(TracingMode.DIAGONAL))
             {
                 Vector stepVector = GetStepVectorHorizontal(TracingDirection, MAP_SIZE);

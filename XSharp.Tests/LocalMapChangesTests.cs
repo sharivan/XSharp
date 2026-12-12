@@ -39,6 +39,155 @@ public sealed class LocalMapChangesTests : IDisposable
         layout.SetScene((256, 0), source);
     }
 
+    public sealed class BlockSprite : XSharp.Engine.Entities.Sprite
+    {
+        protected override Box GetHitbox() => new Box(0, 0, 7, 9);
+    }
+
+    private World CreateWorld()
+    {
+        var world = new World(2, 2);
+        typeof(BaseEngine).GetProperty("World")!.SetValue(engine.Object, world);
+        return world;
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void RemoveOverlappingWorldSpritesInEitherOrder(bool lowerFirst)
+    {
+        var grid = CreateWorld().ForegroundLayout;
+        var floor = grid.AddMap(CollisionData.SOLID);
+        var lower = grid.AddMap(CollisionData.NONE);
+        var upper = grid.AddMap(CollisionData.SOLID);
+        grid.SetMapLocal((240, 0), floor);
+        var a = new BlockSprite { Alive = true, Origin = (240, 0), WorldMaps = [(ushort) lower.ID, (ushort) lower.ID], WorldMapColumns = 2 };
+        var b = new BlockSprite { Alive = true, Origin = (240, 0), WorldMaps = [(ushort) upper.ID] };
+        int transitions = 0;
+        a.MovedToWorld += source => { Assert.Same(a, source); transitions++; };
+        a.RestoredFromWorld += source => { Assert.Same(a, source); transitions++; };
+        a.MakeSolid();
+        a.MoveToWorld();
+        a.MoveToWorld();
+        Assert.False(engine.Object.CanUpdateGameplayEntity(a));
+        Assert.Equal(CollisionData.NONE, a.CollisionData);
+        b.MoveToWorld();
+        grid.SetMapLocal((240, 0), null!);
+        Assert.Same(upper, grid.GetMapFrom((240, 0)));
+        Assert.Same(lower, grid.GetMapFrom((256, 0)));
+        string state = grid.CaptureMapChanges();
+        grid.RestoreMapChanges(state);
+        a.RebuildGeometry();
+        b.RebuildGeometry();
+        (lowerFirst ? a : b).RestoreFromWorld();
+        Assert.Same(lowerFirst ? upper : lower, grid.GetMapFrom((240, 0)));
+        (lowerFirst ? b : a).RestoreFromWorld();
+        a.RestoreFromWorld();
+        Assert.Null(grid.GetMapFrom((240, 0)));
+        Assert.Null(grid.GetMapFrom((256, 0)));
+        Assert.Equal(CollisionData.SOLID, a.CollisionData);
+        Assert.True(engine.Object.CanUpdateGameplayEntity(a));
+        Assert.Equal(2, transitions);
+        Assert.Equal(state, grid.CaptureMapChanges());
+    }
+
+    [Fact]
+    public void RejectPartialOutOfBoundsStampBeforeWritingAnyCell()
+    {
+        var grid = CreateWorld().ForegroundLayout;
+        ushort id = (ushort) grid.AddMap(CollisionData.NONE).ID;
+        var a = new BlockSprite { Alive = true, Origin = (496, 0), WorldMaps = [id, id], WorldMapColumns = 2 };
+        Assert.Throws<ArgumentException>(a.MoveToWorld);
+        Assert.False(a.IsWorldGeometry);
+        Assert.Null(grid.GetMapFrom((496, 0)));
+    }
+
+    [Fact]
+    public void PoseUsesExactWorldBoundsAndRemembersSpriteCollision()
+    {
+        var world = CreateWorld();
+        var a = new BlockSprite { Alive = true, Origin = (64, 64) };
+        a.MakeSolid();
+        a.MoveToWorld();
+        a.MakeNonSolid();
+        Assert.NotEqual(CollisionFlags.NONE, world.GetCollisionFlags(new Box(65, 65, 2, 2)));
+        Assert.Equal(CollisionFlags.NONE, world.GetCollisionFlags(new Box(74, 65, 2, 2)));
+        var tracer = new TracerCollisionChecker();
+        tracer.Setup(new Box(65, 65, 2, 2), CollisionFlags.NONE, true, false, false);
+        Assert.NotEqual(CollisionFlags.NONE, tracer.GetCollisionFlags());
+        a.RestoreFromWorld();
+        Assert.Equal(CollisionFlags.NONE, tracer.GetCollisionFlags());
+        Assert.Equal(CollisionData.NONE, a.CollisionData);
+        Assert.Equal(CollisionFlags.NONE, world.GetCollisionFlags(new Box(65, 65, 2, 2)));
+    }
+
+    [Fact]
+    public void DoorRevealsUnderlayWithoutErasingASecondPlacement()
+    {
+        var grid = CreateWorld().ForegroundLayout;
+        var floor = grid.AddMap(CollisionData.NONE);
+        var doorMap = grid.AddMap(CollisionData.DOOR);
+        var top = grid.AddMap(CollisionData.SOLID);
+        var door = new BossDoor
+        {
+            Origin = (24, 39),
+            OpeningMaps = Enumerable.Repeat((ushort) floor.ID, 6).ToArray(),
+            ClosingMaps = Enumerable.Repeat((ushort) doorMap.ID, 6).ToArray()
+        };
+        door.OnStartClosed(false);
+        var a = new BlockSprite { Alive = true, Origin = (16, 16), WorldMaps = [(ushort) top.ID] };
+        a.MoveToWorld();
+        door.OnStartOpening();
+        Assert.Same(top, grid.GetMapFrom((16, 16)));
+        a.RestoreFromWorld();
+        Assert.Same(floor, grid.GetMapFrom((16, 16)));
+    }
+
+    [Fact]
+    public void EntitySavePreservesTheOriginalPlacementAndCollision()
+    {
+        var grid = CreateWorld().ForegroundLayout;
+        var factory = new XSharp.Engine.Entities.EntityFactory();
+        typeof(BaseEngine).GetProperty("Entities")!.SetValue(engine.Object, factory);
+        typeof(BaseEngine).GetField("precacheActions", BindingFlags.Instance | BindingFlags.NonPublic)!
+            .SetValue(engine.Object, new Dictionary<string, XSharp.Engine.Graphics.PrecacheAction>
+            {
+                [typeof(BlockSprite).AssemblyQualifiedName!] = new(typeof(BlockSprite)) { Called = true }
+            });
+        typeof(BaseEngine).GetField("partition", BindingFlags.Instance | BindingFlags.NonPublic)!
+            .SetValue(engine.Object, new Partition<XSharp.Engine.Entities.Entity>(new Box(0, 0, 512, 512), 2, 2));
+        BlockSprite actor = factory.Create<BlockSprite>();
+        actor.Alive = true;
+        actor.MakeSolid();
+        var panel = grid.AddMap(CollisionData.DOOR);
+        actor.WorldMaps = [(ushort) panel.ID];
+        actor.MoveToWorld();
+        int index = actor.Index;
+        using var bytes = new MemoryStream();
+        using (var writer = new EngineBinarySerializer(bytes))
+            factory.Serialize(writer);
+        grid.RestoreMapChanges(grid.CaptureMapChanges());
+        using (var reader = new EngineBinarySerializer(new MemoryStream(bytes.ToArray())))
+        {
+            factory.Deserialize(reader);
+            reader.Resolve();
+        }
+        BlockSprite restored = factory.GetReferenceTo<BlockSprite>(index);
+        Assert.True(restored.IsWorldGeometry);
+        restored.RebuildGeometry();
+        Assert.Same(panel, grid.GetMapFrom((0, 0)));
+        restored.RestoreFromWorld();
+        Assert.Null(grid.GetMapFrom((0, 0)));
+        Assert.Equal(CollisionData.SOLID, restored.CollisionData);
+    }
+
+    [Fact]
+    public void WorldInputsAreInheritedByOrdinarySprites()
+    {
+        foreach (string name in new[] { "MakeSolid", "MakeNonSolid", "MoveToWorld", "RestoreFromWorld" })
+            Assert.NotNull(typeof(BlockSprite).GetMethod(name)?.GetCustomAttribute<XSharp.Engine.Entities.InputAttribute>());
+    }
+
     [Fact]
     public void LocalPatchIsolatesSharedSceneAndBlockAndLeavesOtherPlacedCellsUntouched()
     {

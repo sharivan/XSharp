@@ -21,7 +21,14 @@ public class ForegroundLayout : Layout
     {
     }
 
-    public void Render(int layer) => RenderGrid(this, layer);
+    public void Render(int layer)
+    {
+        RenderGrid(this, layer);
+        if (layer == 0 && Visible && DownLayerVisible)
+            foreach (var sprite in StaticPoses)
+                if (sprite.Alive && sprite.Visible)
+                    sprite.Render(Engine);
+    }
 
     internal static void RenderGrid(Layout grid, int layer)
     {

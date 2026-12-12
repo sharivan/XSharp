@@ -19,7 +19,7 @@ public abstract partial class Layout
         if (position.X < 0 || position.Y < 0 || position.X >= Width || position.Y >= Height)
             return false;
         Map map = GetMapFrom(position);
-        if (map?.CollisionData != CollisionData.BREAKABLE)
+        if (map?.CollisionData != CollisionData.BREAKABLE || covers.ContainsKey(GetMapCellFromPos(position)))
             return false;
         SetMapLocal(position, map.BrokenReplacement);
         return true;
@@ -43,6 +43,15 @@ public abstract partial class Layout
         if (map != null && !ReferenceEquals(GetMapByID(map.ID), map))
             throw new ArgumentException("The replacement map must belong to this layout.", nameof(map));
 
+        if (covers.TryGetValue(mapCell, out var cover))
+            cover.Underlay = map;
+        else
+            WriteLocalMap(position, map);
+        mapChanges[mapCell] = map?.ID ?? -1;
+    }
+
+    private void WriteLocalMap(Vector position, Map map)
+    {
         Cell sceneCell = GetSceneCellFromPos(position);
         Scene scene = scenes[sceneCell.Row, sceneCell.Col];
         bool newScene = !originalPatchScenes.ContainsKey(sceneCell);
@@ -75,7 +84,6 @@ public abstract partial class Layout
         scene.SetMap(inScene, map);
         if (newScene && tessellate)
             scene.Tessellate();
-        mapChanges[mapCell] = map?.ID ?? -1;
     }
 
     private Scene AddPatchScene()
@@ -121,6 +129,7 @@ public abstract partial class Layout
         // Reuse derived nodes on subsequent restores, preserving registry IDs and bounding memory.
         foreach (var scene in patchScenePool)
             scene.CopyBlocksForLocalPatch(null);
+        ClearGeometry();
         originalPatchScenes.Clear();
         localPatchBlocks.Clear();
         mapChanges.Clear();
@@ -129,6 +138,7 @@ public abstract partial class Layout
 
     private void ClearMapChangeTracking()
     {
+        ClearGeometry();
         originalPatchScenes.Clear();
         localPatchBlocks.Clear();
         mapChanges.Clear();

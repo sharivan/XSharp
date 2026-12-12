@@ -81,7 +81,7 @@ public abstract partial class BaseEngine
         bool pending = false;
         foreach (var sprite in sprites[layer])
         {
-            if (!sprite.Alive || !sprite.Visible || sprite == Player && !drawX)
+            if (!sprite.Alive || sprite.IsWorldGeometry || !sprite.Visible || sprite == Player && !drawX)
                 continue;
             // SNES palettes0..3 bypass color math. Unknown/custom palettes keep
             // ordinary rendering until their original OAM allocation is reviewed.

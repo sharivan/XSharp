@@ -3214,7 +3214,7 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
                     // Render down layer sprites
                     foreach (var sprite in sprites[0])
                     {
-                        if (!sprite.Alive || !sprite.Visible || IsInterfaceEntity(sprite) || Stage.EntityLayer(sprite) != "actors")
+                        if (!sprite.Alive || sprite.IsWorldGeometry || !sprite.Visible || IsInterfaceEntity(sprite) || Stage.EntityLayer(sprite) != "actors")
                             continue;
 
                         if (sprite == Player)
@@ -3237,7 +3237,7 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
                     // Render up layer sprites
                     foreach (var sprite in sprites[1])
                     {
-                        if (!sprite.Alive || !sprite.Visible || IsInterfaceEntity(sprite) || Stage.EntityLayer(sprite) != "actors")
+                        if (!sprite.Alive || sprite.IsWorldGeometry || !sprite.Visible || IsInterfaceEntity(sprite) || Stage.EntityLayer(sprite) != "actors")
                             continue;
 
                         if (sprite == Player)
@@ -3932,6 +3932,8 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
         FrameCounter = serializer.ReadLong();
 
         aliveEntities.Deserialize(serializer);
+        foreach (var placed in aliveEntities.OfType<IWorldPlacement>().Where(s => s.PlacementOrder != 0).OrderBy(s => s.PlacementOrder))
+            placed.RebuildGeometry();
         spawnedEntities.Deserialize(serializer);
         removedEntities.Deserialize(serializer);
 
