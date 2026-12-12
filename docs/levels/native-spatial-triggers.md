@@ -46,8 +46,16 @@ is behind it. Confirmed source-table examples in the pinned revisions:
 The X3 world maximum should be 2560, retaining the maximum-X identity.
 A zero extension currently selects the engine's right edge. Positive Y
 selects bottom and negative X selects left, so these require an explicit
-edge representation and regenerated packages. This is an identified
-exporter issue, still pending implementation. The diagnostic also found
+edge representation and regenerated packages. The exporter now emits explicit optional MinimumX/MaximumX/MinimumY/MaximumY
+world limits. Null leaves that edge unchanged; legacy extensions remain supported.
+The engine sends the original edge mask and scalars to camera policies. The
+editor uses the same limits and permits them to lie beyond the activation
+center. It still enforces the viewport minimum when an author resizes a region.
+The generated-map test compared all available native camera records in
+all 41 regenerated maps with their exported edge identities and values
+(165 X1 placements, 312 X2 placements and 405 X3 placements).
+Runtime packages, the demo alias and editable snapshots were regenerated
+using tools/levels/regenerate_levels.py. The diagnostic also found
 unreviewed X1 stage-11 entries; they are not counted as verified problems.
 
 ## Splitter state
@@ -66,9 +74,14 @@ these comparisons. Its SplitterTrigger checks current and immediately
 previous player positions during touching. The original remembers the
 last observed side in the event instance. These differ when a trigger
 initializes or becomes active after movement, or observation has a gap.
-The host's finite touch region, native event allocation/retirement region,
-teleport/respawn semantics and output ordering need dedicated tests before
-claiming parity. CheckpointSplitterTrigger is a separate engine convenience
+SplitterTrigger now retains a per-activator observed-side latch. Entry
+establishes its baseline, repeated same-side observations do not fire, and
+leaving the region discards that baseline. Automated tests cover vertical
+and horizontal crossings, equality, multiple position corrections, return
+to the region and independent activators. The host's finite touch region,
+native event allocation/retirement region, complete teleport/respawn cases
+and output ordering still require movie-based comparisons before claiming
+complete parity. CheckpointSplitterTrigger is a separate engine convenience
 and is not proof of the native checkpoint event's semantics.
 
 The native body also calls the shared event retirement helper after its

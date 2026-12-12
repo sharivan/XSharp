@@ -1,4 +1,5 @@
 ﻿using System.Collections.Generic;
+using XSharp.Math.Fixed;
 using XSharp.Math.Fixed.Geometry;
 
 namespace XSharp.Engine.Entities.Triggers;
@@ -9,6 +10,25 @@ public class CameraLockTrigger : BaseTrigger
     private List<Vector> constraints;
 
     public IEnumerable<Vector> Constraints => constraints;
+
+    /// <summary>Absolute left world boundary. Null preserves the existing or legacy-extension value.</summary>
+    [Property] public FixedSingle? MinimumX { get; set; }
+    /// <summary>Absolute right world boundary, including the viewport width in native imports.</summary>
+    [Property] public FixedSingle? MaximumX { get; set; }
+    /// <summary>Absolute top world boundary. Null leaves this edge unchanged.</summary>
+    [Property] public FixedSingle? MinimumY { get; set; }
+    /// <summary>Absolute bottom world boundary, including the viewport height in native imports.</summary>
+    [Property] public FixedSingle? MaximumY { get; set; }
+
+    private void ApplyLimits()
+    {
+        var edges = (MinimumX.HasValue ? CameraConstraintEdges.Left : 0) |
+            (MaximumX.HasValue ? CameraConstraintEdges.Right : 0) |
+            (MinimumY.HasValue ? CameraConstraintEdges.Top : 0) |
+            (MaximumY.HasValue ? CameraConstraintEdges.Bottom : 0);
+        Engine.SetCameraConstraints(ConstraintOrigin, constraints,
+            new CameraConstraintRequest(MinimumX ?? 0, MaximumX ?? 0, MinimumY ?? 0, MaximumY ?? 0, edges));
+    }
 
     public Vector ConstraintOrigin => Hitbox.Center;
 
@@ -25,7 +45,7 @@ public class CameraLockTrigger : BaseTrigger
     {
         base.OnStartTrigger(obj);
         if (obj is Player)
-            Engine.SetCameraConstraints(ConstraintOrigin, constraints);
+            ApplyLimits();
     }
 
     protected override void OnTrigger(Entity obj)
@@ -33,7 +53,7 @@ public class CameraLockTrigger : BaseTrigger
         base.OnTrigger(obj);
 
         if (obj is Player)
-            Engine.SetCameraConstraints(ConstraintOrigin, constraints);
+            ApplyLimits();
     }
 
     public void AddConstraint(Vector constraint)

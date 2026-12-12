@@ -8,6 +8,26 @@ namespace XSharp.LevelEditing.Tests;
 public sealed class ProjectTests : IDisposable
 {
     [Fact]
+    public void CameraLimitsCanLieEntirelyBeyondTheActivationCenterAndRoundTrip()
+    {
+        var document = New();
+        var trigger = new ProjectEntity
+        {
+            ClassName = "trigger_camera_lock", X = 2680, Y = 512,
+            Properties = new() { ["boundingBox"] = LevelSettingsEditor.Box(new(2680, 512, 32, 32)) }
+        };
+        document.AddEntity(trigger);
+        var desired = new CameraRegion(0, 768, 2560, 224);
+        LevelSettingsEditor.SetCameraLimits(document, trigger.Id, desired);
+        Assert.Equal(desired, CameraPreview.ApplyLock(new(0, 0, 4096, 2048), document.Project.Entities.Single()));
+        document.Build(PathFor("explicit-camera.xlevel"));
+        var imported = ProjectStorage.Import(PathFor("explicit-camera.xlevel"), PathFor("explicit-camera.xproject"));
+        Assert.Equal(desired, CameraPreview.ApplyLock(new(0, 0, 4096, 2048), imported.Entities.Single()));
+        document.Undo();
+        Assert.False(document.Project.Entities.Single().Properties.ContainsKey("MinimumY"));
+    }
+
+    [Fact]
     public void LocalizedDialogueFilesAndImagesSurviveEditableImportAndRebuild()
     {
         var document = New();

@@ -58,6 +58,20 @@ public sealed class CameraPreview
                 if (y == 0) { if (x < 0) left = ox + x; else right = ox + x; }
                 else if (x == 0) { if (y < 0) top = oy + y; else bottom = oy + y; }
             }
+        foreach (var property in entity.Properties)
+        {
+            if (property.Value is null) continue;
+            string key = property.Key.ToLowerInvariant();
+            if (key is not ("minimumx" or "maximumx" or "minimumy" or "maximumy")) continue;
+            double value = LevelSettingsEditor.Number(property.Value);
+            switch (key)
+            {
+                case "minimumx": left = value; break;
+                case "maximumx": right = value; break;
+                case "minimumy": top = value; break;
+                case "maximumy": bottom = value; break;
+            }
+        }
         return new(left, top, right - left, bottom - top);
     }
     public CameraRegion SelectedLock(LevelProject project, ProjectEntity entity)

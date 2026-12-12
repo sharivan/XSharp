@@ -180,6 +180,13 @@ internal sealed class LevelSettingsInspector(MapDocument document, SettingsSelec
                 if (owner.selection.Trigger is Guid cameraLock && owner.path.FirstOrDefault() == "extensions")
                 {
                     var entity = project.Entities.Single(e => e.Id == cameraLock);
+                    // Editing a legacy handle explicitly chooses its axis/sign.
+                    foreach (var name in entity.Properties.Select(p => p.Key).Where(k =>
+                        k.Equals("MinimumX", StringComparison.OrdinalIgnoreCase) ||
+                        k.Equals("MaximumX", StringComparison.OrdinalIgnoreCase) ||
+                        k.Equals("MinimumY", StringComparison.OrdinalIgnoreCase) ||
+                        k.Equals("MaximumY", StringComparison.OrdinalIgnoreCase)).ToArray())
+                        entity.Properties.Remove(name);
                     LevelSettingsEditor.ApplyCameraLimits(project, cameraLock, owner.cameraPreview.SelectedLock(project, entity), owner.cameraPreview.Width, owner.cameraPreview.Height);
                 }
                 if (owner.selection.Trigger is Guid id && owner.path.Length == 2 && owner.path[1] == "origin" && owner.path[0] is "boundingBox" or "boudingBox")

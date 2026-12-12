@@ -141,13 +141,20 @@ public static class LevelSettingsEditor
     {
         var entity = project.Entities.Single(e => e.Id == trigger);
         var activation = CameraPreview.TriggerBounds(entity) ?? throw new InvalidDataException("Camera lock has no activation bounds.");
-        double ox = activation.X + activation.Width / 2, oy = activation.Y + activation.Height / 2;
         var adjusted = MinimumCameraBounds(region, width, height);
-        // Extensions encode their edge through their sign. Keep the activation center inside the limits.
-        double left = System.Math.Min(adjusted.X, ox - 1), top = System.Math.Min(adjusted.Y, oy - 1);
-        double right = System.Math.Max(adjusted.X + adjusted.Width, ox + 1), bottom = System.Math.Max(adjusted.Y + adjusted.Height, oy + 1);
-        _ = Box(new(left, top, right - left, bottom - top));
-        entity.Properties["extensions"] = new JsonArray(ProjectTemplate.Position(left - ox, 0), ProjectTemplate.Position(right - ox, 0), ProjectTemplate.Position(0, top - oy), ProjectTemplate.Position(0, bottom - oy));
+        _ = Box(adjusted);
+        // Keep handles for legacy editors. Explicit edges below are authoritative
+        // when their signs cannot identify the native edge.
+        double ox = activation.X + activation.Width / 2, oy = activation.Y + activation.Height / 2;
+        entity.Properties["extensions"] = new JsonArray(
+            ProjectTemplate.Position(adjusted.X - ox, 0),
+            ProjectTemplate.Position(adjusted.X + adjusted.Width - ox, 0),
+            ProjectTemplate.Position(0, adjusted.Y - oy),
+            ProjectTemplate.Position(0, adjusted.Y + adjusted.Height - oy));
+        entity.Properties["MinimumX"] = adjusted.X;
+        entity.Properties["MaximumX"] = adjusted.X + adjusted.Width;
+        entity.Properties["MinimumY"] = adjusted.Y;
+        entity.Properties["MaximumY"] = adjusted.Y + adjusted.Height;
     }
 
     public static void SetPoint(MapDocument document, int checkpoint, string key, double x, double y)

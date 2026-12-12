@@ -2,6 +2,7 @@
 using XSharp.Engine.Entities.Triggers;
 using XSharp.Engine.World;
 using XSharp.Graphics;
+using XSharp.Math.Fixed;
 using XSharp.Math.Fixed.Geometry;
 using static XSharp.Engine.Consts;
 
@@ -379,7 +380,7 @@ public class MMXCoreLoader : MMXCore, XSharp.Engine.IO.IRomLevelRuntime
 
                                 uint lockNum = 0;
 
-                                var extensions = new List<Vector>();
+                                FixedSingle? minimumX = null, maximumX = null, minimumY = null, maximumY = null;
                                 while (((expandedROM && expandedROMVersion >= 4) ? ReadWord(pBase) : rom[pBase]) != 0)
                                 {
                                     ushort camOffset;
@@ -399,45 +400,23 @@ public class MMXCoreLoader : MMXCore, XSharp.Engine.IO.IRomLevelRuntime
                                         pBase++;
                                     }
 
-                                    int lockX0 = (left + right) / 2;
-                                    int lockY0 = (top + bottom) / 2;
-
-                                    int lockLeft = lockX0;
-                                    int lockTop = lockY0;
-                                    int lockRight = lockX0;
-                                    int lockBottom = lockY0;
-
                                     if (Type > 0)
                                         camOffset -= 0x10;
-
-                                    if (camOffset is 0x1E5E or 0x1E6E or 0x1E68 or 0x1E60)
+                                    switch (camOffset)
                                     {
-                                        if (camOffset == 0x1E5E)
-                                        {
-                                            lockLeft = camValue;
-                                        }
-                                        else if (camOffset == 0x1E6E)
-                                        {
-                                            lockBottom = camValue + SCREEN_HEIGHT;
-                                        }
-                                        else if (camOffset == 0x1E68)
-                                        {
-                                            lockTop = camValue;
-                                        }
-                                        else if (camOffset == 0x1E60)
-                                        {
-                                            lockRight = camValue + SCREEN_WIDTH;
-                                        }
+                                        case 0x1E5E: minimumX = camValue; break;
+                                        case 0x1E60: maximumX = camValue + SCREEN_WIDTH; break;
+                                        case 0x1E68: minimumY = camValue; break;
+                                        case 0x1E6E: maximumY = camValue + SCREEN_HEIGHT; break;
                                     }
-
-                                    int lockX = lockLeft < lockX0 ? lockLeft : lockRight;
-                                    int lockY = lockTop < lockY0 ? lockTop : lockBottom;
-
-                                    extensions.Add((lockX - lockX0, lockY - lockY0));
                                     lockNum++;
                                 }
 
-                                Engine.AddCameraLockTrigger(boudingBox, extensions);
+                                var cameraLock = Engine.AddCameraLockTrigger(boudingBox, Array.Empty<Vector>()).Target;
+                                cameraLock.MinimumX = minimumX;
+                                cameraLock.MaximumX = maximumX;
+                                cameraLock.MinimumY = minimumY;
+                                cameraLock.MaximumY = maximumY;
                                 break;
                             }
 

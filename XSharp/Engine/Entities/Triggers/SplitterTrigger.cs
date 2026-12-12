@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 ﻿using XSharp.Math.Fixed.Geometry;
 
 namespace XSharp.Engine.Entities.Triggers;
@@ -38,30 +39,43 @@ public class SplitterTrigger : BaseTrigger
         SplitterTriggerEvent?.Invoke(this, target, side);
     }
 
+    // LastOrigin may be overwritten by collision corrections between observations.
+    // Native dynamic splitters retain their last observed side in local state $02.
+    private readonly Dictionary<int, SplitterTriggerDirection> observedSides = [];
+
+    private SplitterTriggerDirection SideOf(Entity target)
+    {
+        var point = target.GetVector(TouchingVectorKind).RoundToFloor();
+        bool backward = Orientation == SplitterTriggerOrientation.HORIZONTAL
+            ? point.Y < PixelOrigin.Y : point.X < PixelOrigin.X;
+        return backward ? SplitterTriggerDirection.BACKWARD : SplitterTriggerDirection.FORWARD;
+    }
+
+    protected override void OnSpawn()
+    {
+        observedSides.Clear();
+        base.OnSpawn();
+    }
+
+    protected override void OnStartTrigger(Entity entity)
+    {
+        observedSides[entity.Index] = SideOf(entity);
+        base.OnStartTrigger(entity);
+    }
+
+    protected override void OnStopTrigger(Entity entity)
+    {
+        observedSides.Remove(entity.Index);
+        base.OnStopTrigger(entity);
+    }
+
     protected override void OnTrigger(Entity entity)
     {
         base.OnTrigger(entity);
-
-        Vector targetOrigin = entity.GetVector(TouchingVectorKind).RoundToFloor();
-        Vector targetLastOrigin = entity.GetLastVector(TouchingVectorKind).RoundToFloor();
-
-        switch (Orientation)
-        {
-            case SplitterTriggerOrientation.HORIZONTAL:
-                if (targetOrigin.Y < PixelOrigin.Y && targetLastOrigin.Y >= PixelOrigin.Y)
-                    OnSplitterTriggerEvent(entity, SplitterTriggerDirection.BACKWARD);
-                else if (targetOrigin.Y >= PixelOrigin.Y && targetLastOrigin.Y < PixelOrigin.Y)
-                    OnSplitterTriggerEvent(entity, SplitterTriggerDirection.FORWARD);
-
-                break;
-
-            case SplitterTriggerOrientation.VERTICAL:
-                if (targetOrigin.X < PixelOrigin.X && targetLastOrigin.X >= PixelOrigin.X)
-                    OnSplitterTriggerEvent(entity, SplitterTriggerDirection.BACKWARD);
-                else if (targetOrigin.X >= PixelOrigin.X && targetLastOrigin.X < PixelOrigin.X)
-                    OnSplitterTriggerEvent(entity, SplitterTriggerDirection.FORWARD);
-
-                break;
-        }
+        var side = SideOf(entity);
+        bool changed = observedSides.TryGetValue(entity.Index, out var previous) && previous != side;
+        observedSides[entity.Index] = side;
+        if (changed)
+            OnSplitterTriggerEvent(entity, side);
     }
 }

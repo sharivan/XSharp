@@ -145,6 +145,17 @@ public partial class LevelEditorForm
             LevelSettingsEditor.Edit(document, remove ? "Remove camera extension" : "Add camera extension", p =>
             {
                 var entity = p.Entities.Single(e => e.Id == id);
+                bool explicitLimits = entity.Properties.Any(property =>
+                    property.Key.Equals("MinimumX", StringComparison.OrdinalIgnoreCase) ||
+                    property.Key.Equals("MaximumX", StringComparison.OrdinalIgnoreCase) ||
+                    property.Key.Equals("MinimumY", StringComparison.OrdinalIgnoreCase) ||
+                    property.Key.Equals("MaximumY", StringComparison.OrdinalIgnoreCase));
+                if (explicitLimits)
+                {
+                    LevelSettingsEditor.ApplyCameraLimits(p, id, canvas.Preview.SelectedLock(p, entity), canvas.Preview.Width, canvas.Preview.Height);
+                    foreach (string name in new[] { "MinimumX", "MaximumX", "MinimumY", "MaximumY" })
+                        entity.Properties.Remove(name);
+                }
                 entity.Properties["extensions"] ??= new JsonArray();
                 var points = entity.Properties["extensions"]!.AsArray();
                 if (remove)

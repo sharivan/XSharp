@@ -345,41 +345,18 @@ public class MMXCoreLoader(LevelWriter writer) : MMXCore
                                         pBase++;
                                     }
 
-                                    int lockX0 = (left + right) / 2;
-                                    int lockY0 = (top + bottom) / 2;
-
-                                    int lockLeft = lockX0;
-                                    int lockTop = lockY0;
-                                    int lockRight = lockX0;
-                                    int lockBottom = lockY0;
-
                                     if (Type > 0)
                                         camOffset -= 0x10;
 
-                                    if (camOffset is 0x1E5E or 0x1E6E or 0x1E68 or 0x1E60)
+                                    // Preserve the register's edge identity. Its world value may
+                                    // equal or cross the activation region's center.
+                                    switch (camOffset)
                                     {
-                                        if (camOffset == 0x1E5E)
-                                        {
-                                            lockLeft = camValue;
-                                        }
-                                        else if (camOffset == 0x1E6E)
-                                        {
-                                            lockBottom = camValue + SCREEN_HEIGHT;
-                                        }
-                                        else if (camOffset == 0x1E68)
-                                        {
-                                            lockTop = camValue;
-                                        }
-                                        else if (camOffset == 0x1E60)
-                                        {
-                                            lockRight = camValue + SCREEN_WIDTH;
-                                        }
+                                        case 0x1E5E: props.MinimumX = (int)camValue; break;
+                                        case 0x1E60: props.MaximumX = camValue + SCREEN_WIDTH; break;
+                                        case 0x1E68: props.MinimumY = (int)camValue; break;
+                                        case 0x1E6E: props.MaximumY = camValue + SCREEN_HEIGHT; break;
                                     }
-
-                                    int lockX = lockLeft < lockX0 ? lockLeft : lockRight;
-                                    int lockY = lockTop < lockY0 ? lockTop : lockBottom;
-
-                                    extensions.Add((lockX - lockX0, lockY - lockY0));
                                     lockNum++;
                                 }
 

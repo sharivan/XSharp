@@ -79,6 +79,27 @@ public sealed class CameraConstraintObserverTests : IDisposable
         Assert.Equal((FixedSingle)300, observer.Requests.Last().Bottom);
     }
 
+    [Theory]
+    [InlineData("MinimumY", 512, 512, 1024)]
+    [InlineData("MinimumY", 768, 768, 1024)]
+    [InlineData("MaximumX", 2560, 0, 2560)]
+    public void CameraLockPreservesExplicitEdgeIdentityIndependentOfTheTriggerCenter(string property, int value, int expectedMin, int expectedMax)
+    {
+        var observer = Add();
+        GetActions()[typeof(LockProbe).AssemblyQualifiedName!] = new PrecacheAction(typeof(LockProbe)) { Called = true };
+        LockProbe trigger = engine.Entities.Create<LockProbe>(new { Origin = new Vector(2680, 512) });
+        var field = typeof(LockProbe).GetProperty(property);
+        Assert.NotNull(field);
+        field!.SetValue(trigger, (FixedSingle)value);
+        Player player = engine.Entities.Create<Player>();
+        engine.CameraConstraintsBox = new Box(0, 0, 4096, 1024);
+        trigger.Enter(player);
+        var bounds = engine.CameraConstraintsBox;
+        Assert.Equal((FixedSingle)expectedMin, property == "MinimumY" ? bounds.Top : bounds.Left);
+        Assert.Equal((FixedSingle)expectedMax, property == "MinimumY" ? bounds.Bottom : bounds.Right);
+        Assert.Equal(bounds, Assert.Single(observer.Requests));
+    }
+
     private Dictionary<string, PrecacheAction> GetActions() =>
         (Dictionary<string, PrecacheAction>)typeof(BaseEngine).GetField("precacheActions", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(engine)!;
 

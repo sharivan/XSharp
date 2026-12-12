@@ -4558,6 +4558,9 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
     }
 
     public void SetCameraConstraints(Vector origin, IEnumerable<Vector> extensions)
+        => SetCameraConstraints(origin, extensions, null);
+
+    public void SetCameraConstraints(Vector origin, IEnumerable<Vector> extensions, CameraConstraintRequest? explicitLimits)
     {
         CameraConstraintsOrigin = origin;
 
@@ -4565,6 +4568,17 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
         cameraConstraints.AddRange(extensions);
 
         CameraConstraintRequest requested = UpdateCameraConstraintsBox();
+        if (explicitLimits is { } limits)
+        {
+            var edges = limits.ChangedEdges;
+            requested = new(
+                edges.HasFlag(CameraConstraintEdges.Left) ? limits.Left : requested.Left,
+                edges.HasFlag(CameraConstraintEdges.Right) ? limits.Right : requested.Right,
+                edges.HasFlag(CameraConstraintEdges.Top) ? limits.Top : requested.Top,
+                edges.HasFlag(CameraConstraintEdges.Bottom) ? limits.Bottom : requested.Bottom,
+                requested.ChangedEdges | edges);
+            CameraConstraintsBox = requested.Bounds;
+        }
         // An optional policy may retain different effective bounds. Notify equal
         // requests too, and retain this request while observers publish their state.
         if (aliveEntities is not null)
