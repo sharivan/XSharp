@@ -102,7 +102,7 @@ public sealed class BossMusicTests : IDisposable
             engine.StartBossBattle();
         Assert.True(engine.BossBattle);
         Assert.True(engine.BossIntroducing);
-        Assert.Equal(64, engine.DelayedActionFrames);
+        Assert.Equal(boss is ChillPenguin ? 59 : 64, engine.DelayedActionFrames);
         Assert.NotNull(engine.DelayedAction);
         Assert.Same(boss, engine.DelayedAction.Target);
         Assert.Single(played);
@@ -143,7 +143,7 @@ public sealed class BossMusicTests : IDisposable
             ? (@"OST\X1\05 - Sigma Intro 1.mp3", 16.418, 8.226)
             : (@"OST\X1\19 - Boss Intro.mp3", 13.0, 6.328125), played.Single());
         Assert.True(engine.BossBattle);
-        Assert.Equal(64, engine.DelayedActionFrames);
+        Assert.Equal(boss is ChillPenguin ? 59 : 64, engine.DelayedActionFrames);
 
         typeof(Boss).GetMethod("OnPlayBossBattleOST", BindingFlags.Instance | BindingFlags.NonPublic)!.Invoke(boss, null);
         Assert.Equal(sigmaMusic

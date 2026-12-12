@@ -395,6 +395,13 @@ public class ChillPenguin : Boss, IFSMEntity<ChillPenguinState>
         });
     }
 
+    // X1 activates Penguin during the door handoff. The host queues Spawn
+    // after the transition and admits the first physics step on a later update.
+    internal override int IntroSpawnDelay => 59;
+
+    protected override FixedSingle GetTerminalDownwardSpeed()
+        => State == ChillPenguinState.INTRODUCING ? 10 : base.GetTerminalDownwardSpeed();
+
     public override FixedSingle GetGravity()
     {
         return hanging || State == ChillPenguinState.DYING ? 0 : base.GetGravity();
@@ -422,6 +429,8 @@ public class ChillPenguin : Boss, IFSMEntity<ChillPenguinState>
         base.OnSpawn();
 
         PaletteName = "ChillPenguinPalette";
+        introLandingTicks = -1;
+        battlePending = false;
         firstAttack = true;
         hanging = false;
         snowing = false;
@@ -454,7 +463,11 @@ public class ChillPenguin : Boss, IFSMEntity<ChillPenguinState>
         switch (State)
         {
             case ChillPenguinState.INTRODUCING:
-                SetCurrentAnimationByName("LandingIntroducing");
+                if (introLandingTicks < 0)
+                {
+                    introLandingTicks = 0;
+                    SetCurrentAnimationByName("LandingIntroducing");
+                }
                 break;
 
             case ChillPenguinState.TAKING_DAMAGE:
@@ -495,7 +508,9 @@ public class ChillPenguin : Boss, IFSMEntity<ChillPenguinState>
     {
         base.OnBlockedUp();
 
-        Velocity = Vector.NULL_VECTOR;
+        // The entrance starts partly inside the ceiling, already moving down.
+        if (State != ChillPenguinState.INTRODUCING || Velocity.Y < 0)
+            Velocity = Vector.NULL_VECTOR;
     }
 
     private void ApplyKnockback(Sprite attacker)
@@ -1013,6 +1028,12 @@ public class ChillPenguin : Boss, IFSMEntity<ChillPenguinState>
         Engine.Player.ResetExternalVelocity();
     }
 
+    private int introLandingTicks;
+    private bool battlePending;
+
+    // X1 changes the boss controller on the update after the final HP tick.
+    protected override void OnHealthFilled() => battlePending = true;
+
     protected override void OnThink()
     {
         if (snowing)
@@ -1034,7 +1055,21 @@ public class ChillPenguin : Boss, IFSMEntity<ChillPenguinState>
             }
         }
 
+        if (battlePending)
+        {
+            battlePending = false;
+            OnStartBattle();
+        }
         base.OnThink();
+
+        // X1 actor $0E68: landing lasts 6+6 updates, then the introduction
+        // lasts 6+6+5+5+5. Health starts on the following actor update.
+        if (State == ChillPenguinState.INTRODUCING && introLandingTicks >= 0 && ++introLandingTicks == 39)
+        {
+            StartHealthFilling();
+            Lever.Origin = GetSceneBoundingBoxFromPos(Origin).MiddleTop + (0, 12);
+            Lever.Spawn();
+        }
     }
 
     protected override void OnAnimationEnd(Animation animation)
@@ -1086,13 +1121,6 @@ public class ChillPenguin : Boss, IFSMEntity<ChillPenguinState>
 
             case "LandingIntroducing":
                 SetCurrentAnimationByName("Introducing");
-                break;
-
-            case "Introducing" when !HealthFilling && Health == 0:
-                StartHealthFilling();
-
-                Lever.Origin = GetSceneBoundingBoxFromPos(Origin).MiddleTop + (0, 12);
-                Lever.Spawn();
                 break;
 
             case "Landing":

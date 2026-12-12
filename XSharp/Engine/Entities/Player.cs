@@ -1308,6 +1308,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
         Lives = Engine.GameManager?.Context.Lives ?? X_INITIAL_LIVES;
         Health = Engine.HealthCapacity;
         Freezed = false;
+        doorFloorReached = doorLanding = false;
         CrossingBossDoor = false;
         ScriptedWalking = false;
         CanGoOutOfCameraBounds = false;
@@ -1569,6 +1570,11 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
 
     protected override void OnThink()
     {
+        if (HoldDoorLanding || CrossingBossDoor && doorLanding)
+        {
+            base.OnThink();
+            return;
+        }
         saberMotionPrepared=false;
         hadoukenMotionPrepared = false;
         sceneControlPrepared = false;
@@ -3400,9 +3406,13 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
 
     protected override void DoPhysics()
     {
+        if (HoldDoorLanding) return;
         if (CrossingBossDoor)
         {
-            PlaceWithoutCollision(Origin + DoorMotion);
+            if (doorLanding)
+                AdvanceDoorLanding();
+            else
+                PlaceWithoutCollision(Origin + DoorMotion);
             return;
         }
         if (gigaMotionPrepared)
@@ -3706,9 +3716,63 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
     }
 
     internal Vector DoorMotion { get; set; }
+    private bool HoldDoorLanding => !CrossingBossDoor && doorFloorReached && InputLocked && Engine.BossIntroducing;
+    private bool doorLanding;
+    private bool doorLandingInitialized;
+    private bool doorFloorReached;
+    internal FixedSingle DoorLandingVelocity { get; private set; }
+
+    internal void BeginDoorLanding()
+    {
+        // X1 $81:8B57 dispatches substate 0, 2 (fall), 4 (wait).
+        CheckCollisionWithWorld = true;
+        doorLanding = true;
+        doorLandingInitialized = doorFloorReached = false;
+        DoorLandingVelocity = Velocity.Y;
+    }
+
+    private void AdvanceDoorLanding()
+    {
+        if (doorFloorReached)
+        {
+            if (Falling)
+                SetStandState(0, false);
+            return;
+        }
+        var collider = WorldCollider;
+        if (!doorLandingInitialized)
+        {
+            doorLandingInitialized = true;
+            if (collider.Landed)
+            {
+                doorFloorReached = true;
+                SetStandState(0, false);
+                return;
+            }
+            Velocity = Vector.NULL_VECTOR;
+            SetState(PlayerState.FALL, 0);
+            return;
+        }
+
+        var speed = FixedSingle.Min(Velocity.Y + Physics.Gravity, Physics.MaximumFallSpeed);
+        Velocity = (0, speed);
+        DoorLandingVelocity = speed;
+        var target = Origin + (0, speed);
+        var before = collider.Box.Origin.Y;
+        if (collider.TryMoveContactFloor(speed + Physics.MaximumFallSpeed))
+        {
+            // Preserve the fractional Y produced by gravity even on floor snap.
+            var distance = collider.Box.Origin.Y.Floor() - before.Floor();
+            target = (Origin.X, Origin.Y.Floor() + distance + FixedSingle.FromRawValue((int) target.Y.RawFracPart));
+            doorFloorReached = true;
+        }
+        PlaceWithoutCollision(target);
+    }
+
 
     internal void StartBossDoorCrossing()
     {
+        doorFloorReached = doorLanding = false;
         CrossingBossDoor = true;
         CheckCollisionWithWorld = false;
         CheckCollisionWithSolidSprites = false;
@@ -3722,13 +3786,14 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
 
     internal void StopBossDoorCrossing()
     {
+        doorLanding = false;
         CrossingBossDoor = false;
         CheckCollisionWithWorld = true;
         CheckCollisionWithSolidSprites = true;
         Invincible = false;
         Velocity = Vector.NULL_VECTOR;
 
-        if (Landed)
+        if (doorFloorReached || Landed)
             SetStandState();
         else
             SetAirStateAnimation();

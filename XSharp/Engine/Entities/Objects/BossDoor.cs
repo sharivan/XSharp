@@ -270,6 +270,16 @@ public class BossDoor : BaseTrigger, IFSMEntity<BossDoorState>, IWorldPlacement
             Engine.Camera.NoConstraints = true;
             Engine.Camera.FocusOn = null;
             entryVelocity = player.Velocity;
+            // The X1 dash body is wider than the standing body. Contact with an
+            // opening panel accepts the last horizontal step before immobilizing X.
+            if (player.Physics is StrictMegaManXPhysicsProfile && IsVerticalDoor &&
+                player.Dashing && ClosingMaps != null && player.Velocity.X != 0)
+            {
+                var pending = player.RequestedPhysicsOrigin.X - player.Origin.X;
+                if (pending.Signal == (Origin.X - player.Origin.X).Signal &&
+                    pending.Signal == player.Velocity.X.Signal && pending.Abs <= player.Velocity.X.Abs)
+                    player.Origin += (pending, 0);
+            }
             player.StartBossDoorCrossing();
             Engine.KillAllAliveEnemiesAndWeapons();
 
@@ -369,6 +379,8 @@ public class BossDoor : BaseTrigger, IFSMEntity<BossDoorState>, IWorldPlacement
         if (scroll == destination)
         {
             Engine.Player.DoorMotion = Vector.NULL_VECTOR;
+            if (Engine.Player.Physics is StrictMegaManXPhysicsProfile && IsVerticalDoor)
+                Engine.Player.BeginDoorLanding();
             State = BossDoorState.CLOSING;
             return;
         }
@@ -384,7 +396,7 @@ public class BossDoor : BaseTrigger, IFSMEntity<BossDoorState>, IWorldPlacement
             // The leading edge also follows whole pixels of forward motion until
             // the player reaches the center. The trailing edge advances by two.
             var center = IsVerticalDoor ? camera.Center.X : camera.Center.Y;
-            var advance = (focus - center) * direction > 0
+            var advance = (previousFocus - center) * direction > 0
                 ? FixedSingle.Max(0, (focus - previousFocus) * direction) : 0;
             var step = FixedSingle.Min((destination - scroll).Abs, 2 + advance) * (destination - scroll).Signal;
             camera.SetOrigin(camera.Origin + (IsVerticalDoor ? new Vector(step, 0) : new Vector(0, step)), false);
@@ -415,7 +427,8 @@ public class BossDoor : BaseTrigger, IFSMEntity<BossDoorState>, IWorldPlacement
             return;
         crossing = false;
         Engine.Player.StopBossDoorCrossing();
-        Engine.Player.Velocity = entryVelocity;
+        Engine.Player.Velocity = Engine.Player.Physics is StrictMegaManXPhysicsProfile && IsVerticalDoor
+            ? (entryVelocity.X, Engine.Player.DoorLandingVelocity) : entryVelocity;
         Engine.UnfreezeSprites();
         Engine.Camera.NoConstraints = false;
         Engine.Camera.FocusOn = Engine.Player;

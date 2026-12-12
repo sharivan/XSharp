@@ -140,6 +140,8 @@ public abstract class Boss : Enemy
     /// <summary>Selects the shared X1 fortress/Vile tracks for room entry and health-fill completion.</summary>
     public virtual bool UsesSigmaBossMusic => false;
 
+    internal virtual int IntroSpawnDelay => 64;
+
     private EntityReference<BossHealthHUD> healthHUD;
     private string bossPaletteName;
 
@@ -309,7 +311,7 @@ public abstract class Boss : Enemy
                 if (Health == MaxHealth)
                 {
                     HealthFilling = false;
-                    OnStartBattle();
+                    OnHealthFilled();
                 }
             }
 
@@ -395,8 +397,11 @@ public abstract class Boss : Enemy
             Engine.PlayBossBatleOST();
     }
 
+    protected virtual void OnHealthFilled() => OnStartBattle();
+
     protected virtual void OnStartBattle()
     {
+        Engine.FinishBossIntroduction();
         Engine.Player.InputLocked = false;
         Engine.Player.Invincible = false;
 

@@ -6363,6 +6363,11 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
         PlayOST("Boss Defeated");
     }
 
+    internal void FinishBossIntroduction()
+    {
+        BossIntroducing = false;
+    }
+
     internal void StartBossBattle()
     {
         // Room entry is driven by the registered boss, independently of whether
@@ -6376,7 +6381,7 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
             else
                 PlayBossIntroOST();
 
-            DoDelayedAction(64, Boss.Spawn);
+            DoDelayedAction(Boss.IntroSpawnDelay, Boss.Spawn);
         }
     }
 
