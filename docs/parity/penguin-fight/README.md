@@ -313,3 +313,48 @@ files remain external.
 Validation recorded 7541 managed passes and 159 Python parity passes
 with 15 explicit skips. The automatic reference regeneration produced
 the same scene SHA256 as the reviewed chain.
+
+## Body animation and attack dispatch review
+
+The XSharp release movie with SHA256
+9432D3FF2EA38C86BB7386DA53FD42434F8EA2D693F4C3C5B7D7E53FA0E8BC5A
+starts at engine frame 6593 and contains 5610 inputs. Its original build ID is
+1c89dfa1-b82b-47f1-bfdb-be523cf79d08. The following indices are relative
+to its initial snapshot. They do not index the BSNES movie.
+
+* At 565 the first slide started. The former preparation sequence exhausted
+  its 29 ticks before the 50-tick windup ended.
+* At 2044 the ordinary jump began. It used ten preparation ticks, sampled
+  the target at takeoff and divided the fractional displacement by 68.
+* At 2175 and 2370 breath was drawn twice in succession. The first statues
+  were still present. At 3181 a left-facing breath started with the two
+  right-facing statues from frame 2860 still alive.
+* Starting at 2949 ice emission continued on the 55-tick clock after the
+  non-looping 26-tick body animation had stopped. The original movie
+  defeated Penguin on input 4517. With new attack timings, subsequent inputs
+  no longer represent the same fight. Use the separate native reference
+  for the calibrated trajectory.
+
+The USA 1.0 and 1.1 tables at $AF:CFE0 agree for the 282 bytes of
+assembly $67 including all 17 script offsets. Entries are duration,
+control and image. The actor stores remaining ticks at +$13, script pointer
+at +$14 and image at +$17 (mask off bit 7). All code addresses below
+are USA 1.0. The corresponding USA 1.1 dispatch is at $81:B6F3
+instead of $81:B6E9, with the listed action addresses shifted by ten bytes.
+
+| Action | Entry | Reviewed timing and branching |
+|---|---|---|
+| 00 ice | B6F5 | Script 01 uses 11+11+11+11+5+6. Shoot on entering image 07, face the player on the high marker. After shot four, switch to idle for 120 ticks at the marker. |
+| 02 lever | B78C | Script 05 prepares for 16+5+5+5 before moving. Script 09 reaches the held pose after 24 ticks. Fall after another 30. Landing takes 6+6 before 30 idle ticks. |
+| 04 slide | B884 | Script 02 uses 11+11+11+11+6 before the sound and slide hitbox. Movement starts one update later. B925 decrements 30 and calls the selector on a nonzero result, consistent with the single recovery update in the capture. |
+| 06 jump | B931 | B958 captures signed integer distance times four subpixels before script 05. Upward velocity starts at $087E. B9AA caps downward speed at seven. Script 08 lands for 6+6, then B9CF/B9E6 wait 30 ticks. |
+| 08 breath | B9F2 | BA01 checks eight slots from $1428 for active $1A with nonzero subtype. Any survivor clears action and substate, restoring ice dispatch without another RNG draw. Otherwise script 01 runs for 44 ticks, then 0E alternates every four ticks over two 60-tick phases. |
+| 0A recoil | BAB5 | Script 04 changes image after 16 ticks and holds the second. Grounded recoil and airborne landing remain independently timed. |
+
+The body sequence test reads durations directly from the local USA 1.0 ROM
+when XSHARP_TEST_ROM_X1 is set. It checks each frame boundary in the
+registered sequences, independently of attack selection and physics.
+The sheet still shares a single crop for recoil images 0B/0C and does not
+resolve every transitional image of slide and jump separately. This is
+timing coverage, not pixel equivalence. A native ordinary jump capture and
+an uninterrupted four-shot volley remain useful for end-to-end checks.

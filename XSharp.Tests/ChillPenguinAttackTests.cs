@@ -17,6 +17,82 @@ public sealed class ChillPenguinAttackTests
     public void FightDrawsUseTheCurrentActionAndLowNibble(ChillPenguinState previous, int seed, ChillPenguinState expected)
         => Assert.Equal(expected, ChillPenguin.SelectAttack(previous, (ushort) seed));
 
+    private sealed class BodySheet : XSharp.Engine.Graphics.SpriteSheet
+    {
+        public override Frame AddFrame(Box box, Box hitbox)
+        {
+            var frame = CreateFrame(frames.Count, box, hitbox, null!, true);
+            frames.Add(frame);
+            return frame;
+        }
+    }
+
+    [Theory]
+    [InlineData("Idle", 116, 0)]
+    [InlineData("ShootingIce", 55, 0)]
+    [InlineData("Blowing", 52, 44)]
+    [InlineData("PreSliding", 50, -1)]
+    [InlineData("PreJumping", 31, -1)]
+    [InlineData("TakingDamage", 32, 16)]
+    public void BodySequencesFollowNativePoseClocks(string name, int ticks, int loop)
+    {
+        using var sheet = new BodySheet();
+        ChillPenguin.ConfigureBodyAnimations(sheet);
+        var sequence = sheet.GetFrameSequence(name);
+        Assert.Equal(ticks, sequence.Count);
+        Assert.Equal(loop, sequence.LoopFromFrame);
+    }
+
+    [Theory]
+    [InlineData(0, true, true, true)]
+    [InlineData(0, true, false, true)]
+    [InlineData(0, false, true, true)]
+    [InlineData(0, false, false, false)]
+    [InlineData(105, true, true, false)]
+    public void ExistingSculptureRejectsOnlyTheNextBreath(int tick, bool left, bool right, bool expected)
+        => Assert.Equal(expected, ChillPenguin.RejectBreath(tick, left, right));
+
+    [Fact]
+    public void JumpLocksIntegerDisplacementInSixtyFourths()
+    {
+        Assert.Equal(-696, ChillPenguin.JumpVelocityX(7710.875, 7884.5).RawValue >> 8);
+        Assert.Equal(696, ChillPenguin.JumpVelocityX(7884.5, 7710.875).RawValue >> 8);
+    }
+
+    [SourceFact]
+    public void EachBodyPoseDurationMatchesAssembly67()
+    {
+        var rom = RomImage.Load(Environment.GetEnvironmentVariable("XSHARP_TEST_ROM_X1")!);
+        int table = rom.Number(0xAFA000 + 3 * 0x67, 3);
+        using var sheet = new BodySheet();
+        ChillPenguin.ConfigureBodyAnimations(sheet);
+        void Check(string name, int script, int poses, int start = 0)
+        {
+            int address = table + rom.Number(table + 2 * script, 2);
+            var sequence = sheet.GetFrameSequence(name);
+            int tick = start;
+            for (int i = 0; i < poses; i++)
+            {
+                int duration = rom.Number(address + 3 * i, 1);
+                var frame = sequence[tick];
+                if (tick > 0)
+                    Assert.NotSame(sequence[tick - 1], frame);
+                for (int offset = 0; offset < duration; offset++)
+                    Assert.Same(frame, sequence[tick++]);
+            }
+            if (name != "Blowing" || start != 0)
+                Assert.Equal(sequence.Count, tick);
+        }
+        Check("Idle", 0, 12);
+        Check("ShootingIce", 1, 6);
+        Check("PreSliding", 2, 5);
+        Check("TakingDamage", 4, 2);
+        Check("PreJumping", 5, 4);
+        Check("Landing", 8, 2);
+        Check("Blowing", 1, 4);
+        Check("Blowing", 14, 2, 44);
+    }
+
     private sealed class SemiProbe : BusterSemiCharged
     {
         public bool Touches(Enemy target) => CheckTouching(target);

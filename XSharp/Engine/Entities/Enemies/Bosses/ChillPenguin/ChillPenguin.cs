@@ -1,4 +1,4 @@
-﻿using XSharp.Engine.Graphics;
+using XSharp.Engine.Graphics;
 using XSharp.Graphics;
 using XSharp.Math.Fixed;
 using XSharp.Math.Fixed.Geometry;
@@ -68,10 +68,10 @@ public class ChillPenguin : Boss, IFSMEntity<ChillPenguinState>
     public static readonly Box PENGUIN_SLIDE_HITBOX = ((-8, 8), (-17, -9), (17, 9));
     public static readonly Box PENGUIN_TAKING_DAMAGE_HITBOX = ((10, -7), (-9, -12), (9, 12));
 
-    public const int PENGUIN_JUMP_FRAMES = 68;
+    public const int PENGUIN_JUMP_FRAMES = 64;
     public static readonly FixedSingle PENGUIN_JUMP_SPEED_Y = 2174 / 256.0;
 
-    public const int PENGUIN_FRAMES_BEFORE_HANGING_JUMP = 22;
+    public const int PENGUIN_FRAMES_BEFORE_HANGING_JUMP = 1;
     public const int PENGUIN_FRAMES_TO_HANG = 32;
     public const int PENGUIN_FRAMES_BEFORE_SNOW_AFTER_HANGING = 24;
     public const int PENGUIN_FRAMES_BEFORE_STOP_HANGING = 54;
@@ -139,121 +139,11 @@ public class ChillPenguin : Boss, IFSMEntity<ChillPenguinState>
         spriteSheet.CurrentTexture = Engine.CreateImageTextureFromEmbeddedResource("Sprites.Enemies.Bosses.X1.Penguin.png");
         spriteSheet.CurrentPalette = palette;
 
-        // 0
-        var sequence = spriteSheet.AddFrameSquence("FallingIntroducing");
-        sequence.OriginOffset = -PENGUIN_COLLISION_BOX.Origin - PENGUIN_COLLISION_BOX.Mins;
-        sequence.Hitbox = PENGUIN_COLLISION_BOX;
-        sequence.AddFrame(2, 15, 170, 20, 35, 44, 1, true);
-
-        sequence = spriteSheet.AddFrameSquence("LandingIntroducing");
-        sequence.OriginOffset = -PENGUIN_COLLISION_BOX.Origin - PENGUIN_COLLISION_BOX.Mins;
-        sequence.Hitbox = PENGUIN_COLLISION_BOX;
-        sequence.AddFrame(7, 1, 136, 172, 39, 35, 6);
-        sequence.AddFrame(6, -2, 96, 175, 38, 32, 6);
-
-        sequence = spriteSheet.AddFrameSquence("Introducing");
-        sequence.OriginOffset = -PENGUIN_COLLISION_BOX.Origin - PENGUIN_COLLISION_BOX.Mins;
-        sequence.Hitbox = PENGUIN_COLLISION_BOX;
-        sequence.AddFrame(6, 2, 6, 177, 38, 36, 6);
-        sequence.AddFrame(7, 0, 136, 172, 39, 35, 6);
-        sequence.AddFrame(6, -2, 96, 175, 38, 32, 5);
-        sequence.AddFrame(3, 3, 48, 76, 42, 37, 5);
-        sequence.AddFrame(3, 3, 94, 76, 43, 37, 5);
-        sequence.AddFrame(7, 2, 141, 77, 39, 36, 1, true);
-
-        sequence = spriteSheet.AddFrameSquence("IntroducingEnd");
-        sequence.OriginOffset = -PENGUIN_COLLISION_BOX.Origin - PENGUIN_COLLISION_BOX.Mins;
-        sequence.Hitbox = PENGUIN_COLLISION_BOX;
-        sequence.AddFrame(6, 2, 184, 77, 38, 36, 1, true);
-
-        sequence = spriteSheet.AddFrameSquence("Idle");
-        sequence.OriginOffset = -PENGUIN_HITBOX.Origin - PENGUIN_HITBOX.Mins;
-        sequence.Hitbox = PENGUIN_HITBOX;
-        sequence.AddFrame(10, 4, 6, 77, 38, 36, 15);
-        sequence.AddFrame(10, 4, 184, 77, 38, 36, 15);
-        sequence.AddFrame(10, 4, 6, 77, 38, 36, 15);
-        sequence.AddFrame(10, 4, 184, 77, 38, 36, 15);
-        sequence.AddFrame(10, 4, 6, 77, 38, 36, 7);
-        sequence.AddFrame(11, 3, 136, 172, 39, 35, 7, true);
-        sequence.AddFrame(10, 4, 6, 77, 38, 36, 7);
-
-        sequence = spriteSheet.AddFrameSquence("ShootingIce");
-        sequence.OriginOffset = -PENGUIN_HITBOX.Origin - PENGUIN_HITBOX.Mins;
-        sequence.Hitbox = PENGUIN_HITBOX;
-        sequence.AddFrame(11, 3, 136, 172, 39, 35, 6);
-        sequence.AddFrame(7, 5, 48, 76, 42, 37, 5);
-        sequence.AddFrame(7, 5, 94, 76, 43, 37, 5);
-        sequence.AddFrame(16, 3, 132, 129, 42, 35, 5);
-        sequence.AddFrame(14, 3, 174, 129, 43, 35, 5);
-
-        sequence = spriteSheet.AddFrameSquence("PreSliding");
-        sequence.OriginOffset = -PENGUIN_HITBOX.Origin - PENGUIN_HITBOX.Mins;
-        sequence.Hitbox = PENGUIN_HITBOX;
-        sequence.AddFrame(7, 5, 48, 76, 42, 37, 11);
-        sequence.AddFrame(7, 5, 94, 76, 43, 37, 11);
-        sequence.AddFrame(8, 3, 90, 130, 37, 34, 7);
-
-        sequence = spriteSheet.AddFrameSquence("Sliding");
-        sequence.OriginOffset = -PENGUIN_SLIDE_HITBOX.Origin - PENGUIN_SLIDE_HITBOX.Mins;
-        sequence.Hitbox = PENGUIN_SLIDE_HITBOX;
-        sequence.AddFrame(0, 9, 221, 133, 40, 31, 1, true);
-
-        sequence = spriteSheet.AddFrameSquence("Blowing");
-        sequence.OriginOffset = -PENGUIN_HITBOX.Origin - PENGUIN_HITBOX.Mins;
-        sequence.Hitbox = PENGUIN_HITBOX;
-        sequence.AddFrame(7, 5, 48, 76, 42, 37, 11);
-        sequence.AddFrame(7, 5, 94, 76, 43, 37, 11);
-        sequence.AddFrame(16, 3, 132, 129, 42, 35, 4, true);
-        sequence.AddFrame(14, 3, 174, 129, 43, 35, 4);
-
-        sequence = spriteSheet.AddFrameSquence("PreJumping");
-        sequence.OriginOffset = -PENGUIN_HITBOX.Origin - PENGUIN_HITBOX.Mins;
-        sequence.Hitbox = PENGUIN_HITBOX;
-        sequence.AddFrame(5, 0, 96, 175, 38, 32, 5);
-        sequence.AddFrame(8, 6, 8, 127, 36, 38, 5);
-
-        sequence = spriteSheet.AddFrameSquence("Jumping");
-        sequence.OriginOffset = -PENGUIN_JUMP_HITBOX.Origin - PENGUIN_JUMP_HITBOX.Mins;
-        sequence.Hitbox = PENGUIN_JUMP_HITBOX;
-        sequence.AddFrame(10, 4, 47, 127, 37, 38, 1, true);
-
-        sequence = spriteSheet.AddFrameSquence("Falling");
-        sequence.OriginOffset = -PENGUIN_HITBOX.Origin - PENGUIN_HITBOX.Mins;
-        sequence.Hitbox = PENGUIN_HITBOX;
-        sequence.AddFrame(5, 14, 170, 20, 35, 44, 1, true);
-
-        sequence = spriteSheet.AddFrameSquence("Landing");
-        sequence.OriginOffset = -PENGUIN_HITBOX.Origin - PENGUIN_HITBOX.Mins;
-        sequence.Hitbox = PENGUIN_HITBOX;
-        sequence.AddFrame(11, 3, 136, 172, 39, 35, 6);
-        sequence.AddFrame(10, 0, 96, 175, 38, 32, 6);
-
-        sequence = spriteSheet.AddFrameSquence("Hanging");
-        sequence.OriginOffset = -PENGUIN_HITBOX.Origin - PENGUIN_HITBOX.Mins;
-        sequence.Hitbox = PENGUIN_HITBOX;
-        sequence.AddFrame(5, 19, 12, 4, 36, 60, 8);
-        sequence.AddFrame(5, 19, 54, 4, 34, 58, 8);
-        sequence.AddFrame(5, 19, 95, 4, 32, 60, 8);
-        sequence.AddFrame(6, 20, 131, 4, 32, 60, 1, true);
-
-        sequence = spriteSheet.AddFrameSquence("TakingDamage");
-        sequence.OriginOffset = -PENGUIN_TAKING_DAMAGE_HITBOX.Origin - PENGUIN_TAKING_DAMAGE_HITBOX.Mins;
-        sequence.Hitbox = PENGUIN_TAKING_DAMAGE_HITBOX;
-        sequence.AddFrame(14, 4, 9, 169, 35, 41, 1, true);
-
-        sequence = spriteSheet.AddFrameSquence("Dying");
-        sequence.OriginOffset = -PENGUIN_TAKING_DAMAGE_HITBOX.Origin - PENGUIN_TAKING_DAMAGE_HITBOX.Mins;
-        sequence.Hitbox = PENGUIN_TAKING_DAMAGE_HITBOX;
-        sequence.AddFrame(15, 3, 9, 169, 35, 41, 1, true);
-
-        sequence = spriteSheet.AddFrameSquence("InFlames");
-        sequence.OriginOffset = -PENGUIN_TAKING_DAMAGE_HITBOX.Origin - PENGUIN_TAKING_DAMAGE_HITBOX.Mins;
-        sequence.Hitbox = PENGUIN_TAKING_DAMAGE_HITBOX;
-        sequence.AddFrame(16, 7, 52, 165, 38, 47, 21);
+        ConfigureBodyAnimations(spriteSheet);
 
         spriteSheet.CurrentPalette = null;
 
-        sequence = spriteSheet.AddFrameSquence("Ice");
+        var sequence = spriteSheet.AddFrameSquence("Ice");
         sequence.OriginOffset = -PENGUIN_ICE_HITBOX.Origin - PENGUIN_ICE_HITBOX.Mins;
         sequence.Hitbox = PENGUIN_ICE_HITBOX;
         sequence.AddFrame(0, 2, 57, 232, 14, 14, 1, true);
@@ -302,6 +192,135 @@ public class ChillPenguin : Boss, IFSMEntity<ChillPenguinState>
 
         spriteSheet.ReleaseCurrentTexture();
     }
+    internal static void ConfigureBodyAnimations(SpriteSheet spriteSheet)
+    {
+        // X1 assembly $67, scripts at $AF:CFE0. The legacy sheet has
+        // only one damage crop for both $0B and $0C.
+        var sequence = spriteSheet.AddFrameSquence("FallingIntroducing");
+        sequence.OriginOffset = -PENGUIN_COLLISION_BOX.Origin - PENGUIN_COLLISION_BOX.Mins;
+        sequence.Hitbox = PENGUIN_COLLISION_BOX;
+        sequence.AddFrame(2, 15, 170, 20, 35, 44, 1, true);
+
+        sequence = spriteSheet.AddFrameSquence("LandingIntroducing");
+        sequence.OriginOffset = -PENGUIN_COLLISION_BOX.Origin - PENGUIN_COLLISION_BOX.Mins;
+        sequence.Hitbox = PENGUIN_COLLISION_BOX;
+        sequence.AddFrame(7, 1, 136, 172, 39, 35, 6);
+        sequence.AddFrame(6, -2, 96, 175, 38, 32, 6);
+
+        sequence = spriteSheet.AddFrameSquence("Introducing");
+        sequence.OriginOffset = -PENGUIN_COLLISION_BOX.Origin - PENGUIN_COLLISION_BOX.Mins;
+        sequence.Hitbox = PENGUIN_COLLISION_BOX;
+        sequence.AddFrame(6, 2, 6, 177, 38, 36, 6);
+        sequence.AddFrame(7, 0, 136, 172, 39, 35, 6);
+        sequence.AddFrame(6, -2, 96, 175, 38, 32, 5);
+        sequence.AddFrame(3, 3, 48, 76, 42, 37, 5);
+        sequence.AddFrame(3, 3, 94, 76, 43, 37, 5);
+        sequence.AddFrame(7, 2, 141, 77, 39, 36, 1, true);
+
+        sequence = spriteSheet.AddFrameSquence("IntroducingEnd");
+        sequence.OriginOffset = -PENGUIN_COLLISION_BOX.Origin - PENGUIN_COLLISION_BOX.Mins;
+        sequence.Hitbox = PENGUIN_COLLISION_BOX;
+        sequence.AddFrame(6, 2, 184, 77, 38, 36, 1, true);
+
+        sequence = spriteSheet.AddFrameSquence("Idle");
+        sequence.OriginOffset = -PENGUIN_HITBOX.Origin - PENGUIN_HITBOX.Mins;
+        sequence.Hitbox = PENGUIN_HITBOX;
+        sequence.AddFrame(10, 4, 6, 77, 38, 36, 15, true);
+        sequence.AddFrame(10, 4, 184, 77, 38, 36, 15);
+        sequence.AddFrame(10, 4, 6, 77, 38, 36, 15);
+        sequence.AddFrame(10, 4, 184, 77, 38, 36, 15);
+        sequence.AddFrame(10, 4, 6, 77, 38, 36, 7);
+        sequence.AddFrame(11, 3, 136, 172, 39, 35, 7);
+        sequence.AddFrame(10, 4, 6, 77, 38, 36, 7);
+        sequence.AddFrame(11, 3, 136, 172, 39, 35, 7);
+        sequence.AddFrame(10, 4, 6, 77, 38, 36, 7);
+        sequence.AddFrame(11, 3, 136, 172, 39, 35, 7);
+        sequence.AddFrame(10, 4, 6, 77, 38, 36, 7);
+        sequence.AddFrame(11, 3, 136, 172, 39, 35, 7);
+
+        sequence = spriteSheet.AddFrameSquence("ShootingIce");
+        sequence.OriginOffset = -PENGUIN_HITBOX.Origin - PENGUIN_HITBOX.Mins;
+        sequence.Hitbox = PENGUIN_HITBOX;
+        sequence.AddFrame(10, 4, 6, 77, 38, 36, 11, true);
+        sequence.AddFrame(11, 3, 136, 172, 39, 35, 11);
+        sequence.AddFrame(7, 5, 48, 76, 42, 37, 11);
+        sequence.AddFrame(7, 5, 94, 76, 43, 37, 11);
+        sequence.AddFrame(16, 3, 132, 129, 42, 35, 5);
+        sequence.AddFrame(14, 3, 174, 129, 43, 35, 6);
+
+        sequence = spriteSheet.AddFrameSquence("PreSliding");
+        sequence.OriginOffset = -PENGUIN_HITBOX.Origin - PENGUIN_HITBOX.Mins;
+        sequence.Hitbox = PENGUIN_HITBOX;
+        sequence.AddFrame(10, 4, 6, 77, 38, 36, 11);
+        sequence.AddFrame(11, 3, 136, 172, 39, 35, 11);
+        sequence.AddFrame(7, 5, 48, 76, 42, 37, 11);
+        sequence.AddFrame(7, 5, 94, 76, 43, 37, 11);
+        sequence.AddFrame(8, 3, 90, 130, 37, 34, 6);
+
+        sequence = spriteSheet.AddFrameSquence("Sliding");
+        sequence.OriginOffset = -PENGUIN_SLIDE_HITBOX.Origin - PENGUIN_SLIDE_HITBOX.Mins;
+        sequence.Hitbox = PENGUIN_SLIDE_HITBOX;
+        sequence.AddFrame(0, 9, 221, 133, 40, 31, 1, true);
+
+        sequence = spriteSheet.AddFrameSquence("Blowing");
+        sequence.OriginOffset = -PENGUIN_HITBOX.Origin - PENGUIN_HITBOX.Mins;
+        sequence.Hitbox = PENGUIN_HITBOX;
+        sequence.AddFrame(10, 4, 6, 77, 38, 36, 11);
+        sequence.AddFrame(11, 3, 136, 172, 39, 35, 11);
+        sequence.AddFrame(7, 5, 48, 76, 42, 37, 11);
+        sequence.AddFrame(7, 5, 94, 76, 43, 37, 11);
+        sequence.AddFrame(14, 3, 174, 129, 43, 35, 4, true);
+        sequence.AddFrame(16, 3, 132, 129, 42, 35, 4);
+
+        sequence = spriteSheet.AddFrameSquence("PreJumping");
+        sequence.OriginOffset = -PENGUIN_HITBOX.Origin - PENGUIN_HITBOX.Mins;
+        sequence.Hitbox = PENGUIN_HITBOX;
+        sequence.AddFrame(10, 4, 6, 77, 38, 36, 16);
+        sequence.AddFrame(11, 3, 136, 172, 39, 35, 5);
+        sequence.AddFrame(10, 0, 96, 175, 38, 32, 5);
+        sequence.AddFrame(8, 6, 8, 127, 36, 38, 5);
+
+        sequence = spriteSheet.AddFrameSquence("Jumping");
+        sequence.OriginOffset = -PENGUIN_JUMP_HITBOX.Origin - PENGUIN_JUMP_HITBOX.Mins;
+        sequence.Hitbox = PENGUIN_JUMP_HITBOX;
+        sequence.AddFrame(10, 4, 47, 127, 37, 38, 1, true);
+
+        sequence = spriteSheet.AddFrameSquence("Falling");
+        sequence.OriginOffset = -PENGUIN_HITBOX.Origin - PENGUIN_HITBOX.Mins;
+        sequence.Hitbox = PENGUIN_HITBOX;
+        sequence.AddFrame(5, 14, 170, 20, 35, 44, 1, true);
+
+        sequence = spriteSheet.AddFrameSquence("Landing");
+        sequence.OriginOffset = -PENGUIN_HITBOX.Origin - PENGUIN_HITBOX.Mins;
+        sequence.Hitbox = PENGUIN_HITBOX;
+        sequence.AddFrame(11, 3, 136, 172, 39, 35, 6);
+        sequence.AddFrame(10, 0, 96, 175, 38, 32, 6);
+
+        sequence = spriteSheet.AddFrameSquence("Hanging");
+        sequence.OriginOffset = -PENGUIN_HITBOX.Origin - PENGUIN_HITBOX.Mins;
+        sequence.Hitbox = PENGUIN_HITBOX;
+        sequence.AddFrame(5, 19, 12, 4, 36, 60, 8);
+        sequence.AddFrame(5, 19, 54, 4, 34, 58, 8);
+        sequence.AddFrame(5, 19, 95, 4, 32, 60, 8);
+        sequence.AddFrame(6, 20, 131, 4, 32, 60, 1, true);
+
+        sequence = spriteSheet.AddFrameSquence("TakingDamage");
+        sequence.OriginOffset = -PENGUIN_TAKING_DAMAGE_HITBOX.Origin - PENGUIN_TAKING_DAMAGE_HITBOX.Mins;
+        sequence.Hitbox = PENGUIN_TAKING_DAMAGE_HITBOX;
+        sequence.AddFrame(14, 4, 9, 169, 35, 41, 16);
+        sequence.AddFrame(14, 4, 9, 169, 35, 41, 16, true);
+
+        sequence = spriteSheet.AddFrameSquence("Dying");
+        sequence.OriginOffset = -PENGUIN_TAKING_DAMAGE_HITBOX.Origin - PENGUIN_TAKING_DAMAGE_HITBOX.Mins;
+        sequence.Hitbox = PENGUIN_TAKING_DAMAGE_HITBOX;
+        sequence.AddFrame(15, 3, 9, 169, 35, 41, 1, true);
+
+        sequence = spriteSheet.AddFrameSquence("InFlames");
+        sequence.OriginOffset = -PENGUIN_TAKING_DAMAGE_HITBOX.Origin - PENGUIN_TAKING_DAMAGE_HITBOX.Mins;
+        sequence.Hitbox = PENGUIN_TAKING_DAMAGE_HITBOX;
+        sequence.AddFrame(16, 7, 52, 165, 38, 47, 21);
+    }
+
     #endregion
 
     private ChillPenguinState lastState;
@@ -406,7 +425,12 @@ public class ChillPenguin : Boss, IFSMEntity<ChillPenguinState>
     internal override int IntroSpawnDelay => 59;
 
     protected override FixedSingle GetTerminalDownwardSpeed()
-        => State is ChillPenguinState.INTRODUCING or ChillPenguinState.HANGING ? 10 : base.GetTerminalDownwardSpeed();
+        => State switch
+        {
+            ChillPenguinState.INTRODUCING or ChillPenguinState.HANGING => 10,
+            ChillPenguinState.JUMPING => 7, // $81:B9AA clamps native VY to $F900.
+            _ => base.GetTerminalDownwardSpeed()
+        };
 
     public override FixedSingle GetGravity()
     {
@@ -485,7 +509,7 @@ public class ChillPenguin : Boss, IFSMEntity<ChillPenguinState>
                 {
                     arenaFloor = Origin.Y;
                     introLandingTicks = 0;
-                    SetCurrentAnimationByName("LandingIntroducing");
+                    SetCurrentAnimationByName("LandingIntroducing", 0);
                 }
                 break;
 
@@ -494,7 +518,7 @@ public class ChillPenguin : Boss, IFSMEntity<ChillPenguinState>
                 PlaceWithoutCollision((Origin.X, RequestedPhysicsOrigin.Y +
                     (Origin.Y.Floor() - RequestedPhysicsOrigin.Y.Floor())));
                 leverLandingTicks = 0;
-                SetCurrentAnimationByName("Landing");
+                SetCurrentAnimationByName("Landing", 0);
                 return;
 
             case ChillPenguinState.TAKING_DAMAGE:
@@ -502,7 +526,7 @@ public class ChillPenguin : Boss, IFSMEntity<ChillPenguinState>
                 break;
 
             default:
-                SetCurrentAnimationByName("Landing");
+                SetCurrentAnimationByName("Landing", 0);
                 break;
         }
 
@@ -677,7 +701,7 @@ public class ChillPenguin : Boss, IFSMEntity<ChillPenguinState>
         }
 
         var next = SelectAttack(previous, Engine.RNG.NextValue());
-        // Re-enter through idle when the table picks a second consecutive slide.
+        // Restart the animation and state clock for a consecutive draw.
         if (State == next)
             State = ChillPenguinState.IDLE;
         State = next;
@@ -705,12 +729,15 @@ public class ChillPenguin : Boss, IFSMEntity<ChillPenguinState>
 
     private void OnShootingIce(EntityState state, long frameCounter)
     {
-        // Four 11-tick poses, then 5+6 ticks before the next windup.
+        // $81:B761 enters recovery at the fourth marker, before the loop.
+        const int lastMarker = 3 * 55 + PENGUIN_SHOT_START_FRAME + 5;
+        if (frameCounter <= lastMarker && frameCounter % 55 >= PENGUIN_SHOT_START_FRAME + 5)
+            FaceToPlayer();
         if (frameCounter < 4 * 55 && frameCounter % 55 == PENGUIN_SHOT_START_FRAME)
             ShootIce();
-        if (frameCounter == 4 * 55 - 1)
+        if (frameCounter == lastMarker)
             SetCurrentAnimationByName("Idle", 0);
-        if (frameCounter == 4 * 55 - 1 + 120)
+        if (frameCounter == lastMarker + 120)
             ChooseAttack(ChillPenguinState.SHOOTING_ICE);
     }
 
@@ -743,8 +770,18 @@ public class ChillPenguin : Boss, IFSMEntity<ChillPenguinState>
         nativeBlowingSound = false;
     }
 
+    // $81:BA01..BA29 resets both action bytes when a sculpture survives.
+    internal static bool RejectBreath(long tick, bool firstAlive, bool secondAlive)
+        => tick == 0 && (firstAlive || secondAlive);
+
     private void OnBlowing(EntityState state, long frameCounter)
     {
+        if (RejectBreath(frameCounter, Sculpture1.Alive, Sculpture2.Alive))
+        {
+            State = ChillPenguinState.SHOOTING_ICE;
+            return;
+        }
+
         switch (frameCounter)
         {
             // X1 $81:BA4E..BABE. Two one-second phases share a
@@ -816,12 +853,15 @@ public class ChillPenguin : Boss, IFSMEntity<ChillPenguinState>
     private void StepSlide(int tick)
     {
         if (tick == 1)
+        {
+            SetCurrentAnimationByName("PreSliding", 0);
             Velocity = (Direction == Direction.LEFT ? -PENGUIN_SLIDE_INITIAL_SPEED : PENGUIN_SLIDE_INITIAL_SPEED, 0);
+        }
         if (tick == 51)
         {
             if (!PlayNativeSound(0x49, "Chill Penguin slide"))
                 Engine.PlaySound(4, "Misc. dash, jump, move (3)");
-            SetCurrentAnimationByName("Sliding");
+            SetCurrentAnimationByName("Sliding", 0);
         }
         if (tick < 52) return;
         if (Velocity.X == 0)
@@ -831,6 +871,8 @@ public class ChillPenguin : Boss, IFSMEntity<ChillPenguinState>
         }
         Velocity += (Velocity.X < 0 ? PENGUIN_SLIDE_DECELARATION : -PENGUIN_SLIDE_DECELARATION, 0);
         MoveInArena(true);
+        if (Velocity.X == 0)
+            SetCurrentAnimationByName("Idle", 0);
     }
 
     private void OnEndSliding(EntityState state)
@@ -839,12 +881,28 @@ public class ChillPenguin : Boss, IFSMEntity<ChillPenguinState>
         HitResponse = HitResponse.ACCEPT;
     }
 
+    internal static FixedSingle JumpVelocityX(FixedSingle playerX, FixedSingle bossX)
+        => (FixedSingle)(playerX.Floor() - bossX.Floor()) / PENGUIN_JUMP_FRAMES;
+
+    private FixedSingle jumpSpeedX;
+    private int jumpRecovery;
+
     private void OnStartJumping(EntityState state, EntityState lastState)
     {
+        jumpRecovery = -1;
     }
 
     private void OnJumping(EntityState state, long frameCounter)
     {
+        // $81:B958 captures integer displacement before the windup.
+        if (frameCounter == 0)
+            jumpSpeedX = JumpVelocityX(Engine.Player.Origin.X, Origin.X);
+        if (jumpRecovery >= 0)
+        {
+            if (++jumpRecovery == 30)
+                ChooseAttack(ChillPenguinState.JUMPING);
+            return;
+        }
         if (!Landed && Velocity.Y > 0 && CurrentAnimationName != "Falling")
             SetCurrentAnimationByName("Falling", 0);
     }
@@ -986,7 +1044,6 @@ public class ChillPenguin : Boss, IFSMEntity<ChillPenguinState>
                 {
                     case ChillPenguinState.JUMPING:
                     {
-                        FixedSingle jumpSpeedX = (Engine.Player.Origin.X - Origin.X) / PENGUIN_JUMP_FRAMES;
                         Velocity = (jumpSpeedX, -PENGUIN_JUMP_SPEED_Y);
                         break;
                     }
@@ -995,15 +1052,20 @@ public class ChillPenguin : Boss, IFSMEntity<ChillPenguinState>
                         return;
                 }
 
-                SetCurrentAnimationByName("Jumping");
+                SetCurrentAnimationByName("Jumping", 0);
                 break;
 
             case "LandingIntroducing":
-                SetCurrentAnimationByName("Introducing");
+                SetCurrentAnimationByName("Introducing", 0);
                 break;
 
             case "Landing":
-                if (State != ChillPenguinState.HANGING)
+                if (State == ChillPenguinState.JUMPING)
+                {
+                    jumpRecovery = 0;
+                    SetCurrentAnimationByName("Idle", 0);
+                }
+                else if (State != ChillPenguinState.HANGING)
                     State = ChillPenguinState.IDLE;
                 break;
         }
