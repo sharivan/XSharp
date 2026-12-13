@@ -62,6 +62,60 @@ class NativeAudioDistributionTests(unittest.TestCase):
     def assets(self, root):
         return root / "Assets/Sounds/Native"
 
+    def test_parallel_asset_projects_build_distribution_tool_once(self):
+        # A separate SDK tool records actual build requests, including incremental
+        # ones. All three consumers must still run their own distribution pass.
+        build = self.root / "build"
+        build.mkdir()
+        for name in ("NativeAudioAssets.targets", "NativeAudioExtractor.proj"):
+            path = REPO / "build" / name
+            shutil.copy(path, build)
+        tool = self.root / "AudioExtractor"
+        tool.mkdir()
+        (tool / "AudioExtractor.csproj").write_text("""<Project Sdk="Microsoft.NET.Sdk">
+          <PropertyGroup><TargetFramework>net9.0</TargetFramework><OutputType>Exe</OutputType>
+            <AssemblyName>XSharp.Tools.Audio</AssemblyName></PropertyGroup>
+          <Target Name="Record" BeforeTargets="CoreCompile">
+            <Touch Files="$(MSBuildProjectDirectory)/$([System.Guid]::NewGuid()).stamp" AlwaysCreate="true" />
+          </Target></Project>""")
+        (tool / "Program.cs").write_text("""using System;
+using System.IO;
+var output = args[Array.IndexOf(args, "--output") + 1];
+Directory.CreateDirectory(output);
+File.WriteAllText(Path.Combine(output, ".source-overrides.txt"), "");
+File.WriteAllText(Path.Combine(output, "game.txt"), args[Array.IndexOf(args, "--games") + 1]);
+""")
+        for game in ("X1", "X2", "X3"):
+            (self.root / (game + ".proj")).write_text(f"""<Project>
+              <PropertyGroup>
+                <XSharpNativeAudioRoot>$(MSBuildThisFileDirectory)source/</XSharpNativeAudioRoot>
+                <XSharpNativeMusicCacheRoot>$(MSBuildThisFileDirectory)cache/</XSharpNativeMusicCacheRoot>
+                <XSharpNativeMusicFormat>mp3</XSharpNativeMusicFormat>
+                <XSharpNativeAudioGames>{game}</XSharpNativeAudioGames>
+              </PropertyGroup>
+              <Import Project="build/NativeAudioAssets.targets" />
+            </Project>""")
+        self.project.write_text("""<Project><Target Name="Run">
+          <MSBuild Projects="X1.proj;X2.proj;X3.proj" Targets="PrepareXSharpNativeMusic"
+                   BuildInParallel="true" />
+        </Target></Project>""")
+        env = {k: v for k, v in os.environ.items() if k.lower() != "xsharpnativeaudioextractorpath"}
+        for prebuilt in (False, True):
+            if prebuilt:
+                # CI supplies the DLL explicitly. Reuse the first run's product
+                # and ensure no tool project is required on the second run.
+                binary = next(build.rglob("XSharp.Tools.Audio.runtimeconfig.json"))
+                env["XSharpNativeAudioExtractorPath"] = str(binary.with_suffix("").with_suffix(".dll"))
+                (build / "NativeAudioExtractor.proj").unlink()
+                for receipt in self.root.glob("cache/*/game.txt"):
+                    receipt.unlink()
+            result = subprocess.run(["dotnet", "msbuild", str(self.project), "-nologo", "-m:3", "-v:q"],
+                                    stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True,
+                                    errors="replace", env=env)
+            self.assertEqual(result.returncode, 0, result.stdout)
+            self.assertEqual(len(list(tool.glob("*.stamp"))), 1)
+            self.assertEqual(sorted(p.read_text() for p in self.root.glob("cache/*/game.txt")), ["X1", "X2", "X3"])
+
     def test_full_hosts_keep_music_by_default(self):
         self.build()
         for destination in (self.output, self.publish):

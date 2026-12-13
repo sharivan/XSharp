@@ -6,6 +6,13 @@ FLAC. Ordinary effects retain their original files and PCM. Stage music and
 reviewed musical effects (X1 AE, X2/X3 5B capsule themes) are distributed as
 44,100 Hz LAME VBR MP3, quality 2 by default.
 
+Parallel builds use a shared MSBuild target in `build/NativeAudioExtractor.proj`.
+It builds the tool once per build graph under `build/obj/native-audio-tool`,
+isolated from the solution's own AudioExtractor outputs. Each game still runs
+its own distribution pass. Setting `XSharpNativeAudioExtractorPath` to a
+prebuilt DLL bypasses the tool build, as in release CI. Source-format builds
+and builds without manifests do not need the tool.
+
 Conversion occurs during build/publish. Playback still decodes once during
 level precache into the normal PCM cache. MP3 is lossy; exact original PCM
 remains available in canonical FLAC. Runtime needs no encoder, extractor or ROM.

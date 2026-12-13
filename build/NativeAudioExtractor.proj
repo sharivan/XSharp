@@ -1,0 +1,15 @@
+<Project>
+  <!-- Keep the standalone tool separate from both host publish properties and
+       a concurrent solution build of AudioExtractor itself. The outer MSBuild
+       graph caches this target and returns its path to each consuming project. -->
+  <PropertyGroup>
+    <ToolArtifacts>$(MSBuildThisFileDirectory)obj/native-audio-tool</ToolArtifacts>
+    <ToolOutput>$(ToolArtifacts)/app</ToolOutput>
+  </PropertyGroup>
+  <Target Name="Build" Returns="@(_AudioTool)">
+    <Exec Command="dotnet build &quot;$(MSBuildThisFileDirectory)../AudioExtractor/AudioExtractor.csproj&quot; --configuration Release --artifacts-path &quot;$(ToolArtifacts)&quot; --output &quot;$(ToolOutput)&quot; --nologo" />
+    <ItemGroup>
+      <_AudioTool Include="$(ToolOutput)/XSharp.Tools.Audio.dll" />
+    </ItemGroup>
+  </Target>
+</Project>

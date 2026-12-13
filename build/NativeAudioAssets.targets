@@ -9,7 +9,7 @@
     <XSharpNativeMusicFormat Condition="'$(XSharpNativeMusicFormat)' == ''">source</XSharpNativeMusicFormat>
     <XSharpNativeMusicQuality Condition="'$(XSharpNativeMusicQuality)' == ''">2</XSharpNativeMusicQuality>
     <XSharpNativeMusicCacheRoot Condition="'$(XSharpNativeMusicCacheRoot)' == ''">$(MSBuildThisFileDirectory)../XSharp/Assets/Sounds/NativeMusicMp3/</XSharpNativeMusicCacheRoot>
-    <_XSharpAudioToolProject>$(MSBuildThisFileDirectory)../AudioExtractor/AudioExtractor.csproj</_XSharpAudioToolProject>
+    <_XSharpAudioToolProject>$(MSBuildThisFileDirectory)NativeAudioExtractor.proj</_XSharpAudioToolProject>
     <_XSharpNativeAudioSourceRoot>$([MSBuild]::EnsureTrailingSlash('$(XSharpNativeAudioRoot)'))</_XSharpNativeAudioSourceRoot>
     <_XSharpNativeAudioExcludedAssets Condition="'$(XSharpNativeAudioIncludeMusic)' != 'true'">$(_XSharpNativeAudioSourceRoot)**/Music/**/*</_XSharpNativeAudioExcludedAssets>
   </PropertyGroup>
@@ -53,10 +53,6 @@
       <_XSharpMusicCache>$([MSBuild]::EnsureTrailingSlash('$(XSharpNativeMusicCacheRoot)'))$(_XSharpMusicScope)-$(XSharpNativeAudioIncludeMusic)-q$(XSharpNativeMusicQuality)/</_XSharpMusicCache>
       <_XSharpMusicEffectsOnly Condition="'$(XSharpNativeAudioIncludeMusic)' != 'true'">--effects-only</_XSharpMusicEffectsOnly>
       <_XSharpMusicEncoder Condition="'$(XSharpNativeMusicEncoder)' != ''">--ffmpeg &quot;$(XSharpNativeMusicEncoder)&quot;</_XSharpMusicEncoder>
-      <!-- dotnet run builds the standalone dependency-free tool incrementally.
-           Host OutputPath/RuntimeIdentifier globals must not leak into it. -->
-      <_XSharpMusicTool Condition="'$(XSharpNativeAudioExtractorPath)' == ''">dotnet run --project &quot;$(_XSharpAudioToolProject)&quot; --configuration Release --no-launch-profile --</_XSharpMusicTool>
-      <_XSharpMusicTool Condition="'$(XSharpNativeAudioExtractorPath)' != ''">dotnet &quot;$(XSharpNativeAudioExtractorPath)&quot;</_XSharpMusicTool>
       <_XSharpMusicCacheFull>$([MSBuild]::EnsureTrailingSlash($([System.IO.Path]::GetFullPath('$(_XSharpMusicCache)').ToUpperInvariant())))</_XSharpMusicCacheFull>
     </PropertyGroup>
     <Error Condition="'$(_XSharpNativeOutputFull)' != '' and ($([System.String]::Copy('$(_XSharpMusicCacheFull)').StartsWith('$(_XSharpNativeOutputFull)')) or $([System.String]::Copy('$(_XSharpNativeOutputFull)').StartsWith('$(_XSharpMusicCacheFull)')))"
@@ -66,8 +62,18 @@
     <ItemGroup>
       <_XSharpMusicManifest Include="@(_XSharpNativeAudioAsset)" Condition="'%(Filename)%(Extension)' == 'manifest.json'" />
     </ItemGroup>
+    <!-- Share one tool build across parallel asset packages in this build graph. -->
+    <MSBuild Condition="'@(_XSharpMusicManifest)' != '' and '$(XSharpNativeAudioExtractorPath)' == ''"
+             Projects="$(_XSharpAudioToolProject)" Targets="Build"
+             RemoveProperties="Configuration;Platform;TargetFramework;RuntimeIdentifier;SelfContained;OutputPath;OutDir;PublishDir;XSharpNativeAudioGames;XSharpNativeAudioIncludeMusic;XSharpNativeMusicCacheRoot">
+      <Output TaskParameter="TargetOutputs" ItemName="_XSharpBuiltAudioExtractor" />
+    </MSBuild>
+    <PropertyGroup>
+      <_XSharpMusicTool>$(XSharpNativeAudioExtractorPath)</_XSharpMusicTool>
+      <_XSharpMusicTool Condition="'$(_XSharpMusicTool)' == ''">@(_XSharpBuiltAudioExtractor)</_XSharpMusicTool>
+    </PropertyGroup>
     <Exec Condition="'@(_XSharpMusicManifest)' != ''"
-          Command="$(_XSharpMusicTool) --prepare-distribution &quot;$(_XSharpNativeAudioSourceRoot).&quot; --output &quot;$(_XSharpMusicCache).&quot; --games &quot;@(_XSharpNativeAudioSelectedGame, ',')&quot; --mp3-quality $(XSharpNativeMusicQuality) $(_XSharpMusicEffectsOnly) $(_XSharpMusicEncoder)" />
+          Command="dotnet &quot;$(_XSharpMusicTool)&quot; --prepare-distribution &quot;$(_XSharpNativeAudioSourceRoot).&quot; --output &quot;$(_XSharpMusicCache).&quot; --games &quot;@(_XSharpNativeAudioSelectedGame, ',')&quot; --mp3-quality $(XSharpNativeMusicQuality) $(_XSharpMusicEffectsOnly) $(_XSharpMusicEncoder)" />
     <!-- The tool verifies hashes and source-relative paths before returning.
          Only its validated overrides may replace/remove canonical copies. -->
     <ReadLinesFromFile Condition="'@(_XSharpMusicManifest)' != ''" File="$(_XSharpMusicCache).source-overrides.txt">
