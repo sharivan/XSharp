@@ -7,10 +7,10 @@ are retained separately in ../x3-frost-shield.
 Supported source is the X3 USA headerless ROM with SHA1
 B226F7EC59283B05C1E276E2F433893F45027CAC.
 
-This milestone retains source for the pending gameplay adaptation. It does not
-register a firing controller or claim native graphics/audio/movie parity.
-Remaining work includes ordinary and charged state adaptation, resident VRAM,
-animation timing, water/contact variants, damage responses and host integration.
+X3GravityWellControl implements the two projectile state machines without a
+graphics or sound host. It is not yet registered as a playable weapon. The
+host still needs the player cast, receiver transitions, particle allocation,
+resident graphics, audio routing, inventory and movie validation.
 
 ## Dispatch
 
@@ -24,7 +24,7 @@ extends to 01:BAC8. Exact spans, bytes and ROM identity are in native/source.jso
 
 The ordinary initializer stores FC00 horizontal velocity, mirrored by the
 facing helper, E0 acceleration, FF00 limiting velocity and a target 64 pixels
-behind the gun. Later phases use collision pointers 06:B9E0 and 06:B9E5,
+along the firing direction. Later phases use collision pointers 06:B9E0 and 06:B9E5,
 animation selectors 0..3 and a B4 lifetime byte. These values require full branch
 context during adaptation. Charged initialization uses selector 4, a 012C word
 timer, zero velocity and C0 acceleration.
@@ -43,6 +43,31 @@ Recovery remains exploratory for unresolved call return modes and other
 inferred tables. Raw spans are authoritative. Instruction counts do not
 measure reverse-engineering coverage.
 
+## Controller evidence
+
+$02:D7C2 subtracts signed acceleration before moving. $01:A46D clamps
+the stored speed afterward. Travel therefore continues at 224 subpixels
+per tick while stored speed reads 256. At $01:A48B ADC retains the carry
+from SBC. The expansion starts when the pixel word equals target + 1.
+From integral X=160 the leftward shot expands at tick 29 (97.125), the
+rightward at tick 32 (225.5). A starting fraction of 192 changes the
+rightward case to tick 31 (225.375). These are CPU-derived test vectors.
+
+The two transitions wait for both the last marker and countdown 1.
+Selectors 1 and 3 run 14 ticks each. The active phase counts down before
+requesting capture, giving 179 scans with delay 60 at full visibility.
+$01:A578 uses $04:D308 with octants $06:B42C and doubles the velocity
+pair at $06:E18E. Return targeting updates every fourth global tick.
+
+The charged release requires player state $6E and bit 6 of $09E7. $01:8C7C
+keeps slot fractions and positions the orb two pixels opposite facing,
+36 or 44 pixels above the player. It accelerates upward by 64 subpixels
+each tick. Phase 2 reads the preceding visibility after moving. Phase 4
+counts down from 300, requests delay 1 and alternates particle halves
+every fourth active tick. At expiry $01:BA58 extends the timer by one
+while either receiver pool contains an active routine 6 record with
+zero visibility and bit 6 of +33 set. Tests supply that predicate.
+
 ## Regeneration and tests
 
 Run with the supported local ROM.
@@ -51,12 +76,14 @@ Run with the supported local ROM.
 dotnet run --project EnemyExtractor -- --rom <X3-USA.sfc> --player-weapon x3-gravity-well --output <new-directory>
 ~~~
 
-Output has 6 files: source.json, frames.json, ordinary.asm,
-ordinary-recovery.json, charged.asm and charged-recovery.json. OAM metadata
-is retained without inventing resident pixel contents.
+Copy X3GravityWellData.g.cs into XSharp/Engine/Players and the other
+seven files into the native directory. The generated data includes nine
+animation scripts from $3F:8A38 and the two aiming tables. The 31 OAM
+images describe layout only. Run GravityWellTests in XSharp.Tests for
+motion and timing, and GravityWellSourceTests in EnemyExtractor.Tests
+with XSHARP_TEST_ROM_X3 set for regeneration checks.
 
-All 127 EnemyExtractor tests passed with local X1/X2/X3 ROMs enabled.
-They include synthetic gapped-table recovery, wrong-revision rejection before
+Extractor tests include synthetic gapped-table recovery, wrong-revision rejection before
 output creation, exact source-byte comparisons and byte-identical exports.
 Omitting the reviewed table counts reproduces the captured regression.
 Restoring them makes it pass.

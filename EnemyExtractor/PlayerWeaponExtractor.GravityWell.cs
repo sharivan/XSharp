@@ -45,6 +45,15 @@ public static partial class PlayerWeaponExtractor
         }, options) + "\n");
         File.WriteAllText(Path.Combine(output, "frames.json"),
             JsonSerializer.Serialize(SpriteExtractor.Frames(rom, 0x0F).Frames, options) + "\n");
+        var animations = NativeAnimationExtractor.Extract(rom, 0x0F, 9);
+        if (animations.Table != 0x3F8A38 || rom.Number(animations.Table, 2) != 18)
+            throw new InvalidDataException("Unreviewed Gravity Well animation table.");
+        File.WriteAllText(Path.Combine(output, "animations.json"), JsonSerializer.Serialize(animations, options) + "\n");
+        var data = WeaponScripts(rom, animations, GravityWellId, "X3GravityWellData", 31);
+        data.Append("    internal static readonly byte[] Octants = [" + string.Join(",", rom.Read(0x06B42C, 64)) + "];\n");
+        data.Append("    internal static readonly short[] Speeds = [" +
+            string.Join(",", Enumerable.Range(0, 64).Select(i => unchecked((short)rom.Number(0x06E18E + i * 2, 2)))) + "];\n}\n");
+        File.WriteAllText(Path.Combine(output, "X3GravityWellData.g.cs"), data.ToString());
         foreach (var (name, entry) in new[] { ("ordinary", 0x01A3CD), ("charged", 0x01B915) })
         {
             var code = Cpu65816.Recover(rom, entry, 1800, 0, tables.ToDictionary(t => t.Address, t => t.Targets.Length));

@@ -46,12 +46,18 @@ public sealed class GravityWellSourceTests
             string a = Path.Combine(root, "a"), b = Path.Combine(root, "b");
             PlayerWeaponExtractor.Export(rom, PlayerWeaponExtractor.GravityWellId, a);
             PlayerWeaponExtractor.Export(rom, PlayerWeaponExtractor.GravityWellId, b);
-            Assert.Equal(6, Directory.GetFiles(a).Length);
+            Assert.Equal(8, Directory.GetFiles(a).Length);
+            const string dataFile = "X3GravityWellData.g.cs";
+            Assert.Equal(File.ReadAllLines(Path.Combine(AppContext.BaseDirectory, "Fixtures", dataFile)),
+                File.ReadAllLines(Path.Combine(a, dataFile)));
+            using var animations = JsonDocument.Parse(File.ReadAllText(Path.Combine(a, "animations.json")));
+            Assert.Equal(9, animations.RootElement.GetProperty("Entries").GetArrayLength());
+            Assert.Equal(0x3F8A38, animations.RootElement.GetProperty("Table").GetInt32());
             foreach (string path in Directory.GetFiles(a))
                 Assert.Equal(File.ReadAllBytes(path), File.ReadAllBytes(Path.Combine(b, Path.GetFileName(path))));
             using var frames = JsonDocument.Parse(File.ReadAllText(Path.Combine(a, "frames.json")));
             Assert.Equal(JsonValueKind.Array, frames.RootElement.ValueKind);
-            Assert.True(frames.RootElement.GetArrayLength() > 0);
+            Assert.Equal(31, frames.RootElement.GetArrayLength());
             Assert.All(frames.RootElement.EnumerateArray(), f => Assert.True(f.GetProperty("Parts").GetArrayLength() > 0));
             using var json = JsonDocument.Parse(File.ReadAllText(Path.Combine(a, "source.json")));
             var source = json.RootElement;
