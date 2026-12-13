@@ -1,4 +1,5 @@
 using XSharp.Engine.Players;
+using XSharp.Engine.Entities.Effects;
 using XSharp.Math.Fixed;
 using XSharp.Math.Fixed.Geometry;
 using XSharp.Serialization;
@@ -17,6 +18,25 @@ public sealed class X3FrostShieldTests
         control.Begin((1000.25, 1000.5), right, material, resident);
         return control;
     }
+    [Theory]
+    [InlineData(0, 992, 93)]
+    [InlineData(1, 1024, 0)]
+    [InlineData(2, 992, -93)]
+    [InlineData(3, 914, -171)]
+    public void BubbleUsesFacingSpecificLaunchAndIntegratesBeforeClamping(int index, int speed, int vertical)
+    {
+        foreach (int sign in new[] { -1, 1 })
+        {
+            var (vx, vy, drag) = X3FrostBubble.Launch(sign < 0, index);
+            Assert.Equal((sign * speed, sign * vertical, sign * 16), (vx, vy, drag));
+            var delta = X3FrostBubble.Step(ref vx, ref vy, ref drag);
+            Assert.Equal(sign * (speed - 16), delta.X.RawValue >> 8);
+            Assert.Equal(-sign * vertical - 16, delta.Y.RawValue >> 8);
+            for (int i = 0; i < 80; i++) X3FrostBubble.Step(ref vx, ref vy, ref drag);
+            Assert.Equal((0, 512, 0), (vx, vy, drag));
+        }
+    }
+
     private static void Fly(X3FrostShieldControl control)
     {
         for (int i = 0; i < 300 && control.Snapshot.Phase == 0; i++)

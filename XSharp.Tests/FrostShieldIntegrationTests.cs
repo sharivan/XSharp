@@ -42,11 +42,18 @@ public sealed partial class LadderGapPhysicsTests
     [Theory]
     [InlineData(false, 0x0D, 6912)]
     [InlineData(true, 0x16, 6400)]
-    public void FrostShieldUsesInventoryAndRejectsAnotherShotWithoutChargingTwice(bool charged, int actor, int remaining)
+    public void FrostShieldLimitsOrdinaryPairsAndExclusiveChargedShotsWithoutExtraDebit(bool charged, int actor, int remaining)
     {
         var player = PrepareFrostShield();
         Assert.True(engine.TryFireSelectedWeapon(player, charged));
         var shot = Assert.Single(FrostShots());
+        Assert.Equal(remaining, engine.GetWeaponEnergy("frost_shield"));
+        if (!charged)
+        {
+            Assert.True(engine.TryFireSelectedWeapon(player, false));
+            Assert.Equal(2, FrostShots().Length);
+            remaining -= 256;
+        }
         Assert.False(engine.TryFireSelectedWeapon(player, false));
         shot.CreateResources();
         shot.NotifySpawn();

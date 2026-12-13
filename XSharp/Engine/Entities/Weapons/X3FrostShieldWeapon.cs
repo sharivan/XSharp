@@ -57,7 +57,8 @@ public sealed class X3FrostShieldWeapon : Weapon, INativeWeaponAttack, IPlayerFi
             charge = new();
             charge.Begin(Origin, Direction == Direction.RIGHT, Detached);
         }
-        else normal.Begin(Origin, Direction == Direction.RIGHT, Material(), false);
+        else normal.Begin(Origin, Direction == Direction.RIGHT, Material(), PlayerOwner.FrostGraphicsResident);
+        PlayerOwner.FrostGraphicsResident = !Charged;
         Sync();
     }
 
@@ -107,7 +108,9 @@ public sealed class X3FrostShieldWeapon : Weapon, INativeWeaponAttack, IPlayerFi
         else
         {
             byte pad = (byte)((player.Keys.HasFlag(Keys.UP) ? 8 : 0) | (player.Keys.HasFlag(Keys.DOWN) ? 4 : 0));
+            var emission = normal.Origin;
             normal.Step(new(x, y, Material(), pad, unchecked((int)Engine.FrameCounter), w, h), Resolve);
+            if (normal.BubbleRequested) Engine.EmitFrostBubble(emission, Direction, Layer);
         }
         if ((Charged ? charge.SoundRequested : normal.SoundRequested) is byte cue)
             Engine.PlayNativeSound(OriginalGame.X3, cue, "Frost Shield", GetType().FullName);

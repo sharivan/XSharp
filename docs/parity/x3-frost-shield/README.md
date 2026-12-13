@@ -125,3 +125,17 @@ eight slots using enemies with INativeProjectileContact and their shot
 flags. Exact response groups, cosmetic effects, underwater behavior in
 a real level, audio playback and frame-by-frame movie parity still need
 verification.
+
+## [Movie regression checks](../x23-movies/README.md)
+
+$04:A412 and $06:B380[7] allow two ordinary shots. $04:A4CA requires
+an empty family for the charged shot. Compare 168 against 573 and 583.
+The resident graphics flag at $1F64 changes the initial disable interval
+from two to four ticks. The movie covers dry flight only.
+
+Underwater $01:A7BC requests a bubble every eight global ticks. $01:A962
+allocates via $02:D859 before sampling RNG. Effect 0C/42 starts 12 pixels
+behind the projectile. Indices 7..10 (+16 right) select twice the word at
+$06:E18E and the vertical word at $06:E110. $02:D7C2 integrates before
+clamping. LevelSmoke exercises stage 04 at (3040,1040). The bubble graphic
+is procedural and the alternate $1F40 surface remains unverified.

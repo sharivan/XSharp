@@ -39,6 +39,11 @@ public sealed class TornadoFangExtractorTests
                 foreach(var frame in frames.EnumerateArray())Assert.Equal(0,frame.GetProperty("MissingTiles").GetArrayLength());
             }
             Assert.Contains("namespace XSharp.Engine.Players;",File.ReadAllText(Path.Combine(a,"X3TornadoFangData.g.cs")));
+            // AB9B reads both velocity words before it tests a zero duration.
+            var motion = Convert.FromHexString(PlayerWeaponExtractor.Read(rom,PlayerWeaponExtractor.TornadoFangId)
+                .Source.Single(span => span.Address == 0x06BA32).Hex);
+            Assert.Contains("Motion = [" + string.Join(",", motion.Skip(4).Take(40)) + "];",
+                File.ReadAllText(Path.Combine(a,"X3TornadoFangData.g.cs")));
             Assert.Contains("BaseCost = 256;",File.ReadAllText(Path.Combine(a,"X3TornadoFangData.g.cs")));
             Assert.Contains("ChargedExtraCost = 512;",File.ReadAllText(Path.Combine(a,"X3TornadoFangData.g.cs")));
         }

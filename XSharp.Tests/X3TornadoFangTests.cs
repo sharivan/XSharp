@@ -21,7 +21,7 @@ public sealed class X3TornadoFangTests
         drill.Step(0,0);
         Assert.Equal((byte)4,drill.Snapshot.Phase);Assert.Equal((byte?)0x44,drill.SoundRequested);
         Assert.False(drill.AdmissionMarker);Assert.Equal(Vector.NULL_VECTOR,drill.Velocity);
-        drill.Step(0,0);Assert.Equal(right?32:-32,drill.Velocity.X.RawValue>>8);
+        drill.Step(0,0);Assert.Equal(right?32:-768,drill.Velocity.X.RawValue>>8);
     }
     [Theory]
     [InlineData(false,false)] [InlineData(false,true)] [InlineData(true,false)] [InlineData(true,true)]
@@ -36,23 +36,27 @@ public sealed class X3TornadoFangTests
     }
     [Theory]
     [InlineData(false,768)] [InlineData(true,1024)]
-    public void NativeTerrainClassChoosesSpeedCapAfterIntegration(bool fast,int limit)
+    public void NativeTerrainWordAffectsLeftwardDrillAfterIntegration(bool fast,int limit)
     {
-        var drill=new X3TornadoFangControl();drill.Begin((128,100),true,fastSurface:fast);
-        for(int i=0;i<110;i++)drill.Step(drill.Origin.X.Floor()-128,0);
-        Assert.Equal(limit,drill.Velocity.X.RawValue>>8);Assert.True(drill.Alive);
+        var drill=new X3TornadoFangControl();drill.Begin((512,100),false,fastSurface:fast);
+        for(int i=0;i<61;i++)drill.Step(drill.Origin.X.Floor()-128,0);
+        Assert.Equal(-limit,drill.Velocity.X.RawValue>>8);
+        drill.Step(384,0);
+        Assert.Equal(-limit-32,drill.Velocity.X.RawValue>>8);Assert.True(drill.Alive);
     }
     [Fact]
-    public void AcceptedDrillingBacksOffForSixteenUpdatesAndExhaustsSevenContacts()
+    public void DrillingAlternatesPhasesForThirtyUpdatesAndExhaustsSevenContacts()
     {
         var drill=new X3TornadoFangControl();drill.Begin((128,100),true);
         for(int contact=0;contact<7;contact++)
         {
             Assert.True(drill.CanDamage);drill.DrillContact();
+            Assert.False(drill.CanDamage);
+            drill.Step(0,0);
             if(contact==6)break;
             Assert.True(drill.DebrisRequested);Assert.Equal((byte?)0x45,drill.SoundRequested);
             Assert.False(drill.CanDamage);
-            for(int i=0;i<15;i++){drill.Step(0,0);Assert.False(drill.CanDamage);}
+            for(int i=1;i<29;i++){drill.Step(0,0);Assert.False(drill.CanDamage);}
             drill.Step(0,0);Assert.True(drill.CanDamage);Assert.Equal((byte?)0x44,drill.SoundRequested);
         }
         Assert.False(drill.Alive);Assert.True(drill.ExplosionRequested);

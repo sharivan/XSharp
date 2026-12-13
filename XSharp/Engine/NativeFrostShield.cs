@@ -2,6 +2,8 @@ using System.Linq;
 using System.Runtime.InteropServices;
 using XSharp.Engine.Entities;
 using XSharp.Engine.Entities.Weapons;
+using XSharp.Engine.Entities.Effects;
+using XSharp.Math.Fixed.Geometry;
 using XSharp.Engine.Players;
 
 namespace XSharp.Engine;
@@ -24,9 +26,16 @@ public abstract partial class BaseEngine
     private bool FireFrostShield(Player player, bool charged)
     {
         if (player == null || player.Dying || player.NoClip || player.IsCaptured || player.MountedVehicle != null ||
-            !CanAllocateSpinPart(player) || Entities.OfType<X3FrostShieldWeapon>().Any(s =>
-                s.PlayerOwner == player && !s.MarkedToRemove && (s.Alive || s.Spawning)))
+            !CanAllocateSpinPart(player))
             return false;
+        // $04:A412 checks the active count against $06:B380[7] before
+        // $04:A4CA checks charged admission. The arm shield owns the shot.
+        int count = 0;
+        foreach (var shot in Entities.OfType<X3FrostShieldWeapon>())
+        {
+            if (shot.PlayerOwner != player || shot.MarkedToRemove || !(shot.Alive || shot.Spawning)) continue;
+            if (charged || shot.Charged || ++count >= 2) return false;
+        }
         var direction = player.WallSliding ? player.Direction.Oposite() : player.Direction;
         Entities.Create<X3FrostShieldWeapon>(new
         {
@@ -35,8 +44,60 @@ public abstract partial class BaseEngine
         return true;
     }
 
+    internal const string FrostBubbleSheet = "X3 Frost Bubble";
+
+    internal void EmitFrostBubble(Vector origin, Direction facing, int layer)
+    {
+        var pool = UseOriginalObjectSlots ? SnesObjectPoolController.GetOrCreate(this, 0x1818, 32, 40).Pool : null;
+        if (Entities.Count >= Consts.MAX_ENTITIES || pool is { HasFree: false }) return;
+        X3FrostBubble bubble = Entities.Create<X3FrostBubble>();
+        if (pool != null)
+        {
+            if (!pool.TryAllocate(bubble.Index, out var slot))
+                throw new System.InvalidOperationException("Frost bubble allocation changed.");
+            bubble.NativeSlot = slot;
+        }
+        // $01:A962 draws only after allocation, before the projectile moves.
+        bubble.Layer = layer;
+        bubble.Direction = facing;
+        bubble.Origin = origin.RoundToFloor() + (facing == Direction.RIGHT ? -12 : 12, 0);
+        bubble.LaunchIndex = RNG.NextValue() & 3;
+        bubble.Spawn();
+    }
+
+    internal void PrecacheFrostBubbleArt()
+    {
+        if (GetSpriteSheetByName(FrostBubbleSheet) != null) return;
+        var sheet = CreateSpriteSheet(FrostBubbleSheet, true, true);
+        var texture = CreateAtlasSource(8, 8);
+        sheet.CurrentTexture = texture;
+        try
+        {
+            var rect = texture.LockRectangle();
+            try
+            {
+                var row = new int[8];
+                for (int y = 0; y < 8; y++)
+                {
+                    for (int x = 0; x < 8; x++)
+                    {
+                        int dx = 2 * x - 7, dy = 2 * y - 7;
+                        int radius = dx * dx + dy * dy;
+                        row[x] = radius is >= 18 and <= 40
+                            ? unchecked((int)(dx + dy < 0 ? 0xFFFFFFFF : 0xFF69DBFF)) : 0;
+                    }
+                    Marshal.Copy(row, 0, rect.DataPointer + y * rect.Pitch, row.Length);
+                }
+            }
+            finally { texture.UnlockRectangle(); }
+            sheet.AddFrameSquence("Original").AddFrame(0, 0, 8, 8, 1, true);
+        }
+        finally { sheet.ReleaseCurrentTexture(); }
+    }
+
     internal void PrecacheFrostShieldArt()
     {
+        PrecacheEntityAssets<X3FrostBubble>();
         if (GetSpriteSheetByName(FrostShieldSheet) != null) return;
         if (AssetExistsForPrecache("Weapons/X3/FrostShieldX3.json"))
         {

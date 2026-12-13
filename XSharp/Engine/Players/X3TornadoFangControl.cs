@@ -15,7 +15,7 @@ public sealed class X3TornadoFangControl
     private int x, y;
     private short vx, vy, limit;
     private byte phase, motionRow, motionTimer, timer, admission, contacts, disabled;
-    private bool right, split, lower, reflected;
+    private bool right, split, lower, reflected, contactPending;
     public readonly record struct State(bool Alive, bool Right, bool Split, bool Lower, bool Reflected,
         int X, int Y, short Vx, short NativeVy, byte Phase, byte MotionRow, byte MotionTimer,
         byte Timer, byte Admission, byte Contacts, byte Disabled, byte Image, ushort Animation, byte Remaining);
@@ -36,20 +36,22 @@ public sealed class X3TornadoFangControl
     public void Begin(Vector gun, bool facingRight, bool splitVolley = false, bool lowerDrill = false, bool fastSurface = false)
     {
         if (Alive) throw new InvalidOperationException("Tornado Fang is already active.");
-        right=facingRight;split=splitVolley;lower=lowerDrill;reflected=false;
+        right=facingRight;split=splitVolley;lower=lowerDrill;reflected=contactPending=false;
         x=gun.X.RawValue>>8;y=gun.Y.RawValue>>8;phase=motionRow=disabled=0;
-        timer=admission=60;contacts=7;limit=(short)((right?1:-1)*(fastSurface?1024:768));
+        timer=admission=60;contacts=7;limit=(short)(fastSurface?-1024:-768);
         Alive=true;Visible=true;ClearRequests();SetMotion();animation.Set(0x13,13);
     }
     private void ClearRequests() { ExplosionRequested=DebrisRequested=false;SoundRequested=null; }
     private void SetMotion()
     {
-        int variant=phase==6?2:split?1:0;
+        bool drilling = phase is 6 or 8;
+        int variant=drilling?2:split?1:0;
         int at=X3TornadoFangData.Motion[variant]+motionRow*5;
         motionTimer=X3TornadoFangData.Motion[at];
-        if(motionTimer==0) { vx=vy=0;return; }
+        // $01:AB9B loads both words even for the zero-duration row.
+        // These registers remain readable while motion is suspended.
         short Word(int i)=>(short)(X3TornadoFangData.Motion[i]|X3TornadoFangData.Motion[i+1]<<8);
-        vx=(short)(Word(at+1)*(right?-1:1));vy=(short)(Word(at+3)*(lower?-1:1));
+        vx=(short)(Word(at+1)*(right?-1:1));vy=(short)(Word(at+3)*(lower && !drilling?-1:1));
     }
     private void StartAcceleration()
     {
@@ -65,6 +67,12 @@ public sealed class X3TornadoFangControl
     public void DrillContact()
     {
         if (!CanDamage) return;
+        disabled=1;
+        contactPending=true;
+    }
+    private void BeginDrilling()
+    {
+        contactPending=false;
         if (--contacts==0) { ExplosionRequested=true;Alive=Visible=false;return; }
         disabled=16;phase=6;motionRow=0;SetMotion();animation.Set(0x13,2);
         DebrisRequested=true;SoundRequested=0x45;
@@ -76,32 +84,43 @@ public sealed class X3TornadoFangControl
         // AB43 tests last update's draw flag before redrawing. Its320x288
         // window is wider than the viewport by32 on every side.
         if (!Visible) { Retire();return; }
-        if (phase==6 && --disabled==0) StartAcceleration();
-        else if (phase is 0 or 6)
+        if (contactPending)
+        {
+            BeginDrilling();
+            if (!Alive) return;
+        }
+        // $01:AAC5 decrements the response clock only on phase 6.
+        // Phase 8 reloads row zero and falls through to movement.
+        if (phase==8) { phase=6;motionRow=0;SetMotion(); }
+        else if (phase==6 && --disabled==0) StartAcceleration();
+        else if (phase==2 && --timer==0) StartAcceleration();
+        else if (phase==4)
+        {
+            Accelerate();
+        }
+        if (phase is 0 or 6)
         {
             timer=unchecked((byte)(timer-1));Integrate();
             if (motionTimer!=0 && --motionTimer==0)
             {
                 motionRow++;SetMotion();
-                if (motionTimer==0 && phase!=6) { phase=2;animation.Set(0x13,0); }
+                if (motionTimer==0) { phase+=2;animation.Set(0x13,0); }
             }
-        }
-        else if (phase==2)
-        {
-            if (--timer==0) StartAcceleration();
-        }
-        else
-        {
-            if (reflected) vy=unchecked((short)(vy-16));
-            else vx=unchecked((short)(vx+(right?32:-32)));
-            // D7C2 integrates before AB23 clamps speed for the NEXT update.
-            Integrate();
-            if (!reflected && (right?vx>limit:vx<limit)) vx=limit;
         }
         if (admission!=0) admission--;
         animation.Advance();
         Visible=Origin.X.Floor()>=cameraX-32 && Origin.X.Floor()<cameraX+width+32 &&
             Origin.Y.Floor()>=cameraY-32 && Origin.Y.Floor()<cameraY+height+32;
+    }
+    private void Accelerate()
+    {
+        if (reflected) vy=unchecked((short)(vy-16));
+        else vx=unchecked((short)(vx+(right?32:-32)));
+        Integrate();
+        // $01:AB23 compares the same negative terrain word in both directions.
+        // CMP followed by BMI/BPL tests the sign of the 16-bit difference.
+        bool negative = unchecked((short)(limit-vx)) < 0;
+        if (!reflected && right != negative) vx=limit;
     }
     private void Integrate() { x=(x+vx)&0xFFFFFF;y=(y-vy)&0xFFFFFF; }
 }

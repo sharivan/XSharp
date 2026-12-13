@@ -215,7 +215,7 @@ public static partial class PlayerWeaponExtractor
             text.Append("        _ => throw new System.ArgumentOutOfRangeException(nameof(selector))\n    };\n");
             byte[] costs=Convert.FromHexString(packet.Source.Single(s=>s.Address==0x06B352).Hex);
             text.Append(CultureInfo.InvariantCulture,$"    internal const int BaseCost = {costs[16]|costs[17]<<8};\n    internal const int ChargedExtraCost = {costs[38]|costs[39]<<8};\n");
-            text.Append("    internal static readonly byte[] Motion = ["+string.Join(",",motion.Skip(4).Take(38))+"];\n");
+            text.Append("    internal static readonly byte[] Motion = ["+string.Join(",",motion.Skip(4).Take(40))+"];\n");
             foreach(var (name,address) in new[]{("Gun",0x3990A0),("Hitboxes",0x06BAEE)})
                 text.Append("    internal static readonly byte[] "+name+" = ["+string.Join(",",Convert.FromHexString(packet.Source.Single(s=>s.Address==address).Hex))+"];\n");
             return text.Append("}\n").ToString();

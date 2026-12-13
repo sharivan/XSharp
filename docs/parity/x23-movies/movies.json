@@ -1,0 +1,112 @@
+[
+  {
+    "movie": "Frost Shield.bk2",
+    "game": "x3",
+    "stage": 5,
+    "core": "BSNESv115+",
+    "inputs": 5515,
+    "lag_flags": 0,
+    "movie_sha256": "C27E5E86DA25DFAA072368F04FFC2FA726844B8B5B878F1A61A3C78E7611F71C",
+    "scene_sha256": "685901FC2DD07054A381FDEE2260039C13EE5246DEFDCA05A6296598FA93AC5C"
+  },
+  {
+    "movie": "Tornado Fang.bk2",
+    "game": "x3",
+    "stage": 5,
+    "core": "BSNESv115+",
+    "inputs": 2035,
+    "lag_flags": 0,
+    "movie_sha256": "3CA0BBE55D844F1BCA5C9F328C78258362B48A656B5D0D848CE0784A64ED822F",
+    "scene_sha256": "2DAF55675739638AC12762E83FF28794C4A9173BAA2CAB07CD8E3FAECD4157D4"
+  },
+  {
+    "movie": "Moth Stage (begin with neons).bk2",
+    "game": "x2",
+    "stage": 1,
+    "core": "BSNESv115+",
+    "inputs": 917,
+    "lag_flags": 0,
+    "movie_sha256": "1F301E663A913918DDFE9EF16C63393C58F9B21E6D95B278134BE9155360E1D4",
+    "scene_sha256": "7C11C018AFE607DF15FEA33A159329247E50087DDAAD32D956E8BC913AA37D80"
+  },
+  {
+    "movie": "Moth Stage (begin with burner).bk2",
+    "game": "x2",
+    "stage": 1,
+    "core": "BSNESv115+",
+    "inputs": 797,
+    "lag_flags": 0,
+    "movie_sha256": "3AADF36F5B015D8257C4BE272A294F54E96C21A2B81E44931F85BE6B67E6B9F2",
+    "scene_sha256": "7FECC7272ADEB7AC347582004A70E3391CE82F840A06449328D5CF7DEC35F80D"
+  },
+  {
+    "movie": "Moth Stage (reaching the capsule).bk2",
+    "game": "x2",
+    "stage": 1,
+    "core": "BSNESv115+",
+    "inputs": 967,
+    "lag_flags": 0,
+    "movie_sha256": "5D939C0C7274B4C7812AB7060F68FCF40A1E244DB99D5189B8AFCD348D3A0C26",
+    "scene_sha256": "A7198BCCB680212CC83B7BB89175DF72A6F156DACACDA74B22EFF8C691A48034"
+  },
+  {
+    "movie": "Moth Stage (capsule).bk2",
+    "game": "x2",
+    "stage": 1,
+    "core": "BSNESv115+",
+    "inputs": 1468,
+    "lag_flags": 0,
+    "movie_sha256": "D02E845C6039B13781AACD6C9C914C8359D97AF66C780C66D446C7A1D8EDA6D0",
+    "scene_sha256": "B862850BB4EC7AF7A35B8035E26772DF281BD4A9C383BFDAB65F57AF47027791"
+  },
+  {
+    "movie": "Moth Stage (slope jumps).bk2",
+    "game": "x2",
+    "stage": 1,
+    "core": "BSNESv115+",
+    "inputs": 568,
+    "lag_flags": 0,
+    "movie_sha256": "26482FAD63E26442512C13C94F363B89C96D8E4D52C3A543F3ABB9971B1D0DCF",
+    "scene_sha256": "37490F70940F29C7F1EFF1839DCFE05AD5F9279A593C8CD7F88BE2916D26ED24"
+  },
+  {
+    "movie": "Catfish Stage (begin).bk2",
+    "game": "x3",
+    "stage": 5,
+    "core": "BSNESv115+",
+    "inputs": 1354,
+    "lag_flags": 0,
+    "movie_sha256": "82F2A504C0F3F5857042BAB3B8760D0A5D716940773E90AFA0FED1997BFA1871",
+    "scene_sha256": "7BDFE0954EF5B120654354F0AF9C45D123D761742EFCE3FE94664966C0D194AB"
+  },
+  {
+    "movie": "Catfish Stage (neons to heart tank).bk2",
+    "game": "x3",
+    "stage": 5,
+    "core": "BSNESv115+",
+    "inputs": 701,
+    "lag_flags": 0,
+    "movie_sha256": "931BFD02446D98FFE459958B1D9695802CA5B7F9514EEC58163419E7AE38BE88",
+    "scene_sha256": "19AD540E9F2F1E0BCA3E0006D7050A4F4B5A33855BC536281973AA3A42B5F636"
+  },
+  {
+    "movie": "Catfish Stage (heart tank).bk2",
+    "game": "x3",
+    "stage": 5,
+    "core": "BSNESv115+",
+    "inputs": 481,
+    "lag_flags": 0,
+    "movie_sha256": "DB12B9814498B394EE71602B56E59CED531697E8B23489EF496A8FAFF85B71DE",
+    "scene_sha256": "1287DB69CA97760A820B49A9CEAA895EF07670C69D87D690E1398E6C5B8C5D62"
+  },
+  {
+    "movie": "Catfish Stage (climbing to body armor).bk2",
+    "game": "x3",
+    "stage": 5,
+    "core": "BSNESv115+",
+    "inputs": 1363,
+    "lag_flags": 0,
+    "movie_sha256": "C1BBD12A24A9358A47CAF0CC04A63EB63F93CCE5D0CAEBBF18477EFAA48F5B9A",
+    "scene_sha256": "8CDC4C7D5EB87E242F32628E42290283900E7D37C261E7BA64A7DC842FAFBCDB"
+  }
+]

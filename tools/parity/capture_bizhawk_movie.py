@@ -1,4 +1,4 @@
-"""Read-only X2 movie measurements in the movie's own installed BizHawk core.
+"""Read-only X2 and X3 movie measurements in the movie's own installed BizHawk core.
 
 The generated Lua only reads WRAM and, optionally, CPU registers/callbacks. EmuHawk receives a private movie copy,
 configuration and writable paths; no input substitution or state conversion occurs.
@@ -26,13 +26,16 @@ def sha256(path):
     return hashlib.sha256(path.read_bytes()).hexdigest().upper()
 
 
-def inspect_movie(path):
+X3_SHA1 = "B226F7EC59283B05C1E276E2F433893F45027CAC"
+
+
+def inspect_movie(path, expected_sha1=ROM_SHA1):
     with zipfile.ZipFile(path) as archive:
         header = dict(line.split(" ", 1) for line in archive.read("Header.txt").decode("utf-8-sig").splitlines() if " " in line)
         inputs = [line for line in archive.read("Input Log.txt").decode("utf-8-sig").splitlines() if line.startswith("|")]
         sync = json.loads(archive.read("SyncSettings.json"))
-    if header.get("Platform") != "SNES" or header.get("SHA1", "").upper() != ROM_SHA1:
-        raise ValueError("This WRAM map requires Mega Man X2 USA (documented SHA-1).")
+    if header.get("Platform") != "SNES" or header.get("SHA1", "").upper() != expected_sha1:
+        raise ValueError("Movie does not match the selected USA WRAM map.")
     if header.get("Core") != "BSNESv115+" or header.get("emuVersion") != "Version 2.11":
         raise ValueError("This capture currently supports BizHawk 2.11 / BSNESv115+ movies only.")
     if not inputs:
@@ -210,9 +213,12 @@ client.exit()
     return script
 
 
-def capture(movie, rom, bizhawk, output, timeout, trace_window=None, scene_memory=False, trace_rng=False, control_window=None, camera_window=None):
+def capture(movie, rom, bizhawk, output, timeout, trace_window=None, scene_memory=False, trace_rng=False, control_window=None, camera_window=None, *, x3=False):
     movie, rom, bizhawk, output = (p.resolve() for p in (movie, rom, bizhawk, output))
-    header, sync, inputs = inspect_movie(movie)
+    if x3 and (trace_window or control_window or camera_window or trace_rng):
+        raise ValueError("CPU callbacks are pinned to X2. Use --scene-memory for X3.")
+    expected_sha1 = X3_SHA1 if x3 else ROM_SHA1
+    header, sync, inputs = inspect_movie(movie, X3_SHA1) if x3 else inspect_movie(movie)
     if trace_window is not None and not 1 <= trace_window[0] <= trace_window[1] <= len(inputs):
         raise ValueError("Trace window must be inside the movie's post-input frames.")
     if control_window is not None and not 1 <= control_window[0] <= control_window[1] <= len(inputs):
@@ -221,7 +227,7 @@ def capture(movie, rom, bizhawk, output, timeout, trace_window=None, scene_memor
         raise ValueError("Camera trace window must be inside the movie's post-input frames.")
     raw = rom.read_bytes()
     raw = raw[512:] if len(raw) % 0x8000 == 512 else raw
-    if hashlib.sha1(raw).hexdigest().upper() != ROM_SHA1:
+    if hashlib.sha1(raw).hexdigest().upper() != expected_sha1:
         raise ValueError("ROM does not match the movie SHA-1.")
     if output.exists() and any(output.iterdir()):
         raise ValueError("Choose an absent or empty output directory.")
@@ -252,7 +258,10 @@ def capture(movie, rom, bizhawk, output, timeout, trace_window=None, scene_memor
     private_movie = output / "source.bk2"
     shutil.copyfile(movie, private_movie)
     script = output / "capture.lua"
-    script.write_text(lua_script(output, len(inputs), trace_window, scene_memory, trace_rng, control_window, camera_window), encoding="utf-8")
+    source = lua_script(output, len(inputs), trace_window, scene_memory, trace_rng, control_window, camera_window)
+    if x3:
+        source = source.replace("0x1FAD,", "0x1FAE,")
+    script.write_text(source, encoding="utf-8")
     command = [str(bizhawk), "--gdi", "--chromeless", "--config=" + str(private_config),
                "--movie=" + str(private_movie), "--lua=" + str(script), str(rom)]
     startup = None
@@ -275,7 +284,7 @@ def capture(movie, rom, bizhawk, output, timeout, trace_window=None, scene_memor
     if first not in (0, 1) or len(rows) != len(inputs) + 1 - first or any(int(row["frame"]) != frame + first for frame, row in enumerate(rows)):
         raise RuntimeError("Incomplete or nonconsecutive frame trace.")
     metadata = dict(movie=movie.name, movie_sha256=source_hash, header=header, sync_settings=sync,
-                    input_frames=len(inputs), first_captured_frame=first, rom_sha1=ROM_SHA1, executable_sha256=sha256(bizhawk),
+                    input_frames=len(inputs), first_captured_frame=first, rom_sha1=expected_sha1, executable_sha256=sha256(bizhawk),
                     trace_sha256=sha256(output / "frames.csv"),
                     coordinates="X/Y are 24-bit 8-fractional-bit values; positive VY is upward.",
                     indexing="Frame n follows zero-based input line n-1. CLI startup may omit frame 0; never shift the remaining rows.")
@@ -285,7 +294,7 @@ def capture(movie, rom, bizhawk, output, timeout, trace_window=None, scene_memor
             raise RuntimeError("Incomplete scene-memory capture.")
         metadata["scene_memory"] = dict(file=scene.name, sha256=sha256(scene),
             frame_count=len(inputs) + 1, bytes_per_frame=0x2000, first_frame=0, domain="WRAM", first_address=0,
-            layout="x2-usa-low-wram-v1",
+            layout="x3-usa-low-wram-v1" if x3 else "x2-usa-low-wram-v1",
             scope="Raw $0000..$1FFF includes all known dispatcher pools, player, camera and stage globals. Class-specific actor semantics and state equivalence require separate verification.")
     if trace_rng:
         metadata["rng_calls"] = dict(file="rng-calls.csv", sha256=sha256(output / "rng-calls.csv"),
@@ -314,6 +323,7 @@ def capture(movie, rom, bizhawk, output, timeout, trace_window=None, scene_memor
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--x3", action="store_true", help="Use the X3 USA stage byte and ROM identity.")
     parser.add_argument("--movie", type=Path, required=True)
     parser.add_argument("--rom", type=Path, required=True)
     parser.add_argument("--bizhawk", type=Path, required=True)
@@ -325,4 +335,4 @@ if __name__ == "__main__":
     parser.add_argument("--scene-memory", action="store_true", help="Capture raw low WRAM for every frame, including all known actor pools and camera globals.")
     parser.add_argument("--trace-rng", action="store_true", help="Log original RNG calls and their source object context throughout the movie.")
     args = parser.parse_args()
-    capture(args.movie, args.rom, args.bizhawk, args.output, args.timeout, args.trace_floor, args.scene_memory, args.trace_rng, args.trace_player_control, args.trace_camera)
+    capture(args.movie, args.rom, args.bizhawk, args.output, args.timeout, args.trace_floor, args.scene_memory, args.trace_rng, args.trace_player_control, args.trace_camera, x3=args.x3)

@@ -1,0 +1,78 @@
+"""Build small, reviewable measurements from private low-WRAM captures."""
+import csv
+import hashlib
+import json
+import struct
+import sys
+from pathlib import Path
+
+from capture_bizhawk_movie import ROM_SHA1, X3_SHA1, sha256
+
+MOVIES = [
+    "Frost Shield", "Tornado Fang",
+    "Moth Stage (begin with neons)", "Moth Stage (begin with burner)",
+    "Moth Stage (reaching the capsule)", "Moth Stage (capsule)", "Moth Stage (slope jumps)",
+    "Catfish Stage (begin)", "Catfish Stage (neons to heart tank)",
+    "Catfish Stage (heart tank)", "Catfish Stage (climbing to body armor)",
+]
+# Window boundaries use post-input frame numbers. Cut before a terrain
+# correction or retirement unless the contact is a deliberate test input.
+WINDOWS = {
+    "Tornado Fang": [(276, 396, 0), (467, 589, 1), (467, 589, 2),
+                     (643, 740, 0), (1343, 1372, 0)],
+    "Frost Shield": [(168, 341, 0), (573, 719, 0), (583, 785, 1)],
+}
+
+
+def extract(root, output):
+    manifest = []
+    samples = []
+    for name in MOVIES:
+        folder = root / name
+        meta = json.loads((folder / "metadata.json").read_bytes())
+        game = "x2" if name.startswith("Moth") else "x3"
+        scene = (folder / "scene-memory.bin").read_bytes()
+        count = meta["input_frames"]
+        if (meta["movie"] != name + ".bk2" or meta["header"]["Core"] != "BSNESv115+" or
+                meta["rom_sha1"] != (ROM_SHA1 if game == "x2" else X3_SHA1) or
+                meta["movie_sha256"] != sha256(folder / "source.bk2") or
+                meta["scene_memory"]["layout"] != game + "-usa-low-wram-v1" or
+                hashlib.sha256(scene).hexdigest().upper() != meta["scene_memory"]["sha256"] or
+                len(scene) != (count + 1) * 8192 or sha256(folder / "frames.csv") != meta["trace_sha256"]):
+            raise ValueError(f"Inconsistent capture for {name}")
+        with (folder / "frames.csv").open() as stream:
+            rows = list(csv.DictReader(stream))
+        if [int(row["frame"]) for row in rows] != list(range(count + 1)):
+            raise ValueError(f"Frame gap in {name}")
+        manifest.append(dict(movie=meta["movie"], game=game, stage=int(rows[0]["stage"]),
+                             core=meta["header"]["Core"], inputs=count,
+                             lag_flags=sum(int(row["lag"]) for row in rows[1:]),
+                             movie_sha256=meta["movie_sha256"], scene_sha256=meta["scene_memory"]["sha256"]))
+        for start, end, slot in WINDOWS.get(name, []):
+            for i in range(start, end + 1):
+                pos = i * 8192 + 0x10D8 + 64 * slot
+                b = scene[pos:pos+64]
+                if not b[0] or b[10] != (13 if name == "Frost Shield" else 14):
+                    raise ValueError(f"Unexpected projectile in {name} frame {i}, slot {slot}")
+                clock = i * 8192 + 0x9CC
+                held = scene[clock] == scene[clock - 8192]
+                # In this capture X takes damage and the actor dispatcher
+                # holds the weapon while the global clock continues.
+                if name == "Frost Shield" and 764 <= i <= 768:
+                    if scene[i * 8192 + 0x9DA] != 0x18:
+                        raise ValueError("Unexpected hurt interval")
+                    held = True
+                samples.append([start, slot, i, int(held), b[10], b[11], (b[17] >> 6) & 1,
+                                int.from_bytes(b[4:7], "little"), int.from_bytes(b[7:10], "little"),
+                                *struct.unpack_from("<hh", b, 26), b[2], b[23] & 127, b[48]])
+    output.mkdir(parents=True, exist_ok=True)
+    (output / "movies.json").write_text(json.dumps(manifest, indent=2) + chr(10), encoding="utf-8")
+    with (output / "projectiles.csv").open("w", newline="") as stream:
+        writer = csv.writer(stream, lineterminator=chr(10))
+        writer.writerow("start slot frame held actor variant right x y vx vy phase image disabled".split())
+        writer.writerows(samples)
+    print(len(samples), "projectile samples from", sum(m["inputs"] for m in manifest), "inputs")
+
+
+if __name__ == "__main__":
+    extract(Path(sys.argv[1]), Path(sys.argv[2]))

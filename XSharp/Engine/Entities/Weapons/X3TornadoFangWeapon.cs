@@ -87,6 +87,7 @@ public sealed class X3TornadoFangWeapon : Weapon, INativeWeaponAttack, IPlayerFi
             {
                 normal.Step(Engine.Camera.Left.Floor(),Engine.Camera.Top.Floor(),Engine.Camera.Width.Floor(),Engine.Camera.Height.Floor());
                 if(normal.SoundRequested is {} sound)PlayCue(sound);
+                if(normal.ExplosionRequested)Engine.CreateExplosionEffect(normal.Origin,nativeGame:OriginalGame.X3);
             }
         }
         Sync();if(!(Charged?charge.Alive:normal.Alive))Kill();
@@ -127,11 +128,7 @@ public sealed class X3TornadoFangWeapon : Weapon, INativeWeaponAttack, IPlayerFi
     {
         base.OnHit(enemy,damage);
         victims.Add(Engine.Entities.GetReferenceTo(enemy));victimDeadlines.Add(Engine.FrameCounter+16);
-        if(!Charged)
-        {
-            normal.DrillContact();if(normal.SoundRequested is {} sound)PlayCue(sound);
-            if(normal.ExplosionRequested)Engine.CreateExplosionEffect(normal.Origin,nativeGame:OriginalGame.X3);
-        }
+        if(!Charged)normal.DrillContact();
         Sync();
     }
     public override void Reflect()

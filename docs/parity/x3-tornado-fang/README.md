@@ -101,3 +101,14 @@ The adapter exposes native weapon columns0E/17 for reviewed receivers; its gener
 fallback damage is2/1 and must not be mistaken for every original target's row.
 The headless debris request is retained, but its native visual actor is not yet
 bound. These limits remain part of the broad active goal.
+
+## [Movie regression checks](../x23-movies/README.md)
+
+The recorded trajectories supersede the previous symmetric speed clamp.
+$01:AA56 stores a negative limit in both directions (-768 dry, -1024 wet).
+$01:AB19..AB35 integrates before the sign branches. The right shot reaches
++1920 on frame 396. The left shot moves by -32 and stores -768 on 704,
+then stores -800 on 705. $01:AB9B reads both words even on the zero-duration
+terminator. Keep these registers even though translation stops.
+$01:AC1D latches disabled=1 on 1343. Frames 1344-1346 alternate 6/8/6.
+$01:AAC5 counts down only in phase 6, allowing another latch on 1373.

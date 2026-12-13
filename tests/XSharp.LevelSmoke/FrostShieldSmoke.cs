@@ -23,13 +23,57 @@ internal static class FrostShieldSmoke
         Require(engine.LevelAssetsPrecached && engine.Player.Landed, "Expected grounded startup.");
         Require(engine.TryUnlockWeapon(id) && engine.TrySelectWeapon(id), "Missing X3 Frost Shield.");
         foreach (var enemy in engine.Entities.OfType<Enemy>().Where(e => e.Alive).ToArray()) enemy.Kill();
+        if (engine.CurrentGame == XSharp.Engine.Content.OriginalGame.X3 && engine.CurrentStage == 4)
+        {
+            // Open submerged column in the exported stage. Hold X in place
+            // so the projectile can reach the surface without scrolling away.
+            var player = engine.Player;
+            engine.NoCameraConstraints = true;
+            engine.Camera.FocusOn = null!;
+            engine.Camera.SetOrigin((3100, 1024), false);
+            player.Origin = (3040, 1040);
+            player.Static = true;
+            player.Direction = XSharp.Engine.Direction.RIGHT;
+            for (int i = 0; i < 3; i++) Tick();
+            Tick(Keys.SHOT);
+            var ice = Shots().Single();
+            var material = engine.World.ForegroundLayout.GetMapFrom(ice.Origin + Consts.WORLD_OFFSET)?.CollisionData;
+            Require(material == XSharp.Engine.Collision.CollisionData.WATER, $"Expected submerged gun at {ice.Origin}, got {material}.");
+            bool bubbles = false;
+            for (int i = 0; i < 96; i++)
+            {
+                Tick();
+                bubbles |= engine.Entities.OfType<XSharp.Engine.Entities.Effects.X3FrostBubble>().Any(e => e.Alive && e.Visible && !e.MarkedToRemove);
+            }
+            foreach (var w in Shots()) w.Kill();
+            Tick();
+            for (int i = 0; i < 210; i++) Tick(Keys.SHOT);
+            Tick();
+            var floating = Shots().Single();
+            Require(floating.Charged, "Expected charged underwater release.");
+            for (int i = 0; i < 160; i++) Tick();
+            Require(floating.Alive && floating.Visible && floating.Origin.Y >= 960 && floating.Origin.Y < 985,
+                $"Ice did not reach waterline: {floating.Origin} alive={floating.Alive}, player={player.Origin}.");
+            for (int i = 0; i < 245; i++) Tick();
+            Require(Shots().Length == 0, "Floating shield failed to expire.");
+            Require(bubbles, "Missing underwater bubbles during ordinary travel.");
+            Console.WriteLine("PASS X3 stage 04 submerged shot, bubbles, charged rise, bob and expiry.");
+            return 0;
+        }
         Tick(Keys.RIGHT);
         Tick();
         Tick(Keys.SHOT);
         var shot = Shots().Single();
         Require(!shot.Charged && engine.GetWeaponEnergy(id) == 6912, "Ordinary shot admission.");
         var start = shot.Origin;
-        for (int i = 0; i < 50; i++) Tick();
+        // Frost Shield.bk2: ordinary shots coexist at 573 and 583.
+        for (int i = 1; i < 10; i++) Tick();
+        Tick(Keys.SHOT);
+        Require(Shots().Length == 2 && engine.GetWeaponEnergy(id) == 6656, "Second ordinary shield denied.");
+        for (int i = 1; i < 10; i++) Tick();
+        Tick(Keys.SHOT);
+        Require(Shots().Length == 2 && engine.GetWeaponEnergy(id) == 6656, "Third ordinary shield or excess debit.");
+        for (int i = 0; i < 30; i++) Tick();
         Require(shot.Origin.X > start.X && shot.Visible, "Ordinary shot did not travel.");
         foreach (var w in Shots()) w.Kill();
         Tick();

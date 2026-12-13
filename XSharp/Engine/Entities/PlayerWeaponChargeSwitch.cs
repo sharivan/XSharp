@@ -6,10 +6,13 @@ namespace XSharp.Engine.Entities;
 
 public partial class Player
 {
+    internal bool FrostGraphicsResident { get; set; }
+
     /// <summary>Transfer a live charge, never a released arm stock, Saber or Hyper
     /// Charge entitlement. Selection does not advance gameplay or emit a shot.</summary>
     internal void ChangeWeaponSelection(Action select, bool preserve, bool targetCanCharge)
     {
+        FrostGraphicsResident = false;
         bool native = UsesNativeCharge;
         bool x1 = UsesX1Charge && Engine.SelectedSpecialWeapon == null;
         var previous = NativeBusterChargeState;
