@@ -11,6 +11,42 @@ namespace XSharp.Tests;
 public class X3MovieProjectileTests
 {
     [Theory]
+    [InlineData(291)]
+    [InlineData(3166)]
+    public void FrostShatterUsesRecordedSpeedPairsAndAlternatingSlots(int start)
+    {
+        var path = Path.Combine(AppContext.BaseDirectory, "Fixtures", "X3", "frost-fragments.csv");
+        var shards = File.ReadLines(path).Skip(1).Select(line => line.Split(',').Select(int.Parse).ToArray())
+            .Where(row => row[0] == start).GroupBy(row => row[1]).ToArray();
+        Assert.Equal(4, shards.Length);
+        // $06:DAE6 and $06:DAF6. Recover the masked draws, not the global RNG state.
+        int[] horizontal = [-512, -256, 128, 384, -640, -384, 256, 512];
+        int[] vertical = [768, 1024, 1408, 640, 896, 1152, 1280, 512];
+        foreach (var shard in shards)
+        {
+            var first = shard.First();
+            var control = new XSharp.Gameplay.X2.X2CrystalHunterFragmentControl();
+            control.Begin(new(FixedSingle.FromSubpixels(first[6]), FixedSingle.FromSubpixels(first[7])), false,
+                (uint)(Array.IndexOf(horizontal, first[8]) * 2), (uint)(Array.IndexOf(vertical, first[9]) * 2));
+            int age = 0;
+            Assert.Equal(6, shard.Count());
+            foreach (var row in shard)
+            {
+                while (age < row[2])
+                {
+                    control.Step((first[6] >> 8) - 128, (first[7] >> 8) - 112, (shard.Key & 1) != 0);
+                    age++;
+                }
+                Assert.True(control.Alive);
+                Assert.Equal(row[4], X3FrostShieldData.Get((byte)row[3]).Entries[0].Frame);
+                Assert.Equal(row[5] != 0, control.Visible);
+                Assert.Equal(new Vector(FixedSingle.FromSubpixels(row[6]), FixedSingle.FromSubpixels(row[7])), control.Origin);
+                Assert.Equal(new Vector(FixedSingle.FromSubpixels(row[8]), FixedSingle.FromSubpixels(-row[9])), control.Velocity);
+            }
+        }
+    }
+
+    [Theory]
     [InlineData(168, 0, 341)]
     [InlineData(573, 0, 719)]
     [InlineData(583, 1, 785)]

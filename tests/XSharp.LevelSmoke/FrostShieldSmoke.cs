@@ -100,7 +100,14 @@ internal static class FrostShieldSmoke
         Require(shield.Origin.X < engine.Player.Origin.X, "Shield did not follow player turn.");
         for (int i = 0; i < 360 && !Shots().Any(w => w.Detached); i++) Tick();
         Require(Shots().Any(w => w.Detached && w.InventoryFamily == id), "Missing detached child.");
+        Tick();
+        var shards = engine.Entities.OfType<XSharp.Engine.Entities.Effects.SpriteEffect>()
+            .Where(e => e.Alive && e.SpriteSheetName == "X3 Frost Shield").ToArray();
+        Require(shards.Length == 4, $"Expected four charged ice fragments, got {shards.Length}.");
+        Tick();
+        Require(shards.Count(e => e.Visible) == 2, "Ice fragments should alternate by effect slot.");
         for (int i = 0; i < 200; i++) Tick();
+        Require(shards.All(e => !e.Alive), "Offscreen ice fragments failed to retire.");
         Require(Shots().Length == 0 && engine.GetWeaponEnergy(id) == before - 768, "Child lifecycle or debit.");
         Console.WriteLine("PASS Frost Shield ordinary, charged, facing, expiry, child and energy.");
         return 0;

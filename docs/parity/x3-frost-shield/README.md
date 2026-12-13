@@ -139,3 +139,21 @@ behind the projectile. Indices 7..10 (+16 right) select twice the word at
 $06:E18E and the vertical word at $06:E110. $02:D7C2 integrates before
 clamping. LevelSmoke exercises stage 04 at (3040,1040). The bubble graphic
 is procedural and the alternate $1F40 surface remains unverified.
+
+## Fragment motion and allocation
+
+The ordinary shatter at $01:A93A uses selector 4. Charged $01:BD9E
+reads $06:BAE2 for selectors 14 (dry) and 17 (wet). Each makes four
+$02:D9A8 calls. Each successful allocation initializes effect $37 with
+the integer impact position and the small slot's previous fractions.
+$02:FD23 samples two random words per fragment. $06:DAE6 and $06:DAF6
+match the X2 Crystal Hunter speed tables. Acceleration subtracts 48 from
+native VY each tick. $02:D58A culls before motion with a 64-pixel margin.
+The low bit of age and bit 5 of the relative slot offset select visibility.
+
+Frost Shield.bk2 at frames 291 and 3166 supplies eight observed launches.
+The regenerated frost-fragments.csv checks six ages per fragment. Tests
+recover speed indices from initial velocities and compare stored speeds,
+positions, image and alternating visibility. They do not establish the
+global RNG sequence. The muted dry LevelSmoke checks four spawned sprites,
+alternating visibility and eventual cleanup after charged expiry.

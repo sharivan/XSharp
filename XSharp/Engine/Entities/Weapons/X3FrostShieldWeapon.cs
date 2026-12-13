@@ -112,6 +112,10 @@ public sealed class X3FrostShieldWeapon : Weapon, INativeWeaponAttack, IPlayerFi
             normal.Step(new(x, y, Material(), pad, unchecked((int)Engine.FrameCounter), w, h), Resolve);
             if (normal.BubbleRequested) Engine.EmitFrostBubble(emission, Direction, Layer);
         }
+        if (Charged && charge.FragmentImage is byte selector)
+            Engine.EmitFrostFragments(charge.Origin, Direction, Layer, selector);
+        else if (!Charged && normal.DebrisRequested)
+            Engine.EmitFrostFragments(normal.Origin, Direction, Layer, 4);
         if ((Charged ? charge.SoundRequested : normal.SoundRequested) is byte cue)
             Engine.PlayNativeSound(OriginalGame.X3, cue, "Frost Shield", GetType().FullName);
         Sync();

@@ -26,6 +26,7 @@ WINDOWS = {
 
 
 def extract(root, output):
+    shards = []
     neon = []
     manifest = []
     samples = []
@@ -66,6 +67,21 @@ def extract(root, output):
                              core=meta["header"]["Core"], inputs=count,
                              lag_flags=sum(int(row["lag"]) for row in rows[1:]),
                              movie_sha256=meta["movie_sha256"], scene_sha256=meta["scene_memory"]["sha256"]))
+        if name == "Frost Shield":
+            for start, selector in ((291, 4), (3166, 14)):
+                for slot in range(40):
+                    offset = 0x1818 + slot * 32
+                    pos = start * 8192 + offset
+                    if scene[pos+10] != 0x37 or not scene[pos] or scene[pos+16]:
+                        continue
+                    for age in (0, 1, 2, 21, 40, 41):
+                        at = pos + age * 8192
+                        effect = scene[at:at+32]
+                        if not effect[0] or effect[10] != 0x37 or effect[16] != age:
+                            raise ValueError(f"Unexpected fragment at {start+age} slot {slot}")
+                        shards.append([start, slot, age, selector, effect[23] & 127, effect[14] >> 7,
+                                       int.from_bytes(effect[4:7], "little"), int.from_bytes(effect[7:10], "little"),
+                                       *struct.unpack_from("<hh", effect, 26)])
         for start, end, slot in WINDOWS.get(name, []):
             for i in range(start, end + 1):
                 pos = i * 8192 + 0x10D8 + 64 * slot
@@ -93,6 +109,10 @@ def extract(root, output):
         writer = csv.writer(stream, lineterminator=chr(10))
         writer.writerow("game trigger frame input state substate x y vx vy".split())
         writer.writerows(neon)
+    with (output / "frost-fragments.csv").open("w", newline="") as stream:
+        writer = csv.writer(stream, lineterminator=chr(10))
+        writer.writerow("start slot age selector image visible x y vx vy".split())
+        writer.writerows(shards)
     print(len(samples), "projectile samples from", sum(m["inputs"] for m in manifest), "inputs")
 
 

@@ -46,6 +46,28 @@ public abstract partial class BaseEngine
 
     internal const string FrostBubbleSheet = "X3 Frost Bubble";
 
+    internal void EmitFrostFragments(Vector origin, Direction facing, int layer, byte selector)
+    {
+        var pool = UseOriginalObjectSlots ? SnesObjectPoolController.GetOrCreate(this, 0x1818, 32, 40).Pool : null;
+        for (int i = 0; i < 4; i++)
+        {
+            if (Entities.Count >= Consts.MAX_ENTITIES || pool is { HasFree: false }) break;
+            X3FrostFragment shard = Entities.Create<X3FrostFragment>();
+            if (pool != null)
+            {
+                if (!pool.TryAllocate(shard.Index, out var slot))
+                    throw new System.InvalidOperationException("Frost fragment allocation changed.");
+                shard.NativeSlot = slot;
+            }
+            shard.AlternateSlot = (i & 1) != 0;
+            shard.Origin = origin.RoundToFloor();
+            shard.Layer = layer;
+            shard.Direction = facing;
+            shard.Selector = selector;
+            shard.Spawn();
+        }
+    }
+
     internal void EmitFrostBubble(Vector origin, Direction facing, int layer)
     {
         var pool = UseOriginalObjectSlots ? SnesObjectPoolController.GetOrCreate(this, 0x1818, 32, 40).Pool : null;
@@ -98,6 +120,7 @@ public abstract partial class BaseEngine
     internal void PrecacheFrostShieldArt()
     {
         PrecacheEntityAssets<X3FrostBubble>();
+        PrecacheEntityAssets<X3FrostFragment>();
         if (GetSpriteSheetByName(FrostShieldSheet) != null) return;
         if (AssetExistsForPrecache("Weapons/X3/FrostShieldX3.json"))
         {
