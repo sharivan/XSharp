@@ -73,6 +73,16 @@ of the attached drill. See the attachment sampling rules below.
   consumes the remaining energy. Frame 1884 retires the actor with Shot
   still held. Neither interval enters the separate $01:BF1B arc.
 
+## Frost Shield launches and fragments
+
+`frost-launches.csv` covers ten regular and five charged launches.
+It records the player pose, facing, position, previous slot fractions,
+weapon ID and resulting position in 1/256 pixel units. The tests use the
+captured pose and prior slot state to check the first weapon update.
+`frost-fragments.csv` covers all 544 live samples of the four fragments
+at each of frames 291 and 3166. See the [Frost Shield notes](../x3-frost-shield/README.md)
+for camera, slot and RNG inputs.
+
 ## Charged Frost Shield
 
 charged-shield.csv covers five dry uses of actor $16 at $10D8 in Frost

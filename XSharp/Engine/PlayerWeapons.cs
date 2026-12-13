@@ -4,6 +4,7 @@ using System.Linq;
 using XSharp.Engine.Entities;
 using XSharp.Engine.Players;
 using XSharp.Engine.Content;
+using XSharp.Math.Fixed.Geometry;
 
 namespace XSharp.Engine;
 
@@ -13,6 +14,25 @@ public abstract partial class BaseEngine
         Action<BaseEngine> Precache, Func<Player,bool> ChargedFire = null, Func<Player,bool,int> ShotCost = null);
 
     private readonly Dictionary<string, RegisteredSpecialWeapon> specialWeapons = new(StringComparer.Ordinal);
+
+    // $01:8B99 serves both regular ice and drills. The charged controllers
+    // attach to the current pose themselves during their first update.
+    private Vector X3WeaponMuzzle(Player player, bool charged, out Direction direction)
+    {
+        if (!charged && PlayerProfile.SourceGame == OriginalGame.X3 &&
+            X3BusterControl.TryGunOrigin(player.ArmAttachmentOrigin, player.X3ArmGunPose,
+                player.X3ArmFacing == Direction.RIGHT, out var nativeGun))
+        {
+            direction = player.X3ArmFacing;
+            return nativeGun;
+        }
+        direction = player.WallSliding ? player.Direction.Oposite() : player.Direction;
+        return player.SpecialWeaponGunOrigin;
+    }
+
+    // $02:D8C6 scans nine 64-byte records. X1 uses part of this range for enemies.
+    private SnesObjectPoolController X3WeaponPool() => UseOriginalObjectSlots
+        ? SnesObjectPoolController.GetOrCreate(this, 0x10D8, 64, 9, OriginalGame.X3) : null;
 
     private bool IsEquipmentActionAvailable(SpecialWeaponDefinition definition)
     {

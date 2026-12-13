@@ -36,11 +36,26 @@ public abstract partial class BaseEngine
             if (shot.PlayerOwner != player || shot.MarkedToRemove || !(shot.Alive || shot.Spawning)) continue;
             if (charged || shot.Charged || ++count >= 2) return false;
         }
-        var direction = player.WallSliding ? player.Direction.Oposite() : player.Direction;
-        Entities.Create<X3FrostShieldWeapon>(new
+        var muzzle = X3WeaponMuzzle(player, charged, out var direction);
+        return SpawnFrostShield(player, charged, false, direction, muzzle);
+    }
+
+    internal bool SpawnFrostShield(Player player, bool charged, bool detached, Direction direction, Vector origin)
+    {
+        var pool = X3WeaponPool();
+        if (pool is { Pool.HasFree: false } || !CanAllocateSpinPart(player)) return false;
+        X3FrostShieldWeapon shot = Entities.Create<X3FrostShieldWeapon>(new
         {
-            PlayerOwner = player, Charged = charged, InitialDirection = direction, Origin = player.SpecialWeaponGunOrigin
-        }).Target.Spawn();
+            PlayerOwner = player, Charged = charged, Detached = detached, InitialDirection = direction,
+            Origin = origin, InventoryFamily = FrostShieldWeaponId
+        });
+        if (pool != null)
+        {
+            if (!pool.TryReserveUntilDeath(shot, out var slot))
+                throw new System.InvalidOperationException("Frost Shield slot changed during allocation.");
+            shot.Origin = slot.ApplyFractions(origin);
+        }
+        shot.Spawn();
         return true;
     }
 
@@ -62,7 +77,7 @@ public abstract partial class BaseEngine
             shard.AlternateSlot = (i & 1) != 0;
             shard.Origin = origin.RoundToFloor();
             shard.Layer = layer;
-            shard.Direction = facing;
+            shard.InitialDirection = facing;
             shard.Selector = selector;
             shard.Spawn();
         }

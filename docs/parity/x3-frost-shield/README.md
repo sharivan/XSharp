@@ -151,12 +151,26 @@ match the X2 Crystal Hunter speed tables. Acceleration subtracts 48 from
 native VY each tick. $02:D58A culls before motion with a 64-pixel margin.
 The low bit of age and bit 5 of the relative slot offset select visibility.
 
-Frost Shield.bk2 at frames 291 and 3166 supplies eight observed launches.
-The regenerated frost-fragments.csv checks six ages per fragment. Tests
-recover speed indices from initial velocities and compare stored speeds,
-positions, image and alternating visibility. They do not establish the
-global RNG sequence. The muted dry LevelSmoke checks four spawned sprites,
-alternating visibility and eventual cleanup after charged expiry.
+Frost Shield.bk2 at frames 291 and 3166 supplies eight fragment tracks.
+The controller checks six ages per fragment from observed speed indices.
+The integration test checks all 544 live samples (277 regular, 267 charged)
+plus retirement. It supplies prior slot fractions, parent position and
+facing, and the recorded camera. $02:D636 hides pieces outside a 32-pixel
+margin even while they remain active. The RNG starts from the preceding
+frame with six and one intervening draws respectively. The test checks
+the next eight draws via the resulting state and trajectories. The rest
+of the stage's RNG schedule remains outside this check.
+
+## Weapon launch and slot reuse
+
+$01:A6A0 and $01:BAF6 use $01:8B99 for regular projectile placement.
+$02:D8C6 searches nine 64-byte slots at $10D8. Assigning integer X/Y
+leaves fractions +4/+7 intact. The detached ice at $01:BD5A likewise
+takes the parent's whole pixels and the child's slot fractions.
+With original slots enabled, Frost Shield and Tornado Fang share this
+pool, isolated from overlapping X1 addresses in mixed profiles. Tests
+seed prior occupancy and fractions. The detached-child reuse test is
+synthetic. These checks do not simulate every other X3 slot owner.
 
 ## Detached ice ground effect
 

@@ -13,6 +13,8 @@ public sealed class X3FrostFragment : SpriteEffect
     // random speed tables ($06:DAE6 and $06:DAF6) and slot flicker.
     private X2CrystalHunterFragmentControl motion = new();
     private long initializedFrame;
+    public override bool UpdateAfterCamera => true;
+    public Direction InitialDirection { get; set; }
     public byte Selector { get; set; }
     public bool AlternateSlot { get; set; }
     public SnesObjectSlot NativeSlot { get; set; }
@@ -28,10 +30,9 @@ public sealed class X3FrostFragment : SpriteEffect
     protected override void OnSpawn()
     {
         var origin = NativeSlot.ApplyFractions(Origin);
-        var facing = Direction;
         base.OnSpawn();
         DefaultDirection = Direction.LEFT;
-        Direction = facing;
+        Direction = InitialDirection;
         CheckCollisionWithSolidSprites = KillOnOffscreen = false;
         initializedFrame = Engine.FrameCounter;
         motion.Begin(origin, false, Engine.RNG.NextValue(), Engine.RNG.NextValue());
@@ -58,7 +59,12 @@ public sealed class X3FrostFragment : SpriteEffect
     {
         Origin = motion.Origin;
         Velocity = motion.Velocity;
-        Visible = motion.Visible;
+        // $02:D636 hides pieces before the wider retirement boundary.
+        var camera = Engine.Camera;
+        int x = Origin.X.Floor() - camera.Left.Floor();
+        int y = Origin.Y.Floor() - camera.Top.Floor();
+        Visible = motion.Visible && x >= -32 && x < camera.Width.Floor() + 32
+            && y >= -32 && y < camera.Height.Floor() + 32;
         SetCurrentAnimationByName("Original", X3FrostShieldData.Get(Selector).Entries[0].Frame);
         Animating = false;
     }

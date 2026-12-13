@@ -124,12 +124,8 @@ public sealed class X3FrostShieldWeapon : Weapon, INativeWeaponAttack, IPlayerFi
             if (charge.Phase == 4 && charge.Visible)
                 Intercept(input);
             else charge.Step(input, Resolve);
-            if (charge.ChildRequested && Engine.CanAllocateSpinPart(player))
-                Engine.Entities.Create<X3FrostShieldWeapon>(new
-                {
-                    PlayerOwner = player, Charged = true, Detached = true, InitialDirection = Direction,
-                    Origin = charge.Origin, InventoryFamily = BaseEngine.FrostShieldWeaponId
-                }).Target.Spawn();
+            if (charge.ChildRequested)
+                Engine.SpawnFrostShield(player, true, true, Direction, charge.Origin);
         }
         else
         {

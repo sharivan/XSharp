@@ -10,6 +10,7 @@ using XSharp.Engine.Graphics;
 using XSharp.Engine.Levels;
 using XSharp.Engine.Players;
 using XSharp.Engine.Sound;
+using XSharp.Math.Fixed;
 using XSharp.Math.Fixed.Geometry;
 using Xunit;
 
@@ -172,6 +173,164 @@ public sealed partial class LadderGapPhysicsTests
         Assert.IsNotAssignableFrom<INativeProjectileContact>(shot);
         advance();
         Assert.True(shot.MarkedToRemove);
+    }
+
+    public static IEnumerable<object[]> FrostLaunches()
+    {
+        var path = Path.Combine(AppContext.BaseDirectory, "Fixtures", "X3", "frost-launches.csv");
+        var rows = File.ReadLines(path).Skip(1).Select(s => s.Split(',').Select(int.Parse).ToArray()).ToArray();
+        Assert.Equal(15, rows.Length);
+        return rows.Select(row => new object[] { row });
+    }
+
+    [Theory]
+    [MemberData(nameof(FrostLaunches))]
+    public void FrostShieldLaunchUsesX3PoseAndRetainedSlotBytes(int[] row)
+    {
+        engine.PlayerProfile = PlayerProfile.X3;
+        var player = PrepareFrostShield();
+        ImportX3WeaponSlots([row]);
+        var offset = new Vector((row[4] >> 8) - 256, (row[5] >> 8) - 256);
+        // The minimal physics sheet only includes four walking ticks.
+        if (row[2] is 17 or 22)
+            player.SpriteSheet.GetFrameSequence("Walking").AddFrame(new Box(0, 0, 32, 34), Consts.HITBOX, 21, false);
+        PositionX3FiringPlayer(player, row, offset);
+        Assert.True(engine.TryFireSelectedWeapon(player, row[10] == 22));
+        var shot = Assert.Single(FrostShots());
+        shot.CreateResources();
+        shot.NotifySpawn();
+        shot.PostSpawn();
+        Assert.Equal(row[10], shot.NativeWeaponIndex);
+        Assert.Equal(row[3] == 1, shot.Direction == Direction.RIGHT);
+        Assert.Equal(new Vector(FixedSingle.FromSubpixels(row[8]),
+            FixedSingle.FromSubpixels(row[9])), shot.Origin + offset);
+    }
+
+    [Fact]
+    public void FrostShieldSharesTheDrillPoolWithoutClaimingX1EnemyOrBusterSlots()
+    {
+        engine.PlayerProfile = PlayerProfile.X3;
+        var player = PrepareFrostShield();
+        ImportX3WeaponSlots(DrillLaunches().Take(1).ToArray());
+        var enemies = SnesObjectPoolController.GetOrCreate(engine, 0x0E68, 64, 15).Pool;
+        var lemons = SnesObjectPoolController.GetOrCreate(engine, 0x1228, 64, 8).Pool;
+        var pool = SnesObjectPoolController.GetOrCreate(engine, 0x10D8, 64, 9, OriginalGame.X3).Pool;
+        for (int i = 0; i < 9; i++) Assert.True(pool.TryAllocate(1000 + i, out _));
+        int initial = engine.GetWeaponEnergy("frost_shield");
+        Assert.False(engine.TryFireSelectedWeapon(player, false));
+        Assert.False(engine.TryFireSelectedWeapon(player, true));
+        Assert.Equal(initial, engine.GetWeaponEnergy("frost_shield"));
+        Assert.Empty(FrostShots());
+        pool.Release(1000, player.Origin);
+        Assert.True(engine.TryFireSelectedWeapon(player, false));
+        var shot = Assert.Single(FrostShots());
+        shot.CreateResources();
+        shot.NotifySpawn();
+        shot.PostSpawn();
+        Assert.False(pool.HasFree);
+        shot.Kill();
+        Assert.True(pool.HasFree);
+        Assert.True(enemies.TryAllocate(1000, out var enemy));
+        Assert.True(lemons.TryAllocate(1000, out var lemon));
+        Assert.Equal(0x0E68, enemy.Address);
+        Assert.Equal(0x1228, lemon.Address);
+        Assert.Throws<InvalidOperationException>(() => SnesObjectPoolController.GetOrCreate(engine, 0x1228, 64, 7));
+    }
+
+    [Fact]
+    public void DetachedFrostShieldCopiesParentPixelsButRetainsChildFractions()
+    {
+        engine.PlayerProfile = PlayerProfile.X3;
+        var player = PrepareFrostShield();
+        ImportX3WeaponSlots(DrillLaunches().Take(1).ToArray());
+        var pool = SnesObjectPoolController.GetOrCreate(engine, 0x10D8, 64, 9, OriginalGame.X3).Pool;
+        Assert.True(pool.TryAllocate(1000, out _));
+        pool.Release(1000, (121.25, 105.75));
+        Assert.True(engine.SpawnFrostShield(player, true, true, Direction.LEFT, (90.875, 110.125)));
+        var child = Assert.Single(FrostShots());
+        child.CreateResources();
+        child.NotifySpawn();
+        child.PostSpawn();
+        Assert.True(child.Detached);
+        Assert.Equal(new Vector(90.25, 110.75), child.Origin);
+        Assert.Equal(BaseEngine.FrostShieldWeaponId, child.InventoryFamily);
+        child.Kill();
+        Assert.True(pool.TryAllocate(1001, out var reused));
+        Assert.Equal(0x10D8, reused.Address);
+        Assert.Equal(64, reused.FractionX);
+        Assert.Equal(192, reused.FractionY);
+    }
+
+    [Theory]
+    [InlineData(291, 6, 0xE7C3, 277)]
+    [InlineData(3166, 1, 0x1503, 267)]
+    public void FrostFragmentsReplayToRetirement(int start, int priorDraws, int afterDraws, int count)
+    {
+        PrepareFrostShield();
+        var rows = File.ReadLines(Path.Combine(AppContext.BaseDirectory, "Fixtures", "X3", "frost-fragments.csv"))
+            .Skip(1).Select(s => s.Split(',').Select(int.Parse).ToArray()).Where(r => r[0] == start).ToArray();
+        Assert.Equal(count, rows.Length);
+        var first = rows[0];
+        const BindingFlags flags = BindingFlags.Instance | BindingFlags.NonPublic;
+        var actions = (Dictionary<string, PrecacheAction>)typeof(BaseEngine).GetField("precacheActions", flags)!.GetValue(engine)!;
+        foreach (var type in new[] { typeof(X3FrostFragment), typeof(SnesObjectPoolController) })
+            actions[type.AssemblyQualifiedName!] = new(type) { Called = true };
+        engine.UseOriginalObjectSlots = true;
+        var memory = new byte[8192];
+        for (int i = 0; i < first[1]; i++) memory[0x1818 + i * 32] = 1;
+        foreach (var row in rows.Where(r => r[2] == 0))
+        {
+            int address = 0x1818 + row[1] * 32;
+            memory[address + 4] = (byte)row[11];
+            memory[address + 7] = (byte)row[12];
+        }
+        var pool = SnesObjectPoolController.GetOrCreate(engine, 0x1818, 32, 40).Pool;
+        pool.ImportInitialState(memory);
+        var rng = new RNG((ushort)first[10]);
+        typeof(BaseEngine).GetProperty(nameof(BaseEngine.RNG))!.SetValue(engine, rng);
+        for (int i = 0; i < priorDraws; i++) rng.NextValue();
+        engine.Camera.Size = (256, 224);
+        var offset = new Vector(first[13] - 256, first[14] - 256);
+        var clock = typeof(BaseEngine).GetProperty(nameof(BaseEngine.FrameCounter))!;
+        clock.SetValue(engine, (long)start);
+        engine.Camera.LeftTop = new Vector(first[16], first[17]) - offset;
+        engine.EmitFrostFragments((256, 256), first[15] == 1 ? Direction.RIGHT : Direction.LEFT, 0, (byte)first[3]);
+        var pieces = engine.Entities.OfType<X3FrostFragment>().ToArray();
+        Assert.Equal(4, pieces.Length);
+        foreach (var piece in pieces)
+        {
+            piece.CreateResources();
+            piece.NotifySpawn();
+            piece.PostSpawn();
+        }
+        foreach (var piece in pieces)
+        {
+            var track = rows.Where(r => 0x1818 + r[1] * 32 == piece.NativeSlot.Address).ToArray();
+            Assert.NotEmpty(track);
+            foreach (var row in track)
+            {
+                engine.Camera.LeftTop = new Vector(row[16], row[17]) - offset;
+                if (row[2] != 0)
+                {
+                    clock.SetValue(engine, (long)start + row[2]);
+                    piece.PreThink();
+                    piece.DoFrame();
+                    piece.PostThink();
+                }
+                Assert.False(piece.MarkedToRemove);
+                Assert.Equal(row[4], piece.CurrentAnimation.CurrentFrame);
+                Assert.Equal(row[18] == 1, piece.Direction == Direction.RIGHT);
+                Assert.Equal(new Vector(FixedSingle.FromSubpixels(row[6]), FixedSingle.FromSubpixels(row[7])), piece.Origin + offset);
+                Assert.Equal(new Vector(FixedSingle.FromSubpixels(row[8]), FixedSingle.FromSubpixels(-row[9])), piece.Velocity);
+                Assert.True((row[5] == 1) == piece.Visible, $"Visibility at {start + row[2]} in slot {row[1]}");
+            }
+            clock.SetValue(engine, (long)start + track.Length);
+            piece.PreThink();
+            piece.DoFrame();
+            piece.PostThink();
+            Assert.True(piece.MarkedToRemove || !piece.Alive);
+        }
+        Assert.Equal(afterDraws, rng.Value);
     }
 
     private Probe PrepareFrostShield()

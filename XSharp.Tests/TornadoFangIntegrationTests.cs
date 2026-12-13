@@ -56,7 +56,7 @@ public sealed partial class LadderGapPhysicsTests
     private static int[][] DrillLaunches() => File.ReadLines(Path.Combine(AppContext.BaseDirectory, "Fixtures", "X3", "drill-launches.csv"))
         .Skip(1).Select(line => line.Split(',').Select(int.Parse).ToArray()).ToArray();
 
-    private void ImportDrillSlots(int[][] launches)
+    private void ImportX3WeaponSlots(int[][] launches)
     {
         engine.UseOriginalObjectSlots = true;
         var type = typeof(SnesObjectPoolController);
@@ -71,13 +71,17 @@ public sealed partial class LadderGapPhysicsTests
             memory[slot + 4] = (byte)row[6];
             memory[slot + 7] = (byte)row[7];
         }
-        SnesObjectPoolController.GetOrCreate(engine, 0x10D8, 64, 9).Pool.ImportInitialState(memory);
+        SnesObjectPoolController.GetOrCreate(engine, 0x10D8, 64, 9, OriginalGame.X3).Pool.ImportInitialState(memory);
     }
 
-    private static void PositionDrillPlayer(Probe player, int[] row, Vector offset)
+    private static void PositionX3FiringPlayer(Probe player, int[] row, Vector offset)
     {
         var (state, frame) = row[2] switch
         {
+            57 => (PlayerState.PRE_DASH, 0),
+            33 => (PlayerState.JUMP, 3),
+            22 => (PlayerState.WALK, 22),
+            17 => (PlayerState.WALK, 9),
             37 => (PlayerState.LAND, 0),
             49 => (PlayerState.STAND, 0),
             14 => (PlayerState.WALK, 1),
@@ -102,11 +106,11 @@ public sealed partial class LadderGapPhysicsTests
         var player = PrepareTornadoFang();
         var launches = DrillLaunches().Where(r => r[0] == first || first == 457 && r[0] == 467).ToArray();
         Assert.Equal(first == 457 ? 3 : 1, launches.Length);
-        ImportDrillSlots(launches);
+        ImportX3WeaponSlots(launches);
         var offset = new Vector((launches[0][4] >> 8) - 256, (launches[0][5] >> 8) - 256);
         foreach (var group in launches.GroupBy(r => r[0]))
         {
-            PositionDrillPlayer(player, group.First(), offset);
+            PositionX3FiringPlayer(player, group.First(), offset);
             Assert.True(engine.TryFireSelectedWeapon(player, false));
             var shots = FangShots().Where(s => s.Spawning).OrderBy(s => s.LowerDrill).ToArray();
             Assert.Equal(group.Count(), shots.Length);
@@ -138,7 +142,7 @@ public sealed partial class LadderGapPhysicsTests
         var offset = new Vector(rows[0][12], rows[0][13]) - body.Origin;
         int[] launches = start == 1300 ? [1343] : [1420, 1508];
         var poses = DrillLaunches().Where(r => launches.Contains(r[0])).ToArray();
-        ImportDrillSlots(poses);
+        ImportX3WeaponSlots(poses);
         var records = File.ReadLines(Path.Combine(AppContext.BaseDirectory, "Fixtures", "X3", "projectiles.csv"))
             .Skip(1).Select(line => line.Split(',').Select(int.Parse).ToArray())
             .Where(r => launches.Contains(r[0])).ToDictionary(r => (r[0], r[2]));
@@ -153,7 +157,7 @@ public sealed partial class LadderGapPhysicsTests
             int frame = row[1];
             if (launches.Contains(frame))
             {
-                PositionDrillPlayer(player, poses.Single(r => r[0] == frame), offset);
+                PositionX3FiringPlayer(player, poses.Single(r => r[0] == frame), offset);
                 Assert.True(engine.TryFireSelectedWeapon(player, false));
                 var drill = Assert.Single(FangShots(), s => s.Spawning);
                 drill.NotifySpawn();
@@ -318,7 +322,7 @@ public sealed partial class LadderGapPhysicsTests
             memory[address + 4] = (byte)row[5];
             memory[address + 7] = (byte)row[6];
         }
-        ImportDrillSlots(DrillLaunches().Take(1).ToArray());
+        ImportX3WeaponSlots(DrillLaunches().Take(1).ToArray());
         var pool = SnesObjectPoolController.GetOrCreate(engine, 0x1818, 32, 40).Pool;
         pool.ImportInitialState(memory);
         body.Origin = (256, 256);
@@ -602,8 +606,8 @@ public sealed partial class LadderGapPhysicsTests
     {
         engine.PlayerProfile = PlayerProfile.X3;
         var player = PrepareTornadoFang();
-        ImportDrillSlots(DrillLaunches().Take(1).ToArray());
-        var pool = SnesObjectPoolController.GetOrCreate(engine, 0x10D8, 64, 9).Pool;
+        ImportX3WeaponSlots(DrillLaunches().Take(1).ToArray());
+        var pool = SnesObjectPoolController.GetOrCreate(engine, 0x10D8, 64, 9, OriginalGame.X3).Pool;
         for (int i = 0; i < 9; i++)
             Assert.True(pool.TryAllocate(1000 + i, out _));
         int before = engine.GetWeaponEnergy("tornado_fang");

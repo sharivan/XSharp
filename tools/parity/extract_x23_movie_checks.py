@@ -43,6 +43,7 @@ def extract(root, output):
     shields = []
     drills = []
     launches = []
+    frost_launches = []
     crabs = []
     debris = []
     shells = []
@@ -88,7 +89,10 @@ def extract(root, output):
                              core=meta["header"]["Core"], inputs=count,
                              lag_flags=sum(int(row["lag"]) for row in rows[1:]),
                              movie_sha256=meta["movie_sha256"], scene_sha256=meta["scene_memory"]["sha256"]))
-        if name == "Tornado Fang":
+        if name in ("Tornado Fang", "Frost Shield"):
+            frost = name == "Frost Shield"
+            target = frost_launches if frost else launches
+            weapon_ids = (13, 22) if frost else (14,)
             # $02:D8C6 chooses a free slot. $01:8B99 replaces the pixel words only.
             for frame in range(1, count + 1):
                 base = frame * 8192
@@ -97,11 +101,12 @@ def extract(root, output):
                     pos = base + 0x10D8 + 64 * n
                     shot = scene[pos:pos+64]
                     old = scene[pos-8192:pos-8192+64]
-                    if shot[0] and shot[10] == 14 and not old[0]:
-                        launches.append([frame, n, player[23] & 127, (player[17] >> 6) & 1,
-                                         int.from_bytes(player[4:7], "little"), int.from_bytes(player[7:10], "little"),
-                                         old[4], old[7], int.from_bytes(shot[4:7], "little"),
-                                         int.from_bytes(shot[7:10], "little"), shot[11]])
+                    if shot[0] and shot[10] in weapon_ids and not old[0]:
+                        target.append([frame, n, player[23] & 127, (player[17] >> 6) & 1,
+                                       int.from_bytes(player[4:7], "little"), int.from_bytes(player[7:10], "little"),
+                                       old[4], old[7], int.from_bytes(shot[4:7], "little"),
+                                       int.from_bytes(shot[7:10], "little"), shot[10] if frost else shot[11]])
+        if name == "Tornado Fang":
             # $07:B889 emits shell images 13..16. At $07:B7CB body images
             # 17..20 coexist with pieces left over from the second shell.
             for start, owner, image in [(1435, 0xD58, 13), (1510, 0xE18, 13), (1539, 0xE18, 17)]:
@@ -248,14 +253,26 @@ def extract(root, output):
                     pos = start * 8192 + offset
                     if scene[pos+10] != 0x37 or not scene[pos] or scene[pos+16]:
                         continue
-                    for age in (0, 1, 2, 21, 40, 41):
+                    prior = scene[pos-8192:pos-8192+32]
+                    source = start * 8192 + 0x10D8
+                    assert not prior[0] and scene[source+10] in (13, 22)
+                    for age in range(150):
                         at = pos + age * 8192
                         effect = scene[at:at+32]
-                        if not effect[0] or effect[10] != 0x37 or effect[16] != age:
+                        if not effect[0]:
+                            break
+                        if effect[10] != 0x37 or effect[16] != age:
                             raise ValueError(f"Unexpected fragment at {start+age} slot {slot}")
                         shards.append([start, slot, age, selector, effect[23] & 127, effect[14] >> 7,
                                        int.from_bytes(effect[4:7], "little"), int.from_bytes(effect[7:10], "little"),
-                                       *struct.unpack_from("<hh", effect, 26)])
+                                       *struct.unpack_from("<hh", effect, 26),
+                                       *struct.unpack_from("<H", scene, start*8192-8192+0x9D6),
+                                       prior[4], prior[7], *struct.unpack_from("<H", scene, source+5),
+                                       *struct.unpack_from("<H", scene, source+8), (scene[source+17] >> 6) & 1,
+                                       *struct.unpack_from("<H", scene, at-offset+0x1E5D),
+                                       *struct.unpack_from("<H", scene, at-offset+0x1E60), (effect[17] >> 6) & 1])
+                    else:
+                        raise ValueError("Frost fragment did not retire")
         for start, end, slot in WINDOWS.get(name, []):
             for i in range(start, end + 1):
                 pos = i * 8192 + 0x10D8 + 64 * slot
@@ -274,6 +291,10 @@ def extract(root, output):
                                 struct.unpack_from("<H", scene, (i-1)*8192 + 0x1E60)[0],
                                 int(bool(b[14])), b[1]])
     output.mkdir(parents=True, exist_ok=True)
+    with (output / "frost-launches.csv").open("w", newline="") as stream:
+        writer = csv.writer(stream, lineterminator=chr(10))
+        writer.writerow("frame slot image right playerX playerY priorX priorY shotX shotY weapon".split())
+        writer.writerows(frost_launches)
     with (output / "drill-launches.csv").open("w", newline="") as stream:
         writer = csv.writer(stream, lineterminator=chr(10))
         writer.writerow("frame slot image right playerX playerY priorX priorY shotX shotY variant".split())
@@ -305,7 +326,7 @@ def extract(root, output):
         writer.writerows(neon)
     with (output / "frost-fragments.csv").open("w", newline="") as stream:
         writer = csv.writer(stream, lineterminator=chr(10))
-        writer.writerow("start slot age selector image visible x y vx vy".split())
+        writer.writerow("start slot age selector image visible x y vx vy seed priorX priorY sourceX sourceY facing cameraX cameraY right".split())
         writer.writerows(shards)
     with (output / "frost-trail.csv").open("w", newline="") as stream:
         writer = csv.writer(stream, lineterminator=chr(10))

@@ -1,6 +1,7 @@
 using System;
 using System.Linq;
 using XSharp.Engine.Parity;
+using XSharp.Engine.Content;
 using XSharp.Math.Fixed.Geometry;
 
 namespace XSharp.Engine.Entities;
@@ -8,6 +9,8 @@ namespace XSharp.Engine.Entities;
 /// <summary>Shares an optionally bounded original object pool between optional content modules without dependencies between them.</summary>
 public sealed class SnesObjectPoolController : Entity
 {
+    // The same WRAM range can serve unrelated roles in different games.
+    private OriginalGame? addressSpace;
     public int StartAddress
     {
         get; set;
@@ -54,12 +57,17 @@ public sealed class SnesObjectPoolController : Entity
     }
 
     public static SnesObjectPoolController GetOrCreate(BaseEngine engine, int startAddress, int slotSize, int capacity)
+        => GetOrCreate(engine, startAddress, slotSize, capacity, null);
+
+    internal static SnesObjectPoolController GetOrCreate(BaseEngine engine, int startAddress, int slotSize,
+        int capacity, OriginalGame? addressSpace)
     {
         ArgumentNullException.ThrowIfNull(engine);
         // Validate before allocating an entity or mutating a content module.
         var validated = new ContentObjectSlotPool(startAddress, slotSize, capacity, engine.UseOriginalObjectSlots);
         foreach (var candidate in engine.Entities.OfType<SnesObjectPoolController>())
         {
+            if (candidate.addressSpace != addressSpace) continue;
             if (candidate.StartAddress == startAddress && candidate.SlotSize == slotSize && candidate.Capacity == capacity)
                 return candidate;
             if (startAddress < candidate.StartAddress + candidate.SlotSize * candidate.Capacity && candidate.StartAddress < startAddress + slotSize * capacity)
@@ -71,6 +79,7 @@ public sealed class SnesObjectPoolController : Entity
             SlotSize = slotSize,
             Capacity = capacity
         });
+        controller.addressSpace = addressSpace;
         controller.Pool = validated;
         controller.Spawn();
         return controller;
