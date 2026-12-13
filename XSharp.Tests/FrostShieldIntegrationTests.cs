@@ -60,6 +60,7 @@ public sealed partial class LadderGapPhysicsTests
         sheets.Add(sheet);
         Assert.True(engine.TryFireSelectedWeapon(player, charged));
         var shot = Assert.Single(FrostShots());
+        Assert.Equal(charged, shot.DelaysWeaponPassUntilAfterItems);
         shot.CreateResources();
         shot.NotifySpawn();
         shot.PostSpawn();

@@ -8,11 +8,22 @@ public abstract partial class BaseEngine
     [XSharp.Serialization.NotSerializable]
     private bool holdPlayerForCurrentUpdate;
 
+    [XSharp.Serialization.NotSerializable]
+    private bool x3RecoveryStarted;
+    [XSharp.Serialization.NotSerializable]
+    private bool x3RecoveryReleased;
+    [XSharp.Serialization.NotSerializable]
+    private bool x3LateWeaponPass;
+
+    private bool IsRecoveryWeaponHeld(Entity entity) =>
+        (x3LateWeaponPass ? x3RecoveryStarted : x3RecoveryReleased) && IsPlayerWeapon(entity);
+
     // Current-update admission is ephemeral: snapshots are taken after completed
     // updates, and the next update starts with an empty admission override.
     internal void BeginEntityUpdateFrame()
     {
         holdPlayerForCurrentUpdate = false;
+        x3RecoveryStarted = x3RecoveryReleased = x3LateWeaponPass = false;
         earlyPostThinkEntities.Clear();
     }
 

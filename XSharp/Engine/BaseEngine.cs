@@ -2060,17 +2060,32 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
             observer.OnCameraUpdated();
     }
 
+    private bool HasLateWeaponPass() => aliveEntities.Any(e =>
+        e is Weapon { DelaysWeaponPassUntilAfterItems: true, Alive: true, MarkedToRemove: false } && IsPlayerWeapon(e));
+
     /// <summary>Controller phase shared by normal and sprite-frozen updates; independent of rendering/audio.</summary>
     internal void AdvanceEntityControllers(bool spritesFrozen)
     {
         earlyPostThinkEntities.Clear();
         bool initialFreeze = FreezingSprites;
+        bool x3 = Player != null && PlayerProfile.SourceGame == XSharp.Engine.Content.OriginalGame.X3;
+        if (!x3RecoveryReleased)
+            x3LateWeaponPass = x3 && HasLateWeaponPass();
+        // Keep ordinary priority and stable ordering. Within priority zero,
+        // process HP drops after normal shots but before the late X3 pool.
+        long Priority(Entity entity)
+        {
+            int priority = entity.ControllerPriority;
+            if (!x3 || priority != 0) return 3L * priority;
+            if (entity is SmallHealthRecover or BigHealthRecover) return 1;
+            return x3LateWeaponPass && IsPlayerWeapon(entity) ? 2 : 0;
+        }
         // A player-owned sequence may freeze or restore dispatchers during this
         // update. Apply that transition before later weapon/actor controllers.
         bool CanUpdate(Entity entity) => !(FreezingSprites != initialFreeze ? FreezingSprites : spritesFrozen) || entity is not Sprite || freezingSpriteExceptions.Contains(entity);
         if (!(UpdatePlayerWeaponsAfterPlayer || UpdatePlayerPhysicsBeforeActors) || Player == null || !CanUpdate(Player))
         {
-            foreach (var entity in aliveEntities.OrderBy(entity => entity.ControllerPriority))
+            foreach (var entity in aliveEntities.OrderBy(Priority))
                 if (CanUpdateGameplayEntity(entity) && entity != Camera && !entity.UpdateAfterCamera && CanUpdate(entity))
                     entity.DoFrame();
             InitializeLateSpawns(CanUpdate);
@@ -2097,7 +2112,7 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
             shot.PreThink();
         }
         foreach (var entity in aliveEntities)
-            if (CanUpdateGameplayEntity(entity) && IsPlayerWeapon(entity) && !entity.UpdateAfterCamera && CanUpdate(entity))
+            if (!x3LateWeaponPass && CanUpdateGameplayEntity(entity) && IsPlayerWeapon(entity) && !entity.UpdateAfterCamera && CanUpdate(entity))
             {
                 entity.DoFrame();
                 if (UpdatePlayerPhysicsBeforeActors)
@@ -2106,9 +2121,16 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
                     earlyPostThinkEntities.Add(entity);
                 }
             }
-        foreach (var entity in aliveEntities.OrderBy(entity => entity.ControllerPriority))
-            if (CanUpdateGameplayEntity(entity) && entity != Player && entity != Camera && !IsPlayerWeapon(entity) && !entity.UpdateAfterCamera && CanUpdate(entity))
+        foreach (var entity in aliveEntities.OrderBy(Priority))
+            if (CanUpdateGameplayEntity(entity) && entity != Player && entity != Camera && (x3LateWeaponPass || !IsPlayerWeapon(entity)) && !entity.UpdateAfterCamera && CanUpdate(entity))
+            {
                 entity.DoFrame();
+                if (UpdatePlayerPhysicsBeforeActors && IsPlayerWeapon(entity))
+                {
+                    entity.PostThink();
+                    earlyPostThinkEntities.Add(entity);
+                }
+            }
         InitializeLateSpawns(CanUpdate);
     }
 
@@ -6189,7 +6211,35 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
 
     internal void StartHealthRecovering(int amount)
     {
+        if (PlayerProfile.SourceGame == XSharp.Engine.Content.OriginalGame.X3)
+        {
+            x3RecoveryStarted = true;
+            FreezeForUpdates(4, () => X3RecoveryTick(amount));
+            return;
+        }
         Freeze(4, () => HealthRecoveringStep(amount));
+    }
+
+    // X3 $01:D8C7. The item releases the gate one tick after the last HP.
+    private void X3RecoveryTick(int amount)
+    {
+        if (Player.Health < HealthCapacity)
+        {
+            Player.Health++;
+            PlayHealthRecoveryTick();
+        }
+        if (amount > 1 && Player.Health < HealthCapacity)
+            FreezeForUpdates(4, () => X3RecoveryTick(amount - 1));
+        else
+            FreezeForUpdates(1, FinishX3Recovery);
+    }
+
+    private void FinishX3Recovery()
+    {
+        // Resolve before PreThink so it observes the same gate as Think/PostThink.
+        x3LateWeaponPass = HasLateWeaponPass();
+        x3RecoveryReleased = true;
+        HoldPlayerForCurrentUpdate();
     }
 
     internal void HealthRecoveringStep(int amount)

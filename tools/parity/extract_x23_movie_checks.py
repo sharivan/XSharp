@@ -38,6 +38,7 @@ def attachment(scene, base, player, actor):
 
 
 def extract(root, output):
+    recovery = []
     scans = []
     shields = []
     drills = []
@@ -100,6 +101,21 @@ def extract(root, output):
                                    struct.unpack_from("<H", scene, base+0x1FC9)[0] & 0x3FFF] + attachment(scene, base, player, actor))
         if name == "Frost Shield":
             # $06:Dxxx contact records (signed center and unsigned half extents).
+            # $01:D88B starts a pickup. Include the release and first free tick.
+            start = None
+            for frame in range(len(scene) // 8192):
+                base = frame * 8192
+                active = scene[base+0x1F4F] == 127 and scene[base+0x1F25] != 0
+                if start is None and active:
+                    start = frame
+                    release = None
+                if start is not None:
+                    if not active and release is None:
+                        release = frame
+                    recovery.append([start, frame, scene[base+0x9FF] & 127, scene[base+0x1FD2],
+                                     scene[base+0x153F], scene[base+0x1F25], scene[base+0x1F35]])
+                    if release is not None and frame > release:
+                        start = None
             bounds = {0xD14D: (0, -12, 12, 4), 0xD17D: (12, 0, 12, 6),
                       0xD173: (12, 12, 12, 12), 0xD1F9: (0, 0, 8, 8)}
             for frame in (*range(2969, 2974), *range(3134, 3138)):
@@ -128,9 +144,8 @@ def extract(root, output):
                     if actor[10] != 0x16 or not actor[0] or shards_alive != scene[base+0xA82]:
                         raise ValueError(f"Unexpected shield or fragment population at {frame}")
                     clock = base + 0x9CC
-                    # Player +2A = F8 during the two hit stops, even on the
-                    # first tick before state 18. The actor clock stops too.
-                    tick = scene[clock] != scene[clock-8192] and player[42] != 0xF8
+                    # With $1F35 set the weapon dispatcher follows the item pass.
+                    tick = scene[clock] != scene[clock-8192] and not scene[base+0x1F25]
                     shields.append([start, frame, int(tick), player[23] & 127,
                                     int(bool(player[17] & 64)), actor[1], actor[2], actor[23] & 127,
                                     actor[19], int(bool(actor[14] & 128)), shards_alive,
@@ -173,12 +188,9 @@ def extract(root, output):
                     raise ValueError(f"Unexpected projectile in {name} frame {i}, slot {slot}")
                 clock = i * 8192 + 0x9CC
                 held = scene[clock] == scene[clock - 8192]
-                # In this capture X takes damage and the actor dispatcher
-                # holds the weapon while the global clock continues.
-                if name == "Frost Shield" and 764 <= i <= 768:
-                    if scene[i * 8192 + 0x9DA] != 0x18:
-                        raise ValueError("Unexpected hurt interval")
-                    held = True
+                # Ordinary shots see the gate before this update's item pass.
+                if name == "Frost Shield":
+                    held |= bool(scene[(i-1)*8192 + 0x1F25])
                 samples.append([start, slot, i, int(held), b[10], b[11], (b[17] >> 6) & 1,
                                 int.from_bytes(b[4:7], "little"), int.from_bytes(b[7:10], "little"),
                                 *struct.unpack_from("<hh", b, 26), b[2], b[23] & 127, b[48],
@@ -186,6 +198,10 @@ def extract(root, output):
                                 struct.unpack_from("<H", scene, (i-1)*8192 + 0x1E60)[0],
                                 int(bool(b[14])), b[1]])
     output.mkdir(parents=True, exist_ok=True)
+    with (output / "health-recovery.csv").open("w", newline="") as stream:
+        writer = csv.writer(stream, lineterminator=chr(10))
+        writer.writerow("start frame hp capacity remaining gate late".split())
+        writer.writerows(recovery)
     (output / "movies.json").write_text(json.dumps(manifest, indent=2) + chr(10), encoding="utf-8")
     with (output / "projectiles.csv").open("w", newline="") as stream:
         writer = csv.writer(stream, lineterminator=chr(10))

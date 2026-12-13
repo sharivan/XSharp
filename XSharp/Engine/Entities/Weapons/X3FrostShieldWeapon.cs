@@ -26,6 +26,7 @@ public sealed class X3FrostShieldWeapon : Weapon, INativeWeaponAttack, IPlayerFi
     public Player PlayerOwner { get => (Player)Shooter; set => Shooter = value; }
     public bool Charged { get; set; }
     public bool Detached { get; set; }
+    internal override bool DelaysWeaponPassUntilAfterItems => Charged && !Detached;
     public Direction InitialDirection { get; set; }
     public OriginalGame WeaponGame => OriginalGame.X3;
     public byte NativeWeaponIndex => Charged ? (byte)0x16 : (byte)0x0D;

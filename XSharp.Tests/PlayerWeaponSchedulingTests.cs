@@ -47,6 +47,8 @@ public sealed partial class PlayerWeaponSchedulingTests : IDisposable
 
     public sealed class Shot : Weapon
     {
+        public bool LateWeaponPass { get; set; }
+        internal override bool DelaysWeaponPassUntilAfterItems => LateWeaponPass;
         public Action? Update
         {
             get; set;
@@ -222,7 +224,7 @@ public sealed partial class PlayerWeaponSchedulingTests : IDisposable
         Set("sprites", Enumerable.Range(0, Consts.NUM_SPRITE_LAYERS).Select(_ => new List<Sprite>()).ToArray());
         Set("huds", Enumerable.Range(0, Consts.NUM_SPRITE_LAYERS).Select(_ => new List<XSharp.Engine.Entities.HUD.HUD>()).ToArray());
         Set("partition", new Partition<Entity>(new Box(0, 0, 768, 768), 3, 3));
-        Set("precacheActions", new Dictionary<string, PrecacheAction>(new[] { typeof(Pilot), typeof(Shot), typeof(Observer), typeof(CameraObserver), typeof(SnesObjectPoolController), typeof(LateEffect) }
+        Set("precacheActions", new Dictionary<string, PrecacheAction>(new[] { typeof(Pilot), typeof(Shot), typeof(RecoveryDrop), typeof(Observer), typeof(CameraObserver), typeof(SnesObjectPoolController), typeof(LateEffect) }
             .Select(type => new KeyValuePair<string, PrecacheAction>(type.AssemblyQualifiedName!, new PrecacheAction(type) { Called = true }))));
         // Allocate the enemy first: explicit phases must work independently of entity allocation order.
         enemy = engine.Entities.Create<Observer>();

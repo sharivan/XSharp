@@ -22,7 +22,7 @@ Ten ordinary shot windows cover 1462 samples at $10D8, $1118 and $1158.
 Positions and signed speeds use 1/256 pixel units, positive speed Y upward.
 Each test aligns the initial origin once and compares position, speed,
 phase, image and disable timer. A repeated $09CC holds the actor. Frost
-frames 764-768 additionally hold the projectile during player hurt ($18).
+frames 764-768 hold the projectile during an HP refill (see below).
 The tests supply the observed Frost contact before 291 and twelve drill
 responses across three overlapping shots. Camera coordinates are from
 the preceding frame at $1E5D/$1E60. Tornado Fang checks the draw flag
@@ -91,10 +91,30 @@ image and remaining time, visibility, timer and slot lifetime.
 | 4573 | 4976 | 5056 | Timer, child allocated |
 | 5294 | 5385 | 5462 | Fall image 27 after full recovery |
 
-The actor skips repeated $09CC ticks. In this capture player +2A equals
-F8 on 3962–3970 and 4035–4043. The timer holds even though $09CC advances.
-These two intervals are supplied to the fixture, not derived by XSharp's
-damage scheduler. No global rule for F8 is implied. The player tests drive
+The actor skips repeated $09CC ticks. The two additional holds at 3962–3970
+and 4035–4043 come from HP recovery. Player +2A = F8 is incidental here.
+
+### X3 health pickups and weapon scheduling
+
+The Frost Shield capture has five $1F4F = 7F recovery windows starting at
+349, 763, 3962, 4035 and 4363. The extractor records each through the first
+free player update in `health-recovery.csv`. $01:D88B initializes item slot
+$1518 offsets +26/+27 to four updates and two or eight HP. $01:D8C7 adds a
+point to $09FF every fourth update up to $1FD2. The item releases $1F25 on
+the following tick, after the player pass. The eight-point pickups at 763
+and 4363 stop after just one point at the 22 HP cap.
+
+$00:D957 dispatches ordinary shots ($10D8) before items, so those shots
+see the prior $1F25. With $1F35 set the pool runs after items and sees
+the current gate. The charged shield parent controls that ordering
+($01:BAE4 / $01:BD36). In particular the ordinary shot runs on pickup
+and misses the release tick, while a charged shield does the reverse.
+
+`FrostMovieHealthPickupWindowsMatchEveryHpAndPlayerTick` drives the engine
+screen clock, Player.Heal and a probe weapon through both scheduling paths.
+The real Frost Shield integration checks which shot selects the late pass.
+These tests inject pickup contact and check admission, not the full path
+to each drop. X1/X2 retain their existing recovery timing. The player tests drive
 the horizontal dash and recovery controllers independently of the trace.
 
 ## Attachment sampling for charged X3 weapons
