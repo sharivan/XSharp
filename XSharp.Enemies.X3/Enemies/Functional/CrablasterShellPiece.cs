@@ -8,13 +8,14 @@ using XSharp.Math.Fixed.Geometry;
 
 namespace XSharp.Enemies.X3;
 
-// X3 $07:B889 requests selectors 4..7 of the same sheet as the body.
+// X3 $07:B889 requests shell selectors 4..7 and $07:B7CB uses body selectors 8..11.
 public sealed class CrablasterShellPiece : SpriteEffect
 {
     private X2CrystalHunterFragmentControl motion = new();
     private SnesObjectSlot slot;
     private int image;
-    private bool alternate;
+    private bool alternate, flipped;
+    private Direction facing;
     private long initializedFrame;
     public override bool UpdateAfterCamera => true;
     public override bool InitializeInCurrentUpdate => true;
@@ -22,20 +23,23 @@ public sealed class CrablasterShellPiece : SpriteEffect
     [Precache]
     internal static void Precache() { }
 
-    internal static void Emit(Crablaster body)
+    internal static void Emit(Crablaster body, bool destroyed = false)
     {
         var pool = Engine.UseOriginalObjectSlots ? SnesObjectPoolController.GetOrCreate(Engine, 0x1818, 32, 40).Pool : null;
-        for (int i = 0; i < 4 && Engine.Entities.Count < Consts.MAX_ENTITIES; i++)
+        for (int i = 0; i < 4; i++)
         {
-            if (pool is { HasFree: false }) break;
+            // $02:D96D draws the orientation before trying to allocate.
+            int flip = destroyed ? Engine.RNG.NextValue() & 0xC0 : 0;
+            if (Engine.Entities.Count >= Consts.MAX_ENTITIES || pool is { HasFree: false }) continue;
             CrablasterShellPiece piece = Engine.Entities.Create<CrablasterShellPiece>();
             if (pool != null && !pool.TryAllocate(piece.Index, out piece.slot))
                 throw new InvalidOperationException("Shell piece allocation changed.");
-            piece.image = 13 + i;
+            piece.image = (destroyed ? 17 : 13) + i;
             piece.alternate = pool == null ? (i & 1) != 0 : ((piece.slot.Address - 0x1818) & 32) != 0;
             piece.Origin = piece.slot.ApplyFractions(body.Origin);
             piece.Layer = body.Layer;
-            piece.Direction = body.Direction;
+            piece.facing = (flip & 64) != 0 ? body.Direction.Oposite() : body.Direction;
+            piece.flipped = destroyed && (body.UpsideDown ^ ((flip & 128) != 0));
             piece.Spawn();
         }
     }
@@ -49,10 +53,10 @@ public sealed class CrablasterShellPiece : SpriteEffect
 
     protected override void OnSpawn()
     {
-        var facing = Direction;
         base.OnSpawn();
         DefaultDirection = Direction.LEFT;
         Direction = facing;
+        UpsideDown = flipped;
         CheckCollisionWithSolidSprites = KillOnOffscreen = false;
         initializedFrame = Engine.FrameCounter;
         // $02:FD23 shares the Frost Shield shatter tables and slot phases.

@@ -7,6 +7,7 @@ using XSharp.Engine.Collision;
 using XSharp.Engine.Content;
 using XSharp.Engine.Entities;
 using XSharp.Engine.Entities.Weapons;
+using XSharp.Engine.Entities.Items;
 using XSharp.Engine.Entities.Effects;
 using XSharp.Engine.Games;
 using XSharp.Engine.Graphics;
@@ -297,6 +298,7 @@ public sealed partial class LadderGapPhysicsTests
     [Theory]
     [InlineData(1435, 178)]
     [InlineData(1510, 222)]
+    [InlineData(1539, 257)]
     public void CrablasterShellMatchesMovieUntilEachPieceRetires(int start, int samples)
     {
         var (body, drill) = PrepareCrablasterContact(false);
@@ -321,10 +323,14 @@ public sealed partial class LadderGapPhysicsTests
         pool.ImportInitialState(memory);
         body.Origin = (256, 256);
         var offset = new Vector(first[7], first[8]) - body.Origin;
-        body.Health = 6;
+        bool lethal = start == 1539;
+        body.Direction = Direction.LEFT;
+        body.Health = lethal ? 2 : 6;
         typeof(BaseEngine).GetProperty(nameof(BaseEngine.RNG))!.SetValue(engine, new RNG(1));
         drill.Hurt(body, 2);
-        for (int i = 0; i < 2; i++)
+        Assert.False(body.MarkedToRemove);
+        Assert.Empty(engine.Entities.OfType<ExplosionEffect>());
+        for (int i = 0; i < (lethal ? 1 : 2); i++)
         {
             engine.RNG.UpdateSeed((ushort)first[3]);
             engine.RNG.NextValue(); // One step before effect processing in each capture.
@@ -332,7 +338,12 @@ public sealed partial class LadderGapPhysicsTests
             body.DoFrame();
             body.PostThink();
         }
-        Assert.True(body.ShellBroken);
+        if (lethal)
+        {
+            Assert.True(body.MarkedToRemove || !body.Alive);
+            Assert.Single(engine.Entities.OfType<ExplosionEffect>());
+        }
+        else Assert.True(body.ShellBroken);
         engine.Camera.Width = 256;
         engine.Camera.Height = 224;
         var pieces = engine.Entities.OfType<CrablasterShellPiece>().Where(s => s.Spawning).ToArray();
@@ -363,6 +374,8 @@ public sealed partial class LadderGapPhysicsTests
                 Assert.Equal(new Vector(FixedSingle.FromSubpixels(row[13]), FixedSingle.FromSubpixels(-row[14])), piece.Velocity);
                 Assert.Equal(row[15], piece.CurrentAnimation.CurrentFrame);
                 Assert.Equal(row[16] != 0, piece.Visible);
+                Assert.Equal(row[17] != 0, piece.Direction == Direction.RIGHT);
+                Assert.Equal(row[18] != 0, piece.UpsideDown);
             }
             clock.SetValue(engine, (long)start + track.Length);
             piece.PreThink();
@@ -371,6 +384,87 @@ public sealed partial class LadderGapPhysicsTests
             Assert.True(piece.MarkedToRemove || !piece.Alive);
         }
         Assert.Equal(first[4], engine.RNG.Value);
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void CrablasterRepeatsSevenStepPatrolAndRestartsTwinShots(bool ceiling)
+    {
+        PrepareCrablasterHost();
+        typeof(BaseEngine).GetProperty(nameof(BaseEngine.RNG))!.SetValue(engine, new RNG(1));
+        for (int x = 64; x <= 256; x += 16)
+            engine.World.ForegroundLayout.AddMap((x, ceiling ? 80 : 112), CollisionData.SOLID);
+        var body = SpawnCrablaster((160, ceiling ? 111 : 96), ceiling);
+        body.Direction = Direction.LEFT;
+        for (int tick = 1; tick <= 1107; tick++)
+        {
+            body.PreThink();
+            body.DoFrame();
+            body.PostThink();
+            int turns = tick < 400 ? 0 : 1 + (tick - 400) / 353;
+            Assert.Equal(turns % 2 == 0 ? Direction.LEFT : Direction.RIGHT, body.Direction);
+            if (tick is 400 or 753 or 1106)
+            {
+                Assert.Equal(4, body.ActionCode);
+                Assert.Equal(1, body.AttackTicks);
+                Assert.Equal(tick == 753 ? 160 : 136, body.Origin.X.Floor());
+            }
+            if (tick is 48 or 401 or 754 or 1107)
+                Assert.Equal(2 * (turns + 1), engine.Entities.OfType<CrablasterShot>().Count());
+        }
+    }
+
+    public sealed class CrablasterFinisher : Sprite, INativeWeaponAttack
+    {
+        public byte NativeWeaponIndex { get; set; }
+        public OriginalGame WeaponGame => OriginalGame.X3;
+        protected override Box GetHitbox() => Box.EMPTY_BOX;
+    }
+
+    [Theory]
+    [InlineData(14, 320, 177, null)]
+    [InlineData(14, 321, 178, typeof(SmallAmmoRecover))]
+    [InlineData(14, 687, 225, typeof(SmallAmmoRecover))]
+    [InlineData(14, 688, 226, typeof(BigAmmoRecover))]
+    [InlineData(13, 275, 127, typeof(SmallHealthRecover))]
+    [InlineData(22, 276, 128, typeof(BigHealthRecover))]
+    [InlineData(33, 424, 255, typeof(BigHealthRecover))]
+    [InlineData(7, 275, 127, typeof(SmallAmmoRecover))]
+    [InlineData(16, 276, 128, typeof(BigAmmoRecover))]
+    public void CrablasterDropUsesFinishingWeaponAfterFourOrientationDraws(byte column, ushort seed, int roll, Type expected)
+    {
+        PrepareCrablasterHost();
+        var body = SpawnCrablaster((180, 100));
+        body.Health = 1;
+        var flags = BindingFlags.Instance | BindingFlags.NonPublic;
+        if (expected != null)
+        {
+            var actions = (Dictionary<string, PrecacheAction>)typeof(BaseEngine).GetField("precacheActions", flags)!.GetValue(engine)!;
+            actions[expected.AssemblyQualifiedName!] = new(expected) { Called = true };
+            var sheet = new Sheet();
+            foreach (string name in new[] { "SmallHealthRecoverDropping", "SmallHealthRecoverIdle", "BigHealthRecoverDropping", "BigHealthRecoverIdle", "SmallAmmoRecover", "BigAmmoRecover" })
+                sheet.AddFrameSquence(name).AddFrame(new Box(0, 0, 8, 8), Box.EMPTY_BOX);
+            var sheets = (List<SpriteSheet>)typeof(BaseEngine).GetField("spriteSheets", flags)!.GetValue(engine)!;
+            var names = (Dictionary<string, int>)typeof(BaseEngine).GetField("spriteSheetsByName", flags)!.GetValue(engine)!;
+            names["X Weapons"] = sheets.Count;
+            sheets.Add(sheet);
+        }
+        var hit = engine.Entities.Create<CrablasterFinisher>().Target;
+        hit.NativeWeaponIndex = column;
+        hit.Spawn();
+        hit.NotifySpawn();
+        hit.PostSpawn();
+        typeof(BaseEngine).GetProperty(nameof(BaseEngine.RNG))!.SetValue(engine, new RNG(seed));
+        hit.Hurt(body, 1);
+        Assert.Equal(seed, engine.RNG.Value);
+        body.PreThink();
+        body.DoFrame();
+        body.PostThink();
+        Assert.Equal(roll, engine.RNG.Value & 255);
+        var item = engine.Entities.OfType<Item>().SingleOrDefault();
+        Assert.Equal(expected, item?.GetType());
+        if (item != null) Assert.Equal(body.Origin, item.Origin);
     }
 
     [Fact]

@@ -102,8 +102,9 @@ def extract(root, output):
                                          int.from_bytes(player[4:7], "little"), int.from_bytes(player[7:10], "little"),
                                          old[4], old[7], int.from_bytes(shot[4:7], "little"),
                                          int.from_bytes(shot[7:10], "little"), shot[11]])
-            # $07:B889 emits four $2B shell pieces, selectors 4..7.
-            for start, owner in [(1435, 0xD58), (1510, 0xE18)]:
+            # $07:B889 emits shell images 13..16. At $07:B7CB body images
+            # 17..20 coexist with pieces left over from the second shell.
+            for start, owner, image in [(1435, 0xD58, 13), (1510, 0xE18, 13), (1539, 0xE18, 17)]:
                 previous = (start - 1) * 8192
                 seed = struct.unpack_from("<H", scene, previous + 0x9D6)[0]
                 final = struct.unpack_from("<H", scene, previous + 8192 + 0x9D6)[0]
@@ -113,7 +114,7 @@ def extract(root, output):
                     for age in range(100):
                         base = (start + age) * 8192
                         piece = scene[base+address:base+address+32]
-                        if not piece[0] or piece[10] != 43:
+                        if not piece[0] or piece[10] != 43 or (piece[23] & 127) not in range(image, image + 4):
                             break
                         assert not prior[0] and piece[22] == 32
                         shells.append([start, n, age, seed, final, prior[4], prior[7],
@@ -123,7 +124,7 @@ def extract(root, output):
                                        *struct.unpack_from("<H", scene, base+0x1E60),
                                        int.from_bytes(piece[4:7], "little"), int.from_bytes(piece[7:10], "little"),
                                        *struct.unpack_from("<hh", piece, 26), piece[23] & 127,
-                                       int(bool(piece[14] & 128))])
+                                       int(bool(piece[14] & 128)), (piece[17] >> 6) & 1, piece[17] >> 7])
                     else:
                         raise ValueError("Shell piece did not retire")
             # Two stationary Crablaster bodies, up to offscreen removal / lethal contact.
@@ -279,7 +280,7 @@ def extract(root, output):
         writer.writerows(launches)
     with (output / "crablaster-shell.csv").open("w", newline="") as stream:
         writer = csv.writer(stream, lineterminator=chr(10))
-        writer.writerow("start slot age seed final priorX priorY bodyX bodyY cameraX cameraY x y vx vy image visible".split())
+        writer.writerow("start slot age seed final priorX priorY bodyX bodyY cameraX cameraY x y vx vy image visible right upsideDown".split())
         writer.writerows(shells)
     with (output / "crablaster.csv").open("w", newline="") as stream:
         writer = csv.writer(stream, lineterminator=chr(10))

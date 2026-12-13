@@ -32,7 +32,8 @@ public sealed class Crablaster : OriginalAnimatedEnemy
     public int AnimationTicks => OriginalAnimation.Remaining;
     public int AttackTicks => timer;
     public int ActionCode => (int)phase * 2;
-    private bool shifted;
+    private bool shifted, pendingDeath;
+    private byte dropRow;
     public bool ShellBroken { get; private set; }
     public int DrillTicks { get; private set; }
 
@@ -48,7 +49,8 @@ public sealed class Crablaster : OriginalAnimatedEnemy
     {
         CheckCollisionWithWorld = CheckCollisionWithSolidSprites = false;
         UpsideDown = CeilingMounted;
-        ShellBroken = shifted = false;
+        ShellBroken = shifted = pendingDeath = false;
+        dropRow = 0;
         steps = stage = DrillTicks = releaseTicks = 0;
         phase = Phase.Volley;
         timer = 48;
@@ -57,6 +59,12 @@ public sealed class Crablaster : OriginalAnimatedEnemy
 
     protected override void ThinkOriginalControl()
     {
+        if (pendingDeath)
+        {
+            pendingDeath = false;
+            Break();
+            return;
+        }
         if (releaseTicks > 0 && --releaseTicks == 0)
             EndDischarge(false);
         // $07:B6F2 releases the first drill stun early when entering phase 08.
@@ -187,9 +195,54 @@ public sealed class Crablaster : OriginalAnimatedEnemy
     protected override void OnTakeDamagePost(Sprite attacker, FixedSingle damage)
     {
         base.OnTakeDamagePost(attacker, damage);
-        if (Health <= 0 || damage <= 0) return;
+        if (damage <= 0) return;
+        if (Health <= 0)
+        {
+            // $07:B74F queues routine 04. $07:B7CB runs on the next update.
+            pendingDeath = true;
+            ContactDamage = 0;
+            // Sprite.ApplyHurt already rejects further hits at zero HP.
+            if (attacker is INativeWeaponAttack
+                { WeaponGame: OriginalGame.X3, UsesOriginalWeaponDamage: true, NativeWeaponIndex: < 38 } hit)
+                dropRow = hit.NativeWeaponIndex switch
+                {
+                    13 or 22 or 33 => 7,
+                    7 or 16 => 8,
+                    _ => 5
+                };
+            return;
+        }
         if (attacker is X3TornadoFangWeapon && DrillTicks == 0) DrillTicks = 16;
         if (!ShellBroken && Health < 5) phase = Phase.BreakShell;
+    }
+
+    protected override bool OnBreak() => !pendingDeath && base.OnBreak();
+
+    protected override void OnExplode()
+    {
+        CrablasterShellPiece.Emit(this, destroyed: true);
+        base.OnExplode();
+    }
+
+    protected override void DropItems()
+    {
+        if (dropRow == 0)
+        {
+            base.DropItems();
+            return;
+        }
+        // $04:D5E5 subtracts weights at $06:B473 + 8 * row from a random byte.
+        int roll = Engine.RNG.NextValue() & 255;
+        if (Engine.Entities.Count >= Consts.MAX_ENTITIES) return;
+        switch (dropRow)
+        {
+            case 5 when roll >= 226: Engine.DropBigAmmoRecover(Origin, Consts.ITEM_DURATION_FRAMES); break;
+            case 5 when roll >= 178: Engine.DropSmallAmmoRecover(Origin, Consts.ITEM_DURATION_FRAMES); break;
+            case 7 when roll >= 128: Engine.DropBigHealthRecover(Origin, Consts.ITEM_DURATION_FRAMES); break;
+            case 7: Engine.DropSmallHealthRecover(Origin, Consts.ITEM_DURATION_FRAMES); break;
+            case 8 when roll >= 128: Engine.DropBigAmmoRecover(Origin, Consts.ITEM_DURATION_FRAMES); break;
+            case 8: Engine.DropSmallAmmoRecover(Origin, Consts.ITEM_DURATION_FRAMES); break;
+        }
     }
 
     protected override FixedSingle GetWeaponDamage(Sprite attacker, FixedSingle damage)

@@ -163,7 +163,9 @@ cover landing, standing, a split volley, walking left and ascent. The
 Crablaster encounter tests cover the three pre-dash and dash launches.
 
 The same extractor writes `crablaster-shell.csv` for the four shell
-pieces at frames 1435 and 1510 of Tornado Fang. Positions and velocities
+pieces at frames 1435 and 1510 of Tornado Fang and the four body
+fragments at 1539. The facing columns use the native horizontal and
+vertical flip bits. Positions and velocities
 use 1/256 pixels, with positive vertical speed pointing up. Camera and
 body positions are integer pixels. The seed column records the previous
 frame's RNG and final records the breakup frame's RNG.

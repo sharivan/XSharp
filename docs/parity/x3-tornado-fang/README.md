@@ -210,8 +210,7 @@ response. Both receivers check weapons after movement, avoiding a one-tick
 loss on the initial stun. The default X3 scheduler now admits player shots in
 the firing update and keeps the late Frost Shield pool after items. The 389
 body samples do not cover autonomous player input or camera spawning. The
-movie ends these samples at offscreen removal or death. Death effects and the extended patrol still need
-independent original-game validation.
+movie ends these samples at offscreen removal or death. The separate checks below cover breakup and patrol.
 
 ### X3 receiver damage
 
@@ -287,3 +286,41 @@ camera positions and the previous frame's RNG with one advance before
 initialization. Positions, velocities, image indices, draw flags, removal
 ticks and final RNG are outputs. This is an isolated encounter test.
 It does not validate the full stage's earlier RNG or rendered pixels.
+
+### Final destruction, drops and extended patrol
+
+The second encounter reaches zero HP at frame 1538. $07:B74F schedules
+routine 04, leaving the shell flag alone. On the next actor update
+$07:B7CB requests four fragments through $02:D96D. The selector table
+at $06:A69F + 4 * $11 gives selectors 8..11 (images 17..20).
+Each request consumes a random orientation before its allocation.
+Horizontal and vertical bits XOR the parent's facing. $04:D6E0 queues
+the common explosion, then $04:D5E5 selects the drop. The eight speed
+draws occur at effect initialization. With the frame advance included,
+the seed moves from AAB8 to 8170. The sixth draw is F01C and its low
+byte selects no drop. The four slots are 4, 5, 6 and 10. The test
+reserves the unrelated slots, including the drill effect in slot 2.
+
+$06:BC26 is indexed by the finishing weapon column. The cumulative
+bands below follow $06:B473 and the branch targets at $04:D5FD.
+Indices and row names are hexadecimal, random bytes are decimal.
+
+| Finishing X3 column | Row | Roll |
+| --- | --- | --- |
+| 0D, 16, 21 | 07 | 0..127 small HP, 128..255 big HP |
+| 07, 10 | 08 | 0..127 small ammo, 128..255 big ammo |
+| Other native columns | 05 | 0..177 none, 178..225 small ammo, 226..255 big ammo |
+
+Synthetic lethal contacts check the boundary rolls and the item class and
+position. Other-game and custom attacks retain the engine drop policy.
+The movie test adds 257 samples covering the four body fragments,
+including their orientation. The explosion uses the existing common
+effect. Its pixel output and audio waveform were not compared.
+
+On continuous support $07:B924 forces a turn at step count seven.
+The initial idle animation ends one counted step without displacement.
+Six animated four-pixel strides give a 24-pixel patrol. The turn timer
+starts at one and the next volley fires on the following update.
+CrablasterRepeatsSevenStepPatrolAndRestartsTwinShots exercises the body
+alone on synthetic ground and ceiling for 1107 ticks, checking turns
+at 400, 753 and 1106 and twin shots at 48, 401, 754 and 1107.
