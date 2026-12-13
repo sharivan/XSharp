@@ -54,6 +54,7 @@ internal static class Program
                 PrepareSnowball = args.Contains("--snowball"),
                 PrepareSnowShooter = args.Contains("--snow-shooter"),
                 PrepareScripts = args.Contains("--scripting"),
+                PrepareDropTarget = args.Contains("--asset-precache"),
                 PrepareMenuLayout = args.Contains("--hud-layout"),
                 PrepareGroundSineFaller = args.Contains("--ground-sine-faller"),
                 PrepareCapsuleOverlay = args.Contains("--capsule-overlay"),
@@ -517,12 +518,15 @@ internal static class Program
             }
             if (file == null)
             {
-                engine.DispatchLevelScriptEvent("OnBossDoorOpening", XSharp.Scripting.ScriptValue.From(true));
+                var door = engine.Entities.OfType<XSharp.Engine.Entities.Objects.BossDoor>().Single(d => d.StartBossBattle);
+                door.Open();
                 var doorScene = engine.World.ForegroundLayout.GetSceneFrom(1, 29);
-                if (doorScene.GetMapFrom((240, 112)).ID != 0x176)
+                if (doorScene.GetMapFrom((240, 112)).ID != engine.ResolveLevelMap("ForegroundTilemap", 0x176).ID)
                     throw new InvalidOperationException("Penguin door-open logic did not use the native map IDs.");
-                engine.DispatchLevelScriptEvent("OnBossDoorClosed", XSharp.Scripting.ScriptValue.From(true));
-                if (doorScene.GetMapFrom((240, 112)).ID != 0x172)
+                door.State = XSharp.Engine.Entities.Objects.BossDoorState.OPEN;
+                door.Close();
+                door.State = XSharp.Engine.Entities.Objects.BossDoorState.READY;
+                if (doorScene.GetMapFrom((240, 112)).ID != engine.ResolveLevelMap("ForegroundTilemap", 0x172).ID)
                     throw new InvalidOperationException("Penguin door-close logic did not restore its authored map.");
             }
             var alternatives = engine.CurrentLevelPackage.AvailableResourceStates.Where(s => s != engine.CurrentResourceState).ToArray();
@@ -650,7 +654,7 @@ internal static class Program
         using var saved = new MemoryStream();
         bool authoredDoor = engine.CurrentLevelDefinition.Id == "X1/Penguin";
         if (authoredDoor)
-            engine.DispatchLevelScriptEvent("OnBossDoorOpening", XSharp.Scripting.ScriptValue.From(true));
+            engine.Entities.OfType<XSharp.Engine.Entities.Objects.BossDoor>().Single(d => d.StartBossBattle).Open();
         using (var writer = new BinaryWriter(saved, System.Text.Encoding.UTF8, true))
             engine.Serialize(writer);
         foreach (var p in probes)
@@ -672,17 +676,35 @@ internal static class Program
             throw new InvalidOperationException("State restoration lost the authored open Penguin door.");
         // Strip only the new terrain envelope to exercise the existing session-v3 reader.
         byte[] bytes = saved.ToArray();
-        int legacyOffset;
+        int terrainOffset, legacyOffset;
         using (var input = new MemoryStream(bytes))
         using (var serializer = new EngineBinarySerializer(input))
         {
-            if (serializer.ReadString(false) != "xsharp-state:terrain-v4")
+            serializer.ReadSnapshotHeader();
+            terrainOffset = checked((int) input.Position);
+            var tag = serializer.ReadString(false);
+            if (tag == "xsharp-state:player-v6")
+            {
+                serializer.ReadValue(typeof(XSharp.Engine.Players.PlayerProfile));
+                serializer.ReadValue(typeof(PlayerPhysicsProfile));
+                serializer.ReadBool();
+                terrainOffset = checked((int) input.Position);
+                tag = serializer.ReadString(false);
+            }
+            if (tag == "xsharp-state:profiles-v5")
+            {
+                serializer.ReadValue(typeof(XSharp.Engine.Players.BusterProfile));
+                serializer.ReadValue(typeof(XSharp.Engine.Players.CommonAudioProfile));
+                terrainOffset = checked((int) input.Position);
+                tag = serializer.ReadString(false);
+            }
+            if (tag != "xsharp-state:terrain-v4")
                 throw new InvalidOperationException("Missing terrain state header.");
             serializer.ReadString(false);
             serializer.ReadString(false);
             legacyOffset = checked((int) input.Position);
         }
-        using (var legacy = new MemoryStream(bytes[legacyOffset..]))
+        using (var legacy = new MemoryStream(bytes[..terrainOffset].Concat(bytes[legacyOffset..]).ToArray()))
         using (var reader = new BinaryReader(legacy))
             engine.Deserialize(reader);
         foreach (var p in probes)
@@ -1055,10 +1077,12 @@ internal static class Program
                 enemy.Invincible = false;
                 int previous = requests.Count(r => r.Source == enemy.GetType().FullName && r.Action == "Nonlethal weapon damage");
                 var damage = weapon.Damage;
+                if (weapon is BusterWeapon { UsesOriginalWeaponDamage: true, WeaponGame: OriginalGame.X1 } buster)
+                    damage = XSharp.Engine.Players.X1EnemyDamageData.Common[buster.NativeWeaponIndex];
                 weapon.Hit(enemy);
                 if (enemy.Health != 10 - damage ||
                     requests.Count(r => r.Source == enemy.GetType().FullName && r.Action == "Nonlethal weapon damage") != previous + 1)
-                    throw new InvalidOperationException($"{type.Name} did not produce one native impact for one accepted hit.");
+                    throw new InvalidOperationException($"{type.Name} did not produce one native impact for one accepted hit. HP {enemy.Health}, damage {damage}.");
                 bool transitioned = weapon switch
                 {
                     XSharp.Engine.Entities.Weapons.BusterLemon lemon => lemon.State == XSharp.Engine.Entities.Weapons.LemonState.EXPLODING,
@@ -1084,7 +1108,8 @@ internal static class Program
             typeof(XSharp.Engine.Entities.Items.SmallHealthRecover), typeof(XSharp.Engine.Entities.Items.BigHealthRecover), typeof(XSharp.Engine.Entities.Items.LifeUp) };
         foreach (var type in types)
         {
-            XSharp.Engine.Entities.Enemies.SnowShooter.SnowShooter enemy = engine.Entities.Create<XSharp.Engine.Entities.Enemies.SnowShooter.SnowShooter>(new
+            // Exercise generic drop odds. SnowShooter uses its native drop table.
+            SpinWheelSmoke.Target enemy = engine.Entities.Create<SpinWheelSmoke.Target>(new
             {
                 Origin = engine.Player.Origin + (64, -32)
             });
@@ -1670,6 +1695,7 @@ internal static class Program
         public bool PrepareCapsuleParticle { get; init; }
         public bool PrepareCapsuleWorld { get; init; }
         public bool PrepareCapsuleAudio { get; init; }
+        public bool PrepareDropTarget { get; init; }
         public bool PrepareMenuLayout { get; init; }
         public bool PrepareScripts
         {
@@ -1687,6 +1713,7 @@ internal static class Program
         {
             Loaded++;
             inner.OnLoaded(engine);
+            if (PrepareDropTarget) engine.PrecacheEntityAssets<SpinWheelSmoke.Target>();
             if (PrepareMenuLayout) HUDLayoutSmoke.Prepare(engine);
             if (PrepareCapsuleOverlay)
                 engine.PrecacheEntityAssets<XSharp.Engine.Entities.Effects.X3ArmorCapsuleOverlayEffect>();

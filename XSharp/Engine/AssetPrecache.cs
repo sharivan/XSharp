@@ -83,6 +83,8 @@ public abstract partial class BaseEngine
         PrecacheEntityAssets<XSharp.Engine.Entities.Weapons.BusterLemon>();
         PrecacheEntityAssets<XSharp.Engine.Entities.SnesObjectPoolController>();
         PrecacheEntityAssets<XSharp.Engine.Entities.Effects.X1LemonImpact>();
+        if (CurrentGame == XSharp.Engine.Content.OriginalGame.X1)
+            PrecacheEntityAssets<XSharp.Engine.Entities.Effects.X1SmallExplosionEffect>();
         PrecacheEntityAssets<XSharp.Engine.Entities.Weapons.BusterSemiCharged>();
         PrecacheEntityAssets<XSharp.Engine.Entities.Weapons.BusterCharged>();
         PrecacheEntityAssets<XSharp.Engine.Entities.Weapons.X1FullCharge>();
