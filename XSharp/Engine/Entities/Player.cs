@@ -3957,6 +3957,9 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
         vehicleWorldCollision = CheckCollisionWithWorld;
         vehicleSpriteCollision = CheckCollisionWithSolidSprites;
         vehicleTouching = CheckTouchingEntities;
+        // Boarding interrupts the pre-dash animation before it can detach the spark.
+        dashSparkEffect?.Target?.KillOnNextFrame();
+        dashSparkEffect = null;
         StopMoving();
         CancelBusterCharge();
         ChargingEffect?.KillOnNextFrame();

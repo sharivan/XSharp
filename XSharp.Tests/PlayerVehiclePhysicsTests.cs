@@ -52,6 +52,18 @@ public sealed partial class LadderGapPhysicsTests
         return (player, vehicle);
     }
 
+    [Fact]
+    public void BoardingDuringPreDashReleasesTheAttachedSpark()
+    {
+        var (player, vehicle) = EjectPlayer(PlayerPhysicsProfile.FromName("x1"), 0x178);
+        var spark = engine.StartDashSparkEffect(player);
+        typeof(Player).GetField("dashSparkEffect", BindingFlags.Instance | BindingFlags.NonPublic)!
+            .SetValue(player, spark);
+        Assert.NotNull(player.DashSparkEffect);
+        Assert.True(player.MountVehicle(vehicle));
+        Assert.Null(player.DashSparkEffect);
+    }
+
     [Theory]
     [InlineData("legacy", 0x178)]
     [InlineData("x1", 0x178)]
