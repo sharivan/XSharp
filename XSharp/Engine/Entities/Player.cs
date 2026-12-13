@@ -2578,8 +2578,8 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
 
                         // X3 $01:BFC4 sets the wall latch for the next $04:8A19 update.
                         if (WallSliding && Engine.SelectedSpecialWeapon?.Id == BaseEngine.TornadoFangWeaponId &&
-                            Engine.ActiveTornadoFang(this) is { } drill &&
-                            (wallSlideFrameCounter <= 8 || drill.ChargedState.Image == 15))
+                            Engine.ActiveTornadoFangPose(this) is byte drillPose &&
+                            (wallSlideFrameCounter <= 8 || drillPose == 15))
                             Velocity = Velocity.XVector;
                         else if (WallSliding && Physics is StrictMegaManXPhysicsProfile)
                             EmitX1WallDust();

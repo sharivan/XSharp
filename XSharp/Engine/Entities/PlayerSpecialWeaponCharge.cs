@@ -43,7 +43,7 @@ public partial class Player
         // $04:B7C5 runs before the normal charge tick, on the first held
         // input after phase 8. A deployed drill owns Shot until released.
         bool drill = Engine.SelectedSpecialWeapon?.Id == BaseEngine.TornadoFangWeaponId;
-        if (drill && Engine.ActiveTornadoFang(this) != null)
+        if (drill && Engine.ActiveTornadoFangPose(this).HasValue)
         {
             AdvanceWeaponFiringPoseClock();
             return;

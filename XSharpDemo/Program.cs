@@ -101,6 +101,7 @@ internal static class Program
             bool initialAdapter = true;
             Action<BaseEngine> configure = engine =>
             {
+                engine.MuteAudioOutputOnStartup = args.Any(arg => arg.Equals("--mute", StringComparison.OrdinalIgnoreCase));
                 engine.GraphicsPreferencesResolvedAtStartup = true;
                 engine.ConfigureGraphicsPreferences(driverPreference, devicePreference, graphicsDevices,
                     initialAdapter ? graphicsStartup.SavedDriver : driverPreference,
@@ -155,24 +156,18 @@ internal static class Program
 #endif
                     new XSharp.Bosses.X1.X1BossesModule()
                 }, manager, configure);
-                if (args.Any(arg => arg.Equals("--mute", StringComparison.OrdinalIgnoreCase)))
-                    for (int channel = 0; channel < 8; channel++)
-                        if (BaseEngine.Engine.GetSoundChannelByIndex(channel) is XSharp.Engine.Sound.NAudioSoundChannel audio)
-                            audio.Muted = true; // Host mute must survive console/config volume updates.
             }
             InitializeEngine(graphicsStartup.Selection.Driver, driverPreference, devicePreference);
             initialAdapter = false;
             if (graphicsStartup.Warning != null) BaseEngine.Engine.Console.Print(graphicsStartup.Warning, XSharp.CommandConsole.ConsoleLineKind.Warning);
             BaseEngine.Engine.Console.Print($"Graphics active: {BaseEngine.Engine.GraphicsDriver} / {BaseEngine.Engine.ActiveGraphicsDevice?.Name}.");
-#if LEVEL_SANDBOX
-            // The editor launch smoke exercises the real host/device/level initialization without showing a game window.
+            // The demo and sandbox launch smoke exercises the real host/device/level initialization without showing a game window.
             if (args.FirstOrDefault(a => a.StartsWith("--editor-smoke-frames=")) is { } smoke)
             {
                 int count = int.Parse(smoke[22..]);
                 for (int frame = 0; frame < count; frame++) BaseEngine.RunSingleFrame();
                 return;
             }
-#endif
             while (!form.IsDisposed)
             {
 #if LEVEL_SANDBOX

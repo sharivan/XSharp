@@ -197,7 +197,7 @@ public abstract partial class SdlEngine : BaseEngine
 
     protected override SoundChannel CreateSoundChannel(float volume = 1)
     {
-        return new NAudioSoundChannel(volume);
+        return new NAudioSoundChannel(volume) { Muted = MuteAudioOutputOnStartup };
     }
 
     protected override IKeyboard CreateKeyboard()

@@ -15,6 +15,23 @@ namespace XSharp.Tests;
 
 public sealed partial class LadderGapPhysicsTests
 {
+    [Fact]
+    public void PlayerPrecacheDoesNotRequireOptionalWeaponPackages()
+    {
+        var pending = new Stack<Type>();
+        var seen = new HashSet<Type>();
+        pending.Push(typeof(Player));
+        while (pending.TryPop(out var type))
+        {
+            if (!seen.Add(type)) continue;
+            foreach (var dependency in EntityAssetDependencies.For(type))
+                pending.Push(dependency);
+        }
+        Assert.DoesNotContain(typeof(X3TornadoFangWeapon), seen);
+        Assert.DoesNotContain(typeof(X3FrostShieldWeapon), seen);
+        Assert.DoesNotContain(typeof(X2CrystalHunterWeapon), seen);
+    }
+
     private Probe PrepareTornadoFang()
     {
         var player=PrepareNativeChargeHost();player.Origin=(100,100);

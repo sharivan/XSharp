@@ -24,12 +24,14 @@ public abstract partial class BaseEngine
         PrecacheNativeWeaponPlayerPalette("Weapons/X3/TornadoFangX3.json","X3 Tornado Fang Player");
         PrecacheEntityAssets<Entities.Effects.ExplosionEffect>();
     }
-    internal X3TornadoFangWeapon ActiveTornadoFang(Player player)
+
+    // EntityAssetDependencies treats concrete entity return types as factories during player precache.
+    internal byte? ActiveTornadoFangPose(Player player)
     {
         foreach (var entity in Entities)
             if (entity is X3TornadoFangWeapon fang && (fang.Alive || fang.Spawning) &&
                 !fang.MarkedToRemove && fang.HoldsFiringPose(player))
-                return fang;
+                return fang.ChargedState.Image;
         return null;
     }
 

@@ -957,6 +957,6 @@ public partial class DX9Engine : BaseEngine
 
     protected override SoundChannel CreateSoundChannel(float volume = 1)
     {
-        return new NAudioSoundChannel(volume);
+        return new NAudioSoundChannel(volume) { Muted = MuteAudioOutputOnStartup };
     }
 }

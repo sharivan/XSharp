@@ -5869,6 +5869,9 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
         sheet.name = name;
     }
 
+    // Host-only output mute must apply before level loading can start any music.
+    public bool MuteAudioOutputOnStartup { get; set; }
+
     protected abstract SoundChannel CreateSoundChannel(float volume = 1);
 
     internal SoundChannel CreateSoundChannel(string name, float volume)
