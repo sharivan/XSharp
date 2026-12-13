@@ -40,6 +40,30 @@ public sealed partial class LadderGapPhysicsTests
     }
 
     [Fact]
+    public void RideLandingPulseFeedsTheNextVerticalFollowBeforeItIsClamped()
+    {
+        var player = engine.Entities.Create<Probe>().Target;
+        player.Prepare(PlayerPhysicsProfile.MegaManXStrict);
+        var camera = engine.Camera;
+        camera.Size = (256, 224);
+        camera.SetOrigin((300, 362), false);
+        player.Origin = (300, 333);
+        camera.FocusOn = player;
+        // Ride 86..88 translated up by 500 pixels. Only the first update
+        // receives the prior +2 pulse. The next rise reaches the upper band.
+        camera.CarryVerticalShake(2);
+        player.Origin = (300, 332);
+        camera.PostThink();
+        Assert.Equal((FixedSingle)236, camera.Top);
+        player.Origin = (300, 330);
+        camera.PostThink();
+        Assert.Equal((FixedSingle)234, camera.Top);
+        player.Origin = (300, 332);
+        camera.PostThink();
+        Assert.Equal((FixedSingle)234, camera.Top);
+    }
+
+    [Fact]
     public void ReturningCameraStopsWhenTheMovingFocusMeetsIt()
     {
         var player = engine.Entities.Create<Probe>().Target;

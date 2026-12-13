@@ -12,6 +12,10 @@ public class Camera : Entity
     private EntityReference focusOn = null;
     private Vector moveDistance;
     private FixedSingle? focusReturnSpeed;
+    private FixedSingle previousVerticalPulse;
+
+    /// <summary>Include the preceding vertical pulse in this update's X1 follow calculation.</summary>
+    public void CarryVerticalShake(FixedSingle offset) => previousVerticalPulse = offset;
     private FixedSingle? requestedTop;
     private FixedSingle? followTop;
     private FixedSingle? requestedBottom;
@@ -338,10 +342,12 @@ public class Camera : Entity
         {
             // X1 cave: the player can rise to screen Y 96 before scrolling
             // up, then descend to 128 before scrolling back down at 224p.
-            var middle = Height * FixedSingle.HALF;
-            var offset = dest.Y - Top - middle;
+            // $80:DE40 saves the scroll written by $80:E184, then $80:DEBC
+            // follows from that position before the next shake pulse is added.
+            var previousCenter = Center.Y + previousVerticalPulse;
+            var offset = dest.Y - previousCenter;
             var dy = offset < -16 ? offset + 16 : offset > 16 ? offset - 16 : 0;
-            dest = (dest.X, Origin.Y + dy);
+            dest = (dest.X, Origin.Y + previousVerticalPulse + dy);
         }
         if (!MoveToOriginInternal(dest, velocity))
         {
@@ -391,6 +397,7 @@ public class Camera : Entity
     {
         if (FocusOn != null)
             MoveToFocus();
+        previousVerticalPulse = 0;
 
         Vector velocity = Velocity;
         moveDistance -= (velocity.X.Abs, velocity.Y.Abs);

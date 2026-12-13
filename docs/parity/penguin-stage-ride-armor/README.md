@@ -56,10 +56,25 @@ animation reproduces their lifetime. Pixel identity is unverified.
 The 09/01 buster impact uses a different subtype. Dash dust and the
 separate 10/0B effect are not covered by this landing-particle check.
 
-The comparison CSV uses the tracking camera. The ride audit additionally
-checks the presentation offset against the shake registers. On frame 87
-the reference still displays Y 736 when tracking plus shake yields 734.
-This remains a camera difference even with the correct oscillator phase.
+The comparison CSV records the tracking camera in `xsharp_camera_x/y`
+and the foreground origin after the pulse in `render_camera_x/y`. The
+ride audit checks the oscillator against the shake registers independently
+of the final origin. The joined report counts these as `exactCamera` and
+`exactRenderCamera`, respectively. Neither counter compares pixels.
+
+Rev 1 $80:DDDC sets direct page $1E48. $80:DE40 copies the previous
+$1E50 into $1E6C, $80:DEBC applies the vertical focus band and $80:DE5F
+limits the step. Then $80:E184 decrements the shake timer and adds the
+current pulse directly to $1E50. The following update therefore starts
+from the scroll including the preceding pulse. X1 strict follow consumes
+the prior Ride Armor pulse once. Ordinary presentation effects and other
+profiles keep their existing behavior.
+
+At ride inputs 86..88 (joined 2427..2429), player Y floors to 833, 832,
+830. The pulse is +2, 0, +2. At 87 the previous view Y 736 still places
+the rider at screen Y 96, so the view stays there. At 88 the focus pushes
+the tracking top back to 734 before the next +2. All three visible origins
+are 736. The former comparison exception for input 87 has been removed.
 
 ## Tombot, dismount and retirement
 

@@ -394,3 +394,11 @@ native movie. These timestamps are not independent native evidence.
 The firing pose clears on capsule capture (946 to 947) and stays clear through the start of the walk (1488). The outer door returns to standing at 3672. The inner door releases into a fall at 4038 and the player stands at 4053. These are zero-based joined input indices.
 
 On the lethal hit (fight input 2172), the X1 controller retains the landing impulse in its speed registers while the player stays still. The comparison uses `xsharp_vx` and `xsharp_vy` for those registers. Independent columns `physical_vx`, `physical_vy` and `shooting` verify that the grounded player immediately stops moving and firing during the defeat hold. The exit walk consumes the stored vertical speed.
+
+The joined replay through input 6930 uses the captured update cadence
+(27 held updates). Position, controller velocity, RNG and foreground
+camera origin match on 6930/6930 inputs after alignment. The tracking
+camera alone matches on 6922/6930 because it excludes the eight visible
+Ride Armor pulses. The audit checks the foreground coordinates on every
+input. This measures world coordinates, not rendered pixels or independent
+reproduction of hardware lag.

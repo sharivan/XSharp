@@ -17,7 +17,9 @@ public abstract partial class BaseEngine
     internal Vector BackgroundShakeCorrection => renderingShakenWorld ? WorldShakeOffset - BackgroundShakeOffset : Vector.NULL_VECTOR;
     internal Vector HeadImpactShakeOffset => new(0, headImpactShake.OffsetY);
     internal Vector WorldShakeOffset => HeadImpactShakeOffset + entityCameraShakeOffset;
-    private Vector RenderCameraLeftTop => Camera.LeftTop + (renderingShakenWorld ? WorldShakeOffset : Vector.NULL_VECTOR);
+    /// <summary>Foreground view origin including the shake sampled for the current draw.</summary>
+    public Vector WorldCameraLeftTop => Editing ? Camera.LeftTop : Camera.LeftTop + WorldShakeOffset;
+    private Vector RenderCameraLeftTop => renderingShakenWorld ? WorldCameraLeftTop : Camera.LeftTop;
     private void RefreshEntityCameraShake()
     {
         entityCameraShakeOffset = Vector.NULL_VECTOR;

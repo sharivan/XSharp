@@ -243,6 +243,12 @@ def verify(reference, engine):
     for start, end, state in ((3672, 3756, 'STAND'), (4038, 4053, 'FALL'), (4053, 4121, 'STAND')):
         require(all(row['xsharp_state'] == state and row['shooting'] == 'False'
                     for row in rows[start:end]), f'Door handoff at {start} must enter {state}.')
+    for i, row in enumerate(rows[1:], 1):
+        require('render_camera_y' in row, 'Missing world camera after shake')
+        dx = int(row['original_camera_x']) - int(row['render_camera_x'])
+        dy = int(row['original_camera_y']) - int(row['render_camera_y'])
+        require(dx == dy == 0,
+                f'Foreground camera differs at {i} by {(dx, dy)}')
     fight = rows[3783:]
     for field in ('x', 'y', 'vx', 'vy', 'camera_x', 'camera_y', 'rng', 'health'):
         bad = [i for i, row in enumerate(fight) if row['original_'+field] != row['xsharp_'+field]]

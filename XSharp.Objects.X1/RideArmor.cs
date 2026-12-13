@@ -205,6 +205,8 @@ public sealed class RideArmor : OriginalObjectSprite, IPlayerVehicle, IPlayerUpd
             Velocity.Y > 0 && RequestedPhysicsOrigin.Y == Origin.Y;
         Control.Step(held, pressed, !startingFall && !fallingFreely && supported, BlockedUp, BlockedLeft || BlockedRight);
         pressed = Keys.NONE;
+        if (landingShake.Offset != 0)
+            Engine.Camera?.CarryVerticalShake(landingShake.Offset);
         // $83:82D9 requests the camera pulse and two dust particles on Land entry.
         if (Control.LandingThisFrame || previousState == RideArmorState.Fall &&
             Control.State == RideArmorState.Dismount && !Control.Mounted)

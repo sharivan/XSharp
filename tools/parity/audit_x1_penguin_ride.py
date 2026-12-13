@@ -79,10 +79,8 @@ def verify_ride_prefix(reference, engine, rows):
         start = (2341 + i) * 8192
         offset = memory[start + 0x1E83] if memory[start + 0x1E7A] and not memory[start + 0x1E85] else 0
         require(armor['shakeY'] == offset, f'Ride frame {i}: landing shake differs')
-        # The reference retains the previous +2 through the one-tick rise at 87.
-        # Accept an eventual exact fix, but no other new or larger discrepancy.
         error = int(row['original_camera_y']) - int(row['xsharp_camera_y']) - armor['shakeY']
-        require(error == 0 or (i == 87 and error == 2), f'Ride frame {i}: displayed camera differs by {error}')
+        require(error == 0, f'Ride frame {i}: displayed camera differs by {error}')
         require(armor['health'] == (int(trace[i]['vehicle_health']) & 127), f'Ride frame {i}: HP differs')
         for field in ('x', 'y', 'vx', 'vy'):
             scale = -256 if field == 'vy' else 256

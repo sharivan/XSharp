@@ -154,11 +154,11 @@ internal static class Program
                     Console.WriteLine("Production recording and snapshot restore passed for live sprite states, player and game context.");
                 }
             }
-            int exactPosition=0,exactVelocity=0,exactMotion=0,exactCamera=0,exactRng=0,heldUpdates=0;
-            int? firstPosition=null,firstVelocity=null,firstCamera=null,firstRng=null;
+            int exactPosition=0,exactVelocity=0,exactMotion=0,exactCamera=0,exactRenderCamera=0,exactRng=0,heldUpdates=0;
+            int? firstPosition=null,firstVelocity=null,firstCamera=null,firstRenderCamera=null,firstRng=null;
             long maxXError=0,maxYError=0;
             using var csv=new StreamWriter(Path.Combine(output,"comparison.csv"));
-            csv.WriteLine("frame,input,original_x,original_y,original_vx,original_vy,xsharp_x,xsharp_y,xsharp_vx,xsharp_vy,dx,dy,dvx,dvy,x_residue,y_residue,vx_residue,vy_residue,original_state,original_substate,xsharp_state,original_camera_x,original_camera_y,xsharp_camera_x,xsharp_camera_y,original_rng,xsharp_rng,original_health,xsharp_health,alive,freezing,freeze_counter,freeze_duration,health_capacity,physical_vx,physical_vy,shooting");
+            csv.WriteLine("frame,input,original_x,original_y,original_vx,original_vy,xsharp_x,xsharp_y,xsharp_vx,xsharp_vy,dx,dy,dvx,dvy,x_residue,y_residue,vx_residue,vy_residue,original_state,original_substate,xsharp_state,original_camera_x,original_camera_y,xsharp_camera_x,xsharp_camera_y,original_rng,xsharp_rng,original_health,xsharp_health,alive,freezing,freeze_counter,freeze_duration,health_capacity,physical_vx,physical_vy,shooting,render_camera_x,render_camera_y");
             bool exitController=false;
             foreach(var expected in rows.Skip(startFrame).Take(comparedInputs+1))
             {
@@ -183,6 +183,8 @@ internal static class Program
                 bool position=x==expected["x"]&&y==expected["y"]&&xr==0&&yr==0;
                 bool velocity=vx==expected["vx"]&&vy==expected["vy"]&&vxr==0&&vyr==0;
                 bool camera=engine.Camera.Left==expected["camera_x"]&&engine.Camera.Top==expected["camera_y"];
+                var view=engine.WorldCameraLeftTop.RoundToFloor();
+                bool renderCamera=view.X==expected["camera_x"]&&view.Y==expected["camera_y"];
                 bool rng=engine.RNG.Value==expected["rng"];
                 if(frame>startFrame)
                 {
@@ -195,12 +197,13 @@ internal static class Program
                     }
                     if(velocity)exactVelocity++;else firstVelocity??=frame;
                     if(position&&velocity)exactMotion++;
+                    if(renderCamera)exactRenderCamera++;else firstRenderCamera??=frame;
                     if(camera)exactCamera++;else firstCamera??=frame;
                     if(rng)exactRng++;else firstRng??=frame;
                     maxXError=System.Math.Max(maxXError,System.Math.Abs(player.Origin.X.RawValue-((long)expected["x"]<<8)));
                     maxYError=System.Math.Max(maxYError,System.Math.Abs(player.Origin.Y.RawValue-((long)expected["y"]<<8)));
                 }
-                csv.WriteLine(string.Join(',',frame,frame==startFrame?0:(int)movie[frame-1],expected["x"],expected["y"],expected["vx"],expected["vy"],x,y,vx,vy,x-expected["x"],y-expected["y"],vx-expected["vx"],vy-expected["vy"],xr,yr,vxr,vyr,expected["state"],expected["substate"],player.State,expected["camera_x"],expected["camera_y"],((double)engine.Camera.Left).ToString(CultureInfo.InvariantCulture),((double)engine.Camera.Top).ToString(CultureInfo.InvariantCulture),expected["rng"],engine.RNG.Value,expected["health"]&127,((double)player.Health).ToString(CultureInfo.InvariantCulture),player.Alive,engine.Freezing,engine.FreezingFrameCounter,engine.FreezingFrames,engine.HealthCapacity,SP(player.Velocity.X),-SP(player.Velocity.Y),player.Shooting));
+                csv.WriteLine(string.Join(',',frame,frame==startFrame?0:(int)movie[frame-1],expected["x"],expected["y"],expected["vx"],expected["vy"],x,y,vx,vy,x-expected["x"],y-expected["y"],vx-expected["vx"],vy-expected["vy"],xr,yr,vxr,vyr,expected["state"],expected["substate"],player.State,expected["camera_x"],expected["camera_y"],((double)engine.Camera.Left).ToString(CultureInfo.InvariantCulture),((double)engine.Camera.Top).ToString(CultureInfo.InvariantCulture),expected["rng"],engine.RNG.Value,expected["health"]&127,((double)player.Health).ToString(CultureInfo.InvariantCulture),player.Alive,engine.Freezing,engine.FreezingFrameCounter,engine.FreezingFrames,engine.HealthCapacity,SP(player.Velocity.X),-SP(player.Velocity.Y),player.Shooting,view.X.Floor(),view.Y.Floor()));
                 if(frame>startFrame&&(frame%30==0||frame==endFrame))
                 {
                     using var surface=engine.Device.GetRenderTarget(0);
@@ -219,7 +222,7 @@ internal static class Program
                     player.Physics.WallJumpDuration,player.Physics.PauseOnAirTurn,player.Physics.DeferWorldCeilingContact,
                     player.Physics.UseOriginalLandingTiming,player.Physics.MovementInputLatency,player.Physics.LadderMovementInputLatency,
                     completeNativeStateImported=false,nativeX1CameraController=false},
-                levelSourceSha1,movieRomSha1=movie.Headers.GetValueOrDefault("SHA1"),comparedInputFrames=comparedInputs,excludedAlignedFrameZero=startFrame==0,excludedAlignedInitialState=true,exactPosition,exactVelocity,exactMotion,exactCamera,exactRng,firstPosition,firstVelocity,firstCamera,firstRng,
+                levelSourceSha1,movieRomSha1=movie.Headers.GetValueOrDefault("SHA1"),comparedInputFrames=comparedInputs,excludedAlignedFrameZero=startFrame==0,excludedAlignedInitialState=true,exactPosition,exactVelocity,exactMotion,exactCamera,exactRenderCamera,firstRenderCamera,exactRng,firstPosition,firstVelocity,firstCamera,firstRng,
                 positionPercent=100.0*exactPosition/comparedInputs,velocityPercent=100.0*exactVelocity/comparedInputs,motionPercent=100.0*exactMotion/comparedInputs,
                 maximumPositionErrorPixels=new{x=maxXError/65536.0,y=maxYError/65536.0},nativeCadenceAssistance=nativeCadence,heldUpdates,diagnostics=new{traceFirstDifference,traceActors},
                 automaticWholeSceneParity=false,muted=true,noRomAtRuntime=true,
