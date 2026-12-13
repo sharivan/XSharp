@@ -176,14 +176,14 @@ public class PixelCollisionChecker : CollisionChecker
     {
         Vector dir = Vector.NULL_VECTOR;
 
-        if (direction.HasFlag(Direction.LEFT))
+        if ((direction & Direction.LEFT) != 0)
             dir += STEP_LEFT_VECTOR;
-        else if (direction.HasFlag(Direction.RIGHT))
+        else if ((direction & Direction.RIGHT) != 0)
             dir += STEP_RIGHT_VECTOR;
 
-        if (direction.HasFlag(Direction.UP))
+        if ((direction & Direction.UP) != 0)
             dir += STEP_UP_VECTOR;
-        else if (direction.HasFlag(Direction.DOWN))
+        else if ((direction & Direction.DOWN) != 0)
             dir += STEP_DOWN_VECTOR;
 
         TestBox += dir;

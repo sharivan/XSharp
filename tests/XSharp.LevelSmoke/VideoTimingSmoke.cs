@@ -91,7 +91,7 @@ internal static class VideoTimingSmoke
         string? timingLevel=args.FirstOrDefault(a=>a.StartsWith("--timing-level="))?[15..];
         string? hostConfig=args.FirstOrDefault(a=>a.StartsWith("--timing-host-config="))?[21..];
         ushort checkpoint=ushort.Parse(args.FirstOrDefault(a=>a.StartsWith("--timing-checkpoint="))?[20..]??"0");
-        using var form=new SharpDX.Windows.RenderForm{ClientSize=timingLevel==null?new System.Drawing.Size(768,672):new System.Drawing.Size(1024,896),ShowInTaskbar=false};
+        using var form=new SharpDX.Windows.RenderForm{ClientSize=timingLevel==null && !args.Contains("--timing-demo-size") ? new System.Drawing.Size(768,672) : new System.Drawing.Size((int)Consts.DEFAULT_CLIENT_WIDTH, (int)Consts.DEFAULT_CLIENT_HEIGHT),ShowInTaskbar=false};
         dynamic init=new ExpandoObject();init.control=form;
         var level=timingLevel==null?LevelDefinition.FromResource("video-test",Assembly.Load("XSharpDemo"),"XSharp.Demo.Assets.Levels.Penguin.xlevel"):LevelDefinition.FromFile(Path.GetFullPath(timingLevel));
         void Initialize(string name, string? driverPreference = null, string? selectedDevice = null)

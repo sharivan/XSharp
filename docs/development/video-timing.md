@@ -99,3 +99,20 @@ separate logic, presentation, texture conversion and GC pauses.
 See [the regression receipt](frame-presentation-validation.json) for measured
 rates, observed outliers and limits. A clean hidden-window benchmark does not
 establish the user's exact Visual Studio F5 scenario or every VSync/display mode.
+
+## Debug collision allocations (2026-12-13)
+
+Use the existing video timing probe with the Debug x64 demo assemblies and
+`--video-timing=direct3d11 --graphics-device=auto --timing-demo-size --timing-position=1911,1423 --timing-fades --timing-frames=120 --timing-skip-synthetic`.
+The size switch uses the application default client area (1024 x 896).
+The position is a diagnostic teleport after warmup, not a replay.
+
+EventPipe allocation samples in the cave were dominated by boxed BoxSide
+values in Box.IsOverlaping. At the smaller 768 x 672 probe size without
+forced fades, the first VSync-off sample fell from about 578 KB/frame
+to 62 KB/frame after replacing boxed flag checks. CollisionAllocationTests
+guards the allocation count independently of hardware. At demo size with
+forced fades the patched hidden, muted DX11 probe on the GTX 770M reported
+60.01 / 59.82 / 60.00 FPS (off/on/off), 401 GPU lookup draws and zero scene
+readbacks. No Visual Studio debugger was attached. The sub-30 FPS report
+was not reproduced and these rates are not a before/after speedup estimate.

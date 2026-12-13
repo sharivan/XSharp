@@ -40,6 +40,9 @@ public enum CollisionFlags
 
 public static class CollisionFlagsExtensions
 {
+    // Enum.HasFlag boxes both arguments on unoptimized collision paths.
+    private static bool HasAll(this CollisionFlags flags, CollisionFlags mask) => (flags & mask) == mask;
+
     public static CollisionFlags GetShiftModifiers(this CollisionFlags flags)
     {
         return flags & (CollisionFlags.SHIFT1 | CollisionFlags.SHIFT2 | CollisionFlags.SHIFT3 | CollisionFlags.SHIFT4);
@@ -49,101 +52,101 @@ public static class CollisionFlagsExtensions
     {
         return flags != CollisionFlags.NONE
             && (
-                flags.HasFlag(CollisionFlags.BLOCK)
-                || flags.HasFlag(CollisionFlags.SPIKE)
-                || flags.HasFlag(CollisionFlags.CONVEYOR)
-                || (direction.HasFlag(Direction.LEFT) || direction.HasFlag(Direction.RIGHT)) && flags.IsSlope() // TODO : Check if slopes must be really checked here too
-                || direction.HasFlag(Direction.DOWN) && (flags.IsTopLadder() || flags.IsSlope())
+                flags.HasAll(CollisionFlags.BLOCK)
+                || flags.HasAll(CollisionFlags.SPIKE)
+                || flags.HasAll(CollisionFlags.CONVEYOR)
+                || ((direction & Direction.LEFT) != 0 || (direction & Direction.RIGHT) != 0) && flags.IsSlope() // TODO : Check if slopes must be really checked here too
+                || (direction & Direction.DOWN) != 0 && (flags.IsTopLadder() || flags.IsSlope())
             );
     }
 
     public static bool IsBlock(this CollisionFlags flags)
     {
-        return flags.HasFlag(CollisionFlags.BLOCK);
+        return flags.HasAll(CollisionFlags.BLOCK);
     }
 
     public static bool IsSpike(this CollisionFlags flags)
     {
-        return flags.HasFlag(CollisionFlags.SPIKE);
+        return flags.HasAll(CollisionFlags.SPIKE);
     }
 
     public static bool IsSlope(this CollisionFlags flags)
     {
-        return flags.HasFlag(CollisionFlags.SLOPE);
+        return flags.HasAll(CollisionFlags.SLOPE);
     }
 
     public static bool IsLadder(this CollisionFlags flags)
     {
-        return flags.HasFlag(CollisionFlags.LADDER);
+        return flags.HasAll(CollisionFlags.LADDER);
     }
 
     public static bool IsWater(this CollisionFlags flags)
     {
-        return flags.HasFlag(CollisionFlags.WATER);
+        return flags.HasAll(CollisionFlags.WATER);
     }
 
     public static bool IsLethalSpike(this CollisionFlags flags)
     {
-        return flags.HasFlag(CollisionFlags.SPIKE) && !flags.HasFlag(CollisionFlags.SHIFT1);
+        return flags.HasAll(CollisionFlags.SPIKE) && !flags.HasAll(CollisionFlags.SHIFT1);
     }
 
     public static bool IsNonLethalSpike(this CollisionFlags flags)
     {
-        return flags.HasFlag(CollisionFlags.SPIKE) && flags.HasFlag(CollisionFlags.SHIFT1);
+        return flags.HasAll(CollisionFlags.SPIKE) && flags.HasAll(CollisionFlags.SHIFT1);
     }
 
     public static bool IsClimbable(this CollisionFlags flags)
     {
-        return (flags.HasFlag(CollisionFlags.BLOCK) || flags.HasFlag(CollisionFlags.SPIKE) || flags.HasFlag(CollisionFlags.CONVEYOR)) && !flags.HasFlag(CollisionFlags.SHIFT2);
+        return (flags.HasAll(CollisionFlags.BLOCK) || flags.HasAll(CollisionFlags.SPIKE) || flags.HasAll(CollisionFlags.CONVEYOR)) && !flags.HasAll(CollisionFlags.SHIFT2);
     }
 
     public static bool IsUnclimbable(this CollisionFlags flags)
     {
-        return (flags.HasFlag(CollisionFlags.BLOCK) || flags.HasFlag(CollisionFlags.SPIKE) || flags.HasFlag(CollisionFlags.CONVEYOR)) && flags.HasFlag(CollisionFlags.SHIFT2);
+        return (flags.HasAll(CollisionFlags.BLOCK) || flags.HasAll(CollisionFlags.SPIKE) || flags.HasAll(CollisionFlags.CONVEYOR)) && flags.HasAll(CollisionFlags.SHIFT2);
     }
 
     public static bool IsSlippery(this CollisionFlags flags)
     {
-        return (flags.HasFlag(CollisionFlags.BLOCK) || flags.HasFlag(CollisionFlags.SLOPE)) && flags.HasFlag(CollisionFlags.SHIFT3);
+        return (flags.HasAll(CollisionFlags.BLOCK) || flags.HasAll(CollisionFlags.SLOPE)) && flags.HasAll(CollisionFlags.SHIFT3);
     }
 
     public static bool IsLeftConveyor(this CollisionFlags flags)
     {
-        return (flags.HasFlag(CollisionFlags.BLOCK) || flags.HasFlag(CollisionFlags.SLOPE)) && flags.HasFlag(CollisionFlags.SHIFT4) && flags.HasFlag(CollisionFlags.SHIFT1);
+        return (flags.HasAll(CollisionFlags.BLOCK) || flags.HasAll(CollisionFlags.SLOPE)) && flags.HasAll(CollisionFlags.SHIFT4) && flags.HasAll(CollisionFlags.SHIFT1);
     }
 
     public static bool IsRightConveyor(this CollisionFlags flags)
     {
-        return (flags.HasFlag(CollisionFlags.BLOCK) || flags.HasFlag(CollisionFlags.SLOPE)) && flags.HasFlag(CollisionFlags.SHIFT4) && !flags.HasFlag(CollisionFlags.SHIFT1);
+        return (flags.HasAll(CollisionFlags.BLOCK) || flags.HasAll(CollisionFlags.SLOPE)) && flags.HasAll(CollisionFlags.SHIFT4) && !flags.HasAll(CollisionFlags.SHIFT1);
     }
 
     public static bool IsLeftSlope(this CollisionFlags flags)
     {
-        return flags.HasFlag(CollisionFlags.SLOPE) && flags.HasFlag(CollisionFlags.SHIFT4) && flags.HasFlag(CollisionFlags.SHIFT1);
+        return flags.HasAll(CollisionFlags.SLOPE) && flags.HasAll(CollisionFlags.SHIFT4) && flags.HasAll(CollisionFlags.SHIFT1);
     }
 
     public static bool IsRightSlope(this CollisionFlags flags)
     {
-        return flags.HasFlag(CollisionFlags.SLOPE) && flags.HasFlag(CollisionFlags.SHIFT4) && !flags.HasFlag(CollisionFlags.SHIFT1);
+        return flags.HasAll(CollisionFlags.SLOPE) && flags.HasAll(CollisionFlags.SHIFT4) && !flags.HasAll(CollisionFlags.SHIFT1);
     }
 
     public static bool IsBottomLadder(this CollisionFlags flags)
     {
-        return flags.HasFlag(CollisionFlags.LADDER) && !flags.HasFlag(CollisionFlags.SHIFT1);
+        return flags.HasAll(CollisionFlags.LADDER) && !flags.HasAll(CollisionFlags.SHIFT1);
     }
 
     public static bool IsTopLadder(this CollisionFlags flags)
     {
-        return flags.HasFlag(CollisionFlags.LADDER) && flags.HasFlag(CollisionFlags.SHIFT1);
+        return flags.HasAll(CollisionFlags.LADDER) && flags.HasAll(CollisionFlags.SHIFT1);
     }
 
     public static bool IsUnderwater(this CollisionFlags flags)
     {
-        return flags.HasFlag(CollisionFlags.WATER) && !flags.HasFlag(CollisionFlags.SHIFT1);
+        return flags.HasAll(CollisionFlags.WATER) && !flags.HasAll(CollisionFlags.SHIFT1);
     }
 
     public static bool IsWaterSurface(this CollisionFlags flags)
     {
-        return flags.HasFlag(CollisionFlags.WATER) && flags.HasFlag(CollisionFlags.SHIFT1);
+        return flags.HasAll(CollisionFlags.WATER) && flags.HasAll(CollisionFlags.SHIFT1);
     }
 }

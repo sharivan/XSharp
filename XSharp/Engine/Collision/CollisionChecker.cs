@@ -131,7 +131,7 @@ public abstract class CollisionChecker
                     break;
 
                 default:
-                    if (!ignore.HasFlag(CollisionFlags.BLOCK) || ignore.IsUnclimbable())
+                    if (!ignore.IsBlock() || ignore.IsUnclimbable())
                     {
                         placements?.Add(new CollisionPlacement(collisionData, box));
                         result = CollisionFlags.BLOCK;
@@ -176,7 +176,7 @@ public abstract class CollisionChecker
         CollisionFlags result = CollisionFlags.NONE;
         if (collisionData.IsSlope())
         {
-            if (!ignore.HasFlag(CollisionFlags.SLOPE))
+            if (!ignore.IsSlope())
             {
                 RightTriangle st = collisionData.MakeSlopeTriangle() + box.LeftTop;
 
@@ -205,7 +205,7 @@ public abstract class CollisionChecker
         CollisionFlags result = CollisionFlags.NONE;
         if (collisionData.IsSlope())
         {
-            if (!ignore.HasFlag(CollisionFlags.SLOPE))
+            if (!ignore.IsSlope())
             {
                 RightTriangle st = collisionData.MakeSlopeTriangle() + box.LeftTop;
 
@@ -234,7 +234,7 @@ public abstract class CollisionChecker
         CollisionFlags result = CollisionFlags.NONE;
         if (collisionData.IsSlope())
         {
-            if (!ignore.HasFlag(CollisionFlags.SLOPE))
+            if (!ignore.IsSlope())
             {
                 RightTriangle st = collisionData.MakeSlopeTriangle() + box.LeftTop;
 
@@ -263,7 +263,7 @@ public abstract class CollisionChecker
         CollisionFlags result = CollisionFlags.NONE;
         if (collisionData.IsSlope())
         {
-            if (!ignore.HasFlag(CollisionFlags.SLOPE))
+            if (!ignore.IsSlope())
             {
                 RightTriangle st = collisionData.MakeSlopeTriangle() + box.LeftTop;
 

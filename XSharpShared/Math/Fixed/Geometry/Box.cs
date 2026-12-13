@@ -850,20 +850,20 @@ public readonly struct Box : IShape
         var m = Origin + Mins;
         var M = Origin + Maxs;
 
-        if (!include.HasFlag(BoxSide.INNER))
+        if ((include & BoxSide.INNER) == 0)
         {
-            return include.HasFlag(BoxSide.LEFT) && LeftSegment.Contains(point)
-                || include.HasFlag(BoxSide.TOP) && TopSegment.Contains(point)
-                || include.HasFlag(BoxSide.RIGHT) && RightSegment.Contains(point)
-                || include.HasFlag(BoxSide.BOTTOM) && BottomSegment.Contains(point);
+            return (include & BoxSide.LEFT) != 0 && LeftSegment.Contains(point)
+                || (include & BoxSide.TOP) != 0 && TopSegment.Contains(point)
+                || (include & BoxSide.RIGHT) != 0 && RightSegment.Contains(point)
+                || (include & BoxSide.BOTTOM) != 0 && BottomSegment.Contains(point);
         }
 
-        var interval = Interval.MakeInterval((m.X, include.HasFlag(BoxSide.LEFT)), (M.X, include.HasFlag(BoxSide.RIGHT)));
+        var interval = Interval.MakeInterval((m.X, (include & BoxSide.LEFT) != 0), (M.X, (include & BoxSide.RIGHT) != 0));
 
         if (!interval.Contains(point.X))
             return false;
 
-        interval = Interval.MakeInterval((m.Y, include.HasFlag(BoxSide.TOP)), (M.Y, include.HasFlag(BoxSide.BOTTOM)));
+        interval = Interval.MakeInterval((m.Y, (include & BoxSide.TOP) != 0), (M.Y, (include & BoxSide.BOTTOM) != 0));
 
         return interval.Contains(point.Y);
     }
@@ -887,14 +887,14 @@ public readonly struct Box : IShape
         var m2 = other.Origin + other.Mins;
         var M2 = other.Origin + other.Maxs;
 
-        var interval1 = Interval.MakeInterval((m1.X, includeSides.HasFlag(BoxSide.LEFT)), (M1.X, includeSides.HasFlag(BoxSide.RIGHT)));
-        var interval2 = Interval.MakeInterval((m2.X, includeOtherBoxSides.HasFlag(BoxSide.LEFT)), (M2.X, includeOtherBoxSides.HasFlag(BoxSide.RIGHT)));
+        var interval1 = Interval.MakeInterval((m1.X, (includeSides & BoxSide.LEFT) != 0), (M1.X, (includeSides & BoxSide.RIGHT) != 0));
+        var interval2 = Interval.MakeInterval((m2.X, (includeOtherBoxSides & BoxSide.LEFT) != 0), (M2.X, (includeOtherBoxSides & BoxSide.RIGHT) != 0));
 
         if (!interval1.IsOverlaping(interval2))
             return false;
 
-        interval1 = Interval.MakeInterval((m1.Y, includeSides.HasFlag(BoxSide.TOP)), (M1.Y, includeSides.HasFlag(BoxSide.BOTTOM)));
-        interval2 = Interval.MakeInterval((m2.Y, includeOtherBoxSides.HasFlag(BoxSide.TOP)), (M2.Y, includeOtherBoxSides.HasFlag(BoxSide.BOTTOM)));
+        interval1 = Interval.MakeInterval((m1.Y, (includeSides & BoxSide.TOP) != 0), (M1.Y, (includeSides & BoxSide.BOTTOM) != 0));
+        interval2 = Interval.MakeInterval((m2.Y, (includeOtherBoxSides & BoxSide.TOP) != 0), (M2.Y, (includeOtherBoxSides & BoxSide.BOTTOM) != 0));
 
         return interval1.IsOverlaping(interval2);
     }
