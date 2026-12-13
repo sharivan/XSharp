@@ -1,4 +1,6 @@
 using System.Reflection;
+using Moq;
+using Moq.Protected;
 using XSharp.Engine;
 using XSharp.Engine.Content;
 using XSharp.Engine.Entities;
@@ -31,6 +33,49 @@ public sealed partial class LadderGapPhysicsTests
         Assert.DoesNotContain(typeof(X3TornadoFangWeapon), seen);
         Assert.DoesNotContain(typeof(X3FrostShieldWeapon), seen);
         Assert.DoesNotContain(typeof(X2CrystalHunterWeapon), seen);
+    }
+
+    [Theory]
+    [InlineData(false, 10)]
+    [InlineData(true, 6)]
+    public void CrablasterAcceptsTornadoFangThroughTheShell(bool charged, int remaining)
+    {
+        var player = PrepareTornadoFang();
+        var type = typeof(XSharp.Enemies.X3.Crablaster);
+        var data = XSharp.Enemies.X3.Crablaster.Data;
+        var flags = BindingFlags.Instance | BindingFlags.NonPublic;
+        T Field<T>(string name) => (T)typeof(BaseEngine).GetField(name, flags)!.GetValue(engine)!;
+        Field<Dictionary<string, PrecacheAction>>("precacheActions")[type.AssemblyQualifiedName!] = new(type) { Called = true };
+        var sheet = new Sheet();
+        XSharp.Enemies.Common.EnemyDefinition.AddSequences(sheet, data);
+        var sheets = Field<List<SpriteSheet>>("spriteSheets");
+        Field<Dictionary<string, int>>("spriteSheetsByName")[data.Key] = sheets.Count;
+        sheets.Add(sheet);
+        typeof(BaseEngine).GetField("precachedPalettes", flags)!.SetValue(engine, new List<Palette> { null! });
+        Field<Dictionary<string, int>>("precachedPalettesByName")[data.Key] = 0;
+        var channel = new Mock<SoundChannel>(1f);
+        channel.Protected().Setup<ISoundStream>("CreateSoundStream").Returns(new Mock<ISoundStream>().Object);
+        void SetField(string name, object value) => typeof(BaseEngine).GetField(name, flags)!.SetValue(engine, value);
+        SetField("soundChannels", Enumerable.Repeat(channel.Object, 8).ToList());
+        SetField("precachedSounds", new List<PrecachedSound> { new("Small Hit", "fixture") });
+        SetField("precachedSoundsByName", new Dictionary<string, int> { ["Small Hit"] = 0, ["Enemy Helmet Hit"] = 0 });
+
+        Assert.True(engine.TryFireSelectedWeapon(player, charged));
+        var shot = Assert.Single(FangShots());
+        shot.CreateResources();
+        shot.NotifySpawn();
+        shot.PostSpawn();
+        var actor = engine.Entities.Create<XSharp.Enemies.X3.Crablaster>(new { Origin = shot.Origin }).Target;
+        actor.Spawn();
+        actor.CreateResources();
+        actor.NotifySpawn();
+        actor.PostSpawn();
+        Assert.True(shot.CanHit(actor));
+        shot.Hit(actor);
+        Assert.Equal(remaining, actor.Health.Floor());
+        Assert.Equal(actor.Origin + (0, 2), actor.Hitbox.Center);
+        Assert.Equal(46, actor.Hitbox.Width.Floor());
+        Assert.Equal(28, actor.Hitbox.Height.Floor());
     }
 
     private Probe PrepareTornadoFang()

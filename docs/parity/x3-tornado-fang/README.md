@@ -166,3 +166,21 @@ of margin. Frames 1516, 1600 and 1622 clear the draw flag. The following
 frames keep the final motion but skip the animation tick and enter routine
 0A. XSharp retires the gameplay actor there. The native bookkeeping slot
 clears one frame later.
+
+## Crablaster contact
+
+X3 USA $07:B6A1 initializes 12 HP, resistance row 2 and body $06:BDC3
+(center 0,+2, half extents 23,14). $04:CEDE selects $06:E55D from the
+offset table at $06:E4A5. Columns $0E and $17 specify 2 and 6 damage.
+CrablasterAcceptsTornadoFangThroughTheShell exercises both weapons against
+a newly spawned actor. The charged value comes from static analysis.
+
+In Tornado Fang.bk2, WRAM $0D58+27 masked with $7F falls to 10,8,6,4,2
+on frames 1343,1373,1403,1433,1463. At 1493 the drill changes state but
+the same slot still has 2 HP and +3B is set. $07:B714 skips $04:CB74
+when +3B is set. Do not count that contact as killing this actor.
+$0E18 reaches 10,8,6,4,2,0 on 1420,1450,1480,1508,1510,1538.
+$07:B6F2 clears +30 on frame 1509 before the shell transition at 1510.
+A shared unconditional 16-frame immunity would discard the second hit.
+The receiver test covers initial contact only. Shell transitions, movement,
+the +3B branch and the complete multi-drill sequence remain to be ported.
