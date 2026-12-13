@@ -12,6 +12,7 @@
     <None Include="../docs/enemies/native/axemax-penguin-window.json" Link="Fixtures/X1/axemax-penguin-window.json" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../docs/parity/penguin-stage-begin/ground-contact-fixture.json" Link="Fixtures/X1/penguin-ground-contact.json" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../docs/enemies/native/hotarion-window-fixtures.json" Link="Fixtures/Hotarion/windows.json" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../docs/parity/x23-movies/drill-launches.csv" Link="Fixtures/X3/drill-launches.csv" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../docs/parity/x23-movies/crablaster.csv" Link="Fixtures/X3/crablaster.csv" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../docs/parity/x23-movies/drill-debris.csv" Link="Fixtures/X3/drill-debris.csv" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../docs/parity/x23-movies/health-recovery.csv" Link="Fixtures/X3/health-recovery.csv" CopyToOutputDirectory="PreserveNewest" />

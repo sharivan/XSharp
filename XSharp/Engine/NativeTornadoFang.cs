@@ -44,12 +44,31 @@ public abstract partial class BaseEngine
         if(active.Length>=3 || charged && active.Length!=0 || active.Any(w=>w.Charged))return false;
         bool split=!charged && active.Any(w=>w.AdmissionMarker);
         var direction=player.WallSliding?player.Direction.Oposite():player.Direction;
+        // $01:AA2A calls the X3 image-indexed muzzle service ($01:8B99).
+        // Preserve the shared atlas fallback when the image has no gun entry.
+        var muzzle = player.SpecialWeaponGunOrigin;
+        if (!charged && PlayerProfile.SourceGame == OriginalGame.X3 &&
+            X3BusterControl.TryGunOrigin(player.ArmAttachmentOrigin, player.X3ArmGunPose,
+                player.X3ArmFacing == Direction.RIGHT, out var nativeGun))
+        {
+            muzzle = nativeGun;
+            direction = player.X3ArmFacing;
+        }
+        // $02:D8C6 scans nine 64-byte records. The muzzle overwrites only the pixel words.
+        var pool = UseOriginalObjectSlots ? SnesObjectPoolController.GetOrCreate(this, 0x10D8, 64, 9) : null;
         int count=split?System.Math.Min(2,3-active.Length):1;
         for(int i=0;i<count;i++)
         {
-            if(i>0 && !CanAllocateSpinPart(player))break;
+            if (pool is { Pool.HasFree: false } || !CanAllocateSpinPart(player))
+                return i > 0;
             X3TornadoFangWeapon drill=Entities.Create<X3TornadoFangWeapon>(new { PlayerOwner=player,Charged=charged,
-                SplitVolley=split,LowerDrill=i==1,InitialDirection=direction,Origin=player.SpecialWeaponGunOrigin });
+                SplitVolley=split,LowerDrill=i==1,InitialDirection=direction,Origin=muzzle });
+            if (pool != null)
+            {
+                if (!pool.TryReserveUntilDeath(drill, out var slot))
+                    throw new System.InvalidOperationException("Tornado Fang slot changed during allocation.");
+                if (!charged) drill.Origin = slot.ApplyFractions(muzzle);
+            }
             drill.Spawn();
         }
         return true;

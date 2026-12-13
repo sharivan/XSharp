@@ -42,6 +42,7 @@ def extract(root, output):
     scans = []
     shields = []
     drills = []
+    launches = []
     crabs = []
     debris = []
     trails = []
@@ -87,6 +88,19 @@ def extract(root, output):
                              lag_flags=sum(int(row["lag"]) for row in rows[1:]),
                              movie_sha256=meta["movie_sha256"], scene_sha256=meta["scene_memory"]["sha256"]))
         if name == "Tornado Fang":
+            # $02:D8C6 chooses a free slot. $01:8B99 replaces the pixel words only.
+            for frame in range(1, count + 1):
+                base = frame * 8192
+                player = scene[base + 0x9D8:base + 0xA18]
+                for n in range(9):
+                    pos = base + 0x10D8 + 64 * n
+                    shot = scene[pos:pos+64]
+                    old = scene[pos-8192:pos-8192+64]
+                    if shot[0] and shot[10] == 14 and not old[0]:
+                        launches.append([frame, n, player[23] & 127, (player[17] >> 6) & 1,
+                                         int.from_bytes(player[4:7], "little"), int.from_bytes(player[7:10], "little"),
+                                         old[4], old[7], int.from_bytes(shot[4:7], "little"),
+                                         int.from_bytes(shot[7:10], "little"), shot[11]])
             # Two stationary Crablaster bodies, up to offscreen removal / lethal contact.
             for start, end, address, slots in [(1300, 1514, 0xD58, (0,)), (1365, 1538, 0xE18, (1, 2))]:
                 for frame in range(start, end + 1):
@@ -234,6 +248,10 @@ def extract(root, output):
                                 struct.unpack_from("<H", scene, (i-1)*8192 + 0x1E60)[0],
                                 int(bool(b[14])), b[1]])
     output.mkdir(parents=True, exist_ok=True)
+    with (output / "drill-launches.csv").open("w", newline="") as stream:
+        writer = csv.writer(stream, lineterminator=chr(10))
+        writer.writerow("frame slot image right playerX playerY priorX priorY shotX shotY variant".split())
+        writer.writerows(launches)
     with (output / "crablaster.csv").open("w", newline="") as stream:
         writer = csv.writer(stream, lineterminator=chr(10))
         writer.writerow("start frame impact hp drill broken covered image remaining timer phase ringHP x y vx vy clock ringImage ringRemaining".split())

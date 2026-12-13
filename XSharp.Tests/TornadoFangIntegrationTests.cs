@@ -51,6 +51,74 @@ public sealed partial class LadderGapPhysicsTests
         Assert.Equal(28, actor.Hitbox.Height.Floor());
     }
 
+    private static int[][] DrillLaunches() => File.ReadLines(Path.Combine(AppContext.BaseDirectory, "Fixtures", "X3", "drill-launches.csv"))
+        .Skip(1).Select(line => line.Split(',').Select(int.Parse).ToArray()).ToArray();
+
+    private void ImportDrillSlots(int[][] launches)
+    {
+        engine.UseOriginalObjectSlots = true;
+        var type = typeof(SnesObjectPoolController);
+        var actions = (Dictionary<string, PrecacheAction>)typeof(BaseEngine)
+            .GetField("precacheActions", BindingFlags.NonPublic | BindingFlags.Instance)!.GetValue(engine)!;
+        actions[type.AssemblyQualifiedName!] = new(type) { Called = true };
+        var memory = new byte[8192];
+        for (int i = 0; i < launches[0][1]; i++) memory[0x10D8 + i * 64] = 1;
+        foreach (var row in launches)
+        {
+            int slot = 0x10D8 + row[1] * 64;
+            memory[slot + 4] = (byte)row[6];
+            memory[slot + 7] = (byte)row[7];
+        }
+        SnesObjectPoolController.GetOrCreate(engine, 0x10D8, 64, 9).Pool.ImportInitialState(memory);
+    }
+
+    private static void PositionDrillPlayer(Probe player, int[] row, Vector offset)
+    {
+        var (state, frame) = row[2] switch
+        {
+            37 => (PlayerState.LAND, 0),
+            49 => (PlayerState.STAND, 0),
+            14 => (PlayerState.WALK, 1),
+            58 => (PlayerState.PRE_DASH, 1),
+            59 => (PlayerState.DASH, 0),
+            34 => (PlayerState.GOING_UP, 0),
+            _ => throw new InvalidDataException()
+        };
+        player.SetFiringPose(state, row[3] == 1 ? Direction.RIGHT : Direction.LEFT, frame);
+        Assert.Equal(row[2], player.X3ArmGunPose);
+        player.Origin = new Vector(FixedSingle.FromSubpixels(row[4]), FixedSingle.FromSubpixels(row[5])) - offset;
+    }
+
+    [Theory]
+    [InlineData(276)]
+    [InlineData(457)]
+    [InlineData(643)]
+    [InlineData(1679)]
+    public void TornadoFangLaunchesUseThePlayerPoseAndRetainedSlotFractions(int first)
+    {
+        engine.PlayerProfile = PlayerProfile.X3;
+        var player = PrepareTornadoFang();
+        var launches = DrillLaunches().Where(r => r[0] == first || first == 457 && r[0] == 467).ToArray();
+        Assert.Equal(first == 457 ? 3 : 1, launches.Length);
+        ImportDrillSlots(launches);
+        var offset = new Vector((launches[0][4] >> 8) - 256, (launches[0][5] >> 8) - 256);
+        foreach (var group in launches.GroupBy(r => r[0]))
+        {
+            PositionDrillPlayer(player, group.First(), offset);
+            Assert.True(engine.TryFireSelectedWeapon(player, false));
+            var shots = FangShots().Where(s => s.Spawning).OrderBy(s => s.LowerDrill).ToArray();
+            Assert.Equal(group.Count(), shots.Length);
+            foreach (var (shot, row) in shots.Zip(group))
+            {
+                shot.NotifySpawn();
+                shot.PostSpawn();
+                Assert.Equal(row[10] != 0, shot.SplitVolley);
+                Assert.Equal(row[10] == 129, shot.LowerDrill);
+                Assert.Equal(new Vector(FixedSingle.FromSubpixels(row[8]), FixedSingle.FromSubpixels(row[9])), shot.Origin + offset);
+            }
+        }
+    }
+
     [Theory]
     [InlineData(1300, 215)]
     [InlineData(1365, 174)]
@@ -67,6 +135,8 @@ public sealed partial class LadderGapPhysicsTests
         Assert.Equal(count, rows.Length);
         var offset = new Vector(rows[0][12], rows[0][13]) - body.Origin;
         int[] launches = start == 1300 ? [1343] : [1420, 1508];
+        var poses = DrillLaunches().Where(r => launches.Contains(r[0])).ToArray();
+        ImportDrillSlots(poses);
         var records = File.ReadLines(Path.Combine(AppContext.BaseDirectory, "Fixtures", "X3", "projectiles.csv"))
             .Skip(1).Select(line => line.Split(',').Select(int.Parse).ToArray())
             .Where(r => launches.Contains(r[0])).ToDictionary(r => (r[0], r[2]));
@@ -81,11 +151,7 @@ public sealed partial class LadderGapPhysicsTests
             int frame = row[1];
             if (launches.Contains(frame))
             {
-                // Place only the muzzle. All subsequent movement and impacts belong to the engine.
-                var launch = records[(frame, frame)];
-                player.Direction = Direction.RIGHT;
-                var muzzle = new Vector(FixedSingle.FromSubpixels(launch[7]), FixedSingle.FromSubpixels(launch[8])) - offset;
-                player.Origin += muzzle - player.SpecialWeaponGunOrigin;
+                PositionDrillPlayer(player, poses.Single(r => r[0] == frame), offset);
                 Assert.True(engine.TryFireSelectedWeapon(player, false));
                 var drill = Assert.Single(FangShots(), s => s.Spawning);
                 drill.NotifySpawn();
@@ -283,6 +349,30 @@ public sealed partial class LadderGapPhysicsTests
         Assert.Equal(shot.Origin + (offset, 0), shot.Hitbox.Center);
         Assert.Equal(18, shot.Hitbox.Width.Floor());
         Assert.Equal(14, shot.Hitbox.Height.Floor());
+    }
+
+    [Fact]
+    public void TornadoFangRejectsFullPoolWithoutDebitAndReleasesSlotOnDeath()
+    {
+        engine.PlayerProfile = PlayerProfile.X3;
+        var player = PrepareTornadoFang();
+        ImportDrillSlots(DrillLaunches().Take(1).ToArray());
+        var pool = SnesObjectPoolController.GetOrCreate(engine, 0x10D8, 64, 9).Pool;
+        for (int i = 0; i < 9; i++)
+            Assert.True(pool.TryAllocate(1000 + i, out _));
+        int before = engine.GetWeaponEnergy("tornado_fang");
+        Assert.False(engine.TryFireSelectedWeapon(player, false));
+        Assert.Equal(before, engine.GetWeaponEnergy("tornado_fang"));
+        Assert.Empty(FangShots());
+        pool.Release(1000, player.Origin);
+        Assert.True(engine.TryFireSelectedWeapon(player, false));
+        var shot = Assert.Single(FangShots());
+        shot.CreateResources();
+        shot.NotifySpawn();
+        shot.PostSpawn();
+        Assert.False(pool.HasFree);
+        shot.Kill();
+        Assert.True(pool.HasFree);
     }
 
     [Fact]

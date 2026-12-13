@@ -152,3 +152,12 @@ two stationary windows. The integration test uses the impact column only as an a
 The attached projectile at $1318 must have a live
 routine and the matching parent pointer. See the [receiver checks](../x3-tornado-fang/README.md#crablaster-contact)
 for the boundary between captured inputs and simulated state.
+
+## Regular Tornado Fang launches
+
+The movie extractor also generates `drill-launches.csv`. The nine launches
+use player coordinates in 1/256 pixel units, image and facing at launch,
+and fractional bytes from the preceding frame of the selected weapon slot.
+The shot coordinates and variant are expected outputs. The launch tests
+cover landing, standing, a split volley, walking left and ascent. The
+Crablaster encounter tests cover the three pre-dash and dash launches.

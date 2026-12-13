@@ -73,6 +73,12 @@ public sealed partial class LadderGapPhysicsTests : IDisposable
             SetAirSpeed(speed);
             Velocity = (direction == Direction.LEFT ? -speed : speed, 0);
         }
+        internal void SetFiringPose(PlayerState state, Direction direction, int frame)
+        {
+            Direction = direction;
+            SetState(state, direction, frame);
+            CurrentAnimation.Start(frame);
+        }
         internal void Dash(Direction direction, int age = 10)
         {
             Direction = direction;

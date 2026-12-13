@@ -196,8 +196,15 @@ Regenerate the animation metadata with EnemyExtractor using the X3 USA ROM,
 `--animation-assembly 20 --animation-count 16` and output
 `XSharp.Enemies.X3/Assets/Enemies/Crablaster.animations.json`.
 The movie check extractor writes crablaster.csv for both bodies.
+For regular drills, $01:AA2A calls the image-indexed muzzle routine at
+$01:8B99. The X3 player pose supplies the integer coordinates. With original
+slots enabled, allocation follows the first-free scan at $02:D8C6 (nine
+64-byte records starting at $10D8). Bytes +4 and +7 keep their previous
+subpixel values. These tests seed the initial slot state and do not model
+prior occupants from other weapon families.
+
 CrablasterReplaysDrillContactsAndShellTransition initializes the bodies and
-clock, fires at the three recorded muzzle positions and checks all 12 impacts
+clock, fires from three recorded player poses and checks all 12 impacts
 as outputs. Each shot runs its own position, velocity, animation and drill
 response. Both receivers check weapons after movement, avoiding a one-tick
 loss on the initial stun. The default X3 scheduler now admits player shots in
