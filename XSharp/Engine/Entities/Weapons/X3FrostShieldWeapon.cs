@@ -82,11 +82,57 @@ public sealed class X3FrostShieldWeapon : Weapon, INativeWeaponAttack, IPlayerFi
 
     private X3FrostShieldControl.Terrain Resolve(Vector requested, Box box)
     {
+        if (Detached && TryResolveDetached(requested, box, out var result)) return result;
         var collider = WorldCollider;
         Velocity = Charged ? charge.Velocity : normal.Velocity;
         Origin += Move(collider, requested - Origin, true, false);
         return new(Origin, (byte)((collider.BlockedLeft ? 1 : 0) | (collider.BlockedRight ? 2 : 0) |
             (collider.Landed ? 4 : 0) | (collider.BlockedUp ? 8 : 0)));
+    }
+
+    // $01:BCB0 calls $04:C0F7 after moving. Probe the leading side first,
+    // then the center and corners of the vertical edge at the new X.
+    private bool TryResolveDetached(Vector requested, Box box, out X3FrostShieldControl.Terrain terrain)
+    {
+        var layout = Engine.World.ForegroundLayout;
+        bool needsCollider = false;
+        bool Solid(int x, int y, bool floor = false)
+        {
+            var point = new Vector(x, y) + Consts.WORLD_OFFSET;
+            var material = layout.GetMapFrom(point)?.CollisionData ?? CollisionData.NONE;
+            // Flat responses shared by $04:C296, C3E9 and C553. Other
+            // geometry (including slopes) still uses the engine collider.
+            if ((int)material is >= 0x33 and <= 0x36 or >= 0x3B and <= 0x3D) return true;
+            if (!floor && (int)material is >= 0x37 and <= 0x3A) return true;
+            if (material == CollisionData.TOP_LADDER) return floor;
+            if (material != CollisionData.NONE && !material.IsWater()) needsCollider = true;
+            return false;
+        }
+
+        int x = requested.X.Floor(), y = requested.Y.Floor();
+        int left = x + box.Left.Floor(), right = x + box.Right.Floor();
+        int top = y + box.Top.Floor(), bottom = y + box.Bottom.Floor();
+        bool west = x < Origin.X.Floor();
+        int side = west ? left : right;
+        int inset = X3FrostShieldData.Charged[23];
+        terrain = new(requested, 0);
+        if (x != Origin.X.Floor() && (Solid(side, y) || Solid(side, top + inset) || Solid(side, bottom - inset)))
+        {
+            int dx = west ? 16 - (side & 15) : -1 - (side & 15);
+            terrain = new(requested + (dx, 0), (byte)(west ? 2 : 1));
+            return !needsCollider;
+        }
+
+        // $04:C126 compares integer words. $04:C4F7 looks four pixels
+        // below the bottom and snaps only the integer part of Y.
+        bool rising = y < Origin.Y.Floor();
+        int edge = rising ? top : bottom + 4;
+        if (Solid(x, edge, !rising) || Solid(left, edge, !rising) || Solid(right, edge, !rising))
+        {
+            int dy = (rising ? 16 : 3) - (edge & 15);
+            terrain = new(requested + (0, dy), (byte)(rising ? 8 : 4));
+        }
+        return !needsCollider;
     }
 
     private X3ChargedFrostShieldControl.Input ShieldInput(Player player)

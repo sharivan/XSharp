@@ -1,5 +1,6 @@
 using System.Reflection;
 using XSharp.Engine;
+using XSharp.Engine.Collision;
 using XSharp.Engine.Content;
 using XSharp.Engine.Entities;
 using XSharp.Engine.Entities.Effects;
@@ -331,6 +332,77 @@ public sealed partial class LadderGapPhysicsTests
             Assert.True(piece.MarkedToRemove || !piece.Alive);
         }
         Assert.Equal(afterDraws, rng.Value);
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void DetachedFrostShieldResolvesCatfishCeilingAndFloorFromTiles(bool mirror)
+    {
+        engine.PlayerProfile = PlayerProfile.X3;
+        var player = PrepareFrostShield();
+        var rows = File.ReadLines(Path.Combine(AppContext.BaseDirectory, "Fixtures", "X3", "frost-trail.csv"))
+            .Skip(1).Select(s => s.Split(',').Select(int.Parse).ToArray()).ToArray();
+        Assert.Equal(56, rows.Length);
+        var offset = new Vector(1792, 1024);
+        Vector Position(int[] row, int i)
+        {
+            var p = new Vector(FixedSingle.FromSubpixels(row[i]), FixedSingle.FromSubpixels(row[i + 1])) - offset;
+            // Mirror the pixel index only. Fractions belong to the allocated slot.
+            return mirror ? p + (255 - 2 * p.X.Floor(), 0) : p;
+        }
+        engine.Camera.Size = (256, 224);
+        engine.Camera.LeftTop = (0, 0);
+        var layout = engine.World.ForegroundLayout;
+        layout.AddMap((mirror ? 192 : 48, 96), CollisionData.SOLID);
+        for (int x = 96; x < 160; x += 16) layout.AddMap((x, 160), CollisionData.SOLID);
+        const BindingFlags flags = BindingFlags.Instance | BindingFlags.NonPublic;
+        var actions = (Dictionary<string, PrecacheAction>)typeof(BaseEngine).GetField("precacheActions", flags)!.GetValue(engine)!;
+        foreach (var type in new[] { typeof(X3FrostTrail), typeof(SnesObjectPoolController) })
+            actions[type.AssemblyQualifiedName!] = new(type) { Called = true };
+        var clock = typeof(BaseEngine).GetProperty(nameof(BaseEngine.FrameCounter))!;
+        clock.SetValue(engine, (long)rows[0][1]);
+        Assert.True(engine.SpawnFrostShield(player, true, true, mirror ? Direction.LEFT : Direction.RIGHT, Position(rows[0], 3)));
+        var child = Assert.Single(FrostShots());
+        child.CreateResources();
+        child.NotifySpawn();
+        child.PostSpawn();
+        engine.UseOriginalObjectSlots = true;
+        var memory = new byte[8192];
+        for (int address = 0x1818; address < 0x18D8; address += 32) memory[address] = 1;
+        memory[0x18DC] = 64;
+        SnesObjectPoolController.GetOrCreate(engine, 0x1818, 32, 40).Pool.ImportInitialState(memory);
+        X3FrostTrail trail = null;
+        foreach (var row in rows.Skip(1))
+        {
+            clock.SetValue(engine, (long)row[1]);
+            child.PreThink();
+            child.DoFrame();
+            child.PostThink();
+            Assert.True(Position(row, 3) == child.Origin, $"Frame {row[0]} expected {Position(row, 3)}, got {child.Origin}");
+            Assert.Equal(new Vector(FixedSingle.FromSubpixels(mirror ? -row[5] : row[5]), FixedSingle.FromSubpixels(-row[6])), child.Velocity);
+            if (trail == null)
+            {
+                trail = engine.Entities.OfType<X3FrostTrail>().SingleOrDefault();
+                if (trail != null)
+                {
+                    trail.CreateResources();
+                    trail.NotifySpawn();
+                    trail.PostSpawn();
+                }
+            }
+            else
+            {
+                trail.PreThink();
+                trail.DoFrame();
+                trail.PostThink();
+            }
+            Assert.Equal(row[7] != 0, trail is { Alive: true, MarkedToRemove: false });
+            if (row[7] == 0) continue;
+            Assert.Equal(row[8] != 0, trail.Visible);
+            Assert.Equal(row[9], trail.CurrentAnimation.CurrentFrame);
+            Assert.Equal(Position(row, 11), trail.Origin);
+        }
     }
 
     private Probe PrepareFrostShield()

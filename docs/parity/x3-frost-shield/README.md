@@ -186,7 +186,23 @@ The regenerated frost-trail.csv stores frames 4976-5031. The controller
 test supplies the observed terrain flags and integer contact planes,
 then checks the trajectory, stored speeds, effect position, visibility,
 image and countdown. It does not validate the Catfish collision map.
-The muted LevelSmoke separately requires the real collider to accelerate
+The integration test DetachedFrostShieldResolvesCatfishCeilingAndFloorFromTiles
+uses a minimal reconstruction of the contacted $3B tiles. The ceiling
+ends at X=1856 and the floor starts at Y=1184. It supplies the launch
+state, effect slot history and clock. The weapon resolves contacts from
+the foreground layout, without recorded flags. The mirrored run is a
+synthetic direction check. Neither run verifies the full exported map.
+
+$01:BCB0 calls $04:C0F7. $04:C1E5 probes the moving side at the center
+and five pixels inside each corner. $04:C126 compares integer Y words
+and probes the center, left and right at the new X. On frame 4990 the
+left probe reaches 1856, clearing the ceiling. Sweeping at the preceding
+X incorrectly kept the child two pixels lower. $04:C4F7 adds four pixels
+to the floor probe and $04:C5EB places the bottom one pixel above the
+tile, retaining the low byte. Other terrain such as slopes still uses
+the engine collider.
+
+The muted LevelSmoke separately requires the moving projectile to accelerate
 a leftward child and an attached visible trail on the Penguin map.
 
 ## Charged attachment and retirement
