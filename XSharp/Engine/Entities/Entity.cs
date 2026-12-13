@@ -898,6 +898,10 @@ public abstract partial class Entity : IIndexedNamedFactoryItem
         return $"{GetType().Name}[{Name}, {Origin}]";
     }
 
+    // Mounted riders leave the combat partition. Only triggers that track
+    // the rider independently should include them in their contact query.
+    protected virtual bool TracksMountedPlayer => false;
+
     protected virtual bool CheckTouching(Entity entity)
     {
         if (TouchingKind == TouchingKind.VECTOR)
@@ -968,6 +972,9 @@ public abstract partial class Entity : IIndexedNamedFactoryItem
                         TouchingBox.IsOverlaping(candidate.Hitbox)) resultSet.Add(candidate);
             }
             else Engine.partition.Query(resultSet, TouchingBox, this, childs, !CheckTouchingWithDeadEntities);
+
+            if (TracksMountedPlayer && Engine.Player is { MountedVehicle: not null } rider)
+                resultSet.Add(rider);
 
             foreach (var entity in touchingEntities)
             {

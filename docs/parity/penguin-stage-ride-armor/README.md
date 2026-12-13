@@ -108,3 +108,27 @@ the reference reports state 08 while XSharp still shows GOING_UP. The
 motion agrees and both enter WALK at 374. The audit protects the motion
 through 604 and the state at 372 and 374. It does not establish full
 animation parity or independent scheduling of the repeated inputs.
+
+## Checkpoint 1 regression in the XSharp demo
+
+The local 3,939-input recording (SHA-256
+`59923AE456A2F7F090C86B9D426AF87A459592049F8CD2DB9EA7BE4216B52CD0`)
+starts with a respawn. These observations compare two XSharp builds,
+independently of the SNES movie above. Frame zero is the restored state.
+
+* Boarding during pre-dash ended the player animation without releasing
+  its spark. It should appear on frames 600 and 601 only.
+* The neighboring locks at X 4544 and 4576 select different top bounds.
+  Boarding removes X from combat queries. Camera locks still need his
+  synchronized origin and the usual entry, repeat and exit handling.
+  At 1800 camera top changed from 768 to 576. X stands on the upper
+  route at 1857 and the igloo at X 5264 is active by 1839.
+* The lower igloo at X 4816 took its lethal hit at 721. Its placement
+  used to return at 940 and emit a new Tombot at 1096. Destruction now
+  retires the placement immediately, preserving the next-tick map change.
+  An intact generator can still return after ordinary offscreen removal.
+  Reloading the stage on death recreates the placement and the intact map.
+
+The corrected path diverges from the original inputs' intended route.
+Continuing the same inputs leads to falls, so the end of this recording
+is not a successful traversal check.

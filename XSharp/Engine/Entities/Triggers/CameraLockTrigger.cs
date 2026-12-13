@@ -7,6 +7,8 @@ namespace XSharp.Engine.Entities.Triggers;
 [Entity("trigger_camera_lock")]
 public class CameraLockTrigger : BaseTrigger
 {
+    protected override bool TracksMountedPlayer => true;
+
     private List<Vector> constraints;
 
     public IEnumerable<Vector> Constraints => constraints;

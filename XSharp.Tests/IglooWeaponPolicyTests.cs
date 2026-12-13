@@ -58,10 +58,13 @@ public partial class CommonEnemyIntegrationTests
             actions[type.AssemblyQualifiedName!] = new PrecacheAction(type) { Called = true };
         Igloo igloo = engine.Entities.Create<Igloo>(new { Origin = new Vector(100, 100) });
         igloo.Spawn(); igloo.NotifySpawn(); igloo.PostSpawn();
+        igloo.Place();
         IglooNativeContact contact = engine.Entities.Create<IglooNativeContact>(new { NativeWeaponIndex = (byte)column });
         contact.Spawn(); contact.NotifySpawn(); contact.PostSpawn();
         contact.Hurt(igloo, 1);
         Assert.Equal((FixedSingle)expectedHealth, igloo.Health);
         Assert.Equal(HitResponse.REFLECT, igloo.HitResponse);
+        Assert.Equal(expectedHealth > 0, igloo.Respawnable);
+        Assert.Equal(expectedHealth > 0, igloo.SpawnOnNear);
     }
 }

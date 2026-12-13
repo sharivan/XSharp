@@ -64,6 +64,31 @@ public sealed partial class LadderGapPhysicsTests
         Assert.Null(player.DashSparkEffect);
     }
 
+    [Fact]
+    public void MountedPlayerCrossesCameraLockWithoutEnablingCombatContacts()
+    {
+        var (player, vehicle) = EjectPlayer(PlayerPhysicsProfile.FromName("x1"), 0x178);
+        Set("player", engine.Entities.GetReferenceTo<Player>(player));
+        Set("cameraConstraints", new List<Vector>());
+        var type = typeof(XSharp.Engine.Entities.Triggers.CameraLockTrigger);
+        var actions = (Dictionary<string, PrecacheAction>) typeof(BaseEngine)
+            .GetField("precacheActions", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(engine)!;
+        actions[type.AssemblyQualifiedName!] = new PrecacheAction(type) { Called = true };
+        engine.CameraConstraintsBox = new Box(0, 256, 768, 512);
+        var gate = engine.AddCameraLockTrigger(new Box(256, 208, 31, 160), []).Target;
+        gate.MinimumY = 32;
+        gate.NotifySpawn();
+        gate.PostSpawn();
+        Assert.True(player.MountVehicle(vehicle));
+        Assert.False(player.CheckTouchingEntities);
+        player.Origin = (252, 256);
+        gate.DoFrame();
+        Assert.Equal((FixedSingle)256, engine.CameraConstraintsBox.Top);
+        player.Origin = (260, 256);
+        gate.DoFrame();
+        Assert.Equal((FixedSingle)32, engine.CameraConstraintsBox.Top);
+    }
+
     [Theory]
     [InlineData("legacy", 0x178)]
     [InlineData("x1", 0x178)]

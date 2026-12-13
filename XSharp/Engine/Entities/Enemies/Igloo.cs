@@ -138,6 +138,9 @@ public class Igloo : Enemy
     protected override bool OnBreak()
     {
         // $87:E36D requests death state 08; map destruction runs on the next update.
+        // Retire the generator with its map patch. Offscreen removal alone
+        // must still allow an intact igloo to return.
+        Unplace();
         destructionPending = true;
         destructionFrame = Engine.FrameCounter;
         return false;
