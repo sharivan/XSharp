@@ -21,6 +21,10 @@ public sealed class Crablaster : OriginalAnimatedEnemy
         PlacementParameters = (variant, origin) => new { Origin = origin, CeilingMounted = (variant & 128) != 0 }
     };
     public override EnemyDefinition Definition => Data;
+    // $07:B714 calls $04:CB74 after the action, outside the drill stun dispatch.
+    internal static bool UsesOrderedShots => Engine.Player != null &&
+        (Engine.PlayerProfile.SourceGame == OriginalGame.X3 || Engine.UpdatePlayerWeaponsAfterPlayer || Engine.UpdatePlayerPhysicsBeforeActors);
+    public override bool OwnsWeaponCollisionPass => UsesOrderedShots;
     public bool CeilingMounted { get; set; }
 
     private enum Phase { Walk, Rest, Volley, Discharge, BreakShell }
@@ -131,6 +135,8 @@ public sealed class Crablaster : OriginalAnimatedEnemy
                 }
                 break;
         }
+        if (!IgnoreShots && OwnsWeaponCollisionPass)
+            CheckOriginalWeapons();
     }
 
     private bool SolidAt(int x, int y) => ((CollisionData)CollisionAt(Origin + (x, y))).IsSolid();
@@ -199,6 +205,7 @@ public sealed class CrablasterShot : OriginalAnimatedEnemy, INativeProjectileCon
     public OriginalGame ProjectileGame => OriginalGame.X3;
     public byte NativeProjectileId => 9;
     public bool ExcludeFromShieldScan => Side == 0;
+    public override bool OwnsWeaponCollisionPass => Side == 0 && Crablaster.UsesOrderedShots;
     public override EnemyDefinition Definition => Crablaster.Data;
     public EntityReference<Crablaster> Owner { get; set; }
     public int Side { get; set; }
@@ -237,7 +244,12 @@ public sealed class CrablasterShot : OriginalAnimatedEnemy, INativeProjectileCon
             return;
         }
         if (Side == 0)
+        {
             Origin = Owner.Target.Origin;
+            // $04:F15F checks the discharge independently after tracking the parent.
+            if (OwnsWeaponCollisionPass) CheckOriginalWeapons();
+            if (MarkedToRemove) return;
+        }
         else
         {
             if (--lifetime == 0)

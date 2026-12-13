@@ -277,6 +277,39 @@ public sealed partial class PlayerWeaponSchedulingTests : IDisposable
     }
 
     [Fact]
+    public void X3RunsNewPlayerShotsBeforeEarlierAllocatedReceiversByDefault()
+    {
+        engine.PlayerProfile = XSharp.Engine.Players.PlayerProfile.X3;
+        Assert.False(engine.UpdatePlayerWeaponsAfterPlayer);
+        player.Update = () =>
+        {
+            order.Add("player");
+            Shot drill = engine.Entities.Create<Shot>();
+            drill.SetShooter(player);
+            drill.Update = () => order.Add("drill");
+            drill.Spawn();
+        };
+        engine.AdvanceEntityControllers(false);
+        Assert.Equal(new[] { "player", "drill", "enemy" }, order);
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void X3ExistingWeaponOrderRespectsTheLatePool(bool late)
+    {
+        engine.PlayerProfile = XSharp.Engine.Players.PlayerProfile.X3;
+        Shot shot = engine.Entities.Create<Shot>();
+        shot.SetShooter(player);
+        shot.LateWeaponPass = late;
+        shot.Update = () => order.Add("shot");
+        shot.Alive = true;
+        alive.Add(shot);
+        engine.AdvanceEntityControllers(false);
+        Assert.Equal(late ? new[] { "player", "enemy", "shot" } : new[] { "player", "shot", "enemy" }, order);
+    }
+
+    [Fact]
     public void DoesNotActivatePendingEffectsOrChangeWeaponPhaseForAnotherShooter()
     {
         engine.UpdatePlayerWeaponsAfterPlayer = true;

@@ -12,6 +12,7 @@ using XSharp.Engine.Graphics;
 using XSharp.Engine.Levels;
 using XSharp.Engine.Players;
 using XSharp.Engine.Sound;
+using XSharp.Math.Fixed;
 using XSharp.Math.Fixed.Geometry;
 using Xunit;
 
@@ -55,20 +56,51 @@ public sealed partial class LadderGapPhysicsTests
     [InlineData(1365, 174)]
     public void CrablasterReplaysDrillContactsAndShellTransition(int start, int count)
     {
-        var (body, drill) = PrepareCrablasterContact(false);
+        engine.PlayerProfile = PlayerProfile.X3;
+        var player = PrepareCrablasterHost();
+        var body = SpawnCrablaster((256, 256));
         typeof(BaseEngine).GetProperty(nameof(BaseEngine.RNG))!.SetValue(engine, new RNG(1));
         body.KillOnOffscreen = false;
         body.SmallHealthDropOdd = body.SmallAmmoDropOdd = 0;
         var rows = File.ReadLines(Path.Combine(AppContext.BaseDirectory, "Fixtures", "X3", "crablaster.csv"))
             .Skip(1).Select(line => line.Split(',').Select(int.Parse).ToArray()).Where(row => row[0] == start).ToArray();
         Assert.Equal(count, rows.Length);
-        body.Origin = (rows[0][12], rows[0][13]);
+        var offset = new Vector(rows[0][12], rows[0][13]) - body.Origin;
+        int[] launches = start == 1300 ? [1343] : [1420, 1508];
+        var records = File.ReadLines(Path.Combine(AppContext.BaseDirectory, "Fixtures", "X3", "projectiles.csv"))
+            .Skip(1).Select(line => line.Split(',').Select(int.Parse).ToArray())
+            .Where(r => launches.Contains(r[0])).ToDictionary(r => (r[0], r[2]));
+        var drills = new Dictionary<int, X3TornadoFangWeapon>();
+        int contacts = 0;
         CrablasterShot ring = null;
         var clock = typeof(BaseEngine).GetProperty(nameof(BaseEngine.FrameCounter))!;
         foreach (var row in rows)
         {
             clock.SetValue(engine, (long)rows[0][16] + row[1] - start);
             Assert.Equal(row[16], engine.FrameCounter & 255);
+            int frame = row[1];
+            if (launches.Contains(frame))
+            {
+                // Place only the muzzle. All subsequent movement and impacts belong to the engine.
+                var launch = records[(frame, frame)];
+                player.Direction = Direction.RIGHT;
+                var muzzle = new Vector(FixedSingle.FromSubpixels(launch[7]), FixedSingle.FromSubpixels(launch[8])) - offset;
+                player.Origin += muzzle - player.SpecialWeaponGunOrigin;
+                Assert.True(engine.TryFireSelectedWeapon(player, false));
+                var drill = Assert.Single(FangShots(), s => s.Spawning);
+                drill.NotifySpawn();
+                drill.PostSpawn();
+                drills.Add(frame, drill);
+                player.Origin = (100, 100);
+            }
+            var previousHealth = body.Health;
+            var previousRingHealth = ring?.Health;
+            foreach (var drill in drills.Values)
+            {
+                drill.PreThink();
+                drill.DoFrame();
+                drill.PostThink();
+            }
             if (row[1] > start)
             {
                 body.PreThink();
@@ -90,11 +122,18 @@ public sealed partial class LadderGapPhysicsTests
                 }
                 ring ??= engine.Entities.OfType<CrablasterShot>().SingleOrDefault(s => s.Side == 0);
             }
-            if (row[2] != 0)
+            foreach (var (launch, drill) in drills)
             {
-                drill.Hurt(body, 2);
-                if (ring is { Alive: true }) drill.Hurt(ring, 2);
+                var expected = records[(launch, frame)];
+                var state = drill.OrdinaryState;
+                int[] actual = [state.X + (offset.X.Floor() << 8), state.Y + (offset.Y.Floor() << 8),
+                    state.Vx, state.NativeVy, state.Phase, state.Image, state.Disabled];
+                Assert.True(actual.SequenceEqual(expected[7..14]),
+                    $"Drill {launch} at {frame}: expected {string.Join(',', expected[7..14])}, got {string.Join(',', actual)}");
             }
+            bool hit = body.Health < previousHealth || ring != null && previousRingHealth.HasValue && ring.Health < previousRingHealth.Value;
+            if (hit) contacts++;
+            Assert.Equal(row[2] != 0, hit);
             if (ring is { Alive: true })
             {
                 Assert.Equal(row[17], ring.CurrentAnimation.CurrentFrame);
@@ -109,10 +148,11 @@ public sealed partial class LadderGapPhysicsTests
             Assert.Equal(row[9], body.AttackTicks);
             if (row[3] > 0) Assert.Equal(row[10], body.ActionCode);
             Assert.Equal(row[11], ring is { Alive: true } ? ring.Health.Floor() : 0);
-            Assert.Equal(new Vector(row[12], row[13]), body.Origin);
+            Assert.Equal(new Vector(row[12], row[13]) - offset, body.Origin);
             Assert.Equal(new Vector(XSharp.Math.Fixed.FixedSingle.FromSubpixels(row[14]),
                 XSharp.Math.Fixed.FixedSingle.FromSubpixels(-row[15])), body.Velocity);
         }
+        Assert.Equal(6, contacts);
     }
 
     [Fact]
@@ -146,7 +186,7 @@ public sealed partial class LadderGapPhysicsTests
         Assert.Equal(2, body.ContactDamage.Floor());
     }
 
-    private (Crablaster, X3TornadoFangWeapon) PrepareCrablasterContact(bool charged)
+    private Probe PrepareCrablasterHost()
     {
         var player = PrepareTornadoFang();
         var type = typeof(XSharp.Enemies.X3.Crablaster);
@@ -174,17 +214,28 @@ public sealed partial class LadderGapPhysicsTests
         SetField("precachedSounds", new List<PrecachedSound> { new("Small Hit", "fixture") });
         SetField("precachedSoundsByName", new Dictionary<string, int> { ["Small Hit"] = 0, ["Enemy Helmet Hit"] = 0 });
 
+        return player;
+    }
+
+    private (Crablaster, X3TornadoFangWeapon) PrepareCrablasterContact(bool charged)
+    {
+        var player = PrepareCrablasterHost();
         Assert.True(engine.TryFireSelectedWeapon(player, charged));
         var shot = Assert.Single(FangShots());
         shot.CreateResources();
         shot.NotifySpawn();
         shot.PostSpawn();
-        var actor = engine.Entities.Create<XSharp.Enemies.X3.Crablaster>(new { Origin = shot.Origin }).Target;
+        return (SpawnCrablaster(shot.Origin), shot);
+    }
+
+    private Crablaster SpawnCrablaster(Vector origin)
+    {
+        var actor = engine.Entities.Create<Crablaster>(new { Origin = origin }).Target;
         actor.Spawn();
         actor.CreateResources();
         actor.NotifySpawn();
         actor.PostSpawn();
-        return (actor, shot);
+        return actor;
     }
 
     private Probe PrepareTornadoFang()

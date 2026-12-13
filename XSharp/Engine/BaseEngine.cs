@@ -2083,7 +2083,9 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
         // A player-owned sequence may freeze or restore dispatchers during this
         // update. Apply that transition before later weapon/actor controllers.
         bool CanUpdate(Entity entity) => !(FreezingSprites != initialFreeze ? FreezingSprites : spritesFrozen) || entity is not Sprite || freezingSpriteExceptions.Contains(entity);
-        if (!(UpdatePlayerWeaponsAfterPlayer || UpdatePlayerPhysicsBeforeActors) || Player == null || !CanUpdate(Player))
+        // X3 runs the player before either shot pool. Ordinary drills move before
+        // receivers check them, even when a receiver owns an earlier entity slot.
+        if (!(x3 || UpdatePlayerWeaponsAfterPlayer || UpdatePlayerPhysicsBeforeActors) || Player == null || !CanUpdate(Player))
         {
             foreach (var entity in aliveEntities.OrderBy(Priority))
                 if (CanUpdateGameplayEntity(entity) && entity != Camera && !entity.UpdateAfterCamera && CanUpdate(entity))
@@ -2092,7 +2094,7 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
             return;
         }
 
-        // X2's player creates shots before the $10D8 dispatcher and enemy collision pass in this same update.
+        // Admit new shots before the $10D8 dispatcher. The late X3 pool still runs after items.
         var playerObservers = aliveEntities.Where(CanUpdateGameplayEntity).OfType<IPlayerUpdateObserver>().ToArray();
         if (CanUpdateGameplayEntity(Player))
             foreach (var observer in playerObservers)

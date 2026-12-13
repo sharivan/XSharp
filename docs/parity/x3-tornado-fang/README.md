@@ -196,10 +196,13 @@ Regenerate the animation metadata with EnemyExtractor using the X3 USA ROM,
 `--animation-assembly 20 --animation-count 16` and output
 `XSharp.Enemies.X3/Assets/Enemies/Crablaster.animations.json`.
 The movie check extractor writes crablaster.csv for both bodies.
-CrablasterReplaysDrillContactsAndShellTransition supplies the recorded
-drill contacts and initial clock, then checks HP, phase, timers, shell,
-animation, position and velocity across 389 samples. This isolates receiver
-logic. It does not prove free-running shot arrival or spawn timing. The
+CrablasterReplaysDrillContactsAndShellTransition initializes the bodies and
+clock, fires at the three recorded muzzle positions and checks all 12 impacts
+as outputs. Each shot runs its own position, velocity, animation and drill
+response. Both receivers check weapons after movement, avoiding a one-tick
+loss on the initial stun. The default X3 scheduler now admits player shots in
+the firing update and keeps the late Frost Shield pool after items. The 389
+body samples do not cover autonomous player input or camera spawning. The
 movie ends these samples at offscreen removal or death. Terrain probes,
 shell fragments, other weapon resistances, death effects and the later
 walking cycle still need independent original-game validation.

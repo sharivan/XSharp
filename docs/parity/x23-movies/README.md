@@ -147,7 +147,8 @@ not validate the entire XSharp player animation timeline or sprite pixels.
 ## Crablaster receivers
 
 The same extractor writes crablaster.csv from the Tornado Fang capture.
-It pairs drill slot 0 with body $0D58 and slots 1/2 with $0E18 for the
-two stationary windows. The attached projectile at $1318 must have a live
+It records expected contacts for drill slot 0 with body $0D58 and slots 1/2 with $0E18 for the
+two stationary windows. The integration test uses the impact column only as an assertion.
+The attached projectile at $1318 must have a live
 routine and the matching parent pointer. See the [receiver checks](../x3-tornado-fang/README.md#crablaster-contact)
 for the boundary between captured inputs and simulated state.

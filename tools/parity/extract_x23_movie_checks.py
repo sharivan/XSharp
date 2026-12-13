@@ -93,7 +93,7 @@ def extract(root, output):
                     base = frame * 8192
                     body = scene[base + address:base + address + 64]
                     assert body[10] == 17 and body[32:34] == bytes.fromhex("C3BD")
-                    # Supply only drill contact frames. Determine the receiver in the engine.
+                    # Expected contact only. The engine computes the hit and selects the receiver.
                     impact = any(scene[base + 0x10D9 + n * 64] in (6, 8) for n in slots)
                     ring = scene[base + 0x1318:base + 0x1358]
                     linked = ring[39] & 127 if ring[0] and ring[1] and ring[10:12] == bytes([9, 1]) and int.from_bytes(ring[62:], "little") == address else 0
