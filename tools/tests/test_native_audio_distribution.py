@@ -62,6 +62,30 @@ class NativeAudioDistributionTests(unittest.TestCase):
     def assets(self, root):
         return root / "Assets/Sounds/Native"
 
+    def test_tool_hash_tracks_code_but_ignores_unrelated_revision_changes(self):
+        build = self.root / "build"
+        build.mkdir()
+        project = build / "NativeAudioExtractor.proj"
+        shutil.copy(REPO / "build" / project.name, project)
+        tool = self.root / "AudioExtractor"
+        tool.mkdir()
+        shutil.copy(REPO / "AudioExtractor/AudioExtractor.csproj", tool)
+        (tool / "Data").mkdir()
+        (tool / "Data/native-sound-names.json").write_text("{}")
+        source = tool / "Program.cs"
+        source.write_text("System.Console.WriteLine(1);")
+
+        def fingerprint(revision):
+            (tool / "Directory.Build.props").write_text(
+                f"<Project><PropertyGroup><SourceRevisionId>{revision}</SourceRevisionId></PropertyGroup></Project>")
+            subprocess.run(["dotnet", "msbuild", str(project), "-nologo", "-v:q"], check=True)
+            return hashlib.sha256((build / "obj/native-audio-tool/app/XSharp.Tools.Audio.dll").read_bytes()).digest()
+
+        first = fingerprint("a" * 40)
+        self.assertEqual(first, fingerprint("b" * 40))
+        source.write_text("System.Console.WriteLine(2);")
+        self.assertNotEqual(first, fingerprint("b" * 40))
+
     def test_parallel_asset_projects_build_distribution_tool_once(self):
         # A separate SDK tool records actual build requests, including incremental
         # ones. All three consumers must still run their own distribution pass.

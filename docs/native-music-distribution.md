@@ -9,7 +9,11 @@ reviewed musical effects (X1 AE, X2/X3 5B capsule themes) are distributed as
 Parallel builds use a shared MSBuild target in `build/NativeAudioExtractor.proj`.
 It builds the tool once per build graph under `build/obj/native-audio-tool`,
 isolated from the solution's own AudioExtractor outputs. Each game still runs
-its own distribution pass. Setting `XSharpNativeAudioExtractorPath` to a
+its own distribution pass. This private tool build excludes Git revision
+metadata and Source Link so unrelated gameplay commits leave the DLL hash
+stable. Changes to the extractor code or embedded data still invalidate the
+cache. The normal standalone tool retains its usual version metadata.
+Setting `XSharpNativeAudioExtractorPath` to a
 prebuilt DLL bypasses the tool build, as in release CI. Source-format builds
 and builds without manifests do not need the tool.
 
