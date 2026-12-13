@@ -96,12 +96,21 @@ public sealed class X3FrostShieldWeapon : Weapon, INativeWeaponAttack, IPlayerFi
     {
         var layout = Engine.World.ForegroundLayout;
         bool needsCollider = false;
-        bool Solid(int x, int y, bool floor = false)
+        int floorHeight = 0;
+        bool Solid(int x, int y, bool floor = false, bool center = false)
         {
             var point = new Vector(x, y) + Consts.WORLD_OFFSET;
             var material = layout.GetMapFrom(point)?.CollisionData ?? CollisionData.NONE;
-            // Flat responses shared by $04:C296, C3E9 and C553. Other
-            // geometry (including slopes) still uses the engine collider.
+            // $04:C1B0 clears bit 7 after the first floor sample. The
+            // slope routines ($04:C627..C7B0) require it, and compare
+            // the surface to a one-based Y. Sides and ceilings pass through.
+            if (SnesSlopeSurface.TryGetHeight(material, x & 15, out int height))
+            {
+                if (!center || !floor || (y & 15) < height) return false;
+                floorHeight = height;
+                return true;
+            }
+            // Flat responses shared by $04:C296, C3E9 and C553.
             if ((int)material is >= 0x33 and <= 0x36 or >= 0x3B and <= 0x3D) return true;
             if (!floor && (int)material is >= 0x37 and <= 0x3A) return true;
             if (material == CollisionData.TOP_LADDER) return floor;
@@ -127,9 +136,9 @@ public sealed class X3FrostShieldWeapon : Weapon, INativeWeaponAttack, IPlayerFi
         // below the bottom and snaps only the integer part of Y.
         bool rising = y < Origin.Y.Floor();
         int edge = rising ? top : bottom + 4;
-        if (Solid(x, edge, !rising) || Solid(left, edge, !rising) || Solid(right, edge, !rising))
+        if (Solid(x, edge, !rising, center: true) || Solid(left, edge, !rising) || Solid(right, edge, !rising))
         {
-            int dy = (rising ? 16 : 3) - (edge & 15);
+            int dy = (rising ? 16 : 3 + floorHeight) - (edge & 15);
             terrain = new(requested + (0, dy), (byte)(rising ? 8 : 4));
         }
         return !needsCollider;

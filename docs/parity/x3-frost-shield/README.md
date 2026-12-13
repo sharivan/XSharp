@@ -187,11 +187,12 @@ test supplies the observed terrain flags and integer contact planes,
 then checks the trajectory, stored speeds, effect position, visibility,
 image and countdown. It does not validate the Catfish collision map.
 The integration test DetachedFrostShieldResolvesCatfishCeilingAndFloorFromTiles
-uses a minimal reconstruction of the contacted $3B tiles. The ceiling
-ends at X=1856 and the floor starts at Y=1184. It supplies the launch
+loads the foreground from the exported X3/05.xlevel (Catfish) through
+JsonLevelLoader.ApplyGeometry, independently of the GPU. The ceiling
+ends at X=1856 and the floor starts at Y=1184. The test supplies launch
 state, effect slot history and clock. The weapon resolves contacts from
-the foreground layout, without recorded flags. The mirrored run is a
-synthetic direction check. Neither run verifies the full exported map.
+the actual layout without recorded flags. The mirrored run uses synthetic
+tiles. The check covers this trajectory only, without other stage actors.
 
 $01:BCB0 calls $04:C0F7. $04:C1E5 probes the moving side at the center
 and five pixels inside each corner. $04:C126 compares integer Y words
@@ -199,8 +200,19 @@ and probes the center, left and right at the new X. On frame 4990 the
 left probe reaches 1856, clearing the ceiling. Sweeping at the preceding
 X incorrectly kept the child two pixels lower. $04:C4F7 adds four pixels
 to the floor probe and $04:C5EB places the bottom one pixel above the
-tile, retaining the low byte. Other terrain such as slopes still uses
-the engine collider.
+tile, retaining the low byte.
+
+X3 USA $04:C296 and $04:C3E9 dispatch materials 1..12 to $04:C716
+(no side or ceiling contact). The floor table at $04:C553 dispatches
+these to $04:C627..C7B0. Only the first probe has bit 7 set in $08,
+cleared at $04:C1B0 before testing the corners. A center probe contacts
+when its one-based local Y exceeds the surface sample. The half and
+quarter gradients use (local X + 1) just like SnesSlopeSurface. Place
+the bottom one pixel above that surface, retaining the Y fraction.
+DetachedFrostShieldSamplesSlopeAtItsCenter checks all twelve shapes and
+both corner-only cases with a synthetic arc. This is a static ROM
+derivation, independent of the flat Catfish movie segment. Conveyor
+drift on attributed slopes remains unverified.
 
 The muted LevelSmoke separately requires the moving projectile to accelerate
 a leftward child and an attached visible trail on the Penguin map.

@@ -174,6 +174,12 @@ internal sealed class JsonLevelLoader
 
     internal void Apply(BaseEngine engine)
     {
+        ApplyGeometry(engine);
+        ApplyGraphics(engine);
+    }
+
+    internal void ApplyGeometry(BaseEngine engine)
+    {
         engine.World.ClearDecorativeLayers();
         foreach (var definition in package.Entries["layouts/layouts.json"].EnumerateArray())
         {
@@ -269,8 +275,6 @@ internal sealed class JsonLevelLoader
                     }
                     layout.SetScene(new Vector(col * SCENE_SIZE, row * SCENE_SIZE), scene);
                 }
-
-            ApplyGraphicsForLayout(engine, name, atlas);
         }
     }
     internal void ApplyGraphics(BaseEngine engine)

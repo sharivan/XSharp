@@ -8,6 +8,7 @@ using XSharp.Engine.Entities.Enemies;
 using XSharp.Engine.Entities.Weapons;
 using XSharp.Engine.Games;
 using XSharp.Engine.Graphics;
+using XSharp.Engine.IO;
 using XSharp.Engine.Levels;
 using XSharp.Engine.Players;
 using XSharp.Engine.Sound;
@@ -344,7 +345,7 @@ public sealed partial class LadderGapPhysicsTests
         var rows = File.ReadLines(Path.Combine(AppContext.BaseDirectory, "Fixtures", "X3", "frost-trail.csv"))
             .Skip(1).Select(s => s.Split(',').Select(int.Parse).ToArray()).ToArray();
         Assert.Equal(56, rows.Length);
-        var offset = new Vector(1792, 1024);
+        var offset = mirror ? new Vector(1792, 1024) : Vector.NULL_VECTOR;
         Vector Position(int[] row, int i)
         {
             var p = new Vector(FixedSingle.FromSubpixels(row[i]), FixedSingle.FromSubpixels(row[i + 1])) - offset;
@@ -352,10 +353,20 @@ public sealed partial class LadderGapPhysicsTests
             return mirror ? p + (255 - 2 * p.X.Floor(), 0) : p;
         }
         engine.Camera.Size = (256, 224);
-        engine.Camera.LeftTop = (0, 0);
         var layout = engine.World.ForegroundLayout;
-        layout.AddMap((mirror ? 192 : 48, 96), CollisionData.SOLID);
-        for (int x = 96; x < 160; x += 16) layout.AddMap((x, 160), CollisionData.SOLID);
+        if (mirror)
+        {
+            layout.AddMap((192, 96), CollisionData.SOLID);
+            for (int x = 96; x < 160; x += 16) layout.AddMap((x, 160), CollisionData.SOLID);
+        }
+        else
+        {
+            var level = LevelPackage.Read(Path.Combine(AppContext.BaseDirectory, "Fixtures", "X3", "Catfish.xlevel"));
+            Assert.Equal(OriginalGame.X3, level.Game);
+            Assert.Equal(5, level.Stage);
+            new JsonLevelLoader(level).ApplyGeometry(engine);
+        }
+        engine.Camera.LeftTop = new Vector(1792, 1024) - offset;
         const BindingFlags flags = BindingFlags.Instance | BindingFlags.NonPublic;
         var actions = (Dictionary<string, PrecacheAction>)typeof(BaseEngine).GetField("precacheActions", flags)!.GetValue(engine)!;
         foreach (var type in new[] { typeof(X3FrostTrail), typeof(SnesObjectPoolController) })
@@ -403,6 +414,49 @@ public sealed partial class LadderGapPhysicsTests
             Assert.Equal(row[9], trail.CurrentAnimation.CurrentFrame);
             Assert.Equal(Position(row, 11), trail.Origin);
         }
+    }
+
+    [Theory]
+    [InlineData(1, 100, true)]
+    [InlineData(2, 92, true)]
+    [InlineData(3, 100, true)]
+    [InlineData(4, 92, true)]
+    [InlineData(5, 97, false)]
+    [InlineData(6, 98, true)]
+    [InlineData(7, 94, true)]
+    [InlineData(8, 90, true)]
+    [InlineData(9, 97, false)]
+    [InlineData(10, 98, true)]
+    [InlineData(11, 94, true)]
+    [InlineData(12, 90, true)]
+    [InlineData(8, 97, false, 96)]
+    [InlineData(8, 97, false, 128)]
+    public void DetachedFrostShieldSamplesSlopeAtItsCenter(int material, int expectedY, bool landed, int tileX = 112)
+    {
+        var player = PrepareFrostShield();
+        engine.Camera.Size = (256, 224);
+        engine.Camera.LeftTop = (0, 0);
+        engine.World.ForegroundLayout.AddMap((tileX, 96), (CollisionData)material);
+        var clock = typeof(BaseEngine).GetProperty(nameof(BaseEngine.FrameCounter))!;
+        clock.SetValue(engine, 0L);
+        Assert.True(engine.SpawnFrostShield(player, true, true, Direction.RIGHT, (102.25, 128.9375)));
+        var child = Assert.Single(FrostShots());
+        child.CreateResources();
+        child.NotifySpawn();
+        child.PostSpawn();
+        for (int frame = 1; frame <= 17; frame++)
+        {
+            clock.SetValue(engine, (long)frame);
+            child.PreThink();
+            child.DoFrame();
+            child.PostThink();
+            Assert.False(child.MarkedToRemove);
+            if (frame == 16) Assert.Equal(new Vector(118.25, 97.9375), child.Origin);
+        }
+        // The Y word first repeats at tick 17. The center probe reaches
+        // (119, 108), with local X=7 and one-based sample byte 8.
+        Assert.Equal(new Vector(119.25, expectedY + 0.0625), child.Origin);
+        Assert.Equal(landed ? 0 : -0.875, (double)child.Velocity.Y);
     }
 
     private Probe PrepareFrostShield()

@@ -89,6 +89,7 @@
   </ItemGroup>
   <ItemGroup>
     <Compile Include="../XSharp.LevelSandbox/SandboxArmorOptions.cs" Link="SandboxArmorOptions.cs" />
+    <None Include="../XSharp.LevelSandbox/Assets/Levels/X3/05.xlevel" Link="Fixtures/X3/Catfish.xlevel" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../XSharpDemo/Assets/Levels/Penguin.xlevel" Link="Fixtures/Penguin.xlevel" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../docs/enemies/common-enemy-inventory.json" Link="Fixtures/common-enemy-inventory.json" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../docs/enemies/generic-idle-policy.json" Link="Fixtures/generic-idle-policy.json" CopyToOutputDirectory="PreserveNewest" />
