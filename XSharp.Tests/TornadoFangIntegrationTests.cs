@@ -3,6 +3,7 @@ using XSharp.Enemies.X3;
 using Moq;
 using Moq.Protected;
 using XSharp.Engine;
+using XSharp.Engine.Collision;
 using XSharp.Engine.Content;
 using XSharp.Engine.Entities;
 using XSharp.Engine.Entities.Weapons;
@@ -221,6 +222,76 @@ public sealed partial class LadderGapPhysicsTests
         Assert.Equal(6, contacts);
     }
 
+    [Theory]
+    [InlineData(false, CollisionData.NONE, CollisionData.SOLID, true)]
+    [InlineData(true, CollisionData.NONE, CollisionData.SOLID, true)]
+    [InlineData(false, CollisionData.SOLID2, CollisionData.SOLID, true)]
+    [InlineData(true, CollisionData.NONE, CollisionData.RIGHT_CONVEYOR, false)]
+    [InlineData(false, CollisionData.SOLID, CollisionData.SOLID, false)]
+    [InlineData(true, CollisionData.NONE, CollisionData.NONE, false)]
+    public void CrablasterProbesTerrainBeforeStartingItsStride(bool ceiling, CollisionData near, CollisionData far, bool walk)
+    {
+        PrepareCrablasterHost();
+        typeof(BaseEngine).GetProperty(nameof(BaseEngine.RNG))!.SetValue(engine, new RNG(1));
+        var body = SpawnCrablaster((160, ceiling ? 111 : 96), ceiling);
+        body.Direction = ceiling ? Direction.RIGHT : Direction.LEFT;
+        var facing = body.Direction;
+        int dx = ceiling ? 1 : -1;
+        int tileX = ceiling ? 176 : 128;
+        if (near != CollisionData.NONE) engine.World.ForegroundLayout.AddMap((tileX, 96), near);
+        if (far != CollisionData.NONE) engine.World.ForegroundLayout.AddMap((tileX, ceiling ? 80 : 112), far);
+        for (int tick = 1; tick <= 146; tick++)
+        {
+            body.PreThink();
+            body.DoFrame();
+            body.PostThink();
+            if (tick == 96) Assert.Equal(0, body.ActionCode);
+            if (tick is >= 97 and < 106) Assert.Equal(2, body.ActionCode);
+            if (tick == 106)
+            {
+                Assert.Equal(walk ? 0 : 4, body.ActionCode);
+                Assert.Equal(walk ? facing : facing.Oposite(), body.Direction);
+                if (!walk) return;
+            }
+            int distance = tick < 126 ? 0 : tick < 131 ? 2 : 4;
+            Assert.Equal(160 + dx * distance, body.Origin.X.Floor());
+            Assert.Equal(ceiling ? 111 : 96, body.Origin.Y.Floor());
+        }
+        Assert.Equal(2, body.ActionCode);
+    }
+
+    [Theory]
+    [InlineData(CollisionData.WATER, 1)]
+    [InlineData(CollisionData.SOLID, 1)]
+    [InlineData(CollisionData.NONE, 144)]
+    public void CrablasterSparkUsesLowNibbleAndFinalBlinkCountdown(CollisionData tile, int lifetime)
+    {
+        PrepareCrablasterHost();
+        var body = SpawnCrablaster((80, 100));
+        var spark = engine.Entities.Create<CrablasterShot>().Target;
+        spark.Owner = engine.Entities.GetReferenceTo(body);
+        spark.Side = 1;
+        spark.Origin = (24, 218);
+        if (tile != CollisionData.NONE) engine.World.ForegroundLayout.AddMap((16, 208), tile);
+        spark.Spawn();
+        spark.CreateResources();
+        spark.NotifySpawn();
+        spark.PostSpawn();
+        spark.KillOnOffscreen = false;
+        for (int tick = 1; tick <= lifetime; tick++)
+        {
+            spark.PreThink();
+            spark.DoFrame();
+            spark.PostThink();
+            Assert.True((tick == lifetime) == (spark.MarkedToRemove || !spark.Alive), $"Spark lifetime at tick {tick}, position {spark.Origin}");
+            if (tick >= 97 && tick < lifetime)
+            {
+                int left = 144 - tick;
+                Assert.Equal(left % (left >= 32 ? 2 : left >= 16 ? 4 : 8) == 0, spark.Visible);
+            }
+        }
+    }
+
     [Fact]
     public void CrablasterDefersBodyExposureUntilTheDestroyedRingCounterUnderflows()
     {
@@ -294,9 +365,9 @@ public sealed partial class LadderGapPhysicsTests
         return (SpawnCrablaster(shot.Origin), shot);
     }
 
-    private Crablaster SpawnCrablaster(Vector origin)
+    private Crablaster SpawnCrablaster(Vector origin, bool ceiling = false)
     {
-        var actor = engine.Entities.Create<Crablaster>(new { Origin = origin }).Target;
+        var actor = engine.Entities.Create<Crablaster>(new { Origin = origin, CeilingMounted = ceiling }).Target;
         actor.Spawn();
         actor.CreateResources();
         actor.NotifySpawn();

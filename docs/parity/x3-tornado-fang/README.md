@@ -210,6 +210,25 @@ response. Both receivers check weapons after movement, avoiding a one-tick
 loss on the initial stun. The default X3 scheduler now admits player shots in
 the firing update and keeps the late Frost Shield pool after items. The 389
 body samples do not cover autonomous player input or camera spawning. The
-movie ends these samples at offscreen removal or death. Terrain probes,
-shell fragments, other weapon resistances, death effects and the later
-walking cycle still need independent original-game validation.
+movie ends these samples at offscreen removal or death. Shell fragments, other
+weapon resistances, death effects and the extended patrol still need
+independent original-game validation.
+
+### Crablaster terrain probes (X3 USA)
+
+$04:BE4F returns a map attribute byte. $07:B786 checks the point 24 pixels
+ahead and 9 toward the supporting surface with BIT $03, then tests 17
+toward the surface with AND $07. A stride requires zero on the first test
+and nonzero on the second. Thus $34 allows clearance and $38 does not
+provide support. Ceiling mounting reverses the vertical offsets.
+$07:B766 and $07:B8C4 consume the animation flags. With no hits, starting
+at the first active update, the two 48-tick volley intervals lead to rest
+on tick 97, a probe on 106, two 2-pixel shifts on 126 and 131 and rest
+on 146. These are synthetic controller tests derived from the code and
+animation table, outside the recorded encounters.
+
+$04:F058 zeroes both spark probe offsets. $04:F100 and $04:F1A9 each
+test the low nibble after movement. Water ($0D) ends a spark even though
+it is passable to the player. After 96 updates the last 48 count down
+before movement, with visibility masks 1, 3 and 7 at thresholds 32 and 16.
+The lifetime test isolates the controller from camera retirement.

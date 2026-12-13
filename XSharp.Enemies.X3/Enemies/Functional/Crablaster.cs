@@ -1,7 +1,6 @@
 using XSharp.Enemies.Common;
 using XSharp.Enemies.Common.Native;
 using XSharp.Engine;
-using XSharp.Engine.Collision;
 using XSharp.Engine.Content;
 using XSharp.Engine.Entities;
 using XSharp.Engine.Entities.Enemies;
@@ -124,7 +123,10 @@ public sealed class Crablaster : OriginalAnimatedEnemy
             case Phase.Rest:
                 if (--rest != 0) break;
                 int x = 24 * Direction.GetHorizontalSignal(), y = UpsideDown ? -1 : 1;
-                if (steps < 7 && !SolidAt(x, 9 * y) && SolidAt(x, 17 * y))
+                // $07:B786 reads raw map bytes via $04:BE4F, with different
+                // masks for clearance and support, even for solid tiles.
+                if (steps < 7 && (CollisionAt(Origin + (x, 9 * y)) & 3) == 0 &&
+                    (CollisionAt(Origin + (x, 17 * y)) & 7) != 0)
                     BeginWalk();
                 else
                 {
@@ -138,8 +140,6 @@ public sealed class Crablaster : OriginalAnimatedEnemy
         if (!IgnoreShots && OwnsWeaponCollisionPass)
             CheckOriginalWeapons();
     }
-
-    private bool SolidAt(int x, int y) => ((CollisionData)CollisionAt(Origin + (x, y))).IsSolid();
 
     private void BeginWalk()
     {
@@ -258,7 +258,8 @@ public sealed class CrablasterShot : OriginalAnimatedEnemy, INativeProjectileCon
                 return;
             }
             Origin += Velocity;
-            if (((CollisionData)CollisionAt(Origin)).IsSolid())
+            // $04:F100 and $04:F1A9 probe the spark center after moving.
+            if ((CollisionAt(Origin) & 0x0F) != 0)
             {
                 Kill();
                 return;
