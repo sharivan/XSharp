@@ -17,6 +17,8 @@ public sealed class X3TornadoFangWeapon : Weapon, INativeWeaponAttack, IPlayerFi
     [Precache] internal new static void Precache()=>Engine.PrecacheTornadoFangArt();
     private X3TornadoFangControl normal = new();
     private X3ChargedTornadoFangControl charge = new();
+    [XSharp.Serialization.NotSerializable]
+    private Vector? sampledPlayerOrigin;
     private long initializedFrame;
     private long reflectionDeadline;
     // Equivalent to the receiver's16-update drilling cooldown without changing
@@ -68,7 +70,8 @@ public sealed class X3TornadoFangWeapon : Weapon, INativeWeaponAttack, IPlayerFi
         byte pose = PlayerOwner.X3ArmGunPose;
         Direction = PlayerOwner.X3ArmFacing;
         bool right=Direction==Direction.RIGHT;
-        X3ChargedTornadoFangControl.TryAttachment(PlayerOwner.Origin,pose,right,out gun,out image);
+        sampledPlayerOrigin = PlayerOwner.ArmAttachmentOrigin;
+        X3ChargedTornadoFangControl.TryAttachment(sampledPlayerOrigin.Value,pose,right,out gun,out image);
     }
     protected override void OnThink()
     {
@@ -148,6 +151,15 @@ public sealed class X3TornadoFangWeapon : Weapon, INativeWeaponAttack, IPlayerFi
         PlayReflectionSound();Sync();
     }
     private void PlayCue(byte command)=>Engine.PlayNativeSound(OriginalGame.X3,command,"Tornado Fang",GetType().FullName);
-    protected override void DoPhysics() { }
+    protected override void DoPhysics()
+    {
+        if (Charged && charge.Attached && PlayerOwner != null && sampledPlayerOrigin is Vector sampled)
+        {
+            var integrated = PlayerOwner.ArmAttachmentOrigin;
+            charge.TranslateAttachment(integrated.RoundToFloor() - sampled.RoundToFloor());
+            sampledPlayerOrigin = null;
+            Origin = charge.Origin;
+        }
+    }
     protected override void OnDeath() { normal.Retire();charge.Retire();base.OnDeath(); }
 }

@@ -25,6 +25,18 @@ WINDOWS = {
 }
 
 
+def attachment(scene, base, player, actor):
+    # X3 weapon dispatch precedes terrain pushout. Fall $08/02 and slide
+    # $12 integrate signed speeds. Entry/recovery poses can retain unused speeds.
+    x, y = (struct.unpack_from("<H", player, offset)[0] for offset in (5, 8))
+    if player[2] == 0x12 or player[2:4] == bytes((8, 2)):
+        previous = base - 8192 + 0x9D8
+        vx, vy = struct.unpack_from("<hh", player, 26)
+        x, y = ((int.from_bytes(scene[previous+j:previous+j+3], "little") + v) >> 8
+                for j, v in ((4, vx), (7, -vy)))
+    return [x, y, struct.unpack_from("<H", actor, 5)[0], struct.unpack_from("<H", actor, 8)[0]]
+
+
 def extract(root, output):
     shields = []
     drills = []
@@ -84,7 +96,7 @@ def extract(root, output):
                     drills.append([start, frame, int("Y" in pads[frame-1]), player[23] & 127,
                                    int(bool(player[17] & 64)), actor[1], actor[23] & 127,
                                    actor[55], actor[58], actor[59],
-                                   struct.unpack_from("<H", scene, base+0x1FC9)[0] & 0x3FFF])
+                                   struct.unpack_from("<H", scene, base+0x1FC9)[0] & 0x3FFF] + attachment(scene, base, player, actor))
         if name == "Frost Shield":
             for start, end in ((2760, 3275), (3508, 3643), (3819, 4192), (4573, 5056), (5294, 5462)):
                 for frame in range(start, end + 1):
@@ -102,7 +114,7 @@ def extract(root, output):
                     shields.append([start, frame, int(tick), player[23] & 127,
                                     int(bool(player[17] & 64)), actor[1], actor[2], actor[23] & 127,
                                     actor[19], int(bool(actor[14] & 128)), shards_alive,
-                                    struct.unpack_from("<H", actor, 58)[0]])
+                                    struct.unpack_from("<H", actor, 58)[0]] + attachment(scene, base, player, actor))
             # The detached ice at $1118 runs over a flat floor. $18D8
             # retains the previous slot fractions while tracking its parent.
             for frame in range(4976, 5032):
@@ -173,11 +185,11 @@ def extract(root, output):
         writer.writerows(trails)
     with (output / "charged-shield.csv").open("w", newline="") as stream:
         writer = csv.writer(stream, lineterminator=chr(10))
-        writer.writerow("start frame tick playerImage right routine phase image remaining visible shards timer".split())
+        writer.writerow("start frame tick playerImage right routine phase image remaining visible shards timer requestedX requestedY actorX actorY".split())
         writer.writerows(shields)
     with (output / "charged-drill.csv").open("w", newline="") as stream:
         writer = csv.writer(stream, lineterminator=chr(10))
-        writer.writerow("start frame shot playerImage right routine image age uploads wallTicks energy".split())
+        writer.writerow("start frame shot playerImage right routine image age uploads wallTicks energy requestedX requestedY actorX actorY".split())
         writer.writerows(drills)
     print(len(samples), "projectile samples from", sum(m["inputs"] for m in manifest), "inputs")
 

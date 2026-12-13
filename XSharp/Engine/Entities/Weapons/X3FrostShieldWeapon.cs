@@ -21,6 +21,8 @@ public sealed class X3FrostShieldWeapon : Weapon, INativeWeaponAttack, IPlayerFi
     private X3FrostShieldControl normal = new();
     private bool previousAirDash;
     private X3ChargedFrostShieldControl charge = new();
+    [XSharp.Serialization.NotSerializable]
+    private Vector? sampledPlayerOrigin;
     private long initializedFrame;
     public Player PlayerOwner { get => (Player)Shooter; set => Shooter = value; }
     public bool Charged { get; set; }
@@ -94,7 +96,8 @@ public sealed class X3FrostShieldWeapon : Weapon, INativeWeaponAttack, IPlayerFi
         int? water = X3ChargedFrostShieldControl.WaterSurface(Engine.CurrentStage, x, Engine.CurrentGame == OriginalGame.X3);
         // $01:BD2A waits on $0A82. Shared across the parent and detached ice.
         bool hold = charge.Routine == 10 && charge.Phase == 0 && HasIceFragments();
-        return new(player.Origin, player.FrostShieldGunPose(ref previousAirDash), player.X3ArmFacing == Direction.RIGHT,
+        sampledPlayerOrigin = player.ArmAttachmentOrigin;
+        return new(sampledPlayerOrigin.Value, player.FrostShieldGunPose(ref previousAirDash), player.X3ArmFacing == Direction.RIGHT,
             unchecked((int)Engine.FrameCounter), x, camera.Top.Floor(), water, hold,
             camera.Width.Floor(), camera.Height.Floor());
     }
@@ -192,5 +195,14 @@ public sealed class X3FrostShieldWeapon : Weapon, INativeWeaponAttack, IPlayerFi
         Damage = 0;
         PlayReflectionSound();
     }
-    protected override void DoPhysics() { }
+    protected override void DoPhysics()
+    {
+        if (Charged && charge.HoldArmRequested && charge.Routine != 10 && PlayerOwner != null && sampledPlayerOrigin is Vector sampled)
+        {
+            var integrated = PlayerOwner.ArmAttachmentOrigin;
+            charge.TranslateAttachment(integrated.RoundToFloor() - sampled.RoundToFloor());
+            sampledPlayerOrigin = null;
+            Origin = charge.Origin;
+        }
+    }
 }

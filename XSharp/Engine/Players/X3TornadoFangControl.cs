@@ -185,6 +185,12 @@ public sealed class X3ChargedTornadoFangControl
         if(index<0 || phase>3) throw new ArgumentOutOfRangeException(nameof(nativeImage));
         return phase*12+index;
     }
+    internal void TranslateAttachment(Vector delta)
+    {
+        x += delta.X.RawValue >> 8;
+        y += delta.Y.RawValue >> 8;
+    }
+
     public void Begin(Vector gun,bool facingRight,byte pose=12)
     {
         if(Alive)throw new InvalidOperationException("Charged Tornado Fang is already active.");

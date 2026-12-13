@@ -7,21 +7,28 @@ namespace XSharp.Engine.Players;
 [Serializable]
 internal sealed class X3WeaponAnimation
 {
-    internal static byte GunPose(Entities.PlayerState state)
+    // The shared atlas repeats each frame by its duration. Project the
+    // displayed pose to an X3 image, then use the weapon's own offset table.
+    internal static byte GunPose(PlayerState state, int frame) => state switch
     {
-        // Shared art is an X2-based projection, not an X3 OAM clock. Select a
-        // source gun-bearing image for the host state; exact subframe projection
-        // remains separate from the source controller and its tested lookup.
-        return (byte)(state switch
+        PlayerState.WALK => frame switch
         {
-            PlayerState.WALL_SLIDE=>41, PlayerState.LADDER=>40,
-            PlayerState.JUMP or PlayerState.GOING_UP or PlayerState.WALL_JUMP=>32,
-            PlayerState.FALL=>34,
-            PlayerState.PRE_DASH or PlayerState.DASH or PlayerState.POST_DASH=>57,
-            PlayerState.WALK or PlayerState.PRE_WALK=>13,
-            _=>49
-        });
-    }
+            <= 0 => 13, <= 2 => 14, <= 5 => 15, <= 8 => 16, <= 11 => 17,
+            <= 13 => 18, <= 15 => 19, <= 18 => 20, <= 21 => 21, <= 24 => 22, _ => 13
+        },
+        PlayerState.JUMP => frame < 3 ? (byte)32 : (byte)33,
+        PlayerState.GOING_UP => 34,
+        PlayerState.FALL => frame < 4 ? (byte)35 : (byte)36,
+        PlayerState.LAND => frame < 2 ? (byte)37 : (byte)38,
+        PlayerState.WALL_JUMP => frame < 3 ? (byte)45 : (byte)46,
+        PlayerState.WALL_SLIDE => 41,
+        PlayerState.LADDER => 40,
+        PlayerState.PRE_DASH => frame <= 0 ? (byte)57 : (byte)58,
+        PlayerState.DASH => 59,
+        PlayerState.POST_DASH => 57,
+        PlayerState.PRE_WALK => 13,
+        _ => 49
+    };
 
     private byte sheet;
     private int entry;

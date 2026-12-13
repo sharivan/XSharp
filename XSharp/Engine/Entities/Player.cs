@@ -1603,6 +1603,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
         AdvanceHelmetRecovery();
         nativeArmMotionPrepared = false;
         armorAirDashMotionPrepared = false;
+        armMotionIntegrated = false;
         skipWalkingTransitionMotion = false;
         skipIdleTransitionMotion = false;
         allowLadderMountAfterMotion = false;
@@ -3555,6 +3556,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
         if (Physics is StrictMegaManXPhysicsProfile && !NoClip && !Static)
             x1ExternalMotionX = ExternalVelocity.X;
         base.DoPhysics();
+        armMotionIntegrated = true;
         skipIdleTransitionMotion = false;
         // X1 $81:8D8E moves first, then $8D96 clears VY on the zero-timer
         // update. Keep the final displacement without retaining speed afterward.

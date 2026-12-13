@@ -39,6 +39,33 @@ public sealed partial class LadderGapPhysicsTests
         bool Fire(Player p,bool charged)=>(bool)typeof(BaseEngine).GetMethod("FireFrostShield",flags)!.Invoke(engine,[p,charged])!;
     }
     private X3FrostShieldWeapon[] FrostShots()=>engine.Entities.OfType<X3FrostShieldWeapon>().Where(w=>!w.MarkedToRemove&&(w.Alive||w.Spawning)).ToArray();
+    [Fact]
+    public void AttachedFrostShieldFollowsLatePlayerMotionExactlyOnce()
+    {
+        var player = PrepareFrostShield();
+        player.Origin = (100.875, 100.75);
+        player.Fall();
+        Assert.True(engine.TryFireSelectedWeapon(player, true));
+        var shot = Assert.Single(FrostShots());
+        shot.CreateResources();
+        shot.NotifySpawn();
+        shot.PostSpawn();
+        var initial = shot.Origin;
+        var initialImage = shot.CurrentAnimation.CurrentFrame;
+        var before = player.Origin.RoundToFloor();
+        player.Velocity = (0, 4);
+        player.Tick(Keys.NONE);
+        var delta = player.RequestedPhysicsOrigin.RoundToFloor() - before;
+        Assert.True(delta.Y >= 4);
+        var move = typeof(X3FrostShieldWeapon).GetMethod("DoPhysics",
+            BindingFlags.NonPublic | BindingFlags.Instance, null, Type.EmptyTypes, null)!;
+        move.Invoke(shot, null);
+        Assert.Equal(initial + delta, shot.Origin);
+        move.Invoke(shot, null);
+        Assert.Equal(initial + delta, shot.Origin);
+        Assert.Equal(initialImage, shot.CurrentAnimation.CurrentFrame);
+    }
+
     [Theory]
     [InlineData(false, 8)]
     [InlineData(true, 1)]

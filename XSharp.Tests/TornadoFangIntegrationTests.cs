@@ -115,6 +115,9 @@ public sealed partial class LadderGapPhysicsTests
             Assert.True(player.WallSliding);
             think.Invoke(shot, null);
             Assert.Equal(i <= 5 ? 12 : i <= 11 ? 13 : 15, shot.ChargedState.Image);
+            Assert.True(X3ChargedTornadoFangControl.TryAttachment(player.RequestedPhysicsOrigin,
+                player.X3ArmGunPose, player.X3ArmFacing == Direction.RIGHT, out var expectedGun, out _));
+            Assert.Equal(expectedGun, shot.Origin);
             Assert.Equal(start + System.Math.Clamp(i - 8, 0, 4) * player.Physics.WallSlideSpeed, player.Origin.Y);
         }
         shot.Kill();

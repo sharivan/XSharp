@@ -59,6 +59,12 @@ public sealed class X3ChargedFrostShieldControl
         _ => null
     };
 
+    internal void TranslateAttachment(Vector delta)
+    {
+        x += delta.X.RawValue >> 8;
+        y += delta.Y.RawValue >> 8;
+    }
+
     public void Begin(Vector gun, bool right, bool detached = false)
     {
         if (Alive) throw new InvalidOperationException("Charged Frost Shield is already active.");

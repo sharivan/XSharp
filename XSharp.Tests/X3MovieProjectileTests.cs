@@ -1,6 +1,7 @@
 using System;
 using System.IO;
 using System.Linq;
+using XSharp.Engine.Entities;
 using XSharp.Engine.Players;
 using XSharp.Math.Fixed;
 using XSharp.Math.Fixed.Geometry;
@@ -10,6 +11,31 @@ namespace XSharp.Tests;
 
 public class X3MovieProjectileTests
 {
+    [Theory]
+    [InlineData(PlayerState.WALK, 0, 26, -6)]
+    [InlineData(PlayerState.WALK, 1, 26, -7)]
+    [InlineData(PlayerState.WALK, 3, 26, -5)]
+    [InlineData(PlayerState.WALK, 16, 26, -4)]
+    [InlineData(PlayerState.WALK, 25, 26, -6)]
+    [InlineData(PlayerState.JUMP, 0, 29, -7)]
+    [InlineData(PlayerState.JUMP, 3, 23, -9)]
+    [InlineData(PlayerState.GOING_UP, 0, 22, -9)]
+    [InlineData(PlayerState.FALL, 0, 23, -8)]
+    [InlineData(PlayerState.FALL, 4, 23, -7)]
+    [InlineData(PlayerState.LAND, 0, 25, -6)]
+    [InlineData(PlayerState.LAND, 2, 24, -5)]
+    [InlineData(PlayerState.PRE_DASH, 0, 30, -4)]
+    [InlineData(PlayerState.DASH, 0, 33, 1)]
+    public void FrostShieldTracksSharedAnimationFrame(PlayerState state, int frame, int dx, int dy)
+    {
+        byte pose = X3WeaponAnimation.GunPose(state, frame);
+        foreach (bool right in new[] { false, true })
+        {
+            Assert.True(X3BusterControl.TryGunOrigin((100.75, 100.5), pose, right, out var gun));
+            Assert.Equal(new Vector(100 + (right ? dx : -dx), 100 + dy), gun);
+        }
+    }
+
     [Theory]
     [InlineData(2760, 3275)]
     [InlineData(3508, 3643)]
@@ -27,8 +53,8 @@ public class X3MovieProjectileTests
         int shards = 0;
         foreach (var row in rows)
         {
-            var input = new X3ChargedFrostShieldControl.Input((100, 100), (byte)row[3], row[4] != 0,
-                row[1], 0, 0, HoldRemoval: shards > 0);
+            var input = new X3ChargedFrostShieldControl.Input((row[12], row[13]), (byte)row[3], row[4] != 0,
+                row[1], row[12] - 128, row[13] - 112, HoldRemoval: shards > 0);
             if (row[2] != 0)
             {
                 shield.Step(input, (p, _) => new(p, 0));
@@ -37,6 +63,7 @@ public class X3MovieProjectileTests
             Assert.Equal((row[1], row[5], row[6], row[7], row[8], row[9] != 0, row[11]),
                 (row[1], (int)shield.Routine, (int)shield.Phase, (int)shield.Image,
                     (int)shield.Remaining, shield.Visible, shield.Timer));
+            Assert.Equal(new Vector(row[14], row[15]), shield.Origin.RoundToFloor());
             Assert.True(shield.Alive);
             shards = row[10];
         }
@@ -57,7 +84,7 @@ public class X3MovieProjectileTests
         foreach (var row in rows)
         {
             bool right = row[4] != 0;
-            Assert.True(X3ChargedTornadoFangControl.TryAttachment((100, 100), (byte)row[3], right, out var gun, out byte pose));
+            Assert.True(X3ChargedTornadoFangControl.TryAttachment((row[11], row[12]), (byte)row[3], right, out var gun, out byte pose));
             if (row[1] == first) drill.Begin(gun, right, pose);
             drill.Step(gun, right, pose, row[2] != 0 && energy > 0, row[3] == 41);
             energy = System.Math.Max(0, energy - drill.EnergyDebit);
@@ -69,6 +96,7 @@ public class X3MovieProjectileTests
             Assert.Equal(row[8], state.GraphicsClock);
             Assert.Equal(row[9], state.ContactClock);
             Assert.Equal(row[10], energy);
+            if (state.Attached) Assert.Equal(new Vector(row[13], row[14]), drill.Origin.RoundToFloor());
         }
     }
 

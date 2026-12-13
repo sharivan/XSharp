@@ -5,10 +5,17 @@ namespace XSharp.Engine.Entities;
 public partial class Player
 {
     internal XSharp.Math.Fixed.Geometry.Vector SpecialWeaponGunOrigin=>FiringGunOrigin;
+    // Weapons use the integrated position before terrain pushout. In the late
+    // physics dispatcher the player has not yet moved during weapon Think.
+    [XSharp.Serialization.NotSerializable]
+    private bool armMotionIntegrated;
+    internal XSharp.Math.Fixed.Geometry.Vector ArmAttachmentOrigin =>
+        armMotionIntegrated ? RequestedPhysicsOrigin : Origin;
+
     // X3 $01:BF62 indexes the actual wall transition image before the sustained slide.
     internal byte X3ArmGunPose => WallSliding
         ? wallSlideFrameCounter switch { <= 5 => (byte)44, <= 11 => (byte)40, _ => (byte)41 }
-        : Players.X3WeaponAnimation.GunPose(State);
+        : Players.X3WeaponAnimation.GunPose(State, CurrentAnimation?.CurrentFrame ?? 0);
     internal Direction X3ArmFacing => WallSliding && wallSlideFrameCounter > 5 ? Direction.Oposite() : Direction;
 
     internal byte FrostShieldGunPose(ref bool previousAirDash)

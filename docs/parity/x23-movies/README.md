@@ -57,8 +57,8 @@ input at VX=376. This concerns the dash-to-air transition only.
 The two intervals in charged-drill.csv cover 484 consecutive actor samples
 across two uses in Tornado Fang.bk2. The test feeds recorded Shot, facing
 and player image to the controller. It compares attachment, pose, age,
-graphics and contact counters, energy and removal. It does not compare
-absolute player or gun position.
+graphics and contact counters, energy, removal and the integer coordinates
+of the attached drill. See the attachment sampling rules below.
 
 * Shot starts on frame 643. Phase 8 on 783 allows deployment on 784
   ($04:8051 calls $04:B7C5 before charging). $01:BE69 falls through into
@@ -96,3 +96,30 @@ F8 on 3962–3970 and 4035–4043. The timer holds even though $09CC advances.
 These two intervals are supplied to the fixture, not derived by XSharp's
 damage scheduler. No global rule for F8 is implied. The player tests drive
 the horizontal dash and recovery controllers independently of the trace.
+
+## Attachment sampling for charged X3 weapons
+
+Both charged CSV files include requestedX/Y and actorX/Y in whole pixels.
+The actor columns come directly from +05 and +08. The requested columns
+are computed independently of the weapon, from the player slot at $09D8.
+On fall $08/02 and slide $12, integrate the previous 24-bit position with
+the current signed 8.8 velocities (+1A, +1C with positive Y pointing up)
+before truncating. Other recorded poses use the current position because
+entry, dash and recovery can retain velocity without applying it. This
+rule is limited to these recordings.
+
+Using the final player position everywhere would misplace the drill in
+243 active samples and the shield in eight. For example, at Tornado Fang
+855 the right wall resolves X to 1625 but the attachment samples 1626.
+At Frost Shield 2772 the floor resolves Y to 1167 but the attachment
+samples 1170. The controllers now compare integer world coordinates on
+all 482 attached drill samples and all 1,679 shield samples, including
+the stationary retirement interval of the latter.
+
+The engine uses RequestedPhysicsOrigin after player integration. When the
+weapon runs first, its physics pass translates the attachment by the
+difference of the two floored player positions without stepping its clock.
+Separate tests exercise both orders. The shared player atlas projects
+walk, jump, ascent, fall, landing and ground dash frames to the native gun
+tables. The trace supplies the original player image, so these checks do
+not validate the entire XSharp player animation timeline or sprite pixels.
