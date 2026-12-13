@@ -1264,6 +1264,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
     protected override void OnSpawn()
     {
         victoryPhase = X1VictoryPhase.None;
+        defeatControllerSpeed = null;
         hadoukenAction = null;
         saberAction=null;saberMotionPrepared=false;
         shoryukenAction=null;shoryukenCommand=null;shoryukenMotionPrepared=false;
@@ -1314,7 +1315,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
         Lives = Engine.GameManager?.Context.Lives ?? X_INITIAL_LIVES;
         Health = Engine.HealthCapacity;
         Freezed = false;
-        doorFloorReached = doorLanding = false;
+        resumeDoorIdle = doorFloorReached = doorLanding = false;
         CrossingBossDoor = false;
         ScriptedWalking = false;
         CanGoOutOfCameraBounds = false;
@@ -1581,6 +1582,11 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
             base.OnThink();
             AdvanceX1Victory();
             return;
+        }
+        if (!HoldDoorLanding && resumeDoorIdle && !Engine.Paused)
+        {
+            resumeDoorIdle = false;
+            Velocity = Vector.NULL_VECTOR;
         }
         if (HoldDoorLanding || CrossingBossDoor && doorLanding)
         {
@@ -3499,7 +3505,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
         x1ExternalMotionX = 0;
         if (X1VictoryActive && victoryPhase != X1VictoryPhase.AwaitLanding)
             return;
-        if (HoldDoorLanding) return;
+        if (HoldDoorLanding || resumeDoorIdle) return;
         if (CrossingBossDoor)
         {
             if (doorLanding)
@@ -3826,6 +3832,14 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
         Engine.StartWeaponEnergyRecovery(amount);
     }
 
+    internal void EndFiringPose()
+    {
+        shotFrameCounter = 0;
+        if (!Shooting) return;
+        Shooting = false;
+        RefreshAnimation();
+    }
+
     internal void CancelBusterCharge()
     {
         CancelHyperCharge();
@@ -3849,6 +3863,17 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
 
     internal Vector DoorMotion { get; set; }
     private bool HoldDoorLanding => !CrossingBossDoor && doorFloorReached && InputLocked && Engine.BossIntroducing;
+    private bool resumeDoorIdle;
+
+    internal void RestoreDoorControllerSpeed(Vector entry)
+    {
+        // $81:E811 restores the speed registers for the handoff only. The
+        // stationary controller must never apply them as displacement.
+        if (Physics is not StrictMegaManXPhysicsProfile || !doorFloorReached) return;
+        Velocity = (entry.X, DoorLandingVelocity);
+        resumeDoorIdle = true;
+    }
+
     private bool doorLanding;
     private bool doorLandingInitialized;
     private bool doorFloorReached;
@@ -3856,6 +3881,12 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
 
     internal void BeginDoorLanding()
     {
+        EndFiringPose();
+        armorAirDashControl?.Cancel();
+        dashSparkEffect?.Target?.KillOnNextFrame();
+        dashSparkEffect = null;
+        ResetExternalVelocity();
+        DoorMotion = Vector.NULL_VECTOR;
         // X1 $81:8B57 dispatches substate 0, 2 (fall), 4 (wait).
         CheckCollisionWithWorld = true;
         doorLanding = true;
@@ -3878,7 +3909,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
             if (collider.Landed)
             {
                 doorFloorReached = true;
-                SetStandState(0, false);
+                SetStandState(stop: Physics is not StrictMegaManXPhysicsProfile);
                 return;
             }
             Velocity = Vector.NULL_VECTOR;
@@ -3925,10 +3956,12 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
         Invincible = false;
         Velocity = Vector.NULL_VECTOR;
 
+        DoorMotion = Vector.NULL_VECTOR;
+        EndFiringPose();
         if (doorFloorReached || Landed)
             SetStandState();
         else
-            SetAirStateAnimation();
+            SetState(PlayerState.FALL, 0);
     }
 
     public void WalkTo(Vector dest, Action onWalkingEnd)

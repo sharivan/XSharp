@@ -1172,6 +1172,13 @@ internal static class Program
             Require(rider.Layer == armor.Layer && rider.Priority < armor.Priority, "Ride Armor no longer occludes its rider's elbows and punch windup.");
         }
         CheckRiderDrawOrder();
+        // The recovery items sit at boot height, below the hidden player's hitbox.
+        var ammo = engine.DropSmallAmmoRecover(armor.Origin + (5, 33), 240);
+        var health = engine.DropBigHealthRecover(armor.Origin + (12, 33), 240);
+        health.UseX1RecoveryMotion = true;
+        Tick(5);
+        Require(ammo.Collected && health.Collected && !engine.Player.CheckTouchingEntities,
+            "Mounted pickup missed the armor's feet or restored combat contacts.");
         engine.Input = XSharp.Engine.Keys.RIGHT;
         Tick(12);
         Require(armor.Control.VelocityX == 0x178, "Mounted walk ignored the rider's raw input.");
@@ -1398,7 +1405,11 @@ internal static class Program
             bool victoryMusic = false, teleported = false;
             // Apply lethal damage through the production damage/defeat path;
             // the explosion, victory delay, pose, teleport and fade run normally.
+            typeof(XSharp.Engine.Entities.Player).GetProperty(nameof(previousPlayer.Shooting))!.SetValue(previousPlayer, true);
+            previousPlayer.Velocity = (3, 0);
             previousPlayer.Hurt(boss, boss.Health);
+            if (previousPlayer.Shooting || !previousPlayer.Standing || previousPlayer.Velocity != Vector.NULL_VECTOR)
+                throw new InvalidOperationException("Lethal hit left X firing or moving during the defeat freeze.");
             if (boss.Health != 0)
                 throw new InvalidOperationException("Controlled lethal hit was not accepted.");
             int victoryFrames = 0;

@@ -38,8 +38,22 @@ public abstract class Item : Sprite
 
     protected override bool AutomaticallyRetireOffscreen => !UseX1RecoveryMotion;
 
-    protected override bool CheckTouching(Entity entity) =>
-        !(UseX1RecoveryMotion && entity is Player && collectionCarrier is null) && base.CheckTouching(entity);
+    protected override bool TracksMountedPlayer => PersistentKind == null;
+
+    private Box PickupBounds(Player player) =>
+        TracksMountedPlayer && player.MountedVehicle is { Alive: true, MarkedToRemove: false } vehicle
+            ? vehicle.Hitbox : player.Hitbox;
+
+    protected override bool CheckTouching(Entity entity)
+    {
+        if (entity is Player player)
+        {
+            if (UseX1RecoveryMotion && collectionCarrier is null) return false;
+            if (TracksMountedPlayer && player.MountedVehicle != null)
+                return XSharp.Gameplay.X2.X2BusterControl.Intersects(Hitbox, PickupBounds(player));
+        }
+        return base.CheckTouching(entity);
+    }
 
     // X1 $81:DEF0 and $82:E384. Separate initialization, launch, rise,
     // fall and supported updates. The terminal phase frees the slot one tick later.
@@ -103,7 +117,7 @@ public abstract class Item : Sprite
             DurationFrameCounter = 0;
 
         if (Engine.Player is { Alive: true, MarkedToRemove: false } player &&
-            XSharp.Gameplay.X2.X2BusterControl.Intersects(new Box(Origin, (-radius, -radius), (radius, radius)), player.Hitbox))
+            XSharp.Gameplay.X2.X2BusterControl.Intersects(new Box(Origin, (-radius, -radius), (radius, radius)), PickupBounds(player)))
             OnStartTouch(player);
     }
     private string sessionItemId;

@@ -158,7 +158,7 @@ internal static class Program
             int? firstPosition=null,firstVelocity=null,firstCamera=null,firstRng=null;
             long maxXError=0,maxYError=0;
             using var csv=new StreamWriter(Path.Combine(output,"comparison.csv"));
-            csv.WriteLine("frame,input,original_x,original_y,original_vx,original_vy,xsharp_x,xsharp_y,xsharp_vx,xsharp_vy,dx,dy,dvx,dvy,x_residue,y_residue,vx_residue,vy_residue,original_state,original_substate,xsharp_state,original_camera_x,original_camera_y,xsharp_camera_x,xsharp_camera_y,original_rng,xsharp_rng,original_health,xsharp_health,alive,freezing,freeze_counter,freeze_duration,health_capacity");
+            csv.WriteLine("frame,input,original_x,original_y,original_vx,original_vy,xsharp_x,xsharp_y,xsharp_vx,xsharp_vy,dx,dy,dvx,dvy,x_residue,y_residue,vx_residue,vy_residue,original_state,original_substate,xsharp_state,original_camera_x,original_camera_y,xsharp_camera_x,xsharp_camera_y,original_rng,xsharp_rng,original_health,xsharp_health,alive,freezing,freeze_counter,freeze_duration,health_capacity,physical_vx,physical_vy,shooting");
             bool exitController=false;
             foreach(var expected in rows.Skip(startFrame).Take(comparedInputs+1))
             {
@@ -178,8 +178,8 @@ internal static class Program
                 if(traceActors)TraceActors(engine,frame,output);
                 // The demo can replace the player on a level reload.
                 player = engine.Player ?? player;
-                int x=SP(player.Origin.X),y=SP(player.Origin.Y),vx=SP(player.Velocity.X),vy=-SP(player.Velocity.Y);
-                int xr=Residue(player.Origin.X),yr=Residue(player.Origin.Y),vxr=Residue(player.Velocity.X),vyr=Residue(player.Velocity.Y);
+                int x=SP(player.Origin.X),y=SP(player.Origin.Y),vx=SP(player.ControllerVelocity.X),vy=-SP(player.ControllerVelocity.Y);
+                int xr=Residue(player.Origin.X),yr=Residue(player.Origin.Y),vxr=Residue(player.ControllerVelocity.X),vyr=Residue(player.ControllerVelocity.Y);
                 bool position=x==expected["x"]&&y==expected["y"]&&xr==0&&yr==0;
                 bool velocity=vx==expected["vx"]&&vy==expected["vy"]&&vxr==0&&vyr==0;
                 bool camera=engine.Camera.Left==expected["camera_x"]&&engine.Camera.Top==expected["camera_y"];
@@ -200,7 +200,7 @@ internal static class Program
                     maxXError=System.Math.Max(maxXError,System.Math.Abs(player.Origin.X.RawValue-((long)expected["x"]<<8)));
                     maxYError=System.Math.Max(maxYError,System.Math.Abs(player.Origin.Y.RawValue-((long)expected["y"]<<8)));
                 }
-                csv.WriteLine(string.Join(',',frame,frame==startFrame?0:(int)movie[frame-1],expected["x"],expected["y"],expected["vx"],expected["vy"],x,y,vx,vy,x-expected["x"],y-expected["y"],vx-expected["vx"],vy-expected["vy"],xr,yr,vxr,vyr,expected["state"],expected["substate"],player.State,expected["camera_x"],expected["camera_y"],((double)engine.Camera.Left).ToString(CultureInfo.InvariantCulture),((double)engine.Camera.Top).ToString(CultureInfo.InvariantCulture),expected["rng"],engine.RNG.Value,expected["health"]&127,((double)player.Health).ToString(CultureInfo.InvariantCulture),player.Alive,engine.Freezing,engine.FreezingFrameCounter,engine.FreezingFrames,engine.HealthCapacity));
+                csv.WriteLine(string.Join(',',frame,frame==startFrame?0:(int)movie[frame-1],expected["x"],expected["y"],expected["vx"],expected["vy"],x,y,vx,vy,x-expected["x"],y-expected["y"],vx-expected["vx"],vy-expected["vy"],xr,yr,vxr,vyr,expected["state"],expected["substate"],player.State,expected["camera_x"],expected["camera_y"],((double)engine.Camera.Left).ToString(CultureInfo.InvariantCulture),((double)engine.Camera.Top).ToString(CultureInfo.InvariantCulture),expected["rng"],engine.RNG.Value,expected["health"]&127,((double)player.Health).ToString(CultureInfo.InvariantCulture),player.Alive,engine.Freezing,engine.FreezingFrameCounter,engine.FreezingFrames,engine.HealthCapacity,SP(player.Velocity.X),-SP(player.Velocity.Y),player.Shooting));
                 if(frame>startFrame&&(frame%30==0||frame==endFrame))
                 {
                     using var surface=engine.Device.GetRenderTarget(0);

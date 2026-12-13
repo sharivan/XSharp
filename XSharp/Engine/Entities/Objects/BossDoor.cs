@@ -378,9 +378,7 @@ public class BossDoor : BaseTrigger, IFSMEntity<BossDoorState>, IWorldPlacement
         var scroll = IsVerticalDoor ? camera.Left : camera.Top;
         if (scroll == destination)
         {
-            Engine.Player.DoorMotion = Vector.NULL_VECTOR;
-            if (Engine.Player.Physics is StrictMegaManXPhysicsProfile && IsVerticalDoor)
-                Engine.Player.BeginDoorLanding();
+            Engine.Player.BeginDoorLanding();
             State = BossDoorState.CLOSING;
             return;
         }
@@ -427,8 +425,8 @@ public class BossDoor : BaseTrigger, IFSMEntity<BossDoorState>, IWorldPlacement
             return;
         crossing = false;
         Engine.Player.StopBossDoorCrossing();
-        Engine.Player.Velocity = Engine.Player.Physics is StrictMegaManXPhysicsProfile && IsVerticalDoor
-            ? (entryVelocity.X, Engine.Player.DoorLandingVelocity) : entryVelocity;
+        if (IsVerticalDoor)
+            Engine.Player.RestoreDoorControllerSpeed(entryVelocity);
         Engine.UnfreezeSprites();
         Engine.Camera.NoConstraints = false;
         Engine.Camera.FocusOn = Engine.Player;

@@ -62,6 +62,7 @@ public sealed class X2CapsulePlayerScene : Entity, IPlayerControlSource, IPlayer
         if (player == null) { Kill(); return; }
         savedInputLocked = player.InputLocked; savedInvincible = player.Invincible; owned = true;
         player.InputLocked = player.Invincible = true; player.CancelBusterCharge();
+        player.EndFiringPose();
         wait = new(); celebration = null; palette = new(); acquisition = null; overlay = null;
         Phase = ScenePhase.Waiting;
         if (pendingCaptureX is { } center) { CaptureAt(center); pendingCaptureX = null; }
@@ -73,6 +74,7 @@ public sealed class X2CapsulePlayerScene : Entity, IPlayerControlSource, IPlayer
     public void CaptureAt(FixedSingle centerX)
     {
         if (!owned || PlayerOwner is not { } player) return;
+        player.EndFiringPose();
         player.Origin = (centerX.Floor() + player.Origin.X - player.Origin.X.Floor(), player.Origin.Y);
         wait = new(); celebration = null; forcedHeld = forcedPressed = Keys.NONE;
         Phase = ScenePhase.AcquisitionWait;

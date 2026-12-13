@@ -264,6 +264,7 @@ public sealed partial class ArmorCapsule : Sprite, IPlayerInputEffect, IPlayerPa
         savedInputLocked = player.InputLocked; savedStatic = player.Static; savedInvincible = player.Invincible;
         playerOwned = true; player.InputLocked = true; player.Invincible = true;
         player.CancelBusterCharge();
+        player.EndFiringPose();
         //04:D1CA requests action1E;04:8213 consumes it on the next player
         //update. The actor itself neither moves X nor clears his velocity.
         if (waitForDialogue) wait = new();

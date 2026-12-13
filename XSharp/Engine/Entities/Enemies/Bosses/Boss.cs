@@ -484,6 +484,8 @@ public abstract class Boss : Enemy
         Invincible = true;
         Velocity = Vector.NULL_VECTOR;
         Engine.StopBossBattleOST();
+        if (LockPlayerOnDefeat && Engine.Player is { Alive: true } player)
+            player.BeginBossDefeatHold(UseX1DefeatSequence);
         Engine.FreezeSprites(60, Explode);
 
         OnDying();

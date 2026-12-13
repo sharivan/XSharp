@@ -388,3 +388,9 @@ replay of its saved state, the ordinary jump selected at input 2044 holds
 the preparation through 2074, takes off at 2075 and lands at 2142.
 The recording uses different inputs and object scheduling from the
 native movie. These timestamps are not independent native evidence.
+
+### Player handoffs in the joined trace
+
+The firing pose clears on capsule capture (946 to 947) and stays clear through the start of the walk (1488). The outer door returns to standing at 3672. The inner door releases into a fall at 4038 and the player stands at 4053. These are zero-based joined input indices.
+
+On the lethal hit (fight input 2172), the X1 controller retains the landing impulse in its speed registers while the player stays still. The comparison uses `xsharp_vx` and `xsharp_vy` for those registers. Independent columns `physical_vx`, `physical_vy` and `shooting` verify that the grounded player immediately stops moving and firing during the defeat hold. The exit walk consumes the stored vertical speed.

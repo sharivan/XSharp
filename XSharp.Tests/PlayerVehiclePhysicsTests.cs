@@ -13,6 +13,8 @@ public sealed partial class LadderGapPhysicsTests
 {
     public sealed class VehicleProbe : Sprite, IPlayerVehicle
     {
+        protected override Box GetHitbox() => new((0, 3), (-15, -32), (15, 32));
+
         public int Detachments
         {
             get; private set;
@@ -87,6 +89,25 @@ public sealed partial class LadderGapPhysicsTests
         player.Origin = (260, 256);
         gate.DoFrame();
         Assert.Equal((FixedSingle)32, engine.CameraConstraintsBox.Top);
+    }
+
+    public sealed class MountedDropProbe : XSharp.Engine.Entities.Items.SmallHealthRecover
+    {
+        public bool Touches(Player player) => CheckTouching(player);
+        protected override Box GetHitbox() => new(Vector.NULL_VECTOR, (-4, -4), (4, 4));
+    }
+
+    [Fact]
+    public void RecoveryItemUsesTheMountedBodyOnlyWhileOccupied()
+    {
+        var (player, vehicle) = EjectPlayer(PlayerPhysicsProfile.FromName("x1"), 0x178);
+        vehicle.Origin = player.Origin;
+        var drop = new MountedDropProbe { Origin = player.Origin + (0, 31) };
+        Assert.False(drop.Touches(player));
+        Assert.True(player.MountVehicle(vehicle));
+        Assert.True(drop.Touches(player));
+        drop.Origin += (0, 12);
+        Assert.False(drop.Touches(player));
     }
 
     [Theory]

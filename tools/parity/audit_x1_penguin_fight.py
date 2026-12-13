@@ -237,6 +237,12 @@ def verify(reference, engine):
         require(int(row['frame']) == i and all(int(row[k+'_residue']) == 0 for k in ('x', 'y', 'vx', 'vy')),
                 f'Frame sequence or motion precision changed at {i}')
     verify_ending_prefix(reference, engine, rows[:3784])
+    require(rows[946]['shooting'] == 'True' and
+            all(row['shooting'] == 'False' for row in rows[947:1494]),
+            'Capsule capture must clear the firing pose through the start of the walk.')
+    for start, end, state in ((3672, 3756, 'STAND'), (4038, 4053, 'FALL'), (4053, 4121, 'STAND')):
+        require(all(row['xsharp_state'] == state and row['shooting'] == 'False'
+                    for row in rows[start:end]), f'Door handoff at {start} must enter {state}.')
     fight = rows[3783:]
     for field in ('x', 'y', 'vx', 'vy', 'camera_x', 'camera_y', 'rng', 'health'):
         bad = [i for i, row in enumerate(fight) if row['original_'+field] != row['xsharp_'+field]]
@@ -296,6 +302,11 @@ def verify(reference, engine):
     for i in range(1975, 2006):
         require(fight[i]['xsharp_state'] == 'TAKING_DAMAGE', f'Recoil state at {i}')
     require(fight[2006]['xsharp_state'] == 'STAND', 'Delayed recoil exit')
+    for i in range(2172, 2677):
+        row = fight[i]
+        require(row['xsharp_state'] == 'STAND' and row['shooting'] == 'False' and
+                int(row['physical_vx']) == int(row['physical_vy']) == 0,
+                f'Player still firing or moving during boss defeat at {i}')
     for i in range(2233, FIGHT_EXIT + 1):
         for field in ('camera_x', 'camera_y', 'health', 'x', 'y', 'vx', 'vy', 'rng'):
             require(fight[i]['original_'+field] == fight[i]['xsharp_'+field], f'Exit {field} at {i}')

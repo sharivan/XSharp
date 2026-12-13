@@ -2,6 +2,8 @@
 
 ## Recording and playback in the engine
 
+To keep a named recording, open the console and run `record "demos/Penguin - doors.bk2"`. Close the console, play, then run `stop` before exiting. Replay it with `playdemo "demos/Penguin - doors.bk2"`. Use a different filename for each take. These commands leave the shortcut path unchanged.
+
 Press **F9** to capture the current simulation state and begin recording. Press F9 again to finish an atomic save to `demos/latest.bk2`, relative to the working directory. `BaseEngine.DemoPath` changes that shortcut's path. A failed save leaves the recording active and preserves the previous file so it can be retried. Finish recording before closing the application.
 
 Recording and playback are integrated into `master`. Rebuild `XSharpDemo` before using F9/F10; older executables do not contain these shortcuts. To report a gameplay problem, start recording before the trigger, reproduce it, press F9 to save, then preserve the resulting BK2 before recording another session. The default path is reused. Keep the matching executable/core build for full snapshot playback; changing the build requires an aligned input-only replay instead.

@@ -46,7 +46,9 @@ public sealed partial class LadderGapPhysicsTests
         scene.Spawn();
         scene.NotifySpawn();
         scene.PostSpawn();
+        typeof(Player).GetProperty(nameof(Player.Shooting))!.SetValue(player, true);
         scene.CaptureAt(player.Origin.X);
+        Assert.False(player.Shooting);
         player.Tick(Keys.NONE);
         Assert.True(player.Standing);
 

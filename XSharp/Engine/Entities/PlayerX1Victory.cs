@@ -10,6 +10,24 @@ public partial class Player
     private int victoryTimer;
     internal bool X1VictoryActive => victoryPhase != X1VictoryPhase.None;
 
+    private Vector? defeatControllerSpeed;
+
+    /// <summary>Speed registers held by the action controller while physical movement is suspended.</summary>
+    public Vector ControllerVelocity => defeatControllerSpeed ?? Velocity;
+
+    internal void BeginBossDefeatHold(bool nativeExit)
+    {
+        CancelBusterCharge();
+        EndFiringPose();
+        ResetExternalVelocity();
+        bool supported = HasFloorContact;
+        // The native wait retains the landing impulse for the exit controller.
+        // Never feed that impulse back into regular motion during the freeze.
+        defeatControllerSpeed = nativeExit && supported ? Velocity : null;
+        StopMoving();
+        if (supported) SetStandState();
+    }
+
     internal void BeginX1Victory()
     {
         InputLocked = Invincible = true;
@@ -34,7 +52,8 @@ public partial class Player
             case X1VictoryPhase.Initialize:
                 bool right = Origin.X.Floor() < center;
                 Direction = right ? Direction.RIGHT : Direction.LEFT;
-                Velocity = (right ? Physics.WalkingSpeed : -Physics.WalkingSpeed, Velocity.Y);
+                Velocity = (right ? Physics.WalkingSpeed : -Physics.WalkingSpeed, ControllerVelocity.Y);
+                defeatControllerSpeed = null;
                 SetState(PlayerState.WALK, 0);
                 victoryPhase = X1VictoryPhase.Walk;
                 break;
