@@ -264,6 +264,8 @@ internal static class Program
             if (args.Contains("--crystal-hunter"))
                 return CrystalHunterSmoke.Run(engine, keys => ((ScriptedLevelEngine)engine).Input = keys,
                     capturePath, callback => ((ScriptedLevelEngine)engine).BeforePresent = callback);
+            if (args.Contains("--penguin-drops"))
+                return PenguinDropSmoke.Run(engine);
             if (args.Contains("--frost-shield"))
                 return FrostShieldSmoke.Run(engine, keys => ((ScriptedLevelEngine)engine).Input = keys);
             if (args.Contains("--tornado-fang"))

@@ -71,6 +71,10 @@ try {
             [Environment]::SetEnvironmentVariable('XSHARP_TEST_LEVEL_SMOKE', (Join-Path $repo 'tests/XSharp.LevelSmoke/bin/Debug/net9.0-windows7.0/XSharp.LevelSmoke.dll'), 'Process')
         }
         [Environment]::SetEnvironmentVariable('XSHARP_TEST_GRAPHICS_HOST', $graphicsHost, 'Process')
+        Invoke-RegressionPhase 'penguin-recovery-drops' 'dotnet' @(
+            $env:XSHARP_TEST_LEVEL_SMOKE, '--penguin', '0', '--demo-strict-x1', '--penguin-drops',
+            "--content-root=$graphicsHost", "--asset-package=$(Join-Path $graphicsHost 'XSharp.Assets.X1.dll')"
+        )
     }
     else {
         $results.Add([pscustomobject]@{ name = 'native-graphics-fixture'; skipped = $true; reason = 'Built Sandbox data assemblies/native audio are unavailable; renderer unit tests still run.' })

@@ -80,6 +80,22 @@ the following update. $81:DF11 and $82:E3A5 initialize upward speed $02F5 and gr
 $37. In the capture the item in $1658 rises from 1137 at 422, reaches
 1118.16015625 at 436, enters collection at 451 and disappears at 452.
 
+## Recovery drop alignment
+
+The X1 USA health and ammo initializers at $81:DEB3 and $82:E347
+select centered records at $86:D89B (small, radius 4) or $86:D8A5
+(large, radius 6). These offsets belong to the item center. The shared
+X Weapons frames use a bottom anchor. Under X1 recovery motion only,
+the animation origin moves down by the radius, leaving the original
+world origin, fractional position and settling clock unchanged.
+
+Run LevelSmoke with `--penguin 0 --demo-strict-x1 --penguin-drops`.
+The test moves the camera to the cave and uses the Batton Bone row 1
+drop factory with four RNG seeds. It checks contact bounds and sprite
+alignment during 80 updates. On the flat floor at X=1926 the large
+health sprite used to end at Y=1433. Both sizes now end at Y=1439.
+The smoke isolates the drop after allocation, without replaying the kill.
+
 ## Bomb Been and reused slots
 
 The original enemy record at $0EE8 ends Ray Bit at frame 420 with position

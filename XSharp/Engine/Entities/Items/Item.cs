@@ -18,10 +18,15 @@ public abstract class Item : Sprite
     {
         if (collectionCarrier?.Target == carrier) collectionCarrier = null;
     }
+    // X1 $86:D89B/$86:D8A5 measure both terrain and pickup from the
+    // center. The shared recovery sheets instead use a bottom anchor.
+    private byte RecoveryRadius => (byte)(this is SmallAmmoRecover or SmallHealthRecover ? 4 : 6);
+    private Box RecoveryBounds => new(Vector.NULL_VECTOR, (-RecoveryRadius, -RecoveryRadius), (RecoveryRadius, RecoveryRadius));
+
     protected override Box GetHitbox() => collectionCarrier?.Target is { Alive: true, MarkedToRemove: false } ?
         // X2 $01:D3ED switches attached drops to06:E282: half-width16,
         // half-height6. Keep the larger collection area while returning.
-        new(Vector.NULL_VECTOR, (-16, -6), (16, 6)) : base.GetHitbox();
+        new(Vector.NULL_VECTOR, (-16, -6), (16, 6)) : UseX1RecoveryMotion ? RecoveryBounds : base.GetHitbox();
     protected override void DoPhysics()
     {
         if (collectionCarrier?.Target is { Alive: true, MarkedToRemove: false }) return;
@@ -72,7 +77,7 @@ public abstract class Item : Sprite
             return;
         }
 
-        byte radius = (byte)(this is SmallAmmoRecover or SmallHealthRecover ? 4 : 6);
+        byte radius = RecoveryRadius;
         Vector previous = Origin;
         // $81:DF70 consumes the previous contact flag. The first supported
         // update still integrates once with the wider grounded floor probe.
@@ -117,7 +122,7 @@ public abstract class Item : Sprite
             DurationFrameCounter = 0;
 
         if (Engine.Player is { Alive: true, MarkedToRemove: false } player &&
-            XSharp.Gameplay.X2.X2BusterControl.Intersects(new Box(Origin, (-radius, -radius), (radius, radius)), PickupBounds(player)))
+            XSharp.Gameplay.X2.X2BusterControl.Intersects(Hitbox, PickupBounds(player)))
             OnStartTouch(player);
     }
     private string sessionItemId;
@@ -157,6 +162,9 @@ public abstract class Item : Sprite
     protected override void OnSpawn()
     {
         base.OnSpawn();
+        if (UseX1RecoveryMotion)
+            foreach (var animation in Animations)
+                animation.Offset = (0, RecoveryRadius);
         Collected = false;
         collectionCarrier = null;
 
