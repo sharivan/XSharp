@@ -26,6 +26,7 @@ WINDOWS = {
 
 
 def extract(root, output):
+    shields = []
     drills = []
     trails = []
     shards = []
@@ -85,6 +86,23 @@ def extract(root, output):
                                    actor[55], actor[58], actor[59],
                                    struct.unpack_from("<H", scene, base+0x1FC9)[0] & 0x3FFF])
         if name == "Frost Shield":
+            for start, end in ((2760, 3275), (3508, 3643), (3819, 4192), (4573, 5056), (5294, 5462)):
+                for frame in range(start, end + 1):
+                    base = frame * 8192
+                    actor = scene[base+0x10D8:base+0x1118]
+                    player = scene[base+0x9D8:base+0xA18]
+                    shards_alive = sum(bool(scene[j]) and scene[j+10] == 0x37
+                                       for j in range(base+0x1818, base+0x1D18, 32))
+                    if actor[10] != 0x16 or not actor[0] or shards_alive != scene[base+0xA82]:
+                        raise ValueError(f"Unexpected shield or fragment population at {frame}")
+                    clock = base + 0x9CC
+                    # Player +2A = F8 during the two hit stops, even on the
+                    # first tick before state 18. The actor clock stops too.
+                    tick = scene[clock] != scene[clock-8192] and player[42] != 0xF8
+                    shields.append([start, frame, int(tick), player[23] & 127,
+                                    int(bool(player[17] & 64)), actor[1], actor[2], actor[23] & 127,
+                                    actor[19], int(bool(actor[14] & 128)), shards_alive,
+                                    struct.unpack_from("<H", actor, 58)[0]])
             # The detached ice at $1118 runs over a flat floor. $18D8
             # retains the previous slot fractions while tracking its parent.
             for frame in range(4976, 5032):
@@ -153,6 +171,10 @@ def extract(root, output):
         writer = csv.writer(stream, lineterminator=chr(10))
         writer.writerow("frame clock terrain x y vx vy active visible image remaining effectX effectY".split())
         writer.writerows(trails)
+    with (output / "charged-shield.csv").open("w", newline="") as stream:
+        writer = csv.writer(stream, lineterminator=chr(10))
+        writer.writerow("start frame tick playerImage right routine phase image remaining visible shards timer".split())
+        writer.writerows(shields)
     with (output / "charged-drill.csv").open("w", newline="") as stream:
         writer = csv.writer(stream, lineterminator=chr(10))
         writer.writerow("start frame shot playerImage right routine image age uploads wallTicks energy".split())

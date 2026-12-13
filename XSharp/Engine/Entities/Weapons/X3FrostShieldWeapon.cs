@@ -2,6 +2,7 @@ using System;
 using System.Linq;
 using XSharp.Engine.Collision;
 using XSharp.Engine.Content;
+using XSharp.Engine.Entities.Effects;
 using XSharp.Engine.Entities.Enemies;
 using XSharp.Engine.Graphics;
 using XSharp.Engine.Players;
@@ -18,6 +19,7 @@ public sealed class X3FrostShieldWeapon : Weapon, INativeWeaponAttack, IPlayerFi
     [Precache] internal new static void Precache() => Engine.PrecacheFrostShieldArt();
 
     private X3FrostShieldControl normal = new();
+    private bool previousAirDash;
     private X3ChargedFrostShieldControl charge = new();
     private long initializedFrame;
     public Player PlayerOwner { get => (Player)Shooter; set => Shooter = value; }
@@ -54,8 +56,12 @@ public sealed class X3FrostShieldWeapon : Weapon, INativeWeaponAttack, IPlayerFi
         ReflectionSoundGame = OriginalGame.X3;
         if (Charged)
         {
+            previousAirDash = false;
             charge = new();
             charge.Begin(Origin, Direction == Direction.RIGHT, Detached);
+            // $01:BB0F advances the held animation during allocation, unlike the child.
+            if (!Detached)
+                charge.Step(ShieldInput(PlayerOwner), Resolve);
         }
         else normal.Begin(Origin, Direction == Direction.RIGHT, Material(), PlayerOwner.FrostGraphicsResident);
         PlayerOwner.FrostGraphicsResident = !Charged;
@@ -81,6 +87,26 @@ public sealed class X3FrostShieldWeapon : Weapon, INativeWeaponAttack, IPlayerFi
             (collider.Landed ? 4 : 0) | (collider.BlockedUp ? 8 : 0)));
     }
 
+    private X3ChargedFrostShieldControl.Input ShieldInput(Player player)
+    {
+        var camera = Engine.Camera;
+        int x = camera.Left.Floor();
+        int? water = X3ChargedFrostShieldControl.WaterSurface(Engine.CurrentStage, x, Engine.CurrentGame == OriginalGame.X3);
+        // $01:BD2A waits on $0A82. Shared across the parent and detached ice.
+        bool hold = charge.Routine == 10 && charge.Phase == 0 && HasIceFragments();
+        return new(player.Origin, player.FrostShieldGunPose(ref previousAirDash), player.X3ArmFacing == Direction.RIGHT,
+            unchecked((int)Engine.FrameCounter), x, camera.Top.Floor(), water, hold,
+            camera.Width.Floor(), camera.Height.Floor());
+    }
+
+    private bool HasIceFragments()
+    {
+        foreach (var entity in Engine.Entities)
+            if (entity is X3FrostFragment shard && !shard.MarkedToRemove && (shard.Alive || shard.Spawning))
+                return true;
+        return false;
+    }
+
     protected override void OnThink()
     {
         base.OnThink();
@@ -91,10 +117,7 @@ public sealed class X3FrostShieldWeapon : Weapon, INativeWeaponAttack, IPlayerFi
         int w = camera.Width.Floor(), h = camera.Height.Floor();
         if (Charged)
         {
-            var facing = player.WallSliding ? player.Direction.Oposite() : player.Direction;
-            int? water = X3ChargedFrostShieldControl.WaterSurface(Engine.CurrentStage, x, Engine.CurrentGame == OriginalGame.X3);
-            var input = new X3ChargedFrostShieldControl.Input(player.Origin, X3WeaponAnimation.GunPose(player.State),
-                facing == Direction.RIGHT, unchecked((int)Engine.FrameCounter), x, y, water, Width: w, Height: h);
+            var input = ShieldInput(player);
             if (charge.Phase == 4 && charge.Visible)
                 Intercept(input);
             else charge.Step(input, Resolve);

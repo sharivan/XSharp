@@ -11,6 +11,40 @@ namespace XSharp.Tests;
 public class X3MovieProjectileTests
 {
     [Theory]
+    [InlineData(2760, 3275)]
+    [InlineData(3508, 3643)]
+    [InlineData(3819, 4192)]
+    [InlineData(4573, 5056)]
+    [InlineData(5294, 5462)]
+    public void ChargedShieldMatchesFormationExpiryAndSlotRelease(int start, int end)
+    {
+        var path = Path.Combine(AppContext.BaseDirectory, "Fixtures", "X3", "charged-shield.csv");
+        var rows = File.ReadLines(path).Skip(1).Select(line => line.Split(',').Select(int.Parse).ToArray())
+            .Where(row => row[0] == start).ToArray();
+        Assert.Equal(end - start + 1, rows.Length);
+        var shield = new X3ChargedFrostShieldControl();
+        shield.Begin((100, 100), rows[0][4] != 0);
+        int shards = 0;
+        foreach (var row in rows)
+        {
+            var input = new X3ChargedFrostShieldControl.Input((100, 100), (byte)row[3], row[4] != 0,
+                row[1], 0, 0, HoldRemoval: shards > 0);
+            if (row[2] != 0)
+            {
+                shield.Step(input, (p, _) => new(p, 0));
+                if (row[5] == 6) shield.Contact();
+            }
+            Assert.Equal((row[1], row[5], row[6], row[7], row[8], row[9] != 0, row[11]),
+                (row[1], (int)shield.Routine, (int)shield.Phase, (int)shield.Image,
+                    (int)shield.Remaining, shield.Visible, shield.Timer));
+            Assert.True(shield.Alive);
+            shards = row[10];
+        }
+        shield.Step(new((100, 100), 0, true, end + 1, 0, 0), (p, _) => new(p, 0));
+        Assert.False(shield.Alive);
+    }
+
+    [Theory]
     [InlineData(784, 1202, 6144)]
     [InlineData(1820, 1884, 512)]
     public void HeldDrillMatchesDeploymentThroughRemoval(int first, int last, int energy)

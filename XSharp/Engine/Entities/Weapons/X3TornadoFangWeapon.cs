@@ -65,8 +65,8 @@ public sealed class X3TornadoFangWeapon : Weapon, INativeWeaponAttack, IPlayerFi
     protected override void OnPostSpawn() { base.OnPostSpawn();Sync(); }
     private void Attachment(out Vector gun,out byte image)
     {
-        byte pose = PlayerOwner.TornadoFangGunPose;
-        Direction = PlayerOwner.TornadoFangFacing;
+        byte pose = PlayerOwner.X3ArmGunPose;
+        Direction = PlayerOwner.X3ArmFacing;
         bool right=Direction==Direction.RIGHT;
         X3ChargedTornadoFangControl.TryAttachment(PlayerOwner.Origin,pose,right,out gun,out image);
     }

@@ -54,8 +54,22 @@ internal static class FrostShieldSmoke
             for (int i = 0; i < 160; i++) Tick();
             Require(floating.Alive && floating.Visible && floating.Origin.Y >= 960 && floating.Origin.Y < 985,
                 $"Ice did not reach waterline: {floating.Origin} alive={floating.Alive}, player={player.Origin}.");
-            for (int i = 0; i < 245; i++) Tick();
-            Require(Shots().Length == 0, "Floating shield failed to expire.");
+            for (int i = 0; i < 245 && floating.Visible; i++) Tick();
+            Require(!floating.Visible && floating.Damage == 0, "Floating shield failed to expire.");
+            bool HasShards() => engine.Entities.OfType<XSharp.Engine.Entities.Effects.X3FrostFragment>()
+                .Any(e => !e.MarkedToRemove && (e.Alive || e.Spawning));
+            Require(HasShards(), "Floating shield broke without ice fragments.");
+            for (int i = 0; i < 180 && HasShards(); i++)
+            {
+                Require(Shots().Single() == floating && !floating.Visible && floating.Damage == 0,
+                    "Shield must wait invisibly for the last ice fragment.");
+                Tick();
+            }
+            Require(!HasShards(), "Floating shield fragments never retired.");
+            Tick();
+            Require(Shots().Single() == floating, "Missing final shield removal phase.");
+            Tick();
+            Require(Shots().Length == 0, "Floating shield slot not released after fragment cleanup.");
             Require(bubbles, "Missing underwater bubbles during ordinary travel.");
             Console.WriteLine("PASS X3 stage 04 submerged shot, bubbles, charged rise, bob and expiry.");
             return 0;
@@ -105,6 +119,8 @@ internal static class FrostShieldSmoke
             .Where(e => e.Alive && e.SpriteSheetName == "X3 Frost Shield").ToArray();
         Require(shards.Length == 4, $"Expected four charged ice fragments, got {shards.Length}.");
         Tick();
+        Require(shield.Alive && !shield.Visible && shield.Damage == 0 && !shield.HoldsFiringPose(engine.Player),
+            "Broken shield must stay inactive while its fragments are alive.");
         Require(shards.Count(e => e.Visible) == 2, "Ice fragments should alternate by effect slot.");
         var child = Shots().Single(w => w.Detached);
         bool accelerated = false, trail = false;

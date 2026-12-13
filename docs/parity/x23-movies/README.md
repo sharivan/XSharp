@@ -72,3 +72,27 @@ absolute player or gun position.
 * The second press on 1679 deploys on 1820 with 512 units. Frame 1883
   consumes the remaining energy. Frame 1884 retires the actor with Shot
   still held. Neither interval enters the separate $01:BF1B arc.
+
+## Charged Frost Shield
+
+charged-shield.csv covers five dry uses of actor $16 at $10D8 in Frost
+Shield.bk2 (1,679 samples). The extraction checks that $0A82 agrees with
+the count of live $37 effects in all forty slots on every sample. Each
+actor update sees the preceding sample's fragment count because the effects
+run later. The test supplies player image, facing, contact response and
+update eligibility. It compares the controller routine, phase, animation
+image and remaining time, visibility, timer and slot lifetime.
+
+| Release | Shatter | Removal phase 1 | Cause |
+| --- | --- | --- | --- |
+| 2760 | 3166 | 3275 | Timer, child allocated |
+| 3508 | 3561 | 3643 | Recoil image 51 |
+| 3819 | 4117 | 4192 | Fall image 27 after steering |
+| 4573 | 4976 | 5056 | Timer, child allocated |
+| 5294 | 5385 | 5462 | Fall image 27 after full recovery |
+
+The actor skips repeated $09CC ticks. In this capture player +2A equals
+F8 on 3962–3970 and 4035–4043. The timer holds even though $09CC advances.
+These two intervals are supplied to the fixture, not derived by XSharp's
+damage scheduler. No global rule for F8 is implied. The player tests drive
+the horizontal dash and recovery controllers independently of the trace.

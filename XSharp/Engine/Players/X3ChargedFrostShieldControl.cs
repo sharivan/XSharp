@@ -106,6 +106,7 @@ public sealed class X3ChargedFrostShieldControl
 
     private void Remove(bool breakIce)
     {
+        Visible = false;
         if (breakIce) FragmentImage = Data(wet ? 25 : 24);
         Phase = 0;
         Routine = 10;
@@ -191,6 +192,7 @@ public sealed class X3ChargedFrostShieldControl
             case 4:
                 if (--Timer == 0)
                 {
+                    Timer = 180; // $01:BC0F writes B4 before allocating the child.
                     ChildRequested = true;
                     Remove(true);
                     return;

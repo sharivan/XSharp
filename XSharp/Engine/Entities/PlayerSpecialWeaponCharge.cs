@@ -6,10 +6,27 @@ public partial class Player
 {
     internal XSharp.Math.Fixed.Geometry.Vector SpecialWeaponGunOrigin=>FiringGunOrigin;
     // X3 $01:BF62 indexes the actual wall transition image before the sustained slide.
-    internal byte TornadoFangGunPose => WallSliding
+    internal byte X3ArmGunPose => WallSliding
         ? wallSlideFrameCounter switch { <= 5 => (byte)44, <= 11 => (byte)40, _ => (byte)41 }
         : Players.X3WeaponAnimation.GunPose(State);
-    internal Direction TornadoFangFacing => WallSliding && wallSlideFrameCounter > 5 ? Direction.Oposite() : Direction;
+    internal Direction X3ArmFacing => WallSliding && wallSlideFrameCounter > 5 ? Direction.Oposite() : Direction;
+
+    internal byte FrostShieldGunPose(ref bool previousAirDash)
+    {
+        // X3 uses the recovery pose even on the tick which returns to $08.
+        // Only the next airborne tick loses the arm ($08/02, image 27).
+        bool horizontal = armorAirDashMotionPrepared && !armorAirDashEntryUpward;
+        // Steering can leave X at zero vertical speed in GOING_UP for one tick.
+        bool lostArm = previousAirDash && !horizontal && (Falling || GoingUp && Velocity.Y >= 0);
+        previousAirDash = horizontal;
+        if (TakingDamage) return 51;
+        if (lostArm) return 27;
+        if (!horizontal) return X3ArmGunPose;
+        var dash = ArmorAirDashState;
+        if (dash.Phase == Players.ArmorAirDashPhase.Inactive || RecoveringAirDash && dash.Initialized)
+            return 57;
+        return dash.Timer switch { 15 => 57, 14 or 13 => 58, _ => 59 };
+    }
 
     private void UpdateChargedSpecialWeaponInput()
     {

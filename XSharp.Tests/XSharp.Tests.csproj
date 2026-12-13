@@ -15,7 +15,7 @@
     <None Include="../docs/parity/x23-movies/projectiles.csv" Link="Fixtures/X3/projectiles.csv" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../docs/parity/x23-movies/frost-fragments.csv" Link="Fixtures/X3/frost-fragments.csv" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../docs/parity/x23-movies/frost-trail.csv" Link="Fixtures/X3/frost-trail.csv" CopyToOutputDirectory="PreserveNewest" />
-    <None Include="../docs/parity/x23-movies/charged-drill.csv" Link="Fixtures/X3/charged-drill.csv" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../docs/parity/x23-movies/charged-shield.csv" Link="Fixtures/X3/charged-shield.csv" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../docs/parity/x23-movies/charged-drill.csv" Link="Fixtures/X3/charged-drill.csv" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../docs/parity/x23-movies/neons.csv" Link="Fixtures/Armor/neons.csv" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../docs/parity/iceless/ladder-fixture.json" Link="Fixtures/X1/iceless-ladder.json" CopyToOutputDirectory="PreserveNewest" />

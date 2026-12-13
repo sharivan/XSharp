@@ -122,9 +122,10 @@ child expiry and debits with muted audio.
 The fallback sheet uses procedural ice facets when the package lacks
 `Weapons/X3/FrostShieldX3.json`. Projectile interception approximates the
 eight slots using enemies with INativeProjectileContact and their shot
-flags. Exact response groups, cosmetic effects, underwater behavior in
-a real level, audio playback and frame-by-frame movie parity still need
-verification.
+flags. The muted X3 stage 04 smoke covers submerged travel, bubbles,
+charged rise, bobbing and slot retirement after all fragments disappear.
+Exact response groups, cosmetic effects, original underwater timing, audio
+playback and full movie parity still need verification.
 
 ## [Movie regression checks](../x23-movies/README.md)
 
@@ -174,3 +175,22 @@ then checks the trajectory, stored speeds, effect position, visibility,
 image and countdown. It does not validate the Catfish collision map.
 The muted LevelSmoke separately requires the real collider to accelerate
 a leftward child and an attached visible trail on the Penguin map.
+
+## Charged attachment and retirement
+
+See [charged-shield.csv evidence](../x23-movies/README.md#charged-frost-shield).
+The first animation tick occurs on allocation. The 360-tick dry timer
+starts counting down after phase 04 begins. Expiry writes B4 to +3A,
+clears the pose request and creates the detached child. On break, the
+parent immediately stops drawing and dealing damage. $01:BD2A waits for
+$0A82 to clear before advancing the removal phase. $02:D9A8 increments
+this shared count on successful allocation of effect $37. The retirement
+path at $02:FDD2 decrements it. XSharp checks live ice fragments, including
+those from the child, so exhausted effect slots cannot leave stale counts.
+Other weapon families sharing this native counter are outside this check.
+
+The two horizontal dash exits use image 57 on the last recovery tick
+and image 27 on the following fall tick. The latter has no gun socket.
+The XSharp player tests cover both a directional exit and all eight
+recovery ticks without steering. Absolute OAM positions across all poses
+and reproduction of the original damage freeze remain separate checks.

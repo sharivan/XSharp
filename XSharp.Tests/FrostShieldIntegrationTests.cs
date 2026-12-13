@@ -40,6 +40,35 @@ public sealed partial class LadderGapPhysicsTests
     }
     private X3FrostShieldWeapon[] FrostShots()=>engine.Entities.OfType<X3FrostShieldWeapon>().Where(w=>!w.MarkedToRemove&&(w.Alive||w.Spawning)).ToArray();
     [Theory]
+    [InlineData(false, 8)]
+    [InlineData(true, 1)]
+    public void FrostShieldLosesItsGunOnFirstFallUpdateAfterAirDash(bool steering, int recovery)
+    {
+        var player = PrepareFrostShield();
+        player.Origin = (100, 100);
+        player.Fall();
+        player.RestoreArmorAirDash(new(ArmorAirDashPhase.Dash, true, true, 16, 0,
+            Vector.NULL_VECTOR, Vector.NULL_VECTOR, OriginalGame.X3));
+        bool previous = false;
+        // $54 counts through zero, then underflows into $56 on tick 17.
+        for (int i = 0; i < 17; i++)
+        {
+            player.Tick(Keys.DASH);
+            Assert.Equal(i == 0 ? 57 : i < 3 ? 58 : 59, player.FrostShieldGunPose(ref previous));
+        }
+        for (int i = 0; i < recovery; i++)
+        {
+            player.Tick(steering ? Keys.RIGHT : Keys.NONE);
+            Assert.Equal(57, player.FrostShieldGunPose(ref previous));
+        }
+        Assert.False(player.RecoveringAirDash);
+        player.Tick(Keys.NONE);
+        var pose = player.FrostShieldGunPose(ref previous);
+        Assert.Equal(27, pose);
+        Assert.False(X3BusterControl.TryGunOrigin(player.Origin, pose, true, out _));
+    }
+
+    [Theory]
     [InlineData(false, 0x0D, 6912)]
     [InlineData(true, 0x16, 6400)]
     public void FrostShieldLimitsOrdinaryPairsAndExclusiveChargedShotsWithoutExtraDebit(bool charged, int actor, int remaining)
