@@ -68,6 +68,22 @@ public abstract partial class BaseEngine
         }
     }
 
+    internal void EmitX3WeaponImpact(Vector contact, int layer)
+    {
+        var pool = UseOriginalObjectSlots ? SnesObjectPoolController.GetOrCreate(this, 0x1818, 32, 40).Pool : null;
+        if (Entities.Count >= Consts.MAX_ENTITIES || pool is { HasFree: false }) return;
+        X3WeaponImpact impact = Entities.Create<X3WeaponImpact>();
+        if (pool != null)
+        {
+            if (!pool.TryAllocate(impact.Index, out var slot))
+                throw new System.InvalidOperationException("Weapon impact allocation changed.");
+            impact.NativeSlot = slot;
+        }
+        impact.Origin = contact.RoundToFloor();
+        impact.Layer = layer;
+        impact.Spawn();
+    }
+
     internal void EmitFrostTrail(X3FrostShieldWeapon emitter)
     {
         var pool = UseOriginalObjectSlots ? SnesObjectPoolController.GetOrCreate(this, 0x1818, 32, 40).Pool : null;
@@ -135,6 +151,7 @@ public abstract partial class BaseEngine
 
     internal void PrecacheFrostShieldArt()
     {
+        PrecacheEntityAssets<X3WeaponImpact>();
         PrecacheEntityAssets<X3FrostBubble>();
         PrecacheEntityAssets<X3FrostFragment>();
         PrecacheEntityAssets<X3FrostTrail>();

@@ -137,6 +137,8 @@ public sealed class X3FrostShieldWeapon : Weapon, INativeWeaponAttack, IPlayerFi
             normal.Step(new(x, y, Material(), pad, unchecked((int)Engine.FrameCounter), w, h), Resolve);
             if (normal.BubbleRequested) Engine.EmitFrostBubble(emission, Direction, Layer);
         }
+        if (Charged ? charge.ReflectionRequested : normal.ReflectionRequested)
+            Engine.EmitX3WeaponImpact(Charged ? charge.ReflectionOrigin : normal.ReflectionOrigin, Layer);
         if (Charged && charge.FragmentImage is byte selector)
             Engine.EmitFrostFragments(charge.Origin, Direction, Layer, selector);
         else if (!Charged && normal.DebrisRequested)

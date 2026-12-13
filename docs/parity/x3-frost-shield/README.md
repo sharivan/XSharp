@@ -212,3 +212,23 @@ and compare removal against the next slot snapshot on 2969-2973 and
 25 pixels of separation (17 + 8). The clear events agree with the ROM
 scan. These tests supply incoming shots and do not verify enemy AI,
 slot allocation or the accuracy of individual enemy contact metadata.
+
+## Reflection impact
+
+Both $01:A869 and $01:BD19 call $04:D757. Its $02:D859 allocation can
+fail without blocking retirement. On success it writes effect $09/01,
+copies the saved integer coordinates from +33/+35 and clears VX. The
+effect table at $80:F527 maps $09 via $80:F5DC to $01:F4DE. This is
+the stationary branch, distinct from subtypes with the high bit set.
+
+Sprite $17 at $3F:8045 resolves to $3F:A97E. Selector 1 at $3F:A9A5
+contains 05 00 00, 02 00 01, 02 80 02. The initial call to $04:B94A
+decrements the first delay immediately. The marker retires the effect
+at one tick remaining, giving visible durations of 4, 2 and 1 updates.
+XSharp uses the shared LemonShotExplode sequence with those durations.
+This reuses existing art. Pixel and palette equivalence are unverified.
+
+ReflectedFrostShieldEmitsOneImpactAtSavedContact displaces each weapon
+after latching the contact and checks that a single effect uses the
+saved location. The dry LevelSmoke case exercises the public Reflect
+path. It injects reflection rather than testing enemy eligibility.

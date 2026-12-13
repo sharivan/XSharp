@@ -2,6 +2,7 @@ using System.Reflection;
 using XSharp.Engine;
 using XSharp.Engine.Content;
 using XSharp.Engine.Entities;
+using XSharp.Engine.Entities.Effects;
 using XSharp.Engine.Entities.Enemies;
 using XSharp.Engine.Entities.Weapons;
 using XSharp.Engine.Games;
@@ -43,6 +44,44 @@ public sealed partial class LadderGapPhysicsTests
         for (int i = 0; i < 43; i++) Advance();
         Assert.True(shield.Damage > 0);
         return (shield, Advance);
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void ReflectedFrostShieldEmitsOneImpactAtSavedContact(bool charged)
+    {
+        var player = PrepareFrostShield();
+        var sheet = new Sheet();
+        sheet.AddFrameSquence("LemonShotExplode").AddFrame(new Box(0, 0, 12, 12), Box.EMPTY_BOX, 1, false);
+        var sheets = (List<SpriteSheet>)typeof(BaseEngine).GetField("spriteSheets", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(engine)!;
+        var names = (Dictionary<string, int>)typeof(BaseEngine).GetField("spriteSheetsByName", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(engine)!;
+        names["X Weapons"] = sheets.Count;
+        sheets.Add(sheet);
+        Assert.True(engine.TryFireSelectedWeapon(player, charged));
+        var shot = Assert.Single(FrostShots());
+        shot.CreateResources();
+        shot.NotifySpawn();
+        shot.PostSpawn();
+        const BindingFlags flags = BindingFlags.Instance | BindingFlags.NonPublic;
+        typeof(X3FrostShieldWeapon).GetField("initializedFrame", flags)!.SetValue(shot, -1L);
+        var think = typeof(X3FrostShieldWeapon).GetMethod("OnThink", flags)!;
+        void Advance() => think.Invoke(shot, null);
+        for (int i = 0; i < (charged ? 43 : 4); i++) Advance();
+        Assert.True(shot.Damage > 0);
+        shot.Origin = (115.75, 91.5);
+        // Drive the receiver latch directly. This host has no audio output.
+        var controller = typeof(X3FrostShieldWeapon).GetField(charged ? "charge" : "normal", flags)!.GetValue(shot);
+        if (controller is X3ChargedFrostShieldControl held) held.Reflect(shot.Origin);
+        else ((X3FrostShieldControl)controller!).Reflect(shot.Origin);
+        shot.Origin = (140, 120);
+        Assert.Empty(engine.Entities.OfType<SpriteEffect>());
+        Advance();
+        var impact = Assert.Single(engine.Entities.OfType<SpriteEffect>());
+        Assert.Equal(new Vector(115, 91), impact.Origin);
+        Assert.Equal(shot.Layer, impact.Layer);
+        Advance();
+        Assert.Same(impact, Assert.Single(engine.Entities.OfType<SpriteEffect>()));
     }
 
     private ShieldProjectileProbe Incoming(Vector origin, int slot, int damage, int w = 2, int h = 2)

@@ -1,4 +1,5 @@
 using XSharp.Engine;
+using XSharp.Engine.Entities.Effects;
 using XSharp.Engine.Entities.Enemies;
 using XSharp.Engine.Entities.Weapons;
 using Keys = XSharp.Engine.Keys;
@@ -137,7 +138,29 @@ internal static class FrostShieldSmoke
         Require(trail, "Missing attached ice trail during ground travel.");
         Require(shards.All(e => !e.Alive), "Offscreen ice fragments failed to retire.");
         Require(Shots().Length == 0 && engine.GetWeaponEnergy(id) == before - 768, "Child lifecycle or debit.");
-        Console.WriteLine("PASS Frost Shield ordinary, charged, facing, expiry, child and energy.");
+        Tick(Keys.SHOT);
+        var reflected = Shots().Single();
+        for (int i = 0; i < 5; i++) Tick();
+        Require(reflected.Damage > 0, "Reflection gate never opened.");
+        var contact = reflected.Origin.RoundToFloor();
+        reflected.Reflect();
+        X3WeaponImpact[] Impacts() => engine.Entities.OfType<X3WeaponImpact>()
+            .Where(e => e.Alive && !e.MarkedToRemove).ToArray();
+        for (int tick = 0; tick < 7; tick++)
+        {
+            Tick();
+            var hit = Impacts().Single();
+            var sequence = hit.SpriteSheet.GetFrameSequence("LemonShotExplode");
+            // RunSingleFrame returns after Sprite.OnPostRender advances the timeline.
+            int image = sequence[tick].Index - sequence[0].Index;
+            int expectedImage = tick < 4 ? 0 : tick < 6 ? 1 : 2;
+            Require(hit.Visible && hit.Origin.RoundToFloor() == contact && image == expectedImage &&
+                hit.CurrentAnimation.CurrentFrame == System.Math.Min(tick + 1, 6),
+                $"Impact tick {tick}, image {image}, frame {hit.CurrentAnimation.CurrentFrame} at {hit.Origin}.");
+        }
+        Tick();
+        Require(Impacts().Length == 0, "Reflection effect did not retire.");
+        Console.WriteLine("PASS Frost Shield ordinary, charged, facing, expiry, child, energy and reflection.");
         return 0;
     }
 }
