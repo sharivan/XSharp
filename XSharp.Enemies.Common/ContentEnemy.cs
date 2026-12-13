@@ -284,7 +284,7 @@ public abstract class ContentEnemy : Enemy
 }
 
 /// <summary>Finite-lifetime hostile shot using the firing actor's extracted projectile frames.</summary>
-public sealed class EnemyShot : Enemy
+public sealed class EnemyShot : Enemy, IEnemyProjectile
 {
     public OriginalGame ProjectileSoundGame
     {

@@ -1,5 +1,4 @@
 using System;
-using System.Linq;
 using XSharp.Engine.Collision;
 using XSharp.Engine.Content;
 using XSharp.Engine.Entities.Effects;
@@ -151,14 +150,39 @@ public sealed class X3FrostShieldWeapon : Weapon, INativeWeaponAttack, IPlayerFi
 
     private void Intercept(X3ChargedFrostShieldControl.Input input)
     {
-        var shots = Engine.Entities.OfType<Enemy>().Where(e => e is INativeProjectileContact &&
-            e.Alive && !e.MarkedToRemove).Take(8).ToArray();
-        Span<X3ChargedFrostShieldControl.ProjectileSlot> slots = stackalloc X3ChargedFrostShieldControl.ProjectileSlot[shots.Length];
-        for (int i = 0; i < shots.Length; i++)
-            slots[i] = new(shots[i].Hitbox, shots[i].AcceptShots ? (byte)1 : (byte)0, shots[i].IgnoreShots);
+        // $04:CC0E walks $1318..$1517 in slot order. Native dispatchers
+        // expose that order via ControllerPriority. Keep ties in creation order.
+        Span<int> shots = stackalloc int[8];
+        int count = 0;
+        foreach (var entity in Engine.Entities)
+        {
+            if (entity is not Enemy { Alive: true, MarkedToRemove: false } shot || shot is not IEnemyProjectile)
+                continue;
+            int at = count;
+            while (at > 0 && Engine.Entities[shots[at - 1]].ControllerPriority > shot.ControllerPriority)
+            {
+                if (at < shots.Length) shots[at] = shots[at - 1];
+                at--;
+            }
+            if (at == shots.Length) continue;
+            shots[at] = shot.Index;
+            if (count < shots.Length) count++;
+        }
+
+        Span<X3ChargedFrostShieldControl.ProjectileSlot> slots = stackalloc X3ChargedFrostShieldControl.ProjectileSlot[count];
+        for (int i = 0; i < count; i++)
+        {
+            var shot = (Enemy)Engine.Entities[shots[i]];
+            var bounds = shot.Hitbox;
+            // +28 is the projectile contact byte. HitResponse only governs
+            // incoming weapon damage and can be IGNORE on destructible shots.
+            var response = (byte)System.Math.Clamp(shot.ContactDamage.Floor(), 0, 255);
+            slots[i] = new(bounds.Width > 0 && bounds.Height > 0 ? bounds : null, response,
+                ((IEnemyProjectile)shot).ExcludeFromShieldScan);
+        }
         charge.Step(input, Resolve, slots);
         if (charge.InterceptedSlot >= 0)
-            shots[charge.InterceptedSlot].Kill();
+            Engine.Entities[shots[charge.InterceptedSlot]].Kill();
     }
 
     private void Sync()
@@ -180,7 +204,9 @@ public sealed class X3FrostShieldWeapon : Weapon, INativeWeaponAttack, IPlayerFi
         return Direction == DefaultDirection ? box : box.Mirror(Vector.NULL_VECTOR);
     }
     protected override Box GetCollisionBox() => GetHitbox();
-    public override bool CanHit(Enemy enemy) => Damage > 0 && X2BusterControl.Intersects(Hitbox, enemy.Hitbox);
+    public override bool CanHit(Enemy enemy) => Damage > 0 &&
+        !(Charged && !Detached && charge.Phase == 4 && enemy is IEnemyProjectile) &&
+        X2BusterControl.Intersects(Hitbox, enemy.Hitbox);
     protected override void OnStartTouch(Entity entity) { if (entity is Enemy enemy && CanHit(enemy)) Hit(enemy); }
     protected override void OnTouching(Entity entity) { if (entity is Enemy enemy && CanHit(enemy)) Hit(enemy); }
     protected override void OnHit(Enemy enemy, FixedSingle damage)

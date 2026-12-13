@@ -38,6 +38,7 @@ def attachment(scene, base, player, actor):
 
 
 def extract(root, output):
+    scans = []
     shields = []
     drills = []
     trails = []
@@ -98,6 +99,25 @@ def extract(root, output):
                                    actor[55], actor[58], actor[59],
                                    struct.unpack_from("<H", scene, base+0x1FC9)[0] & 0x3FFF] + attachment(scene, base, player, actor))
         if name == "Frost Shield":
+            # $06:Dxxx contact records (signed center and unsigned half extents).
+            bounds = {0xD14D: (0, -12, 12, 4), 0xD17D: (12, 0, 12, 6),
+                      0xD173: (12, 12, 12, 12), 0xD1F9: (0, 0, 8, 8)}
+            for frame in (*range(2969, 2974), *range(3134, 3138)):
+                base = (frame - 1) * 8192
+                arm = scene[base+0x10D8:base+0x1118]
+                if arm[2] != 4 or not arm[14] or arm[48]:
+                    raise ValueError(f"Shield scan disabled at {frame}")
+                for slot in range(8):
+                    at = base + 0x1318 + slot * 64
+                    shot = scene[at:at+64]
+                    if not shot[0]:
+                        continue
+                    dx, dy, w, h = bounds[struct.unpack_from("<H", shot, 32)[0]]
+                    x, y = (struct.unpack_from("<H", shot, j)[0] - struct.unpack_from("<H", arm, j)[0]
+                            for j in (5, 8))
+                    scans.append([frame, int(bool(arm[17] & 64)), slot, shot[10], shot[40],
+                                  int(bool(shot[0] & 64)), x + (-dx if shot[17] & 64 else dx),
+                                  y + (-dy if shot[17] & 128 else dy), w, h, int(not scene[at+8192])])
             for start, end in ((2760, 3275), (3508, 3643), (3819, 4192), (4573, 5056), (5294, 5462)):
                 for frame in range(start, end + 1):
                     base = frame * 8192
@@ -183,6 +203,10 @@ def extract(root, output):
         writer = csv.writer(stream, lineterminator=chr(10))
         writer.writerow("frame clock terrain x y vx vy active visible image remaining effectX effectY".split())
         writer.writerows(trails)
+    with (output / "shield-scan.csv").open("w", newline="") as stream:
+        writer = csv.writer(stream, lineterminator=chr(10))
+        writer.writerow("frame right slot id response excluded dx dy halfWidth halfHeight cleared".split())
+        writer.writerows(scans)
     with (output / "charged-shield.csv").open("w", newline="") as stream:
         writer = csv.writer(stream, lineterminator=chr(10))
         writer.writerow("start frame tick playerImage right routine phase image remaining visible shards timer requestedX requestedY actorX actorY".split())

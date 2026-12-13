@@ -120,9 +120,8 @@ checks travel, charge release, a mid-shield save and restore, facing,
 child expiry and debits with muted audio.
 
 The fallback sheet uses procedural ice facets when the package lacks
-`Weapons/X3/FrostShieldX3.json`. Projectile interception approximates the
-eight slots using enemies with INativeProjectileContact and their shot
-flags. The muted X3 stage 04 smoke covers submerged travel, bubbles,
+`Weapons/X3/FrostShieldX3.json`. Projectile interception uses IEnemyProjectile
+on shared shots and native contacts. See the slot tests below. The muted X3 stage 04 smoke covers submerged travel, bubbles,
 charged rise, bobbing and slot retirement after all fragments disappear.
 Exact response groups, cosmetic effects, original underwater timing, audio
 playback and full movie parity still need verification.
@@ -194,3 +193,22 @@ and image 27 on the following fall tick. The latter has no gun socket.
 The XSharp player tests cover both a directional exit and all eight
 recovery ticks without steering. Absolute OAM positions across all poses
 and reproduction of the original damage freeze remain separate checks.
+
+## Projectile interception in Frost Shield.bk2
+
+The held, dry shield scans before reattachment ($01:BC29, $04:CC0E).
+The contact byte at +28 is independent of how the projectile responds to
+incoming buster hits. XSharp maps it to ContactDamage and maps flag $40
+to ExcludeFromShieldScan. Shared EnemyShot actors participate without
+claiming a native ID. Native X2 dispatchers expose projectile slot order
+through ControllerPriority. Ties follow entity enumeration order.
+
+The [scan fixture](../x23-movies/shield-scan.csv) uses the previous sample's
+live shots and signed center offsets from bank 06 ($D14D, $D17D, $D173,
+$D1F9). Tests spawn probes in reverse creation order with recorded bounds
+and compare removal against the next slot snapshot on 2969-2973 and
+3134-3137. Slots $1318 (03), $1458 (04) and $1418 (09) clear on frames
+2972, 2973 and 3137 respectively. The last is an exact edge contact at
+25 pixels of separation (17 + 8). The clear events agree with the ROM
+scan. These tests supply incoming shots and do not verify enemy AI,
+slot allocation or the accuracy of individual enemy contact metadata.

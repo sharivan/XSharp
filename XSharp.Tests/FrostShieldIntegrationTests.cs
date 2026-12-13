@@ -2,6 +2,7 @@ using System.Reflection;
 using XSharp.Engine;
 using XSharp.Engine.Content;
 using XSharp.Engine.Entities;
+using XSharp.Engine.Entities.Enemies;
 using XSharp.Engine.Entities.Weapons;
 using XSharp.Engine.Games;
 using XSharp.Engine.Graphics;
@@ -15,6 +16,124 @@ namespace XSharp.Tests;
 
 public sealed partial class LadderGapPhysicsTests
 {
+    public sealed class ShieldProjectileProbe : Enemy, INativeProjectileContact
+    {
+        public OriginalGame ProjectileGame => OriginalGame.X3;
+        public byte NativeProjectileId { get; set; }
+        public int Slot { get; set; }
+        public override int ControllerPriority => -100 + Slot;
+        public Box Bounds { get; set; }
+        public bool ExcludeFromShieldScan { get; set; }
+        protected override Box GetHitbox() => Bounds;
+    }
+
+    private (X3FrostShieldWeapon shield, Action advance) FormShield(bool right)
+    {
+        var player = PrepareFrostShield();
+        player.Direction = right ? Direction.RIGHT : Direction.LEFT;
+        Assert.True(engine.TryFireSelectedWeapon(player, true));
+        var shield = Assert.Single(FrostShots());
+        shield.CreateResources();
+        shield.NotifySpawn();
+        shield.PostSpawn();
+        const BindingFlags flags = BindingFlags.Instance | BindingFlags.NonPublic;
+        typeof(X3FrostShieldWeapon).GetField("initializedFrame", flags)!.SetValue(shield, -1L);
+        var think = typeof(X3FrostShieldWeapon).GetMethod("OnThink", flags)!;
+        void Advance() => think.Invoke(shield, null);
+        for (int i = 0; i < 43; i++) Advance();
+        Assert.True(shield.Damage > 0);
+        return (shield, Advance);
+    }
+
+    private ShieldProjectileProbe Incoming(Vector origin, int slot, int damage, int w = 2, int h = 2)
+    {
+        var shot = engine.Entities.Create<ShieldProjectileProbe>().Target;
+        shot.Slot = slot;
+        shot.Alive = true;
+        shot.Origin = origin;
+        shot.Bounds = new(Vector.NULL_VECTOR, (-w, -h), (w, h));
+        shot.ContactDamage = damage;
+        shot.HitResponse = HitResponse.IGNORE;
+        return shot;
+    }
+
+    [Theory]
+    [InlineData(2969)]
+    [InlineData(2970)]
+    [InlineData(2971)]
+    [InlineData(2972)]
+    [InlineData(2973)]
+    [InlineData(3134)]
+    [InlineData(3135)]
+    [InlineData(3136)]
+    [InlineData(3137)]
+    public void FrostShieldScansRecordedProjectileSlots(int frame)
+    {
+        var rows = File.ReadLines(Path.Combine(AppContext.BaseDirectory, "Fixtures", "X3", "shield-scan.csv"))
+            .Skip(1).Select(line => line.Split(',').Select(int.Parse).ToArray()).Where(row => row[0] == frame).ToArray();
+        Assert.NotEmpty(rows);
+        var (shield, advance) = FormShield(rows[0][1] != 0);
+        var shots = rows.Reverse().Select(row =>
+        {
+            var shot = Incoming(shield.Origin.RoundToFloor() + new Vector(row[6], row[7]), row[2], row[4], row[8], row[9]);
+            shot.NativeProjectileId = (byte)row[3];
+            shot.ExcludeFromShieldScan = row[5] != 0;
+            return (shot, cleared: row[10] != 0);
+        }).ToArray();
+        advance();
+        foreach (var (shot, cleared) in shots)
+            Assert.Equal(cleared, shot.MarkedToRemove);
+    }
+
+    [Theory]
+    [InlineData(0, false, -1)]
+    [InlineData(13, false, 5)]
+    [InlineData(3, true, 5)]
+    [InlineData(3, false, 1)]
+    public void FrostShieldUsesSlotOrderAndContactResponse(int damage, bool exclude, int removed)
+    {
+        var (shield, advance) = FormShield(true);
+        var later = Incoming(shield.Origin, 5, 1);
+        var earlier = Incoming(shield.Origin, 1, damage);
+        earlier.ExcludeFromShieldScan = exclude;
+        Assert.False(shield.CanHit(earlier));
+        Assert.False(shield.CanHit(later));
+        advance();
+        Assert.Equal(removed == 1, earlier.MarkedToRemove);
+        Assert.Equal(removed == 5, later.MarkedToRemove);
+    }
+
+    [Fact]
+    public void FrostShieldChecksOnlyTheFirstEightSlotsEvenWhenCreatedOutOfOrder()
+    {
+        var (shield, advance) = FormShield(true);
+        var ninth = Incoming(shield.Origin, 8, 1);
+        for (int i = 7; i > 0; --i)
+            Incoming(shield.Origin, i, 13);
+        var first = Incoming(shield.Origin, 0, 1);
+        advance();
+        Assert.True(first.MarkedToRemove);
+        Assert.False(ninth.MarkedToRemove);
+        advance();
+        Assert.True(ninth.MarkedToRemove);
+    }
+
+    [Fact]
+    public void CommonShotsParticipateWithoutClaimingNativeProjectileIdentity()
+    {
+        var (shield, advance) = FormShield(true);
+        var shot = engine.Entities.Create<XSharp.Enemies.Common.EnemyShot>().Target;
+        shot.Origin = shield.Origin;
+        shot.Alive = true;
+        shot.ContactDamage = 1;
+        shot.HitResponse = HitResponse.IGNORE;
+        typeof(XSharp.Enemies.Common.EnemyShot).GetField("hitbox", BindingFlags.Instance | BindingFlags.NonPublic)!
+            .SetValue(shot, new Box(-2, -2, 4, 4));
+        Assert.IsNotAssignableFrom<INativeProjectileContact>(shot);
+        advance();
+        Assert.True(shot.MarkedToRemove);
+    }
+
     private Probe PrepareFrostShield()
     {
         var player=PrepareNativeChargeHost();player.Origin=(100,100);
@@ -30,6 +149,10 @@ public sealed partial class LadderGapPhysicsTests
             names[name]=sheets.Count;sheets.Add(sheet);
         }
         var actions=(Dictionary<string,PrecacheAction>)typeof(BaseEngine).GetField("precacheActions",flags)!.GetValue(engine)!;
+        actions[typeof(Enemy).AssemblyQualifiedName!] = new PrecacheAction(typeof(Enemy)) { Called = true };
+        actions[typeof(XSharp.Enemies.Common.EnemyShot).AssemblyQualifiedName!] =
+            new PrecacheAction(typeof(XSharp.Enemies.Common.EnemyShot)) { Called = true };
+        actions[typeof(ShieldProjectileProbe).AssemblyQualifiedName!] = new PrecacheAction(typeof(ShieldProjectileProbe)) { Called = true };
         actions[typeof(X3FrostShieldWeapon).AssemblyQualifiedName!]=new PrecacheAction(typeof(X3FrostShieldWeapon)){Called=true};
         engine.RegisterSpecialWeapon(new("frost_shield","Frost Shield",7168,256)
         {SourceGame=OriginalGame.X3,ChargeGame=OriginalGame.X3,ChargedShotCost=768,MinimumShotEnergy=256,EnergyUnitsPerPoint=256,NativeEnergyCosts=true},
