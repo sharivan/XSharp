@@ -1,0 +1,165 @@
+using System;
+using System.Linq;
+using XSharp.Engine.Collision;
+using XSharp.Engine.Content;
+using XSharp.Engine.Entities.Enemies;
+using XSharp.Engine.Graphics;
+using XSharp.Engine.Players;
+using XSharp.Engine.Sound;
+using XSharp.Gameplay.X2;
+using XSharp.Math.Fixed;
+using XSharp.Math.Fixed.Geometry;
+
+namespace XSharp.Engine.Entities.Weapons;
+
+[NativeSoundGame(OriginalGame.X3)]
+public sealed class X3FrostShieldWeapon : Weapon, INativeWeaponAttack, IPlayerFiringPoseSource
+{
+    [Precache] internal new static void Precache() => Engine.PrecacheFrostShieldArt();
+
+    private X3FrostShieldControl normal = new();
+    private X3ChargedFrostShieldControl charge = new();
+    private long initializedFrame;
+    public Player PlayerOwner { get => (Player)Shooter; set => Shooter = value; }
+    public bool Charged { get; set; }
+    public bool Detached { get; set; }
+    public Direction InitialDirection { get; set; }
+    public OriginalGame WeaponGame => OriginalGame.X3;
+    public byte NativeWeaponIndex => Charged ? (byte)0x16 : (byte)0x0D;
+    public override WeaponAttackIdentity AttackIdentity => new(BaseEngine.FrostShieldWeaponId, Charged ? "charged" : "normal");
+    public override bool InitializeInCurrentUpdate => true;
+    public bool HoldsFiringPose(Player player) => Charged && !Detached && charge.Alive && charge.Routine != 10 &&
+        charge.Phase <= 6 && player == PlayerOwner && Engine.SelectedSpecialWeapon?.Id == BaseEngine.FrostShieldWeaponId &&
+        !player.Dying && !player.TakingDamage && !player.Teleporting && !player.CrossingBossDoor && !player.NoClip && !player.IsCaptured;
+
+    protected override FixedSingle GetBaseDamage() => X3BusterDamageData.Common(NativeWeaponIndex);
+
+    protected override void OnCreate()
+    {
+        base.OnCreate();
+        SpriteSheetName = BaseEngine.FrostShieldSheet;
+        SetAnimationNames("Original");
+    }
+
+    protected override void OnSpawn()
+    {
+        base.OnSpawn();
+        initializedFrame = Engine.FrameCounter;
+        DefaultDirection = Direction.LEFT;
+        Direction = InitialDirection;
+        Layer = PlayerOwner.Layer;
+        KillOnOffscreen = false;
+        CheckCollisionWithWorld = true;
+        CheckCollisionWithSolidSprites = AutoAdjustOnTheFloor = false;
+        ReflectionSoundGame = OriginalGame.X3;
+        if (Charged)
+        {
+            charge = new();
+            charge.Begin(Origin, Direction == Direction.RIGHT, Detached);
+        }
+        else normal.Begin(Origin, Direction == Direction.RIGHT, Material(), false);
+        Sync();
+    }
+
+    protected override void OnPostSpawn() { base.OnPostSpawn(); Sync(); }
+
+    private byte Material()
+    {
+        var layout = Engine.World.ForegroundLayout;
+        var p = Origin + Consts.WORLD_OFFSET;
+        return p.X < 0 || p.Y < 0 || p.X >= layout.Width || p.Y >= layout.Height ? (byte)0 :
+            (byte)((int)(layout.GetMapFrom(p)?.CollisionData ?? CollisionData.NONE) & 127);
+    }
+
+    private X3FrostShieldControl.Terrain Resolve(Vector requested, Box box)
+    {
+        var collider = WorldCollider;
+        Velocity = Charged ? charge.Velocity : normal.Velocity;
+        Origin += Move(collider, requested - Origin, true, false);
+        return new(Origin, (byte)((collider.BlockedLeft ? 1 : 0) | (collider.BlockedRight ? 2 : 0) |
+            (collider.Landed ? 4 : 0) | (collider.BlockedUp ? 8 : 0)));
+    }
+
+    protected override void OnThink()
+    {
+        base.OnThink();
+        if (PlayerOwner is not { Alive: true, Dying: false } player) { Kill(); return; }
+        if (initializedFrame == Engine.FrameCounter) return;
+        var camera = Engine.Camera;
+        int x = camera.Left.Floor(), y = camera.Top.Floor();
+        int w = camera.Width.Floor(), h = camera.Height.Floor();
+        if (Charged)
+        {
+            var facing = player.WallSliding ? player.Direction.Oposite() : player.Direction;
+            int? water = X3ChargedFrostShieldControl.WaterSurface(Engine.CurrentStage, x, Engine.CurrentGame == OriginalGame.X3);
+            var input = new X3ChargedFrostShieldControl.Input(player.Origin, X3WeaponAnimation.GunPose(player.State),
+                facing == Direction.RIGHT, unchecked((int)Engine.FrameCounter), x, y, water, Width: w, Height: h);
+            if (charge.Phase == 4 && charge.Visible)
+                Intercept(input);
+            else charge.Step(input, Resolve);
+            if (charge.ChildRequested && Engine.CanAllocateSpinPart(player))
+                Engine.Entities.Create<X3FrostShieldWeapon>(new
+                {
+                    PlayerOwner = player, Charged = true, Detached = true, InitialDirection = Direction,
+                    Origin = charge.Origin, InventoryFamily = BaseEngine.FrostShieldWeaponId
+                }).Target.Spawn();
+        }
+        else
+        {
+            byte pad = (byte)((player.Keys.HasFlag(Keys.UP) ? 8 : 0) | (player.Keys.HasFlag(Keys.DOWN) ? 4 : 0));
+            normal.Step(new(x, y, Material(), pad, unchecked((int)Engine.FrameCounter), w, h), Resolve);
+        }
+        if ((Charged ? charge.SoundRequested : normal.SoundRequested) is byte cue)
+            Engine.PlayNativeSound(OriginalGame.X3, cue, "Frost Shield", GetType().FullName);
+        Sync();
+        if (!(Charged ? charge.Alive : normal.Alive)) Kill();
+    }
+
+    private void Intercept(X3ChargedFrostShieldControl.Input input)
+    {
+        var shots = Engine.Entities.OfType<Enemy>().Where(e => e is INativeProjectileContact &&
+            e.Alive && !e.MarkedToRemove).Take(8).ToArray();
+        Span<X3ChargedFrostShieldControl.ProjectileSlot> slots = stackalloc X3ChargedFrostShieldControl.ProjectileSlot[shots.Length];
+        for (int i = 0; i < shots.Length; i++)
+            slots[i] = new(shots[i].Hitbox, shots[i].AcceptShots ? (byte)1 : (byte)0, shots[i].IgnoreShots);
+        charge.Step(input, Resolve, slots);
+        if (charge.InterceptedSlot >= 0)
+            shots[charge.InterceptedSlot].Kill();
+    }
+
+    private void Sync()
+    {
+        Origin = Charged ? charge.Origin : normal.Origin;
+        Velocity = Charged ? charge.Velocity : normal.Velocity;
+        if (Charged) Direction = charge.Right ? Direction.RIGHT : Direction.LEFT;
+        Visible = Charged ? charge.Visible : normal.Visible;
+        Damage = (Charged ? charge.CanDamage : normal.CanDamage) ? BaseDamage : 0;
+        SetCurrentAnimationByName("Original", Charged ? charge.Image : normal.Image);
+        Animating = false;
+    }
+
+    protected override Box GetHitbox()
+    {
+        // The controllers already mirror their offsets. Entity.Hitbox applies
+        // facing once more, so return local geometry in the default direction.
+        Box box = Charged ? charge.Hitbox : normal.Hitbox;
+        return Direction == DefaultDirection ? box : box.Mirror(Vector.NULL_VECTOR);
+    }
+    protected override Box GetCollisionBox() => GetHitbox();
+    public override bool CanHit(Enemy enemy) => Damage > 0 && X2BusterControl.Intersects(Hitbox, enemy.Hitbox);
+    protected override void OnStartTouch(Entity entity) { if (entity is Enemy enemy && CanHit(enemy)) Hit(enemy); }
+    protected override void OnTouching(Entity entity) { if (entity is Enemy enemy && CanHit(enemy)) Hit(enemy); }
+    protected override void OnHit(Enemy enemy, FixedSingle damage)
+    {
+        base.OnHit(enemy, damage);
+        if (Charged) charge.Contact(); else normal.Contact();
+        Damage = 0;
+    }
+    public override void Reflect()
+    {
+        if (Charged) charge.Reflect(Origin); else normal.Reflect(Origin);
+        Damage = 0;
+        PlayReflectionSound();
+    }
+    protected override void DoPhysics() { }
+}

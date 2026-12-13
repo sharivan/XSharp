@@ -62,18 +62,7 @@ public sealed class X3TornadoFangWeapon : Weapon, INativeWeaponAttack, IPlayerFi
     protected override void OnPostSpawn() { base.OnPostSpawn();Sync(); }
     private void Attachment(out Vector gun,out byte image)
     {
-        // Shared art is an X2-based projection, not an X3 OAM clock. Select a
-        // source gun-bearing image for the host state; exact subframe projection
-        // remains separate from the source controller and its tested lookup.
-        byte pose=(byte)(PlayerOwner.State switch
-        {
-            PlayerState.WALL_SLIDE=>41, PlayerState.LADDER=>40,
-            PlayerState.JUMP or PlayerState.GOING_UP or PlayerState.WALL_JUMP=>32,
-            PlayerState.FALL=>34,
-            PlayerState.PRE_DASH or PlayerState.DASH or PlayerState.POST_DASH=>57,
-            PlayerState.WALK or PlayerState.PRE_WALK=>13,
-            _=>49
-        });
+        byte pose = X3WeaponAnimation.GunPose(PlayerOwner.State);
         bool right=(PlayerOwner.WallSliding?PlayerOwner.Direction.Oposite():PlayerOwner.Direction)==Direction.RIGHT;
         X3ChargedTornadoFangControl.TryAttachment(PlayerOwner.Origin,pose,right,out gun,out image);
     }

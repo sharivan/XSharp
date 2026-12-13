@@ -77,6 +77,7 @@ public abstract partial class BaseEngine
         PrepareNativeSpeedBurner();
         PrepareNativeCrystalHunter();
         PrepareNativeTornadoFang();
+        PrepareNativeFrostShield();
         // Player shot helpers return the abstract Weapon reference. Declare the
         // concrete common busters here instead of inferring them from receiver casts.
         PrecacheEntityAssets<XSharp.Engine.Entities.Weapons.BusterLemon>();

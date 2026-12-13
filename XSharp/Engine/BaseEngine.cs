@@ -1401,6 +1401,8 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
         return result;
     }
 
+    public virtual ITexture CreateAtlasSource(int width, int height) => CreateEmptyTexture(width, height, Format.A8R8G8B8);
+
     public abstract ITexture CreateEmptyTexture(int width, int height, Format format = Format.L8);
 
     public abstract ITexture CreateImageTextureFromFile(string filePath, bool systemMemory = true);

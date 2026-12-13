@@ -1,0 +1,14 @@
+{
+  "schema": 1,
+  "kind": "special-weapon",
+  "id": "frost_shield",
+  "name": "Frost Shield",
+  "sourceGame": "X3",
+  "energyCapacity": 7168,
+  "energyUnitsPerPoint": 256,
+  "shotCost": 256,
+  "chargedShotCost": 768,
+  "nativeEnergyCosts": true,
+  "minimumShotEnergy": 256,
+  "chargeGame": "X3"
+}

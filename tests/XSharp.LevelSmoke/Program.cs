@@ -117,8 +117,8 @@ internal static class Program
                     host.EquipArmor(ArmorParts.Arms, new(OriginalGame.X3));
                     host.EquipArmor(ArmorParts.Legs, new(OriginalGame.X3));
                 }
-                if(args.Contains("--player-techniques") || args.Contains("--saber-contact") || args.Contains("--saber-neon") || args.Contains("--tornado-fang"))host.PlayerProfile=XSharp.Engine.Players.PlayerProfile.X3;
-                if(args.Contains("--tornado-fang"))host.EquipArmor(ArmorParts.Arms,new(OriginalGame.X3));
+                if(args.Contains("--player-techniques") || args.Contains("--saber-contact") || args.Contains("--saber-neon") || args.Contains("--tornado-fang") || args.Contains("--frost-shield"))host.PlayerProfile=XSharp.Engine.Players.PlayerProfile.X3;
+                if(args.Contains("--tornado-fang") || args.Contains("--frost-shield"))host.EquipArmor(ArmorParts.Arms,new(OriginalGame.X3));
                 if (args.Contains("--saber-neon"))
                     host.RegisterSpecialWeapon(new("saber-smoke", "Saber cancellation fixture", 28, 1), _ => true);
                 if (args.Contains("--x1-capsule-overlay") || args.Contains("--x1-capsule-hologram") ||
@@ -193,9 +193,10 @@ internal static class Program
                 var packages = (XSharp.Assets.AssetPackageCollection)typeof(BaseEngine).GetField("assetPackages", flags)!.GetValue(engine)!;
                 var types = (HashSet<Type>)typeof(BaseEngine).GetField("preparedEntityAssets", flags)!.GetValue(engine)!;
                 if (packages.Packages.Any(p => p.Name.StartsWith("XSharp.Assets.X2") || p.Name.StartsWith("XSharp.Assets.X3")) ||
-                    types.Contains(typeof(XSharp.Engine.Entities.Weapons.X2CrystalHunterWeapon)))
+                    types.Contains(typeof(XSharp.Engine.Entities.Weapons.X2CrystalHunterWeapon)) ||
+                    types.Contains(typeof(XSharp.Engine.Entities.Weapons.X3FrostShieldWeapon)))
                     throw new InvalidOperationException("The X1-only demo acquired an optional X2/X3 asset dependency.");
-                Console.WriteLine("PASS X1/common-only asset mounts; Crystal Hunter not precached.");
+                Console.WriteLine("PASS X1/common-only asset mounts; no Crystal Hunter or Frost Shield precache.");
             }
             if (engine.ROMPath != null || typeof(BaseEngine).Assembly.GetReferencedAssemblies().Any(a => a.Name == "MegaEDX"))
                 throw new InvalidOperationException("Production level load acquired a ROM dependency.");
@@ -262,6 +263,8 @@ internal static class Program
             if (args.Contains("--crystal-hunter"))
                 return CrystalHunterSmoke.Run(engine, keys => ((ScriptedLevelEngine)engine).Input = keys,
                     capturePath, callback => ((ScriptedLevelEngine)engine).BeforePresent = callback);
+            if (args.Contains("--frost-shield"))
+                return FrostShieldSmoke.Run(engine, keys => ((ScriptedLevelEngine)engine).Input = keys);
             if (args.Contains("--tornado-fang"))
                 return TornadoFangSmoke.Run(engine, keys => ((ScriptedLevelEngine)engine).Input = keys,
                     capturePath, callback => ((ScriptedLevelEngine)engine).BeforePresent = callback);

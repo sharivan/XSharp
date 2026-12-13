@@ -104,6 +104,24 @@ values clear one slot. The turn test places a projectile at the outer
 corner on the previous side of the arm and checks the following tick
 as well. These tests exercise the controller in isolation.
 
-Gameplay registration, terrain integration, child allocation, composed graphics,
-native audio and movie parity remain pending. This packet does not make
-Frost Shield available as a firing weapon.
+## Gameplay integration
+
+The X3 asset package registers `frost_shield` during level precache. To try it
+in LevelSandbox with X3 assets, set `XSHARP_WEAPONS=frost_shield` and
+`XSHARP_WEAPON=frost_shield`. Equip X3 arms to test the charged release.
+The Penguin demo does not require this package.
+
+The actor uses the ordinary and charged controls, world collisions, arm
+poses, child allocation and X3 sound requests. The common receiver at
+$06:E537 gives 5 damage for both $0D and $16 before target overrides.
+The inventory stores 256 units per point. Base costs are 256 and 768.
+`XSharp.LevelSmoke --penguin 0 --frost-shield --asset-package=<X3 assembly>`
+checks travel, charge release, a mid-shield save and restore, facing,
+child expiry and debits with muted audio.
+
+The fallback sheet uses procedural ice facets when the package lacks
+`Weapons/X3/FrostShieldX3.json`. Projectile interception approximates the
+eight slots using enemies with INativeProjectileContact and their shot
+flags. Exact response groups, cosmetic effects, underwater behavior in
+a real level, audio playback and frame-by-frame movie parity still need
+verification.

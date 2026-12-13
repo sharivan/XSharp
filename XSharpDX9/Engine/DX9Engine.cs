@@ -294,6 +294,10 @@ public partial class DX9Engine : BaseEngine
         return new DX9DataStream(ptr, sizeInBytes, canRead, canWrite);
     }
 
+    // UpdateSurface requires the source surface in system memory.
+    public override ITexture CreateAtlasSource(int width, int height)
+        => CreateEmptyTexture(width, height, Usage.None, Format.A8R8G8B8, Pool.SystemMemory);
+
     public override ITexture CreateEmptyTexture(int width, int height, Format format = Format.L8)
     {
         return CreateEmptyTexture(width, height, Usage.None, format, Pool.Managed);
