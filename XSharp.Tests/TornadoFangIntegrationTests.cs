@@ -278,6 +278,8 @@ public sealed partial class LadderGapPhysicsTests
         spark.NotifySpawn();
         spark.PostSpawn();
         spark.KillOnOffscreen = false;
+        Assert.True(spark.IgnoreShots);
+        Assert.False(spark.ExcludeFromShieldScan);
         for (int tick = 1; tick <= lifetime; tick++)
         {
             spark.PreThink();

@@ -210,9 +210,35 @@ response. Both receivers check weapons after movement, avoiding a one-tick
 loss on the initial stun. The default X3 scheduler now admits player shots in
 the firing update and keeps the late Frost Shield pool after items. The 389
 body samples do not cover autonomous player input or camera spawning. The
-movie ends these samples at offscreen removal or death. Shell fragments, other
-weapon resistances, death effects and the extended patrol still need
+movie ends these samples at offscreen removal or death. Shell fragments, death effects and the extended patrol still need
 independent original-game validation.
+
+### X3 receiver damage
+
+The body and attached discharge both have +28 = 2 in the captured fight
+(body $0D58 on frame 1343 and discharge $1318 on 1493). The discharge
+initializer $04:F094 explicitly sets this byte. The common damage dispatch
+$04:CEDE adds the weapon column to the offset at $06:E4A5 + 2 * receiver.
+Receiver 02 starts at $06:E55D. Its 38 bytes have no high-bit handlers.
+The lateral sparks use $04:F100 and $04:F1A9 without the $04:CB74 weapon
+scan. They remain eligible for the separate Frost Shield scan.
+
+| X3 column | Attack | Common | Body and discharge |
+| --- | --- | ---: | ---: |
+| 03 | Charged buster | 8 | 9 |
+| 0D | Frost Shield | 5 | 15 |
+| 16 | Charged Frost Shield | 5 | 15 |
+| 1D | Arm orb | 10 | 9 |
+| 1F | Cross core | 30 | 18 |
+| 20 | Cross ray | 30 | 9 |
+
+Regenerate with `python tools/parity/extract_x3_buster_damage.py --rom <X3-USA>`
+and repeat with `--check`. The optional X3 enemy assembly owns receiver 02.
+Tests exercise all 38 lookup columns, including zero values, and launch
+four actual buster variants against a body with extra HP to avoid damage
+clamping. The table does not establish that every attack can connect.
+For instance, $04:CB74 skips columns 0C and 15 before damage dispatch.
+Other games and custom damage profiles retain their fallback values.
 
 ### Crablaster terrain probes (X3 USA)
 

@@ -1,6 +1,7 @@
 using System.Text.Json;
 using XSharp.Enemies.X3;
 using XSharp.Engine.Content;
+using XSharp.Engine.Entities;
 using XSharp.Engine.Entities.Weapons;
 using XSharp.Engine.Players;
 using XSharp.Math.Fixed;
@@ -10,6 +11,35 @@ namespace XSharp.Tests;
 
 public sealed class X3BusterDamageTests
 {
+    private sealed class Attack(OriginalGame game, byte column, bool native = true) : Sprite, INativeWeaponAttack
+    {
+        public OriginalGame WeaponGame => game;
+        public byte NativeWeaponIndex => column;
+        public bool UsesOriginalWeaponDamage => native;
+    }
+
+    [Fact]
+    public void CrablasterAndDischargeSelectX3RowTwoOnlyForNativeHits()
+    {
+        var body = new Crablaster();
+        var ring = new CrablasterShot { Side = 0 };
+        // Independent X3 USA $06:E55D values, including saber and shield.
+        byte[] row = [3, 5, 30, 9, 18, 4, 5, 9, 2, 15, 9, 5, 0, 15, 2, 9, 9, 5, 15,
+            30, 9, 0, 15, 6, 5, 5, 9, 5, 5, 9, 15, 18, 9, 9, 30, 9, 6, 127];
+        for (byte i = 0; i < row.Length; i++)
+        {
+            var hit = new Attack(OriginalGame.X3, i);
+            Assert.Equal((FixedSingle)row[i], body.ResolvePersistentWeaponDamage(hit, 99));
+            Assert.Equal((FixedSingle)row[i], ring.ResolvePersistentWeaponDamage(hit, 99));
+            Assert.Equal((FixedSingle)0, body.ResolvePersistentWeaponDamage(hit, 0));
+        }
+        foreach (var hit in new[] { new Attack(OriginalGame.X2, 3), new Attack(OriginalGame.X3, 3, false), new Attack(OriginalGame.X3, 38) })
+        {
+            Assert.Equal((FixedSingle)7, body.ResolvePersistentWeaponDamage(hit, 7));
+            Assert.Equal((FixedSingle)7, ring.ResolvePersistentWeaponDamage(hit, 7));
+        }
+    }
+
     [Fact]
     public void BuiltInAndAssetProfilesMatchTheOriginalDefaultReceiverRowAndDashException()
     {
@@ -41,14 +71,19 @@ public partial class CommonEnemyIntegrationTests
     [InlineData(29, 10)]
     [InlineData(31, 30)]
     [InlineData(32, 30)]
-    public void ActualX3BusterHitsUseTheOriginalCommonAndCompoundWeaponColumns(byte id, int damage)
+    [InlineData(3, 8, 9)]
+    [InlineData(29, 10, 9)]
+    [InlineData(31, 30, 18)]
+    [InlineData(32, 30, 9)]
+    public void ActualX3BusterHitsUseTheOriginalCommonAndCompoundWeaponColumns(byte id, int damage, int? crablasterDamage = null)
     {
         engine.PlayerBuster = BusterProfile.X3;
         PrepareBusterSheet();
-        Prepare(typeof(NotorBanger));
+        var targetType = crablasterDamage.HasValue ? typeof(Crablaster) : typeof(NotorBanger);
+        Prepare(targetType);
         PrepareSlidameDestruction();
         Get<Dictionary<string, int>>("precachedSoundsByName")["Small Hit"] = 0;
-        var victim = Spawn(typeof(NotorBanger));
+        var victim = Spawn(targetType);
         victim.Health = 64;
         var owner = Target();
         BusterWeapon shot;
@@ -83,6 +118,6 @@ public partial class CommonEnemyIntegrationTests
         }
         Assert.Equal((FixedSingle) damage, shot.Damage);
         shot.Hit(victim);
-        Assert.Equal((FixedSingle) (64 - damage), victim.Health);
+        Assert.Equal((FixedSingle) (64 - (crablasterDamage ?? damage)), victim.Health);
     }
 }

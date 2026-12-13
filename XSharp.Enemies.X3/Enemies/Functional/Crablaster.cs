@@ -192,10 +192,21 @@ public sealed class Crablaster : OriginalAnimatedEnemy
 
     protected override FixedSingle GetWeaponDamage(Sprite attacker, FixedSingle damage)
     {
-        // $04:CEDE, resistance row 2 at $06:E55D, columns $0E and $17.
-        if (damage > 0 && attacker is X3TornadoFangWeapon drill)
-            return drill.Charged ? 6 : 2;
-        return base.GetWeaponDamage(attacker, damage);
+        return TryReceiverDamage(attacker, damage, out var value) ? value : base.GetWeaponDamage(attacker, damage);
+    }
+
+    // $04:CEDE uses the receiver's +28 and the attack's +0A, regardless of the active player profile.
+    internal static bool TryReceiverDamage(Sprite attacker, FixedSingle damage, out byte value)
+    {
+        if (damage > 0 && attacker is INativeWeaponAttack
+            { UsesOriginalWeaponDamage: true, WeaponGame: OriginalGame.X3, NativeWeaponIndex: var column } &&
+            column < X3EnemyDamageData.Receiver02.Length)
+        {
+            value = X3EnemyDamageData.Receiver02[column];
+            return true;
+        }
+        value = 0;
+        return false;
     }
 }
 
@@ -222,6 +233,9 @@ public sealed class CrablasterShot : OriginalAnimatedEnemy, INativeProjectileCon
     {
         CheckCollisionWithWorld = CheckCollisionWithSolidSprites = false;
         ContactDamage = 3;
+        // Only the attached discharge calls $04:CB74. The lateral sparks
+        // still participate in the dedicated Frost Shield projectile scan.
+        HitResponse = Side == 0 ? HitResponse.ACCEPT : HitResponse.IGNORE;
         Health = Side == 0 ? 8 : 3;
         drillTicks = 0;
         lifetime = 144;
@@ -280,8 +294,8 @@ public sealed class CrablasterShot : OriginalAnimatedEnemy, INativeProjectileCon
 
     protected override FixedSingle GetWeaponDamage(Sprite attacker, FixedSingle damage)
     {
-        if (Side == 0 && damage > 0 && attacker is X3TornadoFangWeapon drill)
-            return drill.Charged ? 6 : 2;
+        if (Side == 0 && Crablaster.TryReceiverDamage(attacker, damage, out var value))
+            return value;
         return base.GetWeaponDamage(attacker, damage);
     }
 
