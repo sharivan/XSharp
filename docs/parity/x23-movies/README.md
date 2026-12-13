@@ -18,14 +18,18 @@ python tools/parity/extract_x23_movie_checks.py $root docs/parity/x23-movies
 dotnet test XSharp.Tests --filter FullyQualifiedName~X3MovieProjectileTests
 ~~~
 
-Eight ordinary shot windows cover 1019 samples at $10D8, $1118 and $1158.
+Ten ordinary shot windows cover 1462 samples at $10D8, $1118 and $1158.
 Positions and signed speeds use 1/256 pixel units, positive speed Y upward.
 Each test aligns the initial origin once and compares position, speed,
 phase, image and disable timer. A repeated $09CC holds the actor. Frost
 frames 764-768 additionally hold the projectile during player hurt ($18).
-The tests supply the observed Frost contact before 291 and drill contact
-on 1343. They isolate motion from collision detection, player firing,
-rendering and terrain correction. They do not establish whole-movie parity.
+The tests supply the observed Frost contact before 291 and twelve drill
+responses across three overlapping shots. Camera coordinates are from
+the preceding frame at $1E5D/$1E60. Tornado Fang checks the draw flag
+and logical retirement in addition to motion. The detached ice test uses
+the separate frost-trail.csv with recorded floor and ceiling contacts.
+These isolate movement and presentation state from collision detection,
+player firing and rendering. They do not establish whole-movie parity.
 
 ## Neon Jump launch
 

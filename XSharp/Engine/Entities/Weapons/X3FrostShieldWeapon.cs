@@ -119,6 +119,7 @@ public sealed class X3FrostShieldWeapon : Weapon, INativeWeaponAttack, IPlayerFi
         if ((Charged ? charge.SoundRequested : normal.SoundRequested) is byte cue)
             Engine.PlayNativeSound(OriginalGame.X3, cue, "Frost Shield", GetType().FullName);
         Sync();
+        if (Charged && charge.TrailRequested) Engine.EmitFrostTrail(this);
         if (!(Charged ? charge.Alive : normal.Alive)) Kill();
     }
 

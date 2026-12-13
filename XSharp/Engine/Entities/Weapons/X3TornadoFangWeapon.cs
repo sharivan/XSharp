@@ -108,7 +108,13 @@ public sealed class X3TornadoFangWeapon : Weapon, INativeWeaponAttack, IPlayerFi
         }
         else base.RenderAnimation(target,animation);
     }
-    protected override Box GetHitbox()=>Charged?charge.Hitbox:normal.Hitbox;
+    protected override Box GetHitbox()
+    {
+        // Both native controllers already orient the contact offset.
+        // Entity.Hitbox mirrors local geometry for the current facing.
+        Box box = Charged ? charge.Hitbox : normal.Hitbox;
+        return Direction == DefaultDirection ? box : box.Mirror(Vector.NULL_VECTOR);
+    }
     protected override Box GetCollisionBox()=>GetHitbox();
     public override bool CanHit(Enemy enemy)
     {
@@ -128,7 +134,8 @@ public sealed class X3TornadoFangWeapon : Weapon, INativeWeaponAttack, IPlayerFi
     {
         base.OnHit(enemy,damage);
         victims.Add(Engine.Entities.GetReferenceTo(enemy));victimDeadlines.Add(Engine.FrameCounter+16);
-        if(!Charged)normal.DrillContact();
+        // Enemy notifies the weapon before Sprite subtracts damage.
+        if (!Charged) normal.DrillContact(!enemy.Invincible && damage >= enemy.Health);
         Sync();
     }
     public override void Reflect()

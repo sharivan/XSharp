@@ -157,3 +157,20 @@ recover speed indices from initial velocities and compare stored speeds,
 positions, image and alternating visibility. They do not establish the
 global RNG sequence. The muted dry LevelSmoke checks four spawned sprites,
 alternating visibility and eventual cleanup after charged expiry.
+
+## Detached ice ground effect
+
+In Frost Shield.bk2 the child in $1118 launches at 4976, grazes the
+ceiling from 4985 through 4989 and reaches the floor at 5024. Ground
+contact with $09CC divisible by eight changes VX from 256 to 768 and
+calls $01:BD65. Effect $10/00 at $18D8 points back to $1118. Its
+$02:F36F service copies only the integer coordinates before testing
+the animation marker. Selector 16 begins hidden at image 58, draws
+58,59,59,60,60,61 on the following ticks and retires on 5031.
+
+The regenerated frost-trail.csv stores frames 4976-5031. The controller
+test supplies the observed terrain flags and integer contact planes,
+then checks the trajectory, stored speeds, effect position, visibility,
+image and countdown. It does not validate the Catfish collision map.
+The muted LevelSmoke separately requires the real collider to accelerate
+a leftward child and an attached visible trail on the Penguin map.

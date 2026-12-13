@@ -20,12 +20,13 @@ MOVIES = [
 # correction or retirement unless the contact is a deliberate test input.
 WINDOWS = {
     "Tornado Fang": [(276, 396, 0), (467, 589, 1), (467, 589, 2),
-                     (643, 740, 0), (1343, 1372, 0)],
+                     (643, 740, 0), (1343, 1517, 0), (1420, 1601, 1), (1508, 1623, 2)],
     "Frost Shield": [(168, 341, 0), (573, 719, 0), (583, 785, 1)],
 }
 
 
 def extract(root, output):
+    trails = []
     shards = []
     neon = []
     manifest = []
@@ -68,6 +69,22 @@ def extract(root, output):
                              lag_flags=sum(int(row["lag"]) for row in rows[1:]),
                              movie_sha256=meta["movie_sha256"], scene_sha256=meta["scene_memory"]["sha256"]))
         if name == "Frost Shield":
+            # The detached ice at $1118 runs over a flat floor. $18D8
+            # retains the previous slot fractions while tracking its parent.
+            for frame in range(4976, 5032):
+                base = frame * 8192
+                child = scene[base+0x1118:base+0x1158]
+                effect = scene[base+0x18D8:base+0x18F8]
+                if frame < 5024:
+                    effect = bytes(32)  # Slot still belongs to unrelated effects.
+                if child[10] != 0x21 or child[2] != 12 or (effect[0] and
+                        (effect[10] != 16 or effect[2] != 18 or effect[12:14] != bytes((24, 17)))):
+                    raise ValueError(f"Unexpected Frost trail at {frame}")
+                trails.append([frame, scene[base+0x9CC], child[43],
+                               int.from_bytes(child[4:7], "little"), int.from_bytes(child[7:10], "little"),
+                               *struct.unpack_from("<hh", child, 26), int(bool(effect[0])), effect[14] >> 7,
+                               effect[23] & 127, effect[19], int.from_bytes(effect[4:7], "little"),
+                               int.from_bytes(effect[7:10], "little")])
             for start, selector in ((291, 4), (3166, 14)):
                 for slot in range(40):
                     offset = 0x1818 + slot * 32
@@ -98,12 +115,15 @@ def extract(root, output):
                     held = True
                 samples.append([start, slot, i, int(held), b[10], b[11], (b[17] >> 6) & 1,
                                 int.from_bytes(b[4:7], "little"), int.from_bytes(b[7:10], "little"),
-                                *struct.unpack_from("<hh", b, 26), b[2], b[23] & 127, b[48]])
+                                *struct.unpack_from("<hh", b, 26), b[2], b[23] & 127, b[48],
+                                struct.unpack_from("<H", scene, (i-1)*8192 + 0x1E5D)[0],
+                                struct.unpack_from("<H", scene, (i-1)*8192 + 0x1E60)[0],
+                                int(bool(b[14])), b[1]])
     output.mkdir(parents=True, exist_ok=True)
     (output / "movies.json").write_text(json.dumps(manifest, indent=2) + chr(10), encoding="utf-8")
     with (output / "projectiles.csv").open("w", newline="") as stream:
         writer = csv.writer(stream, lineterminator=chr(10))
-        writer.writerow("start slot frame held actor variant right x y vx vy phase image disabled".split())
+        writer.writerow("start slot frame held actor variant right x y vx vy phase image disabled cameraX cameraY visible routine".split())
         writer.writerows(samples)
     with (output / "neons.csv").open("w", newline="") as stream:
         writer = csv.writer(stream, lineterminator=chr(10))
@@ -113,6 +133,10 @@ def extract(root, output):
         writer = csv.writer(stream, lineterminator=chr(10))
         writer.writerow("start slot age selector image visible x y vx vy".split())
         writer.writerows(shards)
+    with (output / "frost-trail.csv").open("w", newline="") as stream:
+        writer = csv.writer(stream, lineterminator=chr(10))
+        writer.writerow("frame clock terrain x y vx vy active visible image remaining effectX effectY".split())
+        writer.writerows(trails)
     print(len(samples), "projectile samples from", sum(m["inputs"] for m in manifest), "inputs")
 
 

@@ -39,6 +39,24 @@ public sealed partial class LadderGapPhysicsTests
         bool Fire(Player p,bool charged)=>(bool)typeof(BaseEngine).GetMethod("FireTornadoFang",flags)!.Invoke(engine,[p,charged])!;
     }
     private X3TornadoFangWeapon[] FangShots()=>engine.Entities.OfType<X3TornadoFangWeapon>().Where(w=>!w.MarkedToRemove&&(w.Alive||w.Spawning)).ToArray();
+    [Theory]
+    [InlineData(Direction.LEFT, -5)]
+    [InlineData(Direction.RIGHT, 5)]
+    public void TornadoFangContactCenterFollowsTheDrillTip(Direction direction, int offset)
+    {
+        var player = PrepareTornadoFang();
+        player.Direction = direction;
+        Assert.True(engine.TryFireSelectedWeapon(player, false));
+        var shot = Assert.Single(FangShots());
+        shot.CreateResources();
+        shot.NotifySpawn();
+        shot.PostSpawn();
+        Assert.Equal(direction, shot.Direction);
+        Assert.Equal(shot.Origin + (offset, 0), shot.Hitbox.Center);
+        Assert.Equal(18, shot.Hitbox.Width.Floor());
+        Assert.Equal(14, shot.Hitbox.Height.Floor());
+    }
+
     [Fact]
     public void FangFirstAndSplitRequestsUseThreeActorsButOnlyTwoEnergyDebits()
     {

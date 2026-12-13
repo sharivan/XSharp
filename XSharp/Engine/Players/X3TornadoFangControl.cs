@@ -23,7 +23,7 @@ public sealed class X3TornadoFangControl
         timer,admission,contacts,disabled,Image,animation.Remaining==0?(ushort)0:animation.Address,animation.Remaining);
     public bool Alive { get; private set; }
     public bool AdmissionMarker => Alive && !split && admission != 0;
-    public bool CanDamage => Alive && !reflected && disabled == 0;
+    public bool CanDamage => Alive && !reflected && !contactPending && disabled == 0;
     public bool Visible { get; private set; }
     public bool ExplosionRequested { get; private set; }
     public bool DebrisRequested { get; private set; }
@@ -64,10 +64,16 @@ public sealed class X3TornadoFangControl
         if (!CanDamage) return;
         reflected=true;phase=4;vx=(short)(vx/2);vy=768;animation.Set(0x13,3);
     }
-    public void DrillContact()
+    public void DrillContact(bool receiverDestroyed = false)
     {
         if (!CanDamage) return;
-        disabled=1;
+        // Both $06 and $08 enter $01:AC1D on the next update. Only the
+        // surviving receiver resets the phase and sets the one-tick gate.
+        if (!receiverDestroyed)
+        {
+            phase = 0;
+            disabled = 1;
+        }
         contactPending=true;
     }
     private void BeginDrilling()
@@ -81,9 +87,6 @@ public sealed class X3TornadoFangControl
     public void Step(int cameraX, int cameraY, int width=256, int height=224)
     {
         ClearRequests();if (!Alive) return;
-        // AB43 tests last update's draw flag before redrawing. Its320x288
-        // window is wider than the viewport by32 on every side.
-        if (!Visible) { Retire();return; }
         if (contactPending)
         {
             BeginDrilling();
@@ -108,6 +111,9 @@ public sealed class X3TornadoFangControl
             }
         }
         if (admission!=0) admission--;
+        // $01:AB43 checks the last draw flag after movement, but before
+        // advancing the script. The last invisible step still updates velocity.
+        if (!Visible) { Retire(); return; }
         animation.Advance();
         Visible=Origin.X.Floor()>=cameraX-32 && Origin.X.Floor()<cameraX+width+32 &&
             Origin.Y.Floor()>=cameraY-32 && Origin.Y.Floor()<cameraY+height+32;

@@ -68,6 +68,22 @@ public abstract partial class BaseEngine
         }
     }
 
+    internal void EmitFrostTrail(X3FrostShieldWeapon emitter)
+    {
+        var pool = UseOriginalObjectSlots ? SnesObjectPoolController.GetOrCreate(this, 0x1818, 32, 40).Pool : null;
+        if (Entities.Count >= Consts.MAX_ENTITIES || pool is { HasFree: false }) return;
+        X3FrostTrail trail = Entities.Create<X3FrostTrail>();
+        if (pool != null)
+        {
+            if (!pool.TryAllocate(trail.Index, out var slot))
+                throw new System.InvalidOperationException("Frost trail allocation changed.");
+            trail.NativeSlot = slot;
+        }
+        trail.Emitter = emitter;
+        trail.Origin = emitter.Origin.RoundToFloor();
+        trail.Spawn();
+    }
+
     internal void EmitFrostBubble(Vector origin, Direction facing, int layer)
     {
         var pool = UseOriginalObjectSlots ? SnesObjectPoolController.GetOrCreate(this, 0x1818, 32, 40).Pool : null;
@@ -121,6 +137,7 @@ public abstract partial class BaseEngine
     {
         PrecacheEntityAssets<X3FrostBubble>();
         PrecacheEntityAssets<X3FrostFragment>();
+        PrecacheEntityAssets<X3FrostTrail>();
         if (GetSpriteSheetByName(FrostShieldSheet) != null) return;
         if (AssetExistsForPrecache("Weapons/X3/FrostShieldX3.json"))
         {

@@ -112,3 +112,32 @@ then stores -800 on 705. $01:AB9B reads both words even on the zero-duration
 terminator. Keep these registers even though translation stops.
 $01:AC1D latches disabled=1 on 1343. Frames 1344-1346 alternate 6/8/6.
 $01:AAC5 counts down only in phase 6, allowing another latch on 1373.
+
+## World-space drill contact
+
+In Tornado Fang.bk2 the ordinary shots at frames 276 and 643 reference
+$06:BA32 with opposite facing bits. The local center is (-5,0), with
+half extents (9,7). The native controller already reflects this for the
+right shot. Returning that oriented offset directly to Entity.Hitbox
+reflected it a second time, moving the right contact ten pixels back.
+TornadoFangContactCenterFollowsTheDrillTip checks both world-space boxes
+through the actual spawned weapon. The charged pose table at $06:BAEE
+uses the same facing convention.
+
+## Repeated contacts and retirement
+
+The three ordinary drills at frames 1343, 1420 and 1508 latch six, four
+and two contacts respectively. $01:A9FB sends responses 06 and 08 to
+$01:AC1D. The live target in $0E18 gives 08 at 1508 (phase reset and
+disable byte 1). At 1538 it enters routine 04 and disappears on the
+next frame. That contact gives 06 with phase 4 and disable byte 0.
+Both inhibit further hits until drilling starts. XSharp maps the latter
+case using projected lethal damage before health is subtracted. Other
+receiver classes still need independent verification.
+
+$01:AB43 tests the previous draw flag after integrating movement, before
+advancing the animation. $02:D636 uses the previous camera with 32 pixels
+of margin. Frames 1516, 1600 and 1622 clear the draw flag. The following
+frames keep the final motion but skip the animation tick and enter routine
+0A. XSharp retires the gameplay actor there. The native bookkeeping slot
+clears one frame later.

@@ -10,6 +10,42 @@ namespace XSharp.Tests;
 
 public class X3MovieProjectileTests
 {
+    [Fact]
+    public void DetachedFrostShieldCarriesTrailOverTheCatfishFloor()
+    {
+        var path = Path.Combine(AppContext.BaseDirectory, "Fixtures", "X3", "frost-trail.csv");
+        var rows = File.ReadLines(path).Skip(1).Select(line => line.Split(',').Select(int.Parse).ToArray()).ToArray();
+        Assert.Equal(56, rows.Length);
+        var child = new X3ChargedFrostShieldControl();
+        child.Begin(new(FixedSingle.FromSubpixels(rows[0][3]), FixedSingle.FromSubpixels(rows[0][4])), true, true); // slot $1118 at frame 4976
+        var effect = new X3FrostTrailControl();
+        var slot = new XSharp.Engine.Parity.SnesObjectSlot(0x18D8, 64, 0);
+        foreach (var row in rows.Skip(1))
+        {
+            int frame = row[0];
+            var input = new X3ChargedFrostShieldControl.Input(default, 0, true, row[1], 1800, 1050);
+            // Supply the recorded ceiling/floor contacts. The resolver only
+            // replaces the integer Y word, including on a ceiling graze.
+            child.Step(input, (p, _) => row[2] switch
+            {
+                8 => new(p + (0, 1143 - p.Y.Floor()), 8),
+                4 => new(p + (0, 1176 - p.Y.Floor()), 4),
+                _ => new(p, 0)
+            });
+            if (child.TrailRequested) effect.Begin(slot, child.Origin);
+            else if (effect.Alive) effect.Step(child.Origin);
+            Assert.Equal(frame == 5024, child.TrailRequested);
+            Assert.Equal(new Vector(FixedSingle.FromSubpixels(row[3]), FixedSingle.FromSubpixels(row[4])), child.Origin);
+            Assert.Equal(new Vector(FixedSingle.FromSubpixels(row[5]), FixedSingle.FromSubpixels(-row[6])), child.Velocity);
+            Assert.Equal(row[7] != 0, effect.Alive);
+            Assert.Equal(row[8] != 0, effect.Visible);
+            if (frame < 5024) continue;
+            Assert.Equal(row[9], effect.Image);
+            Assert.Equal(row[10], effect.Remaining);
+            Assert.Equal(new Vector(FixedSingle.FromSubpixels(row[11]), FixedSingle.FromSubpixels(row[12])), effect.Origin);
+        }
+    }
+
     [Theory]
     [InlineData(291)]
     [InlineData(3166)]
@@ -54,7 +90,9 @@ public class X3MovieProjectileTests
     [InlineData(467, 1, 589)]
     [InlineData(467, 2, 589)]
     [InlineData(643, 0, 740)]
-    [InlineData(1343, 0, 1372)]
+    [InlineData(1343, 0, 1517)]
+    [InlineData(1420, 1, 1601)]
+    [InlineData(1508, 2, 1623)]
     public void ReplayOrdinaryProjectile(int start, int slot, int end)
     {
         var path = Path.Combine(AppContext.BaseDirectory, "Fixtures", "X3", "projectiles.csv");
@@ -70,20 +108,32 @@ public class X3MovieProjectileTests
         else drill.Begin(gun, first[6] != 0, first[5] != 0, first[5] == 129);
         for (int i = start; i <= end; i++)
         {
+            var row = samples[i - start];
             // Inject only the observed contact, never the next pose or speed.
             if (i == 291) ice.Contact();
-            if (i == 1343) drill.DrillContact();
             if (i > start && samples[i - start][3] == 0)
             {
                 if (frost) ice.Step(new(0, 0, Width: 4096, Height: 4096), (p, _) => new(p, 0));
-                else drill.Step(0, 0, 4096, 4096);
+                else drill.Step(row[14], row[15]);
             }
+            // Receiver writes occur after the actor movement in this capture.
+            if (start switch
+            {
+                1343 => i is 1343 or 1373 or 1403 or 1433 or 1463 or 1493,
+                1420 => i is 1420 or 1450 or 1480 or 1510,
+                1508 => i is 1508 or 1538,
+                _ => false
+            }) drill.DrillContact(receiverDestroyed: i == 1538);
             int[] actual = frost
                 ? [ice.Snapshot.X, ice.Snapshot.Y, ice.Snapshot.Vx, ice.Snapshot.NativeVy, ice.Snapshot.Phase, ice.Image, ice.Snapshot.Disabled]
                 : [drill.Snapshot.X, drill.Snapshot.Y, drill.Snapshot.Vx, drill.Snapshot.NativeVy, drill.Snapshot.Phase, drill.Image, drill.Snapshot.Disabled];
-            var row = samples[i - start];
             Assert.Equal(i, row[2]);
-            Assert.True(actual.SequenceEqual(row[7..]), $"Frame {i} slot {slot}: expected {string.Join(',', row[7..])}, got {string.Join(',', actual)}");
+            if (!frost)
+            {
+                Assert.True(drill.Visible == (row[16] != 0), $"Draw state at {i} slot {slot}");
+                Assert.True(drill.Alive == (row[17] != 10), $"Retirement at {i} slot {slot}");
+            }
+            Assert.True(actual.SequenceEqual(row[7..14]), $"Frame {i} slot {slot}: expected {string.Join(',', row[7..14])}, got {string.Join(',', actual)}");
         }
     }
 }

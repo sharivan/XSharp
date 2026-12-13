@@ -106,7 +106,19 @@ internal static class FrostShieldSmoke
         Require(shards.Length == 4, $"Expected four charged ice fragments, got {shards.Length}.");
         Tick();
         Require(shards.Count(e => e.Visible) == 2, "Ice fragments should alternate by effect slot.");
-        for (int i = 0; i < 200; i++) Tick();
+        var child = Shots().Single(w => w.Detached);
+        bool accelerated = false, trail = false;
+        for (int i = 0; i < 200; i++)
+        {
+            Tick();
+            if (!child.Alive || child.MarkedToRemove || child.Velocity.X != -3) continue;
+            accelerated = true;
+            trail |= engine.Entities.OfType<XSharp.Engine.Entities.Effects.SpriteEffect>().Any(e =>
+                e.Alive && e.Visible && e.SpriteSheetName == "X3 Frost Shield" &&
+                e.CurrentAnimation.CurrentFrame is >= 58 and <= 61 && e.Origin.RoundToFloor() == child.Origin.RoundToFloor());
+        }
+        Require(accelerated, "Detached ice failed to accelerate on the ground.");
+        Require(trail, "Missing attached ice trail during ground travel.");
         Require(shards.All(e => !e.Alive), "Offscreen ice fragments failed to retire.");
         Require(Shots().Length == 0 && engine.GetWeaponEnergy(id) == before - 768, "Child lifecycle or debit.");
         Console.WriteLine("PASS Frost Shield ordinary, charged, facing, expiry, child and energy.");
