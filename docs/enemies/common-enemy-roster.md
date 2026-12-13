@@ -145,7 +145,7 @@ entity factory; they are not additional original object-event IDs.
 | Blady | `03` | Native rolling, weapon-triggered blade deployment; combat/services pending |
 | CarryArm | `0F` | Fly / None |
 | Caterkiller | `0B` | Crawl / Spread |
-| Crablaster | `11` | Patrol / Aimed |
+| Crablaster | `11` | Native volley, shell loss, linked discharge and step controller. Terrain and damage adapters pending full parity |
 | DrillWaying | `2B` | Extend / None; native composite drill mechanism pending |
 | DrimoleW | `0C` | Charge / Horizontal |
 | EarthCommander | `06` | Fly / Horizontal |

@@ -42,6 +42,7 @@ def extract(root, output):
     scans = []
     shields = []
     drills = []
+    crabs = []
     debris = []
     trails = []
     shards = []
@@ -86,6 +87,20 @@ def extract(root, output):
                              lag_flags=sum(int(row["lag"]) for row in rows[1:]),
                              movie_sha256=meta["movie_sha256"], scene_sha256=meta["scene_memory"]["sha256"]))
         if name == "Tornado Fang":
+            # Two stationary Crablaster bodies, up to offscreen removal / lethal contact.
+            for start, end, address, slots in [(1300, 1514, 0xD58, (0,)), (1365, 1538, 0xE18, (1, 2))]:
+                for frame in range(start, end + 1):
+                    base = frame * 8192
+                    body = scene[base + address:base + address + 64]
+                    assert body[10] == 17 and body[32:34] == bytes.fromhex("C3BD")
+                    # Supply only drill contact frames. Determine the receiver in the engine.
+                    impact = any(scene[base + 0x10D9 + n * 64] in (6, 8) for n in slots)
+                    ring = scene[base + 0x1318:base + 0x1358]
+                    linked = ring[39] & 127 if ring[0] and ring[1] and ring[10:12] == bytes([9, 1]) and int.from_bytes(ring[62:], "little") == address else 0
+                    crabs.append([start, frame, int(impact), body[39] & 127, body[48], body[58], body[59],
+                                  body[23] & 127, body[19], body[55], body[2], linked, *struct.unpack_from("<H", body, 5),
+                                  *struct.unpack_from("<H", body, 8), *struct.unpack_from("<hh", body, 26),
+                                  scene[base + 0x9CC], ring[23] & 127 if linked else 0, ring[19] if linked else 0])
             # Effect $10 shares its dispatcher with other sheets. Sheet $13,
             # script $8DB0 identifies the drill debris, including overlapping slots.
             for frame in range(1, count + 1):
@@ -219,6 +234,10 @@ def extract(root, output):
                                 struct.unpack_from("<H", scene, (i-1)*8192 + 0x1E60)[0],
                                 int(bool(b[14])), b[1]])
     output.mkdir(parents=True, exist_ok=True)
+    with (output / "crablaster.csv").open("w", newline="") as stream:
+        writer = csv.writer(stream, lineterminator=chr(10))
+        writer.writerow("start frame impact hp drill broken covered image remaining timer phase ringHP x y vx vy clock ringImage ringRemaining".split())
+        writer.writerows(crabs)
     with (output / "drill-debris.csv").open("w", newline="") as stream:
         writer = csv.writer(stream, lineterminator=chr(10))
         writer.writerow("start slot age x y right image remaining".split())

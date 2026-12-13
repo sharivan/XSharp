@@ -520,7 +520,6 @@ public partial class CommonEnemyIntegrationTests
     }
 
     [Theory]
-    [InlineData(typeof(XSharp.Enemies.X3.Crablaster), (byte) 0x38)]
     [InlineData(typeof(XSharp.Enemies.X3.HeadGunner), (byte) 0x13)]
     [InlineData(typeof(XSharp.Enemies.X3.HeadGunnerCustomer), (byte) 0x42)]
     public void ReviewedX3GenericProjectilesQueueTheirOwnVariantCueOncePerAllocation(Type type, byte command)

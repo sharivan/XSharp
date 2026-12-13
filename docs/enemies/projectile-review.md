@@ -223,17 +223,13 @@ index cannot detect; GPU rendering and emulator equivalence remain unverified.
   The body remains generic; enabling its Original sheet is needed by the child
   and does not add a converted body to the conversion ledger.
 
-- Crablaster: `$07:B930..B9C2` allocates projectile 09 in two roles. Subtype 0
-  initializes script 03 at `$04:F08D`; `$3F:911A..9124` cycles frames 11/12/33
-  at two ticks each. The first two 16x16 frames were already valid, but the old
-  recipe omitted the third spark. The functional cycle now retains all three;
-  its six-tick timing/aimed trajectory still await native control adaptation.
-  Subtype 1 selects script 0E (large frames 31/30), keeps a parent reference and
-  follows the parent's position. It is a separate role, not another frame to add
-  to the flying bullet. A full-cycle headless case checks the real frame pivots
-  and geometry. Native angle/velocity tables, timers and parent-linked control
-  remain pending. The source span keeps the REP-20 context at `$04:F07A` before
-  word loads; decoding that block as an M8 entry produces false instructions.
+- Crablaster: X3 USA `$07:B930..B9C4` allocates projectile 09 in two roles.
+  `$04:F02E..F23C` dispatches the paired sparks and the attached discharge.
+  Each spark uses selector 03, frames 11/12/33 at two ticks per frame.
+  `$06:BDCD` selects offsets (+/-16, +/-10). `$06:D20D` indexes the velocity
+  table at `$06:E18E` for components of magnitude 361/256. The discharge
+  follows the owner with selector 0E and its own 8 HP. See the
+  [contact traces](../parity/x3-tornado-fang/README.md#crablaster-contact).
 
 - Blady: the full reviewed body handler `$07:8580..879E` rolls and opens its own
   blades; it does not throw a returning weapon. `$07:8770` allocates cosmetic

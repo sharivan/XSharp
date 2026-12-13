@@ -182,5 +182,24 @@ when +3B is set. Do not count that contact as killing this actor.
 $0E18 reaches 10,8,6,4,2,0 on 1420,1450,1480,1508,1510,1538.
 $07:B6F2 clears +30 on frame 1509 before the shell transition at 1510.
 A shared unconditional 16-frame immunity would discard the second hit.
-The receiver test covers initial contact only. Shell transitions, movement,
-the +3B branch and the complete multi-drill sequence remain to be ported.
+The attached discharge at $1318 takes the 1493 hit, dropping from 8 to 6 HP.
+The two engine actors use separate HP and drill timers. Body $07:B817 fires
+after 48 active ticks. $07:B889 selects image 1 on shell loss. $07:B839
+waits 4 then 29 active ticks before launching the attached discharge.
+$07:B786 probes 24 pixels ahead at heights 9 and 17 relative to the pivot.
+The import boundary converts bit 7 into CeilingMounted.
+$04:F19C and $04:F1E3 use a signed countdown from $30 for a destroyed ring.
+The engine tests the 49th decrement in a separate synthetic encounter.
+This event does not occur during the captured window.
+
+Regenerate the animation metadata with EnemyExtractor using the X3 USA ROM,
+`--animation-assembly 20 --animation-count 16` and output
+`XSharp.Enemies.X3/Assets/Enemies/Crablaster.animations.json`.
+The movie check extractor writes crablaster.csv for both bodies.
+CrablasterReplaysDrillContactsAndShellTransition supplies the recorded
+drill contacts and initial clock, then checks HP, phase, timers, shell,
+animation, position and velocity across 389 samples. This isolates receiver
+logic. It does not prove free-running shot arrival or spawn timing. The
+movie ends these samples at offscreen removal or death. Terrain probes,
+shell fragments, other weapon resistances, death effects and the later
+walking cycle still need independent original-game validation.

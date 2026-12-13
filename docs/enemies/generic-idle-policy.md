@@ -3,7 +3,7 @@
 Extracting art, identifying a sound or correcting HP does not establish an actor's
 AI. At the user's request, actors that still use the shared generic controller
 remain in `Idle` until their own logic is reviewed against the original game.
-The tested [inventory](generic-idle-policy.json) currently contains 51 actor types
+The tested [inventory](generic-idle-policy.json) currently contains 50 actor types
 and variants from the optional X1/X2/X3 enemy modules.
 
 Hotarion now uses its reviewed horizontal flight, native cosmetic small30 and

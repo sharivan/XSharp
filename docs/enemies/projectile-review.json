@@ -359,7 +359,7 @@
         12,
         33
       ],
-      "Status": "native projectile 09 subtype 0 script 03 includes terminal spark frame 33; generic aimed motion and six-tick adapter retained; native parent-linked subtype 1 pending",
+      "Status": "native projectile 09 twin diagonal sparks use selector 03 and two-tick timing; selector 0E discharge follows owner and takes damage independently",
       "NativeRuntimeParity": "not verified"
     },
     {

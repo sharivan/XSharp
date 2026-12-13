@@ -61,6 +61,11 @@ public partial class CommonEnemyIntegrationTests : IDisposable
     private EnemyDefinition Prepare(Type actorType)
     {
         var definition = (EnemyDefinition) actorType.GetProperty("Data")!.GetValue(null)!;
+        if (actorType == typeof(XSharp.Enemies.X3.Crablaster))
+        {
+            var shot = typeof(XSharp.Enemies.X3.CrablasterShot);
+            Get<Dictionary<string, PrecacheAction>>("precacheActions")[shot.AssemblyQualifiedName!] = new(shot) { Called = true };
+        }
         if (actorType == typeof(XSharp.Enemies.X1.Gulpfer)) PrepareGulpferBubble();
         if (actorType == typeof(XSharp.Enemies.X1.SkyClaw)) PrepareSkyClawEffects();
         if (actorType == typeof(XSharp.Enemies.X1.Missile))
@@ -210,7 +215,7 @@ public partial class CommonEnemyIntegrationTests : IDisposable
             Assert.True(sea.ExtendedRise);
             Assert.Equal((ushort)0,sea.Subtype); // Source byte was translated at the import boundary.
         }
-        else if(enemy is XSharp.Enemies.X1.Gulpfer or XSharp.Enemies.X1.LadderYadder or XSharp.Enemies.X1.SkyClaw or XSharp.Enemies.X1.Hotarion or XSharp.Enemies.X1.LiftCannon or XSharp.Enemies.X1.Missile)Assert.Equal((ushort)0,enemy.Subtype); // Packed fields were translated at import or are unused by the native body.
+        else if(enemy is XSharp.Enemies.X3.Crablaster or XSharp.Enemies.X1.Gulpfer or XSharp.Enemies.X1.LadderYadder or XSharp.Enemies.X1.SkyClaw or XSharp.Enemies.X1.Hotarion or XSharp.Enemies.X1.LiftCannon or XSharp.Enemies.X1.Missile)Assert.Equal((ushort)0,enemy.Subtype); // Packed fields were translated at import or are unused by the native body.
         else Assert.Equal((ushort) 0x40, enemy.Subtype);
         Assert.Equal(new Vector(120, 130), enemy.Origin);
         Assert.True(enemy.SpawnOnNear);
@@ -1253,28 +1258,56 @@ public partial class CommonEnemyIntegrationTests : IDisposable
         Assert.Empty(engine.Entities.OfType<EnemyShot>());
         Assert.Equal(180, actor.ControllerAge);
     }
-    [Fact]
-    public void CrablasterShotIncludesItsOriginalThirdSparkWithoutTheParentLinkedBlast()
+    private static void AdvanceCrablaster(ContentEnemy actor, int frames)
     {
-        var data = Prepare(typeof(XSharp.Enemies.X3.Crablaster));
-        var actor = Spawn(typeof(XSharp.Enemies.X3.Crablaster));
-        typeof(ContentEnemy).GetMethod("Fire", BindingFlags.Instance | BindingFlags.NonPublic)!.Invoke(actor, [new Vector(200, 100)]);
-        var shot = Assert.Single(engine.Entities.OfType<EnemyShot>());
-        shot.NotifySpawn();
-        shot.PostSpawn();
-        int[] originalFrames = [11, 12, 33];
-        for (int tick = 0; tick < 18; tick++)
+        for (int i = 0; i < frames; i++)
         {
-            var expected = data.Art.Frames[originalFrames[tick / 6]];
-            var bounds = shot.CurrentAnimation.CurrentFrameBoundingBox;
-            Assert.Equal(new Vector(expected.Left + expected.OriginX, expected.Top + expected.OriginY), bounds.Origin);
-            Assert.Equal((FixedSingle) 16, bounds.Width);
-            Assert.Equal((FixedSingle) 16, bounds.Height);
-            shot.PreThink();
-            shot.DoFrame();
-            shot.PostThink();
+            actor.PreThink();
+            actor.DoFrame();
+            actor.PostThink();
         }
     }
+
+    [Theory]
+    [InlineData(false, -1)]
+    [InlineData(true, 1)]
+    public void CrablasterFiresTwoDiagonalSparksAfter48Ticks(bool ceiling, int sign)
+    {
+        var type = typeof(XSharp.Enemies.X3.Crablaster);
+        Prepare(type);
+        var requests = new List<XSharp.Engine.Sound.NativeSoundRequest>();
+        engine.NativeSoundRequested += requests.Add;
+        var actor = Spawn(type);
+        actor.UpsideDown = ceiling;
+        AdvanceCrablaster(actor, 47);
+        Assert.Empty(requests);
+        AdvanceCrablaster(actor, 1);
+        Assert.Equal(2, requests.Count);
+        Assert.All(requests, cue => { Assert.Equal(0x38, cue.Command); Assert.Equal(type.FullName, cue.Source); });
+        var shots = engine.Entities.OfType<ContentEnemy>().Where(e => e != actor).OrderBy(e => e.Origin.X.Floor()).ToArray();
+        Assert.Equal(2, shots.Length);
+        for (int index = 0; index < 2; index++)
+        {
+            int dx = index == 0 ? -1 : 1;
+            var shot = shots[index];
+            shot.CreateResources();
+            shot.NotifySpawn();
+            shot.PostSpawn();
+            var muzzle = actor.Origin + (dx * 16, sign * 10);
+            var speed = new Vector(FixedSingle.FromSubpixels(dx * 361), FixedSingle.FromSubpixels(sign * 361));
+            Assert.Equal(speed, shot.Velocity);
+            Assert.Equal(3, shot.Health.Floor());
+            int[] images = [11, 12, 33];
+            for (int tick = 0; tick < 12; tick++)
+            {
+                Assert.Equal(images[tick / 2 % 3], shot.CurrentAnimation.CurrentFrame);
+                Assert.Equal(muzzle + speed * tick, shot.Origin);
+                AdvanceCrablaster(shot, 1);
+            }
+        }
+        Assert.Equal(2, requests.Count);
+    }
+
     private ContentEnemy FireHelitMissile(Direction facing, ushort subtype, byte heightVariant)
     {
         Prepare(typeof(XSharp.Enemies.X3.Helit));

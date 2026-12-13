@@ -1,5 +1,10 @@
 using XSharp.Enemies.Common;
+using XSharp.Enemies.Common.Native;
+using XSharp.Engine;
+using XSharp.Engine.Collision;
+using XSharp.Engine.Content;
 using XSharp.Engine.Entities;
+using XSharp.Engine.Entities.Enemies;
 using XSharp.Engine.Entities.Weapons;
 using XSharp.Engine.Graphics;
 using XSharp.Math.Fixed;
@@ -7,32 +12,282 @@ using XSharp.Math.Fixed.Geometry;
 
 namespace XSharp.Enemies.X3;
 
-/// <summary>Functional Crablaster controller. Health and contact damage from the native five-byte sprite record.
-/// See docs/enemies/common-enemy-roster.md for the functional approximation boundary.</summary>
-public sealed class Crablaster : ContentEnemy
+/// <summary>X3 USA $07:B68F..B9C4. The ring is a separate damage receiver.</summary>
+public sealed class Crablaster : OriginalAnimatedEnemy
 {
-    public static EnemyDefinition Data { get; } = new(typeof(Crablaster), new(EnemyMotion.Patrol, EnemyAttack.Aimed, EnemyDefense.Normal, Health: 12, Damage: 2, Speed: 0.5, Range: 160, Period: 96, Active: 48, JumpSpeed: 4, ShotSpeed: 3));
+    public static EnemyDefinition Data { get; } = new(typeof(Crablaster),
+        new(EnemyMotion.Patrol, EnemyAttack.Aimed, Health: 12, Damage: 2), nativeAnimation: true)
+    {
+        PlacementParameters = (variant, origin) => new { Origin = origin, CeilingMounted = (variant & 128) != 0 }
+    };
     public override EnemyDefinition Definition => Data;
+    public bool CeilingMounted { get; set; }
+
+    private enum Phase { Walk, Rest, Volley, Discharge, BreakShell }
+    private Phase phase;
+    private int timer, stage, steps, rest, releaseTicks;
+    public int AnimationTicks => OriginalAnimation.Remaining;
+    public int AttackTicks => timer;
+    public int ActionCode => (int)phase * 2;
+    private bool shifted;
+    public bool ShellBroken { get; private set; }
+    public int DrillTicks { get; private set; }
+
     [Precache]
     internal static void Precache()
     {
         EnemyDefinition.Precache(Data);
+        Engine.CallPrecacheAction<CrablasterShot>();
     }
 
-    // X3 USA $07:B6A1 selects $06:BDC3, including while the shell is intact.
-    protected override Box GetHitbox() => new(-23, -12, 46, 28);
+    protected override void InitializeOriginalControl()
+    {
+        CheckCollisionWithWorld = CheckCollisionWithSolidSprites = false;
+        UpsideDown = CeilingMounted;
+        ShellBroken = shifted = false;
+        steps = stage = DrillTicks = releaseTicks = 0;
+        phase = Phase.Volley;
+        timer = 48;
+        SetOriginalAnimation(0);
+    }
+
+    protected override void ThinkOriginalControl()
+    {
+        if (releaseTicks > 0 && --releaseTicks == 0)
+            EndDischarge(false);
+        // $07:B6F2 releases the first drill stun early when entering phase 08.
+        if (DrillTicks > 0)
+        {
+            DrillTicks = phase == Phase.BreakShell ? 0 : DrillTicks - 1;
+            return;
+        }
+        AdvanceOriginalAnimation();
+        switch (phase)
+        {
+            case Phase.Volley:
+                if (--timer != 0) break;
+                if (stage == 0)
+                {
+                    Fire(Origin);
+                    stage = 1;
+                    timer = 48;
+                }
+                else
+                    phase = Phase.Walk;
+                break;
+            case Phase.BreakShell:
+                ShellBroken = true;
+                SetOriginalAnimation(1);
+                phase = Phase.Discharge;
+                timer = 4;
+                stage = 0;
+                break;
+            case Phase.Discharge:
+                if (--timer != 0) break;
+                if (stage == 0)
+                {
+                    stage = 1;
+                    timer = 29;
+                }
+                else if (stage == 1)
+                {
+                    if (SpawnShot(0))
+                    {
+                        HitResponse = HitResponse.IGNORE;
+                        ContactDamage = 0;
+                    }
+                    stage = 4;
+                    timer = 29;
+                }
+                else
+                    phase = Phase.Walk;
+                break;
+            case Phase.Walk:
+                if ((OriginalAnimation.Flags & 128) != 0)
+                {
+                    steps++;
+                    phase = Phase.Rest;
+                    rest = 9;
+                    SetOriginalAnimation(ShellBroken ? 1 : 0);
+                }
+                else if (!shifted && (OriginalAnimation.Flags & 15) != 0)
+                {
+                    Origin += (Direction.GetHorizontalSignal() * (OriginalAnimation.Flags & 15), 0);
+                    shifted = true;
+                }
+                if (OriginalAnimation.Remaining == 1) shifted = false;
+                break;
+            case Phase.Rest:
+                if (--rest != 0) break;
+                int x = 24 * Direction.GetHorizontalSignal(), y = UpsideDown ? -1 : 1;
+                if (steps < 7 && !SolidAt(x, 9 * y) && SolidAt(x, 17 * y))
+                    BeginWalk();
+                else
+                {
+                    Direction = Direction == Direction.LEFT ? Direction.RIGHT : Direction.LEFT;
+                    steps = stage = 0;
+                    timer = 1;
+                    phase = ShellBroken ? Phase.Discharge : Phase.Volley;
+                }
+                break;
+        }
+    }
+
+    private bool SolidAt(int x, int y) => ((CollisionData)CollisionAt(Origin + (x, y))).IsSolid();
+
+    private void BeginWalk()
+    {
+        phase = Phase.Walk;
+        stage = 0;
+        shifted = false;
+        SetOriginalAnimation(ShellBroken ? 13 : 2);
+    }
+
+    internal void EndDischarge(bool destroyed)
+    {
+        // $04:F19C, F1E3: a broken discharge waits for DEC $36 to become negative.
+        if (destroyed)
+        {
+            releaseTicks = 0x30 + 1;
+            return;
+        }
+        HitResponse = HitResponse.ACCEPT;
+        ContactDamage = Data.Profile.Damage;
+        steps = 6;
+        rest = 1;
+        stage = 0;
+    }
+
+    protected override void Fire(Vector target)
+    {
+        SpawnShot(-1);
+        SpawnShot(1);
+    }
+
+    private bool SpawnShot(int side)
+    {
+        if (Engine.Entities.Count >= Consts.MAX_ENTITIES - 8) return false;
+        CrablasterShot shot = Engine.Entities.Create<CrablasterShot>();
+        shot.Owner = Engine.Entities.GetReferenceTo(this);
+        shot.Side = side;
+        shot.Origin = side == 0 ? Origin : Origin + (side * 16, UpsideDown ? 10 : -10);
+        shot.Spawn();
+        if (side != 0) PlayNativeSound(0x38, "Crablaster spark shot");
+        return true;
+    }
+
+    protected override void OnTakeDamagePost(Sprite attacker, FixedSingle damage)
+    {
+        base.OnTakeDamagePost(attacker, damage);
+        if (Health <= 0 || damage <= 0) return;
+        if (attacker is X3TornadoFangWeapon && DrillTicks == 0) DrillTicks = 16;
+        if (!ShellBroken && Health < 5) phase = Phase.BreakShell;
+    }
 
     protected override FixedSingle GetWeaponDamage(Sprite attacker, FixedSingle damage)
     {
         // $04:CEDE, resistance row 2 at $06:E55D, columns $0E and $17.
         if (damage > 0 && attacker is X3TornadoFangWeapon drill)
             return drill.Charged ? 6 : 2;
+        return base.GetWeaponDamage(attacker, damage);
+    }
+}
 
+/// <summary>X3 USA $04:F02E..F23C. Side zero denotes the attached discharge.</summary>
+public sealed class CrablasterShot : OriginalAnimatedEnemy, INativeProjectileContact
+{
+    public OriginalGame ProjectileGame => OriginalGame.X3;
+    public byte NativeProjectileId => 9;
+    public bool ExcludeFromShieldScan => Side == 0;
+    public override EnemyDefinition Definition => Crablaster.Data;
+    public EntityReference<Crablaster> Owner { get; set; }
+    public int Side { get; set; }
+    private int lifetime, drillTicks;
+    public int AnimationTicks => OriginalAnimation.Remaining;
+
+    [Precache]
+    internal static void Precache()
+    {
+        // Spawned only by the already precached body.
+    }
+
+    protected override void InitializeOriginalControl()
+    {
+        CheckCollisionWithWorld = CheckCollisionWithSolidSprites = false;
+        ContactDamage = 3;
+        Health = Side == 0 ? 8 : 3;
+        drillTicks = 0;
+        lifetime = 144;
+        UpsideDown = Owner.Target?.UpsideDown == true;
+        Velocity = Side == 0 ? Vector.NULL_VECTOR :
+            new Vector(FixedSingle.FromSubpixels(Side * 361), FixedSingle.FromSubpixels(UpsideDown ? 361 : -361));
+        SetOriginalAnimation(Side == 0 ? 14 : 3);
+    }
+
+    protected override void ThinkOriginalControl()
+    {
+        if (Side == 0 && Owner.Target is not { Alive: true, MarkedToRemove: false })
+        {
+            Kill();
+            return;
+        }
+        if (drillTicks > 0)
+        {
+            drillTicks--;
+            return;
+        }
+        if (Side == 0)
+            Origin = Owner.Target.Origin;
+        else
+        {
+            if (--lifetime == 0)
+            {
+                Kill();
+                return;
+            }
+            Origin += Velocity;
+            if (((CollisionData)CollisionAt(Origin)).IsSolid())
+            {
+                Kill();
+                return;
+            }
+            if (lifetime < 48)
+                Visible = lifetime % (lifetime >= 32 ? 2 : lifetime >= 16 ? 4 : 8) == 0;
+        }
+        AdvanceOriginalAnimation();
+        // $04:F17A suppresses this draw and restarts the loop on clock 3.
+        if (Side == 0)
+        {
+            Visible = (Engine.FrameCounter & 3) != 3;
+            if (!Visible) SetOriginalAnimation(14);
+        }
+    }
+
+    protected override Box GetHitbox() => Side == 0 ? new(-33, -17, 66, 34) : new(-8, -8, 16, 16);
+
+    protected override FixedSingle GetWeaponDamage(Sprite attacker, FixedSingle damage)
+    {
+        if (Side == 0 && damage > 0 && attacker is X3TornadoFangWeapon drill)
+            return drill.Charged ? 6 : 2;
         return base.GetWeaponDamage(attacker, damage);
     }
 
-    protected override void OnProjectileCreated(EnemyShot projectile)
+    protected override void OnTakeDamagePost(Sprite attacker, FixedSingle damage)
     {
-        PlayNativeSound(0x38, "Crablaster spark shot"); // X3 USA $07:B982, successful allocation only.
+        base.OnTakeDamagePost(attacker, damage);
+        if (Side == 0 && attacker is X3TornadoFangWeapon && drillTicks == 0 && damage > 0)
+            drillTicks = 16;
+    }
+
+    protected override void DropItems()
+    {
+        // The projectile pool never rolls the body drop table.
+    }
+
+    protected override void OnDeath()
+    {
+        if (Side == 0 && Owner?.Target is { Alive: true, MarkedToRemove: false } body)
+            body.EndDischarge(Health == 0);
+        base.OnDeath();
     }
 }

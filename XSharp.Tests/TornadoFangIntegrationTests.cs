@@ -1,4 +1,5 @@
 using System.Reflection;
+using XSharp.Enemies.X3;
 using Moq;
 using Moq.Protected;
 using XSharp.Engine;
@@ -40,17 +41,130 @@ public sealed partial class LadderGapPhysicsTests
     [InlineData(true, 6)]
     public void CrablasterAcceptsTornadoFangThroughTheShell(bool charged, int remaining)
     {
+        var (actor, shot) = PrepareCrablasterContact(charged);
+        Assert.True(shot.CanHit(actor));
+        shot.Hit(actor);
+        Assert.Equal(remaining, actor.Health.Floor());
+        Assert.Equal(actor.Origin + (0, 2), actor.Hitbox.Center);
+        Assert.Equal(46, actor.Hitbox.Width.Floor());
+        Assert.Equal(28, actor.Hitbox.Height.Floor());
+    }
+
+    [Theory]
+    [InlineData(1300, 215)]
+    [InlineData(1365, 174)]
+    public void CrablasterReplaysDrillContactsAndShellTransition(int start, int count)
+    {
+        var (body, drill) = PrepareCrablasterContact(false);
+        typeof(BaseEngine).GetProperty(nameof(BaseEngine.RNG))!.SetValue(engine, new RNG(1));
+        body.KillOnOffscreen = false;
+        body.SmallHealthDropOdd = body.SmallAmmoDropOdd = 0;
+        var rows = File.ReadLines(Path.Combine(AppContext.BaseDirectory, "Fixtures", "X3", "crablaster.csv"))
+            .Skip(1).Select(line => line.Split(',').Select(int.Parse).ToArray()).Where(row => row[0] == start).ToArray();
+        Assert.Equal(count, rows.Length);
+        body.Origin = (rows[0][12], rows[0][13]);
+        CrablasterShot ring = null;
+        var clock = typeof(BaseEngine).GetProperty(nameof(BaseEngine.FrameCounter))!;
+        foreach (var row in rows)
+        {
+            clock.SetValue(engine, (long)rows[0][16] + row[1] - start);
+            Assert.Equal(row[16], engine.FrameCounter & 255);
+            if (row[1] > start)
+            {
+                body.PreThink();
+                body.DoFrame();
+                body.PostThink();
+                if (ring is { Alive: true })
+                {
+                    ring.PreThink();
+                    ring.DoFrame();
+                    ring.PostThink();
+                    Assert.Equal(body.Origin, ring.Origin);
+                }
+                if (ring is { Spawning: true })
+                {
+                    ring.KillOnOffscreen = false;
+                    ring.CreateResources();
+                    ring.NotifySpawn();
+                    ring.PostSpawn();
+                }
+                ring ??= engine.Entities.OfType<CrablasterShot>().SingleOrDefault(s => s.Side == 0);
+            }
+            if (row[2] != 0)
+            {
+                drill.Hurt(body, 2);
+                if (ring is { Alive: true }) drill.Hurt(ring, 2);
+            }
+            if (ring is { Alive: true })
+            {
+                Assert.Equal(row[17], ring.CurrentAnimation.CurrentFrame);
+                Assert.True(row[18] == ring.AnimationTicks, $"Ring tick {row[1]} expected {row[18]}, got {ring.AnimationTicks}, age {ring.ControllerAge}, clock {engine.FrameCounter}");
+            }
+            Assert.Equal(row[3], body.Health.Floor());
+            Assert.Equal(row[4], body.DrillTicks);
+            Assert.Equal(row[5] != 0, body.ShellBroken);
+            Assert.Equal(row[6] != 0, body.IgnoreShots);
+            Assert.Equal(row[7], body.CurrentAnimation.CurrentFrame);
+            Assert.Equal(row[8], body.AnimationTicks);
+            Assert.Equal(row[9], body.AttackTicks);
+            if (row[3] > 0) Assert.Equal(row[10], body.ActionCode);
+            Assert.Equal(row[11], ring is { Alive: true } ? ring.Health.Floor() : 0);
+            Assert.Equal(new Vector(row[12], row[13]), body.Origin);
+            Assert.Equal(new Vector(XSharp.Math.Fixed.FixedSingle.FromSubpixels(row[14]),
+                XSharp.Math.Fixed.FixedSingle.FromSubpixels(-row[15])), body.Velocity);
+        }
+    }
+
+    [Fact]
+    public void CrablasterDefersBodyExposureUntilTheDestroyedRingCounterUnderflows()
+    {
+        var (body, drill) = PrepareCrablasterContact(false);
+        typeof(BaseEngine).GetProperty(nameof(BaseEngine.RNG))!.SetValue(engine, new RNG(1));
+        body.Origin = (180, 100);
+        body.Health = 6;
+        drill.Hurt(body, 2);
+        void Step()
+        {
+            body.PreThink();
+            body.DoFrame();
+            body.PostThink();
+        }
+        for (int i = 0; i < 35; i++) Step();
+        var ring = Assert.Single(engine.Entities.OfType<CrablasterShot>());
+        Assert.Equal(0, ring.Side);
+        ring.NotifySpawn();
+        ring.PostSpawn();
+        Assert.True(body.IgnoreShots);
+        ring.Break();
+        for (int i = 0; i < 48; i++)
+        {
+            Step();
+            Assert.True(body.IgnoreShots);
+        }
+        Step();
+        Assert.True(body.AcceptShots);
+        Assert.Equal(2, body.ContactDamage.Floor());
+    }
+
+    private (Crablaster, X3TornadoFangWeapon) PrepareCrablasterContact(bool charged)
+    {
         var player = PrepareTornadoFang();
         var type = typeof(XSharp.Enemies.X3.Crablaster);
         var data = XSharp.Enemies.X3.Crablaster.Data;
         var flags = BindingFlags.Instance | BindingFlags.NonPublic;
         T Field<T>(string name) => (T)typeof(BaseEngine).GetField(name, flags)!.GetValue(engine)!;
         Field<Dictionary<string, PrecacheAction>>("precacheActions")[type.AssemblyQualifiedName!] = new(type) { Called = true };
+        foreach (var dependency in new[] { typeof(CrablasterShot), typeof(ExplosionEffect) })
+            Field<Dictionary<string, PrecacheAction>>("precacheActions")[dependency.AssemblyQualifiedName!] = new(dependency) { Called = true };
         var sheet = new Sheet();
         XSharp.Enemies.Common.EnemyDefinition.AddSequences(sheet, data);
         var sheets = Field<List<SpriteSheet>>("spriteSheets");
         Field<Dictionary<string, int>>("spriteSheetsByName")[data.Key] = sheets.Count;
         sheets.Add(sheet);
+        var explosion = new Sheet();
+        explosion.AddFrameSquence("Explosion").AddFrame(new Box(0, 0, 8, 8), Box.EMPTY_BOX);
+        Field<Dictionary<string, int>>("spriteSheetsByName")["Explosion"] = sheets.Count;
+        sheets.Add(explosion);
         typeof(BaseEngine).GetField("precachedPalettes", flags)!.SetValue(engine, new List<Palette> { null! });
         Field<Dictionary<string, int>>("precachedPalettesByName")[data.Key] = 0;
         var channel = new Mock<SoundChannel>(1f);
@@ -70,12 +184,7 @@ public sealed partial class LadderGapPhysicsTests
         actor.CreateResources();
         actor.NotifySpawn();
         actor.PostSpawn();
-        Assert.True(shot.CanHit(actor));
-        shot.Hit(actor);
-        Assert.Equal(remaining, actor.Health.Floor());
-        Assert.Equal(actor.Origin + (0, 2), actor.Hitbox.Center);
-        Assert.Equal(46, actor.Hitbox.Width.Floor());
-        Assert.Equal(28, actor.Hitbox.Height.Floor());
+        return (actor, shot);
     }
 
     private Probe PrepareTornadoFang()
