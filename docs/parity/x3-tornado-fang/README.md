@@ -98,12 +98,34 @@ Use `tests/XSharp.LevelSmoke --penguin 0 --tornado-fang` with the X3 asset packa
 
 Remaining work is explicit: native per-receiver damage/negative-response
 handlers, victim shared cooldown semantics, exact host subframe gun projection,
-wall contact edge cases, small-pool0B debris emission and its pressure
-behavior, X3 destructible-map import recipes and full original movie/PPU parity.
+wall contact edge cases, X3 destructible-map import recipes and full original movie/PPU parity.
 The adapter exposes native weapon columns0E/17 for reviewed receivers; its generic
 fallback damage is2/1 and must not be mistaken for every original target's row.
-The headless debris request is retained, but its native visual actor is not yet
-bound. These limits remain part of the broad active goal.
+
+
+## Drill contact debris
+
+$01:ABDC and $01:C046 allocate effect $10 from the shared 40-slot pool
+at $1818. Both select animation $0B on sheet $13 and invert the drill's
+horizontal facing. The ordinary path samples the saved contact (+33/+35)
+before the next movement. The wall path places the origin four pixels
+opposite the drill direction and four pixels up. The charged contact counter
+requests the effect on each sixteenth contact. Sound $45 follows successful
+allocation. The pool-full branch skips both the visual and the cue.
+
+The [capture extractor](../../../tools/parity/extract_x23_movie_checks.py)
+identifies the effect by sheet and script pointer $8DB0. The recorded
+[360 samples](../x23-movies/drill-debris.csv) cover twelve ordinary and
+twelve charged emissions. Images 20 through 26 last two ticks each. Image
+27 lasts one tick before removal. The effect uses the existing precached
+atlas and retains its animation clock and slot through save/load.
+
+Movie tests feed the captured receiver responses, then check emission
+timing and position. A separate entity test checks each image and lifetime.
+The wall test covers suppression with all 40 slots occupied. The muted
+level smoke checks live contact, cue request, visible actor and continuation
+through saves and BK2 playback. This does not compare rendered pixels or
+prove the receiver AI independently reproduces every contact.
 
 ## [Movie regression checks](../x23-movies/README.md)
 

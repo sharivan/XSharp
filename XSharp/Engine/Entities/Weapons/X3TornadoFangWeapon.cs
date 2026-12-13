@@ -2,6 +2,8 @@ using System.Collections.Generic;
 using XSharp.Engine.Content;
 using XSharp.Engine.Collision;
 using XSharp.Engine.Entities.Enemies;
+using XSharp.Engine.Entities.Effects;
+using XSharp.Engine.Parity;
 using XSharp.Engine.Graphics;
 using XSharp.Engine.Players;
 using XSharp.Engine.Sound;
@@ -14,7 +16,7 @@ namespace XSharp.Engine.Entities.Weapons;
 [NativeSoundGame(OriginalGame.X3)]
 public sealed class X3TornadoFangWeapon : Weapon, INativeWeaponAttack, IPlayerFiringPoseSource
 {
-    [Precache] internal new static void Precache()=>Engine.PrecacheTornadoFangArt();
+    [Precache] internal new static void Precache()=>Engine.PrecacheEntityAssets<X3DrillDebris>();
     private X3TornadoFangControl normal = new();
     private X3ChargedTornadoFangControl charge = new();
     [XSharp.Serialization.NotSerializable]
@@ -84,6 +86,8 @@ public sealed class X3TornadoFangWeapon : Weapon, INativeWeaponAttack, IPlayerFi
                 Attachment(out var gun,out byte image);
                 bool held=PlayerOwner.Keys.HasFlag(Keys.SHOT) && HoldsFiringPose(PlayerOwner) && Engine.GetWeaponEnergy(BaseEngine.TornadoFangWeaponId)>0;
                 charge.Step(gun,Direction==Direction.RIGHT,image,held,PlayerOwner.WallSliding);
+                if (charge.DebrisRequested)
+                    EmitDebris(charge.Origin + (Direction == Direction.RIGHT ? -4 : 4, -4));
                 if(charge.EnergyDebit!=0)Engine.DebitTornadoFang();
                 bool drawn=charge.Origin.X>=Engine.Camera.Left-32 && charge.Origin.X<Engine.Camera.Right+32 &&
                     charge.Origin.Y>=Engine.Camera.Top-32 && charge.Origin.Y<Engine.Camera.Bottom+32;
@@ -91,13 +95,34 @@ public sealed class X3TornadoFangWeapon : Weapon, INativeWeaponAttack, IPlayerFi
             }
             else
             {
+                // +33/+35 retain the receiver contact before drilling motion.
+                Vector contact = normal.Origin;
                 normal.Step(Engine.Camera.Left.Floor(),Engine.Camera.Top.Floor(),Engine.Camera.Width.Floor(),Engine.Camera.Height.Floor());
-                if(normal.SoundRequested is {} sound)PlayCue(sound);
+                if (normal.DebrisRequested) EmitDebris(contact);
+                else if (normal.SoundRequested is {} sound) PlayCue(sound);
                 if(normal.ExplosionRequested)Engine.CreateExplosionEffect(normal.Origin,nativeGame:OriginalGame.X3);
             }
         }
         Sync();if(!(Charged?charge.Alive:normal.Alive))Kill();
     }
+    private void EmitDebris(Vector origin)
+    {
+        var pool = Engine.UseOriginalObjectSlots ? SnesObjectPoolController.GetOrCreate(Engine, 0x1818, 32, 40).Pool : null;
+        if (Engine.Entities.Count >= Consts.MAX_ENTITIES || pool is { HasFree: false }) return;
+        X3DrillDebris effect = Engine.Entities.Create<X3DrillDebris>();
+        if (pool != null)
+        {
+            if (!pool.TryAllocate(effect.Index, out var slot))
+                throw new System.InvalidOperationException("Drill debris allocation changed.");
+            effect.NativeSlot = slot;
+        }
+        effect.Origin = origin.RoundToFloor();
+        effect.InitialDirection = Direction.Oposite();
+        effect.Layer = Layer;
+        effect.Spawn();
+        PlayCue(0x45);
+    }
+
     private void Sync()
     {
         Origin=Charged?charge.Origin:normal.Origin;Velocity=Charged?charge.Velocity:normal.Velocity;

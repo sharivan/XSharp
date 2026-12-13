@@ -37,6 +37,10 @@ internal static class TornadoFangSmoke
         var target=engine.Entities.Create<SpinWheelSmoke.Target>(new{Origin=Shots()[0].Origin});target.Target.Spawn();
         for(int i=0;i<3;i++)Tick();
         Require(target.Target.Health<32,"The ordinary drill did not damage a touching receiver.");
+        Require(engine.Entities.OfType<XSharp.Engine.Entities.Effects.X3DrillDebris>().Any(e => e.Alive && e.Visible),
+            "The ordinary drill did not emit visible debris on contact.");
+        Require(cues.Any(c => c.Command == 0x45 && c.Game == XSharp.Engine.Content.OriginalGame.X3),
+            "Missing Tornado Fang drill contact sound.");
         using var state=new MemoryStream();Save();var expected=Trace(40);Restore();
         Require(expected.SequenceEqual(Trace(40)),"Ordinary full-state continuation diverged.");
         Restore();string movie=Path.Combine(Path.GetTempPath(),"xsharp-fang-"+Guid.NewGuid().ToString("N")+".bk2");
@@ -93,6 +97,8 @@ internal static class TornadoFangSmoke
             {
                 Tick(keys);rows.Add(JsonSerializer.Serialize(new{engine.FrameCounter,seed=engine.RNG.Value,
                     player=engine.Player.Origin.ToString(),energy=engine.GetWeaponEnergy("tornado_fang"),
+                    debris=engine.Entities.OfType<XSharp.Engine.Entities.Effects.X3DrillDebris>().Where(e=>e.Alive)
+                        .Select(e=>new{e.Index,e.Visible,e.Direction,origin=e.Origin.ToString(),e.CurrentAnimation.CurrentFrame,e.NativeSlot.Address}),
                     shots=Shots().Select(w=>new{w.Index,w.Charged,w.SplitVolley,w.LowerDrill,w.OrdinaryState,w.ChargedState})}));
             }
             return rows.ToArray();

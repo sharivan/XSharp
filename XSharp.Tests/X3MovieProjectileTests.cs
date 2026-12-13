@@ -80,6 +80,9 @@ public class X3MovieProjectileTests
         var rows = File.ReadLines(path).Skip(1).Select(line => line.Split(',').Select(int.Parse).ToArray())
             .Where(row => row[0] == first).ToArray();
         Assert.Equal(last - first + 1, rows.Length);
+        var debris = File.ReadLines(Path.Combine(AppContext.BaseDirectory, "Fixtures/X3/drill-debris.csv"))
+            .Skip(1).Select(line => line.Split(',').Select(int.Parse).ToArray())
+            .Where(r => r[2] == 0 && r[5] == 1).ToDictionary(r => r[0]);
         var drill = new X3ChargedTornadoFangControl();
         foreach (var row in rows)
         {
@@ -95,6 +98,12 @@ public class X3MovieProjectileTests
             Assert.Equal(row[7], state.Age);
             Assert.Equal(row[8], state.GraphicsClock);
             Assert.Equal(row[9], state.ContactClock);
+            Assert.Equal(debris.ContainsKey(row[1]), drill.DebrisRequested);
+            if (drill.DebrisRequested)
+            {
+                var burst = debris[row[1]];
+                Assert.Equal(new Vector(burst[3], burst[4]), drill.Origin.RoundToFloor() + (right ? -4 : 4, -4));
+            }
             Assert.Equal(row[10], energy);
             if (state.Attached) Assert.Equal(new Vector(row[13], row[14]), drill.Origin.RoundToFloor());
         }
@@ -194,12 +203,17 @@ public class X3MovieProjectileTests
         var ice = new X3FrostShieldControl();
         var drill = new X3TornadoFangControl();
         bool frost = first[4] == 13;
+        var debris = File.ReadLines(Path.Combine(AppContext.BaseDirectory, "Fixtures/X3/drill-debris.csv"))
+            .Skip(1).Select(line => line.Split(',').Select(int.Parse).ToArray())
+            .Where(r => r[2] == 0 && r[5] == 0).ToDictionary(r => r[0]);
+        Assert.Equal(12, debris.Count);
         if (frost) ice.Begin(gun, first[6] != 0, 0, start != 168);
         else drill.Begin(gun, first[6] != 0, first[5] != 0, first[5] == 129);
         for (int i = start; i <= end; i++)
         {
             var row = samples[i - start];
             // Inject only the observed contact, never the next pose or speed.
+            var contact = drill.Origin.RoundToFloor();
             if (i == 291) ice.Contact();
             if (i > start && samples[i - start][3] == 0)
             {
@@ -207,19 +221,22 @@ public class X3MovieProjectileTests
                 else drill.Step(row[14], row[15]);
             }
             // Receiver writes occur after the actor movement in this capture.
-            if (start switch
-            {
-                1343 => i is 1343 or 1373 or 1403 or 1433 or 1463 or 1493,
-                1420 => i is 1420 or 1450 or 1480 or 1510,
-                1508 => i is 1508 or 1538,
-                _ => false
-            }) drill.DrillContact(receiverDestroyed: i == 1538);
+            if (!frost && row[17] is 6 or 8)
+                drill.DrillContact(receiverDestroyed: row[17] == 6);
             int[] actual = frost
                 ? [ice.Snapshot.X, ice.Snapshot.Y, ice.Snapshot.Vx, ice.Snapshot.NativeVy, ice.Snapshot.Phase, ice.Image, ice.Snapshot.Disabled]
                 : [drill.Snapshot.X, drill.Snapshot.Y, drill.Snapshot.Vx, drill.Snapshot.NativeVy, drill.Snapshot.Phase, drill.Image, drill.Snapshot.Disabled];
             Assert.Equal(i, row[2]);
             if (!frost)
             {
+                bool response = i > start && samples[i - start - 1][17] is 6 or 8;
+                Assert.Equal(response, drill.DebrisRequested);
+                if (response)
+                {
+                    var burst = debris[i];
+                    Assert.Equal(new Vector(burst[3], burst[4]), contact);
+                    Assert.Equal((byte?)0x45, drill.SoundRequested);
+                }
                 Assert.True(drill.Visible == (row[16] != 0), $"Draw state at {i} slot {slot}");
                 Assert.True(drill.Alive == (row[17] != 10), $"Retirement at {i} slot {slot}");
             }

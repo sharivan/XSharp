@@ -42,6 +42,7 @@ def extract(root, output):
     scans = []
     shields = []
     drills = []
+    debris = []
     trails = []
     shards = []
     neon = []
@@ -85,6 +86,26 @@ def extract(root, output):
                              lag_flags=sum(int(row["lag"]) for row in rows[1:]),
                              movie_sha256=meta["movie_sha256"], scene_sha256=meta["scene_memory"]["sha256"]))
         if name == "Tornado Fang":
+            # Effect $10 shares its dispatcher with other sheets. Sheet $13,
+            # script $8DB0 identifies the drill debris, including overlapping slots.
+            for frame in range(1, count + 1):
+                base = frame * 8192
+                for slot in range(0x1818, 0x1D18, 32):
+                    pos = base + slot
+                    if not scene[pos] or scene[pos+10] != 0x10 or scene[pos+22] != 0x13:
+                        continue
+                    if scene[pos+20:pos+22] != bytes.fromhex("B08D") or scene[pos+19] != 2:
+                        continue
+                    for age in range(32):
+                        at = pos + age * 8192
+                        actor = scene[at:at+32]
+                        if not actor[0] or actor[10] != 0x10 or actor[22] != 0x13:
+                            break
+                        debris.append([frame, slot, age, *struct.unpack_from("<H", actor, 5),
+                                       *struct.unpack_from("<H", actor, 8), (actor[17] >> 6) & 1,
+                                       actor[23] & 127, actor[19]])
+                    else:
+                        raise ValueError(f"Unbounded drill effect at {frame}")
             with zipfile.ZipFile(folder / "source.bk2") as movie:
                 pads = [s[4:16] for s in movie.read("Input Log.txt").decode("utf-8-sig").splitlines()
                         if s.startswith("|")]
@@ -198,6 +219,10 @@ def extract(root, output):
                                 struct.unpack_from("<H", scene, (i-1)*8192 + 0x1E60)[0],
                                 int(bool(b[14])), b[1]])
     output.mkdir(parents=True, exist_ok=True)
+    with (output / "drill-debris.csv").open("w", newline="") as stream:
+        writer = csv.writer(stream, lineterminator=chr(10))
+        writer.writerow("start slot age x y right image remaining".split())
+        writer.writerows(debris)
     with (output / "health-recovery.csv").open("w", newline="") as stream:
         writer = csv.writer(stream, lineterminator=chr(10))
         writer.writerow("start frame hp capacity remaining gate late".split())

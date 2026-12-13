@@ -3,6 +3,7 @@ using XSharp.Engine;
 using XSharp.Engine.Content;
 using XSharp.Engine.Entities;
 using XSharp.Engine.Entities.Weapons;
+using XSharp.Engine.Entities.Effects;
 using XSharp.Engine.Games;
 using XSharp.Engine.Graphics;
 using XSharp.Engine.Levels;
@@ -51,6 +52,7 @@ public sealed partial class LadderGapPhysicsTests
         names["X Effects"] = sheets.Count;
         sheets.Add(effects);
         var actions=(Dictionary<string,PrecacheAction>)typeof(BaseEngine).GetField("precacheActions",flags)!.GetValue(engine)!;
+        actions[typeof(X3DrillDebris).AssemblyQualifiedName!] = new PrecacheAction(typeof(X3DrillDebris)) { Called = true };
         actions[typeof(X3TornadoFangWeapon).AssemblyQualifiedName!]=new PrecacheAction(typeof(X3TornadoFangWeapon)){Called=true};
         engine.RegisterSpecialWeapon(new("tornado_fang","Tornado Fang",7168,256)
         {SourceGame=OriginalGame.X3,ChargeGame=OriginalGame.X3,ChargedShotCost=768,MinimumShotEnergy=256,EnergyUnitsPerPoint=256,NativeEnergyCosts=true},
@@ -105,8 +107,10 @@ public sealed partial class LadderGapPhysicsTests
         Assert.Contains(requests,r=>r.Game==OriginalGame.X3&&r.Command==0x44);
         Assert.False(engine.TryFireSelectedWeapon(player,false));
     }
-    [Fact]
-    public void ChargedFangStopsWallDescentOnlyAfterDrillContact()
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void ChargedFangStopsWallDescentOnlyAfterDrillContact(bool full)
     {
         var player = PrepareTornadoFang();
         player.ApplyConsolePhysics(PlayerPhysicsProfile.MegaManX3);
@@ -126,7 +130,18 @@ public sealed partial class LadderGapPhysicsTests
         var think = typeof(X3TornadoFangWeapon).GetMethod("OnThink", BindingFlags.NonPublic | BindingFlags.Instance)!;
         typeof(X3TornadoFangWeapon).GetField("initializedFrame", BindingFlags.NonPublic | BindingFlags.Instance)!.SetValue(shot, -1L);
         var start = player.Origin.Y;
-        for (int i = 1; i <= 24; i++)
+        if (full)
+        {
+            engine.UseOriginalObjectSlots = true;
+            var actions = (Dictionary<string, PrecacheAction>)typeof(BaseEngine)
+                .GetField("precacheActions", BindingFlags.NonPublic | BindingFlags.Instance)!.GetValue(engine)!;
+            actions[typeof(SnesObjectPoolController).AssemblyQualifiedName!] = new PrecacheAction(typeof(SnesObjectPoolController)) { Called = true };
+            var pool = SnesObjectPoolController.GetOrCreate(engine, 0x1818, 32, 40).Pool;
+            for (int i = 0; i < 40; i++) Assert.True(pool.TryAllocate(1000 + i, out _));
+        }
+        var cues = new List<NativeSoundRequest>();
+        engine.NativeSoundRequested += cues.Add;
+        for (int i = 1; i <= 27; i++)
         {
             player.Tick(toward);
             Assert.True(player.WallSliding);
@@ -137,9 +152,58 @@ public sealed partial class LadderGapPhysicsTests
             Assert.Equal(expectedGun, shot.Origin);
             Assert.Equal(start + System.Math.Clamp(i - 8, 0, 4) * player.Physics.WallSlideSpeed, player.Origin.Y);
         }
+        if (full)
+        {
+            Assert.DoesNotContain(cues, cue => cue.Command == 0x45);
+            Assert.Empty(engine.Entities.OfType<X3DrillDebris>());
+        }
+        else
+        {
+            Assert.Single(cues, cue => cue.Game == OriginalGame.X3 && cue.Command == 0x45);
+            var effect = Assert.Single(engine.Entities.OfType<X3DrillDebris>());
+            Assert.Equal(Direction.RIGHT, effect.InitialDirection);
+            Assert.Equal(shot.Origin.RoundToFloor() + (4, -4), effect.Origin);
+        }
         shot.Kill();
         player.Tick(toward);
         Assert.Equal(player.Physics.WallSlideSpeed, player.Velocity.Y);
+    }
+
+    [Fact]
+    public void DrillDebrisMatchesAllMovieImagesAndRetiresBeforeLooping()
+    {
+        PrepareTornadoFang();
+        var rows = File.ReadLines(Path.Combine(AppContext.BaseDirectory, "Fixtures/X3/drill-debris.csv"))
+            .Skip(1).Select(line => line.Split(',').Select(int.Parse).ToArray()).GroupBy(r => r[0]).ToArray();
+        Assert.Equal(24, rows.Length);
+        var clock = typeof(BaseEngine).GetProperty(nameof(BaseEngine.FrameCounter))!;
+        foreach (var burst in rows)
+        {
+            Assert.Equal(15, burst.Count());
+            var first = burst.First();
+            clock.SetValue(engine, (long)burst.Key);
+            X3DrillDebris effect = engine.Entities.Create<X3DrillDebris>();
+            effect.Origin = (first[3], first[4]);
+            effect.InitialDirection = first[5] == 0 ? Direction.LEFT : Direction.RIGHT;
+            effect.Spawn();
+            effect.CreateResources();
+            effect.NotifySpawn();
+            effect.PostSpawn();
+            foreach (var row in burst)
+            {
+                clock.SetValue(engine, (long)burst.Key + row[2]);
+                effect.PreThink();
+                effect.DoFrame();
+                Assert.True(effect.Visible);
+                Assert.Equal(new Vector(row[3], row[4]), effect.Origin.RoundToFloor());
+                Assert.Equal(row[5] == 0 ? Direction.LEFT : Direction.RIGHT, effect.Direction);
+                Assert.Equal(row[6], effect.CurrentAnimation.CurrentFrame);
+            }
+            clock.SetValue(engine, (long)burst.Key + burst.Count());
+            effect.PreThink();
+            effect.DoFrame();
+            Assert.False(effect.Visible);
+        }
     }
 
     [Fact]
