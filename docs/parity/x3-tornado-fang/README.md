@@ -55,15 +55,17 @@ twice. Reflection has a separate non-damaging arc. Accepted custom receiver
 contacts use a bounded drilling/backoff policy and16-update contact cooldown.
 
 The charged drill follows gun-image offsets, retains X's firing pose, cycles
-raw uploads every other accepted update, and launches a detached arc when Shot
-is released, the selection changes, the owner is interrupted or energy expires.
+raw uploads every other accepted update and retires on Shot release or empty
+energy ($01:AF4A). The separate routine 04 arc ($01:BF1B) remains available
+in the controller. Its gameplay trigger is unconfirmed.
 The wall-contact pose uses its source collision box, including its zero extent.
 All graphics/player palettes and native Common audio are prepared during level
 loading. Cue44 also serves Blady; cue45 now has a regenerable semantic clip name
 and matching individual manifest. The rename map retains the original hash name.
 
-The initial charged price is0100 base plus0200 extra, with the shared X3 armor
-discounts. At BEBA..BEC4, every64 accepted updates repeat request04 through
+Deployment at $04:B7C5 has no additional cost. The sustain price is $0100
+base plus $0200 extra, with shared X3 armor discounts. At BEBA..BEC4,
+every 64 accepted updates request kind 04 through
 04:A556/A55A. **04 is a request kind, not four fractional energy units.** That
 helper reads the same base/extra tables, discounts them separately and clamps
 remaining energy to zero. The generated data retains both costs; functional
@@ -78,8 +80,9 @@ player_armor_arms x3
 ```
 
 Or start with `XSHARP_WEAPONS=tornado_fang`; the X3 data package must be mounted.
-An initial press fires an ordinary shot. Hold/release to create the charged
-drill, then hold Shot again to sustain it. The ordinary shot's price is separate.
+An initial press fires an ordinary shot. Keep holding Shot to deploy and
+sustain the charged drill once the ordinary drill clears. Release to stop it.
+The ordinary shot's price is separate.
 
 ## Validation and remaining fidelity
 
@@ -88,14 +91,14 @@ admission, reflected arcs, attachment, hitboxes, upload clock, native periodic
 cost/discounts, cached creation and binary continuation. ROM-enabled extraction
 tests check dispatch, deterministic exports, all phase/pose tiles and cost data.
 The muted D3D9 smoke exercises real input, energy, ordinary/split/charged shots,
-receiver damage, detached motion,40-update save continuation and ordinary BK2
+receiver damage, release, depletion, 40-update save continuation and ordinary BK2
 continuation. The smoke also checks that no sheets or sounds load during play.
 Use `tests/XSharp.LevelSmoke --penguin 0 --tornado-fang` with the X3 asset package;
 `--original-object-slots` repeats the checks with constrained weapon allocation.
 
 Remaining work is explicit: native per-receiver damage/negative-response
 handlers, victim shared cooldown semantics, exact host subframe gun projection,
-charged wall-slide player control, small-pool0B debris emission and its pressure
+wall contact edge cases, small-pool0B debris emission and its pressure
 behavior, X3 destructible-map import recipes and full original movie/PPU parity.
 The adapter exposes native weapon columns0E/17 for reviewed receivers; its generic
 fallback damage is2/1 and must not be mistaken for every original target's row.

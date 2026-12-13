@@ -110,11 +110,11 @@ public sealed class X3TornadoFangTests
         Assert.Equal(0,drill.Hitbox.Height.Floor());
     }
     [Fact]
-    public void ReleaseRetainsLastGunAndFacingThenFliesWithNativeGravityInsteadOfFollowingX()
+    public void ExplicitDetachRetainsLastGunAndFacingThenFliesWithNativeGravityInsteadOfFollowingX()
     {
         var drill=new X3ChargedTornadoFangControl();drill.Begin((100,100),false);
         var attachedBox=drill.Hitbox;
-        drill.Step((900,900),true,12,false);Assert.False(drill.Attached);Assert.Equal(new Vector(100,100),drill.Origin);
+        drill.Detach();Assert.False(drill.Attached);Assert.Equal(new Vector(100,100),drill.Origin);
         Assert.Equal(attachedBox,drill.Hitbox);
         Assert.Equal(new Vector(-3,-3),drill.Velocity);
         drill.Step((900,900),true,12,true);Assert.Equal(new Vector(97,97.25),drill.Origin);
@@ -148,7 +148,8 @@ public sealed class X3TornadoFangTests
         for(int i=0;i<59;i++)drill.Step((100,100),false,16,true);var clone=Clone(drill);
         for(int i=0;i<80;i++)
         {
-            drill.Step((100,100),false,16,i<7);clone.Step((100,100),false,16,i<7);
+            if(i==7){drill.Detach();clone.Detach();}
+            drill.Step((100,100),false,16,true);clone.Step((100,100),false,16,true);
             Assert.Equal(drill.Snapshot,clone.Snapshot);Assert.Equal(drill.EnergyDebit,clone.EnergyDebit);
         }
     }

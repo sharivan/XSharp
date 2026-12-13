@@ -134,7 +134,7 @@ public sealed class X3TornadoFangControl
 /// <summary>X3 USA01:BE58. Held drill follows image-specific native gun/OAM
 /// offsets, changes pose on wall contact and repeats charged request04 each64
 /// updates. A55A interprets04 as a request kind, not a fractional energy amount.
-/// Releasing does not remove it instantly: BF1B launches the detached drill.</summary>
+/// Release retires via AF4A. BF1B is a separate routine-04 launch.</summary>
 [Serializable]
 public sealed class X3ChargedTornadoFangControl
 {
@@ -201,7 +201,7 @@ public sealed class X3ChargedTornadoFangControl
             if(!Visible) { Retire();return; }
             vy=unchecked((short)(vy-64));x=(x+vx)&0xFFFFFF;y=(y-vy)&0xFFFFFF;animation.Advance();return;
         }
-        if(!held) { Detach();return; }
+        if(!held) { Retire();return; }
         age++;if((age&63)==0)EnergyDebit=X3TornadoFangData.BaseCost+X3TornadoFangData.ChargedExtraCost;
         right=facingRight;x=gun.X.RawValue>>8;y=gun.Y.RawValue>>8;image=pose;
         if(image==14 && wallContact)

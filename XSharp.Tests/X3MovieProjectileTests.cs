@@ -10,6 +10,34 @@ namespace XSharp.Tests;
 
 public class X3MovieProjectileTests
 {
+    [Theory]
+    [InlineData(784, 1202, 6144)]
+    [InlineData(1820, 1884, 512)]
+    public void HeldDrillMatchesDeploymentThroughRemoval(int first, int last, int energy)
+    {
+        var path = Path.Combine(AppContext.BaseDirectory, "Fixtures", "X3", "charged-drill.csv");
+        var rows = File.ReadLines(path).Skip(1).Select(line => line.Split(',').Select(int.Parse).ToArray())
+            .Where(row => row[0] == first).ToArray();
+        Assert.Equal(last - first + 1, rows.Length);
+        var drill = new X3ChargedTornadoFangControl();
+        foreach (var row in rows)
+        {
+            bool right = row[4] != 0;
+            Assert.True(X3ChargedTornadoFangControl.TryAttachment((100, 100), (byte)row[3], right, out var gun, out byte pose));
+            if (row[1] == first) drill.Begin(gun, right, pose);
+            drill.Step(gun, right, pose, row[2] != 0 && energy > 0, row[3] == 41);
+            energy = System.Math.Max(0, energy - drill.EnergyDebit);
+            var state = drill.Snapshot;
+            Assert.Equal(row[5] == 2, state.Attached);
+            Assert.Equal(row[5] == 2, state.Alive);
+            Assert.Equal(row[6], state.Image);
+            Assert.Equal(row[7], state.Age);
+            Assert.Equal(row[8], state.GraphicsClock);
+            Assert.Equal(row[9], state.ContactClock);
+            Assert.Equal(row[10], energy);
+        }
+    }
+
     [Fact]
     public void DetachedFrostShieldCarriesTrailOverTheCatfishFloor()
     {

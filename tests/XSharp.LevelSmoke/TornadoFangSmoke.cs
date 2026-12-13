@@ -47,25 +47,40 @@ internal static class TornadoFangSmoke
         }
         finally{if(File.Exists(movie))File.Delete(movie);}
         foreach(var shot in Shots())shot.Kill();Tick();engine.TrySetWeaponEnergy("tornado_fang",7168);
-        // Charge through actual player input, release to create the held drill,
-        // then press Shot again to retain it as the original retention helper does.
-        for(int i=0;i<210;i++)Tick(Keys.SHOT);
-        int beforeRelease=engine.GetWeaponEnergy("tornado_fang");
-        Tick();var charged=Shots().SingleOrDefault(w=>w.Charged);
-        Require(charged!=null&&charged.ChargedState.Attached,"Charged release did not create an attached drill.");
-        int initialEnergy=engine.GetWeaponEnergy("tornado_fang");
-        Require(initialEnergy==beforeRelease-768,"Charged creation cost differs from base0100 plus extra0200.");
-        for(int i=0;i<70;i++)Tick(Keys.SHOT);
-        charged=Shots().Single(w=>w.Charged);
+        // Remove the stationary receiver used for the previous collision.
+        foreach (var receiver in engine.Entities.OfType<SpinWheelSmoke.Target>().Where(e => e.Alive).ToArray()) receiver.Kill();
+        Tick();
+        // Tornado Fang.bk2 643..847: fire immediately, hold through phase
+        // eight, deploy on the next input, then bill on update 64.
+        Tick(Keys.SHOT);
+        int beforeDrill=engine.GetWeaponEnergy("tornado_fang");
+        Require(beforeDrill==6912,"Initial ordinary shot should cost one point.");
+        for(int i=1;i<=140;i++)Tick(Keys.SHOT);
+        Require(!Shots().Any(w=>w.Charged),"Charged drill deployed before phase eight completed.");
+        Tick(Keys.SHOT);
+        var charged=Shots().SingleOrDefault(w=>w.Charged);
+        Require(charged!=null&&charged.ChargedState.Attached,
+            $"Holding Shot did not deploy the charged drill. Shots: {string.Join(",",Shots().Select(w=>w.OrdinaryState))}");
+        Require(engine.GetWeaponEnergy("tornado_fang")==beforeDrill,"Charged drill was billed at creation.");
+        for(int i=0;i<62;i++)Tick(Keys.SHOT);
+        Require(engine.GetWeaponEnergy("tornado_fang")==beforeDrill,"Drill billed before update 64.");
+        Tick(Keys.SHOT);
         Require(charged.ChargedState.Attached&&engine.Player.Shooting,"Held drill lost ownership of the gun pose.");
-        Require(engine.GetWeaponEnergy("tornado_fang")==initialEnergy-768,"Held drill did not repeat the charged debit after64 updates.");
+        Require(engine.GetWeaponEnergy("tornado_fang")==beforeDrill-768,"Missing first sustain debit.");
         target=engine.Entities.Create<SpinWheelSmoke.Target>(new{Origin=charged.Origin});target.Target.Spawn();Tick(Keys.SHOT);Tick(Keys.SHOT);
         Require(target.Target.Health<32,"The attached charged drill did not damage a touching receiver.");
         Capture("charged");Tick(Keys.SHOT);
         Save();expected=Trace(40,Keys.SHOT);Restore();
         Require(expected.SequenceEqual(Trace(40,Keys.SHOT)),"Held drill full-state continuation diverged.");
-        Tick();charged=Shots().Single(w=>w.Charged);Require(!charged.ChargedState.Attached,"Releasing Shot did not detach the drill.");
-        var origin=charged.Origin;Tick();Require(charged.Origin!=origin,"Detached drill did not move.");
+        Tick();
+        Require(!Shots().Any(w=>w.Charged),"Releasing Shot launched a projectile instead of retiring the drill.");
+        Restore();
+        engine.TrySetWeaponEnergy("tornado_fang",512);
+        int remaining=128-Shots().Single(w=>w.Charged).ChargedState.Age;
+        for(int i=0;i<remaining;i++)Tick(Keys.SHOT);
+        Require(engine.GetWeaponEnergy("tornado_fang")==0 && Shots().Any(w=>w.Charged),"Final debit should clamp energy before removal.");
+        Tick(Keys.SHOT);
+        Require(!Shots().Any(w=>w.Charged),"Empty drill stayed attached while holding Shot.");
         Require(cues.Any(c=>c.Game==XSharp.Engine.Content.OriginalGame.X3&&c.Command==0x44),"Native deployment cue was not requested.");
         Require(Cached("precachedSounds")==sounds&&Cached("spriteSheets")==sheets,"Weapon loaded an asset after level precache.");
         Console.WriteLine(JsonSerializer.Serialize(new{tornadoFang=true,ordinary=true,splitVolley=true,charged=true,

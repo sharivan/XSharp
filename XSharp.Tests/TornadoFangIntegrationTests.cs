@@ -29,11 +29,15 @@ public sealed partial class LadderGapPhysicsTests
             for(int i=0;i<count;i++)sequence.AddFrame(new Box(0,0,32,32),Box.EMPTY_BOX,1,i==0);
             names[name]=sheets.Count;sheets.Add(sheet);
         }
+        var effects = new Sheet();
+        effects.AddFrameSquence("WallSlideEffect").AddFrame(new Box(0,0,8,8), Box.EMPTY_BOX, 1, false);
+        names["X Effects"] = sheets.Count;
+        sheets.Add(effects);
         var actions=(Dictionary<string,PrecacheAction>)typeof(BaseEngine).GetField("precacheActions",flags)!.GetValue(engine)!;
         actions[typeof(X3TornadoFangWeapon).AssemblyQualifiedName!]=new PrecacheAction(typeof(X3TornadoFangWeapon)){Called=true};
         engine.RegisterSpecialWeapon(new("tornado_fang","Tornado Fang",7168,256)
         {SourceGame=OriginalGame.X3,ChargeGame=OriginalGame.X3,ChargedShotCost=768,MinimumShotEnergy=256,EnergyUnitsPerPoint=256,NativeEnergyCosts=true},
-            new(p=>Fire(p,false)){ChargedFire=p=>Fire(p,true)});
+            new(p=>Fire(p,false)){ChargedFire=p=>Fire(p,true),ShotCost=engine.TornadoFangActivationCost});
         engine.TryUnlockWeapon("tornado_fang");engine.TrySelectWeapon("tornado_fang");
         return player;
         bool Fire(Player p,bool charged)=>(bool)typeof(BaseEngine).GetMethod("FireTornadoFang",flags)!.Invoke(engine,[p,charged])!;
@@ -79,10 +83,45 @@ public sealed partial class LadderGapPhysicsTests
         Assert.True(shot.ChargedState.Attached);Assert.True(shot.HoldsFiringPose(player));
         Assert.Equal((byte)0x17,shot.NativeWeaponIndex);Assert.Equal(OriginalGame.X3,shot.WeaponGame);
         Assert.Equal(new WeaponAttackIdentity("tornado_fang","charged"),shot.AttackIdentity);
-        Assert.Equal(6400,engine.GetWeaponEnergy("tornado_fang"));
+        Assert.Equal(7168,engine.GetWeaponEnergy("tornado_fang"));
+        Assert.Equal(1,shot.ChargedState.Age);
         Assert.Contains(requests,r=>r.Game==OriginalGame.X3&&r.Command==0x44);
         Assert.False(engine.TryFireSelectedWeapon(player,false));
     }
+    [Fact]
+    public void ChargedFangStopsWallDescentOnlyAfterDrillContact()
+    {
+        var player = PrepareTornadoFang();
+        player.ApplyConsolePhysics(PlayerPhysicsProfile.MegaManX3);
+        for (int y = 128; y < 448; y += 16)
+            engine.World.ForegroundLayout.AddMap((224, y), XSharp.Engine.Collision.CollisionData.SOLID);
+        player.Origin = (217, 200);
+        player.Fall();
+        const Keys toward = Keys.RIGHT | Keys.SHOT;
+        player.PushKeys(toward);
+        player.PushKeys(toward);
+        player.Velocity = (player.Physics.WalkingSpeed, 1);
+        Assert.True(engine.TryFireSelectedWeapon(player, true));
+        var shot = Assert.Single(FangShots());
+        shot.CreateResources();
+        shot.NotifySpawn();
+        shot.PostSpawn();
+        var think = typeof(X3TornadoFangWeapon).GetMethod("OnThink", BindingFlags.NonPublic | BindingFlags.Instance)!;
+        typeof(X3TornadoFangWeapon).GetField("initializedFrame", BindingFlags.NonPublic | BindingFlags.Instance)!.SetValue(shot, -1L);
+        var start = player.Origin.Y;
+        for (int i = 1; i <= 24; i++)
+        {
+            player.Tick(toward);
+            Assert.True(player.WallSliding);
+            think.Invoke(shot, null);
+            Assert.Equal(i <= 5 ? 12 : i <= 11 ? 13 : 15, shot.ChargedState.Image);
+            Assert.Equal(start + System.Math.Clamp(i - 8, 0, 4) * player.Physics.WallSlideSpeed, player.Origin.Y);
+        }
+        shot.Kill();
+        player.Tick(toward);
+        Assert.Equal(player.Physics.WallSlideSpeed, player.Velocity.Y);
+    }
+
     [Fact]
     public void FangProjectileDoesNotDeclareAnotherGamesAssetDependency()
     {

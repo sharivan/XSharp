@@ -2575,7 +2575,12 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
                             Velocity = (PressingLeft ? -baseHSpeed : PressingRight ? baseHSpeed : 0, wallSlideFrameCounter < 8 ? 0 : Underwater ? Physics.WaterWallSlideSpeed : Physics.WallSlideSpeed);
                         }
 
-                        if (WallSliding && Physics is StrictMegaManXPhysicsProfile)
+                        // X3 $01:BFC4 sets the wall latch for the next $04:8A19 update.
+                        if (WallSliding && Engine.SelectedSpecialWeapon?.Id == BaseEngine.TornadoFangWeaponId &&
+                            Engine.ActiveTornadoFang(this) is { } drill &&
+                            (wallSlideFrameCounter <= 8 || drill.ChargedState.Image == 15))
+                            Velocity = Velocity.XVector;
+                        else if (WallSliding && Physics is StrictMegaManXPhysicsProfile)
                             EmitX1WallDust();
                         else if (WallSliding && wallSlideFrameCounter >= 11)
                         {

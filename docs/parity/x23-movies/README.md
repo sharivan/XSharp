@@ -51,3 +51,24 @@ the next tick. Press retains the position and speed through $50/02 for
 one more tick before moving. $09CC advances throughout. In particular,
 frame 206 keeps VX=-885 with left released, then frame 207 applies right
 input at VX=376. This concerns the dash-to-air transition only.
+
+## Charged Tornado Fang
+
+The two intervals in charged-drill.csv cover 484 consecutive actor samples
+across two uses in Tornado Fang.bk2. The test feeds recorded Shot, facing
+and player image to the controller. It compares attachment, pose, age,
+graphics and contact counters, energy and removal. It does not compare
+absolute player or gun position.
+
+* Shot starts on frame 643. Phase 8 on 783 allows deployment on 784
+  ($04:8051 calls $04:B7C5 before charging). $01:BE69 falls through into
+  the first held update. Energy stays at 6144 until frame 847. Debits
+  repeat every 64 updates through 1167. Release selects routine 10 on 1202.
+* On the right wall, images 44 (855–859), 40 (860–865) and 41 (866)
+  produce poses 12, 13 and 15. Facing reverses on 860. X descends two
+  pixels per update on 863–866. Contact at $01:BFC4 sets player +77,
+  suppressing descent on the following update ($04:8A19) and slide dust
+  ($04:B3D6). The integration test uses a solid wall and player input.
+* The second press on 1679 deploys on 1820 with 512 units. Frame 1883
+  consumes the remaining energy. Frame 1884 retires the actor with Shot
+  still held. Neither interval enters the separate $01:BF1B arc.

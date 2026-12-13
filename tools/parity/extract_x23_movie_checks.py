@@ -26,6 +26,7 @@ WINDOWS = {
 
 
 def extract(root, output):
+    drills = []
     trails = []
     shards = []
     neon = []
@@ -68,6 +69,21 @@ def extract(root, output):
                              core=meta["header"]["Core"], inputs=count,
                              lag_flags=sum(int(row["lag"]) for row in rows[1:]),
                              movie_sha256=meta["movie_sha256"], scene_sha256=meta["scene_memory"]["sha256"]))
+        if name == "Tornado Fang":
+            with zipfile.ZipFile(folder / "source.bk2") as movie:
+                pads = [s[4:16] for s in movie.read("Input Log.txt").decode("utf-8-sig").splitlines()
+                        if s.startswith("|")]
+            for start, end in ((784, 1202), (1820, 1884)):
+                for frame in range(start, end + 1):
+                    base = frame * 8192
+                    actor = scene[base+0x10D8:base+0x1118]
+                    player = scene[base+0x9D8:base+0xA18]
+                    if actor[10] != 0x17 or not actor[0]:
+                        raise ValueError(f"Missing charged drill at {frame}")
+                    drills.append([start, frame, int("Y" in pads[frame-1]), player[23] & 127,
+                                   int(bool(player[17] & 64)), actor[1], actor[23] & 127,
+                                   actor[55], actor[58], actor[59],
+                                   struct.unpack_from("<H", scene, base+0x1FC9)[0] & 0x3FFF])
         if name == "Frost Shield":
             # The detached ice at $1118 runs over a flat floor. $18D8
             # retains the previous slot fractions while tracking its parent.
@@ -137,6 +153,10 @@ def extract(root, output):
         writer = csv.writer(stream, lineterminator=chr(10))
         writer.writerow("frame clock terrain x y vx vy active visible image remaining effectX effectY".split())
         writer.writerows(trails)
+    with (output / "charged-drill.csv").open("w", newline="") as stream:
+        writer = csv.writer(stream, lineterminator=chr(10))
+        writer.writerow("start frame shot playerImage right routine image age uploads wallTicks energy".split())
+        writer.writerows(drills)
     print(len(samples), "projectile samples from", sum(m["inputs"] for m in manifest), "inputs")
 
 

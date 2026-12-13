@@ -15,7 +15,7 @@ public abstract partial class BaseEngine
         if (specialWeapons.ContainsKey(TornadoFangWeaponId) || !AssetExistsForPrecache("Weapons/X3/TornadoFangX3.json")) return;
         RegisterSpecialWeapon(LoadSpecialWeaponAsset("Profiles/X3/tornado-fang.json"),new SpecialWeaponController(
             player=>FireTornadoFang(player,false),engine=>engine.PrecacheEntityAssets<X3TornadoFangWeapon>())
-            { ChargedFire=player=>FireTornadoFang(player,true) });
+            { ChargedFire=player=>FireTornadoFang(player,true), ShotCost=TornadoFangActivationCost });
     }
     internal void PrecacheTornadoFangArt()
     {
@@ -24,13 +24,22 @@ public abstract partial class BaseEngine
         PrecacheNativeWeaponPlayerPalette("Weapons/X3/TornadoFangX3.json","X3 Tornado Fang Player");
         PrecacheEntityAssets<Entities.Effects.ExplosionEffect>();
     }
+    internal X3TornadoFangWeapon ActiveTornadoFang(Player player)
+    {
+        foreach (var entity in Entities)
+            if (entity is X3TornadoFangWeapon fang && (fang.Alive || fang.Spawning) &&
+                !fang.MarkedToRemove && fang.HoldsFiringPose(player))
+                return fang;
+        return null;
+    }
+
     private bool FireTornadoFang(Player player,bool charged)
     {
         if(player==null || player.Dying || player.NoClip || player.IsCaptured || player.MountedVehicle!=null || !CanAllocateSpinPart(player))return false;
         var active=Entities.OfType<X3TornadoFangWeapon>().Where(w=>w.PlayerOwner==player && !w.MarkedToRemove && (w.Alive||w.Spawning)).ToArray();
         // Source A4CA admits three regular slots. The split's second allocation
         // may fail independently; do not charge twice or turn it into a new first shot.
-        if(active.Length>=3 || active.Any(w=>w.Charged))return false;
+        if(active.Length>=3 || charged && active.Length!=0 || active.Any(w=>w.Charged))return false;
         bool split=!charged && active.Any(w=>w.AdmissionMarker);
         var direction=player.WallSliding?player.Direction.Oposite():player.Direction;
         int count=split?System.Math.Min(2,3-active.Length):1;
@@ -43,6 +52,10 @@ public abstract partial class BaseEngine
         }
         return true;
     }
+    // $04:B7C5 allocates actor $17 directly. Only $01:BEB4 charges sustain.
+    internal int TornadoFangActivationCost(Player _, bool charged) => charged ? 0 :
+        GetNativeWeaponEnergyCost(OriginalGame.X3, X3TornadoFangData.BaseCost);
+
     internal void DebitTornadoFang()=>TrySetWeaponEnergy(TornadoFangWeaponId,
         System.Math.Max(0,GetWeaponEnergy(TornadoFangWeaponId)-GetNativeWeaponEnergyCost(OriginalGame.X3,
             X3TornadoFangData.BaseCost,X3TornadoFangData.ChargedExtraCost,charged:true)));
