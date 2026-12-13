@@ -11,6 +11,54 @@ namespace XSharp.Tests;
 
 public sealed partial class LadderGapPhysicsTests
 {
+    [Theory]
+    [InlineData(428)]
+    [InlineData(474)]
+    [InlineData(380)]
+    [InlineData(535)]
+    [InlineData(205)]
+    [InlineData(832)]
+    public void MovieNeonLaunchMatchesMothAndCatfish(int trigger)
+    {
+        var rows = File.ReadLines(Path.Combine(AppContext.BaseDirectory, "Fixtures", "Armor", "neons.csv"))
+            .Skip(1).Select(line => line.Split(',')).Where(row => int.Parse(row[1]) == trigger).ToArray();
+        Assert.Equal(4, rows.Length);
+        var first = rows[0];
+        bool x3 = first[0] == "x3";
+        var game = x3 ? OriginalGame.X3 : OriginalGame.X2;
+        var player = PrepareEquippedX3Arms(first[0]);
+        engine.EquipArmor(ArmorParts.Arms, new(game));
+        engine.EquipArmor(ArmorParts.Legs, new(game));
+        player.ClearFloorContact();
+        player.Fall();
+        player.Origin = (128, 320);
+        player.Direction = Speed(first).X < 0 ? Direction.LEFT : Direction.RIGHT;
+        player.SetAirSpeed(engine.PlayerPhysics.WalkingSpeed);
+        byte counter = x3 ? (byte)201 : (byte)200;
+        bool second = first[3][6] != 'Y';
+        player.RestoreNativeBusterCharge(second ? new(counter, 0, 1, 2, 4, 0, 2) : new(counter, 10, 1, 1, 4, 2, 2));
+        player.PushKeys(second ? Keys.NONE : Keys.SHOT);
+        // Initialize the recorded dash axis before applying the movie inputs.
+        player.Tick((first[4] == "104" ? Keys.UP : Input(first) & ~Keys.UP) | Keys.DASH | (second ? Keys.NONE : Keys.SHOT));
+        Assert.True(player.AirDashing);
+        var offset = Position(first) - player.Origin;
+        player.Velocity = Speed(first);
+        foreach (var row in rows.Skip(1))
+        {
+            player.Tick(Input(row));
+            Assert.True(player.NativeArmFiringState.Active);
+            Assert.Equal(second, player.NativeArmFiringState.Second);
+            Assert.Equal(Position(row), player.Origin + offset);
+            Assert.Equal(Speed(row), player.Velocity);
+        }
+
+        static Keys Input(string[] row) => (row[3][0] == 'U' ? Keys.UP : Keys.NONE)
+            | (row[3][2] == 'L' ? Keys.LEFT : Keys.NONE) | (row[3][3] == 'R' ? Keys.RIGHT : Keys.NONE)
+            | (row[3][6] == 'Y' ? Keys.SHOT : Keys.NONE) | (row[3][7] == 'B' ? Keys.JUMP : Keys.NONE);
+        static Vector Position(string[] row) => new(FixedSingle.FromSubpixels(int.Parse(row[6])), FixedSingle.FromSubpixels(int.Parse(row[7])));
+        static Vector Speed(string[] row) => new(FixedSingle.FromSubpixels(int.Parse(row[8])), FixedSingle.FromSubpixels(-int.Parse(row[9])));
+    }
+
     public static IEnumerable<object[]> NeonOptions=>new[]
     {
         new object[]{"sv_x2_neon_jump",OriginalGame.X2,false,false},

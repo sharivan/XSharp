@@ -4,6 +4,7 @@ import hashlib
 import json
 import struct
 import sys
+import zipfile
 from pathlib import Path
 
 from capture_bizhawk_movie import ROM_SHA1, X3_SHA1, sha256
@@ -25,6 +26,7 @@ WINDOWS = {
 
 
 def extract(root, output):
+    neon = []
     manifest = []
     samples = []
     for name in MOVIES:
@@ -33,6 +35,22 @@ def extract(root, output):
         game = "x2" if name.startswith("Moth") else "x3"
         scene = (folder / "scene-memory.bin").read_bytes()
         count = meta["input_frames"]
+        jumps = {"Moth Stage (begin with neons)": (428, 474),
+                 "Catfish Stage (neons to heart tank)": (380, 535),
+                 "Catfish Stage (climbing to body armor)": (205, 832)}
+        if name in jumps:
+            with zipfile.ZipFile(folder / "source.bk2") as movie:
+                inputs = [s[4:16] for s in movie.read("Input Log.txt").decode("utf-8-sig").splitlines()
+                          if s.startswith("|")]
+            with (folder / "frames.csv").open() as stream:
+                rows = list(csv.DictReader(stream))
+            for trigger in jumps[name]:
+                for i in range(trigger - 1, trigger + 3):
+                    row = rows[i]
+                    if int(row["frame"]) != i or len(inputs) != count:
+                        raise ValueError("Input and frame logs do not align")
+                    neon.append([game, trigger, i, inputs[i-1],
+                                 *(row[k] for k in ("state", "substate", "x", "y", "vx", "vy"))])
         if (meta["movie"] != name + ".bk2" or meta["header"]["Core"] != "BSNESv115+" or
                 meta["rom_sha1"] != (ROM_SHA1 if game == "x2" else X3_SHA1) or
                 meta["movie_sha256"] != sha256(folder / "source.bk2") or
@@ -71,6 +89,10 @@ def extract(root, output):
         writer = csv.writer(stream, lineterminator=chr(10))
         writer.writerow("start slot frame held actor variant right x y vx vy phase image disabled".split())
         writer.writerows(samples)
+    with (output / "neons.csv").open("w", newline="") as stream:
+        writer = csv.writer(stream, lineterminator=chr(10))
+        writer.writerow("game trigger frame input state substate x y vx vy".split())
+        writer.writerows(neon)
     print(len(samples), "projectile samples from", sum(m["inputs"] for m in manifest), "inputs")
 
 

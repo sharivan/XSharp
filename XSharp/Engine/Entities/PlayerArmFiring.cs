@@ -129,12 +129,13 @@ public partial class Player
             FixedSingle horizontal = 0;
             if (!InputLocked)
             {
-                if (PressingLeft)
+                // Catfish 207 turns on the first moving tick after the stored shot.
+                if (Keys.HasLeft())
                 {
                     horizontal = -baseHSpeed;
                     Direction = Direction.LEFT;
                 }
-                else if (PressingRight)
+                else if (Keys.HasRight())
                 {
                     horizontal = baseHSpeed;
                     Direction = Direction.RIGHT;

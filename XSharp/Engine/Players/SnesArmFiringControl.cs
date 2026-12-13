@@ -112,7 +112,9 @@ public abstract class SnesArmFiringControl
         {
             Set(pendingSelector);
             pendingSelector = 0;
-            entryDeferred = Game == OriginalGame.X2 && Second && Air;
+            // The stored shot switches to air state $50/02 without moving
+            // on both games (Moth 475, Catfish 206, 536 and 833).
+            entryDeferred = Second && Air;
         }
         if (entryDeferred)
         {

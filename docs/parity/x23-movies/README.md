@@ -26,3 +26,24 @@ frames 764-768 additionally hold the projectile during player hurt ($18).
 The tests supply the observed Frost contact before 291 and drill contact
 on 1343. They isolate motion from collision detection, player firing,
 rendering and terrain correction. They do not establish whole-movie parity.
+
+## Neon Jump launch
+
+Run the MovieNeonLaunchMatchesMothAndCatfish tests against neons.csv.
+Each four-frame window includes the preceding dash, activation and two
+subsequent inputs. The test sets up the dash axis and stored charge, aligns
+position and velocity once, then compares both vectors after each input.
+It does not test entry into the dash or the rest of the level.
+
+| Movie | Release ($4E) | Press ($50) |
+| --- | --- | --- |
+| Moth Stage (begin with neons) | 428 | 474 |
+| Catfish Stage (neons to heart tank) | 380 | 535 |
+| Catfish Stage (climbing to body armor) | | 205, 832 |
+
+From horizontal ($54) and vertical ($68) air dash, both actions set upward
+speed to 1363 without moving. Release applies gravity and moves by 1299 on
+the next tick. Press retains the position and speed through $50/02 for
+one more tick before moving. $09CC advances throughout. In particular,
+frame 206 keeps VX=-885 with left released, then frame 207 applies right
+input at VX=376. This concerns the dash-to-air transition only.
