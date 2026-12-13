@@ -41,6 +41,7 @@ public sealed class Crablaster : OriginalAnimatedEnemy
     {
         EnemyDefinition.Precache(Data);
         Engine.CallPrecacheAction<CrablasterShot>();
+        Engine.CallPrecacheAction<CrablasterShellPiece>();
     }
 
     protected override void InitializeOriginalControl()
@@ -80,6 +81,7 @@ public sealed class Crablaster : OriginalAnimatedEnemy
                 break;
             case Phase.BreakShell:
                 ShellBroken = true;
+                CrablasterShellPiece.Emit(this);
                 SetOriginalAnimation(1);
                 phase = Phase.Discharge;
                 timer = 4;

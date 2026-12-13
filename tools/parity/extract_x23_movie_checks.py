@@ -45,6 +45,7 @@ def extract(root, output):
     launches = []
     crabs = []
     debris = []
+    shells = []
     trails = []
     shards = []
     neon = []
@@ -101,6 +102,30 @@ def extract(root, output):
                                          int.from_bytes(player[4:7], "little"), int.from_bytes(player[7:10], "little"),
                                          old[4], old[7], int.from_bytes(shot[4:7], "little"),
                                          int.from_bytes(shot[7:10], "little"), shot[11]])
+            # $07:B889 emits four $2B shell pieces, selectors 4..7.
+            for start, owner in [(1435, 0xD58), (1510, 0xE18)]:
+                previous = (start - 1) * 8192
+                seed = struct.unpack_from("<H", scene, previous + 0x9D6)[0]
+                final = struct.unpack_from("<H", scene, previous + 8192 + 0x9D6)[0]
+                for n in range(40):
+                    address = 0x1818 + n * 32
+                    prior = scene[previous+address:previous+address+32]
+                    for age in range(100):
+                        base = (start + age) * 8192
+                        piece = scene[base+address:base+address+32]
+                        if not piece[0] or piece[10] != 43:
+                            break
+                        assert not prior[0] and piece[22] == 32
+                        shells.append([start, n, age, seed, final, prior[4], prior[7],
+                                       *struct.unpack_from("<H", scene, start*8192 + owner + 5),
+                                       *struct.unpack_from("<H", scene, start*8192 + owner + 8),
+                                       *struct.unpack_from("<H", scene, base+0x1E5D),
+                                       *struct.unpack_from("<H", scene, base+0x1E60),
+                                       int.from_bytes(piece[4:7], "little"), int.from_bytes(piece[7:10], "little"),
+                                       *struct.unpack_from("<hh", piece, 26), piece[23] & 127,
+                                       int(bool(piece[14] & 128))])
+                    else:
+                        raise ValueError("Shell piece did not retire")
             # Two stationary Crablaster bodies, up to offscreen removal / lethal contact.
             for start, end, address, slots in [(1300, 1514, 0xD58, (0,)), (1365, 1538, 0xE18, (1, 2))]:
                 for frame in range(start, end + 1):
@@ -252,6 +277,10 @@ def extract(root, output):
         writer = csv.writer(stream, lineterminator=chr(10))
         writer.writerow("frame slot image right playerX playerY priorX priorY shotX shotY variant".split())
         writer.writerows(launches)
+    with (output / "crablaster-shell.csv").open("w", newline="") as stream:
+        writer = csv.writer(stream, lineterminator=chr(10))
+        writer.writerow("start slot age seed final priorX priorY bodyX bodyY cameraX cameraY x y vx vy image visible".split())
+        writer.writerows(shells)
     with (output / "crablaster.csv").open("w", newline="") as stream:
         writer = csv.writer(stream, lineterminator=chr(10))
         writer.writerow("start frame impact hp drill broken covered image remaining timer phase ringHP x y vx vy clock ringImage ringRemaining".split())

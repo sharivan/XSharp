@@ -63,6 +63,8 @@ public partial class CommonEnemyIntegrationTests : IDisposable
         var definition = (EnemyDefinition) actorType.GetProperty("Data")!.GetValue(null)!;
         if (actorType == typeof(XSharp.Enemies.X3.Crablaster))
         {
+            var shell = typeof(XSharp.Enemies.X3.CrablasterShellPiece);
+            Get<Dictionary<string, PrecacheAction>>("precacheActions")[shell.AssemblyQualifiedName!] = new(shell) { Called = true };
             var shot = typeof(XSharp.Enemies.X3.CrablasterShot);
             Get<Dictionary<string, PrecacheAction>>("precacheActions")[shot.AssemblyQualifiedName!] = new(shot) { Called = true };
         }

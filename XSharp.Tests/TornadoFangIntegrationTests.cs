@@ -294,6 +294,85 @@ public sealed partial class LadderGapPhysicsTests
         }
     }
 
+    [Theory]
+    [InlineData(1435, 178)]
+    [InlineData(1510, 222)]
+    public void CrablasterShellMatchesMovieUntilEachPieceRetires(int start, int samples)
+    {
+        var (body, drill) = PrepareCrablasterContact(false);
+        var rows = File.ReadLines(Path.Combine(AppContext.BaseDirectory, "Fixtures", "X3", "crablaster-shell.csv"))
+            .Skip(1).Select(line => line.Split(',').Select(int.Parse).ToArray()).Where(r => r[0] == start).ToArray();
+        Assert.Equal(samples, rows.Length);
+        var first = rows[0];
+        var slots = rows.Where(r => r[2] == 0).ToArray();
+        Assert.Equal(4, slots.Length);
+        var memory = new byte[8192];
+        for (int slot = 0; slot <= slots[^1][1]; slot++)
+            memory[0x1818 + slot * 32] = 1;
+        foreach (var row in slots)
+        {
+            int address = 0x1818 + row[1] * 32;
+            memory[address] = 0;
+            memory[address + 4] = (byte)row[5];
+            memory[address + 7] = (byte)row[6];
+        }
+        ImportDrillSlots(DrillLaunches().Take(1).ToArray());
+        var pool = SnesObjectPoolController.GetOrCreate(engine, 0x1818, 32, 40).Pool;
+        pool.ImportInitialState(memory);
+        body.Origin = (256, 256);
+        var offset = new Vector(first[7], first[8]) - body.Origin;
+        body.Health = 6;
+        typeof(BaseEngine).GetProperty(nameof(BaseEngine.RNG))!.SetValue(engine, new RNG(1));
+        drill.Hurt(body, 2);
+        for (int i = 0; i < 2; i++)
+        {
+            engine.RNG.UpdateSeed((ushort)first[3]);
+            engine.RNG.NextValue(); // One step before effect processing in each capture.
+            body.PreThink();
+            body.DoFrame();
+            body.PostThink();
+        }
+        Assert.True(body.ShellBroken);
+        engine.Camera.Width = 256;
+        engine.Camera.Height = 224;
+        var pieces = engine.Entities.OfType<CrablasterShellPiece>().Where(s => s.Spawning).ToArray();
+        Assert.Equal(4, pieces.Length);
+        foreach (var piece in pieces)
+        {
+            piece.CreateResources();
+            piece.NotifySpawn();
+            piece.PostSpawn();
+        }
+        Assert.Equal(first[4], engine.RNG.Value);
+        var clock = typeof(BaseEngine).GetProperty(nameof(BaseEngine.FrameCounter))!;
+        foreach (var (piece, initial) in pieces.Zip(slots))
+        {
+            var track = rows.Where(r => r[1] == initial[1]).ToArray();
+            foreach (var row in track)
+            {
+                engine.Camera.LeftTop = new Vector(row[9], row[10]) - offset;
+                if (row[2] > 0)
+                {
+                    clock.SetValue(engine, (long)start + row[2]);
+                    piece.PreThink();
+                    piece.DoFrame();
+                    piece.PostThink();
+                }
+                Assert.False(piece.MarkedToRemove);
+                Assert.Equal(new Vector(FixedSingle.FromSubpixels(row[11]), FixedSingle.FromSubpixels(row[12])), piece.Origin + offset);
+                Assert.Equal(new Vector(FixedSingle.FromSubpixels(row[13]), FixedSingle.FromSubpixels(-row[14])), piece.Velocity);
+                Assert.Equal(row[15], piece.CurrentAnimation.CurrentFrame);
+                Assert.Equal(row[16] != 0, piece.Visible);
+            }
+            clock.SetValue(engine, (long)start + track.Length);
+            piece.PreThink();
+            piece.DoFrame();
+            piece.PostThink();
+            Assert.True(piece.MarkedToRemove || !piece.Alive);
+        }
+        Assert.Equal(first[4], engine.RNG.Value);
+    }
+
     [Fact]
     public void CrablasterDefersBodyExposureUntilTheDestroyedRingCounterUnderflows()
     {
@@ -333,7 +412,7 @@ public sealed partial class LadderGapPhysicsTests
         var flags = BindingFlags.Instance | BindingFlags.NonPublic;
         T Field<T>(string name) => (T)typeof(BaseEngine).GetField(name, flags)!.GetValue(engine)!;
         Field<Dictionary<string, PrecacheAction>>("precacheActions")[type.AssemblyQualifiedName!] = new(type) { Called = true };
-        foreach (var dependency in new[] { typeof(CrablasterShot), typeof(ExplosionEffect) })
+        foreach (var dependency in new[] { typeof(CrablasterShot), typeof(CrablasterShellPiece), typeof(ExplosionEffect) })
             Field<Dictionary<string, PrecacheAction>>("precacheActions")[dependency.AssemblyQualifiedName!] = new(dependency) { Called = true };
         var sheet = new Sheet();
         XSharp.Enemies.Common.EnemyDefinition.AddSequences(sheet, data);

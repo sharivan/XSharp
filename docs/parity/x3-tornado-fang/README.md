@@ -210,7 +210,7 @@ response. Both receivers check weapons after movement, avoiding a one-tick
 loss on the initial stun. The default X3 scheduler now admits player shots in
 the firing update and keeps the late Frost Shield pool after items. The 389
 body samples do not cover autonomous player input or camera spawning. The
-movie ends these samples at offscreen removal or death. Shell fragments, death effects and the extended patrol still need
+movie ends these samples at offscreen removal or death. Death effects and the extended patrol still need
 independent original-game validation.
 
 ### X3 receiver damage
@@ -258,3 +258,32 @@ test the low nibble after movement. Water ($0D) ends a spark even though
 it is passable to the player. After 96 updates the last 48 count down
 before movement, with visibility masks 1, 3 and 7 at thresholds 32 and 16.
 The lifetime test isolates the controller from camera retirement.
+
+### Crablaster shell breakup
+
+$07:B889 calls $02:D9C0 four times with selectors 4 through 7. They
+are images 13 through 16 on the body's sheet $20. The $2B effects
+use the first free $1818 slots, preserve the previous +4/+7 fractions
+and replace the integer coordinate words with the body's position.
+$02:FD23 draws two random values per initialized effect. Each low byte
+masked by $0E selects a signed word from $06:DAE6 and $06:DAF6.
+$02:D6F8 subtracts 48 from the upward velocity before moving.
+
+The shared X2 Crystal Hunter / X3 Frost Shield fragment motion implements
+the same integration and slot parity. $02:D58A checks the old position
+against a 64-pixel margin before moving. $02:D636 checks the new position
+against a 32-pixel margin for drawing. The effect runs after camera
+movement. Using the preceding camera would incorrectly hide slot 9 at
+frame 1451, when the left edge moves from 1953 to 1952 and X is 1920.
+
+| Break frame | Slots | Seed before effects | Seed after effects | Samples |
+| --- | --- | --- | --- | ---: |
+| 1435 | 7, 8, 9, 10 | 455A | D127 | 178 |
+| 1510 | 3, 7, 8, 9 | 8D9F | 7173 | 222 |
+
+CrablasterShellMatchesMovieUntilEachPieceRetires triggers shell loss via
+a drill hit. The fixture supplies occupied slots, prior fractions,
+camera positions and the previous frame's RNG with one advance before
+initialization. Positions, velocities, image indices, draw flags, removal
+ticks and final RNG are outputs. This is an isolated encounter test.
+It does not validate the full stage's earlier RNG or rendered pixels.
