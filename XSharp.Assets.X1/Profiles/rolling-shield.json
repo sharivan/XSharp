@@ -1,0 +1,15 @@
+{
+  "schema": 1,
+  "kind": "special-weapon",
+  "id": "rolling_shield",
+  "name": "Rolling Shield",
+  "sourceGame": "X1",
+  "energyCapacity": 7168,
+  "energyUnitsPerPoint": 256,
+  "shotCost": 256,
+  "chargedShotCost": 512,
+  "nativeEnergyCosts": true,
+  "minimumShotEnergy": 1,
+  "playerPaletteName": "X1 Rolling Shield Player",
+  "chargeGame": "X1"
+}

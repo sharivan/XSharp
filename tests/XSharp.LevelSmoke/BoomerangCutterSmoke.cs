@@ -23,7 +23,7 @@ internal static class BoomerangCutterSmoke
 
         engine.PlayerGodMode = true;
         Require(engine.LevelAssetsPrecached && engine.Player.Landed, "Expected grounded startup.");
-        string[] expected = ["shotgun_ice", "boomerang_cutter", "spin_wheel", "speed_burner", "strike_chain",
+        string[] expected = ["shotgun_ice", "boomerang_cutter", "rolling_shield", "spin_wheel", "speed_burner", "strike_chain",
             "crystal_hunter", "tornado_fang", "gravity_well", "triad_thunder", "frost_shield"];
         foreach (string weapon in expected)
         {
@@ -92,13 +92,34 @@ internal static class BoomerangCutterSmoke
             Require(continuation[i].SequenceEqual(Observe()), $"Blade or trail diverged at resumed tick {i + 1}.");
         for (int i = 0; i < 100; i++) Tick();
         Require(Shots().Length == 0 && !engine.Entities.OfType<X1BoomerangCutterTrail>().Any(t => t.Alive), "Cleanup.");
+        const string shieldId = BaseEngine.RollingShieldWeaponId;
+        Require(engine.TrySelectWeapon(shieldId), "Shield selection.");
+        Tick(Keys.SHOT);
+        var orb = engine.Entities.OfType<X1RollingShieldWeapon>().Single(s => !s.MarkedToRemove);
+        var muzzle = orb.Origin;
+        for (int i = 0; i < 10; i++) Tick();
+        Require(orb.Alive && !orb.Charged && orb.Origin.X > muzzle.X && engine.GetWeaponEnergy(shieldId) == 6912,
+            $"Shield launch: {muzzle} -> {orb.Origin}, energy {engine.GetWeaponEnergy(shieldId)}.");
+        for (int i = 0; i < 160 && orb.Alive; i++) Tick();
+        Require(!orb.Alive, "Shield did not leave the screen.");
+        for (int i = 0; i < 190; i++) Tick(Keys.SHOT);
+        Require(engine.GetWeaponEnergy(shieldId) == 6656, "Holding Shot should emit one ordinary orb.");
+        Tick();
+        Require(engine.GetWeaponEnergy(shieldId) == 6144, "Release should cost two additional units.");
+        for (int i = 0; i < 45; i++) Tick();
+        var shield = engine.Entities.OfType<X1RollingShieldWeapon>().Single(s => s.Alive);
+        Require(shield.Charged && shield.Origin == engine.Player.Origin && shield.Damage > 0,
+            $"Charged={shield.Charged}, center={shield.Origin}, player={engine.Player.Origin}, damage={shield.Damage}.");
+        shield.Reflect();
+        for (int i = 0; i < 14; i++) Tick();
+        Require(!shield.Alive, "Shield did not dissipate.");
         inventory.Set("boomerang_cutter,frost_shield", force: true);
         Require(engine.TrySelectWeapon("frost_shield"), "Cross-game selection.");
         engine.LoadLevel(engine.CurrentLevelDefinition);
         for (int i = 0; i < 420; i++) Tick();
         Require(inventory.String == "boomerang_cutter,frost_shield" && engine.SelectedSpecialWeapon?.Id == "frost_shield" &&
             engine.GetWeaponEnergy(id) == 6656, "Level reload changed inventory, selection or ammunition.");
-        Console.WriteLine("PASS all ten weapons, Cutter return, cargo, charged blades, trail replay and inventory reload.");
+        Console.WriteLine("PASS eleven weapons, Rolling Shield shots, Cutter return, cargo, charged blades, trail replay and inventory reload.");
         return 0;
     }
 }

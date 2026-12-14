@@ -25,6 +25,23 @@ public sealed class ShotgunIceSourceTests
     }
 
     [X1RomFact]
+    public void ShieldExportRecreatesBothAnimationScriptsProfileAndProceduralArt()
+    {
+        var rom = RomImage.Load(Environment.GetEnvironmentVariable("XSHARP_TEST_ROM_X1")!);
+        var root = Directory.CreateTempSubdirectory("rolling-shield-");
+        try
+        {
+            PlayerWeaponExtractor.Export(rom, PlayerWeaponExtractor.RollingShieldId, root.FullName);
+            string fixtures = Path.Combine(AppContext.BaseDirectory, "Fixtures");
+            const string png = "RollingShieldX1.png";
+            Assert.Equal(File.ReadAllBytes(Path.Combine(fixtures, png)), File.ReadAllBytes(Path.Combine(root.FullName, png)));
+            foreach (var file in new[] { "RollingShieldX1.json", "rolling-shield.json", "X1RollingShieldData.g.cs" })
+                Assert.Equal(File.ReadAllLines(Path.Combine(fixtures, file)), File.ReadAllLines(Path.Combine(root.FullName, file)));
+        }
+        finally { root.Delete(true); }
+    }
+
+    [X1RomFact]
     public void CutterExportRecreatesAllBladeAndTrailImagesAndTheController()
     {
         var rom = RomImage.Load(Environment.GetEnvironmentVariable("XSHARP_TEST_ROM_X1")!);

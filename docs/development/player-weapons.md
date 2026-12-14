@@ -85,6 +85,42 @@ weapon. With cheats enabled, a plus marks a weapon granted on selection.
 Equipment actions still require their armor parts. Only registered content
 from mounted packages can appear.
 
+## Rolling Shield
+
+The X1 package registers `rolling_shield` during level precache. Set
+`XSHARP_WEAPONS=rolling_shield`, `XSHARP_WEAPON=rolling_shield` and
+`XSHARP_ARMOR_ARMS=x1` in the Sandbox launch profile. Regenerate the source
+inputs from X1 US 1.0 into an empty output directory.
+
+```powershell
+dotnet run --project EnemyExtractor -- --rom "$env:XSHARP_TEST_ROM_X1" --player-weapon x1-rolling-shield --output shield-export
+```
+
+Copy the profile to XSharp.Assets.X1/Profiles, the atlas PNG and JSON to
+XSharp.Assets.X1/Weapons and the generated C# table to XSharp/Engine/Players.
+The extractor test compares these four outputs with the checked-in versions.
+
+* Weapon byte $06 selects actors $09 and $12 via $80:F6A5.
+  $86:BA98 and $86:BAAA supply one base unit and one additional charge
+  unit. Starting a hold can also emit a separate normal shot.
+* $83:92EC dispatches the orb. $83:9518 uses the gun pose table at
+  $86:BE39. Initial speed is four pixels per update with gravity 64/256
+  and a four-pixel fall cap. $83:93BB and $83:93F0 count lateral hits
+  in +$3A, reversing horizontal velocity on the first and retiring on the
+  second. Contact and terrain use separate extents ($86:BF02 and $86:BF0C).
+* $83:9C53 dispatches the equipped shield. $83:9DC5 follows the owner's
+  integer coordinates. The active phase blinks and requests cue $64 every
+  16 ticks. The project uses the engine frame counter for this cadence.
+  Animation selectors come from $AF:C289 and $AF:DDC4. $86:BB14 supplies
+  launch and charge sounds. Player colors come from $85:CD20.
+
+The atlas is procedural. The charged palette rotation, exact owner cancellation
+conditions, enemy-specific shield survival, interaction with enemy projectiles,
+slope transitions and frame parity against an emulator still need validation.
+The controller tests cover both directions, bounce count, fall cap and shield
+transitions. The Penguin integration test exercises both shots and checks the
+energy spent on press and release separately.
+
 ## Strike Chain controller
 
 Next ordinary actor0C resolves through80:F995 to01:9816; charged actor15

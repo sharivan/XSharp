@@ -1,0 +1,307 @@
+{
+  "Schema": 1,
+  "Game": "X1",
+  "SpriteAssembly": 72,
+  "Palette": [
+    [
+      112,
+      104,
+      88,
+      0
+    ],
+    [
+      248,
+      248,
+      248,
+      255
+    ],
+    [
+      192,
+      216,
+      232,
+      255
+    ],
+    [
+      136,
+      176,
+      224,
+      255
+    ],
+    [
+      88,
+      144,
+      208,
+      255
+    ],
+    [
+      40,
+      104,
+      200,
+      255
+    ],
+    [
+      8,
+      88,
+      160,
+      255
+    ],
+    [
+      0,
+      56,
+      128,
+      255
+    ],
+    [
+      136,
+      176,
+      224,
+      255
+    ],
+    [
+      88,
+      144,
+      208,
+      255
+    ],
+    [
+      40,
+      96,
+      184,
+      255
+    ],
+    [
+      248,
+      128,
+      192,
+      255
+    ],
+    [
+      248,
+      80,
+      168,
+      255
+    ],
+    [
+      192,
+      192,
+      192,
+      255
+    ],
+    [
+      136,
+      136,
+      136,
+      255
+    ],
+    [
+      24,
+      24,
+      24,
+      255
+    ]
+  ],
+  "Frames": [
+    {
+      "Index": 0,
+      "Left": 0,
+      "Top": 0,
+      "Width": 48,
+      "Height": 48,
+      "Origin": [
+        24,
+        24
+      ],
+      "MissingTiles": []
+    },
+    {
+      "Index": 1,
+      "Left": 48,
+      "Top": 0,
+      "Width": 48,
+      "Height": 48,
+      "Origin": [
+        24,
+        24
+      ],
+      "MissingTiles": []
+    },
+    {
+      "Index": 2,
+      "Left": 96,
+      "Top": 0,
+      "Width": 48,
+      "Height": 48,
+      "Origin": [
+        24,
+        24
+      ],
+      "MissingTiles": []
+    },
+    {
+      "Index": 3,
+      "Left": 144,
+      "Top": 0,
+      "Width": 48,
+      "Height": 48,
+      "Origin": [
+        24,
+        24
+      ],
+      "MissingTiles": []
+    },
+    {
+      "Index": 4,
+      "Left": 0,
+      "Top": 48,
+      "Width": 48,
+      "Height": 48,
+      "Origin": [
+        24,
+        24
+      ],
+      "MissingTiles": []
+    },
+    {
+      "Index": 5,
+      "Left": 48,
+      "Top": 48,
+      "Width": 48,
+      "Height": 48,
+      "Origin": [
+        24,
+        24
+      ],
+      "MissingTiles": []
+    },
+    {
+      "Index": 6,
+      "Left": 96,
+      "Top": 48,
+      "Width": 48,
+      "Height": 48,
+      "Origin": [
+        24,
+        24
+      ],
+      "MissingTiles": []
+    },
+    {
+      "Index": 7,
+      "Left": 144,
+      "Top": 48,
+      "Width": 48,
+      "Height": 48,
+      "Origin": [
+        24,
+        24
+      ],
+      "MissingTiles": []
+    },
+    {
+      "Index": 8,
+      "Left": 0,
+      "Top": 96,
+      "Width": 48,
+      "Height": 48,
+      "Origin": [
+        24,
+        24
+      ],
+      "MissingTiles": []
+    },
+    {
+      "Index": 9,
+      "Left": 48,
+      "Top": 96,
+      "Width": 48,
+      "Height": 48,
+      "Origin": [
+        24,
+        24
+      ],
+      "MissingTiles": []
+    },
+    {
+      "Index": 10,
+      "Left": 96,
+      "Top": 96,
+      "Width": 48,
+      "Height": 48,
+      "Origin": [
+        24,
+        24
+      ],
+      "MissingTiles": []
+    },
+    {
+      "Index": 11,
+      "Left": 144,
+      "Top": 96,
+      "Width": 48,
+      "Height": 48,
+      "Origin": [
+        24,
+        24
+      ],
+      "MissingTiles": []
+    },
+    {
+      "Index": 12,
+      "Left": 0,
+      "Top": 144,
+      "Width": 48,
+      "Height": 48,
+      "Origin": [
+        24,
+        24
+      ],
+      "MissingTiles": []
+    },
+    {
+      "Index": 13,
+      "Left": 48,
+      "Top": 144,
+      "Width": 48,
+      "Height": 48,
+      "Origin": [
+        24,
+        24
+      ],
+      "MissingTiles": []
+    },
+    {
+      "Index": 14,
+      "Left": 96,
+      "Top": 144,
+      "Width": 48,
+      "Height": 48,
+      "Origin": [
+        24,
+        24
+      ],
+      "MissingTiles": []
+    },
+    {
+      "Index": 15,
+      "Left": 144,
+      "Top": 144,
+      "Width": 48,
+      "Height": 48,
+      "Origin": [
+        24,
+        24
+      ],
+      "MissingTiles": []
+    }
+  ],
+  "Source": {
+    "Sha1": "449A00631208FBCC8D58209E66D0D488674B7FB1",
+    "Art": "Procedural",
+    "Palettes": [
+      {
+        "Role": "Player",
+        "Hex": "D035DE7BFF225900B96B1457B0461E4E1C319A20DF4297251011DE7B734EA514"
+      }
+    ]
+  }
+}
