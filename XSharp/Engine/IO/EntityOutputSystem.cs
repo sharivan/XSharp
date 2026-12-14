@@ -59,7 +59,11 @@ public sealed partial class EntityOutputSystem
     private readonly HashSet<string> manualFaults = new(StringComparer.OrdinalIgnoreCase);
     private readonly HashSet<string> warnings = new(StringComparer.OrdinalIgnoreCase);
     private readonly List<PropertyLink> propertyLinks = [];
-    private long order, budgetFrame = -1, warnedFrame = -1;
+    // Only zero-delay calls emitted during dispatch can feed a same-frame cycle.
+    // Roots from independent emissions share no ancestry, even for identical connections.
+    private readonly Dictionary<long, Pending> parents = [];
+    private Pending dispatching;
+    private long order, budgetFrame = -1;
     private int budget, generation;
 
     public EntitySelector Selector
@@ -118,7 +122,8 @@ public sealed partial class EntityOutputSystem
         propertyLinks.Clear();
         order = 0;
         budgetFrame = -1;
-        warnedFrame = -1;
+        parents.Clear();
+        dispatching = null;
         CurrentContext = default;
     }
 
@@ -318,10 +323,27 @@ public sealed partial class EntityOutputSystem
         return pending.RemoveAll(call => call.Caller == token);
     }
 
+    private bool CanEmit(Entity source, string output)
+    {
+        if (!Exists(source)) return false;
+        string key = $"emit|{source.GetType().FullName}|{output}";
+        if (manualFaults.Contains(key)) return false;
+        try
+        {
+            Output(source, output);
+            return true;
+        }
+        catch (InvalidDataException error)
+        {
+            if (manualFaults.Count < 4096 && manualFaults.Add(key))
+                Warn($"Output isolated: {error.Message}");
+            return false;
+        }
+    }
+
     private IEnumerable<LevelOutputConnection> AvailableOutputConnections(Entity source, string output)
     {
-        Output(source, output);
-        if (!Exists(source))
+        if (!CanEmit(source, output))
             return [];
         string token = Token(source);
         return connections.Where(connection => connection.Output.Equals(output, StringComparison.OrdinalIgnoreCase) &&
@@ -363,7 +385,7 @@ public sealed partial class EntityOutputSystem
             var payload = connection.HasParameterOverride ? EntityIOValue.FromText(connection.Parameter) :
                 hasValue ? EntityIOValue.FromObject(value, Token) : EntityIOValue.Void;
             payload.Validate();
-            pending.Add(new(DueFrame(connection.Delay), order++, id, sourceToken, Token(activator), null, payload));
+            Schedule(new(DueFrame(connection.Delay), order++, id, sourceToken, Token(activator), null, payload));
             if (connection.FireLimit >= 0)
                 fireCounts[key] = count + 1;
         }
@@ -376,7 +398,7 @@ public sealed partial class EntityOutputSystem
     /// <summary>Alternative to a CLR event for explicitly emitted outputs. Do not emit the same output through both APIs.</summary>
     public void EmitOutput(Entity source, string output, Entity activator, object value = null, bool hasValue = false)
     {
-        Output(source, output); // An explicit emission still requires a declared output.
+        if (!CanEmit(source, output)) return;
         foreach (var connection in connections.Where(c => c.Output.Equals(output, StringComparison.OrdinalIgnoreCase) && Sources(c).Any(e => ReferenceEquals(e, source))).ToArray())
             Queue(connection.Id, source, activator, value, hasValue || value != null);
     }
@@ -389,8 +411,25 @@ public sealed partial class EntityOutputSystem
             throw new InvalidDataException("The entity output queue is full.");
         value ??= EntityIOValue.Void;
         value.Validate();
-        pending.Add(new(DueFrame(delay), order++, Guid.Empty, Token(context.Caller), Token(context.Activator), null,
+        Schedule(new(DueFrame(delay), order++, Guid.Empty, Token(context.Caller), Token(context.Activator), null,
             value, Token(context.Self), target, input));
+    }
+
+    private void Schedule(Pending call)
+    {
+        if (dispatching != null && call.Frame <= CurrentFrame)
+            parents[call.Order] = dispatching;
+        pending.Add(call);
+    }
+
+    private bool RepeatsAncestor(Pending call)
+    {
+        for (var current = call; parents.TryGetValue(current.Order, out var parent); current = parent)
+            if (parent.Connection == call.Connection && parent.Caller == call.Caller &&
+                string.Equals(parent.DirectTarget, call.DirectTarget, StringComparison.OrdinalIgnoreCase) &&
+                string.Equals(parent.DirectInput, call.DirectInput, StringComparison.OrdinalIgnoreCase))
+                return true;
+        return false;
     }
 
     private static void ValidateSelector(string target, string input)
@@ -405,6 +444,7 @@ public sealed partial class EntityOutputSystem
     {
         if (budgetFrame != CurrentFrame)
         {
+            parents.Clear();
             budgetFrame = CurrentFrame;
             budget = 256;
         }
@@ -452,6 +492,8 @@ public sealed partial class EntityOutputSystem
                     return;
                 if (!Selector.CanTarget(target))
                     continue;
+                var previous = dispatching;
+                dispatching = call;
                 try
                 {
                     InvokeCore(target, input, payload, context.WithSelf(target));
@@ -469,23 +511,26 @@ public sealed partial class EntityOutputSystem
                         break;
                     }
                 }
+                finally
+                {
+                    if (generation == currentGeneration) dispatching = previous;
+                }
             }
             if (generation != currentGeneration)
                 return;
         }
-        if (pending.Any(p => p.Frame <= CurrentFrame) && warnedFrame != CurrentFrame)
+
+        // A full frame is not proof of a loop. Preserve unrelated work, including
+        // once-only actions whose fire count was already consumed when enqueued.
+        foreach (var call in pending.Where(p => p.Frame <= CurrentFrame && RepeatsAncestor(p)).ToArray())
         {
-            warnedFrame = CurrentFrame;
-            foreach (var id in pending.Where(p => p.Frame <= CurrentFrame).Select(p => p.Connection).Distinct().ToArray())
+            if (call.Connection == Guid.Empty)
             {
-                if (id == Guid.Empty)
-                {
-                    pending.RemoveAll(p => p.Connection == Guid.Empty && p.Frame <= CurrentFrame);
-                    WarnOnce("direct-budget", "Direct entity input execution budget reached; possible output cycle.");
-                }
-                else
-                    Isolate(id, "Entity output execution budget reached; possible output cycle.");
+                pending.Remove(call);
+                WarnOnce("direct-budget", "Direct entity input execution budget reached; possible output cycle.");
             }
+            else if (connections.Any(c => c.Id == call.Connection && c.FireLimit < 0))
+                Isolate(call.Connection, "Entity output execution budget reached; possible output cycle.");
         }
     }
 

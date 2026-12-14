@@ -115,6 +115,95 @@ public partial class LadderGapPhysicsTests
         Assert.Equal(4, restored.TickCounter);
     }
     [Fact]
+    public void IndependentBurstSurvivesBudgetAndSaveWithOnceCountAndOrderIntact()
+    {
+        ConsoleForTest();
+        var source = OutputEntity<LogicalTimer>("source");
+        var target = OutputEntity<MathCounter>("target");
+        var io = engine.EntityOutputs;
+        io.Configure([new(Guid.NewGuid(), "source", "OnTimer", "target", "SetValue", "12", 0, true)]);
+        io.Bind();
+        for (int i = 0; i < 256; i++)
+            io.EnqueueInput("target", "SetValue", EntityIOValue.FromText("5"), 0);
+        source.FireTimer();
+        io.EnqueueInput("target", "Add", EntityIOValue.FromText("3"), 0);
+        io.Drain();
+        Assert.Equal(5, target.Value);
+        Assert.Equal(2, io.PendingCount);
+        Assert.Equal(0, io.IsolatedCount);
+        io.Drain();
+        Assert.Equal(2, io.PendingCount);
+        var saved = io.Capture();
+        OutputFrame(engine.FrameCounter + 1);
+        io.Restore(saved);
+        source.FireTimer();
+        Assert.Equal(2, io.PendingCount);
+        io.Drain();
+        Assert.Equal(15, target.Value);
+        Assert.Equal(0, io.PendingCount);
+    }
+
+    [Fact]
+    public void RepeatedIndependentOutputDoesNotBecomeACycleAtTheBudgetBoundary()
+    {
+        var source = OutputEntity<LogicalTimer>("source");
+        var target = OutputEntity<LogicalTimer>("target");
+        var io = engine.EntityOutputs;
+        io.Configure([new(Guid.NewGuid(), "source", "OnTimer", "target", "Increment", "1")]);
+        io.Bind();
+        for (int i = 0; i < 300; i++) source.FireTimer();
+        io.Drain();
+        Assert.Equal(256, target.TickCounter);
+        Assert.Equal(44, io.PendingCount);
+        OutputFrame(engine.FrameCounter + 1);
+        io.Drain();
+        Assert.Equal(300, target.TickCounter);
+        Assert.Equal(0, io.IsolatedCount);
+    }
+
+    [Fact]
+    public void SelfLoopCannotDiscardItsIndependentDirectSibling()
+    {
+        ConsoleForTest();
+        var source = OutputEntity<PointConsole>("source");
+        var target = OutputEntity<LogicalTimer>("target");
+        var io = engine.EntityOutputs;
+        io.Configure([new(Guid.NewGuid(), "source", "OnLogged", "source", "Log", "cycle")]);
+        io.Bind();
+        source.OnLogged += _ => io.EnqueueInput("target", "Increment", EntityIOValue.FromText("1"), 0);
+        source.Log("start");
+        io.Drain();
+        Assert.Equal(1, io.IsolatedCount);
+        Assert.Equal(128, target.TickCounter);
+        Assert.Equal(1, io.PendingCount);
+        OutputFrame(engine.FrameCounter + 1);
+        io.Drain();
+        Assert.Equal(129, target.TickCounter);
+        Assert.Equal(0, io.PendingCount);
+    }
+
+    [Fact]
+    public void UnknownExplicitOutputsAreIsolatedOnceAndValidOutputsStillRun()
+    {
+        ConsoleForTest();
+        var source = OutputEntity<LogicalTimer>("source");
+        var target = OutputEntity<LogicalTimer>("target");
+        var io = engine.EntityOutputs;
+        io.Configure([new(Guid.NewGuid(), "source", "OnTimer", "target", "Increment", "3")]);
+        io.Bind();
+        io.EmitOutput(source, "MissingSignal", source);
+        Assert.False(io.HasOutputConnections(source, "MissingSignal"));
+        Assert.Equal(0, io.GetMaxOutputDelay(source, "MissingSignal"));
+        io.Restore(io.Capture());
+        io.EmitOutput(source, "MissingSignal", source);
+        io.EmitOutput(source, "OnTimer", source);
+        io.Drain();
+        Assert.Equal(3, target.TickCounter);
+        DrainLogs();
+        Assert.Single(engine.Console.Lines, line => line.Text.Contains("MissingSignal"));
+    }
+
+    [Fact]
     public void OutputCyclesAreBoundedAndUndeclaredClrCallsAreRejectedWithoutStoppingTheWorld()
     {
         ConsoleForTest();

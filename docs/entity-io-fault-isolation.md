@@ -25,10 +25,20 @@ the level I/O snapshot. Loading/reconfiguring the level resets this state.
 Structural corruption, duplicate connection IDs, invalid delays or fire counts,
 and resource size limits remain preflight errors.
 
-The execution budget permits 256 queued dispatches per simulation frame. If due
-work remains, the offending queued connections are isolated with a possible-cycle
-warning; excessive due direct calls are discarded. Queue overflow and unsupported
-output payloads isolate the offending authored connection.
+The execution budget permits 256 queued dispatches per simulation frame.
+Excess independent calls stay queued in due-frame and insertion order,
+including direct inputs and consumed once-only actions. Saves preserve
+that backlog. A repeated zero-delay call in its own dispatch ancestry at
+the budget boundary indicates a possible cycle. The engine isolates the
+repeating unlimited connection or drops the repeating direct call. Sibling
+calls remain eligible. Ancestry is local to a frame and is cleared on restore.
+Queue overflow and unsupported output payloads isolate the offending authored
+connection.
+
+Explicit output emission and connection queries share a diagnostic per
+entity type and output name. An unknown output emits one warning and
+returns no connections or delay. Strict reflection helpers still reject
+undeclared members.
 
 Only attributed or explicitly registered inputs/outputs are callable, plus the
 existing Kill and IEnableDisable operations. A custom name in the editor does not
