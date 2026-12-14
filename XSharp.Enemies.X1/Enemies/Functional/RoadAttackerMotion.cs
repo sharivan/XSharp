@@ -24,9 +24,55 @@ internal sealed class RoadAttackerMotion
     private static readonly int[] Delay = [70,90,90,100,90,90,100,70,90,100,70,90,100,90,90,70];
     private static Common.OriginalAnimationMetadata Art => RoadAttacker.Data.Art.OriginalAnimation;
 
-    internal RoadAttackerMotion(Vector origin)
+    // $81:DA86 and $81:DAB8 sample integer coordinates of the carrier
+    // but preserve the car slot's fractional bytes on both axes.
+    internal bool InDelivery => Phase is 12 or 14;
+    internal int DeliveryTick { get; private set; }
+
+    private static ReadOnlySpan<sbyte> LaunchX =>
+        [-1, -1, -1, -2, -2, -3, -3, -4, -4, -5, -5, -6, -7, -8, -9, -9, -10,
+         -11, -12, -13, -14, -15, -16, -18, -19, -20, -21, -23, -24, -26, -27, -28, -30, -32];
+
+    internal void AdvanceDelivery(Vector carrier)
+    {
+        if (!InDelivery)
+            throw new InvalidOperationException("Car is not attached to a carrier.");
+        var fraction = Origin - Origin.RoundToFloor();
+        var anchor = carrier.RoundToFloor() + fraction;
+        if (Phase == 12)
+        {
+            int y = DeliveryTick switch
+            {
+                < 47 => DeliveryTick - 23,
+                < 63 => 24 + 4 * ((DeliveryTick - 47) / 4),
+                _ => 40
+            };
+            Origin = anchor + (0, y - 20);
+            if (++DeliveryTick == 68)
+            {
+                Phase = 14;
+                DeliveryTick = 0;
+                Set(Wheels, 7);
+            }
+            return;
+        }
+
+        Origin = anchor + (LaunchX[DeliveryTick], 20);
+        Tick(Wheels);
+        Tick(Body);
+        if (++DeliveryTick == LaunchX.Length)
+        {
+            Phase = 2;
+            Horizontal = -570;
+            Change(0);
+        }
+    }
+
+    internal RoadAttackerMotion(Vector origin, bool delivered = false)
     {
         Origin = origin;
+        if (delivered)
+            Phase = 12;
         Set(Wheels, 6);
         Set(Body, 3);
     }

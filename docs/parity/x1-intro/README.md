@@ -157,5 +157,18 @@ $81:D595 retires after the movement update at integer X distance 384 or
 unsigned world Y of at least 768. The latter is independent of player Y.
 The source byte checks and boundary cases are in RoadAttackerSpawnTests.
 
-Remaining checks include the special placement with companion 1B,
-ride contacts, debris and the complete player trajectory.
+### Road Attacker delivery
+
+Clip 5 frames 46-149 and 291-394 cover two launches. The carrier occupies
+$0E68 and the car occupies $0EA8. Each run starts from the recorded car
+position. $81:DA86 tracks the carrier for 68 updates, lowering the car in
+steps with a final five-update hold. $81:DAB8 moves it left for 34 updates.
+Both routines use integer carrier coordinates and keep the car's fractional
+bytes. Pursuit starts at -570/256 pixels per update.
+
+IntroRoadAttackerTests checks 208 samples from delivery.csv, including the
+first free update after each launch. RoadAttackerSpawnTests exercises the
+entity with a moving Carrier reference. The carrier trajectory is supplied
+externally. The stage still needs to initiate the deliveries and drive the
+carrier and companion $1B. Ride contacts, debris and the complete player
+trajectory remain separate checks.

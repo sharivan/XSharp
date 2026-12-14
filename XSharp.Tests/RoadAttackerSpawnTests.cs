@@ -23,6 +23,36 @@ public partial class CommonEnemyIntegrationTests
         Assert.False(unsupported.CanSpawnFromProximity());
     }
 
+    [Fact]
+    public void RoadAttackerRidesMovingAnchorThenReleasesWithRecordedSpeed()
+    {
+        Prepare(typeof(RoadAttacker));
+        Floor();
+        var anchor = Target();
+        var car = engine.Entities.Create<RoadAttacker>(new
+        {
+            Origin = new Vector(150.25, 80.5),
+            Carrier = engine.Entities.GetReferenceTo<XSharp.Engine.Entities.Sprite>(anchor)
+        }).Target;
+        car.Spawn();
+        car.CreateResources();
+        car.NotifySpawn();
+        car.PostSpawn();
+        car.KillOnOffscreen = false;
+        for (int i = 1; i <= 102; i++)
+        {
+            anchor.Origin = (150 + i, 100);
+            car.PreThink();
+            car.DoFrame();
+            car.PostThink();
+            if (i == 68)
+                Assert.Equal(new Vector(218.25, 120.5), car.Origin);
+        }
+        Assert.Equal(new Vector(220.25, 120.5), car.Origin);
+        Assert.Equal(-570, car.Velocity.X.RawValue >> 8);
+        Assert.Empty(engine.Entities.OfType<RoadAttackerShot>());
+    }
+
     [X1RomFact]
     public void RoadAttackerSourceChecksPlayerSideGroundSlotCountAndWorldBottom()
     {

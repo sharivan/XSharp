@@ -101,6 +101,22 @@ def road_rows(directory, clip, first, last):
                int.from_bytes(shell[8:10], 'little') - int.from_bytes(body[8:10], 'little'))
 
 
+def delivery_rows(directory):
+    scene = (directory / 'scene.bin').read_bytes()
+    for first in (46, 291):
+        for frame in range(first, first + 104):
+            start = frame * SIZE + 0xE68
+            parent, car, shell, clamp = (scene[start + i:start + i + 64] for i in range(0, 256, 64))
+            if [slot[10] for slot in (parent, car, shell, clamp)] != [26, 17, 18, 27]:
+                raise ValueError(f'Unexpected delivery slots at {frame}')
+            yield (frame, frame - first, int.from_bytes(parent[5:7], 'little'),
+                   int.from_bytes(parent[8:10], 'little'), car[1], car[53],
+                   int.from_bytes(car[4:7], 'little'), int.from_bytes(car[7:10], 'little'),
+                   int.from_bytes(car[26:28], 'little', signed=True),
+                   int.from_bytes(car[28:30], 'little', signed=True),
+                   car[23] & 127, shell[23] & 127, car[54])
+
+
 def main():
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument('captures', type=Path)
@@ -125,6 +141,11 @@ def main():
         writer.writerow(('frame', 'clock', 'phase', 'drillStep', 'x', 'y', 'horizontal', 'upward',
                          'image', 'headPhase', 'headX', 'headY', 'cameraX', 'cameraY', 'dispatch'))
         writer.writerows(crusher_rows(args.captures / '0'))
+    with (args.output / 'delivery.csv').open('w', newline='') as stream:
+        writer = csv.writer(stream, lineterminator='\n')
+        writer.writerow(('frame', 'tick', 'carrierX', 'carrierY', 'phase', 'counter', 'x', 'y',
+                         'horizontal', 'upward', 'image', 'shell', 'cooldown'))
+        writer.writerows(delivery_rows(args.captures / '5'))
     with (args.output / 'road.csv').open('w', newline='') as stream:
         writer = csv.writer(stream, lineterminator='\n')
         writer.writerow(('clip', 'frame', 'clock', 'playerX', 'riding', 'phase', 'step', 'hp',

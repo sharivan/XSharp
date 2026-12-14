@@ -25,12 +25,15 @@ public sealed class RoadAttacker : OriginalAnimatedEnemy
     private EntityReference<RoadAttackerBody> body;
     private bool coasting;
 
+    /// <summary>Optional moving anchor that lowers and launches the vehicle.</summary>
+    public EntityReference<Sprite> Carrier { get; set; }
+
     protected override void InitializeOriginalControl()
     {
         CheckCollisionWithWorld = CheckCollisionWithSolidSprites = false;
         coasting = false;
         Direction = Direction.LEFT;
-        motion = new(Origin);
+        motion = new(Origin, Carrier?.Target != null);
         OriginalAnimation = motion.Wheels;
         body = null;
         if (Engine.Entities.Count < Consts.MAX_ENTITIES - 1)
@@ -70,6 +73,18 @@ public sealed class RoadAttacker : OriginalAnimatedEnemy
         var player = Engine.Player;
         if (player == null)
             return;
+        if (motion.InDelivery)
+        {
+            if (Carrier?.Target is not { Alive: true, MarkedToRemove: false } carrier)
+            {
+                RetireForProximity();
+                return;
+            }
+            motion.AdvanceDelivery(carrier.Origin);
+            Origin = motion.Origin;
+            Velocity = (FixedSingle.FromSubpixels(motion.Horizontal), 0);
+            return;
+        }
         var support = Hitbox.RoundOriginToFloor();
         var feet = player.Hitbox.RoundOriginToFloor();
         bool riding = coasting && !player.NoClip && player.Velocity.Y >= 0 &&

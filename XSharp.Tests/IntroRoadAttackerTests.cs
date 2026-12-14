@@ -7,6 +7,29 @@ namespace XSharp.Tests;
 public sealed class IntroRoadAttackerTests
 {
     [Fact]
+    public void BothCarrierDeliveriesKeepTheCarSlotFractionsAndLaunchIntoPursuit()
+    {
+        RoadAttackerMotion motion = null!;
+        int samples = 0;
+        foreach (string line in File.ReadLines(Path.Combine(AppContext.BaseDirectory, "Fixtures", "Intro", "delivery.csv")).Skip(1))
+        {
+            var r = Array.ConvertAll(line.Split(','), int.Parse);
+            if (r[1] == 0)
+                motion = new RoadAttackerMotion((r[6] / 256.0, r[7] / 256.0), delivered: true);
+            else if (motion.InDelivery)
+                motion.AdvanceDelivery((r[2], r[3]));
+            else
+                motion.Advance(0, false, _ => 0, () => throw new InvalidOperationException());
+            int[] actual = [motion.Phase, motion.DeliveryTick, motion.Origin.X.RawValue >> 8,
+                motion.Origin.Y.RawValue >> 8, motion.Horizontal, motion.Upward, motion.Wheels.Frame,
+                motion.Body.Frame, motion.Cooldown];
+            Assert.True(actual.SequenceEqual(r[4..]), $"Expected {line}, actual {string.Join(',', actual)}");
+            samples++;
+        }
+        Assert.Equal(208, samples);
+    }
+
+    [Fact]
     public void DriverAndCoastingCarAcrossBothMovies()
     {
         var motion = new RoadAttackerMotion((5880, 388));
