@@ -16,6 +16,7 @@ public sealed class ContentObjectSlotPool
     private SnesObjectSlotPool native;
     private List<int> owners = [];
     public bool UsesNativeSlots => native != null;
+    public int FreeCount => native?.FreeCount ?? int.MaxValue;
     public bool HasFree => native == null || native.HasFree;
 
     public ContentObjectSlotPool(int startAddress, int stride, int capacity, bool useNativeSlots)

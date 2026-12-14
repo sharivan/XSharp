@@ -27,6 +27,7 @@ public sealed class SnesObjectSlotPool
     private byte[] memory;
     private int[] owners;
     private bool imported;
+    public int FreeCount => Enumerable.Range(0, slotCount).Count(index => Word(index * stride) == 0);
     public bool HasFree => Enumerable.Range(0, slotCount).Any(index => Word(index * stride) == 0);
 
     public SnesObjectSlotPool(int startAddress, int stride, int slotCount)

@@ -20,10 +20,27 @@ public sealed class ContentObjectSlotPoolTests
         stream.Position = 0;
         var restored = (ContentObjectSlotPool) serializer.ReadObject();
         Assert.Equal(native, restored.UsesNativeSlots);
+        Assert.Equal(native ? 7 : int.MaxValue, restored.FreeCount);
         Assert.Throws<InvalidOperationException>(() => restored.TryAllocate(1, out _));
         restored.Release(1, (123.5, 100.25));
+        Assert.Equal(native ? 8 : int.MaxValue, restored.FreeCount);
         Assert.True(restored.TryAllocate(2, out var reused));
         Assert.Equal(native ? new SnesObjectSlot(0x1318, 128, 64) : default, reused);
+    }
+
+    [Fact]
+    public void TriadAdmissionCountsOnlyVacantX3WeaponRecords()
+    {
+        var pool = new ContentObjectSlotPool(0x10D8, 64, 9, true);
+        var memory = new byte[8192];
+        for (int i = 0; i < 6; i++) memory[0x10D8 + i * 64] = 1;
+        pool.ImportInitialState(memory);
+        Assert.Equal(3, pool.FreeCount);
+        Assert.True(pool.TryAllocate(42, out var slot));
+        Assert.Equal(0x1258, slot.Address);
+        Assert.Equal(2, pool.FreeCount);
+        pool.Release(42, (0, 0));
+        Assert.Equal(3, pool.FreeCount);
     }
 
     [Fact]

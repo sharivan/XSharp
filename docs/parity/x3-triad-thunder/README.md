@@ -64,11 +64,29 @@ its damage box is 26 by 30. Horizontal movement calls $02:D7F3,
 vertical movement $02:D812. At a vertical edge, samples at Y+2 and
 Y-2 test the $33 material threshold before reacquiring a horizontal edge.
 
-## Scope
+## Runtime and regression checks
 
-TriadThunderTests, TriadThunderArcTests and TriadThunderChargedTests
-exercise the actor controllers with CPU-derived inputs. The host must
-still provide player state and animation markers, actor allocation,
-terrain resolution, link tracking, contact handling, scatter particles,
-shake and sound playback, sprites and inventory registration.
-No in-game or movie parity is claimed by these tests.
+The optional X3 profile registers `triad_thunder`. The player waits for
+landing, then the field drives the cast clock. The host uses ticks 24, 84
+and 210 as the start of the three animation flags above. Its camera clock
+toggles on the request tick. The first displacement occurs on tick 26.
+With native slots enabled, initial admission requires three free records.
+The normal leader alone debits each repeat. Each arc has a separate slot.
+
+~~~powershell
+dotnet build XSharp.Assets.X3
+$pkg = (Resolve-Path XSharp.Assets.X3/bin/Debug/net9.0/XSharp.Assets.X3.dll).Path
+dotnet run --project tests/XSharp.LevelSmoke -- --penguin 0 --triad-thunder "--asset-package=$pkg"
+dotnet run --project tests/XSharp.LevelSmoke -- --penguin 0 --demo-assets-only
+~~~
+
+The first smoke runs the X3 player on the Penguin map, drives ordinary and
+charged shots through input, and restores a snapshot before ground release.
+The second checks the X1 demo without the X3 package. TriadThunderTests,
+TriadThunderArcTests and TriadThunderChargedTests cover the controllers.
+
+Remaining work includes the player slam animation, scatter particles,
+composed projectile graphics (the fallback is procedural), interrupted
+links, detailed contact reactions, terrain edge cases and movie comparison.
+The clock and shake checks describe the current integration. They do not
+establish frame parity with the original.

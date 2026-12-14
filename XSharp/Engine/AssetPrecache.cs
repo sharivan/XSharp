@@ -77,6 +77,7 @@ public abstract partial class BaseEngine
         PrepareNativeSpeedBurner();
         PrepareNativeCrystalHunter();
         PrepareNativeTornadoFang();
+        PrepareNativeTriadThunder();
         PrepareNativeGravityWell();
         PrepareNativeFrostShield();
         // Player shot helpers return the abstract Weapon reference. Declare the

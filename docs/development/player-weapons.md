@@ -183,3 +183,11 @@ Frost Shield and Gravity Well register independently when their X3 profiles
 are available. Gravity Well uses the native projectile controller and the
 reviewed enemy reactions. See its packet for cast timing and remaining
 presentation and parity gaps.
+
+## Triad Thunder
+
+With the X3 package mounted, use `XSHARP_WEAPONS=triad_thunder` to unlock
+the weapon. Select it and tap Shot to launch the three nodes. Hold Shot
+for repeated discharges. With upgraded arms, release at full charge to
+trigger the field and two ground discharges. See the
+[controller notes and test instructions](../parity/x3-triad-thunder/README.md).
