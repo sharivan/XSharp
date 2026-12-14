@@ -1,5 +1,25 @@
 # Testing player weapons
 
+LevelSandbox mounts all three packages. Pause and press R, then choose Weapons.
+The list includes work in progress. Select Buster to switch back. To start
+with all ten special weapons and Boomerang Cutter selected, set these variables
+in the launch profile.
+
+```ini
+XSHARP_WEAPONS=all
+XSHARP_WEAPON=boomerang_cutter
+```
+
+| Game | Registered weapon IDs |
+| --- | --- |
+| X1 | `shotgun_ice`, `boomerang_cutter` |
+| X2 | `spin_wheel`, `strike_chain`, `speed_burner`, `crystal_hunter` |
+| X3 | `tornado_fang`, `frost_shield`, `gravity_well`, `triad_thunder` |
+
+Set `XSHARP_ARMOR_ARMS=x1` to test the charged Cutter.
+See [Cutter timing and validation](parity/x1-boomerang-cutter/README.md).
+
+
 Open the developer console with the backtick key (`). Sandbox enables cheats by
 default; Demo starts with cheats disabled. Listing/selecting already owned
 weapons does not need cheats. Grants and `weapon_energy` require `sv_cheats 1`;
@@ -191,11 +211,12 @@ Game groups filter by the registered weapon definition's source game. For
 example, `XSHARP_WEAPONS=x2,x3` includes both groups and omits armor abilities.
 Unknown IDs and explicit armor-ability IDs reject the whole grant request.
 
-The order of this list does not rearrange native menu slots. Each native menu
-currently displays its own game's fixed weapon catalog. Weapons from another
-game can remain owned/selected through the console and weapon cycling, but a
-mixed-game scrolling inventory is not implemented yet. Future menus need to
-represent the whole owned inventory rather than silently hide foreign weapons.
+Native menus retain their fixed slots. Open the pause menu and press R
+(right weapon switch), then choose Weapons for the scrolling cross-game list.
+Move with Up/Down and confirm with Shot or Jump. An asterisk marks the active
+weapon. With cheats enabled, a plus marks a weapon granted on selection.
+Equipment actions still require their armor parts. Only registered content
+from mounted packages can appear.
 
 The startup grant variables are explicit engine startup options, not aliases for
 new convars. The existing armor, HP and sound convars retain their own environment

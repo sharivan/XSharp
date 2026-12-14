@@ -7,97 +7,6 @@ public static partial class PlayerWeaponExtractor
 {
     public const string ShotgunIceId = "x1-shotgun-ice";
 
-    private static void ExportIceAtlas(RomImage rom, string output, IEnumerable<SpriteFrame> ordinary,
-        IEnumerable<SpriteFrame> charged, JsonSerializerOptions options)
-    {
-        // $81:9A28 uses the selected weapon byte + $3E to queue $80:8A7B.
-        // Reconstruct the two OBJ rows at their actual 16-tile pitch.
-        const int selection = 0x10;
-        int list = 0x860000 | rom.Number(0x8698C5 + selection + 0x3E, 2);
-        var transfers = new List<(int Address, int Size, int Target, int Source)>();
-        var rows = new byte[0x400];
-        var written = new bool[rows.Length];
-        void Transfer(int address, int size, int target, int source)
-        {
-            // VRAM destinations are word addresses. Keep all sixteen tiles
-            // per row even though the weapon writes only the first eight.
-            int offset = (target - 0x6200) * 2;
-            if (size <= 0 || offset < 0 || offset + size > rows.Length ||
-                (offset & 511) + size > 256 || written.AsSpan(offset, size).Contains(true))
-                throw new InvalidDataException("Invalid Shotgun Ice tile transfer.");
-            rom.Read(source, size).CopyTo(rows, offset);
-            written.AsSpan(offset, size).Fill(true);
-            transfers.Add((address, size, target, source));
-        }
-        byte[][] Decode()
-        {
-            if (written.AsSpan(0, 256).Contains(false) || written.AsSpan(512, 256).Contains(false)) throw new InvalidDataException("Incomplete Shotgun Ice tile rows.");
-            var tiles = GraphicsDecoder.Tiles4Bpp(rows);
-            Array.Clear(written);
-            return tiles;
-        }
-        for (int at = list; (rom.Number(at) & 1) == 0; at += 7)
-            Transfer(at, rom.Number(at, 2), rom.Number(at + 2, 2), rom.Number(at + 4, 3));
-        var normal = Decode();
-
-        // $83:A406 sets +31 to $B049. $84:8FCA uses DB=$85 and a
-        // frame-relative offset to pick each sequence of five-byte DMA records.
-        int table = 0x850000 | rom.Number(0x83A407, 2);
-        var banks = new Dictionary<int, byte[][]>();
-        var frames = ordinary.Concat(charged).Select((frame, index) => frame with { Index = index }).ToArray();
-        var tiles = new byte[frames.Length][][];
-        var streams = new int[frames.Length];
-        foreach (var frame in frames)
-        {
-            int i = frame.Index;
-            int stream = i < 8 ? list : table + rom.Number(table + 2 * (i - 8), 2);
-            streams[i] = stream;
-            if (i < 8) tiles[i] = normal;
-            else
-            {
-                if (!banks.TryGetValue(stream, out var bank))
-                {
-                    for (int at = stream; ; at += 5)
-                    {
-                        int dest = rom.Number(at + 4);
-                        Transfer(at, rom.Number(at) * 16, (dest & 127) << 8, rom.Number(at + 1, 3));
-                        if ((dest & 128) != 0) break;
-                    }
-                    banks.Add(stream, bank = Decode());
-                }
-                tiles[i] = bank;
-            }
-        }
-
-        byte[] Palette(int offset, int destination)
-        {
-            int descriptor = 0x860000 | rom.Number(0x868133 + selection + offset, 2);
-            if (rom.Number(descriptor) != 16 || rom.Number(descriptor + 3) != destination)
-                throw new InvalidDataException("Unexpected Shotgun Ice palette descriptor.");
-            return rom.Read(0x850000 | rom.Number(descriptor + 1, 2), 32);
-        }
-        var projectile = Palette(0x40, 0x80);
-        var player = Palette(0x100, 0x90);
-        var colors = GraphicsDecoder.Palette(projectile);
-        var sheet = SpriteExtractor.ComposeSheet(frames, index => tiles[index], colors, 0x20);
-        if (sheet.Frames.Any(f => f.MissingTiles.Length != 0))
-            throw new InvalidDataException("Missing Shotgun Ice tiles.");
-        PngWriter.Write(Path.Combine(output, "ShotgunIceX1.png"), sheet.Canvas.Width, sheet.Canvas.Height, sheet.Canvas.Pixels);
-        var metadata = new
-        {
-            Schema = 1, Game = "X1", SpriteAssembly = 0x44,
-            Palette = colors.Select(c => new int[] { c.R, c.G, c.B, c.A }), sheet.Frames,
-            Source = new
-            {
-                rom.Sha1, ChargedAssembly = 0x95, Streams = streams,
-                Transfers = transfers.Select(t => new { t.Address, t.Size, t.Target, t.Source }),
-                Palettes = new[] { new { Role = "Player", Hex = Convert.ToHexString(player) },
-                    new { Role = "Projectile", Hex = Convert.ToHexString(projectile) } }
-            }
-        };
-        File.WriteAllText(Path.Combine(output, "ShotgunIceX1.json"), JsonSerializer.Serialize(metadata, options) + "\n");
-    }
-
     public static void ExportShotgunIceSource(RomImage rom, string output)
     {
         if (rom.Profile.Game != "x1" || rom.Sha1 != RomImage.Profiles[0].Sha1)
@@ -173,7 +82,7 @@ public static partial class PlayerWeaponExtractor
         });
         Write("animations", animations);
         Write("frames", frames);
-        ExportIceAtlas(rom, output, frames[0], frames[1], options);
+        ExportX1WeaponAtlas(rom, output, "ShotgunIceX1", selection, 0x44, 0x95, 0x83A407, frames[0], frames[1], options);
         var effect = Cpu65816.Recover(rom, 0x878236, 200, 0, new Dictionary<int, int> { [0x87823B] = 3 });
         File.WriteAllText(Path.Combine(output, "effect.asm"), Cpu65816.Assembly(effect));
         Write("effect-recovery", effect);

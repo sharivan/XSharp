@@ -78,11 +78,12 @@ weapon IDs. Giga Crush, Item Tracer and Hyper Charge are armor-owned actions,
 excluded from grants and `weapon_list`; use `armor_ability_list` and equip their
 required parts. Their shared resource/selection plumbing remains compatible
 with older configs, without permitting an equipment bypass. Grants are additive rather
-than permanent restrictions. The native menu uses fixed per-game slots, so
-mixed inventories need a scrolling view that includes foreign-game weapons,
-keeps cursor/energy/selection synchronized, and preserves the chosen menu's
-visual style and responsive layout. The request is not satisfied merely by
-owning foreign weapons or exposing them through console/cycling commands.
+than permanent restrictions. Native menus retain their fixed slots. Open the pause menu and press R
+(right weapon switch), then choose Weapons for the scrolling cross-game list.
+Move with Up/Down and confirm with Shot or Jump. An asterisk marks the active
+weapon. With cheats enabled, a plus marks a weapon granted on selection.
+Equipment actions still require their armor parts. Only registered content
+from mounted packages can appear.
 
 ## Strike Chain controller
 

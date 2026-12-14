@@ -78,6 +78,7 @@ public abstract partial class BaseEngine
         PrepareNativeCrystalHunter();
         PrepareNativeTornadoFang();
         PrepareNativeShotgunIce();
+        PrepareNativeBoomerangCutter();
         PrepareNativeTriadThunder();
         PrepareNativeGravityWell();
         PrepareNativeFrostShield();

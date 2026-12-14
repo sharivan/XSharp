@@ -9,6 +9,45 @@ namespace XSharp.Tests;
 
 public partial class LadderGapPhysicsTests
 {
+    [Theory]
+    [InlineData("x1")][InlineData("x2")][InlineData("x3")][InlineData("custom")]
+    public void SidePanelGrantsTestWeaponsOnlyWithCheatsAndScrollsAcrossGames(string profile)
+    {
+        PrepareMenuHost();
+        engine.ConsoleAutoConfig = false;
+        typeof(BaseEngine).GetProperty(nameof(BaseEngine.GameManager))!.SetValue(engine,
+            new XSharp.Engine.Games.DemoGameManager("equipment", new("test", () => new System.IO.MemoryStream())));
+        engine.PauseMenu = PauseMenuProfile.FromName(profile);
+        for (int i = 0; i < 22; i++)
+            engine.RegisterSpecialWeapon(new($"test_{i:D2}", $"Test {i:D2}", 28, 1), _ => true);
+        engine.TryUnlockWeapon("test_00");
+        SettingsCall("PrecachePauseSettings");
+        Set("paused", true);
+        var layout = engine.Stage.GetMenuLayout("pause.settings");
+        var hud = layout.Elements.OfType<PauseSettingsHUD>().Single();
+        hud.Open = true; hud.Slide = 115; hud.Selection = 3;
+        SettingsCall("UpdatePauseSettings", Keys.SHOT);
+        Assert.Equal(8, hud.Section);
+        string[] Rows() => (string[])typeof(BaseEngine).GetMethod("SettingsRows", BindingFlags.Instance | BindingFlags.NonPublic)!
+            .Invoke(engine, [hud])!;
+        Assert.Equal(3, Rows().Length);
+        engine.Console.Variables["sv_cheats"].Set("1");
+        Assert.Equal(24, Rows().Length);
+        SettingsCall("UpdatePauseSettings", Keys.UP);
+        SettingsCall("UpdatePauseSettings", Keys.UP);
+        Assert.Equal(22, hud.Selection);
+        Assert.Contains("+Test 21", Rows());
+        SettingsCall("RenderPauseSettings");
+        SettingsCall("UpdatePauseSettings", Keys.JUMP);
+        Assert.Equal("test_21", engine.SelectedSpecialWeapon.Id);
+        Assert.Equal(28, engine.GetWeaponEnergy("test_21"));
+        Assert.False(engine.Paused);
+        engine.Console.Variables["sv_cheats"].Set("0");
+        hud.Section = 8;
+        Assert.Equal(4, Rows().Length);
+        Assert.Contains("*Test 21 28", Rows());
+    }
+
     private void SettingsCall(string method, params object[] values) => typeof(BaseEngine)
         .GetMethod(method, BindingFlags.NonPublic | BindingFlags.Instance)!.Invoke(engine, values);
     [Theory]

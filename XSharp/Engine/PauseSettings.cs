@@ -74,7 +74,7 @@ public abstract partial class BaseEngine
             {
                 int previous = hud.Section;
                 hud.Section = previous is 6 or 7 ? 2 : 0;
-                hud.Selection = previous == 7 ? 3 : previous == 6 ? 4 : 0;
+                hud.Selection = previous == 8 ? 3 : previous == 7 ? 3 : previous == 6 ? 4 : 0;
             }
             return true;
         }
@@ -91,8 +91,35 @@ public abstract partial class BaseEngine
         switch (hud.Section)
         {
             case 0:
-                if (accept) { if (selection == 3) hud.Open = false; else { hud.Section = selection + 1; hud.Selection = 0; } }
-                break;
+                if (!accept) break;
+                if (selection == rows.Length - 1) hud.Open = false;
+                else if (selection == 3)
+                {
+                    hud.Section = 8;
+                    hud.Notice = "";
+                    hud.Selection = Array.FindIndex(SettingsWeapons(), w => w.Id == SelectedSpecialWeapon?.Id) + 1;
+                }
+                else { hud.Section = selection + 1; hud.Selection = 0; }
+                return true;
+            case 8:
+                if (!accept) return true;
+                if (selection == rows.Length - 1)
+                {
+                    hud.Section = 0;
+                    hud.Selection = 3;
+                    return true;
+                }
+                string weaponId = selection == 0 ? null : SettingsWeapons()[selection - 1].Id;
+                if (weaponId != null && GameManager?.Context?.WeaponEnergy.ContainsKey(weaponId) != true)
+                {
+                    if (!Console.Cheats || !TryUnlockWeapon(weaponId)) return true;
+                }
+                if (TrySelectWeapon(weaponId))
+                {
+                    ResetPauseSettings();
+                    ContinueGame();
+                }
+                return true;
             case 1:
                 if (accept) { hud.Section = selection == 0 ? 4 : selection == 1 ? 5 : 0; hud.Selection = 0; }
                 break;
@@ -224,9 +251,31 @@ public abstract partial class BaseEngine
         "dx11" => "Direct3D 11 (dx11)", "gl" => "OpenGL (gl)",
         "webgl" => "WebGL (webgl)", _ => driver
     };
+    // Keep the original equipment slots intact. The side panel covers mixed
+    // inventories, custom registrations and test grants across all packages.
+    private Players.SpecialWeaponDefinition[] SettingsWeapons() =>
+        OrderWeaponsForMenu(specialWeapons.Values.Select(w => w.Definition)
+            .Where(w => w.ArmorAbility == null && Console.Cheats ||
+                GameManager?.Context?.WeaponEnergy.ContainsKey(w.Id) == true && IsEquipmentActionAvailable(w))).ToArray();
+
+    private string[] WeaponSettingsRows()
+    {
+        var selected = SelectedSpecialWeapon?.Id;
+        return SettingsWeapons().Select(w =>
+        {
+            bool owned = GameManager.Context.WeaponEnergy.ContainsKey(w.Id);
+            string prefix = !owned ? "+" : selected == w.Id ? "*" : " ";
+            string game = w.SourceGame.HasValue ? w.SourceGame + " " : "";
+            return prefix + game + w.Name + (owned ? " " + GetWeaponEnergy(w.Id) / w.EnergyUnitsPerPoint : "");
+        }).Prepend(selected == null ? "*Buster" : " Buster").Append("Back").ToArray();
+    }
+
     private string[] SettingsRows(PauseSettingsHUD hud) => hud.Section switch
     {
-        0 => ["Controls", "Graphics", "Sound", "Back to equipment"],
+        0 => GameManager?.Context != null && SettingsWeapons().Length != 0
+            ? ["Controls", "Graphics", "Sound", "Weapons", "Back to equipment"]
+            : ["Controls", "Graphics", "Sound", "Back to equipment"],
+        8 => WeaponSettingsRows(),
         1 => ["Keyboard", "Controller", "Back"],
         2 => [$"Filtering: {(Console.Variables["r_filter_linear"].Bool ? "Linear" : "Nearest")}",
             $"Pause layout: {(Console.Variables["r_pause_original"].Bool ? "Original" : "Responsive")}",
@@ -259,12 +308,16 @@ public abstract partial class BaseEngine
         var panel = layout.Elements.OfType<MenuPanelHUD>().First(e => e.TargetName == "settings_panel");
         panel.X = x + (native ? 8 : 0); panel.Y = native ? 8 : 0; panel.Width = width - (native ? 16 : 0); panel.Height = height - (native ? 16 : 0); panel.Color = new Color(19,26,38,255).ToAbgr();
         var rows = SettingsRows(hud);
+        int visible = System.Math.Clamp((int)((height - 65) / 13), 1, 14);
+        int first = System.Math.Clamp(hud.Selection - visible / 2, 0, System.Math.Max(0, rows.Length - visible));
+        int cursor = hud.Selection - first;
+        if (rows.Length > visible) rows = rows.Skip(first).Take(visible).ToArray();
         var selection = layout.Elements.OfType<MenuPanelHUD>().First(e => e.TargetName == "settings_selection");
-        selection.X = x + (native ? 16 : 10); selection.Y = 38 + hud.Selection * 13; selection.Width = width - (native ? 32 : 20); selection.Height = 13;
+        selection.X = x + (native ? 16 : 10); selection.Y = 38 + cursor * 13; selection.Width = width - (native ? 32 : 20); selection.Height = 13;
         selection.Color = new Color(49,78,111,255).ToAbgr();
-        string heading = hud.Section switch { 1 => "Controls", 2 => "Graphics", 3 => "Sound", 4 => "Keyboard", 5 => "Controller", 6 => "Graphics device", 7 => "Graphics driver", _ => "Settings" };
+        string heading = hud.Section switch { 1 => "Controls", 2 => "Graphics", 3 => "Sound", 4 => "Keyboard", 5 => "Controller", 6 => "Graphics device", 7 => "Graphics driver", 8 => "Weapons", _ => "Settings" };
         string footer = hud.CaptureAction >= 0 ? (hud.CaptureGamepad ? "Press button. Esc: cancel" : "Press key. Esc: cancel") :
-            hud.Notice.Length > 0 ? hud.Notice : native ? "Shot/Jump: OK   L: back" : "Up/Down: select   Shot/Jump: choose   L: back";
+            hud.Section == 8 && Console.Cheats ? "+ Grant   * Equipped" : hud.Notice.Length > 0 ? hud.Notice : native ? "Shot/Jump: OK   L: back" : "Up/Down: select   Shot/Jump: choose   L: back";
         var labels = layout.Elements.OfType<MenuTextHUD>().ToArray();
         for (int i = 0; i < labels.Length; i++)
         {
@@ -274,7 +327,7 @@ public abstract partial class BaseEngine
             labels[i].Text = i == 0 ? heading : i <= rows.Length ? rows[i - 1] : footer;
             bool recommended = i > 0 && i <= rows.Length && rows[i - 1].Contains("(recommended)", StringComparison.Ordinal);
             labels[i].Color = recommended ? new Color(255,224,96,255).ToAbgr() : Color.White.ToAbgr();
-            if (labels[i] is ProfileSettingsTextHUD styled) styled.Selected = i == 0 || i == hud.Selection + 1 || recommended;
+            if (labels[i] is ProfileSettingsTextHUD styled) styled.Selected = i == 0 || i == cursor + 1 || recommended;
         }
     }
     private float SettingsSlideFraction => SettingsHUD?.Slide / 115f ?? 0;

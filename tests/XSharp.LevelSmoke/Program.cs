@@ -88,7 +88,7 @@ internal static class Program
             Action<BaseEngine> configure = host =>
             {
                 host.ConsoleAutoConfig = false;
-                if (args.Contains("--shotgun-ice"))
+                if (args.Contains("--shotgun-ice") || args.Contains("--boomerang-cutter"))
                 {
                     host.PlayerProfile = XSharp.Engine.Players.PlayerProfile.X1Strict;
                     host.EquipArmor(ArmorParts.Arms, new(OriginalGame.X1));
@@ -271,6 +271,8 @@ internal static class Program
                     capturePath, callback => ((ScriptedLevelEngine)engine).BeforePresent = callback);
             if (args.Contains("--penguin-drops"))
                 return PenguinDropSmoke.Run(engine);
+            if (args.Contains("--boomerang-cutter"))
+                return BoomerangCutterSmoke.Run(engine, keys => ((ScriptedLevelEngine)engine).Input = keys);
             if (args.Contains("--shotgun-ice"))
                 return ShotgunIceSmoke.Run(engine, keys => ((ScriptedLevelEngine)engine).Input = keys);
             if (args.Contains("--triad-thunder"))

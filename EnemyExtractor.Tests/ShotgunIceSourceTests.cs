@@ -25,6 +25,28 @@ public sealed class ShotgunIceSourceTests
     }
 
     [X1RomFact]
+    public void CutterExportRecreatesAllBladeAndTrailImagesAndTheController()
+    {
+        var rom = RomImage.Load(Environment.GetEnvironmentVariable("XSHARP_TEST_ROM_X1")!);
+        var root = Directory.CreateTempSubdirectory("cutter-");
+        try
+        {
+            PlayerWeaponExtractor.Export(rom, PlayerWeaponExtractor.BoomerangCutterId, root.FullName);
+            string fixtures = Path.Combine(AppContext.BaseDirectory, "Fixtures");
+            const string png = "BoomerangCutterX1.png";
+            Assert.Equal(File.ReadAllBytes(Path.Combine(fixtures, png)), File.ReadAllBytes(Path.Combine(root.FullName, png)));
+            foreach (var file in new[] { "BoomerangCutterX1.json", "X1BoomerangCutterData.g.cs" })
+                Assert.Equal(File.ReadAllLines(Path.Combine(fixtures, file)), File.ReadAllLines(Path.Combine(root.FullName, file)));
+            using var doc = JsonDocument.Parse(File.ReadAllText(Path.Combine(root.FullName, "BoomerangCutterX1.json")));
+            Assert.Equal(25, doc.RootElement.GetProperty("Frames").GetArrayLength());
+            var palettes = doc.RootElement.GetProperty("Source").GetProperty("Palettes");
+            Assert.Equal(rom.Read(0x85CCA0, 32), Convert.FromHexString(palettes[0].GetProperty("Hex").GetString()!));
+            Assert.Equal(rom.Read(0x85B7A0, 32), Convert.FromHexString(palettes[1].GetProperty("Hex").GetString()!));
+        }
+        finally { root.Delete(true); }
+    }
+
+    [X1RomFact]
     public void ExportMatchesActorDirectoryAndRegeneratesControllerInputs()
     {
         var rom = RomImage.Load(Environment.GetEnvironmentVariable("XSHARP_TEST_ROM_X1")!);

@@ -383,7 +383,11 @@ public abstract partial class BaseEngine
         switch (result.Action)
         {
             case NativePauseMenuAction.Close:
-                if (result.Slot >= 0)
+                // A foreign weapon has no native cursor slot. Closing with
+                // Start on the unchanged fallback must preserve that selection.
+                bool keepForeign = result.Slot == 0 && (pressed & Keys.START) != 0 &&
+                    SelectedSpecialWeapon != null && CurrentNativeWeaponSlot() == 0;
+                if (result.Slot >= 0 && !keepForeign)
                     TrySelectWeapon(result.Slot == 0 ? null : NativeMenuWeapon(result.Slot));
                 ContinueGame();
                 break;

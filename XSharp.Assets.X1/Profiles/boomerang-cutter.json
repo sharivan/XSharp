@@ -1,0 +1,15 @@
+{
+  "schema": 1,
+  "kind": "special-weapon",
+  "id": "boomerang_cutter",
+  "name": "Boomerang Cutter",
+  "sourceGame": "X1",
+  "energyCapacity": 7168,
+  "energyUnitsPerPoint": 256,
+  "shotCost": 256,
+  "chargedShotCost": 512,
+  "nativeEnergyCosts": true,
+  "minimumShotEnergy": 1,
+  "playerPaletteName": "X1 Boomerang Cutter Player",
+  "chargeGame": "X1"
+}

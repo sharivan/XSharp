@@ -27,8 +27,8 @@ public sealed class X1ShotgunIceEffect : SpriteEffect
         CheckCollisionWithSolidSprites = KillOnOffscreen = false;
         DefaultDirection = Direction.LEFT;
         Direction = Right ^ (DebrisIndex >= 0 && (DebrisIndex & 1) != 0) ? Direction.RIGHT : Direction.LEFT;
-        if (DebrisIndex < 0) particle.BeginTrail(Origin, Engine.IceView, NativeSlot);
-        else particle.BeginDebris(Origin, Right, DebrisIndex, Engine.RNG, Engine.IceView, NativeSlot);
+        if (DebrisIndex < 0) particle.BeginTrail(Origin, Engine.X1WeaponView, NativeSlot);
+        else particle.BeginDebris(Origin, Right, DebrisIndex, Engine.RNG, Engine.X1WeaponView, NativeSlot);
         Sync();
     }
 
@@ -36,7 +36,7 @@ public sealed class X1ShotgunIceEffect : SpriteEffect
     {
         base.OnThink();
         if (initializedFrame == Engine.FrameCounter) return;
-        particle.Step(Engine.IceView);
+        particle.Step(Engine.X1WeaponView);
         Sync();
         if (particle.Routine == 0) Kill();
     }

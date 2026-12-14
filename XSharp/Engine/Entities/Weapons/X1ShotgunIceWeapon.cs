@@ -46,8 +46,8 @@ public sealed class X1ShotgunIceWeapon : Weapon, INativeWeaponAttack
         CheckCollisionWithWorld = FragmentNumber == 0;
         ReflectionSoundGame = OriginalGame.X1;
         bool right = InitialDirection == Direction.RIGHT;
-        if (FragmentNumber == 0) control.Begin(Origin, right, Charged, Engine.IceView, NativeSlot);
-        else control.BeginFragment(Origin, right, FragmentNumber - 1, Engine.IceView, NativeSlot);
+        if (FragmentNumber == 0) control.Begin(Origin, right, Charged, Engine.X1WeaponView, NativeSlot);
+        else control.BeginFragment(Origin, right, FragmentNumber - 1, Engine.X1WeaponView, NativeSlot);
         Sync();
     }
 
@@ -72,7 +72,7 @@ public sealed class X1ShotgunIceWeapon : Weapon, INativeWeaponAttack
         bool carry = control.SupportsRider;
         var old = Origin.RoundToFloor();
         var support = Hitbox.RoundOriginToFloor();
-        control.Step(Engine.IceView, Resolve);
+        control.Step(Engine.X1WeaponView, Resolve);
         Sync();
         if (carry && control.SupportsRider)
             CarryRider(PlayerOwner, support, Origin.RoundToFloor() - old);

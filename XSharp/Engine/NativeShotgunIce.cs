@@ -69,7 +69,7 @@ public abstract partial class BaseEngine
         effect.Spawn();
     }
 
-    internal X1ShotgunIceControl.View IceView => new(Camera.Left.Floor(), Camera.Top.Floor(),
+    internal X1ShotgunIceControl.View X1WeaponView => new(Camera.Left.Floor(), Camera.Top.Floor(),
         Camera.Width.Floor(), Camera.Height.Floor());
 
     internal void PrecacheShotgunIceArt()
