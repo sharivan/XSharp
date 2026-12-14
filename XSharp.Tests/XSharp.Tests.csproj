@@ -88,6 +88,7 @@
     <ProjectReference Include="../EnemyExtractor/EnemyExtractor.csproj" />
   </ItemGroup>
   <ItemGroup>
+    <None Update="Fixtures/TurnCannon/*" CopyToOutputDirectory="PreserveNewest" />
     <Compile Include="../XSharp.LevelSandbox/SandboxArmorOptions.cs" Link="SandboxArmorOptions.cs" />
     <None Include="../XSharp.LevelSandbox/Assets/Levels/X3/05.xlevel" Link="Fixtures/X3/Catfish.xlevel" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../XSharpDemo/Assets/Levels/Penguin.xlevel" Link="Fixtures/Penguin.xlevel" CopyToOutputDirectory="PreserveNewest" />

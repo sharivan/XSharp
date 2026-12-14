@@ -84,6 +84,8 @@ Shortcut Keys:
 
 Demos record one SNES joypad input per accepted simulation tick and include an initial XSharp save state. Playback holds the final frame until stopped. State loading, no clip and camera-constraint shortcuts are blocked while a demo is active. See [demo recording, BK2 interchange and frame traces](docs/demos.md) for the API, compatibility limits and tests. The BK2 input timeline and session controller can be tested without opening graphics or audio devices; the current full game lifecycle still initializes both devices.
 
+See [Turn Cannon parity](XSharp.Tests/TurnCannonParity.md) for the projectile offsets, animation traces and integration probe.
+
 The [X1 enemy combat audit](XSharp.Tests/X1EnemyCombatParity.md) documents the reviewed health/damage values, ROM revision, save-state migration and remaining behavior audits. These checks establish the listed combat values; full frame-by-frame parity with all three original games remains in progress.
 
 New game content is organized into [six projects for common enemies and bosses from X1, X2 and X3](docs/enemy-content.md). Applications explicitly reference and register the modules they need. The airborne Sine Faller and its sprite asset live in `XSharp.Enemies.X1`; Bosspider, Petitpider and their sprite asset live in `XSharp.Bosses.X1`. The demo registers both modules. Other entry points are prepared for translated content. Legacy actors still in the core are being migrated, so the full separation remains in progress. See the [Bosspider validation notes](XSharp.Tests/BosspiderParity.md) for battle coverage and remaining parity work.
