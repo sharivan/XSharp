@@ -9,7 +9,8 @@ $80:F777. Use a separate output directory.
 dotnet run --project EnemyExtractor -- --rom "$env:XSHARP_TEST_ROM_X1" --player-weapon x1-shotgun-ice --output <new-directory>
 ~~~
 
-Copy X1ShotgunIceData.g.cs into XSharp/Engine/Players and the remaining
+Copy X1ShotgunIceData.g.cs into XSharp/Engine/Players, ShotgunIceX1.png
+and ShotgunIceX1.json into XSharp.Assets.X1/Weapons, and the remaining
 files into this directory's native subdirectory. ShotgunIceSourceTests
 compares two exports, the generated C# and all recorded spans against
 the local image. The assembly listings follow reachable instructions
@@ -33,6 +34,28 @@ the weapon byte ($10 / 2). $86:BAC0 gives one simultaneous shot, and
 $83:9950 increments the live count for each reflected piece. The adapter
 blocks another parent until all pieces retire. Initial sounds are $01
 and $02 from $86:BB1E..BB1F via $81:9FFA.
+
+## Graphics and player colors
+
+$81:9A28 queues the weapon graphics through $80:8A7B. The selection
+byte $10 plus $3E indexes $86:98C5. The resulting $86:9A65 list
+writes $AE:FA00..FBFF into two half rows starting at VRAM word
+addresses $6200 and $6300. Each row has a 16-tile pitch. In particular,
+the upper left and lower left pairs come before the remaining six
+tiles of either row. Sheet $44 uses the result for all eight frames.
+
+Actor $17 sets its +31 pointer to $B049 at $83:A406. The DMA routine
+at $84:8FCA selects bank $85 for this table and indexes by twice the
+image number. Sheet $95 images 0..4 and 9..11 use $85:B061, sourcing
+$AE:FC00..FDFF. Images 5..8 use $85:B06B, sourcing $AE:FE00..FFFF.
+The atlas stores the twelve sled images after the eight ordinary ones.
+The extractor replays the transfers before resolving OAM parts,
+including flips, overlap order and per-image origins.
+
+The calls at $81:9A50 and $81:9A5F use the descriptor table $86:8133
+with indices $50 and $110 respectively. $86:8400 supplies $85:BEA0
+for the weapon and $86:85E3 supplies $85:CC80 for the player.
+The latter is also used to restore the selected colors after charging.
 
 ## Ordinary shot
 
@@ -98,6 +121,7 @@ first trail, invokes reflection to check five child shots, and releases
 a held charge. Jump and right inputs mount the sled without moving the
 player by hand. The test compares integer displacement while riding,
 jumps off and invokes reflection again to check six debris actors.
-It does not validate enemy-specific hit responses, audible playback
-or movie parity. Graphics are procedural placeholders pending composition
-of the extracted frame layouts with their original tiles and palettes.
+It checks all twenty precached indexed textures, padding, pivots and
+the selected player and shot palette names. Enemy-specific hit responses,
+audible playback and rendered output against an original PPU recording
+remain unverified.

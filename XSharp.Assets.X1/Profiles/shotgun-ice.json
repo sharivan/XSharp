@@ -10,5 +10,6 @@
   "chargedShotCost": 384,
   "nativeEnergyCosts": true,
   "minimumShotEnergy": 1,
+  "playerPaletteName": "X1 Shotgun Ice Player",
   "chargeGame": "X1"
 }

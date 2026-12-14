@@ -39,6 +39,7 @@ public sealed class X1ShotgunIceWeapon : Weapon, INativeWeaponAttack
     {
         base.OnSpawn();
         initializedFrame = Engine.FrameCounter;
+        DefaultDirection = Direction.LEFT;
         Direction = FragmentNumber == 0 ? InitialDirection : InitialDirection.Oposite();
         Layer = PlayerOwner.Layer;
         KillOnOffscreen = CheckCollisionWithSolidSprites = AutoAdjustOnTheFloor = false;
@@ -94,6 +95,7 @@ public sealed class X1ShotgunIceWeapon : Weapon, INativeWeaponAttack
         Damage = control.CanDamage ? BaseDamage : 0;
         CollisionData = control.SupportsRider ? CollisionData.SOLID : CollisionData.NONE;
         SetCurrentAnimationByName("Original", (Charged ? 8 : 0) + control.Image);
+        PaletteName = BaseEngine.ShotgunIceSheet;
         Animating = false;
     }
 

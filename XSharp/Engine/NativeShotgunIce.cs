@@ -75,29 +75,7 @@ public abstract partial class BaseEngine
     internal void PrecacheShotgunIceArt()
     {
         PrecacheEntityAssets<X1ShotgunIceEffect>();
-        if (GetSpriteSheetByName(ShotgunIceSheet) == null)
-            CreateGeneratedWeaponSheet(ShotgunIceSheet, 20, 48, IcePixel);
-    }
-
-    private static int IcePixel(int frame, int x, int y)
-    {
-        int ax = System.Math.Abs(x), ay = System.Math.Abs(y);
-        int edge;
-        if (frame < 8)
-        {
-            int size = frame switch { 0 => 6, 1 or 5 => 4, 2 or 6 => 3, 3 or 7 => 2, _ => 1 };
-            edge = size - System.Math.Max(ax, ay) - System.Math.Min(ax, ay) / 2;
-        }
-        else
-        {
-            int stage = frame - 8;
-            int width = System.Math.Min(19, 5 + stage * 3);
-            int height = System.Math.Min(10, 3 + stage * 2);
-            edge = System.Math.Min(width - ax, height - System.Math.Abs(y - 1));
-            if (y > 3 && ax + y > width + 6) return 0;
-            if (stage >= 5 && y > 6 && (x + 24 + stage * 2) % 8 < 3) edge--;
-        }
-        return edge < 0 ? 0 : unchecked((int)(edge == 0 ? 0xff184890u : edge == 1 || y > 4 ?
-            0xff3098e8u : (x + y + 48) % 7 < 2 || y < -3 ? 0xfff0ffffu : 0xff80e8ffu));
+        CapsuleAtlasPresentation.Precache(this, "ShotgunIceX1", ShotgunIceSheet, 0x44, 20, game: "X1", category: "Weapons");
+        PrecacheNativeWeaponPlayerPalette("Weapons/X1/ShotgunIceX1.json", "X1 Shotgun Ice Player");
     }
 }

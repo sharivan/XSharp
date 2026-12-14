@@ -28,13 +28,35 @@ public sealed class ShotgunIceSourceTests
     public void ExportMatchesActorDirectoryAndRegeneratesControllerInputs()
     {
         var rom = RomImage.Load(Environment.GetEnvironmentVariable("XSHARP_TEST_ROM_X1")!);
-        var root = Directory.CreateTempSubdirectory("triad-");
+        var root = Directory.CreateTempSubdirectory("shotgun-ice-");
         try
         {
             string a = Path.Combine(root.FullName, "a"), b = Path.Combine(root.FullName, "b");
             PlayerWeaponExtractor.Export(rom, PlayerWeaponExtractor.ShotgunIceId, a);
             PlayerWeaponExtractor.Export(rom, PlayerWeaponExtractor.ShotgunIceId, b);
-            Assert.Equal(10, Directory.GetFiles(a).Length);
+            Assert.Equal(12, Directory.GetFiles(a).Length);
+            const string atlas = "ShotgunIceX1";
+            var fixtures = Path.Combine(AppContext.BaseDirectory, "Fixtures");
+            Assert.Equal(File.ReadAllBytes(Path.Combine(fixtures, atlas + ".png")),
+                File.ReadAllBytes(Path.Combine(a, atlas + ".png")));
+            Assert.Equal(File.ReadAllLines(Path.Combine(fixtures, atlas + ".json")),
+                File.ReadAllLines(Path.Combine(a, atlas + ".json")));
+            using var metadata = JsonDocument.Parse(File.ReadAllText(Path.Combine(a, atlas + ".json")));
+            var sheet = metadata.RootElement;
+            var frames = sheet.GetProperty("Frames");
+            Assert.Equal(20, frames.GetArrayLength());
+            Assert.All(frames.EnumerateArray(), frame => Assert.Empty(frame.GetProperty("MissingTiles").EnumerateArray()));
+            var art = sheet.GetProperty("Source");
+            Assert.Equal(new[] { 0xAEFA00, 0xAEFA40, 0xAEFA80, 0xAEFB40, 0xAEFC00, 0xAEFD00, 0xAEFE00, 0xAEFF00 },
+                art.GetProperty("Transfers").EnumerateArray().Select(t => t.GetProperty("Source").GetInt32()));
+            var streams = art.GetProperty("Streams");
+            Assert.Equal(0x869A65, streams[0].GetInt32());
+            Assert.Equal(0x85B061, streams[12].GetInt32());
+            Assert.Equal(0x85B06B, streams[13].GetInt32());
+            Assert.Equal(0x85B061, streams[17].GetInt32());
+            var palettes = art.GetProperty("Palettes");
+            Assert.Equal(rom.Read(0x85CC80, 32), Convert.FromHexString(palettes[0].GetProperty("Hex").GetString()!));
+            Assert.Equal(rom.Read(0x85BEA0, 32), Convert.FromHexString(palettes[1].GetProperty("Hex").GetString()!));
             const string dataFile = "X1ShotgunIceData.g.cs";
             Assert.Equal(File.ReadAllLines(Path.Combine(AppContext.BaseDirectory, "Fixtures", dataFile)),
                 File.ReadAllLines(Path.Combine(a, dataFile)));

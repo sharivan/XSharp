@@ -9,6 +9,7 @@
   <ItemGroup>
     <None Include="../XSharp/Engine/Players/X3GravityWellData.g.cs" Link="Fixtures/X3GravityWellData.g.cs" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../XSharp/Engine/Players/X3TriadThunderData.g.cs" Link="Fixtures/X3TriadThunderData.g.cs" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../XSharp.Assets.X1/Weapons/ShotgunIceX1.*" Link="Fixtures/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../XSharp/Engine/Players/X1ShotgunIceData.g.cs" Link="Fixtures/X1ShotgunIceData.g.cs" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../XSharp/Engine/Players/X3FrostShieldData.g.cs" Link="Fixtures/X3FrostShieldData.g.cs" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../XSharp/Assets/Sprites/Enemies/X1/AxeMax.png" Link="Fixtures/AxeMax/AxeMax.png" CopyToOutputDirectory="PreserveNewest" />
