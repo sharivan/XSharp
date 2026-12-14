@@ -106,6 +106,11 @@ public static partial class PlayerWeaponExtractor
     /// audio device, original level or XSharp host is needed.</summary>
     public static void Export(RomImage rom, string weapon, string output)
     {
+        if (weapon == ShotgunIceId)
+        {
+            ExportShotgunIceSource(rom, output);
+            return;
+        }
         if (weapon == TriadThunderId)
         {
             ExportTriadThunderSource(rom, output);

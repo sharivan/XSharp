@@ -1,0 +1,553 @@
+[
+  [
+    {
+      "Index": 0,
+      "Address": 9288370,
+      "Parts": [
+        {
+          "X": -8,
+          "Y": -8,
+          "Tile": 32,
+          "Flags": 32,
+          "Size": 16
+        }
+      ]
+    },
+    {
+      "Index": 1,
+      "Address": 9407125,
+      "Parts": [
+        {
+          "X": -4,
+          "Y": -4,
+          "Tile": 34,
+          "Flags": 0,
+          "Size": 8
+        }
+      ]
+    },
+    {
+      "Index": 2,
+      "Address": 9407130,
+      "Parts": [
+        {
+          "X": -4,
+          "Y": -4,
+          "Tile": 35,
+          "Flags": 0,
+          "Size": 8
+        }
+      ]
+    },
+    {
+      "Index": 3,
+      "Address": 9407135,
+      "Parts": [
+        {
+          "X": -4,
+          "Y": -4,
+          "Tile": 50,
+          "Flags": 0,
+          "Size": 8
+        }
+      ]
+    },
+    {
+      "Index": 4,
+      "Address": 9407140,
+      "Parts": [
+        {
+          "X": -4,
+          "Y": -4,
+          "Tile": 51,
+          "Flags": 0,
+          "Size": 8
+        }
+      ]
+    },
+    {
+      "Index": 5,
+      "Address": 9407145,
+      "Parts": [
+        {
+          "X": -4,
+          "Y": -4,
+          "Tile": 52,
+          "Flags": 0,
+          "Size": 8
+        }
+      ]
+    },
+    {
+      "Index": 6,
+      "Address": 9407150,
+      "Parts": [
+        {
+          "X": -4,
+          "Y": -4,
+          "Tile": 53,
+          "Flags": 0,
+          "Size": 8
+        }
+      ]
+    },
+    {
+      "Index": 7,
+      "Address": 9407155,
+      "Parts": [
+        {
+          "X": -2,
+          "Y": -4,
+          "Tile": 37,
+          "Flags": 0,
+          "Size": 8
+        },
+        {
+          "X": -10,
+          "Y": -4,
+          "Tile": 36,
+          "Flags": 0,
+          "Size": 8
+        }
+      ]
+    }
+  ],
+  [
+    {
+      "Index": 0,
+      "Address": 9547383,
+      "Parts": [
+        {
+          "X": -7,
+          "Y": -7,
+          "Tile": 36,
+          "Flags": 32,
+          "Size": 16
+        }
+      ]
+    },
+    {
+      "Index": 1,
+      "Address": 9547388,
+      "Parts": [
+        {
+          "X": -10,
+          "Y": -6,
+          "Tile": 38,
+          "Flags": 0,
+          "Size": 8
+        },
+        {
+          "X": 1,
+          "Y": -8,
+          "Tile": 38,
+          "Flags": 0,
+          "Size": 8
+        },
+        {
+          "X": -7,
+          "Y": -7,
+          "Tile": 36,
+          "Flags": 96,
+          "Size": 16
+        }
+      ]
+    },
+    {
+      "Index": 2,
+      "Address": 9547401,
+      "Parts": [
+        {
+          "X": 8,
+          "Y": -5,
+          "Tile": 38,
+          "Flags": 0,
+          "Size": 8
+        },
+        {
+          "X": 4,
+          "Y": -8,
+          "Tile": 38,
+          "Flags": 64,
+          "Size": 8
+        },
+        {
+          "X": -1,
+          "Y": -6,
+          "Tile": 39,
+          "Flags": 0,
+          "Size": 8
+        },
+        {
+          "X": -1,
+          "Y": 2,
+          "Tile": 55,
+          "Flags": 0,
+          "Size": 8
+        },
+        {
+          "X": -13,
+          "Y": 1,
+          "Tile": 55,
+          "Flags": 0,
+          "Size": 8
+        },
+        {
+          "X": -13,
+          "Y": -7,
+          "Tile": 39,
+          "Flags": 0,
+          "Size": 8
+        },
+        {
+          "X": -7,
+          "Y": -7,
+          "Tile": 36,
+          "Flags": 32,
+          "Size": 16
+        }
+      ]
+    },
+    {
+      "Index": 3,
+      "Address": 9547430,
+      "Parts": [
+        {
+          "X": -1,
+          "Y": -7,
+          "Tile": 34,
+          "Flags": 32,
+          "Size": 16
+        },
+        {
+          "X": -17,
+          "Y": -7,
+          "Tile": 32,
+          "Flags": 32,
+          "Size": 16
+        }
+      ]
+    },
+    {
+      "Index": 4,
+      "Address": 9547439,
+      "Parts": [
+        {
+          "X": -20,
+          "Y": -3,
+          "Tile": 54,
+          "Flags": 0,
+          "Size": 8
+        },
+        {
+          "X": -22,
+          "Y": -7,
+          "Tile": 38,
+          "Flags": 0,
+          "Size": 8
+        },
+        {
+          "X": -13,
+          "Y": 1,
+          "Tile": 55,
+          "Flags": 0,
+          "Size": 8
+        },
+        {
+          "X": -13,
+          "Y": -7,
+          "Tile": 39,
+          "Flags": 0,
+          "Size": 8
+        },
+        {
+          "X": -5,
+          "Y": -7,
+          "Tile": 36,
+          "Flags": 32,
+          "Size": 16
+        },
+        {
+          "X": 13,
+          "Y": -7,
+          "Tile": 38,
+          "Flags": 64,
+          "Size": 8
+        },
+        {
+          "X": 11,
+          "Y": -3,
+          "Tile": 54,
+          "Flags": 0,
+          "Size": 8
+        },
+        {
+          "X": -1,
+          "Y": -7,
+          "Tile": 34,
+          "Flags": 32,
+          "Size": 16
+        },
+        {
+          "X": -17,
+          "Y": -7,
+          "Tile": 32,
+          "Flags": 32,
+          "Size": 16
+        }
+      ]
+    },
+    {
+      "Index": 5,
+      "Address": 9547476,
+      "Parts": [
+        {
+          "X": -5,
+          "Y": -7,
+          "Tile": 34,
+          "Flags": 32,
+          "Size": 16
+        },
+        {
+          "X": -21,
+          "Y": -7,
+          "Tile": 32,
+          "Flags": 32,
+          "Size": 16
+        },
+        {
+          "X": 11,
+          "Y": -7,
+          "Tile": 36,
+          "Flags": 0,
+          "Size": 8
+        },
+        {
+          "X": 11,
+          "Y": 1,
+          "Tile": 52,
+          "Flags": 0,
+          "Size": 8
+        }
+      ]
+    },
+    {
+      "Index": 6,
+      "Address": 9547493,
+      "Parts": [
+        {
+          "X": -6,
+          "Y": 1,
+          "Tile": 37,
+          "Flags": 0,
+          "Size": 8
+        },
+        {
+          "X": 11,
+          "Y": -7,
+          "Tile": 36,
+          "Flags": 0,
+          "Size": 8
+        },
+        {
+          "X": 11,
+          "Y": 1,
+          "Tile": 52,
+          "Flags": 0,
+          "Size": 8
+        },
+        {
+          "X": 2,
+          "Y": 1,
+          "Tile": 37,
+          "Flags": 0,
+          "Size": 8
+        },
+        {
+          "X": -5,
+          "Y": -7,
+          "Tile": 34,
+          "Flags": 32,
+          "Size": 16
+        },
+        {
+          "X": -21,
+          "Y": -7,
+          "Tile": 32,
+          "Flags": 32,
+          "Size": 16
+        },
+        {
+          "X": 9,
+          "Y": 0,
+          "Tile": 55,
+          "Flags": 0,
+          "Size": 8
+        }
+      ]
+    },
+    {
+      "Index": 7,
+      "Address": 9547522,
+      "Parts": [
+        {
+          "X": 3,
+          "Y": 1,
+          "Tile": 53,
+          "Flags": 0,
+          "Size": 8
+        },
+        {
+          "X": -21,
+          "Y": -7,
+          "Tile": 32,
+          "Flags": 32,
+          "Size": 16
+        },
+        {
+          "X": 11,
+          "Y": -3,
+          "Tile": 55,
+          "Flags": 0,
+          "Size": 8
+        },
+        {
+          "X": 11,
+          "Y": -7,
+          "Tile": 36,
+          "Flags": 0,
+          "Size": 8
+        },
+        {
+          "X": 19,
+          "Y": -5,
+          "Tile": 55,
+          "Flags": 0,
+          "Size": 8
+        },
+        {
+          "X": -5,
+          "Y": 1,
+          "Tile": 53,
+          "Flags": 0,
+          "Size": 8
+        },
+        {
+          "X": -5,
+          "Y": -7,
+          "Tile": 34,
+          "Flags": 32,
+          "Size": 16
+        },
+        {
+          "X": 11,
+          "Y": 1,
+          "Tile": 52,
+          "Flags": 0,
+          "Size": 8
+        }
+      ]
+    },
+    {
+      "Index": 8,
+      "Address": 9547555,
+      "Parts": [
+        {
+          "X": 0,
+          "Y": 1,
+          "Tile": 39,
+          "Flags": 0,
+          "Size": 8
+        },
+        {
+          "X": -21,
+          "Y": -7,
+          "Tile": 32,
+          "Flags": 32,
+          "Size": 16
+        },
+        {
+          "X": 28,
+          "Y": -2,
+          "Tile": 55,
+          "Flags": 0,
+          "Size": 8
+        },
+        {
+          "X": 3,
+          "Y": 1,
+          "Tile": 39,
+          "Flags": 0,
+          "Size": 8
+        },
+        {
+          "X": 11,
+          "Y": 1,
+          "Tile": 52,
+          "Flags": 0,
+          "Size": 8
+        },
+        {
+          "X": 11,
+          "Y": -7,
+          "Tile": 36,
+          "Flags": 0,
+          "Size": 8
+        },
+        {
+          "X": -5,
+          "Y": -7,
+          "Tile": 34,
+          "Flags": 32,
+          "Size": 16
+        }
+      ]
+    },
+    {
+      "Index": 9,
+      "Address": 9547584,
+      "Parts": [
+        {
+          "X": -4,
+          "Y": 0,
+          "Tile": 55,
+          "Flags": 0,
+          "Size": 8
+        },
+        {
+          "X": -4,
+          "Y": -8,
+          "Tile": 39,
+          "Flags": 0,
+          "Size": 8
+        }
+      ]
+    },
+    {
+      "Index": 10,
+      "Address": 9343020,
+      "Parts": [
+        {
+          "X": -4,
+          "Y": -4,
+          "Tile": 38,
+          "Flags": 0,
+          "Size": 8
+        }
+      ]
+    },
+    {
+      "Index": 11,
+      "Address": 9547593,
+      "Parts": [
+        {
+          "X": -4,
+          "Y": -3,
+          "Tile": 54,
+          "Flags": 0,
+          "Size": 8
+        }
+      ]
+    }
+  ]
+]
