@@ -34,6 +34,32 @@ public sealed class RollingShieldTests
     }
 
     [Fact]
+    public void PaletteCycleStartsAfterFormationAndFreezesDuringDissipation()
+    {
+        var shot = new X1RollingShieldControl();
+        shot.Begin(true, true);
+        for (int i = 0; i < 36; i++)
+        {
+            shot.Step(false, false);
+            Assert.Equal(0, shot.PaletteIndex);
+        }
+        foreach (int expected in new[] { 0, 1, 1, 2, 2, 3, 3, 4, 4, 0, 0, 1 })
+        {
+            shot.Step(false, false);
+            Assert.Equal(expected, shot.PaletteIndex);
+        }
+        shot.End();
+        for (int i = 0; i < 11; i++)
+        {
+            shot.Step(false, false);
+            Assert.Equal(1, shot.PaletteIndex);
+        }
+        shot.Begin(false, false);
+        for (int i = 0; i < 40; i++) shot.Step(false, true);
+        Assert.Equal(0, shot.PaletteIndex);
+    }
+
+    [Fact]
     public void ChargedShieldFormsAndRetractsWithoutTranslating()
     {
         var shot = new X1RollingShieldControl();

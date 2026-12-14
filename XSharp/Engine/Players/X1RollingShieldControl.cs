@@ -9,6 +9,8 @@ internal sealed class X1RollingShieldControl
 {
     private int entry, remaining, selector;
     private bool bounced;
+    private int pulseTick;
+    public int PaletteIndex => pulseTick / 2;
     public bool Charged { get; private set; }
     public bool Finished { get; private set; }
     public bool Active => selector == 1 && !Finished;
@@ -25,6 +27,7 @@ internal sealed class X1RollingShieldControl
 
     public void Begin(bool charged, bool right)
     {
+        pulseTick = 0;
         Charged = charged;
         Finished = bounced = false;
         Velocity = charged ? Vector.NULL_VECTOR : new(FixedSingle.FromSubpixels(right ? Speed : -Speed), 0);
@@ -47,6 +50,9 @@ internal sealed class X1RollingShieldControl
             else Select(1);
             return;
         }
+        // $83:9D20 initializes a two-update countdown on the first active tick.
+        // The dissipating shield keeps its last palette.
+        if (Active && Charged) pulseTick = (pulseTick + 1) % 10;
         if (Active && !Charged)
         {
             if (wall)

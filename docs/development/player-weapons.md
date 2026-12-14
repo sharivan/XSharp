@@ -145,15 +145,24 @@ The extractor test compares these four outputs with the checked-in versions.
 * $83:9C53 dispatches the equipped shield. $83:9DC5 follows the owner's
   integer coordinates. The active phase blinks and requests cue $64 every
   16 ticks. The project uses the engine frame counter for this cadence.
+  $83:9D20 starts the palette timer. $83:9DA2 selects a new row every
+  two updates. The descriptor offsets are $0186, $0188, $018A, $018C
+  and $0184. The exporter resolves them through $86:8133 and stores
+  the five 16-color rows from $85:BF00..BF9F in PulsePalettes.
+  The base row is already on the sheet. The other four are cached
+  during level load. Older packages without these rows use the base
+  color scheme throughout. Dissipation retains the last active row.
   Animation selectors come from $AF:C289 and $AF:DDC4. $86:BB14 supplies
   launch and charge sounds. Player colors come from $85:CD20.
 
-The atlas is procedural. The charged palette rotation, exact owner cancellation
+The atlas is procedural. The exact owner cancellation
 conditions, enemy-specific shield survival, interaction with enemy projectiles,
 slope transitions and frame parity against an emulator still need validation.
 The controller tests cover both directions, bounce count, fall cap and shield
 transitions. The Penguin integration test exercises both shots and checks the
-energy spent on press and release separately.
+energy spent on press and release separately. It also saves during
+the active pulse and checks 13 subsequent palette names, visibility
+flags and animation frames against an uninterrupted run.
 
 ## Strike Chain controller
 

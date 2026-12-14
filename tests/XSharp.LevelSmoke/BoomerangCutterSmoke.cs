@@ -110,6 +110,21 @@ internal static class BoomerangCutterSmoke
         var shield = engine.Entities.OfType<X1RollingShieldWeapon>().Single(s => s.Alive);
         Require(shield.Charged && shield.Origin == engine.Player.Origin && shield.Damage > 0,
             $"Charged={shield.Charged}, center={shield.Origin}, player={engine.Player.Origin}, damage={shield.Damage}.");
+        using var pulsing = new MemoryStream();
+        using (var writer = new BinaryWriter(pulsing, System.Text.Encoding.UTF8, true)) engine.Serialize(writer);
+        (string Name, bool Visible, int Frame) ObserveShield()
+        {
+            Tick();
+            return (shield.PaletteName, shield.Visible, shield.CurrentAnimation.CurrentFrame);
+        }
+        var cycle = Enumerable.Range(0, 13).Select(_ => ObserveShield()).ToArray();
+        Require(cycle.Select(s => s.Name).Distinct().Count() == 5 && cycle[0] == cycle[10],
+            "Expected all five shield palettes and a ten-tick cycle.");
+        pulsing.Position = 0;
+        using (var reader = new BinaryReader(pulsing, System.Text.Encoding.UTF8, true)) engine.Deserialize(reader);
+        shield = engine.Entities.OfType<X1RollingShieldWeapon>().Single(s => s.Alive);
+        foreach (var expectedFrame in cycle)
+            Require(ObserveShield() == expectedFrame, "Shield palette, blink or frame changed after restore.");
         shield.Reflect();
         for (int i = 0; i < 14; i++) Tick();
         Require(!shield.Alive, "Shield did not dissipate.");

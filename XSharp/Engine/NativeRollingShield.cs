@@ -1,4 +1,8 @@
+using System;
+using System.IO;
 using System.Linq;
+using System.Text.Json;
+using XSharp.Graphics;
 using XSharp.Engine.Content;
 using XSharp.Engine.Entities;
 using XSharp.Engine.Entities.Weapons;
@@ -10,6 +14,9 @@ public abstract partial class BaseEngine
 {
     public const string RollingShieldWeaponId = "rolling_shield";
     internal const string RollingShieldSheet = "X1 Rolling Shield";
+
+    internal static readonly string[] RollingShieldPalettes =
+        [RollingShieldSheet, RollingShieldSheet + " 1", RollingShieldSheet + " 2", RollingShieldSheet + " 3", RollingShieldSheet + " 4"];
 
     private void PrepareNativeRollingShield()
     {
@@ -47,6 +54,23 @@ public abstract partial class BaseEngine
     internal void PrecacheRollingShieldArt()
     {
         CapsuleAtlasPresentation.Precache(this, "RollingShieldX1", RollingShieldSheet, 0x48, 16, game: "X1", category: "Weapons");
-        PrecacheNativeWeaponPlayerPalette("Weapons/X1/RollingShieldX1.json", "X1 Rolling Shield Player");
+        const string asset = "Weapons/X1/RollingShieldX1.json";
+        PrecacheNativeWeaponPlayerPalette(asset, "X1 Rolling Shield Player");
+        using var source = OpenAssetForPrecache(asset);
+        using var document = JsonDocument.Parse(source);
+        // Older local asset packages can still render with the base palette.
+        if (!document.RootElement.TryGetProperty("PulsePalettes", out var rows)) return;
+        var palettes = rows.Deserialize<int[][][]>();
+        if (palettes?.Length != RollingShieldPalettes.Length)
+            throw new InvalidDataException("Expected five Rolling Shield palettes.");
+        for (int i = 1; i < palettes.Length; i++)
+        {
+            if (GetPaletteByName(RollingShieldPalettes[i]) != null) continue;
+            if (palettes[i]?.Length != 16 || palettes[i].Any(c => c?.Length != 4 || c.Any(v => (uint)v > 255)))
+                throw new InvalidDataException("Invalid Rolling Shield palette.");
+            var colors = Array.ConvertAll(palettes[i], c => new Color(c[0], c[1], c[2], c[3]));
+            colors[0] = Color.Transparent;
+            PrecachePalette(RollingShieldPalettes[i], colors);
+        }
     }
 }

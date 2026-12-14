@@ -86,7 +86,9 @@ public sealed class X1RollingShieldWeapon : Weapon, INativeWeaponAttack
         Damage = control.Active ? BaseDamage : 0;
         Visible = !Charged || !control.Active || (Engine.FrameCounter & 1) == 0;
         SetCurrentAnimationByName("Original", control.Image);
-        PaletteName = BaseEngine.RollingShieldSheet;
+        string name = BaseEngine.RollingShieldPalettes[control.PaletteIndex];
+        if (PaletteName != name)
+            PaletteName = Engine.GetPaletteByName(name) != null ? name : BaseEngine.RollingShieldSheet;
         Animating = false;
     }
 

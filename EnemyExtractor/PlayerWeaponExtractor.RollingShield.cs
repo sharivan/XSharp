@@ -41,7 +41,15 @@ public static partial class PlayerWeaponExtractor
     {
         const int size = 48, width = size * 4;
         var pixels = new byte[width * width * 4];
-        var colors = GraphicsDecoder.Palette(rom.Read(0x85BF00, 32));
+        // $83:9DA2 cycles $0186..$018C and wraps to $0184. All five rows target OBJ palette 3.
+        var pulses = Enumerable.Range(0, 5).Select(i =>
+        {
+            int descriptor = 0x860000 | rom.Number(0x868133 + 0x184 + 2 * i, 2);
+            if (rom.Number(descriptor) != 16 || rom.Number(descriptor + 3) != 0xB0)
+                throw new InvalidDataException("Unexpected Rolling Shield palette transfer.");
+            return GraphicsDecoder.Palette(rom.Read(0x850000 | rom.Number(descriptor + 1, 2), 32));
+        }).ToArray();
+        var colors = pulses[0];
         int[] radii = [6, 16, 16, 16, 16, 5, 8, 12, 15, 16, 18, 19, 17, 20, 21, 22];
         for (int frame = 0; frame < radii.Length; frame++)
         {
@@ -76,6 +84,7 @@ public static partial class PlayerWeaponExtractor
             Palette = colors.Select(c => new int[] { c.R, c.G, c.B, c.A }),
             Frames = Enumerable.Range(0, 16).Select(i => new { Index = i, Left = i % 4 * size, Top = i / 4 * size,
                 Width = size, Height = size, Origin = new[] { 24, 24 }, MissingTiles = Array.Empty<int>() }),
+            PulsePalettes = pulses.Select(row => row.Select(c => new int[] { c.R, c.G, c.B, c.A })),
             Source = new { rom.Sha1, Art = "Procedural", Palettes = new[] { new { Role = "Player", Hex = Convert.ToHexString(rom.Read(0x85CD20, 32)) } } }
         };
         File.WriteAllText(Path.Combine(output, "RollingShieldX1.json"), JsonSerializer.Serialize(atlas, options) + "\n");
