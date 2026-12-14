@@ -3,6 +3,7 @@ using System.Buffers.Binary;
 using System.IO;
 using System.IO.Compression;
 using XSharp.Engine.Content;
+using XSharp.Engine.Players;
 using ZstdSharp;
 
 namespace XSharp.Engine.Demos;
@@ -44,6 +45,17 @@ public sealed class BizHawkStart
 
     public int PlayerState { get; }
     public int HP { get; }
+    public int HealthCapacity { get; }
+    public ArmorLoadout Armor { get; }
+
+    // Native reward order differs from ArmorParts. Only X3 stores chips in
+    // the upper nibble. Ignore chip bits without the corresponding base part.
+    internal static ArmorLoadout DecodeArmor(OriginalGame game, byte mask)
+    {
+        ArmorPartEquipment Part(int bit) => (mask & bit) == 0 ? null :
+            new(game, game == OriginalGame.X3 && (mask & (bit << 4)) != 0);
+        return new() { Helmet = Part(1), Arms = Part(2), Body = Part(4), Legs = Part(8) };
+    }
 
     private BizHawkStart(OriginalGame game, ReadOnlySpan<byte> ram)
     {
@@ -56,6 +68,9 @@ public sealed class BizHawkStart
         PlayerX256 = BinaryPrimitives.ReadInt32LittleEndian(ram[(player + 4)..]) & 0xFFFFFF;
         PlayerY256 = BinaryPrimitives.ReadInt32LittleEndian(ram[(player + 7)..]) & 0xFFFFFF;
         HP = ram[player + 0x27] & 127;
+        int equipment = first ? 0x1F99 : game == OriginalGame.X2 ? 0x1FD0 : 0x1FD1;
+        Armor = DecodeArmor(game, ram[equipment]);
+        HealthCapacity = ram[equipment + 1];
         int camera = first ? 0x1E4D : 0x1E5D;
         CameraX = BinaryPrimitives.ReadUInt16LittleEndian(ram[camera..]);
         CameraY = BinaryPrimitives.ReadUInt16LittleEndian(ram[(camera + 3)..]);

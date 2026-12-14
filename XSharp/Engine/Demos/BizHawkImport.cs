@@ -23,6 +23,8 @@ namespace XSharp.Engine
                 throw new InvalidDataException("Wait until the player is standing before importing a movie.");
             if ((!start.PlayerInitialized && start.ReadyFrames == 0) || start.PlayerState is not (0 or 4 or 42) || start.HP == 0)
                 throw new InvalidDataException("This starting pose requires a separate import adapter.");
+            if (start.HealthCapacity is < 16 or > 32 || start.HP > start.HealthCapacity)
+                throw new InvalidDataException("The recorded health is outside the supported gameplay range.");
             var position = new Vector(FixedSingle.FromSubpixels(start.PlayerX256), FixedSingle.FromSubpixels(start.PlayerY256));
             var bounds = World.ForegroundLayout.BoundingBox;
             if (position.X < bounds.Left || position.Y < bounds.Top || position.X >= bounds.Right || position.Y >= bounds.Bottom)
@@ -43,6 +45,9 @@ namespace XSharp.Engine
                 if (left <= start.CameraX && start.CameraX <= right && top <= start.CameraY && start.CameraY <= bottom)
                     CameraConstraintsBox = new(left, top, right - left + Camera.Width, bottom - top + Camera.Height);
             }
+            // Changing the arm part can reset charge, so restore charge last.
+            EquipArmor(start.Armor);
+            PlayerMaxHealthOverride = start.HealthCapacity;
             player.ApplyBizHawkPlayer(start, position);
             player.Health = start.HP;
             RNG.UpdateSeed(BinaryPrimitives.ReadUInt16LittleEndian(ram[(start.PlayerSlot - 2)..]));

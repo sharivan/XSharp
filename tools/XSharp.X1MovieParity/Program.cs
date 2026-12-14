@@ -117,9 +117,14 @@ internal static class Program
             if (args.Contains("--verify-bizhawk-start"))
             {
                 Require(startFrame == 0 && movie.BizHawk != null, "Expected an initial BSNES state");
+                bool boots = (scene[0x1F99] & 8) != 0;
+                engine.EquipArmor(ArmorParts.Legs, boots ? null : new(OriginalGame.X1));
+                engine.PlayerMaxHealthOverride = 30;
                 engine.Console.Enqueue($"playdemo \"{moviePath}\" partial");
                 engine.Console.AdvanceFrame();
                 Require(engine.Demo.Mode == DemoMode.Playback, "Console did not start partial playback");
+                Require(engine.HealthCapacity == scene[0x1F9A] && engine.PlayerArmorEquipment.Legs?.Game ==
+                    (boots ? OriginalGame.X1 : (OriginalGame?)null), "Recorded capacity or boots were not restored");
                 Require(player.Origin == Position(initial["x"],initial["y"]) &&
                     player.Velocity == Position(initial["vx"],-initial["vy"]) &&
                     player.Health == (initial["health"] & 127) &&

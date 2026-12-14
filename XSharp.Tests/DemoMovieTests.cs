@@ -2,6 +2,8 @@ using System.IO.Compression;
 using System.Text;
 using XSharp.Engine;
 using XSharp.Engine.Demos;
+using XSharp.Engine.Content;
+using XSharp.Engine.Games;
 using Xunit;
 
 namespace XSharp.Tests;
@@ -84,6 +86,24 @@ public class DemoMovieTests
     }
 
     [Fact]
+    public void NativeArmorUsesRewardOrderAndOnlyX3HasChipBits()
+    {
+        foreach (var game in new[] { OriginalGame.X1, OriginalGame.X2, OriginalGame.X3 })
+        {
+            Assert.Equal(ArmorParts.None, BizHawkStart.DecodeArmor(game, 0xF0).Parts);
+            foreach (var (mask, slot) in new[] { (1, ArmorParts.Helmet), (2, ArmorParts.Arms),
+                (4, ArmorParts.Body), (8, ArmorParts.Legs) })
+            {
+                var armor = BizHawkStart.DecodeArmor(game, (byte)(mask * 17));
+                Assert.Equal(slot, armor.Parts);
+                Assert.Equal(game, armor.Get(slot)!.Game);
+                Assert.Equal(game == OriginalGame.X3, armor.Get(slot)!.Enhanced);
+                Assert.False(BizHawkStart.DecodeArmor(game, (byte)mask).Get(slot)!.Enhanced);
+            }
+        }
+    }
+
+    [Fact]
     public void LocalBizHawkCorpusWhenConfigured()
     {
         if (Environment.GetEnvironmentVariable("XSHARP_TEST_BIZHAWK_MOVIES") is not { Length: > 0 } folder)
@@ -99,6 +119,17 @@ public class DemoMovieTests
             if (movie.Start == DemoStart.CoreState)
             {
                 Assert.True(movie.BizHawk != null, path);
+                Assert.InRange(movie.BizHawk.HealthCapacity, 16, 32);
+                if (Path.GetFileName(path) == "Penguin Stage (ending).bk2")
+                    Assert.Equal(ArmorParts.Legs, movie.BizHawk.Armor.Parts);
+                if (Path.GetFileName(path) == "Moth Stage (capsule).bk2")
+                    Assert.Equal(ArmorParts.Legs | ArmorParts.Helmet | ArmorParts.Arms, movie.BizHawk.Armor.Parts);
+                if (Path.GetFileName(path) == "Catfish Stage (heart tank).bk2")
+                {
+                    Assert.Equal(20, movie.BizHawk.HealthCapacity);
+                    Assert.True(movie.BizHawk.Armor.Legs!.Enhanced);
+                    Assert.False(movie.BizHawk.Armor.Arms!.Enhanced);
+                }
                 if (Path.GetFileName(path) == "Penguin Stage (entering the cave).bk2")
                 {
                     using var reference = new GZipStream(File.OpenRead(Path.Combine(AppContext.BaseDirectory,

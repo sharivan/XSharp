@@ -284,7 +284,7 @@ public abstract partial class BaseEngine
                 if (!a[2].Equals("partial", StringComparison.OrdinalIgnoreCase))
                     throw new ConsoleCommandException("Expected playdemo <path> partial.");
                 Demo.StartPartialPlayback(Demos.Bk2MovieFile.Read(a[1]));
-                c.Print("Partial BizHawk import. Player, camera and RNG aligned. Current level entities and inventory retained.");
+                c.Print("Partial BizHawk import. Player, armor, HP capacity, camera and RNG aligned. Current level entities and remaining inventory retained.");
             }
         }, mutation: false);
         Cmd("demoinfo", "demoinfo <movie.bk2> shows recording source and initial state", a =>
