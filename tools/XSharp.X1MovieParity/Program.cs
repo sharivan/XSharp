@@ -83,6 +83,22 @@ internal static class Program
             for(int i=0;i<420;i++)BaseEngine.RunSingleFrame();
             Require(engine.CurrentGame==OriginalGame.X1&&engine.CurrentLevel==rows[startFrame]["stage"]&&engine.Player.Alive&&!engine.Player.NoClip&&!engine.Player.GodMode,"Wrong initial host/player configuration");
             var initial=rows[startFrame];var player=engine.Player;
+            if (args.Contains("--verify-bizhawk-start"))
+            {
+                Require(startFrame == 0 && movie.BizHawk != null, "Expected an initial BSNES state");
+                engine.Console.Enqueue($"playdemo \"{moviePath}\" partial");
+                engine.Console.AdvanceFrame();
+                Require(engine.Demo.Mode == DemoMode.Playback, "Console did not start partial playback");
+                Require(player.Origin == Position(initial["x"],initial["y"]) &&
+                    player.Velocity == Position(initial["vx"],-initial["vy"]) &&
+                    player.Health == (initial["health"] & 127) &&
+                    engine.Camera.Left.Floor() == initial["camera_x"] &&
+                    engine.Camera.Top.Floor() == initial["camera_y"] && engine.Demo.Position == 0, "Imported startup differs from captured player or camera");
+                BaseEngine.RunSingleFrame();
+                Require(engine.Demo.Position == 1, "First controller input was not consumed");
+                Console.WriteLine("Verified partial BizHawk startup and first input.");
+                return 0;
+            }
             Direction direction=(scene[initialOffset+0xBB9]&0x40)!=0?Direction.RIGHT:Direction.LEFT;
             player.Direction=direction;
             typeof(Player).GetProperty(nameof(Player.WalkingResumeUpdatesRemaining))!.SetValue(player,(int)scene[initialOffset+0xBF7]);

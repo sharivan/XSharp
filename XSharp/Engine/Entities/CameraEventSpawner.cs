@@ -21,6 +21,12 @@ public sealed class CameraEventSpawner : Entity, ICameraUpdateObserver
         engine.Entities.Create<CameraEventSpawner>().Target.Spawn();
     }
 
+    internal void RestartScan()
+    {
+        scanner = new();
+        OnCameraUpdated();
+    }
+
     public void OnCameraUpdated()
     {
         var bands = scanner.Step((ushort) Engine.Camera.Left.Floor(), (ushort) Engine.Camera.Top.Floor());

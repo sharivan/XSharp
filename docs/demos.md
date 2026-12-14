@@ -80,6 +80,18 @@ SNES button mapping follows the default original-game controls:
 
 The reader follows the file's `LogKey`, including reordered player-one buttons. Reset, Power and player-two controls may appear in the schema only while unpressed. Active reset/power/player-two input, non-SNES platforms, analog devices, unsupported controls, malformed logs, duplicate ZIP entries and corrupted XSharp state hashes are rejected explicitly. Current limits are 2,000,000 input frames, 256 MiB per ZIP entry and 512 MiB total uncompressed archive size.
 
+Use `demoinfo "movie.bk2"` to inspect the source, core, starting state and input length without changing the simulation. Both tools write BK2 files. Only an XSharp snapshot has the engine state manifest and XSharp core. A BizHawk core state, save RAM and power-on recording have distinct startup requirements.
+
+### Partial BSNES startup
+
+Load the same game and stage in the Sandbox, configure the desired profile and equipment and wait until the player stands still. Use `playdemo "movie.bk2" partial` for an initialized standing, walking or ladder start. The importer sets position, subpixels, velocity, facing, HP, camera and RNG before input row zero. It also reads X1 camera limits when valid, the walking restart timer and charge fields. This option keeps the current inventory, active entities and pending events. It cannot guarantee identical simulation. A pre-spawn, ride or unsupported action needs a separate adapter. A failed validation leaves playback idle.
+
+The decoder reads a bounded Zstandard stream for the observed BizHawk 2.11 BSNESv115+ Waterbox layout. It checks the game revision and the video timing bytes preceding the low WRAM block. The observed offsets are 0x2F048 for X1 USA Rev 1 and 0x33048 for X2 and X3 USA. A loose timing-byte search also matches unrelated data. Other revisions and layouts need separate validation. The 8 KiB view does not contain the whole console state.
+
+To run the optional local import tests, point XSHARP_TEST_BIZHAWK_MOVIES at a directory of supported movies. The X1 movie parity host accepts `--verify-bizhawk-start` to exercise the console import against an independent frame-zero capture and consume the first input.
+
+### Controller rows only
+
 In the developer console use `playinputs "C:\\Movies\\sample.bk2" 158` after aligning the game. The optional zero-based input index defaults to 0. Only controller rows are applied. Snapshots and recorded console commands are ignored. Use `stop` to return to live control, including at the end of the movie. Skipping rows does not simulate them or move the player to the corresponding position.
 
 To apply a foreign BK2 or a recording from another core build, first align the current state manually and opt into **input-only playback**:

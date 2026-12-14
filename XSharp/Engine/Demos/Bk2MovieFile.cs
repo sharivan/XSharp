@@ -168,12 +168,34 @@ public static class Bk2MovieFile
         if (!entries.TryGetValue("Input Log.txt", out var input))
             throw new InvalidDataException("The BK2 input log is missing.");
         var (_, frames) = ReadInput(input);
+        bool native = string.Equals(headers.GetValueOrDefault("Core"), "XSharp", StringComparison.OrdinalIgnoreCase);
+        bool saved = string.Equals(headers.GetValueOrDefault("StartsFromSavestate"), "True", StringComparison.OrdinalIgnoreCase);
+        bool ram = string.Equals(headers.GetValueOrDefault("StartsFromSaveRam"), "True", StringComparison.OrdinalIgnoreCase);
+        string[] states = ["Core.bin.zst", "Core.bin", "Core.txt", "Core"];
+        string[] saves = ["SaveRam.bin.zst", "SaveRam.bin", "SaveRam"];
+        var found = states.Concat(saves).Where(entries.ContainsKey).ToArray();
+        if (found.Length > 1 || saved && ram || native && (saved || ram || found.Length != 0))
+            throw new InvalidDataException("Conflicting BK2 starting states.");
+        string entry = found.SingleOrDefault();
+        if (saved && !states.Contains(entry) || ram && !saves.Contains(entry) || entry != null && entries[entry].Length == 0)
+            throw new InvalidDataException("The BK2 starting state is missing or invalid.");
         if (!entries.TryGetValue("XSharp.Movie.json", out var metadata))
         {
             if (entries.ContainsKey("XSharp.State") || entries.ContainsKey("XSharp.Console.json"))
                 throw new InvalidDataException("The XSharp state has no movie metadata.");
-            return new DemoMovie(frames, headers);
+            bool foreign = !native && (entry != null || headers.ContainsKey("Core") || entries.ContainsKey("BizVersion.txt"));
+            return new DemoMovie(frames, headers)
+            {
+                Source = native ? DemoSource.XSharp : foreign ? DemoSource.BizHawk : DemoSource.Unknown,
+                Start = !foreign ? DemoStart.InputsOnly : entry == null ? DemoStart.PowerOn :
+                    states.Contains(entry) ? DemoStart.CoreState : DemoStart.SaveRam,
+                BizHawk = entry == null ? null : BizHawkStart.TryRead(headers.GetValueOrDefault("Core"),
+                    headers.GetValueOrDefault("SHA1"), entries[entry]),
+                StartEntry = entry
+            };
         }
+        if (!native || entry != null)
+            throw new InvalidDataException("XSharp movie metadata conflicts with the BK2 core.");
         StateManifest manifest;
         try
         {

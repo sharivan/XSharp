@@ -1,0 +1,87 @@
+using System;
+using System.Buffers.Binary;
+using System.IO;
+using System.Linq;
+using XSharp.Engine.Content;
+using XSharp.Engine.Demos;
+using XSharp.Engine.Entities;
+using XSharp.Gameplay.X1;
+using XSharp.Math.Fixed;
+using XSharp.Math.Fixed.Geometry;
+
+namespace XSharp.Engine
+{
+    public abstract partial class BaseEngine
+    {
+        // Only runs for an explicit partial import. A machine snapshot cannot
+        // be restored by the native XSharp binary deserializer.
+        internal Vector ValidateBizHawkStart(BizHawkStart start)
+        {
+            if (CurrentGame != start.Game || CurrentLevel != start.Stage)
+                throw new InvalidDataException($"Load {start.Game} stage {start.Stage} before importing this movie.");
+            if (Player is not { Alive: true, Dying: false } player || player.State != PlayerState.STAND)
+                throw new InvalidDataException("Wait until the player is standing before importing a movie.");
+            if (!start.PlayerInitialized || start.PlayerState is not (0 or 4 or 42) || start.HP == 0)
+                throw new InvalidDataException("This starting pose requires a separate import adapter.");
+            var position = new Vector(FixedSingle.FromSubpixels(start.PlayerX256), FixedSingle.FromSubpixels(start.PlayerY256));
+            var bounds = World.ForegroundLayout.BoundingBox;
+            if (position.X < bounds.Left || position.Y < bounds.Top || position.X >= bounds.Right || position.Y >= bounds.Bottom)
+                throw new InvalidDataException("The recorded player lies outside the current level.");
+            return position;
+        }
+
+        internal void ApplyBizHawkStart(BizHawkStart start, Vector position)
+        {
+            var player = Player;
+            var ram = start.LowRam.Span;
+            if (start.Game == OriginalGame.X1)
+            {
+                int left = BinaryPrimitives.ReadUInt16LittleEndian(ram[0x1E56..]);
+                int right = BinaryPrimitives.ReadUInt16LittleEndian(ram[0x1E58..]);
+                int top = BinaryPrimitives.ReadUInt16LittleEndian(ram[0x1E5A..]);
+                int bottom = BinaryPrimitives.ReadUInt16LittleEndian(ram[0x1E5C..]);
+                if (left <= start.CameraX && start.CameraX <= right && top <= start.CameraY && start.CameraY <= bottom)
+                    CameraConstraintsBox = new(left, top, right - left + Camera.Width, bottom - top + Camera.Height);
+            }
+            player.ApplyBizHawkPlayer(start, position);
+            player.Health = start.HP;
+            RNG.UpdateSeed(BinaryPrimitives.ReadUInt16LittleEndian(ram[(start.PlayerSlot - 2)..]));
+            Camera.SetOrigin(new Vector(start.CameraX, start.CameraY) + new Vector(Camera.Width, Camera.Width) * FixedSingle.HALF, false);
+            Camera.StopMoving();
+            foreach (var spawner in Entities.OfType<CameraEventSpawner>().ToArray())
+                spawner.RestartScan();
+        }
+    }
+}
+
+namespace XSharp.Engine.Entities
+{
+    public partial class Player
+    {
+        internal void ApplyBizHawkPlayer(BizHawkStart start, Vector position)
+        {
+            var ram = start.LowRam.Span;
+            var slot = ram[start.PlayerSlot..];
+            Direction = (slot[0x11] & 64) != 0 ? Direction.RIGHT : Direction.LEFT;
+            ResetKeys();
+            Origin = position;
+            SetStandState(Direction);
+            if (start.PlayerState == 42)
+                SetState(PlayerState.LADDER, Direction, -1);
+            if (start.PlayerState == 4)
+                SetState(PlayerState.WALK, Direction, 0);
+            Origin = position;
+            Velocity = (FixedSingle.FromSubpixels(BinaryPrimitives.ReadInt16LittleEndian(slot[26..])),
+                FixedSingle.FromSubpixels(-BinaryPrimitives.ReadInt16LittleEndian(slot[28..])));
+            if (start.Game == OriginalGame.X1)
+            {
+                WalkingResumeUpdatesRemaining = ram[0xBF7];
+                x1WallDustPhase = (byte)((ram[0xB9C] - Engine.FrameCounter) & 3);
+                PushKeys((ram[0xBDF] & 64) != 0 ? Keys.SHOT : Keys.NONE);
+                byte phase = ram[0xC00];
+                RestoreX1BusterCharge(phase == 0 ? default : new X1BusterChargeControl.State(ram[0xBFF], phase, ram[0xC03],
+                    ram[0xC02], ram[0xC2A], phase == 4));
+            }
+        }
+    }
+}

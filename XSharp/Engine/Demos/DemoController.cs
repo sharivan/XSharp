@@ -40,6 +40,29 @@ public sealed class DemoController
         return movie;
     }
 
+    public void StartPartialPlayback(DemoMovie movie)
+    {
+        EnsureIdle();
+        ArgumentNullException.ThrowIfNull(movie);
+        if (movie.Source != DemoSource.BizHawk || movie.BizHawk == null || host is not BaseEngine engine)
+            throw new InvalidDataException("No supported BizHawk player state in this movie.");
+        var position = engine.ValidateBizHawkStart(movie.BizHawk);
+        byte[] rollback = host.CaptureDemoState();
+        RestoringState = true;
+        try
+        {
+            engine.ApplyBizHawkStart(movie.BizHawk, position);
+        }
+        catch (Exception original)
+        {
+            try { host.RestoreDemoState(rollback); }
+            catch (Exception recovery) { throw new AggregateException("Movie import and rollback both failed.", original, recovery); }
+            throw;
+        }
+        finally { RestoringState = false; }
+        session.BeginPlayback(movie, inputsOnly: true);
+    }
+
     public void StartPlayback(string path)
     {
         StartPlayback(Bk2MovieFile.Read(path));
@@ -50,6 +73,9 @@ public sealed class DemoController
     {
         EnsureIdle();
         ArgumentNullException.ThrowIfNull(movie);
+        if (movie.Source == DemoSource.BizHawk)
+            throw new InvalidDataException($"{movie.Description}. Full BizHawk startup is not supported. Use playdemo <movie.bk2> partial for supported player states. " +
+                "For controller input only, align the scene and use playinputs <movie.bk2> [startFrame].");
         if (!movie.HasInitialState)
             throw new InvalidDataException("This movie contains inputs only. Align the starting state and use playinputs <movie.bk2> [startFrame].");
         if (movie.EngineBuild != host.BuildId)

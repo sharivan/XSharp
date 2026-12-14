@@ -274,7 +274,24 @@ public abstract partial class BaseEngine
         Cmd("script_call", "script_call <function>", a => { a.Require(2, 2, "script_call <function>"); var s = ConsoleScriptScope(); c.Print(s.CallFunction(a[1]).ToString()); if (s.LastError != null) throw new ConsoleCommandException(s.LastError); }, true);
         Cmd("record", "record [movie.bk2]", a => { a.Require(1, 2, "record [path]"); Demo.StartRecording(a.Count == 2 ? a[1] : DemoPath); }, mutation: false);
         Cmd("stop", "Stop recording or playing a demo.", _ => { if (Demo.Mode == Demos.DemoMode.Recording) Demo.StopRecording(); else Demo.StopPlayback(); }, mutation: false);
-        Cmd("playdemo", "playdemo [movie.bk2]", a => { a.Require(1, 2, "playdemo [path]"); Demo.StartPlayback(a.Count == 2 ? a[1] : DemoPath); }, mutation: false);
+        Cmd("playdemo", "playdemo [movie.bk2] [partial]", a =>
+        {
+            a.Require(1, 3, "playdemo [path] [partial]");
+            if (a.Count < 3)
+                Demo.StartPlayback(a.Count == 2 ? a[1] : DemoPath);
+            else
+            {
+                if (!a[2].Equals("partial", StringComparison.OrdinalIgnoreCase))
+                    throw new ConsoleCommandException("Expected playdemo <path> partial.");
+                Demo.StartPartialPlayback(Demos.Bk2MovieFile.Read(a[1]));
+                c.Print("Partial BizHawk import. Player, camera and RNG aligned. Current level entities and inventory retained.");
+            }
+        }, mutation: false);
+        Cmd("demoinfo", "demoinfo <movie.bk2> shows recording source and initial state", a =>
+        {
+            a.Require(2, 2, "demoinfo <movie.bk2>");
+            c.Print(Demos.Bk2MovieFile.Read(a[1]).Description);
+        }, mutation: false);
         Cmd("playinputs", "playinputs <movie.bk2> [first input index, zero-based] from current state", a =>
         {
             a.Require(2, 3, "playinputs <movie.bk2> [startFrame]");
@@ -285,7 +302,7 @@ public abstract partial class BaseEngine
             if (first >= movie.FrameCount)
                 throw new ConsoleCommandException($"No input at index {first}. Movie length is {movie.FrameCount}.");
             Demo.StartInputPlayback(movie, first);
-            c.Print($"Playing inputs {first}..{movie.FrameCount - 1} from current state. No snapshot restored. Use stop to resume live input.");
+            c.Print($"{movie.Description}. Playing inputs {first}..{movie.FrameCount - 1} from current state. No snapshot restored. Use stop to resume live input.");
         }, mutation: false);
         Cmd("save", "save [slot]", a => { a.Require(1, 2, "save [slot]"); SaveState(a.Count == 2 ? checked((int) DeveloperConsole.Number(a[1])) : -1); }, mutation: false);
         Cmd("load", "load [slot] (requires sv_cheats 1)", a => { a.Require(1, 2, "load [slot]"); LoadState(a.Count == 2 ? checked((int) DeveloperConsole.Number(a[1])) : -1); }, true);

@@ -30,6 +30,67 @@ public class DemoMovieTests
         writer.Write(value);
     }
 
+    [Theory]
+    [InlineData("Core.bin.zst", "StartsFromSavestate True", DemoStart.CoreState)]
+    [InlineData("SaveRam.bin", "StartsFromSaveRam True", DemoStart.SaveRam)]
+    [InlineData(null, "", DemoStart.PowerOn)]
+    public void ForeignStartupIsDistinctFromAnEngineSnapshot(string? entry, string flag, DemoStart start)
+    {
+        using var stream = Foreign("|..|............|");
+        using (var archive = new ZipArchive(stream, ZipArchiveMode.Update, true))
+        {
+            archive.GetEntry("Core")!.Delete();
+            archive.GetEntry("Header.txt")!.Delete();
+            Write(archive, "Header.txt", $"Platform SNES\nCore BSNESv115+\n{flag}\n");
+            if (entry != null) Write(archive, entry, "state");
+        }
+        stream.Position = 0;
+        var movie = Bk2MovieFile.Read(stream);
+        Assert.Equal(DemoSource.BizHawk, movie.Source);
+        Assert.Equal(start, movie.Start);
+        Assert.Equal(entry, movie.StartEntry);
+        Assert.False(movie.HasInitialState);
+    }
+
+    [Fact]
+    public void MixedSnapshotsCannotBeTreatedAsEngineDemos()
+    {
+        using var stream = new MemoryStream();
+        Bk2MovieFile.Write(stream, new DemoMovie([Keys.NONE], initialState: [1], engineBuild: Guid.NewGuid()));
+        using (var archive = new ZipArchive(stream, ZipArchiveMode.Update, true))
+            Write(archive, "Core.bin.zst", "conflict");
+        stream.Position = 0;
+        Assert.Throws<InvalidDataException>(() => Bk2MovieFile.Read(stream));
+    }
+
+    [Fact]
+    public void LocalBizHawkCorpusWhenConfigured()
+    {
+        if (Environment.GetEnvironmentVariable("XSHARP_TEST_BIZHAWK_MOVIES") is not { Length: > 0 } folder)
+            return;
+        var paths = Directory.GetFiles(folder, "*.bk2");
+        Assert.NotEmpty(paths);
+        foreach (string path in paths)
+        {
+            var movie = Bk2MovieFile.Read(path);
+            Assert.Equal(DemoSource.BizHawk, movie.Source);
+            Assert.False(movie.HasInitialState);
+            Assert.NotEqual(DemoStart.InputsOnly, movie.Start);
+            if (movie.Start == DemoStart.CoreState)
+            {
+                Assert.True(movie.BizHawk != null, path);
+                if (Path.GetFileName(path) == "Penguin Stage (entering the cave).bk2")
+                {
+                    using var reference = new GZipStream(File.OpenRead(Path.Combine(AppContext.BaseDirectory,
+                        "Fixtures", "X1", "penguin-cave.bin.gz")), CompressionMode.Decompress);
+                    byte[] expected = new byte[8192];
+                    reference.ReadExactly(expected);
+                    Assert.Equal(expected, movie.BizHawk.LowRam.ToArray());
+                }
+            }
+        }
+    }
+
     [Fact]
     public void EveryControllerCombinationRoundTripsWithNativeState()
     {
@@ -39,6 +100,8 @@ public class DemoMovieTests
         Bk2MovieFile.Write(stream, movie);
         stream.Position = 0;
         var restored = Bk2MovieFile.Read(stream);
+        Assert.Equal(DemoSource.XSharp, restored.Source);
+        Assert.Equal(DemoStart.XSharpSnapshot, restored.Start);
         Assert.Equal(build, restored.EngineBuild);
         Assert.Equal(1234, restored.InitialFrame);
         Assert.Equal(new byte[] { 2, 4, 6 }, restored.InitialState.ToArray());

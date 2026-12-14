@@ -5,6 +5,9 @@ using System.Linq;
 
 namespace XSharp.Engine.Demos;
 
+public enum DemoSource { Unknown, XSharp, BizHawk }
+public enum DemoStart { InputsOnly, XSharpSnapshot, CoreState, SaveRam, PowerOn }
+
 public sealed record DemoConsoleCommand(int Frame, string Command);
 
 /// <summary>Controller input indexed by simulation tick, with an optional XSharp starting state.</summary>
@@ -14,6 +17,15 @@ public sealed class DemoMovie
     {
         get;
     }
+    public BizHawkStart BizHawk { get; internal init; }
+    public DemoSource Source { get; internal init; }
+    public DemoStart Start { get; internal init; }
+    public string Core => Headers.GetValueOrDefault("Core", "unspecified");
+    public string StartEntry { get; internal init; }
+    public string Description => $"{Source} / {Core} / {Start}" +
+        (StartEntry == null ? "" : $" ({StartEntry})") + $" / {FrameCount} inputs" +
+        (BizHawk is { } s ? $" / {s.Game} stage {s.Stage} player ({s.PlayerX256 / 256.0}, {s.PlayerY256 / 256.0})" : "");
+
     public const int MaximumFrames = 2_000_000;
     private readonly Keys[] frames;
     private readonly byte[] initialState;
@@ -65,6 +77,8 @@ public sealed class DemoMovie
                 throw new ArgumentException("A console movie event must contain one command.", nameof(consoleCommands));
         }
         catch (XSharp.CommandConsole.ConsoleCommandException ex) { throw new ArgumentException("Malformed console movie event.", nameof(consoleCommands), ex); }
+        Source = HasInitialState ? DemoSource.XSharp : DemoSource.Unknown;
+        Start = HasInitialState ? DemoStart.XSharpSnapshot : DemoStart.InputsOnly;
         EngineBuild = engineBuild;
         InitialFrame = initialFrame;
         Headers = new ReadOnlyDictionary<string, string>(headers == null
