@@ -23,6 +23,69 @@ public sealed class WeaponOptionsTests
             { SourceGame = OriginalGame.X2, InitialEnergy = 0, ArmorAbility = new(OriginalGame.X2, ArmorParts.Body) }, _ => false);
         return engine;
     }
+    [Fact]
+    public void InventoryVariableReplacesOnlyOrdinaryWeaponsAndPreservesTheirEnergy()
+    {
+        var engine = Engine();
+        Execute(engine, "set player_weapons all");
+        Assert.Empty(engine.UnlockedSpecialWeapons);
+        Execute(engine, "sv_cheats 1; set player_weapons all; weapon_select beta; weapon_energy beta 2.5");
+        var inventory = engine.Console.Variables["player_weapons"];
+        Assert.Equal("alpha,beta", inventory.String);
+        Execute(engine, "set player_weapons x2");
+        Assert.Equal("beta", inventory.String);
+        Assert.Equal(640, engine.GetWeaponEnergy("beta"));
+        Assert.Equal("beta", engine.SelectedSpecialWeapon.Id);
+        Execute(engine, "set player_weapons alpha,gamma");
+        Assert.Equal("beta", inventory.String);
+        Assert.Equal(640, engine.GetWeaponEnergy("beta"));
+        Execute(engine, "set player_weapons x1");
+        Assert.Null(engine.SelectedSpecialWeapon);
+        Assert.Equal("alpha", inventory.String);
+        engine.EquipArmor(ArmorParts.Body, new(OriginalGame.X2));
+        Execute(engine, "armor_ability_energy gamma 7; armor_ability_select gamma; set player_weapons none");
+        Assert.Equal("none", inventory.String);
+        Assert.Equal("gamma", engine.SelectedSpecialWeapon.Id);
+        Assert.Equal(7, engine.GetWeaponEnergy("gamma"));
+    }
+
+    [Fact]
+    public void InventoryEnvironmentIsResolvedWithRegisteredContentBeforeStartupSelection()
+    {
+        var engine = Engine();
+        engine.TryUnlockWeapon("alpha");
+        engine.ApplyInitialWeaponOptions(name => name switch
+        {
+            "XSHARP_CVAR_PLAYER_WEAPONS" => "x2",
+            "XSHARP_WEAPON" => "beta",
+            _ => null
+        });
+        Assert.Equal("beta", engine.Console.Variables["player_weapons"].String);
+        Assert.Equal("beta", engine.SelectedSpecialWeapon.Id);
+        Assert.Equal(0x1C00, engine.GetWeaponEnergy("beta"));
+        Assert.False(engine.Console.Cheats);
+    }
+
+    [Fact]
+    public void RemovingTheRequestedStartupWeaponRejectsTheEntireChange()
+    {
+        var engine = Engine();
+        engine.TryUnlockWeapon("alpha");
+        engine.TrySelectWeapon("alpha");
+        engine.TrySetWeaponEnergy("alpha", 9);
+        engine.ApplyInitialWeaponOptions(name => name switch
+        {
+            "XSHARP_CVAR_PLAYER_WEAPONS" => "none",
+            "XSHARP_WEAPONS" => "x2",
+            "XSHARP_WEAPON" => "alpha",
+            _ => null
+        });
+        Assert.Equal("alpha", engine.SelectedSpecialWeapon.Id);
+        Assert.Equal("alpha", Assert.Single(engine.UnlockedSpecialWeapons).Id);
+        Assert.Equal(9, engine.GetWeaponEnergy("alpha"));
+        Assert.Single(engine.Console.Lines, line => line.Kind == ConsoleLineKind.Warning);
+    }
+
     private static void Execute(BaseEngine engine, string command)
     {
         engine.Console.Enqueue(command); engine.Console.AdvanceFrame();

@@ -123,6 +123,14 @@ public abstract partial class BaseEngine
                 ConVarType.String, ConFlags.Cheat, get: () => PlayerArmorEquipment.Get(slot)?.ToString() ?? "none",
                 set: text => EquipArmor(slot, ArmorPartEquipment.Parse(text)), environment: "XSHARP_ARMOR_" + name.ToUpperInvariant());
         }
+        c.Register(new ConVar("player_weapons", "none", "Replace special weapons with none, all, x1, x2, x3 or a comma-separated list. Keeps existing ammo and armor abilities.",
+            ConVarType.String, ConFlags.Cheat)
+        {
+            Getter = () => string.Join(",", OwnedWeaponIds().Order(StringComparer.Ordinal).DefaultIfEmpty("none")),
+            Setter = text => ReplaceWeaponInventory(ResolveWeaponInventory(text)),
+            EnvironmentVariable = WeaponInventoryEnvironment,
+            ResetOnCheatsDisabled = false
+        });
         Var("player_hadouken", "0", "Own the X1 Hadouken command technique (requires 32 HP).", ConVarType.Boolean, ConFlags.Cheat,
             get: () => PlayerHasHadouken ? "1" : "0", set: text => PlayerHasHadouken = B(text), environment: "XSHARP_HADOUKEN");
         Var("player_shoryuken","0","Own the X2 Shoryuken command technique (requires 32 HP).",ConVarType.Boolean,ConFlags.Cheat,

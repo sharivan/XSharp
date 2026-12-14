@@ -218,8 +218,30 @@ weapon. With cheats enabled, a plus marks a weapon granted on selection.
 Equipment actions still require their armor parts. Only registered content
 from mounted packages can appear.
 
-The startup grant variables are explicit engine startup options, not aliases for
-new convars. The existing armor, HP and sound convars retain their own environment
+### Replace the inventory
+
+Query `player_weapons` to see the owned special weapon IDs. With cheats
+enabled, use one of these alternatives to replace the set during play.
+
+```text
+set player_weapons all
+set player_weapons x2
+set player_weapons shotgun_ice,frost_shield
+set player_weapons none
+```
+
+Retained weapons keep their ammo, newly added weapons start full, and removing
+the equipped weapon selects Buster. Armor actions follow their equipped parts.
+Disabling cheats prevents further console edits and keeps owned weapons.
+The setting changes session ownership. Subsequent gameplay grants still work.
+
+At startup `XSHARP_CVAR_PLAYER_WEAPONS` sets the inventory after content
+registration. If also present, `XSHARP_WEAPONS` then adds and refills its
+requested weapons. `XSHARP_WEAPON` selects from the resulting inventory.
+Invalid IDs reject the request before any changes. Leave the replacement
+variable unset to preserve the starting inventory.
+
+The existing armor, HP and sound convars retain their own environment
 bindings. See [armor configuration](development/player-armors.md) and
 [Spin Wheel implementation status](parity/x2-spin-wheel/README.md).
 

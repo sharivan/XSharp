@@ -76,6 +76,8 @@ public sealed class ConVar
     {
         get; init;
     }
+    /// <summary>Disable only for views of persistent gameplay state that require cheats for writes.</summary>
+    public bool ResetOnCheatsDisabled { get; init; } = true;
     public bool AffectsSimulation { get; init; } = true;
     /// <summary>Optional startup environment binding. Import never evaluates console command text.</summary>
     public string? EnvironmentVariable

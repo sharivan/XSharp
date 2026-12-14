@@ -8,6 +8,20 @@ public sealed class ConVarPolicyTests
 {
     private static void Run(DeveloperConsole c, string text) { c.Enqueue(text); c.Flush(); }
 
+    [Fact]
+    public void DisablingCheatsProtectsInventoryWritesWithoutResettingProgress()
+    {
+        var console = new DeveloperConsole(true);
+        var normal = console.Register(new ConVar("boost", "0", flags: ConFlags.Cheat));
+        var inventory = console.Register(new ConVar("inventory", "none", flags: ConFlags.Cheat)
+            { ResetOnCheatsDisabled = false });
+        Run(console, "boost 1; inventory test; sv_cheats 0; inventory other");
+        Assert.Equal("0", normal.String);
+        Assert.Equal("test", inventory.String);
+        Run(console, "sv_cheats 1; cvar_reset inventory");
+        Assert.Equal("none", inventory.String);
+    }
+
     [Theory]
     [InlineData("secret")]
     [InlineData("help secret")]

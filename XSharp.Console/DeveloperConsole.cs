@@ -87,7 +87,12 @@ public sealed partial class DeveloperConsole
             ConVarType.Integer, ConFlags.Archive, 0, 10000) { AffectsSimulation = false });
         historySize.Changed += (_, _) => { TrimHistory(); HistoryChanged?.Invoke(); };
         var cheats = Register(new ConVar("sv_cheats", cheatsByDefault ? "1" : "0", "Allow cheat-protected commands and variables.", ConVarType.Boolean));
-        cheats.Changed += (_, _) => { if (!Cheats) foreach (var v in variables.Values.Where(v => v.Flags.HasFlag(ConFlags.Cheat)).ToArray()) v.Set(v.DefaultValue, force: true); };
+        cheats.Changed += (_, _) =>
+        {
+            if (Cheats) return;
+            foreach (var v in variables.Values.Where(v => v.ResetOnCheatsDisabled && v.Flags.HasFlag(ConFlags.Cheat)).ToArray())
+                v.Set(v.DefaultValue, force: true);
+        };
         RegisterBuiltins();
     }
     public ConVar Register(ConVar variable)
