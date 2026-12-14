@@ -18,4 +18,18 @@ internal static class X3GravityWellData
     internal static X3BusterAnimationScript Get(byte selector) => Scripts[selector];
     internal static readonly byte[] Octants = [0,1,2,3,4,0,0,0,8,7,6,5,4,0,0,0,16,15,14,13,12,0,0,0,8,9,10,11,12,0,0,0,0,31,30,29,28,0,0,0,24,25,26,27,28,0,0,0,16,17,18,19,20,0,0,0,24,23,22,21,20,0,0,0];
     internal static readonly short[] Speeds = [0,512,124,496,228,457,307,409,361,361,409,307,457,228,496,124,512,0,496,-124,457,-228,409,-307,361,-361,307,-409,228,-457,124,-496,0,-512,-124,-496,-228,-457,-307,-409,-361,-361,-409,-307,-457,-228,-496,-124,-512,0,-496,124,-457,228,-409,307,-361,361,-307,409,-228,457,-124,496];
+    internal static readonly short[] Pull = [0,384,93,372,171,343,230,307,271,271,307,230,343,171,372,93,384,0,372,-93,343,-171,307,-230,271,-271,230,-307,171,-343,93,-372,0,-384,-93,-372,-171,-343,-230,-307,-271,-271,-307,-230,-343,-171,-372,-93,-384,0,-372,93,-343,171,-307,230,-271,271,-230,307,-171,343,-93,372];
+    internal static readonly short[] Shake = [1,-1,-1,1];
+    internal static byte Response(int actor, bool charged) => actor switch
+    {
+        0x03 => charged ? (byte)4 : (byte)1, // row 06
+        0x06 => charged ? (byte)4 : (byte)2, // row 03
+        0x08 => charged ? (byte)4 : (byte)2, // row 03
+        0x0B => charged ? (byte)4 : (byte)2, // row 05
+        0x0D => charged ? (byte)4 : (byte)2, // row 03
+        0x0E => charged ? (byte)4 : (byte)2, // row 05
+        0x1C => charged ? (byte)4 : (byte)2, // row 03
+        0x1F => charged ? (byte)4 : (byte)1, // row 09
+        _ => 0
+    };
 }

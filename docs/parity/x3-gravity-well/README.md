@@ -9,8 +9,34 @@ B226F7EC59283B05C1E276E2F433893F45027CAC.
 
 X3GravityWellControl implements the two projectile state machines without a
 graphics or sound host. It is not yet registered as a playable weapon. The
-host still needs the player cast, receiver transitions, particle allocation,
+host still needs the player cast, field scans, particle allocation,
 resident graphics, audio routing, inventory and movie validation.
+
+## Reviewed enemy reactions
+
+The actor row comes from $06:E292 + 5*(event ID - 1). The word directory
+at $06:E4A5 leads to the reaction byte indexed by projectile $0C or $15.
+The generic routine at $02:DB3F dispatches on the low three bits.
+These values select behavior rather than direct damage.
+
+| Actors | Ordinary | Charged |
+| --- | --- | --- |
+| Blady, Tombort | Pull | Lift |
+| Earth Commander, Notor Banger, Caterkiller, Helit, Wall Cancer, Mine Tortoise | Shake | Lift |
+
+Crablaster has a zero response. Ray Trapper uses a private routine at
+$07:B440 even though its row resembles Helit's. Projectiles sharing an
+actor's graphics do not inherit its response.
+
+The actor continues its normal updates during the initial countdown.
+$02:DBB2 uses a quarter of the signed $06:E10E displacement through the
+30th pull tick. $02:DBD9 then accelerates at countdowns 21 and 13.
+$02:DCCE indexes horizontal shake by the global clock. $02:DD41 applies
+a quarter pixel per frame squared after the initial charged shake.
+GravityWellReceiverTests covers both pull directions, release, actor
+selection and a simulated charged lift through retirement. Native particle
+emission, palette changes, projectile reactions and full movie parity
+remain unverified.
 
 ## Dispatch
 

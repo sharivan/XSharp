@@ -21,6 +21,10 @@ public abstract class ContentEnemy : Enemy
     /// <summary>Unreviewed extracted actors stay idle until an actor-specific controller opts in.
     /// This is not a claim of complete native parity for controllers that opt in.</summary>
     public virtual bool UsesGenericController => true;
+    public override XSharp.Engine.Players.GravityWellReaction GetGravityWellReaction(bool charged) =>
+        Definition.ActorType == GetType() && string.Equals(Definition.Art.Game, "x3", StringComparison.OrdinalIgnoreCase)
+            ? LookupX3GravityReaction(Definition.Art.EventId, charged)
+            : base.GetGravityWellReaction(charged);
     public override XSharp.Engine.Content.OriginalGame SoundGame => Enum.Parse<XSharp.Engine.Content.OriginalGame>(Definition.Art.Game, true);
     public ushort Subtype
     {

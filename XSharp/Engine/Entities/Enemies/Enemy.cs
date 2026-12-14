@@ -20,7 +20,7 @@ public enum HitResponse
     REFLECT = 2
 }
 
-public abstract class Enemy : Sprite
+public abstract partial class Enemy : Sprite
 {
     public bool IsCrystallized => Engine?.IsCrystalHunterCaptive(this) == true;
     /// <summary>Receivers explicitly opt into capture; ordinary damage and
@@ -199,6 +199,7 @@ public abstract class Enemy : Sprite
 
     protected override void OnSpawn()
     {
+        ReleaseGravityWell();
         base.OnSpawn();
 
         lastPaletteName = null;
@@ -373,6 +374,7 @@ public abstract class Enemy : Sprite
 
     protected override void OnDeath()
     {
+        ReleaseGravityWell();
         if (flashing && lastPaletteName != null)
         {
             flashing = false;

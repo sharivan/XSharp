@@ -26,6 +26,10 @@ public static partial class PlayerWeaponExtractor
             Span(0x06B336, 0x06B3A1, "Admission, ordinary/charged mapping and energy tables."),
             Span(0x06B9E0, 0x06BA32, "Collision and motion records preceding Tornado Fang."),
             Span(0x018B99, 0x018CC2, "Gun placement and signed facing helpers."),
+            Span(0x02DB3F, 0x02DDF6, "Gravity Well target phase dispatch, shake, pull, lift, release and expiry."),
+            Span(0x02E15C, 0x02E1AC, "Common enemy initialization, including receiver row +28."),
+            Span(0x06BC06, 0x06BC0E, "Four signed shake offsets."),
+            Span(0x06E10E, 0x06E20E, "Two 32-direction movement tables."),
             Span(0x02D636, 0x02D67A, "Drawing window and visibility flag."),
             Span(0x02D78E, 0x02D810, "Movement and acceleration services."),
             Span(0x04A4CA, 0x04A5D9, "Player weapon admission and ordinary/charged energy."),
@@ -52,7 +56,23 @@ public static partial class PlayerWeaponExtractor
         var data = WeaponScripts(rom, animations, GravityWellId, "X3GravityWellData", 31);
         data.Append("    internal static readonly byte[] Octants = [" + string.Join(",", rom.Read(0x06B42C, 64)) + "];\n");
         data.Append("    internal static readonly short[] Speeds = [" +
-            string.Join(",", Enumerable.Range(0, 64).Select(i => unchecked((short)rom.Number(0x06E18E + i * 2, 2)))) + "];\n}\n");
+            string.Join(",", Enumerable.Range(0, 64).Select(i => unchecked((short)rom.Number(0x06E18E + i * 2, 2)))) + "];\n");
+        data.Append("    internal static readonly short[] Pull = [" +
+            string.Join(",", Enumerable.Range(0, 64).Select(i => unchecked((short)rom.Number(0x06E10E + i * 2, 2)))) + "];\n");
+        data.Append("    internal static readonly short[] Shake = [" +
+            string.Join(",", Enumerable.Range(0, 4).Select(i => unchecked((short)rom.Number(0x06BC06 + i * 2, 2)))) + "];\n");
+        data.Append("    internal static byte Response(int actor, bool charged) => actor switch\n    {\n");
+        // Only reviewed actors that dispatch routine 6 to $02:DB3F.
+        foreach (int actor in new[] { 3, 6, 8, 11, 13, 14, 28, 31 })
+        {
+            int row = rom.Number(0x06E292 + (actor - 1) * 5, 1);
+            int address = 0x06E4A5 + rom.Number(0x06E4A5 + row * 2, 2);
+            int normal = rom.Number(address + 12, 1), charged = rom.Number(address + 21, 1);
+            if (normal is not (1 or 2) || charged != 4)
+                throw new InvalidDataException("Unreviewed Gravity Well response.");
+            data.Append($"        0x{actor:X2} => charged ? (byte){charged} : (byte){normal}, // row {row:X2}\n");
+        }
+        data.Append("        _ => 0\n    };\n}\n");
         File.WriteAllText(Path.Combine(output, "X3GravityWellData.g.cs"), data.ToString());
         foreach (var (name, entry) in new[] { ("ordinary", 0x01A3CD), ("charged", 0x01B915) })
         {
