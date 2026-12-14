@@ -11,6 +11,20 @@
         "XSHARP_BUSTER": "x1-strict"
       }
     },
+    "All Weapons (X1-X3)": {
+      "commandName": "Project",
+      "commandLineArgs": "--game=X1 --stage=0 --asset-package=\"XSharp.Assets.X1.dll\"",
+      "environmentVariables": {
+        "XSHARP_PAUSE_MENU": "x1",
+        "XSHARP_PHYSICS": "x1-strict",
+        "XSHARP_COMMON_AUDIO": "x1",
+        "XSHARP_PLAYER": "x1-strict",
+        "XSHARP_BUSTER": "x1-strict",
+        "XSHARP_ARMOR_ARMS": "x1",
+        "XSHARP_WEAPONS": "all",
+        "XSHARP_WEAPON": "boomerang_cutter"
+      }
+    },
     "X1 Mandrill": {
       "commandName": "Project",
       "commandLineArgs": "--game=X1 --stage=6 --asset-package=\"XSharp.Assets.X1.dll\"",

@@ -1,5 +1,9 @@
 # Testing player weapons
 
+In Visual Studio, select **XSharp.LevelSandbox** and the **All Weapons (X1-X3)**
+launch profile. It starts in X1 Intro with the X1 arm upgrade, every registered
+special weapon and Boomerang Cutter selected. Use F8 to change stages.
+
 LevelSandbox mounts all three packages. Pause and press R, then choose Weapons.
 The list includes work in progress. Select Buster to switch back. To start
 with all twelve special weapons and Boomerang Cutter selected, set these variables
