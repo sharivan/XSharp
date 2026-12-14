@@ -378,6 +378,12 @@ public class MMXCoreLoader(LevelWriter writer) : MMXCore
                                 break;
                             }
 
+                            case 0x0E when Type == 0 && Level == 0:
+                                // $80:F63C -> $82:FB2F starts the Intro carrier encounter.
+                                props.origin = new Vector(info.xpos, info.ypos);
+                                writer.AddEntity("logic_road_attacker_carrier", props);
+                                break;
+
                             case 0x0F when Type == 0:
                                 // X1 80:F641 ->82:FB6D: a recurring Sea Attacker
                                 // group emitter, not a camera/palette crossing.

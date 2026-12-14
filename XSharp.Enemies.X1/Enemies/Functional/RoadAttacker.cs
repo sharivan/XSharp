@@ -26,7 +26,7 @@ public sealed class RoadAttacker : OriginalAnimatedEnemy
     private bool coasting;
 
     /// <summary>Optional moving anchor that lowers and launches the vehicle.</summary>
-    public EntityReference<Sprite> Carrier { get; set; }
+    public EntityReference Carrier { get; set; }
 
     protected override void InitializeOriginalControl()
     {
@@ -140,6 +140,8 @@ public sealed class RoadAttacker : OriginalAnimatedEnemy
     }
     protected override void OnDeath()
     {
+        if (Carrier?.Target is RoadAttackerCarrier carrier && motion?.Destruction >= 15)
+            carrier.VehicleRetired();
         body?.Target?.Kill();
         body = null;
         base.OnDeath();

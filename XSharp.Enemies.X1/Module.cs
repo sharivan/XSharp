@@ -9,6 +9,12 @@ public sealed class X1EnemiesModule : IGameContentModule
     public void Register(EnemyContentRegistry registry)
     {
         X1EnemyRoster.Register(registry);
+        registry.RegisterEntityFactory("logic_road_attacker_carrier", (engine, origin) =>
+        {
+            RoadAttackerCarrier carrier = engine.Entities.Create<RoadAttackerCarrier>(new { Origin = origin });
+            carrier.Place(respawnable: false);
+            return carrier;
+        });
         registry.RegisterEntityFactory("logic_sea_attacker_spawner", (engine, origin) =>
         {
             SeaAttackerSpawner emitter=engine.Entities.Create<SeaAttackerSpawner>(new { Origin=origin });

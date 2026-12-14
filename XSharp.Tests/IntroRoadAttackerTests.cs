@@ -7,6 +7,27 @@ namespace XSharp.Tests;
 public sealed class IntroRoadAttackerTests
 {
     [Fact]
+    public void RoadAttackerCarrierFollowsBothMoviesAcrossTheSaveBoundary()
+    {
+        var motion = new RoadCarrierMotion(7040, 256);
+        var drops = new List<int>();
+        int samples = 0;
+        foreach (string line in File.ReadLines(Path.Combine(AppContext.BaseDirectory, "Fixtures", "Intro", "carrier.csv")).Skip(1))
+        {
+            var r = Array.ConvertAll(line.Split(','), int.Parse);
+            // Other actors consume RNG too. Replay only the duration selection.
+            int Random() => r[6] switch { 200 => 0, 30 => 2, 100 => 4, 60 => 6, _ => throw new InvalidDataException(line) };
+            motion.Advance(r[3], (r[2] & 1) == 0, Random, _ => drops.Add(r[1]), r[4]);
+            int[] actual = [motion.Phase, motion.TurnTimer, motion.DropTimer,
+                motion.Position.X.RawValue >> 8, motion.Position.Y.RawValue >> 8, motion.Horizontal * 32];
+            Assert.True(actual.SequenceEqual(r[5..]), $"Expected {line}, actual {string.Join(',', actual)}");
+            samples++;
+        }
+        Assert.Equal(681, samples);
+        Assert.Equal(new[] { 46, 291 }, drops);
+    }
+
+    [Fact]
     public void BothCarrierDeliveriesKeepTheCarSlotFractionsAndLaunchIntoPursuit()
     {
         RoadAttackerMotion motion = null!;

@@ -168,7 +168,28 @@ bytes. Pursuit starts at -570/256 pixels per update.
 
 IntroRoadAttackerTests checks 208 samples from delivery.csv, including the
 first free update after each launch. RoadAttackerSpawnTests exercises the
-entity with a moving Carrier reference. The carrier trajectory is supplied
-externally. The stage still needs to initiate the deliveries and drive the
-carrier and companion $1B. Ride contacts, debris and the complete player
-trajectory remain separate checks.
+entity with a moving Carrier reference.
+
+### Intro encounter controller
+
+The exporter maps X1 Intro event type 2, ID $0E at (6848,384) to
+logic_road_attacker_carrier. Regenerate with
+`python tools/levels/regenerate_levels.py --game X1 --stage 0`.
+$80:F63C calls $82:FB2F. Player X >= 7008 requests camera left limits
+6976..7424 (right world edge 7680 at the native width). Once the camera
+reaches 6880 the event allocates type $1A. The 35 updates before movement
+model the two observed graphics transfers in clip 4, frames 930..965.
+$88:9439 dispatches the descent, direction changes, timed flight and car
+allocation. $86:CB06 supplies four flight durations. Expiration of a turn
+precedes the drop timer check. The second destroyed vehicle ends delivery.
+
+carrier.csv joins clip 4 frames 966..1170 to clip 5 frames 1..476.
+Inactive timer bytes are normalized to zero until first written.
+The test supplies player X, clock parity, the observed turn selections
+and the previous retirement count. It checks all 681 movement samples,
+including phase, timers, position, velocity and both delivery requests.
+A separate engine test uses the engine RNG and checks the camera request
+and creation of linked vehicles without feeding it either delivery time.
+
+Open checks include the ship artwork, companion $1B, handoff to Vile,
+ride contacts, debris and an uninterrupted player and RNG replay.

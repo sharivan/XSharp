@@ -84,6 +84,11 @@ def validate_identity(entries, game, stage):
                 raise ValueError("Reviewed placement leaked packed native fields")
     if game == "X1" and "events/native.json" in entries:
         native = json.loads(entries["events/native.json"])
+        if stage == 0:
+            expected = [(e["x"], e["y"]) for e in native if e["type"] == 2 and e["id"] == 14]
+            carriers = [e["Properties"]["origin"] for e in entities if e["ClassName"] == "logic_road_attacker_carrier"]
+            if [(int(p["x"]), int(p["y"])) for p in carriers] != expected:
+                raise ValueError("Intro Road Attacker carrier event mismatch")
         for event_id, class_name, label in ((0x51,"enemy_raybit","Ray Bit"),(0x0B,"enemy_axe_max","Axe Max")):
             expected_actors = Counter((e["x"], e["y"]) for e in native if e["type"] == 3 and e["id"] == event_id)
             actors = [e["Properties"] for e in entities if e["ClassName"] == class_name]

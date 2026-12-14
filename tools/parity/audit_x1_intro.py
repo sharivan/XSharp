@@ -101,6 +101,25 @@ def road_rows(directory, clip, first, last):
                int.from_bytes(shell[8:10], 'little') - int.from_bytes(body[8:10], 'little'))
 
 
+def carrier_rows(captures):
+    # Start after the two graphics transitions, before the first motion update.
+    for clip, first, last in ((4, 966, 1170), (5, 1, 476)):
+        scene = (captures / str(clip) / 'scene.bin').read_bytes()
+        for frame in range(first, last + 1):
+            start = frame * SIZE
+            a = scene[start + 0xE68:start + 0xEA8]
+            if a[10] != 0x1A:
+                raise ValueError(f'Carrier missing at {clip}/{frame}')
+            def word(offset):
+                return int.from_bytes(a[offset:offset + 2], 'little')
+            yield (clip, frame, scene[start + 0xB9C],
+                   int.from_bytes(scene[start + 0xBAD:start + 0xBAF], 'little'),
+                   scene[start - SIZE + 0xE76], a[2], word(51) if (clip == 5 or frame >= 1095) else 0,
+                   word(53) if a[2] != 2 else 0,
+                   int.from_bytes(a[4:7], 'little'), int.from_bytes(a[7:10], 'little'),
+                   int.from_bytes(a[26:28], 'little', signed=True))
+
+
 def delivery_rows(directory):
     scene = (directory / 'scene.bin').read_bytes()
     for first in (46, 291):
@@ -141,6 +160,10 @@ def main():
         writer.writerow(('frame', 'clock', 'phase', 'drillStep', 'x', 'y', 'horizontal', 'upward',
                          'image', 'headPhase', 'headX', 'headY', 'cameraX', 'cameraY', 'dispatch'))
         writer.writerows(crusher_rows(args.captures / '0'))
+    with (args.output / 'carrier.csv').open('w', newline='') as stream:
+        writer = csv.writer(stream, lineterminator='\n')
+        writer.writerow(('clip', 'frame', 'clock', 'playerX', 'retired', 'phase', 'turn', 'drop', 'x', 'y', 'vx'))
+        writer.writerows(carrier_rows(args.captures))
     with (args.output / 'delivery.csv').open('w', newline='') as stream:
         writer = csv.writer(stream, lineterminator='\n')
         writer.writerow(('frame', 'tick', 'carrierX', 'carrierY', 'phase', 'counter', 'x', 'y',

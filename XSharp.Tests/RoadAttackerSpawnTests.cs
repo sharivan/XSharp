@@ -1,5 +1,7 @@
 using XSharp.Enemies.X1;
 using XSharp.Tools.Enemies;
+using XSharp.Engine.Entities;
+using XSharp.Engine.Graphics;
 using XSharp.Math.Fixed.Geometry;
 using Xunit;
 
@@ -7,6 +9,65 @@ namespace XSharp.Tests;
 
 public partial class CommonEnemyIntegrationTests
 {
+    [X1RomFact]
+    public void RoadAttackerIntroEventExportsOneCarrierAtTheNativePlacement()
+    {
+        var writer = new XSharp.Exporter.LevelWriter();
+        writer.Load(Environment.GetEnvironmentVariable("XSHARP_TEST_ROM_X1")!, 0);
+        using var memory = new MemoryStream();
+        writer.Save(memory);
+        memory.Position = 0;
+        using var zip = new System.IO.Compression.ZipArchive(memory);
+        using var entities = System.Text.Json.JsonDocument.Parse(zip.GetEntry("entities/entities.json")!.Open());
+        var carrier = Assert.Single(entities.RootElement.EnumerateArray(),
+            e => e.GetProperty("ClassName").GetString() == "logic_road_attacker_carrier");
+        var origin = carrier.GetProperty("Properties").GetProperty("origin");
+        Assert.Equal("6848", origin.GetProperty("x").GetString());
+        Assert.Equal("384", origin.GetProperty("y").GetString());
+    }
+
+    [Fact]
+    public void RoadAttackerCarrierWaitsForPlayerThenCreatesLinkedVehicles()
+    {
+        Prepare(typeof(RoadAttacker));
+        Set("cameraConstraints", new List<Vector>());
+        engine.CameraConstraintsBox = new Box(0, 256, 7168, 224);
+        ((Entity)engine.Camera).Origin = (7009, 384);
+        var type = typeof(RoadAttackerCarrier);
+        Get<Dictionary<string, PrecacheAction>>("precacheActions")[type.AssemblyQualifiedName!] =
+            new PrecacheAction(type) { Called = true };
+        var player = Target();
+        player.Origin = (7007, 436);
+        var carrier = engine.Entities.Create<RoadAttackerCarrier>(new { Origin = new Vector(6848, 384) }).Target;
+        carrier.Spawn();
+        carrier.NotifySpawn();
+        carrier.PostSpawn();
+        void Advance()
+        {
+            carrier.PreThink();
+            carrier.DoFrame();
+            carrier.PostThink();
+        }
+        Advance();
+        Assert.Equal(0, engine.CameraConstraintsBox.Left.Floor());
+        player.Origin = (7008, 436);
+        Advance();
+        Assert.Equal(6976, engine.CameraConstraintsBox.Left.Floor());
+        Assert.Equal(7680, engine.CameraConstraintsBox.Right.Floor());
+        Assert.Equal(256, engine.CameraConstraintsBox.Top.Floor());
+        Assert.Equal(480, engine.CameraConstraintsBox.Bottom.Floor());
+        for (int i = 0; i < 650; i++)
+            Advance();
+        var cars = engine.Entities.OfType<RoadAttacker>().ToArray();
+        Assert.Equal(2, cars.Length);
+        Assert.All(cars, car =>
+        {
+            Assert.Same(carrier, car.Carrier.Target);
+            Assert.False(car.SpawnOnNear);
+            Assert.False(car.Respawnable);
+        });
+    }
+
     [Fact]
     public void RoadAttackerRequiresPlayerOnApproachSideAndSupportAtSixteenPixels()
     {
