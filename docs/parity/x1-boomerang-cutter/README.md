@@ -32,6 +32,14 @@ from $85:ADA7 before decoding the projectile and player frames.
 BoomerangCutterTests covers the headless trajectory. The LevelSmoke
 `--penguin 0 --boomerang-cutter` case expects all three packages and
 `XSHARP_WEAPONS=all`. It checks selection, return, refund, transport of a
-health drop, charged cost, blades, trails and cleanup. These checks do not
+health drop, charged cost, blades, trails and cleanup. During charged rotation
+it saves the engine, removes the inventory and reloads the state. The next
+40 ticks must match the uninterrupted positions, stored velocities, animation
+frames and visibility of the blades and trails. Finally it narrows the
+inventory to Cutter and Frost Shield, equips the latter and reloads Penguin.
+Ammo and selection must survive without repeating the startup grants.
+
+The regression runner includes this case as `cross-game-weapon-replay` when
+the Sandbox asset packages and native audio are available. These checks do not
 establish frame parity against an emulator, boss-specific responses or
 every item interaction. Phantom Grab remains outside this implementation.

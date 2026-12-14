@@ -71,6 +71,28 @@ try {
             [Environment]::SetEnvironmentVariable('XSHARP_TEST_LEVEL_SMOKE', (Join-Path $repo 'tests/XSharp.LevelSmoke/bin/Debug/net9.0-windows7.0/XSharp.LevelSmoke.dll'), 'Process')
         }
         [Environment]::SetEnvironmentVariable('XSHARP_TEST_GRAPHICS_HOST', $graphicsHost, 'Process')
+        $inventoryEnvironment = @{}
+        try {
+            foreach ($key in 'XSHARP_CVAR_PLAYER_WEAPONS','XSHARP_WEAPONS','XSHARP_WEAPON','XSHARP_ARMOR_ABILITY','XSHARP_ARMOR_ARMS') {
+                $inventoryEnvironment[$key] = [Environment]::GetEnvironmentVariable($key, 'Process')
+            }
+            $env:XSHARP_CVAR_PLAYER_WEAPONS = 'x1,x2'
+            $env:XSHARP_WEAPONS = 'x3'
+            $env:XSHARP_WEAPON = 'boomerang_cutter'
+            $env:XSHARP_ARMOR_ABILITY = $null
+            $env:XSHARP_ARMOR_ARMS = 'x1'
+            Invoke-RegressionPhase 'cross-game-weapon-replay' 'dotnet' @(
+                $env:XSHARP_TEST_LEVEL_SMOKE, '--penguin', '0', '--boomerang-cutter',
+                "--content-root=$graphicsHost", "--asset-package=$(Join-Path $graphicsHost 'XSharp.Assets.X1.dll')",
+                "--asset-package=$(Join-Path $graphicsHost 'XSharp.Assets.X2.dll')",
+                "--asset-package=$(Join-Path $graphicsHost 'XSharp.Assets.X3.dll')"
+            )
+        }
+        finally {
+            foreach ($key in $inventoryEnvironment.Keys) {
+                [Environment]::SetEnvironmentVariable($key, $inventoryEnvironment[$key], 'Process')
+            }
+        }
         Invoke-RegressionPhase 'penguin-recovery-drops' 'dotnet' @(
             $env:XSHARP_TEST_LEVEL_SMOKE, '--penguin', '0', '--demo-strict-x1', '--penguin-drops',
             "--content-root=$graphicsHost", "--asset-package=$(Join-Path $graphicsHost 'XSharp.Assets.X1.dll')"
