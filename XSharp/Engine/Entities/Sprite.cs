@@ -1661,6 +1661,14 @@ public abstract partial class Sprite : Entity, IRenderable
             (feet.Bottom - supportBeforeMove.Top).Abs <= STEP_SIZE;
     }
 
+    // Controllers that resolve terrain themselves can still use the normal
+    // rider collision pass, including exclusion of the moving support.
+    protected void CarryRider(Sprite rider, Box supportBeforeMove, Vector delta)
+    {
+        if (rider != null && delta != Vector.NULL_VECTOR && CanCarryRider(rider, supportBeforeMove))
+            rider.DoPhysics(this, delta);
+    }
+
     private Vector DoPhysics(Sprite physicsParent, Vector delta)
     {
         if (Static)

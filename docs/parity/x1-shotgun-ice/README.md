@@ -27,7 +27,12 @@ adapter accepts mixed-game arm equipment for this gate and keeps the
 X1 special clock independent of the relaxed buster setting.
 
 X1BusterChargeTests covers these input boundaries and cancellation.
-The inventory binding and in-level sled tests are separate work.
+The X1 package supplies Profiles/X1/shotgun-ice.json. The special weapon
+registry binds it at level precache. $81:9A43 indexes $86:BAB8 by half
+the weapon byte ($10 / 2). $86:BAC0 gives one simultaneous shot, and
+$83:9950 increments the live count for each reflected piece. The adapter
+blocks another parent until all pieces retire. Initial sounds are $01
+and $02 from $86:BB1E..BB1F via $81:9FFA.
 
 ## Ordinary shot
 
@@ -65,8 +70,10 @@ of 32 horizontally and 16 vertically.
 $84:AB77 moves an existing rider by the difference between current and
 previous integer sled coordinates unless the player's contact flags
 already include bit 2. It clears the latch and tests overlap for the
-next update. The engine adapter still needs to connect rider contact,
-terrain queries and collision responses.
+next update. The adapter uses the world collider and moves the rider through
+the same displacement pass as other moving supports. Its contact
+test uses the engine's existing foot tolerance and upward-velocity gate.
+Exact native latch timing at ledges and against ceilings is unverified.
 
 ## Effects and test scope
 
@@ -78,5 +85,19 @@ The player weapon pool at $1228 has eight 64-byte slots.
 
 ShotgunIceTests exercises headless movement, timing, impacts, visibility,
 trail and debris. The controller reports requested children before slot
-allocation. Runtime inventory, rendering, sound playback, physical rider
-interaction and comparison with movies remain separate integration work.
+allocation.
+
+Run the muted in-level regression with the X1 package rebuilt:
+
+~~~powershell
+dotnet run --project tests/XSharp.LevelSmoke -- --penguin 0 --shotgun-ice
+~~~
+
+It selects the weapon with X1 arms, checks ammunition costs and the
+first trail, invokes reflection to check five child shots, and releases
+a held charge. Jump and right inputs mount the sled without moving the
+player by hand. The test compares integer displacement while riding,
+jumps off and invokes reflection again to check six debris actors.
+It does not validate enemy-specific hit responses, audible playback
+or movie parity. Graphics are procedural placeholders pending composition
+of the extracted frame layouts with their original tiles and palettes.

@@ -62,6 +62,15 @@ exact terrain probes, source slot fractions/pools, full native gun placement and
 wheel-specific breakable terrain remain separate fidelity work. See
 [the source and regeneration notes](../parity/x2-spin-wheel/README.md).
 
+## Shotgun Ice in the Penguin stage
+
+Rebuild the engine and X1 package. Set `XSHARP_WEAPONS=shotgun_ice`,
+`XSHARP_WEAPON=shotgun_ice` and `XSHARP_ARMOR_ARMS=x1` before launch.
+Tap Shot for the ordinary projectile. Hold for at least 179 updates and
+release on open ground to form the sled. Jump onto it after it settles.
+See [the input, timing and test notes](../parity/x1-shotgun-ice/README.md)
+for the remaining presentation and parity gaps.
+
 ## Inventory and menu follow-ups
 
 `XSHARP_WEAPONS` accepts `all`, `x1`/`x2`/`x3` groups and lists of registered

@@ -88,8 +88,11 @@ internal static class Program
             Action<BaseEngine> configure = host =>
             {
                 host.ConsoleAutoConfig = false;
-                if(args.Contains("--weapon-hud"))host.RegisterSpecialWeapon(
-                    new("shotgun_ice","HUD-only X1 selection fixture",28,1){SourceGame=OriginalGame.X1},_=>false);
+                if (args.Contains("--shotgun-ice"))
+                {
+                    host.PlayerProfile = XSharp.Engine.Players.PlayerProfile.X1Strict;
+                    host.EquipArmor(ArmorParts.Arms, new(OriginalGame.X1));
+                }
                 if (args.Contains("--weapon-switch") || args.Contains("--breakables") || args.Contains("--spin-wheel") || args.Contains("--strike-chain") || args.Contains("--speed-burner") || args.Contains("--crystal-hunter"))
                 {
                     host.PlayerProfile = XSharp.Engine.Players.PlayerProfile.X2;
@@ -268,6 +271,8 @@ internal static class Program
                     capturePath, callback => ((ScriptedLevelEngine)engine).BeforePresent = callback);
             if (args.Contains("--penguin-drops"))
                 return PenguinDropSmoke.Run(engine);
+            if (args.Contains("--shotgun-ice"))
+                return ShotgunIceSmoke.Run(engine, keys => ((ScriptedLevelEngine)engine).Input = keys);
             if (args.Contains("--triad-thunder"))
                 return TriadThunderSmoke.Run(engine, keys => ((ScriptedLevelEngine)engine).Input = keys);
             if (args.Contains("--gravity-well"))
