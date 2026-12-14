@@ -33,6 +33,8 @@ public sealed class CrusherSourceTests
         Assert.Equal(new byte[] { 30, 32, 3, 4 }, rom.Read(0x86DD21, 4));
         Assert.Equal(AmenhopperDrops.CrusherWeights.ToArray(), rom.Read(0x86BBB7, 8));
         Assert.Equal(new byte[] { 0xA9, 0x26, 0x22, 0xA2, 0x88, 0x80 }, rom.Read(0x828AA7, 6));
+        Assert.Equal(new byte[] { 0x5D, 0x86, 0x6A, 0x86, 0x1D, 0x87, 0x7B, 0x86, 0x86, 0x86 }, rom.Read(0x828653, 10));
+        Assert.Equal(new byte[] { 0x91, 0x86, 0xB2, 0x86, 0xD5, 0x86 }, rom.Read(0x82868B, 6));
         Assert.True(Crusher.Data.HasNativeAnimation);
         Assert.False(new Crusher().UsesGenericController);
     }

@@ -11,6 +11,7 @@ public partial class CommonEnemyIntegrationTests
     private Crusher PrepareCrusher()
     {
         Prepare(typeof(Crusher));
+        PrepareEnemyExplosion();
         Floor();
         Target().NoClip = true;
         for (int x = 0; x < 512; x += 16)
@@ -70,5 +71,9 @@ public partial class CommonEnemyIntegrationTests
         Assert.Equal(8, head.Motion.HeadPhase);
         Assert.True(head.Alive);
         Assert.Equal(4, head.Health.Floor());
+        for (int tick = 1; tick <= 100 && !head.MarkedToRemove; tick++)
+            StepCrusher(tick);
+        Assert.True(head.MarkedToRemove || !head.Alive);
+        Assert.False(head.Motion.ChainsPresent);
     }
 }

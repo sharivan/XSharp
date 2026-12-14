@@ -38,6 +38,68 @@ and the preceding camera rectangle. The test checks 632 active body updates,
 including animation, phase, position and stored velocity, and retirement on
 TAScar frames 202 and 222. It does not test weapon kills, event allocation,
 the player's physics, or whole-stage replay.
+## Crusher dispatch and destruction
+
+The two X1 pools use separate dispatch tables. Addresses below are from
+the cartridge revision pinned by `docs/enemies/native/crusher-source.json`.
+The reference movie uses USA Rev 1. These are static code findings unless
+a fixture is named.
+
+| Actor | State | Entry | Work |
+| --- | --- | --- | --- |
+| Carrier | init / update / release | $829696 / $829709 / $829930 | Allocate and link the head, check viewport, release the slot |
+| Carrier | 00 | $82976C | Patrol from anchor, reverse at walls or bounds, scan for diggable terrain |
+| Carrier | 02 | $829808 | Wind up and signal the head |
+| Carrier | 04 | $829847 | Dispatch the six steps below |
+| Carrier | 06 | $829921 | Explosion, drop row 3 and removal |
+| Head | init / update / release | $8285AD / $8285DB / $8288A9 | Initialize independent health, update before carrier, release |
+| Head | 00 / 02 | $82865D / $82866A | Hold selector 11 or advance it during preparation |
+| Head | 04 | $82871D | Attached drill cycle |
+| Head | 06 | $82867B | Early lethal hit, explode and retire without falling |
+| Head | 08 | $828686 | Carrier destroyed, release links and fall once |
+
+The carrier's $82984C table selects 00 save launch height, 02 shake and
+emit burst, 04 wait for head signal, 06 rise to launch height, 08 wait
+for reattachment and 0A recover from downward motion. The attached head's
+$828722 table selects 00 reset motion, 02 wait 30 updates and allocate
+seven links, 04 descend, 06 resolve repeated landings, 08 wait 30 updates,
+0A rise, 0C follow the carrier and 0E handle destruction while extended.
+The latter explodes first, releases links in reverse order at two-update
+intervals and waits before retiring.
+
+Carrier death writes $7F to the head's $2A and selects phase 08 only
+if the head still has HP. Its $82868B table contains exactly three entries.
+$828691 resets velocity and selects animation 4. $8286B2 breaks existing
+links in forward order every second update. $8286D5 checks visibility,
+falls with gravity and exits on floor contact after the explosion and
+terrain probes. It cannot allocate new links, pull the carrier or bounce.
+$82862B replaces a lethal hit during this fall with $B0. The remaining
+48 HP do not start another patrol. The engine samples visibility at the
+current camera-relative origin in place of the previous native render flag.
+
+### Sandbox recording regression
+
+The user recording from 2026-12-14 starts on X1/00 with the strict X1
+profile, ordinary object slots and 1,797 input rows. The movie contains
+local paths and stays outside Git. Preserve the original BK2 before using
+the default recording slot again.
+
+Run the muted `tests/XSharp.LevelSmoke` host with the Sandbox X1/00.xlevel
+path, checkpoint 0, `--content-root=<sandbox directory>`, one
+`--asset-package=<assembly path>` for each Sandbox X1, X2 and X3 package,
+`--demo-strict-x1`, `--crusher-movie=<movie path>` and, for this trusted
+older recording, `--diagnostic-cross-build`. Save stdout as UTF-8 and run
+`python tools/parity/check_crusher_movie.py <movie> <trace>`.
+The diagnostic restores a native snapshot and consumes its inputs. It
+does not change production build checks.
+
+Zero-based retirement pairs were 612/631, 834/877 and 1208/1249.
+The last head receives another lethal hit at 1209, continues falling at
+X=1080 for 40 samples from Y=296.25 to 501 and exits the visible margin.
+These are XSharp regression expectations, not a controller-identical
+original-game trace. The separate headless cases cover floor impact
+with and without an extended chain and retirement outside the viewport.
+
 ## Crusher drill cycle
 
 The first clip records carrier 0E68 and head 1428. The fixture starts with

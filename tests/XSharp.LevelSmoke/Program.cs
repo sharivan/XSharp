@@ -241,6 +241,9 @@ internal static class Program
             if (args.Contains("--snow-shooter")) return SnowShooterSmoke.Run(engine);
             if (args.Contains("--saber-contact"))
                 return SaberContactSmoke.Run(engine);
+            const string crusherOption = "--crusher-movie=";
+            if (args.FirstOrDefault(a => a.StartsWith(crusherOption)) is { } crusher)
+                return CrusherMovieSmoke.Run(engine, crusher[crusherOption.Length..], args.Contains("--diagnostic-cross-build"));
             if (args.FirstOrDefault(a => a.StartsWith("--capsule-movie=")) is { } movie)
                 return CapsuleMovieSmoke.Run(engine, movie[16..], args.Contains("--diagnostic-cross-build"));
             const string wallMovieOption = "--wall-contact-movie=";

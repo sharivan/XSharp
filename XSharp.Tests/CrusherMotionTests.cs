@@ -128,6 +128,58 @@ public sealed class CrusherMotionTests
         Assert.False(r.Body.ChainsPresent);
     }
     [Fact]
+    public void DetachedDrillFallsOnceWithoutRestartingOrPullingItsDeadCarrier()
+    {
+        var r = new Rig();
+        r.Step();
+        r.Body.BodyHit(0);
+        r.Step();
+        Assert.Equal(4, r.Body.HeadStep);
+        var start = r.Body.HeadOrigin;
+        r.Step();
+        Assert.True(r.Body.HeadOrigin.Y > start.Y);
+        r.Until(() => !r.Body.HeadAlive);
+        Assert.Equal(0, r.Allocations);
+        Assert.Equal(0, r.RandomCalls);
+        Assert.Equal(1, r.Breaks);
+        Assert.Equal(new[] { 3, 0 }, r.Effects.Select(e => e.Drop));
+    }
+
+    [Fact]
+    public void DetachedOffscreenHeadRetiresWithoutTerrainOrExplosion()
+    {
+        var r = new Rig();
+        r.Step();
+        r.Body.BodyHit(0);
+        r.Step();
+        r.Body.AdvanceHead(r.Terrain, r.Tile, () => 0, () => false,
+            _ => throw new InvalidOperationException(), (_, _) => throw new InvalidOperationException(), visible: false);
+        Assert.False(r.Body.HeadAlive);
+        Assert.Empty(r.Queries);
+    }
+
+    [Fact]
+    public void DetachedExtendedDrillReleasesLinksInOrderAndRetiresOnContact()
+    {
+        var r = new Rig();
+        r.Extend();
+        r.Body.BodyHit(0);
+        r.Step();
+        Assert.Equal(2, r.Body.HeadStep);
+        for (int index = 0; index < 7; index++)
+        {
+            r.Step();
+            Assert.False(r.Body.ChainExploding[index]);
+            r.Step();
+            Assert.True(r.Body.ChainExploding[index]);
+        }
+        r.Until(() => !r.Body.HeadAlive);
+        Assert.False(r.Body.ChainsPresent);
+        Assert.Equal(1, r.Allocations);
+        Assert.Equal(0, r.RandomCalls);
+    }
+
+    [Fact]
     public void CarrierDeathDropsRowThreeAndLeavesItsIndependentHeadAlive()
     {
         var r = new Rig();
@@ -143,7 +195,7 @@ public sealed class CrusherMotionTests
         Assert.True(r.Body.HeadAlive);
     }
     [Fact]
-    public void HeadDestroyedBeforeExtensionSignalsCarrierDeathAndFallsWithoutAnItemDrop()
+    public void HeadDestroyedBeforeExtensionExplodesOnNextDispatchWithoutFalling()
     {
         var r = new Rig();
         r.Step();
@@ -151,7 +203,8 @@ public sealed class CrusherMotionTests
         r.Step();
         Assert.False(r.Body.BodyAlive);
         Assert.Equal(6, r.Body.HeadPhase);
-        r.Until(() => !r.Body.HeadAlive);
+        Assert.False(r.Body.HeadAlive);
+        Assert.Empty(r.Queries);
         Assert.Equal(new[] { 3, 0 }, r.Effects.Select(e => e.Drop));
     }
     [Fact]

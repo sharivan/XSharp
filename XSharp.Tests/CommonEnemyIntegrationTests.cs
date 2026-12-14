@@ -1068,6 +1068,19 @@ public partial class CommonEnemyIntegrationTests : IDisposable
         Assert.Equal((FixedSingle) 0.5, (enemy.Origin.X - previous.X).Abs);
         Assert.Equal(previous.Y, enemy.Origin.Y);
     }
+    private void PrepareEnemyExplosion()
+    {
+        var explosion = new MemorySheet();
+        explosion.AddFrameSquence("Explosion").AddFrame(new Box(0, 0, 8, 8), new Box(-4, -4, 8, 8));
+        Get<Dictionary<string, int>>("spriteSheetsByName")["Explosion"] = Get<List<SpriteSheet>>("spriteSheets").Count;
+        Get<List<SpriteSheet>>("spriteSheets").Add(explosion);
+        var soundChannel = new Mock<XSharp.Engine.Sound.SoundChannel>(1f);
+        soundChannel.Protected().Setup<XSharp.Engine.Sound.ISoundStream>("CreateSoundStream").Returns(new Mock<XSharp.Engine.Sound.ISoundStream>().Object);
+        Set("soundChannels", Enumerable.Repeat(soundChannel.Object, 8).ToList());
+        Set("precachedSounds", new List<XSharp.Engine.Sound.PrecachedSound> { new("Enemy Die (1)", "fixture") });
+        Set("precachedSoundsByName", new Dictionary<string, int> { ["Enemy Die (1)"] = 0 });
+    }
+
     private void PrepareFamily(Type type, HashSet<Type> visited)
     {
         if (!visited.Add(type))
@@ -1098,15 +1111,7 @@ public partial class CommonEnemyIntegrationTests : IDisposable
     public void EveryActorAndItsSpawnedEntitiesRunACompleteArenaEncounter(Type type)
     {
         PrepareFamily(type, []);
-        var explosion = new MemorySheet();
-        explosion.AddFrameSquence("Explosion").AddFrame(new Box(0, 0, 8, 8), new Box(-4, -4, 8, 8));
-        Get<Dictionary<string, int>>("spriteSheetsByName")["Explosion"] = Get<List<SpriteSheet>>("spriteSheets").Count;
-        Get<List<SpriteSheet>>("spriteSheets").Add(explosion);
-        var soundChannel = new Mock<XSharp.Engine.Sound.SoundChannel>(1f);
-        soundChannel.Protected().Setup<XSharp.Engine.Sound.ISoundStream>("CreateSoundStream").Returns(new Mock<XSharp.Engine.Sound.ISoundStream>().Object);
-        Set("soundChannels", Enumerable.Repeat(soundChannel.Object, 8).ToList());
-        Set("precachedSounds", new List<XSharp.Engine.Sound.PrecachedSound> { new("Enemy Die (1)", "fixture") });
-        Set("precachedSoundsByName", new Dictionary<string, int> { ["Enemy Die (1)"] = 0 });
+        PrepareEnemyExplosion();
         Floor();
         Target();
         var actor = Spawn(type);

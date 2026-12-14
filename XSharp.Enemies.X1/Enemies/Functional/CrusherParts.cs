@@ -48,11 +48,22 @@ internal sealed class CrusherHead : Enemy
         if (initializedFrame == Engine.FrameCounter)
             return;
         Motion.AdvanceHead(Resolve, CrusherServices.Tile, () => Engine.RNG.NextValue(), AllocateChains, BreakTerrain,
-            (p, row) => CrusherServices.Explode(this, p, row));
+            (p, row) => CrusherServices.Explode(this, p, row), InHeadViewport());
         Sync();
         if (!Motion.HeadAlive)
             Kill();
     }
+    private bool InHeadViewport()
+    {
+        // $82:80B4, head origin relative to the camera with 32/16 pixel margins.
+        var camera = Engine.Camera;
+        if (camera == null)
+            return true;
+        int x = Origin.X.Floor() - camera.Left.Floor();
+        int y = Origin.Y.Floor() - camera.Top.Floor();
+        return x >= -32 && x < camera.Width + 32 && y >= -16 && y < camera.Height + 16;
+    }
+
     private X1TerrainResult Resolve(CrusherTerrainQuery q)
     {
         return CrusherServices.Resolve(q, ref terrainBelow, ref terrainSide, Motion.Facing == Direction.RIGHT);

@@ -94,8 +94,8 @@
     "burst": "Small-pool10 subtype0 is a silent cosmetic script3/frame12..14. It is not enemy-projectile10, which belongs to another dispatcher and game actor."
   },
   "death": {
-    "body": "Delayed own dispatch: explosion23, then drop3, then removal. Surviving head changes to independent phase8.",
-    "head": "Attached/early destruction signals carrier death and falls; extended destruction breaks links in reverse order. Native detached-head damage replaces lethal HP with48; recorded as literal source behavior, not an invented health value."
+    "body": "Delayed own dispatch: explosion23, then drop3, then removal. A surviving head switches to phase8, sheds any links and falls once. It exits on contact or loss of visibility without restarting the drill.",
+    "head": "Attached/early destruction signals carrier death and explodes on the next head dispatch; extended destruction breaks links in reverse order. Native detached-head damage replaces lethal HP with48; recorded as literal source behavior, not an invented health value."
   },
   "audio": {
     "directQueue": {

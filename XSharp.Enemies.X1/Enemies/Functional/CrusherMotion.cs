@@ -76,7 +76,6 @@ internal sealed class CrusherMotion
     private short bodySignal, shake;
     private ushort launchY;
     private bool initialRight, bodyEntered, headEntered, headInitialized, headWasKilled, bodyWasKilled, detached;
-    private bool releaseChains;
 
     internal CrusherMotion(Vector origin, bool initialRight = false, Vector? headSlot = null)
     {
@@ -298,7 +297,7 @@ internal sealed class CrusherMotion
     }
 
     internal void AdvanceHead(Func<CrusherTerrainQuery, X1TerrainResult> terrain, Func<Vector, byte> tile,
-        Func<ushort> random, Func<bool> allocateChains, Action<Vector> breakTerrain, Action<Vector, int> effect)
+        Func<ushort> random, Func<bool> allocateChains, Action<Vector> breakTerrain, Action<Vector, int> effect, bool visible = true)
     {
         if (Retiring)
         {
@@ -330,33 +329,48 @@ internal sealed class CrusherMotion
                 Animate(HeadAnimation);
                 return;
             case 6:
-                if (!headEntered)
-                {
-                    headEntered = true;
-                    HeadHorizontal = HeadUpward = 0;
-                    Set(HeadAnimation, 4);
-                    headClock = 0;
-                    releaseChains = ChainsPresent;
-                }
-                if (releaseChains)
-                {
-                    if (++headClock % 2 == 0)
-                        ChainExploding[System.Math.Min(headClock / 2 - 1, 6)] = true;
-                    if (headClock < 14)
-                        return;
-                    ChainsPresent = false;
-                    releaseChains = false;
-                }
-                MoveHead(terrain, false);
-                if ((lastHeadContact & 4) != 0)
-                {
-                    effect(HeadOrigin, 0);
-                    HeadAlive = false;
-                    ChainsPresent = false;
-                }
+                // $82:867B calls the explosion directly and schedules removal.
+                effect(HeadOrigin, 0);
+                HeadAlive = ChainsPresent = false;
                 return;
-            case 4:
             case 8:
+                // $82:8686 has a separate three-entry table. There is no
+                // preparation delay, link allocation, rebound or carrier pull.
+                switch (HeadStep)
+                {
+                    case 0:
+                        HeadHorizontal = HeadUpward = 0;
+                        Set(HeadAnimation, 4);
+                        HeadStep = ChainsPresent ? (byte)2 : (byte)4;
+                        headClock = 2;
+                        headCleanup = 0;
+                        return;
+                    case 2:
+                        if (--headClock == 0)
+                        {
+                            headClock = 2;
+                            ChainExploding[headCleanup++] = true;
+                            if (headCleanup == 7)
+                                HeadStep = 4;
+                        }
+                        return;
+                    case 4:
+                        // $82:86D5 tests the previous visibility flag before gravity.
+                        if (visible)
+                        {
+                            MoveHead(terrain, false);
+                            if ((lastHeadContact & 4) == 0)
+                                return;
+                            effect(HeadOrigin, 0);
+                            HeadHealth = 0;
+                            BreakGround();
+                        }
+                        HeadAlive = ChainsPresent = false;
+                        return;
+                    default:
+                        throw new InvalidOperationException("Invalid detached Crusher dispatch.");
+                }
+            case 4:
                 Drill();
                 return;
             default:
@@ -369,59 +383,33 @@ internal sealed class CrusherMotion
                 case 0:
                     HeadHorizontal = HeadUpward = 0;
                     Set(HeadAnimation, 4);
-                    HeadStep = 4;
-                    if (ChainsPresent)
-                    {
-                        HeadStep = 2;
-                        headClock = 2;
-                        headCleanup = 0;
-                    }
+                    HeadStep = 2;
+                    headClock = 30;
                     return;
                 case 2:
-                    if (--headClock == 0)
+                    if (--headClock != 0)
                     {
-                        headClock = 2;
-                        ChainExploding[headCleanup++] = true;
-                        if (headCleanup == 7)
-                            HeadStep = 4;
-                    }
-                    return;
-                case 4:
-                    if (!headEntered)
-                    {
-                        headEntered = true;
-                        headClock = 30;
-                        headFlightClock = 0;
-                        headLandings = 0;
-                        Set(HeadAnimation, 4);
-                    }
-                    if (headClock != 0)
-                    {
-                        if (--headClock != 0)
-                        {
-                            Animate(HeadAnimation);
-                            return;
-                        }
-                        headFlightClock = 24;
-                        headLandings = 0;
-                        headFlight = 0;
-                        Set(HeadAnimation, 4);
-                        ChainsPresent = allocateChains();
-                        Array.Clear(ChainExploding);
-                        if (!ChainsPresent)
-                        {
-                            HeadPhase = 0;
-                            HeadStep = 0;
-                            headEntered = false;
-                            BodyPhase = 0;
-                            BodyStep = 0;
-                            bodyEntered = false;
-                            return;
-                        }
-                        // $82:875F allocates the links and ends this tick.
-                        PositionChains();
+                        Animate(HeadAnimation);
                         return;
                     }
+                    HeadStep = 4;
+                    headEntered = true;
+                    headFlightClock = 24;
+                    headLandings = 0;
+                    headFlight = 0;
+                    Set(HeadAnimation, 4);
+                    ChainsPresent = allocateChains();
+                    Array.Clear(ChainExploding);
+                    if (!ChainsPresent)
+                    {
+                        HeadPhase = HeadStep = BodyPhase = BodyStep = 0;
+                        headEntered = bodyEntered = false;
+                        return;
+                    }
+                    // $82:875F allocates the links and ends this tick.
+                    PositionChains();
+                    return;
+                case 4:
                     MoveHead(terrain, true);
                     if ((lastHeadContact & 4) != 0)
                     {
