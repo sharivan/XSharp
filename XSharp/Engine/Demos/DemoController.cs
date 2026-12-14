@@ -51,7 +51,7 @@ public sealed class DemoController
         EnsureIdle();
         ArgumentNullException.ThrowIfNull(movie);
         if (!movie.HasInitialState)
-            throw new InvalidDataException("This movie contains inputs only. Align the starting state and use StartInputPlayback.");
+            throw new InvalidDataException("This movie contains inputs only. Align the starting state and use playinputs <movie.bk2> [startFrame].");
         if (movie.EngineBuild != host.BuildId)
             throw new InvalidDataException("The demo snapshot belongs to a different engine build. Use input-only playback from an aligned state.");
         var metadata = host.DemoMetadata;
@@ -88,7 +88,7 @@ public sealed class DemoController
     public void StartInputPlayback(DemoMovie movie, int startFrame = 0)
     {
         EnsureIdle();
-        session.BeginPlayback(movie, startFrame);
+        session.BeginPlayback(movie, startFrame, inputsOnly: true);
     }
 
     public void StartInputPlayback(string path, int startFrame = 0)

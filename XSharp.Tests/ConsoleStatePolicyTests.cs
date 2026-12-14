@@ -11,6 +11,45 @@ namespace XSharp.Tests;
 public sealed partial class LadderGapPhysicsTests
 {
     [Fact]
+    public void PlayInputsStartsAtRequestedRowWithoutLoadingStateOrReplayingCommands()
+    {
+        var c = ConsoleForTest();
+        string path = Path.Combine(Path.GetTempPath(), $"movie test {Guid.NewGuid()}.bk2");
+        try
+        {
+            Bk2MovieFile.Save(path, new DemoMovie([Keys.LEFT, Keys.JUMP, Keys.RIGHT],
+                initialState: [1], engineBuild: Guid.NewGuid(), consoleCommands: [new(1, "echo skipped")]));
+            foreach (string invalid in new[] { "-1", "1.5", "3" })
+            {
+                Execute(c, $"playinputs \"{path}\" {invalid}");
+                Assert.Equal(DemoMode.Idle, engine.Demo.Mode);
+            }
+            Execute(c, $"playinputs \"{path}\" 1");
+            Assert.Equal(1, engine.Demo.Position);
+            Assert.Empty(engine.Demo.TakeConsoleCommands());
+            Assert.True(engine.Demo.TryResolveInput(Keys.NONE, out var keys));
+            Assert.Equal(Keys.JUMP, keys);
+            Execute(c, "stop");
+            Execute(c, $"playinputs \"{path}\"");
+            Assert.True(engine.Demo.TryResolveInput(Keys.NONE, out keys));
+            Assert.Equal(Keys.LEFT, keys);
+            Execute(c, "stop");
+            Assert.False(c.Cheats);
+            if (Environment.GetEnvironmentVariable("XSHARP_TEST_PENGUIN_BEGIN") is { Length: > 0 } movie)
+            {
+                Execute(c, $"playinputs \"{movie}\" 158");
+                Assert.Equal(158, engine.Demo.Position);
+                Assert.Equal(991, engine.Demo.FrameCount);
+                Execute(c, "stop");
+            }
+        }
+        finally
+        {
+            File.Delete(path);
+        }
+    }
+
+    [Fact]
     public void StateLoadCommandRequiresCheatsBeforeAccessingTheStateFile()
     {
         var c = ConsoleForTest();

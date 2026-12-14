@@ -80,6 +80,8 @@ SNES button mapping follows the default original-game controls:
 
 The reader follows the file's `LogKey`, including reordered player-one buttons. Reset, Power and player-two controls may appear in the schema only while unpressed. Active reset/power/player-two input, non-SNES platforms, analog devices, unsupported controls, malformed logs, duplicate ZIP entries and corrupted XSharp state hashes are rejected explicitly. Current limits are 2,000,000 input frames, 256 MiB per ZIP entry and 512 MiB total uncompressed archive size.
 
+In the developer console use `playinputs "C:\\Movies\\sample.bk2" 158` after aligning the game. The optional zero-based input index defaults to 0. Only controller rows are applied. Snapshots and recorded console commands are ignored. Use `stop` to return to live control, including at the end of the movie. Skipping rows does not simulate them or move the player to the corresponding position.
+
 To apply a foreign BK2 or a recording from another core build, first align the current state manually and opt into **input-only playback**:
 
 ```csharp

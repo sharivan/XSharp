@@ -52,14 +52,14 @@ public sealed class DemoSession
         Mode = DemoMode.Recording;
     }
 
-    public void BeginPlayback(DemoMovie source, int startFrame = 0)
+    public void BeginPlayback(DemoMovie source, int startFrame = 0, bool inputsOnly = false)
     {
         EnsureIdle();
         ArgumentNullException.ThrowIfNull(source);
         if (startFrame < 0 || startFrame > source.FrameCount)
             throw new ArgumentOutOfRangeException(nameof(startFrame));
         movie = source;
-        consolePosition = 0;
+        consolePosition = inputsOnly ? source.ConsoleCommands.Count : 0;
         Position = startFrame;
         Mode = Position == source.FrameCount ? DemoMode.Completed : DemoMode.Playback;
     }
