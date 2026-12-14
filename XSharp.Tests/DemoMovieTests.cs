@@ -31,6 +31,26 @@ public class DemoMovieTests
     }
 
     [Theory]
+    [InlineData(0xAF7C, 2, 127)]
+    [InlineData(0xAF9A, 10, 107)]
+    [InlineData(0xAF9D, 8, 97)]
+    [InlineData(0xAFBE, 1, 2)]
+    [InlineData(0xAF7D, 2, 0)]
+    [InlineData(0xAF7C, 3, 0)]
+    [InlineData(0xAFC1, 8, 1)]
+    public void X1ReadyClockResumesAtTheCurrentScriptEntry(int pointer, byte ticks, int remaining)
+    {
+        var ram = new byte[8192];
+        ram[0xD3] = 2;
+        ram[0x1CFE] = 0x19;
+        ram[0x1CFB] = ticks;
+        System.Buffers.Binary.BinaryPrimitives.WriteUInt16LittleEndian(ram.AsSpan(0x1CFC), (ushort)pointer);
+        Assert.Equal(remaining, BizHawkStart.RemainingReadyFrames(ram));
+        ram[0xD3] = 4;
+        Assert.Equal(0, BizHawkStart.RemainingReadyFrames(ram));
+    }
+
+    [Theory]
     [InlineData("Core.bin.zst", "StartsFromSavestate True", DemoStart.CoreState)]
     [InlineData("SaveRam.bin", "StartsFromSaveRam True", DemoStart.SaveRam)]
     [InlineData(null, "", DemoStart.PowerOn)]

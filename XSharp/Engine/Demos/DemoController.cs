@@ -9,6 +9,10 @@ public sealed class DemoController
     private readonly IDemoStateHost host;
     private readonly DemoSession session = new();
     private string recordingPath;
+    private int readyFrames;
+    internal void EndReady() => readyFrames = 0;
+    internal bool ImportingReady => readyFrames > 0;
+    internal int ReadyRemaining => readyFrames == 0 ? -1 : readyFrames - Position;
     public DemoMode Mode => session.Mode;
     public int Position => session.Position;
     public int FrameCount => session.FrameCount;
@@ -60,6 +64,7 @@ public sealed class DemoController
             throw;
         }
         finally { RestoringState = false; }
+        readyFrames = movie.BizHawk.ReadyFrames;
         session.BeginPlayback(movie, inputsOnly: true);
     }
 
@@ -126,6 +131,10 @@ public sealed class DemoController
     {
         if (Mode is not (DemoMode.Playback or DemoMode.Completed))
             throw new InvalidOperationException("No demo is playing.");
+        // A cancelled READY must not leave the player suspended at the top of the map.
+        if (ImportingReady && ReadyRemaining >= -1 && host is BaseEngine { Player: { Alive: true } player })
+            player.BeginImportedTeleport();
+        EndReady();
         session.Stop();
     }
 

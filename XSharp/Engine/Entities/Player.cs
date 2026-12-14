@@ -409,6 +409,8 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
     private bool idleWallTurnPending;
     private int dashFrameCounter;
     private bool spawning;
+    [XSharp.Serialization.NotSerializable]
+    private bool importedLandingTick;
     private byte spawnCollisionUpdatesRemaining;
 
     /// <summary>Collision-free descent updates at the next spawn. ROM hosts supply
@@ -1226,7 +1228,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
         }
         else
         {
-            SetState(PlayerState.SPAWN_END, 0);
+            SetState(PlayerState.SPAWN_END, Engine.Demo.ImportingReady ? 1 : 0);
         }
     }
 
@@ -3063,7 +3065,9 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
         if (ContainsAnimation(PlayerState.SPAWN_END, animation))
         {
             spawning = false;
-            SetStandState();
+            importedLandingTick = Engine.Demo.ImportingReady;
+            Engine.Demo.EndReady();
+            SetStandState(0, !importedLandingTick);
         }
         else if (ContainsAnimation(PlayerState.PRE_WALK, animation, true))
         {
@@ -3662,6 +3666,12 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
 
     protected override Vector IntegratePhysicsVelocity(bool landed, bool blockedUp)
     {
+        // X1 keeps the beam's downward speed until the first idle dispatch.
+        if (importedLandingTick || spawning && state == PlayerState.SPAWN_END && Engine.Demo.ImportingReady)
+        {
+            importedLandingTick = false;
+            return Vector.NULL_VECTOR;
+        }
         if (!landed || State != PlayerState.STAND || Origin != capsuleFloorPosition)
             capsuleFloorPosition = null;
         if (pendingFrozenRecoil is Vector impulse)

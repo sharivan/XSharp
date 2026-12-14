@@ -19,6 +19,29 @@ public sealed class BizHawkStart
     public int CameraY { get; }
     internal int PlayerSlot => Game == OriginalGame.X1 ? 0xBA8 : 0x9D8;
     public bool PlayerInitialized => LowRam.Span[PlayerSlot + 1] == 2;
+    public int ReadyFrames => Game == OriginalGame.X1 && !PlayerInitialized ? RemainingReadyFrames(LowRam.Span) : 0;
+
+    // X1 USA Rev 1. The READY script cursor points at a duration/flags/image
+    // triple. The final marker takes one extra tick to release stage dispatch.
+    internal static int RemainingReadyFrames(ReadOnlySpan<byte> ram)
+    {
+        if (ram[0xD3] != 2 || ram[0x1CFE] != 0x19)
+            return 0;
+        int cursor = BinaryPrimitives.ReadUInt16LittleEndian(ram[0x1CFC..]) - 0xAF79;
+        if (cursor == 24 * 3 && ram[0x1CFB] == 8)
+            return 1; // Terminal marker before stage dispatch.
+        if (cursor < 0 || cursor > 23 * 3 || cursor % 3 != 0)
+            return 0;
+        int index = cursor / 3;
+        int ticks = ram[0x1CFB];
+        static int Duration(int frame) => frame < 11 ? 2 : frame == 11 ? 10 : 8;
+        if (ticks == 0 || ticks > Duration(index))
+            return 0;
+        for (int i = index + 1; i <= 23; i++)
+            ticks += Duration(i);
+        return ticks + 1;
+    }
+
     public int PlayerState { get; }
     public int HP { get; }
 

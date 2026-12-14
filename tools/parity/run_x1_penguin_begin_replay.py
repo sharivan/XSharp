@@ -196,6 +196,9 @@ def main():
                                   startupinfo=startup, stdout=log, stderr=subprocess.STDOUT, timeout=240)
     require(rejected.returncode == 1 and 'not initialized' in (output/'startup-rejection.log').read_text(),
             'The gameplay adapter must explicitly reject this unsupported pre-spawn state.')
+    with (output/'ready.log').open('w', encoding='utf-8') as log:
+        subprocess.run(command+[str(output/'ready'), '--verify-ready'], cwd=ROOT, startupinfo=startup,
+                       stdout=log, stderr=subprocess.STDOUT, check=True, timeout=240)
     with (output/'host.log').open('w', encoding='utf-8') as log:
         subprocess.run(command+[str(comparison), '--start-frame=158', '--trace-actors'], cwd=ROOT, startupinfo=startup,
                        stdout=log, stderr=subprocess.STDOUT, check=True, timeout=240)
@@ -212,7 +215,7 @@ def main():
     verify_first_encounters((reference/'scene.bin').read_bytes(), comparison/'actors')
     (output/'motion-audit.json').write_text(json.dumps(result, indent=2)+'\n', encoding='utf-8')
     print('Validated Penguin begin motion, velocity, camera, RNG and HP on all 833 inputs after frame 158. '
-          'Checked 81 allocations, 81 activations and 79 retirements. Startup excluded.')
+          'Checked 81 allocations, 81 activations and 79 retirements. Separate READY replay matched all 991 inputs from frame zero.')
 
 
 if __name__ == '__main__':

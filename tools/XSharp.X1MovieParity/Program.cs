@@ -56,7 +56,8 @@ internal static class Program
             var rows=lines.Skip(1).Select(line=>line.Split(',')).Select(values=>columns.Select((key,index)=>(key,values[index])).ToDictionary(p=>p.key,p=>int.Parse(p.Item2,CultureInfo.InvariantCulture))).ToArray();
             byte[] scene=File.ReadAllBytes(scenePath);
             Require(rows.Length==movie.FrameCount+1&&rows.Select((r,i)=>r["frame"]==i).All(v=>v)&&scene.Length==rows.Length*8192,"Expected consecutive complete frame-zero reference");
-            Require(scene[initialOffset+0xBA9]!=0,"The reference player is not initialized; startup needs its own adapter. Use an explicit supported --start-frame=N for a bounded gameplay comparison.");
+            bool verifyReady=args.Contains("--verify-ready");
+            Require(verifyReady || scene[initialOffset+0xBA9]!=0,"The reference player is not initialized; startup needs its own adapter. Use an explicit supported --start-frame=N for a bounded gameplay comparison.");
             Require(rows[startFrame]["state"] is 0 or 42,"Only idle/paused-ladder initial states have an explicit adapter");
             using var package=ZipFile.OpenRead(levelPath);
             using var levelHeader=JsonDocument.Parse(package.GetEntry("level.json")!.Open());
@@ -83,6 +84,36 @@ internal static class Program
             for(int i=0;i<420;i++)BaseEngine.RunSingleFrame();
             Require(engine.CurrentGame==OriginalGame.X1&&engine.CurrentLevel==rows[startFrame]["stage"]&&engine.Player.Alive&&!engine.Player.NoClip&&!engine.Player.GodMode,"Wrong initial host/player configuration");
             var initial=rows[startFrame];var player=engine.Player;
+            if (verifyReady)
+            {
+                Require(startFrame == 0 && movie.BizHawk != null && scene[0xBA9] == 0, "Expected a READY snapshot");
+                engine.Console.Enqueue($"playdemo \"{moviePath}\" partial");
+                engine.Console.AdvanceFrame();
+                Require(engine.Demo.Mode == DemoMode.Playback, "READY import was rejected");
+                for(int i = 0; i <= movie.FrameCount; i++)
+                {
+                    if (i > 0) BaseEngine.RunSingleFrame();
+                    var r = rows[i];
+
+                    bool pose = i switch
+                    {
+                        <= 127 => true,
+                        <= 148 => player.State == PlayerState.SPAWN,
+                        <= 157 => player.State == PlayerState.SPAWN_END,
+                        158 => player.State == PlayerState.STAND,
+                        <= 163 => player.State == PlayerState.PRE_WALK,
+                        <= 270 => player.State == PlayerState.WALK,
+                        _ => true
+                    };
+                    Require(pose && engine.Demo.Position == i && player.Origin == Position(r["x"],r["y"]) &&
+                        player.Velocity == Position(r["vx"],-r["vy"]) && engine.RNG.Value == r["rng"] &&
+                        engine.Camera.Left.Floor() == r["camera_x"] && engine.Camera.Top.Floor() == r["camera_y"] &&
+                        player.Health == (r["health"] & 127),
+                        $"READY mismatch {i}: index={engine.Demo.Position} pos={player.Origin} vel={player.Velocity} state={player.State} rng={engine.RNG.Value} camera={engine.Camera.LeftTop}");
+                }
+                Console.WriteLine($"READY and {movie.FrameCount} controller rows matched.");
+                return 0;
+            }
             if (args.Contains("--verify-bizhawk-start"))
             {
                 Require(startFrame == 0 && movie.BizHawk != null, "Expected an initial BSNES state");

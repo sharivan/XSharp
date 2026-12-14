@@ -2195,6 +2195,25 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
         recording = Demo.Mode == DemoMode.Recording;
         playbacking = Demo.Mode is DemoMode.Playback or DemoMode.Completed;
 
+        // READY runs on the video/input clock. The gameplay clock, entity
+        // controllers and world RNG remain held until the teleport dispatch.
+        if (Demo.ReadyRemaining >= 0)
+            return false;
+        if (Demo.ReadyRemaining == -1 && Demo.ImportingReady)
+        {
+            RNG.NextValue();
+            RNG.NextValue();
+            Player.BeginImportedTeleport();
+            Player.Velocity = Vector.NULL_VECTOR;
+            return false;
+        }
+        if (Demo.ReadyRemaining == -2 && Demo.ImportingReady)
+        {
+            RNG.NextValue();
+            Player.Velocity = Player.Physics.TeleportSpeed * Vector.DOWN_VECTOR;
+            return false;
+        }
+
         if (AdvancePausedLayouts(keys))
             return false;
 
@@ -3246,7 +3265,7 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
 
                         if (sprite == Player)
                         {
-                            if (drawX)
+                            if (drawX && Demo.ReadyRemaining < 0)
                                 sprite.Render(this);
                         }
                         else
@@ -3269,7 +3288,7 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
 
                         if (sprite == Player)
                         {
-                            if (drawX)
+                            if (drawX && Demo.ReadyRemaining < 0)
                                 sprite.Render(this);
                         }
                         else
@@ -3297,6 +3316,12 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
             }
         }
 
+        if (Demo.ReadyRemaining > 0)
+        {
+            var ready = GetSpriteSheetByName("Ready").GetFrameSequence("Ready");
+            var frame = ready[System.Math.Clamp(ready.Count - Demo.ReadyRemaining, 0, ready.Count - 1)];
+            RenderSprite(frame.Texture, null, Camera.LeftTop + READY_OFFSET, Matrix.Scaling(AnimationDrawScale));
+        }
         Stage.RenderAdditionalGameplayLayers(this);
         SetRenderTarget(0, backBuffer);
         int brightness = NativePauseStageBrightness ?? SceneBrightness;

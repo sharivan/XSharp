@@ -21,7 +21,7 @@ namespace XSharp.Engine
                 throw new InvalidDataException($"Load {start.Game} stage {start.Stage} before importing this movie.");
             if (Player is not { Alive: true, Dying: false } player || player.State != PlayerState.STAND)
                 throw new InvalidDataException("Wait until the player is standing before importing a movie.");
-            if (!start.PlayerInitialized || start.PlayerState is not (0 or 4 or 42) || start.HP == 0)
+            if ((!start.PlayerInitialized && start.ReadyFrames == 0) || start.PlayerState is not (0 or 4 or 42) || start.HP == 0)
                 throw new InvalidDataException("This starting pose requires a separate import adapter.");
             var position = new Vector(FixedSingle.FromSubpixels(start.PlayerX256), FixedSingle.FromSubpixels(start.PlayerY256));
             var bounds = World.ForegroundLayout.BoundingBox;
@@ -58,6 +58,17 @@ namespace XSharp.Engine.Entities
 {
     public partial class Player
     {
+        internal void BeginImportedTeleport()
+        {
+            Direction = Direction.RIGHT;
+            spawning = true;
+            spawnSoundPlayed = false;
+            CheckCollisionWithWorld = CheckCollisionWithSolidSprites = false;
+            spawnCollisionUpdatesRemaining = SpawnCollisionDelay;
+            Velocity = Physics.TeleportSpeed * Vector.DOWN_VECTOR;
+            SetState(PlayerState.SPAWN, 0);
+        }
+
         internal void ApplyBizHawkPlayer(BizHawkStart start, Vector position)
         {
             var ram = start.LowRam.Span;
