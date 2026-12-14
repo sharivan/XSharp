@@ -1,0 +1,93 @@
+"""Reduce consecutive read-only X1 Intro captures to testable actor observations."""
+import argparse
+import csv
+import hashlib
+import json
+from pathlib import Path
+
+from audit_x1_lifetimes import Lifetimes, native_actors
+
+CLIPS = ('ultil first Bee Blade', 'ultil second Bee Blade', 'falling floor area',
+         'Jamminger area', 'TAScar', 'cars before Vile', 'Vile')
+SIZE = 8192
+
+
+def extract(directory, label):
+    meta = json.loads((directory / 'metadata.json').read_text())
+    if (meta['movie'] != f'X1 Intro Stage ({label}).bk2' or meta['core'] != 'BSNESv115+'
+            or meta['rom_sha1'] != 'C65216760BA99178100A10D98457CF11496C2097'
+            or meta['scene_bytes_per_frame'] != SIZE):
+        raise ValueError(f'Wrong reference for {label}')
+    scene = (directory / 'scene.bin').read_bytes()
+    trace = (directory / 'frames.csv').read_bytes()
+    rows = list(csv.DictReader(trace.decode('utf-8-sig').splitlines()))
+    if (len(rows) != meta['frames'] + 1 or len(scene) != SIZE * len(rows)
+            or hashlib.sha256(scene).hexdigest().upper() != meta['scene_sha256']
+            or hashlib.sha256(trace).hexdigest().upper() != meta['trace_sha256']):
+        raise ValueError(f'Incomplete or altered trace for {label}')
+    lives = Lifetimes()
+    phases = []
+    previous = {}
+    for i, row in enumerate(rows):
+        if int(row['frame']) != i or int(row['stage']) != 0:
+            raise ValueError(f'Unexpected stage or frame at {label}/{i}')
+        data = scene[i*SIZE:(i+1)*SIZE]
+        actors = [a for a in native_actors(data) if 0xE68 <= int(a[0], 16) < 0x1228]
+        lives.update(i, actors, (int(row['camera_x']), int(row['camera_y'])), i == 0)
+        current = {}
+        for slot, kind, active, _, _ in actors:
+            start = int(slot, 16)
+            body = data[start:start+64]
+            state = (kind, body[1], body[2])
+            current[slot] = state
+            if previous.get(slot) != state:
+                phases.append([i, slot, *state, int.from_bytes(body[4:7], 'little'),
+                               int.from_bytes(body[7:10], 'little'),
+                               int.from_bytes(body[26:28], 'little', signed=True),
+                               int.from_bytes(body[28:30], 'little', signed=True)])
+        previous = current
+    return dict(source=meta, actors=lives.records, transitions=phases)
+
+
+def jamminger_rows(directory, offset=0):
+    scene = (directory / 'scene.bin').read_bytes()
+    rows = list(csv.DictReader((directory / 'frames.csv').read_text().splitlines()))
+    for frame in range(1, len(scene) // SIZE):
+        camera = rows[frame-1]
+        data = scene[frame*SIZE:(frame+1)*SIZE]
+        for slot in range(0xE68, 0x1228, 64):
+            b = data[slot:slot+64]
+            if b[0] and b[10] == 0x36:
+                yield (frame + offset, slot, int.from_bytes(data[0xBAC:0xBAF], 'little'),
+                       int.from_bytes(data[0xBAF:0xBB2], 'little'),
+                       b[1], b[2], int.from_bytes(b[4:7], 'little'), int.from_bytes(b[7:10], 'little'),
+                       int.from_bytes(b[26:28], 'little', signed=True),
+                       int.from_bytes(b[28:30], 'little', signed=True), b[23] & 127, b[53],
+                       camera['camera_x'], camera['camera_y'])
+
+
+def main():
+    cli = argparse.ArgumentParser(description=__doc__)
+    cli.add_argument('captures', type=Path)
+    cli.add_argument('output', type=Path)
+    args = cli.parse_args()
+    results = [extract(args.captures / str(i), name) for i, name in enumerate(CLIPS)]
+    last = None
+    for i in range(len(CLIPS)):
+        scene = (args.captures / str(i) / 'scene.bin').read_bytes()
+        if last is not None and scene[:SIZE] != last:
+            raise ValueError(f'Non-contiguous low WRAM at clip {i}')
+        last = scene[-SIZE:]
+    args.output.mkdir(parents=True, exist_ok=True)
+    with (args.output / 'jamminger.csv').open('w', newline='') as stream:
+        writer = csv.writer(stream, lineterminator='\n')
+        writer.writerow(('frame', 'slot', 'playerX', 'playerY', 'phase', 'subphase', 'x', 'y',
+                         'horizontal', 'upward', 'image', 'contact', 'cameraX', 'cameraY'))
+        writer.writerows(jamminger_rows(args.captures / '3'))
+        writer.writerows(jamminger_rows(args.captures / '4', results[3]['source']['frames']))
+    for i, result in enumerate(results):
+        (args.output / f'{i}.json').write_text(json.dumps(result, separators=(',', ':')) + '\n', encoding='utf8')
+
+
+if __name__ == '__main__':
+    main()

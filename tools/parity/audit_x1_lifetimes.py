@@ -7,7 +7,9 @@ from collections import Counter
 import json
 from pathlib import Path
 
-PLACEMENTS = {0x36: 'Jamminger', 0x04: 'Flammingle',
+PLACEMENTS = {0x0F: 'Crusher', 0x11: 'RoadAttacker', 0x22: 'BeeBlader',
+              0x27: 'BallDeVoux', 0x29: 'GunVolt',
+              0x36: 'Jamminger', 0x04: 'Flammingle',
               0x53: 'SnowShooter', 0x54: 'Snowball', 0x57: 'Igloo',
               0x51: 'RayBit', 0x0B: 'AxeMax', 0x19: 'BombBeen',
               0x15: 'Spiky', 0x2D: 'BattonBone', 0x4D: 'ArmorCapsule'}
