@@ -2,7 +2,7 @@
 
 LevelSandbox mounts all three packages. Pause and press R, then choose Weapons.
 The list includes work in progress. Select Buster to switch back. To start
-with all eleven special weapons and Boomerang Cutter selected, set these variables
+with all twelve special weapons and Boomerang Cutter selected, set these variables
 in the launch profile.
 
 ```ini
@@ -12,11 +12,17 @@ XSHARP_WEAPON=boomerang_cutter
 
 | Game | Registered weapon IDs |
 | --- | --- |
-| X1 | `shotgun_ice`, `boomerang_cutter`, `rolling_shield` |
+| X1 | `shotgun_ice`, `boomerang_cutter`, `rolling_shield`, `chameleon_sting` |
 | X2 | `spin_wheel`, `strike_chain`, `speed_burner`, `crystal_hunter` |
 | X3 | `tornado_fang`, `frost_shield`, `gravity_well`, `triad_thunder` |
 
 Set `XSHARP_ARMOR_ARMS=x1` to test the charged Cutter.
+For Chameleon Sting, equip the arm upgrade and select `chameleon_sting`.
+Turn off God Mode and NoClip to test the protection. A normal shot splits
+into three rays. Hold Shot until fully charged, release and watch the cloak
+change blink cadence twice before it expires.
+See [Chameleon Sting mechanics](development/player-weapons.md#chameleon-sting).
+
 For Rolling Shield, select `rolling_shield` with the same arm upgrade.
 See [shield behavior and limitations](development/player-weapons.md#rolling-shield).
 See [Cutter timing and validation](parity/x1-boomerang-cutter/README.md).

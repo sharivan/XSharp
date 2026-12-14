@@ -106,6 +106,11 @@ public static partial class PlayerWeaponExtractor
     /// audio device, original level or XSharp host is needed.</summary>
     public static void Export(RomImage rom, string weapon, string output)
     {
+        if (weapon == ChameleonStingId)
+        {
+            ExportChameleonStingSource(rom, output);
+            return;
+        }
         if (weapon == RollingShieldId)
         {
             ExportRollingShieldSource(rom, output);

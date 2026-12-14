@@ -7,7 +7,7 @@ public partial class Player
     /// <summary>Whether this live owner may begin capture. Queries have no side effects.</summary>
     public bool CanBeCapturedBy(Entity owner) => owner != null && owner != this && owner.Alive &&
         !owner.MarkedToRemove && !IsCaptured && Alive && Health > 0 && !Dying && !spawning &&
-        !teleporting && !CrossingBossDoor && !VictoryPosing && !InputLocked && !NoClip && !GodMode && MountedVehicle == null;
+        !teleporting && !CrossingBossDoor && !VictoryPosing && !InputLocked && !NoClip && !GodMode && !Camouflaged && MountedVehicle == null;
 
     /// <summary>Owner-authorized HP damage for hazards inside a capture. Armor applies,
     /// but ordinary invincibility, hurt pose, knockback, barrier and hurt audio do not.</summary>

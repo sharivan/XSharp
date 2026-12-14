@@ -4060,6 +4060,9 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
             nativePauseMusic.Reset();
             ApplyNativePauseMusicGain();
         }
+        if (Player != null)
+            Player.StingCloak = Entities.OfType<X1ChameleonStingWeapon>().FirstOrDefault(w =>
+                w.Charged && w.Alive && !w.MarkedToRemove && w.PlayerOwner == Player);
         if (stageLayoutsState != null)
             RestoreStageLayouts(stageLayoutsState);
         if (consoleState != null)

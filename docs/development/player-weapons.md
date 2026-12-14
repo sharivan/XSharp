@@ -85,6 +85,40 @@ weapon. With cheats enabled, a plus marks a weapon granted on selection.
 Equipment actions still require their armor parts. Only registered content
 from mounted packages can appear.
 
+## Chameleon Sting
+
+Use `XSHARP_WEAPONS=chameleon_sting`, `XSHARP_WEAPON=chameleon_sting` and
+`XSHARP_ARMOR_ARMS=x1`. Regenerate the X1 US 1.0 data in an empty directory.
+
+```powershell
+dotnet run --project EnemyExtractor -- --rom "$env:XSHARP_TEST_ROM_X1" --player-weapon x1-chameleon-sting --output sting-export
+```
+
+The profile belongs in XSharp.Assets.X1/Profiles. Place both atlas files in
+XSharp.Assets.X1/Weapons and the generated table under XSharp/Engine/Players.
+The extractor regression checks all four files.
+
+* Selection $04 dispatches actors $08 and $11. $86:BA96 and $86:BAA8
+  specify half a unit for an ordinary shot and four total for charged
+  release. The press that begins charging can also launch an ordinary shot.
+* $83:91D2 uses sheet $0F and animation table $AF:ABB2. The initial
+  emitter stays at the firing origin. Flag $40 ends damaging contact.
+  Flag $20 at tick 20 requests sound $67 and spawns rays 3, 2, 1.
+  $86:BEDC supplies contact extents. $86:BEF0 and $86:BEF6 supply
+  vertical speeds and launch offsets. $82:820A subtracts Y velocity.
+  XSharp uses positive-down velocities 0, -3, +3 and horizontal speed 6.
+* $83:9B7D initializes a 480-update countdown. $83:9BDE changes the
+  blink pair at 360 and 120 remaining. $83:9C02 uses $86:BFA8 for the
+  intervals. $83:9C22 advances the palette every six updates. The engine
+  stores the timer on the weapon and reconnects the player after loading
+  the entity pool. Removing the effect leaves independent immunity intact.
+
+The cross-game regression runs with God Mode off during the cloak test.
+It checks costs, three ray velocities, damage immunity, cancellation on
+weapon change, restoration with 347 updates left and expiration. The
+projectile artwork is procedural. Visual parity, exact frame alignment,
+scripted interruptions and enemy-specific reactions remain unverified.
+
 ## Rolling Shield
 
 The X1 package registers `rolling_shield` during level precache. Set

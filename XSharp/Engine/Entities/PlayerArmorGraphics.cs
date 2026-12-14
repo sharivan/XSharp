@@ -8,7 +8,8 @@ public partial class Player
 {
     public override Palette Palette
     {
-        get => Engine?.GetPlayerPaletteEffect(this) is { } name ? Engine.GetPaletteByName(name) : base.Palette;
+        get => Camouflaged ? Engine.GetPaletteByName(StingCloak.CloakPalette) :
+            Engine?.GetPlayerPaletteEffect(this) is { } name ? Engine.GetPaletteByName(name) : base.Palette;
         set => base.Palette = value;
     }
 
@@ -30,6 +31,7 @@ public partial class Player
 
     protected override void RenderAnimation(IRenderTarget target, Animation animation)
     {
+        if (Camouflaged && StingCloak.Hidden) return;
         if (Engine.RenderPlayerPoseEffect(this, animation, target)) return;
         if(saberMotionPrepared && Engine.RenderSaberPlayer(animation,target,saberImage))return;
         if (hadoukenMotionPrepared && Engine.RenderHadouken(this, animation, target, hadoukenImage))

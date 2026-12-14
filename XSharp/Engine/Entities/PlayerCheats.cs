@@ -20,11 +20,15 @@ public partial class Player
         godRecoveryCameraOrigin = new(FixedSingle.FromRawValue(state.CameraX), FixedSingle.FromRawValue(state.CameraY));
     }
 
+    // The weapon owns the serialized timers. Reconnect this cache when restoring the entity pool.
+    [XSharp.Serialization.NotSerializable] internal Weapons.X1ChameleonStingWeapon StingCloak;
+    public bool Camouflaged => StingCloak is { Alive: true, MarkedToRemove: false, ProtectionRemaining: > 0 };
+
     public bool GodMode { get => Engine.PlayerGodMode; set => Engine.PlayerGodMode = value; }
     /// <summary>Effective damage immunity. Invincible alone is the temporary
     /// gameplay state and must remain safe for scene controllers to save/restore.</summary>
-    public bool IsDamageImmune => GodMode || Invincible || NoClip;
-    protected override bool IgnoreDamage => GodMode || NoClip;
+    public bool IsDamageImmune => GodMode || Invincible || NoClip || Camouflaged;
+    protected override bool IgnoreDamage => GodMode || NoClip || Camouflaged;
 
     internal void ReleaseCaptureForCheat()
     {

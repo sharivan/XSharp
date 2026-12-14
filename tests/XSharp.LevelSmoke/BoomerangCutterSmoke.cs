@@ -23,7 +23,7 @@ internal static class BoomerangCutterSmoke
 
         engine.PlayerGodMode = true;
         Require(engine.LevelAssetsPrecached && engine.Player.Landed, "Expected grounded startup.");
-        string[] expected = ["shotgun_ice", "boomerang_cutter", "rolling_shield", "spin_wheel", "speed_burner", "strike_chain",
+        string[] expected = ["shotgun_ice", "chameleon_sting", "boomerang_cutter", "rolling_shield", "spin_wheel", "speed_burner", "strike_chain",
             "crystal_hunter", "tornado_fang", "gravity_well", "triad_thunder", "frost_shield"];
         foreach (string weapon in expected)
         {
@@ -113,13 +113,42 @@ internal static class BoomerangCutterSmoke
         shield.Reflect();
         for (int i = 0; i < 14; i++) Tick();
         Require(!shield.Alive, "Shield did not dissipate.");
+        engine.PlayerGodMode = false;
+        const string stingId = BaseEngine.ChameleonStingWeaponId;
+        Require(engine.TrySelectWeapon(stingId) && !engine.Player.IsDamageImmune, "Sting needs a vulnerable player.");
+        Tick(Keys.SHOT);
+        for (int i = 0; i < 21; i++) Tick();
+        var rays = engine.Entities.OfType<X1ChameleonStingWeapon>()
+            .Where(w => w.Alive && w.FragmentNumber != 0).OrderBy(w => w.FragmentNumber).ToArray();
+        Require(rays.Length == 3 && rays[0].Velocity.Y == 0 && rays[1].Velocity.Y == -3 &&
+            rays[2].Velocity.Y == 3 && rays.All(w => w.Velocity.X == 6), $"Sting split count {rays.Length}.");
+        for (int i = 0; i < 60; i++) Tick();
+        for (int i = 0; i < 190; i++) Tick(Keys.SHOT);
+        Tick();
+        X1ChameleonStingWeapon Cloak() => engine.Entities.OfType<X1ChameleonStingWeapon>().Single(w => w.Alive && w.Charged);
+        Require(engine.Player.Camouflaged && Cloak().ProtectionRemaining == 480 &&
+            engine.GetWeaponEnergy(stingId) == 5888, $"Sting protection={engine.Player.Camouflaged}, energy={engine.GetWeaponEnergy(stingId)}.");
+        var hp = engine.Player.Health;
+        Cloak().Hurt(engine.Player, 2);
+        Require(engine.Player.Health == hp && engine.Player.IsDamageImmune, "Cloaked player took damage.");
+        for (int i = 0; i < 133; i++) Tick();
+        using var cloaked = new MemoryStream();
+        using (var writer = new BinaryWriter(cloaked, System.Text.Encoding.UTF8, true)) engine.Serialize(writer);
+        Require(engine.TrySelectWeapon(shieldId) && !engine.Player.IsDamageImmune, "Switch did not release protection.");
+        cloaked.Position = 0;
+        using (var reader = new BinaryReader(cloaked, System.Text.Encoding.UTF8, true)) engine.Deserialize(reader);
+        Require(engine.Player.Camouflaged && Cloak().ProtectionRemaining == 347, "Cloak timer lost after restore.");
+        for (int i = 0; i < 346; i++) Tick();
+        Require(engine.Player.Camouflaged && Cloak().ProtectionRemaining == 1, "Cloak expired early.");
+        Tick();
+        Require(!engine.Player.Camouflaged && !engine.Player.IsDamageImmune, "Cloak lasted too long.");
         inventory.Set("boomerang_cutter,frost_shield", force: true);
         Require(engine.TrySelectWeapon("frost_shield"), "Cross-game selection.");
         engine.LoadLevel(engine.CurrentLevelDefinition);
         for (int i = 0; i < 420; i++) Tick();
         Require(inventory.String == "boomerang_cutter,frost_shield" && engine.SelectedSpecialWeapon?.Id == "frost_shield" &&
             engine.GetWeaponEnergy(id) == 6656, "Level reload changed inventory, selection or ammunition.");
-        Console.WriteLine("PASS eleven weapons, Rolling Shield shots, Cutter return, cargo, charged blades, trail replay and inventory reload.");
+        Console.WriteLine("PASS twelve weapons, Sting split and cloak restore, Rolling Shield shots, Cutter return, cargo, charged blades, trail replay and inventory reload.");
         return 0;
     }
 }

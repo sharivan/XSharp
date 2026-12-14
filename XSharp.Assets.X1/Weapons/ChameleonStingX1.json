@@ -1,0 +1,303 @@
+{
+  "Schema": 1,
+  "Game": "X1",
+  "SpriteAssembly": 15,
+  "Palette": [
+    [
+      144,
+      120,
+      120,
+      0
+    ],
+    [
+      248,
+      248,
+      248,
+      255
+    ],
+    [
+      224,
+      248,
+      144,
+      255
+    ],
+    [
+      176,
+      240,
+      0,
+      255
+    ],
+    [
+      120,
+      192,
+      16,
+      255
+    ],
+    [
+      248,
+      176,
+      248,
+      255
+    ],
+    [
+      248,
+      120,
+      248,
+      255
+    ],
+    [
+      248,
+      16,
+      248,
+      255
+    ],
+    [
+      120,
+      216,
+      72,
+      255
+    ],
+    [
+      72,
+      192,
+      96,
+      255
+    ],
+    [
+      24,
+      136,
+      8,
+      255
+    ],
+    [
+      176,
+      240,
+      0,
+      255
+    ],
+    [
+      248,
+      80,
+      168,
+      255
+    ],
+    [
+      192,
+      192,
+      192,
+      255
+    ],
+    [
+      136,
+      136,
+      136,
+      255
+    ],
+    [
+      24,
+      24,
+      24,
+      255
+    ]
+  ],
+  "Frames": [
+    {
+      "Index": 0,
+      "Left": 0,
+      "Top": 0,
+      "Width": 64,
+      "Height": 48,
+      "Origin": [
+        32,
+        24
+      ],
+      "MissingTiles": []
+    },
+    {
+      "Index": 1,
+      "Left": 0,
+      "Top": 48,
+      "Width": 64,
+      "Height": 48,
+      "Origin": [
+        32,
+        24
+      ],
+      "MissingTiles": []
+    },
+    {
+      "Index": 2,
+      "Left": 0,
+      "Top": 96,
+      "Width": 64,
+      "Height": 48,
+      "Origin": [
+        32,
+        24
+      ],
+      "MissingTiles": []
+    },
+    {
+      "Index": 3,
+      "Left": 0,
+      "Top": 144,
+      "Width": 64,
+      "Height": 48,
+      "Origin": [
+        32,
+        24
+      ],
+      "MissingTiles": []
+    },
+    {
+      "Index": 4,
+      "Left": 0,
+      "Top": 192,
+      "Width": 64,
+      "Height": 48,
+      "Origin": [
+        32,
+        24
+      ],
+      "MissingTiles": []
+    },
+    {
+      "Index": 5,
+      "Left": 0,
+      "Top": 240,
+      "Width": 64,
+      "Height": 48,
+      "Origin": [
+        32,
+        24
+      ],
+      "MissingTiles": []
+    },
+    {
+      "Index": 6,
+      "Left": 0,
+      "Top": 288,
+      "Width": 64,
+      "Height": 48,
+      "Origin": [
+        32,
+        24
+      ],
+      "MissingTiles": []
+    },
+    {
+      "Index": 7,
+      "Left": 0,
+      "Top": 336,
+      "Width": 64,
+      "Height": 48,
+      "Origin": [
+        32,
+        24
+      ],
+      "MissingTiles": []
+    },
+    {
+      "Index": 8,
+      "Left": 0,
+      "Top": 384,
+      "Width": 64,
+      "Height": 48,
+      "Origin": [
+        32,
+        24
+      ],
+      "MissingTiles": []
+    },
+    {
+      "Index": 9,
+      "Left": 0,
+      "Top": 432,
+      "Width": 64,
+      "Height": 48,
+      "Origin": [
+        32,
+        24
+      ],
+      "MissingTiles": []
+    },
+    {
+      "Index": 10,
+      "Left": 0,
+      "Top": 480,
+      "Width": 64,
+      "Height": 48,
+      "Origin": [
+        32,
+        24
+      ],
+      "MissingTiles": []
+    },
+    {
+      "Index": 11,
+      "Left": 0,
+      "Top": 528,
+      "Width": 64,
+      "Height": 48,
+      "Origin": [
+        32,
+        24
+      ],
+      "MissingTiles": []
+    },
+    {
+      "Index": 12,
+      "Left": 0,
+      "Top": 576,
+      "Width": 64,
+      "Height": 48,
+      "Origin": [
+        32,
+        24
+      ],
+      "MissingTiles": []
+    }
+  ],
+  "Source": {
+    "Sha1": "449A00631208FBCC8D58209E66D0D488674B7FB1",
+    "Art": "Procedural",
+    "Palettes": [
+      {
+        "Role": "Player",
+        "Hex": "D035DE7BFF225900D8734C57E43EC32A442A4115DF4297251011DE7B734EA514"
+      },
+      {
+        "Role": "Cloak0",
+        "Hex": "AF359C739D231E095F4F9E3E3C16BF163C163C11DF42972510115F4F9E3E1100"
+      },
+      {
+        "Role": "Cloak1",
+        "Hex": "AF359C739D231E09DF573F2F3F0BBF2B3F0B1D12DF4297251011DF573F2FF600"
+      },
+      {
+        "Role": "Cloak2",
+        "Hex": "AF359C739D231E09FA7B89532443F1432443A422DF4297251011FA7B89538001"
+      },
+      {
+        "Role": "Cloak3",
+        "Hex": "AF359C739D231E09F86F243F442EC812442EA411DF4297251011F86F243F2001"
+      },
+      {
+        "Role": "Cloak4",
+        "Hex": "AF359C739D231E09B97F4077206EA06E206E606DDF4297251011B97F206E606D"
+      },
+      {
+        "Role": "Cloak5",
+        "Hex": "AF359C739D231E09347BC86E0079007E0079C440DF4297251011347BC86E630C"
+      },
+      {
+        "Role": "Cloak6",
+        "Hex": "AF359C739D231E095D7B597A76793A7A7679915CDF42972510115D7B597A2838"
+      },
+      {
+        "Role": "Cloak7",
+        "Hex": "AF359C739D231E099F7BDE451B353E561B35D334DF42972510119F7BDE450C14"
+      }
+    ]
+  }
+}
