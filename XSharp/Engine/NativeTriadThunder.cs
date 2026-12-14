@@ -2,6 +2,7 @@ using System.Linq;
 using XSharp.Engine.Content;
 using XSharp.Engine.Entities;
 using XSharp.Engine.Entities.Weapons;
+using XSharp.Engine.Entities.Effects;
 using XSharp.Engine.Players;
 using static System.Math;
 
@@ -25,6 +26,8 @@ public abstract partial class BaseEngine
     {
         if (player == null || player.Dying || player.NoClip || player.IsCaptured || player.MountedVehicle != null)
             return false;
+        // $04:A4F3 checks +3C for the charged selection only.
+        if (charged && player.InUpdraft) return false;
         foreach (var part in ActivePlayerWeapons(player).OfType<X3TriadThunderWeapon>())
             if (!charged || part.Charged) return false;
         var pool = X3WeaponPool();
@@ -33,7 +36,10 @@ public abstract partial class BaseEngine
         var leader = SpawnTriadPart(player, charged ? (byte)0x12 : (byte)9, 0, null);
         if (leader == null) return false;
         for (int i = 1; i <= 2; i++)
-            SpawnTriadPart(player, charged ? (byte)0x0F : (byte)9, i, leader);
+        {
+            var child = SpawnTriadPart(player, charged ? (byte)0x0F : (byte)9, i, leader);
+            if (!charged) leader.AttachSatellite(child);
+        }
         if (charged) player.BeginTriadCast(leader);
         return true;
     }
@@ -62,13 +68,37 @@ public abstract partial class BaseEngine
     internal bool DebitTriadRepeat()
     {
         int energy = GetWeaponEnergy(TriadThunderWeaponId);
-        if (energy < 256) return false;
+        if (energy <= 0) return false;
         GameManager.Context.WeaponEnergy[TriadThunderWeaponId] = Max(0, energy - GetNativeWeaponEnergyCost(OriginalGame.X3, 256));
         return true;
     }
 
+    internal void ScatterTriadArc(X3TriadArc arc, int layer)
+    {
+        var table = X3TriadThunderData.Scatter;
+        for (int i = X3TriadArc.ScatterStart(arc.Image); table[i] != 255; i += 3)
+        {
+            var pool = UseOriginalObjectSlots ? SnesObjectPoolController.GetOrCreate(this, 0x1818, 32, 40).Pool : null;
+            if (Entities.Count >= Consts.MAX_ENTITIES || pool is { HasFree: false }) break;
+            X3TriadParticle particle = Entities.Create<X3TriadParticle>();
+            if (pool != null)
+            {
+                if (!pool.TryAllocate(particle.Index, out var slot))
+                    throw new System.InvalidOperationException("Triad particle allocation changed.");
+                particle.NativeSlot = slot;
+            }
+            var fragment = X3TriadArc.Fragment(i, arc.Mirror, arc.Flip);
+            particle.Selector = 9;
+            particle.Origin = arc.Origin.RoundToFloor() + fragment.Offset;
+            particle.LaunchVelocity = fragment.Velocity;
+            particle.Layer = layer;
+            particle.Spawn();
+        }
+    }
+
     internal void PrecacheTriadThunderArt()
     {
+        PrecacheEntityAssets<X3TriadParticle>();
         if (GetSpriteSheetByName(TriadThunderSheet) != null) return;
         if (AssetExistsForPrecache("Weapons/X3/TriadThunderX3.json"))
             CapsuleAtlasPresentation.Precache(this, "TriadThunderX3", TriadThunderSheet, 11, 48, category: "Weapons");

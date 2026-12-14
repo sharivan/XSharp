@@ -9,6 +9,6 @@
   "shotCost": 256,
   "chargedShotCost": 768,
   "nativeEnergyCosts": true,
-  "minimumShotEnergy": 256,
+  "minimumShotEnergy": 1,
   "chargeGame": "X3"
 }

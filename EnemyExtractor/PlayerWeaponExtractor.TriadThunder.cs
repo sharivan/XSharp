@@ -42,7 +42,10 @@ public static partial class PlayerWeaponExtractor
             Span(0x06B352, 0x06B3A1, "Base and extra costs, admission and actor maps."),
             Span(0x06B93C, 0x06B998, "Node and arc contact records, arc orientation and placement."),
             Span(0x06E18E, 0x06E20E, "Arc flight and fragment direction table."),
-            Span(0x018CB3, 0x018CC2, "Vertical flip sign helper for repeated discharges."),
+            Span(0x018CA4, 0x018CC2, "Horizontal and vertical speed and offset sign helpers."),
+            Span(0x06D922, 0x06D926, "Effect 10 subtype 11 uses assembly 0B and animation 09."),
+            Span(0x02F263, 0x02F2CE, "Effect 10 startup and service dispatch."),
+            Span(0x02F414, 0x02F42A, "Service 1C checks bounds then animates and moves."),
             Span(0x02D6F8, 0x02D78E, "Spent node acceleration."),
             Span(0x06B998, 0x06B9E0, "Launch vectors, reverse vectors and arc data."),
             Span(0x06B9E0, 0x06BA1C, "Odd-clock diagonal contact lookup extends into adjacent data."),
@@ -58,6 +61,9 @@ public static partial class PlayerWeaponExtractor
             throw new InvalidDataException("Unreviewed Triad Thunder animation table.");
         if (frames.Count() != 48) throw new InvalidDataException("Unreviewed Triad Thunder frame count.");
         var data = WeaponScripts(rom, animations, TriadThunderId, "X3TriadThunderData", 48);
+        if (rom.Number(0x06D922, 2) != 0x0BFF || rom.Number(0x06D924, 2) != 9 || rom.Number(0x02F2C8, 2) != 0xF414)
+            throw new InvalidDataException("Unreviewed Triad Thunder scatter effect.");
+        data.Append("    internal static readonly byte[] Scatter = [" + string.Join(",", rom.Read(0x019FA0, 0x95)) + "];\n");
         data.Append("    internal static readonly byte[] ArcData = [" + string.Join(",", rom.Read(0x06B93C, 224)) + "];\n");
         data.Append("    internal static readonly short[] Speeds = [" +
             string.Join(",", Enumerable.Range(0, 64).Select(i => unchecked((short)rom.Number(0x06E18E + i * 2, 2)))) + "];\n");

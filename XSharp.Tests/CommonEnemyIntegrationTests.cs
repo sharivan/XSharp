@@ -1700,8 +1700,14 @@ public partial class CommonEnemyIntegrationTests : IDisposable
         turbine.PreThink();
         turbine.DoFrame();
         turbine.PostThink();
+        Assert.Equal(lifted, player.InUpdraft);
         Assert.Equal(before + (0, lifted ? -6 : 0), player.Origin);
         Assert.Equal(new Vector(2, -1), player.Velocity);
+        player.Origin = turbine.Origin + (32, 0);
+        turbine.PreThink();
+        turbine.DoFrame();
+        turbine.PostThink();
+        Assert.False(player.InUpdraft);
     }
     [Fact]
     public void X3SystemEvent10DoesNotSpawnTheMisidentifiedRayTrapperOrHotareecaCopy()

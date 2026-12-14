@@ -23,7 +23,13 @@ $06:B38B and $06:B396 tables. $80:F7A8 indexes the wrapper stubs.
 The base cost is $0100 at $06:B358 with $0200 extra at $06:B36E before
 equipment adjustments. $04:A4CA branches to $04:A4F3 for
 selection $06 on charged input and rejects nonzero player byte +3C.
-The inventory adapter still has to implement that check.
+The X3 Wind Turbine sets bit 0 of $0A14 (player +3C) at $07:E305
+and clears it at $07:E2F3 and $07:E276. A charged release in the
+updraft is rejected before spending energy. $04:A2DA checks it again
+while waiting for the floor and exits through $04:A75B. The XSharp
+adapter uses a source reference so removal also ends the updraft.
+The basic debit at $04:A55A accepts a positive partial balance and
+clamps to zero if the remainder would be negative.
 
 | Actor | Entry | Role |
 | --- | --- | --- |
@@ -64,6 +70,18 @@ its damage box is 26 by 30. Horizontal movement calls $02:D7F3,
 vertical movement $02:D812. At a vertical edge, samples at Y+2 and
 Y-2 test the $33 material threshold before reacquiring a horizontal edge.
 
+## Interrupted triangles
+
+$01:9C8B tests bit 7 of $1112, $1152 and $1192, the three +3A bytes.
+The host tests the three linked entities together so the same rule works
+without fixed slot limits. $01:9ED1 selects a list at $01:9FA0 using
+the current image minus ten. Each triple gives a direction and signed
+offsets. $01:9F08 multiplies the velocity table components by four,
+mirrors X using $01:8CA4 and flips Y using $01:8CB3. Effect 10 subtype
+$11 maps to assembly $0B selector 9 at $06:D922. These particles share
+movement service $1C, the effect pool and retirement checks with Gravity
+Well. The scatter test covers images 10 through 39, including empty runs.
+
 ## Runtime and regression checks
 
 The optional X3 profile registers `triad_thunder`. The player waits for
@@ -85,8 +103,10 @@ charged shots through input, and restores a snapshot before ground release.
 The second checks the X1 demo without the X3 package. TriadThunderTests,
 TriadThunderArcTests and TriadThunderChargedTests cover the controllers.
 
-Remaining work includes the player slam animation, scatter particles,
-composed projectile graphics (the fallback is procedural), interrupted
-links, detailed contact reactions, terrain edge cases and movie comparison.
+The smoke also removes one satellite while three arcs are connected,
+checks the nine resulting particles and tests air release, landing and
+interruption. Remaining work includes the player slam animation,
+composed projectile graphics (the fallback is procedural), detailed
+contact reactions, terrain edge cases and movie comparison.
 The clock and shake checks describe the current integration. They do not
 establish frame parity with the original.

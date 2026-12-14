@@ -63,10 +63,28 @@
       "Meaning": "Arc flight and fragment direction table."
     },
     {
-      "Address": 101555,
-      "Length": 15,
-      "Hex": "08C2202410100649FFFF1A286B286B",
-      "Meaning": "Vertical flip sign helper for repeated discharges."
+      "Address": 101540,
+      "Length": 30,
+      "Hex": "08C2202410500649FFFF1A286B286B08C2202410100649FFFF1A286B286B",
+      "Meaning": "Horizontal and vertical speed and offset sign helpers."
+    },
+    {
+      "Address": 448802,
+      "Length": 4,
+      "Hex": "FF0B0900",
+      "Meaning": "Effect 10 subtype 11 uses assembly 0B and animation 09."
+    },
+    {
+      "Address": 193123,
+      "Length": 107,
+      "Hex": "A501D040E601A50B640B0A0AA8B9DED8C9FFF01FAAA9028FFE827FBF00827F8518A511890ED00C29708511BF00837F290F0411B9E1D88512B9DFD88516B9E0D85C67B904A6027CACF2CEF2DEF2EAF2F2F2FEF21AF330F34BF35BF36FF38FF3BDF3DDF3F6F314F42AF456F4",
+      "Meaning": "Effect 10 startup and service dispatch."
+    },
+    {
+      "Address": 193556,
+      "Length": 22,
+      "Hex": "228AD50290045C28D902224AB904228ED7025C36D602",
+      "Meaning": "Service 1C checks bounds then animates and moves."
     },
     {
       "Address": 186104,

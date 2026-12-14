@@ -69,6 +69,31 @@ public class TriadThunderArcTests
     }
 
     [Fact]
+    public void ScatterRunsCoverEveryArcFrameAndMirrorBothCoordinatesAndSpeed()
+    {
+        int[] counts = [0,0,3,3,3,3,0,0,3,3,3,3,1,1,2,3,4,4,4,4,4,1,2,2,3,3,4,4,4,4];
+        for (int image = 10; image < 40; image++)
+        {
+            int count = 0;
+            for (int i = X3TriadArc.ScatterStart(image); X3TriadThunderData.Scatter[i] != 255; i += 3)
+            {
+                var a = X3TriadArc.Fragment(i, false, false);
+                var b = X3TriadArc.Fragment(i, true, true);
+                Assert.Equal(-a.Offset, b.Offset);
+                Assert.Equal(-a.Velocity, b.Velocity);
+                count++;
+            }
+            Assert.Equal(counts[image - 10], count);
+        }
+        var first = X3TriadArc.Fragment(X3TriadArc.ScatterStart(12), false, false);
+        Assert.Equal(new Vector(-8, -16), first.Offset);
+        Assert.Equal(new Vector(-8, 0), first.Velocity);
+        var diagonal = X3TriadArc.Fragment(X3TriadArc.ScatterStart(39), true, false);
+        Assert.Equal(new Vector(-24, 24), diagonal.Offset);
+        Assert.Equal(new Vector(-1444 / 256.0, -1444 / 256.0), diagonal.Velocity);
+    }
+
+    [Fact]
     public void InterruptedConnectionRequestsScatterOnlyOnce()
     {
         var arc = new X3TriadArc();

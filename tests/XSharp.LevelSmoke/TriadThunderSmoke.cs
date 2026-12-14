@@ -1,5 +1,6 @@
 using XSharp.Engine;
 using XSharp.Engine.Entities.Enemies;
+using XSharp.Engine.Entities.Effects;
 using XSharp.Engine.Entities.Weapons;
 using Keys = XSharp.Engine.Keys;
 
@@ -68,7 +69,63 @@ internal static class TriadThunderSmoke
             engine.Deserialize(reader);
         for (int i = 71; i <= 84; i++) Tick(Keys.RIGHT);
         Require(Shots(15).Count(w => w.Visible && w.Damage > 0) == 2 && Shots(18).Single().Casting, "Cast lost across restore.");
-        Console.WriteLine("PASS Triad Thunder ordinary, repeats, charged markers, shake and restore.");
+        for (int i = 0; i < 280; i++) Tick();
+
+        // Break a satellite rather than the leader. All three connected
+        // arcs at images 13/19/13 have three fragments each.
+        Tick(Keys.SHOT);
+        for (int i = 0; i < 44; i++) Tick();
+        Require(Shots(27).Length == 3, "No live triangle.");
+        Shots(9)[1].Kill();
+        Tick();
+        var fragments = engine.Entities.OfType<X3TriadParticle>().Where(p => p.Alive || p.Spawning).ToArray();
+        Require(fragments.Length == 9, $"Expected nine scatter particles, got {fragments.Length}.");
+        Require(Shots(9).All(n => n.Damage == 0), "Remaining nodes kept damage after link loss.");
+        Tick();
+        Require(fragments.All(p => p.Velocity == p.LaunchVelocity && p.CurrentAnimation.CurrentFrame is 40 or 41),
+            "Fragment service lost motion or selector.");
+        for (int i = 0; i < 150; i++) Tick();
+        Require(!engine.Entities.OfType<X3TriadParticle>().Any(p => p.Alive), "Scatter cleanup.");
+
+        for (int i = 0; i < 190; i++) Tick(Keys.SHOT);
+        for (int i = 0; i < 6; i++) Tick(Keys.JUMP | Keys.SHOT);
+        Require(!engine.Player.Landed, "Air cast needs an airborne player.");
+        using var air = new MemoryStream();
+        using (var writer = new BinaryWriter(air, System.Text.Encoding.UTF8, true))
+            engine.Serialize(writer);
+        void RestoreAir()
+        {
+            air.Position = 0;
+            using var reader = new BinaryReader(air, System.Text.Encoding.UTF8, true);
+            engine.Deserialize(reader);
+        }
+        // Isolate the updraft flag from actual displacement. The turbine's
+        // position and velocity behavior is tested in CommonEnemyIntegrationTests.
+        int balance = engine.GetWeaponEnergy(id);
+        engine.Player.SetUpdraft(engine.Player, true);
+        Tick(Keys.JUMP);
+        Require(Shots(18).Length == 0 && engine.GetWeaponEnergy(id) == balance, "Wind admitted charged attack.");
+        RestoreAir();
+        Tick(Keys.JUMP);
+        Require(Shots(18).Length == 1 && engine.GetWeaponEnergy(id) < balance, "Air admission.");
+        engine.Player.SetUpdraft(engine.Player, true);
+        for (int i = 0; i < 4; i++) Tick();
+        Require(Shots(18).Length == 0 && Shots(15).Length == 0, "Updraft failed to cancel the waiting field.");
+        RestoreAir();
+        Tick(Keys.JUMP);
+        int airborne = 0;
+        while (!engine.Player.Landed && airborne++ < 120)
+        {
+            Require(Shots(18).Single().Damage == 0, "Air cast released before landing.");
+            Tick();
+        }
+        Require(engine.Player.Landed && airborne > 0, "Air cast failed to land.");
+        for (int i = 0; i < 20; i++) Tick();
+        Require(Shots(18).Single().Damage == 0, "Air time advanced the ground timer.");
+        engine.Player.NoClip = true;
+        for (int i = 0; i < 4; i++) Tick();
+        Require(Shots(18).Length == 0 && Shots(15).Length == 0, "Interrupted cast retained field or ground arcs.");
+        Console.WriteLine("PASS Triad Thunder ordinary, repeats, charged markers, shake, restore, link loss, air cast, wind and interruption.");
         return 0;
     }
 }

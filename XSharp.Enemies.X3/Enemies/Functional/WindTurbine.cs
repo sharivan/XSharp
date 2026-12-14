@@ -52,7 +52,9 @@ public sealed class WindTurbine : OriginalAnimatedEnemy
         }
         // $07:E2D4..E308 directly subtracts six integer Y pixels. It leaves
         // native vertical speed unchanged; replacing this with a jump is incorrect.
-        if (player.Origin.Y <= Origin.Y && (player.Origin.X - Origin.X).Abs < 32)
+        bool lifting = player.Origin.Y <= Origin.Y && (player.Origin.X - Origin.X).Abs < 32;
+        player.SetUpdraft(this, lifting);
+        if (lifting)
             player.Origin += new Vector(0, -6);
     }
 }

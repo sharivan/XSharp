@@ -23,6 +23,7 @@ public sealed class X3TriadThunderWeapon : Weapon, INativeWeaponAttack, ICameraS
     private X3TriadGround ground;
     private SteppedShakeControl shake;
     private EntityReference<X3TriadThunderWeapon> leader;
+    private EntityReference<X3TriadThunderWeapon> firstSatellite, secondSatellite;
     private long initializedFrame;
     private int castTicks;
     private bool started;
@@ -47,12 +48,25 @@ public sealed class X3TriadThunderWeapon : Weapon, INativeWeaponAttack, ICameraS
         SetAnimationNames("Original");
     }
 
+    internal void AttachSatellite(X3TriadThunderWeapon child)
+    {
+        if (child.PartIndex == 1) firstSatellite = Engine.Entities.GetReferenceTo(child);
+        else secondSatellite = Engine.Entities.GetReferenceTo(child);
+    }
+
+    // $01:9C8B tests bit 7 of all three nodes. Spent nodes retain it
+    // during their randomized delay, even after disabling damage.
+    private static bool Linked(X3TriadThunderWeapon part) =>
+        part is { Actor: 9, Alive: true, MarkedToRemove: false } && part.node?.Routine == 2;
+
     private X3TriadNode.Input Sample()
     {
         var camera = Engine.Camera;
         var player = PlayerOwner;
-        var root = PartIndex == 0 && Actor == 9 ? this : Leader;
-        return new(player.Origin, player.PressingShot, root is { Alive: true, MarkedToRemove: false },
+        var anchor = Actor == 9 ? this : Leader;
+        var root = anchor?.PartIndex == 0 ? anchor : anchor?.Leader;
+        bool linked = Linked(root) && Linked(root.firstSatellite) && Linked(root.secondSatellite);
+        return new(player.Origin, player.PressingShot, linked,
             root?.node?.Restarted == true, !player.TakingDamage && Engine.SelectedSpecialWeapon?.Id == BaseEngine.TriadThunderWeaponId,
             false, camera.Left.Floor(), camera.Top.Floor(), camera.Width.Floor(), camera.Height.Floor());
     }
@@ -117,12 +131,15 @@ public sealed class X3TriadThunderWeapon : Weapon, INativeWeaponAttack, ICameraS
                 break;
             case 0x1B:
                 arc.Step(Sample());
+                if (arc.ScatterRequested) Engine.ScatterTriadArc(arc, Layer);
                 if (arc.Routine == 0) { Kill(); return; }
                 break;
             case 0x12:
+                // $04:A2DA checks wind before testing the floor in the air phase.
+                bool interrupted = !started && player.InUpdraft;
                 if (started) castTicks++;
                 else started = player.Landed;
-                bool valid = Casting && !player.TakingDamage && !player.Teleporting && !player.NoClip &&
+                bool valid = !interrupted && Casting && !player.TakingDamage && !player.Teleporting && !player.NoClip &&
                     !player.CrossingBossDoor && !player.IsCaptured && Engine.SelectedSpecialWeapon?.Id == BaseEngine.TriadThunderWeaponId;
                 field.Step(valid, castTicks >= 24, camera.Center);
                 Play(field.Sound);

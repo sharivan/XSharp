@@ -85,6 +85,19 @@ internal sealed class X3TriadArc
             0xB948 + flags * 4;
     }
 
+    // $01:9ED1 indexes the current image before retiring the arc. Each
+    // run in $01:9FA0 consists of direction, signed X, signed Y triples.
+    internal static int ScatterStart(int image) => image is >= 10 and < 40 ? Scatter[image - 10] : 30;
+
+    internal static (Vector Offset, Vector Velocity) Fragment(int cursor, bool mirror, bool flip)
+    {
+        int i = Scatter[cursor] * 2;
+        int sx = mirror ? -1 : 1;
+        int sy = flip ? -1 : 1;
+        return (new(sx * (sbyte)Scatter[cursor + 1], sy * (sbyte)Scatter[cursor + 2]),
+            new(FixedSingle.FromSubpixels(sx * 4 * Speeds[i]), FixedSingle.FromSubpixels(-sy * 4 * Speeds[i + 1])));
+    }
+
     private void End()
     {
         CanDamage = false;

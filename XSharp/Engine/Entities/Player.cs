@@ -1263,6 +1263,8 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
 
     protected override void OnSpawn()
     {
+        updraftSource = null;
+        triadCast = null;
         victoryPhase = X1VictoryPhase.None;
         defeatControllerSpeed = null;
         hadoukenAction = null;
@@ -3983,6 +3985,15 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
 
     // Vehicle members are appended to preserve compiler-generated callback names in older demo states.
     private EntityReference<Sprite> mountedVehicle;
+    private EntityReference<Sprite> updraftSource;
+
+    public bool InUpdraft => (Sprite)updraftSource is { Alive: true, MarkedToRemove: false };
+
+    public void SetUpdraft(Sprite source, bool active)
+    {
+        if (active) updraftSource = Engine.Entities.GetReferenceTo(source);
+        else if ((Sprite)updraftSource == source) updraftSource = null;
+    }
     public Sprite MountedVehicle => mountedVehicle;
     private bool vehicleVisible, vehicleWorldCollision, vehicleSpriteCollision, vehicleTouching;
 
