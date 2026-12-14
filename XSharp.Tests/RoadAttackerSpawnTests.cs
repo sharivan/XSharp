@@ -1,0 +1,74 @@
+using XSharp.Enemies.X1;
+using XSharp.Tools.Enemies;
+using XSharp.Math.Fixed.Geometry;
+using Xunit;
+
+namespace XSharp.Tests;
+
+public partial class CommonEnemyIntegrationTests
+{
+    [Fact]
+    public void RoadAttackerRequiresPlayerOnApproachSideAndSupportAtSixteenPixels()
+    {
+        Prepare(typeof(RoadAttacker));
+        Floor();
+        var player = Target();
+        var car = engine.Entities.Create<RoadAttacker>(new { Origin = new Vector(160, 176) }).Target;
+        player.Origin = (160.75, 100);
+        Assert.True(car.CanSpawnFromProximity());
+        player.Origin = (161, 100);
+        Assert.False(car.CanSpawnFromProximity());
+        player.Origin = (100, 100);
+        var unsupported = engine.Entities.Create<RoadAttacker>(new { Origin = new Vector(160, 175) }).Target;
+        Assert.False(unsupported.CanSpawnFromProximity());
+    }
+
+    [X1RomFact]
+    public void RoadAttackerSourceChecksPlayerSideGroundSlotCountAndWorldBottom()
+    {
+        var rom = RomImage.Load(Environment.GetEnvironmentVariable("XSHARP_TEST_ROM_X1")!);
+        Assert.Equal(Convert.FromHexString("A50538EDAD0BE2209030A910852A642922A09084C9349022"), rom.Read(0x81D5D9, 24));
+        Assert.Equal(Convert.FromHexString("22D0A184C000F016C004B016"), rom.Read(0x81D5F1, 12));
+        Assert.Equal(Convert.FromHexString("C98001B007A508C90003900C"), rom.Read(0x81D5A4, 12));
+    }
+
+    [Theory]
+    [InlineData(483.9, 767, false)]
+    [InlineData(484, 100, true)]
+    [InlineData(100, 768, true)]
+    [InlineData(100, -1, true)]
+    public void RoadAttackerRetiresAtIntegerDistanceOrWorldBottom(double x, int y, bool removed)
+    {
+        Prepare(typeof(RoadAttacker));
+        Floor();
+        Target().Origin = (100.75, 100);
+        var car = engine.Entities.Create<RoadAttacker>(new { Origin = new Vector(x, y) }).Target;
+        car.Spawn();
+        car.CreateResources();
+        car.NotifySpawn();
+        car.PostSpawn();
+        car.KillOnOffscreen = true;
+        car.PreThink();
+        car.DoFrame();
+        Assert.Equal(removed, car.MarkedToRemove);
+    }
+
+    [Fact]
+    public void RoadAttackerRejectsThirdCarIncludingPendingSpawns()
+    {
+        Prepare(typeof(RoadAttacker));
+        Floor();
+        Target();
+        RoadAttacker Car(int x) => engine.Entities.Create<RoadAttacker>(new { Origin = new Vector(x, 176) }).Target;
+        var first = Car(160);
+        var second = Car(240);
+        var third = Car(320);
+        Assert.True(first.CanSpawnFromProximity());
+        first.Spawn();
+        Assert.True(second.CanSpawnFromProximity());
+        second.Spawn();
+        Assert.False(third.CanSpawnFromProximity());
+        first.Kill();
+        Assert.True(third.CanSpawnFromProximity());
+    }
+}

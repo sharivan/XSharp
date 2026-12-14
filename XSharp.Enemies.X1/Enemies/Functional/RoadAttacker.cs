@@ -42,6 +42,27 @@ public sealed class RoadAttacker : OriginalAnimatedEnemy
         }
     }
 
+    // $81:D5D1..D612 gates the ordinary road placements. The scripted
+    // overhead delivery takes a different path and does not use proximity.
+    public override bool CanSpawnFromProximity()
+    {
+        if (!base.CanSpawnFromProximity() || Engine.Player is not { } player)
+            return false;
+
+        var point = Origin.RoundToFloor();
+        if (point.X < player.Origin.X.Floor() || CollisionAt(point + (0, 16)) < 0x34)
+            return false;
+
+        // $84:A1D0 counts other occupied type 11 slots. Pending actors
+        // already own a slot, and the upper shells (type 12) do not count.
+        int others = 0;
+        foreach (var entity in Engine.Entities)
+            if (entity is RoadAttacker car && car != this && !car.MarkedToRemove &&
+                (car.Alive || car.Spawning) && ++others == 2)
+                return false;
+        return true;
+    }
+
     protected override bool AutomaticallyRetireOffscreen => false;
 
     protected override void ThinkOriginalControl()
@@ -49,11 +70,6 @@ public sealed class RoadAttacker : OriginalAnimatedEnemy
         var player = Engine.Player;
         if (player == null)
             return;
-        if (KillOnOffscreen && ((Origin.X - player.Origin.X).Abs >= 384 || (Origin.Y - player.Origin.Y).Abs >= 768))
-        {
-            RetireForProximity();
-            return;
-        }
         var support = Hitbox.RoundOriginToFloor();
         var feet = player.Hitbox.RoundOriginToFloor();
         bool riding = coasting && !player.NoClip && player.Velocity.Y >= 0 &&
@@ -81,6 +97,11 @@ public sealed class RoadAttacker : OriginalAnimatedEnemy
             OnExplode();
         if (Health != motion.HP)
             Health = motion.HP;
+
+        // $81:D595 compares integer X distance, then the unsigned world Y.
+        if (KillOnOffscreen && (System.Math.Abs(Origin.X.Floor() - player.Origin.X.Floor()) >= 384 ||
+            unchecked((ushort)Origin.Y.Floor()) >= 768))
+            RetireForProximity();
     }
 
     private int Shoot()

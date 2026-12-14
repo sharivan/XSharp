@@ -142,5 +142,20 @@ weapon damage, global random ordering and level spawn timing.
   revision, --animation-assembly 1F --animation-count 18 and --output pointing
   at RoadAttacker.animations.json. The movie capture uses USA Rev 1.
 
-Remaining checks include the special placement with companion 1B, native
-spawn rejection, ride contacts, debris and the complete player trajectory.
+### Road placement admission
+
+$81:D5D1 compares the placement and player integer X positions. Equality
+is accepted. The collision byte 16 pixels below the origin must be at least
+$34. $84:A1D0 scans occupied slots with the same type, excluding the caller.
+Two other type $11 actors reject the new placement. Type $12 shells do not
+count. In TAScar the first two cars initialize at frames 81 and 168. The
+third event at (6536,436) occupies $0E68 at frame 538 and is gone at 539.
+XSharp checks admission before reserving a slot, so this transient allocation
+is not simulated. Pending spawns count toward the limit.
+
+$81:D595 retires after the movement update at integer X distance 384 or
+unsigned world Y of at least 768. The latter is independent of player Y.
+The source byte checks and boundary cases are in RoadAttackerSpawnTests.
+
+Remaining checks include the special placement with companion 1B,
+ride contacts, debris and the complete player trajectory.
