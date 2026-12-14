@@ -14,7 +14,7 @@ public partial class Player
     {
         FrostGraphicsResident = false;
         bool native = UsesNativeCharge;
-        bool x1 = UsesX1Charge && Engine.SelectedSpecialWeapon == null;
+        bool x1 = UsesX1Charge;
         var previous = NativeBusterChargeState;
         var previousX1 = X1BusterChargeState;
         bool active = charging && (!native || previous.Phase is 2 or 4 or 6 or 8 or 10);
@@ -59,15 +59,15 @@ public partial class Player
 
         nativeX1Charge?.Cancel();
         nativeChargeControl?.Cancel();
-        if (UsesX1Charge && Engine.SelectedSpecialWeapon == null)
+        if (UsesX1Charge)
         {
             if (x1)
                 RestoreX1BusterCharge(previousX1);
             else
             {
-                X1Charge.Step(true, HasX1ArmUpgrade, false, originalTiming: OriginalX1ChargeRules);
+                X1Charge.Step(true, X1ChargeArms, false, originalTiming: OriginalX1ChargeRules);
                 for (int tick = 0; tick < System.Math.Clamp(elapsed, 0, 200); tick++)
-                    X1Charge.Step(true, HasX1ArmUpgrade, false, originalTiming: OriginalX1ChargeRules);
+                    X1Charge.Step(true, X1ChargeArms, false, originalTiming: OriginalX1ChargeRules);
                 RestoreX1BusterCharge(X1Charge.Snapshot);
             }
         }

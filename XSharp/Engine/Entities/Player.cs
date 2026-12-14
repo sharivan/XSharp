@@ -4319,7 +4319,10 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
     {
         if(Engine.SelectedSpecialWeapon?.ChargeGame != null)
         {
-            UpdateNativeChargeEffects();
+            if (X1SpecialSelected)
+                UpdateX1ChargeEffects();
+            else
+                UpdateNativeChargeEffects();
             return;
         }
         if (Engine.NativeHyperChargeSelected)

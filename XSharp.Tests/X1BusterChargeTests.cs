@@ -8,6 +8,36 @@ namespace XSharp.Tests;
 public sealed class X1BusterChargeTests
 {
     [Theory]
+    [InlineData(false, 200, 0)]
+    [InlineData(true, 30, 0)]
+    [InlineData(true, 31, 2)]
+    [InlineData(true, 101, 8)]
+    [InlineData(true, 178, 8)]
+    [InlineData(true, 179, 4)]
+    public void SpecialFiresOnPressAndOnlyRequestFourGrantsTheUpgrade(bool arms, int held, byte request)
+    {
+        var clock = new X1BusterChargeControl();
+        Assert.Equal(1, clock.StepSpecial(true, true, arms, true, false, true).WeaponRequest);
+        for (int i = 1; i < held; i++)
+            Assert.Equal(0, clock.StepSpecial(true, false, arms, true, false, true).WeaponRequest);
+        Assert.Equal(arms, clock.Charging);
+        var release = clock.StepSpecial(false, false, arms, true, false, true);
+        Assert.Equal(request, release.WeaponRequest);
+        Assert.Equal(arms && held >= 31, release.StopSound);
+        Assert.False(clock.Charging);
+    }
+
+    [Fact]
+    public void LosingArmsCancelsSpecialSoundAndDiscardsTheRelease()
+    {
+        var clock = new X1BusterChargeControl();
+        for (int i = 0; i < 180; i++)
+            clock.StepSpecial(true, i == 0, true, true, false, true);
+        Assert.True(clock.StepSpecial(true, false, false, true, false, true).StopSound);
+        Assert.Equal(0, clock.StepSpecial(false, false, true, true, false, true).WeaponRequest);
+    }
+
+    [Theory]
     [InlineData(20, false, 0)] [InlineData(21, false, 2)]
     [InlineData(80, false, 2)] [InlineData(81, false, 8)]
     [InlineData(140, true, 8)] [InlineData(141, true, 4)]

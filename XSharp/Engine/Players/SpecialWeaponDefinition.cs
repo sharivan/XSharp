@@ -47,7 +47,7 @@ public sealed record SpecialWeaponDefinition(string Id, string Name, int EnergyC
             ChargedShotCost is { } charged && (charged < 0 || charged > EnergyCapacity) ||
             NativeEnergyCosts && (!SourceGame.HasValue || ArmorAbility != null || ChargedShotCost is { } total && total < ShotCost) ||
             MinimumShotEnergy is { } minimum && (minimum < 0 || minimum > EnergyCapacity) ||
-            ChargeGame.HasValue != ChargedShotCost.HasValue || ChargeGame is OriginalGame.X1 ||
+            ChargeGame.HasValue != ChargedShotCost.HasValue ||
             ChargeGame.HasValue && !Enum.IsDefined(ChargeGame.Value) || PlayerPaletteName is { Length: 0 } ||
             HudIconAsset!=null && string.IsNullOrWhiteSpace(HudIconAsset))
             throw new ArgumentException("Invalid special weapon definition.");

@@ -58,12 +58,31 @@ public partial class Player
             AdvanceWeaponFiringPoseClock();
             return;
         }
+        if (X1SpecialSelected)
+        {
+            var x1 = X1Charge.StepSpecial(PressingShot || PressedShot, PressedShot, X1ChargeArms, canFire,
+                !available || TakingDamage || InputLocked || spawning || CrossingBossDoor, Visible);
+            RestoreX1BusterCharge(X1Charge.Snapshot);
+            if (x1.StartSound) Engine.StartNativeChargeSound(OriginalGame.X1);
+            if (x1.StopSound) Engine.StopNativeChargeSound(OriginalGame.X1);
+            if (x1.WeaponRequest != 0)
+                FireSpecialWithPose(x1.WeaponRequest == 4);
+            AdvanceWeaponFiringPoseClock();
+            return;
+        }
         var result = NativeCharge.StepSpecial(PressingShot || PressedShot, PressedShot,
             !available || TakingDamage || InputLocked, canFire, Engine.PlayerArmorEquipment.Arms != null, unchecked((byte)Engine.FrameCounter));
         charging = NativeCharge.Charging; chargingFrameCounter = NativeCharge.Snapshot.Counter;
         if (result.StartSound) Engine.StartNativeChargeSound(NativeChargeGame);
         if (result.StopSound) Engine.StopNativeChargeSound(NativeChargeGame);
-        if (result.Shot is { } kind && !(drill && kind == PlayerWeaponKind.Charged) && Engine.TryFireSelectedWeapon(this, kind == PlayerWeaponKind.Charged))
+        if (result.Shot is { } kind && !(drill && kind == PlayerWeaponKind.Charged))
+            FireSpecialWithPose(kind == PlayerWeaponKind.Charged);
+        AdvanceWeaponFiringPoseClock();
+    }
+
+    private void FireSpecialWithPose(bool charged)
+    {
+        if (Engine.TryFireSelectedWeapon(this, charged))
         {
             Shooting = Engine.SelectedSpecialWeapon.UsesFiringPose; shotFrameCounter = 0;
             if (OnLadderOnly)
@@ -74,6 +93,5 @@ public partial class Player
             }
             if (Standing || PreWalking) RefreshStandingShotAnimation(); else RefreshAnimation();
         }
-        AdvanceWeaponFiringPoseClock();
     }
 }

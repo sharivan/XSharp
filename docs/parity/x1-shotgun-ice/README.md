@@ -15,6 +15,20 @@ compares two exports, the generated C# and all recorded spans against
 the local image. The assembly listings follow reachable instructions
 and omit some helpers. Use the bytes in source.json for those routines.
 
+## Shared X1 special weapon input
+
+$81:97C8 tests arm bit $02 at $1F99 when the selected weapon byte
+is nonzero. Without it the charge clock is cancelled, while the initial
+press can still fire. $81:9880 converts the palette level to a request
+through $86:BA71 on release. $81:94F4 compares that request to $04,
+so releases at 31 and 101 held updates still use the ordinary actor.
+The upgraded actor becomes available at 179 held updates. The XSharp
+adapter accepts mixed-game arm equipment for this gate and keeps the
+X1 special clock independent of the relaxed buster setting.
+
+X1BusterChargeTests covers these input boundaries and cancellation.
+The inventory binding and in-level sled tests are separate work.
+
 ## Ordinary shot
 
 $81:94A5..9535 selects actor $0E for weapon byte $10 and actor $17

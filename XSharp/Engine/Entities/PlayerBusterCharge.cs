@@ -8,7 +8,8 @@ public partial class Player
     internal bool BusterChargeSoundActive => charging || Engine.NativeHyperChargeSelected && HyperChargeActive;
     /// <summary>Maximum tier available to the equipped arms, not an intermediate
     /// charged shot. Presentation policies must not change native charge state.</summary>
-    internal bool BusterChargeAtMaximum => Engine.SelectedSpecialWeapon?.ChargeGame != null ? charging && NativeBusterChargeState.Phase>=8 :
+    internal bool BusterChargeAtMaximum => X1SpecialSelected ? charging && X1BusterChargeState.PaletteLevel == 1 :
+        Engine.SelectedSpecialWeapon?.ChargeGame != null ? charging && NativeBusterChargeState.Phase>=8 :
         Engine.NativeHyperChargeSelected ? HyperChargeActive :
         UsesX1Charge ? charging && X1BusterChargeState.PaletteLevel == (HasX1ArmUpgrade ? 1 : 2) :
         UsesNativeCharge ? charging && NativeBusterChargeState.Phase >= (HasNativeArmUpgrade ? 10 : 6) :
@@ -21,7 +22,7 @@ public partial class Player
     internal bool HasX3ArmUpgrade => Engine.PlayerArmorEquipment.Arms?.Game == OriginalGame.X3;
     internal bool HasNativeArmUpgrade => HasX2ArmUpgrade || HasX3ArmUpgrade;
     internal OriginalGame NativeChargeGame => Engine.SelectedSpecialWeapon?.ChargeGame ?? (HasX2ArmUpgrade ? OriginalGame.X2 : OriginalGame.X3);
-    internal bool UsesNativeCharge => Engine.SelectedSpecialWeapon?.ChargeGame != null || !UsesX1Charge && (Engine.PlayerBuster is MegaManX3BusterProfile || HasNativeArmUpgrade);
+    internal bool UsesNativeCharge => !UsesX1Charge && (Engine.SelectedSpecialWeapon?.ChargeGame != null || Engine.PlayerBuster is MegaManX3BusterProfile || HasNativeArmUpgrade);
     internal SnesBusterChargeControl.State NativeBusterChargeState => nativeChargeControl?.Snapshot ?? default;
     internal void RestoreNativeBusterCharge(SnesBusterChargeControl.State state)
     {

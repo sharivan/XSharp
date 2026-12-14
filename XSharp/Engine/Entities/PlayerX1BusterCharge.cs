@@ -10,11 +10,13 @@ public partial class Player
     [XSharp.Serialization.NotSerializable] private X1BusterChargeControl nativeX1Charge;
     private X1BusterChargeControl X1Charge => nativeX1Charge ??= new();
     internal bool HasX1ArmUpgrade => Engine.PlayerArmorEquipment.Arms?.Game == OriginalGame.X1;
-    internal bool UsesX1Charge => Engine.SelectedSpecialWeapon?.ChargeGame == null &&
+    internal bool X1SpecialSelected => Engine.SelectedSpecialWeapon?.ChargeGame == OriginalGame.X1;
+    internal bool X1ChargeArms => X1SpecialSelected ? Engine.PlayerArmorEquipment.Arms != null : HasX1ArmUpgrade;
+    internal bool UsesX1Charge => X1SpecialSelected || Engine.SelectedSpecialWeapon?.ChargeGame == null &&
         (HasX1ArmUpgrade || Engine.PlayerArmorEquipment.Arms == null && Engine.PlayerBuster is MegaManXBusterProfile);
     // Explicit relaxed X1 selection overrides the original clock of X1 arms.
     // X1 arms mixed with another base family retain their reviewed native rules.
-    internal bool OriginalX1ChargeRules => Engine.PlayerBuster is not MegaManXBusterProfile { UseOriginalChargeRules: false };
+    internal bool OriginalX1ChargeRules => X1SpecialSelected || Engine.PlayerBuster is not MegaManXBusterProfile { UseOriginalChargeRules: false };
     internal OriginalGame? NativeChargeSoundGame => UsesX1Charge ? OriginalGame.X1 : UsesNativeCharge ? NativeChargeGame : null;
     internal X1BusterChargeControl.State X1BusterChargeState => nativeX1Charge?.Snapshot ?? default;
     internal void RestoreX1BusterCharge(X1BusterChargeControl.State state)

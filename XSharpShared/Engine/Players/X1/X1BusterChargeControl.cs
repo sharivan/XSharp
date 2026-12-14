@@ -31,6 +31,14 @@ public sealed class X1BusterChargeControl
         Snapshot = value;
     }
 
+    // $81:97C8 cancels the special charge clock without arms. The initial
+    // press still fires. $81:94F4 adds nine to the actor only for request 04.
+    public Result StepSpecial(bool held, bool pressed, bool arms, bool canFire, bool cancelled, bool visible)
+    {
+        var result = Step(held, arms, canEmit: canFire, cancelled: cancelled || !arms, visible: visible);
+        return pressed && canFire && !cancelled ? result with { WeaponRequest = 1 } : result;
+    }
+
     public void Cancel()
     {
         Snapshot = default;
