@@ -96,6 +96,12 @@ public partial class CommonEnemyIntegrationTests : IDisposable
         if (actorType == typeof(XSharp.Enemies.X1.DeathRogumerCannon))
             Get<Dictionary<string, PrecacheAction>>("precacheActions")[typeof(XSharp.Enemies.X1.DeathRogumerCannonShot).AssemblyQualifiedName!] =
                 new PrecacheAction(typeof(XSharp.Enemies.X1.DeathRogumerCannonShot)) { Called = true };
+        if (actorType == typeof(XSharp.Enemies.X1.RoadAttacker))
+        {
+            var shot = typeof(XSharp.Enemies.X1.RoadAttackerShot);
+            Prepare(shot);
+            Get<Dictionary<string, PrecacheAction>>("precacheActions")[shot.AssemblyQualifiedName!] = new(shot) { Called = true };
+        }
         if (actorType == typeof(XSharp.Enemies.X1.Crusher))
         {
             var actions = Get<Dictionary<string, PrecacheAction>>("precacheActions");
@@ -522,8 +528,6 @@ public partial class CommonEnemyIntegrationTests : IDisposable
     {
         Prepare(typeof(XSharp.Enemies.X1.RoadAttacker));
         var type = typeof(XSharp.Enemies.X1.RoadAttacker).Assembly.GetType("XSharp.Enemies.X1.RoadAttackerShot")!;
-        Prepare(type);
-        Get<Dictionary<string, PrecacheAction>>("precacheActions")[type.AssemblyQualifiedName!] = new PrecacheAction(type) { Called = true };
         var actor = Spawn(typeof(XSharp.Enemies.X1.RoadAttacker));
         actor.Direction = facing;
         typeof(ContentEnemy).GetMethod("Fire", BindingFlags.Instance | BindingFlags.NonPublic)!.Invoke(actor, [new Vector(150, 100)]);
@@ -674,6 +678,20 @@ public partial class CommonEnemyIntegrationTests : IDisposable
             trap.Trigger();
         if (enemy is XSharp.Enemies.X1.CragMan)
             engine.RNG.UpdateSeed(0x0109); // Next030C passes its source RNG gate; seed1 is a fixed point.
+        if (enemy is XSharp.Enemies.X1.RoadAttacker)
+        {
+            var upper = Assert.Single(engine.Entities.OfType<XSharp.Enemies.X1.RoadAttackerBody>());
+            upper.NotifySpawn();
+            upper.PostSpawn();
+            for (int tick = 0; tick < 360 && !engine.Entities.OfType<XSharp.Enemies.X1.RoadAttackerShot>().Any(); tick++)
+            {
+                enemy.PreThink(); enemy.DoFrame(); enemy.PostThink();
+                upper.PreThink(); upper.DoFrame(); upper.PostThink();
+            }
+            Assert.Single(engine.Entities.OfType<XSharp.Enemies.X1.RoadAttackerShot>());
+            Assert.Equal(enemy.Origin.X, upper.Origin.X);
+            return;
+        }
         // Native approaches, reloads and windups are actor-specific, rather than
         // the old generic brain's universal 24-update attack timer.
         for (int i = 0; i < 360 && !engine.Entities.OfType<Sprite>().Any(e => e != enemy && e is not Player); i++)
@@ -837,6 +855,23 @@ public partial class CommonEnemyIntegrationTests : IDisposable
             Assert.Equal(0, (int) garakuta.Health);
             Assert.Equal(3, engine.Entities.OfType<XSharp.Enemies.X2.X2EnemyExplosion>().Count());
             Assert.Empty(engine.Entities.OfType<ExplosionEffect>());
+            return;
+        }
+        if (enemy is XSharp.Enemies.X1.RoadAttacker car)
+        {
+            Floor();
+            var rider = engine.Player ?? Target();
+            foreach (int expected in new[] { 4, 3, 0 })
+            {
+                rider.Hurt(car, car.Health);
+                Assert.False(car.MarkedToRemove);
+                for (int tick = 0; tick < (expected == 0 ? 16 : 2); tick++)
+                {
+                    car.PreThink(); car.DoFrame(); car.PostThink();
+                }
+                Assert.Equal(expected, car.Health.Floor());
+                Assert.Equal(expected == 0, car.MarkedToRemove);
+            }
             return;
         }
         if (enemy is XSharp.Enemies.X1.Crusher crusher)

@@ -82,6 +82,25 @@ def crusher_rows(directory):
                rows[frame-1]['camera_x'], rows[frame-1]['camera_y'], body[1])
 
 
+def road_rows(directory, clip, first, last):
+    scene = (directory / 'scene.bin').read_bytes()
+    with (directory / 'frames.csv').open() as stream:
+        rows = list(csv.DictReader(stream))
+    for frame in range(first, last + 1):
+        start = frame * SIZE + 0xEE8
+        body = scene[start:start+64]
+        shell = scene[start+64:start+128]
+        if body[10] != 17 or shell[10] != 18:
+            raise ValueError(f'Road Attacker absent in {clip} at {frame}')
+        yield (clip, frame, rows[frame]['logic_counter'], int(rows[frame]['x']) // 256,
+               shell[44], body[1], body[2], body[39] & 127,
+               int.from_bytes(body[4:7], 'little'), int.from_bytes(body[7:10], 'little'),
+               int.from_bytes(body[26:28], 'little', signed=True),
+               int.from_bytes(body[28:30], 'little', signed=True),
+               body[23] & 127, body[54], shell[23] & 127,
+               int.from_bytes(shell[8:10], 'little') - int.from_bytes(body[8:10], 'little'))
+
+
 def main():
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument('captures', type=Path)
@@ -106,6 +125,12 @@ def main():
         writer.writerow(('frame', 'clock', 'phase', 'drillStep', 'x', 'y', 'horizontal', 'upward',
                          'image', 'headPhase', 'headX', 'headY', 'cameraX', 'cameraY', 'dispatch'))
         writer.writerows(crusher_rows(args.captures / '0'))
+    with (args.output / 'road.csv').open('w', newline='') as stream:
+        writer = csv.writer(stream, lineterminator='\n')
+        writer.writerow(('clip', 'frame', 'clock', 'playerX', 'riding', 'phase', 'step', 'hp',
+                         'x', 'y', 'horizontal', 'upward', 'image', 'cooldown', 'shell', 'offset'))
+        writer.writerows(road_rows(args.captures / '4', 4, 81, results[4]['source']['frames']))
+        writer.writerows(road_rows(args.captures / '5', 5, 1, 42))
     for i, result in enumerate(results):
         (args.output / f'{i}.json').write_text(json.dumps(result, separators=(',', ':')) + '\n', encoding='utf8')
 

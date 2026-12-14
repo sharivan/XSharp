@@ -90,6 +90,7 @@
   <ItemGroup>
     <None Include="../docs/parity/x1-intro/jamminger.csv" Link="Fixtures/Intro/jamminger.csv" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../docs/parity/x1-intro/crusher.csv" Link="Fixtures/Intro/crusher.csv" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../docs/parity/x1-intro/road.csv" Link="Fixtures/Intro/road.csv" CopyToOutputDirectory="PreserveNewest" />
     <None Update="Fixtures/TurnCannon/*" CopyToOutputDirectory="PreserveNewest" />
     <Compile Include="../XSharp.LevelSandbox/SandboxArmorOptions.cs" Link="SandboxArmorOptions.cs" />
     <None Include="../XSharp.LevelSandbox/Assets/Levels/X3/05.xlevel" Link="Fixtures/X3/Catfish.xlevel" CopyToOutputDirectory="PreserveNewest" />

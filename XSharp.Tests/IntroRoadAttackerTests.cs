@@ -1,0 +1,45 @@
+using XSharp.Enemies.X1;
+using XSharp.Math.Fixed.Geometry;
+using Xunit;
+
+namespace XSharp.Tests;
+
+public sealed class IntroRoadAttackerTests
+{
+    [Fact]
+    public void DriverAndCoastingCarAcrossBothMovies()
+    {
+        var motion = new RoadAttackerMotion((5880, 388));
+        static byte Tile(Vector p) => (byte)(p.Y >= (p.X < 6160 ? 400 : 448) ? 52 : 0);
+        int clock = 68, count = 0, shots = 0;
+        int[] rolls = [1, 1, 3, 0];
+        bool riding = false;
+        foreach (var line in File.ReadLines(Path.Combine(AppContext.BaseDirectory, "Fixtures", "Intro", "road.csv")).Skip(1))
+        {
+            var r = Array.ConvertAll(line.Split(','), int.Parse);
+            if (r[2] != clock)
+            {
+                motion.Advance(r[3], riding, Tile, () => rolls[shots++]);
+                switch (r[1])
+                {
+                    case 93: motion.Hit(3); break;
+                    case 94: motion.Hit(2); break;
+                    case 98: motion.Hit(1); break;
+                    case 580: motion.Hit(0); break;
+                }
+            }
+            riding = r[4] != 0;
+            clock = r[2];
+            count++;
+            int[] actual = [motion.Phase, motion.Step, motion.HP, motion.Origin.X.RawValue >> 8,
+                motion.Origin.Y.RawValue >> 8, motion.Horizontal, motion.Upward, motion.Wheels.Frame,
+                motion.Cooldown, motion.Body.Frame, motion.BodyOffset];
+            Assert.True(actual.SequenceEqual(r[5..]), $"Expected {line}, actual {string.Join(',', actual)}");
+        }
+        Assert.Equal(1132, count);
+        Assert.Equal(4, shots);
+        motion.Advance(7347, false, Tile, () => throw new InvalidOperationException());
+        Assert.Equal(15, motion.Destruction);
+        Assert.Equal(0, motion.Cooldown);
+    }
+}

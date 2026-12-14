@@ -60,3 +60,25 @@ the runtime map patches, or the player's trajectory.
 - The head signals the carrier before its dispatch. Frame 1598 enters
   rebound and frame 1641 begins retrieval. At 1671 the head still moves
   but $82:9710 skips the carrier update outside the 64-pixel margin.
+
+## Road Attacker
+
+The first pair at $0EE8 and $0F28 in TAScar continues into cars before Vile.
+The fixture covers 1,132 consecutive samples (81..1170 and 1..42). The last
+sample precedes retirement. The test supplies player X, the previous rider flag,
+four damage events, four random choices and the two floor heights. It compares
+both images, suspension displacement, HP, timers for shooting, substate, phase,
+position and velocity. This isolates the controller from player collision,
+weapon damage, global random ordering and level spawn timing.
+
+- $81:D551 dispatches pursuit, coasting, stopped chassis, destruction and hit stun.
+- $81:D74C integrates before limiting speed. The wait lasts 32 updates and
+  the turn lasts 20. The terrain check at $81:DC05 uses probes 32 and 64 px ahead.
+- $81:D815 and $81:D9A2 refresh the 255-tick timer with a rider present.
+- $81:DDE0 advances compression and rebound with different intervals.
+- Rebuild animation metadata with EnemyExtractor using the supported X1
+  revision, --animation-assembly 1F --animation-count 18 and --output pointing
+  at RoadAttacker.animations.json. The movie capture uses USA Rev 1.
+
+Remaining checks include the special placement with companion 1B, native
+spawn rejection, ride contacts, debris and the complete player trajectory.
