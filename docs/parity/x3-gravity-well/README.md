@@ -26,7 +26,7 @@ the player. The field dispatches capture requests independently of direct
 weapon damage and waits for hidden rising targets at charged expiry.
 
 The engine currently uses a procedural vortex when the composed atlas is
-absent. Native player pose graphics and movement lock, charged particles,
+absent. Native player pose graphics and movement lock, particle art,
 per-slot enemy projectile eligibility, audible cue validation and movie
 comparison are pending. The attack scans eligible engine entities rather
 than imposing WRAM pool sizes on custom layouts.
@@ -43,6 +43,29 @@ The first run checks input, return, cast, debits, expiry and restore using
 the mounted X3 package. The second checks the absence of X3 dependencies.
 GravityWellIntegrationTests exercises interrupted and completed aerial casts
 with an isolated receiver.
+
+## Charged particles
+
+$01:B9EA increments the field clock. Every fourth scan $02:D859 searches
+40 effect slots starting at $1818. Only a successful allocation consumes
+two RNG draws. The first chooses variant 3..6. The second supplies the low
+seven bits of camera-relative X. Clock bit 2 selects the half, starting on
+the right. Native Y starts at camera top + 224. Wider and taller viewports
+scale the horizontal sample and use the current bottom edge.
+
+$02:F263 looks up the four entries at $06:D8EA, all assembly $0F.
+Selectors 5..7 hold images 25..27. Selector 8 cycles images 28..30.
+The $1C movement entry ($02:F414) tests the 64-pixel retirement margin
+before advancing animation and moving up 16 pixels. It tests the 32-pixel
+drawing margin after movement. At 224 pixels high with a stationary camera
+the particle displays on updates 1..16 and retires on update 20.
+The engine currently uses the emitter layer for all four draw queues.
+
+GravityWellIntegrationTests checks all selectors, retained slot fractions,
+a full effect pool and both margins. GravityWellSmoke saves after 13 field
+updates and compares restored particles immediately and nine ticks later.
+These checks cover deterministic simulation. Visual fidelity to the native
+tiles, palettes and draw ordering is still pending.
 
 ## Reviewed enemy reactions
 
@@ -66,7 +89,7 @@ $02:DBB2 uses a quarter of the signed $06:E10E displacement through the
 $02:DCCE indexes horizontal shake by the global clock. $02:DD41 applies
 a quarter pixel per frame squared after the initial charged shake.
 GravityWellReceiverTests covers both pull directions, release, actor
-selection and a simulated charged lift through retirement. Native particle
+selection and a simulated charged lift through retirement. Enemy-specific impact
 emission, palette changes, projectile reactions and full movie parity
 remain unverified.
 

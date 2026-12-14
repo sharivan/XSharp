@@ -1,6 +1,8 @@
 using System.Reflection;
 using XSharp.Engine;
 using XSharp.Engine.Content;
+using XSharp.Engine.Entities;
+using XSharp.Engine.Entities.Effects;
 using XSharp.Engine.Entities.Weapons;
 using XSharp.Engine.Graphics;
 using XSharp.Math.Fixed.Geometry;
@@ -10,10 +12,7 @@ namespace XSharp.Tests;
 
 public sealed partial class LadderGapPhysicsTests
 {
-    [Theory]
-    [InlineData(false)]
-    [InlineData(true)]
-    public void GravityWellAirCastCanBeInterruptedAndOtherwiseLiftsReceivers(bool interrupt)
+    private Probe PrepareGravityHost()
     {
         var player = PrepareFrostShield();
         player.Fall();
@@ -28,8 +27,67 @@ public sealed partial class LadderGapPhysicsTests
         names[BaseEngine.GravityWellSheet] = sheets.Count;
         sheets.Add(sheet);
         var actions = (Dictionary<string, PrecacheAction>)typeof(BaseEngine).GetField("precacheActions", flags)!.GetValue(engine)!;
-        foreach (var type in new[] { typeof(X3GravityWellWeapon), typeof(GravityTargetProbe) })
+        foreach (var type in new[] { typeof(X3GravityWellWeapon), typeof(GravityTargetProbe), typeof(X3GravityParticle), typeof(SnesObjectPoolController) })
             actions[type.AssemblyQualifiedName!] = new(type) { Called = true };
+        typeof(BaseEngine).GetProperty(nameof(BaseEngine.RNG))!.SetValue(engine, new RNG());
+        return player;
+    }
+
+    [Theory]
+    [InlineData(0, 0x100, 8)]
+    [InlineData(1, 0x200, 7)]
+    [InlineData(0, 0x300, 6)]
+    [InlineData(1, 0x400, 5)]
+    public void GravityWellParticleUsesTwoDrawsAndChecksRetirementBeforeMoving(int half, int seed, int selector)
+    {
+        PrepareGravityHost();
+        engine.UseOriginalObjectSlots = true;
+        var pool = SnesObjectPoolController.GetOrCreate(engine, 0x1818, 32, 40).Pool;
+        var memory = new byte[8192];
+        const int last = 0x1818 + 39 * 32;
+        for (int i = 0x1818; i < last; i += 32) memory[i] = 1;
+        memory[last + 4] = 128;
+        memory[last + 7] = 64;
+        pool.ImportInitialState(memory);
+        engine.RNG.UpdateSeed((ushort)seed);
+        var expected = new RNG((ushort)seed);
+        expected.NextValue();
+        int dx = expected.NextValue() & 127;
+        engine.EmitGravityParticle(half, 0);
+        engine.EmitGravityParticle(half ^ 1, 0);
+        Assert.Equal(expected.Value, engine.RNG.Value);
+        var particle = Assert.Single(engine.Entities.OfType<X3GravityParticle>());
+        particle.CreateResources();
+        particle.NotifySpawn();
+        particle.PostSpawn();
+        Assert.Equal(last, particle.NativeSlot.Address);
+        Assert.Equal(selector, particle.Selector);
+        Assert.False(particle.Visible);
+        double x = half * 128 + dx + 0.5;
+        Assert.Equal(new Vector(x, 224.25), particle.Origin);
+        var clock = typeof(BaseEngine).GetProperty(nameof(BaseEngine.FrameCounter))!;
+        for (int i = 1; i <= 20; i++)
+        {
+            clock.SetValue(engine, engine.FrameCounter + 1);
+            particle.PreThink();
+            particle.DoFrame();
+            particle.PostThink();
+            if (i == 20) break;
+            Assert.False(particle.MarkedToRemove);
+            Assert.Equal(new Vector(x, 224.25 - 16 * i), particle.Origin);
+            Assert.Equal(new Vector(0, -16), particle.Velocity);
+            Assert.Equal(i <= 16, particle.Visible);
+            Assert.Equal(selector == 8 ? 28 + (i / 2) % 3 : selector + 20, particle.CurrentAnimation.CurrentFrame);
+        }
+        Assert.True(particle.MarkedToRemove);
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void GravityWellAirCastCanBeInterruptedAndOtherwiseLiftsReceivers(bool interrupt)
+    {
+        var player = PrepareGravityHost();
         const string id = BaseEngine.GravityWellWeaponId;
         engine.RegisterSpecialWeapon(new(id, "Gravity Well", 7168, 256)
             { SourceGame = OriginalGame.X3, ChargeGame = OriginalGame.X3, ChargedShotCost = 256,

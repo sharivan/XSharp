@@ -1,5 +1,6 @@
 using XSharp.Engine;
 using XSharp.Engine.Entities.Enemies;
+using XSharp.Engine.Entities.Effects;
 using XSharp.Engine.Entities.Weapons;
 using Keys = XSharp.Engine.Keys;
 
@@ -47,6 +48,16 @@ internal static class GravityWellSmoke
         Require(charged.Visible && charged.Origin.Y.Floor() == engine.Player.Origin.Y.Floor() - 44, "Grounded cast marker.");
         for (int i = 0; i < 60 && !charged.FieldActive; i++) Tick();
         Require(charged.FieldActive && !charged.Visible, "Missing global field.");
+        (int x, int y, byte selector, int image, bool visible)[] Particles() =>
+            engine.Entities.OfType<X3GravityParticle>().Where(p => p.Alive && !p.MarkedToRemove)
+                .Select(p => (p.Origin.X.RawValue, p.Origin.Y.RawValue, p.Selector, p.CurrentAnimation.CurrentFrame, p.Visible))
+                .OrderBy(p => p.Item2).ToArray();
+        for (int i = 1; i <= 13; i++)
+        {
+            Tick();
+            Require(Particles().Length == i / 4, $"Particle cadence at tick {i}.");
+        }
+        var snapshot = Particles();
         using var saved = new MemoryStream();
         using (var writer = new BinaryWriter(saved, System.Text.Encoding.UTF8, true))
             engine.Serialize(writer);
@@ -56,13 +67,20 @@ internal static class GravityWellSmoke
             while (Shots().Length > 0 && ticks < 310) { Tick(); ticks++; }
             return ticks;
         }
+        for (int i = 0; i < 9; i++) Tick();
+        var later = Particles();
         int duration = Lifetime();
-        Require(duration == 301, $"Charged lifetime {duration}.");
+        Require(duration == 301 - 22, $"Charged lifetime {duration}.");
         saved.Position = 0;
         using (var reader = new BinaryReader(saved, System.Text.Encoding.UTF8, true))
             engine.Deserialize(reader);
+        Require(snapshot.SequenceEqual(Particles()), "Lost particles on restore.");
+        for (int i = 0; i < 9; i++) Tick();
+        Require(later.SequenceEqual(Particles()), "Particle RNG, motion or animation diverged after restore.");
         Require(Shots().Single().FieldActive && duration == Lifetime(), "Lost active field on restore.");
-        Console.WriteLine("PASS Gravity Well admission, return, charged cast, field lifetime and save/restore.");
+        for (int i = 0; i < 21; i++) Tick();
+        Require(Particles().Length == 0, "Particles did not retire.");
+        Console.WriteLine("PASS Gravity Well admission, return, charged cast, particle cadence, expiry and save/restore.");
         return 0;
     }
 }

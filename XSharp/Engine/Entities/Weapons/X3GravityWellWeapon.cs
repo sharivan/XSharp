@@ -80,6 +80,7 @@ public sealed class X3GravityWellWeapon : Weapon, INativeWeaponAttack, IGravityW
         Sync();
         if (control.Sound is byte cue)
             Engine.PlayNativeSound(OriginalGame.X3, cue, "Gravity Well", GetType().FullName);
+        if (control.ParticleRequested) Engine.EmitGravityParticle(control.ParticleHalf, Layer);
         if (control.CaptureDelay == 0) return;
         foreach (var entity in Engine.Entities)
             if (entity is Enemy enemy)

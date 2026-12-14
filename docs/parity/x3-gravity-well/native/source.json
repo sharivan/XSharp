@@ -67,6 +67,36 @@
       "Meaning": "Two 32-direction movement tables."
     },
     {
+      "Address": 185738,
+      "Length": 33,
+      "Hex": "C22038A505ED5D1E18694000C98001B00D38A508ED601E18694000C96001E2206B",
+      "Meaning": "Effect retirement window, tested before motion."
+    },
+    {
+      "Address": 186457,
+      "Length": 26,
+      "Hex": "C230A21818BD0000F05E8A18692000AAE0181D90F0E220A9016B",
+      "Meaning": "First free effect record at 1818 with stride 20."
+    },
+    {
+      "Address": 193123,
+      "Length": 107,
+      "Hex": "A501D040E601A50B640B0A0AA8B9DED8C9FFF01FAAA9028FFE827FBF00827F8518A511890ED00C29708511BF00837F290F0411B9E1D88512B9DFD88516B9E0D85C67B904A6027CACF2CEF2DEF2EAF2F2F2FEF21AF330F34BF35BF36FF38FF3BDF3DDF3F6F314F42AF456F4",
+      "Meaning": "Effect 10 initialization and secondary dispatch."
+    },
+    {
+      "Address": 193556,
+      "Length": 22,
+      "Hex": "228AD50290045C28D902224AB904228ED7025C36D602",
+      "Meaning": "Charged particle retirement, animation, movement and draw."
+    },
+    {
+      "Address": 448746,
+      "Length": 16,
+      "Hex": "FF0F0500FF0F0604FF0F0706FF0F0802",
+      "Meaning": "Particle variants 3-6, assembly 0F, selectors 5-8 and drawing queues."
+    },
+    {
       "Address": 185910,
       "Length": 68,
       "Hex": "C22038A505ED5D1E18692000C94001B00F38A508ED601E18692000C920019005E220640E6BE220A981850EE230A6121002A20A7C6CD68FD6A4D6B9D6CED6E3D67AD68ED6",
@@ -133,6 +163,6 @@
       ]
     }
   ],
-  "Status": "Source-only. Gameplay, graphics composition, audio and movie parity are pending.",
+  "Status": "Gameplay uses both controllers. Native graphics composition, audio and movie parity remain under review.",
   "Recovery": "Bounded exploratory recovery. Caller return M/X modes and inferred dispatch extents are not proof of valid instructions. Raw source spans are authoritative."
 }

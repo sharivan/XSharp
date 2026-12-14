@@ -1,6 +1,7 @@
 using System.Linq;
 using System.Runtime.InteropServices;
 using XSharp.Engine.Entities;
+using XSharp.Engine.Entities.Effects;
 using XSharp.Engine.Entities.Weapons;
 using XSharp.Engine.Players;
 
@@ -44,8 +45,29 @@ public abstract partial class BaseEngine
         return true;
     }
 
+    internal void EmitGravityParticle(int half, int layer)
+    {
+        var pool = UseOriginalObjectSlots ? SnesObjectPoolController.GetOrCreate(this, 0x1818, 32, 40).Pool : null;
+        if (Entities.Count >= Consts.MAX_ENTITIES || pool is { HasFree: false }) return;
+        X3GravityParticle particle = Entities.Create<X3GravityParticle>();
+        if (pool != null)
+        {
+            if (!pool.TryAllocate(particle.Index, out var slot))
+                throw new System.InvalidOperationException("Gravity particle allocation changed.");
+            particle.NativeSlot = slot;
+        }
+        // $01:BA0C consumes both draws only when an effect record was available.
+        particle.Selector = (byte)(5 + (RNG.NextValue() & 3));
+        int sample = half * 128 + (RNG.NextValue() & 127);
+        int x = Camera.Left.Floor() + sample * Camera.Width.Floor() / 256;
+        particle.Origin = (x, Camera.Top.Floor() + Camera.Height.Floor());
+        particle.Layer = layer;
+        particle.Spawn();
+    }
+
     internal void PrecacheGravityWellArt()
     {
+        PrecacheEntityAssets<X3GravityParticle>();
         if (GetSpriteSheetByName(GravityWellSheet) != null) return;
         if (AssetExistsForPrecache("Weapons/X3/GravityWellX3.json"))
         {
@@ -80,6 +102,15 @@ public abstract partial class BaseEngine
 
     private static int GravityWellPixel(int frame, int x, int y)
     {
+        // Particle OAM footprints are 8x32, 8x24, 8x16, then three 8x8 frames.
+        if (frame >= 25)
+        {
+            int height = frame <= 27 ? (29 - frame) * 4 : 4;
+            int spread = frame <= 27 ? 2 : frame - 27;
+            int distance = System.Math.Abs(x * 2 + 1) * height + System.Math.Abs(y * 2 + 1) * spread;
+            if (distance > 2 * spread * height) return 0;
+            return unchecked((int)(distance <= spread * height ? 0xffffffffu : 0xffcb93ffu));
+        }
         int radius = frame switch
         {
             < 8 => 7, 10 => 9, 9 => 12, 8 => 15, < 15 => 18 + 3 * (frame - 11),

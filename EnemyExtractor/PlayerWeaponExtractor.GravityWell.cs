@@ -30,6 +30,11 @@ public static partial class PlayerWeaponExtractor
             Span(0x02E15C, 0x02E1AC, "Common enemy initialization, including receiver row +28."),
             Span(0x06BC06, 0x06BC0E, "Four signed shake offsets."),
             Span(0x06E10E, 0x06E20E, "Two 32-direction movement tables."),
+            Span(0x02D58A, 0x02D5AB, "Effect retirement window, tested before motion."),
+            Span(0x02D859, 0x02D873, "First free effect record at 1818 with stride 20."),
+            Span(0x02F263, 0x02F2CE, "Effect 10 initialization and secondary dispatch."),
+            Span(0x02F414, 0x02F42A, "Charged particle retirement, animation, movement and draw."),
+            Span(0x06D8EA, 0x06D8FA, "Particle variants 3-6, assembly 0F, selectors 5-8 and drawing queues."),
             Span(0x02D636, 0x02D67A, "Drawing window and visibility flag."),
             Span(0x02D78E, 0x02D810, "Movement and acceleration services."),
             Span(0x04A4CA, 0x04A5D9, "Player weapon admission and ordinary/charged energy."),
@@ -44,7 +49,7 @@ public static partial class PlayerWeaponExtractor
         {
             Weapon = GravityWellId, RomSha1 = rom.Sha1, OrdinaryActor = 0x0C, ChargedActor = 0x15,
             Selection = 0x0C, SpriteAssembly = 0x0F, Sources = sources, DispatchTables = tables,
-            Status = "Source-only. Gameplay, graphics composition, audio and movie parity are pending.",
+            Status = "Gameplay uses both controllers. Native graphics composition, audio and movie parity remain under review.",
             Recovery = "Bounded exploratory recovery. Caller return M/X modes and inferred dispatch extents are not proof of valid instructions. Raw source spans are authoritative."
         }, options) + "\n");
         File.WriteAllText(Path.Combine(output, "frames.json"),
