@@ -41,10 +41,15 @@ public partial class CommonEnemyIntegrationTests
         var body = PrepareCrusher();
         var head = Assert.Single(engine.Entities.OfType<CrusherHead>());
         Assert.Same(body.Motion, head.Motion);
+        Assert.True(head.ControllerPriority < body.ControllerPriority);
         Assert.Equal(4, body.Health.Floor());
         Assert.Equal(4, head.Health.Floor());
         for (int i = 1; i < 250 && !body.Motion.ChainsPresent; i++)
+        {
             StepCrusher(i);
+            Assert.Equal(body.Motion.BodyOrigin, body.Origin);
+            Assert.Equal(body.Motion.HeadOrigin, head.Origin);
+        }
         Assert.True(body.Motion.ChainsPresent);
         Assert.Equal(15, head.CurrentAnimation.CurrentFrame);
         var links = engine.Entities.OfType<CrusherChain>().Where(e => e.Alive && !e.MarkedToRemove).ToArray();

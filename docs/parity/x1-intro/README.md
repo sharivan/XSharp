@@ -38,3 +38,25 @@ and the preceding camera rectangle. The test checks 632 active body updates,
 including animation, phase, position and stored velocity, and retirement on
 TAScar frames 202 and 222. It does not test weapon kills, event allocation,
 the player's physics, or whole-stage replay.
+## Crusher drill cycle
+
+The first clip records carrier 0E68 and head 1428. The fixture starts with
+the first patrol dispatch at frame 1420 and ends on retirement dispatch
+1671. Frame 1672 frees both slots. Repeated logic counters retain the
+previous pose. No global slowdown policy is inferred.
+
+The regression uses the actual motion and terrain resolver with a controlled
+three-layer surface at 368, 384 and 400 and fixed continuation/stop random
+choices. Initial body and head fractions come from independent slots. It
+checks carrier position including subpixels, velocity, action, drill step,
+image and integer head coordinates. It does not validate full-level RNG,
+the runtime map patches, or the player's trajectory.
+
+- $82:98A9 copies the shake position to the head via $82:9995.
+- $82:875F allocates the chain before the first movement update.
+- $82:8780 and $82:87B7 use the same airborne byte as terrain. The latter
+  decrements it even after pulling the body. A landing clears it again.
+- $82:8AA9 clears tile replacement flags before the next movement.
+- The head signals the carrier before its dispatch. Frame 1598 enters
+  rebound and frame 1641 begins retrieval. At 1671 the head still moves
+  but $82:9710 skips the carrier update outside the 64-pixel margin.

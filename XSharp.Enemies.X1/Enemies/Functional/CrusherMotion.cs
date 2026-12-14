@@ -77,11 +77,12 @@ internal sealed class CrusherMotion
     private ushort launchY;
     private bool initialRight, bodyEntered, headEntered, headInitialized, headWasKilled, bodyWasKilled, detached;
     private bool releaseChains;
-    private byte headDrag;
 
-    internal CrusherMotion(Vector origin, bool initialRight = false)
+    internal CrusherMotion(Vector origin, bool initialRight = false, Vector? headSlot = null)
     {
-        BodyOrigin = HeadOrigin = origin;
+        BodyOrigin = origin;
+        HeadOrigin = headSlot ?? origin;
+        FollowBody();
         AnchorX = unchecked((ushort) origin.X.Floor());
         this.initialRight = initialRight;
         Set(BodyAnimation, 1);
@@ -129,6 +130,17 @@ internal sealed class CrusherMotion
             BodyPhase = 6;
         }
     }
+    internal bool Retiring { get; private set; }
+
+    // $82:9710 checks $82:806E before dispatching the body. Both pools
+    // retain their last pose until their next dispatch releases the slots.
+    internal void CheckViewport(int left, int top, int width, int height)
+    {
+        int x = BodyOrigin.X.Floor() - left, y = BodyOrigin.Y.Floor() - top;
+        if (x < -64 || x >= width + 64 || y < -64 || y >= height + 64)
+            Retiring = true;
+    }
+
     internal void Despawn()
     {
         BodyAlive = HeadAlive = ChainsPresent = false;
@@ -137,7 +149,7 @@ internal sealed class CrusherMotion
     internal void AdvanceBody(Func<CrusherTerrainQuery, X1TerrainResult> terrain, Func<Vector, byte> tile,
         Action<Vector, int> effect, Func<Vector, bool> burst, bool shakeTick = true)
     {
-        if (!BodyAlive)
+        if (!BodyAlive || Retiring)
             return;
         switch (BodyPhase)
         {
@@ -232,6 +244,7 @@ internal sealed class CrusherMotion
                             shake = unchecked((short) -shake);
                         }
                         Animate(BodyAnimation);
+                        FollowBody();
                         return;
                     case 4:
                         if (bodySignal < 0)
@@ -287,6 +300,11 @@ internal sealed class CrusherMotion
     internal void AdvanceHead(Func<CrusherTerrainQuery, X1TerrainResult> terrain, Func<Vector, byte> tile,
         Func<ushort> random, Func<bool> allocateChains, Action<Vector> breakTerrain, Action<Vector, int> effect)
     {
+        if (Retiring)
+        {
+            Despawn();
+            return;
+        }
         if (!HeadAlive)
             return;
         if (!headInitialized)
@@ -374,7 +392,6 @@ internal sealed class CrusherMotion
                         headEntered = true;
                         headClock = 30;
                         headFlightClock = 0;
-                        headDrag = 0;
                         headLandings = 0;
                         Set(HeadAnimation, 4);
                     }
@@ -401,6 +418,9 @@ internal sealed class CrusherMotion
                             bodyEntered = false;
                             return;
                         }
+                        // $82:875F allocates the links and ends this tick.
+                        PositionChains();
+                        return;
                     }
                     MoveHead(terrain, true);
                     if ((lastHeadContact & 4) != 0)
@@ -501,15 +521,13 @@ internal sealed class CrusherMotion
         {
             // 82:89B2 invokes terrain writes/effects only for masked solid types.
             bool sound = false;
-            headDrag = 0;
+            // $1F holds tile replacement flags only. $82:8AA9 clears it before motion.
             foreach (int dx in new[] { 8, -8 })
             {
                 Vector point = HeadOrigin.RoundToFloor() + (dx, 24);
                 byte code = tile(point);
                 if (code < 52)
                     continue;
-                if (code == 53)
-                    headDrag = 8;
                 if (!sound)
                 {
                     breakTerrain(HeadOrigin);
@@ -523,13 +541,15 @@ internal sealed class CrusherMotion
     {
         var previous = HeadOrigin;
         HeadUpward = unchecked((short) (HeadUpward - 64));
-        HeadHorizontal = unchecked((short) (HeadHorizontal - headDrag));
         HeadOrigin = Add(HeadOrigin, HeadHorizontal, HeadUpward);
         if (active)
         {
-            if (headFlightClock < 0)
+            // $82:8780 skips the decrement on a negative timer. $82:87B7
+            // continues decrementing after transferring motion to the carrier.
+            bool pulling = headFlightClock < 0;
+            if (pulling)
                 BodyOrigin = Add(BodyOrigin, 0, HeadUpward);
-            else if (--headFlightClock == 0)
+            if ((!pulling || HeadStep == 6) && --headFlightClock == 0)
             {
                 headFlightClock = -1;
                 headFlight++;
@@ -538,6 +558,8 @@ internal sealed class CrusherMotion
         }
         var result = terrain(new(true, previous, HeadOrigin, HeadUpward, unchecked((byte) headFlightClock)));
         HeadOrigin = result.Origin;
+        // $2F doubles as the terrain airborne byte. Landing clears it.
+        headFlightClock = unchecked((sbyte)result.Airborne);
         lastHeadContact = result.Contact;
     }
     private bool FindDiggable(Func<Vector, byte> tile)

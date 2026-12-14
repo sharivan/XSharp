@@ -21,6 +21,7 @@ public sealed class Crusher : OriginalAnimatedEnemy
     /// <summary>Use source map replacements only in revision-matched imported X1 levels.</summary>
     public bool UseOriginalTerrainPatches { get; set; } = true;
     private byte terrainBelow, terrainSide;
+    private EntityReference<CrusherHead> headReference;
     [Precache]
     internal static void Precache()
     {
@@ -43,23 +44,49 @@ public sealed class Crusher : OriginalAnimatedEnemy
     {
         CheckCollisionWithWorld = CheckCollisionWithSolidSprites = false;
         terrainBelow = terrainSide = 0;
-        Motion = new(Origin, (Subtype & 64) != 0);
-        OriginalAnimation = Motion.BodyAnimation;
-        if (Engine.Entities.Count >= Consts.MAX_ENTITIES - 1)
+        bool right = (Subtype & 64) != 0;
+        headReference = null;
+        var pool = Engine.UseOriginalObjectSlots && Engine.CurrentGame == OriginalGame.X1
+            ? SnesObjectPoolController.GetOrCreate(Engine, 0x1428, 64, 8).Pool : null;
+        if (pool?.HasFree == false || Engine.Entities.Count >= Consts.MAX_ENTITIES - 1)
         {
+            Motion = new(Origin, right);
+            OriginalAnimation = Motion.BodyAnimation;
             Motion.Despawn();
             return;
         }
-        var head = Engine.Entities.Create<CrusherHead>().Target;
+        headReference = Engine.Entities.Create<CrusherHead>();
+        var head = headReference.Target;
+        Vector? headSlot = null;
+        if (pool != null && pool.TryAllocate(head.Index, out var slot))
+        {
+            head.Reserved = true;
+            headSlot = slot.ApplyFractions(Origin);
+        }
+        Motion = new(Origin, right, headSlot);
+        OriginalAnimation = Motion.BodyAnimation;
         head.Motion = Motion;
         head.Owner = Engine.Entities.GetReferenceTo(this);
         head.Origin = Motion.HeadOrigin;
         head.Spawn();
     }
+    protected override bool AutomaticallyRetireOffscreen => false;
     protected override void ThinkOriginalControl()
     {
+        if (Motion.Retiring)
+        {
+            Motion.Despawn();
+            RetireForProximity();
+            return;
+        }
+        if (KillOnOffscreen && Engine.Camera is { } camera)
+            Motion.CheckViewport(camera.Left.Floor(), camera.Top.Floor(), camera.Width.Floor(), camera.Height.Floor());
         Motion.AdvanceBody(Resolve, CrusherServices.Tile,
             (p, row) => CrusherServices.Explode(this, p, row), CrusherBurst.Emit, (Engine.FrameCounter & 1) != 0);
+        // The head pool runs first. Refresh the attached pose after the
+        // carrier copies its integer coordinates on patrol and wind-up.
+        if (headReference?.Target is { Alive: true, MarkedToRemove: false } head)
+            head.Origin = Motion.HeadOrigin;
         Origin = Motion.BodyOrigin;
         Direction = Motion.Facing;
         Velocity = (FixedSingle.FromSubpixels(Motion.BodyHorizontal), FixedSingle.FromSubpixels(-Motion.BodyUpward));

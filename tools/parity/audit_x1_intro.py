@@ -66,6 +66,22 @@ def jamminger_rows(directory, offset=0):
                        camera['camera_x'], camera['camera_y'])
 
 
+def crusher_rows(directory):
+    scene = (directory / 'scene.bin').read_bytes()
+    rows = list(csv.DictReader((directory / 'frames.csv').read_text().splitlines()))
+    for frame in range(1420, 1672):
+        data = scene[frame*SIZE:(frame+1)*SIZE]
+        body, head = data[0xE68:0xEA8], data[0x1428:0x1468]
+        if body[10] != 15 or head[10] != 9 or not body[0] or not head[0]:
+            raise ValueError(f'Crusher pair absent at {frame}')
+        yield (frame, rows[frame]['logic_counter'], body[2], body[3] if body[2] == 4 else 0,
+               int.from_bytes(body[4:7], 'little'), int.from_bytes(body[7:10], 'little'),
+               int.from_bytes(body[26:28], 'little', signed=True),
+               int.from_bytes(body[28:30], 'little', signed=True), body[23] & 127, head[2],
+               int.from_bytes(head[5:7], 'little'), int.from_bytes(head[8:10], 'little'),
+               rows[frame-1]['camera_x'], rows[frame-1]['camera_y'], body[1])
+
+
 def main():
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument('captures', type=Path)
@@ -85,6 +101,11 @@ def main():
                          'horizontal', 'upward', 'image', 'contact', 'cameraX', 'cameraY'))
         writer.writerows(jamminger_rows(args.captures / '3'))
         writer.writerows(jamminger_rows(args.captures / '4', results[3]['source']['frames']))
+    with (args.output / 'crusher.csv').open('w', newline='') as stream:
+        writer = csv.writer(stream, lineterminator='\n')
+        writer.writerow(('frame', 'clock', 'phase', 'drillStep', 'x', 'y', 'horizontal', 'upward',
+                         'image', 'headPhase', 'headX', 'headY', 'cameraX', 'cameraY', 'dispatch'))
+        writer.writerows(crusher_rows(args.captures / '0'))
     for i, result in enumerate(results):
         (args.output / f'{i}.json').write_text(json.dumps(result, separators=(',', ':')) + '\n', encoding='utf8')
 

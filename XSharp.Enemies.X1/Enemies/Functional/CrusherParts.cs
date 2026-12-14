@@ -16,7 +16,9 @@ internal sealed class CrusherHead : Enemy
     private byte terrainBelow, terrainSide;
     private long initializedFrame;
     public override OriginalGame SoundGame => OriginalGame.X1;
-    public override int ControllerPriority => 100;
+    // Attached heads are retired by their carrier. Detached heads are independent.
+    protected override bool AutomaticallyRetireOffscreen => Motion is { BodyAlive: false };
+    public override int ControllerPriority => -1;
     [Precache]
     internal static void Precache()
     {
@@ -56,6 +58,7 @@ internal sealed class CrusherHead : Enemy
         return CrusherServices.Resolve(q, ref terrainBelow, ref terrainSide, Motion.Facing == Direction.RIGHT);
     }
 
+    internal bool Reserved;
     private void Sync()
     {
         Origin = Motion.HeadOrigin;
@@ -146,6 +149,11 @@ internal sealed class CrusherHead : Enemy
     }
     protected override void OnDeath()
     {
+        if (Reserved)
+        {
+            SnesObjectPoolController.GetOrCreate(Engine, 0x1428, 64, 8).Pool.Release(Index, Origin);
+            Reserved = false;
+        }
         if (Motion.HeadAlive)
             Motion.Despawn();
         base.OnDeath();
