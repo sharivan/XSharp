@@ -8,9 +8,41 @@ Supported source is the X3 USA headerless ROM with SHA1
 B226F7EC59283B05C1E276E2F433893F45027CAC.
 
 X3GravityWellControl implements the two projectile state machines without a
-graphics or sound host. It is not yet registered as a playable weapon. The
-host still needs the player cast, field scans, particle allocation,
-resident graphics, audio routing, inventory and movie validation.
+graphics or sound host. The optional X3 profile registers gravity_well.
+In LevelSandbox set XSHARP_WEAPONS=gravity_well and XSHARP_WEAPON=gravity_well.
+Equip X3 arms for the charged action. Hold through the first well's return
+before releasing. A single active well owns the slot ($06:B380[6] = 1).
+
+## Gameplay integration
+
+Selection $0C reads 256 units at $06:B35E and zero additional units at
+$06:B374. The native armor discounts still apply. $04:A255 selects player
+state $6E. Assemblies $33 and $34 share $3F:D09E. Ground script $23 at
+$3F:D26A runs 3+3+8+3+3+16 ticks before marker $40. Air script $24 at
+$3F:D296 runs 3+3+3+16. The weapon counts up to the marker while holding
+the firing pose. $01:8C7C reads $1FD1 bit 1 for the higher arm offset.
+The ordinary return tests the 8-pixel half extents at $06:B9E0 against
+the player. The field dispatches capture requests independently of direct
+weapon damage and waits for hidden rising targets at charged expiry.
+
+The engine currently uses a procedural vortex when the composed atlas is
+absent. Native player pose graphics and movement lock, charged particles,
+per-slot enemy projectile eligibility, audible cue validation and movie
+comparison are pending. The attack scans eligible engine entities rather
+than imposing WRAM pool sizes on custom layouts.
+
+Run the muted gameplay checks after building XSharp.Assets.X3 and the smoke host.
+
+~~~powershell
+$pkg = (Resolve-Path XSharp.Assets.X3/bin/Debug/net9.0/XSharp.Assets.X3.dll).Path
+dotnet run --no-build --project tests/XSharp.LevelSmoke -- --penguin 0 --gravity-well "--asset-package=$pkg"
+dotnet run --no-build --project tests/XSharp.LevelSmoke -- --penguin 0 --demo-assets-only
+~~~
+
+The first run checks input, return, cast, debits, expiry and restore using
+the mounted X3 package. The second checks the absence of X3 dependencies.
+GravityWellIntegrationTests exercises interrupted and completed aerial casts
+with an isolated receiver.
 
 ## Reviewed enemy reactions
 

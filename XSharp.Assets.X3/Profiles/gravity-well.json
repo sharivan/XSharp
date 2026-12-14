@@ -1,0 +1,14 @@
+{
+  "schema": 1,
+  "kind": "special-weapon",
+  "id": "gravity_well",
+  "name": "Gravity Well",
+  "sourceGame": "X3",
+  "energyCapacity": 7168,
+  "energyUnitsPerPoint": 256,
+  "shotCost": 256,
+  "chargedShotCost": 256,
+  "nativeEnergyCosts": true,
+  "minimumShotEnergy": 256,
+  "chargeGame": "X3"
+}

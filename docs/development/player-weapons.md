@@ -179,6 +179,7 @@ Separate extractor keys retain both reviews. Frost Shield now includes all
 63 OAM images and 20 animation selectors. See
 [the corrected packet](../parity/x3-frost-shield/README.md) and
 [the preserved Gravity Well source](../parity/x3-gravity-well/README.md).
-Frost Shield is registered when its X3 profile is available. Gravity Well
-has a standalone controller for motion and timing. It still requires
-receiver reactions, cast and presentation integration before registration.
+Frost Shield and Gravity Well register independently when their X3 profiles
+are available. Gravity Well uses the native projectile controller and the
+reviewed enemy reactions. See its packet for cast timing and remaining
+presentation and parity gaps.
