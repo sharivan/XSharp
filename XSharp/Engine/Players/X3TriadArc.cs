@@ -1,0 +1,135 @@
+using XSharp.Engine.Parity;
+using XSharp.Math.Fixed;
+using XSharp.Math.Fixed.Geometry;
+using SerializableAttribute = XSharp.Serialization.SerializableAttribute;
+using static XSharp.Engine.Players.X3TriadThunderData;
+
+namespace XSharp.Engine.Players;
+
+/// <summary>X3 USA actor $1B, connecting arcs and outgoing lightning.</summary>
+[Serializable]
+internal sealed class X3TriadArc
+{
+    private X3WeaponAnimation animation = new();
+    private SnesObjectSlot slot;
+    private int contact;
+    private int index;
+    public byte Routine { get; private set; }
+    public int Phase { get; private set; }
+    public int Timer { get; private set; }
+    public bool Visible { get; private set; }
+    public bool CanDamage { get; private set; }
+    public bool Mirror { get; private set; }
+    public bool Flip { get; private set; }
+    public byte? Sound { get; private set; }
+    public byte Image => animation.Frame;
+    public Vector Origin { get; private set; }
+    public Vector Velocity { get; private set; }
+    public bool ScatterRequested { get; private set; }
+    private static byte Data(int address) => ArcData[address - 0xB93C];
+    private static int Word(int address) => unchecked((short)(Data(address) | Data(address + 1) << 8));
+    public Box Hitbox => new(((sbyte)Data(contact) * (Mirror ? -1 : 1), (sbyte)Data(contact + 1) * (Flip ? -1 : 1)),
+        (-Data(contact + 2), -Data(contact + 3)), (Data(contact + 2), Data(contact + 3)));
+
+    private void Select(int address)
+    {
+        int selector = Data(address + index);
+        Mirror = (selector & 128) != 0;
+        animation.Set(11, (byte)(selector & 127));
+    }
+
+    public void Begin(int node, bool outgoing, bool flipped, X3TriadNode.Input input, SnesObjectSlot allocation = default)
+    {
+        if ((uint)node > 2) throw new System.ArgumentOutOfRangeException(nameof(node));
+        index = node;
+        slot = allocation;
+        Routine = 2;
+        Phase = outgoing ? 4 : 0;
+        Timer = outgoing ? 0 : 30;
+        CanDamage = outgoing;
+        ScatterRequested = false;
+        Sound = outgoing ? (byte)0x3E : (byte)0x3D;
+        Flip = flipped;
+        Select(outgoing ? 0xB995 : 0xB983);
+        Velocity = Vector.NULL_VECTOR;
+        if (outgoing)
+        {
+            int i = Data(0xB980 + index) * 2;
+            Velocity = new(FixedSingle.FromSubpixels(4 * Speeds[i]),
+                FixedSingle.FromSubpixels((Flip ? 4 : -4) * Speeds[i + 1]));
+            UpdateContact();
+        }
+        else contact = index == 0 ? 0xB940 : 0xB944;
+        Follow(input.Player);
+        Draw(input);
+    }
+
+    private void Follow(Vector player)
+    {
+        int p = (Phase < 4 ? 0xB989 : 0xB9B0) + index * 4;
+        Origin = slot.ApplyFractions(player.RoundToFloor() + (Word(p), (Flip ? -1 : 1) * Word(p + 2)));
+    }
+
+    private void Draw(X3TriadNode.Input input)
+    {
+        int x = Origin.X.Floor() - input.CameraX, y = Origin.Y.Floor() - input.CameraY;
+        Visible = x >= -32 && x < input.Width + 32 && y >= -32 && y < input.Height + 32;
+    }
+
+    private void UpdateContact()
+    {
+        int flags = animation.Flags & 127;
+        int alternate = flags & 0x30;
+        contact = index == 0 ? 0xB968 + flags * 4 :
+            (animation.Remaining & 1) == 0 && alternate != 0 ? 0xB95C + (alternate - 16) / 4 :
+            0xB948 + flags * 4;
+    }
+
+    private void End()
+    {
+        CanDamage = false;
+        Routine = 10;
+    }
+
+    public void Step(X3TriadNode.Input input)
+    {
+        Sound = null;
+        ScatterRequested = false;
+        if (Routine == 0) return;
+        if (Routine == 10) { Routine = 0; Visible = false; return; }
+        if (Phase != 6 && !input.Linked)
+        {
+            ScatterRequested = true;
+            End();
+            return;
+        }
+
+        if (Phase == 0)
+        {
+            if (animation.Flags != 0) CanDamage = true;
+            if (--Timer == 0) { Phase = 2; Select(0xB986); }
+            else animation.Advance();
+        }
+        else if (Phase == 2)
+        {
+            if (animation.Flags != 0) CanDamage = false;
+            animation.Advance();
+            if (animation.Marker && animation.Remaining == 1) { End(); return; }
+        }
+        else
+        {
+            animation.Advance();
+            UpdateContact();
+            if (Phase == 6)
+            {
+                if (!Visible) { End(); return; }
+                Origin += Velocity;
+                Draw(input);
+                return;
+            }
+            if (animation.Marker && animation.Remaining == 1) Phase = 6;
+        }
+        Follow(input.Player);
+        Draw(input);
+    }
+}

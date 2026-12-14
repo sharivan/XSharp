@@ -34,6 +34,7 @@ internal sealed class X3WeaponAnimation
     private int entry;
     private X3BusterAnimationScript Script => sheet switch
     {
+        0x0B => X3TriadThunderData.Get(Selector),
         0x0F => X3GravityWellData.Get(Selector),
         0x10 => X3FrostShieldData.Get(Selector),
         0x13 => X3TornadoFangData.Get(Selector),
