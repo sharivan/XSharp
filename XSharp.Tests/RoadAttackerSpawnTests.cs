@@ -9,6 +9,36 @@ namespace XSharp.Tests;
 
 public partial class CommonEnemyIntegrationTests
 {
+    [Fact]
+    public void RoadAttackerDeckTracksTheShellAcrossDriverLossAndStopping()
+    {
+        Prepare(typeof(RoadAttacker));
+        Floor();
+        var player = Target();
+        var car = (RoadAttacker)Spawn(typeof(RoadAttacker));
+        void Tick()
+        {
+            car.PreThink();
+            car.DoFrame();
+            car.PostThink();
+        }
+        void Deck(int width, int top)
+        {
+            Assert.Equal(width, car.Hitbox.Width.Floor());
+            Assert.Equal(top, (car.Hitbox.Top - car.Origin.Y - car.BodyOffset).Floor());
+        }
+        player.Hurt(car, car.Health);
+        Tick();
+        Deck(58, -8);
+        Tick();
+        Deck(56, -5);
+        player.Hurt(car, car.Health);
+        Tick();
+        Deck(56, -5);
+        Tick();
+        Deck(56, -3);
+    }
+
     [X1RomFact]
     public void RoadAttackerIntroEventExportsOneCarrierAtTheNativePlacement()
     {

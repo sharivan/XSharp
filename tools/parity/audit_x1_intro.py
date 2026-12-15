@@ -98,7 +98,10 @@ def road_rows(directory, clip, first, last):
                int.from_bytes(body[26:28], 'little', signed=True),
                int.from_bytes(body[28:30], 'little', signed=True),
                body[23] & 127, body[54], shell[23] & 127,
-               int.from_bytes(shell[8:10], 'little') - int.from_bytes(body[8:10], 'little'))
+               int.from_bytes(shell[8:10], 'little') - int.from_bytes(body[8:10], 'little'),
+               int(rows[frame]['y']) // 256,
+               int.from_bytes(shell[5:7], 'little') - int.from_bytes(shell[34:36], 'little'),
+               int.from_bytes(shell[8:10], 'little') - int.from_bytes(shell[36:38], 'little'))
 
 
 def carrier_rows(captures):
@@ -172,7 +175,8 @@ def main():
     with (args.output / 'road.csv').open('w', newline='') as stream:
         writer = csv.writer(stream, lineterminator='\n')
         writer.writerow(('clip', 'frame', 'clock', 'playerX', 'riding', 'phase', 'step', 'hp',
-                         'x', 'y', 'horizontal', 'upward', 'image', 'cooldown', 'shell', 'offset'))
+                         'x', 'y', 'horizontal', 'upward', 'image', 'cooldown', 'shell', 'offset',
+                         'playerY', 'shellDX', 'shellDY'))
         writer.writerows(road_rows(args.captures / '4', 4, 81, results[4]['source']['frames']))
         writer.writerows(road_rows(args.captures / '5', 5, 1, 42))
     for i, result in enumerate(results):

@@ -63,7 +63,10 @@ public sealed class IntroRoadAttackerTests
             var r = Array.ConvertAll(line.Split(','), int.Parse);
             if (r[2] != clock)
             {
+                var before = motion.ShellOrigin;
                 motion.Advance(r[3], riding, Tile, () => rolls[shots++]);
+                if (riding)
+                    Assert.Equal(new Vector(r[17], r[18]), motion.ShellOrigin - before);
                 switch (r[1])
                 {
                     case 93: motion.Hit(3); break;
@@ -72,13 +75,16 @@ public sealed class IntroRoadAttackerTests
                     case 580: motion.Hit(0); break;
                 }
             }
-            riding = r[4] != 0;
+            var player = new Vector(r[3], r[16]);
+            riding = motion.Phase is 4 or 6 && RoadAttackerMotion.OnDeck(
+                player + XSharp.Engine.Consts.HITBOX, motion.Origin.RoundToFloor() + motion.Deck);
+            Assert.True(riding == (r[4] != 0), $"Rider contact mismatch at {line}");
             clock = r[2];
             count++;
             int[] actual = [motion.Phase, motion.Step, motion.HP, motion.Origin.X.RawValue >> 8,
                 motion.Origin.Y.RawValue >> 8, motion.Horizontal, motion.Upward, motion.Wheels.Frame,
                 motion.Cooldown, motion.Body.Frame, motion.BodyOffset];
-            Assert.True(actual.SequenceEqual(r[5..]), $"Expected {line}, actual {string.Join(',', actual)}");
+            Assert.True(actual.SequenceEqual(r[5..16]), $"Expected {line}, actual {string.Join(',', actual)}");
         }
         Assert.Equal(1132, count);
         Assert.Equal(4, shots);

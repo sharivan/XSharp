@@ -125,6 +125,13 @@ the runtime map patches, or the player's trajectory.
 
 ## Road Attacker
 
+**Status: incomplete.** Pursuit, proximity placement, carrier delivery and
+vehicle retirement are implemented, with captured-frame tests for the observed
+clips. This does not yet reproduce the complete Intro encounter. The player
+ride/contact transitions, vehicle debris, companion carrier actor, ship
+presentation and Vile handoff still need implementation or verification. Keep
+this status with the enemy parity work when resuming.
+
 The first pair at $0EE8 and $0F28 in TAScar continues into cars before Vile.
 The fixture covers 1,132 consecutive samples (81..1170 and 1..42). The last
 sample precedes retirement. The test supplies player X, the previous rider flag,

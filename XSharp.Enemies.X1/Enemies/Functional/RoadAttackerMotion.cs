@@ -19,6 +19,23 @@ internal sealed class RoadAttackerMotion
     private int compression, target, springClock, impulse;
     private bool passenger;
     internal int BodyOffset, Destruction;
+    // $81:DD90 / $81:DDA8 replace the shell box on the first update of
+    // each chassis state. Keep the previous box on the transition frame.
+    private int deckPhase;
+    internal Vector ShellOrigin => Origin.RoundToFloor() + (0, BodyOffset);
+
+    // $86:C92B..C936. The original resolves contact one pixel inside the
+    // upper edge. XSharp uses touching edges for a supported sprite.
+    internal Box Deck => deckPhase switch
+    {
+        4 => new(-28, BodyOffset - 5, 56, 15),
+        6 => new(-28, BodyOffset - 3, 56, 13),
+        _ => new(-29, BodyOffset - 8, 58, 17)
+    };
+
+    internal static bool OnDeck(Box feet, Box support) =>
+        feet.Right > support.Left && feet.Left < support.Right && feet.Bottom == support.Top;
+
     private byte airborne = 255, below, side;
     private static readonly int[] Shake = [1, -2, 2, -2];
     private static readonly int[] Delay = [70,90,90,100,90,90,100,70,90,100,70,90,100,90,90,70];
@@ -282,6 +299,7 @@ internal sealed class RoadAttackerMotion
         int sign = Right ? 1 : -1;
         if (Step == 0)
         {
+            deckPhase = Phase;
             HP = Phase == 4 ? 4 : 3;
             timer = 255;
             Set(Body, Phase == 4 ? 1 : 2);

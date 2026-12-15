@@ -88,14 +88,16 @@ public sealed class RoadAttacker : OriginalAnimatedEnemy
         var support = Hitbox.RoundOriginToFloor();
         var feet = player.Hitbox.RoundOriginToFloor();
         bool riding = coasting && !player.NoClip && player.Velocity.Y >= 0 &&
-            feet.Right > support.Left && feet.Left < support.Right && (feet.Bottom - support.Top).Abs <= 1;
-        var before = Origin;
+            RoadAttackerMotion.OnDeck(feet, support);
+        // $81:DE0C transfers the integer displacement of the shell, including
+        // suspension travel. The chassis keeps its own fractional position.
+        var before = motion.ShellOrigin;
         motion.Advance(player.Origin.X.Floor(), riding, CollisionAt, Shoot);
         Direction = motion.Right ? Direction.RIGHT : Direction.LEFT;
         Origin = motion.Origin;
         Velocity = (FixedSingle.FromSubpixels(motion.Horizontal), FixedSingle.FromSubpixels(-motion.Upward));
         if (riding)
-            CarryRider(player, support, Origin - before);
+            CarryRider(player, support, motion.ShellOrigin - before);
         if (motion.Phase == 4)
             coasting = true;
         if (coasting)
@@ -131,7 +133,7 @@ public sealed class RoadAttacker : OriginalAnimatedEnemy
 
     internal int BodyOffset => motion.BodyOffset;
     internal int BodyFrame => motion.Body.Frame;
-    protected override Box GetHitbox() => coasting ? new(-28, -6, 56, 16) : new(-24, -14, 48, 24);
+    protected override Box GetHitbox() => coasting ? motion.Deck : new(-24, -14, 48, 24);
     protected override bool OnBreak() => motion?.Destruction >= 15;
     protected override void OnTakeDamagePost(Sprite attacker, FixedSingle damage)
     {
