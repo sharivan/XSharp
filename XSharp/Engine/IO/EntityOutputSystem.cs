@@ -48,7 +48,9 @@ public sealed partial class EntityOutputSystem
     private readonly BaseEngine engine;
     private readonly Func<long> frameClock;
     private long CurrentFrame => frameClock?.Invoke() ?? engine.FrameCounter;
+    // Keep the authored/prepended order for subscriptions and snapshots, and index individual deliveries.
     private readonly List<LevelOutputConnection> connections = [];
+    private readonly Dictionary<Guid, LevelOutputConnection> connectionsById = [];
     // A zero-delay input can enqueue more work while Drain is running.
     // Keep the earliest frame first, with FIFO order for tied deadlines.
     private readonly SortedSet<Pending> pending = new(Comparer<Pending>.Create(static (a, b) =>
@@ -61,6 +63,7 @@ public sealed partial class EntityOutputSystem
     private readonly Dictionary<(Guid, Entity), Subscription> subscriptions = new(new SubscriptionComparer());
     private readonly Dictionary<Guid, Entity> authored = [];
     private readonly Dictionary<Entity, string> identities = new(ReferenceEqualityComparer.Instance);
+    private readonly Dictionary<string, Entity> entitiesByToken = new(StringComparer.Ordinal);
     private readonly HashSet<Guid> isolated = [];
     private readonly HashSet<string> manualFaults = new(StringComparer.OrdinalIgnoreCase);
     private readonly HashSet<string> warnings = new(StringComparer.OrdinalIgnoreCase);
@@ -102,6 +105,8 @@ public sealed partial class EntityOutputSystem
             throw new InvalidDataException("Invalid level output connections.");
         Reset();
         connections.AddRange(all.Select(c => c with { Source = c.Source ?? "", Output = c.Output ?? "", Target = c.Target ?? "", Input = c.Input ?? "" }));
+        foreach (var connection in connections)
+            connectionsById.Add(connection.Id, connection);
     }
 
     public void Unbind()
@@ -116,11 +121,13 @@ public sealed partial class EntityOutputSystem
         generation++;
         Unbind();
         connections.Clear();
+        connectionsById.Clear();
         runtimeOwners.Clear();
         pending.Clear();
         legacyConsumed.Clear();
         fireCounts.Clear();
         identities.Clear();
+        entitiesByToken.Clear();
         authored.Clear();
         isolated.Clear();
         manualFaults.Clear();
@@ -144,7 +151,7 @@ public sealed partial class EntityOutputSystem
             item.Event.RemoveEventHandler(item.Source, item.Handler);
             subscriptions.Remove(key);
         }
-        var connection = connections.FirstOrDefault(c => c.Id == id);
+        var connection = connectionsById.GetValueOrDefault(id);
         string message = $"Connection {id}: {connection?.Source}.{connection?.Output} -> {connection?.Target}.{connection?.Input} isolated: {reason}";
         if (runtimeOwners.TryGetValue(id, out string owner))
             WarnOnce($"runtime-dispatch|{owner}|{connection?.Output}|{connection?.Target}|{connection?.Input}|{reason}", message);
@@ -204,12 +211,18 @@ public sealed partial class EntityOutputSystem
         if (!Exists(entity))
             return null;
         if (!identities.TryGetValue(entity, out string token))
-            identities.Add(entity, token = Guid.NewGuid().ToString("N"));
+            RegisterIdentity(entity, token = Guid.NewGuid().ToString("N"));
         return token;
     }
+    private void RegisterIdentity(Entity entity, string token)
+    {
+        identities.Add(entity, token);
+        entitiesByToken.Add(token, entity);
+    }
+
     private Entity Resolve(string token)
     {
-        return token == null ? null : identities.FirstOrDefault(p => p.Value == token && Selector.CanTarget(p.Key)).Key;
+        return token != null && entitiesByToken.TryGetValue(token, out var entity) && Selector.CanTarget(entity) ? entity : null;
     }
 
     internal string CaptureEntityIdentity(Entity entity)
@@ -239,7 +252,8 @@ public sealed partial class EntityOutputSystem
     public void Bind()
     {
         RetireRuntimeOutputs();
-        foreach (var key in subscriptions.Keys.Where(k => !Exists(k.Item2) || !connections.Any(c => c.Id == k.Item1 && Sources(c).Any(e => ReferenceEquals(e, k.Item2)))).ToArray())
+        foreach (var key in subscriptions.Keys.Where(k => !Exists(k.Item2) || !connectionsById.TryGetValue(k.Item1, out var connection) ||
+            !Sources(connection).Any(e => ReferenceEquals(e, k.Item2))).ToArray())
         {
             var item = subscriptions[key];
             item.Event.RemoveEventHandler(item.Source, item.Handler);
@@ -251,6 +265,7 @@ public sealed partial class EntityOutputSystem
             foreach (var key in fireCounts.Keys.Where(k => k.Source == token).ToArray())
                 fireCounts.Remove(key);
             identities.Remove(entity);
+            entitiesByToken.Remove(token);
         }
         foreach (var id in authored.Keys.Where(id => !Exists(authored[id])).ToArray())
             authored.Remove(id);
@@ -370,7 +385,7 @@ public sealed partial class EntityOutputSystem
     {
         if (isolated.Contains(id) || !Exists(source))
             return;
-        var connection = connections.FirstOrDefault(c => c.Id == id);
+        var connection = connectionsById.GetValueOrDefault(id);
         if (connection == null)
             return;
         if (legacyConsumed.Contains(id))
@@ -462,7 +477,7 @@ public sealed partial class EntityOutputSystem
             pending.Remove(call);
             budget--;
             bool direct = call.Connection == Guid.Empty;
-            var connection = direct ? null : connections.FirstOrDefault(c => c.Id == call.Connection);
+            var connection = direct ? null : connectionsById.GetValueOrDefault(call.Connection);
             if (!direct && (connection == null || isolated.Contains(call.Connection)))
                 continue;
             var caller = Resolve(call.Caller);
@@ -535,7 +550,7 @@ public sealed partial class EntityOutputSystem
                 pending.Remove(call);
                 WarnOnce("direct-budget", "Direct entity input execution budget reached; possible output cycle.");
             }
-            else if (connections.Any(c => c.Id == call.Connection && c.FireLimit < 0))
+            else if (connectionsById.GetValueOrDefault(call.Connection) is { FireLimit: < 0 })
                 Isolate(call.Connection, "Entity output execution budget reached; possible output cycle.");
         }
     }
@@ -732,7 +747,7 @@ public sealed partial class EntityOutputSystem
         return JsonSerializer.Serialize(new Snapshot(connections.ToArray(), pending.OrderBy(p => p.Order).ToArray(), legacyConsumed.ToArray(),
         identities.Where(p => Exists(p.Key)).Select(p => new Identity(p.Key.Index, p.Value)).ToArray(), order,
         authored.Where(p => Exists(p.Value)).Select(p => new AuthoredIdentity(p.Key, p.Value.Index)).ToArray(), propertyLinks.ToArray(), isolated.ToArray(), manualFaults.ToArray(),
-        fireCounts.Where(p => identities.Any(i => i.Value == p.Key.Source && Exists(i.Key)))
+        fireCounts.Where(p => entitiesByToken.TryGetValue(p.Key.Source, out var source) && Exists(source))
             .Select(p => new FireState(p.Key.Connection, p.Key.Source, p.Value)).ToArray(), warnings.ToArray(),
         runtimeOwners.Select(p => new RuntimeOwner(p.Key, p.Value)).ToArray()));
     }
@@ -740,30 +755,36 @@ public sealed partial class EntityOutputSystem
     public void Restore(string json)
     {
         var snapshot = JsonSerializer.Deserialize<Snapshot>(json) ?? throw new InvalidDataException("Invalid entity I/O snapshot.");
-        bool HasConnection(Guid id) => snapshot.Connections.Any(c => c != null && c.Id == id);
+        if (snapshot.Connections == null || snapshot.Connections.Length > 4096)
+            throw new InvalidDataException("Invalid level output connections.");
+        var limits = new Dictionary<Guid, int>(snapshot.Connections.Length);
+        foreach (var connection in snapshot.Connections)
+            if (connection == null || !limits.TryAdd(connection.Id, connection.FireLimit))
+                throw new InvalidDataException("Invalid level output connections.");
         static bool ValidToken(string token) => token == null || Guid.TryParseExact(token, "N", out _);
-        if (snapshot.Connections == null || snapshot.Pending == null || snapshot.Consumed == null || snapshot.Identities == null || snapshot.Pending.Length > 4096 ||
+        if (snapshot.Pending == null || snapshot.Consumed == null || snapshot.Identities == null || snapshot.Pending.Length > 4096 ||
             snapshot.Identities.Length > 1788 || (snapshot.Authored?.Length ?? 0) > 1788 || (snapshot.Links?.Length ?? 0) > 65536 ||
             (snapshot.Isolated?.Length ?? 0) > 4096 || (snapshot.ManualFaults?.Length ?? 0) > 4096 || (snapshot.Warnings?.Length ?? 0) > 4096 ||
             (snapshot.FireCounts?.Length ?? 0) > 4096 * 1788 ||
             (snapshot.ManualFaults ?? []).Any(string.IsNullOrWhiteSpace) || (snapshot.Warnings ?? []).Any(string.IsNullOrWhiteSpace) ||
-            (snapshot.Isolated ?? []).Any(id => !HasConnection(id)) || snapshot.Order is < 0 or long.MaxValue ||
+            (snapshot.Isolated ?? []).Any(id => !limits.ContainsKey(id)) || snapshot.Order is < 0 or long.MaxValue ||
             snapshot.Pending.Any(p => p == null || p.Frame < 0 || p.Order < 0 || p.Order >= snapshot.Order || (p.Value?.Length ?? 0) > 16384 ||
                 !ValidToken(p.Caller) || !ValidToken(p.Activator) || !ValidToken(p.Searching) ||
-                (p.Connection == Guid.Empty ? string.IsNullOrWhiteSpace(p.DirectTarget) || string.IsNullOrWhiteSpace(p.DirectInput) || p.Payload == null : !HasConnection(p.Connection))) ||
+                (p.Connection == Guid.Empty ? string.IsNullOrWhiteSpace(p.DirectTarget) || string.IsNullOrWhiteSpace(p.DirectInput) || p.Payload == null : !limits.ContainsKey(p.Connection))) ||
             snapshot.Pending.Select(p => p.Order).Distinct().Count() != snapshot.Pending.Length ||
-            snapshot.Consumed.Any(id => !snapshot.Connections.Any(c => c != null && c.Id == id && c.FireLimit == 1)) ||
+            snapshot.Consumed.Any(id => limits.GetValueOrDefault(id) != 1) ||
             snapshot.Identities.Any(i => i == null || !Guid.TryParseExact(i.Token, "N", out _)) ||
             snapshot.Identities.Select(i => i.Token).Distinct().Count() != snapshot.Identities.Length ||
             snapshot.Identities.Select(i => i.Index).Distinct().Count() != snapshot.Identities.Length ||
             (snapshot.Authored ?? []).Any(a => a == null || a.Id == Guid.Empty) ||
+            (snapshot.Authored ?? []).Select(a => a.Id).Distinct().Count() != (snapshot.Authored?.Length ?? 0) ||
             (snapshot.Links ?? []).Any(l => l == null || string.IsNullOrWhiteSpace(l.Property) || string.IsNullOrWhiteSpace(l.Target) || !Guid.TryParseExact(l.Owner, "N", out _)) ||
             (snapshot.FireCounts ?? []).Any(f => f == null || f.Count < 1 || !Guid.TryParseExact(f.Source, "N", out _) ||
-                !snapshot.Connections.Any(c => c != null && c.Id == f.Connection && c.FireLimit >= f.Count)) ||
+                limits.GetValueOrDefault(f.Connection) < f.Count) ||
             (snapshot.FireCounts ?? []).GroupBy(f => (f.Connection, f.Source)).Any(g => g.Count() != 1))
             throw new InvalidDataException("Invalid or oversized entity I/O snapshot.");
         if ((snapshot.RuntimeOwners?.Length ?? 0) > 4096 ||
-            (snapshot.RuntimeOwners ?? []).Any(owner => owner == null || !HasConnection(owner.Connection) || !Guid.TryParseExact(owner.Owner, "N", out _)) ||
+            (snapshot.RuntimeOwners ?? []).Any(owner => owner == null || !limits.ContainsKey(owner.Connection) || !Guid.TryParseExact(owner.Owner, "N", out _)) ||
             (snapshot.RuntimeOwners ?? []).Select(owner => owner.Connection).Distinct().Count() != (snapshot.RuntimeOwners?.Length ?? 0))
             throw new InvalidDataException("Invalid runtime output ownership.");
         foreach (var call in snapshot.Pending)
@@ -779,7 +800,7 @@ public sealed partial class EntityOutputSystem
         foreach (var owner in snapshot.RuntimeOwners ?? []) runtimeOwners.Add(owner.Connection, owner.Owner);
         foreach (var item in snapshot.Identities)
             if (item.Index >= 0 && item.Index < engine.Entities.Items.Count && engine.Entities[item.Index] is { } entity)
-                identities[entity] = item.Token;
+                RegisterIdentity(entity, item.Token);
         foreach (var item in snapshot.Authored ?? [])
             if (item.Index >= 0 && item.Index < engine.Entities.Items.Count && engine.Entities[item.Index] is { } entity)
                 authored[item.Id] = entity;

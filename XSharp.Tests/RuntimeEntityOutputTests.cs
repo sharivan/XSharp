@@ -106,6 +106,40 @@ public partial class LadderGapPhysicsTests
     }
 
     [Fact]
+    public void IoSnapshotRejectsConflictingAuthoredTargetsWithoutRedirectingQueuedCalls()
+    {
+        var io = engine.EntityOutputs;
+        var first = OutputEntity<LogicalTimer>("shared");
+        var second = OutputEntity<LogicalTimer>("shared");
+        var id = Guid.NewGuid();
+        io.RegisterEntity(id, first);
+        io.RegisterEntity(Guid.NewGuid(), second);
+        io.EnqueueInput("@" + id.ToString("N"), "Increment", EntityIOValue.FromText("3"), 0);
+        var invalid = JsonNode.Parse(io.Capture())!;
+        invalid["Authored"]![1]!["Id"] = id;
+        Assert.Throws<InvalidDataException>(() => io.Restore(invalid.ToJsonString()));
+        io.Drain();
+        Assert.Equal(3, first.TickCounter);
+        Assert.Equal(0, second.TickCounter);
+    }
+
+    [Fact]
+    public void IoSnapshotReplacesTheEntireIdentityIndex()
+    {
+        var io = engine.EntityOutputs;
+        var first = OutputEntity<LogicalTimer>("first");
+        var second = OutputEntity<LogicalTimer>("second");
+        var original = io.CaptureEntityIdentity(first);
+        var saved = io.Capture();
+        var later = io.CaptureEntityIdentity(second);
+        io.Restore(saved);
+        Assert.Same(first, io.RestoreEntityIdentity(original));
+        Assert.Null(io.RestoreEntityIdentity(later));
+        io.Reset();
+        Assert.Null(io.RestoreEntityIdentity(original));
+    }
+
+    [Fact]
     public void RuntimeActionPrependsAndDoesNotRewriteAlreadyQueuedActions()
     {
         var source = OutputEntity<LogicalTimer>("source"); var sink = OutputEntity<EntityValueProbe>("sink");

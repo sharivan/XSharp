@@ -83,6 +83,7 @@ public sealed partial class EntityOutputSystem
                 var old = subscriptions[key]; old.Event.RemoveEventHandler(old.Source, old.Handler); subscriptions.Remove(key);
             }
             connections.Insert(0, connection);
+            connectionsById.Add(connection.Id, connection);
             runtimeOwners.Add(connection.Id, token);
             Bind();
             return !isolated.Contains(connection.Id);
@@ -99,9 +100,10 @@ public sealed partial class EntityOutputSystem
         if (runtimeOwners.Count == 0) return;
         var queued = pending.Select(call => call.Connection).ToHashSet();
         foreach (var id in runtimeOwners.Where(p => !queued.Contains(p.Key) &&
-            (Resolve(p.Value) == null || connections.FirstOrDefault(c => c.Id == p.Key) is { FireLimit: >= 0 } connection &&
+            (Resolve(p.Value) == null || connectionsById.GetValueOrDefault(p.Key) is { FireLimit: >= 0 } connection &&
                 fireCounts.GetValueOrDefault((p.Key, p.Value)) >= connection.FireLimit)).Select(p => p.Key).ToArray())
         {
+            connectionsById.Remove(id);
             runtimeOwners.Remove(id); connections.RemoveAll(c => c.Id == id); isolated.Remove(id); legacyConsumed.Remove(id);
             foreach (var key in fireCounts.Keys.Where(k => k.Connection == id).ToArray()) fireCounts.Remove(key);
         }

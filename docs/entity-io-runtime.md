@@ -38,6 +38,12 @@ numbers and an exhausted next sequence counter invalidate the snapshot before
 the live queue is replaced. RuntimeEntityOutputTests covers both invalid states
 and nested dispatch after restoring mixed deadlines.
 
+Each authored GUID must identify a single entry in the saved placement table.
+Conflicting entries fail validation before live events or subscriptions change.
+The reverse index from lifetime token to entity is rebuilt from the existing
+snapshot identity table and cleared on reset. Delayed delivery still checks
+the current slot occupant, removal flag and layout scope on every lookup.
+
 The added action belongs to the exact entity identity, independently of its
 current targetname. It does not attach to another entity sharing that name or
 reusing its factory slot. Runtime action ownership and finite fire counts are
