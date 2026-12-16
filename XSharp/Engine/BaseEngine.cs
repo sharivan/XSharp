@@ -4423,6 +4423,10 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
     }
 
     public EntityReference<ChangeDynamicPropertyTrigger> AddChangeDynamicPropertyTrigger(Vector origin, DynamicProperty prop, int forward, int backward, SplitterTriggerOrientation orientation)
+        => AddChangeDynamicPropertyTrigger(origin, prop, forward, backward, orientation, false);
+
+    internal EntityReference<ChangeDynamicPropertyTrigger> AddChangeDynamicPropertyTrigger(Vector origin, DynamicProperty prop,
+        int forward, int backward, SplitterTriggerOrientation orientation, bool streamWithCamera)
     {
         ChangeDynamicPropertyTrigger trigger = Entities.Create<ChangeDynamicPropertyTrigger>(new
         {
@@ -4431,10 +4435,14 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
             Property = prop,
             Forward = forward,
             Backward = backward,
-            Orientation = orientation
+            Orientation = orientation,
+            KillOnOffscreen = streamWithCamera
         });
 
-        trigger.Spawn();
+        if (streamWithCamera)
+            trigger.Place(false);
+        else
+            trigger.Spawn();
         return Entities.GetReferenceTo(trigger);
     }
 

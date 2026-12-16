@@ -101,7 +101,31 @@ and output ordering still require movie-based comparisons before claiming
 complete parity. CheckpointSplitterTrigger is a separate engine convenience
 and is not proof of the native checkpoint event's semantics.
 
-The native body also calls the shared event retirement helper after its
-control dispatch. This span is retained but its complete helper behavior
-is not established by this note. No live emulator setup was required for
-this static review.
+## Dynamic splitter lifetime
+
+The three dispatchers call the side routine before the camera test. A carry
+clear skips the rearm call. The latter clears the placement byte in bank 7E
+when the placement pointer at offset 0C is nonzero, then clears local state.
+
+| Game | Dispatcher | Camera test | Rearm |
+| --- | --- | --- | --- |
+| X1 | 83:FD7B | 82:806E | 82:8387 |
+| X2 | 01:FD1F | 00:D813 | 00:DB4B |
+| X3 | 39:BF8D | 02:D58A | 02:D917 |
+
+Both unsigned 16-bit comparisons must pass to retain the instance.
+The X test is event X minus camera left plus 64 below 384. The Y test is
+event Y minus camera top plus 64 below 352. This gives the standard 256 by
+224 viewport a 64-pixel margin with exclusive right and bottom edges.
+The loader matches the retained type 2 events 15 through 1A by position,
+axis and resource kind. This works for existing and regenerated packages.
+The camera scanner activates the placement. While active, the player side
+is sampled independently of the finite touch box, including the final
+update before retirement. Ordinary touch outputs retain their geometry.
+Custom view sizes use the engine live box. Unmatched authored splitters
+retain the original touch-driven behavior.
+
+The ROM checks in test_native_event_handlers.py pin both helper spans and
+dispatch order. StreamedSplitterTests exercises crossing, retirement and a
+fresh baseline after camera reentry. This is static and simulated evidence.
+Live movie timing and swaps of distinct graphics resources remain to verify.

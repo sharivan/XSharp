@@ -57,21 +57,31 @@ public class SplitterTrigger : BaseTrigger
         base.OnSpawn();
     }
 
+    protected virtual bool ObserveOutsideTouch(Entity entity) => false;
+
     protected override void OnStartTrigger(Entity entity)
     {
-        observedSides[entity.Index] = SideOf(entity);
+        if (!ObserveOutsideTouch(entity))
+            observedSides[entity.Index] = SideOf(entity);
         base.OnStartTrigger(entity);
     }
 
     protected override void OnStopTrigger(Entity entity)
     {
-        observedSides.Remove(entity.Index);
+        if (!ObserveOutsideTouch(entity))
+            observedSides.Remove(entity.Index);
         base.OnStopTrigger(entity);
     }
 
     protected override void OnTrigger(Entity entity)
     {
         base.OnTrigger(entity);
+        if (!ObserveOutsideTouch(entity))
+            ObserveSide(entity);
+    }
+
+    protected void ObserveSide(Entity entity)
+    {
         var side = SideOf(entity);
         bool changed = observedSides.TryGetValue(entity.Index, out var previous) && previous != side;
         observedSides[entity.Index] = side;

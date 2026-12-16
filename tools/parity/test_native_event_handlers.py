@@ -12,6 +12,31 @@ ROMS = {g: Path(os.environ.get("XSHARP_TEST_ROM_" + g, str(ROOT / "XSharp/Assets
 
 
 class NativeEventHandlersTests(unittest.TestCase):
+    @unittest.skipUnless(all(p.is_file() for p in ROMS.values()), "Provide all supported trilogy ROMs.")
+    def test_splitter_dispatch_precedes_camera_test_and_conditional_rearm(self):
+        receipts = json.loads((RECEIPT.parent / "native-spatial-triggers-source.json").read_text())
+        for game in receipts["games"]:
+            name = game["game"]
+            data = ROMS[name].read_bytes()
+            if len(data) % 32768 == 512:
+                data = data[512:]
+            self.assertEqual(game["romSha1"], hashlib.sha1(data).hexdigest().upper())
+
+            def code(address, count):
+                start = ((address >> 16) & 127) * 32768 + (address & 32767)
+                return data[start:start + count]
+
+            entry = {"X1": 0x83FD7B, "X2": 0x01FD1F, "X3": 0x39BF8D}[name]
+            body = code(entry, 22)
+            self.assertEqual(0xFC, body[7])  # JSR (dispatch table,X)
+            self.assertEqual(0x22, body[10])
+            self.assertEqual(bytes.fromhex("90 04 22"), body[14:17])  # BCC past rearm JSL
+            bounds = code(int.from_bytes(body[11:14], "little"), 33)
+            rearm = code(int.from_bytes(body[17:20], "little"), 28)
+            digest = ("8f349d253088565a818685203525fd593573631f57bd854097ba15896c94db8f" if name == "X1"
+                      else "b52162a45364ecb793fdbfc88c9f341e566cca55c5d5e72ff3fbdac11580d6eb")
+            self.assertEqual(digest, hashlib.sha256(bounds + rearm).hexdigest())
+
     def test_unreviewed_rom_is_rejected(self):
         with self.assertRaisesRegex(ValueError, "Unsupported ROM"):
             source.extract(bytes(32768))

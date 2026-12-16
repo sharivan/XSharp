@@ -112,6 +112,20 @@ internal static class LevelEntityLoader
         var result = new List<Action<BaseEngine>>();
         result.Add(engine => engine.RegisterLevelDialogueAssets(package.DialogueSources, package.DialogueImages));
         PrepareItemTracerTargets(package, result);
+        // Match the exported placement, leaving hand-authored splitters local to their touch boxes.
+        var streamed = new HashSet<(Vector, Entities.Triggers.DynamicProperty, Entities.Triggers.SplitterTriggerOrientation)>();
+        if (package.NativeControllersEnabled && package.Entries.TryGetValue("events/native.json", out var events))
+            foreach (var record in events.EnumerateArray())
+            {
+                if (record.GetProperty("type").GetInt32() != 2)
+                    continue;
+                int selector = record.GetProperty("id").GetInt32() - 0x15;
+                if (selector is < 0 or > 5)
+                    continue;
+                var point = new Vector(record.GetProperty("x").GetInt32(), record.GetProperty("y").GetInt32());
+                streamed.Add((point, (Entities.Triggers.DynamicProperty)(selector % 3), selector < 3
+                    ? Entities.Triggers.SplitterTriggerOrientation.VERTICAL : Entities.Triggers.SplitterTriggerOrientation.HORIZONTAL));
+            }
         var scripts = new Dictionary<string, (string Language, string Source)>(StringComparer.Ordinal);
         var fileLanguages = new Dictionary<string, string>(StringComparer.Ordinal);
         if (package.Entries.TryGetValue("scripts/scripts.json", out var definitions))
@@ -301,7 +315,8 @@ internal static class LevelEntityLoader
                 };
                 var orientation = Enum.Parse<Entities.Triggers.SplitterTriggerOrientation>(properties.GetProperty("orientation").GetString(), true);
                 int forward = properties.GetProperty("forward").GetInt32(), backward = properties.GetProperty("backward").GetInt32();
-                result.Add(engine => ApplyMetadata(engine.AddChangeDynamicPropertyTrigger(position, prop, forward, backward, orientation), properties, editorTarget, outputIdentity));
+                bool stream = streamed.Remove((position, prop, orientation));
+                result.Add(engine => ApplyMetadata(engine.AddChangeDynamicPropertyTrigger(position, prop, forward, backward, orientation, stream), properties, editorTarget, outputIdentity));
             }
             else if (Factories.TryGetValue(name, out var factory) &&
                 (name != "func_capsule" || properties.TryGetProperty("subid", out _)))

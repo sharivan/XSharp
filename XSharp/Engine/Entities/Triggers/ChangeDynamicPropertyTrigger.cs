@@ -32,6 +32,26 @@ public class ChangeDynamicPropertyTrigger : SplitterTrigger
     {
     }
 
+    private bool Streamed => SpawnOnNear && SpawnOnCameraColumn;
+
+    protected override bool AutomaticallyRetireOffscreen => !Streamed;
+
+    protected override bool ObserveOutsideTouch(Entity entity) => Streamed && entity is Player;
+
+    protected override void OnThink()
+    {
+        base.OnThink();
+        if (!Streamed)
+            return;
+
+        if (Enabled && Engine.Player is { Alive: true } player)
+            ObserveSide(player);
+
+        // All three games dispatch the side test before testing the camera margin.
+        if (KillOnOffscreen && !IsInLiveArea(VectorKind.ORIGIN))
+            RetireForProximity();
+    }
+
     private void ChangeProperty(int value)
     {
         switch (Property)
