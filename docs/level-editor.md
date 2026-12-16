@@ -364,7 +364,11 @@ Camera preview also plays `env_palette_animation` programs on the map canvas.
 Use **View > Camera preview**, then move the virtual target or change the
 checkpoint. The preview also advances enabled `env_background_scroll` entities
 using the same camera scale, speed and wrapping as gameplay. The background
-tab tracks the moving viewport. Reset restarts the scroll and palette clocks. The tile browser, palette
+tab tracks the moving viewport. Reset restarts the scroll and palette clocks.
+When a dynamic trigger switches resource snapshots, the preview restores the
+new base palettes and reapplies the current frames of active programs without
+advancing their clocks. Retired programs leave no colors in the new snapshot.
+The tile browser, palette
 editor, source assets and undo history retain their original colors.
 
 The preview simulates a living target with an empty weapon inventory at

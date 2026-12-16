@@ -73,6 +73,37 @@ public sealed class PalettePreviewTests : IDisposable
     }
 
     [Fact]
+    public void RebindingRevealsHeldFrameUnderRetiredOverrideWithoutTicking()
+    {
+        var doc = Create();
+        doc.Assets["animations/override.json"] = doc.Assets["animations/test.json"];
+        doc.Project.Entities.Add(new ProjectEntity
+        {
+            ClassName = "env_palette_animation",
+            Properties = new()
+            {
+                ["Program"] = "animations/override.json", ["StartFrame"] = 1,
+                ["PresenceBounds"] = LevelSettingsEditor.Box(new(200, 80, 16, 64))
+            }
+        });
+        var camera = new CameraPreview();
+        camera.Reset(doc.Project);
+        camera.MoveTarget(doc.Project, 200, 90);
+        var preview = new PalettePreview(doc);
+        preview.Advance(camera);
+        Assert.Equal(0xFF0000F8u, preview.Foreground[2]);
+        camera.MoveTarget(doc.Project, 216, 90);
+        preview.Advance(camera);
+        Assert.Equal(0xFF0000F8u, preview.Background[2]);
+        preview.RebindPalettes();
+        Assert.Null(preview.Background[2]);
+        Assert.Null(preview.Foreground[0]);
+        Assert.Equal(0xFFF80000u, preview.Foreground[2]);
+        Assert.Equal(1, preview.Advance(camera));
+        Assert.Equal(0xFF0000F8u, preview.Foreground[2]);
+    }
+
+    [Fact]
     public void ClockPausesOutsideTargetAndDoesNotEditTileAssets()
     {
         var doc = Create();

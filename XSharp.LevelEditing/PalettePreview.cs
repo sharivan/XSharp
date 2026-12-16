@@ -84,6 +84,32 @@ public sealed class PalettePreview
         return false;
     }
 
+    // The caller discards its cached bitmaps when replacing the underlying level resources.
+    public void RebindPalettes()
+    {
+        Array.Clear(foreground);
+        Array.Clear(background);
+        foreach (var track in tracks)
+            if (track.Live && track.Clock.Started) Apply(track);
+    }
+
+    private int Apply(Track t)
+    {
+        int dirty = 0;
+        int slot = t.Data.FirstColor;
+        foreach (int raw in t.Data.Frames[t.Clock.Frame].Colors)
+        {
+            uint rgb = 0xFF000000u | (uint)((raw & 31) << 19 | (raw & 992) << 6 | (raw >> 10 & 31) << 3);
+            if ((slot & 15) != 0)
+            {
+                if (t.Foreground && foreground[slot] != rgb) { foreground[slot] = rgb; dirty |= 1 << (slot / 16); }
+                if (t.Background && background[slot] != rgb) { background[slot] = rgb; dirty |= 1 << (slot / 16); }
+            }
+            slot++;
+        }
+        return dirty;
+    }
+
     // A bit per affected 16-color bank, so static tiles retain their cached images.
     public int Advance(CameraPreview preview)
     {
@@ -129,18 +155,7 @@ public sealed class PalettePreview
                 Retire(t, retireLeft);
                 continue;
             }
-            if (!changed) continue;
-            int slot = t.Data.FirstColor;
-            foreach (int raw in t.Data.Frames[clock.Frame].Colors)
-            {
-                uint rgb = 0xFF000000u | (uint)((raw & 31) << 19 | (raw & 992) << 6 | (raw >> 10 & 31) << 3);
-                if ((slot & 15) != 0)
-                {
-                    if (t.Foreground && foreground[slot] != rgb) { foreground[slot] = rgb; dirty |= 1 << (slot / 16); }
-                    if (t.Background && background[slot] != rgb) { background[slot] = rgb; dirty |= 1 << (slot / 16); }
-                }
-                slot++;
-            }
+            if (changed) dirty |= Apply(t);
         }
         return dirty;
     }

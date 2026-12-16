@@ -72,6 +72,7 @@ internal sealed class MapImages : IDisposable
         foreach (var entry in animated.Values) entry.Image.Dispose();
         animated.Clear();
         previews.Clear(); foreach (var pair in next) previews.Add(pair.Key, pair.Value);
+        animation?.RebindPalettes();
         currentSnapshot = snapshot;
         Generation++;
     }

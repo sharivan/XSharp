@@ -19,7 +19,7 @@ public partial class LevelEditorForm
         var animation = new ProjectEntity { ClassName = "env_palette_animation",
             Properties = new() { ["Program"] = "animations/probe.json", ["AffectBackground"] = false } };
         project.Entities.Add(animation);
-        doc.Assets["animations/probe.json"] = """{"FirstColor":2,"LoopFrame":0,"Frames":[{"Duration":2,"Colors":[31]},{"Duration":1,"Colors":[31744]}]}"""u8.ToArray();
+        var probeBytes = doc.Assets["animations/probe.json"] = """{"FirstColor":2,"LoopFrame":0,"Frames":[{"Duration":2,"Colors":[31]},{"Duration":1,"Colors":[31744]}]}"""u8.ToArray();
         var images = form.images!;
         var staticTile = images.Get("ForegroundTilemap", 1)!;
         canvas.PreviewCamera = true;
@@ -77,6 +77,27 @@ public partial class LevelEditorForm
             Need(!beforePixels.SequenceEqual(previewImages.Preview(mapName).Pixels(1)), "Dynamic palette snapshot did not change actual tile pixels.");
             previewImages.SelectResources(null);
             Need(beforePixels.SequenceEqual(previewImages.Preview(mapName).Pixels(1)), "Disabling preview did not restore authored graphics.");
+            // A resource change restores authored colors, then live tracks reapply their held frames.
+            animation.Properties["PresenceBounds"] = LevelSettingsEditor.Box(new(0, 0, 256, 512));
+            project.Entities.Add(animation);
+            doc.Assets["animations/probe.json"] = probeBytes;
+            var probe = new CameraPreview();
+            probe.Reset(project);
+            probe.MoveTarget(project, 128, 120);
+            previewImages.AdvanceAnimation(probe, canvas.Surface, 1);
+            Color Pixel() => previewImages.Get(mapName, 1, background: false)!.GetPixel(0, 0);
+            Need(Pixel().R == 248, "Palette probe did not start.");
+            previewImages.SelectResources(new(0, 0, 1));
+            Need(Pixel().R == 248, "Resource switch lost the held frame.");
+            previewImages.AdvanceAnimation(probe, canvas.Surface, 2);
+            Need(Pixel().B == 248, "Resource switch restarted the palette clock.");
+            probe.MoveTarget(project, 400, 120);
+            previewImages.AdvanceAnimation(probe, canvas.Surface, 1);
+            Need(Pixel().B == 248, "Retirement cleared the last write before a resource switch.");
+            previewImages.SelectResources(null);
+            Need(Pixel() == staticTile.GetPixel(0, 0), "Retired animation leaked into the restored base palette.");
+            project.Entities.Remove(animation);
+            doc.Assets.Remove("animations/probe.json");
             previewImages.SelectResources(new(0, 0, 999));
             Need(previewImages.PreviewWarning != null, "Missing resource state has no visible warning.");
         }
