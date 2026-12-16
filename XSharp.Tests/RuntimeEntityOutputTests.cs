@@ -123,6 +123,49 @@ public partial class LadderGapPhysicsTests
         Assert.Equal(0, second.TickCounter);
     }
 
+    [Theory]
+    [InlineData(true, "!self", true)]
+    [InlineData(false, "!self", true)]
+    [InlineData(false, "", true)]
+    [InlineData(true, "!caller", false)]
+    public void LegacyQueuedEntityReferenceUsesOriginalCallerOnlyForOldDeliveries(bool useOverride, string selector, bool hasCaller)
+    {
+        var io = engine.EntityOutputs;
+        var source = OutputEntity<LogicalTimer>("source");
+        var sink = OutputEntity<EntityValueProbe>("sink");
+        var activator = OutputEntity<LogicalBranch>("activator");
+        // Reproduce the untyped Pending.Value and connection records from 91a457a6.
+        const string callerToken = "00000000000000000000000000000001";
+        const string activatorToken = "00000000000000000000000000000002";
+        var id = Guid.NewGuid();
+        var saved = System.Text.Json.JsonSerializer.Serialize(new
+        {
+            Connections = new[] { new { Id = id, Source = "source", Output = "OnTimer", Target = "sink",
+                Input = "Receive", Parameter = useOverride ? selector : "", Delay = 0.5, Once = false } },
+            Pending = new[] { new { Frame = 30, Order = 0, Connection = id, Caller = hasCaller ? callerToken : null,
+                Activator = activatorToken, Value = useOverride ? null : System.Text.Json.JsonSerializer.Serialize(selector) } },
+            Consumed = Array.Empty<Guid>(),
+            Identities = new[] { new { source.Index, Token = callerToken }, new { activator.Index, Token = activatorToken } },
+            Order = 1
+        });
+        io.Restore(saved);
+        io.Restore(io.Capture());
+        OutputFrame(29);
+        io.Drain();
+        Assert.Null(sink.Received);
+        OutputFrame(30);
+        io.Drain();
+        Entity expected = selector.Length == 0 ? activator : hasCaller ? source : sink;
+        Assert.Same(expected, sink.Received);
+        Assert.Same(sink, sink.ReceivedContext.Self);
+        Assert.Same(activator, sink.ReceivedContext.Activator);
+        Assert.Same(hasCaller ? source : null, sink.ReceivedContext.Caller);
+
+        io.EnqueueInput("sink", "Receive", EntityIOValue.FromText("!self"), 0, new(source, activator, source));
+        io.Drain();
+        Assert.Same(sink, sink.Received);
+    }
+
     [Fact]
     public void IoSnapshotReplacesTheEntireIdentityIndex()
     {

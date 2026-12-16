@@ -101,6 +101,15 @@ new event declarations out of the binary entity member stream. It does not
 certify every historical full save/demo; current binary continuation and legacy
 JSON snapshots have separate regression coverage.
 
+Queued actions from revisions `91a457a6` and `d5943d61` store an untyped
+`Pending.Value` without a typed `Payload`. For entity-valued input arguments,
+those deliveries resolve `!self` and `!caller` from the original caller, falling
+back to the receiver if that caller is gone. Empty references retain the
+compatible activator fallback. This applies even after saving the queue again.
+The input still receives its own context, and newly queued typed actions use
+the current receiver for `!self`. The regression reconstructs the old JSON
+records from source and exercises both overrides and forwarded values.
+
 ## Branch changes and listeners
 
 `logic_branch.Toggle` and `ToggleTest` change its boolean value; they do not

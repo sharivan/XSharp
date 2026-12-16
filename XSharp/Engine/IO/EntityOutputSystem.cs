@@ -517,7 +517,7 @@ public sealed partial class EntityOutputSystem
                 dispatching = call;
                 try
                 {
-                    InvokeCore(target, input, payload, context.WithSelf(target));
+                    InvokeCore(target, input, payload, context.WithSelf(target), legacyValue: call.Payload == null);
                 }
                 catch (Exception ex)
                 {
@@ -666,7 +666,7 @@ public sealed partial class EntityOutputSystem
         InvokeCore(target, input, value ?? EntityIOValue.Void, context.WithSelf(target));
     }
 
-    private void InvokeCore(Entity target, string input, EntityIOValue payload, EntityIOContext context)
+    private void InvokeCore(Entity target, string input, EntityIOValue payload, EntityIOContext context, bool legacyValue = false)
     {
         payload.Validate();
         RunWithContext(context, () =>
@@ -700,12 +700,12 @@ public sealed partial class EntityOutputSystem
                 parameters.Count(p => p.ParameterType != typeof(EntityIOContext)) > 1 ||
                 parameters.Any(p => p.ParameterType != typeof(EntityIOContext) && !EntitySchema.Supported(p.ParameterType)))
                 throw new InvalidDataException("Entity input requires at most one supported value and one EntityIOContext.");
-            var args = parameters.Select(p => p.ParameterType == typeof(EntityIOContext) ? (object) context : ConvertPayload(payload, p.ParameterType, context)).ToArray();
+            var args = parameters.Select(p => p.ParameterType == typeof(EntityIOContext) ? (object) context : ConvertPayload(payload, p.ParameterType, context, legacyValue)).ToArray();
             method.Invoke(target, args);
         });
     }
 
-    private object ConvertPayload(EntityIOValue payload, Type type, EntityIOContext context)
+    private object ConvertPayload(EntityIOValue payload, Type type, EntityIOContext context, bool legacyValue)
     {
         bool entityType = typeof(Entity).IsAssignableFrom(type);
         if (payload.Kind == EntityIOValueKind.EntityHandle)
@@ -734,6 +734,15 @@ public sealed partial class EntityOutputSystem
         }
         else
             argument = EntitySchema.ConvertValue(element, type);
+        // Before typed payloads (cf6dca05), reference parameters searched from
+        // caller ?? target. Keep the receiving context intact for the input itself.
+        if (legacyValue && entityType)
+        {
+            if (argument is EntityDataReference oldReference)
+                return ResolveReference(oldReference, context.Caller ?? context.Self, context.Activator);
+            if (argument == null && type.IsInstanceOfType(context.Activator))
+                return context.Activator;
+        }
         return argument is EntityDataReference reference ? ResolveReference(reference, context) : argument;
     }
 
