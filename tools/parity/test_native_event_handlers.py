@@ -58,6 +58,35 @@ class NativeEventHandlersTests(unittest.TestCase):
             row = next(csv.DictReader(stream))
             self.assertEqual(("opening", "4", "4"), (row["transition"], row["d2"], row["d3"]))
 
+    @unittest.skipUnless(ROMS["X3"].is_file(), "Provide the supported X3 ROM.")
+    def test_x3_scenery_controller_dispatch_and_transfer_order(self):
+        receipt = json.loads(RECEIPT.read_text())["games"][2]
+        data = ROMS["X3"].read_bytes()
+        data = data[len(data) % 32768:]
+        self.assertEqual(receipt["romSha1"], hashlib.sha1(data).hexdigest().upper())
+        roots = {h["eventId"]: h.get("entry") for h in receipt["handlers"]}
+        placements = [(level["stage"], e["x"], e["y"], roots[e["eventId"]])
+                      for level in receipt["levels"] for e in level["placements"]
+                      if e["eventId"] in ("0F", "10", "1E")]
+        self.assertEqual([(0, 6784, 384, "39BC7B"), (3, 2688, 2688, "04E1E5"),
+                          (3, 3968, 2112, "04E1E5")], placements)
+
+        def check(address, hex_string):
+            offset = (address >> 16) * 32768 + (address & 32767)
+            expected = bytes.fromhex(hex_string)
+            self.assertEqual(expected, data[offset:offset + len(expected)])
+
+        # After the X threshold and fade, repeat the producer/DMA handshake three times.
+        check(0x39BCC3, "DFBC F0BC 15BD 2DBD 53BD 64BD 53BD 64BD 53BD 64BD 80BD")
+        check(0x39BCDF, "C220 ADDD09 C9101A E220 9004 E602 E602")
+        check(0x39BD37, "A910 8D181F A902 8D191F 22DCB100")
+        check(0x39BD53, "AD4000 D00B E602 E602 EE181F 22A5B500")
+        check(0x39BD64, "AD5D1F 8904 D014 E602 E602 EE191F AD191F C905 B006 22DCB100")
+        # Stage 03 instead requests two direct transfers and scrolls relative to camera motion.
+        check(0x04E28B, "AD4000 D012 A902 8D191F 22A5B500")
+        check(0x04E2A3, "AD5D1F 8904 D012 E602 E602 EE191F AD191F C904 B004 22A5B500")
+        check(0x04E393, "08 C220 E210 AD5D1E 38 ED7A1E 8D0000 ADBD00 38 E90200 18 6D0000 8DBD00")
+
     def test_unreviewed_rom_is_rejected(self):
         with self.assertRaisesRegex(ValueError, "Unsupported ROM"):
             source.extract(bytes(32768))

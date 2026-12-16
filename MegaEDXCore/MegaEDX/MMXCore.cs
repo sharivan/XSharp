@@ -796,7 +796,7 @@ public partial class MMXCore : SNESCore
 
     // X3 stages graphics at $7F:0000 through the object loader ($00:B1FC).
     // Only these selector pairs use an entire decompressed bank as a DMA source.
-    private void LoadX3StagedTiles(uint selector, ushort dest, ushort size)
+    private void LoadX3StagedTiles(byte[] target, uint selector, ushort dest, ushort size)
     {
         uint bank = (Level, selector) switch
         {
@@ -811,18 +811,27 @@ public partial class MMXCore : SNESCore
         uint stage = directory + ReadWord(directory + (uint)Level * 2);
         uint entry = directory + ReadWord(stage + bank * 2);
         uint graphics = Snes2pc(p_gfxpos[Type]) + 2 + (uint)rom[entry] * 5;
-        if (ReadWord(entry + 1) != 0x8000 || ReadWord(graphics + 3) != size || dest + size > vram.Length)
+        if (ReadWord(entry + 1) != 0x8000 || ReadWord(graphics + 3) != size || dest + size > target.Length)
             throw new System.IO.InvalidDataException("Invalid X3 staged graphics transfer.");
 
         uint source = Snes2pc(ReadDWord(graphics) & 0xFFFFFF);
         byte[] staging = new byte[size];
         CompressionCore.GFXRLE(rom, 0, staging, 0, (int)source, size, Type);
-        Array.Copy(staging, 0, vram, dest, size);
+        Array.Copy(staging, 0, target, dest, size);
     }
 
-    public void LoadTiles()
+    public void LoadTiles() => LoadTiles(vram, (byte)TileLoad);
+
+    protected byte[] ReadTileSnapshot(byte selector)
     {
-        byte tileSelect = (byte) TileLoad;
+        byte[] snapshot = new byte[0x10000];
+        LoadTiles(snapshot, selector);
+        return snapshot;
+    }
+
+    private void LoadTiles(byte[] target, byte tileSelect)
+    {
+        bool updateCache = target == vram;
 
         uint tileOffset = (uint) ((Type == 0) ? 0x321D5
             : (Type == 1) ? 0x31D6A
@@ -839,10 +848,14 @@ public partial class MMXCore : SNESCore
                 next = candidate;
         }
 
-        tileDecStart = 0x400;
-        tileDecEnd = 0;
-        numDecs = next == uint.MaxValue ? 1 : (next - directory) / 2;
-        for (uint i = 0; i < Math.Max(numDecs, tileSelect + 1u); i++)
+        uint count = next == uint.MaxValue ? 1 : (next - directory) / 2;
+        if (updateCache)
+        {
+            tileDecStart = 0x400;
+            tileDecEnd = 0;
+            numDecs = count;
+        }
+        for (uint i = 0; i < Math.Max(count, tileSelect + 1u); i++)
         {
             uint record = ReadWord(tileOffset + directory + i * 2);
             // X1 $00:B46E, X2 $00:B123, X3 $00:B5EE: advance by nine bytes
@@ -857,7 +870,7 @@ public partial class MMXCore : SNESCore
                     break;
                 ushort dest = unchecked((ushort)((ReadWord(entry + 2) << 1) - 0x2000));
                 uint address = ReadDWord(entry + 4) & 0xFFFFFF;
-                if (dest < 0x8000)
+                if (updateCache && dest < 0x8000)
                 {
                     tileDecStart = Math.Min(tileDecStart, (uint)dest / 32);
                     tileDecEnd = Math.Max(tileDecEnd, (uint)(dest + size + 31) / 32);
@@ -868,15 +881,19 @@ public partial class MMXCore : SNESCore
                 if ((address >> 16) is 0x7E or 0x7F)
                 {
                     if (Type == 2 && address == 0x7F0000)
-                        LoadX3StagedTiles(i, dest, size);
+                        LoadX3StagedTiles(target, i, dest, size);
                     continue;
                 }
-                tileDecSize = size;
-                tileDecDest = dest;
-                tileDecPos = Snes2pc(address);
-                if (tileDecPos + size > rom.Length || dest + size > vram.Length)
+                uint source = Snes2pc(address);
+                if (updateCache)
+                {
+                    tileDecSize = size;
+                    tileDecDest = dest;
+                    tileDecPos = source;
+                }
+                if (source + size > rom.Length || dest + size > target.Length)
                     throw new System.IO.InvalidDataException("Dynamic tile transfer exceeds ROM or VRAM.");
-                Array.Copy(rom, tileDecPos, vram, dest, size);
+                Array.Copy(rom, source, target, dest, size);
             }
         }
     }

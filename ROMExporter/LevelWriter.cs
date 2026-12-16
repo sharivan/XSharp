@@ -472,6 +472,8 @@ public partial class LevelWriter
             WriteJson(archive, "layouts/variants.json", foregroundVariants);
         SaveEntities(archive);
         foreach (var program in palettePrograms) WriteJson(archive, program.Key, program.Value);
+        if (loader.Type == 2 && loader.Level is 0 or 3)
+            WriteJson(archive, "animations/scenery.json", loader.ReadSceneryPlane());
         WriteJson(archive, "level.json", metadata);
         WriteJson(archive, "checkpoints/checkpoints.json", checkpoints);
         WriteJson(archive, "events/native.json", originalEvents);

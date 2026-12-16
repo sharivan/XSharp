@@ -85,12 +85,38 @@ bypasses the usual object tile remapping at $00:B2DB.
 | 03 | 1 | 13 | 55 | 22:9E17 | 1000 | 5800 |
 
 $03:ACB6 selects object 0F and waits before requesting tile bank 1.
-$03:C526 pairs object 13 with tile bank 1. For Intro banks 2–4 the pairing
-is inferred from the consecutive $8000 entries and their matching lengths.
-The snapshots verify the decoded bytes independently of event timing. Only
-the first two destinations overlap the decoded map window. Both packaged
-stages still use tile selector zero. Reconstructing an explicit selector
-does not activate a cutscene or schedule transfers during gameplay.
+$03:C526 pairs object 13 with tile bank 1 in stage 03. Only the first two
+Intro destinations overlap the regular 4bpp map window. The third plane
+uses a different format and is exported separately.
+
+### X3 event-controlled scenery
+
+Stage 00 event 10 at (6784,384) dispatches through $80:F757 to $39:BC7B.
+After admission, $39:BCDF waits for player X >= $1A10. The fade increments
+a counter to 124 (counter >> 2 equals 31), then waits eight updates. $39:BD15
+selects BG3SC $09. The table at $39:BCC3 invokes $39:BD2D, followed by three
+pairs of $39:BD53/$39:BD64. Object bank $10 and selector 2 start the sequence.
+Each pair waits for $0040 to clear, increments the object bank, requests a
+tile transfer, waits for bit 2 of $1F5D to clear and advances the tile selector.
+This proves the pairings 10/2, 11/3 and 12/4. $39:BD80 restores the saved object
+selector and clears the tile selector. $39:BE40 targets half camera X minus
+$A00 and half camera Y minus $80 with step and wrap corrections.
+
+Stage 03 event 1E at (2688,2688) and (3968,2112) reaches $04:E1E5.
+$04:E366 admits camera X in [$A00,$E00) below Y $AC0 or [$E00,$F80)
+below Y $880 (numeric Y less than the threshold). BG3SC is $08.
+$04:E28B and $04:E2A3 request selectors 2 and 3 from ROM. $04:E393 adds
+current camera X minus previous camera X minus two to the horizontal offset.
+The plane uses sub-screen color math and changes three palette entries.
+
+Both packages include animations/scenery.json with width, height and base64
+row-major palette indices. Zero is transparent. The two-bit graphics start at
+VRAM word zero, the map at $0800. The Intro transfer starts four words before
+the map, leaving four final cells outside the transfer. A clean snapshot
+treats those cells as empty. Stage 03 uses only the first 32x32 page.
+The regression compares every index against independent planar decodes.
+This export does not yet reproduce live controller state, prior VRAM contents,
+palette fades or screen blending. No new timing was assumed for the DMA waits.
 
 The trailing palette request is always $000C across the reviewed directories
 (7 X1, 3 X2 and 17 X3 records counting shared references). The callees at

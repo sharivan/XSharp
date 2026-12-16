@@ -86,6 +86,38 @@ public sealed class NativeLevelAnimationTests
     }
 
     [SupportedRomFact(2)]
+    public void X3SceneryPlanesMatchTheNativeTwoBitTilePages()
+    {
+        var writer = new LevelWriter();
+        foreach (var (stage, width, digest) in new[]
+        {
+            (0, 512, "09afc4ef60becebd3a71ae3605aabb2bb377815e8e673261749838f7094cef9f"),
+            (3, 256, "5158911ae532ff0a12b7df1c2da50bd1e95b17b510ae47b979ed355aa2149aad"),
+            (2, 0, "")
+        })
+        {
+            writer.Load(RomPath(2), stage);
+            using var stream = new MemoryStream();
+            writer.Save(stream, false);
+            stream.Position = 0;
+            using var archive = new ZipArchive(stream);
+            var entry = archive.GetEntry("animations/scenery.json");
+            if (width == 0)
+            {
+                Assert.Null(entry);
+                continue;
+            }
+            Assert.NotNull(entry);
+            using var plane = JsonDocument.Parse(entry.Open());
+            Assert.Equal(width, plane.RootElement.GetProperty("width").GetInt32());
+            Assert.Equal(256, plane.RootElement.GetProperty("height").GetInt32());
+            byte[] pixels = plane.RootElement.GetProperty("indices").GetBytesFromBase64();
+            Assert.Equal(width * 256, pixels.Length);
+            Assert.Equal(digest, Convert.ToHexStringLower(System.Security.Cryptography.SHA256.HashData(pixels)));
+        }
+    }
+
+    [SupportedRomFact(2)]
     public void DynamicTileTransferX3ReconstructsStagedGraphics()
     {
         var rom = File.ReadAllBytes(RomPath(2));

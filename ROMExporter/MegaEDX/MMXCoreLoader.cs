@@ -18,6 +18,42 @@ public class MMXCoreLoader(LevelWriter writer) : MMXCore
 
     private MapProperties[] maps = new MapProperties[0x400];
 
+    internal object ReadSceneryPlane()
+    {
+        // Mode 1 BG3. $2109 selects one 32x32 page for the stage 03
+        // overlay or two horizontal pages for the Intro.
+        bool intro = Level == 0;
+        int width = intro ? 512 : 256;
+        const int height = 256;
+        byte[] snapshot = ReadTileSnapshot((byte)(intro ? 4 : 3));
+        byte[] indices = new byte[width * height];
+        // The cache starts at VRAM byte $2000 and wraps. BG3 graphics
+        // start at byte zero and the map at $1000, even for the Intro
+        // transfer starting eight bytes earlier. Unwritten cells stay clear.
+        for (int cell = 0; cell < indices.Length / 64; cell++)
+        {
+            int address = 0xF000 + cell * 2;
+            int word = snapshot[address] | snapshot[address + 1] << 8;
+            int tile = 0xE000 + (word & 1023) * 16;
+            if (tile >= 0xF000 || (word & 0x2000) != 0)
+                throw new InvalidDataException("Unexpected BG3 tile or priority.");
+            int left = (cell / 1024) * 256 + (cell % 32) * 8;
+            int top = (cell / 32 % 32) * 8;
+            for (int row = 0; row < 8; row++)
+            {
+                int line = tile + 2 * ((word & 0x8000) == 0 ? row : 7 - row);
+                for (int col = 0; col < 8; col++)
+                {
+                    int bit = (word & 0x4000) == 0 ? 7 - col : col;
+                    int color = ((snapshot[line] >> bit) & 1) | (((snapshot[line + 1] >> bit) & 1) << 1);
+                    if (color != 0)
+                        indices[(top + row) * width + left + col] = (byte)(((word >> 8) & 28) | color);
+                }
+            }
+        }
+        return new { width, height, indices };
+    }
+
     new public Vector BackgroundPos
     {
         get
