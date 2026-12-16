@@ -23,6 +23,31 @@ public sealed class WeaponOptionsTests
             { SourceGame = OriginalGame.X2, InitialEnergy = 0, ArmorAbility = new(OriginalGame.X2, ArmorParts.Body) }, _ => false);
         return engine;
     }
+
+    [Fact]
+    public void RestoringSessionWithMissingWeaponKeepsAmmoWithoutReplayingConsoleGrants()
+    {
+        var source = Engine();
+        source.RegisterSpecialWeapon(new("optional", "Optional", 28, 1), _ => false);
+        Execute(source, "sv_cheats 1; weapon_give all; weapon_select optional; sv_weapon_preserve_charge 0");
+        Assert.Equal("optional", source.SelectedSpecialWeapon?.Id);
+        source.TrySetWeaponEnergy("optional", 11);
+        source.TrySetWeaponEnergy("beta", 123);
+        const System.Reflection.BindingFlags flags = System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic;
+        var snapshot = typeof(BaseEngine).GetMethod("CaptureConsoleSnapshot", flags)!.Invoke(source, null);
+
+        var target = Engine();
+        target.GameManager.RestoreState(source.GameManager.CaptureState());
+        typeof(BaseEngine).GetMethod("RestoreConsoleSnapshot", flags)!.Invoke(target, [snapshot]);
+        Assert.Equal("buster", target.Console.Variables["player_weapon"].String);
+        Assert.Equal("alpha,beta", target.Console.Variables["player_weapons"].String);
+        Assert.Null(target.GameManager.Context.SelectedWeaponId);
+        Assert.Contains(target.Console.Lines, line => line.Kind == ConsoleLineKind.Warning && line.Text.Contains("optional"));
+        Assert.Equal(123, target.GetWeaponEnergy("beta"));
+        Assert.Equal(11, target.GameManager.Context.WeaponEnergy["optional"]);
+        Assert.False(target.PreserveChargeOnWeaponSwitch);
+    }
+
     [Fact]
     public void SelectedWeaponVariableTracksLiveChangesAndRestoresAfterTheInventory()
     {

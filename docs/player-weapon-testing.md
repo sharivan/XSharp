@@ -266,6 +266,12 @@ XSHARP_CVAR_PLAYER_WEAPON=spin_wheel
 An explicit `XSHARP_WEAPON` or `XSHARP_ARMOR_ABILITY` takes precedence over
 `XSHARP_CVAR_PLAYER_WEAPON`.
 
+Full saves restore ownership, exact energy units and selection through the game
+manager. If the selected weapon is no longer registered, the engine warns and
+selects Buster. It preserves the missing weapon's energy in the session. This
+covers inventory metadata only. A save containing live entities or assets from
+an absent module can still require that module to load.
+
 The existing armor, HP and sound convars retain their own environment
 bindings. See [armor configuration](development/player-armors.md) and
 [Spin Wheel implementation status](parity/x2-spin-wheel/README.md).

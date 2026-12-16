@@ -128,13 +128,23 @@ public abstract partial class BaseEngine
             ConVarType.String, ConFlags.Cheat)
         {
             Getter = () => string.Join(",", OwnedWeaponIds().Order(StringComparer.Ordinal).DefaultIfEmpty("none")),
-            Setter = text => ReplaceWeaponInventory(ResolveWeaponInventory(text)),
+            // Full saves restore exact ownership and fractional ammo through GameManager.
+            // Replaying the console grant would also require every optional module.
+            Setter = text =>
+            {
+                if (!restoringConsolePreferences)
+                    ReplaceWeaponInventory(ResolveWeaponInventory(text));
+            },
             EnvironmentVariable = WeaponInventoryEnvironment,
             ResetOnCheatsDisabled = false
         });
         // Register after armor and inventory so console snapshots restore ownership first.
         Var("player_weapon", "buster", "Selected weapon ID or buster. Selection does not grant ownership.",
-            ConVarType.String, get: () => SelectedSpecialWeapon?.Id ?? "buster", set: SelectOwnedWeapon);
+            ConVarType.String, get: () => SelectedSpecialWeapon?.Id ?? "buster", set: text =>
+            {
+                if (!restoringConsolePreferences)
+                    SelectOwnedWeapon(text);
+            });
         Var("player_hadouken", "0", "Own the X1 Hadouken command technique (requires 32 HP).", ConVarType.Boolean, ConFlags.Cheat,
             get: () => PlayerHasHadouken ? "1" : "0", set: text => PlayerHasHadouken = B(text), environment: "XSHARP_HADOUKEN");
         Var("player_shoryuken","0","Own the X2 Shoryuken command technique (requires 32 HP).",ConVarType.Boolean,ConFlags.Cheat,
@@ -554,7 +564,15 @@ public abstract partial class BaseEngine
     {
         var state = System.Text.Json.JsonSerializer.Deserialize<ConsoleSnapshot>(json) ?? throw new InvalidDataException("Invalid console snapshot.");
         restoringConsolePreferences = true;
-        try { Console.RestoreState(state.Registry); }
+        try
+        {
+            Console.RestoreState(state.Registry);
+            if (GameManager?.Context is { SelectedWeaponId: { } id } session && !specialWeapons.ContainsKey(id))
+            {
+                session.SelectedWeaponId = null;
+                Console.Print($"Saved weapon '{id}' is unavailable. Selected Buster and retained its inventory entry.", ConsoleLineKind.Warning);
+            }
+        }
         finally { restoringConsolePreferences = false; }
         if (!string.IsNullOrEmpty(GraphicsDriver) && GraphicsDriver != "unknown") SynchronizeGraphicsPreferenceVariables();
         delayedConsoleInputs.Clear();
