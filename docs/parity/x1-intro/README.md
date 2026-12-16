@@ -259,12 +259,38 @@ handoff.csv joins clip 5 frames 477..489 and clip 6 frames 1..623.
 The carrier slot matches across the save boundary. The test checks
 636 samples and skips motion on 11 repeated clock values.
 
-XSharp raises OnBossArrival once and exposes BossOrigin. The Intro
-actor $32 and later phases are still pending. The original stops X.
-Until the encounter is playable, the carrier remembers the target X
-and leaves controls available. After ascent it releases its own
-unchanged camera lock to the previous road limits. This fallback
-does not model the rest of the fight or the escape.
+XSharp raises OnBossArrival once and exposes BossOrigin. The original
+stops X. Until the encounter is playable, the carrier remembers the target
+X and leaves controls available. Without an anchor at the end of the first
+ascent it releases its unchanged lock to the previous road limits.
+
+### Carrier return and departure
+
+Clip 6 frames 624..2693 cover the rest of the carrier's active flight.
+$88:955D copies the linked actor's integer X when Y is below 256, before
+bobbing. It keeps the carrier's own subpixel fraction. The actor updates
+after the carrier, so return.csv uses the preceding sample of the linked
+slot. The slot is reused during the escape. TrackEncounter accepts an
+entity and can be called again when the anchor changes.
+
+$88:9678..9718 waits for bit 6 of the actor's status, then waits 180
+updates before descending one pixel per update for 90 updates. Bit 1
+starts the second ascent. Only 179 of the 180 ascent updates move the
+ship, because the last one starts the next event. The final wait ends
+when the high bit at $1F2C clears.
+
+| Engine input | Observed change | Engine output |
+| --- | --- | --- |
+| RecallCarrier | Wait begins at 1548, descent ends at 1834 | OnReadyToBoard |
+| ConfirmBoarding | Ascent begins at 2017 and ends at 2200 | OnDeparted |
+| ClearDeparture | Active flight ends at 2693 | OnEncounterEnded |
+
+The regression checks step, timer, both coordinates and flight completion
+over 2,070 samples, skipping 29 repeated clocks. It supplies anchor X and
+the encounter signals from the capture. The engine test exercises the
+same inputs and outputs with a substitute anchor. Intro actor $32, the
+escape actors, graphics and encounter-driven camera changes remain pending.
+The extracted Intro still uses the no-anchor fallback.
 
 ### Carrier clamp (logic only)
 

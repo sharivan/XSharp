@@ -43,6 +43,22 @@ public sealed class IntroRoadAttackerTests
         }
         Assert.Equal(636, handoffSamples);
         Assert.Equal(new Vector(7490, 256), motion.Arrival);
+        int returnSamples = 0;
+        foreach (string line in File.ReadLines(Path.Combine(AppContext.BaseDirectory, "Fixtures", "Intro", "return.csv")).Skip(1))
+        {
+            var r = Array.ConvertAll(line.Split(','), int.Parse);
+            if (clock != r[1])
+                motion.Advance(0, (r[1] & 1) == 0, () => throw new InvalidOperationException(),
+                    _ => throw new InvalidOperationException(), 2,
+                    signals: new CarrierSignals(r[2], r[3] != 0, r[4] != 0, r[5] != 0));
+            clock = r[1];
+            int[] actual = [motion.Step, motion.TurnTimer, motion.Position.X.RawValue >> 8,
+                motion.Position.Y.RawValue >> 8];
+            Assert.Equal(r[10] != 0, motion.Finished);
+            Assert.True(actual.SequenceEqual(r[6..10]), $"Expected {line}, actual {string.Join(',', actual)}");
+            returnSamples++;
+        }
+        Assert.Equal(2070, returnSamples);
     }
 
     [Fact]

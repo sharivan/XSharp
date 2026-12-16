@@ -5,6 +5,8 @@ using XSharp.Math.Fixed.Geometry;
 
 namespace XSharp.Enemies.X1;
 
+internal readonly record struct CarrierSignals(int? TargetX, bool Recall, bool Boarded, bool DepartureClear);
+
 // X1 $88:9439. The carrier is a stage controller, separate from the
 // vehicle and from the scrolling artwork of the ship.
 [XSharp.Serialization.Serializable]
@@ -15,6 +17,7 @@ internal sealed class RoadCarrierMotion
     internal int Phase, Horizontal, TurnTimer, DropTimer;
     internal int Step, CameraLeft = -1;
     internal Vector Arrival;
+    internal bool Finished;
     private int transferTicks;
     internal Vector Position => new(x8 / 8.0, y2 / 2.0);
 
@@ -24,8 +27,11 @@ internal sealed class RoadCarrierMotion
         y2 = y * 2;
     }
 
-    internal void Advance(int playerX, bool even, Func<int> random, Action<Vector> emit, int retired, bool roadOccupied = false)
+    internal void Advance(int playerX, bool even, Func<int> random, Action<Vector> emit, int retired, bool roadOccupied = false,
+        CarrierSignals signals = default)
     {
+        if (Finished)
+            return;
         switch (Phase)
         {
             case 0:
@@ -59,7 +65,11 @@ internal sealed class RoadCarrierMotion
                 Phase = 6;
                 break;
             case 10:
-                AdvanceHandoff(playerX, roadOccupied);
+                AdvanceHandoff(playerX, roadOccupied, signals);
+                // $88:955D tracks the encounter slot before bobbing and keeps
+                // the carrier's own fraction. The ship can follow a new anchor.
+                if (y2 < 512 && signals.TargetX is int target)
+                    x8 = target * 8 + (x8 & 7);
                 break;
             default:
                 return;
@@ -79,7 +89,7 @@ internal sealed class RoadCarrierMotion
     }
 
     // $88:9558..9677. The carrier stays alive after both deliveries.
-    private void AdvanceHandoff(int playerX, bool roadOccupied)
+    private void AdvanceHandoff(int playerX, bool roadOccupied, CarrierSignals signals)
     {
         switch (Step)
         {
@@ -131,6 +141,44 @@ internal sealed class RoadCarrierMotion
                 if (--TurnTimer == 0)
                     Step = 14;
                 break;
+            // $88:9678..9718. Wait for the encounter, descend to collect
+            // the passenger, then depart once boarding has completed.
+            case 14:
+                if (signals.Recall)
+                {
+                    Step = 16;
+                    TurnTimer = 180;
+                }
+                break;
+            case 16:
+                if (--TurnTimer == 0)
+                {
+                    Step = 18;
+                    TurnTimer = 90;
+                }
+                break;
+            case 18:
+                y2 += 2;
+                if (--TurnTimer == 0)
+                    Step = 20;
+                break;
+            case 20:
+                if (signals.Boarded)
+                {
+                    Step = 22;
+                    TurnTimer = 180;
+                }
+                break;
+            case 22:
+                // Unlike the first ascent, the last update skips integration.
+                if (--TurnTimer == 0)
+                    Step = 24;
+                else
+                    y2--;
+                break;
+            case 24:
+                Finished = signals.DepartureClear;
+                break;
         }
     }
 }
@@ -142,6 +190,16 @@ public sealed class RoadAttackerCarrier : Entity
     private int startup, retired;
     private bool activated;
     private int lockedLeft;
+    private EntityReference anchor;
+    private bool recall, boarded, departureClear;
+
+    [Input] public void TrackEncounter(Entity target) => anchor = Engine.Entities.GetReferenceTo(target);
+    [Input] public void RecallCarrier() => recall = true;
+    [Input] public void ConfirmBoarding() => boarded = true;
+    [Input] public void ClearDeparture() => departureClear = true;
+    [Output("OnReadyToBoard")] public event EntityEvent ReadyToBoard;
+    [Output("OnDeparted")] public event EntityEvent Departed;
+    [Output("OnEncounterEnded")] public event EntityEvent EncounterEnded;
 
     [Output("OnBossArrival")] public event EntityEvent BossArrival;
     public Vector BossOrigin => motion?.Arrival ?? Vector.NULL_VECTOR;
@@ -166,6 +224,8 @@ public sealed class RoadAttackerCarrier : Entity
         motion = null;
         activated = false;
         lockedLeft = -1;
+        anchor = null;
+        recall = boarded = departureClear = false;
         startup = retired = 0;
     }
 
@@ -197,7 +257,10 @@ public sealed class RoadAttackerCarrier : Entity
         int previous = motion.Step;
         bool occupied = motion.Phase == 10 && previous == 0 &&
             Engine.Entities.OfType<RoadAttacker>().Any(car => !car.MarkedToRemove && (car.Alive || car.Spawning));
-        motion.Advance(x, (Engine.FrameCounter & 1) == 0, () => Engine.RNG.NextValue(), Emit, retired, occupied);
+        int? targetX = anchor?.Target is { Alive: true, MarkedToRemove: false } target
+            ? target.Origin.X.Floor() : null;
+        motion.Advance(x, (Engine.FrameCounter & 1) == 0, () => Engine.RNG.NextValue(), Emit, retired, occupied,
+            new CarrierSignals(targetX, recall, boarded, departureClear));
         Origin = motion.Position;
         if (motion.CameraLeft != lockedLeft)
         {
@@ -206,9 +269,15 @@ public sealed class RoadAttackerCarrier : Entity
         }
         if (previous == 8 && motion.Step == 10)
             BossArrival?.Invoke(this);
-        if (motion.Step == 14)
+        if (previous == 18 && motion.Step == 20)
+            ReadyToBoard?.Invoke(this);
+        if (previous == 22 && motion.Step == 24)
+            Departed?.Invoke(this);
+        if (motion.Finished)
+            EncounterEnded?.Invoke(this);
+        // A map without an encounter controller must remain playable.
+        if (motion.Finished || motion.Step == 14 && targetX == null)
         {
-            // Until an encounter controller takes over, avoid leaving the sandbox locked.
             var bounds = Engine.CameraConstraintsBox;
             if (bounds.Left == lockedLeft && bounds.Right == lockedLeft + camera.Width.Floor())
                 SetHorizontalBounds(6976, 7680);

@@ -246,8 +246,10 @@ public partial class CommonEnemyIntegrationTests
         Assert.Equal("384", origin.GetProperty("y").GetString());
     }
 
-    [Fact]
-    public void RoadAttackerCarrierWaitsForPlayerThenCreatesLinkedVehicles()
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void RoadAttackerCarrierWaitsForPlayerThenCreatesLinkedVehicles(bool encounter)
     {
         Prepare(typeof(RoadAttacker));
         Set("cameraConstraints", new List<Vector>());
@@ -288,7 +290,16 @@ public partial class CommonEnemyIntegrationTests
         });
 
         int arrivals = 0;
-        carrier.BossArrival += _ => arrivals++;
+        var events = new List<string>();
+        carrier.BossArrival += _ =>
+        {
+            arrivals++;
+            if (encounter)
+                carrier.TrackEncounter(player);
+        };
+        carrier.ReadyToBoard += _ => events.Add("ready");
+        carrier.Departed += _ => events.Add("departed");
+        carrier.EncounterEnded += _ => events.Add("end");
         player.Origin = (7318, 436);
         carrier.VehicleRetired();
         carrier.VehicleRetired();
@@ -307,6 +318,24 @@ public partial class CommonEnemyIntegrationTests
             Advance();
         Assert.Equal(1, arrivals);
         Assert.InRange(carrier.BossOrigin.X.Floor() - 7318 - 180, -9, 8);
+        if (encounter)
+        {
+            Assert.False(carrier.MarkedToRemove);
+            Assert.Equal(7400, carrier.Origin.X.Floor());
+            carrier.RecallCarrier();
+            for (int i = 0; i < 300; i++)
+                Advance();
+            Assert.Equal(new[] { "ready" }, events);
+            carrier.ConfirmBoarding();
+            for (int i = 0; i < 200; i++)
+                Advance();
+            Assert.Equal(new[] { "ready", "departed" }, events);
+            carrier.ClearDeparture();
+            Advance();
+            Assert.Equal(new[] { "ready", "departed", "end" }, events);
+        }
+        else
+            Assert.Empty(events);
         Assert.True(carrier.MarkedToRemove);
         Assert.Equal(6976, engine.CameraConstraintsBox.Left.Floor());
         Assert.Equal(7680, engine.CameraConstraintsBox.Right.Floor());

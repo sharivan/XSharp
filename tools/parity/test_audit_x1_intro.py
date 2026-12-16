@@ -8,6 +8,17 @@ from audit_x1_lifetimes import native_actors, compare
 
 
 class IntroTests(unittest.TestCase):
+    def test_carrier_return_signals(self):
+        path = Path(__file__).resolve().parents[2] / 'docs/parity/x1-intro/return.csv'
+        with path.open() as stream:
+            rows = list(csv.DictReader(stream))
+        self.assertEqual(len(rows), 2070)
+        self.assertEqual(sum(a['clock'] == b['clock'] for a, b in zip(rows, rows[1:])), 29)
+        transitions = [(int(r['frame']), int(r['step'])) for p, r in zip(rows, rows[1:])
+                       if p['step'] != r['step']]
+        self.assertEqual(transitions, [(1548, 16), (1744, 18), (1834, 20), (2017, 22), (2200, 24)])
+        self.assertEqual([r['frame'] for r in rows if r['finished'] == '1'], ['2693'])
+
     def test_carrier_handoff_clock_and_boss_entry(self):
         path = Path(__file__).resolve().parents[2] / 'docs/parity/x1-intro/handoff.csv'
         with path.open() as stream:

@@ -123,6 +123,26 @@ def carrier_rows(captures):
                    int.from_bytes(a[26:28], 'little', signed=True))
 
 
+def return_rows(directory):
+    scene = (directory / 'scene.bin').read_bytes()
+    for frame in range(624, 2694):
+        start = frame * SIZE
+        carrier = scene[start + 0xE68:start + 0xEA8]
+        if carrier[10] != 26 or carrier[2] != 10:
+            raise ValueError(f'Unexpected carrier at {frame}')
+        # The carrier runs before the encounter actor. Use its previous slot.
+        prev = start - SIZE
+        target = int.from_bytes(carrier[59:61], 'little')
+        if target != 0xEA8:
+            raise ValueError(f'Unexpected tracking slot at {frame}')
+        actor = scene[prev + target:prev + target + 64]
+        yield (frame, scene[start + 0xB9C], int.from_bytes(actor[5:7], 'little'),
+               int(bool(actor[16] & 64)), int(bool(actor[16] & 2)),
+               int(scene[prev + 0x1F2C] < 128), carrier[3], carrier[51],
+               int.from_bytes(carrier[4:7], 'little'), int.from_bytes(carrier[7:10], 'little'),
+               int(carrier[1] == 4))
+
+
 def handoff_rows(captures):
     previous = None
     for clip, first, last in ((5, 477, 489), (6, 1, 623)):
@@ -235,6 +255,11 @@ def main():
         writer.writerow(('frame', 'clock', 'phase', 'drillStep', 'x', 'y', 'horizontal', 'upward',
                          'image', 'headPhase', 'headX', 'headY', 'cameraX', 'cameraY', 'dispatch'))
         writer.writerows(crusher_rows(args.captures / '0'))
+    with (args.output / 'return.csv').open('w', newline='') as stream:
+        writer = csv.writer(stream, lineterminator='\n')
+        writer.writerow(('frame', 'clock', 'targetX', 'recall', 'boarded', 'clear', 'step', 'timer',
+                         'x256', 'y256', 'finished'))
+        writer.writerows(return_rows(args.captures / '6'))
     with (args.output / 'handoff.csv').open('w', newline='') as stream:
         writer = csv.writer(stream, lineterminator='\n')
         writer.writerow(('clip', 'frame', 'clock', 'playerX', 'step', 'timer', 'x', 'y', 'vx', 'left', 'right', 'boss'))
