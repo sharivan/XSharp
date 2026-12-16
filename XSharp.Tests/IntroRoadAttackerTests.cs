@@ -11,10 +11,11 @@ public sealed class IntroRoadAttackerTests
     {
         var motion = new RoadCarrierMotion(7040, 256);
         var drops = new List<int>();
-        int samples = 0;
+        int samples = 0, clock = 0;
         foreach (string line in File.ReadLines(Path.Combine(AppContext.BaseDirectory, "Fixtures", "Intro", "carrier.csv")).Skip(1))
         {
             var r = Array.ConvertAll(line.Split(','), int.Parse);
+            clock = r[2];
             // Other actors consume RNG too. Replay only the duration selection.
             int Random() => r[6] switch { 200 => 0, 30 => 2, 100 => 4, 60 => 6, _ => throw new InvalidDataException(line) };
             motion.Advance(r[3], (r[2] & 1) == 0, Random, _ => drops.Add(r[1]), r[4]);
@@ -25,6 +26,23 @@ public sealed class IntroRoadAttackerTests
         }
         Assert.Equal(681, samples);
         Assert.Equal(new[] { 46, 291 }, drops);
+        int handoffSamples = 0;
+        foreach (string line in File.ReadLines(Path.Combine(AppContext.BaseDirectory, "Fixtures", "Intro", "handoff.csv")).Skip(1))
+        {
+            var r = Array.ConvertAll(line.Split(','), int.Parse);
+            if (clock != r[2])
+                motion.Advance(r[3], (r[2] & 1) == 0, () => throw new InvalidOperationException(),
+                    _ => throw new InvalidOperationException(), 2);
+            clock = r[2];
+            int[] actual = [motion.Step, motion.TurnTimer, motion.Position.X.RawValue >> 8,
+                motion.Position.Y.RawValue >> 8, motion.Horizontal * 32,
+                motion.CameraLeft < 0 ? 6976 : motion.CameraLeft, motion.CameraLeft < 0 ? 7424 : motion.CameraLeft,
+                motion.Step >= 10 ? 1 : 0];
+            Assert.True(actual.SequenceEqual(r[4..]), $"Expected {line}, actual {string.Join(',', actual)}");
+            handoffSamples++;
+        }
+        Assert.Equal(636, handoffSamples);
+        Assert.Equal(new Vector(7490, 256), motion.Arrival);
     }
 
     [Fact]

@@ -93,6 +93,7 @@
     <None Include="../docs/parity/x1-intro/road.csv" Link="Fixtures/Intro/road.csv" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../docs/parity/x1-intro/debris.csv" Link="Fixtures/Intro/debris.csv" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../docs/parity/x1-intro/carrier.csv" Link="Fixtures/Intro/carrier.csv" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../docs/parity/x1-intro/handoff.csv" Link="Fixtures/Intro/handoff.csv" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../docs/parity/x1-intro/clamp.csv" Link="Fixtures/Intro/clamp.csv" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../docs/parity/x1-intro/delivery.csv" Link="Fixtures/Intro/delivery.csv" CopyToOutputDirectory="PreserveNewest" />
     <None Update="Fixtures/TurnCannon/*" CopyToOutputDirectory="PreserveNewest" />

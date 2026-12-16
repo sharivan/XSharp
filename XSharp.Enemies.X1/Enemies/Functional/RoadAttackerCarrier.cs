@@ -13,6 +13,9 @@ internal sealed class RoadCarrierMotion
     private static ReadOnlySpan<int> Durations => [200, 30, 100, 60];
     private int x8, y2, bob = -1;
     internal int Phase, Horizontal, TurnTimer, DropTimer;
+    internal int Step, CameraLeft = -1;
+    internal Vector Arrival;
+    private int transferTicks;
     internal Vector Position => new(x8 / 8.0, y2 / 2.0);
 
     internal RoadCarrierMotion(int x, int y)
@@ -21,7 +24,7 @@ internal sealed class RoadCarrierMotion
         y2 = y * 2;
     }
 
-    internal void Advance(int playerX, bool even, Func<int> random, Action<Vector> emit, int retired)
+    internal void Advance(int playerX, bool even, Func<int> random, Action<Vector> emit, int retired, bool roadOccupied = false)
     {
         switch (Phase)
         {
@@ -55,12 +58,15 @@ internal sealed class RoadCarrierMotion
                 DropTimer = 240;
                 Phase = 6;
                 break;
+            case 10:
+                AdvanceHandoff(playerX, roadOccupied);
+                break;
             default:
                 return;
         }
         if (retired >= 2)
             Phase = 10;
-        if (x8 < 7040 * 8 || x8 >= 7488 * 8)
+        if (Step < 4 && (x8 < 7040 * 8 || x8 >= 7488 * 8))
         {
             x8 = System.Math.Clamp(x8, 7040 * 8, 7487 * 8 + 7);
             Horizontal = 0;
@@ -71,6 +77,62 @@ internal sealed class RoadCarrierMotion
             bob = -bob;
         }
     }
+
+    // $88:9558..9677. The carrier stays alive after both deliveries.
+    private void AdvanceHandoff(int playerX, bool roadOccupied)
+    {
+        switch (Step)
+        {
+            case 0:
+                if (!roadOccupied)
+                    Step = 2;
+                break;
+            case 2:
+                TurnTimer = 60;
+                Step = 4;
+                break;
+            case 4:
+                // The original stops X. Pin the target without trapping the
+                // player while the Intro boss controller is unavailable.
+                if (CameraLeft < 0)
+                    CameraLeft = playerX - 32;
+                Horizontal = x8 / 8 - 180 < CameraLeft + 32 ? 4 : -4;
+                if (--TurnTimer == 0)
+                    Step = 6;
+                break;
+            case 6:
+                // Test before moving. The final half-pixel step still runs.
+                int distance = x8 / 8 - 180 - (CameraLeft + 32);
+                if (distance is >= -8 and < 8)
+                {
+                    Step = 8;
+                    // Recorded transfer delay in Vile, excluding repeated clocks.
+                    transferTicks = 33;
+                }
+                x8 += Horizontal;
+                break;
+            case 8:
+                if (--transferTicks == 0)
+                {
+                    Arrival = Position.RoundToFloor() - new Vector(0, 64);
+                    Step = 10;
+                    TurnTimer = 232;
+                }
+                break;
+            case 10:
+                if (--TurnTimer == 0)
+                {
+                    Step = 12;
+                    TurnTimer = 180;
+                }
+                break;
+            case 12:
+                y2--;
+                if (--TurnTimer == 0)
+                    Step = 14;
+                break;
+        }
+    }
 }
 
 [Entity("logic_road_attacker_carrier")]
@@ -79,6 +141,10 @@ public sealed class RoadAttackerCarrier : Entity
     private RoadCarrierMotion motion;
     private int startup, retired;
     private bool activated;
+    private int lockedLeft;
+
+    [Output("OnBossArrival")] public event EntityEvent BossArrival;
+    public Vector BossOrigin => motion?.Arrival ?? Vector.NULL_VECTOR;
 
     [Precache]
     internal static void Precache() => Engine.PrecacheEntityAssets<RoadAttacker>();
@@ -99,6 +165,7 @@ public sealed class RoadAttackerCarrier : Entity
         CheckTouchingEntities = false;
         motion = null;
         activated = false;
+        lockedLeft = -1;
         startup = retired = 0;
     }
 
@@ -127,10 +194,33 @@ public sealed class RoadAttackerCarrier : Entity
                 return;
             motion = new RoadCarrierMotion(7040, 256);
         }
-        motion.Advance(x, (Engine.FrameCounter & 1) == 0, () => Engine.RNG.NextValue(), Emit, retired);
+        int previous = motion.Step;
+        bool occupied = motion.Phase == 10 && previous == 0 &&
+            Engine.Entities.OfType<RoadAttacker>().Any(car => !car.MarkedToRemove && (car.Alive || car.Spawning));
+        motion.Advance(x, (Engine.FrameCounter & 1) == 0, () => Engine.RNG.NextValue(), Emit, retired, occupied);
         Origin = motion.Position;
-        if (motion.Phase == 10)
+        if (motion.CameraLeft != lockedLeft)
+        {
+            lockedLeft = motion.CameraLeft;
+            SetHorizontalBounds(lockedLeft, lockedLeft + camera.Width.Floor());
+        }
+        if (previous == 8 && motion.Step == 10)
+            BossArrival?.Invoke(this);
+        if (motion.Step == 14)
+        {
+            // Until an encounter controller takes over, avoid leaving the sandbox locked.
+            var bounds = Engine.CameraConstraintsBox;
+            if (bounds.Left == lockedLeft && bounds.Right == lockedLeft + camera.Width.Floor())
+                SetHorizontalBounds(6976, 7680);
             Kill();
+        }
+    }
+
+    private void SetHorizontalBounds(int left, int right)
+    {
+        var bounds = Engine.CameraConstraintsBox;
+        Engine.SetCameraConstraints(Engine.CameraConstraintsOrigin, Engine.CameraConstraints.ToArray(),
+            new CameraConstraintRequest(left, right, bounds.Top, bounds.Bottom, CameraConstraintEdges.All));
     }
 
     private void Emit(Vector position)

@@ -286,6 +286,30 @@ public partial class CommonEnemyIntegrationTests
             Assert.False(car.SpawnOnNear);
             Assert.False(car.Respawnable);
         });
+
+        int arrivals = 0;
+        carrier.BossArrival += _ => arrivals++;
+        player.Origin = (7318, 436);
+        carrier.VehicleRetired();
+        carrier.VehicleRetired();
+        for (int i = 0; i < 70; i++)
+            Advance();
+        Assert.False(carrier.MarkedToRemove);
+        Assert.Equal(6976, engine.CameraConstraintsBox.Left.Floor());
+        foreach (var car in cars)
+            car.Kill();
+        for (int i = 0; i < 3; i++)
+            Advance();
+        Assert.Equal(7286, engine.CameraConstraintsBox.Left.Floor());
+        Assert.Equal(7286 + engine.Camera.Width.Floor(), engine.CameraConstraintsBox.Right.Floor());
+        player.Origin = (7400, 436);
+        for (int i = 0; i < 1600 && !carrier.MarkedToRemove; i++)
+            Advance();
+        Assert.Equal(1, arrivals);
+        Assert.InRange(carrier.BossOrigin.X.Floor() - 7318 - 180, -9, 8);
+        Assert.True(carrier.MarkedToRemove);
+        Assert.Equal(6976, engine.CameraConstraintsBox.Left.Floor());
+        Assert.Equal(7680, engine.CameraConstraintsBox.Right.Floor());
     }
 
     [Fact]

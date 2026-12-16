@@ -8,6 +8,15 @@ from audit_x1_lifetimes import native_actors, compare
 
 
 class IntroTests(unittest.TestCase):
+    def test_carrier_handoff_clock_and_boss_entry(self):
+        path = Path(__file__).resolve().parents[2] / 'docs/parity/x1-intro/handoff.csv'
+        with path.open() as stream:
+            rows = list(csv.DictReader(stream))
+        self.assertEqual(len(rows), 636)
+        self.assertEqual(sum(a['clock'] == b['clock'] for a, b in zip(rows, rows[1:])), 11)
+        first = next(r for r in rows if r['boss'] == '1')
+        self.assertEqual((first['clip'], first['frame']), ('6', '211'))
+
     def test_vehicle_fragment_samples(self):
         path = Path(__file__).resolve().parents[2] / 'docs/parity/x1-intro/debris.csv'
         with path.open() as stream:

@@ -123,6 +123,24 @@ def carrier_rows(captures):
                    int.from_bytes(a[26:28], 'little', signed=True))
 
 
+def handoff_rows(captures):
+    previous = None
+    for clip, first, last in ((5, 477, 489), (6, 1, 623)):
+        scene = (captures / str(clip) / 'scene.bin').read_bytes()
+        if previous is not None and scene[0xE68:0xEA8] != previous:
+            raise ValueError('Carrier state differs across the Vile save boundary')
+        for frame in range(first, last + 1):
+            start = frame * SIZE
+            previous = scene[start + 0xE68:start + 0xEA8]
+            if previous[2] != 10 or previous[10] != 26:
+                raise ValueError(f'Unexpected handoff at {clip}/{frame}')
+            def read(address, size=2, signed=False):
+                return int.from_bytes(scene[start+address:start+address+size], 'little', signed=signed)
+            yield (clip, frame, read(0xB9C, 1), read(0xBAD), previous[3], read(0xE9B),
+                   read(0xE6C, 3), read(0xE6F, 3), read(0xE82, signed=True),
+                   read(0x1E5E), read(0x1E60), int(read(0xEA8, 1) != 0 and read(0xEB2, 1) == 50))
+
+
 def debris_rows(directory):
     scene = (directory / 'scene.bin').read_bytes()
     for frame in (177, 209, 221, 28):
@@ -217,6 +235,10 @@ def main():
         writer.writerow(('frame', 'clock', 'phase', 'drillStep', 'x', 'y', 'horizontal', 'upward',
                          'image', 'headPhase', 'headX', 'headY', 'cameraX', 'cameraY', 'dispatch'))
         writer.writerows(crusher_rows(args.captures / '0'))
+    with (args.output / 'handoff.csv').open('w', newline='') as stream:
+        writer = csv.writer(stream, lineterminator='\n')
+        writer.writerow(('clip', 'frame', 'clock', 'playerX', 'step', 'timer', 'x', 'y', 'vx', 'left', 'right', 'boss'))
+        writer.writerows(handoff_rows(args.captures))
     with (args.output / 'carrier.csv').open('w', newline='') as stream:
         writer = csv.writer(stream, lineterminator='\n')
         writer.writerow(('clip', 'frame', 'clock', 'playerX', 'retired', 'phase', 'turn', 'drop', 'x', 'y', 'vx'))

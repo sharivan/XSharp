@@ -241,6 +241,31 @@ including phase, timers, position, velocity and both delivery requests.
 A separate engine test uses the engine RNG and checks the camera request
 and creation of linked vehicles without feeding it either delivery time.
 
+### Carrier handoff to the Intro encounter (partial)
+
+$88:9558 dispatches phase 10. $88:958C waits for type $11 to leave
+the road before the 60-update wait. $88:95DC writes player X minus 32
+to both camera left limits. With X at 7318 this gives 7286, or a right
+world edge of 7542 for a 256-pixel camera. The ship is no longer
+constrained by the ordinary flight limit ($88:9719). $88:9614 tests
+the signed distance from X to ship X minus 180 in [-8, 7] before
+moving half a pixel, including on the last alignment update.
+
+The graphics wait at $88:963C depends on the transfer queue. XSharp
+models the observed 33 updates. $88:9773 places actor $32 at integer
+ship X, Y minus 64 before the bob. On clip 6 frame 211 this is
+(7490, 256). After 232 updates the ship ascends for 180 updates.
+handoff.csv joins clip 5 frames 477..489 and clip 6 frames 1..623.
+The carrier slot matches across the save boundary. The test checks
+636 samples and skips motion on 11 repeated clock values.
+
+XSharp raises OnBossArrival once and exposes BossOrigin. The Intro
+actor $32 and later phases are still pending. The original stops X.
+Until the encounter is playable, the carrier remembers the target X
+and leaves controls available. After ascent it releases its own
+unchanged camera lock to the previous road limits. This fallback
+does not model the rest of the fight or the escape.
+
 ### Carrier clamp (logic only)
 
 $81:D6A5 allocates a type $1B companion for delivered vehicles after
