@@ -8,6 +8,85 @@ namespace XSharp.Tests;
 
 public sealed class NativeLevelAnimationTests
 {
+    private sealed class TileTransferProbe : XSharp.MegaEDX.MMXCore
+    {
+        internal string Transfer(int game, ushort stage, int selector, int offset, int count)
+        {
+            LoadNewRom(RomPath(game));
+            Init();
+            Assert.NotEqual(0, CheckROM());
+            SetLevel(stage, 0, 0, selector, 0);
+            Array.Fill(vram, (byte)0xCD);
+            LoadTiles();
+            return Convert.ToHexStringLower(System.Security.Cryptography.SHA256.HashData(vram.AsSpan(offset, count)));
+        }
+    }
+
+    [SupportedRomFact(0)]
+    public void DynamicTileTransferX1IntroLoadsSecondBank()
+    {
+        using var probe = new TileTransferProbe();
+        Assert.Equal("e37073b69523e4f8a442de407cc2a07bd73bb27fe27a23ee72a2b31b93cc5ff3",
+            probe.Transfer(0, 0, 1, 0x6000, 0x1000));
+    }
+
+    [SupportedRomFact(0)]
+    public void DynamicTileTransferX1ExportMatchesPlanarPixelsInEveryIntroPalette()
+    {
+        var rom = File.ReadAllBytes(RomPath(0));
+        int Pc(int address) => rom.Length % 32768 + ((address >> 16 & 127) << 15) + (address & 32767);
+        int mapBase = Pc(BitConverter.ToInt32(rom, Pc(0x868E71)) & 0xFFFFFF);
+        using var file = File.OpenRead(Path.Combine(Root, "XSharp.LevelSandbox/Assets/Levels/X1/00.xlevel"));
+        var package = XSharp.Engine.IO.LevelPackage.Read(file);
+        var snapshots = package.AvailableResourceStates.Where(s => s.BackgroundTile == 1)
+            .Select(package.ForResources).Distinct().ToArray();
+        Assert.Equal(4, snapshots.Length);
+        foreach (var snapshot in snapshots)
+        foreach (string layer in new[] { "Foreground", "Background" })
+        {
+            var maps = snapshot.Entries[$"tilemaps/{layer}Tilemap.json"].GetProperty("maps");
+            var tiles = snapshot.Entries[$"tilesets/{layer}Tileset.json"].GetProperty("tiles");
+            int references = 0;
+            foreach (var map in maps.EnumerateArray())
+            for (int k = 0; k < 4; k++)
+            {
+                int word = mapBase + 8 * map.GetProperty("id").GetInt32() + 2 * k;
+                int tile = BitConverter.ToUInt16(rom, word) & 1023;
+                if (tile is < 768 or >= 896)
+                    continue;
+                references++;
+                int offset = Pc(0xACEC18) + 32 * (tile - 768);
+                int id = map.GetProperty("cells")[k / 2][k % 2].GetProperty("tile").GetInt32();
+                var pixels = tiles[id].GetProperty("data");
+                for (int row = 0; row < 8; row++)
+                for (int col = 0; col < 8; col++)
+                {
+                    int expected = 0;
+                    for (int plane = 0; plane < 4; plane++)
+                        expected |= (rom[offset + 2 * row + plane % 2 + 16 * (plane / 2)] >> (7 - col) & 1) << plane;
+                    Assert.Equal(expected, pixels[row][col].GetInt32());
+                }
+            }
+            Assert.Equal(376, references);
+        }
+    }
+
+    [SupportedRomFact(1)]
+    public void DynamicTileTransferX2IntroRetainsSharedBank()
+    {
+        using var probe = new TileTransferProbe();
+        Assert.Equal("9f9e1a52803bd281b8d3fe76aff1860c4f640477f4f02b7dd5c84488eb35ec48",
+            probe.Transfer(1, 0, 2, 0x2E00, 0x1140));
+    }
+
+    [SupportedRomFact(2)]
+    public void DynamicTileTransferX3Stage02ReplacesPreviousBank()
+    {
+        using var probe = new TileTransferProbe();
+        Assert.Equal("f7e680294c6b1454f654c838b3a1ed3ee028e7953207ae62e671adab38112ce4",
+            probe.Transfer(2, 2, 3, 0xF000, 0x800));
+    }
+
     [SupportedRomFact(2)]
     public void InventoryLayoutExportsPlayerProgressChangesFromTheX3Directory()
     {

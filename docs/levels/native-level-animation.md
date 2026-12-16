@@ -41,6 +41,33 @@ X3 `04:BC02/BC2D`. In particular, X3's script bank and color bank differ.
 Native BGR555 values are converted to engine palette colors; each tile bank's
 transparent entry remains transparent.
 
+## Dynamic tile transfer lists
+
+The three level loaders use a stage/selector directory of relative offsets.
+Each selection points to a list of nine-byte records. A zero size ends the
+list. The first seven bytes contain the byte count, VRAM word destination and
+24-bit source. The last word goes to the palette routine. The native code
+adds nine to X and jumps back to the length check after completing a record.
+
+| Game | Directory | Size check | Advance and jump | Second ROM transfer |
+| --- | --- | --- | --- | --- |
+| X1 | 86:A1D5 | 00:B46E | 00:B4E7 | Stage 00, selector 1, AC:EC18 to VRAM word 4000, 1000 hex bytes |
+| X2 | 86:9D6A | 00:B123 | 00:B19C | Stage 00, selector 2, 2B:AD60 to VRAM word 2700, 1140 hex bytes |
+| X3 | 86:A085 | 00:B5EE | 00:B667 | Stage 02, selector 3, 3E:F580 to VRAM word 0800, 0800 hex bytes |
+
+The exporter builds resource snapshots cumulatively and now follows each list
+to its terminator. X1 Intro previously retained the tail of selector 0 instead
+of replacing tiles 768 through 895. The regression independently decodes
+4bpp bitplanes and follows 376 quadrant references in each layer for all four
+selector-1 palette snapshots. X2 already retained identical bytes from the
+previous selector. X3's second transfer is outside the decoded stage tile
+window and the distributed stage 02 only selects bank 0.
+
+Run `python tools/levels/regenerate_levels.py --game X1 --game X2 --stage 0`
+to rebuild the Intro packages and editable projects. These are resource
+switches. This does not establish a repeating animation clock, emulate
+WRAM-sourced transfers or schedule the per-record palette requests.
+
 ## Resource switches and palette playback
 
 Level palettes are mutable. The loader keeps the original colors for every

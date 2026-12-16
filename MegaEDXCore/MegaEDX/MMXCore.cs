@@ -802,69 +802,52 @@ public partial class MMXCore : SNESCore
             : (Type == 1) ? 0x31D6A
             : 0x32085); /*0x1532D4;*/
 
-        // find bounds of dynamic tiles
-        tileDecStart = 0x400;
-        tileDecEnd = 0;
-        numDecs = 0;
-        for (int i = 0; i < 0x40; ++i)
+        uint directory = ReadWord(tileOffset + (uint)Level * 2);
+        uint stageCount = ReadWord(tileOffset) / 2u;
+        // Some stages alias the same list. Only a later directory can delimit it.
+        uint next = uint.MaxValue;
+        for (uint stage = 0; stage < stageCount; stage++)
         {
-            int tbaseIndex = ReadWord((uint) (tileOffset + Level * 2)) + i * 2;
-            int tmainIndex = ReadWord((uint) (tileOffset + tbaseIndex));
-
-            numDecs++;
-
-            ushort size = ReadWord((uint) (tileOffset + tmainIndex));
-            if (size == 0)
-            {
-                if (i == 0)
-                {
-                    continue;
-                }
-                else
-                {
-                    break;
-                }
-            }
-
-            uint pos = (uint) ((ReadWord((uint) (tileOffset + tmainIndex + 2)) << 1) - 0x2000);
-            //should pos be an unsigned integer?
-
-            uint start = pos / 0x20;
-            uint end = (size + pos) / 0x20;
-            if (start < tileDecStart)
-            {
-                tileDecStart = start;
-            }
-
-            if (end > tileDecEnd)
-            {
-                tileDecEnd = end;
-            }
+            uint candidate = ReadWord(tileOffset + stage * 2);
+            if (candidate > directory && candidate < next)
+                next = candidate;
         }
 
-        // Is it right to start from 1 all the time?  Or do we need to check 0, too?
-        for (int i = 0; i <= tileSelect; ++i)
+        tileDecStart = 0x400;
+        tileDecEnd = 0;
+        numDecs = next == uint.MaxValue ? 1 : (next - directory) / 2;
+        for (uint i = 0; i < Math.Max(numDecs, tileSelect + 1u); i++)
         {
-            int baseIndex = ReadWord((uint) (tileOffset + Level * 2)) + i * 2;
-            int mainIndex = ReadWord((uint) (tileOffset + baseIndex));
-
-            tileDecSize = ReadWord((uint) (tileOffset + mainIndex));
-            if (tileDecSize == 0)
-                continue;
-            tileDecDest = (ushort) ((ReadWord((uint) (tileOffset + mainIndex + 2)) << 1) - 0x2000);
-            uint addr = ReadDWord((uint) (tileOffset + mainIndex + 4)) & 0xFFFFFF;
-            tileDecPos = Snes2pc(addr);
-
-            if (tileDecDest + tileDecSize > (uint) 0x10000)
+            uint record = ReadWord(tileOffset + directory + i * 2);
+            // X1 $00:B46E, X2 $00:B123, X3 $00:B5EE: advance by nine bytes
+            // after each DMA and palette request. Only a zero length ends this list.
+            for (; ; record += 9)
             {
-                //MessageBox(NULL, "VRAM overflow.", "Error", MB_ICONERROR);
-            }
-            // skip the load if it's to the RAM address
-            // This happens in X3 when zero first appears.  It's not obvious how it handles these tiles
-            // Pointer = 0x86A134/86A136
-            if (addr != 0x7F0000)
-            {
-                Array.Copy(rom, tileDecPos, vram, tileDecDest, tileDecSize);
+                if (record > ushort.MaxValue - 1)
+                    throw new System.IO.InvalidDataException("Unterminated dynamic tile list.");
+                uint entry = tileOffset + record;
+                ushort size = ReadWord(entry);
+                if (size == 0)
+                    break;
+                ushort dest = unchecked((ushort)((ReadWord(entry + 2) << 1) - 0x2000));
+                uint address = ReadDWord(entry + 4) & 0xFFFFFF;
+                // WRAM graphics (e.g. Zero's entrance) are produced at runtime.
+                if ((address >> 16) is 0x7E or 0x7F)
+                    continue;
+                if (dest < 0x8000)
+                {
+                    tileDecStart = Math.Min(tileDecStart, (uint)dest / 32);
+                    tileDecEnd = Math.Max(tileDecEnd, (uint)(dest + size + 31) / 32);
+                }
+                // Build a checkpoint snapshot with earlier banks still resident.
+                if (i > tileSelect)
+                    continue;
+                tileDecSize = size;
+                tileDecDest = dest;
+                tileDecPos = Snes2pc(address);
+                if (tileDecPos + size > rom.Length || dest + size > vram.Length)
+                    throw new System.IO.InvalidDataException("Dynamic tile transfer exceeds ROM or VRAM.");
+                Array.Copy(rom, tileDecPos, vram, dest, size);
             }
         }
     }
