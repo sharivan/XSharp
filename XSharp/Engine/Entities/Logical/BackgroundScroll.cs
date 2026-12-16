@@ -36,10 +36,18 @@ public sealed class BackgroundScroll : LogicalEntity, IBackgroundScrollSource
     {
         base.OnThink(); if (!Enabled) return;
         SampleCamera();
-        scrollPosition += Speed;
-        scrollPosition = new(WrapSize.X > 0 ? ((scrollPosition.X % WrapSize.X) + WrapSize.X) % WrapSize.X : scrollPosition.X,
-            WrapSize.Y > 0 ? ((scrollPosition.Y % WrapSize.Y) + WrapSize.Y) % WrapSize.Y : scrollPosition.Y);
+        scrollPosition = Step(scrollPosition, Speed, WrapSize);
+    }
+
+    public static Vector Step(Vector position, Vector speed, Vector wrap)
+    {
+        position += speed;
+        return new(wrap.X > 0 ? ((position.X % wrap.X) + wrap.X) % wrap.X : position.X,
+            wrap.Y > 0 ? ((position.Y % wrap.Y) + wrap.Y) % wrap.Y : position.Y);
     }
     private void SampleCamera() => cameraPosition = Engine.Camera == null ? Vector.NULL_VECTOR :
-        new Vector(Engine.Camera.Left * CameraScale.X, Engine.Camera.Top * CameraScale.Y).RoundToFloor();
+        Parallax(Engine.Camera.LeftTop, CameraScale);
+
+    public static Vector Parallax(Vector camera, Vector scale) =>
+        new Vector(camera.X * scale.X, camera.Y * scale.Y).RoundToFloor();
 }

@@ -33,6 +33,7 @@ internal sealed partial class MapCanvas
     internal void ResetAnimation()
     {
         Images?.ResetAnimation(Surface);
+        if (Document != null) Preview.ResetScroll(Document.Project);
         animationTime.Restart();
         previousTick = 0;
         Invalidate();
@@ -43,8 +44,9 @@ internal sealed partial class MapCanvas
         long current = animationTime.ElapsedMilliseconds * 60 / 1000;
         int ticks = (int)System.Math.Clamp(current - previousTick, 0, 60);
         previousTick = current;
-        if (Visible && ticks > 0 && Images?.AdvanceAnimation(Preview, Surface, ticks) == true)
-            Invalidate();
+        if (!Visible || ticks == 0) return;
+        bool moved = Preview.AdvanceScroll(ticks);
+        if (Images?.AdvanceAnimation(Preview, Surface, ticks) == true || moved) Invalidate();
     }
     [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
     internal bool IsBackground => Layer != null && (Layer.Name == "BackgroundLayout" || Layer.ParentLayout == "BackgroundLayout");
@@ -122,8 +124,8 @@ internal sealed partial class MapCanvas
         g.TranslateTransform((float)(view.X - source.X), (float)(view.Y - source.Y));
         var size = Document.Size(background);
         bool repeat = Preview.RepeatsBackground(Document.Project);
-        int first = repeat ? System.Math.Max(0, (int)System.Math.Floor(source.X / 512)) : 0;
-        int last = repeat ? System.Math.Max(0, (int)System.Math.Floor((source.X + source.Width) / 512)) : 0;
+        int first = repeat ? (int)System.Math.Floor(source.X / 512) : 0;
+        int last = repeat ? (int)System.Math.Floor((source.X + source.Width) / 512) : 0;
         for (int copy = first; copy <= last; copy++)
         {
             var state = g.Save(); g.TranslateTransform(copy * 512, 0);
@@ -143,7 +145,7 @@ internal sealed partial class MapCanvas
             bool repeat = Preview.RepeatsBackground(Document.Project);
             if (!repeat) g.DrawRectangle(pen, Rect(source).X, Rect(source).Y, (float)source.Width, (float)source.Height);
             else
-                for (int copy = System.Math.Max(0, (int)System.Math.Floor(source.X / 512)); copy <= System.Math.Max(0, (int)System.Math.Floor((source.X + source.Width) / 512)); copy++)
+                for (int copy = (int)System.Math.Floor(source.X / 512); copy <= (int)System.Math.Floor((source.X + source.Width) / 512); copy++)
                 {
                     // A wrapped viewport may cover both edges of the authored two-scene background.
                     double left = System.Math.Max(source.X, copy * 512), right = System.Math.Min(source.X + source.Width, (copy + 1) * 512);

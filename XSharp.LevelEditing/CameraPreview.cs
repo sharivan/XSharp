@@ -1,5 +1,7 @@
 using System.Text.Json.Nodes;
 using XSharp.Engine.IO;
+using XSharp.Engine.Entities.Logical;
+using XSharp.Math.Fixed.Geometry;
 
 namespace XSharp.LevelEditing;
 
@@ -17,6 +19,8 @@ public sealed class CameraPreview
     public LevelResourceState Resources { get; private set; }
     public Guid? LastDynamicTrigger { get; private set; }
     private bool hasTarget;
+    private bool scrolling, repeat, sampleBefore;
+    private Vector speed, wrap, scale, scrollOrigin, sampledCamera, previousCamera;
     public void Resize(int width, int height)
     {
         if (width is < 64 or > 4096 || height is < 64 or > 4096)
@@ -34,7 +38,53 @@ public sealed class CameraPreview
         hasTarget = false; LastTrigger = null; LastDynamicTrigger = null;
         var resource = cp ?? project.Metadata;
         Resources = new((int)LevelSettingsEditor.Number(resource["objectTile"]), (int)LevelSettingsEditor.Number(resource["backgroundTile"]), (int)LevelSettingsEditor.Number(resource["palette"]));
+        ResetScroll(project);
     }
+
+    public void ResetScroll(LevelProject project, Action<ProjectDiagnostic>? report = null)
+    {
+        scrolling = false;
+        foreach (var entity in project.Entities)
+        {
+            if (entity.ClassName != "env_background_scroll") continue;
+            var p = entity.Properties;
+            Vector Read(string name, double x = 0, double y = 0) => new(
+                LevelSettingsEditor.Number(p[name]?["x"], x), LevelSettingsEditor.Number(p[name]?["y"], y));
+            try
+            {
+                if (p["Enabled"]?.GetValue<bool>() == false) continue;
+                speed = Read("Speed", 1);
+                scale = Read("CameraScale", 0, 0.5);
+                wrap = Read("WrapSize", 8192);
+                scrollOrigin = Read("InitialScroll");
+                if (p["CheckpointHorizontalOrigin"]?.GetValue<bool>() == true)
+                    scrollOrigin += new Vector(LevelSettingsEditor.Number(CurrentCheckpoint(project)?["background"]?["x"]), 0);
+                repeat = p["RepeatHorizontally"]?.GetValue<bool>() ?? true;
+                sampleBefore = p["SampleBeforeCameraUpdate"]?.GetValue<bool>() ?? false;
+                previousCamera = new(View.X, View.Y);
+                sampledCamera = BackgroundScroll.Parallax(previousCamera, scale);
+                scrolling = true;
+                break;
+            }
+            catch (Exception error) when (ProjectDiagnostics.Recoverable(error))
+            {
+                report?.Invoke(new(DiagnosticSeverity.Error, entity.ClassName, error.Message));
+            }
+        }
+    }
+
+    public bool AdvanceScroll(int ticks)
+    {
+        if (!scrolling || ticks <= 0) return false;
+        var previous = scrollOrigin + sampledCamera;
+        var current = new Vector(View.X, View.Y);
+        sampledCamera = BackgroundScroll.Parallax(sampleBefore && ticks == 1 ? previousCamera : current, scale);
+        previousCamera = current;
+        for (int i = 0; i < ticks; i++)
+            scrollOrigin = BackgroundScroll.Step(scrollOrigin, speed, wrap);
+        return previous != scrollOrigin + sampledCamera;
+    }
+
     private JsonNode? CurrentCheckpoint(LevelProject project) => project.Checkpoints.Count > Checkpoint ? project.Checkpoints[Checkpoint] : null;
     public static CameraRegion? TriggerBounds(ProjectEntity entity)
     {
@@ -150,6 +200,11 @@ public sealed class CameraPreview
     }
     public CameraRegion BackgroundSource(LevelProject project)
     {
+        if (scrolling)
+        {
+            var position = scrollOrigin + sampledCamera;
+            return new(position.X, position.Y, Width, Height);
+        }
         var cp = CurrentCheckpoint(project);
         int scroll = (int)LevelSettingsEditor.Number(cp?["scroll"]);
         var camera = cp?["camera"] ?? project.Metadata["camera"];
@@ -157,7 +212,7 @@ public sealed class CameraPreview
         return (scroll & 2) != 0 ? View : new((View.X - LevelSettingsEditor.Number(camera?["x"])) / 2 + LevelSettingsEditor.Number(background?["x"]),
             (View.Y - LevelSettingsEditor.Number(camera?["y"])) / 2 + LevelSettingsEditor.Number(background?["y"]), Width, Height);
     }
-    public bool RepeatsBackground(LevelProject project) => ((int)LevelSettingsEditor.Number(CurrentCheckpoint(project)?["scroll"]) & 16) != 0;
+    public bool RepeatsBackground(LevelProject project) => scrolling ? repeat : ((int)LevelSettingsEditor.Number(CurrentCheckpoint(project)?["scroll"]) & 16) != 0;
     public static IEnumerable<ProjectEntity> ResolveTarget(LevelProject project, ProjectEntity source, string target)
     {
         if (target.Equals("!self", StringComparison.OrdinalIgnoreCase) || target.Equals("!caller", StringComparison.OrdinalIgnoreCase)) return [source];

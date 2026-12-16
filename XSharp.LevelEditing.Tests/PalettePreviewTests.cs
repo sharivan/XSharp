@@ -124,6 +124,14 @@ public sealed class PalettePreviewTests : IDisposable
             doc.Project.Checkpoints[0]!["camera"] = ProjectTemplate.Position(x - 128, y - 112);
             camera.Reset(doc.Project);
             var preview = new PalettePreview(doc);
+            Assert.True(camera.RepeatsBackground(doc.Project));
+            var initial = camera.BackgroundSource(doc.Project);
+            Assert.Equal((y - 112) / 2, initial.Y);
+            Assert.Equal(LevelSettingsEditor.Number(doc.Project.Checkpoints[0]!["background"]?["x"]), initial.X);
+            Assert.True(camera.AdvanceScroll(60));
+            Assert.Equal((initial.X + 60) % 8192, camera.BackgroundSource(doc.Project).X);
+            camera.AdvanceScroll(8192 - 60);
+            Assert.Equal(initial, camera.BackgroundSource(doc.Project));
             for (int i = 0; i < 4800; i++) preview.Advance(camera);
             Assert.Null(preview.Background[81]);
             preview.Advance(camera);
@@ -131,6 +139,40 @@ public sealed class PalettePreviewTests : IDisposable
             Assert.Equal(color, preview.Background[81]);
             Assert.Null(preview.Background[80]);
         }
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void BackgroundMotionSamplesTheConfiguredCameraPhaseAndWrapsNegativeSpeed(bool before)
+    {
+        var doc = Create();
+        var project = doc.Project;
+        project.Entities.Add(new ProjectEntity
+        {
+            ClassName = "env_background_scroll",
+            Properties = new()
+            {
+                ["Speed"] = ProjectTemplate.Position(-1, 0),
+                ["WrapSize"] = ProjectTemplate.Position(512, 0),
+                ["SampleBeforeCameraUpdate"] = before,
+                ["RepeatHorizontally"] = false
+            }
+        });
+        var camera = new CameraPreview();
+        camera.Reset(project);
+        double start = camera.View.Y;
+        camera.MoveTarget(project, 400, 330);
+        Assert.NotEqual(start, camera.View.Y);
+        Assert.True(camera.AdvanceScroll(1));
+        var first = camera.BackgroundSource(project);
+        Assert.Equal(511, first.X);
+        Assert.Equal(System.Math.Floor((before ? start : camera.View.Y) / 2), first.Y);
+        camera.AdvanceScroll(1);
+        Assert.Equal(System.Math.Floor(camera.View.Y / 2), camera.BackgroundSource(project).Y);
+        Assert.False(camera.RepeatsBackground(project));
+        camera.Reset(project);
+        Assert.Equal(0, camera.BackgroundSource(project).X);
     }
 
     public void Dispose() => Directory.Delete(root, true);
