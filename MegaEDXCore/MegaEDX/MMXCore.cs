@@ -1589,9 +1589,16 @@ public partial class MMXCore : SNESCore
             {
                 if (e.type == 0x2 && (e.eventId == 0xB || e.eventId == 0x2))
                 {
-                    uint checkpoint1 = (uint) ((e.eventSubId >> 0) & 0xF);
+                    uint checkpoint1 = (uint)(e.eventSubId & 0xF);
+                    // X1 fortress gates select a signed checkpoint through a table.
+                    // Counting the gate index itself spills stage 11 into stage 12.
+                    if (Type == 0 && !expandedROM && e.eventId == 0x2 && e.eventSubId < 7)
+                    {
+                        int destination = unchecked((sbyte)SReadByte((uint)(0x86E452 + e.eventSubId)));
+                        if (destination < 0) continue;
+                        checkpoint1 = (uint)destination;
+                    }
 
-                    // need to figure if the SubId encodes the checkpoint number
                     subIds.Add(checkpoint1);
 
                     if (numCheckpoints < checkpoint1 + 1)

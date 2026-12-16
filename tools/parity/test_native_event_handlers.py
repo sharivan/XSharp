@@ -13,6 +13,50 @@ ROMS = {g: Path(os.environ.get("XSHARP_TEST_ROM_" + g, str(ROOT / "XSharp/Assets
 
 class NativeEventHandlersTests(unittest.TestCase):
     @unittest.skipUnless(ROMS["X1"].is_file(), "Provide the supported X1 ROM.")
+    def test_x1_checkpoint_scroll_programs(self):
+        import zipfile
+        data = ROMS["X1"].read_bytes()
+        data = data[len(data) % 32768:]
+        # Default follow state before processing the checkpoint's byte program.
+        self.assertEqual(data[0x6612:0x6617], bytes.fromhex("A902 8D891E"))
+        self.assertEqual(data[0x5F1E:0x5F30], bytes.fromhex("30DF 39DF CADF F0DF 4CE0 8DE0 38DF DDDF E2DF"))
+        self.assertEqual(data[0x5F38:0x5F3F], bytes.fromhex("60 20EAE0 20E0E0"))
+        self.assertEqual(data[0x5FCA:0x5FDD], bytes.fromhex("AD4D1E 18 650A 8505 AD501E 18 650C 8508 4C3FDF"))
+        self.assertEqual(data[0x5FDD:0x5FE2], bytes.fromhex("20E0E0 80F0"))
+        self.assertEqual(data[0x60E0:0x60EA], bytes.fromhex("AD4D1E 4A 18 650A 8505 60"))
+        checked = {}
+        for path in sorted((ROOT / "XSharp.LevelSandbox/Assets/Levels/X1").glob("*.xlevel")):
+            with zipfile.ZipFile(path) as package:
+                checkpoints = json.loads(package.read("checkpoints/checkpoints.json"))
+                entities = json.loads(package.read("entities/entities.json"))
+            directory = 0x32780 + int(path.stem) * 2
+            start = int.from_bytes(data[directory:directory+2], "little")
+            end = int.from_bytes(data[directory+2:directory+4], "little")
+            self.assertLessEqual(len(checkpoints), (end - start) // 2, path.name)
+            modes = []
+            for point in checkpoints:
+                record = bytes.fromhex(point["nativeRecord"])
+                offset = record[27]
+                self.assertEqual([int(point["forceBackground"][axis]) for axis in ("x", "y")],
+                                 [int.from_bytes(record[i:i+2], "little", signed=True) for i in (23, 25)])
+                self.assertEqual(point["scroll"], offset)
+                start = 0x326DE + offset
+                pc = 0x28000 + int.from_bytes(data[start:start+2], "little")
+                mode = 2
+                if data[pc]:
+                    self.assertEqual(data[pc:pc+4], bytes.fromhex("0101891E"))
+                    self.assertEqual(data[pc+5], 0)
+                    mode = data[pc+4]
+                modes.append({2: "Half", 4: "Full", 14: "HalfX", 12: "Hold"}[mode])
+            if any(mode != "Half" for mode in modes):
+                drivers = [e["Properties"]["CheckpointModes"] for e in entities
+                           if e["ClassName"] == "env_background_follow"]
+                self.assertEqual([",".join(modes)], drivers, path.name)
+                checked[path.stem] = len(modes)
+        self.assertEqual({"01": 3, "02": 3, "05": 2, "07": 3, "11": 6}, checked)
+
+
+    @unittest.skipUnless(ROMS["X1"].is_file(), "Provide the supported X1 ROM.")
     def test_x1_fortress_crossing_uses_a_different_subscreen(self):
         import zipfile
         data = ROMS["X1"].read_bytes()

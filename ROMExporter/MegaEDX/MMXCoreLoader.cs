@@ -313,10 +313,26 @@ public class MMXCoreLoader(LevelWriter writer) : MMXCore
             code[12] == 0x60 ? "Unchanged" : BackgroundMode(code[15]));
     }
 
+    private string ReadX1BackgroundMode(byte offset)
+    {
+        // $80:E612 selects half speed first. The checkpoint byte indexes
+        // a pointer to a list of register writes interpreted by $81:80E7.
+        int pc = (int)Snes2pc(0x860000 | ReadWord((int)Snes2pc(0x86A6DE) + offset));
+        if (rom[pc] == 0) return BackgroundMode(2);
+        if (rom[pc] != 1 || rom[pc + 1] != 1 || ReadWord(pc + 2) != 0x1E89 || rom[pc + 5] != 0)
+            throw new InvalidDataException($"Unexpected X1 checkpoint scroll program at offset {offset:X2}.");
+        return BackgroundMode(rom[pc + 4]);
+    }
+
     public void LoadEventsToEngine()
     {
         if (Type == 0 && eventTable.SelectMany(group => group).Any(e => e.type == 2 && e.eventId == 4 && e.eventSubId is 1 or 2))
             writer.AddEntity("env_foreground_blend", new { Active = false });
+        if (Type == 0 && checkpointInfoTable.Any(point => ReadByte(point.scroll) != 0))
+        {
+            string modes = string.Join(",", checkpointInfoTable.Select(point => ReadX1BackgroundMode(ReadByte(point.scroll))));
+            writer.AddEntity("env_background_follow", new { CheckpointModes = modes });
+        }
         if (Type == 2 && eventTable.SelectMany(group => group).Any(e => e.type == 2 && e.eventId == 4))
         {
             string modes = string.Join(",", checkpointInfoTable.Select(c => BackgroundMode(rom[c.objLoad + 31])));

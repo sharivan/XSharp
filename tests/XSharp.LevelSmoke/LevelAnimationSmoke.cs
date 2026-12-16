@@ -8,6 +8,39 @@ using XSharp.Math.Fixed.Geometry;
 
 internal static class LevelAnimationSmoke
 {
+    internal static int RunCheckpointBackground(BaseEngine engine)
+    {
+        for (int i = 0; i < 10; i++) BaseEngine.RunSingleFrame();
+        var follow = engine.Entities.OfType<BackgroundFollow>().Single();
+        var point = engine.CurrentCheckpoint;
+        var expected = point.Scroll switch
+        {
+            0 => BackgroundFollowMode.Half,
+            12 => BackgroundFollowMode.HalfX,
+            14 => BackgroundFollowMode.Full,
+            16 => BackgroundFollowMode.Hold,
+            _ => throw new InvalidDataException($"Unexpected scroll program {point.Scroll}.")
+        };
+        Require(follow.Alive && follow.Mode == expected && follow.Offset == point.ForceBackground,
+            $"Unexpected follow mode {follow.Mode} or offset {follow.Offset} for checkpoint {point.Point}.");
+        engine.Camera.FocusOn = null!;
+        engine.NoCameraConstraints = true;
+        var start = point.CameraPos;
+        for (int step = 0; step <= 12; step++)
+        {
+            Vector pos = start + new Vector(step, step);
+            engine.Camera.SetOrigin(pos + new Vector(128, 128), false);
+            BaseEngine.RunSingleFrame();
+            Vector target = expected == BackgroundFollowMode.Hold ? point.BackgroundPos :
+                point.ForceBackground + new Vector(expected == BackgroundFollowMode.Full ? pos.X.Floor() : pos.X.Floor() >> 1,
+                    expected == BackgroundFollowMode.Half ? pos.Y.Floor() >> 1 : pos.Y.Floor());
+            Require(follow.BackgroundCameraPosition == target,
+                $"At {engine.Camera.LeftTop} expected {target}, got {follow.BackgroundCameraPosition}.");
+        }
+        Console.WriteLine($"PASS: checkpoint {point.Point} tracks {expected} with {follow.Offset}");
+        return 0;
+    }
+
     internal static int RunForegroundBlend(BaseEngine engine)
     {
         for (int i = 0; i < 300; i++) BaseEngine.RunSingleFrame();

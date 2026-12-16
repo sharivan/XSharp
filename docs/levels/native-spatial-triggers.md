@@ -352,3 +352,38 @@ scene column 10, row 2. The background is empty there and ends at column 10.
 The other side of the crossing is outside this background layout.
 Stage 11 parameter 0B uses a different subscreen mask (15) and math selection
 (7F) at 81:FC24, cleared by 81:FC3B. It still needs separate layer mapping.
+
+### X1 checkpoint background initialization
+
+At 80:E612 the loader selects state 02 in 1E89, then passes checkpoint
+byte 27 to 81:80E3. The interpreter at 81:80E7 indexes the pointer table
+at 86:A6DE by **byte offset**. Each group specifies a record count and a
+write width followed by address/value records. Zero terminates the program.
+All nonempty programs used by the current X1 checkpoints write one byte to
+1E89. The exporter verifies this shape before decoding the follow mode.
+
+| Offset | Program | State | Follow rule | Stages |
+| --- | --- | --- | --- | --- |
+| 00 | 86:A6F0 | 02 | half both axes | default |
+| 0C | 86:A76E | 0E | half X, full Y | 01, 02, 05 point 0 |
+| 0E | 86:A774 | 04 | full both axes | 07, 11 points 0 through 5 |
+| 10 | 86:A77A | 0C | hold checkpoint background | 05 point 1 |
+
+80:DEF5 sets direct page to 1E88. The dispatch table at 80:DF1E
+selects 80:DFDD for state 0E. It calls 80:E0E0 for half horizontal speed
+and rejoins the full vertical calculation at 80:DFD2. State 04 enters
+80:DFCA, and state 0C goes directly to RTS at 80:DF38. Arithmetic uses
+integer camera coordinates before division and then adds signed offsets.
+The movement correction at 80:DF3F uses a 16 pixel step and a 256 pixel page.
+
+The X1 fortress gate parameter selects an entry in 86:E452. Entry 06
+selects checkpoint 05. Treating it as checkpoint 06 had exported the
+first record of stage 12 into stage 11 at Y=1536, outside its 1024-pixel
+layout. The 86:A780 directory gives six pointers for stage 11, at
+86:A7E4 through 86:A7EF. Stage 12 begins at 86:A7F0.
+
+The exporter reuses env_background_follow for maps with nonempty programs.
+LevelSmoke --x1-checkpoint-background with the X1 asset package exercises
+the active driver during camera movement. This tests initialization from
+selected checkpoints. Subsequent boss or scripted writes to the state
+register require independent review.

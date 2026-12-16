@@ -208,6 +208,8 @@ internal static class Program
                 throw new InvalidOperationException("Production level load acquired a ROM dependency.");
             for (int channel = 0; channel < 8; channel++)
                 engine.GetSoundChannelByIndex(channel).Volume = 0;
+            if (args.Contains("--x1-checkpoint-background"))
+                return LevelAnimationSmoke.RunCheckpointBackground(engine);
             if (args.Contains("--foreground-blend"))
                 return LevelAnimationSmoke.RunForegroundBlend(engine);
             if (args.Contains("--scene-transfer"))
