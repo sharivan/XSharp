@@ -36,6 +36,23 @@ class RegenerationTests(unittest.TestCase):
         props["subid"]=0;write()
         with self.assertRaisesRegex(ValueError,"native fields"):tool.validate_identity(entries,"X1",8)
 
+    def test_dynamic_splitters_keep_both_directions_axis_property_and_multiplicity(self):
+        for selector in range(0x15, 0x1B):
+            native = dict(type=2, id=selector, subtype=0xA3, x=48, y=96)
+            props = dict(origin=dict(x="48", y="96"), prop=["objectTile", "backgroundTile", "palette"][selector % 3],
+                         orientation="vertical" if selector < 0x18 else "horizontal", forward=3, backward=10)
+            entries = {"level.json": b'{"game":"X3","stageId":1,"id":"X3/01"}',
+                       "events/native.json": json.dumps([native, native]).encode()}
+            def validate(properties):
+                entries["entities/entities.json"] = json.dumps([
+                    dict(ClassName="trigger_change_dynamic_property", Properties=p) for p in properties]).encode()
+                tool.validate_identity(entries, "X3", 1)
+            validate([props, props])
+            for bad in ([], [dict(props, backward=3, forward=10)], [dict(props, orientation="invalid")],
+                        [dict(props, prop="invalid")], [dict(props, origin=dict(x=49, y=96))]):
+                with self.assertRaisesRegex(ValueError, "Dynamic splitter"):
+                    validate([props] + bad)
+
     def test_gator_sunset_requires_correct_phase_and_initial_wait(self):
         props = dict(origin=dict(x=3712, y=1392), Program="animations/gator-sunset.json", StartFrame=4, InitialDelay=4800)
         entities = [dict(ClassName="env_palette_animation", Properties=props),

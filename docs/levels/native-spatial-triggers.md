@@ -58,6 +58,23 @@ Runtime packages, the demo alias and editable snapshots were regenerated
 using tools/levels/regenerate_levels.py. The diagnostic also found
 unreviewed X1 stage-11 entries; they are not counted as verified problems.
 
+## Editor preview and package validation
+
+The preview tests camera locks with inclusive left/top and exclusive right/bottom
+edges. Movement along an excluded edge does not enter a lock. A swept segment
+still detects thin regions between pointer samples. At the endpoint, locks are
+applied in placement order, including previously occupied regions unless
+`ReapplyWhileTouching` is false. This lets a surrounding lock reclaim its limits
+when the pointer leaves a nested lock. The dynamic splitter preview also excludes
+the far end of the activation span.
+
+The regeneration validator compares each type 2 selector `$15..$1A` against
+its exported dynamic splitter, including coordinates, orientation, resource,
+both direction values and multiplicity. The 2026-12-16 check matched 147 X1,
+162 X2 and 167 X3 placements in 41 packages against the retained event inventory.
+This verifies the mapping. It does not measure activation timing or reproduce
+native actor slot order in the editor.
+
 ## Splitter state
 
 All six dynamic events share a body in each game. Entry is X1 83:FD7B,

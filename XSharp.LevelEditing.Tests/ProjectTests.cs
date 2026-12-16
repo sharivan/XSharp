@@ -7,6 +7,51 @@ namespace XSharp.LevelEditing.Tests;
 
 public sealed class ProjectTests : IDisposable
 {
+    [Theory]
+    [InlineData(null, 32)]
+    [InlineData(true, 32)]
+    [InlineData(false, 96)]
+    public void CameraPreviewRestoresOuterLockAfterLeavingAnOverlappingRegion(bool? reapply, int expected)
+    {
+        var project = New().Project;
+        var outer = new ProjectEntity { ClassName = "trigger_camera_lock", Properties = new()
+            { ["boundingBox"] = LevelSettingsEditor.Box(new(100, 100, 300, 80)), ["MinimumX"] = 32 } };
+        if (reapply.HasValue) outer.Properties["ReapplyWhileTouching"] = reapply.Value;
+        project.Entities.Add(outer);
+        project.Entities.Add(new ProjectEntity { ClassName = "trigger_camera_lock", Properties = new()
+            { ["boundingBox"] = LevelSettingsEditor.Box(new(200, 100, 40, 80)), ["MinimumX"] = 96 } });
+        var preview = new CameraPreview();
+        preview.Reset(project);
+        preview.MoveTarget(project, 150, 120);
+        preview.MoveTarget(project, 210, 120);
+        Assert.Equal(96, preview.Bounds.X);
+        preview.MoveTarget(project, 240, 120);
+        Assert.Equal(expected, preview.Bounds.X);
+    }
+
+    [Fact]
+    public void CameraPreviewExcludesBottomAndRightEdgesButKeepsThinCrossings()
+    {
+        var project = New().Project;
+        var gate = new ProjectEntity { ClassName = "trigger_camera_lock", Properties = new()
+            { ["boundingBox"] = LevelSettingsEditor.Box(new(100, 100, 4, 80)), ["MinimumX"] = 16 } };
+        project.Entities.Add(gate);
+        project.Entities.Add(new ProjectEntity { ClassName = "trigger_change_dynamic_property", X = 100, Y = 68,
+            Properties = new() { ["prop"] = "palette", ["orientation"] = "vertical", ["forward"] = 5 } });
+        var preview = new CameraPreview();
+        preview.Reset(project);
+        preview.MoveTarget(project, 90, 180);
+        preview.MoveTarget(project, 110, 180);
+        Assert.Null(preview.LastTrigger);
+        Assert.Null(preview.LastDynamicTrigger);
+        preview.MoveTarget(project, 104, 100);
+        Assert.Null(preview.LastTrigger);
+        preview.MoveTarget(project, 90, 100);
+        Assert.Equal(gate.Id, preview.LastTrigger);
+        preview.MoveTarget(project, 110, 100);
+        Assert.Equal(5, preview.Resources.Palette);
+    }
+
     [Fact]
     public void CameraLimitsCanLieEntirelyBeyondTheActivationCenterAndRoundTrip()
     {

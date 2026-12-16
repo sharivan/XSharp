@@ -95,22 +95,33 @@ public sealed class CameraPreview
                 double cross = horizontal ? TargetX + (x - TargetX) * time : TargetY + (y - TargetY) * time;
                 // AddChangeDynamicPropertyTrigger uses a centered 256x224 activation box.
                 var box = TriggerBounds(entity) ?? new CameraRegion(entity.X - 128, entity.Y - 112, 256, 224);
-                if (cross >= (horizontal ? box.X : box.Y) && cross <= (horizontal ? box.X + box.Width : box.Y + box.Height)) hits.Add((time, entity, forward));
+                if (cross >= (horizontal ? box.X : box.Y) && cross < (horizontal ? box.X + box.Width : box.Y + box.Height)) hits.Add((time, entity, forward));
             }
         foreach (var entity in project.Entities.Where(e => e.ClassName == "trigger_camera_lock"))
             if (entity.Properties["Enabled"]?.ToString().Equals("false", StringComparison.OrdinalIgnoreCase) != true && TriggerBounds(entity) is { } region)
             {
-                bool Inside(double px, double py) => px >= region.X && px <= region.X + region.Width && py >= region.Y && py <= region.Y + region.Height;
-                if (hasTarget && Inside(TargetX, TargetY)) continue;
+                // Box.Contains includes the top and left edges only. Process locks still
+                // touching the final point after crossings, in stable placement order.
+                bool Inside(double px, double py) => px >= region.X && px < region.X + region.Width && py >= region.Y && py < region.Y + region.Height;
+                bool wasInside = hasTarget && Inside(TargetX, TargetY);
+                if (Inside(x, y))
+                {
+                    if (!wasInside || entity.Properties["ReapplyWhileTouching"]?.ToString().Equals("false", StringComparison.OrdinalIgnoreCase) != true)
+                        hits.Add((1, entity, null));
+                    continue;
+                }
+                if (!hasTarget || wasInside) continue;
                 double enter = 0, exit = 1;
                 bool Axis(double start, double delta, double min, double max)
                 {
-                    if (delta == 0) return start >= min && start <= max;
+                    if (delta == 0) return start >= min && start < max;
                     double a = (min - start) / delta, b = (max - start) / delta;
                     enter = System.Math.Max(enter, System.Math.Min(a, b)); exit = System.Math.Min(exit, System.Math.Max(a, b));
                     return enter <= exit;
                 }
-                if (!hasTarget ? Inside(x, y) : Axis(TargetX, x - TargetX, region.X, region.X + region.Width) && Axis(TargetY, y - TargetY, region.Y, region.Y + region.Height))
+                if (Axis(TargetX, x - TargetX, region.X, region.X + region.Width) &&
+                    Axis(TargetY, y - TargetY, region.Y, region.Y + region.Height) &&
+                    (enter < exit || Inside(TargetX + enter * (x - TargetX), TargetY + enter * (y - TargetY))))
                     hits.Add((enter, entity, null));
             }
         foreach (var hit in hits.OrderBy(h => h.Time))

@@ -60,6 +60,18 @@ def validate_identity(entries, game, stage):
     entities = json.loads(entries["entities/entities.json"])
     if "events/native.json" in entries:
         native = json.loads(entries["events/native.json"])
+        # Preserve repeated placements, including coincident resource changes.
+        expected_splitters = Counter(
+            (e["x"], e["y"], ("objectTile", "backgroundTile", "palette")[(e["id"] - 0x15) % 3],
+             "vertical" if e["id"] < 0x18 else "horizontal", e["subtype"] & 15, e["subtype"] >> 4)
+            for e in native if e["type"] == 2 and 0x15 <= e["id"] <= 0x1A)
+        splitters = (e["Properties"] for e in entities if e["ClassName"] == "trigger_change_dynamic_property")
+        actual_splitters = Counter(
+            (float(p["origin"]["x"]), float(p["origin"]["y"]), p["prop"], p["orientation"], p["forward"], p["backward"])
+            for p in splitters)
+        if expected_splitters != actual_splitters:
+            raise ValueError(f"Dynamic splitter mismatch in {game}/{stage:02}: "
+                             f"missing {expected_splitters - actual_splitters}, extra {actual_splitters - expected_splitters}")
         expected = sorted((e["x"], e["y"], f'animations/palette-{e["subtype"]:02X}.json')
                           for e in native if e["type"] == 1 and e["id"] == 0x33)
         if game == "X2" and stage == 7:
