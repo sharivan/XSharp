@@ -97,17 +97,7 @@ public sealed class ParallaxPlane : LogicalEntity, IBackgroundScrollSource
         else if (delay > 0)
             delay--;
 
-        int Track(int previous, int target)
-        {
-            if (MaxStep <= 0) return target;
-            int delta = target - previous;
-            int distance = System.Math.Abs(delta);
-            if (distance < MaxStep) return target;
-            // $39:BE40 corrects a large discontinuity by one page on each axis.
-            if (WrapCorrection > 0 && distance >= WrapCorrection + MaxStep / 2)
-                return target - System.Math.Sign(delta) * WrapCorrection;
-            return previous + System.Math.Sign(delta) * MaxStep;
-        }
+        int Track(int previous, int target) => BackgroundFollow.Track(previous, target, MaxStep, WrapCorrection);
 
         Vector Follow(Vector previous, Vector offset) => new(
             Track(previous.X.Floor(), (camera.X * CameraScale.X + offset.X).Floor()),

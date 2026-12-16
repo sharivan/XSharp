@@ -208,12 +208,18 @@ internal static class Program
                 throw new InvalidOperationException("Production level load acquired a ROM dependency.");
             for (int channel = 0; channel < 8; channel++)
                 engine.GetSoundChannelByIndex(channel).Volume = 0;
+            if (args.Contains("--background-crossing")) return LevelAnimationSmoke.RunBackgroundCrossing(engine);
             if (args.Contains("--hornet-spawn"))
                 return HornetSpawnSmoke.Run(engine, capturePath);
             if (args.Contains("--sea-canthller"))
                 return SeaCanthllerSmoke.Run(engine);
+            bool traceStartup = args.Contains("--trace-startup");
             for (int tick = 0; tick < 420; tick++)
+            {
                 BaseEngine.RunSingleFrame();
+                if (traceStartup && (tick % 10 == 9 || engine.Player.MarkedToRemove))
+                    Console.WriteLine($"tick={tick+1} frame={engine.FrameCounter} ready={engine.ReadyHUD?.Alive} active={engine.Player.Alive} hp={engine.Player.Health} pos={engine.Player.Origin} speed={engine.Player.Velocity} camera={engine.Camera.LeftTop}");
+            }
             if (!engine.Player.Alive)
                 throw new InvalidOperationException("The player did not survive normal level startup.");
             if (args.Contains("--raybit")) return RayBitSmoke.Run(engine);

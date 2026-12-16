@@ -8,6 +8,58 @@ using XSharp.Math.Fixed.Geometry;
 
 internal static class LevelAnimationSmoke
 {
+    internal static int RunBackgroundCrossing(BaseEngine engine)
+    {
+        Require(engine.CurrentStage == 0 && engine.CurrentGame == XSharp.Engine.Content.OriginalGame.X3,
+            "Expected X3 intro from checkpoint 0.");
+        int startup = 0;
+        while (!engine.Player.Alive && startup++ < 600)
+            BaseEngine.RunSingleFrame();
+        Require(engine.Player.Alive, "No player after the ready sequence.");
+        for (int i = 0; i < 20; i++) BaseEngine.RunSingleFrame();
+        BackgroundFollow Driver() => engine.Entities.OfType<BackgroundFollow>().Single();
+        var line = engine.Entities.OfType<XSharp.Engine.Entities.Triggers.BackgroundScrollTrigger>()
+            .Single(t => t.Origin == new Vector(3392, 1376));
+        Require(Driver().Mode == BackgroundFollowMode.HalfX && Driver().Offset == new Vector(-512, 0),
+            $"Wrong initial follow state {Driver().Mode} {Driver().Offset}.");
+        engine.Player.GodMode = engine.Player.NoClip = true;
+        engine.Camera.FocusOn = null!;
+        engine.NoCameraConstraints = true;
+        engine.Player.Velocity = default;
+        // Enter the event column with the camera's leading edge before centering it.
+        engine.Camera.SetOrigin((3264, 1376), false);
+        void Move(int y)
+        {
+            engine.Player.Origin = (3392, y);
+            BaseEngine.RunSingleFrame();
+        }
+        for (int i = 0; i < 6; i++) Move(1375);
+        Require(line.Alive, $"Missing crossing at {line.Origin}, camera {engine.Camera.LeftTop}, player {engine.Player.Origin}.");
+        engine.Camera.SetOrigin((3392, 1376), false);
+        Move(1376);
+        Require(Driver().Offset == new Vector(-256, -768) && Driver().Mode == BackgroundFollowMode.HalfX,
+            $"Wrong forward offset {Driver().Offset} at {engine.Player.Origin}.");
+        using var snapshot = new MemoryStream();
+        using (var writer = new BinaryWriter(snapshot, Encoding.UTF8, true)) engine.Serialize(writer);
+        Vector[] Return()
+        {
+            var positions = new Vector[32];
+            for (int i = 0; i < positions.Length; i++)
+            {
+                Move(1375);
+                Require(Driver().Offset == new Vector(-512, 0), "Reverse crossing was lost.");
+                positions[i] = Driver().BackgroundCameraPosition;
+            }
+            return positions;
+        }
+        var expected = Return();
+        snapshot.Position = 0;
+        using (var reader = new BinaryReader(snapshot, Encoding.UTF8, true)) engine.Deserialize(reader);
+        Require(expected.SequenceEqual(Return()), "Background diverged after restoring a crossing.");
+        Console.WriteLine(JsonSerializer.Serialize(new { backgroundCrossing = true, snapshotFrames = expected.Length, muted = true }));
+        return 0;
+    }
+
     internal static int Run(BaseEngine engine)
     {
         Require(engine.CurrentStage == 8 && engine.CurrentGame == XSharp.Engine.Content.OriginalGame.X2, "Expected the regenerated Gator map.");

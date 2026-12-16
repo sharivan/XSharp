@@ -155,6 +155,50 @@ class NativeEventHandlersTests(unittest.TestCase):
             self.assertCountEqual(expected, actual, path)
         self.assertEqual(sorted(rows), list(range(7)))
 
+    @unittest.skipUnless(ROMS["X3"].is_file(), "Provide the X3 ROM.")
+    def test_x3_background_crossings_match_both_dispatch_tables(self):
+        import struct
+        import zipfile
+        rom = ROMS["X3"].read_bytes()
+        rom = rom[len(rom) % 32768:]
+        for start, length, sha in (
+            (0x1C473, 92, "f5b6683d32269eaef188f58d9676d6958ca8739026486c11431f5287eef757bb"),
+            (0x60C6, 259, "a0b1f72d7487a0e247f483e51cd595a651a37b5f0b24c323e888a852d997b3cc"),
+            (0x6552, 120, "8a16bd6777b78b383082636d0bea613124dc54936fc2896ce75f473fa7e17463"),
+            (0x628E, 20, "7b09473d0e96ba861f833bf2db196f290fcdad5c004f24d7ace52b99c727e04a"),
+        ):
+            self.assertEqual(sha, hashlib.sha256(rom[start:start + length]).hexdigest())
+        modes = {2: "Half", 4: "Full", 12: "Hold", 14: "HalfX", 16: "HalfY"}
+        count = 0
+        for path in (ROOT / "XSharp.LevelSandbox/Assets/Levels/X3").glob("*.xlevel"):
+            with zipfile.ZipFile(path) as package:
+                events = json.loads(package.read("events/native.json"))
+                entities = json.loads(package.read("entities/entities.json"))
+                checkpoints = json.loads(package.read("checkpoints/checkpoints.json"))
+            splits = [e["Properties"] for e in entities if e["ClassName"] == "trigger_background_scroll"]
+            sources = [e for e in events if e["type"] == 2 and e["id"] == 4]
+            self.assertEqual(len(sources), len(splits), path)
+            if not sources:
+                continue
+            drivers = [e["Properties"] for e in entities if e["ClassName"] == "env_background_follow"]
+            self.assertEqual([",".join(modes[int(c["nativeRecord"][-2:], 16)] for c in checkpoints)],
+                             [d["CheckpointModes"] for d in drivers])
+            for e in sources:
+                p, = [s for s in splits if (int(s["origin"]["x"]), int(s["origin"]["y"])) == (e["x"], e["y"])]
+                index = e["subtype"]
+                self.assertEqual({5: "Vertical", 8: "Horizontal"}[rom[0x35FBE + index]], p["Orientation"])
+                for name, table in (("Backward", 0x1F50C), ("Forward", 0x1F566)):
+                    ptr, = struct.unpack_from("<H", rom, table + index * 2)
+                    code = rom[0x10000 + ptr:0x10000 + ptr + 20]
+                    self.assertEqual((0xA9, b"\x8D\xA2\x1E\xA9", b"\x8D\xA4\x1E"),
+                                     (code[0], code[3:7], code[9:12]))
+                    self.assertEqual((int(p[name + "Offset"]["x"]), int(p[name + "Offset"]["y"])),
+                                     (int.from_bytes(code[1:3], "little", signed=True),
+                                      int.from_bytes(code[7:9], "little", signed=True)))
+                    self.assertEqual("Unchanged" if code[12] == 0x60 else modes[code[15]], p[name + "Mode"])
+                count += 1
+        self.assertEqual(39, count)
+
     def test_unreviewed_rom_is_rejected(self):
         with self.assertRaisesRegex(ValueError, "Unsupported ROM"):
             source.extract(bytes(32768))

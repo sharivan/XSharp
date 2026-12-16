@@ -54,8 +54,15 @@ public class BackgroundLayout : Layout
         Vector backgroundPos = checkpoint.BackgroundPos;
 
         Vector screenDelta = (checkpoint.Scroll & 0x2) != 0 ? Vector.NULL_VECTOR : (screenLT + checkpoint.CameraPos).Scale(0.5f) - backgroundPos;
-        var scroll = Engine.Entities.OfType<IBackgroundScrollSource>().FirstOrDefault(s =>
-            s is Entity { Alive: true, MarkedToRemove: false } && s.ControlsBackground);
+        // A scripted scenery transition may temporarily take over ordinary camera following.
+        IBackgroundScrollSource scroll = null;
+        foreach (var entity in Engine.Entities)
+        {
+            if (!entity.Alive || entity.MarkedToRemove || entity is not IBackgroundScrollSource { ControlsBackground: true } source)
+                continue;
+            scroll = source;
+            if (source is not XSharp.Engine.Entities.Logical.BackgroundFollow) break;
+        }
         if (scroll != null) screenDelta = screenLT - scroll.BackgroundCameraPosition;
         bool repeat = scroll?.RepeatHorizontally ?? (checkpoint.Scroll & 0x10) != 0;
         screenDelta += Engine.BackgroundShakeCorrection;

@@ -63,6 +63,71 @@ relative to boss retirement need movie validation. The 84:A4AB helper before
 each write uses the shared small explosion and sound 23. Tests verify
 three effect requests and their coordinates, not mixed audio timing.
 
+## Background crossings (type 2, event 04)
+
+X3 has 39 placements in 14 stages. Stage 13 has none. The entry at
+03:C473 dispatches initialization and monitoring. Both sample player
+minus event position using the byte at 86:DFBE + parameter (05 selects X,
+08 selects Y). A negative result selects the backward side. Equality is
+forward. Entry only establishes the side. A later change calls through
+03:F50C (backward) or 03:F566 (forward) before the distance check.
+These indexed JSR tables use the program bank. The axis table uses the
+data bank. There are 45 rows, some unused. Unplaced row 15 has a mode-only
+branch, outside the offset-writing pattern used by the 39 placements.
+
+The selected function writes signed offsets at 1EA2/1EA4. A further store
+to 1E99 changes the follow mode. Without that store the previous mode
+survives. At startup 00:E552 reads the mode from byte 31 of the checkpoint
+record, independent of the earlier scroll flag. It seeds 1E9D/1EA0 with
+the checkpoint background coordinates and 1EA2/1EA4 with its offsets.
+The 00:E0C6 dispatcher uses direct page 1E98.
+
+| Value | Editor mode | Camera scale X | Camera scale Y |
+| --- | --- | --- | --- |
+| 02 | Half | 1/2 | 1/2 |
+| 04 | Full | 1 | 1 |
+| 0C | Hold | keep previous | keep previous |
+| 0E | HalfX | 1/2 | 1 |
+| 10 | HalfY | 1 | 1/2 |
+
+00:E28E and 00:E298 halve integer coordinates before adding offsets.
+00:E118 approaches each target independently by up to 16 pixels. At a
+distance of 264 or greater, use the target corrected by one 256-pixel
+page toward the previous coordinate. The existing parallax plane now
+shares this calculation. Its scripted takeover has priority over ordinary
+following during the X3 intro transition.
+
+The importer emits one `env_background_follow` per affected map and a
+`trigger_background_scroll` at each line. Each direction has an offset
+and optional mode. The persistent driver keeps the result after the
+trigger retires. No source index is required at runtime. These are the
+primary actions of the crossing. The splitter output remains available
+for additional authored actions.
+
+Regression references include `test_native_event_handlers.py`,
+`BackgroundFollowTests` and the muted LevelSmoke option
+`--background-crossing` on X3/00 checkpoint 0. The latter is a controlled
+camera placement, not a movie comparison. Exact display timing and
+other stage-specific background overrides still need verification.
+
+Startup caveat for X3/00 checkpoint 0: the crossing smoke waits for the
+player to spawn, then uses NoClip to isolate the crossing. The unchanged
+420-frame idle startup check fails with both pre- and post-import data.
+The player appears on update 275 at (384,264) and reaches (384,512)
+with zero HP by update 310. The exported column at X=384 has no solid
+foreground in the starting camera row. The initial type 1 event 12 at
+(384,384) and its movement sequence require separate review before a
+natural traversal can be claimed. Use LevelSmoke `--trace-startup` with
+the map and checkpoint to reproduce without bypassing the survival check.
+
+X2 places no event 04. Its dispatcher at 01:F7B9 and X1 at 81:F91A
+have similar side tests but distinct actions. X1's 18 placements still
+need their own implementation. Row 00 relocates the camera, player and
+two slot ranges on the forward crossing at (7936, 1712) in stage 03.
+Rows 01/02 and 0B change layer and color math state. Rows 03 through
+0A add or remove groups with IDs 0E, 0F, 13 and 14 in the 1628..1927
+slot range. Do not apply X3 background offsets to these records.
+
 ## Camera region
 
 X1 81:F69B, X2 02:EB1C and X3 03:DD76 dispatch initialization then check

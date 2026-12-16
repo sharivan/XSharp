@@ -289,8 +289,37 @@ public class MMXCoreLoader(LevelWriter writer) : MMXCore
         }
     }
 
+    private static string BackgroundMode(byte mode) => mode switch
+    {
+        2 => "Half",
+        4 => "Full",
+        12 => "Hold",
+        14 => "HalfX",
+        16 => "HalfY",
+        _ => throw new InvalidDataException($"Unsupported background follow mode {mode}.")
+    };
+
+    private (Vector Offset, string Mode) ReadBackgroundCrossing(int table, int index)
+    {
+        // JSR (abs,X) reads its pointers from the program bank, unlike the axis table.
+        int pc = (int)Snes2pc(0x030000 | ReadWord((int)Snes2pc(table) + 2 * index));
+        var code = rom.AsSpan(pc, 20);
+        if (code[0] != 0xA9 || !code[3..7].SequenceEqual(new byte[] { 0x8D, 0xA2, 0x1E, 0xA9 }) ||
+            !code[9..12].SequenceEqual(new byte[] { 0x8D, 0xA4, 0x1E }) ||
+            code[12] != 0x60 && (!code[12..15].SequenceEqual(new byte[] { 0xE2, 0x20, 0xA9 }) ||
+                !code[16..20].SequenceEqual(new byte[] { 0x8D, 0x99, 0x1E, 0x60 })))
+            throw new InvalidDataException($"Unexpected X3 background routine at file offset {pc:X}.");
+        return (new Vector((short)ReadWord(pc + 1), (short)ReadWord(pc + 7)),
+            code[12] == 0x60 ? "Unchanged" : BackgroundMode(code[15]));
+    }
+
     public void LoadEventsToEngine()
     {
+        if (Type == 2 && eventTable.SelectMany(group => group).Any(e => e.type == 2 && e.eventId == 4))
+        {
+            string modes = string.Join(",", checkpointInfoTable.Select(c => BackgroundMode(rom[c.objLoad + 31])));
+            writer.AddEntity("env_background_follow", new { CheckpointModes = modes });
+        }
         for (ushort point = 0; point < checkpointInfoTable.Count; point++)
         {
             CheckPointInfo info = checkpointInfoTable[point];
@@ -444,6 +473,28 @@ public class MMXCoreLoader(LevelWriter writer) : MMXCore
                                 props.boudingBox = boudingBox;
                                 props.extensions = extensions;
                                 writer.AddEntity("trigger_camera_lock", props);
+                                break;
+                            }
+
+                            case 0x04 when Type == 2:
+                            {
+                                int index = info.eventSubId;
+                                if (index >= 45)
+                                    throw new InvalidDataException("Unknown X3 background crossing.");
+                                var backward = ReadBackgroundCrossing(0x03F50C, index);
+                                var forward = ReadBackgroundCrossing(0x03F566, index);
+                                props.origin = new Vector(info.xpos, info.ypos);
+                                props.Orientation = rom[Snes2pc(0x86DFBE) + index] switch
+                                {
+                                    5 => "Vertical",
+                                    8 => "Horizontal",
+                                    _ => throw new InvalidDataException("Unknown X3 crossing axis.")
+                                };
+                                props.BackwardOffset = backward.Offset;
+                                props.BackwardMode = backward.Mode;
+                                props.ForwardOffset = forward.Offset;
+                                props.ForwardMode = forward.Mode;
+                                writer.AddEntity("trigger_background_scroll", props);
                                 break;
                             }
 
