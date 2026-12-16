@@ -124,7 +124,7 @@ public sealed class RoadAttacker : OriginalAnimatedEnemy
             Break();
             return;
         }
-        if (motion.Destruction is 5 or 10)
+        if (motion.Destruction is 1 or 5 or 10)
             OnExplode();
         if (Health != motion.HP)
             Health = motion.HP;
@@ -148,6 +148,18 @@ public sealed class RoadAttacker : OriginalAnimatedEnemy
     internal int BodyOffset => motion.BodyOffset;
     internal int BodyFrame => motion.Body.Frame;
     protected override Box GetHitbox() => coasting ? motion.Deck : new(-24, -14, 48, 24);
+    // $81:DA17 emits one centered burst, then indexes $86:C90D in reverse.
+    // The last burst runs through Enemy.OnBroke so the drop stays centered.
+    protected override Vector ExplosionOrigin => Origin.RoundToFloor() + (motion.Destruction switch
+    {
+        5 => -16,
+        10 => 8,
+        15 => -8,
+        _ => 0
+    }, 0);
+
+    protected override void DropItems() => Engine.DropOriginalX1Item(Origin, 1);
+
     protected override bool OnBreak() => motion?.Destruction >= 15;
     protected override void OnTakeDamagePost(Sprite attacker, FixedSingle damage)
     {

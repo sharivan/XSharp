@@ -10,6 +10,42 @@ namespace XSharp.Tests;
 public partial class CommonEnemyIntegrationTests
 {
     [Fact]
+    public void RoadAttackerDestructionEmitsFourBurstsAtRecordedPositions()
+    {
+        Prepare(typeof(RoadAttacker));
+        PrepareEnemyExplosion();
+        Floor();
+        var player = Target();
+        var car = (RoadAttacker)Spawn(typeof(RoadAttacker));
+        void Tick()
+        {
+            car.PreThink();
+            car.DoFrame();
+            car.PostThink();
+        }
+        for (int phase = 0; phase < 2; phase++)
+        {
+            player.Hurt(car, car.Health);
+            Tick();
+            Tick();
+        }
+        player.Hurt(car, car.Health);
+        Tick();
+        var origin = car.Origin;
+        var expected = new List<Vector>();
+        for (int tick = 1; tick <= 15; tick++)
+        {
+            Tick();
+            int? offset = tick switch { 1 => 0, 5 => -16, 10 => 8, 15 => -8, _ => null };
+            if (offset.HasValue)
+                expected.Add(origin.RoundToFloor() + (offset.Value, 0));
+            Assert.Equal(expected, engine.Entities.OfType<XSharp.Engine.Entities.Effects.ExplosionEffect>()
+                .Select(effect => effect.Origin).ToList());
+            Assert.Equal(tick == 15, car.MarkedToRemove);
+        }
+    }
+
+    [Fact]
     public void RoadAttackerClampFollowsCarrierAfterCarReleaseInBothDeliveries()
     {
         Prepare(typeof(RoadAttacker));

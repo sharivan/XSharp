@@ -1,3 +1,4 @@
+import csv
 import json
 import unittest
 from pathlib import Path
@@ -7,6 +8,14 @@ from audit_x1_lifetimes import native_actors, compare
 
 
 class IntroTests(unittest.TestCase):
+    def test_all_three_road_attacker_burst_sequences(self):
+        path = Path(__file__).resolve().parents[2] / 'docs/parity/x1-intro/bursts.csv'
+        with path.open() as stream:
+            bursts = [tuple(map(int, row)) for row in list(csv.reader(stream))[1:]]
+        self.assertEqual([(frame, tick, x - cx, y - cy) for frame, tick, _, _, cx, cy, x, y in bursts],
+                         [(first + tick - 1, tick, dx, 0) for first in (29, 222, 461)
+                          for tick, dx in ((1, 0), (5, -16), (10, 8), (15, -8))])
+
     def test_intro_enemy_events_are_included_in_parity_counts(self):
         for code, name in [(0x0F, 'Crusher'), (0x11, 'RoadAttacker'), (0x22, 'BeeBlader'),
                            (0x27, 'BallDeVoux'), (0x29, 'GunVolt')]:

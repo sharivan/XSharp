@@ -151,6 +151,17 @@ weapon damage, global random ordering and level spawn timing.
   revision, --animation-assembly 1F --animation-count 18 and --output pointing
   at RoadAttacker.animations.json. The movie capture uses USA Rev 1.
 
+### Road Attacker destruction (partial)
+
+The X1 routine at $81:DA17 emits a centered explosion on tick 1 and
+reads the signed offsets at $86:C90D backwards on ticks 5, 10 and 15
+(-16, +8, -8 pixels). The last tick requests item drop row 1 via $84:A37F.
+The cars before Vile capture records all four positions for the road car
+(frames 29-43) and both deliveries (222-236 and 461-475) in bursts.csv.
+These checks cover effect timing and coordinates. The Road Attacker remains
+incomplete pending the encounter work listed above, clamp artwork and
+end-to-end verification of random drops.
+
 ### Road placement admission
 
 $81:D5D1 compares the placement and player integer X positions. Equality

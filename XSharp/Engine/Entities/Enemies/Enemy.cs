@@ -299,6 +299,8 @@ public abstract partial class Enemy : Sprite
         base.OnTakeDamagePost(attacker, damage);
     }
 
+    protected virtual XSharp.Math.Fixed.Geometry.Vector ExplosionOrigin => Origin;
+
     protected virtual void OnExplode()
     {
         // X1 $84:A4AB, X2 $08:E0F0 and X3 $04:D6E0 queue 23 before
@@ -307,7 +309,7 @@ public abstract partial class Enemy : Sprite
         bool nativePlayed = Engine.PlayCommonSound(XSharp.Engine.Players.CommonAudioAction.EnemyExplosion, SoundGame, "Enemy explosion", GetType().FullName);
         if (Engine.Entities.Count >= MAX_ENTITIES)
             return;
-        var effect = Engine.CreateExplosionEffect(Origin,
+        var effect = Engine.CreateExplosionEffect(ExplosionOrigin,
             nativePlayed ? Effects.ExplosionEffectSound.NONE : Effects.ExplosionEffectSound.ENEMY_DIE_1,
             nativeGame: SoundGame);
         // Keep the prepared legacy fallback when native assets are absent,

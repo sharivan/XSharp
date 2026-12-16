@@ -123,6 +123,23 @@ def carrier_rows(captures):
                    int.from_bytes(a[26:28], 'little', signed=True))
 
 
+def burst_rows(directory):
+    scene = (directory / 'scene.bin').read_bytes()
+    for first, car in ((29, 0xEE8), (222, 0xEA8), (461, 0xEA8)):
+        for frame in range(first, first + 15):
+            start = frame * SIZE
+            body = scene[start + car:start + car + 64]
+            if body[10] != 17:
+                raise ValueError(f'Unexpected vehicle at {frame}')
+            for slot in range(0x1928, 0x1D08, 32):
+                address = start + slot
+                effect = scene[address:address + 32]
+                if effect[0] and effect[10:12] == bytes((2, 5)) and not scene[address - SIZE]:
+                    yield (frame, frame - first + 1, car, slot,
+                           int.from_bytes(body[5:7], 'little'), int.from_bytes(body[8:10], 'little'),
+                           int.from_bytes(effect[5:7], 'little'), int.from_bytes(effect[8:10], 'little'))
+
+
 def clamp_rows(directory):
     scene = (directory / 'scene.bin').read_bytes()
     for first in (46, 291):
@@ -182,6 +199,10 @@ def main():
         writer = csv.writer(stream, lineterminator='\n')
         writer.writerow(('clip', 'frame', 'clock', 'playerX', 'retired', 'phase', 'turn', 'drop', 'x', 'y', 'vx'))
         writer.writerows(carrier_rows(args.captures))
+    with (args.output / 'bursts.csv').open('w', newline='') as stream:
+        writer = csv.writer(stream, lineterminator='\n')
+        writer.writerow(('frame', 'tick', 'carSlot', 'effectSlot', 'carX', 'carY', 'effectX', 'effectY'))
+        writer.writerows(burst_rows(args.captures / '5'))
     with (args.output / 'clamp.csv').open('w', newline='') as stream:
         writer = csv.writer(stream, lineterminator='\n')
         writer.writerow(('frame', 'tick', 'carrierX', 'carrierY', 'alive', 'phase', 'step',
