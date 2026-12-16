@@ -20,10 +20,10 @@ headers are retained. Headers are not complete routine disassemblies.
 Selectors15..1A all dispatch to one shared routine per game: X1 `83:FD7B`,
 X2 `01:FD1F`, X3 `39:BF8D`. Therefore different behavior can depend on the
 selector and packed parameter even when the target address is equal. X1's
-selector0F reaches `82:FB6D`, the reviewed Sea Attacker emitter. X2's selector12
-reaches `04:DDB0`; its full behavior and relationships require source review.
-It is not the same entry as the measured Gator presentation update at03:EA4B.
-Selector/pool numbers alone must not substitute for verified control flow.
+selector0F reaches `82:FB6D`, the reviewed Sea Attacker emitter. X2 selector `$12` reaches `04:DDB0`.
+The [Gator timed palette review](native-level-animation.md#gator-timed-scenery-palette)
+covers all five placements and their exported controller. The independently
+measured scroll and shake routine runs at `03:EA4B`.
 
 Placements retain the source parameter explicitly as offline research data.
 That does not introduce a runtime entity `subid` property. The importer must

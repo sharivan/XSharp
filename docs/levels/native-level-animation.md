@@ -78,12 +78,33 @@ update. The background continues its own scroll, without that horizontal shake.
 The importer emits one `env_background_scroll` and one configured `env_shake`;
 the renderer contains no Gator stage-number check.
 
-The earlier pool/selector label linking this update to a type2/id12 constructor
-is not established by the retained capture. The raw event-directory inventory
-identifies hexadecimal selector12 at04:DDB0, a distinct entry requiring its own
-review. The presentation port is pinned to the executed03:EA4B code and measured
-outputs; the historical validation receipt's older identity label must not be
-used as a certified constructor/child mapping.
+### Gator timed scenery palette
+
+The shake and scroll update at `03:EA4B` is separate from type 2 selector
+`$12`. The historical capture label conflated them. The event dispatch at
+`80:D06E` uses the directory at `80:F838`. Its selector `$12` reaches
+`04:DDB0..DE23`, a timed palette writer. The helper at `08:DE4A` scans the
+16-byte slots at `1D18..1E17` for other active instances of the same selector.
+The exporter shares one program across all five placements so the existing
+single-instance rule applies. This event does not require a Lua trigger output.
+
+Initialization stores `$12C0` in the local timer and the placement byte in the
+directory cursor. Four placements start at offset 0. The one at (3712, 1392)
+starts at offset 8, meaning zero-based frame 4. The update skips when `1F2C`
+is nonzero or the low seven bits of `09FF` are zero. On eligible updates it
+checks zero before decrementing. The first write follows 4,800 countdown
+updates. Later writes are 1,201 eligible updates apart (reload `$04B0`).
+The word directory at `06:F1A0` has eleven offsets and a negative terminator.
+Each write copies 64 bytes from `05:B100 + offset` to `03A0..03DF`, starting
+at color 80 relative to `0300`, then increments the palette upload request.
+
+The generated `animations/gator-sunset.json` uses `LoopFrame = -1` to hold
+the final colors. The generic `env_palette_animation` exposes `InitialDelay`
+and `StartFrame`. Tests pin the routine, directory and all 352 color words,
+exercise gated countdown and verify the five exported placements. This is
+static source evidence. The exact first visible update, global freeze gate,
+competition between simultaneous spawns and PPU upload timing have not been
+verified in a long live replay.
 
 The read-only original reference is the first1200 frames of
 `Gator Capsule.bk2`, using its BSNESv115+ core in BizHawk2.11. No player/WRAM

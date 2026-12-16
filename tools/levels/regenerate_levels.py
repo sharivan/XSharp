@@ -66,14 +66,26 @@ def validate_identity(entries, game, stage):
             expected += [(e["x"], e["y"], "animations/palette-21.json")
                          for e in native if e["type"] == 1 and e["id"] == 0x32]
             expected.sort()
+        if game == "X2" and stage == 8:
+            expected += [(e["x"], e["y"], "animations/gator-sunset.json")
+                         for e in native if e["type"] == 2 and e["id"] == 0x12]
+            expected.sort()
         actual = sorted((int(float(e["Properties"]["origin"]["x"])), int(float(e["Properties"]["origin"]["y"])), e["Properties"]["Program"])
                         for e in entities if e["ClassName"] == "env_palette_animation")
         if expected != actual:
-            raise ValueError("Palette animation placements disagree with native small33 events")
+            raise ValueError("Palette animation placements disagree with native events")
         for _, _, program in expected:
             if program not in entries:
                 raise ValueError("Missing extracted palette animation program: " + program)
         if game == "X2" and stage == 8 and any(e["type"] == 2 and e["id"] == 0x12 for e in native):
+            phases = sorted((e["x"], e["y"], e["subtype"] // 2, 4800)
+                            for e in native if e["type"] == 2 and e["id"] == 0x12)
+            sunset = [e["Properties"] for e in entities if e["ClassName"] == "env_palette_animation"
+                      and e["Properties"]["Program"] == "animations/gator-sunset.json"]
+            settings = sorted((int(float(p["origin"]["x"])), int(float(p["origin"]["y"])),
+                               p.get("StartFrame", -1), p.get("InitialDelay", -1)) for p in sunset)
+            if phases != settings:
+                raise ValueError("Gator sunset start phase or delay differs from the native event")
             for name in ("env_background_scroll", "env_shake"):
                 if sum(e["ClassName"] == name for e in entities) != 1:
                     raise ValueError("Gator stage is missing its unique presentation controller: " + name)

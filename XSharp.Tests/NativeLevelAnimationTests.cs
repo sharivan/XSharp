@@ -101,6 +101,18 @@ public sealed class NativeLevelAnimationTests
     }
 
     [SupportedRomFact(1)]
+    public void GatorTimerAndPaletteDirectoryMatchTheReviewedX2Source()
+    {
+        byte[] rom = File.ReadAllBytes(RomPath(1));
+        int header = rom.Length % 32768 == 512 ? 512 : 0;
+        string Hash(int offset, int length) => Convert.ToHexString(
+            System.Security.Cryptography.SHA256.HashData(rom.AsSpan(header + offset, length)));
+        // $04:DDB0..DE23 includes initialization, gates, counters and the CGRAM buffer copy.
+        Assert.Equal("2E4BA37C6D491EB2DF1F2E75A7F84986FA53BDA49CBB4D4553F1420F967EFF49", Hash(0x25DB0, 116));
+        Assert.Equal("5E7B70ACFFB7F4DF6B4900F9FB5C1EEF3CE95C3843364ACFDBC8FD6B06E86054", Hash(0x371A0, 24));
+    }
+
+    [SupportedRomFact(1)]
     public void GatorExportContainsNativePaletteScrollAndShakeControllers()
     {
         var writer = new LevelWriter();
@@ -110,6 +122,21 @@ public sealed class NativeLevelAnimationTests
         using var json = JsonDocument.Parse(zip.GetEntry("entities/entities.json")!.Open());
         var classes = json.RootElement.EnumerateArray().Select(e => e.GetProperty("ClassName").GetString()).ToArray();
         Assert.Contains("env_palette_animation", classes);
+        const string sunset = "animations/gator-sunset.json";
+        var placements = json.RootElement.EnumerateArray()
+            .Where(e => e.GetProperty("ClassName").GetString() == "env_palette_animation")
+            .Select(e => e.GetProperty("Properties")).Where(p => p.GetProperty("Program").GetString() == sunset)
+            .OrderBy(p => int.Parse(p.GetProperty("origin").GetProperty("x").GetString()!)).ToArray();
+        Assert.Equal(new[] { 0, 0, 0, 0, 4 }, placements.Select(p => p.GetProperty("StartFrame").GetInt32()));
+        Assert.All(placements, p => Assert.Equal(4800, p.GetProperty("InitialDelay").GetInt32()));
+        var program = JsonSerializer.Deserialize<PaletteAnimationData>(zip.GetEntry(sunset)!.Open())!;
+        program.Validate();
+        Assert.Equal(80, program.FirstColor);
+        Assert.Equal(11, program.Frames.Length);
+        Assert.All(program.Frames, f => { Assert.Equal(1201, f.Duration); Assert.Equal(32, f.Colors.Length); });
+        var colors = program.Frames.SelectMany(f => f.Colors).SelectMany(c => BitConverter.GetBytes(c)).ToArray();
+        Assert.Equal("1421D91E8A247AA4B09CB712ECC009CBCF77E12D443A6B9FA768B67F0E299D4A",
+            Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(colors)));
         Assert.Contains("env_background_scroll", classes);
         Assert.Contains("env_shake", classes);
         var scroll = json.RootElement.EnumerateArray().Single(e => e.GetProperty("ClassName").GetString() == "env_background_scroll").GetProperty("Properties");
@@ -126,6 +153,29 @@ public sealed class NativeLevelAnimationTests
         var data = NativePalettePrograms.Read(File.ReadAllBytes(RomPath(game)), game, program);
         data.Validate();
         Assert.All(data.Frames, frame => Assert.All(frame.Colors, color => Assert.InRange(color, (ushort)0, (ushort)32767)));
+    }
+
+    [Fact]
+    public void TimedPaletteWaitsForEligibleUpdatesThenHoldsItsFinalFrame()
+    {
+        var data = new PaletteAnimationData { LoopFrame = -1, Frames = [
+            new() { Duration = 1201, Colors = [1] }, new() { Duration = 1201, Colors = [2] },
+            new() { Duration = 1201, Colors = [3] }] };
+        data.Validate();
+        var clock = new PaletteSequenceControl();
+        clock.Reset(1, 4800);
+        for (int i = 0; i < 4800; i++)
+        {
+            Assert.False(clock.Advance(data, false));
+            Assert.False(clock.Advance(data, true));
+            Assert.False(clock.Started);
+        }
+        Assert.True(clock.Advance(data, true));
+        Assert.Equal(1, clock.Frame);
+        for (int i = 0; i < 1200; i++) Assert.False(clock.Advance(data, true));
+        Assert.True(clock.Advance(data, true));
+        for (int i = 0; i < 2402; i++) Assert.False(clock.Advance(data, true));
+        Assert.Equal(2, clock.Frame);
     }
 
     [Fact]

@@ -36,6 +36,23 @@ class RegenerationTests(unittest.TestCase):
         props["subid"]=0;write()
         with self.assertRaisesRegex(ValueError,"native fields"):tool.validate_identity(entries,"X1",8)
 
+    def test_gator_sunset_requires_correct_phase_and_initial_wait(self):
+        props = dict(origin=dict(x=3712, y=1392), Program="animations/gator-sunset.json", StartFrame=4, InitialDelay=4800)
+        entities = [dict(ClassName="env_palette_animation", Properties=props),
+                    dict(ClassName="env_shake", Properties={}), dict(ClassName="env_background_scroll", Properties={})]
+        entries = {"level.json": b'{"game":"X2","stageId":8,"id":"X2/08"}',
+                   "events/native.json": b'[{"type":2,"id":18,"subtype":8,"x":3712,"y":1392}]',
+                   props["Program"]: b'{}'}
+        def validate():
+            entries["entities/entities.json"] = json.dumps(entities).encode()
+            tool.validate_identity(entries, "X2", 8)
+        validate()
+        for field in ("StartFrame", "InitialDelay"):
+            props[field] -= 1
+            with self.assertRaisesRegex(ValueError, "Gator sunset"):
+                validate()
+            props[field] += 1
+
     def test_stage07_palette_is_required_in_addition_to_small33_programs(self):
         entries={"level.json":b'{"game":"X2","stageId":7,"id":"X2/07"}',
                  "events/native.json":b'[{"type":1,"id":50,"subtype":0,"x":2432,"y":4992}]',

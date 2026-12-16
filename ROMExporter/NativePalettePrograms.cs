@@ -44,6 +44,32 @@ public static class NativePalettePrograms
         data.Validate(); return data;
     }
 
+    // X2 type 2 selector $12, $04:DDB0. The directory uses byte offsets
+    // into $05:B100 and a negative word terminates the sequence.
+    public static PaletteAnimationData ReadGatorSunset(byte[] rom)
+    {
+        int header = rom.Length % 32768 == 512 ? 512 : 0;
+        ushort Word(int address) => BinaryPrimitives.ReadUInt16LittleEndian(
+            rom.AsSpan(header + (address >> 16) * 32768 + (address & 32767), 2));
+        var frames = new List<PaletteAnimationFrame>();
+        for (int offset = 0; offset <= 254; offset += 2)
+        {
+            int source = Word(0x06F1A0 + offset);
+            if (source >= 0x8000)
+            {
+                var data = new PaletteAnimationData { FirstColor = 0xA0 / 2, LoopFrame = -1, Frames = frames.ToArray() };
+                data.Validate();
+                return data;
+            }
+            if (source > 0x4EC0) throw new InvalidDataException("Gator palette crosses the source bank.");
+            var colors = new ushort[32];
+            for (int i = 0; i < colors.Length; i++) colors[i] = Word(0x05B100 + source + i * 2);
+            // The handler tests zero before decrementing, so the next write takes one extra update.
+            frames.Add(new PaletteAnimationFrame { Duration = 0x04B0 + 1, Colors = colors });
+        }
+        throw new InvalidDataException("Unterminated Gator palette sequence.");
+    }
+
     public static (int Left, int Right, int Top, int Bottom) Bounds(byte[] rom, int game, int program)
     {
         int header = rom.Length % 32768 == 512 ? 512 : 0;

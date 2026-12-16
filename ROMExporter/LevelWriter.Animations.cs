@@ -12,6 +12,19 @@ public partial class LevelWriter
         foreach (var list in loader.NativeEvents)
         foreach (var record in list)
         {
+            if (loader.Type == 1 && loader.Level == 8 && record.type == 2 && record.eventId == 0x12)
+            {
+                const string sunset = "animations/gator-sunset.json";
+                if (!palettePrograms.ContainsKey(sunset))
+                    palettePrograms.Add(sunset, NativePalettePrograms.ReadGatorSunset(rom));
+                if ((record.eventSubId & 1) != 0 || record.eventSubId / 2 >= palettePrograms[sunset].Frames.Length)
+                    throw new InvalidDataException("Invalid Gator palette start offset.");
+                AddEntity("env_palette_animation", new {
+                    origin = new Vector(record.xpos, record.ypos), Program = sunset,
+                    StartFrame = record.eventSubId / 2, InitialDelay = 0x12C0,
+                    SpawnOnNear = true, SpawnOnCameraColumn = true, Respawnable = false, KillOnOffscreen = false
+                });
+            }
             if (loader.Type == 1 && loader.Level == 7 && record.type == 1 && record.eventId == 0x32)
             {
                 // $03:F55D initializes21 immediately, advances only with BG3

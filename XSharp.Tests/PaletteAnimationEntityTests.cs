@@ -43,6 +43,34 @@ public partial class CommonEnemyIntegrationTests
     }
 
     [Fact]
+    public void DelayedPaletteStartsAtConfiguredPhaseAfterLivingPlayerUpdatesAndResets()
+    {
+        var player = Target();
+        player.Origin = (128, 656);
+        Get<Dictionary<string, PrecacheAction>>("precacheActions")[typeof(PaletteAnimation).AssemblyQualifiedName!] =
+            new(typeof(PaletteAnimation)) { Called = true };
+        var actor = engine.Entities.Create<PaletteAnimation>(new {
+            Program = "sunset", InitialDelay = 2, StartFrame = 1
+        }).Target;
+        actor.Prepare(new PaletteAnimationData { LoopFrame = -1, Frames = [
+            new() { Duration = 3, Colors = [1] }, new() { Duration = 1201, Colors = [2] }] });
+        actor.Spawn(); actor.NotifySpawn(); actor.PostSpawn();
+        TickPalette(actor);
+        Assert.Equal(-1, actor.Remaining);
+        player.Health = 0;
+        TickPalette(actor);
+        Assert.Equal(-1, actor.Remaining);
+        player.Health = 8;
+        TickPalette(actor);
+        Assert.Equal(0, actor.Remaining);
+        TickPalette(actor);
+        Assert.Equal(1, actor.AnimationFrame);
+        Assert.Equal(1201, actor.Remaining);
+        actor.Reset();
+        Assert.Equal(-2, actor.Remaining);
+    }
+
+    [Fact]
     public void StagePaletteInitializesOutsideTheActiveBandAndPreservesItsCountdownUntilEntry()
     {
         var player = Target(); player.Origin = (2432, 4992);

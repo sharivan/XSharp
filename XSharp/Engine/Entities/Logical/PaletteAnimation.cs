@@ -23,6 +23,16 @@ public sealed class PaletteAnimation : LogicalEntity
         set => SetConfigurationValue(nameof(PresenceBounds), value);
     }
     [Property] public bool GateByCamera { get; set; }
+    [Property] public int InitialDelay
+    {
+        get => GetConfigurationValue(nameof(InitialDelay), 0);
+        set => SetConfigurationValue(nameof(InitialDelay), value);
+    }
+    [Property] public int StartFrame
+    {
+        get => GetConfigurationValue(nameof(StartFrame), 0);
+        set => SetConfigurationValue(nameof(StartFrame), value);
+    }
     [Property] public bool InitializeImmediately { get; set; }
     [Property] public bool AdvanceOnInitialization
     {
@@ -42,8 +52,14 @@ public sealed class PaletteAnimation : LogicalEntity
     public int Remaining => clock.Remaining;
     protected override bool AutomaticallyRetireOffscreen => false;
     [Precache] internal static void Precache() { }
-    internal void Prepare(PaletteAnimationData definition) { definition.Validate(); data = definition; }
-    [Input] public void Reset() { clock.Reset(); lastForeground = lastBackground = null; }
+    internal void Prepare(PaletteAnimationData definition)
+    {
+        definition.Validate();
+        if ((uint)StartFrame >= definition.Frames.Length || InitialDelay < 0)
+            throw new System.IO.InvalidDataException("Invalid palette start frame or delay.");
+        data = definition;
+    }
+    [Input] public void Reset() { clock.Reset(StartFrame, InitialDelay); lastForeground = lastBackground = null; }
     protected override void OnSpawn()
     {
         base.OnSpawn(); Enabled = StartEnabled; KillOnOffscreen = false; CheckTouchingEntities = false; Reset();
