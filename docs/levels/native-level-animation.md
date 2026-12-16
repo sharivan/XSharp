@@ -187,13 +187,30 @@ entity properties. No runtime `subid` property was introduced.
 - Native cutscene/global freeze gates `1F1A/1F2C`, X3's `1F5F` gate and campaign
   world changes are not fully mapped to engine policies. X3 stage02 alternate
   palettes are imported disabled for the fresh world and remain available via
-  I/O. X1's completed-world alternate program remapping still needs integration.
+  I/O.
+
+## X1 inventory-dependent programs
+
+  X1's eight acquired-weapon flags occupy bit 6 at `1F88 + 2 * (slot - 1)`.
+  The recorded pause menu probes use the same flags. Slots 8 and 5 are
+  Shotgun Ice and Storm Tornado respectively, independent of current ammo.
   The initializer at `82:F9DA` skips the remap when `00D2 == 02`. Otherwise
   stage04 tests bit 6 of `1F96` at `82:FA30` and adds 10 to program IDs
   4 through 8. Stage06 tests bit 6 of `1F90` at `82:FA24` and adds 14 to
   IDs 12 and 13. Only the initialization call uses the sum. Subsequent
-  bounds checks still index by the original selector. Verify the campaign
-  mapping of those two bits before enabling the alternate programs.
+  bounds checks still index by the original selector.
+
+  The stage04 and stage06 exporters include seven additional sequences for
+  ten placements. The optional pair `AlternateProgram` and `AlternateWeapon`
+  lets a palette actor select its prepared sequence when spawning, based on
+  membership in the GameManager inventory. Changes during playback only
+  affect the next spawn. The primary program remains the duplicate key.
+  The source's `00D2 == 02` mode is not mapped to an engine mode yet.
+  The tests supply inventory entries directly, including zero energy.
+  They do not exercise the campaign reward path or the complete stage
+  transformations such as terrain or weather.
+
+## Additional precision boundaries
 - Palette animation changes tile appearance without replacing tile pixels.
   The Gator capture window240..400 shows palette changes; its observed VRAM
   writes also include scrolling tilemaps and player graphics. Those writes must

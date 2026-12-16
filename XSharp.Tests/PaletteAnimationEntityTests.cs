@@ -1,4 +1,7 @@
+using System.Text.Json;
 using XSharp.Engine.Entities.Logical;
+using XSharp.Engine.Games;
+using XSharp.Engine.IO;
 using XSharp.Engine.Graphics;
 using XSharp.Engine.Levels;
 using XSharp.Math.Fixed.Geometry;
@@ -68,6 +71,44 @@ public partial class CommonEnemyIntegrationTests
         Assert.Equal(1201, actor.Remaining);
         actor.Reset();
         Assert.Equal(-2, actor.Remaining);
+    }
+
+    [Theory]
+    [InlineData("shotgun_ice", false)]
+    [InlineData("shotgun_ice", true)]
+    [InlineData("storm_tornado", false)]
+    [InlineData("storm_tornado", true)]
+    public void X1PaletteChoosesPreparedVariantAtSpawnEvenWithNoRemainingEnergy(string id, bool owns)
+    {
+        var stage = new LevelDefinition("stage", () => new MemoryStream());
+        var manager = new CampaignGameManager("palette", [stage], stage.Id);
+        typeof(XSharp.Engine.BaseEngine).GetProperty("GameManager")!.SetValue(engine, manager);
+        Get<Dictionary<string, PrecacheAction>>("precacheActions")[typeof(PaletteAnimation).AssemblyQualifiedName!] =
+            new(typeof(PaletteAnimation)) { Called = true };
+        var fixture = LevelPackageTests.Fixture();
+        fixture["entities/entities.json"].AsArray().Add(JsonSerializer.SerializeToNode(new
+        {
+            ClassName = "env_palette_animation",
+            Properties = new { Program = "animations/base.json", AlternateProgram = "animations/alt.json",
+                AlternateWeapon = id, InitializeImmediately = true, origin = new { x = 100, y = 100 } }
+        }));
+        foreach (var (path, duration) in new[] { ("base", 5), ("alt", 9) })
+            fixture[$"animations/{path}.json"] = JsonSerializer.SerializeToNode(new PaletteAnimationData
+            {
+                Frames = [new() { Duration = duration, Colors = [1] }]
+            })!;
+        using var archive = LevelPackageTests.Archive(fixture);
+        foreach (var action in LevelEntityLoader.Prepare(LevelPackage.Read(archive))) action(engine);
+        var actor = Assert.Single(engine.Entities.OfType<PaletteAnimation>());
+        if (owns) manager.Context.WeaponEnergy[id] = 0;
+        actor.NotifySpawn();
+        actor.PostSpawn();
+        TickPalette(actor);
+        Assert.Equal(owns ? 9 : 5, actor.Remaining);
+        Assert.Equal("animations/base.json", actor.Program);
+        manager.Context.WeaponEnergy.Clear();
+        TickPalette(actor);
+        Assert.Equal(owns ? 9 : 5, actor.Remaining);
     }
 
     [Fact]

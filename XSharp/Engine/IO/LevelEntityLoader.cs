@@ -111,6 +111,21 @@ internal static class LevelEntityLoader
     {
         var result = new List<Action<BaseEngine>>();
         result.Add(engine => engine.RegisterLevelDialogueAssets(package.DialogueSources, package.DialogueImages));
+        var palettePrograms = new Dictionary<string, Levels.PaletteAnimationData>(StringComparer.Ordinal);
+        result.Add(engine => engine.LevelPalettePrograms = palettePrograms);
+        Levels.PaletteAnimationData ReadProgram(string path)
+        {
+            if (string.IsNullOrWhiteSpace(path) || !package.Entries.TryGetValue(path, out var definition))
+                throw new InvalidDataException("Missing palette animation program: " + path);
+            if (!palettePrograms.TryGetValue(path, out var data))
+            {
+                data = JsonSerializer.Deserialize<Levels.PaletteAnimationData>(definition.GetRawText())
+                    ?? throw new InvalidDataException("Empty palette animation program: " + path);
+                data.Validate();
+                palettePrograms.Add(path, data);
+            }
+            return data;
+        }
         PrepareItemTracerTargets(package, result);
         // Match the exported placement, leaving hand-authored splitters local to their touch boxes.
         var streamed = new HashSet<(Vector, Entities.Triggers.DynamicProperty, Entities.Triggers.SplitterTriggerOrientation)>();
@@ -345,10 +360,18 @@ internal static class LevelEntityLoader
                 var schema = genericClasses[name];
                 var values = EntitySchema.ReadProperties(schema, properties);
                 string program = values.TryGetValue(nameof(Entities.Logical.PaletteAnimation.Program), out var programValue) ? programValue as string : null;
-                if (program == null || !package.Entries.TryGetValue(program, out var definition))
-                    throw new InvalidDataException("Missing palette animation program: " + program);
-                var data = JsonSerializer.Deserialize<Levels.PaletteAnimationData>(definition.GetRawText());
-                data.Validate();
+                var data = ReadProgram(program);
+                values.TryGetValue(nameof(Entities.Logical.PaletteAnimation.AlternateProgram), out var alternate);
+                values.TryGetValue(nameof(Entities.Logical.PaletteAnimation.AlternateWeapon), out var weapon);
+                if (!string.IsNullOrWhiteSpace(alternate as string) || !string.IsNullOrWhiteSpace(weapon as string))
+                {
+                    if (string.IsNullOrWhiteSpace(weapon as string))
+                        throw new InvalidDataException("Alternate palette requires an inventory weapon.");
+                    var variant = ReadProgram(alternate as string);
+                    if (values.TryGetValue(nameof(Entities.Logical.PaletteAnimation.StartFrame), out var first) &&
+                        first is int index && (uint)index >= variant.Frames.Length)
+                        throw new InvalidDataException("Invalid alternate palette start frame.");
+                }
                 result.Add(engine =>
                 {
                     var animation = engine.Entities.Create<Entities.Logical.PaletteAnimation>().Target;

@@ -2810,8 +2810,11 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
         }
     }
 
+    internal IReadOnlyDictionary<string, Levels.PaletteAnimationData> LevelPalettePrograms { get; set; }
+
     private void UnloadLevel()
     {
+        LevelPalettePrograms = null;
         levelOutputSystem?.Reset();
         delayedConsoleInputs.Clear();
         LevelAssetsPrecached = false;

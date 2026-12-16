@@ -15,6 +15,16 @@ public sealed class PaletteAnimation : LogicalEntity
     private PaletteSequenceControl clock = new();
     [XSharp.Serialization.NotSerializable] private Palette lastForeground, lastBackground;
     [Property] public string Program { get; set; }
+    [Property] public string AlternateProgram
+    {
+        get => GetConfigurationValue(nameof(AlternateProgram), string.Empty);
+        set => SetConfigurationValue(nameof(AlternateProgram), value);
+    }
+    [Property] public string AlternateWeapon
+    {
+        get => GetConfigurationValue(nameof(AlternateWeapon), string.Empty);
+        set => SetConfigurationValue(nameof(AlternateWeapon), value);
+    }
     [Property] public Box ActivationBounds { get; set; } = new(0, 0, 32767, 32767);
     /// <summary>Optional lifetime region, independent of the animation's active region. Empty keeps the controller alive.</summary>
     [Property] public Box PresenceBounds
@@ -67,7 +77,16 @@ public sealed class PaletteAnimation : LogicalEntity
     [Input] public void Reset() { clock.Reset(StartFrame, InitialDelay); lastForeground = lastBackground = null; }
     protected override void OnSpawn()
     {
-        base.OnSpawn(); Enabled = StartEnabled; KillOnOffscreen = false; CheckTouchingEntities = false; Reset();
+        base.OnSpawn();
+        if (!string.IsNullOrWhiteSpace(AlternateProgram))
+        {
+            bool acquired = Engine.GameManager?.Context.WeaponEnergy.ContainsKey(AlternateWeapon) == true;
+            data = Engine.LevelPalettePrograms[acquired ? AlternateProgram : Program];
+        }
+        Enabled = StartEnabled;
+        KillOnOffscreen = false;
+        CheckTouchingEntities = false;
+        Reset();
     }
     protected override void OnPostSpawn()
     {

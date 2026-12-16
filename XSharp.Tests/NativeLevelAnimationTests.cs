@@ -8,6 +8,39 @@ namespace XSharp.Tests;
 
 public sealed class NativeLevelAnimationTests
 {
+    [SupportedRomTheory]
+    [InlineData(4, "shotgun_ice", 10, 7)]
+    [InlineData(6, "storm_tornado", 14, 3)]
+    public void X1PaletteProgressExportsAlternateProgramsWithoutChangingBounds(int stage, string weapon, int delta, int count)
+    {
+        var rom = File.ReadAllBytes(RomPath(0));
+        var code = Convert.FromHexString("ADD200C902F021AD7A1FC904F010C906D0162C901F5011A90E8D0000800A2C961F5005A90A8D0000A50B186D00005C7D8F84");
+        Assert.Equal(code, rom.AsSpan(rom.Length % 32768 + 2 * 32768 + 0x7A12, code.Length).ToArray());
+        var writer = new LevelWriter();
+        writer.Load(RomPath(0), (ushort) stage);
+        using var stream = new MemoryStream();
+        writer.Save(stream, false);
+        stream.Position = 0;
+        using var archive = new ZipArchive(stream);
+        using var json = JsonDocument.Parse(archive.GetEntry("entities/entities.json")!.Open());
+        var actors = json.RootElement.EnumerateArray()
+            .Where(e => e.GetProperty("ClassName").GetString() == "env_palette_animation").ToArray();
+        Assert.Equal(count, actors.Length);
+        foreach (var actor in actors)
+        {
+            var p = actor.GetProperty("Properties");
+            int id = Convert.ToInt32(Path.GetFileNameWithoutExtension(p.GetProperty("Program").GetString())![8..], 16);
+            Assert.Equal(weapon, p.GetProperty("AlternateWeapon").GetString());
+            string alternate = $"animations/palette-{id + delta:X2}.json";
+            Assert.Equal(alternate, p.GetProperty("AlternateProgram").GetString());
+            using var input = archive.GetEntry(alternate)!.Open();
+            var decoded = JsonSerializer.Deserialize<PaletteAnimationData>(input)!;
+            Assert.Equal(JsonSerializer.Serialize(NativePalettePrograms.Read(rom, 0, id + delta)), JsonSerializer.Serialize(decoded));
+            var bounds = NativePalettePrograms.Bounds(rom, 0, id);
+            Assert.Equal(bounds.Left.ToString(), p.GetProperty("ActivationBounds").GetProperty("origin").GetProperty("x").GetString());
+        }
+    }
+
     [SupportedRomFact(0)]
     public void X1PaletteActorReadsPlayerXForBothLimitsAndExportsHorizontalTracking()
     {

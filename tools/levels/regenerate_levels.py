@@ -93,6 +93,13 @@ def validate_identity(entries, game, stage):
                 policy = entity["Properties"]
                 if policy.get("GateByCamera") is not False or policy.get("HorizontalOnly") is not True:
                     raise ValueError("X1 palette actors must follow player X independently of camera and Y")
+                if stage in (4, 6):
+                    weapon, delta = ("shotgun_ice", 10) if stage == 4 else ("storm_tornado", 14)
+                    program_id = int(Path(policy["Program"]).stem.split("-")[-1], 16)
+                    alternate = f"animations/palette-{program_id + delta:02X}.json"
+                    if (policy.get("AlternateWeapon") != weapon or policy.get("AlternateProgram") != alternate
+                            or alternate not in entries):
+                        raise ValueError(f"Missing X1/{stage:02} progress palette for {weapon}: {alternate}")
         for _, _, program in expected:
             if program not in entries:
                 raise ValueError("Missing extracted palette animation program: " + program)

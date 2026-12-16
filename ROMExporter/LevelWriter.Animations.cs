@@ -51,6 +51,17 @@ public partial class LevelWriter
             dynamic properties = new ExpandoObject();
             properties.origin = new Vector(record.xpos, record.ypos);
             properties.Program = path;
+            // X1 $82:FA12 remaps the initialization program only. Keep the
+            // bounds and duplicate suppression key tied to the original ID.
+            if (loader.Type == 0 && loader.Level is 4 or 6)
+            {
+                int alternate = record.eventSubId + (loader.Level == 4 ? 10 : 14);
+                string alternatePath = $"animations/palette-{alternate:X2}.json";
+                if (!palettePrograms.ContainsKey(alternatePath))
+                    palettePrograms.Add(alternatePath, NativePalettePrograms.Read(rom, 0, alternate));
+                properties.AlternateProgram = alternatePath;
+                properties.AlternateWeapon = loader.Level == 4 ? "shotgun_ice" : "storm_tornado";
+            }
             properties.ActivationBounds = new Box(bounds.Left, bounds.Top, right - bounds.Left, bottom - bounds.Top);
             // X1 $82:FA44 compares player X ($0BAD) only, even when the camera is locked.
             properties.GateByCamera = false;

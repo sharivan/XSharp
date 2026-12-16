@@ -80,6 +80,27 @@ class RegenerationTests(unittest.TestCase):
         entries["animations/palette-21.json"]=b'{}'
         tool.validate_identity(entries,"X2",7)
 
+    def test_x1_progress_palette_requires_both_the_weapon_and_the_resource(self):
+        for stage, selector, alternate, weapon in [(4, 4, 14, "shotgun_ice"), (6, 12, 26, "storm_tornado")]:
+            path = f"animations/palette-{selector:02X}.json"
+            variant = f"animations/palette-{alternate:02X}.json"
+            props = dict(origin=dict(x=16, y=32), Program=path, GateByCamera=False, HorizontalOnly=True,
+                         AlternateProgram=variant, AlternateWeapon=weapon)
+            entries = {"level.json": json.dumps(dict(game="X1", stageId=stage, id=f"X1/{stage:02}")).encode(),
+                       "events/native.json": json.dumps([dict(type=1, id=51, subtype=selector, x=16, y=32)]).encode(),
+                       path: b"{}"}
+            def validate():
+                entries["entities/entities.json"] = json.dumps(
+                    [dict(ClassName="env_palette_animation", Properties=props)]).encode()
+                tool.validate_identity(entries, "X1", stage)
+            with self.assertRaisesRegex(ValueError, "progress palette"):
+                validate()
+            entries[variant] = b"{}"
+            validate()
+            props["AlternateWeapon"] = "unrelated"
+            with self.assertRaisesRegex(ValueError, "progress palette"):
+                validate()
+
     def test_x1_palette_uses_player_x_even_at_a_camera_lock(self):
         entries = {"level.json": b'{"game":"X1","stageId":3,"id":"X1/03"}',
                    "events/native.json": b'[{"type":1,"id":51,"subtype":3,"x":4096,"y":2464}]',
