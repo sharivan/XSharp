@@ -129,8 +129,13 @@ the runtime map patches, or the player's trajectory.
 vehicle retirement are implemented, with captured-frame tests for the observed
 clips. This does not yet reproduce the complete Intro encounter. The player
 ride/contact transitions, fragment rendering, clamp artwork, ship
-presentation and Vile handoff still need implementation or verification. Keep
-this status with the enemy parity work when resuming.
+presentation and Vile handoff still need implementation or verification.
+
+When resuming, replay `TAScar`, `cars before Vile` and `Vile` in sequence.
+Verify the rider's movement with live collision, both vehicle deliveries,
+destruction effects and the transition to the boss fight. The carrier return
+and retirement checks through `b329c7b1` cover individual transitions only.
+Keep Road Attacker marked incomplete until the integrated encounter is verified.
 
 The first pair at $0EE8 and $0F28 in TAScar continues into cars before Vile.
 The fixture covers 1,132 consecutive samples (81..1170 and 1..42). The last
