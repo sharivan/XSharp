@@ -68,6 +68,8 @@ internal sealed class JsonLevelLoader
 
     private readonly Dictionary<Palette, PaletteSource> paletteSources = [];
     private readonly Dictionary<LevelResourceState, PreparedLayer[]> graphics = [];
+    private readonly Dictionary<PreparedLayer[], PreparedLayer[]> alternateGraphics = [];
+    private readonly string paletteWeapon, alternateForeground, alternateBackground;
     private PreparedLayer[] activeGraphics;
     private readonly Dictionary<string, LevelAtlas> atlases = [];
 
@@ -77,6 +79,15 @@ internal sealed class JsonLevelLoader
     {
         this.resourceRoot = resourceRoot;
         this.package = package;
+        if (package.Entries.TryGetValue("layouts/palette-variant.json", out var variant))
+        {
+            paletteWeapon = variant.GetProperty("weapon").GetString();
+            alternateForeground = variant.GetProperty("foreground").GetString();
+            alternateBackground = variant.GetProperty("background").GetString();
+            if (string.IsNullOrWhiteSpace(paletteWeapon) || string.IsNullOrWhiteSpace(alternateForeground) ||
+                string.IsNullOrWhiteSpace(alternateBackground))
+                throw new System.IO.InvalidDataException("Invalid inventory palette binding.");
+        }
         if (package.Entries["level.json"].TryGetProperty("music", out var musicValue))
             music = LevelSoundDefinition.Read(musicValue);
         if (package.Entries.TryGetValue("checkpoints/checkpoints.json", out var definitions))
@@ -376,6 +387,7 @@ internal sealed class JsonLevelLoader
     {
         PrepareSnapshotAtlases();
         graphics.Clear();
+        alternateGraphics.Clear();
         paletteSources.Clear();
         activeGraphics = null;
         var root = resourceRoot ?? package;
@@ -392,6 +404,17 @@ internal sealed class JsonLevelLoader
                     var palette = atlas.PaletteName == null ? null : PreparePalette(engine, colors[atlas.PaletteName]);
                     return new PreparedLayer(item.Key, atlas, palette);
                 }).ToArray();
+                if (paletteWeapon != null)
+                {
+                    if (!colors.TryGetValue(alternateForeground, out var front) || !colors.TryGetValue(alternateBackground, out var back))
+                        throw new System.IO.InvalidDataException("Missing inventory palette in resource snapshot.");
+                    alternateGraphics.Add(layers, layers.Select(layer => layer.Name switch
+                    {
+                        "ForegroundLayout" => layer with { Palette = PreparePalette(engine, front) },
+                        "BackgroundLayout" => layer with { Palette = PreparePalette(engine, back) },
+                        _ => layer
+                    }).ToArray());
+                }
                 prepared.Add(snapshot, layers);
             }
             graphics.Add(state, layers);
@@ -417,10 +440,18 @@ internal sealed class JsonLevelLoader
         return palette;
     }
 
+    internal void RefreshInventoryPalette(BaseEngine engine)
+    {
+        if (paletteWeapon != null && activeGraphics != null)
+            SelectGraphics(engine, engine.CurrentResourceState);
+    }
+
     internal void SelectGraphics(BaseEngine engine, LevelResourceState state)
     {
         if (!graphics.TryGetValue(state, out var layers))
             throw new System.IO.InvalidDataException($"Unknown level resource state {state.Key}.");
+        if (paletteWeapon != null && engine.GameManager?.Context.WeaponEnergy.ContainsKey(paletteWeapon) == true)
+            layers = alternateGraphics[layers];
         if (layers == activeGraphics)
             return;
 

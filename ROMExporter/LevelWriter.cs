@@ -461,6 +461,13 @@ public partial class LevelWriter
         SaveBlocks(archive);
         SaveScenes(archive);
         SaveLayouts(archive);
+        if (loader.PaletteWeapon is string weapon)
+            WriteJson(archive, "layouts/palette-variant.json", new
+            {
+                weapon,
+                foreground = "ForegroundPaletteAlternate",
+                background = "BackgroundPaletteAlternate"
+            });
         if (foregroundVariants.Length != 0)
             WriteJson(archive, "layouts/variants.json", foregroundVariants);
         SaveEntities(archive);

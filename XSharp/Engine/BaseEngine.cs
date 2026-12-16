@@ -2784,6 +2784,7 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
                 }
 
                 CompleteLevelPrecache();
+                customLevel?.RefreshInventoryPalette(this);
                 customLevel?.ApplyForegroundVariants(this);
                 World.Tessellate();
 
@@ -3774,7 +3775,10 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
         }
 
         if (managerState != null)
+        {
             (GameManager ?? throw new InvalidDataException("A game manager is required to restore session state.")).RestoreState(managerState);
+            customLevel?.RefreshInventoryPalette(this);
+        }
         Entities.Deserialize(serializer);
         if (!originalCombatStats)
             foreach (var entity in Entities)

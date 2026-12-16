@@ -60,7 +60,7 @@ public partial class LevelWriter
                 if (!palettePrograms.ContainsKey(alternatePath))
                     palettePrograms.Add(alternatePath, NativePalettePrograms.Read(rom, 0, alternate));
                 properties.AlternateProgram = alternatePath;
-                properties.AlternateWeapon = loader.Level == 4 ? "shotgun_ice" : "storm_tornado";
+                properties.AlternateWeapon = loader.PaletteWeapon;
             }
             properties.ActivationBounds = new Box(bounds.Left, bounds.Top, right - bounds.Left, bottom - bounds.Top);
             // X1 $82:FA44 compares player X ($0BAD) only, even when the camera is locked.

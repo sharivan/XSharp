@@ -1755,7 +1755,9 @@ public partial class MMXCore : SNESCore
         }
     }
 
-    public void LoadPaletteDynamic()
+    public void LoadPaletteDynamic() => LoadPaletteDynamic(0);
+
+    protected void LoadPaletteDynamic(uint selectorOffset)
     {
         uint paletteOffset = (uint) ((Type == 0) ? 0x32260
                        : (Type == 1) ? 0x31DD1
@@ -1765,7 +1767,7 @@ public partial class MMXCore : SNESCore
         byte palSelect = (byte) PalLoad;
         for (uint i = 0; i <= palSelect; ++i)
         {
-            int baseIndex = (int) (ReadWord((uint) (paletteOffset + iLevel * 2)) + i * 2);
+            int baseIndex = (int) (ReadWord((uint) (paletteOffset + iLevel * 2)) + (i + selectorOffset) * 2);
             int mainIndex = ReadWord((uint) (paletteOffset + baseIndex));
             while (true)
             {

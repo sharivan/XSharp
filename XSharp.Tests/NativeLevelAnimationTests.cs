@@ -22,6 +22,69 @@ public sealed class NativeLevelAnimationTests
         }
     }
 
+    [SupportedRomFact(0, 1, 2)]
+    public void DynamicTileTransferPaletteRequestsAllResolveToEmptyLists()
+    {
+        foreach (var (game, directory, end, paletteTable) in new[]
+            { (0, 0x321D5, 0x34, 0x30133), (1, 0x31D6A, 0x36, 0x3017A), (2, 0x32085, 0x5A, 0x30180) })
+        {
+            var rom = File.ReadAllBytes(RomPath(game));
+            int header = rom.Length % 0x8000;
+            int Word(int offset) => BitConverter.ToUInt16(rom, header + offset);
+            int requests = 0;
+            for (int selector = Word(directory); selector < end; selector += 2)
+            {
+                int list = directory + Word(directory + selector);
+                for (int entry = list; Word(entry) != 0; entry += 9)
+                {
+                    int request = Word(entry + 7);
+                    Assert.Equal(12, request);
+                    Assert.Equal(0, rom[header + 0x30000 + (Word(paletteTable + request) & 0x7FFF)]);
+                    requests++;
+                }
+            }
+            Assert.Equal(new[] { 7, 3, 17 }[game], requests);
+        }
+    }
+
+    [SupportedRomFact(0)]
+    public void X1AlternateBasePaletteWritesMatchTheInventoryBranchForEverySelector()
+    {
+        var rom = File.ReadAllBytes(RomPath(0));
+        int header = rom.Length % 32768;
+        int Word(int offset) => BitConverter.ToUInt16(rom, header + offset);
+        var branch = Convert.FromHexString("08C2306402AD7A1F29FF00C90400F011C90600D0162C8F1F5011A90A008502800A2C951F5005A90A008502");
+        Assert.Equal(branch, rom.AsSpan(header + 0x34FD, branch.Length).ToArray());
+        const int table = 0x32260;
+        foreach (int stage in new[] { 4, 6 })
+        {
+            using var file = File.OpenRead(Path.Combine(Root, $"XSharp.LevelSandbox/Assets/Levels/X1/{stage:00}.xlevel"));
+            var package = XSharp.Engine.IO.LevelPackage.Read(file);
+            for (int selector = 0; selector < 5; selector++)
+            {
+                var state = package.AvailableResourceStates.First(s => s.Palette == selector);
+                var snapshot = package.ForResources(state);
+                foreach (var layer in new[] { "Foreground", "Background" })
+                {
+                    var colors = snapshot.Entries[$"palettes/{layer}PaletteAlternate.json"].GetProperty("colors");
+                    int record = table + Word(table + Word(table + stage * 2) + selector * 2 + 10);
+                    Assert.NotEqual(0xFFFF, Word(record));
+                    for (; Word(record) != 0xFFFF; record += 3)
+                    {
+                        int first = rom[header + record + 2];
+                        for (int i = 0; i < 16; i++)
+                        {
+                            int raw = Word(0x20000 + Word(record) + i * 2);
+                            int rgba = i == 0 ? 0 : unchecked((int)0xFF000000) |
+                                ((raw & 31) << 3) | ((raw & 0x3E0) << 6) | ((raw & 0x7C00) << 9);
+                            Assert.Equal($"#{rgba:X8}", colors[first + i].GetString());
+                        }
+                    }
+                }
+            }
+        }
+    }
+
     [SupportedRomFact(0)]
     public void DynamicTileTransferX1IntroLoadsSecondBank()
     {

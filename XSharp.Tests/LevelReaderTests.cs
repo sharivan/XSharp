@@ -101,6 +101,42 @@ public class LevelReaderTests : IDisposable
         Assert.Throws<ArgumentOutOfRangeException>(() => engine.Object.ResolveLevelMap("missing", 0));
     }
 
+    [Theory]
+    [InlineData(4, "shotgun_ice", 18, 0x6AD3, 0x6AD3, 0x6AD3, 0x6AD3, 0x6AD3)]
+    [InlineData(4, "shotgun_ice", 82, 0x5FDB, 0x52CD, 0x5FDB, 0x52CD, 0x53DE)]
+    [InlineData(6, "storm_tornado", 34, 0x7B99, 0x7B99, 0x439F, 0x439F, 0x7B99)]
+    [InlineData(6, "storm_tornado", 50, 0x4396, 0x3BDF, 0x3BDF, 0x3BDF, 0x3BDF)]
+    public void InventoryPaletteBanksFollowTheSelectedResource(int stage, string weapon, int slot, params int[] words)
+    {
+        string file = ImportedResourceLevels().Select(a => (string)a[0])
+            .Single(path => path.EndsWith(Path.Combine("X1", $"{stage:00}.xlevel")));
+        using var stream = File.OpenRead(file);
+        var package = LevelPackage.Read(stream);
+        var loader = new JsonLevelLoader(package);
+        var host = engine.Object;
+        var manager = new XSharp.Engine.Games.LevelTestGameManager(new XSharp.Engine.Levels.LevelDefinition("stage", () => new MemoryStream()));
+        typeof(BaseEngine).GetProperty("GameManager")!.SetValue(host, manager);
+        loader.ApplyGraphics(host);
+        var primary = host.ForegroundPalette;
+        int allocated = textures.Count;
+        manager.Context.WeaponEnergy[weapon] = 0;
+        typeof(BaseEngine).GetProperty("CurrentResourceState")!.SetValue(host, package.DefaultResources);
+        loader.RefreshInventoryPalette(host);
+        Assert.NotSame(primary, host.ForegroundPalette);
+        foreach (var state in package.AvailableResourceStates)
+        {
+            loader.SelectGraphics(host, state);
+            int word = words[state.Palette];
+            var expected = new Color((byte)((word & 31) << 3), (byte)((word >> 5 & 31) << 3), (byte)((word >> 10 & 31) << 3), (byte)255);
+            Assert.Equal(expected, host.ForegroundPalette.GetColor(slot));
+            Assert.Equal(expected, host.BackgroundPalette.GetColor(slot));
+        }
+        manager.Context.WeaponEnergy.Clear();
+        loader.RefreshInventoryPalette(host);
+        Assert.Same(primary, host.ForegroundPalette);
+        Assert.Equal(allocated, textures.Count);
+    }
+
     private sealed class TerrainCover : XSharp.Engine.Entities.Entity
     {
         protected override XSharp.Math.Fixed.Geometry.Box GetHitbox() => default;

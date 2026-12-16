@@ -66,7 +66,38 @@ window and the distributed stage 02 only selects bank 0.
 Run `python tools/levels/regenerate_levels.py --game X1 --game X2 --stage 0`
 to rebuild the Intro packages and editable projects. These are resource
 switches. This does not establish a repeating animation clock, emulate
-WRAM-sourced transfers or schedule the per-record palette requests.
+WRAM-sourced transfers or reproduce native DMA timing.
+
+The trailing palette request is always $000C across the reviewed directories
+(7 X1, 3 X2 and 17 X3 records counting shared references). The callees at
+$82:8011, $01:8011 and $01:805B read through the data bank. The corresponding
+tables at $86:8133, $06:817A and $06:8180 resolve that offset to $86:835B,
+$06:83A2 and $06:83A8. Each starts with a zero count. The routine signals
+a palette upload through $A1 but writes no colors for these requests.
+
+## X1 inventory-dependent base palettes
+
+At $00:B4FD, X1 tests bit 6 of $1F95 (Shotgun Ice) for stage 04 or $1F8F
+(Storm Tornado) for stage 06. Ownership adds ten bytes to the selector
+offset in the $86:A260 directory. The original selector still ranges from
+0 to 4. The second set of five lists supplies 16-color writes from bank
+$85. The analogous X2 and X3 code branches past these checks at $00:B1B7
+and $00:B689. This is independent of the animated program selection.
+
+The exporter stores the two additional named palettes in each relevant
+snapshot. The optional `layouts/palette-variant.json` binds the weapon ID
+to the foreground and background names. Snapshot identity includes the
+alternate colors, since stage 04 selectors 0 and 4 share ordinary colors
+but have different alternatives. The loader precaches both sets and binds
+them after startup inventory resolution, on resource switches and after
+restoring the session. Ownership includes an empty weapon. Decorative
+layers keep their assigned palettes.
+
+Run `python tools/levels/regenerate_levels.py --game X1 --stage 4 --stage 6`.
+ROM-backed tests verify all 1,280 explicit color entries across both layers
+with transparent bank starts. The cumulative snapshot convention retains
+earlier colors in slots omitted by a later list. Live checkpoint histories
+and acquisition through campaign rewards remain unverified.
 
 ## Resource switches and palette playback
 

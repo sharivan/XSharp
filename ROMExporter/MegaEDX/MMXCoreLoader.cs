@@ -181,7 +181,37 @@ public class MMXCoreLoader(LevelWriter writer) : MMXCore
         }
     }
 
+    internal string PaletteWeapon => Type == 0 ? Level switch
+    {
+        4 => "shotgun_ice",
+        6 => "storm_tornado",
+        _ => null
+    } : null;
+
     internal void LoadPalette(bool background = false)
+    {
+        string name = background ? "BackgroundPalette" : "ForegroundPalette";
+        ExportPalette(name);
+        if (PaletteWeapon == null)
+            return;
+
+        // $00:B4FD adds ten bytes to the dynamic palette directory, not to the animation ID.
+        var primary = palCache;
+        var offsets = (uint[])palettesOffset.Clone();
+        try
+        {
+            palCache = (ushort[])primary.Clone();
+            LoadPaletteDynamic(5);
+            ExportPalette(name + "Alternate");
+        }
+        finally
+        {
+            palCache = primary;
+            offsets.CopyTo(palettesOffset, 0);
+        }
+    }
+
+    private void ExportPalette(string name)
     {
         Color[] colors = new Color[256];
         int k = 0;
@@ -192,7 +222,7 @@ public class MMXCoreLoader(LevelWriter writer) : MMXCore
                 colors[k++] = Color.FromBgra(Transform(palCache[(i << 4) | j], j != 0));
         }
 
-        writer.AddPalette((background ? "BackgroundPalette" : "ForegroundPalette"), colors);
+        writer.AddPalette(name, colors);
     }
 
     internal object[] ForegroundVariants()
