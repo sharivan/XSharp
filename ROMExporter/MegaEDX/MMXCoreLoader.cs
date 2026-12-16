@@ -450,7 +450,7 @@ public class MMXCoreLoader(LevelWriter writer) : MMXCore
                             case 0x02:
                             case 0x0B: // checkpoint trigger
                             {
-                                props.id = (ushort) (info.eventSubId & 0xf);
+                                props.id = (ushort) (info.eventSubId & (info.eventId == 0x0B ? 0x3F : 0x0F));
                                 props.origin = new Vector(info.xpos, info.ypos);
                                 writer.AddEntity("trigger_checkpoint", props);
                                 break;

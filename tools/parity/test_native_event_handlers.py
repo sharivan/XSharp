@@ -13,6 +13,32 @@ ROMS = {g: Path(os.environ.get("XSHARP_TEST_ROM_" + g, str(ROOT / "XSharp/Assets
 
 class NativeEventHandlersTests(unittest.TestCase):
     @unittest.skipUnless(all(p.is_file() for p in ROMS.values()), "Provide all supported trilogy ROMs.")
+    def test_checkpoint_dispatch_and_exported_markers(self):
+        import zipfile
+        expected = {
+            "X1": (0x81FF12, 20, "db85aa45e9b2dcb302a1f000e9f847efcf7372b9a055ddb5945289eac32cc93c"),
+            "X2": (0x01FC64, 32, "cfe9ac9103d45709a70bd8f742a46c2c7e9bc2bcd2502096093bf3136960de02"),
+            "X3": (0x3DFF1D, 28, "ada5f69e4a660dbd895ac991257f707e467b615ede6efd5807a17ac4679a8046"),
+        }
+        for game, (address, count, digest) in expected.items():
+            rom = ROMS[game].read_bytes()
+            start = len(rom) % 32768 + ((address >> 16) & 127) * 32768 + (address & 32767)
+            self.assertEqual(digest, hashlib.sha256(rom[start:start + 78]).hexdigest())
+            total = 0
+            for path in (ROOT / "XSharp.LevelSandbox/Assets/Levels" / game).glob("*.xlevel"):
+                with zipfile.ZipFile(path) as package:
+                    events = json.loads(package.read("events/native.json"))
+                    entities = json.loads(package.read("entities/entities.json"))
+                markers = [e["Properties"] for e in entities if e["ClassName"] == "trigger_checkpoint"]
+                placements = [(int(m["origin"]["x"]), int(m["origin"]["y"]), m["id"]) for m in markers]
+                for event in events:
+                    if event["type"] == 2 and event["id"] == 0x0B:
+                        key = (event["x"], event["y"], event["subtype"] & 63)
+                        self.assertEqual(1, placements.count(key), (path, key))
+                        total += 1
+            self.assertEqual(count, total)
+
+    @unittest.skipUnless(all(p.is_file() for p in ROMS.values()), "Provide all supported trilogy ROMs.")
     def test_splitter_dispatch_precedes_camera_test_and_conditional_rearm(self):
         receipts = json.loads((RECEIPT.parent / "native-spatial-triggers-source.json").read_text())
         for game in receipts["games"]:

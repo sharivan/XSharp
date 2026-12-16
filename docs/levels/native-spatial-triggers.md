@@ -6,6 +6,41 @@ retain bounded control spans for the same three ROMs as the
 This review covers camera event 00 and dynamic events 15..1A. Other type2
 events, indirect extra actions and all placements still require review.
 
+## Respawn markers (type 2, event 0B)
+
+The 78-byte handlers at X1 81:FF12, X2 01:FC64 and X3 3D:FF1D share
+the same control flow. The checkpoint byte is 1F81, 1FB4 and 1FB5
+respectively. Bits 0 through 5 select the point. Initialization rejects
+points at or below the current one. Bit 6 selects Y instead of X. CMP
+compares the event coordinate against the integer player coordinate.
+ROR transfers carry into bit 7, then XOR selects the accepted side.
+
+| High bits | Position that advances the respawn marker |
+| --- | --- |
+| 00 | Player X > marker X |
+| 40 | Player Y > marker Y |
+| 80 | Player X <= marker X |
+| C0 | Player Y <= marker Y |
+
+The side test precedes the camera retention check. It writes only the
+respawn index. It does not request new camera limits or reload graphics.
+XSharp also checks progression at delivery to prevent a stale waiting
+marker from rolling back a later checkpoint. This is an engine safeguard.
+
+The loader pairs the exported origin and point with the native event
+record already carried in both project formats. It sets a semantic
+`CheckpointActivation` and streams the marker through the camera bands.
+Unmatched authored checkpoints retain their touch behavior. All 80 records
+(20 X1, 32 X2, 28 X3) match the existing packages, including X1 stage 04
+at (4192, 544) with parameter C1. No existing marker uses point bits 4 or 5.
+The ROM and placement regression is in `test_native_event_handlers.py`.
+`StreamedCheckpointTests` exercises all four sides, integer equality,
+progression, camera retention and reentry. Movie timing remains open.
+
+X1 event 02 is separate. Its seven fortress placements use the dispatcher
+at 87:F797, a slot scan and three timed steps before a conditional write
+to 1F81. They still need a dedicated controller and are excluded here.
+
 ## Camera region
 
 X1 81:F69B, X2 02:EB1C and X3 03:DD76 dispatch initialization then check

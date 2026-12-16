@@ -5,6 +5,7 @@ using System.Linq;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using XSharp.Engine.Entities;
+using CheckpointActivation = XSharp.Engine.Entities.Triggers.CheckpointActivation;
 using XSharp.Math.Fixed.Geometry;
 
 namespace XSharp.Engine.IO;
@@ -127,6 +128,7 @@ internal static class LevelEntityLoader
             return data;
         }
         PrepareItemTracerTargets(package, result);
+        var markers = new Dictionary<(Vector, int), CheckpointActivation>();
         // Match the exported placement, leaving hand-authored splitters local to their touch boxes.
         var streamed = new HashSet<(Vector, Entities.Triggers.DynamicProperty, Entities.Triggers.SplitterTriggerOrientation)>();
         if (package.NativeControllersEnabled && package.Entries.TryGetValue("events/native.json", out var events))
@@ -134,7 +136,21 @@ internal static class LevelEntityLoader
             {
                 if (record.GetProperty("type").GetInt32() != 2)
                     continue;
-                int selector = record.GetProperty("id").GetInt32() - 0x15;
+                int eventId = record.GetProperty("id").GetInt32();
+                if (eventId == 0x0B)
+                {
+                    int parameter = record.GetProperty("subtype").GetByte();
+                    var position = new Vector(record.GetProperty("x").GetInt32(), record.GetProperty("y").GetInt32());
+                    markers[(position, parameter & 0x3F)] = (parameter & 0xC0) switch
+                    {
+                        0x40 => CheckpointActivation.PastY,
+                        0x80 => CheckpointActivation.AtOrBeforeX,
+                        0xC0 => CheckpointActivation.AtOrBeforeY,
+                        _ => CheckpointActivation.PastX
+                    };
+                    continue;
+                }
+                int selector = eventId - 0x15;
                 if (selector is < 0 or > 5)
                     continue;
                 var point = new Vector(record.GetProperty("x").GetInt32(), record.GetProperty("y").GetInt32());
@@ -346,7 +362,8 @@ internal static class LevelEntityLoader
                 if (!package.Entries.TryGetValue("checkpoints/checkpoints.json", out var checkpoints) || point >= checkpoints.GetArrayLength())
                     throw new InvalidDataException("Checkpoint trigger references a missing checkpoint.");
                 var origin = JsonLevelLoader.Position(properties.GetProperty("origin"));
-                result.Add(engine => ApplyMetadata(engine.AddCheckpointTrigger(point, origin), properties, editorTarget, outputIdentity));
+                markers.Remove((origin, point), out var activation);
+                result.Add(engine => ApplyMetadata(engine.AddCheckpointTrigger(point, origin, activation), properties, editorTarget, outputIdentity));
             }
             else if (name == "trigger_camera_lock")
             {

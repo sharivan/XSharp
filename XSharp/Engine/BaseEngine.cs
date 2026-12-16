@@ -4481,7 +4481,13 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
         return Entities.GetReferenceTo(checkpoint);
     }
 
+    // The native marker only advances the respawn index. Camera and graphics changes have their own events.
+    internal void RecordRespawnCheckpoint(Checkpoint checkpoint) => currentCheckpoint = Entities.GetReferenceTo(checkpoint);
+
     public EntityReference<CheckpointTriggerOnce> AddCheckpointTrigger(ushort index, Vector origin)
+        => AddCheckpointTrigger(index, origin, CheckpointActivation.Touch);
+
+    internal EntityReference<CheckpointTriggerOnce> AddCheckpointTrigger(ushort index, Vector origin, CheckpointActivation activation)
     {
         CheckpointTriggerOnce trigger = Entities.Create<CheckpointTriggerOnce>(new
         {
@@ -4490,7 +4496,14 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
             Checkpoint = (Checkpoint) checkpoints[index]
         });
 
-        trigger.Spawn();
+        if (activation == CheckpointActivation.Touch)
+            trigger.Spawn();
+        else
+        {
+            trigger.Activation = activation;
+            trigger.KillOnOffscreen = true;
+            trigger.Place(false);
+        }
         return Entities.GetReferenceTo(trigger);
     }
 
