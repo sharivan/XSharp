@@ -314,6 +314,12 @@ initialize its pause menu. Symbols use the compact native gameplay glyphs,
 captured through ordinary shoulder selection. Their12x11 lower-cap pixels fit
 the meter without the larger16x16 equipment-menu frame or a scaling filter.
 
+Weapon precache callbacks run once per registered ID per level load. When a
+callback registers another controller, its callback runs in the next batch
+before icon loading and sound bank discovery. Use `PrecacheEntityAssets<T>()`
+to declare projectile and effect types without spawning them. Registration
+persists across levels, so register each controller only once.
+
 All registered weapon icons are loaded during level precache, before console
 grants or weapon cycling can select them. Selection and state restoration only
 look up prepared frames. A custom weapon can override its symbol with

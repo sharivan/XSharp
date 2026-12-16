@@ -110,9 +110,6 @@ public abstract partial class BaseEngine
         EnsureCustomEquipmentLayout();
         PrecachePauseSettings();
         PrecacheHUDLayoutImages();
-        foreach (var weapon in specialWeapons.Values.ToArray())
-            weapon.Precache?.Invoke(this);
-        PrecacheWeaponHudIcons();
 
         // Snapshot: precache callbacks may register further dependencies, but must not spawn actors.
         // Keep OnLoaded/data-factory declarations even when their actors are not placed yet.
@@ -121,6 +118,18 @@ public abstract partial class BaseEngine
         preparedEntityAssets.Clear();
         foreach (var type in roots)
             PrecacheEntityAssets(type);
+
+        // Both entity declarations and weapon callbacks can register controllers.
+        // Finish each batch before enumerating the registry again. Entity dependencies
+        // declared by these callbacks are prepared synchronously and feed the sound pass.
+        var preparedWeapons = new HashSet<string>(StringComparer.Ordinal);
+        while (preparedWeapons.Count < specialWeapons.Count)
+        {
+            var batch = specialWeapons.Values.Where(w => preparedWeapons.Add(w.Definition.Id)).ToArray();
+            foreach (var weapon in batch)
+                weapon.Precache?.Invoke(this);
+        }
+        PrecacheWeaponHudIcons();
         PrecacheNativeSoundContext(CurrentGame);
         if (PlayerProfile.SourceGame is { } playerGame)
             PrecacheNativeSoundContext(playerGame);

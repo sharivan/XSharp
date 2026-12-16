@@ -18,6 +18,35 @@ public partial class CommonEnemyIntegrationTests
     [InlineData(typeof(FixedGameEnemy), OriginalGame.X2)]
     public void DeclaredLegacyEnemyBanksArePreparedBeforeTheirFirstSpawnInADifferentGame(Type type, OriginalGame sourceGame)
     {
+        WithHeadlessLevelPrecache(type, sourceGame);
+    }
+
+    [Fact]
+    public void WeaponDependenciesRegisteredDuringPrecachePrepareTheirOwnAssetsBeforeGameplay()
+    {
+        var calls = new List<string>();
+        engine.RegisterSpecialWeapon(new("primary", "Primary", 28, 1), _ => false, host =>
+        {
+            calls.Add("primary");
+            host.RegisterSpecialWeapon(new("secondary", "Secondary", 28, 1), _ => false, nested =>
+            {
+                calls.Add("secondary");
+                nested.RegisterSpecialWeapon(new("tertiary", "Tertiary", 28, 1), _ => false, last =>
+                {
+                    Assert.False(last.LevelAssetsPrecached);
+                    calls.Add("tertiary");
+                    last.PrecacheEntityAssets<FixedGameEnemy>();
+                });
+            });
+        });
+        WithHeadlessLevelPrecache(typeof(FixedGameEnemy), OriginalGame.X2, declareDirectly: false);
+        Assert.Equal(new[] { "primary", "secondary", "tertiary" }, calls);
+        Assert.Throws<InvalidOperationException>(() =>
+            engine.RegisterSpecialWeapon(new("late", "Late", 28, 1), _ => false));
+    }
+
+    private void WithHeadlessLevelPrecache(Type type, OriginalGame sourceGame, bool declareDirectly = true)
+    {
         string root = Path.Combine(Path.GetTempPath(), "xsharp-declared-source-banks-" + Guid.NewGuid().ToString("N"));
         try
         {
@@ -39,10 +68,12 @@ public partial class CommonEnemyIntegrationTests
             typeof(MMXCore).GetProperty("Type")!.SetValue(rom, (byte) 2);
             Set("mmx", rom);
             Assert.Equal(OriginalGame.X3, engine.CurrentGame);
-            engine.PrecacheEntityAssets(type);
+            if (declareDirectly)
+                engine.PrecacheEntityAssets(type);
             Assert.DoesNotContain(engine.Entities, entity => entity.GetType() == type);
             typeof(BaseEngine).GetMethod("CompleteLevelPrecache", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)!.Invoke(engine, null);
             Assert.True(engine.LevelAssetsPrecached);
+            Assert.Contains(type, Get<HashSet<Type>>("preparedEntityAssets"));
             Assert.True(engine.HasNativeSoundAssets(sourceGame));
             Assert.True(engine.HasNativeSoundAssets(OriginalGame.X3));
             Directory.Delete(root, true);
