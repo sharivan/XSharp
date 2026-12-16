@@ -72,10 +72,15 @@ public partial class LevelWriter
             properties.SpawnOnCameraColumn = true;
             properties.Respawnable = true;
             properties.KillOnOffscreen = false;
-            // Stage02's alternate-world palette programs remain available to
-            // authored I/O, but do not run simultaneously in the fresh stage.
-            properties.StartEnabled = !(loader.Type == 2 && loader.Level == 2 &&
-                (record.eventSubId is >= 0x11 and < 0x20 || record.eventSubId >= 0x58));
+            properties.StartEnabled = true;
+            // X3 $02:FE77 tests acquired weapon slot 3 before duplicate suppression.
+            if (loader.Type == 2 && loader.Level == 2)
+            {
+                if (record.eventSubId < 0x11)
+                    properties.ExcludedWeapon = "triad_thunder";
+                else if (record.eventSubId is < 0x20 or >= 0x58)
+                    properties.RequiredWeapon = "triad_thunder";
+            }
             AddEntity("env_palette_animation", properties);
         }
         if (loader.Type == 1 && loader.Level == 8)

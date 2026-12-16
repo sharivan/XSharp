@@ -37,6 +37,27 @@ class NativeEventHandlersTests(unittest.TestCase):
                       else "b52162a45364ecb793fdbfc88c9f341e566cca55c5d5e72ff3fbdac11580d6eb")
             self.assertEqual(digest, hashlib.sha256(bounds + rearm).hexdigest())
 
+    @unittest.skipUnless(ROMS["X1"].is_file(), "Provide the supported X1 ROM.")
+    def test_x1_palette_exception_is_the_pre_stage_dispatch_state(self):
+        import csv
+        data = ROMS["X1"].read_bytes()
+        bank = data[len(data) % 32768:][:32768]
+
+        def check(address, expected):
+            code = bytes.fromhex(expected)
+            start = address - 0x8000
+            self.assertEqual(code, bank[start:start + len(code)])
+
+        check(0x953F, "A6 D2 7C 44 95 50 95 79 95 76 99")
+        check(0x9589, "A6 D3 7C 8E 95")
+        check(0x95A4, "1B 99")
+        check(0x961E, "AD 7A 1F 18 69 0D 8D 7A 1F 20 D7 BA AD 7A 1F 18 69 F3 8D 7A 1F")
+        check(0x996D, "A9 04 85 D2 64 D3 64 D4 60")
+        check(0x9976, "A6 D3 7C 7B 99 89 99 30 9A 6A 9A")
+        with (ROOT / "docs/parity/pause-menus/x1-full-timing.csv").open() as stream:
+            row = next(csv.DictReader(stream))
+            self.assertEqual(("opening", "4", "4"), (row["transition"], row["d2"], row["d3"]))
+
     def test_unreviewed_rom_is_rejected(self):
         with self.assertRaisesRegex(ValueError, "Unsupported ROM"):
             source.extract(bytes(32768))

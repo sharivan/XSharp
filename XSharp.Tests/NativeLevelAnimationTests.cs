@@ -8,6 +8,38 @@ namespace XSharp.Tests;
 
 public sealed class NativeLevelAnimationTests
 {
+    [SupportedRomFact(2)]
+    public void X3Stage02PaletteGatesMatchTheOriginalInventoryBranches()
+    {
+        byte[] rom = File.ReadAllBytes(RomPath(2));
+        byte[] code = Convert.FromHexString("E230ADAE1FC902D01D2CC01F7012A50BC9119012C958B004C920B00A5C02D902A50BC91190F6");
+        Assert.Equal(code, rom.AsSpan(rom.Length % 32768 + 2 * 32768 + 0x7E77, code.Length).ToArray());
+        var writer = new LevelWriter();
+        writer.Load(RomPath(2), 2);
+        using var stream = new MemoryStream();
+        writer.Save(stream, false);
+        stream.Position = 0;
+        using var archive = new ZipArchive(stream);
+        using var json = JsonDocument.Parse(archive.GetEntry("entities/entities.json")!.Open());
+        var actors = json.RootElement.EnumerateArray()
+            .Where(e => e.GetProperty("ClassName").GetString() == "env_palette_animation").ToArray();
+        Assert.Equal(23, actors.Length);
+        Assert.Equal(9, actors.Count(e => e.GetProperty("Properties").TryGetProperty("ExcludedWeapon", out _)));
+        Assert.Equal(11, actors.Count(e => e.GetProperty("Properties").TryGetProperty("RequiredWeapon", out _)));
+        Assert.Equal(3, actors.Count(e => !e.GetProperty("Properties").TryGetProperty("RequiredWeapon", out _) &&
+            !e.GetProperty("Properties").TryGetProperty("ExcludedWeapon", out _)));
+        foreach (var actor in actors)
+        {
+            var p = actor.GetProperty("Properties");
+            int id = Convert.ToInt32(Path.GetFileNameWithoutExtension(p.GetProperty("Program").GetString())![8..], 16);
+            Assert.True(p.GetProperty("StartEnabled").GetBoolean());
+            Assert.Equal(id < 0x11 ? "triad_thunder" : null,
+                p.TryGetProperty("ExcludedWeapon", out var excluded) ? excluded.GetString() : null);
+            Assert.Equal(id is >= 0x11 and < 0x20 or >= 0x58 ? "triad_thunder" : null,
+                p.TryGetProperty("RequiredWeapon", out var required) ? required.GetString() : null);
+        }
+    }
+
     [SupportedRomTheory]
     [InlineData(4, "shotgun_ice", 10, 7)]
     [InlineData(6, "storm_tornado", 14, 3)]

@@ -185,9 +185,27 @@ entity properties. No runtime `subid` property was introduced.
   the general engine does not yet emulate the SNES transfer queue. This is an
   optional high-precision scheduler follow-up, not proof of full native timing.
 - Native cutscene/global freeze gates `1F1A/1F2C`, X3's `1F5F` gate and campaign
-  world changes are not fully mapped to engine policies. X3 stage02 alternate
-  palettes are imported disabled for the fresh world and remain available via
-  I/O.
+  world changes are not fully mapped to engine policies.
+
+## X3 stage02 inventory gates
+
+At `02:FE77` the small33 initializer checks stage `1FAE` and bit 6 of
+`1FC0` (weapon slot 3, Triad Thunder). The event selector determines whether
+the actor survives initialization. No ammo test is involved.
+
+| Selector | Condition | Placements |
+| --- | --- | ---: |
+| 00..10 | Triad Thunder absent | 9 |
+| 11..1F or 58 and above | Triad Thunder acquired | 11 |
+| 20..57 | Either | 3 |
+
+The importer sets `RequiredWeapon` or `ExcludedWeapon` on the relevant
+placements. Rejection precedes duplicate suppression and the first palette
+write. The native exit at `02:D902` writes 87 to the event marker instead of
+clearing it as `02:D917` does. XSharp removes the rejected placement for
+this level instance. A fresh level load evaluates inventory again. Accepted
+actors still use the normal activation rectangle and enable/disable inputs.
+This covers palette admission, not the entire stage transformation.
 
 ## X1 inventory-dependent programs
 
@@ -205,7 +223,15 @@ entity properties. No runtime `subid` property was introduced.
   lets a palette actor select its prepared sequence when spawning, based on
   membership in the GameManager inventory. Changes during playback only
   affect the next spawn. The primary program remains the duplicate key.
-  The source's `00D2 == 02` mode is not mapped to an engine mode yet.
+  The `00D2 == 02` exception belongs to the pre-stage sequence. Dispatch
+  at `80:953F` routes 02 to `80:9579`, where the substate table at `80:958E`
+  ends at `80:991B`. The sequence temporarily adds 13 to the stage number
+  for a separate resource load at `80:961E`, then restores it. Its last
+  substate sets D2 to 04 at `80:996D`, entering the stage dispatcher at
+  `80:9976`. The first opening frame in `pause-menus/x1-full-timing.csv`
+  records D2=04 and D3=04. Playable levels, including checkpoint starts,
+  should keep the inventory rule. A future pre-stage presentation should
+  use the original programs without the inventory override.
   The tests supply inventory entries directly, including zero energy.
   They do not exercise the campaign reward path or the complete stage
   transformations such as terrain or weather.

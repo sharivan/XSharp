@@ -80,6 +80,26 @@ class RegenerationTests(unittest.TestCase):
         entries["animations/palette-21.json"]=b'{}'
         tool.validate_identity(entries,"X2",7)
 
+    def test_x3_palette_gates_at_selector_boundaries(self):
+        for selector in [0x10, 0x11, 0x1F, 0x20, 0x57, 0x58]:
+            path = f"animations/palette-{selector:02X}.json"
+            props = dict(origin=dict(x=16, y=32), Program=path, StartEnabled=True)
+            if selector == 0x10:
+                props["ExcludedWeapon"] = "triad_thunder"
+            if selector in (0x11, 0x1F, 0x58):
+                props["RequiredWeapon"] = "triad_thunder"
+            entries = {"level.json": b'{"game":"X3","stageId":2,"id":"X3/02"}',
+                       "events/native.json": json.dumps([dict(type=1, id=51, subtype=selector, x=16, y=32)]).encode(),
+                       path: b"{}"}
+            def validate():
+                entries["entities/entities.json"] = json.dumps(
+                    [dict(ClassName="env_palette_animation", Properties=props)]).encode()
+                tool.validate_identity(entries, "X3", 2)
+            validate()
+            props["RequiredWeapon"] = "unrelated"
+            with self.assertRaisesRegex(ValueError, "Triad Thunder"):
+                validate()
+
     def test_x1_progress_palette_requires_both_the_weapon_and_the_resource(self):
         for stage, selector, alternate, weapon in [(4, 4, 14, "shotgun_ice"), (6, 12, 26, "storm_tornado")]:
             path = f"animations/palette-{selector:02X}.json"

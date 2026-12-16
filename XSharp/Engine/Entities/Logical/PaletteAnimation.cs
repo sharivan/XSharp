@@ -15,6 +15,16 @@ public sealed class PaletteAnimation : LogicalEntity
     private PaletteSequenceControl clock = new();
     [XSharp.Serialization.NotSerializable] private Palette lastForeground, lastBackground;
     [Property] public string Program { get; set; }
+    [Property] public string RequiredWeapon
+    {
+        get => GetConfigurationValue(nameof(RequiredWeapon), string.Empty);
+        set => SetConfigurationValue(nameof(RequiredWeapon), value);
+    }
+    [Property] public string ExcludedWeapon
+    {
+        get => GetConfigurationValue(nameof(ExcludedWeapon), string.Empty);
+        set => SetConfigurationValue(nameof(ExcludedWeapon), value);
+    }
     [Property] public string AlternateProgram
     {
         get => GetConfigurationValue(nameof(AlternateProgram), string.Empty);
@@ -91,6 +101,15 @@ public sealed class PaletteAnimation : LogicalEntity
     protected override void OnPostSpawn()
     {
         base.OnPostSpawn();
+        var inventory = Engine.GameManager?.Context.WeaponEnergy;
+        if ((!string.IsNullOrWhiteSpace(RequiredWeapon) && inventory?.ContainsKey(RequiredWeapon) != true) ||
+            (!string.IsNullOrWhiteSpace(ExcludedWeapon) && inventory?.ContainsKey(ExcludedWeapon) == true))
+        {
+            // $02:D902 consumes this placement until the next level load.
+            Respawnable = false;
+            Kill();
+            return;
+        }
         if (Engine.Entities.OfType<PaletteAnimation>().Any(e => e != this && e.Alive && !e.MarkedToRemove && e.Program == Program)) Kill();
     }
     protected override void OnThink()

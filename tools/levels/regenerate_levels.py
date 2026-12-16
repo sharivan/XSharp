@@ -100,6 +100,17 @@ def validate_identity(entries, game, stage):
                     if (policy.get("AlternateWeapon") != weapon or policy.get("AlternateProgram") != alternate
                             or alternate not in entries):
                         raise ValueError(f"Missing X1/{stage:02} progress palette for {weapon}: {alternate}")
+        if game == "X3" and stage == 2:
+            for entity in entities:
+                if entity["ClassName"] != "env_palette_animation":
+                    continue
+                policy = entity["Properties"]
+                selector = int(Path(policy["Program"]).stem.split("-")[-1], 16)
+                excluded = "triad_thunder" if selector < 0x11 else None
+                required = "triad_thunder" if 0x11 <= selector < 0x20 or selector >= 0x58 else None
+                if (policy.get("StartEnabled") is not True or policy.get("RequiredWeapon") != required
+                        or policy.get("ExcludedWeapon") != excluded):
+                    raise ValueError("Invalid X3/02 Triad Thunder palette condition")
         for _, _, program in expected:
             if program not in entries:
                 raise ValueError("Missing extracted palette animation program: " + program)

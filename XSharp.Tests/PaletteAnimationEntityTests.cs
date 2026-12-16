@@ -74,6 +74,40 @@ public partial class CommonEnemyIntegrationTests
     }
 
     [Theory]
+    [InlineData(false, true, false, false)]
+    [InlineData(true, true, false, true)]
+    [InlineData(false, false, true, true)]
+    [InlineData(true, false, true, false)]
+    [InlineData(false, false, false, true)]
+    [InlineData(true, false, false, true)]
+    public void X3Stage02PaletteRejectsIneligiblePlacementBeforeFirstWrite(bool owns, bool requires,
+        bool excludes, bool accepted)
+    {
+        var stage = new LevelDefinition("stage", () => new MemoryStream());
+        var manager = new CampaignGameManager("palette", [stage], stage.Id);
+        typeof(XSharp.Engine.BaseEngine).GetProperty("GameManager")!.SetValue(engine, manager);
+        if (owns) manager.Context.WeaponEnergy["triad_thunder"] = 0;
+        Get<Dictionary<string, PrecacheAction>>("precacheActions")[typeof(PaletteAnimation).AssemblyQualifiedName!] =
+            new(typeof(PaletteAnimation)) { Called = true };
+        var actor = engine.Entities.Create<PaletteAnimation>(new
+        {
+            Program = "stage02", Respawnable = true, InitializeImmediately = true,
+            RequiredWeapon = requires ? "triad_thunder" : "",
+            ExcludedWeapon = excludes ? "triad_thunder" : ""
+        }).Target;
+        actor.Prepare(new PaletteAnimationData { Frames = [new() { Duration = 7, Colors = [1] }] });
+        actor.Spawn();
+        actor.NotifySpawn();
+        actor.PostSpawn();
+        Assert.Equal(!accepted, actor.MarkedToRemove);
+        Assert.Equal(accepted, actor.Respawnable);
+        Assert.False(actor.KilledOnOffscreen);
+        if (accepted)
+            TickPalette(actor);
+        Assert.Equal(accepted ? 7 : 0, actor.Remaining);
+    }
+
+    [Theory]
     [InlineData("shotgun_ice", false)]
     [InlineData("shotgun_ice", true)]
     [InlineData("storm_tornado", false)]
