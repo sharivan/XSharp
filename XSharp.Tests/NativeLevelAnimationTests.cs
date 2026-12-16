@@ -85,6 +85,43 @@ public sealed class NativeLevelAnimationTests
         }
     }
 
+    [Theory]
+    [InlineData(0x9FF, 0, false)]
+    [InlineData(0xA00, 0xABF, true)]
+    [InlineData(0xA00, 0xAC0, false)]
+    [InlineData(0xDFF, 0x880, true)]
+    [InlineData(0xE00, 0x880, false)]
+    [InlineData(0xF7F, 0x87F, true)]
+    [InlineData(0xF80, 0, false)]
+    public void ScrollingOverlayTracksCameraAndCompletesItsEnvelope(int x, int y, bool active)
+    {
+        var overlay = new XSharp.Engine.Entities.Logical.ScrollingOverlay
+        {
+            ActivationBounds = new(0xA00, 0, 0x400, 0xAC0),
+            AdditionalBounds = new(0xE00, 0, 0x180, 0x880)
+        };
+        for (int i = 0; i < 33; i++)
+        {
+            overlay.Advance(x, y);
+            Assert.False(overlay.Visible);
+        }
+        overlay.Advance(x, y);
+        Assert.Equal(active, overlay.Visible);
+        if (!active) return;
+        Assert.Equal(65534, overlay.Offset);
+        Assert.Equal((2, 1, 1), (overlay.Intensity(0), overlay.Intensity(4), overlay.Intensity(5)));
+        for (int i = 1; i < 12; i++) overlay.Advance(x, y);
+        Assert.Equal((13, 9, 8), (overlay.Intensity(0), overlay.Intensity(4), overlay.Intensity(5)));
+        overlay.Advance(0xB00, y);
+        Assert.Equal((ushort)(65536 - 26 + 0xB00 - x), overlay.Offset);
+        overlay.Advance(0, 0);
+        Assert.Equal(13, overlay.Intensity(0));
+        for (int i = 0; i < 15; i++) overlay.Advance(0, 0);
+        Assert.True(overlay.Visible);
+        overlay.Advance(0, 0);
+        Assert.False(overlay.Visible);
+    }
+
     [SupportedRomFact(2)]
     public void X3SceneryPlanesMatchTheNativeTwoBitTilePages()
     {
@@ -92,7 +129,7 @@ public sealed class NativeLevelAnimationTests
         foreach (var (stage, width, digest) in new[]
         {
             (0, 512, "09afc4ef60becebd3a71ae3605aabb2bb377815e8e673261749838f7094cef9f"),
-            (3, 256, "5158911ae532ff0a12b7df1c2da50bd1e95b17b510ae47b979ed355aa2149aad"),
+            (3, 512, "58896cdf9df53bc9895d4f3c1b09ad79cdce17acc887254e9d06b1c81e03b606"),
             (2, 0, "")
         })
         {
@@ -101,6 +138,9 @@ public sealed class NativeLevelAnimationTests
             writer.Save(stream, false);
             stream.Position = 0;
             using var archive = new ZipArchive(stream);
+            using var entities = JsonDocument.Parse(archive.GetEntry("entities/entities.json")!.Open());
+            Assert.Equal(stage == 3 ? 1 : 0, entities.RootElement.EnumerateArray()
+                .Count(e => e.GetProperty("ClassName").GetString() == "env_scrolling_overlay"));
             var entry = archive.GetEntry("animations/scenery.json");
             if (width == 0)
             {

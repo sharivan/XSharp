@@ -104,7 +104,8 @@ $A00 and half camera Y minus $80 with step and wrap corrections.
 
 Stage 03 event 1E at (2688,2688) and (3968,2112) reaches $04:E1E5.
 $04:E366 admits camera X in [$A00,$E00) below Y $AC0 or [$E00,$F80)
-below Y $880 (numeric Y less than the threshold). BG3SC is $08.
+below Y $880 (numeric Y less than the threshold). The active setup writes
+$09 to BG3SC. The cleanup writes $08, so the active width is 512 pixels.
 $04:E28B and $04:E2A3 request selectors 2 and 3 from ROM. $04:E393 adds
 current camera X minus previous camera X minus two to the horizontal offset.
 The plane uses sub-screen color math and changes three palette entries.
@@ -113,10 +114,21 @@ Both packages include animations/scenery.json with width, height and base64
 row-major palette indices. Zero is transparent. The two-bit graphics start at
 VRAM word zero, the map at $0800. The Intro transfer starts four words before
 the map, leaving four final cells outside the transfer. A clean snapshot
-treats those cells as empty. Stage 03 uses only the first 32x32 page.
-The regression compares every index against independent planar decodes.
-This export does not yet reproduce live controller state, prior VRAM contents,
-palette fades or screen blending. No new timing was assumed for the DMA waits.
+treats those cells as empty. The regression compares every index in both
+pages of each plane against independent planar decodes.
+
+Stage 03 exports one persistent env_scrolling_overlay for the two camera
+regions. Image names an indexed three-tone plane prepared at load. ActivationBounds
+and AdditionalBounds are half-open camera rectangles. StartDelay counts
+simulation updates, then ScrollStep adds to the horizontal camera delta.
+The 12-step rise increments shades starting at steps 0, 4 and 5. Leaving
+the region starts a 16-update decay with a floor of one per channel.
+The overlay repeats across the viewport after the world and before the HUD.
+The desktop backends use saturated additive blending. This approximates the
+SNES sub-screen and does not distinguish OBJ palette exclusions or quantize
+the main screen to five bits. The SDL tests read back the result and the
+following normal draw. No timing was added for DMA waits or event allocation.
+The Intro cutscene, prior VRAM contents and full-frame parity remain open.
 
 The trailing palette request is always $000C across the reviewed directories
 (7 X1, 3 X2 and 17 X3 records counting shared references). The callees at

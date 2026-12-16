@@ -154,12 +154,12 @@ public sealed class SdlRenderDevice : IDisposable
         Check(SDL_RenderClear(Renderer));
     }
 
-    public void Draw(SdlTexture texture, SDL_Vertex[] vertices, Palette palette = null, FadingControl fading = null, bool linear = false)
+    public void Draw(SdlTexture texture, SDL_Vertex[] vertices, Palette palette = null, FadingControl fading = null, bool linear = false, bool additive = false)
     {
         ObjectDisposedException.ThrowIf(Renderer == IntPtr.Zero, this);
         if (texture != null && texture.Device != this)
             throw new ArgumentException("The texture belongs to another device.", nameof(texture));
-        if (texture != null && SupportsColorLookup && fading != null && fading.FadingLevel != Vector4.Zero)
+        if (!additive && texture != null && SupportsColorLookup && fading != null && fading.FadingLevel != Vector4.Zero)
         {
             DrawColorLookup(texture, vertices, palette, fading, -1, linear);
             return;
@@ -167,7 +167,12 @@ public sealed class SdlRenderDevice : IDisposable
         var handle = texture?.GetHandle(palette, fading) ?? IntPtr.Zero;
         if (handle != IntPtr.Zero)
             Check(SDL_SetTextureScaleMode(handle, linear ? SDL_ScaleMode.SDL_ScaleModeLinear : SDL_ScaleMode.SDL_ScaleModeNearest));
-        Check(SDL_RenderGeometry(Renderer, handle, vertices, vertices.Length, null, 0));
+        if (additive) Check(SDL_SetTextureBlendMode(handle, SDL_BlendMode.SDL_BLENDMODE_ADD));
+        try { Check(SDL_RenderGeometry(Renderer, handle, vertices, vertices.Length, null, 0)); }
+        finally
+        {
+            if (additive) Check(SDL_SetTextureBlendMode(handle, SDL_BlendMode.SDL_BLENDMODE_BLEND));
+        }
     }
 
     internal void DrawSnesBrightness(SdlTexture texture, SDL_Vertex[] vertices, int brightness)

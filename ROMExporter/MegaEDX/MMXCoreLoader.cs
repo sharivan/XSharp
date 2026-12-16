@@ -20,10 +20,9 @@ public class MMXCoreLoader(LevelWriter writer) : MMXCore
 
     internal object ReadSceneryPlane()
     {
-        // Mode 1 BG3. $2109 selects one 32x32 page for the stage 03
-        // overlay or two horizontal pages for the Intro.
+        // Both effects set $2109 to $09 while active (two horizontal pages).
         bool intro = Level == 0;
-        int width = intro ? 512 : 256;
+        const int width = 512;
         const int height = 256;
         byte[] snapshot = ReadTileSnapshot((byte)(intro ? 4 : 3));
         byte[] indices = new byte[width * height];

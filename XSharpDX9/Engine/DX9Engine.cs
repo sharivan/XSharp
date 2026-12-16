@@ -379,6 +379,8 @@ public partial class DX9Engine : BaseEngine
         RectangleF rDest = WorldBoxToScreen(box, false);
 
         sprite.Begin(SpriteFlags.AlphaBlend);
+        if (DrawingAdditiveScenery)
+            Device.SetRenderState(RenderState.DestinationBlend, Blend.One);
 
         Device.SetSamplerState(0, SamplerState.MagFilter, TextureFilter.Point);
         Device.SetSamplerState(0, SamplerState.MinFilter, TextureFilter.Point);

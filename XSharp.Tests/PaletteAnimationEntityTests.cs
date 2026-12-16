@@ -138,6 +138,27 @@ public partial class CommonEnemyIntegrationTests
         Assert.Equal(accepted ? 7 : 0, actor.Remaining);
     }
 
+    [Fact]
+    public void PaletteOverlayBindsPackagedImageAtLoad()
+    {
+        Get<Dictionary<string, PrecacheAction>>("precacheActions")[typeof(ScrollingOverlay).AssemblyQualifiedName!] =
+            new(typeof(ScrollingOverlay)) { Called = true };
+        var fixture = LevelPackageTests.Fixture();
+        fixture["entities/entities.json"].AsArray().Add(JsonSerializer.SerializeToNode(new
+        {
+            ClassName = "env_scrolling_overlay",
+            Properties = new { Image = "animations/scenery.json", StartDelay = 8, ScrollStep = -3 }
+        }));
+        fixture["animations/scenery.json"] = JsonSerializer.SerializeToNode(new
+            { width = 2, height = 2, indices = new byte[] { 0, 1, 2, 3 } })!;
+        using var archive = LevelPackageTests.Archive(fixture);
+        foreach (var action in LevelEntityLoader.Prepare(LevelPackage.Read(archive))) action(engine);
+        var overlay = Assert.Single(engine.Entities.OfType<ScrollingOverlay>());
+        Assert.Equal("animations/scenery.json", overlay.Image);
+        Assert.Equal(8, overlay.StartDelay);
+        Assert.Equal(-3, overlay.ScrollStep);
+    }
+
     [Theory]
     [InlineData("shotgun_ice", false)]
     [InlineData("shotgun_ice", true)]

@@ -83,6 +83,16 @@ public partial class LevelWriter
             }
             AddEntity("env_palette_animation", properties);
         }
+        if (loader.Type == 2 && loader.Level == 3)
+        {
+            // Both event 1E placements drive the same sub-screen.
+            AddEntity("env_scrolling_overlay", new {
+                Image = "animations/scenery.json",
+                ActivationBounds = new Box(0xA00, 0, 0x400, 0xAC0),
+                AdditionalBounds = new Box(0xE00, 0, 0x180, 0x880),
+                ScrollStep = -2, StartDelay = 32, SpawnOnNear = false, KillOnOffscreen = false
+            });
+        }
         if (loader.Type == 1 && loader.Level == 8)
         {
             // Measured stage presentation update at $03:EA4B. Keep this

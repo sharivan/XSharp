@@ -83,6 +83,8 @@ class NativeEventHandlersTests(unittest.TestCase):
         check(0x39BD53, "AD4000 D00B E602 E602 EE181F 22A5B500")
         check(0x39BD64, "AD5D1F 8904 D014 E602 E602 EE191F AD191F C905 B006 22DCB100")
         # Stage 03 instead requests two direct transfers and scrolls relative to camera motion.
+        check(0x04E226, "A909 8DCE00 8D0921 A920 8503 641E")
+        check(0x04E25D, "A908 8DCE00 8D0921")
         check(0x04E28B, "AD4000 D012 A902 8D191F 22A5B500")
         check(0x04E2A3, "AD5D1F 8904 D012 E602 E602 EE191F AD191F C904 B004 22A5B500")
         check(0x04E393, "08 C220 E210 AD5D1E 38 ED7A1E 8D0000 ADBD00 38 E90200 18 6D0000 8DBD00")

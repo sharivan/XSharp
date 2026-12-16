@@ -13,6 +13,28 @@ public partial class RenderTests
     [Theory]
     [InlineData("direct3d11")]
     [InlineData("opengl")]
+    public void SceneryAddsToExistingColorAndRestoresTextureBlending(string driver)
+    {
+        WithDevice(driver, device =>
+        {
+            using var source = device.CreateTexture(1, 1, Format.L8);
+            var memory = source.LockRectangle();
+            Marshal.WriteByte(memory.DataPointer, 1);
+            source.UnlockRectangle();
+            using var colors = device.CreateTexture(256, 1);
+            using var palette = new SdlPalette(colors, 0, "overlay", 256);
+            palette.SetColor(colors, 1, new Color(24, 24, 24, 255));
+            device.Clear(new Color(250, 64, 32, 255));
+            device.Draw(source, Quad(Color.White), palette, additive: true);
+            Assert.Equal(new Color(255, 88, 56, 255).ToBgra(), device.ReadPixels(32, 32)[0]);
+            device.Draw(source, Quad(Color.White), palette);
+            Assert.Equal(new Color(24, 24, 24, 255).ToBgra(), device.ReadPixels(32, 32)[0]);
+        });
+    }
+
+    [Theory]
+    [InlineData("direct3d11")]
+    [InlineData("opengl")]
     public void IdenticalPaletteWritesDoNotInvalidateTheExpandedAtlas(string driver)
     {
         WithDevice(driver, device =>

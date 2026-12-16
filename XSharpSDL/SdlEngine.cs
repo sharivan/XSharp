@@ -388,7 +388,7 @@ public abstract partial class SdlEngine : BaseEngine
             TransformVertex(x,y,u0,v0,transform), TransformVertex(x+width,y,u1,v0,transform), TransformVertex(x+width,y+height,u1,v1,transform),
             TransformVertex(x,y,u0,v0,transform), TransformVertex(x+width,y+height,u1,v1,transform), TransformVertex(x,y+height,u0,v1,transform)
         };
-        Device.Draw(texture, vertices, palette, fading, linear);
+        Device.Draw(texture, vertices, palette, fading, linear, DrawingAdditiveScenery);
     }
 
     private static SDL_Vertex TransformVertex(float x, float y, float u, float v, Matrix transform)

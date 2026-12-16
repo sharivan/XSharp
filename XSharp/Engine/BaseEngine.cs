@@ -2816,6 +2816,9 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
 
     private void UnloadLevel()
     {
+        foreach (var plane in sceneryPlanes.Values)
+            DisposeResource(plane.Image);
+        sceneryPlanes.Clear();
         LevelPalettePrograms = null;
         levelOutputSystem?.Reset();
         delayedConsoleInputs.Clear();
