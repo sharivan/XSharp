@@ -137,6 +137,30 @@ public class LevelReaderTests : IDisposable
         Assert.True(backPixels.AsSpan().SequenceEqual(back.Bytes));
     }
 
+    [Theory]
+    [InlineData(0)]
+    [InlineData(1)]
+    public void ResourceSwitchPreservesMapSlotWhenPaletteChangesTransparency(int initial)
+    {
+        using var stream = LevelResourcePackageTests.Package(transparentVariant: true);
+        var package = LevelPackage.Read(stream);
+        var host = engine.Object;
+        var state = new LevelResourceState(initial, 0, 0);
+        typeof(BaseEngine).GetProperty("CurrentResourceState")!.SetValue(host, state);
+        var loader = new JsonLevelLoader(package.ForResources(state), package);
+        loader.Apply(host);
+        var map = loader.ResolveMap(host, "test", 0, false);
+        Assert.Equal(1, map.ID);
+        var texture = (MemoryTexture) host.ForegroundTilemap;
+        foreach (int selector in new[] { 1, 0, 2, 3 })
+        {
+            loader.SelectGraphics(host, new(selector, 0, 0));
+            Assert.Same(map, loader.ResolveMap(host, "test", 0, false));
+            Assert.Equal(0, texture.Bytes[0]);
+            Assert.Equal(selector is 1 or 2 ? 31 : 16, texture.Bytes[16]);
+        }
+    }
+
     [Fact]
     public void ResourceSwitchUsesPreparedPixelsAndPalettesAndRetainsTextureAcrossAliasesAndReentry()
     {

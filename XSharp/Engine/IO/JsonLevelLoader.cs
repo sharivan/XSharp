@@ -182,8 +182,40 @@ internal sealed class JsonLevelLoader
         ApplyGraphics(engine);
     }
 
+    private Dictionary<LevelPackage, Dictionary<string, LevelAtlas>> snapshotAtlases;
+
+    // Scene geometry is built once. The visible state of map zero can change
+    // with a palette or tile replacement, but its geometry ID must never move.
+    internal void PrepareSnapshotAtlases()
+    {
+        if (snapshotAtlases != null)
+            return;
+
+        var root = resourceRoot ?? package;
+        var sets = new Dictionary<LevelPackage, Dictionary<string, LevelAtlas>> { [package] = atlases };
+        foreach (var snapshot in root.AvailableResourceStates.Select(root.ForResources).Distinct())
+            if (snapshot != package)
+                sets.Add(snapshot, atlases.ToDictionary(pair => pair.Key,
+                    pair => new LevelAtlas(snapshot, pair.Value.MapOffsets.Keys)));
+
+        foreach (var name in atlases.Keys.ToArray())
+        {
+            if (sets.Values.Any(set => set[name].ReservesEmptyMap))
+                foreach (var (snapshot, set) in sets)
+                    if (!set[name].ReservesEmptyMap)
+                        set[name] = new LevelAtlas(snapshot, set[name].MapOffsets.Keys, true);
+
+            var geometry = atlases[name];
+            foreach (var set in sets.Values)
+                if (set[name].MapCount != geometry.MapCount || !set[name].MapOffsets.SequenceEqual(geometry.MapOffsets))
+                    throw new System.IO.InvalidDataException($"Resource snapshot changes tilemap ranges in {name}.");
+        }
+        snapshotAtlases = sets;
+    }
+
     internal void ApplyGeometry(BaseEngine engine)
     {
+        PrepareSnapshotAtlases();
         engine.World.ClearDecorativeLayers();
         foreach (var definition in package.Entries["layouts/layouts.json"].EnumerateArray())
         {
@@ -208,7 +240,7 @@ internal sealed class JsonLevelLoader
             layout.Clear();
             layout.Resize(definition.GetProperty("height").GetInt32(), definition.GetProperty("width").GetInt32());
             var maps = new Dictionary<(string, int), Map>();
-            if (atlas.MapOffsets.Count > 0 && atlas.MapOffsets.First().Value == 1)
+            if (atlas.ReservesEmptyMap)
                 layout.AddMap(); // Reserve transparent geometry when the package's first map is visible.
             foreach (var offset in atlas.MapOffsets)
             {
@@ -285,6 +317,7 @@ internal sealed class JsonLevelLoader
     // Device resets rebuild the palette bindings and upload the currently selected state.
     internal void ApplyGraphics(BaseEngine engine)
     {
+        PrepareSnapshotAtlases();
         graphics.Clear();
         activeGraphics = null;
         var root = resourceRoot ?? package;
@@ -295,9 +328,9 @@ internal sealed class JsonLevelLoader
             if (!prepared.TryGetValue(snapshot, out var layers))
             {
                 var colors = snapshot.Resources("palettes").ToDictionary(value => value.GetProperty("name").GetString());
-                layers = atlases.Select(item =>
+                layers = snapshotAtlases[snapshot].Select(item =>
                 {
-                    var atlas = snapshot == package ? item.Value : new LevelAtlas(snapshot, item.Value.MapOffsets.Keys);
+                    var atlas = item.Value;
                     var palette = atlas.PaletteName == null ? null : PreparePalette(engine, colors[atlas.PaletteName]);
                     return new PreparedLayer(item.Key, atlas, palette);
                 }).ToArray();

@@ -36,7 +36,7 @@ public sealed class LevelPackage
     /// Does not create an engine, open a ROM or allocate render/audio resources.</summary>
     public void ValidateForRuntime()
     {
-        _ = new JsonLevelLoader(this);
+        new JsonLevelLoader(this).PrepareSnapshotAtlases();
     }
 
     /// <summary>Checks authored entities independently for editing diagnostics. No prepared action is executed.</summary>

@@ -21,13 +21,22 @@ public sealed class LevelAtlas
         get;
     }
 
+    internal int MapCount { get; }
+    internal bool ReservesEmptyMap { get; }
+
     public LevelAtlas(LevelPackage package, IEnumerable<string> tilemapNames)
+        : this(package, tilemapNames, false)
+    {
+    }
+
+    internal LevelAtlas(LevelPackage package, IEnumerable<string> tilemapNames, bool reserveEmptyMap)
     {
         var offsets = new Dictionary<string, int>();
         var tilemaps = package.Resources("tilemaps").ToDictionary(value => value.GetProperty("name").GetString());
         var tilesets = package.Resources("tilesets").ToDictionary(value => value.GetProperty("name").GetString());
         var palettes = package.Resources("palettes").ToDictionary(value => value.GetProperty("name").GetString());
-        int nextMap = 0;
+        int nextMap = reserveEmptyMap ? 1 : 0;
+        ReservesEmptyMap = reserveEmptyMap;
         foreach (string name in tilemapNames.Distinct())
         {
             var tilemap = tilemaps[name];
@@ -41,7 +50,10 @@ public sealed class LevelAtlas
             // because thousands of map cells repeatedly reference arbitrary tile IDs.
             var tiles = tileset.GetProperty("tiles").EnumerateArray().ToArray();
             if (nextMap == 0 && maps.GetArrayLength() > 0 && !IsTransparent(tiles, maps[0].GetProperty("cells"), palettes[paletteName].GetProperty("colors")))
+            {
+                ReservesEmptyMap = true;
                 nextMap = 1;
+            }
             offsets.Add(name, nextMap);
             if (nextMap + maps.GetArrayLength() > 1024)
                 throw new InvalidDataException("A layout supports at most 1024 maps.");
@@ -55,6 +67,7 @@ public sealed class LevelAtlas
             }
         }
         MapOffsets = offsets;
+        MapCount = nextMap;
     }
 
     private static bool IsTransparent(JsonElement[] tiles, JsonElement cells, JsonElement colors)

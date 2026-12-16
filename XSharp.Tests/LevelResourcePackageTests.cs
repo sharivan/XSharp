@@ -8,7 +8,7 @@ namespace XSharp.Tests;
 
 public class LevelResourcePackageTests
 {
-    internal static MemoryStream Package(string? index = null, bool withSnapshot = true)
+    internal static MemoryStream Package(string? index = null, bool withSnapshot = true, bool transparentVariant = false)
     {
         var fixture = LevelPackageTests.Fixture();
         fixture["level.json"]["game"] = "X2";
@@ -28,11 +28,36 @@ public class LevelResourcePackageTests
                 using var colors = new StreamWriter(snapshot.CreateEntry("palettes/test.json").Open());
                 var palette = LevelPackageTests.Fixture()["palettes/test.json"];
                 palette["colors"]![0] = "#00FF00FF";
+                if (transparentVariant)
+                    for (int i = 16; i < 32; i++)
+                        palette["colors"]![i] = "#00000000";
                 colors.Write(palette.ToJsonString());
             }
         stream.Position = 0;
         return stream;
     }
+    [Fact]
+    public void PreflightRejectsSnapshotsThatChangeGeometryMapRanges()
+    {
+        using var stream = Package();
+        using (var archive = new ZipArchive(stream, ZipArchiveMode.Update, true))
+        {
+            var entry = archive.GetEntry("resources/snapshots/shared.xlevel")!;
+            using var target = entry.Open();
+            using var snapshot = new ZipArchive(target, ZipArchiveMode.Update, true);
+            var tilemap = LevelPackageTests.Fixture()["tilemaps/test.json"];
+            var maps = tilemap["maps"]!.AsArray();
+            var extra = maps[0]!.DeepClone();
+            extra["id"] = 1;
+            maps.Add(extra);
+            using var writer = new StreamWriter(snapshot.CreateEntry("tilemaps/test.json").Open());
+            writer.Write(tilemap.ToJsonString());
+        }
+        stream.Position = 0;
+        var package = LevelPackage.Read(stream);
+        Assert.Contains("tilemap ranges", Assert.Throws<InvalidDataException>(package.ValidateForRuntime).Message);
+    }
+
     [Fact]
     public void SharedSnapshotsAreCachedAndInheritGeometryWithoutMutatingTheirBase()
     {

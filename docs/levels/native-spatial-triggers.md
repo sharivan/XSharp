@@ -147,3 +147,10 @@ return. The 2026-12-16 inventory had 1,701 states across 41 levels with 176
 distinct per-level snapshots including the base. These are memory texture
 checks. They do not establish real driver latency or the correct original
 frame for a given selector change.
+
+The geometry uses stable map IDs across all snapshots. If the first map is
+visible in even one variant, the layout reserves transparent slot zero in
+every variant, including when starting at a checkpoint with a transparent
+first map. If every variant starts transparent, native 1,024-map layouts
+keep their full capacity. Runtime preflight rejects changes to the ranges of
+map IDs. The transparency regression uses a synthetic palette change.
