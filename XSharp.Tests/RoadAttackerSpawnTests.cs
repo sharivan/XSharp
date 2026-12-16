@@ -289,6 +289,30 @@ public partial class CommonEnemyIntegrationTests
             Assert.False(car.Respawnable);
         });
 
+        if (encounter)
+        {
+            // A full road skips the next request. Losing a delivery to
+            // distance frees a slot but must not advance the boss encounter.
+            for (int i = 0; i < 300; i++)
+                Advance();
+            Assert.Equal(2, engine.Entities.OfType<RoadAttacker>().Count());
+            var lost = cars[0];
+            lost.CreateResources();
+            lost.NotifySpawn();
+            lost.PostSpawn();
+            player.Origin = (carrier.Origin.X - 384, 436);
+            lost.PreThink();
+            lost.DoFrame();
+            Assert.True(lost.MarkedToRemove);
+            player.Origin = (7318, 436);
+            carrier.VehicleRetired();
+            for (int i = 0; i < 300; i++)
+                Advance();
+            cars = engine.Entities.OfType<RoadAttacker>().Where(c => !c.MarkedToRemove).ToArray();
+            Assert.Equal(2, cars.Length);
+            Assert.DoesNotContain(lost, cars);
+        }
+
         int arrivals = 0;
         var events = new List<string>();
         carrier.BossArrival += _ =>
@@ -301,7 +325,8 @@ public partial class CommonEnemyIntegrationTests
         carrier.Departed += _ => events.Add("departed");
         carrier.EncounterEnded += _ => events.Add("end");
         player.Origin = (7318, 436);
-        carrier.VehicleRetired();
+        if (!encounter)
+            carrier.VehicleRetired();
         carrier.VehicleRetired();
         for (int i = 0; i < 70; i++)
             Advance();
@@ -355,6 +380,49 @@ public partial class CommonEnemyIntegrationTests
         player.Origin = (100, 100);
         var unsupported = engine.Entities.Create<RoadAttacker>(new { Origin = new Vector(160, 175) }).Target;
         Assert.False(unsupported.CanSpawnFromProximity());
+    }
+
+    [Theory]
+    [InlineData(1, 483, 100, true, false)]
+    [InlineData(1, 484, 100, true, true)]
+    [InlineData(1, 484, 100, false, false)]
+    [InlineData(1, 100, 42, true, true)]
+    [InlineData(69, 485, 100, true, true)]
+    [InlineData(102, 516, 100, true, true)]
+    public void RoadAttackerChecksDistanceAfterEachDeliveryUpdate(
+        int tick, int carrierX, int carrierY, bool retire, bool removed)
+    {
+        Prepare(typeof(RoadAttacker));
+        Floor();
+        Target().Origin = (100.75, 100);
+        var anchor = (Entity)engine.Camera;
+        anchor.Alive = true;
+        anchor.Origin = (150, 100);
+        var car = engine.Entities.Create<RoadAttacker>(new
+        {
+            Origin = new Vector(150.25, 80.5),
+            Carrier = engine.Entities.GetReferenceTo(anchor)
+        }).Target;
+        car.Spawn();
+        car.CreateResources();
+        car.NotifySpawn();
+        car.PostSpawn();
+        car.KillOnOffscreen = retire;
+        var body = Assert.Single(engine.Entities.OfType<RoadAttackerBody>());
+        var clamp = Assert.Single(engine.Entities.OfType<RoadAttackerClamp>());
+        for (int i = 1; i <= tick; i++)
+        {
+            Assert.False(car.MarkedToRemove);
+            if (i == tick)
+                anchor.Origin = (carrierX, carrierY);
+            car.PreThink();
+            car.DoFrame();
+            car.PostThink();
+        }
+        Assert.Equal(removed, car.MarkedToRemove);
+        Assert.Equal(removed, body.MarkedToRemove);
+        Assert.False(clamp.MarkedToRemove);
+        Assert.Empty(engine.Entities.OfType<RoadAttackerDebris>());
     }
 
     [Fact]

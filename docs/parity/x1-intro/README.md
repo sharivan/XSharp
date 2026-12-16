@@ -220,6 +220,16 @@ IntroRoadAttackerTests checks 208 samples from delivery.csv, including the
 first free update after each launch. RoadAttackerSpawnTests exercises the
 entity with a moving Carrier reference.
 
+$81:D541 dispatches the chassis update before the common retirement
+check at $81:D595. This includes both delivery phases. The car can leave
+the active area while being lowered or launched. Its shell disappears
+with it, while the clamp remains attached to the ship. This path calls
+$82:8398 directly and bypasses the destruction credit at $81:DA78.
+$88:9511 skips allocation when two cars are present and still reloads
+the drop timer with 240. The next request can refill a vacated slot.
+RoadAttackerSpawnTests covers these code-derived edge cases separately
+from the two successful launches in the recording.
+
 ### Intro encounter controller
 
 The exporter maps X1 Intro event type 2, ID $0E at (6848,384) to

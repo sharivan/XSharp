@@ -98,6 +98,7 @@ public sealed class RoadAttacker : OriginalAnimatedEnemy
             motion.AdvanceDelivery(carrier.Origin);
             Origin = motion.Origin;
             Velocity = (FixedSingle.FromSubpixels(motion.Horizontal), 0);
+            CheckRetirement(player);
             return;
         }
         var support = Hitbox.RoundOriginToFloor();
@@ -145,7 +146,12 @@ public sealed class RoadAttacker : OriginalAnimatedEnemy
         if (Health != motion.HP)
             Health = motion.HP;
 
-        // $81:D595 compares integer X distance, then the unsigned world Y.
+        CheckRetirement(player);
+    }
+
+    private void CheckRetirement(Player player)
+    {
+        // $81:D595 follows the common dispatcher, including lowering and launch.
         if (KillOnOffscreen && (System.Math.Abs(Origin.X.Floor() - player.Origin.X.Floor()) >= 384 ||
             unchecked((ushort)Origin.Y.Floor()) >= 768))
             RetireForProximity();
