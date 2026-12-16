@@ -1,5 +1,6 @@
 using System.Text.Json;
 using XSharp.Engine.Entities;
+using XSharp.Engine.Entities.Logical;
 using XSharp.Engine.Entities.Triggers;
 using XSharp.Engine.Graphics;
 using XSharp.Engine.IO;
@@ -9,6 +10,58 @@ namespace XSharp.Tests;
 
 public partial class CommonEnemyIntegrationTests
 {
+    [Theory]
+    [InlineData("Vertical")]
+    [InlineData("Horizontal")]
+    public void PlayerCrossingRoutesOutputsOnceIncludingLastFrame(string orientation)
+    {
+        PrepareEventSpawning();
+        var player = Target();
+        foreach (var type in new[] { typeof(PlayerCrossingTrigger), typeof(LogicalTimer) })
+            Get<Dictionary<string, PrecacheAction>>("precacheActions")[type.AssemblyQualifiedName!] = new(type) { Called = true };
+        var fixture = LevelPackageTests.Fixture();
+        fixture["entities/entities.json"].AsArray().Add(JsonSerializer.SerializeToNode(new
+        {
+            ClassName = "trigger_player_crossing",
+            Properties = new { origin = new { x = 100, y = 100 }, orientation, targetname = "boundary" },
+            Outputs = new[] {
+                new { id = Guid.NewGuid(), output = "OnForward", target = "sink", input = "Increment", parameter = "1" },
+                new { id = Guid.NewGuid(), output = "OnBackward", target = "sink", input = "Increment", parameter = "10" }
+            }
+        }));
+        fixture["entities/entities.json"].AsArray().Add(JsonSerializer.SerializeToNode(new
+        {
+            ClassName = "logic_timer",
+            Properties = new { targetname = "sink", StartDisabled = true }
+        }));
+        using var archive = LevelPackageTests.Archive(fixture);
+        foreach (var action in LevelEntityLoader.Prepare(LevelPackage.Read(archive))) action(engine);
+        var trigger = Assert.Single(engine.Entities.OfType<PlayerCrossingTrigger>());
+        Assert.Single(engine.Entities.OfType<CameraEventSpawner>()).OnCameraUpdated();
+        FinishSpawn(trigger);
+        var sink = Assert.Single(engine.Entities.OfType<LogicalTimer>());
+        FinishSpawn(sink);
+        trigger.OnForward += (source, activator) =>
+        {
+            Assert.Same(trigger, source);
+            Assert.Same(player, activator);
+        };
+        void Step(int position, int count)
+        {
+            player.Origin = orientation == "Vertical" ? (position, 220) : (220, position);
+            trigger.PreThink();
+            trigger.DoFrame();
+            engine.EntityOutputs.Drain();
+            Assert.Equal(count, sink.TickCounter);
+        }
+        Step(99, 0);
+        Step(100, 1);
+        Step(110, 1);
+        engine.Camera.SetOrigin(293, 128, false);
+        Step(99, 11);
+        Assert.True(trigger.KilledOnOffscreen);
+    }
+
     [Theory]
     [InlineData(true)]
     [InlineData(false)]

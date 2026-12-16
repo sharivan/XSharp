@@ -1,0 +1,30 @@
+namespace XSharp.Engine.Entities.Triggers;
+
+/// <summary>Observe the player across an axis while the camera keeps this event active.</summary>
+[Entity("trigger_player_crossing")]
+public class PlayerCrossingTrigger : SplitterTrigger
+{
+    public PlayerCrossingTrigger()
+    {
+        SpawnOnNear = KillOnOffscreen = Enabled = true;
+        Respawnable = false;
+    }
+
+    protected override bool AutomaticallyRetireOffscreen => false;
+    protected override bool ObserveOutsideTouch(Entity entity) => entity is Player;
+
+    protected override void OnThink()
+    {
+        base.OnThink();
+        if (Enabled && Engine.Player is { Alive: true } player)
+            ObserveSide(player);
+        if (KillOnOffscreen && !IsInLiveArea(VectorKind.ORIGIN))
+            RetireForProximity();
+    }
+
+    protected override void OnSplitterTriggerEvent(Entity target, SplitterTriggerDirection side)
+    {
+        if (target is Player)
+            base.OnSplitterTriggerEvent(target, side);
+    }
+}

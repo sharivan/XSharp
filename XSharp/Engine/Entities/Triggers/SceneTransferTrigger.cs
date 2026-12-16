@@ -6,33 +6,20 @@ namespace XSharp.Engine.Entities.Triggers;
 
 /// <summary>Continue movement in a different camera column without changing the checkpoint.</summary>
 [Entity("trigger_scene_transfer")]
-public sealed class SceneTransferTrigger : SplitterTrigger
+public sealed class SceneTransferTrigger : PlayerCrossingTrigger
 {
     [Property] public Vector Destination { get; set; }
     [Property] public SplitterTriggerDirection Crossing { get; set; } = SplitterTriggerDirection.FORWARD;
     [Property] public bool LockColumn { get; set; } = true;
 
-    public SceneTransferTrigger()
-    {
-        SpawnOnNear = KillOnOffscreen = Enabled = true;
-        Respawnable = false;
-    }
-
-    protected override bool AutomaticallyRetireOffscreen => false;
-    protected override bool ObserveOutsideTouch(Entity entity) => entity is Player;
-
-    protected override void OnThink()
-    {
-        base.OnThink();
-        if (Enabled && Engine.Player is { Alive: true } player)
-            ObserveSide(player);
-        if (KillOnOffscreen && !IsInLiveArea(VectorKind.ORIGIN))
-            RetireForProximity();
-    }
-
     protected override void OnSplitterTriggerEvent(Entity target, SplitterTriggerDirection side)
     {
-        if (target is not Player player || side != Crossing) return;
+        if (target is not Player player) return;
+        if (side != Crossing)
+        {
+            base.OnSplitterTriggerEvent(target, side);
+            return;
+        }
         var camera = Engine.Camera;
         Vector delta = Destination - camera.LeftTop;
         var bounds = Engine.CameraConstraintsBox;

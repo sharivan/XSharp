@@ -23,6 +23,12 @@ public class SplitterTrigger : BaseTrigger
     [Output]
     public event SplitterTriggerEvent SplitterTriggerEvent;
 
+    [Output, XSharp.Serialization.NotSerializable]
+    public event TriggerEvent OnForward;
+
+    [Output, XSharp.Serialization.NotSerializable]
+    public event TriggerEvent OnBackward;
+
     [Property]
     public SplitterTriggerOrientation Orientation
     {
@@ -37,6 +43,10 @@ public class SplitterTrigger : BaseTrigger
     protected virtual void OnSplitterTriggerEvent(Entity target, SplitterTriggerDirection side)
     {
         SplitterTriggerEvent?.Invoke(this, target, side);
+        if (side == SplitterTriggerDirection.FORWARD)
+            OnForward?.Invoke(this, target);
+        else
+            OnBackward?.Invoke(this, target);
     }
 
     // LastOrigin may be overwritten by collision corrections between observations.
