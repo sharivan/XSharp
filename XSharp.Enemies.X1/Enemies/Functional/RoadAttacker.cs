@@ -101,7 +101,7 @@ public sealed class RoadAttacker : OriginalAnimatedEnemy
         }
         var support = Hitbox.RoundOriginToFloor();
         var feet = player.Hitbox.RoundOriginToFloor();
-        bool riding = coasting && !player.NoClip && player.Velocity.Y >= 0 &&
+        bool riding = coasting && motion.Phase is 4 or 6 && !player.NoClip && player.Velocity.Y >= 0 &&
             RoadAttackerMotion.OnDeck(feet, support);
         // $81:DE0C transfers the integer displacement of the shell, including
         // suspension travel. The chassis keeps its own fractional position.
@@ -110,14 +110,17 @@ public sealed class RoadAttacker : OriginalAnimatedEnemy
         Direction = motion.Right ? Direction.RIGHT : Direction.LEFT;
         Origin = motion.Origin;
         Velocity = (FixedSingle.FromSubpixels(motion.Horizontal), FixedSingle.FromSubpixels(-motion.Upward));
-        if (riding)
+        // $81:DCFC skips $81:DE0C during hit stun. Resume contact on
+        // the update that restores the rolling or stationary chassis.
+        bool supportsPlayer = motion.Phase is 4 or 6;
+        if (riding && supportsPlayer)
             CarryRider(player, support, motion.ShellOrigin - before);
         if (motion.Phase == 4)
             coasting = true;
         if (coasting)
         {
             ContactDamage = 0;
-            CollisionData = motion.Phase == 8 ? CollisionData.NONE : CollisionData.SOLID;
+            CollisionData = supportsPlayer ? CollisionData.SOLID : CollisionData.NONE;
         }
         if (motion.Destruction == 15)
         {

@@ -1,5 +1,6 @@
 using XSharp.Enemies.X1;
 using XSharp.Tools.Enemies;
+using XSharp.Engine.Collision;
 using XSharp.Engine.Entities;
 using XSharp.Engine.Graphics;
 using XSharp.Math.Fixed.Geometry;
@@ -88,6 +89,42 @@ public partial class CommonEnemyIntegrationTests
             samples++;
         }
         Assert.Equal(340, samples);
+    }
+
+    [Theory]
+    [InlineData(1)]
+    [InlineData(2)]
+    public void RoadAttackerShellSkipsContactDuringHitStun(int stages)
+    {
+        Prepare(typeof(RoadAttacker));
+        Floor();
+        var player = Target();
+        var car = (RoadAttacker)Spawn(typeof(RoadAttacker));
+        void Tick()
+        {
+            car.PreThink();
+            car.DoFrame();
+            car.PostThink();
+        }
+        for (int i = 0; i < stages; i++)
+        {
+            player.Hurt(car, car.Health);
+            Tick();
+            Tick();
+        }
+        Assert.Equal(CollisionData.SOLID, car.CollisionData);
+        var start = car.Origin;
+        player.Hurt(car, 1);
+        // $81:DCFC checks the phase after the chassis updates.
+        foreach (int offset in new[] { -2, 0, -2 })
+        {
+            Tick();
+            Assert.Equal(start + (offset, 0), car.Origin);
+            Assert.Equal(CollisionData.NONE, car.CollisionData);
+        }
+        Tick();
+        Assert.Equal(start + (-1, 0), car.Origin);
+        Assert.Equal(CollisionData.SOLID, car.CollisionData);
     }
 
     [Fact]

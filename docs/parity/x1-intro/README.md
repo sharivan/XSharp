@@ -151,6 +151,17 @@ weapon damage, global random ordering and level spawn timing.
   revision, --animation-assembly 1F --animation-count 18 and --output pointing
   at RoadAttacker.animations.json. The movie capture uses USA Rev 1.
 
+### Shell contact during hit stun
+
+At $81:DCF0 the shell copies the chassis state. The branch at $81:DCFC
+skips $81:DE0C when the copied phase is 10, leaving the previous passenger
+flag ($2C) available to the suspension. The shell cannot acquire a new rider
+or transfer its shake on these updates. Contact resumes when the chassis
+restores phase 4 or 6. RoadAttackerShellSkipsContactDuringHitStun checks
+the three suppressed updates and the fourth update with restored solidity
+for both chassis states. This is a code-derived test. The TAScar fixture
+contains driver hit stun but no nonlethal hit on a chassis with a rider.
+
 ### Road Attacker destruction (partial)
 
 The X1 routine at $81:DA17 emits a centered explosion on tick 1 and

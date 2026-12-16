@@ -164,6 +164,9 @@ internal sealed class RoadAttackerMotion
 
     internal void Advance(int playerX, bool riding, Func<Vector, byte> tile, Func<int> fire)
     {
+        // Without a shell contact pass, $2C keeps its previous value.
+        if (Phase == 10)
+            riding = passenger;
         if (riding && !passenger)
             impulse = 2;
         passenger = riding;
