@@ -387,3 +387,43 @@ LevelSmoke --x1-checkpoint-background with the X1 asset package exercises
 the active driver during camera movement. This tests initialization from
 selected checkpoints. Subsequent boss or scripted writes to the state
 register require independent review.
+
+### Directional outputs and scripted X1 boundaries
+
+A splitter emits OnForward when crossing to X or Y greater than or equal
+to its coordinate and OnBackward when returning to the smaller side.
+The first observation seeds the side without emitting a crossing. The
+activator is the crossing entity. trigger_player_crossing observes the
+player while the camera event is resident, including the retirement frame.
+TriggerEvent still reports ordinary touch and SplitterTriggerEvent still
+supplies the direction to existing listeners.
+
+The x1_crossings.py regeneration hook converts the remaining X1 type 2
+ID 04 lines to paired CallScriptFunction connections in the package.
+The axis byte is 05 for all these entries. The two pointer tables at
+81:F976 and 81:F98E give the following backward and forward handlers.
+
+| Stage | X | Backward | Forward |
+| --- | --- | --- | --- |
+| 05 | 256 | FA8E remove | FAB5 create |
+| 05 | 944 | FAB5 create | FA8E remove |
+| 05 | 1600 | FB33 remove | FAF7 create |
+| 05 | 3424 | FAF7 create | FB33 remove |
+| 09 | 1024 | FB98 remove | FB5A create |
+| 09 | 1920 | FB5A create | FB98 remove |
+| 10 | 208 | FBFD remove | FBBF create |
+| 10 | 1024 | FBBF create | FBFD remove |
+| 11 | 2816 | FC24 enable blend | FC3B disable blend |
+
+All rows at different Y coordinates are preserved. Group handlers scan
+slots 1628 through 1927 in hex steps of 30. Creation returns early when
+the group already exists. The first stage 05 group uses item 0E and ten
+indices descending from 9, setting bit 7 for indices 6 through 9. The
+second uses 0F and twelve indices descending from 11. Stages 09 and 10
+use items 13 and 14 with seven and three entries read in reverse from
+86:E467 and 86:E46E respectively.
+
+The generated Lua functions are intentionally empty pending item behavior
+and layer mapping. To supply a stage implementation, add Crossings.lua in
+tools/levels/hooks/X1/NN with the same callback names and regenerate both
+products. The per-stage file replaces the generated functions as a unit.

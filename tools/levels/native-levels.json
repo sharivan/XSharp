@@ -7,7 +7,11 @@
   "hooks": {
     "X2/*": ["x2_breakables.py"],
     "X1/02": ["chameleon.py"],
-    "X1/08": ["penguin.py"]
+    "X1/08": ["penguin.py"],
+    "X1/05": ["x1_crossings.py"],
+    "X1/09": ["x1_crossings.py"],
+    "X1/10": ["x1_crossings.py"],
+    "X1/11": ["x1_crossings.py"]
   },
   "aliases": {
     "X1/08": ["XSharpDemo/Assets/Levels/Penguin.xlevel"]
