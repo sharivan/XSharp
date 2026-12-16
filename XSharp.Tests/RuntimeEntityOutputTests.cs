@@ -59,6 +59,53 @@ public partial class LadderGapPhysicsTests
     }
 
     [Fact]
+    public void OutputQueuePreservesDueTimeAndFifoAcrossRestoreAndNestedDispatch()
+    {
+        var io = engine.EntityOutputs;
+        var counter = OutputEntity<MathCounter>("counter");
+        var values = new List<int>();
+        void Send(int value, double delay) =>
+            io.EnqueueInput("counter", "SetValue", EntityIOValue.FromText(value.ToString()), delay);
+        counter.OutValue += (_, value) =>
+        {
+            values.Add((int)value);
+            if (values.Count == 1)
+                Send(4, 0);
+        };
+        Send(5, 1);
+        Send(1, 0.25);
+        Send(2, 0.5);
+        Send(3, 0.5);
+        io.Restore(io.Capture());
+        OutputFrame(30);
+        io.Drain();
+        Assert.Equal(new[] { 1, 2, 3, 4 }, values);
+        Assert.Equal(1, io.PendingCount);
+        OutputFrame(60);
+        io.Drain();
+        Assert.Equal(new[] { 1, 2, 3, 4, 5 }, values);
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void OutputQueueRejectsAmbiguousOrExhaustedSequenceBeforeReplacingLiveEvents(bool exhausted)
+    {
+        var io = engine.EntityOutputs;
+        var sink = OutputEntity<LogicalTimer>("sink");
+        io.EnqueueInput("sink", "Increment", EntityIOValue.FromText("1"), 0);
+        io.EnqueueInput("sink", "Increment", EntityIOValue.FromText("2"), 0);
+        var invalid = JsonNode.Parse(io.Capture())!;
+        if (exhausted)
+            invalid["Order"] = long.MaxValue;
+        else
+            invalid["Pending"]![1]!["Order"] = invalid["Pending"]![0]!["Order"]!.GetValue<long>();
+        Assert.Throws<InvalidDataException>(() => io.Restore(invalid.ToJsonString()));
+        io.Drain();
+        Assert.Equal(3, sink.TickCounter);
+    }
+
+    [Fact]
     public void RuntimeActionPrependsAndDoesNotRewriteAlreadyQueuedActions()
     {
         var source = OutputEntity<LogicalTimer>("source"); var sink = OutputEntity<EntityValueProbe>("sink");

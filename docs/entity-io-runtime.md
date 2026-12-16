@@ -30,6 +30,14 @@ connection API's explicit override flag when an intentional empty string is
 needed. New actions run before older ones, matching the SDK action-list prepend.
 Already queued actions keep their original data and order.
 
+Dispatch selects the earliest due frame, then the lowest sequence number.
+A handler that posts another zero-delay action joins the end of that frame's
+queue. The ordered set avoids scanning all future actions on every delivery.
+Snapshots still write pending actions in insertion order. Duplicate sequence
+numbers and an exhausted next sequence counter invalidate the snapshot before
+the live queue is replaced. RuntimeEntityOutputTests covers both invalid states
+and nested dispatch after restoring mixed deadlines.
+
 The added action belongs to the exact entity identity, independently of its
 current targetname. It does not attach to another entity sharing that name or
 reusing its factory slot. Runtime action ownership and finite fire counts are

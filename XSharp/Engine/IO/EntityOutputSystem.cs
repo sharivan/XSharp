@@ -49,7 +49,13 @@ public sealed partial class EntityOutputSystem
     private readonly Func<long> frameClock;
     private long CurrentFrame => frameClock?.Invoke() ?? engine.FrameCounter;
     private readonly List<LevelOutputConnection> connections = [];
-    private readonly List<Pending> pending = [];
+    // A zero-delay input can enqueue more work while Drain is running.
+    // Keep the earliest frame first, with FIFO order for tied deadlines.
+    private readonly SortedSet<Pending> pending = new(Comparer<Pending>.Create(static (a, b) =>
+    {
+        int frame = a.Frame.CompareTo(b.Frame);
+        return frame != 0 ? frame : a.Order.CompareTo(b.Order);
+    }));
     private readonly HashSet<Guid> legacyConsumed = [];
     private readonly Dictionary<(Guid Connection, string Source), int> fireCounts = [];
     private readonly Dictionary<(Guid, Entity), Subscription> subscriptions = new(new SubscriptionComparer());
@@ -131,7 +137,7 @@ public sealed partial class EntityOutputSystem
     {
         if (!isolated.Add(id))
             return;
-        pending.RemoveAll(p => p.Connection == id);
+        pending.RemoveWhere(p => p.Connection == id);
         foreach (var key in subscriptions.Keys.Where(k => k.Item1 == id).ToArray())
         {
             var item = subscriptions[key];
@@ -320,7 +326,7 @@ public sealed partial class EntityOutputSystem
     {
         if (!Exists(caller) || !identities.TryGetValue(caller, out string token))
             return 0;
-        return pending.RemoveAll(call => call.Caller == token);
+        return pending.RemoveWhere(call => call.Caller == token);
     }
 
     private bool CanEmit(Entity source, string output)
@@ -385,7 +391,7 @@ public sealed partial class EntityOutputSystem
             var payload = connection.HasParameterOverride ? EntityIOValue.FromText(connection.Parameter) :
                 hasValue ? EntityIOValue.FromObject(value, Token) : EntityIOValue.Void;
             payload.Validate();
-            Schedule(new(DueFrame(connection.Delay), order++, id, sourceToken, Token(activator), null, payload));
+            Schedule(new(DueFrame(connection.Delay), checked(order++), id, sourceToken, Token(activator), null, payload));
             if (connection.FireLimit >= 0)
                 fireCounts[key] = count + 1;
         }
@@ -411,7 +417,7 @@ public sealed partial class EntityOutputSystem
             throw new InvalidDataException("The entity output queue is full.");
         value ??= EntityIOValue.Void;
         value.Validate();
-        Schedule(new(DueFrame(delay), order++, Guid.Empty, Token(context.Caller), Token(context.Activator), null,
+        Schedule(new(DueFrame(delay), checked(order++), Guid.Empty, Token(context.Caller), Token(context.Activator), null,
             value, Token(context.Self), target, input));
     }
 
@@ -450,8 +456,8 @@ public sealed partial class EntityOutputSystem
         }
         while (budget > 0)
         {
-            var call = pending.Where(p => p.Frame <= CurrentFrame).OrderBy(p => p.Frame).ThenBy(p => p.Order).FirstOrDefault();
-            if (call == null)
+            var call = pending.Min;
+            if (call == null || call.Frame > CurrentFrame)
                 return;
             pending.Remove(call);
             budget--;
@@ -522,7 +528,7 @@ public sealed partial class EntityOutputSystem
 
         // A full frame is not proof of a loop. Preserve unrelated work, including
         // once-only actions whose fire count was already consumed when enqueued.
-        foreach (var call in pending.Where(p => p.Frame <= CurrentFrame && RepeatsAncestor(p)).ToArray())
+        foreach (var call in pending.TakeWhile(p => p.Frame <= CurrentFrame).Where(RepeatsAncestor).ToArray())
         {
             if (call.Connection == Guid.Empty)
             {
@@ -723,7 +729,7 @@ public sealed partial class EntityOutputSystem
 
     public string Capture()
     {
-        return JsonSerializer.Serialize(new Snapshot(connections.ToArray(), pending.ToArray(), legacyConsumed.ToArray(),
+        return JsonSerializer.Serialize(new Snapshot(connections.ToArray(), pending.OrderBy(p => p.Order).ToArray(), legacyConsumed.ToArray(),
         identities.Where(p => Exists(p.Key)).Select(p => new Identity(p.Key.Index, p.Value)).ToArray(), order,
         authored.Where(p => Exists(p.Value)).Select(p => new AuthoredIdentity(p.Key, p.Value.Index)).ToArray(), propertyLinks.ToArray(), isolated.ToArray(), manualFaults.ToArray(),
         fireCounts.Where(p => identities.Any(i => i.Value == p.Key.Source && Exists(i.Key)))
@@ -741,10 +747,11 @@ public sealed partial class EntityOutputSystem
             (snapshot.Isolated?.Length ?? 0) > 4096 || (snapshot.ManualFaults?.Length ?? 0) > 4096 || (snapshot.Warnings?.Length ?? 0) > 4096 ||
             (snapshot.FireCounts?.Length ?? 0) > 4096 * 1788 ||
             (snapshot.ManualFaults ?? []).Any(string.IsNullOrWhiteSpace) || (snapshot.Warnings ?? []).Any(string.IsNullOrWhiteSpace) ||
-            (snapshot.Isolated ?? []).Any(id => !HasConnection(id)) || snapshot.Order < 0 ||
+            (snapshot.Isolated ?? []).Any(id => !HasConnection(id)) || snapshot.Order is < 0 or long.MaxValue ||
             snapshot.Pending.Any(p => p == null || p.Frame < 0 || p.Order < 0 || p.Order >= snapshot.Order || (p.Value?.Length ?? 0) > 16384 ||
                 !ValidToken(p.Caller) || !ValidToken(p.Activator) || !ValidToken(p.Searching) ||
                 (p.Connection == Guid.Empty ? string.IsNullOrWhiteSpace(p.DirectTarget) || string.IsNullOrWhiteSpace(p.DirectInput) || p.Payload == null : !HasConnection(p.Connection))) ||
+            snapshot.Pending.Select(p => p.Order).Distinct().Count() != snapshot.Pending.Length ||
             snapshot.Consumed.Any(id => !snapshot.Connections.Any(c => c != null && c.Id == id && c.FireLimit == 1)) ||
             snapshot.Identities.Any(i => i == null || !Guid.TryParseExact(i.Token, "N", out _)) ||
             snapshot.Identities.Select(i => i.Token).Distinct().Count() != snapshot.Identities.Length ||
@@ -766,7 +773,7 @@ public sealed partial class EntityOutputSystem
                 ValidateSelector(call.DirectTarget, call.DirectInput);
         }
         Configure(snapshot.Connections);
-        pending.AddRange(snapshot.Pending);
+        pending.UnionWith(snapshot.Pending);
         legacyConsumed.UnionWith(snapshot.Consumed);
         order = snapshot.Order;
         foreach (var owner in snapshot.RuntimeOwners ?? []) runtimeOwners.Add(owner.Connection, owner.Owner);
@@ -782,7 +789,7 @@ public sealed partial class EntityOutputSystem
         isolated.UnionWith(snapshot.Isolated ?? []);
         manualFaults.UnionWith(snapshot.ManualFaults ?? []);
         warnings.UnionWith(snapshot.Warnings ?? []);
-        pending.RemoveAll(p => isolated.Contains(p.Connection));
+        pending.RemoveWhere(p => isolated.Contains(p.Connection));
         Bind();
     }
 
