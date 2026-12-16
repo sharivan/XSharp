@@ -90,7 +90,7 @@ public partial class LevelWriter
             AddEntity("env_parallax_plane", new {
                 Image = "animations/scenery.json", ActivationX = 0x1A10,
                 BackgroundSwitchFrame = 124 + 8, BackgroundOffset = new Vector(0x100, 0x3F0),
-                BackgroundTileBank = 2,
+                BackgroundTileBank = 2, BackdropRgb = loader.BackdropRgb,
                 // $39:BDB5 enables the entrance at $02:E923. $02:E94B increments
                 // BG2 Y once per update down to and including boss Y = $013C.
                 BackgroundRiseDelay = 30, BackgroundRiseX = 0x1AFE,

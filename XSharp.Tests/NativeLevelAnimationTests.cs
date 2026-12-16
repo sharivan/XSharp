@@ -256,6 +256,9 @@ public sealed class NativeLevelAnimationTests
                 .Count(e => e.GetProperty("ClassName").GetString() == "env_parallax_plane"));
             if (stage == 0)
             {
+                var actor = entities.RootElement.EnumerateArray().Single(e =>
+                    e.GetProperty("ClassName").GetString() == "env_parallax_plane");
+                Assert.Equal(0x301040, actor.GetProperty("Properties").GetProperty("BackdropRgb").GetInt32());
                 Assert.Contains((5, 2, 6), writer.RequiredResourceStates);
                 Assert.Contains((0, 2, 0), writer.RequiredResourceStates);
             }
@@ -285,7 +288,11 @@ public sealed class NativeLevelAnimationTests
         Assert.Equal("A9138D181FA9018D191F22DCB100", Convert.ToHexString(rom.AsSpan(header + 0x1C530, 14)));
         void CheckCode(int address, string code) =>
             Assert.Equal(code, Convert.ToHexString(rom.AsSpan(
-                header + (address >> 16) * 0x8000 + (address & 0x7FFF), code.Length / 2)));
+                header + ((address >> 16) & 0x7F) * 0x8000 + (address & 0x7FFF), code.Length / 2)));
+        // Intro base CGRAM upload and selector 7 both load $2046 into color zero.
+        CheckCode(0x86846D, "8000BB00");
+        CheckCode(0x8CBB00, "4620");
+        CheckCode(0x8CBD40, "4620");
         CheckCode(0x00FACF, "97FC");
         CheckCode(0x00FC97, "22DEE70260");
         CheckCode(0x02E846, "A9D8018508");

@@ -8,6 +8,7 @@ namespace XSharp.Engine.Entities.Logical;
 public sealed class ParallaxPlane : LogicalEntity, IBackgroundScrollSource
 {
     [Property] public string Image { get; set; }
+    [Property] public int BackdropRgb { get; set; } = -1;
     [Property] public int ActivationX { get; set; }
     [Property] public int StartDelay { get; set; }
     [Property] public int BackgroundFadeOutFrames { get; set; }

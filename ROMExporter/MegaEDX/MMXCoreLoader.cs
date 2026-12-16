@@ -246,6 +246,9 @@ public class MMXCoreLoader(LevelWriter writer) : MMXCore
         }
     }
 
+    // CGRAM zero is the backdrop, even though each tile's index zero is transparent.
+    internal int BackdropRgb => Transform(palCache[0], true) & 0xFFFFFF;
+
     private void ExportPalette(string name)
     {
         Color[] colors = new Color[256];

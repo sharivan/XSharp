@@ -770,17 +770,10 @@ public partial class DX9Engine : BaseEngine
         Device.SetSamplerState(0, SamplerState.AddressU, TextureAddress.Clamp);
         Device.SetSamplerState(0, SamplerState.AddressV, TextureAddress.Clamp);
 
-        if (fadingControl != null)
-        {
-            Device.PixelShader = PixelShader;
-            PixelShader.Function.ConstantTable.SetValue(Device, psFadingLevelHandle, fadingControl.FadingLevel);
-            PixelShader.Function.ConstantTable.SetValue(Device, psFadingColorHandle, fadingControl.FadingColor.ToVector4());
-        }
-        else
-        {
-            Device.PixelShader = null;
-        }
-
+        // The texture shader discards the sprite tint on the white pixel.
+        // Apply the fade to the solid color and keep fixed-function modulation.
+        color = FadingControl.Apply(color, fadingControl);
+        Device.PixelShader = null;
         Device.VertexShader = null;
 
         sprite.Transform = matTransform;

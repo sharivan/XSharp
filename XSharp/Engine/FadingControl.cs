@@ -20,6 +20,22 @@ public enum FadingFlags
 
 public class FadingControl : ISerializable
 {
+    public static Color Apply(Color color, FadingControl fading)
+    {
+        if (fading == null || fading.FadingLevel == Vector4.Zero)
+            return color;
+        var levels = fading.FadingLevel;
+        var target = fading.FadingColor;
+        return new Color(Blend(color.R, target.R, levels.X), Blend(color.G, target.G, levels.Y),
+            Blend(color.B, target.B, levels.Z), Blend(color.A, target.A, levels.W));
+    }
+
+    private static byte Blend(byte source, byte target, float level)
+    {
+        return (byte) System.Math.Clamp(
+            (int) System.Math.Round(source + (target - source) * System.Math.Clamp(level, 0, 1)), 0, 255);
+    }
+
     public bool Fading
     {
         get;

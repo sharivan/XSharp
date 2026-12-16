@@ -59,13 +59,22 @@ public abstract partial class BaseEngine
                 continue;
             if (plane.BackgroundDarkness > 0 && sceneryPlanes.TryGetValue((plane.Image, true), out var data))
                 RenderBackgroundPalette = SubtractSceneryColors(data.Colors, plane.BackgroundDarkness);
-            if (plane.Active) DrawParallaxPlane(plane);
+            DrawParallaxPlane(plane);
         }
     }
 
     internal void DrawParallaxPlane(ParallaxPlane plane)
     {
         if (!sceneryPlanes.TryGetValue((plane.Image, true), out var data)) return;
+        if (plane.BackdropRgb is >= 0 and <= 0xFFFFFF)
+        {
+            int amount = plane.BackgroundDarkness;
+            uint rgb = (uint)plane.BackdropRgb;
+            if (amount > 0)
+                rgb = XSharp.Graphics.Snes.SnesTileRenderer.SubtractFixedColor(rgb, amount, amount, amount);
+            FillRectangle(RenderRectangle, Color.FromBgra(rgb | 0xFF000000u), FadingControl);
+        }
+        if (!plane.Active) return;
         var palette = SubtractSceneryColors(data.Colors, plane.Darkness);
         DrawRepeatedScenery(data.Image, palette, FadingControl, plane.Scroll.X.Floor(), plane.Scroll.Y.Floor());
     }

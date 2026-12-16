@@ -102,6 +102,32 @@ public sealed class Dx9SceneryTests
                         for (int i = 1; i < colors.Length; i++)
                             colors[i] = new XSharp.Graphics.Color(i * 8, i * 4, i * 2, 255);
                         BackgroundPalette = PrecachePalette("intro-test", colors);
+                        var backdrop = new XSharp.Engine.Entities.Logical.ParallaxPlane
+                        {
+                            Image = "intro", BackdropRgb = 0x301040, StartDelay = 140,
+                            BackgroundFadeOutFrames = 124, FadeFrames = 127
+                        };
+                        for (int tick = 0; tick <= 140; tick++)
+                        {
+                            backdrop.Advance(0, default);
+                            if (tick == 1)
+                            {
+                                FadingControl.FadingColor = XSharp.Graphics.Color.Black;
+                                FadingControl.FadingLevel = new(0.5f, 0.5f, 0.5f, 0);
+                                DrawParallaxPlane(backdrop);
+                                ReadSnesColorPixels(target, pixels);
+                                Assert.Equal(0x180820, pixels[0] & 0xFFFFFF);
+                                FadingControl.FadingLevel = default;
+                            }
+                            if (tick is not (0 or 16 or 124 or 140)) continue;
+                            Device.Clear(ClearFlags.Target, new SharpDX.ColorBGRA(unchecked((int)0xFF123456)), 1, 0);
+                            DrawParallaxPlane(backdrop);
+                            ReadSnesColorPixels(target, pixels);
+                            int expectedBackdrop = tick switch { 0 => 0x301040, 16 => 0x100021, _ => 0 };
+                            for (int row = 0; row < 224; row++)
+                            for (int col = 0; col < 256; col++)
+                                Assert.Equal(expectedBackdrop, pixels[row * target.Width + col] & 0xFFFFFF);
+                        }
                         Device.Clear(ClearFlags.Target, new SharpDX.ColorBGRA(unchecked((int)0xFF102034)), 1, 0);
                         DrawParallaxPlane(plane);
                         ReadSnesColorPixels(target, pixels);

@@ -181,7 +181,14 @@ holds at 31 during the transfer sequence and then follows the BG3 ramp.
 The engine subtracts in five-bit channel space on a separate palette,
 preserving alpha and the original map colors. It reuses that palette until
 the intensity, source palette or its contents change. The level fade still
-applies after subtraction. The backdrop clear color is not adjusted.
+applies after subtraction. For the Intro, BackdropRgb preserves the first
+CGRAM color separately from transparent tile indices. The base palette
+record at $86:846D points to $8C:BB00 and selector 7 writes $8C:BD40 to
+slot zero via $00:B6F6. Both contain $2046, exported as RGB $301040
+using the same channel expansion as the map. The plane paints this color
+behind both layers even before BG3 appears. Fixed-color subtraction uses
+the BG2 ramp. Unconfigured planes leave the previous clear color intact.
+This models the palette uploads, not later arbitrary writes to CGRAM.
 
 The DX9 test also draws the packaged Intro plane with a controlled palette
 and compares a 256x224 region across both negative scroll boundaries
