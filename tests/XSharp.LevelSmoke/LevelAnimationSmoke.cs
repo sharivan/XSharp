@@ -8,15 +8,32 @@ using XSharp.Math.Fixed.Geometry;
 
 internal static class LevelAnimationSmoke
 {
-    internal static int RunBackgroundCrossing(BaseEngine engine)
+    internal static int RunBackgroundCrossing(BaseEngine engine, bool skip, Action<XSharp.Engine.Keys> input)
     {
         Require(engine.CurrentStage == 0 && engine.CurrentGame == XSharp.Engine.Content.OriginalGame.X3,
             "Expected X3 intro from checkpoint 0.");
-        int startup = 0;
-        while (!engine.Player.Alive && startup++ < 600)
+        var intro = engine.Entities.OfType<CameraIntro>().Single();
+        int startup = 0, steps = 0;
+        while (!intro.Playing && startup++ < 300)
             BaseEngine.RunSingleFrame();
-        Require(engine.Player.Alive, "No player after the ready sequence.");
-        for (int i = 0; i < 20; i++) BaseEngine.RunSingleFrame();
+        Require(intro.Playing && engine.Camera.LeftTop == new Vector(258, 256), "Missing first pre-READY camera step.");
+        steps = 1;
+        while (intro.Playing && steps < 1153)
+        {
+            Require(!engine.Player.Alive && engine.CurrentCheckpoint.Point == 0, "Premature player spawn or checkpoint change.");
+            if (skip && steps == 10) input(XSharp.Engine.Keys.START);
+            BaseEngine.RunSingleFrame();
+            input(XSharp.Engine.Keys.NONE);
+            steps++;
+            if (intro.Playing)
+                Require(engine.Camera.LeftTop == new Vector(256 + 2 * steps, 256),
+                    $"Unexpected camera at step {steps}: {engine.Camera.LeftTop}.");
+        }
+        Require(steps == (skip ? 11 : 1152) && engine.CurrentCheckpoint.Point == 1 &&
+            engine.Camera.LeftTop == new Vector(2560, 1024), $"Intro handoff at {steps}, camera {engine.Camera.LeftTop}.");
+        for (int i = 0; i < 250; i++) BaseEngine.RunSingleFrame();
+        Require(engine.Player.Alive && engine.Player.Landed && engine.Player.CollisionBox.Bottom == 1215,
+            $"Landing failed at {engine.Player.Origin}, foot {engine.Player.CollisionBox.Bottom}, HP {engine.Player.Health}.");
         BackgroundFollow Driver() => engine.Entities.OfType<BackgroundFollow>().Single();
         var line = engine.Entities.OfType<XSharp.Engine.Entities.Triggers.BackgroundScrollTrigger>()
             .Single(t => t.Origin == new Vector(3392, 1376));
@@ -56,7 +73,7 @@ internal static class LevelAnimationSmoke
         snapshot.Position = 0;
         using (var reader = new BinaryReader(snapshot, Encoding.UTF8, true)) engine.Deserialize(reader);
         Require(expected.SequenceEqual(Return()), "Background diverged after restoring a crossing.");
-        Console.WriteLine(JsonSerializer.Serialize(new { backgroundCrossing = true, snapshotFrames = expected.Length, muted = true }));
+        Console.WriteLine(JsonSerializer.Serialize(new { backgroundCrossing = true, steps, skip, snapshotFrames = expected.Length, muted = true }));
         return 0;
     }
 

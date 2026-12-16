@@ -398,7 +398,22 @@ public class MMXCoreLoader(LevelWriter writer) : MMXCore
                     }
 
                     case 0x01:
-                        if (Type == 1 && info.eventId == 0x3B)
+                        if (Type == 2 && Level == 0 && info.eventId == 0x12)
+                        {
+                            // 02:F59A scrolls the camera limit, then switches to the gameplay row.
+                            int endX = ReadWord((int)Snes2pc(0x02F5AC));
+                            int endY = ReadWord((int)Snes2pc(0x02F5B2));
+                            int point = checkpointInfoTable.FindIndex(c =>
+                                ReadWord(c.camX) == endX && ReadWord(c.camY) == endY);
+                            if (point <= 0 || endX != ReadWord((int)Snes2pc(0x02F5A7)))
+                                throw new InvalidDataException("Missing X3 intro destination checkpoint.");
+                            props.origin = new Vector(info.xpos, info.ypos);
+                            props.StartPoint = 0;
+                            props.DestinationPoint = point;
+                            props.PixelsPerFrame = ReadWord((int)Snes2pc(0x02F5A1));
+                            writer.AddEntity("logic_camera_intro", props);
+                        }
+                        else if (Type == 1 && info.eventId == 0x3B)
                         {
                             props.origin = new Vector(info.xpos, info.ypos);
                             writer.AddEntity("info_item_tracer_target", props);

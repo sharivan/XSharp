@@ -110,16 +110,6 @@ Regression references include `test_native_event_handlers.py`,
 camera placement, not a movie comparison. Exact display timing and
 other stage-specific background overrides still need verification.
 
-Startup caveat for X3/00 checkpoint 0: the crossing smoke waits for the
-player to spawn, then uses NoClip to isolate the crossing. The unchanged
-420-frame idle startup check fails with both pre- and post-import data.
-The player appears on update 275 at (384,264) and reaches (384,512)
-with zero HP by update 310. The exported column at X=384 has no solid
-foreground in the starting camera row. The initial type 1 event 12 at
-(384,384) and its movement sequence require separate review before a
-natural traversal can be claimed. Use LevelSmoke `--trace-startup` with
-the map and checkpoint to reproduce without bypassing the survival check.
-
 X2 places no event 04. Its dispatcher at 01:F7B9 and X1 at 81:F91A
 have similar side tests but distinct actions. X1's 18 placements still
 need their own implementation. Row 00 relocates the camera, player and
@@ -127,6 +117,33 @@ two slot ranges on the forward crossing at (7936, 1712) in stage 03.
 Rows 01/02 and 0B change layer and color math state. Rows 03 through
 0A add or remove groups with IDs 0E, 0F, 13 and 14 in the 1628..1927
 slot range. Do not apply X3 background offsets to these records.
+
+## Opening camera and gameplay handoff (X3 stage 00)
+
+The old teleport path treated checkpoint 0 as playable. In the idle trace
+the player appeared on update 275 at (384,264), descended past the bottom
+of the camera and had zero HP by update 310. There is no supporting map
+in that column. The first native event at (384,384) is type 1, ID 12.
+Its 00:F609 veneer calls 02:F55C. The common tail at 02:F59A adds two
+to the horizontal camera limit 1E6E, clamps it at 0A00, sets 1E7E to
+0400, resets presentation registers and retires the event. Before that
+threshold the routine adds 12 to 00BD on each update.
+
+The importer matches (0A00,0400) to checkpoint 1's camera coordinates
+and exports a reusable `logic_camera_intro`. Only a start at StartPoint
+runs the pan. It defers READY until DestinationPoint, updates camera
+bounds, background following and event scanning, then uses the regular
+spawn and collision countdown. Selecting checkpoint 1 directly bypasses
+the pan. The checkpoint handoff is an engine translation inferred from
+the camera coordinates. This routine alone does not prove a checkpoint
+write. The extra plane at 00BD, dialogue, actor choreography, music
+transitions and exact native skip timing remain outside this controller.
+
+Run muted LevelSmoke on X3/00 at point 0 with `--background-crossing`
+for the full 1152 horizontal steps or `--intro-skip` for Start on step
+11. Both check grounded play with foot Y=1215 before using NoClip to
+test the subsequent crossing. `--trace-startup` logs the ordinary path.
+The smoke host budgets the pan separately from its 420 startup frames.
 
 ## Camera region
 

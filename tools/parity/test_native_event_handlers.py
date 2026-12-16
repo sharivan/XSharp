@@ -199,6 +199,25 @@ class NativeEventHandlersTests(unittest.TestCase):
                 count += 1
         self.assertEqual(39, count)
 
+    @unittest.skipUnless(ROMS["X3"].is_file(), "Provide the X3 ROM.")
+    def test_x3_intro_hands_camera_to_first_playable_checkpoint(self):
+        import zipfile
+        rom = ROMS["X3"].read_bytes()
+        rom = rom[len(rom) % 32768:]
+        self.assertEqual(bytes.fromhex("225CF50260"), rom[0x7609:0x760E])
+        self.assertEqual("ef4c1204f524d1a610160ebb3883262b049abbc254044a12d68195b6b18780b2",
+                         hashlib.sha256(rom[0x1755C:0x175E2]).hexdigest())
+        with zipfile.ZipFile(ROOT / "XSharp.LevelSandbox/Assets/Levels/X3/00.xlevel") as z:
+            checkpoints = json.loads(z.read("checkpoints/checkpoints.json"))
+            entities = json.loads(z.read("entities/entities.json"))
+            events = json.loads(z.read("events/native.json"))
+        marker, = [e for e in events if e["type"] == 1 and e["id"] == 0x12]
+        pan, = [e["Properties"] for e in entities if e["ClassName"] == "logic_camera_intro"]
+        self.assertEqual((marker["x"], marker["y"]), (int(pan["origin"]["x"]), int(pan["origin"]["y"])))
+        self.assertEqual((0, 1, 2), (pan["StartPoint"], pan["DestinationPoint"], pan["PixelsPerFrame"]))
+        target = checkpoints[pan["DestinationPoint"]]["camera"]
+        self.assertEqual((2560, 1024), (int(target["x"]), int(target["y"])))
+
     def test_unreviewed_rom_is_rejected(self):
         with self.assertRaisesRegex(ValueError, "Unsupported ROM"):
             source.extract(bytes(32768))

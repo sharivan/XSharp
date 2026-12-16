@@ -5773,7 +5773,17 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
             entity.ResetFromInitParams();
     }
 
+    internal bool IntroSkipRequested => (lastDemoInput & Keys.START) != 0;
+
     private void StartReadyHUD()
+    {
+        foreach (var entity in Entities)
+            if (entity is XSharp.Engine.Entities.Logical.CameraIntro intro && intro.TryBegin())
+                return;
+        ShowReadyHUD();
+    }
+
+    internal void ShowReadyHUD()
     {
         if (ReadyHUD != null)
             RemoveEntity(ReadyHUD, true);
