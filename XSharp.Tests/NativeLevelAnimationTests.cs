@@ -122,6 +122,49 @@ public sealed class NativeLevelAnimationTests
         Assert.False(overlay.Visible);
     }
 
+    [Theory]
+    [InlineData(15, 15)]
+    [InlineData(16, 16)]
+    [InlineData(17, 16)]
+    [InlineData(263, 16)]
+    [InlineData(264, 8)]
+    [InlineData(530, 274)]
+    public void ParallaxPlaneCorrectsBothAxesUsingNativeDistanceThresholds(int distance, int expected)
+    {
+        var actor = new XSharp.Engine.Entities.Logical.ParallaxPlane
+        {
+            InitialScroll = new(600, 600), MaxStep = 16, WrapCorrection = 256
+        };
+        actor.Advance(0, new(1201 + distance * 2, 1201 - distance * 2));
+        Assert.Equal(600 + expected, actor.Scroll.X.Floor());
+        Assert.Equal(600 - expected, actor.Scroll.Y.Floor());
+    }
+
+    [Fact]
+    public void ParallaxPlaneLatchesAndCompletesTheIntroRampEvenIfPlayerTurnsBack()
+    {
+        var actor = new XSharp.Engine.Entities.Logical.ParallaxPlane
+        {
+            ActivationX = 0x1A10, StartDelay = 140, FadeFrames = 127,
+            InitialScroll = new(192, 0), CameraOffset = new(-2560, -128), MaxStep = 16, WrapCorrection = 256
+        };
+        var camera = new XSharp.Math.Fixed.Geometry.Vector(0x1990, 0x100);
+        actor.Advance(0x1A0F, camera);
+        Assert.False(actor.Active);
+        actor.Advance(0x1A10, camera);
+        for (int i = 1; i < 140; i++) actor.Advance(0, camera);
+        Assert.False(actor.Active);
+        for (int tick = 1; tick <= 127; tick++)
+        {
+            actor.Advance(0, camera);
+            Assert.True(actor.Active);
+            Assert.Equal((127 - tick) >> 2, actor.Darkness);
+            Assert.Equal(0, actor.Scroll.Y.Floor());
+            if (tick == 1) Assert.Equal(456, actor.Scroll.X.Floor());
+        }
+        Assert.Equal(712, actor.Scroll.X.Floor());
+    }
+
     [SupportedRomFact(2)]
     public void X3SceneryPlanesMatchTheNativeTwoBitTilePages()
     {
@@ -141,6 +184,8 @@ public sealed class NativeLevelAnimationTests
             using var entities = JsonDocument.Parse(archive.GetEntry("entities/entities.json")!.Open());
             Assert.Equal(stage == 3 ? 1 : 0, entities.RootElement.EnumerateArray()
                 .Count(e => e.GetProperty("ClassName").GetString() == "env_scrolling_overlay"));
+            Assert.Equal(stage == 0 ? 1 : 0, entities.RootElement.EnumerateArray()
+                .Count(e => e.GetProperty("ClassName").GetString() == "env_parallax_plane"));
             var entry = archive.GetEntry("animations/scenery.json");
             if (width == 0)
             {

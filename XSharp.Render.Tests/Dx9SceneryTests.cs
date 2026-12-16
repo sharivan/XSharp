@@ -40,6 +40,15 @@ public sealed class Dx9SceneryTests
             using var data = JsonDocument.Parse(archive.GetEntry("animations/scenery.json").Open());
             var scenery = data.RootElement.GetProperty("indices").GetBytesFromBase64();
             PrepareSceneryOverlay("stage", data.RootElement);
+            using var intro = ZipFile.OpenRead(Path.Combine(AppContext.BaseDirectory, "Fixtures/X3-00.xlevel"));
+            using var background = JsonDocument.Parse(intro.GetEntry("animations/scenery.json").Open());
+            byte[] sky = background.RootElement.GetProperty("indices").GetBytesFromBase64();
+            PrepareSceneryOverlay("intro", background.RootElement, true);
+            var plane = new XSharp.Engine.Entities.Logical.ParallaxPlane
+            {
+                Image = "intro", CameraOffset = new(-1, -17), FadeFrames = 127
+            };
+            plane.Advance(0, default);
             DrawScale = 1;
             FadingControl.FadingLevel = default;
             using var target = CreateStageTexture();
@@ -84,6 +93,33 @@ public sealed class Dx9SceneryTests
                             Assert.Equal(0x102030 + delta * 0x010101, pixels[y * target.Width + x] & 0xFFFFFF);
                         }
                     }
+                    // The background uses the currently bound map palette, including
+                    // transparent zero, and wraps negative coordinates on both axes.
+                    var previous = BackgroundPalette;
+                    try
+                    {
+                        var colors = new XSharp.Graphics.Color[16];
+                        for (int i = 1; i < colors.Length; i++)
+                            colors[i] = new XSharp.Graphics.Color(i * 8, i * 4, i * 2, 255);
+                        BackgroundPalette = PrecachePalette("intro-test", colors);
+                        Device.Clear(ClearFlags.Target, new SharpDX.ColorBGRA(unchecked((int)0xFF102034)), 1, 0);
+                        DrawParallaxPlane(plane);
+                        ReadSnesColorPixels(target, pixels);
+                        for (int x = 0; x < 256; x++)
+                            Assert.Equal(sky[239 * 512 + (x + 511) % 512] == 0 ? 0x102034 : 0, pixels[x] & 0xFFFFFF);
+                        for (int i = 1; i < 127; i++) plane.Advance(0, default);
+                        Device.Clear(ClearFlags.Target, new SharpDX.ColorBGRA(unchecked((int)0xFF102034)), 1, 0);
+                        DrawParallaxPlane(plane);
+                        ReadSnesColorPixels(target, pixels);
+                        for (int y = 0; y < 224; y++)
+                        for (int x = 0; x < 256; x++)
+                        {
+                            int index = sky[((y + 239) % 256) * 512 + (x + 511) % 512];
+                            int expected = index == 0 ? 0x102034 : colors[index].ToBgra() & 0xFFFFFF;
+                            Assert.Equal(expected, pixels[y * target.Width + x] & 0xFFFFFF);
+                        }
+                    }
+                    finally { BackgroundPalette = previous; }
                 }
                 finally { Device.EndScene(); }
             }

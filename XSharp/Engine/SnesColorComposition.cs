@@ -115,6 +115,7 @@ public abstract partial class BaseEngine
         UploadSnesPass(SnesColorLayer.Backdrop);
         if (drawBackground)
         {
+            RenderParallaxPlanes();
             BeginSnesPass();
             World.RenderBackground(0);
             World.RenderBackground(1);

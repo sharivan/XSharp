@@ -385,12 +385,13 @@ internal static class LevelEntityLoader
             else if (genericClasses.TryGetValue(name, out var schema))
             {
                 var values = EntitySchema.ReadProperties(schema, properties);
-                if (schema.Type == typeof(Entities.Logical.ScrollingOverlay))
+                bool backgroundPlane = schema.Type == typeof(Entities.Logical.ParallaxPlane);
+                if (backgroundPlane || schema.Type == typeof(Entities.Logical.ScrollingOverlay))
                 {
                     if (!values.TryGetValue("Image", out var value) || value is not string path ||
                         !package.Entries.TryGetValue(path, out var image))
-                        throw new InvalidDataException("Missing scrolling overlay image.");
-                    result.Add(engine => engine.PrepareSceneryOverlay(path, image));
+                        throw new InvalidDataException("Missing scenery plane image.");
+                    result.Add(engine => engine.PrepareSceneryOverlay(path, image, backgroundPlane));
                 }
                 result.Add(engine =>
                 {

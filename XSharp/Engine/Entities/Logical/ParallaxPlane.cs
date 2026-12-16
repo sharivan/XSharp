@@ -1,0 +1,73 @@
+using XSharp.Engine.Graphics;
+using XSharp.Math.Fixed.Geometry;
+
+namespace XSharp.Engine.Entities.Logical;
+
+/// <summary>A tiled plane behind the regular background, latched on player approach.</summary>
+[Entity("env_parallax_plane")]
+public sealed class ParallaxPlane : LogicalEntity
+{
+    [Property] public string Image { get; set; }
+    [Property] public int ActivationX { get; set; }
+    [Property] public int StartDelay { get; set; }
+    [Property] public int FadeFrames { get; set; }
+    [Property] public Vector CameraScale { get; set; } = new(.5f, .5f);
+    [Property] public Vector CameraOffset { get; set; }
+    [Property] public Vector InitialScroll { get; set; }
+    [Property] public int MaxStep { get; set; }
+    [Property] public int WrapCorrection { get; set; }
+    private bool started;
+    private int delay;
+    internal int FadeRemaining { get; private set; }
+    internal int Darkness => FadeRemaining == 0 ? 0 : (int)(32L * FadeRemaining / (FadeFrames + 1L));
+    internal Vector Scroll { get; private set; }
+    internal bool Active => started && delay == 0;
+    public override bool UpdateAfterCamera => true;
+    protected override bool AutomaticallyRetireOffscreen => false;
+    [Precache] internal static void Precache() { }
+
+    protected override void OnSpawn()
+    {
+        base.OnSpawn();
+        KillOnOffscreen = CheckTouchingEntities = false;
+        started = false;
+    }
+
+    protected override void OnThink()
+    {
+        base.OnThink();
+        if (Enabled && Engine.Camera != null && Engine.Player is { Alive: true } player)
+            Advance(player.Origin.X.Floor(), Engine.Camera.LeftTop);
+    }
+
+    internal void Advance(int playerX, Vector camera)
+    {
+        if (!started)
+        {
+            if (playerX < ActivationX) return;
+            started = true;
+            delay = System.Math.Max(0, StartDelay);
+            Scroll = InitialScroll;
+            FadeRemaining = System.Math.Max(0, FadeFrames);
+            if (delay > 0) return;
+        }
+        if (delay > 0 && --delay > 0) return;
+
+        int Track(int previous, int target)
+        {
+            if (MaxStep <= 0) return target;
+            int delta = target - previous;
+            int distance = System.Math.Abs(delta);
+            if (distance < MaxStep) return target;
+            // $39:BE40 corrects a large discontinuity by one page on each axis.
+            if (WrapCorrection > 0 && distance >= WrapCorrection + MaxStep / 2)
+                return target - System.Math.Sign(delta) * WrapCorrection;
+            return previous + System.Math.Sign(delta) * MaxStep;
+        }
+
+        Scroll = new Vector(
+            Track(Scroll.X.Floor(), (camera.X * CameraScale.X + CameraOffset.X).Floor()),
+            Track(Scroll.Y.Floor(), (camera.Y * CameraScale.Y + CameraOffset.Y).Floor()));
+        if (FadeRemaining > 0) FadeRemaining--;
+    }
+}

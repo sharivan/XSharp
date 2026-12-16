@@ -3254,6 +3254,7 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
             {
                 if (!Editing && drawBackground && GameplayLayerVisible("background"))
                 {
+                    RenderParallaxPlanes();
                     World.RenderBackground(0);
                     World.RenderBackground(1);
                 }

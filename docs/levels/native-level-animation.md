@@ -134,7 +134,23 @@ blend restoration across page boundaries using synthetic bands, then checks
 every RGB pixel of a 256x224 viewport at offsets 0, 256 and 511 against the
 stored indices at two intensities. This isolates rendering from stage events.
 No timing was added for DMA waits or event allocation.
-The Intro cutscene, prior VRAM contents and full-frame parity remain open.
+Stage 00 exports env_parallax_plane behind BG2. ActivationX latches once
+the player reaches $1A10. StartDelay counts 140 controller updates (124 for
+the old plane fade, eight for the hold, one setup, three pairs of requests
+and one transition). This is a minimum without scheduler stalls. The plane
+starts at InitialScroll (192,0), assuming a cleared previous BG3 scroll.
+CameraScale and CameraOffset set the target. MaxStep limits changes to 16
+pixels on each axis. At absolute differences of at least 264 pixels the
+controller subtracts one signed WrapCorrection of 256 from the target instead.
+FadeFrames starts at 127 and the decremented counter shifted right twice
+controls darkness. The engine approximates fixed-color subtraction by fading
+toward black, with level fades taking precedence. The map palette is sampled
+at draw time from already loaded resources.
+
+The DX9 test also draws the packaged Intro plane with a controlled palette
+and compares a 256x224 region across both negative scroll boundaries. It
+does not verify the live palette, cutscene actor timing, changes to BG2
+graphics, prior VRAM contents or the entire composited scene.
 
 The trailing palette request is always $000C across the reviewed directories
 (7 X1, 3 X2 and 17 X3 records counting shared references). The callees at
