@@ -8,6 +8,7 @@
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
   </PropertyGroup>
   <ItemGroup>
+    <None Include="../XSharp.LevelSandbox/Assets/Levels/X1/02.xlevel" Link="Fixtures/X1-02.xlevel" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../XSharp.LevelSandbox/Assets/Levels/X3/00.xlevel" Link="Fixtures/X3-00.xlevel" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../XSharp.LevelSandbox/Assets/Levels/X3/03.xlevel" Link="Fixtures/X3-03.xlevel" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../XSharp/Assets/Sprites/Enemies/X1/TombotDust.png" Link="Fixtures/TombotDust.png" CopyToOutputDirectory="PreserveNewest" />

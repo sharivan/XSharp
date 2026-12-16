@@ -10,7 +10,10 @@ namespace XSharp.Engine;
 public abstract partial class BaseEngine
 {
     private ITexture snesPass, snesUpload;
-    private int[] snesPixels, objectPixels;
+    private ITexture blendPass, blendUpload;
+    private int[] snesPixels, objectPixels, blendPixels, fullSizeObjects;
+    protected bool DrawingLogicalActors { get; private set; }
+    protected virtual ITexture CreateBlendTarget(int width, int height) => null;
     private readonly byte[] snesWindowOne = new byte[448], snesWindowTwo = new byte[448];
     private readonly SnesWindowColorFrame snesColor = new();
 
@@ -39,6 +42,18 @@ public abstract partial class BaseEngine
         snesPixels = new int[checked(width * height)];
         snesColor.Prepare(width);
         PrepareSnesColorReadback(width, height);
+        // The two layers are pixel art. Avoid two full-size readbacks and a
+        // full-size upload per frame when the viewport scales exactly.
+        if (width % Consts.SCREEN_WIDTH == 0 && height % Consts.SCREEN_HEIGHT == 0)
+        {
+            blendPass = CreateBlendTarget(Consts.SCREEN_WIDTH, Consts.SCREEN_HEIGHT);
+            if (blendPass != null)
+            {
+                blendUpload = CreateEmptyTexture(blendPass.Width, blendPass.Height, Format.A8R8G8B8);
+                blendPixels = new int[blendPass.Width * blendPass.Height];
+            }
+        }
+        objectPixels = new int[blendPixels?.Length ?? snesPixels.Length];
     }
 
     private void DisposeSnesColorComposition()
@@ -46,29 +61,32 @@ public abstract partial class BaseEngine
         DisposeResource(snesPass);
         DisposeResource(snesUpload);
         snesPass = snesUpload = null;
-        snesPixels = objectPixels = null;
+        DisposeResource(blendPass);
+        DisposeResource(blendUpload);
+        blendPass = blendUpload = null;
+        snesPixels = objectPixels = blendPixels = fullSizeObjects = null;
     }
 
     private void UploadSnesPass(SnesColorLayer layer)
     {
         int width = snesUpload.Width, height = snesUpload.Height;
         snesColor.Apply(snesPixels, width, height, layer, viewWidth: Camera.Width.Floor(), viewHeight: Camera.Height.Floor());
-        UploadSnesPixels();
+        UploadSnesPixels(snesUpload, snesPixels);
     }
 
-    private void UploadSnesPixels()
+    private void UploadSnesPixels(ITexture upload, int[] pixels)
     {
-        int width = snesUpload.Width, height = snesUpload.Height;
-        var locked = snesUpload.LockRectangle();
+        int width = upload.Width, height = upload.Height;
+        var locked = upload.LockRectangle();
         try
         {
             for (int y = 0; y < height; y++)
-                Marshal.Copy(snesPixels, y * width, IntPtr.Add(locked.DataPointer, y * locked.Pitch), width);
+                Marshal.Copy(pixels, y * width, IntPtr.Add(locked.DataPointer, y * locked.Pitch), width);
         }
-        finally { snesUpload.UnlockRectangle(); }
+        finally { upload.UnlockRectangle(); }
         SetRenderTarget(0, stageTexture.RenderTarget);
         // Source passes already used the ordinary fade. Do not apply it twice.
-        DrawSnesComposedTexture(snesUpload);
+        DrawSnesComposedTexture(upload);
     }
 
     private void BeginSnesPass()
@@ -105,15 +123,22 @@ public abstract partial class BaseEngine
 
     private void DrawBlendedForeground()
     {
-        objectPixels ??= new int[snesPixels.Length];
-        BeginSnesPass();
-        DrawWorldActors(0);
-        ReadSnesColorPixels(snesPass, objectPixels);
-        BeginSnesPass();
+        bool native = blendPass != null && Camera.Width == blendPass.Width && Camera.Height == blendPass.Height
+            && CrystalHunterTime?.Distortion?.Active != true;
+        var pass = native ? blendPass : snesPass;
+        var pixels = native ? blendPixels : snesPixels;
+        var objects = objectPixels.Length == pixels.Length ? objectPixels : fullSizeObjects ??= new int[pixels.Length];
+        SetRenderTarget(0, pass.RenderTarget);
+        Clear(Color.Transparent);
+        DrawingLogicalActors = native;
+        try { DrawWorldActors(0); }
+        finally { DrawingLogicalActors = false; }
+        ReadSnesColorPixels(pass, objects);
+        Clear(Color.Transparent);
         RenderScrolledForeground(1);
-        ReadSnesColorPixels(snesPass, snesPixels);
-        ForegroundBlend.Composite(snesPixels, objectPixels);
-        UploadSnesPixels();
+        ReadSnesColorPixels(pass, pixels);
+        ForegroundBlend.Composite(pixels, objects);
+        UploadSnesPixels(native ? blendUpload : snesUpload, pixels);
     }
 
     private void RenderSnesSprites(int layer)

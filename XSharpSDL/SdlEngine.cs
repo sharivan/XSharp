@@ -22,6 +22,8 @@ namespace XSharp.Engine;
 public abstract partial class SdlEngine : BaseEngine
 {
     protected override bool SupportsSnesColorComposition => true;
+    protected override ITexture CreateBlendTarget(int width, int height)
+        => Device.CreateTexture(width, height, Format.A8R8G8B8, true);
     protected override void ReadSnesColorPixels(ITexture texture, int[] pixels)
     {
         ((SdlTexture) texture).CopyRenderPixels(pixels);

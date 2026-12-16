@@ -13,6 +13,25 @@ ROMS = {g: Path(os.environ.get("XSHARP_TEST_ROM_" + g, str(ROOT / "XSharp/Assets
 
 class NativeEventHandlersTests(unittest.TestCase):
     @unittest.skipUnless(ROMS["X1"].is_file(), "Provide the supported X1 ROM.")
+    def test_x1_fortress_crossing_uses_a_different_subscreen(self):
+        import zipfile
+        data = ROMS["X1"].read_bytes()
+        data = data[len(data) % 32768:]
+        self.assertEqual(data[0x36466], 5)
+        self.assertEqual(data[0xF98C:0xF98E], bytes.fromhex("24 FC"))
+        self.assertEqual(data[0xF9A4:0xF9A6], bytes.fromhex("3B FC"))
+        self.assertEqual(data[0xFC24:0xFC3B], bytes.fromhex(
+            "E230 A917 8DC000 A915 8DC100 A902 8DC900 A97F 8DCA00 60"))
+        self.assertEqual(data[0xFC3B:0xFC47], bytes.fromhex("E230 9CC100 9CCA00 9CC900 60"))
+        with zipfile.ZipFile(ROOT / "XSharp.LevelSandbox/Assets/Levels/X1/11.xlevel") as package:
+            events = json.loads(package.read("events/native.json"))
+            layers = json.loads(package.read("layouts/layouts.json"))
+        background = next(layer for layer in layers if layer["name"] == "BackgroundLayout")
+        crossings = [(e["x"], e["y"], e["subtype"]) for e in events if e["type"] == 2 and e["id"] == 4]
+        self.assertEqual(crossings, [(2816, 624, 11)])
+        self.assertEqual(background["width"] * 256, crossings[0][0])
+
+    @unittest.skipUnless(ROMS["X1"].is_file(), "Provide the supported X1 ROM.")
     def test_x1_foreground_blend_crossings(self):
         import zipfile
         data = ROMS["X1"].read_bytes()

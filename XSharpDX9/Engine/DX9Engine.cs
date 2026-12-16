@@ -42,7 +42,12 @@ namespace XSharp.Engine;
 
 public partial class DX9Engine : BaseEngine
 {
-    private SharpDX.Direct3D9.Surface snesReadback;
+    private SharpDX.Direct3D9.Surface snesReadback, blendReadback;
+    protected override ITexture CreateBlendTarget(int width, int height)
+    {
+        blendReadback = SharpDX.Direct3D9.Surface.CreateOffscreenPlain(Device, width, height, DX9Format.A8R8G8B8, Pool.SystemMemory);
+        return new DX9Texture(Device, width, height, 1, Usage.RenderTarget, Format.A8R8G8B8, Pool.Default);
+    }
     protected override bool SupportsSnesColorComposition => true;
     protected override void PrepareSnesColorReadback(int width, int height)
     {
@@ -52,18 +57,23 @@ public partial class DX9Engine : BaseEngine
     protected override void ReadSnesColorPixels(ITexture texture, int[] pixels)
     {
         using var source = ((DX9Texture) texture).GetSurfaceLevel(0);
-        Device.GetRenderTargetData(source, snesReadback);
-        var locked = snesReadback.LockRectangle(D3D9LockFlags.ReadOnly);
+        var readback = blendReadback != null && texture.Width == Consts.SCREEN_WIDTH && texture.Height == Consts.SCREEN_HEIGHT
+            ? blendReadback : snesReadback;
+        Device.GetRenderTargetData(source, readback);
+        var locked = readback.LockRectangle(D3D9LockFlags.ReadOnly);
         try
         {
             for (int y = 0; y < texture.Height; y++)
                 System.Runtime.InteropServices.Marshal.Copy(IntPtr.Add(locked.DataPointer, y * locked.Pitch), pixels, y * texture.Width, texture.Width);
         }
-        finally { snesReadback.UnlockRectangle(); }
+        finally { readback.UnlockRectangle(); }
     }
     protected override void DrawSnesComposedTexture(ITexture texture)
     {
-        TryDrawTextureWithSnesBrightness(texture, 15);
+        snesBrightnessShader.Function.ConstantTable.SetValue(Device, snesBrightnessHandle, 15f);
+        // D3D9 pixel centers lie on integer coordinates. Center this copy on
+        // source texels rather than sampling their edges.
+        DrawTextureCore((-0.5, -0.5, StageSize.X, StageSize.Y), texture, null, false, snesBrightnessShader);
     }
 
     private XSharp.ConsoleUI.DesktopConsoleHost consoleHost;
@@ -270,6 +280,8 @@ public partial class DX9Engine : BaseEngine
     {
         DisposeResource(snesReadback);
         snesReadback = null;
+        DisposeResource(blendReadback);
+        blendReadback = null;
         for (int i = 0; i < renderTargets.Length; i++)
         {
             var target = renderTargets[i];
@@ -419,6 +431,10 @@ public partial class DX9Engine : BaseEngine
 
         var matTranslation = DX9Matrix.Translation(rDest.Left, rDest.Top, 0);
         DX9Matrix matTransform = matTranslation * transform.ToDX9Matrix();
+        // D3DXSprite builds its own projection from the current viewport.
+        // Unlike tile geometry it needs an explicit stage-to-target scale.
+        if (DrawingLogicalActors)
+            matTransform *= DX9Matrix.Scaling(Consts.SCREEN_WIDTH / (float)StageSize.X, Consts.SCREEN_HEIGHT / (float)StageSize.Y, 1);
         sprite.Transform = matTransform;
 
         if (repeatX > 1 || repeatY > 1)

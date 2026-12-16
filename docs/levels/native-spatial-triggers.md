@@ -332,7 +332,23 @@ The controller retains the setting while the lines are out of range.
 Run LevelSmoke on X1/02 checkpoint 1 with --foreground-blend for both directions.
 The supported desktop render paths reuse the composition targets to average
 upper foreground and covered lower actors in five-bit RGB. Transparent areas
-retain the other layer. The test covers arithmetic and event state separately.
-Full PPU priority, BG3 exclusion, actual GPU output and timing remain unverified.
+retain the other layer. The arithmetic and event state have separate tests. With a complete
+XSHARP_TEST_GRAPHICS_HOST, ForegroundCompositionTests loads X1/02, places the
+camera at (5376,256) and the player at (5504,448), then captures both layers
+and the output texture on DX9, SDL Direct3D 11 and SDL OpenGL. For every
+opaque overlap of distinct colors it checks all RGB channels of each pixel
+in the enlarged 4x4 output. It also switches to a 320-wide camera and back.
+
+For integer scaling of the standard viewport the two inputs and their CPU
+composition use 256x224 targets. Other viewports and active vertical distortions
+keep full stage resolution. DX9 needs a separate D3DXSprite scale and a
+half-pixel adjustment on the final copy. At 1024x896 this reduces transferred
+pixels by 16x. The test reports 50-frame timings after warmup, without
+hardware-specific timing assertions. It validates captured layer composition,
+not the SNES priority order or the exclusion of BG3 from the native scene.
+
+In X1/11 the exported base layout has no nonzero upper foreground tiles at
+scene column 10, row 2. The background is empty there and ends at column 10.
+The other side of the crossing is outside this background layout.
 Stage 11 parameter 0B uses a different subscreen mask (15) and math selection
 (7F) at 81:FC24, cleared by 81:FC3B. It still needs separate layer mapping.
