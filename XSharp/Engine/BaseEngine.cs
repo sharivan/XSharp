@@ -2784,6 +2784,7 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
                 }
 
                 CompleteLevelPrecache();
+                customLevel?.ApplyForegroundVariants(this);
                 World.Tessellate();
 
                 loadingLevel = false;

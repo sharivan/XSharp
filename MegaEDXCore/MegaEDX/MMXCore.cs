@@ -1806,6 +1806,47 @@ public partial class MMXCore : SNESCore
         }
     }
 
+    // Compare two foreground directories without changing stage identity, events or checkpoint data.
+    protected IEnumerable<(int Col, int Row, int Original, int Replacement)> CompareForegroundLayout(int variant)
+    {
+        uint offset = checked((uint)variant * 3);
+        if (Type >= 3 || Snes2pc(SReadDWord(p_maps[Type] + offset)) != pMaps ||
+            Snes2pc(SReadDWord(p_collis[Type] + offset)) != pCollisions)
+            throw new System.IO.InvalidDataException("Layout variant must share map and collision tables.");
+
+        var original = (pLayout, pScenes, pBlocks);
+        var width = levelWidth;
+        var height = levelHeight;
+        var scenes = (byte[])sceneLayout.Clone();
+        var maps = (ushort[])mapping.Clone();
+        try
+        {
+            pLayout = Snes2pc(SReadDWord(p_layout[Type] + offset));
+            pScenes = Snes2pc(SReadDWord(p_scenes[Type] + offset));
+            pBlocks = Snes2pc(SReadDWord(p_blocks[Type] + offset));
+            LoadLayout();
+            if (width != levelWidth || height != levelHeight)
+                throw new System.IO.InvalidDataException("Layout variant dimensions differ.");
+            LoadLevelLayout();
+            for (int row = 0; row < height * 16; row++)
+                for (int col = 0; col < width * 16; col++)
+                {
+                    int scene = (row / 16) * width + col / 16;
+                    int cell = (row % 16) * 16 + col % 16;
+                    int before = maps[scenes[scene] * 256 + cell];
+                    int after = mapping[sceneLayout[scene] * 256 + cell];
+                    if (before != after)
+                        yield return (col, row, before, after);
+                }
+        }
+        finally
+        {
+            (pLayout, pScenes, pBlocks) = original;
+            LoadLayout();
+            LoadLevelLayout();
+        }
+    }
+
     public void LoadLevelLayout()
     {
         ushort writeIndex = 0;

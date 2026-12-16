@@ -14,6 +14,7 @@ public partial class LevelWriter
     private MMXCoreLoader loader;
     private string sourceRom;
     private object metadata;
+    private object[] foregroundVariants = [];
     private readonly Dictionary<string, XSharp.Engine.Levels.PaletteAnimationData> palettePrograms = [];
     private readonly Dictionary<string, TileProperties> uniqueTiles = [];
     private readonly List<object> checkpoints = [];
@@ -293,6 +294,7 @@ public partial class LevelWriter
         loader.LoadEventsToEngine();
         LoadPaletteAnimations(romBytes);
         loader.LoadToWorld(false);
+        foregroundVariants = loader.ForegroundVariants();
 
         loader.LoadBackground();
         loader.LoadToWorld(true);
@@ -459,6 +461,8 @@ public partial class LevelWriter
         SaveBlocks(archive);
         SaveScenes(archive);
         SaveLayouts(archive);
+        if (foregroundVariants.Length != 0)
+            WriteJson(archive, "layouts/variants.json", foregroundVariants);
         SaveEntities(archive);
         foreach (var program in palettePrograms) WriteJson(archive, program.Key, program.Value);
         WriteJson(archive, "level.json", metadata);

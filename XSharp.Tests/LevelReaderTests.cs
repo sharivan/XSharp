@@ -101,6 +101,39 @@ public class LevelReaderTests : IDisposable
         Assert.Throws<ArgumentOutOfRangeException>(() => engine.Object.ResolveLevelMap("missing", 0));
     }
 
+    [Theory]
+    [InlineData(2, "triad_thunder", "4138c5e21479bae66482f657f8b0b3fca60bf6019391ddd781569f53bf59eae5")]
+    [InlineData(3, "parasitic_bomb", "466d31fae53567f00427ad66755807ce863d3ee47ecc5c19070708bd207137ba")]
+    public void ForegroundVariantMatchesOriginalDirectoryWithEmptyWeapon(int stage, string weapon, string expected)
+    {
+        string file = ImportedResourceLevels().Select(a => (string)a[0])
+            .Single(path => path.EndsWith(Path.Combine("X3", $"{stage:00}.xlevel")));
+        using var stream = File.OpenRead(file);
+        var loader = new JsonLevelLoader(LevelPackage.Read(stream));
+        var host = engine.Object;
+        var manager = new XSharp.Engine.Games.LevelTestGameManager(new XSharp.Engine.Levels.LevelDefinition("stage", () => new MemoryStream()));
+        typeof(BaseEngine).GetProperty("GameManager")!.SetValue(host, manager);
+        loader.ApplyGeometry(host);
+        var layout = host.World.ForegroundLayout;
+        string Digest()
+        {
+            using var bytes = new MemoryStream();
+            using var writer = new BinaryWriter(bytes);
+            for (int row = 0; row < layout.MapRowCount; row++)
+                for (int col = 0; col < layout.MapColCount; col++)
+                    writer.Write((ushort)(layout.GetMapFrom((col * 16, row * 16))?.ID ?? 0));
+            return Convert.ToHexStringLower(System.Security.Cryptography.SHA256.HashData(bytes.ToArray()));
+        }
+
+        string initial = Digest();
+        loader.ApplyForegroundVariants(host);
+        Assert.Equal(initial, Digest());
+        Assert.NotEqual(expected, initial);
+        manager.Context.WeaponEnergy[weapon] = 0;
+        loader.ApplyForegroundVariants(host);
+        Assert.Equal(expected, Digest());
+    }
+
     public static IEnumerable<object[]> ImportedResourceLevels()
     {
         static string DirectoryOfTest([System.Runtime.CompilerServices.CallerFilePath] string source = "") =>

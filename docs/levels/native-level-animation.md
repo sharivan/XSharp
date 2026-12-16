@@ -246,3 +246,19 @@ This covers palette admission, not the entire stage transformation.
 - Native object allocation, global RNG call order and lag can change phase and
   duration in a full replay. Functional entity tests and a source clock fixture
   do not certify full scene/RNG parity with `Gator Capsule.bk2`.
+
+## X3 foreground selection at level load
+
+The calls at `$00:BD12` and `$00:BD56` use `$00:BE98` to select a foreground
+directory entry. Stage 02 uses entry 14 when bit 6 of `$1FC0` is set
+(Triad Thunder, 154 changed cells). Stage 03 uses entry 15 when bit 6 of
+`$1FBE` is set (Parasitic Bomb, 117 changed cells). Each pair shares its map
+and collision definitions. The background directories are unchanged.
+
+Regenerate with `python tools/levels/regenerate_levels.py --game X3 --stage 2 --stage 3`.
+The exporter writes only changed cells to `layouts/variants.json`. The loader
+checks inventory after startup options and before tessellation. Zero ammo
+still counts as ownership. A cell edited away from its source ID is preserved.
+The regression compares row-major little-endian 16-bit foreground map IDs
+against independently decoded ROM directories. It does not test obtaining
+the weapons during live play or visual parity of the rendered scenes.

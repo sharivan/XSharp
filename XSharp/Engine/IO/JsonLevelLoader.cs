@@ -103,6 +103,50 @@ internal sealed class JsonLevelLoader
             }
             atlases.Add(layout.GetProperty("name").GetString(), new LevelAtlas(package, usedMaps.OrderBy(name => name, StringComparer.Ordinal)));
         }
+        if (package.Entries.TryGetValue("layouts/variants.json", out var variants))
+            ReadForegroundVariants(variants);
+    }
+
+    private readonly List<(string Weapon, string Tilemap, int Col, int Row, int From, int To)> foregroundChanges = [];
+
+    private void ReadForegroundVariants(JsonElement variants)
+    {
+        var layout = package.Entries["layouts/layouts.json"].EnumerateArray()
+            .Single(item => item.GetProperty("name").GetString() == "ForegroundLayout");
+        int columns = layout.GetProperty("width").GetInt32() * (SCENE_SIZE / MAP_SIZE);
+        int rows = layout.GetProperty("height").GetInt32() * (SCENE_SIZE / MAP_SIZE);
+        foreach (var variant in variants.EnumerateArray())
+        {
+            string weapon = variant.GetProperty("weapon").GetString();
+            string tilemap = variant.GetProperty("tilemap").GetString();
+            if (string.IsNullOrWhiteSpace(weapon) || string.IsNullOrWhiteSpace(tilemap) ||
+                !atlases["ForegroundLayout"].MapOffsets.ContainsKey(tilemap))
+                throw new System.IO.InvalidDataException("Invalid foreground variant weapon or tilemap.");
+            int count = tilemaps[tilemap].GetProperty("maps").GetArrayLength();
+            var cells = new HashSet<(int, int)>();
+            foreach (var change in variant.GetProperty("changes").EnumerateArray())
+            {
+                int col = change.GetProperty("col").GetInt32(), row = change.GetProperty("row").GetInt32();
+                int from = change.GetProperty("from").GetInt32(), to = change.GetProperty("to").GetInt32();
+                if (col < 0 || col >= columns || row < 0 || row >= rows || !cells.Add((col, row)) ||
+                    from < 0 || from >= count || to < 0 || to >= count)
+                    throw new System.IO.InvalidDataException("Invalid foreground variant cell or map ID.");
+                foregroundChanges.Add((weapon, tilemap, col, row, from, to));
+            }
+        }
+    }
+
+    internal void ApplyForegroundVariants(BaseEngine engine)
+    {
+        foreach (var change in foregroundChanges)
+        {
+            if (engine.GameManager?.Context.WeaponEnergy.ContainsKey(change.Weapon) != true)
+                continue;
+            var layout = engine.World.ForegroundLayout;
+            Vector position = new(change.Col * MAP_SIZE, change.Row * MAP_SIZE);
+            if (ReferenceEquals(layout.GetMapFrom(position), ResolveMap(engine, change.Tilemap, change.From, false)))
+                layout.SetMapLocal(position, ResolveMap(engine, change.Tilemap, change.To, false));
+        }
     }
 
     internal Vector Spawn => ReadPosition("spawn", new Vector(SCREEN_WIDTH / 2, 0));

@@ -195,6 +195,16 @@ public class MMXCoreLoader(LevelWriter writer) : MMXCore
         writer.AddPalette((background ? "BackgroundPalette" : "ForegroundPalette"), colors);
     }
 
+    internal object[] ForegroundVariants()
+    {
+        // $00:BE98 substitutes foreground directory entries 14 and 15.
+        if (Type != 2 || Level is not (2 or 3))
+            return [];
+        var changes = CompareForegroundLayout(Level + 12)
+            .Select(cell => new { col = cell.Col, row = cell.Row, from = cell.Original, to = cell.Replacement }).ToArray();
+        return [new { weapon = Level == 2 ? "triad_thunder" : "parasitic_bomb", tilemap = "ForegroundTilemap", changes }];
+    }
+
     public void LoadToWorld(bool background = false)
     {
         LoadPalette(background);

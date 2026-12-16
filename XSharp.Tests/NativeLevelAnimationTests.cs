@@ -9,6 +9,29 @@ namespace XSharp.Tests;
 public sealed class NativeLevelAnimationTests
 {
     [SupportedRomFact(2)]
+    public void InventoryLayoutExportsPlayerProgressChangesFromTheX3Directory()
+    {
+        var rom = File.ReadAllBytes(RomPath(2));
+        var code = Convert.FromHexString("ADAE1FC903F013C90EF01AC902D01D2CC01F5015A90E8014800F2CBE1F500AA90F8009");
+        Assert.Equal(code, rom.AsSpan(rom.Length % 32768 + 0x3E98, code.Length).ToArray());
+        foreach (int stage in new[] { 2, 3 })
+        {
+            var writer = new LevelWriter();
+            writer.Load(RomPath(2), stage);
+            using var stream = new MemoryStream();
+            writer.Save(stream, false);
+            stream.Position = 0;
+            using var archive = new ZipArchive(stream);
+            var entry = archive.GetEntry("layouts/variants.json");
+            Assert.NotNull(entry);
+            using var json = JsonDocument.Parse(entry.Open());
+            var variant = json.RootElement[0];
+            Assert.Equal(stage == 2 ? "triad_thunder" : "parasitic_bomb", variant.GetProperty("weapon").GetString());
+            Assert.Equal(stage == 2 ? 154 : 117, variant.GetProperty("changes").GetArrayLength());
+        }
+    }
+
+    [SupportedRomFact(2)]
     public void X3Stage02PaletteGatesMatchTheOriginalInventoryBranches()
     {
         byte[] rom = File.ReadAllBytes(RomPath(2));
