@@ -48,7 +48,7 @@ public abstract class LogicalEntity : Entity, IEnableDisable
     }
 
     [Input]
-    public void Enable()
+    public virtual void Enable()
     {
         SetEnabled(true);
     }

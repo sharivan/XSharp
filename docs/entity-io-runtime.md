@@ -90,9 +90,26 @@ budget. Invalid numeric text is rejected rather than using C's permissive
 `logic_timer` uses itself as both caller and activator, including a manual
 `FireTimer` input. This matches `CTimerEntity::FireTimer`; timers do not forward
 the activator that happened to enable/fire them. A relay, branch or counter can
-forward an incoming activation cause instead. Existing frame-count interval
-and increment/decrement extensions are unchanged; this is not a complete port
-of Source's timer scheduling/random/up-down options.
+forward an incoming activation cause instead.
+
+The [Source timer implementation](https://github.com/ValveSoftware/source-sdk-2013/blob/3e957b70b167929f120360115d359d1ecb4c1699/src/game/server/logicentities.cpp)
+defines the following controls. XSharp schedules on simulation updates at 60 Hz.
+
+- Set `RefireTime` in seconds. A fixed 0.1 s period takes six updates.
+  Positive durations round up to the next update. The input clamps values
+  below 0.01 s to 0.01 s. A map with no seconds or random setting retains
+  the original `Interval` threshold (zero through Interval, inclusive).
+- `StartDisabled` prevents initial firing. `Enable`, `ResetTimer`, and
+  `FireTimer` restart a seconds-based cycle. Repeating the same fixed
+  `RefireTime` input preserves its deadline. `AddToTimer` and
+  `SubtractFromTimer` adjust the current cycle in seconds. An overdue timer
+  runs on its next update. Disabled timers ignore these adjustments.
+- `UseRandomTime`, `LowerRandomBound`, and `UpperRandomBound` configure the
+  next reset. The timer uses the owning layout's deterministic generator
+  and retains the sampled frame count through a save.
+- `UpDown` selects alternating `OnTimerLow` and `OnTimerHigh` outputs,
+  starting low, in place of `OnTimer`. The phase survives saves.
+- `Reset`, `Increment`, and `Decrement` remain available for frame counters.
 
 The four new CLR events are explicitly nonserializable. Their wires live in the
 I/O snapshot, and subscriptions are rebuilt on restoration. The serializer now

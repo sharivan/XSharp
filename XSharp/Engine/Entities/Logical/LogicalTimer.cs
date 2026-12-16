@@ -22,9 +22,125 @@ public class LogicalTimer : LogicalEntity
         private set;
     } = 0;
 
-    public LogicalTimer()
+    [Output, XSharp.Serialization.NotSerializable] public event TimerEvent OnTimerLow;
+    [Output, XSharp.Serialization.NotSerializable] public event TimerEvent OnTimerHigh;
+
+    // Keep optional settings and the current random period in the existing snapshot dictionary.
+    [Property] public bool StartDisabled
     {
+        get => GetConfigurationValue(nameof(StartDisabled), false);
+        set => SetConfigurationValue(nameof(StartDisabled), value);
     }
+
+    [Property] public bool UpDown
+    {
+        get => GetConfigurationValue(nameof(UpDown), false);
+        set => SetConfigurationValue(nameof(UpDown), value);
+    }
+
+    [Property] public double RefireTime
+    {
+        get => GetConfigurationValue(nameof(RefireTime), 0d);
+        set => SetConfigurationValue(nameof(RefireTime), value);
+    }
+
+    [Property] public bool UseRandomTime
+    {
+        get => GetConfigurationValue(nameof(UseRandomTime), false);
+        set => SetConfigurationValue(nameof(UseRandomTime), value);
+    }
+
+    [Property] public double LowerRandomBound
+    {
+        get => GetConfigurationValue(nameof(LowerRandomBound), 0d);
+        set => SetConfigurationValue(nameof(LowerRandomBound), value);
+    }
+
+    [Property] public double UpperRandomBound
+    {
+        get => GetConfigurationValue(nameof(UpperRandomBound), 0d);
+        set => SetConfigurationValue(nameof(UpperRandomBound), value);
+    }
+
+    public int ScheduledFrames
+    {
+        get => GetConfigurationValue(nameof(ScheduledFrames), 0);
+        private set => SetConfigurationValue(nameof(ScheduledFrames), value);
+    }
+
+    public bool NextHigh
+    {
+        get => GetConfigurationValue(nameof(NextHigh), false);
+        private set => SetConfigurationValue(nameof(NextHigh), value);
+    }
+
+    protected override void OnPostSpawn()
+    {
+        base.OnPostSpawn();
+        if (StartDisabled) Disable();
+        if (UpDown) NextHigh = false;
+        if (UseRandomTime || RefireTime != 0) ResetTimer();
+    }
+
+    private static int Frames(double seconds)
+    {
+        if (!double.IsFinite(seconds)) throw new System.ArgumentOutOfRangeException(nameof(seconds));
+        return (int)System.Math.Clamp(System.Math.Ceiling(seconds * Consts.TICKRATE), -int.MaxValue, int.MaxValue);
+    }
+
+    [Input("RefireTime")]
+    public void SetRefireTime(double seconds)
+    {
+        if (!double.IsFinite(seconds)) throw new System.ArgumentOutOfRangeException(nameof(seconds));
+        seconds = System.Math.Max(0.01, seconds);
+        if (RefireTime == seconds) return;
+        RefireTime = seconds;
+        ResetTimer();
+    }
+
+    [Input("UseRandomTime")] public void SetRandomTime(bool value) => UseRandomTime = value;
+    [Input("LowerRandomBound")] public void SetLowerBound(double seconds) => LowerRandomBound = seconds;
+    [Input("UpperRandomBound")] public void SetUpperBound(double seconds) => UpperRandomBound = seconds;
+
+    [Input]
+    public void ResetTimer()
+    {
+        if (!Enabled) return;
+        TickCounter = 0;
+        if (UseRandomTime)
+        {
+            double fraction = Engine.EntityRandom(this).NextValue() / (double)ushort.MaxValue;
+            RefireTime = LowerRandomBound * (1 - fraction) + UpperRandomBound * fraction;
+        }
+        if (UseRandomTime || RefireTime != 0 || ScheduledFrames != 0)
+            ScheduledFrames = System.Math.Max(1, Frames(RefireTime));
+    }
+
+    [Input]
+    public void AddToTimer(double seconds)
+    {
+        if (Enabled) TickCounter -= Frames(seconds);
+    }
+
+    [Input]
+    public void SubtractFromTimer(double seconds)
+    {
+        if (Enabled) TickCounter = System.Math.Min(Threshold, TickCounter + Frames(seconds));
+    }
+
+    public override void Enable()
+    {
+        base.Enable();
+        if (UseRandomTime || RefireTime != 0 || ScheduledFrames != 0) ResetTimer();
+    }
+
+    public override void Toggle()
+    {
+        if (Enabled) Disable();
+        else Enable();
+    }
+
+    private long Threshold => ScheduledFrames > 0 ? ScheduledFrames - 1 : Interval;
 
     [Input]
     public void Reset()
@@ -39,7 +155,17 @@ public class LogicalTimer : LogicalEntity
             return;
 
         // Source CTimerEntity::FireTimer owns the activation cause, including manual FireTimer inputs.
-        Engine.EntityOutputs.RunWithContext(new(this, this, this), () => OnTimer?.Invoke(this));
+        Engine.EntityOutputs.RunWithContext(new(this, this, this), () =>
+        {
+            if (!UpDown) OnTimer?.Invoke(this);
+            else
+            {
+                if (NextHigh) OnTimerHigh?.Invoke(this);
+                else OnTimerLow?.Invoke(this);
+                NextHigh = !NextHigh;
+            }
+        });
+        if (UseRandomTime || RefireTime != 0 || ScheduledFrames != 0) ResetTimer();
     }
 
     [Input]
@@ -61,7 +187,7 @@ public class LogicalTimer : LogicalEntity
         if (!Enabled)
             return;
 
-        if (TickCounter >= Interval)
+        if (TickCounter >= Threshold)
         {
             FireTimer();
             TickCounter = 0;
