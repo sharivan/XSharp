@@ -13,6 +13,37 @@ ROMS = {g: Path(os.environ.get("XSHARP_TEST_ROM_" + g, str(ROOT / "XSharp/Assets
 
 class NativeEventHandlersTests(unittest.TestCase):
     @unittest.skipUnless(ROMS["X1"].is_file(), "Provide the supported X1 ROM.")
+    def test_airport_platform_start_phases_from_item_tables(self):
+        import zipfile
+        rom = ROMS["X1"].read_bytes()
+        rom = rom[len(rom) % 32768:]
+        def byte(addr):
+            return rom[0x30000 + (addr & 0x7fff)]
+        def word(addr):
+            return byte(addr) + 256 * byte(addr + 1)
+        with zipfile.ZipFile(ROOT / "XSharp.LevelSandbox/Assets/Levels/X1/05.xlevel") as archive:
+            points = [e["Properties"] for e in json.loads(archive.read("entities/entities.json"))
+                      if e["ClassName"] == "point_path_platform"]
+            self.assertIn(b'engine.fire_input("airport_lifts", "StartPath")', archive.read("scripts/Crossings.lua"))
+        self.assertEqual(22, len(points))
+        for i, point in enumerate(reversed(points[:10])):
+            self.assertEqual(word(0xDABF + 2*i), point["origin"]["x"])
+            self.assertEqual(word(0xDAD3 + 2*i), point["origin"]["y"])
+            self.assertEqual(word(0xDAE7 + 2*i), point["InitialFrames"])
+            self.assertEqual(byte(0xDAB5 + i), point["StartSegment"] * 2)
+            self.assertEqual(byte(0xDAAD + 1) - 256, point["DeckOffset"])
+        for i, point in enumerate(reversed(points[10:])):
+            offset = byte(0xDB2F + i)
+            self.assertEqual(word(0xDB03 + 2*i), point["origin"]["x"])
+            self.assertEqual(word(0xDB19 + 2*i) + offset, point["origin"]["y"])
+            self.assertEqual(byte(0xDB3A + i), 2 + point["StartSegment"] * 2)
+            self.assertEqual(64 - offset if point["StartSegment"] else 64 + offset, point["InitialFrames"])
+        for point in points:
+            route = [tuple(map(int, seg.split(","))) for seg in point["Route"].split(";")]
+            for axis in (0, 1):
+                self.assertEqual(0, sum(step[axis] * step[2] for step in route))
+
+    @unittest.skipUnless(ROMS["X1"].is_file(), "Provide the supported X1 ROM.")
     def test_x1_checkpoint_scroll_programs(self):
         import zipfile
         data = ROMS["X1"].read_bytes()

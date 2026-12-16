@@ -17,6 +17,32 @@ ACTIONS = {
 }
 
 
+def airport_points():
+    # 83:EFFE and 86:DAB5..DAFA. Spawn in descending slot order.
+    rectangle = "0,-1,512;1,0,64;0,1,512;-1,0,64"
+    circuit = "0,-1,96;1,-1,128;1,0,64;0,1,224;-1,0,192"
+    for x, y, start, frames, route in [
+        (624, 1760, 4, 176, circuit), (640, 1600, 3, 160, circuit),
+        (528, 1584, 1, 48, circuit), (448, 1760, 0, 96, circuit),
+        (624, 1376, 2, 128, rectangle), (624, 1184, 2, 320, rectangle),
+        (624, 992, 2, 512, rectangle), (560, 1120, 0, 128, rectangle),
+        (560, 1312, 0, 320, rectangle), (560, 1504, 0, 512, rectangle)
+    ]:
+        yield {"ClassName": "point_path_platform", "Properties": {
+            "origin": {"x": x, "y": y}, "targetname": "airport_circuit",
+            "Route": route, "StartSegment": start, "InitialFrames": frames, "DeckOffset": -13}}
+    # 83:F1AA and 86:DB03..DB45. Slot 11 reads the next table's first word.
+    lifts = [(1968, 728), (2048, 768), (2128, 864), (2224, 848), (2304, 832),
+             (2624, 800), (2720, 800), (2816, 832), (2912, 800), (3024, 800),
+             (3120, 848), (728, 2)]
+    for i in reversed(range(len(lifts))):
+        x, y = lifts[i]
+        yield {"ClassName": "point_path_platform", "Properties": {
+            "origin": {"x": x, "y": y}, "targetname": "airport_lifts",
+            "Route": "0,-1,128;0,0,30;0,1,128;0,0,30",
+            "StartSegment": 2 if i % 2 else 0, "InitialFrames": 62 if i == 11 else 64}}
+
+
 def apply(entries, repo):
     level = json.loads(entries["level.json"])["id"]
     events = [e for e in json.loads(entries["events/native.json"])
@@ -24,6 +50,8 @@ def apply(entries, repo):
     if not events:
         return
     entities = json.loads(entries["entities/entities.json"])
+    if level == "X1/05":
+        entities.extend(airport_points())
     script_id = level + "/crossings"
     target = "$level.crossings"
     entities.append({"ClassName": "logic_script",

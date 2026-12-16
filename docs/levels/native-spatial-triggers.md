@@ -423,7 +423,33 @@ second uses 0F and twelve indices descending from 11. Stages 09 and 10
 use items 13 and 14 with seven and three entries read in reverse from
 86:E467 and 86:E46E respectively.
 
-The generated Lua functions are intentionally empty pending item behavior
-and layer mapping. To supply a stage implementation, add Crossings.lua in
+The generated Lua functions for stages 09, 10 and 11 are intentionally
+empty pending item behavior and layer mapping. To supply a stage implementation, add Crossings.lua in
 tools/levels/hooks/X1/NN with the same callback names and regenerate both
 products. The per-stage file replaces the generated functions as a unit.
+
+### X1 stage 05 moving platforms
+
+Item table 80:F336 sends 0E to 83:EFFE and 0F to 83:F137. The stage hook
+emits point_path_platform entities in descending order. The versioned
+Crossings.lua file calls StartPath and StopPath by shared target name.
+A second start while a child is pending or alive leaves its phase intact.
+Leaving removes the solid sprite. Reentry creates a new one at the authored
+position. The point remains alive outside the viewport.
+
+Route segments use dx,dy,frames separated by semicolons. StartSegment is
+zero-based and InitialFrames overrides only the first duration. Tables
+86:DAB5..DAFA select six rectangular paths and four paths with a diagonal
+climb. The rectangle takes 1152 ticks and the other circuit takes 704.
+86:DB03..DB45 initializes the second group with alternating vertical
+velocities, 128-pixel strokes and 30-tick holds. Index 11 reads across
+the table boundary at X 728, Y 2 and starts two ticks into its descent.
+The ROM regression checks each point against its original initial phase.
+
+LevelSmoke --airport-platforms on X1/05 checkpoint zero follows the camera
+bands uphill, checks both directions and counts, then lets the engine
+carry the player for 16 ticks. This is a controlled camera and player
+fixture. It does not demonstrate full movie parity. The existing platform
+sheet supplies a shared animation. Exact frame art, separate side contact
+rectangles, slot pressure, the 83:F137 secondary spawn of actor 38 and
+native RNG effects remain unverified or unimplemented.

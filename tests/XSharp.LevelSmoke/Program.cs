@@ -210,6 +210,8 @@ internal static class Program
                 engine.GetSoundChannelByIndex(channel).Volume = 0;
             if (args.Contains("--x1-checkpoint-background"))
                 return LevelAnimationSmoke.RunCheckpointBackground(engine);
+            if (args.Contains("--airport-platforms"))
+                return LevelAnimationSmoke.RunAirportPlatforms(engine);
             if (args.Contains("--foreground-blend"))
                 return LevelAnimationSmoke.RunForegroundBlend(engine);
             if (args.Contains("--scene-transfer"))

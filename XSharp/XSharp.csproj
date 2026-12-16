@@ -193,6 +193,7 @@
     <EmbeddedResource Include="Assets\Sprites\Objects\Boomer Kuwanger Elevator.png">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </EmbeddedResource>
+    <EmbeddedResource Include="Assets\Sprites\Objects\Storm Eagle Platform 1.png" />
     <EmbeddedResource Include="Assets\Sprites\Objects\Hover Platform.png">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </EmbeddedResource>

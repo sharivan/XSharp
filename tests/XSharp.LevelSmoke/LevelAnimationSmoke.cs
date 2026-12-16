@@ -4,6 +4,7 @@ using XSharp.Engine;
 using XSharp.Engine.Entities;
 using XSharp.Engine.Entities.Enemies;
 using XSharp.Engine.Entities.Logical;
+using XSharp.Engine.Entities.Objects;
 using XSharp.Math.Fixed.Geometry;
 
 internal static class LevelAnimationSmoke
@@ -38,6 +39,55 @@ internal static class LevelAnimationSmoke
                 $"At {engine.Camera.LeftTop} expected {target}, got {follow.BackgroundCameraPosition}.");
         }
         Console.WriteLine($"PASS: checkpoint {point.Point} tracks {expected} with {follow.Offset}");
+        return 0;
+    }
+
+    internal static int RunAirportPlatforms(BaseEngine engine)
+    {
+        for (int i = 0; i < 300; i++) BaseEngine.RunSingleFrame();
+        engine.Player.GodMode = engine.Player.NoClip = true;
+        engine.Player.Velocity = default;
+        engine.Camera.FocusOn = null!;
+        engine.NoCameraConstraints = true;
+        var script = engine.Entities.OfType<LogicScript>().Single(s => s.TargetName == "$level.crossings");
+        Require(engine.Entities.OfType<PathPlatformPoint>().Count() == 22, "Missing airport platform points.");
+        void Step(int x, int y)
+        {
+            engine.Camera.SetOrigin((x, y), false);
+            engine.Player.Origin = (x, y);
+            BaseEngine.RunSingleFrame();
+            Require(script.LastError == null, $"Airport script error at {x}: {script.LastError}");
+            if (x % 16 != 8) return;
+            int expected = x >= 256 && x < 944 ? 10 : x >= 1600 && x < 3424 ? 12 : 0;
+            var active = engine.Entities.OfType<PathPlatform>().Where(p => p.Alive && !p.MarkedToRemove).ToArray();
+            if (active.Length != expected)
+            {
+                foreach (var l in engine.Console.Lines.TakeLast(10)) Console.WriteLine(l.Text);
+                foreach (var e in engine.Entities.Where(e => e.TargetName?.StartsWith("crossing") == true))
+                    Console.WriteLine($"{e.TargetName} {e.Origin} alive={e.Alive} spawning={e.Spawning}");
+                Console.WriteLine($"pending={engine.EntityOutputs.PendingCount} script={script.Alive} camera={engine.Camera.LeftTop} player={engine.Player.Origin}");
+            }
+            Require(active.Length == expected, $"At {x},{y} expected {expected} platforms, found {active.Length}.");
+            Require(active.All(p => p.CurrentAnimation != null), "Missing platform animation.");
+        }
+        // Follow the climb from checkpoint zero so the camera scans each entering band.
+        static int Height(int x) => x <= 512 ? 1664 : x <= 896 ? 1664 - 2 * (x - 512)
+            : x <= 1152 ? 896 : Math.Max(640, 896 - (x - 1152));
+        for (int x = 128; x <= 3616; x += 4) Step(x, Height(x));
+        for (int x = 3616; x >= 128; x -= 4) Step(x, Height(x));
+        for (int x = 128; x <= 560; x += 4) Step(x, 1664);
+        var carrier = engine.Entities.OfType<PathPlatform>().Single(p => p.Parent.Origin == new Vector(560, 1504));
+        var player = engine.Player;
+        player.NoClip = false;
+        player.Velocity = default;
+        player.Origin = new Vector(carrier.Origin.X, carrier.Hitbox.Top - (player.CollisionBox.Bottom - player.Origin.Y));
+        engine.Camera.SetOrigin(carrier.Origin, false);
+        for (int i = 0; i < 8; i++) BaseEngine.RunSingleFrame();
+        var start = player.Origin;
+        for (int i = 0; i < 16; i++) BaseEngine.RunSingleFrame();
+        Require(player.Landed && player.Origin == start + new Vector(0, -16),
+            $"Rider at {player.Origin}, start {start}, deck {carrier.Hitbox.Top}, landed {player.Landed}.");
+        Console.WriteLine("PASS airport platform groups, reverse crossings and rider transport.");
         return 0;
     }
 
