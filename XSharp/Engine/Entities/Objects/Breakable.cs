@@ -135,7 +135,7 @@ public class Breakable : Enemy
                 if (point.X >= 0 && point.Y >= 0 && point.X < layout.Width && point.Y < layout.Height)
                     layout.SetMapLocal(point, write.Map);
             }
-            var map = position.X < 0 || position.Y < 0 || position.X >= layout.Width || position.Y >= layout.Height ? null : layout.GetMapFrom(position);
+            var map = position.X < 0 || position.Y < 0 || position.X >= layout.Width || position.Y >= layout.Height ? null : layout.GetUnderlyingMap(position);
             if (writes.Length == 0 && map != null)
                 layout.SetMapLocal(position, ReplacementMapOffset is { } offset ? layout.GetMapByID(map.ID + offset) : map.BrokenReplacement);
         }

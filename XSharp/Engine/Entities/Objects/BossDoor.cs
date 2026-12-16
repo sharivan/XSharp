@@ -123,7 +123,7 @@ public class BossDoor : BaseTrigger, IFSMEntity<BossDoorState>, IWorldPlacement
         {
             Vector point = Panel(i);
             if (point.X >= 0 && point.Y >= 0 && point.X < layout.Width && point.Y < layout.Height
-                && layout.GetMapFrom(point) != maps[i])
+                && layout.GetUnderlyingMap(point) != maps[i])
                 layout.SetMapLocal(point, maps[i]);
         }
     }

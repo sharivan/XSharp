@@ -144,7 +144,7 @@ internal sealed class JsonLevelLoader
                 continue;
             var layout = engine.World.ForegroundLayout;
             Vector position = new(change.Col * MAP_SIZE, change.Row * MAP_SIZE);
-            if (ReferenceEquals(layout.GetMapFrom(position), ResolveMap(engine, change.Tilemap, change.From, false)))
+            if (ReferenceEquals(layout.GetUnderlyingMap(position), ResolveMap(engine, change.Tilemap, change.From, false)))
                 layout.SetMapLocal(position, ResolveMap(engine, change.Tilemap, change.To, false));
         }
     }

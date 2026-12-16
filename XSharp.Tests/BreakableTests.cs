@@ -131,8 +131,10 @@ public sealed partial class LadderGapPhysicsTests
         target.RejectedWeapons = RejectedWeaponBehavior.Ignore; damage = 5;
         Assert.False(target.Receive(shot, ref damage)); Assert.Equal(1, shot.Reflections); Assert.Equal(0, damage);
     }
-    [Fact]
-    public void BreakingOneMapReceiverReplacesOnlyItsPlacedCellAndFiresItsOutputOncePerBreak()
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void BreakingOneMapReceiverReplacesOnlyItsPlacedCellAndFiresItsOutputOncePerBreak(bool covered)
     {
         var layout = engine.World.ForegroundLayout;
         var original = layout.AddMap((32, 32), CollisionData.SOLID2);
@@ -140,7 +142,16 @@ public sealed partial class LadderGapPhysicsTests
         var actions = (Dictionary<string, PrecacheAction>)typeof(BaseEngine).GetField("precacheActions", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(engine)!;
         foreach (var type in new[] { typeof(Enemy), typeof(Breakable), typeof(MapReceiver) }) actions[type.AssemblyQualifiedName!] = new PrecacheAction(type) { Called = true };
         MapReceiver receiver = engine.Entities.Create<MapReceiver>(new { Origin = new Vector(40, 40), ReplacementMapOffset = (int?)1 });
+        var cover = layout.AddMap(CollisionData.SOLID);
+        layout.AddMap(CollisionData.DOOR); // A different successor if the visible cover is used.
+        if (covered)
+            layout.PlaceGeometry(receiver, [((32, 32), cover)]);
         int fired = 0; receiver.Broken += _ => fired++; receiver.DestroyPlacement();
+        if (covered)
+        {
+            Assert.Same(cover, layout.GetMapFrom((40, 40)));
+            layout.RemoveGeometry(receiver);
+        }
         Assert.Same(successor, layout.GetMapFrom((40, 40))); Assert.Same(original, layout.GetMapFrom((72, 40)));
         Assert.False(receiver.Respawnable); Assert.Equal(1, fired);
     }

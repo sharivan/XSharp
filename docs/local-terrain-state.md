@@ -5,6 +5,14 @@ must change a placed cell rather than editing one of those templates. Use
 `Layout.SetMapLocal(position, preparedMap)` for that operation. `SetMap` retains
 its template-editing semantics for existing construction/editor callers.
 
+When an object covers a cell, `GetMapFrom` returns the top placement for
+rendering and collision. Read `GetUnderlyingMap` before a conditional
+`SetMapLocal` edit. This keeps the comparison and the write on the same
+terrain cell, including when the underlying cell is empty. The last placement
+to leave reveals the edited terrain. Inventory variants, door floors and
+breakable successor offsets follow this rule. Direct player contact still
+tests the visible surface and cannot break a hidden tile through a cover.
+
 The first edit to a placed scene copies its block references; the first edit to
 a placed block copies its map references. Other cells keep the original nodes.
 Already prepared maps, tiles, palettes and textures are reused. A rendered copy

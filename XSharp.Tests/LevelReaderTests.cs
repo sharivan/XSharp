@@ -101,6 +101,11 @@ public class LevelReaderTests : IDisposable
         Assert.Throws<ArgumentOutOfRangeException>(() => engine.Object.ResolveLevelMap("missing", 0));
     }
 
+    private sealed class TerrainCover : XSharp.Engine.Entities.Entity
+    {
+        protected override XSharp.Math.Fixed.Geometry.Box GetHitbox() => default;
+    }
+
     [Theory]
     [InlineData(2, "triad_thunder", "4138c5e21479bae66482f657f8b0b3fca60bf6019391ddd781569f53bf59eae5")]
     [InlineData(3, "parasitic_bomb", "466d31fae53567f00427ad66755807ce863d3ee47ecc5c19070708bd207137ba")]
@@ -135,6 +140,32 @@ public class LevelReaderTests : IDisposable
         Assert.Equal(expected, Digest());
         string saved = layout.CaptureMapChanges();
         Assert.NotEqual("[]", saved);
+
+        // A temporary solid may hide the original cell or impersonate it on top of a script edit.
+        var cell = package.Entries["layouts/variants.json"][0].GetProperty("changes")[0];
+        var point = new XSharp.Math.Fixed.Geometry.Vector(cell.GetProperty("col").GetInt32() * 16,
+            cell.GetProperty("row").GetInt32() * 16);
+        var replacement = layout.GetMapFrom(point);
+        layout.ResetMapChanges();
+        var original = layout.GetMapFrom(point);
+        var edited = Enumerable.Range(1, 4).Select(layout.GetMapByID).First(m => m != original && m != replacement);
+        var lower = new TerrainCover();
+        var upper = new TerrainCover();
+        layout.PlaceGeometry(lower, [(point, replacement)]);
+        layout.PlaceGeometry(upper, [(point, edited)]);
+        loader.ApplyForegroundVariants(host);
+        Assert.Same(edited, layout.GetMapFrom(point));
+        layout.RemoveGeometry(lower);
+        Assert.Same(edited, layout.GetMapFrom(point));
+        layout.RemoveGeometry(upper);
+        Assert.Same(replacement, layout.GetMapFrom(point));
+        Assert.Equal(saved, layout.CaptureMapChanges());
+
+        layout.SetMapLocal(point, edited);
+        layout.PlaceGeometry(lower, [(point, original)]);
+        loader.ApplyForegroundVariants(host);
+        layout.RemoveGeometry(lower);
+        Assert.Same(edited, layout.GetMapFrom(point));
 
         Assert.Equal(3, loader.CheckpointCount);
         for (ushort checkpoint = 0; checkpoint < loader.CheckpointCount; checkpoint++)

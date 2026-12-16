@@ -122,6 +122,28 @@ public sealed class LocalMapChangesTests : IDisposable
     }
 
     [Fact]
+    public void DoorPreparesItsFloorEvenWhenAnotherPlacementLooksLikeTheFloor()
+    {
+        var grid = CreateWorld().ForegroundLayout;
+        var floor = grid.AddMap(CollisionData.NONE);
+        var closed = grid.AddMap(CollisionData.DOOR);
+        grid.SetMapLocal((16, 16), closed);
+        var block = new BlockSprite();
+        grid.PlaceGeometry(block, [((16, 16), floor)]);
+        var door = new BossDoor
+        {
+            Origin = (24, 39),
+            OpeningMaps = Enumerable.Repeat((ushort) floor.ID, 6).ToArray(),
+            ClosingMaps = Enumerable.Repeat((ushort) closed.ID, 6).ToArray()
+        };
+        door.OnStartClosed(false);
+        Assert.Same(closed, grid.GetMapFrom((16, 16)));
+        door.OnStartOpening();
+        grid.RemoveGeometry(block);
+        Assert.Same(floor, grid.GetMapFrom((16, 16)));
+    }
+
+    [Fact]
     public void DoorRevealsUnderlayWithoutErasingASecondPlacement()
     {
         var grid = CreateWorld().ForegroundLayout;

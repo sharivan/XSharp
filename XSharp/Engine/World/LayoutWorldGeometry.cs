@@ -25,6 +25,10 @@ public abstract partial class Layout
     internal readonly List<Sprite> StaticPoses = [];
     private long placementOrder;
 
+    // Match SetMapLocal: edits target the terrain beneath all temporary placements.
+    internal Map GetUnderlyingMap(Vector position)
+        => covers.TryGetValue(GetMapCellFromPos(position), out var cover) ? cover.Underlay : GetMapFrom(position);
+
     internal long PlaceGeometry(Entity owner, (Vector Position, Map Map)[] pattern, long order = 0)
     {
         if (footprints.ContainsKey(owner))
