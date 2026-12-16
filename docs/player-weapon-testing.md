@@ -253,6 +253,19 @@ requested weapons. `XSHARP_WEAPON` selects from the resulting inventory.
 Invalid IDs reject the request before any changes. Leave the replacement
 variable unset to preserve the starting inventory.
 
+Query `player_weapon` for the current selection. Use `set player_weapon spin_wheel`
+or `set player_weapon buster` to switch without granting weapons or refilling
+ammo. Selection does not require cheats. To start with the X2 inventory and
+Spin Wheel selected in the Sandbox, set both variables:
+
+```ini
+XSHARP_CVAR_PLAYER_WEAPONS=x2
+XSHARP_CVAR_PLAYER_WEAPON=spin_wheel
+```
+
+An explicit `XSHARP_WEAPON` or `XSHARP_ARMOR_ABILITY` takes precedence over
+`XSHARP_CVAR_PLAYER_WEAPON`.
+
 The existing armor, HP and sound convars retain their own environment
 bindings. See [armor configuration](development/player-armors.md) and
 [Spin Wheel implementation status](parity/x2-spin-wheel/README.md).

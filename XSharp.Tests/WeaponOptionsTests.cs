@@ -24,6 +24,50 @@ public sealed class WeaponOptionsTests
         return engine;
     }
     [Fact]
+    public void SelectedWeaponVariableTracksLiveChangesAndRestoresAfterTheInventory()
+    {
+        var engine = Engine();
+        engine.ApplyInitialWeaponOptions(name => name switch
+        {
+            "XSHARP_CVAR_PLAYER_WEAPONS" => "all",
+            "XSHARP_CVAR_PLAYER_WEAPON" => "beta",
+            _ => null
+        });
+        Assert.Equal("beta", engine.SelectedSpecialWeapon?.Id);
+        var selected = engine.Console.Variables["player_weapon"];
+        Assert.Equal("beta", selected.String);
+        Assert.False(engine.Console.Cheats);
+        Execute(engine, "player_weapon alpha");
+        Assert.Equal("alpha", engine.SelectedSpecialWeapon?.Id);
+        Execute(engine, "player_weapon gamma");
+        Assert.Equal("alpha", selected.String);
+        Assert.False(engine.GameManager.Context.WeaponEnergy.ContainsKey("gamma"));
+        string state = engine.Console.CaptureState();
+        Execute(engine, "sv_cheats 1; player_weapons none");
+        Assert.Equal("buster", selected.String);
+        engine.Console.RestoreState(state);
+        Assert.Equal("alpha", selected.String);
+        Execute(engine, "weapon_select beta");
+        Assert.Equal("beta", selected.String);
+        Execute(engine, "set player_weapon buster");
+        Assert.Null(engine.SelectedSpecialWeapon);
+    }
+
+    [Fact]
+    public void SelectedWeaponVariableDefersToExistingLaunchNames()
+    {
+        var engine = Engine();
+        engine.ApplyInitialWeaponOptions(name => name switch
+        {
+            "XSHARP_WEAPONS" => "all",
+            "XSHARP_WEAPON" => "alpha",
+            "XSHARP_CVAR_PLAYER_WEAPON" => "beta",
+            _ => null
+        });
+        Assert.Equal("alpha", engine.SelectedSpecialWeapon?.Id);
+    }
+
+    [Fact]
     public void InventoryVariableReplacesOnlyOrdinaryWeaponsAndPreservesTheirEnergy()
     {
         var engine = Engine();

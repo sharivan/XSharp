@@ -11,6 +11,13 @@ public abstract partial class BaseEngine
     [XSharp.Serialization.NotSerializable] private bool initialWeaponOptionsApplied;
 
     private const string WeaponInventoryEnvironment = "XSHARP_CVAR_PLAYER_WEAPONS";
+    private const string WeaponSelectionEnvironment = "XSHARP_CVAR_PLAYER_WEAPON";
+
+    private void SelectOwnedWeapon(string id)
+    {
+        if (!TrySelectWeapon(id == "buster" ? null : id))
+            throw new ConsoleCommandException("Unknown or unowned weapon.");
+    }
 
     private IEnumerable<string> OwnedWeaponIds() => specialWeapons.Values
         .Where(w => w.Definition.ArmorAbility == null && GameManager?.Context?.WeaponEnergy.ContainsKey(w.Definition.Id) == true)
@@ -99,6 +106,8 @@ public abstract partial class BaseEngine
             }
             selection = abilitySelection;
         }
+        else
+            selection ??= read(WeaponSelectionEnvironment)?.Trim();
         if (replacement == null && string.IsNullOrWhiteSpace(inventory) && string.IsNullOrWhiteSpace(selection)) return;
         try
         {

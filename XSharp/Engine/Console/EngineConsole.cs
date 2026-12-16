@@ -132,6 +132,9 @@ public abstract partial class BaseEngine
             EnvironmentVariable = WeaponInventoryEnvironment,
             ResetOnCheatsDisabled = false
         });
+        // Register after armor and inventory so console snapshots restore ownership first.
+        Var("player_weapon", "buster", "Selected weapon ID or buster. Selection does not grant ownership.",
+            ConVarType.String, get: () => SelectedSpecialWeapon?.Id ?? "buster", set: SelectOwnedWeapon);
         Var("player_hadouken", "0", "Own the X1 Hadouken command technique (requires 32 HP).", ConVarType.Boolean, ConFlags.Cheat,
             get: () => PlayerHasHadouken ? "1" : "0", set: text => PlayerHasHadouken = B(text), environment: "XSHARP_HADOUKEN");
         Var("player_shoryuken","0","Own the X2 Shoryuken command technique (requires 32 HP).",ConVarType.Boolean,ConFlags.Cheat,
@@ -179,8 +182,7 @@ public abstract partial class BaseEngine
         Cmd("weapon_select", "weapon_select <id|buster>: select an owned weapon.", a =>
         {
             a.Require(2, 2, "weapon_select <id|buster>");
-            if (!TrySelectWeapon(a[1] == "buster" ? null : a[1]))
-                throw new ConsoleCommandException("Unknown or unowned weapon.");
+            SelectOwnedWeapon(a[1]);
         });
         Cmd("armor_ability_list", "List armor-owned actions and their equipment requirements.", a =>
         {

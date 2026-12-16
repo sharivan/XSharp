@@ -6844,7 +6844,7 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
         // Convar environment bindings are startup state, not first-frame gameplay commands.
         // Import after profile/host configuration and before any entity or asset is loaded.
         // Weapon IDs are registered during precache. Resolve the inventory and startup selection together there.
-        instance.Console.ApplyEnvironment(name => name == WeaponInventoryEnvironment ? null : Environment.GetEnvironmentVariable(name));
+        instance.Console.ApplyEnvironment(name => name is WeaponInventoryEnvironment or WeaponSelectionEnvironment ? null : Environment.GetEnvironmentVariable(name));
         Engine = instance;
         instance.Initialize(initializers);
     }
