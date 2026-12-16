@@ -65,8 +65,32 @@ window and the distributed stage 02 only selects bank 0.
 
 Run `python tools/levels/regenerate_levels.py --game X1 --game X2 --stage 0`
 to rebuild the Intro packages and editable projects. These are resource
-switches. This does not establish a repeating animation clock, emulate
-WRAM-sourced transfers or reproduce native DMA timing.
+switches. This does not establish a repeating animation clock or reproduce
+native DMA timing.
+
+### X3 staged tile transfers
+
+The source $7F:0000 is the output of the object graphics loader. At $00:B1FC
+the stage and object selector index the two directories relative to $08:8623.
+The first byte selects a five-byte graphics descriptor at $06:F732 + ID * 5.
+$00:B730 starts the LZ decode into bank $7F. The object destination $8000
+bypasses the usual object tile remapping at $00:B2DB.
+
+| Stage | Tile selector | Object selector | Graphics ID | Compressed source | Bytes | VRAM word |
+| --- | --- | --- | --- | --- | --- | --- |
+| 00 | 1 | 0F | 81 | 27:8799 | 1960 | 4000 |
+| 00 | 2 | 10 | 82 | 27:99F4 | 2000 | 4000 |
+| 00 | 3 | 11 | A2 | 28:B8C2 | 18A0 | 0000 |
+| 00 | 4 | 12 | A3 | 28:BFF4 | 1000 | 07FC |
+| 03 | 1 | 13 | 55 | 22:9E17 | 1000 | 5800 |
+
+$03:ACB6 selects object 0F and waits before requesting tile bank 1.
+$03:C526 pairs object 13 with tile bank 1. For Intro banks 2–4 the pairing
+is inferred from the consecutive $8000 entries and their matching lengths.
+The snapshots verify the decoded bytes independently of event timing. Only
+the first two destinations overlap the decoded map window. Both packaged
+stages still use tile selector zero. Reconstructing an explicit selector
+does not activate a cutscene or schedule transfers during gameplay.
 
 The trailing palette request is always $000C across the reviewed directories
 (7 X1, 3 X2 and 17 X3 records counting shared references). The callees at

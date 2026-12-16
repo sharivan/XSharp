@@ -794,6 +794,32 @@ public partial class MMXCore : SNESCore
 
     private static readonly IComparer<STileInfo> TileSortComparer = new TileSortComparator();
 
+    // X3 stages graphics at $7F:0000 through the object loader ($00:B1FC).
+    // Only these selector pairs use an entire decompressed bank as a DMA source.
+    private void LoadX3StagedTiles(uint selector, ushort dest, ushort size)
+    {
+        uint bank = (Level, selector) switch
+        {
+            (0, >= 1 and <= 4) => 0x0E + selector,
+            (3, 1) => 0x13,
+            _ => 0
+        };
+        if (bank == 0)
+            return;
+
+        uint directory = Snes2pc(p_gfxobj[Type]);
+        uint stage = directory + ReadWord(directory + (uint)Level * 2);
+        uint entry = directory + ReadWord(stage + bank * 2);
+        uint graphics = Snes2pc(p_gfxpos[Type]) + 2 + (uint)rom[entry] * 5;
+        if (ReadWord(entry + 1) != 0x8000 || ReadWord(graphics + 3) != size || dest + size > vram.Length)
+            throw new System.IO.InvalidDataException("Invalid X3 staged graphics transfer.");
+
+        uint source = Snes2pc(ReadDWord(graphics) & 0xFFFFFF);
+        byte[] staging = new byte[size];
+        CompressionCore.GFXRLE(rom, 0, staging, 0, (int)source, size, Type);
+        Array.Copy(staging, 0, vram, dest, size);
+    }
+
     public void LoadTiles()
     {
         byte tileSelect = (byte) TileLoad;
@@ -831,9 +857,6 @@ public partial class MMXCore : SNESCore
                     break;
                 ushort dest = unchecked((ushort)((ReadWord(entry + 2) << 1) - 0x2000));
                 uint address = ReadDWord(entry + 4) & 0xFFFFFF;
-                // WRAM graphics (e.g. Zero's entrance) are produced at runtime.
-                if ((address >> 16) is 0x7E or 0x7F)
-                    continue;
                 if (dest < 0x8000)
                 {
                     tileDecStart = Math.Min(tileDecStart, (uint)dest / 32);
@@ -842,6 +865,12 @@ public partial class MMXCore : SNESCore
                 // Build a checkpoint snapshot with earlier banks still resident.
                 if (i > tileSelect)
                     continue;
+                if ((address >> 16) is 0x7E or 0x7F)
+                {
+                    if (Type == 2 && address == 0x7F0000)
+                        LoadX3StagedTiles(i, dest, size);
+                    continue;
+                }
                 tileDecSize = size;
                 tileDecDest = dest;
                 tileDecPos = Snes2pc(address);

@@ -85,6 +85,29 @@ public sealed class NativeLevelAnimationTests
         }
     }
 
+    [SupportedRomFact(2)]
+    public void DynamicTileTransferX3ReconstructsStagedGraphics()
+    {
+        var rom = File.ReadAllBytes(RomPath(2));
+        int header = rom.Length % 32768;
+        Assert.Equal("A90F8D181F22DCB100", Convert.ToHexString(rom.AsSpan(header + 0x1ACBB, 9)));
+        Assert.Equal("A9018D191F22A5B500", Convert.ToHexString(rom.AsSpan(header + 0x1ACD2, 9)));
+        Assert.Equal("A9138D181FA9018D191F22DCB100", Convert.ToHexString(rom.AsSpan(header + 0x1C530, 14)));
+        // Hash independent LZ decodes, including transfers outside the map window.
+        foreach (var (stage, selector, dest, size, hash) in new[]
+        {
+            (0, 1, 0x6000, 0x1960, "0c9725f929e096a80d1ccb34adb7f0cef500ae38e4b391c5947271568758755b"),
+            (0, 2, 0x6000, 0x2000, "ff563dfcb3687e00a2cd7b1306c4808ebbc3d6e1b8d66f5af3b0d525f8235541"),
+            (0, 3, 0xE000, 0x18A0, "e564ad82d4a5be1ddaffce84ba4833035023046d8dbc180199048d709681e19b"),
+            (0, 4, 0xEFF8, 0x1000, "48115b9fe0d7ac06dac90a8d71c8947e7591773f210cbb95205a713a29b71616"),
+            (3, 1, 0x9000, 0x1000, "eade4e263c07cdeb1d448296153bf34c26b939423dabf7aaf7d9e4b888200a44")
+        })
+        {
+            using var probe = new TileTransferProbe();
+            Assert.Equal(hash, probe.Transfer(2, (ushort)stage, selector, dest, size));
+        }
+    }
+
     [SupportedRomFact(0)]
     public void DynamicTileTransferX1IntroLoadsSecondBank()
     {
