@@ -128,6 +128,7 @@ internal static class LevelEntityLoader
             return data;
         }
         PrepareItemTracerTargets(package, result);
+        var gates = new HashSet<(Vector, int)>();
         var markers = new Dictionary<(Vector, int), CheckpointActivation>();
         // Match the exported placement, leaving hand-authored splitters local to their touch boxes.
         var streamed = new HashSet<(Vector, Entities.Triggers.DynamicProperty, Entities.Triggers.SplitterTriggerOrientation)>();
@@ -137,6 +138,12 @@ internal static class LevelEntityLoader
                 if (record.GetProperty("type").GetInt32() != 2)
                     continue;
                 int eventId = record.GetProperty("id").GetInt32();
+                if (eventId == 2 && package.Game == Content.OriginalGame.X1)
+                {
+                    gates.Add((new Vector(record.GetProperty("x").GetInt32(), record.GetProperty("y").GetInt32()),
+                        record.GetProperty("subtype").GetByte()));
+                    continue;
+                }
                 if (eventId == 0x0B)
                 {
                     int parameter = record.GetProperty("subtype").GetByte();
@@ -359,11 +366,39 @@ internal static class LevelEntityLoader
             else if (name == "trigger_checkpoint")
             {
                 ushort point = properties.GetProperty("id").GetUInt16();
+                var placement = JsonLevelLoader.Position(properties.GetProperty("origin"));
+                if (gates.Remove((placement, point)))
+                {
+                    // Pre-clear-gate packages stored the row index as a checkpoint.
+                    var (top, middle, bottom, right, respawn) = point switch
+                    {
+                        0 => (2, 2, 2, 3584, 1),
+                        1 => (0, 0, 0, 5376, -1),
+                        2 => (54, 138, 174, 768, 1),
+                        3 => (204, 209, 209, 1280, 2),
+                        4 => (54, 138, 174, 1792, 3),
+                        5 => (474, 475, 475, 2816, 4),
+                        6 => (158, 149, 149, 4352, 5),
+                        _ => throw new InvalidDataException("Unknown fortress gate.")
+                    };
+                    result.Add(engine =>
+                    {
+                        Entities.Logical.ClearGate gate = engine.Entities.Create<Entities.Logical.ClearGate>();
+                        gate.Origin = placement;
+                        gate.TopMap = top;
+                        gate.MiddleMap = middle;
+                        gate.BottomMap = bottom;
+                        gate.CameraRight = right;
+                        gate.RespawnPoint = respawn;
+                        ApplyMetadata(gate, properties, editorTarget, outputIdentity);
+                        gate.Place(false);
+                    });
+                    continue;
+                }
                 if (!package.Entries.TryGetValue("checkpoints/checkpoints.json", out var checkpoints) || point >= checkpoints.GetArrayLength())
                     throw new InvalidDataException("Checkpoint trigger references a missing checkpoint.");
-                var origin = JsonLevelLoader.Position(properties.GetProperty("origin"));
-                markers.Remove((origin, point), out var activation);
-                result.Add(engine => ApplyMetadata(engine.AddCheckpointTrigger(point, origin, activation), properties, editorTarget, outputIdentity));
+                markers.Remove((placement, point), out var activation);
+                result.Add(engine => ApplyMetadata(engine.AddCheckpointTrigger(point, placement, activation), properties, editorTarget, outputIdentity));
             }
             else if (name == "trigger_camera_lock")
             {

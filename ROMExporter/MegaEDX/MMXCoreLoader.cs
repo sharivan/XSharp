@@ -447,6 +447,20 @@ public class MMXCoreLoader(LevelWriter writer) : MMXCore
                                 break;
                             }
 
+                            case 0x02 when Type == 0 && info.eventSubId < 7:
+                            {
+                                int index = info.eventSubId;
+                                int maps = (int)Snes2pc(0x86E41A) + 6 * index;
+                                props.origin = new Vector(info.xpos, info.ypos);
+                                props.TopMap = ReadWord(maps);
+                                props.MiddleMap = ReadWord(maps + 2);
+                                props.BottomMap = ReadWord(maps + 4);
+                                props.CameraRight = ReadWord((int)Snes2pc(0x86E444) + 2 * index) + SCREEN_WIDTH;
+                                props.RespawnPoint = (int)(sbyte)rom[Snes2pc(0x86E452) + index];
+                                writer.AddEntity("logic_clear_gate", props);
+                                break;
+                            }
+
                             case 0x02:
                             case 0x0B: // checkpoint trigger
                             {

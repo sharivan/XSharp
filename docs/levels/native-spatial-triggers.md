@@ -37,9 +37,31 @@ The ROM and placement regression is in `test_native_event_handlers.py`.
 `StreamedCheckpointTests` exercises all four sides, integer equality,
 progression, camera retention and reentry. Movie timing remains open.
 
-X1 event 02 is separate. Its seven fortress placements use the dispatcher
-at 87:F797, a slot scan and three timed steps before a conditional write
-to 1F81. They still need a dedicated controller and are excluded here.
+## X1 fortress gates (type 2, event 02)
+
+The seven placements in decimal stages 9, 10 and 11 use 87:F797. The
+exporter reads three foreground map words per row at 86:E41A, the maximum
+camera origin at 86:E444 (add 256 for the right edge) and the signed
+checkpoint byte at 86:E452. It exports these properties on
+`logic_clear_gate`. Older packages are upgraded in memory only when their
+native event, origin and old index match. Authored touch markers still work.
+
+* 87:F7A4 checks the current checkpoint. An already-cleared gate sets the
+  left camera bound to the next 16-pixel column and exits. Stage 9 uses FF,
+  which bypasses this shortcut and leaves the respawn point unchanged.
+* Otherwise the gate waits for all 15 enemy slots at 0E68..1227 to clear.
+  Once clear the countdown runs independently of subsequent arrivals.
+* 87:F7F1, 87:F829 and 87:F861 replace foreground maps at Y, Y+16 and
+  Y+32 after 60, 70 and 80 updates. The final step releases the right
+  camera bound and records the nonnegative respawn point.
+
+The Python regression pins the routine and compares all exported rows
+against the ROM. FortressCheckpointTests checks timing, occupied slots,
+reentry, respawn and legacy loading. The engine also considers active
+enemy actors without reserved slots. This approximation and the ordering
+relative to boss retirement need movie validation. The 84:A4AB helper before
+each write uses the shared small explosion and sound 23. Tests verify
+three effect requests and their coordinates, not mixed audio timing.
 
 ## Camera region
 

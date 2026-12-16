@@ -122,6 +122,39 @@ class NativeEventHandlersTests(unittest.TestCase):
         check(0x04E2A3, "AD5D1F 8904 D012 E602 E602 EE191F AD191F C904 B004 22A5B500")
         check(0x04E393, "08 C220 E210 AD5D1E 38 ED7A1E 8D0000 ADBD00 38 E90200 18 6D0000 8DBD00")
 
+    @unittest.skipUnless(ROMS["X1"].is_file(), "Provide the X1 ROM.")
+    def test_fortress_gates_follow_source_rows_and_camera_edges(self):
+        import struct
+        import zipfile
+        rom = ROMS["X1"].read_bytes()
+        rom = rom[len(rom) % 32768:]
+        handler = rom[0x3F797:0x3F89D]
+        self.assertEqual(hashlib.sha256(handler).hexdigest(),
+                         "5fa5f65353893ce3b5ce94a90458472a19537d7551fbf236042b6fec7bda014b")
+        rows = []
+        for path in (ROOT / "XSharp.LevelSandbox/Assets/Levels/X1").glob("*.xlevel"):
+            with zipfile.ZipFile(path) as package:
+                events = json.loads(package.read("events/native.json"))
+                entities = json.loads(package.read("entities/entities.json"))
+            expected = []
+            for event in events:
+                if event["type"] != 2 or event["id"] != 2:
+                    continue
+                index = event["subtype"]
+                rows.append(index)
+                maps = struct.unpack_from("<3H", rom, 0x3641A + 6 * index)
+                right = struct.unpack_from("<H", rom, 0x36444 + 2 * index)[0] + 256
+                point = struct.unpack_from("b", rom, 0x36452 + index)[0]
+                expected.append((event["x"], event["y"], *maps, right, point))
+            actual = []
+            for entity in entities:
+                if entity["ClassName"] == "logic_clear_gate":
+                    p = entity["Properties"]
+                    actual.append((int(p["origin"]["x"]), int(p["origin"]["y"]), p["TopMap"],
+                                   p["MiddleMap"], p["BottomMap"], p["CameraRight"], p["RespawnPoint"]))
+            self.assertCountEqual(expected, actual, path)
+        self.assertEqual(sorted(rows), list(range(7)))
+
     def test_unreviewed_rom_is_rejected(self):
         with self.assertRaisesRegex(ValueError, "Unsupported ROM"):
             source.extract(bytes(32768))
