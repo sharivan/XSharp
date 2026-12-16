@@ -128,4 +128,22 @@ retain the original touch-driven behavior.
 The ROM checks in test_native_event_handlers.py pin both helper spans and
 dispatch order. StreamedSplitterTests exercises crossing, retirement and a
 fresh baseline after camera reentry. This is static and simulated evidence.
-Live movie timing and swaps of distinct graphics resources remain to verify.
+Live movie timing remains to verify.
+
+## Package graphics switching
+
+Level loading and graphics device reset prepare one CPU atlas per layout and
+distinct snapshot, with palette bindings shared through the engine cache.
+Selectors that alias the same snapshot share the prepared layers. Changing a
+selector updates existing texture rows only when the indexed pixels differ.
+This trades additional loading work and resident CPU memory for removing
+archive reads, entity preparation and new texture allocation from a crossing.
+
+LevelReaderTests checks different pixel and palette values in a synthetic
+archive, including two aliases and return to the base. Its imported-level
+test starts at the last listed state, cycles all available selectors and
+checks both texture identities, pixel buffers and the foreground palette on
+return. The 2026-12-16 inventory had 1,701 states across 41 levels with 176
+distinct per-level snapshots including the base. These are memory texture
+checks. They do not establish real driver latency or the correct original
+frame for a given selector change.

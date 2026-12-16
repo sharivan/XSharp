@@ -53,11 +53,16 @@ internal sealed class JsonLevelLoader
     private readonly IReadOnlyList<Action<BaseEngine>> entities;
     private readonly Dictionary<string, JsonElement> tilemaps;
     private readonly Dictionary<string, JsonElement> tilesets;
-    private readonly Dictionary<string, JsonElement> palettes;
+    private sealed record PreparedLayer(string Name, LevelAtlas Atlas, Palette Palette);
+    private readonly Dictionary<LevelResourceState, PreparedLayer[]> graphics = [];
+    private PreparedLayer[] activeGraphics;
     private readonly Dictionary<string, LevelAtlas> atlases = [];
 
-    internal JsonLevelLoader(LevelPackage package)
+    private readonly LevelPackage resourceRoot;
+
+    internal JsonLevelLoader(LevelPackage package, LevelPackage resourceRoot = null)
     {
+        this.resourceRoot = resourceRoot;
         this.package = package;
         if (package.Entries["level.json"].TryGetProperty("music", out var musicValue))
             music = LevelSoundDefinition.Read(musicValue);
@@ -82,7 +87,6 @@ internal sealed class JsonLevelLoader
         _ = Camera;
         tilemaps = package.Resources("tilemaps").ToDictionary(value => value.GetProperty("name").GetString());
         tilesets = package.Resources("tilesets").ToDictionary(value => value.GetProperty("name").GetString());
-        palettes = package.Resources("palettes").ToDictionary(value => value.GetProperty("name").GetString());
         // Keep native IDs as O(1) array lookups while walking the layout.
         var blocks = package.Entries["blocks/blocks.json"].EnumerateArray().ToArray();
         var scenes = package.Entries["scenes/scenes.json"].EnumerateArray().ToArray();
@@ -277,58 +281,106 @@ internal sealed class JsonLevelLoader
                 }
         }
     }
+    // Prepare once per distinct snapshot, even when dozens of selector triples alias it.
+    // Device resets rebuild the palette bindings and upload the currently selected state.
     internal void ApplyGraphics(BaseEngine engine)
     {
-        foreach (var item in atlases)
-            ApplyGraphicsForLayout(engine, item.Key, item.Value);
-    }
-    private void ApplyGraphicsForLayout(BaseEngine engine, string name, LevelAtlas atlas)
-    {
-        var texture = engine.CreateEmptyTexture(LevelAtlas.Width, LevelAtlas.Height);
-        try
+        graphics.Clear();
+        activeGraphics = null;
+        var root = resourceRoot ?? package;
+        var prepared = new Dictionary<LevelPackage, PreparedLayer[]>();
+        foreach (var state in root.AvailableResourceStates)
         {
-            var rectangle = texture.LockRectangle();
+            var snapshot = root.ForResources(state);
+            if (!prepared.TryGetValue(snapshot, out var layers))
+            {
+                var colors = snapshot.Resources("palettes").ToDictionary(value => value.GetProperty("name").GetString());
+                layers = atlases.Select(item =>
+                {
+                    var atlas = snapshot == package ? item.Value : new LevelAtlas(snapshot, item.Value.MapOffsets.Keys);
+                    var palette = atlas.PaletteName == null ? null : PreparePalette(engine, colors[atlas.PaletteName]);
+                    return new PreparedLayer(item.Key, atlas, palette);
+                }).ToArray();
+                prepared.Add(snapshot, layers);
+            }
+            graphics.Add(state, layers);
+        }
+        SelectGraphics(engine, resourceRoot == null ? package.DefaultResources : engine.CurrentResourceState);
+    }
+
+    private static Palette PreparePalette(BaseEngine engine, JsonElement source)
+    {
+        var colors = source.GetProperty("colors").EnumerateArray().Select(value =>
+            Color.FromRgba(uint.Parse(value.GetString().AsSpan(1), NumberStyles.HexNumber, CultureInfo.InvariantCulture))).ToArray();
+        string hash = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(source.GetRawText())));
+        return engine.PrecachePalette("$level." + hash, colors, raiseExceptionIfNameAlreadyExists: false);
+    }
+
+    internal void SelectGraphics(BaseEngine engine, LevelResourceState state)
+    {
+        if (!graphics.TryGetValue(state, out var layers))
+            throw new System.IO.InvalidDataException($"Unknown level resource state {state.Key}.");
+        if (layers == activeGraphics)
+            return;
+
+        for (int i = 0; i < layers.Length; i++)
+        {
+            var (name, atlas, palette) = layers[i];
+            var extra = name is "ForegroundLayout" or "BackgroundLayout" ? null
+                : engine.World.DecorativeLayers.Single(l => l.Name == name);
+            var texture = activeGraphics == null ? null : name switch
+            {
+                "ForegroundLayout" => engine.ForegroundTilemap,
+                "BackgroundLayout" => engine.BackgroundTilemap,
+                _ => extra.PreparedTexture
+            };
+            bool allocate = texture == null;
+            if (allocate)
+                texture = engine.CreateEmptyTexture(LevelAtlas.Width, LevelAtlas.Height);
             try
             {
-                for (int row = 0; row < LevelAtlas.Height; row++)
-                    Marshal.Copy(atlas.Pixels, row * LevelAtlas.Width, rectangle.DataPointer + row * rectangle.Pitch, LevelAtlas.Width);
+                if (allocate || !atlas.Pixels.AsSpan().SequenceEqual(activeGraphics[i].Atlas.Pixels))
+                    Upload(texture, atlas);
             }
-            finally
+            catch
             {
-                texture.UnlockRectangle();
+                if (allocate)
+                    texture.Dispose();
+                throw;
+            }
+
+            if (extra != null)
+            {
+                if (allocate)
+                    extra.ReleaseGraphics();
+                extra.PreparedTexture = texture;
+                extra.PreparedPalette = palette;
+            }
+            else if (name == "BackgroundLayout")
+            {
+                engine.BackgroundTilemap = texture;
+                engine.BackgroundPalette = palette;
+            }
+            else
+            {
+                engine.ForegroundTilemap = texture;
+                engine.ForegroundPalette = palette;
             }
         }
-        catch
-        {
-            texture.Dispose();
-            throw;
-        }
-
-        Palette palette = null;
-        if (atlas.PaletteName != null)
-        {
-            var source = palettes[atlas.PaletteName];
-            var colors = source.GetProperty("colors").EnumerateArray().Select(value => Color.FromRgba(uint.Parse(value.GetString().AsSpan(1), NumberStyles.HexNumber, CultureInfo.InvariantCulture))).ToArray();
-            string hash = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(source.GetRawText())));
-            palette = engine.PrecachePalette("$level." + hash, colors, raiseExceptionIfNameAlreadyExists: false);
-        }
-        if (name is not ("ForegroundLayout" or "BackgroundLayout"))
-        {
-            var extra = engine.World.DecorativeLayers.Single(l => l.Name == name);
-            extra.ReleaseGraphics(); extra.PreparedTexture = texture; extra.PreparedPalette = palette;
-        }
-        else if (name == "BackgroundLayout")
-        {
-            engine.BackgroundTilemap?.Dispose();
-            engine.BackgroundTilemap = texture;
-            engine.BackgroundPalette = palette;
-        }
-        else
-        {
-            engine.ForegroundTilemap?.Dispose();
-            engine.ForegroundTilemap = texture;
-            engine.ForegroundPalette = palette;
-        }
+        activeGraphics = layers;
     }
 
+    private static void Upload(ITexture texture, LevelAtlas atlas)
+    {
+        var rectangle = texture.LockRectangle();
+        try
+        {
+            for (int row = 0; row < LevelAtlas.Height; row++)
+                Marshal.Copy(atlas.Pixels, row * LevelAtlas.Width, rectangle.DataPointer + row * rectangle.Pitch, LevelAtlas.Width);
+        }
+        finally
+        {
+            texture.UnlockRectangle();
+        }
+    }
 }

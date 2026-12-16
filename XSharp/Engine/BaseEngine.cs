@@ -2591,10 +2591,8 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
     {
         if (state == CurrentResourceState)
             return;
-        var selected = new JsonLevelLoader(CurrentLevelPackage.ForResources(state));
-        selected.ApplyGraphics(this);
+        customLevel.SelectGraphics(this, state);
         CurrentResourceState = state;
-        customLevel = selected;
     }
 
     public void LoadLevelPackage(string path, ushort checkpoint = 0)
@@ -2610,7 +2608,7 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
         var prepared = new JsonLevelLoader(package);
         prepared.ValidateCheckpoint(checkpoint);
         var initialResources = prepared.ResourcesFor(checkpoint);
-        prepared = new JsonLevelLoader(package.ForResources(initialResources));
+        prepared = new JsonLevelLoader(package.ForResources(initialResources), package);
         UnloadLevelLogic();
         CurrentLevelDefinition = definition;
         CurrentLevelPackage = package;
@@ -2694,7 +2692,7 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
         if (CurrentLevelPackage != null && customLevel != null)
         {
             CurrentResourceState = customLevel.ResourcesFor(checkpoint);
-            customLevel = new JsonLevelLoader(CurrentLevelPackage.ForResources(CurrentResourceState));
+            customLevel = new JsonLevelLoader(CurrentLevelPackage.ForResources(CurrentResourceState), CurrentLevelPackage);
         }
         customCheckpoint = checkpoint;
         if (PlayerInventory is { } inventory)

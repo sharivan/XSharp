@@ -8,7 +8,7 @@ namespace XSharp.Tests;
 
 public class LevelResourcePackageTests
 {
-    private static MemoryStream Package(string? index = null, bool withSnapshot = true)
+    internal static MemoryStream Package(string? index = null, bool withSnapshot = true)
     {
         var fixture = LevelPackageTests.Fixture();
         fixture["level.json"]["game"] = "X2";
@@ -24,6 +24,11 @@ public class LevelResourcePackageTests
                 var replacement = LevelPackageTests.Fixture()["tilesets/test.json"];
                 replacement["tiles"]![0]!["data"]![0]![0] = 15;
                 json.Write(replacement.ToJsonString());
+                json.Dispose();
+                using var colors = new StreamWriter(snapshot.CreateEntry("palettes/test.json").Open());
+                var palette = LevelPackageTests.Fixture()["palettes/test.json"];
+                palette["colors"]![0] = "#00FF00FF";
+                colors.Write(palette.ToJsonString());
             }
         stream.Position = 0;
         return stream;

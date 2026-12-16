@@ -101,6 +101,73 @@ public class LevelReaderTests : IDisposable
         Assert.Throws<ArgumentOutOfRangeException>(() => engine.Object.ResolveLevelMap("missing", 0));
     }
 
+    public static IEnumerable<object[]> ImportedResourceLevels()
+    {
+        static string DirectoryOfTest([System.Runtime.CompilerServices.CallerFilePath] string source = "") =>
+            Path.GetDirectoryName(source)!;
+        string root = Path.Combine(DirectoryOfTest(), "..", "XSharp.LevelSandbox", "Assets", "Levels");
+        foreach (string file in Directory.GetFiles(root, "*.xlevel", SearchOption.AllDirectories))
+            yield return new object[] { file };
+    }
+
+    [Theory]
+    [MemberData(nameof(ImportedResourceLevels))]
+    public void ResourceSwitchReturnsToInitialPixelsWithoutAllocatingOnImportedLevels(string file)
+    {
+        using var stream = File.OpenRead(file);
+        var package = LevelPackage.Read(stream);
+        var host = engine.Object;
+        var state = package.AvailableResourceStates.Last();
+        typeof(BaseEngine).GetProperty("CurrentResourceState")!.SetValue(host, state);
+        var loader = new JsonLevelLoader(package.ForResources(state), package);
+        loader.ApplyGraphics(host);
+        var front = (MemoryTexture) host.ForegroundTilemap;
+        var back = (MemoryTexture) host.BackgroundTilemap;
+        var frontPixels = front.Bytes.ToArray();
+        var backPixels = back.Bytes.ToArray();
+        var palette = host.ForegroundPalette;
+        int count = textures.Count;
+        foreach (var next in package.AvailableResourceStates)
+            loader.SelectGraphics(host, next);
+        Assert.Equal(count, textures.Count);
+        Assert.Same(front, host.ForegroundTilemap);
+        Assert.Same(back, host.BackgroundTilemap);
+        Assert.Same(palette, host.ForegroundPalette);
+        Assert.True(frontPixels.AsSpan().SequenceEqual(front.Bytes));
+        Assert.True(backPixels.AsSpan().SequenceEqual(back.Bytes));
+    }
+
+    [Fact]
+    public void ResourceSwitchUsesPreparedPixelsAndPalettesAndRetainsTextureAcrossAliasesAndReentry()
+    {
+        using var stream = LevelResourcePackageTests.Package();
+        var package = LevelPackage.Read(stream);
+        var loader = new JsonLevelLoader(package);
+        var host = engine.Object;
+        SetField("customLevel", loader);
+        typeof(BaseEngine).GetProperty("CurrentLevelPackage")!.SetValue(host, package);
+        loader.Apply(host);
+        var original = (MemoryTexture) host.ForegroundTilemap;
+        var pixel = original.Bytes[16];
+        var palette = host.ForegroundPalette;
+        var color = palette.GetColor(0);
+        int allocated = textures.Count;
+        host.ObjectTile = 1;
+        Assert.NotEqual(pixel, ((MemoryTexture) host.ForegroundTilemap).Bytes[16]);
+        Assert.NotEqual(color, host.ForegroundPalette.GetColor(0));
+        Assert.Same(original, host.ForegroundTilemap);
+        var alternate = host.ForegroundPalette;
+        host.ObjectTile = 2;
+        Assert.Equal(2, host.ObjectTile);
+        Assert.Same(alternate, host.ForegroundPalette);
+        host.ObjectTile = 3;
+        Assert.Equal(pixel, original.Bytes[16]);
+        Assert.Same(palette, host.ForegroundPalette);
+        host.ObjectTile = 0;
+        Assert.Same(original, host.ForegroundTilemap);
+        Assert.Equal(allocated, textures.Count);
+    }
+
     [Fact]
     public void NormalReaderBuildsWorldAndWritesUsingRowPitch()
     {
