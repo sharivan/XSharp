@@ -3263,48 +3263,16 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
                 if (drawDownLayer && GameplayLayerVisible("foreground"))
                     RenderScrolledForeground(0);
 
-                if (drawSprites && GameplayLayerVisible("actors"))
+                bool actors = drawSprites && GameplayLayerVisible("actors");
+                bool upper = drawUpLayer && GameplayLayerVisible("foreground");
+                if (actors && upper && ForegroundBlendActive())
+                    DrawBlendedForeground();
+                else
                 {
-                    // Render down layer sprites
-                    foreach (var sprite in sprites[0])
-                    {
-                        if (!sprite.Alive || sprite.IsWorldGeometry || !sprite.Visible || IsInterfaceEntity(sprite) || Stage.EntityLayer(sprite) != "actors")
-                            continue;
-
-                        if (sprite == Player)
-                        {
-                            if (drawX && Demo.ReadyRemaining < 0)
-                                sprite.Render(this);
-                        }
-                        else
-                        {
-                            sprite.Render(this);
-                        }
-                    }
+                    if (actors) DrawWorldActors(0);
+                    if (upper) RenderScrolledForeground(1);
                 }
-
-                if (drawUpLayer && GameplayLayerVisible("foreground"))
-                    RenderScrolledForeground(1);
-
-                if (drawSprites && GameplayLayerVisible("actors"))
-                {
-                    // Render up layer sprites
-                    foreach (var sprite in sprites[1])
-                    {
-                        if (!sprite.Alive || sprite.IsWorldGeometry || !sprite.Visible || IsInterfaceEntity(sprite) || Stage.EntityLayer(sprite) != "actors")
-                            continue;
-
-                        if (sprite == Player)
-                        {
-                            if (drawX && Demo.ReadyRemaining < 0)
-                                sprite.Render(this);
-                        }
-                        else
-                        {
-                            sprite.Render(this);
-                        }
-                    }
-                }
+                if (actors) DrawWorldActors(1);
 
             }
         }

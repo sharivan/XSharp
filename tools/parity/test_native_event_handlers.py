@@ -12,6 +12,27 @@ ROMS = {g: Path(os.environ.get("XSHARP_TEST_ROM_" + g, str(ROOT / "XSharp/Assets
 
 
 class NativeEventHandlersTests(unittest.TestCase):
+    @unittest.skipUnless(ROMS["X1"].is_file(), "Provide the supported X1 ROM.")
+    def test_x1_foreground_blend_crossings(self):
+        import zipfile
+        data = ROMS["X1"].read_bytes()
+        data = data[len(data) % 32768:]
+        self.assertEqual(data[0xF978:0xF97C], bytes.fromhex("66 FA 7D FA"))
+        self.assertEqual(data[0xF990:0xF994], bytes.fromhex("7D FA 66 FA"))
+        self.assertEqual(data[0xFA66:0xFA7D], bytes.fromhex(
+            "E230 A913 8DC000 A910 8DC100 A902 8DC900 A94B 8DCA00 60"))
+        self.assertEqual(data[0xFA7D:0xFA8E], bytes.fromhex(
+            "E230 A917 8DC000 9CC100 9CC900 9CCA00 60"))
+        self.assertEqual(data[0x3645C:0x3645E], bytes([5, 5]))
+        with zipfile.ZipFile(ROOT / "XSharp.LevelSandbox/Assets/Levels/X1/02.xlevel") as package:
+            entities = json.loads(package.read("entities/entities.json"))
+        self.assertEqual(sum(e["ClassName"] == "env_foreground_blend" for e in entities), 1)
+        self.assertEqual(sorted((int(p["origin"]["x"]), int(p["origin"]["y"]), p["Orientation"],
+                                 p["BlendForward"], p["BlendBackward"]) for e in entities
+                                if e["ClassName"] == "trigger_foreground_blend" for p in [e["Properties"]]),
+                         [(5184, 384, "Vertical", True, False), (6976, 384, "Vertical", False, True)])
+
+
     @unittest.skipUnless(all(p.is_file() for p in ROMS.values()), "Provide all supported trilogy ROMs.")
     def test_checkpoint_dispatch_and_exported_markers(self):
         import zipfile

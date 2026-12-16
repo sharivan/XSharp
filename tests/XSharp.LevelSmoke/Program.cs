@@ -143,7 +143,7 @@ internal static class Program
                     host.UseOriginalObjectSlots = true;
                 foreach (string path in assetAssemblies)
                     host.RegisterAssetAssembly(System.Reflection.Assembly.LoadFrom(path));
-                if (args[0] == "--penguin" && !assetAssemblies.Any(p => Path.GetFileNameWithoutExtension(p) == "XSharp.Assets.X1"))
+                if ((args[0] == "--penguin" || args.Contains("--foreground-blend")) && !assetAssemblies.Any(p => Path.GetFileNameWithoutExtension(p) == "XSharp.Assets.X1"))
                     host.RegisterAssetAssembly(System.Reflection.Assembly.Load("XSharp.Assets.X1"));
                 if (args.Contains("--demo-native-menu") || args.Contains("--demo-native-music"))
                 {
@@ -208,6 +208,8 @@ internal static class Program
                 throw new InvalidOperationException("Production level load acquired a ROM dependency.");
             for (int channel = 0; channel < 8; channel++)
                 engine.GetSoundChannelByIndex(channel).Volume = 0;
+            if (args.Contains("--foreground-blend"))
+                return LevelAnimationSmoke.RunForegroundBlend(engine);
             if (args.Contains("--scene-transfer"))
                 return LevelAnimationSmoke.RunSceneTransfer(engine);
             if (args.Contains("--background-crossing") || args.Contains("--intro-skip"))

@@ -317,3 +317,22 @@ in the visible 256-pixel page. Off-page effects and exact slot scheduling
 remain unverified. The managed test checks direction, fractional coordinates,
 velocity and bounds. Run LevelSmoke on X1/03 checkpoint 1 with
 `--scene-transfer` to exercise the exported event during camera descent.
+
+### X1 stage 02 foreground composition
+
+Type 2 ID 04 uses vertical lines at (5184,384) and (6976,384).
+The axis table at 86:E45B selects X for parameters 02 and 01. Both
+direction tables (81:F976 and 81:F98E) reference the same pair of routines
+in opposite order. 81:FA66 writes 13/10/02/4B to C0/C1/C9/CA, enabling
+half-add against an object subscreen. 81:FA7D restores 17/00/00/00.
+The stage checkpoints at X 128, 4544 and 7808 all start outside the interval.
+
+Each trigger_foreground_blend changes an env_foreground_blend controller.
+The controller retains the setting while the lines are out of range.
+Run LevelSmoke on X1/02 checkpoint 1 with --foreground-blend for both directions.
+The supported desktop render paths reuse the composition targets to average
+upper foreground and covered lower actors in five-bit RGB. Transparent areas
+retain the other layer. The test covers arithmetic and event state separately.
+Full PPU priority, BG3 exclusion, actual GPU output and timing remain unverified.
+Stage 11 parameter 0B uses a different subscreen mask (15) and math selection
+(7F) at 81:FC24, cleared by 81:FC3B. It still needs separate layer mapping.

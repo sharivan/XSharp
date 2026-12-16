@@ -315,6 +315,8 @@ public class MMXCoreLoader(LevelWriter writer) : MMXCore
 
     public void LoadEventsToEngine()
     {
+        if (Type == 0 && eventTable.SelectMany(group => group).Any(e => e.type == 2 && e.eventId == 4 && e.eventSubId is 1 or 2))
+            writer.AddEntity("env_foreground_blend", new { Active = false });
         if (Type == 2 && eventTable.SelectMany(group => group).Any(e => e.type == 2 && e.eventId == 4))
         {
             string modes = string.Join(",", checkpointInfoTable.Select(c => BackgroundMode(rom[c.objLoad + 31])));
@@ -488,6 +490,23 @@ public class MMXCoreLoader(LevelWriter writer) : MMXCore
                                 props.boudingBox = boudingBox;
                                 props.extensions = extensions;
                                 writer.AddEntity("trigger_camera_lock", props);
+                                break;
+                            }
+
+                            case 0x04 when Type == 0 && info.eventSubId is 1 or 2:
+                            {
+                                int index = info.eventSubId;
+                                bool ReadBlend(int table) => ReadWord((int)Snes2pc(table) + index * 2) switch
+                                {
+                                    0xFA66 => true,
+                                    0xFA7D => false,
+                                    _ => throw new InvalidDataException("Unknown X1 foreground blend routine.")
+                                };
+                                props.origin = new Vector(info.xpos, info.ypos);
+                                props.Orientation = "Vertical";
+                                props.BlendBackward = ReadBlend(0x81F976);
+                                props.BlendForward = ReadBlend(0x81F98E);
+                                writer.AddEntity("trigger_foreground_blend", props);
                                 break;
                             }
 

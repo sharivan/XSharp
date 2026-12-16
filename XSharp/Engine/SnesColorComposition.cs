@@ -1,6 +1,7 @@
 using System;
 using System.Runtime.InteropServices;
 using XSharp.Engine.Entities;
+using XSharp.Engine.Entities.Logical;
 using XSharp.Graphics;
 using XSharp.Graphics.Snes;
 
@@ -9,7 +10,7 @@ namespace XSharp.Engine;
 public abstract partial class BaseEngine
 {
     private ITexture snesPass, snesUpload;
-    private int[] snesPixels;
+    private int[] snesPixels, objectPixels;
     private readonly byte[] snesWindowOne = new byte[448], snesWindowTwo = new byte[448];
     private readonly SnesWindowColorFrame snesColor = new();
 
@@ -45,13 +46,19 @@ public abstract partial class BaseEngine
         DisposeResource(snesPass);
         DisposeResource(snesUpload);
         snesPass = snesUpload = null;
-        snesPixels = null;
+        snesPixels = objectPixels = null;
     }
 
     private void UploadSnesPass(SnesColorLayer layer)
     {
         int width = snesUpload.Width, height = snesUpload.Height;
         snesColor.Apply(snesPixels, width, height, layer, viewWidth: Camera.Width.Floor(), viewHeight: Camera.Height.Floor());
+        UploadSnesPixels();
+    }
+
+    private void UploadSnesPixels()
+    {
+        int width = snesUpload.Width, height = snesUpload.Height;
         var locked = snesUpload.LockRectangle();
         try
         {
@@ -74,6 +81,39 @@ public abstract partial class BaseEngine
     {
         ReadSnesColorPixels(snesPass, snesPixels);
         UploadSnesPass(layer);
+    }
+
+    private void DrawWorldActors(int layer)
+    {
+        foreach (var sprite in sprites[layer])
+        {
+            if (!sprite.Alive || sprite.IsWorldGeometry || !sprite.Visible || IsInterfaceEntity(sprite)
+                || Stage.EntityLayer(sprite) != "actors" || sprite == Player && (!drawX || Demo.ReadyRemaining >= 0))
+                continue;
+            sprite.Render(this);
+        }
+    }
+
+    private bool ForegroundBlendActive()
+    {
+        if (!Editing && snesPass != null)
+            foreach (var entity in aliveEntities)
+                if (entity is ForegroundBlend { Active: true, Enabled: true, MarkedToRemove: false })
+                    return true;
+        return false;
+    }
+
+    private void DrawBlendedForeground()
+    {
+        objectPixels ??= new int[snesPixels.Length];
+        BeginSnesPass();
+        DrawWorldActors(0);
+        ReadSnesColorPixels(snesPass, objectPixels);
+        BeginSnesPass();
+        RenderScrolledForeground(1);
+        ReadSnesColorPixels(snesPass, snesPixels);
+        ForegroundBlend.Composite(snesPixels, objectPixels);
+        UploadSnesPixels();
     }
 
     private void RenderSnesSprites(int layer)

@@ -8,6 +8,29 @@ using XSharp.Math.Fixed.Geometry;
 
 internal static class LevelAnimationSmoke
 {
+    internal static int RunForegroundBlend(BaseEngine engine)
+    {
+        for (int i = 0; i < 300; i++) BaseEngine.RunSingleFrame();
+        var blend = engine.Entities.OfType<ForegroundBlend>().Single();
+        Require(blend.Alive && !blend.Active, "Unexpected initial foreground blend.");
+        engine.Player.GodMode = engine.Player.NoClip = true;
+        engine.Player.Velocity = default;
+        engine.Camera.FocusOn = null!;
+        engine.NoCameraConstraints = true;
+        void Step(int x)
+        {
+            engine.Camera.SetOrigin((x, 384), false);
+            engine.Player.Origin = (x, 384);
+            BaseEngine.RunSingleFrame();
+            Require(blend.Active == (x >= 5184 && x < 6976),
+                $"Wrong foreground blend at {x}, player {engine.Player.Origin}, camera {engine.Camera.LeftTop}.");
+        }
+        for (int x = 4800; x <= 7296; x += 8) Step(x);
+        for (int x = 7296; x >= 4800; x -= 8) Step(x);
+        Console.WriteLine("PASS: X1 stage 02 foreground transitions in both directions");
+        return 0;
+    }
+
     internal static int RunSceneTransfer(BaseEngine engine)
     {
         var line = engine.Entities.OfType<XSharp.Engine.Entities.Triggers.SceneTransferTrigger>().Single();
