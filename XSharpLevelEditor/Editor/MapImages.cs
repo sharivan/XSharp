@@ -11,6 +11,8 @@ namespace XSharp.Editor;
 internal sealed class MapImages : IDisposable
 {
     private readonly Dictionary<(string, int, bool, bool), Bitmap> images = [];
+    private readonly Dictionary<(string Name, int Id, bool Down, bool Up, bool Background), (Bitmap Image, int Banks)> animated = [];
+    private PalettePreview? animation;
     private readonly Dictionary<string, TilemapPreview> previews = [];
     private readonly MapDocument document;
     private readonly Dictionary<LevelResourceState, string?> resourceIndex = [];
@@ -67,6 +69,8 @@ internal sealed class MapImages : IDisposable
             try { next[name] = new(assets, name); }
             catch (Exception error) when (report != null && ProjectDiagnostics.Recoverable(error)) { Report(name, error); next[name] = TilemapPreview.Empty(name); }
         foreach (var image in images.Values) image.Dispose(); images.Clear();
+        foreach (var entry in animated.Values) entry.Image.Dispose();
+        animated.Clear();
         previews.Clear(); foreach (var pair in next) previews.Add(pair.Key, pair.Value);
         currentSnapshot = snapshot;
         Generation++;
@@ -80,15 +84,55 @@ internal sealed class MapImages : IDisposable
         return previews[name] = TilemapPreview.Empty(name);
     }
 
-    public Bitmap? Get(string tilemap, int id, bool down = true, bool up = true)
+    internal void ResetAnimation(ViewportSurface surface)
+    {
+        animation = null;
+        DropAnimated(surface, -1);
+    }
+
+    private void DropAnimated(ViewportSurface surface, int dirty)
+    {
+        foreach (var pair in animated.Where(p => dirty == -1 || (p.Value.Banks & dirty) != 0).ToArray())
+        {
+            surface.Forget(pair.Value.Image);
+            pair.Value.Image.Dispose();
+            animated.Remove(pair.Key);
+        }
+    }
+
+    internal bool AdvanceAnimation(CameraPreview camera, ViewportSurface surface, int ticks)
+    {
+        animation ??= new PalettePreview(document, report);
+        int dirty = 0;
+        for (int i = 0; i < ticks; i++) dirty |= animation.Advance(camera);
+        if (dirty == 0) return false;
+        DropAnimated(surface, dirty);
+        return true;
+    }
+
+    public Bitmap? Get(string tilemap, int id, bool down = true, bool up = true, bool? background = null)
     {
         var preview = Preview(tilemap);
         if (id < 0 || id >= preview.Count)
             return null;
-        if (!images.TryGetValue((tilemap, id, down, up), out var bitmap))
+        bool animate = background.HasValue && animation?.HasTracks == true;
+        var key = (tilemap, id, down, up, background.GetValueOrDefault());
+        if (animate && animated.TryGetValue(key, out var cached)) return cached.Image;
+        if (animate || !images.TryGetValue((tilemap, id, down, up), out var bitmap))
         {
             uint[] pixels;
-            try { pixels = preview.Pixels(id, down, up); }
+            int banks = 0;
+            try
+            {
+                if (animate)
+                {
+                    foreach (var row in preview.Maps[id]!["cells"]!.AsArray())
+                    foreach (var cell in row!.AsArray())
+                        banks |= 1 << (cell!["palette"]?.GetValue<int>() ?? 0);
+                }
+                pixels = preview.Pixels(id, down, up, !animate ? null :
+                    key.Item5 ? animation!.Background : animation!.Foreground);
+            }
             catch (Exception error) when (report != null && ProjectDiagnostics.Recoverable(error))
             { Report(tilemap + " / map " + id, error); pixels = new uint[256]; }
             bitmap = new(16, 16, PixelFormat.Format32bppArgb);
@@ -98,12 +142,15 @@ internal sealed class MapImages : IDisposable
                 Marshal.Copy(pixels.Select(p => unchecked((int) p)).ToArray(), 0, data.Scan0, 256);
             }
             finally { bitmap.UnlockBits(data); }
-            images.Add((tilemap, id, down, up), bitmap);
+            if (animate) animated.Add(key, (bitmap, banks));
+            else images.Add((tilemap, id, down, up), bitmap);
         }
         return bitmap;
     }
     public void Dispose()
     {
+        foreach (var entry in animated.Values) entry.Image.Dispose();
+        animated.Clear();
         foreach (var image in images.Values)
             image.Dispose();
         images.Clear();

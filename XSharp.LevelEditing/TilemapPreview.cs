@@ -62,7 +62,7 @@ public sealed class TilemapPreview
         return map >= 0 && map < Count ? Maps[map]?["collision"]?.GetValue<int>() ?? 0 : 0;
     }
 
-    public uint[] Pixels(int map, bool downLayer = true, bool upLayer = true)
+    public uint[] Pixels(int map, bool downLayer = true, bool upLayer = true, IReadOnlyList<uint?>? overrides = null)
     {
         var output = new uint[256];
         if (map < 0 || map >= Count)
@@ -88,6 +88,11 @@ public sealed class TilemapPreview
                         int colorIndex = bank * 16 + index;
                         if (index == 0 || colorIndex < 0 || colorIndex >= colors.Count)
                             continue;
+                        if (overrides != null && colorIndex < overrides.Count && overrides[colorIndex] is uint animated)
+                        {
+                            output[(cy * 8 + y) * 16 + cx * 8 + x] = animated;
+                            continue;
+                        }
                         uint packed = uint.Parse(colors[colorIndex]!.ToString().TrimStart('#'), NumberStyles.HexNumber, CultureInfo.InvariantCulture);
                         output[(cy * 8 + y) * 16 + cx * 8 + x] = (packed & 0xFF00FF00) | ((packed & 255) << 16) | ((packed >> 16) & 255);
                     }

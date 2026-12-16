@@ -232,6 +232,7 @@ public partial class LevelEditorForm : Form
     }
     private void DocumentChanged()
     {
+        if (canvas.PreviewCamera) canvas.ResetAnimation();
         // Defer rebuilding controls until an active PropertyGrid/DataGridView edit has returned.
         if (IsHandleCreated && !IsDisposed && !documentRefreshQueued)
         {

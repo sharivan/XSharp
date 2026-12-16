@@ -15,7 +15,37 @@ internal sealed partial class MapCanvas
     [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
     internal bool SceneGrid { get; set; }
     [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
-    internal bool PreviewCamera { get; set; }
+    internal bool PreviewCamera
+    {
+        get => animationTimer.Enabled;
+        set
+        {
+            if (value == animationTimer.Enabled) return;
+            animationTimer.Enabled = value;
+            ResetAnimation();
+        }
+    }
+
+    private readonly System.Windows.Forms.Timer animationTimer = new() { Interval = 16 };
+    private readonly System.Diagnostics.Stopwatch animationTime = new();
+    private long previousTick;
+
+    internal void ResetAnimation()
+    {
+        Images?.ResetAnimation(Surface);
+        animationTime.Restart();
+        previousTick = 0;
+        Invalidate();
+    }
+
+    private void AnimatePreview(object? sender, EventArgs args)
+    {
+        long current = animationTime.ElapsedMilliseconds * 60 / 1000;
+        int ticks = (int)System.Math.Clamp(current - previousTick, 0, 60);
+        previousTick = current;
+        if (Visible && ticks > 0 && Images?.AdvanceAnimation(Preview, Surface, ticks) == true)
+            Invalidate();
+    }
     [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
     internal bool IsBackground => Layer != null && (Layer.Name == "BackgroundLayout" || Layer.ParentLayout == "BackgroundLayout");
     internal CameraPreview Preview { get; } = new();
@@ -24,6 +54,7 @@ internal sealed partial class MapCanvas
     private readonly Dictionary<string, (float Zoom, PointF Offset)> layerViews = [];
     internal void ResetPreview()
     {
+        ResetAnimation();
         if (Document != null) Preview.Reset(Document.Project, SelectedCheckpoint ?? 0);
         PreviewChanged?.Invoke();
         Invalidate();
@@ -59,7 +90,8 @@ internal sealed partial class MapCanvas
             for (int x = System.Math.Max(0, top.X / 16); x <= System.Math.Min(width - 1, bottom.X / 16); x++)
             {
                 if (HideMovingCell(layer, x, y)) continue;
-                var image = Images.Get(layer.Tilemap, layer.Cells[y * width + x], layer.DownLayerVisible && upperPlane != true, layer.UpLayerVisible && upperPlane != false);
+                var image = Images.Get(layer.Tilemap, layer.Cells[y * width + x], layer.DownLayerVisible && upperPlane != true, layer.UpLayerVisible && upperPlane != false,
+                    PreviewCamera ? layer.ParentLayout == "BackgroundLayout" || layer.Name == "BackgroundLayout" : null);
                 if (image == null) continue;
                 g.DrawImage(image, x * 16, y * 16, 16, 16, layer.Opacity);
                 if (upperPlane != true && Collisions && ReferenceEquals(layer, Layer) && Images.Preview(layer.Tilemap).Collision(layer.Cells[y * width + x]) != 0)

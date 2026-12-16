@@ -437,8 +437,9 @@ This covers palette admission, not the entire stage transformation.
   The Gator capture window240..400 shows palette changes; its observed VRAM
   writes also include scrolling tilemaps and player graphics. Those writes must
   not be mislabeled as animated level tile pixels. A complete census/port of
-  separate direct-VRAM graphics programs and editor animation preview remain
-  open. This delivery must not be reported as every animated effect in41 maps.
+  separate direct-VRAM graphics programs remains open. The editor camera
+  preview runs palette sequences, including the delayed Gator sunset. It
+  does not simulate all animated effects in the 41 maps.
 - Native object allocation, global RNG call order and lag can change phase and
   duration in a full replay. Functional entity tests and a source clock fixture
   do not certify full scene/RNG parity with `Gator Capsule.bk2`.

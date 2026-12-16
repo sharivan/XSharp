@@ -25,6 +25,10 @@ internal sealed class ViewportSurface : IDisposable
     internal int HardwareFrames { get; private set; }
     internal string Backend => Target != null ? "Direct2D (hardware)" : "GDI+";
     internal string? FallbackReason { get; private set; }
+    internal void Forget(Bitmap bitmap)
+    {
+        if (images.Remove(bitmap, out var source)) source.Dispose();
+    }
     internal void UseImageSet(object owner, int revision)
     {
         if (ReferenceEquals(imageOwner, owner) && imageRevision == revision) return;

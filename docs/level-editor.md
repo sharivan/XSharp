@@ -360,6 +360,18 @@ the same camera, splitting the outline across wrapped edges where applicable.
 Parallax, direct-scroll bit 0x02 and the two-scene horizontal repeat bit 0x10
 follow `BackgroundLayout.Render` and the checkpoint camera/background offsets.
 
+Camera preview also plays `env_palette_animation` programs on the map canvas.
+Use **View > Camera preview**, then move the virtual target or change the
+checkpoint. Reset restarts the palette clocks. The tile browser, palette
+editor, source assets and undo history retain their original colors.
+
+The preview simulates a living target with an empty weapon inventory at
+60 updates per second. It uses the runtime palette sequence clock, activation
+bounds and camera event columns. Large pointer jumps scan the destination
+view without simulating the intervening route. A UI stall advances at most
+60 updates per timer callback. Scripts, inventory changes, freeze frames,
+other palette writers and direct VRAM transfers are outside this preview.
+
 The same preview target crosses `trigger_change_dynamic_property` lines in both
 directions, respecting their activation extent. The status bar shows objectTile,
 backgroundTile and palette. Imported `resources/index.json` states and their

@@ -12,6 +12,9 @@ public partial class LevelEditorForm
         try
         {
             form.catalog = EditorCatalog.Load(); form.LoadProject(path);
+            form.canvas.PreviewCamera = true;
+            form.canvas.ResetPreview();
+            form.images!.AdvanceAnimation(form.canvas.Preview, form.canvas.Surface, 60);
             using var frame = new Bitmap(form.Width, form.Height); form.DrawToBitmap(frame, new Rectangle(Point.Empty, frame.Size));
             return System.Text.Json.JsonSerializer.Serialize(new { Project = form.document!.Project.Name, Layers = form.document.Project.Layers.Count,
                 Entities = form.document.Project.Entities.Count, Diagnostics = form.reportedDiagnostics.ToArray() }, LevelProject.JsonOptions);

@@ -16,6 +16,26 @@ public partial class LevelEditorForm
         var doc = form.document!; var project = doc.Project; var canvas = form.canvas;
         Need(CameraPreview.TriggerBounds(new ProjectEntity { ClassName = "trigger_checkpoint", X = 500, Y = 200 }) == new CameraRegion(500, 88, 128, 224), "Imported checkpoint trigger has no runtime-sized bounds.");
         Need(canvas.TriggerBounds && canvas.ShowConnections && canvas.ShowEntities && canvas.Tool == MapTool.Select, "Default editor presentation changed.");
+        var animation = new ProjectEntity { ClassName = "env_palette_animation",
+            Properties = new() { ["Program"] = "animations/probe.json", ["AffectBackground"] = false } };
+        project.Entities.Add(animation);
+        doc.Assets["animations/probe.json"] = """{"FirstColor":2,"LoopFrame":0,"Frames":[{"Duration":2,"Colors":[31]},{"Duration":1,"Colors":[31744]}]}"""u8.ToArray();
+        var images = form.images!;
+        var staticTile = images.Get("ForegroundTilemap", 1)!;
+        canvas.PreviewCamera = true;
+        canvas.ResetPreview();
+        Need(images.AdvanceAnimation(canvas.Preview, canvas.Surface, 1), "Missing first palette update.");
+        var red = images.Get("ForegroundTilemap", 1, background: false)!;
+        Need(red.GetPixel(0, 0).R == 248, "Animated foreground has the wrong channel order.");
+        Need(images.Get("ForegroundTilemap", 1, background: true)!.GetPixel(0, 0) == staticTile.GetPixel(0, 0), "Preview leaked into background.");
+        Need(!images.AdvanceAnimation(canvas.Preview, canvas.Surface, 1) &&
+            ReferenceEquals(red, images.Get("ForegroundTilemap", 1, background: false)), "Unchanged frame discarded its bitmap.");
+        Need(images.AdvanceAnimation(canvas.Preview, canvas.Surface, 1) &&
+            images.Get("ForegroundTilemap", 1, background: false)!.GetPixel(0, 0).B == 248, "Animated bitmap did not refresh.");
+        canvas.PreviewCamera = false;
+        Need(ReferenceEquals(staticTile, images.Get("ForegroundTilemap", 1)), "Animation replaced the static tile browser image.");
+        project.Entities.Remove(animation);
+        doc.Assets.Remove("animations/probe.json");
         var cameraLock = new ProjectEntity { ClassName = "trigger_camera_lock", X = 300, Y = 0, Properties = new() {
             ["boundingBox"] = LevelSettingsEditor.Box(new(300, 0, 20, 512)),
             ["extensions"] = new JsonArray(ProjectTemplate.Position(-54, 0), ProjectTemplate.Position(458, 0)) } };

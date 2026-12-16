@@ -86,6 +86,8 @@ internal sealed partial class MapCanvas : AcceleratedViewport
     private double oldX, oldY;
     public MapCanvas()
     {
+        animationTimer.Tick += AnimatePreview;
+        Disposed += (_, _) => animationTimer.Dispose();
         BackColor = Color.FromArgb(34, 38, 44);
         Dock = DockStyle.Fill;
         TabStop = true;

@@ -69,6 +69,25 @@ public partial class LevelEditorForm
             form.canvas.DrawToBitmap(printed, new(Point.Empty, printed.Size));
             Need(form.canvas.Surface.HardwareFrames == frames, "Printing incorrectly presented to the live GPU window.");
             Need(printed.GetPixel(0, 0).A == 255, "Printing did not paint into the supplied bitmap.");
+            form.document.Project.Entities.Add(new ProjectEntity
+            {
+                ClassName = "env_palette_animation", Properties = new() { ["Program"] = "animations/paint.json" }
+            });
+            form.document.Assets["animations/paint.json"] = """{"FirstColor":3,"LoopFrame":0,"Frames":[{"Duration":2,"Colors":[31]},{"Duration":1,"Colors":[992]}]}"""u8.ToArray();
+            form.canvas.PreviewCamera = true;
+            form.canvas.ResetPreview();
+            var viewport = form.canvas.Surface;
+            form.images.AdvanceAnimation(form.canvas.Preview, viewport, 1);
+            Paint(form.canvas);
+            int beforeTick = viewport.Uploads, browserUploads = form.palette.Surface.Uploads;
+            form.images.AdvanceAnimation(form.canvas.Preview, viewport, 1);
+            Paint(form.canvas);
+            Need(viewport.Uploads == beforeTick, "A held palette frame repeated GPU uploads.");
+            form.images.AdvanceAnimation(form.canvas.Preview, viewport, 1);
+            Paint(form.canvas); Paint(form.palette);
+            Need(!requireHardware || viewport.Uploads > beforeTick, "The palette change did not refresh GPU tiles.");
+            Need(form.palette.Surface.Uploads == browserUploads, "Map animation invalidated the tile browser.");
+            form.canvas.PreviewCamera = false;
             using var resource = new ResourceCanvas { Pixels = () => Enumerable.Repeat(0xFFFF8040u, 256).ToArray(), Size = new(256, 256) };
             Paint(resource); int resourceUploads = resource.Surface.Uploads; Paint(resource);
             Need(resource.Surface.Uploads == resourceUploads && (!requireHardware || resource.Surface.HardwareFrames == 2), "The resource viewport failed to reuse its GPU image.");

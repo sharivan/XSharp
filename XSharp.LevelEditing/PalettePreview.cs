@@ -1,0 +1,139 @@
+using System.Text.Json;
+using XSharp.Engine.Levels;
+
+namespace XSharp.LevelEditing;
+
+/// <summary>Camera preview with a living virtual target and the default (empty) weapon inventory.</summary>
+public sealed class PalettePreview
+{
+    private sealed class Track
+    {
+        public required string Program;
+        public required PaletteAnimationData Data;
+        public ushort X, Y;
+        public bool Column, Live, Retired;
+        public required CameraRegion Bounds;
+        public CameraRegion Presence;
+        public bool Camera, Horizontal, Immediate, DoubleTick, RetireLeft, Foreground, Background;
+        public int Start, Delay;
+        public readonly PaletteSequenceControl Clock = new();
+    }
+
+    private readonly List<Track> tracks = [];
+    private readonly HashSet<string> active = new(StringComparer.Ordinal);
+    private CameraEventScanner scanner = new();
+    private CameraRegion? previous;
+    private readonly uint?[] foreground = new uint?[256], background = new uint?[256];
+    public IReadOnlyList<uint?> Foreground => foreground;
+    public IReadOnlyList<uint?> Background => background;
+    public bool HasTracks => tracks.Count != 0;
+
+    public PalettePreview(MapDocument document, Action<ProjectDiagnostic>? report = null)
+    {
+        foreach (var entity in document.Project.Entities)
+        {
+            if (entity.ClassName != "env_palette_animation") continue;
+            var p = entity.Properties;
+            bool Flag(string key, bool fallback = false) => p[key]?.GetValue<bool>() ?? fallback;
+            string path = p["Program"]?.ToString() ?? "";
+            try
+            {
+                if (!Flag("StartEnabled", true) || !string.IsNullOrWhiteSpace(p["RequiredWeapon"]?.ToString())) continue;
+                if (!document.Assets.TryGetValue(path, out var bytes)) throw new InvalidDataException("Missing palette program.");
+                var data = ProjectStorage.ReadJsonAsset(bytes).Deserialize<PaletteAnimationData>(JsonSerializerOptions.Web)
+                    ?? throw new InvalidDataException("Empty palette program.");
+                if (data.Frames == null || data.Frames.Any(f => f?.Colors == null) || data.FirstColor >= 256)
+                    throw new InvalidDataException("Malformed palette frames.");
+                data.Validate();
+                var track = new Track
+                {
+                    Program = path, Column = Flag("SpawnOnNear") && Flag("SpawnOnCameraColumn"),
+                    X = (ushort)entity.X, Y = (ushort)entity.Y,
+                    Data = data, Camera = Flag("GateByCamera"), Horizontal = Flag("HorizontalOnly"),
+                    Immediate = Flag("InitializeImmediately"), DoubleTick = Flag("AdvanceOnInitialization"),
+                    RetireLeft = Flag("RetireBeforeLeftBoundary"),
+                    Foreground = Flag("AffectForeground", true), Background = Flag("AffectBackground", true),
+                    Start = (int)LevelSettingsEditor.Number(p["StartFrame"]),
+                    Delay = (int)LevelSettingsEditor.Number(p["InitialDelay"]),
+                    Bounds = p["ActivationBounds"] == null ? new(0, 0, 32767, 32767) : LevelSettingsEditor.Bounds(p["ActivationBounds"]),
+                    Presence = LevelSettingsEditor.Bounds(p["PresenceBounds"])
+                };
+                if ((uint)track.Start >= data.Frames.Length) throw new InvalidDataException("Invalid palette start frame.");
+                track.Clock.Reset(track.Start, track.Delay);
+                tracks.Add(track);
+            }
+            catch (Exception error) when (report != null && ProjectDiagnostics.Recoverable(error))
+            {
+                report(new(DiagnosticSeverity.Error, path, error.Message));
+            }
+        }
+    }
+
+    private static bool InBand(CameraEventBand[] bands, Track t)
+    {
+        foreach (var band in bands)
+            if (band.Contains(t.X, t.Y)) return true;
+        return false;
+    }
+
+    // A bit per affected 16-color bank, so static tiles retain their cached images.
+    public int Advance(CameraPreview preview)
+    {
+        if (tracks.Count == 0) return 0;
+        var view = preview.View;
+        // A pointer jump can skip whole event bands. Repopulate the destination
+        // view, retaining the clocks of programs already admitted.
+        if (previous is { } last && (System.Math.Abs(view.X - last.X) > 32 || System.Math.Abs(view.Y - last.Y) > 32))
+            scanner = new();
+        CameraEventBand[] bands = previous == view ? [] : scanner.Step(
+            unchecked((ushort)(int)System.Math.Floor(view.X)), unchecked((ushort)(int)System.Math.Floor(view.Y)));
+        previous = view;
+        int dirty = 0;
+        foreach (var t in tracks)
+        {
+            if (!t.Live)
+            {
+                if (t.Retired || (t.Column && !InBand(bands, t)) || !active.Add(t.Program)) continue;
+                t.Live = true;
+            }
+            double x = t.Camera ? preview.View.X : preview.TargetX;
+            double y = t.Camera ? preview.View.Y : preview.TargetY;
+            var clock = t.Clock;
+            var bounds = t.Bounds;
+            var area = t.Presence;
+            if (t.RetireLeft && x < (area.Width > 0 ? area.X : bounds.X))
+            {
+                clock.Reset(t.Start, t.Delay);
+                t.Live = false;
+                active.Remove(t.Program);
+                continue;
+            }
+            if (area.Width > 0 && (x < area.X || x >= area.X + area.Width || y < area.Y || y >= area.Y + area.Height))
+            {
+                t.Live = false;
+                t.Retired = true;
+                active.Remove(t.Program);
+                continue;
+            }
+            bool inside = x >= bounds.X && x < bounds.X + bounds.Width &&
+                (t.Camera || t.Horizontal || y >= bounds.Y && y < bounds.Y + bounds.Height);
+            bool initial = !clock.Started;
+            bool changed = clock.Advance(t.Data, inside || initial && t.Immediate);
+            if (initial && clock.Started && t.DoubleTick && inside)
+                changed |= clock.Advance(t.Data, true);
+            if (!changed) continue;
+            int slot = t.Data.FirstColor;
+            foreach (int raw in t.Data.Frames[clock.Frame].Colors)
+            {
+                uint rgb = 0xFF000000u | (uint)((raw & 31) << 19 | (raw & 992) << 6 | (raw >> 10 & 31) << 3);
+                if ((slot & 15) != 0)
+                {
+                    if (t.Foreground && foreground[slot] != rgb) { foreground[slot] = rgb; dirty |= 1 << (slot / 16); }
+                    if (t.Background && background[slot] != rgb) { background[slot] = rgb; dirty |= 1 << (slot / 16); }
+                }
+                slot++;
+            }
+        }
+        return dirty;
+    }
+}
