@@ -41,6 +41,16 @@ X3 `04:BC02/BC2D`. In particular, X3's script bank and color bank differ.
 Native BGR555 values are converted to engine palette colors; each tile bank's
 transparent entry remains transparent.
 
+## Resource switches and palette playback
+
+Level palettes are mutable. The loader keeps the original colors for every
+prepared palette, including empty slots, and restores them when reloading
+a level or returning from a different palette. Resource aliases that still
+use the same palette leave the current animation intact. An active actor
+observes the restore revision on its next update and writes its current
+frame even if both resource switches occurred between updates. A held frame
+keeps its countdown. Restoring colors does not allocate another texture.
+
 ## Reusable entities
 
 `env_palette_animation` references a prepared program through `Program`.

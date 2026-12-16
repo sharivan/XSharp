@@ -54,6 +54,19 @@ internal sealed class JsonLevelLoader
     private readonly Dictionary<string, JsonElement> tilemaps;
     private readonly Dictionary<string, JsonElement> tilesets;
     private sealed record PreparedLayer(string Name, LevelAtlas Atlas, Palette Palette);
+    private sealed class PaletteSource(Color[] colors, int count, bool reused)
+    {
+        private bool bound = reused;
+
+        internal void Bind(Palette palette)
+        {
+            if (bound)
+                palette.RestoreLevelColors(colors, count);
+            bound = true;
+        }
+    }
+
+    private readonly Dictionary<Palette, PaletteSource> paletteSources = [];
     private readonly Dictionary<LevelResourceState, PreparedLayer[]> graphics = [];
     private PreparedLayer[] activeGraphics;
     private readonly Dictionary<string, LevelAtlas> atlases = [];
@@ -363,6 +376,7 @@ internal sealed class JsonLevelLoader
     {
         PrepareSnapshotAtlases();
         graphics.Clear();
+        paletteSources.Clear();
         activeGraphics = null;
         var root = resourceRoot ?? package;
         var prepared = new Dictionary<LevelPackage, PreparedLayer[]>();
@@ -385,12 +399,22 @@ internal sealed class JsonLevelLoader
         SelectGraphics(engine, resourceRoot == null ? package.DefaultResources : engine.CurrentResourceState);
     }
 
-    private static Palette PreparePalette(BaseEngine engine, JsonElement source)
+    private Palette PreparePalette(BaseEngine engine, JsonElement source)
     {
         var colors = source.GetProperty("colors").EnumerateArray().Select(value =>
             Color.FromRgba(uint.Parse(value.GetString().AsSpan(1), NumberStyles.HexNumber, CultureInfo.InvariantCulture))).ToArray();
         string hash = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(source.GetRawText())));
-        return engine.PrecachePalette("$level." + hash, colors, raiseExceptionIfNameAlreadyExists: false);
+        string name = "$level." + hash;
+        var cached = engine.GetPaletteByName(name);
+        var palette = cached ?? engine.PrecachePalette(name, colors);
+        if (!paletteSources.ContainsKey(palette))
+        {
+            // Animations can write into any of the 256 slots, including unused banks.
+            int count = colors.Length;
+            Array.Resize(ref colors, palette.Capacity);
+            paletteSources.Add(palette, new PaletteSource(colors, count, cached != null));
+        }
+        return palette;
     }
 
     internal void SelectGraphics(BaseEngine engine, LevelResourceState state)
@@ -403,6 +427,8 @@ internal sealed class JsonLevelLoader
         for (int i = 0; i < layers.Length; i++)
         {
             var (name, atlas, palette) = layers[i];
+            if (palette != null && (activeGraphics == null || activeGraphics[i].Palette != palette))
+                paletteSources[palette].Bind(palette);
             var extra = name is "ForegroundLayout" or "BackgroundLayout" ? null
                 : engine.World.DecorativeLayers.Single(l => l.Name == name);
             var texture = activeGraphics == null ? null : name switch

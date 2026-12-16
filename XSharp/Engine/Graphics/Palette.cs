@@ -93,6 +93,16 @@ public abstract class Palette : IDisposable, ISerializable
 
     public abstract void SetColor(ITexture palette, int index, Color color);
 
+    // A resource switch can return to this same object between two actor ticks.
+    internal int LevelColorRevision { get; private set; }
+
+    internal void RestoreLevelColors(ReadOnlySpan<Color> colors, int count)
+    {
+        SetColors(0, colors);
+        Count = count;
+        LevelColorRevision++;
+    }
+
     public virtual void SetColors(int first, ReadOnlySpan<Color> colors)
     {
         if (first < 0 || first > Capacity - colors.Length) throw new ArgumentOutOfRangeException(nameof(first));

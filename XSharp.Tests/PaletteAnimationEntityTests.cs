@@ -22,6 +22,37 @@ public partial class CommonEnemyIntegrationTests
             "<AffectBackground>k__BackingField", "<StartEnabled>k__BackingField" }, fields);
     }
 
+    private sealed class AnimationPalette : Palette
+    {
+        public XSharp.Graphics.Color[] Pixels { get; } = new XSharp.Graphics.Color[256];
+        public override void SetColors(int first, ReadOnlySpan<XSharp.Graphics.Color> colors)
+            => colors.CopyTo(Pixels.AsSpan(first));
+        public override XSharp.Graphics.Color GetColor(int index) => Pixels[index];
+        public override void SetColor(XSharp.Graphics.ITexture palette, int index, XSharp.Graphics.Color color) => Pixels[index] = color;
+        public override int LookupColor(XSharp.Graphics.Color color, int start, int count) => throw new NotSupportedException();
+        protected override void SerializeContent(XSharp.Serialization.ISerializer serializer) => throw new NotSupportedException();
+    }
+
+    [Fact]
+    public void RebindingTheSamePaletteReappliesTheHeldFrameWithoutAdvancingItsClock()
+    {
+        var player = Target();
+        player.Origin = (2432, 4992);
+        var palette = new AnimationPalette();
+        engine.ForegroundPalette = palette;
+        engine.BackgroundPalette = palette;
+        var actor = StagePalette();
+        TickPalette(actor);
+        var animated = palette.GetColor(1);
+        Assert.NotEqual(default, animated);
+        palette.RestoreLevelColors(new XSharp.Graphics.Color[256], 128);
+        Assert.NotEqual(animated, palette.GetColor(1));
+        TickPalette(actor);
+        Assert.Equal(animated, palette.GetColor(1));
+        Assert.Equal(0, actor.AnimationFrame);
+        Assert.Equal(5, actor.Remaining);
+    }
+
     private PaletteAnimation StagePalette(bool livingPlayerRequired = false)
     {
         Get<Dictionary<string, PrecacheAction>>("precacheActions")[typeof(PaletteAnimation).AssemblyQualifiedName!] =

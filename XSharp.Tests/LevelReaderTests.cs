@@ -276,18 +276,22 @@ public class LevelReaderTests : IDisposable
         var pixel = original.Bytes[16];
         var palette = host.ForegroundPalette;
         var color = palette.GetColor(0);
+        palette.SetColors(0, [Color.Blue]);
         int allocated = textures.Count;
         host.ObjectTile = 1;
         Assert.NotEqual(pixel, ((MemoryTexture) host.ForegroundTilemap).Bytes[16]);
         Assert.NotEqual(color, host.ForegroundPalette.GetColor(0));
         Assert.Same(original, host.ForegroundTilemap);
         var alternate = host.ForegroundPalette;
+        alternate.SetColors(0, [Color.Yellow]);
         host.ObjectTile = 2;
+        Assert.Equal(Color.Yellow, host.ForegroundPalette.GetColor(0));
         Assert.Equal(2, host.ObjectTile);
         Assert.Same(alternate, host.ForegroundPalette);
         host.ObjectTile = 3;
         Assert.Equal(pixel, original.Bytes[16]);
         Assert.Same(palette, host.ForegroundPalette);
+        Assert.Equal(color, palette.GetColor(0));
         host.ObjectTile = 0;
         Assert.Same(original, host.ForegroundTilemap);
         Assert.Equal(allocated, textures.Count);
@@ -354,9 +358,15 @@ public class LevelReaderTests : IDisposable
         using (var first = LevelPackageTests.Archive(LevelPackageTests.Fixture()))
             reader.Load(first);
         var palette = engine.Object.ForegroundPalette;
+        var original = palette.GetColor(0);
+        palette.SetColors(0, [Color.Blue]);
+        palette.SetColors(255, [Color.Yellow]);
         using (var second = LevelPackageTests.Archive(LevelPackageTests.Fixture()))
             reader.Load(second);
         Assert.Same(palette, engine.Object.ForegroundPalette);
+        Assert.Equal(original, palette.GetColor(0));
+        Assert.Equal(default, palette.GetColor(255));
+        Assert.Equal(32, palette.Count);
         Assert.Equal(1, engine.Object.World.ForegroundLayout[0, 0][0, 0][0, 0].ID);
     }
 
@@ -431,7 +441,9 @@ public class LevelReaderTests : IDisposable
         }
         public override void SetColor(ITexture palette, int index, Color color)
         {
-            throw new NotSupportedException();
+            var data = palette.LockRectangle();
+            try { Marshal.WriteInt32(data.DataPointer + index * 4, color.ToBgra()); }
+            finally { palette.UnlockRectangle(); }
         }
 
         protected override void SerializeContent(ISerializer serializer)

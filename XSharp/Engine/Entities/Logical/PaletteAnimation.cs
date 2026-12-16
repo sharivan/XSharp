@@ -14,6 +14,7 @@ public sealed class PaletteAnimation : LogicalEntity
     private PaletteAnimationData data;
     private PaletteSequenceControl clock = new();
     [XSharp.Serialization.NotSerializable] private Palette lastForeground, lastBackground;
+    [XSharp.Serialization.NotSerializable] private int foregroundRevision, backgroundRevision;
     [Property] public string Program { get; set; }
     [Property] public string RequiredWeapon
     {
@@ -137,16 +138,22 @@ public sealed class PaletteAnimation : LogicalEntity
             return;
         }
         var foreground = Engine.ForegroundPalette; var background = Engine.BackgroundPalette;
-        if (AffectForeground && (changed || foreground != lastForeground)) Apply(foreground);
-        if (AffectBackground && (changed || background != lastBackground) && (!AffectForeground || background != foreground)) Apply(background);
-        lastForeground = foreground; lastBackground = background;
+        if (AffectForeground && (changed || foreground != lastForeground || foregroundRevision != foreground?.LevelColorRevision))
+            Apply(foreground);
+        if (AffectBackground && (!AffectForeground || background != foreground) &&
+            (changed || background != lastBackground || backgroundRevision != background?.LevelColorRevision))
+            Apply(background);
+        lastForeground = foreground;
+        lastBackground = background;
+        foregroundRevision = foreground?.LevelColorRevision ?? 0;
+        backgroundRevision = background?.LevelColorRevision ?? 0;
     }
     private void Apply(Palette palette)
     {
         if (palette == null) return;
         var raw = data.Frames[clock.Frame].Colors;
         // Preserve every transparent tile-bank entry. CGRAM itself has no alpha.
-        var colors = new Color[raw.Length];
+        Span<Color> colors = stackalloc Color[raw.Length];
         for (int i = 0; i < raw.Length; i++)
             colors[i] = new((byte)((raw[i] & 31) << 3), (byte)((raw[i] >> 5 & 31) << 3),
                 (byte)((raw[i] >> 10 & 31) << 3), (byte)(((data.FirstColor + i) & 15) == 0 ? 0 : 255));
