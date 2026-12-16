@@ -35,6 +35,39 @@ class NativeMusicAuditTests(unittest.TestCase):
         self.assertEqual(0, report["storedFramesAfterLoop"])
         self.assertEqual(1, report["loopedPresets"])
 
+    def test_mp3_rounds_intro_but_retains_the_last_resampled_frame(self):
+        entry = self.manifest["entries"][0]
+        for sequence in (entry["sequence"], self.analysis["entries"][0]["sequence"]):
+            sequence.update(introTicks=2, periodTicks=58)
+        (self.directory / "song.mp3").write_bytes(b"placeholder")
+        entry.update(file="song.mp3", sampleRate=44100, audioFrames=42284, sourceAudioFrames=30720)
+        # 1024 native frames -> 1409.438... and 30720 -> 42283.146...
+        entry["loop"].update(startFrame=1409, endFrameExclusive=42284, introTicks=2, periodTicks=58)
+        self.assertEqual(1, self.audit()["singleCycleBoundariesChecked"])
+        entry["loop"]["startFrame"] += 1
+        with self.assertRaisesRegex(ValueError, "PCM boundaries"):
+            self.audit()
+        entry["loop"]["startFrame"] -= 1
+        entry["audioFrames"] = entry["loop"]["endFrameExclusive"] = 42283
+        with self.assertRaisesRegex(ValueError, "PCM boundaries"):
+            self.audit()
+        entry["audioFrames"] = entry["loop"]["endFrameExclusive"] = 42284
+        entry["sourceAudioFrames"] += 1
+        with self.assertRaisesRegex(ValueError, "source frame"):
+            self.audit()
+
+    def test_missing_file_cannot_turn_a_loop_into_a_silent_preset(self):
+        self.manifest["entries"][0]["file"] = None
+        with self.assertRaisesRegex(ValueError, "Missing audio"):
+            self.audit()
+
+    def test_duplicate_preset_cannot_hide_in_coverage_counts(self):
+        for report in (self.analysis, self.manifest):
+            report["entries"].append(copy.deepcopy(report["entries"][0]))
+            with self.assertRaisesRegex(ValueError, "Duplicate"):
+                self.audit()
+            report["entries"].pop()
+
     def test_extra_encoded_tail_and_shortened_native_loop_are_rejected(self):
         self.manifest["entries"][0]["audioFrames"] += 1
         with self.assertRaisesRegex(ValueError, "Extra tail"):

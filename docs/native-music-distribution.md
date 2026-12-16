@@ -79,6 +79,7 @@ silently shortened during this conversion.
 
 ```powershell
 python tools/parity/audit_native_music.py --report native-music-boundaries.json
+python tools/parity/audit_native_music.py --native-root XSharp.LevelSandbox/bin/Release/net9.0-windows7.0/Assets/Sounds/Native --report distributed-music-boundaries.json
 dotnet AudioExtractor/bin/Release/net9.0/XSharp.Tools.Audio.dll --verify-assets XSharp/Assets/Sounds/Native --ffmpeg $env:XSHARP_FFMPEG --report canonical-audio.json
 dotnet AudioExtractor/bin/Release/net9.0/XSharp.Tools.Audio.dll --verify-assets XSharp.LevelSandbox/bin/Release/net9.0-windows7.0/Assets/Sounds/Native --ffmpeg $env:XSHARP_FFMPEG --report distributed-audio.json
 ```
@@ -89,6 +90,24 @@ endpoints, capped music and mismatched native loop ticks. It also integrates
 tempo changes to verify both PCM boundaries independently of the declared file
 length, catching a duplicated cycle even if the manifest ends there. Actual encoded hashes
 and full decoded lengths are checked separately by `--verify-assets`.
+
+The 2026-12-16 local audit checked both FLAC and Sandbox Release MP3 manifests.
+The driver advances in 512-frame steps at 32,040 Hz. After quantizing in the
+native domain, the MP3 loop start uses the nearest sample at 44,100 Hz. The
+exclusive endpoint includes the last resampled interval. Rounding both up
+incorrectly rejected X1 preset $11. The check requires exact sample indices
+and validates the retained native frame count when supplied.
+
+| Game | Looped | Finite | Silent | Unique music files | FLAC bytes | MP3 bytes |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| X1 | 27 | 6 | 0 | 33 | 142023314 | 48595511 |
+| X2 | 26 | 6 | 2 | 31 | 63829971 | 19977224 |
+| X3 | 29 | 4 | 1 | 32 | 80092176 | 23140148 |
+
+All 82 looped entries matched a single joint cycle after the intro in both
+formats. SHA-256 and stereo PCM frame counts from separate FFmpeg decodes
+matched all referenced files. Counts exclude the authored OST and capsule
+themes stored under Sfx. No re-encoding or trimming was necessary.
 
 Long X1 sequences 19, 27 and 2D have differing native voice periods. The
 [original driver review](native-music-driver-review.md) retains source and

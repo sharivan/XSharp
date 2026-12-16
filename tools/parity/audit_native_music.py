@@ -16,7 +16,7 @@ def digest(path):
     return hashlib.sha256(path.read_bytes()).hexdigest().upper()
 
 
-def frame_at(sequence, tick, rate):
+def native_frame_at(sequence, tick):
     # Source capture removes the initial silence before sequence tick 0.
     # Round only after integrating every tempo segment, as the driver updates
     # on a 512-frame grid at the native 32,040 Hz rate.
@@ -27,12 +27,11 @@ def frame_at(sequence, tick, rate):
         if end > previous:
             if tempo <= 0:
                 raise ValueError("Music has no initial tempo")
-            frames += (end - previous) * 131072.0 * rate / (32040 * tempo)
+            frames += (end - previous) * 131072.0 / tempo
         if end == tick:
             break
         previous, tempo = end, change["value"]
-    quantum = 512.0 * rate / 32040
-    return math.ceil(math.ceil(frames / quantum - 1e-9) * quantum)
+    return math.ceil(frames / 512 - 1e-9) * 512
 
 
 def audit_game(root, analysis):
@@ -42,7 +41,10 @@ def audit_game(root, analysis):
     if manifest["romSha1"] != analysis["romSha1"]:
         raise ValueError("ROM revision differs from installed captures: " + game)
     native = {e["id"]: e["sequence"] for e in analysis["entries"]}
-    if set(native) != {e["id"] for e in manifest["entries"]}:
+    installed = {e["id"] for e in manifest["entries"]}
+    if len(native) != len(analysis["entries"]) or len(installed) != len(manifest["entries"]):
+        raise ValueError("Duplicate music preset ID: " + game)
+    if set(native) != installed:
         raise ValueError("Music preset coverage differs: " + game)
     loops = finite = silent = 0
     payloads = {}
@@ -66,6 +68,8 @@ def audit_game(root, analysis):
             if timing(stored) != timing(sequence):
                 raise ValueError(f"{game} {entry['id']:02X} native tempo differs")
         if entry["file"] is None:
+            if not sequence["silent"]:
+                raise ValueError(f"{game} {entry['id']:02X} Missing audio for non-silent preset")
             silent += 1
             continue
         if entry["end"] == "duration-limit":
@@ -78,9 +82,17 @@ def audit_game(root, analysis):
                 raise ValueError("Manifest loop differs from source sequence")
             start = sequence["introTicks"]
             end = start + sequence["periodTicks"]
+            native_start = native_frame_at(sequence, start)
+            native_end = native_frame_at(sequence, end)
+            if entry.get("sourceAudioFrames", native_end) != native_end:
+                raise ValueError(f"{game} {entry['id']:02X} retained source frame count differs from one native cycle")
+            # AudioExport rounds the loop mark to the nearest output sample.
+            # The exclusive end is the full decoded length, including a final
+            # fractional resampler interval. Apply both after driver quantization.
+            rate = entry["sampleRate"]
             if (end != sequence["endTicks"] or
-                    loop["startFrame"] != frame_at(sequence, start, entry["sampleRate"]) or
-                    loop["endFrameExclusive"] != frame_at(sequence, end, entry["sampleRate"])):
+                    loop["startFrame"] != round(native_start * rate / 32040) or
+                    loop["endFrameExclusive"] != (native_end * rate + 32039) // 32040):
                 raise ValueError(f"{game} {entry['id']:02X} PCM boundaries differ from one native cycle")
             loops += 1
         else:
