@@ -124,6 +124,7 @@
     <EmbeddedResource Include="../XSharp.Assets.X1/Profiles/armor.json" LogicalName="Profiles/Tests/X1/armor.json" />
     <EmbeddedResource Include="../XSharp.Assets.X2/Profiles/armor.json" LogicalName="Profiles/Tests/X2/armor.json" />
     <EmbeddedResource Include="../XSharp.Assets.X3/Profiles/armor.json" LogicalName="Profiles/Tests/X3/armor.json" />
+    <EmbeddedResource Include="Fixtures/Profiles/*-weapon-player.json" LogicalName="Profiles/Tests/%(Filename)%(Extension)" />
     <EmbeddedResource Include="Fixtures/Profiles/*-armor-player.json" LogicalName="Profiles/Tests/%(Filename)%(Extension)" />
     <EmbeddedResource Include="Fixtures/Profiles/pause-menu-x3-extensions.json" LogicalName="Profiles/Tests/pause-menu-x3-extensions.json" />
     <EmbeddedResource Include="../XSharp.Assets.X2/Menus/equipment.xmenu" LogicalName="Menus/X2/equipment.xmenu" />

@@ -232,6 +232,33 @@ from mounted packages can appear.
 
 ### Replace the inventory
 
+### Player profile loadouts
+
+A player JSON bundle loaded with `--player-profile-asset=Profiles/Custom/player.json`
+can include these two optional fields alongside `initialArmor`:
+
+```json
+{
+  "initialWeapons": ["x2", "frost_shield"],
+  "initialWeapon": "spin_wheel"
+}
+```
+
+The Sandbox resolves these names once after registering the controllers during
+the first level precache. The example grants registered X2 weapons plus Frost
+Shield and starts with Spin Wheel. Use `[]` for no ordinary weapons, or omit
+the array to retain the starting inventory. Groups are `x1`, `x2`, `x3` and
+`all`. The separate `weapons` field declares new definitions requiring host
+controllers. Selecting a weapon never grants it.
+
+`XSHARP_CVAR_PLAYER_WEAPONS` replaces the profile inventory and clears the
+profile's selection request. `XSHARP_WEAPONS` adds to the resulting inventory.
+An explicit startup selection overrides the profile choice. Unavailable IDs
+produce a warning before the inventory or selection changes. Changing the map
+does not reapply the loadout or refill energy.
+
+### Console and environment
+
 Query `player_weapons` to see the owned special weapon IDs. With cheats
 enabled, use one of these alternatives to replace the set during play.
 

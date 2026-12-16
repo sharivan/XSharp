@@ -25,6 +25,37 @@ public sealed class WeaponOptionsTests
     }
 
     [Fact]
+    public void ProfileLoadoutResolvesAfterRegistrationAndOnlyOnFirstLoad()
+    {
+        var engine = Engine();
+        engine.RegisterAssetAssembly(typeof(WeaponOptionsTests).Assembly);
+        engine.ApplyPlayerProfileAsset("Profiles/Tests/mixed-weapon-player.json");
+        Assert.Empty(engine.UnlockedSpecialWeapons);
+        engine.RegisterSpecialWeapon(new("late", "Late X2", 28, 1) { SourceGame = OriginalGame.X2 }, _ => false);
+        engine.ApplyInitialWeaponOptions(_ => null);
+        Assert.Equal("alpha,beta,late", engine.Console.Variables["player_weapons"].String);
+        Assert.Equal("beta", engine.SelectedSpecialWeapon?.Id);
+        engine.TrySetWeaponEnergy("beta", 123);
+        engine.TrySelectWeapon("late");
+        engine.ApplyInitialWeaponOptions(_ => null);
+        Assert.Equal(123, engine.GetWeaponEnergy("beta"));
+        Assert.Equal("late", engine.SelectedSpecialWeapon?.Id);
+    }
+
+    [Fact]
+    public void ProfileLoadoutRejectsEmptyIdsBeforeChangingProfileAndHonorsStartupOverrides()
+    {
+        var engine = Engine();
+        engine.RegisterAssetAssembly(typeof(WeaponOptionsTests).Assembly);
+        engine.ApplyPlayerProfileAsset("Profiles/Tests/mixed-weapon-player.json");
+        Assert.Throws<InvalidDataException>(() => engine.ApplyPlayerProfileAsset("Profiles/Tests/invalid-weapon-player.json"));
+        Assert.Equal("mixed-weapon-test", engine.PlayerProfile.Name);
+        engine.ApplyInitialWeaponOptions(key => key == "XSHARP_CVAR_PLAYER_WEAPONS" ? "x1" : null);
+        Assert.Equal("alpha", Assert.Single(engine.UnlockedSpecialWeapons).Id);
+        Assert.Null(engine.SelectedSpecialWeapon);
+    }
+
+    [Fact]
     public void RestoringSessionWithMissingWeaponKeepsAmmoWithoutReplayingConsoleGrants()
     {
         var source = Engine();

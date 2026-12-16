@@ -117,6 +117,14 @@ public abstract partial class BaseEngine
         return ReadPlayerProfile(document.RootElement);
     }
 
+    private static string ReadLoadoutToken(JsonElement value)
+    {
+        string token = value.ValueKind == JsonValueKind.String ? value.GetString().Trim() : null;
+        if (string.IsNullOrEmpty(token) || token.IndexOfAny([',', ';', ' ', '\t', '\r', '\n']) >= 0)
+            throw new InvalidDataException("Expected a single nonempty initial weapon ID or group.");
+        return token;
+    }
+
     /// <summary>Configures a player bundle and its optional equipment before level loading.
     /// The host supplies controllers for the weapon definitions named by the bundle.</summary>
     public void ApplyPlayerProfileAsset(string path, Func<SpecialWeaponDefinition, SpecialWeaponController> resolveWeapon = null)
@@ -125,6 +133,16 @@ public abstract partial class BaseEngine
         using var document = ReadProfileAsset(path, "player");
         var root = document.RootElement;
         var player = ReadPlayerProfile(root);
+        // Native controllers are registered later, during level precache.
+        string inventory = null;
+        if (root.TryGetProperty("initialWeapons", out var loadout))
+        {
+            if (loadout.ValueKind != JsonValueKind.Array)
+                throw new InvalidDataException("initialWeapons must be an array of weapon IDs or groups.");
+            inventory = loadout.GetArrayLength() == 0 ? "none"
+                : string.Join(",", loadout.EnumerateArray().Select(ReadLoadoutToken));
+        }
+        string selection = root.TryGetProperty("initialWeapon", out var selected) ? ReadLoadoutToken(selected) : null;
         ArmorLoadout initialArmor = null;
         if (root.TryGetProperty("initialArmor", out var equipment))
         {
@@ -174,6 +192,8 @@ public abstract partial class BaseEngine
             return binding;
         }).ToArray();
 
+        profileWeaponInventory = inventory;
+        profileWeaponSelection = selection;
         PlayerProfile = player;
         if (armor != null)
             PlayerArmor = armor;

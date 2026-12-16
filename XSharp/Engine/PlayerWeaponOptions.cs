@@ -10,6 +10,9 @@ public abstract partial class BaseEngine
 {
     [XSharp.Serialization.NotSerializable] private bool initialWeaponOptionsApplied;
 
+    [XSharp.Serialization.NotSerializable] private string profileWeaponInventory;
+    [XSharp.Serialization.NotSerializable] private string profileWeaponSelection;
+
     private const string WeaponInventoryEnvironment = "XSHARP_CVAR_PLAYER_WEAPONS";
     private const string WeaponSelectionEnvironment = "XSHARP_CVAR_PLAYER_WEAPON";
 
@@ -108,6 +111,13 @@ public abstract partial class BaseEngine
         }
         else
             selection ??= read(WeaponSelectionEnvironment)?.Trim();
+        // Replacing a profile inventory must not require the old selected weapon.
+        if (replacement == null)
+        {
+            replacement = profileWeaponInventory;
+            if (string.IsNullOrWhiteSpace(selection))
+                selection = profileWeaponSelection;
+        }
         if (replacement == null && string.IsNullOrWhiteSpace(inventory) && string.IsNullOrWhiteSpace(selection)) return;
         try
         {
