@@ -20,6 +20,7 @@ public sealed class RoadAttacker : OriginalAnimatedEnemy
         EnemyDefinition.Precache(Data);
         Engine.CallPrecacheAction<RoadAttackerShot>();
         Engine.PrecacheEntityAssets<RoadAttackerBody>();
+        Engine.PrecacheEntityAssets<RoadAttackerClamp>();
     }
     private RoadAttackerMotion motion;
     private EntityReference<RoadAttackerBody> body;
@@ -36,12 +37,25 @@ public sealed class RoadAttacker : OriginalAnimatedEnemy
         motion = new(Origin, Carrier?.Target != null);
         OriginalAnimation = motion.Wheels;
         body = null;
+        // $81:D6A5 cancels the delivery if either companion cannot be allocated.
+        if (motion.InDelivery && Engine.Entities.Count > Consts.MAX_ENTITIES - 2)
+        {
+            Kill();
+            return;
+        }
         if (Engine.Entities.Count < Consts.MAX_ENTITIES - 1)
         {
             body = Engine.Entities.Create<RoadAttackerBody>();
             body.Target.Owner = Engine.Entities.GetReferenceTo(this);
             body.Target.Origin = Origin;
             body.Target.Spawn();
+            if (motion.InDelivery)
+            {
+                RoadAttackerClamp clamp = Engine.Entities.Create<RoadAttackerClamp>();
+                clamp.Carrier = Carrier;
+                clamp.Origin = Carrier.Target.Origin.RoundToFloor() - new Vector(0, 33);
+                clamp.Spawn();
+            }
         }
     }
 

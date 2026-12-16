@@ -135,7 +135,7 @@ public sealed class RoadAttackerCarrier : Entity
 
     private void Emit(Vector position)
     {
-        if (Engine.Entities.Count >= Consts.MAX_ENTITIES - 1 ||
+        if (Engine.Entities.Count >= Consts.MAX_ENTITIES - 2 ||
             Engine.Entities.OfType<RoadAttacker>().Count(car => !car.MarkedToRemove && (car.Alive || car.Spawning)) >= 2)
             return;
         RoadAttacker car = Engine.Entities.Create<RoadAttacker>(new

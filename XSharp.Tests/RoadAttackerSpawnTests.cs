@@ -10,6 +10,51 @@ namespace XSharp.Tests;
 public partial class CommonEnemyIntegrationTests
 {
     [Fact]
+    public void RoadAttackerClampFollowsCarrierAfterCarReleaseInBothDeliveries()
+    {
+        Prepare(typeof(RoadAttacker));
+        Floor();
+        var anchor = Target();
+        RoadAttackerClamp clamp = null!;
+        int samples = 0;
+        foreach (var line in File.ReadLines(Path.Combine(AppContext.BaseDirectory, "Fixtures", "Intro", "clamp.csv")).Skip(1))
+        {
+            var r = Array.ConvertAll(line.Split(','), int.Parse);
+            anchor.Origin = (r[2] + 0.75, r[3] + 0.5);
+            if (r[1] == 0)
+            {
+                var car = engine.Entities.Create<RoadAttacker>(new
+                {
+                    Origin = anchor.Origin - new Vector(0, 48),
+                    Carrier = engine.Entities.GetReferenceTo(anchor)
+                }).Target;
+                car.Spawn();
+                car.CreateResources();
+                car.NotifySpawn();
+                car.PostSpawn();
+                clamp = Assert.Single(engine.Entities.OfType<RoadAttackerClamp>(), c => !c.MarkedToRemove);
+                clamp.NotifySpawn();
+                clamp.PostSpawn();
+            }
+            else
+            {
+                clamp.PreThink();
+                clamp.DoFrame();
+                clamp.PostThink();
+            }
+            Assert.Equal(r[4] == 0, clamp.MarkedToRemove);
+            if (!clamp.MarkedToRemove)
+            {
+                int[] actual = [clamp.Phase, clamp.Step, clamp.Extension, clamp.Image,
+                    clamp.Origin.X.Floor(), clamp.Origin.Y.Floor()];
+                Assert.True(actual.SequenceEqual(r[5..]), $"Expected {line}, actual {string.Join(',', actual)}");
+            }
+            samples++;
+        }
+        Assert.Equal(340, samples);
+    }
+
+    [Fact]
     public void RoadAttackerDeckTracksTheShellAcrossDriverLossAndStopping()
     {
         Prepare(typeof(RoadAttacker));

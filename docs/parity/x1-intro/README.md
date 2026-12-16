@@ -134,10 +134,12 @@ this status with the enemy parity work when resuming.
 
 The first pair at $0EE8 and $0F28 in TAScar continues into cars before Vile.
 The fixture covers 1,132 consecutive samples (81..1170 and 1..42). The last
-sample precedes retirement. The test supplies player X, the previous rider flag,
+sample precedes retirement. The test supplies recorded player coordinates,
 four damage events, four random choices and the two floor heights. It compares
 both images, suspension displacement, HP, timers for shooting, substate, phase,
-position and velocity. This isolates the controller from player collision,
+position and velocity. It derives rider contact from the shell bounds and
+player position and checks the integer shell displacement while riding.
+This isolates the controller from full player physics,
 weapon damage, global random ordering and level spawn timing.
 
 - $81:D551 dispatches pursuit, coasting, stopped chassis, destruction and hit stun.
@@ -198,5 +200,21 @@ including phase, timers, position, velocity and both delivery requests.
 A separate engine test uses the engine RNG and checks the camera request
 and creation of linked vehicles without feeding it either delivery time.
 
-Open checks include the ship artwork, companion $1B, handoff to Vile,
+### Carrier clamp (logic only)
+
+$81:D6A5 allocates a type $1B companion for delivered vehicles after
+allocating the upper shell. The encounter needs three free slots for a
+delivery. $82:A0DE runs the clamp independently and $82:A171 anchors
+it at the integer carrier position plus the extension minus 33 pixels.
+The clamp extends 48 pixels, holds while changing pose, releases the car
+and retracts. Its final active update is tick 168. It retires on tick 169.
+
+The clamp.csv fixture covers clip 5 frames 46..215 and 291..460.
+RoadAttackerClampFollowsCarrierAfterCarReleaseInBothDeliveries supplies
+carrier positions and checks the companion's phase, step, extension,
+image index, position and removal. The logical entity does not draw
+assembly $29 yet. The test does not exercise rendered frames or the
+full scheduling of the encounter.
+
+Open checks include the ship and clamp artwork, handoff to Vile,
 ride contacts, debris and an uninterrupted player and RNG replay.

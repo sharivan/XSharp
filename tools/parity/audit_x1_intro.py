@@ -123,6 +123,21 @@ def carrier_rows(captures):
                    int.from_bytes(a[26:28], 'little', signed=True))
 
 
+def clamp_rows(directory):
+    scene = (directory / 'scene.bin').read_bytes()
+    for first in (46, 291):
+        for frame in range(first, first + 170):
+            start = frame * SIZE
+            parent = scene[start + 0xE68:start + 0xEA8]
+            clamp = scene[start + 0xF28:start + 0xF68]
+            if parent[10] != 26 or clamp[10] != 27 or (clamp[0] and clamp[12:14] != bytes((0x68, 0x0E))):
+                raise ValueError(f'Unexpected clamp link at {frame}')
+            yield (frame, frame - first, int.from_bytes(parent[5:7], 'little'),
+                   int.from_bytes(parent[8:10], 'little'), clamp[0], clamp[1], clamp[2],
+                   clamp[53], clamp[23] & 127, int.from_bytes(clamp[5:7], 'little'),
+                   int.from_bytes(clamp[8:10], 'little'))
+
+
 def delivery_rows(directory):
     scene = (directory / 'scene.bin').read_bytes()
     for first in (46, 291):
@@ -167,6 +182,11 @@ def main():
         writer = csv.writer(stream, lineterminator='\n')
         writer.writerow(('clip', 'frame', 'clock', 'playerX', 'retired', 'phase', 'turn', 'drop', 'x', 'y', 'vx'))
         writer.writerows(carrier_rows(args.captures))
+    with (args.output / 'clamp.csv').open('w', newline='') as stream:
+        writer = csv.writer(stream, lineterminator='\n')
+        writer.writerow(('frame', 'tick', 'carrierX', 'carrierY', 'alive', 'phase', 'step',
+                         'extension', 'image', 'x', 'y'))
+        writer.writerows(clamp_rows(args.captures / '5'))
     with (args.output / 'delivery.csv').open('w', newline='') as stream:
         writer = csv.writer(stream, lineterminator='\n')
         writer.writerow(('frame', 'tick', 'carrierX', 'carrierY', 'phase', 'counter', 'x', 'y',
