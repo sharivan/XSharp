@@ -2012,7 +2012,7 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
             else
             {
                 int newLayer = sprite.Layer;
-                if (newLayer < 0 || newLayer >= huds.Length)
+                if (newLayer < 0 || newLayer >= sprites.Length)
                     throw new IndexOutOfRangeException($"Invalid layer '{newLayer}'.");
 
                 var layer = sprites[newLayer];
@@ -5694,39 +5694,25 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
         Player.Lives = lastLives;
     }
 
+    private static void RemoveFromRenderLayer<T>(List<T> layer, T sprite) where T : Sprite
+    {
+        int index = layer.IndexOf(sprite);
+        sprite.priority = -1;
+        if (index < 0) return;
+        layer.RemoveAt(index);
+        for (int i = index; i < layer.Count; i++)
+            layer[i].priority = i;
+    }
+
     private void RemoveEntity(Entity entity, bool force = false)
     {
-        if (entity is Sprite sprite)
-        {
-            if (sprite is HUD hud)
-            {
-                var layer = huds[sprite.Layer];
-                layer.Remove(hud);
-
-                int priority = hud.priority;
-                hud.priority = -1;
-
-                for (int i = priority; i < layer.Count; i++)
-                {
-                    hud = layer[i];
-                    hud.priority = i;
-                }
-            }
-            else
-            {
-                var layer = sprites[sprite.Layer];
-                layer.Remove(sprite);
-
-                int priority = sprite.priority;
-                sprite.priority = -1;
-
-                for (int i = priority; i < layer.Count; i++)
-                {
-                    sprite = layer[i];
-                    sprite.priority = i;
-                }
-            }
-        }
+        // A parent can die after queuing a child but before its first update.
+        // Cancel the pending slot before cleanup or reuse by the factory.
+        spawnedEntities.Remove(entity);
+        if (entity is HUD hud)
+            RemoveFromRenderLayer(huds[hud.Layer], hud);
+        else if (entity is Sprite sprite)
+            RemoveFromRenderLayer(sprites[sprite.Layer], sprite);
 
         entity.Cleanup();
         entity.Alive = false;
@@ -6551,16 +6537,8 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
             if (newLayer < 0 || newLayer >= huds.Length)
                 throw new IndexOutOfRangeException($"Invalid layer '{newLayer}'.");
 
-            var layer = huds[hud.Layer];
-            layer.Remove(hud);
-
-            for (int i = hud.Priority; i < layer.Count; i++)
-            {
-                var otherHUD = layer[i];
-                otherHUD.priority = i;
-            }
-
-            layer = huds[newLayer];
+            RemoveFromRenderLayer(huds[hud.Layer], hud);
+            var layer = huds[newLayer];
             layer.Add(hud);
             hud.priority = layer.Count - 1;
         }
@@ -6569,16 +6547,8 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
             if (newLayer < 0 || newLayer >= sprites.Length)
                 throw new IndexOutOfRangeException($"Invalid layer '{newLayer}'.");
 
-            var layer = sprites[sprite.Layer];
-            layer.Remove(sprite);
-
-            for (int i = sprite.Priority; i < layer.Count; i++)
-            {
-                var otherSprite = layer[i];
-                otherSprite.priority = i;
-            }
-
-            layer = sprites[newLayer];
+            RemoveFromRenderLayer(sprites[sprite.Layer], sprite);
+            var layer = sprites[newLayer];
             layer.Add(sprite);
             sprite.priority = layer.Count - 1;
         }

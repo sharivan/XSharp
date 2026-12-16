@@ -11,6 +11,48 @@ namespace XSharp.Tests;
 
 public partial class CommonEnemyIntegrationTests
 {
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void RoadAttackerBodyCancelledWithItsOwnerKeepsRenderOrder(bool registerBody)
+    {
+        PrepareEventSpawning();
+        Prepare(typeof(RoadAttacker));
+        Floor();
+        Target();
+        var car = engine.Entities.Create<RoadAttacker>(new { Origin = new Vector(100, 100) }).Target;
+        car.Spawn();
+        car.CreateResources();
+        engine.spawnedEntities.Remove(car);
+        FinishSpawn(car);
+        var body = Assert.Single(engine.Entities.OfType<RoadAttackerBody>());
+        var layer = Get<List<Sprite>[]>("sprites")[body.Layer];
+        Assert.Contains(car, layer);
+        Assert.True(body.Spawning);
+        if (registerBody)
+        {
+            engine.spawnedEntities.Remove(body);
+            FinishSpawn(body);
+            Assert.Contains(body, layer);
+        }
+        else
+        {
+            Assert.Equal(-1, body.Priority);
+            Assert.DoesNotContain(body, layer);
+        }
+        int slot = body.Index;
+        car.Kill();
+        Assert.True(body.MarkedToRemove);
+        FinishRemoval(body);
+        Assert.False(engine.spawnedEntities.Remove(slot));
+        Assert.DoesNotContain(body, layer);
+        Assert.Equal(-1, body.Priority);
+        Assert.Equal(layer.IndexOf(car), car.Priority);
+        Assert.False(body.Spawning);
+        FinishRemoval(car);
+        Assert.DoesNotContain(car, layer);
+    }
+
     [Fact]
     public void RoadAttackerFragmentsMatchBothDirectionsInCarsBeforeVile()
     {
