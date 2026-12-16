@@ -2,12 +2,25 @@ using XSharp.Engine.Entities;
 using System.Linq;
 using XSharp.Engine.Graphics;
 using XSharp.Graphics;
+using XSharp.Math.Fixed;
 using XSharp.Math.Fixed.Geometry;
 using static XSharp.Engine.Functions;
 
 using Box = XSharp.Math.Fixed.Geometry.Box;
 
 namespace XSharp.Engine.World;
+
+/// <summary>Horizontal repeat period of the first one or two authored background scenes.</summary>
+public readonly struct BackgroundRepeat(int sceneColumns)
+{
+    public int Width => System.Math.Clamp(sceneColumns, 1, 2) * Consts.SCENE_SIZE;
+
+    public FixedSingle Wrap(FixedSingle source)
+    {
+        var x = source % Width;
+        return x < 0 ? x + Width : x;
+    }
+}
 
 public class BackgroundLayout : Layout
 {
@@ -46,6 +59,13 @@ public class BackgroundLayout : Layout
         if (scroll != null) screenDelta = screenLT - scroll.BackgroundCameraPosition;
         bool repeat = scroll?.RepeatHorizontally ?? (checkpoint.Scroll & 0x10) != 0;
         screenDelta += Engine.BackgroundShakeCorrection;
+        if (repeat)
+        {
+            if (grid.SceneColCount == 0) return;
+            // Normalize before cell lookup so scrolling or shaking left of zero draws the previous page.
+            var period = new BackgroundRepeat(grid.SceneColCount);
+            screenDelta = new Vector(screenLT.X - period.Wrap(screenLT.X - screenDelta.X), screenDelta.Y);
+        }
 
         Cell start = GetSceneCellFromPos(screenLT - screenDelta);
         Cell end = GetSceneCellFromPos(screenRB - screenDelta);

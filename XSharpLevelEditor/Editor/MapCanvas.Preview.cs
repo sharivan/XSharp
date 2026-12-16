@@ -1,6 +1,8 @@
 using System.Drawing.Drawing2D;
 using System.ComponentModel;
 using XSharp.LevelEditing;
+using XSharp.Engine.World;
+using static XSharp.Engine.Consts;
 
 namespace XSharp.Editor;
 
@@ -114,6 +116,12 @@ internal sealed partial class MapCanvas
         if (owner?.Visible == true) DrawLayer(g, owner, top, bottom, true);
         foreach (var layer in extra.Where(l => l.AboveActors)) DrawLayer(g, layer, top, bottom);
     }
+    private int BackgroundPeriod(TileLayer layer)
+    {
+        int pixels = Document!.Size(layer).Width * MAP_SIZE;
+        return new BackgroundRepeat((pixels + SCENE_SIZE - 1) / SCENE_SIZE).Width;
+    }
+
     private void DrawBackgroundPreview(ViewportGraphics g)
     {
         if (Document == null || Images == null || Document.Project.Layers.FirstOrDefault(l => l.Name == "BackgroundLayout" && l.Visible) is not { } background) return;
@@ -124,13 +132,14 @@ internal sealed partial class MapCanvas
         g.TranslateTransform((float)(view.X - source.X), (float)(view.Y - source.Y));
         var size = Document.Size(background);
         bool repeat = Preview.RepeatsBackground(Document.Project);
-        int first = repeat ? (int)System.Math.Floor(source.X / 512) : 0;
-        int last = repeat ? (int)System.Math.Floor((source.X + source.Width) / 512) : 0;
+        int period = BackgroundPeriod(background);
+        int first = repeat ? (int)System.Math.Floor(source.X / period) : 0;
+        int last = repeat ? (int)System.Math.Floor((source.X + source.Width) / period) : 0;
         for (int copy = first; copy <= last; copy++)
         {
-            var state = g.Save(); g.TranslateTransform(copy * 512, 0);
-            if (repeat) g.SetClip(new Rectangle(0, 0, System.Math.Min(512, size.Width * 16), size.Height * 16), CombineMode.Intersect);
-            DrawLayoutGrids(g, "BackgroundLayout", new((int)source.X - copy * 512, (int)source.Y), new((int)(source.X + source.Width) - copy * 512, (int)(source.Y + source.Height)));
+            var state = g.Save(); g.TranslateTransform(copy * period, 0);
+            if (repeat) g.SetClip(new Rectangle(0, 0, System.Math.Min(period, size.Width * 16), size.Height * 16), CombineMode.Intersect);
+            DrawLayoutGrids(g, "BackgroundLayout", new((int)source.X - copy * period, (int)source.Y), new((int)(source.X + source.Width) - copy * period, (int)(source.Y + source.Height)));
             g.Restore(state);
         }
         g.Restore(saved);
@@ -142,14 +151,15 @@ internal sealed partial class MapCanvas
         if (IsBackground)
         {
             var source = Preview.BackgroundSource(Document.Project);
+            int period = BackgroundPeriod(Layer!);
             bool repeat = Preview.RepeatsBackground(Document.Project);
             if (!repeat) g.DrawRectangle(pen, Rect(source).X, Rect(source).Y, (float)source.Width, (float)source.Height);
             else
-                for (int copy = (int)System.Math.Floor(source.X / 512); copy <= (int)System.Math.Floor((source.X + source.Width) / 512); copy++)
+                for (int copy = (int)System.Math.Floor(source.X / period); copy <= (int)System.Math.Floor((source.X + source.Width) / period); copy++)
                 {
                     // A wrapped viewport may cover both edges of the authored two-scene background.
-                    double left = System.Math.Max(source.X, copy * 512), right = System.Math.Min(source.X + source.Width, (copy + 1) * 512);
-                    if (right > left) g.DrawRectangle(pen, (float)(left - copy * 512), (float)source.Y, (float)(right - left), (float)source.Height);
+                    double left = System.Math.Max(source.X, copy * period), right = System.Math.Min(source.X + source.Width, (copy + 1) * period);
+                    if (right > left) g.DrawRectangle(pen, (float)(left - copy * period), (float)source.Y, (float)(right - left), (float)source.Height);
                 }
         }
         else
