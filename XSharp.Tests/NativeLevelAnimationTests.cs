@@ -200,6 +200,39 @@ public sealed class NativeLevelAnimationTests
         Assert.Equal(0x471, actor.BackgroundCameraPosition.Y.Floor());
     }
 
+    [Theory]
+    [InlineData(0)]
+    [InlineData(17)]
+    public void IntroBackgroundRiseWaitsForFadeAndPlayerThenRunsToCompletion(int extraWait)
+    {
+        var actor = new XSharp.Engine.Entities.Logical.ParallaxPlane
+        {
+            ActivationX = 0x1A10, StartDelay = 140, FadeFrames = 127,
+            BackgroundSwitchFrame = 132, BackgroundOffset = new(0x100, 0x3F0),
+            BackgroundRiseDelay = 30, BackgroundRiseX = 0x1AFE, BackgroundRisePixels = 157,
+            RestoredBackgroundOffset = new(0x80, 0x180), MaxStep = 16, WrapCorrection = 256
+        };
+        var camera = new XSharp.Math.Fixed.Geometry.Vector(0x1A00, 0x100);
+        for (int i = 0; i < 140 + 127 + 30; i++)
+            actor.Advance(0x1AFE, camera);
+        for (int i = 0; i < extraWait; i++)
+            actor.Advance(0x1AFD, camera);
+        actor.Advance(0x1AFE, camera);
+        Assert.Equal(0x470, actor.BackgroundCameraPosition.Y.Floor());
+        for (int i = 1; i <= 170; i++)
+        {
+            actor.Advance(0x1AFD, camera);
+            Assert.Equal(0x470 + System.Math.Min(i, 157), actor.BackgroundCameraPosition.Y.Floor());
+        }
+        var scroll = actor.Scroll;
+        actor.RestoreBackground();
+        for (int i = 0; i < 20; i++)
+            actor.Advance(0x1AFE, new(0x1A20, 0x100));
+        Assert.Equal(0xD90, actor.BackgroundCameraPosition.X.Floor());
+        Assert.Equal(0x200, actor.BackgroundCameraPosition.Y.Floor());
+        Assert.Equal(scroll, actor.Scroll);
+    }
+
     [SupportedRomFact(2)]
     public void X3SceneryPlanesMatchTheNativeTwoBitTilePages()
     {
@@ -250,6 +283,17 @@ public sealed class NativeLevelAnimationTests
         Assert.Equal("A90F8D181F22DCB100", Convert.ToHexString(rom.AsSpan(header + 0x1ACBB, 9)));
         Assert.Equal("A9018D191F22A5B500", Convert.ToHexString(rom.AsSpan(header + 0x1ACD2, 9)));
         Assert.Equal("A9138D181FA9018D191F22DCB100", Convert.ToHexString(rom.AsSpan(header + 0x1C530, 14)));
+        void CheckCode(int address, string code) =>
+            Assert.Equal(code, Convert.ToHexString(rom.AsSpan(
+                header + (address >> 16) * 0x8000 + (address & 0x7FFF), code.Length / 2)));
+        CheckCode(0x00FACF, "97FC");
+        CheckCode(0x00FC97, "22DEE70260");
+        CheckCode(0x02E846, "A9D8018508");
+        CheckCode(0x02E923, "C220ADDD09C9FE1A301DAFA0CD7F29FF00F0");
+        CheckCode(0x02E95C, "A508C93C013006C608EEA41E60");
+        CheckCode(0x39BDB5, "2040BEC603D00AE602E602A9018FA0CD7F60");
+        CheckCode(0x39BDC7, "AD190DC904F0052040BE800EAD5800C904D00720FFBDA904850160");
+        CheckCode(0x39BDFF, "08E220A9178DC100C220A980008DA21EA980018DA41E2860");
         // BG2 controller, direct page $1E98, and the reset before BG3SC changes.
         Assert.Equal("AD5D1E4A18650A850560AD601E4A18650C850860",
             Convert.ToHexString(rom.AsSpan(header + 0x628E, 20)));

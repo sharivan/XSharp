@@ -114,8 +114,24 @@ two scene columns change in 512 BG2 cells at Y $500..$5FF and 496 BG1
 cells at Y $200..$2FF. The latter are below the camera at Y $100.
 The exported plane selects bank 2 when
 the fade back in begins, keeping it resident when the ROM resets the selector
-without another map graphics transfer. The later $39:BDFF restoration of
-($80,$180) depends on cutscene state and is still pending.
+without another map graphics transfer.
+
+The Intro boss uses dispatch index $50 ($00:FACF -> $00:FC97 -> $02:E7DE).
+$02:E846 initializes its Y to $1D8. $39:BDB5 sets $7F:CDA0 after the
+30-update post-fade wait. $02:E923 checks both that flag and player
+X >= $1AFE, then changes state. On subsequent updates $02:E95C decrements
+Y and increments $1EA4 while Y >= $13C, including the last step to $13B.
+The exported plane models 157 one-pixel steps and does not reverse on retreat.
+The controller counts the first eligible update after the flag is set.
+Relative scheduling of these actors still needs a live frame comparison.
+
+At $39:BDC7, when the first actor slot state $0D19 equals 4, BG3 stops
+tracking. $0058 must also equal 4 to restore BG2 offsets ($80,$180) via
+$39:BDFF. The palette effect increments $0058 at $00:9747, $00:976F,
+$00:97AB and $00:97DA. RestoreBackground lets a controller freeze BG3 and
+retarget BG2 at that point. The boss is still an untranslated object in this
+map. Automatic defeat signaling, the earlier freeze and changes to BG2
+during its attack cycle remain pending.
 
 Stage 03 event 1E at (2688,2688) and (3968,2112) reaches $04:E1E5.
 $04:E366 admits camera X in [$A00,$E00) below Y $AC0 or [$E00,$F80)

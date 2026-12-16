@@ -91,6 +91,11 @@ public partial class LevelWriter
                 Image = "animations/scenery.json", ActivationX = 0x1A10,
                 BackgroundSwitchFrame = 124 + 8, BackgroundOffset = new Vector(0x100, 0x3F0),
                 BackgroundTileBank = 2,
+                // $39:BDB5 enables the entrance at $02:E923. $02:E94B increments
+                // BG2 Y once per update down to and including boss Y = $013C.
+                BackgroundRiseDelay = 30, BackgroundRiseX = 0x1AFE,
+                BackgroundRisePixels = 0x1D8 - 0x13C + 1,
+                RestoredBackgroundOffset = new Vector(0x80, 0x180),
                 StartDelay = 124 + 8 + 1 + 3 * 2 + 1, BackgroundFadeOutFrames = 124, FadeFrames = 127,
                 CameraScale = new Vector(.5f, .5f), CameraOffset = new Vector(-0xA00, -0x80),
                 InitialScroll = new Vector(0xC0, 0), MaxStep = 16, WrapCorrection = 256,

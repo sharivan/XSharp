@@ -24,6 +24,15 @@ public sealed class ParallaxPlane : LogicalEntity, IBackgroundScrollSource
         StartDelay - delay >= BackgroundSwitchFrame;
     public Vector BackgroundCameraPosition { get; private set; }
     public bool RepeatHorizontally => false;
+    [Property] public int BackgroundRiseDelay { get; set; }
+    [Property] public int BackgroundRiseX { get; set; }
+    [Property] public int BackgroundRisePixels { get; set; }
+    [Property] public Vector RestoredBackgroundOffset { get; set; }
+
+    private int riseWait;
+    private int risePixels;
+    private bool rising;
+    private bool restored;
     private bool started;
     private int delay;
     internal int FadeRemaining { get; private set; }
@@ -50,6 +59,14 @@ public sealed class ParallaxPlane : LogicalEntity, IBackgroundScrollSource
         started = false;
     }
 
+    // A scene controller can restore the regular BG2 target during the defeat effect.
+    [Input]
+    public void RestoreBackground()
+    {
+        if (Active && ControlsBackground && FadeRemaining == 0)
+            restored = true;
+    }
+
     protected override void OnThink()
     {
         base.OnThink();
@@ -72,6 +89,9 @@ public sealed class ParallaxPlane : LogicalEntity, IBackgroundScrollSource
             Scroll = InitialScroll;
             FadeRemaining = System.Math.Max(0, FadeFrames);
             BackgroundCameraPosition = Vector.NULL_VECTOR;
+            riseWait = System.Math.Max(0, BackgroundRiseDelay);
+            risePixels = 0;
+            rising = restored = false;
         }
         else if (delay > 0)
             delay--;
@@ -92,10 +112,23 @@ public sealed class ParallaxPlane : LogicalEntity, IBackgroundScrollSource
             Track(previous.X.Floor(), (camera.X * CameraScale.X + offset.X).Floor()),
             Track(previous.Y.Floor(), (camera.Y * CameraScale.Y + offset.Y).Floor()));
 
+        if (Active && FadeRemaining == 0 && !restored && BackgroundRisePixels > 0)
+        {
+            if (riseWait > 0)
+                riseWait--;
+            else if (!rising)
+                rising = playerX >= BackgroundRiseX;
+            else if (risePixels < BackgroundRisePixels)
+                risePixels++;
+        }
+
         // BG2 resets at the end of the blackout wait, before BG3 becomes visible.
         if (ControlsBackground && StartDelay - delay > BackgroundSwitchFrame)
-            BackgroundCameraPosition = Follow(BackgroundCameraPosition, BackgroundOffset);
-        if (delay > 0) return;
+        {
+            var offset = restored ? RestoredBackgroundOffset : BackgroundOffset + new Vector(0, risePixels);
+            BackgroundCameraPosition = Follow(BackgroundCameraPosition, offset);
+        }
+        if (delay > 0 || restored) return;
         Scroll = Follow(Scroll, CameraOffset);
         if (FadeRemaining > 0) FadeRemaining--;
     }
