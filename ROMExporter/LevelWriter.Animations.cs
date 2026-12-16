@@ -86,8 +86,11 @@ public partial class LevelWriter
         if (loader.Type == 2 && loader.Level == 0)
         {
             // $39:BCDF through $39:BD94. Count controller updates without queue stalls.
+            backgrounds.Add(2);
             AddEntity("env_parallax_plane", new {
                 Image = "animations/scenery.json", ActivationX = 0x1A10,
+                BackgroundSwitchFrame = 124 + 8, BackgroundOffset = new Vector(0x100, 0x3F0),
+                BackgroundTileBank = 2,
                 StartDelay = 124 + 8 + 1 + 3 * 2 + 1, BackgroundFadeOutFrames = 124, FadeFrames = 127,
                 CameraScale = new Vector(.5f, .5f), CameraOffset = new Vector(-0xA00, -0x80),
                 InitialScroll = new Vector(0xC0, 0), MaxStep = 16, WrapCorrection = 256,

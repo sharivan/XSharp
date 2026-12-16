@@ -170,6 +170,36 @@ public sealed class NativeLevelAnimationTests
         Assert.Equal(712, actor.Scroll.X.Floor());
     }
 
+    [Fact]
+    public void IntroBackgroundResetsBeforePlaneActivationAndTracksTheLastRoom()
+    {
+        var actor = new XSharp.Engine.Entities.Logical.ParallaxPlane
+        {
+            ActivationX = 0x1A10, StartDelay = 140, BackgroundSwitchFrame = 132,
+            BackgroundOffset = new(0x100, 0x3F0), MaxStep = 16, WrapCorrection = 256
+        };
+        var camera = new XSharp.Math.Fixed.Geometry.Vector(0x1A00, 0x100);
+        for (int i = 0; i < 132; i++)
+        {
+            actor.Advance(0x1A10, camera);
+            Assert.False(actor.ControlsBackground);
+        }
+        actor.Advance(0, camera);
+        Assert.True(actor.ControlsBackground);
+        Assert.False(actor.Active);
+        Assert.Equal(0, actor.BackgroundCameraPosition.X.Floor());
+        actor.Advance(0, camera);
+        Assert.Equal(0xD00, actor.BackgroundCameraPosition.X.Floor());
+        Assert.Equal(0x370, actor.BackgroundCameraPosition.Y.Floor());
+        for (int i = 0; i < 16; i++) actor.Advance(0, camera);
+        Assert.True(actor.Active);
+        Assert.Equal(0xE00, actor.BackgroundCameraPosition.X.Floor());
+        Assert.Equal(0x470, actor.BackgroundCameraPosition.Y.Floor());
+        actor.Advance(0, new(0x1A03, 0x103));
+        Assert.Equal(0xE01, actor.BackgroundCameraPosition.X.Floor());
+        Assert.Equal(0x471, actor.BackgroundCameraPosition.Y.Floor());
+    }
+
     [SupportedRomFact(2)]
     public void X3SceneryPlanesMatchTheNativeTwoBitTilePages()
     {
@@ -191,6 +221,11 @@ public sealed class NativeLevelAnimationTests
                 .Count(e => e.GetProperty("ClassName").GetString() == "env_scrolling_overlay"));
             Assert.Equal(stage == 0 ? 1 : 0, entities.RootElement.EnumerateArray()
                 .Count(e => e.GetProperty("ClassName").GetString() == "env_parallax_plane"));
+            if (stage == 0)
+            {
+                Assert.Contains((5, 2, 6), writer.RequiredResourceStates);
+                Assert.Contains((0, 2, 0), writer.RequiredResourceStates);
+            }
             var entry = archive.GetEntry("animations/scenery.json");
             if (width == 0)
             {
@@ -215,6 +250,11 @@ public sealed class NativeLevelAnimationTests
         Assert.Equal("A90F8D181F22DCB100", Convert.ToHexString(rom.AsSpan(header + 0x1ACBB, 9)));
         Assert.Equal("A9018D191F22A5B500", Convert.ToHexString(rom.AsSpan(header + 0x1ACD2, 9)));
         Assert.Equal("A9138D181FA9018D191F22DCB100", Convert.ToHexString(rom.AsSpan(header + 0x1C530, 14)));
+        // BG2 controller, direct page $1E98, and the reset before BG3SC changes.
+        Assert.Equal("AD5D1E4A18650A850560AD601E4A18650C850860",
+            Convert.ToHexString(rom.AsSpan(header + 0x628E, 20)));
+        Assert.Equal("A900018DA21EA9F0038DA41E",
+            Convert.ToHexString(rom.AsSpan(header + 0x39 * 0x8000 + 0x3DF1, 12)));
         // Hash independent LZ decodes, including transfers outside the map window.
         foreach (var (stage, selector, dest, size, hash) in new[]
         {

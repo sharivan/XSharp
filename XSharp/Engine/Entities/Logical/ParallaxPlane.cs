@@ -5,7 +5,7 @@ namespace XSharp.Engine.Entities.Logical;
 
 /// <summary>A tiled plane behind the regular background, latched on player approach.</summary>
 [Entity("env_parallax_plane")]
-public sealed class ParallaxPlane : LogicalEntity
+public sealed class ParallaxPlane : LogicalEntity, IBackgroundScrollSource
 {
     [Property] public string Image { get; set; }
     [Property] public int ActivationX { get; set; }
@@ -17,6 +17,13 @@ public sealed class ParallaxPlane : LogicalEntity
     [Property] public Vector InitialScroll { get; set; }
     [Property] public int MaxStep { get; set; }
     [Property] public int WrapCorrection { get; set; }
+    [Property] public int BackgroundSwitchFrame { get; set; } = -1;
+    [Property] public Vector BackgroundOffset { get; set; }
+    [Property] public int BackgroundTileBank { get; set; } = -1;
+    public bool ControlsBackground => Enabled && started && BackgroundSwitchFrame >= 0 &&
+        StartDelay - delay >= BackgroundSwitchFrame;
+    public Vector BackgroundCameraPosition { get; private set; }
+    public bool RepeatHorizontally => false;
     private bool started;
     private int delay;
     internal int FadeRemaining { get; private set; }
@@ -47,7 +54,12 @@ public sealed class ParallaxPlane : LogicalEntity
     {
         base.OnThink();
         if (Enabled && Engine.Camera != null && Engine.Player is { Alive: true } player)
+        {
+            bool wasActive = Active;
             Advance(player.Origin.X.Floor(), Engine.Camera.LeftTop);
+            if (!wasActive && Active && BackgroundTileBank >= 0)
+                Engine.BackgroundTile = BackgroundTileBank;
+        }
     }
 
     internal void Advance(int playerX, Vector camera)
@@ -59,9 +71,10 @@ public sealed class ParallaxPlane : LogicalEntity
             delay = System.Math.Max(0, StartDelay);
             Scroll = InitialScroll;
             FadeRemaining = System.Math.Max(0, FadeFrames);
-            if (delay > 0) return;
+            BackgroundCameraPosition = Vector.NULL_VECTOR;
         }
-        if (delay > 0 && --delay > 0) return;
+        else if (delay > 0)
+            delay--;
 
         int Track(int previous, int target)
         {
@@ -75,9 +88,15 @@ public sealed class ParallaxPlane : LogicalEntity
             return previous + System.Math.Sign(delta) * MaxStep;
         }
 
-        Scroll = new Vector(
-            Track(Scroll.X.Floor(), (camera.X * CameraScale.X + CameraOffset.X).Floor()),
-            Track(Scroll.Y.Floor(), (camera.Y * CameraScale.Y + CameraOffset.Y).Floor()));
+        Vector Follow(Vector previous, Vector offset) => new(
+            Track(previous.X.Floor(), (camera.X * CameraScale.X + offset.X).Floor()),
+            Track(previous.Y.Floor(), (camera.Y * CameraScale.Y + offset.Y).Floor()));
+
+        // BG2 resets at the end of the blackout wait, before BG3 becomes visible.
+        if (ControlsBackground && StartDelay - delay > BackgroundSwitchFrame)
+            BackgroundCameraPosition = Follow(BackgroundCameraPosition, BackgroundOffset);
+        if (delay > 0) return;
+        Scroll = Follow(Scroll, CameraOffset);
         if (FadeRemaining > 0) FadeRemaining--;
     }
 }

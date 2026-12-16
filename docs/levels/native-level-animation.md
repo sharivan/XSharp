@@ -102,6 +102,21 @@ This proves the pairings 10/2, 11/3 and 12/4. $39:BD80 restores the saved object
 selector and clears the tile selector. $39:BE40 targets half camera X minus
 $A00 and half camera Y minus $80 with step and wrap corrections.
 
+The Intro BG2 switch at $39:BD19 calls $39:BDE2 after 124 + 8 updates.
+This clears both scroll registers and positions and replaces the offsets
+at $1EA2/$1EA4 with ($100,$3F0). With direct page $1E98, $00:E112
+uses $00:E298 and $00:E28E to add these offsets to half camera Y and X
+respectively, then applies the same 16-pixel step and 264-pixel wrap
+threshold as BG3. At camera ($1A00,$100) this targets ($E00,$470).
+Comparing decoded 8x8 pixel arrays at each map cell for object 5, palette 6
+and tile banks 0 and 2 (exported tile IDs are deduplicated), the final
+two scene columns change in 512 BG2 cells at Y $500..$5FF and 496 BG1
+cells at Y $200..$2FF. The latter are below the camera at Y $100.
+The exported plane selects bank 2 when
+the fade back in begins, keeping it resident when the ROM resets the selector
+without another map graphics transfer. The later $39:BDFF restoration of
+($80,$180) depends on cutscene state and is still pending.
+
 Stage 03 event 1E at (2688,2688) and (3968,2112) reaches $04:E1E5.
 $04:E366 admits camera X in [$A00,$E00) below Y $AC0 or [$E00,$F80)
 below Y $880 (numeric Y less than the threshold). The active setup writes
