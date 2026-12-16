@@ -101,6 +101,13 @@ Future compact native-resource playback is recorded in
 
 ## Penguin release checks
 
+Incremental builds and publishes can reuse a directory populated before the
+fortress filter was introduced. After copying, the Demo checks the six known
+fortress filenames against the corresponding source SHA-256 hashes and removes
+only identical copies. Modified files and directories containing the Sandbox
+assembly are left alone. Run `python -m unittest tools.tests.test_release_package_policy`
+to check both destinations with temporary outputs.
+
 The local Release build and publish both contained four authored tracks
 (5,024,510 bytes). Sandbox retained all ten (17,696,224 bytes). These legacy
 OST files are counted separately from the native music conversion in the

@@ -28,6 +28,38 @@ def pack_script(text):
     return "\n".join(lines)
 
 
+@unittest.skipUnless(shutil.which("dotnet"), "MSBuild is required")
+class IncrementalDemoMusicTests(unittest.TestCase):
+    def test_prunes_only_unchanged_fortress_copies_in_demo_outputs(self):
+        project = REPO / "XSharpDemo/XSharpDemo.csproj"
+        music = Path("Assets/Sounds/OST/X1")
+        source = REPO / "XSharp" / music
+        with tempfile.TemporaryDirectory(prefix="penguin-ost-") as folder:
+            build, publish = Path(folder) / "build", Path(folder) / "publish"
+            for output in (build, publish):
+                (output / music).mkdir(parents=True)
+                (output / "XSharpDemo.dll").touch()
+                for name in ("05 - Sigma Intro 1.mp3", "12 - Chill Penguin.mp3"):
+                    shutil.copyfile(source / name, output / music / name)
+                (output / music / "06 - Sigma Boss Battle.mp3").write_bytes(b"custom")
+            command = ["dotnet", "msbuild", str(project), "-nologo",
+                       "-target:PrunePenguinBuildMusic;PrunePenguinPublishMusic",
+                       f"-p:TargetDir={build.as_posix()}/", f"-p:PublishDir={publish.as_posix()}/"]
+            result = subprocess.run(command, capture_output=True, text=True)
+            self.assertEqual(0, result.returncode, result.stdout + result.stderr)
+            for output in (build, publish):
+                self.assertFalse((output / music / "05 - Sigma Intro 1.mp3").exists())
+                self.assertTrue((output / music / "12 - Chill Penguin.mp3").is_file())
+                self.assertEqual(b"custom", (output / music / "06 - Sigma Boss Battle.mp3").read_bytes())
+            # Shared output folders still serve full-game hosts.
+            (build / "XSharp.LevelSandbox.dll").touch()
+            track = "05 - Sigma Intro 1.mp3"
+            shutil.copyfile(source / track, build / music / track)
+            result = subprocess.run(command, capture_output=True, text=True)
+            self.assertEqual(0, result.returncode, result.stdout + result.stderr)
+            self.assertTrue((build / music / track).is_file())
+
+
 @unittest.skipUnless(shutil.which("pwsh"), "PowerShell 7 is required")
 class ReleasePackagePolicyTests(unittest.TestCase):
     def setUp(self):

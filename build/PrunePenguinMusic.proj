@@ -1,0 +1,24 @@
+<Project DefaultTargets="Prune">
+  <Import Project="PenguinMusic.props" />
+  <Target Name="Prune" Condition="'$(DemoOutput)' != '' and Exists('$(DemoOutput)/XSharpDemo.dll') and !Exists('$(DemoOutput)/XSharp.LevelSandbox.dll')">
+    <ItemGroup>
+      <Source Include="@(_FortressTrack->'$(MSBuildThisFileDirectory)../XSharp/Assets/Sounds/OST/X1/%(Identity)')" />
+      <Candidate Include="@(_FortressTrack->'$(DemoOutput)/Assets/Sounds/OST/X1/%(Identity)')" />
+      <Source Remove="@(Source)" Condition="!Exists('%(Source.FullPath)')" />
+      <Candidate Remove="@(Source)" MatchOnMetadata="FullPath" MatchOnMetadataOptions="PathLike" />
+      <Candidate Remove="@(Candidate)" Condition="!Exists('%(Candidate.FullPath)')" />
+    </ItemGroup>
+    <GetFileHash Files="@(Source)" Algorithm="SHA256" Condition="'@(Candidate)' != '' and '@(Source)' != ''">
+      <Output TaskParameter="Items" ItemName="Original" />
+    </GetFileHash>
+    <GetFileHash Files="@(Candidate)" Algorithm="SHA256" Condition="'@(Candidate)' != ''">
+      <Output TaskParameter="Items" ItemName="Copies" />
+    </GetFileHash>
+    <ItemGroup>
+      <Keep Include="@(Copies)" />
+      <Keep Remove="@(Original)" MatchOnMetadata="Filename;Extension;FileHash" />
+      <Copies Remove="@(Keep)" />
+    </ItemGroup>
+    <Delete Files="@(Copies)" />
+  </Target>
+</Project>

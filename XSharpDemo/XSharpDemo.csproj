@@ -51,8 +51,8 @@
   <Import Project="../build/NativeAudioAssets.targets" />
   <!-- XSharp also supplies fortress music to full game hosts. Filter those
        transitive items only for the single-stage Demo and its publish list. -->
+  <Import Project="../build/PenguinMusic.props" />
   <ItemGroup>
-    <_FortressTrack Include="05 - Sigma Intro 1.mp3;06 - Sigma Boss Battle.mp3;27 - Sigma Intro 2.mp3;28 - Sigma Battle.mp3;29 - Stigma Defeated.mp3;30 - Sigma Battle 2.mp3" />
     <_FortressSource Include="@(_FortressTrack->'$(MSBuildProjectDirectory)/../XSharp/Assets/Sounds/OST/X1/%(Identity)')" />
   </ItemGroup>
   <Target Name="FilterPenguinBuildMusic" AfterTargets="GetCopyToOutputDirectoryItems">
@@ -65,5 +65,17 @@
     <ItemGroup>
       <ResolvedFileToPublish Remove="@(_FortressSource)" MatchOnMetadata="FullPath" MatchOnMetadataOptions="PathLike" />
     </ItemGroup>
+  </Target>
+  <!-- A previous Demo build may already contain the transitive fortress OST.
+       Run independently for build and publish, including publishing without rebuilding. -->
+  <Target Name="PrunePenguinBuildMusic" AfterTargets="CopyFilesToOutputDirectory"
+          Condition="'$(DesignTimeBuild)' != 'true' and '$(TargetDir)' != ''">
+    <MSBuild Projects="../build/PrunePenguinMusic.proj"
+             Properties="DemoOutput=$(TargetDir)" />
+  </Target>
+  <Target Name="PrunePenguinPublishMusic" AfterTargets="Publish"
+          Condition="'$(DesignTimeBuild)' != 'true' and '$(PublishDir)' != ''">
+    <MSBuild Projects="../build/PrunePenguinMusic.proj"
+             Properties="DemoOutput=$([MSBuild]::NormalizeDirectory('$(MSBuildProjectDirectory)', '$(PublishDir)'))" />
   </Target>
 </Project>
