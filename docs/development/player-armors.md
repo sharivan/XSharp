@@ -115,9 +115,24 @@ never parsed as commands. Invalid overrides warn once on import and retain the
 previous value. Read-only convars cannot be overwritten. Startup equipment may
 initialize cheat-protected convars without enabling gameplay cheats.
 
-Engine convars have `XSHARP_CVAR_<UPPERCASE_NAME>` bindings, except read-only
-values and the armor convars, which use the explicit names above. Examples:
-`XSHARP_CVAR_SND_MUTE=1` and `XSHARP_CVAR_VOLUME=0.5`. Core console registries may
+Writable player settings support `XSHARP_CVAR_<UPPERCASE_NAME>` at startup.
+The existing launch profile names below take precedence whenever present.
+An invalid primary value reports a warning and leaves the setting unchanged.
+The alternate name is consulted only when the primary is absent.
+
+| Console variable | Launch profile name | Alternate name |
+| --- | --- | --- |
+| `player_max_health` | `XSHARP_PLAYER_MAX_HEALTH` | `XSHARP_CVAR_PLAYER_MAX_HEALTH` |
+| `player_armor_helmet` | `XSHARP_ARMOR_HELMET` | `XSHARP_CVAR_PLAYER_ARMOR_HELMET` |
+| `player_armor_body` | `XSHARP_ARMOR_BODY` | `XSHARP_CVAR_PLAYER_ARMOR_BODY` |
+| `player_armor_arms` | `XSHARP_ARMOR_ARMS` | `XSHARP_CVAR_PLAYER_ARMOR_ARMS` |
+| `player_armor_legs` | `XSHARP_ARMOR_LEGS` | `XSHARP_CVAR_PLAYER_ARMOR_LEGS` |
+| `player_hadouken` | `XSHARP_HADOUKEN` | `XSHARP_CVAR_PLAYER_HADOUKEN` |
+| `player_shoryuken` | `XSHARP_SHORYUKEN` | `XSHARP_CVAR_PLAYER_SHORYUKEN` |
+| `player_z_saber` | `XSHARP_Z_SABER` | `XSHARP_CVAR_PLAYER_Z_SABER` |
+
+Other examples include `XSHARP_CVAR_SND_MUTE=1` and `XSHARP_CVAR_VOLUME=0.5`.
+Core console registries may
 opt individual variables in; they do not enumerate or import arbitrary process
 environment variables. Existing `XSHARP_PLAYER`, `XSHARP_BUSTER`, physics and menu
 selectors retain their existing startup hooks. Order is player environment

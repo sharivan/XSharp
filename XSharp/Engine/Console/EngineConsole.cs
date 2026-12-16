@@ -41,6 +41,7 @@ public abstract partial class BaseEngine
                 Getter = get,
                 Setter = set,
                 EnvironmentVariable = environment ?? (flags.HasFlag(ConFlags.ReadOnly) ? null : "XSHARP_CVAR_" + name.ToUpperInvariant()),
+                FallbackEnvironmentVariable = environment == null ? null : "XSHARP_CVAR_" + name.ToUpperInvariant(),
                 AffectsSimulation = !flags.HasFlag(ConFlags.Archive) && !flags.HasFlag(ConFlags.ReadOnly) && !name.StartsWith("r_", StringComparison.Ordinal)
             });
         void Cmd(string name, string help, Action<CommandArguments> action, bool cheat = false, bool mutation = true,

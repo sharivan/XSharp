@@ -113,6 +113,11 @@ public sealed partial class DeveloperConsole
             try
             {
                 string? text = read(name);
+                if (text == null && variable.FallbackEnvironmentVariable is { Length: > 0 } fallback)
+                {
+                    name = fallback;
+                    text = read(name);
+                }
                 if (text == null)
                     continue;
                 if (variable.Flags.HasFlag(ConFlags.ReadOnly))

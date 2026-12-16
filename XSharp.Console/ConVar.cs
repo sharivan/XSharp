@@ -84,6 +84,8 @@ public sealed class ConVar
     {
         get; init;
     }
+    /// <summary>Optional alternate binding read only when the primary name is absent.</summary>
+    public string? FallbackEnvironmentVariable { get; init; }
     public string StoredValue
     {
         get; private set;

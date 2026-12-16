@@ -57,6 +57,25 @@ public sealed class EnvironmentBindingTests
     }
 
     [Fact]
+    public void FallbackReportsItsOwnErrorsAndCannotOverrideAnInvalidPrimary()
+    {
+        var console = new DeveloperConsole();
+        var option = console.Register(new ConVar("limit", "3", type: ConVarType.Integer)
+        {
+            EnvironmentVariable = "GAME_LIMIT",
+            FallbackEnvironmentVariable = "GAME_CVAR_LIMIT"
+        });
+        var reads = new List<string>();
+        console.ApplyEnvironment(name => { reads.Add(name); return name == "GAME_LIMIT" ? "invalid" : "9"; });
+        Assert.Equal(new[] { "GAME_LIMIT" }, reads);
+        Assert.Equal(3, option.Int);
+        console.ApplyEnvironment(name => name == "GAME_CVAR_LIMIT" ? "invalid" : null);
+        Assert.Equal(3, option.Int);
+        Assert.Equal(2, console.Lines.Count);
+        Assert.Contains("GAME_CVAR_LIMIT", console.Lines.Last().Text);
+    }
+
+    [Fact]
     public void StartupCanSetCheatsButPreservesReadOnlyAndRollsBackRejectedValues()
     {
         var c = new DeveloperConsole();

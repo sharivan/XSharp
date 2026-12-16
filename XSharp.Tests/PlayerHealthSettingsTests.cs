@@ -18,6 +18,31 @@ public sealed class PlayerHealthSettingsTests
         return (engine, manager, level);
     }
 
+    [Theory]
+    [InlineData("PLAYER_MAX_HEALTH", "32", "XSHARP_PLAYER_MAX_HEALTH", "24")]
+    [InlineData("PLAYER_ARMOR_HELMET", "x2", "XSHARP_ARMOR_HELMET", "x1")]
+    [InlineData("PLAYER_ARMOR_ARMS", "x2", "XSHARP_ARMOR_ARMS", "x1")]
+    [InlineData("PLAYER_ARMOR_BODY", "x3:enhanced", "XSHARP_ARMOR_BODY", "x2")]
+    [InlineData("PLAYER_ARMOR_LEGS", "x1", "XSHARP_ARMOR_LEGS", "x3")]
+    [InlineData("PLAYER_HADOUKEN", "1", "XSHARP_HADOUKEN", "0")]
+    [InlineData("PLAYER_SHORYUKEN", "1", "XSHARP_SHORYUKEN", "0")]
+    [InlineData("PLAYER_Z_SABER", "1", "XSHARP_Z_SABER", "0")]
+    public void PlayerStartupBindingsAcceptConVarNamesAndPreferExistingProfiles(
+        string name, string value, string originalName, string originalValue)
+    {
+        var (engine, _, _) = Host();
+        var console = engine.Console;
+        var variable = console.Variables[name.ToLowerInvariant()];
+        var commands = new List<string>();
+        console.CommandExecuted += (command, _) => commands.Add(command);
+        console.ApplyEnvironment(key => key == "XSHARP_CVAR_" + name ? value : null);
+        Assert.Equal(value, variable.String);
+        console.ApplyEnvironment(key => key == originalName ? originalValue :
+            key == "XSHARP_CVAR_" + name ? value : null);
+        Assert.Equal(originalValue, variable.String);
+        Assert.Empty(commands);
+    }
+
     [Fact]
     public void ConsoleHealthOverrideRequiresCheatsAndZeroRestoresHeartProgression()
     {
