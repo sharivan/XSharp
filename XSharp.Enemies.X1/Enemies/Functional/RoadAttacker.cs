@@ -20,6 +20,7 @@ public sealed class RoadAttacker : OriginalAnimatedEnemy
         EnemyDefinition.Precache(Data);
         Engine.CallPrecacheAction<RoadAttackerShot>();
         Engine.PrecacheEntityAssets<RoadAttackerBody>();
+        Engine.PrecacheEntityAssets<RoadAttackerDebris>();
         Engine.PrecacheEntityAssets<RoadAttackerClamp>();
     }
     private RoadAttackerMotion motion;
@@ -105,6 +106,7 @@ public sealed class RoadAttacker : OriginalAnimatedEnemy
             RoadAttackerMotion.OnDeck(feet, support);
         // $81:DE0C transfers the integer displacement of the shell, including
         // suspension travel. The chassis keeps its own fractional position.
+        int previousPhase = motion.Phase;
         var before = motion.ShellOrigin;
         motion.Advance(player.Origin.X.Floor(), riding, CollisionAt, Shoot);
         Direction = motion.Right ? Direction.RIGHT : Direction.LEFT;
@@ -121,6 +123,17 @@ public sealed class RoadAttacker : OriginalAnimatedEnemy
         {
             ContactDamage = 0;
             CollisionData = supportsPlayer ? CollisionData.SOLID : CollisionData.NONE;
+        }
+        if (previousPhase is 2 or 4 or 6 && motion.Phase == previousPhase + 2)
+        {
+            foreach (int piece in RoadAttackerDebris.Group(motion.Phase))
+            {
+                if (Engine.Entities.Count >= Consts.MAX_ENTITIES - 8)
+                    break;
+                RoadAttackerDebris fragment = Engine.Entities.Create<RoadAttackerDebris>();
+                fragment.Launch(Origin, Direction, piece);
+                fragment.Spawn();
+            }
         }
         if (motion.Destruction == 15)
         {

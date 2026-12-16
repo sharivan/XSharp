@@ -123,6 +123,28 @@ def carrier_rows(captures):
                    int.from_bytes(a[26:28], 'little', signed=True))
 
 
+def debris_rows(directory):
+    scene = (directory / 'scene.bin').read_bytes()
+    for frame in (177, 209, 221, 28):
+        car = frame * SIZE + (0xEE8 if frame == 28 else 0xEA8)
+        for slot in range(0x1928, 0x1D08, 32):
+            address = frame * SIZE + slot
+            part = scene[address:address + 32]
+            if not part[0] or part[10] != 15 or scene[address - SIZE]:
+                continue
+            for age in range(5):
+                offset = address + age * SIZE
+                sample = scene[offset:offset + 32]
+                if not sample[0] or sample[10:12] != part[10:12]:
+                    break
+                yield (frame, scene[car + 1], slot, age, part[11],
+                       int.from_bytes(sample[4:7], 'little') - 256 * int.from_bytes(scene[car+5:car+7], 'little'),
+                       int.from_bytes(sample[7:10], 'little') - 256 * int.from_bytes(scene[car+8:car+10], 'little'),
+                       int.from_bytes(sample[26:28], 'little', signed=True),
+                       int.from_bytes(sample[28:30], 'little', signed=True),
+                       sample[23] & 127, sample[19])
+
+
 def burst_rows(directory):
     scene = (directory / 'scene.bin').read_bytes()
     for first, car in ((29, 0xEE8), (222, 0xEA8), (461, 0xEA8)):
@@ -199,6 +221,10 @@ def main():
         writer = csv.writer(stream, lineterminator='\n')
         writer.writerow(('clip', 'frame', 'clock', 'playerX', 'retired', 'phase', 'turn', 'drop', 'x', 'y', 'vx'))
         writer.writerows(carrier_rows(args.captures))
+    with (args.output / 'debris.csv').open('w', newline='') as stream:
+        writer = csv.writer(stream, lineterminator='\n')
+        writer.writerow(('frame', 'phase', 'slot', 'age', 'piece', 'x256', 'y256', 'vx', 'up', 'image', 'remaining'))
+        writer.writerows(debris_rows(args.captures / '5'))
     with (args.output / 'bursts.csv').open('w', newline='') as stream:
         writer = csv.writer(stream, lineterminator='\n')
         writer.writerow(('frame', 'tick', 'carSlot', 'effectSlot', 'carX', 'carY', 'effectX', 'effectY'))

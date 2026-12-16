@@ -8,6 +8,15 @@ from audit_x1_lifetimes import native_actors, compare
 
 
 class IntroTests(unittest.TestCase):
+    def test_vehicle_fragment_samples(self):
+        path = Path(__file__).resolve().parents[2] / 'docs/parity/x1-intro/debris.csv'
+        with path.open() as stream:
+            rows = list(csv.DictReader(stream))
+        self.assertEqual(len(rows), 138)
+        for frame, count in [(177, 6), (209, 6), (221, 12), (28, 12)]:
+            slots = [r['slot'] for r in rows if int(r['frame']) == frame and r['age'] == '0']
+            self.assertEqual(len(set(slots)), count)
+
     def test_all_three_road_attacker_burst_sequences(self):
         path = Path(__file__).resolve().parents[2] / 'docs/parity/x1-intro/bursts.csv'
         with path.open() as stream:

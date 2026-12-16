@@ -128,7 +128,7 @@ the runtime map patches, or the player's trajectory.
 **Status: incomplete.** Pursuit, proximity placement, carrier delivery and
 vehicle retirement are implemented, with captured-frame tests for the observed
 clips. This does not yet reproduce the complete Intro encounter. The player
-ride/contact transitions, vehicle debris, companion carrier actor, ship
+ride/contact transitions, fragment rendering, clamp artwork, ship
 presentation and Vile handoff still need implementation or verification. Keep
 this status with the enemy parity work when resuming.
 
@@ -148,7 +148,7 @@ weapon damage, global random ordering and level spawn timing.
 - $81:D815 and $81:D9A2 refresh the 255-tick timer with a rider present.
 - $81:DDE0 advances compression and rebound with different intervals.
 - Rebuild animation metadata with EnemyExtractor using the supported X1
-  revision, --animation-assembly 1F --animation-count 18 and --output pointing
+  revision, --animation-assembly 1F --animation-count 21 and --output pointing
   at RoadAttacker.animations.json. The movie capture uses USA Rev 1.
 
 ### Shell contact during hit stun
@@ -161,6 +161,25 @@ restores phase 4 or 6. RoadAttackerShellSkipsContactDuringHitStun checks
 the three suppressed updates and the fourth update with restored solidity
 for both chassis states. This is a code-derived test. The TAScar fixture
 contains driver hit stun but no nonlethal hit on a chassis with a rider.
+
+### Vehicle fragments
+
+The stage transitions 2 to 4, 4 to 6 and 6 to 8 dispatch the three lists
+at $81:DB56 in reverse order from $86:C8F5 (6, 6 and 12 pieces).
+The first two groups precede the final destruction sequence. Returning
+from hit stun must not duplicate a group. Small effect $0F at $81:F35E
+reads a nine-byte record from $86:DC76, mirrors horizontal offset and
+speed for right-facing cars, and selects a script in assembly $1F. Each
+subsequent update applies gravity of 64/256 px per tick before translation.
+$81:F3DB alternates drawing and viewport checks by fragment parity.
+
+Regenerate debris.csv with audit_x1_intro.py from the clip 5 scene capture.
+Frames 177, 209 and 221 cover the delivered car. Frame 28 covers a mirrored
+road car. RoadAttackerFragmentsMatchBothDirectionsInCarsBeforeVile checks
+138 samples from 36 pieces, including the first five updates where available.
+The comparison subtracts the starting slot's fractional bytes because XSharp
+starts each piece at integer coordinates. Native effect pool contention,
+rendered flicker parity and offscreen removal timing remain unverified.
 
 ### Road Attacker destruction (partial)
 
@@ -239,4 +258,4 @@ assembly $29 yet. The test does not exercise rendered frames or the
 full scheduling of the encounter.
 
 Open checks include the ship and clamp artwork, handoff to Vile,
-ride contacts, debris and an uninterrupted player and RNG replay.
+ride contacts, rendered debris and an uninterrupted player and RNG replay.
