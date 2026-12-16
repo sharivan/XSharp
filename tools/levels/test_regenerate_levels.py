@@ -9,6 +9,21 @@ import regenerate_levels as tool
 
 
 class RegenerationTests(unittest.TestCase):
+    def test_x3_foreground_variants_must_survive_conversion(self):
+        root = Path(__file__).resolve().parents[2] / "XSharp.LevelSandbox/Assets/Levels/X3"
+        for stage in (2, 3):
+            with zipfile.ZipFile(root / f"{stage:02}.xlevel") as archive:
+                entries = {name: archive.read(name) for name in archive.namelist()}
+            tool.validate_identity(entries, "X3", stage)
+            path = "layouts/variants.json"
+            variants = json.loads(entries.pop(path))
+            with self.assertRaisesRegex(ValueError, "foreground variant"):
+                tool.validate_identity(entries, "X3", stage)
+            variants[0]["changes"][0]["to"] += 1
+            entries[path] = json.dumps(variants).encode()
+            with self.assertRaisesRegex(ValueError, "foreground variant"):
+                tool.validate_identity(entries, "X3", stage)
+
     def test_axemax_requires_native_column_policy_and_semantic_class(self):
         entries={"level.json":b'{"game":"X1","stageId":8,"id":"X1/08"}',"events/native.json":b'[{"type":3,"id":11,"subtype":0,"x":469,"y":1160}]',"entities/entities.json":b'[]'}
         with self.assertRaisesRegex(ValueError,"Axe Max"):tool.validate_identity(entries,"X1",8)
@@ -81,6 +96,8 @@ class RegenerationTests(unittest.TestCase):
         tool.validate_identity(entries,"X2",7)
 
     def test_x3_palette_gates_at_selector_boundaries(self):
+        with zipfile.ZipFile(tool.ROOT / "XSharp.LevelSandbox/Assets/Levels/X3/02.xlevel") as package:
+            variants = package.read("layouts/variants.json")
         for selector in [0x10, 0x11, 0x1F, 0x20, 0x57, 0x58]:
             path = f"animations/palette-{selector:02X}.json"
             props = dict(origin=dict(x=16, y=32), Program=path, StartEnabled=True)
@@ -89,6 +106,7 @@ class RegenerationTests(unittest.TestCase):
             if selector in (0x11, 0x1F, 0x58):
                 props["RequiredWeapon"] = "triad_thunder"
             entries = {"level.json": b'{"game":"X3","stageId":2,"id":"X3/02"}',
+                       "layouts/variants.json": variants,
                        "events/native.json": json.dumps([dict(type=1, id=51, subtype=selector, x=16, y=32)]).encode(),
                        path: b"{}"}
             def validate():

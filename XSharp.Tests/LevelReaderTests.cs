@@ -109,7 +109,8 @@ public class LevelReaderTests : IDisposable
         string file = ImportedResourceLevels().Select(a => (string)a[0])
             .Single(path => path.EndsWith(Path.Combine("X3", $"{stage:00}.xlevel")));
         using var stream = File.OpenRead(file);
-        var loader = new JsonLevelLoader(LevelPackage.Read(stream));
+        var package = LevelPackage.Read(stream);
+        var loader = new JsonLevelLoader(package);
         var host = engine.Object;
         var manager = new XSharp.Engine.Games.LevelTestGameManager(new XSharp.Engine.Levels.LevelDefinition("stage", () => new MemoryStream()));
         typeof(BaseEngine).GetProperty("GameManager")!.SetValue(host, manager);
@@ -132,6 +133,42 @@ public class LevelReaderTests : IDisposable
         manager.Context.WeaponEnergy[weapon] = 0;
         loader.ApplyForegroundVariants(host);
         Assert.Equal(expected, Digest());
+        string saved = layout.CaptureMapChanges();
+        Assert.NotEqual("[]", saved);
+
+        Assert.Equal(3, loader.CheckpointCount);
+        for (ushort checkpoint = 0; checkpoint < loader.CheckpointCount; checkpoint++)
+        {
+            var state = loader.ResourcesFor(checkpoint);
+            var restarted = new JsonLevelLoader(package.ForResources(state), package);
+            restarted.ApplyGeometry(host);
+            Assert.Equal(initial, Digest());
+            restarted.ApplyForegroundVariants(host);
+            Assert.Equal(expected, Digest());
+            Assert.Equal(saved, layout.CaptureMapChanges());
+
+            // A save from before acquisition must also undo changes from the current inventory.
+            layout.RestoreMapChanges("[]");
+            Assert.Equal(initial, Digest());
+            layout.RestoreMapChanges(saved);
+            Assert.Equal(expected, Digest());
+        }
+    }
+
+    [Theory]
+    [InlineData(-1, 0, 0)]
+    [InlineData(16, 0, 0)]
+    [InlineData(0, 16, 0)]
+    [InlineData(0, 0, 1)]
+    public void InvalidVariantIsRejectedEvenWithoutTheWeapon(int col, int row, int to)
+    {
+        var fixture = LevelPackageTests.Fixture();
+        fixture["layouts/variants.json"] = System.Text.Json.JsonSerializer.SerializeToNode(new[]
+        {
+            new { weapon = "test", tilemap = "test", changes = new[] { new { col, row, from = 0, to } } }
+        })!;
+        using var stream = LevelPackageTests.Archive(fixture);
+        Assert.Throws<InvalidDataException>(() => new JsonLevelLoader(LevelPackage.Read(stream)));
     }
 
     public static IEnumerable<object[]> ImportedResourceLevels()

@@ -262,3 +262,10 @@ still counts as ownership. A cell edited away from its source ID is preserved.
 The regression compares row-major little-endian 16-bit foreground map IDs
 against independently decoded ROM directories. It does not test obtaining
 the weapons during live play or visual parity of the rendered scenes.
+
+The level regeneration check validates the decoded variant data both after
+stage hooks and after compiling the editable project. The pinned digests in
+`tools/levels/regenerate_levels.py` cover ordered cell changes and inventory
+conditions. Recheck the ROM directories before updating these digests.
+`LevelReaderTests` loads each checkpoint's resources and checks the complete
+foreground before and after restoring empty and populated map change sets.

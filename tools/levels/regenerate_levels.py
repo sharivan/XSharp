@@ -52,10 +52,28 @@ def apply_hooks(entries, identity, config, repo=ROOT):
         module.apply(entries, repo)
 
 
+# Reviewed X3 directory substitutions at $00:BE98. Hash the decoded cells,
+# including both map IDs, so a stale importer cannot silently publish base geometry.
+FOREGROUND_VARIANTS = {
+    ("X3", 2): "423d0d2f450e31dceb29af8169bbb5ee7421308abd13e5d1eb02232bb15e6864",
+    ("X3", 3): "48910a6e00f0413a80299ee22c1df99b887d790ea2c0e14803f2bf8d141cd38f",
+}
+
+
+def validate_foreground_variants(entries, game, stage):
+    expected = FOREGROUND_VARIANTS.get((game, stage))
+    if expected:
+        variants = json.loads(entries.get("layouts/variants.json", "[]"))
+        canonical = json.dumps(variants, sort_keys=True, separators=(",", ":")).encode()
+        if hashlib.sha256(canonical).hexdigest() != expected:
+            raise ValueError(f"{game}/{stage:02} missing or changed foreground variant")
+
+
 def validate_identity(entries, game, stage):
     metadata = json.loads(entries["level.json"])
     if metadata["game"] != game or metadata["stageId"] != stage or metadata["id"] != f"{game}/{stage:02}":
         raise ValueError("Extracted package identity mismatch")
+    validate_foreground_variants(entries, game, stage)
     # Reviewed actors expose semantic properties; raw records remain in events/native.json.
     entities = json.loads(entries["entities/entities.json"])
     if "events/native.json" in entries:
@@ -282,6 +300,10 @@ def main():
             project = source / f"{stage:02}.xproject"
             run(["dotnet", str(importer), "--package", str(package), "--format", "editable", "--output", str(project)])
             run(["dotnet", str(importer), "--project", str(project), "--output", str(work / "source-validated.xlevel")])
+            if (game, stage) in FOREGROUND_VARIANTS:
+                with zipfile.ZipFile(work / "source-validated.xlevel") as compiled:
+                    path = "layouts/variants.json"
+                    validate_foreground_variants({path: compiled.read(path)} if path in compiled.namelist() else {}, game, stage)
             sources.append(generated_sources.prepare(source, editable_output / game / f"{stage:02}", editable_output, package, converter))
             targets = [args.output.resolve() / game / f"{stage:02}.xlevel"]
             if args.output.resolve() == (ROOT / "XSharp.LevelSandbox/Assets/Levels").resolve():
