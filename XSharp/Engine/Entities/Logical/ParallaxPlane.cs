@@ -10,6 +10,7 @@ public sealed class ParallaxPlane : LogicalEntity
     [Property] public string Image { get; set; }
     [Property] public int ActivationX { get; set; }
     [Property] public int StartDelay { get; set; }
+    [Property] public int BackgroundFadeOutFrames { get; set; }
     [Property] public int FadeFrames { get; set; }
     [Property] public Vector CameraScale { get; set; } = new(.5f, .5f);
     [Property] public Vector CameraOffset { get; set; }
@@ -20,6 +21,15 @@ public sealed class ParallaxPlane : LogicalEntity
     private int delay;
     internal int FadeRemaining { get; private set; }
     internal int Darkness => FadeRemaining == 0 ? 0 : (int)(32L * FadeRemaining / (FadeFrames + 1L));
+    internal int BackgroundDarkness
+    {
+        get
+        {
+            if (!started || BackgroundFadeOutFrames <= 0) return 0;
+            if (Active) return Darkness;
+            return (int)System.Math.Min(31, 31L * (StartDelay - delay) / BackgroundFadeOutFrames);
+        }
+    }
     internal Vector Scroll { get; private set; }
     internal bool Active => started && delay == 0;
     public override bool UpdateAfterCamera => true;

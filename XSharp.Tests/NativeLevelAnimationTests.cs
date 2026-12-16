@@ -145,20 +145,25 @@ public sealed class NativeLevelAnimationTests
     {
         var actor = new XSharp.Engine.Entities.Logical.ParallaxPlane
         {
-            ActivationX = 0x1A10, StartDelay = 140, FadeFrames = 127,
+            ActivationX = 0x1A10, StartDelay = 140, BackgroundFadeOutFrames = 124, FadeFrames = 127,
             InitialScroll = new(192, 0), CameraOffset = new(-2560, -128), MaxStep = 16, WrapCorrection = 256
         };
         var camera = new XSharp.Math.Fixed.Geometry.Vector(0x1990, 0x100);
         actor.Advance(0x1A0F, camera);
         Assert.False(actor.Active);
         actor.Advance(0x1A10, camera);
-        for (int i = 1; i < 140; i++) actor.Advance(0, camera);
+        for (int i = 1; i < 140; i++)
+        {
+            actor.Advance(0, camera);
+            Assert.Equal(System.Math.Min(31, i >> 2), actor.BackgroundDarkness);
+        }
         Assert.False(actor.Active);
         for (int tick = 1; tick <= 127; tick++)
         {
             actor.Advance(0, camera);
             Assert.True(actor.Active);
             Assert.Equal((127 - tick) >> 2, actor.Darkness);
+            Assert.Equal(actor.Darkness, actor.BackgroundDarkness);
             Assert.Equal(0, actor.Scroll.Y.Floor());
             if (tick == 1) Assert.Equal(456, actor.Scroll.X.Floor());
         }

@@ -2819,6 +2819,7 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
         foreach (var plane in sceneryPlanes.Values)
             DisposeResource(plane.Image);
         sceneryPlanes.Clear();
+        sceneryPaletteSource = sceneryPaletteResult = RenderBackgroundPalette = null;
         LevelPalettePrograms = null;
         levelOutputSystem?.Reset();
         delayedConsoleInputs.Clear();
@@ -3307,7 +3308,11 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
 
             }
         }
-        finally { renderingShakenWorld = false; }
+        finally
+        {
+            RenderBackgroundPalette = null;
+            renderingShakenWorld = false;
+        }
 
         if (!Editing)
             foreach (var entity in aliveEntities)

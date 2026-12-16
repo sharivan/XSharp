@@ -107,7 +107,21 @@ public sealed class Dx9SceneryTests
                         ReadSnesColorPixels(target, pixels);
                         for (int x = 0; x < 256; x++)
                             Assert.Equal(sky[239 * 512 + (x + 511) % 512] == 0 ? 0x102034 : 0, pixels[x] & 0xFFFFFF);
-                        for (int i = 1; i < 127; i++) plane.Advance(0, default);
+                        for (int i = 1; i < 95; i++) plane.Advance(0, default);
+                        Assert.Equal(8, plane.Darkness);
+                        Device.Clear(ClearFlags.Target, new SharpDX.ColorBGRA(unchecked((int)0xFF102034)), 1, 0);
+                        DrawParallaxPlane(plane);
+                        ReadSnesColorPixels(target, pixels);
+                        for (int y = 0; y < 224; y++)
+                        for (int x = 0; x < 256; x++)
+                        {
+                            int index = sky[((y + 239) % 256) * 512 + (x + 511) % 512];
+                            // R = index * 8. G/B never reach 8 in five-bit space.
+                            int red = System.Math.Max(0, index - 8);
+                            int expected = index == 0 ? 0x102034 : ((red << 3) | (red >> 2)) << 16;
+                            Assert.Equal(expected, pixels[y * target.Width + x] & 0xFFFFFF);
+                        }
+                        for (int i = 95; i < 127; i++) plane.Advance(0, default);
                         Device.Clear(ClearFlags.Target, new SharpDX.ColorBGRA(unchecked((int)0xFF102034)), 1, 0);
                         DrawParallaxPlane(plane);
                         ReadSnesColorPixels(target, pixels);

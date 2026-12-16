@@ -14,7 +14,10 @@ namespace XSharp.Engine;
 public abstract partial class BaseEngine
 {
     private readonly Dictionary<(string Path, bool Background), (ITexture Image, Palette Colors, int Key)> sceneryPlanes = new();
-    private readonly FadingControl sceneryFade = new();
+    private Palette sceneryPaletteSource, sceneryPaletteResult;
+    private long scenerySourceRevision;
+    private int sceneryDarkness;
+    internal Palette RenderBackgroundPalette { get; private set; }
 
     internal void PrepareSceneryOverlay(string path, JsonElement data, bool background = false)
     {
@@ -25,7 +28,9 @@ public abstract partial class BaseEngine
             Array.Exists(pixels, value => value > (background ? 127 : 3)))
             throw new InvalidDataException("Invalid scenery plane: " + path);
         if (!SupportsSnesColorComposition) return;
-        var palette = background ? null : PrecachePalette("scenery/" + path, new Color[4], 256, false);
+        var palette = background
+            ? PrecachePalette("parallax/" + path, new Color[256], 256, false)
+            : PrecachePalette("scenery/" + path, new Color[4], 256, false);
         var image = CreateEmptyTexture(width, height, Format.L8);
         try
         {
@@ -49,21 +54,48 @@ public abstract partial class BaseEngine
     {
         if (sceneryPlanes.Count == 0 || BackgroundPalette == null) return;
         foreach (var entity in aliveEntities)
-            if (entity is ParallaxPlane { Alive: true, Enabled: true, Active: true, MarkedToRemove: false } plane)
-                DrawParallaxPlane(plane);
+        {
+            if (entity is not ParallaxPlane { Alive: true, Enabled: true, MarkedToRemove: false } plane)
+                continue;
+            if (plane.BackgroundDarkness > 0 && sceneryPlanes.TryGetValue((plane.Image, true), out var data))
+                RenderBackgroundPalette = SubtractSceneryColors(data.Colors, plane.BackgroundDarkness);
+            if (plane.Active) DrawParallaxPlane(plane);
+        }
     }
 
     internal void DrawParallaxPlane(ParallaxPlane plane)
     {
         if (!sceneryPlanes.TryGetValue((plane.Image, true), out var data)) return;
-        var fade = FadingControl;
-        if (plane.FadeRemaining > 0 && fade.FadingLevel == XSharp.Math.Geometry.Vector4.Zero)
+        var palette = SubtractSceneryColors(data.Colors, plane.Darkness);
+        DrawRepeatedScenery(data.Image, palette, FadingControl, plane.Scroll.X.Floor(), plane.Scroll.Y.Floor());
+    }
+
+    internal Palette SubtractSceneryColors(Palette destination, int darkness)
+    {
+        var source = BackgroundPalette;
+        if (darkness == 0) return source;
+        if (source == sceneryPaletteSource && source.ContentRevision == scenerySourceRevision &&
+            destination == sceneryPaletteResult && darkness == sceneryDarkness)
+            return destination;
+
+        Span<Color> colors = stackalloc Color[256];
+        int count = System.Math.Min(source.Capacity, colors.Length);
+        source.CopyColors(colors[..count]);
+        colors[count..].Clear();
+        for (int i = 0; i < count; i++)
         {
-            float amount = plane.Darkness / 31f;
-            sceneryFade.FadingLevel = new(amount, amount, amount, 0);
-            fade = sceneryFade;
+            var color = colors[i];
+            if (color.A == 0) continue;
+            var rgb = XSharp.Graphics.Snes.SnesTileRenderer.SubtractFixedColor(
+                (uint)color.ToBgra(), darkness, darkness, darkness);
+            colors[i] = Color.FromBgra((rgb & 0xFFFFFF) | ((uint)color.A << 24));
         }
-        DrawRepeatedScenery(data.Image, BackgroundPalette, fade, plane.Scroll.X.Floor(), plane.Scroll.Y.Floor());
+        destination.SetColors(0, colors);
+        sceneryPaletteSource = source;
+        scenerySourceRevision = source.ContentRevision;
+        sceneryPaletteResult = destination;
+        sceneryDarkness = darkness;
+        return destination;
     }
 
     private void DrawRepeatedScenery(ITexture image, Palette palette, FadingControl fade, int left, int top)

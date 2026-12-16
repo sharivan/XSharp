@@ -11,7 +11,7 @@ namespace XSharp.Engine.World;
 
 public class BackgroundLayout : Layout
 {
-    public override Palette Palette => Engine.BackgroundPalette;
+    public override Palette Palette => Engine.RenderBackgroundPalette ?? Engine.BackgroundPalette;
 
     public override ITexture Tilemap => Engine.BackgroundTilemap;
 

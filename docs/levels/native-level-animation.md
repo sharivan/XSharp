@@ -143,12 +143,18 @@ CameraScale and CameraOffset set the target. MaxStep limits changes to 16
 pixels on each axis. At absolute differences of at least 264 pixels the
 controller subtracts one signed WrapCorrection of 256 from the target instead.
 FadeFrames starts at 127 and the decremented counter shifted right twice
-controls darkness. The engine approximates fixed-color subtraction by fading
-toward black, with level fades taking precedence. The map palette is sampled
-at draw time from already loaded resources.
+controls darkness. At $39:BC88 the controller selects fixed color and sets
+CGADSUB to $A6, subtracting from BG2, BG3 and the backdrop. The exported
+BackgroundFadeOutFrames value of 124 raises BG2 darkness every four updates,
+holds at 31 during the transfer sequence and then follows the BG3 ramp.
+The engine subtracts in five-bit channel space on a separate palette,
+preserving alpha and the original map colors. It reuses that palette until
+the intensity, source palette or its contents change. The level fade still
+applies after subtraction. The backdrop clear color is not adjusted.
 
 The DX9 test also draws the packaged Intro plane with a controlled palette
-and compares a 256x224 region across both negative scroll boundaries. It
+and compares a 256x224 region across both negative scroll boundaries
+at darkness 8 and 0. SDL tests cover live palette changes at constant darkness. It
 does not verify the live palette, cutscene actor timing, changes to BG2
 graphics, prior VRAM contents or the entire composited scene.
 

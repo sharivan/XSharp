@@ -91,6 +91,14 @@ public abstract class Palette : IDisposable, ISerializable
 
     public abstract Color GetColor(int index);
 
+    public virtual long ContentRevision { get; protected set; }
+
+    public virtual void CopyColors(Span<Color> destination)
+    {
+        if (destination.Length > Capacity) throw new ArgumentOutOfRangeException(nameof(destination));
+        for (int i = 0; i < destination.Length; i++) destination[i] = GetColor(i);
+    }
+
     public abstract void SetColor(ITexture palette, int index, Color color);
 
     // A resource switch can return to this same object between two actor ticks.

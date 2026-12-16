@@ -91,6 +91,20 @@ public class DX9Palette : Palette
         return -1;
     }
 
+    public override void CopyColors(Span<Color> destination)
+    {
+        if (destination.Length > Capacity) throw new ArgumentOutOfRangeException(nameof(destination));
+        var rect = Texture.LockRectangle(0, D3D9LockFlags.ReadOnly);
+        try
+        {
+            int width = Width;
+            for (int i = 0; i < destination.Length; i++)
+                destination[i] = Color.FromBgra(System.Runtime.InteropServices.Marshal.ReadInt32(
+                    rect.DataPointer, i / width * rect.Pitch + i % width * sizeof(int)));
+        }
+        finally { Texture.UnlockRectangle(0); }
+    }
+
     public override Color GetColor(int index)
     {
         DataRectangle rect = Texture.LockRectangle(0, D3D9LockFlags.Discard);
@@ -115,7 +129,7 @@ public class DX9Palette : Palette
     public override void SetColor(ITexture palette, int index, Color color)
     {
         DX9Texture dxPallete = (DX9Texture) palette;
-        DataRectangle rect = dxPallete.LockRectangle(0, D3D9LockFlags.Discard);
+        DataRectangle rect = dxPallete.LockRectangle(0, D3D9LockFlags.None);
         try
         {
             int width = dxPallete.Width;
@@ -127,6 +141,7 @@ public class DX9Palette : Palette
 
             if (index >= Count)
                 Count = index + 1;
+            if (palette == Texture) ContentRevision++;
         }
         finally
         {
@@ -150,6 +165,7 @@ public class DX9Palette : Palette
                 stream.Write(colors[i].ToBgra());
             }
             Count = System.Math.Max(Count, first + colors.Length);
+            ContentRevision++;
         }
         finally { Texture.UnlockRectangle(0); }
     }

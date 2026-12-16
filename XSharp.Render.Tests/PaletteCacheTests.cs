@@ -13,6 +13,35 @@ public partial class RenderTests
     [Theory]
     [InlineData("direct3d11")]
     [InlineData("opengl")]
+    public void ScenerySubtractionRefreshesOnLivePaletteWrites(string driver)
+    {
+        WithDevice(driver, device =>
+        {
+            using var texture = device.CreateTexture(256, 1);
+            using var source = new SdlPalette(texture, 0, "map", 256);
+            using var adjusted = device.CreateTexture(256, 1);
+            using var destination = new SdlPalette(adjusted, 1, "adjusted", 256);
+            var engine = new SceneryHost { BackgroundPalette = source };
+            source.SetColors(0, [Color.Transparent, new Color(248, 80, 32, 127)]);
+            Assert.Same(destination, engine.SubtractSceneryColors(destination, 8));
+            Assert.Equal(Color.Transparent, destination.GetColor(0));
+            Assert.Equal(new Color(189, 16, 0, 127), destination.GetColor(1));
+            source.SetColor(texture, 1, new Color(8, 248, 0, 255));
+            engine.SubtractSceneryColors(destination, 8);
+            Assert.Equal(new Color(0, 189, 0, 255), destination.GetColor(1));
+            Assert.Same(source, engine.SubtractSceneryColors(destination, 0));
+            Assert.Equal(new Color(8, 248, 0, 255), source.GetColor(1));
+        });
+    }
+
+    private sealed class SceneryHost : SdlEngine
+    {
+        protected override string RendererDriver => "direct3d11";
+    }
+
+    [Theory]
+    [InlineData("direct3d11")]
+    [InlineData("opengl")]
     public void SceneryAddsToExistingColorAndRestoresTextureBlending(string driver)
     {
         WithDevice(driver, device =>

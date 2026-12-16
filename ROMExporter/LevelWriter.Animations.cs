@@ -88,7 +88,7 @@ public partial class LevelWriter
             // $39:BCDF through $39:BD94. Count controller updates without queue stalls.
             AddEntity("env_parallax_plane", new {
                 Image = "animations/scenery.json", ActivationX = 0x1A10,
-                StartDelay = 124 + 8 + 1 + 3 * 2 + 1, FadeFrames = 127,
+                StartDelay = 124 + 8 + 1 + 3 * 2 + 1, BackgroundFadeOutFrames = 124, FadeFrames = 127,
                 CameraScale = new Vector(.5f, .5f), CameraOffset = new Vector(-0xA00, -0x80),
                 InitialScroll = new Vector(0xC0, 0), MaxStep = 16, WrapCorrection = 256,
                 SpawnOnNear = false, KillOnOffscreen = false

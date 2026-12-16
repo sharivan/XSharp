@@ -77,6 +77,9 @@ class NativeEventHandlersTests(unittest.TestCase):
             self.assertEqual(expected, data[offset:offset + len(expected)])
 
         # After the X threshold and fade, repeat the producer/DMA handshake three times.
+        check(0x39BC88, "22E8D304 98 D025 A9E0 8DCB00 8D3221 A900 8DC900 8D3021 8FA0CD7F A9A6 8DCA00 8D3121")
+        check(0x39BCF0, "E603 A503 4A4A 291F C91F 08 8DCB00 8DCC00 8DCD00 28 900D")
+        check(0x39BD41, "22DCB100 A94C 8D601F A97F 8503")
         check(0x39BCC3, "DFBC F0BC 15BD 2DBD 53BD 64BD 53BD 64BD 53BD 64BD 80BD")
         check(0x39BCDF, "C220 ADDD09 C9101A E220 9004 E602 E602")
         check(0x39BD37, "A910 8D181F A902 8D191F 22DCB100")

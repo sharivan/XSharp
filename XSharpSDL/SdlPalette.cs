@@ -7,6 +7,7 @@ namespace XSharp.Rendering;
 
 public sealed class SdlPalette : Palette
 {
+    public override long ContentRevision => Revision;
     internal long Revision => ((SdlTexture) Texture).Revision;
 
     public SdlPalette(SdlTexture texture, int index, string name, int count)
