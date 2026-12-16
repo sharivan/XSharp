@@ -69,6 +69,14 @@ public sealed class PalettePreview
         }
     }
 
+    private void Retire(Track track, bool allowReentry)
+    {
+        track.Live = false;
+        track.Retired = !allowReentry;
+        track.Clock.Reset(track.Start, track.Delay);
+        active.Remove(track.Program);
+    }
+
     private static bool InBand(CameraEventBand[] bands, Track t)
     {
         foreach (var band in bands)
@@ -101,18 +109,11 @@ public sealed class PalettePreview
             var clock = t.Clock;
             var bounds = t.Bounds;
             var area = t.Presence;
-            if (t.RetireLeft && x < (area.Width > 0 ? area.X : bounds.X))
+            bool retireLeft = t.RetireLeft && x < (area.Width > 0 ? area.X : bounds.X);
+            bool outside = area.Width > 0 && (x < area.X || x >= area.X + area.Width || y < area.Y || y >= area.Y + area.Height);
+            if (clock.Started && retireLeft)
             {
-                clock.Reset(t.Start, t.Delay);
-                t.Live = false;
-                active.Remove(t.Program);
-                continue;
-            }
-            if (area.Width > 0 && (x < area.X || x >= area.X + area.Width || y < area.Y || y >= area.Y + area.Height))
-            {
-                t.Live = false;
-                t.Retired = true;
-                active.Remove(t.Program);
+                Retire(t, true);
                 continue;
             }
             bool inside = x >= bounds.X && x < bounds.X + bounds.Width &&
@@ -121,6 +122,13 @@ public sealed class PalettePreview
             bool changed = clock.Advance(t.Data, inside || initial && t.Immediate);
             if (initial && clock.Started && t.DoubleTick && inside)
                 changed |= clock.Advance(t.Data, true);
+            // PaletteAnimation checks presence only once the first frame is ready.
+            if (!clock.Started) continue;
+            if (outside)
+            {
+                Retire(t, retireLeft);
+                continue;
+            }
             if (!changed) continue;
             int slot = t.Data.FirstColor;
             foreach (int raw in t.Data.Frames[clock.Frame].Colors)

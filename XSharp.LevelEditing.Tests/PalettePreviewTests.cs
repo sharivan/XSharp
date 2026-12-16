@@ -32,6 +32,47 @@ public sealed class PalettePreviewTests : IDisposable
     }
 
     [Fact]
+    public void PresenceDoesNotConsumeAProgramStillWaitingForActivation()
+    {
+        var doc = Create();
+        var properties = doc.Project.Entities.Last().Properties;
+        properties["PresenceBounds"] = LevelSettingsEditor.Box(new(180, 80, 80, 64));
+        properties["InitialDelay"] = 1;
+        var camera = new CameraPreview();
+        camera.Reset(doc.Project);
+        var preview = new PalettePreview(doc);
+        camera.MoveTarget(doc.Project, 160, 90);
+        Assert.Equal(0, preview.Advance(camera));
+        camera.MoveTarget(doc.Project, 200, 90);
+        Assert.Equal(0, preview.Advance(camera));
+        Assert.Equal(1, preview.Advance(camera));
+        camera.MoveTarget(doc.Project, 260, 90);
+        Assert.Equal(0, preview.Advance(camera));
+        camera.MoveTarget(doc.Project, 200, 90);
+        for (int i = 0; i < 4; i++) Assert.Equal(0, preview.Advance(camera));
+        Assert.Equal(0xFFF80000u, preview.Foreground[2]);
+    }
+
+    [Fact]
+    public void ImmediateProgramWritesOnceBeforeRetiringToTheLeft()
+    {
+        var doc = Create();
+        var properties = doc.Project.Entities.Last().Properties;
+        properties["InitializeImmediately"] = true;
+        properties["RetireBeforeLeftBoundary"] = true;
+        properties["SpawnOnNear"] = true;
+        properties["SpawnOnCameraColumn"] = true;
+        var camera = new CameraPreview();
+        camera.Reset(doc.Project);
+        camera.MoveTarget(doc.Project, 128, 90);
+        var preview = new PalettePreview(doc);
+        Assert.Equal(1, preview.Advance(camera));
+        Assert.Equal(0xFFF80000u, preview.Foreground[2]);
+        Assert.Equal(0, preview.Advance(camera));
+        for (int i = 0; i < 4; i++) Assert.Equal(0, preview.Advance(camera));
+    }
+
+    [Fact]
     public void ClockPausesOutsideTargetAndDoesNotEditTileAssets()
     {
         var doc = Create();
