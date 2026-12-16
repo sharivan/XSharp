@@ -293,3 +293,27 @@ every variant, including when starting at a checkpoint with a transparent
 first map. If every variant starts transparent, native 1,024-map layouts
 keep their full capacity. Runtime preflight rejects changes to the ranges of
 map IDs. The transparency regression uses a synthetic palette change.
+
+### X1 stage 03 shaft transfer
+
+The type 2 event with ID 04 and parameter 00 at (7936, 1712) uses the
+horizontal comparison in 81:F91A. The backward entry 81:F9A6 returns.
+The forward entry 81:F9A7 places the foreground camera at (256, 2048)
+and locks its horizontal range to one viewport. The vertical limits survive.
+The existing half-speed checkpoint scroll with offset (0, -128) gives
+the destination background (128, 896). The checkpoint itself stays unchanged.
+
+The exporter emits a reusable `trigger_scene_transfer`. It latches the initial
+side and translates the player and independent live player weapons by the
+camera displacement. The new position also becomes the previous position
+so collision does not interpret the move as a sweep across the level.
+The camera event scanner restarts at the destination. Child entities already
+move with their parent.
+
+The original adds the displacement to the eight slots at $1228. For the
+player and slots at $0C98 it combines viewport-relative integer coordinates
+with the destination using bitwise OR. Translation agrees for player offsets
+in the visible 256-pixel page. Off-page effects and exact slot scheduling
+remain unverified. The managed test checks direction, fractional coordinates,
+velocity and bounds. Run LevelSmoke on X1/03 checkpoint 1 with
+`--scene-transfer` to exercise the exported event during camera descent.

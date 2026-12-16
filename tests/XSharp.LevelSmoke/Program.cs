@@ -208,6 +208,8 @@ internal static class Program
                 throw new InvalidOperationException("Production level load acquired a ROM dependency.");
             for (int channel = 0; channel < 8; channel++)
                 engine.GetSoundChannelByIndex(channel).Volume = 0;
+            if (args.Contains("--scene-transfer"))
+                return LevelAnimationSmoke.RunSceneTransfer(engine);
             if (args.Contains("--background-crossing") || args.Contains("--intro-skip"))
                 return LevelAnimationSmoke.RunBackgroundCrossing(engine, args.Contains("--intro-skip"),
                     keys => ((ScriptedLevelEngine)engine).Input = keys);

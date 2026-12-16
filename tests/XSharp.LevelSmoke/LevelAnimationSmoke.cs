@@ -8,6 +8,33 @@ using XSharp.Math.Fixed.Geometry;
 
 internal static class LevelAnimationSmoke
 {
+    internal static int RunSceneTransfer(BaseEngine engine)
+    {
+        var line = engine.Entities.OfType<XSharp.Engine.Entities.Triggers.SceneTransferTrigger>().Single();
+        for (int i = 0; i < 300; i++) BaseEngine.RunSingleFrame();
+        var player = engine.Player;
+        player.GodMode = player.NoClip = true;
+        player.Velocity = default;
+        engine.Camera.FocusOn = null!;
+        engine.NoCameraConstraints = true;
+        engine.CameraConstraintsBox = new Box(7936, 1280, 256, 6880);
+        for (int top = 1280; top <= 1600; top += 4)
+        {
+            engine.Camera.SetOrigin((8064, top + 128), false);
+            player.Origin = (8064, top + 110);
+            BaseEngine.RunSingleFrame();
+        }
+        Require(line.Alive, $"Missing shaft crossing at {line.Origin}, camera {engine.Camera.LeftTop}.");
+        player.Origin = (8064, 1712);
+        BaseEngine.RunSingleFrame();
+        Require(engine.Camera.LeftTop == new Vector(256, 2048) && player.Origin == new Vector(384, 2160),
+            $"Unexpected shaft transfer to {player.Origin}, camera {engine.Camera.LeftTop}.");
+        Require(engine.CurrentCheckpoint.Point == 1 && line.KilledOnOffscreen,
+            $"Unexpected checkpoint {engine.CurrentCheckpoint.Point} or stale crossing.");
+        Console.WriteLine("PASS: scene transfer from X1 stage 03 checkpoint 1");
+        return 0;
+    }
+
     internal static int RunBackgroundCrossing(BaseEngine engine, bool skip, Action<XSharp.Engine.Keys> input)
     {
         Require(engine.CurrentStage == 0 && engine.CurrentGame == XSharp.Engine.Content.OriginalGame.X3,

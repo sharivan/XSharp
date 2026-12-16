@@ -491,6 +491,16 @@ public class MMXCoreLoader(LevelWriter writer) : MMXCore
                                 break;
                             }
 
+                            case 0x04 when Type == 0 && Level == 3 && info.eventSubId == 0:
+                            {
+                                // $81:F9A7 moves the view to the next shaft on the downward crossing.
+                                props.origin = new Vector(info.xpos, info.ypos);
+                                props.Orientation = "Horizontal";
+                                props.Destination = new Vector(256, 2048);
+                                writer.AddEntity("trigger_scene_transfer", props);
+                                break;
+                            }
+
                             case 0x04 when Type == 2:
                             {
                                 int index = info.eventSubId;
