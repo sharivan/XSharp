@@ -26,6 +26,15 @@ internal static class SeaAttackerSmoke
         var emitter=emitters[2];var origin=emitter.Origin;
         Require(origin==new Vector(2143,704),"Native emitter position changed.");
         foreach(var other in emitters.Where(e=>e!=emitter)) { other.SpawnOnNear=other.Respawnable=false;other.Kill(); }
+        // Enter the emitter column with the right edge before centering the probe.
+        // A direct jump to the center skips that band in CameraEventScanner.
+        int boundary = (origin.X.Floor() & ~31) - 256;
+        engine.Player.Origin=origin+(-32,-32);
+        engine.Camera.SetOrigin(new Vector(boundary - 1 + 128, origin.Y - 48),false);
+        BaseEngine.RunSingleFrame();
+        Require(!emitter.Alive && !emitter.Spawning,"Emitter activated before its column entered the camera.");
+        engine.Camera.SetOrigin(new Vector(boundary + 128, origin.Y - 48),false);
+        BaseEngine.RunSingleFrame();
         engine.Player.Origin=origin+(0,-32);engine.Camera.SetOrigin(origin+(0,-48),false);
         const BindingFlags hidden=BindingFlags.Instance|BindingFlags.NonPublic;
         int prepared=((System.Collections.ICollection)typeof(BaseEngine).GetField("precachedSounds",hidden)!.GetValue(engine)!).Count;
