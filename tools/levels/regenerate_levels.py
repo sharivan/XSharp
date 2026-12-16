@@ -86,6 +86,13 @@ def validate_identity(entries, game, stage):
                         for e in entities if e["ClassName"] == "env_palette_animation")
         if expected != actual:
             raise ValueError("Palette animation placements disagree with native events")
+        if game == "X1":
+            for entity in entities:
+                if entity["ClassName"] != "env_palette_animation":
+                    continue
+                policy = entity["Properties"]
+                if policy.get("GateByCamera") is not False or policy.get("HorizontalOnly") is not True:
+                    raise ValueError("X1 palette actors must follow player X independently of camera and Y")
         for _, _, program in expected:
             if program not in entries:
                 raise ValueError("Missing extracted palette animation program: " + program)

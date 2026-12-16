@@ -23,6 +23,11 @@ public sealed class PaletteAnimation : LogicalEntity
         set => SetConfigurationValue(nameof(PresenceBounds), value);
     }
     [Property] public bool GateByCamera { get; set; }
+    [Property] public bool HorizontalOnly
+    {
+        get => GetConfigurationValue(nameof(HorizontalOnly), false);
+        set => SetConfigurationValue(nameof(HorizontalOnly), value);
+    }
     [Property] public int InitialDelay
     {
         get => GetConfigurationValue(nameof(InitialDelay), 0);
@@ -75,10 +80,12 @@ public sealed class PaletteAnimation : LogicalEntity
         if (!Enabled || data == null) return;
         var player = Engine.Player;
         var point = GateByCamera ? Engine.Camera.LeftTop : player?.Origin ?? Vector.NULL_VECTOR;
+        if (HorizontalOnly && clock.Started && RequireLivingPlayer && (player is not { Alive: true } || player.Health <= 0))
+            return;
         var retirementLeft = PresenceBounds != Box.EMPTY_BOX ? PresenceBounds.Left : ActivationBounds.Left;
         if (clock.Started && RetireBeforeLeftBoundary && point.X < retirementLeft) { RetireForProximity(); return; }
         bool inside = point.X >= ActivationBounds.Left && point.X < ActivationBounds.Right &&
-            (GateByCamera || point.Y >= ActivationBounds.Top && point.Y < ActivationBounds.Bottom);
+            (GateByCamera || HorizontalOnly || point.Y >= ActivationBounds.Top && point.Y < ActivationBounds.Bottom);
         bool running = inside && (!RequireLivingPlayer || player is { Alive: true } && player.Health > 0);
         bool initializing = !clock.Started;
         bool changed = clock.Advance(data, initializing && InitializeImmediately || running);

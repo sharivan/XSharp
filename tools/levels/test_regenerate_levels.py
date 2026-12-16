@@ -80,6 +80,21 @@ class RegenerationTests(unittest.TestCase):
         entries["animations/palette-21.json"]=b'{}'
         tool.validate_identity(entries,"X2",7)
 
+    def test_x1_palette_uses_player_x_even_at_a_camera_lock(self):
+        entries = {"level.json": b'{"game":"X1","stageId":3,"id":"X1/03"}',
+                   "events/native.json": b'[{"type":1,"id":51,"subtype":3,"x":4096,"y":2464}]',
+                   "animations/palette-03.json": b'{}'}
+        for camera, horizontal in [(True, True), (False, False), (False, True)]:
+            props = dict(origin=dict(x=4096, y=2464), Program="animations/palette-03.json",
+                         GateByCamera=camera, HorizontalOnly=horizontal)
+            entries["entities/entities.json"] = json.dumps(
+                [dict(ClassName="env_palette_animation", Properties=props)]).encode()
+            if camera or not horizontal:
+                with self.assertRaisesRegex(ValueError, "player X"):
+                    tool.validate_identity(entries, "X1", 3)
+            else:
+                tool.validate_identity(entries, "X1", 3)
+
     def test_palette_programs_and_placements_are_mandatory_and_semantic(self):
         entries={"level.json":b'{"game":"X2","stageId":0,"id":"X2/00"}',
                  "events/native.json":b'[{"type":1,"id":51,"subtype":34,"x":128,"y":512}]',

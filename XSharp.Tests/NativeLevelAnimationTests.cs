@@ -9,6 +9,31 @@ namespace XSharp.Tests;
 public sealed class NativeLevelAnimationTests
 {
     [SupportedRomFact(0)]
+    public void X1PaletteActorReadsPlayerXForBothLimitsAndExportsHorizontalTracking()
+    {
+        byte[] rom = File.ReadAllBytes(RomPath(0));
+        int at = (rom.Length % 32768) + 2 * 32768 + 0x79DA + 0x6A;
+        Assert.Equal(Convert.FromHexString("ADCF0B297FF01AC230A50B29FF000AAAADAD0BDD24E3900ADD60E3B004"),
+            rom.AsSpan(at, 29).ToArray());
+        var writer = new LevelWriter();
+        writer.Load(RomPath(0), 3);
+        using var stream = new MemoryStream();
+        writer.Save(stream, false);
+        stream.Position = 0;
+        using var archive = new ZipArchive(stream);
+        using var json = JsonDocument.Parse(archive.GetEntry("entities/entities.json")!.Open());
+        var actors = json.RootElement.EnumerateArray()
+            .Where(e => e.GetProperty("ClassName").GetString() == "env_palette_animation").ToArray();
+        Assert.Equal(2, actors.Length);
+        foreach (var actor in actors)
+        {
+            var properties = actor.GetProperty("Properties");
+            Assert.False(properties.GetProperty("GateByCamera").GetBoolean());
+            Assert.True(properties.GetProperty("HorizontalOnly").GetBoolean());
+        }
+    }
+
+    [SupportedRomFact(0)]
     public void PenguinAxeMaxPlacementsExportSemanticColumnAdmissionWithoutPackedFields()
     {
         var writer=new LevelWriter();writer.Load(RomPath(0),8);

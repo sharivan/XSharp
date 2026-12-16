@@ -52,7 +52,9 @@ public partial class LevelWriter
             properties.origin = new Vector(record.xpos, record.ypos);
             properties.Program = path;
             properties.ActivationBounds = new Box(bounds.Left, bounds.Top, right - bounds.Left, bottom - bounds.Top);
-            properties.GateByCamera = loader.Type == 0;
+            // X1 $82:FA44 compares player X ($0BAD) only, even when the camera is locked.
+            properties.GateByCamera = false;
+            if (loader.Type == 0) properties.HorizontalOnly = true;
             properties.InitializeImmediately = loader.Type == 0;
             properties.RetireBeforeLeftBoundary = loader.Type == 0;
             properties.SpawnOnNear = true;

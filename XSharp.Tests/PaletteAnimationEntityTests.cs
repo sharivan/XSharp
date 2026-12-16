@@ -71,6 +71,38 @@ public partial class CommonEnemyIntegrationTests
     }
 
     [Fact]
+    public void X1PaletteUsesPlayerXWithoutCameraOrHeightAndChecksLifeBeforeRearming()
+    {
+        var player = Target();
+        var actor = StagePalette(true);
+        actor.PresenceBounds = Box.EMPTY_BOX;
+        actor.HorizontalOnly = true;
+        actor.AdvanceOnInitialization = false;
+        actor.ActivationBounds = new Box(3952, 0, 1104, 32767);
+        engine.Camera.SetOrigin(3900, 128, false);
+        player.Origin = (3952, -1);
+        TickPalette(actor);
+        Assert.Equal(5, actor.Remaining);
+        TickPalette(actor);
+        Assert.Equal(4, actor.Remaining);
+        Assert.False(actor.MarkedToRemove);
+        engine.Camera.SetOrigin(4600, 128, false);
+        player.Origin = (5056, 128);
+        TickPalette(actor);
+        Assert.Equal(4, actor.Remaining);
+        player.Origin = (5055, 128);
+        TickPalette(actor);
+        Assert.Equal(3, actor.Remaining);
+        player.Health = 0;
+        player.Origin = (3951, 128);
+        TickPalette(actor);
+        Assert.False(actor.MarkedToRemove);
+        player.Health = 1;
+        TickPalette(actor);
+        Assert.True(actor.KilledOnOffscreen);
+    }
+
+    [Fact]
     public void StagePaletteInitializesOutsideTheActiveBandAndPreservesItsCountdownUntilEntry()
     {
         var player = Target(); player.Origin = (2432, 4992);

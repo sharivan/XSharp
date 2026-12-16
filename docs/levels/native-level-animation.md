@@ -16,11 +16,17 @@ activation positions and uses the existing proximity/column streaming policy.
 
 | Game | Actor | Program directory | Color bank | Activation |
 | --- | --- | --- | --- | --- |
-| X1 |82:F9DA |85:8022 |85 | Initialize immediately; advance within camera-X limits at86:E324/E360; retire/rearm below the lower limit |
+| X1 |82:F9DA |85:8022 |85 | Initialize immediately; advance within player-X limits at86:E324/E360; retire/rearm below the lower limit |
 | X2 |01:F1BB |05:8000 |05 | Wait for the player's XY rectangle at06:EE5B; stall outside it |
 | X3 |02:FE6C |05:8000 |0C | Wait for the player's XY rectangle at06:DBE1; stall outside it |
 
-The native bounds include left/top and exclude right/bottom. X1 has no Y gate.
+The native bounds include left/top and exclude right/bottom. X1 has no Y gate. The update at `82:FA44` tests the low seven health bits
+at `0BCF` before comparing the integer player X coordinate at `0BAD` with
+both limits. Camera left is `1E4D` and can be far behind the player during
+a lock. The exporter sets `HorizontalOnly` for the 28 X1 placements and
+leaves `GateByCamera` off. Initialization remains immediate. After the first
+update, zero health suspends both advancement and lower-bound retirement.
+The X2 and X3 player rectangles retain their vertical tests.
 Unsigned open upper bounds are clipped to the engine's positive signed16.16
 coordinate domain; every extracted map fits that domain.
 
@@ -182,6 +188,12 @@ entity properties. No runtime `subid` property was introduced.
   world changes are not fully mapped to engine policies. X3 stage02 alternate
   palettes are imported disabled for the fresh world and remain available via
   I/O. X1's completed-world alternate program remapping still needs integration.
+  The initializer at `82:F9DA` skips the remap when `00D2 == 02`. Otherwise
+  stage04 tests bit 6 of `1F96` at `82:FA30` and adds 10 to program IDs
+  4 through 8. Stage06 tests bit 6 of `1F90` at `82:FA24` and adds 14 to
+  IDs 12 and 13. Only the initialization call uses the sum. Subsequent
+  bounds checks still index by the original selector. Verify the campaign
+  mapping of those two bits before enabling the alternate programs.
 - Palette animation changes tile appearance without replacing tile pixels.
   The Gator capture window240..400 shows palette changes; its observed VRAM
   writes also include scrolling tilemaps and player graphics. Those writes must
