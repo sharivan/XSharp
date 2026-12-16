@@ -127,7 +127,13 @@ The overlay repeats across the viewport after the world and before the HUD.
 The desktop backends use saturated additive blending. This approximates the
 SNES sub-screen and does not distinguish OBJ palette exclusions or quantize
 the main screen to five bits. The SDL tests read back the result and the
-following normal draw. No timing was added for DMA waits or event allocation.
+following normal draw. With XSHARP_TEST_GRAPHICS_HOST set, Dx9SceneryTests
+starts a muted hidden X1 graphics host and loads the X3 stage 03 plane from
+the repository package. The DX9 test checks saturated addition and destination
+blend restoration across page boundaries using synthetic bands, then checks
+every RGB pixel of a 256x224 viewport at offsets 0, 256 and 511 against the
+stored indices at two intensities. This isolates rendering from stage events.
+No timing was added for DMA waits or event allocation.
 The Intro cutscene, prior VRAM contents and full-frame parity remain open.
 
 The trailing palette request is always $000C across the reviewed directories
