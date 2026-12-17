@@ -86,6 +86,17 @@ Aclanda is X2 event `5B`, native entry `$29:AE7B`, sprite assembly `98`. Its imp
 
 The routine reads the attack-choice table from **`$06:DA72`**, because DBR is `$06`; using the code bank `$29` would read unrelated data. The low four bits of one actual RNG draw select the table entry. Integer distance **below 150** uses the second half; distance 150 uses the first. Facing is checked first, with equal X accepted only while facing left. Losing the head selects state 4 without drawing RNG, after the facing/wait tests pass.
 
+The body, head, dispatcher and controller share `AclandaProjectileKind`.
+The numeric values match X2 dispatch $29 at $29:CA69..CCD5 for comparison
+against captured traces. The two horizontal variants wait for 30 updates,
+cancel on early parent loss and emit command $2E when expansion ends.
+
+| Kind | Source code | Hitbox half extents | Motion |
+|---|---|---|---|
+| NarrowBody | 0 | 3 × 1 | Horizontal flight with a timed flash |
+| WideBody | 2 | 16 × 16 | Extra expansion movement before the timed flash |
+| BallisticHead | 4 | 1 × 1 | Launch velocity and gravity from the first update |
+
 The body emits a request for projectile dispatch `29`, subtype 0 or 2, at X offsets 22 and 10 toward the facing direction, Y offset -12. Allocation success is external: a full projectile pool must not stall the attack's timers or animation. The hosted adapter now creates projectile entities from these requests. Native projectile allocation copies integer coordinates and leaves existing fractional slot bytes intact; that pool behavior must be represented when connecting the actor to continuous replay.
 
 `AclandaAnimation` independently reproduces `$08:C690` (load) and `$08:C673` (advance) for the four used body scripts under table `$2F:E5F6`. Each entry contains duration, flags and assembly frame; the last-entry marker is visible **as soon as that entry is loaded**, before its timer expires. Controllers test it before advancing. Relative loop targets are retained in the static data. In state 4, the second shot and recovery retain animation 6; they do not load animation 7 or reset to the original idle frame.

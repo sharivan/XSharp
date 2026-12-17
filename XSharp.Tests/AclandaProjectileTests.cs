@@ -24,9 +24,10 @@ public sealed class AclandaProjectileTests
             .Select(line => line.Split(',').Select(int.Parse).ToArray()).Where(row => row[0] == caseId).ToArray();
         var initial = rows[0];
         var control = new AclandaProjectileControl();
-        control.Initialize((byte) initial[3], new Vector(FixedSingle.FromSubpixels(initial[7]), FixedSingle.FromSubpixels(initial[8])), false, Vector.NULL_VECTOR);
+        control.Initialize((AclandaProjectileKind) initial[3], new Vector(FixedSingle.FromSubpixels(initial[7]), FixedSingle.FromSubpixels(initial[8])), false, Vector.NULL_VECTOR);
         foreach (var row in rows)
         {
+            Assert.Equal(row[3], (int) control.Kind);
             Assert.True(control.Step(true, row[4], row[5], (byte) row[6]).Alive);
             int[] observed = [(control.Origin.X.RawValue >> 8) & 0xFFFFFF, (control.Origin.Y.RawValue >> 8) & 0xFFFFFF,
                 control.VelocityX, control.VelocityY, control.Routine, control.Timer, control.FlashRemaining,
@@ -37,21 +38,52 @@ public sealed class AclandaProjectileTests
     }
 
     [Theory]
-    [InlineData(0)]
-    [InlineData(2)]
-    public void ParentLossCancelsTheDelayedProjectileBeforeItMoves(byte subtype)
+    [InlineData(AclandaProjectileKind.NarrowBody)]
+    [InlineData(AclandaProjectileKind.WideBody)]
+    public void ParentLossCancelsTheDelayedProjectileBeforeItMoves(AclandaProjectileKind kind)
     {
         var control = new AclandaProjectileControl();
-        control.Initialize(subtype, (1000, 100), false, Vector.NULL_VECTOR);
+        control.Initialize(kind, (1000, 100), false, Vector.NULL_VECTOR);
         Assert.False(control.Step(false, 900, 0, 0).Alive);
         Assert.Equal(new Vector(1000, 100), control.Origin);
+    }
+
+    [Theory]
+    [InlineData(AclandaProjectileKind.NarrowBody, 0)]
+    [InlineData(AclandaProjectileKind.WideBody, 2)]
+    [InlineData(AclandaProjectileKind.BallisticHead, 4)]
+    public void NamedSnapshotPreservesAttackAndRemainingTrajectory(AclandaProjectileKind kind, int originalCode)
+    {
+        Assert.Equal(originalCode, (int) kind);
+        var controller = new AclandaProjectileControl();
+        controller.Initialize(kind, (1000, 100), true, (4, -2));
+        for (byte tick = 0; tick < 10; tick++)
+            Assert.True(controller.Step(true, 900, 0, tick).Alive);
+
+        using var stream = new MemoryStream();
+        using var serializer = new BinarySerializer(stream);
+        serializer.WriteSnapshotHeader();
+        serializer.WriteObject(controller);
+        stream.Position = 0;
+        Assert.True(serializer.ReadSnapshotHeader());
+        var restored = Assert.IsType<AclandaProjectileControl>(serializer.ReadObject());
+        Assert.Equal(kind, restored.Kind);
+        for (byte tick = 10; tick < 120; tick++)
+        {
+            var step = controller.Step(true, 900, 0, tick);
+            Assert.Equal(step, restored.Step(true, 900, 0, tick));
+            Assert.Equal(controller.Origin, restored.Origin);
+            Assert.Equal(controller.Animation.ScriptAddress, restored.Animation.ScriptAddress);
+            if (!step.Alive) return;
+        }
+        Assert.Fail("Projectile outlived its camera bounds or flash timer.");
     }
 
     [Fact]
     public void BallisticHeadShotAppliesGravityOnItsInitializationUpdateAndRestores()
     {
         var control = new AclandaProjectileControl();
-        control.Initialize(4, (1000, 100), true, (4, -2));
+        control.Initialize(AclandaProjectileKind.BallisticHead, (1000, 100), true, (4, -2));
         Assert.True(control.Step(false, 900, 0, 0).Alive);
         Assert.Equal(new Vector(1004, 98.25), control.Origin);
         using var stream = new MemoryStream();

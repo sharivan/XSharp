@@ -10,7 +10,7 @@ internal readonly record struct AclandaProjectileStep(bool Alive, bool CheckPlay
 [Serializable]
 internal sealed class AclandaProjectileControl
 {
-    internal byte Subtype
+    internal AclandaProjectileKind Kind
     {
         get; private set;
     }
@@ -40,15 +40,15 @@ internal sealed class AclandaProjectileControl
     }
     internal AclandaAnimation Animation { get; private set; } = new();
 
-    internal void Initialize(byte subtype, Vector origin, bool right, Vector launchVelocity)
+    internal void Initialize(AclandaProjectileKind kind, Vector origin, bool right, Vector launchVelocity)
     {
-        if (subtype is not (0 or 2 or 4))
-            throw new ArgumentOutOfRangeException(nameof(subtype));
-        Subtype = subtype;
+        if (!Enum.IsDefined(kind))
+            throw new ArgumentOutOfRangeException(nameof(kind));
+        Kind = kind;
         Origin = origin;
         Routine = 2;
         FlashRemaining = 0;
-        if (subtype == 4)
+        if (kind == AclandaProjectileKind.BallisticHead)
         {
             VelocityX = (short) (launchVelocity.X.RawValue >> 8);
             VelocityY = (short) -(launchVelocity.Y.RawValue >> 8);
@@ -60,13 +60,13 @@ internal sealed class AclandaProjectileControl
             VelocityX = (short) (right ? 1152 : -1152);
             VelocityY = 0;
             Timer = 30;
-            Animation.Set(subtype == 0 ? (byte) 2 : (byte) 7);
+            Animation.Set(kind == AclandaProjectileKind.NarrowBody ? (byte) 2 : (byte) 7);
         }
     }
 
     internal AclandaProjectileStep Step(bool parentAlive, int cameraX, int cameraY, byte logicCounter)
     {
-        if (Subtype == 4)
+        if (Kind == AclandaProjectileKind.BallisticHead)
         {
             VelocityY = unchecked((short) (VelocityY - 64));
             Move();
@@ -81,7 +81,7 @@ internal sealed class AclandaProjectileControl
             if (Timer == 0)
             {
                 Routine = 4;
-                Animation.Set(Subtype == 0 ? (byte) 3 : (byte) 8);
+                Animation.Set(Kind == AclandaProjectileKind.NarrowBody ? (byte) 3 : (byte) 8);
                 Move();
             }
             Animation.Advance();
@@ -94,10 +94,10 @@ internal sealed class AclandaProjectileControl
             {
                 sound = 0x2E; // $29CB0E / $29CBF7, only when expansion finishes.
                 Routine = 6;
-                Animation.Set(Subtype == 0 ? (byte) 4 : (byte) 9);
+                Animation.Set(Kind == AclandaProjectileKind.NarrowBody ? (byte) 4 : (byte) 9);
                 Move();
                 Move();
-                if (Subtype == 2)
+                if (Kind == AclandaProjectileKind.WideBody)
                     Move();
                 else
                 {
@@ -108,7 +108,7 @@ internal sealed class AclandaProjectileControl
             Animation.Advance();
             return new(true, false, true, sound);
         }
-        if (Routine == 6 && Subtype == 2)
+        if (Routine == 6 && Kind == AclandaProjectileKind.WideBody)
         {
             if (Animation.EndMarker)
             {

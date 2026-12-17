@@ -39,12 +39,12 @@ public sealed class NativeActorSoundTests
     }
 
     [Theory]
-    [InlineData((byte) 0)]
-    [InlineData((byte) 2)]
-    public void AclandaBodyProjectileSoundsAtExpansionCompletionOnly(byte subtype)
+    [InlineData(AclandaProjectileKind.NarrowBody)]
+    [InlineData(AclandaProjectileKind.WideBody)]
+    public void AclandaBodyProjectileSoundsAtExpansionCompletionOnly(AclandaProjectileKind kind)
     {
         var control = new AclandaProjectileControl();
-        control.Initialize(subtype, (1000, 100), false, Vector.NULL_VECTOR);
+        control.Initialize(kind, (1000, 100), false, Vector.NULL_VECTOR);
         int commands = 0;
         for (int i = 0; i < 80; i++)
         {
@@ -65,7 +65,7 @@ public sealed class NativeActorSoundTests
     public void AclandaBallisticProjectileDoesNotEmitTheBodyExpansionCue()
     {
         var control = new AclandaProjectileControl();
-        control.Initialize(4, (1000, 100), true, (4, -2));
+        control.Initialize(AclandaProjectileKind.BallisticHead, (1000, 100), true, (4, -2));
         for (int i = 0; i < 30; i++)
             Assert.Null(control.Step(true, 900, 0, (byte) i).SoundCommand);
     }

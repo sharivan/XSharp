@@ -11,7 +11,7 @@ internal enum AclandaAttack : byte
 }
 
 /// <summary>A request for original projectile dispatch 0x29 in the small projectile pool.</summary>
-internal readonly record struct AclandaBodyShot(byte Subtype, int OffsetX, int OffsetY);
+internal readonly record struct AclandaBodyShot(AclandaProjectileKind Kind, int OffsetX, int OffsetY);
 
 /// <summary>
 /// Device-free translation of X2 USA $29:AF31..B10F. Damage, object allocation,
@@ -117,14 +117,14 @@ internal sealed class AclandaBody
                 Substate = 4;
                 Animation.Set(0);
                 Timer = 60;
-                shot = Shot(0, 22, facingRight);
+                shot = Shot(AclandaProjectileKind.NarrowBody, 22, facingRight);
                 break;
             case 4:
                 if (--Timer == 0)
                 {
                     Wait();
                     Animation.Set(0);
-                    shot = Shot(0, 10, facingRight);
+                    shot = Shot(AclandaProjectileKind.NarrowBody, 10, facingRight);
                 }
                 break;
         }
@@ -149,14 +149,14 @@ internal sealed class AclandaBody
                 Animation.Set(6);
                 Substate = 6;
                 Timer = 60;
-                shot = Shot(2, 22, facingRight);
+                shot = Shot(AclandaProjectileKind.WideBody, 22, facingRight);
                 break;
             case 6:
                 if (--Timer == 0)
                 {
                     Substate = 8;
                     Timer = 30;
-                    shot = Shot(2, 10, facingRight);
+                    shot = Shot(AclandaProjectileKind.WideBody, 10, facingRight);
                 }
                 break;
             case 8:
@@ -169,9 +169,9 @@ internal sealed class AclandaBody
         return shot;
     }
 
-    private static AclandaBodyShot Shot(byte subtype, int distance, bool facingRight)
+    private static AclandaBodyShot Shot(AclandaProjectileKind kind, int distance, bool facingRight)
     {
-        return new(subtype, facingRight ? distance : -distance, -12);
+        return new(kind, facingRight ? distance : -distance, -12);
     }
 
     private void Wait()

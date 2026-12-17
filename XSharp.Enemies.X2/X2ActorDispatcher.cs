@@ -346,7 +346,7 @@ public sealed class X2ActorDispatcher : Entity, ICameraUpdateObserver, ILogicClo
         return true;
     }
 
-    internal bool SpawnAclandaProjectile(Aclanda owner, byte subtype, Vector origin, Vector velocity)
+    internal bool SpawnAclandaProjectile(Aclanda owner, AclandaProjectileKind kind, Vector origin, Vector velocity)
     {
         if (!projectileSlots.HasFree)
             return false;
@@ -354,7 +354,7 @@ public sealed class X2ActorDispatcher : Entity, ICameraUpdateObserver, ILogicClo
         {
             Origin = new Vector(origin.X.Floor(), origin.Y.Floor()),
             Owner = owner,
-            Subtype = subtype,
+            Kind = kind,
             FacingRight = owner.Direction == Direction.RIGHT,
             LaunchVelocity = velocity
         });

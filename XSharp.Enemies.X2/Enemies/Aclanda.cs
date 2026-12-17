@@ -186,7 +186,7 @@ public sealed class Aclanda : Enemy, IX2PlacedEnemy
                 player?.Origin.Y.Floor() ?? 0, Direction == Direction.RIGHT);
             if (shot is { } request)
             {
-                bool allocated = Engine.Entities.OfType<X2ActorDispatcher>().Single().SpawnAclandaProjectile(this, 4,
+                bool allocated = Engine.Entities.OfType<X2ActorDispatcher>().Single().SpawnAclandaProjectile(this, AclandaProjectileKind.BallisticHead,
                     Origin + new Vector(request.OffsetX, request.OffsetY), request.Velocity);
                 if (allocated && ballistic)
                     PlayNativeSound(0x13, "Aclanda ballistic head shot"); // $29B303; short shot is silent.
@@ -198,7 +198,7 @@ public sealed class Aclanda : Enemy, IX2PlacedEnemy
         {
             var shot = body.Step(Origin.X.Floor(), player?.Origin.X.Floor() ?? 0, Direction == Direction.RIGHT, Engine.RNG.NextValue);
             if (shot is { } request)
-                Engine.Entities.OfType<X2ActorDispatcher>().Single().SpawnAclandaProjectile(this, request.Subtype,
+                Engine.Entities.OfType<X2ActorDispatcher>().Single().SpawnAclandaProjectile(this, request.Kind,
                     Origin + new Vector(request.OffsetX, request.OffsetY), Vector.NULL_VECTOR);
             if (X2ActorCulling.IsOutsideCamera(Origin.X.Floor(), Origin.Y.Floor(),
                 Engine.Camera.Left.Floor(), Engine.Camera.Top.Floor()))

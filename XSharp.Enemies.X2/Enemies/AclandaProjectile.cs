@@ -6,7 +6,14 @@ using XSharp.Math.Fixed.Geometry;
 
 namespace XSharp.Engine.Entities.Enemies;
 
-public readonly record struct AclandaProjectileOriginalState(byte Subtype, byte Routine, byte Timer, byte FlashRemaining,
+public enum AclandaProjectileKind : byte
+{
+    NarrowBody = 0,
+    WideBody = 2,
+    BallisticHead = 4
+}
+
+public readonly record struct AclandaProjectileOriginalState(AclandaProjectileKind Kind, byte Routine, byte Timer, byte FlashRemaining,
     byte AnimationRemaining, byte AnimationFlags, byte AnimationFrame, ushort AnimationScript);
 
 /// <summary>Original Aclanda projectile dispatch 29, including delay, expansion and free flight.</summary>
@@ -17,7 +24,7 @@ public sealed class AclandaProjectile : Enemy, INativeProjectileContact
     private AclandaProjectileControl control = new();
     private SnesObjectSlot nativeSlot;
     private EntityReference<Aclanda> owner;
-    public byte Subtype
+    public AclandaProjectileKind Kind
     {
         get; set;
     }
@@ -40,7 +47,7 @@ public sealed class AclandaProjectile : Enemy, INativeProjectileContact
         nativeSlot = slot;
     }
 
-    public AclandaProjectileOriginalState OriginalState => new(Subtype, control.Routine, control.Timer, control.FlashRemaining,
+    public AclandaProjectileOriginalState OriginalState => new(Kind, control.Routine, control.Timer, control.FlashRemaining,
         control.Animation.Remaining, control.Animation.Flags, control.Animation.Frame, control.Animation.ScriptAddress);
 
     protected override void OnCreate()
@@ -57,14 +64,14 @@ public sealed class AclandaProjectile : Enemy, INativeProjectileContact
         base.OnSpawn();
         DefaultDirection = Direction.LEFT;
         Direction = FacingRight ? Direction.RIGHT : Direction.LEFT;
-        Health = Subtype == 4 ? 2 : 3;
+        Health = Kind == AclandaProjectileKind.BallisticHead ? 2 : 3;
         ContactDamage = Health;
         HitResponse = HitResponse.IGNORE;
         CheckCollisionWithWorld = false;
         CheckCollisionWithSolidSprites = false;
         CheckTouchingEntities = false;
         KillOnOffscreen = false;
-        control.Initialize(Subtype, nativeSlot.ApplyFractions(Origin), FacingRight, LaunchVelocity);
+        control.Initialize(Kind, nativeSlot.ApplyFractions(Origin), FacingRight, LaunchVelocity);
         SyncMotion(true);
     }
 
@@ -109,10 +116,10 @@ public sealed class AclandaProjectile : Enemy, INativeProjectileContact
     }
     protected override Box GetHitbox()
     {
-        return Subtype switch
+        return Kind switch
         {
-            0 => ((0, 0), (-3, -1), (3, 1)),
-            2 => ((0, 0), (-16, -16), (16, 16)),
+            AclandaProjectileKind.NarrowBody => ((0, 0), (-3, -1), (3, 1)),
+            AclandaProjectileKind.WideBody => ((0, 0), (-16, -16), (16, 16)),
             _ => ((0, 0), (-1, -1), (1, 1))
         };
     }

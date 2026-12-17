@@ -49,7 +49,7 @@ public sealed class AclandaBodyTests
         }
         Assert.Equal(new[] { 635 }, draws);
         Assert.Equal((ushort) 16852, rng.Value);
-        Assert.Equal(new[] { (704, new AclandaBodyShot(2, -22, -12)), (764, new AclandaBodyShot(2, -10, -12)) }, shots);
+        Assert.Equal(new[] { (704, new AclandaBodyShot(AclandaProjectileKind.WideBody, -22, -12)), (764, new AclandaBodyShot(AclandaProjectileKind.WideBody, -10, -12)) }, shots);
     }
 
     [Theory]
@@ -118,25 +118,25 @@ public sealed class AclandaBodyTests
     }
 
     [Theory]
-    [InlineData(false, 0, 63, 123, 0)]
-    [InlineData(true, 0, 63, 123, 0)]
-    [InlineData(false, 4, 69, 129, 2)]
-    [InlineData(true, 4, 69, 129, 2)]
-    public void AttacksEmitTwoRequestsAtOriginalAnimationAndTimerBoundaries(bool right, ushort choice, int first, int second, byte subtype)
+    [InlineData(false, 0, 63, 123, AclandaProjectileKind.NarrowBody)]
+    [InlineData(true, 0, 63, 123, AclandaProjectileKind.NarrowBody)]
+    [InlineData(false, 4, 69, 129, AclandaProjectileKind.WideBody)]
+    [InlineData(true, 4, 69, 129, AclandaProjectileKind.WideBody)]
+    public void AttacksEmitTwoRequestsAtOriginalAnimationAndTimerBoundaries(bool right, ushort choice, int first, int second, AclandaProjectileKind kind)
     {
         var body = Choose(choice, right);
         var requests = new List<(int Tick, AclandaBodyShot Shot)>();
-        for (int tick = 1; tick <= (subtype == 0 ? 123 : 159); tick++)
+        for (int tick = 1; tick <= (kind == AclandaProjectileKind.NarrowBody ? 123 : 159); tick++)
         {
             var shot = body.Step(1000, right ? 1200 : 800, right, () => throw new Exception("Unexpected draw during attack."));
             if (shot is { } request)
                 requests.Add((tick, request));
         }
-        Assert.Equal(new[] { (first, new AclandaBodyShot(subtype, right ? 22 : -22, -12)),
-            (second, new AclandaBodyShot(subtype, right ? 10 : -10, -12)) }, requests);
+        Assert.Equal(new[] { (first, new AclandaBodyShot(kind, right ? 22 : -22, -12)),
+            (second, new AclandaBodyShot(kind, right ? 10 : -10, -12)) }, requests);
         Assert.Equal(AclandaAttack.Waiting, body.Attack);
         Assert.Equal(30, body.Timer);
-        Assert.Equal(subtype == 0 ? 0 : 6, body.Animation.Id);
+        Assert.Equal(kind == AclandaProjectileKind.NarrowBody ? 0 : 6, body.Animation.Id);
     }
 
     [Theory]
