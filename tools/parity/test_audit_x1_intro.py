@@ -8,6 +8,19 @@ from audit_x1_lifetimes import native_actors, compare
 
 
 class IntroTests(unittest.TestCase):
+    def test_delivered_car_slot_reuse_and_destruction(self):
+        path = Path(__file__).resolve().parents[2] / 'docs/parity/x1-intro/delivered-combat.csv'
+        with path.open() as stream:
+            rows = list(csv.DictReader(stream))
+        self.assertEqual(len(rows), 376)
+        self.assertEqual([(int(r['frame']), int(r['x256']) & 255, int(r['y256']) & 255)
+                          for r in rows if r['tick'] == '0'], [(46, 212, 6), (291, 4, 182)])
+        self.assertEqual([(int(r['frame']), int(r['credit'])) for r in rows if r['active'] == '0'],
+                         [(236, 1), (475, 2)])
+        self.assertEqual([int(r['frame']) for r in rows if int(r['damage'])],
+                         [159, 176, 181, 191, 199, 208, 211, 216, 220,
+                          416, 425, 436, 440, 444, 448, 451, 455, 459])
+
     def test_player_hold_crosses_save_boundary_and_ends_after_ascent(self):
         path = Path(__file__).resolve().parents[2] / 'docs/parity/x1-intro/player-hold.json'
         hold = json.loads(path.read_text())

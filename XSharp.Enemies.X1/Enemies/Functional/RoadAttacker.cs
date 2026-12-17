@@ -22,6 +22,7 @@ public sealed class RoadAttacker : OriginalAnimatedEnemy
         Engine.PrecacheEntityAssets<RoadAttackerBody>();
         Engine.PrecacheEntityAssets<RoadAttackerDebris>();
         Engine.PrecacheEntityAssets<RoadAttackerClamp>();
+        Engine.PrecacheEntityAssets<SnesObjectPoolController>();
     }
     private RoadAttackerMotion motion;
     private EntityReference<RoadAttackerBody> body;
@@ -39,23 +40,35 @@ public sealed class RoadAttacker : OriginalAnimatedEnemy
         OriginalAnimation = motion.Wheels;
         body = null;
         // $81:D6A5 cancels the delivery if either companion cannot be allocated.
-        if (motion.InDelivery && Engine.Entities.Count > Consts.MAX_ENTITIES - 2)
+        var slots = RoadAttackerCarrier.EnemySlots(Engine);
+        if (motion.InDelivery && (Engine.Entities.Count > Consts.MAX_ENTITIES - 2 ||
+            slots != null && slots.Pool.FreeCount < 2))
         {
             Kill();
             return;
         }
-        if (Engine.Entities.Count < Consts.MAX_ENTITIES - 1)
+        if (Engine.Entities.Count < Consts.MAX_ENTITIES - 1 && slots?.Pool.HasFree != false)
         {
             body = Engine.Entities.Create<RoadAttackerBody>();
             body.Target.Owner = Engine.Entities.GetReferenceTo(this);
             body.Target.Origin = Origin;
             body.Target.Spawn();
+            if (slots != null && !slots.TryReserveUntilDeath(body.Target, out body.Target.Slot))
+            {
+                Kill();
+                return;
+            }
             if (motion.InDelivery)
             {
                 RoadAttackerClamp clamp = Engine.Entities.Create<RoadAttackerClamp>();
                 clamp.Carrier = Carrier;
                 clamp.Origin = Carrier.Target.Origin.RoundToFloor() - new Vector(0, 33);
                 clamp.Spawn();
+                if (slots != null && !slots.TryReserveUntilDeath(clamp, out clamp.Slot))
+                {
+                    clamp.Kill();
+                    Kill();
+                }
             }
         }
     }
@@ -210,6 +223,7 @@ public sealed class RoadAttacker : OriginalAnimatedEnemy
 internal sealed class RoadAttackerBody : Sprite
 {
     internal EntityReference<RoadAttacker> Owner;
+    internal XSharp.Engine.Parity.SnesObjectSlot Slot;
     public override int ControllerPriority => 200;
     [Precache]
     internal static void Precache() { }
@@ -240,7 +254,8 @@ internal sealed class RoadAttackerBody : Sprite
             Kill();
             return;
         }
-        Origin = owner.Origin + (0, owner.BodyOffset);
+        var origin = owner.Origin + (0, owner.BodyOffset);
+        Origin = Slot.Address == 0 ? origin : Slot.ApplyFractions(origin);
         Direction = owner.Direction;
         SetCurrentAnimationByName("Original", owner.BodyFrame);
         Animating = false;

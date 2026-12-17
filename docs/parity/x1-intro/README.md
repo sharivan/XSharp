@@ -246,6 +246,20 @@ the drop timer with 240. The next request can refill a vacated slot.
 RoadAttackerSpawnTests covers these code-derived edge cases separately
 from the two successful launches in the recording.
 
+### Delivered Road Attacker combat (partial)
+
+Clip 5 (`delivered-combat.csv`) tracks both deliveries through removal, frames
+46–236 and 291–475 inclusive. The chassis at $0EA8 retains X/Y fractions
+212/6 on the first allocation and 4/182 on reuse. The shell at $0EE8 and
+clamp at $0F28 follow integer coordinates with independent fractions 64/240
+and 0/0. Both clamps disappear after 169 ticks.
+
+RoadAttackerSpawnTests seeds the prior slot contents once, supplies carrier
+and player positions, a flat floor and recorded hit events, and runs the
+linked actors through both destructions. The second allocation depends on
+the first release. Coverage excludes continuous traversal from the prior
+clip, projectile collision timing and rendered output.
+
 ### Intro encounter controller
 
 The exporter maps X1 Intro event type 2, ID $0E at (6848,384) to

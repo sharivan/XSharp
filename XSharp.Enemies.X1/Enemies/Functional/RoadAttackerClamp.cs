@@ -8,6 +8,7 @@ namespace XSharp.Enemies.X1;
 internal sealed class RoadAttackerClamp : Entity
 {
     internal EntityReference Carrier;
+    internal XSharp.Engine.Parity.SnesObjectSlot Slot;
     private int tick;
     internal int Phase => tick < 74 ? 2 : tick < 106 ? 4 : 6;
     internal int Step => tick is >= 48 and < 74 or >= 122 ? 1 : 0;
@@ -54,6 +55,6 @@ internal sealed class RoadAttackerClamp : Entity
             Kill();
             return;
         }
-        Origin = anchor.Origin.RoundToFloor() + (0, Extension - 33);
+        Origin = Slot.ApplyFractions(anchor.Origin) + (0, Extension - 33);
     }
 }

@@ -173,6 +173,136 @@ public partial class CommonEnemyIntegrationTests
     }
 
     [Fact]
+    public void RoadAttackerDeliveryRequiresThreeFreeSlotsAndReleasesCancelledReservations()
+    {
+        Prepare(typeof(RoadAttacker));
+        PrepareEventSpawning();
+        engine.UseOriginalObjectSlots = true;
+        var type = typeof(RoadAttackerCarrier);
+        Get<Dictionary<string, PrecacheAction>>("precacheActions")[type.AssemblyQualifiedName!] = new(type) { Called = true };
+        var carrier = engine.Entities.Create<RoadAttackerCarrier>().Target;
+        carrier.Spawn();
+        var slots = RoadAttackerCarrier.EnemySlots(engine);
+        for (int i = 0; i < 13; i++)
+            Assert.True(slots.Pool.TryAllocate(5000 + i, out _));
+        carrier.Emit((100, 100));
+        Assert.Empty(engine.Entities.OfType<RoadAttacker>());
+        Assert.Equal(2, slots.Pool.FreeCount);
+        slots.Pool.Release(5000, Vector.NULL_VECTOR);
+        carrier.Emit((100, 100));
+        var car = Assert.Single(engine.Entities.OfType<RoadAttacker>());
+        Assert.Equal(2, slots.Pool.FreeCount);
+        // Another entity can take a slot before the queued car initializes.
+        Assert.True(slots.Pool.TryAllocate(5000, out _));
+        car.CreateResources();
+        car.NotifySpawn();
+        Assert.True(car.MarkedToRemove);
+        Assert.Equal(2, slots.Pool.FreeCount);
+        Assert.Empty(engine.Entities.OfType<RoadAttackerBody>());
+        Assert.Empty(engine.Entities.OfType<RoadAttackerClamp>());
+    }
+
+    [Fact]
+    public void RoadAttackerDeliveriesEarnCreditOnlyAfterBothShellsRetire()
+    {
+        Prepare(typeof(RoadAttacker));
+        PrepareEnemyExplosion();
+        Floor();
+        var player = Target();
+        var type = typeof(RoadAttackerCarrier);
+        Get<Dictionary<string, PrecacheAction>>("precacheActions")[type.AssemblyQualifiedName!] = new(type) { Called = true };
+        PrepareEventSpawning();
+        engine.UseOriginalObjectSlots = true;
+        var carrier = engine.Entities.Create<RoadAttackerCarrier>().Target;
+        carrier.Spawn();
+        carrier.NotifySpawn();
+        carrier.PostSpawn();
+        const System.Reflection.BindingFlags flags = System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic;
+        var shift = new Vector(7168, 256);
+        var slots = RoadAttackerCarrier.EnemySlots(engine);
+        Assert.True(slots.TryReserveUntilDeath(carrier, out var ship));
+        Assert.Equal(0xE68, ship.Address);
+        // The preceding Jamminger leaves the fractional bytes in $0EA8.
+        Assert.True(slots.Pool.TryAllocate(5000, out var previous));
+        Assert.Equal(0xEA8, previous.Address);
+        Assert.True(slots.Pool.TryAllocate(5001, out var oldCar));
+        Assert.Equal(0xEE8, oldCar.Address);
+        slots.Pool.Release(5000, new Vector(FixedSingle.FromSubpixels(212), FixedSingle.FromSubpixels(6)));
+        slots.Pool.Release(5001, new Vector(FixedSingle.FromSubpixels(64), FixedSingle.FromSubpixels(240)));
+        var carrierY = File.ReadLines(Path.Combine(AppContext.BaseDirectory, "Fixtures", "Intro", "carrier.csv"))
+            .Skip(1).Select(line => Array.ConvertAll(line.Split(','), int.Parse))
+            .Where(row => row[0] == 5).ToDictionary(row => row[1], row => row[9] >> 8);
+        RoadAttackerClamp clamp = null!;
+        RoadAttacker car = null!;
+        RoadAttackerBody shell = null!;
+        RoadAttackerMotion motion = null!;
+        var retirements = new List<int>();
+        foreach (var line in File.ReadLines(Path.Combine(AppContext.BaseDirectory, "Fixtures", "Intro", "delivered-combat.csv")).Skip(1))
+        {
+            var r = Array.ConvertAll(line.Split(','), int.Parse);
+            var position = new Vector(FixedSingle.FromSubpixels(r[11]), FixedSingle.FromSubpixels(r[12])) - shift;
+            if (r[3] != 0)
+            {
+                carrier.Origin = new Vector(r[4], r[5]) - shift;
+                player.Origin = new Vector(r[6], 431) - shift;
+            }
+            if (r[1] == 0)
+            {
+                // The drop precedes the carrier's vertical bob in the same update.
+                carrier.Emit(new Vector(r[4], carrierY[r[0] - 1] - 48) - shift);
+                car = engine.Entities.OfType<RoadAttacker>().Single(c => !c.MarkedToRemove);
+                Assert.True(slots.Pool.TryGetOwnedSlot(car.Index, out var owned));
+                Assert.Equal(0xEA8, owned.Address);
+                Assert.Equal(position, car.Origin);
+                car.CreateResources();
+                car.NotifySpawn();
+                car.PostSpawn();
+                shell = engine.Entities.OfType<RoadAttackerBody>().Single(s => !s.MarkedToRemove);
+                shell.CreateResources();
+                shell.NotifySpawn();
+                shell.PostSpawn();
+                clamp = engine.Entities.OfType<RoadAttackerClamp>().Single(s => !s.MarkedToRemove);
+                clamp.NotifySpawn();
+                clamp.PostSpawn();
+                Assert.Equal(0xEE8, shell.Slot.Address);
+                Assert.Equal(0xF28, clamp.Slot.Address);
+                motion = (RoadAttackerMotion)typeof(RoadAttacker).GetField("motion", flags)!.GetValue(car)!;
+            }
+            else
+            {
+                static void Tick(Entity actor)
+                {
+                    if (actor.MarkedToRemove) return;
+                    actor.PreThink();
+                    actor.DoFrame();
+                    actor.PostThink();
+                }
+                Tick(car);
+                if (r[7] != 0) player.Hurt(car, r[7]);
+                Tick(shell);
+                Tick(clamp);
+            }
+            Assert.Equal(r[2], (int)type.GetField("retired", flags)!.GetValue(carrier)!);
+            Assert.Equal(r[3] == 0, car.MarkedToRemove);
+            Assert.Equal(car.MarkedToRemove, shell.MarkedToRemove);
+            if (r[3] == 0)
+            {
+                Assert.False(slots.Pool.TryGetOwnedSlot(car.Index, out _));
+                Assert.False(slots.Pool.TryGetOwnedSlot(shell.Index, out _));
+                retirements.Add(r[0]);
+                continue;
+            }
+            Assert.Equal(car.Origin.RoundToFloor() + new Vector(0.25, r[15] + 0.9375), shell.Origin);
+            Assert.Equal(r[1] >= 169, clamp.MarkedToRemove);
+            int[] observed = [car.Health.Ceil(), motion.Phase, motion.Step,
+                (car.Origin.X + shift.X).RawValue >> 8, (car.Origin.Y + shift.Y).RawValue >> 8,
+                motion.Wheels.Frame, car.BodyFrame, car.BodyOffset];
+            Assert.True(observed.SequenceEqual(r[8..]), $"Expected {line}, actual {string.Join(',', observed)}");
+        }
+        Assert.Equal(new[] { 236, 475 }, retirements);
+    }
+
+    [Fact]
     public void RoadAttackerDestructionEmitsFourBurstsAtRecordedPositions()
     {
         Prepare(typeof(RoadAttacker));

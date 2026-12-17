@@ -43,10 +43,10 @@ public sealed class IntroMovieEnemyTests
         Assert.Equal(632, updates);
 
         // First absent frames in TAScar. The actor runs before the camera scroll.
-        CheckRetirement(0xE68, 202, 5778);
-        CheckRetirement(0xEA8, 222, 5807);
+        CheckRetirement(0xE68, 202, 5778, 78, 87);
+        CheckRetirement(0xEA8, 222, 5807, 212, 6);
 
-        void CheckRetirement(int slot, int frame, int left)
+        void CheckRetirement(int slot, int frame, int left, int xFraction, int yFraction)
         {
             var (body, last, contact, _) = bodies[slot];
             Assert.Equal(349 + frame, last + 1);
@@ -54,6 +54,9 @@ public sealed class IntroMovieEnemyTests
             body.Advance(default, contact); // Phase 8 retains its aim.
             body.UpdateViewport(left, 256);
             Assert.False(body.Alive);
+            // The final movement on the offscreen tick survives in the freed enemy slot.
+            Assert.Equal(FixedSingle.FromSubpixels(xFraction), body.Origin.X - body.Origin.X.Floor());
+            Assert.Equal(FixedSingle.FromSubpixels(yFraction), body.Origin.Y - body.Origin.Y.Floor());
         }
     }
 }

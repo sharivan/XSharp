@@ -211,7 +211,15 @@ public sealed class RoadAttackerCarrier : Entity
     public Vector BossOrigin => motion?.Arrival ?? Vector.NULL_VECTOR;
 
     [Precache]
-    internal static void Precache() => Engine.PrecacheEntityAssets<RoadAttacker>();
+    internal static void Precache()
+    {
+        Engine.PrecacheEntityAssets<RoadAttacker>();
+        Engine.PrecacheEntityAssets<SnesObjectPoolController>();
+    }
+
+    internal static SnesObjectPoolController EnemySlots(BaseEngine engine) =>
+        engine.UseOriginalObjectSlots && engine.CurrentGame == XSharp.Engine.Content.OriginalGame.X1
+            ? SnesObjectPoolController.GetOrCreate(engine, 0x0E68, 64, 15) : null;
 
     protected override Box GetHitbox() => new(-1, -1, 2, 2);
     protected override bool AutomaticallyRetireOffscreen => false;
@@ -258,6 +266,10 @@ public sealed class RoadAttackerCarrier : Entity
         {
             if (camera.Left < 6880 || ++startup <= 35)
                 return;
+            var slots = EnemySlots(Engine);
+            if (slots != null && !slots.Pool.TryGetOwnedSlot(Index, out _) &&
+                !slots.TryReserveUntilDeath(this, out _))
+                return;
             motion = new RoadCarrierMotion(7040, 256);
         }
         bool held = motion.HoldingPlayer;
@@ -303,10 +315,13 @@ public sealed class RoadAttackerCarrier : Entity
             new CameraConstraintRequest(left, right, bounds.Top, bounds.Bottom, CameraConstraintEdges.All));
     }
 
-    private void Emit(Vector position)
+    internal void Emit(Vector position)
     {
         if (Engine.Entities.Count >= Consts.MAX_ENTITIES - 2 ||
             Engine.Entities.OfType<RoadAttacker>().Count(car => !car.MarkedToRemove && (car.Alive || car.Spawning)) >= 2)
+            return;
+        var slots = EnemySlots(Engine);
+        if (slots != null && slots.Pool.FreeCount < 3)
             return;
         RoadAttacker car = Engine.Entities.Create<RoadAttacker>(new
         {
@@ -316,5 +331,14 @@ public sealed class RoadAttackerCarrier : Entity
         car.Respawnable = car.SpawnOnNear = false;
         car.KillOnOffscreen = true;
         car.Spawn();
+        if (slots != null)
+        {
+            if (!slots.TryReserveUntilDeath(car, out var slot))
+            {
+                car.Kill();
+                return;
+            }
+            car.Origin = slot.ApplyFractions(position);
+        }
     }
 }

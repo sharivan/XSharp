@@ -97,6 +97,7 @@
     <None Include="../docs/parity/x1-intro/return.csv" Link="Fixtures/Intro/return.csv" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../docs/parity/x1-intro/clamp.csv" Link="Fixtures/Intro/clamp.csv" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../docs/parity/x1-intro/delivery.csv" Link="Fixtures/Intro/delivery.csv" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../docs/parity/x1-intro/delivered-combat.csv" Link="Fixtures/Intro/delivered-combat.csv" CopyToOutputDirectory="PreserveNewest" />
     <None Update="Fixtures/TurnCannon/*" CopyToOutputDirectory="PreserveNewest" />
     <Compile Include="../XSharp.LevelSandbox/SandboxArmorOptions.cs" Link="SandboxArmorOptions.cs" />
     <None Include="../XSharp.LevelSandbox/Assets/Levels/X3/05.xlevel" Link="Fixtures/X3/Catfish.xlevel" CopyToOutputDirectory="PreserveNewest" />

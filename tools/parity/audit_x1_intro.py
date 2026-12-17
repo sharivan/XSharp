@@ -215,6 +215,39 @@ def clamp_rows(directory):
                    int.from_bytes(clamp[8:10], 'little'))
 
 
+def delivered_combat_rows(directory):
+    scene = (directory / 'scene.bin').read_bytes()
+    for index, first in enumerate((46, 291)):
+        for frame in range(first, len(scene) // SIZE):
+            start = frame * SIZE
+            data = scene[start:start + SIZE]
+            car, shell = data[0xEA8:0xEE8], data[0xEE8:0xF28]
+            if frame == first:
+                previous = scene[start - SIZE + 0xEA8:start - SIZE + 0xEE8]
+                if previous[0] or previous[4:8:3] != car[4:8:3]:
+                    raise ValueError(f'Unexpected chassis slot reuse at {frame}')
+            clamp = data[0xF28:0xF68]
+            if (shell[4], shell[7]) != (64, 240) or (clamp[4], clamp[7]) != (0, 0):
+                raise ValueError(f'Linked part fractions changed at {frame}')
+            if bool(clamp[0]) != (frame - first < 169):
+                raise ValueError(f'Unexpected clamp lifetime at {frame}')
+            if car[0] != shell[0] or car[0] and (car[10], shell[10]) != (17, 18):
+                raise ValueError(f'Unexpected delivered pair at {frame}')
+            if not car[0]:
+                if data[0xE76] != index + 1:
+                    raise ValueError(f'Missing destruction credit at {frame}')
+                yield (frame, frame - first, data[0xE76], 0, *([0] * 12))
+                break
+            def read(address, size=2):
+                return int.from_bytes(data[address:address + size], 'little')
+            damage = (scene[start - SIZE + 0xEA8 + 39] & 127) - (car[39] & 127) if car[39] & 128 else 0
+            yield (frame, frame - first, data[0xE76], 1, read(0xE6D), read(0xE70), read(0xBAD),
+                   damage, car[39] & 127, car[1], car[2], read(0xEAC, 3), read(0xEAF, 3),
+                   car[23] & 127, shell[23] & 127, read(0xEF0) - read(0xEB0))
+        else:
+            raise ValueError('Delivered vehicle still active at end of clip')
+
+
 def delivery_rows(directory):
     scene = (directory / 'scene.bin').read_bytes()
     for first in (46, 291):
@@ -302,6 +335,11 @@ def main():
         writer.writerow(('frame', 'tick', 'carrierX', 'carrierY', 'alive', 'phase', 'step',
                          'extension', 'image', 'x', 'y'))
         writer.writerows(clamp_rows(args.captures / '5'))
+    with (args.output / 'delivered-combat.csv').open('w', newline='') as stream:
+        writer = csv.writer(stream, lineterminator='\n')
+        writer.writerow(('frame', 'tick', 'credit', 'active', 'carrierX', 'carrierY', 'playerX', 'damage',
+                         'hp', 'phase', 'step', 'x256', 'y256', 'wheels', 'shell', 'offset'))
+        writer.writerows(delivered_combat_rows(args.captures / '5'))
     with (args.output / 'delivery.csv').open('w', newline='') as stream:
         writer = csv.writer(stream, lineterminator='\n')
         writer.writerow(('frame', 'tick', 'carrierX', 'carrierY', 'phase', 'counter', 'x', 'y',
