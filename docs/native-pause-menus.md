@@ -381,7 +381,11 @@ covers full, sparse and absent-reserve layouts. It records the **mapped** input
 seen at the native dispatch and the raw SNES word, so emulator handling of
 opposing directions cannot be mistaken for a game-code priority. In this
 private configuration, simultaneous Up/Down arrived as Up, and Left/Right as
-Left. Controller-only source adaptation still preserves Down-before-Up and
+Left. The navigation tests identify each row by layout, starting cursor
+and requested buttons, check raw and mapped input separately and drive
+the menu with the mapped mask. This preserves all 288 X2 and 270 X3
+captures including the 186 filtered combinations.
+Controller-only source adaptation still preserves Down-before-Up and
 Right-before-Left in the native weapon pane when both mapped bits are supplied.
 Start is evaluated before equipment navigation, empty reserves do not activate,
 and inventory/return-weapon cursor state round-trips through menu saves.

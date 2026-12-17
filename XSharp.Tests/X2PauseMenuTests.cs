@@ -149,25 +149,13 @@ public sealed class X2PauseMenuTests
         Assert.Equal(X2PauseMenuAction.ExitDenied, menu.Update(0x1000, view, false).Action);
         Assert.Equal(X2PauseMenuAction.ExitStage, menu.Update(0x1000, view, true).Action);
     }
-    public static IEnumerable<object[]> NavigationCases()
-    {
-        using var reader = new StreamReader(typeof(X2PauseMenuTests).Assembly.GetManifestResourceStream("Fixtures/x2-native-menu-navigation.csv")!);
-        _ = reader.ReadLine();
-        int count = 0;
-        while (reader.ReadLine() is { } line)
-        {
-            string[] row = line.Split(',');
-            if (row[4] != "2")
-                throw new InvalidDataException("Native cursor case left its active menu.");
-            yield return [row[0], int.Parse(row[1]), ushort.Parse(row[5]), (int) double.Parse(row[3], System.Globalization.CultureInfo.InvariantCulture)];
-            count++;
-        }
-        if (count != 288)
-            throw new InvalidDataException("Incomplete X2 cursor table.");
-    }
+    public static IEnumerable<object[]> NavigationCases() => PauseNavigationCapture.Read(2, 288);
+
     [Theory, MemberData(nameof(NavigationCases))]
-    public void CursorMatchesOriginalControllerAcrossAllRowsAndInventoryLayouts(string layout, int from, ushort pressed, int expected)
+    public void CursorMatchesOriginalControllerAcrossAllRowsAndInventoryLayouts(string layout, int from, string requested,
+        ushort raw, ushort pressed, int expected)
     {
+        PauseNavigationCapture.VerifyInput(requested, raw, pressed);
         var view = new X2PauseMenuView
         {
             WeaponEnergy = Enumerable.Range(0, 10).Select(i => layout != "sparse" || i is 0 or 2 or 6 ? 28 : -1).ToImmutableArray(),

@@ -27,23 +27,13 @@ public sealed class X3PauseMenuTests
         raster.Render(pixels, original.View);
         Assert.Equal(original.ExpectedBgraSha256, Convert.ToHexString(SHA256.HashData(MemoryMarshal.AsBytes(pixels.AsSpan()))));
     }
-    public static IEnumerable<object[]> NavigationCases()
-    {
-        using var stream = typeof(X3PauseMenuTests).Assembly.GetManifestResourceStream("Fixtures/x3-native-menu-navigation.csv")!;
-        using var reader = new StreamReader(stream);
-        _ = reader.ReadLine();
-        while (reader.ReadLine() is { } line)
-        {
-            string[] row = line.Split(',');
-            ushort pressed = ushort.Parse(row[5], System.Globalization.CultureInfo.InvariantCulture);
-            if (row[4] != "2")
-                throw new InvalidDataException("Original cursor case left its active menu phase.");
-            yield return [row[0], int.Parse(row[1]), pressed, (int) double.Parse(row[3], System.Globalization.CultureInfo.InvariantCulture)];
-        }
-    }
+    public static IEnumerable<object[]> NavigationCases() => PauseNavigationCapture.Read(3, 270);
+
     [Theory, MemberData(nameof(NavigationCases))]
-    public void CursorMatchesOriginalControllerBranches(string layout, int from, ushort pressed, int expected)
+    public void CursorMatchesOriginalControllerBranches(string layout, int from, string requested,
+        ushort raw, ushort pressed, int expected)
     {
+        PauseNavigationCapture.VerifyInput(requested, raw, pressed);
         var view = new X3PauseMenuView
         {
             WeaponEnergy = Enumerable.Range(0, 9).Select(i => layout != "sparse" || i is 0 or 2 or 6 ? 28 : -1).ToImmutableArray(),
