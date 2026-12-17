@@ -8,6 +8,17 @@ from audit_x1_lifetimes import native_actors, compare
 
 
 class IntroTests(unittest.TestCase):
+    def test_road_rider_transitions_and_subpixels(self):
+        path = Path(__file__).resolve().parents[2] / 'docs/parity/x1-intro/road-rider.csv'
+        with path.open() as stream:
+            rows = [tuple(map(int, row)) for row in list(csv.reader(stream))[1:]]
+        self.assertEqual([row[0] for row in rows], list(range(604, 686)))
+        self.assertEqual([(b[0], b[5]) for a, b in zip(rows, rows[1:]) if a[5] != b[5]],
+                         [(605, 1), (637, 0), (639, 1), (684, 0)])
+        self.assertEqual(rows[0][1:3], (1654698, 105536))
+        self.assertEqual(rows[-1][1:3], (1697976, 107072))
+        self.assertEqual(rows[639 - 604][3:5], (-138, 448))
+
     def test_delivered_car_slot_reuse_and_destruction(self):
         path = Path(__file__).resolve().parents[2] / 'docs/parity/x1-intro/delivered-combat.csv'
         with path.open() as stream:

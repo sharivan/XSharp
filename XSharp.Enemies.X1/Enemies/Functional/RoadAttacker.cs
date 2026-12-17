@@ -11,7 +11,7 @@ using XSharp.Math.Fixed.Geometry;
 namespace XSharp.Enemies.X1;
 
 /// <summary>X1 Intro driver, moving platform and stopped chassis.</summary>
-public sealed class RoadAttacker : OriginalAnimatedEnemy, ILinkedSpawn, IX1BusterTarget
+public sealed class RoadAttacker : OriginalAnimatedEnemy, ILinkedSpawn, IX1BusterTarget, IPlayerUpdateObserver
 {
     public static EnemyDefinition Data { get; } = new(typeof(RoadAttacker), new(EnemyMotion.Charge, EnemyAttack.Horizontal, EnemyDefense.Normal, Health: 5, Damage: 2, Speed: 2, Range: 240, Period: 100, Active: 72, JumpSpeed: 4, ShotSpeed: 4), nativeAnimation: true);
     public override EnemyDefinition Definition => Data;
@@ -46,7 +46,7 @@ public sealed class RoadAttacker : OriginalAnimatedEnemy, ILinkedSpawn, IX1Buste
     protected override void InitializeOriginalControl()
     {
         CheckCollisionWithWorld = CheckCollisionWithSolidSprites = false;
-        coasting = false;
+        coasting = sampledRider = false;
         Direction = Direction.LEFT;
         motion = new(Origin, Carrier?.Target != null);
         OriginalAnimation = motion.Wheels;
@@ -120,6 +120,18 @@ public sealed class RoadAttacker : OriginalAnimatedEnemy, ILinkedSpawn, IX1Buste
             CheckOriginalWeapons();
     }
 
+    private bool sampledRider;
+    private Box riderFeet;
+
+    void IPlayerUpdateObserver.BeforePlayerUpdate(Player player)
+    {
+        sampledRider = Engine.UpdatePlayerPhysicsBeforeActors && coasting && motion.Phase is 4 or 6;
+        if (sampledRider)
+            riderFeet = player.Hitbox.RoundOriginToFloor();
+    }
+
+    void IPlayerUpdateObserver.AfterPlayerMotion(Player player) { }
+
     private void UpdateCar()
     {
         var player = Engine.Player;
@@ -140,8 +152,13 @@ public sealed class RoadAttacker : OriginalAnimatedEnemy, ILinkedSpawn, IX1Buste
         }
         var support = Hitbox.RoundOriginToFloor();
         var feet = player.Hitbox.RoundOriginToFloor();
+        // $81:DE0C uses the preceding contact for transfer, even on
+        // the last walking step off the edge. Test the new feet afterwards.
+        bool resolveContact = sampledRider;
+        sampledRider = false;
+        var previousFeet = resolveContact ? riderFeet : feet;
         bool riding = coasting && motion.Phase is 4 or 6 && !player.NoClip && player.Velocity.Y >= 0 &&
-            RoadAttackerMotion.OnDeck(feet, support);
+            RoadAttackerMotion.OnDeck(previousFeet, support);
         // $81:DE0C transfers the integer displacement of the shell, including
         // suspension travel. The chassis keeps its own fractional position.
         int previousPhase = motion.Phase;
@@ -154,17 +171,15 @@ public sealed class RoadAttacker : OriginalAnimatedEnemy, ILinkedSpawn, IX1Buste
         // the update that restores the rolling or stationary chassis.
         bool supportsPlayer = motion.Phase is 4 or 6;
         if (riding && supportsPlayer)
-            CarryRider(player, support, motion.ShellOrigin - before);
+            CarryRider(player, support, motion.ShellOrigin - before, previousFeet);
         if (motion.Phase == 4)
-        {
             coasting = true;
-            if (previousPhase == 2 && player.Alive && !player.MarkedToRemove &&
-                !player.NoClip && player.CheckCollisionWithSolidSprites)
-            {
-                var correction = ResolveNewDeck(feet, Hitbox.RoundOriginToFloor());
-                if (correction != Vector.NULL_VECTOR)
-                    player.Origin += correction;
-            }
+        if (supportsPlayer && (previousPhase == 2 || resolveContact) &&
+            player.Alive && !player.MarkedToRemove && !player.NoClip && player.CheckCollisionWithSolidSprites)
+        {
+            var correction = ResolveDeckContact(player.Hitbox.RoundOriginToFloor(), Hitbox.RoundOriginToFloor());
+            if (correction != Vector.NULL_VECTOR)
+                player.Origin += correction;
         }
         if (coasting)
         {
@@ -189,7 +204,7 @@ public sealed class RoadAttacker : OriginalAnimatedEnemy, ILinkedSpawn, IX1Buste
     // $84:9C0E and $81:DE3C. On driver loss the car becomes solid after
     // player movement. Compare native penetration depths before converting
     // the top of the shell to XSharp's touching-edge convention.
-    internal static Vector ResolveNewDeck(Box player, Box deck)
+    internal static Vector ResolveDeckContact(Box player, Box deck)
     {
         var left = player.Right - deck.Left;
         var right = deck.Right - player.Left;

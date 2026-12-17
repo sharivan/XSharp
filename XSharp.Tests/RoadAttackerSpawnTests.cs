@@ -706,8 +706,10 @@ public partial class CommonEnemyIntegrationTests
         }
     }
 
-    [Fact]
-    public void RoadAttackerTransfersShellMotionThroughPlayerCollisionUntilCarsBeforeVile()
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void RoadAttackerTransfersShellMotionThroughPlayerCollisionUntilCarsBeforeVile(bool continuous)
     {
         Prepare(typeof(RoadAttacker));
         PrepareEnemyExplosion();
@@ -725,6 +727,11 @@ public partial class CommonEnemyIntegrationTests
         var rows = File.ReadLines(Path.Combine(AppContext.BaseDirectory, "Fixtures", "Intro", "road.csv"))
             .Skip(1).Select(line => Array.ConvertAll(line.Split(','), int.Parse)).ToArray();
         Assert.Equal(1132, rows.Length);
+        var rider = File.ReadLines(Path.Combine(AppContext.BaseDirectory, "Fixtures", "Intro", "road-rider.csv"))
+            .Skip(1).Select(line => Array.ConvertAll(line.Split(','), int.Parse)).ToDictionary(row => row[0]);
+        Assert.Equal(82, rider.Count);
+        static Vector RecordedPosition(int[] sample) =>
+            new(FixedSingle.FromSubpixels(sample[1]), FixedSingle.FromSubpixels(sample[2]));
         // Warm up the same controller as the movie, including terrain contact,
         // suspension and direction changes before the driver is defeated.
         motion.Origin = (5880, 388);
@@ -758,6 +765,39 @@ public partial class CommonEnemyIntegrationTests
             var row = rows[i];
             if (row[2] == prev[2]) continue;
             // Replay player motion independently of the support's contribution.
+            if (continuous && row[0] == 4 && row[1] is >= 605 and <= 685)
+            {
+                // Seed once at the end of frame 604. Integrate the recorded
+                // player steps (including hurt and recovery), never the shell delta.
+                if (row[1] == 605)
+                {
+                    engine.UpdatePlayerPhysicsBeforeActors = true;
+                    player.Origin = RecordedPosition(rider[604]) - shift;
+                    player.UpdatePartition(true);
+                }
+                ((IPlayerUpdateObserver)car).BeforePlayerUpdate(player);
+                var sample = rider[row[1]];
+                player.Velocity = new Vector(FixedSingle.FromSubpixels(sample[3]), FixedSingle.FromSubpixels(-sample[4]));
+                // State transitions retain velocity without integrating it.
+                if (row[1] is not (638 or 668 or 675 or 685))
+                    player.Origin += player.Velocity;
+                ((IPlayerUpdateObserver)car).AfterPlayerMotion(player);
+                Tick();
+                updates++;
+                var actual = player.Origin + shift;
+                Assert.True(actual == RecordedPosition(sample),
+                    $"Frame {row[1]} expected {RecordedPosition(sample)}, got {actual}");
+                Assert.Equal(sample[5] != 0, RoadAttackerMotion.OnDeck(player.Hitbox.RoundOriginToFloor(),
+                    car.Hitbox.RoundOriginToFloor()));
+                Assert.Equal(Chassis(row), car.Origin);
+                Assert.Equal(row[15], car.BodyOffset);
+                if (row[1] == 685)
+                {
+                    player.Velocity = default;
+                    engine.UpdatePlayerPhysicsBeforeActors = false;
+                }
+                continue;
+            }
             // At driver loss X has walked one pixel and is still standing on
             // the road. The new solid shell must resolve the overlap itself.
             // Clip 4: $0BAC/$0BAF fractions after walking, before shell correction.

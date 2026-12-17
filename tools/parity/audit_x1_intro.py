@@ -105,6 +105,19 @@ def road_rows(directory, clip, first, last):
                int.from_bytes(shell[8:10], 'little') - int.from_bytes(shell[36:38], 'little'))
 
 
+def road_rider_rows(directory):
+    scene = (directory / 'scene.bin').read_bytes()
+    for frame in range(604, 686):
+        start = frame * SIZE
+        player = scene[start + 0xBA8:start + 0xBE8]
+        shell = scene[start + 0xF28:start + 0xF68]
+        if len(shell) != 64 or shell[10] != 18:
+            raise ValueError(f'Road Attacker shell absent in TAScar at {frame}')
+        yield (frame, int.from_bytes(player[4:7], 'little'), int.from_bytes(player[7:10], 'little'),
+               int.from_bytes(player[26:28], 'little', signed=True),
+               int.from_bytes(player[28:30], 'little', signed=True), shell[44])
+
+
 def carrier_rows(captures):
     # Start after the two graphics transitions, before the first motion update.
     for clip, first, last in ((4, 966, 1170), (5, 1, 476)):
@@ -545,6 +558,10 @@ def main():
         writer.writerow(('frame', 'tick', 'carrierX', 'carrierY', 'phase', 'counter', 'x', 'y',
                          'horizontal', 'upward', 'image', 'shell', 'cooldown'))
         writer.writerows(delivery_rows(args.captures / '5'))
+    with (args.output / 'road-rider.csv').open('w', newline='') as stream:
+        writer = csv.writer(stream, lineterminator='\n')
+        writer.writerow(('frame', 'x256', 'y256', 'vx256', 'up256', 'riding'))
+        writer.writerows(road_rider_rows(args.captures / '4'))
     with (args.output / 'road.csv').open('w', newline='') as stream:
         writer = csv.writer(stream, lineterminator='\n')
         writer.writerow(('clip', 'frame', 'clock', 'playerX', 'riding', 'phase', 'step', 'hp',

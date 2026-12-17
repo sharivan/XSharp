@@ -1650,22 +1650,27 @@ public abstract partial class Sprite : Entity, IRenderable
     /// <summary>Allows a movement controller to defer automatic support pushout for its current phase.</summary>
     protected virtual bool AutoAdjustOnTheFloorDuringPhysics => AutoAdjustOnTheFloor;
 
-    private static bool CanCarryRider(Sprite rider, Box supportBeforeMove)
+    private static bool CanCarryRider(Sprite rider, Box supportBeforeMove, Box? priorFeet = null)
     {
         if (!rider.CanBeCarriedWhenLanded || !rider.Alive || rider.MarkedToRemove ||
             rider.Static || rider.NoClip || !rider.CheckCollisionWithSolidSprites || rider.Velocity.Y < 0)
             return false;
 
-        Box feet = rider.Hitbox.RoundOriginToFloor();
+        Box feet = priorFeet ?? rider.Hitbox.RoundOriginToFloor();
         return feet.Right > supportBeforeMove.Left && feet.Left < supportBeforeMove.Right &&
             (feet.Bottom - supportBeforeMove.Top).Abs <= STEP_SIZE;
     }
 
     // Controllers that resolve terrain themselves can still use the normal
     // rider collision pass, including exclusion of the moving support.
-    protected void CarryRider(Sprite rider, Box supportBeforeMove, Vector delta)
+    protected void CarryRider(Sprite rider, Box supportBeforeMove, Vector delta) =>
+        CarryRider(rider, supportBeforeMove, delta, null);
+
+    // An actor running after player motion may have sampled contact before
+    // the player walked. Still resolve the displacement against live geometry.
+    protected void CarryRider(Sprite rider, Box supportBeforeMove, Vector delta, Box? priorFeet)
     {
-        if (rider != null && delta != Vector.NULL_VECTOR && CanCarryRider(rider, supportBeforeMove))
+        if (rider != null && delta != Vector.NULL_VECTOR && CanCarryRider(rider, supportBeforeMove, priorFeet))
             rider.DoPhysics(this, delta);
     }
 

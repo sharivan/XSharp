@@ -20,7 +20,7 @@ public sealed class IntroRoadAttackerTests
     {
         var motion = new RoadAttackerMotion((0, 0), false);
         var player = new Vector(x, y) + XSharp.Engine.Consts.HITBOX;
-        Assert.Equal(new Vector(dx, dy), RoadAttacker.ResolveNewDeck(player, motion.Deck));
+        Assert.Equal(new Vector(dx, dy), RoadAttacker.ResolveDeckContact(player, motion.Deck));
     }
 
     [Fact]

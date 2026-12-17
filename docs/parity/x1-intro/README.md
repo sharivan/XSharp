@@ -179,10 +179,28 @@ $84:9C0E compares inclusive integer boxes. $81:DE3C chooses the horizontal
 axis for equal penetration depths. On a top contact the signed vertical
 correction adds two to the negative inclusive depth, preserving the
 player's fractional bytes. XSharp's deck already accounts for one pixel
-inside the top edge. ResolveNewDeck reconstructs the native edge for the
+inside the top edge. ResolveDeckContact reconstructs the native edge for the
 axis comparison and uses the adjusted deck for final support. The change
 is local to the transition from pursuit to a solid car. The side, tie,
 underside and exact-edge cases are derived from code, not separate movies.
+
+### Continuous rider contact in TAScar
+
+The second transfer pass starts from road-rider.csv frame 604. It integrates
+the recorded player velocities in subpixels through frame 685, with no
+position resets in between. Frames 638, 668, 675 and 685 retain stored
+velocity without a player displacement. These transition decisions are
+supplied by the test, not inferred by the player controller. No support
+displacement or passenger flag is supplied. All 81 resulting positions,
+contact flags, chassis positions and suspension offsets are checked.
+
+When the player moves before actor AI, the Road Attacker samples the old
+feet for suspension and carry, then tests the moved player against the new
+shell. A one-pixel gap in XSharp qualifies for native contact at frame 605.
+The last walking step still receives the platform displacement on frame 637.
+The player comes back into contact at 639 during upward recoil. At 684 the
+player leaves again. This covers the contact pass, not a full input replay
+or the player's own collision integration.
 
 ### Shell contact during hit stun
 
