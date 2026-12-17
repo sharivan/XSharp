@@ -162,8 +162,32 @@ def handoff_rows(captures):
                    read(0x1E5E), read(0x1E60), int(read(0xEA8, 1) != 0 and read(0xEB2, 1) == 50))
 
 
+def verify_debris_retirement(scene):
+    # Use the simulation clock, not the movie frame index. The final two
+    # groups still have fragments in flight at the end of this capture.
+    for frame, expected in ((28, 12), (177, 6), (209, 6), (221, 12), (426, 6), (449, 4), (460, 2)):
+        retired = 0
+        for slot in range(0x1928, 0x1D08, 32):
+            start = frame * SIZE + slot
+            if not scene[start] or scene[start + 10] != 15 or scene[start - SIZE]:
+                continue
+            piece = scene[start + 11]
+            for offset in range(start + SIZE, len(scene), SIZE):
+                if not scene[offset]:
+                    clock = scene[offset - slot + 0xB9C]
+                    if (clock ^ piece) & 1 == 0:
+                        raise ValueError(f'Unexpected fragment retirement parity at {offset // SIZE}')
+                    retired += 1
+                    break
+                if scene[offset + 10] != 15 or scene[offset + 11] != piece:
+                    raise ValueError(f'Fragment replaced without release at {offset // SIZE}')
+        if retired != expected:
+            raise ValueError(f'Unexpected retirement count for group {frame}: {retired}')
+
+
 def debris_rows(directory):
     scene = (directory / 'scene.bin').read_bytes()
+    verify_debris_retirement(scene)
     for frame in (177, 209, 221, 28):
         car = frame * SIZE + (0xEE8 if frame == 28 else 0xEA8)
         for slot in range(0x1928, 0x1D08, 32):

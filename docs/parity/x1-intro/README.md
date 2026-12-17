@@ -194,8 +194,14 @@ Frames 177, 209 and 221 cover the delivered car. Frame 28 covers a mirrored
 road car. RoadAttackerFragmentsMatchBothDirectionsInCarsBeforeVile checks
 138 samples from 36 pieces, including the first five updates where available.
 The comparison subtracts the starting slot's fractional bytes because XSharp
-starts each piece at integer coordinates. Native effect pool contention,
-rendered flicker parity and offscreen removal timing remain unverified.
+starts each piece at integer coordinates. The shot and fragment controllers
+share the small-effect pool. At frame 177 the impact owns slot 0 and the
+first six fragments take slots 1 through 6. With 29 slots occupied the
+original capacity admits two pieces, while the expanded pool admits six.
+Of 60 captured fragments from seven groups, 48 retire within clip 5.
+All 48 retire when the low bit of $0B9C differs from the piece index.
+The audit checks this clock condition. Exact frame-by-frame pool occupancy,
+rendered flicker and offscreen removal timing remain unverified.
 
 ### Road Attacker destruction (partial)
 
@@ -301,8 +307,9 @@ updates and retire at 168 and 425 independently of rendering.
 
 `delivery-impacts.csv` records the 16 type $09 effects in the small pool
 at $1928 (stride $20). The audit checks their stationary 4/2/1 image
-sequence. The engine test checks creation on the update after contact and
-the pixel coordinates, including lethal hits. At frame 177 the effect is
+sequence. The engine test uses the production sprite sequences to check
+creation on the update after contact, pixel coordinates including lethal
+hits, the source image X coordinate at every age and retirement at age seven. At frame 177 the effect is
 at (7241,406), four pixels above the shot. Movement input, pose selection,
 effect rendering and uninterrupted playback remain outside this test.
 

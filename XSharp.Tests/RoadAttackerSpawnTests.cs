@@ -5,6 +5,7 @@ using XSharp.Engine.Collision;
 using XSharp.Engine.Entities;
 using XSharp.Engine.Graphics;
 using XSharp.Engine.Entities.Weapons;
+using XSharp.Engine.Entities.Effects;
 using XSharp.Engine.Players;
 using XSharp.Math.Fixed;
 using XSharp.Math.Fixed.Geometry;
@@ -101,6 +102,25 @@ public partial class CommonEnemyIntegrationTests
         Assert.False(body.Spawning);
         FinishRemoval(car);
         Assert.DoesNotContain(car, layer);
+    }
+
+    [Theory]
+    [InlineData(true, 2)]
+    [InlineData(false, 6)]
+    public void RoadAttackerFragmentsSharePendingEffectSlots(bool originalSlots, int expected)
+    {
+        Prepare(typeof(RoadAttacker));
+        PrepareBusterSheet();
+        engine.UseOriginalObjectSlots = originalSlots;
+        var type = typeof(X1LemonImpact);
+        Get<Dictionary<string, PrecacheAction>>("precacheActions")[type.AssemblyQualifiedName!] = new(type) { Called = true };
+        for (int i = 0; i < 29; i++)
+            engine.Entities.Create<X1LemonImpact>(new { NativeSlot = i }).Target.Spawn();
+
+        RoadAttackerDebris.Emit(engine, (100, 100), Direction.LEFT, 4);
+        var parts = engine.Entities.OfType<RoadAttackerDebris>().ToArray();
+        Assert.Equal(Enumerable.Range(29, expected), parts.Select(part => part.NativeSlot).Order());
+        Assert.Null(engine.FindFreeX1SmallEffectSlot(31));
     }
 
     [Fact]
@@ -234,7 +254,7 @@ public partial class CommonEnemyIntegrationTests
         slots.Pool.Release(5001, new Vector(FixedSingle.FromSubpixels(64), FixedSingle.FromSubpixels(240)));
         Get<Dictionary<string, int>>("precachedSoundsByName")["Small Hit"] = 0;
         engine.PlayerBuster = BusterProfile.X1Strict;
-        PrepareBusterSheet();
+        var sheet = PrepareBusterSheet();
         player.Direction = Direction.LEFT;
         var shots = File.ReadLines(Path.Combine(AppContext.BaseDirectory, "Fixtures", "Intro", "delivery-shots.csv"))
             .Skip(1).Select(line => Array.ConvertAll(line.Split(','), int.Parse)).ToLookup(row => row[0]);
@@ -259,7 +279,8 @@ public partial class CommonEnemyIntegrationTests
             .Skip(1).Select(line => Array.ConvertAll(line.Split(','), int.Parse)).ToDictionary(row => row[0]);
         var impacts = File.ReadLines(Path.Combine(AppContext.BaseDirectory, "Fixtures", "Intro", "delivery-impacts.csv"))
             .Skip(1).Select(line => Array.ConvertAll(line.Split(','), int.Parse)).ToDictionary(row => row[0]);
-        var impactType = typeof(XSharp.Engine.Entities.Effects.X1LemonImpact);
+        var liveImpacts = new Dictionary<X1LemonImpact, int>();
+        var impactType = typeof(X1LemonImpact);
         Get<Dictionary<string, PrecacheAction>>("precacheActions")[impactType.AssemblyQualifiedName!] = new(impactType) { Called = true };
         int samples = 0, released = 0;
         void AdvanceShots(int frame)
@@ -310,16 +331,47 @@ public partial class CommonEnemyIntegrationTests
                 }
             }
             var pending = Get<EntitySet<Entity>>("spawnedEntities");
-            var effects = pending.OfType<XSharp.Engine.Entities.Effects.X1LemonImpact>();
+            var effects = pending.OfType<X1LemonImpact>();
             if (impacts.Remove(frame, out var point))
             {
                 var effect = Assert.Single(effects);
                 var contact = new Vector(point[1], point[2]) - shift;
                 Assert.True(effect.Origin.RoundToFloor() == contact, $"Frame {frame}: expected {contact}, got {effect.Origin}");
                 pending.Remove(effect);
+                FinishSpawn(effect);
+                liveImpacts.Add(effect, frame);
             }
             else
                 Assert.Empty(effects);
+            foreach (var (impact, start) in liveImpacts.ToArray())
+            {
+                int age = frame - start;
+                impact.PreThink();
+                impact.DoFrame();
+                Assert.Equal(age == 7, impact.MarkedToRemove);
+                if (impact.MarkedToRemove)
+                {
+                    liveImpacts.Remove(impact);
+                    continue;
+                }
+                Assert.Equal(age < 4 ? 137 : age < 6 ? 154 : 172,
+                    sheet.GetFrameSequence(impact.CurrentAnimation.FrameSequenceName)[impact.CurrentAnimation.CurrentFrame].SourceBox.Left.Floor());
+                impact.PostThink();
+            }
+            // Simulate fragments between deliveries as well. Leaving the first
+            // car's debris queued would exhaust the small-effect pool.
+            foreach (var piece in engine.Entities.OfType<RoadAttackerDebris>().Where(p => !p.MarkedToRemove).ToArray())
+            {
+                if (piece.Spawning)
+                {
+                    pending.Remove(piece);
+                    FinishSpawn(piece);
+                }
+                piece.PreThink();
+                piece.DoFrame();
+                if (!piece.MarkedToRemove)
+                    piece.PostThink();
+            }
             foreach (var row in shots[frame])
             {
                 var shot = activeShots[row[1]].Shot;
@@ -404,6 +456,14 @@ public partial class CommonEnemyIntegrationTests
                 Tick(shell);
                 Tick(clamp);
             }
+            if (sample[1] == 177)
+            {
+                // The shot impact at $1928 precedes six fragments at $1948..$19E8.
+                Assert.Equal(0, Assert.Single(liveImpacts.Keys).NativeSlot);
+                var pieces = engine.Entities.OfType<RoadAttackerDebris>();
+                Assert.Equal(Enumerable.Range(1, 6), pieces.Select(piece =>
+                    Assert.IsAssignableFrom<IX1SmallPoolEffect>(piece).NativeSlot).Order());
+            }
             Assert.Equal(r[2], (int)type.GetField("retired", flags)!.GetValue(carrier)!);
             Assert.Equal(r[3] == 0, car.MarkedToRemove);
             Assert.Equal(car.MarkedToRemove, shell.MarkedToRemove);
@@ -430,6 +490,7 @@ public partial class CommonEnemyIntegrationTests
         Assert.Equal(new[] { 225, 228 }, blocked);
         Assert.Equal(26, launches.Count);
         Assert.Empty(impacts);
+        Assert.Empty(liveImpacts);
         Assert.Equal(24, released);
         Assert.Equal(2, activeShots.Count);
         Assert.Equal(229, samples);

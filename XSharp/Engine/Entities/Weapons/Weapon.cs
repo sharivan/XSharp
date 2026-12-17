@@ -26,6 +26,12 @@ public abstract class Weapon : Sprite,IWeaponAttackIdentity
         var spriteSheet = Engine.CreateSpriteSheet("X Weapons", true, true);
         spriteSheet.CurrentTexture = Engine.CreateImageTextureFromEmbeddedResource("Sprites.X.Weapons.png");
 
+        AddSequences(spriteSheet);
+        spriteSheet.ReleaseCurrentTexture();
+    }
+
+    internal static void AddSequences(SpriteSheet spriteSheet)
+    {
         var sequence = spriteSheet.AddFrameSquence("LemonShot", 0);
         sequence.OriginOffset = -LEMON_HITBOX.Origin - LEMON_HITBOX.Mins;
         sequence.Hitbox = LEMON_HITBOX;
@@ -198,7 +204,6 @@ public abstract class Weapon : Sprite,IWeaponAttackIdentity
         sequence.AddFrame(2, 0, 269, 143, 20, 19, 4);
 
         BusterSprites.AddProfiles(spriteSheet);
-        spriteSheet.ReleaseCurrentTexture();
     }
     #endregion
 

@@ -9,8 +9,25 @@ using XSharp.Math.Fixed.Geometry;
 namespace XSharp.Enemies.X1;
 
 // X1 small effect 0F, $81:F35E. Uses the car's sheet without enemy AI or contact.
-internal sealed class RoadAttackerDebris : Sprite
+internal sealed class RoadAttackerDebris : Sprite, IX1SmallPoolEffect
 {
+    public int NativeSlot { get; private set; } = -1;
+
+    internal static void Emit(BaseEngine engine, Vector origin, Direction direction, int phase)
+    {
+        int capacity = engine.UseOriginalObjectSlots ? 31 : Consts.MAX_ENTITIES;
+        foreach (int piece in Group(phase))
+        {
+            if (engine.Entities.Count >= Consts.MAX_ENTITIES - 8 ||
+                engine.FindFreeX1SmallEffectSlot(capacity) is not int slot)
+                break;
+            RoadAttackerDebris fragment = engine.Entities.Create<RoadAttackerDebris>();
+            fragment.NativeSlot = slot;
+            fragment.Launch(origin, direction, piece);
+            fragment.Spawn();
+        }
+    }
+
     // $81:DB56 walks the three lists at $86:C8F5 in reverse slot order.
     internal static ReadOnlySpan<int> Group(int phase) => phase switch
     {

@@ -163,16 +163,7 @@ public sealed class RoadAttacker : OriginalAnimatedEnemy, ILinkedSpawn, IX1Buste
             CollisionData = supportsPlayer ? CollisionData.SOLID : CollisionData.NONE;
         }
         if (previousPhase is 2 or 4 or 6 && motion.Phase == previousPhase + 2)
-        {
-            foreach (int piece in RoadAttackerDebris.Group(motion.Phase))
-            {
-                if (Engine.Entities.Count >= Consts.MAX_ENTITIES - 8)
-                    break;
-                RoadAttackerDebris fragment = Engine.Entities.Create<RoadAttackerDebris>();
-                fragment.Launch(Origin, Direction, piece);
-                fragment.Spawn();
-            }
-        }
+            RoadAttackerDebris.Emit(Engine, Origin, Direction, motion.Phase);
         if (motion.Destruction == 15)
         {
             Break();

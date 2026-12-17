@@ -236,16 +236,7 @@ public partial class CommonEnemyIntegrationTests
     private MemorySheet PrepareBusterSheet()
     {
         var sheet = new MemorySheet();
-        foreach (var (name, x, y, w, h) in new[]
-        {
-            ("LemonShot",123,253,8,6), ("LemonShotExplode",137,250,12,12),
-            ("SemiChargedShotFiring",128,563,14,14), ("SemiChargedShot",176,564,28,12),
-            ("SemiChargedShotHit",424,563,14,14), ("SemiChargedShotExplode",487,273,16,16),
-            ("ChargedShotFiring",144,440,14,20), ("ChargedShot",164,433,47,32),
-            ("ChargedShotHit",315,438,14,20), ("ChargedShotExplode",368,434,28,28)
-        })
-            sheet.AddFrameSquence(name).AddFrame(new Box(x, y, w, h), new Box(-4, -4, 8, 8), 2, name is "LemonShot" or "ChargedShot");
-        BusterSprites.AddProfiles(sheet);
+        Weapon.AddSequences(sheet);
         var sheets = Get<List<SpriteSheet>>("spriteSheets");
         Get<Dictionary<string, int>>("spriteSheetsByName")["X Weapons"] = sheets.Count;
         sheets.Add(sheet);
