@@ -5727,6 +5727,34 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
 
     private void RemoveEntity(Entity entity, bool force = false)
     {
+        try
+        {
+            RemoveEntityCore(entity, force);
+        }
+        catch (Exception error) when (RecordRemovalFailure(error, entity, force))
+        {
+            throw;
+        }
+    }
+
+    // Capture only on failure, before unwinding. Never handle the exception here.
+    private bool RecordRemovalFailure(Exception error, Entity entity, bool force)
+    {
+        string context = $"RemoveEntity {entity.GetType().FullName} | index {entity.Index} | alive {entity.Alive} | spawning {entity.Spawning} | force {force}";
+        if (entity is Sprite sprite)
+        {
+            int layer = sprite.Layer;
+            context += $" | layer {layer} | priority {sprite.Priority}";
+            var layers = sprite is HUD ? (Array)huds : sprites;
+            if (layers != null && (uint)layer < (uint)layers.Length && layers.GetValue(layer) is System.Collections.IList entries)
+                context += $" | count {entries.Count} | actual index {entries.IndexOf(sprite)}";
+        }
+        XSharp.Engine.Diagnostics.FatalErrorReports.RecordContext(error, context);
+        return false;
+    }
+
+    private void RemoveEntityCore(Entity entity, bool force)
+    {
         // A parent can die after queuing a child but before its first update.
         // Cancel the pending slot before cleanup or reuse by the factory.
         spawnedEntities.Remove(entity);

@@ -10,6 +10,10 @@ Reports go to `%LOCALAPPDATA%\XSharp\Crashes`. Each file identifies the
 host, UTC timestamp, process and a unique ID. The log includes the exception
 chain, stack trace, HRESULT, runtime, build, and, when available, renderer,
 game, level, checkpoint, simulation frame and player position and velocity.
+Failures during entity removal also record the entity type, slot, lifecycle
+flags and forced removal flag. For sprites, the report includes the render
+layer and priority, plus the layer count and actual list index when available.
+These values reflect the instant of failure, possibly after partial cleanup.
 The desktop exception filter runs before engine teardown. Release exits
 with status 1. Debug passes the exception on to the debugger. Launches
 from the editor retain their separate diagnostic file.

@@ -14,10 +14,17 @@ public static class FatalErrorReports
     private sealed class Report
     {
         internal string? Path;
+        internal string? Context;
     }
 
     private static readonly ConditionalWeakTable<Exception, Report> Reports = new();
     private static int installed;
+
+    internal static void RecordContext(Exception error, string context)
+    {
+        var report = Reports.GetOrCreateValue(error);
+        Interlocked.CompareExchange(ref report.Context, context, null);
+    }
 
     public static void Install()
     {
@@ -59,6 +66,9 @@ public static class FatalErrorReports
                     log.WriteLine($"HRESULT 0x{error.HResult:X8}");
                     try { log.WriteLine(error.ToString()); }
                     catch (Exception) { log.WriteLine(error.GetType().FullName); }
+                    for (Exception? cause = error; cause != null; cause = cause.InnerException)
+                        if (Reports.TryGetValue(cause, out var entry) && entry.Context is { } context)
+                            log.WriteLine(context);
                     log.Flush();
                     if (BaseEngine.Engine is { } engine)
                     {

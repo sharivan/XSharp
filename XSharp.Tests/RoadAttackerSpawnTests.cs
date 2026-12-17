@@ -11,6 +11,53 @@ namespace XSharp.Tests;
 
 public partial class CommonEnemyIntegrationTests
 {
+    public sealed class FailingCleanupSprite : Sprite
+    {
+        protected override Box GetHitbox() => Box.EMPTY_BOX;
+        protected override void OnCleanup() => throw new InvalidOperationException("cleanup failed");
+    }
+
+    [Fact]
+    public void CleanupFailureReportsLayerMembershipAfterUnlinking()
+    {
+        PrepareEventSpawning();
+        var sprite = engine.Entities.Create<FailingCleanupSprite>().Target;
+        var layer = Get<List<Sprite>[]>("sprites")[sprite.Layer];
+        layer.Add(sprite);
+        var failure = Assert.Throws<System.Reflection.TargetInvocationException>(() => FinishRemoval(sprite));
+        var error = Assert.IsType<InvalidOperationException>(failure.InnerException);
+        Assert.Equal("cleanup failed", error.Message);
+        Assert.DoesNotContain(sprite, layer);
+        var temp = Directory.CreateTempSubdirectory();
+        try
+        {
+            var path = XSharp.Engine.Diagnostics.FatalErrorReports.Write(error, temp.FullName, false);
+            Assert.Contains($"priority -1 | count {layer.Count} | actual index -1", File.ReadAllText(path!));
+        }
+        finally { temp.Delete(true); }
+    }
+
+    [Fact]
+    public void InvalidRemovalLayerReportsThePendingBodyThroughReflection()
+    {
+        PrepareEventSpawning();
+        Prepare(typeof(RoadAttacker));
+        var body = engine.Entities.Create<RoadAttackerBody>().Target;
+        body.Layer = int.MaxValue;
+        int slot = body.Index;
+        var failure = Assert.Throws<System.Reflection.TargetInvocationException>(() => FinishRemoval(body));
+        Assert.IsType<IndexOutOfRangeException>(failure.InnerException);
+        var temp = Directory.CreateTempSubdirectory();
+        try
+        {
+            var path = XSharp.Engine.Diagnostics.FatalErrorReports.Write(failure, temp.FullName, false);
+            string log = File.ReadAllText(path!);
+            Assert.Contains($"RemoveEntity {typeof(RoadAttackerBody).FullName} | index {slot} |", log);
+            Assert.Contains($"force False | layer {int.MaxValue} | priority", log);
+        }
+        finally { temp.Delete(true); }
+    }
+
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
