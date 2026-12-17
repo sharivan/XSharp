@@ -750,6 +750,7 @@ public partial class CommonEnemyIntegrationTests
         using var entities = System.Text.Json.JsonDocument.Parse(zip.GetEntry("entities/entities.json")!.Open());
         var carrier = Assert.Single(entities.RootElement.EnumerateArray(),
             e => e.GetProperty("ClassName").GetString() == "logic_road_attacker_carrier");
+        Assert.Equal("intro_road_carrier", carrier.GetProperty("Properties").GetProperty("targetname").GetString());
         var origin = carrier.GetProperty("Properties").GetProperty("origin");
         Assert.Equal("6848", origin.GetProperty("x").GetString());
         Assert.Equal("384", origin.GetProperty("y").GetString());
@@ -772,7 +773,19 @@ public partial class CommonEnemyIntegrationTests
         var player = Target();
         typeof(BaseEngine).GetProperty("World")!.SetValue(engine, new XSharp.Engine.World.World(4, 32));
         player.Origin = (7007, 436);
-        var carrier = engine.Entities.Create<RoadAttackerCarrier>(new { Origin = new Vector(6848, 384) }).Target;
+        engine.Content.RegisterModule(new XSharp.Enemies.X1.X1EnemiesModule());
+        var fixture = LevelPackageTests.Fixture();
+        // Use the shipped placement, isolating the carrier from unrelated map controllers.
+        static string DirectoryOfTest([System.Runtime.CompilerServices.CallerFilePath] string source = "") =>
+            Path.GetDirectoryName(source)!;
+        using var file = File.OpenRead(Path.Combine(DirectoryOfTest(), "../XSharp.LevelSandbox/Assets/Levels/X1/00.xlevel"));
+        var placement = Assert.Single(LevelPackage.Read(file).Entries["entities/entities.json"].EnumerateArray(),
+            e => e.GetProperty("ClassName").GetString() == "logic_road_attacker_carrier");
+        fixture["entities/entities.json"].AsArray().Add(System.Text.Json.Nodes.JsonNode.Parse(placement.GetRawText()));
+        using var archive = LevelPackageTests.Archive(fixture);
+        foreach (var apply in LevelEntityLoader.Prepare(LevelPackage.Read(archive)))
+            apply(engine);
+        var carrier = Assert.IsType<RoadAttackerCarrier>(Assert.Single(engine.Entities.GetEntitiesByTargetName("intro_road_carrier")));
         carrier.Spawn();
         Get<EntitySet<Entity>>("spawnedEntities").Remove(carrier);
         Set("aliveEntities", new EntitySet<Entity>());
@@ -907,14 +920,14 @@ public partial class CommonEnemyIntegrationTests
                 if (row[1] == 1)
                 {
                     if (++requests == 1)
-                        engine.EntityOutputs.AcceptInput(carrier, "CenterOnPlayer", EntityIOValue.Void);
+                        engine.EntityOutputs.FireInput("intro_road_carrier", "CenterOnPlayer");
                     else
                     {
                         carrier.RecallCarrier();
                         for (; recallTicks < row[9]; recallTicks++)
                             Advance();
-                        engine.EntityOutputs.AcceptInput(carrier, "FrameEscape", EntityIOValue.FromText("!activator"),
-                            new(carrier, escape, escape));
+                        engine.EntityOutputs.FireInput(new EntityIOContext(carrier, escape, escape),
+                            "intro_road_carrier", "FrameEscape", "!activator");
                     }
                 }
                 Advance();

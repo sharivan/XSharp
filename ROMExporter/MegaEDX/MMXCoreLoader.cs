@@ -612,6 +612,7 @@ public partial class MMXCoreLoader(LevelWriter writer) : MMXCore
                             case 0x0E when Type == 0 && Level == 0:
                                 // $80:F63C -> $82:FB2F starts the Intro carrier encounter.
                                 props.origin = new Vector(info.xpos, info.ypos);
+                                props.targetname = "intro_road_carrier";
                                 writer.AddEntity("logic_road_attacker_carrier", props);
                                 break;
 

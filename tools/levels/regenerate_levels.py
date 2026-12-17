@@ -195,9 +195,11 @@ def validate_identity(entries, game, stage):
         native = json.loads(entries["events/native.json"])
         if stage == 0:
             expected = [(e["x"], e["y"]) for e in native if e["type"] == 2 and e["id"] == 14]
-            carriers = [e["Properties"]["origin"] for e in entities if e["ClassName"] == "logic_road_attacker_carrier"]
-            if [(int(p["x"]), int(p["y"])) for p in carriers] != expected:
+            carriers = [e["Properties"] for e in entities if e["ClassName"] == "logic_road_attacker_carrier"]
+            if [(int(p["origin"]["x"]), int(p["origin"]["y"])) for p in carriers] != expected:
                 raise ValueError("Intro Road Attacker carrier event mismatch")
+            if len(carriers) != 1 or carriers[0].get("targetname") != "intro_road_carrier":
+                raise ValueError("Intro requires a single named intro_road_carrier")
         for event_id, class_name, label in ((0x51,"enemy_raybit","Ray Bit"),(0x0B,"enemy_axe_max","Axe Max")):
             expected_actors = Counter((e["x"], e["y"]) for e in native if e["type"] == 3 and e["id"] == event_id)
             actors = [e["Properties"] for e in entities if e["ClassName"] == class_name]

@@ -341,7 +341,11 @@ Those horizontal corrections are inferred for this clip only.
 ### Intro encounter controller
 
 The exporter maps X1 Intro event type 2, ID $0E at (6848,384) to
-logic_road_attacker_carrier. Regenerate with
+`logic_road_attacker_carrier` with the stable targetname `intro_road_carrier`.
+The regeneration check requires exactly one such placement. The carrier
+integration test loads this record from the shipped package in isolation
+and addresses it by targetname through the engine's input dispatcher.
+Regenerate with
 `python tools/levels/regenerate_levels.py --game X1 --stage 0`.
 $80:F63C calls $82:FB2F. Player X >= 7008 requests camera left limits
 6976..7424 (right world edge 7680 at the native width). Once the camera
