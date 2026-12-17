@@ -67,7 +67,8 @@ public sealed class CameraEventSpawner : Entity, ICameraUpdateObserver
                 entity.CameraEventSlotAddress = slot.Address;
                 entity.Origin = slot.ApplyFractions(position);
             }
-            else if (entity is Enemies.Enemy enemy && !TryReserveX3Enemy(enemy))
+            else if (entity is Enemies.Enemy enemy && (Engine.UseOriginalObjectSlots && !Engine.Content.AdmitCameraEnemy(Engine, enemy)
+                || !TryReserveX3Enemy(enemy)))
                 continue;
             else if (Engine.UseOriginalObjectSlots && Engine.CurrentGame == Content.OriginalGame.X3 &&
                     entity is Logical.CameraGroup or Triggers.CameraLockTrigger or Triggers.ChangeDynamicPropertyTrigger

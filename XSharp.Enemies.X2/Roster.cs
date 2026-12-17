@@ -46,13 +46,19 @@ public static class X2EnemyRoster
     });
     internal static void Register(EnemyContentRegistry registry)
     {
-        ContentEnemyRegistration.Register(registry, OriginalGame.X2, Definitions.Where(d => d.Art.EventId is not 0x04 and not 0x2F));
-        registry.Register(OriginalGame.X2, 0x04, (engine, subtype, origin) =>
+        foreach (var definition in Definitions)
         {
-            XSharp.Engine.X2EnemyFactories.EnsureDispatcher(engine);
-            return ContentEnemyRegistration.Create(engine, Slidame.Data, subtype, origin);
-        });
-        registry.Register(OriginalGame.X2, 0x2F, (engine, subtype, origin) => subtype != 1
-            ? ContentEnemyRegistration.Create(engine, RideroidG.Data, subtype, origin) : null);
+            if (!definition.Art.Game.Equals("X2", StringComparison.OrdinalIgnoreCase))
+                throw new InvalidDataException("Enemy registered against another original game.");
+            registry.Register(OriginalGame.X2, (ushort) definition.Art.EventId, (engine, subtype, origin) =>
+            {
+                if (definition.Art.EventId == 0x2F && subtype == 1) return null;
+                // Prepare the optional dispatcher during level load, even in
+                // rooms without Aclanda, Scriver or Slidame.
+                if (definition.Art.EventId == 0x04 || X2ActorDispatcher.SharesCameraScan(engine))
+                    XSharp.Engine.X2EnemyFactories.EnsureDispatcher(engine);
+                return ContentEnemyRegistration.Create(engine, definition, subtype, origin);
+            });
+        }
     }
 }

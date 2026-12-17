@@ -27,6 +27,12 @@ public sealed class ContentObjectSlotPool
             native = pool;
     }
 
+    public bool TryGetOwnedSlot(int owner, out SnesObjectSlot slot)
+    {
+        slot = default;
+        return native != null && native.TryGetOwnedSlot(owner, out slot);
+    }
+
     public bool TryAllocate(int owner, out SnesObjectSlot slot)
     {
         if (native != null)

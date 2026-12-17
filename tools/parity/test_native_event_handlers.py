@@ -14,6 +14,22 @@ ROMS = {g: Path(os.environ.get("XSHARP_TEST_ROM_" + g, str(ROOT / "XSharp/Assets
 
 
 class NativeEventHandlersTests(unittest.TestCase):
+    @unittest.skipUnless(ROMS["X2"].is_file(), "Provide the supported X2 ROM.")
+    def test_x2_camera_enemy_pool_precedes_linked_actor_initialization(self):
+        rom = ROMS["X2"].read_bytes()
+        rom = rom[len(rom) % 32768:]
+        self.assertEqual(hashlib.sha1(rom).hexdigest().upper(), "637079014421563283CDED6AEAA0604597B2E33C")
+        # Mask the type, double for the word table, allocate, skip full.
+        self.assertEqual(rom[0x5D4A:0x5D57], bytes.fromhex("B2 18 29 0F 00 0A AA 22 70 DA 00 D0 3E"))
+        self.assertEqual(rom[0x5A70:0x5A75], bytes.fromhex("C2 30 7C 75 DA"))
+        entry = struct.unpack_from("<H", rom, 0x5A75 + 3 * 2)[0]
+        self.assertEqual(entry, 0xDAE5)
+        code = rom[entry & 32767:][:26]
+        self.assertEqual(code, bytes.fromhex(
+            "C2 30 A2 18 0D BD 00 00 F0 10 8A 18 69 40 00 AA E0 D8 10 90 F0 E2 20 A9 01 6B"))
+        start, stride, end = (struct.unpack_from("<H", code, i)[0] for i in (3, 13, 17))
+        self.assertEqual((start, stride, (end - start) // stride), (0x0D18, 64, 15))
+
     @unittest.skipUnless(all(path.is_file() for path in ROMS.values()), "Provide the three supported ROMs.")
     def test_camera_dispatches_lateral_column_before_ten_vertical_columns(self):
         for game, entry, digest in (

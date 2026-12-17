@@ -92,7 +92,7 @@ public sealed class Aclanda : Enemy, IX2PlacedEnemy
         PlacementY = (ushort) Origin.Y.Floor();
         // Native destruction uses DB5C without clearing the event; offscreen uses DB4B.
         base.Place(respawnable, spawnOnlyOnDirection);
-        SpawnOnNear = false;
+        SpawnOnNear = X2ActorDispatcher.SharesCameraScan(Engine);
     }
 
     protected override void OnCreate()

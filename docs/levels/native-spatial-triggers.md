@@ -4,6 +4,21 @@ The revision-pinned [source bytes](native-spatial-triggers-source.json)
 retain bounded control spans for the same three ROMs as the
 [native event root inventory](native-event-handlers-source.json).
 
+### X2 camera enemy slots
+
+The X2 camera reader at 00:DD4A indexes 00:DA75 by event type. Type
+3 calls 00:DAE5 and takes the first free 64-byte slot from 0D18 through
+10D7 (15 entries). With original slots enabled on X2 maps, the X2 enemy
+module reserves that capacity during camera admission for its common
+roster, Aclanda and Scriver. Linked parts still allocate during actor
+initialization. Cannon Driver and Disk Boy reuse their body reservation.
+The separate X2 scanner remains available for legacy and unlimited hosts.
+
+Regression coverage includes an exhausted column, cancellation of a
+pending spawn, re-entry into the freed slot and a Disk Boy shield created
+after its neighboring placement. Direct scripted enemies outside the
+camera reader still depend on their individual allocation paths.
+
 ### Admission order during diagonal scrolling
 
 X1 00:DC61, X2 00:DC59 and X3 00:DE43 call their column readers at

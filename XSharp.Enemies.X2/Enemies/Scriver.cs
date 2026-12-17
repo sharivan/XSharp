@@ -164,7 +164,7 @@ public class Scriver : Enemy, IFSMEntity<ScriverState>, XSharp.Enemies.X2.IX2Pla
         PlacementY = (ushort) Origin.Y.Floor();
         base.Place(respawnable, spawnOnlyOnDirection);
         if (UseOriginalControl)
-            SpawnOnNear = false;
+            SpawnOnNear = XSharp.Enemies.X2.X2ActorDispatcher.SharesCameraScan(Engine);
     }
 
     public ScriverState State

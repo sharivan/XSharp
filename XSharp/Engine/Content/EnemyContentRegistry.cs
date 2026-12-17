@@ -47,6 +47,22 @@ public sealed class EnemyContentRegistry
     private Dictionary<(OriginalGame Game, PlayerEffectKind Kind), PlayerEffectFactory> playerEffects = [];
     private Dictionary<(OriginalGame Game, string Id), Func<BaseEngine, Entity>> gameControllers = [];
     private Dictionary<string, Func<BaseEngine, Vector, Entity>> namedEntities = new(StringComparer.Ordinal);
+    private Dictionary<OriginalGame, Func<BaseEngine, Entities.Enemies.Enemy, bool>> cameraAdmissions = [];
+
+    /// <summary>Reserve a camera-spawned enemy before any of its child controllers run.</summary>
+    public void RegisterCameraEnemyAdmission(OriginalGame game, Func<BaseEngine, Entities.Enemies.Enemy, bool> admit)
+    {
+        ArgumentNullException.ThrowIfNull(admit);
+        if (!Enum.IsDefined(game)) throw new ArgumentOutOfRangeException(nameof(game));
+        if (!cameraAdmissions.TryAdd(game, admit))
+            throw new InvalidOperationException("A camera enemy admission policy already exists.");
+    }
+
+    public bool HasCameraEnemyAdmission(OriginalGame game) => cameraAdmissions.ContainsKey(game);
+
+    internal bool AdmitCameraEnemy(BaseEngine engine, Entities.Enemies.Enemy enemy)
+        => !cameraAdmissions.TryGetValue(engine.CurrentGame, out var admit) || admit(engine, enemy);
+
     private readonly HashSet<string> modules = new(StringComparer.Ordinal);
     public IReadOnlyCollection<string> Modules => modules;
     /// <summary>Metadata for tools; enumerating placements never constructs a gameplay entity.</summary>
@@ -82,7 +98,7 @@ public sealed class EnemyContentRegistry
         ArgumentNullException.ThrowIfNull(module);
         if (string.IsNullOrWhiteSpace(module.Id) || modules.Contains(module.Id))
             throw new InvalidOperationException("The module ID is empty or already registered.");
-        var staged = new EnemyContentRegistry { factories = new(factories), subtypeFactories = new(subtypeFactories), legacyTypes = new(legacyTypes), levelControllers = new(levelControllers), playerWeapons = new(playerWeapons), playerEffects = new(playerEffects), gameControllers = new(gameControllers), namedEntities = new(namedEntities) };
+        var staged = new EnemyContentRegistry { factories = new(factories), subtypeFactories = new(subtypeFactories), legacyTypes = new(legacyTypes), levelControllers = new(levelControllers), playerWeapons = new(playerWeapons), playerEffects = new(playerEffects), gameControllers = new(gameControllers), namedEntities = new(namedEntities), cameraAdmissions = new(cameraAdmissions) };
         staged.modules.UnionWith(modules);
         staged.modules.Add(module.Id);
         module.Register(staged);
@@ -94,6 +110,7 @@ public sealed class EnemyContentRegistry
         playerEffects = staged.playerEffects;
         gameControllers = staged.gameControllers;
         namedEntities = staged.namedEntities;
+        cameraAdmissions = staged.cameraAdmissions;
         modules.Clear();
         modules.UnionWith(staged.modules);
     }

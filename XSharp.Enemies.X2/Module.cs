@@ -14,6 +14,7 @@ public sealed class X2EnemiesModule : IGameContentModule
     public void Register(EnemyContentRegistry registry)
     {
         X2EnemyRoster.Register(registry);
+        registry.RegisterCameraEnemyAdmission(OriginalGame.X2, X2ActorDispatcher.AdmitCameraEnemy);
         registry.RegisterLegacyType("XSharp", typeof(XSharp.Engine.Entities.Enemies.Scriver));
         registry.RegisterLegacyType("XSharp", typeof(XSharp.Engine.Entities.Enemies.ScriverState));
         registry.Register(OriginalGame.X2, 0x09, (engine, subtype, origin) => (XSharp.Engine.Entities.Sprite) engine.AddScriver(subtype, origin));

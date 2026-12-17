@@ -59,6 +59,19 @@ public sealed class SnesObjectSlotPool
         imported = true;
     }
 
+    internal bool TryGetOwnedSlot(int owner, out SnesObjectSlot slot)
+    {
+        int index = owner >= 0 ? Array.IndexOf(owners, owner) : -1;
+        if (index < 0)
+        {
+            slot = default;
+            return false;
+        }
+        int offset = index * stride;
+        slot = new((ushort) (startAddress + offset), memory[offset + 4], memory[offset + 7]);
+        return true;
+    }
+
     public bool TryAllocate(int owner, out SnesObjectSlot slot)
     {
         if (owner < 0)

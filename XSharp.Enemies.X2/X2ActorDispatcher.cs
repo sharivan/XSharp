@@ -64,6 +64,41 @@ public sealed class X2ActorDispatcher : Entity, ICameraUpdateObserver, ILogicClo
     internal byte CurrentLogicCounter => unchecked((byte) (initialLogicCounter + Engine.FrameCounter - initialLogicFrame));
     byte ILogicClockSource.LogicCounter => CurrentLogicCounter;
 
+    internal static bool SharesCameraScan(BaseEngine engine) =>
+        engine.UseOriginalObjectSlots && engine.CurrentGame == XSharp.Engine.Content.OriginalGame.X2 &&
+        engine.Content.HasCameraEnemyAdmission(engine.CurrentGame);
+
+    // 00:DD51 calls 00:DA70. Type 3 takes the first free 64-byte slot at
+    // 00:DAE5, before the actor's initialization can allocate linked parts.
+    internal static bool AdmitCameraEnemy(BaseEngine engine, Enemy enemy)
+    {
+        var placement = enemy as IX2PlacedEnemy;
+        if (placement is not { UsesNativeStreaming: true } &&
+            (enemy is not XSharp.Enemies.Common.ContentEnemy content ||
+             !content.Definition.Art.Game.Equals("X2", StringComparison.OrdinalIgnoreCase)))
+            return true;
+        var dispatcher = X2EnemyFactories.EnsureDispatcher(engine);
+        dispatcher.PrepareEarlyPools();
+        if (!dispatcher.enemySlots.TryAllocate(enemy.Index, out var slot)) return false;
+        if (placement != null)
+        {
+            placement.AssignNativeSlot(slot);
+            enemy.Visible = true;
+        }
+        else
+        {
+            enemy.Origin = slot.ApplyFractions(enemy.Origin);
+            enemy.DeathEvent += dispatcher.ReleaseCameraEnemy;
+        }
+        return true;
+    }
+
+    private void ReleaseCameraEnemy(Entity actor)
+    {
+        actor.DeathEvent -= ReleaseCameraEnemy;
+        enemySlots.Release(actor.Index, actor.Origin);
+    }
+
     internal bool AllocateEnemySlot(IX2PlacedEnemy actor)
     {
         if (!enemySlots.TryAllocate(actor.Actor.Index, out var slot))
@@ -74,6 +109,7 @@ public sealed class X2ActorDispatcher : Entity, ICameraUpdateObserver, ILogicClo
 
     internal void ReleaseEnemySlot(Sprite actor)
     {
+        actor.DeathEvent -= ReleaseCameraEnemy;
         enemySlots.Release(actor.Index, actor.Origin);
     }
 
@@ -99,7 +135,9 @@ public sealed class X2ActorDispatcher : Entity, ICameraUpdateObserver, ILogicClo
     internal bool AllocateLinkedEnemy(Sprite actor, out SnesObjectSlot slot)
     {
         PrepareEarlyPools();
-        return enemySlots.TryAllocate(actor.Index, out slot);
+        // Camera admission may already own the body slot. Scripted spawns
+        // still need an allocation when their control initializes.
+        return enemySlots.TryGetOwnedSlot(actor.Index, out slot) || enemySlots.TryAllocate(actor.Index, out slot);
     }
     internal bool SpawnCannonDriverFragment(Vector origin, Direction facing, byte subtype)
     {
@@ -449,6 +487,7 @@ public sealed class X2ActorDispatcher : Entity, ICameraUpdateObserver, ILogicClo
 
     public void OnCameraUpdated()
     {
+        if (SharesCameraScan(Engine)) return;
         var bands = scanner.Step((ushort) Engine.Camera.Left.Floor(), (ushort) Engine.Camera.Top.Floor());
         if (bands.Length == 0) return;
         var candidates = Engine.Entities.OfType<IX2PlacedEnemy>().Where(p => p.UsesNativeStreaming);

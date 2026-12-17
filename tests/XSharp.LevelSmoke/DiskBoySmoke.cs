@@ -13,10 +13,16 @@ internal static class DiskBoySmoke
         engine.Camera.FocusOn = null!;
         engine.Camera.NoConstraints = true;
         engine.Camera.StopMoving();
-        engine.Camera.LeftTop = (560, 760);
+        // Cross the 704 column containing the (720,896) marker. A jump
+        // directly to 560 can skip its admission after the initial scan.
+        engine.Camera.LeftTop = (447, 760);
         engine.Player.NoClip = true;
         engine.Player.MakeInvincible();
         engine.Player.Origin = (550, 911);
+        for (int i = 0; i < 3; i++) BaseEngine.RunSingleFrame();
+        engine.Camera.LeftTop = (448, 760);
+        BaseEngine.RunSingleFrame();
+        engine.Camera.LeftTop = (560, 760);
         for (int i = 0; i < 20; i++)
             BaseEngine.RunSingleFrame();
         DiskBoy08 Body() => engine.Entities.OfType<DiskBoy08>().Single(a => a.Alive && !a.MarkedToRemove);
