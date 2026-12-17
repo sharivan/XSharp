@@ -43,7 +43,9 @@ public sealed class CameraEventSpawner : Entity, ICameraUpdateObserver
         var bands = scanner.Step((ushort) Engine.Camera.Left.Floor(), (ushort) Engine.Camera.Top.Floor());
         if (bands.Length == 0)
             return;
-        foreach (var entity in Engine.Entities.Where(e => e.SpawnOnCameraColumn && e.SpawnOnNear && !e.Alive && !e.Spawning).ToArray())
+        var candidates = Engine.Entities.Where(e => e.SpawnOnCameraColumn && e.SpawnOnNear && !e.Alive && !e.Spawning);
+        foreach (var entity in CameraEventScanner.InScanOrder(bands, candidates, static e =>
+            ((ushort) e.ProximitySpawnOrigin.X.Floor(), (ushort) e.ProximitySpawnOrigin.Y.Floor())))
         {
             // Re-entering a column is the rearm condition. The touch-mode
             // cooldown would miss a quick reversal until the next crossing.
@@ -52,8 +54,6 @@ public sealed class CameraEventSpawner : Entity, ICameraUpdateObserver
                 continue;
             // Placement, not the last moving/death position, identifies the original event.
             var position = entity.ProximitySpawnOrigin;
-            if (!bands.Any(b => b.Contains((ushort) position.X.Floor(), (ushort) position.Y.Floor())))
-                continue;
             entity.Origin = position;
             if (!entity.CanSpawnFromProximity())
                 continue;

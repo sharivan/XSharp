@@ -3,6 +3,21 @@
 The revision-pinned [source bytes](native-spatial-triggers-source.json)
 retain bounded control spans for the same three ROMs as the
 [native event root inventory](native-event-handlers-source.json).
+
+### Admission order during diagonal scrolling
+
+X1 00:DC61, X2 00:DC59 and X3 00:DE43 call their column readers at
+offset +68 before checking vertical movement. The second call at +125
+runs ten times from camera X minus 32, adding 32 each time. The first
+matching band now determines admission in the common scanner and the
+separate X2 enemy dispatcher. Candidates in the same band retain their
+enumeration order. A corner placement receives one request per scan.
+
+The diagonal regression moves the camera from (0,0) to (32,1). The
+marker at (288,245) must precede (64,260) and (128,260) even if created
+last. The X3 variant also checks admission with only one free slot.
+The tests cover scan precedence, not original row order for every
+exported entity within a single column.
 This review covers camera event 00 and dynamic events 15..1A. Other type2
 events, indirect extra actions and all placements still require review.
 

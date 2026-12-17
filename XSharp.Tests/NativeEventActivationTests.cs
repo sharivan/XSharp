@@ -33,6 +33,28 @@ public partial class CommonEnemyIntegrationTests
         {
         }
     }
+    [Fact]
+    public void X2DiagonalScanReservesHorizontalColumnBeforeVerticalStrip()
+    {
+        PrepareEventSpawning();
+        PrepareFacingSprite<Aclanda>("Aclanda", "Original", AclandaSpriteFrames.Frames.Length);
+        engine.UseOriginalObjectSlots = true;
+        Target();
+        var later = engine.AddAclanda(0x40, (128, 260)).Target;
+        var earlier = engine.AddAclanda(0x40, (64, 260)).Target;
+        var corner = engine.AddAclanda(0x40, (288, 245)).Target;
+        var dispatcher = engine.Entities.OfType<X2ActorDispatcher>().Single();
+        dispatcher.NotifySpawn();
+        dispatcher.PostSpawn();
+        dispatcher.OnCameraUpdated();
+        Assert.False(corner.Spawning || earlier.Spawning || later.Spawning);
+        engine.Camera.SetOrigin(160, 129, false);
+        dispatcher.OnCameraUpdated();
+        Assert.Equal(0x0D18, corner.NativeSlotAddress);
+        Assert.Equal(0x0D58, earlier.NativeSlotAddress);
+        Assert.Equal(0x0D98, later.NativeSlotAddress);
+    }
+
     private void PrepareEventSpawning()
     {
         Set("aliveEntities", new EntitySet<Entity>());

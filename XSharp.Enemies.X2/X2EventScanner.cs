@@ -2,9 +2,9 @@ using SerializableAttribute = XSharp.Serialization.SerializableAttribute;
 
 namespace XSharp.Enemies.X2;
 
-internal readonly record struct X2EventScanBand(ushort Column, ushort Top, ushort Height)
+internal readonly record struct X2EventScanBand(ushort Column, ushort Top, ushort Height) : XSharp.Engine.Levels.ICameraEventBand
 {
-    internal bool Contains(ushort x, ushort y)
+    public bool Contains(ushort x, ushort y)
     {
         return (Column & 0xE000) == 0 &&
         (x & 0xFFE0) == Column && unchecked((ushort) (y - Top)) < Height;

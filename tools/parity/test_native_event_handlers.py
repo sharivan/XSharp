@@ -14,6 +14,24 @@ ROMS = {g: Path(os.environ.get("XSHARP_TEST_ROM_" + g, str(ROOT / "XSharp/Assets
 
 
 class NativeEventHandlersTests(unittest.TestCase):
+    @unittest.skipUnless(all(path.is_file() for path in ROMS.values()), "Provide the three supported ROMs.")
+    def test_camera_dispatches_lateral_column_before_ten_vertical_columns(self):
+        for game, entry, digest in (
+            ("X1", 0xDC61, "b87481c0e91c2b9200db4b6331de8a6cccbdc75b346401a0b689a049646cad44"),
+            ("X2", 0xDC59, "c43aca382d91368189ca8fd42a15c8b694e7d0d2b070f4ce8603ebfb52accfc8"),
+            ("X3", 0xDE43, "922e3e22aa97276cb039f8688e9d50bc7d65f9562c38380f50fc9973d1c032ae"),
+        ):
+            with self.subTest(game=game):
+                rom = ROMS[game].read_bytes()
+                pc = len(rom) % 32768 + (entry & 32767)
+                code = rom[pc:pc+144]
+                self.assertEqual(hashlib.sha256(code).hexdigest(), digest)
+                call = struct.pack("<BH", 0x20, entry + 144)
+                self.assertEqual(code[68:71], call)
+                self.assertEqual(code[120:125], bytes.fromhex("A9 0A 00 85 06"))
+                self.assertEqual(code[125:128], call)
+                self.assertEqual(code[131:140], bytes.fromhex("69 20 00 85 00 C6 06 D0 F1"))
+
     @unittest.skipUnless(ROMS["X3"].is_file(), "Provide the supported X3 ROM.")
     def test_x3_camera_lock_dispatch_player_bounds_and_retirement(self):
         rom = ROMS["X3"].read_bytes()

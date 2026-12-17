@@ -3,7 +3,12 @@ using SerializableAttribute = XSharp.Serialization.SerializableAttribute;
 
 namespace XSharp.Engine.Levels;
 
-public readonly record struct CameraEventBand(ushort Column, ushort Top, ushort Height)
+public interface ICameraEventBand
+{
+    bool Contains(ushort x, ushort y);
+}
+
+public readonly record struct CameraEventBand(ushort Column, ushort Top, ushort Height) : ICameraEventBand
 {
     public bool Contains(ushort x, ushort y)
     {
@@ -19,6 +24,29 @@ public sealed class CameraEventScanner
 {
     private ushort previousX, previousY;
     private bool initialized;
+
+    // Snapshot before spawning. A diagonal crossing can expose the same
+    // marker twice. Only the first matching scan may request its slot.
+    public static IEnumerable<T> InScanOrder<T, TBand>(TBand[] bands, IEnumerable<T> candidates,
+        System.Func<T, (ushort X, ushort Y)> coordinates) where TBand : struct, ICameraEventBand
+    {
+        if (bands.Length == 0) yield break;
+        var matches = new List<T>[bands.Length];
+        foreach (var candidate in candidates)
+        {
+            var (x, y) = coordinates(candidate);
+            for (int i = 0; i < bands.Length; i++)
+            {
+                if (!bands[i].Contains(x, y)) continue;
+                (matches[i] ??= []).Add(candidate);
+                break;
+            }
+        }
+        foreach (var group in matches)
+            if (group != null)
+                foreach (var candidate in group)
+                    yield return candidate;
+    }
 
     public void Reset(ushort x, ushort y)
     {

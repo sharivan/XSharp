@@ -60,6 +60,28 @@ public partial class CommonEnemyIntegrationTests
         Assert.Equal(right, engine.CameraConstraintsBox.Right.Floor());
     }
 
+    [Theory]
+    [InlineData(0)]
+    [InlineData(15)]
+    public void X3DiagonalScanReservesHorizontalColumnBeforeVerticalStrip(int occupied)
+    {
+        PrepareX3Locks();
+        CameraLockTrigger Place(int x, int y) =>
+            engine.AddCameraLockTrigger(new Box(x, y, 32, 32), [], Vector.NULL_VECTOR).Target;
+        var vertical = Place(64, 260);
+        var horizontal = Place(288, 245);
+        var sameColumn = Place(289, 200);
+        for (int i = 0; i < occupied; i++) Place(100 + i, 128);
+        var scanner = Assert.Single(engine.Entities.OfType<CameraEventSpawner>());
+        scanner.OnCameraUpdated();
+        Assert.False(vertical.Spawning || horizontal.Spawning || sameColumn.Spawning);
+        engine.Camera.SetOrigin(160, 129, false);
+        scanner.OnCameraUpdated();
+        Assert.Equal(0x1D18 + occupied * 16, horizontal.CameraEventSlotAddress);
+        Assert.Equal(occupied == 0 ? 0x1D28 : 0, sameColumn.CameraEventSlotAddress);
+        Assert.Equal(occupied == 0 ? 0x1D38 : 0, vertical.CameraEventSlotAddress);
+    }
+
     private void PrepareX3Locks()
     {
         PrepareEventSpawning();

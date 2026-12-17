@@ -450,14 +450,17 @@ public sealed class X2ActorDispatcher : Entity, ICameraUpdateObserver, ILogicClo
     public void OnCameraUpdated()
     {
         var bands = scanner.Step((ushort) Engine.Camera.Left.Floor(), (ushort) Engine.Camera.Top.Floor());
-        foreach (var placement in Engine.Entities.OfType<IX2PlacedEnemy>().Where(placement => placement.UsesNativeStreaming))
+        if (bands.Length == 0) return;
+        var candidates = Engine.Entities.OfType<IX2PlacedEnemy>().Where(p => p.UsesNativeStreaming);
+        foreach (var placement in XSharp.Engine.Levels.CameraEventScanner.InScanOrder(bands, candidates,
+            static p => (p.PlacementX, p.PlacementY)))
         {
             var actor = placement.Actor;
             if (actor.Dead && !actor.Respawnable && !actor.KilledOnOffscreen)
                 continue;
             if (actor.Alive || actor.Spawning)
                 continue;
-            if (bands.Any(band => band.Contains(placement.PlacementX, placement.PlacementY)) && AllocateEnemySlot(placement))
+            if (AllocateEnemySlot(placement))
             {
                 actor.Origin = new Vector(placement.PlacementX, placement.PlacementY);
                 actor.Visible = true;
