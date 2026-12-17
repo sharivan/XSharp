@@ -214,6 +214,25 @@ internal static class Program
                 return LevelAnimationSmoke.RunFortressPlatforms(engine);
             if (args.Contains("--airport-platforms"))
                 return LevelAnimationSmoke.RunAirportPlatforms(engine);
+            if (args.Contains("--sine-faller-emitter"))
+            {
+                for (int i = 0; i < 300; i++) BaseEngine.RunSingleFrame();
+                engine.Player.GodMode = engine.Player.NoClip = true;
+                engine.Camera.FocusOn = null!;
+                engine.NoCameraConstraints = true;
+                for (int x = 2720; x <= 3040; x += 4)
+                {
+                    engine.Camera.SetOrigin((x, 522), false);
+                    engine.Player.Origin = (x, 522);
+                    BaseEngine.RunSingleFrame();
+                }
+                var faller = engine.Entities.OfType<XSharp.Engine.Entities.Enemies.SineFaller>().Single(e => e.Alive);
+                if (faller.EmitterOrigin != new XSharp.Math.Fixed.Geometry.Vector(3120, 522) ||
+                    faller.State != XSharp.Engine.Entities.Enemies.SineFallerState.FALLING)
+                    throw new InvalidOperationException($"Unexpected emitter or phase at {faller.Origin}.");
+                Console.WriteLine($"PASS fortress Sine Faller from {faller.EmitterOrigin} at {faller.Origin}");
+                return 0;
+            }
             if (args.Contains("--fortress-blend"))
                 return LevelAnimationSmoke.RunFortressBlend(engine);
             if (args.Contains("--foreground-blend"))

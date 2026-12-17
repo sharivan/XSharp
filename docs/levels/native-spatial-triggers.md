@@ -6,6 +6,27 @@ retain bounded control spans for the same three ROMs as the
 This review covers camera event 00 and dynamic events 15..1A. Other type2
 events, indirect extra actions and all placements still require review.
 
+## Recurring airborne Sine Faller (X1 type 2, event 05)
+
+X1 81:FC47 initializes the event countdown to one. The check at 81:FCA4
+requires absolute integer differences below 128 on both axes. Time outside
+the square does not decrement the counter. When it reaches zero, 82:8321
+attempts to allocate an enemy slot. Both success and exhaustion reload
+01A4 (420 eligible updates). The event then checks camera lifetime via
+82:806E. X2 and X3 dispatch the same event number elsewhere.
+
+The event creates object 10 at camera left + 144 and camera top. It
+retains the marker position separately in offsets 37 and 39. At 81:D4F8
+the airborne controller tests that anchor against the player's position
+for escape at absolute distances of 256 horizontally or 192 vertically.
+The shared instance limit remains in the actor's initialization.
+
+The exporter emits logic_sine_faller_spawner for 2 placements in X1/07,
+3 in X1/09, 4 in X1/10 and 3 in X1/11. The LevelSmoke option
+`--sine-faller-emitter` on X1/11 checkpoint 0 exercises camera activation
+and falling in the loaded map. Native slot ordering and exact first-frame
+alignment have not been compared against a movie.
+
 ## Respawn markers (type 2, event 0B)
 
 The 78-byte handlers at X1 81:FF12, X2 01:FC64 and X3 3D:FF1D share

@@ -33,7 +33,7 @@ public sealed class SnesObjectPoolController : Entity
         return Box.EMPTY_BOX;
     }
 
-    internal bool TryReserveUntilDeath(Entity actor, out SnesObjectSlot slot)
+    public bool TryReserveUntilDeath(Entity actor, out SnesObjectSlot slot)
     {
         if (!Pool.TryAllocate(actor.Index, out slot))
             return false;

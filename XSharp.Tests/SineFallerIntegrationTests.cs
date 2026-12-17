@@ -40,6 +40,7 @@ public class SineFallerIntegrationTests : IDisposable
         // These tests exercise factory/lifecycle/physics without loading a GPU or sound device.
         SetField("precacheActions", new Dictionary<string, PrecacheAction>
         {
+            [typeof(XSharp.Enemies.X1.SineFallerSpawner).AssemblyQualifiedName!] = new PrecacheAction(typeof(XSharp.Enemies.X1.SineFallerSpawner)) { Called = true },
             [typeof(SineFaller).AssemblyQualifiedName!] = new PrecacheAction(typeof(SineFaller)) { Called = true },
             [typeof(XSharp.Enemies.X1.GroundSineFaller).AssemblyQualifiedName!] = new PrecacheAction(typeof(XSharp.Enemies.X1.GroundSineFaller)) { Called = true },
             [typeof(Camera).AssemblyQualifiedName!] = new PrecacheAction(typeof(Camera)) { Called = true }
@@ -175,6 +176,37 @@ public class SineFallerIntegrationTests : IDisposable
         Assert.Equal(SineFallerState.CHASING, enemy.State);
         Assert.Equal(new Vector(FixedSingle.FromSubpixels(40 * 256 - 64), FixedSingle.FromSubpixels(35 * 256 + 64)), enemy.Origin);
         Assert.Equal(new Vector(FixedSingle.FromSubpixels(-64), FixedSingle.FromSubpixels(64)), enemy.Velocity);
+    }
+
+    [Fact]
+    public void EmitterCountsOnlyNearbyFramesAndSeparatesCameraSpawnFromEscapeAnchor()
+    {
+        Assert.True(engine.Content.TryCreateEntity("logic_sine_faller_spawner", engine, (280, 240), out var marker));
+        var emitter = Assert.IsType<XSharp.Enemies.X1.SineFallerSpawner>(marker);
+        Assert.True(emitter.SpawnOnNear && emitter.Respawnable);
+        emitter.Spawn();
+        emitter.NotifySpawn();
+        emitter.PostSpawn();
+        emitter.Advance((152, 240), 0, 0);
+        emitter.Advance((280, 368), 0, 0);
+        Assert.Empty(engine.Entities.OfType<SineFaller>());
+        emitter.Advance((153, 367), 0, 0);
+        var first = Assert.Single(engine.Entities.OfType<SineFaller>());
+        Assert.Equal(new Vector(144, 0), first.Origin);
+        Assert.False(first.SpawnOnNear);
+        first.NotifySpawn();
+        first.PostSpawn();
+        var motion = (SineFallerMotion)typeof(SineFaller).GetField("motion", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(first)!;
+        motion.Step(first.Origin, (280, 240), 0);
+        Assert.Equal(SineFallerState.FALLING, motion.State);
+        motion.Step(first.Origin, (280, 48), 0);
+        Assert.Equal(SineFallerState.ESCAPING, motion.State);
+        for (int i = 0; i < 419; i++)
+            emitter.Advance((280, 240), 32, 64);
+        emitter.Advance((408, 240), 32, 64);
+        Assert.Single(engine.Entities.OfType<SineFaller>());
+        emitter.Advance((407, 240), 32, 64);
+        Assert.Equal(new Vector(176, 64), Assert.Single(engine.Entities.OfType<SineFaller>(), e => e != first).Origin);
     }
 
     [Fact]

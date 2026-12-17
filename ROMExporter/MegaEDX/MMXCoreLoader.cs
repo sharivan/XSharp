@@ -587,6 +587,12 @@ public class MMXCoreLoader(LevelWriter writer) : MMXCore
                                 break;
                             }
 
+                            case 0x05 when Type == 0 && info.eventSubId == 0:
+                                // X1 81:FC47 creates airborne object 10 relative to the camera.
+                                props.origin = new Vector(info.xpos, info.ypos);
+                                writer.AddEntity("logic_sine_faller_spawner", props);
+                                break;
+
                             case 0x0E when Type == 0 && Level == 0:
                                 // $80:F63C -> $82:FB2F starts the Intro carrier encounter.
                                 props.origin = new Vector(info.xpos, info.ypos);

@@ -50,6 +50,8 @@ public class SineFaller : Enemy
         sequence.AddFrame(0, 0, 5, 2, 24, 28, duration);
     }
 
+    internal Vector? EmitterOrigin { get; set; }
+
     private SineFallerMotion motion = new();
 
     public SineFallerState State => motion.State;
@@ -72,7 +74,7 @@ public class SineFaller : Enemy
         CheckCollisionWithSolidSprites = false;
         Health = HEALTH;
         ContactDamage = CONTACT_DAMAGE;
-        motion.Reset(Origin);
+        motion.Reset(EmitterOrigin ?? Origin);
         Velocity = motion.Velocity;
         CurrentAnimationName = "Flying";
     }

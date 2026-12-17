@@ -15,6 +15,12 @@ public sealed class X1EnemiesModule : IGameContentModule
             carrier.Place(respawnable: false);
             return carrier;
         });
+        registry.RegisterEntityFactory("logic_sine_faller_spawner", (engine, origin) =>
+        {
+            SineFallerSpawner emitter = engine.Entities.Create<SineFallerSpawner>(new { Origin = origin });
+            emitter.Place();
+            return emitter;
+        });
         registry.RegisterEntityFactory("logic_sea_attacker_spawner", (engine, origin) =>
         {
             SeaAttackerSpawner emitter=engine.Entities.Create<SeaAttackerSpawner>(new { Origin=origin });
