@@ -12,6 +12,34 @@ ROMS = {g: Path(os.environ.get("XSHARP_TEST_ROM_" + g, str(ROOT / "XSharp/Assets
 
 
 class NativeEventHandlersTests(unittest.TestCase):
+    @unittest.skipUnless(ROMS["X2"].is_file(), "Provide the supported X2 ROM.")
+    def test_x2_debris_splitters_share_checkpoint_and_weapon_selector(self):
+        rom = ROMS["X2"].read_bytes()
+        rom = rom[len(rom) % 32768:]
+        self.assertEqual(hashlib.sha1(rom).hexdigest().upper(), "637079014421563283CDED6AEAA0604597B2E33C")
+
+        def read(address, size):
+            pc = (address >> 16) * 32768 + (address & 32767)
+            return rom[pc:pc + size]
+
+        def word(address):
+            return int.from_bytes(read(address, 2), "little")
+
+        self.assertEqual(read(0x009D8D, 6), bytes.fromhex("BD C8 A4 8D 1B 1F"))
+        for event, axis in [(0x1C, 5), (0x1D, 8)]:
+            index = event - 0x15
+            self.assertEqual(read(0x06F1B8 + index, 1), bytes([axis]))
+            self.assertEqual(word(0x01FD91 + index * 2), 0xFDF4)
+            self.assertEqual(word(0x01FDA3 + index * 2), 0xFDFB)
+        self.assertEqual(read(0x01FDF4, 17), bytes.fromhex("E2 30 20 88 FD 80 06 E2 30 A5 0B 29 0F 8D 1B 1F 60"))
+        for actor, entry, selector in [(9, 0x019181, 0x0191D0), (0x12, 0x01A122, 0x01A15E)]:
+            veneer = word(0xF90D + actor * 2)
+            self.assertEqual(read(veneer, 5), b"\x22" + entry.to_bytes(3, "little") + b"\x60")
+            self.assertEqual(read(selector, 5), bytes.fromhex("AD 1B 1F 85 38"))
+        self.assertEqual(read(0x01A3D5, 18), bytes.fromhex("A5 38 C9 05 F0 06 A9 00 5C CB DF 08 A9 00 5C 36 E0 08"))
+        self.assertEqual(read(0x08DFD9, 5), bytes.fromhex("A9 01 9D 0A 00"))
+        self.assertEqual(read(0x08E044, 5), bytes.fromhex("A9 02 9D 0A 00"))
+
     @unittest.skipUnless(ROMS["X1"].is_file(), "Provide the supported X1 ROM.")
     def test_fortress_camera_lock_combines_video_and_camera_writes(self):
         import zipfile

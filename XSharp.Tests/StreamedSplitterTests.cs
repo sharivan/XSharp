@@ -11,6 +11,57 @@ namespace XSharp.Tests;
 public partial class CommonEnemyIntegrationTests
 {
     [Theory]
+    [InlineData("Vertical", 2, 5)]
+    [InlineData("Horizontal", 4, 6)]
+    public void DebrisMaterialUsesCheckpointUntilCrossingAndRestoresOnReset(string orientation, int forward, int backward)
+    {
+        PrepareEventSpawning();
+        var player = Target();
+        Set("checkpoints", new List<EntityReference<Checkpoint>>());
+        foreach (var type in new[] { typeof(Checkpoint), typeof(PlayerCrossingTrigger), typeof(DebrisMaterial) })
+            Get<Dictionary<string, PrecacheAction>>("precacheActions")[type.AssemblyQualifiedName!] = new(type) { Called = true };
+        Checkpoint checkpoint = engine.AddCheckpoint(1, new(0, 0, 512, 256), default, default, default, default, 0);
+        FinishSpawn(checkpoint);
+        engine.CurrentCheckpoint = checkpoint;
+        var fixture = LevelPackageTests.Fixture();
+        var entities = fixture["entities/entities.json"].AsArray();
+        entities.Add(JsonSerializer.SerializeToNode(new
+        {
+            ClassName = "env_debris_material",
+            Properties = new { targetname = "debris", CheckpointMaterials = "0,3" }
+        }));
+        entities.Add(JsonSerializer.SerializeToNode(new
+        {
+            ClassName = "trigger_player_crossing",
+            Properties = new { origin = new { x = 100, y = 100 }, orientation, targetname = "boundary" },
+            Outputs = new[] {
+                new { id = Guid.NewGuid(), output = "OnForward", target = "debris", input = "SetMaterial", parameter = forward.ToString() },
+                new { id = Guid.NewGuid(), output = "OnBackward", target = "debris", input = "SetMaterial", parameter = backward.ToString() }
+            }
+        }));
+        using var archive = LevelPackageTests.Archive(fixture);
+        foreach (var action in LevelEntityLoader.Prepare(LevelPackage.Read(archive))) action(engine);
+        var material = Assert.Single(engine.Entities.OfType<DebrisMaterial>());
+        FinishSpawn(material);
+        var trigger = Assert.Single(engine.Entities.OfType<PlayerCrossingTrigger>());
+        Assert.Single(engine.Entities.OfType<CameraEventSpawner>()).OnCameraUpdated();
+        FinishSpawn(trigger);
+        void Step(int position, int expected)
+        {
+            player.Origin = orientation == "Vertical" ? (position, 220) : (220, position);
+            trigger.PreThink();
+            trigger.DoFrame();
+            engine.EntityOutputs.Drain();
+            Assert.Equal(expected, material.Material);
+        }
+        Step(99, 3);
+        Step(100, forward);
+        Step(99, backward);
+        material.Reset();
+        Step(98, 3);
+    }
+
+    [Theory]
     [InlineData("Vertical")]
     [InlineData("Horizontal")]
     public void PlayerCrossingRoutesOutputsOnceIncludingLastFrame(string orientation)

@@ -9,6 +9,38 @@ using XSharp.Math.Fixed.Geometry;
 
 internal static class LevelAnimationSmoke
 {
+    internal static int RunDebrisMaterial(BaseEngine engine)
+    {
+        for (int i = 0; i < 300; i++) BaseEngine.RunSingleFrame();
+        var debris = engine.Entities.OfType<DebrisMaterial>().Single();
+        Require(debris.Material == 4, "Unexpected X2/06 checkpoint material.");
+        engine.Player.GodMode = engine.Player.NoClip = true;
+        engine.Camera.FocusOn = null!;
+        engine.NoCameraConstraints = true;
+        void Step(int y, int expected)
+        {
+            engine.Camera.SetOrigin((4230, y), false);
+            engine.Player.Origin = (4230, y);
+            BaseEngine.RunSingleFrame();
+            Require(debris.Material == expected, $"Expected material {expected} at Y={y}, got {debris.Material}.");
+        }
+        // Enter through the streamed camera columns before crossing the line.
+        for (int x = 3968; x < 4230; x += 8)
+        {
+            engine.Camera.SetOrigin((x, 960), false);
+            engine.Player.Origin = (x, 960);
+            BaseEngine.RunSingleFrame();
+        }
+        Require(engine.Entities.OfType<XSharp.Engine.Entities.Triggers.PlayerCrossingTrigger>()
+            .Any(t => t.Alive && t.Origin == new Vector(4230, 944)), "Debris boundary was not streamed.");
+        Step(960, 4);
+        Step(944, 4);
+        Step(943, 6);
+        Step(944, 4);
+        Console.WriteLine("PASS checkpoint material and two-way X2/06 debris crossing");
+        return 0;
+    }
+
     internal static int RunCheckpointBackground(BaseEngine engine)
     {
         for (int i = 0; i < 10; i++) BaseEngine.RunSingleFrame();

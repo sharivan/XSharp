@@ -261,6 +261,31 @@ and output ordering still require movie-based comparisons before claiming
 complete parity. CheckpointSplitterTrigger is a separate engine convenience
 and is not proof of the native checkpoint event's semantics.
 
+### X2 debris boundaries (type 2, events 1C and 1D)
+
+The same dispatcher 01:FD1F handles two additional X2 lines. Axis bytes
+06:F1BF and 06:F1C0 select X and Y respectively. Backward entries at
+01:FD9F/A1 call 01:FDF4 (upper nibble), forward entries at 01:FDB1/B3
+call 01:FDFB (lower nibble). Both write 1F1B without a graphics upload.
+00:9D8D initializes that selector from checkpoint byte 3 before play.
+
+The regular and charged Silk Shot actors 09 and 12 dispatch through
+00:F986 and 00:F9B3 to 01:9181 and 01:A122. At 01:91D0 and 01:A15E
+they copy 1F1B to local byte 38. Selectors 5 and 6 take a separate
+path. In particular, charged state 0C at 01:A362 starts a 30-tick
+countdown, then branches to 08:E036 for selector 5 (item 02) or
+08:DFCB for selector 6 (item 01). This describes the ROM. The weapon
+and its item-producing behavior still need to consume this state in XSharp.
+
+The regeneration hook creates one env_debris_material per X2 map.
+CheckpointMaterials supplies the initial selector by checkpoint ID.
+The six trigger_player_crossing entities use SetMaterial via OnForward
+and OnBackward. The material remains set when a line leaves the camera.
+Use LevelSmoke with X2/06 checkpoint 0 and `--debris-material` to test
+the Y boundary at (4230,944), including equality in both directions.
+This check moves the camera through entering columns before testing the
+line. Direct teleportation to its center can skip the column scan.
+
 ## Dynamic splitter lifetime
 
 The three dispatchers call the side routine before the camera test. A carry

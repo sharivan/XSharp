@@ -233,6 +233,8 @@ internal static class Program
                 Console.WriteLine($"PASS fortress Sine Faller from {faller.EmitterOrigin} at {faller.Origin}");
                 return 0;
             }
+            if (args.Contains("--debris-material"))
+                return LevelAnimationSmoke.RunDebrisMaterial(engine);
             if (args.Contains("--fortress-blend"))
                 return LevelAnimationSmoke.RunFortressBlend(engine);
             if (args.Contains("--foreground-blend"))
