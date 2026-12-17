@@ -15,6 +15,16 @@ ROMS = {g: Path(os.environ.get("XSHARP_TEST_ROM_" + g, str(ROOT / "XSharp/Assets
 
 class NativeEventHandlersTests(unittest.TestCase):
     @unittest.skipUnless(ROMS["X2"].is_file(), "Provide the supported X2 ROM.")
+    def test_scriver_initial_flags_and_proximity_checks(self):
+        rom = ROMS["X2"].read_bytes()
+        bank = rom[len(rom) % 32768 + 7 * 32768:]
+        self.assertEqual(bank[0x105F:0x1063], bytes.fromhex("A5 0B 04 11"))
+        self.assertEqual(bank[0x109A:0x10AF], bytes.fromhex(
+            "A9 02 85 01 64 02 A5 0B 29 0F D0 09 A9 10 85 01 A9 04 85 02 60"))
+        self.assertEqual(bank[0x10C6:0x10CB], bytes.fromhex("C9 60 00 B0 22"))
+        self.assertEqual(bank[0x10D7:0x10DC], bytes.fromhex("C9 20 00 B0 11"))
+
+    @unittest.skipUnless(ROMS["X2"].is_file(), "Provide the supported X2 ROM.")
     def test_x2_camera_enemy_pool_precedes_linked_actor_initialization(self):
         rom = ROMS["X2"].read_bytes()
         rom = rom[len(rom) % 32768:]

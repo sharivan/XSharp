@@ -219,6 +219,28 @@ public partial class CommonEnemyIntegrationTests
     }
 
     [Theory]
+    [InlineData(0, false, false)]
+    [InlineData(1, false, true)]
+    [InlineData(64, true, false)]
+    [InlineData(65, true, true)]
+    [InlineData(79, true, true)]
+    public void ScriverPlacementDecodesDirectionAndActivation(ushort flags, bool right, bool proximity)
+    {
+        PrepareEventSpawning();
+        PrepareFacingSprite<Scriver>("Scriver", "Original", ScriverSpriteFrames.Frames.Length);
+        var sheet = Get<List<SpriteSheet>>("spriteSheets").Last();
+        foreach (string name in new[] { "Idle", "Jumping", "Landing", "Drilling", "EndDrilling" })
+            sheet.AddFrameSquence(name).AddFrame(new Box(0, 0, 8, 8), new Box(-4, -4, 8, 8));
+        var actor = engine.AddScriver(flags, (200, 128)).Target;
+        Assert.Equal(right, actor.FacesRight);
+        Assert.Equal(proximity, actor.WaitForProximity);
+        var properties = EntitySchema.Describe("enemy_scriver", typeof(Scriver)).Properties;
+        Assert.DoesNotContain(properties, p => p.Name == "Subtype");
+        Assert.Contains(properties, p => p.Name == nameof(Scriver.FacesRight));
+        Assert.Contains(properties, p => p.Name == nameof(Scriver.WaitForProximity));
+    }
+
+    [Theory]
     [InlineData(false)]
     [InlineData(true)]
     public void AclandaKeepsItsEventAfterDestructionButRearmsAfterDistanceRetirement(bool offscreen)

@@ -24,7 +24,7 @@ public sealed class ScriverControlTests
         var control = new ScriverControl();
         var initial = rows[0];
         Vector origin = (FixedSingle.FromSubpixels(initial[2]), FixedSingle.FromSubpixels(initial[3]));
-        control.Reset((ushort) origin.X.Floor(), initial[11] != 0, 0);
+        control.Reset((ushort) origin.X.Floor(), initial[11] != 0, false);
         for (int index = 1; index < rows.Length; index++)
         {
             var row = rows[index];
@@ -86,7 +86,7 @@ public sealed class ScriverControlTests
             .Skip(1).Select(line => line.Split(',').Select(int.Parse).ToArray()).Where(row => row[0] == caseId).ToArray();
         var initial = rows[0];
         var control = new ScriverControl();
-        control.Reset((ushort) initial[8], initial[17] != 0, 0);
+        control.Reset((ushort) initial[8], initial[17] != 0, false);
         Vector origin = (initial[8], initial[9]);
         for (int index = 0; index < rows.Length; index++)
         {
@@ -191,7 +191,7 @@ public sealed class ScriverControlTests
     public void SaveRestoresAPendingSweepAndTheLandingTransitionRetainsIncomingSpeed()
     {
         var control = new ScriverControl();
-        control.Reset(1000, false, 0);
+        control.Reset(1000, false, false);
         Assert.True(control.Step(1000, 88, 800, 0, true, _ => false).Move);
         using var stream = new MemoryStream();
         using var serializer = new BinarySerializer(stream);
@@ -218,7 +218,7 @@ public sealed class ScriverControlTests
     public void AlternateSubtypeUsesOriginalProximityBoundaries(int dx, int dy, int substate)
     {
         var control = new ScriverControl();
-        control.Reset(1000, false, 1);
+        control.Reset(1000, false, true);
         control.Step(1000, 200, 1000 - dx, 200 - dy, true, _ => false);
         Assert.Equal(substate, control.Substate);
     }

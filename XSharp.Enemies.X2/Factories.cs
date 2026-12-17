@@ -21,7 +21,8 @@ public static class X2EnemyFactories
         Scriver entity = engine.Entities.Create<Scriver>(new
         {
             Origin = origin,
-            Subtype = (byte) subtype
+            FacesRight = (subtype & 0x40) != 0,
+            WaitForProximity = (subtype & 15) != 0
         });
         entity.Place();
         return engine.Entities.GetReferenceTo(entity);

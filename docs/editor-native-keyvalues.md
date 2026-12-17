@@ -15,19 +15,32 @@ continue to load. Opening a legacy source project resolves recognized native
 placements in memory; saving persists that migration. Unknown placements are
 preserved rather than guessed.
 
+## Scriver placements in X2
+
+The exporter writes `enemy_scriver` directly. At $07:905F the initialization
+routine merges placement flags into the actor flags. At $07:90A0 it tests
+the low nibble to select the initial mode. The proximity branch at $07:90B8
+requires absolute horizontal distance below 96 and vertical distance below 32.
+The 24 placements in stages 00, 02, 03 and 09 use all four combinations of
+`FacesRight` and `WaitForProximity`. The regeneration check compares each
+position and both properties with the source events, including duplicates.
+Legacy adapters still decode the original byte at the factory boundary.
+Noncanonical legacy flags are retained for editor round trips. The controller
+and actor only use the two named properties.
+
 ## Evidence and supported meanings
 
-This table records the meanings read from the existing ROM-derived C#
-controllers in this checkout. It is not a new ROM disassembly or BizHawk test,
-and it does not establish frame parity. Masks below refer to the hidden native
-subtype byte. Only an explicit property edit rewrites its mask; all other bits
+The table summarizes ROM-derived controllers and the Scriver checks above.
+It does not establish frame parity. Masks refer to the native subtype byte.
+For packed adapters, only an explicit property edit rewrites its mask. Other bits
 remain untouched. A zero/nonzero selector writes the lowest bit in its mask
 when enabled and preserves an imported noncanonical encoding until edited.
 
 | Actors | Public keyvalue | Mask | Meaning and source |
 | --- | --- | --- | --- |
-| X1 DodgeBlaster, Crusher; X2 Scriver, Aclanda, BariteLaser, GasPipe, Morgun, PararoidR5, PararoidV1 | `facing` | `40` | Initial engine horizontal facing, Left/Right. Their actor initialization or motion constructors read bit 6. Crusher uses `CrusherMotion.initialRight`; this is not ceiling mounting. |
-| X2 Scriver | `behavior` | `0F` | Zero selects Jumping, nonzero selects Proximity drilling, in `ScriverControl.Reset`. |
+| X1 DodgeBlaster, Crusher; X2 BariteLaser, GasPipe, Morgun, PararoidR5, PararoidV1 | `facing` | `40` | Initial engine horizontal facing, Left/Right. Their actor initialization or motion constructors read bit 6. Crusher uses `CrusherMotion.initialRight`; this is not ceiling mounting. |
+| X2 Scriver, Aclanda | `FacesRight` | `40` | The exported entity starts facing right when set. |
+| X2 Scriver | `WaitForProximity` | `0F` | A nonzero low nibble selects proximity drilling. Zero selects jumping. |
 | X1 ArmorSoldier | `starts_armored` | `80` | Armored body versus exposed pilot in `ArmorSoldier`. The neutral player vehicle is a separate `vehicle_ride_armor` classname. |
 | X2 GasPipe; X3 Trapper | `upside_down` | `80` | Vertical mounting flip in native initialization. |
 | X3 Escanail | `facing` | `F0` | Zero/nonzero initial direction and wall probes in `Escanail.InitializeOriginalControl` / `AtWallEnd`. |

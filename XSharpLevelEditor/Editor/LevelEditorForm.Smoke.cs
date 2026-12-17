@@ -191,21 +191,24 @@ public partial class LevelEditorForm
         var properties = inspector.GetProperties();
         if (new[] { "Subtype", "Subid", "NativeEventPlacement", "id", "subid", "game" }.Any(p => properties[p] != null))
             throw new InvalidOperationException("Native adapter internals leaked into the inspector.");
-        if (properties["facing"]!.GetValue(inspector)?.ToString() != "Left")
+        if (properties["FacesRight"]!.GetValue(inspector) is not false)
             throw new InvalidOperationException("Initial facing decoding failed.");
-        properties["facing"]!.SetValue(inspector, "Right");
-        properties["behavior"]!.SetValue(inspector, "Proximity drilling");
+        properties["FacesRight"]!.SetValue(inspector, true);
+        properties["WaitForProximity"]!.SetValue(inspector, true);
         var updated = form.document.Project.Entities.Single(e => e.Id == enemy.Id);
-        if (EntityClassKeyValues.RuntimeProperties(updated, scriver.Definition)["subid"]!.GetValue<int>() != 65)
-            throw new InvalidOperationException("Typed behavior did not encode to runtime flags.");
+        var runtime = EntityClassKeyValues.RuntimeProperties(updated, scriver.Definition);
+        if (runtime.ContainsKey("subid") || !runtime["FacesRight"]!.GetValue<bool>() || !runtime["WaitForProximity"]!.GetValue<bool>())
+            throw new InvalidOperationException("Scriver placement omitted its semantic settings.");
         form.document.Undo();
-        if (properties["behavior"]!.GetValue(inspector)?.ToString() != "Jumping")
+        if (properties["WaitForProximity"]!.GetValue(inspector) is not false)
             throw new InvalidOperationException("Behavior editing did not undo.");
         form.document.Redo();
-        // Legacy imports without an explicit game use the project context, retain opaque bits and aliases.
+        // Legacy imports without an explicit game use the project context to translate the original flags.
         var imported = new LevelProject { Metadata = new() { ["game"] = "X2" }, Entities = [new() { ClassName = "original_object", Properties = new() { ["id"] = 9, ["subid"] = 0xC1 } }] };
         EditorCatalog.ResolveImportedClasses(imported, form.catalog);
-        if (imported.Entities[0].ClassName != "enemy_scriver" || imported.Entities[0].RuntimeProperties["subid"]!.GetValue<int>() != 0xC1 || imported.Entities[0].Properties.Count != 0)
+        if (imported.Entities[0].ClassName != "enemy_scriver" || imported.Entities[0].Properties.ContainsKey("subid") ||
+            imported.Entities[0].RuntimeProperties["subid"]?.GetValue<int>() != 0xC1 ||
+            !imported.Entities[0].Properties["FacesRight"]!.GetValue<bool>() || !imported.Entities[0].Properties["WaitForProximity"]!.GetValue<bool>())
             throw new InvalidOperationException("Contextual native import did not preserve the original flags.");
         var penguin = new LevelProject { Metadata = new() { ["game"] = "X1" }, Entities = new[] { 0x0B, 0x19, 0x51, 0x53 }.Select(id => new ProjectEntity { ClassName = "original_object", Properties = new() { ["id"] = id, ["subid"] = 0 } }).ToList() };
         EditorCatalog.ResolveImportedClasses(penguin, form.catalog);

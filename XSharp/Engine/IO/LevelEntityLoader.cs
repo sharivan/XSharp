@@ -75,7 +75,8 @@ internal static class LevelEntityLoader
         ["enemy_road_attacker"] = (engine, subid, origin) => Resolve(engine.AddRoadAttacker(subid, origin)),
         ["enemy_rolling_gabyoall"] = (engine, subid, origin) => Resolve(engine.AddRollingGabyoall(subid, origin)),
         ["enemy_rush_roader"] = (engine, subid, origin) => Resolve(engine.AddRushRoader(subid, origin)),
-        ["enemy_scriver"] = (engine, subid, origin) => Resolve(engine.Content.TryCreate(Content.OriginalGame.X2, 0x09, engine, subid, origin, out _)),
+        ["enemy_scriver"] = (engine, subid, origin) => engine.Content.TryCreate(Content.OriginalGame.X2, 0x09, engine, subid, origin, out var actor)
+            ? actor : throw new InvalidDataException("Scriver requires the X2 enemy content module."),
         ["enemy_sky_claw"] = (engine, subid, origin) => Resolve(engine.AddSkyClaw(subid, origin)),
         ["enemy_snow_ball"] = (engine, subid, origin) => Resolve(engine.AddSnowball(subid, origin)),
         ["enemy_snow_shooter"] = (engine, subid, origin) => Resolve(engine.AddSnowShooter(subid, origin)),

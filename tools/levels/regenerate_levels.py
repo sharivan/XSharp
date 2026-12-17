@@ -187,7 +187,7 @@ def validate_identity(entries, game, stage):
                 if sum(e["ClassName"] == name for e in entities) != 1:
                     raise ValueError("Gator stage is missing its unique presentation controller: " + name)
     for entity in entities:
-        if entity["ClassName"] in ("enemy_gunvolt", "enemy_raybit", "enemy_axe_max", "enemy_aclanda", "func_capsule_x1", "func_capsule_x3") or (
+        if entity["ClassName"] in ("enemy_gunvolt", "enemy_raybit", "enemy_axe_max", "enemy_aclanda", "enemy_scriver", "func_capsule_x1", "func_capsule_x3") or (
                 entity["ClassName"] == "func_capsule" and "Game" in entity["Properties"]):
             if any(k.lower() in ("id", "subid", "subtype") for k in entity["Properties"]):
                 raise ValueError("Reviewed placement leaked packed native fields")
@@ -248,6 +248,13 @@ def validate_identity(entries, game, stage):
                         raise ValueError("Ordinary capsule unexpectedly changes camera bounds: " + game)
                 elif camera is None or (int(float(camera["x"])), int(float(camera["y"]))) != (source["cameraX"], source["cameraY"]):
                     raise ValueError("Ordinary capsule camera target disagrees with source tables: " + game)
+    if game == "X2" and "events/native.json" in entries:
+        expected = Counter((e["x"], e["y"], bool(e["subtype"] & 64), bool(e["subtype"] & 15))
+                           for e in json.loads(entries["events/native.json"]) if e["type"] == 3 and e["id"] == 9)
+        actual = Counter((int(float(p["origin"]["x"])), int(float(p["origin"]["y"])), p["FacesRight"], p["WaitForProximity"])
+                         for e in entities if e["ClassName"] == "enemy_scriver" for p in [e["Properties"]])
+        if expected != actual:
+            raise ValueError("Scriver facing or proximity mode disagrees with original event records")
     reviewed = {"X1": (41, "enemy_gunvolt", "KillOnOffscreen", 128), "X2": (91, "enemy_aclanda", "FacesRight", 64)}
     if game in reviewed and "events/native.json" in entries:
         native_id, classname, property_name, mask = reviewed[game]

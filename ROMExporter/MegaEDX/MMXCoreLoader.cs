@@ -749,6 +749,13 @@ public partial class MMXCoreLoader(LevelWriter writer) : MMXCore
                             writer.AddEntity(info.eventId == 0x0B ? "enemy_axe_max" : "enemy_raybit", props);
                             break;
                         }
+                        if (Type == 1 && info.eventId == 0x09)
+                        {
+                            props.FacesRight = (info.eventSubId & 0x40) != 0;
+                            props.WaitForProximity = (info.eventSubId & 15) != 0;
+                            writer.AddEntity("enemy_scriver", props);
+                            break;
+                        }
                         if (Type == 1 && info.eventId == 0x5B && (info.eventSubId & 15) == 0)
                         {
                             props.FacesRight = (info.eventSubId & 0x40) != 0;

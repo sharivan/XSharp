@@ -192,14 +192,15 @@ internal static class EditorCatalog
         string prefix = actor.Namespace?.Contains("Boss") == true ? "boss_" : actor.Namespace?.Contains("Objects") == true
             ? actor.Name is "RideArmor" or "MineCart" ? "vehicle_" : "func_" : "enemy_";
         string name = prefix + System.Text.RegularExpressions.Regex.Replace(actor.Name, "([a-z0-9])([A-Z])", "$1_$2").ToLowerInvariant();
-        if (actor.Name is "Aclanda" or "GunVolt")
+        if (actor.Name is "Aclanda" or "GunVolt" or "Scriver")
         {
-            name = actor.Name == "GunVolt" ? "enemy_gunvolt" : "enemy_aclanda";
+            if (actor.Name == "GunVolt") name = "enemy_gunvolt";
             var properties = actor.Name == "GunVolt" ? new JsonObject
             {
                 ["KillOnOffscreen"] = (subtype & 128) == 0,
                 ["SpawnOnlyOnDirection"] = (subtype & 128) != 0 ? "BOTH" : "RIGHT, BOTH_VERTICAL"
             } : new JsonObject { ["FacesRight"] = (subtype & 64) != 0 };
+            if (actor.Name == "Scriver") properties["WaitForProximity"] = (subtype & 15) != 0;
             return new(name, name, game, EntitySchema.Describe(name, actor), new())
             {
                 Definition = new()
@@ -237,6 +238,8 @@ internal static class EditorCatalog
             return catalog.FirstOrDefault(c => c.ClassName == "enemy_gunvolt");
         if (game.Equals("X2", StringComparison.OrdinalIgnoreCase) && id == "91" && (subtype & 15) == 0)
             return catalog.FirstOrDefault(c => c.ClassName == "enemy_aclanda");
+        if (game.Equals("X2", StringComparison.OrdinalIgnoreCase) && id == "9")
+            return catalog.FirstOrDefault(c => c.ClassName == "enemy_scriver");
         string? variant = (game.ToUpperInvariant(), id, subtype) switch
         {
             ("X1", "16", > 0) => "enemy_ground_sine_faller",
@@ -261,7 +264,7 @@ internal static class EditorCatalog
             if (item?.Definition == null)
                 continue;
             entity.ClassName = item.ClassName;
-            if (item.ClassName is "enemy_gunvolt" or "enemy_aclanda")
+            if (item.ClassName is "enemy_gunvolt" or "enemy_aclanda" or "enemy_scriver")
             {
                 int subtype = (int) LevelSettingsEditor.Number(entity.Properties["subid"]);
                 if (item.ClassName == "enemy_gunvolt")
@@ -271,6 +274,13 @@ internal static class EditorCatalog
                 }
                 else
                     entity.Properties["FacesRight"] = (subtype & 64) != 0;
+                if (item.ClassName == "enemy_scriver")
+                {
+                    entity.Properties["WaitForProximity"] = (subtype & 15) != 0;
+                    // Retain noncanonical source flags on legacy projects for round trips.
+                    if ((subtype & ~0x41) != 0)
+                        entity.RuntimeProperties["subid"] = subtype;
+                }
                 foreach (string key in new[] { "game", "id", "subid" })
                     entity.Properties.Remove(key);
                 if (project.EntityClasses.All(c => c.Name != item.ClassName))

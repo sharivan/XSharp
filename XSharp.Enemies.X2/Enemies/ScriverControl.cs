@@ -69,13 +69,13 @@ internal sealed class ScriverControl
     // control. In particular, the jumping routine retains offscreen actors.
     internal bool ChecksCameraBounds => Mode == ScriverMode.Airborne || Mode == ScriverMode.Proximity && Substate == 0;
 
-    internal void Reset(ushort integerX, bool right, byte subtype)
+    internal void Reset(ushort integerX, bool right, bool waitForProximity)
     {
         homeX = integerX;
         FacingRight = right;
         VelocityX = 0;
         VelocityY = 0;
-        Mode = (subtype & 15) == 0 ? ScriverMode.Jump : ScriverMode.Proximity;
+        Mode = waitForProximity ? ScriverMode.Proximity : ScriverMode.Jump;
         Substate = Mode == ScriverMode.Jump ? (byte) 4 : (byte) 0;
         IdleTimer = 0;
         FacingClock = 149;
@@ -89,7 +89,7 @@ internal sealed class ScriverControl
 
     internal void ResetAfterLanding(ushort integerX, bool right, short landingSpeed)
     {
-        Reset(integerX, right, 0);
+        Reset(integerX, right, false);
         VelocityY = landingSpeed;
         Mode = ScriverMode.Landing;
         Substate = 0;

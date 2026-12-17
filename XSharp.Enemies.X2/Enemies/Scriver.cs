@@ -121,7 +121,8 @@ public class Scriver : Enemy, IFSMEntity<ScriverState>, XSharp.Enemies.X2.IX2Pla
     private bool checkingOriginalWeapons;
 
     public bool UseOriginalControl { get; set; } = true;
-    public byte Subtype
+    public bool FacesRight { get; set; }
+    public bool WaitForProximity
     {
         get; set;
     }
@@ -289,8 +290,8 @@ public class Scriver : Enemy, IFSMEntity<ScriverState>, XSharp.Enemies.X2.IX2Pla
         if (UseOriginalControl)
         {
             DefaultDirection = Direction.LEFT;
-            Direction = (Subtype & 0x40) != 0 ? Direction.RIGHT : Direction.LEFT;
-            control.Reset((ushort) Origin.X.Floor(), Direction == Direction.RIGHT, Subtype);
+            Direction = FacesRight ? Direction.RIGHT : Direction.LEFT;
+            control.Reset((ushort) Origin.X.Floor(), FacesRight, WaitForProximity);
             nativeMotion = false;
             OriginalDropKind = 0;
             Animating = false;
