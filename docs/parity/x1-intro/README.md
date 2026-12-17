@@ -190,9 +190,24 @@ subsequent update applies gravity of 64/256 px per tick before translation.
 $81:F3DB alternates drawing and viewport checks by fragment parity.
 
 Regenerate debris.csv with audit_x1_intro.py from the clip 5 scene capture.
-Frames 177, 209 and 221 cover the delivered car. Frame 28 covers a mirrored
-road car. RoadAttackerFragmentsMatchBothDirectionsInCarsBeforeVile checks
-138 samples from 36 pieces, including the first five updates where available.
+Frame 28 covers a mirrored road car. Frames 177, 209, 221 and 426, 449,
+460 cover the two delivered vehicles. RoadAttackerFragmentsMatchBothDirectionsInCarsBeforeVile
+checks 1,604 active samples from 60 pieces, plus 48 observed retirements.
+The final 12 pieces still in flight are checked only to the end of the movie.
+Each sample uses the captured simulation clock and the post-scroll camera
+relative to the car's launch coordinates. The test compares displacement,
+speed, image index, animation timer, display eligibility and removal.
+
+Initialization at $81:F35E ends by jumping to $84:8F07 without submitting
+a sprite. Subsequent ticks call $82:80B4 only if ($0B9C XOR piece) is odd.
+The viewport check uses $1E4D/$1E50 with half-open pixel intervals
+[-32,288) and [-16,240) for the original view. An out-of-range piece
+survives until its next display pass. The draw column records eligibility
+derived from this dispatch rule. The slot's +$0E flag alone is insufficient
+because it remains set on 754 skipped ticks. The capture contains 26
+post-initialization samples outside the viewport margins with the fragment
+still active. All 26 occur on skipped display ticks.
+
 The comparison subtracts the starting slot's fractional bytes because XSharp
 starts each piece at integer coordinates. The shot and fragment controllers
 share the small-effect pool. At frame 177 the impact owns slot 0 and the
@@ -200,8 +215,9 @@ first six fragments take slots 1 through 6. With 29 slots occupied the
 original capacity admits two pieces, while the expanded pool admits six.
 Of 60 captured fragments from seven groups, 48 retire within clip 5.
 All 48 retire when the low bit of $0B9C differs from the piece index.
-The audit checks this clock condition. Exact frame-by-frame pool occupancy,
-rendered flicker and offscreen removal timing remain unverified.
+The audit checks this clock condition and the engine reproduces all 48
+removal frames with the supplied camera and clock. Exact frame-by-frame
+pool occupancy and composited pixels remain unverified.
 
 ### Road Attacker destruction (partial)
 

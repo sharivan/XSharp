@@ -127,10 +127,11 @@ public partial class CommonEnemyIntegrationTests
     public void RoadAttackerFragmentsMatchBothDirectionsInCarsBeforeVile()
     {
         Prepare(typeof(RoadAttacker));
-        Vector origin = (100, 100);
+        Vector origin = (512, 512);
         var rows = File.ReadLines(Path.Combine(AppContext.BaseDirectory, "Fixtures", "Intro", "debris.csv"))
             .Skip(1).Select(line => Array.ConvertAll(line.Split(','), int.Parse)).ToList();
-        Assert.Equal(36, rows.Count(row => row[3] == 0));
+        Assert.Equal(60, rows.Count(row => row[3] == 0));
+        Assert.Equal(48, rows.Count(row => row[15] == 0));
         foreach (var group in rows.GroupBy(row => row[0]))
         {
             var order = RoadAttackerDebris.Group(group.First()[1]).ToArray();
@@ -145,18 +146,26 @@ public partial class CommonEnemyIntegrationTests
                 fragment.PostSpawn();
                 foreach (var r in slot)
                 {
+                    typeof(BaseEngine).GetProperty(nameof(BaseEngine.FrameCounter))!.SetValue(engine, (long)r[11]);
+                    engine.Camera.SetOrigin(origin + new Vector(r[12] + 128, r[13] + 128), false);
                     if (r[3] > 0)
                     {
                         fragment.PreThink();
                         fragment.DoFrame();
-                        fragment.PostThink();
+                        if (!fragment.MarkedToRemove)
+                            fragment.PostThink();
                     }
+                    string context = $"Frame {r[0] + r[3]}, slot {r[2]:X}, piece {r[4]}";
+                    Assert.True(fragment.MarkedToRemove == (r[15] == 0), context + " retirement");
+                    if (fragment.MarkedToRemove)
+                        continue;
+                    Assert.True(fragment.Visible == (r[14] != 0), context + " visibility");
                     // The native effect slot retains subpixels from its last owner.
                     var delta = fragment.Origin - origin;
                     int[] actual = [delta.X.RawValue >> 8, delta.Y.RawValue >> 8,
                         fragment.Velocity.X.RawValue >> 8, -fragment.Velocity.Y.RawValue >> 8,
                         fragment.Image, fragment.Remaining];
-                    int[] expected = [r[5] - (first[5] & 255), r[6] - (first[6] & 255), .. r[7..]];
+                    int[] expected = [r[5] - (first[5] & 255), r[6] - (first[6] & 255), .. r[7..11]];
                     Assert.True(expected.SequenceEqual(actual),
                         $"Frame {r[0]} slot {r[2]} age {r[3]} expected {string.Join(',', expected)}, got {string.Join(',', actual)}");
                 }

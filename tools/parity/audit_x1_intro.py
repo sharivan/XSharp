@@ -188,24 +188,34 @@ def verify_debris_retirement(scene):
 def debris_rows(directory):
     scene = (directory / 'scene.bin').read_bytes()
     verify_debris_retirement(scene)
-    for frame in (177, 209, 221, 28):
+    for frame in (28, 177, 209, 221, 426, 449, 460):
         car = frame * SIZE + (0xEE8 if frame == 28 else 0xEA8)
         for slot in range(0x1928, 0x1D08, 32):
             address = frame * SIZE + slot
             part = scene[address:address + 32]
             if not part[0] or part[10] != 15 or scene[address - SIZE]:
                 continue
-            for age in range(5):
-                offset = address + age * SIZE
+            for age in range(len(scene) // SIZE - frame):
+                start = (frame + age) * SIZE
+                offset = start + slot
                 sample = scene[offset:offset + 32]
-                if not sample[0] or sample[10:12] != part[10:12]:
-                    break
+                clock = scene[start + 0xB9C]
+                left = int.from_bytes(scene[start+0x1E4D:start+0x1E4F], 'little')
+                top = int.from_bytes(scene[start+0x1E50:start+0x1E52], 'little')
+                # $81:F35E returns before display on the initialization tick.
+                draw = int(bool(age and sample[0] and (clock ^ part[11]) & 1))
+                if draw and not sample[14]:
+                    raise ValueError(f'Missing display flag at {frame + age}')
                 yield (frame, scene[car + 1], slot, age, part[11],
                        int.from_bytes(sample[4:7], 'little') - 256 * int.from_bytes(scene[car+5:car+7], 'little'),
                        int.from_bytes(sample[7:10], 'little') - 256 * int.from_bytes(scene[car+8:car+10], 'little'),
                        int.from_bytes(sample[26:28], 'little', signed=True),
                        int.from_bytes(sample[28:30], 'little', signed=True),
-                       sample[23] & 127, sample[19])
+                       sample[23] & 127, sample[19], clock,
+                       left - int.from_bytes(scene[car+5:car+7], 'little'),
+                       top - int.from_bytes(scene[car+8:car+10], 'little'), draw, int(bool(sample[0])))
+                if not sample[0]:
+                    break
 
 
 def burst_rows(directory):
@@ -434,7 +444,8 @@ def main():
         writer.writerows(carrier_rows(args.captures))
     with (args.output / 'debris.csv').open('w', newline='') as stream:
         writer = csv.writer(stream, lineterminator='\n')
-        writer.writerow(('frame', 'phase', 'slot', 'age', 'piece', 'x256', 'y256', 'vx', 'up', 'image', 'remaining'))
+        writer.writerow(('frame', 'phase', 'slot', 'age', 'piece', 'x256', 'y256', 'vx', 'up', 'image', 'remaining',
+                         'clock', 'relativeLeft', 'relativeTop', 'draw', 'active'))
         writer.writerows(debris_rows(args.captures / '5'))
     with (args.output / 'bursts.csv').open('w', newline='') as stream:
         writer = csv.writer(stream, lineterminator='\n')

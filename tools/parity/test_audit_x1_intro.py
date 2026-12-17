@@ -110,8 +110,20 @@ class IntroTests(unittest.TestCase):
         path = Path(__file__).resolve().parents[2] / 'docs/parity/x1-intro/debris.csv'
         with path.open() as stream:
             rows = list(csv.DictReader(stream))
-        self.assertEqual(len(rows), 138)
-        for frame, count in [(177, 6), (209, 6), (221, 12), (28, 12)]:
+        self.assertEqual(len(rows), 1652)
+        self.assertEqual(sum(int(r['active']) for r in rows), 1604)
+        self.assertEqual(sum(int(r['draw']) for r in rows), 760)
+        outside = []
+        for r in rows:
+            if r['active'] == '0' or r['age'] == '0':
+                continue
+            x = int(r['x256']) // 256 - int(r['relativeLeft'])
+            y = int(r['y256']) // 256 - int(r['relativeTop'])
+            if not (-32 <= x < 288 and -16 <= y < 240):
+                outside.append(r)
+        self.assertEqual(len(outside), 26)
+        self.assertTrue(all(r['draw'] == '0' for r in outside))
+        for frame, count in [(28, 12), (177, 6), (209, 6), (221, 12), (426, 6), (449, 6), (460, 12)]:
             slots = [r['slot'] for r in rows if int(r['frame']) == frame and r['age'] == '0']
             self.assertEqual(len(set(slots)), count)
 

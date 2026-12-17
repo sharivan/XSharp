@@ -89,6 +89,8 @@ internal sealed class RoadAttackerDebris : Sprite, IX1SmallPoolEffect
         base.OnSpawn();
         CheckTouchingEntities = CheckCollisionWithWorld = CheckCollisionWithSolidSprites = false;
         KillOnOffscreen = false;
+        // $81:F35E initializes the image and returns before the display pass.
+        Visible = false;
         Direction = facing;
         Velocity = initialVelocity;
         animation.Set(Art.Table, Parts[piece].Selector, Art.Read);
