@@ -53,9 +53,24 @@ and these terrain receivers share 15 slots at 0D18 (stride 40 hex).
 called by 03:C837. A failed request consumes the row because 03:C7D9
 decrements the cursor before calling the allocator. The integer writes
 at 07:B9FC leave subpixels untouched. Type 2 camera group controllers
-use the separate 16 slots at 1D18 (stride 10 hex). Other type 2 actions
-and directly scripted enemy spawns do not yet compete for these slots.
-The optional limit is independent of the player's physics profile.
+share the separate 16 slots at 1D18 (stride 10 hex) with streamed camera
+locks, dynamic property splitters, player crossings and one-shot checkpoints.
+Other type 2 actions and directly scripted enemy spawns remain outside
+this accounting. The optional limit is independent of the player's physics profile.
+
+X3 type 2 event 00 enters at 03:DD76. The event point controls admission.
+03:DD89 resolves the rectangle from the stage table at 03:DE43.
+03:DDAD tests the integer player position against the rectangle (left and
+top inclusive, right and bottom exclusive) before the retirement check.
+03:DDF3 compares the entire rectangle with the scroll coordinates at
+1E5D and 1E60. On either axis a far edge below scroll minus 64 or a near
+edge at or above scroll plus 320 releases the slot via 02:D917.
+
+The exporter stores CameraEntryOffset relative to the region origin so
+moving the region in a project also moves its marker. Omitting the offset
+keeps the lock resident, including existing X1 and X2 projects. The X3
+package test reconstructs every marker from the offset and matches the
+original event coordinates including duplicates.
 
 LevelSmoke --terrain-blocks checks both entrances of X3/02, the eight
 successive admissions, both scroll edges, retirement, and re-entry after

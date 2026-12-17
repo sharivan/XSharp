@@ -11,6 +11,22 @@ public class CameraLockTrigger : BaseTrigger
 
     private List<Vector> constraints;
 
+    /// <summary>Offset from the region origin to its camera-band activation point.
+    /// Null keeps an authored lock permanently resident.</summary>
+    [Property] public Vector? CameraEntryOffset { get; set; }
+
+    protected override void OnThink()
+    {
+        base.OnThink();
+        if (!SpawnOnNear || !SpawnOnCameraColumn || !CameraEntryOffset.HasValue) return;
+        // X3 03:DDF3 runs after the player test. Both axes use 384 pixels,
+        // including the bottom edge of the original 256-pixel scroll page.
+        var box = Hitbox;
+        int x = Engine.Camera.Left.Floor(), y = Engine.Camera.Top.Floor();
+        if (box.Right < x - 64 || box.Left >= x + 320 || box.Bottom < y - 64 || box.Top >= y + 320)
+            RetireForProximity();
+    }
+
     public IEnumerable<Vector> Constraints => constraints;
 
     /// <summary>Absolute left world boundary. Null preserves the existing or legacy-extension value.</summary>

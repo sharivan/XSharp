@@ -69,7 +69,9 @@ public sealed class CameraEventSpawner : Entity, ICameraUpdateObserver
             }
             else if (entity is Enemies.Enemy enemy && !TryReserveX3Enemy(enemy))
                 continue;
-            else if (entity is Logical.CameraGroup && Engine.UseOriginalObjectSlots && Engine.CurrentGame == Content.OriginalGame.X3)
+            else if (Engine.UseOriginalObjectSlots && Engine.CurrentGame == Content.OriginalGame.X3 &&
+                    entity is Logical.CameraGroup or Triggers.CameraLockTrigger or Triggers.ChangeDynamicPropertyTrigger
+                        or Triggers.CheckpointTriggerOnce or Triggers.PlayerCrossingTrigger)
             {
                 // Type 2 controllers have a separate bank of 16 small slots.
                 var events = SnesObjectPoolController.GetOrCreate(Engine, 0x1D18, 16, 16, Content.OriginalGame.X3);

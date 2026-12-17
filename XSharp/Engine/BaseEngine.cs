@@ -4589,16 +4589,22 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
     }
 
     public EntityReference<CameraLockTrigger> AddCameraLockTrigger(Box boundingBox, IEnumerable<Vector> extensions)
+        => AddCameraLockTrigger(boundingBox, extensions, null);
+
+    internal EntityReference<CameraLockTrigger> AddCameraLockTrigger(Box boundingBox, IEnumerable<Vector> extensions, Vector? entryOffset)
     {
         CameraLockTrigger trigger = Entities.Create<CameraLockTrigger>(new
         {
-            boundingBox.Origin,
+            Origin = boundingBox.Origin + (entryOffset ?? Vector.NULL_VECTOR),
             Hitbox = boundingBox
         });
 
         trigger.AddConstraints(extensions);
-
-        trigger.Spawn();
+        trigger.CameraEntryOffset = entryOffset;
+        if (entryOffset.HasValue)
+            trigger.Place(false);
+        else
+            trigger.Spawn();
         return trigger;
     }
 

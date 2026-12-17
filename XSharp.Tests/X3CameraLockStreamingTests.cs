@@ -1,0 +1,102 @@
+using System.Text.Json;
+using XSharp.Engine.Entities;
+using XSharp.Engine.Entities.Logical;
+using XSharp.Engine.Entities.Triggers;
+using XSharp.Engine.Graphics;
+using XSharp.Engine.IO;
+using XSharp.Math.Fixed.Geometry;
+using Xunit;
+
+namespace XSharp.Tests;
+
+public partial class CommonEnemyIntegrationTests
+{
+    private void PrepareX3Locks()
+    {
+        PrepareEventSpawning();
+        engine.UseOriginalObjectSlots = true;
+        foreach (var type in new[] { typeof(CameraLockTrigger), typeof(CameraGroup), typeof(ChangeDynamicPropertyTrigger) })
+            Get<Dictionary<string, PrecacheAction>>("precacheActions")[type.AssemblyQualifiedName!] = new(type) { Called = true };
+        var fixture = LevelPackageTests.Fixture();
+        fixture["level.json"]["game"] = "X3";
+        fixture["entities/entities.json"].AsArray().Add(JsonSerializer.SerializeToNode(new
+        {
+            ClassName = "trigger_camera_lock",
+            Properties = new
+            {
+                boundingBox = new { origin = new { x = 200, y = 96 }, mins = new { x = 0, y = 0 }, maxs = new { x = 120, y = 64 } },
+                extensions = Array.Empty<object>(), MinimumY = 32, CameraEntryOffset = new { x = 120, y = 32 }
+            }
+        }));
+        using var archive = LevelPackageTests.Archive(fixture);
+        var package = LevelPackage.Read(archive);
+        Set("customLevel", new JsonLevelLoader(package));
+        foreach (var action in LevelEntityLoader.Prepare(package)) action(engine);
+    }
+
+    [Theory]
+    [InlineData(-119, 0, false)]
+    [InlineData(-120, 0, true)]
+    [InlineData(64, -223, false)]
+    [InlineData(64, -224, true)]
+    [InlineData(384, 0, false)]
+    [InlineData(385, 0, true)]
+    [InlineData(64, 224, false)]
+    [InlineData(64, 225, true)]
+    public void X3CameraLockUsesEntryPointForAdmissionAndWholeRegionForRetirement(int left, int top, bool retire)
+    {
+        PrepareX3Locks();
+        var region = Assert.Single(engine.Entities.OfType<CameraLockTrigger>());
+        var scanner = Assert.Single(engine.Entities.OfType<CameraEventSpawner>());
+        scanner.OnCameraUpdated();
+        Assert.False(region.Spawning);
+        engine.Camera.SetOrigin(192, 128, false);
+        scanner.OnCameraUpdated();
+        Assert.True(region.Spawning);
+        FinishSpawn(region);
+        Assert.Equal(new Vector(320, 128), region.Origin);
+        Assert.Equal(new Vector(260, 128), region.Hitbox.Center);
+        Assert.Equal(0x1D18, region.CameraEventSlotAddress);
+        engine.Camera.SetOrigin(left + 128, top + 128, false);
+        region.PreThink();
+        region.DoFrame();
+        Assert.Equal(retire, region.MarkedToRemove);
+        Assert.Equal(retire ? 0 : 0x1D18, region.CameraEventSlotAddress);
+        if (!retire) return;
+        FinishRemoval(region);
+        engine.Camera.SetOrigin(128, 128, false);
+        scanner.OnCameraUpdated();
+        engine.Camera.SetOrigin(192, 128, false);
+        scanner.OnCameraUpdated();
+        Assert.True(region.Spawning);
+        FinishSpawn(region);
+        Assert.Equal(new Vector(260, 128), region.Hitbox.Center);
+    }
+
+    [Fact]
+    public void X3CameraSplittersAndTerrainCompeteWithLocksOnlyInTheSmallEventPool()
+    {
+        PrepareX3Locks();
+        var region = Assert.Single(engine.Entities.OfType<CameraLockTrigger>());
+        var resident = engine.AddCameraLockTrigger(new Box(0, 0, 120, 64), []).Target;
+        Assert.True(resident.Spawning);
+        var splitters = Enumerable.Range(0, 15).Select(i => engine.AddChangeDynamicPropertyTrigger(
+            (60 + i, 128), DynamicProperty.PALETTE, 1, 0, SplitterTriggerOrientation.VERTICAL, true).Target).ToArray();
+        var group = engine.Entities.Create<CameraGroup>(new { Origin = new Vector(96, 128), Members = "wall" }).Target;
+        group.Place();
+        var scanner = Assert.Single(engine.Entities.OfType<CameraEventSpawner>());
+        scanner.OnCameraUpdated();
+        Assert.True(group.Spawning);
+        Assert.All(splitters, s => Assert.True(s.Spawning));
+        Assert.Equal(0, resident.CameraEventSlotAddress);
+        engine.Camera.SetOrigin(192, 128, false);
+        scanner.OnCameraUpdated();
+        Assert.False(region.Spawning);
+        group.Kill();
+        engine.Camera.SetOrigin(128, 128, false);
+        scanner.OnCameraUpdated();
+        engine.Camera.SetOrigin(192, 128, false);
+        scanner.OnCameraUpdated();
+        Assert.True(region.Spawning);
+    }
+}

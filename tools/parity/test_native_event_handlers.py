@@ -15,6 +15,18 @@ ROMS = {g: Path(os.environ.get("XSHARP_TEST_ROM_" + g, str(ROOT / "XSharp/Assets
 
 class NativeEventHandlersTests(unittest.TestCase):
     @unittest.skipUnless(ROMS["X3"].is_file(), "Provide the supported X3 ROM.")
+    def test_x3_camera_lock_dispatch_player_bounds_and_retirement(self):
+        rom = ROMS["X3"].read_bytes()
+        rom = rom[len(rom) % 32768:]
+        for address, length, digest in (
+            (0x03DD76, 15, "7e3a070299e5cc65c6617dcb1981b76e3f6c318ffef58609b2390b2f16aa52d0"),
+            (0x03DD85, 110, "246dda0a1ad1feb9b4fb826cc851ac6779fb45e2c824b96c291465f1d165c04a"),
+            (0x03DDF3, 80, "4ecfd343df672bb7888921c7919cbcc9e2f3143754257310c216221ca826d28a"),
+        ):
+            pc = (address >> 16) * 32768 + (address & 32767)
+            self.assertEqual(hashlib.sha256(rom[pc:pc + length]).hexdigest(), digest, hex(address))
+
+    @unittest.skipUnless(ROMS["X3"].is_file(), "Provide the supported X3 ROM.")
     def test_x3_terrain_geometry_and_foreground_runs(self):
         rom = ROMS["X3"].read_bytes()
         rom = rom[len(rom) % 32768:]

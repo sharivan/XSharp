@@ -408,7 +408,9 @@ internal static class LevelEntityLoader
                 var box = properties.TryGetProperty("boundingBox", out var value) ? value : properties.GetProperty("boudingBox");
                 var bounds = JsonLevelLoader.Bounds(box);
                 var extensions = properties.GetProperty("extensions").EnumerateArray().Select(JsonLevelLoader.Position).ToArray();
-                result.Add(engine => ApplyMetadata(engine.AddCameraLockTrigger(bounds, extensions), properties, editorTarget, outputIdentity));
+                Vector? offset = properties.TryGetProperty("CameraEntryOffset", out var entry) && entry.ValueKind != JsonValueKind.Null
+                    ? JsonLevelLoader.Position(entry) : null;
+                result.Add(engine => ApplyMetadata(engine.AddCameraLockTrigger(bounds, extensions, offset), properties, editorTarget, outputIdentity));
             }
             else if (name == "env_palette_animation")
             {

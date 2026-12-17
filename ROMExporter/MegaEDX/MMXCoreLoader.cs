@@ -511,6 +511,8 @@ public partial class MMXCoreLoader(LevelWriter writer) : MMXCore
                                 if (screenMask == 0x1517 && colorMath == 0x7F02)
                                     props.targetname = "fortress_blend_lock";
 
+                                if (Type == 2)
+                                    props.CameraEntryOffset = new Vector(info.xpos, info.ypos) - boudingBox.Origin;
                                 props.boudingBox = boudingBox;
                                 props.extensions = extensions;
                                 writer.AddEntity("trigger_camera_lock", props);
