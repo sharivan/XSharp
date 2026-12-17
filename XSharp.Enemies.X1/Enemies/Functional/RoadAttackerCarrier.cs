@@ -190,12 +190,14 @@ internal sealed class RoadCarrierMotion
 }
 
 [Entity("logic_road_attacker_carrier")]
-public sealed class RoadAttackerCarrier : Entity
+public sealed class RoadAttackerCarrier : Entity, ICameraUpdateObserver
 {
     private RoadCarrierMotion motion;
     private int startup, retired;
     private bool activated;
     private int lockedLeft;
+    private bool closingBounds;
+    private int publishedLeft, publishedRight;
     private EntityReference anchor;
     private bool recall, boarded, departureClear;
 
@@ -238,6 +240,7 @@ public sealed class RoadAttackerCarrier : Entity
         motion = null;
         activated = false;
         lockedLeft = -1;
+        closingBounds = false;
         anchor = null;
         recall = boarded = departureClear = false;
         startup = retired = 0;
@@ -288,7 +291,10 @@ public sealed class RoadAttackerCarrier : Entity
         if (motion.CameraLeft != lockedLeft)
         {
             lockedLeft = motion.CameraLeft;
-            SetHorizontalBounds(lockedLeft, lockedLeft + camera.Width.Floor());
+            var bounds = Engine.CameraConstraintsBox;
+            publishedLeft = bounds.Left.Floor();
+            publishedRight = bounds.Right.Floor();
+            closingBounds = true;
         }
         if (previous == 8 && motion.Step == 10)
             BossArrival?.Invoke(this);
@@ -300,12 +306,40 @@ public sealed class RoadAttackerCarrier : Entity
             EncounterEnded?.Invoke(this);
         // A map without an encounter controller must remain playable.
         if (motion.Finished || motion.Step == 14 && !motion.HoldingPlayer && targetX == null)
-        {
-            var bounds = Engine.CameraConstraintsBox;
-            if (bounds.Left == lockedLeft && bounds.Right == lockedLeft + camera.Width.Floor())
-                SetHorizontalBounds(6976, 7680);
             Kill();
+    }
+
+    protected override void OnDeath()
+    {
+        Engine.Player?.EndEncounterHold(this);
+        var bounds = Engine.CameraConstraintsBox;
+        if (lockedLeft >= 0 && bounds.Left == publishedLeft && bounds.Right == publishedRight)
+            SetHorizontalBounds(6976, 7680);
+        closingBounds = false;
+        base.OnDeath();
+    }
+
+    public void OnCameraUpdated()
+    {
+        if (!closingBounds || MarkedToRemove)
+            return;
+
+        // The camera consumes the previous effective bounds before $1E56/58
+        // close toward the $1E5E/60 request. Leave a newer map lock alone.
+        var bounds = Engine.CameraConstraintsBox;
+        if (bounds.Left != publishedLeft || bounds.Right != publishedRight)
+        {
+            closingBounds = false;
+            publishedLeft = publishedRight = -1;
+            return;
         }
+        var camera = Engine.Camera;
+        int left = camera.Left.Floor();
+        int width = camera.Width.Floor();
+        publishedLeft = System.Math.Min(lockedLeft, left + 2);
+        publishedRight = System.Math.Max(lockedLeft, left - 2) + width;
+        closingBounds = publishedLeft != lockedLeft || publishedRight != lockedLeft + width;
+        SetHorizontalBounds(publishedLeft, publishedRight);
     }
 
     private void SetHorizontalBounds(int left, int right)

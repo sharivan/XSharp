@@ -369,6 +369,28 @@ constrained by the ordinary flight limit ($88:9719). $88:9614 tests
 the signed distance from X to ship X minus 180 in [-8, 7] before
 moving half a pixel, including on the last alignment update.
 
+The horizontal request and the effective limits are distinct. In
+`handoff-camera.csv`, clip 5 frame 479 already has $1E5E/$1E60 at 7286.
+The displayed left edge ($1E4D) is still 7190. The effective minimum
+($1E56) is 7192 and maximum ($1E58) is 7286. After scrolling, the minimum
+closes by two pixels per update. Clip 5 ends at 7210 and clip 6 resumes
+at 7212 after the duplicate initial snapshot. The camera reaches 7286 on
+clip 6 frame 38. The regression runs the engine's camera and carrier
+together for 50 updates from the starting position, with a stationary
+player at X=7318. The controller relinquishes the transition if a new
+horizontal map constraint replaces it. Removing it mid-transition releases
+the player and restores the road bounds if still owned. These cancellation
+cases are engine safeguards. Later changes during the encounter are separate.
+
+The two later requests originate outside the carrier. At clip 6 frame 813,
+$83:D43B clears carry before adding -128 to player X (7331), setting both
+requested limits to 7203. At frame 1674, $88:A5FB adds -96 to the X of
+actor $33 (7347), requesting 7251. For these already pinned views both
+effective limits step together by up to two pixels after the camera moves.
+`verify_encounter_relocks` checks the requests and effective limits through
+arrival at frames 855 and 1698. This is capture validation only. Wiring
+those requests into the respective encounter actions is still pending.
+
 The graphics wait at $88:963C depends on the transfer queue. XSharp
 models the observed 33 updates. $88:9773 places actor $32 at integer
 ship X, Y minus 64 before the bob. On clip 6 frame 211 this is

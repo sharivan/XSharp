@@ -755,9 +755,11 @@ public partial class CommonEnemyIntegrationTests
     }
 
     [Theory]
-    [InlineData(false)]
-    [InlineData(true)]
-    public void RoadAttackerCarrierWaitsForPlayerThenCreatesLinkedVehicles(bool encounter)
+    [InlineData(false, false, false)]
+    [InlineData(true, false, false)]
+    [InlineData(true, true, false)]
+    [InlineData(true, true, true)]
+    public void RoadAttackerCarrierWaitsForPlayerThenCreatesLinkedVehicles(bool encounter, bool cancel, bool replaceBounds)
     {
         Prepare(typeof(RoadAttacker));
         Set("cameraConstraints", new List<Vector>());
@@ -767,11 +769,13 @@ public partial class CommonEnemyIntegrationTests
         Get<Dictionary<string, PrecacheAction>>("precacheActions")[type.AssemblyQualifiedName!] =
             new PrecacheAction(type) { Called = true };
         var player = Target();
+        typeof(BaseEngine).GetProperty("World")!.SetValue(engine, new XSharp.Engine.World.World(4, 32));
         player.Origin = (7007, 436);
         var carrier = engine.Entities.Create<RoadAttackerCarrier>(new { Origin = new Vector(6848, 384) }).Target;
         carrier.Spawn();
-        carrier.NotifySpawn();
-        carrier.PostSpawn();
+        Get<EntitySet<Entity>>("spawnedEntities").Remove(carrier);
+        Set("aliveEntities", new EntitySet<Entity>());
+        FinishSpawn(carrier);
         void Advance()
         {
             carrier.PreThink();
@@ -843,8 +847,39 @@ public partial class CommonEnemyIntegrationTests
         Assert.Equal(6976, engine.CameraConstraintsBox.Left.Floor());
         foreach (var car in cars)
             car.Kill();
-        for (int i = 0; i < 3; i++)
+        Advance();
+        Advance();
+        engine.Camera.SetOrigin((7318, 384), false);
+        engine.Camera.FocusOn = player;
+        var trace = File.ReadLines(Path.Combine(AppContext.BaseDirectory, "Fixtures", "Intro", "handoff-camera.csv"))
+            .Skip(1).Select(line => Array.ConvertAll(line.Split(','), int.Parse)).ToArray();
+        Assert.Equal(50, trace.Length);
+        foreach (var row in trace)
+        {
             Advance();
+            engine.Camera.PostThink();
+            engine.NotifyCameraUpdated();
+            var bounds = engine.CameraConstraintsBox;
+            Assert.True(engine.Camera.Left.Floor() == row[2],
+                $"Clip {row[0]} frame {row[1]} expected left {row[2]}, got {engine.Camera.Left}");
+            Assert.Equal(row[3], bounds.Left.Floor());
+            Assert.Equal(row[4], bounds.Right.Floor() - engine.Camera.Width.Floor());
+            Assert.True(player.InputLocked);
+            if (cancel && row[0] == 6 && row[1] == 1)
+            {
+                var nextBounds = new Box(7100, 256, 480, 224);
+                if (replaceBounds)
+                {
+                    engine.CameraConstraintsBox = nextBounds;
+                    engine.NotifyCameraUpdated();
+                    Assert.Equal(nextBounds, engine.CameraConstraintsBox);
+                }
+                carrier.Kill();
+                Assert.False(player.InputLocked);
+                Assert.Equal(replaceBounds ? nextBounds : new Box(6976, 256, 704, 224), engine.CameraConstraintsBox);
+                return;
+            }
+        }
         Assert.True(player.InputLocked);
         Assert.Equal(Vector.NULL_VECTOR, player.Velocity);
         Assert.Equal(7286, engine.CameraConstraintsBox.Left.Floor());

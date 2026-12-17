@@ -162,6 +162,25 @@ def handoff_rows(captures):
                    read(0x1E5E), read(0x1E60), int(read(0xEA8, 1) != 0 and read(0xEB2, 1) == 50))
 
 
+def verify_encounter_relocks(scene):
+    # Clip 6. These two writes originate outside the carrier controller.
+    def word(frame, address):
+        start = frame * SIZE + address
+        return int.from_bytes(scene[start:start + 2], 'little')
+
+    for first, last, source, offset in ((813, 855, 0xBAD, 128), (1674, 1698, 0xEED, 96)):
+        if source == 0xEED and scene[first * SIZE + 0xEE8 + 10] != 0x33:
+            raise ValueError('Unexpected camera anchor for escape')
+        target = word(first, source) - offset
+        left = word(first - 1, 0x1E4D)
+        for frame in range(first, last + 1):
+            effective = left + max(-2, min(2, target - left))
+            actual = tuple(word(frame, field) for field in (0x1E4D, 0x1E56, 0x1E58, 0x1E5E, 0x1E60))
+            if actual != (left, effective, effective, target, target) or (left == target) != (frame == last):
+                raise ValueError(f'Unexpected encounter camera at {frame}: {actual}')
+            left = effective
+
+
 def verify_debris_retirement(scene):
     # Use the simulation clock, not the movie frame index. The final two
     # groups still have fragments in flight at the end of this capture.
@@ -434,6 +453,16 @@ def main():
         writer.writerow(('frame', 'clock', 'targetX', 'recall', 'boarded', 'clear', 'step', 'timer',
                          'x256', 'y256', 'finished'))
         writer.writerows(return_rows(args.captures / '6'))
+    verify_encounter_relocks((args.captures / '6' / 'scene.bin').read_bytes())
+    with (args.output / 'handoff-camera.csv').open('w', newline='') as stream:
+        writer = csv.writer(stream, lineterminator='\n')
+        writer.writerow(('clip', 'frame', 'left', 'effectiveMin', 'effectiveMax', 'requestedMin', 'requestedMax'))
+        for clip, frames in ((5, range(479, 490)), (6, range(1, 40))):
+            scene = (args.captures / str(clip) / 'scene.bin').read_bytes()
+            for frame in frames:
+                start = frame * SIZE
+                writer.writerow((clip, frame, *(int.from_bytes(scene[start+i:start+i+2], 'little')
+                                               for i in (0x1E4D, 0x1E56, 0x1E58, 0x1E5E, 0x1E60))))
     with (args.output / 'handoff.csv').open('w', newline='') as stream:
         writer = csv.writer(stream, lineterminator='\n')
         writer.writerow(('clip', 'frame', 'clock', 'playerX', 'step', 'timer', 'x', 'y', 'vx', 'left', 'right', 'boss'))

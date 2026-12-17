@@ -106,6 +106,18 @@ class IntroTests(unittest.TestCase):
         first = next(r for r in rows if r['boss'] == '1')
         self.assertEqual((first['clip'], first['frame']), ('6', '211'))
 
+    def test_carrier_camera_closes_after_scroll_across_save_boundary(self):
+        path = Path(__file__).resolve().parents[2] / 'docs/parity/x1-intro/handoff-camera.csv'
+        with path.open() as stream:
+            rows = [tuple(map(int, row)) for row in list(csv.reader(stream))[1:]]
+        self.assertEqual(len(rows), 50)
+        self.assertEqual(rows[10][:3], (5, 489, 7210))
+        self.assertEqual(rows[11][:3], (6, 1, 7212))
+        for tick, (_, _, left, lower, upper, target_min, target_max) in enumerate(rows):
+            self.assertEqual((target_min, target_max), (7286, 7286))
+            self.assertEqual(left, min(7190 + 2 * tick, target_min))
+            self.assertEqual((lower, upper), (min(left + 2, target_min), target_max))
+
     def test_vehicle_fragment_samples(self):
         path = Path(__file__).resolve().parents[2] / 'docs/parity/x1-intro/debris.csv'
         with path.open() as stream:
