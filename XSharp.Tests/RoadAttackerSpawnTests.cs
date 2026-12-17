@@ -194,9 +194,10 @@ public partial class CommonEnemyIntegrationTests
         Assert.Equal(2, slots.Pool.FreeCount);
         // Another entity can take a slot before the queued car initializes.
         Assert.True(slots.Pool.TryAllocate(5000, out _));
-        car.CreateResources();
-        car.NotifySpawn();
+        engine.AdvanceEntityControllers(false);
         Assert.True(car.MarkedToRemove);
+        Assert.False(car.Visible);
+        Assert.DoesNotContain<Entity>(car, Get<EntitySet<Entity>>("aliveEntities").AsEnumerable());
         Assert.Equal(2, slots.Pool.FreeCount);
         Assert.Empty(engine.Entities.OfType<RoadAttackerBody>());
         Assert.Empty(engine.Entities.OfType<RoadAttackerClamp>());
@@ -229,41 +230,50 @@ public partial class CommonEnemyIntegrationTests
         Assert.Equal(0xEE8, oldCar.Address);
         slots.Pool.Release(5000, new Vector(FixedSingle.FromSubpixels(212), FixedSingle.FromSubpixels(6)));
         slots.Pool.Release(5001, new Vector(FixedSingle.FromSubpixels(64), FixedSingle.FromSubpixels(240)));
-        var carrierY = File.ReadLines(Path.Combine(AppContext.BaseDirectory, "Fixtures", "Intro", "carrier.csv"))
-            .Skip(1).Select(line => Array.ConvertAll(line.Split(','), int.Parse))
-            .Where(row => row[0] == 5).ToDictionary(row => row[1], row => row[9] >> 8);
+        var flight = new RoadCarrierMotion(7040, 256);
+        var combat = File.ReadLines(Path.Combine(AppContext.BaseDirectory, "Fixtures", "Intro", "delivered-combat.csv"))
+            .Skip(1).Select(line => Array.ConvertAll(line.Split(','), int.Parse)).ToDictionary(row => row[0]);
+        int delivered = 0, checkedFrames = 0;
         RoadAttackerClamp clamp = null!;
         RoadAttacker car = null!;
         RoadAttackerBody shell = null!;
         RoadAttackerMotion motion = null!;
         var retirements = new List<int>();
-        foreach (var line in File.ReadLines(Path.Combine(AppContext.BaseDirectory, "Fixtures", "Intro", "delivered-combat.csv")).Skip(1))
+        foreach (var line in File.ReadLines(Path.Combine(AppContext.BaseDirectory, "Fixtures", "Intro", "carrier.csv")).Skip(1))
         {
-            var r = Array.ConvertAll(line.Split(','), int.Parse);
-            var position = new Vector(FixedSingle.FromSubpixels(r[11]), FixedSingle.FromSubpixels(r[12])) - shift;
-            if (r[3] != 0)
+            var sample = Array.ConvertAll(line.Split(','), int.Parse);
+            int retired = (int)type.GetField("retired", flags)!.GetValue(carrier)!;
+            Assert.Equal(sample[4], retired);
+            int Random() => sample[6] switch { 200 => 0, 30 => 2, 100 => 4, 60 => 6, _ => throw new InvalidDataException(line) };
+            bool emitted = false;
+            flight.Advance(sample[3], (sample[2] & 1) == 0, Random, origin =>
             {
-                carrier.Origin = new Vector(r[4], r[5]) - shift;
-                player.Origin = new Vector(r[6], 431) - shift;
+                carrier.Emit(origin - shift);
+                emitted = true;
+                delivered++;
+            }, retired);
+            carrier.Origin = flight.Position - shift;
+            player.Origin = new Vector(sample[3], 431) - shift;
+            if (sample[0] != 5 || !combat.TryGetValue(sample[1], out var r))
+            {
+                Assert.False(emitted);
+                continue;
             }
-            if (r[1] == 0)
+            checkedFrames++;
+            Assert.Equal(r[1] == 0, emitted);
+            var position = new Vector(FixedSingle.FromSubpixels(r[11]), FixedSingle.FromSubpixels(r[12])) - shift;
+            if (emitted)
             {
-                // The drop precedes the carrier's vertical bob in the same update.
-                carrier.Emit(new Vector(r[4], carrierY[r[0] - 1] - 48) - shift);
+                engine.AdvanceEntityControllers(false);
                 car = engine.Entities.OfType<RoadAttacker>().Single(c => !c.MarkedToRemove);
                 Assert.True(slots.Pool.TryGetOwnedSlot(car.Index, out var owned));
                 Assert.Equal(0xEA8, owned.Address);
                 Assert.Equal(position, car.Origin);
-                car.CreateResources();
-                car.NotifySpawn();
-                car.PostSpawn();
+                Assert.True(car.Alive);
                 shell = engine.Entities.OfType<RoadAttackerBody>().Single(s => !s.MarkedToRemove);
-                shell.CreateResources();
-                shell.NotifySpawn();
-                shell.PostSpawn();
                 clamp = engine.Entities.OfType<RoadAttackerClamp>().Single(s => !s.MarkedToRemove);
-                clamp.NotifySpawn();
-                clamp.PostSpawn();
+                Assert.True(shell.Alive);
+                Assert.True(clamp.Alive);
                 Assert.Equal(0xEE8, shell.Slot.Address);
                 Assert.Equal(0xF28, clamp.Slot.Address);
                 motion = (RoadAttackerMotion)typeof(RoadAttacker).GetField("motion", flags)!.GetValue(car)!;
@@ -297,8 +307,11 @@ public partial class CommonEnemyIntegrationTests
             int[] observed = [car.Health.Ceil(), motion.Phase, motion.Step,
                 (car.Origin.X + shift.X).RawValue >> 8, (car.Origin.Y + shift.Y).RawValue >> 8,
                 motion.Wheels.Frame, car.BodyFrame, car.BodyOffset];
-            Assert.True(observed.SequenceEqual(r[8..]), $"Expected {line}, actual {string.Join(',', observed)}");
+            Assert.True(observed.SequenceEqual(r[8..]), $"Expected {string.Join(',', r)}, actual {string.Join(',', observed)}");
         }
+        Assert.Equal(2, delivered);
+        Assert.Equal(376, checkedFrames);
+        Assert.Equal(10, flight.Phase);
         Assert.Equal(new[] { 236, 475 }, retirements);
     }
 

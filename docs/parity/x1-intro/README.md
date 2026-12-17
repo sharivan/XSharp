@@ -254,11 +254,17 @@ Clip 5 (`delivered-combat.csv`) tracks both deliveries through removal, frames
 clamp at $0F28 follow integer coordinates with independent fractions 64/240
 and 0/0. Both clamps disappear after 169 ticks.
 
-RoadAttackerSpawnTests seeds the prior slot contents once, supplies carrier
-and player positions, a flat floor and recorded hit events, and runs the
-linked actors through both destructions. The second allocation depends on
-the first release. Coverage excludes continuous traversal from the prior
-clip, projectile collision timing and rendered output.
+RoadAttackerSpawnTests seeds the prior slot contents once and runs the
+carrier from clip 4 frame 966 to clip 5 frame 476. It supplies the player X,
+clock parity, random turn durations, a flat floor and recorded hits. Both
+emissions use the computed flight path before bobbing. The engine initializes
+the chassis, shell and clamp together on the delivery update, with motion
+starting on the next update. Only explicitly linked companions join that
+initialization pass. Ordinary road placements keep their normal scheduling.
+
+The second allocation depends on the first release. The carrier uses actual
+retirement credits to enter phase 10 on frame 476. Coverage excludes player
+input simulation, projectile collision timing and rendered output.
 
 ### Intro encounter controller
 

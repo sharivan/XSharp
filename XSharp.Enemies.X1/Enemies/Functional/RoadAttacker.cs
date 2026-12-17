@@ -10,7 +10,7 @@ using XSharp.Math.Fixed.Geometry;
 namespace XSharp.Enemies.X1;
 
 /// <summary>X1 Intro driver, moving platform and stopped chassis.</summary>
-public sealed class RoadAttacker : OriginalAnimatedEnemy
+public sealed class RoadAttacker : OriginalAnimatedEnemy, ILinkedSpawn
 {
     public static EnemyDefinition Data { get; } = new(typeof(RoadAttacker), new(EnemyMotion.Charge, EnemyAttack.Horizontal, EnemyDefense.Normal, Health: 5, Damage: 2, Speed: 2, Range: 240, Period: 100, Active: 72, JumpSpeed: 4, ShotSpeed: 4), nativeAnimation: true);
     public override EnemyDefinition Definition => Data;
@@ -27,6 +27,17 @@ public sealed class RoadAttacker : OriginalAnimatedEnemy
     private RoadAttackerMotion motion;
     private EntityReference<RoadAttackerBody> body;
     private bool coasting;
+    private EntityReference<RoadAttackerClamp> deliveryClamp;
+    public override bool InitializeInCurrentUpdate => Carrier?.Target is RoadAttackerCarrier;
+
+    IEnumerable<Entity> ILinkedSpawn.SpawnCompanions
+    {
+        get
+        {
+            yield return body?.Target;
+            yield return deliveryClamp?.Target;
+        }
+    }
 
     /// <summary>Optional moving anchor that lowers and launches the vehicle.</summary>
     public EntityReference Carrier { get; set; }
@@ -39,6 +50,7 @@ public sealed class RoadAttacker : OriginalAnimatedEnemy
         motion = new(Origin, Carrier?.Target != null);
         OriginalAnimation = motion.Wheels;
         body = null;
+        deliveryClamp = null;
         // $81:D6A5 cancels the delivery if either companion cannot be allocated.
         var slots = RoadAttackerCarrier.EnemySlots(Engine);
         if (motion.InDelivery && (Engine.Entities.Count > Consts.MAX_ENTITIES - 2 ||
@@ -60,7 +72,8 @@ public sealed class RoadAttacker : OriginalAnimatedEnemy
             }
             if (motion.InDelivery)
             {
-                RoadAttackerClamp clamp = Engine.Entities.Create<RoadAttackerClamp>();
+                deliveryClamp = Engine.Entities.Create<RoadAttackerClamp>();
+                var clamp = deliveryClamp.Target;
                 clamp.Carrier = Carrier;
                 clamp.Origin = Carrier.Target.Origin.RoundToFloor() - new Vector(0, 33);
                 clamp.Spawn();

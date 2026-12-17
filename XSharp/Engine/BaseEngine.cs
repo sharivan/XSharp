@@ -2154,14 +2154,27 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
 
     private void InitializeLateSpawns(Func<Entity, bool> canUpdate, bool afterCamera = false)
     {
-        // Snapshot first: an initializer may request another spawn, which must
-        // wait for the next update rather than recursively extending this phase.
+        // Only explicit companions join this snapshot. Never recurse into their spawns.
         foreach (var entity in spawnedEntities.Where(entity => !IsInterfaceEntity(entity) && entity.InitializeInCurrentUpdate && entity.UpdateAfterCamera == afterCamera &&
             !entity.MarkedToRemove && canUpdate(entity)).ToArray())
         {
-            spawnedEntities.Remove(entity);
+            if (!spawnedEntities.Remove(entity))
+                continue;
             CompleteEntitySpawn(entity);
+            if (entity.MarkedToRemove)
+                continue;
             entity.PreThink();
+            if (entity.MarkedToRemove || entity is not ILinkedSpawn group)
+                continue;
+            foreach (var part in group.SpawnCompanions)
+            {
+                if (part == null || part.MarkedToRemove || part.UpdateAfterCamera != afterCamera ||
+                    IsInterfaceEntity(part) || !canUpdate(part) || !spawnedEntities.Remove(part))
+                    continue;
+                CompleteEntitySpawn(part);
+                if (!part.MarkedToRemove)
+                    part.PreThink();
+            }
         }
     }
 

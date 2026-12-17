@@ -13,6 +13,12 @@ using SerializableAttribute = XSharp.Serialization.SerializableAttribute;
 
 namespace XSharp.Engine.Entities;
 
+/// <summary>Explicit companions to initialize alongside a late spawn, one level deep.</summary>
+public interface ILinkedSpawn
+{
+    IEnumerable<Entity> SpawnCompanions { get; }
+}
+
 public enum TouchingKind
 {
     VECTOR,
