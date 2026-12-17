@@ -9,6 +9,38 @@ using XSharp.Math.Fixed.Geometry;
 
 internal static class LevelAnimationSmoke
 {
+    internal static int RunCurrentField(BaseEngine engine)
+    {
+        for (int i = 0; i < 300; i++) BaseEngine.RunSingleFrame();
+        var fields = engine.Entities.OfType<XSharp.Engine.Entities.Triggers.TriggerPush>().ToArray();
+        Require(fields.Length == 12 && fields.All(field => field.Alive), "Missing current volumes.");
+        var player = engine.Player;
+        player.GodMode = true;
+        engine.Camera.FocusOn = null!;
+        engine.NoCameraConstraints = true;
+        engine.Camera.SetOrigin((3750, 1152), false);
+        void Step(int y, int shift)
+        {
+            player.Origin = (3750, y);
+            player.Velocity = (0, 1);
+            BaseEngine.RunSingleFrame();
+            Require(player.Origin.X == 3750 + shift && player.Velocity.X == 0,
+                $"Current at {y} expected {shift}, got {player.Origin}, velocity {player.Velocity}.");
+        }
+        Step(1136, -2);
+        Step(1152, -2);
+        var motor = engine.Entities.OfType<Breakable>().Single(e => e.TargetName == "lower_current_motor");
+        Require(motor.Alive && motor.TryResolveWeaponDamage(new("ride_armor", "punch"), 1, out var damage)
+            && damage == 16 && !motor.TryResolveWeaponDamage(new("buster"), 1, out _), "Wrong current motor damage policy.");
+        motor.BreakInput();
+        engine.EntityOutputs.Drain();
+        Require(fields.Where(f => f.TargetName == "lower_current").All(f => !f.Enabled), "Motor did not disable its current.");
+        Step(1152, 0);
+        Step(1136, -2);
+        Console.WriteLine("PASS X3 upper and lower current displacement and isolation");
+        return 0;
+    }
+
     internal static int RunDebrisMaterial(BaseEngine engine)
     {
         for (int i = 0; i < 300; i++) BaseEngine.RunSingleFrame();

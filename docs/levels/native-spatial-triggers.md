@@ -6,6 +6,33 @@ retain bounded control spans for the same three ROMs as the
 This review covers camera event 00 and dynamic events 15..1A. Other type2
 events, indirect extra actions and all placements still require review.
 
+## X3/04 current and motors (type 2, events 0E and 0C)
+
+39:BB61 filters repeated activation markers and 39:BB9F selects the
+vertical interval using bits 0 and 1 of 1FE0. The upper and lower halves
+are [1088,1152) and [1152,1216). With both bits set the current stops.
+39:BBC0 uses the player's integer X to search the nine five-byte records
+at 06:E06B backwards. 04:DB6F applies signed horizontal displacement
+only when at least one stored velocity component is nonzero and the player
+passes 04:DC23. The independent cosmetic path starts at 39:BBF2.
+
+The X3/04 regeneration hook merges equal adjacent speeds and emits six
+trigger_push volumes per half. The player origin selects half-open bounds.
+OnlyMoving ignores stationary players. External velocity leaves stored
+velocity unchanged and goes through the host collision solver. The native
+direct position write, all state exemptions, the particle path and the
+exact phase of contact against walls still need frame comparisons.
+
+03:C7B3 group 3 allocates two 1A receivers using rows 12 and 11 at
+06:BE51 + 16 * index. They share 07:B9C5 and set separate flags at
+07:BA80. The map uses two func_breakable receivers with OnBreak wired
+to Disable on the corresponding volume group. The 15 HP and 16 damage
+for punch actors 19/1A come from 06:E30B and row 0C at 06:E9D1.
+The foreground writes follow 05:EB58 relative to the center minus (32,32).
+The native four-tick delay for the map patch, other vehicle attacks and
+motor debris are pending. LevelSmoke --current-field on X3/04 exercises
+loaded motion and a forced lower motor break, without requiring a vehicle.
+
 ## Recurring airborne Sine Faller (X1 type 2, event 05)
 
 X1 81:FC47 initializes the event countdown to one. The check at 81:FCA4

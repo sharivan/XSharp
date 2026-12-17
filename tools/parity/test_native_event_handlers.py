@@ -12,6 +12,37 @@ ROMS = {g: Path(os.environ.get("XSHARP_TEST_ROM_" + g, str(ROOT / "XSharp/Assets
 
 
 class NativeEventHandlersTests(unittest.TestCase):
+    @unittest.skipUnless(ROMS["X3"].is_file(), "Provide the supported X3 ROM.")
+    def test_x3_current_thresholds_and_movement_gate(self):
+        rom = ROMS["X3"].read_bytes()
+        rom = rom[len(rom) % 32768:]
+        self.assertEqual(hashlib.sha1(rom).hexdigest().upper(), "B226F7EC59283B05C1E276E2F433893F45027CAC")
+
+        def read(address, size):
+            pc = (address >> 16) * 32768 + (address & 32767)
+            return rom[pc:pc + size]
+
+        def row(address):
+            return (int.from_bytes(read(address, 2), "little"),
+                    int.from_bytes(read(address + 2, 2), "little", signed=True))
+        self.assertEqual([row(0x06E06B + 5*i) for i in range(9)],
+                         [(0, 0), (3200, -64), (3328, -128), (3456, -128), (3584, -256),
+                          (3712, -512), (3840, -1024), (3968, -2048), (4026, 0)])
+        self.assertEqual(read(0x39BB9F, 17), bytes.fromhex("08 C2 30 AD E0 1F A0 40 04 4A 90 03 A0 80 04 8C 00"))
+        self.assertEqual(read(0x39BBB1, 9), bytes.fromhex("A0 C0 04 4A 90 03 A0 80 04"))
+        self.assertEqual(read(0x04DB7E, 8), bytes.fromhex("AD F2 09 0D F4 09 F0 1D"))
+        for offset, expected in [(0x06E02B, 0x1A), (0x06E033, 2), (0x06E03B, 0x11)]:
+            self.assertEqual(read(offset + 3, 1), bytes([expected]))
+        for index, y in enumerate((1120, 1184)):
+            address = 0x06BE51 + 16 * (0x11 + index)
+            self.assertEqual(row(address), (4048, y))
+            self.assertEqual(row(address + 12), (1 << index, 0))
+        self.assertEqual(read(0x06E30B, 5), bytes.fromhex("02 00 01 0F 0C"))
+        self.assertEqual(read(0x06E9D1 + 0x19, 2), bytes([16, 16]))
+        self.assertEqual(read(0x05EB58, 23), bytes.fromhex(
+            "01 85 00 00 10 00 17 00 89 10 00 00 00 1B 00 89 20 00 00 00 23 00 00"))
+        self.assertEqual(read(0x05EB58 + 23, 20), bytes(12) + bytes.fromhex("0D00 0E00 0F00 1000"))
+
     @unittest.skipUnless(ROMS["X2"].is_file(), "Provide the supported X2 ROM.")
     def test_x2_debris_splitters_share_checkpoint_and_weapon_selector(self):
         rom = ROMS["X2"].read_bytes()

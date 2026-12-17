@@ -1,0 +1,36 @@
+import json
+from pathlib import Path
+import unittest
+import zipfile
+
+
+class CurrentTests(unittest.TestCase):
+    def test_current_strips_are_contiguous_and_independently_switchable(self):
+        path = Path(__file__).resolve().parents[2] / "XSharp.LevelSandbox/Assets/Levels/X3/04.xlevel"
+        with zipfile.ZipFile(path) as package:
+            strips = [e["Properties"] for e in json.loads(package.read("entities/entities.json"))
+                      if e["ClassName"] == "trigger_push"]
+            motors = [e for e in json.loads(package.read("entities/entities.json"))
+                      if e["ClassName"] == "func_breakable" and e["Properties"].get("targetname", "").endswith("_current_motor")]
+        self.assertEqual(2, len(motors))
+        for motor in motors:
+            props = motor["Properties"]
+            connection, = motor["Outputs"]
+            self.assertEqual(("OnBreak", props["targetname"].removesuffix("_motor"), "Disable"),
+                             (connection["output"], connection["target"], connection["input"]))
+            self.assertEqual(10, len(props["MapReplacements"].split(";")))
+        self.assertEqual(12, len(strips))
+        for name, top in [("upper_current", 1088), ("lower_current", 1152)]:
+            regions = []
+            for p in strips:
+                if p["targetname"] != name:
+                    continue
+                box = p["Hitbox"]
+                self.assertTrue(p["OnlyMoving"])
+                self.assertEqual(top, box["origin"]["y"])
+                self.assertEqual(64, box["maxs"]["y"])
+                self.assertEqual(0, p["Push"]["y"])
+                x = box["origin"]["x"]
+                regions.append((x, x + box["maxs"]["x"], p["Push"]["x"]))
+            self.assertEqual([(3200, 3328, -0.25), (3328, 3584, -0.5), (3584, 3712, -1),
+                              (3712, 3840, -2), (3840, 3968, -4), (3968, 4026, -8)], sorted(regions))
