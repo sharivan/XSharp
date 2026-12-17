@@ -97,6 +97,8 @@
     <None Include="../docs/parity/x1-intro/return.csv" Link="Fixtures/Intro/return.csv" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../docs/parity/x1-intro/clamp.csv" Link="Fixtures/Intro/clamp.csv" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../docs/parity/x1-intro/delivery.csv" Link="Fixtures/Intro/delivery.csv" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../docs/parity/x1-intro/delivery-input.csv" Link="Fixtures/Intro/delivery-input.csv" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../docs/parity/x1-intro/delivery-launches.csv" Link="Fixtures/Intro/delivery-launches.csv" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../docs/parity/x1-intro/delivery-shots.csv" Link="Fixtures/Intro/delivery-shots.csv" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../docs/parity/x1-intro/delivered-combat.csv" Link="Fixtures/Intro/delivered-combat.csv" CopyToOutputDirectory="PreserveNewest" />
     <None Update="Fixtures/TurnCannon/*" CopyToOutputDirectory="PreserveNewest" />

@@ -3,6 +3,7 @@ import argparse
 import csv
 import hashlib
 import json
+import zipfile
 from pathlib import Path
 
 from audit_x1_lifetimes import Lifetimes, native_actors
@@ -215,6 +216,52 @@ def clamp_rows(directory):
                    int.from_bytes(clamp[8:10], 'little'))
 
 
+def delivery_input_rows(directory):
+    movie = directory / 'source.bk2'
+    meta = json.loads((directory / 'metadata.json').read_text())
+    if hashlib.sha256(movie.read_bytes()).hexdigest().upper() != meta['movie_sha256']:
+        raise ValueError('Wrong input movie for carrier deliveries')
+    with zipfile.ZipFile(movie) as archive:
+        lines = archive.read('Input Log.txt').decode('utf-8-sig').splitlines()
+    buttons = lines[1].split('#P1 ')[1].split('|')
+    fire = buttons.index('P1 Y')
+    if len(lines) < 477:
+        raise ValueError('Missing delivery inputs')
+    held = False
+    for frame, line in enumerate(lines[2:477], 1):
+        current = line.split('|')[2][fire] != '.'
+        if current != held:
+            yield (frame, int(current))
+            held = current
+
+
+def delivery_launch_rows(directory):
+    scene = (directory / 'scene.bin').read_bytes()
+    for frame in range(1, 476):
+        start = frame * SIZE
+        for slot in range(0x1228, 0x1428, 64):
+            offset = start + slot
+            if not scene[offset] or scene[offset - SIZE]:
+                continue
+            def read(address, size=3, signed=False):
+                return int.from_bytes(scene[start + address:start + address + size], 'little', signed=signed)
+            end = frame + 1
+            while end <= 475 and scene[end * SIZE + slot]:
+                end += 1
+            # X1 advances the player before foreground and chassis pushout.
+            x, y = read(0xBAC), read(0xBAF)
+            vx, up = read(0xBC2, 2, True), read(0xBC4, 2, True)
+            # A leftward step with net rightward displacement is a shell
+            # push in this clip. A stopped step retains its current position.
+            previous_x = read(0xBAC - SIZE)
+            if vx < 0 and x > previous_x:
+                x = previous_x + vx
+            if scene[start + 0xBAA] == 8 and up < 0:
+                y = read(0xBAF - SIZE) - up
+            yield (frame, slot, scene[offset + 10], scene[offset + 60], int(bool(scene[start + 0xBB9] & 64)),
+                   x, y, end, scene[offset - SIZE + 4], scene[offset - SIZE + 7])
+
+
 def delivery_shot_rows(directory):
     scene = (directory / 'scene.bin').read_bytes()
     for row in delivered_combat_rows(directory):
@@ -230,7 +277,8 @@ def delivery_shot_rows(directory):
             pointer = int.from_bytes(shot[32:34], 'little')
             shapes = {0: [0xBE1D], 3: [0xBE9C, 0xBEA0, 0xBEA4, 0xBEA8]}
             yield (frame, slot, shot[10], shapes[shot[10]].index(pointer),
-                   int.from_bytes(shot[4:7], 'little'), int.from_bytes(shot[7:10], 'little'))
+                   int.from_bytes(shot[4:7], 'little'), int.from_bytes(shot[7:10], 'little'),
+                   int.from_bytes(shot[26:28], 'little', signed=True))
 
 
 def delivered_combat_rows(directory):
@@ -355,9 +403,17 @@ def main():
         writer.writerow(('frame', 'tick', 'carrierX', 'carrierY', 'alive', 'phase', 'step',
                          'extension', 'image', 'x', 'y'))
         writer.writerows(clamp_rows(args.captures / '5'))
+    with (args.output / 'delivery-input.csv').open('w', newline='') as stream:
+        writer = csv.writer(stream, lineterminator='\n')
+        writer.writerow(('frame', 'held'))
+        writer.writerows(delivery_input_rows(args.captures / '5'))
+    with (args.output / 'delivery-launches.csv').open('w', newline='') as stream:
+        writer = csv.writer(stream, lineterminator='\n')
+        writer.writerow(('frame', 'slot', 'kind', 'pose', 'right', 'anchorX256', 'anchorY256', 'end', 'fracX', 'fracY'))
+        writer.writerows(delivery_launch_rows(args.captures / '5'))
     with (args.output / 'delivery-shots.csv').open('w', newline='') as stream:
         writer = csv.writer(stream, lineterminator='\n')
-        writer.writerow(('frame', 'slot', 'kind', 'box', 'x256', 'y256'))
+        writer.writerow(('frame', 'slot', 'kind', 'box', 'x256', 'y256', 'vx256'))
         writer.writerows(delivery_shot_rows(args.captures / '5'))
     with (args.output / 'delivered-combat.csv').open('w', newline='') as stream:
         writer = csv.writer(stream, lineterminator='\n')

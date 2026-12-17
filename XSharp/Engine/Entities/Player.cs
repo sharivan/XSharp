@@ -3534,13 +3534,18 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
 
     [XSharp.Serialization.NotSerializable] private FixedSingle x1ExternalMotionX;
 
-    // X1 samples the muzzle before the blizzard displaces the player.
-    internal Vector X1GunAnchor => x1ExternalMotionX == 0 ? Origin :
-        new Vector(RequestedPhysicsOrigin.X - x1ExternalMotionX, Origin.Y);
+    [XSharp.Serialization.NotSerializable] private bool x1GunBeforeLanding;
+
+    // X1 samples the muzzle before blizzard displacement and before a falling
+    // player is pushed up to the floor (Intro clip 5, frames 425 and 436).
+    internal Vector X1GunAnchor => new(
+        x1ExternalMotionX == 0 ? Origin.X : RequestedPhysicsOrigin.X - x1ExternalMotionX,
+        x1GunBeforeLanding ? RequestedPhysicsOrigin.Y : Origin.Y);
 
     protected override void DoPhysics()
     {
         x1ExternalMotionX = 0;
+        x1GunBeforeLanding = false;
         if (X1VictoryActive && victoryPhase != X1VictoryPhase.AwaitLanding)
             return;
         if (EncounterHeld || HoldDoorLanding || resumeDoorIdle) return;
@@ -3585,9 +3590,13 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
         }
         Vector before = Origin;
         resolvedWallContact = Direction.NONE;
-        if (Physics is StrictMegaManXPhysicsProfile && !NoClip && !Static)
+        bool strictMotion = Physics is StrictMegaManXPhysicsProfile && !NoClip && !Static;
+        bool fallingBeforeMove = strictMotion && Falling;
+        if (strictMotion)
             x1ExternalMotionX = ExternalVelocity.X;
         base.DoPhysics();
+        x1GunBeforeLanding = fallingBeforeMove && RequestedPhysicsOrigin.Y > before.Y &&
+            RequestedPhysicsOrigin.Y > Origin.Y;
         armMotionIntegrated = true;
         skipIdleTransitionMotion = false;
         // X1 $81:8D8E moves first, then $8D96 clears VY on the zero-timer

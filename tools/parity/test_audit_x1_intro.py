@@ -21,6 +21,28 @@ class IntroTests(unittest.TestCase):
                          [159, 176, 181, 191, 199, 208, 211, 216, 220,
                           416, 425, 436, 440, 444, 448, 451, 455, 459])
 
+    def test_delivery_fire_button_edges(self):
+        path = Path(__file__).resolve().parents[2] / 'docs/parity/x1-intro/delivery-input.csv'
+        with path.open() as stream:
+            edges = [(int(r['frame']), int(r['held'])) for r in csv.DictReader(stream)]
+        self.assertEqual([held for _, held in edges], [1, 0] * 26)
+        self.assertEqual([(a, b) for (a, _), (b, _) in zip(edges[::2], edges[1::2])
+                          if b - a >= 30], [(23, 151), (228, 415)])
+
+    def test_delivery_launch_anchors_and_slot_reuse(self):
+        path = Path(__file__).resolve().parents[2] / 'docs/parity/x1-intro/delivery-launches.csv'
+        with path.open() as stream:
+            launches = list(csv.DictReader(stream))
+        self.assertEqual(len(launches), 26)
+        self.assertEqual([int(r['frame']) for r in launches if r['kind'] == '3'], [151, 415])
+        self.assertEqual([(int(r['frame']), int(r['anchorY256']) // 256, int(r['pose']))
+                          for r in launches if r['frame'] in ('425', '436')], [(425, 434, 12), (436, 433, 10)])
+        end = {}
+        for r in launches:
+            self.assertLess(end.get(r['slot'], 0), int(r['frame']))
+            end[r['slot']] = int(r['end'])
+        self.assertEqual(set(map(int, end)), {0x1228, 0x1268, 0x12A8})
+
     def test_delivery_shot_geometry_predicts_damage_frames(self):
         root = Path(__file__).resolve().parents[2] / 'docs/parity/x1-intro'
         with (root / 'delivered-combat.csv').open() as stream:

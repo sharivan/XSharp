@@ -256,9 +256,8 @@ and 0/0. Both clamps disappear after 169 ticks.
 
 RoadAttackerSpawnTests seeds the prior slot contents once and runs the
 carrier from clip 4 frame 966 to clip 5 frame 476. It supplies the player X,
-clock parity, random turn durations, a flat floor and the positions and
-collision shapes of active buster shots. Both
-emissions use the computed flight path before bobbing. The engine initializes
+clock parity, random turn durations, a flat floor and buster launch events.
+Both emissions use the computed flight path before bobbing. The engine initializes
 the chassis, shell and clamp together on the delivery update, with motion
 starting on the next update. Only explicitly linked companions join that
 initialization pass. Ordinary road placements keep their normal scheduling.
@@ -276,11 +275,34 @@ inclusive 32-pixel horizontal limit.
 
 `delivery-shots.csv` records the active shot slots from $1228 in 64-byte
 steps through the contact update, excluding subsequent impact animation.
-The test positions actual X1 buster weapons and runs the vehicle's contact
-pass. HP, phases and animations across both cars are checked against the
-capture. The Python audit independently predicts all 18 damage events from
-integer geometry. This does not verify projectile trajectories from player
-input, visual effects or the entire encounter in uninterrupted playback.
+The comparison verifies 229 positions and collision sizes. Stored velocity
+is compared once the shot is moving (the full charge retains an unused
+velocity word before launch). The vehicle's own contact pass determines
+damage. HP, phases and animations across both cars are checked against the
+capture. The Python audit independently predicts all 18 damage events.
+
+The test reads Y transitions from `delivery-input.csv`, reduced from the
+hash-checked BK2 input log. The X1 charge controller runs through frame 475
+without arm upgrades. The three-shot limit blocks presses at 225 and 228.
+Releases at 151 and 415 emit full charges. The 26 admitted launches match
+`delivery-launches.csv`, including the rightward lemon already in flight
+during delivery. The weapon slot pool starts with
+the first retained fraction for each of $1228, $1268 and $12A8. Later
+fractions come from the simulated shots. Each shot uses its recorded pose
+at +$3C, direction and the player's gun anchor. The test runs the production
+projectile updates without writing shot positions, hitbox selectors or damage.
+Recorded slot release frames delimit the comparison. Movement input,
+pose selection, impact animation and uninterrupted playback remain outside
+this test.
+
+On frames 425 and 436 X is descending. Integrating the previous player Y
+with the current stored downward speed gives gun anchors Y=434 and 433
+(integer pixels). The floor resolves the player to Y=431 on both frames.
+Poses 12 and 10 put the shots at Y=428 and 426. X1IntroBusterTests checks
+both landing corrections with production strict X1 physics. For frames 448
+and 459 the vehicle pushes X right during a leftward step. The launch fixture
+uses the previous X plus that step's velocity before horizontal pushout.
+Those horizontal corrections are inferred for this clip only.
 
 ### Intro encounter controller
 

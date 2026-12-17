@@ -238,7 +238,88 @@ public partial class CommonEnemyIntegrationTests
         player.Direction = Direction.LEFT;
         var shots = File.ReadLines(Path.Combine(AppContext.BaseDirectory, "Fixtures", "Intro", "delivery-shots.csv"))
             .Skip(1).Select(line => Array.ConvertAll(line.Split(','), int.Parse)).ToLookup(row => row[0]);
-        var activeShots = new Dictionary<int, (BusterWeapon Shot, int Frame)>();
+        var launches = File.ReadLines(Path.Combine(AppContext.BaseDirectory, "Fixtures", "Intro", "delivery-launches.csv"))
+            .Skip(1).Select(line => Array.ConvertAll(line.Split(','), int.Parse)).ToDictionary(row => row[0]);
+        var activeShots = new Dictionary<int, (BusterWeapon Shot, int End)>();
+        var shotPool = SnesObjectPoolController.GetOrCreate(engine, 0x1228, 64, 8).Pool;
+        var seeds = launches.Values.GroupBy(row => row[1]).Select(group => group.First()).ToArray();
+        foreach (var seed in seeds)
+        {
+            Assert.True(shotPool.TryAllocate(seed[1], out var initial));
+            Assert.Equal(seed[1], initial.Address);
+        }
+        foreach (var seed in seeds)
+            shotPool.Release(seed[1], new Vector(FixedSingle.FromSubpixels(seed[8]), FixedSingle.FromSubpixels(seed[9])));
+        var inputs = File.ReadLines(Path.Combine(AppContext.BaseDirectory, "Fixtures", "Intro", "delivery-input.csv"))
+            .Skip(1).Select(line => line.Split(',')).ToDictionary(row => int.Parse(row[0]), row => row[1] == "1");
+        var charge = new XSharp.Gameplay.X1.X1BusterChargeControl();
+        bool held = false;
+        var blocked = new List<int>();
+        int samples = 0;
+        void AdvanceShots(int frame)
+        {
+            typeof(BaseEngine).GetProperty(nameof(BaseEngine.FrameCounter))!.SetValue(engine, (long)frame);
+            bool pressed = inputs.TryGetValue(frame, out bool next) && next;
+            held = inputs.GetValueOrDefault(frame, held);
+            bool canFire = activeShots.Count < engine.PlayerBuster.MaximumShots;
+            var request = charge.Step(held, arms: false, canEmit: canFire,
+                frozen: activeShots.Values.Any(pair => pair.Shot is X1FullCharge)).WeaponRequest;
+            if (pressed && !canFire)
+                blocked.Add(frame);
+            bool fire = pressed && canFire || request != 0;
+            Assert.True(fire == launches.ContainsKey(frame), $"Unexpected buster admission at {frame}");
+            if (fire)
+            {
+                var launch = launches[frame];
+                Assert.Equal(launch[2] == 3 ? 8 : 0, request);
+                player.Direction = launch[4] == 0 ? Direction.LEFT : Direction.RIGHT;
+                player.Origin = new Vector(FixedSingle.FromSubpixels(launch[5]), FixedSingle.FromSubpixels(launch[6])) - shift;
+                byte pose = (byte)launch[3];
+                BusterWeapon shot = request == 8
+                    ? (BusterWeapon)engine.ShootCharged(player, player.Origin, pose).Target
+                    : (BusterWeapon)engine.ShootLemon(player, player.Origin, false, pose).Target;
+                Get<EntitySet<Entity>>("spawnedEntities").Remove(shot);
+                shot.NotifySpawn();
+                shot.PostSpawn();
+                shot.CheckTouchingEntities = false;
+                shot.KillOnOffscreen = false;
+                Assert.True(shotPool.TryGetOwnedSlot(shot.Index, out var allocation));
+                Assert.Equal(launch[1], allocation.Address);
+                activeShots.Add(launch[1], (shot, launch[7]));
+            }
+            foreach (var (slot, (shot, end)) in activeShots.ToArray())
+            {
+                // Impact animation is outside the flight comparison. Keep its
+                // reservation until the recorded release, after new allocations.
+                if (shot.Damage > 0 || shot.FrameCounter == 0 || shot is X1FullCharge { Firing: true })
+                {
+                    shot.PreThink();
+                    shot.DoFrame();
+                    shot.PostThink();
+                }
+                if (frame == end)
+                {
+                    shot.Kill();
+                    activeShots.Remove(slot);
+                }
+            }
+            foreach (var row in shots[frame])
+            {
+                var shot = activeShots[row[1]].Shot;
+                Vector expected = new Vector(FixedSingle.FromSubpixels(row[4]), FixedSingle.FromSubpixels(row[5])) - shift;
+                Assert.True(shot.Origin == expected, $"Frame {frame}, slot {row[1]:X}: expected {expected}, actual {shot.Origin}");
+                Assert.True(shot.Alive && !shot.MarkedToRemove && shot.Damage > 0);
+                // The charge retains unused slot velocity until launch.
+                if (shot is not X1FullCharge { Firing: true })
+                    Assert.Equal(FixedSingle.FromSubpixels(row[6]), shot.Velocity.X);
+                var size = row[2] == 0 ? (8, 8) : row[3] switch
+                {
+                    0 => (18, 22), 1 => (26, 22), 2 => (36, 34), _ => (42, 34)
+                };
+                Assert.Equal(size, (shot.Hitbox.Width.Floor(), shot.Hitbox.Height.Floor()));
+                samples++;
+            }
+        }
         var flight = new RoadCarrierMotion(7040, 256);
         var combat = File.ReadLines(Path.Combine(AppContext.BaseDirectory, "Fixtures", "Intro", "delivered-combat.csv"))
             .Skip(1).Select(line => Array.ConvertAll(line.Split(','), int.Parse)).ToDictionary(row => row[0]);
@@ -263,6 +344,8 @@ public partial class CommonEnemyIntegrationTests
             }, retired);
             carrier.Origin = flight.Position - shift;
             player.Origin = new Vector(sample[3], 431) - shift;
+            if (sample[0] == 5)
+                AdvanceShots(sample[1]);
             if (sample[0] != 5 || !combat.TryGetValue(sample[1], out var r))
             {
                 Assert.False(emitted);
@@ -296,32 +379,6 @@ public partial class CommonEnemyIntegrationTests
                     actor.DoFrame();
                     actor.PostThink();
                 }
-                foreach (var slot in activeShots.Keys.Except(shots[r[0]].Select(s => s[1])).ToArray())
-                {
-                    activeShots[slot].Shot.Kill();
-                    activeShots.Remove(slot);
-                }
-                foreach (var sampleShot in shots[r[0]])
-                {
-                    int slot = sampleShot[1];
-                    if (!activeShots.TryGetValue(slot, out var prior) || prior.Frame != r[0] - 1)
-                    {
-                        BusterWeapon created = sampleShot[2] == 3
-                            ? (BusterWeapon)engine.ShootCharged(player, player.Origin, 12).Target
-                            : (BusterWeapon)engine.ShootLemon(player, player.Origin, false, 34).Target;
-                        Get<EntitySet<Entity>>("spawnedEntities").Remove(created);
-                        created.NotifySpawn();
-                        created.PostSpawn();
-                        created.Damage = created.BaseDamage;
-                        prior = (created, r[0]);
-                    }
-                    var shot = prior.Shot;
-                    activeShots[slot] = (shot, r[0]);
-                    if (shot is X1FullCharge)
-                        typeof(X1FullCharge).GetField("boxIndex", flags)!.SetValue(shot, (byte)sampleShot[3]);
-                    shot.Origin = new Vector(FixedSingle.FromSubpixels(sampleShot[4]), FixedSingle.FromSubpixels(sampleShot[5])) - shift;
-                    Assert.True(shot.Alive && !shot.MarkedToRemove);
-                }
                 // Supply completed player and shot positions for the actor pass.
                 // Keep the fixture player out of the global spawn-only updates.
                 engine.UpdatePlayerPhysicsBeforeActors = true;
@@ -353,6 +410,9 @@ public partial class CommonEnemyIntegrationTests
             Assert.True(observed.SequenceEqual(r[8..]), $"Expected {string.Join(',', r)}, actual {string.Join(',', observed)}");
         }
         Assert.Equal(2, delivered);
+        Assert.Equal(new[] { 225, 228 }, blocked);
+        Assert.Equal(26, launches.Count);
+        Assert.Equal(229, samples);
         Assert.Equal(376, checkedFrames);
         Assert.Equal(10, flight.Phase);
         Assert.Equal(new[] { 236, 475 }, retirements);
