@@ -15,7 +15,7 @@ public partial class Player
     private Direction PreviousHorizontalContact => originalWallContact |
         (CanUseSolidContacts ? solidContactSides & Direction.BOTH_HORIZONTAL : Direction.NONE);
 
-    private void RefreshSolidContacts()
+    internal void RefreshSolidContacts()
     {
         if (Engine.Paused) return;
         controllerResolvedSolids.Clear();

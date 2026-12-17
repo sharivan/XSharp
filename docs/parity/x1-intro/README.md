@@ -186,21 +186,30 @@ underside and exact-edge cases are derived from code, not separate movies.
 
 ### Continuous rider contact in TAScar
 
-The second transfer pass starts from road-rider.csv frame 604. It integrates
-the recorded player velocities in subpixels through frame 685, with no
-position resets in between. Frames 638, 668, 675 and 685 retain stored
-velocity without a player displacement. These transition decisions are
-supplied by the test, not inferred by the player controller. No support
-displacement or passenger flag is supplied. All 81 resulting positions,
-contact flags, chassis positions and suspension offsets are checked.
+The second transfer pass starts from road-rider.csv frame 604 and runs
+strict X1 Player.DoPhysics through frame 685 without resetting position.
+It seeds velocity from frame 604 and supplies four controller changes
+(638, 669, 671, 676). Frames 638, 668, 675 and 685 retain stored velocity
+without integrating it. The test supplies those decisions and the AI states.
+All 81 stored velocities, subpixel positions, deck contacts, chassis
+positions and suspension offsets are checked. The player collider handles
+floor alignment and the car applies suspension and carry.
 
 When the player moves before actor AI, the Road Attacker samples the old
 feet for suspension and carry, then tests the moved player against the new
 shell. A one-pixel gap in XSharp qualifies for native contact at frame 605.
 The last walking step still receives the platform displacement on frame 637.
 The player comes back into contact at 639 during upward recoil. At 684 the
-player leaves again. This covers the contact pass, not a full input replay
-or the player's own collision integration.
+player leaves again. Input dispatch and the attack that triggers recoil
+are still outside this test.
+
+The chassis retains Y 435 + 240/256 at frame 606. Copying this fraction
+to the rider put X at 419 + 240/256 instead of 419. The coasting car opts
+into integer support alignment via PreserveRiderSubpixels. Other platforms
+retain their fractional surfaces. During strict X1 recoil, the shell's
+previous foot contact also informs the next gravity step even with an
+upward velocity. Frame 640 stores +64/256 in engine Y coordinates after
+landing, preserving the fractional movement in the following updates.
 
 ### Shell contact during hit stun
 

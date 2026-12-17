@@ -11,7 +11,7 @@ using XSharp.Math.Fixed.Geometry;
 namespace XSharp.Enemies.X1;
 
 /// <summary>X1 Intro driver, moving platform and stopped chassis.</summary>
-public sealed class RoadAttacker : OriginalAnimatedEnemy, ILinkedSpawn, IX1BusterTarget, IPlayerUpdateObserver
+public sealed class RoadAttacker : OriginalAnimatedEnemy, ILinkedSpawn, IX1BusterTarget, IPlayerUpdateObserver, IPlayerSolidContactSource
 {
     public static EnemyDefinition Data { get; } = new(typeof(RoadAttacker), new(EnemyMotion.Charge, EnemyAttack.Horizontal, EnemyDefense.Normal, Health: 5, Damage: 2, Speed: 2, Range: 240, Period: 100, Active: 72, JumpSpeed: 4, ShotSpeed: 4), nativeAnimation: true);
     public override EnemyDefinition Definition => Data;
@@ -119,6 +119,12 @@ public sealed class RoadAttacker : OriginalAnimatedEnemy, ILinkedSpawn, IX1Buste
         if (OwnsWeaponCollisionPass && Alive && !MarkedToRemove && motion.Destruction == 0)
             CheckOriginalWeapons();
     }
+
+    PlayerSolidContact IPlayerSolidContactSource.GetPlayerSolidContact(Player player) =>
+        player.TakingDamage && player.Physics is StrictMegaManXPhysicsProfile &&
+        coasting && motion.Phase is 4 or 6 && Engine.UpdatePlayerPhysicsBeforeActors &&
+        RoadAttackerMotion.OnDeck(player.Hitbox.RoundOriginToFloor(), Hitbox.RoundOriginToFloor())
+            ? new(Direction.DOWN) : default;
 
     private bool sampledRider;
     private Box riderFeet;
@@ -244,6 +250,9 @@ public sealed class RoadAttacker : OriginalAnimatedEnemy, ILinkedSpawn, IX1Buste
     Box IX1BusterTarget.BusterHitbox => motion?.HasShellDamageBox == true
         ? new Box(Origin + (0, 2), (-28, -8), (28, 8))
         : new Box(Origin + (0, -2), (-24, -12), (24, 12));
+
+    // $81:DE0C adds only integer shell displacement to the player's own fraction.
+    public override bool PreserveRiderSubpixels => coasting;
 
     protected override Box GetHitbox() => coasting ? motion.Deck : new(-24, -14, 48, 24);
     // $81:DA17 emits one centered burst, then indexes $86:C90D in reverse.

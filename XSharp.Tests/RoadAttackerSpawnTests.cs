@@ -696,6 +696,12 @@ public partial class CommonEnemyIntegrationTests
 
     public sealed class RoadRider : Player
     {
+        internal void StepPhysics() => DoPhysics();
+
+        internal void SetControllerState(PlayerState value) =>
+            typeof(Player).GetField("state", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)!
+                .SetValue(this, value);
+
         internal void PrepareRider()
         {
             worldCollider = CreateWorldCollider();
@@ -718,7 +724,11 @@ public partial class CommonEnemyIntegrationTests
             engine.World.ForegroundLayout.AddMap((x, 192), CollisionData.SOLID);
         Get<Dictionary<string, PrecacheAction>>("precacheActions")[typeof(RoadRider).AssemblyQualifiedName!] =
             new PrecacheAction(typeof(RoadRider)) { Called = true };
+        if (continuous)
+            engine.PlayerPhysics = PlayerPhysicsProfile.MegaManXStrict;
         RoadRider player = engine.Entities.Create<RoadRider>();
+        if (continuous)
+            player.CapturePhysics(engine.PlayerPhysics);
         player.PrepareRider();
         Set("player", engine.Entities.GetReferenceTo<Player>(player));
         var car = (RoadAttacker)Spawn(typeof(RoadAttacker));
@@ -730,6 +740,8 @@ public partial class CommonEnemyIntegrationTests
         var rider = File.ReadLines(Path.Combine(AppContext.BaseDirectory, "Fixtures", "Intro", "road-rider.csv"))
             .Skip(1).Select(line => Array.ConvertAll(line.Split(','), int.Parse)).ToDictionary(row => row[0]);
         Assert.Equal(82, rider.Count);
+        static Vector RecordedVelocity(int[] sample) =>
+            new(FixedSingle.FromSubpixels(sample[3]), FixedSingle.FromSubpixels(-sample[4]));
         static Vector RecordedPosition(int[] sample) =>
             new(FixedSingle.FromSubpixels(sample[1]), FixedSingle.FromSubpixels(sample[2]));
         // Warm up the same controller as the movie, including terrain contact,
@@ -767,8 +779,7 @@ public partial class CommonEnemyIntegrationTests
             // Replay player motion independently of the support's contribution.
             if (continuous && row[0] == 4 && row[1] is >= 605 and <= 685)
             {
-                // Seed once at the end of frame 604. Integrate the recorded
-                // player steps (including hurt and recovery), never the shell delta.
+                // Seed once at the end of frame 604. No per-frame position corrections.
                 if (row[1] == 605)
                 {
                     engine.UpdatePlayerPhysicsBeforeActors = true;
@@ -776,17 +787,33 @@ public partial class CommonEnemyIntegrationTests
                     player.UpdatePartition(true);
                 }
                 ((IPlayerUpdateObserver)car).BeforePlayerUpdate(player);
-                var sample = rider[row[1]];
-                player.Velocity = new Vector(FixedSingle.FromSubpixels(sample[3]), FixedSingle.FromSubpixels(-sample[4]));
-                // State transitions retain velocity without integrating it.
-                if (row[1] is not (638 or 668 or 675 or 685))
-                    player.Origin += player.Velocity;
+                player.RefreshSolidContacts();
+                int frame = row[1];
+                var sample = rider[frame];
+                // Supply AI state transitions and the impulses that change
+                // horizontal speed. Integrate all motion through Player.DoPhysics.
+                player.SetControllerState(frame switch
+                {
+                    605 or 685 => PlayerState.FALL,
+                    < 638 or >= 675 => PlayerState.WALK,
+                    < 668 => PlayerState.TAKING_DAMAGE,
+                    < 670 => PlayerState.STAND,
+                    _ => PlayerState.PRE_WALK
+                });
+                if (frame is 605 or 638 or 669 or 671 or 676)
+                    player.Velocity = RecordedVelocity(rider[frame == 605 ? 604 : frame]);
+                if (frame is not (638 or 668 or 675 or 685))
+                    player.StepPhysics();
+                Assert.True(player.Velocity == RecordedVelocity(sample),
+                    $"Frame {frame} expected velocity {RecordedVelocity(sample)}, got {player.Velocity}");
                 ((IPlayerUpdateObserver)car).AfterPlayerMotion(player);
                 Tick();
                 updates++;
                 var actual = player.Origin + shift;
                 Assert.True(actual == RecordedPosition(sample),
-                    $"Frame {row[1]} expected {RecordedPosition(sample)}, got {actual}");
+                    $"Frame {row[1]} expected {RecordedPosition(sample)}, got {actual}, requested {player.RequestedPhysicsOrigin + shift} state {player.State}");
+                if (frame <= 637 || frame >= 668)
+                    Assert.True(player.Landed == (sample[5] != 0), $"Frame {row[1]} landed={player.Landed}");
                 Assert.Equal(sample[5] != 0, RoadAttackerMotion.OnDeck(player.Hitbox.RoundOriginToFloor(),
                     car.Hitbox.RoundOriginToFloor()));
                 Assert.Equal(Chassis(row), car.Origin);

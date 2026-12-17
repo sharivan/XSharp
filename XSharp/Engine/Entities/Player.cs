@@ -1246,8 +1246,9 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
                 else if (state != PlayerState.STAND)
                     SetState(PlayerState.LAND, 0);
             }
-            else
+            else if (Physics is not StrictMegaManXPhysicsProfile || !HasSolidContact(Direction.DOWN))
             {
+                // X1 recoil retains the gravity step on a controller-owned floor.
                 Velocity = Velocity.XVector;
             }
         }
@@ -3720,7 +3721,10 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
         }
         // $81:86ED clears downward speed on ground contact before the
         // mover adds gravity. Integer floor correction keeps the fraction.
-        if (Physics is StrictMegaManXPhysicsProfile && TakingDamage && landed && Velocity.Y >= 0)
+        // The X1 shell can reacquire the feet during upward recoil. Its
+        // contact bit survives to the next damage update (TAScar 639..640).
+        if (Physics is StrictMegaManXPhysicsProfile && TakingDamage &&
+            (landed && Velocity.Y >= 0 || HasSolidContact(Direction.DOWN)))
         {
             Velocity = (Velocity.X, Gravity);
             return Velocity;

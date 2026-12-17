@@ -497,6 +497,9 @@ public abstract partial class Sprite : Entity, IRenderable
 
     public bool TouchingNonLethalSpikeRight => !NoClip && (CheckCollisionWithWorld && WorldCollider.TouchingNonLethalSpikeRight || CheckCollisionWithSolidSprites && SpriteCollider.TouchingNonLethalSpikeRight);
 
+    /// <summary>Align standing actors by whole pixels without copying the support's subpixel position.</summary>
+    public virtual bool PreserveRiderSubpixels => false;
+
     public virtual bool Landed => !NoClip && (CheckCollisionWithWorld && WorldCollider.Landed || CheckCollisionWithSolidSprites && SpriteCollider.Landed) && Velocity.Y >= 0;
 
     /// <summary>Opt into an inclusive rightmost world-floor pixel; body and solid-sprite probes retain their dimensions.</summary>

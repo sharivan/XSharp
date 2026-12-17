@@ -30,10 +30,17 @@ public class LanderCollisionChecker : PixelCollisionChecker
                 continue;
 
             var support = sprite.Hitbox;
-            if (support.Right <= rider.Left || support.Left >= rider.Right || support.Top < firstY || support.Top > surfaceY)
+            var feet = rider;
+            if (sprite.PreserveRiderSubpixels)
+            {
+                support = support.RoundOriginToFloor();
+                feet = rider.RoundOriginToFloor();
+            }
+            var top = support.Top + (rider.Bottom - feet.Bottom);
+            if (support.Right <= feet.Left || support.Left >= feet.Right || top < firstY || top > surfaceY)
                 continue;
 
-            surfaceY = support.Top;
+            surfaceY = top;
             found = true;
         }
         return found;
