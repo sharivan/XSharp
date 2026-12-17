@@ -423,7 +423,7 @@ public abstract partial class Enemy : Sprite
     }
     // A continuing attack may change native weapon-table columns after contact
     // (X3 saber04 -> 05). Reuse this receiver's resistance policy for the payload.
-    internal FixedSingle ResolvePersistentWeaponDamage(Sprite attacker, FixedSingle fallback)
+    internal virtual FixedSingle ResolvePersistentWeaponDamage(Sprite attacker, FixedSingle fallback)
     {
         return GetWeaponDamage(attacker, fallback);
     }

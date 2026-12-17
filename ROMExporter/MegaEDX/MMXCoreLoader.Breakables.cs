@@ -12,7 +12,6 @@ public partial class MMXCoreLoader
         foreach (var group in eventTable.SelectMany(block => block)
                      .Where(e => e.type == 2 && e.eventId == 12).Select(e => e.eventSubId).Distinct())
         {
-            if (Level == 4 && group == 3) continue; // x3_current.py wires motors to current fields.
             if (group >= 8) throw new InvalidDataException("Invalid X3 terrain group.");
             int table = (int)Snes2pc(0x06E02B) + group;
             int actor = rom[table];
@@ -35,7 +34,12 @@ public partial class MMXCoreLoader
         var origin = new Vector(ReadWord(record), ReadWord(record + 2));
         int primary = ReadWord(record + 4), secondary = ReadWord(record + 14);
         int stats = (int)Snes2pc(0x06E28E) + 5 * (actor - 1);
-        string name = $"terrain_{index}";
+        string name = (Level, index) switch
+        {
+            (4, 17) => "upper_current_motor",
+            (4, 18) => "lower_current_motor",
+            _ => $"terrain_{index}"
+        };
         var props = new System.Dynamic.ExpandoObject();
         dynamic block = props;
         block.origin = origin;
@@ -46,32 +50,56 @@ public partial class MMXCoreLoader
         block.KillOnOffscreen = false;
         block.ReplaceMapOnBreak = false;
         // 07:BA27 checks the primary area first and switches to row 0F for the second.
-        const string fragile = "buster:normal=3;buster:semi_charged=5;buster:charged=8;buster:dash=5;tornado_fang=1;ride_armor:punch=16;ride_armor:dash_punch=32";
-        if (primary == 0)
+        var policy = TerrainDamage(primary == 0 ? 15 : rom[stats + 4]);
+        block.AcceptedWeapons = string.Join(",", policy.Keys);
+        block.WeaponDamage = string.Join(";", policy.Select(pair => $"{pair.Key}={pair.Value}"));
+        if (primary != 0 && secondary != 0)
         {
-            block.AcceptedWeapons = "buster,tornado_fang,ride_armor";
-            block.WeaponDamage = fragile;
-        }
-        else if (rom[stats + 4] == 12)
-        {
-            block.AcceptedWeapons = "ride_armor";
-            block.WeaponDamage = "ride_armor=16";
-        }
-        else
-        {
-            block.AcceptedWeapons = "tornado_fang,ride_armor";
-            block.WeaponDamage = "tornado_fang:normal=2;tornado_fang:charged=4;ride_armor:punch=16;ride_armor:dash_punch=32";
-            if (secondary != 0)
-            {
-                block.SecondaryBounds = TerrainBox(secondary);
-                block.SecondaryDamage = fragile;
-            }
+            block.SecondaryBounds = TerrainBox(secondary);
+            block.SecondaryDamage = string.Join(";", TerrainDamage(15).Select(pair => $"{pair.Key}={pair.Value}"));
         }
         string target = name + "_patch";
         var id = new Guid(SHA256.HashData(Encoding.UTF8.GetBytes($"X3/{Level}/{target}")).AsSpan(0, 16));
         writer.AddEntity("func_breakable", props).Outputs =
             [new { id, output = "OnBreak", target, input = "Apply", delay = 4.0 / 60 }];
         writer.AddEntity("env_map_patch", new { origin, targetname = target, MapReplacements = TerrainWrites(record) });
+    }
+
+    // 06:E4A5 contains row offsets. A zero absorbs a hit without damaging
+    // the block. Only 80 is omitted so RejectedWeapons handles reflection.
+    private Dictionary<string, byte> TerrainDamage(int row)
+    {
+        int table = (int)Snes2pc(0x06E4A5);
+        int start = table + ReadWord(table + 2 * row);
+        var rules = new Dictionary<string, byte>();
+        void Attack(int column, string key)
+        {
+            byte damage = rom[start + column];
+            if (damage != 0x80) rules.Add(key, damage);
+        }
+        Attack(0, "buster:normal");
+        Attack(1, "buster:semi_charged");
+        Attack(2, "z_saber:melee");
+        Attack(3, "buster:charged");
+        Attack(4, "z_saber:beam");
+        Attack(5, "z_saber:beam:attached");
+        Attack(6, "buster:dash");
+        Attack(9, "triad_thunder:normal");
+        Attack(12, "gravity_well:normal");
+        Attack(13, "frost_shield:normal");
+        Attack(14, "tornado_fang:normal");
+        Attack(15, "triad_thunder:charged:ground");
+        Attack(18, "triad_thunder:charged");
+        Attack(21, "gravity_well:charged");
+        Attack(22, "frost_shield:charged");
+        Attack(23, "tornado_fang:charged");
+        Attack(25, "ride_armor:punch");
+        Attack(26, "ride_armor:dash_punch");
+        Attack(27, "triad_thunder:normal:arc");
+        Attack(29, "buster:super_charged");
+        Attack(31, "buster:cross");
+        Attack(32, "buster:cross:second");
+        return rules;
     }
 
     // 02:C411. A run references map IDs relative to the beginning of the patch.

@@ -16,6 +16,38 @@ namespace XSharp.Tests;
 
 public sealed class BreakablePolicyTests
 {
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void ImpactPartsOverrideVariantsWithoutChangingTheWeaponIdentity(bool secondary)
+    {
+        const string rules = "triad_thunder:charged=48;triad_thunder:charged:ground=30;frost_shield:normal=0";
+        var target = new Breakable { AcceptedWeapons = "triad_thunder:charged,frost_shield:normal",
+            WeaponDamage = rules, SecondaryDamage = rules };
+        var ground = new X3TriadThunderWeapon { Actor = 0x0F };
+        var field = new X3TriadThunderWeapon { Actor = 0x12 };
+        Assert.Equal(field.AttackIdentity, ground.AttackIdentity);
+        Assert.True(target.TryResolveImpact(ground.AttackIdentity, 2, secondary, out var damage, ground.ImpactPart));
+        Assert.Equal((FixedSingle)30, damage);
+        Assert.True(target.TryResolveImpact(field.AttackIdentity, 2, secondary, out damage, field.ImpactPart));
+        Assert.Equal((FixedSingle)48, damage);
+        Assert.True(target.TryResolveImpact(new("frost_shield"), 1, secondary, out damage));
+        Assert.Equal((FixedSingle)0, damage);
+        Assert.False(target.TryResolveImpact(new("frost_shield", "charged"), 1, secondary, out _));
+        Assert.Equal("arc", new X3TriadThunderWeapon { Actor = 0x1B }.ImpactPart);
+        Assert.Equal("second", new X3CrossShotWeapon { Variant = 1 }.ImpactPart);
+    }
+
+    [Fact]
+    public void PersistentContactAlsoResolvesTheComponentAndResistance()
+    {
+        var target = new Breakable { AcceptedWeapons = "triad_thunder:charged", WeaponDamage = "triad_thunder:charged:ground=30" };
+        var attack = new X3TriadThunderWeapon { Actor = 0x0F };
+        Assert.Equal((FixedSingle)30, target.ResolvePersistentWeaponDamage(attack, 7));
+        target.AcceptedWeapons = "buster";
+        Assert.Equal((FixedSingle)0, target.ResolvePersistentWeaponDamage(attack, 7));
+    }
+
     [Fact]
     public void TwoAreasShareOneReceiverButResolveDifferentAttackRules()
     {
@@ -142,12 +174,42 @@ public sealed partial class LadderGapPhysicsTests
         public void DestroyPlacement() => OnExplode();
         public bool Receive(Sprite source, ref FixedSingle damage) => base.OnTakeDamage(source, ref damage);
     }
+    [Fact]
+    public void SecondaryOnlyContactsUseTheWeakFaceAndOverlapsPreferThePrimaryFace()
+    {
+        var receiver = new MapReceiver
+        {
+            Origin = (100, 100),
+            Bounds = new Box(Vector.NULL_VECTOR, (-40, -48), (-8, 48)),
+            SecondaryBounds = new Box(Vector.NULL_VECTOR, (-88, -48), (-40, 48)),
+            AcceptedWeapons = "tornado_fang",
+            SecondaryDamage = "buster:normal=3",
+            RejectedWeapons = RejectedWeaponBehavior.Reflect
+        };
+        var shot = new PolicyShot { Origin = (40, 100), Shape = new Box(Vector.NULL_VECTOR, (-3, -3), (3, 3)) };
+        FixedSingle damage = 1;
+        Assert.True(receiver.Receive(shot, ref damage));
+        Assert.Equal((FixedSingle)3, damage);
+        Assert.Equal(0, shot.Reflections);
+        shot.Origin = (60, 100);
+        Assert.False(receiver.Receive(shot, ref damage));
+        Assert.Equal(1, shot.Reflections);
+        receiver.AcceptedWeapons = "buster";
+        receiver.WeaponDamage = "buster=0";
+        damage = 1;
+        Assert.False(receiver.Receive(shot, ref damage));
+        Assert.Equal((FixedSingle)0, damage);
+        Assert.Equal(1, shot.Reflections);
+    }
+
     private sealed class PolicyShot : Weapon
     {
         public int Reflections;
         public override WeaponAttackIdentity AttackIdentity => new("buster");
         public override void Reflect() => Reflections++;
-        protected override Box GetHitbox() => Box.EMPTY_BOX;
+        protected override void OnHit(Enemy enemy, FixedSingle damage) { }
+        public Box Shape { get; set; } = Box.EMPTY_BOX;
+        protected override Box GetHitbox() => Shape;
     }
     [Fact]
     public void RejectedWeaponsCanEitherReflectOrBeIgnoredWithoutApplyingDamage()

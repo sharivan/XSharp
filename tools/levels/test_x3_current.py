@@ -16,6 +16,9 @@ class CurrentTests(unittest.TestCase):
         self.assertEqual(2, len(motors))
         for motor in motors:
             props = motor["Properties"]
+            self.assertEqual({"gravity_well:normal": "0", "gravity_well:charged": "0",
+                              "ride_armor:punch": "16", "ride_armor:dash_punch": "16"},
+                             dict(rule.split("=") for rule in props["WeaponDamage"].split(";")))
             connection, patch = motor["Outputs"]
             self.assertEqual(("OnBreak", props["targetname"] + "_patch", "Apply", 4),
                              (patch["output"], patch["target"], patch["input"], patch["delay"] * 60))

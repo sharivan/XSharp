@@ -38,6 +38,7 @@ public sealed class X3TriadThunderWeapon : Weapon, INativeWeaponAttack, ICameraS
     internal SnesObjectSlot NativeSlot { get; set; }
     public OriginalGame WeaponGame => OriginalGame.X3;
     public byte NativeWeaponIndex => Actor;
+    public override string ImpactPart => Actor switch { 0x0F => "ground", 0x1B => "arc", _ => "" };
     public override WeaponAttackIdentity AttackIdentity => new(BaseEngine.TriadThunderWeaponId, Charged ? "charged" : "normal");
     public override bool InitializeInCurrentUpdate => true;
 

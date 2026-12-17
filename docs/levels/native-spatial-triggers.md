@@ -14,11 +14,17 @@ same group. Export each row once, in descending order within its group.
 X3/01 uses group 0, 02 uses 1, 03 uses 5, 06 uses 7 and 6, and 08
 uses 4. Group 3 has the additional current outputs described below.
 
-The 21 receivers read positions and local bounds from 06:BE51 + 16 * row.
+The 23 receivers, including both current motors, read positions and local bounds from 06:BE51 + 16 * row.
 07:BA27 tests the first box with the actor resistance and then checks
 the second with resistance 0F. Rows 4 and 5 have both boxes and share
-one health pool. Rows 0 through 3 only have the second box. The export
-uses the available buster, drill and fist identities for these policies.
+one health pool. Rows 0 through 3 only have the second box. The importer
+reads 22 attack columns per row from the ROM for the buster, Z-Saber,
+Triad Thunder, Gravity Well, Frost Shield, Tornado Fang and armor punches.
+Zero damage remains an explicit rule. A value of 80 hex omits the attack
+from the allowlist so the receiver can reflect it. A third component in
+a weapon:variant:part rule distinguishes the attached saber beam, second
+cross shot, electric arc and ground discharge. Component rules take
+precedence over variant and family rules, including on continuing contact.
 Rows 0C, 0E and 0F of the 06:E4A5 directory distinguish armor-only
 receivers from drill targets and fragile surfaces. 02:C411 resolves
 foreground runs through 05:E739. Every receiver sends OnBreak to its

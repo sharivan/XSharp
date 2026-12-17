@@ -9,6 +9,8 @@ namespace XSharp.Engine.Entities.Weapons;
 public abstract class Weapon : Sprite,IWeaponAttackIdentity
 {
     public virtual WeaponAttackIdentity AttackIdentity=>new(GetType().Name);
+    /// <summary>Optional impact component for authored weapon:variant:part damage rules.</summary>
+    public virtual string ImpactPart => "";
     /// <summary>True for shots that occupy the native shoulder-switch gate. Melee actions may opt out.</summary>
     public virtual bool BlocksWeaponSwitch => true;
     // X3 $1F35 moves the entire player shot pool behind the item dispatcher.

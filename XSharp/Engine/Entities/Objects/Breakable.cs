@@ -92,19 +92,21 @@ public class Breakable : Enemy
     }
     /// <summary>Can also be used by authoring validation without an entity host.</summary>
     public bool TryResolveWeaponDamage(WeaponAttackIdentity weapon, FixedSingle incoming, out FixedSingle damage)
-    {
-        ValidatePolicy(); string exact = weapon.Weapon + ":" + weapon.Variant;
-        if (!(accepted.Contains("*") || accepted.Contains(weapon.Weapon) || accepted.Contains(exact)))
-        { damage = 0; return false; }
-        if (!damages.TryGetValue(exact, out damage) && !damages.TryGetValue(weapon.Weapon, out damage) && !damages.TryGetValue("*", out damage)) damage = incoming;
-        return true;
-    }
-    protected override bool OnTakeDamage(Sprite attacker, ref FixedSingle damage)
+        => TryResolveImpact(weapon, incoming, false, out damage);
+    private bool ResolveContact(Sprite attacker, FixedSingle incoming, out FixedSingle damage)
     {
         var identity = attacker is IWeaponAttackIdentity named ? named.AttackIdentity : new(attacker?.GetType().Name ?? "");
         bool secondaryOnly = HasSecondary && attacker != null && !attacker.IntersectsHitbox(WorldBounds(Bounds))
             && attacker.IntersectsHitbox(WorldBounds(SecondaryBounds));
-        if (!TryResolveImpact(identity, damage, secondaryOnly, out damage))
+        return TryResolveImpact(identity, incoming, secondaryOnly, out damage, (attacker as Weapon)?.ImpactPart);
+    }
+
+    internal override FixedSingle ResolvePersistentWeaponDamage(Sprite attacker, FixedSingle fallback)
+        => ResolveContact(attacker, fallback, out var damage) ? damage : 0;
+
+    protected override bool OnTakeDamage(Sprite attacker, ref FixedSingle damage)
+    {
+        if (!ResolveContact(attacker, damage, out damage))
         {
             if (RejectedWeapons == RejectedWeaponBehavior.Reflect && attacker is Weapon projectile)
             { projectile.ReflectionSoundGame = SoundGame; projectile.Reflect(); }
@@ -113,12 +115,24 @@ public class Breakable : Enemy
         if (damage <= 0) return false;
         return base.OnTakeDamage(attacker, ref damage);
     }
-    internal bool TryResolveImpact(WeaponAttackIdentity weapon, FixedSingle incoming, bool secondaryOnly, out FixedSingle damage)
+    internal bool TryResolveImpact(WeaponAttackIdentity weapon, FixedSingle incoming, bool secondaryOnly, out FixedSingle damage, string part = null)
     {
-        if (!secondaryOnly) return TryResolveWeaponDamage(weapon, incoming, out damage);
         ValidatePolicy();
-        return secondary.TryGetValue(weapon.Weapon + ":" + weapon.Variant, out damage)
-            || secondary.TryGetValue(weapon.Weapon, out damage) || secondary.TryGetValue("*", out damage);
+        string variant = weapon.Weapon + ":" + weapon.Variant;
+        string component = string.IsNullOrEmpty(part) ? null : variant + ":" + part;
+        if (!secondaryOnly && !accepted.Contains("*") && !accepted.Contains(weapon.Weapon)
+            && !accepted.Contains(variant) && (component == null || !accepted.Contains(component)))
+        {
+            damage = 0;
+            return false;
+        }
+
+        var rules = secondaryOnly ? secondary : damages;
+        if ((component != null && rules.TryGetValue(component, out damage)) || rules.TryGetValue(variant, out damage)
+            || rules.TryGetValue(weapon.Weapon, out damage) || rules.TryGetValue("*", out damage))
+            return true;
+        damage = secondaryOnly ? 0 : incoming;
+        return !secondaryOnly;
     }
 
     private bool HasSecondary => !string.IsNullOrWhiteSpace(SecondaryDamage);

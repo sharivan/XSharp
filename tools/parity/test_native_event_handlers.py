@@ -23,14 +23,32 @@ class NativeEventHandlersTests(unittest.TestCase):
         bank6 = memoryview(rom)[5 * 32768:7 * 32768]
         self.assertEqual(bank6[0xE02B:0xE043], bytes.fromhex("1312121a131a131a08080102010101020008101113141516"))
         self.assertEqual(rom[7 * 32768 + 0x3A56:7 * 32768 + 0x3A5A], bytes.fromhex("A9 0F 85 28"))
-        for stage, groups in [(1, [0]), (2, [1]), (3, [5]), (6, [6, 7]), (8, [4])]:
+        for stage, groups in [(1, [0]), (2, [1]), (3, [5]), (4, [3]), (6, [6, 7]), (8, [4])]:
             with zipfile.ZipFile(ROOT / f"XSharp.LevelSandbox/Assets/Levels/X3/{stage:02}.xlevel") as package:
                 props = {e["Properties"].get("targetname"): e["Properties"]
                          for e in json.loads(package.read("entities/entities.json"))}
             for group in groups:
                 first = bank6[0xE03B + group]
                 for index in range(first, first + bank6[0xE033 + group]):
-                    name = f"terrain_{index}"
+                    name = {17: "upper_current_motor", 18: "lower_current_motor"}.get(index, f"terrain_{index}")
+                    # Attack columns independently verified by the X3 weapon controllers.
+                    attacks = {0: "buster:normal", 1: "buster:semi_charged", 2: "z_saber:melee",
+                               3: "buster:charged", 4: "z_saber:beam", 5: "z_saber:beam:attached",
+                               6: "buster:dash", 9: "triad_thunder:normal", 12: "gravity_well:normal",
+                               13: "frost_shield:normal", 14: "tornado_fang:normal", 15: "triad_thunder:charged:ground",
+                               18: "triad_thunder:charged", 21: "gravity_well:charged", 22: "frost_shield:charged",
+                               23: "tornado_fang:charged", 25: "ride_armor:punch", 26: "ride_armor:dash_punch",
+                               27: "triad_thunder:normal:arc", 29: "buster:super_charged",
+                               31: "buster:cross", 32: "buster:cross:second"}
+                    primary_row = 0xE511 if index < 4 else 0xE9D1 if index in (17, 18, 20, 22, 23) else 0xE4EB
+                    for field, row in [("WeaponDamage", primary_row), ("SecondaryDamage", 0xE511)]:
+                        if field == "SecondaryDamage" and index not in (4, 5):
+                            continue
+                        expected = {key: str(bank6[row + column]) for column, key in attacks.items()
+                                    if bank6[row + column] != 128}
+                        self.assertEqual(expected, dict(rule.split("=") for rule in props[name][field].split(";")))
+                        if field == "WeaponDamage":
+                            self.assertCountEqual(expected.keys(), props[name]["AcceptedWeapons"].split(","))
                     x, y, box, dx, dy, patch, _, _, box2 = struct.unpack_from("<HHHhhBBHH", bank6, 0xBE51 + 16 * index)
                     self.assertEqual(props[name]["origin"], {"x": str(x), "y": str(y)})
                     for key, pointer in zip(("Bounds", "SecondaryBounds"), filter(None, (box, box2))):

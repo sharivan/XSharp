@@ -21,6 +21,7 @@ public sealed class X3SaberWeapon : Weapon, INativeWeaponAttack
     public Direction? InitialDirection { get; set; }
     public OriginalGame WeaponGame => OriginalGame.X3;
     public byte NativeWeaponIndex => Wave ? beam?.Attached == true ? (byte)5 : (byte)4 : (byte)2;
+    public override string ImpactPart => Wave && beam?.Attached == true ? "attached" : "";
     public override WeaponAttackIdentity AttackIdentity=>new("z_saber",Wave?"beam":"melee");
     public override bool BlocksWeaponSwitch => Wave;
     public override bool InitializeInCurrentUpdate => true;
