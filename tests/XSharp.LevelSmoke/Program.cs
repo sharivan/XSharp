@@ -214,6 +214,8 @@ internal static class Program
                 return LevelAnimationSmoke.RunFortressPlatforms(engine);
             if (args.Contains("--airport-platforms"))
                 return LevelAnimationSmoke.RunAirportPlatforms(engine);
+            if (args.Contains("--fortress-blend"))
+                return LevelAnimationSmoke.RunFortressBlend(engine);
             if (args.Contains("--foreground-blend"))
                 return LevelAnimationSmoke.RunForegroundBlend(engine);
             if (args.Contains("--scene-transfer"))

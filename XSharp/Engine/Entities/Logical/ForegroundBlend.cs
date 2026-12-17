@@ -8,6 +8,9 @@ public sealed class ForegroundBlend : LogicalEntity
 {
     [Property] public bool Active { get; set; }
 
+    /// <summary>Use high-priority background tiles over the lower foreground and actors.</summary>
+    [Property] public bool BlendUpperBackground { get; set; }
+
     [Input] public void StartBlend() => Active = true;
     [Input] public void StopBlend() => Active = false;
 

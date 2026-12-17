@@ -112,16 +112,16 @@ public abstract partial class BaseEngine
         }
     }
 
-    private bool ForegroundBlendActive()
+    private ForegroundBlend ActiveLayerBlend()
     {
         if (!Editing && snesPass != null)
             foreach (var entity in aliveEntities)
-                if (entity is ForegroundBlend { Active: true, Enabled: true, MarkedToRemove: false })
-                    return true;
-        return false;
+                if (entity is ForegroundBlend { Active: true, Enabled: true, MarkedToRemove: false } blend)
+                    return blend;
+        return null;
     }
 
-    private void DrawBlendedForeground()
+    private void DrawBlendedLayers(bool background, bool lower, bool actors)
     {
         bool native = blendPass != null && Camera.Width == blendPass.Width && Camera.Height == blendPass.Height
             && CrystalHunterTime?.Distortion?.Active != true;
@@ -130,12 +130,14 @@ public abstract partial class BaseEngine
         var objects = objectPixels.Length == pixels.Length ? objectPixels : fullSizeObjects ??= new int[pixels.Length];
         SetRenderTarget(0, pass.RenderTarget);
         Clear(Color.Transparent);
+        if (lower) RenderScrolledForeground(0);
         DrawingLogicalActors = native;
-        try { DrawWorldActors(0); }
+        try { if (actors) DrawWorldActors(0); }
         finally { DrawingLogicalActors = false; }
         ReadSnesColorPixels(pass, objects);
         Clear(Color.Transparent);
-        RenderScrolledForeground(1);
+        if (background) World.RenderBackground(1);
+        else RenderScrolledForeground(1);
         ReadSnesColorPixels(pass, pixels);
         ForegroundBlend.Composite(pixels, objects);
         UploadSnesPixels(native ? blendUpload : snesUpload, pixels);

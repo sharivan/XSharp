@@ -3253,20 +3253,29 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
         {
             if (!RenderGigaColorWorld())
             {
-                if (!Editing && drawBackground && GameplayLayerVisible("background"))
+                bool background = !Editing && drawBackground && GameplayLayerVisible("background");
+                bool lower = drawDownLayer && GameplayLayerVisible("foreground");
+                bool actors = drawSprites && GameplayLayerVisible("actors");
+                bool upper = drawUpLayer && GameplayLayerVisible("foreground");
+                var blend = ActiveLayerBlend();
+                bool blendBackground = background && blend?.BlendUpperBackground == true;
+                if (background)
                 {
                     RenderParallaxPlanes();
                     World.RenderBackground(0);
-                    World.RenderBackground(1);
+                    if (!blendBackground) World.RenderBackground(1);
                 }
 
-                if (drawDownLayer && GameplayLayerVisible("foreground"))
+                if (lower && !blendBackground)
                     RenderScrolledForeground(0);
 
-                bool actors = drawSprites && GameplayLayerVisible("actors");
-                bool upper = drawUpLayer && GameplayLayerVisible("foreground");
-                if (actors && upper && ForegroundBlendActive())
-                    DrawBlendedForeground();
+                if (blendBackground)
+                {
+                    DrawBlendedLayers(true, lower, actors);
+                    if (upper) RenderScrolledForeground(1);
+                }
+                else if (actors && upper && blend?.BlendUpperBackground == false)
+                    DrawBlendedLayers(false, false, true);
                 else
                 {
                     if (actors) DrawWorldActors(0);

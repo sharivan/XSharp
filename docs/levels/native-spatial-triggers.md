@@ -347,11 +347,34 @@ pixels by 16x. The test reports 50-frame timings after warmup, without
 hardware-specific timing assertions. It validates captured layer composition,
 not the SNES priority order or the exclusion of BG3 from the native scene.
 
-In X1/11 the exported base layout has no nonzero upper foreground tiles at
-scene column 10, row 2. The background is empty there and ends at column 10.
-The other side of the crossing is outside this background layout.
-Stage 11 parameter 0B uses a different subscreen mask (15) and math selection
-(7F) at 81:FC24, cleared by 81:FC3B. It still needs separate layer mapping.
+### X1 stage 11 camera lock and upper background
+
+The camera record at 86:EC82 covers (1664,656) to (1712,704). Its four
+indices 3E,3F,2E,0A select records from 86:ECD0. The first two write
+17/15 to C0/C1 and 02/7F to C9/CA. The last two write minimum X 1536
+and maximum camera top 768. The generated camera lock preserves both
+edges and calls EnableFortressBlend from TriggerEvent during contact.
+The line at (2816,624) calls DisableFortressBlend on forward crossing
+(81:FC3B) and EnableFortressBlend on return (81:FC24). Both use the
+same logic_script scope. The state starts off until an enabling event.
+No separate initial checkpoint write has been confirmed.
+
+Compared with the subscreen mask 15, the main mask 17 additionally
+includes BG2. The 7F setting enables half addition. The exported BG2
+high-priority tiles occupy row 3 from columns 4 to 10, while the space
+near the exit line itself is empty. BlendUpperBackground on
+env_foreground_blend keeps the low background behind the scene and
+places the high background over low foreground and lower actors. Upper
+foreground and higher actors stay above the effect. The desktop paths
+reuse the same RGB555 operation and render targets as stage 02.
+This approximates priority with the engine's two actor layers. It does
+not model every OBJ palette exception, BG3, or fixed-color backdrop.
+
+LevelSmoke --fortress-blend at checkpoint 0 checks initial state,
+continued camera lock contact and both directions at the exit.
+ForegroundCompositionTests uses the camera lock before sampling the
+overlapping layers around (1920,896). These controlled tests measure
+engine compositing, not a full SNES video comparison.
 
 ### X1 checkpoint background initialization
 
@@ -423,7 +446,7 @@ second uses 0F and twelve indices descending from 11. Stages 09 and 10
 use items 13 and 14 with seven and three entries read in reverse from
 86:E467 and 86:E46E respectively.
 
-The generated Lua functions for stage 11 remain empty pending layer mapping. To supply a stage implementation, add Crossings.lua in
+The stage scripts now supply all functions listed above. To supply another stage implementation, add Crossings.lua in
 tools/levels/hooks/X1/NN with the same callback names and regenerate both
 products. The per-stage file replaces the generated functions as a unit.
 

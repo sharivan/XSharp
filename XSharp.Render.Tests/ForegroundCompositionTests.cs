@@ -87,10 +87,13 @@ public sealed class ForegroundCompositionTests(Xunit.Abstractions.ITestOutputHel
     }
 
     [HostTheory]
-    [InlineData("dx9")]
-    [InlineData("direct3d11")]
-    [InlineData("opengl")]
-    public void ForegroundCompositionMatchesCapturedLayers(string driver)
+    [InlineData("dx9", false)]
+    [InlineData("direct3d11", false)]
+    [InlineData("opengl", false)]
+    [InlineData("dx9", true)]
+    [InlineData("direct3d11", true)]
+    [InlineData("opengl", true)]
+    public void ForegroundCompositionMatchesCapturedLayers(string driver, bool fortress)
     {
         Exception? failure = null;
         var thread = new Thread(() =>
@@ -102,7 +105,7 @@ public sealed class ForegroundCompositionTests(Xunit.Abstractions.ITestOutputHel
                 Environment.CurrentDirectory = root;
                 using var form = new Form { ClientSize = new System.Drawing.Size(768, 672), ShowInTaskbar = false };
                 dynamic init = new ExpandoObject(); init.control = form; init.rendererDriver = driver;
-                var level = LevelDefinition.FromFile(Path.Combine(AppContext.BaseDirectory, "Fixtures/X1-02.xlevel"));
+                var level = LevelDefinition.FromFile(Path.Combine(AppContext.BaseDirectory, fortress ? "Fixtures/X1-11.xlevel" : "Fixtures/X1-02.xlevel"));
                 BaseEngine.Initialize(driver == "dx9" ? typeof(DxProbe) : typeof(SdlProbe), (object)init,
                     new IGameContentModule[] { new XSharp.Enemies.X1.X1EnemiesModule(), new XSharp.Objects.X1.X1ObjectsModule(), new XSharp.Bosses.X1.X1BossesModule() },
                     new LevelTestGameManager(level), engine =>
@@ -119,9 +122,23 @@ public sealed class ForegroundCompositionTests(Xunit.Abstractions.ITestOutputHel
                     engine.Player.GodMode = engine.Player.NoClip = true;
                     engine.Camera.FocusOn = null!;
                     engine.NoCameraConstraints = true;
-                    engine.Camera.SetOrigin((5504, 384), false);
-                    engine.Player.Origin = (5504, 448);
                     var blend = engine.Entities.OfType<XSharp.Engine.Entities.Logical.ForegroundBlend>().Single();
+                    Assert.Equal(fortress, blend.BlendUpperBackground);
+                    if (fortress)
+                    {
+                        Assert.False(blend.Active);
+                        engine.Camera.SetOrigin((1664, 640), false);
+                        engine.Player.Origin = (1680, 672);
+                        for (int i = 0; i < 4; i++) BaseEngine.RunSingleFrame();
+                        Assert.True(blend.Active, string.Join("\n", engine.Console.Lines.Select(l => l.Text)));
+                        engine.Camera.SetOrigin((1920, 896), false);
+                        engine.Player.Origin = (1920, 896);
+                    }
+                    else
+                    {
+                        engine.Camera.SetOrigin((5504, 384), false);
+                        engine.Player.Origin = (5504, 448);
+                    }
                     foreach (bool active in new[] { false, true })
                     {
                         blend.Active = active;
@@ -136,33 +153,39 @@ public sealed class ForegroundCompositionTests(Xunit.Abstractions.ITestOutputHel
                     engine.Camera.Width = 320;
                     BaseEngine.RunSingleFrame();
                     engine.Camera.Width = 256;
-                    var sample = new Sample();
-                    ((IProbe)engine).Capture = sample;
-                    BaseEngine.RunSingleFrame();
-                    Assert.Equal(2, sample.Layers.Count);
-                    Assert.Equal(256, sample.Width);
-                    Assert.Equal(4, sample.Scale);
-                    var actors = sample.Layers[0];
-                    var tiles = sample.Layers[1];
-                    int overlap = 0;
-                    for (int i = 0; i < actors.Length; i++)
+                    for (int frame = 0; frame < 4; frame++)
                     {
-                        if ((uint)actors[i] >> 24 != 255 || (uint)tiles[i] >> 24 != 255 || actors[i] == tiles[i]) continue;
-                        overlap++;
-                        for (int shift = 0; shift < 24; shift += 8)
+                        var sample = new Sample();
+                        ((IProbe)engine).Capture = sample;
+                        BaseEngine.RunSingleFrame();
+                        ((IProbe)engine).Capture = null;
+                        Assert.Equal(2, sample.Layers.Count);
+                        Assert.Equal(256, sample.Width);
+                        Assert.Equal(4, sample.Scale);
+                        var actors = sample.Layers[0];
+                        var tiles = sample.Layers[1];
+                        int overlap = 0;
+                        for (int i = 0; i < actors.Length; i++)
                         {
-                            int mean = (((actors[i] >> shift) & 255) / 8 + ((tiles[i] >> shift) & 255) / 8) / 2;
-                            for (int dy = 0; dy < sample.Scale; dy++)
-                            for (int dx = 0; dx < sample.Scale; dx++)
+                            if ((uint)actors[i] >> 24 != 255 || (uint)tiles[i] >> 24 != 255 || actors[i] == tiles[i]) continue;
+                            overlap++;
+                            for (int shift = 0; shift < 24; shift += 8)
                             {
-                                int at = (i / sample.Width * sample.Scale + dy) * sample.Width * sample.Scale
-                                    + i % sample.Width * sample.Scale + dx;
-                                Assert.Equal(mean * 8 + mean / 4, (sample.Result[at] >> shift) & 255);
+                                int mean = (((actors[i] >> shift) & 255) / 8 + ((tiles[i] >> shift) & 255) / 8) / 2;
+                                for (int dy = 0; dy < sample.Scale; dy++)
+                                for (int dx = 0; dx < sample.Scale; dx++)
+                                {
+                                    int at = (i / sample.Width * sample.Scale + dy) * sample.Width * sample.Scale
+                                        + i % sample.Width * sample.Scale + dx;
+                                    int expected = mean * 8 + mean / 4, actual = (sample.Result[at] >> shift) & 255;
+                                    if (expected != actual)
+                                        Assert.Fail($"Pixel ({i % sample.Width},{i / sample.Width}) + ({dx},{dy}) from {actors[i]:X8} and {tiles[i]:X8} gave {sample.Result[at]:X8}, channel {shift} expected {expected} got {actual}.");
+                                }
                             }
                         }
+                        output.WriteLine($"Overlapping pixels: {overlap}");
+                        Assert.True(overlap > 0, $"No opaque overlap at {engine.Player.Origin}.");
                     }
-                    output.WriteLine($"Overlapping pixels: {overlap}");
-                    Assert.True(overlap > 0, $"No opaque overlap at {engine.Player.Origin}.");
                 }
                 finally { BaseEngine.DisposeEngine(); }
             }

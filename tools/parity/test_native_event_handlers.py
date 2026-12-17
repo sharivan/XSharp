@@ -13,6 +13,33 @@ ROMS = {g: Path(os.environ.get("XSHARP_TEST_ROM_" + g, str(ROOT / "XSharp/Assets
 
 class NativeEventHandlersTests(unittest.TestCase):
     @unittest.skipUnless(ROMS["X1"].is_file(), "Provide the supported X1 ROM.")
+    def test_fortress_camera_lock_combines_video_and_camera_writes(self):
+        import zipfile
+        rom = ROMS["X1"].read_bytes()
+        rom = rom[len(rom) % 32768:]
+        record = rom[0x36C82:0x36C8F]
+        self.assertEqual(record, bytes.fromhex("B006 8006 C002 9002 3E 3F 2E 0A 00"))
+        writes = []
+        for index in record[8:-1]:
+            offset = 0x36CD0 + 4 * (index - 1)
+            writes.append(rom[offset:offset+4].hex())
+        self.assertEqual(writes, ["c0001715", "c900027f", "5e1e0006", "6e1e0003"])
+        with zipfile.ZipFile(ROOT / "XSharp.LevelSandbox/Assets/Levels/X1/11.xlevel") as archive:
+            entities = json.loads(archive.read("entities/entities.json"))
+            lock, = [e for e in entities if e["Properties"].get("targetname") == "fortress_blend_lock"]
+            props = lock["Properties"]
+            self.assertEqual((1536, 992), (props["MinimumX"], props["MaximumY"]))
+            output, = lock["Outputs"]
+            self.assertEqual(("TriggerEvent", "$level.crossings", "CallScriptFunction", "EnableFortressBlend"),
+                             tuple(output[k] for k in ("output", "target", "input", "parameter")))
+            controller, = [e["Properties"] for e in entities if e["ClassName"] == "env_foreground_blend"]
+            self.assertTrue(controller["BlendUpperBackground"])
+            self.assertFalse(controller["Active"])
+            script = archive.read("scripts/Crossings.lua")
+            for action in ("StartBlend", "StopBlend"):
+                self.assertIn(f'engine.fire_input("fortress_blend", "{action}")'.encode(), script)
+
+    @unittest.skipUnless(ROMS["X1"].is_file(), "Provide the supported X1 ROM.")
     def test_fortress_route_direction_and_speed_from_item_tables(self):
         import zipfile
         rom = ROMS["X1"].read_bytes()

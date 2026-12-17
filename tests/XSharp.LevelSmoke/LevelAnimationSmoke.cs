@@ -124,6 +124,39 @@ internal static class LevelAnimationSmoke
         return 0;
     }
 
+    internal static int RunFortressBlend(BaseEngine engine)
+    {
+        for (int i = 0; i < 300; i++) BaseEngine.RunSingleFrame();
+        var blend = engine.Entities.OfType<ForegroundBlend>().Single();
+        Require(blend.BlendUpperBackground && !blend.Active, "Unexpected fortress blend at entry.");
+        engine.Player.GodMode = engine.Player.NoClip = true;
+        engine.Camera.FocusOn = null!;
+        engine.NoCameraConstraints = true;
+        void Step(int x, int y)
+        {
+            engine.Camera.SetOrigin((x, y), false);
+            engine.Player.Origin = (x, y);
+            BaseEngine.RunSingleFrame();
+        }
+        for (int i = 0; i < 4; i++) Step(1680, 672);
+        Require(blend.Active, "Camera lock failed to enable background composition.");
+        blend.Active = false;
+        Step(1680, 672);
+        Require(blend.Active, "The lock must reapply the effect on continued contact.");
+        for (int x = 1680; x <= 3040; x += 8)
+        {
+            Step(x, 624);
+            Require(blend.Active == (x < 2816), $"Wrong blend state on forward crossing at {x}.");
+        }
+        for (int x = 3040; x >= 2600; x -= 8)
+        {
+            Step(x, 624);
+            Require(blend.Active == (x < 2816), $"Wrong blend state on backward crossing at {x}.");
+        }
+        Console.WriteLine("PASS fortress camera lock, repeated contact and both blend crossings.");
+        return 0;
+    }
+
     internal static int RunForegroundBlend(BaseEngine engine)
     {
         for (int i = 0; i < 300; i++) BaseEngine.RunSingleFrame();
