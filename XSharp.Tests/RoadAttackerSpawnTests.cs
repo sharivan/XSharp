@@ -4,6 +4,7 @@ using XSharp.Engine;
 using XSharp.Engine.Collision;
 using XSharp.Engine.Entities;
 using XSharp.Engine.Graphics;
+using XSharp.Math.Fixed;
 using XSharp.Math.Fixed.Geometry;
 using Xunit;
 
@@ -286,6 +287,88 @@ public partial class CommonEnemyIntegrationTests
         Tick();
         Assert.Equal(start + (-1, 0), car.Origin);
         Assert.Equal(CollisionData.SOLID, car.CollisionData);
+    }
+
+    public sealed class RoadRider : Player
+    {
+        internal void PrepareRider()
+        {
+            worldCollider = CreateWorldCollider();
+            spriteCollider = CreateSpriteCollider();
+            CheckCollisionWithWorld = CheckCollisionWithSolidSprites = true;
+            Alive = true;
+            Health = 32;
+        }
+    }
+
+    [Fact]
+    public void RoadAttackerTransfersShellMotionThroughPlayerCollisionUntilCarsBeforeVile()
+    {
+        Prepare(typeof(RoadAttacker));
+        PrepareEnemyExplosion();
+        Floor();
+        for (int x = 512; x < 1024; x += 16)
+            engine.World.ForegroundLayout.AddMap((x, 192), CollisionData.SOLID);
+        Get<Dictionary<string, PrecacheAction>>("precacheActions")[typeof(RoadRider).AssemblyQualifiedName!] =
+            new PrecacheAction(typeof(RoadRider)) { Called = true };
+        RoadRider player = engine.Entities.Create<RoadRider>();
+        player.PrepareRider();
+        Set("player", engine.Entities.GetReferenceTo<Player>(player));
+        var car = (RoadAttacker)Spawn(typeof(RoadAttacker));
+        var motion = (RoadAttackerMotion) typeof(RoadAttacker).GetField("motion",
+            System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)!.GetValue(car)!;
+        var rows = File.ReadLines(Path.Combine(AppContext.BaseDirectory, "Fixtures", "Intro", "road.csv"))
+            .Skip(1).Select(line => Array.ConvertAll(line.Split(','), int.Parse)).ToArray();
+        Assert.Equal(1132, rows.Length);
+        // Warm up the same controller as the movie, including terrain contact,
+        // suspension and direction changes before the driver is defeated.
+        motion.Origin = (5880, 388);
+        int[] rolls = [1, 1, 3, 0];
+        int shots = 0;
+        int first = Array.FindIndex(rows, row => row[0] == 4 && row[1] == 581);
+        Assert.True(first > 0);
+        for (int i = 1; i < first; i++)
+        {
+            var row = rows[i];
+            if (row[2] == rows[i - 1][2]) continue;
+            motion.Advance(row[3], false, p => (byte)(p.Y >= (p.X < 6160 ? 400 : 448) ? 52 : 0), () => rolls[shots++]);
+            if (row[1] is 93 or 94 or 98 or 580) motion.Hit(row[7]);
+        }
+        // Shift both actors by whole scenes so the recorded floor is at y=192.
+        var shift = new Vector(6400, 256);
+        Vector Chassis(int[] row) => new Vector(FixedSingle.FromSubpixels(row[8]), FixedSingle.FromSubpixels(row[9])) - shift;
+        motion.Origin -= shift;
+        car.Origin = motion.Origin;
+        void Tick()
+        {
+            car.PreThink();
+            car.DoFrame();
+            car.PostThink();
+        }
+        car.UpdatePartition(true);
+        int updates = 0;
+        for (int i = first; i < rows.Length; i++)
+        {
+            var prev = rows[i - 1];
+            var row = rows[i];
+            if (row[2] == prev[2]) continue;
+            // Replay player motion independently of the support's contribution.
+            var before = new Vector(prev[3], prev[16]) - shift;
+            player.Origin = before;
+            player.UpdatePartition(true);
+            Tick();
+            updates++;
+            Assert.Equal(row[5], motion.Phase);
+            Assert.Equal(row[6], motion.Step);
+            Assert.Equal(row[7], motion.HP);
+            Assert.Equal(Chassis(row), car.Origin);
+            Assert.Equal(row[15], car.BodyOffset);
+            var expected = prev[4] == 1 ? new Vector(row[17], row[18]) : Vector.NULL_VECTOR;
+            Assert.True(player.Origin - before == expected,
+                $"Clip {row[0]} frame {row[1]} expected transfer {expected}, got {player.Origin - before}");
+        }
+        Assert.Equal(626, updates);
+        Assert.Equal(14, motion.Destruction);
     }
 
     [Fact]

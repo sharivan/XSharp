@@ -137,6 +137,17 @@ destruction effects and the transition to the boss fight. The carrier return
 and retirement checks through `b329c7b1` cover individual transitions only.
 Keep Road Attacker marked incomplete until the integrated encounter is verified.
 
+RoadAttackerTransfersShellMotionThroughPlayerCollisionUntilCarsBeforeVile
+warms the car controller with the recorded pursuit through clip 4 frame 580.
+From frame 581 through clip 5 frame 42 it runs 626 actual entity updates,
+skipping duplicate logic counters. The test installs the player world and
+sprite colliders, translates the lower road and both actors by whole scenes,
+and measures the player displacement through CarryRider. It verifies phase,
+step, HP, chassis coordinates and suspension on every update including loss
+and recovery of contact at frames 637..639. The previous recorded player
+position is supplied before each update to isolate platform transfer.
+This does not test continuous player input, landing resolution or rendering.
+
 The first pair at $0EE8 and $0F28 in TAScar continues into cars before Vile.
 The fixture covers 1,132 consecutive samples (81..1170 and 1..42). The last
 sample precedes retirement. The test supplies recorded player coordinates,
