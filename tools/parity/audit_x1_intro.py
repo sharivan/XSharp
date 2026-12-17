@@ -137,6 +137,12 @@ def return_rows(directory):
         if target != 0xEA8:
             raise ValueError(f'Unexpected tracking slot at {frame}')
         actor = scene[prev + target:prev + target + 64]
+        # The actor is released after boarding, then the same slot is reused
+        # on departure. Stale coordinates are not evidence of a live actor.
+        expected_kind = 0x32 if frame <= 2200 else 0x3C
+        expected_live = frame <= 2017 or 2201 <= frame <= 2603
+        if actor[10] != expected_kind or bool(actor[0]) != expected_live:
+            raise ValueError(f'Unexpected carrier anchor lifetime at {frame}')
         yield (frame, scene[start + 0xB9C], int.from_bytes(actor[5:7], 'little'),
                int(bool(actor[16] & 64)), int(bool(actor[16] & 2)),
                int(scene[prev + 0x1F2C] < 128), carrier[3], carrier[51],

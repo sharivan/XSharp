@@ -295,8 +295,17 @@ public sealed class RoadAttackerCarrier : Entity, ICameraUpdateObserver
         int previous = motion.Step;
         bool occupied = motion.Phase == 10 && previous == 0 &&
             Engine.Entities.OfType<RoadAttacker>().Any(car => !car.MarkedToRemove && (car.Alive || car.Spawning));
-        int? targetX = anchor?.Target is { Alive: true, MarkedToRemove: false } target
-            ? target.Origin.X.Floor() : null;
+        var tracked = anchor?.Target;
+        bool available = tracked is { MarkedToRemove: false } && (tracked.Alive || tracked.Spawning);
+        // Do not leave the camera pinned waiting for a passenger that was
+        // removed. Boarding itself removes the actor before the next tick.
+        if (previous is >= 14 and <= 20 && !motion.HoldingPlayer && !available &&
+            !(previous == 20 && boarded))
+        {
+            Kill();
+            return;
+        }
+        int? targetX = available && tracked.Alive ? tracked.Origin.X.Floor() : null;
         motion.Advance(x, (Engine.FrameCounter & 1) == 0, () => Engine.RNG.NextValue(), Emit, retired, occupied,
             new CarrierSignals(targetX, recall, boarded, departureClear));
         Origin = motion.Position;
@@ -321,7 +330,7 @@ public sealed class RoadAttackerCarrier : Entity, ICameraUpdateObserver
         if (motion.Finished)
             EncounterEnded?.Invoke(this);
         // A map without an encounter controller must remain playable.
-        if (motion.Finished || motion.Step == 14 && !motion.HoldingPlayer && targetX == null)
+        if (motion.Finished || motion.Step == 14 && !motion.HoldingPlayer && !available)
             Kill();
     }
 

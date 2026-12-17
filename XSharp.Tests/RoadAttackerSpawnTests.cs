@@ -757,11 +757,14 @@ public partial class CommonEnemyIntegrationTests
     }
 
     [Theory]
-    [InlineData(false, false, false)]
-    [InlineData(true, false, false)]
-    [InlineData(true, true, false)]
-    [InlineData(true, true, true)]
-    public void RoadAttackerCarrierWaitsForPlayerThenCreatesLinkedVehicles(bool encounter, bool cancel, bool replaceBounds)
+    [InlineData(false, false, false, -1)]
+    [InlineData(true, false, false, -1)]
+    [InlineData(true, true, false, -1)]
+    [InlineData(true, true, true, -1)]
+    [InlineData(true, false, false, 1)]
+    [InlineData(true, false, false, 181)]
+    [InlineData(true, false, false, 271)]
+    public void RoadAttackerCarrierWaitsForPlayerThenCreatesLinkedVehicles(bool encounter, bool cancel, bool replaceBounds, int loseAnchorAfter)
     {
         Prepare(typeof(RoadAttacker));
         Set("cameraConstraints", new List<Vector>());
@@ -840,13 +843,19 @@ public partial class CommonEnemyIntegrationTests
         }
 
         int arrivals = 0;
+        var passenger = engine.Entities.Create<Camera>().Target;
+        passenger.Alive = true;
+        passenger.Origin = (7400, 436);
+        void Signal(string input, Entity source) =>
+            engine.EntityOutputs.FireInput(new EntityIOContext(carrier, source, source),
+                "intro_road_carrier", input, "!activator");
         var events = new List<string>();
         carrier.BossArrival += _ =>
         {
             arrivals++;
             Assert.True(player.InputLocked);
             if (encounter)
-                carrier.TrackEncounter(player);
+                Signal("TrackEncounter", passenger);
         };
         carrier.ReadyToBoard += _ => events.Add("ready");
         carrier.Departed += _ => events.Add("departed");
@@ -908,6 +917,20 @@ public partial class CommonEnemyIntegrationTests
         {
             Assert.False(carrier.MarkedToRemove);
             Assert.Equal(7400, carrier.Origin.X.Floor());
+            // A map output can replace the tracked actor before the deferred
+            // spawn pass. Keep the last position until the new actor is live.
+            passenger.Kill();
+            passenger = engine.Entities.Create<Camera>().Target;
+            passenger.Origin = (7412, 436);
+            passenger.Spawn();
+            Signal("TrackEncounter", passenger);
+            Advance();
+            Assert.False(carrier.MarkedToRemove);
+            Assert.Equal(7400, carrier.Origin.X.Floor());
+            Get<EntitySet<Entity>>("spawnedEntities").Remove(passenger);
+            FinishSpawn(passenger);
+            Advance();
+            Assert.Equal(7412, carrier.Origin.X.Floor());
             var escape = engine.Entities.Create<Camera>().Target;
             escape.Alive = true;
             int requests = 0, checkedCamera = 0, recallTicks = 0;
@@ -923,11 +946,23 @@ public partial class CommonEnemyIntegrationTests
                         engine.EntityOutputs.FireInput("intro_road_carrier", "CenterOnPlayer");
                     else
                     {
-                        carrier.RecallCarrier();
+                        engine.EntityOutputs.FireInput("intro_road_carrier", "RecallCarrier");
+                        if (loseAnchorAfter >= 0)
+                        {
+                            for (int i = 0; i < loseAnchorAfter; i++)
+                                Advance();
+                            passenger.Kill();
+                            Advance();
+                            Assert.True(carrier.MarkedToRemove);
+                            Assert.False(player.InputLocked);
+                            Assert.Equal(new Box(6976, 256, 704, 224), engine.CameraConstraintsBox);
+                            Assert.DoesNotContain("departed", events);
+                            Assert.DoesNotContain("end", events);
+                            return;
+                        }
                         for (; recallTicks < row[9]; recallTicks++)
                             Advance();
-                        engine.EntityOutputs.FireInput(new EntityIOContext(carrier, escape, escape),
-                            "intro_road_carrier", "FrameEscape", "!activator");
+                        Signal("FrameEscape", escape);
                     }
                 }
                 Advance();
@@ -947,11 +982,23 @@ public partial class CommonEnemyIntegrationTests
             for (int i = recallTicks; i < 300; i++)
                 Advance();
             Assert.Equal(new[] { "ready" }, events);
-            carrier.ConfirmBoarding();
-            for (int i = 0; i < 200; i++)
+            // Clip 6: the first actor disappears on boarding. Its replacement
+            // takes over after departure and can retire before the clear signal.
+            engine.EntityOutputs.FireInput("intro_road_carrier", "ConfirmBoarding");
+            passenger.Kill();
+            for (int i = 0; i < 181; i++)
                 Advance();
+            Assert.False(carrier.MarkedToRemove);
             Assert.Equal(new[] { "ready", "departed" }, events);
-            carrier.ClearDeparture();
+            escape.Origin = (7443, 256);
+            Signal("TrackEncounter", escape);
+            Advance();
+            Assert.Equal(7443, carrier.Origin.X.Floor());
+            escape.Kill();
+            Advance();
+            Assert.False(carrier.MarkedToRemove);
+            Assert.Equal(7443, carrier.Origin.X.Floor());
+            engine.EntityOutputs.FireInput("intro_road_carrier", "ClearDeparture");
             Advance();
             Assert.Equal(new[] { "ready", "departed", "end" }, events);
         }

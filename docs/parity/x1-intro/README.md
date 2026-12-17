@@ -433,8 +433,20 @@ Clip 6 frames 624..2693 cover the rest of the carrier's active flight.
 $88:955D copies the linked actor's integer X when Y is below 256, before
 bobbing. It keeps the carrier's own subpixel fraction. The actor updates
 after the carrier, so return.csv uses the preceding sample of the linked
-slot. The slot is reused during the escape. TrackEncounter accepts an
-entity and can be called again when the anchor changes.
+slot. At frame 2017 boarding removes actor $32. At frame 2200 actor $3C
+takes over slot $0EA8 and at frame 2603 it leaves. The carrier therefore
+sees 183 inactive samples before tracking the replacement and 90 more
+before completion. The audit checks both occupancy and type, since an
+empty slot keeps the last position.
+
+Use `TrackEncounter` again when the anchor changes. The integration test
+dispatches the inputs by the exported name, including an `!activator` that
+is still queued for spawn. The carrier holds its last X until that actor
+is live. As a map safeguard, losing an actor before boarding cancels the
+return and releases owned camera bounds without firing departure or
+completion outputs. This is tested during the wait, descent and boarding
+wait. Confirming boarding allows the actor to disappear on that update.
+The later ascent and clearance wait do not require a live actor.
 
 $88:9678..9718 waits for bit 6 of the actor's status, then waits 180
 updates before descending one pixel per update for 90 updates. Bit 1
