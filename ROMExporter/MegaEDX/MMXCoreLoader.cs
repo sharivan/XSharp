@@ -326,8 +326,9 @@ public partial class MMXCoreLoader(LevelWriter writer) : MMXCore
 
     public void LoadEventsToEngine()
     {
-        if (Type == 2)
-            ExportTerrainGroups();
+        // Build shared receivers once. Each entrance competes with the other
+        // type 2 rows in its column, so emit the markers in the main pass.
+        var terrainMembers = Type == 2 ? ExportTerrainMembers() : null;
         if (Type == 0 && eventTable.SelectMany(group => group).Any(e => e.type == 2 && e.eventId == 4 && e.eventSubId is 1 or 2))
             writer.AddEntity("env_foreground_blend", new { Active = false });
         if (Type == 0 && checkpointInfoTable.Any(point => ReadByte(point.scroll) != 0))
@@ -443,6 +444,17 @@ public partial class MMXCoreLoader(LevelWriter writer) : MMXCore
                     case 0x02:
                         switch (info.eventId)
                         {
+                            case 0x0C when Type == 2:
+                            {
+                                int limits = (int)Snes2pc(0x06E043) + info.eventSubId * 4;
+                                props.origin = new Vector(info.xpos, info.ypos);
+                                props.MinimumScrollX = ReadWord(limits);
+                                props.MaximumScrollX = ReadWord(limits + 2);
+                                props.Members = terrainMembers[info.eventSubId];
+                                writer.AddEntity("logic_camera_group", props);
+                                break;
+                            }
+
                             case 0x00: // camera lock
                             {
                                 uint pBase;

@@ -5,6 +5,21 @@ import zipfile
 
 
 class CameraLocks(unittest.TestCase):
+    def test_x3_streamed_markers_follow_source_row_order(self):
+        import regenerate_levels as tool
+
+        root = Path(__file__).resolve().parents[2] / "XSharp.LevelSandbox/Assets/Levels/X3"
+        for stage in range(15):
+            with self.subTest(stage=stage), zipfile.ZipFile(root / f"{stage:02}.xlevel") as package:
+                events = json.loads(package.read("events/native.json"))
+                entities = json.loads(package.read("entities/entities.json"))
+                tool.validate_x3_marker_order(events, entities, stage)
+                if stage == 2:
+                    index = next(i for i, e in enumerate(entities) if e["ClassName"] == "logic_camera_group")
+                    entities.insert(0, entities.pop(index))
+                    with self.assertRaisesRegex(ValueError, "camera marker order mismatch"):
+                        tool.validate_x3_marker_order(events, entities, stage)
+
     def test_x3_overlapping_camera_edges(self):
         from itertools import combinations
 

@@ -82,7 +82,32 @@ public partial class CommonEnemyIntegrationTests
         Assert.Equal(occupied == 0 ? 0x1D38 : 0, vertical.CameraEventSlotAddress);
     }
 
-    private void PrepareX3Locks()
+    [Fact]
+    public void X3CameraTerrainEntranceFollowsFourLocksInTheSameColumn()
+    {
+        static string DirectoryOfTest([System.Runtime.CompilerServices.CallerFilePath] string source = "") =>
+            Path.GetDirectoryName(source)!;
+        using var file = File.OpenRead(Path.Combine(DirectoryOfTest(), "../XSharp.LevelSandbox/Assets/Levels/X3/02.xlevel"));
+        using var zip = new System.IO.Compression.ZipArchive(file);
+        using var stream = zip.GetEntry("entities/entities.json")!.Open();
+        using var entries = JsonDocument.Parse(stream);
+        PrepareX3Locks(entries.RootElement.EnumerateArray().Where(row =>
+            row.GetProperty("ClassName").GetString() is "trigger_camera_lock" or "logic_camera_group"));
+        var scanner = Assert.Single(engine.Entities.OfType<CameraEventSpawner>());
+        engine.Camera.SetOrigin(1151 + 128, 660 + 128, false);
+        scanner.OnCameraUpdated();
+        engine.Camera.SetOrigin(1152 + 128, 660 + 128, false);
+        scanner.OnCameraUpdated();
+        var column = engine.Entities.Where(e => e.Spawning && e.Origin.X == 1408)
+            .OrderBy(e => e.CameraEventSlotAddress).ToArray();
+        Assert.Equal(5, column.Length);
+        Assert.Equal(new[] { 736, 992 }, column.Take(2).Select(e => Assert.IsType<CameraLockTrigger>(e).MaximumY!.Value.Floor()));
+        Assert.Equal(new[] { 512, 768 }, column.Skip(2).Take(2).Select(e => Assert.IsType<CameraLockTrigger>(e).MinimumY!.Value.Floor()));
+        Assert.IsType<CameraGroup>(column[4]);
+        Assert.Equal(0x1D58, column[4].CameraEventSlotAddress);
+    }
+
+    private void PrepareX3Locks(IEnumerable<JsonElement>? rows = null)
     {
         PrepareEventSpawning();
         engine.UseOriginalObjectSlots = true;
@@ -99,6 +124,12 @@ public partial class CommonEnemyIntegrationTests
                 extensions = Array.Empty<object>(), MinimumY = 32, CameraEntryOffset = new { x = 120, y = 32 }
             }
         }));
+        if (rows != null)
+        {
+            var entities = fixture["entities/entities.json"].AsArray();
+            entities.Clear();
+            foreach (var row in rows) entities.Add(JsonSerializer.SerializeToNode(row));
+        }
         using var archive = LevelPackageTests.Archive(fixture);
         var package = LevelPackage.Read(archive);
         Set("customLevel", new JsonLevelLoader(package));

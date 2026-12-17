@@ -16,8 +16,19 @@ enumeration order. A corner placement receives one request per scan.
 The diagonal regression moves the camera from (0,0) to (32,1). The
 marker at (288,245) must precede (64,260) and (128,260) even if created
 last. The X3 variant also checks admission with only one free slot.
-The tests cover scan precedence, not original row order for every
-exported entity within a single column.
+Within a band, the entity factory enumerates in creation order. The X3
+exporter creates shared terrain receivers once and emits each type 2
+event 0C marker at the corresponding source row. Grouping entrances at
+the start of the entity list had moved them ahead of other events.
+
+The package regression checks the sequence of class and placement for
+camera locks, checkpoint 0B, terrain entrances and dynamic splitters
+across the 15 X3 maps. In X3/02, column 1408 has locks at Y 640, 640,
+840 and 840 followed by a terrain entrance at 896. The engine test
+loads the lock and entrance rows, scans from left 1151 to 1152 at top
+660 and checks all five slot assignments, including the different limits
+on coincident locks. This isolates the column with an empty pool. Other
+event types and occupancy during full routes need separate validation.
 This review covers camera event 00 and dynamic events 15..1A. Other type2
 events, indirect extra actions and all placements still require review.
 

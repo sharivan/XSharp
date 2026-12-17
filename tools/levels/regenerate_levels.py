@@ -69,6 +69,46 @@ def validate_foreground_variants(entries, game, stage):
             raise ValueError(f"{game}/{stage:02} missing or changed foreground variant")
 
 
+def validate_x3_marker_order(native, entities, stage):
+    # The scanner reserves type 2 slots in row order, even at identical coordinates.
+    classes = {0: "trigger_camera_lock", 11: "trigger_checkpoint", 12: "logic_camera_group"}
+    classes.update(dict.fromkeys(range(21, 27), "trigger_change_dynamic_property"))
+    expected = []
+    for e in native:
+        if e["type"] != 2 or e["id"] not in classes:
+            continue
+        detail = ()
+        if e["id"] >= 21:
+            detail = (("objectTile", "backgroundTile", "palette")[(e["id"] - 21) % 3],
+                      "vertical" if e["id"] < 24 else "horizontal", e["subtype"] & 15, e["subtype"] >> 4)
+        elif e["id"] == 11:
+            detail = (e["subtype"] & 63,)
+        expected.append((classes[e["id"]], e["x"], e["y"], *detail))
+
+    actual = []
+    for entry in entities:
+        name = entry["ClassName"]
+        if name not in classes.values():
+            continue
+        p = entry["Properties"]
+        detail = ()
+        if name == "trigger_camera_lock":
+            box = p.get("boundingBox") or p["boudingBox"]
+            point = [float(box["origin"][k]) + float(p["CameraEntryOffset"][k]) for k in "xy"]
+        else:
+            point = [float(p["origin"][k]) for k in "xy"]
+            if name == "trigger_change_dynamic_property":
+                detail = (p["prop"], p["orientation"], p["forward"], p["backward"])
+            elif name == "trigger_checkpoint":
+                detail = (p["id"],)
+        actual.append((name, *point, *detail))
+    if actual != expected:
+        row = next((i for i, pair in enumerate(zip(expected, actual)) if pair[0] != pair[1]),
+                   min(len(expected), len(actual)))
+        raise ValueError(f"X3/{stage:02} camera marker order mismatch at row {row}: "
+                         f"expected {expected[row:row+1]}, got {actual[row:row+1]}")
+
+
 def validate_identity(entries, game, stage):
     metadata = json.loads(entries["level.json"])
     if metadata["game"] != game or metadata["stageId"] != stage or metadata["id"] != f"{game}/{stage:02}":
@@ -90,6 +130,8 @@ def validate_identity(entries, game, stage):
         if expected_splitters != actual_splitters:
             raise ValueError(f"Dynamic splitter mismatch in {game}/{stage:02}: "
                              f"missing {expected_splitters - actual_splitters}, extra {actual_splitters - expected_splitters}")
+        if game == "X3":
+            validate_x3_marker_order(native, entities, stage)
         expected = sorted((e["x"], e["y"], f'animations/palette-{e["subtype"]:02X}.json')
                           for e in native if e["type"] == 1 and e["id"] == 0x33)
         if game == "X2" and stage == 7:

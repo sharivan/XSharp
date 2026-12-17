@@ -7,8 +7,9 @@ namespace XSharp.Exporter.MegaEDX;
 public partial class MMXCoreLoader
 {
     // X3 03:C7B3. Multiple approach markers reference the same group.
-    private void ExportTerrainGroups()
+    private Dictionary<int, string> ExportTerrainMembers()
     {
+        var groups = new Dictionary<int, string>();
         foreach (var entrances in eventTable.SelectMany(block => block)
                      .Where(e => e.type == 2 && e.eventId == 12).GroupBy(e => e.eventSubId))
         {
@@ -20,16 +21,9 @@ public partial class MMXCoreLoader
             var members = new List<string>();
             for (int n = rom[table + 8] - 1; n >= 0; n--)
                 members.Add(ExportTerrainBlock(first + n, actor));
-            int limits = (int)Snes2pc(0x06E043) + group * 4;
-            foreach (var entry in entrances)
-                writer.AddEntity("logic_camera_group", new
-                {
-                    origin = new Vector(entry.xpos, entry.ypos),
-                    MinimumScrollX = ReadWord(limits),
-                    MaximumScrollX = ReadWord(limits + 2),
-                    Members = string.Join(",", members)
-                });
+            groups.Add(group, string.Join(",", members));
         }
+        return groups;
     }
 
     private Box TerrainBox(int pointer)
