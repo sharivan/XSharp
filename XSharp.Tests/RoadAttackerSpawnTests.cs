@@ -758,7 +758,11 @@ public partial class CommonEnemyIntegrationTests
             var row = rows[i];
             if (row[2] == prev[2]) continue;
             // Replay player motion independently of the support's contribution.
-            var before = new Vector(prev[3], prev[16]) - shift;
+            // At driver loss X has walked one pixel and is still standing on
+            // the road. The new solid shell must resolve the overlap itself.
+            // Clip 4: $0BAC/$0BAF fractions after walking, before shell correction.
+            var before = (i == first ? new Vector(row[3] + 210 / 256.0, prev[16] + 69 / 256.0)
+                                     : new Vector(prev[3], prev[16])) - shift;
             player.Origin = before;
             player.UpdatePartition(true);
             Tick();
@@ -768,7 +772,8 @@ public partial class CommonEnemyIntegrationTests
             Assert.Equal(row[7], motion.HP);
             Assert.Equal(Chassis(row), car.Origin);
             Assert.Equal(row[15], car.BodyOffset);
-            var expected = prev[4] == 1 ? new Vector(row[17], row[18]) : Vector.NULL_VECTOR;
+            var expected = i == first ? new Vector(0, row[16] - prev[16]) :
+                prev[4] == 1 ? new Vector(row[17], row[18]) : Vector.NULL_VECTOR;
             Assert.True(player.Origin - before == expected,
                 $"Clip {row[0]} frame {row[1]} expected transfer {expected}, got {player.Origin - before}");
         }

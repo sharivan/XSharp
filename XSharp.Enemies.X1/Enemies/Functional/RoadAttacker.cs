@@ -156,7 +156,16 @@ public sealed class RoadAttacker : OriginalAnimatedEnemy, ILinkedSpawn, IX1Buste
         if (riding && supportsPlayer)
             CarryRider(player, support, motion.ShellOrigin - before);
         if (motion.Phase == 4)
+        {
             coasting = true;
+            if (previousPhase == 2 && player.Alive && !player.MarkedToRemove &&
+                !player.NoClip && player.CheckCollisionWithSolidSprites)
+            {
+                var correction = ResolveNewDeck(feet, Hitbox.RoundOriginToFloor());
+                if (correction != Vector.NULL_VECTOR)
+                    player.Origin += correction;
+            }
+        }
         if (coasting)
         {
             ContactDamage = 0;
@@ -175,6 +184,24 @@ public sealed class RoadAttacker : OriginalAnimatedEnemy, ILinkedSpawn, IX1Buste
             Health = motion.HP;
 
         CheckRetirement(player);
+    }
+
+    // $84:9C0E and $81:DE3C. On driver loss the car becomes solid after
+    // player movement. Compare native penetration depths before converting
+    // the top of the shell to XSharp's touching-edge convention.
+    internal static Vector ResolveNewDeck(Box player, Box deck)
+    {
+        var left = player.Right - deck.Left;
+        var right = deck.Right - player.Left;
+        var top = player.Bottom - deck.Top + 1;
+        var bottom = deck.Bottom - player.Top;
+        var dx = FixedSingle.Min(left, right);
+        var dy = FixedSingle.Min(top, bottom);
+        if (dx < 0 || dy < 0)
+            return Vector.NULL_VECTOR;
+        if (dx <= dy)
+            return (left <= right ? -left : right, 0);
+        return top <= bottom ? new Vector(0, 1 - top) : Vector.NULL_VECTOR;
     }
 
     private void CheckRetirement(Player player)

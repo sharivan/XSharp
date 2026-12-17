@@ -144,8 +144,9 @@ skipping duplicate logic counters. The test installs the player world and
 sprite colliders, translates the lower road and both actors by whole scenes,
 and measures the player displacement through CarryRider. It verifies phase,
 step, HP, chassis coordinates and suspension on every update including loss
-and recovery of contact at frames 637..639. The previous recorded player
-position is supplied before each update to isolate platform transfer.
+and recovery of contact at frames 637..639. At frame 581 the test supplies the player's position after walking but
+before collision. On later updates the previous recorded player position
+isolates platform transfer.
 This does not test continuous player input, landing resolution or rendering.
 
 The first pair at $0EE8 and $0F28 in TAScar continues into cars before Vile.
@@ -166,6 +167,22 @@ weapon damage, global random ordering and level spawn timing.
 - Rebuild animation metadata with EnemyExtractor using the supported X1
   revision, --animation-assembly 1F --animation-count 21 and --output pointing
   at RoadAttacker.animations.json. The movie capture uses USA Rev 1.
+
+### Contact on driver loss
+
+TAScar frames 580..581 show the player walking from X 6431 + 90/256 to
+6432 + 210/256. Y changes from 431 + 69/256 to 414 + 69/256. The shell
+at (6445, 435) still uses $86:C92B. The former transfer test expected
+zero displacement on that update and then supplied the corrected Y.
+
+$84:9C0E compares inclusive integer boxes. $81:DE3C chooses the horizontal
+axis for equal penetration depths. On a top contact the signed vertical
+correction adds two to the negative inclusive depth, preserving the
+player's fractional bytes. XSharp's deck already accounts for one pixel
+inside the top edge. ResolveNewDeck reconstructs the native edge for the
+axis comparison and uses the adjusted deck for final support. The change
+is local to the transition from pursuit to a solid car. The side, tie,
+underside and exact-edge cases are derived from code, not separate movies.
 
 ### Shell contact during hit stun
 

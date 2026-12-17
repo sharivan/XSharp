@@ -6,6 +6,23 @@ namespace XSharp.Tests;
 
 public sealed class IntroRoadAttackerTests
 {
+    [Theory]
+    [InlineData(-13, -4, 0, -17)] // TAScar frame 581, relative to the chassis
+    [InlineData(16, -4, 0, -17)]
+    [InlineData(17, -4, 18, 0)] // equal depth resolves horizontally
+    [InlineData(-17, -4, -18, 0)]
+    [InlineData(-36, -4, 0, 0)]
+    [InlineData(0, 12, 0, 0)] // no downward push
+    [InlineData(0, -21, 0, 0)]
+    [InlineData(0, -22, 0, 1)] // inclusive contact at the upper edge
+    [InlineData(0, -23, 0, 0)]
+    public void RoadAttackerNewDeckResolvesShallowestAxis(int x, int y, int dx, int dy)
+    {
+        var motion = new RoadAttackerMotion((0, 0), false);
+        var player = new Vector(x, y) + XSharp.Engine.Consts.HITBOX;
+        Assert.Equal(new Vector(dx, dy), RoadAttacker.ResolveNewDeck(player, motion.Deck));
+    }
+
     [Fact]
     public void RoadAttackerCarrierFollowsBothMoviesAcrossTheSaveBoundary()
     {
