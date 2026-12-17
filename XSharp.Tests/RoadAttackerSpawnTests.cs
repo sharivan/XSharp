@@ -402,6 +402,9 @@ public partial class CommonEnemyIntegrationTests
         var flight = new RoadCarrierMotion(7040, 256);
         var combat = File.ReadLines(Path.Combine(AppContext.BaseDirectory, "Fixtures", "Intro", "delivered-combat.csv"))
             .Skip(1).Select(line => Array.ConvertAll(line.Split(','), int.Parse)).ToDictionary(row => row[0]);
+        var clamps = File.ReadLines(Path.Combine(AppContext.BaseDirectory, "Fixtures", "Intro", "clamp.csv"))
+            .Skip(1).Select(line => Array.ConvertAll(line.Split(','), int.Parse)).ToDictionary(row => row[0]);
+        Assert.Equal(340, clamps.Count);
         int delivered = 0, checkedFrames = 0;
         RoadAttackerClamp clamp = null!;
         RoadAttacker car = null!;
@@ -466,6 +469,12 @@ public partial class CommonEnemyIntegrationTests
                 Tick(shell);
                 Tick(clamp);
             }
+            if (clamps.Remove(sample[1], out var expectedClamp))
+            {
+                Assert.Equal(expectedClamp[1], r[1]);
+                Assert.Equal(new Vector(expectedClamp[2], expectedClamp[3]), (carrier.Origin + shift).RoundToFloor());
+                AssertClamp(clamp, expectedClamp, shift);
+            }
             if (sample[1] == 177)
             {
                 // The shot impact at $1928 precedes six fragments at $1948..$19E8.
@@ -504,6 +513,7 @@ public partial class CommonEnemyIntegrationTests
         Assert.Equal(24, released);
         Assert.Equal(2, activeShots.Count);
         Assert.Equal(229, samples);
+        Assert.Empty(clamps);
         Assert.Equal(376, checkedFrames);
         Assert.Equal(10, flight.Phase);
         Assert.Equal(new[] { 236, 475 }, retirements);
@@ -546,6 +556,70 @@ public partial class CommonEnemyIntegrationTests
     }
 
     [Fact]
+    public void RoadAttackerDeliveryTracksLiveCarrierAndDetachesOnLoss()
+    {
+        Prepare(typeof(RoadAttacker));
+        PrepareEventSpawning();
+        Set("cameraConstraints", new List<Vector>());
+        engine.CameraConstraintsBox = new Box(0, 256, 7168, 224);
+        ((Entity)engine.Camera).Origin = (7140, 384);
+        Target().Origin = (7150, 436);
+        typeof(BaseEngine).GetProperty("World")!.SetValue(engine, new XSharp.Engine.World.World(4, 32));
+        engine.UseOriginalObjectSlots = true;
+        var type = typeof(RoadAttackerCarrier);
+        Get<Dictionary<string, PrecacheAction>>("precacheActions")[type.AssemblyQualifiedName!] = new(type) { Called = true };
+        var carrier = engine.Entities.Create<RoadAttackerCarrier>().Target;
+        carrier.Spawn();
+        engine.spawnedEntities.Remove(carrier);
+        carrier.Origin = (6848, 384);
+        FinishSpawn(carrier);
+        int frame = 0;
+        void Update()
+        {
+            typeof(BaseEngine).GetProperty(nameof(BaseEngine.FrameCounter))!.SetValue(engine, (long)++frame);
+            foreach (var actor in Get<EntitySet<Entity>>("aliveEntities"))
+                if (!actor.MarkedToRemove)
+                    actor.PreThink();
+            engine.AdvanceEntityControllers(false);
+        }
+        Update();
+        Assert.Equal(6976, engine.CameraConstraintsBox.Left.Floor());
+        Assert.True(engine.Camera.Left >= 6880, engine.Camera.Left.ToString());
+        while (frame < 350 && !engine.Entities.OfType<RoadAttacker>().Any())
+            Update();
+        var car = Assert.Single(engine.Entities.OfType<RoadAttacker>());
+        var shell = Assert.Single(engine.Entities.OfType<RoadAttackerBody>());
+        var clamp = Assert.Single(engine.Entities.OfType<RoadAttackerClamp>());
+        for (int tick = 0; tick <= 48; tick++)
+        {
+            if (tick > 0)
+                Update();
+            Assert.True(car.Alive && shell.Alive && clamp.Alive);
+            Assert.Equal(carrier.Origin.RoundToFloor() + (0, tick - 33), clamp.Origin.RoundToFloor());
+            if (tick > 0)
+                Assert.Equal(carrier.Origin.RoundToFloor() + (0, tick - 44), car.Origin.RoundToFloor());
+        }
+        carrier.Kill();
+        Update();
+        Assert.True(car.MarkedToRemove && shell.MarkedToRemove && clamp.MarkedToRemove);
+        var pool = RoadAttackerCarrier.EnemySlots(engine).Pool;
+        foreach (var actor in new Entity[] { carrier, car, shell, clamp })
+            Assert.False(pool.TryGetOwnedSlot(actor.Index, out _));
+    }
+
+    private static void AssertClamp(RoadAttackerClamp clamp, int[] row, Vector shift)
+    {
+        Assert.Equal(row[4] == 0, clamp.MarkedToRemove);
+        if (clamp.MarkedToRemove)
+            return;
+
+        var position = clamp.Origin + shift;
+        int[] actual = [clamp.Phase, clamp.Step, clamp.Extension, clamp.Image,
+            position.X.Floor(), position.Y.Floor()];
+        Assert.True(actual.SequenceEqual(row[5..]), $"Expected {string.Join(',', row)}, actual {string.Join(',', actual)}");
+    }
+
+    [Fact]
     public void RoadAttackerClampFollowsCarrierAfterCarReleaseInBothDeliveries()
     {
         Prepare(typeof(RoadAttacker));
@@ -578,13 +652,7 @@ public partial class CommonEnemyIntegrationTests
                 clamp.DoFrame();
                 clamp.PostThink();
             }
-            Assert.Equal(r[4] == 0, clamp.MarkedToRemove);
-            if (!clamp.MarkedToRemove)
-            {
-                int[] actual = [clamp.Phase, clamp.Step, clamp.Extension, clamp.Image,
-                    clamp.Origin.X.Floor(), clamp.Origin.Y.Floor()];
-                Assert.True(actual.SequenceEqual(r[5..]), $"Expected {line}, actual {string.Join(',', actual)}");
-            }
+            AssertClamp(clamp, r, default);
             samples++;
         }
         Assert.Equal(340, samples);

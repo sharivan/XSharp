@@ -479,9 +479,15 @@ and retracts. Its final active update is tick 168. It retires on tick 169.
 The clamp.csv fixture covers clip 5 frames 46..215 and 291..460.
 RoadAttackerClampFollowsCarrierAfterCarReleaseInBothDeliveries supplies
 carrier positions and checks the companion's phase, step, extension,
-image index, position and removal. The logical entity does not draw
-assembly $29 yet. The test does not exercise rendered frames or the
-full scheduling of the encounter.
+image index, position and removal. RoadAttackerDeliveriesEarnCreditOnlyAfterBothShellsRetire
+also checks all 340 rows against the flight computed from player X, clock
+and turn choices. The captured carrier coordinates are assertions in this pass.
+RoadAttackerDeliveryTracksLiveCarrierAndDetachesOnLoss runs the engine's
+controller dispatcher from activation through the first 48 lowering updates.
+It verifies same-update linkage and slot release if the carrier disappears
+before launch. This synthetic cancellation case is separate from the movies.
+The logical clamp does not draw assembly $29 yet. Neither pass exercises
+rendering or uninterrupted player input.
 
 Open checks include the ship and clamp artwork, handoff to Vile,
 ride contacts, rendered debris and an uninterrupted player and RNG replay.
