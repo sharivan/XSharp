@@ -82,9 +82,7 @@ def apply(entries, repo):
     if level == "X1/11":
         # 86:EC82 applies two video register pairs before the ordinary camera bounds.
         lock, = [e for e in entities if e["ClassName"] == "trigger_camera_lock" and
-                 int(e["Properties"]["boudingBox"]["origin"]["x"]) == 1664 and
-                 int(e["Properties"]["boudingBox"]["origin"]["y"]) == 656]
-        lock["Properties"]["targetname"] = "fortress_blend_lock"
+                 e["Properties"].get("targetname") == "fortress_blend_lock"]
         lock.setdefault("Outputs", []).append({
             "id": str(uuid.uuid5(uuid.NAMESPACE_URL, "xsharp/X1/11/fortress_blend_lock")),
             "output": "TriggerEvent", "target": target, "input": "CallScriptFunction",

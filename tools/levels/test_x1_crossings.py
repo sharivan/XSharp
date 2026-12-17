@@ -41,6 +41,18 @@ class CrossingTests(unittest.TestCase):
                     self.assertNotEqual(forward, outputs["OnBackward"]["parameter"])
         self.assertEqual(30, len(ids))
 
+    def test_blend_follows_named_lock_when_moved(self):
+        def lock(x, name):
+            return {"ClassName": "trigger_camera_lock", "Properties": {
+                "targetname": name, "boudingBox": {"origin": {"x": x, "y": 656}}}}
+        entries = {"level.json": b'{"id":"X1/11"}',
+                   "entities/entities.json": json.dumps([lock(1664, "ordinary"), lock(1800, "fortress_blend_lock")]),
+                   "events/native.json": b'[{"type":2,"id":4,"subtype":11,"x":2816,"y":624}]'}
+        x1_crossings.apply(entries, Path("."))
+        ordinary, blend = json.loads(entries["entities/entities.json"])[:2]
+        self.assertNotIn("Outputs", ordinary)
+        self.assertEqual("EnableFortressBlend", blend["Outputs"][0]["parameter"])
+
     def test_hook_keeps_existing_scripts_and_skips_implemented_actions(self):
         entries = {"level.json": b'{"id":"X1/05"}', "entities/entities.json": b"[]",
                    "scripts/scripts.json": b'[{"id":"existing"}]',

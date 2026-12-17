@@ -33,11 +33,13 @@ class NativeCameraLimitsTests(unittest.TestCase):
             def word(address):
                 return int.from_bytes(read(address, 2), "little")
 
+            count = 0
+            blends = 0
             for level in source["levels"]:
                 package = ROOT / f"XSharp.LevelSandbox/Assets/Levels/{game}/{level['stage']:02}.xlevel"
                 with zipfile.ZipFile(package) as archive:
                     entities = json.loads(archive.read("entities/entities.json"))
-                actual = [e["Properties"] for e in entities if e["ClassName"] == "trigger_camera_lock"]
+                actual = [e for e in entities if e["ClassName"] == "trigger_camera_lock"]
                 table = (directory & 0xFF0000) | word(directory + level["stage"]*2)
                 for event in level["placements"]:
                     if event["eventId"] != "00":
@@ -46,6 +48,7 @@ class NativeCameraLimitsTests(unittest.TestCase):
                     record = (directory & 0xFF0000) | word(table + parameter*2)
                     right, left, bottom, top = [word(record+i) for i in (0, 2, 4, 6)]
                     expected = {}
+                    extra = []
                     cursor = record + 8
                     while read(cursor, 1)[0]:
                         selector = read(cursor, 1)[0]
@@ -56,19 +59,31 @@ class NativeCameraLimitsTests(unittest.TestCase):
                                 0x1E68: ("MinimumY", 0), 0x1E6E: ("MaximumY", 224)}.get(register)
                         if edge:
                             expected[edge[0]] = value + edge[1]
-                    matched = []
-                    for props in actual:
+                        else:
+                            extra.append((register + shift, value))
+                    if extra:
+                        self.assertEqual(("X1", [(0xC0, 0x1517), (0xC9, 0x7F02)]), (game, extra))
+                        blends += 1
+                    for index, entity in enumerate(actual):
+                        props = entity["Properties"]
                         box = props.get("boundingBox", props.get("boudingBox"))
                         origin, mins, maxs = box["origin"], box["mins"], box["maxs"]
                         if (float(origin["x"])+float(mins["x"]), float(origin["y"])+float(mins["y"]),
                             float(origin["x"])+float(maxs["x"]), float(origin["y"])+float(maxs["y"])) == (left, top, right, bottom):
-                            matched.append(props)
-                    self.assertTrue(matched, (game, level["stage"], parameter))
-                    self.assertTrue(any({key: props[key] for key in
-                                        ("MinimumX", "MaximumX", "MinimumY", "MaximumY") if key in props} == expected
-                                        and props.get("extensions") == [] for props in matched),
-                                    (game, level["stage"], parameter, expected, matched))
-                    checked += 1
+                            edges = {key: props[key] for key in
+                                     ("MinimumX", "MaximumX", "MinimumY", "MaximumY") if key in props}
+                            blend = any(o["output"] == "TriggerEvent" and o["input"] == "CallScriptFunction"
+                                        and o["target"] == "$level.crossings" and o["parameter"] == "EnableFortressBlend"
+                                        for o in entity.get("Outputs", []))
+                            if edges == expected and props.get("extensions") == [] and blend == bool(extra):
+                                actual.pop(index)
+                                break
+                    else:
+                        self.fail((game, level["stage"], parameter, expected, extra))
+                    count += 1
+                self.assertEqual([], actual, (game, level["stage"]))
+            self.assertEqual({"X1": (165, 1), "X2": (312, 0), "X3": (405, 0)}[game], (count, blends))
+            checked += count
         if not checked:
             self.skipTest("Pinned original ROMs are unavailable")
         self.assertGreater(checked, 0)

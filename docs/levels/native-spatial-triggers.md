@@ -111,8 +111,8 @@ camera placement, not a movie comparison. Exact display timing and
 other stage-specific background overrides still need verification.
 
 X2 places no event 04. Its dispatcher at 01:F7B9 and X1 at 81:F91A
-have similar side tests but distinct actions. X1's 18 placements still
-need their own implementation. Row 00 relocates the camera, player and
+have similar side tests but distinct actions. X1's 18 placements now use
+the shaft, blend and platform actions described below. Row 00 relocates the camera, player and
 two slot ranges on the forward crossing at (7936, 1712) in stage 03.
 Rows 01/02 and 0B change layer and color math state. Rows 03 through
 0A add or remove groups with IDs 0E, 0F, 13 and 14 in the 1628..1927
@@ -348,6 +348,12 @@ hardware-specific timing assertions. It validates captured layer composition,
 not the SNES priority order or the exclusion of BG3 from the native scene.
 
 ### X1 stage 11 camera lock and upper background
+
+The pinned event 00 tables contain 165 placements in X1, 312 in X2
+and 405 in X3. Only one record writes anything beyond the four camera
+edges. The exporter identifies it by its two video writes and names the
+lock for the script hook independently of its position. This audit covers
+direct table writes only. Indirect handler effects need separate checks.
 
 The camera record at 86:EC82 covers (1664,656) to (1712,704). Its four
 indices 3E,3F,2E,0A select records from 86:ECD0. The first two write

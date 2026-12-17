@@ -465,7 +465,8 @@ public class MMXCoreLoader(LevelWriter writer) : MMXCore
 
                                 var boudingBox = new Box(left, top, right - left, bottom - top);
 
-                                uint lockNum = 0;
+                                ushort? screenMask = null;
+                                ushort? colorMath = null;
 
                                 var extensions = new List<Vector>();
                                 while (((expandedROM && expandedROMVersion >= 4) ? ReadWord(pBase) : rom[pBase]) != 0)
@@ -495,13 +496,18 @@ public class MMXCoreLoader(LevelWriter writer) : MMXCore
                                     // equal or cross the activation region's center.
                                     switch (camOffset)
                                     {
+                                        case 0x00C0 when Type == 0: screenMask = camValue; break;
+                                        case 0x00C9 when Type == 0: colorMath = camValue; break;
                                         case 0x1E5E: props.MinimumX = (int)camValue; break;
                                         case 0x1E60: props.MaximumX = camValue + SCREEN_WIDTH; break;
                                         case 0x1E68: props.MinimumY = (int)camValue; break;
                                         case 0x1E6E: props.MaximumY = camValue + SCREEN_HEIGHT; break;
                                     }
-                                    lockNum++;
                                 }
+
+                                // X1 86:EC82 selects both video writes alongside the camera limits.
+                                if (screenMask == 0x1517 && colorMath == 0x7F02)
+                                    props.targetname = "fortress_blend_lock";
 
                                 props.boudingBox = boudingBox;
                                 props.extensions = extensions;
