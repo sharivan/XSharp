@@ -12,6 +12,7 @@ public sealed class X1FullCharge : BusterCharged
 {
     private const int LaunchAge = 6;
     private byte boxIndex;
+    private byte impactTicks;
     private Vector? pendingImpact;
 
     public byte GunPose { get; set; }
@@ -25,6 +26,7 @@ public sealed class X1FullCharge : BusterCharged
         Origin = Muzzle();
         Damage = 0;
         boxIndex = 0;
+        impactTicks = 0;
         pendingImpact = null;
     }
 
@@ -43,6 +45,14 @@ public sealed class X1FullCharge : BusterCharged
             pendingImpact = null;
             Origin = WithX1ShotFractions(point);
             SetState(ChargedState.HITTING);
+            // Clip 5: contacts at 159/416, impact for eight updates, removal
+            // at 168/425. Count controller updates, independent of rendering.
+            impactTicks = 8;
+        }
+        else if (Hitting && impactTicks > 0 && --impactTicks == 0)
+        {
+            Kill();
+            return;
         }
         else if (Firing && FrameCounter < LaunchAge)
         {
@@ -97,7 +107,7 @@ public sealed class X1FullCharge : BusterCharged
 
     protected override void OnAnimationEnd(Animation animation)
     {
-        if (!Firing)
+        if (!Firing && !Hitting)
             base.OnAnimationEnd(animation);
     }
 }

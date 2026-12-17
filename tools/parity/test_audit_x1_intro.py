@@ -68,6 +68,14 @@ class IntroTests(unittest.TestCase):
                 contacts.append((frame, 4 if charged else 1))
         self.assertEqual(contacts, [(f, int(c['damage'])) for f, c in cars.items() if int(c['damage'])])
 
+        with (root / 'delivery-impacts.csv').open() as stream:
+            impacts = [tuple(map(int, row)) for row in list(csv.reader(stream))[1:]]
+        self.assertEqual([row[0] for row in impacts], [f + 1 for f, damage in contacts if damage == 1])
+        self.assertEqual(impacts[0], (177, 7241, 406))
+        with (root / 'delivery-camera.csv').open() as stream:
+            cameras = {int(r['frame']): int(r['left']) for r in csv.DictReader(stream)}
+        self.assertEqual((cameras[459], cameras[460]), (7187, 7192))
+
     def test_player_hold_crosses_save_boundary_and_ends_after_ascent(self):
         path = Path(__file__).resolve().parents[2] / 'docs/parity/x1-intro/player-hold.json'
         hold = json.loads(path.read_text())

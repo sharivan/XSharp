@@ -42,6 +42,8 @@ public class BusterLemon : BusterWeapon, IFSMEntity<LemonState>
         set => SetState(value);
     }
 
+    private Vector? pendingImpact;
+
     public bool DashLemon
     {
         get;
@@ -86,6 +88,7 @@ public class BusterLemon : BusterWeapon, IFSMEntity<LemonState>
     protected override void OnSpawn()
     {
         base.OnSpawn();
+        pendingImpact = null;
 
         Direction = InitialDirection ?? (Shooter.WallSliding ? Shooter.Direction.Oposite() : Shooter.Direction);
         nativeInitializationFrame = InitialX1GunPose.HasValue && Profile is XSharp.Engine.Players.MegaManXBusterProfile
@@ -183,7 +186,7 @@ public class BusterLemon : BusterWeapon, IFSMEntity<LemonState>
             Kill();
             if (Engine.FindFreeX1SmallEffectSlot(Engine.UseOriginalObjectSlots ? 31 : MAX_ENTITIES) is int slot)
             {
-                X1LemonImpact impact = Engine.Entities.Create<X1LemonImpact>(new { Origin, NativeSlot = slot });
+                X1LemonImpact impact = Engine.Entities.Create<X1LemonImpact>(new { Origin = pendingImpact ?? Origin, NativeSlot = slot });
                 impact.Spawn();
             }
             return;
@@ -221,8 +224,11 @@ public class BusterLemon : BusterWeapon, IFSMEntity<LemonState>
 
             if (UsesX1Impact && entity is Enemy enemy)
             {
-                if (enemy.Health > BaseDamage)
-                    Origin = WithX1ShotFractions(XSharp.Gameplay.X2.X2BusterControl.ContactPoint(TargetBox(enemy), Hitbox, Origin));
+                var point = XSharp.Gameplay.X2.X2BusterControl.ContactPoint(TargetBox(enemy), Hitbox, Origin);
+                if (!DashLemon)
+                    pendingImpact = point;
+                else if (enemy.Health > BaseDamage)
+                    Origin = WithX1ShotFractions(point);
             }
             else if (entity != null)
             {

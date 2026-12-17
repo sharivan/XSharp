@@ -291,9 +291,20 @@ the first retained fraction for each of $1228, $1268 and $12A8. Later
 fractions come from the simulated shots. Each shot uses its recorded pose
 at +$3C, direction and the player's gun anchor. The test runs the production
 projectile updates without writing shot positions, hitbox selectors or damage.
-Recorded slot release frames delimit the comparison. Movement input,
-pose selection, impact animation and uninterrupted playback remain outside
-this test.
+The test applies the pre-scroll viewport from `delivery-camera.csv` and
+checks slot release frames as results. Through frame 475, 24 shots retire
+and two remain in flight. Frame 476 in the last two launch rows is the
+exclusive end of the sample, not evidence of retirement. At frame 459 the
+left edge is 7187, keeping a shot at X=7155.25 alive until frame 460.
+Full charges hit at 159 and 416, occupy their slots for eight impact
+updates and retire at 168 and 425 independently of rendering.
+
+`delivery-impacts.csv` records the 16 type $09 effects in the small pool
+at $1928 (stride $20). The audit checks their stationary 4/2/1 image
+sequence. The engine test checks creation on the update after contact and
+the pixel coordinates, including lethal hits. At frame 177 the effect is
+at (7241,406), four pixels above the shot. Movement input, pose selection,
+effect rendering and uninterrupted playback remain outside this test.
 
 On frames 425 and 436 X is descending. Integrating the previous player Y
 with the current stored downward speed gives gun anchors Y=434 and 433

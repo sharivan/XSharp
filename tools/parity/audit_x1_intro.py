@@ -216,6 +216,24 @@ def clamp_rows(directory):
                    int.from_bytes(clamp[8:10], 'little'))
 
 
+def delivery_impact_rows(directory):
+    scene = (directory / 'scene.bin').read_bytes()
+    for frame in range(151, 476):
+        start = frame * SIZE
+        for slot in range(0x1928, 0x1D08, 32):
+            offset = start + slot
+            effect = scene[offset:offset + 32]
+            if effect[0] and effect[10] == 9 and not scene[offset - SIZE]:
+                for tick in range(7):
+                    sample = scene[offset + tick * SIZE:offset + tick * SIZE + 32]
+                    if (not sample[0] or sample[10] != 9 or sample[5:10] != effect[5:10] or
+                            sample[23] & 127 != (0 if tick < 4 else 1 if tick < 6 else 2)):
+                        raise ValueError(f'Unexpected impact animation at {frame + tick}')
+                if scene[offset + 7 * SIZE]:
+                    raise ValueError(f'Unexpected impact lifetime at {frame}')
+                yield (frame, int.from_bytes(effect[5:7], 'little'), int.from_bytes(effect[8:10], 'little'))
+
+
 def delivery_input_rows(directory):
     movie = directory / 'source.bk2'
     meta = json.loads((directory / 'metadata.json').read_text())
@@ -403,6 +421,23 @@ def main():
         writer.writerow(('frame', 'tick', 'carrierX', 'carrierY', 'alive', 'phase', 'step',
                          'extension', 'image', 'x', 'y'))
         writer.writerows(clamp_rows(args.captures / '5'))
+    with (args.output / 'delivery-impacts.csv').open('w', newline='') as stream:
+        writer = csv.writer(stream, lineterminator='\n')
+        writer.writerow(('frame', 'x', 'y'))
+        writer.writerows(delivery_impact_rows(args.captures / '5'))
+    with (args.output / 'delivery-camera.csv').open('w', newline='') as stream:
+        writer = csv.writer(stream, lineterminator='\n')
+        writer.writerow(('frame', 'left', 'top'))
+        previous = None
+        # The weapon dispatcher sees the camera before this frame's scroll.
+        rows = csv.DictReader((args.captures / '5' / 'frames.csv').read_text().splitlines())
+        for frame, row in enumerate(rows, 1):
+            if frame > 475:
+                break
+            camera = row['camera_x'], row['camera_y']
+            if camera != previous:
+                writer.writerow((frame, *camera))
+                previous = camera
     with (args.output / 'delivery-input.csv').open('w', newline='') as stream:
         writer = csv.writer(stream, lineterminator='\n')
         writer.writerow(('frame', 'held'))

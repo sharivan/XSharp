@@ -255,10 +255,18 @@ public partial class CommonEnemyIntegrationTests
         var charge = new XSharp.Gameplay.X1.X1BusterChargeControl();
         bool held = false;
         var blocked = new List<int>();
-        int samples = 0;
+        var cameras = File.ReadLines(Path.Combine(AppContext.BaseDirectory, "Fixtures", "Intro", "delivery-camera.csv"))
+            .Skip(1).Select(line => Array.ConvertAll(line.Split(','), int.Parse)).ToDictionary(row => row[0]);
+        var impacts = File.ReadLines(Path.Combine(AppContext.BaseDirectory, "Fixtures", "Intro", "delivery-impacts.csv"))
+            .Skip(1).Select(line => Array.ConvertAll(line.Split(','), int.Parse)).ToDictionary(row => row[0]);
+        var impactType = typeof(XSharp.Engine.Entities.Effects.X1LemonImpact);
+        Get<Dictionary<string, PrecacheAction>>("precacheActions")[impactType.AssemblyQualifiedName!] = new(impactType) { Called = true };
+        int samples = 0, released = 0;
         void AdvanceShots(int frame)
         {
             typeof(BaseEngine).GetProperty(nameof(BaseEngine.FrameCounter))!.SetValue(engine, (long)frame);
+            if (cameras.TryGetValue(frame, out var camera))
+                engine.Camera.SetOrigin(new Vector(camera[1] + 128, camera[2] + 128) - shift, false);
             bool pressed = inputs.TryGetValue(frame, out bool next) && next;
             held = inputs.GetValueOrDefault(frame, held);
             bool canFire = activeShots.Count < engine.PlayerBuster.MaximumShots;
@@ -282,27 +290,36 @@ public partial class CommonEnemyIntegrationTests
                 shot.NotifySpawn();
                 shot.PostSpawn();
                 shot.CheckTouchingEntities = false;
-                shot.KillOnOffscreen = false;
                 Assert.True(shotPool.TryGetOwnedSlot(shot.Index, out var allocation));
                 Assert.Equal(launch[1], allocation.Address);
                 activeShots.Add(launch[1], (shot, launch[7]));
             }
             foreach (var (slot, (shot, end)) in activeShots.ToArray())
             {
-                // Impact animation is outside the flight comparison. Keep its
-                // reservation until the recorded release, after new allocations.
-                if (shot.Damage > 0 || shot.FrameCounter == 0 || shot is X1FullCharge { Firing: true })
-                {
-                    shot.PreThink();
-                    shot.DoFrame();
+                shot.PreThink();
+                shot.DoFrame();
+                if (!shot.MarkedToRemove)
                     shot.PostThink();
-                }
-                if (frame == end)
+                Assert.True(shot.MarkedToRemove == (frame == end),
+                    $"Frame {frame}, slot {slot:X}, {shot.GetType().Name} at {shot.Origin}, expected release {end}");
+                if (shot.MarkedToRemove)
                 {
-                    shot.Kill();
+                    Assert.False(shotPool.TryGetOwnedSlot(shot.Index, out _));
                     activeShots.Remove(slot);
+                    released++;
                 }
             }
+            var pending = Get<EntitySet<Entity>>("spawnedEntities");
+            var effects = pending.OfType<XSharp.Engine.Entities.Effects.X1LemonImpact>();
+            if (impacts.Remove(frame, out var point))
+            {
+                var effect = Assert.Single(effects);
+                var contact = new Vector(point[1], point[2]) - shift;
+                Assert.True(effect.Origin.RoundToFloor() == contact, $"Frame {frame}: expected {contact}, got {effect.Origin}");
+                pending.Remove(effect);
+            }
+            else
+                Assert.Empty(effects);
             foreach (var row in shots[frame])
             {
                 var shot = activeShots[row[1]].Shot;
@@ -344,7 +361,7 @@ public partial class CommonEnemyIntegrationTests
             }, retired);
             carrier.Origin = flight.Position - shift;
             player.Origin = new Vector(sample[3], 431) - shift;
-            if (sample[0] == 5)
+            if (sample[0] == 5 && sample[1] <= 475)
                 AdvanceShots(sample[1]);
             if (sample[0] != 5 || !combat.TryGetValue(sample[1], out var r))
             {
@@ -412,6 +429,9 @@ public partial class CommonEnemyIntegrationTests
         Assert.Equal(2, delivered);
         Assert.Equal(new[] { 225, 228 }, blocked);
         Assert.Equal(26, launches.Count);
+        Assert.Empty(impacts);
+        Assert.Equal(24, released);
+        Assert.Equal(2, activeShots.Count);
         Assert.Equal(229, samples);
         Assert.Equal(376, checkedFrames);
         Assert.Equal(10, flight.Phase);
