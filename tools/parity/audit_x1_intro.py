@@ -215,6 +215,24 @@ def clamp_rows(directory):
                    int.from_bytes(clamp[8:10], 'little'))
 
 
+def delivery_shot_rows(directory):
+    scene = (directory / 'scene.bin').read_bytes()
+    for row in delivered_combat_rows(directory):
+        frame = row[0]
+        for slot in range(0x1228, 0x1428, 64):
+            start = frame * SIZE + slot
+            shot = scene[start:start + 64]
+            if not shot[0] or not shot[14] & 0x80:
+                continue
+            # Keep the contact tick, exclude later impact animation updates.
+            if shot[1] == 8 and scene[start - SIZE + 1] == 8:
+                continue
+            pointer = int.from_bytes(shot[32:34], 'little')
+            shapes = {0: [0xBE1D], 3: [0xBE9C, 0xBEA0, 0xBEA4, 0xBEA8]}
+            yield (frame, slot, shot[10], shapes[shot[10]].index(pointer),
+                   int.from_bytes(shot[4:7], 'little'), int.from_bytes(shot[7:10], 'little'))
+
+
 def delivered_combat_rows(directory):
     scene = (directory / 'scene.bin').read_bytes()
     for index, first in enumerate((46, 291)):
@@ -240,6 +258,8 @@ def delivered_combat_rows(directory):
                 break
             def read(address, size=2):
                 return int.from_bytes(data[address:address + size], 'little')
+            if read(0xEE0) != (0xC8DF if frame < (178, 427)[index] else 0xC8E9):
+                raise ValueError(f'Unexpected vehicle damage bounds at {frame}')
             damage = (scene[start - SIZE + 0xEA8 + 39] & 127) - (car[39] & 127) if car[39] & 128 else 0
             yield (frame, frame - first, data[0xE76], 1, read(0xE6D), read(0xE70), read(0xBAD),
                    damage, car[39] & 127, car[1], car[2], read(0xEAC, 3), read(0xEAF, 3),
@@ -335,6 +355,10 @@ def main():
         writer.writerow(('frame', 'tick', 'carrierX', 'carrierY', 'alive', 'phase', 'step',
                          'extension', 'image', 'x', 'y'))
         writer.writerows(clamp_rows(args.captures / '5'))
+    with (args.output / 'delivery-shots.csv').open('w', newline='') as stream:
+        writer = csv.writer(stream, lineterminator='\n')
+        writer.writerow(('frame', 'slot', 'kind', 'box', 'x256', 'y256'))
+        writer.writerows(delivery_shot_rows(args.captures / '5'))
     with (args.output / 'delivered-combat.csv').open('w', newline='') as stream:
         writer = csv.writer(stream, lineterminator='\n')
         writer.writerow(('frame', 'tick', 'credit', 'active', 'carrierX', 'carrierY', 'playerX', 'damage',

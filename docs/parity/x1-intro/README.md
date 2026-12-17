@@ -256,15 +256,31 @@ and 0/0. Both clamps disappear after 169 ticks.
 
 RoadAttackerSpawnTests seeds the prior slot contents once and runs the
 carrier from clip 4 frame 966 to clip 5 frame 476. It supplies the player X,
-clock parity, random turn durations, a flat floor and recorded hits. Both
+clock parity, random turn durations, a flat floor and the positions and
+collision shapes of active buster shots. Both
 emissions use the computed flight path before bobbing. The engine initializes
 the chassis, shell and clamp together on the delivery update, with motion
 starting on the next update. Only explicitly linked companions join that
 initialization pass. Ordinary road placements keep their normal scheduling.
 
 The second allocation depends on the first release. The carrier uses actual
-retirement credits to enter phase 10 on frame 476. Coverage excludes player
-input simulation, projectile collision timing and rendered output.
+retirement credits to enter phase 10 on frame 476.
+
+Clip 5 keeps the damage pointer at $0EA8+$38. It switches on frames 178 and
+427 from $86:C8DF (center Y -2, half extents 24 by 12) to $86:C8E9 (center
+Y +2, half extents 28 by 8). Neither the suspension nor the last change
+of the physical deck at $86:C933 shifts this second damage box. On frame
+191 a lemon is 31 pixels right and 9 above the chassis. Testing against the
+moving support deck misses this hit. Frames 199, 208 and 211 reach the
+inclusive 32-pixel horizontal limit.
+
+`delivery-shots.csv` records the active shot slots from $1228 in 64-byte
+steps through the contact update, excluding subsequent impact animation.
+The test positions actual X1 buster weapons and runs the vehicle's contact
+pass. HP, phases and animations across both cars are checked against the
+capture. The Python audit independently predicts all 18 damage events from
+integer geometry. This does not verify projectile trajectories from player
+input, visual effects or the entire encounter in uninterrupted playback.
 
 ### Intro encounter controller
 

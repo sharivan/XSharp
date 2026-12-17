@@ -21,6 +21,31 @@ class IntroTests(unittest.TestCase):
                          [159, 176, 181, 191, 199, 208, 211, 216, 220,
                           416, 425, 436, 440, 444, 448, 451, 455, 459])
 
+    def test_delivery_shot_geometry_predicts_damage_frames(self):
+        root = Path(__file__).resolve().parents[2] / 'docs/parity/x1-intro'
+        with (root / 'delivered-combat.csv').open() as stream:
+            cars = {int(r['frame']): r for r in csv.DictReader(stream)}
+        with (root / 'delivery-shots.csv').open() as stream:
+            shots = list(csv.DictReader(stream))
+        self.assertEqual(len(shots), 229)
+        contacts = []
+        for shot in shots:
+            frame = int(shot['frame'])
+            car = cars[frame]
+            # Phase 8 retains the graphics during the destruction bursts.
+            if not int(car['active']) or int(car['phase']) == 8:
+                continue
+            stripped = 178 <= frame < 236 or frame >= 427
+            y, w, h = (2, 28, 8) if stripped else (-2, 24, 12)
+            # Left-facing $86:BE9C boxes and the ordinary $86:BE1D lemon.
+            charged = int(shot['kind']) == 3
+            x, a, b = [(0, 9, 11), (-4, 13, 11), (4, 18, 17), (1, 21, 17)][int(shot['box'])] if charged else (0, 4, 4)
+            dx = int(shot['x256']) // 256 + x - int(car['x256']) // 256
+            dy = int(shot['y256']) // 256 - int(car['y256']) // 256 - y
+            if abs(dx) <= w + a and abs(dy) <= h + b:
+                contacts.append((frame, 4 if charged else 1))
+        self.assertEqual(contacts, [(f, int(c['damage'])) for f, c in cars.items() if int(c['damage'])])
+
     def test_player_hold_crosses_save_boundary_and_ends_after_ascent(self):
         path = Path(__file__).resolve().parents[2] / 'docs/parity/x1-intro/player-hold.json'
         hold = json.loads(path.read_text())

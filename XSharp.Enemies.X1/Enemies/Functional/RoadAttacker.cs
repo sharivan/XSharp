@@ -3,6 +3,7 @@ using XSharp.Enemies.Common.Native;
 using XSharp.Engine;
 using XSharp.Engine.Graphics;
 using XSharp.Engine.Entities;
+using XSharp.Engine.Entities.Weapons;
 using XSharp.Engine.Collision;
 using XSharp.Math.Fixed;
 using XSharp.Math.Fixed.Geometry;
@@ -10,7 +11,7 @@ using XSharp.Math.Fixed.Geometry;
 namespace XSharp.Enemies.X1;
 
 /// <summary>X1 Intro driver, moving platform and stopped chassis.</summary>
-public sealed class RoadAttacker : OriginalAnimatedEnemy, ILinkedSpawn
+public sealed class RoadAttacker : OriginalAnimatedEnemy, ILinkedSpawn, IX1BusterTarget
 {
     public static EnemyDefinition Data { get; } = new(typeof(RoadAttacker), new(EnemyMotion.Charge, EnemyAttack.Horizontal, EnemyDefense.Normal, Health: 5, Damage: 2, Speed: 2, Range: 240, Period: 100, Active: 72, JumpSpeed: 4, ShotSpeed: 4), nativeAnimation: true);
     public override EnemyDefinition Definition => Data;
@@ -109,7 +110,17 @@ public sealed class RoadAttacker : OriginalAnimatedEnemy, ILinkedSpawn
 
     protected override bool AutomaticallyRetireOffscreen => false;
 
+    public override bool OwnsWeaponCollisionPass => Engine.UpdatePlayerPhysicsBeforeActors &&
+        (SpawnOnCameraColumn || Carrier?.Target is RoadAttackerCarrier);
+
     protected override void ThinkOriginalControl()
+    {
+        UpdateCar();
+        if (OwnsWeaponCollisionPass && Alive && !MarkedToRemove && motion.Destruction == 0)
+            CheckOriginalWeapons();
+    }
+
+    private void UpdateCar()
     {
         var player = Engine.Player;
         if (player == null)
@@ -195,6 +206,12 @@ public sealed class RoadAttacker : OriginalAnimatedEnemy, ILinkedSpawn
 
     internal int BodyOffset => motion.BodyOffset;
     internal int BodyFrame => motion.Body.Frame;
+    // $0EA8+$38 switches from $86:C8DF to $86:C8E9 on the first
+    // coasting update. The deck follows suspension, the damage box does not.
+    Box IX1BusterTarget.BusterHitbox => motion?.HasShellDamageBox == true
+        ? new Box(Origin + (0, 2), (-28, -8), (28, 8))
+        : new Box(Origin + (0, -2), (-24, -12), (24, 12));
+
     protected override Box GetHitbox() => coasting ? motion.Deck : new(-24, -14, 48, 24);
     // $81:DA17 emits one centered burst, then indexes $86:C90D in reverse.
     // The last burst runs through Enemy.OnBroke so the drop stays centered.

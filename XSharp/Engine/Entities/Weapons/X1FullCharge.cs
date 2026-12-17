@@ -92,7 +92,7 @@ public sealed class X1FullCharge : BusterCharged
 
     protected override void BeginImpact(Enemy enemy)
     {
-        pendingImpact = X2BusterControl.ContactPoint(enemy.Hitbox, Hitbox, Origin);
+        pendingImpact = X2BusterControl.ContactPoint(TargetBox(enemy), Hitbox, Origin);
     }
 
     protected override void OnAnimationEnd(Animation animation)

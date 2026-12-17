@@ -22,6 +22,7 @@ internal sealed class RoadAttackerMotion
     // $81:DD90 / $81:DDA8 replace the shell box on the first update of
     // each chassis state. Keep the previous box on the transition frame.
     private int deckPhase;
+    internal bool HasShellDamageBox => deckPhase is 4 or 6;
     internal Vector ShellOrigin => Origin.RoundToFloor() + (0, BodyOffset);
 
     // $86:C92B..C936. The original resolves contact one pixel inside the

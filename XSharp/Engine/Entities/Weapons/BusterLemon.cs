@@ -155,8 +155,12 @@ public class BusterLemon : BusterWeapon, IFSMEntity<LemonState>
 
     private bool UsesX1Impact => Profile is XSharp.Engine.Players.MegaManXBusterProfile && (!DashLemon || UsesNativeDashImpact) && !reflected;
 
+    protected override bool CheckTouching(Entity entity) =>
+        UsesX1Impact && entity is Enemy { OwnsWeaponCollisionPass: false } enemy && enemy is IX1BusterTarget
+            ? CanHit(enemy) : base.CheckTouching(entity);
+
     public override bool CanHit(Enemy enemy) => UsesX1Impact
-        ? Damage > 0 && XSharp.Gameplay.X2.X2BusterControl.Intersects(Hitbox, enemy.Hitbox)
+        ? Damage > 0 && XSharp.Gameplay.X2.X2BusterControl.Intersects(Hitbox, TargetBox(enemy))
         : base.CanHit(enemy);
 
     protected override void OnFrame()
@@ -218,7 +222,7 @@ public class BusterLemon : BusterWeapon, IFSMEntity<LemonState>
             if (UsesX1Impact && entity is Enemy enemy)
             {
                 if (enemy.Health > BaseDamage)
-                    Origin = WithX1ShotFractions(XSharp.Gameplay.X2.X2BusterControl.ContactPoint(enemy.Hitbox, Hitbox, Origin));
+                    Origin = WithX1ShotFractions(XSharp.Gameplay.X2.X2BusterControl.ContactPoint(TargetBox(enemy), Hitbox, Origin));
             }
             else if (entity != null)
             {

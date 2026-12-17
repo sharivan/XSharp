@@ -5,6 +5,12 @@ using XSharp.Math.Fixed.Geometry;
 
 namespace XSharp.Engine.Entities.Weapons;
 
+/// <summary>Separate X1 damage bounds for targets whose physical support changes independently.</summary>
+public interface IX1BusterTarget
+{
+    Box BusterHitbox { get; }
+}
+
 /// <summary>Shared projectile behavior for all buster profiles. Profile selection is load-time,
 /// so changing stage content never changes an in-flight shot's source art or audio.</summary>
 public abstract class BusterWeapon : Weapon, INativeWeaponAttack
@@ -30,11 +36,15 @@ public abstract class BusterWeapon : Weapon, INativeWeaponAttack
         return base.CheckTouching(entity);
     }
 
+    protected static Box TargetBox(Enemy enemy) => enemy is IX1BusterTarget target ? target.BusterHitbox : enemy.Hitbox;
+
     protected virtual Box GetContactBox(Enemy enemy) => Hitbox;
 
     private bool TouchesClosedHitbox(Enemy enemy)
     {
         var shot = GetContactBox(enemy);
+        if (enemy is IX1BusterTarget target)
+            return XSharp.Gameplay.X2.X2BusterControl.Intersects(shot, target.BusterHitbox);
         for (int i = 0; i < enemy.HitboxPartCount; i++)
             if (XSharp.Gameplay.X2.X2BusterControl.Intersects(shot, enemy.GetHitboxPart(i)))
                 return true;

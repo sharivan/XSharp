@@ -4,6 +4,8 @@ using XSharp.Engine;
 using XSharp.Engine.Collision;
 using XSharp.Engine.Entities;
 using XSharp.Engine.Graphics;
+using XSharp.Engine.Entities.Weapons;
+using XSharp.Engine.Players;
 using XSharp.Math.Fixed;
 using XSharp.Math.Fixed.Geometry;
 using Xunit;
@@ -230,6 +232,13 @@ public partial class CommonEnemyIntegrationTests
         Assert.Equal(0xEE8, oldCar.Address);
         slots.Pool.Release(5000, new Vector(FixedSingle.FromSubpixels(212), FixedSingle.FromSubpixels(6)));
         slots.Pool.Release(5001, new Vector(FixedSingle.FromSubpixels(64), FixedSingle.FromSubpixels(240)));
+        Get<Dictionary<string, int>>("precachedSoundsByName")["Small Hit"] = 0;
+        engine.PlayerBuster = BusterProfile.X1Strict;
+        PrepareBusterSheet();
+        player.Direction = Direction.LEFT;
+        var shots = File.ReadLines(Path.Combine(AppContext.BaseDirectory, "Fixtures", "Intro", "delivery-shots.csv"))
+            .Skip(1).Select(line => Array.ConvertAll(line.Split(','), int.Parse)).ToLookup(row => row[0]);
+        var activeShots = new Dictionary<int, (BusterWeapon Shot, int Frame)>();
         var flight = new RoadCarrierMotion(7040, 256);
         var combat = File.ReadLines(Path.Combine(AppContext.BaseDirectory, "Fixtures", "Intro", "delivered-combat.csv"))
             .Skip(1).Select(line => Array.ConvertAll(line.Split(','), int.Parse)).ToDictionary(row => row[0]);
@@ -287,8 +296,37 @@ public partial class CommonEnemyIntegrationTests
                     actor.DoFrame();
                     actor.PostThink();
                 }
+                foreach (var slot in activeShots.Keys.Except(shots[r[0]].Select(s => s[1])).ToArray())
+                {
+                    activeShots[slot].Shot.Kill();
+                    activeShots.Remove(slot);
+                }
+                foreach (var sampleShot in shots[r[0]])
+                {
+                    int slot = sampleShot[1];
+                    if (!activeShots.TryGetValue(slot, out var prior) || prior.Frame != r[0] - 1)
+                    {
+                        BusterWeapon created = sampleShot[2] == 3
+                            ? (BusterWeapon)engine.ShootCharged(player, player.Origin, 12).Target
+                            : (BusterWeapon)engine.ShootLemon(player, player.Origin, false, 34).Target;
+                        Get<EntitySet<Entity>>("spawnedEntities").Remove(created);
+                        created.NotifySpawn();
+                        created.PostSpawn();
+                        created.Damage = created.BaseDamage;
+                        prior = (created, r[0]);
+                    }
+                    var shot = prior.Shot;
+                    activeShots[slot] = (shot, r[0]);
+                    if (shot is X1FullCharge)
+                        typeof(X1FullCharge).GetField("boxIndex", flags)!.SetValue(shot, (byte)sampleShot[3]);
+                    shot.Origin = new Vector(FixedSingle.FromSubpixels(sampleShot[4]), FixedSingle.FromSubpixels(sampleShot[5])) - shift;
+                    Assert.True(shot.Alive && !shot.MarkedToRemove);
+                }
+                // Supply completed player and shot positions for the actor pass.
+                // Keep the fixture player out of the global spawn-only updates.
+                engine.UpdatePlayerPhysicsBeforeActors = true;
                 Tick(car);
-                if (r[7] != 0) player.Hurt(car, r[7]);
+                engine.UpdatePlayerPhysicsBeforeActors = false;
                 Tick(shell);
                 Tick(clamp);
             }
@@ -302,6 +340,11 @@ public partial class CommonEnemyIntegrationTests
                 retirements.Add(r[0]);
                 continue;
             }
+            var bounds = ((IX1BusterTarget)car).BusterHitbox;
+            bool stripped = r[0] is >= 178 and < 236 or >= 427;
+            Assert.Equal(car.Origin + (0, stripped ? 2 : -2), bounds.Center);
+            Assert.Equal(stripped ? 56 : 48, bounds.Width.Floor());
+            Assert.Equal(stripped ? 16 : 24, bounds.Height.Floor());
             Assert.Equal(car.Origin.RoundToFloor() + new Vector(0.25, r[15] + 0.9375), shell.Origin);
             Assert.Equal(r[1] >= 169, clamp.MarkedToRemove);
             int[] observed = [car.Health.Ceil(), motion.Phase, motion.Step,
