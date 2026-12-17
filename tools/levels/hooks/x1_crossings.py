@@ -43,6 +43,28 @@ def airport_points():
             "StartSegment": 2 if i % 2 else 0, "InitialFrames": 62 if i == 11 else 64}}
 
 
+def fortress_points(level):
+    if level == "X1/09":
+        # 83:F28C and 86:DB66..DB97. Preserve fractional overshoot across the pause.
+        for center, y, offset, speed in reversed([
+            (1392, 2432, 0, -1.5), (1488, 2372, 16, 1.5),
+            (1584, 2312, 0, -1.125), (1464, 2240, -16, 1.125),
+            (1360, 2172, -32, 1.5), (1456, 2104, 0, 1.5), (1552, 2048, 8, 1.125)
+        ]):
+            dx = abs(speed)
+            yield {"ClassName": "point_path_platform", "Properties": {
+                "origin": {"x": center + offset, "y": y}, "targetname": "fortress_platforms",
+                "Route": f"-{dx},0,x{center-64};0,0,64;{dx},0,x{center+64};0,0,64",
+                "StartSegment": 0 if speed < 0 else 2, "DeckOffset": 0, "DeckHalfHeight": 11}}
+    elif level == "X1/10":
+        # 83:F369 and 86:DBA0..DBB1. The two mirrored routes reverse horizontal steps.
+        for x, y, start, dx in [(720, 1669, 2, -1), (672, 1685, 0, -1), (560, 1717, 3, 1)]:
+            yield {"ClassName": "point_path_platform", "Properties": {
+                "origin": {"x": x, "y": y}, "targetname": "fortress_platforms",
+                "Route": f"0,-1,64;{dx},0,64;0,1,64;{-dx},0,64",
+                "StartSegment": start, "DeckOffset": -13}}
+
+
 def apply(entries, repo):
     level = json.loads(entries["level.json"])["id"]
     events = [e for e in json.loads(entries["events/native.json"])
@@ -52,6 +74,7 @@ def apply(entries, repo):
     entities = json.loads(entries["entities/entities.json"])
     if level == "X1/05":
         entities.extend(airport_points())
+    entities.extend(fortress_points(level))
     script_id = level + "/crossings"
     target = "$level.crossings"
     entities.append({"ClassName": "logic_script",

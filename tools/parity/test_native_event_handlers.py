@@ -13,6 +13,48 @@ ROMS = {g: Path(os.environ.get("XSHARP_TEST_ROM_" + g, str(ROOT / "XSharp/Assets
 
 class NativeEventHandlersTests(unittest.TestCase):
     @unittest.skipUnless(ROMS["X1"].is_file(), "Provide the supported X1 ROM.")
+    def test_fortress_route_direction_and_speed_from_item_tables(self):
+        import zipfile
+        rom = ROMS["X1"].read_bytes()
+        rom = rom[len(rom) % 32768:]
+        def byte(addr):
+            return rom[0x30000 + (addr & 0x7fff)]
+        def word(addr):
+            return int.from_bytes(bytes([byte(addr), byte(addr + 1)]), "little", signed=True)
+        for stage, table, count in (("09", 0xE467, 7), ("10", 0xE46E, 3)):
+            with zipfile.ZipFile(ROOT / f"XSharp.LevelSandbox/Assets/Levels/X1/{stage}.xlevel") as archive:
+                points = [e["Properties"] for e in json.loads(archive.read("entities/entities.json"))
+                          if e["ClassName"] == "point_path_platform"]
+                script = archive.read("scripts/Crossings.lua")
+                for action in ("StartPath", "StopPath"):
+                    self.assertIn(f'engine.fire_input("fortress_platforms", "{action}")'.encode(), script)
+            self.assertEqual(count, len(points))
+            for i, point in enumerate(reversed(points)):
+                value = byte(table + i)
+                self.assertEqual("fortress_platforms", point["targetname"])
+                if stage == "09":
+                    j = (value & 0x1c) >> 1
+                    center = word(0xDB66 + j)
+                    self.assertEqual(center + word(0xDB82 + j), point["origin"]["x"])
+                    self.assertEqual(word(0xDB74 + j), point["origin"]["y"])
+                    self.assertEqual(byte(0xDB65), point["DeckHalfHeight"])
+                    route = point["Route"].split(";")
+                    for n in (0, 2):
+                        speed, dy, end = route[n].split(",")
+                        self.assertEqual(word(0xDB90 + 2 * (n | (value & 1))), float(speed) * 256)
+                        self.assertEqual("0", dy)
+                        self.assertEqual("x" + str(center + (64 if n else -64)), end)
+                        self.assertEqual("0,0,64", route[n+1])
+                    self.assertEqual(value & 2, point["StartSegment"])
+                else:
+                    j = value & 15
+                    self.assertEqual(word(0xDBA6 + j), point["origin"]["x"])
+                    self.assertEqual(word(0xDBAC + j), point["origin"]["y"])
+                    self.assertEqual(byte(0xDBA0 + j), point["StartSegment"] * 2)
+                    dx = -1 if value & 128 else 1
+                    self.assertEqual(f"0,-1,64;{dx},0,64;0,1,64;{-dx},0,64", point["Route"])
+
+    @unittest.skipUnless(ROMS["X1"].is_file(), "Provide the supported X1 ROM.")
     def test_airport_platform_start_phases_from_item_tables(self):
         import zipfile
         rom = ROMS["X1"].read_bytes()

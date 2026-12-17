@@ -423,8 +423,7 @@ second uses 0F and twelve indices descending from 11. Stages 09 and 10
 use items 13 and 14 with seven and three entries read in reverse from
 86:E467 and 86:E46E respectively.
 
-The generated Lua functions for stages 09, 10 and 11 are intentionally
-empty pending item behavior and layer mapping. To supply a stage implementation, add Crossings.lua in
+The generated Lua functions for stage 11 remain empty pending layer mapping. To supply a stage implementation, add Crossings.lua in
 tools/levels/hooks/X1/NN with the same callback names and regenerate both
 products. The per-stage file replaces the generated functions as a unit.
 
@@ -453,3 +452,34 @@ fixture. It does not demonstrate full movie parity. The existing platform
 sheet supplies a shared animation. Exact frame art, separate side contact
 rectangles, slot pressure, the 83:F137 secondary spawn of actor 38 and
 native RNG effects remain unverified or unimplemented.
+
+### X1 fortress platform groups
+
+X1/09 and X1/10 now use the same point_path_platform inputs as X1/05.
+The versioned Crossings.lua in each stage calls StartPath or StopPath on
+fortress_platforms. Both editable and runtime packages carry the script.
+The first group activates between X 1024 and 1920, the second between
+208 and 1024. Entering from either direction creates a fresh group.
+
+For X1/09, 83:F27D dispatches initialization, horizontal travel and dwell.
+86:E467 gives seven selectors. Bits 2 through 4 index centers, elevations
+and signed displacements at 86:DB66, DB74 and DB82. The two low bits index
+the signed 8.8 speeds at DB90. Movement adds the speed before comparing
+the integer part of X with center plus or minus 64. Direction changes
+toggle bit 1. The next 64 ticks hold position including the overshoot.
+The route grammar accepts decimal velocities and an absolute X boundary
+in place of the frame count. For example, -1.5,0,x1328 moves left until
+integer X is at most 1328. An endpoint of 1327.5 stays at 1327.5.
+The collision deck uses the outer rectangle at 86:DB62.
+
+For X1/10, 83:F360 dispatches three paths using selectors 00, 82 and 84
+at 86:E46E. The low nibble is a byte offset into 86:DBA0, DBA6 and DBAC.
+Each leg lasts 64 ticks. Bit 7 reverses only horizontal movement.
+
+The ROM tests verify placement, phase and route parameters. The managed
+tests verify travel and both holds over two cycles. LevelSmoke with
+--fortress-platforms at checkpoint 0 checks the live groups in both
+directions and the top edge of each animated solid. Camera and player
+positions are controlled by the test. The existing graphic is shared
+with the airport pending sprite-specific validation. The separate center
+and edge contact rules and native pool exhaustion are still open.

@@ -42,6 +42,39 @@ internal static class LevelAnimationSmoke
         return 0;
     }
 
+    internal static int RunFortressPlatforms(BaseEngine engine)
+    {
+        for (int i = 0; i < 300; i++) BaseEngine.RunSingleFrame();
+        engine.Player.GodMode = engine.Player.NoClip = true;
+        engine.Player.Velocity = default;
+        engine.Camera.FocusOn = null!;
+        engine.NoCameraConstraints = true;
+        var script = engine.Entities.OfType<LogicScript>().Single(s => s.TargetName == "$level.crossings");
+        int count = engine.Entities.OfType<PathPlatformPoint>().Count();
+        Require(count is 7 or 3, $"Unexpected fortress point count {count}.");
+        int left = count == 7 ? 1024 : 208, right = count == 7 ? 1920 : 1024;
+        void Step(int x)
+        {
+            int y = count == 7 ? Math.Clamp(3456 - x, 1920, 2432) : 1664;
+            engine.Camera.SetOrigin((x, y), false);
+            engine.Player.Origin = (x, y);
+            BaseEngine.RunSingleFrame();
+            Require(script.LastError == null, $"Fortress script error at {x}: {script.LastError}");
+            if (Math.Abs(x - left) < 12 || Math.Abs(x - right) < 12) return;
+            var platforms = engine.Entities.OfType<PathPlatform>().Where(p => p.Alive && !p.MarkedToRemove).ToArray();
+            int expected = x >= left && x < right ? count : 0;
+            Require(platforms.Length == expected, $"At {x},{y} expected {expected} platforms, found {platforms.Length}.");
+            Require(platforms.All(p => p.CurrentAnimation != null && p.CollisionData == XSharp.Engine.Collision.CollisionData.SOLID),
+                "Fortress platform is missing animation or collision.");
+            Require(platforms.All(p => p.CurrentAnimation.DrawBox.Top == p.Hitbox.Top),
+                "Platform deck and collision surface are misaligned.");
+        }
+        for (int x = 128; x <= right + 224; x += 4) Step(x);
+        for (int x = right + 224; x >= 128; x -= 4) Step(x);
+        Console.WriteLine($"PASS {count} fortress platforms on both crossing directions.");
+        return 0;
+    }
+
     internal static int RunAirportPlatforms(BaseEngine engine)
     {
         for (int i = 0; i < 300; i++) BaseEngine.RunSingleFrame();

@@ -16,6 +16,7 @@ public sealed class PathPlatformPoint : LogicalEntity
     [Property] public int StartSegment { get; set; }
     [Property] public int InitialFrames { get; set; }
     [Property] public int DeckOffset { get; set; } = -5;
+    [Property] public int DeckHalfHeight { get; set; } = 5;
 
     private EntityReference<PathPlatform> platform;
 
@@ -28,7 +29,7 @@ public sealed class PathPlatformPoint : LogicalEntity
         if (!Enabled || platform?.Target is { MarkedToRemove: false } current && current.Parent == this)
             return;
         var route = PathPlatform.ParseRoute(Route, StartSegment, InitialFrames);
-        platform = Engine.Entities.Create<PathPlatform>(new { Origin, Parent = this, Route, StartSegment, InitialFrames, DeckOffset });
+        platform = Engine.Entities.Create<PathPlatform>(new { Origin, Parent = this, Route, StartSegment, InitialFrames, DeckOffset, DeckHalfHeight });
         if (platform?.Target is { } child)
         {
             child.Steps = route;
@@ -54,13 +55,15 @@ public sealed class PathPlatformPoint : LogicalEntity
 public sealed class PathPlatform : Sprite
 {
     private const string Sheet = "PathPlatform";
+    private const int DeckPivot = 5;
     public string Route { get; set; }
     public int StartSegment { get; set; }
     public int InitialFrames { get; set; }
     public int DeckOffset { get; set; }
+    public int DeckHalfHeight { get; set; } = 5;
     private int segment, remaining;
     [XSharp.Serialization.NotSerializable]
-    internal (Vector Velocity, int Frames)[] Steps;
+    internal (Vector Velocity, int Frames, int? EndX)[] Steps;
 
     [Precache]
     internal static void Precache()
@@ -68,26 +71,39 @@ public sealed class PathPlatform : Sprite
         var sheet = Engine.CreateSpriteSheet(Sheet, true, true);
         sheet.CurrentTexture = Engine.CreateImageTextureFromEmbeddedResource("Sprites.Objects.Storm Eagle Platform 1.png");
         var sequence = sheet.AddFrameSquence("Moving");
-        sequence.OriginOffset = (20, 5);
+        sequence.OriginOffset = (20, DeckPivot);
         for (int i = 0; i < 7; i++)
             sequence.AddFrame(0, 0, i * 50, 16, 40, 29, 2, i == 0);
         sheet.ReleaseCurrentTexture();
     }
 
-    // Each segment specifies X and Y pixels per frame followed by its duration.
-    internal static (Vector, int)[] ParseRoute(string route, int start, int initial)
+    // Each segment specifies X and Y pixels per frame followed by a duration or x-coordinate.
+    internal static (Vector, int, int?)[] ParseRoute(string route, int start, int initial)
     {
         string[] parts = route.Split(';');
         if ((uint)start >= parts.Length || initial < 0)
             throw new ArgumentException("Invalid platform start phase.");
-        var result = new (Vector, int)[parts.Length];
+        var result = new (Vector, int, int?)[parts.Length];
         for (int i = 0; i < parts.Length; i++)
         {
             var values = parts[i].Split(',');
-            if (values.Length != 3 || !int.TryParse(values[2], NumberStyles.None, CultureInfo.InvariantCulture, out int ticks) || ticks < 1)
-                throw new ArgumentException("Expected dx,dy,frames for each platform segment.");
-            result[i] = (new Vector(int.Parse(values[0], CultureInfo.InvariantCulture),
-                                    int.Parse(values[1], CultureInfo.InvariantCulture)), ticks);
+            if (values.Length != 3)
+                throw new ArgumentException("Expected dx,dy,frames or dx,dy,xN for each platform segment.");
+            const NumberStyles format = NumberStyles.AllowLeadingSign | NumberStyles.AllowDecimalPoint;
+            var velocity = new Vector(double.Parse(values[0], format, CultureInfo.InvariantCulture),
+                                      double.Parse(values[1], format, CultureInfo.InvariantCulture));
+            if (values[2].StartsWith('x'))
+            {
+                if (velocity.X == 0 || i == start && initial != 0)
+                    throw new ArgumentException("An X boundary requires horizontal motion and no initial duration.");
+                result[i] = (velocity, 0, int.Parse(values[2].AsSpan(1), CultureInfo.InvariantCulture));
+            }
+            else
+            {
+                if (!int.TryParse(values[2], NumberStyles.None, CultureInfo.InvariantCulture, out int ticks) || ticks < 1)
+                    throw new ArgumentException("Platform duration must be positive.");
+                result[i] = (velocity, ticks, null);
+            }
         }
         return result;
     }
@@ -100,7 +116,7 @@ public sealed class PathPlatform : Sprite
         KillOnOffscreen = false;
     }
 
-    protected override Box GetHitbox() => (Vector.NULL_VECTOR, (-24, DeckOffset - 5), (24, DeckOffset + 5));
+    protected override Box GetHitbox() => (Vector.NULL_VECTOR, (-24, DeckOffset - DeckHalfHeight), (24, DeckOffset + DeckHalfHeight));
     public override FixedSingle GetGravity() => 0;
 
     protected override void OnSpawn()
@@ -113,7 +129,7 @@ public sealed class PathPlatform : Sprite
         segment = StartSegment;
         remaining = InitialFrames > 0 ? InitialFrames : Steps[segment].Frames;
         if (CurrentAnimation != null)
-            CurrentAnimation.Offset = (0, DeckOffset);
+            CurrentAnimation.Offset = (0, DeckOffset - DeckHalfHeight + DeckPivot);
     }
 
     protected override void OnThink()
@@ -121,7 +137,16 @@ public sealed class PathPlatform : Sprite
         base.OnThink();
         Steps ??= ParseRoute(Route, StartSegment, InitialFrames);
         Velocity = Steps[segment].Velocity;
-        if (--remaining == 0)
+        // Compare the integer position after this tick, without snapping away its fraction.
+        bool finished;
+        if (Steps[segment].EndX is int limit)
+        {
+            int next = (Origin.X + Velocity.X).Floor();
+            finished = Velocity.X > 0 ? next >= limit : next <= limit;
+        }
+        else
+            finished = --remaining == 0;
+        if (finished)
         {
             segment = (segment + 1) % Steps.Length;
             remaining = Steps[segment].Frames;
