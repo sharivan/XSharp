@@ -37,13 +37,33 @@ internal static class Program
     static void Main(string[] args)
     {
         string diagnostics = args.FirstOrDefault(a => a.StartsWith("--editor-diagnostics=", StringComparison.OrdinalIgnoreCase))?[21..];
-        if (diagnostics == null) { MainCore(args); return; }
-        try { MainCore(args); }
-        catch (Exception error)
+        Engine.Diagnostics.FatalErrorReports.Install();
+        try
         {
-            try { File.WriteAllText(diagnostics, error.ToString()); } catch (IOException) { }
-            Environment.ExitCode = 1;
+            Application.SetUnhandledExceptionMode(UnhandledExceptionMode.ThrowException);
+            MainCore(args);
         }
+        catch (Exception error) when (ReportFailure(error, diagnostics))
+        {
+            Environment.ExitCode = 1;
+            if (diagnostics != null)
+            {
+                try { File.WriteAllText(diagnostics, error.ToString()); } catch (IOException) { }
+            }
+            else Console.Error.WriteLine(error);
+        }
+    }
+
+    // Exception filters run before MainCore's finally disposes the engine.
+    static bool ReportFailure(Exception error, string? diagnostics)
+    {
+        string? report = Engine.Diagnostics.FatalErrorReports.Capture(error);
+        if (report != null) System.Diagnostics.Debug.WriteLine(report);
+#if DEBUG
+        return diagnostics != null;
+#else
+        return true;
+#endif
     }
     static void MainCore(string[] args)
     {
@@ -181,14 +201,6 @@ internal static class Program
                     "Graphics restart", MessageBoxButtons.OK, MessageBoxIcon.Warning));
             }
         }
-#if !DEBUG
-        catch (Exception e)
-        {
-            if (args.Any(a => a.StartsWith("--editor-diagnostics=", StringComparison.OrdinalIgnoreCase))) throw;
-            Console.WriteLine(e.ToString());
-            Console.WriteLine(e.StackTrace);
-        }
-#endif
         finally
         {
             BaseEngine.DisposeEngine();
