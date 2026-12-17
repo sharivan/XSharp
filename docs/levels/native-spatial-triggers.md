@@ -66,6 +66,20 @@ top inclusive, right and bottom exclusive) before the retirement check.
 1E5D and 1E60. On either axis a far edge below scroll minus 64 or a near
 edge at or above scroll plus 320 releases the slot via 02:D917.
 
+The regular dispatcher at 00:DB5D and the restricted pass at 00:DB7E
+visit these slots from 1D18 to 1E08 in ascending address order. A newly
+allocated low slot can run before a surviving higher slot. When both
+write the same camera edge the higher slot wins. This ordering applies
+to the X3 map even if another player profile is active.
+
+The 15 exported X3 maps contain 26 overlapping pairs of lock placements,
+including duplicate rectangles. Ten pairs specify conflicting edges.
+In X3/01 at (1600,576), the wide region sets the right edge to 2304
+and the narrow one sets it to 1792. Only the wide region sets the left
+edge to 1280. The controller regression supplies both slot orders and
+checks the two resulting edges. It does not establish which slots are
+occupied on a particular gameplay route.
+
 The exporter stores CameraEntryOffset relative to the region origin so
 moving the region in a project also moves its marker. Omitting the offset
 keeps the lock resident, including existing X1 and X2 projects. The X3

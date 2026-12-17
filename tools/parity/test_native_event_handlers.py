@@ -18,6 +18,14 @@ class NativeEventHandlersTests(unittest.TestCase):
     def test_x3_camera_lock_dispatch_player_bounds_and_retirement(self):
         rom = ROMS["X3"].read_bytes()
         rom = rom[len(rom) % 32768:]
+        # Standard and restricted type-2 passes both advance the direct page
+        # by 16 from 1D18 through 1E08, calling the same event table.
+        for start, branch in ((0xDB5D, 0xF0), (0xDB7E, 0x10)):
+            pc = start & 32767
+            dispatch = rom[pc:pc + 33]
+            self.assertEqual(dispatch[:10], bytes.fromhex("C2 20 A9 18 1D 5B E2 30 A5 00"))
+            self.assertEqual(dispatch[10], branch)
+            self.assertEqual(dispatch[16:30], bytes.fromhex("FC CF F6 C2 21 7B 69 10 00 C9 18 1E 90 E7"))
         for address, length, digest in (
             (0x03DD76, 15, "7e3a070299e5cc65c6617dcb1981b76e3f6c318ffef58609b2390b2f16aa52d0"),
             (0x03DD85, 110, "246dda0a1ad1feb9b4fb826cc851ac6779fb45e2c824b96c291465f1d165c04a"),

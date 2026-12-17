@@ -11,6 +11,55 @@ namespace XSharp.Tests;
 
 public partial class CommonEnemyIntegrationTests
 {
+    public sealed class OverlapLock : CameraLockTrigger
+    {
+        public Player Actor { get; set; }
+        protected override void OnFrame()
+        {
+            if (Hitbox.Contains(Actor.Origin)) OnStartTrigger(Actor);
+        }
+    }
+
+    [Theory]
+    [InlineData(0x1D18, 0x1D28, 1792)]
+    [InlineData(0x1D28, 0x1D18, 2304)]
+    [InlineData(0, 0, 1792)]
+    public void X3CameraOverlapUsesSlotOrderAfterReuse(ushort wideSlot, ushort narrowSlot, int right)
+    {
+        PrepareX3Locks();
+        engine.Camera.SetOrigin(1664, 560, false);
+        engine.CameraConstraintsBox = new Box(0, 0, 4096, 2048);
+        Player player = engine.Entities.Create<Player>(new { Origin = new Vector(1600, 576) });
+        player.Alive = true;
+        Get<Dictionary<string, PrecacheAction>>("precacheActions")[typeof(OverlapLock).AssemblyQualifiedName!] =
+            new(typeof(OverlapLock)) { Called = true };
+        Set("cameraConstraints", new List<Vector>());
+        int entries = 0;
+        CameraLockTrigger AddLock(Box bounds, int maximum, ushort slot)
+        {
+            var trigger = engine.Entities.Create<OverlapLock>(new { bounds.Origin, Hitbox = bounds }).Target;
+            trigger.Actor = player;
+            trigger.Spawn();
+            trigger.StartTriggerEvent += (_, actor) => { if (actor == player) entries++; };
+            trigger.MinimumY = 256;
+            trigger.MaximumY = 736;
+            trigger.MaximumX = maximum;
+            trigger.CameraEventSlotAddress = slot;
+            engine.spawnedEntities.Remove(trigger);
+            FinishSpawn(trigger);
+            trigger.PreThink();
+            return trigger;
+        }
+        // X3/01. Only the wide region writes the left edge.
+        var wide = AddLock(new Box(1568, 432, 128, 272), 2304, wideSlot);
+        wide.MinimumX = 1280;
+        AddLock(new Box(1568, 512, 96, 192), 1792, narrowSlot);
+        engine.AdvanceEntityControllers(false);
+        Assert.Equal(2, entries);
+        Assert.Equal(1280, engine.CameraConstraintsBox.Left.Floor());
+        Assert.Equal(right, engine.CameraConstraintsBox.Right.Floor());
+    }
+
     private void PrepareX3Locks()
     {
         PrepareEventSpawning();

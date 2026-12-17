@@ -2076,7 +2076,13 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
         long Priority(Entity entity)
         {
             int priority = entity.ControllerPriority;
-            if (!x3 || priority != 0) return 3L * priority;
+            if (priority != 0) return 19L * priority;
+            // X3 00:DB5D visits the 16 type-2 slots after ordinary actors.
+            // A reused low slot must run before a surviving higher slot,
+            // even with a player profile from another game.
+            if (entity.CameraEventSlotAddress is >= 0x1D18 and < 0x1E18)
+                return 3 + ((entity.CameraEventSlotAddress - 0x1D18) >> 4);
+            if (!x3) return 0;
             if (entity is SmallHealthRecover or BigHealthRecover) return 1;
             return x3LateWeaponPass && IsPlayerWeapon(entity) ? 2 : 0;
         }

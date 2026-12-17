@@ -5,6 +5,33 @@ import zipfile
 
 
 class CameraLocks(unittest.TestCase):
+    def test_x3_overlapping_camera_edges(self):
+        from itertools import combinations
+
+        root = Path(__file__).resolve().parents[2] / "XSharp.LevelSandbox/Assets/Levels/X3"
+        pairs = conflicts = 0
+        for stage in range(15):
+            with zipfile.ZipFile(root / f"{stage:02}.xlevel") as package:
+                locks = []
+                for entry in json.loads(package.read("entities/entities.json")):
+                    if entry["ClassName"] != "trigger_camera_lock":
+                        continue
+                    props = entry["Properties"]
+                    box = props.get("boundingBox") or props["boudingBox"]
+                    rect = [int(box["origin"][axis]) + int(box[key][axis])
+                            for axis in "xy" for key in ("mins", "maxs")]
+                    edges = {k: props[k] for k in ("MinimumX", "MaximumX", "MinimumY", "MaximumY") if k in props}
+                    locks.append((rect, edges))
+            for (a, first), (b, second) in combinations(locks, 2):
+                if all(max(a[k], b[k]) < min(a[k+1], b[k+1]) for k in (0, 2)):
+                    pairs += 1
+                    conflicts += any(first[k] != second[k] for k in first.keys() & second.keys())
+            if stage == 1:
+                active = [e for (left, right, top, bottom), e in locks if left <= 1600 < right and top <= 576 < bottom]
+                self.assertCountEqual([(1280, 2304), (None, 1792)],
+                                      [(e.get("MinimumX"), e["MaximumX"]) for e in active])
+        self.assertEqual((26, 10), (pairs, conflicts))
+
     def test_x3_camera_entry_points_reconstruct_original_coordinates(self):
         root = Path(__file__).resolve().parents[2] / "XSharp.LevelSandbox/Assets/Levels/X3"
         for stage in range(15):
