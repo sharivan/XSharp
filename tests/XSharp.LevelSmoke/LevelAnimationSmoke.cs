@@ -9,6 +9,36 @@ using XSharp.Math.Fixed.Geometry;
 
 internal static class LevelAnimationSmoke
 {
+    internal static int RunTerrainBlocks(BaseEngine engine)
+    {
+        for (int i = 0; i < 300; i++) BaseEngine.RunSingleFrame();
+        var blocks = engine.Entities.OfType<Breakable>().ToArray();
+        Require(blocks.Length == 8, "Duplicate or missing terrain group.");
+        var block = blocks.Single(b => b.TargetName == "terrain_8");
+        engine.Player.GodMode = true;
+        engine.Camera.FocusOn = null!;
+        engine.NoCameraConstraints = true;
+        engine.Camera.SetOrigin(block.Origin, false);
+        for (int i = 0; i < 5; i++) BaseEngine.RunSingleFrame();
+        Require(block.Alive && block.Health == 10 && block.TryResolveWeaponDamage(new("tornado_fang", "normal"), 1, out var normal)
+            && normal == 2 && block.TryResolveWeaponDamage(new("tornado_fang", "charged"), 1, out var charged)
+            && charged == 4 && !block.TryResolveWeaponDamage(new("buster", "charged"), 8, out _), "Wrong terrain resistance.");
+        var layout = engine.World.ForegroundLayout;
+        var point = block.Origin + (-24, 8);
+        var before = layout.GetMapFrom(point);
+        var after = engine.ResolveLevelMap("ForegroundTilemap", 27);
+        Require(before != after, "Missing intact terrain.");
+        block.BreakInput();
+        engine.EntityOutputs.Drain();
+        for (int frame = 1; frame <= 4; frame++)
+        {
+            BaseEngine.RunSingleFrame();
+            Require(layout.GetMapFrom(point) == (frame < 4 ? before : after), $"Terrain patch mismatch at frame {frame}.");
+        }
+        Console.WriteLine("PASS X3/02 terrain group, resistance and delayed replacement");
+        return 0;
+    }
+
     internal static int RunCurrentField(BaseEngine engine)
     {
         for (int i = 0; i < 300; i++) BaseEngine.RunSingleFrame();

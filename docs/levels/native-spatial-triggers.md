@@ -6,6 +6,32 @@ retain bounded control spans for the same three ROMs as the
 This review covers camera event 00 and dynamic events 15..1A. Other type2
 events, indirect extra actions and all placements still require review.
 
+## X3 terrain groups (type 2, event 0C)
+
+03:C7B3 uses the group to select actor, count and starting row at
+06:E02B/E033/E03B. Approaches from different sides can reference the
+same group. Export each row once, in descending order within its group.
+X3/01 uses group 0, 02 uses 1, 03 uses 5, 06 uses 7 and 6, and 08
+uses 4. Group 3 has the additional current outputs described below.
+
+The 21 receivers read positions and local bounds from 06:BE51 + 16 * row.
+07:BA27 tests the first box with the actor resistance and then checks
+the second with resistance 0F. Rows 4 and 5 have both boxes and share
+one health pool. Rows 0 through 3 only have the second box. The export
+uses the available buster, drill and fist identities for these policies.
+Rows 0C, 0E and 0F of the 06:E4A5 directory distinguish armor-only
+receivers from drill targets and fragile surfaces. 02:C411 resolves
+foreground runs through 05:E739. Every receiver sends OnBreak to its
+own env_map_patch with a four-update delay, independent of its lifetime.
+
+Run LevelSmoke with X3/02 and --terrain-blocks to check a loaded group,
+its damage policy and the timed map edit after a forced break.
+test_x3_terrain_geometry_and_foreground_runs compares all rectangles
+and replacement cells against the supported US ROM. These checks do
+not cover gameplay with every weapon, debris, vehicle variants, or
+the original camera admission and slot recycling at 06:E043. Static
+receivers currently stay loaded so a destroyed block stays absent.
+
 ## X3/04 current and motors (type 2, events 0E and 0C)
 
 39:BB61 filters repeated activation markers and 39:BB9F selects the

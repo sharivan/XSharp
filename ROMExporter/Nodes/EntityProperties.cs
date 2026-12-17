@@ -7,6 +7,9 @@ internal class EntityProperties(string className, dynamic properties)
         get;
     } = className;
 
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public object[] Outputs { get; set; }
+
     public dynamic Properties
     {
         get;

@@ -11,7 +11,7 @@ using Box = XSharp.Math.Fixed.Geometry.Box;
 
 namespace XSharp.Exporter.MegaEDX;
 
-public class MMXCoreLoader(LevelWriter writer) : MMXCore
+public partial class MMXCoreLoader(LevelWriter writer) : MMXCore
 {
     internal IEnumerable<List<EventInfo>> NativeEvents => eventTable;
     private LevelWriter writer = writer;
@@ -326,6 +326,8 @@ public class MMXCoreLoader(LevelWriter writer) : MMXCore
 
     public void LoadEventsToEngine()
     {
+        if (Type == 2)
+            ExportTerrainGroups();
         if (Type == 0 && eventTable.SelectMany(group => group).Any(e => e.type == 2 && e.eventId == 4 && e.eventSubId is 1 or 2))
             writer.AddEntity("env_foreground_blend", new { Active = false });
         if (Type == 0 && checkpointInfoTable.Any(point => ReadByte(point.scroll) != 0))

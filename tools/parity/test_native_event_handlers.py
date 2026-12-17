@@ -3,6 +3,8 @@ import json
 import os
 from pathlib import Path
 import unittest
+import struct
+import zipfile
 import extract_native_event_handlers as source
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -12,6 +14,46 @@ ROMS = {g: Path(os.environ.get("XSHARP_TEST_ROM_" + g, str(ROOT / "XSharp/Assets
 
 
 class NativeEventHandlersTests(unittest.TestCase):
+    @unittest.skipUnless(ROMS["X3"].is_file(), "Provide the supported X3 ROM.")
+    def test_x3_terrain_geometry_and_foreground_runs(self):
+        rom = ROMS["X3"].read_bytes()
+        rom = rom[len(rom) % 32768:]
+        self.assertEqual(hashlib.sha1(rom).hexdigest().upper(), "B226F7EC59283B05C1E276E2F433893F45027CAC")
+        bank5 = memoryview(rom)[4 * 32768:6 * 32768]
+        bank6 = memoryview(rom)[5 * 32768:7 * 32768]
+        self.assertEqual(bank6[0xE02B:0xE043], bytes.fromhex("1312121a131a131a08080102010101020008101113141516"))
+        self.assertEqual(rom[7 * 32768 + 0x3A56:7 * 32768 + 0x3A5A], bytes.fromhex("A9 0F 85 28"))
+        for stage, groups in [(1, [0]), (2, [1]), (3, [5]), (6, [6, 7]), (8, [4])]:
+            with zipfile.ZipFile(ROOT / f"XSharp.LevelSandbox/Assets/Levels/X3/{stage:02}.xlevel") as package:
+                props = {e["Properties"].get("targetname"): e["Properties"]
+                         for e in json.loads(package.read("entities/entities.json"))}
+            for group in groups:
+                first = bank6[0xE03B + group]
+                for index in range(first, first + bank6[0xE033 + group]):
+                    name = f"terrain_{index}"
+                    x, y, box, dx, dy, patch, _, _, box2 = struct.unpack_from("<HHHhhBBHH", bank6, 0xBE51 + 16 * index)
+                    self.assertEqual(props[name]["origin"], {"x": str(x), "y": str(y)})
+                    for key, pointer in zip(("Bounds", "SecondaryBounds"), filter(None, (box, box2))):
+                        cx, cy, w, h = struct.unpack_from("bbBB", bank6, pointer)
+                        self.assertEqual(props[name][key]["mins"], {"x": str(cx - w), "y": str(cy - h)})
+                        self.assertEqual(props[name][key]["maxs"], {"x": str(cx + w), "y": str(cy + h)})
+                    offset, = struct.unpack_from("<H", bank5, 0xE739 + 2 * stage)
+                    base, = struct.unpack_from("<H", bank5, 0xE739 + offset + patch * 2)
+                    writes = []
+                    for pos in range(base + 1, base + 256, 7):
+                        if not bank5[pos]:
+                            break
+                        flags, left, top, data = struct.unpack_from("<BhhH", bank5, pos)
+                        for i in range((flags & 127) // 2):
+                            tile, = struct.unpack_from("<H", bank5, base + data + i * 2)
+                            writes.append((dx + left, dy + top, tile))
+                            if flags & 1:
+                                top += 16
+                            else:
+                                left += 16
+                    self.assertEqual(writes, [tuple(map(int, row.split(","))) for row in
+                                              props[name + "_patch"]["MapReplacements"].split(";")])
+
     @unittest.skipUnless(ROMS["X3"].is_file(), "Provide the supported X3 ROM.")
     def test_x3_current_thresholds_and_movement_gate(self):
         rom = ROMS["X3"].read_bytes()

@@ -17,6 +17,33 @@ namespace XSharp.Tests;
 public sealed class BreakablePolicyTests
 {
     [Fact]
+    public void TwoAreasShareOneReceiverButResolveDifferentAttackRules()
+    {
+        var target = new Breakable
+        {
+            Origin = (100, 100),
+            Bounds = new Box(Vector.NULL_VECTOR, (-40, -48), (-8, 48)),
+            SecondaryBounds = new Box(Vector.NULL_VECTOR, (-88, -48), (-40, 48)),
+            AcceptedWeapons = "tornado_fang",
+            WeaponDamage = "tornado_fang:charged=4",
+            SecondaryDamage = "buster:charged=8;tornado_fang=1"
+        };
+        Assert.Equal(2, target.HitboxPartCount);
+        Assert.Equal((FixedSingle)60, target.GetHitboxPart(0).Left);
+        Assert.Equal((FixedSingle)12, target.GetHitboxPart(1).Left);
+        Assert.False(target.TryResolveImpact(new("buster", "charged"), 1, false, out _));
+        Assert.True(target.TryResolveImpact(new("buster", "charged"), 1, true, out var damage));
+        Assert.Equal((FixedSingle)8, damage);
+        Assert.True(target.TryResolveImpact(new("tornado_fang", "charged"), 1, false, out damage));
+        Assert.Equal((FixedSingle)4, damage);
+        Assert.True(target.TryResolveImpact(new("tornado_fang", "charged"), 9, true, out damage));
+        Assert.Equal((FixedSingle)1, damage);
+        target.SecondaryDamage = "";
+        Assert.Equal(1, target.HitboxPartCount);
+        Assert.False(target.TryResolveImpact(new("tornado_fang"), 1, true, out _));
+    }
+
+    [Fact]
     public void SpinWheelKeepsInclusiveContactWhenRestingOnTheTopEdgeOfABlock()
     {
         var wheel = new X2SpinWheelWeapon { Origin = (100, 100), Damage = 2 };

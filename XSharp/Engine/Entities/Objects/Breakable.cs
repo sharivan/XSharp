@@ -21,6 +21,10 @@ public class Breakable : Enemy
     public override XSharp.Engine.Content.OriginalGame SoundGame => SoundProfile ?? Engine.CurrentGame;
     [Property] public FixedSingle StartingHealth { get; set; } = 2;
     [Property] public Box Bounds { get; set; } = new(Vector.NULL_VECTOR, (-9, -9), (9, 9));
+    [Property] public Box SecondaryBounds { get; set; }
+    /// <summary>Optional second area sharing health. Only listed attacks damage it.
+    /// The primary bounds take precedence when an attack touches both.</summary>
+    [Property] public string SecondaryDamage { get; set; } = "";
     /// <summary>Comma-separated inventory names, optionally qualified by variant
     /// (spin_wheel:charged). '*' accepts every weapon; empty accepts none.</summary>
     [Property] public string AcceptedWeapons { get; set; } = "*";
@@ -40,7 +44,8 @@ public class Breakable : Enemy
     [Property] public string ReplacementTilemap { get; set; } = "ForegroundTilemap";
     [Output("OnBreak")] public event EntityEvent Broken;
 
-    [XSharp.Serialization.NotSerializable] private string parsedAcceptance, parsedDamage;
+    [XSharp.Serialization.NotSerializable] private string parsedAcceptance, parsedDamage, parsedSecondary;
+    [XSharp.Serialization.NotSerializable] private Dictionary<string, FixedSingle> secondary;
     [XSharp.Serialization.NotSerializable] private HashSet<string> accepted;
     [XSharp.Serialization.NotSerializable] private Dictionary<string, FixedSingle> damages;
 
@@ -59,10 +64,21 @@ public class Breakable : Enemy
     }
     private void ValidatePolicy()
     {
-        if (accepted != null && parsedAcceptance == AcceptedWeapons && parsedDamage == WeaponDamage) return;
+        if (accepted != null && parsedAcceptance == AcceptedWeapons && parsedDamage == WeaponDamage && parsedSecondary == SecondaryDamage) return;
         var parsedWeapons = new HashSet<string>((AcceptedWeapons ?? "").Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries), StringComparer.OrdinalIgnoreCase);
+        var primary = ParseDamage(WeaponDamage);
+        secondary = ParseDamage(SecondaryDamage);
+        accepted = parsedWeapons;
+        damages = primary;
+        parsedAcceptance = AcceptedWeapons;
+        parsedDamage = WeaponDamage;
+        parsedSecondary = SecondaryDamage;
+    }
+
+    private static Dictionary<string, FixedSingle> ParseDamage(string rules)
+    {
         var parsedValues = new Dictionary<string, FixedSingle>(StringComparer.OrdinalIgnoreCase);
-        foreach (string rule in (WeaponDamage ?? "").Split(';', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
+        foreach (string rule in (rules ?? "").Split(';', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
         {
             int equals = rule.IndexOf('=');
             if (equals <= 0 || !double.TryParse(rule[(equals + 1)..], NumberStyles.Float, CultureInfo.InvariantCulture, out var number) ||
@@ -72,9 +88,7 @@ public class Breakable : Enemy
             if (name.Length == 0 || !parsedValues.TryAdd(name, (FixedSingle)number))
                 throw new InvalidOperationException("Invalid or duplicate Breakable WeaponDamage rule: " + rule);
         }
-        accepted = parsedWeapons;
-        damages = parsedValues;
-        parsedAcceptance = AcceptedWeapons; parsedDamage = WeaponDamage;
+        return parsedValues;
     }
     /// <summary>Can also be used by authoring validation without an entity host.</summary>
     public bool TryResolveWeaponDamage(WeaponAttackIdentity weapon, FixedSingle incoming, out FixedSingle damage)
@@ -88,7 +102,9 @@ public class Breakable : Enemy
     protected override bool OnTakeDamage(Sprite attacker, ref FixedSingle damage)
     {
         var identity = attacker is IWeaponAttackIdentity named ? named.AttackIdentity : new(attacker?.GetType().Name ?? "");
-        if (!TryResolveWeaponDamage(identity, damage, out damage))
+        bool secondaryOnly = HasSecondary && attacker != null && !attacker.IntersectsHitbox(WorldBounds(Bounds))
+            && attacker.IntersectsHitbox(WorldBounds(SecondaryBounds));
+        if (!TryResolveImpact(identity, damage, secondaryOnly, out damage))
         {
             if (RejectedWeapons == RejectedWeaponBehavior.Reflect && attacker is Weapon projectile)
             { projectile.ReflectionSoundGame = SoundGame; projectile.Reflect(); }
@@ -97,7 +113,24 @@ public class Breakable : Enemy
         if (damage <= 0) return false;
         return base.OnTakeDamage(attacker, ref damage);
     }
-    protected override Box GetHitbox() => Bounds;
+    internal bool TryResolveImpact(WeaponAttackIdentity weapon, FixedSingle incoming, bool secondaryOnly, out FixedSingle damage)
+    {
+        if (!secondaryOnly) return TryResolveWeaponDamage(weapon, incoming, out damage);
+        ValidatePolicy();
+        return secondary.TryGetValue(weapon.Weapon + ":" + weapon.Variant, out damage)
+            || secondary.TryGetValue(weapon.Weapon, out damage) || secondary.TryGetValue("*", out damage);
+    }
+
+    private bool HasSecondary => !string.IsNullOrWhiteSpace(SecondaryDamage);
+    private Box WorldBounds(Box bounds) => Direction == DefaultDirection ? Origin + bounds : (Origin + bounds).Mirror(Origin);
+    public override int HitboxPartCount => HasSecondary ? 2 : 1;
+    public override Box GetHitboxPart(int index) => index switch
+    {
+        0 when HasSecondary => WorldBounds(Bounds),
+        1 when HasSecondary => WorldBounds(SecondaryBounds),
+        _ => base.GetHitboxPart(index)
+    };
+    protected override Box GetHitbox() => HasSecondary ? Bounds | SecondaryBounds : Bounds;
     protected override Box GetCollisionBox() => Bounds;
     // A map receiver is anchored to its placed cells. Disabling collision alone
     // does not disable Sprite gravity; it would make this invisible target fall.
