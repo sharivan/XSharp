@@ -44,8 +44,18 @@ order. 03:C81A checks scroll 1E5D against the half-open range from
 06:E043 + 4 * group after the last allocation. Outside the range the
 next update retires the group at 03:C7E7. XSharp retires only the
 named placements and retains their outputs. Destroyed members stay
-absent and their map patches stay applied. The original slot exhaustion
-and replay of broken flags at 07:BAC5 are not simulated here.
+absent and their map patches stay applied. Replay of broken flags at
+07:BAC5 is still pending.
+
+With UseOriginalObjectSlots enabled on an X3 map, camera-spawned enemies
+and these terrain receivers share 15 slots at 0D18 (stride 40 hex).
+00:DF3B dispatches type 3 through 02:D832 to 02:D8A7, the same allocator
+called by 03:C837. A failed request consumes the row because 03:C7D9
+decrements the cursor before calling the allocator. The integer writes
+at 07:B9FC leave subpixels untouched. Type 2 camera group controllers
+use the separate 16 slots at 1D18 (stride 10 hex). Other type 2 actions
+and directly scripted enemy spawns do not yet compete for these slots.
+The optional limit is independent of the player's physics profile.
 
 LevelSmoke --terrain-blocks checks both entrances of X3/02, the eight
 successive admissions, both scroll edges, retirement, and re-entry after

@@ -27,6 +27,17 @@ public sealed class CameraEventSpawner : Entity, ICameraUpdateObserver
         OnCameraUpdated();
     }
 
+    // X3 camera type 3 and 03:C837 both allocate from 02:D8A7.
+    internal static bool TryReserveX3Enemy(Enemies.Enemy enemy)
+    {
+        if (!enemy.UseX3CameraEventSlot) return true;
+        var slots = SnesObjectPoolController.GetOrCreate(Engine, 0x0D18, 64, 15, Content.OriginalGame.X3);
+        if (!slots.TryReserveUntilDeath(enemy, out var slot)) return false;
+        enemy.CameraEventSlotAddress = slot.Address;
+        enemy.Origin = slot.ApplyFractions(enemy.ProximitySpawnOrigin);
+        return true;
+    }
+
     public void OnCameraUpdated()
     {
         var bands = scanner.Step((ushort) Engine.Camera.Left.Floor(), (ushort) Engine.Camera.Top.Floor());
@@ -55,6 +66,15 @@ public sealed class CameraEventSpawner : Entity, ICameraUpdateObserver
                     continue;
                 entity.CameraEventSlotAddress = slot.Address;
                 entity.Origin = slot.ApplyFractions(position);
+            }
+            else if (entity is Enemies.Enemy enemy && !TryReserveX3Enemy(enemy))
+                continue;
+            else if (entity is Logical.CameraGroup && Engine.UseOriginalObjectSlots && Engine.CurrentGame == Content.OriginalGame.X3)
+            {
+                // Type 2 controllers have a separate bank of 16 small slots.
+                var events = SnesObjectPoolController.GetOrCreate(Engine, 0x1D18, 16, 16, Content.OriginalGame.X3);
+                if (!events.TryReserveUntilDeath(entity, out var slot)) continue;
+                entity.CameraEventSlotAddress = slot.Address;
             }
             entity.Spawn();
         }

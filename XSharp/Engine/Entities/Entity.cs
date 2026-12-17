@@ -303,6 +303,9 @@ public abstract partial class Entity : IIndexedNamedFactoryItem
     internal bool UseX1CameraEventSlot => SpawnOnCameraColumn && Engine.UseOriginalObjectSlots &&
         Engine.CurrentGame == Content.OriginalGame.X1 &&
         (columnActivation == true || this is Enemies.Enemy or Objects.ArmorCapsule);
+    internal bool UseX3CameraEventSlot => SpawnOnCameraColumn && Engine.UseOriginalObjectSlots &&
+        Engine.CurrentGame == Content.OriginalGame.X3 && this is Enemies.Enemy;
+
     public virtual bool CanSpawnFromProximity()
     {
         var direction = Engine.Camera.GetDirection(this);
@@ -1172,7 +1175,7 @@ public abstract partial class Entity : IIndexedNamedFactoryItem
 
         // The camera event has already set the placement and any reused
         // subpixels. The map origin remains unchanged for the next spawn.
-        ApplyInitParams(preserveOrigin: UseX1CameraEventSlot);
+        ApplyInitParams(preserveOrigin: UseX1CameraEventSlot || UseX3CameraEventSlot);
 
         UpdatePartition(true);
     }

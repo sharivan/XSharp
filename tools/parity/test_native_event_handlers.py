@@ -19,6 +19,24 @@ class NativeEventHandlersTests(unittest.TestCase):
         rom = ROMS["X3"].read_bytes()
         rom = rom[len(rom) % 32768:]
         self.assertEqual(hashlib.sha1(rom).hexdigest().upper(), "B226F7EC59283B05C1E276E2F433893F45027CAC")
+        # Camera events dispatch by type, terrain members directly request
+        # the same first-free entry as type 3 after consuming their row.
+        def read(address, length):
+            pc = (address >> 16) * 32768 + (address & 32767)
+            return rom[pc:pc + length]
+        self.assertEqual(read(0x00DF3B, 4), bytes.fromhex("22 32 D8 02"))
+        self.assertEqual(struct.unpack("<HH", read(0x02D83B, 4)), (0xD88D, 0xD8A7))
+        for routine, start, size, count in [(0x02D88D, 0x1D18, 16, 16), (0x02D8A7, 0x0D18, 64, 15)]:
+            code = read(routine, 19)
+            self.assertEqual(code[:3], bytes.fromhex("C2 30 A2"))
+            self.assertEqual(code[5:9], bytes.fromhex("BD 00 00 F0"))
+            self.assertEqual(code[12], 0x69)
+            self.assertEqual(code[16], 0xE0)
+            self.assertEqual([int.from_bytes(code[i:i + 2], "little") for i in (3, 13, 17)],
+                             [start, size, start + size * count])
+        self.assertEqual(read(0x03C7D9, 7), bytes.fromhex("C6 0E 20 37 C8 A5 0E"))
+        self.assertEqual(read(0x03C837, 8), bytes.fromhex("C2 10 22 A7 D8 02 D0 1F"))
+        self.assertEqual(read(0x07B9FC, 10), bytes.fromhex("BD 00 00 85 05 BD 02 00 85 08"))
         bank5 = memoryview(rom)[4 * 32768:6 * 32768]
         bank6 = memoryview(rom)[5 * 32768:7 * 32768]
         self.assertEqual(bank6[0xE02B:0xE043], bytes.fromhex("1312121a131a131a08080102010101020008101113141516"))

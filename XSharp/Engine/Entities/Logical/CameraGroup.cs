@@ -46,7 +46,9 @@ public sealed class CameraGroup : LogicalEntity
         if (memberIndex < names.Length)
         {
             var block = Find(names[memberIndex++]);
-            if (block != null && !block.Alive && !block.Spawning && (!block.Dead || block.KilledOnOffscreen))
+            // A full pool consumes this attempt. Do not retry the same row.
+            if (block != null && !block.Alive && !block.Spawning && (!block.Dead || block.KilledOnOffscreen)
+                && CameraEventSpawner.TryReserveX3Enemy(block))
                 block.Spawn();
             return;
         }
