@@ -34,6 +34,34 @@ public sealed partial class LadderGapPhysicsTests
         }
     }
 
+    [Fact]
+    public void IntroEncounterHoldStopsPlayerMotionAndPreservesOtherInputLocks()
+    {
+        var (player, owner) = PrepareMovingSupport("x1");
+        player.Origin += (FixedSingle.FromSubpixels(26), 0);
+        var start = player.Origin;
+        player.Velocity = (-1, 0);
+        player.BeginEncounterHold(owner);
+        Assert.True(player.InputLocked);
+        for (int i = 0; i < 12; i++)
+        {
+            player.Tick(Keys.RIGHT | Keys.JUMP | Keys.DASH);
+            Assert.Equal(start, player.Origin);
+            Assert.Equal(Vector.NULL_VECTOR, player.Velocity);
+        }
+        player.EndEncounterHold(player);
+        Assert.True(player.InputLocked);
+        player.InputLocked = true;
+        player.EndEncounterHold(owner);
+        Assert.True(player.InputLocked);
+        player.InputLocked = false;
+        Assert.False(player.InputLocked);
+        player.BeginEncounterHold(owner);
+        Assert.True(player.InputLocked);
+        owner.Kill();
+        Assert.False(player.InputLocked);
+    }
+
     private static void SetSupportCollision(Sprite sprite, bool solidSprites)
     {
         typeof(Sprite).GetProperty(nameof(Sprite.CheckCollisionWithWorld))!.SetValue(sprite, false);

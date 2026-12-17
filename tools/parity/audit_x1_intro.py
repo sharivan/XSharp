@@ -231,6 +231,26 @@ def delivery_rows(directory):
                    car[23] & 127, shell[23] & 127, car[54])
 
 
+def player_hold(captures):
+    """Read player state independently from the carrier phase across the save boundary."""
+    samples = []
+    for clip, first in [(5, 477), (6, 1)]:
+        data = (captures / str(clip) / 'scene.bin').read_bytes()
+        for frame in range(first, len(data) // SIZE):
+            ram = memoryview(data)[frame * SIZE:(frame + 1) * SIZE]
+            samples.append((clip, frame, ram[0xB9C], ram[0xBAA], ram[0xE6B],
+                            int.from_bytes(ram[0xBAC:0xBAF], 'little'),
+                            int.from_bytes(ram[0xBAF:0xBB2], 'little')))
+    start = next(i for i, row in enumerate(samples) if row[3] == 0x1E)
+    end = next(i for i in range(start + 1, len(samples)) if samples[i][3] != 0x1E)
+    ascent = next(i for i in range(start, end) if samples[i][4] == 14)
+    if len({row[5:] for row in samples[start:end]}) != 1:
+        raise ValueError('Player moved during carrier handoff')
+    return dict(begin=samples[start][:3], ascent_end=samples[ascent][:3], release=samples[end][:3],
+                position256=samples[start][5:], held_samples=end - start,
+                landing_ticks=sum(samples[i][2] != samples[i-1][2] for i in range(ascent + 1, end + 1)))
+
+
 def main():
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument('captures', type=Path)
@@ -244,6 +264,7 @@ def main():
             raise ValueError(f'Non-contiguous low WRAM at clip {i}')
         last = scene[-SIZE:]
     args.output.mkdir(parents=True, exist_ok=True)
+    (args.output / 'player-hold.json').write_text(json.dumps(player_hold(args.captures), indent=2) + '\n')
     with (args.output / 'jamminger.csv').open('w', newline='') as stream:
         writer = csv.writer(stream, lineterminator='\n')
         writer.writerow(('frame', 'slot', 'playerX', 'playerY', 'phase', 'subphase', 'x', 'y',

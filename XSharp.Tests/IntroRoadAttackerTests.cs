@@ -39,6 +39,7 @@ public sealed class IntroRoadAttackerTests
                 motion.CameraLeft < 0 ? 6976 : motion.CameraLeft, motion.CameraLeft < 0 ? 7424 : motion.CameraLeft,
                 motion.Step >= 10 ? 1 : 0];
             Assert.True(actual.SequenceEqual(r[4..]), $"Expected {line}, actual {string.Join(',', actual)}");
+            Assert.Equal(r[0] == 6 || r[1] >= 478, motion.HoldingPlayer);
             handoffSamples++;
         }
         Assert.Equal(636, handoffSamples);
@@ -56,6 +57,10 @@ public sealed class IntroRoadAttackerTests
                 motion.Position.Y.RawValue >> 8];
             Assert.Equal(r[10] != 0, motion.Finished);
             Assert.True(actual.SequenceEqual(r[6..10]), $"Expected {line}, actual {string.Join(',', actual)}");
+            // On clock 209 the original unlocks during repeated video frames.
+            // Compare at the last sample of each active game clock.
+            if (r[0] is < 628 or >= 637)
+                Assert.Equal(r[0] < 637, motion.HoldingPlayer);
             returnSamples++;
         }
         Assert.Equal(2070, returnSamples);

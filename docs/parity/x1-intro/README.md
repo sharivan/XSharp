@@ -285,10 +285,18 @@ handoff.csv joins clip 5 frames 477..489 and clip 6 frames 1..623.
 The carrier slot matches across the save boundary. The test checks
 636 samples and skips motion on 11 repeated clock values.
 
-XSharp raises OnBossArrival once and exposes BossOrigin. The original
-stops X. Until the encounter is playable, the carrier remembers the target
-X and leaves controls available. Without an anchor at the end of the first
-ascent it releases its unchanged lock to the previous road limits.
+XSharp raises OnBossArrival once and exposes BossOrigin. The carrier
+suspends player input and motion at step 4. The player state at $0BAA is
+$1E from clip 5 frame 478 through clip 6 frame 636. The six bytes at
+$0BAC..$0BB1 stay constant across all 648 samples. See player-hold.json,
+regenerated from the two low-WRAM captures by audit_x1_intro.py.
+
+The first ascent ends at clock 204. The player returns to state zero on
+frame 637 during a repeated clock 209. XSharp releases after five active
+updates, approximating the landing delay without simulating the repeated
+video frames. A real encounter controller could instead signal landing.
+Without an anchor the carrier then restores the previous road limits if
+the lock has not been replaced. An unrelated input lock survives release.
 
 ### Carrier return and departure
 

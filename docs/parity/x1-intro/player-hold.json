@@ -1,0 +1,23 @@
+{
+  "begin": [
+    5,
+    478,
+    93
+  ],
+  "ascent_end": [
+    6,
+    623,
+    204
+  ],
+  "release": [
+    6,
+    637,
+    209
+  ],
+  "position256": [
+    1873434,
+    110458
+  ],
+  "held_samples": 648,
+  "landing_ticks": 5
+}

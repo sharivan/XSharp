@@ -19,6 +19,8 @@ internal sealed class RoadCarrierMotion
     internal Vector Arrival;
     internal bool Finished;
     private int transferTicks;
+    private int landingWait;
+    internal bool HoldingPlayer => Phase == 10 && (Step is >= 4 and < 14 || landingWait > 0);
     internal Vector Position => new(x8 / 8.0, y2 / 2.0);
 
     internal RoadCarrierMotion(int x, int y)
@@ -102,8 +104,7 @@ internal sealed class RoadCarrierMotion
                 Step = 4;
                 break;
             case 4:
-                // The original stops X. Pin the target without trapping the
-                // player while the Intro boss controller is unavailable.
+                // The camera pins the player's integer X on the first locked update.
                 if (CameraLeft < 0)
                     CameraLeft = playerX - 32;
                 Horizontal = x8 / 8 - 180 < CameraLeft + 32 ? 4 : -4;
@@ -139,11 +140,16 @@ internal sealed class RoadCarrierMotion
             case 12:
                 y2--;
                 if (--TurnTimer == 0)
+                {
                     Step = 14;
+                    // Clip 6 clocks 204..209. Repeated clocks are not game ticks.
+                    landingWait = 5;
+                }
                 break;
             // $88:9678..9718. Wait for the encounter, descend to collect
             // the passenger, then depart once boarding has completed.
             case 14:
+                if (landingWait > 0) landingWait--;
                 if (signals.Recall)
                 {
                     Step = 16;
@@ -254,6 +260,7 @@ public sealed class RoadAttackerCarrier : Entity
                 return;
             motion = new RoadCarrierMotion(7040, 256);
         }
+        bool held = motion.HoldingPlayer;
         int previous = motion.Step;
         bool occupied = motion.Phase == 10 && previous == 0 &&
             Engine.Entities.OfType<RoadAttacker>().Any(car => !car.MarkedToRemove && (car.Alive || car.Spawning));
@@ -262,6 +269,10 @@ public sealed class RoadAttackerCarrier : Entity
         motion.Advance(x, (Engine.FrameCounter & 1) == 0, () => Engine.RNG.NextValue(), Emit, retired, occupied,
             new CarrierSignals(targetX, recall, boarded, departureClear));
         Origin = motion.Position;
+        if (!held && motion.HoldingPlayer)
+            player.BeginEncounterHold(this);
+        if (held && !motion.HoldingPlayer)
+            player.EndEncounterHold(this);
         if (motion.CameraLeft != lockedLeft)
         {
             lockedLeft = motion.CameraLeft;
@@ -276,7 +287,7 @@ public sealed class RoadAttackerCarrier : Entity
         if (motion.Finished)
             EncounterEnded?.Invoke(this);
         // A map without an encounter controller must remain playable.
-        if (motion.Finished || motion.Step == 14 && targetX == null)
+        if (motion.Finished || motion.Step == 14 && !motion.HoldingPlayer && targetX == null)
         {
             var bounds = Engine.CameraConstraintsBox;
             if (bounds.Left == lockedLeft && bounds.Right == lockedLeft + camera.Width.Floor())

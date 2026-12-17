@@ -643,10 +643,35 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
 
     public Keys LastKeysWithoutLatency => GetLastKeys(0);
 
+    private EntityReference encounterHoldOwner;
+    private bool EncounterHeld => encounterHoldOwner?.Target is { Alive: true, MarkedToRemove: false };
+
     public bool InputLocked
     {
-        get;
+        get => field || EncounterHeld;
         set;
+    }
+
+    // Keep cinematic control separate from locks owned by other systems.
+    public void BeginEncounterHold(Entity owner)
+    {
+        if (owner == null || !owner.Alive || owner.MarkedToRemove || EncounterHeld ||
+            !Alive || Dying || NoClip || IsCaptured || MountedVehicle != null || CrossingBossDoor)
+            return;
+
+        encounterHoldOwner = Engine.Entities.GetReferenceTo(owner);
+        CancelBusterCharge();
+        EndFiringPose();
+        ResetExternalVelocity();
+        Velocity = Vector.NULL_VECTOR;
+        if (ResourcesCreated && HasFloorContact)
+            SetStandState();
+    }
+
+    public void EndEncounterHold(Entity owner)
+    {
+        if (encounterHoldOwner?.Target == owner)
+            encounterHoldOwner = null;
     }
 
     public int Lives
@@ -1265,6 +1290,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
 
     protected override void OnSpawn()
     {
+        encounterHoldOwner = null;
         updraftSource = null;
         triadCast = null;
         victoryPhase = X1VictoryPhase.None;
@@ -1592,7 +1618,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
             resumeDoorIdle = false;
             Velocity = Vector.NULL_VECTOR;
         }
-        if (HoldDoorLanding || CrossingBossDoor && doorLanding)
+        if (EncounterHeld || HoldDoorLanding || CrossingBossDoor && doorLanding)
         {
             base.OnThink();
             return;
@@ -3517,7 +3543,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
         x1ExternalMotionX = 0;
         if (X1VictoryActive && victoryPhase != X1VictoryPhase.AwaitLanding)
             return;
-        if (HoldDoorLanding || resumeDoorIdle) return;
+        if (EncounterHeld || HoldDoorLanding || resumeDoorIdle) return;
         if (CrossingBossDoor)
         {
             if (doorLanding)

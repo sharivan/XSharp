@@ -490,6 +490,7 @@ public partial class CommonEnemyIntegrationTests
         carrier.BossArrival += _ =>
         {
             arrivals++;
+            Assert.True(player.InputLocked);
             if (encounter)
                 carrier.TrackEncounter(player);
         };
@@ -508,12 +509,15 @@ public partial class CommonEnemyIntegrationTests
             car.Kill();
         for (int i = 0; i < 3; i++)
             Advance();
+        Assert.True(player.InputLocked);
+        Assert.Equal(Vector.NULL_VECTOR, player.Velocity);
         Assert.Equal(7286, engine.CameraConstraintsBox.Left.Floor());
         Assert.Equal(7286 + engine.Camera.Width.Floor(), engine.CameraConstraintsBox.Right.Floor());
         player.Origin = (7400, 436);
         for (int i = 0; i < 1600 && !carrier.MarkedToRemove; i++)
             Advance();
         Assert.Equal(1, arrivals);
+        Assert.False(player.InputLocked);
         Assert.InRange(carrier.BossOrigin.X.Floor() - 7318 - 180, -9, 8);
         if (encounter)
         {

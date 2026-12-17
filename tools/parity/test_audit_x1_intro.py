@@ -8,6 +8,16 @@ from audit_x1_lifetimes import native_actors, compare
 
 
 class IntroTests(unittest.TestCase):
+    def test_player_hold_crosses_save_boundary_and_ends_after_ascent(self):
+        path = Path(__file__).resolve().parents[2] / 'docs/parity/x1-intro/player-hold.json'
+        hold = json.loads(path.read_text())
+        self.assertEqual(hold['begin'], [5, 478, 93])
+        self.assertEqual(hold['ascent_end'], [6, 623, 204])
+        self.assertEqual(hold['release'], [6, 637, 209])
+        self.assertEqual(hold['landing_ticks'], 5)
+        self.assertEqual(hold['held_samples'], 648)
+        self.assertEqual(hold['position256'], [7318 * 256 + 26, 431 * 256 + 122])
+
     def test_carrier_return_signals(self):
         path = Path(__file__).resolve().parents[2] / 'docs/parity/x1-intro/return.csv'
         with path.open() as stream:
