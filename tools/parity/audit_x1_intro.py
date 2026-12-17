@@ -162,22 +162,33 @@ def handoff_rows(captures):
                    read(0x1E5E), read(0x1E60), int(read(0xEA8, 1) != 0 and read(0xEB2, 1) == 50))
 
 
-def verify_encounter_relocks(scene):
+def encounter_camera_rows(scene):
     # Clip 6. These two writes originate outside the carrier controller.
     def word(frame, address):
         start = frame * SIZE + address
         return int.from_bytes(scene[start:start + 2], 'little')
 
-    for first, last, source, offset in ((813, 855, 0xBAD, 128), (1674, 1698, 0xEED, 96)):
-        if source == 0xEED and scene[first * SIZE + 0xEE8 + 10] != 0x33:
-            raise ValueError('Unexpected camera anchor for escape')
+    def transition(slot, kind, phase, before, after):
+        matches = [i // SIZE for i in range(SIZE, len(scene), SIZE)
+                   if scene[i+slot] and scene[i+slot+10] == kind and scene[i+slot+2] == phase
+                   and scene[i+slot+3] == after and scene[i-SIZE+slot+3] == before]
+        if len(matches) != 1:
+            raise ValueError(f'Expected one camera event for {kind:02X}: {matches}')
+        return matches[0]
+
+    recall = transition(0xE68, 0x1A, 10, 14, 16)
+    for first, source, offset in ((transition(0xEA8, 0x32, 26, 0, 2), 0xBAD, 128),
+                                  (transition(0xEE8, 0x33, 2, 2, 4), 0xEED, 96)):
         target = word(first, source) - offset
         left = word(first - 1, 0x1E4D)
+        last = first + (abs(target - left) + 1) // 2
+        elapsed = sum(scene[i*SIZE+0xB9C] != scene[(i-1)*SIZE+0xB9C] for i in range(recall, first))
         for frame in range(first, last + 1):
             effective = left + max(-2, min(2, target - left))
             actual = tuple(word(frame, field) for field in (0x1E4D, 0x1E56, 0x1E58, 0x1E5E, 0x1E60))
             if actual != (left, effective, effective, target, target) or (left == target) != (frame == last):
                 raise ValueError(f'Unexpected encounter camera at {frame}: {actual}')
+            yield (frame, int(frame == first), word(frame, 0xBAD), word(frame, source), *actual, elapsed if frame == first else 0)
             left = effective
 
 
@@ -453,7 +464,11 @@ def main():
         writer.writerow(('frame', 'clock', 'targetX', 'recall', 'boarded', 'clear', 'step', 'timer',
                          'x256', 'y256', 'finished'))
         writer.writerows(return_rows(args.captures / '6'))
-    verify_encounter_relocks((args.captures / '6' / 'scene.bin').read_bytes())
+    with (args.output / 'encounter-camera.csv').open('w', newline='') as stream:
+        writer = csv.writer(stream, lineterminator='\n')
+        writer.writerow(('frame', 'start', 'playerX', 'sourceX', 'left', 'effectiveMin', 'effectiveMax',
+                         'requestedMin', 'requestedMax', 'recallTicks'))
+        writer.writerows(encounter_camera_rows((args.captures / '6' / 'scene.bin').read_bytes()))
     with (args.output / 'handoff-camera.csv').open('w', newline='') as stream:
         writer = csv.writer(stream, lineterminator='\n')
         writer.writerow(('clip', 'frame', 'left', 'effectiveMin', 'effectiveMax', 'requestedMin', 'requestedMax'))

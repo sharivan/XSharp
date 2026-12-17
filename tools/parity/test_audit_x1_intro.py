@@ -118,6 +118,20 @@ class IntroTests(unittest.TestCase):
             self.assertEqual(left, min(7190 + 2 * tick, target_min))
             self.assertEqual((lower, upper), (min(left + 2, target_min), target_max))
 
+    def test_encounter_camera_sources_and_recall_clock(self):
+        path = Path(__file__).resolve().parents[2] / 'docs/parity/x1-intro/encounter-camera.csv'
+        with path.open() as stream:
+            rows = [tuple(map(int, row)) for row in list(csv.reader(stream))[1:]]
+        self.assertEqual(len(rows), 68)
+        self.assertEqual([r for r in rows if r[1]], [
+            (813, 1, 7331, 7331, 7286, 7284, 7284, 7203, 7203, 0),
+            (1674, 1, 7314, 7347, 7203, 7205, 7205, 7251, 7251, 110)])
+        for row in rows:
+            self.assertEqual(row[5], row[6])
+            self.assertEqual(row[7], row[8])
+        self.assertEqual(rows[42][0:5], (855, 0, 7331, 7331, 7203))
+        self.assertEqual(rows[-1][4], 7251)
+
     def test_vehicle_fragment_samples(self):
         path = Path(__file__).resolve().parents[2] / 'docs/parity/x1-intro/debris.csv'
         with path.open() as stream:

@@ -387,9 +387,20 @@ $83:D43B clears carry before adding -128 to player X (7331), setting both
 requested limits to 7203. At frame 1674, $88:A5FB adds -96 to the X of
 actor $33 (7347), requesting 7251. For these already pinned views both
 effective limits step together by up to two pixels after the camera moves.
-`verify_encounter_relocks` checks the requests and effective limits through
-arrival at frames 855 and 1698. This is capture validation only. Wiring
-those requests into the respective encounter actions is still pending.
+The carrier accepts two entity inputs while it owns the locked view.
+`CenterOnPlayer` samples player X once and `FrameEscape` samples an entity
+argument such as `!activator`. For other view widths the offsets scale to
+one half and three eighths of the width. These are engine conventions
+outside the captured 256-pixel view.
+
+`encounter_camera_rows` finds actor $32 phase $1A substep 0 to 2 and
+actor $33 phase 2 substep 2 to 4. The latter occurs 110 simulation
+updates after the recall transition, excluding repeated clocks.
+`encounter-camera.csv` checks both pans to arrival at frames 855 and
+1698. The integration test dispatches both inputs through the engine I/O
+system and checks the camera position and effective limits on all 68
+samples. It supplies the action signals and a substitute escape anchor.
+The extracted stage still requires encounter actors to issue those inputs.
 
 The graphics wait at $88:963C depends on the transfer queue. XSharp
 models the observed 33 updates. $88:9773 places actor $32 at integer

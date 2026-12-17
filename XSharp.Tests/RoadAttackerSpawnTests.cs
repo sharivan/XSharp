@@ -4,6 +4,7 @@ using XSharp.Engine;
 using XSharp.Engine.Collision;
 using XSharp.Engine.Entities;
 using XSharp.Engine.Graphics;
+using XSharp.Engine.IO;
 using XSharp.Engine.Entities.Weapons;
 using XSharp.Engine.Entities.Effects;
 using XSharp.Engine.Players;
@@ -894,8 +895,43 @@ public partial class CommonEnemyIntegrationTests
         {
             Assert.False(carrier.MarkedToRemove);
             Assert.Equal(7400, carrier.Origin.X.Floor());
-            carrier.RecallCarrier();
-            for (int i = 0; i < 300; i++)
+            var escape = engine.Entities.Create<Camera>().Target;
+            escape.Alive = true;
+            int requests = 0, checkedCamera = 0, recallTicks = 0;
+            var path = Path.Combine(AppContext.BaseDirectory, "Fixtures", "Intro", "encounter-camera.csv");
+            foreach (var line in File.ReadLines(path).Skip(1))
+            {
+                var row = Array.ConvertAll(line.Split(','), int.Parse);
+                player.Origin = (row[2] + 0.75, 436);
+                escape.Origin = (row[3] + 0.5, 400);
+                if (row[1] == 1)
+                {
+                    if (++requests == 1)
+                        engine.EntityOutputs.AcceptInput(carrier, "CenterOnPlayer", EntityIOValue.Void);
+                    else
+                    {
+                        carrier.RecallCarrier();
+                        for (; recallTicks < row[9]; recallTicks++)
+                            Advance();
+                        engine.EntityOutputs.AcceptInput(carrier, "FrameEscape", EntityIOValue.FromText("!activator"),
+                            new(carrier, escape, escape));
+                    }
+                }
+                Advance();
+                if (requests == 2)
+                    recallTicks++;
+                engine.Camera.PostThink();
+                engine.NotifyCameraUpdated();
+                var bounds = engine.CameraConstraintsBox;
+                Assert.True(engine.Camera.Left.Floor() == row[4],
+                    $"Encounter frame {row[0]} expected left {row[4]}, got {engine.Camera.Left}");
+                Assert.Equal(row[5], bounds.Left.Floor());
+                Assert.Equal(row[6], bounds.Right.Floor() - engine.Camera.Width.Floor());
+                checkedCamera++;
+            }
+            Assert.Equal(2, requests);
+            Assert.Equal(68, checkedCamera);
+            for (int i = recallTicks; i < 300; i++)
                 Advance();
             Assert.Equal(new[] { "ready" }, events);
             carrier.ConfirmBoarding();

@@ -196,12 +196,28 @@ public sealed class RoadAttackerCarrier : Entity, ICameraUpdateObserver
     private int startup, retired;
     private bool activated;
     private int lockedLeft;
-    private bool closingBounds;
+    private bool closingBounds, panLockedView;
     private int publishedLeft, publishedRight;
     private EntityReference anchor;
     private bool recall, boarded, departureClear;
 
     [Input] public void TrackEncounter(Entity target) => anchor = Engine.Entities.GetReferenceTo(target);
+    // $83:D43B and $88:A5FB sample their source once on entry to the action.
+    [Input] public void CenterOnPlayer() => PanTo(Engine.Player, Engine.Camera.Width.Floor() / 2);
+    [Input] public void FrameEscape(Entity actor) => PanTo(actor, Engine.Camera.Width.Floor() * 3 / 8);
+
+    private void PanTo(Entity source, int offset)
+    {
+        if (source is not { Alive: true, MarkedToRemove: false } || MarkedToRemove ||
+            motion is not { Step: >= 14 and < 24 } || lockedLeft < 0)
+            return;
+        var bounds = Engine.CameraConstraintsBox;
+        if (bounds.Left != publishedLeft || bounds.Right != publishedRight)
+            return;
+        lockedLeft = source.Origin.X.Floor() - offset;
+        panLockedView = closingBounds = true;
+    }
+
     [Input] public void RecallCarrier() => recall = true;
     [Input] public void ConfirmBoarding() => boarded = true;
     [Input] public void ClearDeparture() => departureClear = true;
@@ -240,7 +256,7 @@ public sealed class RoadAttackerCarrier : Entity, ICameraUpdateObserver
         motion = null;
         activated = false;
         lockedLeft = -1;
-        closingBounds = false;
+        panLockedView = closingBounds = false;
         anchor = null;
         recall = boarded = departureClear = false;
         startup = retired = 0;
@@ -288,7 +304,7 @@ public sealed class RoadAttackerCarrier : Entity, ICameraUpdateObserver
             player.BeginEncounterHold(this);
         if (held && !motion.HoldingPlayer)
             player.EndEncounterHold(this);
-        if (motion.CameraLeft != lockedLeft)
+        if (motion.CameraLeft >= 0 && lockedLeft < 0)
         {
             lockedLeft = motion.CameraLeft;
             var bounds = Engine.CameraConstraintsBox;
@@ -336,8 +352,17 @@ public sealed class RoadAttackerCarrier : Entity, ICameraUpdateObserver
         var camera = Engine.Camera;
         int left = camera.Left.Floor();
         int width = camera.Width.Floor();
-        publishedLeft = System.Math.Min(lockedLeft, left + 2);
-        publishedRight = System.Math.Max(lockedLeft, left - 2) + width;
+        if (panLockedView)
+        {
+            // Once pinned, both edges travel together, including the last odd pixel.
+            publishedLeft = left + System.Math.Clamp(lockedLeft - left, -2, 2);
+            publishedRight = publishedLeft + width;
+        }
+        else
+        {
+            publishedLeft = System.Math.Min(lockedLeft, left + 2);
+            publishedRight = System.Math.Max(lockedLeft, left - 2) + width;
+        }
         closingBounds = publishedLeft != lockedLeft || publishedRight != lockedLeft + width;
         SetHorizontalBounds(publishedLeft, publishedRight);
     }
