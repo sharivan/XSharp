@@ -52,7 +52,7 @@ public class Breakable : Enemy
     protected override void OnSpawn()
     {
         ValidatePolicy();
-        _ = ReadMapReplacements();
+        _ = Logical.MapPatch.Parse(MapReplacements);
         if (StartingHealth <= 0) throw new InvalidOperationException("Breakable StartingHealth must be positive.");
         base.OnSpawn(); Health = StartingHealth; Visible = !string.IsNullOrEmpty(SpriteSheetName);
         CollisionData = CollisionData.NONE; CheckCollisionWithWorld = false; CheckCollisionWithSolidSprites = false;
@@ -75,20 +75,6 @@ public class Breakable : Enemy
         accepted = parsedWeapons;
         damages = parsedValues;
         parsedAcceptance = AcceptedWeapons; parsedDamage = WeaponDamage;
-    }
-    private (int X, int Y, int Map)[] ReadMapReplacements()
-    {
-        return (MapReplacements ?? "").Split(';', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
-            .Select(row =>
-            {
-                var cells = row.Split(',', StringSplitOptions.TrimEntries);
-                if (cells.Length != 3 || !int.TryParse(cells[0], NumberStyles.Integer, CultureInfo.InvariantCulture, out int x)
-                    || !int.TryParse(cells[1], NumberStyles.Integer, CultureInfo.InvariantCulture, out int y)
-                    || !int.TryParse(cells[2], NumberStyles.Integer, CultureInfo.InvariantCulture, out int map)
-                    || map < 0 || System.Math.Abs((long)x) > 65535 || System.Math.Abs((long)y) > 65535)
-                    throw new InvalidOperationException("Invalid Breakable MapReplacements row: " + row);
-                return (x, y, map);
-            }).ToArray();
     }
     /// <summary>Can also be used by authoring validation without an entity host.</summary>
     public bool TryResolveWeaponDamage(WeaponAttackIdentity weapon, FixedSingle incoming, out FixedSingle damage)
@@ -123,18 +109,8 @@ public class Breakable : Enemy
         if (ReplaceMapOnBreak)
         {
             var layout = Engine.World.ForegroundLayout; var position = Origin + Consts.WORLD_OFFSET;
-            var writes = ReadMapReplacements();
-            // Resolve every map before mutating the layout, so an invalid authored
-            // map reference cannot leave only half of the replacement applied.
-            var resolved = writes.Select(write => (write.X, write.Y, Map: string.IsNullOrEmpty(ReplacementTilemap)
-                ? layout.GetMapByID(write.Map) ?? throw new InvalidOperationException("Unknown replacement map: " + write.Map)
-                : Engine.ResolveLevelMap(ReplacementTilemap, write.Map))).ToArray();
-            foreach (var write in resolved)
-            {
-                var point = position + (write.X, write.Y);
-                if (point.X >= 0 && point.Y >= 0 && point.X < layout.Width && point.Y < layout.Height)
-                    layout.SetMapLocal(point, write.Map);
-            }
+            var writes = Logical.MapPatch.Parse(MapReplacements);
+            Logical.MapPatch.Write(position, ReplacementTilemap, writes);
             var map = position.X < 0 || position.Y < 0 || position.X >= layout.Width || position.Y >= layout.Height ? null : layout.GetUnderlyingMap(position);
             if (writes.Length == 0 && map != null)
                 layout.SetMapLocal(position, ReplacementMapOffset is { } offset ? layout.GetMapByID(map.ID + offset) : map.BrokenReplacement);

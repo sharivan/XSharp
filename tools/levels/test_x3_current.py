@@ -8,17 +8,23 @@ class CurrentTests(unittest.TestCase):
     def test_current_strips_are_contiguous_and_independently_switchable(self):
         path = Path(__file__).resolve().parents[2] / "XSharp.LevelSandbox/Assets/Levels/X3/04.xlevel"
         with zipfile.ZipFile(path) as package:
-            strips = [e["Properties"] for e in json.loads(package.read("entities/entities.json"))
+            entities = json.loads(package.read("entities/entities.json"))
+            strips = [e["Properties"] for e in entities
                       if e["ClassName"] == "trigger_push"]
-            motors = [e for e in json.loads(package.read("entities/entities.json"))
+            motors = [e for e in entities
                       if e["ClassName"] == "func_breakable" and e["Properties"].get("targetname", "").endswith("_current_motor")]
         self.assertEqual(2, len(motors))
         for motor in motors:
             props = motor["Properties"]
-            connection, = motor["Outputs"]
+            connection, patch = motor["Outputs"]
+            self.assertEqual(("OnBreak", props["targetname"] + "_patch", "Apply", 4),
+                             (patch["output"], patch["target"], patch["input"], patch["delay"] * 60))
+            self.assertFalse(props["ReplaceMapOnBreak"])
             self.assertEqual(("OnBreak", props["targetname"].removesuffix("_motor"), "Disable"),
                              (connection["output"], connection["target"], connection["input"]))
-            self.assertEqual(10, len(props["MapReplacements"].split(";")))
+            receiver, = [e for e in entities if e["ClassName"] == "env_map_patch"
+                         and e["Properties"]["targetname"] == patch["target"]]
+            self.assertEqual(10, len(receiver["Properties"]["MapReplacements"].split(";")))
         self.assertEqual(12, len(strips))
         for name, top in [("upper_current", 1088), ("lower_current", 1152)]:
             regions = []

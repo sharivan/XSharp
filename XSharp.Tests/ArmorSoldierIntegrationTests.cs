@@ -189,6 +189,41 @@ public partial class CommonEnemyIntegrationTests
         armor.PostSpawn();
         var enemy = SpawnSoldier(0x80);
         enemy.Origin = (135, 100);
+        PerformVehiclePunch(armor, dash);
+        Assert.Equal(remainingHealth, enemy.Health.Floor());
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void RideArmorFistBreaksCurrentMotorOnce(bool dash)
+    {
+        PrepareArmorContent();
+        Target();
+        RideArmor armor = engine.Entities.Create<RideArmor>(new { Origin = new Vector(100, 100) });
+        armor.Spawn();
+        armor.NotifySpawn();
+        armor.PostSpawn();
+        var type = typeof(XSharp.Engine.Entities.Objects.Breakable);
+        Get<Dictionary<string, PrecacheAction>>("precacheActions")[type.AssemblyQualifiedName!] = new(type) { Called = true };
+        var motor = engine.Entities.Create<XSharp.Engine.Entities.Objects.Breakable>(new
+        {
+            Origin = new Vector(135, 100), Bounds = new Box(default, (-16, -32), (16, 32)),
+            StartingHealth = (FixedSingle)15, AcceptedWeapons = "ride_armor", WeaponDamage = "ride_armor=16",
+            ReplaceMapOnBreak = false
+        }).Target;
+        motor.Spawn();
+        motor.NotifySpawn();
+        motor.PostSpawn();
+        int breaks = 0;
+        motor.Broken += _ => breaks++;
+        PerformVehiclePunch(armor, dash);
+        Assert.Equal(1, breaks);
+        Assert.True(motor.MarkedToRemove);
+    }
+
+    private static void PerformVehiclePunch(RideArmor armor, bool dash)
+    {
         armor.Control.Reset(1);
         armor.Control.Mount();
         for (int tick = 0; tick < 200 && armor.Control.State != RideArmorState.Idle; tick++)
@@ -204,7 +239,6 @@ public partial class CommonEnemyIntegrationTests
             if (armor.Control.PunchActive)
                 punch.Invoke(armor, null);
         }
-        Assert.Equal(remainingHealth, enemy.Health.Floor());
     }
     [Theory]
     [InlineData(-129, 0, true)]

@@ -37,6 +37,9 @@ class NativeEventHandlersTests(unittest.TestCase):
             address = 0x06BE51 + 16 * (0x11 + index)
             self.assertEqual(row(address), (4048, y))
             self.assertEqual(row(address + 12), (1 << index, 0))
+        self.assertEqual(read(0x07BA87, 4), bytes.fromhex("A9 04 85 36"))
+        self.assertEqual(read(0x07BA9B, 7), bytes.fromhex("C6 36 D0 0A 20 C5 BA"))
+        self.assertEqual(read(0x07BAF0, 4), bytes.fromhex("22 11 C4 02"))
         self.assertEqual(read(0x06E30B, 5), bytes.fromhex("02 00 01 0F 0C"))
         self.assertEqual(read(0x06E9D1 + 0x19, 2), bytes([16, 16]))
         self.assertEqual(read(0x05EB58, 23), bytes.fromhex(

@@ -14,8 +14,8 @@ def apply(entries, repo):
     key = "entities/entities.json"
     entities = [e for e in json.loads(entries[key]) if e["ClassName"] != "trigger_push"
                 or e["Properties"].get("targetname") not in ("upper_current", "lower_current")]
-    entities = [e for e in entities if e["ClassName"] != "func_breakable"
-                or e["Properties"].get("targetname") not in ("upper_current_motor", "lower_current_motor")]
+    entities = [e for e in entities if e["ClassName"] not in ("func_breakable", "env_map_patch")
+                or e["Properties"].get("targetname") not in ("upper_current_motor", "lower_current_motor", "upper_current_motor_patch", "lower_current_motor_patch")]
     # 06:E06B, signed 8.8. Adjacent equal strengths share one volume.
     for target, y in [("upper_current", 1088), ("lower_current", 1152)]:
         for x, width, speed in [(3200, 128, -0.25), (3328, 256, -0.5), (3584, 128, -1),
@@ -34,7 +34,12 @@ def apply(entries, repo):
             "StartingHealth": 15, "AcceptedWeapons": "ride_armor", "WeaponDamage": "ride_armor=16",
             "RejectedWeapons": "Reflect", "KillOnOffscreen": False,
             "Bounds": {"origin": {"x": 0, "y": 0}, "mins": {"x": -16, "y": -32}, "maxs": {"x": 16, "y": 32}},
-            "MapReplacements": ";".join(f"{dx},{dy},{tile}" for dx, dy, tile in writes)},
+            "ReplaceMapOnBreak": False},
             "Outputs": [{"id": str(uuid.uuid5(uuid.NAMESPACE_URL, "xsharp/X3/04/" + motor)),
-                         "output": "OnBreak", "target": target, "input": "Disable", "parameter": ""}]})
+                         "output": "OnBreak", "target": target, "input": "Disable", "parameter": ""},
+                        {"id": str(uuid.uuid5(uuid.NAMESPACE_URL, "xsharp/X3/04/" + motor + "_patch")),
+                         "output": "OnBreak", "target": motor + "_patch", "input": "Apply", "delay": 4 / 60}]})
+        entities.append({"ClassName": "env_map_patch", "Properties": {
+            "origin": {"x": 4048, "y": y + 32}, "targetname": motor + "_patch",
+            "MapReplacements": ";".join(f"{dx},{dy},{tile}" for dx, dy, tile in writes)}})
     entries[key] = json.dumps(entities).encode()

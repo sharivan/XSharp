@@ -32,11 +32,25 @@ internal static class LevelAnimationSmoke
         var motor = engine.Entities.OfType<Breakable>().Single(e => e.TargetName == "lower_current_motor");
         Require(motor.Alive && motor.TryResolveWeaponDamage(new("ride_armor", "punch"), 1, out var damage)
             && damage == 16 && !motor.TryResolveWeaponDamage(new("buster"), 1, out _), "Wrong current motor damage policy.");
+        var layout = engine.World.ForegroundLayout;
+        var cells = (from x in new[] { -32, -16, 0 }
+                     from y in new[] { -32, -16, 0, 16 }
+                     where x != -32 || y is -16 or 0
+                     let point = motor.Origin + (x, y)
+                     select (point, before: layout.GetMapFrom(point),
+                         after: engine.ResolveLevelMap("ForegroundTilemap", x == 0 ? 15 + y / 16 : 0))).ToArray();
+        Require(cells.Any(c => c.before != c.after), "No motor graphics to replace.");
         motor.BreakInput();
         engine.EntityOutputs.Drain();
         Require(fields.Where(f => f.TargetName == "lower_current").All(f => !f.Enabled), "Motor did not disable its current.");
-        Step(1152, 0);
-        Step(1136, -2);
+        for (int frame = 1; frame <= 4; frame++)
+        {
+            if ((frame & 1) != 0) Step(1152, 0);
+            else Step(1136, -2);
+            foreach (var cell in cells)
+                Require(layout.GetMapFrom(cell.point) == (frame < 4 ? cell.before : cell.after),
+                    $"Wrong motor tile at {cell.point} after {frame} updates.");
+        }
         Console.WriteLine("PASS X3 upper and lower current displacement and isolation");
         return 0;
     }

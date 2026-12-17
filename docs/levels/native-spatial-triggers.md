@@ -29,9 +29,18 @@ exact phase of contact against walls still need frame comparisons.
 to Disable on the corresponding volume group. The 15 HP and 16 damage
 for punch actors 19/1A come from 06:E30B and row 0C at 06:E9D1.
 The foreground writes follow 05:EB58 relative to the center minus (32,32).
-The native four-tick delay for the map patch, other vehicle attacks and
-motor debris are pending. LevelSmoke --current-field on X3/04 exercises
-loaded motion and a forced lower motor break, without requiring a vehicle.
+07:BA87 initializes the four-update counter at 36. The decrement at
+07:BA9B eventually calls 07:BAC5 and the patch routine at 02:C411.
+OnBreak disables that half immediately and schedules Apply on a separate
+env_map_patch after 4/60 seconds. This preserves the edit after removal
+of the receiver. MapReplacements uses the same ordered relative X,Y,map
+triples and ReplacementTilemap lookup as func_breakable.
+
+LevelSmoke --current-field on X3/04 exercises loaded motion and a forced
+lower motor break, checking all ten cells before and after the delay.
+A separate test drives the available X1 Ride Armor's normal and dash fist
+against a configured receiver. Native X3 vehicle controls, other vehicle
+attacks, and motor debris still need verification.
 
 ## Recurring airborne Sine Faller (X1 type 2, event 05)
 
