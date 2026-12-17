@@ -18,8 +18,33 @@ internal static class LevelAnimationSmoke
         engine.Player.GodMode = true;
         engine.Camera.FocusOn = null!;
         engine.NoCameraConstraints = true;
-        engine.Camera.SetOrigin(block.Origin, false);
-        for (int i = 0; i < 5; i++) BaseEngine.RunSingleFrame();
+        engine.Player.NoClip = true;
+        void Move(int left, int y, int frames)
+        {
+            engine.Player.Origin = (left + 128, y);
+            engine.Camera.SetOrigin((left + 128, y), false);
+            for (int i = 0; i < frames; i++)
+            {
+                BaseEngine.RunSingleFrame();
+                Require(engine.Camera.Left == left, $"Expected camera left {left}, got {engine.Camera.Left}.");
+            }
+        }
+        Move(1151, 896, 2);
+        Require(blocks.All(b => !b.Alive && !b.Spawning), "Terrain active before its entrance.");
+        Move(1152, 896, 1);
+        var order = new List<string>();
+        for (int i = 0; i < 14; i++)
+        {
+            BaseEngine.RunSingleFrame();
+            var added = blocks.Where(b => b.Alive && !order.Contains(b.TargetName)).ToArray();
+            Require(added.Length <= 1, "Terrain group spawned in a single burst.");
+            if (added.Length == 1) order.Add(added[0].TargetName);
+        }
+        Require(order.SequenceEqual(Enumerable.Range(8, 8).Reverse().Select(i => $"terrain_{i}")),
+            $"Unexpected terrain order: {string.Join(",", order)} at {engine.Camera.Left}.");
+        Move(1728, 640, 4);
+        Require(engine.Entities.OfType<CameraGroup>().Count(e => e.Alive) == 1, "Duplicate camera group.");
+        Move(1496, 728, 2);
         Require(block.Alive && block.Health == 10 && block.TryResolveWeaponDamage(new("tornado_fang", "normal"), 1, out var normal)
             && normal == 2 && block.TryResolveWeaponDamage(new("tornado_fang", "charged"), 1, out var charged)
             && charged == 4 && !block.TryResolveWeaponDamage(new("buster", "charged"), 8, out _), "Wrong terrain resistance.");
@@ -35,7 +60,19 @@ internal static class LevelAnimationSmoke
             BaseEngine.RunSingleFrame();
             Require(layout.GetMapFrom(point) == (frame < 4 ? before : after), $"Terrain patch mismatch at frame {frame}.");
         }
-        Console.WriteLine("PASS X3/02 terrain group, resistance and delayed replacement");
+        Move(1983, 640, 4);
+        Require(blocks.Count(b => b.Alive) == 7, "Terrain retired before the exclusive right limit.");
+        Move(1984, 640, 4);
+        Require(!blocks.Any(b => b.Alive || b.Spawning), "Terrain remained outside its camera range.");
+        Move(1151, 896, 2);
+        Move(1152, 896, 14);
+        Require(blocks.Count(b => b.Alive) == 7 && !block.Alive && layout.GetMapFrom(point) == after,
+            "Re-entry restored broken terrain or lost intact receivers.");
+        Move(1151, 896, 4);
+        Require(!blocks.Any(b => b.Alive || b.Spawning), "Terrain remained below its inclusive left limit.");
+        Move(1728, 640, 14);
+        Require(blocks.Count(b => b.Alive) == 7 && !block.Alive, "Second entrance did not rearm intact terrain.");
+        Console.WriteLine("PASS X3/02 terrain group, resistance, delayed replacement and re-entry");
         return 0;
     }
 
@@ -48,6 +85,11 @@ internal static class LevelAnimationSmoke
         player.GodMode = true;
         engine.Camera.FocusOn = null!;
         engine.NoCameraConstraints = true;
+        player.Origin = (2592, 640);
+        engine.Camera.SetOrigin((2592, 640), false);
+        BaseEngine.RunSingleFrame();
+        engine.Camera.SetOrigin((2560, 640), false);
+        for (int i = 0; i < 6; i++) BaseEngine.RunSingleFrame();
         engine.Camera.SetOrigin((3750, 1152), false);
         void Step(int y, int shift)
         {

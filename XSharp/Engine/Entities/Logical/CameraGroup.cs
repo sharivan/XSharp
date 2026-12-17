@@ -1,0 +1,63 @@
+using System;
+using System.Linq;
+using XSharp.Engine.Entities.Objects;
+using XSharp.Serialization;
+
+namespace XSharp.Engine.Entities.Logical;
+
+/// <summary>A camera-band placement that brings in one named member per update.
+/// Several entrances can reference the same ordered group.</summary>
+[Entity("logic_camera_group")]
+public sealed class CameraGroup : LogicalEntity
+{
+    [Property] public int MinimumScrollX { get; set; }
+    [Property] public int MaximumScrollX { get; set; }
+    [Property] public string Members { get; set; } = "";
+    [NotSerializable] private string[] names;
+    private int memberIndex;
+    private bool retiring;
+
+    public CameraGroup()
+    {
+        SpawnOnNear = Respawnable = true;
+    }
+
+    public override bool CanSpawnFromProximity()
+        => base.CanSpawnFromProximity() && !Engine.Entities.OfType<CameraGroup>()
+            .Any(other => other != this && other.Members == Members && (other.Alive || other.Spawning));
+
+    protected override void OnSpawn()
+    {
+        base.OnSpawn();
+        CheckTouchingEntities = KillOnOffscreen = false;
+        names = null;
+        memberIndex = 0;
+        retiring = false;
+    }
+
+    private Breakable Find(string name)
+        => Engine.Entities.GetEntitiesByTargetName(name)?.OfType<Breakable>().FirstOrDefault(b => b.SpawnWithGroup);
+
+    protected override void OnThink()
+    {
+        base.OnThink();
+        if (!Enabled) return;
+        names ??= Members.Split(',', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries);
+        if (memberIndex < names.Length)
+        {
+            var block = Find(names[memberIndex++]);
+            if (block != null && !block.Alive && !block.Spawning && (!block.Dead || block.KilledOnOffscreen))
+                block.Spawn();
+            return;
+        }
+        if (retiring)
+        {
+            foreach (var name in names)
+                Find(name)?.LeaveCameraGroup();
+            RetireForProximity();
+            return;
+        }
+        int scroll = Engine.Camera.Left.Floor();
+        retiring = scroll < MinimumScrollX || scroll >= MaximumScrollX;
+    }
+}

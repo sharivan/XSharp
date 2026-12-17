@@ -9,15 +9,26 @@ public partial class MMXCoreLoader
     // X3 03:C7B3. Multiple approach markers reference the same group.
     private void ExportTerrainGroups()
     {
-        foreach (var group in eventTable.SelectMany(block => block)
-                     .Where(e => e.type == 2 && e.eventId == 12).Select(e => e.eventSubId).Distinct())
+        foreach (var entrances in eventTable.SelectMany(block => block)
+                     .Where(e => e.type == 2 && e.eventId == 12).GroupBy(e => e.eventSubId))
         {
+            int group = entrances.Key;
             if (group >= 8) throw new InvalidDataException("Invalid X3 terrain group.");
             int table = (int)Snes2pc(0x06E02B) + group;
             int actor = rom[table];
             int first = rom[table + 16];
+            var members = new List<string>();
             for (int n = rom[table + 8] - 1; n >= 0; n--)
-                ExportTerrainBlock(first + n, actor);
+                members.Add(ExportTerrainBlock(first + n, actor));
+            int limits = (int)Snes2pc(0x06E043) + group * 4;
+            foreach (var entry in entrances)
+                writer.AddEntity("logic_camera_group", new
+                {
+                    origin = new Vector(entry.xpos, entry.ypos),
+                    MinimumScrollX = ReadWord(limits),
+                    MaximumScrollX = ReadWord(limits + 2),
+                    Members = string.Join(",", members)
+                });
         }
     }
 
@@ -28,7 +39,7 @@ public partial class MMXCoreLoader
         return new Box(Vector.NULL_VECTOR, (x - w, y - h), (x + w, y + h));
     }
 
-    private void ExportTerrainBlock(int index, int actor)
+    private string ExportTerrainBlock(int index, int actor)
     {
         int record = (int)Snes2pc(0x06BE51) + index * 16;
         var origin = new Vector(ReadWord(record), ReadWord(record + 2));
@@ -48,6 +59,7 @@ public partial class MMXCoreLoader
         block.StartingHealth = rom[stats + 3];
         block.RejectedWeapons = "Reflect";
         block.KillOnOffscreen = false;
+        block.SpawnWithGroup = true;
         block.ReplaceMapOnBreak = false;
         // 07:BA27 checks the primary area first and switches to row 0F for the second.
         var policy = TerrainDamage(primary == 0 ? 15 : rom[stats + 4]);
@@ -63,6 +75,7 @@ public partial class MMXCoreLoader
         writer.AddEntity("func_breakable", props).Outputs =
             [new { id, output = "OnBreak", target, input = "Apply", delay = 4.0 / 60 }];
         writer.AddEntity("env_map_patch", new { origin, targetname = target, MapReplacements = TerrainWrites(record) });
+        return name;
     }
 
     // 06:E4A5 contains row offsets. A zero absorbs a hit without damaging

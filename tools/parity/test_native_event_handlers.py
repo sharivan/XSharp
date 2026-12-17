@@ -29,8 +29,21 @@ class NativeEventHandlersTests(unittest.TestCase):
                          for e in json.loads(package.read("entities/entities.json"))}
             for group in groups:
                 first = bank6[0xE03B + group]
+                with zipfile.ZipFile(ROOT / f"XSharp.LevelSandbox/Assets/Levels/X3/{stage:02}.xlevel") as package:
+                    events = json.loads(package.read("events/native.json"))
+                    controls = [e["Properties"] for e in json.loads(package.read("entities/entities.json"))
+                                if e["ClassName"] == "logic_camera_group"]
+                expected = [(e["x"], e["y"]) for e in events if e["type"] == 2 and e["id"] == 12
+                            and e["subtype"] == group]
+                bounds = struct.unpack_from("<HH", bank6, 0xE043 + 4 * group)
+                members = ",".join({17: "upper_current_motor", 18: "lower_current_motor"}.get(i, f"terrain_{i}")
+                                   for i in reversed(range(first, first + bank6[0xE033 + group])))
+                self.assertCountEqual(expected, [(int(c["origin"]["x"]), int(c["origin"]["y"])) for c in controls
+                                                 if (c["MinimumScrollX"], c["MaximumScrollX"]) == bounds
+                                                 and c["Members"] == members])
                 for index in range(first, first + bank6[0xE033 + group]):
                     name = {17: "upper_current_motor", 18: "lower_current_motor"}.get(index, f"terrain_{index}")
+                    self.assertTrue(props[name]["SpawnWithGroup"])
                     # Attack columns independently verified by the X3 weapon controllers.
                     attacks = {0: "buster:normal", 1: "buster:semi_charged", 2: "z_saber:melee",
                                3: "buster:charged", 4: "z_saber:beam", 5: "z_saber:beam:attached",

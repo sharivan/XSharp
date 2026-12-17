@@ -49,6 +49,24 @@ public class Breakable : Enemy
     [XSharp.Serialization.NotSerializable] private HashSet<string> accepted;
     [XSharp.Serialization.NotSerializable] private Dictionary<string, FixedSingle> damages;
 
+    /// <summary>Reserve this placement for a logic_camera_group entrance.</summary>
+    [Property] public bool SpawnWithGroup
+    {
+        get => groupControlled;
+        set
+        {
+            groupControlled = value;
+            if (value) SpawnOnNear = true;
+        }
+    }
+    private bool groupControlled;
+    public override bool CanSpawnFromProximity() => !SpawnWithGroup && base.CanSpawnFromProximity();
+    internal void LeaveCameraGroup()
+    {
+        if (SpawnWithGroup && (Alive || Spawning) && !MarkedToRemove)
+            RetireForProximity();
+    }
+
     protected override void OnCreate()
     {
         base.OnCreate(); ContactDamage = 0; SpawnFacedToPlayer = false;

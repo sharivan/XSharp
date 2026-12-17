@@ -34,9 +34,23 @@ Run LevelSmoke with X3/02 and --terrain-blocks to check a loaded group,
 its damage policy and the timed map edit after a forced break.
 test_x3_terrain_geometry_and_foreground_runs compares all rectangles
 and replacement cells against the supported US ROM. These checks do
-not cover gameplay with every weapon, debris, vehicle variants, or
-the original camera admission and slot recycling at 06:E043. Static
-receivers currently stay loaded so a destroyed block stays absent.
+not cover gameplay with every weapon, debris or vehicle variants.
+
+The nine camera entrances use logic_camera_group. CameraEventSpawner
+admits each marker through the usual moving camera bands. 03:C7C7
+calls 04:D3E8 to exclude concurrent controllers. 03:C7D9 decrements
+the remaining count and calls 03:C837 once per update, in reverse row
+order. 03:C81A checks scroll 1E5D against the half-open range from
+06:E043 + 4 * group after the last allocation. Outside the range the
+next update retires the group at 03:C7E7. XSharp retires only the
+named placements and retains their outputs. Destroyed members stay
+absent and their map patches stay applied. The original slot exhaustion
+and replay of broken flags at 07:BAC5 are not simulated here.
+
+LevelSmoke --terrain-blocks checks both entrances of X3/02, the eight
+successive admissions, both scroll edges, retirement, and re-entry after
+breaking one block. --current-field enters the X3/04 marker from the right
+before testing the motor outputs. Other routes need movie validation.
 
 ## X3/04 current and motors (type 2, events 0E and 0C)
 
