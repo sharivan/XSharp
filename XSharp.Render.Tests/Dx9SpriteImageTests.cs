@@ -13,6 +13,7 @@ using XSharp.Engine.Games;
 using XSharp.Engine.Graphics;
 using XSharp.Engine.Players;
 using XSharp.Graphics;
+using XSharp.Graphics.X1;
 using Xunit;
 using Color = XSharp.Graphics.Color;
 
@@ -20,17 +21,19 @@ namespace XSharp.Render.Tests;
 
 public sealed class Dx9SpriteImageTests
 {
-    [Fact]
-    public void RoadAttackerPassengerRetainsIntroPosesAndShotsWithoutSheetBackground()
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void RoadAttackerPassengerRetainsIntroPosesAndShotsWithoutSheetBackground(bool support)
     {
         WithDevice((engine, device) =>
         {
             var assembly = typeof(RoadAttackerPassenger).Assembly;
-            const string path = "Sprites.Enemies.Bosses.X1.Vile.png";
+            string path = support ? "Sprites.NPC.zero.png" : "Sprites.Enemies.Bosses.X1.Vile.png";
             using var stream = assembly.GetManifestResourceStream($"{assembly.GetName().Name}.Assets.{path}")!;
             using var bitmap = new System.Drawing.Bitmap(stream);
             var background = bitmap.GetPixel(0, 0);
-            var colors = RoadAttackerPassenger.Colors;
+            var colors = support ? ZeroX1Art.Colors : RoadAttackerPassenger.Colors;
             using var texture = new DX9Texture(device, 256, 1, 1, Usage.None, XSharp.Graphics.Format.A8R8G8B8, Pool.Managed);
             using var palette = engine.NewPalette(texture, colors.Length);
             for (int i = 0; i < colors.Length; i++)
@@ -38,6 +41,21 @@ public sealed class Dx9SpriteImageTests
             using var sheet = engine.NewSheet();
             sheet.CurrentPalette = palette;
             sheet.CurrentTexture = engine.CreateImageTextureFromEmbeddedResource(assembly, path);
+            if (support)
+            {
+                ZeroX1Art.AddFrames(sheet);
+                sheet.ReleaseCurrentTexture();
+                var frames = sheet.GetFrameSequence("Zero");
+                Assert.Equal(6, frames.Count);
+                Check(frames[0], (189, 16, 28, 44));
+                Check(frames[1], (291, 17, 28, 43));
+                Check(frames[2], (331, 16, 37, 44));
+                Check(frames[3], (220, 80, 57, 38));
+                Check(frames[4], (159, 144, 34, 40));
+                Check(frames[5], (199, 129, 25, 54));
+                Check(sheet.GetFrameSequence("Blast")[0], (239, 286, 38, 12));
+                return;
+            }
             RoadAttackerPassenger.AddFrames(sheet);
             sheet.ReleaseCurrentTexture();
 
@@ -51,7 +69,9 @@ public sealed class Dx9SpriteImageTests
                 (368, 309, 55, 57), (428, 307, 55, 59), (10, 453, 55, 55), (70, 454, 55, 54),
                 (130, 456, 55, 52), (15, 519, 47, 55), (67, 518, 75, 56), (147, 518, 81, 56),
                 (17, 585, 44, 51), (66, 584, 75, 52), (146, 584, 82, 52),
-                (71, 650, 78, 52), (154, 646, 78, 56)
+                (71, 650, 78, 52), (154, 646, 78, 56),
+                (15, 859, 52, 56), (72, 860, 47, 55), (124, 859, 47, 56),
+                (178, 848, 47, 67), (230, 848, 51, 67)
             ];
             Assert.Equal(crops.Length, poses.Count);
             for (int i = 0; i < crops.Length; i++)

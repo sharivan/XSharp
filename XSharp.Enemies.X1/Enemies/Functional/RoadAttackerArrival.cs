@@ -73,6 +73,12 @@ internal sealed partial class RoadAttackerPassenger : Enemy
         poses.AddFrame(27, 18, 71, 650, 78, 52, 1, false);  // 33
         poses.AddFrame(27, 22, 154, 646, 78, 56, 1, false); // 32
 
+        poses.AddFrame(27, 22, 15, 859, 52, 56, 1, false);
+        poses.AddFrame(23, 21, 72, 860, 47, 55, 1, false);
+        poses.AddFrame(23, 22, 124, 859, 47, 56, 1, false);
+        poses.AddFrame(23, 24, 178, 848, 47, 67, 1, false);
+        poses.AddFrame(27, 24, 230, 848, 51, 67, 1, false);
+
         var stun = sheet.AddFrameSquence("Stun");
         stun.AddFrame(8, 8, 413, 987, 16, 15, 2, true);
         stun.AddFrame(6, 6, 432, 988, 13, 13, 2, false);

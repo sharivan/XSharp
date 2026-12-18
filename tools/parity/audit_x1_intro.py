@@ -252,6 +252,24 @@ def passenger_rows(directory):
                int(bool(a[43] & 4)), int(scene[start + 0xBAA] == 0x1E))
 
 
+def rescue_rows(directory):
+    scene = (directory / 'scene.bin').read_bytes()
+    for frame in range(1303, 2017):
+        d = scene[frame * SIZE:(frame + 1) * SIZE]
+        if len(d) != SIZE or d[0xEB2] != 0x32 or d[0xEF2] != 0x33:
+            raise ValueError(f'Unexpected rescue actors at {frame}')
+
+        def xy(slot):
+            return tuple(int.from_bytes(d[slot+i:slot+i+3], 'little') for i in (4, 7))
+
+        def speed(offset):
+            return int.from_bytes(d[offset:offset+2], 'little', signed=True)
+
+        yield (frame, d[0xB9C], d[0xEAA], d[0xEAB], *xy(0xEA8), speed(0xEC2), speed(0xEC4),
+               d[0xEBF] & 127, d[0xEBB], *xy(0xBA8), d[0xBAA], d[0xEEA], d[0xEEB],
+               *xy(0xEE8), d[0xE6B], int(bool(d[0x1428])), *xy(0x1228))
+
+
 def encounter_opening_rows(directory):
     # From input release through the lift before dialogue. Keep repeated clocks.
     scene = (directory / 'scene.bin').read_bytes()
@@ -609,6 +627,12 @@ def main():
                          'playerPhase', 'stunned', 'capture', 'shot1', 'shot1X', 'shot1Y',
                          'shot1Vx', 'shot1Up', 'shot2', 'shot2X', 'shot2Y', 'shot2Vx', 'shot2Up', 'rng'))
         writer.writerows(encounter_opening_rows(args.captures / '6'))
+    with (args.output / 'rescue.csv').open('w', newline='') as stream:
+        writer = csv.writer(stream, lineterminator='\n')
+        writer.writerow(('frame', 'clock', 'phase', 'step', 'x256', 'y256', 'vx256', 'up256',
+                         'image', 'imageTime', 'playerX', 'playerY', 'playerPhase', 'allyPhase',
+                         'allyStep', 'allyX', 'allyY', 'carrierStep', 'stun', 'shotX', 'shotY'))
+        writer.writerows(rescue_rows(args.captures / '6'))
     with (args.output / 'return.csv').open('w', newline='') as stream:
         writer = csv.writer(stream, lineterminator='\n')
         writer.writerow(('frame', 'clock', 'targetX', 'recall', 'boarded', 'clear', 'step', 'timer',

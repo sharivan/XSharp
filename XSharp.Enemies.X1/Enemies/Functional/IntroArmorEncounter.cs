@@ -69,8 +69,7 @@ internal sealed partial class RoadAttackerPassenger
         if (capture != null)
         {
             capture.Grip(Combat);
-            player.SetCapturedPose(this, Combat.Step == 8 && Combat.Phase == 0x1A
-                ? capture.GroundPosition : capture.Position, false, false);
+            player.SetCapturedPose(this, capture.Position, false, false);
         }
         if (center)
             carrier.CenterOnPlayer();
@@ -103,10 +102,25 @@ internal sealed partial class RoadAttackerPassenger
             32 => 24,
             _ => 0
         };
-        // Until the dialogue takes ownership, release X at the last
-        // grounded position rather than leaving him locked in the air.
-        if (Combat is { Phase: 0x1A, Step: 8 } || Origin.Y >= 768)
+        if (Origin.Y >= 768)
             Kill();
+        else if (Combat is { Phase: 0x1A, Step: 8 })
+        {
+            CheckTouchingEntities = false;
+            carrier.BeginRescue(this);
+        }
+    }
+
+    internal bool StunActive { get; private set; } = true;
+
+    internal void SyncEscape(bool stunned)
+    {
+        StunActive = stunned;
+        Origin = Combat.Position;
+        CurrentAnimation.CurrentFrame = Combat.Image switch
+        {
+            40 => 25, 34 => 26, 27 => 27, 31 => 28, 52 => 29, _ => 24
+        };
     }
 
     private void Fire(Vector origin, bool right)
@@ -179,7 +193,7 @@ internal sealed class IntroStunShot : Sprite
         base.OnThink();
         if (Owner?.Target is not { Alive: true, MarkedToRemove: false } actor ||
             Engine.Player is not { Alive: true, Dying: false } player ||
-            motion.Attached && player.CaptureOwner != actor)
+            motion.Attached && (player.CaptureOwner != actor || !actor.StunActive))
         {
             Kill();
             return;

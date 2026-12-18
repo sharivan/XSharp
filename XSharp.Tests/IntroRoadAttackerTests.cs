@@ -171,6 +171,66 @@ public sealed class IntroRoadAttackerTests
         Assert.Equal((speed, 0), (shot.Horizontal, shot.Upward));
     }
 
+    [Theory]
+    [InlineData(96)]
+    [InlineData(256)]
+    [InlineData(640)]
+    public void RoadAttackerRescueCrossesTheActualViewport(int width)
+    {
+        var armor = new IntroArmorCombat(new RoadAttackerArrival((7371, 414))) { Phase = 26 };
+        var rescue = new IntroRescueMotion(armor, (7330, 417), 7331 - width / 2, Vector.NULL_VECTOR);
+        var road = IntroRoad();
+        int shots = 0;
+        for (int tick = 0; tick < 1000 && !rescue.Board; tick++)
+        {
+            rescue.Advance(armor, road);
+            if (rescue.Fired)
+                shots++;
+        }
+        Assert.Equal(2, shots);
+        Assert.True(rescue.Board);
+    }
+
+    [Fact]
+    public void RoadAttackerPassengerRescueOnShippedRoadThroughBoarding()
+    {
+        var rows = File.ReadLines(Path.Combine(AppContext.BaseDirectory, "Fixtures", "Intro", "rescue.csv"))
+            .Skip(1).Select(line => Array.ConvertAll(line.Split(','), int.Parse)).ToArray();
+        Assert.Equal(714, rows.Length);
+        static Vector Point(int[] row, int index) => new(row[index] / 256.0, row[index + 1] / 256.0);
+        var road = IntroRoad();
+        var first = rows[0];
+        var armor = new IntroArmorCombat(new RoadAttackerArrival(Point(first, 4)))
+        {
+            Phase = 26, Horizontal = first[6], Upward = first[7], Image = 32, ImageTime = 6
+        };
+        var rescue = new IntroRescueMotion(armor, Point(first, 10), 7203, new Vector(.25, .9375));
+        int clock = first[1], ticks = 0;
+        foreach (var r in rows)
+        {
+            if (clock != r[1])
+            {
+                ticks++;
+                clock = r[1];
+                rescue.Advance(armor, road);
+            }
+            int[] actual = [armor.Phase, armor.Step, armor.Position.X.RawValue >> 8, armor.Position.Y.RawValue >> 8,
+                armor.Horizontal, armor.Upward, armor.Image, armor.ImageTime];
+            Assert.True(actual.SequenceEqual(r[2..10]),
+                $"Frame {r[0]} expected {string.Join(',', r[2..10])}, got {string.Join(',', actual)}");
+            Assert.Equal(Point(r, 10), rescue.Player.Position);
+            Assert.Equal((r[13], r[14], Point(r, 15)), (rescue.AllyPhase, rescue.AllyStep, rescue.Ally));
+            Assert.Equal(r[18] != 0, rescue.StunActive);
+            Assert.Equal(r[0] >= 1547, rescue.Recall);
+            Assert.Equal(r[0] == 1674, rescue.Pan);
+            Assert.Equal(r[0] == 2016, rescue.Board);
+            Assert.Equal(r[0] is 1504 or 1935, rescue.Fired);
+            if (rescue.ShotVisible)
+                Assert.Equal((r[19] / 256, r[20] / 256), (rescue.Shot.X.Floor(), rescue.Shot.Y.Floor()));
+        }
+        Assert.Equal(697, ticks);
+    }
+
     [Fact]
     public void RoadAttackerPassengerLandsOnTheShippedIntroRoad()
     {

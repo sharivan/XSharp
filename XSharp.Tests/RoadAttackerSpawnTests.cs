@@ -1,4 +1,7 @@
 using Moq.Protected;
+using XSharp.Graphics.X1;
+using XSharp.NPCs.X1;
+using Dialogue = XSharp.Engine.Entities.HUD.Dialogue;
 using XSharp.Enemies.X1;
 using XSharp.Tools.Enemies;
 using XSharp.Engine;
@@ -1214,11 +1217,63 @@ public partial class CommonEnemyIntegrationTests
         Get<Dictionary<string, PrecacheAction>>("precacheActions")[shot.AssemblyQualifiedName!] = new(shot) { Called = true };
     }
 
+    private void PrepareSupport()
+    {
+        var supportSheet = new MemorySheet();
+        ZeroX1Art.AddFrames(supportSheet);
+        Get<Dictionary<string, int>>("spriteSheetsByName")[ZeroX1Art.Sheet] = Get<List<SpriteSheet>>("spriteSheets").Count;
+        Get<List<SpriteSheet>>("spriteSheets").Add(supportSheet);
+        Get<Dictionary<string, int>>("precachedPalettesByName")[ZeroX1Art.Sheet] = 0;
+        foreach (var supportType in new[] { typeof(Zero), typeof(IntroRescueShot), typeof(Dialogue) })
+            Get<Dictionary<string, PrecacheAction>>("precacheActions")[supportType.AssemblyQualifiedName!] = new(supportType) { Called = true };
+    }
+
+    [Fact]
+    public void RoadAttackerZeroIsAnIndependentNpcWithSceneInputs()
+    {
+        PrepareEventSpawning();
+        PrepareSupport();
+        var player = Target();
+        engine.Content.RegisterModule(new X1EnemiesModule());
+        var fixture = LevelPackageTests.Fixture();
+        fixture["entities/entities.json"].AsArray().Add(System.Text.Json.Nodes.JsonNode.Parse("""
+            {"ClassName":"npc_zero_x1","Properties":{"origin":{"x":"200","y":"120"},"targetname":"helper"}}
+            """));
+        using var archive = LevelPackageTests.Archive(fixture);
+        foreach (var apply in LevelEntityLoader.Prepare(LevelPackage.Read(archive)))
+            apply(engine);
+        var zero = Assert.IsType<Zero>(Assert.Single(engine.Entities.GetEntitiesByTargetName("helper")));
+        Assert.IsAssignableFrom<XSharp.Engine.Entities.NPCs.NPC>(zero);
+        if (!zero.Spawning)
+            zero.Spawn();
+        engine.spawnedEntities.Remove(zero);
+        FinishSpawn(zero);
+        Assert.Same(player, engine.Player);
+        Assert.False(zero.CheckTouchingEntities);
+        Assert.False(zero.KillOnOffscreen);
+        Assert.Empty(engine.Entities.OfType<RoadAttackerCarrier>());
+        engine.EntityOutputs.FireInput("helper", "FacePlayer");
+        Assert.Equal(Direction.LEFT, zero.Direction);
+        engine.EntityOutputs.FireInput("helper", "FaceRight");
+        Assert.Equal(Direction.RIGHT, zero.Direction);
+        foreach (var pose in Enum.GetValues<ZeroPose>())
+        {
+            engine.EntityOutputs.FireInput("helper", pose.ToString());
+            Assert.Equal((int)pose, zero.CurrentAnimation.CurrentFrame);
+        }
+        Assert.False(player.InputLocked);
+    }
+
     [Fact]
     public void RoadAttackerPassengerLiveShotsCaptureAndReleasePlayer()
     {
         PrepareEventSpawning();
         PreparePassenger();
+        PrepareSupport();
+        Moq.Mock.Get(engine).Protected().Setup<XSharp.Graphics.IFont>("CreateFont", ItExpr.IsAny<XSharp.Graphics.FontDescription>())
+            .Returns(() => Moq.Mock.Of<XSharp.Graphics.IFont>());
+        engine.PrecacheDialogue(text: RoadAttackerCarrier.Warning);
+        engine.PrecacheDialogue(text: RoadAttackerCarrier.Farewell);
         var player = Target();
         player.Health = 2;
         player.Origin = (7318, 431);
@@ -1227,6 +1282,15 @@ public partial class CommonEnemyIntegrationTests
         var type = typeof(RoadAttackerCarrier);
         Get<Dictionary<string, PrecacheAction>>("precacheActions")[type.AssemblyQualifiedName!] = new(type) { Called = true };
         var carrier = engine.Entities.Create<RoadAttackerCarrier>().Target;
+        carrier.Spawn();
+        engine.spawnedEntities.Remove(carrier);
+        FinishSpawn(carrier);
+        Set("cameraConstraints", new List<Vector>());
+        typeof(BaseEngine).GetProperty("World")!.SetValue(engine, new XSharp.Engine.World.World(4, 32));
+        Moq.Mock.Get(engine).Protected().Setup<XSharp.Engine.World.Scene>("CreateScene", ItExpr.IsAny<int>())
+            .Returns<int>(id => new Moq.Mock<XSharp.Engine.World.Scene>(id).Object);
+        for (int x = 7168; x < 7680; x += 16)
+            engine.World.ForegroundLayout.AddMap((x, 448), CollisionData.SOLID);
         var actor = engine.Entities.Create<RoadAttackerPassenger>().Target;
         var rows = File.ReadLines(Path.Combine(AppContext.BaseDirectory, "Fixtures", "Intro", "encounter-opening.csv"))
             .Skip(1).Select(line => Array.ConvertAll(line.Split(','), int.Parse)).ToArray();
@@ -1293,10 +1357,105 @@ public partial class CommonEnemyIntegrationTests
             }
         }
         Assert.Equal(2, shots.Count);
+        Assert.True(player.IsCaptured);
+        Assert.True(carrier.Rescuing);
+        Assert.False(actor.MarkedToRemove);
+        void SpawnPending()
+        {
+            foreach (var entity in engine.Entities.Where(e => e.Spawning).ToArray())
+            {
+                engine.spawnedEntities.Remove(entity);
+                FinishSpawn(entity);
+            }
+        }
+        SpawnPending();
+        // Resume the live carrier at the handoff. No map outputs or test
+        // code supply the recall, framing, boarding or departure signals.
+        void SetCarrier(string name, object value) => typeof(RoadAttackerCarrier)
+            .GetField(name, System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)!
+            .SetValue(carrier, value);
+        var flight = new RoadCarrierMotion(7371, 230) { Phase = 10, Step = 14 };
+        SetCarrier("motion", flight);
+        SetCarrier("activated", true);
+        SetCarrier("lockedLeft", 7203);
+        SetCarrier("publishedLeft", 7203);
+        SetCarrier("publishedRight", 7459);
+        engine.CameraConstraintsBox = new Box(7203, 256, 256, 224);
+        carrier.TrackEncounter(actor);
+        int completions = 0;
+        carrier.EncounterEnded += _ => completions++;
+        void Tick()
+        {
+            carrier.PreThink();
+            carrier.DoFrame();
+            carrier.PostThink();
+            carrier.OnCameraUpdated();
+        }
+        var warning = Assert.Single(engine.Entities.OfType<Dialogue>());
+        Assert.True(warning.Active);
+        for (int i = 0; i < 500; i++)
+            Tick();
+        Assert.Equal((26, 8), (actor.Combat.Phase, actor.Combat.Step));
+        Assert.True(player.IsCaptured);
+        warning.Close();
+        engine.Camera.SetOrigin((7331, 384), false);
+        var samples = File.ReadLines(Path.Combine(AppContext.BaseDirectory, "Fixtures", "Intro", "rescue.csv"))
+            .Skip(1).Select(line => Array.ConvertAll(line.Split(','), int.Parse)).ToArray();
+        int clock = -1;
+        foreach (var r in samples)
+        {
+            if (clock == r[1])
+                continue;
+            clock = r[1];
+            SpawnPending();
+            Tick();
+            Assert.Equal(r[17], flight.Step);
+            if (r[0] == 1674)
+                Assert.Equal(7205, engine.CameraConstraintsBox.Left.Floor());
+            foreach (var shot in shots.Where(s => !s.MarkedToRemove))
+            {
+                shot.PreThink();
+                shot.DoFrame();
+                shot.PostThink();
+            }
+            Assert.Equal((r[2], r[3]), (actor.Combat.Phase, actor.Combat.Step));
+            Assert.Equal(new Vector(r[4] / 256.0, r[5] / 256.0), actor.Origin);
+            Assert.Equal(new Vector(r[10] / 256.0, r[11] / 256.0), player.Origin);
+            Assert.Equal(r[18] == 0, shots[0].MarkedToRemove);
+            Assert.Equal(r[12] != 50, player.IsCaptured);
+            Assert.Equal(r[12] == 50, player.InputLocked);
+        }
+        Tick();
+        Assert.Equal(22, flight.Step);
         Assert.True(actor.MarkedToRemove);
         Assert.False(player.IsCaptured);
         Assert.True(shots.TrueForAll(shot => shot.MarkedToRemove));
         Assert.Equal(8, pool.FreeCount);
+        for (int tick = 0; tick < 231; tick++)
+            Tick();
+        Assert.Equal(24, flight.Step);
+        SpawnPending();
+        var closing = Assert.Single(engine.Entities.OfType<Dialogue>(), d => d.Active);
+        Assert.Equal(2, closing.PageCount);
+        Assert.True(player.InputLocked);
+        closing.Close();
+        Tick();
+        Tick();
+        var zero = Assert.Single(engine.Entities.OfType<Zero>());
+        var ground = zero.Origin;
+        for (int frame = 2694; frame <= 2719; frame++)
+        {
+            Tick();
+            Assert.True(player.InputLocked);
+            Assert.False(carrier.MarkedToRemove);
+            Assert.Equal(ground.Y - FixedSingle.FromSubpixels(System.Math.Max(0, frame - 2700) * 2726), zero.Origin.Y);
+        }
+        Tick();
+        Assert.True(carrier.MarkedToRemove);
+        Assert.Equal(1, completions);
+        Assert.True(player.X1VictoryActive);
+        Assert.True(Assert.Single(engine.Entities.OfType<Zero>()).MarkedToRemove);
+        Assert.True(Assert.Single(engine.Entities.OfType<IntroRescueShot>()).MarkedToRemove);
     }
 
     [Theory]

@@ -8,6 +8,7 @@ public partial class Player
     private enum X1VictoryPhase { None, AwaitLanding, Request, Initialize, Walk, Wait, Pose, Depart, Rise, Gone, Fade }
     private X1VictoryPhase victoryPhase;
     private int victoryTimer;
+    private int? introExitCenter;
     internal bool X1VictoryActive => victoryPhase != X1VictoryPhase.None;
 
     private Vector? defeatControllerSpeed;
@@ -28,18 +29,36 @@ public partial class Player
         if (supported) SetStandState();
     }
 
+    // The Intro skips the normal boss victory jingle and arm raise.
+    // Sample the center before the encounter releases its camera limits.
+    public void BeginX1IntroExit()
+    {
+        introExitCenter = Engine.Camera.Center.X.Floor();
+        InputLocked = Invincible = true;
+        Shooting = false;
+        victoryPhase = X1VictoryPhase.Initialize;
+    }
+
     internal void BeginX1Victory()
     {
+        introExitCenter = null;
         InputLocked = Invincible = true;
         Shooting = false;
         victoryPhase = Landed ? X1VictoryPhase.Request : X1VictoryPhase.AwaitLanding;
+    }
+
+    private void BeginVictoryTeleport()
+    {
+        StartTeleporting(false);
+        victoryPhase = X1VictoryPhase.Depart;
+        victoryTimer = 8;
     }
 
     // USA Rev 1 $81:8BB1. This controller continues while $0B9C and the
     // ordinary gameplay RNG are stopped. Requests retain the incoming speeds.
     private void AdvanceX1Victory()
     {
-        int center = Engine.Camera.Center.X.Floor();
+        int center = introExitCenter ?? Engine.Camera.Center.X.Floor();
         switch (victoryPhase)
         {
             case X1VictoryPhase.AwaitLanding:
@@ -66,13 +85,18 @@ public partial class Player
                 SetStandState(0, false);
                 victoryPhase = X1VictoryPhase.Wait;
                 // One cue request, its 16-update music hold, then $168 ticks.
-                victoryTimer = 1 + 16 + 0x168;
+                victoryTimer = introExitCenter.HasValue ? 33 : 1 + 16 + 0x168;
                 break;
             case X1VictoryPhase.Wait:
                 if (victoryTimer == 377)
                     Engine.PlayVictorySound();
                 if (--victoryTimer == 0)
                 {
+                    if (introExitCenter.HasValue)
+                    {
+                        BeginVictoryTeleport();
+                        break;
+                    }
                     StartVictoryPosing();
                     victoryPhase = X1VictoryPhase.Pose;
                     victoryTimer = 58;
@@ -80,11 +104,7 @@ public partial class Player
                 break;
             case X1VictoryPhase.Pose:
                 if (--victoryTimer == 0)
-                {
-                    StartTeleporting(false);
-                    victoryPhase = X1VictoryPhase.Depart;
-                    victoryTimer = 8;
-                }
+                    BeginVictoryTeleport();
                 break;
             case X1VictoryPhase.Depart:
                 if (--victoryTimer == 0)

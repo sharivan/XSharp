@@ -510,8 +510,8 @@ updates after the recall transition, excluding repeated clocks.
 1698. The integration test dispatches both inputs through the engine I/O
 system and checks the camera position and effective limits on all 68
 samples. It supplies the action signals and a substitute escape anchor.
-The default armor controller issues the first request on capture. The
-escape actor still needs to issue the second one.
+The default armor controller issues the first request on capture.
+The rescue controller calls the second input with the live NPC.
 
 The graphics wait at $88:963C depends on the transfer queue. XSharp
 models the observed 33 updates. $88:9773 places actor $32 at integer
@@ -648,13 +648,60 @@ pan and a flat road. It checks removal timing, capture ownership, immunity
 and release of the eight-slot projectile pool. Neither test runs an
 uninterrupted movie from power-on or verifies all high-HP paths.
 
-Until the dialogue and escape actors are connected, the default encounter
-releases X at the pre-lift ground position at step 8. Losing the encounter
-anchor restores the road limits if another controller has not replaced
-them. The 360-update capture timeout protects edited roads. The electric
-effect uses existing sheet frames, some charge and firing images still
-use idle, and the captive retains his prior pose. These visuals still
-need a comparison against the original display.
+### Rescue and boarding
+
+The carrier's default controller now opens a gameplay `hud_dialogue` at
+the lift. Both dialogues wait for actual input. Their short English and
+Portuguese lines are temporary XSharp text. The 360-update timeout covers
+the initial approach only. The entity test holds the first panel open
+for 500 updates. Losing the encounter anchor cancels the sequence and
+restores owned road limits without replacing a newer camera lock.
+
+`rescue.csv` comes from the same clip 6 WRAM capture. It includes every
+video sample from 1303 to 2016. There are 697 gameplay updates after the
+initial sample, with 16 repeated clocks after frame 1549. The test uses
+the exported road and initial positions and slot fractions. It checks
+armor phase, step, position, stored velocity, image and image timer,
+X's position, the supporting actor's phase, step and position, the
+electric effect slot, camera request and boarding. Projectile checks
+cover the visible flight at integer coordinates. The live entity test
+checks the signals against the carrier itself on a synthetic road.
+
+| Frame | Observation and controller |
+| --- | --- |
+| 1303 | After the panel closes, $83:D78A allocates actor $33 at camera left minus 48, Y 431 |
+| 1504 | The first charge emits $1C at (+22, -3) via $88:A744. It stays still for ten updates, then moves five pixels per update |
+| 1547–1548 | The hit frees X from the grip. $83:D512 starts phase $1C. The attached shot retires, recoil starts and the ship acknowledges recall |
+| 1594 | X stops drifting at X 7314 + 206/256, Y 431 + 122/256 |
+| 1627–1674 | $88:A5AC moves the ally four pixels per update until past player X + 32, then requests the second camera pan |
+| 1734–1935 | A 60-update hold ends. The next charge emits the second blast |
+| 1936–1957 | The armor reacts on the next update, rises at five pixels per update and clamps at Y 310. X changes to phase $32 |
+| 1958–1974 | $83:D59D synchronizes the clamp and armor. $86:CFFA supplies the offsets -5, -4, -4 and 0 |
+| 1975–2016 | The last 42 updates lift the armor one pixel each before the next carrier update removes it |
+
+The controller keeps reference timings for charge and clamp poses. It
+does not run the original graphics queue. The electric effect uses
+existing sheet frames, some armor firing poses still use idle, and the
+captive retains his prior pose. The two blasts are scripted scene
+projectiles, with no general combat damage. The association between the
+supporting shot and its target is specific to this encounter.
+
+#### NPCs and reusable art
+
+`XSharp.Engine.Entities.NPCs.NPC` derives from `Sprite`. It defaults to
+scripted movement, no solid body or contact, and survives offscreen.
+It accepts `FaceLeft`, `FaceRight` and `FacePlayer`. The optional X1
+module registers `XSharp.NPCs.X1.Zero` as `npc_zero_x1`. A level may
+place that actor independently with `origin` and `targetname`. The
+inputs `Idle`, `Charge`, `Aim`, `Dash`, `Crouch` and `Jump` select
+poses. The scene controls displacement, dialogue and timing.
+
+`ZeroX1Art` prepares the project sheet and palette separately from
+the NPC and its projectile. A future playable controller can reuse this
+presentation without inheriting NPC behavior. The NPC has no player
+slot, player input or inventory. Sigma Stage I still needs its own
+encounter logic. The pixel tests compare the crops with the project
+art, not SNES composites.
 
 ### Carrier return and departure
 
@@ -692,9 +739,25 @@ when the high bit at $1F2C clears.
 The regression checks step, timer, both coordinates and flight completion
 over 2,070 samples, skipping 29 repeated clocks. It supplies anchor X and
 the encounter signals from the capture. The engine test exercises the
-same inputs and outputs with a substitute anchor. Intro actor $32 after
-entry, escape actors, graphics and automatic camera signals remain pending.
-The extracted Intro still uses the no-anchor fallback.
+same inputs and outputs with a substitute anchor. The built-in sequence
+also exercises these commands without injected signals. Its final panel
+uses the engine dialogue HUD, so the original $3C portrait slot reuse
+is only covered by the reference flight test.
+
+After the final panel closes, the built-in sequence keeps the player
+held during the ally's departure. At frames 2693–2700 the ally prepares
+to jump. From 2701 through 2719 the update subtracts 2726/256 pixels
+from Y ($88:A6C5). Once the NPC is above the view by 32 pixels, the
+controller hands off to X and fires `OnEncounterEnded`. The built-in
+output is therefore later than flight completion. An external anchor
+still receives the output at flight completion.
+
+On frame 2720 the player enters phase $1A. X walks to the pinned center,
+stops at 2766, skips the boss victory music and pose and starts the
+teleport at 2799. The upward velocity takes effect at 2807. The test
+normalizes the initial subpixel position to a local camera and checks
+the walk and rise through 2808. The host's usual teleport completion
+handler decides which level to load. The Sandbox reloads the level.
 
 ### Carrier clamp (logic only)
 
@@ -718,5 +781,6 @@ before launch. This synthetic cancellation case is separate from the movies.
 The logical clamp does not draw assembly $29 yet. Neither pass exercises
 rendering or uninterrupted player input.
 
-Open checks include the ship and clamp artwork, dialogue and escape,
+Open checks include the ship and clamp artwork, facial and electrical
+effects, complete dialogue presentation, the final fade and reload,
 ride contacts, rendered debris and an uninterrupted player and RNG replay.

@@ -14,6 +14,9 @@ internal static class LevelEntityLoader
 {
     private static readonly Dictionary<string, Func<BaseEngine, ushort, Vector, Entity>> Factories = new(StringComparer.Ordinal)
     {
+        ["npc_zero_x1"] = (engine, _, origin) =>
+            engine.Content.TryCreateEntity("npc_zero_x1", engine, origin, out var npc)
+                ? npc : throw new InvalidDataException("Zero requires the X1 content module."),
         ["logic_road_attacker_carrier"] = (engine, _, origin) =>
             engine.Content.TryCreateEntity("logic_road_attacker_carrier", engine, origin, out var carrier)
                 ? carrier : throw new InvalidDataException("Road Attacker carriers require the X1 enemy content module."),

@@ -8,6 +8,23 @@ from audit_x1_lifetimes import native_actors, compare
 
 
 class IntroTests(unittest.TestCase):
+    def test_rescue_signals_follow_the_intervention(self):
+        path = Path(__file__).resolve().parents[2] / 'docs/parity/x1-intro/rescue.csv'
+        with path.open() as stream:
+            rows = [{k: int(v) for k, v in row.items()} for row in csv.DictReader(stream)]
+        self.assertEqual([r['frame'] for r in rows], list(range(1303, 2017)))
+        for key, expected in {
+            'phase': [(1547, 28), (1936, 30), (1957, 32), (1974, 34)],
+            'carrierStep': [(1548, 16), (1744, 18), (1834, 20)],
+            'allyPhase': [(1526, 10), (1626, 2), (1734, 0), (1957, 6)],
+            'playerPhase': [(1547, 46), (1957, 50)],
+            'stun': [(1548, 0)]
+        }.items():
+            self.assertEqual([(b['frame'], b[key]) for a, b in zip(rows, rows[1:])
+                              if a[key] != b[key]], expected, key)
+        self.assertEqual([b['frame'] for a, b in zip(rows, rows[1:])
+                          if a['clock'] == b['clock']], list(range(1550, 1566)))
+
     def test_encounter_opening_through_capture_camera(self):
         path = Path(__file__).resolve().parents[2] / 'docs/parity/x1-intro/encounter-opening.csv'
         with path.open() as stream:

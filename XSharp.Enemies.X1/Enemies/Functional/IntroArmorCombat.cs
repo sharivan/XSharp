@@ -31,7 +31,7 @@ internal sealed class IntroArmorCombat(RoadAttackerArrival arrival)
         Step = 0;
     }
 
-    private void Pose(int image, int duration)
+    internal void Pose(int image, int duration)
     {
         Image = image;
         ImageTime = duration;
@@ -203,6 +203,11 @@ internal sealed class IntroArmorCombat(RoadAttackerArrival arrival)
 
         // $83:CBB2..CC45 applies a second displacement without changing
         // the actor's own stored velocity, including the zero-X final tick.
+        ApplyRecoil(terrain);
+    }
+
+    internal void ApplyRecoil(Func<X1TerrainSample, byte> terrain)
+    {
         if (recoil != 0)
         {
             recoil -= System.Math.Sign(recoil) * 64;
@@ -395,17 +400,13 @@ internal sealed class IntroCaptureMotion(Vector origin, bool left)
     private byte airborne = 2;
     private bool grounded;
     internal bool Ready => age >= 31 && grounded;
-    internal Vector GroundPosition { get; private set; }
 
     internal void Grip(IntroArmorCombat armor)
     {
         // $83:D760 uses integer offsets from $86:D016, preserving X's
         // subpixels. The attached projectile has sampled the position already.
         if (armor.Phase != 0x1A || armor.Step is not (6 or 8) || armor.Image is not (33 or 32))
-        {
-            GroundPosition = Position;
             return;
-        }
         var offset = armor.Image == 33 ? new Vector(-45, 9) : new Vector(-41, 3);
         Position += armor.Position.RoundToFloor() + offset - Position.RoundToFloor();
     }

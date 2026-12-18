@@ -188,7 +188,7 @@ internal sealed class RoadCarrierMotion
 }
 
 [Entity("logic_road_attacker_carrier")]
-public sealed class RoadAttackerCarrier : Entity, ICameraUpdateObserver
+public sealed partial class RoadAttackerCarrier : Entity, ICameraUpdateObserver
 {
     private RoadCarrierMotion motion;
     private int startup, retired;
@@ -238,6 +238,11 @@ public sealed class RoadAttackerCarrier : Entity, ICameraUpdateObserver
     {
         Engine.PrecacheEntityAssets<RoadAttacker>();
         Engine.PrecacheEntityAssets<RoadAttackerPassenger>();
+        Engine.PrecacheEntityAssets<XSharp.NPCs.X1.Zero>();
+        Engine.PrecacheEntityAssets<IntroRescueShot>();
+        Engine.PrecacheEntityAssets<XSharp.Engine.Entities.HUD.Dialogue>();
+        Engine.PrecacheDialogue(text: Warning);
+        Engine.PrecacheDialogue(text: Farewell);
         Engine.PrecacheEntityAssets<SnesObjectPoolController>();
     }
 
@@ -324,7 +329,13 @@ public sealed class RoadAttackerCarrier : Entity, ICameraUpdateObserver
             Kill();
             return;
         }
-        if (passenger is not null)
+        if (Rescuing)
+        {
+            AdvanceRescue(player, SampleRoad, motion.Step);
+            if (MarkedToRemove)
+                return;
+        }
+        else if (passenger is not null)
         {
             if (passenger.Target is not { MarkedToRemove: false } body || motion.Passenger.Aborted)
             {
@@ -367,6 +378,8 @@ public sealed class RoadAttackerCarrier : Entity, ICameraUpdateObserver
             ReadyToBoard?.Invoke(this);
         if (previous == 22 && motion.Step == 24)
             Departed?.Invoke(this);
+        if (motion.Finished && rescue is not null && exitTicks >= 0)
+            return;
         if (motion.Finished)
             EncounterEnded?.Invoke(this);
         // A map without an encounter controller must remain playable.
@@ -404,6 +417,7 @@ public sealed class RoadAttackerCarrier : Entity, ICameraUpdateObserver
 
     protected override void OnDeath()
     {
+        EndRescue();
         ReleasePassenger();
         Engine.Player?.EndEncounterHold(this);
         var bounds = Engine.CameraConstraintsBox;

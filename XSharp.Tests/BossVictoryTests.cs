@@ -38,6 +38,29 @@ public sealed partial class LadderGapPhysicsTests
         Assert.Equal(128, player.Origin.X.Floor());
     }
 
+    [Fact]
+    public void RoadAttackerIntroExitWalksAndTeleportsWithoutTheBossPose()
+    {
+        var player = engine.Entities.Create<Probe>().Target;
+        player.Prepare(PlayerPhysicsProfile.MegaManXStrict);
+        PutCommandPlayerOnFloor(player);
+        // Clip 6, 2720. Normalize the pinned camera center 7379 to 256.
+        player.Origin += (63 + 206 / 256.0, 0);
+        var origin = player.Origin;
+        player.BeginX1IntroExit();
+        for (int frame = 2721; frame <= 2808; frame++)
+        {
+            player.Tick(Keys.LEFT);
+            int steps = System.Math.Clamp(frame - 2721, 0, 44);
+            Assert.Equal(origin.X + XSharp.Math.Fixed.FixedSingle.FromSubpixels(376 * steps), player.Origin.X);
+            if (frame < 2799)
+                Assert.False(player.Teleporting);
+            if (frame == 2807)
+                Assert.Equal(XSharp.Math.Fixed.FixedSingle.FromSubpixels(-2726), player.Velocity.Y);
+        }
+        Assert.Equal(origin.Y - XSharp.Math.Fixed.FixedSingle.FromSubpixels(2726), player.Origin.Y);
+    }
+
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
