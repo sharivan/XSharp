@@ -1,0 +1,37 @@
+[
+  {
+    "Name": "RoadAttackerClamp",
+    "Packet": "x1/11-road-attacker",
+    "Sheet": "sprites-003a",
+    "ContextLevel": 0,
+    "ContextLoadSet": 7,
+    "GraphicsId": 38,
+    "AssemblyId": 41,
+    "PaletteIndex": 128,
+    "Idle": [
+      0
+    ],
+    "Move": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9
+    ],
+    "Attack": [
+      0
+    ],
+    "Shot": [],
+    "Hitbox": [
+      -1,
+      -1,
+      1,
+      1
+    ]
+  }
+]

@@ -545,6 +545,7 @@ public partial class CommonEnemyIntegrationTests
                 Assert.True(clamp.Alive);
                 Assert.Equal(0xEE8, shell.Slot.Address);
                 Assert.Equal(0xF28, clamp.Slot.Address);
+                Assert.True(clamp.Priority < car.Priority && clamp.Priority < shell.Priority);
                 motion = (RoadAttackerMotion)typeof(RoadAttacker).GetField("motion", flags)!.GetValue(car)!;
             }
             else
@@ -708,6 +709,10 @@ public partial class CommonEnemyIntegrationTests
         if (clamp.MarkedToRemove)
             return;
 
+        var sprite = Assert.IsAssignableFrom<Sprite>(clamp);
+        Assert.True(sprite.Visible);
+        Assert.False(sprite.Animating);
+        Assert.Equal(row[8], sprite.CurrentAnimation.CurrentFrame);
         var position = clamp.Origin + shift;
         int[] actual = [clamp.Phase, clamp.Step, clamp.Extension, clamp.Image,
             position.X.Floor(), position.Y.Floor()];
@@ -738,6 +743,7 @@ public partial class CommonEnemyIntegrationTests
                 car.NotifySpawn();
                 car.PostSpawn();
                 clamp = Assert.Single(engine.Entities.OfType<RoadAttackerClamp>(), c => !c.MarkedToRemove);
+                clamp.CreateResources();
                 clamp.NotifySpawn();
                 clamp.PostSpawn();
             }

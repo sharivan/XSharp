@@ -21,6 +21,57 @@ namespace XSharp.Render.Tests;
 
 public sealed class Dx9SpriteImageTests
 {
+    [Fact]
+    public void IntroCarrierClampKeepsTenIndexedPosesAtTheCarrierPivot()
+    {
+        WithDevice((engine, device) =>
+        {
+            var definition = RoadAttackerClamp.Data;
+            var assembly = definition.ActorType.Assembly;
+            using var stream = assembly.GetManifestResourceStream($"{assembly.GetName().Name}.Assets.Enemies.RoadAttackerClamp.png")!;
+            using var bitmap = new System.Drawing.Bitmap(stream);
+            var colors = definition.Art.Palette.Select(c => new Color(c[0], c[1], c[2], c[3])).ToArray();
+            colors[0] = Color.Transparent;
+            using var texture = new DX9Texture(device, 256, 1, 1, Usage.None, XSharp.Graphics.Format.A8R8G8B8, Pool.Managed);
+            using var palette = engine.NewPalette(texture, colors.Length);
+            for (int i = 0; i < colors.Length; i++)
+                palette.SetColor(texture, i, colors[i]);
+            using var sheet = engine.NewSheet();
+            sheet.CurrentPalette = palette;
+            sheet.CurrentTexture = engine.CreateImageTextureFromEmbeddedResource(assembly, "Enemies.RoadAttackerClamp.png");
+            XSharp.Enemies.Common.EnemyDefinition.AddSequences(sheet, definition);
+            sheet.ReleaseCurrentTexture();
+
+            var poses = sheet.GetFrameSequence("Original");
+            int[] counts = [2060, 2132, 2204, 2294, 2348, 2330, 2348, 2348, 2348, 2348];
+            Assert.Equal(counts.Length, poses.Count);
+            for (int i = 0; i < poses.Count; i++)
+            {
+                var frame = poses[i];
+                var source = definition.Art.Frames[i];
+                Assert.Equal(-40, frame.BoundingBox.Left.Floor());
+                Assert.Equal(-32, frame.BoundingBox.Top.Floor());
+                Assert.Equal(96, frame.BoundingBox.Width.Floor());
+                Assert.Equal(source.Height, frame.BoundingBox.Height.Floor());
+                var data = frame.Texture.LockRectangle();
+                try
+                {
+                    int opaque = 0;
+                    for (int y = 0; y < source.Height; y++)
+                    for (int x = 0; x < source.Width; x++)
+                    {
+                        var pixel = bitmap.GetPixel(source.Left + x, source.Top + y);
+                        int index = Marshal.ReadByte(data.DataPointer + y * data.Pitch + x);
+                        Assert.Equal(pixel.A == 0 ? Color.Transparent : Color.FromBgra(pixel.ToArgb()), colors[index]);
+                        if (index != 0) opaque++;
+                    }
+                    Assert.Equal(counts[i], opaque);
+                }
+                finally { frame.Texture.UnlockRectangle(); }
+            }
+        });
+    }
+
     [Theory]
     [InlineData(true)]
     [InlineData(false)]

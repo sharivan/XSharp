@@ -129,7 +129,7 @@ the runtime map patches, or the player's trajectory.
 vehicle retirement are implemented, with captured-frame tests for the observed
 clips. A live level regression now covers the transition through both
 deliveries, the encounter and the player exit. Remaining work includes
-clamp and ship presentation and continuous comparison of
+ship presentation and continuous comparison of
 `TAScar`, `cars before Vile` and `Vile` with the original inputs.
 
 RoadAttackerTransfersShellMotionThroughPlayerCollisionUntilCarsBeforeVile
@@ -799,19 +799,22 @@ With Sandbox assets available, `tools/Test-Regressions.ps1` runs the
 `x1-intro-rescue` phase against the checked-in X1 `00.xlevel` with original
 object slots, the strict X1 player and muted DX9 output. The test starts
 after normal startup, places X at (6624,430) and moves right across the
-carrier trigger. It protects X during both vehicle fights, turns toward
+carrier trigger. It protects X during the vehicle fights, turns toward
 the cars and taps the buster. At passenger allocation it removes protection
 and sets HP to 2 to exercise the stun branch. Only dialogue advance inputs
 follow. The level supplies the actors, projectiles, collision and camera.
 
-The test requires both conversations, the ordered pose changes of the
+The test checks that every delivered clamp occupies its render slot and
+shows all ten poses. The number of deliveries can exceed two when a car
+escapes before the two required retirements. The test also requires both
+conversations, the ordered pose changes of the
 same non-player ally, boarding, departure, X's teleport and a reload with
 controls available. It tests one playable route under those conditions.
 Its frame numbers are relative to the test start, not movie timestamps.
 The companion capture regression checks that `PassengerOrigin` keeps
 following the live actor after the descent ends and throughout the rescue.
 
-### Carrier clamp (logic only)
+### Carrier clamp and vehicle layering
 
 $81:D6A5 allocates a type $1B companion for delivered vehicles after
 allocating the upper shell. The encounter needs three free slots for a
@@ -830,9 +833,31 @@ RoadAttackerDeliveryTracksLiveCarrierAndDetachesOnLoss runs the engine's
 controller dispatcher from activation through the first 48 lowering updates.
 It verifies same-update linkage and slot release if the carrier disappears
 before launch. This synthetic cancellation case is separate from the movies.
-The logical clamp does not draw assembly $29 yet. Neither pass exercises
-rendering or uninterrupted player input.
 
-Open checks include the ship and clamp artwork, facial and electrical
+The companion at $0F28 uses assembly $29 (+$16), the image in the low
+seven bits of +$17 and tile base $D0 (+$18). In the extraction revision,
+$8D:8000 + 3 × $29 points at $8D:8C7B. Stage 0 load set 7 provides
+graphics $26 at VRAM word $1D00 and palette $0080. The ten crops share
+a (40,32) pivot. The clamp renders behind the car and shell. It has no
+independent physics or collision. The controller selects the image each
+update, including repeated poses during the release.
+
+Regenerate in an empty work directory using X1 USA v1.0 and the repository
+root as the current directory. Copy the two RoadAttackerClamp files from
+the art directory into `XSharp.Enemies.X1/Assets/Enemies`.
+
+```powershell
+dotnet run --project EnemyExtractor -- --rom "$rom" --ids 11 --output "$work/packets"
+dotnet run --project EnemyExtractor -- --rom "$rom" --packets "$work/packets" --recipe docs/enemies/x1-carrier-art-recipes.json --output "$work/art"
+```
+
+`IntroCarrierClampKeepsTenIndexedPosesAtTheCarrierPivot` checks each DX9
+texture against the exported pixels, including transparent areas and
+opaque pixel counts. Offline comparison of clip 5 frames 95, 132 and 170
+confirmed the piston and platform colors at SNES channel precision.
+These captures include occlusion by the vehicle and the ship. Full scene
+pixel parity and uninterrupted playback remain unverified.
+
+Open checks include the ship artwork, facial and electrical
 effects, complete dialogue presentation, the final fade and reload,
 ride contacts, rendered debris and an uninterrupted player and RNG replay.

@@ -14,6 +14,7 @@ internal static class IntroRescueSmoke
         var carrier = engine.Entities.OfType<RoadAttackerCarrier>().Single();
         var events = new List<string>();
         var poses = new List<ZeroPose>();
+        var deliveries = new Dictionary<RoadAttackerClamp, HashSet<int>>(ReferenceEqualityComparer.Instance);
         var panels = new HashSet<Dialogue>(ReferenceEqualityComparer.Instance);
         int frame = 0;
         void Record(string name)
@@ -51,6 +52,15 @@ internal static class IntroRescueSmoke
             var panel = engine.Entities.OfType<Dialogue>().SingleOrDefault(d => d.Active);
             if (panel != null && panels.Add(panel))
                 Record(player.IsCaptured ? "warning" : "farewell");
+            foreach (var clamp in engine.Entities.OfType<RoadAttackerClamp>().Where(c => c.Alive && !c.MarkedToRemove))
+            {
+                if (!deliveries.TryGetValue(clamp, out var seen))
+                    deliveries[clamp] = seen = [];
+                if (!clamp.Visible || clamp.CurrentAnimation.CurrentFrame != clamp.Image
+                    || engine.GetSprites(clamp.Layer)[clamp.Priority] != clamp)
+                    throw new InvalidOperationException($"Incorrect carrier clamp sprite at {frame}.");
+                seen.Add(clamp.Image);
+            }
             var ally = engine.Entities.OfType<Zero>().SingleOrDefault(n => n.Alive);
             if (ally != null)
             {
@@ -83,6 +93,10 @@ internal static class IntroRescueSmoke
         }
 
         Console.WriteLine($"Zero poses: {string.Join(", ", poses)}");
+        // Two retirements unlock the encounter. A missed car may prompt another delivery.
+        Console.WriteLine($"Carrier clamp poses per delivery: {string.Join(", ", deliveries.Values.Select(s => s.Count))}");
+        if (deliveries.Count < 2 || deliveries.Values.Any(images => !images.SetEquals(Enumerable.Range(0, 10))))
+            throw new InvalidOperationException($"Incomplete clamp deliveries: {string.Join(", ", deliveries.Values.Select(s => s.Count))} poses.");
         ZeroPose[] expectedPoses =
         [
             ZeroPose.Charge, ZeroPose.Aim, ZeroPose.Idle, ZeroPose.Dash, ZeroPose.Idle,

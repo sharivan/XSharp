@@ -98,9 +98,11 @@ public partial class CommonEnemyIntegrationTests : IDisposable
                 new PrecacheAction(typeof(XSharp.Enemies.X1.DeathRogumerCannonShot)) { Called = true };
         if (actorType == typeof(XSharp.Enemies.X1.RoadAttacker))
         {
-            var shot = typeof(XSharp.Enemies.X1.RoadAttackerShot);
-            Prepare(shot);
-            Get<Dictionary<string, PrecacheAction>>("precacheActions")[shot.AssemblyQualifiedName!] = new(shot) { Called = true };
+            foreach (var type in new[] { typeof(XSharp.Enemies.X1.RoadAttackerShot), typeof(XSharp.Enemies.X1.RoadAttackerClamp) })
+            {
+                Prepare(type);
+                Get<Dictionary<string, PrecacheAction>>("precacheActions")[type.AssemblyQualifiedName!] = new(type) { Called = true };
+            }
         }
         if (actorType == typeof(XSharp.Enemies.X1.Crusher))
         {
