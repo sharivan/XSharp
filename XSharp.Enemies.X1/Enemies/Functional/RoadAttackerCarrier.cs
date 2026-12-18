@@ -188,10 +188,34 @@ internal sealed class RoadCarrierMotion
 }
 
 [Entity("logic_road_attacker_carrier")]
-public sealed partial class RoadAttackerCarrier : Entity, ICameraUpdateObserver
+public sealed partial class RoadAttackerCarrier : Entity, ICameraUpdateObserver, IBackgroundScrollSource
 {
     private RoadCarrierMotion motion;
+    // $88:93BA..9438 hides BG2 while it streams two adjacent pages.
+    // The exported layout already contains both. Its hull pivot is $0B20,$0150.
+    private const int PageLoadTicks = 17;
     private int startup, retired;
+    private Vector initialBackground;
+    public bool ControlsBackground => startup > 0;
+    public bool BackgroundVisible => startup > 2 * PageLoadTicks;
+    public bool RepeatHorizontally => false;
+    public bool UpperBackgroundOverActors => true;
+    public XSharp.Graphics.Color? BackdropColor => new XSharp.Graphics.Color(80, 56, 72, 255); // Sky, palette 3 entry 5.
+    public Vector BackgroundCameraPosition => motion == null
+        ? PageScroll(initialBackground, startup)
+        : HullScroll(Engine.Camera.LeftTop, Origin);
+
+    internal static Vector PageScroll(Vector initial, int tick)
+    {
+        if (tick <= 0 || tick > 2 * PageLoadTicks)
+            return initial;
+        int row = (tick - 1) % PageLoadTicks;
+        return initial + (tick > PageLoadTicks ? 256 : 0, 256 - row * 16);
+    }
+
+    internal static Vector HullScroll(Vector camera, Vector carrier) =>
+        new Vector(2848, 336) + camera.RoundToFloor() - carrier.RoundToFloor();
+
     private bool activated;
     private int lockedLeft;
     private bool closingBounds, panLockedView;
@@ -299,7 +323,11 @@ public sealed partial class RoadAttackerCarrier : Entity, ICameraUpdateObserver
         }
         if (motion == null)
         {
-            if (camera.Left < 6880 || ++startup <= 35)
+            if (camera.Left < 6880)
+                return;
+            if (++startup == 1)
+                initialBackground = HullScroll(camera.LeftTop, new Vector(7040, 256));
+            if (startup <= 2 * PageLoadTicks + 1)
                 return;
             var slots = EnemySlots(Engine);
             if (slots != null && !slots.Pool.TryGetOwnedSlot(Index, out _) &&

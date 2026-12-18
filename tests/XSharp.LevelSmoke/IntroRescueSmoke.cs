@@ -8,7 +8,35 @@ using Keys = XSharp.Engine.Keys;
 
 internal static class IntroRescueSmoke
 {
-    internal static int Run(BaseEngine engine, Action<Keys> input)
+    // The upper BG2 hull must cover the foreground sky gradient. Empty
+    // cells below it reveal the sky color, including at the right edge.
+    private static void VerifyCarrierFrame(DX9Engine engine, string? capturePath)
+    {
+        using var surface = engine.Device.GetRenderTarget(0);
+        using var stream = SharpDX.Direct3D9.Surface.ToStream(surface, SharpDX.Direct3D9.ImageFileFormat.Png);
+        if (capturePath != null)
+        {
+            Directory.CreateDirectory(Path.GetDirectoryName(capturePath)!);
+            using var output = File.Create(capturePath);
+            stream.CopyTo(output);
+            stream.Position = 0;
+        }
+        using var image = new System.Drawing.Bitmap(stream);
+        int hull = 0, sky = 0, black = 0;
+        for (int y = 0; y < 108; y++)
+        for (int x = 0; x < 256; x++)
+        {
+            int rgb = image.GetPixel((2 * x + 1) * image.Width / 512, (2 * y + 1) * image.Height / 448).ToArgb() & 0xFFFFFF;
+            if (y < 32 && rgb is 0x400040 or 0x584880 or 0x7860B0 or 0x282038) hull++;
+            if (y >= 92 && rgb == 0x503848) sky++;
+            if (y >= 92 && rgb == 0) black++;
+        }
+        if (hull < 500 || sky < 1024 || black > 256)
+            throw new InvalidOperationException($"Carrier compositing failed: hull={hull}, sky={sky}, black={black}.");
+        Console.WriteLine($"Carrier compositing: hull={hull}, sky={sky}, black={black}.");
+    }
+
+    internal static int Run(BaseEngine engine, Action<Keys> input, string? capturePath)
     {
         var player = engine.Player;
         var carrier = engine.Entities.OfType<RoadAttackerCarrier>().Single();
@@ -33,8 +61,12 @@ internal static class IntroRescueSmoke
         // Start before the carrier trigger. Survive contact with the cars,
         // then present a low-HP target to the actual stun shot.
         engine.PlayerGodMode = true;
+        // This shortcut skips the background and palette triggers at 4800 and 6144.
+        engine.BackgroundTile = 1;
+        engine.Palette = 3;
         player.Origin = (6624, 430);
         engine.Camera.SetOrigin(player.Origin);
+        bool verifiedHull = false;
         Zero? support = null;
         bool approaching = true, battle = false, captured = false, teleported = false;
         for (; frame < 6000; frame++)
@@ -60,6 +92,11 @@ internal static class IntroRescueSmoke
                     || engine.GetSprites(clamp.Layer)[clamp.Priority] != clamp)
                     throw new InvalidOperationException($"Incorrect carrier clamp sprite at {frame}.");
                 seen.Add(clamp.Image);
+                if (!verifiedHull && clamp.Image == 4)
+                {
+                    VerifyCarrierFrame((DX9Engine)engine, capturePath);
+                    verifiedHull = true;
+                }
             }
             var ally = engine.Entities.OfType<Zero>().SingleOrDefault(n => n.Alive);
             if (ally != null)
@@ -95,7 +132,7 @@ internal static class IntroRescueSmoke
         Console.WriteLine($"Zero poses: {string.Join(", ", poses)}");
         // Two retirements unlock the encounter. A missed car may prompt another delivery.
         Console.WriteLine($"Carrier clamp poses per delivery: {string.Join(", ", deliveries.Values.Select(s => s.Count))}");
-        if (deliveries.Count < 2 || deliveries.Values.Any(images => !images.SetEquals(Enumerable.Range(0, 10))))
+        if (!verifiedHull || deliveries.Count < 2 || deliveries.Values.Any(images => !images.SetEquals(Enumerable.Range(0, 10))))
             throw new InvalidOperationException($"Incomplete clamp deliveries: {string.Join(", ", deliveries.Values.Select(s => s.Count))} poses.");
         ZeroPose[] expectedPoses =
         [

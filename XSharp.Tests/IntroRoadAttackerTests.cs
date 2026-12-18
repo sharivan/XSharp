@@ -24,6 +24,34 @@ public sealed class IntroRoadAttackerTests
     }
 
     [Fact]
+    public void RoadAttackerCarrierUsesTheRecordedPageTransfersAndBackgroundPivot()
+    {
+        var initial = Vector.NULL_VECTOR;
+        var published = Vector.NULL_VECTOR;
+        int pages = 0, held = 0;
+        foreach (var line in File.ReadLines(Path.Combine(AppContext.BaseDirectory, "Fixtures", "Intro", "carrier-background.csv")).Skip(1))
+        {
+            var r = Array.ConvertAll(line.Split(','), int.Parse);
+            var camera = new Vector(r[2] + 0.25, r[3] + 0.75);
+            var ship = new Vector(r[4] + 0.875, r[5] + 0.5);
+            if (r[0] == 4 && r[1] <= 965)
+            {
+                if (pages == 0)
+                    initial = RoadAttackerCarrier.HullScroll(camera, ship);
+                published = RoadAttackerCarrier.PageScroll(initial, ++pages);
+                Assert.Equal(pages == 35, r[8] == 1);
+            }
+            else if (r[9] == 0)
+                published = RoadAttackerCarrier.HullScroll(camera, ship);
+            else
+                held++; // No new presentation while the original clock is stalled.
+            Assert.Equal(new Vector(r[6], r[7]), published);
+        }
+        Assert.Equal(35, pages);
+        Assert.Equal(19, held);
+    }
+
+    [Fact]
     public void RoadAttackerPassengerUsesTheBundledIntroArt()
     {
         var passenger = typeof(RoadAttackerPassenger);

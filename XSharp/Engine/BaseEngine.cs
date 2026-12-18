@@ -3264,7 +3264,9 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
         var stageRenderTarget = stageTexture.RenderTarget;
 
         SetRenderTarget(0, stageRenderTarget);
-        Clear(Color.Transparent);
+        bool background = !Editing && drawBackground && GameplayLayerVisible("background");
+        var scroll = background ? BackgroundLayout.FindScroll() : null;
+        Clear(scroll?.BackdropColor is { } backdrop ? FadingControl.Apply(backdrop, FadingControl) : Color.Transparent);
 
         RefreshEntityCameraShake();
         renderingShakenWorld = !Editing;
@@ -3272,17 +3274,17 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
         {
             if (!RenderGigaColorWorld())
             {
-                bool background = !Editing && drawBackground && GameplayLayerVisible("background");
                 bool lower = drawDownLayer && GameplayLayerVisible("foreground");
                 bool actors = drawSprites && GameplayLayerVisible("actors");
                 bool upper = drawUpLayer && GameplayLayerVisible("foreground");
                 var blend = ActiveLayerBlend();
                 bool blendBackground = background && blend?.BlendUpperBackground == true;
+                bool priorityBackground = blend == null && scroll?.UpperBackgroundOverActors == true;
                 if (background)
                 {
                     RenderParallaxPlanes();
-                    World.RenderBackground(0);
-                    if (!blendBackground) World.RenderBackground(1);
+                    World.RenderBackground(0, scroll);
+                    if (!blendBackground && !priorityBackground) World.RenderBackground(1, scroll);
                 }
 
                 if (lower && !blendBackground)
@@ -3298,6 +3300,7 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
                 else
                 {
                     if (actors) DrawWorldActors(0);
+                    if (priorityBackground) World.RenderBackground(1, scroll);
                     if (upper) RenderScrolledForeground(1);
                 }
                 if (actors) DrawWorldActors(1);

@@ -190,6 +190,39 @@ def road_rider_rows(directory):
                int.from_bytes(shot[7:10], 'little'))
 
 
+def carrier_background_rows(captures):
+    # $88:93BA..9438 hides BG2 for two page transfers. $00:B8/BA are
+    # the published scroll, independent of the enemy and camera slots.
+    for clip, first, last in ((4, 931, 1170), (5, 1, 489), (6, 1, 2693)):
+        scene = (captures / str(clip) / 'scene.bin').read_bytes()
+        previous = None
+        for frame in range(first, last + 1):
+            start = frame * SIZE
+            def word(address):
+                return int.from_bytes(scene[start + address:start + address + 2], 'little')
+            camera = word(0x1E4D), word(0x1E50)
+            carrier = word(0xE6D), word(0xE70)
+            scroll = word(0xB8), word(0xBA)
+            visible = int(bool(scene[start + 0xC0] & 2))
+            loading = clip == 4 and frame <= 965
+            held = clip == 6 and (1549 <= frame <= 1564 or 2146 <= frame <= 2148)
+            if scene[start + 0xE72] != 0x1A or visible != int(not loading or frame == 965):
+                raise ValueError(f'Unexpected carrier or BG2 visibility at {clip}/{frame}')
+            if held:
+                if scroll != previous:
+                    raise ValueError(f'BG2 advanced during a held update at {clip}/{frame}')
+            elif not loading and scroll != (2848 + camera[0] - carrier[0], 336 + camera[1] - carrier[1]):
+                raise ValueError(f'Carrier projection diverged at {clip}/{frame}')
+            previous = scroll
+            # Keep page transfers, held updates and their neighbors, phase
+            # changes and periodic checkpoints. All frames are verified above.
+            slot = start + 0xE68
+            if (loading or held or frame in (first, last) or frame % 60 == 0
+                    or clip == 6 and frame in (1548, 1565, 2145, 2149)
+                    or scene[slot+2:slot+4] != scene[slot-SIZE+2:slot-SIZE+4]):
+                yield (clip, frame, *camera, *carrier, *scroll, visible, int(held))
+
+
 def carrier_rows(captures):
     # Start after the two graphics transitions, before the first motion update.
     for clip, first, last in ((4, 966, 1170), (5, 1, 476)):
@@ -692,6 +725,11 @@ def main():
         writer = csv.writer(stream, lineterminator='\n')
         writer.writerow(('clip', 'frame', 'clock', 'playerX', 'step', 'timer', 'x', 'y', 'vx', 'left', 'right', 'boss'))
         writer.writerows(handoff_rows(args.captures))
+    with (args.output / 'carrier-background.csv').open('w', newline='') as stream:
+        writer = csv.writer(stream, lineterminator='\n')
+        writer.writerow(('clip', 'frame', 'cameraX', 'cameraY', 'carrierX', 'carrierY',
+                         'backgroundX', 'backgroundY', 'visible', 'held'))
+        writer.writerows(carrier_background_rows(args.captures))
     with (args.output / 'carrier.csv').open('w', newline='') as stream:
         writer = csv.writer(stream, lineterminator='\n')
         writer.writerow(('clip', 'frame', 'clock', 'playerX', 'retired', 'phase', 'turn', 'drop', 'x', 'y', 'vx'))

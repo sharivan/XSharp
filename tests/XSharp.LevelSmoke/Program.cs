@@ -266,7 +266,7 @@ internal static class Program
             if (!engine.Player.Alive)
                 throw new InvalidOperationException("The player did not survive normal level startup.");
             if (args.Contains("--x1-intro-rescue"))
-                return IntroRescueSmoke.Run(engine, keys => ((ScriptedLevelEngine)engine).Input = keys);
+                return IntroRescueSmoke.Run(engine, keys => ((ScriptedLevelEngine)engine).Input = keys, capturePath);
             if (args.Contains("--raybit")) return RayBitSmoke.Run(engine);
             if (args.Contains("--axemax"))
             {

@@ -38,8 +38,25 @@ public class BackgroundLayout : Layout
 
     public void Render(int layer) => RenderGrid(this, layer);
 
-    internal static void RenderGrid(Layout grid, int layer)
+    internal static IBackgroundScrollSource FindScroll()
     {
+        // A scripted scenery transition may temporarily take over ordinary camera following.
+        IBackgroundScrollSource scroll = null;
+        foreach (var entity in Engine.Entities)
+        {
+            if (!entity.Alive || entity.MarkedToRemove || entity is not IBackgroundScrollSource { ControlsBackground: true } source)
+                continue;
+            scroll = source;
+            if (source is not XSharp.Engine.Entities.Logical.BackgroundFollow) break;
+        }
+        return scroll;
+    }
+
+    internal static void RenderGrid(Layout grid, int layer) => RenderGrid(grid, layer, FindScroll());
+
+    internal static void RenderGrid(Layout grid, int layer, IBackgroundScrollSource scroll)
+    {
+        if (scroll?.BackgroundVisible == false) return;
         if (!grid.Visible || layer == 0 && !grid.DownLayerVisible || layer == 1 && !grid.UpLayerVisible || grid.Tilemap == null || grid.Palette == null) return;
         Checkpoint checkpoint = Engine.CurrentCheckpoint;
         if (checkpoint == null)
@@ -54,15 +71,7 @@ public class BackgroundLayout : Layout
         Vector backgroundPos = checkpoint.BackgroundPos;
 
         Vector screenDelta = (checkpoint.Scroll & 0x2) != 0 ? Vector.NULL_VECTOR : (screenLT + checkpoint.CameraPos).Scale(0.5f) - backgroundPos;
-        // A scripted scenery transition may temporarily take over ordinary camera following.
-        IBackgroundScrollSource scroll = null;
-        foreach (var entity in Engine.Entities)
-        {
-            if (!entity.Alive || entity.MarkedToRemove || entity is not IBackgroundScrollSource { ControlsBackground: true } source)
-                continue;
-            scroll = source;
-            if (source is not XSharp.Engine.Entities.Logical.BackgroundFollow) break;
-        }
+
         if (scroll != null) screenDelta = screenLT - scroll.BackgroundCameraPosition;
         bool repeat = scroll?.RepeatHorizontally ?? (checkpoint.Scroll & 0x10) != 0;
         screenDelta += Engine.BackgroundShakeCorrection;

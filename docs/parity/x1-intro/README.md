@@ -129,7 +129,7 @@ the runtime map patches, or the player's trajectory.
 vehicle retirement are implemented, with captured-frame tests for the observed
 clips. A live level regression now covers the transition through both
 deliveries, the encounter and the player exit. Remaining work includes
-ship presentation and continuous comparison of
+complete scene composition and continuous comparison of
 `TAScar`, `cars before Vile` and `Vile` with the original inputs.
 
 RoadAttackerTransfersShellMotionThroughPlayerCollisionUntilCarsBeforeVile
@@ -503,6 +503,38 @@ including phase, timers, position, velocity and both delivery requests.
 A separate engine test uses the engine RNG and checks the camera request
 and creation of linked vehicles without feeding it either delivery time.
 
+### Carrier background and sky
+
+The ship hull is part of the Intro BG2 layout. The exported map already
+includes the tile cells and the carrier event. The graphics selector at
+X=4800 switches to background bank 1 and the trigger at X=6144 selects
+palette 3. No additional ship sprite, level patch or texture is needed.
+
+$88:93BA..9438 initializes the ship at (7040,256) and sets its BG2 pivot
+to ($0B20,$0150). The main screen mask at $C0 changes from $13 to $11
+while two pages transfer. In clip 4, frames 931..947 and 948..964 each
+cover 17 rows descending from scroll Y=592 to 336 in steps of 16.
+The second page adds 256 to scroll X. Frame 965 restores $13 and the
+first page. Starting on frame 966, the visible source position in BG2 is
+(2848,336) plus the integer camera origin minus the integer ship position.
+Truncate camera and ship coordinates independently.
+
+`carrier_background_rows` checks 3,422 original observations over clips
+4..6. The 35 setup samples precede 3,368 tracking samples and 19 held
+samples. Clip 6 frames 1549..1564 and 2146..2148 hold the previous
+$B8/$BA scroll while the carrier slot already shows its next position.
+The audit verifies these holds separately. XSharp updates the projected
+position on simulation ticks and does not insert these console delays.
+`carrier-background.csv` keeps the transfers, phase transitions,
+hold boundaries and periodic samples for offline tests.
+
+The carrier takes over `IBackgroundScrollSource` during the encounter.
+It hides BG2 during transfer and requests high-priority BG2 above the
+lower foreground and ordinary actors. This order lets the hull cover
+the gradient in the low foreground and the top of the clamp. The
+backdrop uses the sky color (80,56,72), matching palette 3 entry 5.
+The other scroll sources keep their previous layer order and clear color.
+
 ### Carrier handoff to the Intro encounter (partial)
 
 $88:9558 dispatches phase 10. $88:958C waits for type $11 to leave
@@ -798,13 +830,22 @@ handler decides which level to load. The Sandbox reloads the level.
 With Sandbox assets available, `tools/Test-Regressions.ps1` runs the
 `x1-intro-rescue` phase against the checked-in X1 `00.xlevel` with original
 object slots, the strict X1 player and muted DX9 output. The test starts
-after normal startup, places X at (6624,430) and moves right across the
+after normal startup, selects the background bank and palette skipped by
+the shortcut, places X at (6624,430) and moves right across the
 carrier trigger. It protects X during the vehicle fights, turns toward
 the cars and taps the buster. At passenger allocation it removes protection
 and sets HP to 2 to exercise the stun branch. Only dialogue advance inputs
 follow. The level supplies the actors, projectiles, collision and camera.
 
-The test checks that every delivered clamp occupies its render slot and
+On the first clamp image 4 the test reads back one rendered frame. It
+checks hull colors in the top 32 rows and sky coverage and black gaps
+in rows 92..107. Use `--capture=PATH.png` to keep this frame.
+A separate manual check of one 768×672 DX9 capture aligned the hull
+to BG2 source (2674,273). Outside the HUD rectangle (x < 23 and y >= 44),
+11,194 opaque bank 6/7 samples in the first 80 logical rows matched
+the exported tiles and palette at pixel centers. The automated smoke
+test checks coverage, not this exact camera position or pixel count.
+The test also checks that every delivered clamp occupies its render slot and
 shows all ten poses. The number of deliveries can exceed two when a car
 escapes before the two required retirements. The test also requires both
 conversations, the ordered pose changes of the
@@ -858,6 +899,6 @@ confirmed the piston and platform colors at SNES channel precision.
 These captures include occlusion by the vehicle and the ship. Full scene
 pixel parity and uninterrupted playback remain unverified.
 
-Open checks include the ship artwork, facial and electrical
+Open checks include full-scene composition, facial and electrical
 effects, complete dialogue presentation, the final fade and reload,
 ride contacts, rendered debris and an uninterrupted player and RNG replay.

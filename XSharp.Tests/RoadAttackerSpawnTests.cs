@@ -669,6 +669,8 @@ public partial class CommonEnemyIntegrationTests
         engine.spawnedEntities.Remove(carrier);
         carrier.Origin = (6848, 384);
         FinishSpawn(carrier);
+        var backdrop = Assert.IsAssignableFrom<IBackgroundScrollSource>(carrier);
+        Assert.False(backdrop.ControlsBackground);
         int frame = 0;
         void Update()
         {
@@ -681,6 +683,13 @@ public partial class CommonEnemyIntegrationTests
         Update();
         Assert.Equal(6976, engine.CameraConstraintsBox.Left.Floor());
         Assert.True(engine.Camera.Left >= 6880, engine.Camera.Left.ToString());
+        for (int tick = 1; tick <= 35; tick++)
+        {
+            Update();
+            Assert.True(backdrop.ControlsBackground);
+            Assert.Equal(tick == 35, backdrop.BackgroundVisible);
+            Assert.True(backdrop.UpperBackgroundOverActors);
+        }
         while (frame < 350 && !engine.Entities.OfType<RoadAttacker>().Any())
             Update();
         var car = Assert.Single(engine.Entities.OfType<RoadAttacker>());
@@ -691,6 +700,10 @@ public partial class CommonEnemyIntegrationTests
             if (tick > 0)
                 Update();
             Assert.True(car.Alive && shell.Alive && clamp.Alive);
+            Assert.True(backdrop.ControlsBackground);
+            Assert.False(backdrop.RepeatHorizontally);
+            Assert.Equal(new Vector(2848, 336) + engine.Camera.LeftTop.RoundToFloor() - carrier.Origin.RoundToFloor(),
+                backdrop.BackgroundCameraPosition);
             Assert.Equal(carrier.Origin.RoundToFloor() + (0, tick - 33), clamp.Origin.RoundToFloor());
             if (tick > 0)
                 Assert.Equal(carrier.Origin.RoundToFloor() + (0, tick - 44), car.Origin.RoundToFloor());

@@ -8,6 +8,22 @@ from audit_x1_lifetimes import native_actors, compare
 
 
 class IntroTests(unittest.TestCase):
+    def test_carrier_background_transfers_and_stalled_updates(self):
+        path = Path(__file__).resolve().parents[2] / 'docs/parity/x1-intro/carrier-background.csv'
+        with path.open() as stream:
+            rows = [list(map(int, r.values())) for r in csv.DictReader(stream)]
+        self.assertEqual([r[1] for r in rows if not r[8]], list(range(931, 965)))
+        self.assertEqual([r[1] for r in rows if r[9]], [*range(1549, 1565), *range(2146, 2149)])
+        self.assertEqual([r[6] for r in rows[:35]], [2691]*17 + [2947]*17 + [2691])
+        self.assertEqual([r[7] for r in rows[:34]], list(range(592, 335, -16))*2)
+        self.assertEqual({r[0] for r in rows}, {4, 5, 6})
+        for i, (clip, frame, x, y, sx, sy, bx, by, visible, held) in enumerate(rows[35:], 35):
+            self.assertEqual(visible, 1)
+            if held:
+                self.assertEqual(rows[i-1][6:8], [bx, by])
+            else:
+                self.assertEqual((bx + sx - x, by + sy - y), (2848, 336), (clip, frame))
+
     def test_rescue_signals_follow_the_intervention(self):
         path = Path(__file__).resolve().parents[2] / 'docs/parity/x1-intro/rescue.csv'
         with path.open() as stream:

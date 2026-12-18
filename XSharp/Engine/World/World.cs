@@ -78,9 +78,11 @@ public partial class World : IDisposable
         }
     }
 
-    public void RenderBackground(int layer)
+    public void RenderBackground(int layer) => RenderBackground(layer, BackgroundLayout.FindScroll());
+
+    internal void RenderBackground(int layer, IBackgroundScrollSource scroll)
     {
-        BackgroundLayout.Render(layer);
+        BackgroundLayout.RenderGrid(BackgroundLayout, layer, scroll);
         foreach (var extra in DecorativeLayers)
             if (extra.Background && extra.AboveActors == (layer == 1)) extra.Render(Engine);
     }
