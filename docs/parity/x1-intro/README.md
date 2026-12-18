@@ -205,9 +205,15 @@ player leaves again.
 A third pass uses the player controller. The exporter verifies the TAScar
 movie hash and reads P1 Right from Input Log.txt, rejecting unexpected
 additional buttons. The test seeds the fall at frame 604, advances normal
-input, animation and physics, then applies one damage event after frame
-637 movement. It checks player mode, HP, velocity, position, deck contact
-and suspension through frame 685. The previous test supplied the control
+input, animation and physics, and seeds the adjacent car's projectile
+from slot $1428 (pending at 618, initialized at 619, moving four pixels per
+update from 620). Contact during protection previously removed it at 629.
+The player starts with 32 ticks left in $0C13. The counter reaches zero on
+636, but protection still covers that actor pass. Projectile contact reduces
+HP from 5 to 4 on 637 and recovery stores 60 on 668. The test checks player
+mode, HP, protection, velocity, position, deck contact, suspension and shot
+position through 685. It disables offscreen removal for the shot and does
+not validate its emission by the adjacent car or its eventual retirement. The previous test supplied the control
 states and therefore missed an extra LAND frame at 606. ConsumeFloorContact
 now dispatches the strict X1 landing before walking input when the support
 acquired the feet after the preceding player update.

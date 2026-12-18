@@ -370,10 +370,5 @@ internal sealed class RoadAttackerShot : OriginalAnimatedEnemy
     {
         MoveOriginal((short) (Direction.GetHorizontalSignal() * 0x400), 0);
     }
-
-    protected override void OnContactDamage(XSharp.Engine.Entities.Player player)
-    {
-        base.OnContactDamage(player);
-        Kill();
-    }
+    // $1428 remains active through protected contact and the actual hit.
 }

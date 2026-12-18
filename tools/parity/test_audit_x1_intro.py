@@ -34,8 +34,13 @@ class IntroTests(unittest.TestCase):
         self.assertEqual([(b[0], b[6]) for a, b in zip(rows, rows[1:]) if a[6] != b[6]],
                          [(643, 0), (670, 1)])
         self.assertEqual([b[0] for a, b in zip(rows, rows[1:]) if a[9] != b[9]], [637])
-        self.assertEqual(rows[637 - 604][7:], (14, 0, 4))
-        self.assertEqual(rows[638 - 604][7:], (14, 2, 4))
+        self.assertEqual(rows[637 - 604][7:10], (14, 0, 4))
+        self.assertEqual(rows[638 - 604][7:10], (14, 2, 4))
+        self.assertEqual(rows[636 - 604][9:11], (5, 0))
+        self.assertEqual(rows[668 - 604][10], 60)
+        self.assertEqual([r[0] for r in rows if r[11]], list(range(618, 686)))
+        for frame, *_, x, y in rows[618 - 604:]:
+            self.assertEqual((x, y), (1662248 + max(0, frame - 619) * 1024, 108440))
 
     def test_delivered_car_slot_reuse_and_destruction(self):
         path = Path(__file__).resolve().parents[2] / 'docs/parity/x1-intro/delivered-combat.csv'

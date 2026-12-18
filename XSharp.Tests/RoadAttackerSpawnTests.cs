@@ -698,6 +698,13 @@ public partial class CommonEnemyIntegrationTests
     {
         internal override void PlaySound(string name, bool ignoreUpdatesUntilFinished = false) { }
 
+        internal int ProtectionEnded { get; private set; }
+        protected override void OnEndInvincibility()
+        {
+            base.OnEndInvincibility();
+            ProtectionEnded++;
+        }
+
         internal void BeginFall(Vector speed)
         {
             OnCreateResources();
@@ -711,8 +718,7 @@ public partial class CommonEnemyIntegrationTests
         {
             PushKeys(keys);
             OnThink();
-            OnPostRender();
-            DoPhysics();
+            OnPostThink();
         }
 
         internal void StepPhysics() => DoPhysics();
@@ -751,6 +757,29 @@ public partial class CommonEnemyIntegrationTests
         player.PrepareRider();
         Set("player", engine.Entities.GetReferenceTo<Player>(player));
         return player;
+    }
+
+    [Theory]
+    [InlineData("x1-strict", true)]
+    [InlineData("x1", false)]
+    [InlineData("x2", false)]
+    [InlineData("x3", false)]
+    public void LastProtectionTickCoversTheStrictX1ActorPass(string profile, bool protectedAtZero)
+    {
+        PrepareEnemyExplosion();
+        Floor();
+        engine.PlayerPhysics = PlayerPhysicsProfile.FromName(profile);
+        var player = PrepareRoadRider(true, true);
+        player.Origin = (100, 80);
+        player.BeginFall(default);
+        player.MakeInvincible(1);
+        player.WalkFrame(Keys.NONE);
+        Assert.Equal(0, player.RemainingInvincibilityFrames);
+        Assert.Equal(1, player.ProtectionEnded);
+        Assert.Equal(protectedAtZero, player.IsDamageImmune);
+        player.WalkFrame(Keys.NONE);
+        Assert.False(player.IsDamageImmune);
+        Assert.Equal(1, player.ProtectionEnded);
     }
 
     public static IEnumerable<object[]> IntroRecoilSamples()
@@ -858,6 +887,7 @@ public partial class CommonEnemyIntegrationTests
             car.PostThink();
         }
         car.UpdatePartition(true);
+        RoadAttackerShot? projectile = null;
         int updates = 0;
         for (int i = first; i < rows.Length; i++)
         {
@@ -882,6 +912,7 @@ public partial class CommonEnemyIntegrationTests
                     if (frame == 605)
                     {
                         player.Health = rider[604][9];
+                        player.MakeInvincible(rider[604][10]);
                         player.BeginFall(RecordedVelocity(rider[604]));
                     }
                     player.WalkFrame(sample[6] != 0 ? Keys.RIGHT : Keys.NONE);
@@ -920,14 +951,41 @@ public partial class CommonEnemyIntegrationTests
                 Assert.Equal(row[15], car.BodyOffset);
                 if (controller)
                 {
-                    // The damaging actor is outside this isolated player/car replay.
-                    if (frame == 637)
+                    // Seed the pending shot from the second car. Its first
+                    // active tick initializes the actor without moving it.
+                    if (frame == 618)
+                    {
+                        projectile = engine.Entities.Create<RoadAttackerShot>().Target;
+                        projectile.Facing = Direction.RIGHT;
+                        projectile.Origin = new Vector(FixedSingle.FromSubpixels(sample[12]), FixedSingle.FromSubpixels(sample[13])) - shift;
+                        projectile.Spawn();
+                    }
+                    else if (frame == 619)
+                    {
+                        Assert.NotNull(projectile);
+                        projectile.CreateResources();
+                        projectile.NotifySpawn();
+                        projectile.PostSpawn();
+                        projectile.KillOnOffscreen = false;
+                        projectile.UpdatePartition(true);
+                    }
+                    else if (projectile != null)
                     {
                         var incoming = player.Velocity;
-                        player.Hurt(player, 1);
+                        projectile.PreThink();
+                        projectile.DoFrame();
+                        projectile.PostThink();
                         Assert.Equal(incoming, player.Velocity);
                     }
-                    Assert.Equal((FixedSingle)sample[9], player.Health);
+                    Assert.Equal(sample[11] != 0, projectile != null);
+                    if (projectile != null)
+                    {
+                        Assert.False(projectile.MarkedToRemove, $"Shot removed at {frame}");
+                        var shotPosition = new Vector(FixedSingle.FromSubpixels(sample[12]), FixedSingle.FromSubpixels(sample[13]));
+                        Assert.Equal(shotPosition, projectile.Origin + shift);
+                    }
+                    Assert.Equal(sample[10], player.RemainingInvincibilityFrames);
+                    Assert.True(player.Health == sample[9], $"Frame {frame} expected HP {sample[9]}, got {player.Health}");
                     var expectedState = sample[7] switch
                     {
                         0 => PlayerState.STAND,

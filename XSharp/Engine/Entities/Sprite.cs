@@ -2095,18 +2095,19 @@ public abstract partial class Sprite : Entity, IRenderable
             return;
 
         if (Invincible)
-        {
-            invincibilityFrameCounter++;
-
-            if (invincibilityFrames > 0 && invincibilityFrameCounter >= invincibilityFrames)
-            {
-                Invincible = false;
-                OnEndInvincibility();
-            }
-        }
+            AdvanceInvincibility();
 
         OnPostRender();
         if (Engine.EntityPhysicsEnabled(this)) DoPhysics();
+    }
+
+    internal int RemainingInvincibilityFrames => Invincible ? invincibilityFrames - invincibilityFrameCounter : 0;
+
+    protected virtual void AdvanceInvincibility()
+    {
+        invincibilityFrameCounter++;
+        if (invincibilityFrames > 0 && invincibilityFrameCounter >= invincibilityFrames)
+            Invincible = false; // The setter dispatches OnEndInvincibility.
     }
 
     protected virtual void OnBlink(int frameCounter)

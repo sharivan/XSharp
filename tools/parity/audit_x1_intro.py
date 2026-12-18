@@ -136,13 +136,18 @@ def road_rider_rows(directory):
         shell = scene[start + 0xF28:start + 0xF68]
         if len(shell) != 64 or shell[10] != 18:
             raise ValueError(f'Road Attacker shell absent in TAScar at {frame}')
+        shot = scene[start + 0x1428:start + 0x1468]
+        if shot[0] and shot[10] != 10:
+            raise ValueError(f'Unexpected shot at {frame}')
         pad = lines[frame + 1].split('|')[2]
         if any(key != '.' for i, key in enumerate(pad) if i != right):
             raise ValueError(f'Unexpected additional input in TAScar at {frame}')
         yield (frame, int.from_bytes(player[4:7], 'little'), int.from_bytes(player[7:10], 'little'),
                int.from_bytes(player[26:28], 'little', signed=True),
                int.from_bytes(player[28:30], 'little', signed=True), shell[44],
-               int(pad[right] != '.'), player[2], player[3], player[39] & 127)
+               int(pad[right] != '.'), player[2], player[3], player[39] & 127,
+               scene[start + 0xC13], shot[0], int.from_bytes(shot[4:7], 'little'),
+               int.from_bytes(shot[7:10], 'little'))
 
 
 def carrier_rows(captures):
@@ -591,7 +596,8 @@ def main():
         writer.writerows(recoil_rows(args.captures))
     with (args.output / 'road-rider.csv').open('w', newline='') as stream:
         writer = csv.writer(stream, lineterminator='\n')
-        writer.writerow(('frame', 'x256', 'y256', 'vx256', 'up256', 'riding', 'right', 'mode', 'step', 'hp'))
+        writer.writerow(('frame', 'x256', 'y256', 'vx256', 'up256', 'riding', 'right', 'mode', 'step', 'hp',
+                         'immune', 'shot', 'shotX256', 'shotY256'))
         writer.writerows(road_rider_rows(args.captures / '4'))
     with (args.output / 'road.csv').open('w', newline='') as stream:
         writer = csv.writer(stream, lineterminator='\n')

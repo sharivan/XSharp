@@ -27,7 +27,23 @@ public partial class Player
     public bool GodMode { get => Engine.PlayerGodMode; set => Engine.PlayerGodMode = value; }
     /// <summary>Effective damage immunity. Invincible alone is the temporary
     /// gameplay state and must remain safe for scene controllers to save/restore.</summary>
-    public bool IsDamageImmune => GodMode || Invincible || NoClip || Camouflaged;
+    public bool IsDamageImmune => GodMode || Invincible || NoClip || Camouflaged || protectedDuringActorPass;
+
+    [XSharp.Serialization.NotSerializable] private bool protectedDuringActorPass;
+    [XSharp.Serialization.NotSerializable] private bool startedRecoilProtection;
+
+    protected override void AdvanceInvincibility()
+    {
+        // Strict X1 $0C13 is sampled before decrement. TAScar 636 is
+        // protected through actor contact, and recovery at 668 stores 60.
+        if (Physics is StrictMegaManXPhysicsProfile && Engine.UpdatePlayerPhysicsBeforeActors)
+        {
+            if (startedRecoilProtection)
+                return;
+            protectedDuringActorPass = RemainingInvincibilityFrames == 1;
+        }
+        base.AdvanceInvincibility();
+    }
     protected override bool IgnoreDamage => GodMode || NoClip || Camouflaged;
 
     internal void ReleaseCaptureForCheat()

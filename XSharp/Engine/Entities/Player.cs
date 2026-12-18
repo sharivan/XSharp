@@ -1617,6 +1617,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
 
     protected override void OnThink()
     {
+        protectedDuringActorPass = startedRecoilProtection = false;
         if (X1VictoryActive)
         {
             base.OnThink();
@@ -1722,6 +1723,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
         {
             RecoverBodyBarrier();
             MakeInvincible(60, true);
+            startedRecoilProtection = true;
             if (UsesX1Charge && Engine.SelectedSpecialWeapon == null)
                 UpdateX1BusterInput();
             if (Landed)
