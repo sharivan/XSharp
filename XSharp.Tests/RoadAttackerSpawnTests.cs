@@ -1,3 +1,4 @@
+using Moq.Protected;
 using XSharp.Enemies.X1;
 using XSharp.Tools.Enemies;
 using XSharp.Engine;
@@ -514,7 +515,7 @@ public partial class CommonEnemyIntegrationTests
                 carrier.Emit(origin - shift);
                 emitted = true;
                 delivered++;
-            }, retired);
+            }, retired, _ => throw new InvalidOperationException());
             carrier.Origin = flight.Position - shift;
             player.Origin = new Vector(sample[3], 431) - shift;
             if (sample[0] == 5 && sample[1] <= 475)
@@ -1201,13 +1202,14 @@ public partial class CommonEnemyIntegrationTests
 
     [Theory]
     [InlineData(false, false, false, -1)]
+    [InlineData(false, false, false, -1, true)]
     [InlineData(true, false, false, -1)]
     [InlineData(true, true, false, -1)]
     [InlineData(true, true, true, -1)]
     [InlineData(true, false, false, 1)]
     [InlineData(true, false, false, 181)]
     [InlineData(true, false, false, 271)]
-    public void RoadAttackerCarrierWaitsForPlayerThenCreatesLinkedVehicles(bool encounter, bool cancel, bool replaceBounds, int loseAnchorAfter)
+    public void RoadAttackerCarrierWaitsForPlayerThenCreatesLinkedVehicles(bool encounter, bool cancel, bool replaceBounds, int loseAnchorAfter, bool missingRoad = false)
     {
         Prepare(typeof(RoadAttacker));
         Set("cameraConstraints", new List<Vector>());
@@ -1218,6 +1220,12 @@ public partial class CommonEnemyIntegrationTests
             new PrecacheAction(type) { Called = true };
         var player = Target();
         typeof(BaseEngine).GetProperty("World")!.SetValue(engine, new XSharp.Engine.World.World(4, 32));
+        // A lower road changes the passenger's touchdown, hence the release tick.
+        int landingY = encounter ? 448 : 464;
+        Moq.Mock.Get(engine).Protected().Setup<XSharp.Engine.World.Scene>("CreateScene", Moq.Protected.ItExpr.IsAny<int>())
+            .Returns<int>(id => new Moq.Mock<XSharp.Engine.World.Scene>(id).Object);
+        for (int x = 7424; !missingRoad && x < 7568; x += 16)
+            engine.World.ForegroundLayout.AddMap((x, landingY), CollisionData.SOLID);
         player.Origin = (7007, 436);
         engine.Content.RegisterModule(new XSharp.Enemies.X1.X1EnemiesModule());
         var fixture = LevelPackageTests.Fixture();
@@ -1297,6 +1305,12 @@ public partial class CommonEnemyIntegrationTests
         {
             arrivals++;
             Assert.True(player.InputLocked);
+            var arriving = Assert.Single(engine.Entities.OfType<RoadAttackerPassenger>());
+            Assert.Equal(244, (arriving.Origin.X.RawValue >> 8) & 255);
+            Assert.Equal(38, (arriving.Origin.Y.RawValue >> 8) & 255);
+            Get<EntitySet<Entity>>("spawnedEntities").Remove(arriving);
+            FinishSpawn(arriving);
+            Assert.True(arriving.Alive);
             if (encounter)
                 Signal("TrackEncounter", passenger);
         };
@@ -1351,9 +1365,55 @@ public partial class CommonEnemyIntegrationTests
         Assert.Equal(7286, engine.CameraConstraintsBox.Left.Floor());
         Assert.Equal(7286 + engine.Camera.Width.Floor(), engine.CameraConstraintsBox.Right.Floor());
         player.Origin = (7400, 436);
+        int arrivalTicks = 0;
+        // Simulate the previous occupant's fractional bytes remaining in $0EA8.
+        engine.UseOriginalObjectSlots = true;
+        var enemySlots = RoadAttackerCarrier.EnemySlots(engine);
+        Assert.True(enemySlots.TryReserveUntilDeath(carrier, out _));
+        Assert.True(enemySlots.Pool.TryAllocate(5000, out var oldSlot));
+        Assert.Equal(0xEA8, oldSlot.Address);
+        enemySlots.Pool.Release(5000, new Vector(FixedSingle.FromSubpixels(244), FixedSingle.FromSubpixels(38)));
+        var passengerType = typeof(RoadAttackerPassenger);
+        Get<Dictionary<string, PrecacheAction>>("precacheActions")[passengerType.AssemblyQualifiedName!] =
+            new(passengerType) { Called = true };
+        var entryEvents = new List<string>();
+        carrier.PassengerLanded += _ =>
+        {
+            Assert.True(player.InputLocked);
+            Assert.Equal(landingY - 34, carrier.PassengerOrigin.Y.Floor());
+            var actor = Assert.Single(engine.Entities.OfType<RoadAttackerPassenger>());
+            Assert.Equal(actor.Origin, carrier.PassengerOrigin);
+            Assert.Equal(244, (actor.Origin.X.RawValue >> 8) & 255);
+            // The lower floor adds three displacements of 5.75 px.
+            Assert.Equal(encounter ? 38 : 102, (actor.Origin.Y.RawValue >> 8) & 255);
+            Assert.Equal(13, enemySlots.Pool.FreeCount);
+            entryEvents.Add("landed");
+        };
+        carrier.EncounterReady += _ =>
+        {
+            Assert.False(player.InputLocked);
+            entryEvents.Add("ready");
+        };
         for (int i = 0; i < 1600 && !carrier.MarkedToRemove; i++)
+        {
+            if (arrivals == 1 && player.InputLocked)
+                arrivalTicks++;
             Advance();
+        }
         Assert.Equal(1, arrivals);
+        Assert.True(Assert.Single(engine.Entities.OfType<RoadAttackerPassenger>()).MarkedToRemove);
+        Assert.Equal(carrier.MarkedToRemove ? 15 : 14, enemySlots.Pool.FreeCount);
+        if (missingRoad)
+        {
+            Assert.Empty(entryEvents);
+            Assert.False(player.InputLocked);
+            Assert.True(carrier.MarkedToRemove);
+            Assert.Equal(6976, engine.CameraConstraintsBox.Left.Floor());
+            Assert.Equal(7680, engine.CameraConstraintsBox.Right.Floor());
+            return;
+        }
+        Assert.Equal(new[] { "landed", "ready" }, entryEvents);
+        Assert.Equal(encounter ? 417 : 420, arrivalTicks);
         Assert.False(player.InputLocked);
         Assert.InRange(carrier.BossOrigin.X.Floor() - 7318 - 180, -9, 8);
         if (encounter)

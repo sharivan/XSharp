@@ -24,6 +24,54 @@ public sealed class IntroRoadAttackerTests
     }
 
     [Fact]
+    public void RoadAttackerPassengerLandsOnTheShippedIntroRoad()
+    {
+        static string TestDirectory([System.Runtime.CompilerServices.CallerFilePath] string source = "") =>
+            Path.GetDirectoryName(source)!;
+        using var file = File.OpenRead(Path.Combine(TestDirectory(), "../XSharp.LevelSandbox/Assets/Levels/X1/00.xlevel"));
+        var data = XSharp.Engine.IO.LevelPackage.Read(file).Entries;
+        var layout = data["layouts/layouts.json"][0].GetProperty("scenes");
+        var scenes = data["scenes/scenes.json"];
+        var blocks = data["blocks/blocks.json"];
+        var maps = data["tilemaps/ForegroundTilemap.json"].GetProperty("maps");
+        byte Terrain(X1TerrainSample point)
+        {
+            int x = point.X, y = point.Y;
+            int scene = layout[y / 256][x / 256].GetInt32();
+            int block = scenes[scene].GetProperty("blocks")[y / 32 % 8][x / 32 % 8].GetInt32();
+            int map = blocks[block].GetProperty("maps")[y / 16 % 2][x / 16 % 2].GetInt32();
+            return maps[map].GetProperty("collision").GetByte();
+        }
+
+        var samples = File.ReadLines(Path.Combine(AppContext.BaseDirectory, "Fixtures", "Intro", "passenger.csv"))
+            .Skip(1).Select(line => Array.ConvertAll(line.Split(','), int.Parse)).ToArray();
+        Assert.Equal(427, samples.Length);
+        // Only position is initialized on allocation. The old occupant's
+        // image, velocity and floor flags have no meaning until the next tick.
+        var actor = new RoadAttackerArrival(new Vector(samples[0][4] / 256.0, samples[0][5] / 256.0));
+        int ticks = 0;
+        for (int i = 1; i < samples.Length; i++)
+        {
+            var r = samples[i];
+            if (r[1] == samples[i - 1][1])
+                continue;
+            actor.Advance(Terrain);
+            ticks++;
+            // During the final transfer compare the last video sample of this clock.
+            while (i + 1 < samples.Length && samples[i + 1][1] == r[1])
+                r = samples[++i];
+            int[] actual = [actor.Phase, actor.Step, actor.Position.X.RawValue >> 8,
+                actor.Position.Y.RawValue >> 8, actor.Upward, actor.Image, actor.ImageTime,
+                actor.Landed ? 1 : 0, actor.Ready ? 0 : 1];
+            Assert.True(actual.SequenceEqual(r[2..]),
+                $"Frame {r[0]} expected {string.Join(',', r[2..])}, got {string.Join(',', actual)}");
+        }
+        Assert.Equal(417, ticks);
+        Assert.True(actor.Ready);
+        Assert.False(actor.Aborted);
+    }
+
+    [Fact]
     public void RoadAttackerCarrierFollowsBothMoviesAcrossTheSaveBoundary()
     {
         var motion = new RoadCarrierMotion(7040, 256);
@@ -35,7 +83,7 @@ public sealed class IntroRoadAttackerTests
             clock = r[2];
             // Other actors consume RNG too. Replay only the duration selection.
             int Random() => r[6] switch { 200 => 0, 30 => 2, 100 => 4, 60 => 6, _ => throw new InvalidDataException(line) };
-            motion.Advance(r[3], (r[2] & 1) == 0, Random, _ => drops.Add(r[1]), r[4]);
+            motion.Advance(r[3], (r[2] & 1) == 0, Random, _ => drops.Add(r[1]), r[4], _ => throw new InvalidOperationException());
             int[] actual = [motion.Phase, motion.TurnTimer, motion.DropTimer,
                 motion.Position.X.RawValue >> 8, motion.Position.Y.RawValue >> 8, motion.Horizontal * 32];
             Assert.True(actual.SequenceEqual(r[5..]), $"Expected {line}, actual {string.Join(',', actual)}");
@@ -49,7 +97,8 @@ public sealed class IntroRoadAttackerTests
             var r = Array.ConvertAll(line.Split(','), int.Parse);
             if (clock != r[2])
                 motion.Advance(r[3], (r[2] & 1) == 0, () => throw new InvalidOperationException(),
-                    _ => throw new InvalidOperationException(), 2);
+                    _ => throw new InvalidOperationException(), 2,
+                    terrain: p => (byte)(p.Y >= 448 ? 0x35 : 0));
             clock = r[2];
             int[] actual = [motion.Step, motion.TurnTimer, motion.Position.X.RawValue >> 8,
                 motion.Position.Y.RawValue >> 8, motion.Horizontal * 32,
@@ -68,6 +117,7 @@ public sealed class IntroRoadAttackerTests
             if (clock != r[1])
                 motion.Advance(0, (r[1] & 1) == 0, () => throw new InvalidOperationException(),
                     _ => throw new InvalidOperationException(), 2,
+                    terrain: _ => throw new InvalidOperationException(),
                     signals: new CarrierSignals(r[2], r[3] != 0, r[4] != 0, r[5] != 0));
             clock = r[1];
             int[] actual = [motion.Step, motion.TurnTimer, motion.Position.X.RawValue >> 8,

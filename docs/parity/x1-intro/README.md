@@ -526,12 +526,56 @@ $1E from clip 5 frame 478 through clip 6 frame 636. The six bytes at
 $0BAC..$0BB1 stay constant across all 648 samples. See player-hold.json,
 regenerated from the two low-WRAM captures by audit_x1_intro.py.
 
-The first ascent ends at clock 204. The player returns to state zero on
-frame 637 during a repeated clock 209. XSharp releases after five active
-updates, approximating the landing delay without simulating the repeated
-video frames. A real encounter controller could instead signal landing.
-Without an anchor the carrier then restores the previous road limits if
-the lock has not been replaced. An unrelated input lock survives release.
+### Passenger descent and release
+
+The phase 10 carrier creates a logical passenger at $88:9773. Allocation
+writes the integer position at ship X and ship Y minus 64. With native
+slots enabled, the incoming actor keeps the fractional bytes in its slot.
+In clip 6 frame 211 this is $0EA8 with fractions (244, 38) in 1/256 px.
+The allocation frame still has stale image, motion and contact fields.
+
+| Routine | Action in the captured Intro |
+| --- | --- |
+| $83:D064 | Descend by half a pixel for 84 updates, through frame 295 |
+| $83:D090 | Read the preceding clamp image timer and apply the seven offsets from $86:CFF3, through 319 |
+| $83:D64A | Start the drop at upward speed $0500 with gravity $40, on 320 |
+| $83:D68E | Integrate first, then bound stored downward speed at $0580 |
+| $83:D667 | Consume floor contact from 376 on 377 and select the landing pose |
+| $83:D6A0 | Consume the animation end flag on 392, then wait 176 updates |
+| $83:D6B1 | Start the last 60 updates on 568 |
+| $83:D6C6 | Return control to X and enter phase 4 at the first combat decision |
+
+The arrival controller models the clamp image durations (4, 4, 4, 4, 4,
+2, 2) and uses the terrain descriptor at $86:CF40. It runs separately
+from the ascent of the ship. On the last full falling steps the actual
+displacement is 5.75 pixels per update while the stored speed is 5.5.
+The foreground at Y=448 resolves the actor to Y=414 + 38/256. The ship
+finishes its first ascent at clock 204. The passenger finishes at clock
+209. This happens to be five updates later in the unmodified Intro.
+
+`passenger.csv` contains 427 observations from 211 through 637. The
+regression uses collision data from the shipped X1/00 package. It seeds
+the allocation position and checks all 417 subsequent simulation updates
+against phase, step, position, stored vertical speed, image, image time,
+floor contact and control release. During the graphics transfer the
+original holds clock 209 from 628 through 638 and releases X on 637.
+The arrival test stops at that release and compares the final observation
+of each clock in the fixture. XSharp does not insert those extra video frames.
+
+The exported carrier still raises `OnBossArrival` at allocation.
+`PassengerOrigin` follows the logical actor, `OnPassengerLanded` fires
+on floor contact while X is held and `OnEncounterReady` fires after
+release. The temporary actor relinquishes its slot at the handoff or
+on cancellation. A lower test road at Y=464 delays release by three
+updates. Missing road geometry aborts below the Intro playfield and
+releases the lock without a landing or ready event. These alternate
+scenarios are engine safeguards and are not recorded movie behavior.
+
+The test covers logical image selection, not rendered sprites. The
+arrival ends at phase 4. The combat controller and later escape actors
+are still pending. Without an encounter anchor, the carrier restores
+the previous road limits if the lock has not been replaced. An unrelated
+input lock survives release.
 
 ### Carrier return and departure
 
@@ -569,8 +613,8 @@ when the high bit at $1F2C clears.
 The regression checks step, timer, both coordinates and flight completion
 over 2,070 samples, skipping 29 repeated clocks. It supplies anchor X and
 the encounter signals from the capture. The engine test exercises the
-same inputs and outputs with a substitute anchor. Intro actor $32, the
-escape actors, graphics and encounter-driven camera changes remain pending.
+same inputs and outputs with a substitute anchor. Intro actor $32 after
+entry, escape actors, graphics and automatic camera signals remain pending.
 The extracted Intro still uses the no-anchor fallback.
 
 ### Carrier clamp (logic only)

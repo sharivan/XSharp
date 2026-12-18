@@ -19,8 +19,9 @@ internal sealed class RoadCarrierMotion
     internal Vector Arrival;
     internal bool Finished;
     private int transferTicks;
-    private int landingWait;
-    internal bool HoldingPlayer => Phase == 10 && (Step is >= 4 and < 14 || landingWait > 0);
+    internal RoadAttackerArrival Passenger;
+    internal bool HoldingPlayer => Phase == 10 && Step >= 4 &&
+        (Step < 10 || Passenger is { Ready: false, Aborted: false });
     internal Vector Position => new(x8 / 8.0, y2 / 2.0);
 
     internal RoadCarrierMotion(int x, int y)
@@ -29,8 +30,8 @@ internal sealed class RoadCarrierMotion
         y2 = y * 2;
     }
 
-    internal void Advance(int playerX, bool even, Func<int> random, Action<Vector> emit, int retired, bool roadOccupied = false,
-        CarrierSignals signals = default)
+    internal void Advance(int playerX, bool even, Func<int> random, Action<Vector> emit, int retired,
+        Func<X1TerrainSample, byte> terrain, bool roadOccupied = false, CarrierSignals signals = default)
     {
         if (Finished)
             return;
@@ -67,6 +68,7 @@ internal sealed class RoadCarrierMotion
                 Phase = 6;
                 break;
             case 10:
+                Passenger?.Advance(terrain);
                 AdvanceHandoff(playerX, roadOccupied, signals);
                 // $88:955D tracks the encounter slot before bobbing and keeps
                 // the carrier's own fraction. The ship can follow a new anchor.
@@ -126,6 +128,7 @@ internal sealed class RoadCarrierMotion
                 if (--transferTicks == 0)
                 {
                     Arrival = Position.RoundToFloor() - new Vector(0, 64);
+                    Passenger = new RoadAttackerArrival(Arrival);
                     Step = 10;
                     TurnTimer = 232;
                 }
@@ -140,17 +143,12 @@ internal sealed class RoadCarrierMotion
             case 12:
                 y2--;
                 if (--TurnTimer == 0)
-                {
                     Step = 14;
-                    // Clip 6 clocks 204..209. Repeated clocks are not game ticks.
-                    landingWait = 5;
-                }
                 break;
             // $88:9678..9718. Wait for the encounter, descend to collect
             // the passenger, then depart once boarding has completed.
             case 14:
-                if (landingWait > 0) landingWait--;
-                if (signals.Recall)
+                if (signals.Recall && !HoldingPlayer)
                 {
                     Step = 16;
                     TurnTimer = 180;
@@ -199,6 +197,7 @@ public sealed class RoadAttackerCarrier : Entity, ICameraUpdateObserver
     private bool closingBounds, panLockedView;
     private int publishedLeft, publishedRight;
     private EntityReference anchor;
+    private EntityReference<RoadAttackerPassenger> passenger;
     private bool recall, boarded, departureClear;
 
     [Input] public void TrackEncounter(Entity target) => anchor = Engine.Entities.GetReferenceTo(target);
@@ -226,12 +225,19 @@ public sealed class RoadAttackerCarrier : Entity, ICameraUpdateObserver
     [Output("OnEncounterEnded")] public event EntityEvent EncounterEnded;
 
     [Output("OnBossArrival")] public event EntityEvent BossArrival;
+    [Output("OnPassengerLanded")] public event EntityEvent PassengerLanded;
+    [Output("OnEncounterReady")] public event EntityEvent EncounterReady;
     public Vector BossOrigin => motion?.Arrival ?? Vector.NULL_VECTOR;
+    public Vector PassengerOrigin => motion?.Passenger?.Position ?? BossOrigin;
+
+    private static byte SampleRoad(X1TerrainSample point) =>
+        (byte)(Engine.World.ForegroundLayout.GetMapFrom(new Vector(point.X, point.Y) + Consts.WORLD_OFFSET)?.CollisionData ?? 0);
 
     [Precache]
     internal static void Precache()
     {
         Engine.PrecacheEntityAssets<RoadAttacker>();
+        Engine.PrecacheEntityAssets<RoadAttackerPassenger>();
         Engine.PrecacheEntityAssets<SnesObjectPoolController>();
     }
 
@@ -258,6 +264,7 @@ public sealed class RoadAttackerCarrier : Entity, ICameraUpdateObserver
         lockedLeft = -1;
         panLockedView = closingBounds = false;
         anchor = null;
+        passenger = null;
         recall = boarded = departureClear = false;
         startup = retired = 0;
     }
@@ -292,6 +299,7 @@ public sealed class RoadAttackerCarrier : Entity, ICameraUpdateObserver
             motion = new RoadCarrierMotion(7040, 256);
         }
         bool held = motion.HoldingPlayer;
+        bool landed = motion.Passenger?.Landed == true;
         int previous = motion.Step;
         bool occupied = motion.Phase == 10 && previous == 0 &&
             Engine.Entities.OfType<RoadAttacker>().Any(car => !car.MarkedToRemove && (car.Alive || car.Spawning));
@@ -306,13 +314,35 @@ public sealed class RoadAttackerCarrier : Entity, ICameraUpdateObserver
             return;
         }
         int? targetX = available && tracked.Alive ? tracked.Origin.X.Floor() : null;
-        motion.Advance(x, (Engine.FrameCounter & 1) == 0, () => Engine.RNG.NextValue(), Emit, retired, occupied,
-            new CarrierSignals(targetX, recall, boarded, departureClear));
+        motion.Advance(x, (Engine.FrameCounter & 1) == 0, () => Engine.RNG.NextValue(), Emit, retired, SampleRoad,
+            occupied, new CarrierSignals(targetX, recall, boarded, departureClear));
         Origin = motion.Position;
         if (!held && motion.HoldingPlayer)
             player.BeginEncounterHold(this);
+        if (previous == 8 && motion.Step == 10 && !SpawnPassenger())
+        {
+            Kill();
+            return;
+        }
+        if (passenger is not null)
+        {
+            if (passenger.Target is not { MarkedToRemove: false } body || motion.Passenger.Aborted)
+            {
+                Kill();
+                return;
+            }
+            body.Origin = motion.Passenger.Position;
+        }
+        if (!landed && motion.Passenger?.Landed == true)
+            PassengerLanded?.Invoke(this);
         if (held && !motion.HoldingPlayer)
+        {
             player.EndEncounterHold(this);
+            EncounterReady?.Invoke(this);
+            ReleasePassenger();
+            // An output may attach a live or pending encounter actor.
+            available = anchor?.Target is { MarkedToRemove: false } actor && (actor.Alive || actor.Spawning);
+        }
         if (motion.CameraLeft >= 0 && lockedLeft < 0)
         {
             lockedLeft = motion.CameraLeft;
@@ -334,8 +364,37 @@ public sealed class RoadAttackerCarrier : Entity, ICameraUpdateObserver
             Kill();
     }
 
+    // $88:9773 writes integer coordinates only. Preserve the subpixels
+    // from the previous owner of the passenger's slot until the handoff.
+    private bool SpawnPassenger()
+    {
+        if (Engine.Entities.Count >= Consts.MAX_ENTITIES - 1)
+            return false;
+        var slots = EnemySlots(Engine);
+        if (slots?.Pool.HasFree == false)
+            return false;
+        passenger = Engine.Entities.Create<RoadAttackerPassenger>();
+        var body = passenger.Target;
+        body.Origin = motion.Arrival;
+        body.Spawn();
+        if (slots != null)
+        {
+            if (!slots.TryReserveUntilDeath(body, out var slot))
+                return false;
+            body.Origin = motion.Passenger.Position = slot.ApplyFractions(motion.Arrival);
+        }
+        return true;
+    }
+
+    private void ReleasePassenger()
+    {
+        passenger?.Target?.Kill();
+        passenger = null;
+    }
+
     protected override void OnDeath()
     {
+        ReleasePassenger();
         Engine.Player?.EndEncounterHold(this);
         var bounds = Engine.CameraConstraintsBox;
         if (lockedLeft >= 0 && bounds.Left == publishedLeft && bounds.Right == publishedRight)

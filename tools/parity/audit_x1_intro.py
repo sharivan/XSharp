@@ -235,6 +235,23 @@ def return_rows(directory):
                int(carrier[1] == 4))
 
 
+def passenger_rows(directory):
+    scene = (directory / 'scene.bin').read_bytes()
+    # $0EA8 is allocated by the carrier. Stop at the first combat decision.
+    for frame in range(211, 638):
+        start = frame * SIZE
+        a = scene[start + 0xEA8:start + 0xEE8]
+        if not a[0] or a[10] != 0x32:
+            raise ValueError(f'Unexpected encounter actor at {frame}')
+        if frame == 211 and (scene[start - SIZE + 0xEA8] or
+                             any(a[i] != scene[start - SIZE + 0xEA8 + i] for i in (4, 7))):
+            raise ValueError('Unexpected arrival slot reuse')
+        yield (frame, scene[start + 0xB9C], a[2], a[3],
+               int.from_bytes(a[4:7], 'little'), int.from_bytes(a[7:10], 'little'),
+               int.from_bytes(a[28:30], 'little', signed=True), a[23] & 127, a[19],
+               int(bool(a[43] & 4)), int(scene[start + 0xBAA] == 0x1E))
+
+
 def handoff_rows(captures):
     previous = None
     for clip, first, last in ((5, 477, 489), (6, 1, 623)):
@@ -550,6 +567,11 @@ def main():
         writer.writerow(('frame', 'clock', 'phase', 'drillStep', 'x', 'y', 'horizontal', 'upward',
                          'image', 'headPhase', 'headX', 'headY', 'cameraX', 'cameraY', 'dispatch'))
         writer.writerows(crusher_rows(args.captures / '0'))
+    with (args.output / 'passenger.csv').open('w', newline='') as stream:
+        writer = csv.writer(stream, lineterminator='\n')
+        writer.writerow(('frame', 'clock', 'phase', 'step', 'x256', 'y256', 'up256',
+                         'image', 'imageTime', 'floor', 'held'))
+        writer.writerows(passenger_rows(args.captures / '6'))
     with (args.output / 'return.csv').open('w', newline='') as stream:
         writer = csv.writer(stream, lineterminator='\n')
         writer.writerow(('frame', 'clock', 'targetX', 'recall', 'boarded', 'clear', 'step', 'timer',

@@ -99,6 +99,7 @@
     <None Include="../docs/parity/x1-intro/encounter-camera.csv" Link="Fixtures/Intro/encounter-camera.csv" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../docs/parity/x1-intro/handoff-camera.csv" Link="Fixtures/Intro/handoff-camera.csv" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../docs/parity/x1-intro/handoff.csv" Link="Fixtures/Intro/handoff.csv" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../docs/parity/x1-intro/passenger.csv" Link="Fixtures/Intro/passenger.csv" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../docs/parity/x1-intro/return.csv" Link="Fixtures/Intro/return.csv" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../docs/parity/x1-intro/clamp.csv" Link="Fixtures/Intro/clamp.csv" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../docs/parity/x1-intro/delivery.csv" Link="Fixtures/Intro/delivery.csv" CopyToOutputDirectory="PreserveNewest" />

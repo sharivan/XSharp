@@ -8,6 +8,20 @@ from audit_x1_lifetimes import native_actors, compare
 
 
 class IntroTests(unittest.TestCase):
+    def test_passenger_entry_and_player_release(self):
+        path = Path(__file__).resolve().parents[2] / 'docs/parity/x1-intro/passenger.csv'
+        with path.open() as stream:
+            rows = [tuple(map(int, row)) for row in list(csv.reader(stream))[1:]]
+        self.assertEqual([r[0] for r in rows], list(range(211, 638)))
+        self.assertEqual([r[:1] + r[2:4] for p, r in zip(rows, rows[1:]) if p[2:4] != r[2:4]],
+                         [(212, 0, 1), (295, 2, 0), (296, 2, 1), (319, 36, 0), (320, 36, 2),
+                          (377, 36, 4), (392, 36, 6), (568, 36, 8), (637, 4, 0)])
+        self.assertEqual([r[0] for p, r in zip(rows, rows[1:]) if p[1] == r[1]], list(range(629, 638)))
+        self.assertEqual({r[4] for r in rows}, {7490 * 256 + 244})
+        self.assertEqual([r[0] for r in rows[1:] if r[9]], list(range(376, 638)))
+        self.assertEqual({r[5] for r in rows[1:] if r[9]}, {414 * 256 + 38})
+        self.assertEqual([r[0] for r in rows if not r[10]], [637])
+
     def test_intro_recoil_entry(self):
         path = Path(__file__).resolve().parents[2] / 'docs/parity/x1-intro/recoil.csv'
         with path.open() as stream:
