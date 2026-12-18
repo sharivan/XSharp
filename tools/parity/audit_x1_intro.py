@@ -253,9 +253,9 @@ def passenger_rows(directory):
 
 
 def encounter_opening_rows(directory):
-    # From input release through the camera takeover. Keep repeated clocks.
+    # From input release through the lift before dialogue. Keep repeated clocks.
     scene = (directory / 'scene.bin').read_bytes()
-    for frame in range(637, 814):
+    for frame in range(637, 989):
         d = scene[frame * SIZE:(frame + 1) * SIZE]
         if len(d) != SIZE or not d[0xEA8] or d[0xEB2] != 0x32:
             raise ValueError(f'Unexpected encounter actor at {frame}')
@@ -279,7 +279,7 @@ def encounter_opening_rows(directory):
         yield (frame, d[0xB9C], a[2], a[3], *position(0xEA8), *velocity(0xEA8),
                a[23] & 127, a[19], int(bool(a[43] & 4)), a[39] & 127, a[39] >> 7,
                *position(0xBA8), d[0xBAA], d[0xC2F], d[0xC26],
-               *projectile(0x1428), *projectile(0x1468))
+               *projectile(0x1428), *projectile(0x1468), int.from_bytes(d[0xBA6:0xBA8], 'little'))
 
 
 def handoff_rows(captures):
@@ -607,7 +607,7 @@ def main():
         writer.writerow(('frame', 'clock', 'phase', 'step', 'x256', 'y256', 'vx256', 'up256',
                          'image', 'imageTime', 'floor', 'hp', 'hit', 'playerX', 'playerY',
                          'playerPhase', 'stunned', 'capture', 'shot1', 'shot1X', 'shot1Y',
-                         'shot1Vx', 'shot1Up', 'shot2', 'shot2X', 'shot2Y', 'shot2Vx', 'shot2Up'))
+                         'shot1Vx', 'shot1Up', 'shot2', 'shot2X', 'shot2Y', 'shot2Vx', 'shot2Up', 'rng'))
         writer.writerows(encounter_opening_rows(args.captures / '6'))
     with (args.output / 'return.csv').open('w', newline='') as stream:
         writer = csv.writer(stream, lineterminator='\n')

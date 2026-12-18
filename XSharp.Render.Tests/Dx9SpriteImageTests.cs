@@ -21,7 +21,7 @@ namespace XSharp.Render.Tests;
 public sealed class Dx9SpriteImageTests
 {
     [Fact]
-    public void RoadAttackerPassengerRetainsAllSixIntroPosesWithoutSheetBackground()
+    public void RoadAttackerPassengerRetainsIntroPosesAndShotsWithoutSheetBackground()
     {
         WithDevice((engine, device) =>
         {
@@ -43,20 +43,34 @@ public sealed class Dx9SpriteImageTests
 
             var poses = sheet.GetFrameSequence("Original");
             // The duplicates on the second idle row match the standing and first contact poses.
-            (int X, int Y, int Height)[] crops =
-                [(68, 240, 56), (8, 376, 67), (128, 241, 55), (188, 242, 54), (248, 243, 53), (139, 385, 58)];
+            (int X, int Y, int Width, int Height)[] crops =
+            [
+                (68, 240, 55, 56), (8, 376, 55, 67), (128, 241, 55, 55), (188, 242, 55, 54),
+                (248, 243, 55, 53), (139, 385, 55, 58), (8, 306, 55, 60), (68, 307, 55, 59),
+                (128, 309, 55, 57), (188, 307, 55, 59), (248, 306, 55, 60), (308, 307, 55, 59),
+                (368, 309, 55, 57), (428, 307, 55, 59), (10, 453, 55, 55), (70, 454, 55, 54),
+                (130, 456, 55, 52), (15, 519, 47, 55), (67, 518, 75, 56), (147, 518, 81, 56),
+                (17, 585, 44, 51), (66, 584, 75, 52), (146, 584, 82, 52),
+                (71, 650, 78, 52), (154, 646, 78, 56)
+            ];
             Assert.Equal(crops.Length, poses.Count);
-            for (int i = 0; i < poses.Count; i++)
+            for (int i = 0; i < crops.Length; i++)
+                Check(poses[i], crops[i]);
+            var stun = sheet.GetFrameSequence("Stun");
+            Assert.Equal(4, stun.Count);
+            Check(stun[0], (413, 987, 16, 15));
+            Check(stun[2], (432, 988, 13, 13));
+
+            void Check(SpriteSheet.Frame frame, (int X, int Y, int Width, int Height) crop)
             {
-                var (left, top, height) = crops[i];
-                var frame = poses[i];
-                Assert.Equal(55, frame.BoundingBox.Width.Floor());
+                var (left, top, width, height) = crop;
+                Assert.Equal(width, frame.BoundingBox.Width.Floor());
                 Assert.Equal(height, frame.BoundingBox.Height.Floor());
                 var data = frame.Texture.LockRectangle();
                 try
                 {
                     for (int y = 0; y < height; y++)
-                    for (int x = 0; x < 55; x++)
+                    for (int x = 0; x < width; x++)
                     {
                         var pixel = bitmap.GetPixel(left + x, top + y);
                         int index = Marshal.ReadByte(data.DataPointer + y * data.Pitch + x);

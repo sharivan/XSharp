@@ -2,6 +2,7 @@ using System;
 using XSharp.Engine;
 using XSharp.Engine.Entities;
 using XSharp.Engine.Graphics;
+using XSharp.Engine.Entities.Enemies;
 using XSharp.Graphics;
 using XSharp.Math.Fixed;
 using XSharp.Math.Fixed.Geometry;
@@ -10,7 +11,7 @@ namespace XSharp.Enemies.X1;
 
 // The carrier advances the arrival once per update. Rendering must also
 // handle a pose selected before the factory activates the sprite.
-internal sealed class RoadAttackerPassenger : Sprite
+internal sealed partial class RoadAttackerPassenger : Enemy
 {
     internal const string Sheet = "X1IntroPassenger";
     private int frame;
@@ -28,6 +29,10 @@ internal sealed class RoadAttackerPassenger : Sprite
     [Precache]
     internal static void Precache()
     {
+        var shared = ArmorSoldier.Data.Art.OriginalAnimation;
+        _ = shared.Read(shared.Table, false);
+        _ = XSharp.Objects.X1.NativeRideArmorData.PunchDamage;
+        Engine.PrecacheEntityAssets<IntroStunShot>();
         var palette = Engine.PrecachePalette(Sheet, Colors);
         var sheet = Engine.CreateSpriteSheet(Sheet, true, true);
         sheet.CurrentPalette = palette;
@@ -48,6 +53,29 @@ internal sealed class RoadAttackerPassenger : Sprite
         poses.AddFrame(27, 20, 188, 242, 55, 54, 1, false);  // 14
         poses.AddFrame(27, 19, 248, 243, 55, 53, 1, false);  // 15
         poses.AddFrame(27, 24, 8, 238, 55, 58, 1, false);    // 16
+
+        // $AF:C637 walk, C6A4 dash, C657 punch and C6BD dash punch.
+        for (int i = 0; i < 8; i++)
+        {
+            int inset = (i & 3) switch { 0 => 0, 2 => 3, _ => 1 };
+            poses.AddFrame(27, 26 - inset, 8 + i * 60, 306 + inset, 55, 60 - inset, 1, false);
+        }
+        poses.AddFrame(25, 21, 10, 453, 55, 55, 1, false);
+        poses.AddFrame(23, 20, 70, 454, 55, 54, 1, false);
+        poses.AddFrame(22, 18, 130, 456, 55, 52, 1, false);
+        poses.AddFrame(20, 21, 15, 519, 47, 55, 1, false);
+        poses.AddFrame(27, 22, 67, 518, 75, 56, 1, false);
+        poses.AddFrame(27, 22, 147, 518, 81, 56, 1, false);
+        poses.AddFrame(18, 17, 17, 585, 44, 51, 1, false);
+        poses.AddFrame(25, 18, 66, 584, 75, 52, 1, false);
+        poses.AddFrame(25, 18, 146, 584, 82, 52, 1, false);
+
+        poses.AddFrame(27, 18, 71, 650, 78, 52, 1, false);  // 33
+        poses.AddFrame(27, 22, 154, 646, 78, 56, 1, false); // 32
+
+        var stun = sheet.AddFrameSquence("Stun");
+        stun.AddFrame(8, 8, 413, 987, 16, 15, 2, true);
+        stun.AddFrame(6, 6, 432, 988, 13, 13, 2, false);
     }
 
     protected override void OnCreate()
@@ -59,13 +87,13 @@ internal sealed class RoadAttackerPassenger : Sprite
         InitialAnimationName = "Original";
     }
 
-    protected override Box GetHitbox() => Box.EMPTY_BOX;
     protected override void DoPhysics() { }
 
     protected override void OnSpawn()
     {
         base.OnSpawn();
         Direction = Direction.LEFT;
+        ContactDamage = 0;
         CheckTouchingEntities = CheckCollisionWithWorld = CheckCollisionWithSolidSprites = false;
         KillOnOffscreen = Animating = false;
         CurrentAnimation.CurrentFrame = frame;

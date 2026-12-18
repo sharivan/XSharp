@@ -1200,6 +1200,105 @@ public partial class CommonEnemyIntegrationTests
         Assert.Equal("384", origin.GetProperty("y").GetString());
     }
 
+    private void PreparePassenger()
+    {
+        var passengerSheet = new MemorySheet();
+        RoadAttackerPassenger.AddFrames(passengerSheet);
+        Get<Dictionary<string, int>>("spriteSheetsByName")[RoadAttackerPassenger.Sheet] = Get<List<SpriteSheet>>("spriteSheets").Count;
+        Get<List<SpriteSheet>>("spriteSheets").Add(passengerSheet);
+        Get<Dictionary<string, int>>("precachedPalettesByName")[RoadAttackerPassenger.Sheet] = 0;
+        var passengerType = typeof(RoadAttackerPassenger);
+        Get<Dictionary<string, PrecacheAction>>("precacheActions")[passengerType.AssemblyQualifiedName!] =
+            new(passengerType) { Called = true };
+        var shot = typeof(IntroStunShot);
+        Get<Dictionary<string, PrecacheAction>>("precacheActions")[shot.AssemblyQualifiedName!] = new(shot) { Called = true };
+    }
+
+    [Fact]
+    public void RoadAttackerPassengerLiveShotsCaptureAndReleasePlayer()
+    {
+        PrepareEventSpawning();
+        PreparePassenger();
+        var player = Target();
+        player.Health = 2;
+        player.Origin = (7318, 431);
+        engine.NoCameraConstraints = true;
+        engine.Camera.SetOrigin((7414, 384), false);
+        var type = typeof(RoadAttackerCarrier);
+        Get<Dictionary<string, PrecacheAction>>("precacheActions")[type.AssemblyQualifiedName!] = new(type) { Called = true };
+        var carrier = engine.Entities.Create<RoadAttackerCarrier>().Target;
+        var actor = engine.Entities.Create<RoadAttackerPassenger>().Target;
+        var rows = File.ReadLines(Path.Combine(AppContext.BaseDirectory, "Fixtures", "Intro", "encounter-opening.csv"))
+            .Skip(1).Select(line => Array.ConvertAll(line.Split(','), int.Parse)).ToArray();
+        var entry = new RoadAttackerArrival((7490 + 244 / 256.0, 414 + 38 / 256.0)) { Upward = -1408 };
+        actor.Origin = entry.Position;
+        actor.Spawn();
+        engine.spawnedEntities.Remove(actor);
+        FinishSpawn(actor);
+        actor.BeginCombat(entry);
+        player.GodMode = true;
+        Assert.False(actor.TryStun(player));
+        player.GodMode = false;
+        player.NoClip = true;
+        Assert.False(actor.TryStun(player));
+        player.NoClip = false;
+        engine.UseOriginalObjectSlots = true;
+        var pool = SnesObjectPoolController.GetOrCreate(engine, 0x1428, 64, 8).Pool;
+        Assert.True(pool.TryAllocate(5000, out _));
+        Assert.True(pool.TryAllocate(5001, out _));
+        pool.Release(5000, (40 / 256.0, 152 / 256.0));
+        pool.Release(5001, (40 / 256.0, 88 / 256.0));
+        engine.RNG.UpdateSeed((ushort)rows[0][28]);
+        static byte Floor(X1TerrainSample point) => point.Y >= 448 ? (byte)CollisionData.SOLID : (byte)0;
+        var shots = new List<IntroStunShot>();
+        var camera = File.ReadLines(Path.Combine(AppContext.BaseDirectory, "Fixtures", "Intro", "encounter-camera.csv"))
+            .Skip(1).Select(line => Array.ConvertAll(line.Split(','), int.Parse)).ToDictionary(r => r[0], r => r[4]);
+        for (int frame = 639; frame <= 988; frame++)
+        {
+            if (camera.TryGetValue(frame - 1, out int left))
+                engine.Camera.SetOrigin((left + 128, 384), false);
+            engine.RNG.NextValue();
+            foreach (var shot in engine.Entities.OfType<IntroStunShot>().Where(s => s.Spawning).ToArray())
+            {
+                engine.spawnedEntities.Remove(shot);
+                FinishSpawn(shot);
+                shots.Add(shot);
+            }
+            if (frame <= 781)
+                player.Origin = (rows[frame - 637][13] / 256.0, rows[frame - 637][14] / 256.0);
+            actor.AdvanceCombat(carrier, player, Floor);
+            if (frame is 680 or 691)
+                actor.Combat.Hit(1, true);
+            foreach (var shot in shots.Where(s => !s.MarkedToRemove))
+            {
+                shot.PreThink();
+                shot.DoFrame();
+                shot.PostThink();
+            }
+            if (frame == 988)
+                break;
+            Assert.False(actor.MarkedToRemove);
+            var row = rows[frame - 637];
+            Assert.True(row[28] == engine.RNG.Value, $"RNG at {frame}");
+            Assert.Equal((row[2], row[3], row[8], row[9]),
+                (actor.Combat.Phase, actor.Combat.Step, actor.Combat.Image, actor.Combat.ImageTime));
+            Assert.Equal(new Vector(row[4] / 256.0, row[5] / 256.0), actor.Origin);
+            Assert.True((frame >= 781) == player.IsCaptured, $"Capture at {frame}");
+            Assert.Equal(new Vector(row[13] / 256.0, row[14] / 256.0), player.Origin);
+            for (int i = 0; i < shots.Count; i++)
+            {
+                Assert.True((row[18 + 5 * i] < 0) == shots[i].MarkedToRemove, $"Lifetime of shot {i} at {frame}");
+                if (!shots[i].MarkedToRemove)
+                    Assert.Equal(new Vector(row[19 + 5 * i] / 256.0, row[20 + 5 * i] / 256.0), shots[i].Origin);
+            }
+        }
+        Assert.Equal(2, shots.Count);
+        Assert.True(actor.MarkedToRemove);
+        Assert.False(player.IsCaptured);
+        Assert.True(shots.TrueForAll(shot => shot.MarkedToRemove));
+        Assert.Equal(8, pool.FreeCount);
+    }
+
     [Theory]
     [InlineData(false, false, false, -1)]
     [InlineData(false, false, false, -1, true)]
@@ -1378,14 +1477,7 @@ public partial class CommonEnemyIntegrationTests
         Assert.True(enemySlots.Pool.TryAllocate(5000, out var oldSlot));
         Assert.Equal(0xEA8, oldSlot.Address);
         enemySlots.Pool.Release(5000, new Vector(FixedSingle.FromSubpixels(244), FixedSingle.FromSubpixels(38)));
-        var passengerSheet = new MemorySheet();
-        RoadAttackerPassenger.AddFrames(passengerSheet);
-        Get<Dictionary<string, int>>("spriteSheetsByName")[RoadAttackerPassenger.Sheet] = Get<List<SpriteSheet>>("spriteSheets").Count;
-        Get<List<SpriteSheet>>("spriteSheets").Add(passengerSheet);
-        Get<Dictionary<string, int>>("precachedPalettesByName")[RoadAttackerPassenger.Sheet] = 0;
-        var passengerType = typeof(RoadAttackerPassenger);
-        Get<Dictionary<string, PrecacheAction>>("precacheActions")[passengerType.AssemblyQualifiedName!] =
-            new(passengerType) { Called = true };
+        PreparePassenger();
         var entryEvents = new List<string>();
         carrier.PassengerLanded += _ =>
         {
@@ -1405,12 +1497,24 @@ public partial class CommonEnemyIntegrationTests
             Assert.False(player.InputLocked);
             entryEvents.Add("ready");
         };
+        bool fighting = false;
         var poses = new List<int>();
         for (int i = 0; i < 1600 && !carrier.MarkedToRemove; i++)
         {
             if (arrivals == 1 && player.InputLocked)
                 arrivalTicks++;
             Advance();
+            if (!encounter && entryEvents.Count == 2)
+            {
+                var armor = Assert.Single(engine.Entities.OfType<RoadAttackerPassenger>());
+                Assert.False(armor.MarkedToRemove);
+                Assert.IsAssignableFrom<XSharp.Engine.Entities.Enemies.Enemy>(armor);
+                Assert.False(carrier.MarkedToRemove);
+                fighting = true;
+                armor.Kill();
+                Advance();
+                break;
+            }
             if (arrivals == 1 && player.InputLocked)
             {
                 var actor = Assert.Single(engine.Entities.OfType<RoadAttackerPassenger>());
@@ -1421,6 +1525,7 @@ public partial class CommonEnemyIntegrationTests
                 Assert.Equal(pose == 1 ? 43 : 34, (box.Bottom - box.Origin.Y).Floor());
             }
         }
+        Assert.Equal(!encounter && !missingRoad, fighting);
         Assert.Equal(missingRoad ? new[] { 0, 1 } : new[] { 0, 1, 5, 0, 2, 3, 4, 3, 2 }, poses);
         Assert.Equal(1, arrivals);
         Assert.True(Assert.Single(engine.Entities.OfType<RoadAttackerPassenger>()).MarkedToRemove);

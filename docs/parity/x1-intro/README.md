@@ -510,7 +510,8 @@ updates after the recall transition, excluding repeated clocks.
 1698. The integration test dispatches both inputs through the engine I/O
 system and checks the camera position and effective limits on all 68
 samples. It supplies the action signals and a substitute escape anchor.
-The extracted stage still requires encounter actors to issue those inputs.
+The default armor controller issues the first request on capture. The
+escape actor still needs to issue the second one.
 
 The graphics wait at $88:963C depends on the transfer queue. XSharp
 models the observed 33 updates. $88:9773 places actor $32 at integer
@@ -565,8 +566,10 @@ of each clock in the fixture. XSharp does not insert those extra video frames.
 The exported carrier still raises `OnBossArrival` at allocation.
 `PassengerOrigin` follows the logical actor, `OnPassengerLanded` fires
 on floor contact while X is held and `OnEncounterReady` fires after
-release. The temporary actor relinquishes its slot at the handoff or
-on cancellation. A lower test road at Y=464 delays release by three
+release. If the map supplies another actor via `TrackEncounter`, the
+passenger relinquishes its slot. Otherwise it keeps its position, slot
+and animation and becomes the encounter enemy. Cancellation releases
+the passenger in both cases. A lower test road at Y=464 delays release by three
 updates. Missing road geometry aborts below the Intro playfield and
 releases the lock without a landing or ready event. These alternate
 scenarios are engine safeguards and are not recorded movie behavior.
@@ -582,15 +585,10 @@ soles at actor Y + 34. The DX9 regression checks indexed pixels against
 the project sheet, including the transparent background. This does not
 establish pixel parity with a composited SNES frame.
 
-The arrival ends at phase 4. The combat controller and later escape actors
-are still pending. Without an encounter anchor, the carrier restores
-the previous road limits if the lock has not been replaced. An unrelated
-input lock survives release.
+### Combat and capture
 
-### Opening encounter reference
-
-`encounter-opening.csv` covers all 177 video samples of clip 6 from
-release through the first camera takeover. Positions and stored velocities
+`encounter-opening.csv` covers all 352 video samples of clip 6 from
+release through the lift before dialogue. Positions and stored velocities
 are in 1/256 pixels with positive upward velocity. `shot1` and `shot2`
 are the phase bytes in slots $1428 and $1468, or -1 when absent.
 Allocation retains the previous velocity until initialization. The
@@ -607,13 +605,56 @@ upper bit of the actor health byte is recorded separately as `hit`.
 | 781 | First shot enters phase 2, player phase becomes $2E and $0C2F becomes 1 |
 | 792–794 | Second shot spawns, then the actor approaches at speed -376 |
 | 812–813 | $0C26 becomes $80 and the actor enters phase $1A, then starts camera centering |
+| 933 | Walk toward player X + 32 after 120 updates |
+| 946 | The second projectile slot becomes free |
+| 962 | Enter the grab when the signed horizontal error is in [-8, 8) |
+| 970, 976, 982 | Select images 9, 33 and 32. Player phase changes to $30 on 976 |
+| 988 | Phase $1A step 8 holds image 32 at the dialogue boundary |
+
+The controller branches at $83:D0DA..D159 and $83:D6E7 on separation
+(32 and 160 pixels), remaining player HP and random draws. Below 4 HP
+the retreat replaces specific attacks. The shared walk, punch, dash and
+landing scripts use the Armor Soldier animation data. Fist positions and
+damage windows use the existing Ride Armor punch table and animation
+flags. $83:CBB2..CC45 adds recoil after movement. For a one-point hit
+from the left the next four X displacements are 192, 128, 64 and 0
+subpixels with an extra 64 downward, independent of stored speed.
 
 $83:D725 allocates type $16 at integer X ± 22 according to facing and
 Y − 30. Both shots here face left. The first shot already moves with X
 on frame 782, well before the armor walks over. $83:D755 tests the high
-bit of $0C26 for the later transition. The audit checks this ordering
-against the original recording only. These observations are independent
-of the engine arrival regression.
+bit of $0C26 for the later transition.
+
+* $81:B3DD aims via $84:A07C, $86:C072 and $86:EEB7. The low two
+  random bits select double speed when both are clear. The lifetime
+  test at $82:806E has 64 pixels of margin on each side before movement.
+  The display test at $82:80B4 uses 32 horizontal and 16 vertical after
+  movement. A hidden projectile can still occupy its slot.
+* $84:A04D starts player mode $2E. The capture motion uses an initial
+  upward speed of 512, gravity 64 and horizontal drift of 138 subpixels
+  away from the attacker. $81:B47E samples the player's integer position
+  before terrain correction, preserving the shot's fractional coordinates.
+* $83:D43B starts the camera pan. $83:D4C8 and $AF:C768 time the lift.
+  $83:D760 uses the offsets at $86:D016. Images 33 and 32 place X at
+  (-45, +9) and (-41, +3) relative to the armor, preserving X's fractions.
+  The attached projectile follows the change on the next update.
+
+The controller test uses the exported road, the release seed at $0BA6,
+the two incoming hits, prior projectile slot fractions, player HP 2 and
+player coordinates through impact. It checks the armor state, image and
+timer, contact, position, stored velocity, both shots, captured X and RNG
+through frame 988. The separate entity test supplies the recorded camera
+pan and a flat road. It checks removal timing, capture ownership, immunity
+and release of the eight-slot projectile pool. Neither test runs an
+uninterrupted movie from power-on or verifies all high-HP paths.
+
+Until the dialogue and escape actors are connected, the default encounter
+releases X at the pre-lift ground position at step 8. Losing the encounter
+anchor restores the road limits if another controller has not replaced
+them. The 360-update capture timeout protects edited roads. The electric
+effect uses existing sheet frames, some charge and firing images still
+use idle, and the captive retains his prior pose. These visuals still
+need a comparison against the original display.
 
 ### Carrier return and departure
 
@@ -677,5 +718,5 @@ before launch. This synthetic cancellation case is separate from the movies.
 The logical clamp does not draw assembly $29 yet. Neither pass exercises
 rendering or uninterrupted player input.
 
-Open checks include the ship and clamp artwork, handoff to Vile,
+Open checks include the ship and clamp artwork, dialogue and escape,
 ride contacts, rendered debris and an uninterrupted player and RNG replay.

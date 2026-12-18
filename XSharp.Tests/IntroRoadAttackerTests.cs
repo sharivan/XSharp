@@ -32,8 +32,7 @@ public sealed class IntroRoadAttackerTests
         Assert.NotNull(art);
     }
 
-    [Fact]
-    public void RoadAttackerPassengerLandsOnTheShippedIntroRoad()
+    private static Func<X1TerrainSample, byte> IntroRoad()
     {
         static string TestDirectory([System.Runtime.CompilerServices.CallerFilePath] string source = "") =>
             Path.GetDirectoryName(source)!;
@@ -52,6 +51,130 @@ public sealed class IntroRoadAttackerTests
             return maps[map].GetProperty("collision").GetByte();
         }
 
+        return Terrain;
+    }
+
+    [Fact]
+    public void RoadAttackerPassengerFightsThroughCaptureCamera()
+    {
+        var rows = File.ReadLines(Path.Combine(AppContext.BaseDirectory, "Fixtures", "Intro", "encounter-opening.csv"))
+            .Skip(1).Select(line => Array.ConvertAll(line.Split(','), int.Parse)).ToArray();
+        Assert.Equal(352, rows.Length);
+        static Vector Point(int[] row, int index) => new(row[index] / 256.0, row[index + 1] / 256.0);
+        var terrain = IntroRoad();
+        var armor = new IntroArmorCombat(new RoadAttackerArrival(Point(rows[0], 4)) { Image = 13, ImageTime = 1, Upward = -1408 });
+        // Only player movement before impact and incoming hits are external.
+        // Start at the original $0BA6 seed at release.
+        var random = new XSharp.Engine.RNG((ushort)rows[0][28]);
+        var shots = new List<(IntroStunMotion Motion, int Start, bool Right)>();
+        IntroCaptureMotion? capture = null;
+        int stunned = -1;
+        foreach (var r in rows.Skip(2))
+        {
+            int frame = r[0];
+            random.NextValue(); // shared gameplay tick before the projectile and actor pools
+            var player = Point(r, 13);
+            foreach (var (shot, start, right) in shots)
+                if (frame == start + 1)
+                    shot.Aim(player, right, random.NextValue());
+            if (capture != null)
+            {
+                capture.Advance(terrain);
+                player = capture.Position;
+                Assert.Equal((r[17] & 128) != 0, capture.Ready);
+            }
+            armor.Advance(player.X.Floor(), 2, capture?.Ready == true, () => random.NextValue(), terrain,
+                (origin, right) =>
+                {
+                    var slot = shots.Count == 0 ? new Vector(40 / 256.0, 152 / 256.0) : new Vector(40 / 256.0, 88 / 256.0);
+                    shots.Add((new IntroStunMotion(origin + slot), frame, right));
+                });
+            if (capture != null)
+            {
+                capture.Grip(armor);
+                Assert.Equal(Point(r, 13), capture.Position);
+            }
+            if (r[12] != 0)
+                armor.Hit(1, true);
+            int[] actual = [armor.Phase, armor.Step, armor.Position.X.RawValue >> 8, armor.Position.Y.RawValue >> 8,
+                armor.Horizontal, armor.Upward, armor.Image, armor.ImageTime, armor.Landed ? 1 : 0];
+            Assert.True(actual.SequenceEqual(r[2..11]),
+                $"Frame {frame} expected {string.Join(',', r[2..11])}, got {string.Join(',', actual)}");
+            Assert.Equal(frame < 692 ? 0 : frame < 792 ? 1 : 2, shots.Count);
+            for (int i = 0; i < shots.Count; i++)
+            {
+                var (shot, start, _) = shots[i];
+                int index = 18 + i * 5;
+                if (r[index] < 0)
+                    continue;
+                if (frame > start + 1)
+                {
+                    shot.Advance(shot.Attached ? capture!.AttachmentPoint : player);
+                    if (stunned < 0 && shot.Touches(player, 6, 14))
+                    {
+                        stunned = frame;
+                        capture = new(player, player.X < armor.Position.X);
+                        shot.Attached = true;
+                    }
+                }
+                Assert.Equal(Point(r, index + 1), shot.Position);
+                Assert.Equal(r[index] == 2, shot.Attached);
+                if (frame > start)
+                    Assert.Equal((r[index + 3], r[index + 4]), (shot.Horizontal, shot.Upward));
+            }
+            Assert.True(random.Value == r[28], $"RNG diverged at frame {frame}");
+        }
+        Assert.Equal(781, stunned);
+    }
+
+    [Theory]
+    [InlineData(-1)]
+    [InlineData(1)]
+    public void RoadAttackerPassengerPunchExtendsAndWithdrawsWithoutMovingTheBody(int facing)
+    {
+        var origin = new Vector(100, 414);
+        var actor = new IntroArmorCombat(new RoadAttackerArrival(origin));
+        var fists = new List<int>();
+        for (int i = 0; i < 60; i++)
+        {
+            actor.Advance(100 + facing * 20, 16, false, () => 1, _ => 0, (_, _) => Assert.Fail("Unexpected shot"));
+            Assert.Equal(origin, actor.Position);
+            Assert.Equal(facing > 0, actor.Right);
+            if (actor.Fist >= 0)
+                fists.Add(actor.Fist);
+            if (actor.Phase == 4)
+                break;
+        }
+        Assert.Equal(4, actor.Phase);
+        Assert.Equal(new[] { 0, 0, 0, 0, 1, 1, 1, 1, 2, 2 }, fists);
+    }
+
+    [Theory]
+    [InlineData(31, 3, 1, 24)]
+    [InlineData(31, 4, 1, 8)]
+    [InlineData(32, 3, 1, 14)]
+    [InlineData(159, 4, 2, 6)]
+    [InlineData(160, 3, 1, 24)]
+    [InlineData(160, 4, 1, 38)]
+    public void RoadAttackerPassengerChoosesByRangeAndHealth(int dx, int hp, int roll, int phase) =>
+        Assert.Equal(phase, IntroArmorCombat.Decide(dx, hp, () => roll));
+
+    [Theory]
+    [InlineData(true, 0, 1024)]
+    [InlineData(true, 1, 512)]
+    [InlineData(false, 0, -1024)]
+    [InlineData(false, 2, -512)]
+    public void RoadAttackerPassengerAimsInBothDirections(bool right, int roll, int speed)
+    {
+        var shot = new IntroStunMotion((100, 100));
+        shot.Aim((right ? 180 : 20, 100), right, roll);
+        Assert.Equal((speed, 0), (shot.Horizontal, shot.Upward));
+    }
+
+    [Fact]
+    public void RoadAttackerPassengerLandsOnTheShippedIntroRoad()
+    {
+        var terrain = IntroRoad();
         var samples = File.ReadLines(Path.Combine(AppContext.BaseDirectory, "Fixtures", "Intro", "passenger.csv"))
             .Skip(1).Select(line => Array.ConvertAll(line.Split(','), int.Parse)).ToArray();
         Assert.Equal(427, samples.Length);
@@ -64,7 +187,7 @@ public sealed class IntroRoadAttackerTests
             var r = samples[i];
             if (r[1] == samples[i - 1][1])
                 continue;
-            actor.Advance(Terrain);
+            actor.Advance(terrain);
             ticks++;
             // During the final transfer compare the last video sample of this clock.
             while (i + 1 < samples.Length && samples[i + 1][1] == r[1])

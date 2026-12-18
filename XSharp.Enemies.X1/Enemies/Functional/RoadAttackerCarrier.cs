@@ -331,7 +331,10 @@ public sealed class RoadAttackerCarrier : Entity, ICameraUpdateObserver
                 Kill();
                 return;
             }
-            body.Sync(motion.Passenger);
+            if (body.Combat != null)
+                body.AdvanceCombat(this, player, SampleRoad);
+            else
+                body.Sync(motion.Passenger);
         }
         if (!landed && motion.Passenger?.Landed == true)
             PassengerLanded?.Invoke(this);
@@ -339,9 +342,16 @@ public sealed class RoadAttackerCarrier : Entity, ICameraUpdateObserver
         {
             player.EndEncounterHold(this);
             EncounterReady?.Invoke(this);
-            ReleasePassenger();
-            // An output may attach a live or pending encounter actor.
+            // Explicit map outputs can supply their own encounter controller.
             available = anchor?.Target is { MarkedToRemove: false } actor && (actor.Alive || actor.Spawning);
+            if (available)
+                ReleasePassenger();
+            else if (passenger?.Target is { MarkedToRemove: false } armor)
+            {
+                armor.BeginCombat(motion.Passenger);
+                TrackEncounter(armor);
+                available = true;
+            }
         }
         if (motion.CameraLeft >= 0 && lockedLeft < 0)
         {
