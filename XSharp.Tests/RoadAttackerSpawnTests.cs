@@ -696,6 +696,25 @@ public partial class CommonEnemyIntegrationTests
 
     public sealed class RoadRider : Player
     {
+        internal override void PlaySound(string name, bool ignoreUpdatesUntilFinished = false) { }
+
+        internal void BeginFall(Vector speed)
+        {
+            OnCreateResources();
+            Animating = true;
+            Direction = Direction.RIGHT;
+            SetState(PlayerState.FALL, Direction.RIGHT, 0);
+            Velocity = speed;
+        }
+
+        internal void WalkFrame(Keys keys)
+        {
+            PushKeys(keys);
+            OnThink();
+            OnPostRender();
+            DoPhysics();
+        }
+
         internal void StepPhysics() => DoPhysics();
 
         internal void SetControllerState(PlayerState value) =>
@@ -712,25 +731,94 @@ public partial class CommonEnemyIntegrationTests
         }
     }
 
+    private RoadRider PrepareRoadRider(bool controller, bool capturePhysics)
+    {
+        Get<Dictionary<string, PrecacheAction>>("precacheActions")[typeof(RoadRider).AssemblyQualifiedName!] =
+            new PrecacheAction(typeof(RoadRider)) { Called = true };
+        if (controller)
+        {
+            engine.NoCameraConstraints = true;
+            var sheet = new MemorySheet();
+            foreach (string name in new[] { "Stand", "PreWalking", "Walking", "Jumping", "GoingUp", "Falling", "Landing", "TakingDamage" })
+                sheet.AddFrameSquence(name).AddFrame(new Box(0, 0, 32, 34), Consts.HITBOX, name == "PreWalking" ? 5 : 4, name != "PreWalking");
+            Get<Dictionary<string, int>>("spriteSheetsByName")["X"] = Get<List<SpriteSheet>>("spriteSheets").Count;
+            Get<List<SpriteSheet>>("spriteSheets").Add(sheet);
+            Get<Dictionary<string, int>>("precachedSoundsByName")["X Hurt"] = 0;
+        }
+        RoadRider player = engine.Entities.Create<RoadRider>();
+        if (capturePhysics)
+            player.CapturePhysics(engine.PlayerPhysics);
+        player.PrepareRider();
+        Set("player", engine.Entities.GetReferenceTo<Player>(player));
+        return player;
+    }
+
+    public static IEnumerable<object[]> IntroRecoilSamples()
+    {
+        var rows = File.ReadLines(Path.Combine(AppContext.BaseDirectory, "Fixtures", "Intro", "recoil.csv"))
+            .Skip(1).Select(line => Array.ConvertAll(line.Split(','), int.Parse)).ToArray();
+        Assert.Equal(21, rows.Length);
+        foreach (var group in rows.Chunk(3))
+            yield return [group[0][0], group[0][1], group];
+    }
+
     [Theory]
-    [InlineData(false)]
-    [InlineData(true)]
-    public void RoadAttackerTransfersShellMotionThroughPlayerCollisionUntilCarsBeforeVile(bool continuous)
+    [MemberData(nameof(IntroRecoilSamples))]
+    public void StrictIntroRecoilStoresImpulseBeforeMoving(int clip, int hit, int[][] samples)
+    {
+        static Vector Speed(int[] sample) =>
+            new(FixedSingle.FromSubpixels(sample[5]), FixedSingle.FromSubpixels(-sample[6]));
+
+        PrepareEnemyExplosion();
+        Floor();
+        engine.PlayerPhysics = PlayerPhysicsProfile.MegaManXStrict;
+        var player = PrepareRoadRider(true, true);
+        player.Origin = (100, 80);
+        player.BeginFall(Speed(samples[0]));
+        player.Direction = samples[1][5] < 0 ? Direction.RIGHT : Direction.LEFT;
+        var origin = player.Origin;
+        player.Hurt(player, 1);
+        for (int tick = 0; tick < 3; tick++)
+        {
+            if (tick > 0)
+                player.WalkFrame(Keys.NONE);
+            Assert.True(player.TakingDamage);
+            Assert.True(player.Velocity == Speed(samples[tick]),
+                $"Clip {clip}, hit {hit}, tick {tick}: {player.Velocity}");
+            Assert.Equal(tick < 2 ? origin : origin + Speed(samples[2]), player.Origin);
+        }
+    }
+
+    [Theory]
+    [InlineData("x1")]
+    [InlineData("x2")]
+    [InlineData("x3")]
+    public void OtherProfilesKeepImmediateRecoil(string profile)
+    {
+        PrepareEnemyExplosion();
+        Floor();
+        engine.PlayerPhysics = PlayerPhysicsProfile.FromName(profile);
+        var player = PrepareRoadRider(true, true);
+        player.Origin = (100, 80);
+        player.BeginFall((1, 2));
+        player.Hurt(player, 1);
+        Assert.Equal(new Vector(player.Physics.RecoilSpeedX, player.Physics.RecoilSpeedY), player.Velocity);
+    }
+
+    [Theory]
+    [InlineData(false, false)]
+    [InlineData(true, false)]
+    [InlineData(true, true)]
+    public void RoadAttackerTransfersShellMotionThroughPlayerCollisionUntilCarsBeforeVile(bool continuous, bool controller)
     {
         Prepare(typeof(RoadAttacker));
         PrepareEnemyExplosion();
         Floor();
         for (int x = 512; x < 1024; x += 16)
             engine.World.ForegroundLayout.AddMap((x, 192), CollisionData.SOLID);
-        Get<Dictionary<string, PrecacheAction>>("precacheActions")[typeof(RoadRider).AssemblyQualifiedName!] =
-            new PrecacheAction(typeof(RoadRider)) { Called = true };
         if (continuous)
             engine.PlayerPhysics = PlayerPhysicsProfile.MegaManXStrict;
-        RoadRider player = engine.Entities.Create<RoadRider>();
-        if (continuous)
-            player.CapturePhysics(engine.PlayerPhysics);
-        player.PrepareRider();
-        Set("player", engine.Entities.GetReferenceTo<Player>(player));
+        var player = PrepareRoadRider(controller, continuous);
         var car = (RoadAttacker)Spawn(typeof(RoadAttacker));
         var motion = (RoadAttackerMotion) typeof(RoadAttacker).GetField("motion",
             System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)!.GetValue(car)!;
@@ -787,23 +875,35 @@ public partial class CommonEnemyIntegrationTests
                     player.UpdatePartition(true);
                 }
                 ((IPlayerUpdateObserver)car).BeforePlayerUpdate(player);
-                player.RefreshSolidContacts();
                 int frame = row[1];
                 var sample = rider[frame];
-                // Supply AI state transitions and the impulses that change
-                // horizontal speed. Integrate all motion through Player.DoPhysics.
-                player.SetControllerState(frame switch
+                if (controller)
                 {
-                    605 or 685 => PlayerState.FALL,
-                    < 638 or >= 675 => PlayerState.WALK,
-                    < 668 => PlayerState.TAKING_DAMAGE,
-                    < 670 => PlayerState.STAND,
-                    _ => PlayerState.PRE_WALK
-                });
-                if (frame is 605 or 638 or 669 or 671 or 676)
-                    player.Velocity = RecordedVelocity(rider[frame == 605 ? 604 : frame]);
-                if (frame is not (638 or 668 or 675 or 685))
-                    player.StepPhysics();
+                    if (frame == 605)
+                    {
+                        player.Health = rider[604][9];
+                        player.BeginFall(RecordedVelocity(rider[604]));
+                    }
+                    player.WalkFrame(sample[6] != 0 ? Keys.RIGHT : Keys.NONE);
+                }
+                else
+                {
+                    player.RefreshSolidContacts();
+                    // Supply AI state transitions and the impulses that change
+                    // horizontal speed. Integrate all motion through Player.DoPhysics.
+                    player.SetControllerState(frame switch
+                    {
+                        605 or 685 => PlayerState.FALL,
+                        < 638 or >= 675 => PlayerState.WALK,
+                        < 668 => PlayerState.TAKING_DAMAGE,
+                        < 670 => PlayerState.STAND,
+                        _ => PlayerState.PRE_WALK
+                    });
+                    if (frame is 605 or 638 or 669 or 671 or 676)
+                        player.Velocity = RecordedVelocity(rider[frame == 605 ? 604 : frame]);
+                    if (frame is not (638 or 668 or 675 or 685))
+                        player.StepPhysics();
+                }
                 Assert.True(player.Velocity == RecordedVelocity(sample),
                     $"Frame {frame} expected velocity {RecordedVelocity(sample)}, got {player.Velocity}");
                 ((IPlayerUpdateObserver)car).AfterPlayerMotion(player);
@@ -818,6 +918,27 @@ public partial class CommonEnemyIntegrationTests
                     car.Hitbox.RoundOriginToFloor()));
                 Assert.Equal(Chassis(row), car.Origin);
                 Assert.Equal(row[15], car.BodyOffset);
+                if (controller)
+                {
+                    // The damaging actor is outside this isolated player/car replay.
+                    if (frame == 637)
+                    {
+                        var incoming = player.Velocity;
+                        player.Hurt(player, 1);
+                        Assert.Equal(incoming, player.Velocity);
+                    }
+                    Assert.Equal((FixedSingle)sample[9], player.Health);
+                    var expectedState = sample[7] switch
+                    {
+                        0 => PlayerState.STAND,
+                        2 => PlayerState.PRE_WALK,
+                        4 => PlayerState.WALK,
+                        8 => PlayerState.FALL,
+                        14 => PlayerState.TAKING_DAMAGE,
+                        _ => throw new InvalidDataException($"Unexpected player mode {sample[7]}")
+                    };
+                    Assert.True(player.State == expectedState, $"Frame {frame} expected {expectedState}, got {player.State}");
+                }
                 if (row[1] == 685)
                 {
                     player.Velocity = default;

@@ -8,6 +8,19 @@ from audit_x1_lifetimes import native_actors, compare
 
 
 class IntroTests(unittest.TestCase):
+    def test_intro_recoil_entry(self):
+        path = Path(__file__).resolve().parents[2] / 'docs/parity/x1-intro/recoil.csv'
+        with path.open() as stream:
+            rows = [tuple(map(int, row)) for row in list(csv.reader(stream))[1:]]
+        self.assertEqual([r[:2] for r in rows[::3]],
+                         [(0, 2095), (0, 2187), (1, 401), (1, 493), (4, 543), (4, 637), (4, 813)])
+        for hit, start, move in zip(rows[::3], rows[1::3], rows[2::3]):
+            self.assertEqual(hit[2:5], (0, 14, 0))
+            self.assertEqual(start[2:5], (1, 14, 2))
+            self.assertEqual(move[2:5], (2, 14, 2))
+            self.assertEqual((abs(start[5]), start[6]), (138, 512))
+            self.assertEqual(move[5:], (start[5], 448))
+
     def test_road_rider_transitions_and_subpixels(self):
         path = Path(__file__).resolve().parents[2] / 'docs/parity/x1-intro/road-rider.csv'
         with path.open() as stream:
@@ -18,6 +31,11 @@ class IntroTests(unittest.TestCase):
         self.assertEqual(rows[0][1:3], (1654698, 105536))
         self.assertEqual(rows[-1][1:3], (1697976, 107072))
         self.assertEqual(rows[639 - 604][3:5], (-138, 448))
+        self.assertEqual([(b[0], b[6]) for a, b in zip(rows, rows[1:]) if a[6] != b[6]],
+                         [(643, 0), (670, 1)])
+        self.assertEqual([b[0] for a, b in zip(rows, rows[1:]) if a[9] != b[9]], [637])
+        self.assertEqual(rows[637 - 604][7:], (14, 0, 4))
+        self.assertEqual(rows[638 - 604][7:], (14, 2, 4))
 
     def test_delivered_car_slot_reuse_and_destruction(self):
         path = Path(__file__).resolve().parents[2] / 'docs/parity/x1-intro/delivered-combat.csv'

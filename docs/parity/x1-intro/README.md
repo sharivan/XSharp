@@ -186,7 +186,7 @@ underside and exact-edge cases are derived from code, not separate movies.
 
 ### Continuous rider contact in TAScar
 
-The second transfer pass starts from road-rider.csv frame 604 and runs
+The isolated physics pass starts from road-rider.csv frame 604 and runs
 strict X1 Player.DoPhysics through frame 685 without resetting position.
 It seeds velocity from frame 604 and supplies four controller changes
 (638, 669, 671, 676). Frames 638, 668, 675 and 685 retain stored velocity
@@ -200,8 +200,34 @@ feet for suspension and carry, then tests the moved player against the new
 shell. A one-pixel gap in XSharp qualifies for native contact at frame 605.
 The last walking step still receives the platform displacement on frame 637.
 The player comes back into contact at 639 during upward recoil. At 684 the
-player leaves again. Input dispatch and the attack that triggers recoil
-are still outside this test.
+player leaves again.
+
+A third pass uses the player controller. The exporter verifies the TAScar
+movie hash and reads P1 Right from Input Log.txt, rejecting unexpected
+additional buttons. The test seeds the fall at frame 604, advances normal
+input, animation and physics, then applies one damage event after frame
+637 movement. It checks player mode, HP, velocity, position, deck contact
+and suspension through frame 685. The previous test supplied the control
+states and therefore missed an extra LAND frame at 606. ConsumeFloorContact
+now dispatches the strict X1 landing before walking input when the support
+acquired the feet after the preceding player update.
+
+The actual attacking actor, level-wide RNG, full input replay from the
+movie savestate and rendered sprites are outside this isolated comparison.
+
+### Strict X1 recoil entry
+
+recoil.csv records the seven entries into mode $0E in the Intro captures.
+The hit leaves the previous motion stored in step zero. The next controller
+update enters step two with horizontal speed ±138/256 and upward speed
+512/256, without integrating that impulse. The following update moves with
+448/256 upward speed. The shell may move the player independently during
+the preparation update. The isolated recoil test checks all seven velocity
+sequences in free space, while the TAScar controller test includes the
+vehicle displacement. Immediate recoil is retained in the regular X1, X2
+and X3 profiles.
+
+### Fractional support alignment
 
 The chassis retains Y 435 + 240/256 at frame 606. Copying this fraction
 to the rider put X at 419 + 240/256 instead of 419. The coasting car opts

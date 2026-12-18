@@ -121,7 +121,7 @@ public sealed class RoadAttacker : OriginalAnimatedEnemy, ILinkedSpawn, IX1Buste
     }
 
     PlayerSolidContact IPlayerSolidContactSource.GetPlayerSolidContact(Player player) =>
-        player.TakingDamage && player.Physics is StrictMegaManXPhysicsProfile &&
+        (player.TakingDamage || player.Falling) && player.Physics is StrictMegaManXPhysicsProfile &&
         coasting && motion.Phase is 4 or 6 && Engine.UpdatePlayerPhysicsBeforeActors &&
         RoadAttackerMotion.OnDeck(player.Hitbox.RoundOriginToFloor(), Hitbox.RoundOriginToFloor())
             ? new(Direction.DOWN) : default;

@@ -105,7 +105,30 @@ def road_rows(directory, clip, first, last):
                int.from_bytes(shell[8:10], 'little') - int.from_bytes(shell[36:38], 'little'))
 
 
+def recoil_rows(captures):
+    for clip in range(len(CLIPS)):
+        scene = (captures / str(clip) / 'scene.bin').read_bytes()
+        for frame in range(1, len(scene) // SIZE - 2):
+            start = frame * SIZE + 0xBA8
+            if scene[start + 2] != 14 or scene[start - SIZE + 2] == 14:
+                continue
+            for tick in range(3):
+                pos = start + tick * SIZE
+                actor = scene[pos:pos+64]
+                yield (clip, frame, tick, actor[2], actor[3],
+                       int.from_bytes(actor[26:28], 'little', signed=True),
+                       int.from_bytes(actor[28:30], 'little', signed=True))
+
+
 def road_rider_rows(directory):
+    movie = directory / 'source.bk2'
+    meta = json.loads((directory / 'metadata.json').read_text())
+    if hashlib.sha256(movie.read_bytes()).hexdigest().upper() != meta['movie_sha256']:
+        raise ValueError('Wrong input movie for TAScar')
+    with zipfile.ZipFile(movie) as archive:
+        lines = archive.read('Input Log.txt').decode('utf-8-sig').splitlines()
+    buttons = lines[1].split('#P1 ')[1].split('|')
+    right = buttons.index('P1 Right')
     scene = (directory / 'scene.bin').read_bytes()
     for frame in range(604, 686):
         start = frame * SIZE
@@ -113,9 +136,13 @@ def road_rider_rows(directory):
         shell = scene[start + 0xF28:start + 0xF68]
         if len(shell) != 64 or shell[10] != 18:
             raise ValueError(f'Road Attacker shell absent in TAScar at {frame}')
+        pad = lines[frame + 1].split('|')[2]
+        if any(key != '.' for i, key in enumerate(pad) if i != right):
+            raise ValueError(f'Unexpected additional input in TAScar at {frame}')
         yield (frame, int.from_bytes(player[4:7], 'little'), int.from_bytes(player[7:10], 'little'),
                int.from_bytes(player[26:28], 'little', signed=True),
-               int.from_bytes(player[28:30], 'little', signed=True), shell[44])
+               int.from_bytes(player[28:30], 'little', signed=True), shell[44],
+               int(pad[right] != '.'), player[2], player[3], player[39] & 127)
 
 
 def carrier_rows(captures):
@@ -558,9 +585,13 @@ def main():
         writer.writerow(('frame', 'tick', 'carrierX', 'carrierY', 'phase', 'counter', 'x', 'y',
                          'horizontal', 'upward', 'image', 'shell', 'cooldown'))
         writer.writerows(delivery_rows(args.captures / '5'))
+    with (args.output / 'recoil.csv').open('w', newline='') as stream:
+        writer = csv.writer(stream, lineterminator='\n')
+        writer.writerow(('clip', 'hit', 'tick', 'mode', 'step', 'vx256', 'up256'))
+        writer.writerows(recoil_rows(args.captures))
     with (args.output / 'road-rider.csv').open('w', newline='') as stream:
         writer = csv.writer(stream, lineterminator='\n')
-        writer.writerow(('frame', 'x256', 'y256', 'vx256', 'up256', 'riding'))
+        writer.writerow(('frame', 'x256', 'y256', 'vx256', 'up256', 'riding', 'right', 'mode', 'step', 'hp'))
         writer.writerows(road_rider_rows(args.captures / '4'))
     with (args.output / 'road.csv').open('w', newline='') as stream:
         writer = csv.writer(stream, lineterminator='\n')

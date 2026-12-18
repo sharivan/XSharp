@@ -902,6 +902,15 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
 
     private void ConsumeFloorContact()
     {
+        // A late X1 support can acquire the feet after player physics.
+        // Dispatch landing before horizontal input, once (TAScar 605..606).
+        if (!Engine.Paused && Physics is StrictMegaManXPhysicsProfile && Falling &&
+            !WasLanded && Velocity.Y >= 0 && HasSolidContact(Direction.DOWN))
+        {
+            WasLanded = true;
+            OnLanded();
+            return;
+        }
         if (!Engine.Paused && UsesDeferredWorldFloorContact && WasLanded && base.Landed && Velocity.Y > 0 &&
             !(Physics.UseOriginalLandingTiming && (Landing || Standing)) &&
             !(Physics.UseOriginalWallSlideTiming && WallSliding))
@@ -3805,6 +3814,8 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
         DoHurtAnimation(Direction);
     }
 
+    // Retain the serialized name used by older saves. X1 hurt state $0E/00
+    // keeps the incoming speed even outside a forced pose (TAScar 637).
     private Vector? pendingFrozenRecoil;
 
     protected override bool OnTakeDamage(Sprite attacker, ref FixedSingle damage)
@@ -3824,8 +3835,8 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
         }
         Vector incoming = Velocity;
         DoHurtAnimationCore(direction, attacker?.KnockPlayerOnHurt ?? true, hyperCue);
-        if (Physics is StrictMegaManXPhysicsProfile && ForcedState == PlayerState.STAND && InputLocked &&
-            TakingDamage && Health > damage && Engine.UpdatePlayerPhysicsBeforeActors)
+        if (Physics is StrictMegaManXPhysicsProfile && TakingDamage &&
+            Health > damage && Engine.UpdatePlayerPhysicsBeforeActors)
         {
             pendingFrozenRecoil = Velocity;
             Velocity = incoming;
