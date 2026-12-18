@@ -95,6 +95,7 @@
     <None Include="../docs/parity/x1-intro/road-shots.csv" Link="Fixtures/Intro/road-shots.csv" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../docs/parity/x1-intro/recoil.csv" Link="Fixtures/Intro/recoil.csv" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../docs/parity/x1-intro/debris.csv" Link="Fixtures/Intro/debris.csv" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../docs/parity/x1-intro/bee-blader.csv" Link="Fixtures/Intro/bee-blader.csv" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../docs/parity/x1-intro/carrier.csv" Link="Fixtures/Intro/carrier.csv" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../docs/parity/x1-intro/carrier-background.csv" Link="Fixtures/Intro/carrier-background.csv" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../docs/parity/x1-intro/encounter-camera.csv" Link="Fixtures/Intro/encounter-camera.csv" CopyToOutputDirectory="PreserveNewest" />

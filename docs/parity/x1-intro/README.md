@@ -28,8 +28,44 @@ means it was not observed in the segment. Only the enemy pool is covered.
 Both Bee Bladers use slot 0E68. The first is allocated at (2804,320)
 on frame 2030, initializes at 2031 and disappears at 2411. The second
 uses (3444,320) and frames 327, 328 and 685. Both transition through
-the same phase/subphase pairs with different durations. The XSharp
-BeeBlader class still lacks a controller. Do not hardcode these timestamps.
+the same phase/subphase pairs with different durations.
+
+### Bee Blader flight and wreck
+
+`bee-blader.csv` retains the two complete initialized lifetimes, including
+the final release of the left and right camera-origin limits. The slot
+keeps the previous X fraction, clears the Y fraction and starts at Y=240.
+The first deck is at 368, the second at 400 and the lower surface at 592.
+The approach test at $82:B95D is strictly greater than X minus 128.
+$86:CC18 and $86:CC22 give bottom offsets 37 and 15. The first descent
+disables the usual four-pixel downward probe ($84:9241). Floor correction
+preserves fractions. During the wreck $82:BBBC integrates gravity before
+clamping the stored speed, so the last part of the fall advances 5.1875
+pixels per update even with a stored downward speed of 5.
+
+`IntroBeeBladerTests` supplies the recorded player X, clock, damage, initial
+X fraction and a burst choice. It checks 739 observations including 13 held
+updates, both positions, upward speed, phase, substep, image, remaining HP,
+recoil, active timers and the horizontal lock requested by the controller.
+There are 59 and 53 firing requests before the killing hits. Neither movie
+exercises the other two decisions. Their timing, population cap and the
+intact-deck exit are tested separately from the USA 1.0 dispatch and table
+at $82:B9A5–BA8F and $86:CBF8. The actor, projectiles, breakable floor and
+live camera application still need integration. These checks isolate the
+controller and do not establish whole-stage replay equivalence.
+
+The first crash creates a separate 48-byte actor ($1628, kind $08).
+$82:E5DA reads the two deck centers from $86:DA31/DA35, (2672,392)
+and (3312,424). $82:E623 removes the old roadway at center minus
+(128,40) using foreground patch 0 via $84:8011. In the Intro the stage
+table $84:B8A2 points to $84:C1B0, one vertical run of four maps followed
+by three horizontal runs of fifteen. The replacement contains nonzero
+edge tiles. Clearing a rectangular region would lose those edges.
+$82:E664 accelerates the deck by 56 units per update and clears gravity
+when velocity first exceeds 5 pixels per update, unlike the wreck. Its
+bottom offset is 23. The captured deck reaches Y=616 on frames 2386 and
+659, before the wreck bounces. This is a source note for integration,
+outside the actor fixture above.
 
 IntroMovieEnemyTests drives the production Jamminger controller from each
 allocation, including inherited subpixels. Clip 4 continues at offset 349

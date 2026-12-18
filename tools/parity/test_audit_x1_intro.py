@@ -8,6 +8,21 @@ from audit_x1_lifetimes import native_actors, compare
 
 
 class IntroTests(unittest.TestCase):
+    def test_bee_blader_flight_and_lock_windows(self):
+        path = Path(__file__).resolve().parents[2] / 'docs/parity/x1-intro/bee-blader.csv'
+        with path.open() as stream:
+            rows = [list(map(int, r.values())) for r in csv.DictReader(stream)]
+        for clip, first, last, lock, stalls in ((0, 2031, 2411, 2564, 6), (1, 328, 685, 3204, 7)):
+            flight = [r for r in rows if r[0] == clip]
+            self.assertEqual([r[1] for r in flight], list(range(first, last + 1)))
+            self.assertEqual(sum(r[4] for r in flight), 32)
+            self.assertEqual({tuple(r[-2:]) for r in flight[:-1]}, {(lock, lock)})
+            self.assertEqual(flight[-1][-2:], [0, 6912])
+            held = [(a, b) for a, b in zip(flight, flight[1:]) if a[2] == b[2]]
+            self.assertEqual(len(held), stalls)
+            for a, b in held:
+                self.assertEqual(a[5:], b[5:])
+
     def test_carrier_background_transfers_and_stalled_updates(self):
         path = Path(__file__).resolve().parents[2] / 'docs/parity/x1-intro/carrier-background.csv'
         with path.open() as stream:
