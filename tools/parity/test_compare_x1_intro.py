@@ -1,0 +1,44 @@
+import json
+import unittest
+
+from compare_x1_intro import SIZE, audit_trace, compare
+
+
+class IntroTests(unittest.TestCase):
+    def setUp(self):
+        self.scene = bytearray(2 * SIZE)
+        self.native = [None, dict(x=256, y=512, vx=0, vy=0, camera_x=1, camera_y=2, health=132, rng=3)]
+        self.row = dict(frame=1, x65536=65536, y65536=131072, vx65536=0, vy65536=0,
+                        cameraX=1, cameraY=2, hp=4, rng=3, state='STAND', alive='True', actors='')
+        self.trace = dict(clip=3, frame=1, entities=[])
+
+    def score(self):
+        return compare([self.row], self.native, self.scene, 1, 1, iter([json.dumps(self.trace)]), 3)
+
+    def test_no_rounding_or_unavailable_player_match(self):
+        self.assertEqual(1, self.score()['exact']['motionCameraHP'])
+        self.row['x65536'] += 1
+        self.assertEqual(0, self.score()['exact']['motion'])
+        self.row.update(x65536=65536, state='DYING')
+        self.assertEqual(0, self.score()['exact']['motion'])
+
+    def test_invisible_actor_and_logic_are_retained(self):
+        actor = dict(type='Jamminger', MarkedToRemove=False, x=256, y=0, phase=2, subphase=0,
+                     sprite=dict(Visible=False, vx=0, vy=0, frame=0))
+        self.trace['entities'] = [actor, dict(type='Trigger', sprite=None)]
+        self.scene[0xE68:0xE68+11] = bytes([1, 2, 0, 0, 1, 0, 0, 0, 0, 0, 0x36])
+        self.assertEqual((1, 1, True, True), audit_trace(self.trace, 3, 1, self.scene))
+        actor['phase'] = 4
+        self.assertFalse(audit_trace(self.trace, 3, 1, self.scene)[-1])
+
+    def test_unmatched_duplicate_and_empty_actor_sets(self):
+        self.assertNotIn('actorsPresent', self.score()['exact'])
+        self.scene[SIZE+0xE68] = 1
+        self.scene[SIZE+0xE68+10] = 0x36
+        self.row['actors'] = 'Jamminger:0:0;Jamminger:0:0'
+        self.assertEqual(0, self.score()['exact']['actorRoster'])
+
+    def test_reordered_trace_fails(self):
+        self.trace['frame'] = 0
+        with self.assertRaisesRegex(ValueError, 'Out-of-order'):
+            self.score()

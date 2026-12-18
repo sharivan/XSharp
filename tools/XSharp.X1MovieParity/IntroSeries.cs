@@ -1,0 +1,118 @@
+using System.Globalization;
+using System.Reflection;
+using System.IO.Compression;
+using XSharp.Engine.Entities.Enemies;
+using System.Text.Json;
+using XSharp.Engine;
+using XSharp.Engine.Content;
+using XSharp.Engine.Demos;
+using XSharp.Engine.Entities;
+using XSharp.Math.Fixed.Geometry;
+
+internal static partial class Program
+{
+    private static void TraceScene(StreamWriter trace, ReplayEngine engine, int clip, int frame)
+    {
+        // Include logical entities and invisible actors. Preserve pending births
+        // and removals separately from the live set, irrespective of visibility.
+        var entities = engine.Entities.Where(e => e.Alive || e.Spawning || e.MarkedToRemove)
+            .Select(e => new
+            {
+                type = e.GetType().Name, e.Index, e.Alive, e.Spawning, e.MarkedToRemove,
+                e.CurrentStateID, e.FrameCounter, x = e.Origin.X.RawValue, y = e.Origin.Y.RawValue,
+                sprite = e is Sprite s ? new
+                {
+                    s.Visible, s.CurrentAnimationIndex, frame = s.CurrentAnimation?.CurrentFrame,
+                    vx = s.Velocity.X.RawValue, vy = -s.Velocity.Y.RawValue, hp = s.Health.RawValue
+                } : null,
+                phase = e switch
+                {
+                    Jamminger j => (byte?)j.OriginalControl.Phase,
+                    Spiky spiky => spiky.OriginalControl.Phase,
+                    _ => null
+                },
+                subphase = e is Jamminger actor ? (byte?)actor.OriginalControl.Subphase : null
+            });
+        trace.WriteLine(JsonSerializer.Serialize(new { clip, frame, entities }));
+    }
+
+    // --intro <capture root> <level> <empty output> <first clip> <last clip>
+    // The first scene anchors the player once. No subsequent state, actor or
+    // cadence information is fed back into the simulation at clip boundaries.
+    private static int IntroSeries(ReplayEngine engine, string root, string output, int first, int last, bool paced)
+    {
+        Require(first >= 0 && first <= 5 && last >= first && last <= 6, "Invalid Intro clip range");
+        // Native checkpoint 2 in the carrier sequence has no exported starting
+        // point. The host warmed checkpoint 1, then imports the actual pose.
+        Require(engine.CurrentLevel == 0 && (!paced || last < 5), "Unsupported Intro stage or clock range");
+        using var writer = new StreamWriter(Path.Combine(output, "engine.csv"));
+        writer.WriteLine("clip,frame,x65536,y65536,vx65536,vy65536,state,hp,cameraX,cameraY,rng,alive,actors");
+        using var trace = new StreamWriter(new GZipStream(File.Create(Path.Combine(output, "scene.jsonl.gz")),
+            CompressionLevel.Fastest));
+        byte[]? previous = null;
+        for (int clip = first; clip <= last; clip++)
+        {
+            string dir = Path.Combine(root, clip.ToString(CultureInfo.InvariantCulture));
+            using var meta = JsonDocument.Parse(File.ReadAllText(Path.Combine(dir, "metadata.json")));
+            var source = meta.RootElement;
+            var moviePath = Path.Combine(dir, "source.bk2");
+            var scenePath = Path.Combine(dir, "scene.bin");
+            var movie = Bk2MovieFile.Read(moviePath);
+            var scene = File.ReadAllBytes(scenePath);
+            Require(movie.BizHawk is { Game: OriginalGame.X1, Stage: 0 } &&
+                Hash(moviePath) == source.GetProperty("movie_sha256").GetString() &&
+                Hash(scenePath) == source.GetProperty("scene_sha256").GetString() &&
+                scene.Length == 8192 * (movie.FrameCount + 1) &&
+                movie.BizHawk.LowRam.Span.SequenceEqual(scene.AsSpan(0,8192)), $"Invalid Intro snapshot {clip}");
+            Require(previous == null || previous.AsSpan().SequenceEqual(scene.AsSpan(0,8192)), "Broken Intro boundary");
+            previous = scene[^8192..];
+            int start = 0;
+            if (clip == 0)
+            {
+                // Skip title and READY. Use the production teleport handoff
+                // starting on the final pre-dispatch row of the native trace.
+                start = 233;
+                var initial = scene.AsSpan(start*8192,8192);
+                Require(initial[0xBA9] == 0 && initial[0xD3] == 4 && scene[(start+1)*8192+0xBAA] == 34,
+                    "Unexpected Intro teleport boundary");
+                int Word(int n) => BitConverter.ToUInt16(scene, start*8192+n);
+                var player = engine.Player;
+                player.Origin = (Word(0xBAD), Word(0xBB0));
+                player.Health = initial[0xBCF] & 127;
+                player.Velocity = Vector.NULL_VECTOR;
+                engine.RNG.UpdateSeed((ushort)Word(0xBA6));
+                engine.Demo.StartInputPlayback(movie, start);
+                typeof(DemoController).GetField("readyFrames", Private)!.SetValue(engine.Demo, start);
+            }
+            else if (clip == first)
+                engine.Demo.StartPartialPlayback(movie);
+            else
+                engine.Demo.StartInputPlayback(movie);
+
+            for (int frame = start + 1; frame <= movie.FrameCount; frame++)
+            {
+                // Diagnostic only. This counter is not the player clock in the Vile sequence.
+                if (paced && scene[frame*8192+0xB9C] == scene[(frame-1)*8192+0xB9C])
+                    Require(engine.Demo.TryResolveInput(XSharp.Engine.Keys.NONE, out _), "Missing held input");
+                else
+                    BaseEngine.RunSingleFrame();
+                RequireMutedOutput(engine);
+                Require(engine.Demo.Position == frame, $"Input not consumed at {clip}/{frame}");
+                TraceScene(trace, engine, clip, frame);
+                var p = engine.Player;
+                var view = engine.WorldCameraLeftTop.RoundToFloor();
+                var actors = engine.Entities.OfType<Sprite>().Where(s => (s.Alive || s.Spawning) && !s.MarkedToRemove &&
+                    s is not XSharp.Engine.Entities.HUD.HUD && s != p).Select(s =>
+                    $"{s.GetType().Name}:{s.Origin.X.Floor()}:{s.Origin.Y.Floor()}");
+                writer.WriteLine(string.Join(',', clip, frame, p?.Origin.X.RawValue, p?.Origin.Y.RawValue,
+                    p?.ControllerVelocity.X.RawValue, -p?.ControllerVelocity.Y.RawValue, p?.State,
+                    p?.Health.Floor(), view.X.Floor(), view.Y.Floor(), engine.RNG.Value, p?.Alive ?? false,
+                    string.Join(';', actors)));
+            }
+            engine.Demo.StopPlayback();
+            writer.Flush();
+            Console.WriteLine($"Intro {clip} through {movie.FrameCount}, player={engine.Player?.Origin}");
+        }
+        return 0;
+    }
+}

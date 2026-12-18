@@ -25,6 +25,49 @@ means it was not observed in the segment. Only the enemy pool is covered.
 | 5 | 489 | Cars before Vile |
 | 6 | 3107 | Vile sequence, including unclassified slots |
 
+## Continuous and segment replay
+
+Build `dotnet build tools/XSharp.X1MovieParity -c Release`, then run
+`python tools/parity/compare_x1_intro.py CAPTURES NEW_OUTPUT --check`.
+Each numbered capture directory also needs the matching `source.bk2`.
+Set `XSHARP_TEST_X1_INTRO_CAPTURES` to the capture root to include this
+partial regression in the repository suite. Use `--analyze-only` to recheck
+existing output. [Recorded measurements](replay.json) use engine 1f5118ab
+and the level hash recorded there. All playback uses muted channels.
+
+The strict X1 host runs the entire chain without further alignment, and also
+starts individual segments to separate inherited drift. The first clip
+starts on the final READY state at 233. Frames 234 to 2415 are scored. The
+other local starts use the production partial BK2 importer. Clip 5 warms
+checkpoint 1 because checkpoint 2 is unavailable in the exported level.
+Clip 6 continues clip 5 because it starts in a scripted hold. Runs named
+`paced` supply the original update counter for diagnostics only.
+
+The local results below count exact movement (X/Y and stored VX/VY with all
+fractional bits), rendered camera X/Y, and identical multisets of mapped
+enemy types and integer coordinates when either side contains any. No
+score measures all states. The host records logical and invisible entities,
+pending spawns and removals in `scene.jsonl.gz`. These observations alone
+do not establish their original-game identity or equivalence.
+
+| Clip | Motion | Camera position | Mapped actor positions |
+| --- | ---: | ---: | ---: |
+| First Bee Blader | 259/2182 | 261/2182 | 17/1362 |
+| Second Bee Blader | 8/703 | 1/703 | 0/391 |
+| Falling floor | 201/1108 | 336/1108 | 68/244 |
+| Jamminger | 349/349 | 349/349 | 37/142 |
+| TAScar | 21/1170 | 21/1170 | 0/1170 |
+| Cars before Vile | 395/489 | 393/489 | 0/416 |
+| Vile continuation | 0/3107 | 0/3107 | 0/2509 |
+
+Jamminger is a useful negative control. Motion, camera position, HP and
+RNG match throughout the local segment. At frame 81 the native slot retains
+X/Y fractions 133/256 and 88/256 while XSharp starts on whole pixels.
+Integer coordinates first differ at 83. The detailed sample also compares
+phase, subphase, velocity and animation image after actor initialization.
+No clip qualifies for whole-scene acceptance. The assertions protect only
+the currently demonstrated agreements, without freezing known mismatches.
+
 Both Bee Bladers use slot 0E68. The first is allocated at (2804,320)
 on frame 2030, initializes at 2031 and disappears at 2411. The second
 uses (3444,320) and frames 327, 328 and 685. Both transition through

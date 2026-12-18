@@ -132,7 +132,13 @@ internal static class Program
             var engine = (MovieParityEngine)BaseEngine.Engine;
             engine.CameraFocusScreenBounds = (128, 96, 0, 32);
             engine.UpdatePlayerWeaponsAfterPlayer = true;
+            // The checkpoint warmup precedes the one-time native slot import.
+            // Its proximity enemies must never claim the clip's initial slots.
+            var placements = engine.Entities.OfType<XSharp.Engine.Entities.Enemies.Enemy>()
+                .Where(e => sceneMemory != null && e.SpawnOnNear).ToArray();
+            foreach (var enemy in placements) enemy.SpawnOnNear = false;
             for (int frame = 0; frame < 420; frame++) BaseEngine.RunSingleFrame();
+            foreach (var enemy in placements) enemy.SpawnOnNear = true;
             Require(engine.Player.Alive && engine.Player.Standing, "X2 stage/player did not finish normal spawn.");
             for (int channel = 0; channel < 8; channel++) engine.GetSoundChannelByIndex(channel).Volume = 0;
 

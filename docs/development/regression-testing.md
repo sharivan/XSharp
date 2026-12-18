@@ -37,6 +37,47 @@ without an audio device. Explicit environment paths take precedence and the
 runner restores the process environment afterward. Missing external fixtures
 are reported as unavailable coverage, not as passes.
 
+## Complete BizHawk movie parity
+
+A movie qualifies only when **every** state agrees exactly from frame zero
+(including the imported initial state) through the last input. This covers X's
+position and state, all entities by stable identity including invisible actors,
+logical controllers, effects and pending spawns/removals, the camera and every
+other state. Include subpixels, velocities, timers, animation, health, camera
+position, bounds, pending destinations, follow target, transitions, RNG,
+triggers, level changes and timing. Unmapped or unobserved state means incomplete
+coverage. A partial checkpoint import, supplied original clock, tolerances,
+missing frame, or reference-driven correction cannot qualify.
+
+The mandatory `verified-movies` phase of `tools/Test-Regressions.ps1` checks
+`docs/parity/verified-movies.json` against all JSON evidence in `docs` using
+`fullSceneParityPassed`, `wholeSceneParity` and `automaticWholeSceneParity`.
+Register **every** newly proven movie with its reviewed report in the same
+change. Unregistered positive evidence, missing reports, missing or changed
+movies and incomplete comparisons fail the phase. The list starts empty.
+Zero certified movies is zero coverage. Partial checks run separately.
+
+1. Review the original capture, exact ROM revision, movie SHA-256 and complete
+   state mapping. Store the reference path relative to the repository in
+   `references`. Keep user BK2s external under `XSHARP_TEST_MOVIES` (defaults
+   to the BizHawk Movies folder). Never derive expected hashes from XSharp.
+2. A report declares `game` (x1/x2/x3), `movie`, lowercase `movieSha256`,
+   `inputs`, `complete: true`, `assisted: false`, `unmapped: []`,
+   `fullSceneParityPassed: true` and an ordered `frames` array containing
+   `frame` and four SHA-256 digests per frame. Generate these with
+   `verified_movies.digest` from canonical original states using exact integers.
+3. Supply the corresponding `tools/parity/run_<game>_full_scene.py` adapter
+   with the first approved case for each game. It must build and run the current
+   production engine muted from channel creation using only `--movie` as input
+   and write JSON lines to the new file named by `--output`. Each row contains
+   `frame`, `complete`, `assisted` and the four actual objects `player`,
+   `entities`, `camera`, `other`. All actors and the camera carry `position`
+   and `state`. Camera also has `bounds`, `requestedBounds`, `target` and
+   `transition`. Use explicit absent states where applicable.
+4. Rerun the suite. It compares every domain and stops each failed comparison
+   at its first mismatch. The runner verifies the recorded domains, ordering
+   and length. Review of each adapter's semantic coverage remains essential.
+
 ## Real MP3 regression fixtures
 
 The synthetic MPEG reservoir wrap tests always run, without ROMs or encoders.

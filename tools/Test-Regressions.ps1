@@ -141,6 +141,18 @@ try {
         Invoke-RegressionPhase $suite.name 'python' @('-m', 'unittest', 'discover', '-s', $suite.directory, '-p', 'test_*.py')
     }
     $movies = if ($env:XSHARP_TEST_MOVIES) { $env:XSHARP_TEST_MOVIES } else { Join-Path $env:ProgramFiles 'BizHawk/Movies' }
+    Invoke-RegressionPhase 'verified-movies' 'python' @(
+        'tools/parity/verified_movies.py', '--movies', $movies, '--output', (Join-Path $output 'verified-movies'))
+    if ($env:XSHARP_TEST_X1_INTRO_CAPTURES) {
+        $introBuild = @('build', 'tools/XSharp.X1MovieParity', '-c', 'Release', '--verbosity', 'quiet')
+        if ($NoRestore) { $introBuild += '--no-restore' }
+        Invoke-RegressionPhase 'intro-build' 'dotnet' $introBuild
+        Invoke-RegressionPhase 'intro-partial' 'python' @(
+            'tools/parity/compare_x1_intro.py', $env:XSHARP_TEST_X1_INTRO_CAPTURES, (Join-Path $output 'intro'), '--check')
+    }
+    else {
+        $results.Add([pscustomobject]@{ name = 'intro-partial'; skipped = $true; reason = 'XSHARP_TEST_X1_INTRO_CAPTURES not configured' })
+    }
     $iceless = Join-Path $movies 'Iceless.bk2'
     if (Test-Path -LiteralPath $iceless -PathType Leaf) {
         Invoke-RegressionPhase 'iceless-production' 'python' @('tools/parity/run_x1_validated_replay.py', '--movie', $iceless, '--output', (Join-Path $output 'iceless'))

@@ -17,6 +17,13 @@
   X1/X2/X3 differences explicit and preserve existing calibrated movie clips.
   `tools/Test-Regressions.ps1` runs the managed projects and Python suites; see
   `docs/development/regression-testing.md` for external fixtures and coverage gaps.
+- Every BizHawk movie with proven whole-scene parity must join the automated
+  suite in the same change. Register the reviewed reference in
+  `docs/parity/verified-movies.json` and run it via `tools/Test-Regressions.ps1`.
+  Require exact position and state of X, every entity (including invisible and
+  logical entities), the camera and all other states at frame zero and every
+  input frame. No skipped frames, tolerance, partial mappings, external pacing
+  or state correction may qualify. Keep partial regressions clearly separate.
 - Launch automated BizHawk instances through `tools/bizhawk/background_process.py`.
   Keep them on a private non-input desktop so startup/forms cannot interrupt the
   user's foreground work. Preserve the user's emulator configuration and movies.

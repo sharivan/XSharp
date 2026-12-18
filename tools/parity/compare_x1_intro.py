@@ -1,0 +1,204 @@
+"""Replay the seven Intro clips and measure frame agreement without realigning after errors."""
+import argparse
+from collections import Counter, defaultdict
+from contextlib import ExitStack
+import csv
+import gzip
+import hashlib
+import json
+from pathlib import Path
+import subprocess
+
+from audit_x1_intro import CLIPS, SIZE, extract
+from audit_x1_lifetimes import PLACEMENTS
+
+ROOT = Path(__file__).resolve().parents[2]
+LEVEL = ROOT / 'XSharp.LevelSandbox/Assets/Levels/X1/00.xlevel'
+HOST = ROOT / 'tools/XSharp.X1MovieParity/bin/Release/net9.0-windows7.0/XSharp.X1MovieParity.exe'
+# Type $1A scrolls a background, $3C is a HUD portrait. Neither is a world sprite.
+ACTORS = {**PLACEMENTS, 0x12: 'RoadAttackerBody', 0x1B: 'RoadAttackerClamp',
+          0x32: 'RoadAttackerPassenger', 0x33: 'Zero'}
+RUNS = [('chain', 0, 6), *[(f'local{i}', i, i) for i in range(1, 5)], ('cars', 5, 6),
+        *[(f'paced{i}', i, i) for i in (0, 1, 2, 4)]]
+
+
+def check(ok, message):
+    if not ok:
+        raise ValueError(message)
+
+
+def sha(path):
+    return hashlib.sha256(path.read_bytes()).hexdigest().upper()
+
+
+def replay(captures, output):
+    startup = subprocess.STARTUPINFO()
+    startup.dwFlags |= subprocess.STARTF_USESHOWWINDOW
+    startup.wShowWindow = 0
+    for name, first, last in RUNS:
+        mode = '--intro-paced' if name.startswith('paced') else '--intro'
+        subprocess.run([str(HOST), mode, str(captures), str(LEVEL), str(output / name), str(first), str(last)],
+                       cwd=ROOT, startupinfo=startup, check=True, timeout=600)
+
+
+def audit_trace(trace, clip, frame, memory):
+    check((trace['clip'], trace['frame']) == (clip, frame), 'Out-of-order scene trace')
+    entities = trace['entities']
+    # Keep logical entities and hidden sprites in the audit even when no
+    # native semantic mapping exists. Counts alone never certify their state.
+    logical = sum(e['sprite'] is None for e in entities)
+    hidden = sum(e['sprite'] is not None and not e['sprite']['Visible'] for e in entities)
+    original, actual = Counter(), Counter()
+    for i in range(0xE68, 0x1228, 64):
+        data = memory[i:i+64]
+        if not data[0] or data[10] != 0x36:
+            continue
+        # $01/$02 are the native phase and subphase. Before initialization
+        # the recycled slot still contains stale motion and animation bytes.
+        key = (int.from_bytes(data[4:7], 'little') * 256, int.from_bytes(data[7:10], 'little') * 256, data[1])
+        if data[1]:
+            key += (data[2], int.from_bytes(data[26:28], 'little', signed=True) * 256,
+                    int.from_bytes(data[28:30], 'little', signed=True) * 256, data[23] & 127)
+        original[key] += 1
+    for e in entities:
+        if e['type'] != 'Jamminger' or e['MarkedToRemove']:
+            continue
+        s = e['sprite']
+        key = (e['x'], e['y'], e['phase'])
+        if e['phase']:
+            key += (e['subphase'], s['vx'], s['vy'], s['frame'])
+        actual[key] += 1
+    return logical, hidden, bool(original or actual), original == actual
+
+
+def compare(rows, native, scene, first, last, trace, clip):
+    # Frame zero and any aligned start are never scored.
+    check([int(r['frame']) for r in rows] == list(range(first, last + 1)), 'Missing or reordered input')
+    counts, diff = Counter(), {}
+    for a in rows:
+        j = int(a['frame'])
+        b = native[j]
+        frame = memoryview(scene)[j*SIZE:(j+1)*SIZE]
+        line = next(trace, None)
+        check(line is not None, 'Incomplete scene trace')
+        logical, hidden, present, matches = audit_trace(json.loads(line), clip, j, frame)
+        counts['logicalObservations'] += logical
+        counts['hiddenObservations'] += hidden
+        if present:
+            counts['jammingerPresent'] += 1
+            counts['jammingerSample'] += int(matches)
+            if not matches:
+                diff.setdefault('jammingerSample', j)
+        valid = a['alive'] == 'True' and a['state'] not in ('DYING', 'NONE')
+        def exact(keys, tolerance=0):
+            return valid and all(abs(int(a[k + '65536']) - 256 * b[k]) <= tolerance for k in keys)
+
+        position = exact(('x', 'y'))
+        velocity = exact(('vx', 'vy'))
+        hp = valid and int(a['hp']) == (b['health'] & 127)
+        camera = int(a['cameraX']) == b['camera_x'] and int(a['cameraY']) == b['camera_y']
+        for key, ok in [('position', position), ('velocity', velocity), ('motion', position and velocity),
+                        ('within2px', exact(('x', 'y'), 2*65536)), ('hp', hp), ('camera', camera),
+                        ('motionCameraHP', position and velocity and hp and camera),
+                        ('rng', int(a['rng']) == b['rng'])]:
+            counts[key] += int(ok)
+            if not ok:
+                diff.setdefault(key, j)
+        if not valid:
+            diff.setdefault('playerUnavailable', j)
+
+        # Compare multisets of (type, integer X, integer Y), independent of slot order.
+        original = Counter()
+        for i in range(0xE68, 0x1228, 64):
+            kind = ACTORS.get(frame[i+10])
+            if frame[i] and kind:
+                original[kind, int.from_bytes(frame[i+5:i+7], 'little'), int.from_bytes(frame[i+8:i+10], 'little')] += 1
+        actual = Counter()
+        for item in filter(None, a['actors'].split(';')):
+            kind, x, y = item.split(':')
+            if kind in ACTORS.values():
+                actual[kind, int(x), int(y)] += 1
+        if original or actual:
+            counts['actorsPresent'] += 1
+            counts['actorPositions'] += int(original == actual)
+            counts['actorRoster'] += int(Counter(k for k, _, _ in original.elements()) ==
+                                         Counter(k for k, _, _ in actual.elements()))
+            if original != actual:
+                diff.setdefault('actorPositions', j)
+    return dict(first=first, last=last, frames=len(rows), exact=dict(counts), firstMismatch=diff)
+
+
+def report(captures, output):
+    groups = defaultdict(dict)
+    for name, first, last in RUNS:
+        with (output / name / 'engine.csv').open(encoding='utf-8-sig') as stream:
+            current = first
+            for row in csv.DictReader(stream):
+                clip = int(row['clip'])
+                check(first <= clip <= last and clip in (current, current + 1), 'Invalid clip order')
+                current = clip
+                groups[name].setdefault(clip, []).append(row)
+        check(set(groups[name]) == set(range(first, last + 1)), 'Missing clip')
+    with ExitStack() as stack:
+        traces = {name: stack.enter_context(gzip.open(output / name / 'scene.jsonl.gz')) for name in groups}
+        results = score(captures, groups, traces)
+        for trace in traces.values():
+            check(next(trace, None) is None, 'Extra scene records')
+    return dict(level=sha(LEVEL), wholeSceneParity=False, clips=results)
+
+
+def score(captures, groups, traces):
+    results = []
+    previous = None
+    for i, label in enumerate(CLIPS):
+        folder = captures / str(i)
+        source = extract(folder, label)['source']
+        check(sha(folder / 'source.bk2') == source['movie_sha256'], 'Unexpected movie')
+        check(source == json.loads((ROOT / f'docs/parity/x1-intro/{i}.json').read_text())['source'],
+              'Capture differs from reviewed reference')
+        scene = (folder / 'scene.bin').read_bytes()
+        check(previous is None or scene[:SIZE] == previous, 'Discontinuous scene')
+        previous = scene[-SIZE:]
+        with (folder / 'frames.csv').open(encoding='utf-8-sig') as stream:
+            native = [dict((k, int(v)) for k, v in row.items()) for row in csv.DictReader(stream)]
+        first, last = (234 if i == 0 else 1), source['frames']
+        runs = {}
+        for name, by_clip in groups.items():
+            if i not in by_clip:
+                continue
+            runs[name] = compare(by_clip[i], native, scene, first, last, traces[name], i)
+        results.append(dict(clip=i, movie=source['movie'], runs=runs))
+    return results
+
+
+def check_regressions(result):
+    # Enforce only demonstrated equalities. Never bless a specific mismatch.
+    section = result['clips'][3]['runs']['local3']
+    check(section['frames'] == 349, 'Expected the complete Jamminger segment')
+    for metric in ('motionCameraHP', 'rng', 'actorRoster'):
+        expected = section['exact']['actorsPresent'] if metric == 'actorRoster' else section['frames']
+        check(expected > 0 and section['exact'][metric] == expected, f'Jamminger regression: {metric}')
+    floor = result['clips'][2]['runs']['paced2']
+    check(floor['frames'] == 1108 and floor['exact']['hp'] == 1108, 'Falling road health regression')
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('captures', type=Path)
+    parser.add_argument('output', type=Path)
+    parser.add_argument('--analyze-only', action='store_true')
+    parser.add_argument('--check', action='store_true')
+    args = parser.parse_args()
+    if not args.analyze_only:
+        replay(args.captures.resolve(), args.output.resolve())
+    result = report(args.captures, args.output)
+    (args.output / 'results.json').write_text(json.dumps(result, indent=2) + '\n', encoding='utf8')
+    if args.check:
+        check_regressions(result)
+    for clip in result['clips']:
+        for name, r in clip['runs'].items():
+            print(clip['clip'], name, r['frames'], r['exact'], r['firstMismatch'])
+
+
+if __name__ == '__main__':
+    main()

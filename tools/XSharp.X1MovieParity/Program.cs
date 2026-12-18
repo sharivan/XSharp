@@ -19,7 +19,7 @@ using XSharp.Math.Fixed.Geometry;
 using Keys=XSharp.Engine.Keys;
 
 // This is an explicit diagnostic clip adapter, not a general SNES-state importer.
-internal static class Program
+internal static partial class Program
 {
     private const BindingFlags Private=BindingFlags.Instance|BindingFlags.NonPublic;
     [STAThread]
@@ -33,6 +33,16 @@ internal static class Program
                 ReplayEngine.VerifyMutedChannelFactory();
                 Console.WriteLine("Parity channel factory stays muted before startup and after logical volume restore; no playback started.");
                 return 0;
+            }
+            bool intro = args is ["--intro" or "--intro-paced", _, _, _, _, _];
+            bool paced = intro && args[0] == "--intro-paced";
+            string introRoot = intro ? Path.GetFullPath(args[1]) : "";
+            int first = intro ? int.Parse(args[4], CultureInfo.InvariantCulture) : 0;
+            int last = intro ? int.Parse(args[5], CultureInfo.InvariantCulture) : 0;
+            if (intro)
+            {
+                string dir = Path.Combine(introRoot, args[4]);
+                args = [Path.Combine(dir, "source.bk2"), dir, args[2], args[3]];
             }
             if(args.Length<4)throw new ArgumentException("movie.bk2 reference-directory imported-level.xlevel empty-output-directory [--native-cadence] [--start-frame=N] [--end-frame=N] [--initial-camera-bounds]");
             string moviePath=Path.GetFullPath(args[0]),reference=Path.GetFullPath(args[1]),levelPath=Path.GetFullPath(args[2]),output=Path.GetFullPath(args[3]);
@@ -57,8 +67,8 @@ internal static class Program
             byte[] scene=File.ReadAllBytes(scenePath);
             Require(rows.Length==movie.FrameCount+1&&rows.Select((r,i)=>r["frame"]==i).All(v=>v)&&scene.Length==rows.Length*8192,"Expected consecutive complete frame-zero reference");
             bool verifyReady=args.Contains("--verify-ready");
-            Require(verifyReady || scene[initialOffset+0xBA9]!=0,"The reference player is not initialized; startup needs its own adapter. Use an explicit supported --start-frame=N for a bounded gameplay comparison.");
-            Require(rows[startFrame]["state"] is 0 or 42,"Only idle/paused-ladder initial states have an explicit adapter");
+            Require(intro || verifyReady || scene[initialOffset+0xBA9]!=0,"The reference player is not initialized; startup needs its own adapter. Use an explicit supported --start-frame=N for a bounded gameplay comparison.");
+            Require(intro || rows[startFrame]["state"] is 0 or 42,"Only idle/paused-ladder initial states have an explicit adapter");
             using var package=ZipFile.OpenRead(levelPath);
             using var levelHeader=JsonDocument.Parse(package.GetEntry("level.json")!.Open());
             Require(levelHeader.RootElement.GetProperty("game").GetString()=="X1"&&levelHeader.RootElement.GetProperty("stageId").GetInt32()==rows[startFrame]["stage"],"Imported level does not match the reference stage");
@@ -70,7 +80,7 @@ internal static class Program
             dynamic init=new ExpandoObject();init.control=form;
             BaseEngine.Initialize(typeof(ReplayEngine),init,
                 new IGameContentModule[]{new XSharp.Enemies.X1.X1EnemiesModule(),new XSharp.Objects.X1.X1ObjectsModule(),new XSharp.Bosses.X1.X1BossesModule()},
-                new DemoGameManager("X1.MovieParity",LevelDefinition.FromFile(levelPath)){InitialCheckpoint=(ushort)rows[startFrame]["checkpoint"]},
+                new DemoGameManager("X1.MovieParity",LevelDefinition.FromFile(levelPath)){InitialCheckpoint=(ushort)(intro && first == 5 ? 1 : rows[startFrame]["checkpoint"])},
                 (Action<BaseEngine>)(engine=>
                 {
                     engine.ConsoleAutoConfig=false;
@@ -83,6 +93,8 @@ internal static class Program
             RequireMutedOutput(engine);
             for(int i=0;i<420;i++)BaseEngine.RunSingleFrame();
             Require(engine.CurrentGame==OriginalGame.X1&&engine.CurrentLevel==rows[startFrame]["stage"]&&engine.Player.Alive&&!engine.Player.NoClip&&!engine.Player.GodMode,"Wrong initial host/player configuration");
+            if (intro)
+                return IntroSeries(engine, introRoot, output, first, last, paced);
             var initial=rows[startFrame];var player=engine.Player;
             if (verifyReady)
             {
