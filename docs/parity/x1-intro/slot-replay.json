@@ -1,0 +1,589 @@
+{
+  "level": "1D50CC2A020BD69C0EDED102C19730C4E25ECF577C6FC34648330390D5827CDC",
+  "wholeSceneParity": false,
+  "clips": [
+    {
+      "clip": 0,
+      "movie": "X1 Intro Stage (ultil first Bee Blade).bk2",
+      "runs": {
+        "chain": {
+          "first": 234,
+          "last": 2415,
+          "frames": 2182,
+          "exact": {
+            "logicalObservations": 36140,
+            "hiddenObservations": 1924,
+            "position": 259,
+            "velocity": 1256,
+            "motion": 259,
+            "within2px": 684,
+            "hp": 828,
+            "camera": 261,
+            "motionCameraHP": 259,
+            "rng": 191,
+            "actorsPresent": 1362,
+            "actorPositions": 17,
+            "actorRoster": 363
+          },
+          "firstMismatch": {
+            "position": 249,
+            "motion": 249,
+            "motionCameraHP": 249,
+            "rng": 420,
+            "camera": 494,
+            "actorPositions": 501,
+            "hp": 917,
+            "velocity": 918,
+            "within2px": 918,
+            "playerUnavailable": 1485
+          }
+        },
+        "paced0": {
+          "first": 234,
+          "last": 2415,
+          "frames": 2182,
+          "exact": {
+            "logicalObservations": 36211,
+            "hiddenObservations": 1937,
+            "position": 683,
+            "velocity": 1180,
+            "motion": 683,
+            "within2px": 684,
+            "hp": 770,
+            "camera": 684,
+            "motionCameraHP": 682,
+            "rng": 186,
+            "actorsPresent": 1419,
+            "actorPositions": 138,
+            "actorRoster": 366
+          },
+          "firstMismatch": {
+            "position": 249,
+            "motion": 249,
+            "motionCameraHP": 249,
+            "rng": 420,
+            "actorPositions": 633,
+            "hp": 917,
+            "velocity": 918,
+            "within2px": 918,
+            "camera": 918,
+            "playerUnavailable": 1518
+          }
+        }
+      }
+    },
+    {
+      "clip": 1,
+      "movie": "X1 Intro Stage (ultil second Bee Blade).bk2",
+      "runs": {
+        "chain": {
+          "first": 1,
+          "last": 703,
+          "frames": 703,
+          "exact": {
+            "logicalObservations": 11348,
+            "hiddenObservations": 559,
+            "position": 0,
+            "velocity": 239,
+            "motion": 0,
+            "within2px": 0,
+            "hp": 0,
+            "camera": 0,
+            "motionCameraHP": 0,
+            "rng": 0,
+            "actorsPresent": 674,
+            "actorPositions": 0,
+            "actorRoster": 0
+          },
+          "firstMismatch": {
+            "position": 1,
+            "motion": 1,
+            "within2px": 1,
+            "hp": 1,
+            "camera": 1,
+            "motionCameraHP": 1,
+            "rng": 1,
+            "actorPositions": 11,
+            "velocity": 90,
+            "playerUnavailable": 358
+          }
+        },
+        "local1": {
+          "first": 1,
+          "last": 703,
+          "frames": 703,
+          "exact": {
+            "logicalObservations": 11951,
+            "hiddenObservations": 705,
+            "position": 8,
+            "velocity": 618,
+            "motion": 8,
+            "within2px": 10,
+            "hp": 400,
+            "camera": 1,
+            "motionCameraHP": 1,
+            "rng": 122,
+            "actorsPresent": 391,
+            "actorPositions": 0,
+            "actorRoster": 0
+          },
+          "firstMismatch": {
+            "camera": 2,
+            "motionCameraHP": 2,
+            "position": 9,
+            "motion": 9,
+            "within2px": 11,
+            "velocity": 90,
+            "actorPositions": 110,
+            "rng": 123,
+            "hp": 401
+          }
+        },
+        "paced1": {
+          "first": 1,
+          "last": 703,
+          "frames": 703,
+          "exact": {
+            "logicalObservations": 11951,
+            "hiddenObservations": 705,
+            "position": 8,
+            "velocity": 622,
+            "motion": 8,
+            "within2px": 10,
+            "hp": 400,
+            "camera": 1,
+            "motionCameraHP": 1,
+            "rng": 122,
+            "actorsPresent": 391,
+            "actorPositions": 0,
+            "actorRoster": 0
+          },
+          "firstMismatch": {
+            "camera": 2,
+            "motionCameraHP": 2,
+            "position": 9,
+            "motion": 9,
+            "within2px": 11,
+            "velocity": 90,
+            "actorPositions": 110,
+            "rng": 123,
+            "hp": 401
+          }
+        }
+      }
+    },
+    {
+      "clip": 2,
+      "movie": "X1 Intro Stage (falling floor area).bk2",
+      "runs": {
+        "chain": {
+          "first": 1,
+          "last": 1108,
+          "frames": 1108,
+          "exact": {
+            "logicalObservations": 17399,
+            "hiddenObservations": 840,
+            "position": 0,
+            "velocity": 376,
+            "motion": 0,
+            "within2px": 0,
+            "hp": 0,
+            "camera": 0,
+            "motionCameraHP": 0,
+            "rng": 0,
+            "actorsPresent": 567,
+            "actorPositions": 0,
+            "actorRoster": 0
+          },
+          "firstMismatch": {
+            "position": 1,
+            "velocity": 1,
+            "motion": 1,
+            "within2px": 1,
+            "hp": 1,
+            "camera": 1,
+            "motionCameraHP": 1,
+            "rng": 1,
+            "playerUnavailable": 1,
+            "actorPositions": 225
+          }
+        },
+        "local2": {
+          "first": 1,
+          "last": 1108,
+          "frames": 1108,
+          "exact": {
+            "logicalObservations": 20468,
+            "hiddenObservations": 1187,
+            "position": 201,
+            "velocity": 787,
+            "motion": 201,
+            "within2px": 631,
+            "hp": 907,
+            "camera": 336,
+            "motionCameraHP": 159,
+            "rng": 346,
+            "actorsPresent": 244,
+            "actorPositions": 10,
+            "actorRoster": 228
+          },
+          "firstMismatch": {
+            "camera": 1,
+            "motionCameraHP": 1,
+            "position": 202,
+            "motion": 202,
+            "velocity": 203,
+            "rng": 347,
+            "within2px": 384,
+            "actorPositions": 399,
+            "hp": 908,
+            "playerUnavailable": 908
+          }
+        },
+        "paced2": {
+          "first": 1,
+          "last": 1108,
+          "frames": 1108,
+          "exact": {
+            "logicalObservations": 20567,
+            "hiddenObservations": 1198,
+            "position": 201,
+            "velocity": 1105,
+            "motion": 201,
+            "within2px": 1108,
+            "hp": 1108,
+            "camera": 1066,
+            "motionCameraHP": 159,
+            "rng": 346,
+            "actorsPresent": 236,
+            "actorPositions": 236,
+            "actorRoster": 236
+          },
+          "firstMismatch": {
+            "camera": 1,
+            "motionCameraHP": 1,
+            "position": 202,
+            "motion": 202,
+            "velocity": 203,
+            "rng": 347
+          }
+        }
+      }
+    },
+    {
+      "clip": 3,
+      "movie": "X1 Intro Stage (Jamminger area).bk2",
+      "runs": {
+        "chain": {
+          "first": 1,
+          "last": 349,
+          "frames": 349,
+          "exact": {
+            "logicalObservations": 5116,
+            "hiddenObservations": 239,
+            "position": 0,
+            "velocity": 129,
+            "motion": 0,
+            "within2px": 0,
+            "hp": 0,
+            "camera": 0,
+            "motionCameraHP": 0,
+            "rng": 0,
+            "jammingerPresent": 142,
+            "jammingerSample": 0,
+            "actorsPresent": 142,
+            "actorPositions": 0,
+            "actorRoster": 0
+          },
+          "firstMismatch": {
+            "position": 1,
+            "velocity": 1,
+            "motion": 1,
+            "within2px": 1,
+            "hp": 1,
+            "camera": 1,
+            "motionCameraHP": 1,
+            "rng": 1,
+            "playerUnavailable": 1,
+            "jammingerSample": 81,
+            "actorPositions": 81
+          }
+        },
+        "local3": {
+          "first": 1,
+          "last": 349,
+          "frames": 349,
+          "exact": {
+            "logicalObservations": 6268,
+            "hiddenObservations": 352,
+            "position": 349,
+            "velocity": 349,
+            "motion": 349,
+            "within2px": 349,
+            "hp": 349,
+            "camera": 349,
+            "motionCameraHP": 349,
+            "rng": 349,
+            "jammingerPresent": 142,
+            "jammingerSample": 142,
+            "actorsPresent": 142,
+            "actorPositions": 142,
+            "actorRoster": 142
+          },
+          "firstMismatch": {}
+        }
+      }
+    },
+    {
+      "clip": 4,
+      "movie": "X1 Intro Stage (TAScar).bk2",
+      "runs": {
+        "chain": {
+          "first": 1,
+          "last": 1170,
+          "frames": 1170,
+          "exact": {
+            "logicalObservations": 18107,
+            "hiddenObservations": 898,
+            "jammingerPresent": 221,
+            "jammingerSample": 0,
+            "position": 0,
+            "velocity": 527,
+            "motion": 0,
+            "within2px": 0,
+            "hp": 0,
+            "camera": 0,
+            "motionCameraHP": 0,
+            "rng": 0,
+            "actorsPresent": 1170,
+            "actorPositions": 0,
+            "actorRoster": 0,
+            "roadShotsPresent": 429,
+            "roadShotsSample": 0
+          },
+          "firstMismatch": {
+            "jammingerSample": 1,
+            "position": 1,
+            "motion": 1,
+            "within2px": 1,
+            "hp": 1,
+            "camera": 1,
+            "motionCameraHP": 1,
+            "rng": 1,
+            "actorPositions": 1,
+            "velocity": 62,
+            "roadShotsSample": 243,
+            "playerUnavailable": 417
+          }
+        },
+        "local4": {
+          "first": 1,
+          "last": 1170,
+          "frames": 1170,
+          "exact": {
+            "logicalObservations": 20728,
+            "hiddenObservations": 1921,
+            "jammingerPresent": 221,
+            "jammingerSample": 221,
+            "position": 581,
+            "velocity": 1057,
+            "motion": 581,
+            "within2px": 631,
+            "hp": 810,
+            "camera": 598,
+            "motionCameraHP": 581,
+            "rng": 581,
+            "actorsPresent": 1170,
+            "actorPositions": 581,
+            "actorRoster": 1170,
+            "roadShotsPresent": 433,
+            "roadShotsSample": 250
+          },
+          "firstMismatch": {
+            "roadShotsSample": 582,
+            "position": 582,
+            "velocity": 582,
+            "motion": 582,
+            "within2px": 582,
+            "camera": 582,
+            "motionCameraHP": 582,
+            "rng": 582,
+            "actorPositions": 582,
+            "hp": 635
+          }
+        },
+        "paced4": {
+          "first": 1,
+          "last": 1170,
+          "frames": 1170,
+          "exact": {
+            "logicalObservations": 20731,
+            "hiddenObservations": 1937,
+            "jammingerPresent": 221,
+            "jammingerSample": 221,
+            "position": 751,
+            "velocity": 1123,
+            "motion": 751,
+            "within2px": 1143,
+            "hp": 812,
+            "camera": 810,
+            "motionCameraHP": 750,
+            "rng": 1155,
+            "actorsPresent": 1170,
+            "actorPositions": 925,
+            "actorRoster": 1170,
+            "roadShotsPresent": 429,
+            "roadShotsSample": 428
+          },
+          "firstMismatch": {
+            "position": 742,
+            "velocity": 742,
+            "motion": 742,
+            "camera": 742,
+            "motionCameraHP": 742,
+            "actorPositions": 743,
+            "roadShotsSample": 779,
+            "hp": 813,
+            "within2px": 814,
+            "rng": 1095
+          }
+        }
+      }
+    },
+    {
+      "clip": 5,
+      "movie": "X1 Intro Stage (cars before Vile).bk2",
+      "runs": {
+        "chain": {
+          "first": 1,
+          "last": 489,
+          "frames": 489,
+          "exact": {
+            "logicalObservations": 7335,
+            "hiddenObservations": 491,
+            "position": 0,
+            "velocity": 444,
+            "motion": 0,
+            "within2px": 0,
+            "hp": 0,
+            "camera": 0,
+            "motionCameraHP": 0,
+            "rng": 0,
+            "actorsPresent": 416,
+            "actorPositions": 0,
+            "actorRoster": 0
+          },
+          "firstMismatch": {
+            "position": 1,
+            "motion": 1,
+            "within2px": 1,
+            "hp": 1,
+            "camera": 1,
+            "motionCameraHP": 1,
+            "rng": 1,
+            "actorPositions": 1,
+            "velocity": 179
+          }
+        },
+        "cars": {
+          "first": 1,
+          "last": 489,
+          "frames": 489,
+          "exact": {
+            "logicalObservations": 8313,
+            "hiddenObservations": 491,
+            "position": 396,
+            "velocity": 444,
+            "motion": 395,
+            "within2px": 402,
+            "hp": 489,
+            "camera": 393,
+            "motionCameraHP": 391,
+            "rng": 42,
+            "actorsPresent": 416,
+            "actorPositions": 0,
+            "actorRoster": 0
+          },
+          "firstMismatch": {
+            "actorPositions": 1,
+            "camera": 2,
+            "motionCameraHP": 2,
+            "rng": 43,
+            "position": 179,
+            "velocity": 179,
+            "motion": 179,
+            "within2px": 183
+          }
+        }
+      }
+    },
+    {
+      "clip": 6,
+      "movie": "X1 Intro Stage (Vile).bk2",
+      "runs": {
+        "chain": {
+          "first": 1,
+          "last": 3107,
+          "frames": 3107,
+          "exact": {
+            "logicalObservations": 46605,
+            "hiddenObservations": 3107,
+            "position": 0,
+            "velocity": 329,
+            "motion": 0,
+            "within2px": 0,
+            "hp": 0,
+            "camera": 0,
+            "motionCameraHP": 0,
+            "rng": 0,
+            "actorsPresent": 2509,
+            "actorPositions": 0,
+            "actorRoster": 0
+          },
+          "firstMismatch": {
+            "position": 1,
+            "velocity": 1,
+            "motion": 1,
+            "within2px": 1,
+            "hp": 1,
+            "camera": 1,
+            "motionCameraHP": 1,
+            "rng": 1,
+            "actorPositions": 211
+          }
+        },
+        "cars": {
+          "first": 1,
+          "last": 3107,
+          "frames": 3107,
+          "exact": {
+            "logicalObservations": 52819,
+            "hiddenObservations": 3107,
+            "position": 0,
+            "velocity": 329,
+            "motion": 0,
+            "within2px": 0,
+            "hp": 2921,
+            "camera": 0,
+            "motionCameraHP": 0,
+            "rng": 2,
+            "actorsPresent": 2509,
+            "actorPositions": 0,
+            "actorRoster": 0
+          },
+          "firstMismatch": {
+            "position": 1,
+            "velocity": 1,
+            "motion": 1,
+            "within2px": 1,
+            "camera": 1,
+            "motionCameraHP": 1,
+            "rng": 1,
+            "actorPositions": 211,
+            "hp": 2922
+          }
+        }
+      }
+    }
+  ]
+}

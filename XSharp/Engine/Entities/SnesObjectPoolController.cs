@@ -41,6 +41,15 @@ public sealed class SnesObjectPoolController : Entity
         return true;
     }
 
+    internal bool TryRestoreUntilDeath(Entity actor, ushort address, ReadOnlySpan<byte> record)
+    {
+        if (!Pool.TryRestoreOwner(actor.Index, address, record))
+            return false;
+        actor.CameraEventSlotAddress = address;
+        actor.DeathEvent += ReleaseSlot;
+        return true;
+    }
+
     private void ReleaseSlot(Entity actor)
     {
         actor.DeathEvent -= ReleaseSlot;

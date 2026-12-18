@@ -83,7 +83,7 @@ public class Jamminger : Enemy, IFSMEntity<JammingerState, JammingerSubState>
 
     private long initializedFrame;
     private bool pendingContact;
-    public X1JammingerControl OriginalControl { get; } = new();
+    public X1JammingerControl OriginalControl { get; private set; } = new();
     public JammingerState State { get => GetState<JammingerState>(); set => SetState(value); }
     public JammingerSubState SubState { get => GetSubState<JammingerSubState>(); set => SetSubState(value); }
     public override bool OwnsWeaponCollisionPass => SpawnOnCameraColumn && Engine.UpdatePlayerPhysicsBeforeActors;
@@ -106,6 +106,17 @@ public class Jamminger : Enemy, IFSMEntity<JammingerState, JammingerSubState>
             state.RegisterSubState(JammingerSubState.LAUGHING2, "Laughing2");
         }
     }
+    internal void RestoreActiveBody(X1JammingerControl control, System.ReadOnlySpan<byte> record)
+    {
+        OriginalControl = control;
+        Health = record[0x27] & 127;
+        pendingContact = record[0x35] != 0;
+        OriginalControl.UpdateViewport(Engine.Camera.Left.Floor(), Engine.Camera.Top.Floor(),
+            Engine.Camera.Width.Floor(), Engine.Camera.Height.Floor(), false);
+        Sync();
+        LastOrigin = Origin;
+    }
+
     private void OnOriginalThink(EntityState state, long frameCounter)
     {
         if (Engine.FrameCounter != initializedFrame)

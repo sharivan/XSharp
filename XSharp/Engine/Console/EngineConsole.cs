@@ -111,6 +111,8 @@ public abstract partial class BaseEngine
         Var("snd_buster_charge_full_mode", "1", "Maximum-charge audio:0 keep volume,1 fade quieter,2 fade silent.", ConVarType.Integer, ConFlags.Archive, min: 0, max: 2);
         Var("snd_buster_charge_full_volume", "0.25", "Remaining fraction of charge volume after the maximum-charge fade (mode1).", ConVarType.Float, ConFlags.Archive, min: 0, max: 1);
         Var("snd_buster_charge_fade_time", "1.75", "Maximum-charge fade duration in seconds (0..10);0 is immediate.", ConVarType.Float, ConFlags.Archive, min: 0, max: 10);
+        Var("sv_original_object_slots", "0", "Original object capacity and slot reuse. Start LevelSandbox with --original-object-slots to enable.",
+            flags: ConFlags.ReadOnly, get: () => UseOriginalObjectSlots ? "1" : "0");
         Var("host_frame", "0", "Current simulation frame.", ConVarType.Integer, ConFlags.ReadOnly, () => FrameCounter.ToString(CultureInfo.InvariantCulture));
         Var("mapname", "", "Current level asset ID.", ConVarType.String, ConFlags.ReadOnly, () => CurrentLevelDefinition?.Id ?? "");
         Var("player_max_health", "0", "Maximum HP override (1..255); 0 restores heart-tank progression. Raising a full player's capacity also fills HP.",

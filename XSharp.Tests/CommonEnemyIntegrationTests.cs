@@ -549,6 +549,12 @@ public partial class CommonEnemyIntegrationTests : IDisposable
         shot.DoFrame();
         shot.PostThink();
         Assert.Equal(facing, shot.Direction);
+        Assert.Equal(origin, shot.Origin);
+        Assert.Equal(new Vector(sign * 4, 0), shot.Velocity);
+        typeof(BaseEngine).GetProperty(nameof(BaseEngine.FrameCounter))!.SetValue(engine, engine.FrameCounter + 1);
+        shot.PreThink();
+        shot.DoFrame();
+        shot.PostThink();
         Assert.Equal(origin + (sign * 4, 0), shot.Origin);
         Assert.Equal(new Vector(sign * 4, 0), shot.Velocity);
     }

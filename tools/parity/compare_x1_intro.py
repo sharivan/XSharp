@@ -58,7 +58,8 @@ def audit_trace(trace, clip, frame, memory):
         key = (int.from_bytes(data[4:7], 'little') * 256, int.from_bytes(data[7:10], 'little') * 256, data[1])
         if data[1]:
             key += (data[2], int.from_bytes(data[26:28], 'little', signed=True) * 256,
-                    int.from_bytes(data[28:30], 'little', signed=True) * 256, data[23] & 127)
+                    int.from_bytes(data[28:30], 'little', signed=True) * 256, data[23] & 127,
+                    (data[0x27] & 127) * 65536, bool(data[14] & 128))
         original[key] += 1
     for e in entities:
         if e['type'] != 'Jamminger' or e['MarkedToRemove']:
@@ -66,9 +67,31 @@ def audit_trace(trace, clip, frame, memory):
         s = e['sprite']
         key = (e['x'], e['y'], e['phase'])
         if e['phase']:
-            key += (e['subphase'], s['vx'], s['vy'], s['frame'])
+            key += (e['subphase'], s['vx'], s['vy'], s['frame'], s['hp'], s['Visible'])
         actual[key] += 1
     return logical, hidden, bool(original or actual), original == actual
+
+
+def audit_road_shots(entities, memory):
+    # $82:8358 allocates separately from the 15 enemy slots. An allocated
+    # projectile has coordinates immediately, but only phase 2 has velocity.
+    original, actual = Counter(), Counter()
+    for i in range(0x1428, 0x1628, 64):
+        data = memory[i:i+64]
+        if not data[0] or data[10] != 0x0A:
+            continue
+        key = (int.from_bytes(data[4:7], 'little') * 256, int.from_bytes(data[7:10], 'little') * 256, data[1])
+        if data[1]:
+            # This horizontal projectile only initializes VX, not the old VY.
+            key += (int.from_bytes(data[26:28], 'little', signed=True) * 256,)
+        original[key] += 1
+    for entity in entities:
+        if entity['type'] == 'RoadAttackerShot' and not entity['MarkedToRemove']:
+            key = (entity['x'], entity['y'], 0 if entity['Spawning'] else 2)
+            if not entity['Spawning']:
+                key += (entity['sprite']['vx'],)
+            actual[key] += 1
+    return bool(original or actual), original == actual
 
 
 def compare(rows, native, scene, first, last, trace, clip):
@@ -81,7 +104,14 @@ def compare(rows, native, scene, first, last, trace, clip):
         frame = memoryview(scene)[j*SIZE:(j+1)*SIZE]
         line = next(trace, None)
         check(line is not None, 'Incomplete scene trace')
-        logical, hidden, present, matches = audit_trace(json.loads(line), clip, j, frame)
+        sample = json.loads(line)
+        logical, hidden, present, matches = audit_trace(sample, clip, j, frame)
+        shots, equal = audit_road_shots(sample['entities'], frame)
+        if shots:
+            counts['roadShotsPresent'] += 1
+            counts['roadShotsSample'] += int(equal)
+            if not equal:
+                diff.setdefault('roadShotsSample', j)
         counts['logicalObservations'] += logical
         counts['hiddenObservations'] += hidden
         if present:
@@ -178,7 +208,27 @@ def check_regressions(result):
     for metric in ('motionCameraHP', 'rng', 'actorRoster'):
         expected = section['exact']['actorsPresent'] if metric == 'actorRoster' else section['frames']
         check(expected > 0 and section['exact'][metric] == expected, f'Jamminger regression: {metric}')
+    check(section['exact'].get('jammingerPresent') == 142 and section['exact'].get('jammingerSample') == 142,
+          f"Jamminger motion, state or image mismatch at {section['firstMismatch'].get('jammingerSample')}")
+    tascar = result['clips'][4]['runs']['local4']
+    check(tascar['exact'].get('jammingerPresent') == 221 and tascar['exact'].get('jammingerSample') == 221,
+          f"TAScar Jamminger mismatch at {tascar['firstMismatch'].get('jammingerSample')}")
+    check(tascar['frames'] == 1170, 'Incomplete TAScar segment')
+    check(tascar['exact']['actorRoster'] == 1170, 'TAScar mapped actor roster regression')
+    check(tascar['exact'].get('roadShotsPresent', 0) > 0, 'Missing TAScar shot observations')
+    for metric, first_allowed in [('actorPositions', 582), ('roadShotsSample', 582),
+                                  ('motionCameraHP', 582), ('rng', 582), ('hp', 635)]:
+        check(tascar['firstMismatch'].get(metric, 1171) >= first_allowed, f'TAScar regression: {metric}')
+    paced = result['clips'][4]['runs']['paced4']
+    check(paced['frames'] == 1170 and paced['exact']['actorRoster'] == 1170,
+          'Incomplete paced TAScar actor roster')
+    for metric, first_allowed in [('motionCameraHP', 742), ('actorPositions', 743),
+                                  ('roadShotsSample', 779), ('hp', 813), ('rng', 1095)]:
+        check(paced['exact'].get(metric, 0) > 0 and paced['firstMismatch'].get(metric, 1171) >= first_allowed,
+              f'Paced TAScar regression: {metric}')
     floor = result['clips'][2]['runs']['paced2']
+    check(floor['exact']['actorsPresent'] == floor['exact']['actorPositions'] == 236,
+          'Falling road mapped positions differ with reference pacing')
     check(floor['frames'] == 1108 and floor['exact']['hp'] == 1108, 'Falling road health regression')
 
 

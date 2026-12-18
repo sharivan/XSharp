@@ -1,4 +1,5 @@
 using System;
+using System.Buffers.Binary;
 using XSharp.Enemies.Common.Native;
 using XSharp.Math.Fixed;
 using XSharp.Math.Fixed.Geometry;
@@ -24,6 +25,41 @@ public sealed class X1JammingerControl
     public Vector Origin => new(FixedSingle.FromSubpixels(x), FixedSingle.FromSubpixels(y));
     public Vector Velocity => new(FixedSingle.FromSubpixels(Horizontal), FixedSingle.FromSubpixels(-Upward));
     public NativeSpriteAnimation Animation { get; } = new();
+
+    // The native routine dispatches $01 on the next update. Starting with
+    // Initialize would overwrite the slowdown, aim and animation cursor.
+    public static X1JammingerControl FromActiveRecord(ReadOnlySpan<byte> record)
+    {
+        if (record.Length != 64 || record[0] != 1 || record[10] != 0x36 ||
+            record[1] is not (2 or 4 or 6 or 8 or 10 or 12) || record[2] > 1 ||
+            record[1] == 4 && record[0x36] is not (0 or 2 or 4 or 6))
+            throw new ArgumentException("Invalid active Jamminger record.", nameof(record));
+
+        var body = new X1JammingerControl
+        {
+            x = record[4] | record[5] << 8 | record[6] << 16,
+            y = record[7] | record[8] << 8 | record[9] << 16,
+            Horizontal = BinaryPrimitives.ReadInt16LittleEndian(record[0x1A..]),
+            Upward = BinaryPrimitives.ReadInt16LittleEndian(record[0x1C..]),
+            accelerationX = record[0x1E], accelerationY = record[0x1F],
+            Phase = record[1], Subphase = record[2], Counter = record[0x34],
+            quadrant = record[0x36], homeX = BinaryPrimitives.ReadUInt16LittleEndian(record[0x37..]),
+            Alive = true
+        };
+        // Both selectors cycle through five images. Walk the known scripts
+        // instead of trusting a pointer into an arbitrary animation table.
+        ushort cursor = BinaryPrimitives.ReadUInt16LittleEndian(record[0x14..]);
+        body.Select((record[0x17] & 127) >= 5 ? 1 : 0);
+        for (int tick = 0; tick < 10; tick++)
+        {
+            var animation = body.Animation;
+            if (animation.ScriptAddress == cursor && animation.Remaining == record[0x13] &&
+                animation.Frame == (record[0x17] & 127))
+                return body;
+            body.Animate();
+        }
+        throw new ArgumentException("Unknown Jamminger animation cursor.", nameof(record));
+    }
 
     public void Initialize(Vector origin)
     {

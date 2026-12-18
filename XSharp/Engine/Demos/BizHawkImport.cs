@@ -5,6 +5,7 @@ using System.Linq;
 using XSharp.Engine.Content;
 using XSharp.Engine.Demos;
 using XSharp.Engine.Entities;
+using XSharp.Engine.Entities.Enemies;
 using XSharp.Gameplay.X1;
 using XSharp.Math.Fixed;
 using XSharp.Math.Fixed.Geometry;
@@ -32,12 +33,61 @@ namespace XSharp.Engine
             return position;
         }
 
+        // $83:DDB3 saves the placement X at +37 before the first chase.
+        // Only replace the bootstrap scan when every live body is identified.
+        private bool RestoreX1Jammingers(SnesObjectPoolController slots, ReadOnlySpan<byte> ram)
+        {
+            var placements = Entities.OfType<Jamminger>().Where(e => e.UseX1CameraEventSlot).ToArray();
+            if (placements.Length == 0 || placements.Any(e => e.Alive || e.Spawning || e.MarkedToRemove))
+                return false;
+
+            var bodies = new System.Collections.Generic.List<(Jamminger Actor, ushort Address, X1JammingerControl Control)>();
+            for (ushort address = 0x0E68; address < 0x1228; address += 64)
+            {
+                var record = ram.Slice(address, 64);
+                if (record[0] == 0 || record[10] != 0x36)
+                    continue;
+                if (record[1] == 0 || (record[0x27] & 127) == 0)
+                    return false;
+                int home = BinaryPrimitives.ReadUInt16LittleEndian(record[0x37..]);
+                var matches = placements.Where(e => e.ProximitySpawnOrigin.X.Floor() == home).ToArray();
+                if (matches.Length != 1 || bodies.Any(b => b.Actor == matches[0]))
+                    return false;
+                bodies.Add((matches[0], address, X1JammingerControl.FromActiveRecord(record)));
+            }
+            foreach (var (actor, address, control) in bodies)
+            {
+                var record = ram.Slice(address, 64);
+                if (!slots.TryRestoreUntilDeath(actor, address, record))
+                    throw new InvalidDataException("The imported enemy slot already has an owner.");
+                actor.Origin = control.Origin;
+                actor.Spawn();
+                spawnedEntities.Remove(actor);
+                CompleteEntitySpawn(actor);
+                actor.RestoreActiveBody(control, record);
+            }
+            return bodies.Count > 0;
+        }
+
         internal void ApplyBizHawkStart(BizHawkStart start, Vector position)
         {
             var player = Player;
+            SnesObjectPoolController enemies = null;
             var ram = start.LowRam.Span;
             if (start.Game == OriginalGame.X1)
             {
+                // X1 $00:DD61 replaces integer coordinates but retains bytes
+                // +04/+07. Restore before any camera band can claim a slot.
+                if (UseOriginalObjectSlots)
+                {
+                    enemies = SnesObjectPoolController.GetOrCreate(this, 0x0E68, 64, 15);
+                    enemies.Pool.RestoreVacantRecords(ram);
+                    // $82:833E scans the eight player shot slots separately.
+                    // The muzzle at $81:A578 also writes pixel words only.
+                    SnesObjectPoolController.GetOrCreate(this, 0x1228, 64, 8).Pool.RestoreVacantRecords(ram);
+                    // Enemy projectiles use a third pool ($82:8358).
+                    SnesObjectPoolController.GetOrCreate(this, 0x1428, 64, 8).Pool.RestoreVacantRecords(ram);
+                }
                 int left = BinaryPrimitives.ReadUInt16LittleEndian(ram[0x1E56..]);
                 int right = BinaryPrimitives.ReadUInt16LittleEndian(ram[0x1E58..]);
                 int top = BinaryPrimitives.ReadUInt16LittleEndian(ram[0x1E5A..]);
@@ -53,8 +103,9 @@ namespace XSharp.Engine
             RNG.UpdateSeed(BinaryPrimitives.ReadUInt16LittleEndian(ram[(start.PlayerSlot - 2)..]));
             Camera.SetOrigin(new Vector(start.CameraX, start.CameraY) + new Vector(Camera.Width, Camera.Width) * FixedSingle.HALF, false);
             Camera.StopMoving();
+            bool restored = enemies != null && start.PlayerInitialized && RestoreX1Jammingers(enemies, ram);
             foreach (var spawner in Entities.OfType<CameraEventSpawner>().ToArray())
-                spawner.RestartScan();
+                spawner.RestartScan(restored ? static entity => entity is not Jamminger : null);
         }
     }
 }

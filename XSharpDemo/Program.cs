@@ -132,6 +132,8 @@ internal static class Program
                     MessageBoxDefaultButton.Button2) == DialogResult.Yes;
 #if LEVEL_SANDBOX
                 engine.ConsoleCheatsByDefault = true;
+                // Allocation policy is captured when the level creates its pools.
+                engine.UseOriginalObjectSlots = args.Contains("--original-object-slots", StringComparer.OrdinalIgnoreCase);
 #endif
                 foreach (string package in assetPackages)
                     engine.RegisterAssetAssembly(System.Reflection.Assembly.LoadFrom(package));

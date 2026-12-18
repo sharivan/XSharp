@@ -1656,7 +1656,8 @@ public abstract partial class Sprite : Entity, IRenderable
     private static bool CanCarryRider(Sprite rider, Box supportBeforeMove, Box? priorFeet = null)
     {
         if (!rider.CanBeCarriedWhenLanded || !rider.Alive || rider.MarkedToRemove ||
-            rider.Static || rider.NoClip || !rider.CheckCollisionWithSolidSprites || rider.Velocity.Y < 0)
+            rider.Static || rider.NoClip || !rider.CheckCollisionWithSolidSprites ||
+            (!priorFeet.HasValue && rider.Velocity.Y < 0))
             return false;
 
         Box feet = priorFeet ?? rider.Hitbox.RoundOriginToFloor();
@@ -1670,7 +1671,8 @@ public abstract partial class Sprite : Entity, IRenderable
         CarryRider(rider, supportBeforeMove, delta, null);
 
     // An actor running after player motion may have sampled contact before
-    // the player walked. Still resolve the displacement against live geometry.
+    // the player walked or jumped. That earlier contact authorizes one last
+    // transfer even on takeoff. Resolve it against live geometry.
     protected void CarryRider(Sprite rider, Box supportBeforeMove, Vector delta, Box? priorFeet)
     {
         if (rider != null && delta != Vector.NULL_VECTOR && CanCarryRider(rider, supportBeforeMove, priorFeet))

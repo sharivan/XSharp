@@ -3,6 +3,9 @@
 User observations and requirements from2026-12-06, after the HUD icon fix.
 These remain active work; unchecked entries are not completion claims.
 
+- [ ] After calibrating the pending movies, audit X1 and X3 weapon sprites.
+  Compare normal and charged shots, animation frames, palettes, muzzle offsets
+  and impacts against the matching reference. Preserve corrected cases in tests.
 - [x] Replace oversized equipment-menu HUD symbols with the compact gameplay
   glyphs captured in all three original games; preserve their native12x11 cap.
 - [x] Correct the selected-weapon palette on X, especially X2; retain the

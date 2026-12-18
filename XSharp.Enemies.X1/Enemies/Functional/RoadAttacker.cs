@@ -52,6 +52,12 @@ public sealed class RoadAttacker : OriginalAnimatedEnemy, ILinkedSpawn, IX1Buste
         OriginalAnimation = motion.Wheels;
         body = null;
         deliveryClamp = null;
+        // $81:D5E1 runs after the camera allocator, before the shell exists.
+        if (!motion.InDelivery && DeferRoadAdmission && !CanEnterRoad())
+        {
+            RetireForProximity();
+            return;
+        }
         // $81:D6A5 cancels the delivery if either companion cannot be allocated.
         var slots = RoadAttackerCarrier.EnemySlots(Engine);
         if (motion.InDelivery && (Engine.Entities.Count > Consts.MAX_ENTITIES - 2 ||
@@ -89,16 +95,21 @@ public sealed class RoadAttacker : OriginalAnimatedEnemy, ILinkedSpawn, IX1Buste
 
     // $81:D5D1..D612 gates the ordinary road placements. The scripted
     // overhead delivery takes a different path and does not use proximity.
-    public override bool CanSpawnFromProximity()
+    private bool DeferRoadAdmission => SpawnOnCameraColumn && Engine.UseOriginalObjectSlots;
+
+    public override bool CanSpawnFromProximity() =>
+        base.CanSpawnFromProximity() && (DeferRoadAdmission || CanEnterRoad());
+
+    private bool CanEnterRoad()
     {
-        if (!base.CanSpawnFromProximity() || Engine.Player is not { } player)
+        if (Engine.Player is not { } player)
             return false;
 
         var point = Origin.RoundToFloor();
         if (point.X < player.Origin.X.Floor() || CollisionAt(point + (0, 16)) < 0x34)
             return false;
 
-        // $84:A1D0 counts other occupied type 11 slots. Pending actors
+        // $84:A1D5 counts other occupied type 11 slots. Pending actors
         // already own a slot, and the upper shells (type 12) do not count.
         int others = 0;
         foreach (var entity in Engine.Entities)
@@ -115,7 +126,16 @@ public sealed class RoadAttacker : OriginalAnimatedEnemy, ILinkedSpawn, IX1Buste
 
     protected override void ThinkOriginalControl()
     {
-        UpdateCar();
+        // $81:D551 dispatches exactly one phase. For a camera placement
+        // $81:D5E1 initialized both slots this tick. The first terrain step
+        // ($81:D6F1) belongs to the next dispatch. Weapon hits still run.
+        if (ControllerAge == 1 && SpawnOnCameraColumn && Carrier?.Target == null)
+        {
+            if (Engine.Player is { } player)
+                CheckRetirement(player);
+        }
+        else
+            UpdateCar();
         if (OwnsWeaponCollisionPass && Alive && !MarkedToRemove && motion.Destruction == 0)
             CheckOriginalWeapons();
     }
@@ -163,8 +183,10 @@ public sealed class RoadAttacker : OriginalAnimatedEnemy, ILinkedSpawn, IX1Buste
         bool resolveContact = sampledRider;
         sampledRider = false;
         var previousFeet = resolveContact ? riderFeet : feet;
-        bool riding = coasting && motion.Phase is 4 or 6 && !player.NoClip && player.Velocity.Y >= 0 &&
-            RoadAttackerMotion.OnDeck(previousFeet, support);
+        // USA Rev 1 $81:DE1C consumes the previous shell contact (+$2C)
+        // before the new overlap test, including the takeoff update.
+        bool riding = coasting && motion.Phase is 4 or 6 && !player.NoClip &&
+            (resolveContact || player.Velocity.Y >= 0) && RoadAttackerMotion.OnDeck(previousFeet, support);
         // $81:DE0C transfers the integer displacement of the shell, including
         // suspension travel. The chassis keeps its own fractional position.
         int previousPhase = motion.Phase;
@@ -177,7 +199,7 @@ public sealed class RoadAttacker : OriginalAnimatedEnemy, ILinkedSpawn, IX1Buste
         // the update that restores the rolling or stationary chassis.
         bool supportsPlayer = motion.Phase is 4 or 6;
         if (riding && supportsPlayer)
-            CarryRider(player, support, motion.ShellOrigin - before, previousFeet);
+            CarryRider(player, support, motion.ShellOrigin - before, resolveContact ? previousFeet : null);
         if (motion.Phase == 4)
             coasting = true;
         if (supportsPlayer && (previousPhase == 2 || resolveContact) &&
@@ -379,6 +401,7 @@ internal sealed class RoadAttackerShot : OriginalAnimatedEnemy
     protected override void InitializeOriginalControl()
     {
         Direction = Facing;
+        Velocity = (Direction.GetHorizontalSignal() * 4, 0);
         CheckCollisionWithWorld = CheckCollisionWithSolidSprites = false;
         Invincible = true;
         HitResponse = XSharp.Engine.Entities.Enemies.HitResponse.IGNORE;
@@ -388,15 +411,33 @@ internal sealed class RoadAttackerShot : OriginalAnimatedEnemy
     // window on initialization and after movement, before the camera advances.
     protected override bool AutomaticallyRetireOffscreen => false;
 
+    private long initializedFrame;
+
     protected override void OnPostSpawn()
     {
         base.OnPostSpawn();
+        initializedFrame = Engine.FrameCounter;
         CheckDisplayWindow();
     }
 
+    // The generic touch pass runs before movement and only damages on
+    // sustained contact. Type 0A performs its own test after dispatch.
+    protected override void OnContactDamage(Player player) { }
+
     protected override void ThinkOriginalControl()
     {
-        MoveOriginal((short) (Direction.GetHorizontalSignal() * 0x400), 0);
+        // $82:8C14 sets velocity. Only $82:8C4E integrates it.
+        if (Engine.FrameCounter != initializedFrame)
+            MoveOriginal((short) (Direction.GetHorizontalSignal() * 0x400), 0);
+
+        // $84:9C0E compares integer centers with the sum of both half
+        // extents. Equality counts on either side, even on the first hit.
+        const BoxSide closed = BoxSide.BORDERS | BoxSide.INNER;
+        if (CheckTouchingEntities && ContactDamage > 0 &&
+            Engine.Player is { Alive: true, MarkedToRemove: false, MountedVehicle: null } player &&
+            Hitbox.RoundOriginToFloor().IsOverlaping(player.Hitbox.RoundOriginToFloor(), closed, closed))
+            base.OnContactDamage(player);
+
         CheckDisplayWindow();
     }
 

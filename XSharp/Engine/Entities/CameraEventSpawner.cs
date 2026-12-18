@@ -21,10 +21,10 @@ public sealed class CameraEventSpawner : Entity, ICameraUpdateObserver
         engine.Entities.Create<CameraEventSpawner>().Target.Spawn();
     }
 
-    internal void RestartScan()
+    internal void RestartScan(System.Predicate<Entity> include = null)
     {
         scanner = new();
-        OnCameraUpdated();
+        Scan(include);
     }
 
     // X3 camera type 3 and 03:C837 both allocate from 02:D8A7.
@@ -38,12 +38,14 @@ public sealed class CameraEventSpawner : Entity, ICameraUpdateObserver
         return true;
     }
 
-    public void OnCameraUpdated()
+    public void OnCameraUpdated() => Scan(null);
+
+    private void Scan(System.Predicate<Entity> include)
     {
         var bands = scanner.Step((ushort) Engine.Camera.Left.Floor(), (ushort) Engine.Camera.Top.Floor());
         if (bands.Length == 0)
             return;
-        var candidates = Engine.Entities.Where(e => e.SpawnOnCameraColumn && e.SpawnOnNear && !e.Alive && !e.Spawning);
+        var candidates = Engine.Entities.Where(e => e.SpawnOnCameraColumn && e.SpawnOnNear && !e.Alive && !e.Spawning && (include == null || include(e)));
         foreach (var entity in CameraEventScanner.InScanOrder(bands, candidates, static e =>
             ((ushort) e.ProximitySpawnOrigin.X.Floor(), (ushort) e.ProximitySpawnOrigin.Y.Floor())))
         {

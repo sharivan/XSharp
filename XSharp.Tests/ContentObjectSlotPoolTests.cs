@@ -29,6 +29,60 @@ public sealed class ContentObjectSlotPoolTests
     }
 
     [Fact]
+    public void PartialImportRetainsOnlyVacantRecordsWithoutChangingOwnership()
+    {
+        const int first = 0xE68;
+        var pool = new ContentObjectSlotPool(first, 64, 15, true);
+        var ram = new byte[8192];
+        ram[first + 4] = 133;
+        ram[first + 7] = 88;
+        ram[first + 64 + 1] = 2; // Nonzero lifecycle word despite a zero low byte.
+        ram[first + 64 + 4] = 63;
+        ram[first + 128 + 4] = 91;
+        pool.RestoreVacantRecords(ram);
+        Assert.Equal(15, pool.FreeCount);
+        Assert.True(pool.TryAllocate(0, out var firstSlot));
+        Assert.Equal(new SnesObjectSlot(first, 133, 88), firstSlot);
+        Assert.True(pool.TryAllocate(1, out var secondSlot));
+        Assert.Equal(new SnesObjectSlot(first + 64, 0, 0), secondSlot);
+        pool.WriteRetainedByte(0, 20, 42);
+        ram[first + 4] = 12;
+        ram[first + 128 + 4] = 99;
+        pool.RestoreVacantRecords(ram);
+        Assert.True(pool.TryGetOwnedSlot(0, out var stillOwned));
+        Assert.Equal(firstSlot, stillOwned);
+        Assert.Equal(42, pool.ReadRetainedByte(0, 20));
+        Assert.True(pool.TryAllocate(2, out var thirdSlot));
+        Assert.Equal(new SnesObjectSlot(first + 128, 99, 0), thirdSlot);
+        Assert.Equal(12, pool.FreeCount);
+        Assert.Throws<ArgumentException>(() => pool.RestoreVacantRecords(new byte[8191]));
+        Assert.Throws<InvalidOperationException>(() => pool.ImportInitialState(ram));
+        var ordinary = new ContentObjectSlotPool(first, 64, 15, false);
+        Assert.Throws<InvalidOperationException>(() => ordinary.RestoreVacantRecords(ram));
+    }
+
+    [Fact]
+    public void RestoredOwnerKeepsItsExactAddressAndReleasesNormally()
+    {
+        var pool = new ContentObjectSlotPool(0xE68, 64, 15, true);
+        var record = new byte[64];
+        record[0] = 1;
+        record[4] = 86;
+        record[7] = 211;
+        Assert.True(pool.TryRestoreOwner(77, 0xEA8, record));
+        Assert.False(pool.TryRestoreOwner(78, 0xEA8, record));
+        Assert.False(pool.TryRestoreOwner(77, 0xE68, record));
+        Assert.Throws<ArgumentException>(() => pool.TryRestoreOwner(78, 0xEA9, record));
+        Assert.True(pool.TryGetOwnedSlot(77, out var restored));
+        Assert.Equal(new SnesObjectSlot(0xEA8, 86, 211), restored);
+        Assert.True(pool.TryAllocate(88, out var first));
+        Assert.Equal(0xE68, first.Address);
+        pool.Release(77, (10.5, 12.25));
+        Assert.True(pool.TryAllocate(99, out var recycled));
+        Assert.Equal(new SnesObjectSlot(0xEA8, 128, 64), recycled);
+    }
+
+    [Fact]
     public void TriadAdmissionCountsOnlyVacantX3WeaponRecords()
     {
         var pool = new ContentObjectSlotPool(0x10D8, 64, 9, true);

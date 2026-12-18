@@ -60,13 +60,64 @@ do not establish their original-game identity or equivalence.
 | Cars before Vile | 395/489 | 393/489 | 0/416 |
 | Vile continuation | 0/3107 | 0/3107 | 0/2509 |
 
-Jamminger is a useful negative control. Motion, camera position, HP and
-RNG match throughout the local segment. At frame 81 the native slot retains
-X/Y fractions 133/256 and 88/256 while XSharp starts on whole pixels.
-Integer coordinates first differ at 83. The detailed sample also compares
-phase, subphase, velocity and animation image after actor initialization.
-No clip qualifies for whole-scene acceptance. The assertions protect only
-the currently demonstrated agreements, without freezing known mismatches.
+### Partial import and the first road encounter
+
+[Slot and contact measurements](slot-replay.json) cover all seven local
+segments, the uninterrupted chain and the diagnostic runs with supplied
+timing. The table above is the earlier baseline. These checks exclude the
+imported state itself and cannot establish whole-scene parity.
+
+Addresses below refer to the USA Rev 1 movie revision. The older extraction
+revision used for the source tests has different addresses.
+
+* The scanner at $00:DCDB and $00:DD50 uses $82:82AC and $82:8321 to find a
+  free 64-byte record. $00:DD61..DD93 writes the integer words at +05 and
+  +08. In the Jamminger clip, the former Bomb Been at $0E68 has fractions
+  $85 and $58 until the event on update 81. Reinitializing them to zero
+  changed the first integer coordinate on 83. The importer now restores
+  vacant bytes without displacing live owners. $82:833E and $82:8358 scan
+  the separate shot pools beginning at $1228 and $1428. The player muzzle
+  at $81:A578 also preserves fractions. In TAScar the third buster hit is
+  on 98 with the correct inherited fraction.
+* $83:DD67 dispatches the current Jamminger phase. Running $83:DDB3 again
+  would overwrite pursuit and animation state. +37 holds the home X set
+  at $83:DDD8. Restore unambiguous placements with their original slot,
+  phase, motion, animation cursor, health and pending contact. Skip the
+  duplicate initial scan for those actors. The initialized actor audit
+  compares fractional position, velocity, phase, subphase, image, HP and
+  visibility. It matches 142/142 occupied updates in Jamminger and 221/221
+  in TAScar, including hidden sprites.
+* $81:D551 dispatches once. $81:D5E1 checks the side, ground and other
+  occupied cars via $84:A1D5 after allocation. The third car is pending
+  on 538 and discarded on 539 without a shell. The first movement at
+  $81:D6F1 belongs to a later dispatch. Carrier deliveries remain separate.
+* $82:8C14 initializes type $0A, $82:8C4E moves it, and $84:9B03 calls
+  $84:9C0E for inclusive integer contact. At 543, X is at integer X 6408
+  and the shot at 6399. Half-widths 6 and 3 from $86:A552 and $86:C10D
+  give a hit at equality. HP changes from 6 to 5 and the projectile lives.
+* On 582 the video counter advances from 67 to 68 but the logic counter
+  stays at 56. Autonomous playback advances. With the reference pacing,
+  the next update tests a separate issue. On 583, $81:DE1C reads the
+  previous shell contact at $0F28+2C and the current $0BD4 bit 2 is clear.
+  The shell at $0F28 moves down from 435 to 437 before checking new contact.
+  X receives that final displacement on takeoff, preserving vertical speed
+  -1299/256 and ending at Y 105266/256. Other platforms without a sampled
+  prior contact keep their existing upward-motion exclusion.
+
+In autonomous TAScar playback all 1,170 mapped enemy rosters match.
+Motion, camera position, health, RNG, mapped enemy positions and sampled
+road shots agree through 581. The first autonomous mismatch is 582. With
+reference pacing, the first motion and camera difference moves to 742.
+This second diagnostic compares 428/429 occupied shot samples, including
+allocation phase, fractional coordinates and initialized horizontal speed.
+The first mismatch is 779. Neither test certifies complete gameplay.
+
+The autonomous falling-floor run matches only 10/244 mapped position
+samples (previously 68/244). Its first difference is now at 399 after a
+native hold at 378. With the recorded pacing the comparison improves from
+177/236 to 236/236. Keep the two results separate when investigating timing.
+
+### Bee Blader baseline
 
 Both Bee Bladers use slot 0E68. The first is allocated at (2804,320)
 on frame 2030, initializes at 2031 and disappears at 2411. The second

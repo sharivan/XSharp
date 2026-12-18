@@ -24,7 +24,7 @@ class IntroTests(unittest.TestCase):
 
     def test_invisible_actor_and_logic_are_retained(self):
         actor = dict(type='Jamminger', MarkedToRemove=False, x=256, y=0, phase=2, subphase=0,
-                     sprite=dict(Visible=False, vx=0, vy=0, frame=0))
+                     sprite=dict(Visible=False, vx=0, vy=0, frame=0, hp=0))
         self.trace['entities'] = [actor, dict(type='Trigger', sprite=None)]
         self.scene[0xE68:0xE68+11] = bytes([1, 2, 0, 0, 1, 0, 0, 0, 0, 0, 0x36])
         self.assertEqual((1, 1, True, True), audit_trace(self.trace, 3, 1, self.scene))
@@ -37,6 +37,23 @@ class IntroTests(unittest.TestCase):
         self.scene[SIZE+0xE68+10] = 0x36
         self.row['actors'] = 'Jamminger:0:0;Jamminger:0:0'
         self.assertEqual(0, self.score()['exact']['actorRoster'])
+
+    def test_road_shot_fraction_and_initialization(self):
+        index = SIZE + 0x1428
+        self.scene[index:index+11] = bytes([1, 0, 0, 0, 40, 1, 0, 152, 2, 0, 10])
+        shot = dict(type='RoadAttackerShot', MarkedToRemove=False, Spawning=True,
+                    x=296*256, y=664*256, sprite=dict(Visible=True, vx=0))
+        self.trace['entities'] = [shot]
+        self.assertEqual(1, self.score()['exact']['roadShotsSample'])
+        self.scene[index+1] = 2
+        self.scene[index+27] = 252
+        self.assertEqual(1, self.score()['firstMismatch']['roadShotsSample'])
+        shot['Spawning'] = False
+        self.assertEqual(0, self.score()['exact']['roadShotsSample'])
+        shot['sprite']['vx'] = -4*65536
+        self.assertEqual(1, self.score()['exact']['roadShotsSample'])
+        shot['x'] -= 1
+        self.assertEqual(0, self.score()['exact']['roadShotsSample'])
 
     def test_reordered_trace_fails(self):
         self.trace['frame'] = 0

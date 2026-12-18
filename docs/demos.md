@@ -84,7 +84,25 @@ Use `demoinfo "movie.bk2"` to inspect the source, core, starting state and input
 
 ### Partial BSNES startup
 
-Load the same game and stage in the Sandbox, configure the desired profile and wait until the player stands still. Use `playdemo "movie.bk2" partial` for an initialized standing, walking or ladder start. The importer sets position, subpixels, velocity, facing, HP, camera and RNG before input row zero. It also reads X1 camera limits when valid, the walking restart timer and charge fields. The import replaces the four armor slots and sets the session HP capacity override before restoring the recorded HP. Use `set player_max_health 0` to return to normal capacity progression. Other inventory, active entities and pending events remain from the current session. It cannot guarantee identical simulation. Other startup phases, riding and unsupported actions need separate adapters. A failed validation leaves playback idle.
+To preserve original pool limits and recycled subpixels, launch LevelSandbox
+with `--original-object-slots`. The read-only console variable
+`sv_original_object_slots` shows the startup policy. It stays independent
+of player physics and cannot be changed while pools own actors. For the
+X1 Intro use `XSHARP_PLAYER=x1-strict` with
+`--game=X1 --stage=0 --checkpoint=1 --original-object-slots`, then wait
+for a standing player and run one of these commands in a fresh level.
+
+```text
+playdemo "C:\Program Files\BizHawk\Movies\X1 Intro Stage (Jamminger area).bk2" partial
+playdemo "C:\Program Files\BizHawk\Movies\X1 Intro Stage (TAScar).bk2" partial
+```
+
+For X1 this restores retained enemy records where both slots are free
+and can resume active Jammingers from unambiguous home positions when no
+local Jammingers are in use. Other live enemy controllers still need adapters.
+This mode cannot certify complete scene replay.
+
+Load the same game and stage in the Sandbox, configure the desired profile and wait until the player stands still. Use `playdemo "movie.bk2" partial` for an initialized standing, walking or ladder start. The importer sets position, subpixels, velocity, facing, HP, camera and RNG before input row zero. It also reads X1 camera limits when valid, the walking restart timer and charge fields. The import replaces the four armor slots and sets the session HP capacity override before restoring the recorded HP. Use `set player_max_health 0` to return to normal capacity progression. Other inventory, most active entities and pending events remain from the current session. It cannot guarantee identical simulation. Other startup phases, riding and unsupported actions need separate adapters. A failed validation leaves playback idle.
 
 The decoder reads a bounded Zstandard stream for the observed BizHawk 2.11 BSNESv115+ Waterbox layout. It checks the game revision and the video timing bytes preceding the low WRAM block. The observed offsets are 0x2F048 for X1 USA Rev 1 and 0x33048 for X2 and X3 USA. A loose timing-byte search also matches unrelated data. Other revisions and layouts need separate validation. The 8 KiB view does not contain the whole console state.
 

@@ -59,6 +59,34 @@ public sealed class SnesObjectSlotPool
         imported = true;
     }
 
+    // Partial movie imports cannot replace live owners or reserve slots
+    // for source actors that have no corresponding live engine entity.
+    internal void RestoreVacantRecords(ReadOnlySpan<byte> lowWram)
+    {
+        if (lowWram.Length != 8192)
+            throw new ArgumentException("A complete initial low-WRAM record is required.", nameof(lowWram));
+        for (int index = 0; index < slotCount; index++)
+        {
+            int offset = index * stride;
+            var source = lowWram.Slice(startAddress + offset, stride);
+            if (owners[index] == -1 && Word(offset) == 0 && BinaryPrimitives.ReadUInt16LittleEndian(source) == 0)
+                source.CopyTo(memory.AsSpan(offset, stride));
+        }
+    }
+
+    internal bool TryRestoreOwner(int owner, int address, ReadOnlySpan<byte> record)
+    {
+        int offset = address - startAddress;
+        if (owner < 0 || offset < 0 || offset >= memory.Length || offset % stride != 0 ||
+            record.Length != stride || BinaryPrimitives.ReadUInt16LittleEndian(record) == 0)
+            throw new ArgumentException("Invalid native actor record.");
+        if (owners.Contains(owner) || owners[offset / stride] != -1 || Word(offset) != 0)
+            return false;
+        record.CopyTo(memory.AsSpan(offset, stride));
+        owners[offset / stride] = owner;
+        return true;
+    }
+
     internal bool TryGetOwnedSlot(int owner, out SnesObjectSlot slot)
     {
         int index = owner >= 0 ? Array.IndexOf(owners, owner) : -1;

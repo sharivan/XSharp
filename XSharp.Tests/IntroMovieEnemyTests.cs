@@ -7,6 +7,35 @@ namespace XSharp.Tests;
 
 public sealed class IntroMovieEnemyTests
 {
+    [Theory]
+    [InlineData(0xE68, "0108000056B015D3400136008DFB8180002B0401ACCA5984D000CC0066FF141AC2D0AF1540010101030013040000350000001B0A000004F01500000100010000", 201)]
+    [InlineData(0xEA8, "0106000080C215B03D01360092FB8100002B0401A6CA5982D000DA00B300141AC2D0C2153D010102030FEB00000000000000000A070004001630003007000000", 221)]
+    public void ActiveJammingerContinuesFromTascarSnapshot(int address, string hex, int expectedUpdates)
+    {
+        var record = Convert.FromHexString(hex);
+        var control = X1JammingerControl.FromActiveRecord(record);
+        int updates = 0;
+        foreach (var line in File.ReadLines(Path.Combine(AppContext.BaseDirectory, "Fixtures", "Intro", "jamminger.csv")).Skip(1))
+        {
+            int[] row = Array.ConvertAll(line.Split(','), int.Parse);
+            if (row[0] <= 349 || row[1] != address) continue;
+            Vector Position(int i) => new(FixedSingle.FromSubpixels(row[i]), FixedSingle.FromSubpixels(row[i + 1]));
+            control.Advance(Position(2), false);
+            control.UpdateViewport(row[12], row[13]);
+            Assert.True(control.Alive);
+            Assert.Equal(Position(6), control.Origin);
+            Assert.Equal(row[8], control.Horizontal);
+            Assert.Equal(row[9], control.Upward);
+            Assert.Equal(row[4], control.Phase);
+            Assert.Equal(row[5], control.Subphase);
+            Assert.Equal(row[10], control.Animation.Frame);
+            updates++;
+        }
+        Assert.Equal(expectedUpdates, updates);
+        record[0x14] = 0xFF;
+        Assert.Throws<ArgumentException>(() => X1JammingerControl.FromActiveRecord(record));
+    }
+
     [Fact]
     public void JammingerAreaReplaysEveryActiveBodyFromItsAllocation()
     {

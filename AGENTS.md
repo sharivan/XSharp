@@ -17,6 +17,11 @@
   X1/X2/X3 differences explicit and preserve existing calibrated movie clips.
   `tools/Test-Regressions.ps1` runs the managed projects and Python suites; see
   `docs/development/regression-testing.md` for external fixtures and coverage gaps.
+- For a frame-specific parity failure, trace the original routines and data
+  executed at the divergent update before changing gameplay. Implement the
+  underlying rule for equivalent states and test adjacent updates and other
+  relevant conditions. Never patch a movie name, frame number or recorded
+  trajectory into production logic.
 - Every BizHawk movie with proven whole-scene parity must join the automated
   suite in the same change. Register the reviewed reference in
   `docs/parity/verified-movies.json` and run it via `tools/Test-Regressions.ps1`.

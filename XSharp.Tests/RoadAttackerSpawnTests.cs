@@ -179,6 +179,35 @@ public partial class CommonEnemyIntegrationTests
     }
 
     [Fact]
+    public void RoadAttackerCameraSpawnUsesItsFirstDispatchOnlyForInitialization()
+    {
+        PrepareEventSpawning();
+        Prepare(typeof(RoadAttacker));
+        Floor();
+        Target().Origin = (100, 160);
+        engine.UseOriginalObjectSlots = engine.UpdatePlayerPhysicsBeforeActors = true;
+        // TAScar 80..83 translated to a floor at Y=192, preserving the four
+        // pixels between the event and the 16-pixel tile boundary.
+        var car = engine.Entities.Create<RoadAttacker>(new
+        {
+            Origin = new Vector(160, 180),
+            SpawnOnNear = true,
+            SpawnOnCameraColumn = true
+        }).Target;
+        car.Spawn();
+        car.CreateResources();
+        car.NotifySpawn();
+        car.PostSpawn();
+        foreach (var expected in new Vector[] { (160, 180), (160, 179.1875), (159.9375, 179.1875) })
+        {
+            car.PreThink();
+            car.DoFrame();
+            car.PostThink();
+            Assert.Equal(expected, car.Origin);
+        }
+    }
+
+    [Fact]
     public void RoadAttackerShedsThreeGroupsOnlyOnDamageStageChanges()
     {
         Prepare(typeof(RoadAttacker));
@@ -250,6 +279,7 @@ public partial class CommonEnemyIntegrationTests
             {
                 engine.Camera.SetOrigin(new Vector(r[3] + 128, r[4] + 128) - shift, false);
                 var position = new Vector(FixedSingle.FromSubpixels(r[5]), FixedSingle.FromSubpixels(r[6])) - shift;
+                typeof(BaseEngine).GetProperty(nameof(BaseEngine.FrameCounter))!.SetValue(engine, (long)r[2]);
                 if (r[2] == lifetime.Key + 1)
                 {
                     shot.Origin = position;
@@ -258,7 +288,8 @@ public partial class CommonEnemyIntegrationTests
                     shot.NotifySpawn();
                     shot.PostSpawn();
                 }
-                else
+                // The engine also dispatches the controller on the activation tick.
+                if (!shot.MarkedToRemove)
                 {
                     shot.PreThink();
                     shot.DoFrame();
@@ -1051,6 +1082,7 @@ public partial class CommonEnemyIntegrationTests
                 }
                 ((IPlayerUpdateObserver)car).BeforePlayerUpdate(player);
                 int frame = row[1];
+                typeof(BaseEngine).GetProperty(nameof(BaseEngine.FrameCounter))!.SetValue(engine, (long)frame);
                 var sample = rider[frame];
                 if (controller)
                 {
@@ -1149,6 +1181,24 @@ public partial class CommonEnemyIntegrationTests
                     player.Velocity = default;
                     engine.UpdatePlayerPhysicsBeforeActors = false;
                 }
+                continue;
+            }
+            if (controller && row[0] == 4 && row[1] == 583)
+            {
+                // First active update after driver loss. Jump integration
+                // happens between sampling the rider and dispatching the car.
+                engine.UpdatePlayerPhysicsBeforeActors = true;
+                ((IPlayerUpdateObserver)car).BeforePlayerUpdate(player);
+                player.Velocity = (FixedSingle.FromSubpixels(376), FixedSingle.FromSubpixels(-1299));
+                player.Origin += player.Velocity;
+                ((IPlayerUpdateObserver)car).AfterPlayerMotion(player);
+                Tick();
+                updates++;
+                Assert.Equal(row[15], car.BodyOffset);
+                Assert.Equal(new Vector(FixedSingle.FromSubpixels(1647178), FixedSingle.FromSubpixels(105266)), player.Origin + shift);
+                Assert.Equal(FixedSingle.FromSubpixels(-1299), player.Velocity.Y);
+                player.Velocity = Vector.NULL_VECTOR;
+                engine.UpdatePlayerPhysicsBeforeActors = false;
                 continue;
             }
             // At driver loss X has walked one pixel and is still standing on
@@ -1935,6 +1985,38 @@ public partial class CommonEnemyIntegrationTests
         car.PreThink();
         car.DoFrame();
         Assert.Equal(removed, car.MarkedToRemove);
+    }
+
+    [Fact]
+    public void RoadAttackerCameraEventDefersRejectionUntilInitialization()
+    {
+        PrepareEventSpawning();
+        Prepare(typeof(RoadAttacker));
+        Floor();
+        Target().Origin = (100, 160);
+        engine.UseOriginalObjectSlots = true;
+        RoadAttacker Car(int x) => engine.Entities.Create<RoadAttacker>(new
+        {
+            Origin = new Vector(x, 180),
+            SpawnOnNear = true,
+            SpawnOnCameraColumn = true
+        }).Target;
+        Car(160).Spawn();
+        Car(240).Spawn();
+        var third = Car(320);
+        Assert.True(third.CanSpawnFromProximity());
+        var slots = SnesObjectPoolController.GetOrCreate(engine, 0x0E68, 64, 15);
+        Assert.True(slots.TryReserveUntilDeath(third, out var slot));
+        third.Spawn();
+        Assert.True(third.Spawning);
+        third.CreateResources();
+        third.NotifySpawn();
+        third.PostSpawn();
+        Assert.True(third.MarkedToRemove);
+        Assert.Empty(engine.Entities.OfType<RoadAttackerBody>());
+        FinishRemoval(third);
+        Assert.True(slots.Pool.TryAllocate(5000, out var reused));
+        Assert.Equal(slot.Address, reused.Address);
     }
 
     [Fact]

@@ -62,6 +62,12 @@ public sealed class ContentObjectSlotPool
         native.ImportInitialState(lowWram);
     }
 
+    /// <summary>Seed recycled bytes only where both sides have a vacant slot at movie start.</summary>
+    public void RestoreVacantRecords(ReadOnlySpan<byte> lowWram) => NativeMemory.RestoreVacantRecords(lowWram);
+
+    public bool TryRestoreOwner(int owner, int address, ReadOnlySpan<byte> record) =>
+        NativeMemory.TryRestoreOwner(owner, address, record);
+
     // Ordinary content has fresh objects without native slot identities/reuse.
     // Controllers must opt into these retained fields only in compatibility mode.
     private SnesObjectSlotPool NativeMemory => native ?? throw new InvalidOperationException("Retained native fields require original object-slot compatibility.");

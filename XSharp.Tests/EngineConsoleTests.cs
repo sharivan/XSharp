@@ -42,6 +42,18 @@ public partial class LadderGapPhysicsTests
     }
 
     [Fact]
+    public void OriginalObjectSlotPolicyReflectsStartupAndIsReadOnly()
+    {
+        engine.UseOriginalObjectSlots = true;
+        var console = ConsoleForTest();
+        var slots = console.Variables["sv_original_object_slots"];
+        Assert.True(slots.Bool);
+        Execute(console, "sv_original_object_slots 0");
+        Assert.True(engine.UseOriginalObjectSlots);
+        Assert.True(slots.Bool);
+    }
+
+    [Fact]
     public void KeyboardPauseFreezesImmediatelyAndHeldKeysDoNotToggleRepeatedly()
     {
         Assert.True(PollFrameAdvance());
