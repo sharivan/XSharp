@@ -261,7 +261,7 @@ public sealed partial class RoadAttackerCarrier : Entity, ICameraUpdateObserver,
     private static byte SampleRoad(X1TerrainSample point) =>
         (byte)(Engine.World.ForegroundLayout.GetMapFrom(new Vector(point.X, point.Y) + Consts.WORLD_OFFSET)?.CollisionData ?? 0);
 
-    [Precache]
+    [Precache(PerLevel = true)]
     internal static void Precache()
     {
         Engine.PrecacheEntityAssets<RoadAttacker>();

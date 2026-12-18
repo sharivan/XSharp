@@ -2843,14 +2843,13 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
         levelOutputSystem?.Reset();
         delayedConsoleInputs.Clear();
         LevelAssetsPrecached = false;
-        preparedEntityAssets.Clear();
         UnloadLevelLogic();
         // Battle flags belong to this level instance, not to the game/session.
         BossBattle = false;
         BossIntroducing = false;
         ClearEntities();
         Scripts.ClearLevelAssets();
-        ResetDialogueAssets();
+        ResetLevelAssetPrecache();
 
         DisposeResource(World);
 

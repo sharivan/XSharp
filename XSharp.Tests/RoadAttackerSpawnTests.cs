@@ -1272,6 +1272,50 @@ public partial class CommonEnemyIntegrationTests
         Assert.Equal("384", origin.GetProperty("y").GetString());
     }
 
+    [Fact]
+    public void RoadAttackerCarrierRepreparesBothDialoguesOnLevelReload()
+    {
+        PrepareEventSpawning();
+        PreparePassenger();
+        PrepareSupport();
+        Moq.Mock.Get(engine).Protected().Setup<XSharp.Graphics.IFont>("CreateFont", ItExpr.IsAny<XSharp.Graphics.FontDescription>())
+            .Returns(() => Moq.Mock.Of<XSharp.Graphics.IFont>());
+        var actions = Get<Dictionary<string, PrecacheAction>>("precacheActions");
+        actions.Remove(typeof(RoadAttackerCarrier).AssemblyQualifiedName!);
+        Target();
+        for (int load = 0; load < 2; load++)
+        {
+            if (load != 0)
+            {
+                typeof(BaseEngine).GetProperty(nameof(BaseEngine.LevelAssetsPrecached))!.SetValue(engine, false);
+                engine.ResetLevelAssetPrecache();
+                Assert.True(actions[typeof(Dialogue).AssemblyQualifiedName!].Called);
+            }
+            Assert.Equal(0, engine.PrecachedDialogueCount);
+            // The headless fixture supplies graphics and sound dependencies.
+            // Only the carrier declaration owns the two inline sources.
+            Get<HashSet<Type>>("preparedEntityAssets").UnionWith([
+                typeof(RoadAttacker), typeof(RoadAttackerPassenger), typeof(Zero),
+                typeof(IntroRescueShot), typeof(Dialogue), typeof(SnesObjectPoolController)
+            ]);
+            engine.CallPrecacheAction<RoadAttackerCarrier>();
+            typeof(BaseEngine).GetProperty(nameof(BaseEngine.LevelAssetsPrecached))!.SetValue(engine, true);
+            foreach (var text in new[] { RoadAttackerCarrier.Warning, RoadAttackerCarrier.Farewell })
+            {
+                var panel = engine.Entities.Create<Dialogue>().Target;
+                panel.Text = text;
+                panel.StartSilent = false;
+                panel.Spawn();
+                engine.spawnedEntities.Remove(panel);
+                FinishSpawn(panel);
+                Assert.True(panel.Active);
+                Assert.Equal(text == RoadAttackerCarrier.Warning ? 1 : 2, panel.PageCount);
+                panel.Close();
+            }
+            Assert.Equal(2, engine.PrecachedDialogueCount);
+        }
+    }
+
     private void PreparePassenger()
     {
         var passengerSheet = new MemorySheet();

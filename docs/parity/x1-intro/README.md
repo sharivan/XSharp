@@ -60,6 +60,25 @@ do not establish their original-game identity or equivalence.
 | Cars before Vile | 395/489 | 393/489 | 0/416 |
 | Vile continuation | 0/3107 | 0/3107 | 0/2509 |
 
+### Intro checkpoint reload and dialogue
+
+The carrier declares its warning and farewell with `[Precache(PerLevel = true)]`.
+Leaving the level discards the dialogue dictionary. It also invalidates the
+carrier's declaration so it runs again if that type is needed in the next
+level. Shared dependencies keep their normal lifetime. Avoid preparing
+dialogues inside the HUD spawn or draw paths.
+
+`RoadAttackerCarrierRepreparesBothDialoguesOnLevelReload` runs the real
+declaration and opens both panels twice. A separate muted DX9 check reloads
+the packaged Intro at checkpoints 0, 1 and 0 and invokes the carrier's
+dialogue helper. It checks the normal spawn queue and page counts without
+requiring the player to reach Vile. This is independent of movie scoring.
+Use the capture root and a fresh output directory as for the replay above.
+
+```powershell
+dotnet run -c Release --project tools/XSharp.X1MovieParity -- --intro-check-reload "$captures" XSharp.LevelSandbox/Assets/Levels/X1/00.xlevel "$output" 0 0
+```
+
 ### Partial import and the first road encounter
 
 [Slot and contact measurements](slot-replay.json) cover all seven local

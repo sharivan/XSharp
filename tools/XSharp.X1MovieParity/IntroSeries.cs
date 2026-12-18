@@ -11,6 +11,34 @@ using XSharp.Math.Fixed.Geometry;
 
 internal static partial class Program
 {
+    // Exercise the real packaged level and spawn queue separately from scored playback.
+    private static int CheckIntroReload(ReplayEngine engine)
+    {
+        foreach (ushort checkpoint in new ushort[] { 0, 1, 0 })
+        {
+            engine.ReloadLevel(0, checkpoint);
+            RequireMutedOutput(engine);
+            Require(engine.LevelAssetsPrecached, "Intro precache did not finish");
+            var carrier = engine.Entities.OfType<XSharp.Enemies.X1.RoadAttackerCarrier>().Single();
+            var type = carrier.GetType();
+            var show = type.GetMethod("ShowDialogue", Private)!;
+            int count = engine.PrecachedDialogueCount;
+            foreach (var (name, pages) in new[] { ("Warning", 1), ("Farewell", 2) })
+            {
+                var text = type.GetField(name, BindingFlags.Static | BindingFlags.NonPublic)!.GetRawConstantValue();
+                show.Invoke(carrier, [text]);
+                BaseEngine.RunSingleFrame();
+                var panel = engine.Entities.OfType<XSharp.Engine.Entities.HUD.Dialogue>().Single(d => d.Active);
+                Require(panel.PageCount == pages && engine.PrecachedDialogueCount == count, "Unexpected dialogue or late load");
+                panel.Close();
+                panel.Kill();
+                BaseEngine.RunSingleFrame();
+            }
+            Console.WriteLine($"Intro checkpoint {checkpoint}: both dialogues opened from cache");
+        }
+        return 0;
+    }
+
     private static void TraceScene(StreamWriter trace, ReplayEngine engine, int clip, int frame)
     {
         // Include logical entities and invisible actors. Preserve pending births

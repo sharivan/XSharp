@@ -34,7 +34,8 @@ internal static partial class Program
                 Console.WriteLine("Parity channel factory stays muted before startup and after logical volume restore; no playback started.");
                 return 0;
             }
-            bool intro = args is ["--intro" or "--intro-paced", _, _, _, _, _];
+            bool checkReload = args is ["--intro-check-reload", _, _, _, "0", "0"];
+            bool intro = checkReload || args is ["--intro" or "--intro-paced", _, _, _, _, _];
             bool paced = intro && args[0] == "--intro-paced";
             string introRoot = intro ? Path.GetFullPath(args[1]) : "";
             int first = intro ? int.Parse(args[4], CultureInfo.InvariantCulture) : 0;
@@ -93,6 +94,8 @@ internal static partial class Program
             RequireMutedOutput(engine);
             for(int i=0;i<420;i++)BaseEngine.RunSingleFrame();
             Require(engine.CurrentGame==OriginalGame.X1&&engine.CurrentLevel==rows[startFrame]["stage"]&&engine.Player.Alive&&!engine.Player.NoClip&&!engine.Player.GodMode,"Wrong initial host/player configuration");
+            if (checkReload)
+                return CheckIntroReload(engine);
             if (intro)
                 return IntroSeries(engine, introRoot, output, first, last, paced);
             var initial=rows[startFrame];var player=engine.Player;

@@ -68,6 +68,17 @@ public abstract partial class BaseEngine
         catch { preparedEntityAssets.Remove(type); throw; }
     }
 
+    internal void ResetLevelAssetPrecache()
+    {
+        preparedEntityAssets.Clear();
+        ResetDialogueAssets();
+        // Keep shared textures and sounds warm. Only invalidate declarations
+        // whose resources are discarded with the level that owned them.
+        foreach (var action in precacheActions.Values)
+            if (action.Called && action.Method?.GetCustomAttribute<Graphics.PrecacheAttribute>()?.PerLevel == true)
+                action.Reset(recursive: false);
+    }
+
     private void CompleteLevelPrecache()
     {
         PrecacheEntityAssets<XSharp.Engine.Entities.HUD.WeaponEnergyHUD>();
