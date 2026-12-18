@@ -120,6 +120,33 @@ def recoil_rows(captures):
                        int.from_bytes(actor[28:30], 'little', signed=True))
 
 
+def road_shot_rows(directory):
+    scene = (directory / 'scene.bin').read_bytes()
+    cameras = list(csv.DictReader((directory / 'frames.csv').read_text(encoding='utf-8-sig').splitlines()))
+    for slot in range(0x1428, 0x1628, 64):
+        pending = None
+        for frame in range(1, len(cameras)):
+            start = frame * SIZE
+            actor = scene[start + slot:start + slot + 64]
+            if pending is None:
+                if actor[0] and actor[10] == 10:
+                    if actor[1] or scene[start - SIZE + slot]:
+                        raise ValueError(f'Unexpected shot start {frame}')
+                    pending = frame
+                continue
+            if scene[start + 0xB9C] == scene[start - SIZE + 0xB9C]:
+                continue
+            if actor[10] != 10 or not actor[17] & 64:
+                raise ValueError(f'Unexpected projectile identity or direction at {frame}')
+            camera = cameras[frame - 1]
+            yield (pending, slot, frame, int(camera['camera_x']), int(camera['camera_y']),
+                   int.from_bytes(actor[4:7], 'little'), int.from_bytes(actor[7:10], 'little'), actor[0])
+            if not actor[0]:
+                pending = None
+        if pending is not None:
+            raise ValueError(f'Unfinished shot at {pending}')
+
+
 def road_rider_rows(directory):
     movie = directory / 'source.bk2'
     meta = json.loads((directory / 'metadata.json').read_text())
@@ -607,6 +634,10 @@ def main():
         writer = csv.writer(stream, lineterminator='\n')
         writer.writerow(('clip', 'hit', 'tick', 'mode', 'step', 'vx256', 'up256'))
         writer.writerows(recoil_rows(args.captures))
+    with (args.output / 'road-shots.csv').open('w', newline='') as stream:
+        writer = csv.writer(stream, lineterminator='\n')
+        writer.writerow(('spawn', 'slot', 'frame', 'cameraX', 'cameraY', 'x256', 'y256', 'live'))
+        writer.writerows(road_shot_rows(args.captures / '4'))
     with (args.output / 'road-rider.csv').open('w', newline='') as stream:
         writer = csv.writer(stream, lineterminator='\n')
         writer.writerow(('frame', 'x256', 'y256', 'vx256', 'up256', 'riding', 'right', 'mode', 'step', 'hp',

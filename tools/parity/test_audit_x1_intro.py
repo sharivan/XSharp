@@ -21,6 +21,24 @@ class IntroTests(unittest.TestCase):
             self.assertEqual((abs(start[5]), start[6]), (138, 512))
             self.assertEqual(move[5:], (start[5], 448))
 
+    def test_road_shots_use_the_pre_camera_display_window(self):
+        path = Path(__file__).resolve().parents[2] / 'docs/parity/x1-intro/road-shots.csv'
+        with path.open() as stream:
+            rows = [tuple(map(int, row)) for row in list(csv.reader(stream))[1:]]
+        self.assertEqual(len(rows), 613)
+        last = {}
+        for spawn, slot, frame, cx, cy, x, y, live in rows:
+            self.assertEqual(bool(live), -32 <= x // 256 - cx < 288 and -16 <= y // 256 - cy < 240)
+            if spawn in last:
+                self.assertEqual(last[spawn][0], slot)
+                self.assertEqual(last[spawn][2:], (x - 1024, y, 1))
+            else:
+                self.assertEqual(frame, spawn + 1)
+            last[spawn] = slot, frame, x, y, live
+        self.assertEqual({spawn: row[1] for spawn, row in last.items() if not row[4]},
+                         {243: 244, 330: 331, 334: 448, 421: 535, 425: 520,
+                          515: 599, 549: 609, 618: 699, 709: 780})
+
     def test_road_rider_transitions_and_subpixels(self):
         path = Path(__file__).resolve().parents[2] / 'docs/parity/x1-intro/road-rider.csv'
         with path.open() as stream:

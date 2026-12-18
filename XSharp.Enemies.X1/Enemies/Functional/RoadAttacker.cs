@@ -384,9 +384,29 @@ internal sealed class RoadAttackerShot : OriginalAnimatedEnemy
         HitResponse = XSharp.Engine.Entities.Enemies.HitResponse.IGNORE;
         SetOriginalAnimation(0);
     }
+    // Contact (even an actual hit) leaves the shot live. Test the display
+    // window on initialization and after movement, before the camera advances.
+    protected override bool AutomaticallyRetireOffscreen => false;
+
+    protected override void OnPostSpawn()
+    {
+        base.OnPostSpawn();
+        CheckDisplayWindow();
+    }
+
     protected override void ThinkOriginalControl()
     {
         MoveOriginal((short) (Direction.GetHorizontalSignal() * 0x400), 0);
+        CheckDisplayWindow();
     }
-    // $1428 remains active through protected contact and the actual hit.
+
+    private void CheckDisplayWindow()
+    {
+        if (!KillOnOffscreen || Engine.Camera is not { } camera)
+            return;
+        int x = Origin.X.Floor() - camera.Left.Floor();
+        int y = Origin.Y.Floor() - camera.Top.Floor();
+        if (x < -32 || x >= camera.Width.Floor() + 32 || y < -16 || y >= camera.Height.Floor() + 16)
+            RetireForProximity();
+    }
 }

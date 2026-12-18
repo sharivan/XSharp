@@ -222,7 +222,7 @@ The player starts with 32 ticks left in $0C13. The counter reaches zero on
 HP from 5 to 4 on 637 and recovery stores 60 on 668. The test checks player
 mode, HP, protection, velocity, position, deck contact, suspension and shot
 position through 685. The test schedules the pending shot's activation
-and disables offscreen removal, so its eventual retirement is unverified.
+and disables offscreen removal. A separate test covers its retirement.
 The previous test supplied the control
 states and therefore missed an extra LAND frame at 606. ConsumeFloorContact
 now dispatches the strict X1 landing before walking input when the support
@@ -230,6 +230,26 @@ acquired the feet after the preceding player update.
 
 Level-wide RNG, full input replay from the movie savestate and rendered
 sprites are outside this isolated comparison.
+
+### Road Attacker projectile retirement
+
+The X1 type 0A dispatcher at $82:8BF3 calls the state handler, contact
+routine $84:9B03 and display test $82:80B4, in that order. The latter
+compares unsigned integer offsets from the camera against 320 after
+adding 32 horizontally and 256 after adding 16 vertically. For a 256 by
+224 viewport the valid intervals are [-32, 288) and [-16, 240). XSharp
+retains those margins when the viewport changes. This check is local to
+the shot and honors KillOnOffscreen.
+
+`road-shots.csv` covers all nine type 0A shots in TAScar. The reducer uses
+the previous camera sample and skips repeated actor clocks. The C# replay
+seeds each position on initialization, then integrates the trajectory and
+checks retirement across 613 updates. The two pending shots created on
+243 and 330 initialize at relative X -46 and immediately retire. The seven
+remaining shots retire on 448, 535, 520, 599, 609, 699 and 780 in launch
+order. The shot that hits on 637 is still active on 698 at relative X 287.
+The next update moves it to 290 before removal. These tests supply the
+camera trace and do not establish full camera or encounter parity.
 
 ### Strict X1 recoil entry
 

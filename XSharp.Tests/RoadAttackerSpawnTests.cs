@@ -204,6 +204,71 @@ public partial class CommonEnemyIntegrationTests
         }
     }
 
+    [Theory]
+    [InlineData(-33, 100, true)]
+    [InlineData(-32, 100, false)]
+    [InlineData(287, 100, false)]
+    [InlineData(288, 100, true)]
+    [InlineData(100, -17, true)]
+    [InlineData(100, -16, false)]
+    [InlineData(100, 239, false)]
+    [InlineData(100, 240, true)]
+    public void RoadAttackerShotChecksTheHalfOpenDisplayWindowAtSpawn(int x, int y, bool retire)
+    {
+        Prepare(typeof(RoadAttacker));
+        Floor();
+        var shot = engine.Entities.Create<RoadAttackerShot>().Target;
+        shot.Facing = Direction.LEFT;
+        shot.Origin = engine.Camera.LeftTop + (x, y);
+        shot.Spawn();
+        shot.CreateResources();
+        shot.NotifySpawn();
+        shot.PostSpawn();
+        Assert.Equal(retire, shot.MarkedToRemove);
+        Assert.Equal(retire, shot.KilledOnOffscreen);
+    }
+
+    [Fact]
+    public void RoadAttackerShotsRetireAtRecordedCameraEdges()
+    {
+        Prepare(typeof(RoadAttacker));
+        Floor();
+        var samples = File.ReadLines(Path.Combine(AppContext.BaseDirectory, "Fixtures", "Intro", "road-shots.csv"))
+            .Skip(1).Select(line => Array.ConvertAll(line.Split(','), int.Parse)).ToArray();
+        Assert.Equal(613, samples.Length);
+        Assert.Equal(9, samples.Select(r => r[0]).Distinct().Count());
+        foreach (var lifetime in samples.GroupBy(r => r[0]))
+        {
+            var shot = engine.Entities.Create<RoadAttackerShot>().Target;
+            shot.Facing = Direction.RIGHT;
+            var shift = new Vector(lifetime.First()[3] - 64, 256);
+            foreach (var r in lifetime)
+            {
+                engine.Camera.SetOrigin(new Vector(r[3] + 128, r[4] + 128) - shift, false);
+                var position = new Vector(FixedSingle.FromSubpixels(r[5]), FixedSingle.FromSubpixels(r[6])) - shift;
+                if (r[2] == lifetime.Key + 1)
+                {
+                    shot.Origin = position;
+                    shot.Spawn();
+                    shot.CreateResources();
+                    shot.NotifySpawn();
+                    shot.PostSpawn();
+                }
+                else
+                {
+                    shot.PreThink();
+                    shot.DoFrame();
+                    if (!shot.MarkedToRemove)
+                        shot.PostThink();
+                }
+                string context = $"Frame {r[2]} slot {r[1]:X}";
+                Assert.True(shot.Origin == position, context + " motion");
+                Assert.True(shot.MarkedToRemove == (r[7] == 0), context + " retirement");
+            }
+            Assert.True(shot.KilledOnOffscreen);
+        }
+    }
+
     [Fact]
     public void RoadAttackerShotsReservePendingSlotsAndReuseReleasedFractions()
     {
