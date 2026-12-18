@@ -222,8 +222,12 @@ def check_regressions(result):
     paced = result['clips'][4]['runs']['paced4']
     check(paced['frames'] == 1170 and paced['exact']['actorRoster'] == 1170,
           'Incomplete paced TAScar actor roster')
-    for metric, first_allowed in [('motionCameraHP', 742), ('actorPositions', 743),
-                                  ('roadShotsSample', 779), ('hp', 813), ('rng', 1095)]:
+    check(paced['exact'].get('roadShotsPresent') == paced['exact'].get('roadShotsSample') == 429,
+          'Paced TAScar shot lifecycle or motion differs')
+    for metric in ('hp', 'rng'):
+        check(paced['exact'].get(metric) == paced['frames'], f'Paced TAScar regression: {metric}')
+    for metric, first_allowed in [('motionCameraHP', 862), ('position', 1121),
+                                  ('camera', 929), ('actorPositions', 1122)]:
         check(paced['exact'].get(metric, 0) > 0 and paced['firstMismatch'].get(metric, 1171) >= first_allowed,
               f'Paced TAScar regression: {metric}')
     floor = result['clips'][2]['runs']['paced2']

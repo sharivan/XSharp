@@ -140,11 +140,23 @@ public sealed class RoadAttacker : OriginalAnimatedEnemy, ILinkedSpawn, IX1Buste
             CheckOriginalWeapons();
     }
 
-    PlayerSolidContact IPlayerSolidContactSource.GetPlayerSolidContact(Player player) =>
-        (player.TakingDamage || player.Falling) && player.Physics is StrictMegaManXPhysicsProfile &&
+    private bool ResolvesShellContact(Player player) =>
         coasting && motion.Phase is 4 or 6 && Engine.UpdatePlayerPhysicsBeforeActors &&
+        player.Physics is StrictMegaManXPhysicsProfile;
+
+    PlayerSolidContact IPlayerSolidContactSource.GetPlayerSolidContact(Player player) =>
+        (player.TakingDamage || player.Falling) && ResolvesShellContact(player) &&
         RoadAttackerMotion.OnDeck(player.Hitbox.RoundOriginToFloor(), Hitbox.RoundOriginToFloor())
             ? new(Direction.DOWN) : default;
+
+    void IPlayerSolidContactSource.AddResolvedSolids(Player player, EntitySet<Sprite> solids)
+    {
+        // $81:DE4C tests the completed player move against each updated
+        // shell. A sweep against the old decks can turn a side into a floor.
+        if (sampledRider && ResolvesShellContact(player) &&
+            !RoadAttackerMotion.OnDeck(player.Hitbox.RoundOriginToFloor(), Hitbox.RoundOriginToFloor()))
+            solids.Add(this);
+    }
 
     private bool sampledRider;
     private Box riderFeet;
@@ -156,7 +168,11 @@ public sealed class RoadAttacker : OriginalAnimatedEnemy, ILinkedSpawn, IX1Buste
             riderFeet = player.Hitbox.RoundOriginToFloor();
     }
 
-    void IPlayerUpdateObserver.AfterPlayerMotion(Player player) { }
+    void IPlayerUpdateObserver.AfterPlayerMotion(Player player)
+    {
+        if (sampledRider)
+            player.ResumeSolidCollision(this);
+    }
 
     private void UpdateCar()
     {
@@ -195,6 +211,18 @@ public sealed class RoadAttacker : OriginalAnimatedEnemy, ILinkedSpawn, IX1Buste
         Direction = motion.Right ? Direction.RIGHT : Direction.LEFT;
         Origin = motion.Origin;
         Velocity = (FixedSingle.FromSubpixels(motion.Horizontal), FixedSingle.FromSubpixels(-motion.Upward));
+        // USA Rev 1 $81:D815..D826 tests $86:C8F1 after coasting
+        // and before the separate shell resolves solid contact. The stopped
+        // chassis and the upper deck have no such damage pass.
+        if (previousPhase == 4 && CheckTouchingEntities && player.Alive &&
+            !player.NoClip && !player.MarkedToRemove && player.MountedVehicle == null)
+        {
+            var wheel = new Box(Origin.RoundToFloor() + (Direction.GetHorizontalSignal() * 21, 5), (-12, -1), (12, 1));
+            const BoxSide closed = BoxSide.BORDERS | BoxSide.INNER;
+            if (wheel.IsOverlaping(player.Hitbox.RoundOriginToFloor(), closed, closed))
+                Hurt(player, SimulationProfile.Damage);
+        }
+
         // $81:DCFC skips $81:DE0C during hit stun. Resume contact on
         // the update that restores the rolling or stationary chassis.
         bool supportsPlayer = motion.Phase is 4 or 6;

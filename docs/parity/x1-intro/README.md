@@ -123,13 +123,37 @@ revision used for the source tests has different addresses.
   -1299/256 and ending at Y 105266/256. Other platforms without a sampled
   prior contact keep their existing upward-motion exclusion.
 
+* $81:DE4C resolves shell contact via $84:9C0E after player motion. The
+  player and shell use $86:A552 and $86:C92F. On 742 the rear shell at
+  $0F28 pushes X right two pixels, then $0FA8 raises X two pixels. A
+  sweep against the previous deck positions had forced an early landing.
+  X ends the update falling and enters walking on 743. The managed
+  adjacent-shell test checks both coordinates, velocity and state through 744.
+* On 813 the rolling chassis runs $81:D815..D826 before shell contact.
+  $86:C8F1 gives the front wheel a mirrored X offset of 21, Y offset of
+  5 and half-extents (12,1). $84:9B03 checks contact and $84:9D07 applies
+  damage. The upper edge misses X on 812 and hits on 813, reducing HP
+  from four to two before pushout. The stopped chassis skips this check.
+* $82:FB58 allocates type $1A on 930. Its first graphics transfer runs
+  on 931. Reserving the slot separately keeps the later flight decisions
+  synchronized with the captured RNG.
+
 In autonomous TAScar playback all 1,170 mapped enemy rosters match.
 Motion, camera position, health, RNG, mapped enemy positions and sampled
-road shots agree through 581. The first autonomous mismatch is 582. With
-reference pacing, the first motion and camera difference moves to 742.
-This second diagnostic compares 428/429 occupied shot samples, including
-allocation phase, fractional coordinates and initialized horizontal speed.
-The first mismatch is 779. Neither test certifies complete gameplay.
+road shots agree through 581. The first autonomous mismatch is 582.
+Overall HP matches on 1,166 updates (previously 810). Camera matches
+drop from 598 to 597 after desynchronization. On 988 camera X is 6978
+instead of 6979.
+
+With reference pacing, all 1,170 HP and RNG samples and 429/429 occupied
+road shot samples match, including allocation phase, fractional coordinates
+and initialized horizontal speed. The first velocity difference is on 862
+(X retains 376/256 while the original clears it), camera on 929, player
+position on 1121 and mapped enemy positions on 1122. Combined motion,
+camera and health match on 1,006/1,170 updates, previously 750. This
+diagnostic does not certify complete gameplay. The report refreshes both
+TAScar runs and the cars-to-Vile run. Earlier clips and the uninterrupted
+chain retain the previous measurements.
 
 The autonomous falling-floor run matches only 10/244 mapped position
 samples (previously 68/244). Its first difference is now at 399 after a
@@ -670,8 +694,8 @@ Regenerate with
 `python tools/levels/regenerate_levels.py --game X1 --stage 0`.
 $80:F63C calls $82:FB2F. Player X >= 7008 requests camera left limits
 6976..7424 (right world edge 7680 at the native width). Once the camera
-reaches 6880 the event allocates type $1A. The 35 updates before movement
-model the two observed graphics transfers in clip 4, frames 930..965.
+reaches 6880 the event allocates type $1A on frame 930. The next 35
+updates cover the two page transfers and BG2 restoration on 931..965.
 $88:9439 dispatches the descent, direction changes, timed flight and car
 allocation. $86:CB06 supplies four flight durations. Expiration of a turn
 precedes the drop timer check. The second destroyed vehicle ends delivery.

@@ -24,6 +24,10 @@ public partial class Player
         solidWallJumpSide = contacts.WallJumpSide;
     }
 
+    /// <summary>End a controller's exclusion from the player's movement sweep.
+    /// Subsequent contact probes use the sprite's current position.</summary>
+    public void ResumeSolidCollision(Sprite solid) => controllerResolvedSolids.Remove(solid);
+
     internal override void AddIgnoredSolidSprites(EntitySet<Sprite> solids)
     {
         if (CanUseSolidContacts)

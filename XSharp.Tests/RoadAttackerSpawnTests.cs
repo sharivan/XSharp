@@ -714,6 +714,10 @@ public partial class CommonEnemyIntegrationTests
         Update();
         Assert.Equal(6976, engine.CameraConstraintsBox.Left.Floor());
         Assert.True(engine.Camera.Left >= 6880, engine.Camera.Left.ToString());
+        // Allocation (TAScar 930) precedes the first page transfer (931).
+        Update();
+        Assert.False(backdrop.ControlsBackground);
+        Assert.True(RoadAttackerCarrier.EnemySlots(engine).Pool.TryGetOwnedSlot(carrier.Index, out _));
         for (int tick = 1; tick <= 35; tick++)
         {
             Update();
@@ -894,8 +898,8 @@ public partial class CommonEnemyIntegrationTests
                 sheet.AddFrameSquence(name).AddFrame(new Box(0, 0, 32, 34), Consts.HITBOX, name == "PreWalking" ? 5 : 4, name != "PreWalking");
             Get<Dictionary<string, int>>("spriteSheetsByName")["X"] = Get<List<SpriteSheet>>("spriteSheets").Count;
             Get<List<SpriteSheet>>("spriteSheets").Add(sheet);
-            Get<Dictionary<string, int>>("precachedSoundsByName")["X Hurt"] = 0;
         }
+        Get<Dictionary<string, int>>("precachedSoundsByName")["X Hurt"] = 0;
         RoadRider player = engine.Entities.Create<RoadRider>();
         if (capturePhysics)
             player.CapturePhysics(engine.PlayerPhysics);
@@ -1222,6 +1226,107 @@ public partial class CommonEnemyIntegrationTests
         }
         Assert.Equal(626, updates);
         Assert.Equal(14, motion.Destruction);
+    }
+
+    private static void TickShell(RoadAttacker car)
+    {
+        car.PreThink();
+        car.DoFrame();
+        car.PostThink();
+    }
+
+    private RoadAttacker RollingShell(double x, Vector shift)
+    {
+        var car = (RoadAttacker)Spawn(typeof(RoadAttacker));
+        var motion = (RoadAttackerMotion)typeof(RoadAttacker).GetField("motion",
+            System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)!.GetValue(car)!;
+        motion.Phase = 4;
+        motion.Step = 0;
+        motion.Origin = new Vector(x, 435.9375) - shift;
+        // Both cars have already landed. The default airborne spawn
+        // would inject a separate suspension impulse on the next tick.
+        typeof(RoadAttackerMotion).GetField("airborne",
+            System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)!.SetValue(motion, (byte)0);
+        motion.Horizontal = 384;
+        motion.Right = true;
+        TickShell(car);
+        car.UpdatePartition(true);
+        return car;
+    }
+
+    [Fact]
+    public void RoadAttackerFrontWheelHitsBeforeShellPushout()
+    {
+        Prepare(typeof(RoadAttacker));
+        PrepareEnemyExplosion();
+        Floor();
+        engine.PlayerPhysics = PlayerPhysicsProfile.MegaManXStrict;
+        var player = PrepareRoadRider(true, true);
+        player.Origin = (100, 80);
+        var shift = new Vector(6656, 256);
+        var car = RollingShell(6801.25, shift);
+        engine.UpdatePlayerPhysicsBeforeActors = true;
+        player.Health = 4;
+        player.Origin = new Vector(6835.09375, 423.98046875) - shift;
+        player.BeginFall((1.46875, 1.5));
+        player.UpdatePartition(true);
+        // TAScar 812..814. The upper edge misses on 812. On 813 the
+        // wheel deals two damage before the shell pushes X to the right.
+        foreach (var (input, x, y, hp) in new[]
+        {
+            (Keys.RIGHT, 6836.5625, 425.73046875, 4),
+            (Keys.NONE, 6838.5625, 427.73046875, 2),
+            (Keys.NONE, 6839.5625, 427.73046875, 2)
+        })
+        {
+            ((IPlayerUpdateObserver)car).BeforePlayerUpdate(player);
+            player.WalkFrame(input);
+            ((IPlayerUpdateObserver)car).AfterPlayerMotion(player);
+            TickShell(car);
+            Assert.Equal(new Vector(x, y), player.Origin + shift);
+            Assert.Equal((FixedSingle)hp, player.Health);
+            Assert.Equal(hp == 2, player.TakingDamage);
+        }
+    }
+
+    [Fact]
+    public void RoadAttackerResolvesAdjacentShellsAfterFallingMotion()
+    {
+        Prepare(typeof(RoadAttacker));
+        PrepareEnemyExplosion();
+        Floor();
+        engine.PlayerPhysics = PlayerPhysicsProfile.MegaManXStrict;
+        var player = PrepareRoadRider(true, true);
+        player.Origin = (100, 80);
+        var shift = new Vector(6400, 256);
+        // TAScar 741. Rear shell $0F28 resolves the side before $0FA8
+        // corrects the feet. The player only consumes landing on 743.
+        var rear = RollingShell(6677.75, shift);
+        var front = RollingShell(6697.75, shift);
+        engine.UpdatePlayerPhysicsBeforeActors = true;
+        player.Origin = new Vector(6709.65625, 415.73046875) - shift;
+        player.BeginFall((1.46875, 3.75));
+        player.UpdatePartition(true);
+        foreach (var (x, y, speed, state) in new[]
+        {
+            (6713.125, 417.73046875, 4, PlayerState.FALL),
+            (6715.59375, 419.73046875, 0, PlayerState.WALK),
+            (6719.0625, 420.73046875, 0, PlayerState.WALK)
+        })
+        {
+            ((IPlayerUpdateObserver)rear).BeforePlayerUpdate(player);
+            ((IPlayerUpdateObserver)front).BeforePlayerUpdate(player);
+            player.WalkFrame(Keys.RIGHT);
+            ((IPlayerUpdateObserver)rear).AfterPlayerMotion(player);
+            ((IPlayerUpdateObserver)front).AfterPlayerMotion(player);
+            TickShell(rear);
+            TickShell(front);
+            Assert.True(new Vector(x, y) == player.Origin + shift,
+                $"Expected ({x}, {y}), got {player.Origin + shift}, requested {player.RequestedPhysicsOrigin + shift} " +
+                $"rear {rear.Origin + shift} + {rear.BodyOffset} front {front.Origin + shift} + {front.BodyOffset}");
+            Assert.Equal(new Vector(1.46875, speed), player.Velocity);
+            Assert.Equal(state, player.State);
+        }
     }
 
     [Fact]

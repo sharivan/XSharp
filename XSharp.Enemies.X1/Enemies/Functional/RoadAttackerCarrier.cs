@@ -299,7 +299,8 @@ public sealed partial class RoadAttackerCarrier : Entity, ICameraUpdateObserver,
         anchor = null;
         passenger = null;
         recall = boarded = departureClear = false;
-        startup = retired = 0;
+        startup = -1;
+        retired = 0;
     }
 
     internal void VehicleRetired() => retired++;
@@ -323,15 +324,22 @@ public sealed partial class RoadAttackerCarrier : Entity, ICameraUpdateObserver,
         }
         if (motion == null)
         {
-            if (camera.Left < 6880)
+            // USA Rev 1 $82:FB58 allocates type $1A and retires the
+            // event. The first $88:93BA page transfer is on the next update.
+            if (startup < 0)
+            {
+                if (camera.Left < 6880)
+                    return;
+                var slots = EnemySlots(Engine);
+                if (slots != null && !slots.Pool.TryGetOwnedSlot(Index, out _) &&
+                    !slots.TryReserveUntilDeath(this, out _))
+                    return;
+                startup = 0;
                 return;
+            }
             if (++startup == 1)
                 initialBackground = HullScroll(camera.LeftTop, new Vector(7040, 256));
             if (startup <= 2 * PageLoadTicks + 1)
-                return;
-            var slots = EnemySlots(Engine);
-            if (slots != null && !slots.Pool.TryGetOwnedSlot(Index, out _) &&
-                !slots.TryReserveUntilDeath(this, out _))
                 return;
             motion = new RoadCarrierMotion(7040, 256);
         }
