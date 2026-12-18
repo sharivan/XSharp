@@ -39,6 +39,8 @@ class IntroTests(unittest.TestCase):
         self.assertEqual(rows[636 - 604][9:11], (5, 0))
         self.assertEqual(rows[668 - 604][10], 60)
         self.assertEqual([r[0] for r in rows if r[11]], list(range(618, 686)))
+        self.assertEqual(tuple(v % 256 for v in rows[0][-2:]), (40, 152))
+        self.assertEqual(rows[618 - 604][-2:], (6493 * 256 + 40, 423 * 256 + 152))
         for frame, *_, x, y in rows[618 - 604:]:
             self.assertEqual((x, y), (1662248 + max(0, frame - 619) * 1024, 108440))
 

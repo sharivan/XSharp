@@ -235,12 +235,10 @@ public sealed class RoadAttacker : OriginalAnimatedEnemy, ILinkedSpawn, IX1Buste
 
     private int Shoot()
     {
-        if (Engine.Entities.Count >= Consts.MAX_ENTITIES - 8)
-            return -1;
         Origin = motion.Origin;
         Direction = motion.Right ? Direction.RIGHT : Direction.LEFT;
-        Fire(Engine.Player.Origin);
-        return Engine.RNG.NextValue() & 15;
+        // A full projectile pool retries next tick without advancing the RNG.
+        return RoadAttackerShot.Emit(Origin, Direction) ? Engine.RNG.NextValue() & 15 : -1;
     }
 
     internal int BodyOffset => motion.BodyOffset;
@@ -281,15 +279,7 @@ public sealed class RoadAttacker : OriginalAnimatedEnemy, ILinkedSpawn, IX1Buste
         body = null;
         base.OnDeath();
     }
-    protected override void Fire(Vector target)
-    {
-        if (Engine.Entities.Count >= Consts.MAX_ENTITIES - 8)
-            return;
-        RoadAttackerShot shot = Engine.Entities.Create<RoadAttackerShot>();
-        shot.Origin = Origin + (Direction.GetHorizontalSignal() * 24, -12);
-        shot.Facing = Direction;
-        shot.Spawn();
-    }
+    protected override void Fire(Vector target) => RoadAttackerShot.Emit(Origin, Direction);
 }
 
 internal sealed class RoadAttackerBody : Sprite
@@ -356,6 +346,34 @@ internal sealed class RoadAttackerShot : OriginalAnimatedEnemy
     internal static void Precache()
     {
         EnemyDefinition.Precache(Data);
+    }
+
+    internal static bool Emit(Vector origin, Direction facing)
+    {
+        if (Engine.Entities.Count >= Consts.MAX_ENTITIES - 8)
+            return false;
+
+        var slots = Engine.UseOriginalObjectSlots && Engine.CurrentGame == XSharp.Engine.Content.OriginalGame.X1
+            ? SnesObjectPoolController.GetOrCreate(Engine, 0x1428, 64, 8) : null;
+        if (slots?.Pool.HasFree == false)
+            return false;
+
+        RoadAttackerShot shot = Engine.Entities.Create<RoadAttackerShot>();
+        shot.Origin = origin + (facing.GetHorizontalSignal() * 24, -12);
+        shot.Facing = facing;
+        shot.Spawn();
+        if (slots != null)
+        {
+            if (!slots.TryReserveUntilDeath(shot, out var slot))
+            {
+                shot.Kill();
+                return false;
+            }
+            // The spawner writes integer coordinates only. Fractions
+            // belong to the previous projectile, not the moving vehicle.
+            shot.Origin = slot.ApplyFractions(shot.Origin);
+        }
+        return true;
     }
 
     protected override void InitializeOriginalControl()

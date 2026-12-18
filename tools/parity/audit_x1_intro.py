@@ -137,8 +137,21 @@ def road_rider_rows(directory):
         if len(shell) != 64 or shell[10] != 18:
             raise ValueError(f'Road Attacker shell absent in TAScar at {frame}')
         shot = scene[start + 0x1428:start + 0x1468]
+        shooter = scene[start + 0xF68:start + 0xFA8]
+        if not shooter[0] or shooter[10] != 0x11 or shooter[1:3] != bytes((2, 2)):
+            raise ValueError(f'Adjacent Road Attacker not in pursuit at {frame}')
         if shot[0] and shot[10] != 10:
             raise ValueError(f'Unexpected shot at {frame}')
+        if frame == 618:
+            previous = scene[start - SIZE:start]
+            if (previous[0xF68 + 54] != 1 or shooter[54] != 91 or
+                    previous[0x1428] or not shot[0] or shot[1]):
+                raise ValueError('Unexpected TAScar firing or initialization tick')
+            for axis, offset in ((4, 24), (7, -12)):
+                source = int.from_bytes(shooter[axis + 1:axis + 3], 'little')
+                target = int.from_bytes(shot[axis + 1:axis + 3], 'little')
+                if target != source + offset or shot[axis] != previous[0x1428 + axis]:
+                    raise ValueError('Unexpected TAScar projectile offset or retained fraction')
         pad = lines[frame + 1].split('|')[2]
         if any(key != '.' for i, key in enumerate(pad) if i != right):
             raise ValueError(f'Unexpected additional input in TAScar at {frame}')

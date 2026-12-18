@@ -205,21 +205,31 @@ player leaves again.
 A third pass uses the player controller. The exporter verifies the TAScar
 movie hash and reads P1 Right from Input Log.txt, rejecting unexpected
 additional buttons. The test seeds the fall at frame 604, advances normal
-input, animation and physics, and seeds the adjacent car's projectile
-from slot $1428 (pending at 618, initialized at 619, moving four pixels per
-update from 620). Contact during protection previously removed it at 629.
+input, animation and physics, and runs the adjacent car's firing logic.
+The car in $0F68 starts at (6000, 388) on 168. Its warm-up supplies the
+three hits on 183, 184 and 188, and delay choices for 330, 421 and 515.
+It enters the player comparison with 14 updates left on the firing timer.
+
+At 618 the car reaches (6469 + 16/256, 435 + 240/256). The pending shot
+uses the integer muzzle offset (+24, -12) and slot $1428 retains fractions
+(40/256, 152/256) from its previous occupant. The fixture seeds that free
+slot with the inactive coordinates at 604. Native slots share the eight
+projectile entries with other actors. Ordinary mode keeps the fractional
+muzzle position. The shot initializes at 619 and moves four pixels per
+update from 620. Contact during protection previously removed it at 629.
 The player starts with 32 ticks left in $0C13. The counter reaches zero on
 636, but protection still covers that actor pass. Projectile contact reduces
 HP from 5 to 4 on 637 and recovery stores 60 on 668. The test checks player
 mode, HP, protection, velocity, position, deck contact, suspension and shot
-position through 685. It disables offscreen removal for the shot and does
-not validate its emission by the adjacent car or its eventual retirement. The previous test supplied the control
+position through 685. The test schedules the pending shot's activation
+and disables offscreen removal, so its eventual retirement is unverified.
+The previous test supplied the control
 states and therefore missed an extra LAND frame at 606. ConsumeFloorContact
 now dispatches the strict X1 landing before walking input when the support
 acquired the feet after the preceding player update.
 
-The actual attacking actor, level-wide RNG, full input replay from the
-movie savestate and rendered sprites are outside this isolated comparison.
+Level-wide RNG, full input replay from the movie savestate and rendered
+sprites are outside this isolated comparison.
 
 ### Strict X1 recoil entry
 

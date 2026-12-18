@@ -205,6 +205,32 @@ public partial class CommonEnemyIntegrationTests
     }
 
     [Fact]
+    public void RoadAttackerShotsReservePendingSlotsAndReuseReleasedFractions()
+    {
+        Prepare(typeof(RoadAttacker));
+        PrepareEventSpawning();
+        engine.UseOriginalObjectSlots = true;
+        var pool = SnesObjectPoolController.GetOrCreate(engine, 0x1428, 64, 8).Pool;
+        for (int i = 0; i < 7; i++)
+            Assert.True(pool.TryAllocate(5000 + i, out _));
+        Assert.True(RoadAttackerShot.Emit((100, 100), Direction.LEFT));
+        Assert.False(RoadAttackerShot.Emit((100, 100), Direction.RIGHT));
+        var shot = Assert.Single(engine.Entities.OfType<RoadAttackerShot>());
+        Assert.Equal(new Vector(76, 88), shot.Origin);
+        Assert.Equal(0, pool.FreeCount);
+        shot.CreateResources();
+        shot.NotifySpawn();
+        shot.PostSpawn();
+        shot.Origin += new Vector(FixedSingle.FromSubpixels(40), FixedSingle.FromSubpixels(152));
+        shot.Kill();
+        FinishRemoval(shot);
+        Assert.Equal(1, pool.FreeCount);
+        Assert.True(RoadAttackerShot.Emit((100, 100), Direction.RIGHT));
+        var next = Assert.Single(engine.Entities.OfType<RoadAttackerShot>());
+        Assert.Equal(new Vector(124, 88) + new Vector(FixedSingle.FromSubpixels(40), FixedSingle.FromSubpixels(152)), next.Origin);
+    }
+
+    [Fact]
     public void RoadAttackerDeliveryRequiresThreeFreeSlotsAndReleasesCancelledReservations()
     {
         Prepare(typeof(RoadAttacker));
@@ -888,6 +914,37 @@ public partial class CommonEnemyIntegrationTests
         }
         car.UpdatePartition(true);
         RoadAttackerShot? projectile = null;
+        RoadAttacker? shooter = null;
+        if (controller)
+        {
+            // Warm up the other car ($0F68), including three hits, the
+            // turn, the drop to the lower road and its prior firing delays.
+            shooter = (RoadAttacker)Spawn(typeof(RoadAttacker));
+            var pursuit = (RoadAttackerMotion) typeof(RoadAttacker).GetField("motion",
+                System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)!.GetValue(shooter)!;
+            pursuit.Origin = (6000, 388);
+            int[] delays = [1, 0, 3];
+            int launches = 0;
+            for (int i = Array.FindIndex(rows, r => r[1] == 169); rows[i][1] < 605; i++)
+            {
+                var sample = rows[i];
+                if (sample[2] == rows[i - 1][2]) continue;
+                pursuit.Advance(sample[3], false, p => (byte)(p.Y >= (p.X < 6160 ? 400 : 448) ? 52 : 0),
+                    () => delays[launches++]);
+                if (sample[1] is 183 or 184 or 188)
+                    pursuit.Hit(sample[1] == 183 ? 3 : sample[1] == 184 ? 2 : 1);
+            }
+            Assert.Equal(3, launches);
+            Assert.Equal(14, pursuit.Cooldown);
+            pursuit.Origin -= shift;
+            shooter.Origin = pursuit.Origin;
+            shooter.UpdatePartition(true);
+            engine.UseOriginalObjectSlots = true;
+            var pool = SnesObjectPoolController.GetOrCreate(engine, 0x1428, 64, 8).Pool;
+            Assert.True(pool.TryAllocate(5000, out var oldShot));
+            Assert.Equal(0x1428, oldShot.Address);
+            pool.Release(5000, new Vector(FixedSingle.FromSubpixels(rider[604][12]), FixedSingle.FromSubpixels(rider[604][13])));
+        }
         int updates = 0;
         for (int i = first; i < rows.Length; i++)
         {
@@ -951,14 +1008,16 @@ public partial class CommonEnemyIntegrationTests
                 Assert.Equal(row[15], car.BodyOffset);
                 if (controller)
                 {
-                    // Seed the pending shot from the second car. Its first
-                    // active tick initializes the actor without moving it.
-                    if (frame == 618)
+                    shooter!.PreThink();
+                    shooter.DoFrame();
+                    shooter.PostThink();
+                    if (frame < 618)
+                        Assert.Empty(engine.Entities.OfType<RoadAttackerShot>());
+                    else if (frame == 618)
                     {
-                        projectile = engine.Entities.Create<RoadAttackerShot>().Target;
-                        projectile.Facing = Direction.RIGHT;
-                        projectile.Origin = new Vector(FixedSingle.FromSubpixels(sample[12]), FixedSingle.FromSubpixels(sample[13])) - shift;
-                        projectile.Spawn();
+                        projectile = Assert.Single(engine.Entities.OfType<RoadAttackerShot>());
+                        Assert.Equal(Direction.RIGHT, projectile.Facing);
+                        Assert.True(projectile.Spawning);
                     }
                     else if (frame == 619)
                     {
