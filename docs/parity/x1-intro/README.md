@@ -129,7 +129,7 @@ the runtime map patches, or the player's trajectory.
 vehicle retirement are implemented, with captured-frame tests for the observed
 clips. A live level regression now covers the transition through both
 deliveries, the encounter and the player exit. Remaining work includes
-clamp and ship presentation, random drops and continuous comparison of
+clamp and ship presentation and continuous comparison of
 `TAScar`, `cars before Vile` and `Vile` with the original inputs.
 
 RoadAttackerTransfersShellMotionThroughPlayerCollisionUntilCarsBeforeVile
@@ -327,9 +327,48 @@ reads the signed offsets at $86:C90D backwards on ticks 5, 10 and 15
 (-16, +8, -8 pixels). The last tick requests item drop row 1 via $84:A37F.
 The cars before Vile capture records all four positions for the road car
 (frames 29-43) and both deliveries (222-236 and 461-475) in bursts.csv.
-These checks cover effect timing and coordinates. The Road Attacker remains
-incomplete pending the encounter work listed above, clamp artwork and
-end-to-end verification of random drops.
+These checks cover effect timing and coordinates. The following test
+tracks drop selection separately from the explosions.
+
+### Vehicle drops and item lifetime
+
+`audit_x1_intro.py` reads the enemy pool for entry into vehicle phase
+8, step 0. The high bit at +$0B identifies vehicles from the carrier.
+The audit records the disappearance separately and samples the item
+pool from $1628 in 48-byte steps. `road-drops.csv` joins 714 consecutive
+updates across TAScar 966–1170, cars before Vile 1–489 and Vile 1–20.
+It omits the repeated sample at each save boundary.
+
+| Clip | Destruction entry | Removal | RNG low byte | Row 1 result |
+| --- | ---: | ---: | ---: | --- |
+| TAScar | 1121 | 1136 | 68 | None |
+| cars before Vile | 28 | 43 | 212 | Big health |
+| cars before Vile | 221 | 236 | 238 | Big ammo |
+| cars before Vile | 460 | 475 | 139 | None |
+
+`RoadAttackerDropsFollowTheItemSlotAcrossCarsAndVile` starts with the
+seed from TAScar 965. The 724 generator steps consist of 714 gameplay
+draws, six carrier turn decisions and four vehicle drops. The test
+checks each resulting seed, the flight through the handoff, both
+delivery credits, all four retirements and the item lifecycle. It
+supplies the recorded player X for flight, clock parity, camera and
+each chassis position at destruction entry. It uses a flat floor and
+keeps the test player outside pickup range. Earlier combat and movement
+remain separate tests.
+
+* Slot $1628 retains fractions $00/$8E from the previous occupant.
+  Health appears outside the live area at 43 and releases the slot at
+  46. Ammo reuses it at 236. Its first movement is on 239. The launch
+  update at $81:DF11 sets upward speed $02F5 and skips the draw call.
+* At 268 the supported ammo stays at Y 441 + 239/256. The upward speed
+  word remains -880 without moving the item. $81:DFD0 clears it when
+  support disappears. A separate test removes the floor under all four
+  recovery sizes and types.
+* $81:DFE4 checks for less than 60 **before** decrementing. Frames 448
+  and 449 still draw the item. At 450 the timer goes from 59 to 58 and
+  the display starts alternating. The timer reaches zero on Vile 19,
+  followed by slot release on 20. The test compares the display flag
+  at +$0E bit 7 with the item's draw eligibility, without pixel capture.
 
 ### Road placement admission
 

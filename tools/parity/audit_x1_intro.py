@@ -404,6 +404,42 @@ def debris_rows(directory):
                     break
 
 
+def road_drop_rows(captures):
+    # Follow the item pool independently of the effect pool. The ammo
+    # countdown crosses the clip boundary, whose sample zero is a repeat.
+    for clip, first, last in ((4, 966, 1170), (5, 1, 489), (6, 1, 20)):
+        path = captures / str(clip)
+        scene = (path / 'scene.bin').read_bytes()
+        with (path / 'frames.csv').open(encoding='utf-8-sig') as stream:
+            trace = list(csv.DictReader(stream))
+        for frame in range(first, last + 1):
+            if trace[frame]['logic_counter'] == trace[frame - 1]['logic_counter']:
+                raise ValueError(f'Repeated drop clock at {clip}/{frame}')
+            start = frame * SIZE
+            if any(scene[start + i] for i in range(0x1658, 0x1928, 48)):
+                raise ValueError(f'Unexpected additional recovery slot at {clip}/{frame}')
+            item = scene[start + 0x1628:start + 0x1658]
+            row = trace[frame]
+            chassis, retired = None, False
+            for slot in range(start + 0xE68, start + 0x1228, 64):
+                current = scene[slot:slot+14]
+                previous = scene[slot-SIZE:slot-SIZE+14]
+                if current[0] and current[10] == 17 and current[1:3] == bytes((8, 0)):
+                    if chassis is not None:
+                        raise ValueError(f'Concurrent vehicle destruction at {clip}/{frame}')
+                    chassis = current
+                if previous[0] and previous[10] == 17 and previous[1] == 8 and not current[0]:
+                    retired = True
+            yield (clip, frame, row['camera_x'], row['camera_y'],
+                   int.from_bytes(chassis[4:7], 'little') if chassis else 0,
+                   int.from_bytes(chassis[7:10], 'little') if chassis else 0,
+                   trace[frame - 1]['rng'], row['rng'],
+                   item[10] if item[0] else 0, item[1], item[2],
+                   int.from_bytes(item[4:7], 'little'), int.from_bytes(item[7:10], 'little'),
+                   int.from_bytes(item[28:30], 'little', signed=True),
+                   item[38], item[14] >> 7, int(bool(chassis and chassis[11] & 128)), int(retired))
+
+
 def burst_rows(directory):
     scene = (directory / 'scene.bin').read_bytes()
     for first, car in ((29, 0xEE8), (222, 0xEA8), (461, 0xEA8)):
@@ -665,6 +701,11 @@ def main():
         writer.writerow(('frame', 'phase', 'slot', 'age', 'piece', 'x256', 'y256', 'vx', 'up', 'image', 'remaining',
                          'clock', 'relativeLeft', 'relativeTop', 'draw', 'active'))
         writer.writerows(debris_rows(args.captures / '5'))
+    with (args.output / 'road-drops.csv').open('w', newline='') as stream:
+        writer = csv.writer(stream, lineterminator='\n')
+        writer.writerow(('clip', 'frame', 'cameraX', 'cameraY', 'carX', 'carY', 'previousSeed', 'seed',
+                         'kind', 'phase', 'motion', 'x', 'y', 'upward', 'remaining', 'draw', 'delivered', 'retired'))
+        writer.writerows(road_drop_rows(args.captures))
     with (args.output / 'bursts.csv').open('w', newline='') as stream:
         writer = csv.writer(stream, lineterminator='\n')
         writer.writerow(('frame', 'tick', 'carSlot', 'effectSlot', 'carX', 'carY', 'effectX', 'effectY'))

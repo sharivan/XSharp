@@ -107,24 +107,42 @@ public abstract class Item : Sprite
         {
             if (settling)
                 OnLanded();
-            if (settling || grounded)
-                Velocity = Vector.NULL_VECTOR;
+            // $81:DFD0 probes the floor without integrating the stored
+            // vertical speed. It clears that register only on support loss.
             DurationFrameCounter++;
             if (DurationFrames > 0 && DurationFrameCounter - 2 >= DurationFrames)
             {
                 KillOnNextFrame();
                 return;
             }
-            if (DurationFrames > 0 && DurationFrameCounter - 2 >= DurationFrames - ITEM_BLINKING_FRAMES)
+            // $81:DFE4 tests the timer before decrement. The settling
+            // update sets the timer, then the first hidden tick is 59 -> 58.
+            // Reassigning Blinking every tick would reset Sprite's blink counter.
+            int remainingBeforeTick = DurationFrames - (DurationFrameCounter - 2) + 1;
+            if (!Blinking && grounded && DurationFrames > 0 && remainingBeforeTick < ITEM_BLINKING_FRAMES)
                 Blinking = true;
         }
         else
+        {
+            if (grounded)
+                Velocity = Vector.NULL_VECTOR;
             DurationFrameCounter = 0;
+        }
 
         if (Engine.Player is { Alive: true, MarkedToRemove: false } player &&
             XSharp.Gameplay.X2.X2BusterControl.Intersects(Hitbox, PickupBounds(player)))
             OnStartTouch(player);
     }
+
+    protected override void OnPostRender()
+    {
+        base.OnPostRender();
+        // $81:DF11 returns after setting launch speed, before the draw
+        // call. OnPostRender sees the incremented controller frame.
+        if (UseX1RecoveryMotion && FrameCounter == 2 && collectionCarrier is null)
+            InvisibleOnNextFrame = true;
+    }
+
     private string sessionItemId;
     private Games.PersistentItemKind? PersistentKind => this is HeartTank ? Games.PersistentItemKind.HeartTank : this is SubTankItem ? Games.PersistentItemKind.SubTank : null;
     private string SessionItemId(Vector origin)

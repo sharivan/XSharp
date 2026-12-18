@@ -109,6 +109,7 @@
     <None Include="../docs/parity/x1-intro/delivery-camera.csv" Link="Fixtures/Intro/delivery-camera.csv" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../docs/parity/x1-intro/delivery-input.csv" Link="Fixtures/Intro/delivery-input.csv" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../docs/parity/x1-intro/delivery-launches.csv" Link="Fixtures/Intro/delivery-launches.csv" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../docs/parity/x1-intro/road-drops.csv" Link="Fixtures/Intro/road-drops.csv" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../docs/parity/x1-intro/delivery-shots.csv" Link="Fixtures/Intro/delivery-shots.csv" CopyToOutputDirectory="PreserveNewest" />
     <None Include="../docs/parity/x1-intro/delivered-combat.csv" Link="Fixtures/Intro/delivered-combat.csv" CopyToOutputDirectory="PreserveNewest" />
     <None Update="Fixtures/TurnCannon/*" CopyToOutputDirectory="PreserveNewest" />

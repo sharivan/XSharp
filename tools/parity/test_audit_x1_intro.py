@@ -267,6 +267,26 @@ class IntroTests(unittest.TestCase):
             slots = [r['slot'] for r in rows if int(r['frame']) == frame and r['age'] == '0']
             self.assertEqual(len(set(slots)), count)
 
+    def test_road_drop_lifetimes_and_display_across_vile_boundary(self):
+        path = Path(__file__).resolve().parents[2] / 'docs/parity/x1-intro/road-drops.csv'
+        with path.open() as stream:
+            rows = [{k: int(v) for k, v in r.items()} for r in csv.DictReader(stream)]
+        self.assertEqual([(r['clip'], r['frame']) for r in rows],
+                         [(4, i) for i in range(966, 1171)] + [(5, i) for i in range(1, 490)] +
+                         [(6, i) for i in range(1, 21)])
+        self.assertTrue(all(a['seed'] == b['previousSeed'] for a, b in zip(rows, rows[1:])))
+        self.assertEqual([(r['frame'], r['carX'] // 256, r['delivered']) for r in rows if r['carY']],
+                         [(1121, 7263, 0), (28, 6979, 0), (221, 7223, 1), (460, 7286, 1)])
+        self.assertEqual([(r['frame'], r['seed'] & 255) for r in rows if r['retired']],
+                         [(1136, 68), (43, 212), (236, 238), (475, 139)])
+        self.assertEqual([r['kind'] for r in rows], [0] * 247 + [2] * 3 + [0] * 190 + [1] * 273 + [0])
+        self.assertEqual([r['phase'] for r in rows[247:251]], [0, 2, 4, 0])
+        self.assertEqual([r['phase'] for r in rows[-3:]], [2, 4, 0])
+        supported = [r for r in rows if r['kind'] == 1 and r['motion'] == 4]
+        self.assertEqual([r['remaining'] for r in supported], list(range(240, -1, -1)))
+        self.assertEqual({(r['y'], r['upward']) for r in supported}, {(441 * 256 + 239, -880)})
+        self.assertEqual([r['draw'] for r in supported], [1] * 182 + [0, 1] * 29 + [0])
+
     def test_all_three_road_attacker_burst_sequences(self):
         path = Path(__file__).resolve().parents[2] / 'docs/parity/x1-intro/bursts.csv'
         with path.open() as stream:
