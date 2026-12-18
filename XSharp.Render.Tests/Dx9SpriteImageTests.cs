@@ -4,6 +4,7 @@ using System.Reflection;
 using System.Runtime.ExceptionServices;
 using System.Runtime.InteropServices;
 using XSharp.Engine;
+using XSharp.Enemies.X1;
 using XSharp.Engine.Content;
 using XSharp.Engine.Entities.Enemies;
 using XSharp.Engine.Entities.Enemies.Bosses.Bosspider;
@@ -19,6 +20,54 @@ namespace XSharp.Render.Tests;
 
 public sealed class Dx9SpriteImageTests
 {
+    [Fact]
+    public void RoadAttackerPassengerRetainsAllSixIntroPosesWithoutSheetBackground()
+    {
+        WithDevice((engine, device) =>
+        {
+            var assembly = typeof(RoadAttackerPassenger).Assembly;
+            const string path = "Sprites.Enemies.Bosses.X1.Vile.png";
+            using var stream = assembly.GetManifestResourceStream($"{assembly.GetName().Name}.Assets.{path}")!;
+            using var bitmap = new System.Drawing.Bitmap(stream);
+            var background = bitmap.GetPixel(0, 0);
+            var colors = RoadAttackerPassenger.Colors;
+            using var texture = new DX9Texture(device, 256, 1, 1, Usage.None, XSharp.Graphics.Format.A8R8G8B8, Pool.Managed);
+            using var palette = engine.NewPalette(texture, colors.Length);
+            for (int i = 0; i < colors.Length; i++)
+                palette.SetColor(texture, i, colors[i]);
+            using var sheet = engine.NewSheet();
+            sheet.CurrentPalette = palette;
+            sheet.CurrentTexture = engine.CreateImageTextureFromEmbeddedResource(assembly, path);
+            RoadAttackerPassenger.AddFrames(sheet);
+            sheet.ReleaseCurrentTexture();
+
+            var poses = sheet.GetFrameSequence("Original");
+            // The duplicates on the second idle row match the standing and first contact poses.
+            (int X, int Y, int Height)[] crops =
+                [(68, 240, 56), (8, 376, 67), (128, 241, 55), (188, 242, 54), (248, 243, 53), (139, 385, 58)];
+            Assert.Equal(crops.Length, poses.Count);
+            for (int i = 0; i < poses.Count; i++)
+            {
+                var (left, top, height) = crops[i];
+                var frame = poses[i];
+                Assert.Equal(55, frame.BoundingBox.Width.Floor());
+                Assert.Equal(height, frame.BoundingBox.Height.Floor());
+                var data = frame.Texture.LockRectangle();
+                try
+                {
+                    for (int y = 0; y < height; y++)
+                    for (int x = 0; x < 55; x++)
+                    {
+                        var pixel = bitmap.GetPixel(left + x, top + y);
+                        int index = Marshal.ReadByte(data.DataPointer + y * data.Pitch + x);
+                        Assert.Equal(pixel == background ? Color.Transparent : Color.FromBgra(pixel.ToArgb()), colors[index]);
+                    }
+                }
+                finally { frame.Texture.UnlockRectangle(); }
+            }
+        });
+    }
+
     [Theory]
     [InlineData("X1")]
     [InlineData("X2")]

@@ -1,23 +1,82 @@
 using System;
+using XSharp.Engine;
 using XSharp.Engine.Entities;
 using XSharp.Engine.Graphics;
+using XSharp.Graphics;
 using XSharp.Math.Fixed;
 using XSharp.Math.Fixed.Geometry;
 
 namespace XSharp.Enemies.X1;
 
-// Logical scene actor. The carrier advances its motion once per update,
-// even if the factory has deferred insertion into the active entity list.
-internal sealed class RoadAttackerPassenger : Entity
+// The carrier advances the arrival once per update. Rendering must also
+// handle a pose selected before the factory activates the sprite.
+internal sealed class RoadAttackerPassenger : Sprite
 {
+    internal const string Sheet = "X1IntroPassenger";
+    private int frame;
+
+    internal static readonly Color[] Colors =
+    [
+        Color.Transparent,
+        Color.FromBgra(0xFF784830), Color.FromBgra(0xFF282828), Color.FromBgra(0xFFC06830),
+        Color.FromBgra(0xFFF0F0F0), Color.FromBgra(0xFF1048A0), Color.FromBgra(0xFF583880),
+        Color.FromBgra(0xFFA0A0A0), Color.FromBgra(0xFF80E8E0), Color.FromBgra(0xFF002040),
+        Color.FromBgra(0xFF004078), Color.FromBgra(0xFFD89050), Color.FromBgra(0xFFC050E8),
+        Color.FromBgra(0xFFF0D078), Color.FromBgra(0xFF003060), Color.FromBgra(0xFF686868)
+    ];
+
     [Precache]
-    internal static void Precache() { }
+    internal static void Precache()
+    {
+        var palette = Engine.PrecachePalette(Sheet, Colors);
+        var sheet = Engine.CreateSpriteSheet(Sheet, true, true);
+        sheet.CurrentPalette = palette;
+        sheet.CurrentTexture = Engine.CreateImageTextureFromEmbeddedResource(
+            typeof(RoadAttackerPassenger).Assembly, "Sprites.Enemies.Bosses.X1.Vile.png");
+        AddFrames(sheet);
+        sheet.ReleaseCurrentTexture();
+    }
+
+    internal static void AddFrames(SpriteSheet sheet)
+    {
+        // Original (left) half of the sheet. Keep the soles 34 px below the
+        // actor origin throughout compression and recovery.
+        var poses = sheet.AddFrameSquence("Original");
+        poses.AddFrame(27, 22, 8, 172, 55, 56, 1, false);    // 0
+        poses.AddFrame(27, 24, 8, 376, 55, 67, 1, false);    // 12
+        poses.AddFrame(27, 21, 128, 241, 55, 55, 1, false);  // 13
+        poses.AddFrame(27, 20, 188, 242, 55, 54, 1, false);  // 14
+        poses.AddFrame(27, 19, 248, 243, 55, 53, 1, false);  // 15
+        poses.AddFrame(27, 24, 8, 238, 55, 58, 1, false);    // 16
+    }
+
+    protected override void OnCreate()
+    {
+        base.OnCreate();
+        DefaultDirection = Direction.RIGHT;
+        SpriteSheetName = PaletteName = Sheet;
+        SetAnimationNames("Original");
+        InitialAnimationName = "Original";
+    }
 
     protected override Box GetHitbox() => Box.EMPTY_BOX;
+    protected override void DoPhysics() { }
+
     protected override void OnSpawn()
     {
         base.OnSpawn();
-        CheckTouchingEntities = KillOnOffscreen = false;
+        Direction = Direction.LEFT;
+        CheckTouchingEntities = CheckCollisionWithWorld = CheckCollisionWithSolidSprites = false;
+        KillOnOffscreen = Animating = false;
+        CurrentAnimation.CurrentFrame = frame;
+    }
+
+    internal void Sync(RoadAttackerArrival arrival)
+    {
+        Origin = arrival.Position;
+        frame = arrival.Image == 0 ? 0 : arrival.Image - 11;
+        if (Alive)
+            CurrentAnimation.CurrentFrame = frame;
     }
 }
 

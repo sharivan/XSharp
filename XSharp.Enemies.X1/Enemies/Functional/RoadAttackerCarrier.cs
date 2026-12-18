@@ -331,7 +331,7 @@ public sealed class RoadAttackerCarrier : Entity, ICameraUpdateObserver
                 Kill();
                 return;
             }
-            body.Origin = motion.Passenger.Position;
+            body.Sync(motion.Passenger);
         }
         if (!landed && motion.Passenger?.Landed == true)
             PassengerLanded?.Invoke(this);

@@ -9,6 +9,7 @@
     <ProjectReference Include="../XSharp.Enemies.Common/XSharp.Enemies.Common.csproj" />
     <ProjectReference Include="../XSharp.Objects.X1/XSharp.Objects.X1.csproj" />
     <EmbeddedResource Include="Assets/Enemies/*" />
+    <EmbeddedResource Include="../XSharp/Assets/Sprites/Enemies/Bosses/X1/Vile.png" Link="Assets/Sprites/Enemies/Bosses/X1/Vile.png" />
     <EmbeddedResource Include="Assets/Sprites/Enemies/X1/Sine Faller.png" />
   </ItemGroup>
 </Project>

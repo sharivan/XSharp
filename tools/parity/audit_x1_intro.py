@@ -252,6 +252,36 @@ def passenger_rows(directory):
                int(bool(a[43] & 4)), int(scene[start + 0xBAA] == 0x1E))
 
 
+def encounter_opening_rows(directory):
+    # From input release through the camera takeover. Keep repeated clocks.
+    scene = (directory / 'scene.bin').read_bytes()
+    for frame in range(637, 814):
+        d = scene[frame * SIZE:(frame + 1) * SIZE]
+        if len(d) != SIZE or not d[0xEA8] or d[0xEB2] != 0x32:
+            raise ValueError(f'Unexpected encounter actor at {frame}')
+
+        def position(slot):
+            return (int.from_bytes(d[slot + 4:slot + 7], 'little'),
+                    int.from_bytes(d[slot + 7:slot + 10], 'little'))
+
+        def velocity(slot):
+            return (int.from_bytes(d[slot + 26:slot + 28], 'little', signed=True),
+                    int.from_bytes(d[slot + 28:slot + 30], 'little', signed=True))
+
+        def projectile(slot):
+            if not d[slot]:
+                return (-1, 0, 0, 0, 0)
+            if d[slot + 10] != 0x16:
+                raise ValueError(f'Unexpected projectile at {frame}/{slot:X}')
+            return (d[slot + 2], *position(slot), *velocity(slot))
+
+        a = d[0xEA8:0xEE8]
+        yield (frame, d[0xB9C], a[2], a[3], *position(0xEA8), *velocity(0xEA8),
+               a[23] & 127, a[19], int(bool(a[43] & 4)), a[39] & 127, a[39] >> 7,
+               *position(0xBA8), d[0xBAA], d[0xC2F], d[0xC26],
+               *projectile(0x1428), *projectile(0x1468))
+
+
 def handoff_rows(captures):
     previous = None
     for clip, first, last in ((5, 477, 489), (6, 1, 623)):
@@ -572,6 +602,13 @@ def main():
         writer.writerow(('frame', 'clock', 'phase', 'step', 'x256', 'y256', 'up256',
                          'image', 'imageTime', 'floor', 'held'))
         writer.writerows(passenger_rows(args.captures / '6'))
+    with (args.output / 'encounter-opening.csv').open('w', newline='') as stream:
+        writer = csv.writer(stream, lineterminator='\n')
+        writer.writerow(('frame', 'clock', 'phase', 'step', 'x256', 'y256', 'vx256', 'up256',
+                         'image', 'imageTime', 'floor', 'hp', 'hit', 'playerX', 'playerY',
+                         'playerPhase', 'stunned', 'capture', 'shot1', 'shot1X', 'shot1Y',
+                         'shot1Vx', 'shot1Up', 'shot2', 'shot2X', 'shot2Y', 'shot2Vx', 'shot2Up'))
+        writer.writerows(encounter_opening_rows(args.captures / '6'))
     with (args.output / 'return.csv').open('w', newline='') as stream:
         writer = csv.writer(stream, lineterminator='\n')
         writer.writerow(('frame', 'clock', 'targetX', 'recall', 'boarded', 'clear', 'step', 'timer',

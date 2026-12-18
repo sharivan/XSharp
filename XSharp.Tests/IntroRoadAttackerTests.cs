@@ -24,6 +24,15 @@ public sealed class IntroRoadAttackerTests
     }
 
     [Fact]
+    public void RoadAttackerPassengerUsesTheBundledIntroArt()
+    {
+        var passenger = typeof(RoadAttackerPassenger);
+        Assert.True(typeof(XSharp.Engine.Entities.Sprite).IsAssignableFrom(passenger));
+        using var art = passenger.Assembly.GetManifestResourceStream("XSharp.Enemies.X1.Assets.Sprites.Enemies.Bosses.X1.Vile.png");
+        Assert.NotNull(art);
+    }
+
+    [Fact]
     public void RoadAttackerPassengerLandsOnTheShippedIntroRoad()
     {
         static string TestDirectory([System.Runtime.CompilerServices.CallerFilePath] string source = "") =>

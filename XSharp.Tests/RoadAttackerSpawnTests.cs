@@ -1211,6 +1211,7 @@ public partial class CommonEnemyIntegrationTests
     [InlineData(true, false, false, 271)]
     public void RoadAttackerCarrierWaitsForPlayerThenCreatesLinkedVehicles(bool encounter, bool cancel, bool replaceBounds, int loseAnchorAfter, bool missingRoad = false)
     {
+        PrepareEventSpawning();
         Prepare(typeof(RoadAttacker));
         Set("cameraConstraints", new List<Vector>());
         engine.CameraConstraintsBox = new Box(0, 256, 7168, 224);
@@ -1242,7 +1243,6 @@ public partial class CommonEnemyIntegrationTests
         var carrier = Assert.IsType<RoadAttackerCarrier>(Assert.Single(engine.Entities.GetEntitiesByTargetName("intro_road_carrier")));
         carrier.Spawn();
         Get<EntitySet<Entity>>("spawnedEntities").Remove(carrier);
-        Set("aliveEntities", new EntitySet<Entity>());
         FinishSpawn(carrier);
         void Advance()
         {
@@ -1311,6 +1311,11 @@ public partial class CommonEnemyIntegrationTests
             Get<EntitySet<Entity>>("spawnedEntities").Remove(arriving);
             FinishSpawn(arriving);
             Assert.True(arriving.Alive);
+            Assert.True(arriving.Visible);
+            Assert.False(arriving.Animating);
+            Assert.Equal(Direction.LEFT, arriving.Direction);
+            Assert.Equal(Direction.RIGHT, arriving.DefaultDirection);
+            Assert.Equal(0, arriving.CurrentAnimation.CurrentFrame);
             if (encounter)
                 Signal("TrackEncounter", passenger);
         };
@@ -1373,6 +1378,11 @@ public partial class CommonEnemyIntegrationTests
         Assert.True(enemySlots.Pool.TryAllocate(5000, out var oldSlot));
         Assert.Equal(0xEA8, oldSlot.Address);
         enemySlots.Pool.Release(5000, new Vector(FixedSingle.FromSubpixels(244), FixedSingle.FromSubpixels(38)));
+        var passengerSheet = new MemorySheet();
+        RoadAttackerPassenger.AddFrames(passengerSheet);
+        Get<Dictionary<string, int>>("spriteSheetsByName")[RoadAttackerPassenger.Sheet] = Get<List<SpriteSheet>>("spriteSheets").Count;
+        Get<List<SpriteSheet>>("spriteSheets").Add(passengerSheet);
+        Get<Dictionary<string, int>>("precachedPalettesByName")[RoadAttackerPassenger.Sheet] = 0;
         var passengerType = typeof(RoadAttackerPassenger);
         Get<Dictionary<string, PrecacheAction>>("precacheActions")[passengerType.AssemblyQualifiedName!] =
             new(passengerType) { Called = true };
@@ -1383,6 +1393,7 @@ public partial class CommonEnemyIntegrationTests
             Assert.Equal(landingY - 34, carrier.PassengerOrigin.Y.Floor());
             var actor = Assert.Single(engine.Entities.OfType<RoadAttackerPassenger>());
             Assert.Equal(actor.Origin, carrier.PassengerOrigin);
+            Assert.Equal(1, actor.CurrentAnimation.CurrentFrame);
             Assert.Equal(244, (actor.Origin.X.RawValue >> 8) & 255);
             // The lower floor adds three displacements of 5.75 px.
             Assert.Equal(encounter ? 38 : 102, (actor.Origin.Y.RawValue >> 8) & 255);
@@ -1394,12 +1405,23 @@ public partial class CommonEnemyIntegrationTests
             Assert.False(player.InputLocked);
             entryEvents.Add("ready");
         };
+        var poses = new List<int>();
         for (int i = 0; i < 1600 && !carrier.MarkedToRemove; i++)
         {
             if (arrivals == 1 && player.InputLocked)
                 arrivalTicks++;
             Advance();
+            if (arrivals == 1 && player.InputLocked)
+            {
+                var actor = Assert.Single(engine.Entities.OfType<RoadAttackerPassenger>());
+                int pose = actor.CurrentAnimation.CurrentFrame;
+                if (poses.Count == 0 || poses[^1] != pose)
+                    poses.Add(pose);
+                var box = actor.CurrentAnimation.CurrentFrameBoundingBox;
+                Assert.Equal(pose == 1 ? 43 : 34, (box.Bottom - box.Origin.Y).Floor());
+            }
         }
+        Assert.Equal(missingRoad ? new[] { 0, 1 } : new[] { 0, 1, 5, 0, 2, 3, 4, 3, 2 }, poses);
         Assert.Equal(1, arrivals);
         Assert.True(Assert.Single(engine.Entities.OfType<RoadAttackerPassenger>()).MarkedToRemove);
         Assert.Equal(carrier.MarkedToRemove ? 15 : 14, enemySlots.Pool.FreeCount);

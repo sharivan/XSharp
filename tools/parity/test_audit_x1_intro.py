@@ -8,6 +8,32 @@ from audit_x1_lifetimes import native_actors, compare
 
 
 class IntroTests(unittest.TestCase):
+    def test_encounter_opening_through_capture_camera(self):
+        path = Path(__file__).resolve().parents[2] / 'docs/parity/x1-intro/encounter-opening.csv'
+        with path.open() as stream:
+            frames = {int(r['frame']): {k: int(v) for k, v in r.items()} for r in csv.DictReader(stream)}
+        self.assertEqual(list(frames), list(range(637, 814)))
+        changes = [(f, row['phase'], row['step']) for f, row in frames.items()
+                   if f == 637 or (row['phase'], row['step']) !=
+                   (frames[f-1]['phase'], frames[f-1]['step'])]
+        self.assertEqual(changes, [(637, 4, 0), (639, 24, 0), (640, 24, 2), (683, 24, 4),
+                                   (692, 4, 0), (693, 14, 0), (694, 14, 1), (739, 24, 0),
+                                   (740, 24, 2), (783, 24, 4), (792, 4, 0), (793, 6, 0),
+                                   (794, 6, 1), (812, 26, 0), (813, 26, 2)])
+        self.assertEqual([f for f, r in frames.items() if r['hit']], [680, 691])
+        for slot, start in [('shot1', 692), ('shot2', 792)]:
+            self.assertEqual(next(f for f, r in frames.items() if r[slot] >= 0), start)
+            for axis, offset in [('X', 22), ('Y', 30)]:
+                self.assertEqual(frames[start][slot + axis] // 256,
+                                 frames[start - 1][axis.lower() + '256'] // 256 - offset)
+        for f in range(694, 782):
+            self.assertEqual(frames[f]['shot1X'], frames[f-1]['shot1X'] - 501)
+            self.assertEqual(frames[f]['shot1Y'], frames[f-1]['shot1Y'] + 99)
+        self.assertEqual([f for f, r in frames.items() if r['shot1'] == 2], list(range(781, 814)))
+        self.assertEqual([f for f, r in frames.items() if r['playerPhase'] == 46 and r['stunned']],
+                         list(range(781, 814)))
+        self.assertEqual([f for f, r in frames.items() if r['capture'] & 128], [812, 813])
+
     def test_passenger_entry_and_player_release(self):
         path = Path(__file__).resolve().parents[2] / 'docs/parity/x1-intro/passenger.csv'
         with path.open() as stream:

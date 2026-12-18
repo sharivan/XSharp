@@ -528,7 +528,7 @@ regenerated from the two low-WRAM captures by audit_x1_intro.py.
 
 ### Passenger descent and release
 
-The phase 10 carrier creates a logical passenger at $88:9773. Allocation
+The phase 10 carrier creates the passenger sprite at $88:9773. Allocation
 writes the integer position at ship X and ship Y minus 64. With native
 slots enabled, the incoming actor keeps the fractional bytes in its slot.
 In clip 6 frame 211 this is $0EA8 with fractions (244, 38) in 1/256 px.
@@ -571,11 +571,49 @@ updates. Missing road geometry aborts below the Intro playfield and
 releases the lock without a landing or ready event. These alternate
 scenarios are engine safeguards and are not recorded movie behavior.
 
-The test covers logical image selection, not rendered sprites. The
-arrival ends at phase 4. The combat controller and later escape actors
+The passenger renders from the existing left-hand Ride Armor artwork in
+`Vile.png` (QuadFactor). The carrier drives the single animation directly
+so that rendering cannot advance the poses between controller updates.
+The controller uses images 0, 12, 16, 0, 13, 14, 15, 14 and 13. In X1
+assembly $52 (pointer table $8D:9533), the lower foot pieces end nine
+pixels lower in image 12 than in the grounded poses. The upper part
+moves up two pixels. The crop keeps that difference and anchors grounded
+soles at actor Y + 34. The DX9 regression checks indexed pixels against
+the project sheet, including the transparent background. This does not
+establish pixel parity with a composited SNES frame.
+
+The arrival ends at phase 4. The combat controller and later escape actors
 are still pending. Without an encounter anchor, the carrier restores
 the previous road limits if the lock has not been replaced. An unrelated
 input lock survives release.
+
+### Opening encounter reference
+
+`encounter-opening.csv` covers all 177 video samples of clip 6 from
+release through the first camera takeover. Positions and stored velocities
+are in 1/256 pixels with positive upward velocity. `shot1` and `shot2`
+are the phase bytes in slots $1428 and $1468, or -1 when absent.
+Allocation retains the previous velocity until initialization. The
+upper bit of the actor health byte is recorded separately as `hit`.
+
+| Frame | Observation |
+| --- | --- |
+| 637–638 | Input is free, clock 209 repeats |
+| 639–640 | Phase $18 begins, then launches with speeds +376 and +1363 |
+| 680, 691 | Actor HP drops from 127 to 126 and then 125 |
+| 692–693 | The first $16 shot spawns and initializes with speeds -501 and -99 |
+| 694–738 | Phase $0E dashes left at stored speed -1024 |
+| 739–740 | A second retreat starts at a horizontal separation of 30 pixels |
+| 781 | First shot enters phase 2, player phase becomes $2E and $0C2F becomes 1 |
+| 792–794 | Second shot spawns, then the actor approaches at speed -376 |
+| 812–813 | $0C26 becomes $80 and the actor enters phase $1A, then starts camera centering |
+
+$83:D725 allocates type $16 at integer X ± 22 according to facing and
+Y − 30. Both shots here face left. The first shot already moves with X
+on frame 782, well before the armor walks over. $83:D755 tests the high
+bit of $0C26 for the later transition. The audit checks this ordering
+against the original recording only. These observations are independent
+of the engine arrival regression.
 
 ### Carrier return and departure
 
