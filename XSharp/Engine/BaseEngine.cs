@@ -5217,6 +5217,8 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
 
     public EntityReference<BeeBlader> AddBeeBlader(ushort subid, Vector origin)
     {
+        if (Content.TryCreate(XSharp.Engine.Content.OriginalGame.X1, 0x22, this, subid, origin, out var actor))
+            return actor is BeeBlader ship ? Entities.GetReferenceTo(ship) : null;
         BeeBlader entity = Entities.Create<BeeBlader>(new
         {
             Origin = origin

@@ -14,6 +14,14 @@ public sealed class X1BossesModule : IGameContentModule
         registry.RegisterLegacyType("XSharp", typeof(BosspiderState));
         registry.RegisterLegacyType("XSharp", typeof(Petitpider));
         registry.RegisterLegacyType("XSharp", typeof(PetitpiderState));
+        registry.Register(OriginalGame.X1, 0x22, (engine, variant, origin) =>
+        {
+            BeeBlader ship = engine.Entities.Create<BeeBlader>(new { Origin = origin });
+            ship.DeckCenterX = origin.X.Floor() - 132;
+            ship.DeckSurfaceY = origin.Y.Floor() + (variant == 1 ? 80 : 48);
+            ship.Place(respawnable: false);
+            return ship;
+        }, typeof(BeeBlader));
         registry.Register(OriginalGame.X1, 0x63, (engine, subtype, origin) => (Sprite) engine.AddBosspider(subtype, origin));
     }
 }

@@ -114,12 +114,53 @@ public partial class MMXCoreLoader
     {
         int table = (int)Snes2pc(0x05E739);
         int patch = (int)Snes2pc(0x050000 | ReadWord(table + ReadWord(table + 2 * Level) + 2 * rom[record + 10]));
-        if (rom[patch] != 1) throw new InvalidDataException("Expected an X3 foreground patch.");
+        return ForegroundWrites(patch, (short)ReadWord(record + 6), (short)ReadWord(record + 8));
+    }
+
+    private void ExportBeeBlader(Vector origin, int index)
+    {
+        // $82:BB10 doubles the placement index for $82:E5DA. The falling
+        // section is anchored to the road even when recoil moves the ship.
+        int centers = (int)Snes2pc(0x06DA31) + index * 2;
+        int x = ReadWord(centers), y = ReadWord(centers + 4);
+        int table = (int)Snes2pc(0x04B8A2);
+        string name = $"intro_bee_blader_{index + 1}";
+        var actor = writer.AddEntity("enemy_bee_blader", new
+        {
+            origin, targetname = name, DeckCenterX = x, DeckSurfaceY = y - 24,
+            SpawnOnNear = true, SpawnOnCameraColumn = true, Respawnable = false
+        });
+        actor.Outputs =
+        [
+            Patch(0, "OnDeckBreak", "_deck", x - 128, y - 40),
+            Patch(1, "OnDeckLand", "_landing", x - 112, 592),
+            // $82:BB50. Unspent recoil offsets this fully recoiled position at runtime.
+            Patch(2, "OnWreckSettle", "_wreck", origin.X.Floor() - 96 - 68, 544)
+        ];
+
+        object Patch(int number, string output, string suffix, int left, int top)
+        {
+            int patch = (int)Snes2pc(0x040000 | ReadWord(table + rom[table] + 2 * number));
+            string target = name + suffix;
+            var id = new Guid(SHA256.HashData(Encoding.UTF8.GetBytes($"X1/{Level}/{target}")).AsSpan(0, 16));
+            writer.AddEntity("env_map_patch", new
+            {
+                origin = new Vector(left, top) - XSharp.Engine.Consts.WORLD_OFFSET,
+                targetname = target, MapReplacements = ForegroundWrites(patch, 0, 0)
+            });
+            return new { id, output, target, input = number == 2 ? "ApplyWithXOffset" : "Apply", once = true };
+        }
+    }
+
+    // $84:8011 (X1) and $02:C411 (X3) share the same run encoding.
+    private string ForegroundWrites(int patch, int offsetX, int offsetY)
+    {
+        if (rom[patch] != 1) throw new InvalidDataException("Expected a foreground patch.");
         var writes = new List<string>();
         for (int run = patch + 1; (rom[run] & 127) != 0; run += 7)
         {
-            int x = (short)ReadWord(record + 6) + (short)ReadWord(run + 1);
-            int y = (short)ReadWord(record + 8) + (short)ReadWord(run + 3);
+            int x = offsetX + (short)ReadWord(run + 1);
+            int y = offsetY + (short)ReadWord(run + 3);
             int data = patch + ReadWord(run + 5);
             int count = (rom[run] & 127) >> 1;
             for (int i = 0; i < count; i++)

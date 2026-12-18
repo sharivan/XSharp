@@ -1,0 +1,292 @@
+{
+  "Game": "x1",
+  "EventId": 34,
+  "RomSha1": "449A00631208FBCC8D58209E66D0D488674B7FB1",
+  "SourcePacket": "x1/22-bee-blader",
+  "TileBias": 0,
+  "ContextLevel": 0,
+  "ContextLoadSet": 4,
+  "TransparentTiles": null,
+  "AssemblyId": 47,
+  "GraphicsId": 45,
+  "PaletteIndex": 138,
+  "X1DynamicTileTable": -1,
+  "X2DynamicTileTable": -1,
+  "ResolvedContextLevel": 0,
+  "ResolvedContextLoadSet": 4,
+  "Fidelity": "Original geometry and palette; approximate animation",
+  "Diagnostics": [],
+  "Palette": [
+    [
+      96,
+      128,
+      152,
+      0
+    ],
+    [
+      248,
+      248,
+      248,
+      255
+    ],
+    [
+      136,
+      224,
+      248,
+      255
+    ],
+    [
+      96,
+      152,
+      216,
+      255
+    ],
+    [
+      72,
+      88,
+      224,
+      255
+    ],
+    [
+      56,
+      56,
+      192,
+      255
+    ],
+    [
+      240,
+      192,
+      48,
+      255
+    ],
+    [
+      208,
+      136,
+      32,
+      255
+    ],
+    [
+      192,
+      96,
+      16,
+      255
+    ],
+    [
+      96,
+      248,
+      248,
+      255
+    ],
+    [
+      8,
+      208,
+      128,
+      255
+    ],
+    [
+      16,
+      128,
+      48,
+      255
+    ],
+    [
+      168,
+      184,
+      208,
+      255
+    ],
+    [
+      112,
+      120,
+      160,
+      255
+    ],
+    [
+      80,
+      96,
+      120,
+      255
+    ],
+    [
+      48,
+      40,
+      32,
+      255
+    ]
+  ],
+  "Frames": [
+    {
+      "Left": 0,
+      "Top": 0,
+      "Width": 120,
+      "Height": 88,
+      "OriginX": 60,
+      "OriginY": 40
+    },
+    {
+      "Left": 120,
+      "Top": 0,
+      "Width": 120,
+      "Height": 48,
+      "OriginX": 60,
+      "OriginY": 32
+    },
+    {
+      "Left": 240,
+      "Top": 0,
+      "Width": 16,
+      "Height": 15,
+      "OriginX": 16,
+      "OriginY": 7
+    },
+    {
+      "Left": 360,
+      "Top": 0,
+      "Width": 16,
+      "Height": 16,
+      "OriginX": 15,
+      "OriginY": 11
+    },
+    {
+      "Left": 480,
+      "Top": 0,
+      "Width": 16,
+      "Height": 16,
+      "OriginX": 14,
+      "OriginY": 12
+    },
+    {
+      "Left": 600,
+      "Top": 0,
+      "Width": 16,
+      "Height": 16,
+      "OriginX": 8,
+      "OriginY": 8
+    },
+    {
+      "Left": 720,
+      "Top": 0,
+      "Width": 8,
+      "Height": 8,
+      "OriginX": 4,
+      "OriginY": 8
+    },
+    {
+      "Left": 840,
+      "Top": 0,
+      "Width": 15,
+      "Height": 16,
+      "OriginX": 7,
+      "OriginY": 16
+    },
+    {
+      "Left": 0,
+      "Top": 88,
+      "Width": 8,
+      "Height": 8,
+      "OriginX": 4,
+      "OriginY": 8
+    },
+    {
+      "Left": 120,
+      "Top": 88,
+      "Width": 8,
+      "Height": 8,
+      "OriginX": 4,
+      "OriginY": 4
+    },
+    {
+      "Left": 240,
+      "Top": 88,
+      "Width": 8,
+      "Height": 8,
+      "OriginX": 4,
+      "OriginY": 4
+    },
+    {
+      "Left": 360,
+      "Top": 88,
+      "Width": 8,
+      "Height": 8,
+      "OriginX": 4,
+      "OriginY": 4
+    },
+    {
+      "Left": 480,
+      "Top": 88,
+      "Width": 8,
+      "Height": 8,
+      "OriginX": 4,
+      "OriginY": 4
+    },
+    {
+      "Left": 600,
+      "Top": 88,
+      "Width": 8,
+      "Height": 8,
+      "OriginX": 0,
+      "OriginY": 8
+    },
+    {
+      "Left": 720,
+      "Top": 88,
+      "Width": 120,
+      "Height": 88,
+      "OriginX": 60,
+      "OriginY": 41
+    },
+    {
+      "Left": 840,
+      "Top": 88,
+      "Width": 16,
+      "Height": 16,
+      "OriginX": 15,
+      "OriginY": 5
+    },
+    {
+      "Left": 0,
+      "Top": 176,
+      "Width": 16,
+      "Height": 16,
+      "OriginX": 14,
+      "OriginY": 4
+    },
+    {
+      "Left": 120,
+      "Top": 176,
+      "Width": 120,
+      "Height": 66,
+      "OriginX": 60,
+      "OriginY": 32
+    },
+    {
+      "Left": 240,
+      "Top": 176,
+      "Width": 120,
+      "Height": 60,
+      "OriginX": 60,
+      "OriginY": 32
+    }
+  ],
+  "Idle": [
+    0,
+    14
+  ],
+  "Move": [
+    0,
+    14
+  ],
+  "Attack": [
+    0,
+    14
+  ],
+  "Shot": [
+    13
+  ],
+  "Hitbox": [
+    -44,
+    -21,
+    46,
+    29
+  ]
+}

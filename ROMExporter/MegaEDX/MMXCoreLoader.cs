@@ -735,6 +735,11 @@ public partial class MMXCoreLoader(LevelWriter writer) : MMXCore
                             writer.AddEntity("func_capsule", props);
                             break;
                         }
+                        if (Type == 0 && Level == 0 && info.eventId == 0x22 && info.eventSubId < 2)
+                        {
+                            ExportBeeBlader(new Vector(info.xpos, info.ypos), info.eventSubId);
+                            break;
+                        }
                         if (Type == 0 && info.eventId == 0x29)
                         {
                             props.KillOnOffscreen = (info.eventSubId & 0x80) == 0;

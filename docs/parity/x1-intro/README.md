@@ -50,9 +50,17 @@ recoil, active timers and the horizontal lock requested by the controller.
 There are 59 and 53 firing requests before the killing hits. Neither movie
 exercises the other two decisions. Their timing, population cap and the
 intact-deck exit are tested separately from the USA 1.0 dispatch and table
-at $82:B9A5–BA8F and $86:CBF8. The actor, projectiles, breakable floor and
-live camera application still need integration. These checks isolate the
-controller and do not establish whole-stage replay equivalence.
+at $82:B9A5–BA8F and $86:CBF8.
+
+The X1 boss module handles event $22. The ship requests the horizontal
+camera lock, preserves vertical changes made by the level and releases
+its own lock when it retires. $82:B9C1–BA90 fires rounds at (-52,28),
+launches missiles at (-24,11) and deploys actor $27 at (29,27). The
+optional X1 enemy module supplies that actor through the registry so
+the level can precache it before play. $82:8E72–9028 handles both shot
+types. Rounds use the 32-direction velocity table and change to a harmless
+impact on terrain. Missiles accelerate for 12 updates before choosing
+a turn relative to the player. Both share the $1428 pool in slot mode.
 
 The first crash creates a separate 48-byte actor ($1628, kind $08).
 $82:E5DA reads the two deck centers from $86:DA31/DA35, (2672,392)
@@ -64,8 +72,32 @@ edge tiles. Clearing a rectangular region would lose those edges.
 $82:E664 accelerates the deck by 56 units per update and clears gravity
 when velocity first exceeds 5 pixels per update, unlike the wreck. Its
 bottom offset is 23. The captured deck reaches Y=616 on frames 2386 and
-659, before the wreck bounces. This is a source note for integration,
-outside the actor fixture above.
+659, before the wreck bounces.
+
+$82:E690 requests the landing edit through $83:FE75. Patch 1 starts
+112 pixels left of the deck center at Y=592. $82:BB50 applies patch 2
+at the wreck position minus (68,32). The three entries point to $84:C1B0,
+$84:C230 and $84:C2A9. The exporter reads their 49, 42 and 21 writes
+and connects each ship to three separate `env_map_patch` entities via
+`OnDeckBreak`, `OnDeckLand` and `OnWreckSettle`. The last sends the
+unspent recoil to `ApplyWithXOffset`. With 32 HP the full displacement is
+96 pixels left, but a quick kill can leave the wreck farther right.
+
+Regenerate the binary and editable Intro together with
+`python tools/levels/regenerate_levels.py --game X1 --stage 0`.
+The art recipe is `docs/enemies/x1-bee-blader-art-recipes.json`.
+Use EnemyExtractor with `--rom <X1-USA-1.0> --ids 22 --output <packets>`,
+then `--rom <X1-USA-1.0> --packets <packets> --recipe docs/enemies/x1-bee-blader-art-recipes.json --output <art>`.
+The ship and deck use assemblies $2F and $27 respectively.
+
+The `--x1-bee-blader` option in XSharp.LevelSmoke uses the exported level.
+It supplies attack choices and controlled hits, checks both types of
+projectile, Ball De Voux deployment, camera boundaries, event order,
+the old road opening and the new solid surfaces. With original slots it
+uses eight hits per ship. With unrestricted slots it defeats the second
+ship in one hit and checks the first wreck map at its actual landing
+position. Whole-stage input replay equivalence, exact projectile paths,
+debris presentation and frame-perfect rider contact remain unverified.
 
 IntroMovieEnemyTests drives the production Jamminger controller from each
 allocation, including inherited subpixels. Clip 4 continues at offset 349

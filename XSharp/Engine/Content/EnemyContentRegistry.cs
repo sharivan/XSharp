@@ -39,7 +39,7 @@ public sealed record RegisteredObjectPlacement(OriginalGame Game, ushort EventId
 /// <summary>Explicit, per-engine game content. Referencing the engine never loads a game module.</summary>
 public sealed class EnemyContentRegistry
 {
-    private Dictionary<(OriginalGame Game, ushort Event), OriginalObjectFactory> factories = [];
+    private Dictionary<(OriginalGame Game, ushort Event), (OriginalObjectFactory Create, Type Actor)> factories = [];
     private Dictionary<(OriginalGame Game, ushort Event, ushort Subtype), OriginalObjectFactory> subtypeFactories = [];
     private Dictionary<(string Assembly, string Type), Type> legacyTypes = [];
     private Dictionary<(OriginalGame Game, ushort Level, string Id), Func<BaseEngine, Entity>> levelControllers = [];
@@ -70,14 +70,24 @@ public sealed class EnemyContentRegistry
         System.Linq.Enumerable.Concat(System.Linq.Enumerable.Select(factories.Keys, k => new RegisteredObjectPlacement(k.Game, k.Event, null)),
             System.Linq.Enumerable.Select(subtypeFactories.Keys, k => new RegisteredObjectPlacement(k.Game, k.Event, k.Subtype))));
 
-    public void Register(OriginalGame game, ushort eventId, OriginalObjectFactory factory)
+    public void Register(OriginalGame game, ushort eventId, OriginalObjectFactory factory) =>
+        Register(game, eventId, factory, null);
+
+    // Optional content may depend on another module's actor without referencing
+    // its assembly or instantiating a temporary entity during level precache.
+    public Type GetDefaultActorType(OriginalGame game, ushort eventId) =>
+        factories.TryGetValue((game, eventId), out var entry) ? entry.Actor : null;
+
+    public void Register(OriginalGame game, ushort eventId, OriginalObjectFactory factory, Type actorType)
     {
+        if (actorType != null && (!typeof(Sprite).IsAssignableFrom(actorType) || actorType.ContainsGenericParameters))
+            throw new ArgumentException("Expected a closed sprite type.", nameof(actorType));
         if (!Enum.IsDefined(game))
             throw new ArgumentOutOfRangeException(nameof(game));
         if (eventId is 0 or > 255)
             throw new ArgumentOutOfRangeException(nameof(eventId));
         ArgumentNullException.ThrowIfNull(factory);
-        if (!factories.TryAdd((game, eventId), factory))
+        if (!factories.TryAdd((game, eventId), (factory, actorType)))
             throw new InvalidOperationException($"An object factory already exists for {game}/{eventId:X2}.");
     }
 
@@ -119,8 +129,12 @@ public sealed class EnemyContentRegistry
     public bool TryCreate(OriginalGame game, ushort eventId, BaseEngine engine, ushort subtype, Vector origin, out Sprite entity)
     {
         entity = null;
-        if (!subtypeFactories.TryGetValue((game, eventId, subtype), out var factory) && !factories.TryGetValue((game, eventId), out factory))
-            return false;
+        if (!subtypeFactories.TryGetValue((game, eventId, subtype), out var factory))
+        {
+            if (!factories.TryGetValue((game, eventId), out var entry))
+                return false;
+            factory = entry.Create;
+        }
         entity = factory(engine, subtype, origin);
         return true;
     }

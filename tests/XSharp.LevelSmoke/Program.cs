@@ -171,7 +171,7 @@ internal static class Program
 
                 if (level.PrepareSubTanks)
                     host.PauseMenu = host.LoadPauseMenuAsset("Profiles/Custom/pause-menu.json");
-                if (args.Contains("--x1-intro-rescue") || args.Contains("--demo-strict-x1") || args.Contains("--x1-charge-admission") || args.Contains("--demo-assets-only"))
+                if (args.Contains("--x1-bee-blader") || args.Contains("--x1-intro-rescue") || args.Contains("--demo-strict-x1") || args.Contains("--x1-charge-admission") || args.Contains("--demo-assets-only"))
                     XSharp.Demo.PenguinDemoConfiguration.ConfigurePlayer(host);
                 if (args.Contains("--x1-relaxed-charge"))
                     host.PlayerBuster = XSharp.Engine.Players.BusterProfile.X1;
@@ -265,6 +265,8 @@ internal static class Program
             }
             if (!engine.Player.Alive)
                 throw new InvalidOperationException("The player did not survive normal level startup.");
+            if (args.Contains("--x1-bee-blader"))
+                return BeeBladerSmoke.Run(engine, keys => ((ScriptedLevelEngine)engine).Input = keys);
             if (args.Contains("--x1-intro-rescue"))
                 return IntroRescueSmoke.Run(engine, keys => ((ScriptedLevelEngine)engine).Input = keys, capturePath);
             if (args.Contains("--raybit")) return RayBitSmoke.Run(engine);

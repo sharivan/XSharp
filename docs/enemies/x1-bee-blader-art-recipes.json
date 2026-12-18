@@ -1,0 +1,60 @@
+[
+  {
+    "Name": "BeeBlader",
+    "Packet": "x1/22-bee-blader",
+    "Sheet": "sprites-008a",
+    "ContextLevel": 0,
+    "ContextLoadSet": 4,
+    "GraphicsId": 45,
+    "AssemblyId": 47,
+    "PaletteIndex": 138,
+    "Idle": [
+      0,
+      14
+    ],
+    "Move": [
+      0,
+      14
+    ],
+    "Attack": [
+      0,
+      14
+    ],
+    "Shot": [
+      13
+    ],
+    "Hitbox": [
+      -44,
+      -21,
+      46,
+      29
+    ]
+  },
+  {
+    "Name": "BeeBladerDeck",
+    "Packet": "x1/22-bee-blader",
+    "Sheet": "sprites-008a",
+    "ContextLevel": -1,
+    "ContextLoadSet": 4,
+    "GraphicsId": 35,
+    "AssemblyId": 39,
+    "PaletteIndex": 92,
+    "Idle": [
+      0
+    ],
+    "Move": [
+      0
+    ],
+    "Attack": [
+      0
+    ],
+    "Shot": [],
+    "Hitbox": [
+      -106,
+      -25,
+      106,
+      25
+    ],
+    "TileBias": 64
+  }
+]

@@ -1,0 +1,98 @@
+using XSharp.Enemies.Common;
+using XSharp.Engine;
+using XSharp.Engine.Collision;
+using XSharp.Engine.Entities;
+using XSharp.Engine.Graphics;
+using XSharp.Math.Fixed;
+using XSharp.Math.Fixed.Geometry;
+
+namespace XSharp.Bosses.X1;
+
+// $82:E5DA. The segment and the wreck have distinct terminal velocity rules.
+internal sealed class BeeBladerDeck : Sprite
+{
+    internal static readonly EnemyDefinition Data = new(typeof(BeeBladerDeck),
+        new(EnemyMotion.Stationary, Damage: 0), nativeAnimation: true);
+    private EntityReference<BeeBlader> owner;
+    private int speed, gravity;
+    private bool prepared;
+
+    [Precache]
+    internal static void Precache() => EnemyDefinition.Precache(Data);
+
+    internal void Launch(BeeBlader ship, Vector center)
+    {
+        owner = Engine.Entities.GetReferenceTo(ship);
+        Origin = center;
+        Spawn();
+        if (Engine.UseOriginalObjectSlots && Engine.CurrentGame == XSharp.Engine.Content.OriginalGame.X1)
+        {
+            var slots = SnesObjectPoolController.GetOrCreate(Engine, 0x1628, 48, 16);
+            if (slots.TryReserveUntilDeath(this, out var slot))
+                Origin = slot.ApplyFractions(center);
+        }
+    }
+
+    protected override void OnCreate()
+    {
+        base.OnCreate();
+        SpriteSheetName = PaletteName = Data.Key;
+        SetAnimationNames("Original");
+        InitialAnimationName = "Original";
+    }
+
+    protected override void OnSpawn()
+    {
+        base.OnSpawn();
+        KillOnOffscreen = CheckCollisionWithWorld = CheckCollisionWithSolidSprites = false;
+        Animating = false;
+        Visible = false;
+        Invincible = true;
+        gravity = 56;
+        speed = 0;
+        prepared = false;
+    }
+
+    protected override Box GetHitbox() => new(-106, -25, 212, 50);
+    protected override void DoPhysics() { }
+
+    protected override void OnThink()
+    {
+        base.OnThink();
+        if (owner?.Target is not { Alive: true, MarkedToRemove: false } ship)
+        {
+            Kill();
+            return;
+        }
+        if (!prepared)
+        {
+            prepared = Visible = true;
+            CollisionData = CollisionData.SOLID;
+            return;
+        }
+        int before = Origin.Y.Floor();
+        var rider = Engine.Player;
+        bool carry = rider is { Alive: true, NoClip: false } && rider.Velocity.Y >= 0 &&
+            System.Math.Abs(rider.Origin.X.Floor() - Origin.X.Floor()) <= 111 &&
+            System.Math.Abs(rider.Hitbox.Bottom.Floor() - (before - 24)) <= 3;
+        speed += gravity;
+        var y = Origin.Y + FixedSingle.FromSubpixels(speed);
+        if (speed > 1280)
+        {
+            speed = 1280;
+            gravity = 0;
+        }
+        int target = ship.LandingSurfaceY + 24;
+        bool landed = y.Floor() + 3 >= target;
+        if (landed)
+            y += target - y.Floor();
+        Origin = (Origin.X, y);
+        if (carry)
+            rider.Origin += (0, y.Floor() - before);
+        if (landed)
+        {
+            ship.LandDeck();
+            Kill();
+        }
+    }
+}

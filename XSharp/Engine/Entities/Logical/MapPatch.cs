@@ -20,10 +20,13 @@ public sealed class MapPatch : LogicalEntity
     }
 
     [Input]
-    public void Apply()
+    public void Apply() => ApplyWithXOffset(0);
+
+    [Input]
+    public void ApplyWithXOffset(int pixels)
     {
         if (Enabled)
-            Write(Origin + Consts.WORLD_OFFSET, ReplacementTilemap, Parse(MapReplacements));
+            Write(Origin + Consts.WORLD_OFFSET + (pixels, 0), ReplacementTilemap, Parse(MapReplacements));
     }
 
     internal static (int X, int Y, int Map)[] Parse(string replacements)

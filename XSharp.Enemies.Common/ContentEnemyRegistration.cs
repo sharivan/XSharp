@@ -13,7 +13,7 @@ public static class ContentEnemyRegistration
             if (!definition.Art.Game.Equals(game.ToString(), StringComparison.OrdinalIgnoreCase))
                 throw new InvalidDataException("Enemy registered against another original game.");
             registry.Register(game, (ushort) definition.Art.EventId,
-                (engine, subtype, origin) => Create(engine, definition, subtype, origin));
+                (engine, subtype, origin) => Create(engine, definition, subtype, origin), definition.ActorType);
         }
     }
     public static ContentEnemy Create(BaseEngine engine, EnemyDefinition definition, ushort subtype, Vector origin)
