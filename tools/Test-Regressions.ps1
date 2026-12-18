@@ -93,6 +93,11 @@ try {
                 [Environment]::SetEnvironmentVariable($key, $inventoryEnvironment[$key], 'Process')
             }
         }
+        Invoke-RegressionPhase 'x1-intro-rescue' 'dotnet' @(
+            $env:XSHARP_TEST_LEVEL_SMOKE, 'XSharp.LevelSandbox/Assets/Levels/X1/00.xlevel', '0',
+            '--x1-intro-rescue', '--original-object-slots',
+            "--content-root=$graphicsHost", "--asset-package=$(Join-Path $graphicsHost 'XSharp.Assets.X1.dll')"
+        )
         Invoke-RegressionPhase 'penguin-recovery-drops' 'dotnet' @(
             $env:XSHARP_TEST_LEVEL_SMOKE, '--penguin', '0', '--demo-strict-x1', '--penguin-drops',
             "--content-root=$graphicsHost", "--asset-package=$(Join-Path $graphicsHost 'XSharp.Assets.X1.dll')"

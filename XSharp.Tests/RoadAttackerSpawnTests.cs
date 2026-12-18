@@ -1419,6 +1419,7 @@ public partial class CommonEnemyIntegrationTests
                 shot.PostThink();
             }
             Assert.Equal((r[2], r[3]), (actor.Combat.Phase, actor.Combat.Step));
+            Assert.Equal(actor.Origin, carrier.PassengerOrigin);
             Assert.Equal(new Vector(r[4] / 256.0, r[5] / 256.0), actor.Origin);
             Assert.Equal(new Vector(r[10] / 256.0, r[11] / 256.0), player.Origin);
             Assert.Equal(r[18] == 0, shots[0].MarkedToRemove);

@@ -127,15 +127,10 @@ the runtime map patches, or the player's trajectory.
 
 **Status: incomplete.** Pursuit, proximity placement, carrier delivery and
 vehicle retirement are implemented, with captured-frame tests for the observed
-clips. This does not yet reproduce the complete Intro encounter. The player
-ride/contact transitions, fragment rendering, clamp artwork, ship
-presentation and Vile handoff still need implementation or verification.
-
-When resuming, replay `TAScar`, `cars before Vile` and `Vile` in sequence.
-Verify the rider's movement with live collision, both vehicle deliveries,
-destruction effects and the transition to the boss fight. The carrier return
-and retirement checks through `b329c7b1` cover individual transitions only.
-Keep Road Attacker marked incomplete until the integrated encounter is verified.
+clips. A live level regression now covers the transition through both
+deliveries, the encounter and the player exit. Remaining work includes
+clamp and ship presentation, random drops and continuous comparison of
+`TAScar`, `cars before Vile` and `Vile` with the original inputs.
 
 RoadAttackerTransfersShellMotionThroughPlayerCollisionUntilCarsBeforeVile
 warms the car controller with the recorded pursuit through clip 4 frame 580.
@@ -758,6 +753,24 @@ teleport at 2799. The upward velocity takes effect at 2807. The test
 normalizes the initial subpixel position to a local camera and checks
 the walk and rise through 2808. The host's usual teleport completion
 handler decides which level to load. The Sandbox reloads the level.
+
+### Intro rescue on the exported map
+
+With Sandbox assets available, `tools/Test-Regressions.ps1` runs the
+`x1-intro-rescue` phase against the checked-in X1 `00.xlevel` with original
+object slots, the strict X1 player and muted DX9 output. The test starts
+after normal startup, places X at (6624,430) and moves right across the
+carrier trigger. It protects X during both vehicle fights, turns toward
+the cars and taps the buster. At passenger allocation it removes protection
+and sets HP to 2 to exercise the stun branch. Only dialogue advance inputs
+follow. The level supplies the actors, projectiles, collision and camera.
+
+The test requires both conversations, the ordered pose changes of the
+same non-player ally, boarding, departure, X's teleport and a reload with
+controls available. It tests one playable route under those conditions.
+Its frame numbers are relative to the test start, not movie timestamps.
+The companion capture regression checks that `PassengerOrigin` keeps
+following the live actor after the descent ends and throughout the rescue.
 
 ### Carrier clamp (logic only)
 

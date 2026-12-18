@@ -228,7 +228,11 @@ public sealed partial class RoadAttackerCarrier : Entity, ICameraUpdateObserver
     [Output("OnPassengerLanded")] public event EntityEvent PassengerLanded;
     [Output("OnEncounterReady")] public event EntityEvent EncounterReady;
     public Vector BossOrigin => motion?.Arrival ?? Vector.NULL_VECTOR;
-    public Vector PassengerOrigin => motion?.Passenger?.Position ?? BossOrigin;
+    // After touchdown the combat controller moves the actor independently
+    // of the completed descent. Keep the arrival data as a fallback only.
+    public Vector PassengerOrigin => passenger?.Target is { MarkedToRemove: false } body && (body.Alive || body.Spawning)
+        ? body.Origin
+        : motion?.Passenger?.Position ?? BossOrigin;
 
     private static byte SampleRoad(X1TerrainSample point) =>
         (byte)(Engine.World.ForegroundLayout.GetMapFrom(new Vector(point.X, point.Y) + Consts.WORLD_OFFSET)?.CollisionData ?? 0);
