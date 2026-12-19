@@ -191,8 +191,12 @@ shot samples (allocation phase, fractional coordinates and initialized
 horizontal speed) and 1,090/1,090 updates with shells (fractional
 coordinates, image and visibility). It does not verify the internal
 shell phase, every hidden entity or the independent timing of the scene.
-The report covers all runs. After the final display change the three
-runs containing Road Attackers were repeated.
+The carrier position comparison also covers all 240 initialized samples,
+including the invisible page transfers. $82:FB58 allocates type $1A on
+930 with stale coordinates. $88:93BA initializes the position on 931
+at (7040, 256) with zero fractions. Motion starts on 966. The comparison
+only scores updates with an initialized native carrier. It does not
+check its absence, dispatch phase or background composition.
 
 At the start of cars before Vile, the original still has a moving
 carrier ($0E68, type $1A, phase 2/6), a stopped chassis ($0EE8,
@@ -203,12 +207,36 @@ arrival shake. Starting at this checkpoint misses the first pulse
 on input 2. Compare the `cars` and `paced4` entries separately.
 
 Carrying TAScar forward restores that pulse and retains the original
-pair until retirement. In clip 5 the first mapped position mismatch is
-the next delivery at 46. The shell sample first differs at 48. Player
-control first differs on 178 (walk instead of pre-walk), motion on 179,
-camera on 180 and RNG on 235. HP agrees through 489. Clip 6 inherits
-the divergence. The separate rescue test checks the scripted sequence
-and reload independently of this input comparison.
+pair until retirement. The carrier uses the low bit of the imported
+logic clock ($0B9C) just like $88:9474. On even updates it adds the signed
+offset at +$37 after dispatch and reverses the offset. Using the host
+counter alone shifted the clamp on the first delivery (clip 5 input 46).
+
+At $81:834D the idle controller decrements the resume timer (+$4F).
+A walk request selects preparation ($02) unless that timer still has
+time left. Shooting does not bypass preparation. At $81:83A6 the
+controller initializes +$4E to five. After the request at 178, X moves
+one pixel per update on 179–182, retains speed without displacement on
+183 and walks at 376/256 on 184. The change is limited to strict X1.
+
+In clip 5, motion, camera and HP match through 444, controller through
+445, stored velocity through 446, carrier position through 461 and RNG
+through 474. HP agrees through 489. The first mapped position and shell
+difference is on 192. On 186 the original fires before stopping the walk
+($81:842A, base 9, pose 18, muzzle 7292/426). The integrated replay
+fires at 7303.6875/428 and misses the contact at 191. Idle shots have
+a separate offset. $81:9A70 sets +$73 to $1D when HP is at most a
+quarter of capacity and $81:8336 uses that base (pose 58 on 191).
+Clip 6 inherits the divergence. The rescue test checks the scripted
+sequence and reload independently of this input comparison.
+
+The current standalone `cars` run matches motion on 447/489 updates
+and camera on 443/489. Its missing actors still prevent any mapped
+position matches. The uninterrupted `chain` run diverges on input 249
+of clip 0. Its downstream controller counts can decrease as the path
+changes (clip 3 fell from 163 to zero). These isolated state matches
+were already at different positions. The independently started clip 3
+still matches all 349 movement, controller, camera and HP samples.
 
 The autonomous falling-floor run matches only 10/244 mapped position
 samples (previously 68/244). Its first difference is now at 399 after a

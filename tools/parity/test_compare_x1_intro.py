@@ -50,6 +50,22 @@ class IntroTests(unittest.TestCase):
         self.row['actors'] = 'Jamminger:0:0;Jamminger:0:0'
         self.assertEqual(0, self.score()['exact']['actorRoster'])
 
+    def test_carrier_tracks_the_invisible_transfer_and_ignores_uninitialized_slot_bytes(self):
+        index = SIZE + 0xE68
+        self.scene[index:index+11] = bytes([1, 0, 0, 0, 40, 1, 0, 152, 2, 0, 0x1A])
+        carrier = dict(type='RoadAttackerCarrier', MarkedToRemove=False, x=296*256, y=664*256, sprite=None)
+        self.trace['entities'] = [carrier]
+        self.assertNotIn('carrierPresent', self.score()['exact'])
+        self.scene[index+2] = 2
+        self.assertEqual(1, self.score()['exact']['carrierPosition'])
+        carrier['y'] += 1
+        self.assertEqual(1, self.score()['firstMismatch']['carrierPosition'])
+        carrier['y'] -= 1
+        self.scene[index+1:index+3] = bytes([2, 0])
+        self.assertEqual(1, self.score()['exact']['carrierPosition'])
+        carrier['MarkedToRemove'] = True
+        self.assertEqual(1, self.score()['firstMismatch']['carrierPosition'])
+
     def test_road_shell_hidden_frame_and_fraction(self):
         index = SIZE + 0xE68
         self.scene[index:index+11] = bytes([1, 2, 0, 0, 40, 1, 0, 152, 2, 0, 0x12])

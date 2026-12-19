@@ -195,6 +195,7 @@ public sealed partial class RoadAttackerCarrier : Entity, ICameraUpdateObserver,
     // $88:93BA..9438 hides BG2 while it streams two adjacent pages.
     // The exported layout already contains both. Its hull pivot is $0B20,$0150.
     private const int PageLoadTicks = 17;
+    private const int InitialX = 7040, InitialY = 256;
     private int startup, retired;
     private X1HorizontalShakeControl arrivalShake = new();
     private bool arrivalRequested, approaching;
@@ -354,12 +355,14 @@ public sealed partial class RoadAttackerCarrier : Entity, ICameraUpdateObserver,
             {
                 // $88:93BA calls $84:A316. The camera consumes tick one
                 // before displaying the first row of the page transfer.
+                // $88:93D5 sets the logical position before the hull is visible.
+                Origin = new Vector(InitialX, InitialY);
                 arrivalShake.Begin(250, 3, 1);
                 arrivalShake.Advance();
             }
             if (startup <= 2 * PageLoadTicks + 1)
                 return;
-            motion = new RoadCarrierMotion(7040, 256);
+            motion = new RoadCarrierMotion(InitialX, InitialY);
         }
         bool held = motion.HoldingPlayer;
         bool landed = motion.Passenger?.Landed == true;
@@ -377,7 +380,8 @@ public sealed partial class RoadAttackerCarrier : Entity, ICameraUpdateObserver,
             return;
         }
         int? targetX = available && tracked.Alive ? tracked.Origin.X.Floor() : null;
-        motion.Advance(x, (Engine.FrameCounter & 1) == 0, () => Engine.RNG.NextValue(), Emit, retired, SampleRoad,
+        // $88:9474 applies the vertical offset after dispatch on even $0B9C ticks.
+        motion.Advance(x, (player.X1LogicPhase & 1) == 0, () => Engine.RNG.NextValue(), Emit, retired, SampleRoad,
             occupied, new CarrierSignals(targetX, recall, boarded, departureClear));
         Origin = motion.Position;
         if (!held && motion.HoldingPlayer)
@@ -490,7 +494,7 @@ public sealed partial class RoadAttackerCarrier : Entity, ICameraUpdateObserver,
         if (MarkedToRemove)
             return;
         if (startup == 1)
-            initialBackground = HullScroll(Engine.Camera.LeftTop, new Vector(7040, 256));
+            initialBackground = HullScroll(Engine.Camera.LeftTop, Origin);
         if (arrivalRequested)
         {
             arrivalRequested = false;

@@ -88,6 +88,15 @@ def audit_road_shells(entities, memory):
     return bool(original or actual), original == actual
 
 
+def initialized_carriers(memory):
+    # $82:FB58 recycles a slot. Its coordinates only become valid when
+    # $88:93BA starts the first page, well before the hull is displayed.
+    for i in range(0xE68, 0x1228, 64):
+        data = memory[i:i+64]
+        if data[0] and data[10] == 0x1A and (data[1] or data[2]):
+            yield (int.from_bytes(data[4:7], 'little') * 256, int.from_bytes(data[7:10], 'little') * 256)
+
+
 def audit_road_shots(entities, memory):
     # $82:8358 allocates separately from the 15 enemy slots. An allocated
     # projectile has coordinates immediately, but only phase 2 has velocity.
@@ -131,6 +140,14 @@ def compare(rows, native, scene, first, last, trace, clip):
         check(line is not None, 'Incomplete scene trace')
         sample = json.loads(line)
         logical, hidden, present, matches = audit_trace(sample, clip, j, frame)
+        carriers = Counter(initialized_carriers(frame))
+        if carriers:
+            positions = Counter((e['x'], e['y']) for e in sample['entities']
+                                if e['type'] == 'RoadAttackerCarrier' and not e['MarkedToRemove'])
+            counts['carrierPresent'] += 1
+            counts['carrierPosition'] += int(carriers == positions)
+            if carriers != positions:
+                diff.setdefault('carrierPosition', j)
         shells, equal = audit_road_shells(sample['entities'], frame)
         if shells:
             counts['roadShellsPresent'] += 1
@@ -265,8 +282,12 @@ def check_regressions(result):
               f"Paced TAScar regression: {metric} at {paced['firstMismatch'].get(metric)}")
     handoff = result['clips'][5]['runs']['paced4']
     check(handoff['frames'] == handoff['exact'].get('hp') == 489, 'Carrier handoff health regression')
-    for metric, prefix in [('actorPositions', 45), ('roadShellsSample', 47), ('playerController', 177),
-                           ('motionCameraHP', 178), ('camera', 179), ('rng', 234)]:
+    check(paced['exact'].get('carrierPresent') == paced['exact'].get('carrierPosition') == 240,
+          'TAScar carrier position regression during transfer or flight')
+    check(handoff['exact'].get('carrierPresent') == 489, 'Incomplete carrier handoff sample')
+    for metric, prefix in [('actorPositions', 191), ('roadShellsSample', 191), ('playerController', 445),
+                           ('motionCameraHP', 444), ('camera', 444), ('velocity', 446),
+                           ('carrierPosition', 461), ('rng', 474)]:
         check(handoff['exact'].get(metric, 0) > 0 and handoff['firstMismatch'].get(metric, 490) > prefix,
               f'Carrier handoff regression: {metric}')
     floor = result['clips'][2]['runs']['paced2']

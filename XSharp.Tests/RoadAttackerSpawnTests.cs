@@ -772,6 +772,7 @@ public partial class CommonEnemyIntegrationTests
             var row = rows[i];
             Assert.Equal(931 + i, row[1]);
             Advance(7011 + 3 * i / 2);
+            Assert.Equal(new Vector(row[4], row[5]), carrier.Origin.RoundToFloor());
             Assert.Equal(row[2], (engine.Camera.Left + tremor.CameraShakeOffset.X).Floor());
             Assert.Equal(System.Math.Min(6976, row[2] + 2), engine.CameraConstraintsBox.Left.Floor());
             var pulse = backdrop.BackgroundVisible && tremor.ShakeBackground ? tremor.CameraShakeOffset : Vector.NULL_VECTOR;
@@ -779,8 +780,10 @@ public partial class CommonEnemyIntegrationTests
         }
     }
 
-    [Fact]
-    public void RoadAttackerDeliveryTracksLiveCarrierAndDetachesOnLoss()
+    [Theory]
+    [InlineData(0, 255, 255.5, 257)]
+    [InlineData(1, 256, 255.5, 256)]
+    public void RoadAttackerDeliveryTracksLiveCarrierAndDetachesOnLoss(byte clockOffset, double firstY, double secondY, double thirdY)
     {
         Prepare(typeof(RoadAttacker));
         PrepareEventSpawning();
@@ -821,6 +824,14 @@ public partial class CommonEnemyIntegrationTests
             Assert.True(backdrop.ControlsBackground);
             Assert.Equal(tick == 35, backdrop.BackgroundVisible);
             Assert.True(backdrop.UpperBackgroundOverActors);
+        }
+        // The imported $0B9C phase can be odd relative to the sandbox clock.
+        // A one-tick offset reproduces TAScar 966..968 (179, 180, 181).
+        engine.Player.AlignX1LogicClock((byte)(frame + clockOffset));
+        foreach (double y in new[] { firstY, secondY, thirdY })
+        {
+            Update();
+            Assert.Equal((FixedSingle)y, carrier.Origin.Y);
         }
         while (frame < 350 && !engine.Entities.OfType<RoadAttacker>().Any())
             Update();

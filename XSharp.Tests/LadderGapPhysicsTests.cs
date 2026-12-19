@@ -143,6 +143,45 @@ public sealed partial class LadderGapPhysicsTests : IDisposable
         }
     }
 
+    [Theory]
+    [InlineData(false, false)]
+    [InlineData(true, false)]
+    [InlineData(false, true)]
+    [InlineData(true, true)]
+    public void StrictX1WalkingStartWhileShootingUsesTheResumeTimer(bool left, bool resume)
+    {
+        ObserveWeaponRequestsWithoutAllocatingEntities();
+        var player = StandingPlayer(PlayerPhysicsProfile.MegaManXStrict);
+        player.Direction = left ? Direction.LEFT : Direction.RIGHT;
+        player.Tick(Keys.SHOT, true);
+        Assert.True(player.Shooting);
+        player.WalkingResumeUpdates = resume ? 10 : 0;
+        var origin = player.Origin;
+        var input = Keys.SHOT | (left ? Keys.LEFT : Keys.RIGHT);
+        player.Tick(input, true);
+        Assert.Equal(origin, player.Origin);
+        Assert.Equal(!resume, player.PreWalking);
+        Assert.Equal(resume, player.WalkingOnly);
+        int sign = left ? -1 : 1;
+        if (!resume)
+        {
+            for (int i = 1; i <= 4; i++)
+            {
+                player.Tick(input, true);
+                Assert.True(player.PreWalking);
+                Assert.Equal(origin.X + sign * i, player.Origin.X);
+            }
+            player.Tick(input, true);
+            Assert.True(player.WalkingOnly);
+            Assert.Equal(origin.X + sign * 4, player.Origin.X);
+            Assert.Equal(sign * player.Physics.PreWalkingSpeed, player.Velocity.X);
+        }
+        var before = player.Origin;
+        player.Tick(input, true);
+        Assert.Equal(before.X + sign * player.Physics.WalkingSpeed, player.Origin.X);
+        Assert.True(player.Shooting);
+    }
+
     [Fact]
     public void StrictX1RecoilAdvancesHeldBusterCharge()
     {

@@ -143,7 +143,7 @@ namespace XSharp.Engine.Entities
             if (start.Game == OriginalGame.X1)
             {
                 WalkingResumeUpdatesRemaining = ram[0xBF7];
-                x1WallDustPhase = (byte)((ram[0xB9C] - Engine.FrameCounter) & 3);
+                AlignX1LogicClock(ram[0xB9C]);
                 PushKeys((ram[0xBDF] & 64) != 0 ? Keys.SHOT : Keys.NONE);
                 byte phase = ram[0xC00];
                 RestoreX1BusterCharge(phase == 0 ? default : new X1BusterChargeControl.State(ram[0xBFF], phase, ram[0xC03],

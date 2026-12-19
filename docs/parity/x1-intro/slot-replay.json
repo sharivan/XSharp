@@ -13,9 +13,9 @@
           "exact": {
             "logicalObservations": 36140,
             "hiddenObservations": 1924,
-            "playerController": 1286,
+            "playerController": 1295,
             "position": 259,
-            "velocity": 1256,
+            "velocity": 1264,
             "motion": 259,
             "within2px": 684,
             "hp": 828,
@@ -45,11 +45,11 @@
           "last": 2415,
           "frames": 2182,
           "exact": {
-            "logicalObservations": 36211,
+            "logicalObservations": 36210,
             "hiddenObservations": 1937,
-            "playerController": 1209,
+            "playerController": 1223,
             "position": 683,
-            "velocity": 1180,
+            "velocity": 1193,
             "motion": 683,
             "within2px": 684,
             "hp": 770,
@@ -85,18 +85,18 @@
           "last": 703,
           "frames": 703,
           "exact": {
-            "logicalObservations": 11348,
-            "hiddenObservations": 559,
-            "playerController": 239,
+            "logicalObservations": 11464,
+            "hiddenObservations": 597,
+            "playerController": 248,
             "position": 0,
-            "velocity": 239,
+            "velocity": 240,
             "motion": 0,
             "within2px": 0,
             "hp": 0,
             "camera": 0,
             "motionCameraHP": 0,
             "rng": 0,
-            "actorsPresent": 674,
+            "actorsPresent": 673,
             "actorPositions": 0,
             "actorRoster": 0
           },
@@ -108,10 +108,10 @@
             "camera": 1,
             "motionCameraHP": 1,
             "rng": 1,
-            "actorPositions": 11,
+            "actorPositions": 12,
             "playerController": 90,
             "velocity": 90,
-            "playerUnavailable": 358
+            "playerUnavailable": 397
           }
         },
         "local1": {
@@ -121,9 +121,9 @@
           "exact": {
             "logicalObservations": 11951,
             "hiddenObservations": 705,
-            "playerController": 623,
+            "playerController": 625,
             "position": 8,
-            "velocity": 618,
+            "velocity": 625,
             "motion": 8,
             "within2px": 10,
             "hp": 400,
@@ -154,9 +154,9 @@
           "exact": {
             "logicalObservations": 11951,
             "hiddenObservations": 705,
-            "playerController": 627,
+            "playerController": 629,
             "position": 8,
-            "velocity": 622,
+            "velocity": 629,
             "motion": 8,
             "within2px": 10,
             "hp": 400,
@@ -191,18 +191,18 @@
           "last": 1108,
           "frames": 1108,
           "exact": {
-            "logicalObservations": 17399,
-            "hiddenObservations": 840,
-            "playerController": 413,
+            "logicalObservations": 17883,
+            "hiddenObservations": 965,
+            "playerController": 637,
             "position": 0,
-            "velocity": 376,
+            "velocity": 564,
             "motion": 0,
             "within2px": 0,
             "hp": 0,
             "camera": 0,
             "motionCameraHP": 0,
             "rng": 0,
-            "actorsPresent": 567,
+            "actorsPresent": 706,
             "actorPositions": 0,
             "actorRoster": 0
           },
@@ -295,22 +295,22 @@
           "last": 349,
           "frames": 349,
           "exact": {
-            "logicalObservations": 5116,
-            "hiddenObservations": 239,
-            "playerController": 163,
+            "logicalObservations": 5441,
+            "hiddenObservations": 185,
+            "playerController": 0,
             "position": 0,
-            "velocity": 129,
+            "velocity": 0,
             "motion": 0,
             "within2px": 0,
             "hp": 0,
             "camera": 0,
             "motionCameraHP": 0,
             "rng": 0,
-            "jammingerPresent": 142,
-            "jammingerSample": 0,
-            "actorsPresent": 142,
+            "actorsPresent": 312,
             "actorPositions": 0,
-            "actorRoster": 0
+            "actorRoster": 0,
+            "jammingerPresent": 142,
+            "jammingerSample": 0
           },
           "firstMismatch": {
             "playerController": 1,
@@ -323,8 +323,8 @@
             "motionCameraHP": 1,
             "rng": 1,
             "playerUnavailable": 1,
-            "jammingerSample": 81,
-            "actorPositions": 81
+            "actorPositions": 1,
+            "jammingerSample": 81
           }
         },
         "local3": {
@@ -362,13 +362,13 @@
           "last": 1170,
           "frames": 1170,
           "exact": {
-            "logicalObservations": 18107,
-            "hiddenObservations": 898,
+            "logicalObservations": 18488,
+            "hiddenObservations": 938,
             "jammingerPresent": 221,
             "jammingerSample": 0,
-            "playerController": 514,
+            "playerController": 478,
             "position": 0,
-            "velocity": 527,
+            "velocity": 451,
             "motion": 0,
             "within2px": 0,
             "hp": 0,
@@ -381,23 +381,26 @@
             "roadShellsPresent": 1090,
             "roadShellsSample": 0,
             "roadShotsPresent": 429,
-            "roadShotsSample": 0
+            "roadShotsSample": 0,
+            "carrierPresent": 240,
+            "carrierPosition": 0
           },
           "firstMismatch": {
             "jammingerSample": 1,
+            "playerController": 1,
             "position": 1,
+            "velocity": 1,
             "motion": 1,
             "within2px": 1,
             "hp": 1,
             "camera": 1,
             "motionCameraHP": 1,
             "rng": 1,
+            "playerUnavailable": 1,
             "actorPositions": 1,
-            "playerController": 62,
-            "velocity": 62,
             "roadShellsSample": 81,
             "roadShotsSample": 243,
-            "playerUnavailable": 417
+            "carrierPosition": 931
           }
         },
         "local4": {
@@ -424,7 +427,9 @@
             "roadShellsPresent": 1090,
             "roadShellsSample": 501,
             "roadShotsPresent": 433,
-            "roadShotsSample": 250
+            "roadShotsSample": 250,
+            "carrierPresent": 240,
+            "carrierPosition": 31
           },
           "firstMismatch": {
             "roadShellsSample": 582,
@@ -438,7 +443,8 @@
             "motionCameraHP": 582,
             "rng": 582,
             "actorPositions": 582,
-            "hp": 635
+            "hp": 635,
+            "carrierPosition": 961
           }
         },
         "paced4": {
@@ -465,7 +471,9 @@
             "roadShellsPresent": 1090,
             "roadShellsSample": 1090,
             "roadShotsPresent": 429,
-            "roadShotsSample": 429
+            "roadShotsSample": 429,
+            "carrierPresent": 240,
+            "carrierPosition": 240
           },
           "firstMismatch": {}
         }
@@ -480,13 +488,15 @@
           "last": 489,
           "frames": 489,
           "exact": {
+            "carrierPresent": 489,
+            "carrierPosition": 0,
             "roadShellsPresent": 416,
             "roadShellsSample": 0,
-            "logicalObservations": 7335,
-            "hiddenObservations": 491,
-            "playerController": 443,
+            "logicalObservations": 7162,
+            "hiddenObservations": 349,
+            "playerController": 281,
             "position": 0,
-            "velocity": 444,
+            "velocity": 281,
             "motion": 0,
             "within2px": 0,
             "hp": 0,
@@ -498,17 +508,19 @@
             "actorRoster": 0
           },
           "firstMismatch": {
+            "carrierPosition": 1,
             "roadShellsSample": 1,
+            "playerController": 1,
             "position": 1,
+            "velocity": 1,
             "motion": 1,
             "within2px": 1,
             "hp": 1,
             "camera": 1,
             "motionCameraHP": 1,
             "rng": 1,
-            "actorPositions": 1,
-            "playerController": 178,
-            "velocity": 179
+            "playerUnavailable": 1,
+            "actorPositions": 1
           }
         },
         "cars": {
@@ -516,34 +528,37 @@
           "last": 489,
           "frames": 489,
           "exact": {
+            "carrierPresent": 489,
+            "carrierPosition": 0,
             "roadShellsPresent": 416,
             "roadShellsSample": 0,
             "logicalObservations": 8313,
             "hiddenObservations": 491,
-            "playerController": 443,
-            "position": 396,
-            "velocity": 444,
-            "motion": 395,
-            "within2px": 402,
+            "playerController": 453,
+            "position": 447,
+            "velocity": 454,
+            "motion": 447,
+            "within2px": 447,
             "hp": 489,
-            "camera": 393,
-            "motionCameraHP": 391,
+            "camera": 443,
+            "motionCameraHP": 443,
             "rng": 42,
             "actorsPresent": 416,
             "actorPositions": 0,
             "actorRoster": 0
           },
           "firstMismatch": {
+            "carrierPosition": 1,
             "roadShellsSample": 1,
             "actorPositions": 1,
             "camera": 2,
             "motionCameraHP": 2,
             "rng": 43,
-            "playerController": 178,
-            "position": 179,
-            "velocity": 179,
-            "motion": 179,
-            "within2px": 183
+            "position": 448,
+            "motion": 448,
+            "within2px": 448,
+            "playerController": 449,
+            "velocity": 450
           }
         },
         "paced4": {
@@ -551,34 +566,37 @@
           "last": 489,
           "frames": 489,
           "exact": {
+            "carrierPresent": 489,
+            "carrierPosition": 461,
             "roadShellsPresent": 431,
-            "roadShellsSample": 150,
+            "roadShellsSample": 381,
             "logicalObservations": 9249,
-            "hiddenObservations": 1104,
-            "playerController": 440,
-            "position": 393,
-            "velocity": 441,
-            "motion": 392,
-            "within2px": 399,
+            "hiddenObservations": 1102,
+            "playerController": 450,
+            "position": 444,
+            "velocity": 451,
+            "motion": 444,
+            "within2px": 444,
             "hp": 489,
-            "camera": 394,
-            "motionCameraHP": 392,
-            "rng": 473,
+            "camera": 444,
+            "motionCameraHP": 444,
+            "rng": 474,
             "actorsPresent": 431,
-            "actorPositions": 146,
-            "actorRoster": 415
+            "actorPositions": 381,
+            "actorRoster": 416
           },
           "firstMismatch": {
-            "actorPositions": 46,
-            "roadShellsSample": 48,
-            "playerController": 178,
-            "position": 179,
-            "velocity": 179,
-            "motion": 179,
-            "motionCameraHP": 179,
-            "camera": 180,
-            "within2px": 183,
-            "rng": 235
+            "roadShellsSample": 192,
+            "actorPositions": 192,
+            "position": 445,
+            "motion": 445,
+            "within2px": 445,
+            "camera": 445,
+            "motionCameraHP": 445,
+            "playerController": 446,
+            "velocity": 447,
+            "carrierPosition": 462,
+            "rng": 475
           }
         }
       }
@@ -592,6 +610,8 @@
           "last": 3107,
           "frames": 3107,
           "exact": {
+            "carrierPresent": 2921,
+            "carrierPosition": 0,
             "logicalObservations": 46605,
             "hiddenObservations": 3107,
             "playerController": 330,
@@ -608,6 +628,7 @@
             "actorRoster": 0
           },
           "firstMismatch": {
+            "carrierPosition": 1,
             "playerController": 1,
             "position": 1,
             "velocity": 1,
@@ -625,6 +646,8 @@
           "last": 3107,
           "frames": 3107,
           "exact": {
+            "carrierPresent": 2921,
+            "carrierPosition": 0,
             "logicalObservations": 52819,
             "hiddenObservations": 3107,
             "playerController": 330,
@@ -641,6 +664,7 @@
             "actorRoster": 0
           },
           "firstMismatch": {
+            "carrierPosition": 1,
             "playerController": 1,
             "position": 1,
             "velocity": 1,
@@ -658,10 +682,12 @@
           "last": 3107,
           "frames": 3107,
           "exact": {
+            "carrierPresent": 2921,
+            "carrierPosition": 0,
             "roadShellsPresent": 373,
             "roadShellsSample": 0,
             "logicalObservations": 48098,
-            "hiddenObservations": 2871,
+            "hiddenObservations": 2872,
             "playerController": 294,
             "position": 0,
             "velocity": 304,
@@ -676,6 +702,7 @@
             "actorRoster": 0
           },
           "firstMismatch": {
+            "carrierPosition": 1,
             "roadShellsSample": 1,
             "playerController": 1,
             "position": 1,

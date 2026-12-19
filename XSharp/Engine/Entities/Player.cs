@@ -421,10 +421,15 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
     }
     private int wallJumpFrameCounter;
     private int wallSlideFrameCounter;
-    // A replay may start between global $0B9C ticks. Only the low two bits
-    // matter to the X1 wall effect, and ordinary play starts at phase zero.
+    // Keep the serialized field name used by earlier X1 saves.
     private byte x1WallDustPhase = 0;
-    internal bool X1FourTickBoundary => ((Engine.FrameCounter + x1WallDustPhase) & 3) == 0;
+
+    /// <summary>Low two bits of X1's $0B9C logic clock, including the imported replay phase.</summary>
+    public int X1LogicPhase => (int)((Engine.FrameCounter + x1WallDustPhase) & 3);
+    internal bool X1FourTickBoundary => X1LogicPhase == 0;
+
+    internal void AlignX1LogicClock(byte counter) =>
+        x1WallDustPhase = (byte)((counter - Engine.FrameCounter) & 3);
 
     private PlayerState state = PlayerState.NONE;
     private Direction stateDirection;
@@ -578,6 +583,10 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
     public bool Walking => state is PlayerState.PRE_WALK or PlayerState.WALK;
 
     public bool PreWalking => state == PlayerState.PRE_WALK;
+
+    // X1 $81:834D checks the walk resume timer independently of the shot pose.
+    private bool ShouldStartPreWalk => baseHSpeed == Physics.PreWalkingSpeed &&
+        (!Shooting || Physics is StrictMegaManXPhysicsProfile);
 
     public bool WalkingOnly => state == PlayerState.WALK;
 
@@ -1436,7 +1445,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
             }
             else
             {
-                if (!Shooting && baseHSpeed == Physics.PreWalkingSpeed)
+                if (ShouldStartPreWalk)
                 {
                     bool wasPreWalkingLeft = PreWalkingLeft;
                     SetState(PlayerState.PRE_WALK, Direction.LEFT, !wasPreWalkingLeft ? 0 : -1);
@@ -1512,7 +1521,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
             }
             else
             {
-                if (!Shooting && baseHSpeed == Physics.PreWalkingSpeed)
+                if (ShouldStartPreWalk)
                 {
                     bool wasPreWalkingRight = PreWalkingRight;
                     SetState(PlayerState.PRE_WALK, Direction.RIGHT, !wasPreWalkingRight ? 0 : -1);
