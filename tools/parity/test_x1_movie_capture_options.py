@@ -17,10 +17,10 @@ from lupa.lua54 import LuaRuntime
 
 if __package__:
     from . import capture_x1_ride_armor_movie as capture
-    from .compare_frame_advance import compare
+    from .compare_frame_advance import compare, validate
 else:
     import capture_x1_ride_armor_movie as capture
-    from compare_frame_advance import compare
+    from compare_frame_advance import compare, validate
 
 
 SHA1 = "C65216760BA99178100A10D98457CF11496C2097"
@@ -164,6 +164,55 @@ class MovieCaptureOptionsTests(unittest.TestCase):
                     'SuperHawkThrottle', 'VSyncThrottle', 'SoundThrottle'):
             self.assertFalse(self.config[key], key)
 
+    def assert_invalid_audit(self, filename, lines, reason):
+        path = self.output / filename
+        path.write_text('\n'.join(lines) + '\n', encoding='utf-8')
+        key = 'trace_sha256' if filename == 'frames.csv' else 'memory_sha256'
+        self.metadata[key] = capture.digest(path)
+        (self.output / 'metadata.json').write_text(json.dumps(self.metadata), encoding='utf-8')
+        with self.assertRaisesRegex(ValueError, reason):
+            validate(self.output, 'normal')
+
+    def test_audit_requires_continuous_indices_in_both_rehashed_traces(self):
+        for filename in ('frames.csv', 'domains.csv'):
+            self.generate('--audit-frames')
+            lines = (self.output / filename).read_text(encoding='utf-8').splitlines()
+            for case, values in (
+                    ('missing zero', [lines[0], *lines[2:]]),
+                    ('duplicate', [*lines[:4], lines[3], *lines[5:]]),
+                    ('extra', [*lines, lines[-1]]),
+                    ('blank', [*lines[:4], '', *lines[5:]]),
+                    ('short', [*lines[:-1], str(FRAMES)]),
+                    ('missing end', lines[:-1])):
+                with self.subTest(filename=filename, case=case):
+                    self.assert_invalid_audit(filename, values, filename)
+
+    def test_x1_audit_requires_all_four_domains_in_capture_order(self):
+        self.generate('--audit-frames')
+        lines = (self.output / 'domains.csv').read_text(encoding='utf-8').splitlines()
+        for columns in ((0, 1), (0, 1, 3, 2, 4), (0, 1, 2, 2, 4), (0, 1, 2, 3, 4, 4)):
+            with self.subTest(columns=columns):
+                values = [','.join(row.split(',')[i] for i in columns) for row in lines]
+                self.assert_invalid_audit('domains.csv', values, 'domains')
+
+    def test_audit_checks_movie_and_rom_hashes_and_trace_size(self):
+        self.generate('--audit-frames')
+        for key, value, reason in (('movie_sha256', 'z' * 64, 'hash'), ('rom_sha1', '1' * 39, 'hash'),
+                                   ('frames', -1, 'frame count'), ('scene_bytes_per_frame', 0, 'WRAM')):
+            with self.subTest(key=key):
+                metadata = {**self.metadata, key: value}
+                (self.output / 'metadata.json').write_text(json.dumps(metadata), encoding='utf-8')
+                with self.assertRaisesRegex(ValueError, reason):
+                    validate(self.output, 'normal')
+
+    def test_rehashed_memory_trace_rejects_malformed_domain_hashes(self):
+        self.generate('--audit-frames')
+        lines = (self.output / 'domains.csv').read_text(encoding='utf-8').splitlines()
+        for invalid in ('Z' * 64, '1234', '0' * 63 + ' '):
+            with self.subTest(invalid=invalid):
+                last = lines[-1].rsplit(',', 1)[0] + ',' + invalid
+                self.assert_invalid_audit('domains.csv', [*lines[:-1], last], 'hash')
+
     def test_comparison_detects_a_repeated_image_even_if_the_metadata_matches_it(self):
         self.generate('--audit-frames')
         normal = self.output
@@ -260,6 +309,12 @@ class MovieCaptureOptionsTests(unittest.TestCase):
         self.assert_audit()
         self.assertEqual(self.events['paused hash'], self.images)
         self.assertEqual(self.events['paused image'], self.images)
+        # Generic captures can still be inspected, but a partial BSNES run cannot certify X1.
+        with self.assertRaisesRegex(ValueError, 'domains'):
+            validate(self.output, 'frame-advance')
+        self.metadata['core'] = 'other'
+        (self.output / 'metadata.json').write_text(json.dumps(self.metadata), encoding='utf-8')
+        self.assertEqual(validate(self.output, 'frame-advance')[1], ['frame', 'WRAM:131072'])
 
     def test_audit_frames_requires_wram(self):
         self.domains = {'VRAM': DOMAINS['VRAM']}

@@ -11,6 +11,9 @@ import subprocess
 
 from audit_x1_intro import CLIPS, SIZE, extract
 from audit_x1_lifetimes import PLACEMENTS
+from x1_intro_air import audit_air
+from x1_intro_buster import audit_busters
+from x1_traffic_presentation import audit_traffic_presentation
 from x1_intro_dialogue import audit_dialogue, expected_text, expected_window
 from x1_intro_portraits import audit_portraits, expected_portraits
 from x1_highway import audit_highway
@@ -120,7 +123,6 @@ def initialized_carriers(memory):
             yield (int.from_bytes(data[4:7], 'little') * 256, int.from_bytes(data[7:10], 'little') * 256)
 
 
-BUSTERS = {0: 'BusterLemon', 1: 'BusterSemiCharged', 3: 'X1FullCharge'}
 
 
 # X1 USA Rev 1. Saved return words identify the caller of $80:87A2.
@@ -170,28 +172,6 @@ def initialized_passengers(memory):
         if data[0] and data[10] == 0x32 and data[1] == 2:
             yield (int.from_bytes(data[4:7], 'little') * 256, int.from_bytes(data[7:10], 'little') * 256,
                    (data[0x27] & 127) * 65536)
-
-
-def audit_busters(entities, memory):
-    # Compare all mapped player shots, including occupied impact slots.
-    original = Counter()
-    native_motion = Counter()
-    for i in range(0x1228, 0x1428, 64):
-        data = memory[i:i+64]
-        if data[0] and data[10] in BUSTERS:
-            key = (BUSTERS[data[10]], int.from_bytes(data[4:7], 'little') * 256,
-                   int.from_bytes(data[7:10], 'little') * 256)
-            original[key] += 1
-            native_motion[key, int.from_bytes(data[26:28], 'little', signed=True) * 256,
-                          int.from_bytes(data[28:30], 'little', signed=True) * 256] += 1
-    actual = Counter()
-    motion = Counter()
-    for e in entities:
-        if e['type'] in BUSTERS.values() and not e['MarkedToRemove']:
-            key = (e['type'], e['x'], e['y'])
-            actual[key] += 1
-            motion[key, e['sprite']['vx'], e['sprite']['vy']] += 1
-    return bool(original or actual), original == actual, native_motion == motion
 
 
 def audit_bomb_motion(entities, memory):
@@ -779,12 +759,19 @@ def compare(rows, native, scene, first, last, trace, clip, *, imported=False, gr
                     counts[label] += 1
         logical, hidden, present, matches = audit_trace(sample, clip, j, frame)
         entities = sample['entities']
-        walk = audit_walking(entities, frame)
-        if walk is not None:
-            counts['walkPresent'] += 1
-            counts['walkPose'] += int(walk)
-            if not walk:
-                diff.setdefault('walkPose', j)
+        for action, pose in (('walk', audit_walking(entities, frame)), ('air', audit_air(entities, frame))):
+            if pose is not None:
+                counts[action + 'Present'] += 1
+                counts[action + 'Pose'] += int(pose)
+                if not pose:
+                    diff.setdefault(action + 'Pose', j)
+        occupied, visible, errors = audit_traffic_presentation(entities, frame)
+        counts['trafficEffectPresent'] += occupied
+        counts['trafficEffectVisible'] += visible
+        if errors:
+            diff.setdefault('trafficEffectState', j)
+        else:
+            counts['trafficEffectState'] += occupied
         occupied, visible, errors = audit_hurt_pulses(entities, frame)
         counts['hurtPulsePresent'] += occupied
         counts['hurtPulseVisible'] += visible
@@ -892,7 +879,15 @@ def compare(rows, native, scene, first, last, trace, clip, *, imported=False, gr
                 counts[metric] += int(equal)
                 if not equal:
                     diff.setdefault(metric, j)
-        busters, positions, motion = audit_busters(sample['entities'], frame)
+        busters, positions, motion, slots, matched, semis, draws = audit_busters(entities, frame, b)
+        counts['busterSlots'] += slots
+        counts['busterSlotState'] += slots if matched else 0
+        counts['semiPresent'] += semis
+        counts['semiDraw'] += draws
+        if not matched:
+            diff.setdefault('busterSlotState', j)
+        if draws != semis:
+            diff.setdefault('semiDraw', j)
         if busters:
             counts['busterPresent'] += 1
             for metric, equal in [('busterPositions', positions), ('busterMotion', motion)]:
@@ -1469,6 +1464,11 @@ def check_regressions(result):
               exact.get('highwayLightState') == live,
               f'Highway light record changed at segment {clip}')
         for expected, fields in (
+                ((366, 175, 588, 156, 267, 67, 0)[clip], ('airPresent', 'airPose')),
+                ((1322, 439, 387, 183, 201, 304, 73)[clip], ('busterSlots', 'busterSlotState')),
+                ((110, 40, 40, 80, 61, 0, 0)[clip], ('semiPresent', 'semiDraw')),
+                ({0: 324, 6: 2114}.get(clip, 0), ('trafficEffectPresent', 'trafficEffectState')),
+                ({0: 264, 6: 1895}.get(clip, 0), ('trafficEffectVisible',)),
                 ((1558, 333, 520, 185, 445, 156, 17)[clip], ('walkPresent', 'walkPose')),
                 ((34, 34, 0, 0, 51, 0, 2)[clip], ('hurtPulsePresent', 'hurtPulseState')),
                 ((32, 32, 0, 0, 48, 0, 0)[clip], ('hurtPulseVisible',)),

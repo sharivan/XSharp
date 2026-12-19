@@ -3,11 +3,31 @@ import argparse
 import csv
 import hashlib
 import json
+import re
 from pathlib import Path
+
+
+BSNES_DOMAINS = ['WRAM:131072', 'VRAM:65536', 'CGRAM:512', 'OAM:544']
+SHA256 = re.compile(r'[0-9A-Fa-f]{64}')
 
 
 def digest(path):
     return hashlib.sha256(path.read_bytes()).hexdigest().upper()
+
+
+def read_trace(path, mode, count):
+    with path.open(encoding='utf-8-sig', newline='') as stream:
+        reader = csv.reader(stream)
+        header = next(reader, None)
+        if not header or header[0] != 'frame' or len(header) < 2:
+            raise ValueError(f'{mode}: invalid {path.name} header')
+        rows = list(reader)
+    if len(rows) != count:
+        raise ValueError(f'{mode}: expected {count} samples in {path.name}, found {len(rows)}')
+    for i, row in enumerate(rows):
+        if len(row) != len(header) or row[0] != str(i) or not all(row):
+            raise ValueError(f'{mode}: invalid {path.name} sample {i}')
+    return header, rows
 
 
 def validate(folder, mode):
@@ -17,20 +37,29 @@ def validate(folder, mode):
             config['ClockThrottle'] != (mode == 'normal') or config['Unthrottled'] or
             config['FrameSkip'] or config['SpeedPercent'] != 100 or config['AutoMinimizeSkipping']):
         raise ValueError(f'Invalid {mode} configuration')
+    if type(meta['frames']) is not int or meta['frames'] < 0:
+        raise ValueError(f'{mode}: invalid frame count')
+    if (not isinstance(meta.get('movie_sha256'), str) or not SHA256.fullmatch(meta['movie_sha256']) or
+            not isinstance(meta.get('rom_sha1'), str) or not re.fullmatch(r'[0-9A-Fa-f]{40}', meta['rom_sha1'])):
+        raise ValueError(f'{mode}: invalid movie or ROM hash')
     count = meta['frames'] + 1
     for filename, key in (('domains.csv', 'memory_sha256'), ('scene.bin', 'scene_sha256'),
                           ('frames.csv', 'trace_sha256')):
         if digest(folder / filename) != meta[key]:
             raise ValueError(f'{mode}: changed {filename}')
-    if (folder / 'scene.bin').stat().st_size != meta['scene_bytes_per_frame'] * count:
+    if meta['scene_bytes_per_frame'] != 8192 or (folder / 'scene.bin').stat().st_size != 8192 * count:
         raise ValueError(f'{mode}: incomplete WRAM trace')
-    with (folder / 'domains.csv').open(newline='') as stream:
-        fields, *memory = csv.reader(stream)
-    if len(memory) != count or len(meta['screen_sha256']) != count or 'WRAM:131072' not in fields:
+    read_trace(folder / 'frames.csv', mode, count)
+    fields, memory = read_trace(folder / 'domains.csv', mode, count)
+    if ('WRAM:131072' not in fields or
+            (meta['core'] == 'BSNESv115+' and fields[1:] != BSNES_DOMAINS)):
+        raise ValueError(f'{mode}: unexpected memory domains {fields[1:]}')
+    if not isinstance(meta.get('screen_sha256'), dict) or len(meta['screen_sha256']) != count:
         raise ValueError(f'{mode}: incomplete frame audit')
     for i, row in enumerate(memory):
-        if row[0] != str(i) or len(row) != len(fields) or not all(row):
-            raise ValueError(f'{mode}: incomplete memory sample {i}')
+        for domain, value in zip(fields[1:], row[1:]):
+            if not SHA256.fullmatch(value):
+                raise ValueError(f'{mode}: invalid {domain} hash at frame {i}')
         if digest(folder / f'native-{i}.png') != meta['screen_sha256'].get(str(i)):
             raise ValueError(f'{mode}: invalid image {i}')
     return meta, fields, memory

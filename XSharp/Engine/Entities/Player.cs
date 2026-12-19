@@ -1812,7 +1812,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
             if (UsesStrictX1BusterControl)
             {
                 x1ControllerGunPose = GetX1ControllerGunPose();
-                UpdateX1BusterInput();
+                UpdateX1BusterInput(advanceFiringPose: false);
                 x1ControllerGunPose = null;
                 UpdateX1ChargeEffects();
             }

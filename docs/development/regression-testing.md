@@ -166,6 +166,15 @@ The same Intro video directory enables
 This compares the existing atlas crops with the next displayed sample
 for every visible portrait in the normal Vile capture.
 
+The [Intro presentation checks](../parity/x1-intro/README.md#presentation-checks-on-the-seven-clips)
+use the same video, low WRAM and Rev 1 ROM directories. Run
+`python -B -m unittest discover -s tools/parity -p "test_x1_intro_*.py"`
+for the air scripts, semi-charge assemblies, clear atlas samples and
+earlier Intro checks. The Road Attacker and smoke tests are included in
+the full parity suite. Rebuild the replay host before regenerating the
+slot report, which now checks projectile ownership and actual semi-charge
+draws as well as the air and traffic controllers.
+
 For the historical illustrations, set `XSHARP_TEST_X1_HISTORICAL_VIDEO`
 to the parent of `iceless` and `penguin-stage-begin`. Capture each original
 movie twice with `tools/parity/capture_x1_ride_armor_movie.py --audit-frames`.

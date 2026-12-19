@@ -79,6 +79,52 @@ internal static class BusterSprites
             X1SpritePieces.Prepare(sheet, pose, geometry, trimmed: true);
     }
 
+    // $8D:8606, assembly $0E. Positions are relative to a right-facing
+    // projectile before clipping the transparent margins of the sheet.
+    private static void AddX1SemiCharge(SpriteSheet sheet)
+    {
+        var firing = sheet.GetFrameSequence("SemiChargedShotFiring");
+        var flying = sheet.GetFrameSequence("SemiChargedShot");
+        var hitting = sheet.GetFrameSequence("SemiChargedShotHit");
+
+        SpriteSheet.Frame Cell(int x, int y, int width, int height, int ox, int oy, Box hitbox, int[] parts)
+        {
+            var crop = new Box(x + ox, y + oy, x, y, width, height);
+            var pose = sheet.AddFrame(crop, hitbox);
+            pose.SourceBox = crop;
+            X1SpritePieces.Prepare(sheet, pose, parts, trimmed: true);
+            return pose;
+        }
+
+        int[] small = [-4,0,8, 4,0,8, -4,-8,8, 4,-8,8];
+        int[] large = [-4,4,8, 4,4,8, 12,4,8, -4,-4,8, -4,-12,8, 4,-12,16];
+        var start = Cell(138, 274, 15, 14, 4, 7, firing[0].Hitbox, small);
+        var flare = Cell(158, 269, 24, 24, 4, 12, firing[2].Hitbox, large);
+        var beam = Cell(187, 275, 28, 12, 4, 6, firing[4].Hitbox,
+            [-4,-4,8, 4,-4,8, 12,-8,8, 12,0,8, 20,-8,8, 20,0,8]);
+        var streak = Cell(221, 277, 32, 8, 4, 4, flying[0].Hitbox,
+            [4,-4,8, 12,-4,8, 20,-4,8, -4,-4,8]);
+        var wide = Cell(388, 270, 40, 19, 4, 11, flying[0].Hitbox,
+            [-4,0,8, -4,-8,8, 20,0,8, 28,0,8, 20,-8,8, 28,-8,8, 12,-16,8, 4,-8,16]);
+        var thin = Cell(344, 275, 38, 12, 4, 6, flying[0].Hitbox,
+            [-4,-4,8, 4,-4,8, 12,0,8, 20,0,8, 28,0,8, 12,-8,8, 20,-8,8, 28,-8,8]);
+        var tall = Cell(303, 270, 36, 22, 3, 10, flying[0].Hitbox,
+            [-4,-4,8, 20,9,8, 20,-15,8, 20,1,8, 28,1,8, 20,-7,8, 28,-7,8, 4,-7,16]);
+        var hit = Cell(434, 274, 15, 14, 4, 7, hitting[0].Hitbox, small);
+        var burst = Cell(454, 269, 24, 24, 4, 12, hitting[2].Hitbox, large);
+
+        // $AF:AB41, $AF:AB52 and $AF:AB60. Repeated ticks share one texture.
+        void Sequence(string suffix, int loop, params SpriteSheet.Frame[] frames)
+        {
+            var sequence = sheet.AddFrameSquence("X1/SemiChargedShot" + suffix, loop);
+            foreach (var frame in frames)
+                sequence.Add(frame);
+        }
+        Sequence("Firing", -1, start, start, flare, flare, beam, beam, streak, streak, streak, streak);
+        Sequence("", 0, wide, wide, thin, tall, tall, thin);
+        Sequence("Hit", -1, hit, hit, burst, burst, burst, burst, hit, hit, hit, hit);
+    }
+
     internal static void AddArmProfiles(SpriteSheet sheet)
     {
         void ArmFrame(string name, int x, int y, int width, int height)
@@ -107,6 +153,12 @@ internal static class BusterSprites
         foreach (string game in new[] { "X1", "X2", "X3" })
             foreach (string name in new[] { "LemonShot", "LemonShotExplode", "SemiChargedShotFiring", "SemiChargedShot", "SemiChargedShotHit", "SemiChargedShotExplode", "ChargedShotFiring", "ChargedShot", "ChargedShotHit", "ChargedShotExplode" })
             {
+                if (game == "X1" && name is "SemiChargedShotFiring" or "SemiChargedShot" or "SemiChargedShotHit")
+                {
+                    if (name == "SemiChargedShotFiring")
+                        AddX1SemiCharge(sheet);
+                    continue;
+                }
                 var original = sheet.GetFrameSequence(name);
                 var target = sheet.AddFrameSquence(game + "/" + name, original.LoopFromFrame);
                 for (int i = 0; i < original.Count; i++)

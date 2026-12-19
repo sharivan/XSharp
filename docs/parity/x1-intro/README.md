@@ -25,6 +25,36 @@ means it was not observed in the segment. Only the enemy pool is covered.
 | 5 | 489 | Cars before Vile |
 | 6 | 3107 | Vile sequence, including unclassified slots |
 
+## Presentation checks on the seven clips
+
+The continuous transfer-timed run checks the following observations in
+[slot-replay.json](slot-replay.json). Each count refers to a specific
+controller or draw decision. Several actors can be active on one frame.
+
+* [Player in the air](player-air.md) covers 1,619 jump and fall poses,
+  including the shared apex and firing variants. Previously 558 differed.
+* [Buster](semicharged.md) checks 2,909 occupied shot records. It also
+  checks the drawing of all 331 semi-charge records, including five
+  hidden shots. Nine unobstructed poses have direct RGB555 comparisons.
+* [Smoke, dust and armor overlays](traffic-presentation.md) checks 2,438
+  records including pending allocations and invisible effects.
+* [Road Attacker shots](road-attacker-shot.md) documents the two-part
+  assembly and the three right-edge crossings in TAScar.
+
+All seven segments of `transfers0` passed these checks with
+`sv_x1_transfer_timing 1`. The same run with save/restore produced an
+identical scene trace. Comparing the 22 runs with the preceding report,
+the only changes to existing counts were in `hiddenObservations`,
+which now includes the corrected visibility of smoke and overlays.
+The separate `chain` run advances through a held update at sample 494
+in the first clip. Its smoke state diverges there and the shot records
+subsequently diverge too. It remains a diagnostic for playback without
+the original transfer timing.
+
+The [frame advance comparison](#frame-advance-and-visual-references)
+tests the original emulator capture path independently. Comparing two
+BizHawk recordings cannot certify a movie as a whole-scene XSharp match.
+
 ## Continuous and segment replay
 
 Build `dotnet build tools/XSharp.X1MovieParity -c Release`, then run
@@ -2313,6 +2343,12 @@ BizHawk 2.11 `MainForm.SyncThrottle` sets the unthrottled signal when
 Unthrottled or IsTurboing is active. `Throttle.Step` can then override the
 skip count even when FrameSkip is zero. `MainForm.StepRunLoop_Core` can
 suppress rendering, and a screenshot only reads the available buffer.
+The comparison checks each CSV for consecutive, unique frame numbers
+from zero through the last input. BSNESv115+ memory traces must contain
+WRAM, VRAM, CGRAM and OAM in the recorded order with the reviewed domain
+sizes and a SHA-256 digest for every sample. The separate low WRAM file
+must contain exactly 8,192 bytes per sample.
+
 Our optional `--frame-advance` test leaves fast-forward and turbo off,
 disables the host clock wait and releases exactly one update at a time.
 The script pauses before sampling, checks the emulator's frame counter,

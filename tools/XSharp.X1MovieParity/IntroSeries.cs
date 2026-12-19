@@ -83,11 +83,21 @@ internal static partial class Program
     {
         // Include logical entities and invisible actors. Preserve pending births
         // and removals separately from the live set, irrespective of visibility.
+        var shots = engine.Entities.OfType<SnesObjectPoolController>()
+            .FirstOrDefault(c => c.StartAddress == 0x1228 && c.Pool.UsesNativeSlots);
         var entities = engine.Entities.Where(e => e.Alive || e.Spawning || e.MarkedToRemove)
             .Select(e => new
             {
                 type = e.GetType().Name, e.Index, e.Alive, e.Spawning, e.MarkedToRemove,
                 effectSlot = (e as IX1SmallPoolEffect)?.NativeSlot,
+                shotSlot = e is XSharp.Engine.Entities.Weapons.BusterWeapon && shots != null &&
+                    shots.Pool.TryGetOwnedSlot(e.Index, out var ownedShot) ? (int?)ownedShot.Address : null,
+                smoke = e is XSharp.Engine.Entities.Effects.X1ExpandingSmoke puff
+                    ? new { puff.Image, puff.Remaining, puff.Cursor, puff.Flags, Mirrored = puff.CurrentAnimation?.Mirrored } : null,
+                armorTrail = e is XSharp.Enemies.X1.IntroArmorTrail trail
+                    ? new { trail.Jump, trail.Image, trail.Remaining, trail.Cursor, trail.Flags } : null,
+                air = e is Player airPlayer && airPlayer.X1AirPresentation is { } air
+                    ? new { image = air.Image, ticks = air.Ticks, sequence = air.Sequence, index = air.Index } : null,
                 pulse = e is XSharp.Engine.Entities.Effects.X1HurtPulse pulse
                     ? new { pulse.Image, pulse.Remaining, pulse.Cursor, pulse.Flags } : null,
                 walk = e is Player walker && walker.X1WalkingPresentationIndex is int pose

@@ -27,6 +27,9 @@ class IntroTests(unittest.TestCase):
                                  (0, 'exact', 'crusherHeadVisibility'), (2, 'exact', 'bombCarrierState'),
                                  (2, 'exact', 'bombCarrierImage'), (2, 'exact', 'bombCarrierMotion'),
                                  (0, 'exact', 'hpDropDraw'), (5, 'exact', 'hpDropPose'),
+                                 (3, 'exact', 'airPose'), (5, 'exact', 'busterSlotState'),
+                                 (4, 'exact', 'semiDraw'), (6, 'exact', 'trafficEffectState'),
+                                 (0, 'exact', 'trafficEffectVisible'), (0, 'exact', 'busterSlots'),
                                  (2, 'exact', 'walkPose'), (5, 'exact', 'walkPresent'),
                                  (4, 'exact', 'hurtPulseVisible'), (6, 'exact', 'hurtPulseState')]:
             with self.subTest(key=key):
@@ -408,10 +411,13 @@ class IntroTests(unittest.TestCase):
         slot = memoryview(self.scene)[SIZE+0x1928:SIZE+0x1948]
         slot[0], slot[1], slot[10], slot[11] = 1, 1, 9, 0x80
         slot[4:10] = bytes.fromhex('60 12 00 80 02 00')
+        slot[19:24] = bytes.fromhex('05 40 ae 17 83')
         slot[26:30] = bytes.fromhex('46 ff 00 02')
         puff = dict(type='X1BossSmoke', Spawning=False, MarkedToRemove=False, effectSlot=0, x=0x1260 * 256, y=0x280 * 256,
-                    sprite=dict(Visible=True, vx=-186 * 256, vy=512 * 256))
+                    sprite=dict(Visible=False, frame=0, vx=-186 * 256, vy=512 * 256),
+                    smoke=dict(Image=3, Remaining=5, Cursor=0xAE40, Flags=0, Mirrored=False))
         self.trace['entities'].append(puff)
+        self.assertEqual(1, self.score()['exact']['trafficEffectState'])
         self.assertEqual(1, self.score()['exact']['smokeSlotMotion'])
         self.assertEqual(1, self.score()['exact']['smokeAllocation'])
         slot[1] = 0
@@ -606,8 +612,9 @@ class IntroTests(unittest.TestCase):
     def test_player_shots_include_fractions_impact_and_pending_removal(self):
         index = SIZE + 0x1228
         self.scene[index:index+11] = bytes([1, 8, 0, 0, 192, 196, 22, 0, 122, 1, 1])
-        shot = dict(type='BusterSemiCharged', MarkedToRemove=False,
-                    x=5828*65536+192*256, y=378*65536, sprite=dict(vx=0, vy=0, Visible=True))
+        self.scene[index+20:index+24] = bytes.fromhex('60 ab 0e 00')
+        shot = dict(type='BusterSemiCharged', MarkedToRemove=False, shotSlot=0x1228, CurrentStateID=2,
+                    x=5828*65536+192*256, y=378*65536, sprite=dict(vx=0, vy=0, Visible=False))
         self.trace['entities'] = [shot]
         self.assertEqual(1, self.score()['exact']['busterPositions'])
         shot['x'] += 1
@@ -626,7 +633,9 @@ class IntroTests(unittest.TestCase):
         for x, vx in [(100, -1536), (110, 1536)]:
             self.scene[index:index+11] = bytes([1, 8, 2, 0, 0, x, 0, 0, 90, 0, 1])
             self.scene[index+26:index+30] = vx.to_bytes(2, 'little', signed=True) + bytes([0, 0xff])
+            self.scene[index+20:index+24] = bytes.fromhex('60 ab 0e 00')
             shots.append(dict(type='BusterSemiCharged', MarkedToRemove=False, x=x*65536, y=90*65536,
+                              shotSlot=index-SIZE, CurrentStateID=2,
                               sprite=dict(vx=vx*256, vy=-65536, Visible=False)))
             index += 64
         self.trace['entities'] = shots[::-1]

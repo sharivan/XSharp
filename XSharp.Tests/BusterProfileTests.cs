@@ -69,11 +69,13 @@ public sealed class BusterProfileTests
     [Fact]
     public void BackendCroppingRetainsOriginalSheetCoordinatesForProfileComposition()
     {
-        var sheet = new CroppedSheet();
-        foreach (string name in new[] { "LemonShot", "LemonShotExplode", "SemiChargedShotFiring", "SemiChargedShot", "SemiChargedShotHit", "SemiChargedShotExplode", "ChargedShotFiring", "ChargedShot", "ChargedShotHit", "ChargedShotExplode" })
-            sheet.AddFrameSquence(name).AddFrame(123, 253, 8, 6);
+        using var sheet = new CroppedSheet();
+        Weapon.AddSequences(sheet);
         Assert.Equal((FixedSingle) (-4), sheet.GetFrameSequence("LemonShot")[0].BoundingBox.Left);
-        BusterSprites.AddProfiles(sheet);
+        var x1 = sheet.GetFrameSequence("X1/SemiChargedShot")[0];
+        Assert.Equal((FixedSingle) 388, x1.SourceBox.Left);
+        Assert.Equal((FixedSingle) 270, x1.SourceBox.Top);
+        Assert.Equal((FixedSingle) (-4), x1.BoundingBox.Left);
         var x3 = sheet.GetFrameSequence("X3/LemonShot")[0];
         Assert.Equal((FixedSingle) 113, x3.SourceBox.Left);
         Assert.Equal((FixedSingle) 535, x3.SourceBox.Top);
@@ -270,6 +272,39 @@ public partial class CommonEnemyIntegrationTests
         Assert.Equal((FixedSingle) 253, sheet.GetFrameSequence("LemonShot")[0].BoundingBox.Top);
         Assert.Equal((FixedSingle) 199, sheet.GetFrameSequence("X1/ChargedShot")[0].BoundingBox.Left);
         Assert.Equal((FixedSingle) 193, sheet.GetFrameSequence("X3/ChargedShot")[0].BoundingBox.Left);
+    }
+
+    [Fact]
+    public void X1SemiChargedUsesItsOwnMuzzleFlightAndImpactClocks()
+    {
+        using var sheet = PrepareBusterSheet();
+        void Check(string name, params (int Left, int X, int Y)[] expected)
+        {
+            var sequence = sheet.GetFrameSequence("X1/SemiChargedShot" + name);
+            Assert.Equal(expected.Length, sequence.Count);
+            for (int i = 0; i < expected.Length; ++i)
+            {
+                var cell = sequence[i];
+                var box = cell.SourceBox;
+                Assert.Equal((FixedSingle)expected[i].Left, box.Left);
+                Assert.Equal(new Vector(expected[i].X, expected[i].Y), box.Origin - box.LeftTop);
+                Assert.NotNull(cell.X1Pieces);
+            }
+        }
+
+        // $AF:AB41 holds its last image across two distinct launch entries.
+        Check("Firing", (138, 4, 7), (138, 4, 7), (158, 4, 12), (158, 4, 12),
+            (187, 4, 6), (187, 4, 6), (221, 4, 4), (221, 4, 4), (221, 4, 4), (221, 4, 4));
+        // The flight handler spends the first tick of $AF:AB52 immediately.
+        Check("", (388, 4, 11), (388, 4, 11), (344, 4, 6), (303, 3, 10), (303, 3, 10), (344, 4, 6));
+        Check("Hit", (434, 4, 7), (434, 4, 7), (454, 4, 12), (454, 4, 12), (454, 4, 12),
+            (454, 4, 12), (434, 4, 7), (434, 4, 7), (434, 4, 7), (434, 4, 7));
+        Assert.Equal(0, sheet.GetFrameSequence("X1/SemiChargedShot").LoopFromFrame);
+        foreach (string prefix in new[] { "", "X2/", "X3/" })
+        {
+            Assert.Equal(5, sheet.GetFrameSequence(prefix + "SemiChargedShotFiring").Count);
+            Assert.Equal(12, sheet.GetFrameSequence(prefix + "SemiChargedShot").Count);
+        }
     }
 
     private MemorySheet PrepareBusterSheet()

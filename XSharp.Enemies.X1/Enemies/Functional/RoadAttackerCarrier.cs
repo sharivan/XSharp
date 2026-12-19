@@ -282,6 +282,7 @@ public sealed partial class RoadAttackerCarrier : Entity, IX1MusicTransferClient
         Engine.PrecacheEntityAssets<IntroDialoguePortrait>();
         Engine.PrecacheEntityAssets<IntroArmorFragment>();
         Engine.PrecacheEntityAssets<IntroArmorFlash>();
+        Engine.PrecacheEntityAssets<IntroArmorTrail>();
         Engine.PrecacheEntityAssets<IntroReleasePulse>();
         Engine.PrecacheEntityAssets<IntroBoardingClamp>();
         Engine.PrecacheEntityAssets<XSharp.Engine.Entities.Effects.X1BossSmoke>();
@@ -390,6 +391,7 @@ public sealed partial class RoadAttackerCarrier : Entity, IX1MusicTransferClient
         bool held = motion.HoldingPlayer;
         bool landed = motion.Passenger?.Landed == true;
         bool landingImpact = motion.Passenger is { Phase: 0x24, Step: 2, Landed: true };
+        bool launching = motion.Passenger is { Phase: 0x24, Step: 0 };
         int previous = motion.Step;
         bool occupied = motion.Phase == 10 && previous == 0 &&
             Engine.Entities.OfType<RoadAttacker>().Any(car => !car.MarkedToRemove && (car.Alive || car.Spawning));
@@ -443,12 +445,15 @@ public sealed partial class RoadAttackerCarrier : Entity, IX1MusicTransferClient
                 body.AdvanceCombat(this, player, SampleRoad);
             else
                 body.Sync(motion.Passenger);
+            if (launching)
+                EmitArmorTrail(body, true);
             if (landingImpact)
             {
                 // $83:D667 consumes the previous update's floor contact.
                 Engine.PlayNativeSound(XSharp.Engine.Content.OriginalGame.X1, 0x39, "Intro armor landing", body.GetType().FullName);
                 landingShake.Begin(10, 2, 1);
                 landingShake.Advance();
+                EmitArmorTrail(body, false);
                 RideArmorDust.EmitPair(body);
             }
         }

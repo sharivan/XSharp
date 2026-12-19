@@ -1,14 +1,12 @@
-using XSharp.Engine.Graphics;
 using XSharp.Math.Fixed;
 using XSharp.Math.Fixed.Geometry;
 
 namespace XSharp.Engine.Entities.Effects;
 
-// X1 small effect $09/$80. Reuse the engine's smoke art.
-public sealed class X1BossSmoke : Smoke, IX1GravityPoolEffect
+// X1 small effect $09/$80.
+public sealed class X1BossSmoke : X1ExpandingSmoke, IX1GravityPoolEffect
 {
     byte IX1GravityPoolEffect.StoredGravity => 0x78; // $81:F01A
-    public int NativeSlot { get; set; }
     internal bool DriftRight { get; set; }
     private int exhaustSourceSlot = -1;
     public override bool UpdateAfterCamera => exhaustSourceSlot >= 0;
@@ -52,39 +50,22 @@ public sealed class X1BossSmoke : Smoke, IX1GravityPoolEffect
         smoke.Spawn();
     }
 
-    protected override void OnSpawn()
-    {
-        base.OnSpawn();
-        // $81:F06B retires by speed even beyond the camera's live area.
-        KillOnOffscreen = false;
-        Velocity = (FixedSingle.FromSubpixels(DriftRight ? 192 : -192), -2);
-        AdvanceDrift();
-    }
-
-    protected override void OnThink()
-    {
-        base.OnThink();
-        AdvanceDrift();
-    }
-
     // $81:F06B integrates the old velocity before testing the sign of
     // the new value. Zero ends a left drift but not a right drift.
-    private void AdvanceDrift()
+    protected override void AdvanceSmoke(bool initial)
     {
+        if (initial)
+            Velocity = (FixedSingle.FromSubpixels(DriftRight ? 192 : -192), -2);
         PlaceWithoutCollision(Origin + Velocity);
         var speed = Velocity.X + FixedSingle.FromSubpixels(DriftRight ? -6 : 6);
         if (DriftRight ? speed < 0 : speed >= 0)
             Kill();
         else
+        {
             Velocity = (speed, -2);
+            ShowSmoke(!DriftRight);
+        }
     }
 
     protected override void DoPhysics() { }
-
-    protected override void OnAnimationEnd(Animation animation)
-    {
-        // Lifetime follows deceleration, independently of the shared atlas.
-        if (FrameCounter < 32)
-            animation.Start(0);
-    }
 }

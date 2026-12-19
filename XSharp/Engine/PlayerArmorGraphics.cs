@@ -193,7 +193,7 @@ public abstract partial class BaseEngine
         return RenderPlayerArmor(animation, target, sequence[frameIndex]);
     }
 
-    private bool RenderPlayerArmor(Animation animation, IRenderTarget target, SpriteSheet.Frame frame)
+    internal bool RenderPlayerArmor(Animation animation, IRenderTarget target, SpriteSheet.Frame frame)
     {
         if (!TryGetPlayerArmorLayers(frame, PlayerArmorEquipment, out var layers))
             return false;

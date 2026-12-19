@@ -87,6 +87,27 @@ public sealed partial class RoadAttackerCarrier
         }
     }
 
+    // $83:D65E requests an attached effect. $83:D681 allocates the
+    // stationary landing effect before the two independent dust draws.
+    private static void EmitArmorTrail(RoadAttackerPassenger actor, bool jump)
+    {
+        if (!Engine.UseOriginalObjectSlots || Engine.CurrentGame != OriginalGame.X1 ||
+            NextEffectSlot() is not int slot)
+            return;
+        var trail = Engine.Entities.Create<IntroArmorTrail>().Target;
+        trail.NativeSlot = slot;
+        trail.Armor = Engine.Entities.GetReferenceTo(actor);
+        trail.Jump = jump;
+        trail.Origin = jump ? Vector.NULL_VECTOR : actor.Origin.RoundToFloor();
+        Engine.RetainX1SmallEffectPosition(trail, slot);
+        if (jump)
+        {
+            var pool = EffectPool.Pool;
+            trail.Origin += (pool.ReadRetainedWord(trail.Index, 5), pool.ReadRetainedWord(trail.Index, 8));
+        }
+        trail.Spawn();
+    }
+
     private void EmitRecoilDust(IntroArmorCombat armor)
     {
         if (rescue.DustCount < 4 && armor.Landed && armor.Recoiling && TryEmitArmorDust(armor.Position))
@@ -215,6 +236,57 @@ internal sealed class IntroArmorFragment : IntroArmorEffect, IX1MovingPoolEffect
         y = Origin.Y.Floor() - camera.Top.Floor();
         Visible = (++age & 1) != 0 && x >= -32 && x < camera.Width.Floor() + 32 &&
             y >= -16 && y < camera.Height.Floor() + 16;
+    }
+}
+
+// $83:F9F4 and $82:EDA5 share the $AF:C2CE script table. The
+// existing RideArmor atlas contains all of the images used by both.
+internal sealed class IntroArmorTrail : IntroArmorEffect
+{
+    internal EntityReference<RoadAttackerPassenger> Armor;
+    internal bool Jump;
+    private NativeSpriteAnimation animation = new();
+    public int Image => animation.Frame;
+    public int Remaining => animation.Remaining;
+    public int Cursor => animation.ScriptAddress;
+    public int Flags => animation.Flags;
+    public override byte? OriginalObjectPalette => 4;
+
+    [Precache]
+    internal static void Precache() => Engine.PrecacheEntityAssets<RideArmor>();
+
+    protected override void OnCreate()
+    {
+        base.OnCreate();
+        DefaultDirection = Direction.LEFT;
+        SpriteSheetName = PaletteName = RideArmor.Data.Key;
+        SetAnimationNames("Original");
+    }
+
+    protected override void OnSpawn()
+    {
+        base.OnSpawn();
+        if (Armor?.Target is { } actor)
+            Direction = actor.Direction;
+        var art = ArmorSoldier.Data.Art.OriginalAnimation;
+        animation.Set(art.Table, Jump ? 12 : 11, art.Read);
+        CurrentAnimation.CurrentFrame = Image;
+    }
+
+    protected override void OnThink()
+    {
+        base.OnThink();
+        if (Jump && Armor?.Target is { } actor)
+            Origin += actor.Origin.RoundToFloor() - Origin.RoundToFloor();
+        if ((Flags & 128) != 0)
+        {
+            Kill();
+            return;
+        }
+        var art = ArmorSoldier.Data.Art.OriginalAnimation;
+        animation.Advance(art.Table & 0xFF0000, art.Read);
+        CurrentAnimation.CurrentFrame = Image;
+        Visible = InX1Viewport();
     }
 }
 

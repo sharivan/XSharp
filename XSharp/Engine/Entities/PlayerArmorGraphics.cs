@@ -56,6 +56,14 @@ public partial class Player
             return;
         if (TryGetNativeArmorPose(out var pose) && Engine.RenderNativePlayerArmor(animation, target, pose))
             return;
+        if (animation == CurrentAnimation && X1AirPresentation is { } air &&
+            animation.SpriteSheet.GetFrameSequence(air.Sequence) is { } row && air.Index < row.Count)
+        {
+            var frame = row[air.Index];
+            if (!Engine.RenderPlayerArmor(animation, target, frame))
+                animation.Render(target, frame);
+            return;
+        }
         int? poseFrame = animation == CurrentAnimation ? X1WalkingPresentationIndex : null;
         if (Engine.RenderPlayerArmor(animation, target, poseFrame ?? animation.CurrentFrame))
             return;

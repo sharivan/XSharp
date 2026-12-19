@@ -432,6 +432,30 @@ public partial class CommonEnemyIntegrationTests
         Assert.Equal(retire, shot.KilledOnOffscreen);
     }
 
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void RoadAttackerShotKeepsOnlyTheInnerHalfAtTheLastColumn(bool mirror)
+    {
+        using var sheet = new MemorySheet();
+        XSharp.Enemies.Common.EnemyDefinition.AddSequences(sheet, RoadAttackerShot.Data);
+        var frame = sheet.GetFrameSequence("Original")[0];
+        var pieces = frame.X1Pieces;
+        Assert.NotNull(pieces);
+        Assert.Equal(2, pieces.Parts.Length);
+        Assert.False(pieces.NeedsSplit(253, 256, mirror));
+        Assert.True(pieces.NeedsSplit(255, 256, mirror));
+        Assert.False(pieces.NeedsSplit(258, 256, mirror));
+        // TAScar 595, 686, 767. The slot is still active at X=255.
+        var inner = Assert.Single(pieces.Parts.Where(piece =>
+        {
+            var (x, y) = X1SpritePieces.Offset(piece, mirror, false);
+            return X1SpritePieces.Submitted(255 + x, 167 + y, 256, 224);
+        }));
+        Assert.Equal((-8, -4), X1SpritePieces.Offset(inner, mirror, false));
+        Assert.Equal(8, inner.Frame.SourceBox.Width.Floor());
+    }
+
     [Fact]
     public void RoadAttackerShotsRetireAtRecordedCameraEdges()
     {
@@ -1924,7 +1948,7 @@ public partial class CommonEnemyIntegrationTests
             // Only the carrier declaration owns the two inline sources.
             Get<HashSet<Type>>("preparedEntityAssets").UnionWith([
                 typeof(RoadAttacker), typeof(RoadAttackerPassenger), typeof(Zero),
-                typeof(IntroArmorFragment), typeof(IntroArmorFlash), typeof(IntroReleasePulse), typeof(IntroBoardingClamp),
+                typeof(IntroArmorFragment), typeof(IntroArmorFlash), typeof(IntroArmorTrail), typeof(IntroReleasePulse), typeof(IntroBoardingClamp),
                 typeof(IntroRescueShot), typeof(X1BossSmoke), typeof(Dialogue), typeof(IntroDialoguePortrait),
                 typeof(SnesObjectPoolController)
             ]);
@@ -1963,6 +1987,23 @@ public partial class CommonEnemyIntegrationTests
         Get<Dictionary<string, int>>("spriteSheetsByName")["Smoke"] = Get<List<SpriteSheet>>("spriteSheets").Count;
         Get<List<SpriteSheet>>("spriteSheets").Add(smokeSheet);
         Get<Dictionary<string, int>>("precachedPalettesByName")["SmokePalette"] = 0;
+        var expansion = new MemorySheet();
+        var cells = expansion.AddFrameSquence("Expand");
+        foreach (var cell in XSharp.Gameplay.X1.X1TombotDustArtData.Frames)
+            cells.AddFrame(cell.OriginX, cell.OriginY, cell.Left, cell.Top, cell.Width, cell.Height);
+        Get<Dictionary<string, int>>("spriteSheetsByName")["TombotDust"] = Get<List<SpriteSheet>>("spriteSheets").Count;
+        Get<List<SpriteSheet>>("spriteSheets").Add(expansion);
+        var armor = XSharp.Objects.X1.RideArmor.Data;
+        var trail = new MemorySheet();
+        var images = trail.AddFrameSquence("Original");
+        foreach (var image in armor.Art.Frames)
+            images.AddFrame(image.OriginX, image.OriginY, image.Left, image.Top, image.Width, image.Height);
+        Get<Dictionary<string, int>>("spriteSheetsByName")[armor.Key] = Get<List<SpriteSheet>>("spriteSheets").Count;
+        Get<List<SpriteSheet>>("spriteSheets").Add(trail);
+        Get<Dictionary<string, int>>("precachedPalettesByName")[armor.Key] = 0;
+        var trailType = typeof(IntroArmorTrail);
+        Get<Dictionary<string, PrecacheAction>>("precacheActions")[trailType.AssemblyQualifiedName!] =
+            new(trailType) { Called = true };
         var smoke = typeof(X1BossSmoke);
         Get<Dictionary<string, PrecacheAction>>("precacheActions")[smoke.AssemblyQualifiedName!] = new(smoke) { Called = true };
         var dust = typeof(RideArmorDust);

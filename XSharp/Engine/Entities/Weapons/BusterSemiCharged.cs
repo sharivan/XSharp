@@ -147,6 +147,27 @@ public class BusterSemiCharged : BusterWeapon, IFSMEntity<SemiChargedState>
         base.OnFrame();
     }
 
+    protected override void RenderAnimation(IRenderTarget target, Animation animation)
+    {
+        if (Engine.Editing || !InitialX1GunPose.HasValue || FrameCounter < 1)
+        {
+            base.RenderAnimation(target, animation);
+            return;
+        }
+
+        // $81:A304 selects the muzzle image before the first movement.
+        // $81:A377 advances the flight script on the launch update itself,
+        // while $81:A3D9 leaves the first impact duration untouched.
+        if (Firing)
+            animation.RenderFrame(target, (int)(FrameCounter - 1));
+        else if (State == SemiChargedState.SHOOTING)
+            animation.RenderFrame(target, (int)((FrameCounter - 10) % 6));
+        else if (Hitting && x1ImpactTicks > 0)
+            animation.RenderFrame(target, 10 - x1ImpactTicks);
+        else
+            base.RenderAnimation(target, animation);
+    }
+
     protected override void DoPhysics()
     {
         if (!InitialX1GunPose.HasValue)

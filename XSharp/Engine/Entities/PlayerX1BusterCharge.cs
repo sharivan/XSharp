@@ -44,7 +44,7 @@ public partial class Player
         UpdateX1BusterInput();
     }
 
-    private void UpdateX1BusterInput()
+    private void UpdateX1BusterInput(bool advanceFiringPose = true)
     {
         bool canFire = !TakingDamage && !InputLocked && !spawning && shots < Engine.PlayerBuster.MaximumShots &&
             Engine.CanEmitPlayerWeaponFamily(this, "buster") &&
@@ -105,10 +105,12 @@ public partial class Player
                     break;
             }
         }
-        // $81:83F4 requests walking and returns before the $81:956A
-        // pose timer on the last preparation tick. Charge and fire still run.
-        if (Shooting && UsesStrictX1BusterControl && PreWalking &&
-            CurrentAnimation is { Animating: true } step && step.CurrentFrame == step.SequenceLength - 1)
+        // $81:83F4 requests walking before the $81:956A pose timer.
+        // $81:95EC (prepared jump) and $81:9662 (lost support) also
+        // return without decrementing +$50. Charge and fire still run.
+        if (Shooting && UsesStrictX1BusterControl &&
+            (!advanceFiringPose || NormalJumping && jumping && jumpingFrames == 1 && !immediateWalkingJump ||
+             PreWalking && CurrentAnimation is { Animating: true } step && step.CurrentFrame == step.SequenceLength - 1))
             return;
         if (Shooting && ++shotFrameCounter > Consts.SHOT_DURATION)
         {

@@ -470,6 +470,7 @@ internal static partial class Program
 
         internal object[]? BusterDraws(Sprite sprite) =>
             sprite is XSharp.Engine.Entities.Weapons.X1FullCharge or XSharp.Engine.Entities.Weapons.BusterLemon
+                or XSharp.Engine.Entities.Weapons.BusterSemiCharged
                 or XSharp.Engine.Entities.Effects.X1LemonImpact ? SpriteDraws(sprite) : null;
 
         internal object[]? SpriteDraws(Sprite sprite) =>

@@ -491,9 +491,8 @@ internal sealed class RideArmorRider : OriginalObjectSprite
 }
 
 /// <summary>Vehicle dust ($09/00) uses the shared 24-update smoke sequence.</summary>
-public sealed class RideArmorDust : Smoke, IX1SmallPoolEffect
+public sealed class RideArmorDust : X1ExpandingSmoke
 {
-    public int NativeSlot { get; set; }
     public override bool InitializeInCurrentUpdate => true;
 
     public static void EmitPair(Sprite armor)
@@ -510,11 +509,15 @@ public sealed class RideArmorDust : Smoke, IX1SmallPoolEffect
             if (Engine.FindFreeX1SmallEffectSlot(Engine.UseOriginalObjectSlots ? 31 : Consts.MAX_ENTITIES) is not int slot)
                 return;
             int offset = 8 + (armor.Random.NextValue() & 7);
-            RideArmorDust dust = Engine.Entities.Create<RideArmorDust>(new
-            {
-                Origin = new Vector(x + sign * offset, y + 32), NativeSlot = slot, armor.Layer
-            });
+            // Only the pixel words are written. An Origin initializer would
+            // overwrite the retained fractions during Entity.OnPostSpawn.
+            RideArmorDust dust = Engine.Entities.Create<RideArmorDust>();
+            if (dust == null)
+                return;
+            dust.Origin = (x + sign * offset, y + 32);
+            dust.Layer = armor.Layer;
             dust.NativeSlot = slot;
+            Engine.RetainX1SmallEffectPosition(dust, slot);
             dust.Spawn();
         }
     }
