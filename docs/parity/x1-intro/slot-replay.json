@@ -26,7 +26,8 @@
             "actorPositions": 17,
             "actorRoster": 363,
             "busterPresent": 859,
-            "busterPositions": 0
+            "busterPositions": 0,
+            "busterMotion": 0
           },
           "firstMismatch": {
             "playerController": 234,
@@ -37,6 +38,7 @@
             "camera": 494,
             "actorPositions": 501,
             "busterPositions": 564,
+            "busterMotion": 564,
             "hp": 917,
             "velocity": 918,
             "within2px": 918,
@@ -63,7 +65,8 @@
             "actorPositions": 138,
             "actorRoster": 366,
             "busterPresent": 830,
-            "busterPositions": 35
+            "busterPositions": 37,
+            "busterMotion": 37
           },
           "firstMismatch": {
             "playerController": 234,
@@ -71,7 +74,8 @@
             "motion": 249,
             "motionCameraHP": 249,
             "rng": 420,
-            "busterPositions": 597,
+            "busterPositions": 599,
+            "busterMotion": 599,
             "actorPositions": 633,
             "hp": 917,
             "velocity": 918,
@@ -106,7 +110,8 @@
             "actorPositions": 0,
             "actorRoster": 0,
             "busterPresent": 287,
-            "busterPositions": 0
+            "busterPositions": 0,
+            "busterMotion": 0
           },
           "firstMismatch": {
             "position": 1,
@@ -118,6 +123,7 @@
             "rng": 1,
             "actorPositions": 12,
             "busterPositions": 47,
+            "busterMotion": 47,
             "playerController": 90,
             "velocity": 90,
             "playerUnavailable": 397
@@ -141,6 +147,7 @@
             "rng": 122,
             "busterPresent": 325,
             "busterPositions": 0,
+            "busterMotion": 0,
             "actorsPresent": 391,
             "actorPositions": 0,
             "actorRoster": 0
@@ -152,6 +159,7 @@
             "motion": 9,
             "within2px": 11,
             "busterPositions": 47,
+            "busterMotion": 47,
             "playerController": 90,
             "velocity": 90,
             "actorPositions": 110,
@@ -177,6 +185,7 @@
             "rng": 122,
             "busterPresent": 325,
             "busterPositions": 0,
+            "busterMotion": 0,
             "actorsPresent": 391,
             "actorPositions": 0,
             "actorRoster": 0
@@ -188,6 +197,7 @@
             "motion": 9,
             "within2px": 11,
             "busterPositions": 47,
+            "busterMotion": 47,
             "playerController": 90,
             "velocity": 90,
             "actorPositions": 110,
@@ -219,6 +229,7 @@
             "rng": 0,
             "busterPresent": 287,
             "busterPositions": 0,
+            "busterMotion": 0,
             "actorsPresent": 706,
             "actorPositions": 0,
             "actorRoster": 0
@@ -235,6 +246,7 @@
             "rng": 1,
             "playerUnavailable": 1,
             "busterPositions": 161,
+            "busterMotion": 161,
             "actorPositions": 225
           }
         },
@@ -255,7 +267,8 @@
             "motionCameraHP": 159,
             "rng": 346,
             "busterPresent": 267,
-            "busterPositions": 40,
+            "busterPositions": 70,
+            "busterMotion": 70,
             "actorsPresent": 244,
             "actorPositions": 10,
             "actorRoster": 228
@@ -267,10 +280,11 @@
             "motion": 202,
             "playerController": 203,
             "velocity": 203,
-            "busterPositions": 215,
             "rng": 347,
             "within2px": 384,
             "actorPositions": 399,
+            "busterPositions": 418,
+            "busterMotion": 418,
             "hp": 908,
             "playerUnavailable": 908
           }
@@ -292,7 +306,8 @@
             "motionCameraHP": 159,
             "rng": 346,
             "busterPresent": 267,
-            "busterPositions": 100,
+            "busterPositions": 225,
+            "busterMotion": 225,
             "actorsPresent": 236,
             "actorPositions": 236,
             "actorRoster": 236
@@ -304,8 +319,9 @@
             "motion": 202,
             "playerController": 203,
             "velocity": 203,
-            "busterPositions": 215,
-            "rng": 347
+            "rng": 347,
+            "busterPositions": 468,
+            "busterMotion": 468
           }
         }
       }
@@ -335,6 +351,7 @@
             "actorRoster": 0,
             "busterPresent": 123,
             "busterPositions": 0,
+            "busterMotion": 0,
             "jammingerPresent": 142,
             "jammingerSample": 0
           },
@@ -351,6 +368,7 @@
             "playerUnavailable": 1,
             "actorPositions": 1,
             "busterPositions": 27,
+            "busterMotion": 27,
             "jammingerSample": 81
           }
         },
@@ -371,16 +389,15 @@
             "motionCameraHP": 349,
             "rng": 349,
             "busterPresent": 123,
-            "busterPositions": 63,
+            "busterPositions": 123,
+            "busterMotion": 123,
             "jammingerPresent": 142,
             "jammingerSample": 142,
             "actorsPresent": 142,
             "actorPositions": 142,
             "actorRoster": 142
           },
-          "firstMismatch": {
-            "busterPositions": 91
-          }
+          "firstMismatch": {}
         }
       }
     },
@@ -411,6 +428,7 @@
             "actorRoster": 0,
             "busterPresent": 160,
             "busterPositions": 0,
+            "busterMotion": 0,
             "roadShellsPresent": 1090,
             "roadShellsSample": 0,
             "roadShotsPresent": 429,
@@ -432,6 +450,7 @@
             "playerUnavailable": 1,
             "actorPositions": 1,
             "busterPositions": 19,
+            "busterMotion": 19,
             "roadShellsSample": 81,
             "roadShotsSample": 243,
             "carrierPosition": 931
@@ -459,7 +478,8 @@
             "actorPositions": 581,
             "actorRoster": 1170,
             "busterPresent": 118,
-            "busterPositions": 51,
+            "busterPositions": 92,
+            "busterMotion": 92,
             "roadShellsPresent": 1090,
             "roadShellsSample": 501,
             "roadShotsPresent": 433,
@@ -468,7 +488,6 @@
             "carrierPosition": 31
           },
           "firstMismatch": {
-            "busterPositions": 93,
             "roadShellsSample": 582,
             "roadShotsSample": 582,
             "playerController": 582,
@@ -481,6 +500,8 @@
             "rng": 582,
             "actorPositions": 582,
             "hp": 635,
+            "busterPositions": 716,
+            "busterMotion": 716,
             "carrierPosition": 961
           }
         },
@@ -506,7 +527,8 @@
             "actorPositions": 1170,
             "actorRoster": 1170,
             "busterPresent": 118,
-            "busterPositions": 53,
+            "busterPositions": 118,
+            "busterMotion": 118,
             "roadShellsPresent": 1090,
             "roadShellsSample": 1090,
             "roadShotsPresent": 429,
@@ -514,9 +536,7 @@
             "carrierPresent": 240,
             "carrierPosition": 240
           },
-          "firstMismatch": {
-            "busterPositions": 93
-          }
+          "firstMismatch": {}
         }
       }
     },
@@ -548,7 +568,8 @@
             "actorPositions": 0,
             "actorRoster": 0,
             "busterPresent": 208,
-            "busterPositions": 0
+            "busterPositions": 0,
+            "busterMotion": 0
           },
           "firstMismatch": {
             "carrierPosition": 1,
@@ -564,7 +585,8 @@
             "rng": 1,
             "playerUnavailable": 1,
             "actorPositions": 1,
-            "busterPositions": 23
+            "busterPositions": 23,
+            "busterMotion": 23
           }
         },
         "cars": {
@@ -591,7 +613,8 @@
             "actorPositions": 0,
             "actorRoster": 0,
             "busterPresent": 206,
-            "busterPositions": 29
+            "busterPositions": 34,
+            "busterMotion": 34
           },
           "firstMismatch": {
             "carrierPosition": 1,
@@ -600,7 +623,8 @@
             "camera": 2,
             "motionCameraHP": 2,
             "rng": 43,
-            "busterPositions": 155,
+            "busterPositions": 160,
+            "busterMotion": 160,
             "position": 448,
             "motion": 448,
             "within2px": 448,
@@ -632,11 +656,10 @@
             "actorPositions": 416,
             "actorRoster": 416,
             "busterPresent": 179,
-            "busterPositions": 12
+            "busterPositions": 179,
+            "busterMotion": 179
           },
-          "firstMismatch": {
-            "busterPositions": 23
-          }
+          "firstMismatch": {}
         }
       }
     },
@@ -666,7 +689,8 @@
             "actorPositions": 0,
             "actorRoster": 0,
             "busterPresent": 74,
-            "busterPositions": 0
+            "busterPositions": 0,
+            "busterMotion": 0
           },
           "firstMismatch": {
             "carrierPosition": 1,
@@ -680,7 +704,8 @@
             "motionCameraHP": 1,
             "rng": 1,
             "actorPositions": 211,
-            "busterPositions": 618
+            "busterPositions": 618,
+            "busterMotion": 618
           }
         },
         "cars": {
@@ -690,6 +715,7 @@
           "exact": {
             "busterPresent": 75,
             "busterPositions": 0,
+            "busterMotion": 0,
             "carrierPresent": 2921,
             "carrierPosition": 0,
             "logicalObservations": 52819,
@@ -709,6 +735,7 @@
           },
           "firstMismatch": {
             "busterPositions": 1,
+            "busterMotion": 1,
             "carrierPosition": 1,
             "playerController": 1,
             "position": 1,
@@ -744,7 +771,8 @@
             "actorPositions": 533,
             "actorRoster": 1092,
             "busterPresent": 67,
-            "busterPositions": 0
+            "busterPositions": 0,
+            "busterMotion": 0
           },
           "firstMismatch": {
             "carrierPosition": 50,
@@ -754,6 +782,7 @@
             "motionCameraHP": 378,
             "playerController": 617,
             "busterPositions": 618,
+            "busterMotion": 618,
             "velocity": 618,
             "motion": 618,
             "position": 783,
@@ -761,7 +790,37 @@
             "hp": 2922
           }
         }
-      }
+      },
+      "audioTransfers": [
+        {
+          "cue": 35,
+          "entry": 49,
+          "returned": 58,
+          "resumed": 60,
+          "repeated": 10
+        },
+        {
+          "cue": 36,
+          "entry": 628,
+          "returned": 637,
+          "resumed": 639,
+          "repeated": 10
+        },
+        {
+          "cue": 37,
+          "entry": 1549,
+          "returned": 1565,
+          "resumed": 1566,
+          "repeated": 16
+        },
+        {
+          "cue": 38,
+          "entry": 2146,
+          "returned": 2149,
+          "resumed": 2150,
+          "repeated": 3
+        }
+      ]
     }
   ]
 }

@@ -1,3 +1,4 @@
+using XSharp.Enemies.X1;
 using XSharp.Engine;
 using XSharp.Engine.Entities;
 using XSharp.Engine.Entities.Enemies.AxeMax;
@@ -36,6 +37,99 @@ public partial class CommonEnemyIntegrationTests
         Box hurtbox = new(player + new Vector(0, -1), (-6, -14), (6, 14));
         Assert.Equal(new Vector(correction, 0), AxeMaxTrunk.RisingDisplacement(log, player, hurtbox));
         Assert.Equal(Vector.NULL_VECTOR, AxeMaxTrunk.RisingDisplacement(log, player - (0, 2), hurtbox - (0, 2)));
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void X1FullChargeRetainsTheLastLemonSpeedUntilItLaunches(bool right)
+    {
+        engine.PlayerBuster = BusterProfile.X1Strict;
+        engine.UseOriginalObjectSlots = true;
+        Prepare(typeof(RoadAttacker));
+        PrepareEnemyExplosion();
+        PrepareBusterSheet();
+        Get<Dictionary<string, int>>("precachedSoundsByName")["Small Hit"] = 0;
+        var owner = Target();
+        owner.Direction = right ? Direction.RIGHT : Direction.LEFT;
+        var lemon = (BusterLemon)engine.ShootLemon(owner, owner.Origin, false, originalX1GunPose: 0).Target;
+        lemon.CreateResources();
+        lemon.NotifySpawn();
+        lemon.PostSpawn();
+        lemon.KillOnOffscreen = false;
+        lemon.CheckTouchingEntities = false;
+        var speed = new Vector(right ? 5.75 : -5.75, 0);
+        lemon.Velocity = speed;
+        var car = (RoadAttacker)Spawn(typeof(RoadAttacker));
+        car.Origin = lemon.Origin;
+        lemon.Hit(car);
+        Assert.Equal(speed, lemon.Velocity);
+        lemon.Kill();
+
+        // $83:8C4E leaves +$1A untouched until the launch update.
+        owner.Direction = owner.Direction.Oposite();
+        var shot = (X1FullCharge)engine.ShootCharged(owner, owner.Origin, 12).Target;
+        shot.CreateResources();
+        shot.NotifySpawn();
+        shot.PostSpawn();
+        shot.KillOnOffscreen = false;
+        shot.CheckTouchingEntities = false;
+        for (int i = 0; i < 6; i++)
+        {
+            TickRecoveryActor(shot);
+            Assert.Equal(speed, shot.Velocity);
+        }
+        TickRecoveryActor(shot);
+        Assert.Equal(new Vector(right ? -8 : 8, 0), shot.Velocity);
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void X1SemiChargeAppliesTheSavedContactOnTheNextTickAndKeepsSlotFractions(bool right)
+    {
+        engine.PlayerBuster = BusterProfile.FromName("x1-strict");
+        engine.UseOriginalObjectSlots = true;
+        Prepare(typeof(RoadAttacker));
+        PrepareEnemyExplosion();
+        PrepareBusterSheet();
+        Get<Dictionary<string, int>>("precachedSoundsByName")["Small Hit"] = 0;
+        var owner = Target();
+        owner.Direction = right ? Direction.RIGHT : Direction.LEFT;
+        var car = (RoadAttacker)Spawn(typeof(RoadAttacker));
+        var shot = (BusterSemiCharged)engine.ShootSemiCharged(owner, owner.Origin).Target;
+        shot.CreateResources();
+        shot.NotifySpawn();
+        shot.PostSpawn();
+        shot.CheckTouchingEntities = false;
+        shot.KillOnOffscreen = false;
+        var speed = new Vector(right ? 6 : -6, 0);
+        for (int i = 0; i < 12; i++)
+        {
+            TickRecoveryActor(shot);
+            Assert.Equal(speed, shot.Velocity);
+        }
+
+        // TAScar 93..104, mirrored around the shot's integer X for left.
+        int sign = right ? 1 : -1;
+        car.Origin = (5828 + sign * 47 + 0.875, 387.1875);
+        Vector start = (5828.75, 378);
+        shot.Origin = start;
+        Assert.True(shot.CanHit(car));
+        shot.Hit(car);
+        Assert.Equal(FixedSingle.ZERO, shot.Damage);
+        Assert.Equal(start, shot.Origin);
+        car.Origin += (30, 10);
+        for (int i = 94; i <= 103; i++)
+        {
+            TickRecoveryActor(shot);
+            Assert.True(shot.Hitting);
+            Assert.Equal(speed, shot.Velocity);
+            Assert.False(shot.MarkedToRemove);
+            Assert.Equal(start + (sign * 25, 0), shot.Origin);
+        }
+        TickRecoveryActor(shot);
+        Assert.True(shot.MarkedToRemove);
     }
 
     [Theory]

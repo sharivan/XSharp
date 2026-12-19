@@ -110,7 +110,8 @@ public class BusterCharged : BusterWeapon, IFSMEntity<ChargedState>
             Origin = (x, y);
         }
 
-        Velocity = Vector.NULL_VECTOR;
+        if (!UsesX1ShotSlot)
+            Velocity = Vector.NULL_VECTOR;
     }
 
     private void OnStartExploding(EntityState state, EntityState lastState)

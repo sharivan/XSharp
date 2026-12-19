@@ -124,6 +124,10 @@ public class BusterLemon : BusterWeapon, IFSMEntity<LemonState>
 
     protected override void DoPhysics()
     {
+        // $81:A2C4 transfers an impact to the effects pool without another
+        // movement step. The speed remains in the vacated player shot slot.
+        if (State == LemonState.EXPLODING && UsesX1Impact && UsesX1ShotSlot)
+            return;
         if (nativeInitializationFrame == Engine.FrameCounter || pendingDashReflection ||
             reflectionSetupFrame == Engine.FrameCounter)
             return;
@@ -207,7 +211,8 @@ public class BusterLemon : BusterWeapon, IFSMEntity<LemonState>
         // overlapping that same shot can still resolve it until the next update.
         if (UsesNativeDashImpact && !enemy.Invincible && damage >= enemy.Health)
         {
-            Velocity = Vector.NULL_VECTOR;
+            if (!UsesX1ShotSlot)
+                Velocity = Vector.NULL_VECTOR;
             if (State != LemonState.EXPLODING)
                 SetState(LemonState.EXPLODING);
             return;
@@ -239,7 +244,8 @@ public class BusterLemon : BusterWeapon, IFSMEntity<LemonState>
                 Origin = (x, y);
             }
 
-            Velocity = Vector.NULL_VECTOR;
+            if (!UsesX1Impact || !UsesX1ShotSlot)
+                Velocity = Vector.NULL_VECTOR;
             SetState(LemonState.EXPLODING);
         }
     }

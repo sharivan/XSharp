@@ -219,6 +219,39 @@ public sealed partial class LadderGapPhysicsTests : IDisposable
     }
 
     [Fact]
+    public void StrictX1WalkKeepsTheRemainingPoseDurationWhenFiringMidFrame()
+    {
+        var poses = new List<byte>();
+        ObserveWeaponRequestsWithoutAllocatingEntities(p => poses.Add(p.X1ArmGunPose));
+        var player = StandingPlayer(PlayerPhysicsProfile.MegaManXStrict);
+        player.Walk(Direction.RIGHT);
+        // TAScar 160..175. The first shot changes tables with two ticks left.
+        for (int i = 160; i <= 175; i++)
+            player.Tick(Keys.RIGHT | (i is 165 or 169 or 175 ? Keys.SHOT : Keys.NONE), true);
+        Assert.Equal(new byte[] { 22, 26, 30 }, poses);
+    }
+
+    [Theory]
+    [InlineData(3, 8)]
+    [InlineData(4, 10)]
+    [InlineData(7, 10)]
+    [InlineData(8, 12)]
+    [InlineData(12, 12)]
+    public void StrictX1FallSamplesTheGunFlagBeforeTheNextAnimationStep(int elapsed, byte expected)
+    {
+        var poses = new List<byte>();
+        ObserveWeaponRequestsWithoutAllocatingEntities(p => poses.Add(p.X1ArmGunPose));
+        Probe player = engine.Entities.Create<Probe>(new { Origin = new Vector(128, 64) });
+        player.Prepare(PlayerPhysicsProfile.MegaManXStrict);
+        player.Fall();
+        for (int i = 0; i < elapsed; i++)
+            player.Tick(Keys.NONE, true);
+        player.Tick(Keys.SHOT, true);
+        Assert.True(player.Falling);
+        Assert.Equal(expected, Assert.Single(poses));
+    }
+
+    [Fact]
     public void StrictX1GroundGunKeepsTheFiringWalkClockWhenTheButtonIsPressedAgain()
     {
         var poses = new List<byte>();

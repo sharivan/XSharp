@@ -100,17 +100,65 @@ def initialized_carriers(memory):
 BUSTERS = {0: 'BusterLemon', 1: 'BusterSemiCharged', 3: 'X1FullCharge'}
 
 
+# X1 USA Rev 1. Saved return words identify the caller of $80:87A2.
+# The cue byte next to $87AC is temporary and may change during the upload.
+UPLOAD_CALLS = {
+    0x23: bytes.fromhex('ac 87 68 0e 30 ef 95 88'),
+    0x24: bytes.fromhex('ac 87 a8 0e 30 d5 d6 83'),
+    0x25: bytes.fromhex('ac 87 e8 0e 30 2e a7 88'),
+    0x26: bytes.fromhex('ac 87 e8 0e 30 76 a6 88'),
+}
+
+
+def audio_transfers(scene):
+    """Measure the recorded calls separately from the replay clock policy."""
+    def counter(index):
+        return scene[index*SIZE + 0xB9C]
+
+    def stack(index):
+        return scene[index*SIZE + 0x100:index*SIZE + 0x140]
+
+    samples = len(scene) // SIZE
+    transfers = []
+    for i in range(1, samples - 1):
+        if counter(i) == counter(i-1) or counter(i) != counter(i+1) or not scene[i*SIZE + 0x1F26]:
+            continue
+        for cue, signature in UPLOAD_CALLS.items():
+            if bytes([cue]) + signature not in stack(i):
+                continue
+            resumed = i + 1
+            while resumed < samples and counter(resumed) == counter(i):
+                check((scene[resumed*SIZE + 0xB9E] - scene[(resumed-1)*SIZE + 0xB9E]) % 256 == 1,
+                      'Non-consecutive video clock during upload')
+                resumed += 1
+            check(resumed < samples, 'Incomplete upload interval')
+            returned = next((j for j in range(i+1, resumed+1) if signature not in stack(j)), None)
+            check(returned is not None, 'Upload stack persisted after logic resumed')
+            transfers.append(dict(cue=cue, entry=i, returned=returned, resumed=resumed, repeated=resumed-i-1))
+            break
+    return transfers
+
+
 def audit_busters(entities, memory):
     # Compare all mapped player shots, including occupied impact slots.
     original = Counter()
+    native_motion = Counter()
     for i in range(0x1228, 0x1428, 64):
         data = memory[i:i+64]
         if data[0] and data[10] in BUSTERS:
-            original[BUSTERS[data[10]], int.from_bytes(data[4:7], 'little') * 256,
-                     int.from_bytes(data[7:10], 'little') * 256] += 1
-    actual = Counter((e['type'], e['x'], e['y']) for e in entities
-                     if e['type'] in BUSTERS.values() and not e['MarkedToRemove'])
-    return bool(original or actual), original == actual
+            key = (BUSTERS[data[10]], int.from_bytes(data[4:7], 'little') * 256,
+                   int.from_bytes(data[7:10], 'little') * 256)
+            original[key] += 1
+            native_motion[key, int.from_bytes(data[26:28], 'little', signed=True) * 256,
+                          int.from_bytes(data[28:30], 'little', signed=True) * 256] += 1
+    actual = Counter()
+    motion = Counter()
+    for e in entities:
+        if e['type'] in BUSTERS.values() and not e['MarkedToRemove']:
+            key = (e['type'], e['x'], e['y'])
+            actual[key] += 1
+            motion[key, e['sprite']['vx'], e['sprite']['vy']] += 1
+    return bool(original or actual), original == actual, native_motion == motion
 
 
 def audit_road_shots(entities, memory):
@@ -156,12 +204,13 @@ def compare(rows, native, scene, first, last, trace, clip):
         check(line is not None, 'Incomplete scene trace')
         sample = json.loads(line)
         logical, hidden, present, matches = audit_trace(sample, clip, j, frame)
-        busters, equal = audit_busters(sample['entities'], frame)
+        busters, positions, motion = audit_busters(sample['entities'], frame)
         if busters:
             counts['busterPresent'] += 1
-            counts['busterPositions'] += int(equal)
-            if not equal:
-                diff.setdefault('busterPositions', j)
+            for metric, equal in [('busterPositions', positions), ('busterMotion', motion)]:
+                counts[metric] += int(equal)
+                if not equal:
+                    diff.setdefault(metric, j)
         carriers = Counter(initialized_carriers(frame))
         if carriers:
             positions = Counter((e['x'], e['y']) for e in sample['entities']
@@ -268,7 +317,10 @@ def score(captures, groups, traces):
             if i not in by_clip:
                 continue
             runs[name] = compare(by_clip[i], native, scene, first, last, traces[name], i)
-        results.append(dict(clip=i, movie=source['movie'], runs=runs))
+        clip = dict(clip=i, movie=source['movie'], runs=runs)
+        if label == 'Vile':
+            clip['audioTransfers'] = audio_transfers(scene)
+        results.append(clip)
     return results
 
 
@@ -281,6 +333,14 @@ def check_regressions(result):
         check(expected > 0 and section['exact'][metric] == expected, f'Jamminger regression: {metric}')
     check(section['exact'].get('jammingerPresent') == 142 and section['exact'].get('jammingerSample') == 142,
           f"Jamminger motion, state or image mismatch at {section['firstMismatch'].get('jammingerSample')}")
+    check(section['exact'].get('busterPresent') == section['exact'].get('busterMotion') == 123,
+          'Jamminger buster regression')
+    for index, name, prefix in [(0, 'paced0', 598), (2, 'local2', 417),
+                                (2, 'paced2', 467), (5, 'cars', 159)]:
+        run = result['clips'][index]['runs'][name]
+        check(run['exact'].get('busterMotion', 0) > 0 and
+              run['firstMismatch'].get('busterMotion', run['frames'] + 1) > prefix,
+              f'Buster regression in {name}')
     tascar = result['clips'][4]['runs']['local4']
     check(tascar['exact'].get('jammingerPresent') == 221 and tascar['exact'].get('jammingerSample') == 221,
           f"TAScar Jamminger mismatch at {tascar['firstMismatch'].get('jammingerSample')}")
@@ -291,6 +351,9 @@ def check_regressions(result):
                                   ('roadShellsSample', 582), ('playerController', 582),
                                   ('motionCameraHP', 582), ('rng', 582), ('hp', 635)]:
         check(tascar['firstMismatch'].get(metric, 1171) >= first_allowed, f'TAScar regression: {metric}')
+    check(tascar['exact'].get('busterMotion', 0) >= 92 and
+          tascar['firstMismatch'].get('busterMotion', 1171) >= 716,
+          'Autonomous TAScar buster regression')
     paced = result['clips'][4]['runs']['paced4']
     check(paced['frames'] == 1170 and paced['exact']['actorRoster'] == 1170,
           'Incomplete paced TAScar actor roster')
@@ -306,12 +369,20 @@ def check_regressions(result):
     check(handoff['frames'] == handoff['exact'].get('hp') == 489, 'Carrier handoff health regression')
     check(paced['exact'].get('carrierPresent') == paced['exact'].get('carrierPosition') == 240,
           'TAScar carrier position regression during transfer or flight')
-    check(paced['exact'].get('busterPresent', 0) > 0 and
-          paced['firstMismatch'].get('busterPositions', 1171) > 92, 'TAScar early buster regression')
+    for run, expected in [(paced, 118), (handoff, 179)]:
+        check(run['exact'].get('busterPresent') == run['exact'].get('busterPositions') == expected,
+              f"X1 buster position regression at {run['firstMismatch'].get('busterPositions')}")
+        check(run['exact'].get('busterMotion') == expected,
+              f"X1 buster speed regression at {run['firstMismatch'].get('busterMotion')}")
     for metric in ('carrierPresent', 'carrierPosition', 'motionCameraHP', 'playerController', 'rng'):
         check(handoff['exact'].get(metric) == 489, f'Carrier handoff regression: {metric}')
     for metric in ('actorsPresent', 'actorRoster', 'actorPositions', 'roadShellsPresent', 'roadShellsSample'):
         check(handoff['exact'].get(metric) == 416, f'Delivered cars regression: {metric}')
+    calls = result['clips'][6]['audioTransfers']
+    check([(c['cue'], c['entry'], c['returned'], c['resumed']) for c in calls] == [
+        (0x23, 49, 58, 60), (0x24, 628, 637, 639),
+        (0x25, 1549, 1565, 1566), (0x26, 2146, 2149, 2150)
+    ], 'Vile audio upload observations changed')
     encounter = result['clips'][6]['runs']['paced4']
     for metric, prefix in [('carrierPosition', 49), ('rng', 49), ('actorPositions', 199),
                            ('camera', 377), ('playerController', 616), ('motion', 617), ('position', 782)]:

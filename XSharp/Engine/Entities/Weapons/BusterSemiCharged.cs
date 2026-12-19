@@ -1,6 +1,7 @@
 using XSharp.Engine.Entities.Enemies;
 using XSharp.Engine.Graphics;
 using XSharp.Gameplay.X1;
+using XSharp.Gameplay.X2;
 using XSharp.Math.Fixed;
 using XSharp.Math.Fixed.Geometry;
 
@@ -76,10 +77,15 @@ public class BusterSemiCharged : BusterWeapon, IFSMEntity<SemiChargedState>
         CheckCollisionWithWorld = false;
         Velocity = Vector.NULL_VECTOR;
 
+        pendingX1Impact = null;
+        x1ImpactTicks = 0;
         SetState(SemiChargedState.FIRING);
         if (InitialX1GunPose is byte pose)
         {
             DefaultDirection = Direction.RIGHT;
+            // $81:A304 initializes the speed before the muzzle begins to move.
+            if (UsesX1ShotSlot)
+                Velocity = Direction == Direction.LEFT ? (-6, 0) : (6, 0);
             Origin = X1ArmBusterControl.GunOrigin(X1GunAnchor, pose, Direction == Direction.RIGHT);
         }
     }
@@ -87,6 +93,8 @@ public class BusterSemiCharged : BusterWeapon, IFSMEntity<SemiChargedState>
     // X1 $81:A34A follows only the muzzle X until the launch flag.
     // $81:A377 starts moving on the following update.
     private Box? bossContactBox;
+    private Vector? pendingX1Impact;
+    private byte x1ImpactTicks;
 
     protected override void OnFrame()
     {
@@ -98,7 +106,21 @@ public class BusterSemiCharged : BusterWeapon, IFSMEntity<SemiChargedState>
             base.OnFrame();
             return;
         }
-        if (InitialX1GunPose is byte pose && (Firing || State == SemiChargedState.SHOOTING))
+        // X1 $81:A3D9 consumes the saved contact on the following update,
+        // writing only the pixel words. The fractional bytes survive slot reuse.
+        if (pendingX1Impact is Vector point)
+        {
+            pendingX1Impact = null;
+            Origin = WithX1ShotFractions(point);
+            SetState(SemiChargedState.HITTING);
+            x1ImpactTicks = 10;
+        }
+        else if (Hitting && x1ImpactTicks > 0 && --x1ImpactTicks == 0)
+        {
+            Kill();
+            return;
+        }
+        else if (InitialX1GunPose is byte pose && (Firing || State == SemiChargedState.SHOOTING))
         {
             if (FrameCounter < 10)
             {
@@ -181,7 +203,7 @@ public class BusterSemiCharged : BusterWeapon, IFSMEntity<SemiChargedState>
 
     private void OnStartHitting(EntityState state, EntityState lastState)
     {
-        if (HitEntity != null)
+        if (!InitialX1GunPose.HasValue && HitEntity != null)
         {
             Box otherHitbox = HitEntity.Hitbox;
             Vector center = Hitbox.Center;
@@ -190,7 +212,8 @@ public class BusterSemiCharged : BusterWeapon, IFSMEntity<SemiChargedState>
             Origin = (x, y);
         }
 
-        Velocity = Vector.NULL_VECTOR;
+        if (!UsesX1ShotSlot)
+            Velocity = Vector.NULL_VECTOR;
     }
 
     private void OnStartExploding(EntityState state, EntityState lastState)
@@ -210,7 +233,13 @@ public class BusterSemiCharged : BusterWeapon, IFSMEntity<SemiChargedState>
         {
             Damage = 0;
             hitEntity = enemy;
-            SetState(SemiChargedState.HITTING);
+            if (InitialX1GunPose.HasValue)
+            {
+                // $84:9ECE calls $84:A54E before storing +$33 and +$35.
+                pendingX1Impact = X2BusterControl.ContactPoint(TargetBox(enemy), GetContactBox(enemy), Origin);
+            }
+            else
+                SetState(SemiChargedState.HITTING);
 
             base.OnHit(enemy, damage);
         }
@@ -233,7 +262,7 @@ public class BusterSemiCharged : BusterWeapon, IFSMEntity<SemiChargedState>
 
         if (Firing && !InitialX1GunPose.HasValue)
             SetState(SemiChargedState.SHOOTING);
-        else if (Hitting || Exploding)
+        else if (Hitting && !InitialX1GunPose.HasValue || Exploding)
             KillOnNextFrame();
     }
 }

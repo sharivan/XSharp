@@ -1,6 +1,7 @@
 using XSharp.Engine.Content;
 using XSharp.Engine.Entities.Enemies;
 using XSharp.Engine.Players;
+using XSharp.Math.Fixed;
 using XSharp.Math.Fixed.Geometry;
 
 namespace XSharp.Engine.Entities.Weapons;
@@ -57,7 +58,9 @@ public abstract class BusterWeapon : Weapon, INativeWeaponAttack
 
     protected Vector X1GunAnchor => Shooter is Player player ? player.X1GunAnchor : Shooter.Origin;
 
-    private bool UsesX1ShotSlot => Engine.UseOriginalObjectSlots &&
+    private EntityReference<SnesObjectPoolController> x1ShotPool;
+
+    protected bool UsesX1ShotSlot => Engine.UseOriginalObjectSlots &&
         (this is X1FullCharge || this is BusterSemiCharged { InitialX1GunPose: not null } ||
          this is BusterLemon { InitialX1GunPose: not null } && Profile is MegaManXBusterProfile);
 
@@ -72,7 +75,26 @@ public abstract class BusterWeapon : Weapon, INativeWeaponAttack
             Kill();
             return;
         }
+        x1ShotPool = shots;
         Origin = slot.ApplyFractions(Origin);
+        // X1 $83:8C4E does not write the speed words until full charge
+        // launches. The muzzle follows the player independently of them.
+        if (this is X1FullCharge && shots.Pool.UsesNativeSlots)
+            Velocity = new Vector(
+                FixedSingle.FromSubpixels(unchecked((short)shots.Pool.ReadRetainedWord(Index, 0x1A))),
+                FixedSingle.FromSubpixels(-unchecked((short)shots.Pool.ReadRetainedWord(Index, 0x1C))));
+    }
+
+    protected override void OnDeath()
+    {
+        // ReleaseSlot clears lifecycle fields but leaves the last speeds.
+        if (x1ShotPool?.Target is { Pool.UsesNativeSlots: true } shots && shots.Pool.TryGetOwnedSlot(Index, out _))
+        {
+            shots.Pool.WriteRetainedWord(Index, 0x1A, unchecked((ushort)(Velocity.X.RawValue >> 8)));
+            shots.Pool.WriteRetainedWord(Index, 0x1C, unchecked((ushort)(-Velocity.Y.RawValue >> 8)));
+        }
+        x1ShotPool = null;
+        base.OnDeath();
     }
 
     // The original muzzle and impact writes change only the two pixel words.

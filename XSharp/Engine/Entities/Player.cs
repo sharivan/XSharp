@@ -1025,6 +1025,8 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
             landingFramesRemaining = Physics.LandingDuration;
         if (state == PlayerState.WALK && this.state != state)
             x1WalkGunFrame = x1WalkGunRemaining = 0;
+        if (state == PlayerState.FALL && this.state != state)
+            x1FallGunAge = 0;
         var previousAnimation = CurrentAnimation;
         this.state = state;
         stateDirection = direction;
@@ -1871,7 +1873,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
         }
         else if (!CrossingBossDoor && !Dying && !teleporting && !VictoryPosing)
         {
-            var groundGunPose = GetX1GroundGunPose();
+            var controllerGunPose = GetX1ControllerGunPose();
             frameCounter++;
             // X2 $08:96FB decrements $4F only in idle control.
             if (Physics.UseOriginalWalkingResumeTiming && Standing && WalkingResumeUpdatesRemaining > 0)
@@ -2680,11 +2682,10 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
                 }
             }
 
-            bool wasShooting = Shooting;
-            x1GroundGunPose = groundGunPose;
+            x1ControllerGunPose = controllerGunPose;
             UpdateWeaponInput();
-            x1GroundGunPose = null;
-            AdvanceX1WalkGun(wasShooting);
+            x1ControllerGunPose = null;
+            AdvanceX1GunClock();
 
             if (PressedStart)
                 Engine.PauseGame();

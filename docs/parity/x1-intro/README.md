@@ -177,13 +177,28 @@ It recognizes idle, pre-walk, walk, jump, fall, land, damage and
 grounded encounter holds. XSharp splits jump into launch and ascent.
 Unmapped phases fail this comparison.
 It does not compare subphases, the animation cursor or every player flag.
-The Jamminger segment now passes this check on all 349 updates.
+The Jamminger segment now passes this check on all 349 updates. Its
+independent replay also matches buster position and stored velocity
+on all 123 occupied updates.
 
 In autonomous TAScar playback all 1,170 mapped enemy rosters match.
 Motion, dispatch family, camera position, health, RNG, mapped enemy
 positions, shell images and Road Attacker shots agree through 581.
 The first difference in these metrics is at 582. HP matches on 1,166
-updates and camera position matches on 612.
+updates and camera position matches on 612. The buster comparison matches
+92/118 occupied updates in this run. Its first position and stored speed
+difference occurs on 716, after the first repeated logic clock on 582.
+
+At 582 the movie reports lag = 0. $0B9E advances from 67 to 68 while
+$0B9C stays at 56, RNG stays at 40495 and $0BA8..$1E5F is unchanged.
+The interrupt vector at $00:FFEA leads to $80:8168. $80:817A advances
+the video counter and $80:8193 publishes the pending update flag. The
+foreground loop at $80:80A1 tests this flag. The stack on 582 includes
+the return to $80:D64F from $80:D6A7, which assembles screen-relative
+sprite positions using $1E4D and $1E50. This is evidence of work on
+the sprite list and does not establish a general cycle cost. TAScar also
+repeats the clock at 594, 713, 714, 726 and 751. None of these six
+updates carries the Vile music upload call chain described below.
 
 With reference pacing, all 1,170 samples agree for player motion,
 dispatch family, camera position, health, RNG, mapped enemy rosters
@@ -227,7 +242,7 @@ uses $1C during preparation. $81:8434 uses base 9 during walking, and
 $81:93B2 adds the low nibble of +$0F before doubling. The two ten-frame
 walk sequences use durations from $AF:A39E and $AF:A424. On input 186
 of clip 5 the shot now starts at integer (7292,426) before X stops,
-restoring the contact at 191. The fractional position still differs.
+restoring the contact at 191. Both coordinates include the slot fractions.
 
 The chassis handles weapon hits before the shell tests phase $0A at
 $81:DD12. A second hit at 444 suppresses contact again. On recovery at
@@ -249,18 +264,45 @@ position and RNG at 50, mapped enemy position at 200, camera at 378,
 controller at 617 and player position at 783. The rescue test checks the
 scripted sequence and reload independently of this input comparison.
 
-The buster comparison counts types $00, $01 and $03 in the eight slots
-starting at $1228, including occupied impact slots. It compares type and
-both fractional coordinates on updates where either side has shots.
-In the paced run TAScar matches 53/118 samples and clip 5 matches 12/179.
-The first difference in TAScar is the semi-charged impact at 93. The
-first difference in clip 5 is at 23. These are partial results.
+#### Player shot timing and retained slot data
 
-In TAScar, slot $1228 enters phase $08 at 93 with X = 5828.75 and
-+$33 = 5853. On the following update $81:A3D9 copies the two integer
+The buster comparison counts types $00, $01 and $03 in the eight slots
+starting at $1228, including occupied impact slots. On each update where
+either side has shots, busterPositions compares the complete multiset of
+types and fractional positions. busterMotion also pairs the signed speed
+words at +$1A and +$1C with each position. The counts are per update,
+even when several shots coexist. Neither check certifies the animation
+cursor, internal phase, visibility or physical slot identity.
+
+With TAScar pacing supplied, both checks now pass on all 118 occupied
+TAScar updates and all 179 occupied updates of the next clip. Before
+the impact and pose changes only 53 and 12 updates respectively had
+matching positions. The independent start of clip 5 still lacks the
+incoming vehicle state.
+
+In TAScar, $84:9ECE calls $84:A54E to compute the impact from the two
+integer contact boxes. Slot $1228 enters phase $08 at 93 with X = 5828.75
+and +$33 = 5853. On the following update $81:A3D9 copies the two integer
 words at +$33 and +$35 to +$05 and +$08, preserving the fractions.
 The slot stays at (5853.75,378) through 103 and retires at 104.
-XSharp instead moves to (5851.875,378) on 93. Both retire on 104.
+The next semi-charged shot at 165 retains the .75 fraction.
+Using the moving chassis edge immediately had replaced it with .875.
+
+$81:940C and $81:954F save the remaining animation timer (+$13) when
+switching between firing and ordinary poses. At 165, flag 2 has two
+ticks remaining. Reloading the full duration delays the next gun flag.
+In clip 5, $81:8567 samples fall base 4 before the landing test.
+$AF:A3D1 and $AF:A47A each use four ticks for flags 0 and 1 and repeat
+flag 2. Inputs 155 and 436 therefore use gun pair 10, one pixel higher
+than pair 12.
+
+$81:A304 writes the semi-charged speed of six pixels per tick during
+initialization. $81:A34A follows the muzzle without integrating it.
+$81:A3D9 leaves the speed intact during impact. $81:A2C4 releases the
+ordinary pellet without clearing its speed. $83:8C4E initially leaves the
+speed words of the previous occupant untouched. In clip 5, the full
+charge inherits +6 on 151 and launches at -8 on 157. The one created at
+415 inherits -6 and enters impact before it can launch.
 
 The current standalone `cars` run matches motion on 447/489 updates
 and camera on 443/489. Its missing actors still prevent any mapped
@@ -905,13 +947,44 @@ ship X, Y minus 64 before the bob. On clip 6 frame 211 this is
 (7490, 256). After 232 updates the ship ascends for 180 updates.
 handoff.csv joins clip 5 frames 477..489 and clip 6 frames 1..623.
 The carrier slot matches across the save boundary. The test checks
-636 samples and skips motion on 11 repeated clock values.
+636 samples and skips motion on 11 repeated clock values. Ten are the
+extra observations of clock 153 and the other is at clip 6 frame 199.
 
 XSharp raises OnBossArrival once and exposes BossOrigin. The carrier
 suspends player input and motion at step 4. The player state at $0BAA is
 $1E from clip 5 frame 478 through clip 6 frame 636. The six bytes at
 $0BAC..$0BB1 stay constant across all 648 samples. See player-hold.json,
 regenerated from the two low-WRAM captures by audit_x1_intro.py.
+
+### Audio uploads during the Vile sequence
+
+The long holds in this section coincide with calls to $80:87A2. The
+carrier, passenger and rescue actor test $1F26 before requesting music.
+$80:87B0 selects the record and $80:86C6 sends blocks through the APU
+ports $2140..$2143. The polling loop at $80:8736 waits for acknowledgement
+on $2140. During these intervals the stack contains both a caller return
+address and the return word $87AC. For example, at 50 the interrupted PC
+is $80:872E inside the transfer loop, and the caller return is $88:95EF.
+
+The audioTransfers field in slot-replay.json is derived from the original
+stack, logic clock $0B9C and video clock $0B9E. Entry is the first recorded
+sample in the call. Return is the first observation without the saved
+call chain. Resume is the first subsequent change of the logic counter.
+
+| Caller | Cue | Entry | Return | Resume | Repeated clock samples |
+| --- | --- | ---: | ---: | ---: | ---: |
+| $88:95EC | $23 | 49 | 58 | 60 | 10 |
+| $83:D6D2 | $24 | 628 | 637 | 639 | 10 |
+| $88:A72B | $25 | 1549 | 1565 | 1566 | 16 |
+| $88:A673 | $26 | 2146 | 2149 | 2150 | 3 |
+
+The first hold explains why the carrier and RNG initially diverge on 50.
+The second caller executes $84:A003 after the transfer. X is already free
+at 637 while the logic counter still reads 209. A model that suspends all
+actors until the next change of that counter would release X too late.
+These observations are diagnostics only. They do not insert waits or
+supply state to the simulation. The recorded durations include the time
+between returning from the call and advancing the counter.
 
 ### Passenger descent and release
 
@@ -944,7 +1017,7 @@ finishes its first ascent at clock 204. The passenger finishes at clock
 regression uses collision data from the shipped X1/00 package. It seeds
 the allocation position and checks all 417 subsequent simulation updates
 against phase, step, position, stored vertical speed, image, image time,
-floor contact and control release. During the graphics transfer the
+floor contact and control release. During the audio transfer the
 original holds clock 209 from 628 through 638 and releases X on 637.
 The arrival test stops at that release and compares the final observation
 of each clock in the fixture. XSharp does not insert those extra video frames.

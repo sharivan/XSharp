@@ -13,13 +13,19 @@ public partial class Player
     private static ReadOnlySpan<byte> X1FiringWalkDurations => [3, 3, 3, 2, 3, 3, 3, 3, 2, 3];
     private byte x1WalkGunFrame;
     private byte x1WalkGunRemaining;
-    [XSharp.Serialization.NotSerializable] private byte? x1GroundGunPose;
+    private byte x1FallGunAge;
+    [XSharp.Serialization.NotSerializable] private byte? x1ControllerGunPose;
 
     // $81:8336, $81:83C4 and $81:8434 fire before movement transitions.
-    private byte? GetX1GroundGunPose()
+    private byte? GetX1ControllerGunPose()
     {
         if (Physics is not StrictMegaManXPhysicsProfile)
             return null;
+        // $81:8567 uses base 4 before testing floor contact. Both fall
+        // sequences ($AF:A3D1 and $AF:A47A) hold flags 0, 1 and 2 for
+        // four updates apiece and repeat their last frame.
+        if (Falling)
+            return X1ArmBusterControl.GunPose(4, (byte)(x1FallGunAge / 4));
         if (WalkingOnly)
             return X1ArmBusterControl.GunPose(9, x1WalkGunFrame);
         if (PreWalking)
@@ -32,13 +38,18 @@ public partial class Player
         return null;
     }
 
-    private void AdvanceX1WalkGun(bool wasShooting)
+    private void AdvanceX1GunClock()
     {
-        if (Physics is not StrictMegaManXPhysicsProfile || !WalkingOnly || initializeWalkingAfterTransition)
+        if (Physics is not StrictMegaManXPhysicsProfile)
+            return;
+        if (Falling && !initializeFallAfterTransition && x1FallGunAge < 8)
+            x1FallGunAge++;
+        if (!WalkingOnly || initializeWalkingAfterTransition)
             return;
 
+        // $81:940C and $81:954F preserve +$13 across both table switches.
         var durations = Shooting ? X1FiringWalkDurations : X1WalkingDurations;
-        if (x1WalkGunRemaining == 0 || Shooting != wasShooting)
+        if (x1WalkGunRemaining == 0)
             x1WalkGunRemaining = durations[x1WalkGunFrame];
         if (--x1WalkGunRemaining == 0)
         {
@@ -67,8 +78,8 @@ public partial class Player
     {
         get
         {
-            if (x1GroundGunPose is byte groundPose)
-                return groundPose;
+            if (x1ControllerGunPose is byte poseBeforeMotion)
+                return poseBeforeMotion;
             if (jumpEntryGunPose is byte entry && NormalJumping && jumping && jumpingFrames <= 1)
                 return entry;
             // X1 starts the three-update jump pose after the preparation tick.

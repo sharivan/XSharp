@@ -1,7 +1,7 @@
 import json
 import unittest
 
-from compare_x1_intro import SIZE, audit_trace, compare
+from compare_x1_intro import SIZE, audio_transfers, audit_trace, compare
 
 
 class IntroTests(unittest.TestCase):
@@ -14,6 +14,22 @@ class IntroTests(unittest.TestCase):
 
     def score(self):
         return compare([self.row], self.native, self.scene, 1, 1, iter([json.dumps(self.trace)]), 3)
+
+    def test_upload_keeps_the_entry_and_return_separate_from_repeated_clocks(self):
+        scene = bytearray(6 * SIZE)
+        # The video counter wraps during the call. Release occurs before
+        # the logic counter resumes. The last hold has no audio call.
+        for i, clock in enumerate([10, 11, 11, 11, 12, 12]):
+            frame = memoryview(scene)[i*SIZE:(i+1)*SIZE]
+            frame[0xB9C] = clock
+            frame[0xB9E] = (254 + i) & 255
+            frame[0x1F26] = 1
+            if i in (1, 2):
+                frame[0x115:0x11E] = bytes.fromhex('24 ac 87 a8 0e 30 d5 d6 83')
+        self.assertEqual([dict(cue=36, entry=1, returned=3, resumed=4, repeated=2)],
+                         audio_transfers(scene))
+        scene[SIZE+0x11D] ^= 1
+        self.assertEqual([], audio_transfers(scene))
 
     def test_no_rounding_or_unavailable_player_match(self):
         self.assertEqual(1, self.score()['exact']['motionCameraHP'])
@@ -75,7 +91,7 @@ class IntroTests(unittest.TestCase):
         index = SIZE + 0x1228
         self.scene[index:index+11] = bytes([1, 8, 0, 0, 192, 196, 22, 0, 122, 1, 1])
         shot = dict(type='BusterSemiCharged', MarkedToRemove=False,
-                    x=5828*65536+192*256, y=378*65536, sprite=None)
+                    x=5828*65536+192*256, y=378*65536, sprite=dict(vx=0, vy=0, Visible=True))
         self.trace['entities'] = [shot]
         self.assertEqual(1, self.score()['exact']['busterPositions'])
         shot['x'] += 1
@@ -87,6 +103,22 @@ class IntroTests(unittest.TestCase):
         self.assertEqual(0, self.score()['exact']['busterPositions'])
         shot['MarkedToRemove'] = True
         self.assertNotIn('busterPresent', self.score()['exact'])
+
+    def test_player_shots_pair_signed_velocity_with_each_position(self):
+        index = SIZE + 0x1228
+        shots = []
+        for x, vx in [(100, -1536), (110, 1536)]:
+            self.scene[index:index+11] = bytes([1, 8, 2, 0, 0, x, 0, 0, 90, 0, 1])
+            self.scene[index+26:index+30] = vx.to_bytes(2, 'little', signed=True) + bytes([0, 0xff])
+            shots.append(dict(type='BusterSemiCharged', MarkedToRemove=False, x=x*65536, y=90*65536,
+                              sprite=dict(vx=vx*256, vy=-65536, Visible=False)))
+            index += 64
+        self.trace['entities'] = shots[::-1]
+        self.assertEqual(1, self.score()['exact']['busterMotion'])
+        for shot in shots:
+            shot['sprite']['vx'] *= -1
+        self.assertEqual(1, self.score()['exact']['busterPositions'])
+        self.assertEqual(1, self.score()['firstMismatch']['busterMotion'])
 
     def test_road_shell_hidden_frame_and_fraction(self):
         index = SIZE + 0xE68
