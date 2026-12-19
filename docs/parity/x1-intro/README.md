@@ -1807,3 +1807,24 @@ controller and two velocity matches in clip 2, and 17 controller and
 Importing just the effective pair clips the player at the right edge,
 losing one sample within two pixels in both independent runs. The
 camera release state needs to be restored at partial import.
+
+### Restoring a view during the Bee Blader impact
+
+The two following snapshots contain screen Y 259, including the
+three-pixel $80:E184 offset. The remaining times are 18 and 4 ticks.
+Recover the unshaken Y before validating the view and restore the clock
+without consuming a tick. The second snapshot otherwise fails the
+vertical test against 256 and loses its horizontal limits as well.
+For the $80:E1B5 release, the effective horizontal pair at $1E56/58
+applies on the first follow. $1E5E/60 and $1E68/6E provide the requested
+bounds. An effective pair alone would keep the player in a narrow box.
+
+In the paced independent runs, motion, camera, HP and player control
+now agree through frame 235 of the second Bee Blader and 201 of the
+falling road. The latter camera matches all 1,108 samples. The first
+earlier discrepancies in the second Bee run are a semi-charged shot at
+106, an enemy at 111 and RNG at 173. The changed route takes a hit at
+240 and loses 161 HP matches, 61 velocity/control matches and 48 buster
+presence matches over the full clip relative to the pinned route. The
+falling road has 13 fewer logical observations. These counts are retained
+for diagnosis. The checks cover the stated prefixes and camera only.

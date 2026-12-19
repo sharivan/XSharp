@@ -69,9 +69,57 @@ namespace XSharp.Engine
             return bodies.Count > 0;
         }
 
+        // $80:E184 has already applied the pulse to the saved screen Y.
+        // Do not reject the horizontal limits when the pulse exceeds $1E5C.
+        internal int RestoreX1CameraState(ReadOnlySpan<byte> ram, int x, int y, int focusX)
+        {
+            ResetHeadImpactShake();
+            bool follow = ram[0x1E49] == 2 && Camera.Width == 256;
+            byte remaining = ram[0x1E7A];
+            if (follow && (ram[0x1E78] & 2) != 0 && remaining is > 0 and <= 48 &&
+                ram[0x1E7F] == 1 && ram[0x1E81] == 1 && ram[0x1E83] == 3)
+            {
+                // WRAM contains the remaining length, not the initiating actor.
+                headImpactShake.Restore(new(remaining, (ram[0x1E85] & 128) != 0, 48));
+                y -= headImpactShake.OffsetY;
+            }
+
+            int left = BinaryPrimitives.ReadUInt16LittleEndian(ram[0x1E56..]);
+            int right = BinaryPrimitives.ReadUInt16LittleEndian(ram[0x1E58..]);
+            int top = BinaryPrimitives.ReadUInt16LittleEndian(ram[0x1E5A..]);
+            int bottom = BinaryPrimitives.ReadUInt16LittleEndian(ram[0x1E5C..]);
+            int? opening = null;
+            if (left <= x && x <= right && top <= y && y <= bottom)
+            {
+                // $80:E1B5 can be midway through widening a pinned view.
+                // Keep the effective pair for the first update and publish
+                // the requested limits for subsequent movement.
+                int min = BinaryPrimitives.ReadUInt16LittleEndian(ram[0x1E5E..]);
+                int max = BinaryPrimitives.ReadUInt16LittleEndian(ram[0x1E60..]);
+                if (follow && min <= left && max >= right && (min < left || max > right))
+                {
+                    opening = left;
+                    left = min;
+                }
+                else
+                    max = right;
+                int targetTop = BinaryPrimitives.ReadUInt16LittleEndian(ram[0x1E68..]);
+                int targetBottom = BinaryPrimitives.ReadUInt16LittleEndian(ram[0x1E6E..]);
+                if (follow && targetTop <= top && targetBottom >= bottom)
+                {
+                    top = targetTop;
+                    bottom = targetBottom;
+                }
+                CameraConstraintsBox = new(left, top, max - left + Camera.Width, bottom - top + Camera.Height);
+            }
+            Camera.RestoreX1HorizontalFollow(opening, right, focusX);
+            return y;
+        }
+
         internal void ApplyBizHawkStart(BizHawkStart start, Vector position)
         {
             var player = Player;
+            int cameraY = start.CameraY;
             SnesObjectPoolController enemies = null;
             var ram = start.LowRam.Span;
             if (start.Game == OriginalGame.X1)
@@ -90,12 +138,7 @@ namespace XSharp.Engine
                     // Enemy projectiles use a third pool ($82:8358).
                     SnesObjectPoolController.GetOrCreate(this, 0x1428, 64, 8).Pool.RestoreVacantRecords(ram);
                 }
-                int left = BinaryPrimitives.ReadUInt16LittleEndian(ram[0x1E56..]);
-                int right = BinaryPrimitives.ReadUInt16LittleEndian(ram[0x1E58..]);
-                int top = BinaryPrimitives.ReadUInt16LittleEndian(ram[0x1E5A..]);
-                int bottom = BinaryPrimitives.ReadUInt16LittleEndian(ram[0x1E5C..]);
-                if (left <= start.CameraX && start.CameraX <= right && top <= start.CameraY && start.CameraY <= bottom)
-                    CameraConstraintsBox = new(left, top, right - left + Camera.Width, bottom - top + Camera.Height);
+                cameraY = RestoreX1CameraState(ram, start.CameraX, start.CameraY, position.X.Floor());
             }
             // Changing the arm part can reset charge, so restore charge last.
             EquipArmor(start.Armor);
@@ -103,7 +146,7 @@ namespace XSharp.Engine
             player.ApplyBizHawkPlayer(start, position);
             player.Health = start.HP;
             RNG.UpdateSeed(BinaryPrimitives.ReadUInt16LittleEndian(ram[(start.PlayerSlot - 2)..]));
-            Camera.SetOrigin(new Vector(start.CameraX, start.CameraY) + new Vector(Camera.Width, Camera.Width) * FixedSingle.HALF, false);
+            Camera.SetOrigin(new Vector(start.CameraX, cameraY) + new Vector(Camera.Width, Camera.Width) * FixedSingle.HALF, false);
             Camera.StopMoving();
             bool restored = enemies != null && start.PlayerInitialized && RestoreX1Jammingers(enemies, ram);
             foreach (var spawner in Entities.OfType<CameraEventSpawner>().ToArray())

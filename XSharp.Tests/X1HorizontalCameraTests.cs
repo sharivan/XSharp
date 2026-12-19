@@ -1,5 +1,6 @@
 using XSharp.Engine;
 using XSharp.Engine.Collision;
+using XSharp.Engine.Players;
 using XSharp.Math.Fixed;
 using XSharp.Math.Fixed.Geometry;
 using Xunit;
@@ -26,6 +27,52 @@ public sealed partial class LadderGapPhysicsTests
         camera.FocusOn = player;
         camera.PostThink();
         return player;
+    }
+
+    [Theory]
+    [InlineData(18, 2, 240, 5, 256)]
+    [InlineData(4, 3, 213, 0, 0)]
+    public void X1CameraImportRestoresBothPairsAndDoesNotApplyThePulseTwice(
+        byte remaining, int advance, int screenX, int extra, int target)
+    {
+        // Intro parts 1 and 2, translated to a screen at (128, 192).
+        var player = PinnedX1Player(128 + screenX);
+        var camera = engine.Camera;
+        byte[] ram = new byte[8192];
+        void Word(int address, int value) =>
+            System.Buffers.Binary.BinaryPrimitives.WriteUInt16LittleEndian(ram.AsSpan(address), (ushort)value);
+        ram[0x1E49] = 2;
+        Word(0x1E56, 126);
+        Word(0x1E58, 128 + advance);
+        Word(0x1E5A, 192);
+        Word(0x1E5C, 192 + extra);
+        Word(0x1E60, 512);
+        Word(0x1E68, 192);
+        Word(0x1E6E, 192 + target);
+        ram[0x1E78] = 2;
+        ram[0x1E7A] = remaining;
+        ram[0x1E7F] = ram[0x1E81] = 1;
+        ram[0x1E83] = 3;
+
+        int top = engine.RestoreX1CameraState(ram, 128, 195, player.Origin.X.Floor());
+        Assert.Equal(192, top);
+        Assert.Equal(new Box(0, 192, 768, 224 + target), engine.CameraConstraintsBox);
+        camera.SetOrigin((256, top + 128), false);
+        Assert.Equal(new Vector(128, 195), engine.WorldCameraLeftTop);
+        var clock = (X1HeadImpactShakeControl)typeof(BaseEngine).GetField("headImpactShake",
+            System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)!.GetValue(engine)!;
+        Assert.Equal(remaining, clock.Snapshot.Remaining);
+        clock.Advance();
+        camera.PostThink();
+        Assert.Equal(new Vector(128 + advance, 192), engine.WorldCameraLeftTop);
+        clock.Advance();
+        camera.PostThink();
+        Assert.Equal(new Vector(130 + advance, 195), engine.WorldCameraLeftTop);
+
+        // Only the active flag distinguishes these dormant work bytes.
+        ram[0x1E78] = 0;
+        Assert.Equal(192, engine.RestoreX1CameraState(ram, 128, 192, player.Origin.X.Floor()));
+        Assert.Equal(default, clock.Snapshot);
     }
 
     [Theory]

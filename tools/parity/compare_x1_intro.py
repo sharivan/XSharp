@@ -766,7 +766,13 @@ def check_regressions(result):
     for metric, minimum in [('motionCameraHP', 2576), ('playerController', 2649),
                             ('rescueController', 1798), ('rescueAnimation', 1738), ('exitController', 112)]:
         check(encounter['exact'].get(metric, 0) >= minimum, f'Unpaced encounter regression: {metric}')
+    second = result['clips'][1]['runs']['paced1']
+    for run, end in [(second, 235), (result['clips'][2]['runs']['paced2'], 201)]:
+        for metric in ('motionCameraHP', 'playerController'):
+            check(run['firstMismatch'].get(metric, run['frames'] + 1) > end and run['frames'] >= end,
+                  f'Imported mid-release camera or player state changed through {end}: {metric}')
     floor = result['clips'][2]['runs']['paced2']
+    check(floor['exact']['camera'] == floor['frames'], 'Falling road camera differs after release')
     check(floor['exact']['actorsPresent'] == floor['exact']['actorPositions'] == 236,
           'Falling road mapped positions differ with reference pacing')
     check(floor['frames'] == 1108 and floor['exact']['hp'] == 1108, 'Falling road health regression')

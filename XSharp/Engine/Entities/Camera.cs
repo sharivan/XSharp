@@ -452,6 +452,13 @@ public class Camera : Entity
         player is { Physics: StrictMegaManXPhysicsProfile, NoClip: false, CrossingBossDoor: false, CanGoOutOfCameraBounds: false } &&
         !NoConstraints && !Engine.NoCameraConstraints && Engine.CameraFocusScreenBounds == null;
 
+    internal void RestoreX1HorizontalFollow(int? left, int right, int focusX)
+    {
+        followLeft = left;
+        followRight = right;
+        previousFocusX = focusX;
+    }
+
     private void FollowX1HorizontalBounds(Player player)
     {
         // Camera observers already publish moving locks. Retain the old pair
