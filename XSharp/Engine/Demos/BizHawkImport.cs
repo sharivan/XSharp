@@ -116,6 +116,9 @@ namespace XSharp.Engine.Entities
 {
     public partial class Player
     {
+        internal void AdvanceImportedTeleportClock() =>
+            x1WallDustPhase = (byte)((x1WallDustPhase + 1) & 7);
+
         internal void BeginImportedTeleport()
         {
             Direction = Direction.RIGHT;

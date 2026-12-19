@@ -419,7 +419,25 @@ public partial class MMXCoreLoader(LevelWriter writer) : MMXCore
                     }
 
                     case 0x01:
-                        if (Type == 2 && Level == 0 && info.eventId == 0x12)
+                        if (Type == 0 && Level == 0 && info.eventId == 0x21)
+                        {
+                            // X1 $82:F54D (rev 1.0). The model and lane are independent.
+                            int lane = info.eventSubId & 7;
+                            props.origin = new Vector(info.xpos, info.ypos);
+                            props.Model = ((info.eventSubId >> 4) & 3) switch
+                            {
+                                0 => "Standard",
+                                1 => "Compact",
+                                2 => "Damaged",
+                                _ => throw new InvalidDataException("Unknown X1 highway vehicle.")
+                            };
+                            props.SpeedSubpixels = -(short)ReadWord((int)Snes2pc(0x86DEA6) + lane * 2);
+                            props.DrawBehindPlayer = (rom[(int)Snes2pc(0x86DE9E) + lane] & 0x80) == 0;
+                            props.SpawnOnNear = true;
+                            props.Respawnable = true;
+                            writer.AddEntity("prop_highway_car", props);
+                        }
+                        else if (Type == 2 && Level == 0 && info.eventId == 0x12)
                         {
                             // 02:F59A scrolls the camera limit, then switches to the gameplay row.
                             int endX = ReadWord((int)Snes2pc(0x02F5AC));

@@ -288,6 +288,26 @@ def audit_effect(entities, frame, name, kind, assembly=None, image=True):
         return native == actual
 
 
+def audit_traffic(entities, frame):
+    slots = {slot: frame[i:i+32] for slot, i in enumerate(range(0x1928, 0x1D08, 32))
+             if frame[i] and frame[i+10] == 0x21}
+    cars = [e for e in entities if e['type'] == 'HighwayCar' and not e['MarkedToRemove']]
+    if not slots and not cars:
+        return None
+    native = Counter((slot, z[1], int.from_bytes(z[4:7], 'little') * 256,
+                      int.from_bytes(z[7:10], 'little') * 256,
+                      int.from_bytes(z[26:28], 'little', signed=True) * 256)
+                     for slot, z in slots.items())
+    actual = Counter((e['effectSlot'], int(not e['Spawning']), e['x'], e['y'], e['sprite']['vx'])
+                     for e in cars)
+    # A pending record still has its previous owner's animation bytes.
+    images = Counter((slot, z[22], z[23] & 127, z[19], z[18]) for slot, z in slots.items() if z[1])
+    poses = Counter((e['effectSlot'], e['traffic']['assembly'], e['traffic']['image'],
+                     e['traffic']['remaining'], e['traffic']['order'] & 255)
+                    for e in cars if not e['Spawning'])
+    return dict(trafficMotion=native == actual, trafficAnimation=images == poses)
+
+
 def audit_smoke(entities, frame):
     # $82:82D3 scans 31 slots. Keep uninitialized allocations during
     # the music upload in the comparison, including their old speed.
@@ -343,6 +363,13 @@ def compare(rows, native, scene, first, last, trace, clip):
                 counts[prefix + 'Present'] += 1
                 counts[metric] += int(match)
                 if not match:
+                    diff.setdefault(metric, j)
+        traffic = audit_traffic(sample['entities'], frame)
+        if traffic:
+            counts['trafficPresent'] += 1
+            for metric, equal in traffic.items():
+                counts[metric] += int(equal)
+                if not equal:
                     diff.setdefault(metric, j)
         smoke = audit_smoke(sample['entities'], frame)
         if smoke:
@@ -521,6 +548,19 @@ def score(captures, groups, traces):
 
 def check_regressions(result):
     # Enforce only demonstrated equalities. Never bless a specific mismatch.
+    intro = result['clips'][0]['runs']['paced0']
+    for metric in ('trafficPresent', 'trafficMotion', 'trafficAnimation'):
+        check(intro['exact'].get(metric) == 220, f'Highway traffic regression: {metric}')
+    for metric in ('smokePresent', 'smokeCount', 'smokeAllocation', 'smokeSlotMotion'):
+        check(intro['exact'].get(metric) == 105, f'Highway exhaust regression: {metric}')
+    check(intro['firstMismatch'].get('rng', intro['frames'] + 1) > 628, 'Early RNG drift with reference pacing')
+    # At video sample 494 the original holds $0B9C at 65. The ordinary
+    # replay consumes that input as a gameplay update. Gate the common prefix.
+    chain = result['clips'][0]['runs']['chain']
+    for metric, minimum in [('trafficMotion', 210), ('trafficAnimation', 210), ('smokeSlotMotion', 74),
+                            ('smokeAllocation', 74), ('rng', 260)]:
+        check(chain['exact'].get(metric, 0) >= minimum and
+              chain['firstMismatch'].get(metric, chain['frames'] + 1) > 493, f'Opening regression: {metric}')
     section = result['clips'][3]['runs']['local3']
     check(section['frames'] == 349, 'Expected the complete Jamminger segment')
     for metric in ('motionCameraHP', 'rng', 'actorRoster', 'playerController'):

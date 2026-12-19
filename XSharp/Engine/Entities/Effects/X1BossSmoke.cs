@@ -9,11 +9,27 @@ public sealed class X1BossSmoke : Smoke, IX1MovingPoolEffect
 {
     public int NativeSlot { get; set; }
     internal bool DriftRight { get; set; }
-    public override bool InitializeInCurrentUpdate => Engine.UpdatePlayerPhysicsBeforeActors;
+    private int exhaustSourceSlot = -1;
+    public override bool UpdateAfterCamera => exhaustSourceSlot >= 0;
+    // $80:D345 visits each small record once in increasing address order.
+    // A car can still see a later puff on its final update. A new puff
+    // placed before the car must wait for the next sweep.
+    public override int ControllerPriority => UpdateAfterCamera ? 200 + NativeSlot : base.ControllerPriority;
+    public override bool InitializeInCurrentUpdate => Engine.UpdatePlayerPhysicsBeforeActors && NativeSlot > exhaustSourceSlot;
 
     // $83:D80D allocates before drawing direction. Failed allocation
     // must not shift the next gameplay random value.
     public static void EmitWithRandomDrift(Vector origin)
+    {
+        Emit(origin, -1);
+    }
+
+    public static void EmitExhaust(Vector vehicleOrigin, int vehicleSlot)
+    {
+        Emit(vehicleOrigin, vehicleSlot);
+    }
+
+    private static void Emit(Vector origin, int sourceSlot)
     {
         if (Engine.FindFreeX1SmallEffectSlot(Engine.UseOriginalObjectSlots ? 31 : Consts.MAX_ENTITIES) is not int slot)
             return;
@@ -21,9 +37,15 @@ public sealed class X1BossSmoke : Smoke, IX1MovingPoolEffect
         if (smoke == null)
             return;
         smoke.NativeSlot = slot;
-        smoke.Origin = origin;
+        smoke.exhaustSourceSlot = sourceSlot;
+        bool exhaust = sourceSlot >= 0;
+        // $82:F5C8 samples two offsets before the vehicle moves. Unlike
+        // the damaged armor, exhaust always drifts to the right.
+        smoke.Origin = exhaust
+            ? origin.RoundToFloor() + (17 + (Engine.RNG.NextValue() & 15), -19 + (Engine.RNG.NextValue() & 15))
+            : origin;
         Engine.RetainX1SmallEffectPosition(smoke, slot);
-        smoke.DriftRight = (Engine.RNG.NextValue() & 1) == 0;
+        smoke.DriftRight = exhaust || (Engine.RNG.NextValue() & 1) == 0;
         smoke.Spawn();
     }
 

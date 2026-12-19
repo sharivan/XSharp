@@ -48,6 +48,11 @@ internal static partial class Program
             {
                 type = e.GetType().Name, e.Index, e.Alive, e.Spawning, e.MarkedToRemove,
                 effectSlot = (e as IX1SmallPoolEffect)?.NativeSlot,
+                traffic = e is XSharp.Enemies.X1.HighwayCar car ? new
+                {
+                    assembly = 0x3A + (int)car.Model, image = car.Image,
+                    remaining = car.Remaining, order = car.DrawBehindPlayer ? 4 : -2
+                } : null,
                 e.CurrentStateID, e.FrameCounter, x = e.Origin.X.RawValue, y = e.Origin.Y.RawValue,
                 sprite = e is Sprite s ? new
                 {
@@ -121,6 +126,8 @@ internal static partial class Program
                 player.Origin = (Word(0xBAD), Word(0xBB0));
                 player.Health = initial[0xBCF] & 127;
                 player.Velocity = Vector.NULL_VECTOR;
+                // Match the ordinary BizHawk importer at the one-time READY handoff.
+                typeof(Player).GetMethod("AlignX1LogicClock", Private)!.Invoke(player, [initial[0xB9C]]);
                 engine.RNG.UpdateSeed((ushort)Word(0xBA6));
                 engine.Demo.StartInputPlayback(movie, start);
                 typeof(DemoController).GetField("readyFrames", Private)!.SetValue(engine.Demo, start);

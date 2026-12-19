@@ -1339,8 +1339,8 @@ The arm is still visible during the call, accounting for 16 fewer
 hidden observations than when the completed update was sampled early.
 Its slot, position, velocity and visibility match on **104/104** samples.
 These measurements are separate from the
-integer actor-position score. Clip 0 still contains 105 unmatched
-smoke samples beginning at 420.
+integer actor-position score. The earlier smoke at 420 belongs to the
+highway traffic described below.
 
 **Rescue effect dependencies.** At 988, $83:D4D4 prepares window
 arguments for $83:F74A. The window ($2A) writes its parameters to +04,
@@ -1582,3 +1582,59 @@ pixel parity and uninterrupted playback remain unverified.
 Open checks include full-scene composition, facial and electrical
 effects, complete dialogue presentation, the final fade and reload,
 ride contacts, rendered debris and an uninterrupted player and RNG replay.
+
+#### Highway traffic and exhaust (clip 0)
+
+The X1 USA rev 1.1 event stream beginning at $85:82EB has four
+type 1 / $21 placements. The exporter reads the lane's signed draw
+group at $86:DE9E and 8.8 velocity at $86:DEA6. The graphics index
+is independent ($86:DE9B). Both ROM revisions use the same tables.
+The editable and runtime entries expose model, speed in subpixels
+and draw order on `prop_highway_car`.
+
+| Position | Model | X speed | Draw group | Allocated | Retired |
+| --- | --- | ---: | ---: | ---: | ---: |
+| 319,360 | Compact | -2 | 4 | 284 | 395 |
+| 383,368 | Standard | -2 | -2 | 327 | 438 |
+| 479,360 | Compact | -2 | 4 | 392 | 504 |
+| 511,363 | Damaged | -3.5 | -2 | 414 | 492 |
+
+$80:9A6A advances $0B9C once per gameplay dispatch, including the
+two teleport steps after READY. Clip 0 restores its phase at the
+initial handoff. No subsequent alignment is applied. $80:D1ED calls
+$80:DDDB before $80:D345 scans the small pool ($1928..$1D07).
+$80:DC36 streams the next placements afterwards. A new record
+retains the old 8.8 velocity until its first dispatch.
+
+$82:F554 ($82:F54D in rev 1.0) rejects an initial integer X at or
+behind the player. Later overtaking is allowed. Assembly $3C calls
+$82:F5C8 before movement on every eighth tick. Successful allocation
+consumes two random values, placing smoke at integer X + 17 + (r1 & 15)
+and Y - 19 + (r2 & 15), retaining the slot fractions. $82:823E then
+moves the car. $82:808F checks a 96 by 80 pixel margin on each side.
+The car can emit on its retirement tick. At 452, slot 0 allocates slot
+6 before slot 3 retires. At 460, slot 3 contributes 96/256 pixel
+to the new puff's X coordinate.
+
+The comparison checks motion, allocation and the animation script
+($AF:BEDC..BEFD), including image and remaining duration. The visible
+chassis uses the project's existing Road Attacker sheet as a temporary
+stand-in. These checks do not establish pixel equality or full-scene
+parity.
+
+With reference pacing, all 220 traffic observations match, as do the
+105 exhaust samples at 420..524 (slot, position and speed). The first
+RNG mismatch moves from 420 to 629, when the original GunVolt changes
+state. Its removal at 633 is still missing. The original and simulated
+actor rosters match on 255 samples instead of 366, despite the same
+first position mismatch at 633. They encounter different later actors
+once the trajectories diverge.
+
+The independent chain agrees on all 210 traffic and 74 smoke samples
+through 493. At 494 the reference repeats clock 65 even though the lag
+flag is clear. The chain advances and its camera, RNG and effects diverge.
+Subsequent deaths and level restarts produce additional traffic and smoke.
+In clip 0 the chain's aggregate exact HP count drops from 828 to 786,
+controller from 1295 to 1264 and velocity from 1264 to 1234. The first
+HP and velocity mismatches remain 917 and 918. No part of this chain
+qualifies as a verified movie.

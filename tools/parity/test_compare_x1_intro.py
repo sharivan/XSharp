@@ -12,6 +12,23 @@ class IntroTests(unittest.TestCase):
                         cameraX=1, cameraY=2, hp=4, rng=3, state='STAND', alive='True', actors='')
         self.trace = dict(clip=3, frame=1, entities=[])
 
+    def test_reused_traffic_slot_requires_speed_then_new_animation(self):
+        self.scene[SIZE+0x1928:SIZE+0x1948] = bytes.fromhex(
+            '0100000000ff01006b0121271bfa0000002d0402e9be3b817c0000fe00000000')
+        car = dict(type='HighwayCar', effectSlot=0, Spawning=True, MarkedToRemove=False,
+                   x=511 << 16, y=363 << 16, sprite=dict(vx=-2 << 16, Visible=False))
+        self.trace['entities'].append(car)
+        self.assertEqual(self.score()['exact']['trafficMotion'], 1)
+        car['sprite']['vx'] = 0
+        self.assertEqual(self.score()['firstMismatch']['trafficMotion'], 1)
+        self.scene[SIZE+0x1928:SIZE+0x1948] = bytes.fromhex(
+            '0101000080fb01006b0121271bfa8100002ffe01f0be3c80bc0080fc00000000')
+        car.update(Spawning=False, x=1015 << 15, traffic=dict(assembly=60, image=0, remaining=1, order=-2))
+        car['sprite']['vx'] = -7 << 15
+        self.assertEqual(self.score()['exact']['trafficAnimation'], 1)
+        car['traffic']['remaining'] = 2
+        self.assertEqual(self.score()['firstMismatch']['trafficAnimation'], 1)
+
     def score(self):
         return compare([self.row], self.native, self.scene, 1, 1, iter([json.dumps(self.trace)]), 3)
 

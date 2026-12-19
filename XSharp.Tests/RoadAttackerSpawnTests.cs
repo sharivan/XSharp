@@ -200,6 +200,7 @@ public partial class CommonEnemyIntegrationTests
             engine.Entities.Create<RideArmorDust>(new { NativeSlot = i }).Target.Spawn();
         ushort seed = engine.RNG.Value;
         X1BossSmoke.EmitWithRandomDrift((120, 120));
+        X1BossSmoke.EmitExhaust((120, 120), 0);
         Assert.Equal(seed, engine.RNG.Value);
         Assert.Empty(engine.Entities.OfType<X1BossSmoke>());
     }
@@ -1744,6 +1745,109 @@ public partial class CommonEnemyIntegrationTests
         Deck(56, -5);
         Tick();
         Deck(56, -3);
+    }
+
+    [Fact]
+    public void ImportedTeleportAdvancesX1PhaseOnBothDispatchesWithoutSteppingActors()
+    {
+        Target();
+        long frame = engine.FrameCounter;
+        var player = engine.Player;
+        player.AlignX1LogicClock(61);
+        Assert.Equal(1, player.X1LogicPhase);
+        player.AdvanceImportedTeleportClock();
+        Assert.Equal(2, player.X1LogicPhase);
+        player.AdvanceImportedTeleportClock();
+        Assert.Equal(3, player.X1LogicPhase);
+        Assert.Equal(frame, engine.FrameCounter);
+    }
+
+    [Theory]
+    [InlineData(100, false)]
+    [InlineData(199.75, false)]
+    [InlineData(200, true)]
+    [InlineData(201, true)]
+    public void PassingCarsCheckThePlayerOnlyOnFirstDispatch(double playerX, bool rejected)
+    {
+        PrepareEventSpawning();
+        Prepare(typeof(RoadAttacker));
+        PreparePassenger();
+        var type = typeof(HighwayCar);
+        Get<Dictionary<string, PrecacheAction>>("precacheActions")[type.AssemblyQualifiedName!] =
+            new(type) { Called = true };
+        var player = Target();
+        player.Origin = (playerX, 120);
+        engine.Camera.SetOrigin((128, 112), false);
+        var car = engine.Entities.Create<HighwayCar>(new
+        {
+            Origin = new Vector(200, 120), Model = HighwayCarModel.Damaged, SpeedSubpixels = 896
+        }).Target;
+        car.Place();
+        car.Spawn();
+        engine.spawnedEntities.Remove(car);
+        FinishSpawn(car);
+        Assert.Equal(0, car.NativeSlot);
+        int[] images = [0, 1, 1, 2, 2, 1, 1, 0];
+        for (int tick = 1; tick <= images.Length; tick++)
+        {
+            player.AlignX1LogicClock((byte)(242 + tick));
+            car.PreThink();
+            car.DoFrame();
+            Assert.Equal(rejected, car.MarkedToRemove);
+            if (rejected)
+            {
+                Assert.True(car.KilledOnOffscreen);
+                Assert.Empty(engine.Entities.OfType<X1BossSmoke>());
+                return;
+            }
+            car.PostThink();
+            Assert.Equal(images[tick - 1], car.Image);
+            Assert.Equal(tick % 2 == 1 ? 1 : 2, car.Remaining);
+            Assert.Equal(new Vector(200 - tick * 3.5, 120), car.Origin);
+            Assert.Equal(tick < 6 ? 0 : 1, engine.Entities.OfType<X1BossSmoke>().Count());
+        }
+    }
+
+    [Fact]
+    public void HighwayExhaustSamplesBothOffsetsBeforeMovingAndAlwaysDriftsRight()
+    {
+        PrepareEventSpawning();
+        PreparePassenger();
+        Target();
+        engine.RNG.UpdateSeed(33949);
+        engine.Entities.Create<RideArmorDust>(new { NativeSlot = 0 }).Target.Spawn();
+        X1BossSmoke.EmitExhaust((493.5, 363), 0);
+        var puff = Assert.Single(engine.Entities.OfType<X1BossSmoke>());
+        Assert.Equal(42961, engine.RNG.Value);
+        Assert.Equal(201, puff.ControllerPriority);
+        Assert.True(puff.UpdateAfterCamera);
+        Assert.Equal(new Vector(520, 345), puff.Origin);
+        engine.spawnedEntities.Remove(puff);
+        FinishSpawn(puff);
+        Assert.Equal(new Vector(520.75, 343), puff.Origin);
+        Assert.Equal(new Vector(186 / 256.0, -2), puff.Velocity);
+    }
+
+    [X1RomFact]
+    public void HighwayEventsExportFourIndependentLaneAndModelSettings()
+    {
+        var writer = new XSharp.Exporter.LevelWriter();
+        writer.Load(Environment.GetEnvironmentVariable("XSHARP_TEST_ROM_X1")!, 0);
+        using var memory = new MemoryStream();
+        writer.Save(memory);
+        memory.Position = 0;
+        using var zip = new System.IO.Compression.ZipArchive(memory);
+        using var entities = System.Text.Json.JsonDocument.Parse(zip.GetEntry("entities/entities.json")!.Open());
+        var cars = entities.RootElement.EnumerateArray()
+            .Where(e => e.GetProperty("ClassName").GetString() == "prop_highway_car")
+            .Select(e => e.GetProperty("Properties")).ToArray();
+        Assert.Equal(4, cars.Length);
+        Assert.All(cars, car => Assert.False(car.TryGetProperty("subid", out _)));
+        Assert.Equal(new[] { ("319", "360", "Compact", 512, true), ("383", "368", "Standard", 512, false),
+            ("479", "360", "Compact", 512, true), ("511", "363", "Damaged", 896, false) },
+            cars.Select(car => (car.GetProperty("origin").GetProperty("x").GetString(),
+                car.GetProperty("origin").GetProperty("y").GetString(), car.GetProperty("Model").GetString(),
+                car.GetProperty("SpeedSubpixels").GetInt32(), car.GetProperty("DrawBehindPlayer").GetBoolean())));
     }
 
     [X1RomFact]

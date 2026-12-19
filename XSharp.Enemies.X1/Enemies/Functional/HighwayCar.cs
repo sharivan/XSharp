@@ -1,0 +1,109 @@
+using XSharp.Engine;
+using XSharp.Engine.Entities;
+using XSharp.Engine.Entities.Effects;
+using XSharp.Engine.Graphics;
+using XSharp.Math.Fixed;
+using XSharp.Math.Fixed.Geometry;
+
+namespace XSharp.Enemies.X1;
+
+public enum HighwayCarModel { Standard, Compact, Damaged }
+
+/// <summary>Passing traffic, X1 type 1 event $21. No driver, collision or attack.</summary>
+[Entity("prop_highway_car")]
+public sealed class HighwayCar : Sprite, IX1MovingPoolEffect
+{
+    public HighwayCarModel Model { get; set; }
+    public int SpeedSubpixels { get; set; } = 512;
+    public bool DrawBehindPlayer { get; set; }
+    public int NativeSlot { get; private set; } = -1;
+    public override int ControllerPriority => 200 + NativeSlot;
+    public override bool UpdateAfterCamera => true;
+    private int animationStep;
+    public int Image => animationStep == 3 ? 1 : animationStep;
+    public int Remaining { get; private set; }
+
+    [Precache]
+    internal static void Precache()
+    {
+        Engine.CallPrecacheAction<RoadAttacker>();
+        Engine.PrecacheEntityAssets<X1BossSmoke>();
+        Engine.PrecacheEntityAssets<SnesObjectPoolController>();
+    }
+
+    protected override void OnCreate()
+    {
+        base.OnCreate();
+        DefaultDirection = Direction.LEFT;
+        SpriteSheetName = PaletteName = RoadAttacker.Data.Key;
+        SetAnimationNames("Original");
+        InitialAnimationName = "Original";
+    }
+
+    public override void Spawn()
+    {
+        // The camera allocates before the next small-effect update. The
+        // previous owner's speed stays visible until that first dispatch.
+        if (Engine.FindFreeX1SmallEffectSlot(Engine.UseOriginalObjectSlots ? 31 : Consts.MAX_ENTITIES) is not int slot)
+            return;
+        NativeSlot = slot;
+        Engine.RetainX1SmallEffectPosition(this, slot);
+        base.Spawn();
+    }
+
+    protected override void OnSpawn()
+    {
+        base.OnSpawn();
+        Priority = DrawBehindPlayer ? 0 : -1;
+        CheckTouchingEntities = CheckCollisionWithWorld = CheckCollisionWithSolidSprites = false;
+        KillOnOffscreen = Animating = false;
+        animationStep = 0;
+        Remaining = 2;
+        Velocity = (FixedSingle.FromSubpixels(-SpeedSubpixels), 0);
+    }
+
+    protected override void OnPostSpawn()
+    {
+        var position = Origin;
+        base.OnPostSpawn();
+        Origin = position;
+    }
+
+    protected override void OnThink()
+    {
+        base.OnThink();
+        // $82:F554 (rev 1.1) only admits traffic ahead of the player.
+        if (FrameCounter == 0 && Engine.Player is { } player && player.Origin.X.Floor() >= Origin.X.Floor())
+        {
+            RetireForProximity();
+            return;
+        }
+
+        if (Model == HighwayCarModel.Damaged && Engine.Player?.X1EightTickBoundary == true)
+            X1BossSmoke.EmitExhaust(Origin, NativeSlot);
+        PlaceWithoutCollision(Origin + Velocity);
+        if (Engine.Camera is { } camera)
+        {
+            var view = Engine.WorldCameraLeftTop;
+            int x = Origin.X.Floor() - view.X.Floor();
+            int y = Origin.Y.Floor() - view.Y.Floor();
+            if (x < -96 || x >= camera.Width.Floor() + 96 || y < -80 || y >= camera.Height.Floor() + 80)
+            {
+                RetireForProximity();
+                return;
+            }
+        }
+
+        // $AF:BEDC..BEFD. Damaged vehicles oscillate through 0,1,2,1.
+        if (--Remaining == 0)
+        {
+            Remaining = 2;
+            animationStep = (animationStep + 1) % (Model == HighwayCarModel.Damaged ? 4 : 2);
+        }
+        // Use the existing unoccupied chassis poses until dedicated art is available.
+        SetCurrentAnimationByName("Original", Model == HighwayCarModel.Damaged ? 1 + Image : Image);
+        Animating = false;
+    }
+
+    protected override void DoPhysics() { }
+}

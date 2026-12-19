@@ -15,6 +15,12 @@ public sealed class X1EnemiesModule : IGameContentModule
             npc.Place(respawnable: false);
             return npc;
         });
+        registry.RegisterEntityFactory("prop_highway_car", (engine, origin) =>
+        {
+            HighwayCar car = engine.Entities.Create<HighwayCar>(new { Origin = origin });
+            car.Place();
+            return car;
+        });
         registry.RegisterEntityFactory("logic_road_attacker_carrier", (engine, origin) =>
         {
             RoadAttackerCarrier carrier = engine.Entities.Create<RoadAttackerCarrier>(new { Origin = origin });

@@ -2214,10 +2214,12 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
         recording = Demo.Mode == DemoMode.Recording;
         playbacking = Demo.Mode is DemoMode.Playback or DemoMode.Completed;
 
-        // READY runs on the video/input clock. The gameplay clock, entity
-        // controllers and world RNG remain held until the teleport dispatch.
+        // READY holds the world. The two teleport dispatches advance X1's
+        // logic phase even though ordinary controllers have not started yet.
         if (Demo.ReadyRemaining >= 0)
             return false;
+        if (Demo.ImportingReady && Demo.ReadyRemaining is -1 or -2)
+            Player.AdvanceImportedTeleportClock();
         if (Demo.ReadyRemaining == -1 && Demo.ImportingReady)
         {
             RNG.NextValue();
