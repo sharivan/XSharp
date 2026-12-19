@@ -68,7 +68,9 @@ public sealed class SnesObjectPoolController : Entity
         return true;
     }
 
-    private void ReleaseSlot(Entity actor)
+    private void ReleaseSlot(Entity actor) => ReleaseSlot(actor, actor.Origin);
+
+    internal void ReleaseSlot(Entity actor, Vector origin)
     {
         actor.DeathEvent -= ReleaseSlot;
         if (actor.CameraEventSlotAddress >= StartAddress && actor.CameraEventSlotAddress < StartAddress + SlotSize * Capacity)
@@ -85,7 +87,7 @@ public sealed class SnesObjectPoolController : Entity
             Pool.WriteRetainedWord(actor.Index, 26, unchecked((ushort)(sprite.Velocity.X.RawValue >> 8)));
             Pool.WriteRetainedWord(actor.Index, 28, unchecked((ushort)(-sprite.Velocity.Y.RawValue >> 8)));
         }
-        Pool.Release(actor.Index, actor.Origin);
+        Pool.Release(actor.Index, origin);
     }
 
     protected override void OnSpawn()

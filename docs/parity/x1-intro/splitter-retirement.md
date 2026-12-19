@@ -62,5 +62,38 @@ same X1 retirement test against the restored viewport before restarting
 the column scan. This does not step unrelated camera observers or advance
 gameplay. X1StreamedSplitterRearmsWhenMovieImportReplacesCheckpointCamera
 checks removal of the old line and admission of a new placement without a
-controller update. Exact restoration of in-range slot state and the prior
-side of every line requires separate validation.
+controller update. [Camera event allocation](camera-locks.md) covers the
+occupied slots and the holes left by retired controllers.
+
+## Observed side
+
+At allocation, phase `+$01` and the side byte `+$02` are both zero. This
+record has no prior observation. On the first dispatch `$83:FD95` sets the
+phase to two and calls `$83:FDD3`. The selector table at `$86:E4DC` contains
+three offsets of 5 for the X coordinate, then three offsets of 8 for Y.
+The routine subtracts the line coordinate from the corresponding integer
+player coordinate. A negative result stores two for the backward side.
+Equality belongs to the forward side. Initializing the latch does not
+fire a crossing.
+
+`SplitterTrigger.LastObservedSide` reads the recorded side for a specific
+activator without updating it. `audit_splitter_sides` compares this value
+with the phase and latch in the occupied record. It also checks the slot,
+orientation, dynamic property, and both directional values. The tests
+move X between dispatches and restore a prior side independently of the
+player's position to catch accidental recomputation.
+
+| Clip | Pending | Backward | Forward |
+| --- | ---: | ---: | ---: |
+| 0 | 5 | 466 | 660 |
+| 2 | 4 | 305 | 449 |
+| 3 | 0 | 0 | 80 |
+| 4 | 2 | 159 | 252 |
+| All post-zero samples | 11 | 930 | 1441 |
+
+All 2,382 observations matched in the continuous replay. The first two
+line crossings skip directly to 449 and 897 respectively. For the other
+nine, the latch changes on equality. The independent start of clip 3 adds
+one initialized forward observation at `$1D28`. The seven recordings
+cross eleven vertical lines in the forward direction. They do not
+demonstrate the behavior of horizontal lines or reverse crossings.

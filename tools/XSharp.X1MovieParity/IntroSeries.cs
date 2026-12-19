@@ -79,12 +79,18 @@ internal static partial class Program
         };
     }
 
-    private static void TraceScene(StreamWriter trace, ReplayEngine engine, int clip, int frame, byte? upload)
+    private static void TraceScene(StreamWriter trace, ReplayEngine engine, int clip, int frame, byte? upload, List<int> carrierSounds)
     {
         // Include logical entities and invisible actors. Preserve pending births
         // and removals separately from the live set, irrespective of visibility.
         var events = engine.Entities.OfType<SnesObjectPoolController>()
             .FirstOrDefault(c => c.StartAddress == 0x1D08 && c.Pool.UsesNativeSlots);
+        var enemies = engine.Entities.OfType<SnesObjectPoolController>()
+            .FirstOrDefault(c => c.StartAddress == 0x0E68 && c.Pool.UsesNativeSlots);
+        var small = engine.Entities.OfType<SnesObjectPoolController>()
+            .FirstOrDefault(c => c.StartAddress == 0x1928 && c.Pool.UsesNativeSlots);
+        var enemyShots = engine.Entities.OfType<SnesObjectPoolController>()
+            .FirstOrDefault(c => c.StartAddress == 0x1428 && c.Pool.UsesNativeSlots);
         var shots = engine.Entities.OfType<SnesObjectPoolController>()
             .FirstOrDefault(c => c.StartAddress == 0x1228 && c.Pool.UsesNativeSlots);
         var entities = engine.Entities.Where(e => e.Alive || e.Spawning || e.MarkedToRemove)
@@ -93,8 +99,34 @@ internal static partial class Program
                 type = e.GetType().Name, e.Index, e.Alive, e.Spawning, e.MarkedToRemove,
                 cameraEventSlot = events != null && events.Pool.TryGetOwnedSlot(e.Index, out var ownedEvent)
                     ? (int?)ownedEvent.Address : null,
+                checkpointEvent = e is XSharp.Engine.Entities.Triggers.CheckpointTriggerOnce point ? new
+                {
+                    target = point.Checkpoint?.Point, activation = point.Activation.ToString(), point.Triggered
+                } : null,
+                stunSlot = e is XSharp.Enemies.X1.IntroStunShot && enemyShots != null &&
+                    enemyShots.Pool.TryGetOwnedSlot(e.Index, out var ownedStun) ? (int?)ownedStun.Address : null,
+                stunAttached = e is XSharp.Enemies.X1.IntroStunShot stun && stun.Attached,
+                cameraRegion = e is XSharp.Engine.Entities.Triggers.CameraLockTrigger region ? new
+                {
+                    left = region.Hitbox.Left.Floor(), right = region.Hitbox.Right.Floor(),
+                    top = region.Hitbox.Top.Floor(), bottom = region.Hitbox.Bottom.Floor(),
+                    maxY = region.MaximumY?.Floor(), scrollY = engine.WorldCameraLeftTop.Y.Floor()
+                } : null,
+                splitter = e is XSharp.Engine.Entities.Triggers.ChangeDynamicPropertyTrigger line ? new
+                {
+                    side = line.LastObservedSide(engine.Player)?.ToString(), orientation = line.Orientation.ToString(),
+                    property = line.Property.ToString(), line.Forward, line.Backward
+                } : null,
+                highwayMarker = e is XSharp.Engine.Entities.Logical.HighwayLight && small != null &&
+                    small.Pool.TryGetOwnedSlot(e.Index, out var marker) ? new
+                {
+                    address = (int)marker.Address, x = small.Pool.ReadRetainedWord(e.Index, 5),
+                    y = small.Pool.ReadRetainedWord(e.Index, 8), kind = small.Pool.ReadRetainedByte(e.Index, 10),
+                    placement = small.Pool.ReadRetainedWord(e.Index, 12)
+                } : null,
                 effectSlot = (e as IX1SmallPoolEffect)?.NativeSlot,
-                shotSlot = e is XSharp.Engine.Entities.Weapons.BusterWeapon && shots != null &&
+                shotSlot = e is XSharp.Engine.Entities.Weapons.BusterWeapon or XSharp.Enemies.X1.IntroRescueShot &&
+                    shots != null &&
                     shots.Pool.TryGetOwnedSlot(e.Index, out var ownedShot) ? (int?)ownedShot.Address : null,
                 smoke = e is XSharp.Engine.Entities.Effects.X1ExpandingSmoke puff
                     ? new { puff.Image, puff.Remaining, puff.Cursor, puff.Flags, Mirrored = puff.CurrentAnimation?.Mirrored } : null,
@@ -105,6 +137,18 @@ internal static partial class Program
                         index = standPose.Index, cursor = standPose.Cursor } : null,
                 request = e is Player mover && mover.X1RequestPresentation is { } requestPose
                     ? new { image = requestPose.Image, sequence = requestPose.Sequence, index = requestPose.Index } : null,
+                carrier = e is XSharp.Enemies.X1.RoadAttackerCarrier ship ? new
+                {
+                    slot = enemies != null && enemies.Pool.TryGetOwnedSlot(ship.Index, out var ownedCarrier)
+                        ? (int?)ownedCarrier.Address : null,
+                    startup = ship.Startup, engineTimer = ship.EngineTimer, retired = ship.Retired, phase = ship.Motion?.Phase,
+                    step = ship.Motion?.Step, turn = ship.Motion?.TurnTimer, drop = ship.Motion?.DropTimer,
+                    horizontal = ship.Motion?.Horizontal, bob = ship.Motion?.Bob, finished = ship.Motion?.Finished
+                } : null,
+                rescueShot = e is XSharp.Enemies.X1.IntroRescueShot blast ? new
+                {
+                    phase = blast.ShotPhase, step = blast.ShotStep, image = blast.ShotImage, ticks = blast.ShotTicks
+                } : null,
                 vilePose = e is XSharp.Enemies.X1.RoadAttackerPassenger armor ? new
                 {
                     image = armor.PoseImage, ticks = armor.PoseTicks, right = armor.Direction == Direction.RIGHT,
@@ -242,7 +286,7 @@ internal static partial class Program
         };
         trace.WriteLine(JsonSerializer.Serialize(new
         {
-            clip, frame, upload, opening = TraceOpening(engine), gameplayTick = engine.FrameCounter, rescuePlayer, password,
+            clip, frame, upload, carrierSounds, opening = TraceOpening(engine), gameplayTick = engine.FrameCounter, rescuePlayer, password,
             dialogue = engine.Entities.OfType<XSharp.Enemies.X1.RoadAttackerCarrier>()
                 .Where(c => c.Alive && !c.MarkedToRemove && c.WindowState != null)
                 .Select(c => new { window = c.WindowState, text = c.TextState }).SingleOrDefault(),
@@ -304,11 +348,20 @@ internal static partial class Program
             }
 
             int frame = 1;
+            var carrierSounds = new List<int>();
+            void RecordSound(XSharp.Engine.Sound.NativeSoundRequest request)
+            {
+                if (request.Game == OriginalGame.X1 && request.Context == "Common" &&
+                    request.Source == typeof(XSharp.Enemies.X1.RoadAttackerCarrier).FullName &&
+                    request.Command is 0x18 or 0x19)
+                    carrierSounds.Add(request.Command);
+            }
             void RecordSample(byte? upload = null)
             {
                 RequireMutedOutput(engine);
                 Require(engine.Demo.Position == consumed + frame, $"Input not consumed at {clip}/{frame}");
-                TraceScene(trace, engine, clip, frame, upload ?? engine.PendingX1MusicCommand);
+                TraceScene(trace, engine, clip, frame, upload ?? engine.PendingX1MusicCommand, carrierSounds);
+                carrierSounds.Clear();
                 var p = engine.Player;
                 var view = engine.WorldCameraLeftTop.RoundToFloor();
                 var actors = engine.Entities.OfType<Sprite>().Where(s => (s.Alive || s.Spawning) && !s.MarkedToRemove &&
@@ -372,6 +425,7 @@ internal static partial class Program
                 host.RestoreDemoState(state);
                 engine.Demo.StartInputPlayback(movie, frame);
             }
+            engine.NativeSoundRequested += RecordSound;
             engine.NativeMusicRequested += DuringUpload;
             try
             {
@@ -468,6 +522,7 @@ internal static partial class Program
             }
             finally
             {
+                engine.NativeSoundRequested -= RecordSound;
                 engine.NativeMusicRequested -= DuringUpload;
             }
             if (continuous)

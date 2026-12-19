@@ -168,6 +168,9 @@ public partial class CommonEnemyIntegrationTests
         Assert.Equal(!pending, line.Alive);
         Assert.Equal(pending, engine.spawnedEntities.Contains(line));
         Assert.Empty(crossings);
+        SplitterTriggerDirection? imported = pending ? null : previous == 0
+            ? SplitterTriggerDirection.FORWARD : SplitterTriggerDirection.BACKWARD;
+        Assert.Equal(imported, line.LastObservedSide(player));
         if (pending)
             return;
 
@@ -175,10 +178,13 @@ public partial class CommonEnemyIntegrationTests
         // crossing independently of the selection of a real graphics bank.
         line.Forward = line.Backward = 0;
         player.Origin = (previous == 0 ? 5023 : 5024, 384);
+        // Moving X does not update the latch until the line is dispatched.
+        Assert.Equal(imported, line.LastObservedSide(player));
         line.PreThink();
         line.DoFrame();
         Assert.Equal(previous == 0 ? SplitterTriggerDirection.BACKWARD : SplitterTriggerDirection.FORWARD,
             Assert.Single(crossings));
+        Assert.Equal(crossings[0], line.LastObservedSide(player));
     }
 
     // X1 Intro. Integer left edge immediately before and after the last camera step
@@ -281,6 +287,8 @@ public partial class CommonEnemyIntegrationTests
         }
         Step(99);
         Assert.Empty(crossings);
+        if (native)
+            Assert.Equal(SplitterTriggerDirection.BACKWARD, trigger.LastObservedSide(player));
         Step(100);
         if (!native)
         {
@@ -288,6 +296,7 @@ public partial class CommonEnemyIntegrationTests
             return;
         }
         Assert.Equal(new[] { SplitterTriggerDirection.FORWARD }, crossings);
+        Assert.Equal(SplitterTriggerDirection.FORWARD, trigger.LastObservedSide(player));
         engine.Camera.SetOrigin(292, 128, false);
         Step(100);
         Assert.False(trigger.MarkedToRemove);
@@ -298,13 +307,17 @@ public partial class CommonEnemyIntegrationTests
         if (game != "X1")
             FinishRemoval(trigger);
         Assert.False(trigger.Alive);
+        Assert.Null(trigger.LastObservedSide(player));
         var scanner = Assert.Single(engine.Entities.OfType<CameraEventSpawner>());
         scanner.OnCameraUpdated();
         engine.Camera.SetOrigin(224, 128, false);
         scanner.OnCameraUpdated();
         Assert.True(trigger.Spawning);
+        Assert.Null(trigger.LastObservedSide(player));
         FinishSpawn(trigger);
+        Assert.Null(trigger.LastObservedSide(player));
         Step(101);
+        Assert.Equal(SplitterTriggerDirection.FORWARD, trigger.LastObservedSide(player));
         Assert.Equal(2, crossings.Count);
         Step(99);
         Assert.Equal(3, crossings.Count);

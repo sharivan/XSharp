@@ -49,8 +49,8 @@ public sealed class CameraEventSpawner : Entity, ICameraUpdateObserver
         // resident when the first moving column exposes a trigger.
         var events = SnesObjectPoolController.GetOrCreate(engine, 0x1D08, 16, 16, Content.OriginalGame.X1);
         if (events.Pool.IsVacant(0) && engine.Entities.OfType<Logical.HighwayLight>()
-            .FirstOrDefault(e => (e.Spawning || e.Alive) && !e.MarkedToRemove) is { } light)
-            events.TryReserveUntilDeath(light, out _);
+            .FirstOrDefault(e => e.Spawning && !e.MarkedToRemove) is { } light)
+            light.ReserveController(events);
         return events;
     }
 
@@ -74,10 +74,11 @@ public sealed class CameraEventSpawner : Entity, ICameraUpdateObserver
             if (!entity.CanSpawnFromProximity())
                 continue;
             if (Engine.UseOriginalObjectSlots && Engine.CurrentGame == Content.OriginalGame.X1 && Engine.CurrentLevel == 0 &&
-                entity is Triggers.CameraLockTrigger { X1RegionIndex: not null } or Triggers.ChangeDynamicPropertyTrigger)
+                entity is Triggers.CameraLockTrigger { X1RegionIndex: not null } or Triggers.ChangeDynamicPropertyTrigger
+                    or Triggers.CheckpointTriggerOnce { Activation: not Triggers.CheckpointActivation.Touch })
             {
-                // $00 locks and $15..1A splitters compete for the same free
-                // entry. Their coordinates are not actor subpixels.
+                // $00 locks, $0B checkpoints and $15..1A splitters share
+                // the first free controller without inheriting actor subpixels.
                 if (!IntroEventSlots(Engine).TryReserveUntilDeath(entity, out var slot)) continue;
                 entity.CameraEventSlotAddress = slot.Address;
             }

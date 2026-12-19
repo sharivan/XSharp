@@ -53,6 +53,10 @@ public class SplitterTrigger : BaseTrigger
     // Native dynamic splitters retain their last observed side in local state $02.
     private readonly Dictionary<int, SplitterTriggerDirection> observedSides = [];
 
+    /// <summary>Last side recorded for an activator during this spawn, before any further movement.</summary>
+    public SplitterTriggerDirection? LastObservedSide(Entity entity) =>
+        Alive && !Spawning && entity != null && observedSides.TryGetValue(entity.Index, out var side) ? side : null;
+
     private SplitterTriggerDirection SideOf(Entity target)
     {
         var point = target.GetVector(TouchingVectorKind).RoundToFloor();

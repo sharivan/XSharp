@@ -7,6 +7,7 @@ using XSharp.Enemies.X1;
 using XSharp.Engine.Parity;
 using XSharp.Engine;
 using XSharp.Engine.Content;
+using XSharp.Engine.Demos;
 using XSharp.Engine.Entities;
 using XSharp.Engine.Games;
 using XSharp.Engine.Entities.Logical;
@@ -286,6 +287,45 @@ public sealed class CameraPresentationProductionTests
 
     [HostTheory]
     [InlineData("direct3d11")]
+    public void X1HighwayLightRestoreRebindsThePendingMarkerAndRenderedPalette(string driver)
+    {
+        RunHost(driver, "00", engine =>
+        {
+            var host = (IDemoStateHost)engine;
+            var original = engine.Entities.OfType<HighwayLight>().Single();
+            original.RestoreIntro(new byte[8192], new X1StageOpening(164));
+            int marker = original.CameraEventSlotAddress;
+            Assert.InRange(marker, 0x1928, 0x1D07);
+            var snapshot = host.CaptureDemoState();
+            engine.EndHighwayOpening();
+            Assert.InRange((int)original.CameraEventSlotAddress, 0x1D08, 0x1E07);
+
+            host.RestoreDemoState(snapshot);
+            var restored = engine.Entities.OfType<HighwayLight>().Single();
+            Assert.NotSame(original, restored);
+            Assert.Equal(marker, (int)restored.CameraEventSlotAddress);
+            engine.EndHighwayOpening();
+            Assert.InRange((int)restored.CameraEventSlotAddress, 0x1D08, 0x1E07);
+
+            // Leave the old controller unlit and walk into the first shaded area.
+            engine.Player.GodMode = true;
+            engine.Input = GameKeys.RIGHT;
+            bool sawShade = false;
+            engine.InspectColors = (owner, _) =>
+            {
+                if (owner != engine.Player.FadingControl || restored.Control.Level == 0 || sawShade)
+                    return;
+                CheckSubtraction(engine.ForegroundPalette, engine.World.ForegroundLayout.Palette, restored.Control.Level);
+                sawShade = true;
+            };
+            for (int i = 0; i < 280 && !sawShade; i++)
+                BaseEngine.RunSingleFrame();
+            Assert.True(sawShade);
+        }, useOriginalObjectSlots: true);
+    }
+
+    [HostTheory]
+    [InlineData("direct3d11")]
     [InlineData("opengl")]
     public void HighwayLightAffectsOnlyForegroundAndHighObjectBanks(string driver)
     {
@@ -505,7 +545,7 @@ public sealed class CameraPresentationProductionTests
         }
     }
 
-    private static void RunHost(string driver, string stage, Action<CameraProbeEngine> check)
+    private static void RunHost(string driver, string stage, Action<CameraProbeEngine> check, bool useOriginalObjectSlots = false)
     {
         Exception? failure = null;
         var thread = new Thread(() =>
@@ -523,6 +563,7 @@ public sealed class CameraPresentationProductionTests
                     new LevelTestGameManager(level), engine =>
                     {
                         engine.ConsoleAutoConfig = false;
+                        engine.UseOriginalObjectSlots = useOriginalObjectSlots;
                         engine.RegisterAssetAssembly(Assembly.LoadFrom(Path.Combine(root, "XSharp.Assets.X1.dll")));
                         engine.PlayerProfile = PlayerProfile.X1Strict;
                         if (stage == "08")

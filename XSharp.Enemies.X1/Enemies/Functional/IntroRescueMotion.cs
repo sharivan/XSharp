@@ -1,3 +1,4 @@
+using XSharp.Gameplay.X2;
 using XSharp.Math.Fixed.Geometry;
 
 namespace XSharp.Enemies.X1;
@@ -11,7 +12,44 @@ internal sealed class IntroRescueMotion
     internal int AllyPhase, AllyStep, DustCount;
     internal bool Recall, Pan, Board, Fired;
     private bool secondCharge;
-    internal bool ShotVisible => shotAge >= 0 && (secondCharge ? shotAge < 45 : impact == 0);
+    internal bool ShotActive => shotAge >= 0;
+    internal bool ShotVisible => shotAge > 0 && !outside;
+    private bool outside;
+    private Vector contact;
+
+    // $81:A5CA..A709. Allocation precedes the weapon pass by one update.
+    // The collision pass selects 08/00 after advancing the flight script.
+    internal (int Phase, int Step, int Image, int Ticks) ShotState
+    {
+        get
+        {
+            if (shotAge <= 0)
+                return default;
+            if (!secondCharge && impact >= 2)
+            {
+                // $AF:AB60. Step 02 keeps the initial pose while the controller
+                // acknowledges the hit. The terminal bit precedes retirement.
+                return impact switch
+                {
+                    2 => (8, 2, 0, 2),
+                    3 or 4 => (8, 4, 0, 5 - impact),
+                    <= 8 => (8, 4, 1, 9 - impact),
+                    12 => (8, 6, 0, 1),
+                    _ => (8, 4, 0, 2 - (impact - 9) % 2)
+                };
+            }
+            if (shotAge <= 10)
+                return (2, shotAge == 10 ? 2 : 0, System.Math.Min(3, (shotAge - 1) / 2), 2 - (shotAge - 1) % 2);
+
+            // $AF:AB52. The launch dispatch advances the script once.
+            var (image, ticks) = ((shotAge - 10) % 6) switch
+            {
+                0 => (4, 2), 1 => (4, 1), 3 => (6, 2), 4 => (6, 1), _ => (5, 1)
+            };
+            return outside ? (8, 6, image, ticks) : !secondCharge && impact == 1
+                ? (8, 0, image, ticks) : (2, 2, image, ticks);
+        }
+    }
     // $88:A744 spawns shot $1C. Receiver 3 reads $86:EFD7 + $1C.
     internal const int RescueDamage = 16;
     internal bool HitThisUpdate => impact == 1;
@@ -52,11 +90,28 @@ internal sealed class IntroRescueMotion
         Ally = new Vector(left - 48, 431) + fraction;
     }
 
-    internal void Advance(IntroArmorCombat armor, Func<X1TerrainSample, byte> terrain)
+    internal void Advance(IntroArmorCombat armor, Func<X1TerrainSample, byte> terrain, int? cameraRight = null)
     {
         MusicRequested = Pan = Fired = false;
-        if (ShotVisible && ++shotAge > 10)
-            Shot += (5, 0);
+        if (ShotActive)
+        {
+            if (outside || !secondCharge && impact >= 12)
+                shotAge = -1;
+            else if (!secondCharge && impact > 0)
+            {
+                // $81:A6BC copies the contact point (+33/+35) to the position words.
+                if (impact == 1)
+                    Shot = contact;
+            }
+            else if (++shotAge > 10)
+            {
+                Shot += (5, 0);
+                // $82:80B4 hides the shot one update before $81:A705 frees it.
+                // The standalone controller assumes the completed 3/8 pan.
+                int edge = cameraRight ?? Ally.X.Floor() + 256 * 5 / 8;
+                outside = secondCharge && Shot.X.Floor() >= edge + 32;
+            }
+        }
 
         if (impact > 0)
         {
@@ -81,6 +136,7 @@ internal sealed class IntroRescueMotion
                 {
                     Fired = true;
                     shotAge = 0;
+                    outside = false;
                     Shot = Ally.RoundToFloor() + (22, -3);
                 }
                 if (charge == 223)
@@ -130,8 +186,15 @@ internal sealed class IntroRescueMotion
 
         // The first blast hits the occupied armor. The other makes it
         // jump on the following update before the projectile reaches it.
-        if (impact == 0 && shotAge > 10 && Shot.X.Floor() >= armor.Position.X.Floor() - 29)
+        if (impact == 0 && shotAge > 10)
         {
+            // $86:CF3B (armor looking left) and $86:C046 (shot looking right).
+            // Use the same inclusive overlap and midpoint as X1FullCharge.
+            var target = armor.Position + new Box((1, -2), (-8, -36), (8, 36));
+            var projectile = Shot + new Box((6, 0), (-19, -9), (19, 9));
+            if (!X2BusterControl.Intersects(target, projectile))
+                return;
+            contact = X2BusterControl.ContactPoint(target, projectile, Shot);
             impact = 1;
             armor.Phase = 0x1C;
             armor.Step = 0;

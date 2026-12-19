@@ -42,6 +42,8 @@ public abstract partial class BaseEngine
         highwayPalettes = null;
     }
 
+    internal void EndHighwayOpening() => highwayLight?.EndOpening();
+
     private void BeginHighwayLighting()
     {
         if (highwayLight is not { Enabled: true, Alive: true, MarkedToRemove: false })

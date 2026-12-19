@@ -11,6 +11,90 @@ namespace XSharp.Tests;
 public partial class CommonEnemyIntegrationTests
 {
     [Theory]
+    [InlineData(4)]
+    [InlineData(16)]
+    public void X1IntroCheckpointCompetesForTheFirstFreeControllerUntilCrossing(int occupied)
+    {
+        engine.UseOriginalObjectSlots = true;
+        var trigger = PrepareCheckpointTrigger(1, 0, 3649, 384);
+        var pool = CameraEventSpawner.IntroEventSlots(engine).Pool;
+        for (int i = 0; i < occupied; i++)
+            Assert.True(pool.TryAllocate(5000 + i, out _));
+        engine.Camera.SetOrigin(3649, 384, false);
+        Assert.Single(engine.Entities.OfType<CameraEventSpawner>()).OnCameraUpdated();
+        if (occupied == 16)
+        {
+            Assert.False(trigger.Spawning || trigger.Alive);
+            Assert.Equal(0, trigger.CameraEventSlotAddress);
+            return;
+        }
+
+        Assert.True(trigger.Spawning);
+        Assert.Equal(0x1D48, trigger.CameraEventSlotAddress);
+        Assert.True(pool.TryGetOwnedSlot(trigger.Index, out var slot));
+        Assert.Equal(0x1D48, slot.Address);
+        engine.spawnedEntities.Remove(trigger);
+        FinishSpawn(trigger);
+        engine.Player.Origin = (3649, 384);
+        trigger.PreThink();
+        trigger.DoFrame();
+        Assert.False(trigger.Triggered);
+        Assert.False(pool.IsVacant(4));
+        engine.Player.Origin = (3650, 384);
+        trigger.PreThink();
+        trigger.DoFrame();
+        Assert.True(trigger.Triggered);
+        Assert.Equal(1, engine.CurrentCheckpoint.Point);
+        FinishRemoval(trigger);
+        Assert.True(pool.IsVacant(4));
+        Assert.Equal(0, trigger.CameraEventSlotAddress);
+    }
+
+    [Theory]
+    [InlineData("0100000000410E0080010B0106FB0000", true)]
+    [InlineData("0101000000410E0080010B0106FB0000", false)]
+    public void X1IntroCheckpointRestoresItsControllerBeforeTheCameraRescan(string record, bool pending)
+    {
+        engine.UseOriginalObjectSlots = true;
+        var trigger = PrepareCheckpointTrigger(1, 0, 3649, 384);
+        engine.Camera.SetOrigin(3649, 384, false);
+        var ram = new byte[8192];
+        // Intro clip 2, samples 37 and 38. The first dispatch increments +1 once.
+        Convert.FromHexString(record).CopyTo(ram, 0x1D48);
+        engine.RestoreX1CameraLocks(ram);
+        engine.RestartImportedCameraEvents([]);
+        Assert.Equal(pending, trigger.Spawning);
+        Assert.Equal(!pending, trigger.Alive);
+        Assert.Equal(pending, engine.spawnedEntities.Contains(trigger));
+        Assert.Equal(0x1D48, trigger.CameraEventSlotAddress);
+        var pool = CameraEventSpawner.IntroEventSlots(engine).Pool;
+        Assert.True(pool.IsVacant(0));
+        Assert.False(pool.IsVacant(4));
+        Assert.Equal(0, engine.CurrentCheckpoint.Point);
+        Assert.False(trigger.Triggered);
+    }
+
+    [Theory]
+    [InlineData(0, 0)] // Vacant record with stale coordinates.
+    [InlineData(1, 2)] // The lock and splitter phase is invalid for a checkpoint.
+    [InlineData(5, 0x42)]
+    [InlineData(8, 0x81)]
+    [InlineData(11, 0x02)]
+    [InlineData(11, 0x41)]
+    [InlineData(11, 0x81)]
+    public void X1IntroCheckpointIgnoresUnrelatedControllerRecords(int offset, byte value)
+    {
+        engine.UseOriginalObjectSlots = true;
+        var trigger = PrepareCheckpointTrigger(1, 0, 3649, 384);
+        var ram = new byte[8192];
+        Convert.FromHexString("0101000000410E0080010B0106FB0000").CopyTo(ram, 0x1D48);
+        ram[0x1D48 + offset] = value;
+        engine.RestoreX1CameraLocks(ram);
+        Assert.False(trigger.Spawning || trigger.Alive);
+        Assert.Equal(0, trigger.CameraEventSlotAddress);
+    }
+
+    [Theory]
     [InlineData(0x01, 100.75, 240, 101, 240)]
     [InlineData(0x81, 101, 240, 100.75, 240)]
     [InlineData(0x41, 300, 100.75, 300, 101)]
@@ -92,7 +176,7 @@ public partial class CommonEnemyIntegrationTests
         Assert.Equal(1, engine.CurrentCheckpoint.Point);
     }
 
-    private CheckpointTriggerOnce PrepareCheckpointTrigger(int? parameter, int current)
+    private CheckpointTriggerOnce PrepareCheckpointTrigger(int? parameter, int current, int x = 100, int y = 100)
     {
         PrepareEventSpawning();
         Target();
@@ -109,11 +193,11 @@ public partial class CommonEnemyIntegrationTests
         fixture["checkpoints/checkpoints.json"] = JsonSerializer.SerializeToNode(new[] { new { }, new { }, new { } })!;
         if (parameter.HasValue)
             fixture["events/native.json"] = JsonSerializer.SerializeToNode(new[] {
-                new { type = 2, id = 0x0B, x = 100, y = 100, subtype = parameter.Value }
+                new { type = 2, id = 0x0B, x, y, subtype = parameter.Value }
             })!;
         fixture["entities/entities.json"].AsArray().Add(JsonSerializer.SerializeToNode(new
         {
-            ClassName = "trigger_checkpoint", Properties = new { id = 1, origin = new { x = 100, y = 100 } }
+            ClassName = "trigger_checkpoint", Properties = new { id = 1, origin = new { x, y } }
         }));
         using var archive = LevelPackageTests.Archive(fixture);
         foreach (var action in LevelEntityLoader.Prepare(LevelPackage.Read(archive))) action(engine);

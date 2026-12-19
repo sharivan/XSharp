@@ -168,6 +168,7 @@ internal sealed partial class RoadAttackerPassenger : ICapturePausePolicy
         shot.Right = right;
         shot.Origin = origin;
         shot.Spawn();
+        shot.Visible = false;
         if (slots != null)
         {
             if (!slots.TryReserveUntilDeath(shot, out var slot))
@@ -193,6 +194,7 @@ internal sealed class IntroStunShot : Sprite
     internal EntityReference<RoadAttackerPassenger> Owner;
     internal bool Right;
     private IntroStunMotion motion;
+    internal bool Attached => motion?.Attached == true;
     private bool initialized;
     public override int ControllerPriority => 200;
 
@@ -215,6 +217,9 @@ internal sealed class IntroStunShot : Sprite
         base.OnSpawn();
         CheckTouchingEntities = CheckCollisionWithWorld = CheckCollisionWithSolidSprites = false;
         KillOnOffscreen = false;
+        // $81:B3E3 initializes and returns before $82:80B4 submits anything.
+        // The first movement below computes visibility on the following update.
+        Visible = false;
         initialized = false;
         motion = new(Origin);
         if (Engine.Player is { } player)

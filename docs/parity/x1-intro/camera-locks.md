@@ -72,5 +72,60 @@ At 1:0 the first two locks occupy `$1D18` and `$1D38`. At 3:0 the line at
 (5024, 384) occupies `$1D28` with `$1D18` vacant. The focused C# cases
 exercise both gaps, the last slot at `$1DF8`, the retirement boundary and
 the resident fallback. Python tests reject a shifted slot, extra or missing
-controller, swapped type, wrong phase or nonzero fraction. The event check
-excludes the highway light's own lifecycle and splitter side history.
+controller, swapped type, wrong phase or nonzero fraction.
+
+## Record contents
+
+`audit_camera_records` includes the placement and phase check, plus
+[splitter side history](splitter-retirement.md#observed-side). The
+five-byte WRAM event records follow 257 column offsets at `$7E:F800`.
+The allocator at `$80:DD8F` stores the selected record's address at
+`+$0C`. The verifier resolves that address to the exported event index
+using `$FA02 + 5 × index`, including other event types in the numbering.
+The mapped position, kind and parameter must agree with the live actor.
+
+For initialized locks the verifier checks the region address and all
+four runtime bounds against the table reached through `$86:E4FC`. The
+selected `$86:ECD0` entry writes the bottom scroll limit to `$1E6E`.
+Adding the 224-pixel viewport gives the trigger's world-space maximum Y.
+The final scratch words at `+6` and `+8` must equal world scroll Y + 320
+and Y − 64, respectively. The current scroll includes shake.
+
+The seven-clip run matched on all 4,494 event observations across 9,342
+samples. The comparison validates the semantic fields and the captured lifecycle
+flags. It does not compare raw allocator memory. In pending locks and
+dynamic lines, the dispatcher leaves bytes `+4` and `+7` from the previous
+occupant, and the line test ignores them. Damage tests
+flip each of the 16 bytes of an initialized lock and each of the 14
+meaningful bytes of an initialized dynamic line. The light's independent
+controller is outside this check.
+
+## Checkpoint $0B in the shared event pool
+
+In the [falling floor clip](2.json) the [highway light](highway-lifetime.md),
+locks 2 and 3 and a vertical splitter already own the first four slots.
+When camera left advances from 3389 to 3393 at 2:37, the scanner reserves
+`$1D48` for type 2, ID `$0B`. The pointer `$FB06` at `+$0C` selects event
+52 in the exported level. Its marker is (3649, 384) and its parameter
+`$01` selects checkpoint 1 with activation `PastX`.
+
+| Clip 2 samples | Slot `$1D48` | Respawn point at `$1F81` |
+| --- | --- | --- |
+| 36 | Vacant | 0 |
+| 37 | Pending, phase 0 | 0 |
+| 38–116 | Phase 1 after the first dispatch at `$81:FF22` | 0 |
+| 117 | Released, marker and ID still present | 1 |
+
+Lock 2 leaves `$1D18` at 2:94. The checkpoint keeps its original slot.
+Player X goes from 3648.875 at 2:116 to 3650.34375 at 2:117. The
+controller requires integer X **greater than** 3649. Recording the new
+respawn point leaves the active camera limits intact.
+
+[The checkpoint audit](../../../tools/parity/x1_intro_locks.py) matched
+all 80 occupied records and all absences in the continuous run. It checks
+the slot, pending state, marker, activation, target and trigger flag
+separately from the 4,494 lock and line observations. The capture skips
+equality with the marker and includes no independent start mid-reservation.
+[Engine tests](../../../XSharp.Tests/StreamedCheckpointTests.cs) cover
+equality, a full pool and restoring both phases before the camera rescan.
+Hand-authored touch triggers stay outside this comparison.

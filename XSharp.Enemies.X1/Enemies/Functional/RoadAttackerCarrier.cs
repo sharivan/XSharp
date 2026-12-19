@@ -18,6 +18,10 @@ internal sealed partial class RoadCarrierMotion
 {
     private static ReadOnlySpan<int> Durations => [200, 30, 100, 60];
     private int x8, y2, bob = -1;
+    internal int Bob => bob;
+    internal const byte EnginePeriod = 30;
+    internal byte EngineTimer = EnginePeriod;
+    internal bool EnginePulseRequested { get; private set; }
     internal int Phase, Horizontal, TurnTimer, DropTimer;
     internal int Step, CameraLeft = -1;
     internal Vector Arrival;
@@ -39,8 +43,17 @@ internal sealed partial class RoadCarrierMotion
     internal void Advance(int playerX, bool even, Func<int> random, Action<Vector> emit, int retired,
         Func<X1TerrainSample, byte> terrain, bool roadOccupied = false, CarrierSignals signals = default)
     {
+        EnginePulseRequested = false;
         if (Finished)
             return;
+        // $88:9439 decrements +$39 before motion. Above the threshold
+        // the timer still wraps, but there is no request for command $19.
+        EngineTimer = unchecked((byte)(EngineTimer - 1));
+        if (EngineTimer == 0)
+        {
+            EngineTimer = EnginePeriod;
+            EnginePulseRequested = y2 >= 256 * 2;
+        }
         switch (Phase)
         {
             case 0:
@@ -202,6 +215,10 @@ public sealed partial class RoadAttackerCarrier : Entity, IX1MusicTransferClient
     private const int PageLoadTicks = 17;
     private const int InitialX = 7040, InitialY = 256;
     private int startup, retired;
+    internal int Startup => startup;
+    internal int Retired => retired;
+    internal byte? EngineTimer => startup > 0 ? motion?.EngineTimer ?? RoadCarrierMotion.EnginePeriod : null;
+    internal RoadCarrierMotion Motion => motion;
     private X1HorizontalShakeControl arrivalShake = new();
     private SteppedShakeControl landingShake = new();
     private bool arrivalRequested, approaching;
@@ -380,6 +397,8 @@ public sealed partial class RoadAttackerCarrier : Entity, IX1MusicTransferClient
                 // $88:93BA calls $84:A316. The camera consumes tick one
                 // before displaying the first row of the page transfer.
                 // $88:93D5 sets the logical position before the hull is visible.
+                // $88:93C4 requests the approach sound while BG2 is hidden.
+                Engine.PlayNativeSound(XSharp.Engine.Content.OriginalGame.X1, 0x18, "Carrier approach", GetType().FullName);
                 Origin = new Vector(InitialX, InitialY);
                 arrivalShake.Begin(250, 3, 1);
                 arrivalShake.Advance();
@@ -409,6 +428,11 @@ public sealed partial class RoadAttackerCarrier : Entity, IX1MusicTransferClient
         // $88:9474 applies the vertical offset after dispatch on even $0B9C ticks.
         motion.Advance(x, (player.X1LogicPhase & 1) == 0, () => Engine.RNG.NextValue(), Emit, retired, SampleRoad,
             occupied, new CarrierSignals(targetX, recall, boarded, departureClear));
+        if (motion.EnginePulseRequested)
+            Engine.PlayNativeSound(XSharp.Engine.Content.OriginalGame.X1, 0x19, "Carrier engine", GetType().FullName);
+        // $88:969C repeats the approach cue when the second descent starts.
+        if (previous == 16 && motion.Step == 18)
+            Engine.PlayNativeSound(XSharp.Engine.Content.OriginalGame.X1, 0x18, "Carrier approach", GetType().FullName);
         if (motion.DecoderOverran)
             Engine.MissX1GraphicsDispatch(this);
         if (previous == 4 && motion.Step == 6 && Engine.RequestX1IntroMusic(this, 0x23))

@@ -14,6 +14,8 @@ public sealed class DemoController
 
     internal void EndReady()
     {
+        if (ImportingReady && host is BaseEngine engine)
+            engine.EndHighwayOpening();
         SetOpeningScroll(0);
         readyFrames = 0;
     }

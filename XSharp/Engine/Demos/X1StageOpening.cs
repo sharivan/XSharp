@@ -26,6 +26,11 @@ public readonly record struct X1StageOpening
     public int Phase => Remaining > Fill ? 0 : Remaining > 0 ? 2 : 4;
     public int Step => Remaining > Fill || HasReady ? 1 : 0;
     public bool HasReady => Remaining is > 0 and <= Allocated;
+    // $80:99D7 fills 32-pixel bands from above. The Intro marker at
+    // y=368 enters at scroll y=128 (bottom probe +240) and waits for
+    // the first small-effect dispatch, one tick after READY allocation.
+    public bool HasHighwayMarker => Remaining >= Allocated &&
+        Remaining <= Fill + 1 + (FillHeight - (368 - 240)) / RowHeight;
     public bool Initialized => HasReady && Remaining < Allocated;
     public int DelayTicks => Initialized ? System.Math.Max(0, Remaining - FirstVisible - 1) : 0;
     public bool Enabled => Remaining is > 0 and <= FirstVisible;

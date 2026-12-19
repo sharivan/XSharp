@@ -1,5 +1,7 @@
 # X1 Intro enemy observations
 
+[Paused investigation, results and open issues](handoff.md)
+
 The seven user movies are consecutive BizHawk 2.11 BSNESv115+ save-state
 segments from USA Rev 1. The last 8192 bytes of low WRAM sampled for each
 segment match the initial observation in the next segment. No input or RAM
@@ -52,6 +54,13 @@ controller or draw decision. Several actors can be active on one frame.
   image and atlas cell across 1,565 stationary observations.
 * [Camera controllers](camera-locks.md) check 2,112 locks and 2,382
   dynamic lines including allocation, first update and retirement.
+* [Checkpoint `$0B`](camera-locks.md#checkpoint-0b-in-the-shared-event-pool)
+  occupies shared slot `$1D48` for 80 samples in clip 2.
+* [Highway lighting](highway-lifetime.md) covers 25 pending marker
+  samples and 164 event samples before the first color scan.
+* [Event reservations](event-reservations.md) document the original
+  shared pool. The carrier request occupies 185 samples and foreground
+  edits occupy five.
 * [Imported effects](explosion-import.md) check visibility at sample zero
   before the camera can affect the next submission.
 * [Movement requests](player-request.md) retain the outgoing pose for
@@ -61,8 +70,12 @@ controller or draw decision. Several actors can be active on one frame.
   palette and frame geometry on 408 initialized car records.
 * [Road Attacker chassis](road-chassis.md) compares 4,948 wheel and
   shell records including their independent display flags.
+* [Vile's carrier](carrier-slot.md) checks 3,651 enemy records and
+  the timing of 54 engine requests and two approach cues.
 * [Vile's armor](vile-poses.md) covers 1,806 passenger records including
   the pending spawn, pilot, firing flash and recoil.
+* [Stun and rescue shots](rescue-shot.md) cover submission timing for
+  1,010 stun records (22 hidden) and 116 rescue records (three hidden).
 * [Player in the air](player-air.md) covers 1,619 jump and fall poses,
   including the shared apex and firing variants. Previously 558 differed.
 * [Buster](semicharged.md) checks 2,909 occupied shot records. It also
@@ -357,9 +370,15 @@ dotnet run -c Release --project tools/XSharp.X1MovieParity -- --intro-check-relo
 
 [Slot and contact measurements](slot-replay.json) cover all seven local
 segments, the uninterrupted chain and the diagnostic runs with supplied
-timing. The table above is the earlier baseline. Only the independent
-carrier imports include a separate check of the starting state.
-These measurements cannot establish whole-scene parity.
+timing. The table above is the earlier baseline. The first segment
+checks the loading task from frame zero. Independent starts of clips
+1–6 compare the imported state separately from the first input. Six
+shared boundary states are counted once in the continuous run.
+The current report includes the hidden camera records, splitter side,
+checkpoint, carrier audio and both rescue-sequence projectiles. The
+continuous transfer-timed run passes the recorded checks in all seven
+segments. Its matched fields and timing inputs are described in the
+[handoff](handoff.md). These measurements cannot establish whole-scene parity.
 
 Addresses below refer to the USA Rev 1 movie revision. The older extraction
 revision used for the source tests has different addresses.
@@ -638,7 +657,8 @@ The first crash creates a separate 48-byte actor ($1628, kind $08).
 $82:E5DA reads the two deck centers from $86:DA31/DA35, (2672,392)
 and (3312,424). $82:E623 removes the old roadway at center minus
 (128,40) using foreground patch 0 via $84:8011. In the Intro the stage
-table $84:B8A2 points to $84:C1B0, one vertical run of four maps followed
+table $84:B8A2 of the extraction revision points to $84:C1B0, one
+vertical run of four maps followed
 by three horizontal runs of fifteen. The replacement contains nonzero
 edge tiles. Clearing a rectangular region would lose those edges.
 $82:E664 accelerates the deck by 56 units per update and clears gravity
@@ -649,7 +669,9 @@ bottom offset is 23. The captured deck reaches Y=616 on frames 2386 and
 $82:E690 requests the landing edit through $83:FE75. Patch 1 starts
 112 pixels left of the deck center at Y=592. $82:BB50 applies patch 2
 at the wreck position minus (68,32). The three entries point to $84:C1B0,
-$84:C230 and $84:C2A9. The exporter reads their 49, 42 and 21 writes
+$84:C230 and $84:C2A9 in that revision. See the [Rev 1 address
+mapping](event-reservations.md) for the recorded movies. The exporter
+reads their 49, 42 and 21 writes
 and connects each ship to three separate `env_map_patch` entities via
 `OnDeckBreak`, `OnDeckLand` and `OnWreckSettle`. The last sends the
 unspent recoil to `ApplyWithXOffset`. With 32 HP the full displacement is
@@ -772,9 +794,12 @@ the runtime map patches, or the player's trajectory.
 **Status: incomplete.** Pursuit, proximity placement, carrier delivery and
 vehicle retirement are implemented, with captured-frame tests for the observed
 clips. A live level regression now covers the transition through both
-deliveries, the encounter and the player exit. Remaining work includes
-complete scene composition and continuous comparison of
-`TAScar`, `cars before Vile` and `Vile` with the original inputs.
+deliveries, the encounter and the player exit. The uninterrupted replay
+includes `TAScar`, `cars before Vile` and `Vile`. It checks the carrier
+slot, loading progress and flight timers in 3,651 samples. The two
+[rescue shots](rescue-shot.md) occupy 116 samples, including pending
+births, impact and retirement. Full scene composition, including the
+rendered poses of the participants, still needs verification.
 
 RoadAttackerTransfersShellMotionThroughPlayerCollisionUntilCarsBeforeVile
 warms the car controller with the recorded pursuit through clip 4 frame 580.
@@ -1158,7 +1183,8 @@ integration test loads this record from the shipped package in isolation
 and addresses it by targetname through the engine's input dispatcher.
 Regenerate with
 `python tools/levels/regenerate_levels.py --game X1 --stage 0`.
-$80:F63C calls $82:FB2F. Player X >= 7008 requests camera left limits
+[Event $0E](event-reservations.md) reaches $82:FB36 via $80:F626 in
+USA Rev 1. Player X >= 7008 requests camera left limits
 6976..7424 (right world edge 7680 at the native width). Once the camera
 reaches 6880 the event allocates type $1A on frame 930. The next 35
 updates cover the two page transfers and BG2 restoration on 931..965.
@@ -2582,12 +2608,15 @@ HP value there would otherwise put the controller in its death phase for
 the entire stage. A mid-stage import restores the scratch words as well
 as the intensity and phase.
 
-The continuous replay compares the 16 bytes of this controller in all
+The [opening audit](highway-lifetime.md) tracks the small-effect
+marker for 25 samples. It then checks the light in its own event slot
+for 164 samples through the READY handoff. The continuous replay
+compares the slot address and all 16 bytes of this controller in all
 8,922 gameplay samples from the teleport handoff to teardown. It checks
 that the controller is absent in the 186 password samples. The same
 replay checks the [Spiky controller and animation](spiky.md) in 115
 samples in the opening movie and seven in the falling floor movie.
-These counts exclude the initial load and READY sequence.
+The gameplay and Spiky counts exclude the initial load and READY sequence.
 
 XSharp prepares transient palettes at level precache. During the world
 pass it subtracts from both foreground priorities and the

@@ -185,8 +185,8 @@ namespace XSharp.Engine
                     SnesObjectPoolController.GetOrCreate(this, 0x1428, 64, 8).Pool.RestoreVacantRecords(ram);
                 }
                 if (start.Stage == 0)
-                    foreach (var light in Entities.OfType<Entities.Logical.HighwayLight>())
-                        light.Control.RestoreFromSlots(ram.Slice(0x1D08, 0x100));
+                    foreach (var light in Entities.OfType<Entities.Logical.HighwayLight>().ToArray())
+                        light.RestoreIntro(ram, start.ReadyFrames > 0 ? new X1StageOpening(start.ReadyFrames) : null);
                 cameraY = RestoreX1CameraState(ram, start.CameraX, start.CameraY, position.X.Floor());
             }
             // Changing the arm part can reset charge, so restore charge last.

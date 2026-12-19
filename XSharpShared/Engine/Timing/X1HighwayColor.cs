@@ -45,6 +45,13 @@ public sealed class X1HighwayColor
         customAnchors = parsed;
     }
 
+    /// <summary>Reset the event at stage entry, preserving the configured map anchors.</summary>
+    public void Reset()
+    {
+        Phase = Level = Left = Gap = Wait = 0;
+        Parameter = 4;
+    }
+
     /// <summary>Find the live event in the X1 logical object bank, as in $84:A20A.
     /// Import its scratch state without consuming an update.</summary>
     public bool RestoreFromSlots(ReadOnlySpan<byte> slots)

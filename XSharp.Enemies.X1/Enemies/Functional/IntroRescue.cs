@@ -286,7 +286,6 @@ public sealed partial class RoadAttackerCarrier : IPlayerPoseEffect
                 return;
             }
             ally = Engine.Entities.Create<Zero>();
-            blast = Engine.Entities.Create<IntroRescueShot>();
             var fraction = Vector.NULL_VECTOR;
             if (slots != null)
             {
@@ -300,12 +299,10 @@ public sealed partial class RoadAttackerCarrier : IPlayerPoseEffect
             rescue = new(actor.Combat, player.Origin, Engine.Camera.Left.Floor(), fraction);
             ally.Target.Origin = rescue.Ally;
             ally.Target.Spawn();
-            blast.Target.Spawn();
             return;
         }
 
-        if (ally.Target is not { MarkedToRemove: false } support ||
-            blast.Target is not { MarkedToRemove: false } projectile)
+        if (ally.Target is not { MarkedToRemove: false } support)
         {
             Kill();
             return;
@@ -316,7 +313,7 @@ public sealed partial class RoadAttackerCarrier : IPlayerPoseEffect
             XSharp.Engine.Entities.Effects.X1BossSmoke.EmitWithRandomDrift(actor.Combat.Position.RoundToFloor() + (17, -11));
         if (actor.Combat.Phase == 0x1C && player.X1LogicPhase == 0)
             EmitRecoilDust(actor.Combat);
-        rescue.Advance(actor.Combat, terrain);
+        rescue.Advance(actor.Combat, terrain, Engine.WorldCameraLeftTop.X.Floor() + Engine.Camera.Width.Floor());
         actor.SyncEscape(rescue);
         if (rescue.HitThisUpdate)
         {
@@ -342,12 +339,22 @@ public sealed partial class RoadAttackerCarrier : IPlayerPoseEffect
         support.SetPose(rescue.AllyPhase switch
         {
             2 when rescue.AllyStep == 2 => ZeroPose.Dash,
-            0 when rescue.ShotVisible => ZeroPose.Aim,
+            0 when rescue.ShotActive => ZeroPose.Aim,
             0 => ZeroPose.Charge,
             _ => ZeroPose.Idle
         });
-        projectile.Visible = rescue.ShotVisible;
-        projectile.Origin = rescue.Shot;
+        if (rescue.Fired)
+            blast = IntroRescueShot.Launch(rescue);
+        else if (blast?.Target is { MarkedToRemove: false } projectile)
+        {
+            if (rescue.ShotActive)
+                projectile.Sync(rescue);
+            else
+            {
+                projectile.Kill();
+                blast = null;
+            }
+        }
         if (rescue.MusicRequested)
             Engine.RequestX1IntroMusic(this, rescue.Standing ? (byte)0x26 : (byte)0x25);
         if (rescue.Fired)
@@ -450,6 +457,41 @@ public sealed partial class RoadAttackerCarrier : IPlayerPoseEffect
 
 internal sealed class IntroRescueShot : Sprite
 {
+    internal int ShotPhase, ShotStep, ShotImage, ShotTicks;
+    private Vector fractions;
+
+    // $88:A744 reserves a player weapon slot through $82:833E and writes
+    // only integer coordinates. Keep the previous occupant's fractional bytes.
+    internal static IntroRescueShot Launch(IntroRescueMotion controller)
+    {
+        var slots = Engine.UseOriginalObjectSlots
+            ? SnesObjectPoolController.GetOrCreate(Engine, 0x1228, 64, 8) : null;
+        if (slots?.Pool.HasFree == false)
+            return null;
+        IntroRescueShot shot = Engine.Entities.Create<IntroRescueShot>();
+        if (shot == null)
+            return null;
+        if (slots != null)
+        {
+            if (!slots.TryReserveUntilDeath(shot, out var slot))
+            {
+                shot.Kill();
+                return null;
+            }
+            shot.fractions = slot.ApplyFractions(Vector.NULL_VECTOR);
+        }
+        shot.Spawn();
+        shot.Sync(controller);
+        return shot;
+    }
+
+    internal void Sync(IntroRescueMotion controller)
+    {
+        (ShotPhase, ShotStep, ShotImage, ShotTicks) = controller.ShotState;
+        Origin = controller.Shot + fractions;
+        Visible = controller.ShotVisible;
+    }
+
     [Precache] internal static void Precache() => ZeroX1Art.Precache(Engine);
 
     protected override void OnCreate()

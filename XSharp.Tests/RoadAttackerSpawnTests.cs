@@ -2192,6 +2192,11 @@ public partial class CommonEnemyIntegrationTests
                 shot.DoFrame();
                 shot.PostThink();
             }
+            // $16 is reserved, then initialized, then submitted on its first movement.
+            if (frame is 692 or 792)
+                Assert.False(engine.Entities.OfType<IntroStunShot>().Single(s => s.Spawning).Visible);
+            if (frame is 693 or 694 or 793 or 794)
+                Assert.Equal(frame is 694 or 794, shots[^1].Visible);
             // The first panel takes Start on its creation tick. The grip
             // alone did not inhibit the pause menu in the preceding ticks.
             if (frame >= 781)
@@ -2459,7 +2464,7 @@ public partial class CommonEnemyIntegrationTests
         Assert.True(player.X1VictoryActive);
         Assert.Equal(new Vector(-138 / 256.0, 64 / 256.0), player.ControllerVelocity);
         Assert.True(Assert.Single(engine.Entities.OfType<Zero>()).MarkedToRemove);
-        Assert.True(Assert.Single(engine.Entities.OfType<IntroRescueShot>()).MarkedToRemove);
+        Assert.DoesNotContain(engine.Entities.OfType<IntroRescueShot>(), shot => !shot.MarkedToRemove);
     }
 
     [Theory]

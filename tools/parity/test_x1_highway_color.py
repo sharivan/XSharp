@@ -37,7 +37,8 @@ class HighwayColorTests(unittest.TestCase):
 
     def test_replay_checks_logical_lifetime_and_invisible_scratch_state(self):
         light = dict(Phase=0, Level=0, Left=4975, Gap=5, Wait=0, Parameter=0)
-        actor = dict(type='HighwayLight', Alive=True, MarkedToRemove=False, highwayLight=light)
+        actor = dict(type='HighwayLight', Alive=True, MarkedToRemove=False, highwayLight=light, cameraEventSlot=0x1D08)
+        self.assertEqual((False, False), audit_highway_light([dict(actor, cameraEventSlot=0x1D18)], self.frame))
         self.assertEqual((True, True), audit_highway_light([actor], self.frame))
         self.assertEqual((False, False), audit_highway_light([], self.frame))
         self.assertEqual((False, False), audit_highway_light([actor, actor], self.frame))

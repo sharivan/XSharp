@@ -2259,8 +2259,11 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
 
         // READY holds the world. The two teleport dispatches advance X1's
         // logic phase even though ordinary controllers have not started yet.
-        if (Demo.ReadyRemaining >= 0)
+        if (Demo.Opening is { } opening)
+        {
+            highwayLight?.AdvanceOpening(opening);
             return false;
+        }
         if (Demo.ImportingReady && Demo.ReadyRemaining is -1 or -2)
             Player.AdvanceImportedTeleportClock();
         if (Demo.ReadyRemaining == -1 && Demo.ImportingReady)
@@ -2268,6 +2271,7 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
             RNG.NextValue();
             RNG.NextValue();
             Player.BeginImportedTeleport();
+            highwayLight?.Control.Advance(Camera.Left.Floor());
             Player.Velocity = Vector.NULL_VECTOR;
             return false;
         }

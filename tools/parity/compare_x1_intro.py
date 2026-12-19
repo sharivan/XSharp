@@ -14,7 +14,11 @@ from audit_x1_lifetimes import PLACEMENTS
 from x1_intro_air import audit_air
 from x1_intro_request import audit_request
 from x1_intro_stand import audit_stand
-from x1_intro_locks import audit_camera_events, audit_locks
+from x1_intro_locks import audit_camera_events, audit_locks, audit_splitter_sides, audit_camera_records
+from x1_intro_carrier import audit_carrier, carrier_requests
+from x1_intro_stun import audit_stun
+from x1_intro_locks import audit_checkpoint
+from x1_intro_rescue_shot import audit_rescue_shot
 from x1_highway_cars import audit_cars
 from x1_road_chassis import audit_chassis
 from x1_vile_poses import audit_vile_poses
@@ -24,7 +28,7 @@ from x1_intro_dialogue import audit_dialogue, expected_text, expected_window
 from x1_intro_portraits import audit_portraits, expected_portraits
 from x1_highway import audit_highway
 from x1_spiky import audit_spiky
-from x1_intro_ready import check_ready_prefix
+from x1_intro_ready import check_ready_prefix, audit_highway_light
 from x1_health_drops import audit_health_drops
 from x1_intro_pulse import audit_hurt_pulses
 from x1_bomb_carrier import audit_bomb_carrier
@@ -647,24 +651,6 @@ def audit_charge(entities, frame):
     return len(native) == len(actual), [p[2:] for p in native] == [p[2:] for p in actual], native == actual
 
 
-def audit_highway_light(entities, frame):
-    """Check all 16 bytes, including scratch words on holds and table boundaries."""
-    slots = [i for i in range(0x1D08, 0x1E08, 16) if frame[i] and frame[i+10] == 0x11]
-    lights = [e.get('highwayLight') for e in entities if e['type'] == 'HighwayLight'
-              and (e['Alive'] or e['Spawning']) and not e['MarkedToRemove']]
-    if not (slots or lights):
-        return None
-    if len(slots) != 1 or len(lights) != 1 or lights[0] is None:
-        return False, False
-    light = lights[0]
-    state = bytearray(16)
-    state[0], state[1], state[4] = 1, light['Phase'], light['Level']
-    state[5:7] = light['Left'].to_bytes(2, 'little')
-    state[7:9] = light['Gap'].to_bytes(2, 'little')
-    state[9:12] = bytes((light['Wait'], 0x11, light['Parameter']))
-    return True, state == frame[slots[0]:slots[0]+16]
-
-
 def audit_splitters(entities, frame):
     """All dynamic lines, including a reserved slot before its first controller update."""
     native = sorted((int.from_bytes(frame[i+5:i+7], 'little'), int.from_bytes(frame[i+8:i+10], 'little'),
@@ -783,11 +769,23 @@ def compare(rows, native, scene, first, last, trace, clip, *, imported=False, gr
         counts['lockState'] += int(aligned)
         if not aligned:
             diff.setdefault('lockState', j)
-        events, aligned = audit_camera_events(entities, frame)
-        counts['cameraEventPresent'] += events
-        counts['cameraEventState'] += int(aligned)
-        if not aligned:
-            diff.setdefault('cameraEventState', j)
+        for label, audit in (('cameraEvent', audit_camera_events), ('cameraRecord', audit_camera_records),
+                             ('splitterSide', audit_splitter_sides), ('rescueShot', audit_rescue_shot),
+                             ('carrierSlot', audit_carrier), ('stunShot', audit_stun),
+                             ('checkpointSlot', audit_checkpoint)):
+            total, aligned = audit(entities, frame)
+            counts[label + 'Present'] += total
+            counts[label + 'State'] += int(aligned)
+            if not aligned:
+                diff.setdefault(label + 'State', j)
+        if clip >= 4:
+            expected = carrier_requests(scene, j)
+            counts['carrierApproach'] += expected.count(0x18)
+            counts['carrierPulse'] += expected.count(0x19)
+            aligned = sample.get('carrierSounds') == expected
+            counts['carrierAudioState'] += int(aligned)
+            if not aligned:
+                diff.setdefault('carrierAudioState', j)
         cars, car_errors = audit_cars(entities, frame, b)
         chassis, paired = audit_chassis(entities, frame)
         passengers, drawn, pose_errors = audit_vile_poses(entities, frame, held_oam.get(j))
@@ -1307,7 +1305,8 @@ def check_regressions(result):
     intro = result['clips'][0]['runs']['paced0']
     for name in ('paced0', 'chain', 'main0', 'transfers0'):
         check(result['clips'][0]['runs'][name].get('opening') ==
-              dict(samples=234, ready=164, initialized=163, enabled=130, forcedBlank=69),
+              dict(samples=234, ready=164, initialized=163, enabled=130, forcedBlank=69,
+                   highwayMarker=25, highwayLight=164),
               f'Incomplete stage load in {name}')
     for run_name, last in [('chain', 493), ('paced0', 1395)]:
         run = result['clips'][0]['runs'][run_name]
@@ -1499,9 +1498,14 @@ def check_regressions(result):
                 continue
             observed = run['initial']['exact']
             for metric, expected in (
-                    ('lockState', 1), ('cameraEventState', 1),
+                    ('lockState', 1), ('cameraEventState', 1), ('cameraRecordState', 1),
+                    ('splitterSideState', 1), ('splitterSidePresent', int(clip == 3)),
                     ('lockPresent', 2 if clip in (1, 2) else 0),
                     ('cameraEventPresent', (0, 2, 2, 1, 0, 0, 0)[clip]),
+                    ('rescueShotState', 1), ('rescueShotPresent', 0),
+                    ('stunShotState', 1), ('stunShotPresent', 0),
+                    ('checkpointSlotState', 1), ('checkpointSlotPresent', 0),
+                    ('carrierSlotState', 1), ('carrierSlotPresent', int(clip in (5, 6))),
                     ('standPresent', int(clip in (5, 6))), ('standPose', int(clip in (5, 6)))):
                 check(observed.get(metric, 0) == expected, f'Initial {metric} changed in {clip}/{name}')
         check(exact.get('highwayLightPresent') == exact.get('highwayLightOccupancy') ==
@@ -1510,8 +1514,17 @@ def check_regressions(result):
         for expected, fields in (
                 ((136, 114, 0, 6, 332, 223, 754)[clip], ('standPresent', 'standPose')),
                 ((1078, 804, 230, 0, 0, 0, 0)[clip], ('lockPresent',)),
-                ((2209, 804, 988, 80, 413, 0, 0)[clip], ('cameraEventPresent',)),
-                (continuous_run['frames'], ('lockState', 'cameraEventState')),
+                ((2209, 804, 988, 80, 413, 0, 0)[clip], ('cameraEventPresent', 'cameraRecordPresent')),
+                ((1131, 0, 758, 80, 413, 0, 0)[clip], ('splitterSidePresent',)),
+                ((0, 0, 0, 0, 241, 489, 2921)[clip], ('carrierSlotPresent',)),
+                (116 if clip == 6 else 0, ('rescueShotPresent',)),
+                (1010 if clip == 6 else 0, ('stunShotPresent',)),
+                (80 if clip == 2 else 0, ('checkpointSlotPresent',)),
+                ((0, 0, 0, 0, 6, 17, 31)[clip], ('carrierPulse',)),
+                (int(clip in (4, 6)), ('carrierApproach',)),
+                (continuous_run['frames'] if clip >= 4 else 0, ('carrierAudioState',)),
+                (continuous_run['frames'], ('lockState', 'cameraEventState', 'cameraRecordState', 'splitterSideState',
+                                            'carrierSlotState', 'rescueShotState', 'stunShotState', 'checkpointSlotState')),
                 ((366, 175, 588, 156, 267, 67, 0)[clip], ('airPresent', 'airPose')),
                 ((14, 8, 0, 2, 18, 19, 3)[clip], ('requestPresent', 'requestPose')),
                 (408 if clip == 0 else 0, ('carDrawPresent', 'carDrawState')),

@@ -65,9 +65,30 @@ class IntroReadyTests(unittest.TestCase):
         scene, records, rows = fixture()
         for engine_rows in (None, rows):
             trace = lines(records)
-            self.assertEqual(dict(samples=5, ready=3, initialized=2, enabled=1, forcedBlank=1),
+            self.assertEqual(dict(samples=5, ready=3, initialized=2, enabled=1, forcedBlank=1,
+                                  highwayMarker=0, highwayLight=0),
                              check_ready_prefix(scene, trace, engine_rows))
             self.assertEqual(records[-1], json.loads(next(trace)))
+
+    def test_marker_release_and_controller_initialization_are_separate_from_ready_allocation(self):
+        scene, records, _ = fixture()
+        scene = bytearray(scene)
+        scene[8192+0x1928:8192+0x1938] = bytes.fromhex('01000000008000007001190002FA0000')
+        actor = dict(type='HighwayLight', Alive=True, MarkedToRemove=False, cameraEventSlot=None,
+                     highwayMarker=dict(address=0x1928, x=128, y=368, kind=25, placement=0xFA02))
+        records[1]['entities'] = [actor]
+        for index in (2, 3, 4):
+            i = index * 8192 + 0x1D08
+            scene[i:i+16] = bytes.fromhex('01000000000000000000110400000000')
+            records[index]['entities'] = [dict(actor, cameraEventSlot=0x1D08, highwayMarker=None,
+                highwayLight=dict(Phase=0, Level=0, Left=0, Gap=0, Wait=0, Parameter=4))]
+        actual = check_ready_prefix(scene, lines(records))
+        self.assertEqual((1, 3), (actual['highwayMarker'], actual['highwayLight']))
+        for index, wrong in ((1, []), (2, [actor]), (4, [])):
+            bad = deepcopy(records)
+            bad[index]['entities'] = wrong
+            with self.subTest(index=index), self.assertRaisesRegex(ValueError, 'highway'):
+                check_ready_prefix(scene, lines(bad))
 
     def test_all_registers_and_ready_fields_are_required(self):
         scene, records, _ = fixture()

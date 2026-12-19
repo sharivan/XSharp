@@ -15,6 +15,7 @@ internal sealed partial class RoadCarrierMotion
             x8 = BinaryPrimitives.ReadUInt16LittleEndian(record[5..]) * 8 + (record[4] >> 5),
             y2 = BinaryPrimitives.ReadUInt16LittleEndian(record[8..]) * 2 + (record[7] >> 7),
             bob = BinaryPrimitives.ReadInt16LittleEndian(record[0x37..]),
+            EngineTimer = record[0x39],
             Phase = record[2],
             Step = record[3],
             Horizontal = BinaryPrimitives.ReadInt16LittleEndian(record[0x1A..]) >> 5,
