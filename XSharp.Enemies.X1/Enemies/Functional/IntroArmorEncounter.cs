@@ -19,10 +19,11 @@ internal sealed partial class RoadAttackerPassenger
     internal void BeginCombat(RoadAttackerArrival arrival)
     {
         Combat = new(arrival);
-        InitializeHealth(127);
         CheckTouchingEntities = true;
         ContactDamage = 2;
     }
+
+    public override bool OwnsWeaponCollisionPass => Engine.UpdatePlayerPhysicsBeforeActors;
 
     protected override Box GetHitbox() => Combat == null ? Box.EMPTY_BOX : new Box(-9, -38, 16, 72);
 
@@ -69,12 +70,16 @@ internal sealed partial class RoadAttackerPassenger
         if (capture != null)
         {
             capture.Grip(Combat);
-            player.SetCapturedPose(this, capture.Position, false, false);
+            player.SetCapturedPose(this, capture.Position, false, false, capture.ControllerVelocity);
         }
         if (center)
             carrier.CenterOnPlayer();
         Origin = Combat.Position;
         Direction = Combat.Right ? Direction.RIGHT : Direction.LEFT;
+        // $83:CFAC dispatches movement before $84:9B43 scans the player
+        // shots. A newly armed recoil starts moving the body next update.
+        if (OwnsWeaponCollisionPass)
+            CheckOriginalWeapons();
         if (Combat.Sound != 0)
             PlayNativeSound((byte)Combat.Sound, Combat.Sound == 0x3B ? "Armored dash" : "Armored footstep");
         if (Combat.Fist >= 0 && capture == null)
@@ -113,9 +118,16 @@ internal sealed partial class RoadAttackerPassenger
 
     internal bool StunActive { get; private set; } = true;
 
-    internal void SyncEscape(bool stunned)
+    internal void SyncEscape(IntroRescueMotion rescue)
     {
-        StunActive = stunned;
+        StunActive = rescue.StunActive;
+        if (rescue.HitThisUpdate)
+        {
+            // $83:CFCB restores $30 HP on a lethal hit. Only the recoil
+            // calculation ($83:CBBD) clamps the damage to seven.
+            var remaining = Health - IntroRescueMotion.RescueDamage;
+            InitializeHealth(remaining > 0 ? remaining : 0x30);
+        }
         Origin = Combat.Position;
         CurrentAnimation.CurrentFrame = Combat.Image switch
         {

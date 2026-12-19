@@ -14,7 +14,8 @@ public partial class Player
     private Vector? defeatControllerSpeed;
 
     /// <summary>Speed registers held by the action controller while physical movement is suspended.</summary>
-    public Vector ControllerVelocity => defeatControllerSpeed ?? Velocity;
+    public Vector ControllerVelocity => defeatControllerSpeed ?? captureControllerSpeed
+        ?? (EncounterHeld ? encounterControllerSpeed : null) ?? Velocity;
 
     internal void BeginBossDefeatHold(bool nativeExit)
     {
@@ -33,6 +34,7 @@ public partial class Player
     // Sample the center before the encounter releases its camera limits.
     public void BeginX1IntroExit()
     {
+        defeatControllerSpeed = ControllerVelocity;
         introExitCenter = Engine.Camera.Center.X.Floor();
         InputLocked = Invincible = true;
         Shooting = false;

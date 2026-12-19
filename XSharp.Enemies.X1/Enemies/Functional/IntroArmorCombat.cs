@@ -400,6 +400,10 @@ internal sealed class IntroCaptureMotion(Vector origin, bool left)
     private byte airborne = 2;
     private bool grounded;
     internal bool Ready => age >= 31 && grounded;
+    internal bool Started => age != 0;
+    // $81:8E90 initializes the speed from $86:BA3B on the first update
+    // after impact. The held pose stops integration but keeps both values.
+    internal Vector ControllerVelocity => new(FixedSingle.FromSubpixels(left ? -138 : 138), FixedSingle.FromSubpixels(-upward));
 
     internal void Grip(IntroArmorCombat armor)
     {
@@ -420,7 +424,7 @@ internal sealed class IntroCaptureMotion(Vector origin, bool left)
         if (age == 1 || Ready)
             return;
         upward = grounded ? -64 : upward - 64;
-        var moved = Position + new Vector(FixedSingle.FromSubpixels(left ? -138 : 138), FixedSingle.FromSubpixels(-upward));
+        var moved = Position + ControllerVelocity;
         AttachmentPoint = moved;
         var result = X1EnemyTerrain.Resolve(moved, (ushort)Position.X.Floor(), (ushort)Position.Y.Floor(),
             (short)upward, 64, airborne, false, new(0, -1, 7, 17, 8), terrain);

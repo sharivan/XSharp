@@ -12,6 +12,9 @@ internal sealed class IntroRescueMotion
     internal bool Recall, Pan, Board, Fired;
     private bool secondCharge;
     internal bool ShotVisible => shotAge >= 0 && (secondCharge ? shotAge < 45 : impact == 0);
+    // $88:A744 spawns shot $1C. Receiver 3 reads $86:EFD7 + $1C.
+    internal const int RescueDamage = 16;
+    internal bool HitThisUpdate => impact == 1;
     internal bool StunActive => impact <= 1;
     internal bool Standing => AllyPhase == 6;
     internal IntroCaptureMotion Player;
@@ -106,7 +109,7 @@ internal sealed class IntroRescueMotion
             impact = 1;
             armor.Phase = 0x1C;
             armor.Step = 0;
-            armor.Hit(7, true);
+            armor.Hit(RescueDamage, true);
             Recall = true;
         }
     }

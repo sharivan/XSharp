@@ -128,14 +128,15 @@ public sealed partial class RoadAttackerCarrier
             return;
         }
         rescue.Advance(actor.Combat, terrain);
-        actor.SyncEscape(rescue.StunActive);
+        actor.SyncEscape(rescue);
         if (player.CaptureOwner == actor)
         {
-            player.SetCapturedPose(actor, rescue.Player.Position, false, false);
+            player.SetCapturedPose(actor, rescue.Player.Position, false, false,
+                rescue.Player.Started ? rescue.Player.ControllerVelocity : player.ControllerVelocity);
             if (rescue.Standing)
             {
                 player.ReleaseCapture(actor, Vector.NULL_VECTOR);
-                player.BeginEncounterHold(this);
+                player.BeginEncounterHold(this, rescue.Player.ControllerVelocity);
             }
         }
         support.Origin = rescue.Ally;
@@ -183,8 +184,8 @@ public sealed partial class RoadAttackerCarrier
             }
             else
             {
-                Engine.Player.EndEncounterHold(this);
                 Engine.Player.BeginX1IntroExit();
+                Engine.Player.EndEncounterHold(this);
                 exitTicks = -1;
                 return;
             }

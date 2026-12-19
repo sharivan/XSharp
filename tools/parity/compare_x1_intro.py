@@ -141,6 +141,16 @@ def audio_transfers(scene):
     return transfers
 
 
+def initialized_passengers(memory):
+    # $83:CFC1 saves the previous HP. $84:9B43 can set bit 7 of the new
+    # value on the same update. Count hidden armor until it leaves phase 2.
+    for i in range(0xE68, 0x1228, 64):
+        data = memory[i:i+64]
+        if data[0] and data[10] == 0x32 and data[1] == 2:
+            yield (int.from_bytes(data[4:7], 'little') * 256, int.from_bytes(data[7:10], 'little') * 256,
+                   (data[0x27] & 127) * 65536)
+
+
 def audit_busters(entities, memory):
     # Compare all mapped player shots, including occupied impact slots.
     original = Counter()
@@ -257,6 +267,14 @@ def compare(rows, native, scene, first, last, trace, clip):
                 counts[metric] += int(equal)
                 if not equal:
                     diff.setdefault(metric, j)
+        passengers = Counter(initialized_passengers(frame))
+        if passengers:
+            observed = Counter((e['x'], e['y'], e['sprite']['hp']) for e in sample['entities']
+                               if e['type'] == 'RoadAttackerPassenger' and not e['MarkedToRemove'])
+            counts['passengerPresent'] += 1
+            counts['passengerPositionHP'] += int(passengers == observed)
+            if passengers != observed:
+                diff.setdefault('passengerPositionHP', j)
         carriers = Counter(initialized_carriers(frame))
         if carriers:
             positions = Counter((e['x'], e['y']) for e in sample['entities']
@@ -445,10 +463,14 @@ def check_regressions(result):
         check(run['capturePositionAndCameraByLogicTick'] == 767,
               'Capture movement or camera drift after attachment')
     for metric, prefix in [('camera', 1674), ('rng', 1168), ('playerController', 627), ('position', 1548),
-                           ('motionCameraHP', 781), ('actorPositions', 1302), ('carrierPosition', 1168),
-                           ('busterMotion', 680)]:
+                           ('motionCameraHP', 1547), ('actorPositions', 1302), ('carrierPosition', 1168),
+                           ('passengerPositionHP', 1546)]:
         check(clock['exact'].get(metric, 0) > 0 and clock['firstMismatch'].get(metric, 3108) > prefix,
               f'Clock-paced encounter regression: {metric}')
+    check(clock['exact'].get('busterPresent') == clock['exact'].get('busterMotion') == 47,
+          'Clock-paced armor impact or player shot retirement changed')
+    check(clock['exact'].get('passengerPresent') == 1805,
+          'Missing reference samples for the armor encounter')
     floor = result['clips'][2]['runs']['paced2']
     check(floor['exact']['actorsPresent'] == floor['exact']['actorPositions'] == 236,
           'Falling road mapped positions differ with reference pacing')

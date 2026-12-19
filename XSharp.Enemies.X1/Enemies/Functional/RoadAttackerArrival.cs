@@ -14,6 +14,7 @@ namespace XSharp.Enemies.X1;
 internal sealed partial class RoadAttackerPassenger : Enemy
 {
     internal const string Sheet = "X1IntroPassenger";
+    private const int InitialArmorHealth = 127; // $83:CF8B
     private int frame;
 
     internal static readonly Color[] Colors =
@@ -88,6 +89,7 @@ internal sealed partial class RoadAttackerPassenger : Enemy
     protected override void OnCreate()
     {
         base.OnCreate();
+        InitializeHealth(InitialArmorHealth);
         DefaultDirection = Direction.RIGHT;
         SpriteSheetName = PaletteName = Sheet;
         SetAnimationNames("Original");
@@ -99,6 +101,7 @@ internal sealed partial class RoadAttackerPassenger : Enemy
     protected override void OnSpawn()
     {
         base.OnSpawn();
+        InitializeHealth(InitialArmorHealth);
         Direction = Direction.LEFT;
         ContactDamage = 0;
         CheckTouchingEntities = CheckCollisionWithWorld = CheckCollisionWithSolidSprites = false;

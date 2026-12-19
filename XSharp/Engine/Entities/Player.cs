@@ -662,6 +662,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
     public Keys LastKeysWithoutLatency => GetLastKeys(0);
 
     private EntityReference encounterHoldOwner;
+    private Vector? encounterControllerSpeed;
     public bool EncounterHeld => encounterHoldOwner?.Target is { Alive: true, MarkedToRemove: false };
 
     public bool InputLocked
@@ -671,13 +672,16 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
     }
 
     // Keep cinematic control separate from locks owned by other systems.
-    public void BeginEncounterHold(Entity owner)
+    public void BeginEncounterHold(Entity owner) => BeginEncounterHold(owner, null);
+
+    public void BeginEncounterHold(Entity owner, Vector? controllerVelocity)
     {
         if (owner == null || !owner.Alive || owner.MarkedToRemove || EncounterHeld ||
             !Alive || Dying || NoClip || IsCaptured || MountedVehicle != null || CrossingBossDoor)
             return;
 
         encounterHoldOwner = Engine.Entities.GetReferenceTo(owner);
+        encounterControllerSpeed = controllerVelocity;
         CancelBusterCharge();
         EndFiringPose();
         ResetExternalVelocity();
@@ -694,7 +698,10 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
     public void EndEncounterHold(Entity owner)
     {
         if (encounterHoldOwner?.Target == owner)
+        {
             encounterHoldOwner = null;
+            encounterControllerSpeed = null;
+        }
     }
 
     public int Lives
@@ -4169,6 +4176,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
     private bool captureHidden, captureAllowWeapons;
     private bool captureVisible, captureStatic, captureAnimating, captureWorld, captureSolids, captureTouching;
     private Vector captureVelocity;
+    private Vector? captureControllerSpeed;
     private PlayerState captureState;
     private Direction captureDirection;
     private int captureAnimationFrame;
@@ -4206,11 +4214,17 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
 
     /// <summary>Only the current live captor may place/hide the player or enable weapon input.</summary>
     public bool SetCapturedPose(Entity owner, Vector origin, bool hidden, bool allowWeapons)
+        => SetCapturedPose(owner, origin, hidden, allowWeapons, null);
+
+    // A captor can integrate motion itself while retaining the controller's
+    // speed for snapshots and handoffs. Never integrate that speed twice.
+    public bool SetCapturedPose(Entity owner, Vector origin, bool hidden, bool allowWeapons, Vector? controllerVelocity)
     {
         if (owner == null || CaptureOwner != owner || !owner.Alive || owner.MarkedToRemove)
             return false;
         Origin = origin;
         Velocity = Vector.NULL_VECTOR;
+        captureControllerSpeed = controllerVelocity;
         captureHidden = hidden;
         captureAllowWeapons = allowWeapons;
         Visible = captureVisible && !hidden;
@@ -4233,6 +4247,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
         if (captureOwner is null)
             return;
         captureOwner = null;
+        captureControllerSpeed = null;
         Visible = captureVisible;
         Static = captureStatic;
         Animating = captureAnimating;

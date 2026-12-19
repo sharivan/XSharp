@@ -1766,8 +1766,10 @@ public partial class CommonEnemyIntegrationTests
         var entry = new RoadAttackerArrival((7490 + 244 / 256.0, 414 + 38 / 256.0)) { Upward = -1408 };
         actor.Origin = entry.Position;
         actor.Spawn();
+        Assert.True(actor.Health == 127);
         engine.spawnedEntities.Remove(actor);
         FinishSpawn(actor);
+        Assert.True(actor.Health == 127);
         actor.BeginCombat(entry);
         player.GodMode = true;
         Assert.False(actor.TryStun(player));
@@ -1775,6 +1777,15 @@ public partial class CommonEnemyIntegrationTests
         player.NoClip = true;
         Assert.False(actor.TryStun(player));
         player.NoClip = false;
+        player.Direction = Direction.RIGHT;
+        engine.PlayerBuster = BusterProfile.X1;
+        engine.UpdatePlayerPhysicsBeforeActors = true;
+        PrepareBusterSheet();
+        var impact = typeof(X1LemonImpact);
+        Get<Dictionary<string, PrecacheAction>>("precacheActions")[impact.AssemblyQualifiedName!] = new(impact) { Called = true };
+        PrepareEnemyExplosion();
+        Get<Dictionary<string, int>>("precachedSoundsByName")["Small Hit"] = 0;
+        var lemons = new List<BusterLemon>();
         engine.UseOriginalObjectSlots = true;
         var pool = SnesObjectPoolController.GetOrCreate(engine, 0x1428, 64, 8).Pool;
         Assert.True(pool.TryAllocate(5000, out _));
@@ -1799,9 +1810,29 @@ public partial class CommonEnemyIntegrationTests
             }
             if (frame <= 781)
                 player.Origin = (rows[frame - 637][13] / 256.0, rows[frame - 637][14] / 256.0);
+            // Run both player shots from their observed launch coordinates.
+            // $83:CFAC checks weapons after dispatching the passenger action.
+            foreach (var lemon in lemons.Where(s => !s.MarkedToRemove))
+            {
+                lemon.PreThink();
+                lemon.DoFrame();
+                if (!lemon.MarkedToRemove)
+                    lemon.PostThink();
+            }
+            if (frame is 645 or 655)
+            {
+                var lemon = Assert.IsType<BusterLemon>(engine.ShootLemon(player,
+                    (frame == 645 ? 7332 : 7332.25, 428), false).Target);
+                engine.spawnedEntities.Remove(lemon);
+                FinishSpawn(lemon);
+                lemons.Add(lemon);
+            }
             actor.AdvanceCombat(carrier, player, Floor);
-            if (frame is 680 or 691)
-                actor.Combat.Hit(1, true);
+            Assert.True(actor.Health == rows[frame - 637][11], $"Armor HP {actor.Health} at {frame}");
+            if (frame >= 645)
+                Assert.Equal(frame >= 681, lemons[0].MarkedToRemove);
+            if (frame >= 655)
+                Assert.Equal(frame >= 692, lemons[1].MarkedToRemove);
             foreach (var shot in shots.Where(s => !s.MarkedToRemove))
             {
                 shot.PreThink();
@@ -1817,6 +1848,12 @@ public partial class CommonEnemyIntegrationTests
                 (actor.Combat.Phase, actor.Combat.Step, actor.Combat.Image, actor.Combat.ImageTime));
             Assert.Equal(new Vector(row[4] / 256.0, row[5] / 256.0), actor.Origin);
             Assert.True((frame >= 781) == player.IsCaptured, $"Capture at {frame}");
+            if (frame >= 781)
+            {
+                Assert.Equal(Vector.NULL_VECTOR, player.Velocity);
+                int up = frame < 782 ? 0 : frame <= 798 ? 512 - 64 * (frame - 782) : -64;
+                Assert.Equal(new Vector(frame < 782 ? 0 : -138 / 256.0, -up / 256.0), player.ControllerVelocity);
+            }
             Assert.Equal(new Vector(row[13] / 256.0, row[14] / 256.0), player.Origin);
             for (int i = 0; i < shots.Count; i++)
             {
@@ -1888,12 +1925,17 @@ public partial class CommonEnemyIntegrationTests
                 shot.PostThink();
             }
             Assert.Equal((r[2], r[3]), (actor.Combat.Phase, actor.Combat.Step));
+            Assert.True(actor.Health == (r[0] < 1547 ? 125 : 109), $"Rescue armor HP {actor.Health} at {r[0]}");
             Assert.Equal(actor.Origin, carrier.PassengerOrigin);
             Assert.Equal(new Vector(r[4] / 256.0, r[5] / 256.0), actor.Origin);
             Assert.Equal(new Vector(r[10] / 256.0, r[11] / 256.0), player.Origin);
             Assert.Equal(r[18] == 0, shots[0].MarkedToRemove);
             Assert.Equal(r[12] != 50, player.IsCaptured);
             Assert.Equal(r[12] == 50, player.InputLocked);
+            int tick = r[0] - 1548 - (r[0] >= 1566 ? 16 : 0);
+            int up = tick is >= 0 and <= 21 ? 512 - 64 * tick : -64;
+            Assert.Equal(new Vector(-138 / 256.0, -up / 256.0), player.ControllerVelocity);
+            Assert.Equal(Vector.NULL_VECTOR, player.Velocity);
         }
         Tick();
         Assert.Equal(22, flight.Step);
@@ -1924,6 +1966,7 @@ public partial class CommonEnemyIntegrationTests
         Assert.True(carrier.MarkedToRemove);
         Assert.Equal(1, completions);
         Assert.True(player.X1VictoryActive);
+        Assert.Equal(new Vector(-138 / 256.0, 64 / 256.0), player.ControllerVelocity);
         Assert.True(Assert.Single(engine.Entities.OfType<Zero>()).MarkedToRemove);
         Assert.True(Assert.Single(engine.Entities.OfType<IntroRescueShot>()).MarkedToRemove);
     }

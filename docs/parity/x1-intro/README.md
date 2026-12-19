@@ -1074,21 +1074,30 @@ The additional `clock4` diagnostic supplies the $0B9C cadence throughout
 clips 4–6, including uploads. It consumes all inputs and records every
 video sample. It cannot reproduce changes inside an update, including
 control release on 637 during the $24 upload. The controller first
-differs at 628. Stored player speed first differs at 782 on capture.
-The first two shots now travel right. Actor HP falls from 127 to
-126 and 125 on 680 and 691 in the original, but on 681 and 692 in
-XSharp. Their slots also persist an extra update. With this external
-clock the RNG and carrier position match through 1168, mapped actor
-integer positions through 1302, X position through 1548 and the camera
-through 1674. These are separate prefix checks, not whole-scene parity.
+differs at 628. With this external clock the RNG and carrier position
+match through 1168, mapped actor integer positions through 1302, X's
+stored speed through 1547, X's position through 1548 and the camera
+through 1674. The rescue has not started on time in this run. These
+are separate prefix checks. Whole-scene parity remains unverified.
+
+The two shots travel right. $83:CFAC dispatches the armor action
+before $82:80B4 and the player weapon scan at $84:9B43. $84:9C0E
+tests the moved body (descriptor $86:CF3B) and $84:9E15 applies
+damage. $83:D023 arms recoil for the following update. Checking
+contact only during the earlier player pass delayed both impacts.
+The low seven bits at $0ECF fall from 127 to 126 on 680 and 125
+on 691. The impact bit is set for one update ($FE, $FD). The
+$1228 and $1268 slots enter phase 8 on the hits and clear on
+681 and 692. All 47 occupied buster samples in this diagnostic
+match in type, fractional position and stored speed.
 
 In `paced4` the encounter still runs one update per input. The first
 pulse is therefore on 367, eleven updates ahead of the original video.
 The first capture displacement is on 762 instead of 783, after another
 ten repeated samples during cue $24. The old stationary position through
 782 came from missing the hits and taking a different attack path.
-This changes the unpaced encounter motion count from 760 to 740 of
-3107 and the combined motion, camera and HP count from 756 to 732.
+After preserving the capture speeds, 1591 of 3107 samples match
+position and stored speed, and 1434 also match camera and HP.
 The regression retains the video prefixes up to the first real change
 and checks both runs against the reference by logic tick for all 26
 landing samples (376–401) and all 767 player position and camera
@@ -1140,9 +1149,12 @@ bit of $0C26 for the later transition.
   test at $82:806E has 64 pixels of margin on each side before movement.
   The display test at $82:80B4 uses 32 horizontal and 16 vertical after
   movement. A hidden projectile can still occupy its slot.
-* $84:A04D starts player mode $2E. The capture motion uses an initial
-  upward speed of 512, gravity 64 and horizontal drift of 138 subpixels
-  away from the attacker. $81:B47E samples the player's integer position
+* $81:B47F calls $84:A052 to start player mode $2E. On the next
+  update $81:8E90 and $81:9934 read $86:BA3B. The initial upward
+  speed is 512, gravity 64 and horizontal drift 138 subpixels away
+  from the attacker. $81:8EF7 clears vertical speed on prior ground
+  contact before gravity. Both speed registers remain set during
+  the grip ($30) and standing hold ($32), even without integration. $81:B47E samples the player's integer position
   before terrain correction, preserving the shot's fractional coordinates.
 * $83:D43B starts the camera pan. $83:D4C8 and $AF:C768 time the lift.
   $83:D760 uses the offsets at $86:D016. Images 33 and 32 place X at
@@ -1154,8 +1166,10 @@ the two incoming hits, prior projectile slot fractions, player HP 2 and
 player coordinates through impact. It checks the armor state, image and
 timer, contact, position, stored velocity, both shots, captured X and RNG
 through frame 988. The separate entity test supplies the recorded camera
-pan and a flat road. It checks removal timing, capture ownership, immunity
-and release of the eight-slot projectile pool. Neither test runs an
+pan and a flat road. It fires actual lemons from the two observed launch
+points, checks damage and retirement, capture ownership, immunity and
+release of the eight-slot projectile pool. It also checks controller
+speed separately from physical velocity during capture and rescue. Neither test runs an
 uninterrupted movie from power-on or verifies all high-HP paths.
 
 ### Rescue and boarding
@@ -1188,6 +1202,16 @@ checks the signals against the carrier itself on a synthetic road.
 | 1936–1957 | The armor reacts on the next update, rises at five pixels per update and clamps at Y 310. X changes to phase $32 |
 | 1958–1974 | $83:D59D synchronizes the clamp and armor. $86:CFFA supplies the offsets -5, -4, -4 and 0 |
 | 1975–2016 | The last 42 updates lift the armor one pixel each before the next carrier update removes it |
+
+The passenger starts with 127 HP at allocation, including the pending
+spawn sample. $83:CF8B initializes $27 and $3B together and selects
+receiver 3. The shot at $88:A744 is weapon $1C. Its damage byte at
+$86:EFD7 + $1C is $10. On 1547 the observed $27 changes from $7D to
+$ED, then to $6D on 1548. $83:CBBD caps the recoil at seven, independently
+of the 16 HP loss. The live entity test checks the transition and the
+second blast without applying any more damage. It closes the first
+panel explicitly. The clock-paced replay still diverges at this impact
+because the panel has not closed on time.
 
 The controller keeps reference timings for charge and clamp poses. It
 does not run the original graphics queue. The electric effect uses

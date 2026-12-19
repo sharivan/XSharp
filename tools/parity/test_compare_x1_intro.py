@@ -15,6 +15,25 @@ class IntroTests(unittest.TestCase):
     def score(self):
         return compare([self.row], self.native, self.scene, 1, 1, iter([json.dumps(self.trace)]), 3)
 
+    def test_passenger_includes_fractional_position_and_masks_only_the_hit_bit(self):
+        slot = memoryview(self.scene)[SIZE+0xEA8:SIZE+0xEE8]
+        slot[0], slot[1], slot[2], slot[10], slot[39] = 1, 2, 0x18, 0x32, 0xFE
+        slot[4:10] = bytes.fromhex('40 01 00 80 02 00')
+        actor = dict(type='RoadAttackerPassenger', MarkedToRemove=False, x=81920, y=163840,
+                     sprite=dict(Visible=False, hp=126 * 65536))
+        self.trace['entities'].append(actor)
+        self.assertEqual(1, self.score()['exact']['passengerPositionHP'])
+        actor['sprite']['hp'] += 65536
+        self.assertEqual(1, self.score()['firstMismatch']['passengerPositionHP'])
+        actor['sprite']['hp'] -= 65536
+        actor['x'] += 1
+        self.assertEqual(1, self.score()['firstMismatch']['passengerPositionHP'])
+        actor['x'] -= 1
+        actor['MarkedToRemove'] = True
+        self.assertEqual(1, self.score()['firstMismatch']['passengerPositionHP'])
+        slot[0] = 0
+        self.assertNotIn('passengerPresent', self.score()['exact'])
+
     def test_landing_uses_logic_ticks_only_for_the_unpaced_run(self):
         scene = bytearray(402 * SIZE)
         rows = [dict(cameraX=0, cameraY=0, actors='') for _ in range(401)]
