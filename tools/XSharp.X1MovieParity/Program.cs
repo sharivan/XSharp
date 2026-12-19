@@ -84,7 +84,11 @@ internal static partial class Program
             dynamic init=new ExpandoObject();init.control=form;
             BaseEngine.Initialize(typeof(ReplayEngine),init,
                 new IGameContentModule[]{new XSharp.Enemies.X1.X1EnemiesModule(),new XSharp.Objects.X1.X1ObjectsModule(),new XSharp.Bosses.X1.X1BossesModule()},
-                new DemoGameManager("X1.MovieParity",LevelDefinition.FromFile(levelPath)){InitialCheckpoint=(ushort)(intro && first >= 5 ? 1 : rows[startFrame]["checkpoint"])},
+                new DemoGameManager("X1.MovieParity", LevelDefinition.FromFile(levelPath))
+                {
+                    InitialCheckpoint = (ushort)(intro && first >= 5 ? 1 : rows[startFrame]["checkpoint"]),
+                    ShowX1IntroPassword = intro && !checkReload
+                },
                 (Action<BaseEngine>)(engine=>
                 {
                     engine.ConsoleAutoConfig=false;
@@ -431,6 +435,7 @@ internal static partial class Program
         // The diagnostic is opt-in. Read the actual submitted texture before
         // the sprite's animation clock advances at the end of the frame.
         internal bool ObserveIntroSprites;
+        internal void RecreateGraphicsDevice() => ResetDevice();
         private readonly record struct Draw(XSharp.Graphics.ITexture Texture, bool Mirrored, int Order);
         private readonly Dictionary<FadingControl, List<Draw>> submitted = new();
         private int drawOrder;

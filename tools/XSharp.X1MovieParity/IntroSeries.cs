@@ -70,6 +70,11 @@ internal static partial class Program
             {
                 type = e.GetType().Name, e.Index, e.Alive, e.Spawning, e.MarkedToRemove,
                 effectSlot = (e as IX1SmallPoolEffect)?.NativeSlot,
+                bomb = e is XSharp.Engine.Entities.Enemies.BombBeen.BombBeenBomb bomb ? new
+                {
+                    phase = bomb.OriginalPhase, image = bomb.OriginalImage,
+                    stage = bomb.OriginalFuseStage, remaining = bomb.OriginalFuseRemaining
+                } : null,
                 charge = e is XSharp.Engine.Entities.Effects.ChargingEffect charge
                     ? new { charge.Level, charge.NativeParticleImage } : null,
                 recovery = e is XSharp.Engine.Entities.Items.Item { UseX1RecoveryMotion: true } drop ? new
@@ -149,9 +154,24 @@ internal static partial class Program
             mode = control.Mode.ToString(), step = control.Step, captured = player.IsCaptured, held = player.EncounterHeld,
             assembly = control.Assembly, image = control.Image, remaining = control.Remaining, flags = control.Flags
         };
+        var screen = engine.IntroPasswordScreen;
+        var password = screen == null ? null : new
+        {
+            screen.Age, screen.Phase, screen.Brightness, screen.ForcedBlank, screen.Ready,
+            screen.AcceptsInput, screen.Finished, screen.MusicRequested,
+            choices = Enumerable.Range(0, XSharp.Engine.Menus.X1PasswordScreen.Count).Select(i => (int)screen.Choice(i)),
+            slots = engine.Entities.OfType<XSharp.Engine.Entities.HUD.X1PasswordSlotHUD>()
+                .Where(slot => screen.Ready && slot.Alive && !slot.MarkedToRemove)
+                .OrderBy(slot => slot.Slot).Select(slot => new
+                {
+                    digit = slot.Digit, figure = slot.Figure, flipped = slot.Flipped, palette = slot.PaletteIndex,
+                    digitX = slot.DigitPosition.X, digitY = slot.DigitPosition.Y,
+                    figureX = slot.FigurePosition.X, figureY = slot.FigurePosition.Y
+                })
+        };
         trace.WriteLine(JsonSerializer.Serialize(new
         {
-            clip, frame, upload, gameplayTick = engine.FrameCounter, rescuePlayer,
+            clip, frame, upload, gameplayTick = engine.FrameCounter, rescuePlayer, password,
             engine.HighwayGraphicsSample,
             engine.GameplayBrightness, exitPhase = player?.VictoryPhase.ToString(),
             exitWait = player?.VictoryTimer, releasedEffects = clip <= 1 ? ReleasedEffects(engine) : null, entities
@@ -273,6 +293,7 @@ internal static partial class Program
             bool restoredMainTask = false, restoredDeck = false, restoredDebris = false;
             var restoredGroups = new HashSet<int>();
             bool restoredPoll = false, restoredTail = false;
+            var restoredPassword = new HashSet<byte>();
             void RoundTrip()
             {
                 var host = (IDemoStateHost)engine;
@@ -288,7 +309,8 @@ internal static partial class Program
                 {
                     // Departure handlers still run when the stage clock stops.
                     int offset = frame * 8192;
-                    bool exiting = scene[offset + 0x1F9B] == 4 && scene[offset + 0xBAA] is 0x1A or 0x18;
+                    bool exiting = scene[offset + 0x1F9B] == 4 &&
+                        (scene[offset + 0xBA9] == 0 || scene[offset + 0xBAA] is 0x1A or 0x18);
                     // Supply only outstanding main-task boundaries. An engine
                     // wait must consume the input itself, exactly once.
                     if (mainClock && !engine.PendingX1MainTask && scene[offset-8192+0xB9D] == 0xFF ||
@@ -299,6 +321,14 @@ internal static partial class Program
                     RecordSample();
                     // Separate save/load regression. The autonomous comparison
                     // never restores state after the one-time movie import.
+                    if (snapshots && engine.IntroPasswordScreen is { } screen && restoredPassword.Add(screen.Phase))
+                    {
+                        var layouts = engine.Stage.Layouts.Select(layout => layout.Name).Order().ToArray();
+                        RoundTrip();
+                        Require(engine.IntroPasswordScreen?.Age == screen.Age, "Lost the password menu on restore");
+                        Require(layouts.SequenceEqual(engine.Stage.Layouts.Select(layout => layout.Name).Order()),
+                            "Restoring the password reintroduced gameplay layouts");
+                    }
                     if (snapshots && engine.PendingX1MusicCommand is byte command && restored.Add(command))
                     {
                         RoundTrip();
@@ -357,13 +387,49 @@ internal static partial class Program
                     Require(restoredMainTask && restoredGroups.Contains(7) && restoredPoll && restoredTail,
                         "Missing Road Attacker or decoder snapshots");
                 if (snapshots && clip == 6)
+                {
                     Require(restored.SetEquals([0x23, 0x24, 0x25, 0x26]), "Missing suspended controller snapshots");
+                    Require(restoredPassword.SetEquals([0, 2, 4]), "Missing password scene snapshots");
+                }
             }
             finally
             {
                 engine.NativeMusicRequested -= DuringUpload;
             }
             engine.Demo.StopPlayback();
+            // The recording ends on the password. Exercise dismissal separately
+            // from the recorded inputs and never include it in scored playback.
+            if (snapshots && clip == 6)
+            {
+                Require(engine.IntroPasswordScreen is { AcceptsInput: true } && engine.Player == null,
+                    "The Intro must end on the password layout");
+                if (first == 6)
+                {
+                    var layouts = engine.Stage.Layouts.Select(layout => layout.Name).Order().ToArray();
+                    int count = engine.Entities.Count();
+                    engine.RecreateGraphicsDevice();
+                    Require(engine.Entities.Count() == count &&
+                        layouts.SequenceEqual(engine.Stage.Layouts.Select(layout => layout.Name).Order()),
+                        "Resetting graphics recreated gameplay HUDs during the password");
+                }
+                // An update to the session while X does not exist must survive
+                // the actual spawn after READY, not just the initial level load.
+                engine.GameManager.Context.Lives = 7;
+                engine.Input = XSharp.Engine.Keys.START;
+                BaseEngine.RunSingleFrame();
+                Require(engine.IntroPasswordScreen?.Phase == 6, "Start did not dismiss the password");
+                engine.Input = XSharp.Engine.Keys.NONE;
+                for (int i = 0; i < 40 && engine.IntroPasswordScreen != null; i++)
+                    BaseEngine.RunSingleFrame();
+                Require(engine.IntroPasswordScreen == null && engine.CurrentCheckpoint?.Point == 0 &&
+                    engine.LevelAssetsPrecached && engine.Player != null && engine.Stage.Gameplay.Active,
+                    "The password did not return to the configured level");
+                for (int i = 0; i < 420 && !engine.Player.Alive; i++)
+                    BaseEngine.RunSingleFrame();
+                Require(engine.Player.Alive && engine.Player.Lives == 7,
+                    $"Password dismissal lost session lives (alive={engine.Player.Alive}, lives={engine.Player.Lives})");
+                RequireMutedOutput(engine);
+            }
             writer.Flush();
             Console.WriteLine($"Intro {clip} through {movie.FrameCount}, player={engine.Player?.Origin}");
         }

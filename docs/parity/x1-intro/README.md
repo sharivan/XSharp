@@ -91,8 +91,21 @@ internal state, subpixels or unmapped logical entities.
 | Jamminger | 349/349 | 100% | 349/349 | 142/142 |
 | TAScar | 1170/1170 | 100% | 1170/1170 | 1170/1170 |
 | Cars before Vile | 489/489 | 100% | 489/489 | 416/416 |
-| Vile | 2921/3107 | 94.01% | 2921/3107 | 2509/2509 |
-| Total | 8922/9108 | 97.96% | 8922/9108 | 6010/6010 |
+| Vile through exit | 2921/2921 | 100% | 2921/2921 | 2509/2509 |
+| Total while X exists | 8922/8922 | 100% | 8922/8922 | 6010/6010 |
+
+The denominator comes from the reference. The clear at $80:9BCC removes X
+on update 2922 of Vile. All 186 remaining updates count toward the separate
+[password controller check](password-screen.md). The combined run checks
+camera and RNG on all 9,108 samples after initial alignment. It also checks
+the [Bomb Been bombs](bomb-been.md) on 287 occupied child records, including
+the visibility flag and both pending allocations.
+
+In the diagnostic `chain` run without transfer timing, the last 186
+samples used to count as player controller and velocity matches against
+a cleared slot. The audit now excludes them from both player counters
+even if the engine still has an active player. A late or premature scene
+change fails the menu check.
 
 No movie in the table qualifies for the whole-scene registry yet.
 
@@ -170,11 +183,11 @@ measured starting fields and the following 48 updates. It reaches the
 first music transfer at 49. XSharp continues running during the native
 upload, so the next carrier position and RNG differ on 50. In the separate
 `clock6` diagnostic, supplying the recorded holds and transfer boundaries
-brings the first measured player and camera difference to 2922, when the
-original changes scenes. This mode cannot certify autonomous timing.
+matches the player through teardown and the camera through the password
+screen. This mode cannot certify autonomous timing.
 
 The unpaced Vile run matches motion, camera and HP together on 2,576 of
-3,107 inputs. Its player disappears at 2,906. The old continuation from
+2,921 inputs with a native player. Its player disappears at 2,906. The old continuation from
 Cars before Vile matched HP for 2,921 samples despite missing the encounter
 and matching zero motion samples. The new run matches HP for 2,905 and
 motion for 2,664, the same as the unpaced continuation from TAScar. Shot
@@ -191,11 +204,10 @@ player controller, motion, HP, camera and random state on 2,182 samples
 after the READY handoff and every update of the next five movies
 (703, 1,108, 349, 1,170 and 489 samples). That gives 6,001 samples up
 to the handoff to Vile. Through the encounter, motion and camera match
-for another 2,921 consecutive samples. The first difference is at Vile
-2922 as the original tears the stage down. The save/restore run must
-match the uninterrupted engine trace for all 9,108 samples, including
-the remaining 186 after that boundary. This checks repeatability, while
-the original comparison still requires separate checks for each field.
+for another 2,921 consecutive samples. The save/restore run must match
+the uninterrupted engine trace for all 9,108 samples, including the 186
+from the stage clear through password display. This checks repeatability.
+The original comparison still requires separate checks for each field.
 
 The continuous run also checks ammunition,
 explosions and the four terrain-related waits in the
@@ -1208,19 +1220,20 @@ Host pauses and presentation-only frames consume no video samples.
   carrier position agree through 2,921. The comparison includes 2,509
   occupied actor samples, 1,805 passenger position/HP samples, 47 shot
   samples, 37 observations inside music calls and 202 exit updates.
-* The original changes scenes at 2,922. XSharp replaces the level at
-  that point. The camera Y and subsequent RNG differ. The comparison
-  retains all 186 post-teleport samples. The 2,921 of 3,107 result is
-  specific to motion, camera and HP. Many logical and invisible entities
-  still have no native semantic mapping.
+* Both runs clear the stage at 2,922 and dispatch the password screen.
+  All 186 post-teleport samples check the remaining entities, camera,
+  RNG, menu controller, choices and display slots. Many other logical
+  and invisible entities still have no native semantic mapping.
 * The separate `snapshots6` run stops input playback, restores a fresh
-  XSharp snapshot inside each of the four calls and continues from the
-  next input. It must reproduce the complete CSV and all 3,108 scene
+  XSharp snapshot inside each of the four calls and in phases 0, 2 and 4
+  of the password controller. It continues from the next input in each case.
+  It must reproduce the complete CSV and all 3,108 scene
   observations from `transfers6`, including the initial state. Only
   the uninterrupted run supplies the autonomous score.
 
-Regenerate older run directories for the two extra replays and the
-`gameplayTick` trace field. The original capture directories are unchanged.
+Regenerate older run directories for the snapshot replays and the
+`gameplayTick`, `bomb` and `password` fields. The original capture
+directories are unchanged.
 
 ### Passenger descent and release
 
@@ -1329,16 +1342,16 @@ diagnostic nor the unpaced encounter proves whole-scene parity.
 
 The reviewed player dispatch matches through 2921 in `clock4`. At
 2922 the original clears the player and camera coordinates. The
-post-scene state is outside the current player mapping.
+password audit takes over from the player comparison.
 
 In `paced4`, the encounter runs without the reference clock. The player
-controller matches 2649/3107 samples, first differing at 617. Rescue
+controller matches 2649/2921 gameplay samples, first differing at 617. Rescue
 ownership and steps match 1798/1960 samples where at least one side
 is in a rescue mode. The exit controller matches 112/202 samples.
 X starts the exit on 2704 instead of remaining in dialogue. Walk,
-teleport and scene replacement are 16 frames early (reload on 2906).
+teleport and scene replacement are 16 frames early (clear on 2906).
 The remaining differences include 16 fewer HP and camera matches at
-the reload and 16 fewer actor matches at departure. Combined motion,
+the boundary and 16 fewer actor matches at departure. Combined motion,
 camera and HP matches increase from 2490 to 2576. The earlier stuck
 scene kept the same camera and health even when it should have ended.
 Do not add a fixed delay to compensate for this drift. RNG diverges on
@@ -1701,8 +1714,10 @@ teleport at 2799. $81:8C55 sets step 6 and loads 32 into $0C33..34.
 $81:8C95 enters step 8 without consuming a tick. Only $81:8CB4 begins
 decrementing the word, so both 2766 and 2767 carry 32. The upward velocity takes effect at 2807. The test
 normalizes the initial subpixel position to a local camera and checks
-the walk and rise through 2808. The host's usual teleport completion
-handler decides which level to load. The Sandbox reloads the level.
+the walk and rise through 2808. The host decides which level to load.
+The Sandbox normally reloads the level. Hosts opting into
+`GameManager.ShowX1IntroPassword` first display the password and wait for
+confirmation. The movie comparison enables this option.
 
 ### Intro rescue on the exported map
 
@@ -2267,6 +2282,12 @@ not consistently save time.
 | [Second Bee Blader](frame-advance.json) | 704 | 691 | 86.399 | 72.535 | See entrance windows above |
 | [Falling floor](frame-advance-falling-floor.json) | 1,109 | 1,105 | 129.065 | 145.687 | 13 of 19 |
 | [Jamminger](frame-advance-jamminger.json) | 350 | 343 | 36.011 | 75.928 | 3 of 7 |
+
+Across the three runs, all 2,163 PNGs and all four memory domains
+matched at their corresponding indices. Normal playback took 251.475 s
+in aggregate and the stepped runs took 294.150 s. These wall times
+include startup and file writes. Use stepping for control over sampling
+and keep normal playback as the timing reference.
 
 Use the same capture commands with the corresponding movie. To audit the
 earlier sampled PNGs, supply their folder as well. For example, the falling

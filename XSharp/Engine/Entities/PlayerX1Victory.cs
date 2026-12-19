@@ -12,6 +12,7 @@ public partial class Player
     private X1VictoryPhase victoryPhase;
     private int victoryTimer;
     private int? introExitCenter;
+    internal bool IsExitingX1Intro => introExitCenter.HasValue && victoryPhase == X1VictoryPhase.Fade;
     internal bool X1VictoryActive => victoryPhase != X1VictoryPhase.None;
 
     private Vector? defeatControllerSpeed;

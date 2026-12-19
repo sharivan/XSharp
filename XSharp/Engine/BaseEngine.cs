@@ -1251,7 +1251,7 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
 
         if (romLoaded)
         {
-            mmx.SetLevel(mmx.Level, CurrentCheckpoint.Point, mmx.ObjLoad, mmx.TileLoad, mmx.PalLoad);
+            mmx.SetLevel(mmx.Level, CurrentCheckpoint?.Point ?? mmx.Point, mmx.ObjLoad, mmx.TileLoad, mmx.PalLoad);
             mmx.LoadTilesAndPalettes();
             mmx.LoadPalette(false);
             mmx.LoadPalette(true);
@@ -1271,7 +1271,7 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
             if (entity is Sprite sprite)
                 sprite.OnDeviceReset();
         }
-        if (nativePausePackage != null)
+        if (nativePausePackage != null && IntroPasswordScreen == null)
             PrecacheNativePauseMenu();
         if (PauseMenu?.SettingsEnabled == true)
             PrecacheNativeSettingsPresentation();
@@ -2243,6 +2243,11 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
         demoFramePending = Demo.Active;
         recording = Demo.Mode == DemoMode.Recording;
         playbacking = Demo.Mode is DemoMode.Playback or DemoMode.Completed;
+        if (IntroPasswordScreen != null)
+        {
+            AdvanceIntroPassword(keys);
+            return false;
+        }
         // NMI reads the controller during transfers. The mapped key history,
         // gameplay clock and RNG only advance at the next full stage update.
         if (PendingX1MainTask || pendingMusic != null || missedDispatches != 0)
@@ -2340,6 +2345,8 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
         }
 
         HandleScreenEffects();
+        if (IntroPasswordScreen != null)
+            return false;
 
         if (!loadingLevel)
         {
@@ -2892,6 +2899,9 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
         // Battle flags belong to this level instance, not to the game/session.
         BossBattle = false;
         BossIntroducing = false;
+        // The password owns the stage after X leaves. The session can still
+        // change before the next spawn, including through a snapshot restore.
+        int livesWithoutPlayer = IntroPasswordScreen != null ? GameManager?.Context.Lives ?? lastLives : X_INITIAL_LIVES;
         ClearEntities();
         Scripts.ClearLevelAssets();
         ResetLevelAssetPrecache();
@@ -2901,7 +2911,7 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
         checkpoints.Clear();
         partition.Clear();
 
-        lastLives = Player != null ? Player.Lives : X_INITIAL_LIVES;
+        lastLives = Player != null ? Player.Lives : livesWithoutPlayer;
         player = null;
         readyHUD = null;
         hp = null;
@@ -4154,7 +4164,16 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
             Player.StingCloak = Entities.OfType<X1ChameleonStingWeapon>().FirstOrDefault(w =>
                 w.Charged && w.Alive && !w.MarkedToRemove && w.PlayerOwner == Player);
         if (stageLayoutsState != null)
+        {
+            // Restoring an embedded level loads the map first, which installs
+            // gameplay layouts and callbacks absent from the post-stage save.
+            if (Player == null && Entities.OfType<X1PasswordHUD>().Any())
+            {
+                UnloadLevelLogic();
+                liveStage?.Clear();
+            }
             RestoreStageLayouts(stageLayoutsState);
+        }
         if (consoleState != null)
             RestoreConsoleSnapshot(consoleState);
         if (outputState != null)
@@ -6654,7 +6673,9 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
 
     private void OnPlayerTeleportCompleted()
     {
-        if (GameManager is { } manager)
+        if (CanShowIntroPassword && Player is { IsExitingX1Intro: true })
+            EnterIntroPassword();
+        else if (GameManager is { } manager)
             manager.OnPlayerTeleportCompleted(this);
         else
             ReloadLevel();

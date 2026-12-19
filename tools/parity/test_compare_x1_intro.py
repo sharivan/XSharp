@@ -608,15 +608,28 @@ class IntroTests(unittest.TestCase):
         index = 0x1428
         memory[index:index+11] = bytes([1, 0, 0, 0, 168, 1, 0, 24, 2, 0, 11])
         bomb = dict(type='BombBeenBomb', MarkedToRemove=False, Spawning=True,
-                    x=424*256, y=536*256, sprite=dict(vx=128*256, vy=0))
-        self.assertEqual((1, True), audit_bomb_motion([bomb], memory))
-        memory[index+1] = 2
-        bomb.update(Spawning=False, CurrentStateID=0)
+                    x=424*256, y=536*256, sprite=dict(vx=128*256, vy=0, Visible=False), bomb=dict(phase=0))
         self.assertEqual((1, False), audit_bomb_motion([bomb], memory))
         memory[index+26] = 128
         self.assertEqual((1, True), audit_bomb_motion([bomb], memory))
+        memory[index+1] = 2
+        bomb.update(Spawning=False, bomb=dict(phase=2, image=9))
+        self.assertEqual((1, False), audit_bomb_motion([bomb], memory))
+        memory[index+23] = 0x89
+        self.assertEqual((1, True), audit_bomb_motion([bomb], memory))
+        memory[index+14] = 0x81
+        self.assertEqual((1, False), audit_bomb_motion([bomb], memory))
+        bomb['sprite']['Visible'] = True
+        self.assertEqual((1, True), audit_bomb_motion([bomb], memory))
         memory[index+1] = 4
-        bomb.update(CurrentStateID=1, sprite=dict(vx=0, vy=0))
+        memory[index+23] = 11
+        bomb.update(bomb=dict(phase=4, image=11, stage=2, remaining=7))
+        self.assertEqual((1, False), audit_bomb_motion([bomb], memory))
+        memory[index+55:index+57] = bytes([2, 7])
+        self.assertEqual((1, True), audit_bomb_motion([bomb], memory))
+        bomb['sprite']['vx'] = 0
+        self.assertEqual((1, False), audit_bomb_motion([bomb], memory))
+        bomb['sprite']['vx'] = 128*256
         self.assertEqual((1, True), audit_bomb_motion([bomb], memory))
         bomb['y'] -= 24*256
         self.assertEqual((1, False), audit_bomb_motion([bomb], memory))

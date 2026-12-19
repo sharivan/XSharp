@@ -1,6 +1,8 @@
 ﻿using XSharp.Engine.Graphics;
+using XSharp.Enemies.Common.Native;
 using XSharp.Enemies.X1;
 using XSharp.Engine.Content;
+using XSharp.Gameplay.X1;
 using XSharp.Math.Fixed.Geometry;
 
 namespace XSharp.Engine.Entities.Enemies.BombBeen;
@@ -25,9 +27,74 @@ public class BombBeenBomb : Sprite, IFSMEntity<BombBeenBombState>
     #endregion
 
     private int tick;
+    private bool ownsChildSlot;
+    private readonly NativeSpriteAnimation blast = new();
 
     private bool OriginalMotion => Engine.CurrentGame == OriginalGame.X1 && Engine.UpdatePlayerPhysicsBeforeActors;
+    private bool HasBlastSequence => SpriteSheet?.GetFrameSequence("BombBlast") != null;
     protected override bool AutomaticallyRetireOffscreen => !OriginalMotion;
+
+    // $82:8C54. A pending allocation has no live animation yet. Ground and
+    // wall fuses use the same four timers with different assembly images.
+    public byte OriginalPhase => Spawning ? (byte)0 : State switch
+    {
+        BombBeenBombState.DROPPED => (byte)2,
+        BombBeenBombState.EXPLODING => (byte)8,
+        _ => Direction == Direction.NONE ? (byte)4 : (byte)6
+    };
+
+    public byte OriginalImage => OriginalPhase switch
+    {
+        0 => 0,
+        2 => 9,
+        8 => blast.Frame,
+        _ => (byte)((Direction == Direction.NONE ? 10 : 12) + BlinkFrame)
+    };
+
+    private int FuseLeft => FramesToExplode - tick;
+    public byte OriginalFuseStage => State == BombBeenBombState.EXPLODING ? (byte)4 :
+        (byte)(FuseLeft switch { > 40 => 0, > 20 => 1, > 10 => 2, _ => 3 });
+
+    public byte OriginalFuseRemaining => (byte)System.Math.Clamp(OriginalFuseStage switch
+    {
+        0 => FuseLeft - 40,
+        1 => FuseLeft - 20,
+        2 => FuseLeft - 10,
+        3 => FuseLeft,
+        _ => 0
+    }, 0, 255);
+
+    // $AF:B676..B6B5. The contact tick loads image A. Subsequent stage
+    // changes also execute $84:8EEA, consuming one tick immediately.
+    private int BlinkFrame => (OriginalFuseStage switch
+    {
+        0 => tick / 8,
+        1 => (41 - FuseLeft) / 4,
+        2 => (21 - FuseLeft) / 2,
+        _ => 11 - FuseLeft
+    }) & 1;
+
+    internal void InheritChildVelocity(SnesObjectPoolController slots)
+    {
+        if (!OriginalMotion)
+            return;
+        ownsChildSlot = true;
+        // $82:A05B does not initialize velocity. PostSpawn applies the launch
+        // velocity from the creation parameters on the following dispatch.
+        Velocity = slots.RetainedVelocity(this);
+    }
+
+    protected override void OnDeath()
+    {
+        if (ownsChildSlot)
+        {
+            var pool = SnesObjectPoolController.GetOrCreate(Engine, 0x1428, 64, 8).Pool;
+            pool.WriteRetainedWord(Index, 26, unchecked((ushort)(Velocity.X.RawValue >> 8)));
+            pool.WriteRetainedWord(Index, 28, unchecked((ushort)(-Velocity.Y.RawValue >> 8)));
+            ownsChildSlot = false;
+        }
+        base.OnDeath();
+    }
 
     public BombBeenBombState State
     {
@@ -54,7 +121,10 @@ public class BombBeenBomb : Sprite, IFSMEntity<BombBeenBombState>
         PaletteName = "bombBeenPalette";
         SpriteSheetName = "BombBeen";
 
-        SetAnimationNames("BombDropped", "BombPlanted", "BombIdle", "BombAboutToExplode");
+        if (HasBlastSequence)
+            SetAnimationNames("BombDropped", "BombPlanted", "BombIdle", "BombAboutToExplode", "BombBlast");
+        else
+            SetAnimationNames("BombDropped", "BombPlanted", "BombIdle", "BombAboutToExplode");
 
         SetupStateArray<BombBeenBombState>();
         RegisterState(BombBeenBombState.DROPPED, OnDropped, "BombDropped");
@@ -82,9 +152,20 @@ public class BombBeenBomb : Sprite, IFSMEntity<BombBeenBombState>
             base.DoPhysics();
             return;
         }
-        if (State != BombBeenBombState.DROPPED || FrameCounter <= 1)
-            return;
+        if (State == BombBeenBombState.DROPPED && FrameCounter > 1)
+            AdvanceFlight();
 
+        // $82:80B4 updates +$0E even when the stopped actor no longer
+        // checks for retirement. Its fuse and explosion keep running.
+        int x = Origin.X.Floor() - Engine.Camera.Left.Floor();
+        int y = Origin.Y.Floor() - Engine.Camera.Top.Floor();
+        Visible = (ushort)(x + 32) < Engine.Camera.Width.Floor() + 64 &&
+            (ushort)(y + 16) < Engine.Camera.Height.Floor() + 32 &&
+            (State != BombBeenBombState.EXPLODING || HasBlastSequence);
+    }
+
+    private void AdvanceFlight()
+    {
         Vector previous = Origin;
         Velocity += new Vector(0, 0.25);
         Origin += Velocity;
@@ -100,10 +181,12 @@ public class BombBeenBomb : Sprite, IFSMEntity<BombBeenBombState>
         Origin = terrain.Origin;
         if ((terrain.Contact & 7) == 0)
             return;
-        Velocity = Vector.NULL_VECTOR;
+        // $82:8CB9 stops integrating after a hit without clearing VX/VY.
         Direction = (terrain.Contact & 4) != 0 ? Direction.NONE :
             (terrain.Contact & 1) != 0 ? Direction.RIGHT : Direction.LEFT;
         State = BombBeenBombState.PLANTED;
+        Animating = false;
+        CurrentAnimation.CurrentFrame = 0;
     }
 
     private void AdvanceFuse()
@@ -114,21 +197,39 @@ public class BombBeenBomb : Sprite, IFSMEntity<BombBeenBombState>
         int dx = 8 * Direction.GetHorizontalSignal();
         int dy = dx == 0 ? 12 : 0;
         if (tick < FramesToExplode && (Sample(Origin.X.Floor() + dx, Origin.Y.Floor() + dy) & 0x3F) >= 0x34)
+        {
+            CurrentAnimation.CurrentFrame = 8 * BlinkFrame;
             return;
+        }
 
         State = BombBeenBombState.EXPLODING;
-        Visible = false;
         tick = 0;
-        Engine.CreateExplosionEffect(Origin, useX1SmallEffectPool: false);
+        blast.Set(X1SkyClawData.BlastAnimationTable, 0, X1SkyClawData.Read);
+        if (HasBlastSequence)
+        {
+            PaletteName = BombBeen.BlastSheet;
+            SetCurrentAnimationByName("BombBlast", blast.Frame);
+            if (!Engine.PlayNativeSound(OriginalGame.X1, 0x23, "Bomb Been bomb explosion", GetType().FullName))
+                Engine.PlaySound(2, "Enemy Die (1)");
+        }
+        else
+        {
+            Visible = false;
+            Engine.CreateExplosionEffect(Origin, useX1SmallEffectPool: false);
+        }
     }
 
     private void OnExploding(EntityState state, long frameCounter)
     {
-        if (++tick >= 42)
+        // $82:8D5E checks the terminal flag after advancing, unlike Sky Claw.
+        blast.Advance(0xAF0000, X1SkyClawData.Read);
+        if ((blast.Flags & 0x80) != 0)
         {
             Kill();
             return;
         }
+        if (HasBlastSequence)
+            CurrentAnimation.CurrentFrame = blast.Frame;
         if (Engine.Player is { } player && IsTouching(player))
             Hurt(player, BombBeen.BOMB_EXPLOSION_DAMAGE);
     }
@@ -136,7 +237,7 @@ public class BombBeenBomb : Sprite, IFSMEntity<BombBeenBombState>
     private void OnPlanted(EntityState state, long frameCounter)
     {
         AdvanceFuse();
-        if (State == BombBeenBombState.PLANTED && frameCounter >= BombBeen.BOMB_PLANT_FRAMES)
+        if (!OriginalMotion && State == BombBeenBombState.PLANTED && frameCounter >= BombBeen.BOMB_PLANT_FRAMES)
             State = BombBeenBombState.IDLE;
     }
 

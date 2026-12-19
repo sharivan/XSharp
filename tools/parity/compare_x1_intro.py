@@ -12,6 +12,7 @@ import subprocess
 from audit_x1_intro import CLIPS, SIZE, extract
 from audit_x1_lifetimes import PLACEMENTS
 from x1_highway import audit_highway
+from x1_password_screen import PasswordScreenAudit, post_stage
 from x1_lemon_impacts import audit_lemon_impacts
 from x1_bee_rotor import audit_bee_rotor
 from x1_crusher_debris import audit_crusher_debris
@@ -187,24 +188,31 @@ def audit_busters(entities, memory):
 
 
 def audit_bomb_motion(entities, memory):
-    """Check child placement, active motion and lifetime through detonation.
-    Stationary fuse/impact slots can retain unused velocity words."""
+    """Check placement, stored velocity, fuse counters and image through detonation."""
     original, actual = Counter(), Counter()
     for i in range(0x1428, 0x1628, 64):
         data = memory[i:i+64]
         if not data[0] or data[10] != 0x0B:
             continue
         key = (int.from_bytes(data[4:7], 'little') * 256, int.from_bytes(data[7:10], 'little') * 256, data[1])
-        if data[1] == 2:
-            key += tuple(int.from_bytes(data[j:j+2], 'little', signed=True) * 256 for j in (26, 28))
+        key += tuple(int.from_bytes(data[j:j+2], 'little', signed=True) * 256 for j in (26, 28))
+        if data[1]:
+            key += (data[0x17] & 127, bool(data[0x0E] & 0x80))
+        if data[1] in (4, 6, 8):
+            key += (data[0x37], data[0x38])
         original[key] += 1
     for entity in entities:
         if entity['type'] != 'BombBeenBomb' or entity['MarkedToRemove']:
             continue
-        phase = 0 if entity['Spawning'] else {0: 2, 1: 4, 2: 4, 3: 4, 4: 8}.get(entity['CurrentStateID'])
-        key = (entity['x'], entity['y'], phase)
-        if phase == 2:
-            key += (entity['sprite']['vx'], entity['sprite']['vy'])
+        bomb = entity['bomb']
+        phase = bomb['phase']
+        if (phase == 0) != entity['Spawning']:
+            return sum(original.values()), False
+        key = (entity['x'], entity['y'], phase, entity['sprite']['vx'], entity['sprite']['vy'])
+        if phase:
+            key += (bomb['image'], entity['sprite']['Visible'])
+        if phase in (4, 6, 8):
+            key += (bomb['stage'], bomb['remaining'])
         actual[key] += 1
     return sum(original.values()), original == actual
 
@@ -666,6 +674,7 @@ def compare(rows, native, scene, first, last, trace, clip, *, imported=False, gr
     counts, diff = Counter(), {}
     uploads = {j: call['cue'] for call in audio_transfers(scene)
                for j in range(call['entry'], call['returned'])}
+    password_audit = PasswordScreenAudit()
     bee_import = ImportedBeeImpactAudit(memoryview(scene)[:SIZE] if imported else None)
     for a in rows:
         j = int(a['frame'])
@@ -879,15 +888,25 @@ def compare(rows, native, scene, first, last, trace, clip, *, imported=False, gr
             counts['exitPose'] += int(match)
             if not match:
                 diff.setdefault('exitPose', j)
-        for key, ok in [('playerController', controller), ('position', position), ('velocity', velocity), ('motion', position and velocity),
-                        ('within2px', exact(('x', 'y'), 2*65536)), ('hp', hp), ('camera', camera),
-                        ('motionCameraHP', position and velocity and hp and camera),
-                        ('rng', int(a['rng']) == b['rng'])]:
+        # WRAM $0BA8..$1F49 is cleared on teardown. In particular, $1E48
+        # becomes menu state. Never treat the zeroed player slot as a pose.
+        present, menu_matches = password_audit(frame, sample, a) if clip == 6 else (False, False)
+        if present:
+            counts['passwordPresent'] += 1
+            counts['passwordState'] += int(menu_matches)
+            if not menu_matches:
+                diff.setdefault('passwordState', j)
+        checks = [('camera', camera), ('rng', int(a['rng']) == b['rng'])]
+        if clip != 6 or not post_stage(frame):
+            checks.extend([('playerController', controller), ('position', position), ('velocity', velocity),
+                           ('motion', position and velocity), ('within2px', exact(('x', 'y'), 2*65536)),
+                           ('hp', hp), ('motionCameraHP', position and velocity and hp and camera)])
+            if not valid:
+                diff.setdefault('playerUnavailable', j)
+        for key, ok in checks:
             counts[key] += int(ok)
             if not ok:
                 diff.setdefault(key, j)
-        if not valid:
-            diff.setdefault('playerUnavailable', j)
 
         # Compare multisets of (type, integer X, integer Y), independent of slot order.
         original = Counter()
@@ -1396,6 +1415,13 @@ def check_regressions(result):
     check(autonomous['continuationUpdates'] == 3107, 'Incomplete Vile continuation')
     check_vile_flashes(autonomous)
     check_vile_flashes(continuous)
+    for playback in (continuous, autonomous):
+        check(playback['exact'].get('passwordPresent') == playback['exact'].get('passwordState') == 186,
+              'Missing X1 password scene after the exit teleport')
+        check(playback['exact'].get('camera') == playback['exact'].get('rng') == 3107,
+              'Camera or RNG diverged across the scene boundary')
+        check(playback['exact'].get('motionCameraHP') == playback['exact'].get('playerController') == 2921,
+              'Player comparison must end at teardown')
     for count, metrics in [
             (37, ('musicUploadPresent', 'musicUploadCue')),
             (47, ('busterPresent', 'busterMotion')),

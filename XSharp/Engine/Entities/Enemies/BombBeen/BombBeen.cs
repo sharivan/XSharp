@@ -1,4 +1,5 @@
 ﻿using XSharp.Engine.Graphics;
+using System.Linq;
 using XSharp.Graphics;
 using XSharp.Math.Fixed;
 using XSharp.Math.Fixed.Geometry;
@@ -51,6 +52,7 @@ public class BombBeen : Enemy, IFSMEntity<BombBeenState>
     public const int BOMB_FRAMES_TO_EXPLODE = 80;
     public const int BOMB_PLANT_FRAMES = 32;
     public const int BOMB_ABOUT_TO_EXPLODE_FRAMES = 48;
+    internal const string BlastSheet = "XSharp.Enemies.X1.SkyClawBlast";
     #endregion
 
     #region Precache
@@ -146,6 +148,23 @@ public class BombBeen : Enemy, IFSMEntity<BombBeenState>
         sequence.AddFrame(2, 0, 431, 35, 14, 10, 1);
 
         spriteSheet.ReleaseCurrentTexture();
+
+        // X1 uses assembly $25 for both this child and Sky Claw's blast.
+        // Reuse its prepared frame pivots without requiring the optional X1 module.
+        if (Engine.Content.Modules.Contains("XSharp.Enemies.X1") &&
+            System.Type.GetType(BlastSheet + ", XSharp.Enemies.X1") is { } blast)
+        {
+            Engine.PrecacheEntityAssets(blast);
+            AddBlastFrames(spriteSheet, Engine.GetSpriteSheetByName(BlastSheet));
+        }
+    }
+
+    internal static void AddBlastFrames(SpriteSheet sheet, SpriteSheet source)
+    {
+        var frames = source.GetFrameSequence("Original");
+        var sequence = sheet.AddFrameSquence("BombBlast");
+        for (int i = 0; i < frames.Count; i++)
+            sequence.Add(frames[i]);
     }
     #endregion
 
@@ -227,6 +246,7 @@ public class BombBeen : Enemy, IFSMEntity<BombBeenState>
             // X1 $82:A05B..A068 replaces the two integer coordinates only.
             // The next owner of this child slot inherits the fractions too.
             bomb.Origin = slot.ApplyFractions(bomb.Origin);
+            bomb.InheritChildVelocity(pool);
         }
         bomb.Spawn();
     }

@@ -271,6 +271,10 @@ public abstract class GameManager
     {
         get; init;
     }
+    /// <summary>Show the X1 Intro password before handing the destination back to the host.
+    /// Demo and level-test sessions normally return immediately.</summary>
+    public bool ShowX1IntroPassword { get; init; }
+
     public abstract SessionContext Context
     {
         get;
@@ -496,6 +500,14 @@ public class CampaignGameManager : GameManager
         return engine.CurrentGame == game && NativeStageExitRules.CanExit(game.ToString(), engine.CurrentLevel,
             context.NativeStageVariant, engine.HasNativeStageExitWeapon(game, engine.CurrentLevel));
     }
+    public override void OnPlayerTeleportCompleted(BaseEngine engine)
+    {
+        if (engine.IntroPasswordScreen is { Finished: true } && StageSelectionLevelId != null)
+            engine.LoadLevel(ResolveLevel(StageSelectionLevelId), 0);
+        else
+            base.OnPlayerTeleportCompleted(engine);
+    }
+
     public override void OnNativePauseMenuExit(BaseEngine engine)
     {
         if (StageSelectionLevelId != null)
