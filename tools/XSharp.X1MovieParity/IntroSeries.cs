@@ -23,7 +23,7 @@ internal static partial class Program
             var type = carrier.GetType();
             var show = type.GetMethod("ShowDialogue", Private)!;
             int count = engine.PrecachedDialogueCount;
-            foreach (var (name, pages) in new[] { ("Warning", 1), ("Farewell", 2) })
+            foreach (var (name, pages) in new[] { ("Warning", 1), ("Farewell", 8) })
             {
                 var text = type.GetField(name, BindingFlags.Static | BindingFlags.NonPublic)!.GetRawConstantValue();
                 show.Invoke(carrier, [text]);
@@ -121,7 +121,11 @@ internal static partial class Program
             {
                 // --intro-clock also paces the encounter for diagnosis. It
                 // cannot model changes within a tick (e.g. an SPC call returning).
-                if (clip < paceUntil && scene[frame*8192+0xB9C] == scene[(frame-1)*8192+0xB9C])
+                // The victory and departure handlers still run with the
+                // ordinary stage clock stopped ($88:A6F5, $81:8BB1).
+                int offset = frame * 8192;
+                bool exiting = scene[offset + 0x1F9B] == 4 && scene[offset + 0xBAA] is 0x1A or 0x18;
+                if (clip < paceUntil && !exiting && scene[offset+0xB9C] == scene[offset-8192+0xB9C])
                     Require(engine.Demo.TryResolveInput(XSharp.Engine.Keys.NONE, out _), "Missing held input");
                 else
                     BaseEngine.RunSingleFrame();

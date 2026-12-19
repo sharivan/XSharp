@@ -230,7 +230,7 @@ public sealed partial class RoadAttackerCarrier : Entity, ICameraUpdateObserver,
     private int publishedLeft, publishedRight;
     private EntityReference anchor;
     private EntityReference<RoadAttackerPassenger> passenger;
-    private bool recall, boarded, departureClear;
+    private bool recall, boarded, departureClear, holdingExitView;
 
     [Input] public void TrackEncounter(Entity target) => anchor = Engine.Entities.GetReferenceTo(target);
     // $83:D43B and $88:A5FB sample their source once on entry to the action.
@@ -308,7 +308,7 @@ public sealed partial class RoadAttackerCarrier : Entity, ICameraUpdateObserver,
         panLockedView = closingBounds = false;
         anchor = null;
         passenger = null;
-        recall = boarded = departureClear = false;
+        recall = boarded = departureClear = holdingExitView = false;
         startup = -1;
         retired = 0;
     }
@@ -320,6 +320,13 @@ public sealed partial class RoadAttackerCarrier : Entity, ICameraUpdateObserver,
         base.OnThink();
         if (Engine.Player is not { } player || Engine.Camera is not { } camera)
             return;
+
+        if (holdingExitView)
+        {
+            if (!player.InputLocked)
+                Kill();
+            return;
+        }
 
         arrivalShake.Advance();
         landingShake.Advance();
@@ -385,7 +392,7 @@ public sealed partial class RoadAttackerCarrier : Entity, ICameraUpdateObserver,
             Kill();
             return;
         }
-        int? targetX = available && tracked.Alive ? tracked.Origin.X.Floor() : null;
+        int? targetX = available && tracked.Alive ? tracked.Origin.X.Floor() : speakerX;
         // $88:9474 applies the vertical offset after dispatch on even $0B9C ticks.
         motion.Advance(x, (player.X1LogicPhase & 1) == 0, () => Engine.RNG.NextValue(), Emit, retired, SampleRoad,
             occupied, new CarrierSignals(targetX, recall, boarded, departureClear));
@@ -458,12 +465,23 @@ public sealed partial class RoadAttackerCarrier : Entity, ICameraUpdateObserver,
             ReadyToBoard?.Invoke(this);
         if (previous == 22 && motion.Step == 24)
             Departed?.Invoke(this);
-        if (motion.Finished && rescue is not null && exitTicks >= 0)
-            return;
         if (motion.Finished)
+        {
+            if (rescue != null)
+            {
+                if (exitTicks >= 0)
+                    return;
+                // Phase 4 retains the hull and pinned camera through X's
+                // walk and teleport. Only the rescue actors retire here.
+                EndRescue();
+                holdingExitView = true;
+            }
             EncounterEnded?.Invoke(this);
+            if (!holdingExitView)
+                Kill();
+        }
         // A map without an encounter controller must remain playable.
-        if (motion.Finished || motion.Step == 14 && !motion.HoldingPlayer && !available)
+        else if (motion.Step == 14 && !motion.HoldingPlayer && !available)
             Kill();
     }
 

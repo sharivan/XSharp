@@ -1658,7 +1658,7 @@ public partial class CommonEnemyIntegrationTests
                 engine.spawnedEntities.Remove(panel);
                 FinishSpawn(panel);
                 Assert.True(panel.Active);
-                Assert.Equal(text == RoadAttackerCarrier.Warning ? 1 : 2, panel.PageCount);
+                Assert.Equal(text == RoadAttackerCarrier.Warning ? 1 : 8, panel.PageCount);
                 panel.Close();
             }
             Assert.Equal(2, engine.PrecachedDialogueCount);
@@ -1966,28 +1966,57 @@ public partial class CommonEnemyIntegrationTests
         Assert.False(player.IsCaptured);
         Assert.True(shots.TrueForAll(shot => shot.MarkedToRemove));
         Assert.Equal(8, pool.FreeCount);
-        for (int tick = 0; tick < 231; tick++)
+        for (int tick = 1; tick <= 180; tick++)
+        {
             Tick();
+            Assert.Equal(tick < 180 ? 22 : 24, flight.Step);
+        }
         Assert.Equal(24, flight.Step);
         SpawnPending();
         var closing = Assert.Single(engine.Entities.OfType<Dialogue>(), d => d.Active);
-        Assert.Equal(2, closing.PageCount);
+        Assert.Equal(8, closing.PageCount);
+        Assert.False(closing.Visible);
         Assert.True(player.InputLocked);
-        closing.Close();
-        Tick();
-        Tick();
         var zero = Assert.Single(engine.Entities.OfType<Zero>());
+        int anchor = engine.Camera.Left.Floor() + 192;
+        for (int frame = 2201; frame <= 2692; frame++)
+        {
+            player.PushKeys(playWarningInput && frame is >= 2243 and <= 2651 ? Keys.START : Keys.NONE);
+            Tick();
+            closing.DoFrame();
+            Assert.Equal(anchor, carrier.Origin.X.Floor());
+            Assert.Equal(frame < 2292 ? Direction.RIGHT : Direction.LEFT, zero.Direction);
+            Assert.True(closing.Active == (!playWarningInput || frame < 2692), $"Farewell at {frame}");
+            Assert.Equal(frame >= 2202 && (!playWarningInput || frame <= 2650), closing.Visible);
+            if (frame == 2290)
+                Assert.Equal(new Box(engine.StageSize.X / 2 - 88, 32, 176, 96), closing.PanelBounds);
+        }
+        Assert.Equal(playWarningInput ? 7 : 0, closing.PageIndex);
+        if (!playWarningInput)
+        {
+            closing.Close();
+            Tick();
+        }
+        Tick();
         var ground = zero.Origin;
         for (int frame = 2694; frame <= 2719; frame++)
         {
             Tick();
             Assert.True(player.InputLocked);
             Assert.False(carrier.MarkedToRemove);
+            Assert.Equal((int)(frame < 2700 ? ZeroPose.Crouch : ZeroPose.Jump), zero.CurrentAnimation.CurrentFrame);
             Assert.Equal(ground.Y - FixedSingle.FromSubpixels(System.Math.Max(0, frame - 2700) * 2726), zero.Origin.Y);
         }
-        Tick();
-        Assert.True(carrier.MarkedToRemove);
-        Assert.Equal(1, completions);
+        var exitView = engine.CameraConstraintsBox;
+        var lastOrigin = carrier.Origin;
+        for (int frame = 2720; frame <= 2921; frame++)
+        {
+            Tick();
+            Assert.False(carrier.MarkedToRemove);
+            Assert.Equal(lastOrigin, carrier.Origin);
+            Assert.Equal(exitView, engine.CameraConstraintsBox);
+            Assert.Equal(1, completions);
+        }
         Assert.True(player.X1VictoryActive);
         Assert.Equal(new Vector(-138 / 256.0, 64 / 256.0), player.ControllerVelocity);
         Assert.True(Assert.Single(engine.Entities.OfType<Zero>()).MarkedToRemove);

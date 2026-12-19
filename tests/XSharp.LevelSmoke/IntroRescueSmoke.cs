@@ -55,7 +55,12 @@ internal static class IntroRescueSmoke
         carrier.EncounterReady += _ => Record("fight");
         carrier.ReadyToBoard += _ => Record("boarding");
         carrier.Departed += _ => Record("departed");
-        carrier.EncounterEnded += _ => Record("ended");
+        int? exitLeft = null;
+        carrier.EncounterEnded += _ =>
+        {
+            exitLeft = engine.Camera.Left.Floor();
+            Record("ended");
+        };
         engine.LevelLoading += _ => Record("reload");
 
         // Start before the carrier trigger. Survive contact with the cars,
@@ -69,7 +74,10 @@ internal static class IntroRescueSmoke
         bool verifiedHull = false;
         Zero? support = null;
         bool approaching = true, battle = false, captured = false, teleported = false;
-        for (; frame < 6000; frame++)
+        // The slow path taps Jump once per 30 updates. Allow for all
+        // eight pages, including glyph delays, confirmation and scrolling.
+        var farewellPages = new HashSet<int>();
+        for (; frame < 8000; frame++)
         {
             if (!battle && events.Contains("arrival"))
             {
@@ -82,6 +90,8 @@ internal static class IntroRescueSmoke
             captured |= player.IsCaptured;
             teleported |= player.Teleporting;
             var panel = engine.Entities.OfType<Dialogue>().SingleOrDefault(d => d.Active);
+            if (panel != null && !player.IsCaptured)
+                farewellPages.Add(panel.PageIndex);
             if (panel != null && panels.Add(panel))
                 Record(player.IsCaptured ? "warning" : "farewell");
             foreach (var clamp in engine.Entities.OfType<RoadAttackerClamp>().Where(c => c.Alive && !c.MarkedToRemove))
@@ -127,6 +137,8 @@ internal static class IntroRescueSmoke
             BaseEngine.RunSingleFrame();
             if (events.Contains("reload"))
                 break;
+            if (exitLeft.HasValue && engine.Camera.Left.Floor() != exitLeft)
+                throw new InvalidOperationException($"Camera moved during the Intro exit at {frame}.");
         }
 
         Console.WriteLine($"Zero poses: {string.Join(", ", poses)}");
@@ -140,8 +152,9 @@ internal static class IntroRescueSmoke
             ZeroPose.Charge, ZeroPose.Aim, ZeroPose.Idle, ZeroPose.Crouch, ZeroPose.Jump
         ];
         if (!events.SequenceEqual(new[] { "arrival", "landed", "fight", "warning", "boarding", "departed", "farewell", "ended", "reload" })
-            || !captured || !teleported || !poses.SequenceEqual(expectedPoses))
-            throw new InvalidOperationException($"Encounter diverged at {frame}: {string.Join(", ", events)}, captured={captured}, teleported={teleported}.");
+            || !captured || !teleported || !poses.SequenceEqual(expectedPoses)
+            || !farewellPages.SetEquals(Enumerable.Range(0, 8)))
+            throw new InvalidOperationException($"Encounter diverged at {frame}: {string.Join(", ", events)}, captured={captured}, teleported={teleported}, pages={farewellPages.Count}.");
 
         input(Keys.NONE);
         for (int i = 0; i < 420; i++)
@@ -154,6 +167,8 @@ internal static class IntroRescueSmoke
         for (int i = 0; i < 20; i++)
             BaseEngine.RunSingleFrame();
         input(Keys.NONE);
+        if (engine.Camera.Left.Floor() == exitLeft)
+            throw new InvalidOperationException("The exit camera lock survived the Intro reload.");
         if (engine.Player.Origin.X <= start.X)
             throw new InvalidOperationException("X did not respond to movement after the Intro reload.");
         Console.WriteLine("PASS X1 Intro deliveries, capture, Zero rescue, departure, player exit and reload.");

@@ -11,7 +11,11 @@ public sealed class X1CapsuleDialogueWindowControl
 {
     public enum Phase { WaitForResources, Initialize, Opening, WaitForText, Closing, Cleanup, Removed }
     [Serializable]
-    public readonly record struct State(int Stage, Phase Phase, byte HalfWidth, byte HalfHeight);
+    public readonly record struct State(int Stage, Phase Phase, byte HalfWidth, byte HalfHeight)
+    {
+        public bool IntroFarewell { get; init; }
+        internal bool ShortWindow => Stage == 0 && !IntroFarewell;
+    }
     public readonly record struct Input(bool ResourceBusy = false, bool TextRunning = false);
     [Serializable]
     public readonly record struct Geometry(byte CenterX, byte CenterY, byte HalfWidth, byte HalfHeight);
@@ -23,14 +27,19 @@ public sealed class X1CapsuleDialogueWindowControl
     public const byte CenterX = 128, CenterY = 80, TargetHalfWidth = 88, TargetHalfHeight = 48;
     public State Snapshot { get; private set; }
     public bool Active => Snapshot.Phase != Phase.Removed;
-    // $83:D4D4 uses the same window actor for the Intro with a shorter mask.
-    private static byte HeightFor(int stage) => stage == 0 ? (byte)40 : TargetHalfHeight;
-    private Geometry Mask => new(CenterX, Snapshot.Stage == 0 ? (byte)72 : CenterY, Snapshot.HalfWidth, Snapshot.HalfHeight);
+    // $83:D4D4 requests a short window for the warning. $88:96E3
+    // requests the standard height for the farewell in the same stage.
+    public static X1CapsuleDialogueWindowControl CreateIntroFarewell() => new(0, true);
 
-    public X1CapsuleDialogueWindowControl(int stage)
+    private static byte HeightFor(State state) => state.ShortWindow ? (byte)40 : TargetHalfHeight;
+    private Geometry Mask => new(CenterX, Snapshot.ShortWindow ? (byte)72 : CenterY, Snapshot.HalfWidth, Snapshot.HalfHeight);
+
+    public X1CapsuleDialogueWindowControl(int stage) : this(stage, false) { }
+
+    private X1CapsuleDialogueWindowControl(int stage, bool introFarewell)
     {
         if (stage != 0) _ = X1CapsuleHologramData.Message(stage);
-        Snapshot = new(stage, Phase.WaitForResources, 0, 0);
+        Snapshot = new(stage, Phase.WaitForResources, 0, 0) { IntroFarewell = introFarewell };
     }
 
     public Update Advance(Input input = default)
@@ -47,7 +56,7 @@ public sealed class X1CapsuleDialogueWindowControl
                 Snapshot = Snapshot with { Phase = Phase.Opening };
                 return new(InitializeWindow: true, PaletteTransfer: Snapshot.Stage == 5 ? null : (byte)0x12, Mask: Mask);
             case Phase.Opening:
-                byte height = HeightFor(Snapshot.Stage);
+                byte height = HeightFor(Snapshot);
                 bool changed = Snapshot.HalfWidth != TargetHalfWidth || Snapshot.HalfHeight != height;
                 Snapshot = Snapshot with
                 {
@@ -86,7 +95,8 @@ public sealed class X1CapsuleDialogueWindowControl
     public void Restore(State value)
     {
         if (value.Stage != 0) _ = X1CapsuleHologramData.Message(value.Stage);
-        byte height = HeightFor(value.Stage);
+        if (value.IntroFarewell && value.Stage != 0) throw new ArgumentException("Invalid Intro window stage.", nameof(value));
+        byte height = HeightFor(value);
         bool opening = value.HalfHeight == System.Math.Min(value.HalfWidth, height);
         bool full = value.HalfWidth == TargetHalfWidth && value.HalfHeight == height;
         bool closing = value.HalfHeight == 0 ? value.HalfWidth <= TargetHalfWidth - height :

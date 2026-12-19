@@ -1070,19 +1070,34 @@ attack. The separate $10/0B effect at $1948 allocated by $83:CD41
 and the fractional bytes of the effect slots remain unverified in
 XSharp. The particle check compares integer origins and lifetimes.
 
-The additional `clock4` diagnostic supplies the $0B9C cadence throughout
-clips 4–6, including uploads. It consumes all inputs and records every
-video sample. It cannot reproduce changes inside an update, including
-control release on 637 during the $24 upload. The controller first
-differs at 628. With this external clock the RNG matches through
-1548, the carrier position through 2200, mapped actor integer positions
-through 2700, X's stored speed through 2720, X's position through 2721
-and the camera through 2921. The passenger matches fractional position
-and HP in all 1805 phase-2 samples (211–2015). The state classifier
-does not map the captured and standing rescue modes. It scores fewer
-matches now that the earlier false idle state no longer coincides with
-idle samples after the original scene ends. Whole-scene parity remains
-unverified.
+The additional `clock4` diagnostic supplies the $0B9C cadence in clips
+4–6, including uploads. The stage clock freezes when $88:A6F5 requests
+the exit ($1F9B = 4). X still updates on every video frame in phases
+$1A and $18. The diagnostic therefore keeps dispatching during those
+phases. It consumes all inputs and records every video sample. It cannot
+reproduce changes inside an update, including control release on 637
+during the $24 upload. The controller first differs at 628 and RNG at
+1549. The state classifier does not map the captured and standing rescue
+modes.
+
+With this external clock, X's position, stored speed and HP, camera
+and carrier coordinates match on frames 1–2921. Mapped actor integer
+positions match on all 2509 occupied samples. The passenger matches
+fractional position and HP in all 1805 phase-2 samples (211–2015).
+The separate exit check compares pose and visibility over all 202
+samples of the walk, teleport and offscreen hold. Several internal
+states share a pose. The scene changes on 2922. The remaining 186
+samples still count in the 3107-frame comparison. Neither this
+diagnostic nor the unpaced encounter proves whole-scene parity.
+
+In `paced4`, the encounter runs without the reference clock. X now
+starts the exit on 2704 instead of remaining in dialogue. Walk,
+teleport and scene replacement are 16 frames early (reload on 2906).
+The remaining differences include 16 fewer HP and camera matches at
+the reload and 16 fewer actor matches at departure. Combined motion,
+camera and HP matches increase from 2490 to 2576. The earlier stuck
+scene kept the same camera and health even when it should have ended.
+Do not add a fixed delay to compensate for this drift.
 
 The two shots travel right. $83:CFAC dispatches the armor action
 before $82:80B4 and the player weapon scan at $84:9B43. $84:9C0E
@@ -1235,8 +1250,26 @@ original glyphs, scroll pixels or palette uploads. The task clears
 $0060 on 1212. The mask starts contracting after 1213 and releases
 $1F2C on 1302. The next update starts the rescue. The integration
 test supplies held Start on 1169–1184 and 1194–1250 and checks that
-gameplay stays unpaused. The farewell still uses the ordinary two-page
-HUD. Its opening and release remain to be calibrated.
+gameplay stays unpaused.
+
+#### Farewell input and speaker cues
+
+On the last ascent update $88:96E3..9708 requests message 0 and
+allocates the two speaker slots. The window starts on 2200, centered
+at (128,80) with half extents 88 by 48. The text task begins on 2290.
+$84:C8D6 has eight pages with 46, 71, 44, 78, 39, 74, 54 and 23 glyph
+ticks. Between pages it scrolls 7, 9, 7, 11, 5, 11 and 7 rows and
+requests a delay of 30. $80:E92C checks held input after yielding once.
+Start held on 2243–2651 releases the text task on 2602 and the window
+on 2692. Without input the first confirmation remains pending. English
+and Portuguese use short local text mapped to these same page lengths.
+
+$88:A678 turns the ally on the first nonzero $1F3C sample (2292).
+$87:ABAE adds the offset at $86:D17A to the camera for the right
+speaker. The built-in sequence retains that horizontal anchor at
+camera left + 192 from the next carrier update, even after the
+speaker leaves. The HUD does not allocate the two original portrait
+actors or reproduce their graphics and mouth animation.
 
 The controller keeps reference timings for charge and clamp poses. It
 does not run the original graphics queue. The electric effect uses
@@ -1299,17 +1332,21 @@ The regression checks step, timer, both coordinates and flight completion
 over 2,070 samples, skipping 29 repeated clocks. It supplies anchor X and
 the encounter signals from the capture. The engine test exercises the
 same inputs and outputs with a substitute anchor. The built-in sequence
-also exercises these commands without injected signals. Its final panel
-uses the engine dialogue HUD, so the original $3C portrait slot reuse
-is only covered by the reference flight test.
+also exercises these commands without injected signals. It models
+the change in anchor while the reference flight test verifies the
+actual slot reuse.
 
 After the final panel closes, the built-in sequence keeps the player
-held during the ally's departure. At frames 2693–2700 the ally prepares
-to jump. From 2701 through 2719 the update subtracts 2726/256 pixels
+held during the ally's departure. The ally enters the exit phase on
+2693, crouches on 2694–2699 and takes the jump pose on 2700. From
+2701 through 2719 the update subtracts 2726/256 pixels
 from Y ($88:A6C5). Once the NPC is above the view by 32 pixels, the
 controller hands off to X and fires `OnEncounterEnded`. The built-in
 output is therefore later than flight completion. An external anchor
-still receives the output at flight completion.
+still receives the output at flight completion. The built-in carrier
+retains its final position in phase 4 and keeps the camera pinned
+($1E56 and $1E58 both read 7251) until scene replacement. Retiring it
+when the NPC leaves instead let the camera drift for 45 updates.
 
 On frame 2720 the player enters phase $1A. X walks to the pinned center,
 stops at 2766, skips the boss victory music and pose and starts the
@@ -1328,7 +1365,10 @@ the shortcut, places X at (6624,430) and moves right across the
 carrier trigger. It protects X during the vehicle fights, turns toward
 the cars and taps the buster. At passenger allocation it removes protection
 and sets HP to 2 to exercise the stun branch. Only dialogue advance inputs
-follow. The level supplies the actors, projectiles, collision and camera.
+follow. The smoke test taps Jump once per 30 updates, visits each of
+the eight farewell pages and checks the camera through the exit and
+after reload. The level supplies the actors, projectiles, collision
+and camera.
 
 On the first clamp image 4 the test reads back one rendered frame. It
 checks hull colors in the top 32 rows and sky coverage and black gaps

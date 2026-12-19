@@ -101,9 +101,10 @@ public sealed class X1CapsuleDialogueWindowTests
 
     [Theory]
     [InlineData(2)] [InlineData(3)] [InlineData(4)] [InlineData(5)] [InlineData(8)]
-    public void SaveContinuationPreservesAllWindowPhases(int stage)
+    [InlineData(0, false)] [InlineData(0, true)]
+    public void SaveContinuationPreservesAllWindowPhases(int stage, bool farewell = false)
     {
-        var window = new Control(stage);
+        var window = farewell ? Control.CreateIntroFarewell() : new Control(stage);
         for (int tick = 0; tick < 240; tick++)
         {
             var input = new Control.Input(ResourceBusy: tick % 11 == 0, TextRunning: tick < 120);
@@ -123,7 +124,7 @@ public sealed class X1CapsuleDialogueWindowTests
     public void InvalidGeometryAndPhaseAreRejectedBeforeStateMutation()
     {
         var window = new Control(3); var before = window.Snapshot;
-        foreach (var state in new[] { before with { Stage = 1 }, before with { Phase = (Control.Phase)99 },
+        foreach (var state in new[] { before with { Stage = 1 }, before with { IntroFarewell = true }, before with { Phase = (Control.Phase)99 },
             before with { HalfWidth = 255 }, before with { Phase = Control.Phase.Opening, HalfWidth = 20, HalfHeight = 10 },
             before with { Phase = Control.Phase.WaitForText }, before with { Phase = Control.Phase.Cleanup, HalfWidth = 1 } })
         {

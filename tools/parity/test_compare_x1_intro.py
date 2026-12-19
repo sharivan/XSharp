@@ -15,6 +15,22 @@ class IntroTests(unittest.TestCase):
     def score(self):
         return compare([self.row], self.native, self.scene, 1, 1, iter([json.dumps(self.trace)]), 3)
 
+    def test_intro_exit_requires_the_right_pose_and_visibility(self):
+        self.scene[SIZE+0x1F9B] = 4
+        self.native[1].update(state=0x1A, substate=4)
+        player = dict(type='Player', MarkedToRemove=False, sprite=dict(Visible=True))
+        self.trace['entities'].append(player)
+        self.assertEqual(1, self.score()['firstMismatch']['exitPose'])
+        self.row['state'] = 'WALK'
+        self.assertEqual(1, self.score()['exact']['exitPose'])
+        self.native[1].update(state=0x18, substate=0)
+        self.row['state'] = 'TELEPORTING'
+        self.assertEqual(1, self.score()['firstMismatch']['exitPose'])
+        player['sprite']['Visible'] = False
+        self.assertEqual(1, self.score()['exact']['exitPose'])
+        self.scene[SIZE+0x1F9B] = 0
+        self.assertNotIn('exitPose', self.score()['exact'])
+
     def test_passenger_includes_fractional_position_and_masks_only_the_hit_bit(self):
         slot = memoryview(self.scene)[SIZE+0xEA8:SIZE+0xEE8]
         slot[0], slot[1], slot[2], slot[10], slot[39] = 1, 2, 0x18, 0x32, 0xFE

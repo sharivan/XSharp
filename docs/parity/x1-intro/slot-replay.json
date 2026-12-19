@@ -754,7 +754,9 @@
             "actorRoster": 0,
             "busterPresent": 74,
             "busterPositions": 0,
-            "busterMotion": 0
+            "busterMotion": 0,
+            "exitPresent": 202,
+            "exitPose": 34
           },
           "firstMismatch": {
             "carrierPosition": 1,
@@ -770,7 +772,8 @@
             "passengerPositionHP": 211,
             "actorPositions": 211,
             "busterPositions": 618,
-            "busterMotion": 618
+            "busterMotion": 618,
+            "exitPose": 2721
           }
         },
         "cars": {
@@ -798,7 +801,9 @@
             "passengerPositionHP": 0,
             "actorsPresent": 2509,
             "actorPositions": 0,
-            "actorRoster": 0
+            "actorRoster": 0,
+            "exitPresent": 202,
+            "exitPose": 34
           },
           "firstMismatch": {
             "busterPositions": 1,
@@ -814,6 +819,7 @@
             "rng": 1,
             "passengerPositionHP": 211,
             "actorPositions": 211,
+            "exitPose": 2721,
             "hp": 2922
           }
         },
@@ -823,26 +829,28 @@
           "frames": 3107,
           "exact": {
             "carrierPresent": 2921,
-            "carrierPosition": 671,
-            "logicalObservations": 59033,
-            "hiddenObservations": 4948,
+            "carrierPosition": 1366,
+            "logicalObservations": 58023,
+            "hiddenObservations": 4504,
             "playerController": 760,
-            "position": 2602,
-            "velocity": 2626,
-            "motion": 2578,
-            "within2px": 2614,
-            "hp": 2921,
-            "camera": 2815,
-            "motionCameraHP": 2490,
+            "position": 2689,
+            "velocity": 2779,
+            "motion": 2664,
+            "within2px": 2702,
+            "hp": 2905,
+            "camera": 2799,
+            "motionCameraHP": 2576,
             "rng": 59,
-            "actorsPresent": 2908,
-            "actorPositions": 1889,
-            "actorRoster": 2493,
+            "actorsPresent": 2520,
+            "actorPositions": 1873,
+            "actorRoster": 2477,
             "passengerPresent": 1805,
             "passengerPositionHP": 1266,
             "busterPresent": 74,
             "busterPositions": 0,
-            "busterMotion": 0
+            "busterMotion": 0,
+            "exitPresent": 202,
+            "exitPose": 129
           },
           "firstMismatch": {
             "carrierPosition": 50,
@@ -858,7 +866,9 @@
             "motion": 618,
             "position": 762,
             "within2px": 763,
-            "hp": 2922
+            "exitPose": 2720,
+            "hp": 2906,
+            "playerUnavailable": 2906
           },
           "arrivalByLogicTick": {
             "landingCamera": 26,
@@ -872,39 +882,39 @@
           "frames": 3107,
           "exact": {
             "carrierPresent": 2921,
-            "carrierPosition": 2200,
+            "carrierPosition": 2921,
             "logicalObservations": 59033,
-            "hiddenObservations": 4951,
+            "hiddenObservations": 4911,
             "playerController": 771,
-            "position": 2721,
-            "velocity": 2720,
-            "motion": 2720,
-            "within2px": 2722,
+            "position": 2921,
+            "velocity": 2921,
+            "motion": 2921,
+            "within2px": 2921,
             "hp": 2921,
             "camera": 2921,
-            "motionCameraHP": 2720,
+            "motionCameraHP": 2921,
             "rng": 1548,
             "passengerPresent": 1805,
             "passengerPositionHP": 1805,
-            "actorsPresent": 2897,
-            "actorPositions": 2490,
+            "actorsPresent": 2509,
+            "actorPositions": 2509,
             "actorRoster": 2509,
             "busterPresent": 47,
             "busterPositions": 47,
-            "busterMotion": 47
+            "busterMotion": 47,
+            "exitPresent": 202,
+            "exitPose": 202
           },
           "firstMismatch": {
             "playerController": 628,
             "rng": 1549,
-            "carrierPosition": 2201,
-            "actorPositions": 2701,
-            "velocity": 2721,
-            "motion": 2721,
-            "motionCameraHP": 2721,
-            "position": 2722,
-            "within2px": 2723,
+            "position": 2922,
+            "velocity": 2922,
+            "motion": 2922,
+            "within2px": 2922,
             "hp": 2922,
-            "camera": 2922
+            "camera": 2922,
+            "motionCameraHP": 2922
           },
           "arrivalByLogicTick": {
             "landingCamera": 26,

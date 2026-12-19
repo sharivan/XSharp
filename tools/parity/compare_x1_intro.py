@@ -204,6 +204,16 @@ PLAYER_CONTROLLERS = {
 }
 
 
+# $81:8BB1 and the post-teleport hold. Check the pose separately from
+# controller parity because several substates share one visible pose.
+EXIT_POSES = {
+    (0x1A, 0): ('STAND', True), (0x1A, 4): ('WALK', True),
+    (0x1A, 6): ('STAND', True), (0x1A, 8): ('STAND', True),
+    (0x1A, 12): ('PRE_TELEPORTING', True), (0x1A, 14): ('TELEPORTING', True),
+    (0x18, 0): ('TELEPORTING', False)
+}
+
+
 def audit_arrival(rows, scene, *, reference_clock):
     # $83:D667 consumes floor contact on the next logic update. The same
     # landing occurs earlier in video time when the host runs every input.
@@ -311,6 +321,15 @@ def compare(rows, native, scene, first, last, trace, clip):
         hp = valid and int(a['hp']) == (b['health'] & 127)
         camera = int(a['cameraX']) == b['camera_x'] and int(a['cameraY']) == b['camera_y']
         controller = valid and a['state'] in PLAYER_CONTROLLERS.get(b['state'], ())
+        if frame[0x1F9B] == 4 and b['state'] in (0x1A, 0x18):
+            counts['exitPresent'] += 1
+            players = [e['sprite']['Visible'] for e in sample['entities']
+                       if e['type'] == 'Player' and not e['MarkedToRemove']]
+            expected = EXIT_POSES.get((b['state'], b['substate']))
+            match = valid and len(players) == 1 and (a['state'], players[0]) == expected
+            counts['exitPose'] += int(match)
+            if not match:
+                diff.setdefault('exitPose', j)
         for key, ok in [('playerController', controller), ('position', position), ('velocity', velocity), ('motion', position and velocity),
                         ('within2px', exact(('x', 'y'), 2*65536)), ('hp', hp), ('camera', camera),
                         ('motionCameraHP', position and velocity and hp and camera),
@@ -462,8 +481,12 @@ def check_regressions(result):
               'Landing camera or dust regression on the original logic clock')
         check(run['capturePositionAndCameraByLogicTick'] == 767,
               'Capture movement or camera drift after attachment')
-    for metric, prefix in [('camera', 2921), ('rng', 1548), ('playerController', 627), ('position', 2721),
-                           ('motionCameraHP', 2720), ('actorPositions', 2700), ('carrierPosition', 2200)]:
+    check(clock['exact'].get('exitPresent') == clock['exact'].get('exitPose') == 202,
+          'Intro exit walk, teleport or visibility regressed')
+    check(clock['exact'].get('actorsPresent') == clock['exact'].get('actorPositions') == 2509,
+          'Mapped encounter actors diverged during rescue or departure')
+    for metric, prefix in [('camera', 2921), ('rng', 1548), ('playerController', 627), ('position', 2921),
+                           ('motionCameraHP', 2921), ('carrierPosition', 2921)]:
         check(clock['exact'].get(metric, 0) > 0 and clock['firstMismatch'].get(metric, 3108) > prefix,
               f'Clock-paced encounter regression: {metric}')
     check(clock['exact'].get('busterPresent') == clock['exact'].get('busterMotion') == 47,

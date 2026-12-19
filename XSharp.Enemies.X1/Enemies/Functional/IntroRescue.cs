@@ -23,20 +23,45 @@ public sealed partial class RoadAttackerCarrier
         :::language en-US
         X, are you hurt?
         ---
-        I'll follow the ship. Take the road ahead.
+        I'm all right. But I couldn't stop him.
+        ---
+        You held out long enough for me to get here.
+        ---
+        Look at the road behind us. You cleared a path through all of that.
+        ---
+        We can still catch him.
+        ---
+        I'll follow the ship. You take the road ahead.
+        ---
+        Keep your radio on. I'll call when I find him.
+        ---
+        See you soon, X.
         :::language pt-BR
         X, você se machucou?
         ---
+        Estou bem. Mas não consegui detê-lo.
+        ---
+        Você resistiu até eu chegar.
+        ---
+        Olhe a estrada atrás de nós. Você abriu caminho por tudo aquilo.
+        ---
+        Ainda dá tempo de alcançá-lo.
+        ---
         Vou seguir a nave. Siga pela estrada.
+        ---
+        Fique com o rádio ligado. Aviso quando o encontrar.
+        ---
+        Até logo, X.
         """;
 
     private EntityReference<Dialogue> conversation;
-    private X1CapsuleDialogueWindowControl warningWindow;
-    private X1CapsuleDialogueTextControl warningText;
+    private X1CapsuleDialogueWindowControl dialogueWindow;
+    private X1CapsuleDialogueTextControl dialogueText;
     private EntityReference<Zero> ally;
     private EntityReference<IntroRescueShot> blast;
     private IntroRescueMotion rescue;
-    private int departureDelay, exitTicks;
+    private int? speakerX;
+    private int exitTicks;
     internal bool Rescuing => conversation is not null || rescue != null;
 
     internal void BeginRescue(RoadAttackerPassenger actor)
@@ -47,7 +72,7 @@ public sealed partial class RoadAttackerCarrier
             return;
         }
         passenger = Engine.Entities.GetReferenceTo(actor);
-        warningWindow = new(0);
+        dialogueWindow = new(0);
         ShowDialogue(Warning);
         conversation.Target.SetRevealProgress(0, WarningGlyphs);
     }
@@ -78,9 +103,52 @@ public sealed partial class RoadAttackerCarrier
         return program;
     }
 
-    private void AdvanceWarning(Dialogue panel)
+    // $84:C8D6, message 0. Blank glyphs drive the same scheduler regardless
+    // of language. The visibility commands also cue the actors in the scene.
+    private static readonly int[] PageLengths = [46, 71, 44, 78, 39, 74, 54, 23];
+    private static readonly byte[] FarewellTiming = FarewellProgram();
+
+    private static byte[] FarewellProgram()
     {
-        var step = warningWindow.Advance(new(TextRunning: warningText?.Active == true));
+        ReadOnlySpan<byte> rows = [7, 9, 7, 11, 5, 11, 7];
+        List<byte> program = [0x8A, 0x88, 4, 0x8A];
+        for (int page = 0; page < PageLengths.Length; page++)
+        {
+            if (page == 1)
+                program.Add(0x8A);
+            for (int i = 0; i < PageLengths[page]; i++)
+            {
+                if (page == 2 && i == 10)
+                    program.Add(0x8A);
+                program.Add(0);
+            }
+            if (page == 0)
+                program.Add(0x8A);
+            program.Add(0x81);
+            if (page < rows.Length)
+                program.AddRange([0x86, rows[page], 0x87, 30]);
+        }
+        program.Add(0x82);
+        return program.ToArray();
+    }
+
+    private static void RevealFarewell(Dialogue panel, int position)
+    {
+        int glyphs = FarewellTiming.AsSpan(0, position).Count((byte)0);
+        for (int page = 0; page < panel.PageIndex; page++)
+            glyphs -= PageLengths[page];
+        // Keep a completed page on screen during its confirmation wait.
+        if (glyphs > PageLengths[panel.PageIndex])
+        {
+            glyphs -= PageLengths[panel.PageIndex];
+            panel.Next();
+        }
+        panel.SetRevealProgress(glyphs, PageLengths[panel.PageIndex]);
+    }
+
+    private void AdvanceDialogue(Dialogue panel)
+    {
+        var step = dialogueWindow.Advance(new(TextRunning: dialogueText?.Active == true));
         if (step.Mask is { } mask)
         {
             panel.Visible = mask.HalfWidth > 0 && mask.HalfHeight > 0;
@@ -88,13 +156,16 @@ public sealed partial class RoadAttackerCarrier
                 2 * mask.HalfWidth, 2 * mask.HalfHeight);
         }
         if (step.BeginText)
-            warningText = new(WarningProgram());
-        if (warningText?.Active == true)
+            dialogueText = new(dialogueWindow.Snapshot.IntroFarewell ? FarewellTiming : WarningProgram());
+        if (dialogueText?.Active == true)
         {
             Keys keys = Engine.Player.PhysicalKeys;
-            warningText.Advance(new(AdvanceRequested: (keys & (Keys.ACTION_KEYS | Keys.LWS | Keys.RWS | Keys.SELECT)) != 0,
+            dialogueText.Advance(new(AdvanceRequested: (keys & (Keys.ACTION_KEYS | Keys.LWS | Keys.RWS | Keys.SELECT)) != 0,
                 StartHeld: (keys & Keys.START) != 0, Frame: unchecked((byte)Engine.FrameCounter)));
-            panel.SetRevealProgress(warningText.Snapshot.Position - 3, WarningGlyphs);
+            if (dialogueWindow.Snapshot.IntroFarewell)
+                RevealFarewell(panel, dialogueText.Snapshot.Position);
+            else
+                panel.SetRevealProgress(dialogueText.Snapshot.Position - 3, WarningGlyphs);
         }
         if (step.FinishPrinting)
             panel.Close();
@@ -106,9 +177,9 @@ public sealed partial class RoadAttackerCarrier
             return false;
         if (conversation.Target is { MarkedToRemove: false } panel)
         {
-            if (panel.Active && warningWindow != null)
+            if (panel.Active && dialogueWindow != null)
             {
-                AdvanceWarning(panel);
+                AdvanceDialogue(panel);
                 return true;
             }
             if (panel.Spawning || panel.Active)
@@ -116,8 +187,8 @@ public sealed partial class RoadAttackerCarrier
             panel.Kill();
         }
         conversation = null;
-        warningWindow = null;
-        warningText = null;
+        dialogueWindow = null;
+        dialogueText = null;
         return false;
     }
 
@@ -225,8 +296,10 @@ public sealed partial class RoadAttackerCarrier
                 exitTicks++;
                 return;
             }
-            if (exitTicks <= 7)
+            if (exitTicks < 7)
                 support.Crouch();
+            else if (exitTicks == 7)
+                support.Jump();
             else if (support.Origin.Y.Floor() >= Engine.Camera.Top.Floor() - 32)
             {
                 support.Jump();
@@ -245,22 +318,27 @@ public sealed partial class RoadAttackerCarrier
         support.Idle();
         if (carrierStep < 24)
             return;
-        // The second dialogue starts after the ship clears the view.
-        if (++departureDelay < 52)
-            return;
-        if (departureDelay == 52)
+        if (conversation is null)
         {
             if (Engine.Entities.Count >= Consts.MAX_ENTITIES - 1)
             {
                 Kill();
                 return;
             }
+            // $88:96E3..9708 schedules the window on this update. The right
+            // speaker reuses the passenger slot ($87:ABAE, $86:D17A).
+            speakerX = Engine.Camera.Left.Floor() + 192;
+            dialogueWindow = X1CapsuleDialogueWindowControl.CreateIntroFarewell();
+            dialogueWindow.Advance();
             ShowDialogue(Farewell);
+            conversation.Target.SetRevealProgress(0, PageLengths[0]);
             return;
         }
-        if (WaitingForDialogue())
-            return;
-        ClearDeparture();
+        // $88:A678 samples the text task before it advances.
+        if (dialogueText?.Snapshot.Visible > 0)
+            support.Direction = Direction.LEFT;
+        if (!WaitingForDialogue() || conversation?.Target is { Active: false, Spawning: false })
+            ClearDeparture();
     }
 
     private void EndRescue()
@@ -269,12 +347,13 @@ public sealed partial class RoadAttackerCarrier
         ally?.Target?.Kill();
         blast?.Target?.Kill();
         conversation = null;
-        warningWindow = null;
-        warningText = null;
+        dialogueWindow = null;
+        dialogueText = null;
         ally = null;
         blast = null;
         rescue = null;
-        departureDelay = exitTicks = 0;
+        speakerX = null;
+        exitTicks = 0;
     }
 }
 
