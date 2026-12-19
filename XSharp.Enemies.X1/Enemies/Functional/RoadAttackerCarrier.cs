@@ -276,6 +276,10 @@ public sealed partial class RoadAttackerCarrier : Entity, ICameraUpdateObserver,
         Engine.PrecacheEntityAssets<RoadAttackerPassenger>();
         Engine.PrecacheEntityAssets<XSharp.NPCs.X1.Zero>();
         Engine.PrecacheEntityAssets<IntroRescueShot>();
+        Engine.PrecacheEntityAssets<IntroArmorFragment>();
+        Engine.PrecacheEntityAssets<IntroArmorFlash>();
+        Engine.PrecacheEntityAssets<IntroReleasePulse>();
+        Engine.PrecacheEntityAssets<IntroBoardingClamp>();
         Engine.PrecacheEntityAssets<XSharp.Engine.Entities.Effects.X1BossSmoke>();
         Engine.PrecacheEntityAssets<XSharp.Engine.Entities.HUD.Dialogue>();
         Engine.PrecacheDialogue(text: Warning);
@@ -397,14 +401,21 @@ public sealed partial class RoadAttackerCarrier : Entity, ICameraUpdateObserver,
         // $88:9474 applies the vertical offset after dispatch on even $0B9C ticks.
         motion.Advance(x, (player.X1LogicPhase & 1) == 0, () => Engine.RNG.NextValue(), Emit, retired, SampleRoad,
             occupied, new CarrierSignals(targetX, recall, boarded, departureClear));
+        var previousOrigin = Origin;
         Origin = motion.Position;
         if (!held && motion.HoldingPlayer)
             player.BeginEncounterHold(this);
-        if (previous == 8 && motion.Step == 10 && !SpawnPassenger())
+        if (previous == 8 && motion.Step == 10)
         {
-            Kill();
-            return;
+            if (!SpawnPassenger())
+            {
+                Kill();
+                return;
+            }
+            DeployClamp(motion.Arrival + (0, 32));
         }
+        else if (previous == 18 && motion.Step == 20 && Rescuing)
+            DeployClamp(previousOrigin.RoundToFloor() + (0, -32));
         if (Rescuing)
         {
             AdvanceRescue(player, SampleRoad, motion.Step);

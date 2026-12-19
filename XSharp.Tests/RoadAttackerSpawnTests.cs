@@ -203,6 +203,61 @@ public partial class CommonEnemyIntegrationTests
     }
 
     [Fact]
+    public void IntroImpactExplosionPreservesSlotFractionsThroughPostSpawnAndReuse()
+    {
+        PrepareExplosionSlotFixture();
+        engine.UseOriginalObjectSlots = true;
+        var pool = SnesObjectPoolController.GetOrCreate(engine, 0x1928, 32, 31).Pool;
+        var ram = new byte[8192];
+        ram[0x1928 + 4] = 64;
+        ram[0x1928 + 7] = 124;
+        pool.RestoreVacantRecords(ram);
+        engine.SpawnX1ImpactExplosion((7352, 402));
+        var burst = Assert.Single(engine.Entities.OfType<X1SmallExplosionEffect>());
+        burst.CreateResources();
+        burst.NotifySpawn();
+        burst.PostSpawn();
+        Assert.Equal(new Vector(7352.25, 402.484375), burst.Origin);
+        Assert.Equal(ExplosionEffectSound.NONE, burst.EffectSound);
+        burst.Kill();
+        Assert.True(pool.TryAllocateAt(999, 0, out var slot));
+        Assert.Equal(new Vector(0.25, 0.484375), slot.ApplyFractions(Vector.NULL_VECTOR));
+    }
+
+    [Fact]
+    public void IntroDetachedArmBouncesOnceAndStopsDrawingBeforeRetirement()
+    {
+        PrepareEventSpawning();
+        PreparePassenger();
+        engine.NoCameraConstraints = true;
+        engine.Camera.SetOrigin((7331, 384), false);
+        var arm = engine.Entities.Create<IntroArmorFragment>().Target;
+        arm.Origin = (7371.5, 414.34375);
+        arm.Spawn();
+        engine.spawnedEntities.Remove(arm);
+        FinishSpawn(arm);
+        Assert.False(arm.Visible);
+        for (int tick = 1; tick <= 88; tick++)
+        {
+            arm.PreThink();
+            arm.DoFrame();
+            if (!arm.MarkedToRemove)
+                arm.PostThink();
+            Assert.Equal(tick == 88, arm.MarkedToRemove);
+            if (tick == 1)
+                Assert.Equal(new Vector(7370.5, 411.53125), arm.Origin);
+            if (tick == 40)
+                Assert.Equal(new Vector(7331.5, 448.09375), arm.Origin);
+            if (tick == 41)
+                Assert.Equal(new Vector(7330.5, 442.03125), arm.Origin);
+            if (tick == 87)
+                Assert.Equal(new Vector(7284.5, 549.84375), arm.Origin);
+            if (tick < 88)
+                Assert.Equal(tick < 79 && (tick & 1) != 0, arm.Visible);
+        }
+    }
+
+    [Fact]
     public void RoadAttackerFragmentsMatchBothDirectionsInCarsBeforeVile()
     {
         Prepare(typeof(RoadAttacker));
@@ -1731,6 +1786,7 @@ public partial class CommonEnemyIntegrationTests
             // Only the carrier declaration owns the two inline sources.
             Get<HashSet<Type>>("preparedEntityAssets").UnionWith([
                 typeof(RoadAttacker), typeof(RoadAttackerPassenger), typeof(Zero),
+                typeof(IntroArmorFragment), typeof(IntroArmorFlash), typeof(IntroReleasePulse), typeof(IntroBoardingClamp),
                 typeof(IntroRescueShot), typeof(X1BossSmoke), typeof(Dialogue), typeof(SnesObjectPoolController)
             ]);
             engine.CallPrecacheAction<RoadAttackerCarrier>();
@@ -1753,6 +1809,8 @@ public partial class CommonEnemyIntegrationTests
 
     private void PreparePassenger()
     {
+        if (!Get<Dictionary<string, int>>("spriteSheetsByName").ContainsKey(RoadAttackerClamp.Data.Key))
+            Prepare(typeof(RoadAttackerClamp));
         var passengerSheet = new MemorySheet();
         RoadAttackerPassenger.AddFrames(passengerSheet);
         Get<Dictionary<string, int>>("spriteSheetsByName")[RoadAttackerPassenger.Sheet] = Get<List<SpriteSheet>>("spriteSheets").Count;
@@ -1781,7 +1839,9 @@ public partial class CommonEnemyIntegrationTests
         Get<Dictionary<string, int>>("spriteSheetsByName")[ZeroX1Art.Sheet] = Get<List<SpriteSheet>>("spriteSheets").Count;
         Get<List<SpriteSheet>>("spriteSheets").Add(supportSheet);
         Get<Dictionary<string, int>>("precachedPalettesByName")[ZeroX1Art.Sheet] = 0;
-        foreach (var supportType in new[] { typeof(Zero), typeof(IntroRescueShot), typeof(Dialogue) })
+        Prepare(typeof(ArmorSoldier));
+        foreach (var supportType in new[] { typeof(Zero), typeof(IntroRescueShot), typeof(Dialogue),
+            typeof(IntroArmorFragment), typeof(IntroArmorFlash), typeof(IntroReleasePulse), typeof(IntroBoardingClamp) })
             Get<Dictionary<string, PrecacheAction>>("precacheActions")[supportType.AssemblyQualifiedName!] = new(supportType) { Called = true };
     }
 
@@ -2035,6 +2095,15 @@ public partial class CommonEnemyIntegrationTests
             SpawnPending();
             var before = actor.Origin.RoundToFloor();
             Tick();
+            if (r[0] == 1547)
+            {
+                var impactEffects = engine.Entities.Where(e => e.Spawning).OfType<IX1SmallPoolEffect>()
+                    .OrderBy(e => e.NativeSlot).ToArray();
+                Assert.Equal(3, impactEffects.Length);
+                Assert.IsType<IntroArmorFragment>(impactEffects[0]);
+                Assert.IsType<X1SmallExplosionEffect>(impactEffects[1]);
+                Assert.IsType<IntroArmorFlash>(impactEffects[2]);
+            }
             var emitted = engine.Entities.OfType<X1BossSmoke>().Where(e => e.Spawning).ToArray();
             if (r[0] >= 1548 && (clock & 7) == 0)
             {

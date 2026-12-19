@@ -13,6 +13,20 @@ public interface IX1SmallPoolEffect
 
 public abstract partial class BaseEngine
 {
+    /// <summary>Centered X1 impact ($84:A467). Only the integer position
+    /// is supplied by the caller. This variant does not play a death cue.</summary>
+    public void SpawnX1ImpactExplosion(XSharp.Math.Fixed.Geometry.Vector origin)
+    {
+        var effect = CreateExplosionEffect(origin, XSharp.Engine.Entities.Effects.ExplosionEffectSound.NONE,
+            XSharp.Engine.Content.OriginalGame.X1)?.Target;
+        if (effect is IX1SmallPoolEffect small && UseOriginalObjectSlots && CurrentGame == XSharp.Engine.Content.OriginalGame.X1)
+        {
+            RetainX1SmallEffectPosition(effect, small.NativeSlot);
+            // ExplosionEffect has a configured origin, reapplied at PostSpawn.
+            effect.ApplyLevelProperty(nameof(Entity.Origin), effect.Origin);
+        }
+    }
+
     private SnesObjectPoolController X1SmallEffects =>
         SnesObjectPoolController.GetOrCreate(this, 0x1928, 32, 31);
 

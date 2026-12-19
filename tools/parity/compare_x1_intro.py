@@ -258,22 +258,21 @@ def capture_motion(rows, native, *, reference_clock):
     return matches
 
 
-def audit_debris(entities, frame):
-    # $81:F36E writes only the two integer coordinate words. Retain slot
-    # identity even for equal positions, invisible pieces and pending births.
+def audit_effect(entities, frame, name, kind, assembly=None, image=True):
+    # $82:80B4 sets bit 7 on submission. The low bit alone can persist
+    # through skipped draws. Keep invisible actors and pending births.
     native = Counter()
     for index, address in enumerate(range(0x1928, 0x1D08, 32)):
         z = frame[address:address+32]
-        if z[0] and z[10] == 15:
-            # $82:80B4 writes $81 on submission. The low bit alone
-            # persists through skipped draws.
+        if z[0] and z[10] == kind and (assembly is None or z[22] == assembly):
             native[index, bool(z[14] & 128), int.from_bytes(z[4:7], 'little') * 256,
                    int.from_bytes(z[7:10], 'little') * 256,
                    int.from_bytes(z[26:28], 'little', signed=True) * 256,
-                   int.from_bytes(z[28:30], 'little', signed=True) * 256, z[23] & 127] += 1
+                   int.from_bytes(z[28:30], 'little', signed=True) * 256,
+                   z[23] & 127 if image else None] += 1
     actual = Counter((e['effectSlot'], e['sprite']['Visible'], e['x'], e['y'],
-                      e['sprite']['vx'], e['sprite']['vy'], e['sprite']['frame'])
-                     for e in entities if e['type'] == 'RoadAttackerDebris' and not e['MarkedToRemove'])
+                      e['sprite']['vx'], e['sprite']['vy'], e['sprite']['frame'] if image else None)
+                     for e in entities if e['type'] == name and not e['MarkedToRemove'])
     if native or actual:
         return native == actual
 
@@ -281,8 +280,9 @@ def audit_debris(entities, frame):
 def audit_smoke(entities, frame):
     # $82:82D3 scans 31 slots. Keep uninitialized allocations during
     # the music upload in the comparison, including their old speed.
-    native = [frame[i:i+32] for i in range(0x1928, 0x1D08, 32)
-              if frame[i] and frame[i+10] == 9 and frame[i+11] == 0x80]
+    slots = {slot: frame[i:i+32] for slot, i in enumerate(range(0x1928, 0x1D08, 32))
+             if frame[i] and frame[i+10] == 9 and frame[i+11] == 0x80}
+    native = slots.values()
     actual = [e for e in entities if e['type'] == 'X1BossSmoke' and not e['MarkedToRemove']]
     if not native and not actual:
         return None
@@ -290,7 +290,12 @@ def audit_smoke(entities, frame):
                         for z in native)
     speeds = Counter((int.from_bytes(z[26:28], 'little', signed=True) * 256,
                       int.from_bytes(z[28:30], 'little', signed=True) * 256) for z in native)
+    indexed = Counter((slot, int.from_bytes(z[4:7], 'little') * 256, int.from_bytes(z[7:10], 'little') * 256,
+                       int.from_bytes(z[26:28], 'little', signed=True) * 256,
+                       int.from_bytes(z[28:30], 'little', signed=True) * 256) for slot, z in slots.items())
     return dict(smokeCount=len(native) == len(actual),
+                smokeSlotMotion=indexed == Counter((e['effectSlot'], e['x'], e['y'], e['sprite']['vx'],
+                                                     e['sprite']['vy']) for e in actual),
                 smokePosition=positions == Counter((e['x'], e['y']) for e in actual),
                 smokeVelocity=speeds == Counter((e['sprite']['vx'], e['sprite']['vy']) for e in actual))
 
@@ -307,12 +312,17 @@ def compare(rows, native, scene, first, last, trace, clip):
         check(line is not None, 'Incomplete scene trace')
         sample = json.loads(line)
         logical, hidden, present, matches = audit_trace(sample, clip, j, frame)
-        fragments = audit_debris(sample['entities'], frame)
-        if fragments is not None:
-            counts['debrisPresent'] += 1
-            counts['debrisMotionImage'] += int(fragments)
-            if not fragments:
-                diff.setdefault('debrisMotionImage', j)
+        # The detached arm uses a single local crop instead of image 41.
+        for name, kind, assembly, image, prefix, metric in (
+                ('RoadAttackerDebris', 15, None, True, 'debris', 'debrisMotionImage'),
+                ('IntroArmorFragment', 0x2B, 0x52, False, 'arm', 'armMotionVisibility'),
+                ('IntroBoardingClamp', 0x2D, 0x29, True, 'boardingClamp', 'boardingClampMotionImage')):
+            match = audit_effect(sample['entities'], frame, name, kind, assembly, image)
+            if match is not None:
+                counts[prefix + 'Present'] += 1
+                counts[metric] += int(match)
+                if not match:
+                    diff.setdefault(metric, j)
         smoke = audit_smoke(sample['entities'], frame)
         if smoke:
             counts['smokePresent'] += 1
@@ -538,7 +548,12 @@ def check_regressions(result):
               'Capture movement or camera drift after attachment')
     check(clock['exact'].get('smokePresent') == clock['exact'].get('smokeCount') == 495,
           'Damaged armor smoke lifetime regressed')
-    check(clock['exact'].get('smokeVelocity', 0) >= 479, 'Damaged armor smoke drift regressed')
+    for metric in ('smokeVelocity', 'smokePosition', 'smokeSlotMotion'):
+        check(clock['exact'].get(metric, 0) >= 479, f'Damaged armor smoke regressed: {metric}')
+    check(clock['exact'].get('armPresent') == 104 and clock['exact'].get('armMotionVisibility', 0) >= 88,
+          'Detached armor trajectory, bounce or display parity regressed')
+    check(clock['exact'].get('boardingClampPresent') == clock['exact'].get('boardingClampMotionImage') == 413,
+          'Passenger transfer clamp regressed')
     check(clock['exact'].get('exitPresent') == clock['exact'].get('exitPose') == 202,
           'Intro exit walk, teleport or visibility regressed')
     check(clock['exact'].get('actorsPresent') == clock['exact'].get('actorPositions') == 2509,

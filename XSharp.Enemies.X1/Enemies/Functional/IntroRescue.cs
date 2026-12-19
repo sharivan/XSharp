@@ -82,6 +82,7 @@ public sealed partial class RoadAttackerCarrier
     {
         conversation = Engine.Entities.Create<Dialogue>();
         var panel = conversation.Target;
+        ReserveWindow(panel);
         panel.Text = text;
         panel.StartSilent = false;
         panel.PanelBounds = new Box(16, 12, Engine.StageSize.X - 32, 84);
@@ -253,8 +254,14 @@ public sealed partial class RoadAttackerCarrier
         // throughout the damaged armor's escape, including boarding.
         if (actor.Combat.Phase is 0x1C or 0x1E or 0x20 or 0x22 && player.X1EightTickBoundary)
             XSharp.Engine.Entities.Effects.X1BossSmoke.EmitWithRandomDrift(actor.Combat.Position.RoundToFloor() + (17, -11));
+        if (actor.Combat.Phase == 0x1C && player.X1LogicPhase == 0)
+            EmitRecoilDust(actor.Combat);
         rescue.Advance(actor.Combat, terrain);
         actor.SyncEscape(rescue);
+        if (rescue.HitThisUpdate)
+            EmitImpact(actor);
+        if (rescue.Player.ReleasePulse)
+            EmitReleaseEffect();
         if (player.CaptureOwner == actor)
         {
             player.SetCapturedPose(actor, rescue.Player.Position, false, false,

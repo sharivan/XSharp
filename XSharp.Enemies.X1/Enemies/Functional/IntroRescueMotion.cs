@@ -8,7 +8,7 @@ namespace XSharp.Enemies.X1;
 internal sealed class IntroRescueMotion
 {
     internal Vector Ally, Shot;
-    internal int AllyPhase, AllyStep;
+    internal int AllyPhase, AllyStep, DustCount;
     internal bool Recall, Pan, Board, Fired;
     private bool secondCharge;
     internal bool ShotVisible => shotAge >= 0 && (secondCharge ? shotAge < 45 : impact == 0);

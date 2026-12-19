@@ -1,0 +1,320 @@
+using XSharp.Enemies.Common.Native;
+using XSharp.Engine;
+using XSharp.Engine.Collision;
+using XSharp.Engine.Content;
+using XSharp.Engine.Players;
+using XSharp.Engine.Entities;
+using XSharp.Engine.Graphics;
+using XSharp.Math.Fixed;
+using XSharp.Math.Fixed.Geometry;
+using XSharp.Objects.X1;
+
+namespace XSharp.Enemies.X1;
+
+public sealed partial class RoadAttackerCarrier
+{
+    private static int? NextEffectSlot() =>
+        Engine.FindFreeX1SmallEffectSlot(Engine.UseOriginalObjectSlots ? 31 : Consts.MAX_ENTITIES);
+
+    private static SnesObjectPoolController EffectPool =>
+        SnesObjectPoolController.GetOrCreate(Engine, 0x1928, 32, 31);
+
+    // $83:F74A. The window uses the same record as a small sprite, but
+    // +04/+07 hold the center and target half-width during this task.
+    private void ReserveWindow(Entity panel)
+    {
+        if (Engine.UseOriginalObjectSlots && Engine.CurrentGame == OriginalGame.X1 &&
+            NextEffectSlot() is int slot && EffectPool.Pool.TryAllocateAt(panel.Index, slot, out _))
+            panel.DeathEvent += ReleaseWindow;
+    }
+
+    private void ReleaseWindow(Entity panel)
+    {
+        panel.DeathEvent -= ReleaseWindow;
+        EffectPool.Pool.Release(panel.Index, (
+            FixedSingle.FromSubpixels(X1CapsuleDialogueWindowControl.CenterX),
+            FixedSingle.FromSubpixels(X1CapsuleDialogueWindowControl.TargetHalfWidth)));
+    }
+
+    // $88:9750 samples the ship before its final movement on both passes.
+    private void DeployClamp(Vector origin)
+    {
+        if (NextEffectSlot() is not int slot)
+            return;
+        var clamp = Engine.Entities.Create<IntroBoardingClamp>().Target;
+        clamp.NativeSlot = slot;
+        clamp.Passenger = passenger;
+        clamp.Origin = origin;
+        Engine.RetainX1SmallEffectPosition(clamp, slot);
+        clamp.Spawn();
+    }
+
+    // $83:CFE5. Each allocation can fail independently. The centered
+    // explosion is visual only and does not play the enemy death sound.
+    private void EmitImpact(RoadAttackerPassenger actor)
+    {
+        var origin = actor.Combat.Position.RoundToFloor();
+        if (NextEffectSlot() is int arm)
+        {
+            var fragment = Engine.Entities.Create<IntroArmorFragment>().Target;
+            fragment.NativeSlot = arm;
+            fragment.Origin = origin;
+            Engine.RetainX1SmallEffectPosition(fragment, arm);
+            fragment.Spawn();
+        }
+
+        Engine.SpawnX1ImpactExplosion(origin + (-19, -12));
+
+        if (NextEffectSlot() is int light)
+        {
+            var flash = Engine.Entities.Create<IntroArmorFlash>().Target;
+            flash.NativeSlot = light;
+            flash.Armor = passenger;
+            Engine.RetainX1SmallEffectPosition(flash, light);
+            // $83:F9F4 initializes only the image on the first update.
+            if (Engine.UseOriginalObjectSlots && Engine.CurrentGame == OriginalGame.X1)
+            {
+                var pool = EffectPool.Pool;
+                flash.Origin += (pool.ReadRetainedWord(flash.Index, 5), pool.ReadRetainedWord(flash.Index, 8));
+            }
+            flash.Spawn();
+        }
+    }
+
+    // $83:CDB3. Test the ground before the recoil displacement. Unlike
+    // landing dust, this plume is centered and consumes no random values.
+    private void EmitRecoilDust(IntroArmorCombat armor)
+    {
+        if (rescue.DustCount >= 4 || !armor.Landed || !armor.Recoiling)
+            return;
+        var layout = Engine.World.ForegroundLayout;
+        var position = armor.Position.RoundToFloor();
+        if (layout.GetMapFrom(position + (0, 34))?.CollisionData == CollisionData.MUD ||
+            layout.GetMapFrom(position + (0, 16))?.CollisionData == CollisionData.MUD ||
+            NextEffectSlot() is not int slot)
+            return;
+        var dust = Engine.Entities.Create<RideArmorDust>().Target;
+        dust.NativeSlot = slot;
+        dust.Origin = position + (0, 32);
+        Engine.RetainX1SmallEffectPosition(dust, slot);
+        dust.Spawn();
+        rescue.DustCount++;
+    }
+
+    // $81:8F27 invokes $81:9C70 on bit 0 of the release animation.
+    private void EmitReleaseEffect()
+    {
+        if (NextEffectSlot() is not int slot)
+            return;
+        var pulse = Engine.Entities.Create<IntroReleasePulse>().Target;
+        pulse.NativeSlot = slot;
+        pulse.Origin = rescue.Player.Position.RoundToFloor();
+        Engine.RetainX1SmallEffectPosition(pulse, slot);
+        pulse.Spawn();
+    }
+}
+
+// $81:F0D7. Effect 0B/00 initializes without drawing, follows X once,
+// then retires because the release state ($2E) is not $1E.
+internal sealed class IntroReleasePulse : Entity, IX1SmallPoolEffect
+{
+    public int NativeSlot { get; set; }
+    public override bool InitializeInCurrentUpdate => true;
+    public override bool UpdateAfterCamera => true;
+    protected override Box GetHitbox() => Box.EMPTY_BOX;
+
+    protected override void OnSpawn()
+    {
+        base.OnSpawn();
+        KillOnOffscreen = CheckTouchingEntities = false;
+    }
+
+    protected override void OnThink()
+    {
+        if (Engine.Player is { } player)
+            Origin += player.Origin.RoundToFloor() - Origin.RoundToFloor();
+        Kill();
+    }
+}
+
+internal abstract class IntroArmorEffect : Sprite, IX1SmallPoolEffect
+{
+    public int NativeSlot { get; set; }
+    public override bool InitializeInCurrentUpdate => true;
+    public override bool UpdateAfterCamera => true;
+    protected override Box GetHitbox() => Box.EMPTY_BOX;
+    protected override void DoPhysics() { }
+
+    protected override void OnSpawn()
+    {
+        base.OnSpawn();
+        CheckTouchingEntities = CheckCollisionWithWorld = CheckCollisionWithSolidSprites = false;
+        KillOnOffscreen = Animating = Visible = false;
+        Direction = Direction.LEFT;
+    }
+}
+
+// $83:D7AC / $83:F9B5. Bounce only after crossing the floor, keeping
+// the original fractional Y and halving the previous downward speed.
+internal sealed class IntroArmorFragment : IntroArmorEffect
+{
+    private bool bounced;
+    private int age;
+
+    protected override void OnCreate()
+    {
+        base.OnCreate();
+        DefaultDirection = Direction.LEFT;
+        SpriteSheetName = PaletteName = RoadAttackerPassenger.Sheet;
+        SetAnimationNames("DetachedArm");
+        InitialAnimationName = "DetachedArm";
+    }
+
+    protected override void OnSpawn()
+    {
+        base.OnSpawn();
+        Velocity = (-1, -3);
+    }
+
+    protected override void OnThink()
+    {
+        base.OnThink();
+        if (!bounced && Origin.Y.Floor() > 444)
+        {
+            bounced = true;
+            Origin += (0, 444 - Origin.Y.Floor());
+            Velocity = (Velocity.X, -Velocity.Y / 2);
+        }
+        var camera = Engine.Camera;
+        int x = Origin.X.Floor() - camera.Left.Floor();
+        int y = Origin.Y.Floor() - camera.Top.Floor();
+        if (x < -64 || x >= camera.Width.Floor() + 64 || y < -64 || y >= camera.Height.Floor() + 64)
+        {
+            Kill();
+            return;
+        }
+        Velocity += (0, FixedSingle.FromSubpixels(48));
+        Origin += Velocity;
+        // $82:80B4 submits a smaller area than the lifetime check above.
+        x = Origin.X.Floor() - camera.Left.Floor();
+        y = Origin.Y.Floor() - camera.Top.Floor();
+        Visible = (++age & 1) != 0 && x >= -32 && x < camera.Width.Floor() + 32 &&
+            y >= -16 && y < camera.Height.Floor() + 16;
+    }
+}
+
+internal sealed class IntroArmorFlash : IntroArmorEffect
+{
+    internal EntityReference<RoadAttackerPassenger> Armor;
+    private NativeSpriteAnimation animation = new();
+
+    [Precache]
+    internal static void Precache() => Engine.PrecacheEntityAssets<ArmorSoldier>();
+
+    protected override void OnCreate()
+    {
+        base.OnCreate();
+        DefaultDirection = Direction.LEFT;
+        SpriteSheetName = PaletteName = ArmorSoldier.Data.Key;
+        SetAnimationNames("Original");
+        InitialAnimationName = "Original";
+    }
+
+    protected override void OnSpawn()
+    {
+        base.OnSpawn();
+        var art = ArmorSoldier.Data.Art.OriginalAnimation;
+        animation.Set(art.Table, 13, art.Read);
+        SyncImage();
+    }
+
+    private void SyncImage()
+    {
+        SetCurrentAnimationByName("Original", animation.Frame);
+        Animating = false;
+    }
+
+    protected override void OnThink()
+    {
+        base.OnThink();
+        if (Armor?.Target is not { Alive: true, MarkedToRemove: false } actor)
+        {
+            Kill();
+            return;
+        }
+        Origin += actor.Origin.RoundToFloor() - Origin.RoundToFloor();
+        if ((animation.Flags & 128) != 0)
+        {
+            Kill();
+            return;
+        }
+        var art = ArmorSoldier.Data.Art.OriginalAnimation;
+        animation.Advance(art.Table & 0xff0000, art.Read);
+        SyncImage();
+        Visible = true;
+    }
+}
+
+// Both passenger transfers use $83:FA36, independent of the faster car delivery clamp.
+// Extend for 84 half-steps, open, wait for the armor or timeout, then
+// close and retract. The carrier signals boarding separately.
+internal sealed class IntroBoardingClamp : IntroArmorEffect
+{
+    internal EntityReference<RoadAttackerPassenger> Passenger;
+    private int elapsed, closing;
+
+    protected override void OnCreate()
+    {
+        base.OnCreate();
+        Priority = 0;
+        DefaultDirection = Direction.LEFT;
+        SpriteSheetName = PaletteName = RoadAttackerClamp.Data.Key;
+        SetAnimationNames("Original");
+        InitialAnimationName = "Original";
+    }
+
+    protected override void OnSpawn()
+    {
+        base.OnSpawn();
+        // $83:FA4A explicitly clears the Y fraction but leaves X alone.
+        Origin = (Origin.X, Origin.Y.Floor());
+        Velocity = (0, FixedSingle.FromSubpixels(128));
+    }
+
+    protected override void OnThink()
+    {
+        base.OnThink();
+        if (Passenger?.Target is not { Alive: true, MarkedToRemove: false } && closing == 0)
+        {
+            Kill();
+            return;
+        }
+        elapsed++;
+        int image = 0;
+        if (elapsed <= 84)
+            Origin += Velocity;
+        else if (elapsed < 111)
+        {
+            int opening = elapsed - 84;
+            image = opening < 20 ? opening / 4 : opening is 22 or 23 ? 4 : 5;
+        }
+        else if (closing == 0 && elapsed < 171 && Passenger.Target.Combat is not { Phase: 0x20, Step: >= 2 })
+            image = 5;
+        else if (++closing <= 17)
+            image = System.Math.Max(0, 3 - (closing - 1) / 4);
+        else
+        {
+            Velocity = (0, -1);
+            if (closing > 18)
+                Origin += Velocity;
+            if (closing == 60)
+            {
+                Kill();
+                return;
+            }
+        }
+        SetCurrentAnimationByName("Original", image);
+        Animating = false;
+        Visible = true;
+    }
+}

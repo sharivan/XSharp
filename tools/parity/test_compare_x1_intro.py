@@ -39,14 +39,48 @@ class IntroTests(unittest.TestCase):
         self.trace['entities'].append(part)
         self.assertEqual(1, self.score()['firstMismatch']['debrisMotionImage'])
 
+    def test_boarding_clamp_requires_matching_pose_and_velocity_even_while_stationary(self):
+        slot = memoryview(self.scene)[SIZE+0x1988:SIZE+0x19a8]
+        slot[0], slot[1], slot[10], slot[14], slot[22], slot[23] = 1, 1, 0x2D, 0x81, 0x29, 0x85
+        slot[4:10] = bytes.fromhex('10 29 1d 00 48 01')
+        slot[26:30] = bytes.fromhex('00 00 80 ff')
+        clamp = dict(type='IntroBoardingClamp', MarkedToRemove=False, effectSlot=3,
+                     x=0x1d2910 * 256, y=328 * 65536, sprite=dict(Visible=True, vx=0, vy=-32768, frame=5))
+        self.trace['entities'].append(clamp)
+        self.assertEqual(1, self.score()['exact']['boardingClampMotionImage'])
+        for obj, key in ((clamp, 'effectSlot'), (clamp, 'y'), (clamp['sprite'], 'frame'), (clamp['sprite'], 'vy')):
+            obj[key] += 1
+            self.assertEqual(1, self.score()['firstMismatch']['boardingClampMotionImage'], key)
+            obj[key] -= 1
+
+    def test_detached_arm_checks_hidden_ticks_and_slot_ownership(self):
+        slot = memoryview(self.scene)[SIZE+0x1928:SIZE+0x1948]
+        slot[0], slot[1], slot[10], slot[22] = 1, 1, 0x2B, 0x52
+        slot[4:10] = bytes.fromhex('80 cb 1c 58 9e 01')
+        slot[26:30] = bytes.fromhex('00 ff 00 03')
+        arm = dict(type='IntroArmorFragment', MarkedToRemove=False, effectSlot=0,
+                   x=0x1ccb80 * 256, y=0x19e58 * 256, sprite=dict(Visible=False, vx=-65536, vy=196608))
+        self.trace['entities'].append(arm)
+        self.assertEqual(1, self.score()['exact']['armMotionVisibility'])
+        for obj, key in ((arm, 'effectSlot'), (arm, 'x'), (arm, 'y'), (arm['sprite'], 'vx'),
+                         (arm['sprite'], 'vy'), (arm['sprite'], 'Visible')):
+            obj[key] += 1
+            self.assertEqual(1, self.score()['firstMismatch']['armMotionVisibility'], key)
+            obj[key] -= 1
+        slot[0] = 0
+        self.assertEqual(1, self.score()['firstMismatch']['armMotionVisibility'])
+
     def test_damaged_armor_smoke_tracks_speed_and_fractional_origin_separately(self):
         slot = memoryview(self.scene)[SIZE+0x1928:SIZE+0x1948]
         slot[0], slot[1], slot[10], slot[11] = 1, 1, 9, 0x80
         slot[4:10] = bytes.fromhex('60 12 00 80 02 00')
         slot[26:30] = bytes.fromhex('46 ff 00 02')
-        puff = dict(type='X1BossSmoke', MarkedToRemove=False, x=0x1260 * 256, y=0x280 * 256,
+        puff = dict(type='X1BossSmoke', MarkedToRemove=False, effectSlot=0, x=0x1260 * 256, y=0x280 * 256,
                     sprite=dict(Visible=True, vx=-186 * 256, vy=512 * 256))
         self.trace['entities'].append(puff)
+        self.assertEqual(1, self.score()['exact']['smokeSlotMotion'])
+        puff['effectSlot'] = 2
+        self.assertEqual(1, self.score()['firstMismatch']['smokeSlotMotion'])
         self.assertEqual(1, self.score()['exact']['smokePosition'])
         puff['x'] += 1
         self.assertEqual(1, self.score()['firstMismatch']['smokePosition'])

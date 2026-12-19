@@ -1280,14 +1280,17 @@ survives offscreen through 2043 and retires on 2044.
 
 The rescue test checks 57 emissions and the generator value 3002 on
 2016. In `clock4`, the count matches on all 495 occupied samples.
-Velocity multisets match on 479. The first allocation waits with stale
-velocity during the 16 upload samples. Exact position multisets match
-on **0/495**. Smoke now inherits fractions from the selected slot, but the rescue
-still allocates a different slot. These independent checks are outside
-the integer actor-position score. Clip 0 also contains 105 unmatched
+Slot identity, exact positions and stored velocities now match together
+on **479/495** samples. Before the impact effects were modeled, position
+multisets matched on 0/495. From 1549 through 1564 the original pauses
+mid-update for the $25 upload with a pending puff and stale velocity.
+XSharp completes that update before the repeated clocks. The detached
+arm differs on the same 16 samples (88/104 matching slot, position,
+velocity and visibility). These measurements are separate from the
+integer actor-position score. Clip 0 still contains 105 unmatched
 smoke samples beginning at 420.
 
-**Open rescue effect dependencies.** At 988, $83:D4D4 prepares window
+**Rescue effect dependencies.** At 988, $83:D4D4 prepares window
 arguments for $83:F74A. The window ($2A) writes its parameters to +04,
 +05, +07 and +08 of the first free small record. The values $80 and
 $58 at +04 and +07 survive its release on 1303. On the first hit,
@@ -1299,7 +1302,24 @@ puff at 1549. The fragment routine $83:F9B5 tests the prior integer Y
 before bouncing and keeps the fractional Y when replacing the pixel
 word. It bounces on 1604 and retires on 1651. During recoil, $83:CDB3
 also emits up to four floor puffs on four-tick boundaries. These are
-dependencies of the recorded allocation order, not fixed slot assignments.
+allocated in first-free order. The release pose ($81:8E90, selector
+$44) sets bit 0 on its fifth update, calling $81:9C70. The resulting
+$0B/00 follows X without a draw on 1568. $81:F0D7 checks the player's
+state against $1E on the next update and retires the effect after the
+second ground puff has taken the next free slot.
+
+The passenger clamp uses $88:9750 and $83:FA36 on both transfers.
+It starts 32 pixels above the pre-integration ship, keeps the old X
+fraction and clears the Y fraction. It extends for 84 half-pixel steps,
+opens, then waits up to 60 updates. The returning armor shortens that
+wait by signaling closure. The last 42 updates retract one pixel each.
+The slot, position, stored velocity, image and visibility match all
+413 samples (211–440 and 1834–2016) in `clock4`. The car delivery
+clamp has a separate controller. Both use the same ten indexed poses.
+
+The initial hidden $2C flash still inherits different integer coordinates
+from an earlier effect in its slot. Its first attached position agrees on
+1548. Flash rendering and whole-scene parity remain open.
 
 #### Warning input and panel timing
 

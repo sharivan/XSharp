@@ -16,6 +16,7 @@ internal sealed class IntroArmorCombat(RoadAttackerArrival arrival)
     internal bool Right;
     internal bool Landed => (contact & 4) != 0;
     private byte contact = 4, airborne;
+    internal bool Recoiling => recoil != 0;
     private int timer, recoil, combo;
     private readonly NativeSpriteAnimation animation = new();
     internal int Fist { get; private set; } = -1;
@@ -401,6 +402,9 @@ internal sealed class IntroCaptureMotion(Vector origin, bool left)
     private bool grounded;
     internal bool Ready => age >= 31 && grounded;
     internal bool Started => age != 0;
+    // $81:8E90 selector $44 holds image $33 for four updates. The first
+    // $34 entry sets bit 0 on the change of pose only.
+    internal bool ReleasePulse => age == 5;
     // $81:8E90 initializes the speed from $86:BA3B on the first update
     // after impact. The held pose stops integration but keeps both values.
     internal Vector ControllerVelocity => new(FixedSingle.FromSubpixels(left ? -138 : 138), FixedSingle.FromSubpixels(-upward));
