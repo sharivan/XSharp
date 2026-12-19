@@ -1,4 +1,6 @@
+using System.Text.Json;
 using XSharp.Engine;
+using XSharp.Graphics;
 using XSharp.Engine.Entities;
 using XSharp.Engine.Entities.Effects;
 using XSharp.Engine.Graphics;
@@ -31,10 +33,54 @@ public sealed class HighwayCar : Sprite, IX1MovingPoolEffect, IX1HighwayTraffic
     public int Image => animationStep == 3 ? 1 : animationStep;
     public int Remaining { get; private set; }
 
+    internal const string SheetName = "X1 Highway Cars";
+    internal sealed record Cell(int Left, int Top, int Width, int Height, int[] Origin, int[] Pieces);
+    internal sealed record Art(string Name, int[][] Palette, Cell[] Frames);
+    private sealed record Manifest(Art[] Models);
+
+    internal static Art[] Models { get; } = LoadModels();
+
+    private static Art[] LoadModels()
+    {
+        using var stream = typeof(HighwayCar).Assembly.GetManifestResourceStream(
+            "XSharp.Enemies.X1.Assets.Enemies.HighwayCars.json");
+        var models = JsonSerializer.Deserialize<Manifest>(stream).Models;
+        if (!models.Select(model => model.Name).SequenceEqual(Enum.GetNames<HighwayCarModel>()))
+            throw new InvalidDataException("Unexpected X1 highway car models.");
+        return models;
+    }
+
+    internal static void AddSequence(SpriteSheet sheet, Art model)
+    {
+        var sequence = sheet.AddFrameSquence(model.Name);
+        foreach (var cell in model.Frames)
+        {
+            var frame = sequence.AddFrame(cell.Origin[0], cell.Origin[1], cell.Left, cell.Top, cell.Width, cell.Height);
+            X1SpritePieces.Prepare(sheet, frame, cell.Pieces);
+        }
+    }
+
     [Precache]
     internal static void Precache()
     {
-        Engine.CallPrecacheAction<RoadAttacker>();
+        var sheet = Engine.CreateSpriteSheet(SheetName, true, true);
+        foreach (var model in Models)
+        {
+            string name = "HighwayCar" + model.Name;
+            var colors = model.Palette.Select(c => new Color(c[0], c[1], c[2], c[3])).ToArray();
+            colors[0] = Color.Transparent;
+            sheet.CurrentPalette = Engine.PrecachePalette(name, colors);
+            sheet.CurrentTexture = Engine.CreateImageTextureFromEmbeddedResource(
+                typeof(HighwayCar).Assembly, $"Enemies.{name}.png");
+            try
+            {
+                AddSequence(sheet, model);
+            }
+            finally
+            {
+                sheet.ReleaseCurrentTexture();
+            }
+        }
         Engine.PrecacheEntityAssets<X1BossSmoke>();
         Engine.PrecacheEntityAssets<SnesObjectPoolController>();
     }
@@ -43,9 +89,8 @@ public sealed class HighwayCar : Sprite, IX1MovingPoolEffect, IX1HighwayTraffic
     {
         base.OnCreate();
         DefaultDirection = Direction.LEFT;
-        SpriteSheetName = PaletteName = RoadAttacker.Data.Key;
-        SetAnimationNames("Original");
-        InitialAnimationName = "Original";
+        SpriteSheetName = SheetName;
+        SetAnimationNames("Standard", "Compact", "Damaged");
     }
 
     public override void Spawn()
@@ -61,6 +106,8 @@ public sealed class HighwayCar : Sprite, IX1MovingPoolEffect, IX1HighwayTraffic
 
     protected override void OnSpawn()
     {
+        InitialAnimationName = Models[(int)Model].Name;
+        PaletteName = "HighwayCar" + InitialAnimationName;
         base.OnSpawn();
         Priority = DrawBehindPlayer ? 0 : -1;
         CheckTouchingEntities = CheckCollisionWithWorld = CheckCollisionWithSolidSprites = false;
@@ -108,8 +155,7 @@ public sealed class HighwayCar : Sprite, IX1MovingPoolEffect, IX1HighwayTraffic
             Remaining = 2;
             animationStep = (animationStep + 1) % (Model == HighwayCarModel.Damaged ? 4 : 2);
         }
-        // Use the existing unoccupied chassis poses until dedicated art is available.
-        SetCurrentAnimationByName("Original", Model == HighwayCarModel.Damaged ? 1 + Image : Image);
+        CurrentAnimation.CurrentFrame = Image;
         Animating = false;
     }
 

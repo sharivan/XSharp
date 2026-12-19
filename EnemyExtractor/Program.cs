@@ -17,6 +17,7 @@ bool x1TombotArt = false;
 bool x1RayBitArt = false;
 bool x1AxeMaxArt = false;
 bool x1JammingerArt = false;
+bool x1HighwayCarArt = false;
 bool x1SpikyArt = false;
 bool x1FlammingleArt = false;
 bool x1GulpferArt = false;
@@ -41,6 +42,9 @@ try
         {
             case "--x1-gulpfer-art":
                 x1GulpferArt = true;
+                break;
+            case "--x1-highway-car-art":
+                x1HighwayCarArt = true;
                 break;
             case "--x1-spiky-art":
                 x1SpikyArt = true;
@@ -162,6 +166,14 @@ try
             throw new ArgumentException("Flammingle art requires --x1-flammingle-art, one --rom and --output directory.");
         X1FlammingleArtExporter.Export(RomImage.Load(roms[0]),output);
         Console.WriteLine("Extracted native Flammingle body/flame OAM, palette and four animation selectors.");
+        return 0;
+    }
+    if (x1HighwayCarArt)
+    {
+        if (roms.Count != 1 || output == null || args.Length != 5)
+            throw new ArgumentException("Highway car art requires --x1-highway-car-art, one --rom and --output directory.");
+        X1HighwayCarArtExporter.Export(RomImage.Load(roms[0]), output);
+        Console.WriteLine("Exported the three X1 passing vehicle models and their palettes.");
         return 0;
     }
     if (x1SpikyArt)
@@ -410,6 +422,8 @@ static void Help() => Console.WriteLine("""
       Inspects native queue calls without graphics extraction; default call depth 0. No inferred silence or AI translation.
       --sound-pool enemy-projectile selects the separate projectile table (IDs 00..32; default 01..32).
       The default enemy pool retains IDs 01..6A. Equal IDs across pools do not identify the same actor.
+    EnemyExtractor --rom <X1-USA.sfc> --x1-highway-car-art --output <directory>
+      Export the seven passing vehicle poses, palettes and OBJ offsets from stage 0.
     EnemyExtractor --rom <X1-USA.sfc> --x1-spiky-art --output <directory>
       Export the28 Spiky frames used by its seven original animation selectors.
     EnemyExtractor --rom <X1-USA.sfc> --x1-flammingle-art --output <directory>

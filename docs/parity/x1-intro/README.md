@@ -31,6 +31,15 @@ The continuous transfer-timed run checks the following observations in
 [slot-replay.json](slot-replay.json). Each count refers to a specific
 controller or draw decision. Several actors can be active on one frame.
 
+* [Movement requests](player-request.md) retain the outgoing pose for
+  64 controller transitions, plus one imported initial pose checked
+  separately in the second movie.
+* [Passing traffic](highway-cars.md) checks the submitted model,
+  palette and frame geometry on 408 initialized car records.
+* [Road Attacker chassis](road-chassis.md) compares 4,948 wheel and
+  shell records including their independent display flags.
+* [Vile's armor](vile-poses.md) covers 1,806 passenger records including
+  the pending spawn, pilot, firing flash and recoil.
 * [Player in the air](player-air.md) covers 1,619 jump and fall poses,
   including the shared apex and firing variants. Previously 558 differed.
 * [Buster](semicharged.md) checks 2,909 occupied shot records. It also
@@ -44,12 +53,15 @@ controller or draw decision. Several actors can be active on one frame.
 All seven segments of `transfers0` passed these checks with
 `sv_x1_transfer_timing 1`. The same run with save/restore produced an
 identical scene trace. Comparing the 22 runs with the preceding report,
-the only changes to existing counts were in `hiddenObservations`,
-which now includes the corrected visibility of smoke and overlays.
-The separate `chain` run advances through a held update at sample 494
-in the first clip. Its smoke state diverges there and the shot records
-subsequently diverge too. It remains a diagnostic for playback without
-the original transfer timing.
+only 11 existing counts changed, all in `hiddenObservations`.
+In the continuous run this includes 403 offscreen wheel samples in
+TAScar and 42 in Cars before Vile. The separate `chain` run advances
+through a held update at sample 494 in the first clip. Its smoke and
+traffic diverge there and the shot records subsequently diverge too.
+The separate `cars`, `local6` and `paced4` runs first differ in the new
+Vile pose checks at 200, then in the tired pose at 695. The
+[controller analysis](player-request.md) records the earlier divergence
+in music transfer timing. These runs remain diagnostics.
 
 The [frame advance comparison](#frame-advance-and-visual-references)
 tests the original emulator capture path independently. Comparing two
@@ -1936,10 +1948,10 @@ The car can emit on its retirement tick. At 452, slot 0 allocates slot
 to the new puff's X coordinate.
 
 The comparison checks motion, allocation and the animation script
-($AF:BEDC..BEFD), including image and remaining duration. The visible
-chassis uses the project's existing Road Attacker sheet as a temporary
-stand-in. These checks do not establish pixel equality or full-scene
-parity.
+($AF:BEDC..BEFD), including image and remaining duration. The
+[three passing car models](highway-cars.md) use the dedicated stage
+assemblies. The replay checks 408 initialized submissions by slot,
+including the source rectangles, palette names and pivots.
 
 With reference pacing, all 220 traffic observations match, as do the
 105 exhaust samples at 420..524 (slot, position and speed). The first

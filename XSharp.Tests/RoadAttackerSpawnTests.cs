@@ -1828,6 +1828,14 @@ public partial class CommonEnemyIntegrationTests
         PrepareEventSpawning();
         Prepare(typeof(RoadAttacker));
         PreparePassenger();
+        var traffic = new MemorySheet();
+        Get<Dictionary<string, int>>("spriteSheetsByName")[HighwayCar.SheetName] = Get<List<SpriteSheet>>("spriteSheets").Count;
+        Get<List<SpriteSheet>>("spriteSheets").Add(traffic);
+        foreach (var model in HighwayCar.Models)
+        {
+            HighwayCar.AddSequence(traffic, model);
+            Get<Dictionary<string, int>>("precachedPalettesByName")["HighwayCar" + model.Name] = 0;
+        }
         var type = typeof(HighwayCar);
         Get<Dictionary<string, PrecacheAction>>("precacheActions")[type.AssemblyQualifiedName!] =
             new(type) { Called = true };
@@ -1858,6 +1866,9 @@ public partial class CommonEnemyIntegrationTests
             }
             car.PostThink();
             Assert.Equal(images[tick - 1], car.Image);
+            Assert.Equal("Damaged", car.CurrentAnimation.FrameSequenceName);
+            Assert.Equal(images[tick - 1], car.CurrentAnimation.CurrentFrame);
+            Assert.Equal("HighwayCarDamaged", car.PaletteName);
             Assert.Equal(tick % 2 == 1 ? 1 : 2, car.Remaining);
             Assert.Equal(new Vector(200 - tick * 3.5, 120), car.Origin);
             Assert.Equal(tick < 6 ? 0 : 1, engine.Entities.OfType<X1BossSmoke>().Count());

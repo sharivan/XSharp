@@ -12,6 +12,10 @@ import subprocess
 from audit_x1_intro import CLIPS, SIZE, extract
 from audit_x1_lifetimes import PLACEMENTS
 from x1_intro_air import audit_air
+from x1_intro_request import audit_request
+from x1_highway_cars import audit_cars
+from x1_road_chassis import audit_chassis
+from x1_vile_poses import audit_vile_poses
 from x1_intro_buster import audit_busters
 from x1_traffic_presentation import audit_traffic_presentation
 from x1_intro_dialogue import audit_dialogue, expected_text, expected_window
@@ -701,7 +705,13 @@ def compare(rows, native, scene, first, last, trace, clip, *, imported=False, gr
     # Keep import checks separate from the following controller updates.
     check([int(r['frame']) for r in rows] == list(range(first, last + 1)), 'Missing or reordered input')
     counts, diff = Counter(), {}
-    uploads = {j: call['cue'] for call in audio_transfers(scene)
+    calls = audio_transfers(scene)
+    # $83:D6D2 suspends the dispatch after clearing the passenger's
+    # draw bit. The displayed OBJ list stays latched until return.
+    held_oam = {j: memoryview(scene)[(call['entry'] - 1)*SIZE:call['entry']*SIZE]
+                for call in calls if call['cue'] == 0x24
+                for j in range(call['entry'], call['returned'])}
+    uploads = {j: call['cue'] for call in calls
                for j in range(call['entry'], call['returned'])}
     password_audit = PasswordScreenAudit()
     warning = {}
@@ -759,12 +769,24 @@ def compare(rows, native, scene, first, last, trace, clip, *, imported=False, gr
                     counts[label] += 1
         logical, hidden, present, matches = audit_trace(sample, clip, j, frame)
         entities = sample['entities']
-        for action, pose in (('walk', audit_walking(entities, frame)), ('air', audit_air(entities, frame))):
+        for action, pose in (('walk', audit_walking(entities, frame)), ('air', audit_air(entities, frame)),
+                             ('request', audit_request(entities, frame))):
             if pose is not None:
                 counts[action + 'Present'] += 1
                 counts[action + 'Pose'] += int(pose)
                 if not pose:
                     diff.setdefault(action + 'Pose', j)
+        cars, car_errors = audit_cars(entities, frame, b)
+        chassis, paired = audit_chassis(entities, frame)
+        passengers, drawn, pose_errors = audit_vile_poses(entities, frame, held_oam.get(j))
+        counts['vilePoseDrawFlag'] += drawn
+        for label, total, matches_pose in (('carDraw', cars, not car_errors), ('roadChassis', chassis, paired),
+                                           ('vilePose', passengers, not pose_errors)):
+            counts[label + 'Present'] += total
+            if matches_pose:
+                counts[label + 'State'] += total
+            else:
+                diff.setdefault(label + 'State', j)
         occupied, visible, errors = audit_traffic_presentation(entities, frame)
         counts['trafficEffectPresent'] += occupied
         counts['trafficEffectVisible'] += visible
@@ -1465,6 +1487,11 @@ def check_regressions(result):
               f'Highway light record changed at segment {clip}')
         for expected, fields in (
                 ((366, 175, 588, 156, 267, 67, 0)[clip], ('airPresent', 'airPose')),
+                ((14, 8, 0, 2, 18, 19, 3)[clip], ('requestPresent', 'requestPose')),
+                (408 if clip == 0 else 0, ('carDrawPresent', 'carDrawState')),
+                ({4: 4116, 5: 832}.get(clip, 0), ('roadChassisPresent', 'roadChassisState')),
+                (1806 if clip == 6 else 0, ('vilePosePresent', 'vilePoseState')),
+                (1796 if clip == 6 else 0, ('vilePoseDrawFlag',)),
                 ((1322, 439, 387, 183, 201, 304, 73)[clip], ('busterSlots', 'busterSlotState')),
                 ((110, 40, 40, 80, 61, 0, 0)[clip], ('semiPresent', 'semiDraw')),
                 ({0: 324, 6: 2114}.get(clip, 0), ('trafficEffectPresent', 'trafficEffectState')),

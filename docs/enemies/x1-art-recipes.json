@@ -60,6 +60,12 @@
     "Name": "RoadAttacker",
     "Packet": "x1/11-road-attacker",
     "Sheet": "sprites-003a",
+    "AssemblyId": 31,
+    "X1PieceFrames": [
+      4,
+      5,
+      16
+    ],
     "Idle": [
       0
     ],

@@ -79,6 +79,7 @@ public sealed partial class RoadAttacker : OriginalAnimatedEnemy, ILinkedSpawn, 
             coasting = true;
             ContactDamage = 0;
             CollisionData = CollisionData.SOLID;
+            Visible = InDisplayWindow(Engine, Origin);
             return;
         }
         Direction = Direction.LEFT;
@@ -171,6 +172,12 @@ public sealed partial class RoadAttacker : OriginalAnimatedEnemy, ILinkedSpawn, 
         }
         else
             UpdateCar();
+
+        // $81:D5CC submits the wheels after weapon and retirement checks.
+        // The upper shell runs the same test separately at $81:DD19 with
+        // its own suspension offset. Hidden cars still run both controllers.
+        if (!MarkedToRemove)
+            Visible = InDisplayWindow(Engine, Origin);
     }
 
     private void CheckChassisWeapons()

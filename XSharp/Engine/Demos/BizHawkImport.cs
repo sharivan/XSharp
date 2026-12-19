@@ -305,6 +305,8 @@ namespace XSharp.Engine.Entities
             {
                 WalkingResumeUpdatesRemaining = ram[0xBF7];
                 AlignX1LogicClock(ram[0xB9C]);
+                if (Physics is StrictMegaManXPhysicsProfile && slot[2] == 0 && slot[3] == 0 && slot[0x17] is >= 3 and <= 0x16)
+                    x1RequestImage = slot[0x17];
                 if (WalkingOnly && Physics is StrictMegaManXPhysicsProfile && slot[3] == 2 &&
                     (slot[0x0F] & 15) < X1WalkingDurations.Length)
                 {

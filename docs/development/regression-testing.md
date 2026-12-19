@@ -175,6 +175,16 @@ the full parity suite. Rebuild the replay host before regenerating the
 slot report, which now checks projectile ownership and actual semi-charge
 draws as well as the air and traffic controllers.
 
+Set `XSHARP_TEST_X1_INTRO_REPLAY` to the new `transfers0` directory
+when running the full Python suite to check Road Attacker submissions.
+The [passing cars](../parity/x1-intro/highway-cars.md),
+[Road Attacker chassis](../parity/x1-intro/road-chassis.md),
+[Vile poses](../parity/x1-intro/vile-poses.md) and
+[player transitions](../parity/x1-intro/player-request.md) have separate
+regressions in `tools/parity`. Set `XSHARP_TEST_ROM_X1` to the pinned
+USA source for `X1HighwayCarTests` to compare regenerated and embedded
+assets. The replay checks use the Rev 1 captures.
+
 For the historical illustrations, set `XSHARP_TEST_X1_HISTORICAL_VIDEO`
 to the parent of `iceless` and `penguin-stage-begin`. Capture each original
 movie twice with `tools/parity/capture_x1_ride_armor_movie.py --audit-frames`.

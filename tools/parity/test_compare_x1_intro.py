@@ -28,6 +28,9 @@ class IntroTests(unittest.TestCase):
                                  (2, 'exact', 'bombCarrierImage'), (2, 'exact', 'bombCarrierMotion'),
                                  (0, 'exact', 'hpDropDraw'), (5, 'exact', 'hpDropPose'),
                                  (3, 'exact', 'airPose'), (5, 'exact', 'busterSlotState'),
+                                 (0, 'exact', 'carDrawState'), (4, 'exact', 'roadChassisState'),
+                                 (5, 'exact', 'requestPose'), (6, 'exact', 'vilePoseState'),
+                                 (6, 'exact', 'vilePoseDrawFlag'),
                                  (4, 'exact', 'semiDraw'), (6, 'exact', 'trafficEffectState'),
                                  (0, 'exact', 'trafficEffectVisible'), (0, 'exact', 'busterSlots'),
                                  (2, 'exact', 'walkPose'), (5, 'exact', 'walkPresent'),
@@ -470,8 +473,10 @@ class IntroTests(unittest.TestCase):
         slot = memoryview(self.scene)[SIZE+0xEA8:SIZE+0xEE8]
         slot[0], slot[1], slot[2], slot[10], slot[39] = 1, 2, 0x18, 0x32, 0xFE
         slot[4:10] = bytes.fromhex('40 01 00 80 02 00')
-        actor = dict(type='RoadAttackerPassenger', MarkedToRemove=False, x=81920, y=163840,
-                     sprite=dict(Visible=False, hp=126 * 65536))
+        slot[22] = 0x52
+        actor = dict(type='RoadAttackerPassenger', MarkedToRemove=False, Spawning=False, x=81920, y=163840,
+                     vilePose=dict(image=0, ticks=0, right=False, pilot=0, flash=False, offset=0),
+                     sprite=dict(Visible=False, frame=0, hp=126 * 65536))
         self.trace['entities'].append(actor)
         self.assertEqual(1, self.score()['exact']['passengerPositionHP'])
         actor['sprite']['hp'] += 65536
@@ -649,13 +654,14 @@ class IntroTests(unittest.TestCase):
         index = SIZE + 0xE68
         self.scene[index:index+11] = bytes([1, 2, 0, 0, 40, 1, 0, 152, 2, 0, 0x12])
         self.scene[index+23] = 0x9D
-        shell = dict(type='RoadAttackerBody', MarkedToRemove=False, x=296*256, y=664*256,
-                     sprite=dict(Visible=False, frame=29))
+        shell = dict(type='RoadAttackerBody', MarkedToRemove=False, Spawning=False, x=296*256, y=664*256,
+                     sprite=dict(Visible=False, frame=29, roadDirection='LEFT', roadPalette=0, roadOrder=None))
         self.trace['entities'] = [shell]
         self.assertEqual(1, self.score()['exact']['roadShellsSample'])
         shell['sprite']['Visible'] = True
         self.assertEqual(1, self.score()['firstMismatch']['roadShellsSample'])
         self.scene[index+14] = 0x81
+        shell['sprite']['roadOrder'] = 1
         self.assertEqual(1, self.score()['exact']['roadShellsSample'])
         shell['sprite']['frame'] = 28
         self.assertEqual(0, self.score()['exact']['roadShellsSample'])

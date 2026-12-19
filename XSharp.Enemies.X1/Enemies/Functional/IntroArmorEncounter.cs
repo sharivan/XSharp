@@ -129,19 +129,7 @@ internal sealed partial class RoadAttackerPassenger : ICapturePausePolicy
                     PlayNativeSound(0x3C, "Armored punch impact");
             }
         }
-        CurrentAnimation.CurrentFrame = Combat.Image switch
-        {
-            >= 1 and <= 8 => Combat.Image + 5,
-            12 => 1,
-            >= 13 and <= 16 => Combat.Image - 11,
-            >= 20 and <= 22 => Combat.Image - 6,
-            >= 9 and <= 11 => Combat.Image + 8,
-            >= 17 and <= 19 => Combat.Image,
-            >= 23 and <= 25 => Combat.Image - 3,
-            33 => 23,
-            32 => 24,
-            _ => 0
-        };
+        ApplyPose(Combat.Image, Combat.ImageTime);
         if (Origin.Y >= 768)
             Kill();
         else if (Combat is { Phase: 0x1A, Step: 8 })
@@ -164,10 +152,7 @@ internal sealed partial class RoadAttackerPassenger : ICapturePausePolicy
             InitializeHealth(remaining > 0 ? remaining : 0x30);
         }
         Origin = Combat.Position;
-        CurrentAnimation.CurrentFrame = Combat.Image switch
-        {
-            40 => 25, 34 => 26, 27 => 27, 31 => 28, 52 => 29, _ => 24
-        };
+        ApplyPose(Combat.Image, Combat.ImageTime);
     }
 
     private void Fire(Vector origin, bool right)

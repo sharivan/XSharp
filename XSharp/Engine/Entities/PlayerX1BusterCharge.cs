@@ -106,10 +106,12 @@ public partial class Player
             }
         }
         // $81:83F4 requests walking before the $81:956A pose timer.
-        // $81:95EC (prepared jump) and $81:9662 (lost support) also
-        // return without decrementing +$50. Charge and fire still run.
+        // $81:95D6 (idle), $81:95EC (prepared jump) and $81:9662
+        // (lost support) also return without decrementing +$50.
+        // Charge and fire still run.
         if (Shooting && UsesStrictX1BusterControl &&
-            (!advanceFiringPose || NormalJumping && jumping && jumpingFrames == 1 && !immediateWalkingJump ||
+            (!advanceFiringPose || Standing && skipIdleTransitionMotion && x1RequestImage.HasValue ||
+             NormalJumping && jumping && jumpingFrames == 1 && !immediateWalkingJump ||
              PreWalking && CurrentAnimation is { Animating: true } step && step.CurrentFrame == step.SequenceLength - 1))
             return;
         if (Shooting && ++shotFrameCounter > Consts.SHOT_DURATION)
@@ -120,6 +122,10 @@ public partial class Player
                 x1WalkGunRemaining = X1FiringWalkDurations[x1WalkGunFrame];
             Shooting = false;
             RefreshAnimation();
+            // $81:9572 restarts the idle script. The shared animation
+            // instead resumes at its original sequence offset.
+            if (UsesStrictX1BusterControl && Standing && Tired)
+                x1TiredStart = CurrentAnimation?.CurrentFrame ?? 0;
         }
     }
 

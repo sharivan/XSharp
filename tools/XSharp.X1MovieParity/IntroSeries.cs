@@ -96,6 +96,13 @@ internal static partial class Program
                     ? new { puff.Image, puff.Remaining, puff.Cursor, puff.Flags, Mirrored = puff.CurrentAnimation?.Mirrored } : null,
                 armorTrail = e is XSharp.Enemies.X1.IntroArmorTrail trail
                     ? new { trail.Jump, trail.Image, trail.Remaining, trail.Cursor, trail.Flags } : null,
+                request = e is Player mover && mover.X1RequestPresentation is { } requestPose
+                    ? new { image = requestPose.Image, sequence = requestPose.Sequence, index = requestPose.Index } : null,
+                vilePose = e is XSharp.Enemies.X1.RoadAttackerPassenger armor ? new
+                {
+                    image = armor.PoseImage, ticks = armor.PoseTicks, right = armor.Direction == Direction.RIGHT,
+                    pilot = armor.PilotCell, flash = armor.MuzzleActive, offset = armor.PoseRecoil
+                } : null,
                 air = e is Player airPlayer && airPlayer.X1AirPresentation is { } air
                     ? new { image = air.Image, ticks = air.Ticks, sequence = air.Sequence, index = air.Index } : null,
                 pulse = e is XSharp.Engine.Entities.Effects.X1HurtPulse pulse
@@ -178,12 +185,17 @@ internal static partial class Program
                 traffic = e is XSharp.Enemies.X1.HighwayCar car ? new
                 {
                     assembly = 0x3A + (int)car.Model, image = car.Image,
-                    remaining = car.Remaining, order = car.DrawBehindPlayer ? 4 : -2
+                    remaining = car.Remaining, order = car.DrawBehindPlayer ? 4 : -2,
+                    model = car.CurrentAnimation?.FrameSequenceName, palette = car.PaletteName,
+                    draws = engine.SpriteDraws(car)
                 } : null,
                 e.CurrentStateID, e.FrameCounter, x = e.Origin.X.RawValue, y = e.Origin.Y.RawValue,
                 sprite = e is Sprite s ? new
                 {
                     s.Visible, s.CurrentAnimationIndex, frame = s.CurrentAnimation?.CurrentFrame,
+                    roadDirection = s is XSharp.Enemies.X1.RoadAttacker or XSharp.Enemies.X1.RoadAttackerBody ? s.Direction.ToString() : null,
+                    roadPalette = s is XSharp.Enemies.X1.RoadAttacker or XSharp.Enemies.X1.RoadAttackerBody ? s.OriginalObjectPalette : null,
+                    roadOrder = s is XSharp.Enemies.X1.RoadAttacker or XSharp.Enemies.X1.RoadAttackerBody ? engine.SubmissionOrder(s) : null,
                     busterDraws = engine.BusterDraws(s), beeOrder = engine.BeeOrder(s),
                     crusherOrder = s is XSharp.Enemies.X1.Crusher ? engine.SubmissionOrder(s) : null,
                     beePalette = s is XSharp.Bosses.X1.BeeBlader or XSharp.Bosses.X1.BeeBladerRotor or XSharp.Bosses.X1.BeeBladerShot ? s.PaletteName : null,

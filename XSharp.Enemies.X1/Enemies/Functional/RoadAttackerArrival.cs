@@ -17,7 +17,11 @@ internal sealed partial class RoadAttackerPassenger : Enemy
 
     internal const string Sheet = "X1IntroPassenger";
     private const int InitialArmorHealth = 127; // $83:CF8B
-    private int frame;
+    internal int PoseImage { get; private set; }
+    internal int PoseTicks { get; private set; }
+    internal int PilotCell => CurrentAnimation == null ? -1 : GetAnimation(1).CurrentFrame;
+    internal bool MuzzleActive => CurrentAnimation != null && GetAnimation(2).Visible;
+    internal int PoseRecoil => PoseImage switch { 43 => 1, 44 => 2, _ => 0 };
 
     internal static readonly Color[] Colors =
     [
@@ -87,6 +91,16 @@ internal sealed partial class RoadAttackerPassenger : Enemy
         var stun = sheet.AddFrameSquence("Stun");
         stun.AddFrame(8, 8, 413, 987, 16, 15, 2, true);
         stun.AddFrame(6, 6, 432, 988, 13, 13, 2, false);
+        var pilot = sheet.AddFrameSquence("Pilot");
+        pilot.AddFrame(0, 0, 12, 85, 32, 21);
+        pilot.AddFrame(0, 0, 48, 85, 32, 21);
+        pilot.AddFrame(0, 0, 84, 85, 30, 21);
+        pilot.AddFrame(0, 0, 122, 85, 29, 21);
+        sheet.AddFrameSquence("Muzzle").AddFrame(-16, 37, 413, 987, 16, 15);
+        // These six shoulder pixels overlap the front edge of the cockpit.
+        var trim = sheet.AddFrameSquence("PilotTrim");
+        trim.AddFrame(-21, -19, 33, 104, 3, 2);
+        trim.AddFrame(-21, -19, 143, 104, 3, 2);
     }
 
     protected override void OnCreate()
@@ -95,7 +109,7 @@ internal sealed partial class RoadAttackerPassenger : Enemy
         InitializeHealth(InitialArmorHealth);
         DefaultDirection = Direction.RIGHT;
         SpriteSheetName = PaletteName = Sheet;
-        SetAnimationNames("Original");
+        SetAnimationNames("Original", "Pilot", "Muzzle", "PilotTrim");
         InitialAnimationName = "Original";
     }
 
@@ -109,15 +123,76 @@ internal sealed partial class RoadAttackerPassenger : Enemy
         ContactDamage = 0;
         CheckTouchingEntities = CheckCollisionWithWorld = CheckCollisionWithSolidSprites = false;
         KillOnOffscreen = Animating = false;
-        CurrentAnimation.CurrentFrame = frame;
+        ApplyPose(PoseImage, PoseTicks);
     }
 
     internal void Sync(RoadAttackerArrival arrival)
     {
         Origin = arrival.Position;
-        frame = arrival.Image == 0 ? 0 : arrival.Image - 11;
-        if (Alive)
-            CurrentAnimation.CurrentFrame = frame;
+        ApplyPose(arrival.Image, arrival.ImageTime);
+    }
+
+    // $8D:9533. The supplied sheet separates the pilot and the armor.
+    // Offsets are expressed in screen pixels while the actor faces left.
+    internal static (int Cell, int X, int Y) Pilot(int image) => image switch
+    {
+        >= 1 and <= 8 => (0, 14, (image & 3) switch { 1 => -44, 3 => -41, _ => -43 }),
+        12 or 16 or 31 or 52 => (0, 14, -42),
+        13 or 14 or 15 => (0, 14, -39 + image - 13),
+        20 => (0, 12, -39), 21 => (0, 11, -38), 22 => (0, 9, -36),
+        9 or 34 => (1, 12, -40), 17 => (1, 12, -42), 23 => (1, 7, -36),
+        33 or 24 => (2, 7, -36), 25 => (2, 6, -36),
+        32 or 10 or 40 => (2, 11, -40), 11 => (2, 10, -40),
+        18 => (2, 11, -42), 19 => (2, 10, -42),
+        43 => (3, 16, -40), 44 => (3, 17, -40),
+        _ => (0, 14, -40)
+    };
+
+    private void ApplyPose(int image, int ticks)
+    {
+        PoseImage = image;
+        PoseTicks = ticks;
+        if (CurrentAnimation == null)
+            return;
+        int mirror = Direction == Direction.LEFT ? 1 : -1;
+        CurrentAnimation.CurrentFrame = image switch
+        {
+            >= 1 and <= 8 => image + 5,
+            12 => 1,
+            >= 13 and <= 16 => image - 11,
+            >= 20 and <= 22 => image - 6,
+            >= 9 and <= 11 => image + 8,
+            >= 17 and <= 19 => image,
+            >= 23 and <= 25 => image - 3,
+            33 => 23, 32 => 24, 40 => 25, 34 => 26, 27 => 27, 31 => 28, 52 => 29,
+            _ => 0
+        };
+        int pivot = image switch
+        {
+            9 => 4, 33 => -4, 32 or 40 => 0, 34 => 1, 27 or 31 or 52 => -2,
+            _ => 2 + PoseRecoil
+        };
+        CurrentAnimation.Offset = (mirror * pivot, -1);
+        var (cell, x, y) = Pilot(image);
+        var pilot = GetAnimation(1);
+        pilot.Visible = true;
+        pilot.CurrentFrame = cell;
+        pilot.Offset = (mirror * x, y);
+        GetAnimation(2).Visible = image == 42;
+        var trim = GetAnimation(3);
+        trim.Visible = cell is 0 or 3;
+        trim.CurrentFrame = cell == 3 ? 1 : 0;
+        trim.Offset = pilot.Offset;
+    }
+
+    protected override void RenderAnimation(IRenderTarget target, Animation animation)
+    {
+        GetAnimation(1).Render(target);
+        base.RenderAnimation(target, animation);
+        if (GetAnimation(3).Visible)
+            GetAnimation(3).Render(target);
+        if (MuzzleActive)
+            GetAnimation(2).Render(target);
     }
 }
 

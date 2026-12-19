@@ -56,13 +56,12 @@ public partial class Player
             return;
         if (TryGetNativeArmorPose(out var pose) && Engine.RenderNativePlayerArmor(animation, target, pose))
             return;
-        if (animation == CurrentAnimation && X1AirPresentation is { } air &&
-            animation.SpriteSheet.GetFrameSequence(air.Sequence) is { } row && air.Index < row.Count)
+        if (animation == CurrentAnimation)
         {
-            var frame = row[air.Index];
-            if (!Engine.RenderPlayerArmor(animation, target, frame))
-                animation.Render(target, frame);
-            return;
+            if (X1RequestPresentation is { } request && RenderX1Cell(animation, target, request.Sequence, request.Index))
+                return;
+            if (X1AirPresentation is { } air && RenderX1Cell(animation, target, air.Sequence, air.Index))
+                return;
         }
         int? poseFrame = animation == CurrentAnimation ? X1WalkingPresentationIndex : null;
         if (Engine.RenderPlayerArmor(animation, target, poseFrame ?? animation.CurrentFrame))
@@ -71,5 +70,15 @@ public partial class Player
             animation.RenderFrame(target, poseFrame.Value);
         else
             base.RenderAnimation(target, animation);
+    }
+
+    private bool RenderX1Cell(Animation animation, IRenderTarget target, string sequence, int index)
+    {
+        if (animation.SpriteSheet.GetFrameSequence(sequence) is not { } row || index >= row.Count)
+            return false;
+        var frame = row[index];
+        if (!Engine.RenderPlayerArmor(animation, target, frame))
+            animation.Render(target, frame);
+        return true;
     }
 }

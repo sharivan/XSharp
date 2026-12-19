@@ -1037,6 +1037,8 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
         bool enteringTopLadder = Physics.UseOriginalLadderTiming && state == PlayerState.TOP_LADDER_DESCEND && this.state != state;
         if (Physics.UseOriginalLandingTiming && state == PlayerState.LAND && this.state != state)
             landingFramesRemaining = Physics.LandingDuration;
+        if (Physics is StrictMegaManXPhysicsProfile && this.state != state)
+            CaptureX1RequestImage(state);
         if (state == PlayerState.WALK && this.state != state)
             x1WalkGunFrame = x1WalkGunRemaining = 0;
         if (state == PlayerState.FALL && this.state != state)
@@ -1670,6 +1672,8 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
 
     protected override void OnThink()
     {
+        if (!Engine.Paused)
+            x1RequestImage = null;
         protectedDuringActorPass = startedRecoilProtection = false;
         if (X1VictoryActive)
         {
