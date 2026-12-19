@@ -171,18 +171,17 @@ internal static class Program
             {
                 driverPreference = selectedDriverPreference;
                 devicePreference = selectedDevicePreference;
-                BaseEngine.Initialize(DesktopGraphicsSession.EngineType(driver), (object) initializers, new XSharp.Engine.Content.IGameContentModule[]
-                {
+#if LEVEL_SANDBOX
+                var modules = LevelSandbox.SandboxContent.CreateModules();
+#else
+                XSharp.Engine.Content.IGameContentModule[] modules =
+                [
                     new XSharp.Enemies.X1.X1EnemiesModule(),
                     new XSharp.Objects.X1.X1ObjectsModule(),
-#if LEVEL_SANDBOX
-                    new XSharp.Objects.X2.X2ObjectsModule(),
-                    new XSharp.Enemies.X2.X2EnemiesModule { EnableAclanda = true },
-                    new XSharp.Enemies.X3.X3EnemiesModule(),
-                    new XSharp.Gameplay.X2.X2GameplayModule(),
-#endif
                     new XSharp.Bosses.X1.X1BossesModule()
-                }, manager, configure);
+                ];
+#endif
+                BaseEngine.Initialize(DesktopGraphicsSession.EngineType(driver), (object) initializers, modules, manager, configure);
             }
             InitializeEngine(graphicsStartup.Selection.Driver, driverPreference, devicePreference);
             initialAdapter = false;

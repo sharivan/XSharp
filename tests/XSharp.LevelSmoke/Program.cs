@@ -185,10 +185,7 @@ internal static class Program
                 controllerSmokeProvider = new();
             IGameContentModule[] modules = args.Contains("--demo-assets-only")
                 ? [new XSharp.Enemies.X1.X1EnemiesModule(), new XSharp.Objects.X1.X1ObjectsModule(), new XSharp.Bosses.X1.X1BossesModule()]
-                : [new XSharp.Enemies.X1.X1EnemiesModule(), new XSharp.Objects.X1.X1ObjectsModule(),
-                   new XSharp.Bosses.X1.X1BossesModule(), new XSharp.Enemies.X2.X2EnemiesModule { EnableAclanda = true },
-                   new XSharp.Objects.X2.X2ObjectsModule(), new XSharp.Enemies.X3.X3EnemiesModule(),
-                   new XSharp.Gameplay.X2.X2GameplayModule { EnableNativePlayerAnimation = args.Contains("--native-player-animation") }];
+                : XSharp.LevelSandbox.SandboxContent.CreateModules(args.Contains("--native-player-animation"));
             BaseEngine.Initialize(typeof(ScriptedLevelEngine), init, modules, manager, configure);
             var engine = BaseEngine.Engine;
             if (args.Contains("--demo-assets-only"))
