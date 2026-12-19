@@ -13,7 +13,8 @@ using XSharp.Math.Fixed.Geometry;
 
 namespace XSharp.Bosses.X1;
 
-public sealed class BeeBlader : Engine.Entities.Enemies.Minibosses.BeeBlader.BeeBlader, ICameraUpdateObserver
+[X1SmallEffects(0x22, 0x24, 0x25)]
+public sealed class BeeBlader : Engine.Entities.Enemies.Minibosses.BeeBlader.BeeBlader, ICameraUpdateObserver, IX1HighwayController
 {
     internal static readonly EnemyDefinition Data = new(typeof(BeeBlader),
         new(EnemyMotion.Fly, Health: 32, Damage: 4), nativeAnimation: true);
@@ -225,9 +226,16 @@ public sealed class BeeBlader : Engine.Entities.Enemies.Minibosses.BeeBlader.Bee
                 else
                     DeckLand?.Invoke(this);
                 break;
+            case BeeBladerAction.Bounce:
+                if (native)
+                    ScatterDebris(Origin, 0x25, 5, 0, 0x28);
+                break;
             case BeeBladerAction.Finish:
                 // The authored patch assumes all 32 HP of recoil have been spent.
                 WreckSettle?.Invoke(this, m.Recoil);
+                // $82:BB7A skips the entire second spray when the impact cannot reserve a slot.
+                if (native && Engine.EmitX1SmallEffect(0x22, Origin + (0, 16), 4, 0))
+                    ScatterDebris(Origin, 0x25, 12, 6, 0x28);
                 Kill();
                 break;
         }
@@ -238,12 +246,35 @@ public sealed class BeeBlader : Engine.Entities.Enemies.Minibosses.BeeBlader.Bee
                 XSharp.Engine.Entities.Effects.ExplosionEffectSound.NONE);
     }
 
-    internal void LandDeck()
+    void IX1HighwayController.Measure(ref XSharp.Engine.Timing.X1HighwayMainWork work, int x)
+    {
+        if (Motion is { Phase: BeeBladerPhase.Wreck, Step: 4 } && Visible)
+            work.BeeWreck(x, Origin.Y.Floor() - Engine.WorldCameraLeftTop.Y.Floor(),
+                Origin.X.Floor() != LastOrigin.X.Floor());
+    }
+
+    // $82:E6FA and $82:BD11 count down through zero. Reserve in that same
+    // order, including debris which expires during its initialization.
+    private static void ScatterDebris(Vector origin, byte kind, int last, int first, byte attributes)
+    {
+        for (int variant = last; variant >= first; --variant)
+            if (!Engine.EmitX1SmallEffect(kind, origin, (byte)variant, attributes))
+                break;
+    }
+
+    internal void LandDeck(Vector center)
     {
         if (UsesX1Timing)
             Engine.BeginBeeBladerImpactShake(landing: true);
         PlayNativeSound(0x25, "Bee Blader deck landing");
         DeckLand?.Invoke(this);
+        if (UsesX1Timing)
+        {
+            // $82:E6BF issues two independent reservations, then scatters the deck.
+            Engine.EmitX1SmallEffect(0x22, center, 3, 0);
+            Engine.EmitX1SmallEffect(0x22, center, 3, 0x40);
+            ScatterDebris(center, 0x24, 8, 0, 0x2C);
+        }
     }
 
     private void Present()

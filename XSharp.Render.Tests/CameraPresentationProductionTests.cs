@@ -176,6 +176,39 @@ public sealed class CameraPresentationProductionTests
         });
     }
 
+    [RotorTheory]
+    [InlineData("direct3d11")]
+    [InlineData("opengl")]
+    public void HighwayDebrisDrawsTheDeckAndWreckPosesWhenInView(string driver)
+    {
+        RunHost(driver, "00", engine =>
+        {
+            engine.Player.GodMode = true;
+            var center = engine.WorldCameraLeftTop.RoundToFloor() + (128, 112);
+            var draws = engine.SpriteDraws = [];
+            Assert.True(engine.EmitX1SmallEffect(0x24, center, 5, 0x2C));
+            Assert.True(engine.EmitX1SmallEffect(0x25, center, 1, 0x28));
+            var seen = new HashSet<int>();
+            for (int i = 0; i < 4; ++i)
+            {
+                draws.Clear();
+                BaseEngine.RunSingleFrame();
+                foreach (var part in engine.Entities.OfType<Sprite>().Where(e =>
+                             e.Alive && e.Visible && e.GetType().Name == "HighwayImpactDebris"))
+                {
+                    Assert.NotNull(part.CurrentAnimation);
+                    var image = part.CurrentAnimation.CurrentFrame;
+                    Assert.Contains(image, new[] { 1, 5 });
+                    Assert.EndsWith(image == 1 ? ".BeeBladerDeck" : ".BeeBladerRotor", part.SpriteSheetName);
+                    var submission = Assert.Single(draws, d => d.Owner == part.FadingControl);
+                    Assert.Same(part.SpriteSheet.GetFrameSequence("Original")[image].Texture, submission.Texture);
+                    seen.Add(image);
+                }
+            }
+            Assert.Equal(2, seen.Count);
+        });
+    }
+
     private static void CheckBeeBladerRightEdge(CameraProbeEngine engine, BeeBlader ship)
     {
         var pose = ship.CurrentAnimation;

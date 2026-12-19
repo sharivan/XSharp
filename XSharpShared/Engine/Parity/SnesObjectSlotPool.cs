@@ -110,6 +110,9 @@ public sealed class SnesObjectSlotPool
         return Word(index * stride) == 0;
     }
 
+    internal ReadOnlySpan<byte> VacantRecord(int index) =>
+        IsVacant(index) ? memory.AsSpan(index * stride, stride) : ReadOnlySpan<byte>.Empty;
+
     internal bool TryAllocateAt(int owner, int index, out SnesObjectSlot slot)
     {
         if ((uint) index >= (uint) slotCount)

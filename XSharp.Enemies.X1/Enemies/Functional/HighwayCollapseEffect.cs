@@ -5,8 +5,9 @@ using XSharp.Math.Fixed.Geometry;
 
 namespace XSharp.Enemies.X1;
 
-internal sealed class HighwayCollapseEffect : Sprite, IX1MovingPoolEffect
+internal sealed class HighwayCollapseEffect : Sprite, IX1GravityPoolEffect
 {
+    byte IX1GravityPoolEffect.StoredGravity => Motion.Gravity;
     public int NativeSlot { get; private set; }
     public override int ControllerPriority => 200 + NativeSlot;
     public override bool UpdateAfterCamera => true;
@@ -55,7 +56,7 @@ internal sealed class HighwayCollapseEffect : Sprite, IX1MovingPoolEffect
         effect.sourceMap = sourceMap;
         Engine.RetainX1SmallEffectPosition(effect, slot);
         effect.Motion = new(effect.Origin, debris, variant, right ? (byte)0x40 : (byte)0,
-            retainedVelocity: effect.Velocity);
+            retainedVelocity: effect.Velocity, retainedGravity: Engine.RetainedX1EffectGravity(effect));
         effect.ConfigurePresentation();
         effect.Spawn();
         return true;

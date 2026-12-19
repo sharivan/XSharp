@@ -51,6 +51,9 @@ public sealed class ContentObjectSlotPool
     // Reserve the precise index chosen after checking both sets of owners.
     public bool IsVacant(int index) => NativeMemory.IsVacant(index);
 
+    /// <summary>Inspect residual bytes before reuse. A live slot has no vacant record.</summary>
+    public ReadOnlySpan<byte> VacantRecord(int index) => NativeMemory.VacantRecord(index);
+
     public bool TryAllocateAt(int owner, int index, out SnesObjectSlot slot) =>
         NativeMemory.TryAllocateAt(owner, index, out slot);
 

@@ -72,6 +72,8 @@ public sealed class SnesObjectPoolController : Entity
             actor.CameraEventSlotAddress = 0;
         if (StartAddress == 0x1928 && Pool.UsesNativeSlots && actor is Sprite sprite and IX1MovingPoolEffect)
         {
+            if (actor is IX1GravityPoolEffect effect)
+                Pool.WriteRetainedByte(actor.Index, 0x1E, effect.StoredGravity);
             Pool.WriteRetainedWord(actor.Index, 26, unchecked((ushort)(sprite.Velocity.X.RawValue >> 8)));
             Pool.WriteRetainedWord(actor.Index, 28, unchecked((ushort)(-sprite.Velocity.Y.RawValue >> 8)));
         }

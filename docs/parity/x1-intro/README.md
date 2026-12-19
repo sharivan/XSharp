@@ -139,9 +139,11 @@ The [highway graphics scheduler](highway-graphics.md) models groups 1 through
 6. The comparison checks its state against the original and verifies the
 [splitters](splitter-retirement.md) that request those transfers. The
 [charge clock](../x1-charge-admission.md) also runs during the spawn beam.
-The autonomous opening matches the tracked controller, motion, camera,
-charge and graphics fields through sample 2324 after the READY handoff.
-At 2325 the first falling deck still has a pending main task. See the scheduler notes
+With transfer timing enabled, the autonomous run matches the tracked
+player controller, motion, HP, camera and random state on 2,182 samples
+after the READY handoff and all 703 updates of the second movie. The
+falling deck and hull now generate stationary effects and debris, including
+fragments that retire before drawing. See the scheduler notes
 for the difference between this test and the externally paced diagnostics.
 
 See [video and logic clocks](video-holds.md) for 110 repeated logic samples

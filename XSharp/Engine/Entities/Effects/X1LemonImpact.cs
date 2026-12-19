@@ -26,6 +26,7 @@ public sealed class X1LemonImpact : SpriteEffect, IX1SmallPoolEffect
         {
             var pool = SnesObjectPoolController.GetOrCreate(Engine, 0x1928, 32, 31).Pool;
             pool.WriteRetainedWord(impact.Index, 0x1A, source);
+            pool.WriteRetainedByte(impact.Index, 0x1E, 0x78); // $81:F01A, shared by the $09 variants.
         }
         impact.Spawn();
     }

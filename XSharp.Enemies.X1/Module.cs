@@ -13,7 +13,8 @@ public sealed class X1EnemiesModule : IGameContentModule
             RoadAttackerCarrier.SupportsEncounterHold);
         registry.RegisterX1ActorImporter<RoadAttacker>(RoadAttacker.TryImportPair);
         registry.RegisterX1EffectImporter<RoadAttackerDebris>(0x0F, RoadAttackerDebris.Import);
-        registry.RegisterX1EffectImporter<HighwayCollapseEffect>(0x22, HighwayCollapseEffect.ImportImpact);
+        registry.RegisterX1EffectImporter<HighwayCollapseEffect>(0x22, HighwayCollapseEffect.ImportImpact,
+            (origin, variant, flags) => HighwayCollapseEffect.Emit(origin, false, variant, (flags & 0x40) != 0));
         registry.RegisterEntityFactory("npc_zero_x1", (engine, origin) =>
         {
             var npc = engine.Entities.Create<XSharp.NPCs.X1.Zero>(new { Origin = origin }).Target;

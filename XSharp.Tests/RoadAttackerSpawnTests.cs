@@ -152,6 +152,7 @@ public partial class CommonEnemyIntegrationTests
         Assert.True(pool.TryAllocate(7000, out var reused));
         Assert.Equal(0x1928, reused.Address);
         Assert.Equal(0x1268, pool.ReadRetainedWord(7000, 0x1A));
+        Assert.Equal(0x78, pool.ReadRetainedByte(7000, 0x1E));
         Assert.Equal(new Vector(50, 30.125), reused.ApplyFractions((50, 30)));
     }
 

@@ -39,6 +39,28 @@ internal static partial class Program
         return 0;
     }
 
+    // A deck fragment can reserve a slot, move and retire before TraceScene
+    // sees any live entity. Keep the final position and speeds for verification.
+    private static byte[]? ReleasedEffects(ReplayEngine engine)
+    {
+        var bank = engine.Entities.OfType<SnesObjectPoolController>()
+            .FirstOrDefault(c => c.StartAddress == 0x1928 && c.Pool.UsesNativeSlots);
+        if (bank == null)
+            return null;
+        var bytes = new byte[bank.Capacity * 12];
+        for (int i = 0; i < bank.Capacity; ++i)
+        {
+            var slot = bank.Pool.VacantRecord(i);
+            if (slot.IsEmpty)
+                continue;
+            int offset = i * 12;
+            bytes[offset] = 1;
+            slot.Slice(4, 6).CopyTo(bytes.AsSpan(offset + 1));
+            slot.Slice(26, 5).CopyTo(bytes.AsSpan(offset + 7));
+        }
+        return bytes;
+    }
+
     private static void TraceScene(StreamWriter trace, ReplayEngine engine, int clip, int frame, byte? upload)
     {
         // Include logical entities and invisible actors. Preserve pending births
@@ -75,6 +97,11 @@ internal static partial class Program
                 highway = e is XSharp.Enemies.X1.HighwayCollapse { Motion: { } road } ? new
                 {
                     road.Mode, road.Delay
+                } : null,
+                highwayImpactDebris = e is XSharp.Bosses.X1.HighwayImpactDebris { Motion: { } fragment } ? new
+                {
+                    fragment.Kind, fragment.Variant, fragment.Attributes, fragment.Image, fragment.Sheet,
+                    fragment.Timer, fragment.Gravity, fragment.Cursor, fragment.AnimationFlags, fragment.Visible
                 } : null,
                 highwayEffect = e is XSharp.Enemies.X1.HighwayCollapseEffect { Motion: { } fx } effect ? new
                 {
@@ -123,7 +150,7 @@ internal static partial class Program
             clip, frame, upload, gameplayTick = engine.FrameCounter, rescuePlayer,
             engine.HighwayGraphicsSample,
             engine.GameplayBrightness, exitPhase = player?.VictoryPhase.ToString(),
-            exitWait = player?.VictoryTimer, entities
+            exitWait = player?.VictoryTimer, releasedEffects = clip <= 1 ? ReleasedEffects(engine) : null, entities
         }));
     }
 
@@ -232,14 +259,14 @@ internal static partial class Program
 
             // Standalone arrival imports must be checked before any controller
             // gets a chance to correct the pose, slot ownership or camera.
-            if (first >= 5 && clip == first)
+            if ((first == 1 || first >= 5) && clip == first)
             {
                 frame = 0;
                 RecordSample();
                 frame++;
             }
             var restored = new HashSet<byte>();
-            bool restoredMainTask = false;
+            bool restoredMainTask = false, restoredDeck = false, restoredDebris = false;
             var restoredGroups = new HashSet<int>();
             void RoundTrip()
             {
@@ -281,6 +308,19 @@ internal static partial class Program
                         restoredMainTask = true;
                         Console.WriteLine("Restored pending main task");
                     }
+                    if (snapshots && !restoredDeck && engine.PendingX1MainTask &&
+                        engine.Entities.OfType<XSharp.Bosses.X1.BeeBladerDeck>().Any(e => e.Alive))
+                    {
+                        RoundTrip();
+                        Require(engine.PendingX1MainTask, "Lost a deck wait while restoring");
+                        restoredDeck = true;
+                    }
+                    if (snapshots && !restoredDebris &&
+                        engine.Entities.OfType<XSharp.Bosses.X1.HighwayImpactDebris>().Any(e => e.Alive && !e.MarkedToRemove))
+                    {
+                        RoundTrip();
+                        restoredDebris = true;
+                    }
                     if (snapshots && engine.HighwayGraphicsSample is { Busy: true, Group: > 0 } sample &&
                         restoredGroups.Add(sample.Group))
                     {
@@ -288,6 +328,8 @@ internal static partial class Program
                         Console.WriteLine($"Restored graphics queue {sample.Group}");
                     }
                 }
+                if (snapshots && clip <= 1)
+                    Require(restoredDeck && restoredDebris, "Missing falling deck or impact snapshot");
                 if (snapshots && clip == 0)
                     Require(restoredMainTask && restoredGroups.IsSupersetOf([1, 2, 3, 4]), "Missing highway snapshots");
                 if (snapshots && clip == 6)

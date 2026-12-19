@@ -50,7 +50,13 @@ public sealed class SnesObjectSlotPoolTests
         pool.WriteRetainedByte(1, 0x39, 63);
         pool.WriteRetainedWord(1, 0x0E, 0xABCD);
         pool.Release(1, (123.5, 45.25));
+        var residue = pool.VacantRecord(0);
+        Assert.Equal(64, residue.Length);
+        Assert.Equal(0x80, residue[4]);
+        Assert.Equal(0x40, residue[7]);
+        Assert.Equal(0xFD, residue[0x1B]);
         Assert.True(pool.TryAllocate(2, out var reused));
+        Assert.True(pool.VacantRecord(0).IsEmpty);
         Assert.Equal(initial.Address, reused.Address);
         Assert.Equal(0xFD80, pool.ReadRetainedWord(2, 0x1A));
         Assert.Equal(63, pool.ReadRetainedByte(2, 0x39));

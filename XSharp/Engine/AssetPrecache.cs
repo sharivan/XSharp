@@ -64,6 +64,10 @@ public abstract partial class BaseEngine
             CallPrecacheAction(type);
             foreach (var dependency in EntityAssetDependencies.For(type))
                 PrecacheEntityAssets(dependency);
+            if (type.GetCustomAttribute<X1SmallEffectsAttribute>() is { } effects)
+                foreach (byte kind in effects.Kinds)
+                    if (Content.GetX1EffectType(kind) is { } actor)
+                        PrecacheEntityAssets(actor);
         }
         catch { preparedEntityAssets.Remove(type); throw; }
     }

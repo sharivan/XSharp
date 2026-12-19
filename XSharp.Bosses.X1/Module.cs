@@ -10,6 +10,10 @@ public sealed class X1BossesModule : IGameContentModule
     public string Id => "XSharp.Bosses.X1";
     public void Register(EnemyContentRegistry registry)
     {
+        registry.RegisterX1EffectImporter<HighwayImpactDebris>(0x24, HighwayImpactDebris.Import,
+            (origin, variant, flags) => HighwayImpactDebris.Emit(origin, 0x24, variant, flags));
+        registry.RegisterX1EffectImporter<HighwayImpactDebris>(0x25, HighwayImpactDebris.Import,
+            (origin, variant, flags) => HighwayImpactDebris.Emit(origin, 0x25, variant, flags));
         registry.RegisterLegacyType("XSharp", typeof(Bosspider));
         registry.RegisterLegacyType("XSharp", typeof(BosspiderState));
         registry.RegisterLegacyType("XSharp", typeof(Petitpider));

@@ -6,6 +6,97 @@ namespace XSharp.Tests;
 
 public sealed class X1HighwayGraphicsTests
 {
+    // X1 USA Rev 1. Both wrecks draw the same 109 parts and clip nine
+    // more on the rotor. Only one moves horizontally and probes the wall.
+    [Fact]
+    public void WreckRecoilCanTipAnOtherwiseIdenticalDeckDispatch()
+    {
+        var work = new X1HighwayMainWork();
+        work.Submit(9, 231);
+        work.BeePlayer(movedHorizontally: true, enteringMotion: false);
+        work.BeeRotor(1, -17);
+        work.BeeDeck(108, 169);
+        for (int i = 0; i < 3; i++)
+            work.Shot(1, 75);
+        foreach (int age in new[] { 19, 15, 11, 7 })
+            work.Explosion(age, 150, visible: true);
+
+        Assert.False(work.Overruns(0, 255)); // Deck without a wreck.
+        var stationary = work;
+        stationary.BeeWreck(144, 124, false);
+        var recoiling = work;
+        recoiling.BeeWreck(144, 95, true);
+        Assert.False(stationary.Overruns(0, 0));
+        Assert.True(recoiling.Overruns(0, 0));
+    }
+
+    [Fact]
+    public void WreckQueueRetainsTheRetiringExplosionAndPaysForLastUpdatesUpload()
+    {
+        var work = new X1HighwayMainWork();
+        work.BeeWreck(144, 134, false);
+        work.BeeDeck(108, 185);
+        work.BeeRotor(0, -57);
+        work.Submit(6, 240);
+        work.BeePlayer(movedHorizontally: true, enteringMotion: false);
+        for (int i = 0; i < 3; i++)
+            work.Shot(1, 33);
+        foreach (int age in new[] { 18, 14, 6 })
+            work.Explosion(age, 150, visible: true);
+        Assert.False(work.Overruns(0, 31));
+        work.BeeRetiredExplosions(1);
+        Assert.False(work.Overruns(0, 0));
+        Assert.True(work.Overruns(0, 31));
+    }
+
+    [Fact]
+    public void EnteringPreWalkAndFinishingItHaveDifferentWorkForTheSameSubmission()
+    {
+        // The same 108 visible parts and nine clipped rotor parts. On entry
+        // $81:83A6 installs the new velocity and pose. At expiry $81:83F4
+        // exits before the horizontal movement and collision probes.
+        var work = new X1HighwayMainWork();
+        work.BeeWreck(144, 123, false);
+        work.BeeDeck(108, 167);
+        work.BeeRotor(3, -6);
+        work.Submit(9, 229);
+        for (int i = 0; i < 3; i++)
+            work.Shot(1, 75);
+        foreach (int age in new[] { 21, 17, 13, 9, 5 })
+            work.Explosion(age, 150, visible: true);
+
+        var entry = work;
+        entry.BeePlayer(movedHorizontally: true, enteringMotion: true);
+        Assert.True(entry.Overruns(0, 0));
+        var expiry = work;
+        expiry.BeePlayer(movedHorizontally: false, enteringMotion: false);
+        Assert.False(expiry.Overruns(0, 0));
+        var steady = work;
+        steady.BeePlayer(movedHorizontally: true, enteringMotion: false);
+        Assert.False(steady.Overruns(0, 0));
+    }
+
+    [Fact]
+    public void BothLandingsPatchTheRoadButOnlyTheBusierOneMissesDispatch()
+    {
+        var first = new X1HighwayMainWork();
+        first.BeeWreck(144, 298, false);
+        first.Submit(10, 248);
+        first.Explosion(17, 163, visible: true);
+        first.BeeDeckLanding();
+        Assert.False(first.Overruns(0, 0));
+
+        var second = new X1HighwayMainWork();
+        second.BeeWreck(144, 294, false);
+        second.Submit(9, 248);
+        second.Explosion(19, 141, visible: true);
+        second.Explosion(11, 170, visible: true);
+        Assert.False(second.Overruns(0, 25));
+        second.BeeDeckLanding();
+        Assert.False(second.Overruns(0, 0));
+        Assert.True(second.Overruns(0, 25));
+    }
+
     [Fact]
     public void BreakingTheLowerLayerCanMissTheDispatchWithFewerVisibleParts()
     {

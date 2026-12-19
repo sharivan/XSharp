@@ -53,12 +53,20 @@ public abstract partial class BaseEngine
     private X1HighwayGraphics highwayGraphics;
     private X1HighwayMainWork terrainWork;
     private int priorHighwayTiles;
+    private int priorFinalExplosions;
+    private int? priorDeckPlayerX;
     public bool PendingX1MainTask { get; private set; }
 
     public void RecordX1HighwayBreak(int columns, int neighbors)
     {
         if (TimeX1Transfers && CurrentLevel == 0)
             terrainWork.BreakTerrain(columns, neighbors);
+    }
+
+    public void RecordX1HighwayDeckLanding()
+    {
+        if (TimeX1Transfers && CurrentLevel == 0)
+            terrainWork.BeeDeckLanding();
     }
 
     private bool TimeX1Transfers => UseX1TransferTiming && CurrentGame == OriginalGame.X1 &&
@@ -80,14 +88,15 @@ public abstract partial class BaseEngine
         if (!TimeX1Transfers || CurrentLevel != 0 || Player == null || Camera == null)
         {
             priorHighwayTiles = 0;
+            priorFinalExplosions = 0;
+            priorDeckPlayerX = null;
             highwayGraphics = default;
             return;
         }
         int columns = X1HighwayWork.ChangedColumns(lastCameraLeftTop.X.Floor(), Camera.Left.Floor());
         var (parts, tiles) = Player.X1HighwayPose();
-        main.Submit(parts, Player.Origin.X.Floor() - Camera.Left.Floor());
         int left = Camera.Left.Floor();
-        int cars = 0, smoke = 0, shots = 0;
+        int cars = 0, smoke = 0, shots = 0, finalExplosions = 0;
         foreach (var entity in aliveEntities)
         {
             if (entity.MarkedToRemove || !entity.Alive)
@@ -107,8 +116,13 @@ public abstract partial class BaseEngine
                 case BusterSemiCharged semi:
                     main.Shot(semi.Hitting || semi.Exploding ? 6 : 8, x);
                     break;
-                case X1LemonImpact or X1SmallExplosionEffect:
+                case X1LemonImpact:
                     main.Submit(4, x);
+                    break;
+                case X1SmallExplosionEffect burst:
+                    main.Explosion(burst.FrameCounter, x, burst.Visible);
+                    if (burst.Visible && burst.FrameCounter == 21)
+                        finalExplosions++;
                     break;
             }
             if (entity is IX1HighwayTraffic)
@@ -121,6 +135,31 @@ public abstract partial class BaseEngine
                 tiles += shot.X1TransferTiles;
             }
         }
+        int playerX = Player.Origin.X.Floor();
+        if (main.FallingDeck)
+        {
+            // $81:83A6 and $81:8411 start movement on the next controller
+            // dispatch. The transition itself still draws the previous pose.
+            int frame = Player.CurrentAnimation?.CurrentFrame ?? 0;
+            bool enteringMotion = Player.PreWalking && frame == 1 || Player.WalkingOnly && frame == 2;
+            if (Player.Standing && Player.Shooting)
+            {
+                parts = 7; // Image $32 is reloaded every other tick.
+                if ((frame & 1) == 0)
+                    tiles += 30;
+            }
+            else if (Player.PreWalking && frame > 0 || Player.WalkingOnly && frame == 1)
+            {
+                parts = 9; // Image $51
+                if (Player.PreWalking && frame == 1)
+                    tiles += 30;
+            }
+            main.BeePlayer(priorDeckPlayerX is int previous && previous != playerX, enteringMotion);
+            main.BeeRetiredExplosions(priorFinalExplosions);
+        }
+        main.Submit(parts, playerX - left);
+        priorDeckPlayerX = main.FallingDeck ? playerX : null;
+        priorFinalExplosions = finalExplosions;
         PendingX1MainTask = main.Overruns(columns, priorHighwayTiles);
         priorHighwayTiles = tiles;
         if (PendingX1MainTask || !highwayGraphics.Active)
@@ -135,7 +174,7 @@ public abstract partial class BaseEngine
     }
 
     private sealed record TransferState(MusicCall Call, int MissedDispatches, X1HighwayGraphics Graphics = default,
-        int PriorTiles = 0, bool MainTask = false);
+        int PriorTiles = 0, bool MainTask = false, int FinalExplosions = 0, int? DeckPlayerX = null);
     private MusicCall pendingMusic;
     private int missedDispatches;
     private Entity activeTransferClient;
@@ -253,6 +292,8 @@ public abstract partial class BaseEngine
         pendingMusic = null;
         missedDispatches = 0;
         priorHighwayTiles = 0;
+        priorFinalExplosions = 0;
+        priorDeckPlayerX = null;
         PendingX1MainTask = false;
         terrainWork = default;
         highwayGraphics = default;
@@ -260,8 +301,9 @@ public abstract partial class BaseEngine
     }
 
     internal string CaptureX1Transfers() => pendingMusic == null && missedDispatches == 0 && !highwayGraphics.Active &&
-        priorHighwayTiles == 0 && !PendingX1MainTask ? null :
-        JsonSerializer.Serialize(new TransferState(pendingMusic, missedDispatches, highwayGraphics, priorHighwayTiles, PendingX1MainTask));
+        priorHighwayTiles == 0 && !PendingX1MainTask && priorFinalExplosions == 0 && priorDeckPlayerX == null ? null :
+        JsonSerializer.Serialize(new TransferState(pendingMusic, missedDispatches, highwayGraphics, priorHighwayTiles,
+            PendingX1MainTask, priorFinalExplosions, priorDeckPlayerX));
 
     internal void RestoreX1Transfers(string data)
     {
@@ -272,7 +314,8 @@ public abstract partial class BaseEngine
         }
         var state = JsonSerializer.Deserialize<TransferState>(data);
         if (state == null || state.MissedDispatches is < 0 or > 1 || !state.Graphics.IsValid() ||
-            (uint)state.PriorTiles > 255 || state.MainTask && (state.Call != null || state.MissedDispatches != 0))
+            (uint)state.PriorTiles > 255 || (uint)state.FinalExplosions > 255 ||
+            state.MainTask && (state.Call != null || state.MissedDispatches != 0))
             throw new InvalidDataException("Invalid X1 transfer clock.");
         if (state.Call is { } call)
         {
@@ -290,6 +333,8 @@ public abstract partial class BaseEngine
         HighwayGraphicsSample = default;
         terrainWork = default;
         priorHighwayTiles = state.PriorTiles;
+        priorFinalExplosions = state.FinalExplosions;
+        priorDeckPlayerX = state.DeckPlayerX;
         PendingX1MainTask = state.MainTask;
         highwayGraphics = state.Graphics;
         pendingMusic = state.Call;

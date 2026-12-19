@@ -159,16 +159,18 @@ Run the partial Intro regression with the archived inputs.
 python -B tools/parity/compare_x1_intro.py $env:XSHARP_TEST_X1_INTRO_CAPTURES $output --check
 ```
 
-* `transfers0` accepts one input per video tick after the READY handoff.
-  The first timing mismatch moved from 494 to 1400 after accounting for
-  decoding, then to 2325 after accounting for Crusher encounters. The
-  first 47 waits comprise two decoder tails and 45 main-task overruns.
-  Restoring during every one of the first four queues and with the
-  first pending main task preserves all 2,182 recorded scene samples
-  and the entire player trace. Save continuity also covers samples where the
-  simulation has already diverged from the console.
+* `transfers0` consumes the first two input logs continuously after READY.
+  The 53 waits in the first clip comprise two decoder tails, 45 main-task
+  overruns during Crusher encounters and six during the first deck collapse.
+  The second clip adds seven waits during the second collapse. The input
+  trace and all 2,885 recorded scene samples match the run with save
+  restores during the four queues, a pending dispatch, the falling road
+  and fragment flight. The standalone import of the second movie checks
+  the first wreck's impact before the first input, then compares all 703
+  CSV records with the continuous run. These checks cover selected fields
+  and clocks.
 * `main0` and `main2` are diagnostics. They supply the original main-task
-  waits still missing from the engine using the preceding `$0B9D` flag.
+  waits using the preceding `$0B9D` flag.
   When the engine itself requested the wait it consumes the input once
   through the usual path. The separate decoder runs on
   engine inputs and decides for itself whether its last poll overran.
@@ -256,41 +258,91 @@ tests the new scroll and retires it if still outside. At native size the
 window relative to camera top left is [-32, 288) by [-16, 240). The slot
 is free at 657. This check runs after the camera only for original X1 slots.
 
-### Next main-task delay
+### Falling road and detached hull
 
-At 2324 the first Bee Blader's falling road section enters the drawing
-queue. The current model does not cover work from that collapsing
-section. The first unmatched video boundary is 2325.
+The first road section starts falling at sample 2324. The original sets
+`$0B9D` to `$FF` on the dispatches below. The following video sample
+repeats the previous gameplay tick. The scheduler consumes the controller
+sample during the wait, without advancing the scene twice.
 
-### Remaining deck impact reservations
+| Encounter | Dispatch with pending work | Repeated sample |
+| --- | --- | --- |
+| First | 2324, 2326, 2328, 2330, 2332, 2335 | 2325, 2327, 2329, 2331, 2333, 2336 |
+| Second | 604, 606, 609, 611, 616, 621, 659 | 605, 607, 610, 612, 617, 622, 660 |
 
-The post-camera small-explosion comparison in the externally paced runs
-matches slot, integer position and visibility on 91/91 first-encounter
-samples and 88/91 second-encounter samples containing a burst. The latter
-differ at 665, 673 and 681. The positions and visibility match, but a
-burst takes slot 0 instead of 2, 1 and 1 respectively. This occurs after
-the deck lands and is separate from the first clock mismatch.
+At `$82:E62A` the road gives way. Assembly `$27` image 0 contributes 42
+pieces and the hull in `$2F` image `$11` contributes 36. The released
+rotor in `$36` visits 12, 9, 4 and 9 pieces in successive poses even
+when the vertical clip rejects every piece. At `$81:EEB2` the final
+two pieces of an explosion enter the queue before the effect retires.
 
-The original uses two stationary effects even though the player does not
-see them on these routes. At `$82:E6C1` and `$82:E6C6` the deck calls
-`$82:E6D4` with initial flags `$00` and `$40`. Each call independently
-reserves an effect through `$82:82D3`, copies the integer coordinates and
-sets `$22/03`. The final wreck impact at `$82:BB7A` reserves one `$22/04`
-at body X and Y + 16. Animation at `$82:F618` continues outside the
-extended draw window tested by `$82:808F`.
+The counts alone cannot distinguish several dispatches.
 
-| Recording | First sample | Position | Addresses | Logic updates |
+* Samples 2335 in the first movie and 613 in the second both submit
+  109 accepted and nine clipped pieces. Only the first moves the hull
+  horizontally at `$82:BD58`, leading to three extra terrain probes
+  at `$84:92AC`.
+* In the second movie 609 and 615 both have 108 accepted and nine
+  clipped pieces. At 609 the player starts moving at `$81:83A6`.
+  At 615 the player exits at `$81:83F4` before displacement.
+* The terrain patch at `$82:E68D` and the new effects take place at
+  2386 and 659. The first has one burst and no previous tile transfer.
+  The second has two bursts and 25 previous DMA tiles. Only the second
+  crosses the dispatch budget.
+
+The costs in `X1HighwayMainWork` are estimates calibrated on these two
+routes. The model uses the current controllers, positions, animation
+recipes and upload state. Additional routes are needed to test its
+predictions outside these recordings.
+
+### Deck and hull impacts
+
+At `$82:E6BF` the road calls `$82:E6D4` twice with flags `$00` and `$40`.
+Each call independently reserves a stationary `$22/03` effect through
+`$82:82D3`. At `$82:E6FA` the road emits nine moving `$24` fragments
+in descending order from 8 to 0. The first hull bounce at `$82:BB48`
+calls `$82:BD11` for six `$25` fragments, 5 through 0. The final
+impact at `$82:BB7A` requests `$22/04` sixteen pixels below the hull.
+On success `$82:BBA8` emits seven more fragments, 12 through 6,
+from the hull center. Stationary effects continue outside the draw
+window and remain allocated across movie boundaries.
+
+| Recording | First sample | Stationary effect position | Addresses | Logic updates |
 | --- | ---: | --- | --- | ---: |
 | First deck | 2386 | 2672, 616 | `$1968`, `$1988` | 29 |
 | First wreck | 2411 | 2708, 592 | `$1928` | 35 |
 | Second deck | 659 | 3312, 616 | `$1928`, `$1988` | 29 |
 | Second wreck | 685 | 3348, 592 | `$1948` | 35 |
 
-The second deck repeats sample 659. Both captures cross a movie boundary
-before all effects retire. The existing import checks cover stationary
-effects already present in the next saved state. Creation from the
-live deck and wreck is still missing. Neither the entry image checks nor
-the restored controller tests certify this part of the sequence.
+The moving controllers at `$82:F690` and `$82:F6F6` use the tables
+at `$86:DF16` and `$86:DF4C`. Gravity precedes displacement at `$82:81E8`.
+The retirement box at `$82:806E` spans [-64, 320) by [-64, 288) relative
+to the camera. The draw window at `$82:80B4` is smaller. Twenty of the
+22 pieces in each encounter retire on the first update. The two surviving
+hull pieces stay hidden for 22 logic updates, covering 23 video samples
+in the second movie.
+
+The release routine at `$82:8398` clears only the words at offsets
+`+00`, `+02` and `+0E`. The next occupant can inherit the position
+fractions (`+04`, `+07`), velocities (`+1A`, `+1C`) and acceleration
+(`+1E`). Smoke writes `$78` at `$81:F01A`, the detached rotor writes
+`$20` at `$82:F4B7` and Crusher fragments write `$40` at `$81:F44D`.
+A lemon impact stores the projectile address at `+1A` via `$84:A549`.
+The slot bank `$1928` through `$1D07` is identical at the movie join.
+A `$25/0C` fragment at 2411 leaves a Y fraction of `$88` and Y velocity
+of `$01C0` for the second wreck's impact at 685.
+
+The regression compares the live records and the full set of retirements
+by slot, type and variant on each update. It also checks final positions,
+velocities and acceleration in the released slots. A repeated video sample
+retains the removal markers without counting them twice. All 91 samples with
+small bursts in each fight now agree on slot, integer position and
+visibility, including the former mismatches at 665, 673 and 681.
+The restored run also checks level preparation for optional effect
+modules after static precache callbacks have already run. A separate
+Direct3D 11 and OpenGL test places fragments in view to check the
+deck and rotor sheets. The two movie routes cannot validate their
+on-screen appearance because the fragments stay outside the draw window.
 
 ## Group 7 needs the intermediate polls
 

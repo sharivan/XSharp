@@ -1,6 +1,6 @@
 import unittest
 
-from x1_highway_effects import ImportedBeeImpactAudit, audit_highway_effects
+from x1_highway_effects import ImportedBeeImpactAudit, audit_highway_effects, audit_bee_impacts, audit_impact_debris, audit_bee_bursts
 
 
 class ImportedBeeImpactTests(unittest.TestCase):
@@ -17,6 +17,48 @@ class ImportedBeeImpactTests(unittest.TestCase):
         self.actor = dict(type='HighwayCollapseEffect', effectSlot=1, Spawning=False,
                           MarkedToRemove=False, x=0x0D14C0 << 8, y=0x025088 << 8, highwayEffect=self.fx,
                           sprite=dict(vx=0x1228 << 8, vy=0x01C0 << 8))
+
+    def test_live_reservations_require_the_slot_and_catch_extras(self):
+        self.fx['Imported'] = False
+        self.assertTrue(all(audit_bee_impacts([self.actor], self.frame).values()))
+        self.assertFalse(audit_bee_impacts([], self.frame)['beeImpactLifetime'])
+        self.assertFalse(audit_bee_impacts([self.actor, self.actor], self.frame)['beeImpactLifetime'])
+        self.z[0] = 0
+        self.assertFalse(audit_bee_impacts([self.actor], self.frame)['beeImpactLifetime'])
+        self.assertIsNone(audit_bee_impacts([], self.frame))
+
+    def test_debris_that_retires_on_birth_must_still_write_its_final_motion(self):
+        import base64
+        previous = bytes(self.frame)
+        self.frame[0xB9C] = 1
+        self.z[:] = bytes.fromhex('00000000c02d0d485202250500000000002800018ebe368600000002b8004800')
+        part = dict(type='HighwayImpactDebris', MarkedToRemove=True, effectSlot=1,
+                    highwayImpactDebris=dict(Kind=0x25, Variant=5))
+        data = bytearray(31 * 12)
+        data[12:24] = bytes.fromhex('01c02d0d4852020002b80048')
+        for offset in range(12):
+            with self.subTest(offset=offset):
+                sample = dict(entities=[part], releasedEffects=base64.b64encode(data))
+                self.assertTrue(audit_impact_debris(sample, self.frame, previous)['impactDebrisRetirement'])
+                data[offset + 12] ^= 1
+                sample['releasedEffects'] = base64.b64encode(data)
+                self.assertFalse(audit_impact_debris(sample, self.frame, previous)['impactDebrisRetirement'])
+                data[offset + 12] ^= 1
+        for actors in ([], [part, part], [dict(part, effectSlot=2)],
+                       [dict(part, highwayImpactDebris=dict(Kind=0x24, Variant=5))],
+                       [dict(part, highwayImpactDebris=dict(Kind=0x25, Variant=4))]):
+            sample = dict(entities=actors, releasedEffects=base64.b64encode(data))
+            self.assertFalse(audit_impact_debris(sample, self.frame, previous)['impactDebrisRetirement'])
+        sample = dict(entities=[part], releasedEffects=base64.b64encode(data))
+        self.assertIsNone(audit_impact_debris(sample, self.frame, self.frame))
+        self.assertFalse(audit_impact_debris(sample, previous, self.frame)['impactDebrisRetirement'])
+
+    def test_late_burst_after_wreck_retired_is_detected(self):
+        self.z[0], self.z[10], self.z[11] = 1, 0x22, 4
+        burst = dict(type='X1SmallExplosionEffect', effectSlot=0, MarkedToRemove=False,
+                     x=0, y=0, sprite=dict(Visible=False))
+        self.assertIsNone(audit_bee_bursts([], self.frame))
+        self.assertFalse(audit_bee_bursts([burst], self.frame)['beeBurstSlotMotion'])
 
     def test_invisible_effect_keeps_animation_and_unused_velocity(self):
         self.assertEqual(self.audit([self.actor], self.frame), dict(

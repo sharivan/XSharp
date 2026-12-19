@@ -2,29 +2,113 @@ using System;
 
 namespace XSharp.Engine.Timing;
 
-/// <summary>Estimated extra work of an X1 highway Crusher encounter. This
+/// <summary>Estimated extra work of X1 highway Crusher and falling deck encounters. This
 /// models main-task dispatch pressure, independently of task $60 decoding.
 /// See docs/parity/x1-intro/highway-graphics.md for scope and calibration.</summary>
 public struct X1HighwayMainWork
 {
-    private int clocks, actors, shots, bodies;
+    private int clocks, actors, shots, bodies, submissions, wreckClocks;
+    private bool wreck, deck;
+
+    public readonly bool FallingDeck => wreck && deck;
 
     // The controllers, collision sweeps and OBJ list are run even without
     // a host renderer. Rates are incremental over an ordinary stage dispatch.
     public readonly int Clocks(int columns, int priorTiles) =>
-        clocks + 20300 * columns + 256 * priorTiles + 1270 * shots * actors;
+        submissions + 20300 * columns + 256 * priorTiles +
+        (FallingDeck ? wreckClocks : clocks + 1270 * shots * actors);
 
     public readonly bool Overruns(int columns, int priorTiles) =>
-        bodies != 0 && Clocks(columns, priorTiles) > X1HighwayWork.DispatchBudget;
+        (bodies != 0 || FallingDeck) && Clocks(columns, priorTiles) > X1HighwayWork.DispatchBudget;
 
     // $80:D6A7..D76A still visits rejected parts. Approximate the fraction
     // of a multi-part assembly that makes it past the horizontal tests,
     // in 32nds. This estimate never changes the sprite or its hit box.
-    public void Submit(int parts, int x)
+    private static int Submission(int parts, int x)
     {
         int fraction = parts <= 4 ? (x is >= -16 and < 255 ? 32 : 0)
             : System.Math.Clamp(System.Math.Min((x + 32) * 32 / 24, 275 - x), 0, 32);
-        clocks += 1800 + parts * 970 + parts * fraction * (1640 - 970) / 32;
+        return 1800 + parts * 970 + parts * fraction * (1640 - 970) / 32;
+    }
+
+    public void Submit(int parts, int x) => submissions += Submission(parts, x);
+
+    // The two encounters have different controller costs. Only the submission
+    // cost of the other sprites is shared. Keep the Crusher estimate unchanged.
+    public void Explosion(long age, int x, bool visible)
+    {
+        clocks += Submission(4, x);
+        if (visible)
+        {
+            // $AF:A85D, assembly $08, images 05,06,05,07,08,09,0A,0B,0D.
+            int parts = age switch { >= 6 and <= 8 => 5, 18 or 19 => 6, >= 20 => 2, _ => 4 };
+            wreckClocks += Submission(parts, x);
+        }
+    }
+
+    // $81:EEB2 enqueues before testing the termination marker. The last
+    // two pieces are still visited on the dispatch that frees the slot.
+    public void BeeRetiredExplosions(int count) => wreckClocks += count * Submission(2, 128);
+
+    // $80:D6A7..D7CD. The detached rotor and falling hull can still be
+    // submitted with every part clipped vertically. Each pair below gives
+    // the signed Y offset and multiplicity in the respective OBJ recipe.
+    private void BeeAssembly(int x, int y, ReadOnlySpan<(int Offset, int Count)> rows)
+    {
+        int accepted = 0, rejected = 0;
+        foreach (var (offset, count) in rows)
+        {
+            if (y + offset is >= -15 and < 224)
+                accepted += count;
+            else
+                rejected += count;
+        }
+        wreckClocks += Submission(accepted, x) + rejected * 1100;
+    }
+
+    public void BeeRotor(int image, int y)
+    {
+        switch (image) // Assembly $36
+        {
+            case 0: BeeAssembly(128, y, [(-52, 6), (-49, 2), (-44, 2), (-41, 2)]); break;
+            case 1 or 3: BeeAssembly(128, y, [(-51, 4), (-50, 3), (-42, 2)]); break;
+            case 2: BeeAssembly(128, y, [(-49, 2), (-41, 2)]); break;
+        }
+    }
+
+    public void BeeWreck(int x, int y, bool movedHorizontally)
+    {
+        wreck = true;
+        // Incremental controller and collision work for the falling pair.
+        // $82:BD58 can shift the wreck one pixel, triggering three extra
+        // terrain queries at $84:92AC even when the OBJ count is unchanged.
+        wreckClocks += 49500 + (movedHorizontally ? 8000 : 0);
+        BeeAssembly(x, y, [(-32, 8), (-16, 7), (0, 7), (11, 2), (12, 1), (13, 1),
+            (15, 1), (16, 3), (19, 1), (22, 2), (24, 1), (26, 2)]); // $2F/$11
+    }
+
+    public void BeeDeck(int x, int y)
+    {
+        deck = true;
+        BeeAssembly(x, y, [(-24, 14), (-8, 14), (8, 14)]); // $27/$00
+    }
+
+    public void BeeDeckLanding()
+    {
+        // $82:E68D queues a map patch, two impacts and nine debris actors.
+        // The debris can all retire before the end of that same update.
+        deck = true;
+        wreckClocks += 140000;
+    }
+
+    public void BeePlayer(bool movedHorizontally, bool enteringMotion)
+    {
+        // $81:9D67 shares the horizontal probe path. Starting pre-walk or
+        // walk also runs $81:9934 and the animation setup at $84:8F07.
+        if (movedHorizontally)
+            wreckClocks += 8000;
+        if (enteringMotion)
+            wreckClocks += 3000;
     }
 
     public void Carrier(bool patrol)

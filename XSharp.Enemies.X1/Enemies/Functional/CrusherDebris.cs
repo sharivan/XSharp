@@ -49,8 +49,10 @@ internal sealed class CrusherDebrisMotion
     }
 }
 
-internal sealed class CrusherDebris : Sprite, IX1MovingPoolEffect, IX1HighwayController
+internal sealed class CrusherDebris : Sprite, IX1GravityPoolEffect, IX1HighwayController
 {
+    byte IX1GravityPoolEffect.StoredGravity => CrusherDebrisMotion.Gravity;
+
     void IX1HighwayController.Measure(ref X1HighwayMainWork work, int x)
     {
         work.Debris(Visible, FrameCounter == 0 ? NativeSlot : null);

@@ -16,7 +16,8 @@ from x1_lemon_impacts import audit_lemon_impacts
 from x1_bee_rotor import audit_bee_rotor
 from x1_crusher_debris import audit_crusher_debris
 from x1_crusher_chain import audit_crusher_chain, audit_crusher_burst
-from x1_highway_effects import audit_highway_effects, ImportedBeeImpactAudit
+from x1_highway_effects import (audit_highway_effects, audit_bee_impacts, audit_bee_bursts,
+                                audit_impact_debris, ImportedBeeImpactAudit)
 
 ROOT = Path(__file__).resolve().parents[2]
 LEVEL = ROOT / 'XSharp.LevelSandbox/Assets/Levels/X1/00.xlevel'
@@ -24,7 +25,7 @@ HOST = ROOT / 'tools/XSharp.X1MovieParity/bin/Release/net9.0-windows7.0/XSharp.X
 # Type $1A scrolls a background, $3C is a HUD portrait. Neither is a world sprite.
 ACTORS = {**PLACEMENTS, 0x12: 'RoadAttackerBody', 0x1B: 'RoadAttackerClamp',
           0x32: 'RoadAttackerPassenger', 0x33: 'Zero'}
-RUNS = [('chain', 0, 6), ('transfers0', 0, 0), ('main0', 0, 0), ('main2', 2, 2), *[(f'local{i}', i, i) for i in range(1, 5)], ('cars', 5, 6), ('local6', 6, 6), ('clock6', 6, 6), ('transfers6', 6, 6),
+RUNS = [('chain', 0, 6), ('transfers0', 0, 1), ('transfers1', 1, 1), ('main0', 0, 0), ('main2', 2, 2), *[(f'local{i}', i, i) for i in range(1, 5)], ('cars', 5, 6), ('local6', 6, 6), ('clock6', 6, 6), ('transfers6', 6, 6),
         *[(f'paced{i}', i, i) for i in (0, 1, 2)], ('paced4', 4, 6), ('clock4', 4, 6)]
 
 
@@ -41,7 +42,7 @@ def replay(captures, output):
     startup = subprocess.STARTUPINFO()
     startup.dwFlags |= subprocess.STARTF_USESHOWWINDOW
     startup.wShowWindow = 0
-    for name, first, last in [*RUNS, ('snapshots0', 0, 0), ('snapshots6', 6, 6)]:
+    for name, first, last in [*RUNS, ('snapshots0', 0, 1), ('snapshots6', 6, 6)]:
         mode = '--intro-paced' if name.startswith('paced') else '--intro'
         if name in ('clock4', 'clock6'):
             mode = '--intro-clock'
@@ -665,6 +666,10 @@ def compare(rows, native, scene, first, last, trace, clip, *, imported=False, gr
                                 (audit_crusher_debris, 'crusherDebrisPresent'),
                                 (audit_crusher_chain, 'crusherChainPresent'),
                                 (audit_crusher_burst, 'crusherBurstPresent'),
+                                (audit_bee_impacts, 'beeImpactPresent'),
+                                (audit_bee_bursts, 'beeBurstPresent'),
+                                (lambda es, f: audit_impact_debris(sample, f, memoryview(scene)[(j-1)*SIZE:j*SIZE]
+                                                                 if j else None), 'impactDebrisPresent'),
                                 (bee_import, 'importedBeeImpactPresent')):
             measurements = audit(sample['entities'], frame)
             if measurements is not None:
@@ -862,11 +867,11 @@ def check_continuation(continuous, standalone):
 
 
 def check_highway_prefix(run):
-    """No externally imposed cadence. Stop the proof before the first pending main task."""
+    """Check the first movie after READY without externally imposed cadence."""
     for field in ('position', 'velocity', 'playerController', 'camera', 'hp', 'rng', 'trafficMotion',
                   'trafficAnimation', 'smokeSlotMotion', 'actorPositions', 'busterMotion', 'gunVoltControl',
                   'splitterState', 'graphicsQueue', 'graphicsTiles', 'chargeOccupancy', 'chargeImage', 'chargePose'):
-        check(run['exact'].get(field, 0) and run['firstMismatch'].get(field, 2416) >= 2325,
+        check(run['exact'].get(field, 0) and field not in run['firstMismatch'],
               f"Intro highway transfer changed {field} at {run['firstMismatch'].get(field)}")
 
     # Keep the unassisted run accountable for hidden and submitted work,
@@ -885,26 +890,31 @@ def check_highway_prefix(run):
                   f'Autonomous Crusher encounter regression: {field}')
 
 
-def check_highway_ticks(traces, restored, scene):
-    """Check real saves in every opening queue and unassisted controller dispatches."""
+def check_highway_ticks(traces, restored, scenes):
+    """Check continuous dispatches across the movie boundary and real save restores."""
     prior = None
-    count = true_holds = 0
-    for frame in range(234, len(scene) // SIZE):
-        sample = next(traces, None)
-        check(sample is not None and sample == next(restored, None),
-              f'Highway save/restore changed the scene at {frame}')
-        count += 1
-        obj = json.loads(sample)
-        check(obj['frame'] == frame and obj['clip'] == 0, f'Highway sample missing at {frame}')
-        tick = obj['gameplayTick']
-        # The two READY handoff samples use their own teleport clock.
-        if 236 <= frame < 2325:
-            expected = (scene[frame * SIZE + 0xB9C] - scene[(frame-1) * SIZE + 0xB9C]) % 256
-            check(expected in (0, 1) and tick - prior == expected, f'Highway dispatch mismatch at {frame}')
-            true_holds += int(expected == 0)
-        prior = tick
+    timing = []
+    for clip, scene in enumerate(scenes):
+        first, dispatch = (234, 236) if clip == 0 else (1, 1)
+        count = true_holds = 0
+        for frame in range(first, len(scene) // SIZE):
+            sample = next(traces, None)
+            check(sample is not None and sample == next(restored, None),
+                  f'Highway save/restore changed the scene at {clip}:{frame}')
+            count += 1
+            obj = json.loads(sample)
+            check(obj['frame'] == frame and obj['clip'] == clip, f'Highway sample missing at {clip}:{frame}')
+            tick = obj['gameplayTick']
+            # The two READY handoff samples use their own teleport clock.
+            if frame >= dispatch:
+                expected = (scene[frame * SIZE + 0xB9C] - scene[(frame-1) * SIZE + 0xB9C]) % 256
+                check(expected in (0, 1) and tick - prior == expected, f'Highway dispatch mismatch at {clip}:{frame}')
+                true_holds += int(expected == 0)
+            prior = tick
+        timing.append(dict(firstDispatch=dispatch, lastDispatch=len(scene) // SIZE - 1,
+                           holds=true_holds, snapshotSamples=count))
     check(next(traces, None) is None and next(restored, None) is None, 'Extra highway sample')
-    return dict(firstDispatch=236, lastDispatch=2324, holds=true_holds, snapshotSamples=count)
+    return timing
 
 
 def check_transfer_ticks(traces, restored, native, last_gameplay):
@@ -946,8 +956,9 @@ def report(captures, output):
     live, saved = output / 'transfers0', output / 'snapshots0'
     check(sha(live / 'engine.csv') == sha(saved / 'engine.csv'), 'Snapshot altered the highway replay')
     with gzip.open(live / 'scene.jsonl.gz') as trace, gzip.open(saved / 'scene.jsonl.gz') as restored:
-        results[0]['runs']['transfers0']['timing'] = check_highway_ticks(
-            trace, restored, (captures / '0/scene.bin').read_bytes())
+        scenes = [(captures / f'{clip}/scene.bin').read_bytes() for clip in (0, 1)]
+        for clip, timing in enumerate(check_highway_ticks(trace, restored, scenes)):
+            results[clip]['runs']['transfers0']['timing'] = timing
     live, saved = output / 'transfers6', output / 'snapshots6'
     check(sha(live / 'engine.csv') == sha(saved / 'engine.csv'), 'Snapshot altered the transfer replay')
     with (captures / '6/frames.csv').open(encoding='utf-8-sig') as stream:
@@ -981,7 +992,7 @@ def score(captures, groups, traces):
             imported = i != 0 and i == min(by_clip)
             rows = by_clip[i]
             initial = None
-            if imported and i >= 5:
+            if imported and (i == 1 or i >= 5):
                 initial = compare(rows[:1], native, scene, 0, 0, traces[name], i, imported=True)
                 rows = rows[1:]
             runs[name] = compare(rows, native, scene, first, last, traces[name], i, imported=imported,
@@ -992,6 +1003,9 @@ def score(captures, groups, traces):
                 runs[name]['arrivalByLogicTick'] = audit_arrival(by_clip[i], scene, reference_clock=name == 'clock4')
                 runs[name]['capturePositionAndCameraByLogicTick'] = capture_motion(
                     by_clip[i], native, reference_clock=name == 'clock4')
+        if i == 1:
+            runs['transfers1']['continuationUpdates'] = check_continuation(
+                groups['transfers0'][i], groups['transfers1'][i])
         if i in (5, 6):
             pairs = [('paced4', 'cars')]
             if i == 6:
@@ -1174,9 +1188,38 @@ def check_regressions(result):
               f'Encounter regression: {metric}')
     clock = result['clips'][6]['runs']['clock4']
     highway = result['clips'][0]['runs']['transfers0']
+    second_highway = result['clips'][1]['runs']['transfers0']
     check_highway_prefix(highway)
-    check(highway['timing'] == dict(firstDispatch=236, lastDispatch=2324, holds=47, snapshotSamples=2182),
+    for run in (highway, second_highway):
+        check(not run['firstMismatch'], f"Autonomous highway regression: {run['firstMismatch']}")
+    arrivals = result['clips'][1]['runs']
+    check(arrivals['transfers1']['continuationUpdates'] == 703, 'Second highway continuation incomplete')
+    for name in ('transfers1', 'local1', 'paced1'):
+        initial = arrivals[name]['initial']
+        check(initial['first'] == initial['last'] == 0 and initial['frames'] == 1 and
+              not initial['firstMismatch'], f"Initial {name} import regression: {initial['firstMismatch']}")
+        for metric in ('motionCameraHP', 'rng', 'importedBeeImpactLifetime', 'importedBeeImpactMotion',
+                       'importedBeeImpactAnimation', 'importedBeeImpactRetention'):
+            check(initial['exact'].get(metric) == 1, f'Missing initial {name} observation: {metric}')
+    check(highway['timing'] == dict(firstDispatch=236, lastDispatch=2415, holds=53, snapshotSamples=2182),
           'Incomplete autonomous highway timing check')
+    check(second_highway['timing'] == dict(firstDispatch=1, lastDispatch=703, holds=7, snapshotSamples=703),
+          'Second deck timing changed')
+    for clip, runs, frames, impacts, debris in [(0, ('transfers0', 'paced0'), 2182, 30, 22),
+                                               (1, ('transfers0', 'transfers1', 'paced1'), 703, 75, 23)]:
+        for name in runs:
+            run = result['clips'][clip]['runs'][name]
+            for count, metrics in (
+                    (frames, ('position', 'velocity', 'hp', 'motionCameraHP', 'rng', 'camera', 'playerController')),
+                    (91, ('beeBurstPresent', 'beeBurstSlotMotion')),
+                    (impacts, ('beeImpactPresent', 'beeImpactLifetime', 'beeImpactMotion', 'beeImpactAnimation',
+                               'beeImpactRetention')),
+                    (debris + 2, ('impactDebrisPresent',)),
+                    (debris, ('impactDebrisState',)),
+                    (4, ('impactDebrisRetirement',))):
+                for metric in metrics:
+                    check(run['exact'].get(metric) == count and metric not in run['firstMismatch'],
+                          f'Intro deck regression in {clip} {name}: {metric}')
     for clip, expected, splitters in [(0, 60, 1119), (2, 42, 697)]:
         main = result['clips'][clip]['runs'][f'main{clip}']
         for field in ('graphicsPresent', 'graphicsQueue', 'graphicsTiles'):

@@ -65,7 +65,7 @@ internal sealed class BeeBladerRotorMotion
         (uint)(position.Y.Floor() - cameraY + 80) < 384;
 }
 
-internal sealed class BeeBladerRotor : Sprite, IX1MovingPoolEffect
+internal sealed class BeeBladerRotor : Sprite, IX1GravityPoolEffect, IX1HighwayController
 {
     // An optional local art package supplies the four native rotor images.
     internal static readonly EnemyDefinition? Data =
@@ -98,6 +98,14 @@ internal sealed class BeeBladerRotor : Sprite, IX1MovingPoolEffect
     public override bool InitializeInCurrentUpdate => true;
     internal ushort OwnerAddress { get; private set; }
     internal BeeBladerRotorMotion Motion { get; private set; }
+    byte IX1GravityPoolEffect.StoredGravity => Motion is { Phase: 4 }
+        ? (byte)Motion.Gravity : Engine.RetainedX1EffectGravity(this);
+
+    void IX1HighwayController.Measure(ref XSharp.Engine.Timing.X1HighwayMainWork work, int x)
+    {
+        if (Motion is { Phase: 4, Visible: true })
+            work.BeeRotor(Motion.Image, Origin.Y.Floor() - Engine.WorldCameraLeftTop.Y.Floor());
+    }
     private EntityReference<BeeBlader> owner;
 
     // $82:B8FB clears only the integer coordinates. The hidden first update

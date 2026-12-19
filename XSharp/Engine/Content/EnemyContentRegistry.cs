@@ -36,6 +36,15 @@ public interface IGameContentModule
 public delegate bool X1ActorImporter(BaseEngine engine, SnesObjectPoolController slots, ReadOnlySpan<byte> ram,
     Action<Entity> spawn);
 public delegate Sprite X1EffectImporter(BaseEngine engine, int slot, ReadOnlySpan<byte> record);
+/// <summary>Cross-module dependencies are resolved per level, including a
+/// restored level whose static precache callbacks are already warm.</summary>
+[AttributeUsage(AttributeTargets.Class)]
+public sealed class X1SmallEffectsAttribute(params byte[] kinds) : Attribute
+{
+    internal IReadOnlyList<byte> Kinds { get; } = kinds;
+}
+
+public delegate bool X1EffectEmitter(Vector origin, byte variant, byte attributes);
 public delegate Sprite OriginalObjectFactory(BaseEngine engine, ushort subtype, Vector origin);
 public sealed record RegisteredObjectPlacement(OriginalGame Game, ushort EventId, ushort? Subtype);
 
@@ -54,9 +63,9 @@ public sealed class EnemyContentRegistry
 
     // Optional adapters are registered once with the content module.
     // Device resets may repeat asset preparation without changing these.
-    private Dictionary<byte, (Type Actor, X1EffectImporter Import)> x1EffectImporters = new()
+    private Dictionary<byte, (Type Actor, X1EffectImporter Import, X1EffectEmitter Emit)> x1EffectImporters = new()
     {
-        [0x02] = (typeof(X1SmallExplosionEffect), X1SmallExplosionEffect.Import)
+        [0x02] = (typeof(X1SmallExplosionEffect), X1SmallExplosionEffect.Import, null)
     };
 
     // A controller can own several linked slots. Give the module the whole
@@ -86,12 +95,19 @@ public sealed class EnemyContentRegistry
                 yield return (type, adapter.Import);
     }
 
-    public void RegisterX1EffectImporter<T>(byte kind, X1EffectImporter importer) where T : Sprite, IX1SmallPoolEffect
+    public void RegisterX1EffectImporter<T>(byte kind, X1EffectImporter importer,
+        X1EffectEmitter emit = null) where T : Sprite, IX1SmallPoolEffect
     {
         ArgumentNullException.ThrowIfNull(importer);
-        if (!x1EffectImporters.TryAdd(kind, (typeof(T), importer)))
+        if (!x1EffectImporters.TryAdd(kind, (typeof(T), importer, emit)))
             throw new InvalidOperationException($"An importer already exists for X1 effect {kind:X2}.");
     }
+
+    internal Type GetX1EffectType(byte kind) =>
+        x1EffectImporters.TryGetValue(kind, out var entry) ? entry.Actor : null;
+
+    internal X1EffectEmitter GetX1EffectEmitter(byte kind, IReadOnlySet<Type> prepared) =>
+        x1EffectImporters.TryGetValue(kind, out var entry) && prepared.Contains(entry.Actor) ? entry.Emit : null;
 
     internal X1EffectImporter GetX1EffectImporter(byte kind, IReadOnlySet<Type> prepared) =>
         x1EffectImporters.TryGetValue(kind, out var entry) && prepared.Contains(entry.Actor) ? entry.Import : null;

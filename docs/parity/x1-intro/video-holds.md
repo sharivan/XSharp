@@ -139,8 +139,10 @@ The [carrier transfer model](README.md#autonomous-transfer-timing) now
 accounts for all 40 repeated samples in clip 6 from the requested music
 and graphics work. The [highway model](highway-graphics.md) accounts for
 decoder overruns at 494 and 1882 in clip 0 and 45 missed main-task
-dispatches during the Crusher encounters. The first unmatched wait is
-at 2325 during the Bee Blader deck collapse. Clips 0–5 require a broader model of task
+dispatches during the Crusher encounters. The falling decks account
+for six more waits in clip 0 and seven in clip 1. All 60 repeated
+samples in the two highway encounters match on the tested routes.
+Clips 2 through 5 still require a broader model of task
 progress and available CPU budget, including variable decoder work,
 actor and OAM work, NMI transfers and audio acknowledgements. Preserve
 the distinction between sampling the controller, resuming a task and

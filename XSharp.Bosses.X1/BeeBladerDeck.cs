@@ -9,8 +9,14 @@ using XSharp.Math.Fixed.Geometry;
 namespace XSharp.Bosses.X1;
 
 // $82:E5DA. The segment and the wreck have distinct terminal velocity rules.
-internal sealed class BeeBladerDeck : Sprite
+internal sealed class BeeBladerDeck : Sprite, IX1HighwayController
 {
+    void IX1HighwayController.Measure(ref XSharp.Engine.Timing.X1HighwayMainWork work, int x)
+    {
+        if (prepared && FrameCounter >= 2)
+            work.BeeDeck(x, Origin.Y.Floor() - Engine.WorldCameraLeftTop.Y.Floor());
+    }
+
     internal static readonly EnemyDefinition Data = new(typeof(BeeBladerDeck),
         new(EnemyMotion.Stationary, Damage: 0), nativeAnimation: true);
     private EntityReference<BeeBlader> owner;
@@ -83,7 +89,8 @@ internal sealed class BeeBladerDeck : Sprite
             rider.Origin += (0, y.Floor() - before);
         if (landed)
         {
-            ship.LandDeck();
+            Engine.RecordX1HighwayDeckLanding();
+            ship.LandDeck(Origin);
             Kill();
         }
     }

@@ -15,8 +15,21 @@ public interface IX1SmallPoolEffect
 /// Stationary overlays and dust leave these bytes untouched.</summary>
 public interface IX1MovingPoolEffect : IX1SmallPoolEffect { }
 
+/// <summary>Only actors that actually write +$1E replace the previous slot's acceleration.</summary>
+public interface IX1GravityPoolEffect : IX1MovingPoolEffect
+{
+    byte StoredGravity { get; }
+}
+
 public abstract partial class BaseEngine
 {
+    public bool EmitX1SmallEffect(byte kind, XSharp.Math.Fixed.Geometry.Vector origin, byte variant, byte attributes) =>
+        Content.GetX1EffectEmitter(kind, preparedEntityAssets)?.Invoke(origin.RoundToFloor(), variant, attributes) == true;
+
+    public byte RetainedX1EffectGravity(IX1MovingPoolEffect effect) =>
+        UseOriginalObjectSlots && CurrentGame == XSharp.Engine.Content.OriginalGame.X1 && effect is Entity entity
+            ? X1SmallEffects.Pool.ReadRetainedByte(entity.Index, 0x1E) : (byte)0;
+
     /// <summary>Centered X1 impact ($84:A467). Only the integer position
     /// is supplied by the caller. This variant does not play a death cue.</summary>
     public void SpawnX1ImpactExplosion(XSharp.Math.Fixed.Geometry.Vector origin)
