@@ -1,11 +1,49 @@
 # X3 Blizzard Buffalo encounter integration
 
-Static review of the supplied US revision `B226F7EC59283B05C1E276E2F433893F45027CAC` and local map packages. Extends `docs/bosses/review/X3-BlizzardBuffalo.md`. The current `XSharp.Bosses.X3/Controllers/BlizzardBuffaloControl.cs` models body dispatch. Event `$52` still needs a runtime adapter. No gameplay validation.
+The optional X3 module now handles event `$52/00` in the stage 02 package.
+The [body](../../../XSharp.Bosses.X3/BlizzardBuffalo.cs) uses the existing
+[controller](../../../XSharp.Bosses.X3/Controllers/BlizzardBuffaloControl.cs).
+The second door admits it on the next scheduled update. Its own sequence
+requests songs 27 and 1A. No extra X1 introduction delay or track precedes entry.
+The exported event and camera lock already carry the required geometry.
+Rebuilding the map needs no edits to the package.
+
+[Review notes](../review/X3-BlizzardBuffalo-details.md) cover contact, terrain,
+capture, projectile receivers, visual effects, shake and sound banks. The
+[controller review](../review/X3-BlizzardBuffalo.md) identifies the source
+routines in US revision `B226F7EC59283B05C1E276E2F433893F45027CAC`.
+
+## Packaged regression
+
+Run `XSharp.LevelSmoke X3/02.xlevel 2 --blizzard-buffalo` with the Sandbox
+content and asset arguments used in `tools/Test-Regressions.ps1`. The test
+walks from the second checkpoint through the door. It checks the scrolling
+limits, boss entry, 32 HP over 66 updates, first rush and recovery. It
+restores a save during the rush and compares the remaining motion,
+controller, pose, HUD, player, camera and RNG samples. A separate branch
+selects a grab, saves while X is held and checks release on God Mode.
+A volley branch verifies that an overlapping shard takes three HP of
+damage before the shot reaches the body. At 16 HP a separate save lets
+the test position X and force the low-health beam choice. It checks two
+32 → 29 → 32 cycles on the emitter, beam growth, freeze, forced teardown
+and return to the saved fight. Native sound requests cover fill, impact
+and throw. Music requests cover the introduction and battle.
+
+The victory probe places normal X3 shots inside the exposed body with
+God Mode protecting X. It checks live ice, HP and a single victory notification.
+It uses controlled inputs and snapshots. Full original movie parity and
+live rendering remain unverified. The supplied sheet reuses three body
+cuts and one movement effect. The beam uses a repeated sprite strip.
+The common explosion sequence and stereo panning still need comparison.
+
+Stage 12 remains separate. Its other door cannot own this fight. Until
+the teleporter handoff has been established, its event stays dormant.
+The notes below record the original integration requirements.
 
 ## Map admission and camera
 
 - In `XSharp.LevelSandbox/Assets/Levels/X3`, `02.xlevel` record 124 places type 3, `$52/00`, flags 4 at (6048,880). `12.xlevel` record 75 places the same role at (3456,1152). Both `events/native.json` entries have matching `original_object` entities.
-- `LevelEntityLoader.cs` routes both through `BaseEngine.AddObjectEvent` and `Content.TryCreate`. Add `OriginalGame.X3, 0x52` to `X3BossesModule.Register`, accepting variant zero. Pass the original placement and `engine.CurrentStage == 12` to `BlizzardBuffaloControl`.
+- `LevelEntityLoader.cs` routes both through `BaseEngine.AddObjectEvent` and `Content.TryCreate`. The module accepts variant zero and defers the fortress encounter.
 - Stage 02 checkpoint 2 starts at camera (5632,768), between doors 111 and 121. The second door at (5880,919) carries subtype `$86`. Match `BossDoor.LockDestination` to `$81:E199/E1C8`, which sets both horizontal limits to 5888 and waits for scroll equality.
 - Feed `Engine.Camera.LeftTop` and player world coordinates to `Advance`. With settled camera (5888,768), `$03:C914..C93E` gives (6208,911), then `$03:C980..C999` brakes at X 6080 after 64 unobstructed movements. Preserve the stored speed while stopped.
 - `$03:C8A1` tests `$1FC8` bit 6 for ordinary clear ownership. The refight waits for `$09DA` to clear. Translate `RequestRematchSetup` to setup 05 at `$03:C8E6` via `$00:B1DC`, then await `$40` at `$03:C8F0`.
@@ -31,7 +69,7 @@ Static review of the supplied US revision `B226F7EC59283B05C1E276E2F433893F45027
 ## Terrain, capture and completion
 
 - Raw foreground collision `$3B` starts at Y 944 in the stage 02 interior and 1216 in the rematch sample. Entry centers Y 911 and 1183 leave one pixel above the floor. Query `Engine.World.ForegroundLayout.GetMapFrom` with `Consts.WORLD_OFFSET` as in `OverdriveOstrich.MaterialAt`.
-- `$04:C0F7/C1E5` probes the moving side at Y offsets 0, −24, +24 before vertical correction. Resolve the proposed position for `SideContact` and `ResolvedOrigin`. The current `ProbeTerrain` result arrives after `Advance` consumed both values. A synchronous resolver at `Probe` would avoid a one-update lag.
+- `$04:C0F7/C1E5` probes the moving side at Y offsets 0, −24, +24 before vertical correction. Resolve the proposed position for `SideContact` and `ResolvedOrigin`. The host supplies a synchronous resolver inside `Probe` so contact is available before this update makes its wall decision.
 - `$03:CC42..CC67` branches to the wall probe on zero player HP. `GrabRun` skips capture and still probes for a wall in the same update. See `GrabRunSkipsCaptureButStillProbesTerrainWhenPlayerIsDefeated`.
 - At `$03:CF4D` turn both actors on the outer half (split X 6144 or 3584). Apply `HeldPlayer` before terrain correction. Respect `Capture`, `TurnPlayer` and `Release` even if stagger interrupts a carry. Check five struggle samples in the 30-count window against simultaneous wall impact.
 - Use `Boss.TryBeginPlacedEncounter` for one admitted room owner. Drive the HUD from controller HP, `LockPlayer` and `UnlockPlayer` through the introduction and `OnStartBattle`. Keep the controller's music requests separate from the default boss soundtrack.

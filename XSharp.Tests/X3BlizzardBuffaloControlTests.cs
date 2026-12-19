@@ -291,6 +291,35 @@ public sealed class X3BlizzardBuffaloControlTests
         Assert.Equal(30, body.Timer);
     }
 
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void InjectedStaggerPreservesOnlyTheUnexpiredBeamCommand(bool expiring)
+    {
+        var body = AfterWall();
+        body.Advance(Room with { Hit = new(16, 0) }, () => 0);
+        Until(body, Phase.GrabRun);
+        body.Advance(Room with { SideContact = true }, UnexpectedDraw);
+        Until(body, Phase.Choosing);
+        body.Advance(Room, () => 1);
+        Until(body, Phase.Beam);
+        Assert.True(body.HoldsBeam);
+        Assert.Null(XSharp.Bosses.X3.BlizzardBuffaloContact.ResolveHit(body.Health, body.Receiver, 8));
+        if (expiring)
+            for (int i = 0; i < 179; i++) body.Advance(Room, UnexpectedDraw);
+
+        body.Advance(Room with { Hit = new(13, 8) }, UnexpectedDraw);
+        Assert.Equal(Phase.Stagger, body.State);
+        Assert.Equal(!expiring, body.HoldsBeam);
+        var copy = BossSnapshot.Restore(body);
+        for (int i = 1; i <= 30; i++)
+        {
+            copy.Advance(Room, UnexpectedDraw);
+            Assert.Equal(!expiring && i < 30, copy.HoldsBeam);
+        }
+        Assert.Equal(Phase.WaitingForAction, copy.State);
+    }
+
     [Fact]
     public void AcceptedWeaknessInterruptsMovementAndDefeatEndsBodyDispatch()
     {

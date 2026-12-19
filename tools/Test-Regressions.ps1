@@ -124,6 +124,7 @@ try {
                 'X2/01 0 idle-unreviewed'
                 'X2/07 2 ostrich-rocket'
                 'X2/12 0 ostrich-rocket'
+                'X3/02 2 blizzard-buffalo'
                 'X2/00 0 slidame-encounter'
                 'X2/09 0 slidame-encounter'
                 'X3/05 0 trapper-native-audio'

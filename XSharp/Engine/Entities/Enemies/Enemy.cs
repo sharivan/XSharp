@@ -238,6 +238,9 @@ public abstract partial class Enemy : Sprite
     {
     }
 
+    /// <summary>Report impact without applying damage, flashing or reflecting the shot.</summary>
+    protected void NotifyBlockedWeapon(Weapon weapon) => weapon.NotifyHit(this, 0);
+
     protected override bool OnTakeDamage(Sprite attacker, ref FixedSingle damage)
     {
         if (IsCrystallized) return false;

@@ -102,6 +102,13 @@ public sealed class BossMusicTests : IDisposable
             engine.StartBossBattle();
         Assert.True(engine.BossBattle);
         Assert.True(engine.BossIntroducing);
+        if (boss is XSharp.Bosses.X3.BlizzardBuffalo)
+        {
+            Assert.Equal(0, engine.DelayedActionFrames);
+            Assert.Same(boss, engine.DelayedAction?.Target);
+            Assert.Empty(played);
+            return;
+        }
         Assert.Equal(boss is ChillPenguin ? 59 : 64, engine.DelayedActionFrames);
         Assert.NotNull(engine.DelayedAction);
         Assert.Same(boss, engine.DelayedAction.Target);

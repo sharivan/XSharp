@@ -140,6 +140,9 @@ public abstract class Boss : Enemy
     /// <summary>Selects the shared X1 fortress/Vile tracks for room entry and health-fill completion.</summary>
     public virtual bool UsesSigmaBossMusic => false;
 
+    /// <summary>The body starts its own introduction and music on admission by the door.</summary>
+    public virtual bool ControlsDoorIntroduction => false;
+
     internal virtual int IntroSpawnDelay => 64;
 
     private EntityReference<BossHealthHUD> healthHUD;

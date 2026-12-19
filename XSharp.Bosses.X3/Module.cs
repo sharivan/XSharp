@@ -7,6 +7,12 @@ public sealed class X3BossesModule : IGameContentModule
     public string Id => "XSharp.Bosses.X3";
     public void Register(EnemyContentRegistry registry)
     {
-        // Translated content will be registered here as each extracted enemy is validated.
+        registry.Register(OriginalGame.X3, 0x52, (engine, variant, origin) =>
+        {
+            // Only the stage encounter owns the exit door. The fortress event
+            // shares its map with other bosses and needs teleporter admission.
+            if (variant != 0 || engine.CurrentStage == 12) return null;
+            return engine.CreateBoss<BlizzardBuffalo>(origin)?.Target;
+        }, typeof(BlizzardBuffalo));
     }
 }

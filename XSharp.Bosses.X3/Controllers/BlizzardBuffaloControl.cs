@@ -21,7 +21,8 @@ public sealed class BlizzardBuffaloControl
         bool AlreadyCleared = false, bool PlayerBusy = false, bool Loading = false, bool SuspendWait = false,
         bool PlayerDefeated = false, bool GrabContact = false, bool Struggle = false,
         bool SideContact = false, Vector? ResolvedOrigin = null, bool ProjectileSlotAvailable = true,
-        AcceptedHit? Hit = null, bool MusicEnabled = true);
+        AcceptedHit? Hit = null, bool MusicEnabled = true,
+        Func<Vector, Vector, BlizzardBuffaloTerrain.Contact>? Terrain = null);
 
     // Enemy projectile $20, subdispatch 0 or 2. AimOffset is the launch bias, not a speed.
     public readonly record struct Projectile(Vector Origin, Direction Facing, int AimOffset, bool Beam, bool Allocated);
@@ -33,6 +34,7 @@ public sealed class BlizzardBuffaloControl
         public byte Cue, Song, DamageCue;
         public Projectile? Shot;
         public Vector? HeldPlayer;
+        public Vector TrailOrigin;
     }
 
     public Phase State { get; private set; }
@@ -51,6 +53,8 @@ public sealed class BlizzardBuffaloControl
 
     private readonly bool rematch;
     private bool hasCharged, againstWall;
+    private bool staggerHeldBeam;
+    public bool HoldsBeam => State == Phase.Beam || State == Phase.Stagger && staggerHeldBeam;
     private int counter, trailClock, normalReceiver, waitStage;
     private int Sign => Facing == Direction.RIGHT ? 1 : -1;
 
@@ -67,7 +71,7 @@ public sealed class BlizzardBuffaloControl
             LiveShards--;
     }
 
-    public Result Advance(Input input, Func<byte> draw)
+    public Result Advance(Input input, Func<byte> draw, Action? resolveContacts = null)
     {
         Result result = default;
         switch (State)
@@ -148,6 +152,7 @@ public sealed class BlizzardBuffaloControl
                 if (FlashTicks > 0 && --FlashTicks == 0)
                     Receiver = normalReceiver;
                 Fight(input, draw, ref result);
+                resolveContacts?.Invoke();
                 if (input.Hit is { } hit)
                     ApplyHit(hit, ref result);
                 break;
@@ -379,12 +384,20 @@ public sealed class BlizzardBuffaloControl
         {
             trailClock = 0;
             result.RequestTrail = true;
+            result.TrailOrigin = Origin.RoundToFloor() + (-Sign * 40, 32);
         }
     }
 
     private void Probe(Input input, ref Result result)
     {
         result.ProbeTerrain = true;
+        if (input.Terrain != null)
+        {
+            var contact = input.Terrain(Origin, State == Phase.Stagger ? new Vector(-Sign * 4, 0) : Velocity);
+            Origin = contact.Position;
+            againstWall = contact.SideContact;
+            return;
+        }
         againstWall = input.SideContact;
         if (input.ResolvedOrigin is { } position)
             Origin = position;
@@ -437,6 +450,14 @@ public sealed class BlizzardBuffaloControl
         Select(Phase.PreparingCharge, 4);
     }
 
+    // A weapon may hit from the body pass or via an external physical attack.
+    internal Result AcceptHit(AcceptedHit hit)
+    {
+        Result result = default;
+        ApplyHit(hit, ref result);
+        return result;
+    }
+
     private void ApplyHit(AcceptedHit hit, ref Result result)
     {
         Health = hit.HealthAfter;
@@ -447,7 +468,7 @@ public sealed class BlizzardBuffaloControl
             return;
         }
         result.DamageCue = 0x21;
-        if (hit.WeaponColumn is 8 or 0x11 or 0x1E)
+        if (BlizzardBuffaloContact.Staggers(hit.WeaponColumn))
         {
             result.Release = true;
             Timer = 30;
@@ -488,6 +509,8 @@ public sealed class BlizzardBuffaloControl
 
     private void Select(Phase next, int selector)
     {
+        // $1F56 mirrors the command, preserved through an interrupt until recovery.
+        staggerHeldBeam = next == Phase.Stagger && HoldsBeam;
         State = next;
         SetPose(selector);
     }

@@ -5759,6 +5759,7 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
             Origin = origin
         });
 
+        if (entity == null) return null;
         entity.BossDefeatedEvent += OnBossDefeated;
         Boss = entity;
 
@@ -6661,6 +6662,12 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
         {
             BossBattle = true;
             BossIntroducing = true;
+            if (Boss.ControlsDoorIntroduction)
+            {
+                DoDelayedAction(0, Boss.Spawn);
+                return;
+            }
+
             if (Boss.UsesSigmaBossMusic)
                 PlaySigmaBossIntroOST();
             else

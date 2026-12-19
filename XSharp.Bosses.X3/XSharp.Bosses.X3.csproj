@@ -6,5 +6,7 @@
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="../XSharp/XSharp.csproj" />
+    <EmbeddedResource Include="../XSharp/Assets/Sprites/Enemies/Bosses/X3/Blizzard Buffalo.png"
+                      Link="Assets/BlizzardBuffalo.png" LogicalName="XSharp.Bosses.X3.Assets.BlizzardBuffalo.png" />
   </ItemGroup>
 </Project>

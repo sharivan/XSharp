@@ -19,7 +19,9 @@ Aclanda setting.
 
 [Overdrive Ostrich](review/X2-OverdriveOstrich.md) now uses the optional X2
 module on stages 07 and 12. Its two packaged-map regressions complement
-the controller tests. The remaining X2 and X3 bodies still need host work.
+the controller tests. [Blizzard Buffalo](encounters/X3-BlizzardBuffalo.md)
+uses the optional X3 module on stage 02 with a packaged checkpoint test.
+The other X2 and X3 controllers below still need host work.
 A module can be loaded while its registry is empty. Activation also requires the level and door
 handoff, presentation, collisions, child entities, audio, and defeat or
 cleanup path. Check save and restore during the encounter. Register a
@@ -32,7 +34,7 @@ The room notes link source addresses to stage events, rematches, damage
 responses, projectiles and missing host services. The notes are static
 findings and implementation guidance. A mapped event does not establish
 that the encounter is available to play. See the packaged tests above
-for the first integration.
+for the integrated encounters.
 
 The 23 bodies below are in the optional boss projects. The first column
 links to the evidence and remaining work for each. The tests drive the
