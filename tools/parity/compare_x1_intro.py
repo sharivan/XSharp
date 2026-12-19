@@ -288,6 +288,25 @@ def audit_effect(entities, frame, name, kind, assembly=None, image=True):
         return native == actual
 
 
+def audit_gunvolt(entities, frame):
+    # Pending placements still contain the previous owner's work bytes.
+    bodies = [frame[i:i+64] for i in range(0x0E68, 0x1228, 64)
+              if frame[i] and frame[i+10] == 0x29 and frame[i+1]]
+    actors = [e for e in entities if e['type'] == 'GunVolt' and not e['Spawning'] and not e['MarkedToRemove']]
+    if not bodies and not actors:
+        return None
+    native = Counter((int.from_bytes(z[4:7], 'little') * 256, int.from_bytes(z[7:10], 'little') * 256,
+                      (z[39] & 127) * 65536) for z in bodies)
+    actual = Counter((e['x'], e['y'], e['sprite']['hp']) for e in actors)
+    # The pattern and salvo counter are initialized only on attack selection.
+    timers = Counter((z[1], z[52], z[55], z[23] & 127, z[19],
+                      (z[53], z[54]) if z[1] != 2 else None) for z in bodies)
+    controls = Counter((g['Phase'], g['IdleTicks'], g['History'], g['Image'], g['Remaining'],
+                        (g['RemainingMissiles'], g['Pattern']) if g['Phase'] != 2 else None)
+                       for e in actors if (g := e.get('gunVolt')))
+    return dict(gunVoltPositionHP=native == actual, gunVoltControl=timers == controls)
+
+
 def audit_traffic(entities, frame):
     slots = {slot: frame[i:i+32] for slot, i in enumerate(range(0x1928, 0x1D08, 32))
              if frame[i] and frame[i+10] == 0x21}
@@ -363,6 +382,13 @@ def compare(rows, native, scene, first, last, trace, clip):
                 counts[prefix + 'Present'] += 1
                 counts[metric] += int(match)
                 if not match:
+                    diff.setdefault(metric, j)
+        gun = audit_gunvolt(sample['entities'], frame)
+        if gun:
+            counts['gunVoltPresent'] += 1
+            for metric, equal in gun.items():
+                counts[metric] += int(equal)
+                if not equal:
                     diff.setdefault(metric, j)
         traffic = audit_traffic(sample['entities'], frame)
         if traffic:
@@ -562,7 +588,11 @@ def check_regressions(result):
         check(intro['exact'].get(metric) == 220, f'Highway traffic regression: {metric}')
     for metric in ('smokePresent', 'smokeCount', 'smokeAllocation', 'smokeSlotMotion'):
         check(intro['exact'].get(metric) == 105, f'Highway exhaust regression: {metric}')
-    check(intro['firstMismatch'].get('rng', intro['frames'] + 1) > 628, 'Early RNG drift with reference pacing')
+    for metric, prefix in [('gunVoltPositionHP', 633), ('gunVoltControl', 633),
+                           ('actorPositions', 830), ('rng', 919)]:
+        check(intro['exact'].get(metric, 0) >= 64 and
+              intro['firstMismatch'].get(metric, intro['last'] + 1) > prefix,
+              f'First GunVolt regression: {metric} at {intro["firstMismatch"].get(metric)}')
     # At video sample 494 the original holds $0B9C at 65. The ordinary
     # replay consumes that input as a gameplay update. Gate the common prefix.
     chain = result['clips'][0]['runs']['chain']
@@ -579,7 +609,7 @@ def check_regressions(result):
           f"Jamminger motion, state or image mismatch at {section['firstMismatch'].get('jammingerSample')}")
     check(section['exact'].get('busterPresent') == section['exact'].get('busterMotion') == 123,
           'Jamminger buster regression')
-    for index, name, prefix in [(0, 'paced0', 598), (2, 'local2', 417),
+    for index, name, prefix in [(0, 'paced0', 919), (2, 'local2', 417),
                                 (2, 'paced2', 467), (5, 'cars', 159)]:
         run = result['clips'][index]['runs'][name]
         check(run['exact'].get('busterMotion', 0) > 0 and

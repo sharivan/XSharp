@@ -1670,7 +1670,7 @@ to 494 in the chain and to 917 with reference pacing. In the latter
 the controller and HP diverge on 917 and the first position, velocity
 and camera differences are at 918. Weapon and enemy checks remain
 separate. On 598 the Gun Volt at $0EA8 drops from 12 to 11 HP and
-the pellet at $1268 enters routine 8. XSharp still shows 12 HP on
+the pellet at $1268 enters routine 8. At af69abf7 XSharp still showed 12 HP on
 that update, then 11 on 599.
 
 After the first death, independent chain restarts also use the corrected
@@ -1679,3 +1679,41 @@ teleport timing. This moves already divergent segments. Compared with
 has 429 controller and 406 velocity matches (previously 478 and 451).
 These figures compare different paths. The separate anchored simulations
 remain distinct from the continuous replay.
+
+### Gun Volt contact and decision clock (USA 1.1)
+
+At $82:D9EF the body dispatches its state before checking the player and
+scanning weapon slots ($84:9B43). The slots already contain this tick's
+motion. In the X1 actor pass, the body now owns that check. On death,
+$82:DA07 requests the explosion and $84:A384 consumes a new draw for
+drop row 1. The unrelated enemy drop routine used the current seed.
+
+$82:DA34 initializes HP 16 and a 60-update countdown. At expiry $84:AC35
+forces the first attack, then tracks runs of attacks or waits, switching
+after two repeats. Attack selection and port pattern each consume a draw,
+including for sparks. The $AF:BBF1 attack sequence launches at +80 and
+loops to launch the second missile at +123. The eight port pairs at
+$86:CDF6 are indexed in reverse order. Sparks exit on the first end
+marker (+91), two missiles at +134. The 35 updates of recovery are part
+of the next idle countdown. Tests cover both branches and a mid-salvo save.
+
+In the reference-paced opening, the body at $0EA8 is pending on 568.
+All 64 initialized samples (569..632) agree on position, HP, phase,
+idle clock, history, image number, image timer and active salvo fields.
+The first pellet hits on 598, releases its slot on 599 and allows the
+next launch on 600. At 629 the body chooses missiles, pattern 2, seed
+33450. On 633 it disappears with seed 52889. Buster motion and RNG first
+differ at 920. The first mapped enemy position mismatch is now at 831,
+where both Crushers move one tick early. X first takes unexpected damage
+on 917. The later Gun Volts do not match on this divergent path.
+
+This is a partial controller check. The first Gun Volt dies before launch,
+so this replay does not verify projectile flight, rendered pixels or audio.
+The uninterrupted run still diverges on 494.
+
+After divergence, paths and the number of actors observed change. Compared
+with af69abf7, clip 0 with reference pacing has 1,310 controller, 1,187
+velocity and 683 HP matches (previously 1,895, 1,877 and 786). Clip 0 in
+the chain has 277 roster matches instead of 352. Clip 1 in the chain
+has 173 controller and velocity matches and no HP matches (previously
+290, 291 and 155). These are not gains in whole-movie parity.

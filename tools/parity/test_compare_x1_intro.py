@@ -23,6 +23,26 @@ class IntroTests(unittest.TestCase):
         self.native[1]['substate'] = 6
         self.assertEqual(self.score()['firstMismatch']['playerController'], 1)
 
+    def test_gunvolt_requires_hp_and_attack_phase_even_if_hidden(self):
+        z = memoryview(self.scene)[SIZE+0xEA8:SIZE+0xEE8]
+        z[0], z[1], z[10], z[19], z[23], z[39] = 1, 4, 0x29, 3, 0x80, 0x82
+        z[53], z[54], z[55] = 1, 2, 0x81
+        gun = dict(type='GunVolt', Spawning=False, MarkedToRemove=False, x=0, y=0,
+                   sprite=dict(hp=2 << 16, Visible=False),
+                   gunVolt=dict(Phase=4, IdleTicks=0, History=129, Image=0, Remaining=3,
+                                RemainingMissiles=1, Pattern=2))
+        self.trace['entities'].append(gun)
+        self.assertEqual(self.score()['exact']['gunVoltPositionHP'], 1)
+        self.assertEqual(self.score()['exact']['gunVoltControl'], 1)
+        gun['gunVolt']['Pattern'] = 3
+        gun['sprite']['hp'] += 1
+        self.assertEqual(self.score()['firstMismatch']['gunVoltPositionHP'], 1)
+        self.assertEqual(self.score()['firstMismatch']['gunVoltControl'], 1)
+        z[0] = 0
+        self.assertEqual(self.score()['firstMismatch']['gunVoltControl'], 1)
+        gun['MarkedToRemove'] = True
+        self.assertNotIn('gunVoltPresent', self.score()['exact'])
+
     def test_reused_traffic_slot_requires_speed_then_new_animation(self):
         self.scene[SIZE+0x1928:SIZE+0x1948] = bytes.fromhex(
             '0100000000ff01006b0121271bfa0000002d0402e9be3b817c0000fe00000000')

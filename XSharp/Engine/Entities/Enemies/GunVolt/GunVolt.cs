@@ -1,4 +1,5 @@
 using XSharp.Engine.Graphics;
+using XSharp.Gameplay.X1;
 using XSharp.Graphics;
 using XSharp.Math.Fixed;
 using XSharp.Math.Fixed.Geometry;
@@ -32,10 +33,25 @@ public class GunVolt : Enemy, IFSMEntity<GunVoltState>
         base.Place(respawnable, spawnOnlyOnDirection);
     }
 
+    public override bool OwnsWeaponCollisionPass => SpawnOnCameraColumn && Engine.UpdatePlayerPhysicsBeforeActors;
+
     protected override void OnThink()
     {
         base.OnThink();
-        if (KillOnOffscreen &&
+
+        if (FrameCounter != 0 && OriginalControl.Advance(Engine.RNG.NextValue, MissileShotCount))
+        {
+            if (OriginalControl.Phase == X1GunVoltControl.Missiles)
+                ShootMissile();
+            else
+                ShootSparks();
+        }
+        SyncPose();
+
+        // $82:D9EF checks the updated weapon slots before retiring the body.
+        if (OwnsWeaponCollisionPass)
+            CheckOriginalWeapons();
+        if (!MarkedToRemove && KillOnOffscreen &&
             (unchecked((ushort) (Origin.X.Floor() - Engine.Camera.Left.Floor() + 64)) >= 384 ||
              unchecked((ushort) (Origin.Y.Floor() - Engine.Camera.Top.Floor() + 64)) >= 352))
             RetireForProximity();
@@ -66,22 +82,11 @@ public class GunVolt : Enemy, IFSMEntity<GunVoltState>
     public static readonly Box HITBOX = ((0, 1), (-16, -29), (16, 29));
     public static readonly Box COLLISION_BOX = ((0, 0), (-16, -29), (16, 29));
 
-    public const int SHORT_IDLE_FRAMES = 40;
-    public const int LONG_IDLE_FRAMES = 100;
-    public const int PRE_SHOOTING_FRAMES = 72;
-    public const int SHOOTING_FRAMES = 17;
-    public const int BETWEEN_SHOOTING_MISSILES_FRAMES = 26;
-    public const int FRAME_TO_SHOOT = 2;
-    public const int POST_SHOOTING_FRAMES = 23;
-
     public static readonly FixedSingle MISSILE_INITIAL_SPEED = 2;
     public static readonly FixedSingle MISSILE_ACCELERATION = 12 / 256.0;
     public static readonly Box MISSILE_HITBOX = ((0, 0), (-8, -8), (8, 8));
     public const int MISSILE_DAMAGE = 2;
     public const int MISSILE_SMOKE_SPAWN_INTERVAL = 4;
-    public static readonly FixedSingle MISSILE1_SPAWN_OFFSET_X = 25;
-    public static readonly FixedSingle MISSILE2_SPAWN_OFFSET_X = 8;
-    public static readonly FixedSingle MISSILE_SPAWN_OFFSET_Y = 6;
     public static readonly FixedSingle MISSILE_SMOKE_SPAWN_OFFSET_X = 12;
     public static readonly FixedSingle MISSILE_SMOKE_SPAWN_OFFSET_Y = 1;
 
@@ -172,8 +177,7 @@ public class GunVolt : Enemy, IFSMEntity<GunVoltState>
     }
     #endregion
 
-    private int idleFrames;
-    private int missileShotCounter;
+    public X1GunVoltControl OriginalControl { get; private set; } = new();
 
     public GunVoltState State
     {
@@ -204,77 +208,40 @@ public class GunVolt : Enemy, IFSMEntity<GunVoltState>
         SetAnimationNames("Idle", "PreShooting", "Shooting", "BetweenShootingMissiles", "PostShooting");
 
         SetupStateArray<GunVoltState>();
-        RegisterState(GunVoltState.IDLE, OnIdle, "Idle");
-        RegisterState(GunVoltState.PRE_SHOOTING, OnPreShooting, "PreShooting");
-        RegisterState(GunVoltState.SHOOTING_MISSILES, OnShootingMissiles, "Shooting");
-        RegisterState(GunVoltState.BETWEEN_SHOOTING_MISSILES, OnBetweenShootingMissiles, "BetweenShootingMissiles");
-        RegisterState(GunVoltState.SHOOTING_SPARKS, OnShootingSparks, "Shooting");
-        RegisterState(GunVoltState.POST_SHOOTING, OnPostShooting, "PostShooting");
+        RegisterState(GunVoltState.IDLE, "Idle");
+        RegisterState(GunVoltState.PRE_SHOOTING, "PreShooting");
+        RegisterState(GunVoltState.SHOOTING_MISSILES, "Shooting");
+        RegisterState(GunVoltState.BETWEEN_SHOOTING_MISSILES, "BetweenShootingMissiles");
+        RegisterState(GunVoltState.SHOOTING_SPARKS, "Shooting");
+        RegisterState(GunVoltState.POST_SHOOTING, "PostShooting");
     }
 
-    private void OnIdle(EntityState state, long frameCounter)
+    private void SyncPose()
     {
-        if (frameCounter >= idleFrames)
-            State = GunVoltState.PRE_SHOOTING;
-    }
-
-    private void OnPreShooting(EntityState state, long frameCounter)
-    {
-        if (frameCounter >= PRE_SHOOTING_FRAMES)
+        var control = OriginalControl;
+        // Frame sequences expand each image by its duration. Pick the start
+        // of the corresponding image and let the body own the clock.
+        var (state, frame) = control.Image switch
         {
-            var choice = Engine.RNG.NextValue(16);
-            if (choice % 2 == 0)
-            {
-                missileShotCounter = 0;
-                State = GunVoltState.SHOOTING_MISSILES;
-            }
-            else
-            {
-                State = GunVoltState.SHOOTING_SPARKS;
-            }
-        }
+            0 or 1 => (GunVoltState.IDLE, control.Image * 4),
+            20 => (GunVoltState.POST_SHOOTING, 0),
+            10 when control.Recovering || control.Firing => (GunVoltState.BETWEEN_SHOOTING_MISSILES, 0),
+            11 or 12 => (control.Phase == X1GunVoltControl.Missiles
+                ? GunVoltState.SHOOTING_MISSILES : GunVoltState.SHOOTING_SPARKS, control.Image == 11 ? 0 : 2),
+            _ => (GunVoltState.PRE_SHOOTING, PreparationFrames[control.Image - 2])
+        };
+        if (State != state)
+            State = state;
+        if (CurrentAnimation != null)
+            CurrentAnimation.CurrentFrame = frame;
     }
 
-    private void OnShootingMissiles(EntityState state, long frameCounter)
-    {
-        if (frameCounter == FRAME_TO_SHOOT)
-        {
-            ShootMissile();
-            missileShotCounter++;
-        }
-        else if (frameCounter >= SHOOTING_FRAMES)
-        {
-            State = missileShotCounter < MissileShotCount ? GunVoltState.BETWEEN_SHOOTING_MISSILES : GunVoltState.POST_SHOOTING;
-        }
-    }
-
-    private void OnBetweenShootingMissiles(EntityState state, long frameCounter)
-    {
-        if (frameCounter >= BETWEEN_SHOOTING_MISSILES_FRAMES)
-            State = GunVoltState.SHOOTING_MISSILES;
-    }
-
-    private void OnShootingSparks(EntityState state, long frameCounter)
-    {
-        if (frameCounter == SHOOTING_FRAMES)
-            ShootSparks();
-        else if (frameCounter >= SHOOTING_FRAMES)
-            State = GunVoltState.POST_SHOOTING;
-    }
-
-    private void OnPostShooting(EntityState state, long frameCounter)
-    {
-        if (frameCounter >= POST_SHOOTING_FRAMES)
-        {
-            var choice = Engine.RNG.NextValue(16);
-            idleFrames = choice % 4 == 0 ? LONG_IDLE_FRAMES : SHORT_IDLE_FRAMES;
-            State = GunVoltState.IDLE;
-        }
-    }
+    private static readonly int[] PreparationFrames = [0, 3, 6, 9, 36, 39, 42, 47, 51];
 
     private void ShootMissile()
     {
-        ShootMissile(Origin + ((missileShotCounter % 2 == 0 ? MISSILE1_SPAWN_OFFSET_X : MISSILE2_SPAWN_OFFSET_X) * Direction.GetHorizontalSignal(), MISSILE_SPAWN_OFFSET_Y));
+        var (forward, y) = OriginalControl.MissileOffset;
+        ShootMissile(Origin + (forward * Direction.GetHorizontalSignal(), y));
 
         if (!PlayNativeSound(0x1E, "Gun Volt missile launch"))
             Engine.PlaySound(4, "Torpedo"); // $82DABD.
@@ -328,18 +295,12 @@ public class GunVolt : Enemy, IFSMEntity<GunVoltState>
         Health = HEALTH;
         ContactDamage = CONTACT_DAMAGE;
 
-        NothingDropOdd = 9000; // 90%
-        SmallHealthDropOdd = 300; // 3%
-        BigHealthDropOdd = 100; // 1%
-        SmallAmmoDropOdd = 400; // 4%
-        BigAmmoDropOdd = 175; // 1.75%
-        LifeUpDropOdd = 25; // 0.25%
-
-        missileShotCounter = 0;
-
-        idleFrames = LONG_IDLE_FRAMES;
+        OriginalControl = new();
         State = GunVoltState.IDLE;
+        Animating = false;
     }
+
+    protected override void DropItems() => Engine.DropOriginalX1Item(Origin, 1);
 
     protected override bool UseX1StandardBusterDamage => true;
 }
