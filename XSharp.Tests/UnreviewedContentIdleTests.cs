@@ -16,6 +16,10 @@ public partial class CommonEnemyIntegrationTests
     {
         using var policy = JsonDocument.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Fixtures", "generic-idle-policy.json")));
         var names = policy.RootElement.GetProperty("idleActors").EnumerateArray().Select(n => n.GetString()).Order().ToArray();
+        var validation = policy.RootElement.GetProperty("validation");
+        Assert.Equal(names.Length, policy.RootElement.GetProperty("idleActorCount").GetInt32());
+        Assert.Equal(names.Length, validation.GetProperty("idleActorCount").GetInt32());
+        Assert.Equal(Actors.Count(), validation.GetProperty("runtimeActorVariants").GetInt32());
         Assert.Equal(names, UnreviewedActors.Select(r => ((Type) r[0]).FullName).Order());
     }
 

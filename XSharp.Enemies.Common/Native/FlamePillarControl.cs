@@ -111,10 +111,11 @@ public sealed class FlamePillarControl
             // signed distance here would leave the pillar returning forever ($87:BED6).
             if (unchecked((ushort) (BaseY.Floor() - Origin.Y.Floor())) >= 128)
             {
-                Origin = (Origin.X, BaseY);
+                // $87:BEE2 restores only the integer Y word. The fraction at $07
+                // survives into the next rise, and $1C is overwritten on emergence.
+                Origin += (0, BaseY.Floor() - Origin.Y.Floor());
                 Phase = FlamePillarPhase.Waiting;
                 Wait = 90;
-                UpwardSpeed = 0;
             }
         }
         return new(null, patch, false, true);

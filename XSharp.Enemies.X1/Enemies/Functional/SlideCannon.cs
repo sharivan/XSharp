@@ -1,21 +1,137 @@
 using XSharp.Enemies.Common;
+using XSharp.Engine;
+using XSharp.Engine.Collision;
+using XSharp.Engine.Entities;
+using XSharp.Engine.Entities.Enemies;
 using XSharp.Engine.Graphics;
+using XSharp.Math.Fixed;
+using XSharp.Math.Fixed.Geometry;
 
 namespace XSharp.Enemies.X1;
 
-/// <summary>Functional SlideCannon; original assembly resources, approximate control and timing.</summary>
+/// <summary>X1 $87:B216 gun. Its platform is a separate, independently moving $3F record.</summary>
 public sealed class SlideCannon : ContentEnemy
 {
-    public static EnemyDefinition Data { get; } = new(typeof(SlideCannon), new(EnemyMotion.Slide, EnemyAttack.Aimed, Health: 6, Damage: 2, Speed: 1.5, Period: 160, Active: 72, DeathChildType: typeof(SlideCannonBase), Solid: true));
+    public static EnemyDefinition Data { get; } = new(typeof(SlideCannon),
+        new(EnemyMotion.Slide, EnemyAttack.Horizontal, Health: 6, Damage: 2, Speed: 1, ShotSpeed: 2,
+            ChildType: typeof(SlideCannonBase)), nativeAnimation: true)
+    {
+        PlacementParameters = (source, origin) => new { Origin = origin, FacesRight = (source & 255) != 0 }
+    };
+
     public override EnemyDefinition Definition => Data;
+    public override bool UsesGenericController => false;
+    public override bool InitializeInCurrentUpdate => true;
+    protected override bool UsesX1CommonResistance => true;
+    protected override bool UseX1StandardBusterDamage => true;
+    [Property] public bool FacesRight { get; set; }
+    public X1SlideCannonControl OriginalControl { get; } = new();
+    private long initializedFrame;
+    private int age;
+    public override int ControllerAge => age;
+
     [Precache]
     internal static void Precache()
     {
         EnemyDefinition.Precache(Data);
+        Engine.PrecacheEntityAssets<SnesObjectPoolController>();
     }
 
-    protected override void OnProjectileCreated(EnemyShot projectile)
+    protected override void OnCreate()
     {
-        PlayNativeSound(0x33, "Slide Cannon laser launch"); // $87:B43C, successful projectile 13/subtype 3 allocation.
+        base.OnCreate();
+        SpawnFacedToPlayer = false;
+        SetAnimationNames("Idle", "Move", "Attack", "Original");
+    }
+
+    protected override void OnSpawn()
+    {
+        base.OnSpawn();
+        age = 0;
+        CheckCollisionWithWorld = CheckCollisionWithSolidSprites = false;
+    }
+
+    protected override void OnPostSpawn()
+    {
+        base.OnPostSpawn();
+        initializedFrame = Engine.FrameCounter;
+        OriginalControl.Initialize(Origin, FacesRight, platform: false);
+        Direction = FacesRight ? Direction.RIGHT : Direction.LEFT;
+        Sync();
+
+        // $82:FE93 places the platform at owner +/-32 and the gun at +/-48, 16 higher.
+        // A standalone gun placement supplies both records. Breaking it leaves the existing base alive.
+        if (Engine.Entities.TryCreate<SlideCannonBase>(out var platform, new
+        {
+            Origin = Origin + (FacesRight ? 16 : -16, 16),
+            FacesRight
+        }))
+            platform.Target.Spawn();
+    }
+
+    protected override void UpdateController()
+    {
+        age++;
+        bool fire = Engine.FrameCounter != initializedFrame && OriginalControl.Advance();
+        Sync();
+        if (fire)
+            Fire(Origin);
+    }
+
+    private void Sync()
+    {
+        PlaceWithoutCollision(OriginalControl.Origin);
+        Velocity = OriginalControl.Velocity;
+        // $87:B21B samples the gun center after movement. The terrain flag excludes
+        // incoming weapons at $84:9B4D without suppressing contact with the player.
+        var terrain = Engine.World.ForegroundLayout.GetMapFrom(Origin)?.CollisionData ?? CollisionData.NONE;
+        HitResponse = terrain == CollisionData.NONE ? HitResponse.ACCEPT : HitResponse.IGNORE;
+        SetCurrentAnimationByName("Original", OriginalControl.Frame);
+        Animating = false;
+        UpdatePartition();
+    }
+
+    protected override Box GetHitbox() => new(-13, -9, 26, 18); // $86:D1C1
+    protected override Box GetCollisionBox() => GetHitbox();
+    public override FixedSingle GetGravity() => 0;
+    protected override void DoPhysics() { }
+
+    protected override void Fire(Vector target)
+    {
+        // $87:B3D7 uses the fixed facing bit even after travel reverses.
+        if (Engine.Entities.Count >= Consts.MAX_ENTITIES - 8)
+            return;
+        var slots = Engine.UseOriginalObjectSlots
+            ? SnesObjectPoolController.GetOrCreate(Engine, 0x1428, 64, 8) : null;
+        if (slots != null && !slots.Pool.HasFree)
+            return;
+        if (!Engine.Entities.TryCreate<EnemyShot>(out var created))
+            return;
+
+        int sign = OriginalControl.FacesRight ? 1 : -1;
+        var shot = created.Target;
+        shot.Source = Engine.Entities.GetReferenceTo<ContentEnemy>(this);
+        shot.Origin = Origin.RoundToFloor() + (23 * sign, 0);
+        shot.LaunchVelocity = (2 * sign, 0);
+        shot.Configure(this);
+        shot.Spawn();
+        if (slots != null)
+        {
+            if (!slots.TryReserveUntilDeath(shot, out var slot))
+            {
+                shot.Kill();
+                return;
+            }
+            shot.Origin = slot.ApplyFractions(shot.Origin);
+        }
+        shot.PreThinkEvent += ExpireLaser;
+        PlayNativeSound(0x33, "Slide Cannon laser launch");
+    }
+
+    private static void ExpireLaser(Entity shot)
+    {
+        // $83:A67D decrements $60 before the horizontal step, permitting 95 moves.
+        if (shot.FrameCounter >= 95)
+            shot.Kill();
     }
 }

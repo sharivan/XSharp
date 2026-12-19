@@ -75,7 +75,7 @@ internal sealed class AmenhopperProjectile : Enemy
         base.OnThink();
         if (initializedFrame == Engine.FrameCounter)
             return;
-        Motion.Advance(() => Engine.RNG.NextValue(), Resolve, CheckPlayer, CheckWeapons,
+        AdvanceLive(Motion, () => Engine.RNG.NextValue(), Resolve, CheckPlayer, CheckWeapons,
             row => AmenhopperRuntime.Drop(Motion.Origin, row), InsideDrawWindow);
         Sync();
         if (Motion.RequestsExplosion)
@@ -83,6 +83,22 @@ internal sealed class AmenhopperProjectile : Enemy
         if (Motion.Finished)
             Kill();
     }
+
+    internal static void AdvanceLive(AmenhopperProjectileMotion motion, Func<ushort> random,
+        Func<AmenhopperTerrainQuery, AmenhopperTerrainResult> resolve,
+        Func<bool> hitPlayer, Func<byte?> weaponDropRow, Action<byte> drop, Func<bool> drawWindow)
+    {
+        // $84:9B03 and $84:9B43 both reject a clear $0E before testing overlap.
+        // Sample the previous draw here. Advance clears RequestsDraw on entry
+        // and receives service results directly when replaying native captures.
+        if (!motion.RequestsDraw)
+        {
+            hitPlayer = static () => false;
+            weaponDropRow = static () => null;
+        }
+        motion.Advance(random, resolve, hitPlayer, weaponDropRow, drop, drawWindow);
+    }
+
     private AmenhopperTerrainResult Resolve(AmenhopperTerrainQuery q)
     {
         var r = AmenhopperRuntime.Resolve(q, false, new(0, 2, 4, 4, 1), terrainBelow, terrainSide);

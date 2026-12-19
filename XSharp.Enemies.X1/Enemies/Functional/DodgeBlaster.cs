@@ -88,17 +88,21 @@ public sealed class DodgeBlaster : OriginalAnimatedEnemy
             }
             return;
         }
-        if (player.Shooting && (player.Origin.Y - Origin.Y).Abs < 32)
+        // $82:9A5A and $82:9A97 compare the integer Y words, excluding each
+        // object's subpixel byte. Shot alignment samples the body after tracking.
+        int playerY = player.Origin.Y.Floor();
+        int bodyY = Origin.Y.Floor();
+        if (player.Shooting && System.Math.Abs(playerY - bodyY) < 32)
         {
-            playerBelow = Origin.Y < player.Origin.Y;
+            playerBelow = bodyY < playerY;
             dodging = true;
             dodgeTimer = 16;
             velocityY = playerBelow ? (short) 0x200 : (short) -0x200;
             SetOriginalAnimation(playerBelow ? 3 : 2);
             return;
         }
-        Track(player.Origin.Y.Floor());
-        if ((Origin.Y - player.Origin.Y).Abs < 4)
+        Track(playerY);
+        if (System.Math.Abs(Origin.Y.Floor() - playerY) < 4)
         {
             mode = 6;
             shotTimer = 48;

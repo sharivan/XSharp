@@ -20,7 +20,8 @@
       "NativeWaterBranchFixture": "1800 controlled body updates,1250 terrain/20 RNG returns,2 side-probe branches;5 projectile lifecycles/237 updates/5 explosion cues;2 splash lifecycles/84 updates/zero cues. Live adapters enabled; natural scrolling-water-stage calibration pending.",
       "NativeSplashBridge": "Independent own-source sprite/palette and42-update model integrated; DX9 passes default X1, native31-slot X1 and cross-game X2 modes, precache/snapshot/RNG/silence/cleanup. Parent now uses its reviewed controller.",
       "NativeTerrainService": "All349 natural queries/2057 samples and1792 controlled cases/9190 probes match. The1800-update body fixture also passes using C# terrain corrections instead of recorded corrected origins; imported X1 stage2 matches all2057 natural collision samples through WORLD_OFFSET translation.",
-      "NativeDamageDropFixture": "Three real initialized normal-buster hits with controlled contact return; body11/23 and receiver1/FF, projectileFF drop before23, actual big-ammo allocation1628. Literal body1/childFF drop bands exhaustively checked over256 random bytes each. Live body and projectile factories/controllers enabled."
+      "NativeDamageDropFixture": "Three real initialized normal-buster hits with controlled contact return; body11/23 and receiver1/FF, projectileFF drop before23, actual big-ammo allocation1628. Literal body1/childFF drop bands exhaustively checked over256 random bytes each. Live body and projectile factories/controllers enabled.",
+      "ControllerReview": "review/X1-Amenhopper.md"
     },
     {
       "Game": "X1",
@@ -31,7 +32,8 @@
       "Entry": "83C5AB",
       "Status": "ROM-derived boarding, armored AI and foot gunner integrated; engine adapters remain",
       "Recipe": "../../objects/x1-ride-armor-source.json",
-      "NativeRuntimeParity": "not verified"
+      "NativeRuntimeParity": "not verified",
+      "ControllerReview": "review/X1-ArmorSoldier.md"
     },
     {
       "Game": "X1",
@@ -42,7 +44,8 @@
       "Entry": "83C5AB",
       "Status": "ROM-derived boarding, armored AI and foot gunner integrated; engine adapters remain",
       "Recipe": "../../objects/x1-ride-armor-source.json",
-      "NativeRuntimeParity": "not verified"
+      "NativeRuntimeParity": "not verified",
+      "ControllerReview": "review/X1-ArmorSoldierPilot.md"
     },
     {
       "Game": "X1",
@@ -69,7 +72,8 @@
       "NativeRuntimeParity": "not verified",
       "Adaptation": "manual C# adaptation of original assembly",
       "SourceReview": "direct-control-batches.md",
-      "ControlEntry": "87A07F"
+      "ControlEntry": "87A07F",
+      "ControllerReview": "review/X1-BattonBone.md"
     },
     {
       "Game": "X1",
@@ -83,7 +87,8 @@
       "NativeRuntimeParity": "not verified",
       "Adaptation": "manual C# adaptation of original assembly",
       "SourceReview": "direct-control-batches.md",
-      "ControlEntry": "87A07F"
+      "ControlEntry": "87A07F",
+      "ControllerReview": "review/X1-BattonM501.md"
     },
     {
       "Game": "X1",
@@ -96,7 +101,8 @@
       "Recipe": null,
       "NativeRuntimeParity": "not verified",
       "SourceReview": "compressor-source.json",
-      "FocusedValidation": "237 selected source/model/live/terrain/art/inventory checks and6 audio-audit checks pass with pinned X1/X2 ROMs. Includes timers/motion/snapshot, source spans/scripts and headless impact cue/hold/reflection. Exact native contact/carry and whole-stage fidelity remain unverified."
+      "FocusedValidation": "237 selected source/model/live/terrain/art/inventory checks and6 audio-audit checks pass with pinned X1/X2 ROMs. Includes timers/motion/snapshot, source spans/scripts and headless impact cue/hold/reflection. Exact native contact/carry and whole-stage fidelity remain unverified.",
+      "ControllerReview": "review/X1-Compressor.md"
     },
     {
       "Game": "X1",
@@ -107,7 +113,8 @@
       "Entry": "83D85C",
       "Status": "drop, rebound, linked falling rock, throw and projectile breakup reviewed; original body effects and support probes pending",
       "Recipe": "crag-man-terrain-landing-source.json",
-      "NativeRuntimeParity": "not verified"
+      "NativeRuntimeParity": "not verified",
+      "ControllerReview": "review/X1-CragMan.md"
     },
     {
       "Game": "X1",
@@ -118,7 +125,8 @@
       "Entry": "82A989",
       "Status": "generated control integrated; native host parity pending",
       "Recipe": "x1-creeper.json",
-      "NativeRuntimeParity": "not verified"
+      "NativeRuntimeParity": "not verified",
+      "ControllerReview": "review/X1-Creeper.md"
     },
     {
       "Game": "X1",
@@ -144,7 +152,8 @@
       "Recipe": null,
       "NativeRuntimeParity": "not verified",
       "SourceReview": "death-rogumer-cannon-source.json",
-      "FocusedValidation": "263 selected source/model/live/terrain/art/inventory/common-audio checks and6 audio-audit checks pass with pinned X1/X2 ROMs. Own projectile poses/muzzle/HP, source scripts/tables and timer/snapshot branches checked; exact original-stage fidelity and native death cosmetics/RNG remain deferred."
+      "FocusedValidation": "263 selected source/model/live/terrain/art/inventory/common-audio checks and6 audio-audit checks pass with pinned X1/X2 ROMs. Own projectile poses/muzzle/HP, source scripts/tables and timer/snapshot branches checked; exact original-stage fidelity and native death cosmetics/RNG remain deferred.",
+      "ControllerReview": "review/X1-DeathRogumerCannon.md"
     },
     {
       "Game": "X1",
@@ -158,7 +167,8 @@
       "NativeRuntimeParity": "not verified",
       "Adaptation": "manual C# adaptation of original assembly",
       "SourceReview": "direct-control-batches.md",
-      "ControlEntry": "8299D8"
+      "ControlEntry": "8299D8",
+      "ControllerReview": "review/X1-DodgeBlaster.md"
     },
     {
       "Game": "X1",
@@ -169,7 +179,8 @@
       "Entry": "87BD70",
       "Status": "pending native translation",
       "Recipe": null,
-      "NativeRuntimeParity": "not verified"
+      "NativeRuntimeParity": "not verified",
+      "ControllerReview": "review/X1-FlamePillar.md"
     },
     {
       "Game": "X1",
@@ -182,7 +193,8 @@
       "Recipe": null,
       "NativeRuntimeParity": "not verified",
       "SourceReview": "flamer-source.json",
-      "FocusedValidation": "230 selected tests and DX9 imported-stage5 smoke pass: four own-art links, native damage/drop, silent attack, common11/23, prepared audio and full save/RNG continuation. Original replay parity not verified."
+      "FocusedValidation": "230 selected tests and DX9 imported-stage5 smoke pass: four own-art links, native damage/drop, silent attack, common11/23, prepared audio and full save/RNG continuation. Original replay parity not verified.",
+      "ControllerReview": "review/X1-Flamer.md"
     },
     {
       "Game": "X1",
@@ -195,7 +207,8 @@
       "Recipe": "ground-sine-faller-art.json",
       "NativeRuntimeParity": "not verified",
       "SourceReview": "ground-sine-faller-source.json",
-      "FocusedValidation": "274 selected tests and imported Penguin DX9 smoke pass: source25-frame palette/animation art, terrain settling, native stats/damage/drop, silent actions, prepared audio and full save/RNG continuation. Original replay parity not verified."
+      "FocusedValidation": "274 selected tests and imported Penguin DX9 smoke pass: source25-frame palette/animation art, terrain settling, native stats/damage/drop, silent actions, prepared audio and full save/RNG continuation. Original replay parity not verified.",
+      "ControllerReview": "review/X1-GroundSineFaller.md"
     },
     {
       "Game": "X1",
@@ -208,7 +221,8 @@
       "Recipe": null,
       "NativeRuntimeParity": "not verified",
       "SourceReview": "gulpfer-controller.md",
-      "ControllerPacket": "gulpfer-controller-source.json"
+      "ControllerPacket": "gulpfer-controller-source.json",
+      "ControllerReview": "review/X1-Gulpfer.md"
     },
     {
       "Game": "X1",
@@ -223,7 +237,8 @@
       "SourceReview": "hotarion-controller.md",
       "ControllerPacket": "hotarion-controller-source.json",
       "Adaptation": "manual C# adaptation of original assembly",
-      "FocusedValidation": "Source/rasterizer, body/trail controls, runtime damage/admission/cleanup, art pixels and production renderer/save-resume checks; see validation receipt."
+      "FocusedValidation": "Source/rasterizer, body/trail controls, runtime damage/admission/cleanup, art pixels and production renderer/save-resume checks; see validation receipt.",
+      "ControllerReview": "review/X1-Hotarion.md"
     },
     {
       "Game": "X1",
@@ -238,7 +253,8 @@
       "Adaptation": "manual C# adaptation of original assembly",
       "SourceReview": "direct-control-batches.md",
       "ControlEntry": "81ABFC",
-      "ControlPool": "X1 enemy projectile 05 (1428..1628, stride 40)"
+      "ControlPool": "X1 enemy projectile 05 (1428..1628, stride 40)",
+      "ControllerReview": "review/X1-Iworm.md"
     },
     {
       "Game": "X1",
@@ -251,7 +267,8 @@
       "Recipe": null,
       "NativeRuntimeParity": "not verified",
       "SourceReview": "ladder-yadder-controller.md",
-      "ControllerPacket": "ladder-yadder-controller-source.json"
+      "ControllerPacket": "ladder-yadder-controller-source.json",
+      "ControllerReview": "review/X1-LadderYadder.md"
     },
     {
       "Game": "X1",
@@ -266,7 +283,8 @@
       "SourceReview": "lift-cannon-controller.md",
       "ControllerPacket": "lift-cannon-controller-source.json",
       "Adaptation": "manual C# adaptation of original assembly",
-      "FocusedValidation": "Native clocks, targeting, pairs, pressure/no-RNG, damage, art regeneration and complete-host save/resume/carry/jump checks; see validation receipt."
+      "FocusedValidation": "Native clocks, targeting, pairs, pressure/no-RNG, damage, art regeneration and complete-host save/resume/carry/jump checks; see validation receipt.",
+      "ControllerReview": "review/X1-LiftCannon.md"
     },
     {
       "Game": "X1",
@@ -279,7 +297,8 @@
       "Recipe": null,
       "NativeRuntimeParity": "not verified",
       "Adaptation": "manual C# adaptation of original assembly",
-      "SourceReview": "x1-direct-ai-ports.md"
+      "SourceReview": "x1-direct-ai-ports.md",
+      "ControllerReview": "review/X1-MadPecker.md"
     },
     {
       "Game": "X1",
@@ -292,7 +311,8 @@
       "Recipe": null,
       "NativeRuntimeParity": "not verified",
       "Adaptation": "manual C# adaptation of original assembly",
-      "SourceReview": "x1-direct-ai-ports.md"
+      "SourceReview": "x1-direct-ai-ports.md",
+      "ControllerReview": "review/X1-MetalWing.md"
     },
     {
       "Game": "X1",
@@ -307,7 +327,8 @@
       "SourceReview": "missile-controller.md",
       "ControllerPacket": "missile-controller-source.json",
       "Adaptation": "manual C# adaptation of original assembly",
-      "FocusedValidation": "Six source variants, clocks, full-word RNG under visual pressure, imported stage05 real buster hit, maps and twenty-update full snapshot continuation across three backends/two slot modes; see validation receipt."
+      "FocusedValidation": "Six source variants, clocks, full-word RNG under visual pressure, imported stage05 real buster hit, maps and twenty-update full snapshot continuation across three backends/two slot modes; see validation receipt.",
+      "ControllerReview": "review/X1-Missile.md"
     },
     {
       "Game": "X1",
@@ -316,9 +337,10 @@
       "RomSha1": "449A00631208FBCC8D58209E66D0D488674B7FB1",
       "SourcePacket": "x1/2c-mole-borer",
       "Entry": "83BF44",
-      "Status": "pending native translation",
+      "Status": "Dedicated controller integrated, see ControllerReview for remaining stage and service dependencies",
       "Recipe": null,
-      "NativeRuntimeParity": "not verified"
+      "NativeRuntimeParity": "not verified",
+      "ControllerReview": "review/X1-MoleBorer.md"
     },
     {
       "Game": "X1",
@@ -332,7 +354,8 @@
       "NativeRuntimeParity": "not verified",
       "Adaptation": "manual C# adaptation of original assembly",
       "SourceReview": "direct-control-batches.md",
-      "ControlEntry": "81C255"
+      "ControlEntry": "81C255",
+      "ControllerReview": "review/X1-Planty.md"
     },
     {
       "Game": "X1",
@@ -346,7 +369,8 @@
       "NativeRuntimeParity": "not verified",
       "Adaptation": "manual C# adaptation of original assembly",
       "SourceReview": "direct-control-batches.md",
-      "ControlEntry": "87B824"
+      "ControlEntry": "87B824",
+      "ControllerReview": "review/X1-RayField.md"
     },
     {
       "Game": "X1",
@@ -360,7 +384,8 @@
       "NativeRuntimeParity": "not verified",
       "Adaptation": "manual C# adaptation of original assembly",
       "SourceReview": "direct-control-batches.md",
-      "ControlEntry": "87BAAC"
+      "ControlEntry": "87BAAC",
+      "ControllerReview": "review/X1-RayTrap.md"
     },
     {
       "Game": "X1",
@@ -385,7 +410,8 @@
       "NativeRuntimeParity": "not verified",
       "Adaptation": "manual C# adaptation of original assembly",
       "SourceReview": "direct-control-batches.md",
-      "ControlEntry": "87D119"
+      "ControlEntry": "87D119",
+      "ControllerReview": "review/X1-RollingGabyoall.md"
     },
     {
       "Game": "X1",
@@ -394,9 +420,10 @@
       "RomSha1": "449A00631208FBCC8D58209E66D0D488674B7FB1",
       "SourcePacket": "x1/32-object-32",
       "Entry": "83CF70",
-      "Status": "pending native translation",
+      "Status": "Idle pending identification. Event 32 hex belongs to a different actor.",
       "Recipe": null,
-      "NativeRuntimeParity": "not verified"
+      "NativeRuntimeParity": "not verified",
+      "ControllerReview": "review/X1-Scrap.md"
     },
     {
       "Game": "X1",
@@ -405,9 +432,10 @@
       "RomSha1": "449A00631208FBCC8D58209E66D0D488674B7FB1",
       "SourcePacket": "x1/32-object-32",
       "Entry": "83CF70",
-      "Status": "pending native translation",
+      "Status": "Idle pending identification. Event 32 hex belongs to a different actor.",
       "Recipe": null,
-      "NativeRuntimeParity": "not verified"
+      "NativeRuntimeParity": "not verified",
+      "ControllerReview": "review/X1-ScrapRobo.md"
     },
     {
       "Game": "X1",
@@ -421,7 +449,8 @@
       "NativeRuntimeParity": "not verified",
       "SourceReview": "sea-attacker-controller.md",
       "Adaptation": "manual C# adaptation of original assembly",
-      "EmitterEvent": "type2/id0F at82FB6D; five stage1 placements regenerated as semantic logical entities"
+      "EmitterEvent": "type2/id0F at82FB6D; five stage1 placements regenerated as semantic logical entities",
+      "ControllerReview": "review/X1-SeaAttacker.md"
     },
     {
       "Game": "X1",
@@ -434,7 +463,8 @@
       "Recipe": null,
       "NativeRuntimeParity": "not verified",
       "SourceReview": "sky-claw-controller.md",
-      "ControllerPacket": "sky-claw-controller-source.json"
+      "ControllerPacket": "sky-claw-controller-source.json",
+      "ControllerReview": "review/X1-SkyClaw.md"
     },
     {
       "Game": "X1",
@@ -443,9 +473,10 @@
       "RomSha1": "449A00631208FBCC8D58209E66D0D488674B7FB1",
       "SourcePacket": "x1/3f-object-3f",
       "Entry": "87B216",
-      "Status": "pending native translation",
+      "Status": "Dedicated controller integrated, see ControllerReview for remaining stage and service dependencies",
       "Recipe": null,
-      "NativeRuntimeParity": "not verified"
+      "NativeRuntimeParity": "not verified",
+      "ControllerReview": "review/X1-SlideCannon.md"
     },
     {
       "Game": "X1",
@@ -454,9 +485,10 @@
       "RomSha1": "449A00631208FBCC8D58209E66D0D488674B7FB1",
       "SourcePacket": "x1/3f-object-3f",
       "Entry": "87B216",
-      "Status": "pending native translation",
+      "Status": "Dedicated controller integrated, see ControllerReview for remaining stage and service dependencies",
       "Recipe": null,
-      "NativeRuntimeParity": "not verified"
+      "NativeRuntimeParity": "not verified",
+      "ControllerReview": "review/X1-SlideCannonBase.md"
     },
     {
       "Game": "X2",

@@ -1,5 +1,6 @@
 using XSharp.Enemies.Common;
 using XSharp.Engine;
+using XSharp.Engine.Entities;
 using XSharp.Engine.Graphics;
 using XSharp.Gameplay.X1;
 using XSharp.Math.Fixed;
@@ -30,6 +31,18 @@ public sealed class SkyClawBlast : ContentEnemy
         base.OnPostSpawn();initializedFrame=Engine.FrameCounter;OriginalControl.Initialize();
         if(InsideRetirementWindow())PlayNativeSound(0x23,"Sky Claw deferred blast");Sync();
     }
+    protected override bool OnPreThink()
+    {
+        // $87:C747 checks contact before advancing the script. Entity.DoFrame
+        // dispatches both new and sustained overlaps before UpdateController.
+        ContactDamage=Engine.FrameCounter!=initializedFrame && OriginalControl.Damaging ? 3 : 0;
+        return base.OnPreThink();
+    }
+    protected override void OnStartTouch(Entity entity)
+    {
+        if(ContactDamage>0 && entity is Player player)OnContactDamage(player);
+        base.OnStartTouch(entity);
+    }
     protected override void UpdateController()
     {
         if(Engine.FrameCounter!=initializedFrame)OriginalControl.Advance();
@@ -37,7 +50,6 @@ public sealed class SkyClawBlast : ContentEnemy
     }
     private void Sync()
     {
-        ContactDamage=Engine.FrameCounter!=initializedFrame && OriginalControl.Damaging ? 3 : 0;
         int dx=Origin.X.Floor()-Engine.Camera.Left.Floor(),dy=Origin.Y.Floor()-Engine.Camera.Top.Floor();
         Visible=OriginalControl.Alive && (ushort)(dx+32)<Engine.Camera.Width.Floor()+64 && (ushort)(dy+16)<Engine.Camera.Height.Floor()+32;
         SetCurrentAnimationByName("Original",OriginalControl.Animation.Frame);Animating=false;

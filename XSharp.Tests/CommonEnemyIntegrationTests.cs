@@ -68,6 +68,8 @@ public partial class CommonEnemyIntegrationTests : IDisposable
             var shot = typeof(XSharp.Enemies.X3.CrablasterShot);
             Get<Dictionary<string, PrecacheAction>>("precacheActions")[shot.AssemblyQualifiedName!] = new(shot) { Called = true };
         }
+        if (actorType == typeof(XSharp.Enemies.X1.SlideCannon))
+            Prepare(typeof(XSharp.Enemies.X1.SlideCannonBase));
         if (actorType == typeof(XSharp.Enemies.X1.Gulpfer)) PrepareGulpferBubble();
         if (actorType == typeof(XSharp.Enemies.X1.SkyClaw)) PrepareSkyClawEffects();
         if (actorType == typeof(XSharp.Enemies.X1.Missile))
@@ -158,6 +160,8 @@ public partial class CommonEnemyIntegrationTests : IDisposable
     }
     private ContentEnemy Spawn(Type type)
     {
+        if (type == typeof(XSharp.Enemies.X1.MetalWing))
+            PrepareMetalWingRider();
         if (type == typeof(XSharp.Enemies.X1.Amenhopper) && engine.Player == null)
             Target(); // Its native initialization already samples the player.
         if (typeof(XSharp.Enemies.X1.ArmorSoldier).IsAssignableFrom(type) &&
@@ -226,7 +230,8 @@ public partial class CommonEnemyIntegrationTests : IDisposable
             Assert.True(sea.ExtendedRise);
             Assert.Equal((ushort)0,sea.Subtype); // Source byte was translated at the import boundary.
         }
-        else if(enemy is XSharp.Enemies.X3.Crablaster or XSharp.Enemies.X1.Gulpfer or XSharp.Enemies.X1.LadderYadder or XSharp.Enemies.X1.SkyClaw or XSharp.Enemies.X1.Hotarion or XSharp.Enemies.X1.LiftCannon or XSharp.Enemies.X1.Missile)Assert.Equal((ushort)0,enemy.Subtype); // Packed fields were translated at import or are unused by the native body.
+        else if (d.PlacementParameters != null)
+            Assert.Equal((ushort) 0, enemy.Subtype); // Converted to semantic properties during placement.
         else Assert.Equal((ushort) 0x40, enemy.Subtype);
         Assert.Equal(new Vector(120, 130), enemy.Origin);
         Assert.True(enemy.SpawnOnNear);
@@ -881,6 +886,11 @@ public partial class CommonEnemyIntegrationTests : IDisposable
                 Assert.Equal(expected, car.Health.Floor());
                 Assert.Equal(expected == 0, car.MarkedToRemove);
             }
+            return;
+        }
+        if (enemy is XSharp.Enemies.X1.MetalWing wing)
+        {
+            AssertMetalWingDestruction(wing);
             return;
         }
         if (enemy is XSharp.Enemies.X1.Crusher crusher)

@@ -76,8 +76,8 @@ public sealed class Hotarion : ContentEnemy
             Engine.Camera.Left.Floor(), cy, cy - previousCameraY, KillOnOffscreen,
             Engine.Camera.Width.Floor(), Engine.Camera.Height.Floor());
         previousCameraY = cy;
-        if (step.LampSound) Engine.PlayNativeSound(OriginalGame.X1, 0x33,
-            "Hotarion light entry", GetType().FullName, deduplicate: false);
+        if (step.LampSound) PlayLampSound();
+        if (step.RepeatLampSound) PlayLampSound();
         if (step.Trail && Engine.FindFreeX1SmallEffectSlot(Engine.UseOriginalObjectSlots ? 31 : Consts.MAX_ENTITIES) is { } slot)
         {
             HotarionTrail trail = Engine.Entities.Create<HotarionTrail>(new
@@ -85,6 +85,9 @@ public sealed class Hotarion : ContentEnemy
             trail.Spawn();
         }
     }
+    private void PlayLampSound() => Engine.PlayNativeSound(OriginalGame.X1, 0x33,
+        "Hotarion light entry", GetType().FullName, deduplicate: false);
+
     private void Sync()
     {
         Origin = OriginalControl.Origin; Velocity = OriginalControl.Velocity;

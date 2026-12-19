@@ -6,7 +6,7 @@ internal static class MetalWingData
     internal const int AnimationTable = 0xAFC9D3;
     private static readonly byte[] Pointers =
     [
-        0x08, 0x00, 0x2E, 0x00, 0x69, 0x00,
+        0x08, 0x00, 0x2E, 0x00, 0x69, 0x00, 0x80, 0x00,
     ];
     private static readonly byte[] Animation =
     [
@@ -19,12 +19,29 @@ internal static class MetalWingData
         0xFF, 0x02, 0x00, 0x16, 0x02, 0x00, 0x15, 0x02, 0x00, 0x00, 0x02, 0x00, 0x15, 0x02, 0x00, 0x16,
         0x02, 0x00, 0x00, 0x02, 0x80, 0x00, 0xFD, 0xFF,
     ];
+    // Selector 3 ($AF:CA53). Twelve three-tick frames, then a relative loop.
+    private static readonly byte[] FallingFrames = [9, 10, 12, 13, 14, 15, 16, 17, 18, 19, 20, 11];
+
+    private static int FallingByte(int offset)
+    {
+        int length = FallingFrames.Length * 3;
+        if (offset >= length)
+            return (-length >> (8 * (offset - length))) & 255;
+        return (offset % 3) switch
+        {
+            0 => 3,
+            1 => offset / 3 == FallingFrames.Length - 1 ? 128 : 0,
+            _ => FallingFrames[offset / 3]
+        };
+    }
+
     internal static int Read(int address, bool byteWidth)
     {
         int ReadByte(int at) => at switch
         {
-            >= 0xAFC9D3 and < 0xAFC9D9 => Pointers[at - 0xAFC9D3],
+            >= 0xAFC9D3 and < 0xAFC9DB => Pointers[at - 0xAFC9D3],
             >= 0xAFC9DB and < 0xAFCA53 => Animation[at - 0xAFC9DB],
+            >= 0xAFCA53 and < 0xAFCA79 => FallingByte(at - 0xAFCA53),
             _ => throw new InvalidOperationException($"Unreviewed Metal Wing metadata ${at:X6}.")
         };
         return ReadByte(address) | (byteWidth ? 0 : ReadByte(address + 1) << 8);

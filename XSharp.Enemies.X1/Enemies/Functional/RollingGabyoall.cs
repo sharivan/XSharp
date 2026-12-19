@@ -1,6 +1,7 @@
 using XSharp.Enemies.Common;
 using XSharp.Enemies.Common.Native;
 using XSharp.Engine;
+using XSharp.Engine.Entities.Enemies;
 using XSharp.Engine.Graphics;
 using XSharp.Math.Fixed;
 using XSharp.Math.Fixed.Geometry;
@@ -22,15 +23,26 @@ public sealed class RollingGabyoall : OriginalAnimatedEnemy
     private byte mode, phase, timer;
     private bool alternate, longTransform;
     private short vx;
-    private FixedSingle homeX;
+    private int homeX;
+    private bool transformRight;
+
+    private bool PlayerOnRight() =>
+        Engine.Player is { } player && (ushort) player.Origin.X.Floor() >= (ushort) Origin.X.Floor();
+
+    private void SetPatrolSpeed(bool right)
+    {
+        vx = right ? (short) 0xC0 : (short) -0xC0;
+        Velocity = (FixedSingle.FromSubpixels(vx), 0);
+    }
+
     protected override void InitializeOriginalControl()
     {
-        homeX = Origin.X;
+        homeX = Origin.X.Floor();
         mode = 2;
         phase = 0;
         timer = 40;
         alternate = true;
-        vx = Engine.Player is { } player && player.Origin.X >= Origin.X ? (short) 0xC0 : (short) -0xC0;
+        SetPatrolSpeed(PlayerOnRight());
         Invincible = true;
         CheckCollisionWithWorld = CheckCollisionWithSolidSprites = false;
         SetOriginalAnimation(3);
@@ -52,7 +64,8 @@ public sealed class RollingGabyoall : OriginalAnimatedEnemy
                     return;
                 }
                 alternate = !alternate;
-                vx = Engine.Player is { } player && player.Origin.X >= Origin.X ? (short) 0xC0 : (short) -0xC0;
+                // $87:D30A samples the target now. $87:D20E writes the speed on the next dispatch.
+                transformRight = PlayerOnRight();
                 mode = 4;
                 phase = 0;
                 UpdateContact();
@@ -65,6 +78,7 @@ public sealed class RollingGabyoall : OriginalAnimatedEnemy
         if (phase == 0)
         {
             SetOriginalAnimation(alternate ? 1 : 2);
+            SetPatrolSpeed(transformRight);
             phase = longTransform ? (byte) 6 : alternate ? (byte) 4 : (byte) 2;
             if (longTransform)
                 timer = 128;
@@ -106,23 +120,26 @@ public sealed class RollingGabyoall : OriginalAnimatedEnemy
     private void Patrol()
     {
         MoveOriginal(vx, 0);
-        FixedSingle delta = Origin.X - homeX;
-        if (delta.Abs < 48)
+        // $87:D368 compares the integer word and clamps only that word, leaving the fraction intact.
+        int delta = Origin.X.Floor() - homeX;
+        if (delta is > -48 and < 48)
             return;
-        Origin = (homeX + (delta >= 0 ? 48 : -48), Origin.Y);
-        vx = (short) -vx;
+        Origin += ((delta >= 0 ? 48 : -48) - delta, 0);
+        SetPatrolSpeed(vx < 0);
         Direction = Direction.Oposite();
     }
     private void UpdateContact()
     {
-        ContactDamage = (OriginalAnimation.Flags & 32) != 0 ? 0 : 3;
+        int flags = OriginalAnimation.Flags;
+        ContactDamage = (flags & 0x20) != 0 ? 0 : 3;
+        HitResponse = (flags & 0x30) == 0x30 ? HitResponse.IGNORE : HitResponse.REFLECT;
     }
 
     protected override Box GetHitbox()
     {
         var data = Definition.Art.OriginalAnimation;
         int flags = OriginalAnimation.Flags;
-        int pointer = (flags & 0x30) == 0x10 ? 0x86D3D9 : (flags & 0x22) == 0x22 ? 0x86D3E3 : 0x86D3DE;
+        int pointer = (flags & 0x10) != 0 ? 0x86D3D9 : (flags & 0x22) == 0x22 ? 0x86D3E3 : 0x86D3DE;
         int x = (sbyte) data.Read(pointer, true), y = (sbyte) data.Read(pointer + 1, true);
         int width = data.Read(pointer + 2, true), height = data.Read(pointer + 3, true);
         if (Direction == Direction.RIGHT)

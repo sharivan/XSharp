@@ -49,7 +49,8 @@ public sealed class X1GulpferControl
     public bool Swallowed => Phase==8;
     public bool Capturing => Phase==4 && Subphase==4 || Swallowed;
     public bool Dying => Phase==10;
-    public Vector Origin => new(FixedSingle.FromSubpixels(x),FixedSingle.FromSubpixels(y));
+    // Align the wrapped signed 16.8 coordinates with the host 16.16 sign bit.
+    public Vector Origin => new(FixedSingle.FromRawValue(x<<8),FixedSingle.FromRawValue(y<<8));
     public Vector Velocity => new(FixedSingle.FromSubpixels(Horizontal),FixedSingle.FromSubpixels(-Upward));
     public NativeSpriteAnimation Animation { get; }=new();
     // Canonical left-facing local geometry; the entity applies its normal mirror.
@@ -118,7 +119,8 @@ public sealed class X1GulpferControl
             case 8:
                 Animate();ReverseAtAnchor();Horizontal=(short)(Right?128:-128);
                 MoveTerrain(host,false);
-                if((Contacts&3)!=0)Right=!Right;
+                // 82:A5EA flips facing after terrain on a side hit or a negative X word.
+                if((Contacts&3)!=0 || (x&0x800000)!=0)Right=!Right;
                 host.PlaceCapturedPlayer(IntegerOrigin(host.PlayerOrigin),true);
                 if(--Wait==0){host.DamagePlayer(2);Wait=180;}
                 if(Subphase==4)
@@ -186,7 +188,8 @@ public sealed class X1GulpferControl
     }
     private void ReverseAtAnchor()
     {
-        short dx=unchecked((short)((x>>8)-homeX));
+        // 82:A799 uses subtraction carry to compare the unsigned X words before moving.
+        int dx=(x>>8)-homeX;
         if(dx>=128 && Right || dx<=-128 && !Right){Right=!Right;Horizontal=unchecked((short)-Horizontal);}
     }
     private void MoveTerrain(IX1GulpferServices host,bool vertical)
@@ -196,8 +199,8 @@ public sealed class X1GulpferControl
             Upward,0,0,Right,new(-1,0,14,23,6),p=>host.Terrain(p.X,p.Y),below,side);
         x=Wrap(result.Origin.X.RawValue>>8);y=Wrap(result.Origin.Y.RawValue>>8);Contacts=result.Contact;below=result.Below;side=result.Side;
     }
-    private Vector IntegerOrigin(Vector target)=>new(FixedSingle.FromPixelsAndSubPixels((ushort)(x>>8),(byte)(target.X.RawValue>>8)),
-        FixedSingle.FromPixelsAndSubPixels((ushort)(y>>8),(byte)(target.Y.RawValue>>8)));
+    private Vector IntegerOrigin(Vector target)=>new(FixedSingle.FromPixelsAndSubPixels(unchecked((short)(x>>8)),(byte)(target.X.RawValue>>8)),
+        FixedSingle.FromPixelsAndSubPixels(unchecked((short)(y>>8)),(byte)(target.Y.RawValue>>8)));
     private static int Wrap(int value)=>value&0xFFFFFF;
     private void Select(int selector)=>Animation.Set(X1GulpferData.BodyAnimationTable,selector,X1GulpferData.Read);
     private void Animate()=>Animation.Advance(0xAF0000,X1GulpferData.Read);

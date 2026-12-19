@@ -3,8 +3,14 @@
 Extracting art, identifying a sound or correcting HP does not establish an actor's
 AI. At the user's request, actors that still use the shared generic controller
 remain in `Idle` until their own logic is reviewed against the original game.
-The tested [inventory](generic-idle-policy.json) currently contains 50 actor types
-and variants from the optional X1/X2/X3 enemy modules.
+The [inventory](generic-idle-policy.json) lists every actor and variant that
+still uses this controller. The [conversion ledger](native/conversion-progress.json)
+links each review to its source evidence, tests and remaining gaps.
+
+Mole Borer now uses its own movement, combat and death controller. Slide
+Cannon and its platform have separate motion clocks. [Scrap](native/review/X1-Scrap.md)
+and [Scrap Robo](native/review/X1-ScrapRobo.md) stay idle pending identification.
+The original event previously assigned to both controls a different actor.
 
 Hotarion now uses its reviewed horizontal flight, native cosmetic small30 and
 light-window controller, rather than the generic wave/drop profile. It is
@@ -22,8 +28,8 @@ controller and corrected group13 ground art, documented separately in
 `native/ground-sine-faller-source.json`.
 
 The policy stops automatic movement, gravity integration, patrols, jumps, attacks,
-child spawning from generic death profiles, player capture, Weather Seed hatching
-and Sabottein growth. Lifecycle age and the idle animation continue. Presentation,
+child spawning from generic death profiles, player capture, hatching
+and growth. Lifecycle age and the idle animation continue. Presentation,
 placement, ordinary contact/damage and shared destruction services remain usable.
 Protected projectile/art services retained for reviewed controllers and tools are
 not scheduled by the idle controller.
@@ -49,7 +55,7 @@ This is not a claim that every original object has already been implemented.
 
 ## Validation
 
-Each of the 51 idle actor types executes 240 complete lifecycle updates with solid
+Each listed idle actor type executes 240 complete lifecycle updates with solid
 terrain, initial nonzero velocity and a player moving between its sides. Checks
 require unchanged position, zero velocity, idle animation, no generic projectile
 or child, no player input capture and no action sound. A separate inventory check

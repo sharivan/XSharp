@@ -25,8 +25,10 @@ public sealed class X1LiftCannonControl
     public byte RiderWait {get;private set;}
     public short Upward {get;private set;}
     public Vector Origin=>new(FixedSingle.FromSubpixels((x<<8)>>8),FixedSingle.FromSubpixels((y<<8)>>8));
-    public Vector HeadOrigin=>Origin+(0,-14);
-    public Vector ColumnOrigin=>Origin+(0,83);
+    // Regular58 and 5A follow changes to the platform's integer coordinates.
+    // Their spawn records and muzzle offsets never copy the platform's subpixels.
+    public Vector HeadOrigin=>Origin.RoundToFloor()+(0,-14);
+    public Vector ColumnOrigin=>Origin.RoundToFloor()+(0,83);
     public Vector Velocity=>new(0,FixedSingle.FromSubpixels(-Upward));
     public NativeSpriteAnimation HeadAnimation {get;}=new();
     public NativeSpriteAnimation PlatformAnimation {get;}=new();

@@ -146,7 +146,7 @@ public partial class CommonEnemyIntegrationTests
         Assert.Single(Rocks());
         Tick(crag);
         var shot = Assert.Single(Rocks(), enemy => enemy.Subtype == 0x17);
-        Assert.Equal(crag.Origin + (22, -8), shot.Origin);
+        Assert.Equal(crag.PixelOrigin + (22, -8), shot.Origin); // $83:DA68 copies the integer words.
 
         for (int i = 0; i < 26; i++)
             Tick(crag);

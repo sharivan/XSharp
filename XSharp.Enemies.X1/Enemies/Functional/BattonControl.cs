@@ -60,6 +60,9 @@ public abstract class BattonControl : OriginalAnimatedEnemy
     {
         // $87:A0FA calls $82:806E after updating movement.
         AdvanceFlight();
+        // $87:A088 checks the moved actor against weapons before $87:A0FA can retire it.
+        if (OwnsWeaponCollisionPass && Alive && !MarkedToRemove)
+            CheckOriginalWeapons();
         if (CameraEventSlotAddress != 0 && KillOnOffscreen && !MarkedToRemove && !IsInLiveArea(VectorKind.ORIGIN))
             RetireForProximity();
     }
@@ -71,7 +74,9 @@ public abstract class BattonControl : OriginalAnimatedEnemy
         switch (mode)
         {
             case 2:
-                if (Engine.Player is { } target && (target.Origin.X - Origin.X).Abs < 128)
+                // $87:A189 calls $82:FC41 with X=2, Y=0. Compare the two
+                // integer words against $86:E47D before considering any motion.
+                if (Engine.Player is { } target && System.Math.Abs(target.Origin.X.Floor() - Origin.X.Floor()) < 128)
                 {
                     mode = 4;
                     phase = 0;
@@ -96,6 +101,7 @@ public abstract class BattonControl : OriginalAnimatedEnemy
                 phase = 2;
                 Invincible = false;
                 timer = 600;
+                Velocity = Vector.NULL_VECTOR;
                 vx = vy = 0;
                 SetOriginalAnimation(2);
                 return;
@@ -135,7 +141,10 @@ public abstract class BattonControl : OriginalAnimatedEnemy
             case 6 when phase == 0:
                 PlayWingbeat();
                 CheckCollisionWithWorld = clearOfTerrain && !outsideHome;
-                MoveOriginal(0, 0x280);
+                // $82:825D only integrates Y. Contact may have left a stored X speed.
+                MoveOriginal(0, vy);
+                if (vx != 0)
+                    Velocity = (FixedSingle.FromSubpixels(vx), Velocity.Y);
                 if (!outsideHome)
                 {
                     if (!clearOfTerrain && CollisionAt(Origin + (-16, 0)) == 0 && CollisionAt(Origin + (16, 0)) == 0 &&
@@ -176,20 +185,24 @@ public abstract class BattonControl : OriginalAnimatedEnemy
                 return;
         }
     }
-    private void BeginReturn(bool outside)
+    private void BeginReturn(bool outside, bool afterContact = false)
     {
         mode = 6;
         phase = 0;
         outsideHome = outside;
         clearOfTerrain = false;
-        vx = 0;
+        // $87:A299 and $87:A438 clear X, while $87:A0E3 writes only Y.
+        // All three store the speed one update before vertical movement.
+        if (!afterContact)
+            vx = 0;
         vy = 0x280;
+        Velocity = (FixedSingle.FromSubpixels(vx), FixedSingle.FromSubpixels(-vy));
         flapTimer = 1;
     }
     protected override void OnContactDamage(Player player)
     {
         base.OnContactDamage(player);
-        BeginReturn(false);
+        BeginReturn(false, afterContact: true);
     }
     private void PlayWingbeat()
     {

@@ -44,7 +44,7 @@ public sealed class LadderYadder : ContentEnemy
     protected override void OnPostSpawn()
     {
         base.OnPostSpawn(); initializedFrame = Engine.FrameCounter;
-        OriginalControl.Initialize(Origin); Sync();
+        OriginalControl.Initialize(Origin); Sync(OriginalControl.Right);
     }
 
     protected override void UpdateController()
@@ -53,15 +53,17 @@ public sealed class LadderYadder : ContentEnemy
         if (KillOnOffscreen && OriginalControl.OutsideCamera(Engine.Camera.Left.Floor(), Engine.Camera.Top.Floor(),
                 Engine.Camera.Width.Floor(), Engine.Camera.Height.Floor()))
         { Kill(); return; }
+        // 87:AA16 reads facing from the previous attributes before phase dispatch.
+        bool right = OriginalControl.Right;
         if (Engine.FrameCounter != initializedFrame)
             OriginalControl.Advance(ReadTerrain);
-        Sync();
+        Sync(right);
     }
 
-    private void Sync()
+    private void Sync(bool right)
     {
         Origin = OriginalControl.Origin; Velocity = OriginalControl.Velocity;
-        Direction = OriginalControl.Right ? Direction.RIGHT : Direction.LEFT;
+        Direction = right ? Direction.RIGHT : Direction.LEFT;
         ContactDamage = OriginalControl.Interactive ? 2 : 0;
         HitResponse = OriginalControl.Interactive ? XSharp.Engine.Entities.Enemies.HitResponse.ACCEPT : XSharp.Engine.Entities.Enemies.HitResponse.IGNORE;
         Visible = OriginalControl.VisibleInCamera(Engine.Camera.Left.Floor(), Engine.Camera.Top.Floor(),

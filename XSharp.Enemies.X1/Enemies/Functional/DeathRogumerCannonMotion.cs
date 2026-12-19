@@ -133,8 +133,8 @@ internal sealed class DeathRogumerCannonShotMotion
         if (!initialized)
         {
             initialized = true;
-            if (!draw())
-                Finished = true;
+            // $83:A65C initializes without testing visibility. Only the active path culls.
+            draw();
             return;
         }
         if (--Remaining == 0 || hitPlayer())

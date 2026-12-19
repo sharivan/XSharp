@@ -18,14 +18,6 @@ public sealed class BattonBone : BattonControl
     protected override bool Bone => true;
     public override bool OwnsWeaponCollisionPass => SpawnOnCameraColumn && Engine.UpdatePlayerPhysicsBeforeActors;
 
-    protected override void ThinkOriginalControl()
-    {
-        base.ThinkOriginalControl();
-        // The projectile has moved before the bat checks contact, ahead of small effects.
-        if (OwnsWeaponCollisionPass && Alive && !MarkedToRemove)
-            CheckOriginalWeapons();
-    }
-
     public override EnemyDefinition Definition => Data;
 
     // $87:A09E..A0AC selects row 1 for Bone ($84:A37F, Rev 1 $84:A384).

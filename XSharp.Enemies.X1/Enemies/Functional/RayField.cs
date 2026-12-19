@@ -83,7 +83,7 @@ public sealed class RayField : OriginalAnimatedEnemy
     }
 }
 
-/// <summary>Original object 43. Eight-frame growth, fifty active frames and a non-damaging contact sensor.</summary>
+/// <summary>Original object 43. Eight-frame growth, 49 contact probes before expiry and a non-damaging contact sensor.</summary>
 internal sealed class RayFieldBeam : OriginalAnimatedEnemy
 {
     public RayFieldBeam()
@@ -109,6 +109,7 @@ internal sealed class RayFieldBeam : OriginalAnimatedEnemy
         remaining = 50;
         Invincible = true;
         ContactDamage = 0;
+        CheckTouchingEntities = false;
         CheckCollisionWithWorld = CheckCollisionWithSolidSprites = false;
         SetOriginalAnimation(Definition.Art.OriginalAnimation.Read(0x86D21E + Kind, true));
     }
@@ -125,28 +126,40 @@ internal sealed class RayFieldBeam : OriginalAnimatedEnemy
             Kill();
             return;
         }
+        // $87:B982 decrements the lifetime before probing the player. A new
+        // overlap can trip the field immediately, including on the final probe.
+        if (Engine.Player is { Alive: true, NoClip: false } player && IntersectsBeam(player.Hitbox))
+        {
+            RayField parent = ParentField;
+            if (parent is { Alive: true })
+                parent.Trip();
+            Kill();
+            return;
+        }
         AdvanceOriginalAnimation();
     }
+
+    private static readonly Box VerticalStrip = new(-3, -40, 6, 80);
+    private static readonly Box HorizontalStrip = new(-40, -3, 80, 6);
+
     protected override Box GetHitbox()
     {
         return Kind switch
         {
-            0 => new(-3, -40, 6, 80),
-            1 => new(-40, -3, 80, 6),
-            _ => new(-40, -40, 80, 80)
+            1 => HorizontalStrip,
+            2 => new(-40, -40, 80, 80),
+            _ => VerticalStrip
         };
     }
 
-    protected override void OnTouching(Entity entity)
+    private bool IntersectsBeam(Box target)
     {
-        if (growth != 0 || entity is not Player)
-            return;
-        if (Kind == 2 && !(Origin + new Box(-3, -40, 6, 80)).IsOverlaping(entity.Hitbox) &&
-            !(Origin + new Box(-40, -3, 80, 6)).IsOverlaping(entity.Hitbox))
-            return;
-        RayField parent = ParentField;
-        if (parent is { Alive: true })
-            parent.Trip();
-        Kill();
+        // $87:B948 and $87:B988 select both strips only for kind 2.
+        // Kind 3 also stores a secondary pointer but never probes it.
+        target = target.RoundOriginToFloor();
+        if (Kind != 2)
+            return Hitbox.RoundOriginToFloor().IsOverlaping(target);
+        return (Origin + HorizontalStrip).RoundOriginToFloor().IsOverlaping(target) ||
+            (Origin + VerticalStrip).RoundOriginToFloor().IsOverlaping(target);
     }
 }

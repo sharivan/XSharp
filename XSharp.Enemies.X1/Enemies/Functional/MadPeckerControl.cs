@@ -10,6 +10,8 @@ internal readonly record struct MadPeckerStep(bool CreateChild = false, byte Sub
 [XSharp.Serialization.Serializable]
 internal sealed class MadPeckerControl
 {
+    private const byte CooldownTicks = 60;
+
     internal byte Mode
     {
         get; private set;
@@ -55,7 +57,7 @@ internal sealed class MadPeckerControl
                     {
                         Mode = 6;
                         Substate = 0;
-                        Timer = 60;
+                        Timer = CooldownTicks;
                         return default; // $A893 returns before the animation release test.
                     }
                     // $A89C draws only after allocation succeeds; both choices use the low RNG nibble.
@@ -65,17 +67,17 @@ internal sealed class MadPeckerControl
                 if (Animation.Flags == 0)
                     return new(CreateChild: create, Subtype: subtype);
                 Mode = 6;
-                Timer = 60;
+                Timer = CooldownTicks;
                 return new(CreateChild: create, Subtype: subtype, ReleaseChild: true);
             case 6:
                 if (!mayAttack)
-                    Timer = 60;
+                    Timer = CooldownTicks;
                 Timer--;
                 if (Timer == 0)
                 {
-                    // $A918 retries after 60 ticks on a nonzero table entry.
+                    // A rejected draw at $A918 branches to $A906 and decrements the reload at $A90A immediately.
                     if (MadPeckerData.Read(0x86CB4A + (nextRandom() & 15), true) != 0)
-                        Timer = 60;
+                        Timer = CooldownTicks - 1;
                     else
                         BeginAttack();
                 }

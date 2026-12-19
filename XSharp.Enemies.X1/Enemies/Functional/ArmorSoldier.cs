@@ -159,7 +159,9 @@ public class ArmorSoldier : OriginalAnimatedEnemy
                     waitPhase = 0;
                     SetOriginalAnimation(0x18);
                 }
-                if (waitPhase == 0 && distance < 96)
+                // $C704 tests an unsigned word after adding 96 to the signed pixel offset.
+                int offset = player.Origin.X.Floor() - Origin.X.Floor();
+                if (waitPhase == 0 && unchecked((ushort) (offset + 96)) < 192)
                 {
                     waitPhase = 1;
                     timer = 60;
@@ -171,9 +173,7 @@ public class ArmorSoldier : OriginalAnimatedEnemy
                 }
                 AdvanceOriginalAnimation();
                 break;
-            case 2: // $C746: jump into the vehicle, unless X got there first.
-                if (VehicleTaken())
-                    return;
+            case 2: // $C746: check for a rider only on landing ($C77D).
                 RideArmor armor = vehicle;
                 if (armor == null || !armor.Alive || armor.MarkedToRemove)
                 {
@@ -182,13 +182,15 @@ public class ArmorSoldier : OriginalAnimatedEnemy
                 }
                 if (first)
                 {
-                    Direction = armor.Origin.X < Origin.X ? Direction.LEFT : Direction.RIGHT;
+                    Direction = armor.Origin.X.Floor() < Origin.X.Floor() ? Direction.LEFT : Direction.RIGHT;
                     vx = (short) (Direction.GetHorizontalSignal() * 0x100);
                     vy = 0x500;
                     SetOriginalAnimation(0x1A);
                 }
                 if (!first && vy <= 0 && Landed)
                 {
+                    if (VehicleTaken())
+                        return;
                     if (armor.ConsumeForEnemy())
                     {
                         Armored = true;
@@ -373,7 +375,7 @@ public class ArmorSoldier : OriginalAnimatedEnemy
                 {
                     waitPhase = 0;
                     SetOriginalAnimation(0x1B);
-                    FaceToPlayer();
+                    Direction = player.Origin.X.Floor() < Origin.X.Floor() ? Direction.LEFT : Direction.RIGHT;
                 }
                 else if (waitPhase != 0)
                 {
@@ -381,7 +383,7 @@ public class ArmorSoldier : OriginalAnimatedEnemy
                         return;
                     waitPhase = 0;
                     SetOriginalAnimation(0x1B);
-                    FaceToPlayer();
+                    Direction = player.Origin.X.Floor() < Origin.X.Floor() ? Direction.LEFT : Direction.RIGHT;
                 }
                 if ((OriginalAnimation.Flags & 64) != 0)
                     FireNativeShot();
@@ -478,7 +480,7 @@ public class ArmorSoldier : OriginalAnimatedEnemy
             return;
         ArmorSoldierShot shot = Engine.Entities.Create<ArmorSoldierShot>(new
         {
-            Origin = Origin + (Direction.GetHorizontalSignal() * 19, -7),
+            Origin = new Vector(Origin.X.Floor() + Direction.GetHorizontalSignal() * 19, Origin.Y.Floor() - 7),
             Facing = Direction
         });
         shot.Spawn();
@@ -590,6 +592,7 @@ internal sealed class ArmorSoldierShot : OriginalAnimatedEnemy
     protected override void InitializeOriginalControl()
     {
         Direction = Facing;
+        Velocity = new Vector(Direction.GetHorizontalSignal() * 3, 0);
         remaining = 42;
         Health = 1;
         ContactDamage = 1;
@@ -604,11 +607,10 @@ internal sealed class ArmorSoldierShot : OriginalAnimatedEnemy
             return;
         }
         MoveOriginal((short) (Direction.GetHorizontalSignal() * 0x300), 0);
-        AdvanceOriginalAnimation();
     }
     protected override Box GetHitbox()
     {
-        return new(-4, -4, 8, 8);
+        return new(-5, -4, 10, 8); // $86:C2CD
     }
 
     protected override void OnContactDamage(Player player)

@@ -55,7 +55,10 @@ public sealed class SeaAttacker : ContentEnemy
         base.OnPostSpawn();initializedFrame=Engine.FrameCounter;
         if(NativeSlot.Address!=0)Origin=NativeSlot.ApplyFractions(Origin);
         OriginalControl.Initialize(Origin,unchecked((ushort)(Engine.Player?.Origin.X.Floor()??Origin.X.Floor())),ExtendedRise,RiseBand);
-        OriginalControl.UpdateViewport(Engine.Camera.Left.Floor(),Engine.Camera.Top.Floor(),Engine.Camera.Width.Floor(),Engine.Camera.Height.Floor());Sync();
+        OriginalControl.UpdateViewport(Engine.Camera.Left.Floor(),Engine.Camera.Top.Floor(),
+            Engine.Camera.Width.Floor(),Engine.Camera.Height.Floor(),KillOnOffscreen);
+        Sync();
+        if(!OriginalControl.Alive)Kill();
     }
     protected override void UpdateController()
     {

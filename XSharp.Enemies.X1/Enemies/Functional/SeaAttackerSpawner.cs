@@ -32,6 +32,13 @@ public sealed class SeaAttackerSpawner : Entity
         base.OnSpawn();CheckTouchingEntities=false;
         OriginalControl.Initialize(Origin,ExtendedRise);initializedFrame=Engine.FrameCounter;
     }
+    protected override void OnPostSpawn()
+    {
+        base.OnPostSpawn();
+        OriginalControl.UpdateViewport(Engine.Camera.Left.Floor(),Engine.Camera.Top.Floor(),
+            Engine.Camera.Width.Floor(),Engine.Camera.Height.Floor(),KillOnOffscreen);
+        if(!OriginalControl.Alive)Kill();
+    }
     protected override void OnThink()
     {
         base.OnThink();if(Engine.FrameCounter==initializedFrame)return;

@@ -81,6 +81,12 @@ public sealed class RayTrap : OriginalAnimatedEnemy
                 break;
         }
     }
+    protected override Box GetHitbox()
+    {
+        // $87:BAAC selects the centered $86:D221 contact record.
+        return new(-10, -10, 20, 20);
+    }
+
     private void Aim()
     {
         Vector target = Engine.Player?.Origin ?? Origin;
@@ -152,7 +158,7 @@ internal sealed class RayTrapLaser : OriginalAnimatedEnemy
             Origin += probe;
             impact = true;
             ContactDamage = 0;
-            Velocity = Vector.NULL_VECTOR;
+            // State 4 stops integrating the shot but retains its stored velocity.
             SetOriginalAnimation(11);
             return;
         }
@@ -165,8 +171,7 @@ internal sealed class RayTrapLaser : OriginalAnimatedEnemy
         int pointer = 0x86C31D + index * 5;
         int x = (sbyte) data.Read(pointer, true), y = (sbyte) data.Read(pointer + 1, true);
         int width = data.Read(pointer + 2, true), height = data.Read(pointer + 3, true);
-        if (Direction == Direction.RIGHT)
-            x = -x;
+        // Entity.Hitbox mirrors this left-facing record. Only the world probe needs an explicit flip.
         return new Box(x - width, y - height, width * 2, height * 2);
     }
 }

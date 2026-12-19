@@ -32,6 +32,7 @@ public sealed class CragMan : ContentEnemy
     private EntityReference<CragManRock> fallingRock;
     private NativeSpriteAnimation attackAnimation = new();
     private bool released;
+    private bool lostSupport;
 
     [Precache]
     internal static void Precache()
@@ -55,23 +56,29 @@ public sealed class CragMan : ContentEnemy
         reloadUpdates = 0;
         fallingRock = null;
         released = false;
+        lostSupport = false;
         attackAnimation = new();
         CheckCollisionWithSolidSprites = false;
     }
 
     public override FixedSingle GetGravity()
     {
-        return arrival is Arrival.Falling or Arrival.Rebound ? FallingGravity : 0;
+        return lostSupport || arrival is Arrival.Falling or Arrival.Rebound ? FallingGravity : 0;
     }
 
     protected override void UpdateController()
     {
         controllerAge++;
+        // $83:D9AF, DA0D and DA2E call $84:AC9B on every update, including
+        // the catch and throw wind-up. Equal integer X positions face right.
+        if (arrival is Arrival.Ready or Arrival.WaitingForRock or Arrival.Throwing &&
+            Engine.Player is { Alive: true, Dying: false } target)
+            Direction = target.Origin.X.Floor() < Origin.X.Floor() ? Direction.LEFT : Direction.RIGHT;
+
         if (arrival == Arrival.Ready)
         {
             if (Engine.Player is { Alive: true, Dying: false })
             {
-                FaceToPlayer();
                 if (--reloadUpdates <= 0)
                 {
                     reloadUpdates = ReloadUpdates;
@@ -101,7 +108,7 @@ public sealed class CragMan : ContentEnemy
             CurrentAnimationName = "Move";
         }
         else if (arrival == Arrival.Waiting &&
-            Engine.Player is { Alive: true, Dying: false } player && (Origin.X - player.Origin.X).Abs < 80)
+            Engine.Player is { Alive: true, Dying: false } player && System.Math.Abs((int) Origin.X.Floor() - (int) player.Origin.X.Floor()) < 80)
         {
             arrival = Arrival.Triggered;
         }
@@ -111,7 +118,22 @@ public sealed class CragMan : ContentEnemy
     {
         var incomingSpeed = FixedSingle.Min(Velocity.Y + FallingGravity, TerminalDownwardSpeed);
         base.DoPhysics();
-        if (!Landed || MarkedToRemove)
+        if (MarkedToRemove)
+            return;
+
+        if (arrival is Arrival.Ready or Arrival.WaitingForRock or Arrival.Throwing)
+        {
+            // $83:DB67..DB9B probes support independently of the rock cycle.
+            // Its first miss clears velocity. Gravity starts on the next update.
+            bool unsupported = !Landed;
+            if (lostSupport != unsupported)
+            {
+                lostSupport = unsupported;
+                Velocity = Vector.NULL_VECTOR;
+            }
+            return;
+        }
+        if (!Landed)
             return;
 
         if (arrival == Arrival.Falling)
@@ -181,10 +203,7 @@ public sealed class CragMan : ContentEnemy
         {
             released = true;
             if (Engine.Player is { Alive: true, Dying: false } player)
-            {
-                FaceToPlayer();
                 Fire(player.Origin);
-            }
         }
         if ((attackAnimation.Flags & 0x80) != 0)
             BeginReload();
@@ -195,7 +214,8 @@ public sealed class CragMan : ContentEnemy
         if (Engine.Entities.Count >= Consts.MAX_ENTITIES - 8)
             return;
         CragManRock rock = Engine.Entities.Create<CragManRock>();
-        rock.Origin = Origin + (Direction.GetHorizontalSignal() * 22, -8);
+        // $83:DA68..DA7F copies only the integer coordinate words.
+        rock.Origin = (Origin.X.Floor() + Direction.GetHorizontalSignal() * 22, Origin.Y.Floor() - 8);
         rock.Subtype = 0x17;
         rock.AimTarget = target;
         rock.Facing = Direction;

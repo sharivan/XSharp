@@ -63,7 +63,10 @@ internal sealed class GroundSineFallerMotion
             case 2:
                 Animate();
                 Move();
-                if (unchecked((ushort) Origin.Y.Floor()) > unchecked((ushort) (cameraTop + 32)))
+                // $81:D38C checks both the borrow and the wrapped 16-bit difference.
+                ushort gate = unchecked((ushort) (cameraTop + 32));
+                ushort movedY = unchecked((ushort) Origin.Y.Floor());
+                if (movedY > gate && unchecked((ushort) (gate - movedY)) >= 0x40)
                     Mode = 4;
                 CheckAnchor(player);
                 break;
@@ -185,7 +188,10 @@ internal sealed class GroundSineFallerMotion
     }
     private void CheckAnchor(Vector player)
     {
-        if (System.Math.Abs(anchor.X.Floor() - player.X.Floor()) >= 256 || System.Math.Abs(anchor.Y.Floor() - player.Y.Floor()) >= 192)
+        // $81:D4FC..D51E takes the magnitude using unsigned word comparisons.
+        static int Distance(int a, int b) => System.Math.Abs(unchecked((ushort) a) - unchecked((ushort) b));
+
+        if (Distance(anchor.X.Floor(), player.X.Floor()) >= 256 || Distance(anchor.Y.Floor(), player.Y.Floor()) >= 192)
         {
             Mode = 6;
             Phase = 0;

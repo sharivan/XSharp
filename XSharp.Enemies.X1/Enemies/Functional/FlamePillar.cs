@@ -40,8 +40,8 @@ public sealed class FlamePillar : OriginalAnimatedEnemy
         // collision bias would make the probe and the terrain patch address different rows.
         var step = control.Step(point => (byte) (Engine.World.ForegroundLayout.GetMapFrom(point)?.CollisionData ?? 0));
         Origin = control.Origin;
-        Velocity = control.Phase == FlamePillarPhase.Waiting ? Vector.NULL_VECTOR
-            : (0, -FixedSingle.FromSubpixels(control.UpwardSpeed));
+        // The script retains return velocity during the wait without integrating it.
+        Velocity = (0, -FixedSingle.FromSubpixels(control.UpwardSpeed));
         if (step.SoundCommand is { } sound)
             PlayNativeSound(sound, "Flame Pillar emergence");
         if (step.TerrainPatch is { } patch)

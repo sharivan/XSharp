@@ -2,11 +2,8 @@
   "schema": 1,
   "policy": "Extracted actors that still depend on the common generic brain are held in Idle until their own native controller is reviewed. This is independent of art/HP/audio source review and is not a native parity claim.",
   "idleActors": [
-    "XSharp.Enemies.X1.MoleBorer",
     "XSharp.Enemies.X1.Scrap",
     "XSharp.Enemies.X1.ScrapRobo",
-    "XSharp.Enemies.X1.SlideCannon",
-    "XSharp.Enemies.X1.SlideCannonBase",
     "XSharp.Enemies.X2.BarWaying",
     "XSharp.Enemies.X2.BarrierAttacker",
     "XSharp.Enemies.X2.Blecker",
@@ -60,7 +57,7 @@
     "XSharp.Objects.X2.LiftPlatform"
   ],
   "validation": {
-    "idleActorCount": 53,
+    "idleActorCount": 46,
     "runtimeActorVariants": 103,
     "updatesPerActor": 240,
     "conditions": [
@@ -82,10 +79,10 @@
       "comparison": "Pinned X2 source checks enabled; exactly the same preceding25 failure names.",
       "status": "Historical idle-policy introduction snapshot, not the current regression status."
     },
-    "currentValidation": "Latest complete all-project and imported-stage host gate: native/missile-controller-validation.json; partial source adaptation, not original whole-stage parity."
+    "currentValidation": "CommonEnemyIntegrationTests.TheDocumentedIdleInventoryMatchesTheActualControllerPolicy compares this list to the runtime overrides. UnreviewedExtractedActorsStayIdleWithNoMovementAttackGrowthOrCapture exercises the entries for 240 updates."
   },
   "subtypePolicies": {
     "XSharp.Enemies.X2.CannonDriver": "Subtype0 remains idle pending its scene bridge; subtypes1/2 use reviewed native controls."
   },
-  "idleActorCount": 51
+  "idleActorCount": 46
 }

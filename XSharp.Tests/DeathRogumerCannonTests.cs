@@ -80,6 +80,7 @@ public sealed class DeathRogumerCannonTests
         Assert.Equal(new Vector(100, 100), b.Origin);
         Assert.True(b.RequestsExplosion);
         var c = new DeathRogumerCannonShotMotion((100, 100), Direction.RIGHT);
+        c.Advance(() => false, () => true);
         c.Advance(() => false, () => false);
         Assert.True(c.Finished);
         Assert.False(c.RequestsExplosion);

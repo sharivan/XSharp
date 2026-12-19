@@ -38,7 +38,7 @@ public sealed class LiftCannonGun : Enemy
     private void Sync()
     {
         if(Owner?.Target is not {Alive:true,MarkedToRemove:false} parent){Kill();return;}
-        Origin=parent.Origin+(0,-14);SetCurrentAnimationByName("Original",parent.OriginalControl.HeadAnimation.Frame);Animating=false;
+        Origin=parent.OriginalControl.HeadOrigin;SetCurrentAnimationByName("Original",parent.OriginalControl.HeadAnimation.Frame);Animating=false;
         Visible=!IsOffscreen(VectorKind.ORIGIN);
     }
     protected override Box GetHitbox()=>new(-14,-11,28,22);
@@ -83,7 +83,7 @@ public sealed class LiftCannonColumn : Enemy
     protected override void DoPhysics()
     {
         if(Owner?.Target is not {Alive:true,MarkedToRemove:false} parent)return;
-        Velocity=parent.Origin+(0,Decorative?147:83)-Origin;
+        Velocity=parent.OriginalControl.ColumnOrigin+(0,Decorative?64:0)-Origin;
         base.DoPhysics();Velocity=parent.OriginalControl.Velocity;
     }
     public override FixedSingle GetGravity()=>0;

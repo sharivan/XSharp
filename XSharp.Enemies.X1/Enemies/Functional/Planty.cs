@@ -1,6 +1,7 @@
 using XSharp.Enemies.Common;
 using XSharp.Enemies.Common.Native;
 using XSharp.Engine;
+using XSharp.Engine.Entities.Enemies;
 using XSharp.Engine.Graphics;
 using XSharp.Math.Fixed.Geometry;
 
@@ -13,6 +14,7 @@ public sealed class Planty : OriginalAnimatedEnemy
     public override EnemyDefinition Definition => Data;
     private byte mode;
     private bool entered;
+    private Box body;
     [Precache]
     internal static void Precache()
     {
@@ -24,7 +26,7 @@ public sealed class Planty : OriginalAnimatedEnemy
         mode = 0;
         entered = false;
         Invincible = true;
-        ContactDamage = 0;
+        SetBody(false);
         CheckCollisionWithWorld = CheckCollisionWithSolidSprites = false;
         SetOriginalAnimation(0);
     }
@@ -37,7 +39,7 @@ public sealed class Planty : OriginalAnimatedEnemy
                 {
                     entered = true;
                     Invincible = true;
-                    ContactDamage = 0;
+                    SetBody(false);
                     SetOriginalAnimation(0);
                     return;
                 }
@@ -61,8 +63,8 @@ public sealed class Planty : OriginalAnimatedEnemy
                 }
                 if ((OriginalAnimation.Flags & 2) != 0)
                 {
+                    SetBody(true);
                     PlayNativeSound(0x2F, "Planty emergence");
-                    ContactDamage = 3;
                 }
                 AdvanceOriginalAnimation();
                 return;
@@ -98,8 +100,7 @@ public sealed class Planty : OriginalAnimatedEnemy
                     Change(0);
                     return;
                 }
-                if ((OriginalAnimation.Flags & 2) != 0)
-                    ContactDamage = 0;
+                // $81:C37E emits debris only. The next hidden entry clears the body.
                 AdvanceOriginalAnimation();
                 return;
         }
@@ -109,15 +110,36 @@ public sealed class Planty : OriginalAnimatedEnemy
         mode = state;
         entered = false;
     }
+
+    protected override Box GetHitbox() => body;
+
+    private void SetBody(bool active)
+    {
+        // Entity.Hitbox mirrors the native left-facing box around the actor.
+        body = active ? ReadBox(0x86C5E3) : Box.EMPTY_BOX;
+        ContactDamage = active ? Definition.Profile.Damage : 0;
+        HitResponse = active ? HitResponse.ACCEPT : HitResponse.IGNORE;
+        if (Alive)
+            UpdatePartition();
+    }
+
+    private Box ReadBox(int address)
+    {
+        var data = Definition.Art.OriginalAnimation;
+        int x = (sbyte) data.Read(address, true), y = (sbyte) data.Read(address + 1, true);
+        int w = data.Read(address + 2, true), h = data.Read(address + 3, true);
+        return new Box(0, 0, x - w, y - h, w * 2, h * 2);
+    }
+
     private bool PlayerInRange()
     {
         if (Engine.Player is not { } player)
             return false;
-        var d = Definition.Art.OriginalAnimation;
-        int x = (sbyte) d.Read(0x86C5E7, true), y = (sbyte) d.Read(0x86C5E8, true);
-        int w = d.Read(0x86C5E9, true), h = d.Read(0x86C5EA, true);
-        if (Direction == Direction.RIGHT)
-            x = -x;
-        return (Origin + new Box(x - w, y - h, w * 2, h * 2)).IsOverlaping(player.Hitbox);
+        // $81:C407 substitutes a horizontally centered box. $84:9C0E
+        // compares whole pixels and accepts equality on both axes.
+        Box proximity = PixelOrigin + ReadBox(0x86C5E7);
+        Box target = player.Hitbox.RoundOriginToFloor();
+        return proximity.Left <= target.Right && proximity.Right >= target.Left &&
+            proximity.Top <= target.Bottom && proximity.Bottom >= target.Top;
     }
 }

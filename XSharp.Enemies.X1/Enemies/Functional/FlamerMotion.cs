@@ -69,8 +69,8 @@ internal sealed class FlamerMotion
     }
     private static int Distance(int a, int b)
     {
-        ushort d = unchecked((ushort) (a - b));
-        return a >= b ? d : unchecked((ushort) -d);
+        // $83:E025..E047 uses the borrow from subtracting unsigned coordinate words.
+        return System.Math.Abs(unchecked((ushort) a) - unchecked((ushort) b));
     }
     private void Set(int selector)
     {

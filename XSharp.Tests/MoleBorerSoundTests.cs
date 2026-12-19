@@ -13,12 +13,13 @@ namespace XSharp.Tests;
 public partial class CommonEnemyIntegrationTests
 {
     [Fact]
-    public void MoleBorerStaysIdleWithoutFootstepsUntilItsMovementControllerIsReviewed()
+    public void MoleBorerHoldsTheFirstPoseWithoutFootstepsOutsideTheActivationBand()
     {
         Prepare(typeof(MoleBorer));
         Floor();
         engine.Camera.SetOrigin(new Vector(100, 116), false);
-        var actor = Spawn(typeof(MoleBorer));
+        Target().Origin = new Vector(150, 132);
+        var actor = (MoleBorer) Spawn(typeof(MoleBorer));
         var requests = new List<NativeSoundRequest>();
         engine.NativeSoundRequested += requests.Add;
         Vector origin = actor.Origin;
@@ -29,9 +30,11 @@ public partial class CommonEnemyIntegrationTests
             actor.PostThink();
             Assert.Empty(requests);
             Assert.Equal(origin, actor.Origin);
-            Assert.Equal("Idle", actor.CurrentAnimationName);
+            Assert.Equal("Original", actor.CurrentAnimationName);
+            Assert.Equal(0, actor.CurrentAnimation.CurrentFrame);
+            Assert.Equal(MoleBorerPhase.Waiting, actor.Phase);
         }
-        Assert.True(actor.UsesGenericController);
+        Assert.False(actor.UsesGenericController);
         Assert.False(actor.Landed);
     }
 

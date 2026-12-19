@@ -65,7 +65,7 @@ public sealed class FlamePillarControlTests
             returning++;
         }
         Assert.Equal(65, returning);
-        Assert.Equal((FixedSingle) 1059, c.Origin.Y);
+        Assert.Equal((FixedSingle) 1059.5, c.Origin.Y);
         Assert.Equal(90, c.Wait);
         Assert.Equal(FlamePillarPhase.Waiting, c.Phase);
         for (int i = 0; i < 89; i++)

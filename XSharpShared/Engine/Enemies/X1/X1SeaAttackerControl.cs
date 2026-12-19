@@ -38,7 +38,11 @@ public sealed class X1SeaAttackerControl
         ExtendedRise=extendedRise;RiseBand=riseBand;Phase=2;Subphase=Wait=0;
         Spherical=Destruction=false;Alive=true;Visible=false;Face(playerX);Select(0);
     }
-    public void BeginDestruction()=>Phase=6;
+    public void BeginDestruction()
+    {
+        // 82:A19E resets the nested dispatch immediately on a fatal hit.
+        Phase=6;Subphase=0;
+    }
     public void Advance(ushort playerX,int left,int top,int width=256,int height=224,bool retire=true)
     {
         if(!Alive)return;
@@ -78,11 +82,13 @@ public sealed class X1SeaAttackerControl
             if(Distance((ushort)(x>>8),homeX)>=128) { Horizontal=0;Upward=-1536;Select(2); }
             x=Wrap(x+Horizontal);y=Wrap(y-Upward);Animate();
         }
-        UpdateViewport(left,top,width,height);
-        if(retire && Outside(left,top,width,height,64,64))Alive=Visible=false;
+        UpdateViewport(left,top,width,height,retire);
     }
-    public void UpdateViewport(int left,int top,int width=256,int height=224)
-        =>Visible=Alive && !Outside(left,top,width,height,32,16);
+    public void UpdateViewport(int left,int top,int width=256,int height=224,bool retire=true)
+    {
+        if(retire && Outside(left,top,width,height,64,64))Alive=false;
+        Visible=Alive && !Outside(left,top,width,height,32,16);
+    }
     private bool Outside(int left,int top,int width,int height,int mx,int my)
         =>unchecked((ushort)((x>>8)-left+mx))>=width+2*mx || unchecked((ushort)((y>>8)-top+my))>=height+2*my;
     private void Face(ushort playerX)
@@ -140,6 +146,10 @@ public sealed class X1SeaAttackerSpawnerControl
                 if(!emit((SeaAttackerRiseBand)band))break;
             Phase=2;Wait=60;
         }
+        UpdateViewport(left,top,width,height,retire);
+    }
+    public void UpdateViewport(int left,int top,int width=256,int height=224,bool retire=true)
+    {
         if(retire && (unchecked((ushort)(Origin.X.Floor()-left+64))>=width+128 || unchecked((ushort)(Origin.Y.Floor()-top+64))>=height+128))Alive=false;
     }
 }

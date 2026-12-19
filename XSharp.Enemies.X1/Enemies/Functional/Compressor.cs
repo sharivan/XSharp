@@ -57,8 +57,10 @@ public sealed class Compressor : OriginalAnimatedEnemy
     protected override void ThinkOriginalControl()
     {
         var player = Engine.Player;
+        // The last tremor enters mode 6 but still uses mode 4's contact path.
+        bool descending = Motion.Mode == 6;
         Motion.Advance(unchecked((ushort) (player?.Origin.X.Floor() ?? 0)), unchecked((ushort) (player?.Origin.Y.Floor() ?? 0)),
-            PressureActorPresent, Resolve, PushPlayer);
+            PressureActorPresent, Resolve, () => PushPlayer(descending));
         Origin = Motion.Origin;
         Velocity = (0, FixedSingle.FromSubpixels(-Motion.Upward));
         foreach (var shot in Engine.Entities.OfType<Weapon>())
@@ -77,31 +79,38 @@ public sealed class Compressor : OriginalAnimatedEnemy
         return r;
     }
     private Box ColumnBox => Motion.Origin + new Box(-13, -74, 26, 108);
-    private void PushPlayer()
+    private void PushPlayer(bool descending)
     {
         if (Engine.Player is not { Alive: true, NoClip: false } player)
             return;
-        // Source82:D7D0 resolves the tall column and wide plate independently.
-        // Preserve bounded axis pushouts instead of making their empty corners solid.
-        foreach (var box in new[] { ColumnBox, Motion.Origin + new Box(-30, 32, 60, 32) })
+        Push(ColumnBox, false);
+        Push(Motion.Origin + new Box(-30, 32, 60, 32), true);
+
+        void Push(Box box, bool plate)
         {
+            // $84:9C0E uses integer centers and counts the coincident edge pixel.
+            // $82:D7D0 resolves the column first, then samples the player again.
+            box = box.RoundOriginToFloor();
             var target = player.Hitbox.RoundOriginToFloor();
-            if (!box.IsOverlaping(target))
-                continue;
             var dx = target.Center.X - box.Center.X;
             var dy = target.Center.Y - box.Center.Y;
-            int overlapX = (box.Width / 2 + target.Width / 2 - dx.Abs).Floor();
-            int overlapY = (box.Height / 2 + target.Height / 2 - dy.Abs).Floor();
+            int overlapX = (box.Width / 2 + target.Width / 2 - dx.Abs).Floor() + 1;
+            int overlapY = (box.Height / 2 + target.Height / 2 - dy.Abs).Floor() + 1;
+            if (overlapX <= 0 || overlapY <= 0)
+                return;
             if (overlapY >= 8)
-                player.Origin += (System.Math.Max(0, System.Math.Min(overlapX, 7) - 1) * (dx < 0 ? -1 : 1), 0);
+                player.Origin += ((System.Math.Min(overlapX, 7) - 1) * (dx < 0 ? -1 : 1), 0);
             else if (dy < 0)
-                player.Origin += (0, -System.Math.Max(0, System.Math.Min(overlapY, 3) - 1));
-            else
+                player.Origin -= (0, System.Math.Min(overlapY, 3) - 1);
+            else if (plate && descending)
             {
-                player.Origin += (0, System.Math.Max(0, System.Math.Min(overlapY, 3)));
-                if (Motion.Mode == 6 && player.Landed)
+                // $83:E2FC..E33F subtracts the same bounded underside push
+                // before checking for crush damage, even while MoveClock waits.
+                if (player.Landed)
                     Hurt(player, ContactDamage);
             }
+            else
+                player.Origin += (0, System.Math.Min(overlapY, 3));
         }
     }
     protected override Box GetHitbox()

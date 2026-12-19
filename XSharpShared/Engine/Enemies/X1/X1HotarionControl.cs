@@ -5,7 +5,10 @@ using XSharp.Math.Fixed.Geometry;
 
 namespace XSharp.Gameplay.X1;
 
-public readonly record struct X1HotarionStep(bool Trail, bool LampSound);
+public readonly record struct X1HotarionStep(bool Trail, bool LampSound)
+{
+    public bool RepeatLampSound { get; init; }
+}
 
 /// <summary>X1 USA87:A45F..A9DE, including the native232-line window rasterizer.
 /// Window arrays retain hardware byte wrapping; presentation chooses their composition.</summary>
@@ -58,12 +61,30 @@ public sealed class X1HotarionControl
             Animation.Advance(X1HotarionData.AnimationTable & 0xFF0000, X1HotarionData.Read);
             if (--TrailWait == 0) { TrailWait = 3; trail = true; }
         }
-        if (retireOutside && OutsideCamera(cameraX, cameraY, width, height)) Closing = true;
-        if (Closing) Collapse(cameraDeltaY);
-        bool sound = UpdateLight(cameraX, cameraY, cameraDeltaY);
+        // 87:A4A7 runs before the retirement check. Only the first outside
+        // update also runs 87:A4BC after shrinking the current light window.
+        bool sound = false, repeat = false;
+        if (!Closing)
+        {
+            sound = PublishLight(cameraX, cameraY, cameraDeltaY);
+            if (retireOutside && OutsideCamera(cameraX, cameraY, width, height)) Closing = true;
+        }
+        if (Closing)
+        {
+            Collapse(cameraDeltaY);
+            bool closingSound = PublishLight(cameraX, cameraY, cameraDeltaY);
+            repeat = sound && closingSound;
+            sound |= closingSound;
+            if (shutter == 240) Alive = false;
+        }
+        return new(trail, sound) { RepeatLampSound = repeat };
+    }
+
+    private bool PublishLight(int cx, int cy, int dy)
+    {
+        bool sound = UpdateLight(cx, cy, dy);
         BufferBank = !BufferBank;
-        if (Closing && shutter == 240) Alive = false;
-        return new(trail, sound);
+        return sound;
     }
 
     public void BeginCollapse() => Closing = true;

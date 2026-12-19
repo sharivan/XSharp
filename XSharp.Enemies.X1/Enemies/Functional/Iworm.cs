@@ -3,6 +3,8 @@ using XSharp.Enemies.Common.Native;
 using XSharp.Engine;
 using XSharp.Engine.Entities;
 using XSharp.Engine.Graphics;
+using XSharp.Math.Fixed;
+using XSharp.Math.Fixed.Geometry;
 
 namespace XSharp.Enemies.X1;
 
@@ -23,6 +25,18 @@ public class Iworm : OriginalAnimatedEnemy
     internal static void Precache()
     {
         EnemyDefinition.Precache(Data);
+    }
+
+    // $81:AC33 selects $86:C0B2. Entity.Hitbox applies the facing mirror.
+    // Terrain sweeps still use ContentEnemy.GetCollisionBox independently.
+    protected override Box GetHitbox() => new(-9, -8, 14, 14);
+
+    // State entry writes the native speeds and returns without integrating them.
+    private void StoreMotion(short horizontal, short upward)
+    {
+        vx = horizontal;
+        vy = upward;
+        Velocity = (FixedSingle.FromSubpixels(vx), FixedSingle.FromSubpixels(-vy));
     }
 
     protected override void InitializeOriginalControl()
@@ -51,7 +65,7 @@ public class Iworm : OriginalAnimatedEnemy
                     timer = 33;
                     spinTimer = 8;
                     Invincible = true;
-                    vy = 0x20;
+                    StoreMotion(0, 0x20);
                     SetOriginalAnimation(2 + variant);
                     return;
                 }
@@ -76,8 +90,7 @@ public class Iworm : OriginalAnimatedEnemy
                 if (!entered)
                 {
                     entered = true;
-                    vx = PlayerOnRight() ? (short) 0x200 : (short) -0x200;
-                    vy = 0x300;
+                    StoreMotion(PlayerOnRight() ? (short) 0x200 : (short) -0x200, 0x300);
                     timer = spinTimer = 8;
                     SetOriginalAnimation(2 + variant);
                     return;
@@ -94,7 +107,7 @@ public class Iworm : OriginalAnimatedEnemy
                 if (!entered)
                 {
                     entered = true;
-                    vy = 0;
+                    StoreMotion(vx, 0);
                     SetOriginalAnimation(2 + variant);
                     return;
                 }
@@ -112,7 +125,7 @@ public class Iworm : OriginalAnimatedEnemy
                 {
                     entered = true;
                     bool right = PlayerOnRight();
-                    vx = right ? (short) 0x80 : (short) -0x80;
+                    StoreMotion(right ? (short) 0x80 : (short) -0x80, 0);
                     Direction = right ? Direction.RIGHT : Direction.LEFT;
                     SetOriginalAnimation(3 + variant);
                     return;

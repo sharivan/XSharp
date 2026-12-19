@@ -47,9 +47,8 @@ internal sealed class CompressorMotion
         switch (Mode)
         {
             case 2:
-                ushort dx = unchecked((ushort) (playerX - Origin.X.Floor()));
-                if ((dx & 32768) != 0)
-                    dx = unchecked((ushort) -dx);
+                // $83:E2A4 tests subtraction carry before negating the difference.
+                int dx = System.Math.Abs(playerX - unchecked((ushort) Origin.X.Floor()));
                 if (pressureActor || dx < 32 && playerY >= unchecked((ushort) Origin.Y.Floor()))
                     Mode = 4;
                 contacts();

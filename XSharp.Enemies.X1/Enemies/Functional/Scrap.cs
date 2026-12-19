@@ -1,7 +1,7 @@
 using XSharp.Enemies.Common;
 using XSharp.Engine.Graphics;
 namespace XSharp.Enemies.X1;
-/// <summary>A falling, damageable scrap pile; gravity and landing use the regular engine collider.</summary>
+/// <summary>Unmapped variant kept idle. The candidate $32 frames belong to the armor flash.</summary>
 public sealed class Scrap : ContentEnemy
 {
     public static EnemyDefinition Data { get; } = new(typeof(Scrap), new(EnemyMotion.Patrol, Health: 12, Damage: 3, Speed: 0));
