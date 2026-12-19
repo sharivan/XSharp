@@ -34,14 +34,8 @@ public abstract partial class BaseEngine
     /// is supplied by the caller. This variant does not play a death cue.</summary>
     public void SpawnX1ImpactExplosion(XSharp.Math.Fixed.Geometry.Vector origin)
     {
-        var effect = CreateExplosionEffect(origin, XSharp.Engine.Entities.Effects.ExplosionEffectSound.NONE,
-            XSharp.Engine.Content.OriginalGame.X1)?.Target;
-        if (effect is IX1SmallPoolEffect small && UseOriginalObjectSlots && CurrentGame == XSharp.Engine.Content.OriginalGame.X1)
-        {
-            RetainX1SmallEffectPosition(effect, small.NativeSlot);
-            // ExplosionEffect has a configured origin, reapplied at PostSpawn.
-            effect.ApplyLevelProperty(nameof(Entity.Origin), effect.Origin);
-        }
+        CreateExplosionEffect(origin, XSharp.Engine.Entities.Effects.ExplosionEffectSound.NONE,
+            XSharp.Engine.Content.OriginalGame.X1);
     }
 
     private SnesObjectPoolController X1SmallEffects =>

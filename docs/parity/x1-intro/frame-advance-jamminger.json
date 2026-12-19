@@ -1,0 +1,38 @@
+{
+  "movie_sha256": "8A93EE0452B40A0EFD1F636C039860BEB8C0F5445C7A9AD32A231B14E81F237F",
+  "rom_sha1": "C65216760BA99178100A10D98457CF11496C2097",
+  "core": "BSNESv115+",
+  "frames": 349,
+  "movie": "X1 Intro Stage (Jamminger area).bk2",
+  "memory_sha256": "E6A4D95B8F7904819D558B61C1FB1FB9964D3442D706DF009ECF0B181C3BE31C",
+  "scene_sha256": "047F3ABAA79453C34B47CD2C1E09980D8D99CDC8E368FBE549C49A815028B1F3",
+  "trace_sha256": "087813F253687ADA51940F33A7CC0B8386327229F57F2DEC9A1C14F1975D431D",
+  "samplesIncludingInitial": 350,
+  "domains": [
+    "WRAM:131072",
+    "VRAM:65536",
+    "CGRAM:512",
+    "OAM:544"
+  ],
+  "distinctImages": 343,
+  "orderedImageDigestSHA256": "902D457A9955CAD6ACEB82BB761090B55B7CD84217D9B403F348C447BAA958C8",
+  "legacy": {
+    "images": 7,
+    "matching": 4,
+    "otherMatchingIndices": {
+      "132": [
+        131
+      ],
+      "300": [
+        299
+      ],
+      "340": [
+        338
+      ]
+    },
+    "sceneMatches": true,
+    "traceMatches": true
+  },
+  "normalSeconds": 36.011,
+  "steppedSeconds": 75.928
+}

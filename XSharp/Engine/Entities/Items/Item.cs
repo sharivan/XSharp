@@ -79,11 +79,17 @@ public abstract class Item : Sprite
         base.OnBlink(resumedX1BlinkOdd ? frameCounter + 1 : frameCounter);
     }
 
-    // X1 $81:DEF0 and $82:E384. Separate initialization, launch, rise,
+    // X1 $81:DEC3 and $82:E384. Separate initialization, launch, rise,
     // fall and supported updates. The terminal phase frees the slot one tick later.
     private void AdvanceX1Recovery()
     {
-        if (FrameCounter == 0 && !resumedX1Recovery || Collected || collectionCarrier is not null)
+        if (Collected || collectionCarrier is not null)
+            return;
+        // $81:DEC3 selects the first pose. $81:DF21 launches without
+        // advancing it. Both updates precede the first call to $84:8EEA.
+        if (this is BigAmmoRecover or SmallAmmoRecover)
+            Animating = resumedX1Recovery || FrameCounter > 1;
+        if (FrameCounter == 0 && !resumedX1Recovery)
             return;
         if (KillOnOffscreen && !IsInLiveArea(VectorKind.ORIGIN))
         {
@@ -109,6 +115,9 @@ public abstract class Item : Sprite
             Origin += Velocity;
             if (rising && Velocity.Y >= 0)
             {
+                // $81:DF51 switches to falling before the animation call.
+                if (this is BigAmmoRecover or SmallAmmoRecover)
+                    Animating = false;
                 Velocity = Vector.NULL_VECTOR;
                 return;
             }
@@ -159,7 +168,7 @@ public abstract class Item : Sprite
     protected override void OnPostRender()
     {
         base.OnPostRender();
-        // $81:DF11 returns after setting launch speed, before the draw
+        // $81:DF21 returns after setting launch speed, before the draw
         // call. OnPostRender sees the incremented controller frame.
         if (UseX1RecoveryMotion && !resumedX1Recovery && FrameCounter == 2 && collectionCarrier is null)
             InvisibleOnNextFrame = true;
@@ -243,7 +252,13 @@ public abstract class Item : Sprite
             {
                 if (UseX1RecoveryMotion)
                 {
-                    Visible = false;
+                    // $81:DFB5/$81:E012 submit the last pose before contact.
+                    // The pickup branch skips animation and frees the slot
+                    // on the following update. Attached pickups use touch.
+                    if (collectionCarrier is null)
+                        Animating = false;
+                    else
+                        Visible = false;
                     KillOnNextFrame();
                 }
                 else

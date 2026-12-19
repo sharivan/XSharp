@@ -138,6 +138,49 @@ public partial class CommonEnemyIntegrationTests
         Assert.False(destination.Alive);
     }
 
+    [Theory]
+    [InlineData(0, 0, true)] // The camera reserved a new line. Its controller has not run.
+    [InlineData(2, 0, false)]
+    [InlineData(2, 2, false)]
+    public void X1ImportedDynamicLineRetainsItsLastSideBeforeTheFirstInput(byte phase, byte previous, bool pending)
+    {
+        PrepareEventSpawning();
+        var player = Target();
+        using var archive = LevelPackageTests.Archive(LevelPackageTests.Fixture());
+        Set("customLevel", new JsonLevelLoader(LevelPackage.Read(archive)));
+        var type = typeof(ChangeDynamicPropertyTrigger);
+        Get<Dictionary<string, PrecacheAction>>("precacheActions")[type.AssemblyQualifiedName!] = new(type) { Called = true };
+        var line = engine.AddChangeDynamicPropertyTrigger((5024, 384), DynamicProperty.OBJECT_TILE,
+            6, 5, SplitterTriggerOrientation.VERTICAL, true).Target;
+        FinishSpawn(Assert.Single(engine.Entities.OfType<CameraEventSpawner>()));
+        engine.Camera.SetOrigin(5110, 384, false);
+        engine.RestartImportedCameraEvents([]);
+        var crossings = new List<SplitterTriggerDirection>();
+        line.SplitterTriggerEvent += (_, _, side) => crossings.Add(side);
+        var ram = new byte[8192];
+        // Jamminger movie sample zero. Keep position, kind and property values
+        // fixed while varying the controller phase and prior side independently.
+        Convert.FromHexString("0102000064A0130F8001155679FB0000").CopyTo(ram, 0x1D28);
+        ram[0x1D29] = phase;
+        ram[0x1D2A] = previous;
+        engine.RestoreX1DynamicLines(ram);
+        Assert.Equal(pending, line.Spawning);
+        Assert.Equal(!pending, line.Alive);
+        Assert.Equal(pending, engine.spawnedEntities.Contains(line));
+        Assert.Empty(crossings);
+        if (pending)
+            return;
+
+        // The fixture only has graphics group zero. Exercise the first
+        // crossing independently of the selection of a real graphics bank.
+        line.Forward = line.Backward = 0;
+        player.Origin = (previous == 0 ? 5023 : 5024, 384);
+        line.PreThink();
+        line.DoFrame();
+        Assert.Equal(previous == 0 ? SplitterTriggerDirection.BACKWARD : SplitterTriggerDirection.FORWARD,
+            Assert.Single(crossings));
+    }
+
     // X1 Intro. Integer left edge immediately before and after the last camera step
     // for each dynamic property line. Group 6 survives the movie boundary.
     [Theory]

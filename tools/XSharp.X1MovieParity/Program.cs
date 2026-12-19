@@ -458,14 +458,13 @@ internal static partial class Program
             sprite is XSharp.Bosses.X1.BeeBlader or XSharp.Bosses.X1.BeeBladerRotor or XSharp.Bosses.X1.BeeBladerShot &&
             submitted.TryGetValue(sprite.FadingControl, out var draws) ? draws[0].Order : null;
 
-        internal object[]? BusterDraws(Sprite sprite)
-        {
-            if (sprite is not (XSharp.Engine.Entities.Weapons.X1FullCharge or
-                XSharp.Engine.Entities.Weapons.BusterLemon or XSharp.Engine.Entities.Effects.X1LemonImpact) ||
-                !submitted.TryGetValue(sprite.FadingControl, out var draws))
-                return null;
-            return draws.Select(draw => Describe(sprite.SpriteSheet, draw)).ToArray();
-        }
+        internal object[]? BusterDraws(Sprite sprite) =>
+            sprite is XSharp.Engine.Entities.Weapons.X1FullCharge or XSharp.Engine.Entities.Weapons.BusterLemon
+                or XSharp.Engine.Entities.Effects.X1LemonImpact ? SpriteDraws(sprite) : null;
+
+        internal object[]? SpriteDraws(Sprite sprite) =>
+            submitted.TryGetValue(sprite.FadingControl, out var draws)
+                ? draws.Select(draw => Describe(sprite.SpriteSheet, draw)).ToArray() : null;
 
         private static object Describe(XSharp.Engine.Graphics.SpriteSheet sheet, Draw draw)
         {
@@ -484,7 +483,7 @@ internal static partial class Program
                     mirrored = draw.Mirrored, order = draw.Order
                 };
             }
-            throw new InvalidOperationException("Buster draw was not in the precached sheet.");
+            throw new InvalidOperationException("Sprite draw was not in the precached sheet.");
         }
 
         internal static void VerifyMutedChannelFactory()

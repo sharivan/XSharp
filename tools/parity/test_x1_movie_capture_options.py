@@ -173,6 +173,22 @@ class MovieCaptureOptionsTests(unittest.TestCase):
             with self.subTest(key=key), self.assertRaisesRegex(ValueError, key):
                 compare(normal, self.output, dict(receipt, **{key: value}))
 
+    def test_legacy_images_can_lag_while_the_logic_trace_still_matches(self):
+        self.generate('--audit-frames')
+        normal = self.output
+        self.generate('--audit-frames', '--frame-advance')
+        stepped = self.output
+        self.generate()
+        (self.output / 'native-95.png').write_bytes((normal / 'native-93.png').read_bytes())
+        receipt = compare(normal, stepped, legacy=self.output)
+        self.assertEqual(receipt['legacy'], dict(images=2, matching=1, otherMatchingIndices={'95': [93]},
+                                                sceneMatches=True, traceMatches=True))
+        with self.assertRaisesRegex(ValueError, 'requires --legacy'):
+            compare(normal, stepped, receipt)
+        (self.output / 'scene.bin').write_bytes(b'changed')
+        with self.assertRaisesRegex(ValueError, 'reference changed: legacy'):
+            compare(normal, stepped, receipt, legacy=self.output)
+
     def test_default_diagnostic_images_use_normal_speed(self):
         original = self.user_config.read_bytes()
         self.generate()

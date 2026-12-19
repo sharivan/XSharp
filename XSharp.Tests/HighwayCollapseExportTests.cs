@@ -48,7 +48,14 @@ public sealed class HighwayCollapseExportTests
                 var patch = Assert.Single(actors.Where(e => e.GetProperty("ClassName").GetString() == "env_map_patch")
                     .Select(e => e.GetProperty("Properties")), props => props.GetProperty("targetname").GetString() == target);
                 Assert.Equal(expected[j], patch.GetProperty("MapReplacements").GetString()!.Split(';').Length);
-                Assert.False(string.IsNullOrEmpty(patch.GetProperty("Variant").GetString()));
+                string variant = patch.GetProperty("Variant").GetString()!;
+                var definition = Enumerable.Range(3, 9).Select(XSharp.Enemies.X1.HighwayCollapse.Patch)
+                    .First(entry => entry.Variant == variant);
+                var cells = XSharp.Engine.Entities.Logical.MapPatch.Parse(patch.GetProperty("MapReplacements").GetString()!);
+                Assert.Equal(4, cells.GroupBy(cell => cell.Y).Count());
+                foreach (var row in cells.GroupBy(cell => cell.Y))
+                    Assert.Equal(Enumerable.Range(0, definition.Width).Select(x => definition.Offset + 16 * x),
+                        row.Select(cell => cell.X));
             }
         }
     }

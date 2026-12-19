@@ -37,6 +37,10 @@ public abstract partial class BaseEngine
             return;
         drop.UseX1RecoveryMotion = true;
         if (slots != null && slots.TryReserveUntilDeath(drop, out var slot))
+        {
             drop.ApplyLevelProperty(nameof(Item.Origin), slot.ApplyFractions(origin));
+            if (CurrentGame == XSharp.Engine.Content.OriginalGame.X1 && slots.Pool.UsesNativeSlots)
+                drop.ApplyLevelProperty(nameof(Item.Velocity), slots.RetainedVelocity(drop));
+        }
     }
 }

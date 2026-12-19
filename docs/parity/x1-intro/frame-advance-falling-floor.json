@@ -1,0 +1,68 @@
+{
+  "movie_sha256": "E71BC2EB0EBD03B806513073165821917DB922EDB67CD4AB278E2F77E97300BF",
+  "rom_sha1": "C65216760BA99178100A10D98457CF11496C2097",
+  "core": "BSNESv115+",
+  "frames": 1108,
+  "movie": "X1 Intro Stage (falling floor area).bk2",
+  "memory_sha256": "8751DCD00944E83F3F9DA92CB0D5706DC35500C242F95DDA19A939D4A2BC3E8C",
+  "scene_sha256": "84D948987F92AAE9C5573710FDFEE23137ADB7B11C0E9FC19C3088301E930242",
+  "trace_sha256": "E2EACAFC0340B8547150F64DE3B0686CCD4E3A2811ECC7727CA11240D3437A02",
+  "samplesIncludingInitial": 1109,
+  "domains": [
+    "WRAM:131072",
+    "VRAM:65536",
+    "CGRAM:512",
+    "OAM:544"
+  ],
+  "distinctImages": 1105,
+  "orderedImageDigestSHA256": "1947C3C55414081AD71DA3FA55891BEA43169F7F11249D00B9BB02757DB040E6",
+  "legacy": {
+    "images": 19,
+    "matching": 6,
+    "otherMatchingIndices": {
+      "132": [
+        131
+      ],
+      "300": [
+        299
+      ],
+      "340": [
+        338
+      ],
+      "370": [
+        368
+      ],
+      "616": [
+        614
+      ],
+      "658": [
+        656
+      ],
+      "691": [
+        689
+      ],
+      "766": [
+        764
+      ],
+      "820": [
+        818
+      ],
+      "912": [
+        911
+      ],
+      "985": [
+        983
+      ],
+      "1042": [
+        1040
+      ],
+      "1104": [
+        1103
+      ]
+    },
+    "sceneMatches": true,
+    "traceMatches": true
+  },
+  "normalSeconds": 129.065,
+  "steppedSeconds": 145.687
+}

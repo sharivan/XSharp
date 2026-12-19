@@ -141,8 +141,11 @@ The [highway graphics scheduler](highway-graphics.md) models groups 1 through
 [charge clock](../x1-charge-admission.md) also runs during the spawn beam.
 With transfer timing enabled, the autonomous run matches the tracked
 player controller, motion, HP, camera and random state on 2,182 samples
-after the READY handoff and all 703 updates of the second movie. The
-falling deck and hull now generate stationary effects and debris, including
+after the READY handoff and every update of the next three movies
+(703, 1,108 and 349 samples). The continuous run also checks ammunition,
+explosions and the four terrain-related waits in the
+[falling road section](highway-graphics.md#falling-road-and-jamminger-handoff).
+The falling deck and hull generate stationary effects and debris, including
 fragments that retire before drawing. See the scheduler notes
 for the difference between this test and the externally paced diagnostics.
 
@@ -402,10 +405,10 @@ changes (clip 3 fell from 163 to zero). These isolated state matches
 were already at different positions. The independently started clip 3
 still matches all 349 movement, controller, camera and HP samples.
 
-The autonomous falling-floor run matches only 10/244 mapped position
-samples (previously 68/244). Its first difference is now at 399 after a
-native hold at 378. With the recorded pacing the comparison improves from
-177/236 to 236/236. Keep the two results separate when investigating timing.
+Without transfer timing the falling-floor run matches only 10/244 mapped
+position samples. Its first difference is at 399 after a native hold at
+378. Both the continuous run with transfer timing and the independently
+paced comparison now match 236/236. The two modes remain separate tests.
 
 ### Bee Blader baseline
 
@@ -2189,12 +2192,41 @@ speedup. The result applies to this movie and BSNESv115+ in BizHawk 2.11.
 It does not certify internal CPU, DSP or PPU state outside the sampled data,
 other cores, or XSharp gameplay.
 
+### Cross-checks on other movies
+
+The additional runs use the recorded BSNESv115+ core and the same ROM.
+Times include process startup, capture, hashing and shutdown. They vary
+with host load. Single stepping is reliable on these recordings but did
+not consistently save time.
+
+| Movie | Matching samples including initial state | Distinct PNGs | Normal seconds | Stepped seconds | Old images at wrong index |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| [Second Bee Blader](frame-advance.json) | 704 | 691 | 86.399 | 72.535 | See entrance windows above |
+| [Falling floor](frame-advance-falling-floor.json) | 1,109 | 1,105 | 129.065 | 145.687 | 13 of 19 |
+| [Jamminger](frame-advance-jamminger.json) | 350 | 343 | 36.011 | 75.928 | 3 of 7 |
+
+Use the same capture commands with the corresponding movie. To audit the
+earlier sampled PNGs, supply their folder as well. For example, the falling
+floor check uses the following command after capturing into fresh folders.
+
+```powershell
+python -B tools/parity/compare_frame_advance.py normal stepped --legacy "$env:XSHARP_TEST_X1_INTRO_CAPTURES/2" --check docs/parity/x1-intro/frame-advance-falling-floor.json
+```
+
+The optional legacy check records every matching alternative index for
+each mismatch. It leaves ambiguous matches unresolved. The two sparse
+captures had six images one update behind and ten images two updates
+behind. Their entire low WRAM streams and CSVs still match. Use the new
+normal captures for image timing. The falling floor repeats on 378, 647,
+742 and 829 are genuine in both modes. The video clock advances while
+the logic counter and VRAM, CGRAM and OAM stay unchanged.
+
 ### Earlier evidence
 
-* Only the second Intro movie has a full normal/stepped memory and
-  image comparison. Use the earlier unthrottled captures of Intro clips
-  2 through 6 for CPU and slot evidence only. Recapture any needed
-  display interval at normal speed before making visual timing claims.
+* Full normal and stepped runs now cover clips 1, 2 and 3. For clips
+  0 and 4 through 6 use unthrottled evidence for CPU and slot analysis
+  only. Capture any unverified visual interval at normal speed before
+  making timing claims.
 * Repeated the Penguin camera run in [the camera notes](../../physics-camera-presentation.md)
   on Snes9x at 100% with frame skipping disabled. All 27 camera PNGs and
   `camera-presentation.csv` were byte-identical to the committed files, even

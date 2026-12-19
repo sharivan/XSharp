@@ -159,16 +159,15 @@ Run the partial Intro regression with the archived inputs.
 python -B tools/parity/compare_x1_intro.py $env:XSHARP_TEST_X1_INTRO_CAPTURES $output --check
 ```
 
-* `transfers0` consumes the first two input logs continuously after READY.
-  The 53 waits in the first clip comprise two decoder tails, 45 main-task
+* `transfers0` consumes four consecutive input logs after READY. The 53
+  waits in the first clip comprise two decoder tails, 45 main-task
   overruns during Crusher encounters and six during the first deck collapse.
-  The second clip adds seven waits during the second collapse. The input
-  trace and all 2,885 recorded scene samples match the run with save
-  restores during the four queues, a pending dispatch, the falling road
-  and fragment flight. The standalone import of the second movie checks
-  the first wreck's impact before the first input, then compares all 703
-  CSV records with the continuous run. These checks cover selected fields
-  and clocks.
+  The second clip adds seven waits during the second collapse. The third
+  adds four during road edits. The fourth has none. All 4,342 recorded
+  scene samples match the run with save restores during the six queues,
+  pending dispatches, deck motion and fragment flight. The standalone
+  imports check sample zero before comparing 703, 1,108 and 349 CSV rows
+  with the uninterrupted run. These checks cover selected fields and clocks.
 * `main0` and `main2` are diagnostics. They supply the original main-task
   waits using the preceding `$0B9D` flag.
   When the engine itself requested the wait it consumes the input once
@@ -343,6 +342,77 @@ modules after static precache callbacks have already run. A separate
 Direct3D 11 and OpenGL test places fragments in view to check the
 deck and rotor sheets. The two movie routes cannot validate their
 on-screen appearance because the fragments stay outside the draw window.
+
+### Falling road and Jamminger handoff
+
+The third movie uses the same main dispatch budget. The ROM's single
+section controller (`$82:E96B`) requests the map update at `$82:E988`,
+and the joined controller does so at `$82:E864`. Both call `$84:8011`
+before handing off the slab. The input/output queue in XSharp can
+apply the edit on its next pass, so account for this work at the
+controller call. The export test compares offsets, widths and variants
+against the extracted cells. The four rows use the Rev 1 table at
+`$84:B8AC`. Split each row where it crosses a 256-pixel page.
+
+| Release | Variant | First pixel | Cells per row | Row segments | Repeated video sample |
+| ---: | --- | ---: | ---: | ---: | ---: |
+| 377 | Single | 3952 | 4 | 4 | 378 |
+| 540 | Single | 4208 | 4 | 4 | none |
+| 646 | Single | 4336 | 4 | 8 | 647 |
+| 741 | Right | 4464 | 6 | 4 | 742 |
+| 828 | Both | 4624 | 4 | 4 | 829 |
+| 945 | Single | 4784 | 4 | 4 | none |
+
+All four repeats have the preceding `$0B9D` set to `$FF`. The video counter
+advances with unchanged `$0B9C`, image, VRAM, OAM and CGRAM, even though
+other WRAM bytes change. The two independent image captures agree
+[at every index](frame-advance-falling-floor.json).
+
+The incremental costs in X1HighwayMainWork are estimates for dispatch
+pressure. A release includes the patch call, traversing the rows and
+cells, and extra segment headers. The controller and OBJ work includes
+the slabs, chips, impacts, nearby Bomb Been enemies, bombs, explosions
+and the charge effect. Allocation scans cost more when many small effect
+slots are occupied. The slab term includes submission on its release
+update. Integrated motion at `$82:E79A` starts on a later update.
+
+The first release coincides with both scrolling layers. The third spans
+the page boundary at 4352. The interrupted task at that point still had
+the last chip at `$1AC8` in `$80:D75A`. After the wider fourth edit it was
+in `$80:D79F` on a charge particle at `$0C98`. The fifth release competes
+with two explosions, two bombs and a failed final chip allocation. The
+warning at 798 has no terrain replacement and adds no wait. No movie
+index or captured scheduler flag enters the estimate. Other routes,
+including simultaneous deck and road work, need separate validation.
+
+The deck left `$FB00` in the vertical speed word of the first `$1628` slot.
+It survives the handoff from the second movie. A new `$01` ammunition
+pickup at sample 232 of the third movie retains it through initialization.
+At the next movie's sample 96 the preceding road slab instead left `$F850`.
+`$81:DEC3` initializes the pose, `$81:DF21` launches without drawing and
+`$81:DF51` switches to falling without advancing the script. Collection
+after drawing at `$81:DFB5` or `$81:E012` keeps the last pose for one update.
+The tests compare the stored speeds and position, spawn and collection
+flags, cursor age, draw presence and sprite sheet crop through the final
+ground and airborne pickups (299 and 134). These are draw submissions,
+not a pixel comparison with XSharp's framebuffer.
+
+When Bomb Been dies at 814, `$82:9F79` calls `$84:A4B5` and jumps to
+`$82:8387`. The only RNG update is the general stage draw (`$AB28` to `$0129`).
+Feeding that value to a generic drop table created an extra large health
+pickup. The explosion emitter copies integer coordinates and leaves
+fractions +4 and +7 of the small effect slot intact. At `$1B68` both
+fractions are zero while the victim had `$45` and `$58`. Jamminger uses
+the same emitter at `$83:DD86`. At samples 96, 210 and 223 in the fourth
+movie its explosions instead reuse `$00`/`$20` and `$C0`/`$3C`. Compare the
+effect slot, subpixels, age, pose and visibility through retirement.
+
+The boundary also carries the active object graphics line at X = 5024
+in `$1D28`. The controller was reserved at 968, observed X on the left
+at 969 and crossed at 1050. At standalone import, match the active
+record by location, orientation, property and both values. Restore
+the last observed side (+2) without emitting a crossing. A reservation
+with +1 still zero must wait for its first dispatch.
 
 ## Group 7 needs the intermediate polls
 

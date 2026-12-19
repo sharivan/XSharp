@@ -9,7 +9,7 @@ using XSharp.Math.Fixed.Geometry;
 namespace XSharp.Bosses.X1;
 
 // $82:E5DA. The segment and the wreck have distinct terminal velocity rules.
-internal sealed class BeeBladerDeck : Sprite, IX1HighwayController
+internal sealed class BeeBladerDeck : Sprite, IX1StageObject, IX1HighwayController
 {
     void IX1HighwayController.Measure(ref XSharp.Engine.Timing.X1HighwayMainWork work, int x)
     {
@@ -85,6 +85,9 @@ internal sealed class BeeBladerDeck : Sprite, IX1HighwayController
         bool landed = AdvanceFall(FrameCounter, BeeBlader.UsesX1Timing, ship.LandingSurfaceY + 24,
             ref y, ref speed, ref gravity);
         Origin = (Origin.X, y);
+        // $82:E66B keeps the capped fall speed even after snapping to the
+        // landing surface. The next occupant of $1628 inherits this word.
+        Velocity = (0, FixedSingle.FromSubpixels(speed));
         if (carry)
             rider.Origin += (0, y.Floor() - before);
         if (landed)

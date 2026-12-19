@@ -25,7 +25,7 @@ HOST = ROOT / 'tools/XSharp.X1MovieParity/bin/Release/net9.0-windows7.0/XSharp.X
 # Type $1A scrolls a background, $3C is a HUD portrait. Neither is a world sprite.
 ACTORS = {**PLACEMENTS, 0x12: 'RoadAttackerBody', 0x1B: 'RoadAttackerClamp',
           0x32: 'RoadAttackerPassenger', 0x33: 'Zero'}
-RUNS = [('chain', 0, 6), ('transfers0', 0, 1), ('transfers1', 1, 1), ('main0', 0, 0), ('main2', 2, 2), *[(f'local{i}', i, i) for i in range(1, 5)], ('cars', 5, 6), ('local6', 6, 6), ('clock6', 6, 6), ('transfers6', 6, 6),
+RUNS = [('chain', 0, 6), ('transfers0', 0, 3), ('transfers1', 1, 1), ('transfers2', 2, 2), ('main0', 0, 0), ('main2', 2, 2), *[(f'local{i}', i, i) for i in range(1, 5)], ('cars', 5, 6), ('local6', 6, 6), ('clock6', 6, 6), ('transfers6', 6, 6),
         *[(f'paced{i}', i, i) for i in (0, 1, 2)], ('paced4', 4, 6), ('clock4', 4, 6)]
 
 
@@ -42,7 +42,7 @@ def replay(captures, output):
     startup = subprocess.STARTUPINFO()
     startup.dwFlags |= subprocess.STARTF_USESHOWWINDOW
     startup.wShowWindow = 0
-    for name, first, last in [*RUNS, ('snapshots0', 0, 1), ('snapshots6', 6, 6)]:
+    for name, first, last in [*RUNS, ('snapshots0', 0, 3), ('snapshots6', 6, 6)]:
         mode = '--intro-paced' if name.startswith('paced') else '--intro'
         if name in ('clock4', 'clock6'):
             mode = '--intro-clock'
@@ -530,8 +530,8 @@ def audit_smoke(entities, frame):
                 smokeVelocity=speeds == Counter((e['sprite']['vx'], e['sprite']['vy']) for e in actual))
 
 
-def audit_arrival_effects(entities, frame):
-    """Imported stationary pickups and ongoing small explosions, including release."""
+def audit_small_explosions(entities, frame, *, visibility=False):
+    """Match slot, full position, script age and animation through release."""
     expected = Counter()
     for index, address in enumerate(range(0x1928, 0x1D08, 32)):
         rec = frame[address:address+32]
@@ -542,9 +542,50 @@ def audit_arrival_effects(entities, frame):
             check(0 <= index3 < 3 * len(durations) and index3 % 3 == 0, 'Unknown explosion cursor')
             age = sum(durations[:1 + index3 // 3]) - rec[19]
             expected[index, int.from_bytes(rec[4:7], 'little') * 256,
-                     int.from_bytes(rec[7:10], 'little') * 256, age, min(age + 1, 21)] += 1
-    actual = Counter((e['effectSlot'], e['x'], e['y'], e['FrameCounter'], e['sprite']['frame'])
+                     int.from_bytes(rec[7:10], 'little') * 256, age, min(age + 1, 21),
+                     visibility and bool(rec[14] & 0x80)] += 1
+    actual = Counter((e['effectSlot'], e['x'], e['y'], e['FrameCounter'], e['sprite']['frame'],
+                      visibility and e['sprite']['Visible'])
                      for e in entities if e['type'] == 'X1SmallExplosionEffect' and not e['MarkedToRemove'])
+    return bool(expected or actual), expected == actual
+
+
+def audit_highway_recovery(entities, frame):
+    """Compare the two known $01 pickups and reject any surplus recovery items."""
+    expected = Counter()
+    for address in range(0x1628, 0x1928, 48):
+        rec = frame[address:address+48]
+        if not rec[0] or rec[10] != 1:
+            continue
+        pending = rec[1] == 0
+        pose, draws = None, ()
+        if not pending:
+            offset = int.from_bytes(rec[20:22], 'little') - 0xA819
+            check(0 <= offset < 12 and offset % 3 == 0 and rec[19] in (1, 2), 'Unknown ammo cursor')
+            pose = offset // 3 * 2 + 2 - rec[19]
+            if rec[14] & 0x80:
+                # $AF:A819 can select the same image at two different cursors.
+                image = rec[23] & 127
+                check(1 <= image <= 3, 'Unknown ammo image')
+                draws = ((81 + 16 * (image - 1), 148, 14, 14, 7, 14, False),)
+        expected['BigAmmoRecover', pending, rec[1] == 4,
+                 int.from_bytes(rec[4:7], 'little') << 8, int.from_bytes(rec[7:10], 'little') << 8,
+                 int.from_bytes(rec[26:28], 'little', signed=True) << 8,
+                 int.from_bytes(rec[28:30], 'little', signed=True) << 8, pose, draws] += 1
+    actual = Counter()
+    for e in entities:
+        if not e['type'].endswith(('HealthRecover', 'AmmoRecover')) or e['MarkedToRemove']:
+            continue
+        info, sprite = e.get('recovery') or {}, e['sprite']
+        draws = tuple(tuple(d[k] for k in ('left', 'top', 'width', 'height', 'pivotX', 'pivotY', 'mirrored'))
+                      for d in info.get('draws') or ())
+        actual[e['type'], e['Spawning'], info.get('Collected'), e['x'], e['y'],
+               sprite['vx'], sprite['vy'], sprite['frame'], draws] += 1
+    return bool(expected or actual), expected == actual
+
+
+def audit_arrival_effects(entities, frame):
+    """Imported stationary pickups and ongoing small explosions, including release."""
     pickups = Counter()
     for address in range(0x1628, 0x1928, 48):
         rec = frame[address:address+48]
@@ -555,7 +596,7 @@ def audit_arrival_effects(entities, frame):
                     (cursor - 0xA819) // 3 * 2 + 2 - rec[19]] += 1
     drops = Counter((e['x'], e['y'], e['sprite']['frame']) for e in entities
                     if e['type'] == 'BigAmmoRecover' and not e['MarkedToRemove'])
-    return {'explosion': (bool(expected or actual), expected == actual),
+    return {'explosion': audit_small_explosions(entities, frame),
             'ammo': (bool(pickups or drops), pickups == drops)}
 
 
@@ -627,6 +668,14 @@ def compare(rows, native, scene, first, last, trace, clip, *, imported=False, gr
             if not equal:
                 diff.setdefault('musicUploadCue', j)
         logical, hidden, present, matches = audit_trace(sample, clip, j, frame)
+        if clip in (2, 3):
+            for label, (active, good) in (
+                    ('explosion', audit_small_explosions(sample['entities'], frame, visibility=True)),
+                    ('recovery', audit_highway_recovery(sample['entities'], frame))):
+                counts[label + 'Present'] += int(active)
+                counts[label + 'Match'] += int(active and good)
+                if not good:
+                    diff.setdefault(label + 'Match', j)
         if imported and clip == 6 and j <= 20:
             for effect, (active, good) in audit_arrival_effects(sample['entities'], frame).items():
                 counts[effect + 'Present'] += int(active)
@@ -956,7 +1005,7 @@ def report(captures, output):
     live, saved = output / 'transfers0', output / 'snapshots0'
     check(sha(live / 'engine.csv') == sha(saved / 'engine.csv'), 'Snapshot altered the highway replay')
     with gzip.open(live / 'scene.jsonl.gz') as trace, gzip.open(saved / 'scene.jsonl.gz') as restored:
-        scenes = [(captures / f'{clip}/scene.bin').read_bytes() for clip in (0, 1)]
+        scenes = [(captures / f'{clip}/scene.bin').read_bytes() for clip in range(4)]
         for clip, timing in enumerate(check_highway_ticks(trace, restored, scenes)):
             results[clip]['runs']['transfers0']['timing'] = timing
     live, saved = output / 'transfers6', output / 'snapshots6'
@@ -992,20 +1041,21 @@ def score(captures, groups, traces):
             imported = i != 0 and i == min(by_clip)
             rows = by_clip[i]
             initial = None
-            if imported and (i == 1 or i >= 5):
+            if imported and i != 4:
                 initial = compare(rows[:1], native, scene, 0, 0, traces[name], i, imported=True)
                 rows = rows[1:]
             runs[name] = compare(rows, native, scene, first, last, traces[name], i, imported=imported,
-                                 graphics=name in ('main0', 'main2', 'transfers0'))
+                                 graphics=name in ('main0', 'main2', 'transfers0', 'transfers2'))
             if initial is not None:
                 runs[name]['initial'] = initial
             if label == 'Vile' and name in ('clock4', 'paced4'):
                 runs[name]['arrivalByLogicTick'] = audit_arrival(by_clip[i], scene, reference_clock=name == 'clock4')
                 runs[name]['capturePositionAndCameraByLogicTick'] = capture_motion(
                     by_clip[i], native, reference_clock=name == 'clock4')
-        if i == 1:
-            runs['transfers1']['continuationUpdates'] = check_continuation(
-                groups['transfers0'][i], groups['transfers1'][i])
+        if i in (1, 2, 3):
+            standalone = 'local3' if i == 3 else f'transfers{i}'
+            runs[standalone]['continuationUpdates'] = check_continuation(
+                groups['transfers0'][i], groups[standalone][i])
         if i in (5, 6):
             pairs = [('paced4', 'cars')]
             if i == 6:
@@ -1205,6 +1255,34 @@ def check_regressions(result):
           'Incomplete autonomous highway timing check')
     check(second_highway['timing'] == dict(firstDispatch=1, lastDispatch=703, holds=7, snapshotSamples=703),
           'Second deck timing changed')
+    for i, standalone, frames, holds, actors, shots, explosions, pickups in (
+            (2, 'transfers2', 1108, 4, 236, 267, 117, 68),
+            (3, 'local3', 349, 0, 142, 123, 57, 39)):
+        runs = result['clips'][i]['runs']
+        check(runs['transfers0']['timing'] == dict(firstDispatch=1, lastDispatch=frames, holds=holds,
+                                                   snapshotSamples=frames), f'Changed highway timing in clip {i}')
+        check(runs[standalone]['continuationUpdates'] == frames, f'Incomplete continuation in clip {i}')
+        for name in (('transfers0', standalone, 'main2', 'paced2') if i == 2 else ('transfers0', standalone)):
+            run = runs[name]
+            check(not run['firstMismatch'], f"Highway regression in {i}/{name}: {run['firstMismatch']}")
+            if name != 'transfers0':
+                initial = run['initial']
+                check(initial['first'] == initial['last'] == 0 and initial['frames'] == 1 and
+                      not initial['firstMismatch'] and initial['exact']['motionCameraHP'] == 1 and
+                      initial['exact']['rng'] == 1, f'Highway import regression in {name}')
+            for count, metrics in (
+                    (frames, ('playerController', 'motionCameraHP', 'rng')),
+                    (actors, ('actorPositions',)), (shots, ('busterMotion',)),
+                    (explosions, ('explosionPresent', 'explosionMatch')),
+                    (pickups, ('recoveryPresent', 'recoveryMatch'))):
+                for metric in metrics:
+                    check(run['exact'].get(metric) == count, f'Highway coverage changed in {name}: {metric}')
+            if i == 2:
+                check(run['exact']['highwayState'] == 736 and run['exact']['highwayEffectMotion'] == 490,
+                      f'Falling road coverage changed in {name}')
+                if name != 'paced2':
+                    check(run['exact']['graphicsQueue'] == run['exact']['graphicsTiles'] == 42,
+                          f'Missing road transfers in {name}')
     for clip, runs, frames, impacts, debris in [(0, ('transfers0', 'paced0'), 2182, 30, 22),
                                                (1, ('transfers0', 'transfers1', 'paced1'), 703, 75, 23)]:
         for name in runs:

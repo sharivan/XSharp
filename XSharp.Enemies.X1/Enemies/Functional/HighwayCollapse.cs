@@ -11,8 +11,14 @@ namespace XSharp.Enemies.X1;
 /// <summary>Highway segment. The foreground is solid until the warning expires.</summary>
 [Entity("func_collapsing_road")]
 [NativeSoundGame(OriginalGame.X1)]
-public sealed class HighwayCollapse : Sprite, IX1StageObject, IPlayerUpdateObserver, IPlayerSolidContactSource
+public sealed class HighwayCollapse : Sprite, IX1StageObject, IPlayerUpdateObserver, IPlayerSolidContactSource, IX1HighwayController
 {
+    void IX1HighwayController.Measure(ref XSharp.Engine.Timing.X1HighwayMainWork work, int x)
+    {
+        if (work.CollapsingRoad && Motion != null)
+            work.RoadSection(x, Motion.Falling);
+    }
+
     public delegate void CollapseEvent(HighwayCollapse source, [XSharp.Engine.IO.OutputValue] string variant);
     [Output("OnCollapse")] public event CollapseEvent? Collapse;
     [Property] public HighwayCollapseSection Section { get; set; }
@@ -142,15 +148,26 @@ public sealed class HighwayCollapse : Sprite, IX1StageObject, IPlayerUpdateObser
                 break;
     }
 
-    private void PublishPatch(int id, Vector position) => Collapse?.Invoke(this, id switch
+    // $86:DA39 and $84:8011. The offset is relative to the anchor the
+    // controller passes to the patch, before splitting rows across pages.
+    internal static (string Variant, int Offset, int Width) Patch(int id) => id switch
     {
-        3 or 4 or 5 => "Single",
-        6 => "Open",
-        7 => "Right",
-        8 => "RightPair",
-        9 => "Left",
-        10 => "Both",
-        11 => "LeftPair",
+        3 or 4 or 5 => ("Single", 0, 4),
+        6 => ("Open", 0, 8),
+        7 => ("Right", 0, 6),
+        8 => ("RightPair", 0, 4),
+        9 => ("Left", 32, 6),
+        10 => ("Both", 32, 4),
+        11 => ("LeftPair", 64, 4),
         _ => throw new ArgumentOutOfRangeException(nameof(id))
-    });
+    };
+
+    private void PublishPatch(int id, Vector position)
+    {
+        var patch = Patch(id);
+        // Charge the issuing controller, even though the I/O queue applies
+        // its map edit on the next pass.
+        Engine.RecordX1HighwayPatch(position.X.Floor() + patch.Offset, patch.Width);
+        Collapse?.Invoke(this, patch.Variant);
+    }
 }

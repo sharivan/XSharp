@@ -6,6 +6,57 @@ namespace XSharp.Tests;
 
 public sealed class X1HighwayGraphicsTests
 {
+    [Theory]
+    [InlineData(3952, 4, 4)]
+    [InlineData(4336, 4, 8)]
+    [InlineData(4352, 4, 4)]
+    [InlineData(4464, 6, 4)]
+    [InlineData(4480, 8, 4)]
+    public void MapPatchSplitsOnlyRowsCrossingAnActualTilePage(int left, int width, int segments)
+    {
+        Assert.Equal(segments, X1HighwayMainWork.PatchSegments(left, width));
+    }
+
+    [Fact]
+    public void AnOrdinaryFractureCanMissDispatchWhenScrolling()
+    {
+        // Same pressure as the third movie's first collapsing road.
+        var work = new X1HighwayMainWork();
+        work.CollapsePatch(3952, 4);
+        work.RoadSection(80, true);
+        work.Submit(10, 128);
+        work.Submit(8, 128);
+        work.RoadEffect(80, true, false, 11, null);
+        int[] slots = [3, 4, 5, 9, 10, 11, 12, 13];
+        for (int i = 0; i < 13; i++)
+            work.RoadEffect(80, i < 11, true, 1, i < slots.Length ? slots[i] : null);
+
+        Assert.False(work.Overruns(0, 0));
+        Assert.True(work.Overruns(2, 0));
+    }
+
+    [Theory]
+    [InlineData(4336, true)]
+    [InlineData(4352, false)]
+    public void RebuildingASeamAndProcessingAnEnemyCanExhaustTheBudget(int left, bool overrun)
+    {
+        // The interrupted dispatch left the last chip in the renderer.
+        var work = new X1HighwayMainWork();
+        work.CollapsePatch(left, 4);
+        for (int i = 0; i < 4; i++)
+            work.RoadSection(80, i == 0);
+        work.Submit(8, 128);
+        work.Submit(8, 128);
+        work.RoadEffect(80, true, false, 11, null);
+        int[] slots = [1, 5, 6, 9, 10, 11, 12, 13];
+        for (int i = 0; i < 12; i++)
+            work.RoadEffect(80, i < 6, true, 1, i < slots.Length ? slots[i] : null);
+
+        Assert.False(work.Overruns(0, 0));
+        work.BombBeen(197, bomb: false);
+        Assert.Equal(overrun, work.Overruns(0, 0));
+    }
+
     // X1 USA Rev 1. Both wrecks draw the same 109 parts and clip nine
     // more on the rotor. Only one moves horizontally and probes the wall.
     [Fact]

@@ -4976,13 +4976,20 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
         {
             if (FindFreeX1SmallEffectSlot(UseOriginalObjectSlots ? 31 : MAX_ENTITIES) is not { } slot)
                 return null;
+            var pool = UseOriginalObjectSlots && CurrentGame == XSharp.Engine.Content.OriginalGame.X1
+                ? X1SmallEffects : null;
+            if (Entities.Count >= MAX_ENTITIES) // The pool controller can take the last entity slot.
+                return null;
             ExplosionEffect smallEffect = Entities.Create<X1SmallExplosionEffect>(new
             {
-                Origin = origin,
                 EffectSound = effectSound,
                 NativeSoundGame = (XSharp.Engine.Content.OriginalGame?) source,
                 NativeSlot = slot
             });
+            // $84:A4B5 and $84:A467 write the integer words only. Keep the
+            // victim's origin out of the settings reapplied during PostSpawn.
+            smallEffect.Origin = origin;
+            pool?.ReserveAtUntilDeath(smallEffect, slot);
             smallEffect.Spawn();
             return Entities.GetReferenceTo(smallEffect);
         }

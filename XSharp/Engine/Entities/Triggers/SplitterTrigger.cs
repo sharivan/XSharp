@@ -90,6 +90,9 @@ public class SplitterTrigger : BaseTrigger
             ObserveSide(entity);
     }
 
+    internal void RestoreObservedSide(Entity entity, SplitterTriggerDirection side) =>
+        observedSides[entity.Index] = side;
+
     protected void ObserveSide(Entity entity)
     {
         var side = SideOf(entity);

@@ -6,6 +6,7 @@ using System.Text.Json;
 using XSharp.Engine.Content;
 using XSharp.Engine.Entities;
 using XSharp.Engine.Entities.Effects;
+using XSharp.Engine.Entities.Enemies.BombBeen;
 using XSharp.Engine.Entities.Enemies.GunVolt;
 using XSharp.Engine.Entities.Weapons;
 using XSharp.Engine.Timing;
@@ -63,6 +64,12 @@ public abstract partial class BaseEngine
             terrainWork.BreakTerrain(columns, neighbors);
     }
 
+    public void RecordX1HighwayPatch(int left, int width)
+    {
+        if (TimeX1Transfers && CurrentLevel == 0)
+            terrainWork.CollapsePatch(left, width);
+    }
+
     public void RecordX1HighwayDeckLanding()
     {
         if (TimeX1Transfers && CurrentLevel == 0)
@@ -106,6 +113,15 @@ public abstract partial class BaseEngine
             {
                 case IX1HighwayController controller:
                     controller.Measure(ref main, x);
+                    break;
+                case BombBeen bee when main.CollapsingRoad:
+                    main.BombBeen(x, bomb: false, dropping: bee.State == BombBeenState.DROPPING_BOMBS);
+                    break;
+                case BombBeenBomb when main.CollapsingRoad:
+                    main.BombBeen(x, bomb: true);
+                    break;
+                case ChargingEffect charge when main.CollapsingRoad && charge.NativeParticleStage > 0:
+                    main.Submit(System.Math.Min(8, 2 + 2 * (charge.NativeParticleImage / 2)), x);
                     break;
                 case GunVolt gun:
                     main.GunVolt(gun.OriginalControl.Image, x);

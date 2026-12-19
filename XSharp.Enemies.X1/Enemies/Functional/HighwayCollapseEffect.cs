@@ -5,8 +5,14 @@ using XSharp.Math.Fixed.Geometry;
 
 namespace XSharp.Enemies.X1;
 
-internal sealed class HighwayCollapseEffect : Sprite, IX1GravityPoolEffect
+internal sealed class HighwayCollapseEffect : Sprite, IX1GravityPoolEffect, IX1HighwayController
 {
+    void IX1HighwayController.Measure(ref XSharp.Engine.Timing.X1HighwayMainWork work, int x)
+    {
+        if (work.CollapsingRoad)
+            work.RoadEffect(x, Motion.Visible, Motion.Debris, Motion.Image, FrameCounter == 0 ? NativeSlot : null);
+    }
+
     byte IX1GravityPoolEffect.StoredGravity => Motion.Gravity;
     public int NativeSlot { get; private set; }
     public override int ControllerPriority => 200 + NativeSlot;

@@ -72,6 +72,10 @@ internal static partial class Program
                 effectSlot = (e as IX1SmallPoolEffect)?.NativeSlot,
                 charge = e is XSharp.Engine.Entities.Effects.ChargingEffect charge
                     ? new { charge.Level, charge.NativeParticleImage } : null,
+                recovery = e is XSharp.Engine.Entities.Items.Item { UseX1RecoveryMotion: true } drop ? new
+                {
+                    drop.Collected, drop.InvisibleOnNextFrame, drop.DurationFrameCounter, draws = engine.SpriteDraws(drop)
+                } : null,
                 sourceShot = (e as XSharp.Engine.Entities.Effects.X1LemonImpact)?.SourceShot,
                 vileFlash = e is XSharp.Enemies.X1.IntroArmorFlash flash ? new
                 {
@@ -259,7 +263,7 @@ internal static partial class Program
 
             // Standalone arrival imports must be checked before any controller
             // gets a chance to correct the pose, slot ownership or camera.
-            if ((first == 1 || first >= 5) && clip == first)
+            if ((first is 1 or 2 or 3 || first >= 5) && clip == first)
             {
                 frame = 0;
                 RecordSample();
@@ -332,6 +336,8 @@ internal static partial class Program
                     Require(restoredDeck && restoredDebris, "Missing falling deck or impact snapshot");
                 if (snapshots && clip == 0)
                     Require(restoredMainTask && restoredGroups.IsSupersetOf([1, 2, 3, 4]), "Missing highway snapshots");
+                if (snapshots && clip == 2)
+                    Require(restoredMainTask && restoredGroups.IsSupersetOf([5, 6]), "Missing road collapse snapshots");
                 if (snapshots && clip == 6)
                     Require(restored.SetEquals([0x23, 0x24, 0x25, 0x26]), "Missing suspended controller snapshots");
             }

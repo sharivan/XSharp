@@ -41,6 +41,10 @@ public sealed class SnesObjectPoolController : Entity
         return true;
     }
 
+    internal Vector RetainedVelocity(Entity actor) => new(
+        XSharp.Math.Fixed.FixedSingle.FromSubpixels((short)Pool.ReadRetainedWord(actor.Index, 26)),
+        XSharp.Math.Fixed.FixedSingle.FromSubpixels(-(short)Pool.ReadRetainedWord(actor.Index, 28)));
+
     internal void ReserveAtUntilDeath(Entity actor, int index)
     {
         if (!Pool.TryAllocateAt(actor.Index, index, out var slot))
@@ -50,8 +54,7 @@ public sealed class SnesObjectPoolController : Entity
         {
             // Until the small-effect dispatcher initializes this record,
             // even a pending birth exposes the previous controller's speeds.
-            sprite.Velocity = (XSharp.Math.Fixed.FixedSingle.FromSubpixels((short)Pool.ReadRetainedWord(actor.Index, 26)),
-                XSharp.Math.Fixed.FixedSingle.FromSubpixels(-(short)Pool.ReadRetainedWord(actor.Index, 28)));
+            sprite.Velocity = RetainedVelocity(actor);
         }
         actor.DeathEvent += ReleaseSlot;
     }
@@ -70,7 +73,12 @@ public sealed class SnesObjectPoolController : Entity
         actor.DeathEvent -= ReleaseSlot;
         if (actor.CameraEventSlotAddress >= StartAddress && actor.CameraEventSlotAddress < StartAddress + SlotSize * Capacity)
             actor.CameraEventSlotAddress = 0;
-        if (StartAddress == 0x1928 && Pool.UsesNativeSlots && actor is Sprite sprite and IX1MovingPoolEffect)
+        // X1's stage objects and recovery items share $1628. The next
+        // occupant can expose both old speeds until its launch update.
+        bool stageMotion = StartAddress == 0x1628 && SlotSize == 48 && Engine.CurrentGame == OriginalGame.X1 &&
+            actor is IX1StageObject or Items.Item { UseX1RecoveryMotion: true };
+        if (Pool.UsesNativeSlots && actor is Sprite sprite &&
+            (stageMotion || StartAddress == 0x1928 && actor is IX1MovingPoolEffect))
         {
             if (actor is IX1GravityPoolEffect effect)
                 Pool.WriteRetainedByte(actor.Index, 0x1E, effect.StoredGravity);

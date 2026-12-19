@@ -2,7 +2,7 @@ using System;
 
 namespace XSharp.Engine.Timing;
 
-/// <summary>Estimated extra work of X1 highway Crusher and falling deck encounters. This
+/// <summary>Estimated extra work of X1 highway Crushers, falling decks and collapsing road sections. This
 /// models main-task dispatch pressure, independently of task $60 decoding.
 /// See docs/parity/x1-intro/highway-graphics.md for scope and calibration.</summary>
 public struct X1HighwayMainWork
@@ -11,6 +11,7 @@ public struct X1HighwayMainWork
     private bool wreck, deck;
 
     public readonly bool FallingDeck => wreck && deck;
+    public bool CollapsingRoad { readonly get; private set; }
 
     // The controllers, collision sweeps and OBJ list are run even without
     // a host renderer. Rates are incremental over an ordinary stage dispatch.
@@ -19,7 +20,7 @@ public struct X1HighwayMainWork
         (FallingDeck ? wreckClocks : clocks + 1270 * shots * actors);
 
     public readonly bool Overruns(int columns, int priorTiles) =>
-        (bodies != 0 || FallingDeck) && Clocks(columns, priorTiles) > X1HighwayWork.DispatchBudget;
+        (bodies != 0 || FallingDeck || CollapsingRoad) && Clocks(columns, priorTiles) > X1HighwayWork.DispatchBudget;
 
     // $80:D6A7..D76A still visits rejected parts. Approximate the fraction
     // of a multi-part assembly that makes it past the horizontal tests,
@@ -109,6 +110,56 @@ public struct X1HighwayMainWork
             wreckClocks += 8000;
         if (enteringMotion)
             wreckClocks += 3000;
+    }
+
+    // $84:8182 splits a row at a 256-pixel page boundary. All highway
+    // edits have four rows and span at most eight 16-pixel cells.
+    internal static int PatchSegments(int left, int width) =>
+        (left & 0xF0) + width * 16 > 256 ? 8 : 4;
+
+    public void CollapsePatch(int left, int width)
+    {
+        // Approximate master clocks at $84:8011, $84:8107 and $84:8241.
+        // Row setup includes the first segment. A split adds only a header.
+        CollapsingRoad = true;
+        clocks += 1000 + 3160 * 4 + 4034 * 4 * width + 2030 * (PatchSegments(left, width) - 4);
+    }
+
+    public void RoadSection(int x, bool falling)
+    {
+        clocks += 1400; // $82:E727 also dispatches neighboring, hidden sections.
+        if (falling)
+        {
+            clocks += 18500; // $82:E79A, contact and support checks
+            Submit(10, x); // $37/00
+        }
+    }
+
+    public void RoadEffect(int x, bool visible, bool chip, int image, int? allocatedSlot)
+    {
+        // $82:F63E integrates on both draw phases. $82:EA5C searches the
+        // pool from slot zero for each new piece, even when it stays hidden.
+        clocks += 1554;
+        if (allocatedSlot is int slot)
+            clocks += 2466 + slot * 142;
+        if (!visible)
+            return;
+        clocks += 790;
+        if (chip)
+            Submit(1, x);
+        else
+        {
+            ReadOnlySpan<byte> parts = [4, 4, 6, 6, 6, 2, 2]; // $17/08..0E
+            if ((uint)(image - 8) < parts.Length)
+                Submit(parts[image - 8], x);
+        }
+    }
+
+    public void BombBeen(int x, bool bomb, bool dropping = false)
+    {
+        clocks += 7000;
+        if (x is >= -32 and < 288)
+            Submit(bomb ? 3 : dropping ? 13 : 10, x);
     }
 
     public void Carrier(bool patrol)

@@ -7,6 +7,7 @@ using XSharp.Engine.Demos;
 using XSharp.Engine.Entities;
 using XSharp.Engine.Entities.Enemies;
 using XSharp.Engine.Entities.Items;
+using XSharp.Engine.Entities.Triggers;
 using XSharp.Gameplay.X1;
 using XSharp.Math.Fixed;
 using XSharp.Math.Fixed.Geometry;
@@ -203,6 +204,39 @@ namespace XSharp.Engine
                 X1DropImport.Restore(this, ram, SpawnImportedActor);
             }
             RestartImportedCameraEvents(restored);
+            if (enemies != null && start.PlayerInitialized)
+                RestoreX1DynamicLines(ram);
+        }
+
+        internal void RestoreX1DynamicLines(ReadOnlySpan<byte> ram)
+        {
+            // $1D08 holds 16 event records. A newly reserved line (+1 = 0)
+            // waits for its first dispatch. An initialized one already knows
+            // which side was last observed, even if X has since moved.
+            var lines = Entities.OfType<ChangeDynamicPropertyTrigger>().Where(e =>
+                e.SpawnOnNear && e.SpawnOnCameraColumn && (e.Alive || e.Spawning) && !e.MarkedToRemove).ToList();
+            for (int address = 0x1D08; address < 0x1E08 && lines.Count > 0; address += 16)
+            {
+                var record = ram.Slice(address, 16);
+                int kind = record[10] - 0x15;
+                if (record[0] == 0 || record[1] != 2 || record[2] is not (0 or 2) || kind is < 0 or > 5)
+                    continue;
+                var orientation = kind < 3 ? SplitterTriggerOrientation.VERTICAL : SplitterTriggerOrientation.HORIZONTAL;
+                int x = BinaryPrimitives.ReadUInt16LittleEndian(record[5..]);
+                int y = BinaryPrimitives.ReadUInt16LittleEndian(record[8..]);
+                int values = record[11];
+                var line = lines.FirstOrDefault(e => e.PixelOrigin.X == x && e.PixelOrigin.Y == y &&
+                    e.Orientation == orientation && e.Property == (DynamicProperty)(kind % 3) &&
+                    e.Forward == (values & 15) && e.Backward == (values >> 4));
+                if (line == null)
+                    continue;
+                lines.Remove(line);
+                if (line.Spawning && spawnedEntities.Remove(line))
+                    CompleteEntitySpawn(line);
+                if (line.Alive)
+                    line.RestoreObservedSide(Player, record[2] == 0
+                        ? SplitterTriggerDirection.FORWARD : SplitterTriggerDirection.BACKWARD);
+            }
         }
 
         internal void RestartImportedCameraEvents(System.Collections.Generic.HashSet<Type> restored)

@@ -269,15 +269,12 @@ public class BombBeen : Enemy, IFSMEntity<BombBeenState>
         Health = HEALTH;
         ContactDamage = CONTACT_DAMAGE;
 
-        NothingDropOdd = 9000; // 90%
-        SmallHealthDropOdd = 300; // 3%
-        BigHealthDropOdd = 100; // 1%
-        SmallAmmoDropOdd = 400; // 4%
-        BigAmmoDropOdd = 175; // 1.75%
-        LifeUpDropOdd = 25; // 0.25%
-
         State = BombBeenState.FLYING;
     }
+
+    // X1 Rev 1 $82:9F79 calls the explosion at $84:A4B5 and jumps
+    // directly to $82:8387 without invoking the item dispenser.
+    protected override void DropItems() { }
 
     protected override bool UseX1StandardBusterDamage => true;
 }

@@ -36,7 +36,31 @@ def validate(folder, mode):
     return meta, fields, memory
 
 
-def compare(normal, stepped, reference=None):
+def compare_legacy(legacy, normal):
+    """Assess only saved images, preserving ambiguous matches in repeated scenes."""
+    metadata = json.loads((legacy / 'metadata.json').read_bytes())
+    for field in ('movie_sha256', 'rom_sha1', 'core', 'frames'):
+        if metadata[field] != normal[field]:
+            raise ValueError(f'Unrelated legacy capture: {field}')
+    frames_by_digest = {}
+    for index, value in normal['screen_sha256'].items():
+        frames_by_digest.setdefault(value, []).append(int(index))
+    images = sorted((int(p.stem[7:]), p) for p in legacy.glob('native-*.png'))
+    if not images:
+        raise ValueError('Legacy capture has no images')
+    mismatches = {}
+    for index, path in images:
+        if not 0 <= index <= normal['frames']:
+            raise ValueError(f'Legacy image outside movie: {index}')
+        matches = frames_by_digest.get(digest(path), [])
+        if index not in matches:
+            mismatches[str(index)] = sorted(matches)
+    return dict(images=len(images), matching=len(images) - len(mismatches), otherMatchingIndices=mismatches,
+                sceneMatches=digest(legacy / 'scene.bin') == normal['scene_sha256'],
+                traceMatches=digest(legacy / 'frames.csv') == normal['trace_sha256'])
+
+
+def compare(normal, stepped, reference=None, *, legacy=None):
     a, fields, rows = validate(normal, 'normal')
     b, columns, other = validate(stepped, 'frame-advance')
     identity = ('movie_sha256', 'rom_sha1', 'core', 'frames')
@@ -57,7 +81,11 @@ def compare(normal, stepped, reference=None):
     result.update(samplesIncludingInitial=len(rows), domains=fields[1:],
                   distinctImages=len(set(a['screen_sha256'].values())),
                   orderedImageDigestSHA256=ordered_images.hexdigest().upper())
+    if legacy is not None:
+        result['legacy'] = compare_legacy(legacy, a)
     if reference is not None:
+        if 'legacy' in reference and legacy is None:
+            raise ValueError('This reference also requires --legacy')
         for key, value in result.items():
             if reference.get(key) != value:
                 raise ValueError(f'Frame advance reference changed: {key}')
@@ -70,6 +98,7 @@ if __name__ == '__main__':
     parser.add_argument('normal', type=Path)
     parser.add_argument('stepped', type=Path)
     parser.add_argument('--check', type=Path, help='Require the recorded movie, memory and image digests')
+    parser.add_argument('--legacy', type=Path, help='Compare sampled unthrottled images with the full normal run')
     args = parser.parse_args()
     reference = json.loads(args.check.read_bytes()) if args.check else None
-    print(json.dumps(compare(args.normal, args.stepped, reference), indent=2))
+    print(json.dumps(compare(args.normal, args.stepped, reference, legacy=args.legacy), indent=2))
