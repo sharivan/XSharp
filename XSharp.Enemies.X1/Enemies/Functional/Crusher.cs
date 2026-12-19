@@ -29,6 +29,7 @@ public sealed class Crusher : OriginalAnimatedEnemy
         Engine.PrecacheEntityAssets<CrusherHead>();
         Engine.PrecacheEntityAssets<CrusherChain>();
         Engine.PrecacheEntityAssets<CrusherBurst>();
+        Engine.PrecacheEntityAssets<CrusherDebris>();
         Engine.PrecacheEntityAssets<SmallHealthRecover>();
         Engine.PrecacheEntityAssets<BigHealthRecover>();
         Engine.PrecacheEntityAssets<SmallAmmoRecover>();

@@ -91,11 +91,10 @@ internal sealed class CrusherHead : Enemy
     }
     private bool AllocateChains()
     {
-        if (Engine.Entities.Count > Consts.MAX_ENTITIES - 8)
-            return false;
         // Shared model, independent silent link sprites; never emit body-copy projectiles.
-        var old = Engine.Entities.OfType<CrusherChain>().Where(c => c.Alive && ReferenceEquals(c.Motion, Motion)).ToArray();
-        if (old.Length == 7)
+        var old = Engine.Entities.OfType<CrusherChain>().Where(c => c.Alive && !c.MarkedToRemove && ReferenceEquals(c.Motion, Motion)).ToArray();
+        int count = Motion.ChainOrigins.Length;
+        if (old.Length == count)
         {
             foreach (var c in old)
                 c.ResetAnimation();
@@ -103,12 +102,36 @@ internal sealed class CrusherHead : Enemy
         }
         foreach (var c in old)
             c.Kill();
-        for (int i = 0; i < 7; i++)
+
+        bool native = Engine.UseOriginalObjectSlots && Engine.CurrentGame == OriginalGame.X1;
+        if (Engine.Entities.Count > Consts.MAX_ENTITIES - count)
+            return false;
+        // RetainX1SmallEffectPosition needs a pool controller as well as the links.
+        if (native)
         {
-            var link = Engine.Entities.Create<CrusherChain>().Target;
+            var pool = SnesObjectPoolController.GetOrCreate(Engine, 0x1928, 32, 31).Pool;
+            if (pool.FreeCount < count || Engine.Entities.Count > Consts.MAX_ENTITIES - count)
+                return false;
+        }
+
+        // $82:88D8 scans forward, filling the head's pointer list backwards.
+        // Other effects may also occupy logical slots without owning pool records.
+        var links = new CrusherChain[count];
+        for (int i = 0; i < count; i++)
+        {
+            if (Engine.FindFreeX1SmallEffectSlot(native ? 31 : Consts.MAX_ENTITIES) is not int slot)
+            {
+                // $82:8919 discards the entire partial chain on allocation failure.
+                for (int j = 0; j < i; j++)
+                    links[j].Kill();
+                return false;
+            }
+            var link = links[i] = Engine.Entities.Create<CrusherChain>().Target;
             link.Motion = Motion;
-            link.Part = i;
-            link.Origin = Origin;
+            link.Part = count - 1 - i;
+            link.NativeSlot = slot;
+            link.Origin = Motion.HeadOrigin.RoundToFloor();
+            Engine.RetainX1SmallEffectPosition(link, slot);
             link.Spawn();
         }
         return true;
@@ -116,6 +139,7 @@ internal sealed class CrusherHead : Enemy
     private void BreakTerrain(Vector origin)
     {
         Engine.PlayNativeSound(OriginalGame.X1, 0x26, "Crusher terrain break", GetType().FullName);
+        CrusherDebris.Emit(origin);
         if (!UseOriginalTerrainPatches || Engine.CurrentGame != OriginalGame.X1 ||
             Engine.CurrentLevelPackage is not { } package || !package.Entries["level.json"].TryGetProperty("sourceSha1", out var source) ||
             !string.Equals(source.GetString(), Crusher.Data.Art.RomSha1, StringComparison.OrdinalIgnoreCase))
@@ -171,13 +195,17 @@ internal sealed class CrusherHead : Enemy
     }
 }
 
-internal sealed class CrusherChain : Sprite
+internal sealed class CrusherChain : Sprite, IX1SmallPoolEffect
 {
     internal CrusherMotion Motion = null!;
     internal int Part;
+    public int NativeSlot { get; internal set; }
     private NativeSpriteAnimation animation = new();
+    internal NativeSpriteAnimation AnimationState => animation;
     private bool exploding;
-    public override int ControllerPriority => 200 + Part;
+    public override bool InitializeInCurrentUpdate => true;
+    public override bool UpdateAfterCamera => true;
+    public override int ControllerPriority => 200 + NativeSlot;
     [Precache]
     internal static void Precache()
     {
@@ -200,7 +228,7 @@ internal sealed class CrusherChain : Sprite
     {
         base.OnSpawn();
         CheckTouchingEntities = CheckCollisionWithWorld = CheckCollisionWithSolidSprites = false;
-        KillOnOffscreen = false;
+        KillOnOffscreen = Visible = false;
         ResetAnimation();
         SetCurrentAnimationByName("Original", animation.Frame);
         Animating = false;
@@ -213,18 +241,26 @@ internal sealed class CrusherChain : Sprite
             Kill();
             return;
         }
+        // $82:8930 writes only the integer Y word. Keep both slot fractions.
+        Origin = (Origin.X, Motion.ChainOrigins[Part].Y + (Origin.Y - Origin.Y.Floor()));
         if (Motion.ChainExploding[Part] && !exploding)
         {
             exploding = true;
             var d = Crusher.Data.Art.OriginalAnimation;
             animation.Set(d.Table, 6, d.Read);
+            Visible = false;
         }
-        else if (exploding && (animation.Flags & 128) == 0)
+        else if (!exploding || (animation.Flags & 128) == 0)
         {
-            var d = Crusher.Data.Art.OriginalAnimation;
-            animation.Advance(d.Table & 0xFF0000, d.Read);
+            if (exploding)
+            {
+                var d = Crusher.Data.Art.OriginalAnimation;
+                animation.Advance(d.Table & 0xFF0000, d.Read);
+            }
+            Visible = InX1Viewport();
         }
-        Origin = Motion.ChainOrigins[Part];
+        else
+            Visible = false;
         Direction = Motion.Facing;
         SetCurrentAnimationByName("Original", animation.Frame);
         Animating = false;
@@ -241,8 +277,13 @@ internal sealed class CrusherChain : Sprite
 
 /// <summary>Small pool10/sub0 selects Crusher assembly20/script3. This is a silent
 /// non-damaging transient, not enemy-projectile10 or a copy of the carrier.</summary>
-internal sealed class CrusherBurst : Sprite
+internal sealed class CrusherBurst : Sprite, IX1SmallPoolEffect
 {
+    public int NativeSlot { get; private set; }
+    public override bool InitializeInCurrentUpdate => true;
+    public override bool UpdateAfterCamera => true;
+    public override int ControllerPriority => 200 + NativeSlot;
+    internal NativeSpriteAnimation AnimationState => animation;
     private NativeSpriteAnimation animation = new();
     [Precache]
     internal static void Precache()
@@ -250,10 +291,14 @@ internal sealed class CrusherBurst : Sprite
     }
     internal static bool Emit(Vector origin)
     {
-        if (Engine.Entities.Count >= Consts.MAX_ENTITIES - 1)
+        if (Engine.FindFreeX1SmallEffectSlot(Engine.UseOriginalObjectSlots ? 31 : Consts.MAX_ENTITIES) is not int slot)
             return false;
-        var burst = Engine.Entities.Create<CrusherBurst>().Target;
+        CrusherBurst burst = Engine.Entities.Create<CrusherBurst>();
+        if (burst == null)
+            return false;
+        burst.NativeSlot = slot;
         burst.Origin = origin;
+        Engine.RetainX1SmallEffectPosition(burst, slot);
         burst.Spawn();
         return true;
     }
@@ -271,6 +316,8 @@ internal sealed class CrusherBurst : Sprite
         var d = Crusher.Data.Art.OriginalAnimation;
         animation = new();
         animation.Set(d.Table, 3, d.Read);
+        // $82:EDA5 initializes the script, the next dispatch submits it.
+        KillOnOffscreen = Visible = false;
         Sync();
     }
     protected override void OnThink()
@@ -283,6 +330,7 @@ internal sealed class CrusherBurst : Sprite
         }
         var d = Crusher.Data.Art.OriginalAnimation;
         animation.Advance(d.Table & 0xFF0000, d.Read);
+        Visible = InX1Viewport();
         Sync();
     }
     private void Sync()

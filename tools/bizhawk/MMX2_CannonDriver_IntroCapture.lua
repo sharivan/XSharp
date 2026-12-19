@@ -67,7 +67,7 @@ event.on_bus_exec(function()
  local d=emu.getregister("D") if body(d) or d>=0x1318 and d<=0x14D8 and r(d+10)==1 then
  cues:write(table.concat({emu.framecount()+1,d,r(d+10),emu.getregister("A")&255},",").."\n")end
 end,0x00851E,"Cannon intro cues","System Bus")
-client.SetSoundOn(false)client.speedmode(800)client.unpause()
+client.SetSoundOn(false)client.speedmode(100)client.unpause()
 if state then
  assert(savestate.load(state,true))
 else

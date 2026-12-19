@@ -1,5 +1,13 @@
 [
   {
+    "Game": "X1",
+    "Context": "Common",
+    "Command": 28,
+    "Name": "Bee Blader Rotor",
+    "Evidence": "82F465;82F475;8088A2",
+    "EvidenceNotes": "X1 USA Rev 1. The rotor requests 1C every sixth eligible small-effect update. The visibility gate reads the previous position."
+  },
+  {
     "Game": "X3",
     "Context": "Common",
     "Command": 69,

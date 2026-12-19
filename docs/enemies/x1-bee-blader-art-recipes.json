@@ -56,5 +56,41 @@
       25
     ],
     "TileBias": 64
+  },
+  {
+    "Name": "BeeBladerRotor",
+    "Packet": "x1/22-bee-blader",
+    "Sheet": "sprites-008a",
+    "ContextLevel": -1,
+    "ContextLoadSet": 4,
+    "GraphicsId": 35,
+    "AssemblyId": 54,
+    "PaletteIndex": 138,
+    "Idle": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "Move": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "Attack": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "Shot": [],
+    "Hitbox": [
+      -74,
+      -52,
+      50,
+      -32
+    ],
+    "TileBias": 64
   }
 ]

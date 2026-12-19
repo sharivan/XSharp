@@ -17,4 +17,16 @@ public abstract partial class BaseEngine
             field = value;
         }
     } = 15;
+
+    private int frameBrightnessLimit = 15;
+
+    /// <summary>A transient limit on this gameplay frame, independent of level lighting and menu fades.</summary>
+    public int GameplayBrightness => System.Math.Min(SceneBrightness, frameBrightnessLimit);
+
+    public void LimitFrameBrightness(int brightness)
+    {
+        if ((uint)brightness > 15)
+            throw new ArgumentOutOfRangeException(nameof(brightness));
+        frameBrightnessLimit = System.Math.Min(frameBrightnessLimit, brightness);
+    }
 }

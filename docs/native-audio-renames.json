@@ -136,6 +136,16 @@
     },
     {
       "game": "X1",
+      "originalFile": "X1/Sfx/Clips/f62f8c6094970ef2964cbbdc0d0e1caf8b1e8b56acfd90536d35283d6646cdbd.flac",
+      "renamedFile": "X1/Sfx/Clips/x1-1C-bee-blader-rotor.flac",
+      "originalManifest": "X1/Sfx/Clips/f62f8c6094970ef2964cbbdc0d0e1caf8b1e8b56acfd90536d35283d6646cdbd.flac.clip.json",
+      "renamedManifest": "X1/Sfx/Clips/x1-1C-bee-blader-rotor.flac.clip.json",
+      "sha256": "F4A6EC132C963A210B0BAD7B77EDD35A434981BECB836313FC1BD20BBBD85B1D",
+      "pcmSha256": "61B85EA4E1840893C2C8571D41562813DC1DE84548E801BC77B2372F1AF00469",
+      "deduplicationKey": "f62f8c6094970ef2964cbbdc0d0e1caf8b1e8b56acfd90536d35283d6646cdbd"
+    },
+    {
+      "game": "X1",
       "originalFile": "X1/Sfx/Clips/a7a6a698454b55bca81a5ff2b6737fe5d7d02a4d2d66199502dce468aefced7a.flac",
       "renamedFile": "X1/Sfx/Clips/x1-1E-enemy-missile-launch.flac",
       "originalManifest": "X1/Sfx/Clips/a7a6a698454b55bca81a5ff2b6737fe5d7d02a4d2d66199502dce468aefced7a.flac.clip.json",

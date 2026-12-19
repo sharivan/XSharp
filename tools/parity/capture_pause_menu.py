@@ -1,4 +1,4 @@
-"""Capture original pause-menu state, inputs and PPU assets in a private muted BizHawk.
+"""Capture original pause-menu state, inputs and PPU assets in a private muted BizHawk at 100% speed.
 
 An optional movie supplies an initialized native state; its private copy is stopped
 before menu inputs are applied. No source movie, ROM or user config is modified.
@@ -830,6 +830,7 @@ local function main()
  client.SetSoundOn(false)
  if movie.isloaded() then movie.stop() end
  %s
+ client.speedmode(100)
  client.unpause()
  %s
  event.onframeend(function()
@@ -937,7 +938,7 @@ def main():
     parser.add_argument("--probe-timing", action="store_true", help="Record original opening/closing brightness, lag and input clocks")
     parser.add_argument("--probe-scene-brightness", action="store_true", help="Trace all 16 saved X3 scene brightness values through native admission and return")
     parser.add_argument("--probe-music-volume", action="store_true", help="Read native APU music-volume envelope during pause/resume")
-    parser.add_argument("--probe-navigation-video", action="store_true", help="Capture consecutive CPU cursor and native NMI navigation images; requires accurate video")
+    parser.add_argument("--probe-navigation-video", action="store_true", help="Capture consecutive CPU cursor and native NMI navigation images")
     parser.add_argument("--trace-restore-queues", action="store_true", help="Trace X2 pause restore subroutines and native transfer queues")
     parser.add_argument("--probe-restore-contexts", type=Path, help="JSON list of controlled stage/objectTile/backgroundTile transfer workloads; not scene captures")
     parser.add_argument("--probe-exit-restore-contexts", type=Path, help="Controlled Escape restore workloads, requires full inventory and eligible stages")
@@ -972,7 +973,8 @@ def main():
     parser.add_argument("--probe-exit-timing", action="store_true", help="Record native exit confirmation wait/fade and player return")
     parser.add_argument("--probe-exit-eligibility", action="store_true", help="Trace paused native stage-exit admission without traversing scenes")
     parser.add_argument("--probe-empty-reserve", action="store_true", help="Trace X1 empty-reserve underflow and compaction")
-    parser.add_argument("--accurate-video", action="store_true", help="Throttle the private emulator to render dynamic reference frames without fast-forward skipping")
+    parser.add_argument("--accurate-video", action="store_true", default=True,
+                        help="Compatibility flag. All pause captures already run at normal speed.")
     parser.add_argument("--probe-reserve-images", action="store_true", help="Capture a focused X2/X3 reserve display sequence")
     parser.add_argument("--probe-reserve-transfer", action="store_true", help="Trace X2/X3 reserve transfer, compaction, mapped input and sound")
     parser.add_argument("--probe-reserve", action="store_true", help="Trace reviewed X1 reserve activation and first HP gain")
@@ -991,8 +993,6 @@ def main():
         raise ValueError("Armor pose stage reload requires --probe-player-armor-poses")
     if args.armor_pose_checkpoint is not None and not args.reload_armor_pose_stage:
         raise ValueError("Armor pose checkpoint selection requires --reload-armor-pose-stage")
-    if args.probe_navigation_video and not args.accurate_video:
-        raise ValueError("Consecutive navigation images require --accurate-video")
     rom, emulator, output = (p.resolve() for p in (args.rom, args.bizhawk, args.output))
     payload = rom.read_bytes()
     if len(payload) % 32768 == 512:
@@ -1027,10 +1027,9 @@ def main():
             p = output / "paths" / entry["System"] / entry["Type"].replace("/", "_")
             p.mkdir(parents=True, exist_ok=True)
             entry["Path"] = str(p)
-    config.update(SoundEnabled=False, SoundThrottle=False, ClockThrottle=args.accurate_video,
-                  VSyncThrottle=False, Unthrottled=not args.accurate_video, SpeedPercent=100, RunInBackground=True,
-                  AcceptBackgroundInput=False, SingleInstanceMode=False, StartPaused=True,
-                  SkipLagFrame=False, FrameSkip=0, AutoMinimizeSkipping=False)
+    # Every probe saves at least the opened menu. Unthrottled BSNES can reuse a
+    # previous video buffer across several frameadvance calls even with FrameSkip=0.
+    _BACKGROUND["configure_visual_capture"](config)
     for key, value in config.items():
         if key.startswith("Recent") and isinstance(value, dict):
             value["AutoLoad"] = False

@@ -60,7 +60,7 @@ event.on_bus_exec(function()
   cues:write(table.concat({emu.framecount()+1,d,r(d+10),emu.getregister("A")&255},",").."\n")cues:flush()
  end
 end,0x8088A2,"Amenhopper native sound queue","System Bus")
-client.SetSoundOn(false)client.speedmode(800)client.unpause()assert(savestate.load(state,true))
+client.SetSoundOn(false)client.speedmode(100)client.unpause()assert(savestate.load(state,true))
 assert(r(0xD1)==2 and r(0xD2)==4 and r(0xD3)==4 and r(0x1F7A)==2,"Expected initialized stage2 gameplay")
 local old=r(0xC13)local records=0
 for i=1,4000 do

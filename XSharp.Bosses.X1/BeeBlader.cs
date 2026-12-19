@@ -6,6 +6,8 @@ using XSharp.Engine.Entities.Enemies;
 using XSharp.Engine.Graphics;
 using XSharp.Engine.Players;
 using XSharp.Gameplay.X2;
+using XSharp.Graphics;
+using XSharp.Graphics.Snes;
 using XSharp.Math.Fixed;
 using XSharp.Math.Fixed.Geometry;
 
@@ -27,14 +29,34 @@ public sealed class BeeBlader : Engine.Entities.Enemies.Minibosses.BeeBlader.Bee
     private EntityReference<BeeBladerDeck> deck;
     private FixedSingle previousLeft, previousRight, publishedLeft, publishedRight;
     private bool ownsLock;
+    private Vector previousView;
     private int breakDelay;
+
+    internal const string IntroPalette = "Bee Blader - Intro";
+    internal static string BodyPalette => Engine.CurrentGame == OriginalGame.X1 &&
+        Engine.CurrentLevel == 0 && Engine.CurrentLevelPackage?.NativeControllersEnabled == true
+        ? IntroPalette : Data.Key;
+    public override byte? OriginalObjectPalette => PaletteName == "flashingPalette" ? (byte)0 : (byte)4;
+
+    // The Intro applies a fixed color to OBJ palettes 4-7 ($CA..CD).
+    // Index 0 is transparent. A hit still selects the independent flash palette.
+    internal static Color[] IntroColors()
+    {
+        var colors = Data.Art.Palette.Select(c => new Color(c[0], c[1], c[2], c[3])).ToArray();
+        colors[0] = Color.Transparent;
+        for (int i = 1; i < colors.Length; ++i)
+            colors[i] = Color.FromBgra(SnesTileRenderer.SubtractFixedColor((uint)colors[i].ToBgra(), 7, 7, 3));
+        return colors;
+    }
 
     [Precache]
     internal static void Precache()
     {
         EnemyDefinition.Precache(Data);
+        Engine.PrecachePalette(IntroPalette, IntroColors());
         Engine.PrecacheEntityAssets<BeeBladerShot>();
         Engine.PrecacheEntityAssets<BeeBladerDeck>();
+        Engine.PrecacheEntityAssets<BeeBladerRotor>();
         Engine.PrecacheEntityAssets<SnesObjectPoolController>();
         if (Engine.Content.GetDefaultActorType(OriginalGame.X1, 0x27) is { } child)
             Engine.PrecacheEntityAssets(child);
@@ -53,9 +75,18 @@ public sealed class BeeBlader : Engine.Entities.Enemies.Minibosses.BeeBlader.Bee
     public override bool CanSpawnFromProximity() => base.CanSpawnFromProximity() &&
         (Engine.Player == null || Engine.Player.Origin.X.Floor() <= Origin.X.Floor());
 
+    public override void Spawn()
+    {
+        base.Spawn();
+        Visible = false;
+    }
+
     protected override void OnSpawn()
     {
         base.OnSpawn();
+        PaletteName = BodyPalette;
+        previousView = Engine.WorldCameraLeftTop;
+        Visible = false;
         KillOnOffscreen = CheckCollisionWithWorld = CheckCollisionWithSolidSprites = false;
         Animating = false;
         Invincible = true;
@@ -125,6 +156,8 @@ public sealed class BeeBlader : Engine.Entities.Enemies.Minibosses.BeeBlader.Bee
             RetireForProximity();
             return;
         }
+        if (FrameCounter == 0)
+            BeeBladerRotor.Emit(this, CameraEventSlotAddress);
         if (breakDelay > 0 && --breakDelay == 0)
             DeckBreak?.Invoke(this);
 
@@ -141,10 +174,18 @@ public sealed class BeeBlader : Engine.Entities.Enemies.Minibosses.BeeBlader.Bee
             PlayNativeSound(effect.Sound, "Bee Blader wreck explosion");
             Engine.SpawnX1ImpactExplosion((effect.X, effect.Y));
         }
+        int previousHealth = m.Health;
+        bool submit = m.Phase != BeeBladerPhase.Waiting;
         var action = m.Advance(player.Origin.X.Floor(), clock,
             m.Health - Health.Floor(), m.Choosing ? Engine.RNG.NextValue() : 0,
             deployed, DeckSurfaceY, LandingSurfaceY, resolveDamage: native ? ResolveDamage : null);
         Present();
+        // $82:BC66 -> $80:9AA6. A hit dims the whole display for this update.
+        if (m.Health < previousHealth && BodyPalette == IntroPalette)
+            Engine.LimitFrameBrightness(14);
+        // $82:B964 exits without submitting, even on the threshold tick.
+        // The body is processed before camera scrolling, the rotor afterwards.
+        Visible = submit && BeeBladerRotorMotion.InDrawWindow(Origin, previousView.X.Floor(), previousView.Y.Floor());
         // $82:BCCD checks the downward speed before either bounce replaces it.
         if ((m.Step >= 2 && m.Upward < 0 || action is BeeBladerAction.BreakDeck or BeeBladerAction.Bounce or BeeBladerAction.Finish) &&
             m.Health == 0 && player.Alive && !player.Dying && !player.GodMode && !player.NoClip &&
@@ -218,6 +259,9 @@ public sealed class BeeBlader : Engine.Entities.Enemies.Minibosses.BeeBlader.Bee
 
     public void OnCameraUpdated()
     {
+        // Save the complete previous scroll, including the shake that will
+        // advance before the next entity pass.
+        previousView = Engine.WorldCameraLeftTop;
         if (!OwnsBounds() || MarkedToRemove)
             return;
         var camera = Engine.Camera;

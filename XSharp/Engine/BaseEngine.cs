@@ -2288,6 +2288,7 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
         lastCameraLeftTop = Camera != null ? Camera.LeftTop : Vector.NULL_VECTOR;
 
         FrameCounter++;
+        frameBrightnessLimit = 15;
 
         if (!Editing)
         {
@@ -2740,7 +2741,7 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
         paused = false;
         ResetNativePauseTransition();
         ResetHeadImpactShake();
-        SceneBrightness = 15;
+        SceneBrightness = frameBrightnessLimit = 15;
         lock (this)
         {
             loadingLevel = true;
@@ -3353,7 +3354,7 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
         }
         Stage.RenderAdditionalGameplayLayers(this);
         SetRenderTarget(0, backBuffer);
-        int brightness = NativePauseStageBrightness ?? SceneBrightness;
+        int brightness = NativePauseStageBrightness ?? GameplayBrightness;
         nativePauseStageBrightnessApplied = brightness < 15 &&
             TryDrawTextureWithSnesBrightness(stageTexture, brightness);
         if (!nativePauseStageBrightnessApplied)

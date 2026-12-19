@@ -13,6 +13,9 @@ from audit_x1_intro import CLIPS, SIZE, extract
 from audit_x1_lifetimes import PLACEMENTS
 from x1_highway import audit_highway
 from x1_lemon_impacts import audit_lemon_impacts
+from x1_bee_rotor import audit_bee_rotor
+from x1_crusher_debris import audit_crusher_debris
+from x1_crusher_chain import audit_crusher_chain, audit_crusher_burst
 from x1_highway_effects import audit_highway_effects, ImportedBeeImpactAudit
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -376,6 +379,30 @@ def audit_bee_rounds(entities, frame):
     return native == actual
 
 
+def audit_bee_display(entities, frame, brightness):
+    # Waiting is a hidden phase. A pending placement must also match both
+    # coordinates with the previous owner's fractions before initialization.
+    native = [frame[i:i+64] for i in range(0x0E68, 0x1228, 64)
+              if frame[i] and frame[i+10] == 0x22]
+    actual = [e for e in entities if e['type'] == 'BeeBlader' and not e['MarkedToRemove']]
+    if not native and not actual:
+        return None
+    def position(z):
+        return (int.from_bytes(z[4:7], 'little') << 8, int.from_bytes(z[7:10], 'little') << 8)
+    result = dict(beeDisplayAllocation=(
+        Counter((not z[1], *position(z), bool(z[14] & 128)) for z in native) ==
+        Counter((e['Spawning'], e['x'], e['y'], e['sprite']['Visible']) for e in actual)))
+    actors = [e for e in actual if not e['Spawning']]
+    slots = [z for z in native if z[1]]
+    if slots or actors:
+        result['beeDisplayPalette'] = (
+            Counter((position(z), (z[17] >> 1) & 7) for z in slots) ==
+            Counter(((e['x'], e['y']), {'Bee Blader - Intro': 4, 'flashingPalette': 0}.get(
+                e['sprite'].get('beePalette'))) for e in actors))
+        result['beeDisplayBrightness'] = brightness == frame[0xB3]
+    return result
+
+
 def audit_bee_blader(entities, frame):
     # $82:B88F, $82:BD58. Timer $34 is not initialized until hover.
     # A pending camera placement still contains the previous actor's data.
@@ -508,6 +535,11 @@ def compare(rows, native, scene, first, last, trace, clip, *, imported=False):
                 diff.setdefault('beeBladerMotionControl', j)
         for audit, presence in ((audit_highway, 'highwayPresent'), (audit_highway_effects, 'highwayEffectPresent'),
                                 (audit_lemon_impacts, 'lemonImpactPresent'),
+                                (lambda es, f: audit_bee_display(es, f, sample.get('GameplayBrightness')), 'beeDisplayPresent'),
+                                (audit_bee_rotor, 'beeRotorPresent'),
+                                (audit_crusher_debris, 'crusherDebrisPresent'),
+                                (audit_crusher_chain, 'crusherChainPresent'),
+                                (audit_crusher_burst, 'crusherBurstPresent'),
                                 (bee_import, 'importedBeeImpactPresent')):
             measurements = audit(sample['entities'], frame)
             if measurements is not None:
@@ -746,7 +778,18 @@ def check_regressions(result):
             (225, ('gunVoltPresent', 'gunVoltPositionHP', 'gunVoltControl')),
             (628, ('crusherPresent', 'crusherMotionHP')),
             (640, ('crusherHeadPresent', 'crusherHeadMotionHP')),
-            (380, ('beeBladerPresent', 'beeBladerMotionControl')),
+            (380, ('beeBladerPresent', 'beeBladerMotionControl', 'beeDisplayPalette', 'beeDisplayBrightness')),
+            (381, ('beeDisplayPresent', 'beeDisplayAllocation')),
+            (307, ('beeRotorPresent', 'beeRotorAllocation', 'beeRotorPosition', 'beeRotorAnimation', 'beeRotorSoundClock')),
+            (40, ('beeRotorReleaseMotion',)),
+            (249, ('crusherChainPresent', 'crusherChainAllocation', 'crusherChainPosition',
+                   'crusherChainAnimation', 'crusherChainVisibility')),
+            (46, ('crusherBurstPresent', 'crusherBurstAllocation', 'crusherBurstPosition',
+                  'crusherBurstAnimation', 'crusherBurstVisibility')),
+            (451, ('crusherDebrisPresent', 'crusherDebrisAllocation', 'crusherDebrisPosition', 'crusherDebrisVelocity',
+                   'crusherDebrisAnimation', 'crusherDebrisTimer', 'crusherDebrisVisibility')),
+            (304, ('lemonImpactPresent', 'lemonImpactAllocation', 'lemonImpactPosition',
+                   'lemonImpactSource', 'lemonImpactAnimation')),
             (242, ('beeRoundsPresent', 'beeRoundsMotionControl')),
             (656, ('busterPresent', 'busterPositions', 'busterMotion')),
             (1146, ('actorsPresent', 'actorRoster', 'actorPositions'))):
@@ -875,7 +918,12 @@ def check_regressions(result):
             (30, ('importedBeeImpactMotion', 'importedBeeImpactAnimation', 'importedBeeImpactRetention')),
             (258, ('busterPresent', 'busterMotion')),
             (33, ('ballPresent', 'ballMotionControl')),
-            (357, ('beeBladerPresent', 'beeBladerMotionControl')),
+            (357, ('beeBladerPresent', 'beeBladerMotionControl', 'beeDisplayPalette', 'beeDisplayBrightness')),
+            (358, ('beeDisplayPresent', 'beeDisplayAllocation')),
+            (298, ('beeRotorPresent', 'beeRotorAllocation', 'beeRotorPosition', 'beeRotorAnimation', 'beeRotorSoundClock')),
+            (46, ('beeRotorReleaseMotion',)),
+            (146, ('lemonImpactPresent', 'lemonImpactAllocation', 'lemonImpactPosition',
+                   'lemonImpactSource', 'lemonImpactAnimation')),
             (218, ('beeRoundsPresent', 'beeRoundsMotionControl')),
             (391, ('actorsPresent', 'actorRoster', 'actorPositions'))]:
         for metric in metrics:

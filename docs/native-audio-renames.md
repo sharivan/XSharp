@@ -25,6 +25,7 @@ Another format, encoder or quality may change original cache filenames; game/con
 | X1 | `d5812b4548169d18593b23be7fe4e99ab5717628b008f2f4dd3b4a54059b929c.flac` | `x1-10-weapon-ricochet.flac` |
 | X1 | `d0e6007fbf12cb5741b4e92af1f98dd5a88de37b6f30ac545320a04a28c942e7.flac` | `x1-11-enemy-damage.flac` |
 | X1 | `e71331309b862da9afb03c0f38affff2d6b2b4004328c73b2be0ca7076537255.flac` | `x1-13-boss-damage.flac` |
+| X1 | `f62f8c6094970ef2964cbbdc0d0e1caf8b1e8b56acfd90536d35283d6646cdbd.flac` | `x1-1C-bee-blader-rotor.flac` |
 | X1 | `a7a6a698454b55bca81a5ff2b6737fe5d7d02a4d2d66199502dce468aefced7a.flac` | `x1-1E-enemy-missile-launch.flac` |
 | X1 | `2338dc1c2f5704c8391a94e0b3e97b84c9241793faddd8a10483f77413c76c62.flac` | `x1-20-crag-man-terrain-landing.flac` |
 | X1 | `2623d011a1122eb8b4cc92d893ec7f1dcee22c5ed871e9e2ecc6a68dcdc38ff0.flac` | `x1-21-mechanical-breakup.flac` |
@@ -155,4 +156,4 @@ Another format, encoder or quality may change original cache filenames; game/con
 | X3 | `f6289acf865f9556b1ac9d519ba9f077e438e6daa520299d0dc0044adde71f00.flac` | `x3-5A-stage-exit-unavailable.flac` |
 | X3 | `38a8cd9738337c2609c8af1d35200b031020b65c84b545a65df0f66111a9fcd6.flac` | `x3-5B-dr-light-capsule-theme.flac` |
 
-Current inventory: 142 renamed audio files and 142 renamed individual manifests.
+Current inventory: 143 renamed audio files and 143 renamed individual manifests.

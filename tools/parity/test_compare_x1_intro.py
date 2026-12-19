@@ -129,6 +129,27 @@ class IntroTests(unittest.TestCase):
         del body['bee']
         self.assertEqual(self.score()['firstMismatch']['beeBladerMotionControl'], 1)
 
+    def test_bee_placement_is_hidden_and_damage_dims_the_scene(self):
+        z = memoryview(self.scene)[SIZE+0xE68:SIZE+0xEA8]
+        z[0], z[10], z[4] = 1, 0x22, 192
+        bee = dict(type='BeeBlader', Spawning=True, MarkedToRemove=False, x=192 << 8, y=0,
+                   sprite=dict(vx=0, vy=0, hp=1 << 16, frame=0, Visible=False),
+                   bee=dict(phase=8, Step=0, Timer=0, Recoil=0))
+        self.trace['entities'].append(bee)
+        self.assertEqual(self.score()['exact']['beeDisplayAllocation'], 1)
+        bee['sprite']['Visible'] = True
+        self.assertEqual(self.score()['firstMismatch']['beeDisplayAllocation'], 1)
+        bee['Spawning'] = False
+        z[1], z[14], z[17], z[39] = 8, 129, 0x21, 1
+        self.scene[SIZE+0xB3] = self.trace['GameplayBrightness'] = 14
+        bee['sprite']['beePalette'] = 'flashingPalette'
+        for k in ('beeDisplayAllocation', 'beeDisplayPalette', 'beeDisplayBrightness'):
+            self.assertEqual(self.score()['exact'][k], 1)
+        bee['sprite']['beePalette'] = 'Bee Blader - Intro'
+        self.trace['GameplayBrightness'] = 15
+        for k in ('beeDisplayPalette', 'beeDisplayBrightness'):
+            self.assertEqual(self.score()['firstMismatch'][k], 1)
+
     def test_gunvolt_requires_hp_and_attack_phase_even_if_hidden(self):
         z = memoryview(self.scene)[SIZE+0xEA8:SIZE+0xEE8]
         z[0], z[1], z[10], z[19], z[23], z[39] = 1, 4, 0x29, 3, 0x80, 0x82

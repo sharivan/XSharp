@@ -2,6 +2,8 @@
 -- Pass an explicit copy of MMX2_CannonDriver_IntroCapture.lua as argument3.
 local out,state,controlCapture=...
 assert(controlCapture,"Supply the existing introductory capture script")
+-- Palette changes may need screenshots beyond the first 40 body images.
+client.speedmode(100)
 local function r(a)return memory.read_u8(a,"WRAM")end
 local function w(a)return memory.read_u16_le(a,"WRAM")end
 local function t(a)return memory.read_u24_le(a,"WRAM")end
@@ -14,13 +16,9 @@ event.onframeend(function()
  for d=0xD18,0x1098,64 do
   if r(d)>0 and r(d+10)==12 and r(d+11)==0 and r(d+1)==2 then
    local flags=r(d+0x11)local palette=flags>>1&7
-   -- Keep the short visual window at normal speed. Accelerated display
-   -- refresh can repeat cached screenshots despite new native CPU frames.
-   if images==0 then client.speedmode(100)end
    trace:write(table.concat({emu.framecount(),d,flags,palette,r(d+0x17)&127,t(d+4),t(d+7),w(0x1E5D),w(0x1E60)},",").."\n")trace:flush()
    if images<40 then
     images=images+1 client.screenshot(out.."/body-frame-"..emu.framecount()..".png")
-    if images==40 then client.speedmode(800)end
    end
    if not seen[palette]then
     seen[palette]=true

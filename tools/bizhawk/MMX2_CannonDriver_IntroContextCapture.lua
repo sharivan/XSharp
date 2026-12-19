@@ -33,7 +33,7 @@ end,0x03EAC3,"Cannon ambient initializer","System Bus")
 event.on_bus_exec(function()
  local d=emu.getregister("D")if active[d]then draws[d]=true active[d].cx=w(0x1E5D)active[d].cy=w(0x1E60)end
 end,0x03EBD3,"Cannon ambient draw","System Bus")
-client.SetSoundOn(false)client.speedmode(800)client.unpause()
+client.SetSoundOn(false)client.speedmode(100)client.unpause()
 if state then assert(savestate.load(state,true))else
  local ready=false
  for i=1,4000 do

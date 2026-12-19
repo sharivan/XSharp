@@ -382,7 +382,11 @@ Regenerate the binary and editable Intro together with
 The art recipe is `docs/enemies/x1-bee-blader-art-recipes.json`.
 Use EnemyExtractor with `--rom <X1-USA-1.0> --ids 22 --output <packets>`,
 then `--rom <X1-USA-1.0> --packets <packets> --recipe docs/enemies/x1-bee-blader-art-recipes.json --output <art>`.
-The ship and deck use assemblies $2F and $27 respectively.
+The ship, deck and rotor use assemblies $2F, $27 and $36 respectively.
+Copy the generated `BeeBladerRotor.json` and `BeeBladerRotor.png` into
+`XSharp.Bosses.X1/Assets/Enemies` before building. These optional files
+stay local. Without them the rotor draws a simple mechanical approximation,
+and the pixel audit requires the local atlas.
 
 The `--x1-bee-blader` option in XSharp.LevelSmoke uses the exported level.
 It supplies attack choices and controlled hits, checks both types of
@@ -1918,9 +1922,115 @@ render. Its last value stays at six. The TAScar audit distinguishes
 these impacts by slot, source, position and animation, including all
 37 samples containing impacts in the paced run.
 
-The first two encounters still show small-effect allocation differences.
-The opening needs more effect coverage from sample 1389. The second
-encounter lacks the independent rotor from sample 328, followed by
-impact slot differences from sample 371. In the latter run all 258
-samples containing buster projectiles agree in position and motion.
-Impact records are separate actors and still require verification.
+#### Shared effect pool and Bee Blader presentation
+
+The first displaced buster impact occurred while Crusher parts were
+occupying slots in the original. The seven links, hidden burst and six
+terrain fragments now share allocation with buster impacts and the
+rotor. The first paced run matches all 249 chain, 46 burst and 451
+fragment observations. Both runs agree on all 304 and 146 impact
+observations including allocation, position, source and animation.
+The previous count of 327 in the first clip was the union of occupied
+samples from both sides, including false positives.
+
+The body is allocated at 2030 / 327 and first initialized at Y=240
+at 2031 / 328. $82:B964 waits until the player passes the ship's X
+minus 128. The threshold update at 2044 / 342 still returns without
+drawing. The first visible descent updates are 2045 / 343, followed
+by hover at 2062 / 368. The Intro applies fixed-color subtraction
+(7, 7, 3) to OBJ palette 4. Damage selects palette 0 on the body and
+$82:BC66 calls $80:9AA6 to lower brightness by one for that update.
+The rotor retains palette 4. The original draw window uses the prior
+camera origin, including shake.
+
+$82:B8FB reserves the rotor as a separate $1F effect in the small
+pool. $82:F465 uses the address of its owner, copies pixel words
+while retaining slot fractions, and advances four images from $AF:BE76.
+$82:806E checks the previous position for the six-update $1C sound
+timer. $82:F4B7 starts the launch when the ship is destroyed. Position
+integration begins on the following update. All 307 / 298 rotor
+observations and 40 / 46 detached motion observations agree in the
+reference-paced runs.
+
+The [presentation comparison](bee-presentation.json) projects XSharp's
+selected sprite images, palette, brightness and camera onto the 256 by 224
+viewport. The image following update N is compared with presentation N+1.
+The body first contributes pixels at 2046 / 344, the rotor at 2055 / 353.
+All 9,048 and 11,621 tested rotor pixels match. Of 120,548 and 150,443
+body pixels, 1,343 and 5,189 differ. These counts include shots in front
+of the body and 27 pixels on the right edge in frame 345. No occlusion
+mask or frame-specific exceptions were applied. This comparison covers
+opaque actor pixels only. It cannot certify the entire composited image
+or either movie's full scene parity.
+
+To recheck, add `--screenshot-window 2028 2078` and
+`--screenshot-window 325 383` respectively to the normal captures
+for clips 0 and 1. Run the slot comparison first to produce the two
+paced traces. With local art installed, run
+
+```powershell
+python tools/parity/audit_x1_bee_presentation.py CAPTURES/0 CAPTURES/1 REPLAYS --check docs/parity/x1-intro/bee-presentation.json
+```
+
+## Frame advance and visual references
+
+Use the normal-speed private launcher for visual references. A Lua call to
+`emu.frameadvance()` yields until the next emulated frame. With the main
+window paused it waited at frame zero until the watchdog fired. With
+unthrottled playback the core advanced through every sampled update but
+BizHawk reused some video buffers. In the two moving entrance intervals
+there were only 18 and 21 distinct PNGs for 51 and 59 presentations.
+With the clock set to 100%, all 51 and 59 images were distinct. The low
+WRAM dumps and CSV traces were byte-identical between the two modes over
+3,120 samples including both initial states.
+
+BizHawk 2.11 `MainForm.SyncThrottle` sets the unthrottled signal when
+Unthrottled or IsTurboing is active. `Throttle.Step` can then override the
+skip count even when FrameSkip is zero. `MainForm.StepRunLoop_Core` can
+suppress rendering, and a screenshot only reads the available buffer.
+Our optional `--frame-advance` test leaves fast-forward and turbo off,
+disables the host clock wait and releases exactly one update at a time.
+The script pauses before sampling, checks the emulator's frame counter,
+and refuses a turbo frame. This mode is separate from `--logic-only`,
+which allows unthrottled execution and produces no screenshots.
+
+To reproduce the [second movie check](frame-advance.json), run the following
+from the repository root. Use the original user movie and matching Rev 1 ROM.
+The capture directories must be new or empty. Each execution runs muted on a
+private desktop with its own config and copy of the movie.
+
+```powershell
+$common = @('tools/parity/capture_x1_ride_armor_movie.py',
+    '--rom', $rom, '--movie', $movie, '--bizhawk', $emuhawk,
+    '--audit-frames', '--timeout', '360')
+python @common --output normal
+python @common --output stepped --frame-advance
+python tools/parity/compare_frame_advance.py normal stepped
+```
+
+All 704 PNGs matched byte for byte at the corresponding indices, including
+the initial sample and legitimate repeats (691 distinct images). Every WRAM,
+VRAM, CGRAM and OAM hash matched at the same index. The trace and the 8 KiB
+low WRAM snapshots also matched. The ordered image digest in the report is
+SHA-256 over the concatenated binary SHA-256 digests in frame order.
+Elapsed times include starting the emulator, loading the movie, collecting
+hashes and writing all images. This single run cannot establish a general
+speedup. The result applies to this movie and BSNESv115+ in BizHawk 2.11.
+It does not certify internal CPU, DSP or PPU state outside the sampled data,
+other cores, or XSharp gameplay.
+
+### Earlier evidence
+
+* Repeated the Penguin camera run in [the camera notes](../../physics-camera-presentation.md)
+  on Snes9x at 100% with frame skipping disabled. All 27 camera PNGs and
+  `camera-presentation.csv` were byte-identical to the committed files, even
+  though the original manifest did not request accurate video.
+* [Pause transfers](../pause-menus/native-reserve-transfers.json) and
+  [Cannon Driver](../../enemies/native/cannon-driver-validation.md) already
+  document corrections to stale frames. The former rechecked ten captures,
+  and the latter compared 40 presentations after removing frame skipping.
+* Static evidence such as the Hadouken silhouette, weapon HUD icon crops
+  and illustrative PNGs for Iceless and Penguin stage entry should only be
+  used for appearance. Capture again at normal speed before using them to
+  establish exact display timing. CPU observations alone cannot certify
+  which image was displayed.

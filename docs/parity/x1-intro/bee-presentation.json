@@ -1,0 +1,131 @@
+[
+  {
+    "movie": "X1 Intro Stage (ultil first Bee Blade).bk2",
+    "movieSHA256": "C2F0ED20BDD67B85FE3E4C8A5FAEE170A1D08396CB8EB467AD4E7A658A362E2B",
+    "core": "BSNESv115+",
+    "firstFrame": 2028,
+    "lastFrame": 2078,
+    "uniqueImages": 51,
+    "firstProjected": {
+      "BeeBlader": 2046,
+      "BeeBladerRotor": 2055
+    },
+    "opaqueSamples": {
+      "BeeBlader": 120548,
+      "BeeBladerRotor": 9048
+    },
+    "differentSamplesByFrame": {
+      "2066": {
+        "BeeBlader": 16
+      },
+      "2070": {
+        "BeeBlader": 16
+      },
+      "2071": {
+        "BeeBlader": 75
+      },
+      "2072": {
+        "BeeBlader": 139
+      },
+      "2073": {
+        "BeeBlader": 147
+      },
+      "2074": {
+        "BeeBlader": 269
+      },
+      "2075": {
+        "BeeBlader": 270
+      },
+      "2076": {
+        "BeeBlader": 132
+      },
+      "2077": {
+        "BeeBlader": 140
+      },
+      "2078": {
+        "BeeBlader": 139
+      }
+    }
+  },
+  {
+    "movie": "X1 Intro Stage (ultil second Bee Blade).bk2",
+    "movieSHA256": "B07B5F5E0F75FC2255B466495661C29752B6ADC700DDECBE0A209702FE4A1866",
+    "core": "BSNESv115+",
+    "firstFrame": 325,
+    "lastFrame": 383,
+    "uniqueImages": 59,
+    "firstProjected": {
+      "BeeBlader": 344,
+      "BeeBladerRotor": 353
+    },
+    "opaqueSamples": {
+      "BeeBlader": 150443,
+      "BeeBladerRotor": 11621
+    },
+    "differentSamplesByFrame": {
+      "345": {
+        "BeeBlader": 27
+      },
+      "364": {
+        "BeeBlader": 53
+      },
+      "365": {
+        "BeeBlader": 246
+      },
+      "366": {
+        "BeeBlader": 322
+      },
+      "367": {
+        "BeeBlader": 673
+      },
+      "368": {
+        "BeeBlader": 769
+      },
+      "369": {
+        "BeeBlader": 446
+      },
+      "370": {
+        "BeeBlader": 453
+      },
+      "371": {
+        "BeeBlader": 168
+      },
+      "372": {
+        "BeeBlader": 218
+      },
+      "373": {
+        "BeeBlader": 278
+      },
+      "374": {
+        "BeeBlader": 278
+      },
+      "375": {
+        "BeeBlader": 232
+      },
+      "376": {
+        "BeeBlader": 242
+      },
+      "377": {
+        "BeeBlader": 217
+      },
+      "378": {
+        "BeeBlader": 208
+      },
+      "379": {
+        "BeeBlader": 65
+      },
+      "380": {
+        "BeeBlader": 72
+      },
+      "381": {
+        "BeeBlader": 94
+      },
+      "382": {
+        "BeeBlader": 48
+      },
+      "383": {
+        "BeeBlader": 80
+      }
+    }
+  }
+]

@@ -107,7 +107,8 @@ public partial class CommonEnemyIntegrationTests : IDisposable
         if (actorType == typeof(XSharp.Enemies.X1.Crusher))
         {
             var actions = Get<Dictionary<string, PrecacheAction>>("precacheActions");
-            foreach (var type in new[] { typeof(XSharp.Enemies.X1.CrusherHead), typeof(XSharp.Enemies.X1.CrusherChain), typeof(XSharp.Enemies.X1.CrusherBurst) })
+            foreach (var type in new[] { typeof(XSharp.Enemies.X1.CrusherHead), typeof(XSharp.Enemies.X1.CrusherChain), typeof(XSharp.Enemies.X1.CrusherBurst),
+                typeof(XSharp.Enemies.X1.CrusherDebris) })
                 actions[type.AssemblyQualifiedName!] = new PrecacheAction(type) { Called = true };
         }
         if (actorType == typeof(XSharp.Enemies.X2.DiskBoy08))

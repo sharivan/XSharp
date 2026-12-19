@@ -49,6 +49,21 @@ internal static partial class Program
                 type = e.GetType().Name, e.Index, e.Alive, e.Spawning, e.MarkedToRemove,
                 effectSlot = (e as IX1SmallPoolEffect)?.NativeSlot,
                 sourceShot = (e as XSharp.Engine.Entities.Effects.X1LemonImpact)?.SourceShot,
+                crusherAnimation = e switch
+                {
+                    XSharp.Enemies.X1.CrusherChain link => link.AnimationState,
+                    XSharp.Enemies.X1.CrusherBurst burst => burst.AnimationState,
+                    _ => null
+                },
+                crusherDebris = e is XSharp.Enemies.X1.CrusherDebris debris ? new
+                {
+                    debris.Variant, Image = debris.Motion?.Image, Timer = debris.Motion?.Timer,
+                    XSharp.Enemies.X1.CrusherDebrisMotion.Gravity
+                } : null,
+                beeRotor = e is XSharp.Bosses.X1.BeeBladerRotor rotor ? new
+                {
+                    rotor.OwnerAddress, rotor.Motion.Phase, rotor.Motion.Image, rotor.Motion.SoundTimer, rotor.Motion.Gravity
+                } : null,
                 gunVolt = e is XSharp.Engine.Entities.Enemies.GunVolt.GunVolt gun ? gun.OriginalControl : null,
                 highway = e is XSharp.Enemies.X1.HighwayCollapse { Motion: { } road } ? new
                 {
@@ -75,6 +90,7 @@ internal static partial class Program
                 sprite = e is Sprite s ? new
                 {
                     s.Visible, s.CurrentAnimationIndex, frame = s.CurrentAnimation?.CurrentFrame,
+                    beePalette = s is XSharp.Bosses.X1.BeeBlader or XSharp.Bosses.X1.BeeBladerRotor ? s.PaletteName : null,
                     vx = s.Velocity.X.RawValue, vy = -s.Velocity.Y.RawValue, hp = s.Health.RawValue
                 } : null,
                 phase = e switch
@@ -96,7 +112,7 @@ internal static partial class Program
         };
         trace.WriteLine(JsonSerializer.Serialize(new
         {
-            clip, frame, upload, rescuePlayer, exitPhase = player?.VictoryPhase.ToString(),
+            clip, frame, upload, rescuePlayer, engine.GameplayBrightness, exitPhase = player?.VictoryPhase.ToString(),
             exitWait = player?.VictoryTimer, entities
         }));
     }

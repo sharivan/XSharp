@@ -288,6 +288,10 @@ SpriteBatchTest2/
 /XSharp/Assets/Sounds/Native/X3/
 /XSharp/Assets/Sounds/NativeMusicMp3/
 
+# Optional X1 Intro rotor rendered locally from the user's enemy art package.
+/XSharp.Bosses.X1/Assets/Enemies/BeeBladerRotor.png
+/XSharp.Bosses.X1/Assets/Enemies/BeeBladerRotor.json
+
 # Regenerable editable snapshots; copy a project elsewhere before authoring edits.
 /XSharp.LevelSandbox/Assets/LevelSources/
 

@@ -2,6 +2,7 @@
 using System.Dynamic;
 using System.Reflection;
 using System.Runtime.ExceptionServices;
+using XSharp.Bosses.X1;
 using XSharp.Engine;
 using XSharp.Engine.Content;
 using XSharp.Engine.Entities;
@@ -16,12 +17,20 @@ namespace XSharp.Render.Tests;
 
 public sealed class CameraPresentationProductionTests
 {
-    private sealed class HostTheoryAttribute : TheoryAttribute
+    private class HostTheoryAttribute : TheoryAttribute
     {
         public HostTheoryAttribute()
         {
             if (!Directory.Exists(Environment.GetEnvironmentVariable("XSHARP_TEST_GRAPHICS_HOST")))
                 Skip = "Provide the complete host; the regression runner discovers local assets.";
+        }
+    }
+    private sealed class RotorTheoryAttribute : HostTheoryAttribute
+    {
+        public RotorTheoryAttribute()
+        {
+            if (typeof(BeeBlader).Assembly.GetManifestResourceInfo("XSharp.Bosses.X1.Assets.Enemies.BeeBladerRotor.json") == null)
+                Skip = "The local Bee Blader rotor atlas is not embedded in this build.";
         }
     }
     private sealed class CameraProbeEngine : SdlEngine
@@ -41,6 +50,13 @@ public sealed class CameraPresentationProductionTests
         protected override XSharp.Engine.Sound.SoundChannel CreateSoundChannel(float volume = 1)
             => new XSharp.Engine.Sound.NAudioSoundChannel(volume) { Muted = true };
         public List<(Vector Position, int Size)> RoadCells { get; } = [];
+        public List<(XSharp.Graphics.ITexture Texture, FadingControl Owner, Vector Position)>? SpriteDraws { get; set; }
+        public override void RenderSprite(XSharp.Graphics.ITexture texture, XSharp.Engine.Graphics.Palette palette,
+            FadingControl fading, Box box, XSharp.Math.Geometry.Matrix transform, int repeatX = 1, int repeatY = 1)
+        {
+            base.RenderSprite(texture, palette, fading, box, transform, repeatX, repeatY);
+            SpriteDraws?.Add((texture, fading, box.LeftTop));
+        }
         public override bool TryRenderRegion(XSharp.Graphics.ITexture texture, XSharp.Engine.Graphics.Palette palette,
             FadingControl fading, Box source, Vector position, XSharp.Math.Geometry.Matrix transform)
         {
@@ -105,6 +121,51 @@ public sealed class CameraPresentationProductionTests
             Assert.Equal(0x3B, (int)layout.GetMapFrom(support - (32, 0)).CollisionData);
             Assert.True(sawChips, $"No debris drawn using {driver}, player at {engine.Player.Origin}");
             Assert.True(positions.Count > 8, $"No falling slab drawn using {driver}, player at {engine.Player.Origin}");
+        });
+    }
+
+    [RotorTheory]
+    [InlineData("direct3d11")]
+    [InlineData("opengl")]
+    public void IntroDrawsAllFourRotorImagesAboveBeeBladerAtTheirNativePivots(string driver)
+    {
+        RunHost(driver, "00", engine =>
+        {
+            engine.Player.GodMode = true;
+            engine.Player.Origin = (2528, 351);
+            engine.Player.Velocity = Vector.NULL_VECTOR;
+            engine.Camera.SetOrigin(engine.Player.Origin);
+            engine.Camera.FocusOn = engine.Player;
+            engine.Entities.OfType<CameraEventSpawner>().Single().RestartScan();
+            engine.Input = GameKeys.RIGHT;
+            bool heardRotor = false;
+            engine.NativeSoundRequested += request =>
+                heardRotor |= request is { Game: OriginalGame.X1, Command: 0x1C, Source: "BeeBladerRotor" };
+            Vector[] pivots = [(74, 52), (52, 51), (20, 49), (36, 51)];
+            var images = new HashSet<int>();
+            var draws = engine.SpriteDraws = [];
+            for (int i = 0; i < 300 && (images.Count < 4 || !heardRotor); i++)
+            {
+                draws.Clear();
+                BaseEngine.RunSingleFrame();
+                var ship = engine.Entities.OfType<BeeBlader>().SingleOrDefault(s => s.Alive && s.Visible);
+                if (ship == null)
+                    continue;
+                var rotor = engine.Entities.OfType<Sprite>().SingleOrDefault(s => s.Alive && s.Visible &&
+                    s.GetType().FullName == "XSharp.Bosses.X1.BeeBladerRotor");
+                if (rotor == null)
+                    continue;
+                int bodyDraw = draws.FindIndex(d => d.Owner == ship.FadingControl);
+                int rotorDraw = draws.FindIndex(d => d.Owner == rotor.FadingControl);
+                Assert.True(bodyDraw >= 0 && rotorDraw > bodyDraw, $"{driver}/{i}: body {bodyDraw}, rotor {rotorDraw}");
+                int image = rotor.CurrentAnimation.CurrentFrame;
+                Assert.InRange(image, 0, 3);
+                Assert.Same(rotor.SpriteSheet.GetFrameSequence("Original")[image].Texture, draws[rotorDraw].Texture);
+                Assert.Equal(ship.PixelOrigin - pivots[image], draws[rotorDraw].Position);
+                images.Add(image);
+            }
+            Assert.Equal(4, images.Count);
+            Assert.True(heardRotor, $"{driver}: missing Bee Blader rotor sound request.");
         });
     }
 

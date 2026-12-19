@@ -12,6 +12,15 @@ import types
 import uuid
 
 
+def configure_visual_capture(config):
+    """Keep each frameadvance paired with a new PPU presentation in a private config."""
+    config.update(SoundEnabled=False, SoundThrottle=False, ClockThrottle=True,
+                  VSyncThrottle=False, SuperHawkThrottle=False, Unthrottled=False,
+                  SpeedPercent=100, SpeedPercentAlternate=100, TurboSeek=False, RunInBackground=True,
+                  AcceptBackgroundInput=False, SingleInstanceMode=False, StartPaused=True,
+                  SkipLagFrame=False, FrameSkip=0, AutoMinimizeSkipping=False)
+
+
 class _Desktop:
     def __init__(self):
         self.name = "XSharp.BizHawk." + uuid.uuid4().hex

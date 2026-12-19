@@ -7,6 +7,7 @@ import json
 import shutil
 import runpy
 import subprocess
+import time
 import zipfile
 from pathlib import Path
 
@@ -29,7 +30,21 @@ def main():
                         help="Read-only CPU write callbacks for player position during this movie interval")
     parser.add_argument("--rng-window", type=int, nargs=2, metavar=("FIRST", "LAST"),
                         help="Record X1 RNG entry and low WRAM return stack without modifying gameplay")
+    parser.add_argument("--logic-only", action="store_true",
+                        help="Allow unthrottled WRAM analysis, with no screenshots")
+    parser.add_argument("--frame-advance", action="store_true",
+                        help="Pause on every update without waiting for the host clock (no turbo or frame skip)")
+    parser.add_argument("--audit-frames", action="store_true",
+                        help="Save every PNG and hash available WRAM and PPU memory domains at each step")
+    parser.add_argument("--screenshot-window", type=int, nargs=2, metavar=("FIRST", "LAST"),
+                        help="Save every presented frame of an inclusive movie interval")
     args = parser.parse_args()
+    if args.logic_only and args.screenshot_window:
+        parser.error("--logic-only cannot be used with --screenshot-window")
+    if args.logic_only and (args.frame_advance or args.audit_frames):
+        parser.error("--logic-only cannot be used with --frame-advance or --audit-frames")
+    if args.audit_frames and args.screenshot_window:
+        parser.error("--audit-frames already captures the entire movie")
     movie, rom, emulator, output = (p.resolve() for p in (args.movie, args.rom, args.bizhawk, args.output))
     with zipfile.ZipFile(movie) as archive:
         header = dict(line.split(" ", 1) for line in archive.read("Header.txt").decode("utf-8-sig").splitlines() if " " in line)
@@ -56,10 +71,16 @@ def main():
             path = output / "paths" / entry["System"] / entry["Type"].replace("/", "_")
             path.mkdir(parents=True, exist_ok=True)
             entry["Path"] = str(path)
-    config.update(SoundEnabled=False, SoundThrottle=False, ClockThrottle=False, VSyncThrottle=False,
-                  Unthrottled=True, RunInBackground=True, AcceptBackgroundInput=False,
-                  SingleInstanceMode=False, StartPaused=True, SkipLagFrame=False,
-                  FrameSkip=0, AutoMinimizeSkipping=False)
+    # Unthrottled BSNESv115+ can reuse one video buffer for three WRAM
+    # updates even with FrameSkip=0. Pixel audits need every presentation.
+    video = not args.logic_only
+    _BACKGROUND["configure_visual_capture"](config)
+    if args.frame_advance:
+        # Keep Unthrottled off. BizHawk 2.11's unthrottled signal can force
+        # skipped presentations regardless of the configured FrameSkip.
+        config.update(ClockThrottle=False)
+    if not video:
+        config.update(ClockThrottle=False, Unthrottled=True)
     for key, value in config.items():
         if key.startswith("Recent") and isinstance(value, dict):
             value["AutoLoad"] = False
@@ -70,6 +91,13 @@ def main():
     shutil.copyfile(movie, private_movie)
     template = Path(__file__).resolve().parent.parent / "bizhawk/MMX1_RideArmor_Capture.lua"
     script = template.read_text().replace("@OUTPUT@", output.as_posix()).replace("@FRAMES@", str(count))
+    first, last = args.screenshot_window or (0, 0)
+    if args.screenshot_window and not 1 <= first <= last <= count:
+        raise ValueError("Screenshot interval must be within the movie")
+    script = (script.replace("@VIDEO@", "true" if video else "false")
+              .replace("@STEP@", "true" if args.frame_advance else "false")
+              .replace("@AUDIT@", "true" if args.audit_frames else "false")
+              .replace("@SCREEN_FIRST@", str(first)).replace("@SCREEN_LAST@", str(last)))
     if args.position_write_window:
         first, last = args.position_write_window
         if not 1 <= first <= last <= count:
@@ -89,7 +117,7 @@ def main():
   end,nil,'X1 player position writes','System Bus')
  end
 '''
-        script = script.replace(" client.unpause()", setup + "\n client.unpause()")
+        script = script.replace("@SETUP@", setup + "\n@SETUP@")
         script = script.replace("  emu.frameadvance();", f"  if frame=={first} then startPositionTrace() end\n  emu.frameadvance();")
         script = script.replace("  sample()", f"  if frame=={last} then event.unregisterbyid(positionCallback);positionWrites:close() end\n  sample()")
     if args.rng_window:
@@ -109,7 +137,8 @@ def main():
   trace:write('\n');trace:flush()
  end,0x849086,'X1 RNG calls','System Bus')
 """
-        script = script.replace(" client.unpause()", setup.replace("@FIRST@", str(first)).replace("@LAST@", str(last)) + "\n client.unpause()")
+        script = script.replace("@SETUP@", setup.replace("@FIRST@", str(first)).replace("@LAST@", str(last)))
+    script = script.replace("@SETUP@", "")
     if "]]" in output.as_posix():
         raise ValueError("Output path contains Lua delimiters.")
     (output / "capture.lua").write_text(script, encoding="utf-8")
@@ -119,17 +148,26 @@ def main():
     startup.dwFlags |= subprocess.STARTF_USESHOWWINDOW
     startup.wShowWindow = 0
     with (output / "process.log").open("w") as log:
+        start = time.perf_counter()
         run_background(command, cwd=emulator.parent, stdout=log, stderr=log, startupinfo=startup, timeout=args.timeout, check=True)
+        elapsed = time.perf_counter() - start
     if original_config_hash != digest(user_config) or original_movie_hash != digest(movie):
         raise RuntimeError("The source movie or user configuration changed.")
     if (output / "error.txt").exists():
         raise RuntimeError((output / "error.txt").read_text())
     if not (output / "done.txt").exists():
         raise RuntimeError("BizHawk did not complete the capture.")
-    metadata = dict(movie=movie.name, movie_sha256=original_movie_hash, rom_sha1=sha1,
+    metadata = dict(accurate_video=video, movie=movie.name, movie_sha256=original_movie_hash, rom_sha1=sha1,
                     core=header["Core"], frames=count, trace_sha256=digest(output / "frames.csv"),
                     scene_sha256=digest(output / "scene.bin"), scene_bytes_per_frame=8192,
                     scope="Original input playback and read-only low WRAM; no memory writes or input replacement.")
+    metadata['capture_mode'] = 'logic-only' if not video else 'frame-advance' if args.frame_advance else 'normal'
+    metadata['emulator_seconds'] = round(elapsed, 3)
+    if args.audit_frames:
+        metadata['memory_sha256'] = digest(output / 'domains.csv')
+    if args.screenshot_window or args.audit_frames:
+        first, last = args.screenshot_window or (0, count)
+        metadata['screen_sha256'] = {str(i): digest(output / f'native-{i}.png') for i in range(first, last + 1)}
     if args.position_write_window:
         metadata['position_write_window'] = args.position_write_window
         metadata['position_writes_sha256'] = digest(output / 'position-writes.csv')
