@@ -5,6 +5,24 @@ import zipfile
 
 
 class CameraLocks(unittest.TestCase):
+    def test_coincident_background_and_palette_markers_keep_both_native_orders(self):
+        import regenerate_levels as tool
+
+        root = Path(__file__).resolve().parents[2] / "XSharp.LevelSandbox/Assets/Levels/X3"
+        with zipfile.ZipFile(root / "00.xlevel") as package:
+            events = json.loads(package.read("events/native.json"))
+            entities = json.loads(package.read("entities/entities.json"))
+        for x, y, ids in [(3392, 1376, [4, 0x1A]), (4160, 1632, [0x1A, 4])]:
+            with self.subTest(x=x, y=y):
+                self.assertEqual(ids, [e["id"] for e in events if e["type"] == 2 and (e["x"], e["y"]) == (x, y)])
+                a, b = [i for i, e in enumerate(entities)
+                        if e["ClassName"] in ("trigger_background_scroll", "trigger_change_dynamic_property")
+                        and tuple(float(e["Properties"]["origin"][k]) for k in "xy") == (x, y)]
+                reordered = entities.copy()
+                reordered[a], reordered[b] = reordered[b], reordered[a]
+                with self.assertRaisesRegex(ValueError, "camera marker order mismatch"):
+                    tool.validate_x3_marker_order(events, reordered, 0)
+
     def test_x3_streamed_markers_follow_source_row_order(self):
         import regenerate_levels as tool
 

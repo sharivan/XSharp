@@ -567,7 +567,11 @@ The camera record at 86:EC82 covers (1664,656) to (1712,704). Its four
 indices 3E,3F,2E,0A select records from 86:ECD0. The first two write
 17/15 to C0/C1 and 02/7F to C9/CA. The last two write minimum X 1536
 and maximum camera top 768. The generated camera lock preserves both
-edges and calls EnableFortressBlend from TriggerEvent during contact.
+edges and calls EnableFortressBlend via OnApplyLimits. The X1 routine at
+81:F6A8 falls through to 81:F6CC on entry and checks player coordinates
+0BAD and 0BB0 each update. The output runs on entry and each player
+reapplication. A projectile can raise ordinary touch events without
+changing the fortress blend.
 The line at (2816,624) calls DisableFortressBlend on forward crossing
 (81:FC3B) and EnableFortressBlend on return (81:FC24). Both use the
 same logic_script scope. The state starts off until an enabling event.

@@ -100,6 +100,40 @@ public sealed class CameraConstraintObserverTests : IDisposable
         Assert.Equal(bounds, Assert.Single(observer.Requests));
     }
 
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void AdditionalCameraEffectsUseOnlyPlayerLimitApplications(bool repeat)
+    {
+        var observer = Add();
+        GetActions()[typeof(LockProbe).AssemblyQualifiedName!] = new PrecacheAction(typeof(LockProbe)) { Called = true };
+        LockProbe trigger = engine.Entities.Create<LockProbe>();
+        trigger.ReapplyWhileTouching = repeat;
+        trigger.MinimumX = 100;
+        Player player = engine.Entities.Create<Player>();
+        engine.CameraConstraintsBox = new Box(0, 0, 1024, 1024);
+        int contacts = 0, effects = 0;
+        trigger.TriggerEvent += (_, _) => contacts++;
+        trigger.ApplyLimitsEvent += (_, actor) =>
+        {
+            Assert.Same(player, actor);
+            Assert.Equal(effects, observer.Requests.Count);
+            effects++;
+        };
+        trigger.Enter(observer);
+        trigger.Pulse(observer);
+        Assert.Equal(1, contacts);
+        Assert.Equal(0, effects);
+        trigger.Enter(player);
+        Assert.Equal(1, effects);
+        trigger.Pulse(player);
+        Assert.Equal(2, contacts);
+        Assert.Equal(repeat ? 2 : 1, effects);
+        trigger.Enter(player);
+        Assert.Equal(repeat ? 3 : 2, effects);
+        Assert.Equal(effects, observer.Requests.Count);
+    }
+
     [Fact]
     public void EntryOnlyLockDoesNotOverwriteAnOverlappingRequestUntilReentry()
     {

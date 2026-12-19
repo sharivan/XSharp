@@ -71,7 +71,8 @@ def validate_foreground_variants(entries, game, stage):
 
 def validate_x3_marker_order(native, entities, stage):
     # The scanner reserves type 2 slots in row order, even at identical coordinates.
-    classes = {0: "trigger_camera_lock", 11: "trigger_checkpoint", 12: "logic_camera_group"}
+    classes = {0: "trigger_camera_lock", 4: "trigger_background_scroll",
+               11: "trigger_checkpoint", 12: "logic_camera_group"}
     classes.update(dict.fromkeys(range(21, 27), "trigger_change_dynamic_property"))
     expected = []
     for e in native:
@@ -107,6 +108,41 @@ def validate_x3_marker_order(native, entities, stage):
                    min(len(expected), len(actual)))
         raise ValueError(f"X3/{stage:02} camera marker order mismatch at row {row}: "
                          f"expected {expected[row:row+1]}, got {actual[row:row+1]}")
+
+
+def output_bindings(entities):
+    # ProjectCompiler assigns editor IDs and writes EntityOutput defaults.
+    # Compare the original owner, target, script scope and ordered connections.
+    defaults = dict(parameter="", delay=0, once=False, maxFireCount=None, overrideParameter=False)
+    targets = {o["target"] for e in entities for o in e.get("Outputs", [])}
+    bindings = {}
+    for index, entity in enumerate(entities):
+        name, props = entity["ClassName"], entity["Properties"]
+        outputs = entity.get("Outputs", [])
+        target = props.get("targetname")
+        if not outputs and name != "logic_script" and target not in targets:
+            continue
+        bounds = props.get("boundingBox") or props.get("boudingBox") or props
+        origin = bounds.get("origin", {})
+        point = tuple(float(origin.get(axis, 0)) for axis in "xy")
+        scope = {k: v for k, v in props.items() if k != "origin"} if name == "logic_script" else None
+        bindings[index] = (name, target, point, scope, [defaults | o for o in outputs])
+    return bindings
+
+
+def validate_script_outputs(entries, compiled, identity):
+    files = set(compiled.namelist())
+    for path in sorted(set(entries) | files):
+        if path.startswith("scripts/") and (
+                path not in files or path not in entries or entries[path] != compiled.read(path)):
+            raise ValueError(f"{identity} editable project changed script asset {path}")
+    path = "entities/entities.json"
+    expected = output_bindings(json.loads(entries[path]))
+    actual = output_bindings(json.loads(compiled.read(path)))
+    for row in sorted(expected.keys() | actual.keys()):
+        if expected.get(row) != actual.get(row):
+            raise ValueError(f"{identity} editable project changed output bindings at entity {row}: "
+                             f"expected {expected.get(row)}, got {actual.get(row)}")
 
 
 def validate_identity(entries, game, stage):
@@ -351,8 +387,12 @@ def main():
             project = source / f"{stage:02}.xproject"
             run(["dotnet", str(importer), "--package", str(package), "--format", "editable", "--output", str(project)])
             run(["dotnet", str(importer), "--project", str(project), "--output", str(work / "source-validated.xlevel")])
-            if (game, stage) in FOREGROUND_VARIANTS:
-                with zipfile.ZipFile(work / "source-validated.xlevel") as compiled:
+            with zipfile.ZipFile(work / "source-validated.xlevel") as compiled:
+                validate_script_outputs(entries, compiled, identity)
+                if game == "X3" and "events/native.json" in entries:
+                    validate_x3_marker_order(json.loads(entries["events/native.json"]),
+                                             json.loads(compiled.read("entities/entities.json")), stage)
+                if (game, stage) in FOREGROUND_VARIANTS:
                     path = "layouts/variants.json"
                     validate_foreground_variants({path: compiled.read(path)} if path in compiled.namelist() else {}, game, stage)
             sources.append(generated_sources.prepare(source, editable_output / game / f"{stage:02}", editable_output, package, converter))

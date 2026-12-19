@@ -85,7 +85,7 @@ def apply(entries, repo):
                  e["Properties"].get("targetname") == "fortress_blend_lock"]
         lock.setdefault("Outputs", []).append({
             "id": str(uuid.uuid5(uuid.NAMESPACE_URL, "xsharp/X1/11/fortress_blend_lock")),
-            "output": "TriggerEvent", "target": target, "input": "CallScriptFunction",
+            "output": "OnApplyLimits", "target": target, "input": "CallScriptFunction",
             "parameter": "EnableFortressBlend"})
         entities.append({"ClassName": "env_foreground_blend", "Properties": {
             "targetname": "fortress_blend", "BlendUpperBackground": True, "Active": False}})

@@ -72,7 +72,7 @@ class NativeCameraLimitsTests(unittest.TestCase):
                             float(origin["x"])+float(maxs["x"]), float(origin["y"])+float(maxs["y"])) == (left, top, right, bottom):
                             edges = {key: props[key] for key in
                                      ("MinimumX", "MaximumX", "MinimumY", "MaximumY") if key in props}
-                            blend = any(o["output"] == "TriggerEvent" and o["input"] == "CallScriptFunction"
+                            blend = any(o["output"] == "OnApplyLimits" and o["input"] == "CallScriptFunction"
                                         and o["target"] == "$level.crossings" and o["parameter"] == "EnableFortressBlend"
                                         for o in entity.get("Outputs", []))
                             if edges == expected and props.get("extensions") == [] and blend == bool(extra):

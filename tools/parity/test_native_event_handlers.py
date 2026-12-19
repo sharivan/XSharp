@@ -247,7 +247,7 @@ class NativeEventHandlersTests(unittest.TestCase):
             props = lock["Properties"]
             self.assertEqual((1536, 992), (props["MinimumX"], props["MaximumY"]))
             output, = lock["Outputs"]
-            self.assertEqual(("TriggerEvent", "$level.crossings", "CallScriptFunction", "EnableFortressBlend"),
+            self.assertEqual(("OnApplyLimits", "$level.crossings", "CallScriptFunction", "EnableFortressBlend"),
                              tuple(output[k] for k in ("output", "target", "input", "parameter")))
             controller, = [e["Properties"] for e in entities if e["ClassName"] == "env_foreground_blend"]
             self.assertTrue(controller["BlendUpperBackground"])

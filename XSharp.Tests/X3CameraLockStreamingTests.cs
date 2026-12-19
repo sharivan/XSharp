@@ -82,13 +82,47 @@ public partial class CommonEnemyIntegrationTests
         Assert.Equal(occupied == 0 ? 0x1D38 : 0, vertical.CameraEventSlotAddress);
     }
 
+    private static System.IO.Compression.ZipArchive OpenX3CameraPackage(string stage,
+        [System.Runtime.CompilerServices.CallerFilePath] string source = "") =>
+        System.IO.Compression.ZipFile.OpenRead(Path.Combine(Path.GetDirectoryName(source)!,
+            $"../XSharp.LevelSandbox/Assets/Levels/X3/{stage}.xlevel"));
+
+    [Theory]
+    [InlineData(3392, 1376, true)]
+    [InlineData(4160, 1632, false)]
+    public void X3CoincidentBackgroundAndPaletteMarkersCompeteForLastSlotInSourceOrder(int x, int y, bool backgroundFirst)
+    {
+        using var zip = OpenX3CameraPackage("00");
+        using var stream = zip.GetEntry("entities/entities.json")!.Open();
+        using var entries = JsonDocument.Parse(stream);
+        using var events = zip.GetEntry("events/native.json")!.Open();
+        using var native = JsonDocument.Parse(events);
+        PrepareX3Locks(entries.RootElement.EnumerateArray().Where(row =>
+            (row.GetProperty("ClassName").GetString() is "trigger_background_scroll" or "trigger_change_dynamic_property") &&
+            JsonLevelLoader.Position(row.GetProperty("Properties").GetProperty("origin")) == new Vector(x, y)),
+            native.RootElement);
+        var background = Assert.Single(engine.Entities.OfType<BackgroundScrollTrigger>());
+        var palette = Assert.Single(engine.Entities.OfType<ChangeDynamicPropertyTrigger>());
+        Assert.Equal(DynamicProperty.PALETTE, palette.Property);
+        for (int i = 0; i < 15; i++)
+            engine.AddCameraLockTrigger(new Box(x - 160 + i, y, 16, 16), [], Vector.NULL_VECTOR);
+        var scanner = Assert.Single(engine.Entities.OfType<CameraEventSpawner>());
+        engine.Camera.SetOrigin(x - 129, y, false);
+        scanner.OnCameraUpdated();
+        Assert.False(background.Spawning || palette.Spawning);
+        Assert.Equal(15, engine.Entities.OfType<CameraLockTrigger>().Count(e => e.Spawning));
+        engine.Camera.SetOrigin(x - 128, y, false);
+        scanner.OnCameraUpdated();
+        Assert.Equal(backgroundFirst, background.Spawning);
+        Assert.Equal(!backgroundFirst, palette.Spawning);
+        Assert.Equal(backgroundFirst ? 0x1E08 : 0, background.CameraEventSlotAddress);
+        Assert.Equal(backgroundFirst ? 0 : 0x1E08, palette.CameraEventSlotAddress);
+    }
+
     [Fact]
     public void X3CameraTerrainEntranceFollowsFourLocksInTheSameColumn()
     {
-        static string DirectoryOfTest([System.Runtime.CompilerServices.CallerFilePath] string source = "") =>
-            Path.GetDirectoryName(source)!;
-        using var file = File.OpenRead(Path.Combine(DirectoryOfTest(), "../XSharp.LevelSandbox/Assets/Levels/X3/02.xlevel"));
-        using var zip = new System.IO.Compression.ZipArchive(file);
+        using var zip = OpenX3CameraPackage("02");
         using var stream = zip.GetEntry("entities/entities.json")!.Open();
         using var entries = JsonDocument.Parse(stream);
         PrepareX3Locks(entries.RootElement.EnumerateArray().Where(row =>
@@ -107,14 +141,16 @@ public partial class CommonEnemyIntegrationTests
         Assert.Equal(0x1D58, column[4].CameraEventSlotAddress);
     }
 
-    private void PrepareX3Locks(IEnumerable<JsonElement>? rows = null)
+    private void PrepareX3Locks(IEnumerable<JsonElement>? rows = null, JsonElement? native = null)
     {
         PrepareEventSpawning();
         engine.UseOriginalObjectSlots = true;
-        foreach (var type in new[] { typeof(CameraLockTrigger), typeof(CameraGroup), typeof(ChangeDynamicPropertyTrigger) })
+        foreach (var type in new[] { typeof(CameraLockTrigger), typeof(CameraGroup), typeof(ChangeDynamicPropertyTrigger), typeof(BackgroundScrollTrigger) })
             Get<Dictionary<string, PrecacheAction>>("precacheActions")[type.AssemblyQualifiedName!] = new(type) { Called = true };
         var fixture = LevelPackageTests.Fixture();
         fixture["level.json"]["game"] = "X3";
+        if (native.HasValue)
+            fixture["events/native.json"] = JsonSerializer.SerializeToNode(native.Value)!;
         fixture["entities/entities.json"].AsArray().Add(JsonSerializer.SerializeToNode(new
         {
             ClassName = "trigger_camera_lock",

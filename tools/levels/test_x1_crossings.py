@@ -51,6 +51,7 @@ class CrossingTests(unittest.TestCase):
         x1_crossings.apply(entries, Path("."))
         ordinary, blend = json.loads(entries["entities/entities.json"])[:2]
         self.assertNotIn("Outputs", ordinary)
+        self.assertEqual("OnApplyLimits", blend["Outputs"][0]["output"])
         self.assertEqual("EnableFortressBlend", blend["Outputs"][0]["parameter"])
 
     def test_hook_keeps_existing_scripts_and_skips_implemented_actions(self):

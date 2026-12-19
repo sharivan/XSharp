@@ -41,8 +41,13 @@ public class CameraLockTrigger : BaseTrigger
     /// <summary>Reapply bounds while the player remains inside. Disable for entry only.</summary>
     [Property] public bool ReapplyWhileTouching { get; set; } = true;
 
-    private void ApplyLimits()
+    /// <summary>Raised for the player on entry and each permitted reapplication.</summary>
+    [Output("OnApplyLimits")]
+    public event TriggerEvent ApplyLimitsEvent;
+
+    private void ApplyLimits(Player player)
     {
+        ApplyLimitsEvent?.Invoke(this, player);
         var edges = (MinimumX.HasValue ? CameraConstraintEdges.Left : 0) |
             (MaximumX.HasValue ? CameraConstraintEdges.Right : 0) |
             (MinimumY.HasValue ? CameraConstraintEdges.Top : 0) |
@@ -65,16 +70,16 @@ public class CameraLockTrigger : BaseTrigger
     protected override void OnStartTrigger(Entity obj)
     {
         base.OnStartTrigger(obj);
-        if (obj is Player)
-            ApplyLimits();
+        if (obj is Player player)
+            ApplyLimits(player);
     }
 
     protected override void OnTrigger(Entity obj)
     {
         base.OnTrigger(obj);
 
-        if (ReapplyWhileTouching && obj is Player)
-            ApplyLimits();
+        if (ReapplyWhileTouching && obj is Player player)
+            ApplyLimits(player);
     }
 
     public void AddConstraint(Vector constraint)

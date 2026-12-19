@@ -394,6 +394,9 @@ class RegenerationTests(unittest.TestCase):
                         target = Path(command[command.index("--output") + 1])
                         target.parent.mkdir(parents=True)
                         target.write_text("{}")
+                    if "--project" in command:
+                        tool.write_package(command[command.index("--output") + 1],
+                                           {"entities/entities.json": b"[]"})
                     return
                 stage = int(command[command.index("--stage") + 1])
                 if stage == 1:
