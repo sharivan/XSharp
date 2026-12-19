@@ -2,7 +2,7 @@ using XSharp.Enemies.Common.Native;
 
 namespace XSharp.Enemies.X1;
 
-internal readonly record struct MadPeckerStep(bool CreateChild = false, byte Subtype = 0,
+internal readonly record struct MadPeckerStep(bool CreateChild = false, CreeperLaunchSpeed LaunchSpeed = CreeperLaunchSpeed.Fast,
     bool ReleaseChild = false, bool CheckCamera = false);
 
 /// <summary>Direct C# adaptation of X1 USA $82:A84F..A934 and proximity helper $82:A951..A988.
@@ -46,7 +46,7 @@ internal sealed class MadPeckerControl
                 return new(CheckCamera: true);
             case 4:
                 bool create = false;
-                byte subtype = 0;
+                var launchSpeed = CreeperLaunchSpeed.Fast;
                 if (Substate == 0)
                 {
                     Timer--;
@@ -61,14 +61,14 @@ internal sealed class MadPeckerControl
                         return default; // $A893 returns before the animation release test.
                     }
                     // $A89C draws only after allocation succeeds; both choices use the low RNG nibble.
-                    subtype = (byte) MadPeckerData.Read(0x86CB4A + (nextRandom() & 15), true);
+                    launchSpeed = Creeper.DecodeLaunchSpeed((byte) MadPeckerData.Read(0x86CB4A + (nextRandom() & 15), true));
                     create = true;
                 }
                 if (Animation.Flags == 0)
-                    return new(CreateChild: create, Subtype: subtype);
+                    return new(CreateChild: create, LaunchSpeed: launchSpeed);
                 Mode = 6;
                 Timer = CooldownTicks;
-                return new(CreateChild: create, Subtype: subtype, ReleaseChild: true);
+                return new(CreateChild: create, LaunchSpeed: launchSpeed, ReleaseChild: true);
             case 6:
                 if (!mayAttack)
                     Timer = CooldownTicks;

@@ -60,7 +60,7 @@ public sealed class MadPecker : ContentEnemy
             Creeper child = Engine.Entities.Create<Creeper>();
             // Mutable parent-owned state must not be reapplied by Entity.PostSpawn's init-parameter reset.
             child.Origin = Origin + (0, -9);
-            child.Subtype = step.Subtype;
+            child.LaunchSpeed = step.LaunchSpeed;
             child.HeldByParent = true;
             child.NativeSpawnFacingRight = Direction == Direction.RIGHT;
             child.Spawn();

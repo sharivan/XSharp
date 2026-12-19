@@ -18,13 +18,41 @@ at $86:F06D and the destruction effect helper at $84:A4C6.
   The remaining counter controls visibility. Before retirement the global
   four-update gate requests a burst with three RNG calls.
 
-The host still handles shot ordering, the frontal shield, placement, visual
-pool pressure and offscreen lifetime. The second rotating drill hitbox,
-frame-dependent map digging and associated debris at $83:C0D7 remain
-unimplemented. The host explosion visual also accompanies the initial
-mechanical cue. Explicit forced removal of a healthy actor keeps the host
-break contract. No projectile firing branch was found in the body dispatch.
+## Drill and terrain
 
-Run the MoleBorer filter for source receipts, activation edges, movement,
-landing, cooldown, breakup and sound checks. Set XSHARP_TEST_ROM_X1 for
-the optional source test. Whole-scene and render parity remain unverified.
+The attack box is selected by the low seven flags of the current selector 0
+entry. The loop flag on the return pose leaves selector 1 for this lookup.
+$83:BF4F..BFA6 checks the body and drill in that order. Body hits use row 9
+and normal two-point contact. Drill-only contact deals 127. Receiver row 0
+at $86:EFB9 reflects ordinary shots. Columns 27 and 28 deal 127 and 16.
+The broad box spans both parts. The engine's per-part overlap test leaves
+the open space under a raised drill harmless.
+
+$84:8F07 marks the initial pose as entered. $83:C036 consumes this event on
+the first walking update, then at script entries only. Before horizontal
+movement, $83:C0D7..C386 tests a 3 by 2 area at the offsets in $86:CE93.
+Only raw collision values of at least $34 break. The second pass rebuilds
+each cut and non-solid cardinal neighbors in descending row and column
+order, indexing $86:CE9B with four solid-edge bits. Replacement maps use
+the existing ForegroundTilemap atlas and placement-local map changes.
+This adapter accepts only X1 packages carrying the matching source SHA-1.
+UseOriginalTerrainPatches can disable it for custom content.
+
+$83:C316 requests four small-effect 23 chips per broken cell, with one
+random draw before allocation. The high variant bit selects the supplied
+Mole Borer images 4 through 6. The effect reuses the existing motion and
+slot APIs. A failed slot ends only that burst.
+
+## Coverage and remaining limits
+
+Run the MoleBorer filter with XSHARP_TEST_ROM_X1 for the source hash checks.
+The focused regressions cover activation, movement, contact and reflection,
+the gap under the drill, animation entry, cut order, masks, allocation
+pressure, revision gating, debris images, cooldown, breakup and audio.
+
+The brief vertical tremor requested at $83:C178 remains unbound. The host
+still owns placement, effect scheduling, non-native weapon ordering and
+offscreen lifetime. The initial mechanical cue retains its existing host
+explosion. Forced removal of a healthy actor retains the ordinary break
+contract. No projectile firing branch was found in the body dispatch.
+These source and fixture checks do not establish scene or rendering parity.

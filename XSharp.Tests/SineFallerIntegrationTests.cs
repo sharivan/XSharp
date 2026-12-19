@@ -111,7 +111,7 @@ public class SineFallerIntegrationTests : IDisposable
         typeof(MMXCore).GetProperty("Type")!.SetValue(romLoader, (byte) 0);
         SetField("mmx", romLoader);
         var actor = Assert.IsType<XSharp.Enemies.X1.GroundSineFaller>(engine.AddObjectEvent(0x10, subtype, (40, 33)));
-        Assert.Equal(subtype, actor.Subtype);
+        Assert.Equal((ushort) 0, actor.Subtype); // All nonzero placements select this same variant.
         Assert.Equal(new Vector(40, 33), actor.Origin);
     }
 

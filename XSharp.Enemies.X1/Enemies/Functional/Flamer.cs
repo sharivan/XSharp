@@ -6,18 +6,47 @@ using XSharp.Engine.Entities.Items;
 using XSharp.Engine.Graphics;
 using XSharp.Math.Fixed;
 using XSharp.Math.Fixed.Geometry;
+using XSharp.Serialization;
 
 namespace XSharp.Enemies.X1;
 
 /// <summary>X1 $83:DF7F: player-facing body and four linked flame segments.
 /// No direct firing cue exists in this controller; shared hit/destruction audio applies.</summary>
-public sealed class Flamer : OriginalAnimatedEnemy
+public sealed class Flamer : OriginalAnimatedEnemy, IX1LegacyPlacement
 {
     public static EnemyDefinition Data
     {
         get;
     } = new(typeof(Flamer),
-        new(EnemyMotion.Stationary, Health: 6, Damage: 3, Speed: 0), nativeAnimation: true);
+        new(EnemyMotion.Stationary, Health: 6, Damage: 3, Speed: 0), nativeAnimation: true)
+    {
+        PlacementParameters = (source, origin) => new
+        {
+            Origin = origin,
+            FollowsCarrier = IsMounted(source),
+            IsFlameSegment = (source & 0x7F) != 0
+        }
+    };
+
+    internal static bool IsMounted(ushort source) => (source & 0x80) != 0;
+
+    public bool FollowsCarrier
+    {
+        get => GetConfigurationValue(nameof(FollowsCarrier), false);
+        set => SetConfigurationValue(nameof(FollowsCarrier), value);
+    }
+
+    public bool IsFlameSegment
+    {
+        get => GetConfigurationValue(nameof(IsFlameSegment), false);
+        set => SetConfigurationValue(nameof(IsFlameSegment), value);
+    }
+
+    private void RestorePlacement() =>
+        IX1LegacyPlacement.Restore(this, GetConfigurationValue<object?>, SetConfigurationValue<object>);
+
+    void ISerializableListener.OnDeserialized(Serializer serializer) => RestorePlacement();
+
     public override EnemyDefinition Definition => Data;
     internal FlamerMotion Motion { get; private set; } = null!;
 
@@ -46,17 +75,18 @@ public sealed class Flamer : OriginalAnimatedEnemy
     }
     protected override void InitializeOriginalControl()
     {
+        RestorePlacement();
         CheckCollisionWithWorld = CheckCollisionWithSolidSprites = false;
-        Motion = new(Origin, Direction, unchecked((byte) Subtype));
+        Motion = new(Origin, Direction, FollowsCarrier);
         OriginalAnimation = Motion.Animation;
         // Source subtypes1..4 require a linked body; unbound level records cannot act as bodies.
-        if ((Subtype & 0x7F) != 0)
+        if (IsFlameSegment)
             KillOnNextFrame();
     }
     protected override void ThinkOriginalControl()
     {
         Motion.Advance(Origin, Engine.Player?.Origin ?? Origin, Emit,
-            (Subtype & 0x80) != 0 ? Carrier?.Target?.Origin : null);
+            FollowsCarrier ? Carrier?.Target?.Origin : null);
         Origin = Motion.Origin;
         Direction = Motion.Facing;
         Velocity = Vector.NULL_VECTOR;
@@ -86,7 +116,7 @@ public sealed class Flamer : OriginalAnimatedEnemy
     protected override void OnExplode()
     {
         // $83:E0C2 calls drop0 before explosion23; attached subtype80 omits the drop.
-        if ((Subtype & 0x80) == 0)
+        if (!FollowsCarrier)
             AmenhopperRuntime.Drop(Origin, 0);
         base.OnExplode();
     }

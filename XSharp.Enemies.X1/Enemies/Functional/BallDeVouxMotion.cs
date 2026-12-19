@@ -65,14 +65,17 @@ internal sealed class BallDeVouxMotion
     private static OriginalAnimationMetadata Data => BallDeVoux.Data.Art.OriginalAnimation;
 
     internal BallDeVouxMotion(Vector origin, byte subtype, ushort playerX)
+        : this(BallDeVoux.DecodeEntry(subtype), origin, playerX) { }
+
+    internal BallDeVouxMotion(BallDeVouxEntry entry, Vector origin, ushort playerX)
     {
         Origin = origin;
-        Facing = subtype != 0 && playerX >= unchecked((ushort) origin.X.Floor()) ? Direction.RIGHT : Direction.LEFT;
+        Facing = entry != BallDeVouxEntry.FallingLeft && playerX >= unchecked((ushort) origin.X.Floor()) ? Direction.RIGHT : Direction.LEFT;
         Mode = 2;
         Gravity = 48;
         Airborne = 255;
         Set(2);
-        if ((subtype & 128) != 0)
+        if (entry == BallDeVouxEntry.RollingTowardPlayer)
         {
             Mode = 6;
             Airborne = 0;

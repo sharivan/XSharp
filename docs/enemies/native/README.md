@@ -11,6 +11,23 @@ state. A shared handler does not mean its subtypes have identical behavior.
 `CompleteNativeConversions` remains zero: generated procedures with controlled
 service tests do not establish full native integration or gameplay parity.
 
+## Controller review coverage
+
+The [actor index](review/index.md) links the 100 source reviews from this
+pass. The four other ledger entries have different dispositions. Ball De
+Voux has its own [source record](ball-de-voux-source.json) and a placement
+migration in this pass. Crusher and Road Attacker belong to the
+[paused X1 Intro investigation](../../parity/x1-intro/handoff.md). Event
+10 in X3 is a screen and palette record, so the old Ray Trapper association
+is excluded. The 104 ledger entries and 103 registered actor variants use
+different denominators.
+
+Two registered variants still rely on the shared idle controller, Scrap and
+Scrap Robo. A dedicated controller may also keep a particular placement
+inactive until its required assets or stage dependencies are present.
+The [idle inventory](../generic-idle-policy.json) counts classes with no
+controller override. It does not measure native fidelity.
+
 ## Current workflow: direct adaptation
 
 The extractor's role is to extract graphics, assembly, tables and provenance.

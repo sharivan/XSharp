@@ -1,6 +1,7 @@
 using XSharp.Enemies.Common;
 using XSharp.Enemies.Common.Native;
 using XSharp.Engine;
+using XSharp.Engine.Entities;
 using XSharp.Engine.Entities.Enemies;
 using XSharp.Engine.Graphics;
 using XSharp.Math.Fixed;
@@ -10,7 +11,7 @@ namespace XSharp.Enemies.X1;
 
 /// <summary>X1 USA $87:D119..D3AC: bounded patrol, forty-tick decision clock,
 /// native RNG branching and script-driven transformations.</summary>
-public sealed class RollingGabyoall : OriginalAnimatedEnemy
+public sealed class RollingGabyoall : OriginalAnimatedEnemy, IEntitySnapshotListener
 {
     public static EnemyDefinition Data { get; } = new(typeof(RollingGabyoall), new(EnemyMotion.Fly, EnemyAttack.None, EnemyDefense.Armored, Health: 1, Damage: 3), nativeAnimation: true);
     public override EnemyDefinition Definition => Data;
@@ -47,6 +48,14 @@ public sealed class RollingGabyoall : OriginalAnimatedEnemy
         CheckCollisionWithWorld = CheckCollisionWithSolidSprites = false;
         SetOriginalAnimation(3);
     }
+    void IEntitySnapshotListener.OnSnapshotRestored()
+    {
+        // The old FixedSingle homeX is skipped by the named reader. Zero is a
+        // valid anchor, so only recover an impossible displacement from placement.
+        if (Alive && homeX == 0 && System.Math.Abs(Origin.X.Floor()) > 48)
+            homeX = GetConfigurationValue(nameof(Origin), Origin).X.Floor();
+    }
+
     protected override void ThinkOriginalControl()
     {
         if (mode == 2)

@@ -2,6 +2,9 @@ using System.Security.Cryptography;
 using XSharp.Enemies.X1;
 using XSharp.Engine;
 using XSharp.Engine.Content;
+using XSharp.Engine.Collision;
+using XSharp.Engine.IO;
+using XSharp.Engine.Graphics;
 using XSharp.Engine.Entities;
 using XSharp.Engine.Entities.Effects;
 using XSharp.Engine.Sound;
@@ -34,11 +37,199 @@ public sealed class X1MoleBorerReviewTests
         Check(0x86CE79, 10, "7105D10E56386C3698882437FDFA83AD673A5672878A64A16F8BE1894ABE4CC5");
         Check(0x86F06D, 30, "7CF48F11150891B5C3A356F62224947347FB5776597C1ACE2D5BB8CFCEF2A1E1");
         Check(0x84A4C6, 83, "BBC5C817688BE17E9DB5314A964B97D08396886B442183D6C4CC32EC08CA2AFC");
+        Check(0x83C0D7, 688, "160AFFB317C49B4875E655C280520680E1D67C0CF983A6F5046C7DEA439AB2AB");
+        Check(0x86CE83, 120, "557742F4BD9539D7FD84FFEBEFDAAB0EAB37E89567B2A0DB0FEB572535BC494F");
+        Check(0x86EFB9, 30, "37A80B24EEDFFCAEB70E529AD7E7A975B11DC28051C6995F493BCC40E80F4427");
+    }
+
+    [Theory]
+    [InlineData(0, 136, 120)]
+    [InlineData(1, 136, 104)]
+    [InlineData(2, 136, 72)]
+    [InlineData(3, 104, 56)]
+    public void DrillCutsSixCellsThenBuildsTheInnerEdgesInReverseOrder(int pose, int x, int y)
+    {
+        var removed = new List<Vector>();
+        var writes = new List<(Vector Position, int Map)>();
+        int count = MoleBorerTerrain.Cut(new Vector(100, 120), pose, _ => 0x34, removed.Add,
+            (p, map) => writes.Add((p, map)));
+        Assert.Equal(6, count);
+        Assert.Equal(new[] { new Vector(x, y), new Vector(x + 16, y), new Vector(x + 32, y),
+            new Vector(x, y + 16), new Vector(x + 16, y + 16), new Vector(x + 32, y + 16) }, removed);
+        Assert.Equal(removed.AsEnumerable().Reverse(), writes.Select(w => w.Position));
+        Assert.Equal(new[] { 0x343, 0x344, 0x347, 0x341, 0x340, 0x345 }, writes.Select(w => w.Map));
+    }
+
+    [Fact]
+    public void DrillLeavesLavaAloneAndRebuildsOnlyTheCrossOfAnIsolatedCut()
+    {
+        var center = new Vector(136, 120);
+        var writes = new Dictionary<Vector, int>();
+        int Dig(byte code) => MoleBorerTerrain.Cut(new Vector(100, 120), 0,
+            p => p == center ? code : (byte) 0, p => Assert.Equal(center, p), writes.Add);
+        Assert.Equal(0, Dig(0x33));
+        Assert.Empty(writes);
+        Assert.Equal(1, Dig(0x34));
+        Assert.Equal(5, writes.Count);
+        foreach (var delta in new Vector[] { (0, 0), (16, 0), (-16, 0), (0, 16), (0, -16) })
+            Assert.Equal(0, writes[center + delta]);
+    }
+
+    [Fact]
+    public void DrillingDrawsOncePerBrokenCellAndStopsAtTheFirstFailedDebrisSlot()
+    {
+        var emitted = new List<byte>();
+        int draws = 0;
+        MoleBorerTerrain.Burst(() => { draws++; return 0x27; },
+            variant => { emitted.Add(variant); return emitted.Count < 3; });
+        Assert.Equal(1, draws);
+        Assert.Equal(new byte[] { 0x89, 0x86, 0x85 }, emitted);
     }
 }
 
 public partial class CommonEnemyIntegrationTests
 {
+    [Theory]
+    [InlineData(0, 21, 3, 46)]
+    [InlineData(5, 27, -10, 46)]
+    [InlineData(10, 26, -45, 32)]
+    [InlineData(15, 24, -60, 32)]
+    [InlineData(25, 27, -10, 46)]
+    public void MoleBorerDrillTracksTheScriptFlagsAndRejectsTheGap(int steps, int left, int top, int width)
+    {
+        Prepare(typeof(MoleBorer));
+        Floor();
+        Target().Origin = new Vector(10, 172);
+        var actor = (MoleBorer) Spawn(typeof(MoleBorer));
+        actor.Origin = new Vector(100, 172);
+        StepMoleBorer(actor);
+        for (int i = 0; i < steps; i++)
+            StepMoleBorer(actor);
+        Assert.Equal(2, actor.HitboxPartCount);
+        Assert.Equal(actor.Origin + new Box(-27, -9, 54, 28), actor.GetHitboxPart(0));
+        Assert.Equal(actor.Origin + new Box(left, top, width, 18), actor.GetHitboxPart(1));
+        if (steps >= 10 && steps <= 15)
+        {
+            var gap = actor.Origin + new Box(33, -18, 2, 2);
+            Assert.True(actor.Hitbox.IsOverlaping(gap));
+            Assert.False(actor.IntersectsHitbox(gap));
+        }
+    }
+
+    [Theory]
+    [InlineData(0, 2)]
+    [InlineData(44, 127)]
+    public void MoleBorerUsesDistinctBodyAndDrillContactDamage(int offset, int expected)
+    {
+        Prepare(typeof(MoleBorer));
+        Floor();
+        var actor = (MoleBorer) Spawn(typeof(MoleBorer));
+        var type = typeof(PunchProbePlayer);
+        Get<Dictionary<string, PrecacheAction>>("precacheActions")[type.AssemblyQualifiedName!] = new(type) { Called = true };
+        var player = engine.Entities.Create<PunchProbePlayer>().Target;
+        player.Alive = true;
+        player.Health = 255;
+        player.CheckTouchingEntities = true;
+        Set("player", engine.Entities.GetReferenceTo<Player>(player));
+        player.Origin = actor.Origin + (offset, 10);
+        player.UpdatePartition(true);
+        StepMoleBorer(actor);
+        Assert.Equal(expected, player.LastDamage);
+    }
+
+    private sealed class MoleBorerShot : XSharp.Engine.Entities.Weapons.Weapon, INativeWeaponAttack
+    {
+        public OriginalGame WeaponGame => OriginalGame.X1;
+        public byte NativeWeaponIndex => 0;
+        public int Reflections { get; private set; }
+        public int Hits { get; private set; }
+
+        public void Arm()
+        {
+            Damage = 1;
+            Alive = true;
+        }
+
+        public override void Reflect() => Reflections++;
+        protected override Box GetHitbox() => new(-1, -1, 2, 2);
+        protected override void OnHit(XSharp.Engine.Entities.Enemies.Enemy enemy, FixedSingle damage) => Hits++;
+    }
+
+    [Fact]
+    public void MoleBorerReflectsTheDrillButTheBodyWinsAtTheOverlap()
+    {
+        Prepare(typeof(MoleBorer));
+        Floor();
+        var actor = (MoleBorer) Spawn(typeof(MoleBorer));
+        var shot = new MoleBorerShot { Origin = actor.Origin + (44, 12) };
+        shot.Arm();
+        Assert.True(shot.CanHit(actor));
+        shot.Hit(actor);
+        Assert.Equal(1, shot.Reflections);
+        Assert.Equal(0, shot.Hits);
+
+        shot.Origin = actor.Origin + (24, 10);
+        Assert.True(shot.CanHit(actor));
+        shot.Hit(actor);
+        Assert.Equal(1, shot.Reflections);
+        Assert.Equal(1, shot.Hits);
+        Assert.Equal(59, actor.Health.Floor());
+    }
+
+    [Theory]
+    [InlineData(1, 0)]
+    [InlineData(28, 16)]
+    public void MoleBorerDrillUsesTheSeparateArmoredReceiver(byte column, int expected)
+    {
+        Prepare(typeof(MoleBorer));
+        Floor();
+        var actor = (MoleBorer) Spawn(typeof(MoleBorer));
+        var attack = new MoleBorerAttack(column) { Origin = actor.Origin + (44, 12), Alive = true };
+        attack.Hurt(actor, 10);
+        Assert.Equal(60 - expected, actor.Health.Floor());
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void MoleBorerFirstWalkingDispatchCutsOnlyMatchingTerrainAndUsesItsOwnDebris(bool matches)
+    {
+        Prepare(typeof(MoleBorer));
+        var layout = engine.World.ForegroundLayout;
+        while (layout.GetMapByID(0x347) == null)
+            layout.AddMap();
+        Floor();
+        var point = new Vector(136, 168);
+        layout.AddMap(point, CollisionData.SOLID);
+        var package = LevelPackageTests.Fixture();
+        package["level.json"]["game"] = "X1";
+        package["level.json"]["sourceSha1"] = matches ? MoleBorer.Data.Art.RomSha1 : new string('0', 40);
+        using var input = LevelPackageTests.Archive(package);
+        typeof(BaseEngine).GetProperty(nameof(BaseEngine.CurrentLevelPackage))!.SetValue(engine, LevelPackage.Read(input));
+        var type = typeof(MoleBorerDebris);
+        Get<Dictionary<string, PrecacheAction>>("precacheActions")[type.AssemblyQualifiedName!] = new(type) { Called = true };
+        Target().Origin = new Vector(10, 172);
+        var actor = (MoleBorer) Spawn(typeof(MoleBorer));
+        actor.Origin = new Vector(100, 172);
+        StepMoleBorer(actor);
+        Assert.Equal(CollisionData.SOLID, layout.GetMapFrom(point).CollisionData);
+        StepMoleBorer(actor);
+        Assert.Equal(matches ? CollisionData.NONE : CollisionData.SOLID, layout.GetMapFrom(point).CollisionData);
+        var parts = engine.Entities.OfType<MoleBorerDebris>().ToArray();
+        Assert.Equal(matches ? 4 : 0, parts.Length);
+        foreach (var piece in parts)
+        {
+            Assert.Equal(point, piece.Origin);
+            piece.NotifySpawn();
+            piece.PostSpawn();
+            Assert.Equal(MoleBorer.Data.Key, piece.SpriteSheetName);
+            Assert.InRange(piece.CurrentAnimation.CurrentFrame, 4, 6);
+        }
+        layout.AddMap(point, CollisionData.SOLID);
+        StepMoleBorer(actor);
+        Assert.Equal(CollisionData.SOLID, layout.GetMapFrom(point).CollisionData);
+    }
+
     private void StepMoleBorer(MoleBorer actor)
     {
         typeof(BaseEngine).GetProperty(nameof(BaseEngine.FrameCounter))!.SetValue(engine, engine.FrameCounter + 1);
@@ -120,6 +311,7 @@ public partial class CommonEnemyIntegrationTests
     {
         public OriginalGame WeaponGame => OriginalGame.X1;
         public byte NativeWeaponIndex => column;
+        protected override Box GetHitbox() => new(-1, -1, 2, 2);
     }
 
     [Fact]
@@ -129,7 +321,7 @@ public partial class CommonEnemyIntegrationTests
         Floor();
         var actor = (MoleBorer) Spawn(typeof(MoleBorer));
         actor.Origin = new Vector(100, 172);
-        var attack = new MoleBorerAttack(2) { Origin = new Vector(101, 172), Alive = true };
+        var attack = new MoleBorerAttack(2) { Origin = new Vector(144, 184), Alive = true };
         attack.Hurt(actor, 10);
         Assert.Equal(60, actor.Health.Floor());
         Assert.Equal(MoleBorerPhase.Waiting, actor.Phase);

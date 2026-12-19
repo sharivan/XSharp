@@ -4,13 +4,57 @@ using XSharp.Engine;
 using XSharp.Engine.Entities;
 using XSharp.Engine.Graphics;
 using XSharp.Math.Fixed.Geometry;
+using XSharp.Serialization;
 
 namespace XSharp.Enemies.X1;
 
+public enum RayFieldPattern { Vertical, Horizontal, Cross, VerticalWithSecondary, Alternating, Unsupported }
+
 /// <summary>X1 USA $87:B824..B91B: timed tripwire generator, not an aimed damaging turret.</summary>
-public sealed class RayField : OriginalAnimatedEnemy
+public sealed class RayField : OriginalAnimatedEnemy, IX1LegacyPlacement
 {
-    public static EnemyDefinition Data { get; } = new(typeof(RayField), new(EnemyMotion.Stationary, Defense: EnemyDefense.Armored, Health: 1, Damage: 0, Speed: 0), nativeAnimation: true);
+    public static EnemyDefinition Data { get; } = new(typeof(RayField), new(EnemyMotion.Stationary, Defense: EnemyDefense.Armored, Health: 1, Damage: 0, Speed: 0), nativeAnimation: true)
+    {
+        PlacementParameters = (source, origin) => new
+        {
+            Origin = origin,
+            Pattern = ((source & 14) >> 1) switch
+            {
+                0 => RayFieldPattern.Vertical,
+                1 => RayFieldPattern.Horizontal,
+                2 => RayFieldPattern.Cross,
+                3 => RayFieldPattern.VerticalWithSecondary,
+                4 => RayFieldPattern.Alternating,
+                _ => RayFieldPattern.Unsupported
+            },
+            DelayedCharge = (source & 16) != 0,
+            TriggersSpecialEvent = (source & 32) != 0
+        }
+    };
+
+    public RayFieldPattern Pattern
+    {
+        get => GetConfigurationValue(nameof(Pattern), RayFieldPattern.Vertical);
+        set => SetConfigurationValue(nameof(Pattern), value);
+    }
+
+    public bool DelayedCharge
+    {
+        get => GetConfigurationValue(nameof(DelayedCharge), false);
+        set => SetConfigurationValue(nameof(DelayedCharge), value);
+    }
+
+    public bool TriggersSpecialEvent
+    {
+        get => GetConfigurationValue(nameof(TriggersSpecialEvent), false);
+        set => SetConfigurationValue(nameof(TriggersSpecialEvent), value);
+    }
+
+    private void RestorePlacement() =>
+        IX1LegacyPlacement.Restore(this, GetConfigurationValue<object?>, SetConfigurationValue<object>);
+
+    void ISerializableListener.OnDeserialized(Serializer serializer) => RestorePlacement();
+
     public override EnemyDefinition Definition => Data;
     private byte mode, timer, index, beamKind;
     private bool longCharge;
@@ -22,12 +66,13 @@ public sealed class RayField : OriginalAnimatedEnemy
 
     protected override void InitializeOriginalControl()
     {
-        index = (byte) ((Subtype & 15) >> 1);
-        if (index > 4)
-            throw new ArgumentOutOfRangeException(nameof(Subtype), "Ray Field native variants are 0,2,4,6,8.");
+        RestorePlacement();
+        if ((uint) Pattern > (uint) RayFieldPattern.Alternating)
+            throw new ArgumentOutOfRangeException(nameof(Pattern));
+        index = (byte) Pattern;
         beamKind = index == 4 ? (byte) 1 : index;
         mode = 2;
-        timer = (Subtype & 16) != 0 ? (byte) 20 : (byte) 1;
+        timer = DelayedCharge ? (byte) 20 : (byte) 1;
         longCharge = false;
         Invincible = true;
         CheckCollisionWithWorld = CheckCollisionWithSolidSprites = false;
@@ -65,7 +110,7 @@ public sealed class RayField : OriginalAnimatedEnemy
                 break;
             case 6:
                 mode = 2;
-                timer = (Subtype & 16) != 0 ? (byte) 20 : (byte) 1;
+                timer = DelayedCharge ? (byte) 20 : (byte) 1;
                 AdvanceOriginalAnimation();
                 break;
         }
@@ -75,11 +120,11 @@ public sealed class RayField : OriginalAnimatedEnemy
         mode = 2;
         timer = 1;
         longCharge = true;
-        if ((Subtype & 32) == 0)
+        if (!TriggersSpecialEvent)
             foreach (RayTrap trap in Engine.Entities.OfType<RayTrap>())
                 if (trap.Alive && !trap.MarkedToRemove)
                     trap.Trigger();
-        // Subtype bit 5 uses the native special-event spawn instead of traps; its event adapter remains pending.
+        // The special-event selection suppresses traps. Its spawn adapter remains pending.
     }
 }
 

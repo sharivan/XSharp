@@ -10,7 +10,10 @@ public sealed class ArmorSoldierPilot : ArmorSoldier
     {
         get;
     } = new(typeof(ArmorSoldierPilot),
-        new(EnemyMotion.Stationary, Health: 3, Damage: 2), nativeAnimation: true);
+        new(EnemyMotion.Stationary, Health: 3, Damage: 2), nativeAnimation: true)
+    {
+        PlacementParameters = ArmorSoldier.Data.PlacementParameters
+    };
     public override EnemyDefinition Definition => Data;
     protected override bool StartsAsGunner => true;
     [Precache]

@@ -108,6 +108,35 @@ try {
             '--x1-intro-rescue', '--original-object-slots',
             "--content-root=$graphicsHost", "--asset-package=$(Join-Path $graphicsHost 'XSharp.Assets.X1.dll')"
         )
+        # Exercise the packaged maps as well as the controller fixtures. The
+        # first Moth arena needs the bounds established by checkpoint 1.
+        $enemyAssets = @("--content-root=$graphicsHost")
+        foreach ($game in 'X1','X2','X3') {
+            $enemyAssets += "--asset-package=$(Join-Path $graphicsHost "XSharp.Assets.$game.dll")"
+        }
+        $previousBuster = $env:XSHARP_BUSTER
+        try {
+            foreach ($case in @(
+                'X2/01 1 pararoid-s38'
+                'X2/01 0 cannon-driver-light'
+                'X2/01 0 cannon-driver-heavy'
+                'X2/01 0 cannon-driver-body'
+                'X2/01 0 idle-unreviewed'
+                'X2/00 0 slidame-encounter'
+                'X2/09 0 slidame-encounter'
+                'X3/05 0 trapper-native-audio'
+                'X3/12 0 trapper-native-audio'
+            )) {
+                $stage, $checkpoint, $option = $case.Split(' ')
+                $env:XSHARP_BUSTER = $stage.Split('/')[0].ToLowerInvariant()
+                $level = Join-Path $repo "XSharp.LevelSandbox/Assets/Levels/$stage.xlevel"
+                $arguments = @($env:XSHARP_TEST_LEVEL_SMOKE, $level, $checkpoint, "--$option") + $enemyAssets
+                Invoke-RegressionPhase "enemy-$($stage.Replace('/','-'))-$option" 'dotnet' $arguments
+            }
+        }
+        finally {
+            $env:XSHARP_BUSTER = $previousBuster
+        }
         Invoke-RegressionPhase 'penguin-recovery-drops' 'dotnet' @(
             $env:XSHARP_TEST_LEVEL_SMOKE, '--penguin', '0', '--demo-strict-x1', '--penguin-drops',
             "--content-root=$graphicsHost", "--asset-package=$(Join-Path $graphicsHost 'XSharp.Assets.X1.dll')"

@@ -10,7 +10,7 @@ using XSharp.Math.Fixed.Geometry;
 namespace XSharp.Enemies.X1;
 
 /// <summary>X1 $87:B216 gun. Its platform is a separate, independently moving $3F record.</summary>
-public sealed class SlideCannon : ContentEnemy
+public sealed class SlideCannon : ContentEnemy, IEntitySnapshotListener
 {
     public static EnemyDefinition Data { get; } = new(typeof(SlideCannon),
         new(EnemyMotion.Slide, EnemyAttack.Horizontal, Health: 6, Damage: 2, Speed: 1, ShotSpeed: 2,
@@ -25,7 +25,7 @@ public sealed class SlideCannon : ContentEnemy
     protected override bool UsesX1CommonResistance => true;
     protected override bool UseX1StandardBusterDamage => true;
     [Property] public bool FacesRight { get; set; }
-    public X1SlideCannonControl OriginalControl { get; } = new();
+    public X1SlideCannonControl OriginalControl { get; private set; } = new();
     private long initializedFrame;
     private int age;
     public override int ControllerAge => age;
@@ -67,6 +67,30 @@ public sealed class SlideCannon : ContentEnemy
             FacesRight
         }))
             platform.Target.Spawn();
+    }
+
+    // Old named saves contain a generic idle record, without a native clock
+    // or an Original animation. Avoid OnPostSpawn here: it allocates a platform.
+    internal static X1SlideCannonControl RestoreIdleRecord(ContentEnemy actor, bool platform)
+    {
+        actor.SetAnimationNames("Idle", "Move", "Attack", "Original");
+        if (actor.ResourcesCreated && !actor.Animations.Items.Any(a => a.Name == "Original"))
+            actor.Animations.Create("Original", Vector.NULL_VECTOR, 1, 1, startVisible: false).Name = "Original";
+        var control = new X1SlideCannonControl();
+        control.Initialize(actor.Origin, actor.Direction == Direction.RIGHT, platform);
+        return control;
+    }
+
+    void IEntitySnapshotListener.OnSnapshotRestored()
+    {
+        if (OriginalControl != null)
+            return;
+        OriginalControl = RestoreIdleRecord(this, platform: false);
+        FacesRight = OriginalControl.FacesRight;
+        CheckCollisionWithWorld = CheckCollisionWithSolidSprites = false;
+        CollisionData = CollisionData.NONE;
+        if (Alive)
+            Sync();
     }
 
     protected override void UpdateController()

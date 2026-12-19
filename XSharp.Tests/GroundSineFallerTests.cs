@@ -144,7 +144,7 @@ public partial class CommonEnemyIntegrationTests
         var third = (GroundSineFaller) Spawn(typeof(GroundSineFaller));
         Assert.False(first.UsesGenericController);
         Assert.Equal(25, GroundSineFaller.Data.Art.Frames.Length);
-        Assert.Equal(1, first.Subtype);
+        Assert.Equal((ushort) 0, first.Subtype); // The actor type already selects the ground controller.
         Assert.False(first.MarkedToRemove);
         Assert.False(second.MarkedToRemove);
         Assert.True(third.MarkedToRemove);

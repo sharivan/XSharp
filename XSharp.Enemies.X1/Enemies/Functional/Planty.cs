@@ -1,6 +1,7 @@
 using XSharp.Enemies.Common;
 using XSharp.Enemies.Common.Native;
 using XSharp.Engine;
+using XSharp.Engine.Entities;
 using XSharp.Engine.Entities.Enemies;
 using XSharp.Engine.Graphics;
 using XSharp.Math.Fixed.Geometry;
@@ -8,7 +9,7 @@ using XSharp.Math.Fixed.Geometry;
 namespace XSharp.Enemies.X1;
 
 /// <summary>X1 USA $81:C255..C422: hidden/proximity, opening, Iworm production and closing scripts.</summary>
-public sealed class Planty : OriginalAnimatedEnemy
+public sealed class Planty : OriginalAnimatedEnemy, IEntitySnapshotListener
 {
     public static EnemyDefinition Data { get; } = new(typeof(Planty), new(EnemyMotion.Stationary, EnemyAttack.Spawn, Health: 2, Damage: 3, Speed: 0, ChildType: typeof(Iworm)), nativeAnimation: true);
     public override EnemyDefinition Definition => Data;
@@ -30,6 +31,13 @@ public sealed class Planty : OriginalAnimatedEnemy
         CheckCollisionWithWorld = CheckCollisionWithSolidSprites = false;
         SetOriginalAnimation(0);
     }
+    void IEntitySnapshotListener.OnSnapshotRestored()
+    {
+        // The previous controller saved the contact flag but no body box.
+        if (Alive && ContactDamage > 0 && body.Width == 0)
+            SetBody(true);
+    }
+
     protected override void ThinkOriginalControl()
     {
         switch (mode)

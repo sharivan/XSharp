@@ -20,13 +20,18 @@ internal sealed class FlamerMotion
     internal byte Mode { get; private set; } = 2;
     internal byte Wait { get; private set; } = 3;
     internal NativeSpriteAnimation Animation { get; } = new();
-    private readonly byte subtype;
+    // Preserve the original byte and its named snapshot identity at the same positional offset.
+    [XSharp.Serialization.SnapshotMember("XSharp.Enemies.X1.FlamerMotion, XSharp.Enemies.X1/subtype")]
+    private readonly byte carrierFlag;
     private readonly ushort[] history;
     internal FlamerMotion(Vector origin, Direction facing, byte subtype = 0)
+        : this(origin, facing, Flamer.IsMounted(subtype)) { }
+
+    internal FlamerMotion(Vector origin, Direction facing, bool followsCarrier)
     {
         Origin = origin;
         Facing = facing;
-        this.subtype = subtype;
+        carrierFlag = followsCarrier ? (byte) 0x80 : (byte) 0;
         ushort y = unchecked((ushort) origin.Y.Floor());
         history = [y, y, y, y];
         Set(0);
@@ -60,7 +65,7 @@ internal sealed class FlamerMotion
         }
 
         // $E088 follows the carrier after the attack gate, retaining coordinate fractions.
-        if ((subtype & 0x80) != 0 && carrier is { } host)
+        if (carrierFlag != 0 && carrier is { } host)
             Origin = (origin.X - origin.X.Floor() + host.X.Floor(), origin.Y - origin.Y.Floor() + host.Y.Floor() - 19);
         for (int i = 3; i > 0; i--)
             history[i] = history[i - 1];

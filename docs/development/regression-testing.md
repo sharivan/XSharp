@@ -78,6 +78,21 @@ Zero certified movies is zero coverage. Partial checks run separately.
    at its first mismatch. The runner verifies the recorded domains, ordering
    and length. Review of each adapter's semantic coverage remains essential.
 
+## Packaged enemy encounters
+
+The graphics fixture runs nine muted LevelSmoke checks with the existing
+Sandbox assemblies. Each writes an `enemy-<game>-<stage>-<case>.log`.
+The X2 checks exercise both Pararoid S-38 entrances from Morph Moth
+checkpoint 1, the Cannon Driver body, both projectiles and the idle
+introductory deployment at checkpoint 0, and Slidame in stages 00 and 09.
+The X3 checks exercise an independently placed Trapper and its cached
+alarm in stages 05 and 12. The runner selects the matching buster for
+each case and restores the caller's environment, even after failure.
+
+These are controlled encounter tests. The camera passes through the
+activation band before approaching an arena. The test locations do not
+establish a continuous playthrough or a movie parity result.
+
 ## Real MP3 regression fixtures
 
 The synthetic MPEG reservoir wrap tests always run, without ROMs or encoders.

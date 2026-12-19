@@ -6,12 +6,15 @@ using XSharp.Engine.Entities.Items;
 using XSharp.Engine.Graphics;
 using XSharp.Math.Fixed;
 using XSharp.Math.Fixed.Geometry;
+using XSharp.Serialization;
 
 namespace XSharp.Enemies.X1;
 
+public enum BallDeVouxEntry { FallingLeft, FallingTowardPlayer, RollingTowardPlayer }
+
 /// <summary>X1 $82:D1DE..D518: bouncing fall, deceleration, unfolding attack and
 /// animation-driven ball travel. Detailed original-stage calibration is deferred.</summary>
-public sealed class BallDeVoux : OriginalAnimatedEnemy
+public sealed class BallDeVoux : OriginalAnimatedEnemy, IX1LegacyPlacement
 {
     public override byte? OriginalObjectPalette => Engine is { CurrentGame: XSharp.Engine.Content.OriginalGame.X1, CurrentLevel: 0 }
         ? PaletteName == "flashingPalette" ? (byte)0 : (byte)5
@@ -21,7 +24,29 @@ public sealed class BallDeVoux : OriginalAnimatedEnemy
     {
         get;
     } = new(typeof(BallDeVoux), new(EnemyMotion.Hop,
-        Health: 4, Damage: 1), nativeAnimation: true);
+        Health: 4, Damage: 1), nativeAnimation: true)
+    {
+        PlacementParameters = (source, origin) => new { Origin = origin, Entry = DecodeEntry(source) }
+    };
+
+    internal static BallDeVouxEntry DecodeEntry(ushort source) => (source & 0xFF) switch
+    {
+        0 => BallDeVouxEntry.FallingLeft,
+        < 128 => BallDeVouxEntry.FallingTowardPlayer,
+        _ => BallDeVouxEntry.RollingTowardPlayer
+    };
+
+    public BallDeVouxEntry Entry
+    {
+        get => GetConfigurationValue(nameof(Entry), BallDeVouxEntry.FallingLeft);
+        set => SetConfigurationValue(nameof(Entry), value);
+    }
+
+    private void RestorePlacement() =>
+        IX1LegacyPlacement.Restore(this, GetConfigurationValue<object?>, SetConfigurationValue<object>);
+
+    void ISerializableListener.OnDeserialized(Serializer serializer) => RestorePlacement();
+
     public override EnemyDefinition Definition => Data;
     internal BallDeVouxMotion Motion { get; private set; } = null!;
     private byte terrainBelow, terrainSide;
@@ -45,10 +70,11 @@ public sealed class BallDeVoux : OriginalAnimatedEnemy
     }
     protected override void InitializeOriginalControl()
     {
+        RestorePlacement();
         terrainBelow = terrainSide = 0;
         submitted = false;
         CheckCollisionWithWorld = CheckCollisionWithSolidSprites = false;
-        Motion = new(Origin, unchecked((byte) Subtype), unchecked((ushort) (Engine.Player?.Origin.X.Floor() ?? Origin.X.Floor())));
+        Motion = new(Entry, Origin, unchecked((ushort) (Engine.Player?.Origin.X.Floor() ?? Origin.X.Floor())));
         OriginalAnimation = Motion.Animation;
         Direction = Motion.Facing;
     }

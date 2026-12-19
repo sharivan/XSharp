@@ -5,15 +5,41 @@ using XSharp.Engine;
 using XSharp.Engine.Graphics;
 using XSharp.Math.Fixed;
 using XSharp.Math.Fixed.Geometry;
+using XSharp.Serialization;
 
 namespace XSharp.Enemies.X1;
+
+public enum CreeperLaunchSpeed { Fast, Medium, Slow, Unsupported }
 
 /// <summary>The caterpillar expelled by Mad Pecker (original object 1F).
 /// The object procedures are generated from X1 USA $82:A9D1..AACF.
 /// Collision, activation, damage and drops remain XSharp services; this is not full SNES parity.</summary>
-public sealed class Creeper : ContentEnemy, INativeObjectHost
+public sealed class Creeper : ContentEnemy, INativeObjectHost, IX1LegacyPlacement
 {
-    public static EnemyDefinition Data { get; } = new(typeof(Creeper), new(EnemyMotion.Patrol, Health: 1, Damage: 1, Speed: 0.5), nativeAnimation: true);
+    public static EnemyDefinition Data { get; } = new(typeof(Creeper), new(EnemyMotion.Patrol, Health: 1, Damage: 1, Speed: 0.5), nativeAnimation: true)
+    {
+        PlacementParameters = (source, origin) => new { Origin = origin, LaunchSpeed = DecodeLaunchSpeed(source) }
+    };
+
+    internal static CreeperLaunchSpeed DecodeLaunchSpeed(ushort source) => source switch
+    {
+        0 => CreeperLaunchSpeed.Fast,
+        1 => CreeperLaunchSpeed.Medium,
+        2 => CreeperLaunchSpeed.Slow,
+        _ => CreeperLaunchSpeed.Unsupported
+    };
+
+    public CreeperLaunchSpeed LaunchSpeed
+    {
+        get => GetConfigurationValue(nameof(LaunchSpeed), CreeperLaunchSpeed.Fast);
+        set => SetConfigurationValue(nameof(LaunchSpeed), value);
+    }
+
+    private void RestorePlacement() =>
+        IX1LegacyPlacement.Restore(this, GetConfigurationValue<object?>, SetConfigurationValue<object>);
+
+    void ISerializableListener.OnDeserialized(Serializer serializer) => RestorePlacement();
+
     public override EnemyDefinition Definition => Data;
     public override bool UsesGenericController => false;
     private NativeObjectCpu cpu = new();
@@ -42,14 +68,20 @@ public sealed class Creeper : ContentEnemy, INativeObjectHost
     }
     protected override void OnSpawn()
     {
+        RestorePlacement();
         base.OnSpawn();
-        if (Subtype > 2)
-            throw new ArgumentOutOfRangeException(nameof(Subtype), "Native Creeper speed table contains subtypes 0..2.");
         age = 0;
         cpu = new();
         cpu.Slot[0] = 1;
         cpu.Slot[0x0A] = 0x1F;
-        cpu.Slot[0x0B] = (byte) Subtype;
+        // Only the generated CPU adapter needs the table index at slot 0B.
+        cpu.Slot[0x0B] = LaunchSpeed switch
+        {
+            CreeperLaunchSpeed.Fast => 0,
+            CreeperLaunchSpeed.Medium => 1,
+            CreeperLaunchSpeed.Slow => 2,
+            _ => throw new ArgumentOutOfRangeException(nameof(LaunchSpeed))
+        };
         cpu.Slot[0x11] = (NativeSpawnFacingRight ?? Direction == Direction.RIGHT) ? (byte) 0x40 : (byte) 0;
         SyncPosition();
         CreeperCode.Initialize(cpu, this);

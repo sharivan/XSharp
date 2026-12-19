@@ -6,18 +6,34 @@ using XSharp.Engine.Graphics;
 using XSharp.Math.Fixed;
 using XSharp.Math.Fixed.Geometry;
 using XSharp.Objects.X1;
+using XSharp.Serialization;
 
 namespace XSharp.Enemies.X1;
 
 /// <summary>X1 USA $83:C5AB..CE02: foot soldier, boarding, occupied armor and stolen-armor gunner.
 /// The neutral vehicle lives in Objects.X1; the occupied enemy uses assembly 4F, not X's assembly 4A.</summary>
-public class ArmorSoldier : OriginalAnimatedEnemy
+public class ArmorSoldier : OriginalAnimatedEnemy, IX1LegacyPlacement
 {
     public static EnemyDefinition Data
     {
         get;
     } = new(typeof(ArmorSoldier), new(EnemyMotion.Stationary,
-        Health: 3, Damage: 2), nativeAnimation: true);
+        Health: 3, Damage: 2), nativeAnimation: true)
+    {
+        PlacementParameters = (source, origin) => new { Origin = origin, StartsArmored = (source & 0x80) != 0 }
+    };
+
+    public bool StartsArmored
+    {
+        get => GetConfigurationValue(nameof(StartsArmored), false);
+        set => SetConfigurationValue(nameof(StartsArmored), value);
+    }
+
+    private void RestorePlacement() =>
+        IX1LegacyPlacement.Restore(this, GetConfigurationValue<object?>, SetConfigurationValue<object>);
+
+    void ISerializableListener.OnDeserialized(Serializer serializer) => RestorePlacement();
+
     public override EnemyDefinition Definition => Data;
     protected override byte NativeDamageCommand => Armored ? (byte) 9 : base.NativeDamageCommand;
     public bool Armored
@@ -53,12 +69,13 @@ public class ArmorSoldier : OriginalAnimatedEnemy
 
     protected override void InitializeOriginalControl()
     {
+        RestorePlacement();
         entering = true;
         dying = forcedJump = deathInitialized = false;
         timer = waitPhase = hurtTimer = deathTimer = 0;
         vx = vy = recoil = 0;
         vehicle = null;
-        Armored = (Subtype & 0x80) != 0;
+        Armored = StartsArmored;
         NativeState = Armored ? (byte) 6 : StartsAsGunner ? (byte) 0x14 : (byte) 0;
         Health = Armored ? 16 : 3;
         ContactDamage = Armored ? 1 : 2;

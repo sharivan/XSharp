@@ -6,18 +6,28 @@ using XSharp.Engine.Entities.Items;
 using XSharp.Engine.Graphics;
 using XSharp.Math.Fixed;
 using XSharp.Math.Fixed.Geometry;
+using XSharp.Serialization;
 
 namespace XSharp.Enemies.X1;
 
 /// <summary>X1 object10, nonzero subtype: group13 ground-capable Sine Faller.
 /// Shares the original airborne pursuit, but has its own terrain/settling states and art.</summary>
-public sealed class GroundSineFaller : OriginalAnimatedEnemy
+public sealed class GroundSineFaller : OriginalAnimatedEnemy, IX1LegacyPlacement
 {
     public static EnemyDefinition Data
     {
         get;
     } = new(typeof(GroundSineFaller),
-        new(EnemyMotion.Fly, Health: 1, Damage: 2), nativeAnimation: true);
+        new(EnemyMotion.Fly, Health: 1, Damage: 2), nativeAnimation: true)
+    {
+        PlacementParameters = (_, origin) => new { Origin = origin }
+    };
+
+    private void RestorePlacement() =>
+        IX1LegacyPlacement.Restore(this, GetConfigurationValue<object?>, SetConfigurationValue<object>);
+
+    void ISerializableListener.OnDeserialized(Serializer serializer) => RestorePlacement();
+
     public override EnemyDefinition Definition => Data;
     internal GroundSineFallerMotion Motion
     {
@@ -26,10 +36,6 @@ public sealed class GroundSineFaller : OriginalAnimatedEnemy
     // $86:C8D5 contains combat data; its five-byte terrain portion starts at C8DA.
     internal static X1TerrainCollider TerrainCollider => new(0, 3, 11, 7, 0);
     private byte below, side;
-    public GroundSineFaller()
-    {
-        Subtype = 1;
-    }
     [Precache]
     internal static void Precache()
     {
@@ -47,6 +53,7 @@ public sealed class GroundSineFaller : OriginalAnimatedEnemy
     }
     protected override void InitializeOriginalControl()
     {
+        RestorePlacement();
         CheckCollisionWithWorld = CheckCollisionWithSolidSprites = false;
         below = side = 0;
         Motion = new(Origin);

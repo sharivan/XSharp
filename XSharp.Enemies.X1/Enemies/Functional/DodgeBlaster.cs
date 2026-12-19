@@ -4,14 +4,30 @@ using XSharp.Engine;
 using XSharp.Engine.Entities;
 using XSharp.Engine.Graphics;
 using XSharp.Math.Fixed.Geometry;
+using XSharp.Serialization;
 
 namespace XSharp.Enemies.X1;
 
 /// <summary>Direct adaptation of X1 USA $82:99D8..9B7C. Native wall attachment,
 /// approach gate, vertical tracking/dodge and shot preparation; projectile/combat are engine services.</summary>
-public sealed class DodgeBlaster : OriginalAnimatedEnemy
+public sealed class DodgeBlaster : OriginalAnimatedEnemy, IX1LegacyPlacement
 {
-    public static EnemyDefinition Data { get; } = new(typeof(DodgeBlaster), new(EnemyMotion.Stationary, EnemyAttack.Horizontal, Health: 3, Damage: 2, Speed: 0, ShotSpeed: 2), nativeAnimation: true);
+    public static EnemyDefinition Data { get; } = new(typeof(DodgeBlaster), new(EnemyMotion.Stationary, EnemyAttack.Horizontal, Health: 3, Damage: 2, Speed: 0, ShotSpeed: 2), nativeAnimation: true)
+    {
+        PlacementParameters = (source, origin) => new { Origin = origin, StartFacingRight = (source & 0x40) != 0 }
+    };
+
+    public bool StartFacingRight
+    {
+        get => GetConfigurationValue(nameof(StartFacingRight), false);
+        set => SetConfigurationValue(nameof(StartFacingRight), value);
+    }
+
+    private void RestorePlacement() =>
+        IX1LegacyPlacement.Restore(this, GetConfigurationValue<object?>, SetConfigurationValue<object>);
+
+    void ISerializableListener.OnDeserialized(Serializer serializer) => RestorePlacement();
+
     public override EnemyDefinition Definition => Data;
     private byte mode, dodgeTimer, shotTimer;
     private bool dodging, playerBelow;
@@ -24,10 +40,11 @@ public sealed class DodgeBlaster : OriginalAnimatedEnemy
 
     protected override void InitializeOriginalControl()
     {
+        RestorePlacement();
         mode = 2;
         dodging = false;
         velocityY = 0x80;
-        Direction = (Subtype & 0x40) != 0 ? Direction.RIGHT : Direction.LEFT;
+        Direction = StartFacingRight ? Direction.RIGHT : Direction.LEFT;
         SetOriginalAnimation(0);
         short probe = Direction == Direction.RIGHT ? (short) -0x800 : (short) 0x800;
         for (int attempt = 0; attempt < 8; attempt++)

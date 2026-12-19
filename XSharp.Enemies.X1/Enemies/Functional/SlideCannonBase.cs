@@ -1,5 +1,6 @@
 using XSharp.Enemies.Common;
 using XSharp.Engine;
+using XSharp.Engine.Entities;
 using XSharp.Engine.Entities.Enemies;
 using XSharp.Engine.Graphics;
 using XSharp.Math.Fixed;
@@ -8,7 +9,7 @@ using XSharp.Math.Fixed.Geometry;
 namespace XSharp.Enemies.X1;
 
 /// <summary>X1 $87:B216 platform. Its patrol continues independently of the destructible gun.</summary>
-public sealed class SlideCannonBase : ContentEnemy
+public sealed class SlideCannonBase : ContentEnemy, IEntitySnapshotListener
 {
     public static EnemyDefinition Data { get; } = new(typeof(SlideCannonBase),
         new(EnemyMotion.Slide, Defense: EnemyDefense.Armored, Health: 6, Damage: 0, Speed: 1, Solid: true),
@@ -16,7 +17,7 @@ public sealed class SlideCannonBase : ContentEnemy
     public override EnemyDefinition Definition => Data;
     public override bool UsesGenericController => false;
     public override bool InitializeInCurrentUpdate => true;
-    public X1SlideCannonControl OriginalControl { get; } = new();
+    public X1SlideCannonControl OriginalControl { get; private set; } = new();
     public bool FacesRight { get; set; }
 
     private long initializedFrame;
@@ -53,6 +54,21 @@ public sealed class SlideCannonBase : ContentEnemy
         Direction = FacesRight ? Direction.RIGHT : Direction.LEFT;
         Velocity = OriginalControl.Velocity;
         ShowPlatform();
+    }
+
+    void IEntitySnapshotListener.OnSnapshotRestored()
+    {
+        if (OriginalControl != null)
+            return;
+        OriginalControl = SlideCannon.RestoreIdleRecord(this, platform: true);
+        FacesRight = OriginalControl.FacesRight;
+        CheckCollisionWithWorld = CheckCollisionWithSolidSprites = false;
+        HitResponse = HitResponse.IGNORE;
+        if (Alive)
+        {
+            Velocity = OriginalControl.Velocity;
+            ShowPlatform();
+        }
     }
 
     protected override void UpdateController()

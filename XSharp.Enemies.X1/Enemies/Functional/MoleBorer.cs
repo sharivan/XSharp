@@ -20,16 +20,19 @@ internal enum MoleBorerPhase : byte
     BreakingInAir = 8
 }
 
-/// <summary>X1 $83:BF44. The drill uses an adapted frontal shield and the host owns terrain edits.</summary>
-public sealed class MoleBorer : OriginalAnimatedEnemy
+/// <summary>X1 $83:BF44. Separate body and drill receivers, digging and falling breakup.</summary>
+public sealed class MoleBorer : OriginalAnimatedEnemy, IEntitySnapshotListener
 {
     public static EnemyDefinition Data { get; } = new(typeof(MoleBorer),
-        new(EnemyMotion.Patrol, Defense: EnemyDefense.FrontalShield, Health: 60, Damage: 2, Speed: 1.25),
+        new(EnemyMotion.Patrol, Health: 60, Damage: 2, Speed: 1.25),
         nativeAnimation: true);
     public override EnemyDefinition Definition => Data;
 
     private const short WalkSpeed = 0x140;
     private const byte Acceleration = 0x40;
+    public bool UseOriginalTerrainPatches { get; set; } = true;
+    public override bool OwnsWeaponCollisionPass => SpawnOnCameraColumn && Engine.UpdatePlayerPhysicsBeforeActors;
+    private bool firstCut;
     private short upward;
     private byte below, side, airborne, recovery;
     internal MoleBorerPhase Phase { get; private set; }
@@ -39,6 +42,7 @@ public sealed class MoleBorer : OriginalAnimatedEnemy
     internal static void Precache()
     {
         EnemyDefinition.Precache(Data);
+        Engine.PrecacheEntityAssets<MoleBorerDebris>();
     }
 
     protected override void OnCreate()
@@ -58,6 +62,18 @@ public sealed class MoleBorer : OriginalAnimatedEnemy
         Invincible = false;
         Velocity = (FixedSingle.FromSubpixels(WalkSpeed), 0);
         SetOriginalAnimation(0);
+        firstCut = true; // $84:8F07 sets the first frame-entry bit on initialization.
+    }
+
+    void IEntitySnapshotListener.OnSnapshotRestored()
+    {
+        // Named saves from the former idle body lack the native clock.
+        if (OriginalAnimation != null)
+            return;
+        OriginalAnimation = new();
+        UseOriginalTerrainPatches = true;
+        if (Alive)
+            InitializeOriginalControl();
     }
 
     protected override void ThinkOriginalControl()
@@ -71,11 +87,16 @@ public sealed class MoleBorer : OriginalAnimatedEnemy
                 if (Engine.Player is { } player &&
                     System.Math.Abs(player.Origin.Y.Floor() - Origin.Y.Floor()) < 32)
                     Phase = MoleBorerPhase.Walking;
-                return;
+                break;
 
             case MoleBorerPhase.Walking:
                 bool newFrame = OriginalAnimation.Remaining == 1;
                 AdvanceOriginalAnimation();
+                if (firstCut || newFrame)
+                {
+                    firstCut = false;
+                    CutTerrain();
+                }
                 if (newFrame && OriginalAnimation.Frame == 3)
                     PlayNativeSound(0x42, "Mole Borer footstep");
                 // $82823E integrates X alone, even if a previous fall left a stored Y speed.
@@ -115,6 +136,8 @@ public sealed class MoleBorer : OriginalAnimatedEnemy
         }
         if (below == 0x3F)
             Health = 0;
+        else
+            CheckContact();
     }
 
     private byte MoveBody(short horizontal)
@@ -135,7 +158,85 @@ public sealed class MoleBorer : OriginalAnimatedEnemy
         return terrain.Contact;
     }
 
-    protected override Box GetHitbox() => new(-27, -9, 54, 28);
+    // $86:CE79 describes the body. $86:CE83 indexes the additional rotating drill
+    // by the low seven animation flags, independently of the held image duration.
+    private static Box BodyBox => new(-27, -9, 54, 28);
+    private int DrillPose => OriginalAnimation.Flags & 0x7F;
+    private Box DrillBox => DrillPose switch
+    {
+        0 => new(-67, 3, 46, 18),
+        1 => new(-73, -10, 46, 18),
+        2 => new(-58, -45, 32, 18),
+        3 => new(-56, -60, 32, 18),
+        _ => throw new InvalidOperationException("Invalid Mole Borer drill pose.")
+    };
+
+    public override int HitboxPartCount => Alive && Health > 0 ? 2 : 1;
+    protected override Box GetHitbox() => HitboxPartCount == 2 ? BodyBox | DrillBox : BodyBox;
+    protected override Box GetCollisionBox() => BodyBox;
+
+    public override Box GetHitboxPart(int index)
+    {
+        if (HitboxPartCount == 1)
+            return base.GetHitboxPart(index);
+        Box box = index switch
+        {
+            0 => BodyBox,
+            1 => DrillBox,
+            _ => throw new ArgumentOutOfRangeException(nameof(index))
+        };
+        box += Origin;
+        if (Direction != DefaultDirection)
+            box = box.Mirror(Origin);
+        if (UpsideDown)
+            box = box.Flip(Origin);
+        if (Rotation != NinetyRotation.ANGLE_0)
+            box = box.Rotate(Origin, Rotation);
+        return box;
+    }
+
+    private bool DrillOnly(Entity other) =>
+        other != null && HitboxPartCount == 2 && !other.IntersectsHitbox(GetHitboxPart(0)) &&
+        other.IntersectsHitbox(GetHitboxPart(1));
+
+    // The ordinary overlap pass precedes movement. $83:BF57 and $83:BF9C use
+    // the new pose and coordinates, with the body processed before the drill.
+    protected override void OnContactDamage(Player player) { }
+
+    private void CheckContact()
+    {
+        if (Health <= 0)
+            return;
+        if (CheckTouchingEntities && Engine.Player is { Alive: true, Dying: false, NoClip: false,
+            CheckTouchingEntities: true, MarkedToRemove: false } target)
+        {
+            if (target.IntersectsHitbox(GetHitboxPart(0)))
+                Hurt(target, ContactDamage);
+            else if (target.IntersectsHitbox(GetHitboxPart(1)))
+                Hurt(target, 127);
+        }
+        if (OwnsWeaponCollisionPass)
+            CheckOriginalWeapons();
+    }
+
+    private void CutTerrain()
+    {
+        // Metatile IDs refer to the original X1 atlas. Leave custom maps and other
+        // games untouched even when the actor itself is placed in those levels.
+        if (!UseOriginalTerrainPatches || Engine.CurrentGame != OriginalGame.X1 ||
+            Engine.CurrentLevelPackage is not { } package ||
+            !package.Entries["level.json"].TryGetProperty("sourceSha1", out var source) ||
+            !string.Equals(source.GetString(), Data.Art.RomSha1, StringComparison.OrdinalIgnoreCase))
+            return;
+        var layout = Engine.World.ForegroundLayout;
+        MoleBorerTerrain.Cut(Origin, DrillPose, CollisionAt, MoleBorerDebris.Emit, (point, map) =>
+        {
+            var position = point + Consts.WORLD_OFFSET;
+            if (position.X >= 0 && position.Y >= 0 && position.X < layout.Width && position.Y < layout.Height &&
+                layout.GetSceneFrom(position) != null)
+                layout.SetMapLocal(position, Engine.ResolveLevelMap("ForegroundTilemap", map));
+        });
+    }
 
     // $83:BF4F selects receiver row 9 at $86:F06D for the vulnerable body.
     private static ReadOnlySpan<byte> Resistance =>
@@ -143,20 +244,38 @@ public sealed class MoleBorer : OriginalAnimatedEnemy
 
     protected override FixedSingle GetWeaponDamage(Sprite attacker, FixedSingle damage)
     {
-        return damage > 0 && attacker is INativeWeaponAttack
-            { UsesOriginalWeaponDamage: true, WeaponGame: OriginalGame.X1, NativeWeaponIndex: < 30 } attack
-            ? Resistance[attack.NativeWeaponIndex] : base.GetWeaponDamage(attacker, damage);
+        if (damage > 0 && attacker is INativeWeaponAttack
+            { UsesOriginalWeaponDamage: true, WeaponGame: OriginalGame.X1, NativeWeaponIndex: < 30 } attack)
+        {
+            if (!DrillOnly(attacker))
+                return Resistance[attack.NativeWeaponIndex];
+            // $86:EFB9. All other columns reflect before the weapon damage lookup.
+            return attack.NativeWeaponIndex switch { 27 => 127, 28 => 16, _ => 0 };
+        }
+        return base.GetWeaponDamage(attacker, damage);
     }
 
     protected override bool OnTakeDamage(Sprite attacker, ref FixedSingle damage)
     {
-        return BreakupTicks == 0 && recovery == 0 && base.OnTakeDamage(attacker, ref damage);
+        if (BreakupTicks != 0)
+            return false;
+        if ((attacker is XSharp.Engine.Entities.Weapons.Weapon or INativeWeaponAttack) && !IntersectsHitboxes(attacker))
+            return false;
+        if (!DrillOnly(attacker))
+            return recovery == 0 && base.OnTakeDamage(attacker, ref damage);
+
+        var previous = HitResponse;
+        HitResponse = attacker is INativeWeaponAttack
+            { UsesOriginalWeaponDamage: true, WeaponGame: OriginalGame.X1, NativeWeaponIndex: 27 or 28 }
+            ? HitResponse.ACCEPT : HitResponse.REFLECT;
+        try { return base.OnTakeDamage(attacker, ref damage); }
+        finally { HitResponse = previous; }
     }
 
     protected override void OnDamaged(Sprite attacker, FixedSingle damage)
     {
         base.OnDamaged(attacker, damage);
-        if (damage <= 0)
+        if (damage <= 0 || DrillOnly(attacker))
             return;
         if (Phase == MoleBorerPhase.Waiting)
             Phase = MoleBorerPhase.Walking;
