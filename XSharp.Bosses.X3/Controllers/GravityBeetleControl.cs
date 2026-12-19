@@ -21,15 +21,23 @@ public sealed class GravityBeetleControl
 
     public readonly record struct ResolvedHit(byte Weapon, int Damage, bool AlternateResponse = false);
 
+    /// <summary>Callbacks run synchronously. Terrain receives the moved position,
+    /// stored velocity, dash box flag and airborne flag. DashProbe receives
+    /// the corrected position and facing only if the side probe was clear.</summary>
     public readonly record struct Input(Vector Player, Vector Camera = default, bool EntryBlocked = false,
         bool PlayerGrounded = false, bool PlayerDelaysJump = false, bool Grounded = false, bool Wall = false,
         Vector? ResolvedOrigin = null, bool DashContact = false, bool PaletteRestored = false,
-        bool ProjectilePoolFull = false, bool FieldCleared = false, byte FrameCounter = 0, ResolvedHit? Hit = null);
+        bool ProjectilePoolFull = false, bool FieldCleared = false, byte FrameCounter = 0, ResolvedHit? Hit = null,
+        Func<byte>? Draw = null,
+        Func<Vector, Vector, bool, bool, GravityBeetleTerrain.Contact>? Terrain = null,
+        Func<Vector, bool, bool>? DashProbe = null);
 
     /// <summary>A projectile $22 request is consumed even if allocation fails.</summary>
     public readonly record struct Projectile(ShotKind Kind, Vector Origin, Vector Velocity, bool Allocated);
     public readonly record struct Output(Projectile? Shot = null, bool HealthPulse = false,
-        bool ReleasePlayer = false, bool Landed = false, bool Defeated = false);
+        bool ReleasePlayer = false, bool Landed = false, bool Defeated = false,
+        byte Cue = 0, byte DamageCue = 0, bool Shake = false, bool CheckPlayerContact = false,
+        bool DashDust = false, int? DashEffect = null, Vector DashOrigin = default);
 
     public Phase State { get; private set; }
     public Vector Origin { get; private set; }
@@ -42,10 +50,14 @@ public sealed class GravityBeetleControl
     public int RecoveryTicks { get; private set; }
     public int LandingChecks { get; private set; }
 
-    /// <summary>Shared $09D6 state. The host may synchronize it before each actor update.</summary>
+    public bool Airborne => airborne;
+    public bool DashShape { get; private set; }
+    public bool CheckPlayerContact { get; private set; }
+
+    /// <summary>Local $09D6 state when no shared Draw provider is supplied.</summary>
     public ushort RandomSeed { get; set; }
 
-    private int timer, acceleration, savedReceiver;
+    private int timer, acceleration, savedReceiver, dashDustClock;
     private bool airborne, descending, previousMarker, firstThrown, secondThrown, healthFlag;
     private int Sign => FacingRight ? 1 : -1;
 
@@ -56,8 +68,11 @@ public sealed class GravityBeetleControl
         Origin = eventOrigin;
     }
 
-    public Output Tick(Input input)
+    /// <summary>Resolve one combat contact pass after the action and before the
+    /// animation clock. A callback takes precedence over the standalone Hit input.</summary>
+    public Output Tick(Input input, Action? resolveContacts = null)
     {
+        CheckPlayerContact = false;
         if (State == Phase.Defeated)
             return default;
         if (State == Phase.Waiting)
@@ -87,12 +102,21 @@ public sealed class GravityBeetleControl
                 Receiver = savedReceiver;
             output = Fight(input);
             healthFlag = false; // $04:CB74 strips the high bit after the body update.
-            if (input.Hit is ResolvedHit hit)
+            int healthBefore = Health;
+            CheckPlayerContact = true;
+            if (resolveContacts != null)
+                resolveContacts();
+            else if (input.Hit is ResolvedHit hit)
+                TakeHit(hit);
+
+            // $13:F3FD skips the player pass on an alternate response even
+            // when it did no damage. A blocked zero without V still allows it.
+            output = output with
             {
-                ResolveHit(hit);
-                if (State == Phase.Defeated)
-                    output = output with { Defeated = true };
-            }
+                CheckPlayerContact = this.CheckPlayerContact,
+                DamageCue = Health > 0 && Health < healthBefore ? (byte)0x21 : (byte)0,
+                Defeated = State == Phase.Defeated
+            };
         }
         AdvanceScript();
         return output;
@@ -111,8 +135,7 @@ public sealed class GravityBeetleControl
                 Origin += Velocity;
                 if (Origin.Y.Floor() <= input.Camera.Y.Floor() + 152)
                     break;
-                ResolveTerrain(input);
-                if (input.Grounded)
+                if (ResolveTerrain(input).Grounded)
                 {
                     State = Phase.EntryLanding;
                     timer = 20;
@@ -141,9 +164,9 @@ public sealed class GravityBeetleControl
                 if (Health < 32)
                 {
                     Health++;
-                    return new(HealthPulse: true);
+                    return new(HealthPulse: true, Cue: 0x15);
                 }
-                Ready(input.Player);
+                Ready(input);
                 return new(ReleasePlayer: true);
         }
         return default;
@@ -191,19 +214,19 @@ public sealed class GravityBeetleControl
                     acceleration = 32;
                     SetScript(4);
                 }
-                ResolveTerrain(input);
-                if (input.Grounded)
+                var contact = ResolveTerrain(input);
+                if (contact.Grounded)
                 {
                     State = Phase.Landing;
                     SetScript(5);
-                    return new(Landed: true);
+                    return new(Landed: true, Shake: true, Cue: 0x48);
                 }
-                if (input.Wall)
+                if (contact.Wall)
                     Velocity = (0, Velocity.Y);
                 break;
             case Phase.Landing:
                 if (EndMarker)
-                    Decide(input.Player);
+                    Decide(input);
                 break;
             case Phase.SingleThrow:
             case Phase.DoubleThrow:
@@ -213,24 +236,14 @@ public sealed class GravityBeetleControl
                 if (EndMarker)
                 {
                     State = Phase.Dashing;
+                    DashShape = true; // $13:F5ED switches from $06:ED06 to $06:ED10.
                     ContactDamage = 6;
                     Velocity = (4 * Sign, 0);
                     SetScript(9);
                 }
                 break;
             case Phase.Dashing:
-                Origin += Velocity;
-                if ((input.FrameCounter & 3) == 0)
-                    Draw(); // $13:F979 and F9A0 draw before the effect slot check.
-                ResolveTerrain(input);
-                if (input.Wall || input.DashContact)
-                {
-                    State = Phase.DashStop;
-                    SetScript(10);
-                    if (!input.Wall)
-                        return Request(input, ShotKind.DashContact, input.Player.RoundToFloor(), default);
-                }
-                break;
+                return Dash(input);
             case Phase.DashStop:
                 if (EndMarker)
                 {
@@ -241,7 +254,8 @@ public sealed class GravityBeetleControl
             case Phase.RestoringPalette:
                 if (input.PaletteRestored)
                 {
-                    Ready(input.Player);
+                    Ready(input);
+                    DashShape = false;
                     Receiver = savedReceiver = 0x14;
                 }
                 break;
@@ -254,13 +268,14 @@ public sealed class GravityBeetleControl
                 else if (--timer == 0)
                 {
                     RecoveryTicks = 90;
-                    Ready(input.Player);
+                    Ready(input);
                 }
                 break;
             case Phase.Interrupted:
+                DashShape = false;
                 ContactDamage = 3;
                 Receiver = savedReceiver = 0x14;
-                Ready(input.Player);
+                Ready(input);
                 break;
         }
         return default;
@@ -273,12 +288,49 @@ public sealed class GravityBeetleControl
         Origin += Velocity;
     }
 
-    private void ResolveTerrain(Input input)
+    private (bool Grounded, bool Wall) ResolveTerrain(Input input)
     {
-        if (input.ResolvedOrigin is Vector corrected)
+        bool grounded = input.Grounded;
+        bool wall = input.Wall;
+        if (input.Terrain is { } resolve)
+        {
+            var contact = resolve(Origin, Velocity, DashShape, airborne);
+            Origin = contact.Position;
+            grounded = contact.Grounded;
+            wall = contact.Wall;
+        }
+        else if (input.ResolvedOrigin is Vector corrected)
             Origin = corrected;
-        if (input.Grounded)
+        if (grounded)
             airborne = false;
+        return (grounded, wall);
+    }
+
+    // $13:F608..F667. Dust uses the movement counter, sound and the
+    // second effect use the global clock. All precede terrain correction.
+    private Output Dash(Input input)
+    {
+        Origin += Velocity;
+        dashDustClock = (dashDustClock + 1) & 3;
+        int? effect = null;
+        if ((input.FrameCounter & 3) == 0)
+        {
+            // Both branches consume a draw before checking small-effect slots.
+            int roll = Draw(input) & 3;
+            effect = FieldActive ? 2 : (roll == 3 ? 5 : 4 + roll);
+        }
+        var result = new Output(DashOrigin: Origin.RoundToFloor(), DashDust: dashDustClock == 0,
+            DashEffect: effect, Cue: (input.FrameCounter & 7) == 0 ? (byte)0x73 : (byte)0);
+        bool wall = ResolveTerrain(input).Wall;
+        if (!wall && !(input.DashProbe?.Invoke(Origin, FacingRight) ?? input.DashContact))
+            return result;
+
+        State = Phase.DashStop;
+        SetScript(10);
+        if (!wall)
+            result = result with { Shot = new Projectile(ShotKind.DashContact, input.Player.RoundToFloor(),
+                default, !input.ProjectilePoolFull) };
+        return result;
     }
 
     private void Face(Vector player)
@@ -287,31 +339,33 @@ public sealed class GravityBeetleControl
     }
 
     // $04:BE35 uses the high byte of three times the shared word.
-    private int Draw()
+    private int Draw(Input input)
     {
+        if (input.Draw is { } draw)
+            return draw();
         int high = (RandomSeed * 3 >> 8) & 255;
         int low = (RandomSeed + high) & 255;
         RandomSeed = (ushort) ((high << 8) | low);
         return low;
     }
 
-    private void Ready(Vector player)
+    private void Ready(Input input)
     {
-        Face(player);
-        LandingChecks = System.Math.Max(1, Draw() & 3);
+        Face(input.Player);
+        LandingChecks = System.Math.Max(1, Draw(input) & 3);
         State = Phase.Ready;
     }
 
     // $13:F560..F5BF. A nonzero count keeps the landing substate on script zero.
-    private void Decide(Vector player)
+    private void Decide(Input input)
     {
-        Face(player);
+        Face(input.Player);
         if (--LandingChecks != 0)
         {
             SetScript(0);
             return;
         }
-        if ((Draw() & 3) == 0 || FieldActive)
+        if ((Draw(input) & 3) == 0 || FieldActive)
         {
             State = Phase.DashWindup;
             Receiver = savedReceiver = 0x0D;
@@ -323,7 +377,7 @@ public sealed class GravityBeetleControl
         if (((rawHealth - 16) & 128) != 0 && x is >= 80 and < 176)
             State = Phase.GravityField;
         else
-            State = (Draw() & 1) == 0 ? Phase.SingleThrow : Phase.DoubleThrow;
+            State = (Draw(input) & 1) == 0 ? Phase.SingleThrow : Phase.DoubleThrow;
         firstThrown = secondThrown = previousMarker = false;
     }
 
@@ -359,7 +413,7 @@ public sealed class GravityBeetleControl
         if (EndMarker)
         {
             SetScript(0);
-            Ready(input.Player);
+            Ready(input);
         }
         return default;
     }
@@ -369,13 +423,20 @@ public sealed class GravityBeetleControl
         return new(Shot: new Projectile(kind, position, velocity, !input.ProjectilePoolFull));
     }
 
-    // $13:F3F7..F493. The host supplies the resolved native collision result.
-    private void ResolveHit(ResolvedHit hit)
+    // For hosts whose actor has already debited its own HP.
+    internal void TakeHit(int health, byte weapon, bool alternateResponse = false) =>
+        TakeHit(new ResolvedHit(weapon, Health - System.Math.Max(0, health), alternateResponse));
+
+    // $13:F3F7..F493. The synchronous weapon pass supplies one resolved contact.
+    public void TakeHit(ResolvedHit hit)
     {
         if (hit.Damage < 0)
             throw new ArgumentOutOfRangeException(nameof(hit));
         Health = System.Math.Max(0, Health - hit.Damage);
-        healthFlag = true;
+        // $04:CF1A bypasses $04:CFA1 for the alternate weapon response.
+        healthFlag = !hit.AlternateResponse;
+        if (hit.AlternateResponse || hit.Damage != 0)
+            CheckPlayerContact = false;
         bool weakness = hit.Weapon is 0x0B or 0x14 or 0x1C;
         if (Health == 0)
         {

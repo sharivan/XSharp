@@ -2,8 +2,8 @@
 # Set default behavior to automatically normalize line endings.
 ###############################################################################
 * text=auto
-# Keep unified diff context intact when checking out the paused encounter on Windows.
-/docs/bosses/review/gravity-beetle/integration-draft.patch text eol=lf
+# Keep the two X3 atlas manifests identical to the export receipt on Windows.
+/XSharp.Bosses.X3/Assets/Enemies/GravityBeetle*.json -text whitespace=cr-at-eol
 /MegaEDXCore/Research/mmx1-slope-contact.json text eol=lf
 /MegaEDXCore/Research/mmx1-item-drops.json text eol=lf
 /MegaEDXCore/Research/mmx1-axemax.json text eol=lf

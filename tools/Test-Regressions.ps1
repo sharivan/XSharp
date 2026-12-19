@@ -126,6 +126,7 @@ try {
                 'X2/12 0 ostrich-rocket'
                 'X3/01 2 blast-hornet'
                 'X3/02 2 blizzard-buffalo'
+                'X3/03 2 gravity-beetle'
                 'X2/00 0 slidame-encounter'
                 'X2/09 0 slidame-encounter'
                 'X3/05 0 trapper-native-audio'

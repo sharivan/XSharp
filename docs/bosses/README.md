@@ -23,9 +23,25 @@ Aclanda setting.
 [Overdrive Ostrich](review/X2-OverdriveOstrich.md) now uses the optional X2
 module on stages 07 and 12. Its two packaged-map regressions complement
 the controller tests. [Blast Hornet](encounters/X3-BlastHornet.md) on stage
-01 and [Blizzard Buffalo](encounters/X3-BlizzardBuffalo.md) on stage 02
-use the optional X3 module with packaged checkpoint tests.
-The other X2 and X3 controllers below still need host work.
+01, [Blizzard Buffalo](encounters/X3-BlizzardBuffalo.md) on stage 02 and
+[Gravity Beetle](review/gravity-beetle/README.md) on stage 03 use the optional
+X3 module with packaged checkpoint tests.
+
+### Playable encounter inventory
+
+| Game | Integrated stage or fortress fights | Other encounters with gameplay code |
+| --- | --- | --- |
+| [X1](X1.md) | Chill Penguin, Bosspider | Bee Blader (miniboss) and the scripted Vile encounter in the Intro. First-form Sigma has incomplete combat. |
+| [X2](X2.md) | Overdrive Ostrich (including stage 12) | Pararoid S-38, Sea Canthller and Chop Register use the enemy module. |
+| [X3](X3.md) | Blast Hornet, Blizzard Buffalo, Gravity Beetle | Stage 12 rematch routing remains open. |
+
+These six integrated fights count each opponent once. Four belong to the
+23-controller batch below. The other 19 controllers need stage integration.
+The table describes coverage in the Sandbox. The single-stage demo retains
+its own content scope. Each inventory details missing actions or presentation
+work. See the [Intro handoff](../parity/x1-intro/handoff.md) for the separate
+Vile route. Vile's fortress encounters still need their own combat implementation.
+
 A module can be loaded while its registry is empty. Activation also requires the level and door
 handoff, presentation, collisions, child entities, audio, and defeat or
 cleanup path. Check save and restore during the encounter. Register a

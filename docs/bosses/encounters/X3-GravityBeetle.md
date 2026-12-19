@@ -3,8 +3,10 @@
 Static review of local USA SHA-1 `B226F7EC59283B05C1E276E2F433893F45027CAC`.
 Addresses and IDs prefixed with `$` are hexadecimal. Coordinates are world pixels.
 
-The [integration handoff](../review/gravity-beetle/README.md) preserves
-the draft, art export receipt, source findings and remaining work.
+The [integration report](../review/gravity-beetle/README.md) records the
+packaged stage 03 test, art export receipt, source findings and remaining work.
+The notes below describe the source requirements, including the separate
+rematch route. The normal stage now uses the door and registered actor.
 
 ## Admission and camera
 

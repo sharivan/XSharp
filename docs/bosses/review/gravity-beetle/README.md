@@ -1,35 +1,49 @@
-# Gravity Beetle research and paused integration
+# Gravity Beetle research and stage 03 integration
 
 [Room and rematch study](../../encounters/X3-GravityBeetle.md) · [Existing controller](../../../../XSharp.Bosses.X3/Controllers/GravityBeetleControl.cs) · [Progress report](../../../development/goal-status-2026-12-19.md)
 
-## Resume here
+## Stage 03 status
 
-The compiled module at `349fe82c` has an isolated body controller. No event
-`$59` binding is enabled. The notes below specify the next implementation.
-References to additional controllers, their tests and the stage smoke refer
-to the [uncompiled draft](integration-draft.patch). It preserves 19 source
-and test changes outside the solution. The patch alone cannot build the fight.
+The [actor](../../../../XSharp.Bosses.X3/GravityBeetle.cs) now binds event
+`$59` through the optional X3 boss module. The stage door admits the dormant
+boss. It precaches the body and projectile atlases, native sound contexts,
+and introduction and battle music. The body owns the weapon pass. The
+projectile actors handle dash capture, bouncing shots and the gravity field.
+The archived integration draft is available in commit `3c0666a9`.
 
-1. Apply the draft only on a dedicated development branch. From the repository
-   root run `git apply --check docs/bosses/review/gravity-beetle/integration-draft.patch`
-   before `git apply`. Reconcile newer changes to `GravityBeetleControl.cs`.
-2. Prepare the two art pairs with the recipe below. Check palette, pose
-   registration and project resource names. Precache with Common and Overlay-5A.
-3. Supply the missing `GravityBeetle : Boss` adapter, `Overlay` constant,
-   `Control` and `Projectiles` properties, the grounded arm-action predicate
-   `Player.IsGroundArmFiring` and the displacement ordering for the field.
-   Dispatch one controller update per actor update. Avoid an extra generic
-   HP debit or duplicate defeat callback. Implement shake, dust and dash palette.
-4. Bind only the ordinary door fight on stage 03. Add the smoke entry point
-   and regression script invocation. Start at checkpoint 2 with X at 6528,
-   camera (6400,256), second door (6648,391), settled camera (6656,256)
-   and placement (6816,384). Test the introduction, fill, saved jump, both
-   throws, damage, ceiling capture, field removal and a single victory.
-   Stage 12 needs a teleporter destination and a return transition.
-5. Run the GravityBeetle tests, the packaged map smoke and the wider suite.
-   Compare real rendering, collision order, cues and hidden state before
-   making any full-scene parity claim. The field window, particles, action
-   `$2C` and armor interactions during capture still need review.
+The [packaged regression](../../../../tests/XSharp.LevelSmoke/GravityBeetleSmoke.cs)
+runs with `--gravity-beetle` at X3/03 checkpoint 2. With X at 6528 the second
+door scrolls the camera from (6400,256) to (6656,256). The boss enters at
+(6864,224) and lands at Y 423. In the muted headless run, counted from
+the checkpoint landing, admission occurred at 294, filling at 477 and
+release at 543 after 32 pulses. Save and restore reproduced 36 updates
+of the jump. Throws appeared at 704 and 783. The field appeared at 2162
+and anchored at 2209. The final hit landed at 4388, the window controller
+retired at 4465 and one victory notification arrived at 4991. The actor
+and HUD retired. The runtime had no ROM loaded.
+
+These are host observations. The test controls the random seed, uses
+GodMode and places X3 buster shots at the target. It exercises integration
+and snapshot continuity. It cannot establish original movie equivalence.
+Stage 12 still needs portal admission and return. Check normal combat
+without GodMode, capture against armor, exact contact timing under deferred
+X3 physics, native actions `$2C` and `$74`, rendering of the field window,
+particles, dash dust, panning and visual palette timing separately.
+
+The body checks `$09DA == $74` at `$13:F4B2`. This action reaches
+`$04:86F8` and the escape routine at `$04:8799..87F5`. A capture requests
+`$16` and must not trigger that delay. The field latch `$7F:CD90` clears at
+`$13:F2AC` and receives 4 at `$13:F732` even on allocation failure.
+Losing the field actor does not reopen the attack.
+
+## Gravity Beetle dash palette
+
+The supplied X3 US image (B226F7EC59283B05C1E276E2F433893F45027CAC) has the 16 BGR555 words of row $FA at $0C:EA88. Both atlas manifests match every RGB component when shifted left by three. Leave atlas index zero transparent.
+
+- $13:F5D8, $13:F608 and $13:F668 call $13:F7DA before testing phase transitions. The word at $049E wraps to $0482, with indices 1..14 moving forward one slot. The initial decision does not rotate. The final movement and final stopping dispatches both rotate.
+- $13:F67A calls $13:F800, which supplies X = $0180 and count = 16 to $02:E016. This compares $0300+X against $7F:C940+X. Each nonmatching five-bit component moves one unit toward its own target. Only words already equal count toward $000A. The carry clears when the count reaches 16. The update that makes the last correction still holds the dash descriptor and receiver.
+- With scripts 8 and 10 contributing 70 and 72 dispatches, travel lengths of 8, 9, 10 and 12 dispatches leave rotations of 0, 1, 2 and 4. Corresponding durations including the equal check are 1, 29, 28 and 27 updates. These examples assume the original row was intact when the dash began.
+- $13:F75D and $13:F795 directly copy the whole saved row on interruption recovery and the first defeat update, respectively.
 
 ## Art export receipt
 

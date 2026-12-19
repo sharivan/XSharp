@@ -33,6 +33,8 @@ public partial class Player
     }
     private SnesArmFiringControl NativeArmFiring => nativeArmFiring?.Game == NativeChargeGame ? nativeArmFiring :
         nativeArmFiring = NativeChargeGame == Content.OriginalGame.X2 ? new X2ArmFiringControl() : new X3ArmFiringControl();
+    public bool IsGroundArmFiring => NativeArmFiringState is { Active: true, Air: false };
+
     internal SnesArmFiringControl.State NativeArmFiringState => nativeArmFiring?.Snapshot ?? default;
     internal byte? NativeArmGunImage
     {

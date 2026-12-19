@@ -121,7 +121,7 @@ internal static class Program
                     host.EquipArmor(ArmorParts.Arms, new(OriginalGame.X3));
                     host.EquipArmor(ArmorParts.Legs, new(OriginalGame.X3));
                 }
-                if(args.Contains("--blast-hornet") || args.Contains("--blizzard-buffalo") || args.Contains("--player-techniques") || args.Contains("--saber-contact") || args.Contains("--saber-neon") || args.Contains("--tornado-fang") || args.Contains("--frost-shield") || args.Contains("--gravity-well") || args.Contains("--triad-thunder"))host.PlayerProfile=XSharp.Engine.Players.PlayerProfile.X3;
+                if(args.Contains("--gravity-beetle") || args.Contains("--blast-hornet") || args.Contains("--blizzard-buffalo") || args.Contains("--player-techniques") || args.Contains("--saber-contact") || args.Contains("--saber-neon") || args.Contains("--tornado-fang") || args.Contains("--frost-shield") || args.Contains("--gravity-well") || args.Contains("--triad-thunder"))host.PlayerProfile=XSharp.Engine.Players.PlayerProfile.X3;
                 if(args.Contains("--tornado-fang") || args.Contains("--frost-shield") || args.Contains("--gravity-well") || args.Contains("--triad-thunder"))host.EquipArmor(ArmorParts.Arms,new(OriginalGame.X3));
                 if (args.Contains("--saber-neon"))
                     host.RegisterSpecialWeapon(new("saber-smoke", "Saber cancellation fixture", 28, 1), _ => true);
@@ -548,6 +548,8 @@ internal static class Program
                 return PararoidR5Smoke.Run(engine, keys => ((ScriptedLevelEngine) engine).Input = keys, capturePath);
             if (args.Contains("--garakuta"))
                 return GarakutaRobotSmoke.Run(engine, capturePath);
+            if (args.Contains("--gravity-beetle"))
+                return GravityBeetleSmoke.Run(engine, keys => ((ScriptedLevelEngine)engine).Input = keys);
             if (args.Contains("--blast-hornet"))
                 return BlastHornetSmoke.Run(engine, keys => ((ScriptedLevelEngine)engine).Input = keys);
             if (args.Contains("--blizzard-buffalo"))
