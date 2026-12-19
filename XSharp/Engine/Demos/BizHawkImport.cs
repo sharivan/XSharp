@@ -202,6 +202,15 @@ namespace XSharp.Engine
                     Camera.SetOrigin(Camera.Origin - entityCameraShakeOffset, false);
                 X1DropImport.Restore(this, ram, SpawnImportedActor);
             }
+            RestartImportedCameraEvents(restored);
+        }
+
+        internal void RestartImportedCameraEvents(System.Collections.Generic.HashSet<Type> restored)
+        {
+            // The restored viewport replaces the checkpoint before sample zero.
+            // Retire the old lines without advancing any gameplay callbacks.
+            if (CurrentGame == OriginalGame.X1)
+                RetireX1Splitters(CameraParticipants());
             foreach (var spawner in Entities.OfType<CameraEventSpawner>().ToArray())
                 spawner.RestartScan(restored.Count == 0 ? null : entity => !restored.Contains(entity.GetType()));
         }

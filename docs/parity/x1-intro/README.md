@@ -135,6 +135,15 @@ timing still differs on all 74 occupied samples in unpaced Vile. With the
 recorded clock it matches all 47. Occupancy counts include updates where
 only one side has a shot.
 
+The [highway graphics scheduler](highway-graphics.md) models groups 1 through
+6. The comparison checks its state against the original and verifies the
+[splitters](splitter-retirement.md) that request those transfers. The
+[charge clock](../x1-charge-admission.md) also runs during the spawn beam.
+The autonomous opening matches the tracked controller, motion, camera,
+charge and graphics fields through sample 1399 after the READY handoff.
+At 1400 the original still has a pending main task. See the scheduler notes
+for the difference between this test and the externally paced diagnostics.
+
 See [video and logic clocks](video-holds.md) for 110 repeated logic samples
 over 8,720 video transitions, including the input edge at TAScar 582.
 The comparator checks the preceding scheduler flag and decompression
@@ -1883,8 +1892,9 @@ Opening with reference pacing, relative to 65ef2ea6:
 The first movie is measured from the READY handoff at 234 through 2415.
 The reference-paced run uses the captured logic clock. No player position,
 enemy state or camera correction is injected after the handoff. The
-uninterrupted run still advances on video sample 494 while the original
-holds its logic counter. Neither run qualifies as whole-scene parity.
+ordinary uninterrupted run advances on video sample 494 while the original
+holds its logic counter. The separate [opt-in transfer run](highway-graphics.md#engine-replay)
+now observes this hold. Neither run qualifies as whole-scene parity.
 
 * $81:A34A–A38B chooses the semi-charged hitbox from $86:BE21..BE34
   during the weapon update. Later actor passes must reuse that age. The
@@ -2137,6 +2147,7 @@ window paused it waited at frame zero until the watchdog fired. With
 unthrottled playback the core advanced through every sampled update but
 BizHawk reused some video buffers. In the two moving entrance intervals
 there were only 18 and 21 distinct PNGs for 51 and 59 presentations.
+Only 17 of 51 and 20 of 59 matched the same index at normal speed.
 With the clock set to 100%, all 51 and 59 images were distinct. The low
 WRAM dumps and CSV traces were byte-identical between the two modes over
 3,120 samples including both initial states.
@@ -2162,7 +2173,7 @@ $common = @('tools/parity/capture_x1_ride_armor_movie.py',
     '--audit-frames', '--timeout', '360')
 python @common --output normal
 python @common --output stepped --frame-advance
-python tools/parity/compare_frame_advance.py normal stepped
+python tools/parity/compare_frame_advance.py normal stepped --check docs/parity/x1-intro/frame-advance.json
 ```
 
 All 704 PNGs matched byte for byte at the corresponding indices, including
@@ -2178,6 +2189,10 @@ other cores, or XSharp gameplay.
 
 ### Earlier evidence
 
+* Only the second Intro movie has a full normal/stepped memory and
+  image comparison. Use the earlier unthrottled captures of Intro clips
+  2 through 6 for CPU and slot evidence only. Recapture any needed
+  display interval at normal speed before making visual timing claims.
 * Repeated the Penguin camera run in [the camera notes](../../physics-camera-presentation.md)
   on Snes9x at 100% with frame skipping disabled. All 27 camera PNGs and
   `camera-presentation.csv` were byte-identical to the committed files, even
@@ -2186,6 +2201,12 @@ other cores, or XSharp gameplay.
   [Cannon Driver](../../enemies/native/cannon-driver-validation.md) already
   document corrections to stale frames. The former rechecked ten captures,
   and the latter compared 40 presentations after removing frame skipping.
+* The integrity check of the seven Penguin movies and Iceless covered
+  11,291 samples including initial states. The recorded low WRAM and CSV
+  digests matched. Recomputing the [eleven X2/X3 movie checks](../x23-movies/README.md)
+  from the existing captures reproduced 13 tables and the manifest
+  across 16,177 samples. These checks preserve logic and actor image IDs.
+  They do not establish which video buffer BizHawk presented.
 * Static evidence such as the Hadouken silhouette, weapon HUD icon crops
   and illustrative PNGs for Iceless and Penguin stage entry should only be
   used for appearance. Capture again at normal speed before using them to

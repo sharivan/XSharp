@@ -50,6 +50,36 @@ public partial class CommonEnemyIntegrationTests
     }
 
     [Fact]
+    public void IntroTransferGraphicsRequireStrictPhysicsAndValidateSaveCursors()
+    {
+        PrepareCarrierImport(false);
+        engine.PlayerPhysics = PlayerPhysicsProfile.MegaManXStrict;
+        engine.QueueX1ObjectGraphics(1);
+        Assert.Null(engine.CaptureX1Transfers());
+        engine.UseX1TransferTiming = true;
+        engine.UpdatePlayerPhysicsBeforeActors = false;
+        engine.QueueX1ObjectGraphics(1);
+        Assert.Null(engine.CaptureX1Transfers());
+        engine.UpdatePlayerPhysicsBeforeActors = true;
+        engine.PlayerPhysics = PlayerPhysicsProfile.FromName("x2");
+        engine.QueueX1ObjectGraphics(1);
+        Assert.Null(engine.CaptureX1Transfers());
+        engine.PlayerPhysics = PlayerPhysicsProfile.MegaManXStrict;
+        engine.QueueX1ObjectGraphics(1);
+        var state = engine.CaptureX1Transfers();
+        Assert.NotNull(state);
+        engine.QueueX1ObjectGraphics(2);
+        Assert.NotEqual(state, engine.CaptureX1Transfers());
+        engine.RestoreX1Transfers(state);
+        Assert.Equal(state, engine.CaptureX1Transfers());
+        Assert.Throws<InvalidDataException>(() => engine.RestoreX1Transfers(
+            """{"Graphics":{"Group":1,"Page":-1}}"""));
+        Assert.Equal(state, engine.CaptureX1Transfers());
+        engine.RestoreX1Transfers(null);
+        Assert.Null(engine.CaptureX1Transfers());
+    }
+
+    [Fact]
     public void IntroTransferRestoreRejectsInvalidPassesAndClearsAbsentExtension()
     {
         var carrier = PrepareCarrierImport(true);

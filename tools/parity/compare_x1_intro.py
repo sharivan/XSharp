@@ -24,7 +24,7 @@ HOST = ROOT / 'tools/XSharp.X1MovieParity/bin/Release/net9.0-windows7.0/XSharp.X
 # Type $1A scrolls a background, $3C is a HUD portrait. Neither is a world sprite.
 ACTORS = {**PLACEMENTS, 0x12: 'RoadAttackerBody', 0x1B: 'RoadAttackerClamp',
           0x32: 'RoadAttackerPassenger', 0x33: 'Zero'}
-RUNS = [('chain', 0, 6), *[(f'local{i}', i, i) for i in range(1, 5)], ('cars', 5, 6), ('local6', 6, 6), ('clock6', 6, 6), ('transfers6', 6, 6),
+RUNS = [('chain', 0, 6), ('transfers0', 0, 0), ('main0', 0, 0), ('main2', 2, 2), *[(f'local{i}', i, i) for i in range(1, 5)], ('cars', 5, 6), ('local6', 6, 6), ('clock6', 6, 6), ('transfers6', 6, 6),
         *[(f'paced{i}', i, i) for i in (0, 1, 2)], ('paced4', 4, 6), ('clock4', 4, 6)]
 
 
@@ -41,13 +41,15 @@ def replay(captures, output):
     startup = subprocess.STARTUPINFO()
     startup.dwFlags |= subprocess.STARTF_USESHOWWINDOW
     startup.wShowWindow = 0
-    for name, first, last in [*RUNS, ('snapshots6', 6, 6)]:
+    for name, first, last in [*RUNS, ('snapshots0', 0, 0), ('snapshots6', 6, 6)]:
         mode = '--intro-paced' if name.startswith('paced') else '--intro'
         if name in ('clock4', 'clock6'):
             mode = '--intro-clock'
-        if name == 'transfers6':
+        if name.startswith('transfers'):
             mode = '--intro-transfers'
-        if name == 'snapshots6':
+        if name in ('main0', 'main2'):
+            mode = '--intro-main-clock'
+        if name.startswith('snapshots'):
             mode = '--intro-transfer-snapshots'
         subprocess.run([str(HOST), mode, str(captures), str(LEVEL), str(output / name), str(first), str(last)],
                        cwd=ROOT, startupinfo=startup, check=True, timeout=600)
@@ -556,7 +558,44 @@ def audit_arrival_effects(entities, frame):
             'ammo': (bool(pickups or drops), pickups == drops)}
 
 
-def compare(rows, native, scene, first, last, trace, clip, *, imported=False):
+def audit_charge(entities, frame):
+    """The player effect at $0C98 uses a 22-entry particle script, independent of X's pose."""
+    native = []
+    if frame[0xC98] and frame[0xCA2] == 1:
+        native.append((int.from_bytes(frame[0xC9D:0xC9F], 'little'), int.from_bytes(frame[0xCA0:0xCA2], 'little'),
+                       frame[0xCAE], frame[0xCAF] & 127))
+    actual = [(e['x'] // 65536, e['y'] // 65536, 0x6E + e['charge']['Level'], e['charge']['NativeParticleImage'])
+              for e in entities if e.get('charge') is not None and not e['MarkedToRemove']]
+    if not (native or actual):
+        return None
+    return len(native) == len(actual), [p[2:] for p in native] == [p[2:] for p in actual], native == actual
+
+
+def audit_splitters(entities, frame):
+    """All dynamic lines, including a reserved slot before its first controller update."""
+    native = sorted((int.from_bytes(frame[i+5:i+7], 'little'), int.from_bytes(frame[i+8:i+10], 'little'),
+                     frame[i+1] == 0)
+                    for i in range(0x1D08, 0x1E08, 16) if frame[i] and 0x15 <= frame[i+10] <= 0x1A)
+    active = sorted((e['x'] // 65536, e['y'] // 65536, e['Spawning'])
+                    for e in entities if e['type'] == 'ChangeDynamicPropertyTrigger'
+                    and (e['Alive'] or e['Spawning']) and not e['MarkedToRemove'])
+    if not (native or active):
+        return None
+    return ([p[:2] for p in native] == [p[:2] for p in active], native == active)
+
+
+def audit_graphics(sample, frame):
+    """Inspect $10 and $60 after the stage pass. $1F25 includes other tile requests."""
+    actual = sample.get('HighwayGraphicsSample', {})
+    expected = frame[0x1F08] if frame[0x40] else 0
+    if not (actual.get('Group') or expected):
+        return None
+    key = (actual.get('Group'), actual.get('Key'), actual.get('Busy'))
+    correct = bool(expected) and key == (expected, frame[0x98], bool(frame[0xF4]))
+    return correct, correct and actual.get('Tiles') == frame[0x1F25]
+
+
+def compare(rows, native, scene, first, last, trace, clip, *, imported=False, graphics=False):
     # Keep import checks separate from the following controller updates.
     check([int(r['frame']) for r in rows] == list(range(first, last + 1)), 'Missing or reordered input')
     counts, diff = Counter(), {}
@@ -570,6 +609,16 @@ def compare(rows, native, scene, first, last, trace, clip, *, imported=False):
         line = next(trace, None)
         check(line is not None, 'Incomplete scene trace')
         sample = json.loads(line)
+        for prefix, names, observation in (
+                ('charge', ('Occupancy', 'Image', 'Pose'), audit_charge(sample['entities'], frame)),
+                ('splitter', ('Occupancy', 'State'), audit_splitters(sample['entities'], frame)),
+                ('graphics', ('Queue', 'Tiles'), audit_graphics(sample, frame) if graphics else None)):
+            if observation is not None:
+                counts[prefix + 'Present'] += 1
+                for name, equal in zip(names, observation):
+                    counts[prefix + name] += int(equal)
+                    if not equal:
+                        diff.setdefault(prefix + name, j)
         if j in uploads or sample.get('upload') is not None:
             counts['musicUploadPresent'] += 1
             equal = uploads.get(j) == sample.get('upload')
@@ -812,6 +861,37 @@ def check_continuation(continuous, standalone):
     return len(continuous)
 
 
+def check_highway_prefix(run):
+    """No externally imposed cadence. Stop the proof before the first pending main task."""
+    for field in ('position', 'velocity', 'playerController', 'camera', 'hp', 'rng', 'trafficMotion',
+                  'trafficAnimation', 'smokeSlotMotion', 'actorPositions', 'busterMotion', 'gunVoltControl',
+                  'splitterState', 'graphicsQueue', 'graphicsTiles', 'chargeOccupancy', 'chargeImage', 'chargePose'):
+        check(run['exact'].get(field, 0) and run['firstMismatch'].get(field, 2416) >= 1400,
+              f"Intro highway transfer changed {field} at {run['firstMismatch'].get(field)}")
+
+
+def check_highway_ticks(traces, restored, scene):
+    """Check real saves in every opening queue and unassisted controller dispatches."""
+    prior = None
+    count = true_holds = 0
+    for frame in range(234, len(scene) // SIZE):
+        sample = next(traces, None)
+        check(sample is not None and sample == next(restored, None),
+              f'Highway save/restore changed the scene at {frame}')
+        count += 1
+        obj = json.loads(sample)
+        check(obj['frame'] == frame and obj['clip'] == 0, f'Highway sample missing at {frame}')
+        tick = obj['gameplayTick']
+        # The two READY handoff samples use their own teleport clock.
+        if 236 <= frame < 1400:
+            expected = (scene[frame * SIZE + 0xB9C] - scene[(frame-1) * SIZE + 0xB9C]) % 256
+            check(expected in (0, 1) and tick - prior == expected, f'Highway dispatch mismatch at {frame}')
+            true_holds += int(expected == 0)
+        prior = tick
+    check(next(traces, None) is None and next(restored, None) is None, 'Extra highway sample')
+    return dict(firstDispatch=236, lastDispatch=1399, holds=true_holds, snapshotSamples=count)
+
+
 def check_transfer_ticks(traces, restored, native, last_gameplay):
     """Validate autonomous gameplay admissions and the independent snapshot continuation."""
     prior = None
@@ -848,6 +928,11 @@ def report(captures, output):
         results = score(captures, groups, traces)
         for trace in traces.values():
             check(next(trace, None) is None, 'Extra scene records')
+    live, saved = output / 'transfers0', output / 'snapshots0'
+    check(sha(live / 'engine.csv') == sha(saved / 'engine.csv'), 'Snapshot altered the highway replay')
+    with gzip.open(live / 'scene.jsonl.gz') as trace, gzip.open(saved / 'scene.jsonl.gz') as restored:
+        results[0]['runs']['transfers0']['timing'] = check_highway_ticks(
+            trace, restored, (captures / '0/scene.bin').read_bytes())
     live, saved = output / 'transfers6', output / 'snapshots6'
     check(sha(live / 'engine.csv') == sha(saved / 'engine.csv'), 'Snapshot altered the transfer replay')
     with (captures / '6/frames.csv').open(encoding='utf-8-sig') as stream:
@@ -884,7 +969,8 @@ def score(captures, groups, traces):
             if imported and i >= 5:
                 initial = compare(rows[:1], native, scene, 0, 0, traces[name], i, imported=True)
                 rows = rows[1:]
-            runs[name] = compare(rows, native, scene, first, last, traces[name], i, imported=imported)
+            runs[name] = compare(rows, native, scene, first, last, traces[name], i, imported=imported,
+                                 graphics=name in ('main0', 'main2', 'transfers0'))
             if initial is not None:
                 runs[name]['initial'] = initial
             if label == 'Vile' and name in ('clock4', 'paced4'):
@@ -1072,6 +1158,37 @@ def check_regressions(result):
         check(encounter['exact'].get(metric, 0) > 0 and encounter['firstMismatch'].get(metric, 3108) > prefix,
               f'Encounter regression: {metric}')
     clock = result['clips'][6]['runs']['clock4']
+    highway = result['clips'][0]['runs']['transfers0']
+    check_highway_prefix(highway)
+    check(highway['timing'] == dict(firstDispatch=236, lastDispatch=1399, holds=1, snapshotSamples=2182),
+          'Incomplete autonomous highway timing check')
+    for clip, expected, splitters in [(0, 60, 1119), (2, 42, 697)]:
+        main = result['clips'][clip]['runs'][f'main{clip}']
+        for field in ('graphicsPresent', 'graphicsQueue', 'graphicsTiles'):
+            check(main['exact'].get(field) == expected and field not in main['firstMismatch'],
+                  f'Graphics queue regression in clip {clip}: {field}')
+        check(main['exact']['motionCameraHP'] == main['exact']['rng'] == main['frames'],
+              f'Unexpected stage dispatch in clip {clip}')
+        for run_name in (f'paced{clip}', f'main{clip}'):
+            run = result['clips'][clip]['runs'][run_name]
+            check(run['exact']['splitterPresent'] == run['exact']['splitterState'] == splitters,
+                  f'Splitter lifetime regression in {run_name}')
+    # Include reserved splitter slots and particle coordinates before terrain pushout.
+    for clip, names, count in [(0, ('main0', 'paced0'), 1130),
+                               (1, ('local1', 'paced1'), 193),
+                               (2, ('main2', 'paced2'), 557),
+                               (3, ('local3',), 75),
+                               (4, ('paced4', 'clock4'), 418),
+                               (5, ('paced4', 'clock4'), 255)]:
+        for name in names:
+            run = result['clips'][clip]['runs'][name]
+            for field in ('chargePresent', 'chargeOccupancy', 'chargeImage', 'chargePose'):
+                check(run['exact'].get(field) == count and field not in run['firstMismatch'],
+                      f'Charge particle regression in clip {clip} ({name}): {field}')
+    for clip, name, count in [(3, 'local3', 80), (4, 'paced4', 413), (4, 'clock4', 413)]:
+        run = result['clips'][clip]['runs'][name]
+        check(run['exact'].get('splitterPresent') == run['exact'].get('splitterState') == count,
+              f'Splitter lifetime regression in {name}')
     autonomous = result['clips'][6]['runs']['transfers6']
     check(autonomous['timing'] == dict(dispatches=2679, holds=40, snapshotSamples=3108),
           'Missing autonomous X1 clock or save/restore observations')

@@ -252,10 +252,11 @@ identity checks, not a new audio/gameplay parity certification.
 
 Research policy: consult previous notes/captures and static ROM code/tables first.
 Live-original experiments need a concrete remaining question. New X1 analysis
-uses Snes9x; X2/X3 keep BSNES. Use muted unthrottled execution and reuse prepared
-states, retaining required simulation/PPU updates. Older BSNES X1 traces remain
-historical offline evidence; create compatible Snes9x states for future live
-X1 work. The capture host checks state/core compatibility before launch.
+uses Snes9x and X2/X3 use BSNES. Reuse the recording core for incompatible
+movie states. Keep playback muted and reuse prepared states. Use normal speed
+with frame skipping off for visual analysis. Reserve unthrottled execution for
+nonvisual measurements. The capture host checks state/core compatibility
+before launch.
 
 ## Current stage: armor presentation and X1 upgraded buster
 
@@ -281,8 +282,8 @@ X1 work. The capture host checks state/core compatibility before launch.
   airborne, and ordinary shots after the upgraded shot. Use a precharged native
   state close to the target for efficient repeated experiments, and adopt this
   reusable-state method in future native tests.
-  Prefer unthrottled/fast-forward native execution (clock/audio/VSync throttles
-  disabled), retaining every simulation update and required consecutive PPU data.
+  For graphics, retain consecutive images at 100% speed. Validate any alternate
+  capture mode against the [normal playback control](../parity/x1-intro/README.md#earlier-evidence).
 - `tools/parity/capture_x1_gunvolt.py` prepared the encounter through Stage Select
   ->native Mandrill stage6 initialization with arms already equipped ->controller
   walking/charging. It saved `gunvolt-ready.State` and per-case charged states.

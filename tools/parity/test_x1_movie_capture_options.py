@@ -161,6 +161,18 @@ class MovieCaptureOptionsTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'Image differs at frame 2'):
             compare(normal, self.output)
 
+    def test_reference_accepts_runtime_variation_but_requires_the_original_frame_sequence(self):
+        self.generate('--audit-frames')
+        normal = self.output
+        self.generate('--audit-frames', '--frame-advance')
+        receipt = compare(normal, self.output)
+        receipt.update(normalSeconds=0, steppedSeconds=0)
+        self.assertEqual(compare(normal, self.output, receipt)['samplesIncludingInitial'], FRAMES + 1)
+        for key, value in [('orderedImageDigestSHA256', '0' * 64), ('domains', ['WRAM:131072']),
+                           ('memory_sha256', '0' * 64), ('movie_sha256', '0' * 64)]:
+            with self.subTest(key=key), self.assertRaisesRegex(ValueError, key):
+                compare(normal, self.output, dict(receipt, **{key: value}))
+
     def test_default_diagnostic_images_use_normal_speed(self):
         original = self.user_config.read_bytes()
         self.generate()

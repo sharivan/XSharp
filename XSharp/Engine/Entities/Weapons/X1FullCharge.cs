@@ -17,6 +17,14 @@ public sealed class X1FullCharge : BusterCharged
 
     public byte GunPose { get; set; }
 
+    // $85:AB9A and $AF:E4FA. A repeated image only costs an upload
+    // when the animation script actually starts its next entry.
+    internal int X1TransferTiles => Firing ? (FrameCounter == 2 ? 12 : 0)
+        : State == ChargedState.SHOOTING ? ((FrameCounter - 1 - LaunchAge) % 6) switch
+        {
+            0 or 2 or 5 => 16, 3 => 9, _ => 0
+        } : 0;
+
     protected override bool UsesClosedX1Contact => true;
 
     protected override void OnSpawn()

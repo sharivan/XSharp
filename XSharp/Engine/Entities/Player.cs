@@ -1803,6 +1803,15 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
         bool jumpBeforeSupportLoss = lostSupport && Physics is StrictMegaManXPhysicsProfile && PressedJump && !BlockedUp;
         if (lostSupport && !jumpBeforeSupportLoss)
         {
+            // $81:8295 has already advanced charge when the ground controller
+            // sees the missing support ($81:8320/$81:8458) and requests fall.
+            if (UsesStrictX1BusterControl)
+            {
+                x1ControllerGunPose = GetX1ControllerGunPose();
+                UpdateX1BusterInput();
+                x1ControllerGunPose = null;
+                UpdateX1ChargeEffects();
+            }
             if (Dashing)
             {
                 // $08:9CD5 calls dash-effect cleanup before requesting $08/00.

@@ -121,6 +121,12 @@ A missing external fixture is reported as skipped. A different pixel
 receipt fails the phase. This partial comparison does not qualify either
 movie for the verified registry.
 
+Set `XSHARP_TEST_X1_FRAME_ADVANCE` to the parent of the `normal` and
+`stepped` directories from the [second Bee Blader capture experiment](../parity/x1-intro/README.md#frame-advance-and-visual-references).
+This independent offline check compares all 704 images, frame traces and
+memory samples between the two playback modes and against the recorded
+digests. Elapsed time may vary. It does not test XSharp gameplay.
+
 When `Iceless.bk2` is present under `%ProgramFiles%/BizHawk/Movies` (or
 `XSHARP_TEST_MOVIES`), the runner additionally executes the muted production
 engine using the retained original trace and the imported level. No emulator,

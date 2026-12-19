@@ -695,7 +695,7 @@ against the captured traces.
 
 Use `tools/parity/capture_pause_menu.py` with a supported local ROM, an absent
 output directory and either a matching movie/state or native boot routing.
-The script creates a private muted, unthrottled BSNESv115+ instance, redirects
+The script creates a private muted BSNESv115+ instance at normal speed, redirects
 writable paths, and checks the source ROM/config/movie/state hashes, including
 on capture failure. A process-local `RunAsInvoker` compatibility setting avoids
 the installation's elevation requirement without changing its registry flags.

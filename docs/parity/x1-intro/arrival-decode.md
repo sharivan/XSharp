@@ -91,5 +91,6 @@ TAScar also repeats the logic counter at 713 with a pending task,
 before the decoder tail at 714. The same descriptor $30 finishes with
 a tail hold in group 1 and without one in group 3. Knowing only the
 descriptor and its compressed length cannot distinguish these cases.
-Estimate the budget left by actor and display work before extending the
-carrier timing to the rest of the highway.
+The [highway scheduler](highway-graphics.md) estimates the budget left by
+actor and display work for groups 1 through 6. Group 7 still needs the
+cost of decoding through each intermediate poll.

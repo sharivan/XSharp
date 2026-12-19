@@ -29,6 +29,21 @@ public partial class Player
         }
     }
 
+    // USA Rev 1 $81:8295 dispatches charge before the teleport control
+    // at $81:89FA. A held shot can charge throughout the beam, but the
+    // teleport control never consumes a fire request.
+    private bool UsesStrictX1BusterControl => Physics is StrictMegaManXPhysicsProfile &&
+        Engine.PlayerBuster is MegaManXBusterProfile { UseOriginalChargeRules: true } &&
+        UsesX1Charge && Engine.SelectedSpecialWeapon == null;
+
+    internal void AdvanceImportedX1SpawnCharge(Keys keys)
+    {
+        if (!spawning || !UsesStrictX1BusterControl)
+            return;
+        PushKeys(keys);
+        UpdateX1BusterInput();
+    }
+
     private void UpdateX1BusterInput()
     {
         bool canFire = !TakingDamage && !InputLocked && !spawning && shots < Engine.PlayerBuster.MaximumShots &&
@@ -40,7 +55,8 @@ public partial class Player
         var result = X1Charge.Step(PressingShot || PressedShot, HasX1ArmUpgrade, canFire && Engine.CanAllocateX1ArmPart(this),
             // Recoil blocks firing, but the X1 charge clock still runs.
             frozen: originalRules && shootingCharged || TakingDamage && Physics is not StrictMegaManXPhysicsProfile || Dying,
-            cancelled: spawning || teleporting || CrossingBossDoor, controlLocked: InputLocked, visible: Visible,
+            cancelled: spawning && !UsesStrictX1BusterControl || teleporting || CrossingBossDoor,
+            controlLocked: InputLocked, visible: Visible,
             originalTiming: originalRules);
         charging = X1Charge.Charging;
         chargingFrameCounter = 180 - X1BusterChargeState.Countdown;
@@ -102,7 +118,14 @@ public partial class Player
         if (state.PaletteLevel == 0)
         {
             PaletteName = Engine.NormalPlayerPalette;
-            ChargingEffect?.KillOnNextFrame();
+            if (ChargingEffect is { } effect)
+            {
+                // $81:A1D9 jumps to $82:8398 on the same update as release.
+                if (UsesStrictX1BusterControl)
+                    effect.Kill();
+                else
+                    effect.KillOnNextFrame();
+            }
             chargingEffect = null;
             return;
         }

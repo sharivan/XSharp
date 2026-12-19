@@ -57,7 +57,7 @@ public abstract partial class BaseEngine
             ConFlags.Archive, get: () => Language, set: s => Language = s);
         Var("host_timescale", "1", "Simulation rate multiplier; 0 freezes simulation but keeps the console responsive.", ConVarType.Float,
             ConFlags.Cheat, set: _ => consoleTimeAccumulator = 0, min: 0, max: 10);
-        Var("sv_x1_transfer_timing", "0", "Simulate Intro carrier music and graphics transfer waits under x1-strict physics.",
+        Var("sv_x1_transfer_timing", "0", "Simulate Intro music and graphics transfer waits under x1-strict physics.",
             get: () => UseX1TransferTiming ? "1" : "0", set: s => UseX1TransferTiming = B(s));
         Var("r_drawsprites", "1", "Draw sprites.", get: () => drawSprites ? "1" : "0", set: s => drawSprites = B(s));
         Var("r_vsync", "0", "Synchronize presentation with the display; 0 uses the engine frame clock.",

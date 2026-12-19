@@ -51,8 +51,8 @@ public partial class Player
     {
         if (Physics is not StrictMegaManXPhysicsProfile)
             return;
-        if (Falling && !initializeFallAfterTransition && x1FallGunAge < 8)
-            x1FallGunAge++;
+        if (Falling && !initializeFallAfterTransition)
+            x1FallGunAge = (byte)(x1FallGunAge == 11 ? 8 : x1FallGunAge + 1);
         if (!WalkingOnly || initializeWalkingAfterTransition)
             return;
 
@@ -66,6 +66,34 @@ public partial class Player
                 x1WalkGunFrame = 0;
             x1WalkGunRemaining = durations[x1WalkGunFrame];
         }
+    }
+
+    // $81:818A, $84:8FCA. The player submits its tiles before the
+    // stage uploader tests $1F25. Count a reload even on a repeated image.
+    internal (int Parts, int Tiles) X1HighwayPose()
+    {
+        bool newShot = Shooting && shotFrameCounter == 1;
+        if (WalkingOnly)
+        {
+            // OBJ headers at $8D:8210, tile lengths at $85:A597.
+            ReadOnlySpan<byte> parts = Shooting ? [5, 7, 8, 6, 8, 7, 10, 7, 6, 8] : [5, 5, 6, 9, 7, 5, 9, 10, 9, 10];
+            ReadOnlySpan<byte> tiles = Shooting ? [24, 28, 29, 31, 29, 27, 27, 31, 29, 28] : [23, 25, 31, 31, 28, 24, 25, 32, 31, 29];
+            var durations = Shooting ? X1FiringWalkDurations : X1WalkingDurations;
+            bool submit = newShot || x1WalkGunRemaining == durations[x1WalkGunFrame];
+            return (parts[x1WalkGunFrame], submit ? tiles[x1WalkGunFrame] : 0);
+        }
+        if (Falling)
+        {
+            int parts = (x1FallGunAge / 4) switch { 0 => Shooting ? 11 : 10, 1 => Shooting ? 9 : 8, _ => Shooting ? 12 : 10 };
+            return (parts, newShot || x1FallGunAge == 1 || (x1FallGunAge & 3) == 0 ? 32 : 0);
+        }
+        if (jumping && !WallJumping && (NormalJumping || GoingUp))
+        {
+            int age = jumpingFrames - (immediateWalkingJump ? 0 : 1);
+            int parts = age < 4 ? 7 : age < 8 ? (Shooting ? 9 : 8) : (Shooting ? 11 : 10);
+            return (parts, newShot || age == 1 || age % 4 == 0 ? (age is >= 4 and < 8 ? 31 : 32) : 0);
+        }
+        return (8, 0);
     }
 
     // X1 samples the shooting pose before dispatching jump preparation.

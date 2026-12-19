@@ -113,16 +113,100 @@ public partial class CommonEnemyIntegrationTests
         Assert.True(trigger.KilledOnOffscreen);
     }
 
+    [Fact]
+    public void X1StreamedSplitterRearmsWhenMovieImportReplacesCheckpointCamera()
+    {
+        PrepareEventSpawning();
+        Target();
+        var type = typeof(ChangeDynamicPropertyTrigger);
+        Get<Dictionary<string, PrecacheAction>>("precacheActions")[type.AssemblyQualifiedName!] = new(type) { Called = true };
+        var checkpoint = engine.AddChangeDynamicPropertyTrigger((3568, 384), DynamicProperty.OBJECT_TILE,
+            5, 4, SplitterTriggerOrientation.VERTICAL, true).Target;
+        var destination = engine.AddChangeDynamicPropertyTrigger((6656, 384), DynamicProperty.OBJECT_TILE,
+            7, 6, SplitterTriggerOrientation.VERTICAL, true).Target;
+        var scanner = Assert.Single(engine.Entities.OfType<CameraEventSpawner>());
+        FinishSpawn(scanner);
+        engine.Camera.SetOrigin(3568, 384, false);
+        engine.NotifyCameraUpdated();
+        Assert.True(checkpoint.Spawning);
+        FinishSpawn(checkpoint);
+        engine.Camera.SetOrigin(6656, 384, false);
+        engine.RestartImportedCameraEvents([]);
+        Assert.False(checkpoint.Alive || checkpoint.MarkedToRemove || checkpoint.Spawning);
+        Assert.True(checkpoint.KilledOnOffscreen);
+        Assert.True(destination.Spawning);
+        Assert.False(destination.Alive);
+    }
+
+    // X1 Intro. Integer left edge immediately before and after the last camera step
+    // for each dynamic property line. Group 6 survives the movie boundary.
     [Theory]
-    [InlineData(true)]
-    [InlineData(false)]
-    public void StreamedSplitterObservesBeyondTouchBoxUntilCameraRetirement(bool native)
+    [InlineData(448, 512, 513)]
+    [InlineData(896, 960, 961)]
+    [InlineData(1408, 1472, 1474)]
+    [InlineData(2128, 2192, 2193, DynamicProperty.PALETTE)]
+    [InlineData(2432, 2496, 2497)]
+    [InlineData(3568, 3632, 3633)]
+    [InlineData(4352, 4416, 4418, DynamicProperty.PALETTE)]
+    [InlineData(4800, 4864, 4865, DynamicProperty.BACKGROUND_TILE)]
+    [InlineData(5024, 5087, 5089)]
+    [InlineData(6144, 6208, 6209, DynamicProperty.PALETTE)]
+    [InlineData(6656, 6720, 6722)]
+    public void X1StreamedSplitterRetiresWhenCurrentScrollLeavesTheLiveArea(int x, int before, int after,
+        DynamicProperty property = DynamicProperty.OBJECT_TILE)
+    {
+        PrepareEventSpawning();
+        var player = Target();
+        var type = typeof(ChangeDynamicPropertyTrigger);
+        Get<Dictionary<string, PrecacheAction>>("precacheActions")[type.AssemblyQualifiedName!] = new(type) { Called = true };
+        using var archive = LevelPackageTests.Archive(LevelPackageTests.Fixture());
+        Set("customLevel", new JsonLevelLoader(LevelPackage.Read(archive)));
+        var trigger = engine.AddChangeDynamicPropertyTrigger((x, 384), property,
+            0, 0, SplitterTriggerOrientation.VERTICAL, true).Target;
+        var scanner = Assert.Single(engine.Entities.OfType<CameraEventSpawner>());
+        FinishSpawn(scanner);
+        engine.Camera.SetOrigin(x, 400, false);
+        engine.NotifyCameraUpdated();
+        Assert.True(trigger.Spawning);
+        FinishSpawn(trigger);
+        var crossings = new List<SplitterTriggerDirection>();
+        trigger.SplitterTriggerEvent += (_, _, side) => crossings.Add(side);
+
+        void Step(int playerX, int newLeft)
+        {
+            player.Origin = (playerX, 384);
+            trigger.PreThink();
+            trigger.DoFrame();
+            Assert.False(trigger.MarkedToRemove);
+            engine.Camera.SetOrigin(newLeft + 128, 400, false);
+            Assert.Equal(newLeft, engine.Camera.Left.Floor());
+            engine.NotifyCameraUpdated();
+        }
+        Step(x - 1, before);
+        Assert.True(trigger.Alive);
+        Assert.Empty(crossings);
+        Step(x, after);
+        Assert.Equal(new[] { SplitterTriggerDirection.FORWARD }, crossings);
+        Assert.True(trigger.KilledOnOffscreen);
+        Assert.False(trigger.Alive || trigger.Spawning || trigger.MarkedToRemove);
+        Assert.DoesNotContain(trigger, engine.AliveEntities);
+        Assert.DoesNotContain(trigger, (IReadOnlySet<Entity>)engine.removedEntities);
+        Assert.Same(trigger, engine.Entities[trigger.Index]);
+    }
+
+    [Theory]
+    [InlineData("X1", true)]
+    [InlineData("X1", false)]
+    [InlineData("X2", true)]
+    [InlineData("X3", true)]
+    public void StreamedSplitterObservesBeyondTouchBoxUntilCameraRetirement(string game, bool native)
     {
         PrepareEventSpawning();
         var player = Target();
         var type = typeof(ChangeDynamicPropertyTrigger);
         Get<Dictionary<string, PrecacheAction>>("precacheActions")[type.AssemblyQualifiedName!] = new(type) { Called = true };
         var fixture = LevelPackageTests.Fixture();
+        fixture["level.json"]["game"] = game;
         fixture["events/native.json"] = JsonSerializer.SerializeToNode(new[] {
             new { type = 2, id = native ? 0x15 : 0x18, x = 100, y = 100, subtype = 0 }
         });
@@ -149,6 +233,8 @@ public partial class CommonEnemyIntegrationTests
             player.Origin = (x, 232);
             trigger.PreThink();
             trigger.DoFrame();
+            if (game == "X1")
+                engine.NotifyCameraUpdated();
         }
         Step(99);
         Assert.Empty(crossings);
@@ -166,7 +252,9 @@ public partial class CommonEnemyIntegrationTests
         Step(99);
         Assert.Equal(new[] { SplitterTriggerDirection.FORWARD, SplitterTriggerDirection.BACKWARD }, crossings);
         Assert.True(trigger.KilledOnOffscreen);
-        FinishRemoval(trigger);
+        if (game != "X1")
+            FinishRemoval(trigger);
+        Assert.False(trigger.Alive);
         var scanner = Assert.Single(engine.Entities.OfType<CameraEventSpawner>());
         scanner.OnCameraUpdated();
         engine.Camera.SetOrigin(224, 128, false);

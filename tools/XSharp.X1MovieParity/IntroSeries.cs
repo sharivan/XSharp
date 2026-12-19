@@ -48,6 +48,8 @@ internal static partial class Program
             {
                 type = e.GetType().Name, e.Index, e.Alive, e.Spawning, e.MarkedToRemove,
                 effectSlot = (e as IX1SmallPoolEffect)?.NativeSlot,
+                charge = e is XSharp.Engine.Entities.Effects.ChargingEffect charge
+                    ? new { charge.Level, charge.NativeParticleImage } : null,
                 sourceShot = (e as XSharp.Engine.Entities.Effects.X1LemonImpact)?.SourceShot,
                 vileFlash = e is XSharp.Enemies.X1.IntroArmorFlash flash ? new
                 {
@@ -119,6 +121,7 @@ internal static partial class Program
         trace.WriteLine(JsonSerializer.Serialize(new
         {
             clip, frame, upload, gameplayTick = engine.FrameCounter, rescuePlayer,
+            engine.HighwayGraphicsSample,
             engine.GameplayBrightness, exitPhase = player?.VictoryPhase.ToString(),
             exitWait = player?.VictoryTimer, entities
         }));
@@ -127,7 +130,7 @@ internal static partial class Program
     // --intro <capture root> <level> <empty output> <first clip> <last clip>
     // The first scene anchors the player once. No subsequent state, actor or
     // cadence information is fed back into the simulation at clip boundaries.
-    private static int IntroSeries(ReplayEngine engine, string root, string output, int first, int last, int paceUntil, bool snapshots)
+    private static int IntroSeries(ReplayEngine engine, string root, string output, int first, int last, int paceUntil, bool snapshots, bool mainClock)
     {
         Require(first >= 0 && last >= first && last <= 6, "Invalid Intro clip range");
         // Native checkpoint 2 in the carrier sequence has no exported starting
@@ -236,6 +239,15 @@ internal static partial class Program
                 frame++;
             }
             var restored = new HashSet<byte>();
+            var restoredGroups = new HashSet<int>();
+            void RoundTrip()
+            {
+                var host = (IDemoStateHost)engine;
+                var state = host.CaptureDemoState();
+                engine.Demo.StopPlayback();
+                host.RestoreDemoState(state);
+                engine.Demo.StartInputPlayback(movie, frame);
+            }
             engine.NativeMusicRequested += DuringUpload;
             try
             {
@@ -244,7 +256,10 @@ internal static partial class Program
                     // Departure handlers still run when the stage clock stops.
                     int offset = frame * 8192;
                     bool exiting = scene[offset + 0x1F9B] == 4 && scene[offset + 0xBAA] is 0x1A or 0x18;
-                    if (clip < paceUntil && !exiting && scene[offset+0xB9C] == scene[offset-8192+0xB9C])
+                    // --intro-main-clock supplies only pending main-task
+                    // boundaries. Decoder overruns must come from the engine.
+                    if (mainClock && scene[offset-8192+0xB9D] == 0xFF ||
+                        clip < paceUntil && !exiting && scene[offset+0xB9C] == scene[offset-8192+0xB9C])
                         ConsumeHeldInput();
                     else
                         BaseEngine.RunSingleFrame();
@@ -253,17 +268,21 @@ internal static partial class Program
                     // never restores state after the one-time movie import.
                     if (snapshots && engine.PendingX1MusicCommand is byte command && restored.Add(command))
                     {
-                        var host = (IDemoStateHost)engine;
-                        var state = host.CaptureDemoState();
-                        engine.Demo.StopPlayback();
-                        host.RestoreDemoState(state);
-                        engine.Demo.StartInputPlayback(movie, frame);
+                        RoundTrip();
                         Require(engine.PendingX1MusicCommand == command && engine.UseX1TransferTiming,
                             "Snapshot lost the pending music command");
                         Console.WriteLine($"Restored suspended music command ${command:X2}");
                     }
+                    if (snapshots && engine.HighwayGraphicsSample is { Busy: true, Group: > 0 } sample &&
+                        restoredGroups.Add(sample.Group))
+                    {
+                        RoundTrip();
+                        Console.WriteLine($"Restored graphics queue {sample.Group}");
+                    }
                 }
-                if (snapshots)
+                if (snapshots && clip == 0)
+                    Require(restoredGroups.IsSupersetOf([1, 2, 3]), "Missing highway snapshots");
+                if (snapshots && clip == 6)
                     Require(restored.SetEquals([0x23, 0x24, 0x25, 0x26]), "Missing suspended controller snapshots");
             }
             finally

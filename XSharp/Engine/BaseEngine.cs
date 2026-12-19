@@ -2076,11 +2076,29 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
         return entity is Weapon weapon && weapon.Shooter == Player;
     }
 
+    private Entity[] CameraParticipants() => aliveEntities.Where(e =>
+        (e is ICameraUpdateObserver or ChangeDynamicPropertyTrigger) && CanUpdateGameplayEntity(e)).ToArray();
+
+    private void RetireX1Splitters(Entity[] participants)
+    {
+        // X1 $80:D274..D294 runs the type-2 camera test after scrolling,
+        // but before $80:9119 scans newly exposed columns. Only drain these
+        // removals here. Other queued deaths keep their usual lifetime.
+        foreach (var entity in participants)
+            if (entity is ChangeDynamicPropertyTrigger splitter &&
+                splitter.TryRetireForCamera() && removedEntities.Remove(splitter))
+                RemoveEntity(splitter);
+    }
+
     internal void NotifyCameraUpdated()
     {
         // A stable snapshot permits observers to allocate the following update's actors.
-        foreach (var observer in aliveEntities.Where(CanUpdateGameplayEntity).OfType<ICameraUpdateObserver>().ToArray())
-            observer.OnCameraUpdated();
+        var participants = CameraParticipants();
+        if (CurrentGame == XSharp.Engine.Content.OriginalGame.X1)
+            RetireX1Splitters(participants);
+        foreach (var entity in participants)
+            if (entity is ICameraUpdateObserver observer)
+                observer.OnCameraUpdated();
     }
 
     private bool HasLateWeaponPass() => aliveEntities.Any(e =>
@@ -2249,6 +2267,7 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
         {
             RNG.NextValue();
             Player.Velocity = Player.Physics.TeleportSpeed * Vector.DOWN_VECTOR;
+            Player.AdvanceImportedX1SpawnCharge(keys);
             return false;
         }
 
@@ -3250,6 +3269,7 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
             {
                 NotifyCameraUpdated();
                 AdvanceAfterCameraControllers(FreezingSprites);
+                FinishX1HighwayGraphics();
                 foreach (var entity in aliveEntities.Where(entity => !IsInterfaceEntity(entity) && entity.UpdateAfterCamera && entity != Camera && entity is not HUD).ToArray())
                     if (CrystalHunterAllowsUpdate(entity) && (!FreezingSprites || entity is not Sprite sprite || freezingSpriteExceptions.Contains(sprite)))
                         CompleteEntityPostThink(entity);

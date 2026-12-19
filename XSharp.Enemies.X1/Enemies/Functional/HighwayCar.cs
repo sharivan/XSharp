@@ -11,7 +11,7 @@ public enum HighwayCarModel { Standard, Compact, Damaged }
 
 /// <summary>Passing traffic, X1 type 1 event $21. No driver, collision or attack.</summary>
 [Entity("prop_highway_car")]
-public sealed class HighwayCar : Sprite, IX1MovingPoolEffect
+public sealed class HighwayCar : Sprite, IX1MovingPoolEffect, IX1HighwayTraffic
 {
     public HighwayCarModel Model { get; set; }
     public int SpeedSubpixels { get; set; } = 512;

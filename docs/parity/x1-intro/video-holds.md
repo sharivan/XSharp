@@ -137,7 +137,9 @@ does not say when a task yields or how much work remains before VBlank.
 
 The [carrier transfer model](README.md#autonomous-transfer-timing) now
 accounts for all 40 repeated samples in clip 6 from the requested music
-and graphics work. Clips 0–5 still require a broader model of task
+and graphics work. The [highway model](highway-graphics.md) accounts for
+an early decoder overrun at sample 494 in clip 0. The main task still
+overruns independently at 1400. Clips 0–5 require a broader model of task
 progress and available CPU budget, including variable decoder work,
 actor and OAM work, NMI transfers and audio acknowledgements. Preserve
 the distinction between sampling the controller, resuming a task and

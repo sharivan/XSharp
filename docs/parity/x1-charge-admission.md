@@ -51,6 +51,65 @@ Both resume/continue with held Shot, keep sound/sprite cache counts unchanged
 and have no runtime ROM dependency. These checks validate the selected policy;
 they do not establish new original-game rendered or full-level replay parity.
 
+## Holding Shot through an X1 teleport
+
+On X1 USA Rev 1, the player setup at `$81:81A3` does not run the charge
+controller. The first ordinary dispatch calls `$81:97D2` at `$81:8295`,
+before selecting the current action. Action `$22` at `$81:89FA` starts
+the beam, descends and plays the arrival animation. It does not dispatch
+a shot. Charge remains subject to the ordinary gates, including control
+lock, death and charged projectiles.
+
+The first Intro capture starts the player at sample 234 with phase zero.
+With Shot held, sample 235 is the first beam update, with countdown 180
+and phase 2. The counter is 165 at sample 250 when the beam lands. It
+reaches 151 on 264 and 149 on 265, the double decrement into phase 4.
+The charge particle slot at `$0C98` starts at image 1 on the same update.
+The captured counter, phase and particle image are at `$0BFF`, `$0C00`
+and `$0CAF & $7F`.
+
+On release, `$81:A1D9` sees phase zero and jumps to `$82:8398` to clear
+the effect's activity, state and display bytes immediately. For the first
+charge, the original slot is active at sample 563 and cleared at 564.
+An actor left alive until the next update would consume an extra slot
+even if the renderer hid it.
+
+Strict X1 physics with the strict X1 buster now advances the charge clock
+during spawn. The partial READY importer supplies the first beam input
+before movement begins. The following updates use the ordinary player
+input path. Relaxed profiles retain their existing admission policy.
+`StrictX1SpawnAdvancesChargeBeforeLandingWithoutFiring` checks the beam,
+the first visible charge and its release. `SpawnChargeRequiresStrictX1AndCannotFireDuringTeleport`
+checks the profile boundaries and a release while teleporting.
+
+The particle routine at `$81:A209` copies the integer words at `$0BAD`
+and `$0BB0` into slot offsets +5 and +8. This happens after player motion
+and before `$80:D268` calls `$81:9D67` for the collision pass. In the first
+Intro movie at 746, X lands at integer Y 335 and the particle stays at
+336 for this update. At 1254 those values are 351 and 355. In the falling
+floor movie the same ordering accounts for a one-pixel difference while
+walking up and down slopes. Strict X1 positions the effect from the
+integrated target, without changing X's resolved position. The Intro
+comparison checks occupancy, sheet and image, then both coordinates.
+
+### Walking off a moving platform
+
+In TAScar the player steps off the vehicle on update 805. `$81:8295`
+calls `$81:97D2` before dispatching the movement controller. Walking
+tests `+$5E & 4` at `$81:8458`. With support gone it jumps to
+`$81:9662` to request fall (`08/00`). The charge countdown goes from
+93 to 92 on this same update. Contact with a vehicle later causes recoil
+at 813. At 817 the countdown reaches 80, so `$81:A1E1` selects sheet
+`$70`. Returning before processing the held shot on the support-loss
+update used to postpone that change until 818.
+
+`StrictX1WalkingOffSupportStillAdvancesTheChargeClock` checks the
+missing support, fall request and both sides of the sheet transition.
+The paced Intro comparison checks particle presence, position, sheet
+and image across all 418 occupied TAScar observations.
+
+## Source receipt
+
 Regenerate the retained source with:
 
 ```powershell

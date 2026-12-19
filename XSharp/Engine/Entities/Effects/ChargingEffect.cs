@@ -111,7 +111,7 @@ public class ChargingEffect : SpriteEffect
     }
     private OriginalGame? NativeGame => SoundGame;
     public override bool InitializeInCurrentUpdate => Charger?.UsesNativeCharge == true || Charger?.UsesX1Charge == true;
-    internal byte NativeParticleImage => NativeChargeParticles.Image(FrameCounter);
+    public byte NativeParticleImage => NativeChargeParticles.Image(FrameCounter);
     internal int NativeParticleStage
     {
         get; private set;
@@ -139,6 +139,12 @@ public class ChargingEffect : SpriteEffect
         }
         base.RenderAnimation(target, animation);
     }
+
+    // X1 $81:A209 copies the integrated player coordinates into the particle
+    // slot before the map collision pass at $80:D268 pushes X out of the floor.
+    private XSharp.Math.Fixed.Geometry.Vector NativeOrigin =>
+        (NativeGame == OriginalGame.X1 && Charger.Physics is StrictMegaManXPhysicsProfile
+            ? Charger.ArmAttachmentOrigin : Charger.Origin).RoundToFloor();
 
     public Player Charger
     {
@@ -181,7 +187,7 @@ public class ChargingEffect : SpriteEffect
     {
         base.OnSpawn();
 
-        Origin = NativeGame.HasValue ? Charger.Origin.RoundToFloor() : Charger.Hitbox.Center;
+        Origin = NativeGame.HasValue ? NativeOrigin : Charger.Hitbox.Center;
         Parent = Charger;
         Direction = Charger.Direction;
 
@@ -211,7 +217,7 @@ public class ChargingEffect : SpriteEffect
         base.OnPostThink();
         if (NativeGame.HasValue && Charger != null)
         {
-            Origin = Charger.Origin.RoundToFloor();
+            Origin = NativeOrigin;
             Direction = Charger.Direction;
         }
     }

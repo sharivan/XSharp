@@ -48,8 +48,17 @@ public class ChangeDynamicPropertyTrigger : SplitterTrigger
             ObserveSide(player);
 
         // All three games dispatch the side test before testing the camera margin.
-        if (KillOnOffscreen && !IsInLiveArea(VectorKind.ORIGIN))
-            RetireForProximity();
+        // X1 performs this test against the *new* scroll in NotifyCameraUpdated.
+        if (Engine.CurrentGame != Content.OriginalGame.X1)
+            TryRetireForCamera();
+    }
+
+    internal bool TryRetireForCamera()
+    {
+        if (!Streamed || !Alive || MarkedToRemove || !KillOnOffscreen || IsInLiveArea(VectorKind.ORIGIN))
+            return false;
+        RetireForProximity();
+        return true;
     }
 
     private void ChangeProperty(int value)
@@ -58,6 +67,8 @@ public class ChangeDynamicPropertyTrigger : SplitterTrigger
         {
             case DynamicProperty.OBJECT_TILE:
                 Engine.ObjectTile = value;
+                if (Streamed)
+                    Engine.QueueX1ObjectGraphics(value);
                 break;
 
             case DynamicProperty.BACKGROUND_TILE:

@@ -4,7 +4,8 @@ import json
 from pathlib import Path
 import unittest
 
-from compare_x1_intro import (SIZE, audio_transfers, audit_arrival, audit_arrival_effects, audit_jump_guns,
+from compare_x1_intro import (SIZE, audio_transfers, audit_arrival, audit_arrival_effects, audit_charge,
+                              audit_graphics, audit_jump_guns, audit_splitters,
                               audit_trace, audit_video_holds, capture_motion, check_continuation, check_transfer_ticks, compare)
 
 
@@ -26,6 +27,47 @@ class IntroTests(unittest.TestCase):
                 check_continuation([row], [start, dict(other, **change)])
         with self.assertRaisesRegex(ValueError, 'Incomplete arrival comparison'):
             check_continuation([row], [start])
+
+    def test_charge_checks_presence_image_and_position_independently(self):
+        entity = dict(x=838 << 16, y=336 << 16, MarkedToRemove=False,
+                      charge=dict(Level=1, NativeParticleImage=3))
+        self.assertIsNone(audit_charge([], self.scene))
+        self.assertEqual(audit_charge([entity], self.scene), (False, False, False))
+        self.scene[0xC98] = self.scene[0xCA2] = 1
+        self.scene[0xC9D:0xC9F] = (838).to_bytes(2, 'little')
+        self.scene[0xCA0:0xCA2] = (336).to_bytes(2, 'little')
+        self.scene[0xCAE:0xCB0] = bytes([0x6F, 0x83])
+        self.assertEqual(audit_charge([entity], self.scene), (True, True, True))
+        self.assertEqual(audit_charge([dict(entity, y=335 << 16)], self.scene), (True, True, False))
+        self.scene[0xCAE] = 0x70
+        self.assertEqual(audit_charge([entity], self.scene), (True, False, False))
+        self.assertEqual(audit_charge([dict(entity, MarkedToRemove=True)], self.scene), (False, False, False))
+
+    def test_splitter_includes_reserved_slots_until_retirement(self):
+        entity = dict(type='ChangeDynamicPropertyTrigger', x=512 << 16, y=0, Alive=False,
+                      Spawning=True, MarkedToRemove=False)
+        self.scene[0x1DF8] = 1
+        self.scene[0x1DFE] = 2
+        self.scene[0x1E02] = 0x1A
+        self.assertEqual(audit_splitters([entity], self.scene), (True, True))
+        self.scene[0x1DF9] = 2
+        self.assertEqual(audit_splitters([entity], self.scene), (True, False))
+        self.assertEqual(audit_splitters([dict(entity, MarkedToRemove=True)], self.scene), (False, False))
+        self.scene[0x1DF8] = 0
+        self.assertIsNone(audit_splitters([dict(entity, MarkedToRemove=True)], self.scene))
+
+    def test_highway_decoder_queue_and_transfer_size(self):
+        entry = dict(Group=1, Key=0x30, Busy=True, Tiles=8)
+        sample = dict(HighwayGraphicsSample=entry)
+        self.assertIsNone(audit_graphics({}, self.scene))
+        self.assertEqual(audit_graphics(sample, self.scene), (False, False))
+        self.scene[0x40] = self.scene[0x1F08] = self.scene[0xF4] = 1
+        self.scene[0x98] = 0x30
+        self.assertEqual(audit_graphics(sample, self.scene), (True, False))
+        self.scene[0x1F25] = 8
+        self.assertEqual(audit_graphics(sample, self.scene), (True, True))
+        self.scene[0xF4] = 0
+        self.assertEqual(audit_graphics(sample, self.scene), (False, False))
 
     def test_transfer_clock_detects_moved_waits_and_snapshots_even_at_equal_durations(self):
         samples = [json.dumps(dict(frame=i, clip=6, gameplayTick=t)) for i, t in enumerate((10, 11, 11, 12))]

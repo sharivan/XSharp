@@ -163,6 +163,16 @@ try {
     else {
         $results.Add([pscustomobject]@{ name = 'intro-bee-presentation'; skipped = $true; reason = 'Requires XSHARP_TEST_X1_BEE_PRESENTATION and XSHARP_TEST_X1_INTRO_CAPTURES' })
     }
+    if ($env:XSHARP_TEST_X1_FRAME_ADVANCE) {
+        Invoke-RegressionPhase 'intro-frame-advance' 'python' @(
+            'tools/parity/compare_frame_advance.py',
+            (Join-Path $env:XSHARP_TEST_X1_FRAME_ADVANCE 'normal'),
+            (Join-Path $env:XSHARP_TEST_X1_FRAME_ADVANCE 'stepped'),
+            '--check', 'docs/parity/x1-intro/frame-advance.json')
+    }
+    else {
+        $results.Add([pscustomobject]@{ name = 'intro-frame-advance'; skipped = $true; reason = 'XSHARP_TEST_X1_FRAME_ADVANCE not configured' })
+    }
     $iceless = Join-Path $movies 'Iceless.bk2'
     if (Test-Path -LiteralPath $iceless -PathType Leaf) {
         Invoke-RegressionPhase 'iceless-production' 'python' @('tools/parity/run_x1_validated_replay.py', '--movie', $iceless, '--output', (Join-Path $output 'iceless'))

@@ -36,7 +36,7 @@ def validate(folder, mode):
     return meta, fields, memory
 
 
-def compare(normal, stepped):
+def compare(normal, stepped, reference=None):
     a, fields, rows = validate(normal, 'normal')
     b, columns, other = validate(stepped, 'frame-advance')
     identity = ('movie_sha256', 'rom_sha1', 'core', 'frames')
@@ -53,16 +53,23 @@ def compare(normal, stepped):
     for key in ('trace_sha256', 'scene_sha256', 'memory_sha256'):
         if a[key] != b[key]:
             raise ValueError(f'Different {key}')
-    return {**{k: a[k] for k in (*identity, 'movie', 'memory_sha256', 'scene_sha256', 'trace_sha256')},
-            'samplesIncludingInitial': len(rows), 'domains': fields[1:],
-            'distinctImages': len(set(a['screen_sha256'].values())),
-            'orderedImageDigestSHA256': ordered_images.hexdigest().upper(),
-            'normalSeconds': a['emulator_seconds'], 'steppedSeconds': b['emulator_seconds']}
+    result = {k: a[k] for k in (*identity, 'movie', 'memory_sha256', 'scene_sha256', 'trace_sha256')}
+    result.update(samplesIncludingInitial=len(rows), domains=fields[1:],
+                  distinctImages=len(set(a['screen_sha256'].values())),
+                  orderedImageDigestSHA256=ordered_images.hexdigest().upper())
+    if reference is not None:
+        for key, value in result.items():
+            if reference.get(key) != value:
+                raise ValueError(f'Frame advance reference changed: {key}')
+    # Elapsed times include emulator startup and file I/O. Report them separately.
+    return dict(result, normalSeconds=a['emulator_seconds'], steppedSeconds=b['emulator_seconds'])
 
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('normal', type=Path)
     parser.add_argument('stepped', type=Path)
+    parser.add_argument('--check', type=Path, help='Require the recorded movie, memory and image digests')
     args = parser.parse_args()
-    print(json.dumps(compare(args.normal, args.stepped), indent=2))
+    reference = json.loads(args.check.read_bytes()) if args.check else None
+    print(json.dumps(compare(args.normal, args.stepped, reference), indent=2))
