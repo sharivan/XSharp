@@ -429,6 +429,9 @@ def compare(rows, native, scene, first, last, trace, clip):
         hp = valid and int(a['hp']) == (b['health'] & 127)
         camera = int(a['cameraX']) == b['camera_x'] and int(a['cameraY']) == b['camera_y']
         controller = valid and a['state'] in PLAYER_CONTROLLERS.get(b['state'], ())
+        if b['state'] == 0x22:
+            # $81:89FF dispatches startup, descent and touchdown separately.
+            controller = valid and a['state'] == {0: 'SPAWN', 2: 'SPAWN', 4: 'SPAWN_END'}.get(b['substate'])
         scene_player = sample.get('rescuePlayer')
         if b['state'] in RESCUE_MODES or scene_player is not None:
             mode = RESCUE_MODES.get(b['state'])
@@ -549,6 +552,12 @@ def score(captures, groups, traces):
 def check_regressions(result):
     # Enforce only demonstrated equalities. Never bless a specific mismatch.
     intro = result['clips'][0]['runs']['paced0']
+    for run_name, last in [('chain', 493), ('paced0', 916)]:
+        run = result['clips'][0]['runs'][run_name]
+        for metric in ('playerController', 'motionCameraHP'):
+            check(run['first'] == 234 and run['exact'].get(metric, 0) >= last - 233 and
+                  run['firstMismatch'].get(metric, run['last'] + 1) > last,
+                  f'Teleport or opening regression in {run_name}: {metric}')
     for metric in ('trafficPresent', 'trafficMotion', 'trafficAnimation'):
         check(intro['exact'].get(metric) == 220, f'Highway traffic regression: {metric}')
     for metric in ('smokePresent', 'smokeCount', 'smokeAllocation', 'smokeSlotMotion'):

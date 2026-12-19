@@ -480,6 +480,32 @@ public sealed partial class LadderGapPhysicsTests : IDisposable
         Assert.Equal((FixedSingle) 127, player.CollisionBox.Bottom);
     }
 
+    [Theory]
+    [InlineData(14, 128)]
+    [InlineData(0, 128)]
+    [InlineData(14, 160)]
+    public void StrictX1TeleportClampsOnContactAndEndsBeamOnFollowingTick(byte delay, int floor)
+    {
+        engine.World.ForegroundLayout.AddMap((128, floor), CollisionData.SOLID);
+        engine.PlayerPhysics = PlayerPhysicsProfile.MegaManXStrict;
+        Probe player = engine.Entities.Create<Probe>(new { Origin = new Vector(128, 0) });
+        player.Prepare(engine.PlayerPhysics);
+        player.Origin = (128, 0);
+        player.BeginTeleport(delay);
+
+        // X1 Intro 248..250: timer 1 -> 0, contact at Y=367,
+        // then transition from step 2 to step 4 with VY still +8.
+        int contact = (floor - 16) / 8;
+        for (int tick = 1; tick <= contact + 1; tick++)
+        {
+            player.Tick(Keys.NONE, true);
+            Assert.Equal((FixedSingle)System.Math.Min(tick * 8, floor - 17), player.Origin.Y);
+            Assert.Equal(tick >= delay, player.CheckCollisionWithWorld);
+            Assert.Equal(tick > contact ? PlayerState.SPAWN_END : PlayerState.SPAWN, player.State);
+            Assert.Equal((FixedSingle)8, player.Velocity.Y);
+        }
+    }
+
     [Fact]
     public void TeleportWithoutSupportDiesAtTheOrdinaryAbyssBoundary()
     {

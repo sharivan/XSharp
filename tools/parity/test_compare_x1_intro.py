@@ -12,6 +12,17 @@ class IntroTests(unittest.TestCase):
                         cameraX=1, cameraY=2, hp=4, rng=3, state='STAND', alive='True', actors='')
         self.trace = dict(clip=3, frame=1, entities=[])
 
+    def test_teleport_contact_is_still_the_beam_before_the_landing_pose(self):
+        self.native[1].update(state=0x22, substate=2)
+        self.row['state'] = 'SPAWN'
+        self.assertEqual(self.score()['exact']['playerController'], 1)
+        self.row['state'] = 'SPAWN_END'
+        self.assertEqual(self.score()['firstMismatch']['playerController'], 1)
+        self.native[1]['substate'] = 4
+        self.assertEqual(self.score()['exact']['playerController'], 1)
+        self.native[1]['substate'] = 6
+        self.assertEqual(self.score()['firstMismatch']['playerController'], 1)
+
     def test_reused_traffic_slot_requires_speed_then_new_animation(self):
         self.scene[SIZE+0x1928:SIZE+0x1948] = bytes.fromhex(
             '0100000000ff01006b0121271bfa0000002d0402e9be3b817c0000fe00000000')

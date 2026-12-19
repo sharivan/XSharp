@@ -1638,3 +1638,44 @@ In clip 0 the chain's aggregate exact HP count drops from 828 to 786,
 controller from 1295 to 1264 and velocity from 1264 to 1234. The first
 HP and velocity mismatches remain 917 and 918. No part of this chain
 qualifies as a verified movie.
+
+#### Teleport touchdown (clip 0)
+
+X1 USA rev 1.1 $81:89FF uses $03 to distinguish beam setup, descent
+and landing. $81:8A25 decrements $64 if nonzero, samples the previous
+$5E bit 2 and either selects landing sequence $48 or integrates motion
+through $82:820A. Later in the same update $81:9D67 reads the new $64.
+Zero enables $84:91BE on the last step of the countdown. The strict X1
+controller uses the sprite's existing contact latch to delay only the
+pose transition until the next dispatch.
+
+| Sample | $03 | $64 | Y | Stored VY (up positive) | Pose |
+| ---: | ---: | ---: | ---: | ---: | --- |
+| 234 | 0 | 14 | 256 | 0 | Beam setup |
+| 235 | 2 | 14 | 256 | -8 | Beam |
+| 248 | 2 | 1 | 360 | -8 | Beam |
+| 249 | 2 | 0 | 367 | -8 | Beam |
+| 250 | 4 | 0 | 367 | -8 | Touchdown |
+| 258 | 0 | 0 | 367 | -8 | Stand |
+| 259 | 0 | 0 | 367 | 0 | Start walking |
+
+The old comparison omitted state $22. The controller check now recognizes
+steps 0 and 2 as SPAWN and requires SPAWN_END for step 4. The unchanged
+motion check independently catches the old Y=368 at 249. The strict X1
+fixture also checks zero delay and a lower floor. Other profiles keep
+their previous collision timing.
+
+The first simultaneous motion, camera or HP mismatch moves from 249
+to 494 in the chain and to 917 with reference pacing. In the latter
+the controller and HP diverge on 917 and the first position, velocity
+and camera differences are at 918. Weapon and enemy checks remain
+separate. On 598 the Gun Volt at $0EA8 drops from 12 to 11 HP and
+the pellet at $1268 enters routine 8. XSharp still shows 12 HP on
+that update, then 11 on 599.
+
+After the first death, independent chain restarts also use the corrected
+teleport timing. This moves already divergent segments. Compared with
+2f853190, clip 1 has one fewer controller and velocity match, and clip 4
+has 429 controller and 406 velocity matches (previously 478 and 451).
+These figures compare different paths. The separate anchored simulations
+remain distinct from the continuous replay.

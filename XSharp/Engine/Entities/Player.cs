@@ -1301,7 +1301,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
                 Velocity = Velocity.XVector;
             }
         }
-        else
+        else if (Physics is not StrictMegaManXPhysicsProfile)
         {
             SetState(PlayerState.SPAWN_END, Engine.Demo.ImportingReady ? 1 : 0);
         }
@@ -1898,10 +1898,19 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
                     spawnSoundPlayed = true;
                 }
 
-                if (spawnCollisionUpdatesRemaining > 0)
+                if (Physics is StrictMegaManXPhysicsProfile)
                 {
-                    // Native X1 $81:9D66 bypasses world collision while $64 is
-                    // nonzero; $81:8A1B decrements it during teleport descent.
+                    // $81:8A25 samples the previous contact ($5E) before
+                    // movement. $81:9D67 checks the decremented $64 later
+                    // in the same update, so the final step can hit the floor.
+                    if (spawnCollisionUpdatesRemaining > 0)
+                        spawnCollisionUpdatesRemaining--;
+                    if (state == PlayerState.SPAWN && CheckCollisionWithWorld && WasLanded)
+                        SetState(PlayerState.SPAWN_END, 1);
+                    CheckCollisionWithWorld = CheckCollisionWithSolidSprites = spawnCollisionUpdatesRemaining == 0;
+                }
+                else if (spawnCollisionUpdatesRemaining > 0)
+                {
                     spawnCollisionUpdatesRemaining--;
                     CheckCollisionWithWorld = false;
                     CheckCollisionWithSolidSprites = false;
@@ -3161,7 +3170,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
         if (ContainsAnimation(PlayerState.SPAWN_END, animation))
         {
             spawning = false;
-            importedLandingTick = Engine.Demo.ImportingReady;
+            importedLandingTick = Engine.Demo.ImportingReady || Physics is StrictMegaManXPhysicsProfile;
             Engine.Demo.EndReady();
             SetStandState(0, !importedLandingTick);
         }
@@ -3772,7 +3781,8 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
     protected override Vector IntegratePhysicsVelocity(bool landed, bool blockedUp)
     {
         // X1 keeps the beam's downward speed until the first idle dispatch.
-        if (importedLandingTick || spawning && state == PlayerState.SPAWN_END && Engine.Demo.ImportingReady)
+        if (importedLandingTick || spawning && state == PlayerState.SPAWN_END &&
+            (Engine.Demo.ImportingReady || Physics is StrictMegaManXPhysicsProfile))
         {
             importedLandingTick = false;
             return Vector.NULL_VECTOR;
