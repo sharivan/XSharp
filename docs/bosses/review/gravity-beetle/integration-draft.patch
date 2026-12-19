@@ -1,0 +1,2885 @@
+--- /dev/null
++++ b/XSharp.Bosses.X3/GravityBeetleAtlas.cs
+@@ -0,0 +1,141 @@
++using System.Text.Json;
++using XSharp.Engine;
++using XSharp.Engine.Graphics;
++using XSharp.Graphics;
++
++namespace XSharp.Bosses.X3;
++
++/// <summary>Native image numbers in the two RuntimeArtExporter sheets for event $59.</summary>
++public static class GravityBeetleAtlas
++{
++    internal const string Sheet = "X3.GravityBeetle";
++    private const string BodyAsset = "GravityBeetle";
++    private const string ProjectileAsset = "GravityBeetleProjectile";
++    private const string Revision = "B226F7EC59283B05C1E276E2F433893F45027CAC";
++    private static readonly string Prefix = typeof(GravityBeetleAtlas).Assembly.GetName().Name + ".Assets.Enemies.";
++
++    // Geometry is usable by headless tests even when the optional art is absent.
++    public static bool Available { get; } = HasPair(BodyAsset) && HasPair(ProjectileAsset);
++
++    public readonly record struct Cut(int X, int Y, int Width, int Height,
++        int HotspotX, int HotspotY, bool Right = false);
++
++    // $0D:9E7E, group $5B. Width, height and negative minima of the native part coordinates.
++    private static readonly (int W, int H, int X, int Y)[] BodyBounds =
++    [
++        (50, 62, 24, 38), (51, 60, 24, 36), (52, 58, 24, 34), (48, 60, 24, 36),
++        (48, 62, 24, 38), (48, 60, 24, 36), (49, 73, 24, 38), (49, 60, 24, 36),
++        (53, 47, 25, 23), (51, 68, 22, 38), (56, 67, 26, 40), (49, 62, 22, 38),
++        (48, 67, 26, 40), (48, 68, 22, 38), (59, 62, 37, 38), (56, 62, 41, 38),
++        (48, 62, 24, 38), (48, 73, 24, 43), (48, 73, 24, 43), (53, 50, 25, 25),
++        (50, 51, 26, 25), (50, 67, 24, 38), (50, 62, 24, 38), (49, 49, 25, 25),
++        (76, 40, 48, 16), (86, 38, 48, 13), (46, 51, 20, 27), (53, 64, 25, 40),
++        (53, 63, 25, 39), (53, 62, 25, 38), (53, 72, 25, 48), (53, 71, 25, 47),
++        (53, 70, 25, 46), (53, 69, 25, 45), (53, 68, 25, 44), (53, 67, 25, 43),
++        (53, 66, 25, 42), (42, 61, 14, 35), (50, 62, 24, 38), ( 8,  8,  4,  4),
++        ( 8,  8,  4,  4), ( 8,  8,  4,  4), ( 8,  8,  4,  4)
++    ];
++
++    public static Cut Body(int image)
++    {
++        if ((uint)image >= BodyBounds.Length)
++            return default;
++
++        var (w, h, x, y) = BodyBounds[image];
++        return new(image % 8 * 86, image / 8 * 73, w, h, x, y);
++    }
++
++    // $0D:9EFF, group $5C. The field sometimes uses the same cells as the orb.
++    public static Cut Orb(int image) => (uint)image < 12 ? Field(image) : default;
++
++    public static Cut Field(int image)
++    {
++        int x = image % 8 * 40;
++        int y = image / 8 * 34;
++        return image switch
++        {
++            >= 0 and < 4 => new(x, y, 8, 8, 4, 4),
++            >= 4 and < 8 => new(x, y, 16, 16, 8, 8),
++            >= 8 and < 12 => new(x, y, 24, 24, 12, 12),
++            12 => new(x, y, 34, 32, 18, 16),
++            13 => new(x, y, 40, 34, 21, 16),
++            14 => new(x, y, 14, 14, 7, 9),
++            15 => new(x, y, 16, 8, 8, 4),
++            16 => new(x, y, 14, 8, 7, 3),
++            _ => default
++        };
++    }
++
++    internal static void Precache(BaseEngine engine)
++    {
++        if (!Available)
++            return;
++
++        var palette = ReadPalette(BodyAsset, 0x5B, BodyBounds.Length, Body);
++        if (!palette.SequenceEqual(ReadPalette(ProjectileAsset, 0x5C, 17, Field)))
++            throw new InvalidDataException("Gravity Beetle requires one shared palette.");
++
++        var sheet = engine.CreateSpriteSheet(Sheet, true, true);
++        sheet.CurrentPalette = engine.PrecachePalette(Sheet, palette);
++        Load("Body", BodyAsset, BodyBounds.Length, Body);
++        var field = Load("Field", ProjectileAsset, 17, Field);
++        var orb = sheet.AddFrameSquence("Orb");
++        for (int i = 0; i < 12; i++)
++            orb.Add(field[i]);
++
++        SpriteSheet.FrameSequence Load(string name, string asset, int count, Func<int, Cut> lookup)
++        {
++            var sequence = sheet.AddFrameSquence(name);
++            sheet.CurrentTexture = engine.CreateImageTextureFromEmbeddedResource(
++                typeof(GravityBeetleAtlas).Assembly, $"Enemies.{asset}.png");
++            try
++            {
++                for (int i = 0; i < count; i++)
++                {
++                    var cut = lookup(i);
++                    sequence.AddFrame(cut.HotspotX, cut.HotspotY, cut.X, cut.Y, cut.Width, cut.Height, 1);
++                }
++                return sequence;
++            }
++            finally
++            {
++                sheet.ReleaseCurrentTexture();
++            }
++        }
++    }
++
++    private static bool HasPair(string asset)
++    {
++        var assembly = typeof(GravityBeetleAtlas).Assembly;
++        return assembly.GetManifestResourceInfo(Prefix + asset + ".json") != null &&
++            assembly.GetManifestResourceInfo(Prefix + asset + ".png") != null;
++    }
++
++    // Read the RuntimeArtExporter fields used by this boss without loading an enemy module.
++    private sealed record Art(string Game, int EventId, string RomSha1, int AssemblyId, int GraphicsId,
++        int PaletteIndex, int[][] Palette, Frame[] Frames);
++    private sealed record Frame(int Left, int Top, int Width, int Height, int OriginX, int OriginY);
++
++    private static Color[] ReadPalette(string asset, int group, int count, Func<int, Cut> lookup)
++    {
++        using var stream = typeof(GravityBeetleAtlas).Assembly.GetManifestResourceStream(Prefix + asset + ".json")
++            ?? throw new InvalidDataException($"Missing {asset} manifest.");
++        var art = JsonSerializer.Deserialize<Art>(stream);
++        if (art is null || art.Game != "x3" || art.EventId != 0x59 || art.AssemblyId != group ||
++            art.GraphicsId != 0x59 || art.PaletteIndex != 0xFA || art.Frames?.Length != count ||
++            !string.Equals(Revision, art.RomSha1, StringComparison.OrdinalIgnoreCase) ||
++            art.Palette is not { Length: 16 } || art.Palette.Any(c => c is not { Length: 4 } || c.Any(v => (uint)v > 255)))
++            throw new InvalidDataException($"Unexpected {asset} art metadata.");
++
++        for (int i = 0; i < count; i++)
++        {
++            var f = art.Frames[i];
++            if (f is null || new Cut(f.Left, f.Top, f.Width, f.Height, f.OriginX, f.OriginY) != lookup(i))
++                throw new InvalidDataException($"Unexpected {asset} geometry at image {i}.");
++        }
++
++        var colors = art.Palette.Select(c => new Color(c[0], c[1], c[2], c[3])).ToArray();
++        colors[0] = Color.Transparent;
++        return colors;
++    }
++}
+--- a/XSharp.Bosses.X3/Controllers/GravityBeetleControl.cs
++++ b/XSharp.Bosses.X3/Controllers/GravityBeetleControl.cs
+@@ -21,15 +21,23 @@
+
+     public readonly record struct ResolvedHit(byte Weapon, int Damage, bool AlternateResponse = false);
+
++    /// <summary>Callbacks run synchronously. Terrain receives the moved position,
++    /// stored velocity, dash box flag and airborne flag. DashProbe receives
++    /// the corrected position and facing only if the side probe was clear.</summary>
+     public readonly record struct Input(Vector Player, Vector Camera = default, bool EntryBlocked = false,
+         bool PlayerGrounded = false, bool PlayerDelaysJump = false, bool Grounded = false, bool Wall = false,
+         Vector? ResolvedOrigin = null, bool DashContact = false, bool PaletteRestored = false,
+-        bool ProjectilePoolFull = false, bool FieldCleared = false, byte FrameCounter = 0, ResolvedHit? Hit = null);
++        bool ProjectilePoolFull = false, bool FieldCleared = false, byte FrameCounter = 0, ResolvedHit? Hit = null,
++        Func<byte>? Draw = null,
++        Func<Vector, Vector, bool, bool, GravityBeetleTerrain.Contact>? Terrain = null,
++        Func<Vector, bool, bool>? DashProbe = null);
+
+     /// <summary>A projectile $22 request is consumed even if allocation fails.</summary>
+     public readonly record struct Projectile(ShotKind Kind, Vector Origin, Vector Velocity, bool Allocated);
+     public readonly record struct Output(Projectile? Shot = null, bool HealthPulse = false,
+-        bool ReleasePlayer = false, bool Landed = false, bool Defeated = false);
++        bool ReleasePlayer = false, bool Landed = false, bool Defeated = false,
++        byte Cue = 0, byte DamageCue = 0, bool Shake = false, bool CheckPlayerContact = false,
++        bool DashDust = false, int? DashEffect = null, Vector DashOrigin = default);
+
+     public Phase State { get; private set; }
+     public Vector Origin { get; private set; }
+@@ -42,10 +50,14 @@
+     public int RecoveryTicks { get; private set; }
+     public int LandingChecks { get; private set; }
+
+-    /// <summary>Shared $09D6 state. The host may synchronize it before each actor update.</summary>
++    public bool Airborne => airborne;
++    public bool DashShape { get; private set; }
++    public bool CheckPlayerContact { get; private set; }
++
++    /// <summary>Local $09D6 state when no shared Draw provider is supplied.</summary>
+     public ushort RandomSeed { get; set; }
+
+-    private int timer, acceleration, savedReceiver;
++    private int timer, acceleration, savedReceiver, dashDustClock;
+     private bool airborne, descending, previousMarker, firstThrown, secondThrown, healthFlag;
+     private int Sign => FacingRight ? 1 : -1;
+
+@@ -56,8 +68,11 @@
+         Origin = eventOrigin;
+     }
+
+-    public Output Tick(Input input)
+-    {
++    /// <summary>Resolve one combat contact pass after the action and before the
++    /// animation clock. A callback takes precedence over the standalone Hit input.</summary>
++    public Output Tick(Input input, Action? resolveContacts = null)
++    {
++        CheckPlayerContact = false;
+         if (State == Phase.Defeated)
+             return default;
+         if (State == Phase.Waiting)
+@@ -87,12 +102,21 @@
+                 Receiver = savedReceiver;
+             output = Fight(input);
+             healthFlag = false; // $04:CB74 strips the high bit after the body update.
+-            if (input.Hit is ResolvedHit hit)
++            int healthBefore = Health;
++            CheckPlayerContact = true;
++            if (resolveContacts != null)
++                resolveContacts();
++            else if (input.Hit is ResolvedHit hit)
++                TakeHit(hit);
++
++            // $13:F3FD skips the player pass on an alternate response even
++            // when it did no damage. A blocked zero without V still allows it.
++            output = output with
+             {
+-                ResolveHit(hit);
+-                if (State == Phase.Defeated)
+-                    output = output with { Defeated = true };
+-            }
++                CheckPlayerContact = this.CheckPlayerContact,
++                DamageCue = Health > 0 && Health < healthBefore ? (byte)0x21 : (byte)0,
++                Defeated = State == Phase.Defeated
++            };
+         }
+         AdvanceScript();
+         return output;
+@@ -111,8 +135,7 @@
+                 Origin += Velocity;
+                 if (Origin.Y.Floor() <= input.Camera.Y.Floor() + 152)
+                     break;
+-                ResolveTerrain(input);
+-                if (input.Grounded)
++                if (ResolveTerrain(input).Grounded)
+                 {
+                     State = Phase.EntryLanding;
+                     timer = 20;
+@@ -141,9 +164,9 @@
+                 if (Health < 32)
+                 {
+                     Health++;
+-                    return new(HealthPulse: true);
+-                }
+-                Ready(input.Player);
++                    return new(HealthPulse: true, Cue: 0x15);
++                }
++                Ready(input);
+                 return new(ReleasePlayer: true);
+         }
+         return default;
+@@ -191,19 +214,19 @@
+                     acceleration = 32;
+                     SetScript(4);
+                 }
+-                ResolveTerrain(input);
+-                if (input.Grounded)
++                var contact = ResolveTerrain(input);
++                if (contact.Grounded)
+                 {
+                     State = Phase.Landing;
+                     SetScript(5);
+-                    return new(Landed: true);
+-                }
+-                if (input.Wall)
++                    return new(Landed: true, Shake: true, Cue: 0x48);
++                }
++                if (contact.Wall)
+                     Velocity = (0, Velocity.Y);
+                 break;
+             case Phase.Landing:
+                 if (EndMarker)
+-                    Decide(input.Player);
++                    Decide(input);
+                 break;
+             case Phase.SingleThrow:
+             case Phase.DoubleThrow:
+@@ -213,24 +236,14 @@
+                 if (EndMarker)
+                 {
+                     State = Phase.Dashing;
++                    DashShape = true; // $13:F5ED switches from $06:ED06 to $06:ED10.
+                     ContactDamage = 6;
+                     Velocity = (4 * Sign, 0);
+                     SetScript(9);
+                 }
+                 break;
+             case Phase.Dashing:
+-                Origin += Velocity;
+-                if ((input.FrameCounter & 3) == 0)
+-                    Draw(); // $13:F979 and F9A0 draw before the effect slot check.
+-                ResolveTerrain(input);
+-                if (input.Wall || input.DashContact)
+-                {
+-                    State = Phase.DashStop;
+-                    SetScript(10);
+-                    if (!input.Wall)
+-                        return Request(input, ShotKind.DashContact, input.Player.RoundToFloor(), default);
+-                }
+-                break;
++                return Dash(input);
+             case Phase.DashStop:
+                 if (EndMarker)
+                 {
+@@ -241,7 +254,8 @@
+             case Phase.RestoringPalette:
+                 if (input.PaletteRestored)
+                 {
+-                    Ready(input.Player);
++                    Ready(input);
++                    DashShape = false;
+                     Receiver = savedReceiver = 0x14;
+                 }
+                 break;
+@@ -254,13 +268,14 @@
+                 else if (--timer == 0)
+                 {
+                     RecoveryTicks = 90;
+-                    Ready(input.Player);
++                    Ready(input);
+                 }
+                 break;
+             case Phase.Interrupted:
++                DashShape = false;
+                 ContactDamage = 3;
+                 Receiver = savedReceiver = 0x14;
+-                Ready(input.Player);
++                Ready(input);
+                 break;
+         }
+         return default;
+@@ -273,12 +288,49 @@
+         Origin += Velocity;
+     }
+
+-    private void ResolveTerrain(Input input)
+-    {
+-        if (input.ResolvedOrigin is Vector corrected)
++    private (bool Grounded, bool Wall) ResolveTerrain(Input input)
++    {
++        bool grounded = input.Grounded;
++        bool wall = input.Wall;
++        if (input.Terrain is { } resolve)
++        {
++            var contact = resolve(Origin, Velocity, DashShape, airborne);
++            Origin = contact.Position;
++            grounded = contact.Grounded;
++            wall = contact.Wall;
++        }
++        else if (input.ResolvedOrigin is Vector corrected)
+             Origin = corrected;
+-        if (input.Grounded)
++        if (grounded)
+             airborne = false;
++        return (grounded, wall);
++    }
++
++    // $13:F608..F667. Dust uses the movement counter, sound and the
++    // second effect use the global clock. All precede terrain correction.
++    private Output Dash(Input input)
++    {
++        Origin += Velocity;
++        dashDustClock = (dashDustClock + 1) & 3;
++        int? effect = null;
++        if ((input.FrameCounter & 3) == 0)
++        {
++            // Both branches consume a draw before checking small-effect slots.
++            int roll = Draw(input) & 3;
++            effect = FieldActive ? 2 : (roll == 3 ? 5 : 4 + roll);
++        }
++        var result = new Output(DashOrigin: Origin.RoundToFloor(), DashDust: dashDustClock == 0,
++            DashEffect: effect, Cue: (input.FrameCounter & 7) == 0 ? (byte)0x73 : (byte)0);
++        bool wall = ResolveTerrain(input).Wall;
++        if (!wall && !(input.DashProbe?.Invoke(Origin, FacingRight) ?? input.DashContact))
++            return result;
++
++        State = Phase.DashStop;
++        SetScript(10);
++        if (!wall)
++            result = result with { Shot = new Projectile(ShotKind.DashContact, input.Player.RoundToFloor(),
++                default, !input.ProjectilePoolFull) };
++        return result;
+     }
+
+     private void Face(Vector player)
+@@ -287,31 +339,33 @@
+     }
+
+     // $04:BE35 uses the high byte of three times the shared word.
+-    private int Draw()
+-    {
++    private int Draw(Input input)
++    {
++        if (input.Draw is { } draw)
++            return draw();
+         int high = (RandomSeed * 3 >> 8) & 255;
+         int low = (RandomSeed + high) & 255;
+         RandomSeed = (ushort) ((high << 8) | low);
+         return low;
+     }
+
+-    private void Ready(Vector player)
+-    {
+-        Face(player);
+-        LandingChecks = System.Math.Max(1, Draw() & 3);
++    private void Ready(Input input)
++    {
++        Face(input.Player);
++        LandingChecks = System.Math.Max(1, Draw(input) & 3);
+         State = Phase.Ready;
+     }
+
+     // $13:F560..F5BF. A nonzero count keeps the landing substate on script zero.
+-    private void Decide(Vector player)
+-    {
+-        Face(player);
++    private void Decide(Input input)
++    {
++        Face(input.Player);
+         if (--LandingChecks != 0)
+         {
+             SetScript(0);
+             return;
+         }
+-        if ((Draw() & 3) == 0 || FieldActive)
++        if ((Draw(input) & 3) == 0 || FieldActive)
+         {
+             State = Phase.DashWindup;
+             Receiver = savedReceiver = 0x0D;
+@@ -323,7 +377,7 @@
+         if (((rawHealth - 16) & 128) != 0 && x is >= 80 and < 176)
+             State = Phase.GravityField;
+         else
+-            State = (Draw() & 1) == 0 ? Phase.SingleThrow : Phase.DoubleThrow;
++            State = (Draw(input) & 1) == 0 ? Phase.SingleThrow : Phase.DoubleThrow;
+         firstThrown = secondThrown = previousMarker = false;
+     }
+
+@@ -359,7 +413,7 @@
+         if (EndMarker)
+         {
+             SetScript(0);
+-            Ready(input.Player);
++            Ready(input);
+         }
+         return default;
+     }
+@@ -369,13 +423,20 @@
+         return new(Shot: new Projectile(kind, position, velocity, !input.ProjectilePoolFull));
+     }
+
+-    // $13:F3F7..F493. The host supplies the resolved native collision result.
+-    private void ResolveHit(ResolvedHit hit)
++    // For hosts whose actor has already debited its own HP.
++    internal void TakeHit(int health, byte weapon, bool alternateResponse = false) =>
++        TakeHit(new ResolvedHit(weapon, Health - System.Math.Max(0, health), alternateResponse));
++
++    // $13:F3F7..F493. The synchronous weapon pass supplies one resolved contact.
++    public void TakeHit(ResolvedHit hit)
+     {
+         if (hit.Damage < 0)
+             throw new ArgumentOutOfRangeException(nameof(hit));
+         Health = System.Math.Max(0, Health - hit.Damage);
+-        healthFlag = true;
++        // $04:CF1A bypasses $04:CFA1 for the alternate weapon response.
++        healthFlag = !hit.AlternateResponse;
++        if (hit.AlternateResponse || hit.Damage != 0)
++            CheckPlayerContact = false;
+         bool weakness = hit.Weapon is 0x0B or 0x14 or 0x1C;
+         if (Health == 0)
+         {
+--- /dev/null
++++ b/XSharp.Tests/X3GravityBeetleHostTests.cs
+@@ -0,0 +1,278 @@
++using XSharp.Bosses.X3;
++using XSharp.Math.Fixed;
++using Vector = XSharp.Math.Fixed.Geometry.Vector;
++using Xunit;
++using static XSharp.Bosses.X3.GravityBeetleControl;
++
++namespace XSharp.Tests;
++
++public class X3GravityBeetleHostTests
++{
++    private static readonly Input Left = new(new Vector(16, 152));
++
++    private static void Advance(GravityBeetleControl boss, int count)
++    {
++        for (int i = 0; i < count; i++)
++            boss.Tick(Left);
++    }
++
++    private static GravityBeetleControl Fight()
++    {
++        var boss = new GravityBeetleControl(new Vector(192, 152)) { RandomSeed = 1 };
++        boss.Tick(Left with { PlayerGrounded = true });
++        Advance(boss, 8 + 61);
++        boss.Tick(Left with { Grounded = true, ResolvedOrigin = new Vector(208, 152) });
++        Advance(boss, 20 + 88 + 1 + 66);
++        Assert.Equal(Phase.Ready, boss.State);
++        return boss;
++    }
++
++    [Fact]
++    public void EntryProbesOnlyBelowTheCameraGateAndDefersContactsUntilAfterRelease()
++    {
++        var boss = new GravityBeetleControl(new Vector(6816, 384));
++        int probes = 0, draws = 0, contacts = 0;
++        var input = new Input(new Vector(6700, 423), new Vector(6656, 256), PlayerGrounded: true,
++            Draw: () => { draws++; return 3; },
++            Terrain: (proposed, velocity, dash, jumping) =>
++            {
++                Assert.Equal(new Vector(6864, 410 + 3 * probes++), proposed);
++                Assert.Equal(new Vector(0, 3), velocity);
++                Assert.False(dash);
++                Assert.False(jumping);
++                return proposed.Y >= 422 ? new(new Vector(6864, 423), 4) : new(proposed);
++            });
++        Output Tick() => boss.Tick(input, () => contacts++);
++
++        Tick();
++        Assert.Equal(new Vector(6864, 224), boss.Origin);
++        for (int n = 0; n < 8 + 61; n++)
++            Tick();
++        Assert.Equal(0, probes);
++        for (int n = 0; n < 5; n++)
++        {
++            var step = Tick();
++            Assert.False(step.Shake);
++            Assert.Equal(0, step.Cue);
++        }
++        Assert.Equal(5, probes);
++        Assert.Equal(Phase.EntryLanding, boss.State);
++        Assert.Equal(new Vector(6864, 423), boss.Origin);
++        for (int n = 0; n < 20 + 88 + 1; n++)
++            Tick();
++        Assert.Equal(Phase.Filling, boss.State);
++
++        for (int hp = 1; hp <= 32; hp++)
++        {
++            Assert.Equal(0, Tick().Cue);
++            var pulse = Tick();
++            Assert.True(pulse.HealthPulse);
++            Assert.Equal(0x15, pulse.Cue);
++            Assert.Equal(hp, boss.Health);
++        }
++        Assert.False(Tick().ReleasePlayer);
++        Assert.Equal(0, draws);
++        var release = Tick();
++        Assert.True(release.ReleasePlayer);
++        Assert.False(release.CheckPlayerContact);
++        Assert.Equal(1, draws);
++        Assert.Equal(3, boss.LandingChecks);
++        Assert.Equal(0, contacts);
++        Assert.True(Tick().CheckPlayerContact);
++        Assert.Equal(1, contacts);
++        Assert.Equal(1, draws);
++    }
++
++    [Fact]
++    public void JumpCorrectsMovementBeforeContactsAndCanLandAndTakeDamageOnOneTick()
++    {
++        var boss = Fight();
++        Advance(boss, 32);
++        boss.Tick(Left with { Terrain = (_, _, _, _) => throw new InvalidOperationException("Takeoff probe") });
++        Assert.True(boss.Airborne);
++        int probes = 0, contacts = 0;
++        var output = boss.Tick(Left with
++        {
++            Hit = new ResolvedHit(2, 32),
++            Terrain = (position, velocity, dash, jumping) =>
++            {
++                probes++;
++                Assert.Equal(new Vector(206, FixedSingle.FromSubpixels(144 * 256 + 192)), position);
++                Assert.Equal(new Vector(-1, FixedSingle.FromSubpixels(-896)), velocity);
++                Assert.False(dash);
++                Assert.True(jumping);
++                return new(new Vector(206, 152), 5);
++            }
++        }, () =>
++        {
++            contacts++;
++            Assert.Equal(Phase.Landing, boss.State);
++            Assert.Equal(new Vector(206, 152), boss.Origin);
++            Assert.False(boss.Airborne);
++            Assert.Equal(6, boss.FrameTicks);
++            boss.TakeHit(new ResolvedHit(3, 2));
++            Assert.False(boss.CheckPlayerContact);
++        });
++        Assert.Equal(1, probes);
++        Assert.Equal(1, contacts);
++        Assert.Equal(30, boss.Health);
++        Assert.Equal(60, boss.RecoveryTicks);
++        Assert.Equal(5, boss.FrameTicks);
++        Assert.Equal(1, boss.Receiver);
++        Assert.True(output.Landed);
++        Assert.True(output.Shake);
++        Assert.Equal(0x48, output.Cue);
++        Assert.Equal(0x21, output.DamageCue);
++        Assert.False(output.CheckPlayerContact);
++        Advance(boss, 59);
++        Assert.Equal(1, boss.Receiver);
++        boss.Tick(Left, () => Assert.Equal(0x14, boss.Receiver));
++    }
++
++    [Theory]
++    [InlineData(false)]
++    [InlineData(true)]
++    public void ZeroDamagePassesToThePlayerOnlyWithoutAnAlternateResponse(bool alternate)
++    {
++        var boss = Fight();
++        var tick = boss.Tick(Left, () => boss.TakeHit(new ResolvedHit(0x17, 0, alternate)));
++        Assert.Equal(!alternate, tick.CheckPlayerContact);
++        Assert.Equal(!alternate, boss.CheckPlayerContact);
++        Assert.Equal(0, tick.DamageCue);
++        Assert.Equal(32, boss.Health);
++        Assert.True(boss.Tick(Left).CheckPlayerContact);
++        tick = boss.Tick(Left, () => boss.TakeHit(new ResolvedHit(2, 32)));
++        Assert.True(tick.Defeated);
++        Assert.False(tick.CheckPlayerContact);
++        Assert.Equal(0, tick.DamageCue);
++        Assert.Equal(default(Output), boss.Tick(Left, () => throw new InvalidOperationException("Post-defeat contact")));
++    }
++
++    private static GravityBeetleControl Decision()
++    {
++        var boss = Fight();
++        Advance(boss, 49);
++        boss.Tick(Left with { Grounded = true, ResolvedOrigin = new Vector(128, 152) });
++        Advance(boss, 17);
++        Assert.True(boss.EndMarker);
++        return boss;
++    }
++
++    [Theory]
++    [InlineData(0, 0, 1, Phase.DashWindup)]
++    [InlineData(1, 0, 2, Phase.SingleThrow)]
++    [InlineData(1, 1, 2, Phase.DoubleThrow)]
++    public void HostDrawsAreLazyAndLeaveStandaloneSeedUntouched(int first, int second, int count, Phase phase)
++    {
++        var boss = Decision();
++        int calls = 0;
++        boss.Tick(Left with { Draw = () => (byte)(calls++ == 0 ? first : second) });
++        Assert.Equal(count, calls);
++        Assert.Equal(phase, boss.State);
++        Assert.Equal(1, (int)boss.RandomSeed);
++    }
++
++    [Theory]
++    [InlineData(true, Phase.GravityField, 1)]
++    [InlineData(false, Phase.SingleThrow, 2)]
++    public void AlternateResponseLeavesTheSignedHealthComparisonUnmarked(bool alternate, Phase phase, int draws)
++    {
++        var boss = Fight();
++        boss.Tick(Left, () => boss.TakeHit(new ResolvedHit(2, 16)));
++        Advance(boss, 48);
++        boss.Tick(Left with { Grounded = true, ResolvedOrigin = new Vector(128, 152) });
++        Advance(boss, 15);
++        boss.Tick(Left, () => boss.TakeHit(new ResolvedHit(1, 1)));
++        Assert.Equal(15, boss.Health);
++        boss.Tick(Left, () => boss.TakeHit(new ResolvedHit((byte)(alternate ? 4 : 1), 0, alternate)));
++        Assert.True(boss.EndMarker);
++        int calls = 0;
++        boss.Tick(Left with { Draw = () => (byte)(calls++ == 0 ? 1 : 0) });
++        Assert.Equal(phase, boss.State);
++        Assert.Equal(draws, calls);
++    }
++
++    private static GravityBeetleControl Dash()
++    {
++        var boss = Decision();
++        boss.Tick(Left with { Draw = () => 0 });
++        Assert.Equal(0x0D, boss.Receiver);
++        Assert.False(boss.DashShape);
++        Advance(boss, 70);
++        Assert.Equal(Phase.Dashing, boss.State);
++        Assert.True(boss.DashShape);
++        return boss;
++    }
++
++    [Theory]
++    [InlineData(false)]
++    [InlineData(true)]
++    public void DashEffectPrecedesTerrainAndOnlyAClearWallProbeAllowsCapture(bool wall)
++    {
++        var boss = Dash();
++        string order = "";
++        var step = boss.Tick(Left with
++        {
++            FrameCounter = 8,
++            Draw = () => { order += "D"; return 3; },
++            Terrain = (position, velocity, dash, jumping) =>
++            {
++                order += "T";
++                Assert.Equal(new Vector(124, 152), position);
++                Assert.Equal(new Vector(-4, 0), velocity);
++                Assert.True(dash);
++                Assert.False(jumping);
++                return new(new Vector(122, 152), wall ? 1 : 0);
++            },
++            DashProbe = (position, right) =>
++            {
++                order += "P";
++                Assert.Equal(new Vector(122, 152), position);
++                Assert.False(right);
++                return true;
++            }
++        }, () =>
++        {
++            order += "H";
++            Assert.Equal(Phase.DashStop, boss.State);
++            boss.TakeHit(new ResolvedHit(0x14, 0, true));
++        });
++        Assert.Equal(wall ? "DTH" : "DTPH", order);
++        Assert.Equal(!wall, step.Shot.HasValue);
++        Assert.Equal(new Vector(124, 152), step.DashOrigin);
++        Assert.Equal(5, step.DashEffect);
++        Assert.Equal(0x73, step.Cue);
++        Assert.Equal(0, step.DamageCue);
++        Assert.False(step.CheckPlayerContact);
++        Assert.Equal(Phase.Interrupted, boss.State);
++        Assert.True(boss.DashShape);
++        boss.Tick(Left);
++        Assert.Equal(Phase.Ready, boss.State);
++        Assert.False(boss.DashShape);
++        Assert.Equal(0x14, boss.Receiver);
++        Assert.Equal(3, boss.ContactDamage);
++    }
++
++    [Fact]
++    public void DustUsesMovementCountAcrossSnapshotsAndGlobalFramesControlTheSecondEffect()
++    {
++        var boss = Dash();
++        int draws = 0;
++        var input = Left with { FrameCounter = 4, Draw = () => { draws++; return 2; } };
++        var first = boss.Tick(input);
++        Assert.Equal(6, first.DashEffect);
++        Assert.Equal(0, first.Cue);
++        Assert.False(first.DashDust);
++        var restored = BossSnapshot.Restore(boss);
++        for (byte i = 5; i <= 7; i++)
++        {
++            var next = input with { FrameCounter = i };
++            var step = boss.Tick(next);
++            Assert.Equal(step, restored.Tick(next));
++            Assert.Equal(i == 7, step.DashDust);
++            Assert.Null(step.DashEffect);
++            Assert.Equal(0, step.Cue);
++        }
++        Assert.Equal(1, draws);
++    }
++}
+--- /dev/null
++++ b/XSharp.Bosses.X3/Controllers/GravityBeetleCarryControl.cs
+@@ -0,0 +1,123 @@
++using XSharp.Engine.Collision;
++using XSharp.Engine.Entities;
++using XSharp.Engine.Entities.Enemies;
++using XSharp.Math.Fixed;
++using XSharp.Math.Fixed.Geometry;
++
++namespace XSharp.Bosses.X3;
++
++/// <summary>X3 projectile $22/00. Initialization captures X without moving him.</summary>
++[XSharp.Serialization.Serializable]
++public sealed class GravityBeetleCarryControl
++{
++    public const int ImpactDamage = 6;
++
++    public Vector Origin { get; private set; }
++    public Vector Velocity { get; private set; }
++    public Vector PlayerAnchor { get; private set; }
++    public bool HitCeiling { get; private set; }
++
++    // $13:F87C takes the player's integer position. $08:A607 initializes upward speed.
++    public GravityBeetleCarryControl(Vector origin)
++    {
++        Origin = origin;
++        PlayerAnchor = origin.RoundToFloor();
++        Velocity = (0, -6);
++    }
++
++    public void Advance(Func<int, int, CollisionData> materialAt)
++    {
++        if (HitCeiling) return;
++
++        // $08:A66A calls $02:D6F8 first. The player receives the proposed integer
++        // words before $04:C0F7 corrects only the carrier's position.
++        Velocity += (0, FixedSingle.FromSubpixels(16));
++        var proposed = Origin + Velocity;
++        PlayerAnchor = proposed.RoundToFloor();
++        var contact = GravityBeetleTerrain.ResolveCarry(proposed, Velocity, materialAt);
++        Origin = contact.Position;
++        HitCeiling = contact.Ceiling;
++    }
++}
++
++public sealed partial class GravityBeetleProjectile : Enemy
++{
++    private EntityReference<Player>? carriedPlayer;
++    public GravityBeetleCarryControl? Carry { get; private set; }
++
++    private bool CarryOwnerAlive => Owner is { Alive: true, MarkedToRemove: false, Exploding: false };
++
++    // TryCapture requires a live owner. Invoke after base.OnPostSpawn().
++    private void OnCarrySpawn()
++    {
++        var player = Engine.Player;
++        if (!CarryOwnerAlive || player is null || player.MarkedToRemove || !player.TryCapture(this))
++        {
++            Kill();
++            return;
++        }
++
++        carriedPlayer = Engine.Entities.GetReferenceTo(player);
++        Carry = new(Origin);
++        Velocity = Carry.Velocity;
++    }
++
++    private void AdvanceCarry()
++    {
++        var player = carriedPlayer?.Target;
++        if (!CarryOwnerAlive || player == null || player != Engine.Player || Carry == null)
++        {
++            ReleaseCarry();
++            Kill();
++            return;
++        }
++
++        bool held = AdvanceCapturedPlayer(this, player, Carry, MaterialAt);
++        PlaceWithoutCollision(Carry.Origin);
++        Velocity = Carry.Velocity;
++        if (held) return;
++        ReleaseCarry();
++        // $08:A688 selects retirement after resolving the impact in this dispatch.
++        if (Carry.HitCeiling) KillOnNextFrame();
++        else Kill();
++    }
++
++    /// <summary>One owner-checked carry step. Returns true only while the player is held.</summary>
++    public static bool AdvanceCapturedPlayer(Sprite carrier, Player player, GravityBeetleCarryControl motion,
++        Func<int, int, CollisionData> materialAt)
++    {
++        if (!carrier.Alive || carrier.MarkedToRemove || player.CaptureOwner != carrier ||
++            !player.Alive || player.Dying || player.MarkedToRemove || player.Health <= 0 ||
++            player.NoClip || player.GodMode || player.Camouflaged || motion.HitCeiling)
++        {
++            player.ReleaseCapture(carrier);
++            return false;
++        }
++
++        motion.Advance(materialAt);
++        var fraction = player.Origin - player.Origin.RoundToFloor();
++        if (!player.SetCapturedPose(carrier, motion.PlayerAnchor + fraction, hidden: false, allowWeapons: false))
++            return false;
++        if (!motion.HitCeiling) return true;
++
++        // $04:D0C0 then $04:CD6A. The accepted strike bypasses temporary contact
++        // immunity. Never clear the player's protection or debit the hit twice.
++        if (player.Invincible || player.TakingDamage)
++        {
++            bool damaged = player.DamageCaptured(carrier, GravityBeetleCarryControl.ImpactDamage);
++            player.ReleaseCapture(carrier, Vector.NULL_VECTOR);
++            if (damaged && !player.Dying && player.Health > 0)
++                player.DoHurtAnimation();
++        }
++        else if (player.ReleaseCapture(carrier, Vector.NULL_VECTOR))
++            carrier.Hurt(player, GravityBeetleCarryControl.ImpactDamage);
++
++        return false;
++    }
++
++    private void ReleaseCarry()
++    {
++        carriedPlayer?.Target?.ReleaseCapture(this);
++        carriedPlayer = null;
++    }
++}
+--- /dev/null
++++ b/XSharp.Tests/X3GravityBeetleCarryTests.cs
+@@ -0,0 +1,128 @@
++using Moq;
++using Moq.Protected;
++using XSharp.Bosses.X3;
++using XSharp.Engine.Collision;
++using XSharp.Engine.Entities;
++using XSharp.Engine.Sound;
++using XSharp.Math.Fixed;
++using XSharp.Math.Fixed.Geometry;
++using Xunit;
++
++namespace XSharp.Tests;
++
++public sealed class X3GravityBeetleCarryTests
++{
++    [Theory]
++    [InlineData(false)]
++    [InlineData(true)]
++    public void GravityAppliesBeforeMotionAndOnlyTheCarrierSnapsToTheCeiling(bool named)
++    {
++        static CollisionData Arena(int x, int y) => y < 288 ? CollisionData.SOLID : CollisionData.NONE;
++        var motion = new GravityBeetleCarryControl((6800, 423));
++        Assert.Equal(new Vector(0, -6), motion.Velocity);
++        Assert.Equal(new Vector(6800, 423), motion.Origin);
++        motion.Advance(Arena);
++        Assert.Equal(new Vector(0, -5.9375), motion.Velocity);
++        Assert.Equal(new Vector(6800, 417.0625), motion.Origin);
++        Assert.Equal(new Vector(6800, 417), motion.PlayerAnchor);
++
++        for (int tick = 2; tick <= 22; tick++)
++        {
++            motion.Advance(Arena);
++            Assert.False(motion.HitCeiling);
++        }
++
++        var copy = BossSnapshot.Restore(motion, named);
++        foreach (var path in new[] { motion, copy })
++        {
++            path.Advance(Arena);
++            Assert.True(path.HitCeiling);
++            Assert.Equal(new Vector(0, -4.5625), path.Velocity);
++            Assert.Equal(new Vector(6800, 302), path.PlayerAnchor);
++            Assert.Equal(new Vector(6800, 306.25), path.Origin);
++            path.Advance((_, _) => throw new InvalidOperationException("Repeated ceiling impact."));
++            Assert.Equal(new Vector(6800, 306.25), path.Origin);
++        }
++    }
++}
++
++public sealed partial class LadderGapPhysicsTests
++{
++    public sealed class BeetleCarrierProbe : Sprite { }
++
++    private BeetleCarrierProbe BeetleCarrier()
++    {
++        var carrier = engine.Entities.Create<BeetleCarrierProbe>().Target;
++        carrier.Alive = true;
++        carrier.Origin = (128, 68);
++        return carrier;
++    }
++
++    [Theory]
++    [InlineData(false)]
++    [InlineData(true)]
++    public void GravityBeetleCarryReleasesAtTheProposedPixelAndChargesSixHpOnce(bool invincible)
++    {
++        var stream = new Mock<ISoundStream>();
++        var channel = new Mock<SoundChannel>(1f);
++        channel.Protected().Setup<ISoundStream>("CreateSoundStream").Returns(stream.Object);
++        Set("soundChannels", Enumerable.Repeat(channel.Object, 8).ToList());
++        Set("precachedSounds", new List<PrecachedSound> { new("X Hurt", "fixture.wav") });
++        Set("precachedSoundsByName", new Dictionary<string, int> { { "X Hurt", 0 } });
++
++        var player = CapturePlayer();
++        var owner = BeetleCarrier();
++        player.Origin = new Vector(128.25, 68.75);
++        player.Invincible = invincible;
++        Assert.True(player.TryCapture(owner));
++        var motion = new GravityBeetleCarryControl(owner.Origin);
++        static CollisionData Map(int x, int y) => y < 48 ? CollisionData.SOLID : CollisionData.NONE;
++        Assert.False(GravityBeetleProjectile.AdvanceCapturedPlayer(owner, player, motion, Map));
++        Assert.False(player.IsCaptured);
++        Assert.True(player.TakingDamage);
++        Assert.Equal(new Vector(128.25, 62.75), player.Origin);
++        Assert.Equal(new Vector(128, 66.0625), motion.Origin);
++        Assert.Equal((FixedSingle)10, player.Health);
++        Assert.False(GravityBeetleProjectile.AdvanceCapturedPlayer(owner, player, motion, Map));
++        Assert.Equal((FixedSingle)10, player.Health);
++    }
++
++    [Theory]
++    [InlineData(false)]
++    [InlineData(true)]
++    public void GravityBeetleCarryAbortsBeforeAdvancingWhenProtectionIsEnabled(bool god)
++    {
++        var owner = BeetleCarrier();
++        var player = CapturePlayer();
++        var motion = new GravityBeetleCarryControl(owner.Origin);
++        Assert.True(player.TryCapture(owner));
++        Assert.True(GravityBeetleProjectile.AdvanceCapturedPlayer(owner, player, motion, (_, _) => CollisionData.NONE));
++        Assert.Same(owner, player.CaptureOwner);
++        Assert.True(player.Visible);
++        var position = player.Origin;
++
++        if (god) player.GodMode = true;
++        else player.NoClip = true;
++        Assert.False(GravityBeetleProjectile.AdvanceCapturedPlayer(owner, player, motion,
++            (_, _) => throw new InvalidOperationException("Protected player reached a probe.")));
++        Assert.False(player.IsCaptured);
++        Assert.False(player.TryCapture(owner));
++        Assert.Equal(position, player.Origin);
++        Assert.Equal((FixedSingle)16, player.Health);
++    }
++
++    [Fact]
++    public void GravityBeetleCarryCannotStealOrReleaseAnotherCapture()
++    {
++        var owner = BeetleCarrier();
++        var other = Captor();
++        var player = CapturePlayer();
++        Assert.True(player.TryCapture(other));
++        var position = player.Origin;
++        Assert.False(GravityBeetleProjectile.AdvanceCapturedPlayer(owner, player, new(owner.Origin),
++            (_, _) => throw new InvalidOperationException("Foreign capture reached a probe.")));
++        Assert.Same(other, player.CaptureOwner);
++        Assert.Equal(position, player.Origin);
++        Assert.Equal((FixedSingle)16, player.Health);
++    }
++}
+--- /dev/null
++++ b/XSharp.Bosses.X3/Controllers/GravityBeetleContact.cs
+@@ -0,0 +1,85 @@
++using XSharp.Math.Fixed.Geometry;
++using Hit = XSharp.Bosses.X3.GravityBeetleControl.ResolvedHit;
++
++namespace XSharp.Bosses.X3;
++
++/// <summary>Native X3 event $59. Local rectangles and the receiver selected after the action.</summary>
++public static class GravityBeetleContact
++{
++    public const int ColumnCount = 38;
++    public const byte Reflect = 0x80;
++
++    // $04:CB98..CBA8. Apply the skip only while the airborne flag (+$2F) is set.
++    public static bool SkipsWeapon(int column) => column == 0x12;
++    public static bool StopsWeaponScan(int column) => column is 0x0C or 0x15;
++    public static bool IsWeakness(int column) => column is 0x0B or 0x14 or 0x1C;
++
++    /// <summary>Raw $04:CEDC lookup. The high bit selects a weapon reaction, never an HP debit.</summary>
++    public static byte Response(int receiver, int column)
++    {
++        if (column is < 0 or >= ColumnCount)
++            return 0;
++
++        return receiver switch
++        {
++            0x01 => column == 0x04 ? Reflect : (byte)0,
++            0x0D => column is 0x08 or 0x0C or 0x15 or 0x1E ? (byte)0 : Reflect,
++            0x14 => column switch
++            {
++                0x0C or 0x15 or 0x25 => 0,
++                0x0E or 0x17 or 0x1E => Reflect,
++                0x02 => 16,
++                0x04 => 8,
++                0x05 => 4,
++                0x14 => 5,
++                0x1A or 0x1C or 0x1F => 3,
++                0x03 or 0x08 or 0x0B or 0x11 or 0x19 or 0x1D or 0x20 or 0x22 => 2,
++                _ => 1
++            },
++            _ => 0
++        };
++    }
++
++    /// <summary>
++    /// Resolve an eligible overlap. Null means no ordinary contact. A zero response still
++    /// records weapon impact. An alternate response can interrupt a dash without HP loss.
++    /// </summary>
++    public static Hit? ResolveHit(int receiver, byte column)
++    {
++        if (receiver is not (0x01 or 0x0D or 0x14) || column >= ColumnCount || StopsWeaponScan(column))
++            return null;
++
++        byte code = Response(receiver, column);
++        return code == Reflect ? new Hit(column, 0, true) : new Hit(column, code);
++    }
++
++    // $13:F3FB..F409. Both nonzero damage and the alternate path bypass the player pass.
++    public static bool AllowsBodyContact(Hit? hit) => hit is null or { Damage: 0, AlternateResponse: false };
++
++    // $06:ED06 and $06:ED10. DashWindup has already switched receiver but still uses the normal box.
++    public static Box Hitbox(bool dash) => dash ? Shape(0, 4, 22, 20) : Shape(0, 0, 22, 24);
++    public static Box CollisionBox(bool dash) => Shape(0, 0, 22, dash ? 20 : 24);
++
++    // $13:F639..F64C uses $06:ED1A only for this direct player check.
++    public static Box DashProbe(bool facingRight) => Shape(facingRight ? 32 : -32, 10, 14, 14);
++
++    public static bool Overlaps(Vector origin, bool dash, Box target) =>
++        Overlaps(origin, Hitbox(dash), target);
++
++    public static bool CanDashCapture(Vector origin, bool facingRight, Box target, bool wall) =>
++        !wall && Overlaps(origin, DashProbe(facingRight), target);
++
++    private static Box Shape(int x, int y, int halfWidth, int halfHeight) =>
++        new(Vector.NULL_VECTOR, new Vector(x - halfWidth, y - halfHeight), new Vector(x + halfWidth, y + halfHeight));
++
++    // $04:CC5C drops subpixels before comparing the centers and includes exact edge contact.
++    private static bool Overlaps(Vector origin, Box local, Box target)
++    {
++        if (!target.IsValid())
++            return false;
++
++        int x = origin.X.Floor(), y = origin.Y.Floor();
++        return target.Left.Floor() <= x + local.Right.Floor() && target.Right.Floor() >= x + local.Left.Floor() &&
++               target.Top.Floor() <= y + local.Bottom.Floor() && target.Bottom.Floor() >= y + local.Top.Floor();
++    }
++}
+--- /dev/null
++++ b/XSharp.Tests/X3GravityBeetleContactTests.cs
+@@ -0,0 +1,202 @@
++using XSharp.Math.Fixed.Geometry;
++using XSharp.Tools.Enemies;
++using Xunit;
++using Body = XSharp.Bosses.X3.GravityBeetleControl;
++using Contact = XSharp.Bosses.X3.GravityBeetleContact;
++using Phase = XSharp.Bosses.X3.GravityBeetleControl.Phase;
++
++namespace XSharp.Tests;
++
++public sealed class X3GravityBeetleContactTests
++{
++    [Theory]
++    [InlineData(0x00, 1)]
++    [InlineData(0x01, 1)]
++    [InlineData(0x02, 16)]
++    [InlineData(0x03, 2)]
++    [InlineData(0x04, 8)]
++    [InlineData(0x05, 4)]
++    [InlineData(0x08, 2)]
++    [InlineData(0x13, 1)]
++    [InlineData(0x1A, 3)]
++    [InlineData(0x25, 0)]
++    public void StandardReceiverPreservesTheNativeColumn(int column, int damage)
++    {
++        var hit = Contact.ResolveHit(0x14, (byte)column);
++        Assert.Equal(new Body.ResolvedHit((byte)column, damage), hit);
++        Assert.Equal(damage == 0, Contact.AllowsBodyContact(hit));
++    }
++
++    [Fact]
++    public void StopSkipAndZeroImpactAreDifferentOutcomes()
++    {
++        for (byte column = 0; column < Contact.ColumnCount; column++)
++        {
++            Assert.Equal(column == 0x12, Contact.SkipsWeapon(column));
++            Assert.Equal(column is 0x0C or 0x15, Contact.StopsWeaponScan(column));
++            Assert.Equal(column is 0x0B or 0x14 or 0x1C, Contact.IsWeakness(column));
++            bool stop = Contact.StopsWeaponScan(column);
++            Assert.Equal(stop, Contact.ResolveHit(0x14, column) == null);
++            Assert.Equal(stop, Contact.ResolveHit(1, column) == null);
++            Assert.Equal(stop, Contact.ResolveHit(0x0D, column) == null);
++        }
++        Assert.True(Contact.AllowsBodyContact(null));
++        Assert.Equal(new Body.ResolvedHit(0x12, 1), Contact.ResolveHit(0x14, 0x12));
++        Assert.Equal(new Body.ResolvedHit(0x25, 0), Contact.ResolveHit(0x14, 0x25));
++        Assert.Null(Contact.ResolveHit(0, 0x05));
++        Assert.Null(Contact.ResolveHit(0x14, 38));
++        Assert.Equal(0, Contact.Response(0x14, -1));
++    }
++
++    [Fact]
++    public void AllThreeReceiversDistinguishReflectionFromAHarmlessImpact()
++    {
++        for (byte column = 0; column < Contact.ColumnCount; column++)
++        {
++            bool normal = column is 0x0E or 0x17 or 0x1E;
++            bool dash = column is not (0x08 or 0x0C or 0x15 or 0x1E);
++            Assert.Equal(normal, Contact.Response(0x14, column) == Contact.Reflect);
++            Assert.Equal(column == 4 ? Contact.Reflect : 0, Contact.Response(1, column));
++            Assert.Equal(dash ? Contact.Reflect : 0, Contact.Response(0x0D, column));
++            if (!normal) continue;
++            var hit = Contact.ResolveHit(0x14, column);
++            Assert.Equal(new Body.ResolvedHit(column, 0, true), hit);
++            Assert.False(Contact.AllowsBodyContact(hit));
++        }
++    }
++
++    private static readonly Body.Input Room = new((16, 152), PlayerGrounded: true, Grounded: true,
++        ResolvedOrigin: new Vector(128, 152));
++
++    private static Body Reach(Phase phase)
++    {
++        var body = new Body((192, 152)) { RandomSeed = 0 };
++        for (int remaining = 600; body.State != phase && remaining > 0; remaining--)
++            body.Tick(Room);
++        Assert.Equal(phase, body.State);
++        return body;
++    }
++
++    [Theory]
++    [InlineData(0x0B, 2)]
++    [InlineData(0x14, 5)]
++    [InlineData(0x1C, 3)]
++    public void WeaknessDamagesNormallyButInterruptsTheDashWithoutHpLoss(int weapon, int damage)
++    {
++        var normal = Reach(Phase.Ready);
++        var hit = Contact.ResolveHit(normal.Receiver, (byte)weapon);
++        Assert.Equal(new Body.ResolvedHit((byte)weapon, damage), hit);
++        normal.Tick(Room with { Hit = hit });
++        Assert.Equal((32 - damage, 1, 60), (normal.Health, normal.Receiver, normal.RecoveryTicks));
++        Assert.Equal(Phase.Stunned, normal.State);
++
++        var dash = Reach(Phase.Dashing);
++        Assert.True(dash.DashShape);
++        var alternate = Contact.ResolveHit(dash.Receiver, (byte)weapon);
++        Assert.Equal(new Body.ResolvedHit((byte)weapon, 0, true), alternate);
++        Assert.False(Contact.AllowsBodyContact(alternate));
++        dash.Tick(Room with { Hit = alternate });
++        Assert.Equal(Phase.Interrupted, dash.State);
++        Assert.True(dash.DashShape);
++        Assert.False(dash.CheckPlayerContact);
++        Assert.Equal(32, dash.Health);
++        dash.Tick(Room);
++        Assert.Equal(Phase.Ready, dash.State);
++        Assert.False(dash.DashShape);
++        Assert.Equal((0x14, 3), (dash.Receiver, dash.ContactDamage));
++    }
++
++    [Fact]
++    public void WindupSwitchesReceiverBeforeGeometryAndOnlyZeroAllowsPassiveContact()
++    {
++        var body = Reach(Phase.DashWindup);
++        Assert.Equal(0x0D, body.Receiver);
++        Assert.False(body.DashShape);
++        body.Tick(Room with { Hit = Contact.ResolveHit(body.Receiver, 0x08) });
++        Assert.True(body.CheckPlayerContact);
++        body.Tick(Room with { Hit = Contact.ResolveHit(body.Receiver, 0) });
++        Assert.False(body.CheckPlayerContact);
++        Assert.Equal(Phase.DashWindup, body.State);
++        Assert.Equal(32, body.Health);
++    }
++
++    [Fact]
++    public void DashLowersTheCombatBoxButLeavesTheTerrainCenterOnTheOrigin()
++    {
++        Assert.Equal(Contact.Hitbox(false), Contact.CollisionBox(false));
++        Assert.Equal(new Vector(-22, -24), Contact.Hitbox(false).LeftTop);
++        Assert.Equal(new Vector(22, 24), Contact.Hitbox(false).RightBottom);
++        Assert.Equal(new Vector(-22, -16), Contact.Hitbox(true).LeftTop);
++        Assert.Equal(new Vector(22, 24), Contact.Hitbox(true).RightBottom);
++        Assert.Equal(new Vector(-22, -20), Contact.CollisionBox(true).LeftTop);
++        Assert.Equal(new Vector(22, 20), Contact.CollisionBox(true).RightBottom);
++
++        Vector origin = (100.75, 200.5);
++        var corner = new Box(122, 168, 8, 8);
++        Assert.True(Contact.Overlaps(origin, false, corner));
++        Assert.False(Contact.Overlaps(origin, true, corner));
++        Assert.True(Contact.Overlaps(origin, true, new Box(70, 224, 8, 8)));
++        Assert.False(Contact.Overlaps(origin, true, new Box(69, 224, 8, 8)));
++        Assert.False(Contact.Overlaps(origin, true, Box.EMPTY_BOX));
++    }
++
++    [Theory]
++    [InlineData(false, 46, 45)]
++    [InlineData(true, 146, 147)]
++    public void DashCaptureUsesTheLeadingProbeUnlessTheWallAlreadyWon(bool right, int edge, int beyond)
++    {
++        Vector origin = (100, 200);
++        var player = new Box(edge, 224, 8, 8);
++        Assert.False(Contact.Overlaps(origin, true, player));
++        Assert.True(Contact.CanDashCapture(origin, right, player, false));
++        Assert.False(Contact.CanDashCapture(origin, !right, player, false));
++        Assert.False(Contact.CanDashCapture(origin, right, player, true));
++        Assert.False(Contact.CanDashCapture(origin, right, new Box(beyond, 224, 8, 8), false));
++        Assert.False(Contact.CanDashCapture(origin, right, new Box(edge, 225, 8, 8), false));
++    }
++
++    private sealed class SourceFactAttribute : FactAttribute
++    {
++        public SourceFactAttribute()
++        {
++            if (!File.Exists(Environment.GetEnvironmentVariable("XSHARP_TEST_ROM_X3")))
++                Skip = "Set XSHARP_TEST_ROM_X3 to the supplied X3 image.";
++        }
++    }
++
++    [SourceFact]
++    public void LocalImageConfirmsEveryColumnAndTheFiveDescriptors()
++    {
++        var rom = RomImage.Load(Environment.GetEnvironmentVariable("XSHARP_TEST_ROM_X3")!);
++        Assert.Equal("B226F7EC59283B05C1E276E2F433893F45027CAC", rom.Sha1);
++        Assert.Equal(0x14, rom.Number(0x06E44A));
++        const int table = 0x06E4A5;
++        foreach (int receiver in new[] { 1, 0x0D, 0x14 })
++        {
++            int row = table + rom.Number(table + 2 * receiver, 2);
++            for (int column = 0; column < Contact.ColumnCount; column++)
++                Assert.Equal(rom.Number(row + column), (int)Contact.Response(receiver, column));
++        }
++
++        void Check(int address, Box shape)
++        {
++            int x = unchecked((sbyte)rom.Number(address));
++            int y = unchecked((sbyte)rom.Number(address + 1));
++            int width = rom.Number(address + 2), height = rom.Number(address + 3);
++            Assert.Equal(new Vector(x - width, y - height), shape.LeftTop);
++            Assert.Equal(new Vector(x + width, y + height), shape.RightBottom);
++        }
++
++        int normal = 0x060000 | rom.Number(0x13F31D, 2);
++        int dash = 0x060000 | rom.Number(0x13F5F0, 2);
++        int probe = 0x060000 | rom.Number(0x13F63A, 2);
++        Check(normal, Contact.Hitbox(false));
++        Check(normal + 5, Contact.CollisionBox(false));
++        Check(dash, Contact.Hitbox(true));
++        Check(dash + 5, Contact.CollisionBox(true));
++        Check(probe, Contact.DashProbe(false));
++        var weakness = new[] { rom.Number(0x13F486), rom.Number(0x13F48A), rom.Number(0x13F48E) };
++        for (int i = 0; i < Contact.ColumnCount; i++)
++            Assert.Equal(weakness.Contains(i), Contact.IsWeakness(i));
++    }
++}
+--- /dev/null
++++ b/XSharp.Bosses.X3/Controllers/GravityBeetleFieldControl.cs
+@@ -0,0 +1,127 @@
++using XSharp.Math.Fixed;
++using XSharp.Math.Fixed.Geometry;
++
++namespace XSharp.Bosses.X3;
++
++/// <summary>X3 projectile $22/04. One Advance per admitted child update.</summary>
++[XSharp.Serialization.Serializable]
++public sealed class GravityBeetleFieldControl
++{
++    public const int Group = 0x5C;
++    public enum Phase { Inactive, Starting, Rising, Anchored, Retiring }
++
++    /// <summary>PlayerState is the native action byte at $09DA, independent of the engine enum.</summary>
++    public readonly record struct Input(Vector Camera, bool OwnerDefeated = false,
++        int PlayerHealth = 0, int PlayerState = 0, bool Grounded = false, bool Ceiling = false);
++
++    /// <summary>Apply PullY to player position before evaluating CheckPlayer. Leave velocity unchanged.</summary>
++    public readonly record struct Result(FixedSingle PullY = default, bool CheckPlayer = false,
++        bool SpawnEffect = false, byte Cue = 0);
++
++    public readonly record struct Contact(Vector Origin, int HalfWidth, int HalfHeight, int Damage)
++    {
++        public bool Intersects(Vector center, int halfWidth, int halfHeight) =>
++            System.Math.Abs(Origin.X.Floor() - center.X.Floor()) <= HalfWidth + halfWidth &&
++            System.Math.Abs(Origin.Y.Floor() - center.Y.Floor()) <= HalfHeight + halfHeight;
++    }
++
++    public Phase State { get; private set; }
++    public bool Active => State != Phase.Inactive;
++    public bool Anchored { get; private set; }
++    public bool Visible { get; private set; }
++    public bool Right { get; private set; }
++    public Vector Origin { get; private set; }
++    public Vector Velocity { get; private set; }
++    public Vector Center { get; private set; }
++    public int Damage => 8;
++    public int Health => 8;
++    public int Receiver => 2;
++    public int Selector => 3;
++    public int Frame => Images[index];
++    public int Remaining { get; private set; }
++
++    // $06:EF46 while rising. $06:EF27 only participates in player contact after anchoring.
++    public Contact Hitbox => Anchored
++        ? new(Center, 64, 24, Damage)
++        : new(Origin.RoundToFloor(), 12, 12, Damage);
++
++    // $3F:B476 loops after sixteen two-update records. Anchoring does not restart it.
++    private static ReadOnlySpan<byte> Images => [12, 1, 13, 6, 12, 11, 13, 5, 12, 2, 13, 7, 12, 9, 13, 6];
++    private int index;
++
++    public void Initialize(GravityBeetleControl.Projectile shot, bool facingRight = false)
++    {
++        if (!shot.Allocated || shot.Kind != GravityBeetleControl.ShotKind.Field)
++            throw new ArgumentException("Expected an allocated Gravity Beetle field.", nameof(shot));
++
++        Origin = shot.Origin;
++        Velocity = (0, shot.Velocity.Y);
++        Right = facingRight;
++        Center = Vector.NULL_VECTOR;
++        Anchored = Visible = false;
++        index = 0;
++        Remaining = 2;
++        State = Phase.Starting;
++    }
++
++    /// <summary>$04:DBC6..DC3F applies a global displacement of minus 32 subpixels.</summary>
++    public static bool CanPull(Input input) =>
++        input.PlayerHealth > 0 && (input.PlayerHealth & 0x7F) != 0 &&
++        !input.Grounded && !input.Ceiling &&
++        input.PlayerState is not (0x10 or 0x12 or 0x2C or 0x4A or 0x4C);
++
++    public Result Advance(Input input, Func<Vector, GravityBeetleTerrain.Contact> terrain)
++    {
++        switch (State)
++        {
++            case Phase.Inactive:
++                return default;
++            case Phase.Starting:
++                // $08:A64A selects script 3 and returns without a motion or animation tick.
++                State = Phase.Rising;
++                return default;
++            case Phase.Retiring:
++                // $08:A5FB receives a cleared cleanup flag from $08:A714.
++                State = Phase.Inactive;
++                Anchored = Visible = false;
++                return default;
++        }
++
++        if (input.OwnerDefeated)
++        {
++            State = Phase.Retiring;
++            return new(Cue: 0x72);
++        }
++
++        Result result = default;
++        if (State == Phase.Rising)
++        {
++            // $08:A730 uses vertical integration only. Every nonzero terrain flag anchors.
++            var hit = terrain(Origin + Velocity);
++            Origin = hit.Position;
++            if (hit.Any)
++            {
++                State = Phase.Anchored;
++                Anchored = true;
++                Center = Origin.RoundToFloor();
++                result = new(SpawnEffect: true);
++            }
++        }
++        else
++        {
++            // $08:A759 invokes pull even when the previous visibility latch blocks $04:CB31.
++            result = new(PullY: CanPull(input) ? FixedSingle.FromSubpixels(-32) : default,
++                CheckPlayer: Visible);
++        }
++
++        int dx = unchecked((short)(Origin.X.Floor() - input.Camera.X.Floor()));
++        int dy = unchecked((short)(Origin.Y.Floor() - input.Camera.Y.Floor()));
++        Visible = dx is >= -32 and < 288 && dy is >= -32 and < 256;
++        if (--Remaining == 0)
++        {
++            index = (index + 1) % Images.Length;
++            Remaining = 2;
++        }
++        return result;
++    }
++}
+--- /dev/null
++++ b/XSharp.Tests/X3GravityBeetleFieldControlTests.cs
+@@ -0,0 +1,204 @@
++using System.Security.Cryptography;
++using XSharp.Math.Fixed;
++using XSharp.Math.Fixed.Geometry;
++using XSharp.Tools.Enemies;
++using Xunit;
++using Beetle = XSharp.Bosses.X3.GravityBeetleControl;
++using Field = XSharp.Bosses.X3.GravityBeetleFieldControl;
++using Terrain = XSharp.Bosses.X3.GravityBeetleTerrain;
++
++namespace XSharp.Tests;
++
++public sealed class X3GravityBeetleFieldControlTests
++{
++    private static readonly Beetle.Projectile Shot = new(Beetle.ShotKind.Field, (6816, 336), (0, -2), true);
++    private static readonly Field.Input Room = new((6656, 256), PlayerHealth: 32, PlayerState: 8);
++    private static readonly FixedSingle Pull = FixedSingle.FromSubpixels(-32);
++
++    private static Terrain.Contact UnexpectedProbe(Vector _) =>
++        throw new InvalidOperationException("Unexpected terrain probe.");
++
++    private static Field Rising()
++    {
++        var field = new Field();
++        field.Initialize(Shot, facingRight: true);
++        Assert.Equal(default(Field.Result), field.Advance(Room, UnexpectedProbe));
++        Assert.Equal(Field.Phase.Rising, field.State);
++        Assert.False(field.Visible);
++        Assert.True(field.Right);
++        Assert.Equal(new Field.Contact(Shot.Origin, 12, 12, 8), field.Hitbox);
++        return field;
++    }
++
++    private static Field Anchor()
++    {
++        var field = Rising();
++        var result = field.Advance(Room, _ => new Terrain.Contact((6816, 300), 8));
++        Assert.Equal(new Field.Result(SpawnEffect: true), result);
++        Assert.True(field.Anchored);
++        return field;
++    }
++
++    private sealed class SourceFactAttribute : FactAttribute
++    {
++        public SourceFactAttribute()
++        {
++            if (!File.Exists(Environment.GetEnvironmentVariable("XSHARP_TEST_ROM_X3")))
++                Skip = "Set XSHARP_TEST_ROM_X3 to verify the original field and player displacement routines.";
++        }
++    }
++
++    [SourceFact]
++    public void FieldDispatchMotionEffectHitboxesAndPullMatchTheSupportedRevision()
++    {
++        var rom = RomImage.Load(Environment.GetEnvironmentVariable("XSHARP_TEST_ROM_X3")!);
++        Assert.Equal("B226F7EC59283B05C1E276E2F433893F45027CAC", rom.Sha1);
++        Assert.Equal(0xF9E3, rom.Number(0x80F91C, 2));
++        Assert.Equal(0x08A5BE, rom.Number(0x80F9E4, 3));
++        Assert.Equal(0x3FB42C, rom.Number(0x3F8000 + Field.Group * 3, 3));
++        string Hash(int address, int count) => Convert.ToHexString(SHA256.HashData(rom.Read(address, count)));
++        Assert.Equal("33AF61AE48628D45CB7A29C7438DEE3017A6A11AD7F6F94163B46301E1F88E0D", Hash(0x13F920, 89));
++        Assert.Equal("34F9C7053185DEC0DEE898C61E76FCFC6156BF965ED68D538C432A5258AE7031", Hash(0x08A5BE, 73));
++        Assert.Equal("34E250EA304F63C6A507B9C6A9E76DA32921BA808BE6F8CE64642B728B99EB09", Hash(0x08A64A, 32));
++        Assert.Equal("CB2FF96F0FA04F7B9ACEF53259940591E2015246876EA13A29386FD5367E38DB", Hash(0x08A70B, 87));
++        Assert.Equal("8BE50EE2A390CBEBCA3DA4F11C80EBE74591AEF47975B4BC4070F79818658208", Hash(0x08A7A1, 41));
++        Assert.Equal("41CB93541DFA6D4148730C28F48CDA167B3B931126A42D0F34423FCB9678D860", Hash(0x04DBC6, 122));
++        Assert.Equal("8FD6E2E580FCE95AA33B9160F99FF9AB6ADB4275370830F0227C2A27FF22F67B", Hash(0x06EF27, 41));
++        Assert.Equal("88B5CCE315BCA6E9DED369924A7A18064BE494A7C432958D5877FAD092596878", Hash(0x3FB476, 50));
++    }
++
++    [Fact]
++    public void OnlyARealFieldAllocationCanCreateThePullSource()
++    {
++        var field = new Field();
++        Assert.Throws<ArgumentException>(() => field.Initialize(Shot with { Allocated = false }));
++        Assert.Throws<ArgumentException>(() => field.Initialize(Shot with { Kind = Beetle.ShotKind.Vertical }));
++        Assert.False(field.Active);
++        Assert.Equal(default(Field.Result), field.Advance(Room, UnexpectedProbe));
++    }
++
++    [Theory]
++    [InlineData(1)]
++    [InlineData(2)]
++    [InlineData(4)]
++    [InlineData(8)]
++    public void AnyContactAnchorsAfterVerticalMotionAndPublishesTheCorrectedIntegerCenter(int flags)
++    {
++        var field = Rising();
++        Assert.Equal((3, 12, 2), (field.Selector, field.Frame, field.Remaining));
++        var rising = field.Advance(Room, position => new Terrain.Contact(position));
++        Assert.Equal(default(Field.Result), rising);
++        Assert.Equal(new Vector(6816, 334), field.Origin);
++        Assert.True(field.Visible);
++        Assert.False(field.Anchored);
++        var anchored = field.Advance(Room, position =>
++        {
++            Assert.Equal(new Vector(6816, 332), position);
++            return new Terrain.Contact((6815.25, 333.5), flags);
++        });
++        Assert.Equal(new Field.Result(SpawnEffect: true), anchored);
++        Assert.Equal((1, 2), (field.Frame, field.Remaining));
++        Assert.Equal(new Vector(6815.25, 333.5), field.Origin);
++        Assert.Equal(new Vector(6815, 333), field.Center);
++        Assert.Equal(new Field.Contact(field.Center, 64, 24, 8), field.Hitbox);
++        Assert.Equal(new Field.Result(PullY: Pull, CheckPlayer: true), field.Advance(Room, UnexpectedProbe));
++        Assert.Equal(new Vector(6815.25, 333.5), field.Origin);
++        Assert.Equal(Shot.Velocity, field.Velocity);
++    }
++
++    [Fact]
++    public void PullChangesTheSubpixelPositionBeforeInclusivePlayerContact()
++    {
++        var field = Anchor();
++        var player = new Vector(6888, 341);
++        Assert.False(field.Hitbox.Intersects(player, 8, 16));
++        for (int i = 0; i < 8; i++)
++        {
++            var result = field.Advance(Room, UnexpectedProbe);
++            Assert.Equal(Pull, result.PullY);
++            player += (0, result.PullY);
++            Assert.True(result.CheckPlayer);
++            Assert.True(field.Hitbox.Intersects(player, 8, 16));
++        }
++        Assert.Equal(new Vector(6888, 340), player);
++        Assert.False(field.Hitbox.Intersects(player + (1, 0), 8, 16));
++    }
++
++    [Fact]
++    public void NativeActionFilterExcludesOnlyTheFiveReviewedActions()
++    {
++        var field = Anchor();
++        int[] excluded = [0x10, 0x12, 0x2C, 0x4A, 0x4C];
++        for (int state = 0; state < 256; state++)
++        {
++            var result = field.Advance(Room with { PlayerState = state }, UnexpectedProbe);
++            Assert.Equal(excluded.Contains(state) ? default(FixedSingle) : Pull, result.PullY);
++            Assert.True(result.CheckPlayer);
++            Assert.False(result.SpawnEffect);
++        }
++    }
++
++    [Theory]
++    [InlineData(0, false, false, false)]
++    [InlineData(0x80, false, false, false)]
++    [InlineData(0x81, false, false, true)]
++    [InlineData(1, false, false, true)]
++    [InlineData(32, true, false, false)]
++    [InlineData(32, false, true, false)]
++    [InlineData(32, true, true, false)]
++    public void PullGatesLeaveThePlayerContactPassIndependent(int hp, bool floor, bool ceiling, bool pulled)
++    {
++        var field = Anchor();
++        var result = field.Advance(Room with { PlayerHealth = hp, Grounded = floor, Ceiling = ceiling }, UnexpectedProbe);
++        Assert.Equal(pulled ? Pull : default, result.PullY);
++        Assert.True(result.CheckPlayer);
++    }
++
++    [Fact]
++    public void VisibilityLagsContactByOneUpdateAndNeverGatesTheGlobalPull()
++    {
++        var field = Anchor();
++        var first = field.Advance(Room with { Camera = (6849, 256) }, UnexpectedProbe);
++        Assert.Equal(new Field.Result(Pull, true), first);
++        Assert.False(field.Visible);
++        var second = field.Advance(Room with { Camera = (6848, 256) }, UnexpectedProbe);
++        Assert.Equal(new Field.Result(Pull, false), second);
++        Assert.True(field.Visible);
++        Assert.True(field.Advance(Room, UnexpectedProbe).CheckPlayer);
++    }
++
++    [Fact]
++    public void AnchoredSnapshotKeepsTheLoopAndDoesNotRetryTheEffectOrExpire()
++    {
++        var field = Anchor();
++        int[] images = [12, 1, 13, 6, 12, 11, 13, 5, 12, 2, 13, 7, 12, 9, 13, 6];
++        var copy = BossSnapshot.Restore(field);
++        for (int update = 2; update <= 640; update++)
++        {
++            var expected = new Field.Result(Pull, true);
++            Assert.Equal(expected, field.Advance(Room, UnexpectedProbe));
++            Assert.Equal(expected, copy.Advance(Room, UnexpectedProbe));
++            Assert.Equal((images[update / 2 % 16], 2 - update % 2), (copy.Frame, copy.Remaining));
++            Assert.Equal((field.Frame, field.Remaining, field.Center), (copy.Frame, copy.Remaining, copy.Center));
++        }
++        Assert.True(copy.Active);
++        Assert.True(copy.Anchored);
++    }
++
++    [Theory]
++    [InlineData(false)]
++    [InlineData(true)]
++    public void OwnerDefeatCancelsMotionPullAndContactAndRetiresOnTheNextDispatch(bool anchored)
++    {
++        var field = anchored ? Anchor() : Rising();
++        var input = Room with { OwnerDefeated = true };
++        Assert.Equal(new Field.Result(Cue: 0x72), field.Advance(input, UnexpectedProbe));
++        Assert.Equal(Field.Phase.Retiring, field.State);
++        Assert.True(field.Active);
++        var restored = BossSnapshot.Restore(field);
++        Assert.Equal(default(Field.Result), restored.Advance(input, UnexpectedProbe));
++        Assert.False(restored.Active);
++        Assert.False(restored.Visible);
++        Assert.Equal(default(Field.Result), restored.Advance(input, UnexpectedProbe));
++    }
++}
+--- /dev/null
++++ b/XSharp.Bosses.X3/Controllers/GravityBeetleOrbControl.cs
+@@ -0,0 +1,93 @@
++using XSharp.Math.Fixed.Geometry;
++
++namespace XSharp.Bosses.X3;
++
++/// <summary>X3 projectile $22/02. Initialization selects script zero without moving.</summary>
++[XSharp.Serialization.Serializable]
++public sealed class GravityBeetleOrbControl
++{
++    /// <summary>Corrected center and native flags. Side bits are 1/2, floor 4 and ceiling 8.</summary>
++    public readonly record struct Contact(Vector Origin, int Flags = 0);
++
++    public Vector Origin { get; private set; }
++    public Vector Velocity { get; private set; }
++    public bool FacingRight { get; private set; }
++    public int Bounces { get; private set; }
++    public int Cooldown { get; private set; }
++    public int Radius => 4 * (Selector + 1);
++    public int ContactDamage => Retired ? 0 : 2 << Selector;
++    public int Receiver => 2;
++    public int Health => 2;
++    public bool Visible { get; private set; }
++    public bool Retiring { get; private set; }
++    public bool Retired { get; private set; }
++    public bool Explode { get; private set; }
++    public byte Cue { get; private set; }
++
++    // $3F:B42C, assembly $5C. Each size has the same six two-tick records.
++    private static ReadOnlySpan<byte> Sequence => [0, 1, 0, 2, 0, 3];
++    public int Selector => System.Math.Min(Bounces, 2);
++    public int AnimationAge { get; private set; }
++    public int Frame => 4 * Selector + Sequence[AnimationAge / 2];
++
++    public GravityBeetleOrbControl(Vector origin, Vector velocity, bool facingRight)
++    {
++        Origin = origin;
++        Velocity = velocity;
++        FacingRight = facingRight;
++    }
++
++    /// <summary>Run once per dispatch after initialization. Terrain receives the proposed
++    /// center, incoming velocity and radius before any growth. Use current visibility for contact.</summary>
++    public void Advance(Vector camera, Func<Vector, Vector, int, Contact> terrain, bool parentDefeated = false)
++    {
++        Cue = 0;
++        Explode = false;
++        if (Retired)
++            return;
++        if (Retiring)
++        {
++            // $08:A5FB: a visible parent-defeat cleanup alone requests $04:D6E0.
++            Explode = Visible;
++            Visible = Retiring = false;
++            Retired = true;
++            return;
++        }
++
++        // $08:A69D tests the bounce cap before the four-dispatch collision delay.
++        Origin += Velocity;
++        if (Bounces < 5)
++        {
++            if (Cooldown > 0)
++                Cooldown--;
++            else
++            {
++                var contact = terrain(Origin, Velocity, Radius);
++                Origin = contact.Origin;
++                if (contact.Flags != 0)
++                    Bounce(contact.Flags);
++            }
++        }
++
++        // $02:D636 precedes $04:B94A, player contact, then the two retirement gates.
++        int x = Origin.X.Floor() - camera.X.Floor();
++        int y = Origin.Y.Floor() - camera.Y.Floor();
++        Visible = x is >= -32 and < 288 && y is >= -32 and < 256;
++        AnimationAge = (AnimationAge + 1) % 12;
++        Retiring = !Visible || parentDefeated;
++    }
++
++    private void Bounce(int flags)
++    {
++        // $08:A762. A floor or ceiling takes priority at a corner.
++        if ((flags & 12) != 0)
++            Velocity = new Vector(Velocity.X == 0 ? (FacingRight ? 3 : -3) : Velocity.X, -Velocity.Y);
++        else
++            Velocity = new Vector(-Velocity.X, Velocity.Y == 0 ? -3 : Velocity.Y);
++
++        Cooldown = 4;
++        Cue = 0x70;
++        if (++Bounces <= 2)
++            AnimationAge = 0;
++    }
++}
+--- /dev/null
++++ b/XSharp.Tests/X3GravityBeetleOrbControlTests.cs
+@@ -0,0 +1,170 @@
++using XSharp.Math.Fixed.Geometry;
++using Orb = XSharp.Bosses.X3.GravityBeetleOrbControl;
++using Xunit;
++
++namespace XSharp.Tests;
++
++public sealed class X3GravityBeetleOrbControlTests
++{
++    private static readonly Vector Camera = new(6656, 256);
++    private static readonly Vector Center = new(6784, 366);
++
++    private static Orb.Contact Clear(Vector proposed, Vector velocity, int radius) => new(proposed);
++
++    private static Orb.Contact Unexpected(Vector proposed, Vector velocity, int radius) =>
++        throw new System.InvalidOperationException("Unexpected terrain probe.");
++
++    [Fact]
++    public void InitializationDoesNotMoveAndTheSmallScriptLoopsInTwelveUpdates()
++    {
++        var orb = new Orb(Center, (-3, 0), false);
++        Assert.Equal(Center, orb.Origin);
++        Assert.Equal((2, 2, 2, 4), (orb.Health, orb.Receiver, orb.ContactDamage, orb.Radius));
++        Assert.False(orb.Visible || orb.Retiring || orb.Retired);
++        int[] frames = [0, 0, 1, 1, 0, 0, 2, 2, 0, 0, 3, 3];
++        foreach (int expected in frames)
++        {
++            Assert.Equal(expected, orb.Frame);
++            orb.Advance(Camera, Clear);
++            Assert.True(orb.Visible);
++            Assert.Equal(0, orb.Cue);
++        }
++        Assert.Equal(Center + (-36, 0), orb.Origin);
++        Assert.Equal((0, 0), (orb.Frame, orb.AnimationAge));
++    }
++
++    [Fact]
++    public void CorrectionUsesTheIncomingRadiusAndASecondBounceWaitsFourWholeUpdates()
++    {
++        var orb = new Orb(Center, (-3, 0), false);
++        orb.Advance(Camera, (proposed, velocity, radius) =>
++        {
++            Assert.Equal(Center + (-3, 0), proposed);
++            Assert.Equal(new Vector(-3, 0), velocity);
++            Assert.Equal(4, radius);
++            return new(Center + (-2, 0), 2);
++        });
++        Assert.Equal(Center + (-2, 0), orb.Origin);
++        Assert.Equal(new Vector(3, -3), orb.Velocity);
++        Assert.False(orb.FacingRight);
++        Assert.Equal((1, 4, 8, 4, 4), (orb.Bounces, orb.Cooldown, orb.Radius, orb.ContactDamage, orb.Frame));
++        Assert.Equal(0x70, orb.Cue);
++        for (int i = 1; i <= 4; i++)
++        {
++            orb.Advance(Camera, Unexpected);
++            Assert.Equal(Center + (-2 + 3 * i, -3 * i), orb.Origin);
++            Assert.Equal(4 - i, orb.Cooldown);
++            Assert.Equal(0, orb.Cue);
++        }
++        orb.Advance(Camera, (proposed, velocity, radius) =>
++        {
++            Assert.Equal(Center + (13, -15), proposed);
++            Assert.Equal(new Vector(3, -3), velocity);
++            Assert.Equal(8, radius);
++            return new(Center + (12, -14), 1 | 8);
++        });
++        Assert.Equal(Center + (12, -14), orb.Origin);
++        Assert.Equal(new Vector(3, 3), orb.Velocity);
++        Assert.Equal((2, 12, 8, 8, 1), (orb.Bounces, orb.Radius, orb.ContactDamage, orb.Frame, orb.AnimationAge));
++        Assert.Equal((2, 2), (orb.Health, orb.Receiver));
++        Assert.Equal(0x70, orb.Cue);
++    }
++
++    [Theory]
++    [InlineData(false, -3)]
++    [InlineData(true, 3)]
++    public void VerticalReleaseAddsHorizontalMotionFromTheInheritedFacing(bool right, int dx)
++    {
++        var orb = new Orb(Center, (0, -3), right);
++        orb.Advance(Camera, (at, _, _) => new(at, 8));
++        Assert.Equal(Center + (0, -3), orb.Origin);
++        Assert.Equal(new Vector(dx, 3), orb.Velocity);
++        for (int i = 0; i < 4; i++)
++            orb.Advance(Camera, Unexpected);
++        orb.Advance(Camera, (at, _, _) => new(at, 4));
++        Assert.Equal(new Vector(dx, -3), orb.Velocity);
++    }
++
++    [Fact]
++    public void FifthBounceDisablesProbesWithoutRestartingTheLargeScript()
++    {
++        var orb = new Orb(Center, (3, 0), true);
++        int[] frames = [4, 8, 10, 11, 8];
++        for (int hit = 0; hit < frames.Length; hit++)
++        {
++            if (hit > 0)
++                for (int skip = 0; skip < 4; skip++)
++                    orb.Advance(Camera, Unexpected);
++            orb.Advance(Camera, (at, velocity, _) => new(at, velocity.X > 0 ? 1 : 2));
++            Assert.Equal(hit + 1, orb.Bounces);
++            Assert.Equal(frames[hit], orb.Frame);
++            Assert.Equal(0x70, orb.Cue);
++        }
++        var last = orb.Origin;
++        for (int i = 0; i < 10; i++)
++            orb.Advance(Camera, Unexpected);
++        Assert.Equal(last + (-30, -30), orb.Origin);
++        Assert.Equal((5, 4, 12, 8), (orb.Bounces, orb.Cooldown, orb.Radius, orb.ContactDamage));
++        Assert.False(orb.Retiring);
++        Assert.Equal(0, orb.Cue);
++    }
++
++    [Theory]
++    [InlineData(-32, -32, true)]
++    [InlineData(287, 255, true)]
++    [InlineData(-33, 0, false)]
++    [InlineData(288, 0, false)]
++    [InlineData(0, -33, false)]
++    [InlineData(0, 256, false)]
++    public void OnlyVisibleDefeatExplodesOnTheFollowingDispatch(int x, int y, bool visible)
++    {
++        var orb = new Orb(Camera + (x - 3, y), (3, 0), true);
++        orb.Advance(Camera, Clear, parentDefeated: true);
++        Assert.Equal(Camera + (x, y), orb.Origin);
++        Assert.Equal(visible, orb.Visible);
++        Assert.True(orb.Retiring && !orb.Retired && !orb.Explode);
++        var resumed = BossSnapshot.Restore(orb);
++        resumed.Advance(Camera, Unexpected);
++        Assert.Equal(visible, resumed.Explode);
++        Assert.True(resumed.Retired && !resumed.Visible && !resumed.Retiring);
++        Assert.Equal(0, resumed.ContactDamage);
++        resumed.Advance(Camera, Unexpected, parentDefeated: true);
++        Assert.False(resumed.Explode);
++    }
++
++    [Fact]
++    public void LeavingTheCameraWithoutDefeatQueuesSilentRemoval()
++    {
++        var orb = new Orb(Camera + (284, 60), (3, 0), true);
++        orb.Advance(Camera, Clear);
++        Assert.True(orb.Visible && !orb.Retiring);
++        orb.Advance(Camera, Clear);
++        Assert.True(orb.Retiring && !orb.Visible);
++        orb.Advance(Camera, Unexpected, parentDefeated: true);
++        Assert.True(orb.Retired && !orb.Explode);
++    }
++
++    [Fact]
++    public void MidCooldownSnapshotPreservesMotionAndTheRemainingBounces()
++    {
++        static object Observe(Orb o) => new
++        {
++            o.Origin, o.Velocity, o.FacingRight, o.Bounces, o.Cooldown, o.Selector, o.Frame,
++            o.AnimationAge, o.Cue, o.Radius, o.ContactDamage, o.Visible, o.Retiring, o.Retired, o.Explode
++        };
++        static Orb.Contact Probe(Vector at, Vector speed, int radius) => new(at, speed.Y > 0 ? 4 : 8);
++
++        var orb = new Orb(Center, (0, -3), false);
++        for (int i = 0; i < 3; i++)
++            orb.Advance(Camera, Probe);
++        Assert.Equal((1, 2), (orb.Bounces, orb.Cooldown));
++        var resumed = BossSnapshot.Restore(orb);
++        for (int i = 0; i < 24; i++)
++        {
++            orb.Advance(Camera, Probe);
++            resumed.Advance(Camera, Probe);
++            Assert.Equal(Observe(orb), Observe(resumed));
++        }
++        Assert.Equal(5, resumed.Bounces);
++    }
++}
+--- /dev/null
++++ b/XSharp.Bosses.X3/Controllers/GravityBeetlePose.cs
+@@ -0,0 +1,19 @@
++namespace XSharp.Bosses.X3;
++
++/// <summary>Presentation of the body after GravityBeetleControl.Tick.</summary>
++public static class GravityBeetlePose
++{
++    /// <summary>Returns the assembly $5B image index, or -1 before the first draw.</summary>
++    public static int BodyFrame(GravityBeetleControl body)
++    {
++        ArgumentNullException.ThrowIfNull(body);
++        // $13:F342 selects script 4 and returns. The next dispatch at $13:F346
++        // queues the first draw and decrements the initial 255-tick pose.
++        return body.State switch
++        {
++            GravityBeetleControl.Phase.Waiting => -1,
++            GravityBeetleControl.Phase.EntryDelay when body.FrameTicks == 255 => -1,
++            _ => body.Pose
++        };
++    }
++}
+--- /dev/null
++++ b/XSharp.Tests/X3GravityBeetlePoseTests.cs
+@@ -0,0 +1,121 @@
++using XSharp.Bosses.X3;
++using static XSharp.Bosses.X3.GravityBeetleControl;
++using static XSharp.Bosses.X3.GravityBeetlePose;
++using Xunit;
++
++namespace XSharp.Tests;
++
++public class X3GravityBeetlePoseTests
++{
++    private static readonly Input Left = new((16, 152));
++
++    [Fact]
++    public void PlacementSelectsTheFallingPoseOneUpdateBeforeDrawingIt()
++    {
++        var body = new GravityBeetleControl((192, 152));
++        Assert.Equal(-1, BodyFrame(body));
++        body.Tick(Left with { PlayerGrounded = true, EntryBlocked = true });
++        Assert.Equal(-1, BodyFrame(body));
++        body.Tick(Left with { PlayerGrounded = true });
++        Assert.Equal(7, body.Pose);
++        Assert.Equal(-1, BodyFrame(body));
++
++        body.Tick(Left);
++        Assert.Equal(254, body.FrameTicks);
++        Assert.Equal(7, BodyFrame(body));
++
++        // A long descent can wrap the same script back to 255 without hiding the body.
++        Advance(body, 254);
++        Assert.Equal(Phase.Descending, body.State);
++        Assert.Equal(255, body.FrameTicks);
++        Assert.Equal(7, BodyFrame(body));
++    }
++
++    [Fact]
++    public void FieldTurnsTwiceThenReusesTheReleasePoseWithoutAnotherMarker()
++    {
++        var body = ChooseAttack(seed: 1, damage: 17);
++        Assert.Equal(Phase.GravityField, body.State);
++        Assert.Equal(5, body.Script);
++        Assert.Equal(0, BodyFrame(body));
++
++        Advance(body, 18);
++        for (int age = 18; age < 58; age++)
++        {
++            Assert.Equal(27 + (age - 18) / 2 % 10, BodyFrame(body));
++            body.Tick(Left);
++        }
++        Assert.Equal(3, BodyFrame(body));
++        Advance(body, 8);
++        Assert.Equal(18, BodyFrame(body));
++        Assert.True(body.ReleaseMarker);
++        Assert.Equal(ShotKind.Field, body.Tick(Left).Shot!.Value.Kind);
++
++        Advance(body, 5);
++        Assert.Equal(37, BodyFrame(body));
++        Advance(body, 36);
++        Assert.Equal(18, BodyFrame(body));
++        Assert.False(body.ReleaseMarker);
++        Assert.Null(body.Tick(Left).Shot);
++    }
++
++    [Fact]
++    public void DashStopChangesItsImageWhileStillInTheSamePhase()
++    {
++        var body = ChooseAttack(seed: 0, damage: 0);
++        Advance(body, 69);
++        Assert.Equal(24, BodyFrame(body));
++        body.Tick(Left);
++        Assert.Equal(25, BodyFrame(body));
++        body.Tick(Left with { Wall = true });
++        Assert.Equal(20, BodyFrame(body));
++        Advance(body, 3);
++        Assert.Equal(Phase.DashStop, body.State);
++        Assert.Equal(19, BodyFrame(body));
++    }
++
++    [Theory]
++    [InlineData(5, Phase.Stunned, 253)]
++    [InlineData(32, Phase.Defeated, 254)]
++    public void WeaknessAndDefeatShareAnImageButOnlyDefeatFreezesItsClock(
++        int damage, Phase state, int remaining)
++    {
++        var body = Ready();
++        body.Tick(Left with { Hit = new ResolvedHit(0x14, damage) });
++        Assert.Equal(state, body.State);
++        Assert.Equal(254, body.FrameTicks);
++        Assert.Equal(20, BodyFrame(body));
++        body.Tick(Left);
++        Assert.Equal(remaining, body.FrameTicks);
++        Assert.Equal(20, BodyFrame(body));
++    }
++
++    private static GravityBeetleControl Ready()
++    {
++        var body = new GravityBeetleControl((192, 152)) { RandomSeed = 1 };
++        body.Tick(Left with { PlayerGrounded = true });
++        Advance(body, 8 + 61);
++        body.Tick(Left with { Grounded = true, ResolvedOrigin = (208, 152) });
++        Advance(body, 20 + 88 + 1 + 66);
++        Assert.Equal(Phase.Ready, body.State);
++        return body;
++    }
++
++    private static GravityBeetleControl ChooseAttack(ushort seed, int damage)
++    {
++        var body = Ready();
++        body.Tick(Left with { Hit = damage > 0 ? new ResolvedHit(1, damage) : null });
++        Advance(body, 48);
++        body.Tick(Left with { Grounded = true, ResolvedOrigin = (128, 152) });
++        Advance(body, 17);
++        body.RandomSeed = seed;
++        body.Tick(Left);
++        return body;
++    }
++
++    private static void Advance(GravityBeetleControl body, int count)
++    {
++        for (int i = 0; i < count; i++)
++            body.Tick(Left);
++    }
++}
+--- /dev/null
++++ b/XSharp.Bosses.X3/GravityBeetleProjectile.cs
+@@ -0,0 +1,226 @@
++using XSharp.Engine;
++using XSharp.Engine.Collision;
++using XSharp.Engine.Content;
++using XSharp.Engine.Entities;
++using XSharp.Engine.Entities.Effects;
++using XSharp.Engine.Entities.Enemies;
++using XSharp.Engine.Graphics;
++using XSharp.Engine.Players;
++using XSharp.Math.Fixed;
++using XSharp.Math.Fixed.Geometry;
++using Body = XSharp.Bosses.X3.GravityBeetleControl;
++
++namespace XSharp.Bosses.X3;
++
++/// <summary>One X3 $1318 slot. Projectile $22 dispatches to capture, orb or field.</summary>
++public sealed partial class GravityBeetleProjectile : Enemy, INativeProjectileContact
++{
++    private EntityReference<GravityBeetle> owner;
++    private Body.ShotKind kind;
++    private Vector launchOrigin, launchVelocity;
++    private bool launchRight;
++
++    public GravityBeetle? Owner => owner?.Target;
++    public Body.Projectile Shot => new(kind, launchOrigin, launchVelocity, true);
++    public GravityBeetleOrbControl? Orb { get; private set; }
++    public GravityBeetleFieldControl? Field { get; private set; }
++
++    public override OriginalGame SoundGame => OriginalGame.X3;
++    public OriginalGame ProjectileGame => OriginalGame.X3;
++    public byte NativeProjectileId => 0x22;
++    public bool ExcludeFromShieldScan => kind is Body.ShotKind.DashContact or Body.ShotKind.Field;
++    public byte? ShieldResponse => 2; // Orb +$28 stays constant through both growth steps.
++    public override bool OwnsWeaponCollisionPass => true;
++    public override int ControllerPriority => -1; // $00:D9BB before $00:D9D5.
++
++    [Precache]
++    internal static void Precache() => Engine.PrecacheEntityAssets<GravityBeetleFieldEffect>();
++
++    internal void Launch(GravityBeetle body, Body.Projectile shot)
++    {
++        owner = Engine.Entities.GetReferenceTo(body);
++        kind = shot.Kind;
++        launchOrigin = Origin = shot.Origin;
++        launchVelocity = shot.Velocity;
++        launchRight = body.Control.FacingRight;
++        if (kind == Body.ShotKind.Field)
++        {
++            Field = new();
++            Field.Initialize(shot, launchRight);
++        }
++        Spawn();
++    }
++
++    protected override void OnCreate()
++    {
++        base.OnCreate();
++        SpawnFacedToPlayer = false;
++        DefaultDirection = Direction.LEFT;
++        if (!GravityBeetleAtlas.Available) return;
++        SpriteSheetName = PaletteName = GravityBeetleAtlas.Sheet;
++        SetAnimationNames("Orb", "Field");
++        InitialAnimationName = "Orb";
++    }
++
++    protected override void OnSpawn()
++    {
++        base.OnSpawn();
++        KillOnOffscreen = CheckTouchingEntities = false;
++        CheckCollisionWithWorld = CheckCollisionWithSolidSprites = false;
++        CanGoOutOfMapBounds = true;
++        HitResponse = HitResponse.IGNORE;
++        ContactDamage = 0; // Each controller owns its player pass.
++        InitializeHealth(Field?.Health ?? 2);
++        if (GravityBeetleAtlas.Available && kind != Body.ShotKind.DashContact)
++            SetCurrentAnimationByName(Field == null ? "Orb" : "Field", 0);
++        Visible = Animating = false;
++    }
++
++    protected override void OnPostSpawn()
++    {
++        base.OnPostSpawn();
++        if (kind == Body.ShotKind.DashContact) OnCarrySpawn();
++    }
++
++    protected override void OnDeath()
++    {
++        if (kind == Body.ShotKind.DashContact) ReleaseCarry();
++        base.OnDeath();
++    }
++
++    protected override void DoPhysics() { }
++    protected override void DropItems() { }
++
++    protected override Box GetHitbox()
++    {
++        if (kind == Body.ShotKind.DashContact) return new(-20, -18, 40, 36);
++        if (Field != null)
++        {
++            var hit = Field.Hitbox;
++            var box = hit.Origin + new Box(-hit.HalfWidth, -hit.HalfHeight,
++                hit.HalfWidth * 2, hit.HalfHeight * 2) - Field.Origin;
++            return Direction == DefaultDirection ? box : box.Mirror(Vector.NULL_VECTOR);
++        }
++        int r = Orb?.Radius ?? 4;
++        return new(-r, -r, r * 2, r * 2);
++    }
++
++    protected override void OnThink()
++    {
++        base.OnThink();
++        var body = Owner;
++        if (body is not { Alive: true, MarkedToRemove: false })
++        {
++            Kill();
++            return;
++        }
++
++        bool defeated = body.Exploding || body.Control.State == Body.Phase.Defeated;
++        if (kind == Body.ShotKind.DashContact)
++        {
++            if (defeated) Kill();
++            // $08:A607 initializes the capture. Motion starts on the following dispatch.
++            else if (FrameCounter != 0) AdvanceCarry();
++        }
++        else if (Field != null)
++            AdvanceField(body, defeated);
++        else
++            AdvanceOrb(defeated);
++    }
++
++    private void AdvanceOrb(bool defeated)
++    {
++        if (Orb == null)
++        {
++            // $08:A62C does not move, test terrain or contact the player.
++            Orb = new(launchOrigin, launchVelocity, launchRight);
++        }
++        else
++        {
++            Orb.Advance(Engine.Camera.LeftTop, ProbeOrb, defeated);
++            PlayCue(Orb.Cue);
++            if (Orb.Retired)
++            {
++                if (Orb.Explode)
++                {
++                    PlayCue(0x23);
++                    if (Engine.Entities.Count < Consts.MAX_ENTITIES)
++                        Engine.SpawnExplosion(Orb.Origin, ExplosionEffectSound.NONE, OriginalGame.X3);
++                }
++                Kill();
++                return;
++            }
++        }
++        Present(Orb.Origin, Orb.Velocity, Orb.FacingRight, Orb.Frame, Orb.Visible);
++        // $08:A6E6 uses current visibility even on the last active dispatch.
++        if (Orb.Visible) TouchPlayer(Orb.ContactDamage);
++    }
++
++    private void AdvanceField(GravityBeetle body, bool defeated)
++    {
++        var player = Engine.Player;
++        var input = new GravityBeetleFieldControl.Input(Engine.Camera.LeftTop, defeated);
++        if (player is { Alive: true, Dying: false, MarkedToRemove: false, GodMode: false, NoClip: false })
++        {
++            int state = player.WallJumpingToLeft || player.WallJumpingToRight ? 0x10 :
++                player.WallSliding ? 0x12 : player.IsGroundArmFiring ? 0x4A : 0;
++            input = input with
++            {
++                PlayerHealth = player.Health.Floor(), PlayerState = state,
++                Grounded = player.Landed, Ceiling = player.BlockedUp
++            };
++        }
++
++        var result = Field.Advance(input, ProbeField);
++        PlayCue(result.Cue);
++        if (!Field.Active)
++        {
++            Kill();
++            return;
++        }
++        if (result.SpawnEffect) GravityBeetleFieldEffect.TryStart(body, Field.Center);
++        Present(Field.Origin, Field.Velocity, Field.Right, Field.Frame, Field.Visible);
++        // $04:DBC6 displaces X before $04:CB31. Only the latter tests visibility.
++        if (result.PullY != 0) player.Origin += (0, result.PullY);
++        if (result.CheckPlayer) TouchPlayer(Field.Damage);
++    }
++
++    private void Present(Vector origin, Vector velocity, bool right, int frame, bool visible)
++    {
++        PlaceWithoutCollision(origin);
++        Velocity = velocity;
++        Direction = right ? Direction.RIGHT : Direction.LEFT;
++        if (CurrentAnimation != null) CurrentAnimation.CurrentFrame = frame;
++        Visible = visible;
++    }
++
++    private void TouchPlayer(int damage)
++    {
++        var player = Engine.Player;
++        if (player is not { Alive: true, Dying: false, MarkedToRemove: false, GodMode: false, NoClip: false })
++            return;
++        var victim = player.MountedVehicle ?? player;
++        if (X3BusterControl.Intersects(Hitbox, victim.Hitbox))
++            Hurt(victim, damage);
++    }
++
++    internal static void PlayCue(byte command)
++    {
++        if (command != 0)
++            Engine.PlayNativeSound(OriginalGame.X3, command, "Gravity Beetle projectile",
++                typeof(GravityBeetleProjectile).FullName, command == 0x23 ? "Common" : GravityBeetle.Overlay);
++    }
++
++    private static CollisionData MaterialAt(int x, int y) =>
++        Engine.World.ForegroundLayout.GetMapFrom(new Vector(x, y) + Consts.WORLD_OFFSET)
++            ?.CollisionData ?? CollisionData.NONE;
++
++    private static GravityBeetleOrbControl.Contact ProbeOrb(Vector proposed, Vector velocity, int radius)
++    {
++        var hit = GravityBeetleTerrain.ResolveOrb(proposed, velocity, radius, MaterialAt);
++        return new(hit.Position, hit.Flags);
++    }
++
++    private GravityBeetleTerrain.Contact ProbeField(Vector proposed) =>
++        GravityBeetleTerrain.ResolveField(proposed, Field.Velocity, MaterialAt);
++}
+--- /dev/null
++++ b/XSharp.Bosses.X3/GravityBeetleProjectiles.cs
+@@ -0,0 +1,120 @@
++using XSharp.Engine;
++using XSharp.Engine.Entities;
++using XSharp.Engine.Graphics;
++using XSharp.Math.Fixed.Geometry;
++using Body = XSharp.Bosses.X3.GravityBeetleControl;
++
++namespace XSharp.Bosses.X3;
++
++/// <summary>Admission and cleanup for the three X3 projectile $22 roles.</summary>
++[XSharp.Serialization.Serializable]
++public sealed class GravityBeetleProjectiles
++{
++    public Body.Input Prepare(Body.Input input) => Prepare(input, X3BossProjectiles.FreeSlots());
++
++    // $13:F83A consumes the attempt. Failed field allocation still sets the
++    // body's latch, so the absence of a field entity cannot imply FieldCleared.
++    public Body.Input Prepare(Body.Input input, int freeSlots) =>
++        input with { ProjectilePoolFull = freeSlots <= 0 };
++
++    public bool Launch(GravityBeetle body, Body.Projectile? request)
++    {
++        if (request is not { Allocated: true } shot || X3BossProjectiles.FreeSlots() == 0 ||
++            !Entity.Engine.Entities.TryCreate<GravityBeetleProjectile>(out var reference))
++            return false;
++        reference.Target.Launch(body, shot);
++        return true;
++    }
++
++    // Forced removal only. On a normal defeat $08:A6FF and $08:A714 own
++    // the final projectile passes and the field window closes separately.
++    public void Interrupt(GravityBeetle body)
++    {
++        foreach (var shot in Entity.Engine.Entities.OfType<GravityBeetleProjectile>().ToArray())
++            if (shot.Owner == body && !shot.MarkedToRemove)
++                shot.Kill();
++        foreach (var effect in Entity.Engine.Entities.OfType<GravityBeetleFieldEffect>().ToArray())
++            if (effect.Owner == body && !effect.MarkedToRemove)
++                effect.Kill();
++    }
++}
++
++/// <summary>Lifetime of the $23/0 small effect at $01:D175. The field itself has no timeout.</summary>
++[XSharp.Serialization.Serializable]
++public sealed class GravityBeetleFieldWindow
++{
++    public int Expansion { get; private set; } = 80;
++    public int Closing { get; private set; }
++
++    /// <summary>Return true on the dispatch that releases the slot.</summary>
++    public bool Advance(int centerX, bool defeated)
++    {
++        if (Expansion > 0)
++        {
++            Expansion--;
++            return false;
++        }
++        if (Closing > 0) return --Closing == 0;
++        if (defeated)
++        {
++            // $01:D21B polls only after expansion. The arena's center line
++            // starts at low X + 4 and moves left for 80 updates, saturating at 0.
++            int x = centerX & 255;
++            int edge = System.Math.Max(0, ((x + 4) & 255) - 80);
++            Closing = System.Math.Max(1, x - edge);
++        }
++        return false;
++    }
++}
++
++/// <summary>Reserves the independent small-effect slot and issues its initialization sound.</summary>
++public sealed class GravityBeetleFieldEffect : Entity
++{
++    private EntityReference<GravityBeetle> owner;
++    internal GravityBeetle? Owner => owner?.Target;
++    public GravityBeetleFieldWindow Window { get; private set; } = new();
++    public override bool UpdateAfterCamera => true;
++    public override bool InitializeInCurrentUpdate => true;
++
++    [Precache]
++    internal static void Precache() { }
++
++    internal static void TryStart(GravityBeetle body, Vector center)
++    {
++        if (Engine.Entities.Count >= Consts.MAX_ENTITIES) return;
++        var pool = Engine.UseOriginalObjectSlots
++            ? SnesObjectPoolController.GetOrCreate(Engine, 0x1818, 32, 40) : null;
++        if (pool is { Pool.HasFree: false } ||
++            !Engine.Entities.TryCreate<GravityBeetleFieldEffect>(out var reference))
++            return;
++
++        var effect = reference.Target;
++        effect.owner = Engine.Entities.GetReferenceTo(body);
++        effect.Origin = center;
++        effect.Spawn();
++        if (pool != null && !pool.TryReserveUntilDeath(effect, out _))
++            effect.Kill();
++    }
++
++    protected override Box GetHitbox() => Box.EMPTY_BOX;
++
++    protected override void OnSpawn()
++    {
++        base.OnSpawn();
++        KillOnOffscreen = CheckTouchingEntities = false;
++    }
++
++    protected override void OnPostSpawn()
++    {
++        base.OnPostSpawn();
++        GravityBeetleProjectile.PlayCue(0x71);
++    }
++
++    protected override void OnThink()
++    {
++        base.OnThink();
++        if (Owner is not { Alive: true, MarkedToRemove: false } body ||
++            Window.Advance(Origin.X.Floor(), body.Exploding || body.Control.State == Body.Phase.Defeated))
++            Kill();
++    }
++}
+--- /dev/null
++++ b/XSharp.Tests/X3GravityBeetleProjectileHostTests.cs
+@@ -0,0 +1,90 @@
++using XSharp.Bosses.X3;
++using XSharp.Engine.Content;
++using XSharp.Engine.Entities;
++using XSharp.Math.Fixed.Geometry;
++using Xunit;
++using Body = XSharp.Bosses.X3.GravityBeetleControl;
++
++namespace XSharp.Tests;
++
++public sealed class X3GravityBeetleProjectileHostTests
++{
++    [Theory]
++    [InlineData(0, true)]
++    [InlineData(1, false)]
++    [InlineData(8, false)]
++    public void PoolSamplingPreservesTheBodyInputAndNeverClearsTheField(int free, bool full)
++    {
++        var host = new GravityBeetleProjectiles();
++        var input = new Body.Input((640, 48), (512, 0), Wall: true, DashContact: true,
++            ProjectilePoolFull: !full, FrameCounter: 255);
++        Assert.Equal(input with { ProjectilePoolFull = full }, host.Prepare(input, free));
++        Assert.True(host.Prepare(input with { FieldCleared = true }, free).FieldCleared);
++    }
++
++    [Fact]
++    public void MissingAndFailedRequestsRequireNeitherOwnerNorEngine()
++    {
++        var host = new GravityBeetleProjectiles();
++        Assert.False(host.Launch(null!, null));
++        foreach (var kind in Enum.GetValues<Body.ShotKind>())
++            Assert.False(host.Launch(null!, new Body.Projectile(kind, (128, 48), (0, -2), false)));
++    }
++
++    [Theory]
++    [InlineData(80)]
++    [InlineData(175)]
++    [InlineData(6736)]
++    public void DefeatDuringExpansionCannotFreeTheWindowBeforeTheClosingPasses(int center)
++    {
++        var window = new GravityBeetleFieldWindow();
++        for (int tick = 0; tick < 80; tick++)
++            Assert.False(window.Advance(center, defeated: true));
++        Assert.Equal((0, 0), (window.Expansion, window.Closing));
++
++        var restored = BossSnapshot.Restore(window);
++        Assert.False(restored.Advance(center, defeated: true));
++        Assert.Equal(76, restored.Closing);
++        for (int tick = 1; tick < 76; tick++)
++            Assert.False(restored.Advance(center, defeated: true));
++        Assert.True(BossSnapshot.Restore(restored).Advance(center, defeated: true));
++    }
++
++    [Fact]
++    public void WindowWaitsForTheOwnerAfterExpansion()
++    {
++        var window = new GravityBeetleFieldWindow();
++        for (int tick = 0; tick < 300; tick++)
++            Assert.False(window.Advance(128, defeated: false));
++        Assert.Equal((0, 0), (window.Expansion, window.Closing));
++        Assert.False(window.Advance(128, defeated: true));
++        Assert.Equal(76, window.Closing);
++    }
++}
++
++public sealed partial class LadderGapPhysicsTests
++{
++    public sealed class BeetleSlotProbe : Entity, INativeProjectileContact
++    {
++        public OriginalGame ProjectileGame { get; set; } = OriginalGame.X3;
++        public byte NativeProjectileId => 0x22;
++        protected override Box GetHitbox() => Box.EMPTY_BOX;
++    }
++
++    [Fact]
++    public void BeetleSlotsIncludePendingX3ShotsAndReleaseImmediatelyOnKill()
++    {
++        var host = new GravityBeetleProjectiles();
++        var other = engine.Entities.Create<BeetleSlotProbe>().Target;
++        other.ProjectileGame = OriginalGame.X2;
++        other.Alive = true;
++        for (int index = 0; index < 7; index++)
++            engine.Entities.Create<BeetleSlotProbe>().Target.Alive = true;
++        var last = engine.Entities.Create<BeetleSlotProbe>().Target;
++        Assert.False(host.Prepare(default).ProjectilePoolFull);
++        last.Spawn();
++        Assert.True(host.Prepare(default).ProjectilePoolFull);
++        last.Kill();
++        Assert.False(host.Prepare(default).ProjectilePoolFull);
++    }
++}
+--- /dev/null
++++ b/tests/XSharp.LevelSmoke/GravityBeetleSmoke.cs
+@@ -0,0 +1,171 @@
++using System.Text;
++using System.Text.Json;
++using XSharp.Bosses.X3;
++using XSharp.Engine;
++using XSharp.Engine.Content;
++using XSharp.Engine.Entities.Objects;
++using XSharp.Engine.Entities.Weapons;
++using XSharp.Engine.Players;
++using XSharp.Math.Fixed.Geometry;
++using Keys = XSharp.Engine.Keys;
++using Phase = XSharp.Bosses.X3.GravityBeetleControl.Phase;
++using ShotKind = XSharp.Bosses.X3.GravityBeetleControl.ShotKind;
++
++internal static class GravityBeetleSmoke
++{
++    private readonly record struct Sample(Phase State, int Script, int Pose, int Age, int Receiver, int Recovery, int Checks,
++        Vector Position, Vector StoredSpeed, Vector Sprite, int HP, int Gauge, Vector Player, Vector Camera, ushort Seed);
++
++    internal static int Run(BaseEngine engine, Action<Keys> input)
++    {
++        if (engine.CurrentGame != OriginalGame.X3 || engine.CurrentStage != 3 || engine.CurrentCheckpoint?.Point != 2)
++            throw new InvalidOperationException("Use X3/03.xlevel at checkpoint 2 with the X3 player profile.");
++
++        var player = engine.Player;
++        var camera = engine.Camera;
++        var boss = engine.Entities.OfType<GravityBeetle>().Single();
++        var door = engine.Entities.OfType<BossDoor>().Single(d => d.StartBossBattle);
++        int frame = 0, pulses = 0;
++        var music = new List<byte>();
++        engine.NativeMusicRequested += (game, command) => { if (game == OriginalGame.X3) music.Add(command); };
++        engine.NativeSoundRequested += cue => { if (cue.Game == OriginalGame.X3 && cue.Command == 0x15) pulses++; };
++        Require(player.Alive && player.Landed && !player.PlayerSpawning && !player.InputLocked &&
++            player.Origin.X == 6528 && camera.LeftTop == new Vector(6400, 256), "Unexpected checkpoint landing.");
++        Require(door.Origin == new Vector(6648, 391) && door.State == BossDoorState.READY &&
++            boss.Origin == new Vector(6816, 384) && !boss.Alive && !boss.Spawning, "Missing dormant $59 or second door.");
++
++        input(Keys.RIGHT);
++        try { Until(() => door.State == BossDoorState.OPENING, 180, "X did not reach the second door."); }
++        finally { input(Keys.NONE); }
++        Until(() => door.State == BossDoorState.OPEN, 180, "Door never opened.");
++        Require(player.CrossingBossDoor && player.InputLocked, "Door never took control of X.");
++        Until(() => door.State == BossDoorState.CLOSING, 300, "Crossing did not finish.");
++        Require(camera.LeftTop == new Vector(6656, 256) && !boss.Alive && !engine.BossBattle,
++            "Incorrect scroll or early admission.");
++        Until(() => door.State == BossDoorState.READY && boss.Alive && engine.BossBattle, 300, "No room admission.");
++        int admitted = frame;
++        Require(ReferenceEquals(engine.Boss, boss) && engine.BossIntroducing && player.InputLocked &&
++            !player.CrossingBossDoor && boss.Health == 0, "Incorrect boss or room lock.");
++
++        WaitFor(Phase.EntryDelay, 180);
++        Require(boss.Control.Origin == new Vector(6864, 224) && !boss.Control.FacingRight &&
++            boss.Control.Velocity == new Vector(0, 3), "Wrong entry origin, facing or speed.");
++        WaitFor(Phase.Descending, 12);
++        WaitFor(Phase.EntryLanding, 100);
++        var standing = boss.Control.Origin;
++        Require(standing == new Vector(6864, 423) && boss.Origin == standing,
++            "The body missed the floor at Y=448.");
++        WaitFor(Phase.EntrancePose, 30);
++        WaitFor(Phase.Filling, 210);
++        int filling = frame;
++        for (int i = 1; i <= 65; i++)
++        {
++            Tick();
++            Require(engine.BossIntroducing && player.InputLocked && boss.Control.State == Phase.Filling &&
++                boss.Control.Health == i / 2 && boss.Health == i / 2, "Wrong health cadence or early release.");
++        }
++
++        // The shared seed selects one landing check and the two-marker throw.
++        engine.RNG.UpdateSeed(1);
++        Tick();
++        int battle = frame;
++        Require(boss.Control.State == Phase.Ready && engine.BossBattle && !engine.BossIntroducing &&
++            !player.InputLocked && boss.HealthHUD.Visible && boss.HealthHUD.Value == 32 && pulses == 32 &&
++            boss.Control.Receiver == 0x14 && boss.Control.LandingChecks == 1, "Wrong combat handoff.");
++        if (Consts.ENABLE_OST)
++            Require(music.TakeLast(2).SequenceEqual(new byte[] { 0x27, 0x1A }), "Missing introduction or battle music.");
++
++        engine.PlayerGodMode = true;
++        WaitFor(Phase.Crouching, 90);
++        WaitFor(Phase.Jumping, 60);
++        Require(boss.Control.Velocity == new Vector(-1, -3.75) &&
++            boss.Control.Origin == standing + boss.Control.Velocity, "Incorrect takeoff integration.");
++        using var snapshot = new MemoryStream();
++        using (var writer = new BinaryWriter(snapshot, Encoding.UTF8, true)) engine.Serialize(writer);
++        int jump = frame;
++        var saved = Observe();
++        var trace = new List<Sample>();
++        while (boss.Control.State == Phase.Jumping && trace.Count < 120)
++        {
++            Tick();
++            trace.Add(Observe());
++        }
++        // The terrain resolver corrects whole pixels only, preserving the last half pixel.
++        Require(boss.Control.State == Phase.Landing && boss.Control.Origin == new Vector(6827, 423.5) &&
++            trace.Any(s => s.Script == 4 && s.StoredSpeed.Y > 0), "Jump did not descend and resolve the floor.");
++        snapshot.Position = 0;
++        using (var reader = new BinaryReader(snapshot, Encoding.UTF8, true)) engine.Deserialize(reader);
++        frame = jump;
++        player = engine.Player;
++        camera = engine.Camera;
++        boss = engine.Entities.OfType<GravityBeetle>().Single(b => b.Alive);
++        Require(ReferenceEquals(engine.Boss, boss) && ReferenceEquals(boss.HealthHUD.Boss, boss) &&
++            engine.BossBattle && !engine.BossIntroducing && Observe() == saved, "Save lost the moving boss or HUD.");
++        foreach (var expected in trace)
++        {
++            Tick();
++            Require(Observe() == expected, "Jump diverged after restore.");
++        }
++
++        engine.PlayerGodMode = true;
++        engine.RNG.UpdateSeed(1);
++        WaitFor(Phase.DoubleThrow, 60);
++        Require(!HasOrb(ShotKind.Horizontal) && !HasOrb(ShotKind.Vertical), "Orb spawned before the throw.");
++        NativeX3Buster lemon = engine.Entities.Create<NativeX3Buster>(new
++        {
++            PlayerOwner = player, WeaponId = (byte)0, OverrideProfile = BusterProfile.X3,
++            InitialDirection = Direction.RIGHT, Origin = boss.Hitbox.Center
++        });
++        lemon.Spawn();
++        Until(() => boss.Health < 32, 12, "The X3 buster missed Beetle during windup.");
++        Require(boss.Health == 31 && boss.Control.Health == 31 && boss.Control.Receiver == 1 &&
++            boss.Control.RecoveryTicks > 0, "Expected one damage and the recovery receiver.");
++        Until(() => HasOrb(ShotKind.Horizontal), 100, "The first marker produced no live horizontal orb.");
++        int horizontal = frame;
++        Require(!HasOrb(ShotKind.Vertical) && boss.Control.Receiver == 0x14 && boss.Control.RecoveryTicks == 0,
++            "Premature vertical release or missing receiver restoration.");
++        Until(() => HasOrb(ShotKind.Vertical), 100, "The second marker produced no live vertical orb.");
++        int vertical = frame;
++        WaitFor(Phase.Ready, 80);
++        Require(boss.Health == 31 && boss.Control.Health == 31 && boss.HealthHUD.Value == 31 &&
++            camera.LeftTop == new Vector(6656, 256), "The throw changed HP or lost the room camera.");
++        Console.WriteLine(JsonSerializer.Serialize(new
++        {
++            gravityBeetle = true, admitted, filling, pulses, battle, jump, snapshotFrames = trace.Count,
++            horizontal, vertical, returned = frame, hp = boss.Health.Floor(), noRom = engine.ROMPath == null
++        }));
++        return 0;
++
++        bool HasOrb(ShotKind kind) => engine.Entities.OfType<GravityBeetleProjectile>().Any(p =>
++            p.Alive && !p.MarkedToRemove && p.NativeProjectileId == 0x22 && p.Orb != null &&
++            p.Shot.Kind == kind && p.Shot.Velocity == (kind == ShotKind.Horizontal ? new Vector(-3, 0) : new Vector(0, -3)));
++
++        Sample Observe() => new(boss.Control.State, boss.Control.Script, boss.Control.Pose, boss.Control.FrameTicks,
++            boss.Control.Receiver, boss.Control.RecoveryTicks, boss.Control.LandingChecks, boss.Control.Origin,
++            boss.Control.Velocity, boss.Origin, boss.Health.RawValue, boss.HealthHUD.Value.RawValue,
++            player.Origin, camera.LeftTop, engine.RNG.Value);
++
++        void WaitFor(Phase state, int budget) =>
++            Until(() => boss.Control.State == state, budget, $"Missing Beetle phase {state}.");
++
++        void Until(Func<bool> condition, int budget, string message)
++        {
++            while (!condition() && budget-- > 0) Tick();
++            Require(condition(), message);
++        }
++
++        void Tick()
++        {
++            BaseEngine.RunSingleFrame();
++            frame++;
++            Require(ReferenceEquals(engine.Player, player) && player.Alive && !player.Dying, "X died or restarted.");
++        }
++
++        void Require(bool ok, string message)
++        {
++            if (!ok)
++                throw new InvalidOperationException($"{message} Frame={frame}, X={player.Origin}, camera={camera.LeftTop}, " +
++                    $"Beetle={(boss.Alive ? boss.Control.State.ToString() : "inactive")}@{boss.Origin}, HP={boss.Health}.");
++        }
++    }
++}
+--- /dev/null
++++ b/XSharp.Bosses.X3/Controllers/GravityBeetleTerrain.cs
+@@ -0,0 +1,77 @@
++using XSharp.Engine.Collision;
++using XSharp.Math.Fixed.Geometry;
++
++namespace XSharp.Bosses.X3;
++
++/// <summary>X3 event $59 and projectile $22 on the flat foreground of Gravity Beetle's arena.</summary>
++public static class GravityBeetleTerrain
++{
++    public readonly record struct Contact(Vector Position, int Flags = 0)
++    {
++        public bool Wall => (Flags & 3) != 0;
++        public bool Grounded => (Flags & 4) != 0;
++        public bool Ceiling => (Flags & 8) != 0;
++        public bool Any => Flags != 0;
++    }
++
++    // $06:ED06/ED10 + 5. The four-pixel dash offset belongs only to combat.
++    // $13:F4FF sets $2F for the jump, including airborne stun. $13:F540 clears it on landing.
++    public static Contact ResolveBody(Vector proposed, Vector velocity, bool dashing, bool jumping,
++        Func<int, int, CollisionData> materialAt) =>
++        Probe(proposed, velocity, 22, dashing ? 20 : 24, 8, jumping, materialAt);
++
++    // $08:A62C/A6AF/A6CE. The radius grows only after the colliding movement.
++    public static Contact ResolveOrb(Vector proposed, Vector velocity, int radius, Func<int, int, CollisionData> materialAt)
++    {
++        if (radius is not (4 or 8 or 12))
++            throw new ArgumentOutOfRangeException(nameof(radius));
++        return Probe(proposed, velocity, radius, radius, radius, false, materialAt);
++    }
++
++    // $06:EF1D and $06:EF46. The field's stationary combat descriptor is never used for ascent.
++    public static Contact ResolveCarry(Vector proposed, Vector velocity, Func<int, int, CollisionData> materialAt) =>
++        Probe(proposed, velocity, 20, 18, 0, false, materialAt);
++
++    public static Contact ResolveField(Vector proposed, Vector velocity, Func<int, int, CollisionData> materialAt) =>
++        Probe(proposed, new Vector(0, velocity.Y), 12, 12, 12, false, materialAt);
++
++    private static Contact Probe(Vector proposed, Vector velocity, int radiusX, int radiusY, int inset,
++        bool jumping, Func<int, int, CollisionData> materialAt)
++    {
++        int x = proposed.X.Floor(), y = proposed.Y.Floor();
++        int previousX = (proposed.X - velocity.X).Floor();
++        int flags = 0, dx = 0, dy = 0;
++
++        // $04:C1E5..C23F. Only integer motion can select a side. Test the center first.
++        if (x != previousX)
++        {
++            bool left = x < previousX;
++            int edge = x + (left ? -radiusX : radiusX);
++            int spread = radiusY - inset;
++            if (Solid(edge, y) || (spread != 0 && (Solid(edge, y - spread) || Solid(edge, y + spread))))
++            {
++                flags = left ? 2 : 1;
++                dx = (left ? 16 : -1) - (edge & 15);
++                x += dx;
++            }
++        }
++
++        // $04:C126..C1E4 uses the corrected X. A stationary actor still probes downward.
++        bool rising = velocity.Y < 0;
++        int lookahead = jumping || rising ? 0 : 4;
++        int vertical = y + (rising ? -radiusY : radiusY + lookahead);
++        if (Touches(x) || Touches(x - radiusX) || Touches(x + radiusX))
++        {
++            flags |= rising ? 8 : 4;
++            dy = (rising ? 16 : lookahead - 1) - (vertical & 15);
++        }
++
++        // $04:C316/C481/C5EB correct only the integer words. Keep both flags on corners.
++        return new(proposed + (dx, dy), flags);
++
++        bool Solid(int px, int py) => ((int)materialAt(px, py) & 0x3F) is >= 0x33 and <= 0x3D;
++        bool Touches(int px) => rising
++            ? Solid(px, vertical)
++            : ((int)materialAt(px, vertical) & 0x3F) is 0x13 or >= 0x33 and <= 0x36 or >= 0x3B and <= 0x3D;
++    }
++}
+--- /dev/null
++++ b/XSharp.Tests/X3GravityBeetleTerrainTests.cs
+@@ -0,0 +1,127 @@
++using System.Runtime.CompilerServices;
++using XSharp.Engine.Collision;
++using XSharp.Engine.IO;
++using XSharp.Math.Fixed.Geometry;
++using Xunit;
++using Terrain = XSharp.Bosses.X3.GravityBeetleTerrain;
++
++namespace XSharp.Tests;
++
++public sealed class X3GravityBeetleTerrainTests
++{
++    [Fact]
++    public void StageThreeEntryJumpAndDashUseDifferentFloorDistances()
++    {
++        var map = Arena("03");
++        Assert.Equal(CollisionData.DOOR, map(6671, 400));
++        Assert.Equal(CollisionData.SOLID, map(6671, 416));
++        Assert.Equal(CollisionData.NONE, map(6672, 400));
++        Assert.Equal(CollisionData.SOLID, map(6896, 400));
++        Assert.Equal(CollisionData.NONE, map(6895, 447));
++        Assert.Equal(CollisionData.SOLID, map(6895, 448));
++
++        // Entry only starts probing after camera Y + 152.
++        for (int tick = 62; tick <= 66; tick++)
++        {
++            int y = 224 + 3 * tick;
++            var probe = Terrain.ResolveBody((6864, y), (0, 3), false, false, map);
++            Assert.Equal(tick == 66, probe.Grounded);
++            Assert.Equal(new Vector(6864, tick == 66 ? 423 : y), probe.Position);
++        }
++
++        Assert.False(Terrain.ResolveBody((6800, 423), (1, 3), false, true, map).Any);
++        var landing = Terrain.ResolveBody(new Vector(6800.25, 424.75), (1, 3), false, true, map);
++        Assert.True(landing.Grounded);
++        Assert.Equal(new Vector(6800.25, 423.75), landing.Position);
++        Assert.False(Terrain.ResolveBody((6800, 423), (4, 0), true, false, map).Any);
++        var dash = Terrain.ResolveBody((6876, 423), (4, 0), true, false, map);
++        Assert.Equal(1, dash.Flags);
++        Assert.True(dash.Wall);
++        Assert.Equal(new Vector(6873, 423), dash.Position);
++        var door = Terrain.ResolveBody((6693, 400), (-4, 0), true, false, map);
++        Assert.Equal(2, door.Flags);
++        Assert.Equal(new Vector(6694, 400), door.Position);
++    }
++
++    [Fact]
++    public void StageThreeCeilingSeparatesTheCarriedPlayerAndTheRisingField()
++    {
++        var map = Arena("03");
++        Assert.Equal(CollisionData.NONE, map(6800, 288));
++        Assert.Equal(CollisionData.SOLID, map(6800, 287));
++        Vector position = (6800, 423);
++        for (int tick = 1; tick <= 23; tick++)
++        {
++            Vector velocity = (0, -6 + tick / 16.0);
++            var hit = Terrain.ResolveCarry(position + velocity, velocity, map);
++            Assert.Equal(tick == 23, hit.Ceiling);
++            position = hit.Position;
++        }
++        Assert.Equal(new Vector(6800, 306.25), position);
++        Assert.False(Terrain.ResolveField((6800, 301), (0, -2), map).Any);
++        var field = Terrain.ResolveField((6800, 299), (0, -2), map);
++        Assert.Equal(8, field.Flags);
++        Assert.Equal(new Vector(6800, 300), field.Position);
++    }
++
++    [Theory]
++    [InlineData(4)]
++    [InlineData(8)]
++    [InlineData(12)]
++    public void OrbCornersKeepBothFlagsAndCorrectTheSideBeforeTheVerticalProbe(int radius)
++    {
++        static CollisionData Map(int x, int y) =>
++            x is < 6672 or >= 6896 || y is < 288 or >= 448 ? CollisionData.SOLID : CollisionData.NONE;
++        var topLeft = Terrain.ResolveOrb((6671 + radius, 287 + radius), (-3, -3), radius, Map);
++        Assert.Equal(2 | 8, topLeft.Flags);
++        Assert.Equal(new Vector(6672 + radius, 288 + radius), topLeft.Position);
++
++        var lowerRight = Terrain.ResolveOrb((6896 - radius, 444 - radius), (3, 3), radius, Map);
++        Assert.Equal(1 | 4, lowerRight.Flags);
++        Assert.Equal(new Vector(6895 - radius, 447 - radius), lowerRight.Position);
++        var resting = Terrain.ResolveOrb(lowerRight.Position, (0, 0), radius, Map);
++        Assert.Equal(4, resting.Flags);
++        Assert.Equal(lowerRight.Position, resting.Position);
++    }
++
++    [Theory]
++    [InlineData(false, 16)]
++    [InlineData(true, 12)]
++    public void SideInsetUsesTerrainHeightAndSkipsSubpixelOnlyMotion(bool dash, int offset)
++    {
++        CollisionData Map(int x, int y) => x == 160 && y == 100 - offset
++            ? CollisionData.DOOR : CollisionData.NONE;
++        var hit = Terrain.ResolveBody(new Vector(138.75, 100), (1, 0), dash, false, Map);
++        Assert.Equal(1, hit.Flags);
++        Assert.Equal(new Vector(137.75, 100), hit.Position);
++        Assert.False(Terrain.ResolveBody(new Vector(138.75, 100), (0.5, 0), dash, false, Map).Any);
++    }
++
++    [Fact]
++    public void OrbUsesTheOriginalRadiusForTheCollidingUpdate()
++    {
++        static CollisionData Map(int x, int y) => x >= 160 ? CollisionData.SOLID : CollisionData.NONE;
++        Assert.False(Terrain.ResolveOrb((155, 100), (3, 0), 4, Map).Any);
++        Assert.Equal(new Vector(155, 100), Terrain.ResolveOrb((158, 100), (3, 0), 4, Map).Position);
++        Assert.Equal(new Vector(151, 100), Terrain.ResolveOrb((158, 100), (3, 0), 8, Map).Position);
++        Assert.Equal(new Vector(147, 100), Terrain.ResolveOrb((158, 100), (3, 0), 12, Map).Position);
++    }
++
++    private static Func<int, int, CollisionData> Arena(string stage, [CallerFilePath] string source = "")
++    {
++        using var stream = File.OpenRead(Path.Combine(Path.GetDirectoryName(source)!,
++            "..", "XSharp.LevelSandbox", "Assets", "Levels", "X3", stage + ".xlevel"));
++        var entries = LevelPackage.Read(stream).Entries;
++        var layout = entries["layouts/layouts.json"][0].GetProperty("scenes");
++        var scenes = entries["scenes/scenes.json"];
++        var blocks = entries["blocks/blocks.json"];
++        var maps = entries["tilemaps/ForegroundTilemap.json"].GetProperty("maps");
++        return (x, y) =>
++        {
++            int scene = layout[y / 256][x / 256].GetInt32();
++            int block = scenes[scene].GetProperty("blocks")[y / 32 % 8][x / 32 % 8].GetInt32();
++            int map = blocks[block].GetProperty("maps")[y / 16 % 2][x / 16 % 2].GetInt32();
++            return (CollisionData)maps[map].GetProperty("collision").GetByte();
++        };
++    }
++}

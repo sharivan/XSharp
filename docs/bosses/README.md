@@ -8,6 +8,9 @@ miniboss may be listed separately. The [X1 Intro](../parity/x1-intro/handoff.md)
 remains paused. See the [ordinary enemy review](../enemies/native/review/index.md)
 for the preceding controller work.
 
+[December 19 progress and validation](../development/goal-status-2026-12-19.md)
+summarizes the integrated fights and the [Gravity Beetle handoff](review/gravity-beetle/README.md).
+
 ## Host integration
 
 The LevelSandbox and its level smoke tests now share

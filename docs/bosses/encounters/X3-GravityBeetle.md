@@ -3,6 +3,9 @@
 Static review of local USA SHA-1 `B226F7EC59283B05C1E276E2F433893F45027CAC`.
 Addresses and IDs prefixed with `$` are hexadecimal. Coordinates are world pixels.
 
+The [integration handoff](../review/gravity-beetle/README.md) preserves
+the draft, art export receipt, source findings and remaining work.
+
 ## Admission and camera
 
 - `XSharp.LevelSandbox/Assets/Levels/X3/03.xlevel` places type 3 event 128, ID `$59`, subtype 0, flags 4 at (6816,384). Checkpoint 2 spawns the player at (6528,256) and the camera at (6400,256).

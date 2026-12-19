@@ -1,0 +1,141 @@
+{
+  "codeRevision": "349fe82ccede7c10b15acaee8d17c7e17ea385c0",
+  "scope": "XSharp.Tests Release with local fixtures, plus selected LevelSmoke runs from the encounter work. These are separate runs. Inputs include seeded decisions and controlled weapon hits.",
+  "testRuns": {
+    "hornet-before": {
+      "total": 3,
+      "executed": 3,
+      "passed": 0,
+      "failed": 3,
+      "notExecuted": 0
+    },
+    "hornet-saber2": {
+      "total": 5,
+      "executed": 5,
+      "passed": 1,
+      "failed": 4,
+      "notExecuted": 0
+    },
+    "hornet3": {
+      "total": 490,
+      "executed": 490,
+      "passed": 490,
+      "failed": 0,
+      "notExecuted": 0
+    },
+    "hornet-all": {
+      "total": 11091,
+      "executed": 11091,
+      "passed": 11091,
+      "failed": 0,
+      "notExecuted": 0
+    }
+  },
+  "packagedEncounters": [
+    {
+      "game": "X2",
+      "stage": "07",
+      "checkpoint": 2,
+      "option": "--ostrich-rocket",
+      "noRom": true,
+      "observed": {
+        "overdriveRocket": true,
+        "rematch": false,
+        "boarded": 479,
+        "transferred": 1174,
+        "admitted": 1303,
+        "landed": 1339,
+        "filling": 1719,
+        "battle": 1785,
+        "hit": 1786,
+        "defeated": 2523,
+        "retired": 3127,
+        "playerX": 6086,
+        "playerY": 975,
+        "cameraLeft": 6048,
+        "cameraTop": 792,
+        "admission": "Finished",
+        "InputLocked": true,
+        "BossIntroducing": false
+      }
+    },
+    {
+      "game": "X2",
+      "stage": "12",
+      "checkpoint": 0,
+      "option": "--ostrich-rocket",
+      "noRom": true,
+      "observed": {
+        "overdriveRocket": false,
+        "rematch": true,
+        "boarded": 0,
+        "transferred": 0,
+        "admitted": 2,
+        "landed": 24,
+        "filling": 404,
+        "battle": 470,
+        "hit": 471,
+        "defeated": 1206,
+        "retired": 1810,
+        "playerX": 1456,
+        "playerY": 1935,
+        "cameraLeft": 1328,
+        "cameraTop": 1792,
+        "admission": "Finished",
+        "InputLocked": false,
+        "BossIntroducing": false
+      }
+    },
+    {
+      "game": "X3",
+      "stage": "02",
+      "checkpoint": 2,
+      "option": "--blizzard-buffalo",
+      "noRom": true,
+      "observed": {
+        "blizzardBuffalo": true,
+        "admitted": 296,
+        "filling": 445,
+        "battle": 511,
+        "charging": 558,
+        "recovered": 679,
+        "firstHit": 680,
+        "firstIce": 1067,
+        "defeated": 2829,
+        "notified": 3432,
+        "notifications": 1,
+        "snapshotFrames": 113,
+        "hp": 0,
+        "playerHP": 11,
+        "cameraLeft": 5888,
+        "cameraTop": 768
+      }
+    },
+    {
+      "game": "X3",
+      "stage": "01",
+      "checkpoint": 2,
+      "option": "--blast-hornet",
+      "noRom": true,
+      "observed": {
+        "blastHornet": true,
+        "admitted": 296,
+        "filling": 565,
+        "pulses": 32,
+        "battle": 631,
+        "dive": 724,
+        "snapshotFrames": 46,
+        "volley": 917,
+        "returned": 942,
+        "gravityReleased": 1171,
+        "tracker": 2339,
+        "bee": 2405,
+        "lethal": 3504,
+        "landed": 3520,
+        "notified": 4153,
+        "notifications": 1,
+        "hp": 0
+      }
+    }
+  ]
+}

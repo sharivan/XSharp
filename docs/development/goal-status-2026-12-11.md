@@ -6,6 +6,9 @@ means working infrastructure or a functional controller with the stated tests;
 partial means the full requested scope still has missing behavior or evidence.
 The animation milestone and requested Penguin begin comparison are complete with the precision limits below; the full goal remains active.
 
+For the later actor reviews, weapon roster and packaged boss tests see the
+[December 19 handoff](goal-status-2026-12-19.md). Counts below are historical.
+
 ## Baseline evidence
 
 - The complete baseline gate passed: 7,977 managed cases across nine projects,
