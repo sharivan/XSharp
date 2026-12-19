@@ -135,7 +135,8 @@ internal static partial class Program
                     s is not XSharp.Engine.Entities.HUD.HUD && s != p).Select(s =>
                     $"{s.GetType().Name}:{s.Origin.X.Floor()}:{s.Origin.Y.Floor()}");
                 writer.WriteLine(string.Join(',', clip, frame, p?.Origin.X.RawValue, p?.Origin.Y.RawValue,
-                    p?.ControllerVelocity.X.RawValue, -p?.ControllerVelocity.Y.RawValue, p?.State,
+                    p?.ControllerVelocity.X.RawValue, -p?.ControllerVelocity.Y.RawValue,
+                    p is { EncounterHeld: true, Standing: true } ? "ENCOUNTER_HOLD" : p?.State.ToString(),
                     p?.Health.Floor(), view.X.Floor(), view.Y.Floor(), engine.RNG.Value, p?.Alive ?? false,
                     string.Join(';', actors)));
             }

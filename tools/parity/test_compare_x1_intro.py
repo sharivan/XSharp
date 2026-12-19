@@ -31,6 +31,11 @@ class IntroTests(unittest.TestCase):
         self.assertEqual(1, self.score()['firstMismatch']['playerController'])
         self.row['state'] = 'FALL'
         self.assertEqual(1, self.score()['exact']['playerController'])
+        self.native[1]['state'] = 0x1E
+        self.row['state'] = 'STAND'
+        self.assertEqual(0, self.score()['exact']['playerController'])
+        self.row['state'] = 'ENCOUNTER_HOLD'
+        self.assertEqual(1, self.score()['exact']['playerController'])
         self.native[1]['state'] = 0xFF
         self.assertEqual(0, self.score()['exact']['playerController'])
 
@@ -65,6 +70,23 @@ class IntroTests(unittest.TestCase):
         self.assertEqual(1, self.score()['exact']['carrierPosition'])
         carrier['MarkedToRemove'] = True
         self.assertEqual(1, self.score()['firstMismatch']['carrierPosition'])
+
+    def test_player_shots_include_fractions_impact_and_pending_removal(self):
+        index = SIZE + 0x1228
+        self.scene[index:index+11] = bytes([1, 8, 0, 0, 192, 196, 22, 0, 122, 1, 1])
+        shot = dict(type='BusterSemiCharged', MarkedToRemove=False,
+                    x=5828*65536+192*256, y=378*65536, sprite=None)
+        self.trace['entities'] = [shot]
+        self.assertEqual(1, self.score()['exact']['busterPositions'])
+        shot['x'] += 1
+        self.assertEqual(1, self.score()['firstMismatch']['busterPositions'])
+        shot['x'] -= 1
+        shot['type'] = 'BusterLemon'
+        self.assertEqual(0, self.score()['exact']['busterPositions'])
+        self.scene[index] = 0
+        self.assertEqual(0, self.score()['exact']['busterPositions'])
+        shot['MarkedToRemove'] = True
+        self.assertNotIn('busterPresent', self.score()['exact'])
 
     def test_road_shell_hidden_frame_and_fraction(self):
         index = SIZE + 0xE68

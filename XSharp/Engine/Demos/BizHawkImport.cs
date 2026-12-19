@@ -144,6 +144,12 @@ namespace XSharp.Engine.Entities
             {
                 WalkingResumeUpdatesRemaining = ram[0xBF7];
                 AlignX1LogicClock(ram[0xB9C]);
+                if (WalkingOnly && Physics is StrictMegaManXPhysicsProfile && slot[3] == 2 &&
+                    (slot[0x0F] & 15) < X1WalkingDurations.Length)
+                {
+                    x1WalkGunFrame = (byte)(slot[0x0F] & 15);
+                    x1WalkGunRemaining = slot[0x13];
+                }
                 PushKeys((ram[0xBDF] & 64) != 0 ? Keys.SHOT : Keys.NONE);
                 byte phase = ram[0xC00];
                 RestoreX1BusterCharge(phase == 0 ? default : new X1BusterChargeControl.State(ram[0xBFF], phase, ram[0xC03],

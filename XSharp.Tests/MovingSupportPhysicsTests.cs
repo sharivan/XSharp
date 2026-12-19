@@ -34,10 +34,12 @@ public sealed partial class LadderGapPhysicsTests
         }
     }
 
-    [Fact]
-    public void IntroEncounterHoldStopsPlayerMotionAndPreservesOtherInputLocks()
+    [Theory]
+    [InlineData("x1", 0)]
+    [InlineData("x1-strict", -1)]
+    public void IntroEncounterHoldStopsPlayerMotionAndPreservesOtherInputLocks(string profile, int storedX)
     {
-        var (player, owner) = PrepareMovingSupport("x1");
+        var (player, owner) = PrepareMovingSupport(profile);
         player.Origin += (FixedSingle.FromSubpixels(26), 0);
         var start = player.Origin;
         player.Velocity = (-1, 0);
@@ -47,12 +49,13 @@ public sealed partial class LadderGapPhysicsTests
         {
             player.Tick(Keys.RIGHT | Keys.JUMP | Keys.DASH);
             Assert.Equal(start, player.Origin);
-            Assert.Equal(Vector.NULL_VECTOR, player.Velocity);
+            Assert.Equal(new Vector(storedX, 0), player.ControllerVelocity);
         }
         player.EndEncounterHold(player);
         Assert.True(player.InputLocked);
         player.InputLocked = true;
         player.EndEncounterHold(owner);
+        Assert.Equal(new Vector(storedX, 0), player.ControllerVelocity);
         Assert.True(player.InputLocked);
         player.InputLocked = false;
         Assert.False(player.InputLocked);

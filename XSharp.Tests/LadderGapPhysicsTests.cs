@@ -182,6 +182,79 @@ public sealed partial class LadderGapPhysicsTests : IDisposable
         Assert.True(player.Shooting);
     }
 
+    [Theory]
+    [InlineData(2, 58)]
+    [InlineData(4, 58)]
+    [InlineData(5, 0)]
+    public void StrictX1GroundGunUsesIdleHealthBeforeTheWalkRequest(int hp, byte expected)
+    {
+        var poses = new List<byte>();
+        ObserveWeaponRequestsWithoutAllocatingEntities(p => poses.Add(p.X1ArmGunPose));
+        var player = StandingPlayer(PlayerPhysicsProfile.MegaManXStrict);
+        engine.HealthCapacity = 16;
+        player.Health = hp;
+        player.Tick(Keys.SHOT | Keys.RIGHT, true);
+        Assert.True(player.PreWalking);
+        Assert.Equal(expected, Assert.Single(poses));
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void StrictX1GroundGunSamplesWalkBeforeReleaseOrJump(bool jump)
+    {
+        var poses = new List<byte>();
+        ObserveWeaponRequestsWithoutAllocatingEntities(p => poses.Add(p.X1ArmGunPose));
+        var player = StandingPlayer(PlayerPhysicsProfile.MegaManXStrict);
+        player.Walk(Direction.RIGHT);
+        // TAScar 68..83. The first shot changes tables at flag 2.
+        for (int i = 68; i <= 82; i++)
+            player.Tick(Keys.RIGHT | (i is 72 or 77 ? Keys.SHOT : Keys.NONE), true);
+        player.Tick(Keys.SHOT | (jump ? Keys.JUMP | Keys.RIGHT : Keys.NONE), true);
+        Assert.Equal(new byte[] { 22, 26, 30 }, poses);
+        if (jump)
+            Assert.True(player.Jumping);
+        else
+            Assert.True(player.Standing);
+    }
+
+    [Fact]
+    public void StrictX1GroundGunKeepsTheFiringWalkClockWhenTheButtonIsPressedAgain()
+    {
+        var poses = new List<byte>();
+        ObserveWeaponRequestsWithoutAllocatingEntities(p => poses.Add(p.X1ArmGunPose));
+        var player = StandingPlayer(PlayerPhysicsProfile.MegaManXStrict);
+        player.Tick(Keys.SHOT, true);
+        player.Walk(Direction.LEFT);
+        // Cars before Vile 437..448. Repeated shots do not restart the pose.
+        for (int i = 437; i <= 448; i++)
+            player.Tick(Keys.LEFT | (i is 440 or 444 or 448 ? Keys.SHOT : Keys.NONE), true);
+        Assert.Equal(new byte[] { 0, 20, 22, 26 }, poses);
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void StrictX1WalkAgainstASideCancelsFastResume(bool left)
+    {
+        var player = StandingPlayer(PlayerPhysicsProfile.MegaManXStrict);
+        var direction = left ? Direction.LEFT : Direction.RIGHT;
+        var keys = left ? Keys.LEFT : Keys.RIGHT;
+        player.Walk(direction);
+        player.WalkingResumeUpdates = 8;
+        player.ResolvedWallContact = direction;
+        player.PushKeys(keys);
+        player.PushKeys(keys);
+        var origin = player.Origin;
+        player.Tick(keys);
+        Assert.True(player.Standing);
+        Assert.Equal(0, player.WalkingResumeUpdates);
+        player.ResolvedWallContact = Direction.NONE;
+        player.Tick(keys);
+        Assert.True(player.PreWalking);
+        Assert.Equal(origin, player.Origin);
+    }
+
     [Fact]
     public void StrictX1RecoilAdvancesHeldBusterCharge()
     {
@@ -739,15 +812,16 @@ public sealed partial class LadderGapPhysicsTests : IDisposable
         }
     }
 
-    private List<PlayerWeaponKind> ObserveWeaponRequestsWithoutAllocatingEntities()
+    private List<PlayerWeaponKind> ObserveWeaponRequestsWithoutAllocatingEntities(Action<Player> observe = null)
     {
         var core = new MMXCoreLoader();
         typeof(MMXCore).GetProperty("Type")!.SetValue(core, (byte) OriginalGame.X2);
         Set("mmx", core);
         var requests = new List<PlayerWeaponKind>();
         foreach (var kind in Enum.GetValues<PlayerWeaponKind>())
-            engine.Content.RegisterPlayerWeapon(OriginalGame.X2, kind, (_, _, _, _) =>
+            engine.Content.RegisterPlayerWeapon(OriginalGame.X2, kind, (_, shooter, _, _) =>
             {
+                observe?.Invoke(shooter);
                 requests.Add(kind);
                 return null!; // Exercise the normal handled/full-pool path without creating video/audio resources.
             });

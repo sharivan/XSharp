@@ -97,6 +97,22 @@ def initialized_carriers(memory):
             yield (int.from_bytes(data[4:7], 'little') * 256, int.from_bytes(data[7:10], 'little') * 256)
 
 
+BUSTERS = {0: 'BusterLemon', 1: 'BusterSemiCharged', 3: 'X1FullCharge'}
+
+
+def audit_busters(entities, memory):
+    # Compare all mapped player shots, including occupied impact slots.
+    original = Counter()
+    for i in range(0x1228, 0x1428, 64):
+        data = memory[i:i+64]
+        if data[0] and data[10] in BUSTERS:
+            original[BUSTERS[data[10]], int.from_bytes(data[4:7], 'little') * 256,
+                     int.from_bytes(data[7:10], 'little') * 256] += 1
+    actual = Counter((e['type'], e['x'], e['y']) for e in entities
+                     if e['type'] in BUSTERS.values() and not e['MarkedToRemove'])
+    return bool(original or actual), original == actual
+
+
 def audit_road_shots(entities, memory):
     # $82:8358 allocates separately from the 15 enemy slots. An allocated
     # projectile has coordinates immediately, but only phase 2 has velocity.
@@ -124,7 +140,7 @@ def audit_road_shots(entities, memory):
 PLAYER_CONTROLLERS = {
     0x00: ('STAND',), 0x02: ('PRE_WALK',), 0x04: ('WALK',),
     0x06: ('JUMP', 'GOING_UP'), 0x08: ('FALL',), 0x0A: ('LAND',),
-    0x0E: ('TAKING_DAMAGE',)
+    0x0E: ('TAKING_DAMAGE',), 0x1E: ('ENCOUNTER_HOLD',)
 }
 
 
@@ -140,6 +156,12 @@ def compare(rows, native, scene, first, last, trace, clip):
         check(line is not None, 'Incomplete scene trace')
         sample = json.loads(line)
         logical, hidden, present, matches = audit_trace(sample, clip, j, frame)
+        busters, equal = audit_busters(sample['entities'], frame)
+        if busters:
+            counts['busterPresent'] += 1
+            counts['busterPositions'] += int(equal)
+            if not equal:
+                diff.setdefault('busterPositions', j)
         carriers = Counter(initialized_carriers(frame))
         if carriers:
             positions = Counter((e['x'], e['y']) for e in sample['entities']
@@ -284,12 +306,17 @@ def check_regressions(result):
     check(handoff['frames'] == handoff['exact'].get('hp') == 489, 'Carrier handoff health regression')
     check(paced['exact'].get('carrierPresent') == paced['exact'].get('carrierPosition') == 240,
           'TAScar carrier position regression during transfer or flight')
-    check(handoff['exact'].get('carrierPresent') == 489, 'Incomplete carrier handoff sample')
-    for metric, prefix in [('actorPositions', 191), ('roadShellsSample', 191), ('playerController', 445),
-                           ('motionCameraHP', 444), ('camera', 444), ('velocity', 446),
-                           ('carrierPosition', 461), ('rng', 474)]:
-        check(handoff['exact'].get(metric, 0) > 0 and handoff['firstMismatch'].get(metric, 490) > prefix,
-              f'Carrier handoff regression: {metric}')
+    check(paced['exact'].get('busterPresent', 0) > 0 and
+          paced['firstMismatch'].get('busterPositions', 1171) > 92, 'TAScar early buster regression')
+    for metric in ('carrierPresent', 'carrierPosition', 'motionCameraHP', 'playerController', 'rng'):
+        check(handoff['exact'].get(metric) == 489, f'Carrier handoff regression: {metric}')
+    for metric in ('actorsPresent', 'actorRoster', 'actorPositions', 'roadShellsPresent', 'roadShellsSample'):
+        check(handoff['exact'].get(metric) == 416, f'Delivered cars regression: {metric}')
+    encounter = result['clips'][6]['runs']['paced4']
+    for metric, prefix in [('carrierPosition', 49), ('rng', 49), ('actorPositions', 199),
+                           ('camera', 377), ('playerController', 616), ('motion', 617), ('position', 782)]:
+        check(encounter['exact'].get(metric, 0) > 0 and encounter['firstMismatch'].get(metric, 3108) > prefix,
+              f'Encounter regression: {metric}')
     floor = result['clips'][2]['runs']['paced2']
     check(floor['exact']['actorsPresent'] == floor['exact']['actorPositions'] == 236,
           'Falling road mapped positions differ with reference pacing')

@@ -921,8 +921,11 @@ public partial class CommonEnemyIntegrationTests
     public void RoadAttackerShellSkipsContactDuringHitStun(int stages)
     {
         Prepare(typeof(RoadAttacker));
+        PrepareEnemyExplosion();
         Floor();
-        var player = Target();
+        engine.PlayerPhysics = PlayerPhysicsProfile.MegaManXStrict;
+        var player = PrepareRoadRider(false, true);
+        player.Origin = (150, 100);
         var car = (RoadAttacker)Spawn(typeof(RoadAttacker));
         void Tick()
         {
@@ -939,6 +942,9 @@ public partial class CommonEnemyIntegrationTests
         Assert.Equal(CollisionData.SOLID, car.CollisionData);
         var start = car.Origin;
         player.Hurt(car, 1);
+        // Clip 5 input 444 re-enters stun on the restoration tick. Player
+        // physics on 445 must not sweep against the previously solid deck.
+        Assert.Equal(CollisionData.NONE, car.CollisionData);
         // $81:DCFC checks the phase after the chassis updates.
         foreach (int offset in new[] { -2, 0, -2 })
         {
@@ -946,9 +952,26 @@ public partial class CommonEnemyIntegrationTests
             Assert.Equal(start + (offset, 0), car.Origin);
             Assert.Equal(CollisionData.NONE, car.CollisionData);
         }
+        engine.UpdatePlayerPhysicsBeforeActors = true;
+        // Clip 5 input 448. The restored shell already resolves a side
+        // against the completed step. The next input sees the blocking bit.
+        int side = stages == 1 ? 1 : -1;
+        var before = start + (-1 + side * 27, -4);
+        player.Origin = before;
+        var observer = (IPlayerUpdateObserver)car;
+        observer.BeforePlayerUpdate(player);
+        observer.AfterPlayerMotion(player);
         Tick();
         Assert.Equal(start + (-1, 0), car.Origin);
         Assert.Equal(CollisionData.SOLID, car.CollisionData);
+        Assert.Equal(before + (side * 7, 0), player.Origin);
+        var source = (IPlayerSolidContactSource)car;
+        Assert.Equal(side > 0 ? Direction.LEFT : Direction.RIGHT, source.GetPlayerSolidContact(player).BlockingSides);
+        player.Origin += (side * 10, 0);
+        observer.BeforePlayerUpdate(player);
+        observer.AfterPlayerMotion(player);
+        Tick();
+        Assert.Equal(Direction.NONE, source.GetPlayerSolidContact(player).BlockingSides);
     }
 
     public sealed class RoadRider : Player

@@ -173,16 +173,17 @@ revision used for the source tests has different addresses.
   one extra update.
 
 The playerController check compares the dispatch family at $81:82A6.
-It recognizes idle, pre-walk, walk, jump, fall, land and damage. XSharp
-splits jump into launch and ascent. Unmapped phases fail this comparison.
+It recognizes idle, pre-walk, walk, jump, fall, land, damage and
+grounded encounter holds. XSharp splits jump into launch and ascent.
+Unmapped phases fail this comparison.
 It does not compare subphases, the animation cursor or every player flag.
 The Jamminger segment now passes this check on all 349 updates.
 
 In autonomous TAScar playback all 1,170 mapped enemy rosters match.
 Motion, dispatch family, camera position, health, RNG, mapped enemy
-positions, shell images and shot samples agree through 581. The first
-autonomous mismatch is 582. HP matches on 1,166 updates and camera
-position matches on 612.
+positions, shell images and Road Attacker shots agree through 581.
+The first difference in these metrics is at 582. HP matches on 1,166
+updates and camera position matches on 612.
 
 With reference pacing, all 1,170 samples agree for player motion,
 dispatch family, camera position, health, RNG, mapped enemy rosters
@@ -219,16 +220,47 @@ controller initializes +$4E to five. After the request at 178, X moves
 one pixel per update on 179–182, retains speed without displacement on
 183 and walks at 376/256 on 184. The change is limited to strict X1.
 
-In clip 5, motion, camera and HP match through 444, controller through
-445, stored velocity through 446, carrier position through 461 and RNG
-through 474. HP agrees through 489. The first mapped position and shell
-difference is on 192. On 186 the original fires before stopping the walk
-($81:842A, base 9, pose 18, muzzle 7292/426). The integrated replay
-fires at 7303.6875/428 and misses the contact at 191. Idle shots have
-a separate offset. $81:9A70 sets +$73 to $1D when HP is at most a
-quarter of capacity and $81:8336 uses that base (pose 58 on 191).
-Clip 6 inherits the divergence. The rescue test checks the scripted
-sequence and reload independently of this input comparison.
+Strict X1 samples the grounded gun pose before dispatch changes. In USA
+Rev 1, $81:8336 uses the idle base at +$73, selected by $81:9A70 as
+$1D at or below one quarter of capacity and zero otherwise. $81:83C4
+uses $1C during preparation. $81:8434 uses base 9 during walking, and
+$81:93B2 adds the low nibble of +$0F before doubling. The two ten-frame
+walk sequences use durations from $AF:A39E and $AF:A424. On input 186
+of clip 5 the shot now starts at integer (7292,426) before X stops,
+restoring the contact at 191. The fractional position still differs.
+
+The chassis handles weapon hits before the shell tests phase $0A at
+$81:DD12. A second hit at 444 suppresses contact again. On recovery at
+448, $81:DE1C pushes X seven pixels to the right. $81:DE94..DEB3 retains
+the side even at zero penetration. The walk controller at $81:8453 clears
++$4F on that side stop, whereas $81:8466 sets a resume window on release.
+X stops at 449 and starts preparation again at 450.
+
+At 478, $88:95A2..95CB calls $84:9FEB to request controller $1E.
+$81:8B79 holds X on the floor without integrating the stored horizontal
+speed of -1. $84:A003 releases the controller without zeroing that speed.
+Only a grounded encounter hold qualifies for the $1E comparison.
+
+With the TAScar timing supplied, the continuation into clip 5 matches
+motion, camera, HP, controller family, RNG and carrier position on all
+489 updates. Mapped enemy rosters, integer positions and shell samples
+agree on all 416 occupied updates. Clip 6 still diverges in carrier
+position and RNG at 50, mapped enemy position at 200, camera at 378,
+controller at 617 and player position at 783. The rescue test checks the
+scripted sequence and reload independently of this input comparison.
+
+The buster comparison counts types $00, $01 and $03 in the eight slots
+starting at $1228, including occupied impact slots. It compares type and
+both fractional coordinates on updates where either side has shots.
+In the paced run TAScar matches 53/118 samples and clip 5 matches 12/179.
+The first difference in TAScar is the semi-charged impact at 93. The
+first difference in clip 5 is at 23. These are partial results.
+
+In TAScar, slot $1228 enters phase $08 at 93 with X = 5828.75 and
++$33 = 5853. On the following update $81:A3D9 copies the two integer
+words at +$33 and +$35 to +$05 and +$08, preserving the fractions.
+The slot stays at (5853.75,378) through 103 and retires at 104.
+XSharp instead moves to (5851.875,378) on 93. Both retire on 104.
 
 The current standalone `cars` run matches motion on 447/489 updates
 and camera on 443/489. Its missing actors still prevent any mapped

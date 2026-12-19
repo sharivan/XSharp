@@ -47,6 +47,7 @@ public sealed class RoadAttacker : OriginalAnimatedEnemy, ILinkedSpawn, IX1Buste
     {
         CheckCollisionWithWorld = CheckCollisionWithSolidSprites = false;
         coasting = sampledRider = false;
+        shellBlockingSide = Direction.NONE;
         Direction = Direction.LEFT;
         motion = new(Origin, Carrier?.Target != null);
         OriginalAnimation = motion.Wheels;
@@ -133,9 +134,14 @@ public sealed class RoadAttacker : OriginalAnimatedEnemy, ILinkedSpawn, IX1Buste
         {
             if (Engine.Player is { } player)
                 CheckRetirement(player);
+            CheckChassisWeapons();
         }
         else
             UpdateCar();
+    }
+
+    private void CheckChassisWeapons()
+    {
         if (OwnsWeaponCollisionPass && Alive && !MarkedToRemove && motion.Destruction == 0)
             CheckOriginalWeapons();
     }
@@ -148,10 +154,17 @@ public sealed class RoadAttacker : OriginalAnimatedEnemy, ILinkedSpawn, IX1Buste
         coasting && HasSolidDeck && Engine.UpdatePlayerPhysicsBeforeActors &&
         player.Physics is StrictMegaManXPhysicsProfile;
 
-    PlayerSolidContact IPlayerSolidContactSource.GetPlayerSolidContact(Player player) =>
-        (player.TakingDamage || player.Falling) && ResolvesShellContact(player) &&
-        RoadAttackerMotion.OnDeck(player.Hitbox.RoundOriginToFloor(), Hitbox.RoundOriginToFloor())
-            ? new(Direction.DOWN) : default;
+    private Direction shellBlockingSide;
+
+    PlayerSolidContact IPlayerSolidContactSource.GetPlayerSolidContact(Player player)
+    {
+        if (!ResolvesShellContact(player))
+            return default;
+        if ((player.TakingDamage || player.Falling) &&
+            RoadAttackerMotion.OnDeck(player.Hitbox.RoundOriginToFloor(), Hitbox.RoundOriginToFloor()))
+            return new(Direction.DOWN);
+        return new(shellBlockingSide);
+    }
 
     void IPlayerSolidContactSource.AddResolvedSolids(Player player, EntitySet<Sprite> solids)
     {
@@ -194,6 +207,7 @@ public sealed class RoadAttacker : OriginalAnimatedEnemy, ILinkedSpawn, IX1Buste
             Origin = motion.Origin;
             Velocity = (FixedSingle.FromSubpixels(motion.Horizontal), 0);
             CheckRetirement(player);
+            CheckChassisWeapons();
             return;
         }
         var support = Hitbox.RoundOriginToFloor();
@@ -227,17 +241,25 @@ public sealed class RoadAttacker : OriginalAnimatedEnemy, ILinkedSpawn, IX1Buste
                 Hurt(player, SimulationProfile.Damage);
         }
 
-        // $81:DCFC skips $81:DE0C during hit stun. Resume contact on
-        // the update that restores the rolling or stationary chassis.
+        // The chassis processes weapons before the separate shell reads
+        // its phase ($81:DD0C). A fresh hit can suppress contact again.
+        if (motion.Phase == 4)
+            coasting = true;
+        if (previousPhase is 2 or 4 or 6 && motion.Phase == previousPhase + 2)
+            RoadAttackerDebris.Emit(Engine, Origin, Direction, motion.Phase);
+        if (Health != motion.HP)
+            Health = motion.HP;
+        CheckChassisWeapons();
         bool supportsPlayer = HasSolidDeck;
         if (riding && supportsPlayer)
             CarryRider(player, support, motion.ShellOrigin - before, resolveContact ? previousFeet : null);
-        if (motion.Phase == 4)
-            coasting = true;
-        if (supportsPlayer && (previousPhase == 2 || resolveContact) &&
+        // $81:DD12 tests the updated phase. On recovery there was no solid
+        // to sample before X moved, but the shell can already push him out.
+        shellBlockingSide = Direction.NONE;
+        if (supportsPlayer && (previousPhase == 2 || resolveContact || previousPhase == 10 && ResolvesShellContact(player)) &&
             player.Alive && !player.MarkedToRemove && !player.NoClip && player.CheckCollisionWithSolidSprites)
         {
-            var correction = ResolveDeckContact(player.Hitbox.RoundOriginToFloor(), Hitbox.RoundOriginToFloor());
+            var correction = ResolveDeckContact(player.Hitbox.RoundOriginToFloor(), Hitbox.RoundOriginToFloor(), out shellBlockingSide);
             if (correction != Vector.NULL_VECTOR)
                 player.Origin += correction;
         }
@@ -246,8 +268,6 @@ public sealed class RoadAttacker : OriginalAnimatedEnemy, ILinkedSpawn, IX1Buste
             ContactDamage = 0;
             CollisionData = supportsPlayer ? CollisionData.SOLID : CollisionData.NONE;
         }
-        if (previousPhase is 2 or 4 or 6 && motion.Phase == previousPhase + 2)
-            RoadAttackerDebris.Emit(Engine, Origin, Direction, motion.Phase);
         if (motion.Destruction == 15)
         {
             Break();
@@ -255,8 +275,6 @@ public sealed class RoadAttacker : OriginalAnimatedEnemy, ILinkedSpawn, IX1Buste
         }
         if (motion.Destruction is 1 or 5 or 10)
             OnExplode();
-        if (Health != motion.HP)
-            Health = motion.HP;
 
         CheckRetirement(player);
     }
@@ -264,8 +282,12 @@ public sealed class RoadAttacker : OriginalAnimatedEnemy, ILinkedSpawn, IX1Buste
     // $84:9C0E and $81:DE3C. On driver loss the car becomes solid after
     // player movement. Compare native penetration depths before converting
     // the top of the shell to XSharp's touching-edge convention.
-    internal static Vector ResolveDeckContact(Box player, Box deck)
+    internal static Vector ResolveDeckContact(Box player, Box deck) =>
+        ResolveDeckContact(player, deck, out _);
+
+    private static Vector ResolveDeckContact(Box player, Box deck, out Direction side)
     {
+        side = Direction.NONE;
         var left = player.Right - deck.Left;
         var right = deck.Right - player.Left;
         var top = player.Bottom - deck.Top + 1;
@@ -275,7 +297,12 @@ public sealed class RoadAttacker : OriginalAnimatedEnemy, ILinkedSpawn, IX1Buste
         if (dx < 0 || dy < 0)
             return Vector.NULL_VECTOR;
         if (dx <= dy)
+        {
+            // $81:DE94..DEB3 retains the side for the next controller update,
+            // even when the inclusive edge requires no displacement.
+            side = left <= right ? Direction.RIGHT : Direction.LEFT;
             return (left <= right ? -left : right, 0);
+        }
         return top <= bottom ? new Vector(0, 1 - top) : Vector.NULL_VECTOR;
     }
 
@@ -336,6 +363,10 @@ public sealed class RoadAttacker : OriginalAnimatedEnemy, ILinkedSpawn, IX1Buste
     protected override void OnTakeDamagePost(Sprite attacker, FixedSingle damage)
     {
         motion.Hit(System.Math.Max(0, Health.Ceil()));
+        // A hit outside the chassis pass can invalidate an already solid deck.
+        // $81:DD12 skips contact immediately, before X's next movement.
+        if (coasting && !HasSolidDeck)
+            CollisionData = CollisionData.NONE;
         base.OnTakeDamagePost(attacker, damage);
     }
     protected override void OnDeath()

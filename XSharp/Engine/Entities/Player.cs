@@ -588,6 +588,15 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
     private bool ShouldStartPreWalk => baseHSpeed == Physics.PreWalkingSpeed &&
         (!Shooting || Physics is StrictMegaManXPhysicsProfile);
 
+    // X1 $81:8453 clears +$4F on a side stop. A button release instead
+    // starts a fast-resume window at $81:8466.
+    private void StopAtWalkingContact()
+    {
+        if (Physics is StrictMegaManXPhysicsProfile)
+            WalkingResumeUpdatesRemaining = 0;
+        skipIdleTransitionMotion = true;
+    }
+
     public bool WalkingOnly => state == PlayerState.WALK;
 
     public bool WalkingLeft => (state == PlayerState.PRE_WALK || state == PlayerState.WALK) && stateDirection == Direction.LEFT;
@@ -653,7 +662,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
     public Keys LastKeysWithoutLatency => GetLastKeys(0);
 
     private EntityReference encounterHoldOwner;
-    private bool EncounterHeld => encounterHoldOwner?.Target is { Alive: true, MarkedToRemove: false };
+    public bool EncounterHeld => encounterHoldOwner?.Target is { Alive: true, MarkedToRemove: false };
 
     public bool InputLocked
     {
@@ -672,9 +681,14 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
         CancelBusterCharge();
         EndFiringPose();
         ResetExternalVelocity();
-        Velocity = Vector.NULL_VECTOR;
-        if (ResourcesCreated && HasFloorContact)
-            SetStandState();
+        // X1 $84:9FEB requests $1E without clearing the speed registers.
+        // The grounded controller ($81:8B79) suspends integration instead.
+        bool grounded = HasFloorContact;
+        bool preserveSpeed = grounded && Physics is StrictMegaManXPhysicsProfile;
+        if (!preserveSpeed)
+            Velocity = Vector.NULL_VECTOR;
+        if (ResourcesCreated && grounded)
+            SetStandState(stop: !preserveSpeed);
     }
 
     public void EndEncounterHold(Entity owner)
@@ -1009,6 +1023,8 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
         bool enteringTopLadder = Physics.UseOriginalLadderTiming && state == PlayerState.TOP_LADDER_DESCEND && this.state != state;
         if (Physics.UseOriginalLandingTiming && state == PlayerState.LAND && this.state != state)
             landingFramesRemaining = Physics.LandingDuration;
+        if (state == PlayerState.WALK && this.state != state)
+            x1WalkGunFrame = x1WalkGunRemaining = 0;
         var previousAnimation = CurrentAnimation;
         this.state = state;
         stateDirection = direction;
@@ -1441,7 +1457,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
                 bool wasStanding = Standing;
                 SetStandState(Direction.LEFT, !wasStanding ? 0 : -1, !WalkingLeft && !(originalWalkingContact && blocked));
                 if (originalWalkingContact && blocked)
-                    skipIdleTransitionMotion = true;
+                    StopAtWalkingContact();
             }
             else
             {
@@ -1517,7 +1533,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
                 bool wasStanding = Standing;
                 SetStandState(Direction.RIGHT, !wasStanding ? 0 : -1, !WalkingRight && !(originalWalkingContact && blocked));
                 if (originalWalkingContact && blocked)
-                    skipIdleTransitionMotion = true;
+                    StopAtWalkingContact();
             }
             else
             {
@@ -1855,6 +1871,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
         }
         else if (!CrossingBossDoor && !Dying && !teleporting && !VictoryPosing)
         {
+            var groundGunPose = GetX1GroundGunPose();
             frameCounter++;
             // X2 $08:96FB decrements $4F only in idle control.
             if (Physics.UseOriginalWalkingResumeTiming && Standing && WalkingResumeUpdatesRemaining > 0)
@@ -2663,7 +2680,11 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
                 }
             }
 
+            bool wasShooting = Shooting;
+            x1GroundGunPose = groundGunPose;
             UpdateWeaponInput();
+            x1GroundGunPose = null;
+            AdvanceX1WalkGun(wasShooting);
 
             if (PressedStart)
                 Engine.PauseGame();

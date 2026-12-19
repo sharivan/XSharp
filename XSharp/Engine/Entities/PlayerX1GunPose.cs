@@ -1,3 +1,4 @@
+using System;
 using XSharp.Gameplay.X1;
 
 namespace XSharp.Engine.Entities;
@@ -5,6 +6,47 @@ namespace XSharp.Engine.Entities;
 public partial class Player
 {
     private byte? jumpEntryGunPose;
+
+    // X1 USA Rev 1 $AF:A39E and $AF:A424. Each triplet contains duration,
+    // gun flag and image. The shared atlas has a different animation clock.
+    private static ReadOnlySpan<byte> X1WalkingDurations => [2, 2, 3, 3, 3, 2, 2, 3, 3, 3];
+    private static ReadOnlySpan<byte> X1FiringWalkDurations => [3, 3, 3, 2, 3, 3, 3, 3, 2, 3];
+    private byte x1WalkGunFrame;
+    private byte x1WalkGunRemaining;
+    [XSharp.Serialization.NotSerializable] private byte? x1GroundGunPose;
+
+    // $81:8336, $81:83C4 and $81:8434 fire before movement transitions.
+    private byte? GetX1GroundGunPose()
+    {
+        if (Physics is not StrictMegaManXPhysicsProfile)
+            return null;
+        if (WalkingOnly)
+            return X1ArmBusterControl.GunPose(9, x1WalkGunFrame);
+        if (PreWalking)
+            return X1ArmBusterControl.GunPose(0x1C, 0);
+        if (Standing)
+        {
+            // $81:9A70 selects the tired gun pair at or below one quarter.
+            return X1ArmBusterControl.GunPose(Health <= Engine.HealthCapacity.Floor() / 4 ? (byte)0x1D : (byte)0, 0);
+        }
+        return null;
+    }
+
+    private void AdvanceX1WalkGun(bool wasShooting)
+    {
+        if (Physics is not StrictMegaManXPhysicsProfile || !WalkingOnly || initializeWalkingAfterTransition)
+            return;
+
+        var durations = Shooting ? X1FiringWalkDurations : X1WalkingDurations;
+        if (x1WalkGunRemaining == 0 || Shooting != wasShooting)
+            x1WalkGunRemaining = durations[x1WalkGunFrame];
+        if (--x1WalkGunRemaining == 0)
+        {
+            if (++x1WalkGunFrame == durations.Length)
+                x1WalkGunFrame = 0;
+            x1WalkGunRemaining = durations[x1WalkGunFrame];
+        }
+    }
 
     // X1 samples the shooting pose before dispatching jump preparation.
     private byte? GetX1JumpEntryGunPose()
@@ -25,6 +67,8 @@ public partial class Player
     {
         get
         {
+            if (x1GroundGunPose is byte groundPose)
+                return groundPose;
             if (jumpEntryGunPose is byte entry && NormalJumping && jumping && jumpingFrames <= 1)
                 return entry;
             // X1 starts the three-update jump pose after the preparation tick.
