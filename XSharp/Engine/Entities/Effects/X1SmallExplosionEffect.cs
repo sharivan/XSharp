@@ -1,3 +1,7 @@
+using System;
+using System.Buffers.Binary;
+using XSharp.Math.Fixed;
+
 namespace XSharp.Engine.Entities.Effects;
 
 /// <summary>The common X1 helper84:A4AB reserves small effect02 before debris.
@@ -5,6 +9,50 @@ namespace XSharp.Engine.Entities.Effects;
 /// retain their field layout. Art, precache and callbacks are inherited.</summary>
 internal sealed class X1SmallExplosionEffect : ExplosionEffect, IX1SmallPoolEffect
 {
+    private int? importedAge;
+
+    // $AF:A85D, small effect $02/$05. The last $80 marker retires the
+    // object. Resolve the image as well as the timer before taking its slot.
+    internal static Sprite Import(BaseEngine engine, int slot, ReadOnlySpan<byte> record)
+    {
+        if (record.Length != 32 || record[0] != 1 || record[1] != 1 || record[10] != 2 ||
+            record[11] != 5 || record[22] != 8)
+            return null;
+
+        ReadOnlySpan<byte> durations = [1, 2, 3, 3, 3, 3, 3, 2, 2];
+        ReadOnlySpan<byte> images = [5, 6, 5, 7, 8, 9, 10, 11, 13];
+        int offset = BinaryPrimitives.ReadUInt16LittleEndian(record[20..]) - 0xA85D;
+        int index = offset / 3;
+        if (offset < 0 || offset % 3 != 0 || index >= durations.Length ||
+            record[19] == 0 || record[19] > durations[index] || (record[23] & 127) != images[index])
+            return null;
+
+        int age = -record[19];
+        for (int i = 0; i <= index; ++i)
+            age += durations[i];
+        X1SmallExplosionEffect burst = engine.Entities.Create<X1SmallExplosionEffect>();
+        if (burst == null)
+            return null;
+        burst.NativeSlot = slot;
+        burst.EffectSound = ExplosionEffectSound.NONE;
+        burst.Origin = (FixedSingle.FromPixelsAndSubPixels(BinaryPrimitives.ReadUInt16LittleEndian(record[5..]), record[4]),
+            FixedSingle.FromPixelsAndSubPixels(BinaryPrimitives.ReadUInt16LittleEndian(record[8..]), record[7]));
+        burst.importedAge = age;
+        return burst;
+    }
+
+    protected override void OnSpawn()
+    {
+        base.OnSpawn();
+        if (importedAge is not int age)
+            return;
+        importedAge = null;
+        RestoreImportedAge(age);
+        CurrentAnimation.CurrentFrame = age + 1;
+        if (age == 21)
+            KillOnNextFrame();
+    }
+
     public int NativeSlot { get; set; } = -1;
     public override bool InitializeInCurrentUpdate => Engine.UpdatePlayerPhysicsBeforeActors;
 }

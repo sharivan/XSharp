@@ -33,6 +33,8 @@ public interface IGameContentModule
     void Register(EnemyContentRegistry registry);
 }
 
+public delegate bool X1ActorImporter(BaseEngine engine, SnesObjectPoolController slots, ReadOnlySpan<byte> ram,
+    Action<Entity> spawn);
 public delegate Sprite X1EffectImporter(BaseEngine engine, int slot, ReadOnlySpan<byte> record);
 public delegate Sprite OriginalObjectFactory(BaseEngine engine, ushort subtype, Vector origin);
 public sealed record RegisteredObjectPlacement(OriginalGame Game, ushort EventId, ushort? Subtype);
@@ -52,7 +54,37 @@ public sealed class EnemyContentRegistry
 
     // Optional adapters are registered once with the content module.
     // Device resets may repeat asset preparation without changing these.
-    private Dictionary<byte, (Type Actor, X1EffectImporter Import)> x1EffectImporters = [];
+    private Dictionary<byte, (Type Actor, X1EffectImporter Import)> x1EffectImporters = new()
+    {
+        [0x02] = (typeof(X1SmallExplosionEffect), X1SmallExplosionEffect.Import)
+    };
+
+    // A controller can own several linked slots. Give the module the whole
+    // bank once, before the camera scan, and only if its assets were prepared.
+    private Dictionary<Type, (X1ActorImporter Import, Func<ReadOnlySpan<byte>, bool> SupportsHold)> x1ActorImporters = [];
+
+    public void RegisterX1ActorImporter<T>(X1ActorImporter importer,
+        Func<ReadOnlySpan<byte>, bool> supportsHold = null) where T : Entity
+    {
+        ArgumentNullException.ThrowIfNull(importer);
+        if (!x1ActorImporters.TryAdd(typeof(T), (importer, supportsHold)))
+            throw new InvalidOperationException($"An importer already exists for {typeof(T).Name}.");
+    }
+
+    internal bool SupportsX1EncounterHold(ReadOnlySpan<byte> ram, IReadOnlySet<Type> prepared)
+    {
+        foreach (var (type, adapter) in x1ActorImporters)
+            if (prepared.Contains(type) && adapter.SupportsHold?.Invoke(ram) == true)
+                return true;
+        return false;
+    }
+
+    internal IEnumerable<(Type Actor, X1ActorImporter Import)> GetX1ActorImporters(IReadOnlySet<Type> prepared)
+    {
+        foreach (var (type, adapter) in x1ActorImporters)
+            if (prepared.Contains(type))
+                yield return (type, adapter.Import);
+    }
 
     public void RegisterX1EffectImporter<T>(byte kind, X1EffectImporter importer) where T : Sprite, IX1SmallPoolEffect
     {
@@ -134,6 +166,7 @@ public sealed class EnemyContentRegistry
             gameControllers = new(gameControllers),
             namedEntities = new(namedEntities, namedEntities.Comparer),
             cameraAdmissions = new(cameraAdmissions),
+            x1ActorImporters = new(x1ActorImporters),
             x1EffectImporters = new(x1EffectImporters)
         };
         staged.modules.UnionWith(modules);
@@ -148,6 +181,7 @@ public sealed class EnemyContentRegistry
         gameControllers = staged.gameControllers;
         namedEntities = staged.namedEntities;
         cameraAdmissions = staged.cameraAdmissions;
+        x1ActorImporters = staged.x1ActorImporters;
         x1EffectImporters = staged.x1EffectImporters;
         modules.Clear();
         modules.UnionWith(staged.modules);

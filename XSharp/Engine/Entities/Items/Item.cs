@@ -60,18 +60,37 @@ public abstract class Item : Sprite
         return base.CheckTouching(entity);
     }
 
+    private bool resumedX1Recovery;
+    private bool resumedX1BlinkOdd;
+
+    internal void ResumeSupportedX1Recovery(byte remaining, byte blinkCounter)
+    {
+        // $81:DFE0 probes support without launching a fresh drop. $27
+        // advances only once the previous timer is below the blink limit.
+        resumedX1Recovery = true;
+        DurationFrameCounter = DurationFrames - remaining + 2;
+        Blinking = remaining < ITEM_BLINKING_FRAMES - 1;
+        resumedX1BlinkOdd = Blinking && (blinkCounter & 1) != 0;
+        InvisibleOnNextFrame = resumedX1BlinkOdd;
+    }
+
+    protected override void OnBlink(int frameCounter)
+    {
+        base.OnBlink(resumedX1BlinkOdd ? frameCounter + 1 : frameCounter);
+    }
+
     // X1 $81:DEF0 and $82:E384. Separate initialization, launch, rise,
     // fall and supported updates. The terminal phase frees the slot one tick later.
     private void AdvanceX1Recovery()
     {
-        if (FrameCounter == 0 || Collected || collectionCarrier is not null)
+        if (FrameCounter == 0 && !resumedX1Recovery || Collected || collectionCarrier is not null)
             return;
         if (KillOnOffscreen && !IsInLiveArea(VectorKind.ORIGIN))
         {
             KillOnNextFrame();
             return;
         }
-        if (FrameCounter == 1)
+        if (FrameCounter == 1 && !resumedX1Recovery)
         {
             Velocity = (0, -0x2F5 / 256.0);
             return;
@@ -112,6 +131,9 @@ public abstract class Item : Sprite
             DurationFrameCounter++;
             if (DurationFrames > 0 && DurationFrameCounter - 2 >= DurationFrames)
             {
+                // $81:DFE4 changes to the retirement phase before the next
+                // animation step. The last live image remains for this tick.
+                Animating = false;
                 KillOnNextFrame();
                 return;
             }
@@ -139,7 +161,7 @@ public abstract class Item : Sprite
         base.OnPostRender();
         // $81:DF11 returns after setting launch speed, before the draw
         // call. OnPostRender sees the incremented controller frame.
-        if (UseX1RecoveryMotion && FrameCounter == 2 && collectionCarrier is null)
+        if (UseX1RecoveryMotion && !resumedX1Recovery && FrameCounter == 2 && collectionCarrier is null)
             InvisibleOnNextFrame = true;
     }
 
@@ -185,6 +207,7 @@ public abstract class Item : Sprite
                 animation.Offset = (0, RecoveryRadius);
         Collected = false;
         collectionCarrier = null;
+        resumedX1Recovery = resumedX1BlinkOdd = false;
 
         DurationFrameCounter = 0;
         KillOnOffscreen = true;

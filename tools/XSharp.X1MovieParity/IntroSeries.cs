@@ -128,7 +128,7 @@ internal static partial class Program
     // cadence information is fed back into the simulation at clip boundaries.
     private static int IntroSeries(ReplayEngine engine, string root, string output, int first, int last, int paceUntil)
     {
-        Require(first >= 0 && first <= 5 && last >= first && last <= 6, "Invalid Intro clip range");
+        Require(first >= 0 && last >= first && last <= 6, "Invalid Intro clip range");
         // Native checkpoint 2 in the carrier sequence has no exported starting
         // point. The host warmed checkpoint 1, then imports the actual pose.
         Require(engine.CurrentLevel == 0 && (paceUntil == 0 || first < paceUntil), "Unsupported Intro stage or clock range");
@@ -226,6 +226,14 @@ internal static partial class Program
                 }
             }
 
+            // Standalone arrival imports must be checked before any controller
+            // gets a chance to correct the pose, slot ownership or camera.
+            if (first >= 5 && clip == first)
+            {
+                frame = 0;
+                RecordSample();
+                frame++;
+            }
             engine.NativeMusicRequested += DuringUpload;
             try
             {

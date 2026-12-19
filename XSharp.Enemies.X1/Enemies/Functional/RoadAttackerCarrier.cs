@@ -13,7 +13,7 @@ internal readonly record struct CarrierSignals(int? TargetX, bool Recall, bool B
 // X1 $88:9439. The carrier is a stage controller, separate from the
 // vehicle and from the scrolling artwork of the ship.
 [XSharp.Serialization.Serializable]
-internal sealed class RoadCarrierMotion
+internal sealed partial class RoadCarrierMotion
 {
     private static ReadOnlySpan<int> Durations => [200, 30, 100, 60];
     private int x8, y2, bob = -1;

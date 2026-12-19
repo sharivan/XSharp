@@ -95,12 +95,19 @@ for a standing player and run one of these commands in a fresh level.
 ```text
 playdemo "C:\Program Files\BizHawk\Movies\X1 Intro Stage (Jamminger area).bk2" partial
 playdemo "C:\Program Files\BizHawk\Movies\X1 Intro Stage (TAScar).bk2" partial
+playdemo "C:\Program Files\BizHawk\Movies\X1 Intro Stage (cars before Vile).bk2" partial
+playdemo "C:\Program Files\BizHawk\Movies\X1 Intro Stage (Vile).bk2" partial
 ```
 
 For X1 this restores retained enemy records where both slots are free
 and can resume active Jammingers from unambiguous home positions when no
-local Jammingers are in use. Other live enemy controllers still need adapters.
-This mode cannot certify complete scene replay.
+local Jammingers are in use. [The two carrier starts](parity/x1-intro/README.md#independent-carrier-imports)
+also restore a carrier in flight or holding X before passenger deployment,
+the stopped unloaded Road Attacker pair, supported temporary big ammo,
+road fragments and ongoing small explosions when present. A held player
+requires the corresponding carrier and its prepared assets. Later portions
+of the fight need separate adapters. The first music upload in Vile still
+has different timing in autonomous playback.
 
 Load the same game and stage in the Sandbox, configure the desired profile and wait until the player stands still. Use `playdemo "movie.bk2" partial` for an initialized standing, walking or ladder start. The importer sets position, subpixels, velocity, facing, HP, camera and RNG before input row zero. It also reads X1 camera limits when valid, the walking restart timer and charge fields. The import replaces the four armor slots and sets the session HP capacity override before restoring the recorded HP. Use `set player_max_health 0` to return to normal capacity progression. Other inventory, most active entities and pending events remain from the current session. It cannot guarantee identical simulation. Other startup phases, riding and unsupported actions need separate adapters. A failed validation leaves playback idle.
 

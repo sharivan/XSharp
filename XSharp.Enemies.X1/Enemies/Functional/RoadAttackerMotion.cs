@@ -7,7 +7,7 @@ namespace XSharp.Enemies.X1;
 
 // X1 $81:D551. Slot 11 drives the wheels, slot 12 displays the upper body.
 [XSharp.Serialization.Serializable]
-internal sealed class RoadAttackerMotion
+internal sealed partial class RoadAttackerMotion
 {
     internal Vector Origin;
     internal int Phase = 2, Step, HP = 5, Cooldown = 100;

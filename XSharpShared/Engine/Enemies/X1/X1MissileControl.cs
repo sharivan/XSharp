@@ -78,8 +78,17 @@ public sealed class X1HorizontalShakeControl
     public int Offset => Active && !alternate ? amplitude : 0;
     public void Begin(byte duration, byte strength, byte period)
     {
+        Restore(duration, strength, period, period, false);
+    }
+    public void Restore(byte duration, byte strength, byte period, byte ticksUntilFlip, bool alternatePhase)
+    {
         if (period == 0) throw new ArgumentOutOfRangeException(nameof(period));
-        remaining = duration; amplitude = strength; interval = countdown = period; alternate = false;
+        if (ticksUntilFlip == 0 || ticksUntilFlip > period) throw new ArgumentOutOfRangeException(nameof(ticksUntilFlip));
+        remaining = duration;
+        amplitude = strength;
+        interval = period;
+        countdown = ticksUntilFlip;
+        alternate = alternatePhase;
     }
     public void Advance()
     {

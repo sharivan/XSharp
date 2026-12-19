@@ -6,6 +6,7 @@ using XSharp.Engine.Content;
 using XSharp.Engine.Demos;
 using XSharp.Engine.Entities;
 using XSharp.Engine.Entities.Enemies;
+using XSharp.Engine.Entities.Items;
 using XSharp.Gameplay.X1;
 using XSharp.Math.Fixed;
 using XSharp.Math.Fixed.Geometry;
@@ -22,7 +23,9 @@ namespace XSharp.Engine
                 throw new InvalidDataException($"Load {start.Game} stage {start.Stage} before importing this movie.");
             if (Player is not { Alive: true, Dying: false } player || player.State != PlayerState.STAND)
                 throw new InvalidDataException("Wait until the player is standing before importing a movie.");
-            if ((!start.PlayerInitialized && start.ReadyFrames == 0) || start.PlayerState is not (0 or 4 or 42) || start.HP == 0)
+            bool hold = start is { Game: OriginalGame.X1, PlayerInitialized: true, PlayerState: 0x1E } &&
+                UseOriginalObjectSlots && Content.SupportsX1EncounterHold(start.LowRam.Span, preparedEntityAssets);
+            if ((!start.PlayerInitialized && start.ReadyFrames == 0) || (!hold && start.PlayerState is not (0 or 4 or 42)) || start.HP == 0)
                 throw new InvalidDataException("This starting pose requires a separate import adapter.");
             if (start.HealthCapacity is < 16 or > 32 || start.HP > start.HealthCapacity)
                 throw new InvalidDataException("The recorded health is outside the supported gameplay range.");
@@ -61,9 +64,7 @@ namespace XSharp.Engine
                 if (!slots.TryRestoreUntilDeath(actor, address, record))
                     throw new InvalidDataException("The imported enemy slot already has an owner.");
                 actor.Origin = control.Origin;
-                actor.Spawn();
-                spawnedEntities.Remove(actor);
-                CompleteEntitySpawn(actor);
+                SpawnImportedActor(actor);
                 actor.RestoreActiveBody(control, record);
             }
             return bodies.Count > 0;
@@ -89,7 +90,12 @@ namespace XSharp.Engine
             int top = BinaryPrimitives.ReadUInt16LittleEndian(ram[0x1E5A..]);
             int bottom = BinaryPrimitives.ReadUInt16LittleEndian(ram[0x1E5C..]);
             int? opening = null;
-            if (left <= x && x <= right && top <= y && y <= bottom)
+            // $88:95C6 starts closing the view after the camera update.
+            // The next left edge can already be two pixels ahead of the view.
+            bool closing = follow && x < left && left - x <= 2 && left <= right &&
+                BinaryPrimitives.ReadUInt16LittleEndian(ram[0x1E5E..]) == right &&
+                BinaryPrimitives.ReadUInt16LittleEndian(ram[0x1E60..]) == right;
+            if ((left <= x || closing) && x <= right && top <= y && y <= bottom)
             {
                 // $80:E1B5 can be midway through widening a pinned view.
                 // Keep the effective pair for the first update and publish
@@ -116,6 +122,13 @@ namespace XSharp.Engine
             return y;
         }
 
+        private void SpawnImportedActor(Entity actor)
+        {
+            actor.Spawn();
+            spawnedEntities.Remove(actor);
+            CompleteEntitySpawn(actor);
+        }
+
         private void RestoreX1SmallEffects(ReadOnlySpan<byte> ram)
         {
             var slots = X1SmallEffects;
@@ -132,9 +145,7 @@ namespace XSharp.Engine
                     continue;
                 if (!slots.TryRestoreUntilDeath(actor, address, record))
                     throw new InvalidDataException("The imported small-effect slot already has an owner.");
-                actor.Spawn();
-                spawnedEntities.Remove(actor);
-                CompleteEntitySpawn(actor);
+                SpawnImportedActor(actor);
             }
         }
 
@@ -172,15 +183,37 @@ namespace XSharp.Engine
             RNG.UpdateSeed(BinaryPrimitives.ReadUInt16LittleEndian(ram[(start.PlayerSlot - 2)..]));
             Camera.SetOrigin(new Vector(start.CameraX, cameraY) + new Vector(Camera.Width, Camera.Width) * FixedSingle.HALF, false);
             Camera.StopMoving();
-            bool restored = enemies != null && start.PlayerInitialized && RestoreX1Jammingers(enemies, ram);
+            var restored = new System.Collections.Generic.HashSet<Type>();
+            if (enemies != null && start.PlayerInitialized)
+            {
+                if (RestoreX1Jammingers(enemies, ram))
+                    restored.Add(typeof(Jamminger));
+                foreach (var (type, import) in Content.GetX1ActorImporters(preparedEntityAssets))
+                    if (import(this, enemies, ram, SpawnImportedActor))
+                        restored.Add(type);
+                if (start.PlayerState == 0x1E && !player.EncounterHeld)
+                    throw new InvalidDataException("Could not restore the owner of the player's encounter hold.");
+
+                // The stored foreground position already includes the current
+                // shake. Keep camera logic in world space and add it once at draw.
+                RefreshEntityCameraShake();
+                if (entityCameraShakeOffset != Vector.NULL_VECTOR)
+                    Camera.SetOrigin(Camera.Origin - entityCameraShakeOffset, false);
+                X1DropImport.Restore(this, ram, SpawnImportedActor);
+            }
             foreach (var spawner in Entities.OfType<CameraEventSpawner>().ToArray())
-                spawner.RestartScan(restored ? static entity => entity is not Jamminger : null);
+                spawner.RestartScan(restored.Count == 0 ? null : entity => !restored.Contains(entity.GetType()));
         }
     }
 }
 
 namespace XSharp.Engine.Entities
 {
+    public abstract partial class Entity
+    {
+        internal void RestoreImportedAge(int age) => FrameCounter = age;
+    }
+
     public partial class Player
     {
         internal void AdvanceImportedTeleportClock() =>

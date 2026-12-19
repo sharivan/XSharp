@@ -38,17 +38,18 @@ and the level hash recorded there. All playback uses muted channels.
 The strict X1 host runs the entire chain without further alignment, and also
 starts individual segments to separate inherited drift. The first clip
 starts on the final READY state at 233. Frames 234 to 2415 are scored. The
-other local starts use the production partial BK2 importer. Clip 5 warms
-checkpoint 1 because checkpoint 2 is unavailable in the exported level.
-Clip 6 continues clip 5 because it starts in a scripted hold. Runs named
-`paced` supply the original update counter for diagnostics only. The
+other local starts use the production partial BK2 importer. Clips 5 and
+6 warm checkpoint 1 because checkpoint 2 is unavailable in the exported
+level. Clip 6 runs both as a continuation and as a standalone import.
+[Carrier imports](#independent-carrier-imports) cover these cases.
+Runs named `paced` supply the original update counter for diagnostics only. The
 `paced4` run carries the TAScar world forward through clips 5 and 6.
 It consumes every input in those two clips with the engine's own clock.
 It never imports their starting states or corrects the world at a
 boundary. The earlier external `paced4` logs ending at clip 4 must be
 regenerated for this comparison.
 
-The local results below count exact movement (X/Y and stored VX/VY with all
+The historical baseline below counts exact movement (X/Y and stored VX/VY with all
 fractional bits), rendered camera X/Y, and identical multisets of mapped
 enemy types and integer coordinates when either side contains any. No
 score measures all states. The host records logical and invisible entities,
@@ -64,6 +65,83 @@ do not establish their original-game identity or equivalence.
 | TAScar | 21/1170 | 21/1170 | 0/1170 |
 | Cars before Vile | 395/489 | 393/489 | 0/416 |
 | Vile continuation | 0/3107 | 0/3107 | 0/2509 |
+
+### Independent carrier imports
+
+The original Intro movies were cut at identical 8 KiB WRAM boundaries.
+The end of TAScar and the start of Cars before Vile agree byte for byte,
+as do the end of Cars before Vile and the start of Vile. A continuous
+run can therefore hide a missing import. The `cars` and `local6` runs
+use the production partial BK2 importer independently, with the original
+object slots enabled. The first observation precedes the first input.
+Its counters are reported under `initial`, separately from the input frames.
+
+* The optional X1 module restores the placed carrier from the active
+  $1A slot. $88:9439 follows the two page transfers. A saved flight
+  already has a hull, a direction, a bob phase, a turn countdown and
+  a delivery countdown. Replaying the page loads shifts every subsequent
+  delivery. $88:9459 uses the retired vehicle count to drive the encounter.
+* For the $06/$00 flight the foreground at (7222,256) includes a
+  three-pixel pulse. The logical left edge is 7219. The remaining ten ticks
+  and alternation bit are restored before resuming following. For the
+  $0A/$04 hold the foreground at (7210,256) trails the published left
+  limit by two pixels. The effective pair is 7212..7286, both requests
+  are 7286. $88:95A2 has already locked input. The importer requires a
+  compatible owner, restores X's retained speed and skips movement.
+* $81:D9A2 and $81:DDA8 update the stopped chassis and its shell
+  separately. The +$33 links are reciprocal. +$0C points into a runtime
+  event table, so it cannot identify the original placement. Only the
+  stationary unloaded pair is imported here. Both slots are retained
+  even while offscreen. The 28-tick timer and the shell's independent
+  animation survive the import. Destruction still rolls the drop normally.
+* $81:F35E has already initialized small effect $0F. Resume its own
+  validated animation cursor, delay, image and visibility as well as the
+  fixed-point position and velocity. Small explosions $02/$05 use the
+  durations at $AF:A85D. Their sound belongs to the original spawn.
+  The last two active bursts in Vile expire on updates 3 and 8.
+* $81:DFE0 handles supported pickups. The $1628 big ammo drop has 19
+  ticks left, a stored vertical velocity and an active blink phase.
+  Its last update sets phase $04 without advancing the animation cursor,
+  and the following update frees the slot.
+
+Cars before Vile now agrees on all 489 input updates for X's position,
+stored velocity, mapped controller, HP, rendered camera, carrier position
+and RNG. The comparison also agrees on 416 occupied vehicle samples, 162
+debris samples, 179 shot samples and 82 impact samples. These counts are
+updates with at least one relevant object. At update zero both the shell
+and chassis are active outside the view.
+
+For the same inputs and clock, the comparison also checks each imported
+update against the corresponding continuation from TAScar. It compares
+all `engine.csv` columns, treating the sprite list as a multiset of types
+and integer coordinates. Differences in enumeration order are irrelevant.
+Duplicate actors still count. This checks 489 updates for Cars before Vile
+and 3,107 for each continuation of Vile.
+
+Vile restores an already held X directly. The independent run matches the
+measured starting fields and the following 48 updates. It reaches the
+first music transfer at 49. XSharp continues running during the native
+upload, so the next carrier position and RNG differ on 50. In the separate
+`clock6` diagnostic, supplying the recorded holds and transfer boundaries
+brings the first measured player and camera difference to 2922, when the
+original changes scenes. This mode cannot certify autonomous timing.
+
+The unpaced Vile run matches motion, camera and HP together on 2,576 of
+3,107 inputs. Its player disappears at 2,906. The old continuation from
+Cars before Vile matched HP for 2,921 samples despite missing the encounter
+and matching zero motion samples. The new run matches HP for 2,905 and
+motion for 2,664, the same as the unpaced continuation from TAScar. Shot
+timing still differs on all 74 occupied samples in unpaced Vile. With the
+recorded clock it matches all 47. Occupancy counts include updates where
+only one side has a shot.
+
+See [video and logic clocks](video-holds.md) for 110 repeated logic samples
+over 8,720 video transitions, including the input edge at TAScar 582.
+The comparator checks the preceding scheduler flag and decompression
+remainder against the observed logic clock. Neither predicate drives
+normal gameplay. The new checks cover selected fields. In particular,
+the counts of hidden and logical entities still lack a complete mapping
+to the original's internal state.
 
 ### Intro checkpoint reload and dialogue
 
@@ -88,8 +166,9 @@ dotnet run -c Release --project tools/XSharp.X1MovieParity -- --intro-check-relo
 
 [Slot and contact measurements](slot-replay.json) cover all seven local
 segments, the uninterrupted chain and the diagnostic runs with supplied
-timing. The table above is the earlier baseline. These checks exclude the
-imported state itself and cannot establish whole-scene parity.
+timing. The table above is the earlier baseline. Only the independent
+carrier imports include a separate check of the starting state.
+These measurements cannot establish whole-scene parity.
 
 Addresses below refer to the USA Rev 1 movie revision. The older extraction
 revision used for the source tests has different addresses.
@@ -217,10 +296,10 @@ check its absence, dispatch phase or background composition.
 At the start of cars before Vile, the original still has a moving
 carrier ($0E68, type $1A, phase 2/6), a stopped chassis ($0EE8,
 type $11, phase 6/2) and its shell ($0F28, type $12, phase 6/2).
-The standalone partial importer restores none of the three. The
-camera alternates between 7222 and 7219 for the remainder of the
-arrival shake. Starting at this checkpoint misses the first pulse
-on input 2. Compare the `cars` and `paced4` entries separately.
+Before the carrier import, all three were missing on a standalone
+start. The camera alternates between 7222 and 7219 for the remainder
+of the arrival shake. The importer now preserves this pulse, including
+input 2. Compare the `cars` and `paced4` entries separately.
 
 Carrying TAScar forward restores that pulse and retains the original
 pair until retirement. The carrier uses the low bit of the imported
@@ -304,10 +383,10 @@ speed words of the previous occupant untouched. In clip 5, the full
 charge inherits +6 on 151 and launches at -8 on 157. The one created at
 415 inherits -6 and enters impact before it can launch.
 
-The current standalone `cars` run matches motion on 447/489 updates
-and camera on 443/489. Its missing actors still prevent any mapped
-position matches. The uninterrupted `chain` run diverges on input 249
-of clip 0. Its downstream controller counts can decrease as the path
+The old standalone `cars` run matched motion on 447/489 updates
+and camera on 443/489. Its missing actors prevented any mapped
+position matches. In that revision the uninterrupted `chain` run diverged
+on input 249 of clip 0. Downstream controller counts can decrease as the path
 changes (clip 3 fell from 163 to zero). These isolated state matches
 were already at different positions. The independently started clip 3
 still matches all 349 movement, controller, camera and HP samples.

@@ -30,6 +30,33 @@ public sealed partial class LadderGapPhysicsTests
     }
 
     [Theory]
+    [InlineData(126, 202, false, true)]
+    [InlineData(127, 202, false, true)]
+    [InlineData(125, 202, false, false)]
+    [InlineData(126, 220, false, false)]
+    [InlineData(126, 202, true, false)]
+    public void X1CameraImportAllowsOnePendingEncounterScrollOnly(
+        int current, int requested, bool inactive, bool pending)
+    {
+        const int left = 128, right = 202;
+        PinnedX1Player(240);
+        byte[] ram = new byte[8192];
+        void Word(int address, int value) =>
+            System.Buffers.Binary.BinaryPrimitives.WriteUInt16LittleEndian(ram.AsSpan(address), (ushort)value);
+        ram[0x1E49] = inactive ? (byte)0 : (byte)2;
+        Word(0x1E56, left);
+        Word(0x1E58, right);
+        Word(0x1E5A, 192);
+        Word(0x1E5C, 192);
+        Word(0x1E5E, requested);
+        Word(0x1E60, requested);
+        var initial = engine.CameraConstraintsBox;
+        engine.RestoreX1CameraState(ram, current, 192, 240);
+        Assert.Equal(pending ? new Box(left, 192, right - left + 256, 224) : initial,
+            engine.CameraConstraintsBox);
+    }
+
+    [Theory]
     [InlineData(18, 2, 240, 5, 256)]
     [InlineData(4, 3, 213, 0, 0)]
     public void X1CameraImportRestoresBothPairsAndDoesNotApplyThePulseTwice(

@@ -24,7 +24,7 @@ HOST = ROOT / 'tools/XSharp.X1MovieParity/bin/Release/net9.0-windows7.0/XSharp.X
 # Type $1A scrolls a background, $3C is a HUD portrait. Neither is a world sprite.
 ACTORS = {**PLACEMENTS, 0x12: 'RoadAttackerBody', 0x1B: 'RoadAttackerClamp',
           0x32: 'RoadAttackerPassenger', 0x33: 'Zero'}
-RUNS = [('chain', 0, 6), *[(f'local{i}', i, i) for i in range(1, 5)], ('cars', 5, 6),
+RUNS = [('chain', 0, 6), *[(f'local{i}', i, i) for i in range(1, 5)], ('cars', 5, 6), ('local6', 6, 6), ('clock6', 6, 6),
         *[(f'paced{i}', i, i) for i in (0, 1, 2)], ('paced4', 4, 6), ('clock4', 4, 6)]
 
 
@@ -43,7 +43,7 @@ def replay(captures, output):
     startup.wShowWindow = 0
     for name, first, last in RUNS:
         mode = '--intro-paced' if name.startswith('paced') else '--intro'
-        if name == 'clock4':
+        if name in ('clock4', 'clock6'):
             mode = '--intro-clock'
         subprocess.run([str(HOST), mode, str(captures), str(LEVEL), str(output / name), str(first), str(last)],
                        cwd=ROOT, startupinfo=startup, check=True, timeout=600)
@@ -523,8 +523,37 @@ def audit_smoke(entities, frame):
                 smokeVelocity=speeds == Counter((e['sprite']['vx'], e['sprite']['vy']) for e in actual))
 
 
+def audit_arrival_effects(entities, frame):
+    """Imported stationary pickups and ongoing small explosions, including release."""
+    expected = Counter()
+    for index, address in enumerate(range(0x1928, 0x1D08, 32)):
+        rec = frame[address:address+32]
+        if rec[0] and rec[10] == 2 and rec[11] == 5:
+            # $AF:A85D. Compare the script age even when two images coincide.
+            index3 = int.from_bytes(rec[20:22], 'little') - 0xA85D
+            durations = (1, 2, 3, 3, 3, 3, 3, 2, 2)
+            check(0 <= index3 < 3 * len(durations) and index3 % 3 == 0, 'Unknown explosion cursor')
+            age = sum(durations[:1 + index3 // 3]) - rec[19]
+            expected[index, int.from_bytes(rec[4:7], 'little') * 256,
+                     int.from_bytes(rec[7:10], 'little') * 256, age, min(age + 1, 21)] += 1
+    actual = Counter((e['effectSlot'], e['x'], e['y'], e['FrameCounter'], e['sprite']['frame'])
+                     for e in entities if e['type'] == 'X1SmallExplosionEffect' and not e['MarkedToRemove'])
+    pickups = Counter()
+    for address in range(0x1628, 0x1928, 48):
+        rec = frame[address:address+48]
+        # The timer reaches zero one tick before the slot becomes vacant.
+        if rec[0] and rec[10] == 1 and rec[1] in (2, 4) and rec[2:4] == bytes((4, 1)):
+            cursor = int.from_bytes(rec[20:22], 'little')
+            pickups[int.from_bytes(rec[4:7], 'little') * 256, int.from_bytes(rec[7:10], 'little') * 256,
+                    (cursor - 0xA819) // 3 * 2 + 2 - rec[19]] += 1
+    drops = Counter((e['x'], e['y'], e['sprite']['frame']) for e in entities
+                    if e['type'] == 'BigAmmoRecover' and not e['MarkedToRemove'])
+    return {'explosion': (bool(expected or actual), expected == actual),
+            'ammo': (bool(pickups or drops), pickups == drops)}
+
+
 def compare(rows, native, scene, first, last, trace, clip, *, imported=False):
-    # Frame zero and any aligned start are never scored.
+    # Keep import checks separate from the following controller updates.
     check([int(r['frame']) for r in rows] == list(range(first, last + 1)), 'Missing or reordered input')
     counts, diff = Counter(), {}
     uploads = {j: call['cue'] for call in audio_transfers(scene)
@@ -544,6 +573,12 @@ def compare(rows, native, scene, first, last, trace, clip, *, imported=False):
             if not equal:
                 diff.setdefault('musicUploadCue', j)
         logical, hidden, present, matches = audit_trace(sample, clip, j, frame)
+        if imported and clip == 6 and j <= 20:
+            for effect, (active, good) in audit_arrival_effects(sample['entities'], frame).items():
+                counts[effect + 'Present'] += int(active)
+                counts[effect + 'Match'] += int(good)
+                if not good:
+                    diff.setdefault(effect + 'Match', j)
         # The detached arm uses a single local crop instead of image 41.
         for name, kind, assembly, image, prefix, metric in (
                 ('RoadAttackerDebris', 15, None, True, 'debris', 'debrisMotionImage'),
@@ -739,6 +774,40 @@ def compare(rows, native, scene, first, last, trace, clip, *, imported=False):
     return dict(first=first, last=last, frames=len(rows), exact=dict(counts), firstMismatch=diff)
 
 
+def audit_video_holds(scene, rows, first, last):
+    """Explain repeated gameplay clocks from previous WRAM, never pace the engine here."""
+    data = memoryview(scene)
+    pending = tails = 0
+    for j in range(first, last + 1):
+        before = data[(j - 1) * SIZE:j * SIZE]
+        after = data[j * SIZE:(j + 1) * SIZE]
+        check(rows[j]['frame'] == j and rows[j]['lag'] == 0 and (after[0xB9E] - before[0xB9E]) % 256 == 1,
+              f'Unexpected input or video clock at {j}')
+        busy = before[0xB9D] == 0xFF
+        tail = before[0x90] == 3 and 0 < int.from_bytes(before[0xFA:0xFC], 'little') < 32
+        held = before[0xB9C] == after[0xB9C]
+        check(held == (busy or tail), f'Unexplained logic clock at {j}')
+        pending += int(busy)
+        tails += int(tail and not busy)
+    return dict(first=first, last=last, pending=pending, decompressionTail=tails)
+
+
+def check_continuation(continuous, standalone):
+    """Compare import and continuation with identical clocks and inputs."""
+    if standalone and int(standalone[0]['frame']) == 0:
+        standalone = standalone[1:]
+    check(len(continuous) == len(standalone) > 0, 'Incomplete arrival comparison')
+    for a, b in zip(continuous, standalone):
+        for field in a:
+            if field == 'actors':
+                # Allocation indices can differ. Preserve multiplicity at each position.
+                equal = sorted(a[field].split(';')) == sorted(b[field].split(';'))
+            else:
+                equal = a[field] == b[field]
+            check(equal, f"Arrival import changed {field} at {a['clip']}/{a['frame']}")
+    return len(continuous)
+
+
 def report(captures, output):
     groups = defaultdict(dict)
     for name, first, last in RUNS:
@@ -779,13 +848,28 @@ def score(captures, groups, traces):
         for name, by_clip in groups.items():
             if i not in by_clip:
                 continue
-            runs[name] = compare(by_clip[i], native, scene, first, last, traces[name], i,
-                                 imported=i != 0 and i == min(by_clip))
+            imported = i != 0 and i == min(by_clip)
+            rows = by_clip[i]
+            initial = None
+            if imported and i >= 5:
+                initial = compare(rows[:1], native, scene, 0, 0, traces[name], i, imported=True)
+                rows = rows[1:]
+            runs[name] = compare(rows, native, scene, first, last, traces[name], i, imported=imported)
+            if initial is not None:
+                runs[name]['initial'] = initial
             if label == 'Vile' and name in ('clock4', 'paced4'):
                 runs[name]['arrivalByLogicTick'] = audit_arrival(by_clip[i], scene, reference_clock=name == 'clock4')
                 runs[name]['capturePositionAndCameraByLogicTick'] = capture_motion(
                     by_clip[i], native, reference_clock=name == 'clock4')
-        clip = dict(clip=i, movie=source['movie'], runs=runs)
+        if i in (5, 6):
+            pairs = [('paced4', 'cars')]
+            if i == 6:
+                pairs.extend([('paced4', 'local6'), ('clock4', 'clock6')])
+            for carried, restored in pairs:
+                runs[restored]['continuationUpdates'] = check_continuation(groups[carried][i], groups[restored][i])
+        # The opening before dispatch and the stage exit run different schedulers.
+        holds = audit_video_holds(scene, native, first, 2719 if label == 'Vile' else last)
+        clip = dict(clip=i, movie=source['movie'], videoHolds=holds, runs=runs)
         if label == 'Vile':
             clip['audioTransfers'] = audio_transfers(scene)
         results.append(clip)
@@ -911,6 +995,42 @@ def check_regressions(result):
         check(handoff['exact'].get(metric) == 489, f'Carrier handoff regression: {metric}')
     for metric in ('actorsPresent', 'actorRoster', 'actorPositions', 'roadShellsPresent', 'roadShellsSample'):
         check(handoff['exact'].get(metric) == 416, f'Delivered cars regression: {metric}')
+    # Start from the savestate itself, without carrying the TAScar run forward.
+    cars = result['clips'][5]['runs']['cars']
+    for count, metrics in [
+            (489, ('carrierPosition', 'playerController', 'motionCameraHP', 'rng')),
+            (416, ('roadShellsSample', 'actorPositions', 'actorRoster')),
+            (162, ('debrisMotionImage',)), (179, ('busterMotion',))]:
+        for metric in metrics:
+            check(cars['exact'].get(metric) == count and metric not in cars['firstMismatch'],
+                  f"Independent carrier import regression: {metric} at {cars['firstMismatch'].get(metric)}")
+    for segment, name in ((5, 'cars'), (6, 'cars'), (6, 'local6'), (6, 'clock6')):
+        run = result['clips'][segment]['runs'][name]
+        check(run['continuationUpdates'] == run['frames'] == (489 if segment == 5 else 3107),
+              f'Incomplete continuation check: {segment} {name}')
+    for name, segment in (('cars', 5), ('local6', 6), ('clock6', 6)):
+        run = result['clips'][segment]['runs'][name]
+        initial = run['initial']
+        check(initial['first'] == initial['last'] == 0 and initial['frames'] == 1 and
+              not initial['firstMismatch'], f"Initial {name} import regression: {initial['firstMismatch']}")
+        for metric in ('playerController', 'motionCameraHP', 'rng', 'debrisMotionImage', 'carrierPosition'):
+            check(initial['exact'].get(metric) == 1, f'Missing initial {name} observation: {metric}')
+        if segment == 5:
+            check(initial['exact'].get('roadShellsSample') == initial['exact'].get('actorPositions') == 1,
+                  'The stopped pair must be active before the first input')
+            continue
+        for effect, present in (('ammo', 19), ('explosion', 7)):
+            check(initial['exact'].get(effect + 'Present') == 1 and run['exact'].get(effect + 'Present') == present
+                  and run['exact'].get(effect + 'Match') == 20, f'{name} {effect} import or release regression')
+        check(run['exact'].get('debrisPresent') == run['exact'].get('debrisMotionImage') == 20,
+              f'{name} debris lifetime or motion changed')
+        # Unpaced replay advances through the first audio transfer. Check
+        # progress up to that boundary without requiring a future mismatch.
+        prefix = 48 if name == 'local6' else 2921
+        for metric in ('motionCameraHP', 'rng', 'carrierPosition', 'playerController', 'musicUploadCue'):
+            check(run['firstMismatch'].get(metric, 3108) > prefix, f'{name} arrival regression: {metric}')
+    check([(clip['videoHolds']['pending'], clip['videoHolds']['decompressionTail']) for clip in result['clips']] ==
+          [(51, 2), (7, 0), (4, 0), (0, 0), (4, 2), (0, 0), (39, 1)], 'Unexpected Intro scheduler boundaries')
     calls = result['clips'][6]['audioTransfers']
     check([(c['cue'], c['entry'], c['returned'], c['resumed']) for c in calls] == [
         (0x23, 49, 58, 60), (0x24, 628, 637, 639),

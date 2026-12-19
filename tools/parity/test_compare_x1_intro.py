@@ -4,7 +4,8 @@ import json
 from pathlib import Path
 import unittest
 
-from compare_x1_intro import SIZE, audio_transfers, audit_arrival, audit_jump_guns, audit_trace, capture_motion, compare
+from compare_x1_intro import (SIZE, audio_transfers, audit_arrival, audit_arrival_effects, audit_jump_guns,
+                              audit_trace, audit_video_holds, capture_motion, check_continuation, compare)
 
 
 class IntroTests(unittest.TestCase):
@@ -14,6 +15,60 @@ class IntroTests(unittest.TestCase):
         self.row = dict(frame=1, x65536=65536, y65536=131072, vx65536=0, vy65536=0,
                         cameraX=1, cameraY=2, hp=4, rng=3, state='STAND', alive='True', actors='')
         self.trace = dict(clip=3, frame=1, entities=[])
+
+    def test_continuation_compares_all_updates_and_preserves_actor_multiplicity(self):
+        row = dict(self.row, clip=5, actors='A:1:2;B:3:4;A:1:2')
+        start = dict(row, frame=0)
+        other = dict(row, actors='A:1:2;A:1:2;B:3:4')
+        self.assertEqual(check_continuation([row], [start, other]), 1)
+        for change in (dict(x65536=65537), dict(actors='A:1:2;B:3:4'), dict(cameraY=3), dict(state='WALK')):
+            with self.assertRaisesRegex(ValueError, 'Arrival import changed'):
+                check_continuation([row], [start, dict(other, **change)])
+        with self.assertRaisesRegex(ValueError, 'Incomplete arrival comparison'):
+            check_continuation([row], [start])
+
+    def test_video_holds_check_the_preceding_task_and_the_actual_clock(self):
+        rows = [None, dict(frame=1, lag=0)]
+        self.scene[0xB9D] = 255
+        self.scene[SIZE + 0xB9E] = 1
+        self.assertEqual(audit_video_holds(self.scene, rows, 1, 1)['pending'], 1)
+        self.scene[0xB9D] = 0
+        self.scene[0x90] = 3
+        self.scene[0xFA] = 12
+        self.assertEqual(audit_video_holds(self.scene, rows, 1, 1)['decompressionTail'], 1)
+        self.scene[0xFA] = 32
+        with self.assertRaisesRegex(ValueError, 'Unexplained logic clock'):
+            audit_video_holds(self.scene, rows, 1, 1)
+        self.scene[SIZE + 0xB9C] = 1
+        self.assertEqual(audit_video_holds(self.scene, rows, 1, 1)['decompressionTail'], 0)
+        self.scene[SIZE + 0xB9E] = 0
+        with self.assertRaisesRegex(ValueError, 'video clock'):
+            audit_video_holds(self.scene, rows, 1, 1)
+
+    def test_import_tracks_the_last_occupied_slot_and_the_animation_cursor(self):
+        ram = memoryview(self.scene)[:SIZE]
+        ram[0x1948:0x1968] = bytes.fromhex(
+            '01010000407e1c7cb3010205a80e81000024000172a8088b0000000140f94000')
+        ram[0x1628:0x1658] = bytes.fromhex(
+            '0102040100371cefb901010074fb8100002400021ca807820000000090fc3700'
+            'a5d8371cb90113d80000060400103500')
+        impact = dict(type='X1SmallExplosionEffect', MarkedToRemove=False, effectSlot=1,
+                      x=0x1c7e40 * 256, y=0x1b37c * 256, FrameCounter=19, sprite=dict(frame=20))
+        item = dict(type='BigAmmoRecover', MarkedToRemove=False,
+                    x=0x1c3700 * 256, y=0x1b9ef * 256, sprite=dict(frame=2))
+        actors = [impact, item]
+        self.assertEqual(audit_arrival_effects(actors, ram),
+                         {'explosion': (True, True), 'ammo': (True, True)})
+        impact['effectSlot'] = 2
+        self.assertEqual(audit_arrival_effects(actors, ram)['explosion'], (True, False))
+        ram[0x1629] = 4
+        self.assertEqual(audit_arrival_effects(actors, ram)['ammo'], (True, True))
+        item['sprite']['frame'] = 6
+        self.assertEqual(audit_arrival_effects(actors, ram)['ammo'], (True, False))
+        ram[0x1628] = 0
+        self.assertEqual(audit_arrival_effects(actors, ram)['ammo'], (True, False))
+        actors.pop()
+        self.assertEqual(audit_arrival_effects(actors, ram)['ammo'], (False, True))
 
     def test_teleport_contact_is_still_the_beam_before_the_landing_pose(self):
         self.native[1].update(state=0x22, substate=2)

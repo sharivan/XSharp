@@ -11,7 +11,7 @@ using XSharp.Math.Fixed.Geometry;
 namespace XSharp.Enemies.X1;
 
 /// <summary>X1 Intro driver, moving platform and stopped chassis.</summary>
-public sealed class RoadAttacker : OriginalAnimatedEnemy, ILinkedSpawn, IX1BusterTarget, IPlayerUpdateObserver, IPlayerSolidContactSource
+public sealed partial class RoadAttacker : OriginalAnimatedEnemy, ILinkedSpawn, IX1BusterTarget, IPlayerUpdateObserver, IPlayerSolidContactSource
 {
     public static EnemyDefinition Data { get; } = new(typeof(RoadAttacker), new(EnemyMotion.Charge, EnemyAttack.Horizontal, EnemyDefense.Normal, Health: 5, Damage: 2, Speed: 2, Range: 240, Period: 100, Active: 72, JumpSpeed: 4, ShotSpeed: 4), nativeAnimation: true);
     public override EnemyDefinition Definition => Data;
@@ -48,6 +48,18 @@ public sealed class RoadAttacker : OriginalAnimatedEnemy, ILinkedSpawn, IX1Buste
         CheckCollisionWithWorld = CheckCollisionWithSolidSprites = false;
         coasting = sampledRider = false;
         shellBlockingSide = Direction.NONE;
+        if (importedMotion != null)
+        {
+            motion = importedMotion;
+            importedMotion = null;
+            Direction = motion.Right ? Direction.RIGHT : Direction.LEFT;
+            OriginalAnimation = motion.Wheels;
+            Health = motion.HP;
+            coasting = true;
+            ContactDamage = 0;
+            CollisionData = CollisionData.SOLID;
+            return;
+        }
         Direction = Direction.LEFT;
         motion = new(Origin, Carrier?.Target != null);
         OriginalAnimation = motion.Wheels;
@@ -130,7 +142,7 @@ public sealed class RoadAttacker : OriginalAnimatedEnemy, ILinkedSpawn, IX1Buste
         // $81:D551 dispatches exactly one phase. For a camera placement
         // $81:D5E1 initialized both slots this tick. The first terrain step
         // ($81:D6F1) belongs to the next dispatch. Weapon hits still run.
-        if (ControllerAge == 1 && SpawnOnCameraColumn && Carrier?.Target == null)
+        if (ControllerAge == 1 && SpawnOnCameraColumn && Carrier?.Target == null && motion.Phase == 2)
         {
             if (Engine.Player is { } player)
                 CheckRetirement(player);

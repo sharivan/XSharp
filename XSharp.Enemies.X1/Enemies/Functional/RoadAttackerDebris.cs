@@ -1,4 +1,5 @@
 using System;
+using System.Buffers.Binary;
 using XSharp.Enemies.Common.Native;
 using XSharp.Engine;
 using XSharp.Engine.Entities;
@@ -12,6 +13,45 @@ namespace XSharp.Enemies.X1;
 internal sealed class RoadAttackerDebris : Sprite, IX1MovingPoolEffect
 {
     public int NativeSlot { get; private set; } = -1;
+
+    private bool? importedVisibility;
+
+    // $81:F35E has already run. Resolve the saved cursor through the piece's
+    // own script, never by jumping to a pointer supplied by the movie.
+    internal static Sprite? Import(BaseEngine engine, int slot, ReadOnlySpan<byte> record)
+    {
+        if (record.Length != 32 || record[0] != 1 || record[1] != 1 || record[10] != 0x0F ||
+            record[11] >= Parts.Length || record[19] == 0 || record[22] != 0x1F || record[30] != 64)
+            return null;
+
+        int piece = record[11];
+        ushort cursor = BinaryPrimitives.ReadUInt16LittleEndian(record[20..]);
+        var script = new NativeSpriteAnimation();
+        script.Set(Art.Table, Parts[piece].Selector, Art.Read);
+        // The longest of the $1F fragment cycles lasts 255 updates.
+        for (int i = 0; i < byte.MaxValue; i++)
+        {
+            if (script.ScriptAddress == cursor && script.Remaining == record[19] &&
+                script.Flags == record[15] && script.Frame == (record[23] & 127))
+            {
+                RoadAttackerDebris part = engine.Entities.Create<RoadAttackerDebris>();
+                if (part == null)
+                    return null;
+                part.NativeSlot = slot;
+                part.piece = piece;
+                part.facing = (record[17] & 64) != 0 ? Direction.RIGHT : Direction.LEFT;
+                part.Origin = (FixedSingle.FromPixelsAndSubPixels(BinaryPrimitives.ReadUInt16LittleEndian(record[5..]), record[4]),
+                    FixedSingle.FromPixelsAndSubPixels(BinaryPrimitives.ReadUInt16LittleEndian(record[8..]), record[7]));
+                part.initialVelocity = (FixedSingle.FromSubpixels(BinaryPrimitives.ReadInt16LittleEndian(record[26..])),
+                    FixedSingle.FromSubpixels(-BinaryPrimitives.ReadInt16LittleEndian(record[28..])));
+                part.animation = script;
+                part.importedVisibility = (record[14] & 128) != 0;
+                return part;
+            }
+            script.Advance(Art.Table & 0xff0000, Art.Read);
+        }
+        return null;
+    }
 
     internal static void Emit(BaseEngine engine, Vector origin, Direction direction, int phase)
     {
@@ -91,10 +131,12 @@ internal sealed class RoadAttackerDebris : Sprite, IX1MovingPoolEffect
         CheckTouchingEntities = CheckCollisionWithWorld = CheckCollisionWithSolidSprites = false;
         KillOnOffscreen = false;
         // $81:F35E initializes the image and returns before the display pass.
-        Visible = false;
+        Visible = importedVisibility ?? false;
         Direction = facing;
         Velocity = initialVelocity;
-        animation.Set(Art.Table, Parts[piece].Selector, Art.Read);
+        if (!importedVisibility.HasValue)
+            animation.Set(Art.Table, Parts[piece].Selector, Art.Read);
+        importedVisibility = null;
         Sync();
     }
 
