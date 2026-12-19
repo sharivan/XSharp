@@ -21,9 +21,13 @@ public abstract partial class Enemy
     internal bool HoldsGravityWell(Sprite source) =>
         gravityReaction is { Rising: true } && !Visible && Alive && !MarkedToRemove && gravitySource.Target == source;
 
+    /// <summary>Some bosses own a separate field response in their combat controller.</summary>
+    protected virtual bool TryBindGravityField(Sprite source, bool charged) => false;
+
     internal void BindGravityWell(Sprite source, bool charged, byte delay)
     {
         if (delay == 0 || gravityReaction != null || !Alive || MarkedToRemove || Broke || IsCrystallized) return;
+        if (TryBindGravityField(source, charged)) return;
         var response = GetGravityWellReaction(charged);
         if (response == GravityWellReaction.None) return;
         gravitySource = Engine.Entities.GetReferenceTo(source);

@@ -8,6 +8,13 @@ public interface IEnemyProjectile
 {
     /// <summary>Skip this slot during shield intersection tests (X3 actor flag $40).</summary>
     bool ExcludeFromShieldScan => false;
+
+    /// <summary>Native +$28 for shots that handle player contact themselves.
+    /// Null uses the enemy's ContactDamage. Zero stops a matching X3 scan.</summary>
+    byte? ShieldResponse => null;
+
+    /// <summary>Notify the owner before the shield removes the intercepted slot.</summary>
+    void OnShieldIntercepted() { }
 }
 
 /// <summary>Incoming contact from an original projectile pool. Body event IDs

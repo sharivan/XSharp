@@ -137,6 +137,28 @@ public class X3BlastHornetControlTests
         Assert.Equal(14, body.OrbitIndex);
     }
 
+    [Theory]
+    [InlineData(0)]
+    [InlineData(5)]
+    public void VolleyAttemptsExhaustTheByteReusedForTheFirstTrackerDelay(int slots)
+    {
+        var body = CompleteDive(12);
+        body.Advance(Normal);
+        Run(body, 22);
+        var volley = body.Advance(Normal with { FreeShots = slots, Damage = 1 }).Shots;
+        Assert.Equal(slots, volley.Count);
+        Assert.Equal(0, body.Timer);
+        for (int i = 0; body.State != Phase.TrackerDelay && i < 900; i++)
+            body.Advance(Normal with { Contact = body.State == Phase.Dive });
+        Assert.Equal(Phase.TrackerDelay, body.State);
+        Assert.Equal(0, body.Timer);
+        Run(body, 1);
+        Assert.Equal(255, body.Timer);
+        Run(body, 254);
+        Assert.Equal(1, body.Timer);
+        Assert.Equal(ShotKind.Tracker, body.Advance(Normal).Shots.Kind);
+    }
+
     [Fact]
     public void LowHealthUsesTrackerAndFailedBeeAllocationDoesNotConsumeTheCounter()
     {

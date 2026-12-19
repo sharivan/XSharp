@@ -11,19 +11,13 @@ The supplied revision has SHA-1 B226F7EC59283B05C1E276E2F433893F45027CAC. The ev
 * $39:9FEB..A0D6 and $39:A1A1..A298 issue projectile $21 requests. A volley makes five attempts. The tracker gets one attempt and the bee count decrements only for successful allocations. The child dispatcher at $08:A0D7 distinguishes the three requests. $08:A347, $08:A367, $08:A50E and $08:A527 explain the parent's completion inputs. A tracker termination before the first bee still allows that first bee.
 * $39:9E4D and $39:A0D7..A15F separate lethal contact, velocity reset, accelerated fall, floor contact, a 30-update countdown which starts on contact, external defeat effects and a single removal.
 
-## Caller responsibilities and limits
+## Stage integration
 
-The input supplies the logic counter, random byte on demand, current stage and loading flags, resolved contact and corrected origin, net damage, slot availability and child notifications. Use the returned UsedRandom flag to consume a draw. The batch origin is an integer spawn position. FirstArgument identifies the first successfully allocated volley or bee when Count is positive. Tracker allocation has no argument. ReturnedBees counts retirements since the previous body update. TrackerFinished combines the two terminal tracker flags for the body decision.
-
-This standalone controller does not register an encounter, run the child AI, resolve weapon immunities or special interruptions, or drive the room, audio, graphics or defeat effects. The host must determine the active-volley gate. Animation tracks control markers, not displayed poses. Save/load, host ordering, terrain and live parity remain unverified.
-
-## Regression evidence
-
-X3BlastHornetControlTests covers adjacent entry and fill states, both orbit decisions, fixed-point velocity and return bounds, the 19/20 HP split, full and partially available pools, tracker completion, and single removal. These are deterministic body tests. No runtime capture or whole-fight comparison was made.
-
-| Start | Length in bytes | SHA-256 |
-| --- | ---: | --- |
-| 399BA9 | 1790 | C0A8ECF71AEFC603425EDEEAA6051D05C8777C79F31F70E025B7599747B37051 |
-| 06EAE5 | 384 | 504B6F6917A699404EEC537496DCA00288B99B35C3CB8F5EE033B3F73D3135D9 |
-| 3FB041 | 396 | 64FDAE61C172536485667FAB7B4E1A3F4C997414D4A9BEEFFC52083BF7AB9B12 |
-| 08A0D7 | 1160 | F62D5CC5F300822D9784BAC01010B059FBA7575A89E594E30E518F8DAC0EDDFB |
+The [actor](../encounters/X3-BlastHornet.md) supplies the gameplay clock,
+lazy RNG draw, camera and room state, resolved terrain, weapon and player
+contacts, free shot slots and child notifications. It restores a dive from
+a snapshot in the packaged regression. [Detailed source notes](X3-BlastHornet-details.md)
+cover the projectile dispatchers, attack timers and remaining limits.
+The tracker combines expiry and lock only for the body decision. The
+individual bits remain available to bees. The timer consumed by the five
+volley attempts wraps from 0 to 255 on the next tracker delay.

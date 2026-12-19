@@ -167,21 +167,7 @@ public sealed class BlizzardBuffalo : Boss, ICameraShakeSource
         SyncPosition();
         if (!Control.Visible) return;
         HitResponse = HitResponse.ACCEPT;
-        OfferFirstShot(this);
-    }
-
-    internal static void OfferFirstShot(Enemy target)
-    {
-        foreach (var actor in Engine.Entities)
-        {
-            if (actor is not Weapon { Alive: true, MarkedToRemove: false } shot || shot.Shooter != Engine.Player)
-                continue;
-            if (shot is INativeWeaponAttack { WeaponGame: OriginalGame.X3 } native &&
-                Contact.StopsWeaponScan(native.NativeWeaponIndex)) break;
-            if (!shot.CanHit(target)) continue;
-            shot.Hit(target);
-            break;
-        }
+        X3BossProjectiles.OfferFirstShot(this);
     }
 
     private static byte? WeaponColumn(Sprite attacker) =>
@@ -214,6 +200,10 @@ public sealed class BlizzardBuffalo : Boss, ICameraShakeSource
 
     protected override FixedSingle GetWeaponDamage(Sprite attacker, FixedSingle damage)
     {
+        // $04:CF7B latches column 05 from the accepted beam's receiver.
+        // OnHurt asks for it after OnDamaged has installed the flash row.
+        if (attacker is X3SaberWeapon { NativeWeaponIndex: 5 })
+            return base.GetWeaponDamage(attacker, damage);
         if (damage > 0 && Response(attacker) is byte code)
             return code == Contact.Reflect ? 0 : code;
         return base.GetWeaponDamage(attacker, damage);

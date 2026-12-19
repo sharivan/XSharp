@@ -27,7 +27,7 @@ public sealed class BlastHornetControl
         bool Loading = false, bool EffectSlotFree = true, int FreeShots = 8,
         bool Contact = false, Vector? CorrectedOrigin = null, int Damage = 0,
         bool VolleyActive = false, bool TrackerFinished = false, int ReturnedBees = 0,
-        bool DefeatComplete = false);
+        bool DefeatComplete = false, Func<byte>? Draw = null);
 
     /// <summary>Projectile $21 requests. Volley arguments increment for each allocated slot.</summary>
     public readonly record struct ShotBatch(ShotKind Kind, Vector Origin, int Attempts, int Count, int FirstArgument);
@@ -49,6 +49,9 @@ public sealed class BlastHornetControl
     public int Animation { get; private set; }
     public int AnimationAge { get; private set; }
 
+    public BlastHornetGravityControl Gravity { get; private set; } = new();
+    public int FlashTicks { get; private set; }
+    public int Receiver { get; private set; } = 0x12;
     private int braking;
     private bool reverse, trackerFinished, beesReturned, landed;
 
@@ -92,7 +95,48 @@ public sealed class BlastHornetControl
             AnimationAge = Animation == 6 ? 71 : 0;
     }
 
-    public Output Advance(Input input)
+    internal void TakeHit(int health)
+    {
+        Health = System.Math.Max(0, health);
+        if (Health == 0)
+        {
+            State = Phase.Defeat;
+            Select(8);
+        }
+        else
+        {
+            Receiver = 1;
+            FlashTicks = 60;
+        }
+    }
+
+    internal BlastHornetGravityControl.Result AdvanceGravity(int clock, bool fieldActive, bool chargedFlag,
+        Func<Vector, Vector?> floor)
+    {
+        var result = Gravity.Advance(Origin, Velocity, Health, clock, fieldActive, floor, chargedFlag);
+        Origin = result.Position;
+        Velocity = result.Velocity;
+        Health = result.Health;
+        FlashTicks = Gravity.FlashTicks;
+        if (result.StartPose) Select(8);
+        switch (result.Transition)
+        {
+            case BlastHornetGravityControl.Transition.Defeat:
+                TakeHit(0);
+                TickAnimation();
+                break;
+            case BlastHornetGravityControl.Transition.Resume:
+                State = Phase.Pullback;
+                Select(4);
+                break;
+            default:
+                if (result.TickAnimation) TickAnimation();
+                break;
+        }
+        return result;
+    }
+
+    public Output Advance(Input input, Action? resolveContacts = null)
     {
         switch (State)
         {
@@ -133,15 +177,12 @@ public sealed class BlastHornetControl
         }
 
         bool fighting = (int) State >= (int) Phase.Rise;
+        if (fighting && FlashTicks > 0 && --FlashTicks == 0) Receiver = 0x12;
         Output result = fighting ? AdvanceFight(input) : AdvanceEntry();
-        if (fighting && input.Damage > 0)
+        if (fighting)
         {
-            Health = System.Math.Max(0, Health - input.Damage);
-            if (Health == 0)
-            {
-                State = Phase.Defeat;
-                Select(8);
-            }
+            resolveContacts?.Invoke();
+            if (input.Damage > 0) TakeHit(Health - input.Damage);
         }
 
         // $39:9D30 and $39:9DF6 both test the incoming marker before $04:B94A.
@@ -229,7 +270,7 @@ public sealed class BlastHornetControl
                 Fly(input.LogicCounter, false);
                 if (OrbitIndex is 16 or 144)
                 {
-                    if ((input.RandomByte & 15) != 0)
+                    if (((input.Draw?.Invoke() ?? input.RandomByte) & 15) != 0)
                     {
                         State = Phase.DiveWindup;
                         Select(6);
@@ -256,7 +297,7 @@ public sealed class BlastHornetControl
                 break;
             case Phase.Pullback when EndMarker:
                 Select(4);
-                OrbitIndex = (input.RandomByte & 128) + 16;
+                OrbitIndex = ((input.Draw?.Invoke() ?? input.RandomByte) & 128) + 16;
                 // $39:9F1C uses the table Y directly. Only ordinary flight adds eight.
                 ReturnTarget = PathPoint(OrbitIndex, 0);
                 Velocity = AimVelocity(ReturnTarget, 1);
@@ -273,6 +314,9 @@ public sealed class BlastHornetControl
                 break;
             case Phase.VolleyRelease when ReleaseMarker:
                 int first = (Aim(input.Player) - 2) & 31;
+                // $39:A013..A01D decrements $39 for all five attempts,
+                // even when the shot pool has no remaining slots.
+                Timer = 0;
                 State = Phase.VolleyEnd;
                 return Shoot(input, ShotKind.Volley, 32, -15, 5, first);
             case Phase.VolleyEnd when EndMarker:
@@ -324,7 +368,8 @@ public sealed class BlastHornetControl
         switch (State)
         {
             case Phase.TrackerDelay:
-                if (--Timer != 0)
+                Timer = (Timer - 1) & 255;
+                if (Timer != 0)
                     break;
                 BeesRemaining = 4;
                 trackerFinished = beesReturned = false;
@@ -415,16 +460,16 @@ public sealed class BlastHornetControl
         new((Origin.X.Floor() & ~255) + PathX[index], (Origin.Y.Floor() & ~255) + PathY[index & 127] + yOffset);
 
     // $04:D308/D323 with X3 octants at $06:B42C and components at $06:E18E.
-    private int Aim(Vector target) => NativeAim32.Select(
-        (ushort) Origin.X.Floor(), (ushort) Origin.Y.Floor(), (ushort) target.X.Floor(), (ushort) target.Y.Floor(),
+    private int Aim(Vector target) => Aim(Origin, target);
+
+    public static int Aim(Vector origin, Vector target) => NativeAim32.Select(
+        (ushort) origin.X.Floor(), (ushort) origin.Y.Floor(), (ushort) target.X.Floor(), (ushort) target.Y.Floor(),
         static index => Octants[index]);
 
-    private Vector AimVelocity(Vector target, int scale)
-    {
-        int angle = Aim(target);
-        return new(FixedSingle.FromSubpixels(scale * Component(angle)),
-            FixedSingle.FromSubpixels(-scale * Component(angle + 8)));
-    }
+    private Vector AimVelocity(Vector target, int scale) => VelocityFor(Aim(target)) * scale;
+
+    public static Vector VelocityFor(int angle) =>
+        new(FixedSingle.FromSubpixels(Component(angle)), FixedSingle.FromSubpixels(-Component(angle + 8)));
 
     private static int Component(int angle)
     {

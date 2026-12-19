@@ -228,15 +228,19 @@ public sealed class X3FrostShieldWeapon : Weapon, INativeWeaponAttack, IPlayerFi
         {
             var shot = (Enemy)Engine.Entities[shots[i]];
             var bounds = shot.Hitbox;
-            // +28 is the projectile contact byte. HitResponse only governs
-            // incoming weapon damage and can be IGNORE on destructible shots.
-            var response = (byte)System.Math.Clamp(shot.ContactDamage.Floor(), 0, 255);
+            // +28 is independent of HitResponse, which governs incoming weapon damage.
+            var projectile = (IEnemyProjectile)shot;
+            byte response = projectile.ShieldResponse ?? (byte)System.Math.Clamp(shot.ContactDamage.Floor(), 0, 255);
             slots[i] = new(bounds.Width > 0 && bounds.Height > 0 ? bounds : null, response,
-                ((IEnemyProjectile)shot).ExcludeFromShieldScan);
+                projectile.ExcludeFromShieldScan);
         }
         charge.Step(input, Resolve, slots);
         if (charge.InterceptedSlot >= 0)
-            Engine.Entities[shots[charge.InterceptedSlot]].Kill();
+        {
+            var intercepted = Engine.Entities[shots[charge.InterceptedSlot]];
+            ((IEnemyProjectile)intercepted).OnShieldIntercepted();
+            intercepted.Kill();
+        }
     }
 
     private void Sync()

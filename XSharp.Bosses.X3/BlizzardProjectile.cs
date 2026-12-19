@@ -17,7 +17,6 @@ namespace XSharp.Bosses.X3;
 /// <summary>X3 projectile $20. Each allocation owns one ice or beam simulation.</summary>
 public sealed class BlizzardProjectile : Enemy, INativeProjectileContact
 {
-    private const int SlotCount = 8;
     private EntityReference<BlizzardBuffalo> owner;
     public IceShot? Ice { get; private set; }
     public BlizzardBeamControl? Beam { get; private set; }
@@ -35,16 +34,7 @@ public sealed class BlizzardProjectile : Enemy, INativeProjectileContact
         Engine.PrecacheEntityAssets<BlizzardFreeze>();
     }
 
-    public static bool HasFreeSlot()
-    {
-        if (Engine.Entities.Count >= Consts.MAX_ENTITIES) return false;
-        int remaining = SlotCount;
-        foreach (var actor in Engine.Entities)
-            if (actor is INativeProjectileContact { ProjectileGame: OriginalGame.X3 } &&
-                (actor.Alive || actor.Spawning) && !actor.MarkedToRemove && --remaining == 0)
-                return false;
-        return true;
-    }
+    public static bool HasFreeSlot() => X3BossProjectiles.FreeSlots() > 0;
 
     public static bool TryLaunch(BlizzardBuffalo body, Body.Projectile shot)
     {
@@ -174,7 +164,7 @@ public sealed class BlizzardProjectile : Enemy, INativeProjectileContact
                 if (probe)
                 {
                     HitResponse = HitResponse.ACCEPT;
-                    BlizzardBuffalo.OfferFirstShot(this);
+                    X3BossProjectiles.OfferFirstShot(this);
                     HitResponse = HitResponse.IGNORE;
                 }
             }
@@ -224,7 +214,7 @@ public sealed class BlizzardProjectile : Enemy, INativeProjectileContact
         Direction = Ice.Right ? Direction.RIGHT : Direction.LEFT;
         // Physical attacks can have been accepted before this explicit shot scan.
         if (Health == Ice.Health)
-            BlizzardBuffalo.OfferFirstShot(this);
+            X3BossProjectiles.OfferFirstShot(this);
         return Ice.Health - Health.Floor();
     }
 

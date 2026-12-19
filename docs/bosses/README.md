@@ -19,8 +19,9 @@ Aclanda setting.
 
 [Overdrive Ostrich](review/X2-OverdriveOstrich.md) now uses the optional X2
 module on stages 07 and 12. Its two packaged-map regressions complement
-the controller tests. [Blizzard Buffalo](encounters/X3-BlizzardBuffalo.md)
-uses the optional X3 module on stage 02 with a packaged checkpoint test.
+the controller tests. [Blast Hornet](encounters/X3-BlastHornet.md) on stage
+01 and [Blizzard Buffalo](encounters/X3-BlizzardBuffalo.md) on stage 02
+use the optional X3 module with packaged checkpoint tests.
 The other X2 and X3 controllers below still need host work.
 A module can be loaded while its registry is empty. Activation also requires the level and door
 handoff, presentation, collisions, child entities, audio, and defeat or
@@ -59,7 +60,7 @@ a separate implementation and is outside this batch.
 | [X2 Overdrive Ostrich](review/X2-OverdriveOstrich.md) | Run, jump, volleys and Crystal Hunter recoil | [Code](../../XSharp.Bosses.X2/Controllers/OverdriveOstrichControl.cs) | [Tests](../../XSharp.Tests/X2OverdriveOstrichControlTests.cs) |
 | [X2 Wheel Gator](review/X2-WheelGator.md) · [Room](encounters/X2-WheelGator.md) | Dive, capture, guard, drill, counter and arena waves | [Code](../../XSharp.Bosses.X2/Controllers/WheelGatorControl.cs) | [Tests](../../XSharp.Tests/X2WheelGatorControlTests.cs) |
 | [X2 Wire Sponge](review/X2-WireSponge.md) · [Room](encounters/X2-WireSponge.md) | Range decisions, jump, hook, guard, seeds and charge | [Code](../../XSharp.Bosses.X2/Controllers/WireSpongeControl.cs) | [Tests](../../XSharp.Tests/X2WireSpongeControlTests.cs) |
-| [X3 Blast Hornet](review/X3-BlastHornet.md) · [Room](encounters/X3-BlastHornet.md) | Entry, orbit, dive and swarm requests | [Code](../../XSharp.Bosses.X3/Controllers/BlastHornetControl.cs) | [Tests](../../XSharp.Tests/X3BlastHornetControlTests.cs) |
+| [X3 Blast Hornet](review/X3-BlastHornet.md) · [Room](encounters/X3-BlastHornet.md) | Stage 01, dive, volley, tracker, bees, Gravity Well and defeat | [Code](../../XSharp.Bosses.X3/Controllers/BlastHornetControl.cs) | [Tests](../../XSharp.Tests/X3BlastHornetControlTests.cs) |
 | [X3 Blizzard Buffalo](review/X3-BlizzardBuffalo.md) · [Room](encounters/X3-BlizzardBuffalo.md) | Rush, grab, volleys, beam and interruptions | [Code](../../XSharp.Bosses.X3/Controllers/BlizzardBuffaloControl.cs) | [Tests](../../XSharp.Tests/X3BlizzardBuffaloControlTests.cs) |
 | [X3 Crush Crawfish](review/X3-CrushCrawfish.md) · [Room](encounters/X3-CrushCrawfish.md) | Descent, dash, capture, escape, claw and shots | [Code](../../XSharp.Bosses.X3/Controllers/CrushCrawfishControl.cs) | [Tests](../../XSharp.Tests/X3CrushCrawfishControlTests.cs) |
 | [X3 Gravity Beetle](review/X3-GravityBeetle.md) · [Room](encounters/X3-GravityBeetle.md) | Jump, landing decisions, rush and throws | [Code](../../XSharp.Bosses.X3/Controllers/GravityBeetleControl.cs) | [Tests](../../XSharp.Tests/X3GravityBeetleControlTests.cs) |

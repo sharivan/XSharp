@@ -240,8 +240,10 @@ and reproduction of the original damage freeze remain separate checks.
 
 The held, dry shield scans before reattachment ($01:BC29, $04:CC0E).
 The contact byte at +28 is independent of how the projectile responds to
-incoming buster hits. XSharp maps it to ContactDamage and maps flag $40
-to ExcludeFromShieldScan. Shared EnemyShot actors participate without
+incoming buster hits. XSharp uses IEnemyProjectile.ShieldResponse when
+supplied, with ContactDamage as the default. Hornet's tracker uses 2 and
+its bees and volley use 3. The shield notifies the owner before retiring
+the first matching slot. Flag $40 maps to ExcludeFromShieldScan. Shared EnemyShot actors participate without
 claiming a native ID. Native X2 dispatchers expose projectile slot order
 through ControllerPriority. Ties follow entity enumeration order.
 
