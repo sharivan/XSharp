@@ -19,7 +19,7 @@ HOST = ROOT / 'tools/XSharp.X1MovieParity/bin/Release/net9.0-windows7.0/XSharp.X
 ACTORS = {**PLACEMENTS, 0x12: 'RoadAttackerBody', 0x1B: 'RoadAttackerClamp',
           0x32: 'RoadAttackerPassenger', 0x33: 'Zero'}
 RUNS = [('chain', 0, 6), *[(f'local{i}', i, i) for i in range(1, 5)], ('cars', 5, 6),
-        *[(f'paced{i}', i, i) for i in (0, 1, 2, 4)]]
+        *[(f'paced{i}', i, i) for i in (0, 1, 2)], ('paced4', 4, 6)]
 
 
 def check(ok, message):
@@ -72,6 +72,22 @@ def audit_trace(trace, clip, frame, memory):
     return logical, hidden, bool(original or actual), original == actual
 
 
+def audit_road_shells(entities, memory):
+    # $81:DCD0 copies the chassis integer coordinates, then adjusts Y.
+    # $82:80B4 updates the display flag even for an offscreen, live shell.
+    original, actual = Counter(), Counter()
+    for i in range(0xE68, 0x1228, 64):
+        data = memory[i:i+64]
+        if data[0] and data[10] == 0x12:
+            key = (int.from_bytes(data[4:7], 'little') * 256, int.from_bytes(data[7:10], 'little') * 256,
+                   data[23] & 127, bool(data[14] & 128))
+            original[key] += 1
+    for e in entities:
+        if e['type'] == 'RoadAttackerBody' and not e['MarkedToRemove']:
+            actual[e['x'], e['y'], e['sprite']['frame'], e['sprite']['Visible']] += 1
+    return bool(original or actual), original == actual
+
+
 def audit_road_shots(entities, memory):
     # $82:8358 allocates separately from the 15 enemy slots. An allocated
     # projectile has coordinates immediately, but only phase 2 has velocity.
@@ -94,6 +110,15 @@ def audit_road_shots(entities, memory):
     return bool(original or actual), original == actual
 
 
+# USA Rev 1 $81:82A6. The engine splits $06 into launch and ascent.
+# Compare only reviewed dispatch families. An unmapped phase cannot match.
+PLAYER_CONTROLLERS = {
+    0x00: ('STAND',), 0x02: ('PRE_WALK',), 0x04: ('WALK',),
+    0x06: ('JUMP', 'GOING_UP'), 0x08: ('FALL',), 0x0A: ('LAND',),
+    0x0E: ('TAKING_DAMAGE',)
+}
+
+
 def compare(rows, native, scene, first, last, trace, clip):
     # Frame zero and any aligned start are never scored.
     check([int(r['frame']) for r in rows] == list(range(first, last + 1)), 'Missing or reordered input')
@@ -106,6 +131,12 @@ def compare(rows, native, scene, first, last, trace, clip):
         check(line is not None, 'Incomplete scene trace')
         sample = json.loads(line)
         logical, hidden, present, matches = audit_trace(sample, clip, j, frame)
+        shells, equal = audit_road_shells(sample['entities'], frame)
+        if shells:
+            counts['roadShellsPresent'] += 1
+            counts['roadShellsSample'] += int(equal)
+            if not equal:
+                diff.setdefault('roadShellsSample', j)
         shots, equal = audit_road_shots(sample['entities'], frame)
         if shots:
             counts['roadShotsPresent'] += 1
@@ -127,7 +158,8 @@ def compare(rows, native, scene, first, last, trace, clip):
         velocity = exact(('vx', 'vy'))
         hp = valid and int(a['hp']) == (b['health'] & 127)
         camera = int(a['cameraX']) == b['camera_x'] and int(a['cameraY']) == b['camera_y']
-        for key, ok in [('position', position), ('velocity', velocity), ('motion', position and velocity),
+        controller = valid and a['state'] in PLAYER_CONTROLLERS.get(b['state'], ())
+        for key, ok in [('playerController', controller), ('position', position), ('velocity', velocity), ('motion', position and velocity),
                         ('within2px', exact(('x', 'y'), 2*65536)), ('hp', hp), ('camera', camera),
                         ('motionCameraHP', position and velocity and hp and camera),
                         ('rng', int(a['rng']) == b['rng'])]:
@@ -205,7 +237,7 @@ def check_regressions(result):
     # Enforce only demonstrated equalities. Never bless a specific mismatch.
     section = result['clips'][3]['runs']['local3']
     check(section['frames'] == 349, 'Expected the complete Jamminger segment')
-    for metric in ('motionCameraHP', 'rng', 'actorRoster'):
+    for metric in ('motionCameraHP', 'rng', 'actorRoster', 'playerController'):
         expected = section['exact']['actorsPresent'] if metric == 'actorRoster' else section['frames']
         check(expected > 0 and section['exact'][metric] == expected, f'Jamminger regression: {metric}')
     check(section['exact'].get('jammingerPresent') == 142 and section['exact'].get('jammingerSample') == 142,
@@ -217,19 +249,26 @@ def check_regressions(result):
     check(tascar['exact']['actorRoster'] == 1170, 'TAScar mapped actor roster regression')
     check(tascar['exact'].get('roadShotsPresent', 0) > 0, 'Missing TAScar shot observations')
     for metric, first_allowed in [('actorPositions', 582), ('roadShotsSample', 582),
+                                  ('roadShellsSample', 582), ('playerController', 582),
                                   ('motionCameraHP', 582), ('rng', 582), ('hp', 635)]:
         check(tascar['firstMismatch'].get(metric, 1171) >= first_allowed, f'TAScar regression: {metric}')
     paced = result['clips'][4]['runs']['paced4']
     check(paced['frames'] == 1170 and paced['exact']['actorRoster'] == 1170,
           'Incomplete paced TAScar actor roster')
+    check(paced['exact'].get('roadShellsPresent') == paced['exact'].get('roadShellsSample') == 1090,
+          f"Shell position, image or visibility mismatch at {paced['firstMismatch'].get('roadShellsSample')}")
     check(paced['exact'].get('roadShotsPresent') == paced['exact'].get('roadShotsSample') == 429,
           'Paced TAScar shot lifecycle or motion differs')
-    for metric in ('hp', 'rng'):
-        check(paced['exact'].get(metric) == paced['frames'], f'Paced TAScar regression: {metric}')
-    for metric, first_allowed in [('motionCameraHP', 862), ('position', 1121),
-                                  ('camera', 929), ('actorPositions', 1122)]:
-        check(paced['exact'].get(metric, 0) > 0 and paced['firstMismatch'].get(metric, 1171) >= first_allowed,
-              f'Paced TAScar regression: {metric}')
+    for metric in ('hp', 'rng', 'motionCameraHP', 'position', 'velocity', 'camera',
+                   'actorPositions', 'playerController'):
+        check(paced['exact'].get(metric) == paced['frames'],
+              f"Paced TAScar regression: {metric} at {paced['firstMismatch'].get(metric)}")
+    handoff = result['clips'][5]['runs']['paced4']
+    check(handoff['frames'] == handoff['exact'].get('hp') == 489, 'Carrier handoff health regression')
+    for metric, prefix in [('actorPositions', 45), ('roadShellsSample', 47), ('playerController', 177),
+                           ('motionCameraHP', 178), ('camera', 179), ('rng', 234)]:
+        check(handoff['exact'].get(metric, 0) > 0 and handoff['firstMismatch'].get(metric, 490) > prefix,
+              f'Carrier handoff regression: {metric}')
     floor = result['clips'][2]['runs']['paced2']
     check(floor['exact']['actorsPresent'] == floor['exact']['actorPositions'] == 236,
           'Falling road mapped positions differ with reference pacing')

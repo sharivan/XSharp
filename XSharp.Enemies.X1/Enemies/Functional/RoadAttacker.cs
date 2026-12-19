@@ -140,8 +140,12 @@ public sealed class RoadAttacker : OriginalAnimatedEnemy, ILinkedSpawn, IX1Buste
             CheckOriginalWeapons();
     }
 
+    // USA Rev 1 $81:DD0C..DD18 skips contact in hit stun ($0A).
+    // Phase $08 retains the stopped shell box until the last burst.
+    private bool HasSolidDeck => motion.Phase is 4 or 6 || motion.Phase == 8 && motion.Destruction < 15;
+
     private bool ResolvesShellContact(Player player) =>
-        coasting && motion.Phase is 4 or 6 && Engine.UpdatePlayerPhysicsBeforeActors &&
+        coasting && HasSolidDeck && Engine.UpdatePlayerPhysicsBeforeActors &&
         player.Physics is StrictMegaManXPhysicsProfile;
 
     PlayerSolidContact IPlayerSolidContactSource.GetPlayerSolidContact(Player player) =>
@@ -163,7 +167,7 @@ public sealed class RoadAttacker : OriginalAnimatedEnemy, ILinkedSpawn, IX1Buste
 
     void IPlayerUpdateObserver.BeforePlayerUpdate(Player player)
     {
-        sampledRider = Engine.UpdatePlayerPhysicsBeforeActors && coasting && motion.Phase is 4 or 6;
+        sampledRider = Engine.UpdatePlayerPhysicsBeforeActors && coasting && HasSolidDeck;
         if (sampledRider)
             riderFeet = player.Hitbox.RoundOriginToFloor();
     }
@@ -201,7 +205,7 @@ public sealed class RoadAttacker : OriginalAnimatedEnemy, ILinkedSpawn, IX1Buste
         var previousFeet = resolveContact ? riderFeet : feet;
         // USA Rev 1 $81:DE1C consumes the previous shell contact (+$2C)
         // before the new overlap test, including the takeoff update.
-        bool riding = coasting && motion.Phase is 4 or 6 && !player.NoClip &&
+        bool riding = coasting && HasSolidDeck && !player.NoClip &&
             (resolveContact || player.Velocity.Y >= 0) && RoadAttackerMotion.OnDeck(previousFeet, support);
         // $81:DE0C transfers the integer displacement of the shell, including
         // suspension travel. The chassis keeps its own fractional position.
@@ -225,7 +229,7 @@ public sealed class RoadAttacker : OriginalAnimatedEnemy, ILinkedSpawn, IX1Buste
 
         // $81:DCFC skips $81:DE0C during hit stun. Resume contact on
         // the update that restores the rolling or stationary chassis.
-        bool supportsPlayer = motion.Phase is 4 or 6;
+        bool supportsPlayer = HasSolidDeck;
         if (riding && supportsPlayer)
             CarryRider(player, support, motion.ShellOrigin - before, resolveContact ? previousFeet : null);
         if (motion.Phase == 4)
@@ -289,6 +293,19 @@ public sealed class RoadAttacker : OriginalAnimatedEnemy, ILinkedSpawn, IX1Buste
         Direction = motion.Right ? Direction.RIGHT : Direction.LEFT;
         // A full projectile pool retries next tick without advancing the RNG.
         return RoadAttackerShot.Emit(Origin, Direction) ? Engine.RNG.NextValue() & 15 : -1;
+    }
+
+    // $82:80B4 tests the integer origin before the camera scrolls. The
+    // shell only hides outside this window, while its shots can retire.
+    internal static bool InDisplayWindow(BaseEngine engine, Vector origin)
+    {
+        if (engine.Camera is not { } camera)
+            return true;
+        // $1E4D/$1E50 still include the preceding camera shake here.
+        var view = engine.WorldCameraLeftTop;
+        int x = origin.X.Floor() - view.X.Floor();
+        int y = origin.Y.Floor() - view.Y.Floor();
+        return x >= -32 && x < camera.Width.Floor() + 32 && y >= -16 && y < camera.Height.Floor() + 16;
     }
 
     internal int BodyOffset => motion.BodyOffset;
@@ -369,6 +386,7 @@ internal sealed class RoadAttackerBody : Sprite
         var origin = owner.Origin + (0, owner.BodyOffset);
         Origin = Slot.Address == 0 ? origin : Slot.ApplyFractions(origin);
         Direction = owner.Direction;
+        Visible = RoadAttacker.InDisplayWindow(Engine, Origin);
         SetCurrentAnimationByName("Original", owner.BodyFrame);
         Animating = false;
     }
@@ -471,11 +489,7 @@ internal sealed class RoadAttackerShot : OriginalAnimatedEnemy
 
     private void CheckDisplayWindow()
     {
-        if (!KillOnOffscreen || Engine.Camera is not { } camera)
-            return;
-        int x = Origin.X.Floor() - camera.Left.Floor();
-        int y = Origin.Y.Floor() - camera.Top.Floor();
-        if (x < -32 || x >= camera.Width.Floor() + 32 || y < -16 || y >= camera.Height.Floor() + 16)
+        if (KillOnOffscreen && !RoadAttacker.InDisplayWindow(Engine, Origin))
             RetireForProximity();
     }
 }

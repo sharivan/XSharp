@@ -794,6 +794,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
 
     [XSharp.Serialization.NotSerializable]
     private bool skipIdleTransitionMotion;
+    [XSharp.Serialization.NotSerializable] private bool releasedAscentThisStep;
 
     [XSharp.Serialization.NotSerializable]
     private bool completeDashMotion;
@@ -862,7 +863,11 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
             // An uphill horizontal step may already have lifted the collider.
             // Resolve existing penetration against the pre-step feet as well.
             var surfaceY = collider.Box.Origin.Y.Floor() + slopeCorrection;
-            if ((Falling || GoingUp && surfaceY >= Origin.Y.Floor()) && surfaceY > requestedOrigin.Y.Floor())
+            // The first falling update after releasing Jump still starts
+            // at the ascent position (Penguin opening, uphill at the apex).
+            bool enteringFall = GoingUp || releasedAscentThisStep;
+            if ((Falling || GoingUp) && (!enteringFall || surfaceY >= Origin.Y.Floor()) &&
+                surfaceY > requestedOrigin.Y.Floor())
             {
                 collider.Translate((0, requestedOrigin.Y - collider.Box.Origin.Y));
                 WasLanded = false;
@@ -1648,6 +1653,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
         skipWalkingTransitionMotion = false;
         skipIdleTransitionMotion = false;
         allowLadderMountAfterMotion = false;
+        releasedAscentThisStep = false;
         bool originalLandingComplete = false;
         base.OnThink();
         jumpEntryGunPose = GetX1JumpEntryGunPose();
@@ -1764,6 +1770,10 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
             WallJumping = false;
             SetState(PlayerState.FALL, 0);
             initializeFallAfterTransition = true;
+            // $81:8320 consumes the missing support even when X does
+            // not move. A shell can reacquire the feet later this tick.
+            if (Physics is StrictMegaManXPhysicsProfile)
+                WasLanded = false;
             skipGroundSupportLossMotion = true;
             return;
         }
@@ -2596,13 +2606,22 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
                                 if (!Engine.TryPlayPlayerJumpSound(wallJump: false))
                                     PlaySound("X Jump");
                             }
-                            else if (jumpAction == GroundJumpAction.Release)
+                            else if (jumpAction == GroundJumpAction.Release ||
+                                Physics is StrictMegaManXPhysicsProfile && (NormalJumping || GoingUp) && Velocity.Y > 0)
                             {
                                 jumping = false;
                                 WallJumping = false;
 
                                 if (Velocity.Y < 0)
                                     Velocity = Velocity.XVector;
+                                // X1 $81:84E7 dispatches fall on the first update
+                                // starting with downward speed, or on Jump release
+                                // ($81:84F1), before the animation speed threshold.
+                                if (Physics is StrictMegaManXPhysicsProfile && (NormalJumping || GoingUp) && !Landed)
+                                {
+                                    releasedAscentThisStep = true;
+                                    SetState(PlayerState.FALL, 0);
+                                }
                             }
                         }
                     }

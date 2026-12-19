@@ -41,7 +41,12 @@ starts on the final READY state at 233. Frames 234 to 2415 are scored. The
 other local starts use the production partial BK2 importer. Clip 5 warms
 checkpoint 1 because checkpoint 2 is unavailable in the exported level.
 Clip 6 continues clip 5 because it starts in a scripted hold. Runs named
-`paced` supply the original update counter for diagnostics only.
+`paced` supply the original update counter for diagnostics only. The
+`paced4` run carries the TAScar world forward through clips 5 and 6.
+It consumes every input in those two clips with the engine's own clock.
+It never imports their starting states or corrects the world at a
+boundary. The earlier external `paced4` logs ending at clip 4 must be
+regenerated for this comparison.
 
 The local results below count exact movement (X/Y and stored VX/VY with all
 fractional bits), rendered camera X/Y, and identical multisets of mapped
@@ -137,23 +142,73 @@ revision used for the source tests has different addresses.
 * $82:FB58 allocates type $1A on 930. Its first graphics transfer runs
   on 931. Reserving the slot separately keeps the later flight decisions
   synchronized with the captured RNG.
+* In USA Rev 1, $81:84E7 tests the sign of the stored vertical speed
+  before $81:84F1 checks the held Jump bit. Both descent and release
+  call $81:9662, then dispatch $81:8522 immediately. On TAScar 40 the
+  original still runs jump ($06) with -45/256 upward speed stored.
+  On 41 it runs fall ($08) with -64/256. At 856 releasing Jump while
+  ascending also dispatches fall. $81:856A consumes the previous floor
+  contact on 860 and $81:8648 enters walking. Releasing Right requests
+  idle at $81:8461 without clearing VX until $81:82F7 on 862. The slope
+  tests cover the uphill apex with Jump held and released.
+* $82:FB36 requests horizontal camera limits (6976,7424) on 929 after
+  the camera has reached 6880. On 930 the view reaches 6881 before
+  $80:E1B5 publishes the effective left limit of 6883. $88:93BA starts
+  the 250-update shake via $84:A316. $80:E153 applies the pulse before
+  advancing the limit by two pixels relative to the displayed view,
+  capped at 6976. The first three-pixel offset occurs on 932. The
+  regression compares 36 consecutive foreground and background samples.
+* $81:DD0C..DD18 continues shell contacts in destruction phase $08
+  using the lowered deck at $86:C933. Hit stun ($0A) skips this pass.
+  When the deck lowers at 1120, $81:8320 consumes the lost support
+  on 1121 even though X is stationary. $81:DE1C reacquires the feet
+  later in that update. X enters land on 1122 and walks on 1123.
+  The shell remains active through 1135 and retires on 1136.
+* $81:DD19 jumps to $82:80B4 after the shell update. This writes
+  +0E based on integer position relative to the previous foreground
+  view ($1E4D/$1E50). The ranges are [-32,288) and [-16,240).
+  The shell stays allocated and continues updating outside this window.
+  On 1017 the stopped shell at 6979 is outside the view starting at
+  7013. Ignoring the previous three-pixel pulse would keep it visible
+  one extra update.
+
+The playerController check compares the dispatch family at $81:82A6.
+It recognizes idle, pre-walk, walk, jump, fall, land and damage. XSharp
+splits jump into launch and ascent. Unmapped phases fail this comparison.
+It does not compare subphases, the animation cursor or every player flag.
+The Jamminger segment now passes this check on all 349 updates.
 
 In autonomous TAScar playback all 1,170 mapped enemy rosters match.
-Motion, camera position, health, RNG, mapped enemy positions and sampled
-road shots agree through 581. The first autonomous mismatch is 582.
-Overall HP matches on 1,166 updates (previously 810). Camera matches
-drop from 598 to 597 after desynchronization. On 988 camera X is 6978
-instead of 6979.
+Motion, dispatch family, camera position, health, RNG, mapped enemy
+positions, shell images and shot samples agree through 581. The first
+autonomous mismatch is 582. HP matches on 1,166 updates and camera
+position matches on 612.
 
-With reference pacing, all 1,170 HP and RNG samples and 429/429 occupied
-road shot samples match, including allocation phase, fractional coordinates
-and initialized horizontal speed. The first velocity difference is on 862
-(X retains 376/256 while the original clears it), camera on 929, player
-position on 1121 and mapped enemy positions on 1122. Combined motion,
-camera and health match on 1,006/1,170 updates, previously 750. This
-diagnostic does not certify complete gameplay. The report refreshes both
-TAScar runs and the cars-to-Vile run. Earlier clips and the uninterrupted
-chain retain the previous measurements.
+With reference pacing, all 1,170 samples agree for player motion,
+dispatch family, camera position, health, RNG, mapped enemy rosters
+and integer positions. The comparison includes 429/429 occupied road
+shot samples (allocation phase, fractional coordinates and initialized
+horizontal speed) and 1,090/1,090 updates with shells (fractional
+coordinates, image and visibility). It does not verify the internal
+shell phase, every hidden entity or the independent timing of the scene.
+The report covers all runs. After the final display change the three
+runs containing Road Attackers were repeated.
+
+At the start of cars before Vile, the original still has a moving
+carrier ($0E68, type $1A, phase 2/6), a stopped chassis ($0EE8,
+type $11, phase 6/2) and its shell ($0F28, type $12, phase 6/2).
+The standalone partial importer restores none of the three. The
+camera alternates between 7222 and 7219 for the remainder of the
+arrival shake. Starting at this checkpoint misses the first pulse
+on input 2. Compare the `cars` and `paced4` entries separately.
+
+Carrying TAScar forward restores that pulse and retains the original
+pair until retirement. In clip 5 the first mapped position mismatch is
+the next delivery at 46. The shell sample first differs at 48. Player
+control first differs on 178 (walk instead of pre-walk), motion on 179,
+camera on 180 and RNG on 235. HP agrees through 489. Clip 6 inherits
+the divergence. The separate rescue test checks the scripted sequence
+and reload independently of this input comparison.
 
 The autonomous falling-floor run matches only 10/244 mapped position
 samples (previously 68/244). Its first difference is now at 399 after a

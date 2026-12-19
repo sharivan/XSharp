@@ -683,6 +683,103 @@ public partial class CommonEnemyIntegrationTests
     }
 
     [Fact]
+    public void RoadAttackerBodyHidesBeyondDisplayMarginAndReturnsWithoutRespawning()
+    {
+        PrepareEventSpawning();
+        Prepare(typeof(RoadAttacker));
+        Floor();
+        Target();
+        var car = engine.Entities.Create<RoadAttacker>(new { Origin = new Vector(100, 100) }).Target;
+        car.Spawn();
+        car.CreateResources();
+        engine.spawnedEntities.Remove(car);
+        FinishSpawn(car);
+        var shell = Assert.Single(engine.Entities.OfType<RoadAttackerBody>());
+        engine.spawnedEntities.Remove(shell);
+        FinishSpawn(shell);
+        var camera = engine.Camera;
+        void Check(int x, int y, bool visible)
+        {
+            car.Origin = new Vector(camera.Left.Floor() + x, camera.Top.Floor() + y - car.BodyOffset);
+            shell.PreThink();
+            shell.DoFrame();
+            shell.PostThink();
+            Assert.Equal(visible, shell.Visible);
+            Assert.True(shell.Alive);
+            Assert.False(shell.MarkedToRemove);
+        }
+        Check(-32, 100, true);
+        Check(-33, 100, false);
+        // The previous view included a three-pixel pulse (TAScar 1017).
+        Set("entityCameraShakeOffset", new Vector(3, 0));
+        Check(-31, 100, false);
+        Set("entityCameraShakeOffset", Vector.NULL_VECTOR);
+        Check(-31, 100, true);
+        Check(camera.Width.Floor() + 31, 100, true);
+        Check(camera.Width.Floor() + 32, 100, false);
+        Check(100, -16, true);
+        Check(100, -17, false);
+        Check(100, camera.Height.Floor() + 15, true);
+        Check(100, camera.Height.Floor() + 16, false);
+        Check(100, 100, true);
+    }
+
+    [Fact]
+    public void RoadAttackerArrivalAppliesTheRequestedLimitAfterScrollAndShake()
+    {
+        Prepare(typeof(RoadAttacker));
+        PrepareEventSpawning();
+        Set("cameraConstraints", new List<Vector>());
+        engine.CameraConstraintsBox = new Box(0, 256, 7168, 224);
+        typeof(BaseEngine).GetProperty("World")!.SetValue(engine, new XSharp.Engine.World.World(4, 32));
+        engine.Camera.SetOrigin((7006, 384), false);
+        var player = Target();
+        player.CapturePhysics(PlayerPhysicsProfile.MegaManXStrict);
+        var type = typeof(RoadAttackerCarrier);
+        Get<Dictionary<string, PrecacheAction>>("precacheActions")[type.AssemblyQualifiedName!] = new(type) { Called = true };
+        var carrier = engine.Entities.Create<RoadAttackerCarrier>().Target;
+        carrier.Spawn();
+        engine.spawnedEntities.Remove(carrier);
+        FinishSpawn(carrier);
+        long clock = 141;
+        void Advance(int x)
+        {
+            typeof(BaseEngine).GetProperty(nameof(BaseEngine.FrameCounter))!.SetValue(engine, ++clock);
+            player.Origin = (x, 419);
+            carrier.PreThink();
+            carrier.DoFrame();
+            carrier.PostThink();
+            engine.Camera.SetOrigin((x, 384));
+            carrier.OnCameraUpdated();
+        }
+
+        // TAScar 929 requests the lock after camera motion. The effective
+        // limit starts changing on 930, before the first page transfer.
+        Advance(7008);
+        Assert.Equal(6880, engine.Camera.Left.Floor());
+        Assert.Equal(0, engine.CameraConstraintsBox.Left.Floor());
+        Advance(7009);
+        Assert.Equal(6881, engine.Camera.Left.Floor());
+        Assert.Equal(6883, engine.CameraConstraintsBox.Left.Floor());
+        Assert.Equal(7680, engine.CameraConstraintsBox.Right.Floor());
+        var tremor = Assert.IsAssignableFrom<ICameraShakeSource>(carrier);
+        var backdrop = Assert.IsAssignableFrom<IBackgroundScrollSource>(carrier);
+        var rows = File.ReadLines(Path.Combine(AppContext.BaseDirectory, "Fixtures", "Intro", "carrier-background.csv"))
+            .Skip(1).Take(36).Select(line => Array.ConvertAll(line.Split(','), int.Parse)).ToArray();
+        Assert.Equal(36, rows.Length);
+        for (int i = 0; i < rows.Length; i++)
+        {
+            var row = rows[i];
+            Assert.Equal(931 + i, row[1]);
+            Advance(7011 + 3 * i / 2);
+            Assert.Equal(row[2], (engine.Camera.Left + tremor.CameraShakeOffset.X).Floor());
+            Assert.Equal(System.Math.Min(6976, row[2] + 2), engine.CameraConstraintsBox.Left.Floor());
+            var pulse = backdrop.BackgroundVisible && tremor.ShakeBackground ? tremor.CameraShakeOffset : Vector.NULL_VECTOR;
+            Assert.Equal(new Vector(row[6], row[7]), backdrop.BackgroundCameraPosition + pulse);
+        }
+    }
+
+    [Fact]
     public void RoadAttackerDeliveryTracksLiveCarrierAndDetachesOnLoss()
     {
         Prepare(typeof(RoadAttacker));
@@ -871,6 +968,12 @@ public partial class CommonEnemyIntegrationTests
         }
 
         internal void StepPhysics() => DoPhysics();
+
+        internal void StandAfterDeckLowered()
+        {
+            SetStandState();
+            WasLanded = true;
+        }
 
         internal void SetControllerState(PlayerState value) =>
             typeof(Player).GetField("state", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)!
@@ -1252,6 +1355,112 @@ public partial class CommonEnemyIntegrationTests
         TickShell(car);
         car.UpdatePartition(true);
         return car;
+    }
+
+    [Fact]
+    public void RoadAttackerShellRetainsContactDuringDestructionUntilRemoval()
+    {
+        Prepare(typeof(RoadAttacker));
+        PrepareEnemyExplosion();
+        Floor();
+        engine.PlayerPhysics = PlayerPhysicsProfile.MegaManXStrict;
+        var player = PrepareRoadRider(true, true);
+        player.Origin = (240, 80);
+        var shift = new Vector(7168, 256);
+        var car = RollingShell(7263.25, shift);
+        var motion = (RoadAttackerMotion)typeof(RoadAttacker).GetField("motion",
+            System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)!.GetValue(car)!;
+        motion.Phase = 6;
+        motion.Step = 0;
+        TickShell(car);
+        // TAScar 1120. The lowered deck just lost contact, but still has
+        // the previous passenger offset. The next tick enters phase 8.
+        motion.BodyOffset = 1;
+        motion.Hit(0);
+        engine.UpdatePlayerPhysicsBeforeActors = true;
+        player.Origin = new Vector(7293.6015625, 418.93359375) - shift;
+        player.BeginFall(default);
+        player.StandAfterDeckLowered();
+        player.UpdatePartition(true);
+
+        foreach (var (input, x, y, vx, vy, state) in new[]
+        {
+            (Keys.NONE, 7293.6015625, 419.93359375, 0.0, 0.0, PlayerState.FALL),
+            (Keys.NONE, 7293.6015625, 421.93359375, 0.0, 0.0, PlayerState.LAND),
+            (Keys.RIGHT, 7295.0703125, 422.93359375, 1.46875, 0.0, PlayerState.WALK),
+            (Keys.RIGHT, 7297.5390625, 422.93359375, 1.46875, 0.0, PlayerState.WALK),
+            (Keys.RIGHT, 7297.5390625, 422.93359375, 1.46875, 0.0, PlayerState.FALL),
+            (Keys.RIGHT, 7299.0078125, 423.18359375, 1.46875, 0.25, PlayerState.FALL)
+        })
+        {
+            ((IPlayerUpdateObserver)car).BeforePlayerUpdate(player);
+            player.WalkFrame(input);
+            ((IPlayerUpdateObserver)car).AfterPlayerMotion(player);
+            TickShell(car);
+            Assert.Equal(8, motion.Phase);
+            Assert.Equal(new Vector(x, y), player.Origin + shift);
+            Assert.Equal(new Vector(vx, vy), player.Velocity);
+            Assert.Equal(state, player.State);
+        }
+        for (int tick = 6; tick <= 15; tick++)
+        {
+            Assert.Equal(CollisionData.SOLID, car.CollisionData);
+            TickShell(car);
+            Assert.Equal(tick, motion.Destruction);
+        }
+        Assert.True(car.MarkedToRemove);
+    }
+
+    [Fact]
+    public void RoadAttackerShortJumpReleaseConsumesDeckContactBeforeWalking()
+    {
+        Prepare(typeof(RoadAttacker));
+        PrepareEnemyExplosion();
+        Floor();
+        engine.PlayerPhysics = PlayerPhysicsProfile.MegaManXStrict;
+        var player = PrepareRoadRider(true, true);
+        player.Origin = (100, 80);
+        var shift = new Vector(6656, 256);
+        var car = RollingShell(6859.75, shift);
+        engine.UpdatePlayerPhysicsBeforeActors = true;
+        player.Origin = new Vector(6893.1953125, 431.23046875) - shift;
+        player.BeginFall(default);
+        player.SetControllerState(PlayerState.STAND);
+        player.MakeInvincible(60);
+        player.UpdatePartition(true);
+
+        // TAScar 851..855. Jump from the road against the moving shell.
+        void Step(Keys input)
+        {
+            ((IPlayerUpdateObserver)car).BeforePlayerUpdate(player);
+            player.WalkFrame(input);
+            ((IPlayerUpdateObserver)car).AfterPlayerMotion(player);
+            TickShell(car);
+        }
+        for (int i = 0; i < 5; i++)
+            Step(Keys.JUMP);
+        Assert.Equal(new Vector(6900.1953125, 415.43359375), player.Origin + shift);
+        Assert.Equal(new Vector(0, -4.32421875), player.Velocity);
+
+        // 856..863. Dispatch fall on release. The previous deck contact
+        // allows walking, then idle keeps VX until its initialization.
+        foreach (var (input, x, y, vx, vy, state) in new[]
+        {
+            (Keys.NONE, 6900.1953125, 415.68359375, 0.0, 0.25, PlayerState.FALL),
+            (Keys.NONE, 6900.1953125, 416.18359375, 0.0, 0.5, PlayerState.FALL),
+            (Keys.RIGHT, 6901.6640625, 416.93359375, 1.46875, 0.75, PlayerState.FALL),
+            (Keys.RIGHT, 6903.1328125, 418.93359375, 1.46875, 1.0, PlayerState.FALL),
+            (Keys.RIGHT, 6905.6015625, 420.93359375, 1.46875, 0.0, PlayerState.WALK),
+            (Keys.NONE, 6907.6015625, 420.93359375, 1.46875, 0.0, PlayerState.STAND),
+            (Keys.NONE, 6908.6015625, 420.93359375, 0.0, 0.0, PlayerState.STAND),
+            (Keys.NONE, 6910.6015625, 419.93359375, 0.0, 0.0, PlayerState.STAND)
+        })
+        {
+            Step(input);
+            Assert.Equal(new Vector(x, y), player.Origin + shift);
+            Assert.Equal(new Vector(vx, vy), player.Velocity);
+            Assert.Equal(state, player.State);
+        }
     }
 
     [Fact]

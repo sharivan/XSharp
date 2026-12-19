@@ -7,7 +7,7 @@ from compare_x1_intro import SIZE, audit_trace, compare
 class IntroTests(unittest.TestCase):
     def setUp(self):
         self.scene = bytearray(2 * SIZE)
-        self.native = [None, dict(x=256, y=512, vx=0, vy=0, camera_x=1, camera_y=2, health=132, rng=3)]
+        self.native = [None, dict(x=256, y=512, vx=0, vy=0, state=0, camera_x=1, camera_y=2, health=132, rng=3)]
         self.row = dict(frame=1, x65536=65536, y65536=131072, vx65536=0, vy65536=0,
                         cameraX=1, cameraY=2, hp=4, rng=3, state='STAND', alive='True', actors='')
         self.trace = dict(clip=3, frame=1, entities=[])
@@ -21,6 +21,18 @@ class IntroTests(unittest.TestCase):
         self.assertEqual(0, self.score()['exact']['motion'])
         self.row.update(x65536=65536, state='DYING')
         self.assertEqual(0, self.score()['exact']['motion'])
+
+    def test_player_controller_checks_fall_even_with_exact_motion(self):
+        self.native[1]['state'] = 6
+        self.row['state'] = 'GOING_UP'
+        self.assertEqual(1, self.score()['exact']['playerController'])
+        self.native[1]['state'] = 8
+        self.assertEqual(1, self.score()['exact']['motionCameraHP'])
+        self.assertEqual(1, self.score()['firstMismatch']['playerController'])
+        self.row['state'] = 'FALL'
+        self.assertEqual(1, self.score()['exact']['playerController'])
+        self.native[1]['state'] = 0xFF
+        self.assertEqual(0, self.score()['exact']['playerController'])
 
     def test_invisible_actor_and_logic_are_retained(self):
         actor = dict(type='Jamminger', MarkedToRemove=False, x=256, y=0, phase=2, subphase=0,
@@ -37,6 +49,24 @@ class IntroTests(unittest.TestCase):
         self.scene[SIZE+0xE68+10] = 0x36
         self.row['actors'] = 'Jamminger:0:0;Jamminger:0:0'
         self.assertEqual(0, self.score()['exact']['actorRoster'])
+
+    def test_road_shell_hidden_frame_and_fraction(self):
+        index = SIZE + 0xE68
+        self.scene[index:index+11] = bytes([1, 2, 0, 0, 40, 1, 0, 152, 2, 0, 0x12])
+        self.scene[index+23] = 0x9D
+        shell = dict(type='RoadAttackerBody', MarkedToRemove=False, x=296*256, y=664*256,
+                     sprite=dict(Visible=False, frame=29))
+        self.trace['entities'] = [shell]
+        self.assertEqual(1, self.score()['exact']['roadShellsSample'])
+        shell['sprite']['Visible'] = True
+        self.assertEqual(1, self.score()['firstMismatch']['roadShellsSample'])
+        self.scene[index+14] = 0x81
+        self.assertEqual(1, self.score()['exact']['roadShellsSample'])
+        shell['sprite']['frame'] = 28
+        self.assertEqual(0, self.score()['exact']['roadShellsSample'])
+        shell['sprite']['frame'] = 29
+        shell['y'] -= 1
+        self.assertEqual(0, self.score()['exact']['roadShellsSample'])
 
     def test_road_shot_fraction_and_initialization(self):
         index = SIZE + 0x1428

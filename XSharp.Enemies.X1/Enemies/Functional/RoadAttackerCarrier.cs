@@ -1,6 +1,7 @@
 using XSharp.Engine;
 using XSharp.Engine.Entities;
 using XSharp.Engine.Graphics;
+using XSharp.Gameplay.X1;
 using XSharp.Math.Fixed.Geometry;
 
 namespace XSharp.Enemies.X1;
@@ -188,13 +189,16 @@ internal sealed class RoadCarrierMotion
 }
 
 [Entity("logic_road_attacker_carrier")]
-public sealed partial class RoadAttackerCarrier : Entity, ICameraUpdateObserver, IBackgroundScrollSource
+public sealed partial class RoadAttackerCarrier : Entity, ICameraUpdateObserver, IBackgroundScrollSource, ICameraShakeSource
 {
     private RoadCarrierMotion motion;
     // $88:93BA..9438 hides BG2 while it streams two adjacent pages.
     // The exported layout already contains both. Its hull pivot is $0B20,$0150.
     private const int PageLoadTicks = 17;
     private int startup, retired;
+    private X1HorizontalShakeControl arrivalShake = new();
+    private bool arrivalRequested, approaching;
+    public Vector CameraShakeOffset => new(arrivalShake.Offset, 0);
     private Vector initialBackground;
     public bool ControlsBackground => startup > 0;
     public bool BackgroundVisible => startup > 2 * PageLoadTicks;
@@ -293,7 +297,8 @@ public sealed partial class RoadAttackerCarrier : Entity, ICameraUpdateObserver,
         base.OnSpawn();
         CheckTouchingEntities = false;
         motion = null;
-        activated = false;
+        activated = arrivalRequested = approaching = false;
+        arrivalShake = new();
         lockedLeft = -1;
         panLockedView = closingBounds = false;
         anchor = null;
@@ -311,6 +316,7 @@ public sealed partial class RoadAttackerCarrier : Entity, ICameraUpdateObserver,
         if (Engine.Player is not { } player || Engine.Camera is not { } camera)
             return;
 
+        arrivalShake.Advance();
         int x = player.Origin.X.Floor();
         if (!activated)
         {
@@ -318,8 +324,15 @@ public sealed partial class RoadAttackerCarrier : Entity, ICameraUpdateObserver,
                 return;
             activated = true;
             var bounds = Engine.CameraConstraintsBox;
-            Engine.SetCameraConstraints(Engine.CameraConstraintsOrigin, Engine.CameraConstraints.ToArray(),
-                new CameraConstraintRequest(6976, 7424 + 256, bounds.Top, bounds.Bottom, CameraConstraintEdges.All));
+            if (player.Physics is StrictMegaManXPhysicsProfile && camera.Left < 6976)
+            {
+                // $82:FB36 publishes the request after this frame's camera pass.
+                arrivalRequested = true;
+                publishedLeft = bounds.Left.Floor();
+                publishedRight = bounds.Right.Floor();
+            }
+            else
+                SetHorizontalBounds(6976, 7680);
             return;
         }
         if (motion == null)
@@ -338,7 +351,12 @@ public sealed partial class RoadAttackerCarrier : Entity, ICameraUpdateObserver,
                 return;
             }
             if (++startup == 1)
-                initialBackground = HullScroll(camera.LeftTop, new Vector(7040, 256));
+            {
+                // $88:93BA calls $84:A316. The camera consumes tick one
+                // before displaying the first row of the page transfer.
+                arrivalShake.Begin(250, 3, 1);
+                arrivalShake.Advance();
+            }
             if (startup <= 2 * PageLoadTicks + 1)
                 return;
             motion = new RoadCarrierMotion(7040, 256);
@@ -469,7 +487,17 @@ public sealed partial class RoadAttackerCarrier : Entity, ICameraUpdateObserver,
 
     public void OnCameraUpdated()
     {
-        if (!closingBounds || MarkedToRemove)
+        if (MarkedToRemove)
+            return;
+        if (startup == 1)
+            initialBackground = HullScroll(Engine.Camera.LeftTop, new Vector(7040, 256));
+        if (arrivalRequested)
+        {
+            arrivalRequested = false;
+            approaching = true;
+            return;
+        }
+        if (!closingBounds && !approaching)
             return;
 
         // The camera consumes the previous effective bounds before $1E56/58
@@ -477,13 +505,24 @@ public sealed partial class RoadAttackerCarrier : Entity, ICameraUpdateObserver,
         var bounds = Engine.CameraConstraintsBox;
         if (bounds.Left != publishedLeft || bounds.Right != publishedRight)
         {
-            closingBounds = false;
+            closingBounds = approaching = false;
             publishedLeft = publishedRight = -1;
             return;
         }
         var camera = Engine.Camera;
         int left = camera.Left.Floor();
         int width = camera.Width.Floor();
+        if (approaching && !closingBounds)
+        {
+            // $80:DDEB applies the pulse before $80:E1B5 advances the
+            // effective left edge. The far edge opens immediately.
+            publishedLeft = System.Math.Min(6976, left + arrivalShake.Offset + 2);
+            publishedRight = 7680;
+            approaching = publishedLeft < 6976;
+            SetHorizontalBounds(publishedLeft, publishedRight);
+            return;
+        }
+        approaching = false;
         if (panLockedView)
         {
             // Once pinned, both edges travel together, including the last odd pixel.

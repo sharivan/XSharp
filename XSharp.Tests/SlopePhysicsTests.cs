@@ -28,6 +28,7 @@ public sealed partial class LadderGapPhysicsTests
         player.Tick(input);
         Assert.Equal(FixedSingle.FromSubpixels(221336) - 736, player.Origin.X);
         Assert.Equal(FixedSingle.FromSubpixels(290809) - 1008, player.Origin.Y);
+        Assert.True(player.Falling);
         Assert.Equal(FixedSingle.FromSubpixels(64), player.Velocity.Y);
     }
 
@@ -65,6 +66,7 @@ public sealed partial class LadderGapPhysicsTests
         Step(1435577, 146113, 885, 45);
         Assert.True(player.GoingUp);
         Step(1436462, 145665, 885, 64);
+        Assert.True(player.Falling);
         Step(1436838, 145665, 376, 0);
         Assert.True(player.Walking);
     }
