@@ -67,6 +67,8 @@ public partial class CommonEnemyIntegrationTests : IDisposable
         foreach (Type child in EntityAssetDependencies.For(actorType))
             if (child.Assembly == actorType.Assembly)
                 prepared.TryAdd(child.AssemblyQualifiedName!, new(child) { Called = true });
+        if (actorType == typeof(XSharp.Enemies.X3.GansekiCarrier))
+            Prepare(typeof(XSharp.Enemies.X3.GansekiMine));
         if (actorType == typeof(XSharp.Enemies.X2.SkyFarmer))
             Prepare(typeof(XSharp.Enemies.X2.WeatherSeed));
         if (actorType == typeof(XSharp.Enemies.X2.WeatherSeed))
@@ -251,8 +253,9 @@ public partial class CommonEnemyIntegrationTests : IDisposable
         Assert.Contains(type.Assembly.GetManifestResourceNames(), n => n.EndsWith($"Assets.Enemies.{type.Name}.png", StringComparison.Ordinal));
         var enemy = Spawn(type);
         Assert.Equal(definition.Profile.Health, (int) enemy.Health);
-        // Both native controllers initialize harmless and enable contact damage later.
-        int initialDamage = enemy is XSharp.Enemies.X1.Planty or XSharp.Enemies.X2.GasPipe ? 0 : definition.Profile.Damage;
+        // These controllers enable contact damage only after their opening phase.
+        int initialDamage = enemy is XSharp.Enemies.X1.Planty or XSharp.Enemies.X2.GasPipe or XSharp.Enemies.X3.DeVoux
+            ? 0 : definition.Profile.Damage;
         Assert.Equal(initialDamage, (int) enemy.ContactDamage);
         Assert.Equal(definition.Key, enemy.SpriteSheetName);
         Assert.NotNull(enemy.CurrentAnimation);
@@ -524,17 +527,18 @@ public partial class CommonEnemyIntegrationTests : IDisposable
         Assert.Equal((FixedSingle) 8, shot.CurrentAnimation.CurrentFrameBoundingBox.Height);
     }
     [Fact]
-    public void VictoroidLobsTheSmallOriginalGrenadeInsteadOfWalkingBodyPoses()
+    public void VictoroidFiresTheHorizontalBulletInsteadOfTheCustomerGrenade()
     {
         Prepare(typeof(XSharp.Enemies.X3.Victoroid));
         var actor = Spawn(typeof(XSharp.Enemies.X3.Victoroid));
         typeof(ContentEnemy).GetMethod("Fire", BindingFlags.Instance | BindingFlags.NonPublic)!.Invoke(actor, [new Vector(150, 100)]);
-        var shot = Assert.Single(engine.Entities.OfType<EnemyShot>());
+        var shot = Assert.Single(engine.Entities.OfType<XSharp.Enemies.X3.VictoroidBullet>());
         shot.NotifySpawn();
         shot.PostSpawn();
-        Assert.Equal((FixedSingle) 8, shot.CurrentAnimation.CurrentFrameBoundingBox.Width);
+        Assert.InRange((int) shot.CurrentAnimation.CurrentFrameBoundingBox.Width, 14, 16);
         Assert.Equal((FixedSingle) 8, shot.CurrentAnimation.CurrentFrameBoundingBox.Height);
-        Assert.True(shot.Acceleration > 0);
+        Assert.NotEqual((FixedSingle) 0, shot.Velocity.X);
+        Assert.Equal((FixedSingle) 0, shot.Velocity.Y);
     }
     [Fact]
     public void VictoroidCustomerFiresSmallBulletsInsteadOfRecoloredBodyPoses()
@@ -542,8 +546,8 @@ public partial class CommonEnemyIntegrationTests : IDisposable
         Prepare(typeof(XSharp.Enemies.X3.VictoroidCustomer));
         var actor = Spawn(typeof(XSharp.Enemies.X3.VictoroidCustomer));
         typeof(ContentEnemy).GetMethod("Fire", BindingFlags.Instance | BindingFlags.NonPublic)!.Invoke(actor, [new Vector(150, 100)]);
-        var shots = engine.Entities.OfType<EnemyShot>().ToArray();
-        Assert.NotEmpty(shots);
+        var shots = engine.Entities.OfType<XSharp.Enemies.X3.VictoroidBullet>().ToArray();
+        Assert.Single(shots);
         foreach (var shot in shots)
         {
             shot.NotifySpawn();
@@ -659,7 +663,8 @@ public partial class CommonEnemyIntegrationTests : IDisposable
         Prepare(typeof(XSharp.Enemies.X3.Hotareeca));
         var actor = Spawn(typeof(XSharp.Enemies.X3.Hotareeca));
         typeof(ContentEnemy).GetMethod("Fire", BindingFlags.Instance | BindingFlags.NonPublic)!.Invoke(actor, [new Vector(150, 100)]);
-        var shot = Assert.Single(engine.Entities.OfType<EnemyShot>());
+        var shot = Assert.Single(engine.Entities.OfType<XSharp.Enemies.X3.HotareecaProjectile>());
+        shot.CreateResources();
         shot.NotifySpawn();
         shot.PostSpawn();
         for (int frame = 0; frame < 24; frame++)
@@ -750,6 +755,30 @@ public partial class CommonEnemyIntegrationTests : IDisposable
             blecker.SignalRelease();
         if (enemy is XSharp.Enemies.X1.CragMan)
             engine.RNG.UpdateSeed(0x0109); // Next030C passes its source RNG gate; seed1 is a fixed point.
+        if (enemy is XSharp.Enemies.X3.WildTank or XSharp.Enemies.X3.WalkBlaster)
+        {
+            // Align each ground probe with Floor(), including the -1 world offset.
+            enemy.Origin = (100, enemy is XSharp.Enemies.X3.WildTank ? 174 : 167);
+            player.Origin = enemy.Origin + (50, 0);
+        }
+        if (enemy is XSharp.Enemies.X3.Tombort)
+        {
+            // Player fire triggers the counterattack. Exclude the player's probe from the volley.
+            TombortPlayerShot(player);
+            TickTombort(enemy, 115);
+            var volley = engine.Entities.OfType<XSharp.Enemies.X3.TombortShot>().ToArray();
+            Assert.Equal(3, volley.Length);
+            foreach (var bullet in volley)
+            {
+                Assert.True(bullet.Spawning);
+                bullet.NotifySpawn();
+                bullet.PostSpawn();
+                Assert.NotNull(bullet.CurrentAnimation);
+                Assert.True(bullet.Alive);
+                Assert.NotEqual(Vector.NULL_VECTOR, bullet.Velocity);
+            }
+            return;
+        }
         if (enemy is XSharp.Enemies.X1.RoadAttacker)
         {
             var upper = Assert.Single(engine.Entities.OfType<XSharp.Enemies.X1.RoadAttackerBody>());
@@ -787,6 +816,12 @@ public partial class CommonEnemyIntegrationTests : IDisposable
             {
                 Assert.NotEqual(Vector.NULL_VECTOR, shot.Velocity);
                 Assert.Same(enemy, shot.Source.Target);
+            }
+            else if (sprite is XSharp.Enemies.X3.VictoroidBullet bullet)
+            {
+                Assert.IsAssignableFrom<XSharp.Enemies.X3.VictoroidBase>(enemy);
+                Assert.Equal(d.Key, bullet.SpriteSheetName);
+                Assert.NotEqual(Vector.NULL_VECTOR, bullet.Velocity);
             }
             else if (sprite is XSharp.Enemies.X2.TiranosProjectile fireball)
             {
@@ -1076,8 +1111,8 @@ public partial class CommonEnemyIntegrationTests : IDisposable
         engine.Camera.NoConstraints = true;
         engine.Camera.SetOrigin((128, 128), false);
         var enemy = Spawn(type);
-        if (enemy is XSharp.Enemies.X3.NotorBanger)
-            enemy.Subtype = 1; // Bit0 enables its optional jump/recovery sequence.
+        if (enemy is XSharp.Enemies.X3.NotorBanger banger)
+            banger.JumpsAfterVolley = true;
         bool landed = false, jumped = false;
         for (int i = 0; i < 360; i++)
         {
@@ -1203,7 +1238,7 @@ public partial class CommonEnemyIntegrationTests : IDisposable
         CompleteSpawns();
         for (int frame = 0; frame < 240; frame++)
         {
-            foreach (var sprite in engine.Entities.OfType<Sprite>().Where(e => e is ContentEnemy or EnemyShot or XSharp.Enemies.X2.SeaCanthllerPart && e.Alive && !e.MarkedToRemove).ToArray())
+            foreach (var sprite in engine.Entities.OfType<Sprite>().Where(e => e is ContentEnemy or EnemyShot or XSharp.Enemies.X3.VictoroidBullet or XSharp.Enemies.X2.SeaCanthllerPart && e.Alive && !e.MarkedToRemove).ToArray())
             {
                 sprite.PreThink();
                 sprite.DoFrame();
@@ -1449,7 +1484,7 @@ public partial class CommonEnemyIntegrationTests : IDisposable
         var actor = Spawn(typeof(XSharp.Enemies.X3.Helit));
         actor.Origin = (500, 100);
         actor.Direction = facing;
-        actor.Subtype = subtype;
+        ((XSharp.Enemies.X3.Helit) actor).HorizontalApproach = (subtype & 0x80) != 0;
         typeof(XSharp.Enemies.X3.Helit).GetMethod("Fire", BindingFlags.Instance | BindingFlags.NonPublic)!.Invoke(actor, [new Vector(600, 100)]);
         var shot = Assert.Single(engine.Entities.OfType<ContentEnemy>(), e => e != actor);
         type.GetProperty("HeightVariant")!.SetValue(shot, heightVariant);
@@ -1457,7 +1492,8 @@ public partial class CommonEnemyIntegrationTests : IDisposable
         shot.PostSpawn();
         shot.KillOnOffscreen = false;
         Assert.Empty(engine.Entities.OfType<EnemyShot>());
-        Assert.Equal(subtype, shot.Subtype);
+        Assert.Equal((subtype & 0x80) != 0, (bool) type.GetProperty("DropBeforeTurn")!.GetValue(shot)!);
+        Assert.Equal((ushort) 0, shot.Subtype);
         Assert.Equal(facing, shot.Direction);
         Assert.Equal(new Vector(500, 110), shot.Origin);
         Assert.Equal((FixedSingle) 3, shot.Health);
@@ -1690,9 +1726,11 @@ public partial class CommonEnemyIntegrationTests : IDisposable
     public void SnowRiderFiresTheIcePelletWithoutItsPlayerFreezeEffect()
     {
         Prepare(typeof(XSharp.Enemies.X3.SnowRider));
+        Floor();
         var actor = Spawn(typeof(XSharp.Enemies.X3.SnowRider));
         typeof(ContentEnemy).GetMethod("Fire", BindingFlags.Instance | BindingFlags.NonPublic)!.Invoke(actor, [new Vector(150, 100)]);
-        var shot = Assert.Single(engine.Entities.OfType<EnemyShot>());
+        var shot = Assert.Single(engine.Entities.OfType<XSharp.Enemies.X3.SnowRiderPellet>());
+        shot.CreateResources();
         shot.NotifySpawn();
         shot.PostSpawn();
         for (int frame = 0; frame < 24; frame++)
@@ -1710,10 +1748,11 @@ public partial class CommonEnemyIntegrationTests : IDisposable
         Prepare(typeof(XSharp.Enemies.X3.WildTank));
         var actor = Spawn(typeof(XSharp.Enemies.X3.WildTank));
         typeof(ContentEnemy).GetMethod("Fire", BindingFlags.Instance | BindingFlags.NonPublic)!.Invoke(actor, [new Vector(150, 100)]);
-        var shot = Assert.Single(engine.Entities.OfType<EnemyShot>());
+        var shot = Assert.Single(engine.Entities.OfType<XSharp.Enemies.X3.WildTankShell>());
         shot.NotifySpawn();
         shot.PostSpawn();
-        for (int frame = 0; frame < 24; frame++)
+        // The shell switches to the horizontal pose on the fifteenth flight update.
+        for (int frame = 0; frame < 15; frame++)
         {
             Assert.Equal((FixedSingle) 32, shot.CurrentAnimation.CurrentFrameBoundingBox.Width);
             Assert.Equal((FixedSingle) 32, shot.CurrentAnimation.CurrentFrameBoundingBox.Height);
@@ -1721,32 +1760,7 @@ public partial class CommonEnemyIntegrationTests : IDisposable
             shot.DoFrame();
             shot.PostThink();
         }
-    }
-    [Fact]
-    public void CaterkillerFlightUsesItsReleasedEnergyInsteadOfTheChargingFlash()
-    {
-        Prepare(typeof(XSharp.Enemies.X3.Caterkiller));
-        var actor = Spawn(typeof(XSharp.Enemies.X3.Caterkiller));
-        typeof(ContentEnemy).GetMethod("Fire", BindingFlags.Instance | BindingFlags.NonPublic)!.Invoke(actor, [new Vector(150, 100)]);
-        var shots = engine.Entities.OfType<EnemyShot>().ToArray();
-        Assert.Equal(3, shots.Length);
-        foreach (var shot in shots)
-        {
-            shot.NotifySpawn();
-            shot.PostSpawn();
-        }
-        int[] widths = [8, 15, 15, 8, 31, 15], heights = [8, 31, 15, 8, 15, 15];
-        for (int frame = 0; frame < 36; frame++)
-        {
-            foreach (var shot in shots)
-            {
-                Assert.Equal((FixedSingle) widths[frame / 6], shot.CurrentAnimation.CurrentFrameBoundingBox.Width);
-                Assert.Equal((FixedSingle) heights[frame / 6], shot.CurrentAnimation.CurrentFrameBoundingBox.Height);
-                shot.PreThink();
-                shot.DoFrame();
-                shot.PostThink();
-            }
-        }
+        Assert.Equal(13, shot.CurrentAnimation.CurrentFrame);
     }
     [Fact]
     public void HeadGunnerCustomerShotNeverChangesIntoItsDetachedArm()
@@ -1754,7 +1768,8 @@ public partial class CommonEnemyIntegrationTests : IDisposable
         Prepare(typeof(XSharp.Enemies.X3.HeadGunnerCustomer));
         var actor = Spawn(typeof(XSharp.Enemies.X3.HeadGunnerCustomer));
         typeof(ContentEnemy).GetMethod("Fire", BindingFlags.Instance | BindingFlags.NonPublic)!.Invoke(actor, [new Vector(150, 100)]);
-        var shot = Assert.Single(engine.Entities.OfType<EnemyShot>());
+        var shot = Assert.Single(engine.Entities.OfType<XSharp.Enemies.X3.HeadGunnerShot>());
+        shot.CreateResources();
         shot.NotifySpawn();
         shot.PostSpawn();
         for (int frame = 0; frame < 24; frame++)

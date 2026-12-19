@@ -32,6 +32,7 @@ public sealed class Crablaster : OriginalAnimatedEnemy
     public int AnimationTicks => OriginalAnimation.Remaining;
     public int AttackTicks => timer;
     public int ActionCode => (int)phase * 2;
+    internal bool ExtendedDischarge => stage == 3;
     private bool shifted, pendingDeath;
     private byte dropRow;
     public bool ShellBroken { get; private set; }
@@ -85,7 +86,10 @@ public sealed class Crablaster : OriginalAnimatedEnemy
                     timer = 48;
                 }
                 else
+                {
+                    stage = 0;
                     phase = Phase.Walk;
+                }
                 break;
             case Phase.BreakShell:
                 ShellBroken = true;
@@ -112,8 +116,24 @@ public sealed class Crablaster : OriginalAnimatedEnemy
                     stage = 4;
                     timer = 29;
                 }
+                // $07:B86A..B888 keeps the ring attached through patrol. At a
+                // turn, hold its alternate script before resuming the walk.
+                else if (stage == 2)
+                {
+                    stage = 3;
+                    timer = 144;
+                }
+                else if (stage == 3)
+                {
+                    stage = 4;
+                    timer = 29;
+                }
                 else
+                {
+                    stage = 2;
+                    rest = 1;
                     phase = Phase.Walk;
+                }
                 break;
             case Phase.Walk:
                 if ((OriginalAnimation.Flags & 128) != 0)
@@ -141,7 +161,7 @@ public sealed class Crablaster : OriginalAnimatedEnemy
                 else
                 {
                     Direction = Direction == Direction.LEFT ? Direction.RIGHT : Direction.LEFT;
-                    steps = stage = 0;
+                    steps = 0;
                     timer = 1;
                     phase = ShellBroken ? Phase.Discharge : Phase.Volley;
                 }
@@ -154,7 +174,6 @@ public sealed class Crablaster : OriginalAnimatedEnemy
     private void BeginWalk()
     {
         phase = Phase.Walk;
-        stage = 0;
         shifted = false;
         SetOriginalAnimation(ShellBroken ? 13 : 2);
     }
@@ -341,7 +360,8 @@ public sealed class CrablasterShot : OriginalAnimatedEnemy, INativeProjectileCon
         if (Side == 0)
         {
             Visible = (Engine.FrameCounter & 3) != 3;
-            if (!Visible) SetOriginalAnimation(14);
+            // $04:F184 selects script 0F only while the parent's +38 is 03.
+            if (!Visible) SetOriginalAnimation(Owner.Target.ExtendedDischarge ? 15 : 14);
         }
     }
 

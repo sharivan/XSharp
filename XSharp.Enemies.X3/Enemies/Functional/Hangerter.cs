@@ -1,17 +1,121 @@
 using XSharp.Enemies.Common;
+using XSharp.Engine;
+using XSharp.Engine.Entities;
+using XSharp.Engine.Games;
 using XSharp.Engine.Graphics;
+using XSharp.Math.Fixed;
+using XSharp.Math.Fixed.Geometry;
 
 namespace XSharp.Enemies.X3;
 
-/// <summary>Functional Hangerter controller. Health and contact damage from the native five-byte sprite record.
-/// See docs/enemies/common-enemy-roster.md for the functional approximation boundary.</summary>
+/// <summary>X3 $05:C5C9..C6C6. The hanger stays at its anchor. The suspended
+/// Ride Armor and optional linked actor are external to this body.</summary>
 public sealed class Hangerter : ContentEnemy
 {
-    public static EnemyDefinition Data { get; } = new(typeof(Hangerter), new(EnemyMotion.Fly, EnemyAttack.None, EnemyDefense.Normal, Health: 5, Damage: 1, Speed: 1, Range: 192, Period: 120, Active: 48, JumpSpeed: 4, ShotSpeed: 3));
+    public static EnemyDefinition Data { get; } = new(typeof(Hangerter),
+        new(EnemyMotion.Stationary, Health: 5, Damage: 1), nativeAnimation: true)
+    {
+        PlacementParameters = (variant, origin) => new { Origin = origin, IsLinked = variant != 0 }
+    };
     public override EnemyDefinition Definition => Data;
+    public override bool UsesGenericController => false;
+    private int age;
+    public override int ControllerAge => age;
+
+    // $03:BD51 creates the linked form with the object reference from $27.
+    public bool IsLinked { get; set; }
+    public EntityReference LinkedActor { get; set; }
+    public bool PendingDestruction { get; private set; }
+    public bool ReleaseRequested { get; private set; }
+    public Vector ChimeraOrigin => Origin + (0, 32);
+
     [Precache]
     internal static void Precache()
     {
         EnemyDefinition.Precache(Data);
     }
+
+    protected override void OnCreate()
+    {
+        base.OnCreate();
+        SpawnFacedToPlayer = false;
+        SetAnimationNames("Idle", "Move", "Attack", "Original");
+    }
+
+    protected override void OnSpawn()
+    {
+        base.OnSpawn();
+        age = 0;
+        PendingDestruction = ReleaseRequested = false;
+        Velocity = Vector.NULL_VECTOR;
+        CheckCollisionWithWorld = CheckCollisionWithSolidSprites = false;
+        var models = Engine.GameManager?.Context.RideArmors ?? RideArmorModels.None;
+        if (!IsLinked && (models & RideArmorModels.Chimera) != 0)
+        {
+            Kill();
+            return;
+        }
+        ShowHangerFrame();
+    }
+
+    protected override bool AutomaticallyRetireOffscreen => !IsLinked && !PendingDestruction;
+
+    protected override void UpdateController()
+    {
+        age++;
+        if (PendingDestruction)
+        {
+            PendingDestruction = false;
+            Break();
+            return;
+        }
+        ShowHangerFrame();
+    }
+
+    private void ShowHangerFrame()
+    {
+        // Selector zero of $3F:E006 alternates the two four-pose groups.
+        ReadOnlySpan<byte> frames = [0, 4, 1, 5, 2, 6, 3, 7];
+        SetCurrentAnimationByName("Original", frames[age / 2 % frames.Length]);
+        Animating = false;
+    }
+
+    protected override void OnTakeDamagePost(Sprite attacker, FixedSingle damage)
+    {
+        base.OnTakeDamagePost(attacker, damage);
+        if (Health > 0)
+            return;
+        // $05:C671 tests the link only after lethal damage. A live link
+        // restores the spawn HP, even if earlier hits had reduced it.
+        if (IsLinked && LinkedActor?.Target is { Alive: true, MarkedToRemove: false })
+            Health = Data.Profile.Health;
+        else
+        {
+            PendingDestruction = true;
+            ContactDamage = 0;
+        }
+    }
+
+    protected override bool OnBreak() => !PendingDestruction && base.OnBreak();
+
+    protected override void OnBroke()
+    {
+        // $05:C69A requests the release before the explosion. The Ride Armor
+        // owner can observe this in BrokeEvent. Acquisition is a separate step.
+        ReleaseRequested = true;
+        base.OnBroke();
+    }
+
+    protected override void DropItems()
+    {
+        // The death branch spawns debris and an explosion, with no random drop.
+    }
+
+    protected override void DoPhysics()
+    {
+        // No movement service in the hanging state.
+    }
+
+    protected override Box GetHitbox() => new(-24, -6, 48, 18); // $06:CC8C
+    protected override Box GetCollisionBox() => GetHitbox();
 }

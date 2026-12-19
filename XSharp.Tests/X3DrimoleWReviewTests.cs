@@ -1,0 +1,229 @@
+using System.Reflection;
+using XSharp.Enemies.Common;
+using XSharp.Enemies.X3;
+using XSharp.Engine;
+using XSharp.Engine.Content;
+using XSharp.Engine.Entities;
+using XSharp.Engine.Graphics;
+using XSharp.Engine.Sound;
+using XSharp.Math.Fixed;
+using XSharp.Math.Fixed.Geometry;
+using Xunit;
+
+namespace XSharp.Tests;
+
+public partial class CommonEnemyIntegrationTests
+{
+    private DrimoleW SpawnDrimole(int playerX, int playerY, ushort seed = 2)
+    {
+        Prepare(typeof(DrimoleW));
+        var shot = typeof(DrimoleWShot);
+        Get<Dictionary<string, PrecacheAction>>("precacheActions")[shot.AssemblyQualifiedName!] = new(shot) { Called = true };
+        engine.Camera.SetOrigin(new Vector(128, 112), false);
+        Target().Origin = (playerX, playerY);
+        var actor = (DrimoleW) Spawn(typeof(DrimoleW));
+        engine.RNG.UpdateSeed(seed);
+        return actor;
+    }
+
+    private static void AdvanceDrimole(ContentEnemy actor, int count = 1)
+    {
+        for (int i = 0; i < count; i++)
+        {
+            actor.PreThink();
+            actor.DoFrame();
+            actor.PostThink();
+        }
+    }
+
+    [Theory]
+    [InlineData(-17, false)]
+    [InlineData(-16, true)]
+    [InlineData(15, true)]
+    [InlineData(16, false)]
+    public void DrimoleWChecksHeightBeforeRollingItsAttack(int dy, bool attacks)
+    {
+        var body = SpawnDrimole(210, 100 + dy);
+        int draws = 0;
+        engine.RNG.Advanced += (_, _) => draws++;
+        AdvanceDrimole(body);
+        Assert.Equal(attacks ? 1 : 0, draws);
+        Assert.Equal(attacks ? DrimoleW.Action.FireDrills : DrimoleW.Action.Patrol, body.CurrentAction);
+        Assert.Empty(engine.Entities.OfType<DrimoleWShot>());
+        AdvanceDrimole(body);
+        Assert.Equal(attacks ? 1 : 0, engine.Entities.OfType<DrimoleWShot>().Count());
+    }
+
+    [Theory]
+    [InlineData(150, 111, 113)]
+    [InlineData(50, 89, 87)]
+    public void DrimoleWDrillsUseSeparateMuzzlesAndWaitForTheReloadPose(int playerX, int upperX, int lowerX)
+    {
+        var body = SpawnDrimole(playerX, 100);
+        AdvanceDrimole(body, 2);
+        var upper = Assert.Single(engine.Entities.OfType<DrimoleWShot>());
+        Assert.Equal(new Vector(upperX, 89), upper.Origin);
+        Assert.Equal(5, body.CurrentAnimation.CurrentFrame);
+        AdvanceDrimole(body, 32);
+        Assert.Equal(32, body.AttackTimer);
+        AdvanceDrimole(body, 8);
+        Assert.Equal(4, body.CurrentAnimation.CurrentFrame);
+        AdvanceDrimole(body, 16);
+        Assert.Equal(0, body.CurrentAnimation.CurrentFrame);
+        Assert.Equal(31, body.AttackTimer);
+        AdvanceDrimole(body, 30);
+        Assert.Equal(1, body.AttackTimer);
+        Assert.Single(engine.Entities.OfType<DrimoleWShot>());
+        AdvanceDrimole(body);
+        var lower = Assert.Single(engine.Entities.OfType<DrimoleWShot>(), shot => shot != upper);
+        Assert.Equal(new Vector(lowerX, 98), lower.Origin);
+        Assert.Equal(8, body.CurrentAnimation.CurrentFrame);
+        AdvanceDrimole(body, 86);
+        Assert.Equal(DrimoleW.Action.FireDrills, body.CurrentAction);
+        AdvanceDrimole(body);
+        Assert.Equal(DrimoleW.Action.Patrol, body.CurrentAction);
+        Assert.Equal(2, engine.Entities.OfType<DrimoleWShot>().Count());
+    }
+
+    [Theory]
+    [InlineData(210, 94, 632)]
+    [InlineData(100, 94, 40)]
+    [InlineData(0, 106, -520)]
+    public void DrimoleWLobUsesAsymmetricClampAndAppliesGravityBeforeMoving(int target, int start, int vx)
+    {
+        var body = SpawnDrimole(target, 100, 1);
+        var requests = new List<NativeSoundRequest>();
+        engine.NativeSoundRequested += requests.Add;
+        AdvanceDrimole(body, 2);
+        Assert.Equal(DrimoleW.Action.Lob, body.CurrentAction);
+        Assert.Equal(0x42, Assert.Single(requests).Command);
+        Assert.Equal(9, body.CurrentAnimation.CurrentFrame);
+        var shot = Assert.Single(engine.Entities.OfType<DrimoleWShot>());
+        shot.NotifySpawn();
+        shot.PostSpawn();
+        Assert.True(shot.Lobbed);
+        Assert.Equal(17, shot.CurrentAnimation.CurrentFrame);
+        Assert.Equal(new Vector(start, 89), shot.Origin);
+        Assert.Equal(new Vector(FixedSingle.FromSubpixels(vx), -5), shot.Velocity);
+        AdvanceDrimole(shot);
+        Assert.Equal(new Vector(FixedSingle.FromSubpixels(vx), FixedSingle.FromSubpixels(-1216)), shot.Velocity);
+        Assert.Equal(new Vector(start, 89) + shot.Velocity, shot.Origin);
+        AdvanceDrimole(body, 58);
+        Assert.Equal(1, body.AttackTimer);
+        AdvanceDrimole(body);
+        Assert.Equal(DrimoleW.Action.Patrol, body.CurrentAction);
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void DrimoleWLaunchCuesRequireAllocatedDrillsAndFlightUsesOnlyDrillPoses(bool exhausted)
+    {
+        var actor = SpawnDrimole(200, 100);
+        var requests = new List<NativeSoundRequest>();
+        engine.NativeSoundRequested += requests.Add;
+        var slots = typeof(EntityFactory).GetField("count", BindingFlags.Instance | BindingFlags.NonPublic)!;
+        int previous = engine.Entities.Count;
+        try
+        {
+            if (exhausted)
+                slots.SetValue(engine.Entities, Consts.MAX_ENTITIES - 8);
+            for (int i = 0; i < 3; i++)
+                typeof(ContentEnemy).GetMethod("Fire", BindingFlags.Instance | BindingFlags.NonPublic)!.Invoke(actor, [new Vector(200, 100)]);
+            Assert.Equal(exhausted ? 0 : 3, requests.Count);
+            Assert.Equal(exhausted ? 0 : 3, engine.Entities.OfType<DrimoleWShot>().Count());
+            Assert.All(requests, request =>
+            {
+                Assert.Equal(OriginalGame.X3, request.Game);
+                Assert.Equal(0x13, request.Command);
+                Assert.Equal("Common", request.Context);
+                Assert.Equal(typeof(DrimoleW).FullName, request.Source);
+            });
+            foreach (var child in engine.Entities.OfType<DrimoleWShot>())
+            {
+                child.NotifySpawn();
+                child.PostSpawn();
+                for (int tick = 0; tick < 18; tick++)
+                {
+                    Assert.Contains((int) child.CurrentAnimation.CurrentFrameBoundingBox.Width, new[] { 24, 31, 39 });
+                    Assert.Equal(16, (int) child.CurrentAnimation.CurrentFrameBoundingBox.Height);
+                    Assert.Equal(tick < 16 ? 11 + tick / 4 % 3 : 14 + (tick - 15) / 2, child.CurrentAnimation.CurrentFrame);
+                    Assert.Equal(FixedSingle.FromSubpixels(tick < 16 ? 80 : 512), child.Velocity.X);
+                    if (tick == 16) Assert.Equal((FixedSingle) 116, child.Origin.X);
+                    AdvanceDrimole(child);
+                }
+            }
+            Assert.Equal(exhausted ? 0 : 3, requests.Count);
+        }
+        finally { slots.SetValue(engine.Entities, previous); }
+    }
+
+    [Fact]
+    public void DrimoleWPatrolMovesOnlyOnSupportedGroundAndReversesAfterFortySteps()
+    {
+        Floor();
+        var body = SpawnDrimole(200, 100);
+        body.Origin = (100, 175);
+        AdvanceDrimole(body, 39);
+        Assert.Equal(new Vector(100 + FixedSingle.FromSubpixels(39 * 288), 175), body.Origin);
+        Assert.Equal(Direction.RIGHT, body.Direction);
+        AdvanceDrimole(body);
+        Assert.Equal(new Vector(145, 175), body.Origin);
+        Assert.Equal(Direction.LEFT, body.Direction);
+        AdvanceDrimole(body);
+        Assert.Equal(new Vector(145 - FixedSingle.FromSubpixels(288), 175), body.Origin);
+        body.Origin = (145, 100);
+        engine.Player.Origin = (200, 200);
+        AdvanceDrimole(body);
+        Assert.Equal(new Vector(145, 100), body.Origin);
+        Assert.Equal(Direction.RIGHT, body.Direction);
+    }
+
+    [Fact]
+    public void DrimoleWDrillSlowsOnImpactThenExpiresAfterFortyEightUpdates()
+    {
+        Floor();
+        engine.World.ForegroundLayout.AddMap((128, 80), XSharp.Engine.Collision.CollisionData.SOLID);
+        var body = SpawnDrimole(200, 100);
+        AdvanceDrimole(body, 2);
+        var drill = Assert.Single(engine.Entities.OfType<DrimoleWShot>());
+        drill.NotifySpawn();
+        drill.PostSpawn();
+        var requests = new List<NativeSoundRequest>();
+        engine.NativeSoundRequested += requests.Add;
+        AdvanceDrimole(drill, 17);
+        Assert.Equal((FixedSingle) 2, drill.Velocity.X);
+        AdvanceDrimole(drill);
+        Assert.Equal(FixedSingle.FromSubpixels(80), drill.Velocity.X);
+        Assert.Empty(requests);
+        AdvanceDrimole(drill, 47);
+        Assert.Equal(47, requests.Count);
+        Assert.All(requests, cue => Assert.Equal(0x45, cue.Command));
+        Assert.False(drill.MarkedToRemove);
+        AdvanceDrimole(drill);
+        Assert.Equal(47, requests.Count);
+        Assert.True(drill.MarkedToRemove);
+    }
+
+    [Fact]
+    public void DrimoleWDestructionReleasesBothDrillsBeforeTheExplosion()
+    {
+        var body = SpawnDrimole(170, 100);
+        var explosion = new MemorySheet();
+        explosion.AddFrameSquence("Explosion").AddFrame(new Box(0, 0, 8, 8), new Box(-4, -4, 8, 8));
+        var sheets = Get<List<SpriteSheet>>("spriteSheets");
+        Get<Dictionary<string, int>>("spriteSheetsByName")["Explosion"] = sheets.Count;
+        sheets.Add(explosion);
+        body.SmallHealthDropOdd = body.SmallAmmoDropOdd = 0;
+        body.NothingDropOdd = 100;
+        var requests = new List<NativeSoundRequest>();
+        engine.NativeSoundRequested += requests.Add;
+        body.Break();
+        Assert.True(body.MarkedToRemove);
+        var drills = engine.Entities.OfType<DrimoleWShot>().ToArray();
+        Assert.Equal(2, drills.Length);
+        Assert.Contains(drills, shot => shot.Origin == new Vector(111, 89));
+        Assert.Contains(drills, shot => shot.Origin == new Vector(113, 98));
+        Assert.Equal(new byte[] { 0x13, 0x13, 0x23 }, requests.Select(cue => cue.Command).ToArray());
+    }
+}

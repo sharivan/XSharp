@@ -4,14 +4,30 @@ using XSharp.Engine;
 using XSharp.Engine.Entities;
 using XSharp.Engine.Graphics;
 using XSharp.Math.Fixed.Geometry;
+using XSharp.Serialization;
 
 namespace XSharp.Enemies.X3;
 
 /// <summary>X3 USA $07:879F..8AA2: three-shot cannon sequence, near/far launch
-/// variants and the subtype's optional jump/recovery sequence.</summary>
-public sealed class NotorBanger : OriginalAnimatedEnemy
+/// variants and optional jump/recovery sequence.</summary>
+public sealed class NotorBanger : OriginalAnimatedEnemy, IX3LegacyPlacement
 {
-    public static EnemyDefinition Data { get; } = new(typeof(NotorBanger), new(EnemyMotion.Hop, EnemyAttack.Lob, Health: 9, Damage: 2), nativeAnimation: true);
+    void ISerializableListener.OnDeserialized(Serializer serializer) =>
+        IX3LegacyPlacement.Restore(this, GetConfigurationValue<object?>, SetConfigurationValue<object>);
+
+    public static EnemyDefinition Data { get; } = new(typeof(NotorBanger),
+        new(EnemyMotion.Hop, EnemyAttack.Lob, Health: 9, Damage: 2), nativeAnimation: true)
+    {
+        // $07:88CB tests bit zero when the recoil script finishes.
+        PlacementParameters = (source, origin) => new { Origin = origin, JumpsAfterVolley = (source & 1) != 0 }
+    };
+
+    public bool JumpsAfterVolley
+    {
+        get => GetConfigurationValue(nameof(JumpsAfterVolley), false);
+        set => SetConfigurationValue(nameof(JumpsAfterVolley), value);
+    }
+
     public override EnemyDefinition Definition => Data;
     [Precache]
     internal static void Precache()
@@ -28,18 +44,29 @@ public sealed class NotorBanger : OriginalAnimatedEnemy
         timer = 30;
         fired = false;
         vx = vy = 0;
-        FaceToPlayer();
+        FaceAndMeasurePlayer();
         SetOriginalAnimation(0);
     }
+    // $02:E13F faces right for a tie. Both targeting helpers use integer position words.
+    private short? FaceAndMeasurePlayer()
+    {
+        if (Engine.Player is not { } player)
+            return null;
+        short dx = unchecked((short) (player.Origin.X.Floor() - Origin.X.Floor()));
+        Direction = dx < 0 ? Direction.LEFT : Direction.RIGHT;
+        return dx;
+    }
+
     protected override void ThinkOriginalControl()
     {
         switch (mode)
         {
             case 0:
-                FaceToPlayer();
+                short? dx = FaceAndMeasurePlayer();
                 if (--timer == 0)
                 {
-                    distanceKind = Engine.Player is { } player && (player.Origin.X - Origin.X).Abs < 64 ? (byte) 1 : (byte) 0;
+                    // $07:8861 calls $02:DA99 with radius 64. Only the left edge is inclusive.
+                    distanceKind = dx is >= -64 and < 64 ? (byte) 1 : (byte) 0;
                     mode = 2;
                     SetOriginalAnimation(distanceKind + 1);
                 }
@@ -74,13 +101,14 @@ public sealed class NotorBanger : OriginalAnimatedEnemy
                 {
                     fired = true;
                     FireNativeShot();
+                    break; // $07:88A8 returns through the launch helper, bypassing $07:89D4.
                 }
                 HoldGround();
                 break;
             case 6:
                 if ((OriginalAnimation.Flags & 128) != 0)
                 {
-                    if ((Subtype & 1) != 0)
+                    if (JumpsAfterVolley)
                     {
                         mode = 8;
                         jumpPhase = 0;
@@ -98,7 +126,7 @@ public sealed class NotorBanger : OriginalAnimatedEnemy
     }
     private void HoldGround()
     {
-        // The original checks the floor in every grounded shooting state and enters descent when it disappears.
+        // $07:89D4 switches to descent when the floor disappears.
         MoveOriginal(0, -0x40);
         if (!Landed)
         {
@@ -114,7 +142,7 @@ public sealed class NotorBanger : OriginalAnimatedEnemy
         switch (jumpPhase)
         {
             case 0:
-                FaceToPlayer();
+                FaceAndMeasurePlayer();
                 vx = (short) (Direction.GetHorizontalSignal() * 0x200);
                 vy = 0x400;
                 jumpPhase = 2;
@@ -203,6 +231,7 @@ internal sealed class NotorBangerShot : OriginalAnimatedEnemy
         get; set;
     }
     private short vy;
+    private bool retiring;
     [Precache]
     internal static void Precache()
     {
@@ -212,6 +241,8 @@ internal sealed class NotorBangerShot : OriginalAnimatedEnemy
         Health = 1;
         ContactDamage = 2;
         vy = LaunchY;
+        retiring = false;
+        KillOnOffscreen = false;
         Direction = Facing;
         CheckCollisionWithWorld = true;
         CheckCollisionWithSolidSprites = false;
@@ -219,6 +250,20 @@ internal sealed class NotorBangerShot : OriginalAnimatedEnemy
     }
     protected override void ThinkOriginalControl()
     {
+        // $04:EAE6 tests the projectile origin before gravity. An out-of-range
+        // projectile takes the silent $04:EB17 -> $02:D933 path on the next tick.
+        if (retiring)
+        {
+            Kill();
+            return;
+        }
+        int x = Origin.X.Floor() - Engine.Camera.Left.Floor();
+        int y = Origin.Y.Floor() - Engine.Camera.Top.Floor();
+        if (x is < -64 or >= 320 || y is < -64 or >= 288)
+        {
+            retiring = true;
+            return;
+        }
         vy -= 0x40;
         MoveOriginal(LaunchX, vy);
         if (Landed || BlockedUp || BlockedLeft || BlockedRight)

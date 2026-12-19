@@ -1,0 +1,18 @@
+# Ganseki Carrier (X3 event $35)
+
+Static review used the supplied X3 USA revision B226F7EC59283B05C1E276E2F433893F45027CAC, packet x3/35-ganseki-carrier, existing sheet and level event lists.
+
+- $3C:AB43..AC3F and $02:E13F select the placement and face the player. The $00 patrol attaches a $1B mine at integer Y + 16. $3C:AD1A..AD9C and $B069..B135 move first, check the mine and terrain, reverse at 128 pixels, and gate fire on vertical distance below 16 and aim bit 4. X3 $06:B42C matches the shared X1 octants.
+- $3C:AD9D..ADE4 and $3F:A312 give the stationary launch on update 1, four ticks per recoil frame, and alternating 30 and 80 update reload counters. $3C:AFA6 requests projectile $18 at Y - 17 and sound $13 on success. $08:C9FF and $08:CA91 move it three pixels per update and predecrement a 60 count before movement.
+- $3C:AE6E..AF1A loads a left or right mine on the first update. The dive starts 144 pixels high and 50 pixels to the side. $B097 sets horizontal speed to half a pixel. The throw complements the vertical speed word, yielding an upward speed of 767/256. After retraction and a climb of at least 256 pixels the next carrier starts at the original anchor. $07:CA07 distinguishes a released mine from a missing carrier.
+
+The supplied stage 00 uses the dive and stage 13 uses stationary guns. Unknown placements stay idle.
+
+## Stage 07, carried rock
+
+- Stage 07 places two carriers at (640, 1840) and (896, 1840). $3C:ABB9 and $3C:AF1B spawn event $33 with the carried-drop setting $82. At $3C:AD30 the carrier releases the rock at an absolute horizontal distance below 72 pixels, after movement and reversal checks but before firing. $3C:B136 selects script 3 starting on frame 1, with 18 ticks to the retracted pose.
+- $02:E28B and $06:E388 identify a 32 HP, 4 contact damage actor using receiver 2. $02:E549 releases it when signaled or when its owner is destroyed. Ordinary owner removal clears the rock instead. $02:E65E sets downward acceleration to 32/256 per update. $02:E482 queues $49 on landing and branches on the carried flag directly to a 64-count expiration, bypassing the placed rock's rolling path. $02:E514 tests visibility before decrementing, and retires the rock on the next zero check.
+- Stage 07 load set 0 lists graphics $AC and palette $014C at $08:8D0A. Events $33 and $34 share assembly $84 and graphics $AC. The separately catalogued Boulder event $39 uses $97 and $BD. The standalone rock below the rider on the supplied XSharp/Assets/Sprites/Enemies/X3/enemies1.png sheet occupies a 48 by 48 rectangle beginning at (2, 789). The child uses that existing pose and its eight foreground colors. No additional graphics were generated. The association is based on the shared resource, dimensions and appearance, without a pixel comparison to the original.
+- The carrier takes the empty branch at $3C:ABE8 if the sheet is missing or allocation fails. The new child is only for this carried form. Independently placed $33 objects and the $34 rider require their own controllers and registration.
+
+The focused GansekiCarrier regressions cover the placement branches, mine and rock tracking, the 71/72 release boundary, impact, all rock blink counts, turn and firing boundaries, recoil poses, reloads, projectile expiry and wall contact, descent, ascent and replacement. Terrain uses engine point probes. Native slot pressure and ordering, contact and weapon responses, visual attachments, exhaust, debris, drops and full-scene parity remain unverified.

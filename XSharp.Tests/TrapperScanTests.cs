@@ -19,11 +19,13 @@ public partial class CommonEnemyIntegrationTests
     [InlineData(0x80, 0, 80, false)]
     public void TrapperAlarmsOnlyInItsFacingSectorAndPlacementRange(int subtype, int dx, int dy, bool detects)
     {
-        Prepare(typeof(Trapper));
+        var definition = Prepare(typeof(Trapper));
         Floor();
         var player = Target();
-        var trapper = (Trapper) Spawn(typeof(Trapper));
-        trapper.Subtype = (ushort) subtype;
+        var trapper = Assert.IsType<Trapper>(ContentEnemyRegistration.Create(engine, definition, (ushort) subtype, (100, 100)));
+        trapper.Spawn();
+        trapper.NotifySpawn();
+        trapper.PostSpawn();
         player.Origin = trapper.Origin + (dx, dy);
         var requests = new List<NativeSoundRequest>();
         engine.NativeSoundRequested += requests.Add;

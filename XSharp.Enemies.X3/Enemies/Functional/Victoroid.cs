@@ -1,17 +1,348 @@
 using XSharp.Enemies.Common;
+using XSharp.Engine;
+using XSharp.Engine.Content;
+using XSharp.Engine.Entities;
+using XSharp.Engine.Entities.Enemies;
+using XSharp.Engine.Entities.Weapons;
 using XSharp.Engine.Graphics;
+using XSharp.Math.Fixed;
+using XSharp.Math.Fixed.Geometry;
 
 namespace XSharp.Enemies.X3;
 
-/// <summary>Functional Victoroid controller. Health and contact damage from the native five-byte sprite record.
-/// See docs/enemies/common-enemy-roster.md for the functional approximation boundary.</summary>
-public sealed class Victoroid : ContentEnemy
+public sealed class Victoroid : VictoroidBase
 {
-    public static EnemyDefinition Data { get; } = new(typeof(Victoroid), new(EnemyMotion.Patrol, EnemyAttack.Lob, EnemyDefense.Normal, Health: 30, Damage: 8, Speed: 0.5, Range: 192, Period: 120, Active: 48, JumpSpeed: 4, ShotSpeed: 4));
+    public static EnemyDefinition Data { get; } = new(typeof(Victoroid),
+        new(EnemyMotion.Stationary, EnemyAttack.Horizontal, Health: 30, Damage: 8), nativeAnimation: true);
     public override EnemyDefinition Definition => Data;
+
     [Precache]
     internal static void Precache()
     {
         EnemyDefinition.Precache(Data);
+        Engine.CallPrecacheAction<VictoroidBullet>();
     }
+}
+
+/// <summary>X3 event 1E, $07:D41D..D82B. Both variants use the same three alternating arm attacks.
+/// The Customer returns through an additional grenade sequence.</summary>
+public abstract class VictoroidBase : ContentEnemy
+{
+    private enum Action { Wait, Ready, FireArm, Special, Jump }
+    private Action action;
+    private int age, arm, step, pose, poseAge;
+    private bool volleyStarted;
+    private int jumpPhase;
+
+    public override bool UsesGenericController => false;
+    public override int ControllerAge => age;
+    public int Script { get; private set; }
+    protected virtual bool IsCustomer => false;
+    protected int Timer, ShotsRemaining;
+    private int IdleScript => IsCustomer ? 15 : 0;
+
+    // $3F:9336, assembly 28. Only the one-tick recoil event fires a bullet.
+    // Customer selectors 15..23 reuse the normal timings at a different frame offset.
+    private readonly record struct Pose(int Frame, int Duration, bool Shoot = false);
+    private static readonly Pose[][] BodyScripts =
+    [
+        [new(0, 60)],
+        [new(0, 4), new(1, 3), new(0, 2), new(7, 3), new(8, 4)],
+        [new(8, 60)],
+        [new(8, 2), new(9, 1, true), new(9, 3), new(10, 3), new(8, 2)],
+        [new(8, 4), new(7, 3), new(0, 2), new(1, 3), new(0, 4)],
+        [new(0, 4), new(1, 3), new(2, 2), new(3, 2), new(6, 3), new(3, 4)],
+        [new(3, 60)],
+        [new(3, 2), new(4, 1, true), new(4, 3), new(5, 3), new(3, 2)],
+        [new(3, 4), new(6, 3), new(3, 2), new(2, 2), new(1, 3), new(0, 4)],
+        [new(0, 4), new(1, 3), new(2, 2), new(3, 3), new(11, 4)],
+        [new(12, 6), new(13, 6), new(14, 6), new(15, 6)],
+        [new(15, 60)],
+        [new(15, 6), new(14, 6), new(13, 6), new(12, 6)],
+        [new(12, 60)],
+        [new(2, 2), new(3, 4), new(11, 3), new(3, 2), new(2, 2), new(1, 2), new(0, 2)]
+    ];
+    private static readonly Pose[] GrenadeScript = [new(0, 2), new(1, 1, true), new(1, 1), new(0, 2)];
+    private Pose[] Poses => Script == 0x18 ? GrenadeScript : BodyScripts[Script - IdleScript];
+    protected int ScriptFlags => Poses[pose].Shoot ? 1 : pose == Poses.Length - 1 ? 0x80 : 0;
+
+    protected override void OnCreate()
+    {
+        base.OnCreate();
+        SetAnimationNames("Idle", "Move", "Attack", "Original");
+    }
+
+    protected override void OnSpawn()
+    {
+        base.OnSpawn();
+        AttachLegacyAnimation();
+        InitializeBody();
+    }
+
+    private bool AttachLegacyAnimation() =>
+        X3LegacyAnimation.Attach(this, GetConfigurationValue<object?>, SetConfigurationValue<object>);
+
+    private void InitializeBody()
+    {
+        age = arm = step = jumpPhase = 0;
+        Velocity = Vector.NULL_VECTOR;
+        FaceTarget();
+        WaitAfterAttack();
+        ShowPose();
+    }
+
+    protected void SetScript(int selector)
+    {
+        Script = selector;
+        pose = poseAge = 0;
+    }
+
+    private void ShowPose()
+    {
+        SetCurrentAnimationByName("Original", Poses[pose].Frame + (IsCustomer ? 16 : 0));
+        Animating = false;
+    }
+
+    private void FaceTarget()
+    {
+        if (Engine.Player is { } player)
+            Direction = player.Origin.X < Origin.X ? Direction.LEFT : Direction.RIGHT;
+    }
+
+    protected override void UpdateController()
+    {
+        if (age == 0 && AttachLegacyAnimation())
+            InitializeBody();
+
+        age++;
+        FaceTarget();
+        switch (action)
+        {
+            case Action.Wait:
+                if (--Timer == 0)
+                {
+                    if (IsCustomer && volleyStarted)
+                    {
+                        action = Action.Special;
+                        ShotsRemaining = 4;
+                        Timer = 16;
+                        SetScript(0x18);
+                    }
+                    else
+                    {
+                        action = Action.Ready;
+                        ShotsRemaining = 3;
+                        Timer = 1;
+                    }
+                }
+                else if (!IsCustomer && PlayerHasChargedShot())
+                {
+                    action = Action.Jump;
+                    jumpPhase = 0;
+                    SetScript(9);
+                }
+                break;
+            case Action.Jump:
+                Jump();
+                break;
+            case Action.Ready:
+                if (--Timer == 0)
+                {
+                    if (ShotsRemaining == 0)
+                    {
+                        action = Action.Wait;
+                        Timer = 48;
+                    }
+                    else
+                    {
+                        action = Action.FireArm;
+                        volleyStarted = true;
+                        step = 0;
+                        SetScript(IdleScript + 4 * arm + 1);
+                    }
+                }
+                break;
+            case Action.FireArm:
+                if (ScriptFlags == 1)
+                    ShootHorizontal(arm);
+                else if (ScriptFlags != 0)
+                {
+                    if (++step < 4)
+                        SetScript(IdleScript + 4 * arm + 1 + step);
+                    else
+                    {
+                        ShotsRemaining--;
+                        arm ^= 1;
+                        Timer = IsCustomer ? 16 : 64;
+                        action = Action.Ready;
+                        SetScript(IdleScript);
+                    }
+                }
+                break;
+            case Action.Special:
+                UpdateSpecialAttack();
+                break;
+        }
+
+        if (++poseAge == Poses[pose].Duration)
+        {
+            poseAge = 0;
+            pose = (pose + 1) % Poses.Length;
+        }
+        ShowPose();
+    }
+
+    // $07:D70A tests $0A55. Match the ownership predicate in RefreshChargedBusterOwnership.
+    private bool PlayerHasChargedShot() => Engine.Player is { } player &&
+        Engine.Entities.OfType<BusterWeapon>().Any(shot => shot.Shooter == player &&
+            !shot.MarkedToRemove && (shot.Alive || shot.Spawning) && shot.BusterKind != PlayerWeaponKind.Lemon);
+
+    // $07:D668 integrates the previous velocity before advancing the jump phase.
+    private void Jump()
+    {
+        if (jumpPhase is >= 1 and <= 3)
+        {
+            Velocity += new Vector(0, FixedSingle.FromSubpixels(0x40));
+            if (jumpPhase == 3)
+                base.DoPhysics();
+            else
+                Origin += Velocity;
+        }
+
+        switch (jumpPhase)
+        {
+            case 0:
+                Velocity = (0, FixedSingle.FromSubpixels(-0x640));
+                SetScript(10);
+                jumpPhase++;
+                break;
+            case 1 when ScriptFlags == 0x80:
+                SetScript(11);
+                jumpPhase++;
+                break;
+            case 2 when Velocity.Y > 0:
+                SetScript(12);
+                jumpPhase++;
+                break;
+            case 3 when Landed && ScriptFlags == 0x80:
+                SetScript(13);
+                jumpPhase++;
+                break;
+            case 4:
+                Velocity = Vector.NULL_VECTOR;
+                SetScript(14);
+                jumpPhase++;
+                break;
+            case 5 when ScriptFlags == 0x80:
+                SetScript(0);
+                ShotsRemaining = 3;
+                action = Action.Ready;
+                break;
+        }
+    }
+
+    protected override Vector IntegratePhysicsVelocity(bool landed, bool blockedUp) => Velocity;
+
+    protected virtual void UpdateSpecialAttack() => WaitAfterAttack();
+
+    protected void WaitAfterAttack()
+    {
+        volleyStarted = false;
+        action = Action.Wait;
+        Timer = 48;
+        ShotsRemaining = 0;
+        SetScript(IdleScript);
+    }
+
+    protected override void Fire(Vector target) => ShootHorizontal(arm);
+
+    protected void ShootHorizontal(int armIndex)
+    {
+        if (Engine.Entities.Count >= Consts.MAX_ENTITIES - 8)
+            return;
+
+        // $06:C143..C15A. The special muzzle has an asymmetric pivot.
+        int sign = Direction.GetHorizontalSignal();
+        Vector offset = armIndex switch
+        {
+            0 => (49 * sign, -18),
+            1 => (40 * sign, -2),
+            _ => (sign < 0 ? -5 : 4, -17)
+        };
+        VictoroidBullet bullet = Engine.Entities.Create<VictoroidBullet>();
+        bullet.Configure(Definition, Direction, IsCustomer);
+        bullet.Origin = new Vector(Origin.X.Floor(), Origin.Y.Floor()) + offset;
+        bullet.Spawn();
+        PlayNativeSound(0x2E, "Victoroid horizontal shot");
+    }
+
+    protected override Box GetHitbox() => new(-19, -34, 38, 50); // $06:C129
+    public override FixedSingle GetGravity() => 0;
+    protected override void DoPhysics() { }
+}
+
+/// <summary>X3 projectile 0E horizontal path, $04:FB81..FBE3, $04:FC91 and $04:FD2F.</summary>
+public sealed class VictoroidBullet : Enemy, INativeProjectileContact
+{
+    public OriginalGame ProjectileGame => OriginalGame.X3;
+    public byte NativeProjectileId => 0x0E;
+    private bool customer;
+    private Direction facing;
+    private int lifetime, age;
+
+    [Precache]
+    internal static void Precache() { }
+
+    protected override void OnCreate()
+    {
+        base.OnCreate();
+        SpawnFacedToPlayer = false;
+        DefaultDirection = Direction.LEFT;
+    }
+
+    internal void Configure(EnemyDefinition owner, Direction direction, bool customerShot)
+    {
+        SpriteSheetName = owner.Key;
+        PaletteName = owner.Key;
+        facing = direction;
+        customer = customerShot;
+        SetAnimationNames("Original");
+        InitialAnimationName = "Original";
+    }
+
+    protected override void OnSpawn()
+    {
+        base.OnSpawn();
+        Health = ContactDamage = 4;
+        HitResponse = HitResponse.IGNORE;
+        CheckCollisionWithWorld = CheckCollisionWithSolidSprites = false;
+        Direction = facing;
+        Velocity = (facing.GetHorizontalSignal() * (customer ? 4 : 3), 0);
+        lifetime = customer ? 80 : 96;
+        age = 0;
+        SetCurrentAnimationByName("Original", 27);
+        Animating = false;
+    }
+
+    protected override void OnPostSpawn()
+    {
+        base.OnPostSpawn();
+        Direction = facing;
+    }
+
+    protected override void OnThink()
+    {
+        base.OnThink();
+        Origin += Velocity;
+        age++;
+        SetCurrentAnimationByName("Original", 27 + (age / 2 & 1));
+        Animating = false;
+        if (age == lifetime)
+            Kill();
+    }
+
+    protected override Box GetHitbox() => new(-7, -3, 14, 6); // $06:D29F
+    public override FixedSingle GetGravity() => 0;
+    protected override void DoPhysics() { }
+    protected override void DropItems() { }
 }

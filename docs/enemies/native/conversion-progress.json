@@ -947,7 +947,8 @@
       "NativeRuntimeParity": "not verified",
       "Adaptation": "manual C# adaptation of original assembly",
       "SourceReview": "direct-control-batches.md",
-      "ControlEntry": "07DC00"
+      "ControlEntry": "07DC00",
+      "ControllerReview": "review/X3-Atareeter.md"
     },
     {
       "Game": "X3",
@@ -962,7 +963,8 @@
       "Adaptation": "manual C# adaptation of original assembly",
       "SourceReview": "direct-control-batches.md",
       "ControlEntry": "078580",
-      "FocusedValidation": "Five headless direction, gravity, native animation, uncharged-buster deployment, expanded shape, acceleration, finite lifetime and no-shot cases passed; native runtime not verified"
+      "FocusedValidation": "Five headless direction, gravity, native animation, uncharged-buster deployment, expanded shape, acceleration, finite lifetime and no-shot cases passed; native runtime not verified",
+      "ControllerReview": "review/X3-Blady.md"
     },
     {
       "Game": "X3",
@@ -971,9 +973,10 @@
       "RomSha1": "B226F7EC59283B05C1E276E2F433893F45027CAC",
       "SourcePacket": "x3/0f-carry-arm",
       "Entry": "07B030",
-      "Status": "pending native translation",
+      "Status": "Dedicated controller integrated, see ControllerReview for remaining stage and service dependencies",
       "Recipe": null,
-      "NativeRuntimeParity": "not verified"
+      "NativeRuntimeParity": "not verified",
+      "ControllerReview": "review/X3-CarryArm.md"
     },
     {
       "Game": "X3",
@@ -982,9 +985,10 @@
       "RomSha1": "B226F7EC59283B05C1E276E2F433893F45027CAC",
       "SourcePacket": "x3/0b-caterkiller",
       "Entry": "07A2A3",
-      "Status": "pending native translation",
+      "Status": "Dedicated controller integrated, see ControllerReview for remaining stage and service dependencies",
       "Recipe": null,
-      "NativeRuntimeParity": "not verified"
+      "NativeRuntimeParity": "not verified",
+      "ControllerReview": "review/X3-Caterkiller.md"
     },
     {
       "Game": "X3",
@@ -995,7 +999,8 @@
       "Entry": "07B68F",
       "Status": "Body, twin sparks and linked discharge enabled. Two drill contact traces replayed. Terrain and combat services pending full parity",
       "Recipe": null,
-      "NativeRuntimeParity": "not verified"
+      "NativeRuntimeParity": "not verified",
+      "ControllerReview": "review/X3-Crablaster.md"
     },
     {
       "Game": "X3",
@@ -1004,9 +1009,10 @@
       "RomSha1": "B226F7EC59283B05C1E276E2F433893F45027CAC",
       "SourcePacket": "x3/2b-drill-waying",
       "Entry": "07F05A",
-      "Status": "pending native translation",
+      "Status": "Dedicated controller integrated, see ControllerReview for remaining stage and service dependencies",
       "Recipe": null,
-      "NativeRuntimeParity": "not verified"
+      "NativeRuntimeParity": "not verified",
+      "ControllerReview": "review/X3-DrillWaying.md"
     },
     {
       "Game": "X3",
@@ -1015,9 +1021,10 @@
       "RomSha1": "B226F7EC59283B05C1E276E2F433893F45027CAC",
       "SourcePacket": "x3/0c-drimole-w",
       "Entry": "07A5B3",
-      "Status": "pending native translation",
+      "Status": "Dedicated controller integrated, see ControllerReview for remaining stage and service dependencies",
       "Recipe": null,
-      "NativeRuntimeParity": "not verified"
+      "NativeRuntimeParity": "not verified",
+      "ControllerReview": "review/X3-DrimoleW.md"
     },
     {
       "Game": "X3",
@@ -1026,9 +1033,10 @@
       "RomSha1": "B226F7EC59283B05C1E276E2F433893F45027CAC",
       "SourcePacket": "x3/06-earth-commander",
       "Entry": "07995D",
-      "Status": "pending native translation",
+      "Status": "Dedicated controller integrated, see ControllerReview for remaining stage and service dependencies",
       "Recipe": null,
-      "NativeRuntimeParity": "not verified"
+      "NativeRuntimeParity": "not verified",
+      "ControllerReview": "review/X3-EarthCommander.md"
     },
     {
       "Game": "X3",
@@ -1042,7 +1050,8 @@
       "NativeRuntimeParity": "not verified",
       "Adaptation": "manual C# adaptation of original assembly",
       "SourceReview": "direct-control-batches.md",
-      "ControlEntry": "05B7AC"
+      "ControlEntry": "05B7AC",
+      "ControllerReview": "review/X3-Escanail.md"
     },
     {
       "Game": "X3",
@@ -1051,9 +1060,10 @@
       "RomSha1": "B226F7EC59283B05C1E276E2F433893F45027CAC",
       "SourcePacket": "x3/35-ganseki-carrier",
       "Entry": "3CAB43",
-      "Status": "pending native translation",
+      "Status": "Dedicated controller integrated, see ControllerReview for remaining stage and service dependencies",
       "Recipe": null,
-      "NativeRuntimeParity": "not verified"
+      "NativeRuntimeParity": "not verified",
+      "ControllerReview": "review/X3-GansekiCarrier.md"
     },
     {
       "Game": "X3",
@@ -1062,9 +1072,10 @@
       "RomSha1": "B226F7EC59283B05C1E276E2F433893F45027CAC",
       "SourcePacket": "x3/1b-ganseki-mine",
       "Entry": "07C777",
-      "Status": "pending native translation",
+      "Status": "Dedicated controller integrated, see ControllerReview for remaining stage and service dependencies",
       "Recipe": null,
-      "NativeRuntimeParity": "not verified"
+      "NativeRuntimeParity": "not verified",
+      "ControllerReview": "review/X3-GansekiMine.md"
     },
     {
       "Game": "X3",
@@ -1073,9 +1084,10 @@
       "RomSha1": "B226F7EC59283B05C1E276E2F433893F45027CAC",
       "SourcePacket": "x3/2d-hamma-hamma",
       "Entry": "07F1AD",
-      "Status": "pending native translation",
+      "Status": "Dedicated controller integrated, see ControllerReview for remaining stage and service dependencies",
       "Recipe": null,
-      "NativeRuntimeParity": "not verified"
+      "NativeRuntimeParity": "not verified",
+      "ControllerReview": "review/X3-HammaHamma.md"
     },
     {
       "Game": "X3",
@@ -1084,9 +1096,10 @@
       "RomSha1": "B226F7EC59283B05C1E276E2F433893F45027CAC",
       "SourcePacket": "x3/4c-hangerter",
       "Entry": "05C5C9",
-      "Status": "pending native translation",
+      "Status": "Dedicated controller integrated, see ControllerReview for remaining stage and service dependencies",
       "Recipe": null,
-      "NativeRuntimeParity": "not verified"
+      "NativeRuntimeParity": "not verified",
+      "ControllerReview": "review/X3-Hangerter.md"
     },
     {
       "Game": "X3",
@@ -1095,9 +1108,10 @@
       "RomSha1": "B226F7EC59283B05C1E276E2F433893F45027CAC",
       "SourcePacket": "x3/18-head-gunner",
       "Entry": "07C43F",
-      "Status": "pending native translation",
+      "Status": "Dedicated controller integrated, see ControllerReview for remaining stage and service dependencies",
       "Recipe": null,
-      "NativeRuntimeParity": "not verified"
+      "NativeRuntimeParity": "not verified",
+      "ControllerReview": "review/X3-HeadGunner.md"
     },
     {
       "Game": "X3",
@@ -1106,9 +1120,10 @@
       "RomSha1": "B226F7EC59283B05C1E276E2F433893F45027CAC",
       "SourcePacket": "x3/18-head-gunner",
       "Entry": "07C43F",
-      "Status": "pending native translation",
+      "Status": "Dedicated controller integrated, see ControllerReview for remaining stage and service dependencies",
       "Recipe": null,
-      "NativeRuntimeParity": "not verified"
+      "NativeRuntimeParity": "not verified",
+      "ControllerReview": "review/X3-HeadGunnerCustomer.md"
     },
     {
       "Game": "X3",
@@ -1117,9 +1132,10 @@
       "RomSha1": "B226F7EC59283B05C1E276E2F433893F45027CAC",
       "SourcePacket": "x3/0d-helit",
       "Entry": "07A90A",
-      "Status": "pending native translation",
+      "Status": "Dedicated controller integrated, see ControllerReview for remaining stage and service dependencies",
       "Recipe": null,
-      "NativeRuntimeParity": "not verified"
+      "NativeRuntimeParity": "not verified",
+      "ControllerReview": "review/X3-Helit.md"
     },
     {
       "Game": "X3",
@@ -1128,9 +1144,10 @@
       "RomSha1": "B226F7EC59283B05C1E276E2F433893F45027CAC",
       "SourcePacket": "x3/42-hotareeca",
       "Entry": "3DF884",
-      "Status": "pending native translation",
+      "Status": "Dedicated controller integrated, see ControllerReview for remaining stage and service dependencies",
       "Recipe": null,
-      "NativeRuntimeParity": "not verified"
+      "NativeRuntimeParity": "not verified",
+      "ControllerReview": "review/X3-Hotareeca.md"
     },
     {
       "Game": "X3",
@@ -1139,9 +1156,10 @@
       "RomSha1": "B226F7EC59283B05C1E276E2F433893F45027CAC",
       "SourcePacket": "x3/29-ice-de-voux",
       "Entry": "07E9EF",
-      "Status": "pending native translation",
+      "Status": "Dedicated controller integrated, see ControllerReview for remaining stage and service dependencies",
       "Recipe": null,
-      "NativeRuntimeParity": "not verified"
+      "NativeRuntimeParity": "not verified",
+      "ControllerReview": "review/X3-IceDeVoux.md"
     },
     {
       "Game": "X3",
@@ -1150,9 +1168,10 @@
       "RomSha1": "B226F7EC59283B05C1E276E2F433893F45027CAC",
       "SourcePacket": "x3/29-ice-de-voux",
       "Entry": "07E9EF",
-      "Status": "pending native translation",
+      "Status": "Dedicated controller integrated, see ControllerReview for remaining stage and service dependencies",
       "Recipe": null,
-      "NativeRuntimeParity": "not verified"
+      "NativeRuntimeParity": "not verified",
+      "ControllerReview": "review/X3-IwanDeVoux.md"
     },
     {
       "Game": "X3",
@@ -1161,9 +1180,10 @@
       "RomSha1": "B226F7EC59283B05C1E276E2F433893F45027CAC",
       "SourcePacket": "x3/16-meta-capsule",
       "Entry": "07C064",
-      "Status": "pending native translation",
+      "Status": "Dedicated controller integrated, see ControllerReview for remaining stage and service dependencies",
       "Recipe": null,
-      "NativeRuntimeParity": "not verified"
+      "NativeRuntimeParity": "not verified",
+      "ControllerReview": "review/X3-MetaCapsule.md"
     },
     {
       "Game": "X3",
@@ -1172,9 +1192,10 @@
       "RomSha1": "B226F7EC59283B05C1E276E2F433893F45027CAC",
       "SourcePacket": "x3/1c-mine-tortoise",
       "Entry": "07CB66",
-      "Status": "pending native translation",
+      "Status": "Dedicated controller integrated, see ControllerReview for remaining stage and service dependencies",
       "Recipe": null,
-      "NativeRuntimeParity": "not verified"
+      "NativeRuntimeParity": "not verified",
+      "ControllerReview": "review/X3-MineTortoise.md"
     },
     {
       "Game": "X3",
@@ -1183,9 +1204,10 @@
       "RomSha1": "B226F7EC59283B05C1E276E2F433893F45027CAC",
       "SourcePacket": "x3/3f-mud-pourer",
       "Entry": "07F989",
-      "Status": "pending native translation",
+      "Status": "Dedicated controller integrated, see ControllerReview for remaining stage and service dependencies",
       "Recipe": null,
-      "NativeRuntimeParity": "not verified"
+      "NativeRuntimeParity": "not verified",
+      "ControllerReview": "review/X3-MudPourer.md"
     },
     {
       "Game": "X3",
@@ -1199,7 +1221,8 @@
       "NativeRuntimeParity": "not verified",
       "Adaptation": "manual C# adaptation of original assembly",
       "SourceReview": "direct-control-batches.md",
-      "ControlEntry": "07879F"
+      "ControlEntry": "07879F",
+      "ControllerReview": "review/X3-NotorBanger.md"
     },
     {
       "Game": "X3",
@@ -1219,9 +1242,10 @@
       "RomSha1": "B226F7EC59283B05C1E276E2F433893F45027CAC",
       "SourcePacket": "x3/23-snow-slider",
       "Entry": "07DE81",
-      "Status": "pending native translation",
+      "Status": "Dedicated controller integrated, see ControllerReview for remaining stage and service dependencies",
       "Recipe": null,
-      "NativeRuntimeParity": "not verified"
+      "NativeRuntimeParity": "not verified",
+      "ControllerReview": "review/X3-SnowRider.md"
     },
     {
       "Game": "X3",
@@ -1230,9 +1254,10 @@
       "RomSha1": "B226F7EC59283B05C1E276E2F433893F45027CAC",
       "SourcePacket": "x3/23-snow-slider",
       "Entry": "07DE81",
-      "Status": "pending native translation",
+      "Status": "Dedicated controller integrated, see ControllerReview for remaining stage and service dependencies",
       "Recipe": null,
-      "NativeRuntimeParity": "not verified"
+      "NativeRuntimeParity": "not verified",
+      "ControllerReview": "review/X3-SnowRiderPilot.md"
     },
     {
       "Game": "X3",
@@ -1241,9 +1266,10 @@
       "RomSha1": "B226F7EC59283B05C1E276E2F433893F45027CAC",
       "SourcePacket": "x3/1f-tombort",
       "Entry": "07D82C",
-      "Status": "pending native translation",
+      "Status": "Dedicated controller integrated, see ControllerReview for remaining stage and service dependencies",
       "Recipe": null,
-      "NativeRuntimeParity": "not verified"
+      "NativeRuntimeParity": "not verified",
+      "ControllerReview": "review/X3-Tombort.md"
     },
     {
       "Game": "X3",
@@ -1254,7 +1280,8 @@
       "Entry": "05BDBF",
       "Status": "directional scanner and alarm cue implemented; stage effect and beam presentation pending",
       "Recipe": "trapper-alarm-source.json",
-      "NativeRuntimeParity": "not verified"
+      "NativeRuntimeParity": "not verified",
+      "ControllerReview": "review/X3-Trapper.md"
     },
     {
       "Game": "X3",
@@ -1263,9 +1290,10 @@
       "RomSha1": "B226F7EC59283B05C1E276E2F433893F45027CAC",
       "SourcePacket": "x3/1e-victoroid",
       "Entry": "07D41D",
-      "Status": "pending native translation",
+      "Status": "Dedicated controller integrated, see ControllerReview for remaining stage and service dependencies",
       "Recipe": null,
-      "NativeRuntimeParity": "not verified"
+      "NativeRuntimeParity": "not verified",
+      "ControllerReview": "review/X3-Victoroid.md"
     },
     {
       "Game": "X3",
@@ -1274,9 +1302,10 @@
       "RomSha1": "B226F7EC59283B05C1E276E2F433893F45027CAC",
       "SourcePacket": "x3/1e-victoroid",
       "Entry": "07D41D",
-      "Status": "pending native translation",
+      "Status": "Dedicated controller integrated, see ControllerReview for remaining stage and service dependencies",
       "Recipe": null,
-      "NativeRuntimeParity": "not verified"
+      "NativeRuntimeParity": "not verified",
+      "ControllerReview": "review/X3-VictoroidCustomer.md"
     },
     {
       "Game": "X3",
@@ -1285,9 +1314,10 @@
       "RomSha1": "B226F7EC59283B05C1E276E2F433893F45027CAC",
       "SourcePacket": "x3/28-walk-blaster",
       "Entry": "07E65D",
-      "Status": "pending native translation",
+      "Status": "Dedicated controller integrated, see ControllerReview for remaining stage and service dependencies",
       "Recipe": null,
-      "NativeRuntimeParity": "not verified"
+      "NativeRuntimeParity": "not verified",
+      "ControllerReview": "review/X3-WalkBlaster.md"
     },
     {
       "Game": "X3",
@@ -1296,9 +1326,10 @@
       "RomSha1": "B226F7EC59283B05C1E276E2F433893F45027CAC",
       "SourcePacket": "x3/0e-wall-cancer",
       "Entry": "07ACC1",
-      "Status": "pending native translation",
+      "Status": "Dedicated controller integrated, see ControllerReview for remaining stage and service dependencies",
       "Recipe": null,
-      "NativeRuntimeParity": "not verified"
+      "NativeRuntimeParity": "not verified",
+      "ControllerReview": "review/X3-WallCancer.md"
     },
     {
       "Game": "X3",
@@ -1312,7 +1343,8 @@
       "NativeRuntimeParity": "not verified",
       "Adaptation": "manual C# adaptation of original assembly",
       "SourceReview": "direct-control-batches.md",
-      "ControlEntry": "05BB14"
+      "ControlEntry": "05BB14",
+      "ControllerReview": "review/X3-WallShock.md"
     },
     {
       "Game": "X3",
@@ -1321,9 +1353,10 @@
       "RomSha1": "B226F7EC59283B05C1E276E2F433893F45027CAC",
       "SourcePacket": "x3/1d-wild-tank",
       "Entry": "07D011",
-      "Status": "pending native translation",
+      "Status": "Dedicated controller integrated, see ControllerReview for remaining stage and service dependencies",
       "Recipe": null,
-      "NativeRuntimeParity": "not verified"
+      "NativeRuntimeParity": "not verified",
+      "ControllerReview": "review/X3-WildTank.md"
     },
     {
       "Game": "X3",
@@ -1338,7 +1371,8 @@
       "Adaptation": "manual C# adaptation of original assembly",
       "SourceReview": "direct-control-batches.md",
       "ControlEntry": "07E1A9",
-      "FocusedValidation": "Seven headless proximity, wind-column, velocity-preservation and no-shot cases passed; native runtime not verified"
+      "FocusedValidation": "Seven headless proximity, wind-column, velocity-preservation and no-shot cases passed; native runtime not verified",
+      "ControllerReview": "review/X3-WindTurbine.md"
     }
   ],
   "GeneratedControllerActors": 1,

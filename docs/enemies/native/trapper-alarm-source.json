@@ -50,7 +50,7 @@
     "queueTarget": "01802B",
     "gate": "Angle equals the current sweep position and the player lies inside both subtype ranges on the relevant side."
   },
-  "adapter": "Directional detection uses the supported subtype ranges, integer angle math, and one scan/one alarm per activation. Existing body sequences indicate scan and alarm. There is no generic projectile.",
+  "adapter": "Directional detection uses the placement range and integer angles. The sensor closes for 96 updates on a miss or 150 after its alarm response. It then reopens at center. Each detection queues one alarm. See review/X3-Trapper.md.",
   "pending": [
     "Stage-wide effect 2D, its global timer/presentation and linked actors.",
     "Original beam volumes, native tile presentation and post-scan stage state.",

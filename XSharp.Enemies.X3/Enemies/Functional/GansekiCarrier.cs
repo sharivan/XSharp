@@ -1,17 +1,408 @@
 using XSharp.Enemies.Common;
+using XSharp.Enemies.Common.Native;
+using XSharp.Engine;
+using XSharp.Engine.Collision;
+using XSharp.Engine.Entities;
+using XSharp.Engine.Entities.Enemies;
 using XSharp.Engine.Graphics;
+using XSharp.Math.Fixed;
+using XSharp.Math.Fixed.Geometry;
 
 namespace XSharp.Enemies.X3;
 
-/// <summary>Functional GansekiCarrier controller. Health and contact damage from the native five-byte sprite record.
-/// See docs/enemies/common-enemy-roster.md for the functional approximation boundary.</summary>
+public enum GansekiCarrierDeployment
+{
+    MinePatrol, RockPatrol, Stationary, EmptyPatrol, Dive, Unreviewed
+}
+
+/// <summary>X3 event $35, $3C:AB43. The patrol and the diving pass carry different mines.</summary>
 public sealed class GansekiCarrier : ContentEnemy
 {
-    public static EnemyDefinition Data { get; } = new(typeof(GansekiCarrier), new(EnemyMotion.Fly, EnemyAttack.Spawn, EnemyDefense.Normal, Health: 12, Damage: 4, Speed: 1, Range: 192, Period: 112, Active: 48, JumpSpeed: 4, ShotSpeed: 2, ChildType: typeof(GansekiMine)));
+    public static EnemyDefinition Data { get; } = new(typeof(GansekiCarrier),
+        new(EnemyMotion.Fly, EnemyAttack.Spawn, Health: 12, Damage: 4,
+            Speed: 0.5, Range: 128, ShotSpeed: 3, ChildType: typeof(GansekiMine)), nativeAnimation: true)
+    {
+        PlacementParameters = (variant, origin) => new
+        {
+            Origin = origin,
+            Deployment = variant switch
+            {
+                0 => GansekiCarrierDeployment.MinePatrol,
+                1 => GansekiCarrierDeployment.RockPatrol,
+                2 => GansekiCarrierDeployment.Stationary,
+                3 => GansekiCarrierDeployment.EmptyPatrol,
+                4 => GansekiCarrierDeployment.Dive,
+                _ => GansekiCarrierDeployment.Unreviewed
+            }
+        }
+    };
+
     public override EnemyDefinition Definition => Data;
+    public override bool UsesGenericController => false;
+    public override int ControllerAge => age;
+    public GansekiCarrierDeployment Deployment { get; set; }
+
+    private enum Phase
+    {
+        Idle, Patrol, Shoot, Unload, Hover, Fall, Reload,
+        LoadDive, Descend, Throw, Retract, Ascend, Replace
+    }
+
+    private Phase phase;
+    private EntityReference<Enemy> cargo;
+    private Vector anchor;
+    private int age, timer, animationTick;
+    private bool longReload, firstPatrolShot, stationaryShot;
+
     [Precache]
     internal static void Precache()
     {
         EnemyDefinition.Precache(Data);
+        Engine.CallPrecacheAction<GansekiCarrierShot>();
+        Engine.CallPrecacheAction<GansekiCarrierRock>();
+    }
+
+    protected override void OnCreate()
+    {
+        base.OnCreate();
+        SetAnimationNames("Idle", "Original");
+        SpawnFacedToPlayer = false;
+    }
+
+    protected override void OnSpawn()
+    {
+        base.OnSpawn();
+        anchor = Origin;
+        cargo = null;
+        age = timer = animationTick = 0;
+        longReload = firstPatrolShot = true;
+        Velocity = Vector.NULL_VECTOR;
+        // $02:E13F treats equal integer coordinates as facing right.
+        Direction = Engine.Player is { } player && player.Origin.X.Floor() >= Origin.X.Floor()
+            ? Direction.RIGHT : Direction.LEFT;
+        switch (Deployment)
+        {
+            case GansekiCarrierDeployment.Stationary:
+                BeginReload(1);
+                break;
+            case GansekiCarrierDeployment.Dive:
+                // $3C:ABF9 originally writes a unit speed, then $B097 replaces it.
+                KillOnOffscreen = false;
+                Origin += (-50 * Direction.GetHorizontalSignal(), -144);
+                Velocity = (HalfSpeed(), 3);
+                phase = Phase.LoadDive;
+                Pose(0);
+                break;
+            case GansekiCarrierDeployment.MinePatrol:
+                LoadMine(GansekiMineDeployment.CarriedDrop);
+                BeginPatrol();
+                break;
+            case GansekiCarrierDeployment.RockPatrol:
+                // $3C:ABB9 branches to the empty patrol if the rock slot is unavailable.
+                if (Engine.GetSpriteSheetByName(nameof(GansekiCarrierRock)) != null &&
+                    Engine.Entities.Count < Consts.MAX_ENTITIES - 8)
+                {
+                    var rock = Engine.Entities.Create<GansekiCarrierRock>().Target;
+                    rock.Origin = PayloadOrigin;
+                    rock.Spawn();
+                    cargo = Engine.Entities.GetReferenceTo<Enemy>(rock);
+                }
+                BeginPatrol();
+                break;
+            case GansekiCarrierDeployment.EmptyPatrol:
+                BeginPatrol();
+                break;
+            default:
+                phase = Phase.Idle;
+                CurrentAnimationName = "Idle";
+                break;
+        }
+    }
+
+    protected override void OnPostSpawn()
+    {
+        // Placement reapplies the map origin after OnSpawn, including for the dive.
+        Vector origin = Origin;
+        base.OnPostSpawn();
+        Origin = origin;
+    }
+
+    protected override void DoPhysics()
+    {
+        // Each moving state integrates explicitly. A gun cycle retains stored velocity.
+    }
+
+    protected override Box GetHitbox() => new(-17, -23, 34, 22);
+
+    private FixedSingle HalfSpeed() => FixedSingle.FromSubpixels(Direction.GetHorizontalSignal() * 128);
+
+    private void Pose(int frame)
+    {
+        SetCurrentAnimationByName("Original", frame);
+        Animating = false;
+    }
+
+    private void BeginPatrol()
+    {
+        phase = Phase.Patrol;
+        Velocity = (HalfSpeed(), 0);
+        timer = 256; // Empty patrol decrements an initially zero byte.
+        Pose(cargo is null ? 4 : Deployment == GansekiCarrierDeployment.RockPatrol ? 1 : 0);
+    }
+
+    private void BeginReload(int ticks)
+    {
+        phase = Phase.Reload;
+        timer = ticks;
+        Pose(4);
+    }
+
+    private Vector PayloadOrigin => new(Origin.X.Floor(), Origin.Y.Floor() + 16);
+
+    private bool LoadMine(GansekiMineDeployment mode)
+    {
+        if (SpawnChild(typeof(GansekiMine), PayloadOrigin) is not GansekiMine mine)
+            return false;
+        mine.Deployment = mode;
+        cargo = Engine.Entities.GetReferenceTo<Enemy>(mine);
+        return true;
+    }
+
+    private bool MoveWithPayload()
+    {
+        Origin += Velocity;
+        if (cargo?.Target is not { MarkedToRemove: false } child || !(child.Alive || child.Spawning))
+            return false;
+        child.Origin = PayloadOrigin;
+        return true;
+    }
+
+    protected override void UpdateController()
+    {
+        age++;
+        switch (phase)
+        {
+            case Phase.Patrol:
+                Patrol();
+                break;
+            case Phase.Shoot:
+                AdvanceShot();
+                break;
+            case Phase.Unload:
+            case Phase.Retract:
+                if (animationTick < 24)
+                    Pose(++animationTick / 6);
+                else if (phase == Phase.Retract)
+                    phase = Phase.Ascend;
+                else
+                {
+                    Velocity = Vector.NULL_VECTOR;
+                    phase = Phase.Hover;
+                    timer = 48;
+                }
+                break;
+            case Phase.Hover:
+                if (--timer == 0)
+                    phase = Phase.Fall;
+                break;
+            case Phase.Fall:
+                Fall();
+                break;
+            case Phase.Reload:
+                if (--timer == 0)
+                    Shoot();
+                break;
+            case Phase.LoadDive:
+                if (LoadMine(Direction == Direction.RIGHT
+                    ? GansekiMineDeployment.CarriedRight : GansekiMineDeployment.CarriedLeft))
+                    phase = Phase.Descend;
+                else
+                    Kill();
+                break;
+            case Phase.Descend:
+                MoveWithPayload();
+                if (Origin.Y.Floor() >= anchor.Y.Floor())
+                    phase = Phase.Throw;
+                break;
+            case Phase.Throw:
+                // $3C:AEC0 uses one's complement for native Y, not arithmetic negation.
+                ReleasePayload();
+                Velocity = (Velocity.X, FixedSingle.FromSubpixels(-767));
+                phase = Phase.Retract;
+                animationTick = 0;
+                Pose(0);
+                break;
+            case Phase.Ascend:
+                Origin += Velocity;
+                if (anchor.Y.Floor() - Origin.Y.Floor() >= 256)
+                    phase = Phase.Replace;
+                break;
+            case Phase.Replace:
+                if (Engine.Entities.Count < Consts.MAX_ENTITIES - 8)
+                {
+                    var successor = Engine.Entities.Create<GansekiCarrier>(new
+                    {
+                        Origin = anchor, Deployment = GansekiCarrierDeployment.Dive
+                    }).Target;
+                    successor.Spawn();
+                }
+                Kill();
+                break;
+        }
+    }
+
+    private void Patrol()
+    {
+        bool loaded = MoveWithPayload();
+        if (cargo is not null && !loaded)
+        {
+            BeginUnload();
+            return;
+        }
+
+        int sign = Direction.GetHorizontalSignal();
+        var ahead = Engine.World.ForegroundLayout.GetMapFrom(Origin + (19 * sign, 0) + Consts.WORLD_OFFSET);
+        if (((int) (ahead?.CollisionData ?? 0) & 0x7F) != 0 ||
+            System.Math.Abs(Origin.X.Floor() - anchor.X.Floor()) >= 128)
+        {
+            Direction = Direction.Oposite();
+            Velocity = (HalfSpeed(), 0);
+            return;
+        }
+        // $3C:AD30 skips the range test for the mine. The rock drops before the gun check.
+        if (loaded && Deployment == GansekiCarrierDeployment.RockPatrol && Engine.Player is { } player &&
+            System.Math.Abs(Origin.X.Floor() - player.Origin.X.Floor()) < 72)
+        {
+            BeginUnload();
+            return;
+        }
+        if (Engine.Player is { Alive: true, Dying: false } target && CanFireAt(target.Origin))
+            Shoot();
+        else if (!loaded && --timer == 0)
+        {
+            phase = Phase.Unload;
+            animationTick = 24; // the empty pose already carries the animation end flag
+        }
+    }
+
+    private void ReleasePayload()
+    {
+        switch (cargo?.Target)
+        {
+            case GansekiMine { MarkedToRemove: false } mine:
+                mine.Release();
+                break;
+            case GansekiCarrierRock { MarkedToRemove: false } rock:
+                rock.Release();
+                break;
+        }
+        cargo = null;
+    }
+
+    private void BeginUnload()
+    {
+        ReleasePayload();
+        phase = Phase.Unload;
+        // $3C:B136 selects script 3 for the rock, skipping script 2's first six ticks.
+        animationTick = Deployment == GansekiCarrierDeployment.RockPatrol ? 6 : 0;
+        Pose(animationTick / 6);
+    }
+
+    private bool CanFireAt(Vector position)
+    {
+        if (System.Math.Abs(Origin.Y.Floor() - position.Y.Floor()) >= 16)
+            return false;
+        // $3C:B10D uses bit 4 of the 32-way aim code, including near-vertical sectors.
+        // X3 $06:B42C has the same octants as the retained X1 table.
+        int sector = NativeAim32.SelectX1((ushort) Origin.X.Floor(), (ushort) Origin.Y.Floor(),
+            (ushort) position.X.Floor(), (ushort) position.Y.Floor());
+        return ((sector & 16) == 0) == (Direction == Direction.RIGHT);
+    }
+
+    private void Shoot()
+    {
+        if (Engine.Entities.Count < Consts.MAX_ENTITIES - 8)
+        {
+            var shot = Engine.Entities.Create<GansekiCarrierShot>(new
+            {
+                Origin = new Vector(Origin.X.Floor(), Origin.Y.Floor() - 17),
+                Facing = Direction
+            }).Target;
+            shot.Spawn();
+            PlayNativeSound(0x13, "Ganseki Carrier cannon");
+        }
+
+        // $3C:ADAB advances the stationary firing pose on the launch update.
+        stationaryShot = phase == Phase.Reload;
+        phase = Phase.Shoot;
+        animationTick = stationaryShot ? 1 : 0;
+        if (stationaryShot)
+            longReload = !longReload;
+        Pose(FiringPose(0));
+    }
+
+    private int FiringPose(int recoil)
+    {
+        // $3F:A312 selectors 5, 6, 7, four ticks per frame.
+        if (stationaryShot)
+            return recoil == 0 ? 4 : 8 + recoil;
+        return Deployment switch
+        {
+            GansekiCarrierDeployment.MinePatrol => recoil == 0 ? 0 : 4 + recoil,
+            GansekiCarrierDeployment.RockPatrol => recoil == 0 ? 1 : 6 + recoil,
+            _ => recoil == 0 ? 4 : 8 + recoil
+        };
+    }
+
+    private void AdvanceShot()
+    {
+        animationTick++;
+        if (animationTick <= 16)
+        {
+            int recoil = (animationTick / 4) switch { 1 or 3 => 1, 2 => 2, _ => 0 };
+            Pose(FiringPose(recoil));
+        }
+
+        // Stationary fire checks the end flag before advancing. Patrol checks it after.
+        if (stationaryShot)
+        {
+            if (animationTick == 17)
+                Pose(4);
+            else if (animationTick == 18)
+                BeginReload(longReload ? 80 : 30);
+        }
+        else if (animationTick == (firstPatrolShot ? 16 : 17))
+        {
+            phase = Phase.Patrol;
+            firstPatrolShot = false;
+        }
+    }
+
+    private void Fall()
+    {
+        // $06:C5B4, bottom probe one pixel above the actor pivot.
+        var tile = Engine.World.ForegroundLayout.GetMapFrom(Origin + (0, -1) + Consts.WORLD_OFFSET);
+        if (tile?.CollisionData.IsSolid() == true)
+        {
+            Velocity = Vector.NULL_VECTOR;
+            BeginReload(1);
+            return;
+        }
+        Velocity = (0, FixedSingle.Min(4, Velocity.Y + FixedSingle.FromSubpixels(64)));
+        Origin += Velocity;
+    }
+
+    protected override void OnBroke()
+    {
+        // Both carried actors see a dying owner before the carrier's slot is cleared.
+        ReleasePayload();
+        base.OnBroke();
+    }
+
+    protected override void OnDeath()
+    {
+        cargo?.Target?.Kill();
+        cargo = null;
+        base.OnDeath();
     }
 }

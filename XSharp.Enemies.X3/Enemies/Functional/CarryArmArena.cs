@@ -1,0 +1,169 @@
+using XSharp.Engine;
+using XSharp.Engine.Content;
+using XSharp.Engine.Entities;
+using XSharp.Math.Fixed.Geometry;
+
+namespace XSharp.Enemies.X3;
+
+/// <summary>Serialized state owned by the stage 01 placement. The engine owns the camera and player.</summary>
+[XSharp.Serialization.Serializable]
+public sealed class CarryArmArena
+{
+    internal EntityReference<Player>? Player;
+    internal EntityReference<CarryArmPayload>? First, Second;
+    internal EntityReference<MetaCapsule>? Capsule;
+    internal Box PriorBounds, CurrentBounds;
+    internal bool OwnsBounds, Scripted;
+    internal Keys Movement;
+}
+
+public sealed partial class CarryArm
+{
+    public CarryArmArena? Arena
+    {
+        get => GetConfigurationValue<CarryArmArena?>(nameof(Arena), null);
+        private set => SetConfigurationValue(nameof(Arena), value);
+    }
+
+    public void ReadPhysicalInput(Player player, Keys physical) { }
+
+    public PlayerInputOverlay GetInputOverlay(Player player) =>
+        !MarkedToRemove && Arena is { Scripted: true } arena && ReferenceEquals(arena.Player?.Target, player)
+            ? new(arena.Movement, Keys.NONE, ReplaceInput: true)
+            : default;
+
+    private static bool Active(Entity? entity) =>
+        entity is { MarkedToRemove: false } && (entity.Alive || entity.Spawning);
+
+    private bool SampleArena(CarryArmArena arena, CarryArmEncounter encounter)
+    {
+        var player = Engine.Player;
+        if (player is not { Alive: true, MarkedToRemove: false, Dying: false } ||
+            arena.Player is not null && !ReferenceEquals(arena.Player.Target, player))
+        {
+            if (arena.Player is not null)
+                Kill();
+            return false;
+        }
+        if (arena.Scripted)
+        {
+            // A directional overlay goes neutral when the player crosses the
+            // requested pixel. It cannot leave a stale WalkTo or input lock.
+            var rider = player.MountedVehicle;
+            int x = (rider ?? player).Origin.X.Floor();
+            if (arena.Movement == Keys.LEFT && x <= CarryArmEncounter.PlayerTargetX ||
+                arena.Movement == Keys.RIGHT && x >= CarryArmEncounter.PlayerTargetX)
+                arena.Movement = Keys.NONE;
+            if (player.InputLocked || arena.Movement != Keys.NONE && player.ResourcesCreated && rider == null &&
+                (arena.Movement == Keys.LEFT ? player.BlockedLeft : player.BlockedRight))
+                arena.Movement = Keys.NONE;
+        }
+
+        encounter.PlayerReady = arena.Scripted && arena.Movement == Keys.NONE;
+        encounter.TransitionBusy = Engine.FadingControl?.Fading == true;
+        if (encounter.Phase == CarryArmPhase.Deployed)
+        {
+            encounter.FirstPayloadActive = Active(arena.First?.Target);
+            encounter.SecondPayloadActive = Active(arena.Second?.Target);
+            encounter.CapsuleActive = Active(arena.Capsule?.Target);
+            // $07:B417 checks the projectile slots, not enemy event $0A.
+            encounter.ExitProjectileActive = encounter.TimeLeft == 0 &&
+                Engine.Entities.OfType<INativeProjectileContact>().Any(shot =>
+                    shot.ProjectileGame == OriginalGame.X3 && shot.NativeProjectileId == 0x0A &&
+                    shot is Entity entity && Active(entity));
+        }
+        return true;
+    }
+
+    private void DirectPlayer(CarryArmArena arena)
+    {
+        var player = Engine.Player;
+        arena.Scripted = true;
+        int x = (player.MountedVehicle ?? player).Origin.X.Floor();
+        arena.Movement = x < CarryArmEncounter.PlayerTargetX ? Keys.RIGHT :
+            x > CarryArmEncounter.PlayerTargetX ? Keys.LEFT : Keys.NONE;
+    }
+
+    private void DispatchArena(CarryArmArena arena, CarryArmEncounter encounter)
+    {
+        switch (encounter.Request)
+        {
+            case CarryArmRequest.LockArena:
+                arena.Player = Engine.Entities.GetReferenceTo(Engine.Player);
+                arena.PriorBounds = Engine.CameraConstraintsBox;
+                arena.CurrentBounds = new Box(0x1400, 0x500, Engine.Camera.Width, Engine.Camera.Height);
+                Engine.CameraConstraintsBox = arena.CurrentBounds;
+                arena.OwnsBounds = true;
+                if (Engine.Camera.FocusOn == null && Engine.Camera.Left.Floor() < 0x1400)
+                    Engine.Camera.MoveToLeftTop(arena.CurrentBounds.LeftTop);
+                DirectPlayer(arena);
+                break;
+            case CarryArmRequest.ReleasePlayer:
+                arena.Scripted = false;
+                break;
+            case CarryArmRequest.SpawnCarrier:
+                if (Engine.Entities.Count >= Consts.MAX_ENTITIES - 8 ||
+                    !Engine.Entities.TryCreate<CarryArmPayload>(out var payload))
+                    return;
+                var child = payload.Target;
+                child.Owner = Engine.Entities.GetReferenceTo(this);
+                child.SecondBay = encounter.FirstPayloadActive;
+                // $07:9FA4..9FFA and $07:A113/A20C. The attachment is 24
+                // pixels below the carrier. The payload adds another 42.
+                child.Origin = (Engine.Camera.Left.Floor() + (Engine.RNG.NextValue() & 255),
+                    Engine.Camera.Top.Floor() - 96 + CarryArmPayload.Offset);
+                if (child.SecondBay) arena.Second = payload;
+                else arena.First = payload;
+                child.Spawn();
+                break;
+            case CarryArmRequest.SpawnCapsule:
+                if (Engine.Entities.Count >= Consts.MAX_ENTITIES - 8 ||
+                    !Engine.Entities.TryCreate<MetaCapsule>(out var capsule))
+                    return;
+                capsule.Target.Origin = CarryArmEncounter.CapsuleOrigin;
+                capsule.Target.SingleUse = true;
+                capsule.Target.CeilingMounted = true;
+                arena.Capsule = capsule;
+                capsule.Target.Spawn();
+                break;
+            case CarryArmRequest.RecenterPlayer:
+                DirectPlayer(arena);
+                break;
+            case CarryArmRequest.UnlockArena:
+                // $1E6E/$1E70 describe camera-left limits. The engine stores
+                // world edges, so include the viewport in the right edge.
+                if (arena.OwnsBounds && Engine.CameraConstraintsBox == arena.CurrentBounds)
+                {
+                    arena.CurrentBounds = new Box(0x0C00, 0x500, 0x1600 - 0x0C00 + Engine.Camera.Width,
+                        Engine.Camera.Height);
+                    Engine.CameraConstraintsBox = arena.CurrentBounds;
+                }
+                break;
+            case CarryArmRequest.Finish:
+                if (arena.OwnsBounds && Engine.CameraConstraintsBox == arena.CurrentBounds)
+                    Engine.CameraConstraintsBox = new Box(arena.CurrentBounds.Left, arena.PriorBounds.Top,
+                        arena.CurrentBounds.Width, arena.PriorBounds.Height);
+                arena.OwnsBounds = false;
+                encounter.Disabled = true;
+                break;
+        }
+    }
+
+    protected override void OnDeath()
+    {
+        if (Arena is { } arena)
+        {
+            arena.Scripted = false;
+            if (arena.OwnsBounds && Engine.CameraConstraintsBox == arena.CurrentBounds)
+                Engine.CameraConstraintsBox = arena.PriorBounds;
+            arena.OwnsBounds = false;
+            arena.Player = null;
+            arena.First?.Target?.Kill();
+            arena.Second?.Target?.Kill();
+            arena.Capsule?.Target?.Kill();
+            arena.First = arena.Second = null;
+            arena.Capsule = null;
+        }
+        base.OnDeath();
+    }
+}

@@ -40,9 +40,12 @@ public sealed class WindTurbine : OriginalAnimatedEnemy
         var player = Engine.Player;
         if (player is not { Alive: true })
             return;
+        // $07:E1BB and $07:E2D4 compare the integer coordinate words.
+        // Discard each subpixel byte before taking the distance.
+        int distanceX = System.Math.Abs(player.Origin.X.Floor() - Origin.X.Floor());
         if (!WindActive)
         {
-            if ((player.Origin.X - Origin.X).Abs >= 160)
+            if (distanceX >= 160)
                 return;
             WindActive = true;
             Visible = true;
@@ -52,7 +55,7 @@ public sealed class WindTurbine : OriginalAnimatedEnemy
         }
         // $07:E2D4..E308 directly subtracts six integer Y pixels. It leaves
         // native vertical speed unchanged; replacing this with a jump is incorrect.
-        bool lifting = player.Origin.Y <= Origin.Y && (player.Origin.X - Origin.X).Abs < 32;
+        bool lifting = player.Origin.Y.Floor() <= Origin.Y.Floor() && distanceX < 32;
         player.SetUpdraft(this, lifting);
         if (lifting)
             player.Origin += new Vector(0, -6);

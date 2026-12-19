@@ -1,0 +1,186 @@
+using XSharp.Enemies.Common;
+using XSharp.Engine;
+using XSharp.Engine.Content;
+using XSharp.Engine.Entities;
+using XSharp.Engine.Entities.Enemies;
+using XSharp.Engine.Graphics;
+using XSharp.Math.Fixed;
+using XSharp.Math.Fixed.Geometry;
+
+namespace XSharp.Enemies.X3;
+
+/// <summary>Earth Commander assembly 09. Render the existing indexed poses from
+/// the body sheet using the selector periods at $3F:85B8.</summary>
+public abstract class EarthCommanderSprite : ContentEnemy
+{
+    public sealed override EnemyDefinition Definition => EarthCommander.Data;
+    public sealed override bool UsesGenericController => false;
+    public override int ControllerAge => age;
+    private int age, selector, poseTime;
+
+    protected override void OnCreate()
+    {
+        base.OnCreate();
+        SetAnimationNames("Original");
+        InitialAnimationName = "Original";
+    }
+
+    protected override void OnSpawn()
+    {
+        base.OnSpawn();
+        age = 0;
+        Velocity = Vector.NULL_VECTOR;
+        CheckCollisionWithWorld = CheckCollisionWithSolidSprites = false;
+    }
+
+    protected override void OnPostSpawn()
+    {
+        Vector origin = Origin, velocity = Velocity;
+        Direction direction = Direction;
+        base.OnPostSpawn();
+        Origin = origin;
+        Velocity = velocity;
+        Direction = direction;
+        ShowPose();
+    }
+
+    protected void Pose(int script)
+    {
+        selector = script;
+        poseTime = 0;
+        ShowPose();
+    }
+
+    protected void AdvancePose()
+    {
+        age++;
+        poseTime++;
+        ShowPose();
+    }
+
+    private void ShowPose()
+    {
+        int frame = selector switch
+        {
+            0 => (poseTime / 6 % 8) switch { 5 => 30, 7 => 31, var index => index % 4 },
+            1 => 4 + poseTime / 2 % 5,
+            2 => 9 + poseTime / 6 % 4,
+            3 => 13 + poseTime / 2 % 4,
+            4 => (poseTime / 2 % 4) switch { 0 => 17, 2 => 15, _ => 18 },
+            5 => (poseTime % 4) switch { 0 => 19, 2 => 20, _ => 27 },
+            6 => (poseTime % 4) switch { 0 => 21, 2 => 29, _ => 22 },
+            7 => (poseTime % 4) switch { 0 => 23, 2 => 24, _ => 28 },
+            _ => throw new InvalidOperationException()
+        };
+        SetCurrentAnimationByName("Original", frame);
+        Animating = false;
+    }
+
+    protected override void DoPhysics() { }
+    protected void MoveWithTerrain() => base.DoPhysics();
+    protected override Vector IntegratePhysicsVelocity(bool landed, bool blockedUp) => Velocity;
+    protected override bool ClearHorizontalVelocityOnBlockedMotion => false;
+}
+
+/// <summary>Projectile 03, $04:EB26. Its owner copies the body position each flight tick.</summary>
+public sealed class EarthCommanderRotor : EarthCommanderSprite, INativeProjectileContact
+{
+    public OriginalGame ProjectileGame => OriginalGame.X3;
+    public byte NativeProjectileId => 3;
+    public EntityReference<EarthCommander> Owner { get; set; }
+
+    [Precache]
+    internal static void Precache() { }
+
+    protected override void OnSpawn()
+    {
+        base.OnSpawn();
+        ContactDamage = 0;
+        Health = 12;
+        if (Owner?.Target is { } body) Direction = body.Direction;
+        Pose(1);
+    }
+
+    protected override void UpdateController()
+    {
+        if (Owner?.Target is not { Alive: true, MarkedToRemove: false } body)
+        {
+            Kill();
+            return;
+        }
+        Origin = body.Origin;
+        AdvancePose();
+    }
+
+    protected override Box GetHitbox() => new(-12, -16, 24, 8);
+    protected override void DropItems() { }
+}
+
+/// <summary>Projectile 04, $04:EC0A. The two modes share the owner projection
+/// at $04:ED4F but use different lifetimes, collision boxes and poses.</summary>
+public sealed class EarthCommanderArc : EarthCommanderSprite, INativeProjectileContact
+{
+    public OriginalGame ProjectileGame => OriginalGame.X3;
+    public byte NativeProjectileId => 4;
+    public EntityReference<EarthCommander> Owner { get; set; }
+    public bool Mirrored { get; set; }
+    public bool Rotating { get; set; }
+    private int remaining, segment;
+
+    [Precache]
+    internal static void Precache() { }
+
+    protected override void OnSpawn()
+    {
+        base.OnSpawn();
+        Health = 1;
+        HitResponse = HitResponse.IGNORE;
+        ContactDamage = 3;
+        Invincible = true;
+        remaining = Rotating ? 5 : 7;
+        segment = 2;
+        UpsideDown = Rotating && !Mirrored;
+        if (Owner?.Target is { } body) Face(body.Direction);
+        Pose(Rotating ? 4 + segment : 3);
+    }
+
+    private void Face(Direction facing)
+    {
+        Direction = Mirrored ? (facing == Direction.RIGHT ? Direction.LEFT : Direction.RIGHT) : facing;
+    }
+
+    protected override void UpdateController()
+    {
+        if (Owner?.Target is not { Alive: true, MarkedToRemove: false } body ||
+            !Rotating && (!body.Flying || --remaining == 0))
+        {
+            Kill();
+            return;
+        }
+        if (Rotating)
+        {
+            Face(body.Direction);
+            if (--remaining == 0)
+            {
+                remaining = 6;
+                segment = (segment + 1) & 3;
+                Pose(4 + segment);
+            }
+        }
+        Origin = body.Origin + body.Velocity;
+        AdvancePose();
+    }
+
+    protected override Box GetHitbox()
+    {
+        if (!Rotating) return new(-24, -6, 24, 12);
+        return segment switch
+        {
+            0 => new(-32, -6, 32, 12),
+            2 => new(-6, 0, 12, 32),
+            _ => new(-24, 0, 24, 24)
+        };
+    }
+
+    protected override void DropItems() { }
+}

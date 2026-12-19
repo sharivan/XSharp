@@ -3,33 +3,7 @@
   "policy": "Extracted actors that still depend on the common generic brain are held in Idle until their own native controller is reviewed. This is independent of art/HP/audio source review and is not a native parity claim.",
   "idleActors": [
     "XSharp.Enemies.X1.Scrap",
-    "XSharp.Enemies.X1.ScrapRobo",
-    "XSharp.Enemies.X3.CarryArm",
-    "XSharp.Enemies.X3.Caterkiller",
-    "XSharp.Enemies.X3.DrillWaying",
-    "XSharp.Enemies.X3.DrimoleW",
-    "XSharp.Enemies.X3.EarthCommander",
-    "XSharp.Enemies.X3.GansekiCarrier",
-    "XSharp.Enemies.X3.GansekiMine",
-    "XSharp.Enemies.X3.HammaHamma",
-    "XSharp.Enemies.X3.Hangerter",
-    "XSharp.Enemies.X3.HeadGunner",
-    "XSharp.Enemies.X3.HeadGunnerCustomer",
-    "XSharp.Enemies.X3.Helit",
-    "XSharp.Enemies.X3.Hotareeca",
-    "XSharp.Enemies.X3.IceDeVoux",
-    "XSharp.Enemies.X3.IwanDeVoux",
-    "XSharp.Enemies.X3.MetaCapsule",
-    "XSharp.Enemies.X3.MineTortoise",
-    "XSharp.Enemies.X3.MudPourer",
-    "XSharp.Enemies.X3.SnowRider",
-    "XSharp.Enemies.X3.SnowRiderPilot",
-    "XSharp.Enemies.X3.Tombort",
-    "XSharp.Enemies.X3.Victoroid",
-    "XSharp.Enemies.X3.VictoroidCustomer",
-    "XSharp.Enemies.X3.WalkBlaster",
-    "XSharp.Enemies.X3.WallCancer",
-    "XSharp.Enemies.X3.WildTank"
+    "XSharp.Enemies.X1.ScrapRobo"
   ],
   "nativeControllerBridge": "OriginalAnimatedEnemy and explicit UsesGenericController=false controllers remain active. Generic fallback branches stay idle.",
   "reviewedObjectControllers": [
@@ -39,7 +13,7 @@
     "XSharp.Objects.X2.LiftPlatform"
   ],
   "validation": {
-    "idleActorCount": 28,
+    "idleActorCount": 2,
     "runtimeActorVariants": 103,
     "updatesPerActor": 240,
     "conditions": [
@@ -66,5 +40,5 @@
   "subtypePolicies": {
     "XSharp.Enemies.X2.CannonDriver": "Deployment selects the reviewed stationary variants. Introductory and unknown placements remain idle."
   },
-  "idleActorCount": 28
+  "idleActorCount": 2
 }

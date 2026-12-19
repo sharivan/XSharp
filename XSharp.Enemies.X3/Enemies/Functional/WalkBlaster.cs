@@ -1,22 +1,272 @@
 using XSharp.Enemies.Common;
+using XSharp.Engine;
+using XSharp.Engine.Entities;
+using XSharp.Engine.Entities.Weapons;
 using XSharp.Engine.Graphics;
+using XSharp.Math.Fixed;
+using XSharp.Math.Fixed.Geometry;
 
 namespace XSharp.Enemies.X3;
 
-/// <summary>Functional WalkBlaster controller. Health and contact damage from the native five-byte sprite record.
-/// See docs/enemies/common-enemy-roster.md for the functional approximation boundary.</summary>
+/// <summary>X3 USA $07:E65D. Walking steps and attack transitions follow the assembly's poses.</summary>
 public sealed class WalkBlaster : ContentEnemy
 {
-    public static EnemyDefinition Data { get; } = new(typeof(WalkBlaster), new(EnemyMotion.Patrol, EnemyAttack.Horizontal, EnemyDefense.Normal, Health: 15, Damage: 3, Speed: 0.75, Range: 192, Period: 96, Active: 48, JumpSpeed: 4, ShotSpeed: 3, Burst: 3));
+    public static EnemyDefinition Data { get; } = new(typeof(WalkBlaster),
+        new(EnemyMotion.Patrol, EnemyAttack.Horizontal, Health: 15, Damage: 3), nativeAnimation: true);
     public override EnemyDefinition Definition => Data;
+    public override bool UsesGenericController => false;
+    public override int ControllerAge => (int) FrameCounter;
+
+    // Assembly $59, table $3F:9D5E. Steps are applied once on entry to a flagged pose.
+    private enum Motion { Stand, Forward, HighRecoil, Crouch, LowRecoil, Rise, Aim, Reverse, Hold, LowHold }
+    private readonly record struct Pose(int Frame, int Ticks = 4, int Step = 0);
+    private static readonly Pose[][] Sequences =
+    [
+        [new(0), new(1), new(2), new(3), new(4), new(5), new(6)],
+        [new(17), new(7,4,1), new(8,4,2), new(9,4,2), new(10,4,1), new(11), new(12),
+            new(11), new(13,4,1), new(14,4,2), new(15,4,2), new(16,4,1), new(17), new(18)],
+        [new(0), new(19,3), new(20,2), new(19,3), new(0)],
+        [new(0), new(19,3), new(21,3), new(22,3), new(23,3), new(24,3), new(25,3),
+            new(26,2), new(25,2), new(26,2), new(25,16)],
+        [new(25), new(27,3), new(28,2), new(27,3), new(25)],
+        [new(25), new(26,8), new(25,2), new(24,2), new(23,2), new(22,2), new(21,2),
+            new(20,3), new(19), new(0,16)],
+        [new(6), new(5), new(4), new(3), new(2), new(1), new(0)],
+        [new(18), new(17), new(16), new(15,4,1), new(14,4,2), new(13,4,2), new(11,4,1),
+            new(12), new(11), new(10), new(9,4,1), new(8,4,2), new(7,4,2), new(17,4,1)],
+        [new(0,16)],
+        [new(25,16)]
+    ];
+
+    private Motion motion;
+    private int pose, remaining, walkTicks, volleys, previousShots, hold;
+    private bool reverse, falling, pendingDeath;
+    private Pose[] Sequence => Sequences[(int) motion];
+
     [Precache]
-    internal static void Precache()
+    internal static void Precache() => EnemyDefinition.Precache(Data);
+
+    protected override void OnCreate()
     {
-        EnemyDefinition.Precache(Data);
+        base.OnCreate();
+        SetAnimationNames("Idle", "Move", "Attack", "Original");
+    }
+
+    protected override void OnSpawn()
+    {
+        base.OnSpawn();
+        CheckCollisionWithWorld = CheckCollisionWithSolidSprites = false;
+        reverse = falling = pendingDeath = false;
+        previousShots = hold = 0;
+        volleys = 3;
+        walkTicks = 6;
+        Begin(Motion.Forward);
+    }
+
+    protected override void OnPostSpawn()
+    {
+        base.OnPostSpawn();
+        Origin -= (0, 10);
+        Velocity = Vector.NULL_VECTOR;
+        FacePlayer();
+    }
+
+    private void FacePlayer()
+    {
+        if (Engine.Player is { } player)
+            Direction = player.Origin.X.Floor() < Origin.X.Floor() ? Direction.LEFT : Direction.RIGHT;
+    }
+
+    private void Begin(Motion next)
+    {
+        motion = next;
+        pose = 0;
+        ShowPose();
+    }
+
+    private void ShowPose()
+    {
+        var current = Sequence[pose];
+        remaining = current.Ticks;
+        SetCurrentAnimationByName("Original", current.Frame);
+        Animating = false;
+    }
+
+    protected override void DoPhysics() { }
+    public override FixedSingle GetGravity() => 0;
+
+    protected override void UpdateController()
+    {
+        if (pendingDeath)
+        {
+            pendingDeath = false;
+            Break();
+            return;
+        }
+
+        bool changed = --remaining == 0;
+        if (changed)
+        {
+            pose = (pose + 1) % Sequence.Length;
+            ShowPose();
+        }
+        if (falling)
+        {
+            Velocity += (0, FixedSingle.FromSubpixels(64));
+            Origin += Velocity;
+            if ((Probe(0, 26) & 127) != 0)
+                pendingDeath = true;
+        }
+        else if (motion is Motion.Forward or Motion.Reverse)
+            Walk(changed);
+        else if (hold > 0)
+            hold--;
+        else if (pose == Sequence.Length - 1)
+            Attack();
+    }
+
+    // $0A0D is the player shot counter. Mirror the engine's switch-blocking weapon policy.
+    private static int PlayerShots()
+    {
+        if (Engine.Player is not { } owner) return 0;
+        int count = 0;
+        foreach (var entity in Engine.Entities)
+            if (entity is Weapon shot && (shot.Alive || shot.Spawning) && !shot.MarkedToRemove &&
+                shot.Shooter == owner && shot.BlocksWeaponSwitch)
+                count++;
+        return count;
+    }
+
+    private byte Probe(int dx, int dy) =>
+        (byte) (Engine.World.ForegroundLayout.GetMapFrom(Origin + (dx, dy) + Consts.WORLD_OFFSET)?.CollisionData ?? 0);
+
+    private void Walk(bool changed)
+    {
+        int shots = PlayerShots();
+        bool incoming = shots > previousShots;
+        previousShots = shots;
+        if (incoming && System.Math.Abs(Engine.Player.Origin.X.Floor() - Origin.X.Floor()) < 112)
+        {
+            Begin(Motion.Crouch);
+            return;
+        }
+
+        bool last = pose == Sequence.Length - 1;
+        if (last && --walkTicks < 0)
+        {
+            volleys--;
+            Begin(Motion.Aim);
+            return;
+        }
+
+        int step = Sequence[pose].Step;
+        int sign = Direction.GetHorizontalSignal() * (reverse ? -1 : 1);
+        if (last || step != 0)
+        {
+            if (changed && step != 0)
+                Origin += (sign * step, 0);
+            return;
+        }
+
+        // $07:E8CA probes 48 pixels left, but only 40 right.
+        int ahead = sign < 0 ? -48 : 40;
+        if (volleys == 0 || (Probe(ahead, 8) & 3) != 0 || (Probe(ahead, 26) & 7) == 0)
+        {
+            reverse = !reverse;
+            volleys = 3;
+            Begin(reverse ? Motion.Reverse : Motion.Forward);
+        }
+        else if ((Probe(0, 26) & 127) == 0)
+        {
+            falling = true;
+            Begin(Motion.Hold);
+        }
+        else
+        {
+            Direction before = Direction;
+            FacePlayer();
+            if (before != Direction) walkTicks = 6;
+        }
+    }
+
+    private void Attack()
+    {
+        switch (motion)
+        {
+            case Motion.Aim:
+                Begin(Motion.HighRecoil);
+                break;
+            case Motion.HighRecoil:
+                Fire(Origin);
+                Begin(Motion.Hold);
+                break;
+            case Motion.Hold:
+                Begin(Motion.Crouch);
+                break;
+            case Motion.Crouch:
+                Begin(Motion.LowRecoil);
+                break;
+            case Motion.LowRecoil:
+                Fire(Origin);
+                hold = 16;
+                Begin(Motion.LowHold);
+                break;
+            case Motion.LowHold:
+                Begin(PlayerShots() != 0 ? Motion.LowRecoil : Motion.Rise);
+                break;
+            case Motion.Rise:
+                Begin(Motion.Stand);
+                break;
+            case Motion.Stand:
+                walkTicks = 6;
+                Begin(reverse ? Motion.Reverse : Motion.Forward);
+                break;
+        }
+    }
+
+    protected override void Fire(Vector target)
+    {
+        int sign = Direction.GetHorizontalSignal();
+        Vector muzzle = motion == Motion.HighRecoil ? (32 * sign, -3) : (4 * sign, 16);
+        Emit(Origin + muzzle, (3 * sign, 0), 0);
     }
 
     protected override void OnProjectileCreated(EnemyShot projectile)
     {
-        PlayNativeSound(0x29, "Walk Blaster projectile launch"); // $07:E989, after successful $02:D8DE allocation.
+        projectile.ContactDamage = 1;
+        projectile.PostThinkEvent += AdvanceShot;
+        PlayNativeSound(0x29, "Walk Blaster projectile launch");
     }
+
+    // $3A:F980. The shared Shot sequence has six entries per image.
+    private static void AdvanceShot(Entity source)
+    {
+        var shot = (EnemyShot) source;
+        int age = (int) shot.FrameCounter;
+        shot.SetCurrentAnimationByName("Shot", (age / 2 & 1) * 6);
+        shot.Animating = false;
+        if (age == 64)
+        {
+            shot.ContactDamage = 0;
+            shot.CheckTouchingEntities = false;
+        }
+        if (age >= 96)
+        {
+            // PostThinkEvent precedes physics. The final move occurs before removal.
+            shot.Origin += shot.Velocity;
+            shot.Kill();
+        }
+    }
+
+    protected override void OnTakeDamagePost(Sprite attacker, FixedSingle damage)
+    {
+        base.OnTakeDamagePost(attacker, damage);
+        if (damage > 0 && Health <= 0)
+        {
+            pendingDeath = true;
+            ContactDamage = 0;
+        }
+    }
+
+    protected override bool OnBreak() => !pendingDeath && base.OnBreak();
 }

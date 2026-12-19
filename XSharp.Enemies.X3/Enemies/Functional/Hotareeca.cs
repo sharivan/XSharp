@@ -1,17 +1,289 @@
 using XSharp.Enemies.Common;
+using XSharp.Enemies.Common.Native;
+using XSharp.Engine;
+using XSharp.Engine.Entities;
 using XSharp.Engine.Graphics;
+using XSharp.Math.Fixed;
+using XSharp.Math.Fixed.Geometry;
 
 namespace XSharp.Enemies.X3;
 
-/// <summary>Functional Hotareeca controller. Health and contact damage from the native five-byte sprite record.
-/// See docs/enemies/common-enemy-roster.md for the functional approximation boundary.</summary>
+/// <summary>X3 $3D:F957..FCB1. Placement anchors the end of the stage-controlled rise.</summary>
 public sealed class Hotareeca : ContentEnemy
 {
-    public static EnemyDefinition Data { get; } = new(typeof(Hotareeca), new(EnemyMotion.Swim, EnemyAttack.Aimed, EnemyDefense.Normal, Health: 32, Damage: 2, Speed: 0.5, Range: 176, Period: 120, Active: 48, JumpSpeed: 4, ShotSpeed: 3));
+    public static EnemyDefinition Data { get; } = new(typeof(Hotareeca),
+        new(EnemyMotion.Swim, EnemyAttack.Aimed, Health: 32, Damage: 2), nativeAnimation: true);
     public override EnemyDefinition Definition => Data;
+    public override bool UsesGenericController => false;
+    public override int ControllerAge => elapsed;
+
+    private enum SwimPhase { Rising, FallStart, Falling, RiseStart, Hover, ChangeDepth, Resume }
+
+    private SwimPhase phase;
+    private int elapsed, ready, depthOrigin, movementTimer, horizontal, vertical;
+    private int attackTimer, fired, animationTick, hurtTimer, hurtFrame;
+    private bool turning, lowerBand, firing, homing, swimmingRight;
+    private List<EntityReference<HotareecaProjectile>> projectiles = [];
+
+    // $3F:AF8B selectors 01/02, four updates per pose. Pose zero carries the turn marker.
+    private static ReadOnlySpan<int> RightFrames => [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 21, 23];
+    private static ReadOnlySpan<int> LeftFrames => [0, 23, 21, 9, 8, 7, 6, 5, 4, 3, 2, 1];
+
     [Precache]
     internal static void Precache()
     {
         EnemyDefinition.Precache(Data);
     }
+
+    protected override void OnCreate()
+    {
+        base.OnCreate();
+        SpawnFacedToPlayer = false;
+        SetAnimationNames("Idle", "Move", "Attack", "Original");
+    }
+
+    protected override void OnSpawn()
+    {
+        base.OnSpawn();
+        AttachLegacyAnimation();
+        InitializeBody();
+    }
+
+    private bool AttachLegacyAnimation() =>
+        X3LegacyAnimation.Attach(this, GetConfigurationValue<object?>, SetConfigurationValue<object>);
+
+    private void InitializeBody()
+    {
+        (projectiles ??= []).Clear();
+        elapsed = fired = animationTick = hurtTimer = 0;
+        firing = turning = lowerBand = swimmingRight = false;
+        homing = true;
+        ready = attackTimer = 30;
+        movementTimer = 127;
+        depthOrigin = Origin.Y.Floor();
+        phase = SwimPhase.Rising;
+        horizontal = -192;
+        vertical = 192;
+        Velocity = Vector.NULL_VECTOR;
+        CheckCollisionWithWorld = true;
+        CheckCollisionWithSolidSprites = false;
+        ShowBody();
+    }
+
+    private void ShowBody()
+    {
+        int frame = hurtTimer > 0 ? hurtFrame : (swimmingRight ? RightFrames : LeftFrames)[animationTick / 4];
+        SetCurrentAnimationByName("Original", frame);
+        Animating = false;
+    }
+
+    protected override void UpdateController()
+    {
+        if (elapsed == 0 && AttachLegacyAnimation())
+            InitializeBody();
+
+        elapsed++;
+        if (ready >= 0)
+        {
+            if (--ready < 0)
+                StoreVelocity();
+            return;
+        }
+
+        if (turning)
+        {
+            Bob();
+            if (animationTick < 4 && hurtTimer == 0)
+            {
+                turning = false;
+                swimmingRight = horizontal >= 0;
+                animationTick = 0;
+            }
+        }
+        else
+            Swim();
+
+        movementTimer--;
+        StoreVelocity();
+        UpdateVolley();
+        if (hurtTimer > 0)
+        {
+            if (--hurtTimer == 0)
+            {
+                swimmingRight = horizontal >= 0;
+                animationTick = 0;
+            }
+        }
+        else
+            animationTick = (animationTick + 1) % 48;
+        ShowBody();
+    }
+
+    private void StoreVelocity()
+    {
+        Velocity = new Vector(FixedSingle.FromSubpixels(horizontal), FixedSingle.FromSubpixels(-vertical));
+    }
+
+    // The source moves before adjusting the stored velocity. Hold and turn updates skip this sweep.
+    protected override void DoPhysics() { }
+    protected override Vector IntegratePhysicsVelocity(bool landed, bool blockedUp) => Velocity;
+    protected override bool ClearHorizontalVelocityOnBlockedMotion => false;
+    public override FixedSingle GetGravity() => 0;
+
+    private void Swim()
+    {
+        base.DoPhysics();
+        if ((horizontal < 0 && BlockedLeft) || (horizontal > 0 && BlockedRight))
+        {
+            horizontal = -horizontal;
+            turning = true;
+            return;
+        }
+
+        if (movementTimer < 0)
+        {
+            horizontal = vertical = 0;
+            movementTimer = 60;
+            phase = SwimPhase.Hover;
+        }
+
+        // $06:C8FA..C907. Thresholds are relative to the room's original $70 entry line.
+        int depth = Origin.Y.Floor() - depthOrigin;
+        int center = lowerBand ? 16 : 0;
+        switch (phase)
+        {
+            case SwimPhase.Rising:
+                if (depth <= center - 8)
+                {
+                    vertical = -vertical;
+                    phase = SwimPhase.FallStart;
+                }
+                else if (vertical >= 64)
+                    vertical -= 16;
+                break;
+            case SwimPhase.FallStart:
+                if (depth > center)
+                    phase = SwimPhase.Falling;
+                else if (vertical >= -192)
+                    vertical -= 16;
+                break;
+            case SwimPhase.Falling:
+                if (depth > center + 8)
+                {
+                    vertical = -vertical;
+                    phase = SwimPhase.RiseStart;
+                }
+                else if (vertical < -64)
+                    vertical += 16;
+                break;
+            case SwimPhase.RiseStart:
+                if (depth <= center)
+                    phase = SwimPhase.Rising;
+                else if (vertical < 192)
+                    vertical += 16;
+                break;
+            case SwimPhase.Hover:
+                Bob();
+                if (movementTimer == 0)
+                {
+                    movementTimer = 127;
+                    vertical = lowerBand ? 192 : -192;
+                    phase = SwimPhase.ChangeDepth;
+                }
+                break;
+            case SwimPhase.ChangeDepth:
+                if (lowerBand ? depth < 0 : depth >= 16)
+                {
+                    vertical = 0;
+                    movementTimer = 1;
+                    phase = SwimPhase.Resume;
+                }
+                break;
+            case SwimPhase.Resume:
+                if (movementTimer == 0)
+                {
+                    lowerBand = !lowerBand;
+                    movementTimer = 127;
+                    phase = SwimPhase.Rising;
+                    horizontal = Aim(Origin, Engine.Player?.Origin ?? Origin) < 16 ? 192 : -192;
+                    vertical = 192;
+                    turning = true;
+                }
+                break;
+        }
+    }
+
+    private void Bob()
+    {
+        // $06:C908. Every fourth entry shifts Y by one pixel, sign alternating each half cycle.
+        if ((movementTimer & 3) == 3)
+            Origin += (0, (movementTimer & 16) == 0 ? 1 : -1);
+    }
+
+    private void UpdateVolley()
+    {
+        // $3D:FB62..FBA0. An existing volley blocks the next windup, never the current burst.
+        if (!firing)
+        {
+            projectiles.RemoveAll(r => r.Target is null or { MarkedToRemove: true });
+            if (projectiles.Count != 0 || --attackTimer != 0)
+                return;
+            attackTimer = 30;
+            firing = true;
+            fired = 0;
+            return;
+        }
+        if (fired == (homing ? 3 : 6))
+        {
+            firing = false;
+            homing = !homing;
+            attackTimer = 30;
+            return;
+        }
+        if (--attackTimer != 0)
+            return;
+        Fire(Engine.Player?.Origin ?? Origin);
+        attackTimer = 30;
+    }
+
+    protected override void Fire(Vector target)
+    {
+        if (Engine.Entities.Count >= Consts.MAX_ENTITIES - 8)
+            return;
+
+        // $3D:FC75 increments the burst index only for an allocated slot.
+        HotareecaProjectile shot = Engine.Entities.Create<HotareecaProjectile>();
+        shot.Owner = Engine.Entities.GetReferenceTo(this);
+        shot.Homing = homing;
+        shot.Origin = Origin + (0, -56);
+        ReadOnlySpan<int> spread = [512, 384, 256, -256, -384, -512];
+        shot.LaunchVelocity = new Vector(FixedSingle.FromSubpixels(homing ? 0 : spread[fired]), -2);
+        shot.Spawn();
+        projectiles.Add(Engine.Entities.GetReferenceTo(shot));
+        fired++;
+    }
+
+    protected override void OnTakeDamagePost(Sprite attacker, FixedSingle damage)
+    {
+        base.OnTakeDamagePost(attacker, damage);
+        if (damage > 0 && hurtTimer == 0)
+        {
+            hurtFrame = Aim(Origin, Engine.Player?.Origin ?? Origin) < 16 ? 10 : 11;
+            hurtTimer = 10;
+            ShowBody();
+        }
+    }
+
+    // X3 $04:D308 and $06:B42C share the integer ratio reduction with NativeAim32.
+    internal static int Aim(Vector source, Vector target) =>
+        NativeAim32.Select(unchecked((ushort) source.X.Floor()), unchecked((ushort) source.Y.Floor()),
+            unchecked((ushort) target.X.Floor()), unchecked((ushort) target.Y.Floor()), static i => Octants[i]);
+
+    private static ReadOnlySpan<byte> Octants =>
+    [
+        0, 1, 2, 3, 4, 0, 0, 0, 8, 7, 6, 5, 4, 0, 0, 0,
+        16, 15, 14, 13, 12, 0, 0, 0, 8, 9, 10, 11, 12, 0, 0, 0,
+        0, 31, 30, 29, 28, 0, 0, 0, 24, 25, 26, 27, 28, 0, 0, 0,
+        16, 17, 18, 19, 20, 0, 0, 0, 24, 23, 22, 21, 20, 0, 0, 0
+    ];
 }

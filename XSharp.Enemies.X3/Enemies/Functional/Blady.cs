@@ -10,7 +10,7 @@ using XSharp.Math.Fixed.Geometry;
 namespace XSharp.Enemies.X3;
 
 /// <summary>X3 USA $07:8580..879E: rolling motion, finite walking timer and
-/// script-driven blade deployment. Native weapon tables, dust, debris and
+/// script-driven blade deployment. Native weapon tables, debris and
 /// collision service ordering remain adapters; this is not a complete native runtime.</summary>
 public sealed class Blady : OriginalAnimatedEnemy
 {
@@ -25,12 +25,14 @@ public sealed class Blady : OriginalAnimatedEnemy
     internal static void Precache()
     {
         EnemyDefinition.Precache(Data);
+        Engine.CallPrecacheAction<BladyDust>();
     }
 
     private short vx, vy, desiredX;
     private ushort remaining;
     private bool deploying, deploymentRequested, deployed;
     private byte gravity;
+    internal bool DustGrounded => gravity == 0;
     public BladyNativeState NativeState => new(vx, vy, remaining, deploying, deployed, OriginalAnimation.Frame);
     protected override void InitializeOriginalControl()
     {
@@ -57,6 +59,7 @@ public sealed class Blady : OriginalAnimatedEnemy
                 desiredX = (short) (Direction.GetHorizontalSignal() * 0x200);
                 vx = 0;
                 Velocity = (0, Velocity.Y);
+                BladyDust.Emit(this);
                 SetOriginalAnimation(4);
             }
             else if ((OriginalAnimation.Flags & 32) != 0)

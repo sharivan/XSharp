@@ -1,0 +1,156 @@
+using XSharp.Enemies.Common;
+using XSharp.Enemies.Common.Native;
+using XSharp.Engine;
+using XSharp.Engine.Content;
+using XSharp.Engine.Entities;
+using XSharp.Engine.Graphics;
+using XSharp.Math.Fixed;
+using XSharp.Math.Fixed.Geometry;
+
+namespace XSharp.Enemies.X3;
+
+/// <summary>X3 hostile projectile $15 at $08:C761. The body owns the recall order.</summary>
+public sealed class HammaHammaMace : ContentEnemy, INativeProjectileContact
+{
+    public override EnemyDefinition Definition => HammaHamma.Data;
+    public override bool UsesGenericController => false;
+    public override int ControllerAge => age;
+    public OriginalGame ProjectileGame => OriginalGame.X3;
+    public byte NativeProjectileId => 0x15;
+    public bool ExcludeFromShieldScan => true;
+    public EntityReference<HammaHamma> Owner { get; set; }
+    public Direction Facing { get; set; }
+    public bool RearArm { get; set; }
+    public bool Extended => phase == Flight.Hold;
+
+    private enum Flight { Aim, Extend, Hold, Return, Fall }
+    private Flight phase;
+    private Vector anchor;
+    private int age, steps;
+    private bool recalled;
+
+    [Precache]
+    internal static void Precache()
+    {
+        // The body prepares the shared sheet and palette.
+    }
+
+    protected override void OnCreate()
+    {
+        base.OnCreate();
+        SetAnimationNames("Idle", "Move", "Attack", "Original");
+    }
+
+    protected override void OnSpawn()
+    {
+        SpawnFacedToPlayer = false;
+        base.OnSpawn();
+        CheckCollisionWithWorld = CheckCollisionWithSolidSprites = false;
+        KillOnOffscreen = false;
+        Direction = Facing;
+        ContactDamage = Health = 2;
+        Invincible = true;
+        phase = Flight.Aim;
+        age = steps = 0;
+        recalled = false;
+        anchor = Origin;
+        Velocity = Vector.NULL_VECTOR;
+        SetCurrentAnimationByName("Original", RearArm ? 23 : 22);
+        Animating = false;
+    }
+
+    protected override Box GetHitbox() => new(-15, -15, 30, 30); // $06:D3B1
+    protected override Box GetCollisionBox() => GetHitbox();
+    protected override void DoPhysics()
+    {
+        // $08:C860 and $08:C86F integrate explicitly. Hold keeps the stored vector.
+    }
+
+    internal void Recall() => recalled = true;
+
+    protected override void UpdateController()
+    {
+        age++;
+        if (phase != Flight.Fall)
+        {
+            var body = Owner?.Target;
+            if (body == null || (!body.Alive && !body.MarkedToRemove))
+            {
+                Kill();
+                return;
+            }
+            if (body.MarkedToRemove)
+            {
+                if (body.Health > 0)
+                {
+                    Kill();
+                    return;
+                }
+                phase = Flight.Fall;
+                KillOnOffscreen = true;
+                ContactDamage = 0;
+            }
+        }
+
+        switch (phase)
+        {
+            case Flight.Aim:
+                Aim();
+                phase = Flight.Extend;
+                break;
+            case Flight.Extend:
+                Origin += Velocity;
+                if (--steps == 0)
+                    phase = Flight.Hold;
+                break;
+            case Flight.Hold when recalled:
+                Velocity = (-Velocity.X / 2, -Velocity.Y / 2);
+                phase = Flight.Return;
+                break;
+            case Flight.Return:
+                Origin += Velocity;
+                if (System.Math.Abs(Origin.X.Floor() - anchor.X.Floor()) < 3 &&
+                    System.Math.Abs(Origin.Y.Floor() - anchor.Y.Floor()) < 3)
+                    Kill();
+                break;
+            case Flight.Fall:
+                Velocity += (0, FixedSingle.FromSubpixels(0x40));
+                Origin += Velocity;
+                break;
+        }
+    }
+
+    // $04:D308 uses the same 32-sector ratio comparisons as NativeAim32.
+    // $06:B42C supplies the X3 sector codes. $06:E18E is symmetric by quadrant.
+    private static ReadOnlySpan<byte> Octants =>
+    [
+        0, 1, 2, 3, 4, 0, 0, 0, 8, 7, 6, 5, 4, 0, 0, 0,
+        16, 15, 14, 13, 12, 0, 0, 0, 8, 9, 10, 11, 12, 0, 0, 0,
+        0, 31, 30, 29, 28, 0, 0, 0, 24, 25, 26, 27, 28, 0, 0, 0,
+        16, 17, 18, 19, 20, 0, 0, 0, 24, 23, 22, 21, 20, 0, 0, 0
+    ];
+
+    private static int Component(int angle)
+    {
+        ReadOnlySpan<int> quarter = [0, 124, 228, 307, 361, 409, 457, 496, 512];
+        int index = angle & 15;
+        int speed = quarter[index <= 8 ? index : 16 - index] * 2;
+        return (angle & 16) != 0 ? -speed : speed;
+    }
+
+    private void Aim()
+    {
+        var target = Engine.Player?.Origin ?? anchor;
+        int angle = NativeAim32.Select((ushort) anchor.X.Floor(), (ushort) anchor.Y.Floor(),
+            (ushort) target.X.Floor(), (ushort) target.Y.Floor(), static i => Octants[i]);
+        // $08:C8D7 redirects a target in the opposite half to a short horizontal throw.
+        bool facingRight = Facing == Direction.RIGHT;
+        steps = 24;
+        if ((angle < 16) != facingRight)
+        {
+            angle = facingRight ? 8 : 24;
+            steps = 14;
+        }
+        Velocity = (FixedSingle.FromSubpixels(Component(angle)), FixedSingle.FromSubpixels(-Component(angle + 8)));
+    }
+}

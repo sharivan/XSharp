@@ -98,7 +98,7 @@ public partial class CommonEnemyIntegrationTests
         var actor = Spawn(typeof(XSharp.Enemies.X3.EarthCommander));
         var requests = new List<NativeSoundRequest>();
         var countsAtRequest = new List<int>();
-        engine.NativeSoundRequested += request => { requests.Add(request); countsAtRequest.Add(engine.Entities.OfType<EnemyShot>().Count()); };
+        engine.NativeSoundRequested += request => { requests.Add(request); countsAtRequest.Add(engine.Entities.OfType<XSharp.Enemies.X3.EarthCommanderArc>().Count()); };
         var slots = typeof(EntityFactory).GetField("count", BindingFlags.Instance | BindingFlags.NonPublic)!;
         int previous = engine.Entities.Count;
         try
@@ -107,7 +107,7 @@ public partial class CommonEnemyIntegrationTests
                 slots.SetValue(engine.Entities, XSharp.Engine.Consts.MAX_ENTITIES - 8);
             for (int volley = 0; volley < 3; volley++)
                 typeof(ContentEnemy).GetMethod("Fire", BindingFlags.Instance | BindingFlags.NonPublic)!.Invoke(actor, [new Vector(200, 100)]);
-            Assert.Equal(exhausted ? new[] { 0, 0, 0 } : new[] { 1, 2, 3 }, countsAtRequest);
+            Assert.Equal(exhausted ? new[] { 0, 0, 0 } : new[] { 2, 4, 6 }, countsAtRequest);
             Assert.Equal(3, requests.Count);
             Assert.All(requests, request =>
             {
@@ -117,11 +117,11 @@ public partial class CommonEnemyIntegrationTests
                 Assert.Equal("Earth Commander volley launch", request.Action);
             });
             Assert.Equal(new[] { 13, 14, 15, 16 }, actor.Definition.Art.Shot);
-            foreach (var shot in engine.Entities.OfType<EnemyShot>())
+            foreach (var shot in engine.Entities.OfType<XSharp.Enemies.X3.EarthCommanderArc>())
             {
                 shot.NotifySpawn();
                 shot.PostSpawn();
-                for (int tick = 0; tick < 24; tick++)
+                for (int tick = 0; tick < 7; tick++)
                 {
                     Assert.Contains((int) shot.CurrentAnimation.CurrentFrameBoundingBox.Width, new[] { 32, 31, 47 });
                     Assert.Equal(8, (int) shot.CurrentAnimation.CurrentFrameBoundingBox.Height);
@@ -129,6 +129,7 @@ public partial class CommonEnemyIntegrationTests
                     shot.DoFrame();
                     shot.PostThink();
                 }
+                Assert.True(shot.MarkedToRemove);
             }
             Assert.Equal(3, requests.Count);
         }
@@ -138,8 +139,6 @@ public partial class CommonEnemyIntegrationTests
     [Theory]
     [InlineData(typeof(XSharp.Enemies.X3.WalkBlaster), (byte) 0x29, new int[] { 16, 14 }, 8, false)]
     [InlineData(typeof(XSharp.Enemies.X3.WalkBlaster), (byte) 0x29, new int[] { 16, 14 }, 8, true)]
-    [InlineData(typeof(XSharp.Enemies.X3.DrimoleW), (byte) 0x13, new int[] { 24, 31, 39 }, 16, false)]
-    [InlineData(typeof(XSharp.Enemies.X3.DrimoleW), (byte) 0x13, new int[] { 24, 31, 39 }, 16, true)]
     public void ReviewedX3LaunchCuesRequireAcceptedProjectiles(Type type, byte command, int[] flightWidths, int height, bool exhausted)
     {
         Prepare(type);
@@ -487,7 +486,7 @@ public partial class CommonEnemyIntegrationTests
                 count.SetValue(engine.Entities, XSharp.Engine.Consts.MAX_ENTITIES - 8);
             typeof(ContentEnemy).GetMethod("Fire", BindingFlags.Instance | BindingFlags.NonPublic)!.Invoke(owner, [new Vector(200, 100)]);
             Assert.Equal(0x47, Assert.Single(requests).Command);
-            Assert.Equal(exhausted ? 0 : 1, engine.Entities.OfType<EnemyShot>().Count());
+            Assert.Equal(exhausted ? 0 : 2, engine.Entities.OfType<XSharp.Enemies.X3.WallCancerShot>().Count());
         }
         finally { count.SetValue(engine.Entities, previous); }
     }
@@ -532,6 +531,8 @@ public partial class CommonEnemyIntegrationTests
             typeof(ContentEnemy).GetMethod("Fire", BindingFlags.Instance | BindingFlags.NonPublic)!.Invoke(owner, [new Vector(200, 100)]);
             Assert.Empty(requests);
             Assert.Empty(engine.Entities.OfType<EnemyShot>());
+            Assert.Empty(engine.Entities.OfType<XSharp.Enemies.X3.HeadGunnerShot>());
+            Assert.Empty(engine.Entities.OfType<XSharp.Enemies.X3.CrablasterShot>());
         }
         finally { count.SetValue(engine.Entities, previous); }
     }
@@ -539,7 +540,7 @@ public partial class CommonEnemyIntegrationTests
     [Theory]
     [InlineData(typeof(XSharp.Enemies.X3.HeadGunner), (byte) 0x13)]
     [InlineData(typeof(XSharp.Enemies.X3.HeadGunnerCustomer), (byte) 0x42)]
-    public void ReviewedX3GenericProjectilesQueueTheirOwnVariantCueOncePerAllocation(Type type, byte command)
+    public void ReviewedX3HeadGunnerProjectilesQueueTheirOwnVariantCueOncePerAllocation(Type type, byte command)
     {
         Prepare(type);
         var owner = Spawn(type);
@@ -547,13 +548,14 @@ public partial class CommonEnemyIntegrationTests
         engine.NativeSoundRequested += requests.Add;
         var fire = typeof(ContentEnemy).GetMethod("Fire", BindingFlags.Instance | BindingFlags.NonPublic)!;
         fire.Invoke(owner, [new Vector(200, 100)]);
-        Assert.Single(engine.Entities.OfType<EnemyShot>());
+        var shot = Assert.Single(engine.Entities.OfType<XSharp.Enemies.X3.HeadGunnerShot>());
+        Assert.Equal(command == 0x42, shot.IsBallistic);
         var request = Assert.Single(requests);
         Assert.Equal(command, request.Command);
         Assert.Equal(XSharp.Engine.Content.OriginalGame.X3, request.Game);
         Assert.Equal(type.FullName, request.Source);
         // Projectile initialization must not emit the body cue a second time.
-        var shot = engine.Entities.OfType<EnemyShot>().Single();
+        shot.CreateResources();
         shot.NotifySpawn();
         shot.PostSpawn();
         Assert.Single(requests);

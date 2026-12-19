@@ -8,29 +8,220 @@ using XSharp.Math.Fixed.Geometry;
 
 namespace XSharp.Enemies.X3;
 
-/// <summary>Functional Helit body with its original enemy-projectile 08 missile.
-/// Native body movement, height-crossing firing and rotor helper remain pending.</summary>
-public sealed class Helit : ContentEnemy
+/// <summary>X3 USA $07:A90A..AC33. Height crossings or a horizontal approach lead
+/// to two missile releases, animation-driven reloading and an accelerating exit.</summary>
+public sealed class Helit : OriginalAnimatedEnemy
 {
-    public static EnemyDefinition Data { get; } = new(typeof(Helit), new(EnemyMotion.Wave, EnemyAttack.Horizontal, EnemyDefense.Normal, Health: 5, Damage: 2, Speed: 1, Range: 192, Period: 80, Active: 40, JumpSpeed: 4, ShotSpeed: 3, Burst: 2), nativeAnimation: true);
+    public static EnemyDefinition Data { get; } = new(typeof(Helit),
+        new(EnemyMotion.Fly, EnemyAttack.Horizontal, Health: 5, Damage: 2, Burst: 2), nativeAnimation: true)
+    {
+        PlacementParameters = (variant, origin) => new { Origin = origin, HorizontalApproach = (variant & 0x80) != 0 }
+    };
     public override EnemyDefinition Definition => Data;
+    public bool HorizontalApproach { get; set; }
+
+    private enum Phase { Approach, Reload, Escape }
+    private Phase phase;
+    private int countdown, reloadDelay, shots;
+    private short vx, vy;
+    private byte accelerationY;
+    private int accelerationX;
+    private bool braking;
+
     [Precache]
     internal static void Precache()
     {
         EnemyDefinition.Precache(Data);
         Engine.CallPrecacheAction<HelitMissile>();
     }
+
+    protected override void InitializeOriginalControl()
+    {
+        X3LegacyAnimation.Attach(this, GetConfigurationValue<object?>, SetConfigurationValue<object>);
+        phase = Phase.Approach;
+        countdown = 64;
+        shots = reloadDelay = accelerationX = accelerationY = 0;
+        braking = false;
+        vx = 0;
+        vy = -0x130;
+        CheckCollisionWithWorld = true;
+        CheckCollisionWithSolidSprites = false;
+        FaceTarget();
+        StoreVelocity();
+        SetOriginalAnimation(6);
+    }
+
+    protected override Box GetHitbox() => new(0, 0, -16, -16, 32, 32); // $06:BD47
+    protected override Box GetCollisionBox() => new(0, 0, -16, 18, 32, 8); // $06:BD51
+
+    private void FaceTarget()
+    {
+        if (Engine.Player is { } player)
+            Direction = player.Origin.X.Floor() < Origin.X.Floor() ? Direction.LEFT : Direction.RIGHT;
+    }
+
+    private void StoreVelocity()
+    {
+        Velocity = (FixedSingle.FromSubpixels(vx), FixedSingle.FromSubpixels(-vy));
+    }
+
+    protected override void ThinkOriginalControl()
+    {
+        if (OriginalAnimation == null)
+        {
+            // Older Helit bodies derived directly from ContentEnemy, with no script cursor.
+            OriginalAnimation = new();
+            InitializeOriginalControl();
+        }
+        switch (phase)
+        {
+            case Phase.Approach:
+                if (HorizontalApproach)
+                    ApproachHorizontally();
+                else
+                    SeekHeight();
+                break;
+            case Phase.Reload:
+                Reload();
+                break;
+            case Phase.Escape:
+                Escape();
+                break;
+        }
+        StoreVelocity();
+        AdvanceOriginalAnimation();
+    }
+
+    private void MoveApproach()
+    {
+        MoveOriginal(vx, vy);
+        if (vy < 0 && Landed)
+            vy = (short)-vy;
+    }
+
+    private void SeekHeight()
+    {
+        MoveApproach();
+        FaceTarget();
+        var player = Engine.Player;
+        if (countdown > 0)
+            countdown--;
+        else
+        {
+            countdown = 64;
+            vy = player != null && Origin.Y.Floor() + 12 >= player.Origin.Y.Floor() ? (short)0x130 : (short)-0x130;
+        }
+
+        // $07:AB2F accepts both -1 and 0. A second consecutive match after
+        // reloading counts even when the player never left this two-row band.
+        if (player != null && Origin.Y.Floor() + 12 - player.Origin.Y.Floor() is -1 or 0)
+            ReleaseMissile();
+    }
+
+    private void ApproachHorizontally()
+    {
+        if (shots != 0)
+        {
+            if (countdown > 0)
+                countdown--;
+            else
+                ReleaseMissile();
+            return;
+        }
+
+        MoveApproach();
+        var player = Engine.Player;
+        if (countdown != 0)
+        {
+            FaceTarget();
+            if (--countdown == 0)
+            {
+                vy = 0;
+                vx = player != null && Origin.X.Floor() < player.Origin.X.Floor() ? (short)0x160 : (short)-0x160;
+            }
+            return;
+        }
+
+        // $02:DA99 with Y=$60 tests [-96,96) after moving, with facing locked.
+        if (player != null && player.Origin.X.Floor() - Origin.X.Floor() is >= -96 and < 96)
+        {
+            countdown = 32;
+            ReleaseMissile();
+        }
+    }
+
+    private void ReleaseMissile()
+    {
+        shots++;
+        phase = Phase.Reload;
+        reloadDelay = 2;
+        Fire(Origin);
+    }
+
     protected override void Fire(Vector target)
     {
-        PlayNativeSound(0x13, "Helit missile shot"); // $07AA0F/$07AA78; body timing is still approximate.
+        PlayNativeSound(0x13, "Helit missile shot");
         if (Engine.Entities.Count >= Consts.MAX_ENTITIES - 8)
             return;
         HelitMissile shot = Engine.Entities.Create<HelitMissile>();
-        // $07:ABEC..AC33 copies the subtype/facing and positions the missile ten pixels below its owner.
-        shot.Origin = Origin + (0, 10);
-        shot.Subtype = Subtype;
+        // $07:ABEC copies the integer coordinates, facing and separate turn-height byte.
+        shot.Origin = (Origin.X.Floor(), Origin.Y.Floor() + 10);
+        shot.DropBeforeTurn = HorizontalApproach;
+        shot.HeightVariant = (byte)(HorizontalApproach && shots == 2 ? 1 : 0);
         shot.Facing = Direction;
         shot.Spawn();
+    }
+
+    private void Reload()
+    {
+        if (reloadDelay > 0)
+        {
+            if (--reloadDelay == 0)
+                SetOriginalAnimation(0);
+            return;
+        }
+        if ((OriginalAnimation.Flags & 0x80) == 0)
+            return;
+        SetOriginalAnimation(6);
+        if (shots < 2)
+        {
+            phase = Phase.Approach;
+            return;
+        }
+        phase = Phase.Escape;
+        CheckCollisionWithWorld = false;
+        countdown = 40;
+        vx = vy = 0;
+        if (HorizontalApproach)
+        {
+            FaceTarget();
+            accelerationX = 48;
+        }
+        else
+            accelerationY = 16;
+    }
+
+    private void Escape()
+    {
+        if (countdown > 0)
+        {
+            countdown--;
+            return;
+        }
+
+        int sign = HorizontalApproach ? Direction.GetHorizontalSignal() : 0;
+        vx += (short)(sign * (braking ? -accelerationX : accelerationX));
+        vy += accelerationY;
+        // $02:D736/$02:D753 integrate before $07:AB65 caps stored speeds.
+        MoveOriginal(vx, vy);
+        if (HorizontalApproach && !braking && --accelerationX == 0)
+        {
+            accelerationX = 8;
+            braking = true;
+        }
+        accelerationY++;
+        vy = (short)System.Math.Min((int)vy, 0x200);
+        vx = (short)(sign * System.Math.Clamp(sign * vx, 0, 0x200));
     }
 }
 
@@ -47,6 +238,7 @@ internal sealed class HelitMissile : OriginalAnimatedEnemy
     {
         get; set;
     }
+    public bool DropBeforeTurn { get; set; }
     // The original copies parent byte $35 separately from its event subtype.
     public byte HeightVariant
     {
@@ -85,14 +277,14 @@ internal sealed class HelitMissile : OriginalAnimatedEnemy
         }
         else
         {
-            if ((Subtype & 0x80) != 0)
+            if (DropBeforeTurn)
             {
                 MoveOriginal(0, -0x100);
                 CheckTerrainContact();
                 if (MarkedToRemove)
                     return;
                 // $04:EF9E..EFEF: unsigned native Y comparison, after this tick's descent.
-                if (Engine.Player is not { } player || Origin.Y + (HeightVariant == 0 ? 0 : 24) < player.Origin.Y)
+                if (Engine.Player is not { } player || (ushort)(Origin.Y.Floor() + (HeightVariant == 0 ? 0 : 24)) < (ushort)player.Origin.Y.Floor())
                 {
                     AdvanceOriginalAnimation();
                     return;

@@ -1,19 +1,21 @@
 using XSharp.Enemies.Common;
 using XSharp.Enemies.Common.Native;
 using XSharp.Engine;
+using XSharp.Engine.Content;
+using XSharp.Engine.Entities;
 using XSharp.Engine.Graphics;
+using XSharp.Math.Fixed;
 using XSharp.Math.Fixed.Geometry;
 
 namespace XSharp.Enemies.X3;
 
-/// <summary>X3 USA $07:DC00..DE17: delayed jaw opening, slow advance, terrain consumption and terminal jaw close.
-/// Dust/debris and the weapon-specific disable callback remain presentation/combat adapters.</summary>
+/// <summary>X3 USA $07:DC00..DE17. Dust, debris and special hit dispatch remain engine adapters.</summary>
 public sealed class Atareeter : OriginalAnimatedEnemy
 {
     public static EnemyDefinition Data { get; } = new(typeof(Atareeter), new(EnemyMotion.Stationary, Health: 30, Damage: 8, Speed: 0.125), nativeAnimation: true);
     public override EnemyDefinition Definition => Data;
     private byte mode, timer;
-    private short velocityX;
+    private bool originalTerrain;
     public bool TerrainEatingEnabled
     {
         get; set;
@@ -26,17 +28,26 @@ public sealed class Atareeter : OriginalAnimatedEnemy
 
     protected override void InitializeOriginalControl()
     {
+        // $02:E13F samples integer X once. A tie faces right.
+        if (Engine.Player is { } player)
+            Direction = player.Origin.X.Floor() < Origin.X.Floor() ? Direction.LEFT : Direction.RIGHT;
         mode = 0;
         timer = 16;
-        velocityX = 0;
+        Velocity = Vector.NULL_VECTOR;
+        CheckCollisionWithWorld = CheckCollisionWithSolidSprites = false;
         TerrainEatingEnabled = true;
+        originalTerrain = Engine.CurrentGame == OriginalGame.X3 && Engine.CurrentStage == 8 &&
+            Engine.CurrentLevelPackage is { } package && package.Entries["level.json"].TryGetProperty("sourceSha1", out var source) &&
+            string.Equals(source.GetString(), Data.Art.RomSha1, StringComparison.OrdinalIgnoreCase);
         SetOriginalAnimation(0);
     }
+
     protected override void ThinkOriginalControl()
     {
-        // The original common movement call precedes animation/state dispatch.
-        if (velocityX != 0)
-            MoveOriginal(velocityX, 0);
+        // $02:D78E adds the stored velocity before the animation and jaw decisions.
+        // $04:BE4F reads native map coordinates directly, without a body sweep.
+        if (mode == 4)
+            Origin += Velocity;
         AdvanceOriginalAnimation();
         switch (mode)
         {
@@ -50,23 +61,19 @@ public sealed class Atareeter : OriginalAnimatedEnemy
             case 2:
                 if ((OriginalAnimation.Flags & 128) != 0)
                 {
-                    velocityX = Direction == Direction.RIGHT ? (short) 0x20 : (short) -0x20;
+                    Velocity = (FixedSingle.FromSubpixels(Direction.GetHorizontalSignal() * 0x20), 0);
                     SetOriginalAnimation(3);
                     mode = 4;
                 }
                 break;
             case 4:
-                if (TerrainEatingEnabled)
+                if (TerrainEatingEnabled && originalTerrain)
                     EatTerrain();
                 int forward = Direction.GetHorizontalSignal();
-                byte high = (byte) (CollisionAt(Origin + (forward * 21, -5)) & 127);
-                byte low = (byte) (CollisionAt(Origin + (forward * 22, 2)) & 127);
-                // The engine supplies solid-map contact in place of the native per-pixel probe service.
-                bool obstruction = high >= 0x34 || (forward < 0 ? BlockedLeft : BlockedRight);
-                bool support = low is 3 or 4 || low >= 0x34 || Landed;
-                if (obstruction || !support)
+                // $07:DD26..DD4B: any upper contact or lower codes 0/3/4 close the jaw.
+                if (Probe(forward * 21, -5) != 0 || Probe(forward * 22, 2) is 0 or 3 or 4)
                 {
-                    velocityX = 0;
+                    Velocity = Vector.NULL_VECTOR;
                     SetOriginalAnimation(4);
                     mode = 6;
                 }
@@ -80,14 +87,46 @@ public sealed class Atareeter : OriginalAnimatedEnemy
                 break;
         }
     }
+
+    private int Probe(int dx, int dy)
+    {
+        // CollisionAt applies WORLD_OFFSET once, so native Y=95 stays in row 5.
+        return CollisionAt(Origin + (dx, dy)) & 0x7F;
+    }
+
     private void EatTerrain()
     {
-        Vector point = Origin + (0, 8) + Consts.WORLD_OFFSET;
-        var layout = Engine.World.ForegroundLayout;
-        var map = layout.GetMapFrom(point);
-        if (map is null || (byte) map.CollisionData is not (0x15 or 0x16 or 0x18 or 0x19))
+        // $07:DD14 checks collision first. $04:BEF3 then returns the actual map ID.
+        if (Probe(0, 8) is 0 or 0x3F)
             return;
-        // Change the placed cell, never mutate a shared map definition used by the rest of the level.
-        layout.SetMap(new Vector(point.X.Floor() & ~15, point.Y.Floor() & ~15), null);
+        var layout = Engine.World.ForegroundLayout;
+        Vector point = Origin + (0, 8) + Consts.WORLD_OFFSET;
+        var map = layout.GetMapFrom(point);
+        const string tilemap = "ForegroundTilemap";
+        if (map != Engine.ResolveLevelMap(tilemap, 0x15) && map != Engine.ResolveLevelMap(tilemap, 0x16) &&
+            map != Engine.ResolveLevelMap(tilemap, 0x18) && map != Engine.ResolveLevelMap(tilemap, 0x19))
+            return;
+        // Stage 8 patch 1 ($05:EDC9) writes one map from offset $19 ($05:EDE2).
+        layout.SetMapLocal(point, Engine.ResolveLevelMap(tilemap, 0x17));
+    }
+
+    protected override FixedSingle GetWeaponDamage(Sprite attacker, FixedSingle damage)
+    {
+        // $06:E5A9 row 04 matches row 02 except for column 08. Its $84 command
+        // dispatches through $04:D00E without subtracting HP.
+        if (damage > 0 && attacker is INativeWeaponAttack
+            { UsesOriginalWeaponDamage: true, WeaponGame: OriginalGame.X3, NativeWeaponIndex: var column } &&
+            column < X3EnemyDamageData.Receiver02.Length)
+            return column == 8 ? 0 : X3EnemyDamageData.Receiver02[column];
+        return base.GetWeaponDamage(attacker, damage);
+    }
+
+    protected override void OnDamaged(Sprite attacker, FixedSingle damage)
+    {
+        base.OnDamaged(attacker, damage);
+        // $07:DC6B..DC7B clears the eating flag only for a surviving column 09 hit.
+        if (damage > 0 && Health > 0 && attacker is INativeWeaponAttack
+            { UsesOriginalWeaponDamage: true, WeaponGame: OriginalGame.X3, NativeWeaponIndex: 9 })
+            TerrainEatingEnabled = false;
     }
 }
