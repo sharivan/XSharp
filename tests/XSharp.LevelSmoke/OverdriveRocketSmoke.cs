@@ -1,0 +1,244 @@
+using System.Text;
+using Keys = XSharp.Engine.Keys;
+using System.Text.Json;
+using XSharp.Bosses.X2;
+using XSharp.Engine;
+using XSharp.Engine.Content;
+using XSharp.Engine.Entities;
+using XSharp.Engine.Entities.Weapons;
+using XSharp.Engine.Sound;
+using XSharp.Math.Fixed.Geometry;
+using BossState = XSharp.Bosses.X2.OverdriveOstrichControl.State;
+using RocketState = XSharp.Bosses.X2.OverdriveRocketControl.State;
+
+internal static class OverdriveRocketSmoke
+{
+    internal static int Run(BaseEngine engine, Action<XSharp.Engine.Keys> input)
+    {
+        bool rematch = engine.CurrentStage == 12;
+        if (engine.CurrentGame != OriginalGame.X2 || engine.CurrentStage is not (7 or 12) ||
+            engine.CurrentCheckpoint?.Point != (rematch ? 0 : 2))
+            throw new InvalidOperationException("Use X2/07 at checkpoint 2 or X2/12 at checkpoint 0.");
+
+        var rocket = engine.Entities.OfType<OverdriveRocket>().SingleOrDefault();
+        var boss = engine.Entities.OfType<OverdriveOstrich>().Single();
+        var player = engine.Player;
+        var camera = engine.Camera;
+        int frame = 0;
+        var music = new List<byte>();
+        var sounds = new List<NativeSoundRequest>();
+        engine.NativeMusicRequested += (game, command) => { if (game == OriginalGame.X2) music.Add(command); };
+        engine.NativeSoundRequested += sounds.Add;
+        Require(player.Alive && !player.PlayerSpawning && !player.NoClip && !player.InputLocked,
+            "Expected control of the live player after teleporting.");
+        int boarded = 0, transferred = 0;
+        Require(!boss.Alive && !boss.Spawning && boss.SpawnOnCameraColumn && boss.Rematch == rematch,
+            "Expected the dormant stage-specific encounter.");
+        if (rematch)
+        {
+            Require(rocket == null && boss.Origin == new Vector(1576, 1932), "Incorrect fortress placement.");
+            engine.SetCameraConstraints((1536, 1920), Array.Empty<Vector>(),
+                new CameraConstraintRequest(1280, 2048, 1792, 2016, CameraConstraintEdges.All));
+            camera.FocusOn = null!;
+            camera.StopMoving();
+            player.Origin = (1456, 1864);
+            player.Velocity = Vector.NULL_VECTOR;
+            camera.SetOrigin((1439, 1920), false);
+            BaseEngine.RunSingleFrame();
+            camera.SetOrigin((1440, 1920), false);
+            camera.FocusOn = player;
+            Until(() => boss.Alive, 30, "The fortress camera did not admit Ostrich.");
+        }
+        else
+        {
+            if (rocket == null) throw new InvalidOperationException("Missing stage 07 rocket.");
+            Require(rocket.Origin == new Vector(7424, 5040) && rocket.SpawnOnCameraColumn && !rocket.Alive && !rocket.Spawning,
+                "Missing dormant rocket placement at event 122.");
+            Require(boss.Origin == new Vector(6184, 908) && boss.SpawnOnCameraColumn && !boss.Alive && !boss.Spawning,
+                "Missing dormant Ostrich placement at event 99.");
+
+            // Expose the rocket column and cross the original standard door on foot.
+            engine.SetCameraConstraints((7296, 4992), Array.Empty<Vector>(),
+                new CameraConstraintRequest(7168, 7424, 4864, 5088, CameraConstraintEdges.All));
+            Position(7376, 5040, 7168);
+            Until(() => rocket.Alive, 12, "Rocket did not stream in at the right edge.");
+            var control = rocket.Control;
+            Require(control.Mode == RocketState.WaitingForPlayer, "Rocket activated west of the gate.");
+
+            input(XSharp.Engine.Keys.RIGHT);
+            Until(() => player.CrossingBossDoor, 120, "The stage 07 door did not admit X.");
+            Until(() => !player.CrossingBossDoor && !player.InputLocked, 300, "The standard door blocked the rocket room.");
+            Until(() => player.Origin.X >= 7664, 260, "Could not reach the launch shaft.");
+            input(XSharp.Engine.Keys.NONE);
+            Require(!engine.BossBattle && control.Mode != RocketState.WaitingForPlayer,
+                "The standard door must lead to the rocket without starting the boss.");
+            Require(rocket.Origin == new Vector(7808, 4992), "The rocket did not move to the launch shaft.");
+            Until(() => control.Mode == RocketState.WaitingForBoarding, 64, "Launch pad did not become available.");
+
+            // The shoulder is 85 pixels above the corridor. Jump from the
+            // wall of the shaft to land on the left pad without teleporting.
+            input(Keys.RIGHT);
+            Until(() => player.Origin.X >= 7718 && player.Landed, 80, "The shaft floor is unreachable.");
+            input(Keys.LEFT | Keys.JUMP);
+            Until(() => player.BlockedLeft && player.Origin.Y <= 5006, 40, "Could not reach the left shaft wall.");
+            input(Keys.LEFT);
+            int pushOff = frame + 2;
+            Until(() => frame == pushOff, 2, "Wall jump setup did not finish.");
+            input(Keys.LEFT | Keys.JUMP | Keys.DASH);
+            Until(() => player.Velocity.X > 0, 20, "The wall jump did not leave the shaft wall.");
+            input(Keys.RIGHT | Keys.JUMP);
+            Until(() => player.Origin.X >= 7780, 60, "Could not clear the launch pad.");
+            input(Keys.NONE);
+            Until(() => control.Mode == RocketState.Countdown, 90, "Shoulder contact did not start the countdown.");
+            boarded = frame;
+            Until(() => control.Mode == RocketState.Accelerating, 180, "Countdown did not ignite the rocket.");
+            Until(() => control.Mode == RocketState.Braking, 210, "Ascent never reached braking.");
+            Require(player.Origin.Y < 4400 && camera.Top < 4608, "Player or camera stayed in the launch room.");
+            Until(() => control.Mode == RocketState.Whitening, 450, "Ascent did not reach the transfer effect.");
+            Require(player.Origin.Y < 2752 && !boss.Alive && !boss.Spawning, "Player lost the rocket or boss spawned before transfer.");
+            Until(() => control.Mode == RocketState.Falling, 96, "Rocket never released the player.");
+            transferred = frame;
+            Require(transferred - boarded == 695 && !player.Static && !player.InputLocked, "Transfer did not release the player on schedule.");
+            Require(engine.Palette == 2, "The transfer did not switch to the arena palette.");
+            Require(player.Origin.X >= 5984 && player.Origin.X < 6240 && player.Origin.Y < 128 &&
+                camera.Top < 128 && !boss.Alive && !boss.Spawning, "Unexpected arena transfer or premature boss admission.");
+
+            Until(() => boss.Alive, 360, "The falling camera did not admit Ostrich.");
+        }
+        int admitted = frame;
+        Require(boss.Control.Mode == BossState.AwaitPlayer && !player.Landed && !engine.BossBattle,
+            "Ostrich did not wait for the airborne player.");
+        Until(() => player.Landed && player.InputLocked &&
+            boss.Control.Mode is BossState.AwaitRoom or BossState.Approach, 180,
+            "Ostrich did not take control on landing.");
+        Require(boss.Alive && player.Origin.Y >= (rematch ? 1900 : 900) && player.Origin.Y < (rematch ? 2016 : 1024),
+            "The player did not land in the expected arena.");
+        Require(ReferenceEquals(engine.Boss, boss) && engine.BossBattle && engine.BossIntroducing,
+            "The stage did not acquire the camera-admitted boss on landing.");
+
+        int landed = frame;
+        Until(() => boss.Control.Mode == BossState.Fill, 1200, "Ostrich did not begin filling HP.");
+        int filling = frame;
+        Until(() => !engine.BossIntroducing, 80, "The player was not released at battle start.");
+        int battle = frame;
+        Require(engine.BossBattle && boss.Health == 32 && boss.Control.Health == 32 && boss.HealthHUD.Visible &&
+            !player.InputLocked && !player.Static && battle - filling == 66, "HP or battle admission mismatch.");
+        Require(rocket?.Alive != true && !engine.Entities.OfType<OverdriveRocketNose>().Any(n => n.Alive),
+            "The launch solids remained in the arena.");
+        Require(sounds.Count(r => r.Command == 0x15 && r.Action == "Overdrive Ostrich") == 32, "Incorrect HP fill cues.");
+        if (Consts.ENABLE_OST)
+            Require(music.TakeLast(2).SequenceEqual(new byte[] { 0x27, 0x1A }), "Missing intro or combat music request.");
+        var bar = boss.HealthHUD;
+        engine.PlayerGodMode = true;
+        // Inject live projectiles at the receiver, keeping the actual weapon, damage,
+        // immunity and defeat paths independent of player navigation and RNG.
+        int hit = 0;
+        for (int shots = 1; shots <= 11; shots++)
+        {
+            Until(() => boss.Visible && boss.Control.ReceiverRow == 13 && !boss.Runner.Active, 1200, "No vulnerable combat pose.");
+            X2CrystalHunterWeapon crystal = engine.Entities.Create<X2CrystalHunterWeapon>(new
+            {
+                Origin = boss.Hitbox.Center, PlayerOwner = player, InitialDirection = Direction.RIGHT
+            });
+            int before = boss.Health.Floor();
+            crystal.Spawn();
+            Until(() => boss.Health < before, 20, "Crystal Hunter did not reach the receiver.");
+            if (shots == 1)
+            {
+                hit = frame;
+                VerifyRecoilRestore();
+            }
+            int expected = Math.Max(0, 32 - shots * 3);
+            Require(boss.Health == expected && boss.Control.Health == expected &&
+                boss.Control.Mode == (expected == 0 ? BossState.Dying : BossState.Recoil),
+                "Crystal Hunter damage or recoil mismatch.");
+        }
+        int defeated = frame;
+        Require(boss.Exploding && player.InputLocked, "Lethal damage did not start the defeat sequence.");
+        Until(() => !boss.Alive, 660, "The defeated boss remained in the arena.");
+        Require(boss.Control.Mode == BossState.Finished && !bar.Alive,
+            "The defeated encounter did not retire its HUD.");
+        if (rematch)
+            Require(!engine.BossBattle && engine.Boss == null && !player.InputLocked && music.LastOrDefault() == 0x2C,
+                "The rematch did not restore fortress control and music.");
+        else
+            Require(player.InputLocked, "The stage victory sequence did not take control.");
+        Console.WriteLine(JsonSerializer.Serialize(new
+        {
+            overdriveRocket = !rematch, rematch, boarded, transferred, admitted, landed, filling, battle, hit, defeated, retired = frame,
+            playerX = player.Origin.X.Floor(), playerY = player.Origin.Y.Floor(),
+            cameraLeft = camera.Left.Floor(), cameraTop = camera.Top.Floor(),
+            admission = boss.Control.Mode.ToString(), player.InputLocked, engine.BossIntroducing, noRom = engine.ROMPath == null
+        }));
+        return 0;
+
+        void VerifyRecoilRestore()
+        {
+            using var save = new MemoryStream();
+            using (var writer = new BinaryWriter(save, Encoding.UTF8, true))
+                engine.Serialize(writer);
+            var expected = Observe();
+            save.Position = 0;
+            using (var reader = new BinaryReader(save, Encoding.UTF8, true))
+                engine.Deserialize(reader);
+            player = engine.Player;
+            camera = engine.Camera;
+            boss = engine.Entities.OfType<OverdriveOstrich>().Single(e => e.Alive);
+            bar = boss.HealthHUD;
+            Require(ReferenceEquals(engine.Boss, boss) && engine.BossBattle && !engine.BossIntroducing,
+                "The room lost its boss after loading the snapshot.");
+            Require(expected.SequenceEqual(Observe()), "Resuming during recoil changed the subsequent fight.");
+            frame += expected.Length;
+
+            string[] Observe()
+            {
+                var trace = new string[20];
+                for (int i = 0; i < trace.Length; i++)
+                {
+                    BaseEngine.RunSingleFrame();
+                    trace[i] = JsonSerializer.Serialize(new
+                    {
+                        engine.RNG.Value, boss.Control.Mode, boss.Control.Step, boss.Control.Timer, boss.Control.HitTimer,
+                        boss.Control.Frame, x = boss.Origin.X.RawValue, y = boss.Origin.Y.RawValue,
+                        hp = boss.Health.RawValue, gauge = bar.Value.RawValue, bar.Visible,
+                        playerX = player.Origin.X.RawValue, playerY = player.Origin.Y.RawValue,
+                        cx = camera.Left.RawValue, cy = camera.Top.RawValue
+                    });
+                }
+                return trace;
+            }
+        }
+
+        void Position(int x, int y, int left)
+        {
+            camera.FocusOn = null!;
+            camera.StopMoving();
+            player.Origin = (x, y);
+            player.Velocity = Vector.NULL_VECTOR;
+            camera.SetOrigin((left + 128, 4992), false);
+            camera.FocusOn = player;
+        }
+
+        void Until(Func<bool> condition, int budget, string failure)
+        {
+            while (!condition() && budget-- > 0)
+            {
+                BaseEngine.RunSingleFrame();
+                frame++;
+                Require(player.Alive && !player.Dying && ReferenceEquals(player, engine.Player),
+                    "Player died or restarted during the rocket transition.");
+            }
+            Require(condition(), failure);
+        }
+
+        void Require(bool ok, string failure)
+        {
+            if (ok) return;
+            string ride = rocket?.Alive == true ? rocket.Control.Mode.ToString() : "inactive";
+            string encounter = boss.Alive ? boss.Control.Mode.ToString() : "inactive";
+            throw new InvalidOperationException($"{failure} Frame={frame}, rocket={ride}@{rocket?.Origin}, " +
+                $"player={player.Origin}, landed={player.Landed}, locked={player.InputLocked}, " +
+                $"camera={camera.LeftTop}, boss={encounter}@{boss.Origin} hp={boss.Health} music={string.Join(",", music)}.");
+        }
+    }
+}

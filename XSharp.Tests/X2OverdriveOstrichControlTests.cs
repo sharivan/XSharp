@@ -43,6 +43,12 @@ public sealed class X2OverdriveOstrichControlTests
             int offset = ((address & 0x7F0000) >> 1) | (address & 0x7FFF);
             Assert.Equal(expected, Convert.ToHexString(SHA256.HashData(rom.AsSpan(offset, size))));
         }
+        foreach (var (row, address) in new[] { (0, 0x06F456), (5, 0x06F430), (13, 0x06F5F7) })
+        {
+            int offset = ((address & 0x7F0000) >> 1) | (address & 0x7FFF);
+            for (int index = 0; index < 38; index++)
+                Assert.Equal(rom[offset + index], XSharp.Bosses.X2.OverdriveOstrich.Response(row, index));
+        }
         Match(0x08E6F9, 644, "FAC715DA7035C79562895AC5F4E2CC760BF4DECADCBE80574FC4610CB737A2AB");
         Match(0x08E97D, 2005, "4D49424199743ADB774C9BAE7B8EC1A3D9A9D562DBD3479D382E571A8C5670F4");
         Match(0x08F152, 1404, "C6EC27321EE61C5601B0B9524098B8E4A5C63FCBBAF751AA9610AE2DA8EA4CDD");
@@ -275,6 +281,20 @@ public sealed class X2OverdriveOstrichControlTests
         Assert.Equal(Boss.Emission.IceShards, Tick(boss).Spawn);
         Assert.Equal(State.Volley, boss.Mode);
         Assert.Equal(24, boss.Health);
+    }
+
+    [Fact]
+    public void WeaknessProtectionExpiresDuringTheGroundWaitWithoutRestartingTheAnimation()
+    {
+        var boss = Fight();
+        Tick(boss, Ready with { AcceptedHit = new Boss.Hit(29, true, true) });
+        Assert.Equal((59, 5), (boss.HitTimer, boss.ReceiverRow));
+        for (int i = 0; i < 58; i++) Tick(boss);
+        Assert.Equal((1, 5, State.Recoil), (boss.HitTimer, boss.ReceiverRow, boss.Mode));
+        Tick(boss);
+        Assert.Equal((0, 13, 8), (boss.HitTimer, boss.ReceiverRow, boss.Timer));
+        Tick(boss, Ready with { AcceptedHit = new Boss.Hit(26, true, true) });
+        Assert.Equal((59, 7, 4), (boss.HitTimer, boss.Timer, boss.Step));
     }
 
     [Fact]

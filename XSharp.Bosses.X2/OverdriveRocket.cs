@@ -1,0 +1,177 @@
+using System;
+using System.Linq;
+using XSharp.Engine;
+using XSharp.Engine.Collision;
+using XSharp.Engine.Content;
+using XSharp.Engine.Entities;
+using XSharp.Engine.Entities.Effects;
+using XSharp.Engine.Graphics;
+using XSharp.Engine.Levels;
+using XSharp.Graphics;
+using XSharp.Math.Fixed.Geometry;
+using XSharp.Math.Geometry;
+using Phase = XSharp.Bosses.X2.OverdriveRocketControl.State;
+
+namespace XSharp.Bosses.X2;
+
+/// <summary>Stage 07 entrance. BG2 carries the art, two solid rectangles carry the player.</summary>
+public sealed class OverdriveRocket : Sprite, IBackgroundScrollSource, ICameraShakeSource
+{
+    public OverdriveRocketControl Control { get; private set; } = new();
+    private EntityReference<OverdriveRocketNose> nose;
+    private SteppedShakeControl shake = new();
+    private bool attached, wasInvincible, wasStatic, fixedLeft;
+    public Vector CameraShakeOffset => new(shake.Offset, 0);
+    public bool ControlsBackground => Control.Mode is >= Phase.Preparing and <= Phase.Whitening;
+    public bool BackgroundVisible => Control.Visible;
+    public bool RepeatHorizontally => false;
+    public Vector BackgroundCameraPosition => new Vector(1408, 496) + Engine.Camera.LeftTop.RoundToFloor() - Origin.RoundToFloor();
+
+    [Precache]
+    internal static void Precache()
+    {
+        Engine.PrecacheEntityAssets<OverdriveRocketNose>();
+        Engine.PrecacheNativeSoundContext(OriginalGame.X2);
+        Engine.PrecacheNativeSoundContext(OriginalGame.X2, "Overlay-5E");
+    }
+
+    protected override void OnSpawn()
+    {
+        base.OnSpawn();
+        Visible = Animating = KillOnOffscreen = CheckTouchingEntities = false;
+        CheckCollisionWithWorld = CheckCollisionWithSolidSprites = false;
+        attached = fixedLeft = false;
+        shake = new();
+        Control.Initialize(Origin);
+    }
+
+    protected override Box GetHitbox() => new(-32, -5, 64, 192);
+    protected override void DoPhysics() { }
+
+    protected override void OnThink()
+    {
+        if (Engine.Player is not { Alive: true, Dying: false } player) return;
+        var camera = Engine.Camera;
+        var wasVisible = Control.Visible;
+        var feet = player.Hitbox;
+        var top = Origin.Y.Floor() - 5;
+        bool pad = attached || (wasVisible && !player.NoClip && !player.InputLocked && player.Velocity.Y >= 0 &&
+            feet.Right >= Origin.X - 32 && feet.Left <= Origin.X + 32 &&
+            feet.Bottom >= top - 1 && feet.Bottom < top + 7);
+        var output = Control.Advance(new(player.Origin.X.Floor(), player.Origin.Y.Floor(),
+            camera.Left.Floor(), (int)Engine.FrameCounter, pad));
+
+        if (output.Activate)
+            SetLaunchBounds(7424, 4864);
+        if (output.FixCameraLeft && !fixedLeft)
+        {
+            SetLaunchBounds(7680, 4864);
+            fixedLeft = true;
+        }
+
+        PlaceWithoutCollision(Control.Origin);
+        if (Control.Visible && !wasVisible)
+        {
+            CollisionData = CollisionData.SOLID;
+            nose = Engine.Entities.Create<OverdriveRocketNose>(new { Origin });
+            nose?.Target?.Spawn();
+        }
+        if (nose?.Target is { Alive: true } tip)
+            tip.Origin = Origin;
+
+        if (output.BeginCountdown)
+        {
+            SetLaunchBounds(7680, 0);
+            wasInvincible = player.Invincible;
+            wasStatic = player.Static;
+            attached = true;
+            player.StopMoving();
+            player.InputLocked = player.Invincible = player.Static = true;
+            player.Direction = output.FaceRight ? Direction.RIGHT : Direction.LEFT;
+        }
+        if (attached && output.CarryY != 0)
+            player.Origin += (0, output.CarryY);
+        if (output.Shake)
+            shake.Begin((byte)output.ShakeFrames, 3, 1);
+        shake.Advance();
+        if (output.Sound != 0)
+            Play((byte)output.Sound, "Overlay-5E");
+        if (output.ExplosionSound)
+            Play((byte)((Engine.RNG.NextValue() & 1) == 0 ? 0x23 : 0x26), "Common");
+        if (output.Explosion)
+            Engine.SpawnExplosion(Origin.RoundToFloor() + ((Engine.RNG.NextValue() & 63) - 32, (Engine.RNG.NextValue() & 127) - 64),
+                ExplosionEffectSound.NONE, OriginalGame.X2);
+
+        if (output.Transfer)
+        {
+            CollisionData = CollisionData.NONE;
+            nose?.Target?.Kill();
+            nose = null;
+            camera.FocusOn = null;
+            camera.StopMoving();
+            // $00:B1A8 selects the arena palette. The object and background tiles stay loaded.
+            if (Engine.CurrentLevelPackage?.AvailableResourceStates.Contains(Engine.CurrentResourceState with { Palette = 2 }) == true)
+                Engine.Palette = 2;
+            player.Origin = output.PlayerDestination;
+            player.Velocity = Vector.NULL_VECTOR;
+            Detach(player);
+            camera.SetOrigin(output.CameraDestination + (camera.Width / 2, camera.Width / 2), false);
+            var min = OverdriveRocketControl.CameraMinimum;
+            var max = OverdriveRocketControl.CameraMaximum;
+            Engine.SetCameraConstraints(camera.Origin, Array.Empty<Vector>(),
+                new CameraConstraintRequest(min.X, max.X + camera.Width, min.Y, max.Y + camera.Height, CameraConstraintEdges.All));
+            camera.FocusOn = player;
+        }
+        if (output.FaceRight && !output.BeginCountdown)
+            player.Direction = Direction.RIGHT;
+        if (Control.WhiteLevel != 0)
+        {
+            var level = Control.WhiteLevel / 31f;
+            Engine.FadingControl.FadingColor = Color.White;
+            Engine.FadingControl.FadingLevel = new Vector4(level, level, level, 0);
+        }
+        if (output.RestoreScreen)
+            Engine.FadingControl.Reset();
+        if (output.Remove)
+            Kill();
+    }
+
+    private void SetLaunchBounds(int left, int top) =>
+        Engine.SetCameraConstraints(Origin, Array.Empty<Vector>(),
+            new CameraConstraintRequest(left, 7936, top, 5088, CameraConstraintEdges.All));
+
+    private void Play(byte command, string context) =>
+        Engine.PlayNativeSound(OriginalGame.X2, command, "Overdrive rocket", GetType().FullName, context);
+
+    private void Detach(Player player)
+    {
+        if (!attached) return;
+        attached = false;
+        player.Static = wasStatic;
+        player.InputLocked = false;
+        player.Invincible = wasInvincible;
+    }
+
+    protected override void OnDeath()
+    {
+        if (Engine.Player != null) Detach(Engine.Player);
+        nose?.Target?.Kill();
+        nose = null;
+        if (Control.WhiteLevel != 0) Engine.FadingControl.Reset();
+        base.OnDeath();
+    }
+}
+
+public sealed class OverdriveRocketNose : Sprite
+{
+    protected override void OnSpawn()
+    {
+        base.OnSpawn();
+        Visible = Animating = KillOnOffscreen = CheckTouchingEntities = false;
+        CheckCollisionWithWorld = CheckCollisionWithSolidSprites = false;
+        CollisionData = CollisionData.SOLID;
+    }
+
+    protected override Box GetHitbox() => new(-16, -108, 32, 96);
+    protected override void DoPhysics() { }
+}

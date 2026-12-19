@@ -6,5 +6,8 @@
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="../XSharp/XSharp.csproj" />
+    <EmbeddedResource Include="../XSharp/Assets/Sprites/Enemies/Bosses/X2/Overdrive Ostrich.png"
+                      Link="Assets/OverdriveOstrich.png"
+                      LogicalName="XSharp.Bosses.X2.Assets.OverdriveOstrich.png" />
   </ItemGroup>
 </Project>

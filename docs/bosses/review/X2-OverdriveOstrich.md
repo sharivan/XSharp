@@ -30,7 +30,54 @@ completion. Room outputs summarize the required admission/load/release actions.
 The optional ROM regression pins the body, helper and timing regions by hash.
 Other cases drive admission, movement, marker timing, health, attack selection,
 emission offsets, recoil, return, defeat and serialization with synthetic terrain.
-No boss registration, art binding, runner simulation, projectile flight, resource
-queue, native collision probes, player carry, camera lock writes, actual sound
-mix, effect slots or stage completion is included. Native slot residue and
-full-scene timing still need comparison.
+
+## Stage and fortress host
+
+The X2 module binds the existing placement events to the [body](../../../XSharp.Bosses.X2/OverdriveOstrich.cs)
+and the [rocket](../../../XSharp.Bosses.X2/OverdriveRocket.cs). The package
+already retains both events. No hand edit of the exported maps is required.
+The stage 07 gate is a regular door. The rocket delivers the player to the
+upper room. Only the placed body takes ownership of the fight, on landing.
+Stage 12 uses the same body with the rematch flag and no rocket. The caller
+selects the rematch from the stage number. On defeat it releases the room
+and requests track 2C. The stage 07 boss uses the game manager victory route.
+
+- [Rocket](X2-OverdriveRocket.md) covers the launch, transport and palette change.
+- [Runner](X2-OverdriveRunner.md) covers the arrival and return handoff.
+- [Blades](X2-OverdriveBlade.md) covers both attack formations.
+- [Terrain](X2-OverdriveTerrain.md) covers the arena collision probes.
+- [Presentation](X2-OverdriveAtlas.md) identifies the existing sheet and limitations.
+
+The body receives contacts in its controller update, after movement. The
+previous visibility test admits the body at screen X from -32 through 287
+and Y from -16 through 239 inclusive. The regression checks all 38 entries
+of each receiver row against the optional source fixture. Row 13 accepts
+column 7 for three HP. Row 5 reflects it while the timer still runs.
+The hit timer continues to count down inside recoil. The two internal
+checks under 08:F47F..F494 let protection expire before the wait ends.
+
+## Reproduction and limitations
+
+Run the muted LevelSmoke host with X2/07 checkpoint 2 or X2/12 checkpoint 0
+and `--ostrich-rocket` using the packaged level and Sandbox asset assemblies.
+The stage regression starts X west of the door and holds Right to cross it.
+X then walks into the shaft, jumps from its left wall and lands on the left
+shoulder of the rocket. No position write or camera repositioning is made by
+the test after the initial staging. The transport takes 695 updates from
+boarding to transfer. For the fortress the test exposes the placement
+column with a controlled camera. From admission onwards the
+host drives the approach and HP gauge. The combat probe enables god mode
+and injects Crystal Hunter shots at the actual hitbox to isolate the
+receiver, using the engine weapon and collision path.
+
+The test takes a full engine snapshot at the first hit. The next 20 frames
+must reproduce positions, HP and gauge, controller timers, animation index,
+camera and RNG. The restored encounter must also survive the remaining
+hits, dispatch defeat and retire the HUD. The ordinary exit enters the
+victory sequence. The rematch releases the player and requests music 2C.
+
+The isolated attacks bypass aiming and the test skips earlier stage sections. The runner
+uses the body sprite for projection. Hardware slot order, BG3 scroll,
+launch pose, hit effects, dust, trails, exact alignment, sound mixing,
+fortress teleporter progression and whole-scene timing still require work.
+Neither regression establishes movie parity.

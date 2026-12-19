@@ -6627,6 +6627,32 @@ public abstract partial class BaseEngine : IRenderable, IRenderTarget, IDemoStat
         BossIntroducing = false;
     }
 
+    // Camera-admitted bosses already exist when their own room controller
+    // requests the lock. Do not schedule a second spawn or play a door cue.
+    internal bool TryBeginPlacedBoss(Boss actor, bool rematch)
+    {
+        if (!actor.Alive || actor.MarkedToRemove || BossBattle || Boss is { Alive: true } && Boss != actor)
+            return false;
+
+        Boss = actor;
+        BossBattle = BossIntroducing = true;
+        if (rematch)
+            actor.BossDefeatedEvent += OnRematchDefeated;
+        else
+            actor.BossDefeatedEvent += OnBossDefeated;
+        return true;
+    }
+
+    private void OnRematchDefeated(Boss actor, Player player)
+    {
+        if (Boss != actor) return;
+        actor.BossDefeatedEvent -= OnRematchDefeated;
+        BossBattle = BossIntroducing = false;
+        Boss = null;
+        player.InputLocked = false;
+        player.Invincible = false;
+    }
+
     internal void StartBossBattle()
     {
         // Room entry is driven by the registered boss, independently of whether

@@ -1,0 +1,337 @@
+using XSharp.Engine;
+using XSharp.Engine.Collision;
+using XSharp.Engine.Content;
+using XSharp.Engine.Entities;
+using XSharp.Engine.Entities.Enemies;
+using XSharp.Engine.Entities.Enemies.Bosses;
+using XSharp.Engine.Entities.Weapons;
+using XSharp.Engine.Games;
+using XSharp.Engine.Graphics;
+using XSharp.Engine.Sound;
+using XSharp.Math.Fixed;
+using XSharp.Math.Fixed.Geometry;
+using Body = XSharp.Bosses.X2.OverdriveOstrichControl;
+
+namespace XSharp.Bosses.X2;
+
+public sealed class OverdriveOstrich : Boss, IStageMusicEffect
+{
+    private const string Overlay = "Overlay-5E";
+
+    [Precache]
+    internal static void Precache()
+    {
+        OverdriveAtlas.Precache(Engine);
+        Engine.PrecacheEntityAssets<OverdriveBlade>();
+        Engine.PrecacheNativeSoundContext(OriginalGame.X2);
+        Engine.PrecacheNativeSoundContext(OriginalGame.X2, Overlay);
+        Engine.PrecacheNativeMusic(OriginalGame.X2, 0x27, 0x1A, 0x2C);
+    }
+
+    public Body Control { get; private set; } = new();
+    public OverdriveRunnerControl Runner { get; private set; } = new();
+    public bool Rematch { get; set; }
+    public override bool TakesCrystalHunterDamageWithoutCapture => true;
+    public override bool OwnsWeaponCollisionPass => true;
+    private bool outside;
+    private int carryTicks, carrySpeed;
+    private NativeMusicFadeControl musicFade;
+    private string ownedTrack;
+
+    private bool OwnsMusic => ownedTrack != null &&
+        Engine.GetSoundChannelByIndex(3)?.Stream.Source?.Names.Contains(ownedTrack) == true;
+    public float StageMusicGain => musicFade != null && OwnsMusic ? musicFade.Gain : 1;
+    public void AdvanceAudioFrame() => musicFade?.Advance();
+
+    protected override void OnCreate()
+    {
+        base.OnCreate();
+        DefaultDirection = Direction.LEFT;
+        SpawnFacedToPlayer = false;
+        SpriteSheetName = PaletteName = OverdriveAtlas.Sheet;
+        SetAnimationNames("Body", "Runner");
+        InitialAnimationName = "Body";
+    }
+
+    protected override void OnSpawn()
+    {
+        PaletteName = OverdriveAtlas.Sheet;
+        base.OnSpawn();
+        CheckCollisionWithWorld = CheckCollisionWithSolidSprites = CheckTouchingEntities = false;
+        Visible = Animating = false;
+        HitResponse = HitResponse.IGNORE;
+        ContactDamage = 4;
+        HealthHUD.Visible = false;
+        Control.Initialize(Origin, Rematch);
+        Runner = new();
+        outside = true;
+        carryTicks = 0;
+        musicFade = null;
+        ownedTrack = null;
+    }
+
+    protected override void DoPhysics() { } // The body owns both integration and terrain resolution.
+
+    protected override Box GetHitbox() => Control?.Shape switch
+    {
+        Body.Posture.Running => new(-29, -6, 40, 40),
+        Body.Posture.Airborne => new(-17, -33, 42, 58),
+        _ => new(-11, -26, 26, 60)
+    };
+
+    protected override Box GetCollisionBox() => Control?.Shape switch
+    {
+        Body.Posture.Running => new(-22, -8, 44, 42),
+        Body.Posture.Airborne => new(-27, -33, 54, 58),
+        _ => new(-12, -26, 30, 60)
+    };
+
+    protected override void OnThink()
+    {
+        bool dying = Exploding;
+        base.OnThink();
+        if (dying)
+        {
+            var end = Control.Advance(default(Body.Input) with { DefeatComplete = !Exploding }, Terrain, NextRandom);
+            if (end.Room == Body.Request.FinishRematch)
+                Engine.PlayNativeMusic(SoundGame, 0x2C);
+            if (!Exploding) KillOnNextFrame();
+            return;
+        }
+
+        var player = Engine.Player;
+        if (player is not { Alive: true } || player.Health <= 0 || player.Dying) return;
+
+        var camera = Engine.Camera.LeftTop;
+        var input = new Body.Input(player.Origin.X.Floor(), player.Origin.Y.Floor(),
+            camera.X.Floor(), camera.Y.Floor(), (int)Engine.FrameCounter, Grounded: player.Landed,
+            PlayerBusy: player.InputLocked, MusicEnabled: Consts.ENABLE_OST, Outside: outside,
+            AlreadyCleared: Control.Mode == Body.State.AwaitRoom && Engine.GameManager?.Context is CampaignContext campaign &&
+                (campaign.DefeatedMavericks.TryGetValue(SoundGame, out var cleared) && cleared.Contains(7) ||
+                 Engine.HasNativeStageExitWeapon(SoundGame, 7)));
+
+        if (Control.Mode == Body.State.AwaitPlayer)
+        {
+            if (!player.Landed || player.NoClip || player.InputLocked || player.PlayerSpawning ||
+                player.CrossingBossDoor || !TryBeginPlacedEncounter(Rematch))
+                return;
+        }
+
+        if (Runner.Active)
+        {
+            input = input with { ApproachResult = Runner.Advance(input) };
+            PlayCue(Runner.Sound);
+        }
+        var result = Control.Advance(input, Terrain, NextRandom, ResolveContacts);
+        switch (result.Room)
+        {
+            case Body.Request.LockPlayer:
+                player.InputLocked = true;
+                player.Invincible = true;
+                player.StopMoving();
+                break;
+            case Body.Request.FinishStage:
+                EndPlacedIntroduction();
+                NotifyDefeated();
+                KillOnNextFrame();
+                return;
+            case Body.Request.StartBattle:
+                OnStartBattle();
+                break;
+        }
+
+        if (result.Music != 0 && Engine.PlayNativeMusic(SoundGame, (byte)result.Music))
+            ownedTrack = $"Native/X2/Music/{result.Music:X2}";
+        PlayCue(result.Sound);
+
+        switch (result.Spawn)
+        {
+            case Body.Emission.OpeningRunner:
+            case Body.Emission.ReturningRunner:
+                Runner.Initialize(result);
+                break;
+            case Body.Emission.SingleBlade:
+            case Body.Emission.FiveBlades:
+                int count = result.Spawn == Body.Emission.SingleBlade ? 1 : 5;
+                for (int i = 0; i < count; i++)
+                {
+                    OverdriveBlade blade = Engine.Entities.Create<OverdriveBlade>();
+                    if (blade == null) break;
+                    blade.Launch(this, result, i);
+                }
+                break;
+        }
+        if (Control.Mode is Body.State.Fill or Body.State.Hold || result.Room == Body.Request.StartBattle)
+        {
+            InitializeHealth(Control.Health);
+            HealthHUD.Visible = Control.Mode == Body.State.Fill || Control.Health != 0;
+        }
+
+        // The approach and the primary body are mutually exclusive. Keep the
+        // controller's position independent from the projection of the runner.
+        if (Runner.Active)
+        {
+            Visible = Runner.Visible;
+            if (Visible)
+            {
+                PlaceWithoutCollision(Runner.Origin);
+                Velocity = Runner.Velocity;
+                Direction = Runner.Right ? Direction.RIGHT : Direction.LEFT;
+                SetCurrentAnimationByName("Runner", OverdriveAtlas.RunnerIndex(Runner.Group, Runner.Frame, Runner.Scale));
+                Animating = false;
+            }
+            outside = true;
+        }
+        else
+        {
+            SyncBody();
+            outside = IsOutside(Origin.X.Floor() - input.CameraLeft, Origin.Y.Floor() - input.CameraTop);
+            Visible = Control.Mode is >= Body.State.Fall and not (Body.State.Leave or Body.State.Return or Body.State.Finished) && !outside;
+        }
+        HitResponse = Visible && Control.Mode is >= Body.State.Decide and < Body.State.Dying && !Runner.Active
+            ? HitResponse.ACCEPT : HitResponse.IGNORE;
+    }
+
+    protected override void OnPlayBossBattleOST() { } // $08:E97C supplies the X2 request.
+
+    private void PlayCue(int command)
+    {
+        if (command == 0) return;
+        Engine.PlayNativeSound(SoundGame, (byte)command, "Overdrive Ostrich", GetType().FullName,
+            command >= 0x70 ? Overlay : "Common", channelIndex: command == 0x15 ? 0 : null);
+    }
+
+    private void SyncBody()
+    {
+        PlaceWithoutCollision(Control.Origin);
+        Direction = Control.Right ? Direction.RIGHT : Direction.LEFT;
+        Velocity = Control.Velocity;
+        SetCurrentAnimationByName("Body", Control.Frame);
+        Animating = false;
+    }
+
+    private static byte NextRandom() => (byte)Engine.RNG.NextValue();
+
+    // $00:D859 updates the admission byte consumed on the following tick.
+    public static bool IsOutside(int dx, int dy) =>
+        unchecked((ushort)(dx + 32)) >= 320 || unchecked((ushort)(dy + 16)) >= 256;
+
+    private void ResolveContacts()
+    {
+        SyncBody();
+        var player = Engine.Player;
+        if (!outside && !Runner.Active)
+        {
+            HitResponse = HitResponse.ACCEPT;
+            if (IntersectsHitboxes(player))
+            {
+                var health = player.Health;
+                Hurt(player, ContactDamage);
+                if (player.Health < health && Control.Mode is Body.State.Run or Body.State.Hop &&
+                    Control.Step >= 6 && Control.Right == (Origin.X < player.Origin.X))
+                {
+                    carryTicks = 32;
+                    carrySpeed = (short)(Control.Horizontal + (Control.Horizontal >> 1)) >> 8;
+                }
+            }
+
+            if (player.Health <= 0 || player.Dying) return;
+            foreach (var actor in Engine.Entities)
+            {
+                if (actor is not Weapon { Alive: true, MarkedToRemove: false } shot ||
+                    shot.Shooter != player || !shot.CanHit(this)) continue;
+                shot.Hit(this);
+                break;
+            }
+        }
+        if (carryTicks > 0 && player.Health > 0 && !player.GodMode && !player.NoClip)
+        {
+            carryTicks--;
+            player.Origin += (carrySpeed, -3);
+        }
+        else carryTicks = 0;
+    }
+
+    private Body.Terrain Terrain(Vector proposed) =>
+        OverdriveTerrain.Resolve(proposed, Control.Velocity, Control.Shape,
+            Control.Right, Control.HopInFlight, MaterialAt);
+
+    private static CollisionData MaterialAt(int x, int y) =>
+        Engine.World.ForegroundLayout.GetMapFrom(new Vector(x, y) + Consts.WORLD_OFFSET)
+            ?.CollisionData ?? CollisionData.NONE;
+
+    public static byte Response(int row, int index)
+    {
+        // $06:F456, $06:F430, $06:F5F7. A reflected shot has its own response.
+        if (row == 0) return 0x80;
+        if (row == 5) return index switch { 4 => 8, 7 => 0x80, 29 => 1, _ => 0 };
+        ReadOnlySpan<byte> ordinary =
+        [
+            1, 1, 1, 2, 16, 2, 2, 3, 1, 2, 1, 1, 1, 1, 1, 1, 1, 1, 1,
+            1, 1, 1, 1, 1, 2, 1, 1, 2, 1, 2, 2, 2, 2, 2, 2, 1, 7, 127
+        ];
+        return ordinary[index];
+    }
+
+    private byte? Response(Sprite attacker) =>
+        attacker is INativeWeaponAttack { WeaponGame: OriginalGame.X2, UsesOriginalWeaponDamage: true, NativeWeaponIndex: < 38 } attack
+            ? Response(Control.ReceiverRow, attack.NativeWeaponIndex)
+            : Control.ReceiverRow == 0 ? (byte)0x80 : Control.ReceiverRow == 5 ? (byte)0 : null;
+
+    protected override bool OnTakeDamage(Sprite attacker, ref FixedSingle damage)
+    {
+        if (IgnoreShots || Exploding) return false;
+        if (Response(attacker) == 0x80)
+        {
+            if (attacker is Weapon weapon)
+            {
+                weapon.ReflectionSoundGame = SoundGame;
+                weapon.Reflect();
+            }
+            damage = 0;
+            return false;
+        }
+        return base.OnTakeDamage(attacker, ref damage);
+    }
+
+    protected override FixedSingle GetWeaponDamage(Sprite attacker, FixedSingle damage)
+    {
+        if (damage > 0 && Response(attacker) is byte code)
+            return code == 0x80 ? 0 : code;
+        return base.GetWeaponDamage(attacker, damage);
+    }
+
+    protected override void OnDamaged(Sprite attacker, FixedSingle damage)
+    {
+        if (damage <= 0) return;
+        Control.AcceptHit(new(Health.Floor(), attacker.Origin.X > Origin.X, attacker is X2CrystalHunterWeapon));
+        PlayCue(0x21);
+        if (Control.Mode != Body.State.Recoil && Health > 0)
+            MakeBlinking(60);
+    }
+
+    protected override void OnDying()
+    {
+        musicFade = new();
+        musicFade.Submit(0xF6, 3);
+        HitResponse = HitResponse.IGNORE;
+        ContactDamage = 0;
+        Explode();
+    }
+
+    // Keep the music channel available for F6/03 during the explosion loop.
+    protected override void PlayExplosionLoop() => Engine.PlaySound(2, "Boss Explosion", 5.651, 0.323);
+
+    protected override void PlayExplosionEnd()
+    {
+        Engine.StopSound(2, "Boss Explosion");
+        base.PlayExplosionEnd();
+    }
+
+    protected override void OnDeath()
+    {
+        if (Exploding) Engine.StopSound(2, "Boss Explosion");
+        if (OwnsMusic) Engine.GetSoundChannelByIndex(3).Stop();
+        base.OnDeath();
+    }
+}

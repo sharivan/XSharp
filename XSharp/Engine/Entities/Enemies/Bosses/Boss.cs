@@ -392,14 +392,14 @@ public abstract class Boss : Enemy
                     holdingDefeatedPlayer = false;
                     Engine.Player.ForcedState = PlayerState.NONE;
                 }
-                BossDefeatedEvent?.Invoke(this, Engine.Player);
+                NotifyDefeated();
                 if (UseX1DefeatSequence)
                     KillOnNextFrame();
             }
 
             ExplodingFrameCounter++;
             if (ExplodingFrameCounter == (x1 ? 314 : EXPLOSION_ORIGIN_OFFSETS.Length * 5))
-                Engine.PlayBossExplosionEnd();
+                PlayExplosionEnd();
         }
     }
 
@@ -445,6 +445,16 @@ public abstract class Boss : Enemy
         else
             Engine.PlayBossBatleOST();
     }
+
+    protected bool TryBeginPlacedEncounter(bool rematch = false) => Engine.TryBeginPlacedBoss(this, rematch);
+
+    protected void EndPlacedIntroduction() => Engine.FinishBossIntroduction();
+
+    protected void NotifyDefeated() => BossDefeatedEvent?.Invoke(this, Engine.Player);
+
+    protected virtual void PlayExplosionLoop() => Engine.PlayBossExplosionLoop();
+
+    protected virtual void PlayExplosionEnd() => Engine.PlayBossExplosionEnd();
 
     protected virtual void OnHealthFilled() => OnStartBattle();
 
@@ -512,7 +522,7 @@ public abstract class Boss : Enemy
 
             Exploding = true;
             ExplodingFrameCounter = 0;
-            Engine.PlayBossExplosionLoop();
+            PlayExplosionLoop();
         }
     }
 }

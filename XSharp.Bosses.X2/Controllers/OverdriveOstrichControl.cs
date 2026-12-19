@@ -52,6 +52,9 @@ public sealed class OverdriveOstrichControl
     public int Flags => Scripts[Script][pose].Flags;
     public Vector Origin => new(FixedSingle.FromRawValue(x << 8), FixedSingle.FromRawValue(y << 8));
     public Vector Velocity => new(FixedSingle.FromSubpixels(Horizontal), FixedSingle.FromSubpixels(-Upward));
+    public enum Posture { Standing, Running, Airborne }
+    internal bool HopInFlight => Mode == State.Hop && hopStep != 0;
+    public Posture Shape { get; private set; }
     public int ReceiverRow => protectedPose ? 0 : HitTimer != 0 ? 5 : 13;
     private bool End => (Flags & 128) != 0;
     private int X => Origin.X.Floor();
@@ -99,11 +102,12 @@ public sealed class OverdriveOstrichControl
         volleys = -1;
         previousChoice = State.Decide;
         returnY = 0;
+        Shape = Posture.Standing;
         Mode = State.AwaitPlayer;
         Select(12);
     }
 
-    public Output Advance(Input input, Func<Vector, Terrain> terrain, Func<byte> random)
+    public Output Advance(Input input, Func<Vector, Terrain> terrain, Func<byte> random, Action? resolveContacts = null)
     {
         Output output = default;
         if (Mode == State.Finished) return output;
@@ -159,28 +163,34 @@ public sealed class OverdriveOstrichControl
         }
 
         // Hit acceptance and HP debit are supplied by the host after the activity.
-        if (!protectedPose && input.AcceptedHit is { } hit)
-        {
-            Health = hit.RemainingHealth;
-            if (Health == 0)
-            {
-                Right = hit.FromRight;
-                Enter(State.Dying);
-                Select(21);
-                output.BeginDefeat = true;
-            }
-            else
-            {
-                HitTimer = 60;
-                if (hit.CrystalHunter && Mode != State.Recoil)
-                {
-                    Right = hit.FromRight;
-                    Enter(State.Recoil);
-                }
-            }
-        }
-        if (HitTimer > 0 && Mode != State.Recoil) HitTimer--;
+        resolveContacts?.Invoke();
+        if (input.AcceptedHit is { } hit) AcceptHit(hit);
+        output.BeginDefeat = Mode == State.Dying;
+        // $08:F47F skips the flash during recoil but still reaches DEC $35.
+        if (HitTimer > 0 && !output.BeginDefeat) HitTimer--;
         return output;
+    }
+
+    // The scene resolves contacts after movement, using the updated origin and pose.
+    internal void AcceptHit(Hit hit)
+    {
+        if (protectedPose || Mode is < State.Decide or >= State.Dying) return;
+        Health = hit.RemainingHealth;
+        if (Health == 0)
+        {
+            Right = hit.FromRight;
+            Enter(State.Dying);
+            Select(21);
+            return;
+        }
+
+        HitTimer = 60;
+        if (hit.CrystalHunter && Mode != State.Recoil)
+        {
+            Right = hit.FromRight;
+            Shape = Posture.Standing;
+            Enter(State.Recoil);
+        }
     }
 
     private void Open(Input input, Func<Vector, Terrain> terrain, Func<byte> random, ref Output output)
@@ -330,7 +340,7 @@ public sealed class OverdriveOstrichControl
                     Upward = 0;
                     Step = 6;
                     if (hop) hopStep = 0;
-                    else { Select(0); output.Sound = 0x71; }
+                    else { Shape = Posture.Running; Select(0); output.Sound = 0x71; }
                 }
                 break;
             case 16:
@@ -355,8 +365,11 @@ public sealed class OverdriveOstrichControl
                 Move();
                 if (Resolve(terrain).Grounded && !hop) Upward = 0;
                 int passed = Right ? X - input.PlayerX : input.PlayerX - X;
-                if (!Negative(passed - 32) && (!hop || hopStep == 0))
+                if (!Negative(passed - 32))
                 {
+                    // $08:ED0E restores the standing box even when braking has to wait for landing.
+                    Shape = Posture.Standing;
+                    if (hop && hopStep != 0) break;
                     if (hop) Upward = 0;
                     Step = 16;
                     acceleration = 36;
@@ -400,13 +413,13 @@ public sealed class OverdriveOstrichControl
                 goto case 2;
             case 2:
                 Footfall(input, ref output);
-                if (End) { Select((hopCount & 1) == 0 ? 2 : 4); hopStep = 4; }
+                if (End) { Shape = Posture.Airborne; Select((hopCount & 1) == 0 ? 2 : 4); hopStep = 4; }
                 break;
             case 4:
                 if (Upward < 0) hopStep = 6;
                 break;
             case 6:
-                if (grounded) { Upward = 0; hopStep = 0; output.Sound = 0x70; }
+                if (grounded) { Shape = Posture.Standing; Upward = 0; hopStep = 0; output.Sound = 0x70; }
                 break;
         }
     }
