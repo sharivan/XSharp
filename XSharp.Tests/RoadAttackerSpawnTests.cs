@@ -2013,6 +2013,14 @@ public partial class CommonEnemyIntegrationTests
             if (frame >= 781)
             {
                 Assert.Equal(Vector.NULL_VECTOR, player.Velocity);
+                var control = actor.CapturedControl;
+                Assert.Equal(frame < 976 ? IntroPlayerControl.Phase.Stun : IntroPlayerControl.Phase.Grip, control.Mode);
+                Assert.Equal(frame switch { 781 or >= 976 => 0, < 812 => 2, _ => 4 }, control.Step);
+                Assert.Equal(frame switch
+                {
+                    781 => -1, < 786 => 51, < 788 => 52, 788 or 789 or 792 or 793 or 796 or 797 => 53,
+                    < 811 => 52, 811 => 51, < 977 => 0, _ => 4
+                }, control.Image);
                 int up = frame < 782 ? 0 : frame <= 798 ? 512 - 64 * (frame - 782) : -64;
                 Assert.Equal(new Vector(frame < 782 ? 0 : -138 / 256.0, -up / 256.0), player.ControllerVelocity);
             }
@@ -2073,6 +2081,7 @@ public partial class CommonEnemyIntegrationTests
             Assert.False(engine.Paused);
             Tick();
             warning.DoFrame();
+            Assert.True(carrier.GetRescueControl(player) is { Mode: IntroPlayerControl.Phase.Grip, Step: 1, Image: 4 });
             Assert.True(warning.Active == (!playWarningInput || frame < 1302), $"Panel at {frame}");
             Assert.Equal(frame >= 991 && (!playWarningInput || frame <= 1252), warning.Visible);
             if (frame == 1079)
@@ -2147,6 +2156,13 @@ public partial class CommonEnemyIntegrationTests
             Assert.Equal(new Vector(r[10] / 256.0, r[11] / 256.0), player.Origin);
             Assert.Equal(r[18] == 0, shots[0].MarkedToRemove);
             Assert.Equal(r[12] != 50, player.IsCaptured);
+            var control = carrier.GetRescueControl(player);
+            Assert.Equal(r[12] switch
+            {
+                46 => IntroPlayerControl.Phase.Stun, 48 => IntroPlayerControl.Phase.Grip,
+                50 => IntroPlayerControl.Phase.Conversation, _ => throw new InvalidOperationException()
+            }, control.Mode);
+            Assert.Equal(r[0] switch { < 1547 => 1, 1547 or >= 1957 => 0, < 1594 => 2, _ => 4 }, control.Step);
             Assert.Equal(r[12] == 50, player.InputLocked);
             Assert.False(player.CanEnterNativePauseMenu);
             int tick = r[0] - 1548 - (r[0] >= 1566 ? 16 : 0);
@@ -2182,6 +2198,15 @@ public partial class CommonEnemyIntegrationTests
             player.PushKeys(playWarningInput && frame is >= 2243 and <= 2651 ? Keys.START : Keys.NONE);
             Tick();
             closing.DoFrame();
+            var control = carrier.GetRescueControl(player);
+            Assert.Equal(IntroPlayerControl.Phase.Conversation, control.Mode);
+            if (playWarningInput)
+            {
+                Assert.Equal(frame switch { < 2292 => 0, 2292 => 2, < 2300 => 4, < 2383 => 6, _ => 8 }, control.Step);
+                Assert.Equal(frame switch { < 2300 => 0, < 2307 => 2, < 2390 => 3, < 2398 => 2, _ => 0 }, control.Image);
+            }
+            else if (frame > 2600)
+                Assert.Equal(6, control.Step);
             Assert.Equal(anchor, carrier.Origin.X.Floor());
             Assert.Equal(frame < 2292 ? Direction.RIGHT : Direction.LEFT, zero.Direction);
             Assert.True(closing.Active == (!playWarningInput || frame < 2692), $"Farewell at {frame}");
@@ -2213,6 +2238,7 @@ public partial class CommonEnemyIntegrationTests
             Tick();
             Assert.False(carrier.MarkedToRemove);
             Assert.Equal(lastOrigin, carrier.Origin);
+            Assert.Null(carrier.GetRescueControl(player));
             Assert.Equal(exitView, engine.CameraConstraintsBox);
             Assert.Equal(1, completions);
         }

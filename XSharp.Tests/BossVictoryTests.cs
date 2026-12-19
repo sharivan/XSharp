@@ -51,6 +51,16 @@ public sealed partial class LadderGapPhysicsTests
         for (int frame = 2721; frame <= 2808; frame++)
         {
             player.Tick(Keys.LEFT);
+            Assert.Equal(frame switch
+            {
+                < 2766 => Player.X1VictoryPhase.Walk,
+                2766 => Player.X1VictoryPhase.Centered,
+                < 2799 => Player.X1VictoryPhase.Wait,
+                < 2807 => Player.X1VictoryPhase.Depart,
+                _ => Player.X1VictoryPhase.Rise
+            }, player.VictoryPhase);
+            if (frame is >= 2766 and < 2799)
+                Assert.Equal(System.Math.Min(32, 2799 - frame), player.VictoryTimer);
             int steps = System.Math.Clamp(frame - 2721, 0, 44);
             Assert.Equal(origin.X + XSharp.Math.Fixed.FixedSingle.FromSubpixels(376 * steps), player.Origin.X);
             if (frame < 2799)

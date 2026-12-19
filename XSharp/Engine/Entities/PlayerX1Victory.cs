@@ -5,7 +5,10 @@ namespace XSharp.Engine.Entities;
 
 public partial class Player
 {
-    private enum X1VictoryPhase { None, AwaitLanding, Request, Initialize, Walk, Wait, Pose, Depart, Rise, Gone, Fade }
+    // Append new phases to preserve existing snapshots.
+    public enum X1VictoryPhase { None, AwaitLanding, Request, Initialize, Walk, Wait, Pose, Depart, Rise, Gone, Fade, Centered }
+    public X1VictoryPhase VictoryPhase => victoryPhase;
+    public int VictoryTimer => victoryTimer;
     private X1VictoryPhase victoryPhase;
     private int victoryTimer;
     private int? introExitCenter;
@@ -93,9 +96,13 @@ public partial class Player
                     break;
                 }
                 SetStandState(0, false);
+                // $81:8C55 loads the timer before the cue dispatch. The
+                // Intro skips the jingle but still runs that dispatch once.
+                victoryPhase = introExitCenter.HasValue ? X1VictoryPhase.Centered : X1VictoryPhase.Wait;
+                victoryTimer = introExitCenter.HasValue ? 32 : 1 + 16 + 0x168;
+                break;
+            case X1VictoryPhase.Centered:
                 victoryPhase = X1VictoryPhase.Wait;
-                // One cue request, its 16-update music hold, then $168 ticks.
-                victoryTimer = introExitCenter.HasValue ? 33 : 1 + 16 + 0x168;
                 break;
             case X1VictoryPhase.Wait:
                 if (victoryTimer == 377)

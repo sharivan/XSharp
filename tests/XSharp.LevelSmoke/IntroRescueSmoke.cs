@@ -42,6 +42,7 @@ internal static class IntroRescueSmoke
         var carrier = engine.Entities.OfType<RoadAttackerCarrier>().Single();
         var events = new List<string>();
         var poses = new List<ZeroPose>();
+        var playerPoses = new HashSet<(IntroPlayerControl.Phase Mode, int Image)>();
         var deliveries = new Dictionary<RoadAttackerClamp, HashSet<int>>(ReferenceEqualityComparer.Instance);
         var panels = new HashSet<Dialogue>(ReferenceEqualityComparer.Instance);
         int frame = 0;
@@ -94,6 +95,12 @@ internal static class IntroRescueSmoke
             if (engine.Player != player || !player.Alive || player.Dying)
                 throw new InvalidOperationException($"Unexpected player loss at {frame}.");
             captured |= player.IsCaptured;
+            if (carrier.GetRescueControl(player) is { Image: >= 0 } control)
+            {
+                if (carrier.GetPlayerPose(player) is not { UseEquipment: true })
+                    throw new InvalidOperationException($"Missing player pose for {control.Mode}/{control.Image} at {frame}.");
+                playerPoses.Add((control.Mode, control.Image));
+            }
             teleported |= player.Teleporting;
             var panel = engine.Entities.OfType<Dialogue>().SingleOrDefault(d => d.Active);
             if (panel != null && !player.IsCaptured)
@@ -151,6 +158,17 @@ internal static class IntroRescueSmoke
                 throw new InvalidOperationException($"Camera moved during the Intro exit at {frame}.");
         }
 
+        foreach (var mode in Enum.GetValues<IntroPlayerControl.Phase>())
+        {
+            int[] images = mode switch
+            {
+                IntroPlayerControl.Phase.Stun => [51, 52, 53, 0],
+                IntroPlayerControl.Phase.Grip => [4],
+                _ => [0, 2, 3]
+            };
+            if (!images.All(i => playerPoses.Contains((mode, i))))
+                throw new InvalidOperationException($"Missing {mode} poses: {string.Join(", ", playerPoses)}");
+        }
         Console.WriteLine($"Intro music: {string.Join(", ", music.Select(c => c.ToString("X2")))}");
         if (!music.SequenceEqual(new byte[] { 0x23, 0x24, 0x25, 0x26 }))
             throw new InvalidOperationException("Incorrect Intro music sequence.");

@@ -9,8 +9,20 @@ using XSharp.Math.Fixed.Geometry;
 
 namespace XSharp.Enemies.X1;
 
-public sealed partial class RoadAttackerCarrier
+public sealed partial class RoadAttackerCarrier : IPlayerPoseEffect
 {
+    private IntroPlayerControl rescuePlayer;
+
+    public IntroPlayerControl GetRescueControl(Player player)
+    {
+        if (player?.CaptureOwner is RoadAttackerPassenger owner && passenger?.Target == owner)
+            return rescuePlayer ?? owner.CapturedControl;
+        return player is { EncounterHeld: true } && rescuePlayer?.Mode == IntroPlayerControl.Phase.Conversation
+            ? rescuePlayer : null;
+    }
+
+    public PlayerPoseOverlay? GetPlayerPose(Player player) => GetRescueControl(player)?.PoseFor(player);
+
     // Short local dialogue for this map. Advance on the player's input,
     // never on a recorded conversation length.
     internal const string Warning = """
@@ -73,6 +85,7 @@ public sealed partial class RoadAttackerCarrier
             return;
         }
         passenger = Engine.Entities.GetReferenceTo(actor);
+        rescuePlayer = actor.TransferControl();
         dialogueWindow = new(0);
         ShowDialogue(Warning);
         conversation.Target.SetRevealProgress(0, WarningGlyphs);
@@ -259,7 +272,12 @@ public sealed partial class RoadAttackerCarrier
         rescue.Advance(actor.Combat, terrain);
         actor.SyncEscape(rescue);
         if (rescue.HitThisUpdate)
+        {
+            rescuePlayer.Request(IntroPlayerControl.Phase.Stun);
             EmitImpact(actor);
+        }
+        else if (rescue.Player.Started && rescuePlayer.Mode == IntroPlayerControl.Phase.Stun)
+            rescuePlayer.AdvanceCapture(rescue.Player.Ready);
         if (rescue.Player.ReleasePulse)
             EmitReleaseEffect();
         if (player.CaptureOwner == actor)
@@ -268,6 +286,7 @@ public sealed partial class RoadAttackerCarrier
                 rescue.Player.Started ? rescue.Player.ControllerVelocity : player.ControllerVelocity);
             if (rescue.Standing)
             {
+                rescuePlayer.Request(IntroPlayerControl.Phase.Conversation);
                 player.ReleaseCapture(actor, Vector.NULL_VECTOR);
                 player.BeginEncounterHold(this, rescue.Player.ControllerVelocity);
             }
@@ -303,6 +322,7 @@ public sealed partial class RoadAttackerCarrier
         }
         // $88:A6C5. The conversation releases the ship, then the NPC
         // springs upward after seven updates. Hand off to X off screen.
+        rescuePlayer.Speak(dialogueText?.Snapshot.Visible ?? 0);
         if (motion.Finished)
         {
             if (exitTicks == 0)
@@ -373,6 +393,7 @@ public sealed partial class RoadAttackerCarrier
         ally = null;
         blast = null;
         rescue = null;
+        rescuePlayer = null;
         speakerX = null;
         exitRequested = false;
         exitTicks = 0;

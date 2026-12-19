@@ -190,8 +190,12 @@ public abstract partial class BaseEngine
         var sequence = animation.SpriteSheet.GetFrameSequence(animation.FrameSequenceName);
         if (animation.CurrentFrame < 0 || animation.CurrentFrame >= sequence.Count)
             return false;
-        var frame = sequence[animation.CurrentFrame];
-        if (!TryGetPlayerArmorLayers(frame, equipment, out var layers))
+        return RenderPlayerArmor(animation, target, sequence[animation.CurrentFrame]);
+    }
+
+    private bool RenderPlayerArmor(Animation animation, IRenderTarget target, SpriteSheet.Frame frame)
+    {
+        if (!TryGetPlayerArmorLayers(frame, PlayerArmorEquipment, out var layers))
             return false;
         animation.Render(target, layers.Base);
         if (layers.Arms != null)

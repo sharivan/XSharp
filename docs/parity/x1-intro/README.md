@@ -1112,23 +1112,31 @@ The additional `clock4` diagnostic supplies the $0B9C cadence in clips
 the exit ($1F9B = 4). X still updates on every video frame in phases
 $1A and $18. The diagnostic therefore keeps dispatching during those
 phases. It consumes all inputs and records every video sample. The $24
-request keeps X held at 628–636 and releases control on 637. The first
-unmapped player controller is the capture at 781. RNG matches through
-2925, four samples past the scene boundary. The state classifier does
-not map the captured and standing rescue modes.
+request keeps X held at 628–636 and releases control on 637. RNG matches
+through 2925, four samples past the scene boundary. The controller check
+distinguishes locomotion, capture ownership, grip, dialogue and departure.
+It checks reviewed dispatch families during ordinary locomotion. It does
+not imply that all player fields or every rendered pixel agree.
 
 With this external clock, X's position, stored speed and HP, camera
 and carrier coordinates match on frames 1–2921. Mapped actor integer
 positions match on all 2509 occupied samples. The passenger matches
 fractional position and HP in all 1805 phase-2 samples (211–2015).
-The separate exit check compares pose and visibility over all 202
-samples of the walk, teleport and offscreen hold. Several internal
-states share a pose. The scene changes on 2922. The remaining 186
+The exit check compares the controller, pose and visibility over all 202
+samples of the walk, teleport and offscreen hold. It checks the countdown
+at the center even while the pose stays unchanged. The scene changes on 2922. The remaining 186
 samples still count in the 3107-frame comparison. Neither this
 diagnostic nor the unpaced encounter proves whole-scene parity.
 
-In `paced4`, the encounter runs without the reference clock. X now
-starts the exit on 2704 instead of remaining in dialogue. Walk,
+The reviewed player dispatch matches through 2921 in `clock4`. At
+2922 the original clears the player and camera coordinates. The
+post-scene state is outside the current player mapping.
+
+In `paced4`, the encounter runs without the reference clock. The player
+controller matches 2649/3107 samples, first differing at 617. Rescue
+ownership and steps match 1798/1960 samples where at least one side
+is in a rescue mode. The exit controller matches 112/202 samples.
+X starts the exit on 2704 instead of remaining in dialogue. Walk,
 teleport and scene replacement are 16 frames early (reload on 2906).
 The remaining differences include 16 fewer HP and camera matches at
 the reload and 16 fewer actor matches at departure. Combined motion,
@@ -1161,6 +1169,37 @@ and checks both runs against the reference by logic tick for all 26
 landing samples (376–401) and all 767 player position and camera
 samples from attachment through the pre-rescue dialogue (782–1548).
 No waits, input edits or recorded positions are injected into the game.
+
+### Player capture and conversation
+
+The dispatch table at $81:82A6 routes $2E to $81:8E90, $30 to
+$81:8F4B and $32 to $81:9186. The player pass precedes the armor and
+text controllers. The state requests at $84:A052, $84:A066 and $84:A075
+reset the substate and leave the current image in place for that sample.
+
+* The first hit on 781 still shows the preceding player image. On 782
+  selector $44 starts at $AF:A44F. The first transition to image $34
+  has event bit 0 for one tick. The final $33 has bit 7 set. The next
+  grounded update switches to assembly $66, image 0 at $AF:CFA0.
+* On 976 the armor requests $30. Each subsequent player pass selects
+  $AF:CFC8, image 4. The grip renews the request until the armor stops
+  writing step 0 on 988. The dialogue holds step 1. The rescue shot on
+  1547 requests $2E again and retains the grip image until 1548.
+* At 1957 the player leaves capture for a held conversation. The speaker
+  counter at $1F3C is sampled before the text task updates. Nonzero, 2,
+  3 and 5 select the steps on 2292, 2293, 2300 and 2383 with Start held.
+  $AF:CFA5, $AF:CFCD and $AF:CFD5 drive the gestures. The first request
+  returns immediately. The next three also advance the selected script.
+  The slow-input regression keeps the first page open and checks that X
+  waits for the next cue instead of completing the gesture on a timer.
+
+In `clock4` the comparator checks phase, step, capture and hold ownership
+on 1,939 consecutive samples (781–2719). It separately checks assembly,
+image, remaining duration and flags on the 1,938 samples owned by these
+animations. The preceding locomotion image on 781 is outside this second
+check. The display uses existing TakingDamage, Tired and Stand frames
+and applicable equipment layers. These are approximations of the poses,
+not a pixel comparison with the original art.
 
 ### Combat and capture
 
@@ -1456,7 +1495,9 @@ On the last jump displacement (2719), $88:A6F5 requests the exit
 advance. The seed stays at 10121 from 2719 through 2925.
 On frame 2720 the player enters phase $1A. X walks to the pinned center,
 stops at 2766, skips the boss victory music and pose and starts the
-teleport at 2799. The upward velocity takes effect at 2807. The test
+teleport at 2799. $81:8C55 sets step 6 and loads 32 into $0C33..34.
+$81:8C95 enters step 8 without consuming a tick. Only $81:8CB4 begins
+decrementing the word, so both 2766 and 2767 carry 32. The upward velocity takes effect at 2807. The test
 normalizes the initial subpixel position to a local camera and checks
 the walk and rise through 2808. The host's usual teleport completion
 handler decides which level to load. The Sandbox reloads the level.

@@ -13,7 +13,10 @@ public abstract partial class BaseEngine
                 selected = pose;
         if (selected is not { } frames) return false;
         var sheet = GetSpriteSheetByName(frames.Sheet);
-        animation.Render(target, sheet.GetFrame(frames.Base));
+        var body = sheet.GetFrame(frames.Base);
+        if (frames.UseEquipment && RenderPlayerArmor(animation, target, body))
+            return true;
+        animation.Render(target, body);
         Render(frames.Arms, frames.ArmsSheet);
         Render(frames.Legs, frames.LegsSheet);
         Render(frames.Body, frames.BodySheet);

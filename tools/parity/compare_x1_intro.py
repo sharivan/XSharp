@@ -204,6 +204,17 @@ PLAYER_CONTROLLERS = {
 }
 
 
+# $81:82A6 dispatches these instead of normal player locomotion.
+RESCUE_MODES = {0x2E: 'Stun', 0x30: 'Grip', 0x32: 'Conversation'}
+
+
+EXIT_PHASES = {
+    (0x1A, 0): ('Initialize',), (0x1A, 4): ('Walk',),
+    (0x1A, 6): ('Centered',), (0x1A, 8): ('Wait',),
+    (0x1A, 12): ('Depart',), (0x1A, 14): ('Rise',),
+    (0x18, 0): ('Gone', 'Fade')
+}
+
 # $81:8BB1 and the post-teleport hold. Check the pose separately from
 # controller parity because several substates share one visible pose.
 EXIT_POSES = {
@@ -391,12 +402,39 @@ def compare(rows, native, scene, first, last, trace, clip):
         hp = valid and int(a['hp']) == (b['health'] & 127)
         camera = int(a['cameraX']) == b['camera_x'] and int(a['cameraY']) == b['camera_y']
         controller = valid and a['state'] in PLAYER_CONTROLLERS.get(b['state'], ())
+        scene_player = sample.get('rescuePlayer')
+        if b['state'] in RESCUE_MODES or scene_player is not None:
+            mode = RESCUE_MODES.get(b['state'])
+            controller = (valid and scene_player is not None and mode is not None and
+                          scene_player['mode'] == mode and scene_player['step'] == b['substate'] and
+                          scene_player['captured'] == (mode != 'Conversation') and
+                          scene_player['held'] == (mode == 'Conversation'))
+            counts['rescuePresent'] += 1
+            counts['rescueController'] += int(controller)
+            if not controller:
+                diff.setdefault('rescueController', j)
+            # $84:A052 initially leaves the previous locomotion image in place.
+            if frame[0xBBE] == 0x66 or (frame[0xBBE] == 0 and b['substate'] == 2 and mode == 'Stun'):
+                counts['rescueAnimationPresent'] += 1
+                animated = controller and (scene_player['assembly'], scene_player['image'],
+                    scene_player['remaining'], scene_player['flags']) == (
+                    frame[0xBBE], frame[0xBBF], frame[0xBBB], frame[0xBB7])
+                counts['rescueAnimation'] += int(animated)
+                if not animated:
+                    diff.setdefault('rescueAnimation', j)
         if frame[0x1F9B] == 4 and b['state'] in (0x1A, 0x18):
             counts['exitPresent'] += 1
             players = [e['sprite']['Visible'] for e in sample['entities']
                        if e['type'] == 'Player' and not e['MarkedToRemove']]
             expected = EXIT_POSES.get((b['state'], b['substate']))
             match = valid and len(players) == 1 and (a['state'], players[0]) == expected
+            phase = sample.get('exitPhase')
+            controller = match and phase in EXIT_PHASES.get((b['state'], b['substate']), ())
+            if controller and phase in ('Centered', 'Wait'):
+                controller = sample.get('exitWait') == int.from_bytes(frame[0xC33:0xC35], 'little')
+            counts['exitController'] += int(controller)
+            if not controller:
+                diff.setdefault('exitController', j)
             counts['exitPose'] += int(match)
             if not match:
                 diff.setdefault('exitPose', j)
@@ -556,6 +594,10 @@ def check_regressions(result):
               'Landing camera or dust regression on the original logic clock')
         check(run['capturePositionAndCameraByLogicTick'] == 767,
               'Capture movement or camera drift after attachment')
+    check(clock['exact'].get('rescuePresent') == clock['exact'].get('rescueController') == 1939,
+          'Player capture ownership, grip or farewell step regressed')
+    check(clock['exact'].get('rescueAnimationPresent') == clock['exact'].get('rescueAnimation') == 1938,
+          'Player stun, grip or conversation animation regressed')
     check(clock['exact'].get('musicUploadPresent') == clock['exact'].get('musicUploadCue') == 37,
           'Missing, misplaced or incorrect Intro music request during a recorded transfer')
     check(clock['exact'].get('smokePresent') == clock['exact'].get('smokeCount') == 495,
@@ -566,11 +608,12 @@ def check_regressions(result):
           'Detached armor trajectory, bounce or display parity regressed')
     check(clock['exact'].get('boardingClampPresent') == clock['exact'].get('boardingClampMotionImage') == 413,
           'Passenger transfer clamp regressed')
+    check(clock['exact'].get('exitController') == 202, 'Intro exit controller or wait timer regressed')
     check(clock['exact'].get('exitPresent') == clock['exact'].get('exitPose') == 202,
           'Intro exit walk, teleport or visibility regressed')
     check(clock['exact'].get('actorsPresent') == clock['exact'].get('actorPositions') == 2509,
           'Mapped encounter actors diverged during rescue or departure')
-    for metric, prefix in [('camera', 2921), ('rng', 2921), ('playerController', 780), ('position', 2921),
+    for metric, prefix in [('camera', 2921), ('rng', 2921), ('playerController', 2921), ('position', 2921),
                            ('motionCameraHP', 2921), ('carrierPosition', 2921)]:
         check(clock['exact'].get(metric, 0) > 0 and clock['firstMismatch'].get(metric, 3108) > prefix,
               f'Clock-paced encounter regression: {metric}')
@@ -578,7 +621,9 @@ def check_regressions(result):
           'Clock-paced armor impact or player shot retirement changed')
     check(clock['exact'].get('passengerPresent') == clock['exact'].get('passengerPositionHP') == 1805,
           'Clock-paced armor position or HP differs from allocation through escape')
-    check(encounter['exact']['motionCameraHP'] >= 2490, 'Encounter motion regressed without encounter pacing')
+    for metric, minimum in [('motionCameraHP', 2576), ('playerController', 2649),
+                            ('rescueController', 1798), ('rescueAnimation', 1738), ('exitController', 112)]:
+        check(encounter['exact'].get(metric, 0) >= minimum, f'Unpaced encounter regression: {metric}')
     floor = result['clips'][2]['runs']['paced2']
     check(floor['exact']['actorsPresent'] == floor['exact']['actorPositions'] == 236,
           'Falling road mapped positions differ with reference pacing')

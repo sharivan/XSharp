@@ -104,6 +104,20 @@ class IntroTests(unittest.TestCase):
         self.assertEqual(1, self.score()['firstMismatch']['exitPose'])
         self.row['state'] = 'WALK'
         self.assertEqual(1, self.score()['exact']['exitPose'])
+        self.assertEqual(0, self.score()['exact']['exitController'])
+        self.trace.update(exitPhase='Walk')
+        self.assertEqual(1, self.score()['exact']['exitController'])
+        self.native[1].update(substate=6)
+        self.row['state'] = 'STAND'
+        self.scene[SIZE+0xC33] = 32
+        self.trace.update(exitPhase='Centered', exitWait=32)
+        self.assertEqual(1, self.score()['exact']['exitController'])
+        self.native[1].update(substate=8)
+        self.assertEqual(0, self.score()['exact']['exitController'])
+        self.trace.update(exitPhase='Wait', exitWait=31)
+        self.assertEqual(0, self.score()['exact']['exitController'])
+        self.trace.update(exitWait=32)
+        self.assertEqual(1, self.score()['exact']['exitController'])
         self.native[1].update(state=0x18, substate=0)
         self.row['state'] = 'TELEPORTING'
         self.assertEqual(1, self.score()['firstMismatch']['exitPose'])
@@ -189,6 +203,22 @@ class IntroTests(unittest.TestCase):
         self.assertEqual(0, self.score()['exact']['motion'])
         self.row.update(x65536=65536, state='DYING')
         self.assertEqual(0, self.score()['exact']['motion'])
+
+    def test_standing_is_not_a_capture_and_pose_requires_animation_clock(self):
+        self.native[1].update(state=0x30, substate=1)
+        self.scene[SIZE+0xBBE:SIZE+0xBC0] = bytes([0x66, 4])
+        self.scene[SIZE+0xBBB] = 8
+        self.scene[SIZE+0xBB7] = 128
+        self.assertEqual(0, self.score()['exact']['rescueController'])
+        actor = dict(mode='Grip', step=1, held=False, captured=True, assembly=102, image=4, remaining=8, flags=128)
+        self.trace['rescuePlayer'] = actor
+        self.assertEqual(1, self.score()['exact']['rescueAnimation'])
+        for key in ('assembly', 'image', 'remaining', 'flags', 'held', 'captured', 'step'):
+            actor[key] ^= 1
+            self.assertEqual(1, self.score()['firstMismatch']['rescueAnimation'], key)
+            actor[key] ^= 1
+        actor['mode'] = 'Conversation'
+        self.assertEqual(0, self.score()['exact']['playerController'])
 
     def test_player_controller_checks_fall_even_with_exact_motion(self):
         self.native[1]['state'] = 6

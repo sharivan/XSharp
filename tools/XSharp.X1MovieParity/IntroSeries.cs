@@ -62,7 +62,19 @@ internal static partial class Program
                 },
                 subphase = e is Jamminger actor ? (byte?)actor.OriginalControl.Subphase : null
             });
-        trace.WriteLine(JsonSerializer.Serialize(new { clip, frame, upload, entities }));
+        var player = engine.Player;
+        var control = engine.Entities.OfType<XSharp.Enemies.X1.RoadAttackerCarrier>()
+            .Where(c => c.Alive && !c.MarkedToRemove).Select(c => c.GetRescueControl(player)).SingleOrDefault(c => c != null);
+        var rescuePlayer = control == null ? null : new
+        {
+            mode = control.Mode.ToString(), step = control.Step, captured = player.IsCaptured, held = player.EncounterHeld,
+            assembly = control.Assembly, image = control.Image, remaining = control.Remaining, flags = control.Flags
+        };
+        trace.WriteLine(JsonSerializer.Serialize(new
+        {
+            clip, frame, upload, rescuePlayer, exitPhase = player?.VictoryPhase.ToString(),
+            exitWait = player?.VictoryTimer, entities
+        }));
     }
 
     // --intro <capture root> <level> <empty output> <first clip> <last clip>

@@ -17,6 +17,14 @@ internal sealed partial class RoadAttackerPassenger : ICapturePausePolicy
 
     internal IntroArmorCombat Combat { get; private set; }
     private IntroCaptureMotion capture;
+    internal IntroPlayerControl CapturedControl { get; private set; }
+
+    internal IntroPlayerControl TransferControl()
+    {
+        var control = CapturedControl;
+        CapturedControl = null;
+        return control;
+    }
     internal Vector AttachmentPoint => capture.AttachmentPoint;
     private EntityReference<Player> captive;
     private int captureTicks;
@@ -46,6 +54,7 @@ internal sealed partial class RoadAttackerPassenger : ICapturePausePolicy
         captive = Engine.Entities.GetReferenceTo(player);
         capture = new(player.Origin, player.Origin.X < Origin.X);
         captureTicks = 0;
+        CapturedControl = new();
         ContactDamage = 0;
         return true;
     }
@@ -68,6 +77,7 @@ internal sealed partial class RoadAttackerPassenger : ICapturePausePolicy
                 return;
             }
             capture.Advance(terrain);
+            CapturedControl.AdvanceCapture(capture.Ready);
         }
         bool center = Combat.Phase == 0x1A && Combat.Step == 0;
         Combat.Advance((capture?.Position ?? player.Origin).X.Floor(), player.Health.Ceil(), capture?.Ready == true,
@@ -75,6 +85,8 @@ internal sealed partial class RoadAttackerPassenger : ICapturePausePolicy
         if (capture != null)
         {
             capture.Grip(Combat);
+            if (Combat is { Phase: 0x1A, Step: 6, Image: 33 or 32 })
+                CapturedControl.Request(IntroPlayerControl.Phase.Grip);
             player.SetCapturedPose(this, capture.Position, false, false, capture.ControllerVelocity);
         }
         if (center)
@@ -167,6 +179,7 @@ internal sealed partial class RoadAttackerPassenger : ICapturePausePolicy
         captive?.Target?.ReleaseCapture(this, Vector.NULL_VECTOR);
         captive = null;
         capture = null;
+        CapturedControl = null;
         Combat = null;
         base.OnDeath();
     }
