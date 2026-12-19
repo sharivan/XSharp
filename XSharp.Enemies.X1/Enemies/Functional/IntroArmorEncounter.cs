@@ -8,8 +8,13 @@ using XSharp.Math.Fixed.Geometry;
 
 namespace XSharp.Enemies.X1;
 
-internal sealed partial class RoadAttackerPassenger
+internal sealed partial class RoadAttackerPassenger : ICapturePausePolicy
 {
+    // $83:D4F5 creates the panel, setting $1F3B via $83:F74A.
+    // $80:9E68 refuses Start from then through the rescue.
+    bool ICapturePausePolicy.BlocksPause =>
+        Combat is { Phase: 0x1A, Step: >= 8 } or { Phase: >= 0x1C };
+
     internal IntroArmorCombat Combat { get; private set; }
     private IntroCaptureMotion capture;
     internal Vector AttachmentPoint => capture.AttachmentPoint;

@@ -21,6 +21,17 @@ public sealed class Dialogue : HUD, IX1CapsuleDialogueSignals, IX2CapsuleDialogu
     private DialogueDocument document;
     private Keys previousKeys;
     private int revealCounter;
+    private bool manualReveal;
+
+    /// <summary>Synchronize translated text with an external scene clock.
+    /// The scene owns page advancement until the dialogue closes.</summary>
+    public void SetRevealProgress(int completed, int total)
+    {
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(total);
+        manualReveal = true;
+        if (Active)
+            VisibleCharacters = (int)((long)Characters * System.Math.Clamp(completed, 0, total) / total);
+    }
     private Keys layoutPressed;
     private long layoutInputFrame = -1;
     private long openedFrame = -1;
@@ -54,7 +65,10 @@ public sealed class Dialogue : HUD, IX1CapsuleDialogueSignals, IX2CapsuleDialogu
     {
         var selected = Engine.ResolvePreparedDialogue(Text, File);
         SelectedLanguage = selected.Language; document = selected.Document;
-        PageIndex = VisibleCharacters = revealCounter = 0; Active = Visible = true;
+        PageIndex = VisibleCharacters = revealCounter = 0;
+        Active = true;
+        // An external reveal controller opens its own window after spawn.
+        Visible = !manualReveal;
         previousKeys = Engine.Player?.PhysicalKeys ?? Keys.NONE;
         openedFrame = LifecycleFrame;
         layoutInputFrame = -1; layoutPressed = Keys.NONE;
@@ -72,7 +86,7 @@ public sealed class Dialogue : HUD, IX1CapsuleDialogueSignals, IX2CapsuleDialogu
     }
     [Input("Close")]
     public void Close()
-    { if (!Active) return; Active = Visible = ContinuationPending = false; Closed?.Invoke(this); }
+    { if (!Active) return; Active = Visible = ContinuationPending = manualReveal = false; Closed?.Invoke(this); }
 
     protected override void OnLayoutInput(Keys keys, Keys pressed)
     {
@@ -93,7 +107,7 @@ public sealed class Dialogue : HUD, IX1CapsuleDialogueSignals, IX2CapsuleDialogu
     {
         base.OnThink();
         var layout = Engine.EntityLayout(this);
-        if (!Active || (layout == null && Engine.Paused)) return;
+        if (!Active || manualReveal || (layout == null && Engine.Paused)) return;
         if (FramesPerCharacter <= 0) VisibleCharacters = Characters;
         else if (++revealCounter >= FramesPerCharacter)
         { revealCounter = 0; VisibleCharacters = System.Math.Min(Characters, VisibleCharacters + 1); }

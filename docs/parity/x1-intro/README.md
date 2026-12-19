@@ -1074,11 +1074,15 @@ The additional `clock4` diagnostic supplies the $0B9C cadence throughout
 clips 4–6, including uploads. It consumes all inputs and records every
 video sample. It cannot reproduce changes inside an update, including
 control release on 637 during the $24 upload. The controller first
-differs at 628. With this external clock the RNG and carrier position
-match through 1168, mapped actor integer positions through 1302, X's
-stored speed through 1547, X's position through 1548 and the camera
-through 1674. The rescue has not started on time in this run. These
-are separate prefix checks. Whole-scene parity remains unverified.
+differs at 628. With this external clock the RNG matches through
+1548, the carrier position through 2200, mapped actor integer positions
+through 2700, X's stored speed through 2720, X's position through 2721
+and the camera through 2921. The passenger matches fractional position
+and HP in all 1805 phase-2 samples (211–2015). The state classifier
+does not map the captured and standing rescue modes. It scores fewer
+matches now that the earlier false idle state no longer coincides with
+idle samples after the original scene ends. Whole-scene parity remains
+unverified.
 
 The two shots travel right. $83:CFAC dispatches the armor action
 before $82:80B4 and the player weapon scan at $84:9B43. $84:9C0E
@@ -1096,8 +1100,8 @@ pulse is therefore on 367, eleven updates ahead of the original video.
 The first capture displacement is on 762 instead of 783, after another
 ten repeated samples during cue $24. The old stationary position through
 782 came from missing the hits and taking a different attack path.
-After preserving the capture speeds, 1591 of 3107 samples match
-position and stored speed, and 1434 also match camera and HP.
+With the first panel consuming Start, 2578 of 3107 samples match
+position and stored speed, and 2490 also match camera and HP.
 The regression retains the video prefixes up to the first real change
 and checks both runs against the reference by logic tick for all 26
 landing samples (376–401) and all 767 player position and camera
@@ -1177,8 +1181,9 @@ uninterrupted movie from power-on or verifies all high-HP paths.
 The carrier's default controller now opens a gameplay `hud_dialogue` at
 the lift. Both dialogues wait for actual input. Their short English and
 Portuguese lines are temporary XSharp text. The 360-update timeout covers
-the initial approach only. The entity test holds the first panel open
-for 500 updates. Losing the encounter anchor cancels the sequence and
+the initial approach only. The entity test uses the captured Start
+inputs in one run and holds the first panel open without input for
+500 updates in another. Losing the encounter anchor cancels the sequence and
 restores owned road limits without replacing a newer camera lock.
 
 `rescue.csv` comes from the same clip 6 WRAM capture. It includes every
@@ -1209,9 +1214,29 @@ receiver 3. The shot at $88:A744 is weapon $1C. Its damage byte at
 $86:EFD7 + $1C is $10. On 1547 the observed $27 changes from $7D to
 $ED, then to $6D on 1548. $83:CBBD caps the recoil at seven, independently
 of the 16 HP loss. The live entity test checks the transition and the
-second blast without applying any more damage. It closes the first
-panel explicitly. The clock-paced replay still diverges at this impact
-because the panel has not closed on time.
+second blast without applying any more damage.
+
+#### Warning input and panel timing
+
+The first panel has its own pause gate. $80:9E68 checks $1F3B before
+testing the Start edge in $0BE3. $83:D4F5 calls $83:F74A, which sets
+$1F3B to $2A and bit 7 of $1F2C. The gate is zero through 987, $2A
+from 988 until the rescue shot, and $2B after $83:CFF0. Both the early
+pause check and the captured player update must honor the gate. Once
+the capture ends, the encounter hold already owns input.
+
+The window uses $83:F51A..F66A with half extents 88 by 40 at (128,72).
+It starts the text task on 1079. The existing X1 text controller uses
+the pacing of message 1 ($84:CB02), with 20 + 19 + 13 + 16 glyphs at
+delay 4. $80:E79B batches eight glyphs while Start is held. $80:E7FE
+waits for confirmation, then $80:E89F scrolls nine rows. The HUD maps
+this progress to the local translation. It does not reproduce the
+original glyphs, scroll pixels or palette uploads. The task clears
+$0060 on 1212. The mask starts contracting after 1213 and releases
+$1F2C on 1302. The next update starts the rescue. The integration
+test supplies held Start on 1169–1184 and 1194–1250 and checks that
+gameplay stays unpaused. The farewell still uses the ordinary two-page
+HUD. Its opening and release remain to be calibrated.
 
 The controller keeps reference timings for charge and clamp poses. It
 does not run the original graphics queue. The electric effect uses

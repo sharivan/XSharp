@@ -4265,6 +4265,8 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
         }
     }
 
+    private bool CaptureBlocksPause => CaptureOwner is ICapturePausePolicy { BlocksPause: true };
+
     private bool UpdateCapturedControl()
     {
         if (captureOwner is null)
@@ -4286,7 +4288,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
                 UpdateWeaponInput();
                 UpdateBusterChargeEffects();
             }
-            if (PressedStart)
+            if (PressedStart && !CaptureBlocksPause)
                 Engine.PauseGame();
         }
         UpdateCaptureEffectVisibility();
@@ -4494,7 +4496,7 @@ public partial class Player : Sprite, IFSMEntity<PlayerState>
 
     // Native pause admission runs before the stage simulation. Keep this aligned with gameplay control gates.
     internal bool CanEnterNativePauseMenu => Alive && !InputLocked && !Freezed && !Dying && !spawning &&
-        !teleporting && !VictoryPosing && !CrossingBossDoor && !ScriptedWalking;
+        !teleporting && !VictoryPosing && !CrossingBossDoor && !ScriptedWalking && !CaptureBlocksPause;
 
     private FixedSingle EffectiveLadderSpeed => Engine.GetArmoredLadderSpeed(Physics.LadderSpeed);
 

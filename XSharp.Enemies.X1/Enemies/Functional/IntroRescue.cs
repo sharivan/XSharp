@@ -2,6 +2,7 @@ using XSharp.Engine;
 using XSharp.Engine.Entities;
 using XSharp.Engine.Entities.HUD;
 using XSharp.Engine.Graphics;
+using XSharp.Engine.Players;
 using XSharp.Graphics.X1;
 using XSharp.NPCs.X1;
 using XSharp.Math.Fixed.Geometry;
@@ -30,6 +31,8 @@ public sealed partial class RoadAttackerCarrier
         """;
 
     private EntityReference<Dialogue> conversation;
+    private X1CapsuleDialogueWindowControl warningWindow;
+    private X1CapsuleDialogueTextControl warningText;
     private EntityReference<Zero> ally;
     private EntityReference<IntroRescueShot> blast;
     private IntroRescueMotion rescue;
@@ -44,7 +47,9 @@ public sealed partial class RoadAttackerCarrier
             return;
         }
         passenger = Engine.Entities.GetReferenceTo(actor);
+        warningWindow = new(0);
         ShowDialogue(Warning);
+        conversation.Target.SetRevealProgress(0, WarningGlyphs);
     }
 
     private void ShowDialogue(string text)
@@ -57,17 +62,62 @@ public sealed partial class RoadAttackerCarrier
         panel.Spawn();
     }
 
+    // $84:CB02, message 1. Only the four line lengths affect the
+    // typewriter clock. The localized HUD owns the actual characters.
+    private const int WarningGlyphs = 20 + 19 + 13 + 16;
+    private static byte[] WarningProgram()
+    {
+        byte[] program = new byte[3 + WarningGlyphs + 4];
+        program[0] = 0x8A;
+        program[1] = 0x88;
+        program[2] = 4;
+        program[^4] = 0x81; // Wait for confirmation.
+        program[^3] = 0x86;
+        program[^2] = 9; // Scroll nine rows.
+        program[^1] = 0x82;
+        return program;
+    }
+
+    private void AdvanceWarning(Dialogue panel)
+    {
+        var step = warningWindow.Advance(new(TextRunning: warningText?.Active == true));
+        if (step.Mask is { } mask)
+        {
+            panel.Visible = mask.HalfWidth > 0 && mask.HalfHeight > 0;
+            panel.PanelBounds = new Box(Engine.StageSize.X / 2 - mask.HalfWidth, mask.CenterY - mask.HalfHeight,
+                2 * mask.HalfWidth, 2 * mask.HalfHeight);
+        }
+        if (step.BeginText)
+            warningText = new(WarningProgram());
+        if (warningText?.Active == true)
+        {
+            Keys keys = Engine.Player.PhysicalKeys;
+            warningText.Advance(new(AdvanceRequested: (keys & (Keys.ACTION_KEYS | Keys.LWS | Keys.RWS | Keys.SELECT)) != 0,
+                StartHeld: (keys & Keys.START) != 0, Frame: unchecked((byte)Engine.FrameCounter)));
+            panel.SetRevealProgress(warningText.Snapshot.Position - 3, WarningGlyphs);
+        }
+        if (step.FinishPrinting)
+            panel.Close();
+    }
+
     private bool WaitingForDialogue()
     {
         if (conversation is null)
             return false;
         if (conversation.Target is { MarkedToRemove: false } panel)
         {
+            if (panel.Active && warningWindow != null)
+            {
+                AdvanceWarning(panel);
+                return true;
+            }
             if (panel.Spawning || panel.Active)
                 return true;
             panel.Kill();
         }
         conversation = null;
+        warningWindow = null;
+        warningText = null;
         return false;
     }
 
@@ -219,6 +269,8 @@ public sealed partial class RoadAttackerCarrier
         ally?.Target?.Kill();
         blast?.Target?.Kill();
         conversation = null;
+        warningWindow = null;
+        warningText = null;
         ally = null;
         blast = null;
         rescue = null;

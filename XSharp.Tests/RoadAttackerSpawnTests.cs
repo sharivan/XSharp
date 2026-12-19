@@ -1733,8 +1733,10 @@ public partial class CommonEnemyIntegrationTests
         Assert.False(player.InputLocked);
     }
 
-    [Fact]
-    public void RoadAttackerPassengerLiveShotsCaptureAndReleasePlayer()
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void RoadAttackerPassengerLiveShotsCaptureAndReleasePlayer(bool playWarningInput)
     {
         PrepareEventSpawning();
         PreparePassenger();
@@ -1839,6 +1841,10 @@ public partial class CommonEnemyIntegrationTests
                 shot.DoFrame();
                 shot.PostThink();
             }
+            // The first panel takes Start on its creation tick. The grip
+            // alone did not inhibit the pause menu in the preceding ticks.
+            if (frame >= 781)
+                Assert.Equal(frame < 988, player.CanEnterNativePauseMenu);
             if (frame == 988)
                 break;
             Assert.False(actor.MarkedToRemove);
@@ -1899,11 +1905,27 @@ public partial class CommonEnemyIntegrationTests
         }
         var warning = Assert.Single(engine.Entities.OfType<Dialogue>());
         Assert.True(warning.Active);
-        for (int i = 0; i < 500; i++)
+        Assert.False(warning.Visible);
+        var capturedControl = typeof(Player).GetMethod("UpdateCapturedControl",
+            System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)!;
+        int lastFrame = playWarningInput ? 1302 : 988 + 500;
+        for (int frame = 989; frame <= lastFrame; frame++)
+        {
+            bool start = playWarningInput && frame is (>= 1169 and <= 1184) or (>= 1194 and <= 1250);
+            player.PushKeys(start ? Keys.START : Keys.NONE);
+            Assert.True((bool)capturedControl.Invoke(player, null)!);
+            Assert.False(engine.Paused);
             Tick();
+            warning.DoFrame();
+            Assert.True(warning.Active == (!playWarningInput || frame < 1302), $"Panel at {frame}");
+            Assert.Equal(frame >= 991 && (!playWarningInput || frame <= 1252), warning.Visible);
+            if (frame == 1079)
+                Assert.Equal(new Box(engine.StageSize.X / 2 - 88, 32, 176, 80), warning.PanelBounds);
+        }
         Assert.Equal((26, 8), (actor.Combat.Phase, actor.Combat.Step));
         Assert.True(player.IsCaptured);
-        warning.Close();
+        if (!playWarningInput)
+            warning.Close();
         engine.Camera.SetOrigin((7331, 384), false);
         var samples = File.ReadLines(Path.Combine(AppContext.BaseDirectory, "Fixtures", "Intro", "rescue.csv"))
             .Skip(1).Select(line => Array.ConvertAll(line.Split(','), int.Parse)).ToArray();
@@ -1932,6 +1954,7 @@ public partial class CommonEnemyIntegrationTests
             Assert.Equal(r[18] == 0, shots[0].MarkedToRemove);
             Assert.Equal(r[12] != 50, player.IsCaptured);
             Assert.Equal(r[12] == 50, player.InputLocked);
+            Assert.False(player.CanEnterNativePauseMenu);
             int tick = r[0] - 1548 - (r[0] >= 1566 ? 16 : 0);
             int up = tick is >= 0 and <= 21 ? 512 - 64 * tick : -64;
             Assert.Equal(new Vector(-138 / 256.0, -up / 256.0), player.ControllerVelocity);

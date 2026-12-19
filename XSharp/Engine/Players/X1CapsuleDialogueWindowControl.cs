@@ -23,11 +23,13 @@ public sealed class X1CapsuleDialogueWindowControl
     public const byte CenterX = 128, CenterY = 80, TargetHalfWidth = 88, TargetHalfHeight = 48;
     public State Snapshot { get; private set; }
     public bool Active => Snapshot.Phase != Phase.Removed;
-    private Geometry Mask => new(CenterX, CenterY, Snapshot.HalfWidth, Snapshot.HalfHeight);
+    // $83:D4D4 uses the same window actor for the Intro with a shorter mask.
+    private static byte HeightFor(int stage) => stage == 0 ? (byte)40 : TargetHalfHeight;
+    private Geometry Mask => new(CenterX, Snapshot.Stage == 0 ? (byte)72 : CenterY, Snapshot.HalfWidth, Snapshot.HalfHeight);
 
     public X1CapsuleDialogueWindowControl(int stage)
     {
-        _ = X1CapsuleHologramData.Message(stage);
+        if (stage != 0) _ = X1CapsuleHologramData.Message(stage);
         Snapshot = new(stage, Phase.WaitForResources, 0, 0);
     }
 
@@ -45,11 +47,12 @@ public sealed class X1CapsuleDialogueWindowControl
                 Snapshot = Snapshot with { Phase = Phase.Opening };
                 return new(InitializeWindow: true, PaletteTransfer: Snapshot.Stage == 5 ? null : (byte)0x12, Mask: Mask);
             case Phase.Opening:
-                bool changed = Snapshot.HalfWidth != TargetHalfWidth || Snapshot.HalfHeight != TargetHalfHeight;
+                byte height = HeightFor(Snapshot.Stage);
+                bool changed = Snapshot.HalfWidth != TargetHalfWidth || Snapshot.HalfHeight != height;
                 Snapshot = Snapshot with
                 {
                     HalfWidth = (byte)System.Math.Min(TargetHalfWidth, Snapshot.HalfWidth + 1),
-                    HalfHeight = (byte)System.Math.Min(TargetHalfHeight, Snapshot.HalfHeight + 1),
+                    HalfHeight = (byte)System.Math.Min(height, Snapshot.HalfHeight + 1),
                     Phase = changed ? Phase.Opening : Phase.WaitForText
                 };
                 return new(Mask: Mask, BeginText: !changed);
@@ -82,11 +85,12 @@ public sealed class X1CapsuleDialogueWindowControl
 
     public void Restore(State value)
     {
-        _ = X1CapsuleHologramData.Message(value.Stage);
-        bool opening = value.HalfHeight == System.Math.Min(value.HalfWidth, TargetHalfHeight);
-        bool full = value.HalfWidth == TargetHalfWidth && value.HalfHeight == TargetHalfHeight;
-        bool closing = value.HalfHeight == 0 ? value.HalfWidth <= TargetHalfWidth - TargetHalfHeight :
-            value.HalfWidth - value.HalfHeight == TargetHalfWidth - TargetHalfHeight;
+        if (value.Stage != 0) _ = X1CapsuleHologramData.Message(value.Stage);
+        byte height = HeightFor(value.Stage);
+        bool opening = value.HalfHeight == System.Math.Min(value.HalfWidth, height);
+        bool full = value.HalfWidth == TargetHalfWidth && value.HalfHeight == height;
+        bool closing = value.HalfHeight == 0 ? value.HalfWidth <= TargetHalfWidth - height :
+            value.HalfWidth - value.HalfHeight == TargetHalfWidth - height;
         bool valid = value.Phase switch
         {
             Phase.WaitForResources or Phase.Initialize or Phase.Cleanup or Phase.Removed => value.HalfWidth == 0 && value.HalfHeight == 0,
@@ -95,7 +99,7 @@ public sealed class X1CapsuleDialogueWindowControl
             Phase.Closing => closing,
             _ => false
         };
-        if (!valid || value.HalfWidth > TargetHalfWidth || value.HalfHeight > TargetHalfHeight)
+        if (!valid || value.HalfWidth > TargetHalfWidth || value.HalfHeight > height)
             throw new ArgumentException("Invalid X1 capsule window state.", nameof(value));
         Snapshot = value;
     }
